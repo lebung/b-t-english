@@ -1,7 +1,15 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import type { AiConfigView, GameState, Profile, Reward, VocabItem } from '../../src/shared/types'
+import type {
+  AiConfigView,
+  AppSettings,
+  GameState,
+  Profile,
+  Reward,
+  UpdateStatus,
+  VocabItem,
+} from '../../src/shared/types'
 import { CONTRACT } from '../../src/modules/contract'
 import { makeApp, makeKernel } from '../helpers/kernel'
 
@@ -131,5 +139,54 @@ describe('kernel IPC', () => {
     expect(kernel.content.assessment().length).toBe(192)
     expect(kernel.content.dictionary().length).toBeGreaterThan(400)
     expect(kernel.content.issues).toEqual([])
+  })
+})
+
+describe('app updates IPC', () => {
+  it('reports "unsupported" when the host cannot update itself (tests, development builds)', async () => {
+    const { call } = await makeApp()
+    const s = await call<UpdateStatus>('update:status')
+    expect(s).toMatchObject({ state: 'unsupported', currentVersion: '1.0.0-test', reason: 'dev' })
+    expect((await call<UpdateStatus>('update:check')).state).toBe('unsupported')
+    expect((await call<UpdateStatus>('update:install')).state).toBe('unsupported')
+  })
+
+  it('delegates to the update service and checks again when automatic updates are switched on', async () => {
+    const calls: string[] = []
+    const status = (state: UpdateStatus['state']): UpdateStatus => ({
+      state,
+      currentVersion: '1.6.0',
+      version: state === 'none' ? null : '1.6.1',
+      notes: null,
+      releaseDate: null,
+      percent: null,
+      reason: null,
+      error: null,
+      lastCheckedAt: null,
+      installWhenReady: state === 'downloading',
+    })
+    const { call } = await makeApp({
+      host: {
+        updates: {
+          status: () => status('available'),
+          check: async () => {
+            calls.push('check')
+            return status('none')
+          },
+          install: async () => {
+            calls.push('install')
+            return status('downloading')
+          },
+        },
+      },
+    })
+    expect((await call<UpdateStatus>('update:status')).state).toBe('available')
+    expect((await call<UpdateStatus>('update:install')).installWhenReady).toBe(true)
+    expect((await call<UpdateStatus>('update:check')).state).toBe('none')
+    // Defaults to on; switching it off does not check, switching it back on does.
+    expect((await call<AppSettings>('settings:get')).autoUpdate).toBe(true)
+    await call('settings:update', { autoUpdate: false })
+    await call('settings:update', { autoUpdate: true })
+    expect(calls).toEqual(['install', 'check', 'check'])
   })
 })

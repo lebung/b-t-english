@@ -44,7 +44,7 @@ export interface IpcError {
 export type IpcResult<T> = { ok: true; data: T } | { ok: false; error: IpcError }
 
 /** Events pushed from main to the renderer. */
-export const PUSH_EVENTS = ['reward', 'navigate', 'toast', 'data-changed'] as const
+export const PUSH_EVENTS = ['reward', 'navigate', 'toast', 'data-changed', 'update-status'] as const
 export type PushEvent = (typeof PUSH_EVENTS)[number]
 
 /** Bridge exposed on window.lq by the preload script. */

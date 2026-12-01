@@ -51,3 +51,11 @@ nsis:
   artifactName: BT-English-Setup-${version}.${ext}
 portable:
   artifactName: BT-English-Portable-${version}.${ext}
+# Auto-update (electron-updater): `npm run release` uploads the installer, its .blockmap and latest.yml to a
+# GitHub release of this public repo; installed copies check it, download only the changed blocks and install on
+# restart. Only the NSIS installer updates itself; the portable build has to be replaced by hand.
+publish:
+  provider: github
+  owner: lebung
+  repo: b-t-english-releases
+  releaseType: release

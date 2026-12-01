@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   dailyGoalXp: 50,
   runInBackground: true,
   launchAtLogin: false,
+  autoUpdate: true,
 }
 
 export class SettingsService {

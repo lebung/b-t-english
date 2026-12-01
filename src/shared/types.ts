@@ -484,6 +484,34 @@ export interface AppSettings {
   runInBackground: boolean
   /** Start B&T English hidden in the tray when signing in to Windows. */
   launchAtLogin: boolean
+  /** Check for new versions in the background and download them, ready to install with one click. */
+  autoUpdate: boolean
+}
+
+// ---------- App updates ----------
+/**
+ * unsupported: this copy cannot update itself (development build, portable build or tests);
+ * idle: not checked yet; checking; none: already the latest version; available: a newer version exists;
+ * downloading; ready: downloaded, installs on restart; error: the last check or download failed.
+ */
+export type UpdateState = 'unsupported' | 'idle' | 'checking' | 'none' | 'available' | 'downloading' | 'ready' | 'error'
+
+export interface UpdateStatus {
+  state: UpdateState
+  currentVersion: string
+  /** The newer version, once one was found. */
+  version: string | null
+  /** Plain-text release notes of the newer version. */
+  notes: string | null
+  releaseDate: string | null
+  /** Download progress 0–100 while downloading. */
+  percent: number | null
+  /** Why this copy cannot update itself (state = unsupported). */
+  reason: 'dev' | 'portable' | null
+  error: string | null
+  lastCheckedAt: string | null
+  /** Restart and install as soon as the download finishes (the user already clicked "Update"). */
+  installWhenReady: boolean
 }
 
 export interface ProviderStatus {

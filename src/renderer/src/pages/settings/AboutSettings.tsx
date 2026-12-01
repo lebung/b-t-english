@@ -1,6 +1,7 @@
-// Diagnostics (versions, paths, database, providers, logs) and credits.
+// App updates, diagnostics (versions, paths, database, providers, logs) and credits.
 import { Copy, FileText, FolderOpen, RefreshCw, Stethoscope } from 'lucide-react'
 import { useState } from 'react'
+import { UpdateCard } from '../../components/shell/Updates'
 import { Badge, Button, Card, ErrorState, LoadingBlock, Modal } from '../../components/ui'
 import { useL } from '../../i18n'
 import { api, toApiError, useApi } from '../../lib/api'
@@ -52,6 +53,7 @@ export function AboutSettings() {
 
   return (
     <div className="space-y-6" data-testid="diagnostics">
+      <UpdateCard />
       <Card>
         <div className="flex items-center justify-between">
           <h3 className="flex items-center gap-2 font-semibold">

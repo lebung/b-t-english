@@ -16,6 +16,7 @@ import {
   Tray,
   type WebContents,
 } from 'electron'
+import type { AppUpdater } from 'electron-updater'
 import { CHANNELS } from '@modules/contract'
 import { MODULES_MAIN } from '@modules/registry.main'
 import { localDateKey } from '@core/dates'
@@ -26,6 +27,7 @@ import { IpcRouter } from './ipc/router'
 import { registerKernelHandlers, type HostBridge } from './ipc/kernelHandlers'
 import { importLegacyTelegramConfig } from './kernel/telegram/legacy'
 import { startCloudServices } from './kernel/cloud/background'
+import { UpdateService, type UpdaterLike } from './update/updateService'
 
 const isDev = !app.isPackaged && !!process.env.ELECTRON_RENDERER_URL
 // Test mode (simulated AI, isolated data) is only honoured by development builds, never by the released app.
@@ -52,6 +54,7 @@ const stopBackground: (() => void)[] = []
 /** Started by Windows at sign-in: stay in the tray until the learner opens the window. */
 const startHidden = process.argv.includes('--hidden')
 let kernel: Kernel | null = null
+let updates: UpdateService | null = null
 let logger: Logger | null = null
 const allowedChannels = new Set<string>(CHANNELS)
 
@@ -143,7 +146,7 @@ function hardenSession() {
   })
 }
 
-function hostBridge(): HostBridge {
+function hostBridge(upd: UpdateService): HostBridge {
   return {
     version: app.getVersion(),
     versions: { electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node },
@@ -177,7 +180,55 @@ function hostBridge(): HostBridge {
     },
     applySystemSettings: (s) => applyLoginItem(s.launchAtLogin),
     online: () => net.isOnline(),
+    updates: upd,
   }
+}
+
+/**
+ * Self-update from GitHub Releases. Only the installed (NSIS) copy updates itself: development builds, tests and
+ * the portable exe report "unsupported" and are never touched.
+ */
+function createUpdateService(k: Kernel): UpdateService {
+  const portable = !!process.env.PORTABLE_EXECUTABLE_FILE
+  let updater: UpdaterLike | null = null
+  if (app.isPackaged && !isE2E && !portable) {
+    // Loaded lazily so development builds and tests never start electron-updater.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { autoUpdater } = require('electron-updater') as { autoUpdater: AppUpdater }
+    autoUpdater.logger = {
+      info: (m: unknown) => logger?.info(`updater: ${String(m)}`),
+      warn: (m: unknown) => logger?.warn(`updater: ${String(m)}`),
+      error: (m: unknown) => logger?.warn(`updater: ${String(m)}`),
+      debug: () => undefined,
+    }
+    updater = autoUpdater as unknown as UpdaterLike
+  }
+  return new UpdateService({
+    currentVersion: app.getVersion(),
+    updater,
+    unsupportedReason: portable ? 'portable' : 'dev',
+    autoUpdate: () => k.settings.get().autoUpdate,
+    publish: (s) => push(mainWindow?.webContents, 'update-status', s),
+    notifyReady: (version) => {
+      const vi = k.settings.get().uiLanguage !== 'en'
+      k.notify(
+        'B&T English',
+        vi
+          ? `Bản ${version} đã tải xong. Mở ứng dụng và bấm "Cập nhật ngay" để cài.`
+          : `Version ${version} is ready. Open the app and click "Update now" to install it.`,
+        '/settings/about',
+      )
+    },
+    beforeInstall: async () => {
+      quitting = true
+      if (!syncFlushed && !isE2E) {
+        syncFlushed = true
+        await k.sync.flushBeforeQuit(4000).catch(() => undefined)
+      }
+      k.db.flush()
+    },
+    log: logger ?? undefined,
+  })
 }
 
 function showWindow(route?: string) {
@@ -256,8 +307,9 @@ async function bootstrap() {
   if (legacy.length) logger.info(`imported from the old Telegram bot: ${legacy.join(', ')}`)
   k.progress.onReward((reward) => k.push('reward', reward))
 
+  updates = createUpdateService(k)
   const router = new IpcRouter(logger, { repeatWindowMs: 1500 })
-  registerKernelHandlers(router, k, hostBridge())
+  registerKernelHandlers(router, k, hostBridge(updates))
   for (const m of MODULES_MAIN) m.register(router, k)
   const missing = router.missing()
   if (missing.length) logger.warn(`IPC channels without handler: ${missing.join(', ')}`)
@@ -297,6 +349,8 @@ async function bootstrap() {
     }
     // Online account: sync on start, every 5 minutes and the daily cloud backup (no-op when signed out).
     stopBackground.push(startCloudServices(k))
+    // Looks for a newer B&T English shortly after start and every 6 hours (installed copy only).
+    stopBackground.push(updates.start())
   }
 }
 

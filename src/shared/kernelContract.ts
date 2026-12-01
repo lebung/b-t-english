@@ -31,6 +31,7 @@ import type {
   SearchResult,
   SkillLevel,
   StatsOverview,
+  UpdateStatus,
   VocabItem,
   VocabStats,
 } from './types'
@@ -70,6 +71,7 @@ export const SettingsPatchSchema = z.object({
   dailyGoalXp: z.number().int().min(10).max(1000).optional(),
   runInBackground: z.boolean().optional(),
   launchAtLogin: z.boolean().optional(),
+  autoUpdate: z.boolean().optional(),
 })
 
 export const SaveWordSchema = z.object({
@@ -185,6 +187,12 @@ export const kernelContract = {
   'app:openExternal': channel<null>()(z.object({ url: z.url().max(500) })),
   'app:openFolder': channel<null>()(z.object({ which: z.enum(['data', 'backups', 'logs']) })),
   'app:testNotification': channel<null>()(NoInput),
+
+  // ---------- updates ----------
+  'update:status': channel<UpdateStatus>()(NoInput),
+  'update:check': channel<UpdateStatus>()(NoInput),
+  /** Downloads the newer version and restarts into it as soon as it is ready. */
+  'update:install': channel<UpdateStatus>()(NoInput),
 
   // ---------- learner ----------
   'learner:profile': channel<Profile>()(NoInput),

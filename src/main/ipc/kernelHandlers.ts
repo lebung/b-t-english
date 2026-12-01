@@ -2,7 +2,7 @@
 // come in through the HostBridge so these handlers stay testable without Electron.
 import fs from 'node:fs'
 import path from 'node:path'
-import type { AppSettings, DiagnosticsInfo } from '@shared/types'
+import type { AppSettings, DiagnosticsInfo, UpdateStatus } from '@shared/types'
 import { USER_PROVIDERS } from '@shared/types'
 import { currentSchemaVersion } from '../db/migrations'
 import type { Kernel } from '../kernel'
@@ -29,6 +29,27 @@ export interface HostBridge {
   /** Applies OS-level settings (start with Windows) after the user changes them. */
   applySystemSettings?(settings: AppSettings): void
   online(): boolean | null
+  /** Self-update (absent in tests and development builds). */
+  updates?: {
+    status(): UpdateStatus
+    check(): Promise<UpdateStatus>
+    install(): Promise<UpdateStatus>
+  }
+}
+
+function noUpdates(version: string): UpdateStatus {
+  return {
+    state: 'unsupported',
+    currentVersion: version,
+    version: null,
+    notes: null,
+    releaseDate: null,
+    percent: null,
+    reason: 'dev',
+    error: null,
+    lastCheckedAt: null,
+    installWhenReady: false,
+  }
 }
 
 const ALLOWED_HOSTS = [
@@ -129,6 +150,11 @@ export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge
     return null
   })
 
+  // ---------- updates ----------
+  r.handle('update:status', () => host.updates?.status() ?? noUpdates(host.version))
+  r.handle('update:check', async () => (host.updates ? host.updates.check() : noUpdates(host.version)))
+  r.handle('update:install', async () => (host.updates ? host.updates.install() : noUpdates(host.version)))
+
   // ---------- learner ----------
   r.handle('learner:profile', () => k.learner.profile())
   r.handle('learner:updateProfile', (patch) => k.learner.updateProfile(patch))
@@ -151,6 +177,7 @@ export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge
   r.handle('settings:update', (patch) => {
     const next = k.settings.update(patch)
     if (patch.launchAtLogin !== undefined || patch.runInBackground !== undefined) host.applySystemSettings?.(next)
+    if (patch.autoUpdate) void host.updates?.check()
     return next
   })
 

@@ -9,6 +9,7 @@ import { Button, Modal, Spinner } from './components/ui'
 import { useL } from './i18n'
 import { api, toApiError } from './lib/api'
 import { useApp } from './lib/store'
+import { useUpdateSubscription } from './lib/updates'
 import { LibraryPage } from './pages/LibraryPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { SettingsPage } from './pages/settings/SettingsPage'
@@ -112,6 +113,7 @@ export function App() {
   const location = useLocation()
   useThemeSync()
   usePushEvents()
+  useUpdateSubscription()
 
   const load = () => {
     setError(null)

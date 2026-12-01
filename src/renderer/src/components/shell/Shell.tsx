@@ -13,6 +13,7 @@ import { BrandMark } from './BrandMark'
 import { CommandPalette } from './CommandPalette'
 import { RewardCelebration } from './RewardCelebration'
 import { Toaster } from './Toaster'
+import { UpdateBanner } from './Updates'
 
 const GROUP_LABEL = {
   home: { en: '', vi: '' },
@@ -211,6 +212,7 @@ export function Shell({ children, bare }: { children: ReactNode; bare?: boolean 
       {!bare && <Sidebar />}
       <div className="flex min-w-0 flex-1 flex-col">
         {!bare && <TopBar onSearch={() => setPaletteOpen(true)} onShortcuts={() => setShortcutsOpen(true)} />}
+        {!bare && <UpdateBanner />}
         {/* Content sits on a layer above the Mica-coloured window background, like Windows 11 Settings. */}
         <main
           className={cx('flex-1 overflow-y-auto', !bare && 'rounded-tl-lg border-t border-l border-line bg-layer')}

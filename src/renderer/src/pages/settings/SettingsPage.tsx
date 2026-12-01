@@ -18,7 +18,7 @@ export function SettingsPage() {
     { to: '/settings/telegram', label: L('Telegram', 'Telegram'), icon: Send },
     { to: '/settings/account', label: L('Account & sync', 'Tài khoản'), icon: Cloud },
     { to: '/settings/data', label: L('Data & backup', 'Dữ liệu & sao lưu'), icon: Database },
-    { to: '/settings/about', label: L('Diagnostics & about', 'Chẩn đoán & giới thiệu'), icon: Info },
+    { to: '/settings/about', label: L('Updates & about', 'Cập nhật & giới thiệu'), icon: Info },
   ]
   return (
     <div data-testid="page-settings">

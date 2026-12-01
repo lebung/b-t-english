@@ -1,7 +1,7 @@
 {
   "name": "lingua-quest",
   "productName": "B&T English",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "Personalized AI English learning adventure for Vietnamese learners",
   "author": "B&T English",
   "license": "UNLICENSED",
@@ -25,9 +25,11 @@
     "web:build": "vite build --config web/vite.config.ts",
     "web:preview": "vite preview --config web/vite.config.ts",
     "dist": "electron-vite build && electron-builder --win --x64 --publish never",
-    "dist:dir": "electron-vite build && electron-builder --win --x64 --dir --publish never"
+    "dist:dir": "electron-vite build && electron-builder --win --x64 --dir --publish never",
+    "release": "node scripts/release.cjs"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "sql.js": "^1.15.2",
     "ts-fsrs": "^6.0.0",
     "zod": "^4.6.7"

@@ -543,6 +543,19 @@ test('copy buttons never throw: the diagnostics report is copied or a clear mess
   await assertHealthy(lq, seen)
 })
 
+test('the update card says a development build does not update itself, and no update banner appears', async () => {
+  const { page } = lq
+  const seen = lq.consoleErrors.length
+  await go(page, '/settings/about')
+  await expect(page.getByTestId('update-card')).toBeVisible()
+  await expect(page.getByTestId('update-status')).toHaveText(
+    /Development builds do not update themselves|Bản phát triển không tự cập nhật/,
+  )
+  await expect(page.getByTestId('update-check')).toHaveCount(0)
+  await expect(page.getByTestId('update-banner')).toHaveCount(0)
+  await assertHealthy(lq, seen)
+})
+
 test('reload on every route keeps the app working', async () => {
   const { page } = lq
   const seen = lq.consoleErrors.length

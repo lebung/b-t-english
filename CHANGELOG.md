@@ -2,6 +2,33 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.6.0] – 2026-12-01
+
+### Tự cập nhật – không cần gỡ ra cài lại
+
+- **Có bản mới là có nút "Cập nhật ngay":**
+  - App kiểm tra bản mới sau khi mở khoảng 15 giây, rồi 6 tiếng một lần.
+  - Bản mới được tải ngầm, và chỉ tải phần thay đổi.
+  - Bấm nút là app lưu dữ liệu, cài đè và tự mở lại.
+  - Không bấm thì bản mới tự cài khi bạn thoát app.
+- **Cài đặt → Cập nhật & giới thiệu:**
+  - Xem phiên bản hiện tại, nút "Kiểm tra cập nhật", "Xem thay đổi".
+  - Công tắc "Tự động cập nhật". Khi tắt, app không tự kiểm tra; bấm "Kiểm tra cập nhật" để xem bản mới.
+- **An toàn:**
+  - Bản tải về được kiểm tra mã SHA-512 trước khi cài.
+  - Dữ liệu học, key và bản sao lưu được giữ nguyên.
+- **Bản Portable:** không tự cập nhật (giới hạn của bộ cập nhật), có nút tải bản Setup.
+- **Lưu ý:** bản 1.6.0 cần cài tay một lần đè lên bản cũ. Từ đây về sau app tự cập nhật.
+- **Kiểm thử:**
+  - 662 test Vitest và 57 test Playwright đạt.
+  - Đã chạy thử bản đóng gói: app kiểm tra cập nhật sau 15 giây. Repo bản phát hành chưa có nên app báo "chưa có bản phát hành", không lỗi gì khác.
+- **Tải phần thay đổi:** từ 1.5.1 lên 1.6.0, bộ cài thay đổi 12,4 MB trên 133 MB.
+
+  | File                            | Kích thước       | SHA-256                                                            |
+  | ------------------------------- | ---------------- | ------------------------------------------------------------------ |
+  | `BT-English-Setup-1.6.0.exe`    | 133 247 747 byte | `f2fc27aaedf56b72cb317759efb2358c47941f571e51c67aded6e8cbc6dcbced` |
+  | `BT-English-Portable-1.6.0.exe` | 116 542 291 byte | `1dd4d238aeebf39b51500dce83f0c67190f1669ecd74383ed82addedec01e8ff` |
+
 ## [1.5.1] – 2026-11-09
 
 ### Sửa lỗi "AI trả lời sai định dạng"
