@@ -68,7 +68,8 @@ test('Programming mode: switch modes, take the placement, open an exercise with 
   await expect(page).toHaveURL(/#\/code$/)
   await expect(page.getByTestId('code-level')).toBeVisible()
   // the sidebar only shows programming entries in this mode
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(2)
+  // Java course, OCP certification, placement
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(3)
 
   // E2E never uses a JDK installed on the machine: the one-time install is offered instead.
   await expect(page.getByTestId('code-install-java')).toBeVisible()

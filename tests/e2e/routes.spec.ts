@@ -30,6 +30,7 @@ const ROUTES: { route: string; testId: string; name: string }[] = [
   { route: '/coach', testId: 'page-coach', name: 'coach' },
   { route: '/library', testId: 'page-library', name: 'library' },
   { route: '/code', testId: 'page-code', name: 'code' },
+  { route: '/code/cert', testId: 'page-code-cert', name: 'code-cert' },
   { route: '/ielts', testId: 'page-ielts', name: 'ielts' },
   { route: '/settings/general', testId: 'page-settings', name: 'settings' },
   { route: '/settings/ai', testId: 'page-settings', name: 'settings-ai' },

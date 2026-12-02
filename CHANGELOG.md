@@ -2,6 +2,44 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.13.0] – 2026-12-02
+
+### Lập trình: luyện thi chứng chỉ Java OCP (1Z0-830)
+
+- **Mục mới "Chứng chỉ OCP"** trong chế độ Lập trình: luyện thi Oracle Java SE 21 Developer Professional (1Z0-830).
+  Trang chính có thông tin kỳ thi (50 câu, 120 phút, đạt từ 68%), tiến độ của bạn và lịch sử thi thử.
+- **11 chủ đề theo đề cương kỳ thi:**
+  - kiểu dữ liệu, chuỗi và ngày giờ;
+  - điều khiển luồng;
+  - lớp và record;
+  - kế thừa, interface, sealed và enum;
+  - ngoại lệ;
+  - mảng, collection và generics;
+  - lambda và Stream;
+  - module;
+  - lập trình đồng thời;
+  - I/O và NIO.2;
+  - bản địa hóa.
+- **Bài học tiếng Việt cho mỗi chủ đề** (khoảng 2.000–3.000 từ). Mỗi phần có ví dụ code chạy được và danh sách "bẫy
+  thường gặp trong đề thi". Đọc xong một bài được 20 XP lập trình.
+- **280 câu trắc nghiệm** kiểu đề thi thật: "đoạn code in ra gì", "có biên dịch được không", "chọn 2 đáp án đúng"…
+  Mỗi câu có giải thích bằng tiếng Việt, nói rõ vì sao từng lựa chọn sai là sai.
+- **Đáp án đã được kiểm chứng:** mỗi câu hỏi dạng code (237 câu) đều được biên dịch và chạy thật trên JDK 21. Đáp án là
+  đúng kết quả máy cho ra.
+- **Luyện tập theo chủ đề** hoặc ngẫu nhiên: chấm từng câu, hiện giải thích ngay. Câu chưa làm ra trước, rồi đến câu đã
+  sai. Lần đầu làm đúng một câu được 2 XP.
+- **Hỏi gia sư AI vì sao sai:** với câu làm sai (khi luyện tập hoặc khi xem lại bài thi thử), AI giải thích từng bước vì
+  sao lựa chọn của bạn sai, chỉ ra bẫy của đề và cho một quy tắc cần nhớ. Nút này chỉ hiện sau khi bạn đã trả lời, nên
+  không lộ đáp án trước.
+- **Thi thử có tính giờ:**
+  - 50 câu chia theo tỉ lệ các chủ đề của đề thật, làm trong 120 phút;
+  - chuyển qua lại giữa các câu, đánh dấu câu cần xem lại; hết giờ thì tự nộp;
+  - kết quả: đạt hay chưa đạt, điểm theo từng chủ đề, và xem lại câu sai kèm đáp án và giải thích;
+  - XP: 1 cho mỗi câu đúng, thêm 30 khi đạt.
+- Kết quả được đồng bộ, và ngày học tính vào chuỗi ngày chung.
+- Toàn bộ bài học và câu hỏi do B&T English tự soạn. Không phải câu hỏi từ đề thi thật; B&T English không liên kết với
+  Oracle.
+
 ## [1.12.0] – 2026-12-02
 
 ### Thi thử IELTS: đề đầy đủ 4 kỹ năng, chấm band như thi thật

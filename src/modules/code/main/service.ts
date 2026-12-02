@@ -24,6 +24,7 @@ import {
   type TrackProgress,
 } from '../shared/track'
 import type { CodeExplanation, JavaRuntimeStatus, RunResult } from '../shared/types'
+import { CERT_MODULE } from './cert'
 import { PRACTICE, PRACTICE_VI, probeFor, TRACK, TRACK_VI } from './content'
 import { grade } from './junit'
 import { codeExplainPrompt } from './prompts'
@@ -136,6 +137,11 @@ export class CodeService {
       if (d.complete) done.add(a.content_ref)
       xp += Number(d.xp ?? 0)
     }
+    // certification prep (lessons, practice, mock exams) earns programming XP too
+    for (const r of this.k.db.all<{ details: string | null }>('SELECT details FROM lesson_attempts WHERE module = ?', [
+      CERT_MODULE,
+    ]))
+      xp += Number(parse<{ xp?: number }>(r.details, {}).xp ?? 0)
     const placement = this.placementKnown()
     const mastered = new Set<string>(placement ?? [])
     for (const e of TRACK.exercises) if (done.has(e.slug)) for (const c of e.concepts) mastered.add(c)

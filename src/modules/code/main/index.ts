@@ -1,6 +1,7 @@
 // Main-process side of the Code module (learn programming, Java first): registers the IPC handlers.
 import type { Kernel } from '../../../main/kernel'
 import type { ModuleMain } from '../../types.main'
+import { CertService } from './cert'
 import { CODE_MIGRATIONS } from './migrations'
 import { CodeService } from './service'
 
@@ -39,5 +40,17 @@ export const codeMain: ModuleMain = {
     router.handle('code:placement', () => svc.placement())
     router.handle('code:finishPlacement', ({ known }) => svc.finishPlacement(known))
     router.handle('code:explain', (input) => svc.explain(input))
+    const cert = new CertService(kernel)
+    router.handle('code:certOverview', () => cert.overview())
+    router.handle('code:certLesson', ({ area }) => cert.lesson(area))
+    router.handle('code:certRead', ({ area, seconds }) => cert.markRead(area, seconds))
+    router.handle('code:certPractice', ({ area, count }) => cert.practice(area, count))
+    router.handle('code:certCheck', ({ id, given }) => cert.check(id, given))
+    router.handle('code:certExplain', ({ id, given }) => cert.explain(id, given))
+    router.handle('code:certMock', () => cert.startMock())
+    router.handle('code:certSubmitMock', ({ mockId, ids, answers, seconds }) =>
+      cert.submitMock(mockId, ids, answers, seconds),
+    )
+    router.handle('code:certMockResult', ({ attemptId }) => cert.mockResult(attemptId))
   },
 }

@@ -50,3 +50,46 @@ bài khái niệm, hoặc đánh dấu biết qua bài xếp lớp). Làm xong l
 Câu hỏi xếp lớp được **tạo tự động** từ lời giải mẫu của Exercism: mỗi khái niệm lấy một phương thức 3–8 dòng (hoặc hai
 phương thức ngắn liền nhau), xáo trộn các dòng để người học xếp lại. Thuật toán chọn câu hỏi dựa trên sơ đồ "học trước":
 biết một khái niệm thì coi như biết các khái niệm nền của nó; chưa biết thì coi như chưa biết các khái niệm xây trên nó.
+
+## Luyện chứng chỉ OCP (1Z0-830)
+
+Phần luyện chứng chỉ Java SE 21 Developer Professional (`/code/cert`) gồm 11 chủ đề theo đề cương của kỳ thi. Mỗi
+chủ đề có một bài học tiếng Việt và một bộ câu hỏi trắc nghiệm, cộng với bài thi thử 50 câu trong 120 phút (đạt từ 68%,
+như kỳ thi thật). Thông tin kỳ thi nằm trong `CERT_EXAM` (`src/modules/code/shared/cert.ts`), lấy từ trang chính thức
+của Oracle.
+
+- **Nội dung:** `src/modules/code/content/java-cert.json` (`areas[]`: bài học theo thứ tự `CERT_AREAS`;
+  `questions[]`). Toàn bộ bài học và câu hỏi do B&T English tự viết. Không lấy từ tài liệu có bản quyền (bài hướng dẫn
+  trên dev.java thuộc bản quyền Oracle, không được phân phối lại) và không dùng câu hỏi từ đề thi thật.
+- **Số câu thi thử mỗi chủ đề:** `CERT_AREAS[].mock` (tổng 50). Mỗi chủ đề phải có ít nhất gấp đôi số câu đó (có test
+  kiểm tra).
+- **Đáp án luôn giữ ở main:** câu luyện tập chỉ lộ đáp án sau khi bấm Kiểm tra; bài thi thử chỉ lộ đáp án sau khi nộp
+  bài.
+- **Gia sư AI** (`code:certExplain`, prompt `code.certExplain`) chỉ trả lời cho câu đã được làm. Prompt có kèm đáp án
+  đã kiểm chứng, và dặn AI không được cãi lại đáp án đó.
+- **XP lập trình:**
+  - đọc xong một bài: 20 XP (một lần);
+  - lần đầu làm đúng một câu luyện tập: 2 XP;
+  - thi thử: 1 XP cho mỗi câu đúng, đạt thì cộng thêm 30 XP.
+  Kết quả lưu trong `lesson_attempts`, module `code-cert`, nên được đồng bộ. Ngày học vẫn tính vào chuỗi ngày chung.
+
+### Kiểm tra đáp án bằng cách chạy thật
+
+Mỗi câu hỏi dạng code (`kind: "code"`) được biên dịch và chạy trên JDK 21:
+
+```powershell
+node scripts/verify-java-cert.cjs
+```
+
+- Script dịch bằng `javac --release 21` và chạy hai lần với locale `en_US` và múi giờ UTC, để biết kết quả thật: in ra
+  gì, lỗi biên dịch, ngoại lệ nào, hay chạy quá giờ.
+- Lựa chọn được đánh dấu `compileError: true` hoặc `exception: "java.lang.X"` khi kết quả là lỗi biên dịch hay ngoại lệ.
+- Các chỉ số trong `answers` phải khớp **đúng** những lựa chọn trùng với kết quả thật.
+- Câu khái niệm (`kind: "concept"`) chỉ được kiểm tra hình thức.
+- Tham số: `--only <id>` để kiểm tra một câu, `--java <đường dẫn java>` để chọn JDK.
+- Bộ test chạy script này khi đặt `LQ_TEST_JAVA_CERT=1`.
+
+Khi thêm hoặc sửa câu hỏi:
+- giải thích bằng tiếng Việt, nói rõ vì sao từng lựa chọn sai là sai;
+- không lặp lựa chọn;
+- chạy lại script trước khi commit.
