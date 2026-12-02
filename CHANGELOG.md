@@ -19,6 +19,11 @@
   - số sách đã đọc xong.
   - Chỉ những chương được tính (không đọc lướt) mới vào thống kê; xóa sách thì phần đọc của sách đó cũng ra khỏi thống kê.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.19.0.exe`    | 142 959 610 byte | `3e3f3a706403b9e56513d8f14f9972ba10f3ea91ca21f6eeb0ae2a82b2f22338` |
+| `BT-English-Portable-1.19.0.exe` | 126 061 423 byte | `1602615ba72fb0c6b2249b1afd60b37b8f088175cb589ed4c3d30b1776e1b677` |
+
 ## [1.18.0] – 2026-12-02
 
 ### ISTQB: thuật ngữ chuẩn Glossary, bài học theo LO và 357 câu luyện tập mở
