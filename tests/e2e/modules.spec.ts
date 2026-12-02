@@ -242,8 +242,9 @@ test('IELTS mock tests: a Reading section is marked with a band and an answer re
 
   const ids = await page.evaluate(async () => {
     const res = await window.lq.invoke('ielts:overview')
+    if (!res.ok) return null
     const o = res.data as { mocks: { task1: string; task2: string }[] }
-    return o.mocks[0]
+    return o.mocks[0] ?? null
   })
   if (!ids) throw new Error('no mock')
   await go(page, `/ielts/test/writing/${ids.task1}?task2=${ids.task2}`)
