@@ -26,6 +26,11 @@
 - Nguồn đề: **BandReady Core** (CC0). Đây là đề luyện tự soạn theo format IELTS, **không phải đề thi chính thức**.
   B&T English không liên kết với British Council, IDP hay Cambridge. Band của Viết và Nói là ước lượng.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.12.0.exe`    | 142 375 734 byte | `8c3510bc35603a7613363e3e11cc2efeda615329f56b362e619274a420380c2b` |
+| `BT-English-Portable-1.12.0.exe` | 125 495 055 byte | `a57867fb383397c322d1eb2b3c378dc52541b0c88a4f9c212f58e17acf587706` |
+
 ## [1.11.0] – 2026-12-02
 
 ### Lập trình: 129 bài luyện thêm từ Exercism Java
