@@ -24,6 +24,7 @@ export const readingMain: ModuleMain = {
     router.handle('reading:retell', (input) => service.retell(input))
     const books = service.books
     router.handle('reading:books', () => books.list())
+    router.handle('reading:bookStats', () => books.stats())
     router.handle('reading:importBook', ({ name, base64 }) => books.import(name, base64))
     router.handle('reading:book', ({ id }) => books.view(id))
     router.handle('reading:bookChapter', ({ id, idx }) => books.chapter(id, idx))

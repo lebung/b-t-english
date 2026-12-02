@@ -1,8 +1,21 @@
 // Reading one chapter of an imported book: the same comfortable reader as passages (tap a word to look it up and
 // save it, select text to highlight or have it explained, listen to a paragraph), a timer for reading speed, and
-// "chapter finished" → progress, XP the first time, on to the next chapter.
+// "chapter finished" → progress, XP the first time, on to the next chapter. "Listen to the chapter" reads it aloud
+// paragraph by paragraph and highlights the paragraph being read, so the learner can read along (and pause/resume).
 import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Flag, Gauge, List, Pause, Play, Trophy } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Flag,
+  Gauge,
+  Headphones,
+  List,
+  Pause,
+  Play,
+  Trophy,
+} from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { InteractiveText, SpeakButton, type WordSeed } from '@/components/learning'
@@ -25,6 +38,7 @@ import { READER_THEMES, ReaderSettingsBar, useReaderPrefs } from '../components/
 import { HIGHLIGHT_CLASS, SelectionMenu, type TextSelection } from '../components/SelectionMenu'
 import { formatClock, splitParagraphs } from '../components/shared'
 import { segmentByHighlights } from '../lib/highlights'
+import { READ_ALONG_RATES, useReadAlong } from '../lib/readAlong'
 
 export default function BookChapterPage() {
   const { id = '', idx: rawIdx = '0' } = useParams()
@@ -77,6 +91,7 @@ function Chapter({ view }: { view: BookChapterView }) {
     [view.hardWords],
   )
   const [side, setSide] = useState<'words' | 'notes'>('words')
+  const readAlong = useReadAlong(paragraphs)
   const [highlights, setHighlights] = useState<ReadingHighlight[]>(view.highlights)
   const bookUrl = `/reading/book/${encodeURIComponent(book.id)}`
   const goChapter = (i: number) => navigate(`${bookUrl}/${i}`)
@@ -272,6 +287,47 @@ function Chapter({ view }: { view: BookChapterView }) {
                   `khoảng ${Math.max(1, Math.round(chapter.words / 120))} phút`,
                 )}
               </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Button
+                  variant={readAlong.playing ? 'primary' : 'secondary'}
+                  size="sm"
+                  icon={readAlong.playing ? <Pause className="size-4" /> : <Headphones className="size-4" />}
+                  onClick={() => (readAlong.playing ? readAlong.pause() : readAlong.play(readAlong.current ?? 0))}
+                  data-testid="chapter-listen"
+                  data-playing={readAlong.playing ? 'true' : 'false'}
+                >
+                  {readAlong.playing
+                    ? L('Pause', 'Tạm dừng')
+                    : readAlong.current !== null && readAlong.current > 0
+                      ? L(
+                          `Continue from paragraph ${readAlong.current + 1}`,
+                          `Nghe tiếp từ đoạn ${readAlong.current + 1}`,
+                        )
+                      : L('Listen to the chapter', 'Nghe cả chương')}
+                </Button>
+                <select
+                  aria-label={L('Reading speed', 'Tốc độ đọc')}
+                  title={L('Reading speed', 'Tốc độ đọc')}
+                  className="h-8 rounded-md border border-line bg-surface-2 px-2 text-xs text-text"
+                  value={readAlong.rate}
+                  onChange={(e) => readAlong.setRate(Number(e.target.value))}
+                  data-testid="chapter-listen-rate"
+                >
+                  {READ_ALONG_RATES.map((r) => (
+                    <option key={r} value={r}>
+                      {r}×
+                    </option>
+                  ))}
+                </select>
+                {readAlong.current !== null && (
+                  <span className="text-xs text-faint tabular-nums" data-testid="chapter-listen-pos">
+                    {L(
+                      `paragraph ${readAlong.current + 1}/${paragraphs.length}`,
+                      `đoạn ${readAlong.current + 1}/${paragraphs.length}`,
+                    )}
+                  </span>
+                )}
+              </div>
             </header>
 
             <article
@@ -280,9 +336,26 @@ function Chapter({ view }: { view: BookChapterView }) {
               data-testid="chapter-body"
             >
               {segmentsByParagraph.map((segments, i) => (
-                <div key={i} id={`para-${i}`} data-para={i} className="group relative scroll-mt-24">
-                  <div className="absolute top-0 -left-11 hidden opacity-0 transition group-hover:opacity-100 sm:flex">
+                <div
+                  key={i}
+                  id={`para-${i}`}
+                  data-para={i}
+                  data-reading-now={readAlong.current === i ? 'true' : undefined}
+                  className={cx(
+                    'group relative scroll-mt-24 rounded-lg transition-colors',
+                    readAlong.current === i && '-mx-2 bg-accent/10 px-2 ring-1 ring-accent/30',
+                  )}
+                >
+                  <div className="absolute top-0 -left-11 hidden flex-col opacity-0 transition group-hover:opacity-100 sm:flex">
                     <SpeakButton text={paragraphs[i] ?? ''} label={L('Listen to paragraph', 'Nghe đoạn này')} />
+                    <IconButton
+                      label={L('Listen from here to the end', 'Nghe từ đoạn này đến hết')}
+                      onClick={() => readAlong.play(i)}
+                      className="size-8"
+                      data-testid={`para-listen-${i}`}
+                    >
+                      <Headphones className="size-4" />
+                    </IconButton>
                   </div>
                   <p className="text-pretty">
                     {segments.map((seg, k) => {

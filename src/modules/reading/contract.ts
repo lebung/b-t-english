@@ -95,6 +95,23 @@ export interface RetellFeedback {
 
 // ---------- the learner's own books (imported EPUB / .txt) ----------
 
+/** Totals over every imported book: what the learner has read, how long, how fast, and this week. */
+export interface BookStats {
+  books: number
+  booksFinished: number
+  chaptersRead: number
+  wordsRead: number
+  /** Reading time of the counted chapters (best time when a chapter was re-read). */
+  minutes: number
+  /** Words per minute over all counted chapters; null before the first one. */
+  averageWpm: number | null
+  /** Last 7 days (from now). */
+  chaptersThisWeek: number
+  wordsThisWeek: number
+  quizCorrect: number
+  quizTotal: number
+}
+
 export interface BookSummary {
   id: string
   title: string
@@ -260,6 +277,7 @@ export const readingContract = {
   'reading:retell': channel<RetellFeedback>()(z.object({ id: PassageId, text: z.string().trim().min(10).max(4000) })),
 
   'reading:books': channel<BookSummary[]>()(NoInput),
+  'reading:bookStats': channel<BookStats>()(NoInput),
   /** An EPUB or .txt file picked in the renderer, base64 (the file itself may be up to 30 MB). */
   'reading:importBook': channel<BookSummary>()(
     z.object({ name: z.string().trim().min(1).max(260), base64: z.string().min(1).max(41_000_000) }),

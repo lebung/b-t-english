@@ -1,6 +1,6 @@
-// Phases 7–8 (reading): import a book from this PC through the real UI, read a chapter with the timer, finish it for
-// XP, see its hard words, answer the AI quiz on it, go on to the next chapter, see the progress in the table of
-// contents, and delete the book again.
+// Phases 7–10 (reading): import a book from this PC through the real UI, read a chapter with the timer, finish it for
+// XP, see its hard words, answer the AI quiz on it, go on to the next chapter and listen to it paragraph by paragraph
+// (read-along), see the progress in the table of contents and the reading stats, and delete the book again.
 import { expect, test } from '@playwright/test'
 import { dismissRewards, expectNoSeriousErrors, launchApp, type LaunchedApp } from './fixtures'
 
@@ -18,7 +18,9 @@ const BOOK = [
   '',
   'CHAPTER II',
   '',
-  'In the morning she found a letter on the table. Nobody knew who had written it, and the sea was very quiet.',
+  'In the morning she found a letter on the table by the window.',
+  '',
+  'Nobody knew who had written it, and the sea was very quiet that day.',
   '',
   'CHAPTER III',
   '',
@@ -111,6 +113,44 @@ test('your books: import a .txt book, read a chapter for XP, continue, delete', 
   await page.getByTestId('chapter-next-after').click()
   await expect(page.getByTestId('chapter-title')).toHaveText('CHAPTER II')
 
+  // phase 10: read-along. The Windows voice is replaced by one that only finishes a paragraph when the test says so.
+  await page.evaluate(() => {
+    const w = window as unknown as { __utts: SpeechSynthesisUtterance[] }
+    w.__utts = []
+    speechSynthesis.speak = (u: SpeechSynthesisUtterance) => void w.__utts.push(u)
+    speechSynthesis.cancel = () => undefined
+  })
+  const endParagraph = () =>
+    page.evaluate(() => {
+      const u = (window as unknown as { __utts: SpeechSynthesisUtterance[] }).__utts.at(-1)
+      u?.onend?.call(u, new Event('end') as SpeechSynthesisEvent)
+    })
+  const listen = page.getByTestId('chapter-listen')
+  const now = page.locator('[data-reading-now]')
+  await listen.click()
+  await expect(listen).toHaveAttribute('data-playing', 'true')
+  await expect(now).toHaveAttribute('data-para', '0')
+  await expect(page.getByTestId('chapter-listen-pos')).toContainText('1/2')
+  await endParagraph()
+  await expect(now).toHaveAttribute('data-para', '1')
+  // pause keeps the place; continue goes on from the paragraph being read
+  await listen.click()
+  await expect(listen).toHaveAttribute('data-playing', 'false')
+  await expect(listen).toContainText(/2/)
+  await expect(now).toHaveAttribute('data-para', '1')
+  await listen.click()
+  await expect(listen).toHaveAttribute('data-playing', 'true')
+  await expect(now).toHaveAttribute('data-para', '1')
+  await page.screenshot({ path: 'test-results/e2e-artifacts/reading-book-read-along.png' })
+  await endParagraph()
+  await expect(listen).toHaveAttribute('data-playing', 'false')
+  await expect(now).toHaveCount(0)
+  // "listen from here" on a paragraph
+  await page.locator('#para-1').hover()
+  await page.getByTestId('para-listen-1').click()
+  await expect(now).toHaveAttribute('data-para', '1')
+  await listen.click()
+
   // the contents show chapter 1 as read and continue with chapter 2
   await page
     .getByRole('button', { name: /Mục lục|Contents/ })
@@ -127,6 +167,10 @@ test('your books: import a .txt book, read a chapter for XP, continue, delete', 
   const card = page.locator('[data-testid^="book-card-"]')
   await expect(card).toHaveCount(1)
   await expect(card).toContainText(/1\/3/)
+  // phase 10: reading stats over all books
+  await expect(page.getByTestId('book-stats-chapters')).toContainText('1')
+  await expect(page.getByTestId('book-stats-finished')).toContainText('0/1')
+  await expect(page.getByTestId('book-stats-speed')).toContainText('wpm')
   await card.getByRole('button', { name: /Xóa sách|Delete book/ }).click()
   await page
     .getByRole('dialog')

@@ -13,6 +13,7 @@ import {
   type BookPhonePage,
   type BookQuiz,
   type BookQuizResult,
+  type BookStats,
   type BookSummary,
   type BookView,
   type ReadingHighlight,
@@ -112,6 +113,44 @@ export class BookService {
     return this.k.db
       .all<BookRow>('SELECT * FROM reading_books ORDER BY COALESCE(last_opened_at, created_at) DESC, id')
       .map((r) => this.summarize(r, p))
+  }
+
+  stats(): BookStats {
+    const n = (v: unknown) => Number(v ?? 0)
+    const books = this.k.db.get<{ books: number; finished: number }>(
+      `SELECT COUNT(*) AS books,
+         COALESCE(SUM(CASE WHEN b.chapters > 0 AND (SELECT COUNT(completed_at) FROM reading_book_chapters c
+           WHERE c.book_id = b.id) >= b.chapters THEN 1 ELSE 0 END), 0) AS finished
+       FROM reading_books b`,
+    )
+    const read = this.k.db.get<{ chapters: number; words: number; seconds: number; timedWords: number }>(
+      `SELECT COUNT(*) AS chapters, COALESCE(SUM(words), 0) AS words, COALESCE(SUM(seconds), 0) AS seconds,
+         COALESCE(SUM(CASE WHEN seconds > 0 THEN words ELSE 0 END), 0) AS timedWords
+       FROM reading_book_chapters WHERE completed_at IS NOT NULL`,
+    )
+    const since = new Date(this.k.now().getTime() - 7 * 86_400_000).toISOString()
+    const week = this.k.db.get<{ chapters: number; words: number }>(
+      `SELECT COUNT(*) AS chapters, COALESCE(SUM(words), 0) AS words
+       FROM reading_book_chapters WHERE completed_at IS NOT NULL AND completed_at >= ?`,
+      [since],
+    )
+    const quiz = this.k.db.get<{ correct: number; total: number }>(
+      `SELECT COALESCE(SUM(quiz_correct), 0) AS correct, COALESCE(SUM(quiz_total), 0) AS total
+       FROM reading_book_chapters WHERE quiz_total IS NOT NULL`,
+    )
+    const seconds = n(read?.seconds)
+    return {
+      books: n(books?.books),
+      booksFinished: n(books?.finished),
+      chaptersRead: n(read?.chapters),
+      wordsRead: n(read?.words),
+      minutes: Math.round(seconds / 60),
+      averageWpm: seconds > 0 ? Math.round((n(read?.timedWords) / seconds) * 60) : null,
+      chaptersThisWeek: n(week?.chapters),
+      wordsThisWeek: n(week?.words),
+      quizCorrect: n(quiz?.correct),
+      quizTotal: n(quiz?.total),
+    }
   }
 
   import(name: string, base64: string): BookSummary {
