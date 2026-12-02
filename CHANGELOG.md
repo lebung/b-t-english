@@ -26,6 +26,11 @@
   200 MB, kiểm tra SHA-256). Mỗi lần chạy có giới hạn thời gian và bộ nhớ, nên vòng lặp vô tận không làm treo app.
 - Ghi công Exercism, Monaco, JUnit, AssertJ trong `THIRD_PARTY_NOTICES.md`.
 
+| File                            | Kích thước       | SHA-256                                                            |
+| ------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.7.0.exe`    | 141 271 439 byte | `a175685b00771a78021cf23128080715a09af0dde0e9a5256a586b2271c7a378` |
+| `BT-English-Portable-1.7.0.exe` | 124 436 273 byte | `e58ca83f310d7ce118e81374969809953ec39c8102430f279287d5492a16a82a` |
+
 ## [1.6.1] – 2026-12-02
 
 ### Sửa lỗi đồng bộ khi đăng nhập trên máy thứ hai
