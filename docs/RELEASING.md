@@ -48,10 +48,17 @@ bộ cài, không có mã nguồn. Repo mã nguồn `b-t-english` có thể đ�
    ```
 
    Script `scripts/release.cjs` làm các việc sau:
+   - kiểm tra token có quyền ghi vào `b-t-english-releases` và bản `v1.6.1` chưa được phát hành;
    - lấy ghi chú phát hành từ CHANGELOG;
    - build;
-   - tạo release `v1.6.1` trên `b-t-english-releases`;
-   - tải lên `BT-English-Setup-1.6.1.exe`, `.blockmap`, `latest.yml` và bản Portable.
+   - tạo release `v1.6.1` dạng nháp, tải lên `BT-English-Setup-1.6.1.exe`, `.blockmap`, `latest.yml` và bản
+     Portable, rồi mới công khai. Nhờ vậy các máy đã cài không bao giờ thấy một bản phát hành thiếu file.
+
+   Nếu bước tải lên bị lỗi mạng (bản build đã xong), chạy lại phần tải lên mà không cần build lại:
+
+   ```powershell
+   npm run release -- --skip-build
+   ```
 
    Các máy đã cài sẽ thấy bản mới trong vòng vài giờ, hoặc ngay khi bấm **Kiểm tra cập nhật**.
 
