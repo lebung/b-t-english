@@ -1,5 +1,6 @@
 // Feature modules loaded by the main process. Adding a module = adding one line here.
 import { cinemaMain } from './cinema/main'
+import { codeMain } from './code/main'
 import { coachMain } from './coach/main'
 import { grammarMain } from './grammar/main'
 import { journeyMain } from './journey/main'
@@ -20,4 +21,5 @@ export const MODULES_MAIN: ModuleMain[] = [
   cinemaMain,
   tutorMain,
   coachMain,
+  codeMain,
 ]

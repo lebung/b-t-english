@@ -21,6 +21,9 @@ export const fakeCipher: Cipher = {
       .join(''),
 }
 
+// The Code module must not find the developer's own JDK in ordinary tests (tests that run Java opt in).
+process.env.LQ_CODE_JAVA ??= 'none'
+
 export function tempDir(prefix = 'lq-test-'): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix))
 }

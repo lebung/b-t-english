@@ -32,6 +32,8 @@ import { UpdateService, type UpdaterLike } from './update/updateService'
 const isDev = !app.isPackaged && !!process.env.ELECTRON_RENDERER_URL
 // Test mode (simulated AI, isolated data) is only honoured by development builds, never by the released app.
 const isE2E = process.env.LQ_E2E === '1' && !app.isPackaged
+// E2E runs must not depend on a JDK installed on the machine (Code module).
+if (isE2E) process.env.LQ_CODE_JAVA ??= 'none'
 
 // Released builds refuse debugger / remote-control switches (the inspect fuse already blocks --inspect for Node).
 if (app.isPackaged && process.argv.some((a) => /^--(inspect|remote-debugging|remote-allow-origins|js-flags)/.test(a))) {

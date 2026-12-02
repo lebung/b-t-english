@@ -61,6 +61,54 @@ test('Grammar Kingdom: complete a drill and earn XP', async () => {
   expect(await totalXp(page)).toBeGreaterThan(before)
 })
 
+test('Learn Java: finish the first lesson step by step and earn XP', async () => {
+  const { page } = lq
+  const before = await totalXp(page)
+  await go(page, '/code')
+  await expect(page.getByTestId('code-runtime')).toBeVisible()
+  // E2E never uses a JDK installed on the machine: the one-time install is offered instead.
+  await expect(page.getByTestId('code-install-java')).toBeVisible()
+  await page.getByTestId('code-continue').click()
+  const lesson = await page.evaluate(async () => {
+    const id = window.location.hash.split('/').pop() ?? ''
+    const res = (await window.lq.invoke('code:lesson', { id })) as {
+      data: { lesson: { steps: Record<string, unknown>[] } }
+    }
+    return res.data.lesson
+  })
+  for (const [i, step] of lesson.steps.entries()) {
+    await expect(page.getByTestId('code-step')).toHaveAttribute('data-kind', String(step.kind))
+    if (step.kind === 'predict') await page.getByTestId(`code-option-${step.answer as number}`).click()
+    else if (step.kind === 'quiz') {
+      const answer = step.answer as number[]
+      for (const a of answer) await page.getByTestId(`code-option-${a}`).click()
+      if (answer.length > 1) await page.getByTestId('code-check').click()
+    } else if (step.kind === 'order') {
+      for (const line of step.lines as string[])
+        await page.getByTestId('code-order-line').filter({ hasText: line.trim() }).first().click()
+      await page.getByTestId('code-check').click()
+    } else if (step.kind === 'fill') {
+      for (const [g, b] of (step.blanks as { answers: string[] }[]).entries())
+        await page.getByTestId(`code-gap-${g}`).fill(b.answers[0] ?? '')
+      await page.getByTestId('code-check').click()
+    } else if (step.kind === 'fix' || step.kind === 'write') {
+      await page.getByRole('button', { name: /Tạm bỏ qua|Skip for now/ }).click()
+    }
+    if (step.kind !== 'explain' && step.kind !== 'fix' && step.kind !== 'write')
+      await expect(page.getByTestId('code-feedback-ok')).toBeVisible()
+    if (i < lesson.steps.length - 1) await page.getByTestId('code-next').click()
+  }
+  await page.getByTestId('code-finish').click()
+  await expect(page.getByTestId('code-summary')).toBeVisible()
+  await dismissRewards(page)
+  await page.getByTestId('code-save-terms').click()
+  await expect(page.getByTestId('code-save-terms')).toBeDisabled()
+  expect(await totalXp(page)).toBeGreaterThan(before)
+  // the next lesson is now open on the course map
+  await go(page, '/code')
+  await expect(page.locator('[data-testid^="code-lesson-"]').nth(1)).toBeEnabled()
+})
+
 test('Cinema Mode: play a film from the first scene to an ending', async () => {
   const { page } = lq
   const before = await totalXp(page)

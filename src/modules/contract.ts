@@ -4,6 +4,7 @@ import { kernelContract } from '@shared/kernelContract'
 import type { ChannelInput, ChannelOutput } from '@shared/ipc'
 import { cinemaContract } from './cinema/contract'
 import { coachContract } from './coach/contract'
+import { codeContract } from './code/contract'
 import { grammarContract } from './grammar/contract'
 import { journeyContract } from './journey/contract'
 import { listeningContract } from './listening/contract'
@@ -23,6 +24,7 @@ export const CONTRACT = {
   ...cinemaContract,
   ...tutorContract,
   ...coachContract,
+  ...codeContract,
 }
 
 export type Contract = typeof CONTRACT

@@ -48,6 +48,8 @@ export interface Kernel {
   log: KernelLog
   paths: KernelPaths
   now: () => Date
+  /** HTTP client for module downloads (the injected fake in tests, so they never touch the network). */
+  fetch: typeof fetch
   /** Pushes an event to the renderer (no-op in tests unless replaced). */
   push: (event: PushEvent, payload: unknown) => void
   /** Shows a Windows notification; clicking it opens `route` (no-op in tests unless replaced). */
@@ -155,6 +157,7 @@ export async function createKernel(opts: CreateKernelOptions): Promise<Kernel> {
     log,
     paths: opts.paths,
     now,
+    fetch: opts.fetchImpl ?? ((...args: Parameters<typeof fetch>) => globalThis.fetch(...args)),
     push: () => undefined,
     notify: () => undefined,
     telegram: null as unknown as TelegramPort,
