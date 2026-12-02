@@ -28,6 +28,11 @@
   - Lần chấm đầu tiên được tính vào kỹ năng Đọc; mục lục hiện kết quả câu hỏi của từng chương.
 - **Kể lại chương:** viết lại nội dung chương bằng tiếng Anh, AI nhận xét các ý chính đã nêu, chỗ chưa đúng, sửa câu và gợi ý bài kể mẫu (dùng chung với phần kể lại của bài đọc có sẵn).
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.16.0.exe`    | 142 740 574 byte | `5d6f188096cf7962a8e79927419c06c49bcce2e53fa9eb9576856760d57203a8` |
+| `BT-English-Portable-1.16.0.exe` | 125 845 344 byte | `d044b3e7199c11383e600a3c4d29c82d8bb1fd8921dfca9f9424a850b8a034fd` |
+
 ## [1.15.0] – 2026-12-02
 
 ### ISTQB: phân tích lịch sử đầy đủ và chẩn đoán tự tạo câu mới
