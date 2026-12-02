@@ -67,7 +67,23 @@ const javaFiles = (dir) => {
 
 /** Test file with @Disabled removed (Exercism disables all but the first test for the CLI workflow). */
 const cleanTest = (code) =>
-  code.replace(/^\s*@Disabled\(.*?\)\s*\n/gm, '').replace(/^import org\.junit\.jupiter\.api\.Disabled;\n/m, '')
+  code.replace(/^[ \t]*@Disabled(\(.*?\))?[ \t]*\n/gm, '').replace(/^import org\.junit\.jupiter\.api\.Disabled;\n/m, '')
+
+/**
+ * Practice exercises left out, with the reason: they cannot be graded fairly in the app.
+ */
+const PRACTICE_SKIP = {
+  // refactoring exercises: the starter code already passes every test
+  ledger: 'refactoring',
+  markdown: 'refactoring',
+  'tree-building': 'refactoring',
+  // need libraries the app does not ship
+  'rest-api': 'needs org.json',
+  hangman: 'needs RxJava',
+  // the reference solution needs a second class / runs past the time limit on large puzzles
+  forth: 'reference needs extra classes',
+  alphametics: 'reference too slow for the grading time limit',
+}
 
 const concepts = config.concepts.map((c) => ({
   slug: c.slug,
@@ -120,6 +136,44 @@ for (const e of config.exercises.concept) {
   })
 }
 
+// Practice exercises: one task each (pass every test), difficulty 1-10, linked to concepts through `practices`
+// and `prerequisites`. Written to a separate file so the concept course stays small.
+const practice = []
+for (const e of config.exercises.practice) {
+  if (e.status === 'deprecated' || PRACTICE_SKIP[e.slug]) continue
+  const dir = path.join(src, 'exercises', 'practice', e.slug)
+  if (!fs.existsSync(dir)) continue
+  const meta = JSON.parse(read('exercises', 'practice', e.slug, '.meta', 'config.json'))
+  const rel = (p) => path.relative(dir, p).split(path.sep).join('/')
+  const file = (p) => ({ path: rel(p), content: fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n') })
+  const solution = meta.files.solution.map((p) => file(path.join(dir, p)))
+  const tests = meta.files.test.map((p) => {
+    const f = file(path.join(dir, p))
+    return { ...f, content: cleanTest(f.content) }
+  })
+  const testPaths = new Set(tests.map((t) => t.path))
+  // extra test classes (e.g. tests for a provided class) are not part of the learner's goal
+  const helpers = javaFiles(path.join(dir, 'src', 'test', 'java'))
+    .map(file)
+    .filter((f) => !testPaths.has(f.path) && !/@Test\b/.test(f.content))
+  const editor = (meta.files.editor ?? []).map((p) => file(path.join(dir, p)))
+  const exemplar = (meta.files.example ?? meta.files.exemplar ?? []).map((p) => file(path.join(dir, p)))
+  const docs = ['instructions.md', 'introduction.md', 'instructions.append.md']
+    .filter((f) => exists('exercises', 'practice', e.slug, '.docs', f))
+    .map((f) => read('exercises', 'practice', e.slug, '.docs', f).trim())
+  practice.push({
+    slug: e.slug,
+    name: e.name,
+    uuid: e.uuid,
+    difficulty: e.difficulty ?? 1,
+    practices: e.practices ?? [],
+    prerequisites: e.prerequisites ?? [],
+    blurb: meta.blurb ?? '',
+    instructions: docs.join('\n\n'),
+    files: { solution, editor, tests, helpers, exemplar },
+  })
+}
+
 const out = {
   source: {
     name: 'Exercism Java track',
@@ -134,6 +188,11 @@ const out = {
 fs.mkdirSync(outDir, { recursive: true })
 fs.writeFileSync(path.join(outDir, 'exercism-java.json'), `${JSON.stringify(out, null, 1)}\n`)
 fs.writeFileSync(path.join(outDir, 'EXERCISM-LICENSE.txt'), read('LICENSE'))
+fs.writeFileSync(
+  path.join(outDir, 'exercism-java-practice.json'),
+  `${JSON.stringify({ commit, exercises: practice }, null, 1)}\n`,
+)
+console.log(`Imported ${practice.length} practice exercises`)
 console.log(
   `Imported ${exercises.length} concept exercises, ${concepts.length} concepts from ${commit.slice(0, 12)} → ` +
     path.relative(root, path.join(outDir, 'exercism-java.json')),

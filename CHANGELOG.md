@@ -2,6 +2,22 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.11.0] – 2026-12-02
+
+### Lập trình: 129 bài luyện thêm từ Exercism Java
+
+- **Mục "Bài luyện thêm"** dưới bản đồ khóa Java: 129 bài toán thật của Exercism (năm nhuận, mã Caesar, bộ đếm từ, cây
+  nhị phân…), xếp từ dễ đến khó (độ khó 1–10), **đề bài đã dịch sang tiếng Việt**, vẫn xem được bản tiếng Anh gốc.
+- Mỗi bài **mở khi bạn đã nắm các khái niệm nó cần**, từ bài học trên bản đồ hoặc từ bài xếp lớp. Người đã biết Java
+  làm được bài khó ngay, không phải làm lại từ đầu.
+- Lọc theo **Dễ / Vừa / Khó** và theo **Đang mở / Đã làm**. Mỗi bài có thanh độ khó và các khái niệm liên quan.
+- Làm bài trong cùng trình soạn thảo, chấm bằng JUnit như bài khái niệm. Mục tiêu là **qua hết test**, danh sách test
+  hiện rõ test nào đạt, test nào chưa và vì sao. Gia sư AI vẫn giải thích lỗi khi có.
+- Làm xong lần đầu được **10 + 5 × độ khó** XP lập trình, và ngày đó tính vào chuỗi ngày học chung. Xong một bài,
+  app gợi ý bài luyện mở tiếp theo.
+- Lời giải mẫu của cả 129 bài đã được chạy thử. Bỏ 7 bài không chấm công bằng được trong app: bài tái cấu trúc mà code ban đầu
+  đã qua hết test, bài cần thư viện ngoài, và bài chạy quá giới hạn thời gian.
+
 ## [1.10.0] – 2026-12-02
 
 ### Lộ trình liên kết: học theo khóa, ôn đúng từ vừa học, kiểm tra cuối cấp

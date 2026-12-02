@@ -15,6 +15,8 @@ import {
   type GradeView,
   type PlacementResult,
   type PlacementView,
+  type PracticeCard,
+  type PracticeExercise,
   type TaskResult,
   type TrackExercise,
   type TrackFile,
@@ -22,7 +24,7 @@ import {
   type TrackProgress,
 } from '../shared/track'
 import type { CodeExplanation, JavaRuntimeStatus, RunResult } from '../shared/types'
-import { probeFor, TRACK, TRACK_VI } from './content'
+import { PRACTICE, PRACTICE_VI, probeFor, TRACK, TRACK_VI } from './content'
 import { grade } from './junit'
 import { codeExplainPrompt } from './prompts'
 import { runJava } from './runner'
@@ -33,6 +35,34 @@ export const PLACEMENT_MODULE = 'code-placement'
 /** XP for finishing an exercise: per task, plus a bonus for the whole exercise. */
 export const XP_PER_TASK = 15
 export const XP_BONUS = 25
+/** XP for a practice exercise (all tests passing): a base plus more for harder ones (difficulty 1–10). */
+export const practiceXp = (difficulty: number) => 10 + 5 * difficulty
+export const PRACTICE_TASK_TITLE = 'Vượt qua tất cả các test'
+
+const PRACTICE_BY_SLUG = new Map(PRACTICE.map((p) => [p.slug, p]))
+
+/** A practice exercise in the concept-exercise shape (one task: pass every test). */
+function practiceAsTrack(p: PracticeExercise): TrackExercise {
+  return {
+    slug: p.slug,
+    name: p.name,
+    uuid: p.uuid,
+    blurb: p.blurb,
+    concepts: p.practices,
+    prerequisites: p.prerequisites,
+    tasks: [{ id: 1, title: 'Make all tests pass' }],
+    docs: { introduction: '', instructions: p.instructions, hints: { general: '', tasks: {} } },
+    files: p.files,
+    authors: [],
+    forkedFrom: [],
+  }
+}
+
+/** Practice exercises are optional: open once their prerequisite concepts are mastered, never "known". */
+function practiceStatus(p: PracticeExercise, mastered: Set<string>, done: Set<string>): PracticeCard['status'] {
+  if (done.has(p.slug)) return 'done'
+  return p.prerequisites.every((c) => mastered.has(c)) ? 'open' : 'locked'
+}
 
 const NOT_READY = 'Chưa có Java để chạy chương trình. Vào trang Lập trình và bấm "Cài Java" (chỉ cần làm một lần).'
 
@@ -74,16 +104,18 @@ export class CodeService {
   // ---------- content ----------
   private exerciseOrThrow(slug: string): TrackExercise {
     const e = TRACK.exercises.find((x) => x.slug === slug)
-    if (!e) throw new UserError('not_found', 'Không tìm thấy bài này.')
-    return e
+    if (e) return e
+    const p = PRACTICE_BY_SLUG.get(slug)
+    if (p) return practiceAsTrack(p)
+    throw new UserError('not_found', 'Không tìm thấy bài này.')
   }
 
   private conceptName(slug: string): string {
     return TRACK_VI.concepts[slug]?.name ?? TRACK.concepts.find((c) => c.slug === slug)?.name ?? slug
   }
 
-  private nameOf(e: TrackExercise): string {
-    return TRACK_VI.exercises[e.slug]?.name ?? e.name
+  private nameOf(e: { slug: string; name: string }): string {
+    return TRACK_VI.exercises[e.slug]?.name ?? PRACTICE_VI.exercises[e.slug]?.name ?? e.name
   }
 
   // ---------- progress ----------
@@ -127,12 +159,22 @@ export class CodeService {
       level: lvl.level,
       xpIntoLevel: lvl.xpIntoLevel,
       xpForNextLevel: lvl.xpForNextLevel,
-      done: s.done.size,
+      done: TRACK.exercises.filter((e) => s.done.has(e.slug)).length,
       known: TRACK.exercises.filter((e) => exerciseStatus(e, s.mastered, s.done) === 'known').length,
       total: TRACK.exercises.length,
       concepts: TRACK.concepts.length,
       mastered: s.mastered.size,
+      practiceDone: PRACTICE.filter((p) => s.done.has(p.slug)).length,
+      practiceTotal: PRACTICE.length,
     }
+  }
+
+  /** Next open, unfinished practice exercise after `after` in difficulty order. */
+  private nextPractice(mastered: Set<string>, done: Set<string>, after: string): { slug: string; name: string } | null {
+    const start = PRACTICE.findIndex((p) => p.slug === after) + 1
+    const order = [...PRACTICE.slice(start), ...PRACTICE.slice(0, start)]
+    const n = order.find((p) => p.slug !== after && practiceStatus(p, mastered, done) === 'open')
+    return n ? { slug: n.slug, name: this.nameOf(n) } : null
   }
 
   /** First open exercise in track order (after `after`, wrapping around). */
@@ -158,8 +200,18 @@ export class CodeService {
       tasks: e.tasks.length,
       bestTasks: s.best.get(e.slug)?.size ?? 0,
     }))
+    const practice: PracticeCard[] = PRACTICE.map((p) => ({
+      slug: p.slug,
+      name: this.nameOf(p),
+      nameEn: p.name,
+      blurb: PRACTICE_VI.exercises[p.slug]?.blurb ?? p.blurb,
+      difficulty: p.difficulty,
+      concepts: p.practices.map((c) => ({ slug: c, name: this.conceptName(c) })),
+      status: practiceStatus(p, s.mastered, s.done),
+    }))
     return {
       exercises,
+      practice,
       next: this.nextOpen(s.mastered, s.done),
       progress: this.progress(),
       placementDone: s.placementDone,
@@ -177,7 +229,9 @@ export class CodeService {
   exercise(slug: string): ExerciseView {
     const e = this.exerciseOrThrow(slug)
     const s = this.state()
+    const practice = PRACTICE_BY_SLUG.get(slug)
     const vi = TRACK_VI.exercises[slug]
+    const pvi = PRACTICE_VI.exercises[slug]
     const starter = e.files.solution
     const saved = this.draft(slug)
     // A draft only counts when it has the same files as the starter (the track may have changed since).
@@ -185,7 +239,32 @@ export class CodeService {
       saved && saved.length === starter.length && starter.every((f) => saved.some((d) => d.path === f.path))
         ? starter.map((f) => saved.find((d) => d.path === f.path) as TrackFile)
         : starter
+    const done = new Set([...s.done, slug])
+    if (practice)
+      return {
+        kind: 'practice',
+        difficulty: practice.difficulty,
+        slug,
+        name: this.nameOf(e),
+        nameEn: e.name,
+        blurb: pvi?.blurb ?? e.blurb,
+        concepts: e.concepts.map((c) => ({ slug: c, name: this.conceptName(c) })),
+        status: practiceStatus(practice, s.mastered, s.done),
+        docs: pvi ? { ...e.docs, instructions: pvi.instructions } : e.docs,
+        docsEn: e.docs,
+        translated: !!pvi,
+        tasks: [{ id: 1, title: PRACTICE_TASK_TITLE }],
+        files,
+        starter,
+        readonly: e.files.editor,
+        passedTasks: [...(s.best.get(slug) ?? [])].sort((a, b) => a - b),
+        next: this.nextPractice(s.mastered, done, slug),
+        runtime: this.runtime.status(),
+        aiAvailable: this.k.ai.isAvailable(),
+      }
     return {
+      kind: 'concept',
+      difficulty: null,
       slug,
       name: this.nameOf(e),
       nameEn: e.name,
@@ -200,7 +279,7 @@ export class CodeService {
       starter,
       readonly: e.files.editor,
       passedTasks: [...(s.best.get(slug) ?? [])].sort((a, b) => a - b),
-      next: this.nextOpen(s.mastered, new Set([...s.done, slug]), slug),
+      next: this.nextOpen(s.mastered, done, slug),
       runtime: this.runtime.status(),
       aiAvailable: this.k.ai.isAvailable(),
     }
@@ -264,9 +343,12 @@ export class CodeService {
       e.files.tests.map((t) => path.basename(t.path, '.java')),
       { workRoot: this.workRoot },
     )
-    const tasksVi = TRACK_VI.exercises[slug]?.tasks
+    const practice = PRACTICE_BY_SLUG.get(slug)
+    const tasksVi = practice ? [{ id: 1, title: PRACTICE_TASK_TITLE }] : TRACK_VI.exercises[slug]?.tasks
+    // Practice tests are not tagged by task: they all belong to its single task.
+    const taskOf = (x: { task: number | null }) => (practice ? 1 : x.task)
     const tasks: TaskResult[] = e.tasks.map((t) => {
-      const tests = res.tests.filter((x) => x.task === t.id)
+      const tests = res.tests.filter((x) => taskOf(x) === t.id)
       return {
         id: t.id,
         title: tasksVi?.find((v) => v.id === t.id)?.title ?? t.title,
@@ -275,7 +357,10 @@ export class CodeService {
       }
     })
     const other = res.tests
-      .filter((x) => x.task === null || !e.tasks.some((t) => t.id === x.task))
+      .filter((x) => {
+        const t = taskOf(x)
+        return t === null || !e.tasks.some((k) => k.id === t)
+      })
       .map((x) => ({ name: x.name, passed: x.passed, message: x.message }))
     const allPassed = res.compiled && !res.timedOut && res.tests.length > 0 && res.tests.every((x) => x.passed)
     const passed = tasks.filter((t) => t.passed).map((t) => t.id)
@@ -284,7 +369,11 @@ export class CodeService {
     if (res.compiled) {
       const before = this.state()
       const firstCompletion = allPassed && !before.done.has(slug)
-      const xp = firstCompletion ? XP_PER_TASK * e.tasks.length + XP_BONUS : 0
+      const xp = !firstCompletion
+        ? 0
+        : practice
+          ? practiceXp(practice.difficulty)
+          : XP_PER_TASK * e.tasks.length + XP_BONUS
       this.k.db.run(
         `INSERT INTO lesson_attempts(module, content_ref, title, score, duration_sec, details, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -301,7 +390,10 @@ export class CodeService {
       if (firstCompletion) {
         const reward = this.logActivity(e, durationSec, before.xp, xp)
         const after = this.state()
-        completed = { reward, xp, next: this.nextOpen(after.mastered, after.done, slug) }
+        const next = practice
+          ? this.nextPractice(after.mastered, after.done, slug)
+          : this.nextOpen(after.mastered, after.done, slug)
+        completed = { reward, xp, next }
       }
     }
     return {
@@ -367,7 +459,7 @@ export class CodeService {
   // ---------- AI ----------
   async explain(input: { slug: string; code: string; problem: string }): Promise<CodeExplanation> {
     const e = this.exerciseOrThrow(input.slug)
-    const vi = TRACK_VI.exercises[input.slug]
+    const vi = TRACK_VI.exercises[input.slug] ?? PRACTICE_VI.exercises[input.slug]
     const res = await this.k.ai.run(codeExplainPrompt, {
       lessonTitle: this.nameOf(e),
       task: (vi?.instructions ?? e.docs.instructions).slice(0, 3000),

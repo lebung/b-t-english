@@ -70,6 +70,34 @@ export interface ExerciseVi {
   tasks: TrackTask[]
 }
 
+/** A practice exercise: one goal (pass every test), difficulty 1–10, linked to the concepts it exercises. */
+export interface PracticeExercise {
+  slug: string
+  name: string
+  uuid: string
+  difficulty: number
+  /** Concepts this exercise practises (may be empty). */
+  practices: string[]
+  prerequisites: string[]
+  blurb: string
+  instructions: string
+  files: TrackExercise['files']
+}
+
+export interface PracticeVi {
+  exercises: Record<string, { name: string; blurb: string; instructions: string }>
+}
+
+export interface PracticeCard {
+  slug: string
+  name: string
+  nameEn: string
+  blurb: string
+  difficulty: number
+  concepts: { slug: string; name: string }[]
+  status: 'done' | 'open' | 'locked'
+}
+
 export interface TrackVi {
   exercises: Record<string, ExerciseVi>
   concepts: Record<string, { name: string; blurb: string }>
@@ -210,10 +238,14 @@ export interface TrackProgress {
   total: number
   concepts: number
   mastered: number
+  practiceDone: number
+  practiceTotal: number
 }
 
 export interface TrackOverview {
   exercises: ExerciseCard[]
+  /** Practice exercises (Exercism practice track), easiest first. */
+  practice: PracticeCard[]
   next: { slug: string; name: string } | null
   progress: TrackProgress
   placementDone: boolean
@@ -223,6 +255,9 @@ export interface TrackOverview {
 }
 
 export interface ExerciseView {
+  /** 'concept': a lesson with tasks; 'practice': one goal, pass every test. */
+  kind: 'concept' | 'practice'
+  difficulty: number | null
   slug: string
   name: string
   nameEn: string

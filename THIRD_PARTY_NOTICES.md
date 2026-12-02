@@ -167,9 +167,10 @@ SOFTWARE.
 - **License:** MIT
 - **What B&T English uses:** the programming mode's course: the concept list and its prerequisite graph, every
   active concept exercise (introduction, instructions, hints, starter files, JUnit tests and test helpers,
-  reference solutions). Imported by `scripts/import-exercism.cjs` into `src/modules/code/content/`. The
-  reference solutions also provide the placement questions. The Vietnamese translation
-  (`exercism-java.vi.json`) is a B&T English addition.
+  reference solutions), and the practice exercises (instructions, difficulty, starter files, JUnit tests and
+  example solutions). Imported by `scripts/import-exercism.cjs` into `src/modules/code/content/`. The
+  reference solutions also provide the placement questions. The Vietnamese translations
+  (`exercism-java.vi.json`, `exercism-java-practice.vi.json`) are a B&T English addition.
 
 ```
 MIT License

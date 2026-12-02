@@ -28,6 +28,7 @@ import type { CodeExplanation } from '../../shared/types'
 import { notifyCodeProgress } from '../components/CodeLevel'
 import { Markdown, splitTasks } from '../components/Markdown'
 import { RuntimeCard } from '../components/parts'
+import { DifficultyMeter } from '../components/PracticeSection'
 import { useJavaRuntime } from '../components/useRuntime'
 
 const MonacoEditor = lazy(() => import('../components/Monaco'))
@@ -118,6 +119,65 @@ function TaskList({ view, english, result }: { view: ExerciseView; english: bool
   )
 }
 
+/** A practice exercise: the problem statement, then every test with its result after a run. */
+function PracticeBrief({ view, english, result }: { view: ExerciseView; english: boolean; result: GradeView | null }) {
+  const L = useL()
+  const tests = result?.compiled ? [...(result.tasks[0]?.tests ?? []), ...result.other] : []
+  const passed = tests.filter((t) => t.passed).length
+  return (
+    <div className="space-y-4" data-testid="code-practice-brief">
+      <Markdown text={(english ? view.docsEn : view.docs).instructions} />
+      <div
+        className={cx(
+          'rounded-xl border p-4',
+          result?.allPassed ? 'border-success/40 bg-success/5' : result ? 'border-warning/40' : 'border-line',
+        )}
+        data-testid="code-task-1"
+      >
+        <div className="flex items-center gap-2 font-semibold">
+          {result?.allPassed || (!result && view.passedTasks.includes(1)) ? (
+            <CheckCircle2 className="size-5 shrink-0 text-success" />
+          ) : result ? (
+            <XCircle className="size-5 shrink-0 text-warning" />
+          ) : (
+            <Circle className="size-5 shrink-0 text-faint" />
+          )}
+          {L('Goal: make every test pass', 'Mục tiêu: vượt qua tất cả các test')}
+          {tests.length > 0 && (
+            <span className="ml-auto text-sm font-normal text-muted">
+              {passed}/{tests.length} test
+            </span>
+          )}
+        </div>
+        {!result && (
+          <p className="mt-1 text-sm text-muted">
+            {L(
+              'Write your solution in the editor, then press "Run the tests".',
+              'Viết lời giải trong khung soạn thảo rồi bấm "Chạy kiểm tra".',
+            )}
+          </p>
+        )}
+        {tests.length > 0 && (
+          <ul className="mt-3 max-h-72 space-y-1 overflow-y-auto text-xs">
+            {[...tests]
+              .sort((a, b) => Number(a.passed) - Number(b.passed))
+              .map((x, i) => (
+                <li key={i} className={cx('rounded px-2 py-1', x.passed ? 'text-success' : 'bg-warning/10')}>
+                  <span className="font-medium">
+                    {x.passed ? '✓' : '✗'} {x.name}
+                  </span>
+                  {!x.passed && x.message && x.message !== 'not run' && (
+                    <pre className="mt-0.5 font-code whitespace-pre-wrap text-muted">{x.message.slice(0, 400)}</pre>
+                  )}
+                </li>
+              ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function splitTitle(md: string, id: number): string | null {
   return new RegExp(`^## ${id}\\.\\s+(.+)$`, 'm').exec(md)?.[1]?.trim() ?? null
 }
@@ -132,9 +192,12 @@ function Completed({ view, result }: { view: ExerciseView; result: NonNullable<G
         <div className="mt-2 font-display text-xl font-semibold">
           {L('Exercise complete!', 'Hoàn thành bài!')} <span className="text-accent">+{result.xp} XP</span>
         </div>
-        <p className="mt-1 text-sm text-muted">
-          {L('You can now use', 'Bạn đã nắm được')}: {view.concepts.map((c) => c.name).join(', ')}
-        </p>
+        {view.concepts.length > 0 && (
+          <p className="mt-1 text-sm text-muted">
+            {view.kind === 'practice' ? L('You practised', 'Bạn đã luyện') : L('You can now use', 'Bạn đã nắm được')}:{' '}
+            {view.concepts.map((c) => c.name).join(', ')}
+          </p>
+        )}
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           {result.next && (
             <Button
@@ -266,10 +329,17 @@ export default function ExercisePage() {
             ))}
           </div>
         </div>
-        <div className="text-sm text-muted">
-          <ListChecks className="mr-1 inline size-4" />
-          {passedCount}/{data.tasks.length} {L('tasks', 'nhiệm vụ')}
-        </div>
+        {data.kind === 'practice' && data.difficulty !== null ? (
+          <div className="flex items-center gap-2 text-sm text-muted">
+            <Badge tone="info">{L('Practice', 'Bài luyện')}</Badge>
+            <DifficultyMeter value={data.difficulty} />
+          </div>
+        ) : (
+          <div className="text-sm text-muted">
+            <ListChecks className="mr-1 inline size-4" />
+            {passedCount}/{data.tasks.length} {L('tasks', 'nhiệm vụ')}
+          </div>
+        )}
       </div>
 
       {result?.completed && (
@@ -281,29 +351,35 @@ export default function ExercisePage() {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <Card className="min-w-0">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <Tabs<Tab>
-              value={tab}
-              onChange={setTab}
-              items={[
-                {
-                  value: 'lesson',
-                  label: (
-                    <span className="flex items-center gap-1.5">
-                      <BookOpen className="size-4" /> {L('Lesson', 'Bài học')}
-                    </span>
-                  ),
-                },
-                {
-                  value: 'tasks',
-                  label: (
-                    <span className="flex items-center gap-1.5">
-                      <ListChecks className="size-4" /> {L('Tasks', 'Nhiệm vụ')}
-                    </span>
-                  ),
-                  count: data.tasks.length,
-                },
-              ]}
-            />
+            {data.kind === 'practice' ? (
+              <div className="flex items-center gap-1.5 font-semibold">
+                <BookOpen className="size-4" /> {L('The problem', 'Đề bài')}
+              </div>
+            ) : (
+              <Tabs<Tab>
+                value={tab}
+                onChange={setTab}
+                items={[
+                  {
+                    value: 'lesson',
+                    label: (
+                      <span className="flex items-center gap-1.5">
+                        <BookOpen className="size-4" /> {L('Lesson', 'Bài học')}
+                      </span>
+                    ),
+                  },
+                  {
+                    value: 'tasks',
+                    label: (
+                      <span className="flex items-center gap-1.5">
+                        <ListChecks className="size-4" /> {L('Tasks', 'Nhiệm vụ')}
+                      </span>
+                    ),
+                    count: data.tasks.length,
+                  },
+                ]}
+              />
+            )}
             {data.translated && (
               <Button
                 size="sm"
@@ -316,7 +392,9 @@ export default function ExercisePage() {
             )}
           </div>
           <div className="max-h-[70vh] overflow-y-auto pr-1">
-            {tab === 'lesson' ? (
+            {data.kind === 'practice' ? (
+              <PracticeBrief view={data} english={english} result={result} />
+            ) : tab === 'lesson' ? (
               <div className="space-y-4">
                 <Markdown text={(english ? data.docsEn : data.docs).introduction} />
                 <Button

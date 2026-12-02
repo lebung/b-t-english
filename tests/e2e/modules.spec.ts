@@ -91,6 +91,15 @@ test('Programming mode: switch modes, take the placement, open an exercise with 
   await expect(page.getByTestId('code-run-tests')).toBeDisabled()
   await page.screenshot({ path: 'test-results/e2e-artifacts/code-exercise.png' })
 
+  // practice exercises under the map: open one with a single goal and its difficulty
+  await page.getByRole('button', { name: /Map|Bản đồ/ }).click()
+  await expect(page.getByTestId('code-practice')).toBeVisible()
+  await page.getByTestId('code-practice-hello-world').click()
+  await expect(page.getByTestId('code-practice-brief')).toBeVisible()
+  await expect(page.getByTestId('code-difficulty')).toBeVisible()
+  await expect(page.locator('.monaco-editor').first()).toBeVisible()
+  await page.screenshot({ path: 'test-results/e2e-artifacts/code-practice.png' })
+
   // back to English: its own home page and sidebar
   await page.getByTestId('mode-english').click()
   await expect(page).toHaveURL(/#\/$/)

@@ -25,7 +25,7 @@ import {
   type TrackExercise,
 } from '../../src/modules/code/shared/track'
 import type { RunResult } from '../../src/modules/code/shared/types'
-import { methodsOf, probeFor, TRACK, TRACK_VI } from '../../src/modules/code/main/content'
+import { methodsOf, PRACTICE, PRACTICE_VI, probeFor, TRACK, TRACK_VI } from '../../src/modules/code/main/content'
 import { parseJavacErrors, parseJunitXml, testIndex } from '../../src/modules/code/main/junit'
 import { parseCompileErrors } from '../../src/modules/code/main/runner'
 import { majorOf, parseJavaVersion } from '../../src/modules/code/main/runtime'
@@ -85,6 +85,50 @@ describe('code – the bundled Exercism Java track', () => {
       expect(vi.introduction).toMatch(/[ăâđêôơư]/)
     }
     for (const c of TRACK.concepts) expect(TRACK_VI.concepts[c.slug]?.name, c.slug).toBeTruthy()
+  })
+})
+
+/** Any Vietnamese letter with a diacritic. */
+const VIET = /[ăâđêôơưĂÂĐÊÔƠƯẠ-ỹ]/
+
+describe('code – practice exercises', () => {
+  it('are imported with tests, a starter, a reference solution and concepts from the track', () => {
+    expect(PRACTICE.length).toBeGreaterThanOrEqual(125)
+    const concepts = new Set(TRACK.concepts.map((c) => c.slug))
+    const slugs = new Set(TRACK.exercises.map((e) => e.slug))
+    for (const p of PRACTICE) {
+      expect(slugs.has(p.slug), `${p.slug} clashes with a concept exercise`).toBe(false)
+      expect(p.difficulty, p.slug).toBeGreaterThanOrEqual(1)
+      expect(p.difficulty, p.slug).toBeLessThanOrEqual(10)
+      expect(p.files.solution.length, p.slug).toBeGreaterThan(0)
+      expect(p.files.tests.length, p.slug).toBeGreaterThan(0)
+      expect(p.files.exemplar.length, p.slug).toBeGreaterThan(0)
+      expect(p.instructions.length, p.slug).toBeGreaterThan(50)
+      for (const t of p.files.tests) expect(t.content, p.slug).not.toMatch(/@Disabled/)
+      for (const c of [...p.prerequisites, ...p.practices]) expect(concepts.has(c), `${p.slug}: ${c}`).toBe(true)
+    }
+    for (let i = 1; i < PRACTICE.length; i++)
+      expect(PRACTICE[i]!.difficulty).toBeGreaterThanOrEqual(PRACTICE[i - 1]!.difficulty)
+  })
+
+  it('every practice exercise is translated into Vietnamese with its code untouched', () => {
+    const fences = (s: string) => (s.match(/^\s*(```|~~~~)/gm) ?? []).length
+    // code blocks with their comments (which may be translated) removed
+    const blocks = (s: string) =>
+      [...s.matchAll(/```[\s\S]*?```/g)].map((m) => m[0].replace(/(\/\/|\s#\s).*$/gm, '').replace(/\s+/g, ' '))
+    for (const p of PRACTICE) {
+      const vi = PRACTICE_VI.exercises[p.slug]
+      expect(vi, p.slug).toBeDefined()
+      if (!vi) continue
+      expect(vi.name.trim(), p.slug).not.toBe('')
+      expect(vi.blurb, p.slug).toMatch(VIET)
+      expect(vi.instructions, p.slug).toMatch(VIET)
+      expect(fences(vi.instructions), p.slug).toBe(fences(p.instructions))
+      // code samples stay as they are (only their comments may be translated)
+      const viBlocks = new Set(blocks(vi.instructions))
+      for (const b of blocks(p.instructions)) expect(viBlocks.has(b), `${p.slug}: ${b.slice(0, 60)}`).toBe(true)
+    }
+    expect(Object.keys(PRACTICE_VI.exercises).sort()).toEqual(PRACTICE.map((p) => p.slug).sort())
   })
 })
 

@@ -2,11 +2,17 @@
 // next to it. Placement questions are generated from the track's own reference solutions (see probesFor).
 import trackJson from '../content/exercism-java.json'
 import viJson from '../content/exercism-java.vi.json'
-import type { Track, TrackVi } from '../shared/track'
+import practiceJson from '../content/exercism-java-practice.json'
+import practiceViJson from '../content/exercism-java-practice.vi.json'
+import type { PracticeExercise, PracticeVi, Track, TrackVi } from '../shared/track'
 import type { OrderStep } from '../shared/types'
 
 export const TRACK = trackJson as Track
 export const TRACK_VI = viJson as TrackVi
+export const PRACTICE = (practiceJson as { exercises: PracticeExercise[] }).exercises
+  .slice()
+  .sort((a, b) => a.difficulty - b.difficulty || a.slug.localeCompare(b.slug))
+export const PRACTICE_VI = practiceViJson as PracticeVi
 
 export interface Method {
   signature: string

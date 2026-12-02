@@ -9,6 +9,7 @@ import { useL } from '@/i18n'
 import { api, useApi } from '@/lib/api'
 import type { ExerciseCard } from '../../shared/track'
 import { RuntimeCard } from '../components/parts'
+import { PracticeSection } from '../components/PracticeSection'
 import { useJavaRuntime } from '../components/useRuntime'
 
 const TONE: Record<ExerciseCard['status'], string> = {
@@ -180,6 +181,8 @@ export default function CoursePage() {
             </div>
           </section>
         ))}
+
+      <PracticeSection items={data.practice} />
 
       <Card className="text-xs text-muted">
         <div className="flex flex-wrap items-center gap-2">
