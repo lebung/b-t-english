@@ -37,6 +37,11 @@
   - Đã loại 85 câu khỏi 442 câu gốc: trùng đề mẫu chính thức, trùng câu đã có, nội dung chỉ có ở v3.1, đáp án mơ hồ hoặc sai theo v4.0.1, đề bị mất bảng hay sơ đồ. Mọi câu tính toán (BVA, bảng quyết định, độ phủ, ước lượng) được tính lại.
   - Đáp án được kiểm thêm bằng một lượt giải mù (không xem đáp án).
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.18.0.exe`    | 142 957 253 byte | `b791de7548751c9abdac014cedcd4a3888dc73f0a96803782f53f4b8ff5f15c3` |
+| `BT-English-Portable-1.18.0.exe` | 126 063 032 byte | `fdb02b6e0e846d82b9c4424dee31f71dfe508880a0c31e68340fec8579b6c4b8` |
+
 ## [1.17.0] – 2026-12-02
 
 ### Đọc sách của bạn trên điện thoại qua Telegram
