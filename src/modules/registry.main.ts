@@ -10,6 +10,7 @@ import { speakingMain } from './speaking/main'
 import { tutorMain } from './tutor/main'
 import { voaMain } from './voa/main'
 import { ieltsMain } from './ielts/main'
+import { istqbMain } from './istqb/main'
 import type { ModuleMain } from './types.main'
 import { writingMain } from './writing/main'
 
@@ -26,4 +27,5 @@ export const MODULES_MAIN: ModuleMain[] = [
   codeMain,
   voaMain,
   ieltsMain,
+  istqbMain,
 ]

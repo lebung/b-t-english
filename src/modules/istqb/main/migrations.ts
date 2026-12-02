@@ -1,0 +1,88 @@
+// Tables owned by the ISTQB module (prefixed istqb_). Append-only: never edit a released migration.
+// Local to this PC: official sample questions and the learner's screenshots must never leave the machine. A summary
+// row per submitted exam goes to lesson_attempts (synced), without any question text.
+import type { Migration } from '../../../main/db/migrations'
+
+const V1 = `
+-- Questions added on this PC (AI-generated, imported from screenshots/text, manual). Bundled questions live in
+-- content/bank.json. A version never changes: an edit is a new (id, version) row.
+CREATE TABLE IF NOT EXISTS istqb_questions (
+  id TEXT NOT NULL,
+  version INTEGER NOT NULL,
+  source TEXT NOT NULL,
+  official INTEGER NOT NULL DEFAULT 0,
+  lo TEXT NOT NULL,
+  data TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (id, version)
+);
+CREATE TRIGGER IF NOT EXISTS istqb_questions_immutable BEFORE UPDATE ON istqb_questions
+BEGIN SELECT RAISE(ABORT, 'istqb question versions are immutable'); END;
+
+-- Status decisions and quality reviews of any question version (bundled or local). Append-only; the latest wins.
+CREATE TABLE IF NOT EXISTS istqb_question_events (
+  seq INTEGER PRIMARY KEY AUTOINCREMENT,
+  qid TEXT NOT NULL,
+  qversion INTEGER NOT NULL,
+  status TEXT NOT NULL,
+  actor TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  review TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS istqb_question_events_q ON istqb_question_events(qid, qversion, seq);
+CREATE TRIGGER IF NOT EXISTS istqb_question_events_no_update BEFORE UPDATE ON istqb_question_events
+BEGIN SELECT RAISE(ABORT, 'istqb question events are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS istqb_question_events_no_delete BEFORE DELETE ON istqb_question_events
+BEGIN SELECT RAISE(ABORT, 'istqb question events are append-only'); END;
+
+-- Exam attempts with a full snapshot of every question as shown. Once submitted, a row can never change.
+CREATE TABLE IF NOT EXISTS istqb_attempts (
+  id TEXT PRIMARY KEY,
+  mode TEXT NOT NULL,
+  status TEXT NOT NULL,
+  started_at TEXT NOT NULL,
+  submitted_at TEXT,
+  syllabus_version TEXT NOT NULL,
+  template_version TEXT NOT NULL,
+  scoring_version TEXT NOT NULL,
+  score INTEGER NOT NULL DEFAULT 0,
+  max_score INTEGER NOT NULL,
+  passed INTEGER NOT NULL DEFAULT 0,
+  data TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS istqb_attempts_submitted ON istqb_attempts(status, submitted_at);
+CREATE TRIGGER IF NOT EXISTS istqb_attempts_immutable BEFORE UPDATE ON istqb_attempts
+WHEN OLD.status = 'submitted'
+BEGIN SELECT RAISE(ABORT, 'submitted istqb attempts are immutable'); END;
+CREATE TRIGGER IF NOT EXISTS istqb_attempts_no_delete BEFORE DELETE ON istqb_attempts
+WHEN OLD.status = 'submitted'
+BEGIN SELECT RAISE(ABORT, 'submitted istqb attempts are immutable'); END;
+
+-- Assessment reports (AI or deterministic). Never overwritten: a regenerated report is a new version.
+CREATE TABLE IF NOT EXISTS istqb_reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  version INTEGER NOT NULL,
+  attempt_ids TEXT NOT NULL,
+  question_ids TEXT NOT NULL,
+  syllabus_version TEXT NOT NULL,
+  scoring_version TEXT NOT NULL,
+  criteria_version TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  model TEXT NOT NULL,
+  prompt_id TEXT NOT NULL,
+  prompt_version INTEGER NOT NULL,
+  evidence TEXT NOT NULL,
+  data TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE (kind, subject, version)
+);
+CREATE TRIGGER IF NOT EXISTS istqb_reports_no_update BEFORE UPDATE ON istqb_reports
+BEGIN SELECT RAISE(ABORT, 'istqb reports are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS istqb_reports_no_delete BEFORE DELETE ON istqb_reports
+BEGIN SELECT RAISE(ABORT, 'istqb reports are append-only'); END;
+`
+
+export const ISTQB_MIGRATIONS: Migration[] = [{ version: 1, name: 'istqb questions, attempts, reports', sql: V1 }]

@@ -1,7 +1,7 @@
 // App chrome: sidebar navigation built from module manifests, top bar with search, streak and XP,
 // toasts, reward celebrations and global keyboard shortcuts.
 import { AnimatePresence, motion } from 'framer-motion'
-import { BookA, Code2, Flame, Heart, Keyboard, Search, Settings, Star } from 'lucide-react'
+import { BookA, BookCheck, Code2, Flame, Heart, Keyboard, Search, Settings, Star } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { MODULES_RENDERER } from '@modules/registry.renderer'
@@ -34,7 +34,7 @@ export const SHORTCUTS: { keys: string[]; en: string; vi: string }[] = [
   { keys: ['Esc'], en: 'Close dialogs', vi: 'Đóng hộp thoại' },
 ]
 
-/** Current mode: English (default) or programming. Each mode has its own sidebar, home page and level. */
+/** Current mode: English (default), programming or ISTQB. Each mode has its own sidebar, home page and level. */
 export function useAppMode(): AppMode {
   return useApp((s) => s.settings?.appMode ?? 'english')
 }
@@ -69,7 +69,7 @@ function useNav(): ModuleNavItem[] {
   )
 }
 
-/** "English | Programming" switch under the brand. */
+/** "English | Programming | ISTQB" switch under the brand. */
 function ModeSwitch() {
   const L = useL()
   const mode = useAppMode()
@@ -105,6 +105,7 @@ function ModeSwitch() {
     >
       {btn('english', L('English', 'Tiếng Anh'), BookA)}
       {btn('code', L('Programming', 'Lập trình'), Code2)}
+      {btn('istqb', 'ISTQB', BookCheck)}
     </div>
   )
 }
@@ -133,7 +134,7 @@ function Sidebar() {
       <div className="mb-4 flex items-center gap-2.5 px-2 max-[900px]:justify-center max-[900px]:px-0">
         <BrandMark className="size-8 shrink-0" />
         <div className="font-display text-lg leading-none font-semibold max-[900px]:hidden">
-          B&amp;T <span className="text-accent">{mode === 'code' ? 'Code' : 'English'}</span>
+          B&amp;T <span className="text-accent">{mode === 'code' ? 'Code' : mode === 'istqb' ? 'ISTQB' : 'English'}</span>
         </div>
       </div>
       <ModeSwitch />

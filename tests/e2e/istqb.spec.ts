@@ -1,0 +1,97 @@
+// ISTQB mode through the real UI: switch mode, take a 40-question standard mock exam (answers saved, marked
+// question, handed in), the scored review, a strict assessment report with its audit trail, the dashboard, the
+// history and the question bank with an import from pasted text (mock AI).
+import { expect, test } from '@playwright/test'
+import { dismissRewards, expectNoSeriousErrors, launchApp, type LaunchedApp } from './fixtures'
+
+let lq: LaunchedApp
+test.describe.configure({ mode: 'serial' })
+
+test.beforeAll(async () => {
+  lq = await launchApp()
+  const res = await lq.page.evaluate(async () => [
+    await window.lq.invoke('learner:updateProfile', {
+      displayName: 'Huy',
+      interests: ['movies'],
+      purposes: ['ielts'],
+      onboardingCompleted: true,
+    }),
+    await window.lq.invoke('journey:placementSkip'),
+  ])
+  expect(
+    res.map((r) => r.ok),
+    JSON.stringify(res),
+  ).toEqual([true, true])
+  // The first start redirected to #/onboarding and a reload keeps that route: reload first (the renderer reads the
+  // finished profile), then go home.
+  await lq.page.reload()
+  await lq.page.waitForSelector('#main-scroll')
+  await lq.page.evaluate(() => (window.location.hash = '#/'))
+  await expect(lq.page.getByTestId('mode-istqb')).toBeVisible()
+})
+
+test.afterAll(async () => {
+  await lq?.close()
+})
+
+test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
+  const { page } = lq
+  await page.getByTestId('mode-istqb').click()
+  await expect(page).toHaveURL(/#\/istqb$/)
+  await dismissRewards(page)
+  await expect(page.getByTestId('page-istqb')).toBeVisible()
+  await expect(page.getByTestId('istqb-readiness')).toContainText(/Chưa sẵn sàng/)
+  await expect(page.getByTestId('istqb-level')).toBeVisible()
+  await page.screenshot({ path: 'test-results/e2e-artifacts/istqb.png' })
+
+  // standard mock exam: 40 questions, timer, answer two, mark one, hand in
+  await page.getByTestId('istqb-start-standard').click()
+  await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
+  await expect(page.getByTestId('istqb-timer')).toBeVisible()
+  await expect(page.getByTestId('istqb-navigator').getByRole('button')).toHaveCount(40)
+  await page.getByTestId('istqb-option-a').click()
+  await page.getByTestId('istqb-mark').click()
+  await page.getByTestId('istqb-next').click()
+  await page.getByTestId('istqb-option-b').click()
+  await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-exam.png' })
+  // a reload resumes the attempt with the saved answers
+  await page.reload()
+  await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
+  await expect(page.getByTestId('istqb-navigator').getByRole('button').nth(1)).toHaveClass(/text-accent/)
+  await page.getByTestId('istqb-submit').click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click()
+  await dismissRewards(page)
+  await expect(page.getByTestId('page-istqb-result')).toBeVisible()
+  await expect(page.getByTestId('istqb-score')).toContainText('/40')
+  await expect(page.getByTestId('istqb-review-2')).toBeVisible()
+  await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-result.png' })
+
+  // strict report with audit data
+  await page.getByTestId('istqb-report').click()
+  await expect(page.getByTestId('istqb-report-detail')).toBeVisible()
+  await expect(page.getByTestId('istqb-report-audit')).toContainText('istqb.assess')
+  await expect(page.getByTestId('istqb-report-detail')).not.toContainText(/xuất sắc|chắc chắn đỗ/)
+
+  // dashboard and history
+  await page.evaluate(() => (window.location.hash = '#/istqb/dashboard'))
+  await expect(page.getByTestId('page-istqb-dashboard')).toBeVisible()
+  await expect(page.getByTestId('istqb-lo-table').locator('tbody tr')).toHaveCount(64)
+  await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-dashboard.png' })
+  await page.evaluate(() => (window.location.hash = '#/istqb/history'))
+  await expect(page.getByTestId('page-istqb-history')).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: 'Chọn để so sánh' })).toHaveCount(1)
+  await expect(page.getByTestId('page-istqb-history').getByText(/\/40 \(\d+%\)/)).toBeVisible()
+
+  // bank: import a question from pasted text (mock AI), the result is reported
+  await page.evaluate(() => (window.location.hash = '#/istqb/bank'))
+  await expect(page.getByTestId('page-istqb-bank')).toBeVisible()
+  await page.getByTestId('istqb-import-text').fill('Which of the following is a typical objective of testing?')
+  await page.getByTestId('istqb-import').click()
+  await expect(page.getByTestId('istqb-import-result')).toContainText('Đã thêm 1 câu')
+  await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-bank.png' })
+
+  // back to English
+  await page.getByTestId('mode-english').click()
+  await expect(page.getByTestId('mode-english')).toHaveAttribute('aria-checked', 'true')
+  await expectNoSeriousErrors(lq.consoleErrors)
+})

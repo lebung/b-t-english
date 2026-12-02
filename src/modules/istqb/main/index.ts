@@ -1,0 +1,31 @@
+// Main-process side of the ISTQB module (CTFL v4.0.1 exam simulator): registers the IPC handlers.
+import type { ModuleMain } from '../../types.main'
+import { ISTQB_MIGRATIONS } from './migrations'
+import { IstqbService } from './service'
+
+export const istqbMain: ModuleMain = {
+  id: 'istqb',
+  migrations: ISTQB_MIGRATIONS,
+  register(router, kernel) {
+    const svc = new IstqbService(kernel)
+    router.handle('istqb:overview', () => svc.overview())
+    router.handle('istqb:start', (input) => svc.start(input))
+    router.handle('istqb:exam', ({ attemptId }) => svc.exam(attemptId))
+    router.handle('istqb:answer', (input) => svc.answer(input))
+    router.handle('istqb:discard', ({ attemptId }) => svc.discard(attemptId))
+    router.handle('istqb:submit', (input) => svc.submit(input))
+    router.handle('istqb:result', ({ attemptId }) => svc.result(attemptId))
+    router.handle('istqb:history', (filter) => svc.history(filter))
+    router.handle('istqb:compare', ({ attemptIds }) => svc.compare(attemptIds))
+    router.handle('istqb:dashboard', () => svc.dashboard())
+    router.handle('istqb:report', (input) => svc.report(input))
+    router.handle('istqb:explain', (input) => svc.explain(input))
+    router.handle('istqb:reports', (filter) => svc.reports(filter))
+    router.handle('istqb:reportGet', ({ id }) => svc.reportGet(id))
+    router.handle('istqb:bank', (filter) => svc.bank(filter))
+    router.handle('istqb:setStatus', (input) => svc.setStatus(input))
+    router.handle('istqb:reviewQuestion', (input) => svc.reviewQuestion(input))
+    router.handle('istqb:import', (input) => svc.importQuestions(input))
+    router.handle('istqb:generate', (input) => svc.generate(input))
+  },
+}

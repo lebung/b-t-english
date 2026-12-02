@@ -1,0 +1,216 @@
+// What the ISTQB IPC channels return to the renderer.
+import type {
+  AttemptSummary,
+  Behaviour,
+  Comparability,
+  Confidence,
+  ErrorPattern,
+  GroupStat,
+  LoChange,
+  LoMastery,
+  ReadinessResult,
+} from './analysis'
+import type {
+  ExamMode,
+  KLevel,
+  Misconception,
+  QualityReview,
+  Question,
+  QuestionExplanation,
+  QuestionOption,
+  QuestionSource,
+  QuestionStatus,
+} from './types'
+
+export interface IstqbChapterCard {
+  n: number
+  title: string
+  los: number
+  questions: number
+  stat: GroupStat | null
+}
+
+export interface IstqbOverview {
+  syllabus: { name: string; version: string; date: string; copyright: string }
+  exam: { questions: number; passScore: number; minutes: number; minutesNonNative: number }
+  chapters: IstqbChapterCard[]
+  bank: { approved: number; official: number; pendingReview: number; flagged: number }
+  /** Blueprint groups the approved bank cannot fill yet (a standard exam needs all of them). */
+  standardMissing: { group: string[]; need: number; have: number }[]
+  sampleSets: { set: string; questions: number }[]
+  inProgress: { attemptId: string; mode: ExamMode; title: string; startedAt: string } | null
+  recent: AttemptSummary[]
+  readiness: ReadinessResult
+  attempts: number
+}
+
+export interface StartExamInput {
+  mode: ExamMode
+  nonNative: boolean
+  size?: number
+  focusLos?: string[]
+  sampleSet?: string
+}
+
+export interface ReviewItem {
+  index: number
+  qid: string
+  qversion: number
+  lo: string
+  loText: string
+  chapter: number
+  k: KLevel
+  select: number
+  stem: string
+  options: QuestionOption[]
+  correct: string[]
+  given: string[]
+  firstGiven: string[] | null
+  changes: number
+  ok: boolean
+  skipped: boolean
+  marked: boolean
+  timeSec: number
+  seenBefore: number
+  official: boolean
+  originLabel: string
+  syllabusRef: string
+  explanation: QuestionExplanation | null
+  /** Misconception behind the option(s) the learner chose, when known. */
+  misconception: Misconception | null
+  /** The question has since been flagged (e.g. a disputed key): the score is kept, the flag is shown. */
+  flagged: boolean
+}
+
+export interface AttemptResultView {
+  summary: AttemptSummary
+  title: string
+  mode: ExamMode
+  passScore: number
+  minutes: number
+  nonNative: boolean
+  syllabusVersion: string
+  templateVersion: string
+  scoringVersion: string
+  startedAt: string
+  chapters: GroupStat[]
+  kLevels: GroupStat[]
+  behaviour: Behaviour
+  memory: { repeated: number; repeatPct: number | null; newPct: number | null; possibleMemorisation: boolean }
+  weakLos: { lo: string; text: string; answered: number; correct: number }[]
+  items: ReviewItem[]
+}
+
+export interface HistoryFilter {
+  mode?: ExamMode
+  passed?: boolean
+  from?: string
+  to?: string
+  chapter?: number
+}
+
+export interface ComparisonView {
+  attempts: AttemptSummary[]
+  /** Comparability of each later attempt with the first (baseline). */
+  pairs: { a: string; b: string; result: Comparability }[]
+  loChanges: LoChange[]
+  patterns: {
+    kind: ErrorPattern['kind']
+    before: number
+    after: number
+    status: 'resolved' | 'persistent' | 'new' | 'improving'
+  }[]
+  behaviour: { id: string; behaviour: Behaviour }[]
+}
+
+export interface DashboardView {
+  los: (LoMastery & { text: string })[]
+  chapters: GroupStat[]
+  kLevels: GroupStat[]
+  patterns: ErrorPattern[]
+  trend: AttemptSummary[]
+  readiness: ReadinessResult
+  bands: { band: string; min: number; vi: string }[]
+  confidenceVi: Record<Confidence, string>
+}
+
+export type ReportKind = 'attempt' | 'comparison' | 'gaps' | 'readiness' | 'explanation'
+
+export interface ReportView {
+  id: number
+  kind: ReportKind
+  subject: string
+  version: number
+  attemptIds: string[]
+  questionIds: string[]
+  syllabusVersion: string
+  scoringVersion: string
+  criteriaVersion: string
+  provider: string
+  model: string
+  promptId: string
+  promptVersion: number
+  createdAt: string
+  evidence: unknown
+  data: AssessmentReport | ExplanationReport
+}
+
+export interface AssessmentReport {
+  summaryVi: string
+  strengths: { lo: string; evidenceVi: string }[]
+  weaknesses: { lo: string; evidenceVi: string; severity: 'critical' | 'high' | 'medium' }[]
+  patterns: { kind: string; evidenceVi: string; strength: 'confirmed' | 'probable' | 'hypothesis' }[]
+  recommendations: { actionVi: string; los: string[]; whyVi: string }[]
+  readinessVi: string
+  confidence: Confidence
+  limitationsVi: string[]
+}
+
+export interface ExplanationReport {
+  conceptVi: string
+  whyCorrectVi: string
+  optionsVi: Record<string, string>
+  misconceptionVi: string
+  syllabusRef: string
+  exampleVi: string
+  check: { stem: string; options: QuestionOption[]; answer: string[]; explanationVi: string }
+}
+
+export interface ReportListItem {
+  id: number
+  kind: ReportKind
+  subject: string
+  version: number
+  createdAt: string
+  provider: string
+  model: string
+  summary: string
+}
+
+export interface BankQuestionView {
+  id: string
+  version: number
+  source: QuestionSource
+  official: boolean
+  originLabel: string
+  lo: string
+  chapter: number
+  k: KLevel
+  status: QuestionStatus
+  stem: string
+  options: QuestionOption[]
+  answer: string[]
+  syllabusRef: string
+  explanation: QuestionExplanation | null
+  review: QualityReview | null
+  note: string
+  createdAt: string
+}
+
+export interface ImportResult {
+  added: BankQuestionView[]
+  /** Questions the AI could not read reliably. */
+  skipped: string[]
+}
+
+export type { Question }

@@ -1,0 +1,208 @@
+// Shared types of the ISTQB module (CTFL v4.0.1 exam simulator and assessment). Used by main and renderer.
+
+export type KLevel = 1 | 2 | 3
+
+export interface SyllabusLo {
+  id: string
+  chapter: number
+  section: string
+  k: KLevel
+  text: string
+}
+
+export interface SyllabusChapter {
+  n: number
+  title: string
+  minutes: number
+  keywords: string[]
+  sections: { id: string; title: string }[]
+}
+
+export interface BlueprintGroup {
+  chapter: number
+  k: KLevel
+  los: string[]
+  questions: number
+}
+
+export interface ExamConfig {
+  questions: number
+  points: number
+  passScore: number
+  passPercent: number
+  minutes: number
+  minutesNonNative: number
+  rulesVersion: string
+  tablesVersion: string
+  minutesPerK: { K1: number; K2: number; K3: number }
+  structureSource: string
+}
+
+export interface Syllabus {
+  source: { name: string; version: string; date: string; url: string; copyright: string }
+  exam: ExamConfig
+  chapters: SyllabusChapter[]
+  los: SyllabusLo[]
+  blueprint: BlueprintGroup[]
+  /** LO of every question of the official sample exams (by set letter), used to classify imported sample questions. */
+  sampleExamLos: Record<string, { number: number; lo: string }[]>
+}
+
+/** Tags for the misconception behind a wrong option. */
+export const MISCONCEPTIONS = [
+  'definition_confusion',
+  'concept_confusion',
+  'wording_misread',
+  'negative_keyword_missed',
+  'scenario_misread',
+  'technique_misapplied',
+  'calculation_error',
+  'logic_error',
+] as const
+export type Misconception = (typeof MISCONCEPTIONS)[number]
+
+/** Where a question comes from. Only 'sample-import' questions are official ISTQB questions. */
+export type QuestionSource = 'bundled' | 'ai-generated' | 'image-import' | 'sample-import' | 'manual'
+export type QuestionStatus = 'approved' | 'needs_review' | 'flagged' | 'rejected'
+
+export interface QuestionOption {
+  key: string
+  text: string
+}
+
+export interface QuestionExplanation {
+  conceptVi: string
+  explanationVi: string
+  optionsVi: Record<string, string>
+  misconceptions: Record<string, Misconception>
+  exampleVi: string
+}
+
+/** One version of a question. Versions never change; an edit creates a new version. */
+export interface Question {
+  id: string
+  version: number
+  source: QuestionSource
+  /** True only for questions imported from an official ISTQB sample exam. */
+  official: boolean
+  /** Human-readable origin, e.g. "ISTQB Sample Exam A v1.7 – Q12" or "AI (gemini-2.5-flash), 2026-12-02". */
+  originLabel: string
+  provenance: Record<string, unknown>
+  /** Official / user-owned material: kept on this PC only (never synced). */
+  private: boolean
+  syllabusVersion: string
+  lo: string
+  chapter: number
+  k: KLevel
+  select: number
+  difficulty: 'easy' | 'medium' | 'hard'
+  stem: string
+  options: QuestionOption[]
+  answer: string[]
+  syllabusRef: string
+  explanation: QuestionExplanation | null
+  status: QuestionStatus
+  review: QualityReview | null
+  createdAt: string
+}
+
+export interface QualityStage {
+  stage: string
+  ok: boolean
+  note: string
+}
+
+export interface QualityReview {
+  at: string
+  stages: QualityStage[]
+  /** Answer the reviewer derived without seeing the key (independent check). */
+  independentAnswer: string[] | null
+  conflict: boolean
+  provider: string
+  model: string
+  promptVersion: number
+}
+
+export type ExamMode = 'standard' | 'adaptive' | 'diagnostic' | 'sample'
+
+/** One question of an attempt, as snapshotted when the exam started. */
+export interface AttemptItem {
+  qid: string
+  qversion: number
+  lo: string
+  chapter: number
+  k: KLevel
+  select: number
+  stem: string
+  options: QuestionOption[]
+  /** The key at the time of the exam (never sent to the renderer before submission). */
+  correct: string[]
+  source: QuestionSource
+  official: boolean
+  misconceptions: Record<string, Misconception>
+  /** Times this question had been answered in earlier submitted attempts when this one started. */
+  seenBefore: number
+  given: string[]
+  /** First answer the learner chose (to see changes). */
+  firstGiven: string[] | null
+  changes: number
+  timeSec: number
+  marked: boolean
+  /** Seconds into the exam when the final answer was given (time-pressure analysis). */
+  answeredAtSec: number | null
+}
+
+export interface AttemptConfig {
+  questions: number
+  minutes: number
+  passScore: number
+  nonNative: boolean
+  /** Learning Objectives a diagnostic/adaptive exam targets. */
+  focusLos: string[]
+  title: string
+}
+
+export interface AttemptRecord {
+  id: string
+  userId: string
+  mode: ExamMode
+  examId: string
+  templateVersion: string
+  syllabusVersion: string
+  scoringVersion: string
+  config: AttemptConfig
+  status: 'in_progress' | 'submitted'
+  startedAt: string
+  submittedAt: string | null
+  durationSec: number
+  score: number
+  maxScore: number
+  passed: boolean
+  items: AttemptItem[]
+}
+
+/** What the renderer gets while an exam runs: no keys, no misconceptions. */
+export interface ExamQuestionView {
+  index: number
+  stem: string
+  options: QuestionOption[]
+  select: number
+  lo: string
+  k: KLevel
+  official: boolean
+  originLabel: string
+  given: string[]
+  marked: boolean
+  timeSec: number
+}
+
+export interface ExamView {
+  attemptId: string
+  mode: ExamMode
+  title: string
+  startedAt: string
+  minutes: number
+  elapsedSec: number
+  passScore: number
+  questions: ExamQuestionView[]
+}

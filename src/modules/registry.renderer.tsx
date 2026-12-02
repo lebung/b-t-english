@@ -5,6 +5,7 @@ import { codeRenderer } from './code/renderer'
 import { gameRenderer } from './game/renderer'
 import { grammarRenderer } from './grammar/renderer'
 import { ieltsRenderer } from './ielts/renderer'
+import { istqbRenderer } from './istqb/renderer'
 import { journeyRenderer } from './journey/renderer'
 import { listeningRenderer } from './listening/renderer'
 import { readingRenderer } from './reading/renderer'
@@ -30,4 +31,5 @@ export const MODULES_RENDERER: ModuleRenderer[] = [
   coachRenderer,
   codeRenderer,
   voaRenderer,
+  istqbRenderer,
 ]

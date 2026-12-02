@@ -17,7 +17,7 @@ export const MODULES = [
 ] as const
 export type ModuleId = (typeof MODULES)[number]
 
-export const APP_MODES = ['english', 'code'] as const
+export const APP_MODES = ['english', 'code', 'istqb'] as const
 export type AppMode = (typeof APP_MODES)[number]
 
 export const PROVIDERS = ['gemini', 'openai', 'mock'] as const

@@ -245,6 +245,19 @@ distributed under **CC BY-SA 4.0** (some sources are ShareAlike). See `docs/ENGL
 
 ---
 
+## ISTQB® Certified Tester Foundation Level v4.0.1 – syllabus extracts
+
+The ISTQB mode bundles short extracts of the ISTQB® CTFL Syllabus v4.0.1 (chapter and section titles, keywords, the
+64 Learning Objectives with their K-levels) and of the ISTQB® Exam Structures and Rules v1.2 / Tables v1.21 (number of
+questions per Learning Objective group, pass mark, duration), in `src/modules/istqb/content/ctfl-syllabus.json`.
+Source: https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/. Copyright © International
+Software Testing Qualifications Board (ISTQB®); extracts for non-commercial use with the source acknowledged, as the
+documents permit. ISTQB® is a registered trademark of the International Software Testing Qualifications Board.
+
+The official PDFs and sample exams are **not** redistributed: they stay on the developer's PC (`docs/istqb/official/`,
+git-ignored). Sample exam questions reach the app only when a learner imports them from their own copy; they are kept
+on that PC. The bundled practice questions are original B&T content, not ISTQB questions.
+
 ## LanguageTool (downloaded on request, not bundled)
 
 - **Project:** LanguageTool 6.6, https://languagetool.org – **LGPL-2.1**.

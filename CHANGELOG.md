@@ -2,6 +2,63 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.14.0] – 2026-12-02
+
+### Chế độ mới: ISTQB – luyện thi Certified Tester Foundation Level (CTFL v4.0.1)
+
+- **Chế độ thứ ba "ISTQB"** bên cạnh Tiếng Anh và Lập trình. Câu hỏi bằng tiếng Anh như đề thật. Giải thích bằng tiếng
+  Việt, giữ nguyên thuật ngữ tiếng Anh.
+- **Đề thi thử chuẩn 40 câu, 60 phút** (75 phút nếu thi bằng ngôn ngữ không phải tiếng mẹ đẻ), đạt từ 26 câu (65%).
+  - Đề được ghép đúng cấu trúc phân bổ câu hỏi của ISTQB theo chương, Learning Objective và cấp K1/K2/K3.
+  - Có đồng hồ, danh sách câu, đánh dấu câu để xem lại.
+  - Mở lại ứng dụng vẫn làm tiếp được bài đang dở.
+- **Ba kiểu luyện khác:**
+  - **Thích ứng:** 5–40 câu, tập trung vào LO yếu.
+  - **Chẩn đoán:** chỉ dùng câu bạn chưa từng gặp, để đo mức hiểu thật chứ không phải trí nhớ.
+  - **Đề mẫu chính thức:** dùng câu bạn tự nhập vào máy.
+  - Điểm của các kiểu này không trộn vào điểm đề chuẩn.
+- **285 câu luyện tập tự soạn**, phủ đủ 64 Learning Objective. Mỗi câu có:
+  - giải thích từng lựa chọn;
+  - ví dụ minh họa;
+  - nhãn kiểu nhầm lẫn thường gặp.
+
+  Mọi đáp án đã được giải lại độc lập để đối chiếu. Đây là câu luyện tập của B&T, không phải câu hỏi chính thức của
+  ISTQB.
+
+- **Kết quả bài làm không sửa được:** bài đã nộp được khóa trong cơ sở dữ liệu kèm phiên bản syllabus, cấu trúc đề và
+  cách chấm.
+  - Trang kết quả cho điểm theo chương và theo cấp K.
+  - Có thời gian trung bình cho câu đúng và câu sai.
+  - Có số lần đổi đáp án và hiệu suất ở 15% thời gian cuối.
+- **Đánh giá nghiêm ngặt bằng AI:**
+  - không khen suông;
+  - không nhận xét "vững" khi chưa đủ bằng chứng;
+  - mỗi nhận xét gắn với dữ liệu và độ tin cậy (thấp / trung bình / cao).
+
+  Báo cáo vi phạm các quy tắc này bị loại và thay bằng bản tính theo quy tắc. Báo cáo được lưu theo phiên bản, không ghi
+  đè, kèm dữ liệu kiểm tra (model, prompt, phiên bản tiêu chí).
+
+- **Mức hiểu theo từng Learning Objective** gồm 6 bậc, từ 0–49 đến 95–100.
+  - Bậc "vững" trở lên chỉ hiện khi có ít nhất 3 phiên, đủ câu mới và không sai lặp lại.
+  - Có nhận diện kiểu lỗi lặp lại: nhầm định nghĩa, bỏ sót chữ "NOT", đoán mò, phân bổ thời gian. Mỗi kiểu ghi rõ mức
+    chắc chắn: đã xác nhận, có khả năng, hay mới là giả thuyết.
+- **So sánh hai bài thi** có kiểm tra trước xem hai bài có so sánh được không (cùng syllabus, cùng kiểu đề, mức trùng
+  câu). Nếu trùng nhiều câu, app cảnh báo điểm có thể đến từ trí nhớ.
+- **Mức sẵn sàng đi thi** dựa trên tối đa 3 đề chuẩn gần nhất, có ghi độ tin cậy. App không bao giờ hứa chắc đỗ.
+- **Ngân hàng câu hỏi:**
+  - nhập câu từ ảnh chụp (AI đọc ảnh) hoặc văn bản dán vào;
+  - nhờ AI soạn thêm câu theo LO.
+
+  Mọi câu mới qua 10 bước kiểm tra chất lượng và được AI giải lại độc lập. Nếu đáp án không khớp, câu bị gắn cờ chờ xem
+  lại; app không tự ý đổi đáp án.
+
+- Tài liệu chính thức của ISTQB (PDF) chỉ để trên máy bạn, không đưa lên GitHub. Xem `docs/istqb/README.md`.
+
+### Lập trình
+
+- Trang "Chứng chỉ OCP" có gợi ý **"Nên làm tiếp"**. Gợi ý chỉ ra bài học chưa đọc, chủ đề yếu nhất (dưới 68%) hoặc đề thi
+  thử nên làm. Trang khóa Java có thêm thẻ dẫn sang phần luyện thi OCP.
+
 ## [1.13.0] – 2026-12-02
 
 ### Lập trình: luyện thi chứng chỉ Java OCP (1Z0-830)
