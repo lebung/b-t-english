@@ -23,6 +23,11 @@
     unit được đánh dấu "đã vượt". Mỗi lần làm lại là bộ câu hỏi mới.
 - Ghi công nguồn dữ liệu trong `THIRD_PARTY_NOTICES.md` và `docs/ENGLISH_DATA.md`.
 
+| File                            | Kích thước       | SHA-256                                                            |
+| ------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.8.0.exe`    | 141 610 087 byte | `c67ab15949cb94eb5b0c22558a42d27ab42b061e64fc9f93df9e6692d3434889` |
+| `BT-English-Portable-1.8.0.exe` | 124 758 286 byte | `a7e9fc3ffd7a54f4ea0b418b5f655989f00dbcc2ca9ed701014c9194c8d83279` |
+
 ## [1.7.0] – 2026-12-02
 
 ### Mới: chế độ Lập trình (Java)
