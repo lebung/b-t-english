@@ -1,15 +1,52 @@
-// Analytics over all submitted attempts: mastery per Learning Objective (with the evidence gates and confidence),
-// chapters, K-levels, recurring error patterns, the score trend and readiness. Reports are generated from here.
+// Analytics over the stored attempts (filterable by date and kind): headline numbers, mastery per Learning Objective
+// (with the evidence gates and confidence), chapter / K-level / LO trends, recurring error patterns, the current
+// critical gaps, the score trend and readiness. Reports and targeted diagnostics are started from here.
 import { ArrowLeft, FileSearch, Stethoscope } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Badge, Button, Card, ErrorState, LoadingBlock, PageHeader, Section, Select } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  ErrorState,
+  Input,
+  LoadingBlock,
+  PageHeader,
+  Section,
+  Select,
+  StatTile,
+} from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
-import { BandBadge, CONFIDENCE, dateVi, MODE_VI, PATTERN_VI, READINESS, STRENGTH_VI } from '../components/common'
+import type { ExamMode } from '../../shared/types'
+import {
+  BandBadge,
+  CONFIDENCE,
+  dateVi,
+  mmss,
+  MODE_VI,
+  PATTERN_VI,
+  pct,
+  READINESS,
+  STRENGTH_VI,
+} from '../components/common'
+import { startDiagnostic } from '../diagnostic'
+
+const TREND_VI = {
+  improved: { vi: 'Tiến bộ', tone: 'success' },
+  regressed: { vi: 'Đi xuống', tone: 'danger' },
+  unchanged: { vi: 'Không đổi', tone: 'neutral' },
+  new: { vi: 'Mới làm', tone: 'info' },
+  insufficient: { vi: 'Chưa đủ dữ liệu', tone: 'neutral' },
+} as const
+const TREND_ORDER = ['regressed', 'unchanged', 'improved', 'new', 'insufficient']
 
 export default function IstqbDashboardPage() {
   const navigate = useNavigate()
-  const { data, error, reload } = useApi('istqb:dashboard', undefined, [])
+  const [mode, setMode] = useState<ExamMode | ''>('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const filter = { ...(mode ? { mode } : {}), ...(from ? { from } : {}), ...(to ? { to } : {}) }
+  const { data, error, reload } = useApi('istqb:dashboard', filter, [mode, from, to])
   const [chapter, setChapter] = useState(0)
   const [busy, setBusy] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -30,12 +67,11 @@ export default function IstqbDashboardPage() {
       setBusy(null)
     }
   }
-  const diagnose = async () => {
-    setBusy('diag')
+  const diagnose = async (los: string[], key = 'diag') => {
+    setBusy(key)
     setErr(null)
     try {
-      const v = await api('istqb:start', { mode: 'diagnostic', nonNative: true, focusLos: pick })
-      navigate(`/istqb/exam/${v.attemptId}`)
+      navigate(`/istqb/exam/${await startDiagnostic(los, true)}`)
     } catch (e) {
       setErr(toApiError(e).message)
     } finally {
@@ -43,7 +79,13 @@ export default function IstqbDashboardPage() {
     }
   }
   const r = data.readiness
+  const st = data.stats
   const los = data.los.filter((l) => !chapter || l.chapter === chapter)
+  const recent = data.trend.slice(-10).reverse()
+  const filtered = !!(mode || from || to)
+  const loTrend = data.loTrend
+    .filter((c) => c.trend !== 'insufficient')
+    .sort((a, b) => TREND_ORDER.indexOf(a.trend) - TREND_ORDER.indexOf(b.trend))
 
   return (
     <div className="mx-auto max-w-6xl" data-testid="page-istqb-dashboard">
@@ -79,6 +121,118 @@ export default function IstqbDashboardPage() {
         }
       />
       {err && <p className="mb-4 text-sm text-danger">{err}</p>}
+
+      <div className="mb-4 flex flex-wrap items-end gap-2" data-testid="istqb-dashboard-filter">
+        <Select
+          value={mode}
+          onChange={(e) => setMode(e.target.value as ExamMode | '')}
+          aria-label="Kiểu bài"
+          className="w-52"
+        >
+          <option value="">Mọi kiểu bài</option>
+          {Object.entries(MODE_VI).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </Select>
+        <label className="text-xs text-muted">
+          Từ ngày
+          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="Từ ngày" />
+        </label>
+        <label className="text-xs text-muted">
+          Đến ngày
+          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label="Đến ngày" />
+        </label>
+        {filtered && (
+          <>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setMode('')
+                setFrom('')
+                setTo('')
+              }}
+            >
+              Bỏ lọc
+            </Button>
+            <span className="text-xs text-faint">Mức sẵn sàng luôn tính trên toàn bộ lịch sử, không theo bộ lọc.</span>
+          </>
+        )}
+      </div>
+
+      <div className="mb-2 grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="istqb-stats">
+        <StatTile label="Số bài đã nộp" value={st.attempts} sub={`${st.standardAttempts} đề chuẩn 40 câu`} />
+        <StatTile
+          label="Điểm TB đề chuẩn"
+          value={pct(st.avgPct)}
+          sub={`cao nhất ${pct(st.bestPct)} · gần nhất ${pct(st.latestPct)}`}
+        />
+        <StatTile
+          label="Tỉ lệ đạt (≥ 65%)"
+          value={pct(st.passRate)}
+          sub={st.avgDurationSec === null ? 'chưa có đề chuẩn' : `TB ${mmss(st.avgDurationSec)} mỗi đề`}
+        />
+        <StatTile
+          label="Mức cải thiện"
+          value={
+            st.improvementPerExam === null
+              ? '–'
+              : `${st.improvementPerExam > 0 ? '+' : ''}${st.improvementPerExam} điểm %/đề`
+          }
+          sub={`lần đầu ${pct(st.firstPct)} → gần nhất ${pct(st.latestPct)} · ${CONFIDENCE[st.confidence]}`}
+        />
+      </div>
+      <p className="mb-6 text-xs text-faint">
+        Điểm trung bình, cao nhất, tỉ lệ đạt và mức cải thiện chỉ tính đề chuẩn 40 câu: bài thích ứng, chẩn đoán và đề
+        mẫu có bộ câu khác nhau nên không cộng chung được.
+      </p>
+
+      <Section
+        title="Lỗ hổng nghiêm trọng hiện tại"
+        actions={
+          data.critical.length > 0 && (
+            <Button
+              size="sm"
+              variant="primary"
+              icon={<Stethoscope className="size-4" />}
+              loading={busy === 'critical'}
+              onClick={() =>
+                void diagnose(
+                  data.critical.slice(0, 5).map((c) => c.lo),
+                  'critical',
+                )
+              }
+              data-testid="istqb-diagnose-critical"
+            >
+              Chẩn đoán các lỗ hổng này
+            </Button>
+          )
+        }
+      >
+        <Card className="space-y-2 text-sm" data-testid="istqb-critical">
+          {data.critical.length === 0 && (
+            <p className="text-muted">
+              Chưa có LO nào đủ bằng chứng để xếp vào lỗ hổng nghiêm trọng (cần ít nhất 2 câu đã làm cho một LO).
+            </p>
+          )}
+          {data.critical.map((c) => (
+            <div
+              key={c.lo}
+              className="flex flex-wrap items-baseline gap-2 border-b border-line pb-2 last:border-0 last:pb-0"
+            >
+              <span className="font-semibold">{c.lo}</span>
+              <span className="flex-1 text-xs text-muted">{c.text}</span>
+              <span>
+                {c.pct}% ({c.answered} câu)
+              </span>
+              {c.recurring && <Badge tone="danger">sai lặp lại qua nhiều phiên</Badge>}
+              {c.misconception && <Badge tone="warning">{PATTERN_VI[c.misconception] ?? c.misconception}</Badge>}
+            </div>
+          ))}
+        </Card>
+      </Section>
 
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         <Card className="space-y-2">
@@ -157,6 +311,74 @@ export default function IstqbDashboardPage() {
         </p>
       </Section>
 
+      <Section title="Theo chương và cấp K qua từng bài (10 bài gần nhất)">
+        <Card className="overflow-x-auto">
+          <table className="w-full text-sm" data-testid="istqb-chapter-trend">
+            <thead className="text-left text-xs text-muted">
+              <tr>
+                <th className="py-1">Ngày</th>
+                <th>Kiểu</th>
+                <th>Tổng</th>
+                {['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'K1', 'K2', 'K3'].map((h) => (
+                  <th key={h}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {recent.length === 0 && (
+                <tr>
+                  <td colSpan={12} className="py-2 text-muted">
+                    Chưa có bài nào.
+                  </td>
+                </tr>
+              )}
+              {recent.map((a) => (
+                <tr key={a.id} className="border-t border-line">
+                  <td className="py-1.5 text-xs whitespace-nowrap">{dateVi(a.submittedAt)}</td>
+                  <td className="text-xs whitespace-nowrap text-muted">{MODE_VI[a.mode]}</td>
+                  <td className="font-semibold">{a.pct}%</td>
+                  {['1', '2', '3', '4', '5', '6', 'K1', 'K2', 'K3'].map((k) => {
+                    const v = (k.startsWith('K') ? a.kLevels[k] : a.chapters[k]) ?? null
+                    return (
+                      <td key={k} className={v === null ? 'text-faint' : v < 65 ? 'text-danger' : 'text-success'}>
+                        {pct(v)}
+                      </td>
+                    )
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
+      </Section>
+
+      <Section title="Xu hướng theo Learning Objective (3 bài gần nhất so với các bài trước)">
+        <Card className="space-y-1 text-sm" data-testid="istqb-lo-trend">
+          {data.loTrend.length === 0 && (
+            <p className="text-muted">Cần ít nhất 4 bài đã nộp (trong bộ lọc hiện tại) để thấy xu hướng theo LO.</p>
+          )}
+          {data.loTrend.length > 0 && loTrend.length === 0 && (
+            <p className="text-muted">Mỗi LO cần ít nhất 2 câu ở cả hai giai đoạn mới kết luận được xu hướng.</p>
+          )}
+          {loTrend.map((c) => (
+            <div key={c.lo} className="flex flex-wrap items-baseline gap-2">
+              <Badge tone={TREND_VI[c.trend].tone}>{TREND_VI[c.trend].vi}</Badge>
+              <span className="font-semibold">{c.lo}</span>
+              <span className="flex-1 text-xs text-muted">{c.text}</span>
+              <span className="text-xs">
+                {c.before.answered ? `${c.before.correct}/${c.before.answered}` : '–'} →{' '}
+                {`${c.after.correct}/${c.after.answered}`}
+              </span>
+              {c.trend === 'improved' && (
+                <span className={c.validatedWithNewQuestions ? 'text-xs text-success' : 'text-xs text-warning'}>
+                  {c.validatedWithNewQuestions ? 'đã kiểm chứng bằng câu mới' : 'chưa kiểm chứng – có thể do nhớ câu'}
+                </span>
+              )}
+            </div>
+          ))}
+        </Card>
+      </Section>
+
       <Section
         title="Theo Learning Objective"
         actions={
@@ -175,7 +397,7 @@ export default function IstqbDashboardPage() {
               icon={<Stethoscope className="size-4" />}
               disabled={!pick.length}
               loading={busy === 'diag'}
-              onClick={() => void diagnose()}
+              onClick={() => void diagnose(pick)}
             >
               Chẩn đoán {pick.length || ''} LO đã chọn
             </Button>

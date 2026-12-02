@@ -7,6 +7,7 @@ import { Badge, Button, Card, ErrorState, LoadingBlock, Section, StatTile, Tabs 
 import { api, toApiError, useApi } from '@/lib/api'
 import type { ExplanationReport, ReviewItem } from '../../shared/views'
 import { CONFIDENCE, dateVi, mmss, MODE_VI, PATTERN_VI, pct, QuestionBody } from '../components/common'
+import { startDiagnostic } from '../diagnostic'
 
 function ItemCard({ it, attemptId }: { it: ReviewItem; attemptId: string }) {
   const [deep, setDeep] = useState<ExplanationReport | null>(null)
@@ -148,12 +149,11 @@ export default function IstqbResultPage() {
     setBusy('diag')
     setErr(null)
     try {
-      const v = await api('istqb:start', {
-        mode: 'diagnostic',
-        nonNative: data.nonNative,
-        focusLos: data.weakLos.slice(0, 5).map((w) => w.lo),
-      })
-      navigate(`/istqb/exam/${v.attemptId}`)
+      const id = await startDiagnostic(
+        data.weakLos.slice(0, 5).map((w) => w.lo),
+        data.nonNative,
+      )
+      navigate(`/istqb/exam/${id}`)
     } catch (e) {
       setErr(toApiError(e).message)
     } finally {
@@ -194,7 +194,12 @@ export default function IstqbResultPage() {
             Báo cáo đánh giá
           </Button>
           {data.weakLos.length > 0 && (
-            <Button icon={<Stethoscope className="size-4" />} loading={busy === 'diag'} onClick={() => void diagnose()}>
+            <Button
+              icon={<Stethoscope className="size-4" />}
+              loading={busy === 'diag'}
+              onClick={() => void diagnose()}
+              data-testid="istqb-diagnose"
+            >
               Chẩn đoán các LO sai (câu mới)
             </Button>
           )}

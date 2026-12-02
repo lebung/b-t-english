@@ -1,11 +1,23 @@
 // Every submitted attempt (immutable), with filters; pick two or more to compare – the comparison says first whether
 // the attempts are comparable at all (mode, blueprint, LO overlap, K mix, repeated questions).
 import { ArrowLeft, FileSearch, GitCompare } from 'lucide-react'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Badge, Button, Card, EmptyState, ErrorState, LoadingBlock, PageHeader, Section, Select } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  Input,
+  LoadingBlock,
+  PageHeader,
+  Section,
+  Select,
+} from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { ExamMode } from '../../shared/types'
+import type { AttemptSummary } from '../../shared/analysis'
 import type { ComparisonView } from '../../shared/views'
 import { dateVi, mmss, MODE_VI, PATTERN_VI, pct } from '../components/common'
 
@@ -18,27 +30,69 @@ const TREND_VI = {
 }
 const PSTATUS_VI = { resolved: 'Đã hết', persistent: 'Còn lặp lại', new: 'Mới xuất hiện', improving: 'Giảm dần' }
 
+/** Last minus first; for wrong answers and time a negative change is the better one. */
+function DiffRow({ a, b }: { a: AttemptSummary; b: AttemptSummary }) {
+  const cell = (x: number | null | undefined, y: number | null | undefined, unit = '', lowerIsBetter = false) => {
+    if (x === null || x === undefined || y === null || y === undefined) return <td className="text-faint">–</td>
+    const d = y - x
+    const good = lowerIsBetter ? d < 0 : d > 0
+    return (
+      <td className={d === 0 ? 'text-muted' : good ? 'text-success' : 'text-danger'}>
+        {d > 0 ? '+' : ''}
+        {d}
+        {unit}
+      </td>
+    )
+  }
+  return (
+    <tr className="border-t-2 border-line font-semibold" data-testid="istqb-compare-diff">
+      <td className="py-1">Chênh lệch (cuối − đầu)</td>
+      {cell(a.pct, b.pct, ' điểm %')}
+      {cell(a.correct, b.correct)}
+      {cell(a.wrong, b.wrong, '', true)}
+      {cell(Math.round(a.durationSec / 60), Math.round(b.durationSec / 60), ' phút', true)}
+      {[1, 2, 3, 4, 5, 6].map((c) => (
+        <Fragment key={c}>{cell(a.chapters[String(c)], b.chapters[String(c)])}</Fragment>
+      ))}
+      {cell(a.kLevels.K1, b.kLevels.K1)}
+      {cell(a.kLevels.K2, b.kLevels.K2)}
+      {cell(a.kLevels.K3, b.kLevels.K3)}
+      {cell(a.avgTimeSec, b.avgTimeSec, 's', true)}
+    </tr>
+  )
+}
+
 export default function IstqbHistoryPage() {
   const navigate = useNavigate()
   const [mode, setMode] = useState<ExamMode | ''>('')
   const [passed, setPassed] = useState<'' | 'yes' | 'no'>('')
   const [chapter, setChapter] = useState(0)
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [minPct, setMinPct] = useState('')
+  const [maxPct, setMaxPct] = useState('')
+  const num = (v: string) => (v.trim() === '' ? undefined : Math.max(0, Math.min(100, Math.round(Number(v)) || 0)))
   const filter = {
     ...(mode ? { mode } : {}),
     ...(passed ? { passed: passed === 'yes' } : {}),
     ...(chapter ? { chapter } : {}),
+    ...(from ? { from } : {}),
+    ...(to ? { to } : {}),
+    ...(num(minPct) !== undefined ? { minPct: num(minPct) } : {}),
+    ...(num(maxPct) !== undefined ? { maxPct: num(maxPct) } : {}),
   }
-  const { data, error, reload } = useApi('istqb:history', filter, [mode, passed, chapter])
+  const { data, error, reload } = useApi('istqb:history', filter, [mode, passed, chapter, from, to, minPct, maxPct])
   const [picked, setPicked] = useState<string[]>([])
   const [cmp, setCmp] = useState<ComparisonView | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
 
-  const compare = async () => {
-    setBusy('cmp')
+  const compare = async (ids: string[] = picked, key = 'cmp') => {
+    setBusy(key)
     setErr(null)
     try {
-      setCmp(await api('istqb:compare', { attemptIds: picked }))
+      setPicked(ids)
+      setCmp(await api('istqb:compare', { attemptIds: ids }))
     } catch (e) {
       setErr(toApiError(e).message)
     } finally {
@@ -55,6 +109,14 @@ export default function IstqbHistoryPage() {
     } finally {
       setBusy(null)
     }
+  }
+
+  // First vs latest: standard mock exams when there are two (comparable), otherwise any two attempts in the list.
+  const firstVsLatest = () => {
+    const list = data ?? []
+    const std = list.filter((a) => a.mode === 'standard')
+    const pool = std.length >= 2 ? std : list
+    if (pool.length >= 2) void compare([pool[pool.length - 1]!.id, pool[0]!.id], 'first')
   }
 
   return (
@@ -95,6 +157,50 @@ export default function IstqbHistoryPage() {
           </>
         }
       />
+      <div className="mb-4 flex flex-wrap items-end gap-2" data-testid="istqb-history-filter">
+        <label className="text-xs text-muted">
+          Từ ngày
+          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="Từ ngày" />
+        </label>
+        <label className="text-xs text-muted">
+          Đến ngày
+          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label="Đến ngày" />
+        </label>
+        <label className="text-xs text-muted">
+          Điểm từ (%)
+          <Input
+            type="number"
+            min={0}
+            max={100}
+            className="w-24"
+            value={minPct}
+            onChange={(e) => setMinPct(e.target.value)}
+            aria-label="Điểm từ"
+          />
+        </label>
+        <label className="text-xs text-muted">
+          đến (%)
+          <Input
+            type="number"
+            min={0}
+            max={100}
+            className="w-24"
+            value={maxPct}
+            onChange={(e) => setMaxPct(e.target.value)}
+            aria-label="Điểm đến"
+          />
+        </label>
+        <Button
+          size="sm"
+          icon={<GitCompare className="size-4" />}
+          disabled={(data?.length ?? 0) < 2}
+          loading={busy === 'first'}
+          onClick={firstVsLatest}
+          data-testid="istqb-first-vs-latest"
+        >
+          So sánh lần đầu với lần gần nhất
+        </Button>
+      </div>
       {error && <ErrorState error={error} onRetry={() => void reload()} />}
       {!data ? (
         !error && <LoadingBlock />
@@ -183,6 +289,9 @@ export default function IstqbHistoryPage() {
                   <tr>
                     <th className="py-1">Bài</th>
                     <th>Điểm</th>
+                    <th>Đúng</th>
+                    <th>Sai</th>
+                    <th>Thời gian</th>
                     {[1, 2, 3, 4, 5, 6].map((c) => (
                       <th key={c}>Ch.{c}</th>
                     ))}
@@ -199,6 +308,11 @@ export default function IstqbHistoryPage() {
                         {MODE_VI[a.mode]} · {dateVi(a.submittedAt)}
                       </td>
                       <td>{a.pct}%</td>
+                      <td>
+                        {a.correct}/{a.max}
+                      </td>
+                      <td>{a.wrong}</td>
+                      <td>{mmss(a.durationSec)}</td>
                       {[1, 2, 3, 4, 5, 6].map((c) => (
                         <td key={c}>{pct(a.chapters[String(c)])}</td>
                       ))}
@@ -208,6 +322,9 @@ export default function IstqbHistoryPage() {
                       <td>{a.avgTimeSec}s</td>
                     </tr>
                   ))}
+                  {cmp.attempts.length >= 2 && (
+                    <DiffRow a={cmp.attempts[0]!} b={cmp.attempts[cmp.attempts.length - 1]!} />
+                  )}
                 </tbody>
               </table>
             </Card>

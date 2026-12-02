@@ -1,7 +1,7 @@
 // ISTQB mode: CTFL v4.0.1 exam simulator with immutable attempt history, a comparison engine with comparability
 // checks, strict (non-flattering) assessment reports stored as audited versions, and an AI question pipeline that
 // never replaces an answer key silently. Runs with the deterministic mock AI.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { runModuleMigrations } from '../../src/main/db/migrations'
 import type { Kernel } from '../../src/main/kernel'
 import { BUNDLED, SYLLABUS } from '../../src/modules/istqb/main/content'
@@ -196,6 +196,79 @@ describe('ISTQB – history, comparison, diagnostics', () => {
     )
     expect(d.readiness.confidence).toBe('low')
     expect(d.bands).toHaveLength(6)
+  })
+
+  it('filters history by date and score; the dashboard has standard-exam stats, filters, trends and gaps', async () => {
+    const { svc, tick } = await setup()
+    for (const n of [15, 20, 25, 30]) {
+      takeExam(svc, tick, svc.start({ mode: 'standard', nonNative: false }), n)
+      tick(86400)
+    }
+    expect(svc.history({ minPct: 60 }).map((h) => h.score)).toEqual([30, 25])
+    expect(svc.history({ maxPct: 50 }).map((h) => h.score)).toEqual([20, 15])
+    expect(svc.history({ from: '2026-12-04' }).map((h) => h.score)).toEqual([30, 25])
+    expect(svc.history({ to: '2026-12-02' }).map((h) => h.score)).toEqual([15])
+
+    const d = svc.dashboard()
+    expect(d.stats).toMatchObject({
+      attempts: 4,
+      standardAttempts: 4,
+      avgPct: 56,
+      bestPct: 75,
+      firstPct: 38,
+      latestPct: 75,
+      passRate: 25,
+      improvementPerExam: 12.5,
+      confidence: 'moderate',
+    })
+    expect(d.trend).toHaveLength(4)
+    expect(d.loTrend.length).toBeGreaterThan(0)
+    expect(d.critical.length).toBeGreaterThan(0)
+    for (const c of d.critical) expect(c.answered >= 2 && (c.recurring || c.pct < 65)).toBe(true)
+
+    const f = svc.dashboard({ from: '2026-12-04' })
+    expect(f.stats.standardAttempts).toBe(2)
+    expect(f.trend.map((t) => t.score)).toEqual([25, 30])
+    // a filter can never hide a bad exam from the readiness verdict
+    expect(f.readiness).toEqual(d.readiness)
+    expect(svc.dashboard({ mode: 'diagnostic' }).stats).toMatchObject({
+      attempts: 0,
+      avgPct: null,
+      confidence: 'insufficient',
+    })
+  })
+
+  it('a diagnostic tops up an exhausted LO with new reviewed questions aimed at the recorded mistakes', async () => {
+    const { kernel, svc, tick } = await setup()
+    const perLo = new Map<string, number>()
+    for (const q of BUNDLED) perLo.set(q.lo, (perLo.get(q.lo) ?? 0) + 1)
+    const lo = [...perLo.entries()].filter(([, n]) => n <= 4).sort((a, b) => a[1] - b[1])[0]![0]
+    // answer every question of that LO wrongly, so nothing unseen is left and misconceptions are recorded
+    takeExam(svc, tick, svc.start({ mode: 'diagnostic', nonNative: false, focusLos: [lo] }), 0)
+    expect(() => svc.start({ mode: 'diagnostic', nonNative: false, focusLos: [lo] })).toThrow(/Không đủ câu hỏi mới/)
+
+    const run = vi.spyOn(kernel.ai, 'run')
+    const prep = await svc.prepareDiagnostic({ focusLos: [lo] })
+    expect(prep.focusLos).toEqual([lo])
+    expect(prep.generated).toBe(3)
+    expect(prep.unseen[0]!.lo).toBe(lo)
+    expect(prep.unseen[0]!.count).toBeGreaterThanOrEqual(3)
+    const gen = run.mock.calls.find(([spec]) => spec.id === 'istqb.generate')!
+    const input = gen[1] as { target: { misconceptions: string[]; wrongStems: string[] } }
+    expect(input.target.wrongStems.length).toBeGreaterThan(0)
+    expect(input.target.misconceptions.length).toBeGreaterThan(0)
+
+    const v = svc.start({ mode: 'diagnostic', nonNative: false, focusLos: [lo] })
+    expect(v.questions.length).toBeGreaterThanOrEqual(3)
+    expect(v.questions.every((q) => q.lo === lo)).toBe(true)
+    // the exam screen shows one neutral practice label; the new questions are the mock-generated ones
+    expect(v.questions.filter((q) => q.stem.startsWith('[Mock')).length).toBe(3)
+    // a single focus LO aims at 4 unseen questions: one more is generated, after that nothing
+    svc.discard(v.attemptId)
+    expect((await svc.prepareDiagnostic({ focusLos: [lo] })).generated).toBe(1)
+    run.mockClear()
+    expect((await svc.prepareDiagnostic({ focusLos: [lo] })).generated).toBe(0)
+    expect(run).not.toHaveBeenCalled()
   })
 })
 

@@ -328,6 +328,57 @@ export function summarize(a: AttemptRecord): AttemptSummary {
   }
 }
 
+/** Headline numbers for the dashboard. Score figures use standard 40-question mock exams only: adaptive, diagnostic and
+ * sample sets have different question mixes, so averaging them in would make the numbers meaningless. */
+export interface HistoryStats {
+  attempts: number
+  standardAttempts: number
+  avgPct: number | null
+  bestPct: number | null
+  firstPct: number | null
+  latestPct: number | null
+  /** Share of standard mock exams passed (65%). */
+  passRate: number | null
+  avgDurationSec: number | null
+  /** Least-squares slope of the standard exam scores, in percentage points per exam (needs 2+ exams). */
+  improvementPerExam: number | null
+  confidence: Confidence
+}
+
+export function historyStats(attempts: AttemptRecord[]): HistoryStats {
+  const std = attempts
+    .filter((a) => a.mode === 'standard' && a.status === 'submitted')
+    .sort((a, b) => (a.submittedAt ?? '').localeCompare(b.submittedAt ?? ''))
+  const pcts = std.map((a) => (a.maxScore ? (a.score / a.maxScore) * 100 : 0))
+  const n = pcts.length
+  let slope: number | null = null
+  if (n >= 2) {
+    const mx = (n - 1) / 2
+    const my = pcts.reduce((s, y) => s + y, 0) / n
+    let num = 0
+    let den = 0
+    pcts.forEach((y, x) => {
+      num += (x - mx) * (y - my)
+      den += (x - mx) ** 2
+    })
+    slope = Math.round((num / den) * 10) / 10
+  }
+  const round = (x: number) => Math.round(x)
+  return {
+    attempts: attempts.length,
+    standardAttempts: n,
+    avgPct: n ? round(pcts.reduce((s, y) => s + y, 0) / n) : null,
+    bestPct: n ? round(Math.max(...pcts)) : null,
+    firstPct: n ? round(pcts[0]!) : null,
+    latestPct: n ? round(pcts[n - 1]!) : null,
+    passRate: n ? round((std.filter((a) => a.passed).length / n) * 100) : null,
+    avgDurationSec: n ? round(std.reduce((s, a) => s + a.durationSec, 0) / n) : null,
+    improvementPerExam: slope,
+    // A trend from 2 exams is anecdotal; it takes several before the slope means anything.
+    confidence: n < 2 ? 'insufficient' : n < 3 ? 'low' : n < 5 ? 'moderate' : 'high',
+  }
+}
+
 export interface Comparability {
   comparable: boolean
   limitations: string[]
@@ -513,7 +564,7 @@ export interface BankEntry {
 }
 
 type Rng = () => number
-const shuffle = <T>(xs: T[], rng: Rng) => {
+export const shuffle = <T>(xs: T[], rng: Rng) => {
   const a = xs.slice()
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1))

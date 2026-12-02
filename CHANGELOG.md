@@ -2,6 +2,49 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.15.0] – 2026-12-02
+
+### ISTQB: phân tích lịch sử đầy đủ và chẩn đoán tự tạo câu mới
+
+- **Trang Phân tích có thêm số liệu tổng hợp:**
+  - số bài đã nộp;
+  - điểm trung bình, cao nhất và gần nhất;
+  - tỉ lệ đạt;
+  - thời gian làm bài trung bình;
+  - mức cải thiện (điểm % mỗi đề), kèm độ tin cậy.
+
+  Các số này chỉ tính đề chuẩn 40 câu, vì bài luyện và bài chẩn đoán có bộ câu khác nhau nên không cộng chung được.
+
+- **Thêm ba mục mới trên trang Phân tích:**
+  - **Lỗ hổng nghiêm trọng hiện tại:** các LO yếu có đủ bằng chứng (ít nhất 2 câu) hoặc sai lặp lại qua nhiều phiên, kèm kiểu hiểu nhầm hay gặp. Có nút chẩn đoán ngay các lỗ hổng này.
+  - **Bảng điểm theo chương và cấp K1/K2/K3** của 10 bài gần nhất.
+  - **Xu hướng theo Learning Objective:** 3 bài gần nhất so với các bài trước. Mỗi LO được xếp vào tiến bộ, không đổi hoặc đi xuống, và ghi rõ tiến bộ đã được kiểm chứng bằng câu mới chưa.
+- **Lọc trang Phân tích** theo kiểu bài và khoảng ngày. Mức sẵn sàng luôn tính trên toàn bộ lịch sử, để bộ lọc không giấu được bài kém.
+- **Lịch sử bài thi:**
+  - lọc theo khoảng ngày và khoảng điểm;
+  - nút "So sánh lần đầu với lần gần nhất";
+  - bảng so sánh có thêm số câu đúng, câu sai, thời gian làm bài và một dòng chênh lệch (cuối − đầu) cho từng chỉ số.
+- **Bài chẩn đoán không còn bị kẹt khi hết câu mới.** Khi một LO yếu không còn câu chưa từng làm, AI tạo câu mới cho LO đó:
+  - câu mới nhắm vào đúng kiểu hiểu nhầm bạn đã mắc;
+  - tình huống khác với các câu bạn đã làm sai;
+  - chỉ dùng câu đã qua kiểm tra chất lượng.
+- **Sửa lỗi:** bài chẩn đoán cho 1–2 LO trước đây bị cắt còn 2 câu mỗi LO thay vì 4.
+
+### Đọc: nhập sách EPUB / TXT của bạn
+
+- **Mục mới "Sách của bạn" trong Phiêu lưu đọc.** Nhập file EPUB (EPUB 2 và 3) hoặc .txt từ máy, ví dụ sách kinh điển miễn phí từ Project Gutenberg hay Standard Ebooks:
+  - sách được chia theo chương, tên chương lấy từ mục lục của sách;
+  - chương quá dài được chia thành nhiều phần khoảng 3 000 từ;
+  - file .txt của Project Gutenberg tự nhận tên sách, tác giả và bỏ phần giấy phép ở đầu/cuối;
+  - trình độ của sách được ước tính (CEFR) theo độ dài câu và từ vựng.
+- **Đọc từng chương** với cùng trình đọc như các bài đọc có sẵn:
+  - bấm vào từ để tra nghĩa và lưu vào sổ từ vựng;
+  - bôi đen câu để đánh dấu, ghi chú hoặc nhờ AI giải thích;
+  - nghe từng đoạn, chỉnh cỡ chữ và giao diện đọc;
+  - bấm giờ để đo tốc độ đọc (từ/phút).
+- **Tiến độ theo chương:** đọc xong một chương lần đầu được cộng XP, tính vào chuỗi ngày học và nhiệm vụ "Đọc". Đọc nhanh hơn 600 từ/phút (lướt) thì chưa được tính. Mục lục đánh dấu chương đã đọc, nút "Đọc tiếp" mở đúng chương đang dở.
+- **An toàn:** chỉ giữ lại chữ của sách, không bao giờ hiển thị HTML hay chạy script trong sách. Có giới hạn kích thước (30 MB, chống file "zip bomb") và từ chối sách có DRM. Sách chỉ lưu trên máy này, không đồng bộ lên mạng.
+
 ## [1.14.0] – 2026-12-02
 
 ### Chế độ mới: ISTQB – luyện thi Certified Tester Foundation Level (CTFL v4.0.1)

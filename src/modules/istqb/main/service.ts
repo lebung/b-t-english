@@ -17,6 +17,7 @@ import {
   comparability,
   confidenceOf,
   errorPatterns,
+  historyStats,
   isCorrect,
   isSkipped,
   loChanges,
@@ -26,6 +27,7 @@ import {
   sameSet,
   scoreItems,
   seeded,
+  shuffle,
   similarity,
   summarize,
   type AttemptSummary,
@@ -38,6 +40,7 @@ import type {
   ExamQuestionView,
   ExamView,
   KLevel,
+  Misconception,
   Question,
   QualityReview,
   QuestionStatus,
@@ -47,7 +50,9 @@ import type {
   AttemptResultView,
   BankQuestionView,
   ComparisonView,
+  DashboardFilter,
   DashboardView,
+  DiagnosticPrep,
   ExplanationReport,
   HistoryFilter,
   ImportResult,
@@ -436,7 +441,7 @@ export class IstqbService {
           throw new UserError('no_focus', 'Chưa có Learning Objective yếu nào để chẩn đoán – hãy làm một đề trước.')
         // Diagnostic evidence must come from questions never answered before.
         const unseen = practice.filter((b) => b.exposure === 0 && focusLos.includes(b.q.lo))
-        const perLo = Math.max(2, Math.min(4, Math.floor(20 / focusLos.length)))
+        const perLo = diagnosticPerLo(focusLos.length)
         picked = []
         for (const lo of focusLos)
           picked.push(
@@ -448,15 +453,10 @@ export class IstqbService {
         if (picked.length < 3)
           throw new UserError(
             'no_unseen',
-            'Không đủ câu hỏi mới (chưa từng làm) cho các LO này. Hãy tạo thêm câu bằng AI trong mục Ngân hàng câu hỏi.',
+            'Không đủ câu hỏi mới (chưa từng làm) cho các LO này, và AI chưa tạo được câu mới qua kiểm tra chất lượng. Thử lại sau hoặc tạo câu trong mục Ngân hàng câu hỏi.',
           )
-        picked = assembleAdaptive(
-          [],
-          picked.map((q) => ({ q, exposure: 0 })),
-          picked.length,
-          rng,
-          focusLos,
-        )
+        // Already chosen per LO (unseen only); keep every one of them, just mix the order.
+        picked = shuffle(picked, rng)
         title = `Bài chẩn đoán: ${focusLos.join(', ')} (chỉ câu mới)`
         template = 'diagnostic-1'
         minutes = minutesFor(
@@ -766,6 +766,11 @@ export class IstqbService {
           (!filter.chapter || a.items.some((i) => i.chapter === filter.chapter)),
       )
       .map(summarize)
+      .filter(
+        (s) =>
+          (filter.minPct === undefined || s.pct >= filter.minPct) &&
+          (filter.maxPct === undefined || s.pct <= filter.maxPct),
+      )
       .reverse()
   }
 
@@ -798,16 +803,50 @@ export class IstqbService {
     }
   }
 
-  dashboard(): DashboardView {
-    const done = this.submitted()
+  dashboard(filter: DashboardFilter = {}): DashboardView {
+    const all = this.submitted()
+    const done = all.filter(
+      (a) =>
+        (!filter.mode || a.mode === filter.mode) &&
+        (!filter.from || (a.submittedAt ?? '') >= filter.from) &&
+        (!filter.to || (a.submittedAt ?? '').slice(0, 10) <= filter.to),
+    )
     const { chapters, kLevels } = breakdown(done)
+    const los = masteryByLo(done, SYLLABUS.los)
+    // LO trend: the latest three attempts against everything before them.
+    const recent = done.slice(-3)
+    const earlier = done.slice(0, -3)
+    const loTrend = earlier.length
+      ? loChanges(earlier, recent, SYLLABUS.los)
+          .filter((c) => c.trend !== 'insufficient' || c.after.answered)
+          .map((c) => ({ ...c, text: loInfo(c.lo).text }))
+      : []
+    const topMisconception = (m: (typeof los)[number]) =>
+      (Object.entries(m.misconceptions) as [Misconception, number][]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null
+    const critical = los
+      .filter((m) => m.answered >= 2 && (m.recurringError || m.band === 'critical' || m.band === 'weak'))
+      .sort((a, b) => Number(b.recurringError) - Number(a.recurringError) || a.pct - b.pct || b.answered - a.answered)
+      .slice(0, 8)
+      .map((m) => ({
+        lo: m.lo,
+        text: loInfo(m.lo).text,
+        pct: m.pct,
+        answered: m.answered,
+        recurring: m.recurringError,
+        misconception: topMisconception(m),
+      }))
     return {
-      los: masteryByLo(done, SYLLABUS.los).map((m) => ({ ...m, text: loInfo(m.lo).text })),
+      filter,
+      stats: historyStats(done),
+      loTrend,
+      critical,
+      los: los.map((m) => ({ ...m, text: loInfo(m.lo).text })),
       chapters,
       kLevels,
       patterns: errorPatterns(done),
       trend: done.map(summarize),
-      readiness: readinessOf(done, SYLLABUS.los, SYLLABUS.exam.passPercent),
+      // Readiness always looks at the whole record: a filter must not be able to hide a bad exam.
+      readiness: readinessOf(all, SYLLABUS.los, SYLLABUS.exam.passPercent),
       bands: MASTERY_BANDS.map((b) => ({ band: b.band, min: b.min, vi: b.vi })),
       confidenceVi: CONFIDENCE_VI,
     }
@@ -1194,7 +1233,65 @@ export class IstqbService {
   }
 
   /** Generates new practice questions for one LO; each goes through the quality review before it can be used. */
-  async generate(input: { lo: string; count: number }): Promise<ImportResult> {
+  /**
+   * Makes sure each focus LO has enough never-seen questions for an honest diagnostic. Where the bank has run out,
+   * new questions are generated for that LO, aimed at the misconceptions recorded in the learner's wrong answers and
+   * told not to reuse those questions. Generated questions only count once the quality review approved them.
+   */
+  async prepareDiagnostic(input: { focusLos: string[] }): Promise<DiagnosticPrep> {
+    const done = this.submitted()
+    const focusLos = (input.focusLos.length ? input.focusLos : this.weakLos(done))
+      .filter((lo) => LO_BY_ID.has(lo))
+      .slice(0, 8)
+    if (!focusLos.length)
+      throw new UserError('no_focus', 'Chưa có Learning Objective yếu nào để chẩn đoán – hãy làm một đề trước.')
+    const perLo = diagnosticPerLo(focusLos.length)
+    const unseenCount = (lo: string) => {
+      const exposure = this.exposure(done)
+      return this.questions().filter(
+        (q) => q.status === 'approved' && !q.official && q.lo === lo && !(exposure.get(q.id) ?? 0),
+      ).length
+    }
+    const mastery = masteryByLo(done, SYLLABUS.los)
+    const notes: string[] = []
+    let generated = 0
+    let calls = 0
+    for (const lo of focusLos) {
+      const have = unseenCount(lo)
+      if (have >= perLo) continue
+      // AI calls are slow: top up at most three LOs per diagnostic, the rest next time.
+      if (calls >= 3) {
+        notes.push(`${lo}: còn ${have} câu mới, sẽ tạo thêm ở lần chẩn đoán sau.`)
+        continue
+      }
+      calls++
+      const m = mastery.find((x) => x.lo === lo)
+      const misconceptions = (Object.entries(m?.misconceptions ?? {}) as [Misconception, number][])
+        .sort((a, b) => b[1] - a[1])
+        .map(([tag]) => tag)
+      const wrongStems = done
+        .flatMap((a) => a.items)
+        .filter((i) => i.lo === lo && !isCorrect(i) && !isSkipped(i))
+        .map((i) => i.stem)
+        .slice(-5)
+      try {
+        const r = await this.generate({ lo, count: Math.min(3, perLo - have), target: { misconceptions, wrongStems } })
+        const ok = r.added.filter((q) => q.status === 'approved').length
+        generated += ok
+        if (r.added.length > ok)
+          notes.push(`${lo}: ${r.added.length - ok} câu AI tạo chưa qua kiểm tra chất lượng nên chưa được dùng.`)
+      } catch (err) {
+        notes.push(`${lo}: chưa tạo được câu mới (${err instanceof UserError ? err.message : 'AI lỗi'}).`)
+      }
+    }
+    return { focusLos, unseen: focusLos.map((lo) => ({ lo, count: unseenCount(lo) })), generated, notes }
+  }
+
+  async generate(input: {
+    lo: string
+    count: number
+    target?: { misconceptions: string[]; wrongStems: string[] }
+  }): Promise<ImportResult> {
     const info = LO_BY_ID.get(input.lo)
     if (!info) throw new UserError('not_found', 'Không có Learning Objective này.')
     const existing: Question[] = this.questions()
@@ -1208,6 +1305,7 @@ export class IstqbService {
         .filter((q) => q.lo === info.id)
         .map((q) => q.stem)
         .slice(0, 15),
+      ...(input.target ? { target: input.target } : {}),
     })
     const now = this.k.now().toISOString()
     const added: BankQuestionView[] = []
@@ -1268,6 +1366,11 @@ export class IstqbService {
     }
     return { added, skipped }
   }
+}
+
+/** Questions per focus LO in a diagnostic (about 20 questions in total, 2–4 per LO). */
+export function diagnosticPerLo(focusCount: number): number {
+  return Math.max(2, Math.min(4, Math.floor(20 / Math.max(1, focusCount))))
 }
 
 export { QUALITY_STAGES }

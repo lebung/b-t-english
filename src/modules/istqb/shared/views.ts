@@ -6,6 +6,7 @@ import type {
   Confidence,
   ErrorPattern,
   GroupStat,
+  HistoryStats,
   LoChange,
   LoMastery,
   ReadinessResult,
@@ -107,6 +108,14 @@ export interface HistoryFilter {
   from?: string
   to?: string
   chapter?: number
+  minPct?: number
+  maxPct?: number
+}
+
+export interface DashboardFilter {
+  mode?: ExamMode
+  from?: string
+  to?: string
 }
 
 export interface ComparisonView {
@@ -124,6 +133,19 @@ export interface ComparisonView {
 }
 
 export interface DashboardView {
+  filter: DashboardFilter
+  stats: HistoryStats
+  /** LO change from the earlier attempts to the latest three (validated = the later answers were new questions). */
+  loTrend: (LoChange & { text: string })[]
+  /** The most serious current gaps: weak/critical LOs with evidence, or errors that recur across sessions. */
+  critical: {
+    lo: string
+    text: string
+    pct: number
+    answered: number
+    recurring: boolean
+    misconception: Misconception | null
+  }[]
   los: (LoMastery & { text: string })[]
   chapters: GroupStat[]
   kLevels: GroupStat[]
@@ -205,6 +227,14 @@ export interface BankQuestionView {
   review: QualityReview | null
   note: string
   createdAt: string
+}
+
+export interface DiagnosticPrep {
+  focusLos: string[]
+  /** Unseen approved questions per focus LO after preparation. */
+  unseen: { lo: string; count: number }[]
+  generated: number
+  notes: string[]
 }
 
 export interface ImportResult {

@@ -17,7 +17,7 @@ export const istqbMain: ModuleMain = {
     router.handle('istqb:result', ({ attemptId }) => svc.result(attemptId))
     router.handle('istqb:history', (filter) => svc.history(filter))
     router.handle('istqb:compare', ({ attemptIds }) => svc.compare(attemptIds))
-    router.handle('istqb:dashboard', () => svc.dashboard())
+    router.handle('istqb:dashboard', (filter) => svc.dashboard(filter))
     router.handle('istqb:report', (input) => svc.report(input))
     router.handle('istqb:explain', (input) => svc.explain(input))
     router.handle('istqb:reports', (filter) => svc.reports(filter))
@@ -27,5 +27,6 @@ export const istqbMain: ModuleMain = {
     router.handle('istqb:reviewQuestion', (input) => svc.reviewQuestion(input))
     router.handle('istqb:import', (input) => svc.importQuestions(input))
     router.handle('istqb:generate', (input) => svc.generate(input))
+    router.handle('istqb:prepareDiagnostic', (input) => svc.prepareDiagnostic(input))
   },
 }

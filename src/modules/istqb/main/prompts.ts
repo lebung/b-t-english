@@ -205,11 +205,15 @@ export interface GenerateInput {
   count: number
   /** Stems already in the bank for this LO (to avoid duplicates). */
   existing: string[]
+  /** Diagnostic top-up: the learner's recorded misconceptions on this LO and the questions they got wrong. */
+  target?: { misconceptions: string[]; wrongStems: string[] }
 }
+
+const bullets = (xs: string[]) => xs.map((s) => `- ${s.slice(0, 200)}`).join('\n')
 
 export const istqbGeneratePrompt = jsonPrompt<GenerateInput, GeneratedOutput>({
   id: 'istqb.generate',
-  version: 1,
+  version: 2,
   temperature: 0.7,
   maxOutputTokens: 8000,
   schema: GeneratedSchema,
@@ -226,14 +230,29 @@ export const istqbGeneratePrompt = jsonPrompt<GenerateInput, GeneratedOutput>({
       'optionsVi: every option, starting with "Đúng:" or "Sai:" and the reason. misconceptions: every WRONG option →',
       `one of ${MISCONCEPTIONS.join(', ')}.`,
       `Write ${input.count} question(s), each testing a different aspect.`,
+      ...(input.target
+        ? [
+            'DIAGNOSTIC: these questions check whether the learner really understands this LO or only remembers earlier',
+            'answers. Use NEW scenarios and wording (never a reworded copy of the questions listed by the user); mix a',
+            'conceptual question with an applied one. Build distractors that would attract these recorded misconceptions:',
+            input.target.misconceptions.length ? input.target.misconceptions.join(', ') : '(none recorded yet)',
+          ]
+        : []),
       JSON_ONLY,
     ].join('\n'),
     messages: [
       {
         role: 'user',
-        content: input.existing.length
-          ? `Do not repeat these existing questions:\n${input.existing.map((s) => `- ${s.slice(0, 200)}`).join('\n')}`
-          : 'Write the questions.',
+        content: [
+          input.existing.length
+            ? `Do not repeat these existing questions:\n${bullets(input.existing)}`
+            : 'Write the questions.',
+          input.target?.wrongStems.length
+            ? `The learner answered these wrongly (test the same concept in a different situation):\n${bullets(input.target.wrongStems)}`
+            : '',
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
       },
     ],
   }),
@@ -260,14 +279,51 @@ export const istqbGeneratePrompt = jsonPrompt<GenerateInput, GeneratedOutput>({
     }
     return null
   },
+  // Offline stand-in: up to five clearly different questions (distinct wording so the duplicate check keeps them).
   mock: (input) => ({
-    questions: Array.from({ length: input.count }, (_, i) => ({
-      stem: `[Mock ${i + 1}] Which statement best reflects ${input.lo.id}?`,
+    questions: Array.from(
+      { length: input.count },
+      (_, n) => n + input.existing.filter((s) => s.startsWith('[Mock')).length,
+    ).map((i) => ({
+      stem: [
+        `[Mock 1] Which statement best reflects ${input.lo.id}?`,
+        `[Mock 2] A bank's payment team asks a tester about ${input.lo.id}. Which advice fits the syllabus?`,
+        `[Mock 3] During a retrospective in a car-rental startup, someone summarises ${input.lo.id}. Who is right?`,
+        `[Mock 4] An auditor of a hospital system checks ${input.lo.id}. Which observation would they accept?`,
+        `[Mock 5] A student preparing for CTFL writes flashcards on ${input.lo.id}. Which card is accurate?`,
+      ][i % 5]!,
       options: [
-        { key: 'a', text: `A correct statement about ${input.lo.text.slice(0, 60)}` },
-        { key: 'b', text: 'A statement that confuses two related concepts' },
-        { key: 'c', text: 'A statement that misreads the definition' },
-        { key: 'd', text: 'A statement that applies the idea in the wrong context' },
+        { key: 'a', text: `Variant ${i + 1}: a correct statement about ${input.lo.text.slice(0, 60)}` },
+        {
+          key: 'b',
+          text: [
+            'Confuses two related concepts',
+            'Mixes up the roles',
+            'Swaps cause and effect',
+            'Uses the wrong level',
+            'Picks the opposite term',
+          ][i % 5]!,
+        },
+        {
+          key: 'c',
+          text: [
+            'Misreads the definition',
+            'Reads the stem too quickly',
+            'Forgets the scope',
+            'Counts the wrong items',
+            'Ignores the context',
+          ][i % 5]!,
+        },
+        {
+          key: 'd',
+          text: [
+            'Applies the idea in the wrong context',
+            'Generalises from one case',
+            'Treats a heuristic as a rule',
+            'Blames the wrong activity',
+            'Confuses timing',
+          ][i % 5]!,
+        },
       ],
       answer: ['a'],
       difficulty: 'medium' as const,

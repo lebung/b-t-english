@@ -8,6 +8,7 @@ import type {
   BankQuestionView,
   ComparisonView,
   DashboardView,
+  DiagnosticPrep,
   ImportResult,
   IstqbOverview,
   ReportListItem,
@@ -59,11 +60,26 @@ export const istqbContract = {
         from: z.string().max(30).optional(),
         to: z.string().max(30).optional(),
         chapter: z.number().int().min(1).max(6).optional(),
+        minPct: z.number().int().min(0).max(100).optional(),
+        maxPct: z.number().int().min(0).max(100).optional(),
       })
       .default({}),
   ),
   'istqb:compare': channel<ComparisonView>()(z.object({ attemptIds: z.array(Id).min(2).max(10) })),
-  'istqb:dashboard': channel<DashboardView>()(NoInput),
+  'istqb:dashboard': channel<DashboardView>()(
+    z
+      .object({
+        mode: Mode.optional(),
+        from: z.string().max(30).optional(),
+        to: z.string().max(30).optional(),
+      })
+      .default({}),
+  ),
+  /** Before a diagnostic: makes sure every focus LO has unseen questions, generating (and reviewing) new ones with AI
+   * aimed at the learner's recorded misconceptions when the bank has run out. */
+  'istqb:prepareDiagnostic': channel<DiagnosticPrep>()(
+    z.object({ focusLos: z.array(Lo).max(10).default([]) }).default({ focusLos: [] }),
+  ),
   /** Strict assessment report, stored as a new version (never overwritten). */
   'istqb:report': channel<ReportView>()(
     z.object({

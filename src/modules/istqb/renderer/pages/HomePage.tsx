@@ -7,6 +7,7 @@ import { Badge, Button, Card, ErrorState, LoadingBlock, PageHeader, Section, Sta
 import { api, toApiError, useApi } from '@/lib/api'
 import type { ExamMode } from '../../shared/types'
 import { CONFIDENCE, dateVi, MODE_VI, READINESS } from '../components/common'
+import { startDiagnostic } from '../diagnostic'
 
 export default function IstqbHomePage() {
   const navigate = useNavigate()
@@ -19,8 +20,11 @@ export default function IstqbHomePage() {
     setBusy(mode + (extra.sampleSet ?? ''))
     setErr(null)
     try {
-      const v = await api('istqb:start', { mode, nonNative, ...extra })
-      navigate(`/istqb/exam/${v.attemptId}`)
+      const id =
+        mode === 'diagnostic'
+          ? await startDiagnostic([], nonNative)
+          : (await api('istqb:start', { mode, nonNative, ...extra })).attemptId
+      navigate(`/istqb/exam/${id}`)
     } catch (e) {
       setErr(toApiError(e).message)
     } finally {
