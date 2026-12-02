@@ -1,5 +1,6 @@
 // Main-process side of the ISTQB module (CTFL v4.0.1 exam simulator): registers the IPC handlers.
 import type { ModuleMain } from '../../types.main'
+import { GlossaryService } from './glossary'
 import { ISTQB_MIGRATIONS } from './migrations'
 import { IstqbService } from './service'
 
@@ -8,6 +9,7 @@ export const istqbMain: ModuleMain = {
   migrations: ISTQB_MIGRATIONS,
   register(router, kernel) {
     const svc = new IstqbService(kernel)
+    const gloss = new GlossaryService(kernel)
     router.handle('istqb:overview', () => svc.overview())
     router.handle('istqb:start', (input) => svc.start(input))
     router.handle('istqb:exam', ({ attemptId }) => svc.exam(attemptId))
@@ -28,5 +30,10 @@ export const istqbMain: ModuleMain = {
     router.handle('istqb:import', (input) => svc.importQuestions(input))
     router.handle('istqb:generate', (input) => svc.generate(input))
     router.handle('istqb:prepareDiagnostic', (input) => svc.prepareDiagnostic(input))
+    router.handle('istqb:glossary', () => gloss.glossary())
+    router.handle('istqb:termQuiz', (input) => gloss.quiz(input))
+    router.handle('istqb:termAnswer', (input) => gloss.answer(input))
+    router.handle('istqb:lessons', () => svc.lessons())
+    router.handle('istqb:lesson', ({ lo }) => svc.lesson(lo))
   },
 }

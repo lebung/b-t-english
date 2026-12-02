@@ -2,6 +2,24 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.18.0] – 2026-12-02
+
+### ISTQB: thuật ngữ chuẩn Glossary, bài học theo LO và 357 câu luyện tập mở
+
+- **Thuật ngữ ISTQB (mục mới "Thuật ngữ"):** 97 từ khóa của syllabus CTFL v4.0.1 với định nghĩa tiếng Anh **nguyên văn từ ISTQB Glossary v4.8.2** (CC BY 4.0, có ghi nguồn). Đề thi dùng đúng các định nghĩa này.
+  - Mỗi thuật ngữ có tên tiếng Việt, giải thích, ví dụ thực tế và mục "Dễ nhầm với" (136 cặp hay nhầm, ví dụ test case ↔ test procedure, EP ↔ BVA, các loại review).
+  - Tìm theo tiếng Anh hoặc tiếng Việt, lọc theo chương, lọc thuật ngữ đang sai.
+- **Luyện thuật ngữ:** mỗi lượt 10 câu, đọc định nghĩa chọn thuật ngữ hoặc ngược lại; thuật ngữ trong định nghĩa được che để không đoán theo chữ. Thuật ngữ sai lần trước và chưa luyện được hỏi trước; phương án nhiễu ưu tiên các thuật ngữ hay bị nhầm với nó.
+  - **Độ chính xác thuật ngữ** hiện trên trang Thuật ngữ và trang Phân tích, kèm số câu, số thuật ngữ đã luyện và độ tin cậy (dưới 10 câu là "chưa đủ dữ liệu"). Mỗi câu trả lời được lưu vĩnh viễn, không sửa hay xóa được.
+- **Bài học (mục mới "Bài học"):** 64 bài tiếng Việt, mỗi Learning Objective một bài: tóm tắt, nội dung chính, ví dụ có lời giải cho các LO K3, bẫy thường gặp trong đề và các cặp dễ nhầm.
+  - Bài phỏng theo ghi chú mã nguồn mở (MIT) đã được đối chiếu lại syllabus v4.0.1: sửa các chỗ còn theo v3.1 (ví dụ năm mức kiểm thử, vai trò review leader tách khỏi moderator, đếm cả nhánh không điều kiện trong branch coverage).
+  - Mỗi bài hiện mức hiểu hiện tại của bạn ở LO đó, các thuật ngữ của chương và nút "Làm câu chẩn đoán LO này".
+  - Trên trang Phân tích, bấm mã LO trong bảng hoặc "Xem bài học" ở lỗ hổng nghiêm trọng để mở bài tương ứng.
+- **357 câu luyện tập mới** phỏng theo ba kho mã nguồn mở (MIT): ayazhamiya/istqb-ctfl-practice-exam, darekwojciechowski/istqb-foundation-4-study-lab, mightyman007/test-engineer-track. Ngân hàng câu bundled tăng từ 285 lên 642 câu.
+  - Mỗi câu ghi rõ nguồn và là câu luyện tập, không phải câu hỏi chính thức của ISTQB; giải thích tiếng Việt cho từng phương án do B&T viết.
+  - Đã loại 85 câu khỏi 442 câu gốc: trùng đề mẫu chính thức, trùng câu đã có, nội dung chỉ có ở v3.1, đáp án mơ hồ hoặc sai theo v4.0.1, đề bị mất bảng hay sơ đồ. Mọi câu tính toán (BVA, bảng quyết định, độ phủ, ước lượng) được tính lại.
+  - Đáp án được kiểm thêm bằng một lượt giải mù (không xem đáp án).
+
 ## [1.17.0] – 2026-12-02
 
 ### Đọc sách của bạn trên điện thoại qua Telegram

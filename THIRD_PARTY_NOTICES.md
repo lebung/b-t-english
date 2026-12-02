@@ -256,7 +256,53 @@ documents permit. ISTQB® is a registered trademark of the International Softwar
 
 The official PDFs and sample exams are **not** redistributed: they stay on the developer's PC (`docs/istqb/official/`,
 git-ignored). Sample exam questions reach the app only when a learner imports them from their own copy; they are kept
-on that PC. The bundled practice questions are original B&T content, not ISTQB questions.
+on that PC. The bundled practice questions are original B&T content or adapted open-source questions (below), not
+ISTQB questions.
+
+## ISTQB® Glossary – CTFL keywords (CC BY 4.0)
+
+`src/modules/istqb/content/glossary.json` contains the 97 keywords of the CTFL v4.0.1 syllabus with their English
+definitions, synonyms, see-also links and cited sources, unchanged, from the ISTQB® Glossary v4.8.2
+(https://glossary.istqb.org, retrieved 2026-12-02). © International Software Testing Qualifications Board (ISTQB®).
+Licensed under the Creative Commons Attribution 4.0 International licence
+(https://creativecommons.org/licenses/by/4.0/). The Vietnamese term, explanation, example and "easy to confuse" notes
+beside each definition are B&T English's own additions and are not part of the ISTQB Glossary.
+
+## Open-source ISTQB practice questions and concept notes (MIT)
+
+`src/modules/istqb/content/open-bank.json` contains practice questions adapted from the three repositories below:
+English stem and options kept (light edits are listed per question in `adapted`), answer keys checked against the
+CTFL v4.0.1 syllabus and by a blind re-solve, questions that were outdated, ambiguous or overlapping the official
+sample exams removed, Vietnamese explanations written by B&T. Each question names its source repository in the app.
+Some lessons in `src/modules/istqb/content/lessons.json` are adapted from the concept notes of
+ayazhamiya/istqb-ctfl-practice-exam (each lesson shows its origin).
+
+- https://github.com/ayazhamiya/istqb-ctfl-practice-exam – Copyright (c) 2026 CTFL Practice Exam contributors
+- https://github.com/darekwojciechowski/istqb-foundation-4-study-lab – Copyright (c) 2026 Darek Wojciechowski and
+  contributors
+- https://github.com/mightyman007/test-engineer-track – Copyright (c) 2026 Test Engineer Track contributors
+
+All three are released under the MIT License:
+
+```
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## LanguageTool (downloaded on request, not bundled)
 

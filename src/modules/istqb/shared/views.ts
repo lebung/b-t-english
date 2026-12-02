@@ -13,7 +13,9 @@ import type {
 } from './analysis'
 import type {
   ExamMode,
+  GlossaryEntry,
   KLevel,
+  LessonEntry,
   Misconception,
   QualityReview,
   Question,
@@ -146,6 +148,8 @@ export interface DashboardView {
     recurring: boolean
     misconception: Misconception | null
   }[]
+  /** Term drills (definition ↔ term): the terminology part of knowledge mastery. */
+  terminology: TerminologyAccuracy
   los: (LoMastery & { text: string })[]
   chapters: GroupStat[]
   kLevels: GroupStat[]
@@ -244,3 +248,75 @@ export interface ImportResult {
 }
 
 export type { Question }
+
+export interface TermStat {
+  answered: number
+  correct: number
+  /** Wrong in the latest answer. */
+  lastWrong: boolean
+}
+
+export interface GlossaryView {
+  glossaryVersion: string
+  source: string
+  licence: string
+  licenceUrl: string
+  retrieved: string
+  terms: (GlossaryEntry & { stat: TermStat })[]
+  accuracy: TerminologyAccuracy
+}
+
+/** Terminology accuracy from the term drills (definition ↔ term), with the evidence behind it. */
+export interface TerminologyAccuracy {
+  answered: number
+  correct: number
+  pct: number | null
+  termsPractised: number
+  confidence: Confidence
+  /** Terms answered wrongly most often (at least once). */
+  weakest: { slug: string; name: string; wrong: number; answered: number }[]
+}
+
+export type TermDirection = 'def2term' | 'term2def'
+
+/** One drill question; the answer stays in the main process until the learner answers. */
+export interface TermQuizQuestion {
+  qid: string
+  direction: TermDirection
+  /** The definition (def2term) or the term (term2def). */
+  prompt: string
+  options: { id: string; text: string }[]
+}
+
+export interface TermAnswerResult {
+  correct: boolean
+  correctOptionId: string
+  term: GlossaryEntry
+}
+
+export interface LessonListItem {
+  lo: string
+  chapter: number
+  k: KLevel
+  loText: string
+  titleVi: string
+  summaryVi: string
+  origin: LessonEntry['origin'] | null
+  band: string | null
+  answered: number
+}
+
+export interface LessonView {
+  lo: string
+  chapter: number
+  chapterTitle: string
+  k: KLevel
+  loText: string
+  lesson: LessonEntry | null
+  originLabel: string
+  mastery: LoMastery | null
+  terms: GlossaryEntry[]
+  practiceQuestions: number
+  prev: string | null
+  next: string | null
+}

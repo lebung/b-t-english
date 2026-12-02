@@ -1,8 +1,11 @@
-// Bundled content of the ISTQB module: the syllabus extract (LOs, blueprint, exam rules) and the original practice
-// question bank. Bundled questions are B&T practice questions, never official ISTQB questions.
+// Bundled content of the ISTQB module: the syllabus extract (LOs, blueprint, exam rules), the original practice
+// question bank, practice questions adapted from MIT-licensed open projects (with their origin), and the Vietnamese
+// study lessons per Learning Objective. Bundled questions are practice questions, never official ISTQB questions.
 import bankJson from '../content/bank.json'
 import syllabusJson from '../content/ctfl-syllabus.json'
-import type { KLevel, Misconception, Question, QuestionOption, Syllabus } from '../shared/types'
+import lessonsJson from '../content/lessons.json'
+import openBankJson from '../content/open-bank.json'
+import type { KLevel, LessonEntry, Misconception, Question, QuestionOption, Syllabus } from '../shared/types'
 
 export const SYLLABUS = syllabusJson as unknown as Syllabus
 export const LO_BY_ID = new Map(SYLLABUS.los.map((l) => [l.id, l]))
@@ -70,4 +73,18 @@ export function bundledQuestion(b: BundledQuestion, syllabusVersion: string): Qu
 }
 
 const BANK = bankJson as unknown as BankFile
-export const BUNDLED: Question[] = BANK.questions.map((q) => bundledQuestion(q, BANK.syllabusVersion))
+/** Adapted from MIT-licensed open projects (see THIRD_PARTY_NOTICES.md); each question carries its origin. */
+const OPEN_BANK = openBankJson as unknown as BankFile
+export const BUNDLED: Question[] = [
+  ...BANK.questions.map((q) => bundledQuestion(q, BANK.syllabusVersion)),
+  ...OPEN_BANK.questions.map((q) => bundledQuestion(q, OPEN_BANK.syllabusVersion)),
+]
+
+export const LESSONS = lessonsJson as unknown as Record<string, LessonEntry>
+export const LESSON_ORIGIN: Record<LessonEntry['origin'], string> = {
+  ayazhamiya:
+    'Phỏng theo ghi chú khái niệm của github.com/ayazhamiya/istqb-ctfl-practice-exam (MIT), B&T dịch và biên soạn lại',
+  'ayazhamiya+bt':
+    'Phỏng theo ghi chú của github.com/ayazhamiya/istqb-ctfl-practice-exam (MIT), B&T dịch và chỉnh theo syllabus v4.0.1',
+  bt: 'Bài do B&T biên soạn theo syllabus CTFL v4.0.1',
+}

@@ -116,6 +116,34 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page.getByTestId('istqb-import-result')).toContainText('Đã thêm 1 câu')
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-bank.png' })
 
+  // glossary: search a term, open its Vietnamese notes, a term drill updates the terminology accuracy
+  await page.evaluate(() => (window.location.hash = '#/istqb/glossary'))
+  await expect(page.getByTestId('page-istqb-glossary')).toBeVisible()
+  await expect(page.getByTestId('istqb-glossary-attribution')).toContainText('CC BY 4.0')
+  await page.getByLabel('Tìm thuật ngữ').fill('boundary value analysis')
+  await page.getByTestId('istqb-term-boundary-value-analysis').getByRole('button').first().click()
+  await expect(page.getByTestId('istqb-term-boundary-value-analysis')).toContainText('Ví dụ:')
+  await page.getByRole('button', { name: 'Luyện thuật ngữ' }).click()
+  await page.getByTestId('istqb-term-drill-start').click()
+  await expect(page.getByTestId('istqb-term-drill')).toBeVisible()
+  await expect(page.getByTestId('istqb-term-option')).toHaveCount(4)
+  await page.getByTestId('istqb-term-option').first().click()
+  await expect(page.getByTestId('istqb-term-feedback')).toBeVisible()
+  await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-glossary.png' })
+  await page.getByTestId('istqb-term-next').click()
+  await page.evaluate(() => (window.location.hash = '#/istqb/dashboard'))
+  await expect(page.getByTestId('istqb-dashboard-terminology')).toContainText('1 câu')
+
+  // lessons: list per LO, open one, go to the next
+  await page.evaluate(() => (window.location.hash = '#/istqb/learn'))
+  await expect(page.getByTestId('page-istqb-learn')).toBeVisible()
+  await page.getByTestId('istqb-lesson-FL-4.2.1').click()
+  await expect(page.getByTestId('page-istqb-lesson')).toBeVisible()
+  await expect(page.getByTestId('istqb-lesson-traps')).toBeVisible()
+  await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-lesson.png' })
+  await page.getByTestId('istqb-lesson-next').click()
+  await expect(page).toHaveURL(/#\/istqb\/learn\/FL-4\.2\.2$/)
+
   // back to English
   await page.getByTestId('mode-english').click()
   await expect(page.getByTestId('mode-english')).toHaveAttribute('aria-checked', 'true')

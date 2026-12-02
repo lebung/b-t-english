@@ -55,6 +55,8 @@ import type {
   DiagnosticPrep,
   ExplanationReport,
   HistoryFilter,
+  LessonListItem,
+  LessonView,
   ImportResult,
   IstqbOverview,
   ReportKind,
@@ -63,7 +65,8 @@ import type {
   ReviewItem,
   StartExamInput,
 } from '../shared/views'
-import { BUNDLED, CHAPTER_TITLE, LO_BY_ID, SYLLABUS } from './content'
+import { BUNDLED, CHAPTER_TITLE, LESSON_ORIGIN, LESSONS, LO_BY_ID, SYLLABUS } from './content'
+import { GLOSSARY, terminologyAccuracy } from './glossary'
 import {
   QUALITY_STAGES,
   istqbAssessPrompt,
@@ -840,6 +843,7 @@ export class IstqbService {
       stats: historyStats(done),
       loTrend,
       critical,
+      terminology: terminologyAccuracy(this.k),
       los: los.map((m) => ({ ...m, text: loInfo(m.lo).text })),
       chapters,
       kLevels,
@@ -849,6 +853,48 @@ export class IstqbService {
       readiness: readinessOf(all, SYLLABUS.los, SYLLABUS.exam.passPercent),
       bands: MASTERY_BANDS.map((b) => ({ band: b.band, min: b.min, vi: b.vi })),
       confidenceVi: CONFIDENCE_VI,
+    }
+  }
+
+  // ---------- lessons per Learning Objective ----------
+  lessons(): LessonListItem[] {
+    const mastery = new Map(masteryByLo(this.submitted(), SYLLABUS.los).map((m) => [m.lo, m]))
+    return SYLLABUS.los.map((l) => {
+      const lesson = LESSONS[l.id]
+      const m = mastery.get(l.id)
+      return {
+        lo: l.id,
+        chapter: l.chapter,
+        k: l.k,
+        loText: l.text,
+        titleVi: lesson?.titleVi ?? l.text,
+        summaryVi: lesson?.summaryVi ?? '',
+        origin: lesson?.origin ?? null,
+        band: m?.answered ? m.shownBand : null,
+        answered: m?.answered ?? 0,
+      }
+    })
+  }
+
+  lesson(lo: string): LessonView {
+    const info = LO_BY_ID.get(lo)
+    if (!info) throw new UserError('not_found', 'Không có Learning Objective này.')
+    const i = SYLLABUS.los.findIndex((l) => l.id === lo)
+    const lesson = LESSONS[lo] ?? null
+    const m = masteryByLo(this.submitted(), [info])[0]
+    return {
+      lo,
+      chapter: info.chapter,
+      chapterTitle: CHAPTER_TITLE.get(info.chapter) ?? '',
+      k: info.k,
+      loText: info.text,
+      lesson,
+      originLabel: lesson ? LESSON_ORIGIN[lesson.origin] : '',
+      mastery: m?.answered ? m : null,
+      terms: GLOSSARY.terms.filter((t) => t.chapters.includes(info.chapter)),
+      practiceQuestions: this.questions().filter((q) => q.lo === lo && q.status === 'approved' && !q.official).length,
+      prev: SYLLABUS.los[i - 1]?.id ?? null,
+      next: SYLLABUS.los[i + 1]?.id ?? null,
     }
   }
 

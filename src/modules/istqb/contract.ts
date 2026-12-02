@@ -9,10 +9,15 @@ import type {
   ComparisonView,
   DashboardView,
   DiagnosticPrep,
+  GlossaryView,
   ImportResult,
   IstqbOverview,
+  LessonListItem,
+  LessonView,
   ReportListItem,
   ReportView,
+  TermAnswerResult,
+  TermQuizQuestion,
 } from './shared/views'
 
 const Id = z.string().uuid()
@@ -25,6 +30,10 @@ const Key = z.string().regex(/^[a-e]$/)
 const Mode = z.enum(['standard', 'adaptive', 'diagnostic', 'sample'])
 const Status = z.enum(['approved', 'needs_review', 'flagged', 'rejected'])
 const SampleSet = z.string().regex(/^[A-Z]$/)
+const Slug = z
+  .string()
+  .regex(/^[a-z0-9-]+$/)
+  .max(80)
 
 export const istqbContract = {
   'istqb:overview': channel<IstqbOverview>()(NoInput),
@@ -80,6 +89,22 @@ export const istqbContract = {
   'istqb:prepareDiagnostic': channel<DiagnosticPrep>()(
     z.object({ focusLos: z.array(Lo).max(10).default([]) }).default({ focusLos: [] }),
   ),
+  /** ISTQB Glossary keywords of CTFL (official English definitions, CC BY 4.0) with Vietnamese explanations. */
+  'istqb:glossary': channel<GlossaryView>()(NoInput),
+  /** A term drill (definition → term / term → definition). The key stays in the main process until answered. */
+  'istqb:termQuiz': channel<TermQuizQuestion[]>()(
+    z.object({
+      count: z.number().int().min(1).max(20).default(10),
+      chapter: z.number().int().min(1).max(6).optional(),
+      slugs: z.array(Slug).max(40).optional(),
+    }),
+  ),
+  'istqb:termAnswer': channel<TermAnswerResult>()(
+    z.object({ qid: z.string().uuid(), optionId: z.string().regex(/^[a-f0-9-]{1,36}$/) }),
+  ),
+  /** Vietnamese lessons, one per Learning Objective. */
+  'istqb:lessons': channel<LessonListItem[]>()(NoInput),
+  'istqb:lesson': channel<LessonView>()(z.object({ lo: Lo })),
   /** Strict assessment report, stored as a new version (never overwritten). */
   'istqb:report': channel<ReportView>()(
     z.object({

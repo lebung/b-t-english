@@ -184,6 +184,29 @@ export default function IstqbDashboardPage() {
           sub={`lần đầu ${pct(st.firstPct)} → gần nhất ${pct(st.latestPct)} · ${CONFIDENCE[st.confidence]}`}
         />
       </div>
+      <div className="mb-2 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Card
+          className="col-span-2 flex flex-wrap items-center gap-3 p-4 md:col-span-4"
+          data-testid="istqb-dashboard-terminology"
+        >
+          <div className="flex-1">
+            <p className="text-xs font-semibold text-muted">Độ chính xác thuật ngữ (luyện Glossary)</p>
+            <p className="font-display text-2xl font-semibold">{pct(data.terminology.pct)}</p>
+            <p className="text-xs text-faint">
+              {data.terminology.answered} câu · {data.terminology.termsPractised} thuật ngữ ·{' '}
+              {CONFIDENCE[data.terminology.confidence]}
+              {data.terminology.weakest.length > 0 &&
+                ` · hay sai: ${data.terminology.weakest
+                  .slice(0, 3)
+                  .map((w) => w.name)
+                  .join(', ')}`}
+            </p>
+          </div>
+          <Button size="sm" onClick={() => navigate('/istqb/glossary')}>
+            Luyện thuật ngữ
+          </Button>
+        </Card>
+      </div>
       <p className="mb-6 text-xs text-faint">
         Điểm trung bình, cao nhất, tỉ lệ đạt và mức cải thiện chỉ tính đề chuẩn 40 câu: bài thích ứng, chẩn đoán và đề
         mẫu có bộ câu khác nhau nên không cộng chung được.
@@ -227,6 +250,14 @@ export default function IstqbDashboardPage() {
               <span>
                 {c.pct}% ({c.answered} câu)
               </span>
+              <button
+                type="button"
+                className="text-xs text-accent hover:underline"
+                onClick={() => navigate(`/istqb/learn/${c.lo}`)}
+                data-testid="istqb-critical-lesson"
+              >
+                Xem bài học
+              </button>
               {c.recurring && <Badge tone="danger">sai lặp lại qua nhiều phiên</Badge>}
               {c.misconception && <Badge tone="warning">{PATTERN_VI[c.misconception] ?? c.misconception}</Badge>}
             </div>
@@ -433,7 +464,15 @@ export default function IstqbDashboardPage() {
                     />
                   </td>
                   <td className="py-1.5 font-semibold whitespace-nowrap">
-                    {l.lo} <span className="text-xs text-muted">K{l.k}</span>
+                    <button
+                      type="button"
+                      className="hover:text-accent hover:underline"
+                      onClick={() => navigate(`/istqb/learn/${l.lo}`)}
+                      title="Mở bài học của LO này"
+                    >
+                      {l.lo}
+                    </button>{' '}
+                    <span className="text-xs text-muted">K{l.k}</span>
                   </td>
                   <td className="max-w-md text-xs text-muted">{l.text}</td>
                   <td className="whitespace-nowrap">{l.answered ? `${l.correct}/${l.answered}` : '–'}</td>

@@ -206,3 +206,46 @@ export interface ExamView {
   passScore: number
   questions: ExamQuestionView[]
 }
+
+/** One ISTQB Glossary term (English definition unchanged, CC BY 4.0) with B&T's Vietnamese explanation. */
+export interface GlossaryEntry {
+  slug: string
+  name: string
+  abbreviation: string
+  definition: string
+  /** Version of this term in the ISTQB Glossary. */
+  version: number
+  /** CTFL v4.0.1 chapters that list it as a keyword. */
+  chapters: number[]
+  synonyms: string[]
+  seeAlso: string[]
+  /** Sources the ISTQB Glossary cites, e.g. "After ISO 24765". */
+  references: string[]
+  termVi: string
+  explainVi: string
+  exampleVi: string
+  confusedWith: { slug: string; noteVi: string }[]
+}
+
+export interface GlossaryFile {
+  glossaryVersion: string
+  source: string
+  licence: string
+  licenceUrl: string
+  retrieved: string
+  note: string
+  terms: GlossaryEntry[]
+}
+
+/** Vietnamese study lesson for one Learning Objective. */
+export interface LessonEntry {
+  titleVi: string
+  summaryVi: string
+  /** Markdown. */
+  bodyVi: string
+  trapsVi: string[]
+  confuseVi: { a: string; b: string; noteVi: string }[]
+  syllabusRef: string
+  /** ayazhamiya = adapted from github.com/ayazhamiya/istqb-ctfl-practice-exam (MIT); bt = written by B&T. */
+  origin: 'ayazhamiya' | 'ayazhamiya+bt' | 'bt'
+}

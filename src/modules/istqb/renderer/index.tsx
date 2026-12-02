@@ -1,5 +1,5 @@
 // Renderer side of the ISTQB module: the ISTQB mode (CTFL v4.0.1 exam simulator) – routes, sidebar, top bar.
-import { BarChart3, BookCheck, Database, FileSearch, History } from 'lucide-react'
+import { BarChart3, BookA, BookCheck, Database, FileSearch, GraduationCap, History } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
 import { IstqbBadge } from './components/IstqbBadge'
@@ -11,6 +11,9 @@ const HistoryPage = lazy(() => import('./pages/HistoryPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const ReportsPage = lazy(() => import('./pages/ReportsPage'))
 const BankPage = lazy(() => import('./pages/BankPage'))
+const GlossaryPage = lazy(() => import('./pages/GlossaryPage'))
+const LearnPage = lazy(() => import('./pages/LearnPage'))
+const LessonPage = lazy(() => import('./pages/LessonPage'))
 
 export const istqbRenderer: ModuleRenderer = {
   id: 'istqb',
@@ -23,6 +26,9 @@ export const istqbRenderer: ModuleRenderer = {
     { path: '/istqb/reports', Component: ReportsPage },
     { path: '/istqb/reports/:id', Component: ReportsPage },
     { path: '/istqb/bank', Component: BankPage },
+    { path: '/istqb/glossary', Component: GlossaryPage },
+    { path: '/istqb/learn', Component: LearnPage },
+    { path: '/istqb/learn/:lo', Component: LessonPage },
   ],
   nav: [
     {
@@ -62,7 +68,23 @@ export const istqbRenderer: ModuleRenderer = {
       label: { en: 'Question bank', vi: 'Ngân hàng câu hỏi' },
       icon: Database,
       group: 'home',
+      order: 4,
+      mode: 'istqb',
+    },
+    {
+      path: '/istqb/learn',
+      label: { en: 'Lessons', vi: 'Bài học' },
+      icon: GraduationCap,
+      group: 'home',
       order: 2,
+      mode: 'istqb',
+    },
+    {
+      path: '/istqb/glossary',
+      label: { en: 'Glossary', vi: 'Thuật ngữ' },
+      icon: BookA,
+      group: 'home',
+      order: 3,
       mode: 'istqb',
     },
   ],

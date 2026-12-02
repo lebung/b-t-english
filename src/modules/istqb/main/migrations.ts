@@ -85,4 +85,24 @@ CREATE TRIGGER IF NOT EXISTS istqb_reports_no_delete BEFORE DELETE ON istqb_repo
 BEGIN SELECT RAISE(ABORT, 'istqb reports are append-only'); END;
 `
 
-export const ISTQB_MIGRATIONS: Migration[] = [{ version: 1, name: 'istqb questions, attempts, reports', sql: V1 }]
+const V2 = `
+-- Glossary term drills (definition <-> term): append-only evidence for terminology accuracy.
+CREATE TABLE IF NOT EXISTS istqb_term_answers (
+  seq INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL,
+  direction TEXT NOT NULL,
+  chosen TEXT NOT NULL,
+  correct INTEGER NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS istqb_term_answers_slug ON istqb_term_answers (slug);
+CREATE TRIGGER IF NOT EXISTS istqb_term_answers_no_update BEFORE UPDATE ON istqb_term_answers
+BEGIN SELECT RAISE(ABORT, 'istqb term answers are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS istqb_term_answers_no_delete BEFORE DELETE ON istqb_term_answers
+BEGIN SELECT RAISE(ABORT, 'istqb term answers are append-only'); END;
+`
+
+export const ISTQB_MIGRATIONS: Migration[] = [
+  { version: 1, name: 'istqb questions, attempts, reports', sql: V1 },
+  { version: 2, name: 'istqb glossary term drills', sql: V2 },
+]

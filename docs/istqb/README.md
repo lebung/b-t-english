@@ -31,13 +31,19 @@ PDF chỉ cho phép **trích đoạn, dùng phi thương mại, có ghi nguồn*
 | Sample Exam D – Questions / Answers        | 1.5               | `ISTQB_CTFL_v4.0_Sample-Exam-D-*_v1.5.pdf`          | Có                | Như trên                                                                          | `fe11bffb` / `aa55a690` |
 | CTFL v4.0 Release Notes                    | –                 | `ISTQB_CTFL_v4.0_Release-Notes.pdf`                 | Có                | Tham khảo: thay đổi so với v3.1                                                   | `1d106d8d56302872`      |
 | Accreditation Guidelines (Foundation v4.0) | 0.3               | `ISTQB_CTFL_v4.0_Accreditation-Guidelines_v0.3.pdf` | Có                | Tham khảo: thời lượng học theo chương                                             | `af7eda71b029e446`      |
-| ISTQB Glossary                             | trực tuyến        | https://glossary.istqb.org/                         | **Không có file** | Thuật ngữ: chỉ tra trực tuyến, ISTQB không phát hành bản tải về                   | –                       |
+| ISTQB Glossary                             | 4.8.2 (API)       | https://glossary.istqb.org/ (CC BY 4.0)             | Có, ảnh chụp JSON | 97 từ khóa CTFL: định nghĩa tiếng Anh nguyên văn trong `content/glossary.json`   | –                       |
 | Testing Body of Knowledge (TBoK)           | trực tuyến        | https://tbok.istqb.org/                             | **Không có file** | Điều hướng kiến thức: chỉ có dạng trang web                                       | –                       |
 
 Mã băm đầy đủ nằm trong `scripts/istqb/fetch-docs.cjs`.
 
-**Chưa phân tích:** Glossary và TBoK không có file tải về, nên app chưa dùng nội dung của chúng. Định nghĩa thuật ngữ
-trong app là phần giải thích riêng, có dẫn link tới glossary.istqb.org.
+**Glossary:** ISTQB không phát hành file tải về, nhưng nội dung glossary.istqb.org được cấp phép CC BY 4.0. Ngày
+2026-12-02 app lấy 97 từ khóa của syllabus CTFL v4.0.1 (Glossary v4.8.2) qua API công khai của trang và lưu nguyên văn
+định nghĩa tiếng Anh; phần tiếng Việt là giải thích riêng của B&T. Glossary là chuẩn thuật ngữ: bài luyện thuật ngữ
+dùng đúng các định nghĩa này. TBoK chỉ có dạng trang web, app chưa dùng.
+
+**Tài liệu mở (MIT):** ngân hàng câu luyện tập có thêm câu phỏng theo ba kho mã nguồn mở (ayazhamiya,
+darekwojciechowski, mightyman007), đã bỏ câu trùng đề mẫu chính thức, câu lỗi thời v3.1 hoặc mơ hồ, và kiểm lại đáp án
+bằng một lượt giải mù. Chi tiết giấy phép trong `THIRD_PARTY_NOTICES.md`.
 
 ## Phân bổ đề thi đã kiểm chứng
 
