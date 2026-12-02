@@ -19,6 +19,11 @@
   - Mỗi lỗi có nhãn tiếng Việt (ngữ pháp, chính tả, dấu câu…) và gợi ý sửa một chạm.
   - Máy chủ chấm chỉ nghe trên máy (127.0.0.1), tự tắt sau 10 phút không dùng và khi thoát app.
 
+| File                            | Kích thước       | SHA-256                                                            |
+| ------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.9.0.exe`    | 141 717 639 byte | `ab3f23cd7c75834664452dcdfb1caa4261f2690d71b4c7f30c483259ee92aee3` |
+| `BT-English-Portable-1.9.0.exe` | 124 856 148 byte | `a28d8d909efc52cb15f9d75cc654de32fb47a5616f752ab3b870d621dd6a0dea` |
+
 ## [1.8.0] – 2026-12-02
 
 ### Tiếng Anh: dữ liệu chuẩn, xếp lớp thích ứng, không học lại phần đã biết
