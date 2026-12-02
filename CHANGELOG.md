@@ -17,7 +17,7 @@
   - tổng thời gian đọc và tốc độ đọc trung bình (từ/phút);
   - tỉ lệ trả lời đúng câu hỏi hiểu bài;
   - số sách đã đọc xong.
-  Chỉ những chương được tính (không đọc lướt) mới vào thống kê; xóa sách thì phần đọc của sách đó cũng ra khỏi thống kê.
+  - Chỉ những chương được tính (không đọc lướt) mới vào thống kê; xóa sách thì phần đọc của sách đó cũng ra khỏi thống kê.
 
 ## [1.18.0] – 2026-12-02
 
