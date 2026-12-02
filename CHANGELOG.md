@@ -2,6 +2,30 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.12.0] – 2026-12-02
+
+### Thi thử IELTS: đề đầy đủ 4 kỹ năng, chấm band như thi thật
+
+- **Mục mới "Thi thử IELTS"** (nhóm Kỹ năng): chọn dạng **Học thuật** hoặc **Tổng quát**. Trang chính hiện band mục
+  tiêu, **band ước tính** và band mới nhất của từng kỹ năng.
+- **Đề thi thử đầy đủ:** 7 đề Học thuật, 4 đề Tổng quát. Mỗi đề gồm Nghe 30 phút → Đọc 60 phút → Viết 60 phút → Nói.
+  Dừng được giữa các phần rồi quay lại. Xong cả 4 phần thì có **band tổng**, làm tròn theo quy tắc IELTS.
+- **Nghe:** 7 đề, 4 part, 40 câu. Mỗi người nói có giọng riêng (Anh, Mỹ, Úc) và có khoảng lặng như băng thật. Trong đề
+  thi thử chỉ được nghe một lần.
+- **Đọc:** 12 đề, 3 bài, 40 câu. Bài đọc và câu hỏi nằm cạnh nhau, có đủ các dạng: True/False/Not Given, chọn
+  heading, nối thông tin, điền vào ghi chú, bảng, sơ đồ… Có lưới câu đã làm và đồng hồ đếm ngược, hết giờ thì tự nộp.
+- **Chấm Nghe và Đọc offline:** số câu đúng được quy ra band theo bảng chuẩn. Đáp án có kiểm tra giới hạn số từ và
+  các cách viết số. Phần xem lại có **đáp án đúng, giải thích và câu trích** trong băng hoặc bài đọc chứng minh đáp án.
+- **Viết:** Task 1 có **biểu đồ vẽ sẵn** (cột, đường, tròn, bảng, quy trình, bản đồ, biểu đồ kép) hoặc đề thư. Task 2
+  là bài luận. Có đếm từ và tự lưu nháp. AI chấm từng task theo **4 tiêu chí** (TA/TR, CC, LR, GRA), nhận xét bằng
+  tiếng Việt có trích câu của bạn, kèm câu viết lại tốt hơn. Band Viết = (Task 1 + 2 × Task 2) / 3.
+- **Nói:** giám khảo đọc câu hỏi Part 1, đưa thẻ đề Part 2 (1 phút chuẩn bị, tối đa 2 phút nói) rồi hỏi Part 3.
+  Mỗi câu trả lời được ghi âm, chuyển thành chữ và đo độ trôi chảy. AI chấm 4 tiêu chí (FC, LR, GRA, P).
+- **Luyện từng phần** bất kỳ đề nào. Mọi lượt làm lưu trong lịch sử (đồng bộ), được cộng XP và tính vào chuỗi ngày học.
+- Viết và Nói cần khoá AI. Nghe và Đọc chạy offline hoàn toàn.
+- Nguồn đề: **BandReady Core** (CC0). Đây là đề luyện tự soạn theo format IELTS, **không phải đề thi chính thức**.
+  B&T English không liên kết với British Council, IDP hay Cambridge. Band của Viết và Nói là ước lượng.
+
 ## [1.11.0] – 2026-12-02
 
 ### Lập trình: 129 bài luyện thêm từ Exercism Java

@@ -250,11 +250,16 @@ export async function speak(text: string, opts: SpeakOptions = {}): Promise<void
   }
 }
 
+/** One line of a dialogue: its voice (gender, accent) and an optional silence after it (exam recordings). */
+export interface SequenceLine {
+  text: string
+  gender?: 'female' | 'male'
+  accent?: Accent
+  pauseAfterMs?: number
+}
+
 /** Speaks lines one after another (dialogues). Returns a cancel function. Any other speak() cancels it. */
-export function speakSequence(
-  lines: { text: string; gender?: 'female' | 'male' }[],
-  opts: SpeakOptions & { onLine?: (i: number) => void } = {},
-) {
+export function speakSequence(lines: SequenceLine[], opts: SpeakOptions & { onLine?: (i: number) => void } = {}) {
   stopSpeaking()
   const my = generation
   setSpeaking(true)
@@ -262,9 +267,9 @@ export function speakSequence(
     for (let i = 0; i < lines.length && my === generation; i++) {
       opts.onLine?.(i)
       prefetchSpeech(lines.slice(i + 1), opts.rate ?? 1)
-      const line = lines[i] as { text: string; gender?: 'female' | 'male' }
-      await speakNow(line.text, { ...opts, gender: line.gender, onEnd: undefined }, my)
-      if (my === generation && i < lines.length - 1) await new Promise((r) => setTimeout(r, 200))
+      const line = lines[i] as SequenceLine
+      await speakNow(line.text, { ...opts, accent: line.accent ?? opts.accent, gender: line.gender, onEnd: undefined }, my)
+      if (my === generation && i < lines.length - 1) await pauseFor(Math.max(200, line.pauseAfterMs ?? 0), my)
     }
     if (my === generation) {
       setSpeaking(false)
@@ -274,6 +279,12 @@ export function speakSequence(
   return () => {
     if (my === generation) stopSpeaking()
   }
+}
+
+/** Waits, but returns at once when playback is stopped or superseded. */
+async function pauseFor(ms: number, my: number) {
+  const end = Date.now() + ms
+  while (my === generation && Date.now() < end) await new Promise((r) => setTimeout(r, Math.min(250, end - Date.now())))
 }
 
 // ---------- recording ----------

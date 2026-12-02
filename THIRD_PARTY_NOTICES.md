@@ -231,6 +231,20 @@ distributed under **CC BY-SA 4.0** (some sources are ShareAlike). See `docs/ENGL
 
 ---
 
+## BandReady Core – IELTS-format practice bank
+
+- **Source:** https://github.com/Luxshan2000/ielts-prep (`content/core-en`, commit
+  `b0987410f4510d67447daf81fad18f8d31e13c08`), by Luxshan Thavarasa.
+- **License:** CC0 1.0 Universal (public domain dedication). Attribution is not required; it is given anyway.
+- **What B&T English uses:** Reading passages, Listening scripts, Writing prompts (with chart data and model answers)
+  and Speaking cards, converted by `scripts/import-bandready.cjs` into `src/content/packs/ielts-bandready/`.
+- This is original practice material in the IELTS format, **not official IELTS test content**. BandReady and B&T
+  English are not affiliated with, or endorsed by, British Council, IDP: IELTS Australia or Cambridge University Press
+  & Assessment. "IELTS" is their trademark. The band guide and the AI examiner rubrics in the app are B&T English's own
+  wording, not the official band descriptors.
+
+---
+
 ## LanguageTool (downloaded on request, not bundled)
 
 - **Project:** LanguageTool 6.6, https://languagetool.org – **LGPL-2.1**.

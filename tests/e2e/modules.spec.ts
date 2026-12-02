@@ -221,3 +221,41 @@ test('Listening Lab: dictation checks a typed line leniently', async () => {
   await expect(page.getByTestId('listening-diff')).toBeVisible()
   await expectNoSeriousErrors(lq.consoleErrors)
 })
+
+test('IELTS mock tests: a Reading section is marked with a band and an answer review; Writing is banded on four criteria', async () => {
+  const { page } = lq
+  await go(page, '/ielts')
+  await expect(page.getByTestId('page-ielts')).toBeVisible()
+  await expect(page.getByTestId('ielts-mock-1')).toBeVisible()
+  await page.locator('[data-testid^="ielts-practice-rt_"]').first().click()
+  await expect(page.getByTestId('ielts-passage')).toBeVisible()
+  await expect(page.getByTestId('ielts-timer')).toBeVisible()
+  const firstText = page.locator('input[data-testid^="ielts-answer-"]').first()
+  if (await firstText.count()) await firstText.fill('water')
+  await page.getByTestId('ielts-submit').click()
+  await page.getByRole('dialog').getByRole('button', { name: /Submit|Nộp bài/ }).click()
+  await dismissRewards(page)
+  await expect(page.getByTestId('page-ielts-result')).toBeVisible()
+  await expect(page.getByTestId('ielts-band')).toBeVisible()
+  await expect(page.getByTestId('ielts-raw')).toContainText('/40')
+  await expect(page.getByTestId('ielts-review')).toBeVisible()
+
+  const ids = await page.evaluate(async () => {
+    const res = await window.lq.invoke('ielts:overview')
+    const o = res.data as { mocks: { task1: string; task2: string }[] }
+    return o.mocks[0]
+  })
+  if (!ids) throw new Error('no mock')
+  await go(page, `/ielts/test/writing/${ids.task1}?task2=${ids.task2}`)
+  await expect(page.getByTestId('ielts-chart')).toBeVisible()
+  const essay = 'Public transport should receive more investment because it reduces traffic and pollution, which benefits everyone. '
+  await page.getByTestId('ielts-essay-ac1').fill(essay.repeat(10))
+  await page.getByRole('tab', { name: /Task 2/ }).click()
+  await page.getByTestId('ielts-essay-task2').fill(essay.repeat(20))
+  await page.getByTestId('ielts-submit').click()
+  await page.getByRole('dialog').getByRole('button', { name: /Submit|Nộp bài/ }).click()
+  await dismissRewards(page)
+  await expect(page.getByTestId('page-ielts-result')).toBeVisible()
+  await expect(page.getByTestId('ielts-criteria').first()).toBeVisible()
+  await expectNoSeriousErrors(lq.consoleErrors)
+})

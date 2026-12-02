@@ -1,0 +1,18 @@
+{
+  "id": "ielts-bandready",
+  "name": "BandReady Core (English) – IELTS-format practice bank",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "source": "https://github.com/Luxshan2000/ielts-prep",
+  "commit": "b0987410f4510d67447daf81fad18f8d31e13c08",
+  "copyright": "BandReady (Luxshan Thavarasa), dedicated to the public domain (CC0 1.0)",
+  "attribution": "Reading passages, listening scripts, writing prompts and speaking cards: BandReady Core (English), https://github.com/Luxshan2000/ielts-prep, CC0 1.0. Original practice material in the IELTS format; not official IELTS test content. BandReady and B&T English are not affiliated with the IELTS partners.",
+  "files": [
+    "reading.json",
+    "listening.json",
+    "writing.json",
+    "speaking.json"
+  ],
+  "content_sha256": "e98f9b535c062f17d6e8eccb8384aaa7f4409848c1dc48dc4bf80d050fa20391",
+  "converted_at": "2026-12-02"
+}

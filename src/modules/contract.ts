@@ -6,6 +6,7 @@ import { cinemaContract } from './cinema/contract'
 import { coachContract } from './coach/contract'
 import { codeContract } from './code/contract'
 import { grammarContract } from './grammar/contract'
+import { ieltsContract } from './ielts/contract'
 import { journeyContract } from './journey/contract'
 import { listeningContract } from './listening/contract'
 import { readingContract } from './reading/contract'
@@ -27,6 +28,7 @@ export const CONTRACT = {
   ...coachContract,
   ...codeContract,
   ...voaContract,
+  ...ieltsContract,
 }
 
 export type Contract = typeof CONTRACT

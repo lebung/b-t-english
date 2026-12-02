@@ -49,3 +49,12 @@ video 240p và 360p, audio 64 kbps, video luyện nói/phát âm, và từ mới
 thoại) kèm nghĩa lấy từ gói cefr-vocab. Khi lấy trang từ learningenglish.voanews.com, giữ khoảng cách 1–2 giây giữa các
 yêu cầu; `robots.txt` không chặn `/a/` và `/p/`. Media không đóng gói: app phát trực tiếp từ máy chủ VOA, nên các host
 media phải có trong `media-src` của CSP (`src/main/index.ts`); test kiểm tra điều này.
+
+## Thi thử IELTS (BandReady Core)
+
+`node scripts/import-bandready.cjs <thư mục ielts-prep>` đọc `content/core-en` của BandReady (CC0, kiểm tra giấy phép
+trước khi chuyển) và ghi `src/content/packs/ielts-bandready/`: 12 đề Đọc (Học thuật và Tổng quát), 7 đề Nghe (kịch bản
+theo người nói, giọng Anh/Mỹ/Úc, khoảng lặng), 102 đề Viết (số liệu biểu đồ, bài mẫu) và 108 bộ câu hỏi Nói. Mỗi đề
+Nghe/Đọc có đúng 40 câu; test tích hợp kiểm tra điều này. Đáp án chỉ nằm ở main: renderer nhận đề đã bỏ đáp án, giải
+thích và trích dẫn, và chỉ thấy chúng sau khi nộp. Bảng quy đổi số câu đúng → band (IDP) và cách làm tròn band ở
+`src/core/ielts.ts`.
