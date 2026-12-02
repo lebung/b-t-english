@@ -61,6 +61,11 @@
 - **Thi thử OCP không mất bài khi đóng app:** bài đang làm (câu trả lời, câu đánh dấu, đồng hồ) được tự lưu. Mở lại thì
   bấm "Làm tiếp". Đồng hồ vẫn chạy trong lúc app đóng, như thi thật; nếu đã hết giờ thì bài được nộp.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.14.0.exe`    | 142 705 235 byte | `d9263b24cd34d458cbfa1713fcf818493c2a1ac338ac41e4527c2fdef43de0ca` |
+| `BT-English-Portable-1.14.0.exe` | 125 801 642 byte | `5b25209450f19f5e85521485d82f59dff745a04f7c7189f48e54a98d08c7a4ca` |
+
 ## [1.13.0] – 2026-12-02
 
 ### Lập trình: luyện thi chứng chỉ Java OCP (1Z0-830)
