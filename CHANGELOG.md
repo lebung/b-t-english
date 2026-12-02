@@ -31,6 +31,11 @@
   - Đề thi thử chuẩn 40 câu vẫn giữ nguyên blueprint chính thức, không bị điều chỉnh theo điểm yếu.
 - **ISTQB Testing Body of Knowledge (TBoK):** mỗi bài học có nút "Tra TBoK", mỗi thuật ngữ có nút "Tra trong TBoK". Nút mở trang tìm kiếm chính thức tbok.istqb.org với nội dung LO hoặc tên thuật ngữ. TBoK chỉ có dạng trang web, nên app chỉ liên kết sang, không chép nội dung.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.20.0.exe`    | 142 960 563 byte | `cbaf124121c98385602ea39eac172763fe08e1bf9be74e8c92dbe6f795325a58` |
+| `BT-English-Portable-1.20.0.exe` | 126 064 923 byte | `325ca537f6857b153e54c0e09bf49451f2974d461eb654c55576e64e5daed5f9` |
+
 ## [1.19.0] – 2026-12-02
 
 ### Đọc sách: nghe cả chương theo từng đoạn, và thống kê đọc sách
