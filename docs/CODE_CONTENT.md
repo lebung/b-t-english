@@ -67,6 +67,8 @@ của Oracle.
   bài.
 - **Gia sư AI** (`code:certExplain`, prompt `code.certExplain`) chỉ trả lời cho câu đã được làm. Prompt có kèm đáp án
   đã kiểm chứng, và dặn AI không được cãi lại đáp án đó.
+- **Telegram:** lệnh `/ocp [chủ đề]` (`src/modules/code/main/certTelegram.ts`) gửi câu một đáp án kèm nút chữ cái.
+  Callback `ocp:a:<id>:<lựa chọn>:<chủ đề>` chấm bằng chính `CertService.check`, còn `ocp:n:<chủ đề>` lấy câu tiếp.
 - **XP lập trình:**
   - đọc xong một bài: 20 XP (một lần);
   - lần đầu làm đúng một câu luyện tập: 2 XP;

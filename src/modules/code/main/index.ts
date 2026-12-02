@@ -2,6 +2,7 @@
 import type { Kernel } from '../../../main/kernel'
 import type { ModuleMain } from '../../types.main'
 import { CertService } from './cert'
+import { registerCertTelegram } from './certTelegram'
 import { CODE_MIGRATIONS } from './migrations'
 import { CodeService } from './service'
 
@@ -52,5 +53,6 @@ export const codeMain: ModuleMain = {
       cert.submitMock(mockId, ids, answers, seconds),
     )
     router.handle('code:certMockResult', ({ attemptId }) => cert.mockResult(attemptId))
+    registerCertTelegram(kernel, cert)
   },
 }

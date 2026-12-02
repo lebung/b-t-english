@@ -5,7 +5,9 @@ import { execFile, spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import bank from '../../src/modules/code/content/java-cert.json'
+import type { NullTelegram, TelegramReply } from '../../src/main/kernel/telegram/port'
 import { CERT_XP } from '../../src/modules/code/main/cert'
+import { parseArea } from '../../src/modules/code/main/certTelegram'
 import {
   CERT_AREAS,
   CERT_EXAM,
@@ -120,6 +122,42 @@ describe('programming mode – Java certification prep', () => {
     const o = await call<CertOverview>('code:certOverview')
     expect(o.areas.find((x) => x.id === area)).toMatchObject({ answered: 2, correct: 1, accuracy: 0.5 })
     expect(o.mastered).toBe(1)
+  })
+
+  it('Telegram /ocp: a single-answer question with letter buttons; a press checks it and offers the next', async () => {
+    const { call, kernel } = await makeApp()
+    const tg = kernel.telegram as NullTelegram
+    const cmd = tg.commands.find((c) => c.name === 'ocp')!
+    expect(cmd.description.vi).toMatch(/OCP/)
+    expect(parseArea('streams')).toBe('streams')
+    expect(parseArea('7')).toBe('streams')
+    expect(parseArea('ngoai le')).toBe('exceptions')
+    expect(parseArea('')).toBeNull()
+
+    const reply = (await cmd.run({ chatId: '1', args: 'collections' })) as TelegramReply
+    const buttons = reply.buttons![0]!
+    const [, , id, , area] = buttons[0]!.data.split(':')
+    const q = KEY.get(id!)!
+    expect(q.area).toBe('collections')
+    expect(q.answers).toHaveLength(1)
+    expect(buttons.map((b) => b.text)).toEqual(q.options.map((_, i) => String.fromCharCode(65 + i)))
+    for (const b of buttons) expect(Buffer.byteLength(b.data)).toBeLessThanOrEqual(64)
+    expect(reply.html).toContain('Java OCP')
+    expect(reply.html).not.toContain(q.explanation.slice(0, 40))
+
+    const cb = tg.callbacks.get('ocp')!
+    const right = (await cb(`ocp:a:${id}:${q.answers[0]}:${area}`, { chatId: '1', args: '' })) as TelegramReply
+    expect(right.html).toMatch(/Chính xác/)
+    expect(right.html).toContain(`+${CERT_XP.firstCorrect} XP`)
+    expect(right).toMatchObject({ edit: true, buttons: [[{ data: 'ocp:n:collections' }]] })
+    const o = await call<CertOverview>('code:certOverview')
+    expect(o.areas.find((a) => a.id === 'collections')).toMatchObject({ answered: 1, correct: 1 })
+
+    // the next question skips the one just answered right
+    const next = (await cb('ocp:n:collections', { chatId: '1', args: '' })) as TelegramReply
+    expect(next.buttons![0]![0]!.data).not.toContain(`:${id}:`)
+    const bad = (await cb('ocp:a:no-such-question:0:all', { chatId: '1', args: '' })) as TelegramReply
+    expect(bad.text).toMatch(/Không tìm thấy/)
   })
 
   it('mixed practice draws from every area', async () => {

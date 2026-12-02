@@ -31,6 +31,9 @@
 - **Hỏi gia sư AI vì sao sai:** với câu làm sai (khi luyện tập hoặc khi xem lại bài thi thử), AI giải thích từng bước vì
   sao lựa chọn của bạn sai, chỉ ra bẫy của đề và cho một quy tắc cần nhớ. Nút này chỉ hiện sau khi bạn đã trả lời, nên
   không lộ đáp án trước.
+- **Luyện OCP trên điện thoại qua Telegram:** lệnh `/ocp` (hoặc `/ocp streams`, `/ocp 7`, `/ocp ngoại lệ` để chọn
+  chủ đề) gửi một câu hỏi kèm nút A, B, C, D. Bấm là chấm ngay, tính XP như trong app, hiện giải thích và nút "Câu
+  tiếp". Câu "chọn 2 đáp án" chỉ làm trong app.
 - **Thi thử có tính giờ:**
   - 50 câu chia theo tỉ lệ các chủ đề của đề thật, làm trong 120 phút;
   - chuyển qua lại giữa các câu, đánh dấu câu cần xem lại; hết giờ thì tự nộp;

@@ -197,6 +197,12 @@ export class CertService {
       .map(questionView)
   }
 
+  /** One question as shown before answering (no key), or null. */
+  view(id: string): CertQuestionView | null {
+    const q = BY_ID.get(id)
+    return q ? questionView(q) : null
+  }
+
   /** Checks one practice answer and records it. */
   check(id: string, given: number[]): CertChecked & { xp: number; aiAvailable: boolean } {
     const q = BY_ID.get(id)
