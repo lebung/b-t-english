@@ -61,6 +61,6 @@ Trạng thái: `TODO` / `IN_PROGRESS` / `COMPLETED` / `BLOCKED`. Một mục ch�
 
 | #   | Hạng mục                                        | Trạng thái |
 | --- | ----------------------------------------------- | ---------- |
-| O.1 | Nhập EPUB                                       | TODO       |
+| O.1 | Nhập EPUB                                       | COMPLETED  |
 | O.2 | Gia sư giọng nói realtime (Gemini Live)         | TODO       |
 | O.3 | Giọng đọc offline Kokoro, avatar 3D TalkingHead | TODO       |

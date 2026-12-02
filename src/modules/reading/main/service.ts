@@ -16,6 +16,7 @@ import type {
   RetellFeedback,
   SentenceExplanation,
 } from '../contract'
+import { BookService } from './bookService'
 import { explainSentencePrompt, generatePassagePrompt, retellPrompt } from './prompts'
 
 interface HistoryRow {
@@ -61,7 +62,17 @@ const toHighlight = (r: HighlightRow): ReadingHighlight => ({
 })
 
 export class ReadingService {
-  constructor(private readonly k: Kernel) {}
+  /** The learner's imported books; their chapters share highlights and sentence explanations with passages. */
+  readonly books: BookService
+
+  constructor(private readonly k: Kernel) {
+    this.books = new BookService(k, (passageId) => this.highlights(passageId))
+  }
+
+  /** Level of a passage or a book chapter (`book:<id>:<idx>`); throws not_found when it does not exist. */
+  private levelOf(passageId: string): Cefr {
+    return passageId.startsWith('book:') ? this.books.passageLevel(passageId) : this.find(passageId).passage.cefr
+  }
 
   // ---------- passages ----------
   private generated(): LoadedPassage[] {
@@ -268,7 +279,7 @@ export class ReadingService {
   }
 
   addHighlight(input: { passageId: string; text: string; note: string; color: HighlightColor }): ReadingHighlight {
-    this.find(input.passageId)
+    this.levelOf(input.passageId)
     const { lastInsertRowid } = this.k.db.run(
       'INSERT INTO reading_highlights(passage_id, text, note, color, created_at) VALUES (?, ?, ?, ?, ?)',
       [input.passageId, input.text.trim(), input.note.trim(), input.color, this.k.now().toISOString()],
@@ -335,7 +346,7 @@ export class ReadingService {
     sentence: string
     context?: string
   }): Promise<SentenceExplanation> {
-    const level = input.passageId ? this.find(input.passageId).passage.cefr : undefined
+    const level = input.passageId ? this.levelOf(input.passageId) : undefined
     const res = await this.k.ai.run(
       explainSentencePrompt,
       { sentence: input.sentence, context: input.context },

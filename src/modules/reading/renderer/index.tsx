@@ -5,12 +5,16 @@ import type { ModuleRenderer } from '../../types.renderer'
 
 const LibraryPage = lazy(() => import('./pages/LibraryPage'))
 const ReaderPage = lazy(() => import('./pages/ReaderPage'))
+const BookPage = lazy(() => import('./pages/BookPage'))
+const BookChapterPage = lazy(() => import('./pages/BookChapterPage'))
 
 export const readingRenderer: ModuleRenderer = {
   id: 'reading',
   routes: [
     { path: '/reading', Component: LibraryPage },
     { path: '/reading/:id', Component: ReaderPage },
+    { path: '/reading/book/:id', Component: BookPage },
+    { path: '/reading/book/:id/:idx', Component: BookChapterPage },
   ],
   nav: [
     {

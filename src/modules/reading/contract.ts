@@ -93,10 +93,71 @@ export interface RetellFeedback {
   encouragementVi: string
 }
 
+// ---------- the learner's own books (imported EPUB / .txt) ----------
+
+export interface BookSummary {
+  id: string
+  title: string
+  author: string
+  language: string
+  format: 'epub' | 'txt'
+  /** Heuristic level from sentence length and vocabulary (an estimate, labelled as such in the UI). */
+  cefr: Cefr
+  words: number
+  chapters: number
+  chaptersDone: number
+  wordsRead: number
+  /** The book was longer than the import limit and was cut off. */
+  truncated: boolean
+  /** Chapter to continue with (index). */
+  lastChapter: number
+  lastOpenedAt: string | null
+  createdAt: string
+}
+
+export interface BookChapterInfo {
+  idx: number
+  title: string
+  words: number
+  completedAt: string | null
+  wpm: number | null
+}
+
+export interface BookView {
+  book: BookSummary
+  chapters: BookChapterInfo[]
+}
+
+export interface BookChapterView {
+  book: BookSummary
+  chapter: BookChapterInfo & { body: string }
+  prev: number | null
+  next: number | null
+  /** Highlights of this chapter (passage id `book:<bookId>:<idx>`). */
+  highlights: ReadingHighlight[]
+}
+
+export interface BookChapterResult {
+  seconds: number
+  wpm: number
+  /** First completion of this chapter: XP and reading progress are given only then. */
+  firstTime: boolean
+  /** Faster than anyone reads (skimmed or skipped): no XP. */
+  tooFast: boolean
+  reward: Reward | null
+  next: number | null
+  book: BookSummary
+}
+
+/** Passage id used for highlights inside a book chapter. */
+export const bookPassageId = (bookId: string, idx: number) => `book:${bookId}:${idx}`
+
 // ---------- channels ----------
 
 const PassageId = z.string().trim().min(1).max(120)
 const HighlightColorSchema = z.enum(HIGHLIGHT_COLORS)
+const BookId = z.string().trim().min(1).max(80)
+const ChapterIdx = z.number().int().min(0).max(1000)
 
 export const readingContract = {
   'reading:library': channel<ReadingLibrary>()(NoInput),
@@ -148,4 +209,16 @@ export const readingContract = {
     }),
   ),
   'reading:retell': channel<RetellFeedback>()(z.object({ id: PassageId, text: z.string().trim().min(10).max(4000) })),
+
+  'reading:books': channel<BookSummary[]>()(NoInput),
+  /** An EPUB or .txt file picked in the renderer, base64 (the file itself may be up to 30 MB). */
+  'reading:importBook': channel<BookSummary>()(
+    z.object({ name: z.string().trim().min(1).max(260), base64: z.string().min(1).max(41_000_000) }),
+  ),
+  'reading:book': channel<BookView>()(z.object({ id: BookId })),
+  'reading:bookChapter': channel<BookChapterView>()(z.object({ id: BookId, idx: ChapterIdx })),
+  'reading:completeChapter': channel<BookChapterResult>()(
+    z.object({ id: BookId, idx: ChapterIdx, seconds: clampedNumber(1, 6 * 3600) }),
+  ),
+  'reading:deleteBook': channel<null>()(z.object({ id: BookId })),
 } satisfies Record<`reading:${string}`, ChannelDef>

@@ -1,0 +1,113 @@
+// Phase 7 (reading): import a book from this PC through the real UI, read a chapter with the timer, finish it for
+// XP, go on to the next chapter, see the progress in the table of contents, and delete the book again.
+import { expect, test } from '@playwright/test'
+import { dismissRewards, expectNoSeriousErrors, launchApp, type LaunchedApp } from './fixtures'
+
+let lq: LaunchedApp
+test.describe.configure({ mode: 'serial' })
+
+// A short .txt book with chapter headings (the EPUB parser itself is covered by unit and integration tests).
+const BOOK = [
+  'Title: The Lighthouse Letters',
+  'Author: Minh Anh',
+  '',
+  'CHAPTER I',
+  '',
+  'The old keeper climbed the stairs before the sun went down and lit the lamp.',
+  '',
+  'CHAPTER II',
+  '',
+  'In the morning she found a letter on the table. Nobody knew who had written it, and the sea was very quiet.',
+  '',
+  'CHAPTER III',
+  '',
+  'They walked along the river, talking quietly about the journey ahead and the people they would meet.',
+].join('\n')
+
+const xp = () =>
+  lq.page.evaluate(async () => {
+    const res = await window.lq.invoke('progress:game')
+    return res.ok ? (res.data as { totalXp: number }).totalXp : -1
+  })
+
+test.beforeAll(async () => {
+  lq = await launchApp()
+  const res = await lq.page.evaluate(async () => [
+    await window.lq.invoke('learner:updateProfile', {
+      displayName: 'Huy',
+      interests: ['books'],
+      purposes: ['ielts'],
+      onboardingCompleted: true,
+    }),
+    await window.lq.invoke('journey:placementSkip'),
+  ])
+  expect(
+    res.map((r) => r.ok),
+    JSON.stringify(res),
+  ).toEqual([true, true])
+  // reload first (the renderer reads the finished profile), then leave onboarding
+  await lq.page.reload()
+  await lq.page.waitForSelector('#main-scroll')
+  await lq.page.evaluate(() => (window.location.hash = '#/reading'))
+  await expect(lq.page.getByTestId('page-reading')).toBeVisible()
+})
+
+test.afterAll(async () => {
+  await lq?.close()
+})
+
+test('your books: import a .txt book, read a chapter for XP, continue, delete', async () => {
+  const { page } = lq
+  await dismissRewards(page)
+  await expect(page.getByTestId('books-empty')).toBeVisible()
+
+  await page.getByTestId('book-file-input').setInputFiles({
+    name: 'lighthouse.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(BOOK, 'utf8'),
+  })
+  await expect(page.getByTestId('page-reading-book')).toBeVisible()
+  await expect(page.getByTestId('book-title')).toHaveText('The Lighthouse Letters')
+  await expect(page.getByTestId('book-chapters').getByRole('button')).toHaveCount(3)
+  await page.screenshot({ path: 'test-results/e2e-artifacts/reading-book.png' })
+
+  // chapter 1: the timer runs, then "finished" gives XP and offers the next chapter
+  await page.getByTestId('book-continue').click()
+  await expect(page.getByTestId('page-reading-chapter')).toBeVisible()
+  await expect(page.getByTestId('chapter-title')).toHaveText('CHAPTER I')
+  await expect(page.getByTestId('chapter-body')).toContainText('lit the lamp')
+  await expect(page.getByTestId('chapter-timer')).toContainText('0:03', { timeout: 10_000 })
+  const before = await xp()
+  await page.getByTestId('chapter-finish').click()
+  await expect(page.getByTestId('chapter-result')).toBeVisible()
+  await expect(page.getByTestId('chapter-too-fast')).toHaveCount(0)
+  await expect.poll(xp).toBeGreaterThan(before)
+  await dismissRewards(page)
+  await page.screenshot({ path: 'test-results/e2e-artifacts/reading-book-chapter.png' })
+  await page.getByTestId('chapter-next-after').click()
+  await expect(page.getByTestId('chapter-title')).toHaveText('CHAPTER II')
+
+  // the contents show chapter 1 as read and continue with chapter 2
+  await page
+    .getByRole('button', { name: /Mục lục|Contents/ })
+    .first()
+    .click()
+  await expect(page.getByTestId('book-chapter-0').getByLabel(/Đã đọc|Read/)).toBeVisible()
+  await expect(page.getByTestId('book-continue')).toContainText('CHAPTER II')
+
+  // back in the library: the book card, then delete it
+  await page
+    .getByRole('button', { name: /Thư viện|Library/ })
+    .first()
+    .click()
+  const card = page.locator('[data-testid^="book-card-"]')
+  await expect(card).toHaveCount(1)
+  await expect(card).toContainText(/1\/3/)
+  await card.getByRole('button', { name: /Xóa sách|Delete book/ }).click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^(Xóa|Delete)$/ })
+    .click()
+  await expect(page.getByTestId('books-empty')).toBeVisible()
+  await expectNoSeriousErrors(lq.consoleErrors)
+})

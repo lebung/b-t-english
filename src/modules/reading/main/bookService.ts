@@ -1,0 +1,256 @@
+// The learner's own books: import (EPUB / .txt → plain text chapters), table of contents, chapter reading with
+// per-chapter progress. Finishing a chapter the first time is a normal reading activity (XP, streak, quests).
+import { cleanInline, readingWpm, textMetrics } from '@core/text'
+import type { Cefr } from '@shared/content'
+import type { Kernel } from '../../../main/kernel'
+import { UserError } from '../../../main/kernel/errors'
+import {
+  bookPassageId,
+  type BookChapterInfo,
+  type BookChapterResult,
+  type BookChapterView,
+  type BookSummary,
+  type BookView,
+  type ReadingHighlight,
+} from '../contract'
+import { parseBook } from './books'
+import { slugify } from './lib'
+
+interface BookRow {
+  id: string
+  title: string
+  author: string
+  language: string
+  format: 'epub' | 'txt'
+  cefr: Cefr
+  words: number
+  chapters: number
+  truncated: number
+  last_chapter: number
+  last_opened_at: string | null
+  created_at: string
+}
+
+interface ChapterRow {
+  idx: number
+  title: string
+  words: number
+  completed_at: string | null
+  wpm: number | null
+}
+
+/** Books kept on this PC at most (each can be a few MB of text in the database). */
+export const MAX_BOOKS = 40
+/** Faster than this nobody reads with understanding: the chapter is not counted. */
+export const MAX_COUNTED_WPM = 600
+
+const toChapter = (r: ChapterRow): BookChapterInfo => ({
+  idx: Number(r.idx),
+  title: r.title,
+  words: Number(r.words),
+  completedAt: r.completed_at,
+  wpm: r.wpm === null ? null : Number(r.wpm),
+})
+
+export class BookService {
+  constructor(
+    private readonly k: Kernel,
+    private readonly highlightsOf: (passageId: string) => ReadingHighlight[],
+  ) {}
+
+  private progress(id?: string) {
+    const rows = this.k.db.all<{ book_id: string; done: number; read: number }>(
+      `SELECT book_id, COUNT(completed_at) AS done,
+         COALESCE(SUM(CASE WHEN completed_at IS NOT NULL THEN words ELSE 0 END), 0) AS read
+       FROM reading_book_chapters ${id ? 'WHERE book_id = ?' : ''} GROUP BY book_id`,
+      id ? [id] : [],
+    )
+    return new Map(rows.map((r) => [r.book_id, { done: Number(r.done), read: Number(r.read) }]))
+  }
+
+  private summarize(r: BookRow, p = this.progress(r.id)): BookSummary {
+    const s = p.get(r.id)
+    return {
+      id: r.id,
+      title: r.title,
+      author: r.author,
+      language: r.language,
+      format: r.format,
+      cefr: r.cefr,
+      words: Number(r.words),
+      chapters: Number(r.chapters),
+      chaptersDone: s?.done ?? 0,
+      wordsRead: s?.read ?? 0,
+      truncated: !!r.truncated,
+      lastChapter: Number(r.last_chapter),
+      lastOpenedAt: r.last_opened_at,
+      createdAt: r.created_at,
+    }
+  }
+
+  private row(id: string): BookRow {
+    const r = this.k.db.get<BookRow>('SELECT * FROM reading_books WHERE id = ?', [id])
+    if (!r) throw new UserError('not_found', 'Không tìm thấy sách này.')
+    return r
+  }
+
+  list(): BookSummary[] {
+    const p = this.progress()
+    return this.k.db
+      .all<BookRow>('SELECT * FROM reading_books ORDER BY COALESCE(last_opened_at, created_at) DESC, id')
+      .map((r) => this.summarize(r, p))
+  }
+
+  import(name: string, base64: string): BookSummary {
+    const count = Number(this.k.db.value('SELECT COUNT(*) FROM reading_books') ?? 0)
+    if (count >= MAX_BOOKS)
+      throw new UserError('book_limit', `Thư viện đã có ${MAX_BOOKS} cuốn. Hãy xóa bớt sách đã đọc xong rồi nhập tiếp.`)
+    const book = parseBook(name, Buffer.from(base64, 'base64'))
+    const title = cleanInline(book.title, 200) || 'Untitled book'
+    const author = cleanInline(book.author, 200)
+    const words = book.chapters.reduce((a, c) => a + c.words, 0)
+    const dup = this.k.db.get<{ id: string }>('SELECT id FROM reading_books WHERE title = ? AND words = ?', [
+      title,
+      words,
+    ])
+    if (dup) throw new UserError('book_exists', 'Sách này đã có trong thư viện của bạn.')
+
+    // level estimate from the middle of the book (front matter and endings are untypical)
+    const mid = Math.floor(book.chapters.length / 2)
+    let sample = ''
+    for (let i = mid; i < book.chapters.length && sample.length < 20_000; i++) sample += `${book.chapters[i]?.body}\n\n`
+    for (let i = mid - 1; i >= 0 && sample.length < 20_000; i--) sample += `${book.chapters[i]?.body}\n\n`
+    const cefr = textMetrics(sample.slice(0, 20_000)).heuristicCefr
+
+    const nowIso = this.k.now().toISOString()
+    const id = this.k.db.uniqueId('reading_books', `bk-${slugify(title, 40) || 'book'}`)
+    this.k.db.transaction(() => {
+      this.k.db.run(
+        `INSERT INTO reading_books(id, title, author, language, format, cefr, words, chapters, truncated, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          id,
+          title,
+          author,
+          book.language,
+          book.format,
+          cefr,
+          words,
+          book.chapters.length,
+          book.truncated ? 1 : 0,
+          nowIso,
+        ],
+      )
+      book.chapters.forEach((c, idx) =>
+        this.k.db.run('INSERT INTO reading_book_chapters(book_id, idx, title, body, words) VALUES (?, ?, ?, ?, ?)', [
+          id,
+          idx,
+          cleanInline(c.title, 200) || `Chapter ${idx + 1}`,
+          c.body,
+          c.words,
+        ]),
+      )
+    })
+    this.k.log.info(`reading: imported book ${id} (${book.format}, ${book.chapters.length} chapters, ${words} words)`)
+    return this.summarize(this.row(id))
+  }
+
+  view(id: string): BookView {
+    const r = this.row(id)
+    const chapters = this.k.db
+      .all<ChapterRow>(
+        'SELECT idx, title, words, completed_at, wpm FROM reading_book_chapters WHERE book_id = ? ORDER BY idx',
+        [id],
+      )
+      .map(toChapter)
+    return { book: this.summarize(r), chapters }
+  }
+
+  chapter(id: string, idx: number): BookChapterView {
+    const r = this.row(id)
+    const c = this.k.db.get<ChapterRow & { body: string }>(
+      'SELECT idx, title, words, completed_at, wpm, body FROM reading_book_chapters WHERE book_id = ? AND idx = ?',
+      [id, idx],
+    )
+    if (!c) throw new UserError('not_found', 'Không tìm thấy chương này.')
+    this.k.db.run('UPDATE reading_books SET last_chapter = ?, last_opened_at = ? WHERE id = ?', [
+      idx,
+      this.k.now().toISOString(),
+      id,
+    ])
+    const total = Number(r.chapters)
+    return {
+      book: this.summarize({ ...r, last_chapter: idx }),
+      chapter: { ...toChapter(c), body: c.body },
+      prev: idx > 0 ? idx - 1 : null,
+      next: idx + 1 < total ? idx + 1 : null,
+      highlights: this.highlightsOf(bookPassageId(id, idx)),
+    }
+  }
+
+  complete(id: string, idx: number, secondsIn: number): BookChapterResult {
+    const r = this.row(id)
+    const c = this.k.db.get<ChapterRow>(
+      'SELECT idx, title, words, completed_at, wpm FROM reading_book_chapters WHERE book_id = ? AND idx = ?',
+      [id, idx],
+    )
+    if (!c) throw new UserError('not_found', 'Không tìm thấy chương này.')
+    const seconds = Math.max(1, Math.round(secondsIn))
+    const words = Number(c.words)
+    const wpm = readingWpm(words, seconds)
+    const firstTime = c.completed_at === null
+    const tooFast = wpm > MAX_COUNTED_WPM
+    const next = idx + 1 < Number(r.chapters) ? idx + 1 : null
+    const nowIso = this.k.now().toISOString()
+    let reward: BookChapterResult['reward'] = null
+    if (firstTime && !tooFast) {
+      this.k.db.run(
+        'UPDATE reading_book_chapters SET completed_at = ?, seconds = ?, wpm = ? WHERE book_id = ? AND idx = ?',
+        [nowIso, seconds, wpm, id, idx],
+      )
+      reward = this.k.progress.record({
+        type: 'reading_done',
+        module: 'reading',
+        skill: 'reading',
+        minutes: Math.round((seconds / 60) * 10) / 10,
+        ref: bookPassageId(id, idx),
+        title: `${r.title} – ${c.title}`.slice(0, 200),
+      })
+      // longer chapters move the reading skill a little more (no quiz, so less than a passage with questions)
+      this.k.learner.addSkillProgress('reading', Math.round(Math.min(1.5, 0.3 + words / 3000) * 10) / 10)
+    } else if (!firstTime && !tooFast && (c.wpm === null || wpm > Number(c.wpm))) {
+      this.k.db.run('UPDATE reading_book_chapters SET seconds = ?, wpm = ? WHERE book_id = ? AND idx = ?', [
+        seconds,
+        wpm,
+        id,
+        idx,
+      ])
+    }
+    this.k.db.run('UPDATE reading_books SET last_chapter = ?, last_opened_at = ? WHERE id = ?', [
+      next ?? idx,
+      nowIso,
+      id,
+    ])
+    return { seconds, wpm, firstTime, tooFast, reward, next, book: this.summarize(this.row(id)) }
+  }
+
+  delete(id: string): null {
+    this.row(id)
+    const prefix = `book:${id}:`
+    this.k.db.transaction(() => {
+      this.k.db.run('DELETE FROM reading_highlights WHERE substr(passage_id, 1, ?) = ?', [prefix.length, prefix])
+      this.k.db.run('DELETE FROM reading_book_chapters WHERE book_id = ?', [id])
+      this.k.db.run('DELETE FROM reading_books WHERE id = ?', [id])
+    })
+    return null
+  }
+
+  /** Level of a book chapter passage id (`book:<id>:<idx>`), or throws when it does not exist. */
+  passageLevel(passageId: string): Cefr {
+    const m = /^book:(.+):(\d+)$/.exec(passageId)
+    const r = m ? this.k.db.get<{ cefr: Cefr }>('SELECT cefr FROM reading_books WHERE id = ?', [m[1]]) : undefined
+    if (!m || !r || Number(m[2]) >= Number(this.row(m[1] as string).chapters))
+      throw new UserError('not_found', 'Không tìm thấy chương sách này.')
+    return r.cefr
+  }
+}

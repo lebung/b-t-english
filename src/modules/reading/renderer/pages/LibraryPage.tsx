@@ -1,4 +1,4 @@
-// Reading Adventure library: recommendations, filters, bookmarks, history and AI-generated passages.
+// Reading Adventure library: recommendations, the learner's own books, filters, bookmarks, history and AI passages.
 import { motion } from 'framer-motion'
 import {
   BookMarked,
@@ -37,6 +37,7 @@ import { useFormat, useL, useTx } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
 import type { PassageSummary } from '../../contract'
+import { BooksSection } from '../components/BooksSection'
 import { GenerateModal } from '../components/GenerateModal'
 import { CATEGORIES, CATEGORY_META, CategoryCover, formatClock, Sparkline } from '../components/shared'
 
@@ -196,6 +197,8 @@ export default function LibraryPage() {
               </div>
             </Section>
           )}
+
+          <BooksSection />
 
           <Section title={L('Library', 'Thư viện')}>
             <div className="mb-4 flex flex-wrap items-center gap-3">

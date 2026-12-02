@@ -1,0 +1,427 @@
+// Reading one chapter of an imported book: the same comfortable reader as passages (tap a word to look it up and
+// save it, select text to highlight or have it explained, listen to a paragraph), a timer for reading speed, and
+// "chapter finished" → progress, XP the first time, on to the next chapter.
+import { motion } from 'framer-motion'
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Flag, Gauge, List, Pause, Play, Trophy } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { InteractiveText, SpeakButton } from '@/components/learning'
+import { Button, Card, cx, ErrorState, IconButton, LoadingBlock, ProgressBar } from '@/components/ui'
+import { useL } from '@/i18n'
+import { api, toApiError, useAction, useApi } from '@/lib/api'
+import { stopSpeaking } from '@/lib/audio'
+import { useApp } from '@/lib/store'
+import {
+  bookPassageId,
+  type BookChapterResult,
+  type BookChapterView,
+  type HighlightColor,
+  type ReadingHighlight,
+  type SentenceExplanation,
+} from '../../contract'
+import { ExplainModal, NotesPanel } from '../components/Panels'
+import { READER_THEMES, ReaderSettingsBar, useReaderPrefs } from '../components/ReaderSettings'
+import { HIGHLIGHT_CLASS, SelectionMenu, type TextSelection } from '../components/SelectionMenu'
+import { formatClock, splitParagraphs } from '../components/shared'
+import { segmentByHighlights } from '../lib/highlights'
+
+export default function BookChapterPage() {
+  const { id = '', idx: rawIdx = '0' } = useParams()
+  const idx = Math.max(0, Number.parseInt(rawIdx, 10) || 0)
+  const L = useL()
+  const navigate = useNavigate()
+  const view = useApi('reading:bookChapter', { id, idx }, [id, idx])
+  if (view.error)
+    return (
+      <div data-testid="page-reading-chapter" className="mx-auto max-w-3xl space-y-4">
+        <Button variant="ghost" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/reading')}>
+          {L('Library', 'Thư viện')}
+        </Button>
+        <ErrorState error={view.error} onRetry={view.reload} />
+      </div>
+    )
+  if (!view.data || view.data.book.id !== id || view.data.chapter.idx !== idx)
+    return (
+      <div data-testid="page-reading-chapter" className="mx-auto max-w-3xl">
+        <LoadingBlock rows={8} />
+      </div>
+    )
+  return <Chapter key={`${id}:${idx}`} view={view.data} />
+}
+
+function Chapter({ view }: { view: BookChapterView }) {
+  const L = useL()
+  const navigate = useNavigate()
+  const toast = useApp((s) => s.toast)
+  const pushReward = useApp((s) => s.pushReward)
+  const refreshGame = useApp((s) => s.refreshGame)
+  const { book, chapter } = view
+  const passageId = bookPassageId(book.id, chapter.idx)
+  const [prefs, updatePrefs] = useReaderPrefs()
+  const paragraphs = useMemo(() => splitParagraphs(chapter.body), [chapter.body])
+  const saved = useApi('reading:savedWords', undefined)
+  const savedWords = useMemo(() => new Set(saved.data ?? []), [saved.data])
+  const [highlights, setHighlights] = useState<ReadingHighlight[]>(view.highlights)
+  const bookUrl = `/reading/book/${encodeURIComponent(book.id)}`
+  const goChapter = (i: number) => navigate(`${bookUrl}/${i}`)
+
+  useEffect(() => {
+    document.getElementById('main-scroll')?.scrollTo({ top: 0 })
+    return () => stopSpeaking()
+  }, [])
+
+  // ---------- timer (only while the window is visible) ----------
+  const [elapsed, setElapsed] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [result, setResult] = useState<BookChapterResult | null>(null)
+  useEffect(() => {
+    if (paused || result) return
+    const t = window.setInterval(() => {
+      if (document.visibilityState === 'visible') setElapsed((e) => e + 1)
+    }, 1000)
+    return () => window.clearInterval(t)
+  }, [paused, result])
+
+  // ---------- selection → highlight / explain ----------
+  const articleRef = useRef<HTMLDivElement>(null)
+  const [sel, setSel] = useState<TextSelection | null>(null)
+  const onMouseUp = useCallback(() => {
+    window.setTimeout(() => {
+      const s = window.getSelection()
+      const root = articleRef.current
+      if (!s || s.rangeCount === 0 || !root || !s.anchorNode || !root.contains(s.anchorNode)) return
+      const text = s.toString().replace(/\s+/g, ' ').trim()
+      if (text.length < 2 || text.length > 2000) return
+      const rect = s.getRangeAt(0).getBoundingClientRect()
+      const box = root.getBoundingClientRect()
+      const para = (s.anchorNode.parentElement?.closest('[data-para]') as HTMLElement | null)?.innerText ?? ''
+      setSel({ text, context: para, x: rect.left - box.left + rect.width / 2, y: rect.top - box.top })
+    }, 0)
+  }, [])
+  useEffect(() => {
+    if (!sel) return
+    const close = (e: MouseEvent) => !(e.target as HTMLElement).closest('[data-selection-menu]') && setSel(null)
+    window.addEventListener('mousedown', close)
+    return () => window.removeEventListener('mousedown', close)
+  }, [sel])
+
+  const addHighlight = useAction(async (color: HighlightColor, note: string) => {
+    if (!sel) return
+    const h = await api('reading:addHighlight', { passageId, text: sel.text, note, color })
+    setHighlights((prev) => [...prev, h])
+    setSel(null)
+    window.getSelection()?.removeAllRanges()
+  })
+  useEffect(() => {
+    if (addHighlight.error) toast({ kind: 'error', title: addHighlight.error.message })
+  }, [addHighlight.error, toast])
+  const updateHighlight = async (hid: number, patch: { note?: string; color?: HighlightColor }) => {
+    try {
+      const h = await api('reading:updateHighlight', { id: hid, ...patch })
+      setHighlights((prev) => prev.map((x) => (x.id === hid ? h : x)))
+    } catch (err) {
+      toast({ kind: 'error', title: toApiError(err).message })
+    }
+  }
+  const deleteHighlight = async (hid: number) => {
+    try {
+      await api('reading:deleteHighlight', { id: hid })
+      setHighlights((prev) => prev.filter((x) => x.id !== hid))
+    } catch (err) {
+      toast({ kind: 'error', title: toApiError(err).message })
+    }
+  }
+  const jumpToHighlight = (h: ReadingHighlight) => {
+    const i = paragraphs.findIndex((p) => p.toLowerCase().includes(h.text.toLowerCase()))
+    if (i >= 0) document.getElementById(`para-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+
+  const [explainOpen, setExplainOpen] = useState(false)
+  const [explanation, setExplanation] = useState<SentenceExplanation | null>(null)
+  const explain = useAction((sentence: string, context: string) =>
+    api('reading:explainSentence', { passageId, sentence: sentence.slice(0, 1200), context: context.slice(0, 3000) }),
+  )
+  const openExplain = async () => {
+    if (!sel) return
+    const { text, context } = sel
+    setSel(null)
+    setExplanation(null)
+    setExplainOpen(true)
+    const res = await explain.run(text, context)
+    if (res) setExplanation(res)
+  }
+
+  // ---------- finish ----------
+  const complete = useAction(() =>
+    api('reading:completeChapter', { id: book.id, idx: chapter.idx, seconds: Math.max(1, elapsed) }),
+  )
+  const finish = async () => {
+    const res = await complete.run()
+    if (!res) return
+    setResult(res)
+    if (res.reward) {
+      pushReward(res.reward)
+      void refreshGame()
+    }
+    window.setTimeout(
+      () => document.getElementById('chapter-result')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+      50,
+    )
+  }
+
+  const segmentsByParagraph = useMemo(
+    () => paragraphs.map((p) => segmentByHighlights(p, highlights)),
+    [paragraphs, highlights],
+  )
+  const highlightById = useMemo(() => new Map(highlights.map((h) => [h.id, h])), [highlights])
+  const textStyle = { fontSize: `${prefs.fontSize}px`, lineHeight: prefs.lineHeight }
+  const done = result?.book.chaptersDone ?? book.chaptersDone
+
+  return (
+    <div data-testid="page-reading-chapter" className="mx-auto max-w-6xl">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1">
+          <Button variant="ghost" icon={<List className="size-4" />} onClick={() => navigate(bookUrl)}>
+            {L('Contents', 'Mục lục')}
+          </Button>
+          <IconButton
+            label={L('Previous chapter', 'Chương trước')}
+            disabled={view.prev === null}
+            onClick={() => view.prev !== null && goChapter(view.prev)}
+            data-testid="chapter-prev"
+          >
+            <ArrowLeft className="size-4" />
+          </IconButton>
+          <span className="px-1 text-sm text-muted tabular-nums">
+            {chapter.idx + 1}/{book.chapters}
+          </span>
+          <IconButton
+            label={L('Next chapter', 'Chương sau')}
+            disabled={view.next === null}
+            onClick={() => view.next !== null && goChapter(view.next)}
+            data-testid="chapter-next"
+          >
+            <ArrowRight className="size-4" />
+          </IconButton>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            className="flex items-center gap-1 rounded-xl border border-line bg-surface-2 px-2 py-1 text-sm tabular-nums"
+            data-testid="chapter-timer"
+          >
+            <Clock className="size-4 text-muted" />
+            {formatClock(elapsed)}
+            {!result && (
+              <IconButton
+                label={paused ? L('Resume timer', 'Tiếp tục bấm giờ') : L('Pause timer', 'Tạm dừng')}
+                onClick={() => setPaused((p) => !p)}
+                className="size-7"
+              >
+                {paused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
+              </IconButton>
+            )}
+          </div>
+          <ReaderSettingsBar prefs={prefs} update={updatePrefs} />
+        </div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="min-w-0 space-y-6">
+          <div
+            style={READER_THEMES[prefs.theme]}
+            className="relative rounded-3xl border border-line bg-surface px-6 py-8 text-text shadow-card sm:px-12"
+            ref={articleRef}
+            onMouseUp={onMouseUp}
+          >
+            <header className="mx-auto mb-6 max-w-[68ch]">
+              <p className="mb-2 truncate text-xs text-muted">
+                {book.title}
+                {book.author ? ` · ${book.author}` : ''}
+              </p>
+              <div className="flex items-start justify-between gap-3">
+                <h1
+                  className="font-display text-3xl leading-tight font-semibold tracking-tight"
+                  data-testid="chapter-title"
+                >
+                  {chapter.title}
+                </h1>
+                {chapter.completedAt && (
+                  <CheckCircle2 className="mt-2 size-5 shrink-0 text-success" aria-label={L('Read', 'Đã đọc')} />
+                )}
+              </div>
+              <p className="mt-1 text-xs text-faint">
+                {chapter.words} {L('words', 'từ')} ·{' '}
+                {L(
+                  `about ${Math.max(1, Math.round(chapter.words / 120))} min`,
+                  `khoảng ${Math.max(1, Math.round(chapter.words / 120))} phút`,
+                )}
+              </p>
+            </header>
+
+            <article
+              className={cx('mx-auto max-w-[68ch] space-y-5', prefs.serif ? 'font-display' : '')}
+              style={textStyle}
+              data-testid="chapter-body"
+            >
+              {segmentsByParagraph.map((segments, i) => (
+                <div key={i} id={`para-${i}`} data-para={i} className="group relative scroll-mt-24">
+                  <div className="absolute top-0 -left-11 hidden opacity-0 transition group-hover:opacity-100 sm:flex">
+                    <SpeakButton text={paragraphs[i] ?? ''} label={L('Listen to paragraph', 'Nghe đoạn này')} />
+                  </div>
+                  <p className="text-pretty">
+                    {segments.map((seg, k) => {
+                      const h = seg.highlightId !== null ? highlightById.get(seg.highlightId) : undefined
+                      const inner = (
+                        <InteractiveText
+                          text={seg.text}
+                          sourceModule="reading"
+                          sourceRef={passageId}
+                          savedWords={savedWords}
+                        />
+                      )
+                      return h ? (
+                        <mark
+                          key={k}
+                          title={h.note || undefined}
+                          className={cx(
+                            'rounded px-0.5 text-inherit box-decoration-clone',
+                            HIGHLIGHT_CLASS[h.color],
+                            h.note && 'underline decoration-dotted underline-offset-4',
+                          )}
+                        >
+                          {inner}
+                        </mark>
+                      ) : (
+                        <span key={k}>{inner}</span>
+                      )
+                    })}
+                  </p>
+                </div>
+              ))}
+            </article>
+            {sel && (
+              <SelectionMenu
+                sel={sel}
+                busy={addHighlight.pending}
+                onHighlight={(c, n) => void addHighlight.run(c, n)}
+                onExplain={() => void openExplain()}
+              />
+            )}
+
+            {!result && (
+              <div className="mx-auto mt-10 flex max-w-[68ch] flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
+                <p className="text-sm text-muted">
+                  {L(
+                    'Tap a word to look it up; select a sentence to highlight it or ask AI to explain it.',
+                    'Bấm vào từ để tra nghĩa; bôi đen câu để đánh dấu hoặc nhờ AI giải thích.',
+                  )}
+                </p>
+                {complete.error && <ErrorState error={complete.error} compact onRetry={() => void finish()} />}
+                <Button
+                  variant="primary"
+                  size="lg"
+                  icon={<Flag className="size-4" />}
+                  loading={complete.pending}
+                  onClick={() => void finish()}
+                  data-testid="chapter-finish"
+                >
+                  {L("I've finished this chapter", 'Tôi đã đọc xong chương này')}
+                </Button>
+              </div>
+            )}
+          </div>
+
+          {result && (
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} id="chapter-result">
+              <Card className="space-y-4 border-accent/40" data-testid="chapter-result">
+                {result.tooFast ? (
+                  <p className="text-sm text-warning" data-testid="chapter-too-fast">
+                    {L(
+                      `${result.wpm} words per minute is faster than careful reading, so this chapter was not counted. Read it again at your own pace to earn XP.`,
+                      `${result.wpm} từ/phút là nhanh hơn tốc độ đọc hiểu, nên chương này chưa được tính. Hãy đọc lại theo tốc độ của bạn để nhận XP.`,
+                    )}
+                  </p>
+                ) : (
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    <Stat
+                      icon={<Gauge className="size-5 text-accent" />}
+                      label={L('Speed', 'Tốc độ')}
+                      value={`${result.wpm} wpm`}
+                    />
+                    <Stat
+                      icon={<Clock className="size-5 text-muted" />}
+                      label={L('Time', 'Thời gian')}
+                      value={formatClock(result.seconds)}
+                    />
+                    <Stat
+                      icon={<Trophy className="size-5 text-warning" />}
+                      label="XP"
+                      value={result.reward ? `+${result.reward.xpGained}` : '—'}
+                      sub={result.firstTime ? undefined : L('Read before: no new XP', 'Đã đọc trước đó: không cộng XP')}
+                    />
+                  </div>
+                )}
+                <div className="space-y-1">
+                  <ProgressBar value={done} max={book.chapters} tone={done === book.chapters ? 'success' : 'accent'} />
+                  <p className="text-xs text-muted tabular-nums">
+                    {done === book.chapters
+                      ? L('You have finished the whole book. Well done!', 'Bạn đã đọc hết cả cuốn sách. Tuyệt vời!')
+                      : L(`${done}/${book.chapters} chapters read`, `Đã đọc ${done}/${book.chapters} chương`)}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {result.next !== null && (
+                    <Button
+                      variant="primary"
+                      icon={<ArrowRight className="size-4" />}
+                      onClick={() => result.next !== null && goChapter(result.next)}
+                      data-testid="chapter-next-after"
+                    >
+                      {L('Next chapter', 'Chương tiếp')}
+                    </Button>
+                  )}
+                  <Button variant="secondary" onClick={() => navigate(bookUrl)}>
+                    {L('Contents', 'Mục lục')}
+                  </Button>
+                </div>
+              </Card>
+            </motion.div>
+          )}
+        </div>
+
+        <aside className="space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto">
+          <div className="text-xs font-semibold text-muted">
+            {L('Notes in this chapter', 'Ghi chú trong chương')} ({highlights.length})
+          </div>
+          <NotesPanel
+            highlights={highlights}
+            onUpdate={updateHighlight}
+            onDelete={deleteHighlight}
+            onJump={jumpToHighlight}
+          />
+        </aside>
+      </div>
+
+      <ExplainModal
+        open={explainOpen}
+        onClose={() => setExplainOpen(false)}
+        loading={explain.pending}
+        result={explanation}
+        error={explain.error}
+      />
+    </div>
+  )
+}
+
+function Stat({ icon, label, value, sub }: { icon: ReactNode; label: string; value: string; sub?: string }) {
+  return (
+    <div>
+      <div className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+        {icon}
+        {label}
+      </div>
+      <div className="mt-1 font-display text-2xl font-semibold">{value}</div>
+      {sub && <div className="text-xs text-faint">{sub}</div>}
+    </div>
+  )
+}
