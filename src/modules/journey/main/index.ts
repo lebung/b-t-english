@@ -6,12 +6,13 @@ import { AssessmentService } from './assessment'
 import { CourseService } from './course'
 import { PlanService } from './plan'
 import { RoadmapService } from './roadmap'
+import { VoaService } from '../../voa/main'
 
 export function createJourneyServices(kernel: Kernel) {
   const assessment = new AssessmentService(kernel)
   const roadmap = new RoadmapService(kernel)
-  const plan = new PlanService(kernel, roadmap)
   const course = new CourseService(kernel)
+  const plan = new PlanService(kernel, roadmap, course, new VoaService(kernel))
   return { assessment, roadmap, plan, course }
 }
 
@@ -62,6 +63,8 @@ export const journeyMain: ModuleMain = {
     router.handle('journey:courseComplete', ({ id, completed }) => course.complete(id, completed))
     router.handle('journey:courseSaveWords', ({ id }) => course.saveWords(id))
     router.handle('journey:unitTest', ({ unitId }) => course.unitTest(unitId))
+    router.handle('journey:levelTest', ({ cefr }) => course.levelTest(cefr))
+    router.handle('journey:levelTestSubmit', (input) => course.submitLevelTest(input))
     router.handle('journey:unitTestSubmit', (input) => course.submitUnitTest(input))
   },
 }

@@ -6,17 +6,22 @@ import { useEffect, useState } from 'react'
 import { Button, ErrorState, LoadingBlock, Modal, ProgressBar, cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, type ApiError } from '@/lib/api'
+import type { Cefr } from '@shared/content'
 import type { UnitTestResult, UnitTestView } from '../../contract'
 
+/** What to test: one unit, or the whole level (end-of-level checkpoint). */
+export type TestTarget = { kind: 'unit'; id: string } | { kind: 'level'; cefr: Cefr }
+
 export function UnitTestModal({
-  unitId,
+  target,
   onClose,
   onPassed,
 }: {
-  unitId: string | null
+  target: TestTarget | null
   onClose: () => void
   onPassed: () => void
 }) {
+  const key = target ? (target.kind === 'unit' ? target.id : target.cefr) : null
   const L = useL()
   const [test, setTest] = useState<UnitTestView | null>(null)
   const [error, setError] = useState<ApiError | null>(null)
@@ -26,27 +31,30 @@ export function UnitTestModal({
   const [sending, setSending] = useState(false)
 
   useEffect(() => {
-    if (!unitId) return
+    if (!target) return
     setTest(null)
     setError(null)
     setIndex(0)
     setAnswers({})
     setResult(null)
-    api('journey:unitTest', { unitId })
-      .then(setTest)
-      .catch((e) => setError(toApiError(e)))
-  }, [unitId])
+    const load =
+      target.kind === 'unit'
+        ? api('journey:unitTest', { unitId: target.id })
+        : api('journey:levelTest', { cefr: target.cefr })
+    load.then(setTest).catch((e) => setError(toApiError(e)))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the target itself changes
+  }, [key])
 
   const q = test?.questions[index]
   const submit = async () => {
     if (!test) return
     setSending(true)
     try {
-      const res = await api('journey:unitTestSubmit', {
-        unitId: test.unitId,
-        attempt: test.attempt,
-        answers: Object.entries(answers).map(([id, choice]) => ({ id, choice })),
-      })
+      const list = Object.entries(answers).map(([id, choice]) => ({ id, choice }))
+      const res =
+        target?.kind === 'level'
+          ? await api('journey:levelTestSubmit', { cefr: target.cefr, attempt: test.attempt, answers: list })
+          : await api('journey:unitTestSubmit', { unitId: test.unitId, attempt: test.attempt, answers: list })
       setResult(res)
       if (res.passed) onPassed()
     } catch (e) {
@@ -58,7 +66,7 @@ export function UnitTestModal({
 
   return (
     <Modal
-      open={!!unitId}
+      open={!!target}
       onClose={onClose}
       title={test ? `${L('Test out', 'Kiểm tra vượt bài')}: ${test.title}` : L('Test out', 'Kiểm tra vượt bài')}
       wide
@@ -83,10 +91,15 @@ export function UnitTestModal({
             </div>
             <p className="text-sm text-muted">
               {result.passed
-                ? L(
-                    `${result.markedLessons} lessons are marked as known – you can skip them.`,
-                    `${result.markedLessons} bài đã được đánh dấu "đã vượt" – bạn có thể bỏ qua.`,
-                  )
+                ? target?.kind === 'level'
+                  ? L(
+                      `Level passed: ${result.markedLessons} lessons marked as known, your vocabulary and grammar move up a level.`,
+                      `Đã qua cấp: ${result.markedLessons} bài được đánh dấu "đã vượt", trình độ từ vựng và ngữ pháp được nâng lên cấp tiếp theo.`,
+                    )
+                  : L(
+                      `${result.markedLessons} lessons are marked as known – you can skip them.`,
+                      `${result.markedLessons} bài đã được đánh dấu "đã vượt" – bạn có thể bỏ qua.`,
+                    )
                 : L(
                     `You need ${Math.round(test.passScore * 100)}%. Study the unit, then try again (new questions each time).`,
                     `Cần đạt ${Math.round(test.passScore * 100)}%. Hãy học unit này rồi thử lại (mỗi lần là bộ câu hỏi mới).`,

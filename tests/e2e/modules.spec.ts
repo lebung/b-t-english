@@ -112,6 +112,7 @@ test('English: word lists by CEFR level fill the word bank; a course unit can be
   ).toBeVisible()
 
   await go(page, '/journey/course')
+  await expect(page.locator('[data-testid^="course-checkpoint-"]').first()).toBeVisible()
   const testOut = page.locator('[data-testid^="course-testout-"]').first()
   await testOut.click()
   await expect(page.getByTestId('unit-test')).toBeVisible()

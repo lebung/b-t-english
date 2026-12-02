@@ -2,6 +2,21 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.10.0] – 2026-12-02
+
+### Lộ trình liên kết: học theo khóa, ôn đúng từ vừa học, kiểm tra cuối cấp
+
+- **Kế hoạch hằng ngày bám theo khóa học:**
+  - Việc chính mỗi ngày là **bài tiếp theo của lộ trình khóa học**, bắt đầu từ trình độ của bạn. Bài đã biết qua
+    bài xếp lớp hoặc đã vượt thì tự bỏ qua.
+  - Người học A1–A2 có thêm **một tập video VOA** khi đặt từ 30 phút/ngày trở lên.
+  - Học xong ở trang bài, mục trong kế hoạch tự đánh dấu xong, kể cả khi học trên máy khác (đồng bộ).
+- **Ôn đúng từ vừa học:** hoàn thành một bài khóa học hoặc một bài VOA thì từ mới của bài tự vào kho ôn tập (không
+  cộng XP), nên phần "ôn từ đến hạn" hôm sau chính là các từ đó.
+- **Bài kiểm tra cuối cấp** (nút trên mỗi cấp ở Lộ trình khóa học):
+  - 20 câu về từ vựng của cả cấp và ngữ pháp cùng cấp; mỗi lần làm lại là bộ câu mới.
+  - Đạt 80%: cả cấp được đánh dấu "đã vượt", trình độ từ vựng và ngữ pháp được nâng lên cấp tiếp theo.
+
 ## [1.9.0] – 2026-12-02
 
 ### Tiếng Anh: khóa video A1–A2 và chấm ngữ pháp offline

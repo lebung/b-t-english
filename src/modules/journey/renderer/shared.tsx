@@ -62,6 +62,11 @@ export const MODULE_META: Record<string, { label: Bi; icon: LucideIcon; tone: st
     icon: Clapperboard,
     tone: 'text-fuchsia-700 dark:text-fuchsia-400 bg-fuchsia-500/12',
   },
+  voa: {
+    label: { en: 'Video lesson', vi: 'Video bài học' },
+    icon: Clapperboard,
+    tone: 'text-red-700 dark:text-red-400 bg-red-500/12',
+  },
   tutor: {
     label: { en: 'AI Tutor', vi: 'Gia sư AI' },
     icon: MessageCircle,

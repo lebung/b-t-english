@@ -289,8 +289,11 @@ describe('journey: daily plan & dashboard', () => {
   it('auto-completes a plan item that was done in its module today', async () => {
     const now = new Date(2026, 10, 5, 10, 0, 0)
     const app = await makeApp({ now: () => now })
+    // enough time for practice items next to the course lesson
+    await app.call('learner:updateProfile', { dailyMinutes: 45 })
     const plan = await app.call<TodayPlan>('journey:today')
-    const item = plan.lessons.find((l) => l.contentRef && l.module !== 'vocabulary')
+    // a practice item (course and VOA items are ticked from their own lesson records)
+    const item = plan.lessons.find((l) => l.contentRef && !['vocabulary', 'journey', 'voa'].includes(l.module))
     if (!item?.contentRef) throw new Error('expected a content lesson')
     app.kernel.progress.record({
       type: 'reading_done',
@@ -361,8 +364,11 @@ describe('journey: course (Sprigo syllabus)', () => {
     expect(after.completed).toBe(1)
     expect(after.levels[0]?.units[0]?.completed).toBe(1)
 
+    // completing the lesson already banked the words that have a meaning; saving adds the rest
+    const banked = Number(app.kernel.db.value('SELECT COUNT(*) FROM vocabulary'))
+    expect(banked).toBeGreaterThan(0)
     const saved = await app.call<SaveWordsResult>('journey:courseSaveWords', { id: firstId })
-    expect(saved.saved).toBe(lesson.vocabulary.length)
+    expect(saved.saved + banked).toBe(lesson.vocabulary.length)
     expect(saved.lesson.vocabulary.every((w) => w.saved)).toBe(true)
     const word = await app.call<{ items: VocabItem[] }>('vocab:list', { sourceModule: 'manual' })
     expect(word.items.length).toBe(lesson.vocabulary.length)

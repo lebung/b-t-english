@@ -9,6 +9,9 @@ import { optionOrder, rngFor, shuffled } from '@core/shuffle'
 export const UNIT_TEST_SIZE = 12
 export const UNIT_TEST_VOCAB = 8
 export const UNIT_TEST_PASS = 0.8
+/** End-of-level checkpoint: words from every unit of the level and the level's grammar. */
+export const LEVEL_TEST_SIZE = 20
+export const LEVEL_TEST_VOCAB = 12
 
 type Unit = SyllabusPack[number]['units'][number]
 
@@ -28,13 +31,14 @@ export function buildUnitTest(
   lookup: (word: string) => CefrWord | null,
   levelWords: CefrWord[],
   grammar: AssessmentItem[],
+  size: { total: number; vocab: number } = { total: UNIT_TEST_SIZE, vocab: UNIT_TEST_VOCAB },
 ): UnitTestQuestion[] {
   const rng = rngFor(`unit-test:${unit.id}:${attempt}`)
   const words = [...new Set(unit.lessons.flatMap((l) => l.vocabulary))]
     .map((w) => lookup(w))
     .filter((w): w is CefrWord => !!w && w.vi.length > 0)
   const uniqueWords = [...new Map(words.map((w) => [w.w.toLowerCase(), w])).values()]
-  const vocab = shuffled(uniqueWords, rng).slice(0, UNIT_TEST_VOCAB)
+  const vocab = shuffled(uniqueWords, rng).slice(0, size.vocab)
   const out: UnitTestQuestion[] = []
   for (const w of vocab) {
     const answer = w.vi[0] as string
@@ -59,7 +63,7 @@ export function buildUnitTest(
       answer: order.indexOf(0),
     })
   }
-  for (const g of shuffled(grammar, rng).slice(0, UNIT_TEST_SIZE - out.length)) {
+  for (const g of shuffled(grammar, rng).slice(0, size.total - out.length)) {
     const order = optionOrder(g.options, rng)
     out.push({
       id: `g-${g.id}`,

@@ -24,7 +24,15 @@ import type {
   UnitTestResult,
   UnitTestView,
 } from '../contract'
-import { buildUnitTest, isBelow, UNIT_TEST_PASS, type UnitTestQuestion } from './unitTest'
+import { nextCefr } from '@core/cefr'
+import {
+  buildUnitTest,
+  isBelow,
+  LEVEL_TEST_SIZE,
+  LEVEL_TEST_VOCAB,
+  UNIT_TEST_PASS,
+  type UnitTestQuestion,
+} from './unitTest'
 
 /** Module name of unit-test attempts in lesson_attempts (separate from lesson completions). */
 export const UNIT_TEST_MODULE = 'journey-unit-test'
@@ -259,6 +267,7 @@ export class CourseService {
         title: lesson.title,
       })
       this.k.learner.addSkillProgress(skill, 0.5)
+      this.bankWords(this.locate(id))
     } else if (!completed && already) {
       this.k.db.run("DELETE FROM lesson_attempts WHERE module = 'journey' AND content_ref = ?", [id])
     }
@@ -348,6 +357,146 @@ export class CourseService {
       }
     })
     return { unitId: unit.id, score, correct, total: qs.length, passed, markedLessons: marked, results }
+  }
+
+  // ---------- level checkpoint ----------
+  private levelOrThrow(cefr: Cefr) {
+    const level = this.load().find((l) => l.cefr === cefr)
+    if (!level) throw new UserError('not_found', 'Không tìm thấy cấp độ này trong khóa học.')
+    return level
+  }
+
+  private levelQuestions(cefr: Cefr, attempt: number): UnitTestQuestion[] {
+    const level = this.levelOrThrow(cefr)
+    // The whole level as one "unit" for the question builder.
+    const pseudo = {
+      ...level.units[0]!,
+      id: `checkpoint-${cefr.toLowerCase()}`,
+      cefr,
+      lessons: level.units.flatMap((u) => u.lessons),
+    }
+    return buildUnitTest(
+      pseudo,
+      attempt,
+      (w) => this.k.content.cefrWord(w),
+      this.k.content.cefrWords().filter((w) => w.cefr === cefr && w.vi.length),
+      this.k.content.assessment().filter((i) => i.skill === 'grammar' && i.cefr === cefr),
+      { total: LEVEL_TEST_SIZE, vocab: LEVEL_TEST_VOCAB },
+    )
+  }
+
+  levelTest(cefr: Cefr): UnitTestView {
+    const level = this.levelOrThrow(cefr)
+    const ref = `checkpoint-${cefr.toLowerCase()}`
+    const attempt = this.unitAttempts(ref)
+    const qs = this.levelQuestions(cefr, attempt)
+    if (qs.length < 10)
+      throw new UserError('unit_test_unavailable', 'Cấp này chưa đủ câu hỏi cho bài kiểm tra cuối cấp.')
+    return {
+      unitId: ref,
+      title: level.checkpoint?.title ?? `${cefr} checkpoint`,
+      cefr,
+      attempt,
+      passScore: UNIT_TEST_PASS,
+      questions: qs.map((q) => ({
+        id: q.id,
+        kind: q.kind,
+        prompt: q.prompt,
+        ...(q.passage ? { passage: q.passage } : {}),
+        options: q.options,
+      })),
+    }
+  }
+
+  submitLevelTest(input: { cefr: Cefr; attempt: number; answers: { id: string; choice: number }[] }): UnitTestResult {
+    const level = this.levelOrThrow(input.cefr)
+    const ref = `checkpoint-${input.cefr.toLowerCase()}`
+    if (input.attempt !== this.unitAttempts(ref))
+      throw new UserError('unit_test_stale', 'Bài kiểm tra này đã cũ. Hãy mở lại để làm bài mới.')
+    const qs = this.levelQuestions(input.cefr, input.attempt)
+    const given = new Map(input.answers.map((a) => [a.id, a.choice]))
+    const results = qs.map((q) => ({ id: q.id, correct: given.get(q.id) === q.answer, answer: q.answer }))
+    const correct = results.filter((r) => r.correct).length
+    const score = qs.length ? correct / qs.length : 0
+    const passed = score >= UNIT_TEST_PASS
+    const nowIso = this.k.now().toISOString()
+    let marked = 0
+    this.k.db.transaction(() => {
+      this.k.db.run(
+        `INSERT INTO lesson_attempts(module, content_ref, title, score, duration_sec, details, created_at)
+         VALUES (?, ?, ?, ?, 0, ?, ?)`,
+        [
+          UNIT_TEST_MODULE,
+          ref,
+          level.checkpoint?.title ?? ref,
+          score,
+          JSON.stringify({ passed, correct, total: qs.length }),
+          nowIso,
+        ],
+      )
+      if (!passed) return
+      const done = this.completedMap()
+      for (const l of level.units.flatMap((u) => u.lessons)) {
+        if (done.has(l.id)) continue
+        this.k.db.run(
+          `INSERT INTO lesson_attempts(module, content_ref, title, score, duration_sec, details, created_at)
+           VALUES ('journey', ?, ?, ?, 0, ?, ?)`,
+          [l.id, l.title, score, JSON.stringify({ kind: 'test-out', unitId: ref, cefr: l.cefr }), nowIso],
+        )
+        marked++
+      }
+      // Passing the checkpoint proves the level: vocabulary and grammar move up to the next one.
+      const up = nextCefr(input.cefr) ?? input.cefr
+      for (const skill of ['vocabulary', 'grammar'] as const) {
+        const cur = this.k.learner.skillLevels().find((s) => s.skill === skill)
+        if (!cur || isBelow(CEFR_LEVELS, cur.cefr, up))
+          this.k.learner.setSkillLevel({ skill, cefr: up, score: 10, source: 'assessment', estimated: false })
+      }
+    })
+    return { unitId: ref, score, correct, total: qs.length, passed, markedLessons: marked, results }
+  }
+
+  /** Next lessons to learn, from the learner's level on (lessons known or tested out are skipped). */
+  nextLessons(count = 1): { id: string; title: string; cefr: Cefr; minutes: number }[] {
+    const overview = this.overview()
+    const all = overview.levels.flatMap((l) => l.units.flatMap((u) => u.lessons.map((x) => ({ ...x, cefr: l.cefr }))))
+    const todo = all.filter((x) => x.status === 'todo')
+    const atLevel = todo.filter((x) => !isBelow(CEFR_LEVELS, x.cefr, overview.recommendedLevel))
+    return (atLevel.length ? atLevel : todo).slice(0, count).map((x) => {
+      const lesson = this.locate(x.id).lesson
+      // At most 15 minutes, so the day keeps room for practice next to the course lesson.
+      const minutes = Math.max(
+        8,
+        Math.min(
+          15,
+          lesson.activities.reduce((n, a) => n + a.count, 0),
+        ),
+      )
+      return { id: x.id, title: x.title, cefr: x.cefr, minutes }
+    })
+  }
+
+  /** The lesson's words go to the word bank (no XP) so tomorrow's review covers what was just learned. */
+  private bankWords(loc: Located): number {
+    const unit = this.load()[loc.levelIndex]?.units[loc.unitIndex]
+    const res = this.k.vocab.importMany(
+      loc.lesson.vocabulary
+        .map((word) => ({ word, hit: this.k.content.lookup(word) }))
+        .filter((x) => x.hit?.entry.meaningVi)
+        .map(({ word, hit }) => ({
+          word,
+          ipa: hit?.entry.ipa || undefined,
+          pos: hit?.entry.pos || undefined,
+          meaningVi: hit?.entry.meaningVi,
+          meaningEn: hit?.entry.meaningEn || undefined,
+          examples: hit?.entry.example ? [hit.entry.example] : [],
+          sourceModule: 'manual' as const,
+          sourceRef: `course:${loc.lesson.id}`,
+          cefr: hit?.entry.cefr ?? loc.lesson.cefr,
+          topic: unit?.title.slice(0, 60),
+        })),
+    )
+    return res.added
   }
 
   saveWords(id: string): SaveWordsResult {

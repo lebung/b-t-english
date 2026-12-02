@@ -1,5 +1,6 @@
 // IPC contract for the journey module (channels 'journey:*') and the output types shared by main and renderer.
 import { z } from 'zod'
+import { CefrSchema } from '@shared/content'
 import { channel, clampedNumber, NoInput, type ChannelDef } from '@shared/ipc'
 import type { Cefr } from '@shared/content'
 import type {
@@ -268,6 +269,15 @@ export const journeyContract = {
   'journey:courseSaveWords': channel<SaveWordsResult>()(z.object({ id: LessonId })),
   /** A short quiz on a unit's words and level grammar; passing marks the unit's lessons as tested out. */
   'journey:unitTest': channel<UnitTestView>()(z.object({ unitId: LessonId })),
+  /** End-of-level checkpoint: passing marks every lesson of the level and moves vocabulary/grammar up a level. */
+  'journey:levelTest': channel<UnitTestView>()(z.object({ cefr: CefrSchema })),
+  'journey:levelTestSubmit': channel<UnitTestResult>()(
+    z.object({
+      cefr: CefrSchema,
+      attempt: z.number().int().min(0).max(10_000),
+      answers: z.array(z.object({ id: z.string().min(1).max(120), choice: z.number().int().min(0).max(5) })).max(40),
+    }),
+  ),
   'journey:unitTestSubmit': channel<UnitTestResult>()(
     z.object({
       unitId: LessonId,

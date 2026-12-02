@@ -30,7 +30,7 @@ import {
 import { useL, useTx } from '@/i18n'
 import { useApi } from '@/lib/api'
 import type { CourseLessonStatus, CourseLevelView } from '../../contract'
-import { UnitTestModal } from '../components/UnitTestModal'
+import { UnitTestModal, type TestTarget } from '../components/UnitTestModal'
 import { CEFR_INFO } from '../shared'
 
 export default function CoursePage() {
@@ -38,7 +38,7 @@ export default function CoursePage() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const course = useApi('journey:course', undefined)
-  const [testUnit, setTestUnit] = useState<string | null>(null)
+  const [testTarget, setTestTarget] = useState<TestTarget | null>(null)
 
   const levelParam = params.get('level')
   const selected: Cefr | null = useMemo(() => {
@@ -49,7 +49,7 @@ export default function CoursePage() {
 
   return (
     <div data-testid="page-journey">
-      <UnitTestModal unitId={testUnit} onClose={() => setTestUnit(null)} onPassed={() => void course.reload()} />
+      <UnitTestModal target={testTarget} onClose={() => setTestTarget(null)} onPassed={() => void course.reload()} />
       <button
         onClick={() => navigate('/journey')}
         className="mb-3 flex items-center gap-1 text-sm text-muted hover:text-text"
@@ -113,7 +113,8 @@ export default function CoursePage() {
             level={level}
             recommended={level.cefr === course.data.recommendedLevel}
             onOpen={(id) => navigate(`/journey/course/${id}`)}
-            onTestOut={setTestUnit}
+            onTestOut={(id) => setTestTarget({ kind: 'unit', id })}
+            onCheckpoint={(cefr) => setTestTarget({ kind: 'level', cefr })}
           />
           <p className="mt-8 text-center text-xs text-faint" data-testid="course-attribution">
             {course.data.attribution} ·{' '}
@@ -144,11 +145,13 @@ function LevelView({
   recommended,
   onOpen,
   onTestOut,
+  onCheckpoint,
 }: {
   level: CourseLevelView
   recommended: boolean
   onOpen: (lessonId: string) => void
   onTestOut: (unitId: string) => void
+  onCheckpoint: (cefr: Cefr) => void
 }) {
   const L = useL()
   const tx = useTx()
@@ -177,6 +180,18 @@ function LevelView({
                 <Trophy className="size-3.5 text-warning" /> {L('Checkpoint', 'Bài kiểm tra cuối cấp')}:{' '}
                 {level.checkpoint}
               </div>
+            )}
+            {level.completed < level.total && (
+              <Button
+                size="sm"
+                variant="secondary"
+                className="mt-3"
+                icon={<Trophy className="size-4" />}
+                onClick={() => onCheckpoint(level.cefr)}
+                data-testid={`course-checkpoint-${level.cefr}`}
+              >
+                {L('Take the end-of-level test', 'Làm bài kiểm tra cuối cấp')}
+              </Button>
             )}
           </div>
           <div className="w-full max-w-56">

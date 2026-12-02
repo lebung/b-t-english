@@ -24,6 +24,8 @@ export function routeForPlanItem(module: ModuleId | string, contentRef: string |
       return '/tutor'
     case 'journey':
       return ref ? `/journey/course/${ref}` : '/journey'
+    case 'voa':
+      return ref ? `/voa/${ref}` : '/voa'
     default:
       return '/'
   }
@@ -40,6 +42,7 @@ export function skillForModule(module: string): Skill | null {
     case 'vocabulary':
       return module
     case 'cinema':
+    case 'voa':
       return 'listening'
     case 'tutor':
       return 'speaking'

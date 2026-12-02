@@ -61,8 +61,12 @@ describe('VOA module', () => {
     expect(kernel.db.value("SELECT COUNT(*) FROM lesson_attempts WHERE module = 'voa'")).toBe(1)
 
     const xp = Number(kernel.db.value('SELECT COALESCE(SUM(amount), 0) FROM xp_events'))
+    // completing the lesson already banked its key words (no XP); saving again adds nothing
+    expect(first.lesson.keyWords.every((w) => w.saved)).toBe(true)
     const saved = await call<{ added: number; lesson: VoaLessonView }>('voa:saveWords', { id: 'voa-l1-06' })
-    expect(saved.added).toBe(lesson.keyWords.length)
+    expect(saved.added).toBe(0)
+    const fresh = await call<{ added: number }>('voa:saveWords', { id: 'voa-l1-07' })
+    expect(fresh.added).toBeGreaterThan(0)
     expect(saved.lesson.keyWords.every((w) => w.saved)).toBe(true)
     expect(Number(kernel.db.value('SELECT COALESCE(SUM(amount), 0) FROM xp_events'))).toBe(xp)
     expect((await call<VoaOverview>('voa:overview')).levels[0]?.done).toBe(1)

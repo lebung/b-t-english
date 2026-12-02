@@ -96,6 +96,7 @@ export class VoaService {
        VALUES (?, ?, ?, NULL, ?, ?, ?)`,
       [VOA_MODULE, id, l.title, m * 60, JSON.stringify({ level: l.level, n: l.n }), this.k.now().toISOString()],
     )
+    this.bankWords(l)
     const reward = this.k.progress.record({
       type: 'listening_done',
       module: VOA_MODULE,
@@ -109,6 +110,11 @@ export class VoaService {
 
   saveWords(id: string) {
     const l = this.lessonOrThrow(id)
+    return { added: this.bankWords(l), lesson: this.lesson(id) }
+  }
+
+  /** Key words → word bank (no XP), each with the transcript line it appears in. */
+  private bankWords(l: Lesson): number {
     const res = this.k.vocab.importMany(
       l.keyWords.map((w) => {
         const line = l.transcript.find((t) => new RegExp(`\\b${w.word}\\b`, 'i').test(t.text))
@@ -121,11 +127,11 @@ export class VoaService {
           cefr: w.cefr,
           topic: `VOA Level ${l.level}`,
           sourceModule: 'listening' as const,
-          sourceRef: `voa:${id}`,
+          sourceRef: `voa:${l.id}`,
         }
       }),
     )
-    return { added: res.added, lesson: this.lesson(id) }
+    return res.added
   }
 }
 

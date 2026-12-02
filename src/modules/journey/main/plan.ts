@@ -1,7 +1,7 @@
 // Today's plan: concrete lessons picked from bundled content at the learner's levels, persisted in `lessons`
 // so the plan stays stable for the day. Also builds the dashboard summary.
 import type { Cefr } from '@shared/content'
-import type { ModuleId, PlanLesson, Reward, Skill } from '@shared/types'
+import type { PlanLesson, Reward, Skill } from '@shared/types'
 import { buildDailyPlan, weakestSkills, type LibraryItem } from '@core/roadmap'
 import { localDateKey } from '@core/dates'
 import { countWords } from '@core/text'
@@ -9,12 +9,15 @@ import type { Kernel } from '../../../main/kernel'
 import { UserError } from '../../../main/ipc/router'
 import { routeForPlanItem, skillForModule, tipForDate } from './logic'
 import type { ContinueItem, DashboardData, PlanLessonView, PlanStatusResult, TodayPlan } from '../contract'
+import type { VoaService } from '../../voa/main'
+import { cefrIndex } from '@core/cefr'
+import type { CourseService } from './course'
 import type { RoadmapService } from './roadmap'
 
 interface LessonRow {
   id: number
   date: string
-  module: ModuleId
+  module: PlanLesson['module']
   title: string
   description: string
   content_ref: string | null
@@ -40,7 +43,59 @@ export class PlanService {
   constructor(
     private readonly k: Kernel,
     private readonly roadmaps: RoadmapService,
+    private readonly course?: CourseService,
+    private readonly voa?: VoaService,
   ) {}
+
+  /**
+   * The spine of the day: the next lesson of the course (lessons known from the placement test or tested out are
+   * skipped) and, for A1–A2 learners, the next VOA video lesson. Practice items fill the rest of the time.
+   */
+  private coreItems(): {
+    module: 'journey' | 'voa'
+    title: string
+    description: string
+    contentRef: string
+    estimatedMinutes: number
+  }[] {
+    const out: {
+      module: 'journey' | 'voa'
+      title: string
+      description: string
+      contentRef: string
+      estimatedMinutes: number
+    }[] = []
+    try {
+      const next = this.course?.nextLessons(1)[0]
+      if (next)
+        out.push({
+          module: 'journey',
+          title: next.title,
+          description: 'Next lesson of your course path.',
+          contentRef: next.id,
+          estimatedMinutes: next.minutes,
+        })
+      // The video lesson only when there is time for it next to the course lesson and some practice.
+      if (
+        this.voa &&
+        this.k.learner.profile().dailyMinutes >= 30 &&
+        cefrIndex(this.k.learner.overallCefr()) <= cefrIndex('A2')
+      ) {
+        const v = this.voa.overview().next
+        if (v)
+          out.push({
+            module: 'voa',
+            title: `VOA: ${v.title}`,
+            description: 'Watch the episode, read the conversation, learn the key words.',
+            contentRef: v.id,
+            estimatedMinutes: 12,
+          })
+      }
+    } catch (err) {
+      this.k.log.warn(`journey: plan core items skipped: ${err instanceof Error ? err.message : String(err)}`)
+    }
+    return out
+  }
 
   private today(): string {
     return localDateKey(this.k.now())
@@ -119,15 +174,22 @@ export class PlanService {
     const levels: Partial<Record<Skill, Cefr>> = {}
     for (const s of this.k.learner.skillLevels()) levels[s.skill] = s.cefr
     const { skills, roadmapId } = this.focusSkills()
-    const plan = buildDailyPlan({
+    const core = this.coreItems()
+    const coreMinutes = core.reduce((n, c) => n + c.estimatedMinutes, 0)
+    const practice = buildDailyPlan({
       dateKey: date,
-      dailyMinutes: profile.dailyMinutes,
+      dailyMinutes: Math.max(5, profile.dailyMinutes - coreMinutes),
       focusSkills: skills,
       levels,
       library: this.library(),
       completedRefs: this.completedRefs(),
       dueCards: this.k.vocab.dueCount(),
     })
+    // Due reviews first (they keep yesterday's words), then the course spine, then practice.
+    const reviews = practice.filter(
+      (p) => p.module === 'vocabulary' && p.contentRef === null && /review/i.test(p.title),
+    )
+    const plan = [...reviews, ...core, ...practice.filter((p) => !reviews.includes(p))]
     this.k.db.transaction(() => {
       // Re-check inside the transaction so a plan is never created twice for a day.
       if (Number(this.k.db.value('SELECT COUNT(*) FROM lessons WHERE date = ?', [date]) ?? 0) > 0) return
@@ -168,6 +230,15 @@ export class PlanService {
         const reviewed = activity.some((a) => a.action === 'review_done')
         const saved = activity.filter((a) => a.action === 'word_saved').length
         done = /review/i.test(r.title) ? reviewed && this.k.vocab.dueCount() === 0 : saved >= 10
+      } else if (r.module === 'journey' && r.content_ref) {
+        // Done in the course, tested out, or done on another device (synced lesson_attempts).
+        done = !!this.k.db.value("SELECT 1 FROM lesson_attempts WHERE module = 'journey' AND content_ref = ?", [
+          r.content_ref,
+        ])
+      } else if (r.module === 'voa' && r.content_ref) {
+        done = !!this.k.db.value("SELECT 1 FROM lesson_attempts WHERE module = 'voa' AND content_ref = ?", [
+          r.content_ref,
+        ])
       } else if (r.content_ref) {
         done = activity.some((a) => a.module === r.module && a.ref === r.content_ref)
       }

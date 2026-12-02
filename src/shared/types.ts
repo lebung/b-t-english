@@ -174,7 +174,8 @@ export interface Roadmap {
 export interface PlanLesson {
   id: number
   date: string
-  module: ModuleId
+  /** A practice module, or the course ('journey') and the VOA video course ('voa'). */
+  module: ModuleId | 'journey' | 'voa'
   title: string
   description: string
   contentRef: string | null
