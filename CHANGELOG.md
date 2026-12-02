@@ -58,6 +58,8 @@
 
 - Trang "Chứng chỉ OCP" có gợi ý **"Nên làm tiếp"**. Gợi ý chỉ ra bài học chưa đọc, chủ đề yếu nhất (dưới 68%) hoặc đề thi
   thử nên làm. Trang khóa Java có thêm thẻ dẫn sang phần luyện thi OCP.
+- **Thi thử OCP không mất bài khi đóng app:** bài đang làm (câu trả lời, câu đánh dấu, đồng hồ) được tự lưu. Mở lại thì
+  bấm "Làm tiếp". Đồng hồ vẫn chạy trong lúc app đóng, như thi thật; nếu đã hết giờ thì bài được nộp.
 
 ## [1.13.0] – 2026-12-02
 
