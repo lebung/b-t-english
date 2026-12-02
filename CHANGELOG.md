@@ -2,6 +2,23 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.19.0] – 2026-12-02
+
+### Đọc sách: nghe cả chương theo từng đoạn, và thống kê đọc sách
+
+- **Nghe cả chương (đọc theo):** trong trang đọc chương có nút "🎧 Nghe cả chương". App đọc to từng đoạn, tô sáng đoạn đang đọc và tự cuộn theo, nên bạn vừa nghe vừa nhìn chữ.
+  - Bấm "Tạm dừng" thì app nhớ chỗ; bấm "Nghe tiếp từ đoạn N" để nghe tiếp đúng đoạn đó.
+  - Chọn tốc độ 0.75× / 0.9× / 1× / 1.15× (app nhớ lựa chọn của bạn); đổi tốc độ khi đang nghe sẽ đọc lại đoạn hiện tại với tốc độ mới.
+  - Rê chuột vào một đoạn có thêm nút "Nghe từ đoạn này đến hết", bên cạnh nút nghe riêng đoạn đó.
+  - Bấm tra một từ (tự đọc phát âm) sẽ dừng phần đọc theo; bấm "Nghe tiếp" để tiếp tục.
+  - Dùng giọng đọc bạn đã chọn trong Cài đặt (giọng Windows hoặc giọng AI).
+- **Thống kê đọc sách:** mục "Sách của bạn" trong Thư viện có thêm một dải thống kê cho tất cả sách:
+  - số chương đã đọc và số từ đã đọc, kèm số đọc thêm trong 7 ngày qua;
+  - tổng thời gian đọc và tốc độ đọc trung bình (từ/phút);
+  - tỉ lệ trả lời đúng câu hỏi hiểu bài;
+  - số sách đã đọc xong.
+  Chỉ những chương được tính (không đọc lướt) mới vào thống kê; xóa sách thì phần đọc của sách đó cũng ra khỏi thống kê.
+
 ## [1.18.0] – 2026-12-02
 
 ### ISTQB: thuật ngữ chuẩn Glossary, bài học theo LO và 357 câu luyện tập mở
