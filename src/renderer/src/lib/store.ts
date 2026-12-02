@@ -18,6 +18,8 @@ interface AppState {
   settings: AppSettings | null
   game: GameState | null
   dueCards: number
+  /** Bumped when synced data replaced what is on screen (joining an account): the current page remounts. */
+  dataEpoch: number
   toasts: Toast[]
   rewards: Reward[]
   setBoot(b: BootstrapData): void
@@ -25,6 +27,8 @@ interface AppState {
   setSettings(s: AppSettings): void
   updateSettings(patch: Partial<AppSettings>): Promise<void>
   refreshGame(): Promise<void>
+  /** Reloads profile, settings and progress after a sync pulled data; `remount` also reloads the current page. */
+  reloadData(remount?: boolean): Promise<void>
   toast(t: Omit<Toast, 'id'>): void
   dismissToast(id: number): void
   pushReward(r: Reward): void
@@ -41,6 +45,7 @@ export const useApp = create<AppState>((set, get) => ({
   settings: null,
   game: null,
   dueCards: 0,
+  dataEpoch: 0,
   toasts: [],
   rewards: [],
   setBoot: (b) => set({ boot: b, profile: b.profile, settings: b.settings, game: b.game, dueCards: b.dueCards }),
@@ -62,6 +67,14 @@ export const useApp = create<AppState>((set, get) => ({
       set({ game, dueCards: stats.dueNow })
     } catch {
       /* non-critical */
+    }
+  },
+  async reloadData(remount = false) {
+    try {
+      get().setBoot(await api('app:bootstrap'))
+      if (remount) set({ dataEpoch: get().dataEpoch + 1 })
+    } catch {
+      /* the next pull or a restart shows the data */
     }
   },
   toast(t) {

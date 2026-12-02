@@ -3,6 +3,10 @@
 //
 // push: SQLite triggers record changed rows in sync_outbox → the current row (or a deletion) is sent in
 //       batches of ≤ 500 through rpc('sync_push').
+// join: the first sync of a database with an account (a second PC, or another account) pulls BEFORE it pushes,
+//       and the account's rows win over what this PC had before signing in. Only rows the account does not have
+//       yet (and history, which merges) are uploaded. Without this the PC's old profile, levels and word
+//       schedules overwrote the account whenever they had been edited more recently.
 // pull: GET sync_rows with seq > cursor → applied inside one transaction with the triggers muted (so pulled
 //       rows are never echoed back), remote ids mapped to local ids (sync_map), foreign keys resolved through
 //       sync keys (word_key, conversation_key, …), then daily_stats / achievements are recomputed.
@@ -76,8 +80,11 @@ export interface SyncEngineDeps {
   userData: string
   now: () => Date
   log: { info(m: string): void; warn(m: string): void }
-  /** Called after pulled rows changed local data (the kernel pushes 'data-changed' to the renderer). */
-  onPulled?: () => void
+  /**
+   * Called after pulled rows changed local data (the kernel pushes 'data-changed' to the renderer).
+   * 'join' = the first sync with an account finished: the whole screen reloads.
+   */
+  onPulled?: (what?: 'pull' | 'join') => void
 }
 
 type Row = Record<string, unknown>
@@ -264,6 +271,9 @@ export class SyncEngine {
   private prepareForUser(uid: string) {
     if (this.getState('user_id') === uid && this.getState('active') === '1') return
     this.db.transaction(() => {
+      // Kept until the first pull for this account has been applied, so an interrupted join still lets the
+      // account's data win on the next attempt.
+      this.setState('joining', '1')
       this.db.run('DELETE FROM sync_outbox')
       for (const s of this.specs()) {
         this.db.run(
@@ -283,7 +293,7 @@ export class SyncEngine {
   resetAfterCloudDelete(): void {
     this.db.transaction(() => {
       this.db.run('DELETE FROM sync_outbox')
-      this.delState('active', 'user_id', 'cursor', 'device_registered', 'last_sync_at', 'last_error')
+      this.delState('active', 'user_id', 'cursor', 'device_registered', 'last_sync_at', 'last_error', 'joining')
     })
     this.registeredThisRun = false
   }
@@ -454,7 +464,7 @@ export class SyncEngine {
   }
 
   // ---------- pull ----------
-  async pull(): Promise<{ pulled: number; applied: number }> {
+  async pull(opts: { accountWins?: boolean } = {}): Promise<{ pulled: number; applied: number }> {
     let cursor = Number(this.getState('cursor') ?? 0)
     const rows: SyncRowIn[] = []
     for (;;) {
@@ -467,12 +477,15 @@ export class SyncEngine {
       if (page.length < PULL_PAGE) break
     }
     if (!rows.length) return { pulled: 0, applied: 0 }
-    const applied = this.apply(rows, cursor)
+    const applied = this.apply(rows, cursor, opts)
     return { pulled: rows.length, applied }
   }
 
-  /** Applies pulled rows (triggers muted) and advances the cursor. Returns how many rows changed locally. */
-  apply(rows: SyncRowIn[], cursor: number): number {
+  /**
+   * Applies pulled rows (triggers muted) and advances the cursor. Returns how many rows changed locally.
+   * `accountWins` (joining an account): a pulled row replaces this PC's pending version whatever the timestamps.
+   */
+  apply(rows: SyncRowIn[], cursor: number, opts: { accountWins?: boolean } = {}): number {
     const dev = this.deviceId()
     const latest = new Map<string, SyncRowIn>()
     for (const r of rows) {
@@ -497,7 +510,7 @@ export class SyncEngine {
           const list = (byTable.get(spec.tbl) ?? []).sort((a, b) => Number(a.seq) - Number(b.seq))
           for (const r of list) {
             try {
-              if (this.db.transaction(() => this.applyOne(spec, r, dates))) applied++
+              if (this.db.transaction(() => this.applyOne(spec, r, dates, !!opts.accountWins))) applied++
             } catch (err) {
               this.deps.log.warn(`sync: skipped ${spec.tbl}/${r.row_key}: ${err instanceof Error ? err.message : err}`)
             }
@@ -515,14 +528,25 @@ export class SyncEngine {
     return applied
   }
 
-  /** A local change newer than the remote row wins (it is pushed next); an older one is dropped. */
-  private localWins(spec: SyncTableSpec, natKey: string | null, localId: unknown, remoteTs: string): boolean {
+  /**
+   * A local change newer than the remote row wins (it is pushed next); an older one is dropped.
+   * When joining an account the remote row wins, unless it is only a placeholder (a fresh install's profile or
+   * an unreviewed schedule, uploaded with the epoch timestamp) and this PC has real data for it.
+   */
+  private localWins(
+    spec: SyncTableSpec,
+    natKey: string | null,
+    localId: unknown,
+    remoteTs: string,
+    accountWins = false,
+  ): boolean {
     const where =
       natKey !== null ? 'tbl = ? AND nat_key = ?' : 'tbl = ? AND nat_key IS NULL AND local_id = CAST(? AS TEXT)'
     const params = [spec.tbl, natKey ?? toParam(localId)]
     const pending = this.db.value<string>(`SELECT MAX(changed_at) FROM sync_outbox WHERE ${where}`, params)
     if (!pending) return false
-    if (time(pending) > time(remoteTs)) return true
+    const remoteIsReal = time(remoteTs) > 0
+    if (accountWins ? !remoteIsReal && time(pending) > 0 : time(pending) > time(remoteTs)) return true
     this.db.run(`DELETE FROM sync_outbox WHERE ${where}`, params)
     return false
   }
@@ -568,11 +592,11 @@ export class SyncEngine {
     if (d) dates.add(d)
   }
 
-  private applyOne(spec: SyncTableSpec, r: SyncRowIn, dates: Set<string>): boolean {
+  private applyOne(spec: SyncTableSpec, r: SyncRowIn, dates: Set<string>, accountWins: boolean): boolean {
     const data = r.data && typeof r.data === 'object' ? r.data : {}
     if (spec.kind !== 'device') {
       const key = spec.kind === 'singleton' ? 'singleton' : r.row_key
-      if (this.localWins(spec, key, null, r.client_updated_at)) return false
+      if (this.localWins(spec, key, null, r.client_updated_at, accountWins)) return false
       const pks = this.findPks(spec, key)
       if (r.deleted) {
         for (const pk of pks) this.db.run(`DELETE FROM ${spec.tbl} WHERE ${spec.pk} = ?`, [toParam(pk)])
@@ -590,7 +614,7 @@ export class SyncEngine {
     if (local !== null && spec.autoId) local = Number(local)
     if (local === null && !spec.autoId && typeof data[spec.pk] === 'string') local = data[spec.pk]
     const exists = local !== null && this.rowExists(spec, local)
-    if (exists && this.localWins(spec, null, local, r.client_updated_at)) return false
+    if (exists && this.localWins(spec, null, local, r.client_updated_at, accountWins)) return false
     if (r.deleted) {
       if (!exists) return false
       this.dateOf(spec, local, dates)
@@ -626,8 +650,22 @@ export class SyncEngine {
       if (!uid) throw new CloudError('not_signed_in', cloudMessage('not_signed_in'))
       this.prepareForUser(uid)
       if (!this.registeredThisRun || this.getState('device_registered') !== this.deviceId()) await this.registerDevice()
-      const pushed = await this.push()
-      const { pulled, applied } = await this.pull()
+      let pushed: number
+      let pulled: number
+      let applied: number
+      if (this.getState('joining') === '1') {
+        // Joining: take the account's data first, then upload what only this PC has.
+        ;({ pulled, applied } = await this.pull({ accountWins: true }))
+        this.delState('joining')
+        pushed = await this.push()
+        // The server bot greets the learner by the account's name, not by this PC's old one.
+        await this.upsertProfile().catch((err: unknown) => this.deps.log.warn(`profile upsert failed: ${String(err)}`))
+        this.deps.log.info(`sync: joined the account (pulled ${pulled}, applied ${applied}, uploaded ${pushed})`)
+        this.deps.onPulled?.('join')
+      } else {
+        pushed = await this.push()
+        ;({ pulled, applied } = await this.pull())
+      }
       this.setState('last_sync_at', this.deps.now().toISOString())
       this.setState('last_pushed', pushed)
       this.setState('last_pulled', pulled)

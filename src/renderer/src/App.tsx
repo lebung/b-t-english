@@ -41,6 +41,7 @@ function usePushEvents() {
   const navigate = useNavigate()
   const pushReward = useApp((s) => s.pushReward)
   const refreshGame = useApp((s) => s.refreshGame)
+  const reloadData = useApp((s) => s.reloadData)
   useEffect(() => {
     if (!window.lq) return
     const offReward = window.lq.on('reward', (r) => {
@@ -48,11 +49,19 @@ function usePushEvents() {
       void refreshGame()
     })
     const offNav = window.lq.on('navigate', (route) => typeof route === 'string' && navigate(route))
+    // Data pulled from the account (another PC, the bot): show it without a restart. After joining an account
+    // the open page reloads too; a background pull only refreshes the profile and progress, so an exercise in
+    // progress is never reset under the learner.
+    const offData = window.lq.on('data-changed', (p) => {
+      const ev = p as { module?: string; what?: string } | null
+      if (ev?.module === 'sync') void reloadData(ev.what === 'join')
+    })
     return () => {
       offReward()
       offNav()
+      offData()
     }
-  }, [navigate, pushReward, refreshGame])
+  }, [navigate, pushReward, refreshGame, reloadData])
 }
 
 /** Shown once after start-up when the data file was damaged and the app had to recover (see B26). */
@@ -109,6 +118,7 @@ export function App() {
   const boot = useApp((s) => s.boot)
   const setBoot = useApp((s) => s.setBoot)
   const profile = useApp((s) => s.profile)
+  const dataEpoch = useApp((s) => s.dataEpoch)
   const [error, setError] = useState<string | null>(null)
   const location = useLocation()
   useThemeSync()
@@ -159,7 +169,7 @@ export function App() {
             </div>
           }
         >
-          <Routes>
+          <Routes key={dataEpoch}>
             {moduleRoutes.map(({ path, Component, moduleId }) => (
               <Route
                 key={`${moduleId}:${path}`}

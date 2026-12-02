@@ -120,7 +120,7 @@ export async function createKernel(opts: CreateKernelOptions): Promise<Kernel> {
 
   const cloud = new CloudClient({ keys, settings, fetchImpl: opts.fetchImpl, now, defaults: opts.cloudDefaults })
   // Created after all migrations so the outbox triggers also cover module tables (coach_*).
-  let onPulled: () => void = () => undefined
+  let onPulled: (what?: 'pull' | 'join') => void = () => undefined
   const sync = new SyncEngine({
     db,
     cloud,
@@ -130,7 +130,7 @@ export async function createKernel(opts: CreateKernelOptions): Promise<Kernel> {
     userData: opts.paths.userData,
     now,
     log,
-    onPulled: () => onPulled(),
+    onPulled: (what) => onPulled(what),
   })
   const cloudBackups = new CloudBackupService({
     db,
@@ -162,7 +162,7 @@ export async function createKernel(opts: CreateKernelOptions): Promise<Kernel> {
     sync,
     cloudBackups,
   }
-  onPulled = () => kernel.push('data-changed', { module: 'sync', what: 'pull' })
+  onPulled = (what = 'pull') => kernel.push('data-changed', { module: 'sync', what })
   // The bot needs the finished kernel; it makes no network request until start() or a settings action.
   kernel.telegram = new TelegramService(kernel, { fetchImpl: opts.fetchImpl })
   return kernel

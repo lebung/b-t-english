@@ -19,7 +19,10 @@ const tick = (ms = 5) => new Promise((r) => setTimeout(r, ms))
 
 type App = Awaited<ReturnType<typeof makeApp>>
 
-async function device(server: FakeCloud, opts: { persistent?: boolean; dir?: string; now?: () => Date } = {}) {
+async function device(
+  server: FakeCloud,
+  opts: { persistent?: boolean; dir?: string; now?: () => Date; beforeSignIn?: (k: Kernel) => void } = {},
+) {
   const relaunched: number[] = []
   let app: App | null = null
   app = await makeApp({
@@ -35,6 +38,7 @@ async function device(server: FakeCloud, opts: { persistent?: boolean; dir?: str
     },
   })
   if (!app.kernel.cloud.config()) app.kernel.cloud.configure(FAKE_URL, FAKE_ANON)
+  opts.beforeSignIn?.(app.kernel)
   if (!app.kernel.cloud.isSignedIn()) {
     await app.call('cloud:sendCode', { email: EMAIL })
     await app.call('cloud:verifyCode', { email: EMAIL, code: server.code(EMAIL) })
@@ -331,6 +335,87 @@ describe('sync – two devices', () => {
     await A.sync()
     expect(A.k.db.value("SELECT active_seconds FROM coach_sessions WHERE id = 'sess-1'")).toBe(1200)
     expect(server.userRows(server.userId(EMAIL)).filter((r) => r.tbl === 'coach_sessions')).toHaveLength(1)
+  })
+
+  it("a PC that was used before signing in takes the account's data, and only adds what the account lacks", async () => {
+    const server = new FakeCloud()
+    // Office PC: the account's real data.
+    const A = await device(server)
+    A.k.learner.updateProfile({ displayName: 'Lan', dailyMinutes: 45, onboardingCompleted: true })
+    A.k.learner.setSkillLevel({ skill: 'reading', cefr: 'B1', score: 62, source: 'self', estimated: true })
+    save(A.k, 'resilient', 'kiên cường')
+    await A.sync()
+    await tick()
+
+    // Home PC: used on its own first (onboarded, edited LATER than the office PC), then signs in.
+    const B = await device(server, {
+      beforeSignIn: (k) => {
+        k.learner.updateProfile({ displayName: 'Old home name', dailyMinutes: 10, onboardingCompleted: true })
+        k.learner.setSkillLevel({ skill: 'reading', cefr: 'A1', score: 10, source: 'self', estimated: true })
+        save(k, 'resilient', 'bản cũ ở nhà')
+        save(k, 'homeonly', 'chỉ có ở nhà')
+      },
+    })
+    const pushed: string[] = []
+    B.k.push = ((event: string, payload: unknown) => {
+      if (event === 'data-changed') pushed.push((payload as { what: string }).what)
+    }) as Kernel['push']
+    await B.sync()
+
+    // The account wins on the home PC …
+    expect(B.k.learner.profile()).toMatchObject({ displayName: 'Lan', dailyMinutes: 45 })
+    expect(B.k.learner.skillLevels().find((s) => s.skill === 'reading')).toMatchObject({ cefr: 'B1', score: 62 })
+    expect(words(B.k).map((w) => [w.word_key, w.meaning_vi])).toEqual([
+      ['homeonly', 'chỉ có ở nhà'],
+      ['resilient', 'kiên cường'],
+    ])
+    expect(pushed).toContain('join') // the renderer reloads the whole screen
+    // … the server still has the account's version, plus the word only the home PC had …
+    const rows = server.userRows(server.userId(EMAIL))
+    expect(rows.find((r) => r.tbl === 'user_profile')?.data).toMatchObject({ display_name: 'Lan' })
+    await A.sync()
+    expect(A.k.learner.profile()).toMatchObject({ displayName: 'Lan', dailyMinutes: 45 })
+    expect(words(A.k).map((w) => w.word_key)).toEqual(['homeonly', 'resilient'])
+    expect(words(A.k).find((w) => w.word_key === 'resilient')?.meaning_vi).toBe('kiên cường')
+
+    // … and from then on it is ordinary syncing: a later edit at home wins everywhere.
+    await tick()
+    B.k.learner.updateProfile({ dailyMinutes: 60 })
+    await B.sync()
+    await A.sync()
+    expect(A.k.learner.profile().dailyMinutes).toBe(60)
+    expect(B.k.learner.profile().displayName).toBe('Lan')
+  })
+
+  it('an interrupted first sync still lets the account win on the next try', async () => {
+    const server = new FakeCloud()
+    const A = await device(server)
+    A.k.learner.updateProfile({ displayName: 'Lan', onboardingCompleted: true })
+    await A.sync()
+    await tick()
+    const B = await device(server, {
+      beforeSignIn: (k) => k.learner.updateProfile({ displayName: 'Home', onboardingCompleted: true }),
+    })
+    server.down = true
+    await expect(B.sync()).rejects.toMatchObject({ ipc: { code: 'cloud_network' } })
+    server.down = false
+    await B.sync()
+    expect(B.k.learner.profile().displayName).toBe('Lan')
+    await A.sync()
+    expect(A.k.learner.profile().displayName).toBe('Lan')
+  })
+
+  it("a fresh install's placeholder profile in the account never replaces a real one when joining", async () => {
+    const server = new FakeCloud()
+    const A = await device(server) // never onboarded: its profile is uploaded as a placeholder
+    await A.sync()
+    const B = await device(server, {
+      beforeSignIn: (k) => k.learner.updateProfile({ displayName: 'Lan', dailyMinutes: 30, onboardingCompleted: true }),
+    })
+    await B.sync()
+    expect(B.k.learner.profile()).toMatchObject({ displayName: 'Lan', dailyMinutes: 30 })
+    await A.sync()
+    expect(A.k.learner.profile()).toMatchObject({ displayName: 'Lan', dailyMinutes: 30 })
   })
 
   it('applies rows written by the server bot / PWA (device_id null, own key prefix)', async () => {

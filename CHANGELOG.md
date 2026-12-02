@@ -2,6 +2,25 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.6.1] – 2026-12-02
+
+### Sửa lỗi đồng bộ khi đăng nhập trên máy thứ hai
+
+- **Đăng nhập tài khoản trên máy khác giờ lấy đúng dữ liệu của tài khoản.**
+  - Trước đây, máy đã dùng app từ trước khi đăng nhập (ví dụ máy ở nhà) có thể giữ hồ sơ, trình độ và từ vựng
+    cũ của máy đó. Tệ hơn, nó còn đè dữ liệu cũ này lên tài khoản.
+  - Nay ở lần đồng bộ đầu tiên, app tải dữ liệu tài khoản về trước và dữ liệu tài khoản được ưu tiên.
+  - Sau đó app chỉ đẩy lên những gì tài khoản chưa có, như từ chỉ lưu ở máy này. Lịch sử học của các máy được
+    gộp lại.
+  - Nếu lần đồng bộ đầu bị mất mạng giữa chừng thì lần sau vẫn ưu tiên dữ liệu tài khoản.
+  - Hồ sơ trống của một bản cài mới không bao giờ đè lên hồ sơ thật.
+- **Màn hình cập nhật ngay sau khi đồng bộ.**
+  - Trước đây dữ liệu đã tải về nhưng tên, trình độ, XP vẫn hiện như cũ cho tới khi mở lại app.
+  - Nay sau khi đăng nhập, cả trang đang mở được tải lại.
+  - Đồng bộ ngầm định kỳ chỉ làm mới hồ sơ và tiến độ, không làm mất bài đang làm dở.
+- **Phát hành:** `npm run release` tạo bản nháp, tải đủ 4 file rồi mới công khai, tự thử lại khi lỗi mạng. Có
+  thêm `--skip-build` để chỉ tải lên mà không build lại.
+
 ## [1.6.0] – 2026-12-01
 
 ### Tự cập nhật – không cần gỡ ra cài lại
