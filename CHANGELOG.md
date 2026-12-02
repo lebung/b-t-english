@@ -100,6 +100,11 @@
 - Toàn bộ bài học và câu hỏi do B&T English tự soạn. Không phải câu hỏi từ đề thi thật; B&T English không liên kết với
   Oracle.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.13.0.exe`    | 142 510 846 byte | `91fe0263c24fa6368cb0e355554205dc6ac5b97a3d24507a743cc521aac51773` |
+| `BT-English-Portable-1.13.0.exe` | 125 617 457 byte | `e58c50f0a061167e019b5b9f2f8c8230c62c049ce7c1e38a7548e56b57c0c5e5` |
+
 ## [1.12.0] – 2026-12-02
 
 ### Thi thử IELTS: đề đầy đủ 4 kỹ năng, chấm band như thi thật
