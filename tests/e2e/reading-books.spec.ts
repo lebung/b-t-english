@@ -1,5 +1,6 @@
-// Phase 7 (reading): import a book from this PC through the real UI, read a chapter with the timer, finish it for
-// XP, go on to the next chapter, see the progress in the table of contents, and delete the book again.
+// Phases 7–8 (reading): import a book from this PC through the real UI, read a chapter with the timer, finish it for
+// XP, see its hard words, answer the AI quiz on it, go on to the next chapter, see the progress in the table of
+// contents, and delete the book again.
 import { expect, test } from '@playwright/test'
 import { dismissRewards, expectNoSeriousErrors, launchApp, type LaunchedApp } from './fixtures'
 
@@ -84,6 +85,18 @@ test('your books: import a .txt book, read a chapter for XP, continue, delete', 
   await expect.poll(xp).toBeGreaterThan(before)
   await dismissRewards(page)
   await page.screenshot({ path: 'test-results/e2e-artifacts/reading-book-chapter.png' })
+  // phase 8: the hard words of the chapter (offline), then the AI quiz on it and the retelling (simulated AI)
+  await expect(page.getByTestId('chapter-hard-words')).toContainText('keeper')
+  await page.getByTestId('chapter-quiz-start').click()
+  const questions = page.getByTestId('chapter-quiz').locator('div.grid')
+  await expect(questions.first()).toBeVisible()
+  const n = await questions.count()
+  expect(n).toBeGreaterThanOrEqual(3)
+  for (let i = 0; i < n; i++) await questions.nth(i).getByRole('button').first().click()
+  await page.getByTestId('chapter-quiz-submit').click()
+  await expect(page.getByTestId('chapter-quiz-result')).toContainText(new RegExp(`/${n}`))
+  await expect(page.getByTestId('reading-retell')).toBeVisible()
+  await page.screenshot({ path: 'test-results/e2e-artifacts/reading-book-quiz.png', fullPage: true })
   await page.getByTestId('chapter-next-after').click()
   await expect(page.getByTestId('chapter-title')).toHaveText('CHAPTER II')
 

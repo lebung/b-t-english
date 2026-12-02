@@ -1,7 +1,8 @@
 // The learner's own books: import (EPUB / .txt → plain text chapters), table of contents, chapter reading with
 // per-chapter progress. Finishing a chapter the first time is a normal reading activity (XP, streak, quests).
 import { cleanInline, readingWpm, textMetrics } from '@core/text'
-import type { Cefr } from '@shared/content'
+import type { Cefr, Question } from '@shared/content'
+import type { SkillLevel } from '@shared/types'
 import type { Kernel } from '../../../main/kernel'
 import { UserError } from '../../../main/kernel/errors'
 import {
@@ -9,11 +10,15 @@ import {
   type BookChapterInfo,
   type BookChapterResult,
   type BookChapterView,
+  type BookQuiz,
+  type BookQuizResult,
   type BookSummary,
   type BookView,
   type ReadingHighlight,
 } from '../contract'
 import { parseBook } from './books'
+import { hardWords } from './bookWords'
+import { chapterQuizPrompt, ChapterQuizSchema } from './prompts'
 import { slugify } from './lib'
 
 interface BookRow {
@@ -37,7 +42,11 @@ interface ChapterRow {
   words: number
   completed_at: string | null
   wpm: number | null
+  quiz_correct: number | null
+  quiz_total: number | null
 }
+
+const CHAPTER_COLS = 'idx, title, words, completed_at, wpm, quiz_correct, quiz_total'
 
 /** Books kept on this PC at most (each can be a few MB of text in the database). */
 export const MAX_BOOKS = 40
@@ -50,12 +59,15 @@ const toChapter = (r: ChapterRow): BookChapterInfo => ({
   words: Number(r.words),
   completedAt: r.completed_at,
   wpm: r.wpm === null ? null : Number(r.wpm),
+  quizCorrect: r.quiz_correct === null ? null : Number(r.quiz_correct),
+  quizTotal: r.quiz_total === null ? null : Number(r.quiz_total),
 })
 
 export class BookService {
   constructor(
     private readonly k: Kernel,
     private readonly highlightsOf: (passageId: string) => ReadingHighlight[],
+    private readonly readingLevel: () => Cefr,
   ) {}
 
   private progress(id?: string) {
@@ -158,10 +170,7 @@ export class BookService {
   view(id: string): BookView {
     const r = this.row(id)
     const chapters = this.k.db
-      .all<ChapterRow>(
-        'SELECT idx, title, words, completed_at, wpm FROM reading_book_chapters WHERE book_id = ? ORDER BY idx',
-        [id],
-      )
+      .all<ChapterRow>(`SELECT ${CHAPTER_COLS} FROM reading_book_chapters WHERE book_id = ? ORDER BY idx`, [id])
       .map(toChapter)
     return { book: this.summarize(r), chapters }
   }
@@ -169,7 +178,7 @@ export class BookService {
   chapter(id: string, idx: number): BookChapterView {
     const r = this.row(id)
     const c = this.k.db.get<ChapterRow & { body: string }>(
-      'SELECT idx, title, words, completed_at, wpm, body FROM reading_book_chapters WHERE book_id = ? AND idx = ?',
+      `SELECT ${CHAPTER_COLS}, body FROM reading_book_chapters WHERE book_id = ? AND idx = ?`,
       [id, idx],
     )
     if (!c) throw new UserError('not_found', 'Không tìm thấy chương này.')
@@ -185,13 +194,15 @@ export class BookService {
       prev: idx > 0 ? idx - 1 : null,
       next: idx + 1 < total ? idx + 1 : null,
       highlights: this.highlightsOf(bookPassageId(id, idx)),
+      hardWords: hardWords(c.body, (w) => this.k.content.cefrWord(w), this.readingLevel()),
+      aiAvailable: this.k.ai.isAvailable(),
     }
   }
 
   complete(id: string, idx: number, secondsIn: number): BookChapterResult {
     const r = this.row(id)
     const c = this.k.db.get<ChapterRow>(
-      'SELECT idx, title, words, completed_at, wpm FROM reading_book_chapters WHERE book_id = ? AND idx = ?',
+      `SELECT ${CHAPTER_COLS} FROM reading_book_chapters WHERE book_id = ? AND idx = ?`,
       [id, idx],
     )
     if (!c) throw new UserError('not_found', 'Không tìm thấy chương này.')
@@ -243,6 +254,87 @@ export class BookService {
       this.k.db.run('DELETE FROM reading_books WHERE id = ?', [id])
     })
     return null
+  }
+
+  /** Title, text and level of a chapter by its passage id (`book:<id>:<idx>`), for retelling. */
+  chapterText(passageId: string): { title: string; body: string; cefr: Cefr } {
+    const m = /^book:(.+):(\d+)$/.exec(passageId)
+    const r = m ? this.k.db.get<BookRow>('SELECT * FROM reading_books WHERE id = ?', [m[1]]) : undefined
+    const c = r
+      ? this.k.db.get<{ title: string; body: string }>(
+          'SELECT title, body FROM reading_book_chapters WHERE book_id = ? AND idx = ?',
+          [r.id, Number(m?.[2])],
+        )
+      : undefined
+    if (!r || !c) throw new UserError('not_found', 'Không tìm thấy chương sách này.')
+    return { title: `${r.title} – ${c.title}`.slice(0, 200), body: c.body, cefr: r.cefr }
+  }
+
+  // ---------- comprehension quiz ----------
+  private storedQuiz(id: string, idx: number): { questions: Question[]; row: ChapterRow & { quiz: string | null } } {
+    const row = this.k.db.get<ChapterRow & { quiz: string | null }>(
+      `SELECT ${CHAPTER_COLS}, quiz FROM reading_book_chapters WHERE book_id = ? AND idx = ?`,
+      [id, idx],
+    )
+    if (!row) throw new UserError('not_found', 'Không tìm thấy chương này.')
+    let questions: Question[] = []
+    if (row.quiz) {
+      try {
+        questions = JSON.parse(row.quiz) as Question[]
+      } catch {
+        questions = []
+      }
+    }
+    return { questions, row }
+  }
+
+  async quiz(id: string, idx: number, fresh = false): Promise<BookQuiz> {
+    const r = this.row(id)
+    const stored = this.storedQuiz(id, idx)
+    const last = (row: ChapterRow) =>
+      row.quiz_total === null ? null : { correct: Number(row.quiz_correct ?? 0), total: Number(row.quiz_total) }
+    if (stored.questions.length && !fresh) return { questions: stored.questions, last: last(stored.row) }
+    const body = this.k.db.value('SELECT body FROM reading_book_chapters WHERE book_id = ? AND idx = ?', [id, idx])
+    const res = await this.k.ai.run(
+      chapterQuizPrompt,
+      { bookTitle: r.title, chapterTitle: stored.row.title, body: String(body ?? ''), cefr: r.cefr },
+      { level: r.cefr },
+    )
+    const out = ChapterQuizSchema.parse(res.data)
+    const questions: Question[] = out.questions.map((q, i) => ({
+      id: `${bookPassageId(id, idx)}-q${i + 1}`,
+      type: 'mcq',
+      prompt: q.prompt,
+      options: q.options,
+      answerIndex: q.answerIndex,
+      explanation: q.explanationVi,
+    }))
+    this.k.db.run('UPDATE reading_book_chapters SET quiz = ? WHERE book_id = ? AND idx = ?', [
+      JSON.stringify(questions),
+      id,
+      idx,
+    ])
+    return { questions, last: last(stored.row) }
+  }
+
+  checkQuiz(id: string, idx: number, answers: number[]): BookQuizResult {
+    this.row(id)
+    const { questions, row } = this.storedQuiz(id, idx)
+    if (!questions.length) throw new UserError('quiz_missing', 'Chương này chưa có câu hỏi. Hãy tạo câu hỏi trước.')
+    const correct = questions.map((q, i) => answers[i] === q.answerIndex)
+    const score = correct.filter(Boolean).length
+    const total = questions.length
+    const firstTime = row.quiz_total === null
+    this.k.db.run('UPDATE reading_book_chapters SET quiz_correct = ?, quiz_total = ? WHERE book_id = ? AND idx = ?', [
+      score,
+      total,
+      id,
+      idx,
+    ])
+    let skill: SkillLevel | null = null
+    if (firstTime)
+      skill = this.k.learner.addSkillProgress('reading', Math.round((0.3 + (1.2 * score) / total) * 10) / 10)
+    return { correct, score, total, firstTime, skill }
   }
 
   /** Level of a book chapter passage id (`book:<id>:<idx>`), or throws when it does not exist. */

@@ -1,6 +1,6 @@
 // IPC contract for the reading module. Channel names must start with 'reading:'.
 import { z } from 'zod'
-import { CefrSchema, ReadingCategorySchema, type Cefr, type ReadingPassage } from '@shared/content'
+import { CefrSchema, ReadingCategorySchema, type Cefr, type Question, type ReadingPassage } from '@shared/content'
 import { channel, clampedNumber, NoInput, type ChannelDef } from '@shared/ipc'
 import type { Reward, SkillLevel } from '@shared/types'
 
@@ -121,6 +121,39 @@ export interface BookChapterInfo {
   words: number
   completedAt: string | null
   wpm: number | null
+  /** Latest result of the chapter's comprehension quiz, null before the first try. */
+  quizCorrect: number | null
+  quizTotal: number | null
+}
+
+/** A word of a chapter above the learner's reading level (from the CEFR word pack, offline). */
+export interface BookWord {
+  /** Headword in the pack. */
+  word: string
+  /** The form first met in the chapter (e.g. "wandered" for "wander"). */
+  form: string
+  cefr: Cefr
+  ipa: string | null
+  pos: string | null
+  vi: string[]
+  /** How often it occurs in the chapter. */
+  count: number
+}
+
+/** AI comprehension questions for one chapter, made once and kept with the chapter. */
+export interface BookQuiz {
+  questions: Question[]
+  /** Result of the latest check, null when never checked. */
+  last: { correct: number; total: number } | null
+}
+
+export interface BookQuizResult {
+  correct: boolean[]
+  score: number
+  total: number
+  /** First check of this chapter's quiz: only then does the reading skill move. */
+  firstTime: boolean
+  skill: SkillLevel | null
 }
 
 export interface BookView {
@@ -135,6 +168,9 @@ export interface BookChapterView {
   next: number | null
   /** Highlights of this chapter (passage id `book:<bookId>:<idx>`). */
   highlights: ReadingHighlight[]
+  /** Words above the learner's reading level, in order of appearance. */
+  hardWords: BookWord[]
+  aiAvailable: boolean
 }
 
 export interface BookChapterResult {
@@ -221,4 +257,9 @@ export const readingContract = {
     z.object({ id: BookId, idx: ChapterIdx, seconds: clampedNumber(1, 6 * 3600) }),
   ),
   'reading:deleteBook': channel<null>()(z.object({ id: BookId })),
+  /** The chapter's comprehension quiz (AI, made on first request and kept); `fresh` makes a new one. */
+  'reading:chapterQuiz': channel<BookQuiz>()(z.object({ id: BookId, idx: ChapterIdx, fresh: z.boolean().optional() })),
+  'reading:checkChapterQuiz': channel<BookQuizResult>()(
+    z.object({ id: BookId, idx: ChapterIdx, answers: z.array(z.number().int().min(-1).max(10)).max(10) }),
+  ),
 } satisfies Record<`reading:${string}`, ChannelDef>

@@ -5,8 +5,8 @@ import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Flag, Gauge, List, Pause, Play, Trophy } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { InteractiveText, SpeakButton } from '@/components/learning'
-import { Button, Card, cx, ErrorState, IconButton, LoadingBlock, ProgressBar } from '@/components/ui'
+import { InteractiveText, SpeakButton, type WordSeed } from '@/components/learning'
+import { Button, Card, cx, ErrorState, IconButton, LoadingBlock, ProgressBar, Tabs } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, useAction, useApi } from '@/lib/api'
 import { stopSpeaking } from '@/lib/audio'
@@ -19,7 +19,8 @@ import {
   type ReadingHighlight,
   type SentenceExplanation,
 } from '../../contract'
-import { ExplainModal, NotesPanel } from '../components/Panels'
+import { ChapterQuizPanel, HardWordsPanel } from '../components/ChapterExtras'
+import { ExplainModal, NotesPanel, RetellPanel } from '../components/Panels'
 import { READER_THEMES, ReaderSettingsBar, useReaderPrefs } from '../components/ReaderSettings'
 import { HIGHLIGHT_CLASS, SelectionMenu, type TextSelection } from '../components/SelectionMenu'
 import { formatClock, splitParagraphs } from '../components/shared'
@@ -61,6 +62,21 @@ function Chapter({ view }: { view: BookChapterView }) {
   const paragraphs = useMemo(() => splitParagraphs(chapter.body), [chapter.body])
   const saved = useApi('reading:savedWords', undefined)
   const savedWords = useMemo(() => new Set(saved.data ?? []), [saved.data])
+  // hard words are marked in the text and open with their Vietnamese meaning
+  const glossary: WordSeed[] = useMemo(
+    () =>
+      view.hardWords.flatMap((w) => {
+        const seed = { ipa: w.ipa ?? undefined, pos: w.pos ?? undefined, meaningVi: w.vi.join('; '), cefr: w.cefr }
+        return w.form === w.word.toLowerCase()
+          ? [{ word: w.word, ...seed }]
+          : [
+              { word: w.word, ...seed },
+              { word: w.form, ...seed },
+            ]
+      }),
+    [view.hardWords],
+  )
+  const [side, setSide] = useState<'words' | 'notes'>('words')
   const [highlights, setHighlights] = useState<ReadingHighlight[]>(view.highlights)
   const bookUrl = `/reading/book/${encodeURIComponent(book.id)}`
   const goChapter = (i: number) => navigate(`${bookUrl}/${i}`)
@@ -276,6 +292,7 @@ function Chapter({ view }: { view: BookChapterView }) {
                           text={seg.text}
                           sourceModule="reading"
                           sourceRef={passageId}
+                          glossary={glossary}
                           savedWords={savedWords}
                         />
                       )
@@ -387,18 +404,34 @@ function Chapter({ view }: { view: BookChapterView }) {
               </Card>
             </motion.div>
           )}
+
+          {result && view.aiAvailable && (
+            <>
+              <ChapterQuizPanel bookId={book.id} idx={chapter.idx} />
+              <RetellPanel passageId={passageId} />
+            </>
+          )}
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto">
-          <div className="text-xs font-semibold text-muted">
-            {L('Notes in this chapter', 'Ghi chú trong chương')} ({highlights.length})
-          </div>
-          <NotesPanel
-            highlights={highlights}
-            onUpdate={updateHighlight}
-            onDelete={deleteHighlight}
-            onJump={jumpToHighlight}
+          <Tabs<'words' | 'notes'>
+            value={side}
+            onChange={setSide}
+            items={[
+              { value: 'words', label: L('Hard words', 'Từ khó'), count: view.hardWords.length },
+              { value: 'notes', label: L('Notes', 'Ghi chú'), count: highlights.length },
+            ]}
           />
+          {side === 'words' ? (
+            <HardWordsPanel words={view.hardWords} sourceRef={passageId} savedWords={savedWords} />
+          ) : (
+            <NotesPanel
+              highlights={highlights}
+              onUpdate={updateHighlight}
+              onDelete={deleteHighlight}
+              onJump={jumpToHighlight}
+            />
+          )}
         </aside>
       </div>
 

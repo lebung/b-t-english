@@ -31,4 +31,14 @@ CREATE TABLE IF NOT EXISTS reading_book_chapters (
 );
 `
 
-export const READING_MIGRATIONS: Migration[] = [{ version: 1, name: 'imported books', sql: V1 }]
+// The chapter's AI comprehension quiz (JSON, made once) and the latest result of checking it.
+const V2 = `
+ALTER TABLE reading_book_chapters ADD COLUMN quiz TEXT;
+ALTER TABLE reading_book_chapters ADD COLUMN quiz_correct INTEGER;
+ALTER TABLE reading_book_chapters ADD COLUMN quiz_total INTEGER;
+`
+
+export const READING_MIGRATIONS: Migration[] = [
+  { version: 1, name: 'imported books', sql: V1 },
+  { version: 2, name: 'book chapter quizzes', sql: V2 },
+]

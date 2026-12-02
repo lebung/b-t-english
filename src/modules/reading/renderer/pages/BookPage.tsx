@@ -106,6 +106,7 @@ export default function BookPage() {
                 )}
                 <span className="min-w-0 flex-1 truncate font-medium">{c.title}</span>
                 <span className="shrink-0 text-xs text-muted tabular-nums">
+                  {c.quizTotal ? `${L('quiz', 'câu hỏi')} ${c.quizCorrect}/${c.quizTotal} · ` : ''}
                   {c.wpm ? `${c.wpm} wpm · ` : ''}
                   {fmt.number(c.words)} {L('words', 'từ')}
                 </span>

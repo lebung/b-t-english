@@ -66,7 +66,11 @@ export class ReadingService {
   readonly books: BookService
 
   constructor(private readonly k: Kernel) {
-    this.books = new BookService(k, (passageId) => this.highlights(passageId))
+    this.books = new BookService(
+      k,
+      (passageId) => this.highlights(passageId),
+      () => this.readingLevel(),
+    )
   }
 
   /** Level of a passage or a book chapter (`book:<id>:<idx>`); throws not_found when it does not exist. */
@@ -356,7 +360,7 @@ export class ReadingService {
   }
 
   async retell(input: { id: string; text: string }): Promise<RetellFeedback> {
-    const { passage } = this.find(input.id)
+    const passage = input.id.startsWith('book:') ? this.books.chapterText(input.id) : this.find(input.id).passage
     const res = await this.k.ai.run(
       retellPrompt,
       { title: passage.title, body: passage.body, cefr: passage.cefr, retelling: input.text },

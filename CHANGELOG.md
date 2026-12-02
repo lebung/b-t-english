@@ -2,6 +2,20 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.16.0] – 2026-12-02
+
+### Đọc: học sâu hơn với sách của bạn
+
+- **Từ khó trong chương:** khung bên phải liệt kê tới 12 từ cao hơn trình độ đọc của bạn, lấy từ bộ từ vựng CEFR có sẵn (không cần mạng, không cần AI):
+  - ưu tiên từ gần trình độ của bạn nhất và từ lặp lại nhiều lần trong chương;
+  - nhận cả dạng chia của từ (ví dụ "wandered" → "wander");
+  - có phiên âm, nghĩa tiếng Việt, nút nghe và nút lưu vào sổ từ;
+  - các từ này cũng được đánh dấu ngay trong bài, bấm vào là thấy nghĩa.
+- **Câu hỏi kiểm tra hiểu chương (AI):** sau khi đọc xong một chương, bấm "Làm câu hỏi về chương" để AI soạn 5 câu trắc nghiệm từ chính nội dung chương (ý chính, chi tiết, suy luận, nghĩa của từ trong ngữ cảnh), kèm giải thích tiếng Việt.
+  - Bộ câu hỏi được lưu theo chương nên làm lại không tốn thêm lượt AI; có nút "Câu hỏi mới" khi muốn đổi bộ.
+  - Lần chấm đầu tiên được tính vào kỹ năng Đọc; mục lục hiện kết quả câu hỏi của từng chương.
+- **Kể lại chương:** viết lại nội dung chương bằng tiếng Anh, AI nhận xét các ý chính đã nêu, chỗ chưa đúng, sửa câu và gợi ý bài kể mẫu (dùng chung với phần kể lại của bài đọc có sẵn).
+
 ## [1.15.0] – 2026-12-02
 
 ### ISTQB: phân tích lịch sử đầy đủ và chẩn đoán tự tạo câu mới
