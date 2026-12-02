@@ -49,6 +49,11 @@
   - Vị trí đọc được dùng chung: đọc trên điện thoại rồi mở app thì nút "Đọc tiếp" đưa bạn đúng chương đó, và ngược lại.
 - **Lưu cả từ khó của chương một lần:** trong app, khung "Từ khó" có nút "Lưu cả … từ vào sổ từ". Mỗi từ được lưu kèm câu trong sách có chứa từ đó làm ví dụ, nên khi ôn thẻ bạn thấy lại đúng ngữ cảnh đã đọc.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.17.0.exe`    | 142 748 482 byte | `b7af1141ab89bea73fbc5f622655da92bbbe14d472816ac153b1dbb99379ed37` |
+| `BT-English-Portable-1.17.0.exe` | 125 849 933 byte | `e6568d648bccff09d31831c67f15bb035022298049fac257e920ba08c89a0fb0` |
+
 ## [1.16.0] – 2026-12-02
 
 ### Đọc: học sâu hơn với sách của bạn
