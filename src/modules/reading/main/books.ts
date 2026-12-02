@@ -311,8 +311,9 @@ interface RawChapter {
 }
 
 /** Splits an overlong paragraph at sentence ends (or, without any, at a space) into pieces of ≤ paragraphChars. */
-export function splitLongParagraph(p: string): string[] {
-  const max = BOOK_LIMITS.paragraphChars
+export function splitLongParagraph(p: string, maxChars: number = BOOK_LIMITS.paragraphChars): string[] {
+  // never below 200 characters: a tiny or bogus limit (e.g. an array index from flatMap) would loop forever
+  const max = Math.max(200, Number.isFinite(maxChars) ? maxChars : BOOK_LIMITS.paragraphChars)
   const out: string[] = []
   let rest = p
   while (rest.length > max) {
@@ -325,6 +326,25 @@ export function splitLongParagraph(p: string): string[] {
   }
   if (rest.trim()) out.push(rest.trim())
   return out.filter(Boolean)
+}
+
+/** Pages of a chapter for a phone screen (Telegram): paragraphs packed up to `max` characters per page. */
+export function pagesOf(body: string, max = 1400): string[][] {
+  const pages: string[][] = []
+  let cur: string[] = []
+  let n = 0
+  for (const p of body.split(/\n\s*\n/).flatMap((x) => splitLongParagraph(x.trim(), max))) {
+    if (!p) continue
+    if (cur.length && n + p.length + 2 > max) {
+      pages.push(cur)
+      cur = []
+      n = 0
+    }
+    cur.push(p)
+    n += p.length + 2
+  }
+  if (cur.length) pages.push(cur)
+  return pages.length ? pages : [['']]
 }
 
 /** Packs paragraphs into parts of about partChars; a short tail joins the previous part when it still fits. */
@@ -367,7 +387,7 @@ export function finalizeChapters(raw: RawChapter[]): { chapters: ParsedChapter[]
   }
   for (const ch of raw) {
     if (truncated) break
-    const paragraphs = ch.paragraphs.flatMap(splitLongParagraph)
+    const paragraphs = ch.paragraphs.flatMap((p) => splitLongParagraph(p))
     if (countWords(paragraphs.join(' ')) < BOOK_LIMITS.minChapterWords) continue
     const chars = paragraphs.reduce((a, p) => a + p.length + 2, 0)
     if (chars <= BOOK_LIMITS.chapterChars) {
@@ -523,7 +543,7 @@ export function parseTxt(text: string, fileName: string): ParsedBook {
     chapters = raw.map((c, i) => ({ ...c, title: c.title || (i === 0 ? 'Opening' : `Section ${i + 1}`) }))
   } else {
     // no chapter headings: parts of about partChars
-    chapters = packParagraphs(paragraphs.flatMap(splitLongParagraph)).map((part, k) => ({
+    chapters = packParagraphs(paragraphs.flatMap((p) => splitLongParagraph(p))).map((part, k) => ({
       title: `Part ${k + 1}`,
       paragraphs: part,
     }))

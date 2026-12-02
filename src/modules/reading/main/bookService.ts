@@ -10,13 +10,14 @@ import {
   type BookChapterInfo,
   type BookChapterResult,
   type BookChapterView,
+  type BookPhonePage,
   type BookQuiz,
   type BookQuizResult,
   type BookSummary,
   type BookView,
   type ReadingHighlight,
 } from '../contract'
-import { parseBook } from './books'
+import { pagesOf, parseBook } from './books'
 import { hardWords } from './bookWords'
 import { chapterQuizPrompt, ChapterQuizSchema } from './prompts'
 import { slugify } from './lib'
@@ -254,6 +255,104 @@ export class BookService {
       this.k.db.run('DELETE FROM reading_books WHERE id = ?', [id])
     })
     return null
+  }
+
+  // ---------- hard words to the vocabulary ----------
+  /** Saves the chapter's hard words (or those of one phone page) with the sentence each first appears in. */
+  saveHardWords(id: string, idx: number, page?: number): { saved: number; total: number } {
+    this.row(id)
+    const c = this.k.db.get<{ body: string }>('SELECT body FROM reading_book_chapters WHERE book_id = ? AND idx = ?', [
+      id,
+      idx,
+    ])
+    if (!c) throw new UserError('not_found', 'Không tìm thấy chương này.')
+    const text = page === undefined ? c.body : (pagesOf(c.body)[page] ?? []).join('\n\n')
+    const words = hardWords(text, (w) => this.k.content.cefrWord(w), this.readingLevel())
+    let saved = 0
+    for (const w of words) {
+      const sentence = text
+        .replace(/\s+/g, ' ')
+        .split(/(?<=[.!?…])\s+/)
+        .find((s) => new RegExp(`\\b${w.form.replace(/[^a-z'’-]/gi, '')}\\b`, 'i').test(s))
+      const res = this.k.vocab.save({
+        word: w.word,
+        ipa: w.ipa ?? undefined,
+        pos: w.pos ?? undefined,
+        meaningVi: w.vi.join('; '),
+        examples: sentence ? [sentence.slice(0, 300)] : [],
+        sourceModule: 'reading',
+        sourceRef: bookPassageId(id, idx),
+        cefr: w.cefr,
+      })
+      if (res.created) saved++
+    }
+    return { saved, total: words.length }
+  }
+
+  // ---------- reading on the phone (Telegram) ----------
+  /** When a chapter was opened on the phone (`${id}:${idx}` → ms), to measure its reading time. Memory only. */
+  private readonly phoneStarts = new Map<string, number>()
+
+  /** The book with this rowid (the short Telegram handle), or the most recently opened one. */
+  phoneBook(handle?: number): { row: BookRow; handle: number } | null {
+    const r =
+      handle === undefined
+        ? this.k.db.get<BookRow & { rid: number }>(
+            'SELECT rowid AS rid, * FROM reading_books ORDER BY COALESCE(last_opened_at, created_at) DESC, id LIMIT 1',
+          )
+        : this.k.db.get<BookRow & { rid: number }>('SELECT rowid AS rid, * FROM reading_books WHERE rowid = ?', [
+            handle,
+          ])
+    return r ? { row: r, handle: Number(r.rid) } : null
+  }
+
+  /** Books for the phone list: handle, title and progress, most recent first. */
+  phoneList(): { handle: number; book: BookSummary }[] {
+    const p = this.progress()
+    return this.k.db
+      .all<BookRow & { rid: number }>(
+        'SELECT rowid AS rid, * FROM reading_books ORDER BY COALESCE(last_opened_at, created_at) DESC, id LIMIT 10',
+      )
+      .map((r) => ({ handle: Number(r.rid), book: this.summarize(r, p) }))
+  }
+
+  phonePage(handle: number, idx: number, page: number): BookPhonePage {
+    const b = this.phoneBook(handle)
+    if (!b) throw new UserError('not_found', 'Không tìm thấy sách này.')
+    const c = this.k.db.get<{ title: string; body: string }>(
+      'SELECT title, body FROM reading_book_chapters WHERE book_id = ? AND idx = ?',
+      [b.row.id, idx],
+    )
+    if (!c) throw new UserError('not_found', 'Không tìm thấy chương này.')
+    const pages = pagesOf(c.body)
+    const at = Math.min(Math.max(0, page), pages.length - 1)
+    const key = `${b.row.id}:${idx}`
+    if (at === 0 || !this.phoneStarts.has(key)) this.phoneStarts.set(key, this.k.now().getTime())
+    const nowIso = this.k.now().toISOString()
+    this.k.db.run('UPDATE reading_books SET last_chapter = ?, last_opened_at = ? WHERE id = ?', [idx, nowIso, b.row.id])
+    const paragraphs = pages[at] ?? []
+    return {
+      book: this.summarize({ ...b.row, last_chapter: idx, last_opened_at: nowIso }),
+      handle: b.handle,
+      idx,
+      chapterTitle: c.title,
+      page: at,
+      pages: pages.length,
+      paragraphs,
+      hardWords: hardWords(paragraphs.join('\n\n'), (w) => this.k.content.cefrWord(w), this.readingLevel(), 6),
+    }
+  }
+
+  /** Finishes a chapter read on the phone; the reading time runs from when its first page was opened. */
+  phoneFinish(handle: number, idx: number): BookChapterResult {
+    const b = this.phoneBook(handle)
+    if (!b) throw new UserError('not_found', 'Không tìm thấy sách này.')
+    const key = `${b.row.id}:${idx}`
+    const started = this.phoneStarts.get(key)
+    const seconds = started === undefined ? 1 : (this.k.now().getTime() - started) / 1000
+    const res = this.complete(b.row.id, idx, seconds)
+    if (!res.tooFast) this.phoneStarts.delete(key)
+    return res
   }
 
   /** Title, text and level of a chapter by its passage id (`book:<id>:<idx>`), for retelling. */

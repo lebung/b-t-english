@@ -1,23 +1,51 @@
 // Extras for a chapter of the learner's own book: the hard words above their level (offline, from the CEFR word
 // pack) and an AI comprehension quiz made once per chapter.
-import { CheckCircle2, RefreshCw, Sparkles, Trophy } from 'lucide-react'
+import { BookmarkPlus, CheckCircle2, RefreshCw, Sparkles, Trophy } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { AiBadge, QuizQuestion, SaveWordButton, SpeakButton } from '@/components/learning'
 import { Button, Card, CefrBadge, EmptyState, ErrorState, LoadingBlock } from '@/components/ui'
 import { useL } from '@/i18n'
-import { api, useAction } from '@/lib/api'
+import { api, toApiError, useAction } from '@/lib/api'
+import { useApp } from '@/lib/store'
 import type { BookQuiz, BookQuizResult, BookWord } from '../../contract'
 
 export function HardWordsPanel({
   words,
   sourceRef,
   savedWords,
+  bookId,
+  idx,
+  onSaved,
 }: {
   words: BookWord[]
   sourceRef: string
   savedWords: Set<string>
+  bookId: string
+  idx: number
+  onSaved: () => void
 }) {
   const L = useL()
+  const toast = useApp((s) => s.toast)
+  const refreshGame = useApp((s) => s.refreshGame)
+  const [busy, setBusy] = useState(false)
+  const unsaved = words.filter((w) => !savedWords.has(w.word.toLowerCase())).length
+  const saveAll = async () => {
+    setBusy(true)
+    try {
+      const res = await api('reading:saveHardWords', { id: bookId, idx })
+      toast({
+        kind: 'success',
+        title: L(`Saved ${res.saved} words to your vocabulary`, `Đã lưu ${res.saved} từ vào sổ từ vựng`),
+        body: L('They come back in your flashcard reviews.', 'Các từ này sẽ xuất hiện khi bạn ôn thẻ từ.'),
+      })
+      onSaved()
+      void refreshGame()
+    } catch (err) {
+      toast({ kind: 'error', title: toApiError(err).message })
+    } finally {
+      setBusy(false)
+    }
+  }
   if (!words.length)
     return (
       <EmptyState
@@ -30,41 +58,56 @@ export function HardWordsPanel({
       />
     )
   return (
-    <ul className="space-y-2" data-testid="chapter-hard-words">
-      {words.map((w) => (
-        <li key={w.word} className="rounded-xl border border-line bg-surface p-3 text-sm">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold">{w.word}</span>
-            {w.form !== w.word.toLowerCase() && <span className="text-xs text-faint">({w.form})</span>}
-            <CefrBadge level={w.cefr} />
-            <span className="ml-auto flex items-center">
-              <SpeakButton text={w.word} />
-              {!savedWords.has(w.word.toLowerCase()) && (
-                <SaveWordButton
-                  compact
-                  sourceModule="reading"
-                  sourceRef={sourceRef}
-                  seed={{
-                    word: w.word,
-                    ipa: w.ipa ?? undefined,
-                    pos: w.pos ?? undefined,
-                    meaningVi: w.vi.join('; '),
-                    cefr: w.cefr,
-                  }}
-                />
-              )}
-            </span>
-          </div>
-          {w.ipa && <div className="text-xs text-faint">/{w.ipa.replace(/^\/|\/$/g, '')}/</div>}
-          <div className="mt-1 text-muted">{w.vi.join('; ')}</div>
-          {w.count > 1 && (
-            <div className="mt-1 text-xs text-faint">
-              {L(`${w.count} times in this chapter`, `${w.count} lần trong chương`)}
+    <div className="space-y-2">
+      {unsaved > 0 && (
+        <Button
+          size="sm"
+          variant="secondary"
+          className="w-full"
+          icon={<BookmarkPlus className="size-4" />}
+          loading={busy}
+          onClick={() => void saveAll()}
+          data-testid="chapter-save-words"
+        >
+          {L(`Save all ${unsaved} to my vocabulary`, `Lưu cả ${unsaved} từ vào sổ từ`)}
+        </Button>
+      )}
+      <ul className="space-y-2" data-testid="chapter-hard-words">
+        {words.map((w) => (
+          <li key={w.word} className="rounded-xl border border-line bg-surface p-3 text-sm">
+            <div className="flex items-center gap-2">
+              <span className="font-semibold">{w.word}</span>
+              {w.form !== w.word.toLowerCase() && <span className="text-xs text-faint">({w.form})</span>}
+              <CefrBadge level={w.cefr} />
+              <span className="ml-auto flex items-center">
+                <SpeakButton text={w.word} />
+                {!savedWords.has(w.word.toLowerCase()) && (
+                  <SaveWordButton
+                    compact
+                    sourceModule="reading"
+                    sourceRef={sourceRef}
+                    seed={{
+                      word: w.word,
+                      ipa: w.ipa ?? undefined,
+                      pos: w.pos ?? undefined,
+                      meaningVi: w.vi.join('; '),
+                      cefr: w.cefr,
+                    }}
+                  />
+                )}
+              </span>
             </div>
-          )}
-        </li>
-      ))}
-    </ul>
+            {w.ipa && <div className="text-xs text-faint">/{w.ipa.replace(/^\/|\/$/g, '')}/</div>}
+            <div className="mt-1 text-muted">{w.vi.join('; ')}</div>
+            {w.count > 1 && (
+              <div className="mt-1 text-xs text-faint">
+                {L(`${w.count} times in this chapter`, `${w.count} lần trong chương`)}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

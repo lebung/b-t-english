@@ -11,6 +11,7 @@ import {
   parseBook,
   parseEpub,
   parseTxt,
+  splitLongParagraph,
   ZipReader,
 } from '../../src/modules/reading/main/books'
 import { filler, makeEpub, makeZip } from '../helpers/epub'
@@ -179,6 +180,13 @@ describe('reading – .txt import', () => {
     expect(book.chapters.map((c) => c.body.replace(/\s+/g, ' ')).join(' ')).toBe(oneLine)
     const word = parseTxt(`${filler(3)} ${'x'.repeat(100_000)} ${filler(3, 1)}`, 'w.txt')
     for (const c of word.chapters) expect(c.body.length).toBeLessThanOrEqual(BOOK_LIMITS.chapterChars)
+  })
+
+  it('never loops on a tiny or bogus split limit (regression: flatMap passed the index as the limit)', () => {
+    const long = filler(80)
+    expect(splitLongParagraph(long, 0).join(' ')).toBe(long)
+    expect(splitLongParagraph(long, Number.NaN).join(' ')).toBe(long)
+    expect(splitLongParagraph('x'.repeat(5000), 1).join('')).toBe('x'.repeat(5000))
   })
 
   it('handles UTF-16 and latin1 files, and refuses binary files renamed to .txt', () => {

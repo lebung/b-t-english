@@ -1,5 +1,6 @@
 // Main-process side of the reading module: registers IPC handlers on the kernel router.
 import type { ModuleMain } from '../../types.main'
+import { registerBookTelegram } from './bookTelegram'
 import { READING_MIGRATIONS } from './migrations'
 import { ReadingService } from './service'
 
@@ -28,7 +29,9 @@ export const readingMain: ModuleMain = {
     router.handle('reading:bookChapter', ({ id, idx }) => books.chapter(id, idx))
     router.handle('reading:completeChapter', ({ id, idx, seconds }) => books.complete(id, idx, seconds))
     router.handle('reading:deleteBook', ({ id }) => books.delete(id))
+    router.handle('reading:saveHardWords', ({ id, idx }) => books.saveHardWords(id, idx))
     router.handle('reading:chapterQuiz', ({ id, idx, fresh }) => books.quiz(id, idx, !!fresh))
     router.handle('reading:checkChapterQuiz', ({ id, idx, answers }) => books.checkQuiz(id, idx, answers))
+    registerBookTelegram(kernel, books)
   },
 }

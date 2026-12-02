@@ -2,6 +2,18 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.17.0] – 2026-12-02
+
+### Đọc sách của bạn trên điện thoại qua Telegram
+
+- **Lệnh mới `/sach`:** đọc tiếp cuốn sách bạn đang đọc dở, từng trang vừa màn hình điện thoại.
+  - Mỗi trang kèm danh sách từ khó trong trang, có trình độ CEFR và nghĩa tiếng Việt.
+  - Nút "Trang tiếp" và "◀️" để lật trang; nút "💾 Lưu từ khó" lưu các từ khó của trang vào sổ từ vựng.
+  - Ở trang cuối có nút "✅ Xong chương". Chương được tính như khi đọc trong app (cộng XP và tiến độ ở lần đầu), với thời gian tính từ lúc mở trang đầu của chương. Bấm xong ngay mà chưa đọc thì chương chưa được tính.
+  - `/sach ds` liệt kê sách của bạn; `/sach 2` mở cuốn thứ hai trong danh sách.
+  - Vị trí đọc được dùng chung: đọc trên điện thoại rồi mở app thì nút "Đọc tiếp" đưa bạn đúng chương đó, và ngược lại.
+- **Lưu cả từ khó của chương một lần:** trong app, khung "Từ khó" có nút "Lưu cả … từ vào sổ từ". Mỗi từ được lưu kèm câu trong sách có chứa từ đó làm ví dụ, nên khi ôn thẻ bạn thấy lại đúng ngữ cảnh đã đọc.
+
 ## [1.16.0] – 2026-12-02
 
 ### Đọc: học sâu hơn với sách của bạn

@@ -87,6 +87,17 @@ test('your books: import a .txt book, read a chapter for XP, continue, delete', 
   await page.screenshot({ path: 'test-results/e2e-artifacts/reading-book-chapter.png' })
   // phase 8: the hard words of the chapter (offline), then the AI quiz on it and the retelling (simulated AI)
   await expect(page.getByTestId('chapter-hard-words')).toContainText('keeper')
+  // phase 9: save all hard words of the chapter to the vocabulary in one go
+  await page.getByTestId('chapter-save-words').click()
+  await expect(page.getByTestId('chapter-save-words')).toHaveCount(0)
+  await expect
+    .poll(() =>
+      lq.page.evaluate(async () => {
+        const res = await window.lq.invoke('reading:savedWords')
+        return res.ok ? (res.data as string[]) : []
+      }),
+    )
+    .toContain('keeper')
   await page.getByTestId('chapter-quiz-start').click()
   const questions = page.getByTestId('chapter-quiz').locator('div.grid')
   await expect(questions.first()).toBeVisible()

@@ -185,6 +185,19 @@ export interface BookChapterResult {
   book: BookSummary
 }
 
+/** One phone-sized page of a chapter (Telegram reading). */
+export interface BookPhonePage {
+  book: BookSummary
+  /** Short numeric handle of the book for Telegram button data (64-byte limit). */
+  handle: number
+  idx: number
+  chapterTitle: string
+  page: number
+  pages: number
+  paragraphs: string[]
+  hardWords: BookWord[]
+}
+
 /** Passage id used for highlights inside a book chapter. */
 export const bookPassageId = (bookId: string, idx: number) => `book:${bookId}:${idx}`
 
@@ -259,6 +272,8 @@ export const readingContract = {
   'reading:deleteBook': channel<null>()(z.object({ id: BookId })),
   /** The chapter's comprehension quiz (AI, made on first request and kept); `fresh` makes a new one. */
   'reading:chapterQuiz': channel<BookQuiz>()(z.object({ id: BookId, idx: ChapterIdx, fresh: z.boolean().optional() })),
+  /** Saves every hard word of the chapter to the vocabulary (with the sentence it appears in). */
+  'reading:saveHardWords': channel<{ saved: number; total: number }>()(z.object({ id: BookId, idx: ChapterIdx })),
   'reading:checkChapterQuiz': channel<BookQuizResult>()(
     z.object({ id: BookId, idx: ChapterIdx, answers: z.array(z.number().int().min(-1).max(10)).max(10) }),
   ),

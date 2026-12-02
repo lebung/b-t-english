@@ -1,0 +1,134 @@
+// Reading your own books on the phone: /sach continues the book you read last, a phone-sized page at a time with
+// the page's hard words and their meanings; buttons turn pages, save the hard words, and finish the chapter (it
+// counts like in the app: XP and progress the first time, timed from when its first page was opened).
+// "/sach ds" lists the books, "/sach 2" opens the second one of that list.
+import type { Kernel } from '../../../main/kernel'
+import { escapeHtml } from '../../../main/kernel/telegram/format'
+import type { TelegramButton, TelegramReply } from '../../../main/kernel/telegram/port'
+import type { BookPhonePage } from '../contract'
+import type { BookService } from './bookService'
+
+export function pageHtml(p: BookPhonePage): string {
+  const words = p.hardWords.map((w) => `• <b>${escapeHtml(w.word)}</b> (${w.cefr}) – ${escapeHtml(w.vi.join('; '))}`)
+  return [
+    `📖 <b>${escapeHtml(p.book.title)}</b>`,
+    `Chương ${p.idx + 1}/${p.book.chapters}: <i>${escapeHtml(p.chapterTitle)}</i> · trang ${p.page + 1}/${p.pages}`,
+    '',
+    ...p.paragraphs
+      .map((x) => escapeHtml(x))
+      .join('\n\n')
+      .split('\n'),
+    ...(words.length ? ['', '<b>Từ khó trong trang:</b>', ...words] : []),
+  ].join('\n')
+}
+
+export function pageButtons(p: BookPhonePage): TelegramButton[][] {
+  const at = `${p.handle}:${p.idx}`
+  const nav: TelegramButton[] = []
+  if (p.page > 0) nav.push({ text: '◀️', data: `bk:p:${at}:${p.page - 1}` })
+  if (p.page + 1 < p.pages) nav.push({ text: 'Trang tiếp ▶️', data: `bk:p:${at}:${p.page + 1}` })
+  else nav.push({ text: '✅ Xong chương', data: `bk:f:${at}` })
+  const rows = [nav]
+  if (p.hardWords.length) rows.push([{ text: '💾 Lưu từ khó', data: `bk:s:${at}:${p.page}` }])
+  return rows
+}
+
+export function registerBookTelegram(kernel: Kernel, books: BookService): void {
+  const tg = kernel.telegram
+
+  const show = (handle: number, idx: number, page: number, edit: boolean): TelegramReply => {
+    const p = books.phonePage(handle, idx, page)
+    return { html: pageHtml(p), buttons: pageButtons(p), edit }
+  }
+
+  const list = (): TelegramReply => {
+    const all = books.phoneList()
+    if (!all.length)
+      return {
+        text: 'Bạn chưa có sách nào. Hãy nhập sách EPUB hoặc .txt trong app: Phiêu lưu đọc → Sách của bạn.',
+      }
+    return {
+      html: [
+        '<b>📚 Sách của bạn</b>',
+        ...all.map(
+          (b, i) =>
+            `${i + 1}. ${escapeHtml(b.book.title)}${b.book.author ? ` – <i>${escapeHtml(b.book.author)}</i>` : ''} · ${b.book.chaptersDone}/${b.book.chapters} chương`,
+        ),
+      ].join('\n'),
+      buttons: all.map((b, i) => [{ text: `${i + 1}. ${b.book.title}`.slice(0, 60), data: `bk:o:${b.handle}` }]),
+    }
+  }
+
+  const open = (handle?: number): TelegramReply => {
+    const b = books.phoneBook(handle)
+    if (!b) return list()
+    const idx = Math.min(Number(b.row.last_chapter), Number(b.row.chapters) - 1)
+    return show(b.handle, Math.max(0, idx), 0, false)
+  }
+
+  tg.registerCommand({
+    name: 'sach',
+    description: {
+      en: 'Read your own book (EPUB/TXT): /sach, /sach ds (list), /sach 2',
+      vi: 'Đọc tiếp sách của bạn (EPUB/TXT): /sach, /sach ds (danh sách), /sach 2',
+    },
+    run: async (ctx) => {
+      try {
+        const a = ctx.args.trim().toLowerCase()
+        if (a === 'ds' || a === 'list') return list()
+        const n = Number(a)
+        if (a && Number.isInteger(n) && n >= 1) {
+          const pick = books.phoneList()[n - 1]
+          return pick ? open(pick.handle) : list()
+        }
+        return open()
+      } catch (err) {
+        return { text: err instanceof Error ? err.message : 'Đã xảy ra lỗi.' }
+      }
+    },
+  })
+
+  tg.registerCallback('bk', async (data) => {
+    const [, action, h = '', i = '', pg = ''] = data.split(':')
+    const handle = Number(h)
+    const idx = Number(i)
+    try {
+      if (!Number.isInteger(handle)) return { text: 'Lệnh không hợp lệ.' }
+      if (action === 'o') return { ...open(handle), edit: true }
+      if (!Number.isInteger(idx) || idx < 0) return { text: 'Lệnh không hợp lệ.' }
+      if (action === 'p') return show(handle, idx, Number(pg) || 0, true)
+      if (action === 's') {
+        const b = books.phoneBook(handle)
+        if (!b) return { text: 'Không tìm thấy sách này.' }
+        const res = books.saveHardWords(b.row.id, idx, Number(pg) || 0)
+        return {
+          toast: res.saved ? `Đã lưu ${res.saved} từ vào sổ từ vựng` : 'Các từ này đã có trong sổ từ vựng',
+        }
+      }
+      if (action === 'f') {
+        const res = books.phoneFinish(handle, idx)
+        const next: TelegramButton[][] =
+          res.next !== null ? [[{ text: 'Chương tiếp ▶️', data: `bk:p:${handle}:${res.next}:0` }]] : []
+        if (res.tooFast)
+          return {
+            html: `⏱️ Bạn lướt hơi nhanh (${res.wpm} từ/phút) nên chương này chưa được tính. Hãy đọc lại từ trang đầu theo tốc độ của mình nhé.`,
+            buttons: [[{ text: '↩️ Đọc lại chương', data: `bk:p:${handle}:${idx}:0` }], ...next],
+            toast: 'Chưa được tính',
+          }
+        const done = res.book.chaptersDone === res.book.chapters
+        return {
+          html: [
+            `✅ <b>Xong chương ${idx + 1}</b> · ${res.wpm} từ/phút`,
+            res.reward ? `+${res.reward.xpGained} XP` : 'Chương này đã đọc trước đó, không cộng thêm XP.',
+            `Tiến độ: ${res.book.chaptersDone}/${res.book.chapters} chương${done ? ' – bạn đã đọc hết cả cuốn sách! 🎉' : ''}`,
+          ].join('\n'),
+          buttons: next,
+          toast: res.reward ? `+${res.reward.xpGained} XP` : 'Đã ghi nhận',
+        }
+      }
+      return { text: 'Lệnh không hợp lệ.' }
+    } catch (err) {
+      return { text: err instanceof Error ? err.message : 'Đã xảy ra lỗi.' }
+    }
+  })
+}

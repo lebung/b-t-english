@@ -423,7 +423,14 @@ function Chapter({ view }: { view: BookChapterView }) {
             ]}
           />
           {side === 'words' ? (
-            <HardWordsPanel words={view.hardWords} sourceRef={passageId} savedWords={savedWords} />
+            <HardWordsPanel
+              words={view.hardWords}
+              sourceRef={passageId}
+              savedWords={savedWords}
+              bookId={book.id}
+              idx={chapter.idx}
+              onSaved={saved.reload}
+            />
           ) : (
             <NotesPanel
               highlights={highlights}
