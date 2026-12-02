@@ -26,8 +26,8 @@
 
   | File                            | Kích thước       | SHA-256                                                            |
   | ------------------------------- | ---------------- | ------------------------------------------------------------------ |
-  | `BT-English-Setup-1.6.0.exe`    | 133 247 747 byte | `f2fc27aaedf56b72cb317759efb2358c47941f571e51c67aded6e8cbc6dcbced` |
-  | `BT-English-Portable-1.6.0.exe` | 116 542 291 byte | `1dd4d238aeebf39b51500dce83f0c67190f1669ecd74383ed82addedec01e8ff` |
+  | `BT-English-Setup-1.6.0.exe`    | 133 247 984 byte | `8fbcfabaaaccd2b23ade447ec9a05f4ac21c138d1b24726bf7d21bca5963fe73` |
+  | `BT-English-Portable-1.6.0.exe` | 116 539 230 byte | `87b19319964c3fa38bf39cde9439ecd4892490de9342c037f5bd5ef7adc98d9b` |
 
 ## [1.5.1] – 2026-11-09
 
