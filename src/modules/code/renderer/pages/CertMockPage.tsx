@@ -1,6 +1,7 @@
 // Timed mock exam like 1Z0-830: 50 questions spread over the topic areas, 120 minutes, move freely between
-// questions, flag some for review, submit (or the time runs out) – then the scored review.
-import { ArrowLeft, ArrowRight, Clock, Flag, Send } from 'lucide-react'
+// questions, flag some for review, submit (or the time runs out) – then the scored review. The exam in progress is
+// kept in localStorage, so closing the app (or a crash) does not lose it; the clock keeps running meanwhile.
+import { ArrowLeft, ArrowRight, Clock, Flag, History, Send } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Card, ConfirmDialog, cx } from '@/components/ui'
@@ -13,6 +14,37 @@ import { notifyCodeProgress } from '../components/CodeLevel'
 
 const fmt = (s: number) =>
   `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
+
+const RUN_KEY = 'lq.code.certMock.v1'
+
+interface SavedRun {
+  mock: CertMockView
+  answers: Record<string, number[]>
+  flags: string[]
+  i: number
+  /** Date.now() when the exam started. */
+  started: number
+}
+
+function loadRun(): SavedRun | null {
+  try {
+    const raw = localStorage.getItem(RUN_KEY)
+    if (!raw) return null
+    const r = JSON.parse(raw) as SavedRun
+    return r?.mock?.mockId && Array.isArray(r.mock.questions) && typeof r.started === 'number' ? r : null
+  } catch {
+    return null
+  }
+}
+
+function saveRun(r: SavedRun | null) {
+  try {
+    if (r) localStorage.setItem(RUN_KEY, JSON.stringify(r))
+    else localStorage.removeItem(RUN_KEY)
+  } catch {
+    // storage full or disabled: the exam still works, only resuming after a restart does not
+  }
+}
 
 export default function CertMockPage() {
   const L = useL()
@@ -28,12 +60,15 @@ export default function CertMockPage() {
   const [err, setErr] = useState<string | null>(null)
   const started = useRef(0)
   const submitted = useRef(false)
+  const [saved, setSaved] = useState<SavedRun | null>(() => loadRun())
 
   const start = async () => {
     setBusy(true)
     setErr(null)
     try {
       const m = await api('code:certMock')
+      saveRun(null)
+      setSaved(null)
       setMock(m)
       setAnswers({})
       setFlags(new Set())
@@ -48,6 +83,22 @@ export default function CertMockPage() {
     }
   }
 
+  const resume = (r: SavedRun) => {
+    started.current = r.started
+    submitted.current = false
+    setAnswers(r.answers ?? {})
+    setFlags(new Set(r.flags ?? []))
+    setI(Math.min(Math.max(0, r.i ?? 0), r.mock.questions.length - 1))
+    setLeft(Math.max(0, r.mock.minutes * 60 - Math.floor((Date.now() - r.started) / 1000)))
+    setSaved(null)
+    setMock(r.mock)
+  }
+
+  // keep the exam in progress, so it survives closing the app
+  useEffect(() => {
+    if (mock && !submitted.current) saveRun({ mock, answers, flags: [...flags], i, started: started.current })
+  }, [mock, answers, flags, i])
+
   const submit = useCallback(async () => {
     if (!mock || submitted.current) return
     submitted.current = true
@@ -59,6 +110,7 @@ export default function CertMockPage() {
         answers,
         seconds: Math.round((Date.now() - started.current) / 1000),
       })
+      saveRun(null)
       if (res.xp > 0) {
         pushReward({ xpGained: res.xp, levelUp: null, questsCompleted: [], achievementsUnlocked: [] })
         notifyCodeProgress()
@@ -120,6 +172,47 @@ export default function CertMockPage() {
             </li>
             <li>{L('When the time is up, the exam is handed in automatically.', 'Hết giờ, bài tự động được nộp.')}</li>
           </ul>
+          {saved && (
+            <div
+              className="flex flex-wrap items-center gap-3 rounded-xl border border-warning/40 bg-warning/5 p-3"
+              data-testid="cert-mock-saved"
+            >
+              <History className="size-5 shrink-0 text-warning" />
+              <div className="min-w-0 flex-1 text-sm">
+                <div className="font-semibold">{L('An exam in progress', 'Có bài thi đang làm dở')}</div>
+                <div className="text-xs text-muted">
+                  {(() => {
+                    const rest = Math.max(0, saved.mock.minutes * 60 - Math.floor((Date.now() - saved.started) / 1000))
+                    const answered = saved.mock.questions.filter(
+                      (x) => (saved.answers[x.id]?.length ?? 0) === x.choose,
+                    ).length
+                    return rest > 0
+                      ? L(
+                          `${answered}/${saved.mock.questions.length} answered, ${Math.ceil(rest / 60)} minutes left.`,
+                          `Đã trả lời ${answered}/${saved.mock.questions.length} câu, còn ${Math.ceil(rest / 60)} phút.`,
+                        )
+                      : L(
+                          `${answered}/${saved.mock.questions.length} answered; the time is up, so it will be handed in.`,
+                          `Đã trả lời ${answered}/${saved.mock.questions.length} câu; đã hết giờ nên bài sẽ được nộp.`,
+                        )
+                  })()}
+                </div>
+              </div>
+              <Button size="sm" variant="primary" onClick={() => resume(saved)} data-testid="cert-mock-resume">
+                {L('Continue', 'Làm tiếp')}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  saveRun(null)
+                  setSaved(null)
+                }}
+              >
+                {L('Discard', 'Bỏ bài này')}
+              </Button>
+            </div>
+          )}
           <Button variant="primary" loading={busy} onClick={() => void start()} data-testid="cert-mock-begin">
             {L('Start the exam', 'Bắt đầu làm bài')}
           </Button>

@@ -79,6 +79,15 @@ test('Java OCP: read a lesson, check a practice question, hand in a mock exam', 
   await page.getByTestId('cert-option-0').click()
   await page.getByTestId('cert-flag').click()
   await page.getByTestId('cert-mock-next').click()
+  // closing the app mid-exam keeps it: after a reload it can be continued with its answers and flags
+  await page.reload()
+  await expect(page.getByTestId('cert-mock-saved')).toContainText(/\/50/)
+  await page.getByTestId('cert-mock-resume').click()
+  await expect(page.getByTestId('cert-timer')).toBeVisible()
+  // back on question 2, and question 1 still flagged
+  await expect(page.getByTestId('cert-question')).toContainText(/(Câu|Question) 2\/50/)
+  await page.getByTestId('cert-navigator').getByRole('button').first().click()
+  await expect(page.getByTestId('cert-flag')).toHaveText(/Đã đánh dấu|Flagged/)
   await page.getByTestId('cert-mock-submit').click()
   await page
     .getByRole('dialog')
