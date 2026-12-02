@@ -52,12 +52,7 @@ export function formatClock(totalSeconds: number): string {
   return `${m}:${String(s % 60).padStart(2, '0')}`
 }
 
-export function splitParagraphs(body: string): string[] {
-  return body
-    .split(/\n\s*\n|\r?\n/)
-    .map((p) => p.trim())
-    .filter(Boolean)
-}
+export { splitParagraphs } from '../../contract'
 
 /** Tiny SVG sparkline for a numeric series. */
 export function Sparkline({

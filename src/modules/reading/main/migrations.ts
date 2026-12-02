@@ -38,7 +38,14 @@ ALTER TABLE reading_book_chapters ADD COLUMN quiz_correct INTEGER;
 ALTER TABLE reading_book_chapters ADD COLUMN quiz_total INTEGER;
 `
 
+// Where the learner stopped inside a chapter: index of the paragraph (as the reader splits the text), null = start.
+// Shared by the app and the phone (/sach), so either one continues where the other stopped.
+const V3 = `
+ALTER TABLE reading_book_chapters ADD COLUMN position INTEGER;
+`
+
 export const READING_MIGRATIONS: Migration[] = [
   { version: 1, name: 'imported books', sql: V1 },
   { version: 2, name: 'book chapter quizzes', sql: V2 },
+  { version: 3, name: 'reading position in chapters', sql: V3 },
 ]

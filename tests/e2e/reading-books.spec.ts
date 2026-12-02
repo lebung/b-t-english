@@ -1,6 +1,7 @@
-// Phases 7–10 (reading): import a book from this PC through the real UI, read a chapter with the timer, finish it for
+// Phases 7–11 (reading): import a book from this PC through the real UI, read a chapter with the timer, finish it for
 // XP, see its hard words, answer the AI quiz on it, go on to the next chapter and listen to it paragraph by paragraph
-// (read-along), see the progress in the table of contents and the reading stats, and delete the book again.
+// (read-along), come back to the paragraph where you stopped, see the progress in the table of contents and the
+// reading stats with the streak, and delete the book again.
 import { expect, test } from '@playwright/test'
 import { dismissRewards, expectNoSeriousErrors, launchApp, type LaunchedApp } from './fixtures'
 
@@ -151,6 +152,23 @@ test('your books: import a .txt book, read a chapter for XP, continue, delete', 
   await expect(now).toHaveAttribute('data-para', '1')
   await listen.click()
 
+  // phase 11: the place in the chapter is remembered; coming back offers to continue there
+  const bookId = await page.evaluate(() => decodeURIComponent(location.hash.split('/')[3] ?? ''))
+  const saved = await page.evaluate(
+    (id) => window.lq.invoke('reading:saveChapterPosition', { id, idx: 1, para: 1 }),
+    bookId,
+  )
+  expect(saved.ok, JSON.stringify(saved)).toBe(true)
+  await page.getByTestId('chapter-prev').click()
+  await expect(page.getByTestId('chapter-title')).toHaveText('CHAPTER I')
+  await expect(page.getByTestId('chapter-resume-bar')).toHaveCount(0)
+  await page.getByTestId('chapter-next').click()
+  await expect(page.getByTestId('chapter-title')).toHaveText('CHAPTER II')
+  await expect(page.getByTestId('chapter-resume-bar')).toContainText('2/2')
+  await page.screenshot({ path: 'test-results/e2e-artifacts/reading-book-resume.png' })
+  await page.getByTestId('chapter-resume').click()
+  await expect(page.getByTestId('chapter-resume-bar')).toHaveCount(0)
+
   // the contents show chapter 1 as read and continue with chapter 2
   await page
     .getByRole('button', { name: /Mục lục|Contents/ })
@@ -171,6 +189,13 @@ test('your books: import a .txt book, read a chapter for XP, continue, delete', 
   await expect(page.getByTestId('book-stats-chapters')).toContainText('1')
   await expect(page.getByTestId('book-stats-finished')).toContainText('0/1')
   await expect(page.getByTestId('book-stats-speed')).toContainText('wpm')
+  // phase 11: a chapter read today starts the reading streak; today's bar is filled
+  await expect(page.getByTestId('book-stats-streak')).toContainText('1')
+  await expect(page.getByTestId('book-stats-days').locator('[data-words]').last()).not.toHaveAttribute(
+    'data-words',
+    '0',
+  )
+  await page.getByTestId('book-stats').screenshot({ path: 'test-results/e2e-artifacts/reading-book-stats.png' })
   await card.getByRole('button', { name: /Xóa sách|Delete book/ }).click()
   await page
     .getByRole('dialog')

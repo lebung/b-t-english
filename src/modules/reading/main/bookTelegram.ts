@@ -1,11 +1,12 @@
 // Reading your own books on the phone: /sach continues the book you read last, a phone-sized page at a time with
 // the page's hard words and their meanings; buttons turn pages, save the hard words, and finish the chapter (it
 // counts like in the app: XP and progress the first time, timed from when its first page was opened).
-// "/sach ds" lists the books, "/sach 2" opens the second one of that list.
+// "/sach ds" lists the books, "/sach 2" opens the second one of that list, "/sach tk" shows the reading stats.
+// A chapter continues at the page where the learner stopped (in the app or on the phone).
 import type { Kernel } from '../../../main/kernel'
 import { escapeHtml } from '../../../main/kernel/telegram/format'
 import type { TelegramButton, TelegramReply } from '../../../main/kernel/telegram/port'
-import type { BookPhonePage } from '../contract'
+import type { BookPhonePage, BookStats } from '../contract'
 import type { BookService } from './bookService'
 
 export function pageHtml(p: BookPhonePage): string {
@@ -31,6 +32,38 @@ export function pageButtons(p: BookPhonePage): TelegramButton[][] {
   const rows = [nav]
   if (p.hardWords.length) rows.push([{ text: '💾 Lưu từ khó', data: `bk:s:${at}:${p.page}` }])
   return rows
+}
+
+const BARS = '▁▂▃▄▅▆▇█'
+
+/** Words per day as a one-line bar chart (an empty day is the lowest bar). */
+export function sparkline(values: number[]): string {
+  const max = Math.max(0, ...values)
+  return values
+    .map((v) => (max === 0 || v === 0 ? BARS[0] : BARS[Math.min(7, 1 + Math.floor((v / max) * 6.999))]))
+    .join('')
+}
+
+export function statsHtml(s: BookStats): string {
+  if (!s.chaptersRead)
+    return '📊 Bạn chưa đọc xong chương sách nào. Gõ /sach để đọc tiếp, rồi bấm "✅ Xong chương" ở trang cuối.'
+  const week = s.days.slice(-7)
+  const weekWords = week.reduce((a, d) => a + d.words, 0)
+  const weekChapters = week.reduce((a, d) => a + d.chapters, 0)
+  const num = (n: number) => n.toLocaleString('vi-VN')
+  const time = s.minutes >= 60 ? `${Math.floor(s.minutes / 60)} giờ ${s.minutes % 60} phút` : `${s.minutes} phút`
+  return [
+    '📊 <b>Thống kê đọc sách</b>',
+    `• Đã đọc: <b>${num(s.chaptersRead)}</b> chương · <b>${num(s.wordsRead)}</b> từ · xong ${s.booksFinished}/${s.books} cuốn`,
+    `• 7 ngày qua: ${weekChapters} chương · ${num(weekWords)} từ`,
+    `• Thời gian đọc: ${time}${s.averageWpm !== null ? ` · tốc độ TB ${s.averageWpm} từ/phút` : ''}`,
+    ...(s.quizTotal ? [`• Câu hỏi hiểu bài: đúng ${Math.round((s.quizCorrect / s.quizTotal) * 100)}%`] : []),
+    s.streak
+      ? `• Chuỗi ngày đọc: 🔥 <b>${s.streak}</b> ngày${s.readToday ? '' : ' (đọc 1 chương hôm nay để giữ chuỗi)'}`
+      : '• Chuỗi ngày đọc: chưa có – đọc xong 1 chương hôm nay để bắt đầu',
+    '',
+    `14 ngày: <code>${sparkline(s.days.map((d) => d.words))}</code>`,
+  ].join('\n')
 }
 
 export function registerBookTelegram(kernel: Kernel, books: BookService): void {
@@ -62,20 +95,27 @@ export function registerBookTelegram(kernel: Kernel, books: BookService): void {
   const open = (handle?: number): TelegramReply => {
     const b = books.phoneBook(handle)
     if (!b) return list()
-    const idx = Math.min(Number(b.row.last_chapter), Number(b.row.chapters) - 1)
-    return show(b.handle, Math.max(0, idx), 0, false)
+    const idx = Math.max(0, Math.min(Number(b.row.last_chapter), Number(b.row.chapters) - 1))
+    return show(b.handle, idx, books.phoneResumePage(b.handle, idx), false)
   }
 
   tg.registerCommand({
     name: 'sach',
     description: {
-      en: 'Read your own book (EPUB/TXT): /sach, /sach ds (list), /sach 2',
-      vi: 'Đọc tiếp sách của bạn (EPUB/TXT): /sach, /sach ds (danh sách), /sach 2',
+      en: 'Read your own book (EPUB/TXT): /sach, /sach ds (list), /sach 2, /sach tk (stats)',
+      vi: 'Đọc tiếp sách của bạn (EPUB/TXT): /sach, /sach ds (danh sách), /sach 2, /sach tk (thống kê)',
     },
     run: async (ctx) => {
       try {
         const a = ctx.args.trim().toLowerCase()
         if (a === 'ds' || a === 'list') return list()
+        if (a === 'tk' || a === 'stats') {
+          const last = books.phoneBook()
+          return {
+            html: statsHtml(books.stats()),
+            buttons: last ? [[{ text: '📖 Đọc tiếp', data: `bk:o:${last.handle}` }]] : undefined,
+          }
+        }
         const n = Number(a)
         if (a && Number.isInteger(n) && n >= 1) {
           const pick = books.phoneList()[n - 1]

@@ -110,6 +110,11 @@ export interface BookStats {
   wordsThisWeek: number
   quizCorrect: number
   quizTotal: number
+  /** The last 14 local days, oldest first: words and chapters of counted chapters finished that day. */
+  days: { date: string; words: number; chapters: number }[]
+  /** Days in a row (up to today, or up to yesterday while today has no chapter yet) with a counted chapter. */
+  streak: number
+  readToday: boolean
 }
 
 export interface BookSummary {
@@ -141,6 +146,8 @@ export interface BookChapterInfo {
   /** Latest result of the chapter's comprehension quiz, null before the first try. */
   quizCorrect: number | null
   quizTotal: number | null
+  /** Paragraph where the learner stopped reading (app or phone); null = from the start. */
+  position: number | null
 }
 
 /** A word of a chapter above the learner's reading level (from the CEFR word pack, offline). */
@@ -215,6 +222,17 @@ export interface BookPhonePage {
   hardWords: BookWord[]
 }
 
+/**
+ * Paragraphs of a text as the reader shows them (blank lines and single line breaks both separate paragraphs).
+ * Shared by the app reader and the main process, so a remembered paragraph index means the same in both.
+ */
+export function splitParagraphs(body: string): string[] {
+  return body
+    .split(/\n\s*\n|\r?\n/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+}
+
 /** Passage id used for highlights inside a book chapter. */
 export const bookPassageId = (bookId: string, idx: number) => `book:${bookId}:${idx}`
 
@@ -278,6 +296,10 @@ export const readingContract = {
 
   'reading:books': channel<BookSummary[]>()(NoInput),
   'reading:bookStats': channel<BookStats>()(NoInput),
+  /** Remembers the paragraph being read (sent while scrolling, a few seconds apart). */
+  'reading:saveChapterPosition': channel<{ ok: true }>()(
+    z.object({ id: BookId, idx: ChapterIdx, para: z.number().int().min(0).max(100_000) }),
+  ),
   /** An EPUB or .txt file picked in the renderer, base64 (the file itself may be up to 30 MB). */
   'reading:importBook': channel<BookSummary>()(
     z.object({ name: z.string().trim().min(1).max(260), base64: z.string().min(1).max(41_000_000) }),

@@ -1,5 +1,6 @@
 // The learner's own books: import (EPUB / .txt → plain text chapters), table of contents, chapter reading with
 // per-chapter progress. Finishing a chapter the first time is a normal reading activity (XP, streak, quests).
+import { addDays, localDateKey } from '@core/dates'
 import { cleanInline, readingWpm, textMetrics } from '@core/text'
 import type { Cefr, Question } from '@shared/content'
 import type { SkillLevel } from '@shared/types'
@@ -18,7 +19,7 @@ import {
   type BookView,
   type ReadingHighlight,
 } from '../contract'
-import { pagesOf, parseBook } from './books'
+import { pageOfParagraph, pagesOf, paragraphOfPage, parseBook, readerParagraphs } from './books'
 import { hardWords } from './bookWords'
 import { chapterQuizPrompt, ChapterQuizSchema } from './prompts'
 import { slugify } from './lib'
@@ -46,9 +47,10 @@ interface ChapterRow {
   wpm: number | null
   quiz_correct: number | null
   quiz_total: number | null
+  position: number | null
 }
 
-const CHAPTER_COLS = 'idx, title, words, completed_at, wpm, quiz_correct, quiz_total'
+const CHAPTER_COLS = 'idx, title, words, completed_at, wpm, quiz_correct, quiz_total, position'
 
 /** Books kept on this PC at most (each can be a few MB of text in the database). */
 export const MAX_BOOKS = 40
@@ -63,6 +65,7 @@ const toChapter = (r: ChapterRow): BookChapterInfo => ({
   wpm: r.wpm === null ? null : Number(r.wpm),
   quizCorrect: r.quiz_correct === null ? null : Number(r.quiz_correct),
   quizTotal: r.quiz_total === null ? null : Number(r.quiz_total),
+  position: r.position === null || r.position === undefined ? null : Number(r.position),
 })
 
 export class BookService {
@@ -139,6 +142,25 @@ export class BookService {
        FROM reading_book_chapters WHERE quiz_total IS NOT NULL`,
     )
     const seconds = n(read?.seconds)
+    // per local day (completed_at is UTC): the last 14 days for the chart, all days for the streak
+    const perDay = new Map<string, { words: number; chapters: number }>()
+    for (const r of this.k.db.all<{ completed_at: string; words: number }>(
+      'SELECT completed_at, words FROM reading_book_chapters WHERE completed_at IS NOT NULL',
+    )) {
+      const key = localDateKey(new Date(r.completed_at))
+      const d = perDay.get(key) ?? { words: 0, chapters: 0 }
+      d.words += n(r.words)
+      d.chapters += 1
+      perDay.set(key, d)
+    }
+    const today = localDateKey(this.k.now())
+    const days = Array.from({ length: 14 }, (_, i) => {
+      const date = addDays(today, i - 13)
+      return { date, ...(perDay.get(date) ?? { words: 0, chapters: 0 }) }
+    })
+    const readToday = perDay.has(today)
+    let streak = 0
+    for (let d = readToday ? today : addDays(today, -1); perDay.has(d); d = addDays(d, -1)) streak++
     return {
       books: n(books?.books),
       booksFinished: n(books?.finished),
@@ -150,7 +172,38 @@ export class BookService {
       wordsThisWeek: n(week?.words),
       quizCorrect: n(quiz?.correct),
       quizTotal: n(quiz?.total),
+      days,
+      streak,
+      readToday,
     }
+  }
+
+  /** Remembers the paragraph being read in the app (clamped to the chapter). */
+  savePosition(id: string, idx: number, para: number): { ok: true } {
+    const c = this.k.db.get<{ body: string }>('SELECT body FROM reading_book_chapters WHERE book_id = ? AND idx = ?', [
+      id,
+      idx,
+    ])
+    if (!c) throw new UserError('not_found', 'Không tìm thấy chương này.')
+    const last = Math.max(0, readerParagraphs(c.body).length - 1)
+    this.k.db.run('UPDATE reading_book_chapters SET position = ? WHERE book_id = ? AND idx = ?', [
+      Math.min(para, last) || null,
+      id,
+      idx,
+    ])
+    return { ok: true }
+  }
+
+  /** The phone page to continue a chapter with: where the learner stopped (app or phone), else the first. */
+  phoneResumePage(handle: number, idx: number): number {
+    const b = this.phoneBook(handle)
+    const c = b
+      ? this.k.db.get<{ body: string; position: number | null }>(
+          'SELECT body, position FROM reading_book_chapters WHERE book_id = ? AND idx = ?',
+          [b.row.id, idx],
+        )
+      : undefined
+    return c && c.position ? pageOfParagraph(c.body, Number(c.position)) : 0
   }
 
   import(name: string, base64: string): BookSummary {
@@ -277,6 +330,8 @@ export class BookService {
         idx,
       ])
     }
+    if (!tooFast)
+      this.k.db.run('UPDATE reading_book_chapters SET position = NULL WHERE book_id = ? AND idx = ?', [id, idx])
     this.k.db.run('UPDATE reading_books SET last_chapter = ?, last_opened_at = ? WHERE id = ?', [
       next ?? idx,
       nowIso,
@@ -369,6 +424,11 @@ export class BookService {
     if (at === 0 || !this.phoneStarts.has(key)) this.phoneStarts.set(key, this.k.now().getTime())
     const nowIso = this.k.now().toISOString()
     this.k.db.run('UPDATE reading_books SET last_chapter = ?, last_opened_at = ? WHERE id = ?', [idx, nowIso, b.row.id])
+    this.k.db.run('UPDATE reading_book_chapters SET position = ? WHERE book_id = ? AND idx = ?', [
+      paragraphOfPage(c.body, at) || null,
+      b.row.id,
+      idx,
+    ])
     const paragraphs = pages[at] ?? []
     return {
       book: this.summarize({ ...b.row, last_chapter: idx, last_opened_at: nowIso }),

@@ -2,10 +2,12 @@
 // save it, select text to highlight or have it explained, listen to a paragraph), a timer for reading speed, and
 // "chapter finished" → progress, XP the first time, on to the next chapter. "Listen to the chapter" reads it aloud
 // paragraph by paragraph and highlights the paragraph being read, so the learner can read along (and pause/resume).
+// The paragraph at the top of the screen is remembered, so the chapter (here or on the phone) continues there.
 import { motion } from 'framer-motion'
 import {
   ArrowLeft,
   ArrowRight,
+  Bookmark,
   CheckCircle2,
   Clock,
   Flag,
@@ -38,6 +40,7 @@ import { READER_THEMES, ReaderSettingsBar, useReaderPrefs } from '../components/
 import { HIGHLIGHT_CLASS, SelectionMenu, type TextSelection } from '../components/SelectionMenu'
 import { formatClock, splitParagraphs } from '../components/shared'
 import { segmentByHighlights } from '../lib/highlights'
+import { useChapterPosition } from '../lib/chapterPosition'
 import { READ_ALONG_RATES, useReadAlong } from '../lib/readAlong'
 
 export default function BookChapterPage() {
@@ -105,6 +108,15 @@ function Chapter({ view }: { view: BookChapterView }) {
   const [elapsed, setElapsed] = useState(0)
   const [paused, setPaused] = useState(false)
   const [result, setResult] = useState<BookChapterResult | null>(null)
+  const position = useChapterPosition(book.id, chapter.idx, chapter.position, !result)
+  const [resumeAt, setResumeAt] = useState<number | null>(() =>
+    chapter.position && chapter.position > 0 && chapter.position < paragraphs.length ? chapter.position : null,
+  )
+  const resume = () => {
+    if (resumeAt === null) return
+    document.getElementById(`para-${resumeAt}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setResumeAt(null)
+  }
   useEffect(() => {
     if (paused || result) return
     const t = window.setInterval(() => {
@@ -187,6 +199,7 @@ function Chapter({ view }: { view: BookChapterView }) {
     api('reading:completeChapter', { id: book.id, idx: chapter.idx, seconds: Math.max(1, elapsed) }),
   )
   const finish = async () => {
+    position.discard()
     const res = await complete.run()
     if (!res) return
     setResult(res)
@@ -328,6 +341,26 @@ function Chapter({ view }: { view: BookChapterView }) {
                   </span>
                 )}
               </div>
+              {resumeAt !== null && (
+                <div
+                  className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-accent/30 bg-accent/5 px-3 py-2 text-sm"
+                  data-testid="chapter-resume-bar"
+                >
+                  <Bookmark className="size-4 shrink-0 text-accent" />
+                  <span className="min-w-0 flex-1 text-muted">
+                    {L(
+                      `Last time you stopped at paragraph ${resumeAt + 1} of ${paragraphs.length}.`,
+                      `Lần trước bạn dừng ở đoạn ${resumeAt + 1}/${paragraphs.length}.`,
+                    )}
+                  </span>
+                  <Button size="sm" variant="primary" onClick={resume} data-testid="chapter-resume">
+                    {L('Continue from there', 'Đọc tiếp từ đó')}
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setResumeAt(null)}>
+                    {L('From the start', 'Đọc từ đầu')}
+                  </Button>
+                </div>
+              )}
             </header>
 
             <article

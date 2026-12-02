@@ -1,6 +1,6 @@
 // "Your books" on the reading library: import an EPUB or .txt book from this PC, continue where you stopped, and
 // see how much you have read (chapters, words, time, speed – all books together).
-import { BookCheck, BookText, BookUp, Clock, Gauge, Layers, Trash2, type LucideIcon } from 'lucide-react'
+import { BookCheck, BookText, BookUp, Clock, Flame, Gauge, Layers, Trash2, type LucideIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Badge, Button, Card, CefrBadge, ConfirmDialog, IconButton, ProgressBar, Section } from '@/components/ui'
@@ -176,7 +176,11 @@ function BookStatsStrip({ stats }: { stats: BookStats }) {
   const L = useL()
   const fmt = useFormat()
   const hours = Math.floor(stats.minutes / 60)
-  const time = hours > 0 ? `${hours} h ${stats.minutes % 60} min` : `${stats.minutes} min`
+  const mins = stats.minutes % 60
+  const time =
+    hours > 0
+      ? L(`${hours} h ${mins} min`, `${hours} giờ ${mins} phút`)
+      : L(`${stats.minutes} min`, `${stats.minutes} phút`)
   const tiles: { icon: LucideIcon; label: string; value: string; sub?: string; testid: string }[] = [
     {
       icon: Layers,
@@ -220,17 +224,76 @@ function BookStatsStrip({ stats }: { stats: BookStats }) {
     },
   ]
   return (
-    <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" data-testid="book-stats">
-      {tiles.map((t) => (
-        <div key={t.testid} className="rounded-xl border border-line bg-surface-2 px-3 py-2" data-testid={t.testid}>
-          <div className="flex items-center gap-1.5 text-xs text-muted">
-            <t.icon className="size-3.5" />
-            {t.label}
+    <div className="mb-3 space-y-2" data-testid="book-stats">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        {tiles.map((t) => (
+          <div key={t.testid} className="rounded-xl border border-line bg-surface-2 px-3 py-2" data-testid={t.testid}>
+            <div className="flex items-center gap-1.5 text-xs text-muted">
+              <t.icon className="size-3.5" />
+              {t.label}
+            </div>
+            <div className="mt-0.5 font-display text-lg font-semibold tabular-nums">{t.value}</div>
+            {t.sub && <div className="text-[11px] text-faint">{t.sub}</div>}
           </div>
-          <div className="mt-0.5 font-display text-lg font-semibold tabular-nums">{t.value}</div>
-          {t.sub && <div className="text-[11px] text-faint">{t.sub}</div>}
+        ))}
+      </div>
+      <ReadingDays stats={stats} />
+    </div>
+  )
+}
+
+/** The last 14 days as small bars (words of the chapters finished each day) and the reading streak. */
+function ReadingDays({ stats }: { stats: BookStats }) {
+  const L = useL()
+  const fmt = useFormat()
+  const max = Math.max(1, ...stats.days.map((d) => d.words))
+  return (
+    <div className="flex flex-wrap items-end gap-x-6 gap-y-2 rounded-xl border border-line bg-surface-2 px-3 py-2">
+      <div className="min-w-36" data-testid="book-stats-streak">
+        <div className="flex items-center gap-1.5 text-xs text-muted">
+          <Flame className={stats.readToday ? 'size-3.5 text-warning' : 'size-3.5 text-faint'} />
+          {L('Reading streak', 'Chuỗi ngày đọc')}
         </div>
-      ))}
+        <div className="mt-0.5 font-display text-lg font-semibold tabular-nums">
+          {L(`${stats.streak} ${stats.streak === 1 ? 'day' : 'days'}`, `${stats.streak} ngày`)}
+        </div>
+        <div className="text-[11px] text-faint">
+          {stats.readToday
+            ? L('You read today. Nice!', 'Hôm nay bạn đã đọc. Tốt lắm!')
+            : stats.streak > 0
+              ? L('Finish a chapter today to keep it.', 'Đọc xong 1 chương hôm nay để giữ chuỗi.')
+              : L('Finish a chapter to start one.', 'Đọc xong 1 chương để bắt đầu chuỗi.')}
+        </div>
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="mb-1 text-xs text-muted">{L('Last 14 days', '14 ngày qua')}</div>
+        <div
+          className="flex h-12 items-end gap-1"
+          role="img"
+          aria-label={L('Words read per day in the last 14 days', 'Số từ đọc mỗi ngày trong 14 ngày qua')}
+          data-testid="book-stats-days"
+        >
+          {stats.days.map((d, i) => (
+            <div
+              key={d.date}
+              title={`${fmt.date(d.date, { weekday: 'short', day: 'numeric', month: 'short' })}: ${fmt.number(d.words)} ${L('words', 'từ')}`}
+              className="flex h-full min-w-0 flex-1 items-end"
+            >
+              <div
+                className={
+                  d.words > 0
+                    ? i === stats.days.length - 1
+                      ? 'w-full rounded-sm bg-accent'
+                      : 'w-full rounded-sm bg-accent/60'
+                    : 'w-full rounded-sm bg-surface-3'
+                }
+                style={{ height: d.words > 0 ? `${Math.max(12, (d.words / max) * 100)}%` : '3px' }}
+                data-words={d.words}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }

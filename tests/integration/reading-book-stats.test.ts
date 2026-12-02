@@ -15,7 +15,9 @@ describe('reading – book stats', () => {
   it('starts empty, then counts honest reads only, by week, with speed and finished books', async () => {
     const clock = { now: new Date(2026, 11, 2, 9, 0, 0) }
     const { call } = await makeApp({ now: () => clock.now })
-    expect(await call<BookStats>('reading:bookStats')).toEqual({
+    const empty = await call<BookStats>('reading:bookStats')
+    expect(empty.days.map((d) => d.words)).toEqual(Array(14).fill(0))
+    expect(empty).toMatchObject({
       books: 0,
       booksFinished: 0,
       chaptersRead: 0,
@@ -26,6 +28,8 @@ describe('reading – book stats', () => {
       wordsThisWeek: 0,
       quizCorrect: 0,
       quizTotal: 0,
+      streak: 0,
+      readToday: false,
     })
 
     const a = await call<BookSummary>('reading:importBook', { name: 'a.epub', base64: book('Short One', 2) })

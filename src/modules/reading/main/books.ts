@@ -7,6 +7,7 @@
 import { inflateRawSync } from 'node:zlib'
 import { countWords } from '@core/text'
 import { UserError } from '../../../main/kernel/errors'
+import { splitParagraphs } from '../contract'
 
 export const BOOK_LIMITS = {
   /** Size of the imported file. */
@@ -329,6 +330,50 @@ export function splitLongParagraph(p: string, maxChars: number = BOOK_LIMITS.par
 }
 
 /** Pages of a chapter for a phone screen (Telegram): paragraphs packed up to `max` characters per page. */
+/** Paragraphs exactly as the reader in the app splits a chapter. */
+export const readerParagraphs = splitParagraphs
+
+/** Where each piece starts in the text (pieces in order; a piece not found keeps the previous position). */
+function startsOf(body: string, pieces: string[]): number[] {
+  let at = 0
+  return pieces.map((p) => {
+    const i = p ? body.indexOf(p, at) : -1
+    if (i < 0) return at
+    at = i + p.length
+    return i
+  })
+}
+
+/** The reader paragraph a phone page starts with. */
+export function paragraphOfPage(body: string, page: number, max = 1400): number {
+  const pages = pagesOf(body, max)
+  const p = Math.min(Math.max(0, Math.trunc(page) || 0), pages.length - 1)
+  const pageStart =
+    startsOf(
+      body,
+      pages.map((x) => x[0] ?? ''),
+    )[p] ?? 0
+  const paraStarts = startsOf(body, readerParagraphs(body))
+  let n = 0
+  for (let i = 0; i < paraStarts.length; i++) if ((paraStarts[i] ?? 0) <= pageStart) n = i
+  return n
+}
+
+/** The phone page that shows a reader paragraph. */
+export function pageOfParagraph(body: string, para: number, max = 1400): number {
+  const paras = readerParagraphs(body)
+  if (!paras.length) return 0
+  const p = Math.min(Math.max(0, Math.trunc(para) || 0), paras.length - 1)
+  const target = startsOf(body, paras)[p] ?? 0
+  const pageStarts = startsOf(
+    body,
+    pagesOf(body, max).map((x) => x[0] ?? ''),
+  )
+  let n = 0
+  for (let i = 0; i < pageStarts.length; i++) if ((pageStarts[i] ?? 0) <= target) n = i
+  return n
+}
+
 export function pagesOf(body: string, max = 1400): string[][] {
   const pages: string[][] = []
   let cur: string[] = []

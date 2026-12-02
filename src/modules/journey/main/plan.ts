@@ -325,6 +325,24 @@ export class PlanService {
          WHERE action NOT IN ('word_saved', 'review_done', 'assessment_done') ORDER BY id DESC LIMIT 20`,
       ),
     )
+    // The learner's own book opened last (reading module; the table is absent when that module is not loaded).
+    // Opening a chapter is not an activity, so a book read more recently than the last activity comes first.
+    const book = safe(() =>
+      this.k.db.all<{ id: string; title: string; idx: number; chapter: string; at: string }>(
+        `SELECT b.id, b.title, b.last_chapter AS idx, c.title AS chapter, b.last_opened_at AS at
+         FROM reading_books b JOIN reading_book_chapters c ON c.book_id = b.id AND c.idx = b.last_chapter
+         WHERE b.last_opened_at IS NOT NULL ORDER BY b.last_opened_at DESC LIMIT 1`,
+      ),
+    )[0]
+    const bookItem = (): ContinueItem | null =>
+      book
+        ? {
+            module: 'reading',
+            title: `${book.title} – ${book.chapter}`.slice(0, 200),
+            route: `/reading/book/${encodeURIComponent(book.id)}/${Number(book.idx)}`,
+            at: book.at,
+          }
+        : null
     // Content modules need a ref that still exists; open-ended modules resume at their home page.
     const withRef: Record<string, (ref: string) => boolean> = {
       reading: (ref) => c.reading().some((x) => x.id === ref),
@@ -334,6 +352,8 @@ export class PlanService {
     }
     for (const r of rows) {
       const at = r.created_at
+      if (book && book.at >= at) return bookItem()
+      if (r.module === 'reading' && r.ref.startsWith('book:')) continue
       if (r.module === 'journey') {
         if (r.ref.startsWith('plan:')) continue
         const lessonId = r.ref.startsWith('course:') ? r.ref.slice(7) : null
@@ -345,7 +365,7 @@ export class PlanService {
       if (check?.(r.ref))
         return { module: r.module, title: r.title || r.module, route: routeForPlanItem(r.module, r.ref), at }
     }
-    return null
+    return bookItem()
   }
 
   dashboard(lastAssessment: DashboardData['lastAssessment']): DashboardData {

@@ -2,6 +2,21 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.21.0] – 2026-12-02
+
+### Đọc sách: nhớ chỗ đọc dở, chuỗi ngày đọc và biểu đồ 14 ngày
+
+- **Nhớ chỗ đọc dở trong chương:** app ghi nhớ đoạn bạn đang đọc khi cuộn trang. Lần sau mở lại chương, một thanh nhỏ báo "Lần trước bạn dừng ở đoạn N/M" với nút "Đọc tiếp từ đó" (hoặc "Đọc từ đầu").
+  - Vị trí được dùng chung với điện thoại: `/sach` trên Telegram mở đúng trang có đoạn bạn dừng trong app, và lật trang trên điện thoại cũng cập nhật vị trí cho app.
+  - Đọc xong chương (được tính) thì vị trí được xóa, lần sau đọc lại từ đầu.
+- **"Tiếp tục từ lần trước" ở trang Tổng quan nay gồm cả sách của bạn:** nếu lần gần nhất bạn đọc sách, thẻ này mở thẳng chương đang đọc. Trước đây thẻ bỏ qua sách và chỉ đưa về bài học khác.
+- **Chuỗi ngày đọc và biểu đồ 14 ngày:** dải thống kê ở "Sách của bạn" có thêm:
+  - số ngày liên tiếp bạn đọc xong ít nhất một chương, kèm nhắc khi hôm nay chưa đọc;
+  - cột số từ đã đọc mỗi ngày trong 14 ngày qua (rê chuột để xem ngày và số từ).
+  - Ngày được tính theo giờ trên máy của bạn.
+- **`/sach tk` trên Telegram:** xem nhanh thống kê đọc sách trên điện thoại (chương, số từ, thời gian, tốc độ, chuỗi ngày đọc và biểu đồ 14 ngày), với nút "📖 Đọc tiếp".
+- Ô "Thời gian đọc" trong thống kê nay ghi "giờ/phút" bằng tiếng Việt.
+
 ## [1.20.0] – 2026-12-02
 
 ### ISTQB: mức hiểu theo mục syllabus, đề thích ứng thông minh hơn, liên kết TBoK
