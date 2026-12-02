@@ -2,6 +2,23 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.9.0] – 2026-12-02
+
+### Tiếng Anh: khóa video A1–A2 và chấm ngữ pháp offline
+
+- **Khóa video "Let's Learn English" của VOA** (mục **Khóa video A1–A2**):
+  - 52 bài Level 1 (A1) và 29 bài Level 2 (A2): phim ngắn về cuộc sống hằng ngày, nội dung thuộc phạm vi công
+    cộng.
+  - Mỗi bài có video (240p, có lựa chọn chất lượng cao hơn), audio đoạn hội thoại, video luyện nói và phát âm.
+  - **Lời thoại có sẵn trong app**, bấm vào từ để tra nghĩa theo ngữ cảnh; đọc được cả khi không có mạng.
+  - **Từ mới của bài** kèm nghĩa tiếng Việt, lưu tất cả vào kho từ bằng một nút.
+  - Hoàn thành bài được XP nghe; video phát trực tiếp từ máy chủ VOA (cần Internet).
+- **Kiểm tra ngữ pháp & chính tả offline trong Xưởng viết** bằng LanguageTool:
+  - Cài một lần (khoảng 240 MB, kiểm tra SHA-256), dùng chung Java với chế độ Lập trình.
+  - Chạy ngay trên máy, miễn phí, không cần API key; bắt các lỗi kiểu "I has went", "buyed", "many book".
+  - Mỗi lỗi có nhãn tiếng Việt (ngữ pháp, chính tả, dấu câu…) và gợi ý sửa một chạm.
+  - Máy chủ chấm chỉ nghe trên máy (127.0.0.1), tự tắt sau 10 phút không dùng và khi thoát app.
+
 ## [1.8.0] – 2026-12-02
 
 ### Tiếng Anh: dữ liệu chuẩn, xếp lớp thích ứng, không học lại phần đã biết

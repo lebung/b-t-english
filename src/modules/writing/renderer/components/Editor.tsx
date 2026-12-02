@@ -24,6 +24,7 @@ import { api, ApiError, useAction } from '@/lib/api'
 import { useApp } from '@/lib/store'
 import type { WritingPromptInfo } from '../../contract'
 import { formatClock, MetricsPanel, TASK_META } from './shared'
+import { GrammarPanel } from './GrammarPanel'
 
 interface Draft {
   text: string
@@ -316,6 +317,7 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
             />
           )}
           {submit.error && <ErrorState error={submit.error} compact />}
+          <GrammarPanel text={text} onChange={setText} />
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">

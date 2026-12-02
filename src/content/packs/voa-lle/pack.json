@@ -1,0 +1,15 @@
+{
+  "id": "voa-lle",
+  "name": "VOA Learning English - Let's Learn English (Levels 1-2)",
+  "version": "1.0.0",
+  "license": "Public-Domain",
+  "source": "https://learningenglish.voanews.com/p/5644.html",
+  "commit": "n/a",
+  "copyright": "Voice of America (public domain)",
+  "attribution": "Lessons, transcripts, audio and video: VOA Learning English, Let's Learn English Levels 1 and 2 (learningenglish.voanews.com), public domain. Key-word meanings: B&T English cefr-vocab pack (CC BY-SA 4.0). Media are streamed from VOA's servers, not bundled.",
+  "files": [
+    "lessons.json"
+  ],
+  "content_sha256": "f018d047ace4a710df4047c40e92a5751cafbd6cd5314a9d0289cb95fec7bbb0",
+  "converted_at": "2026-12-02"
+}

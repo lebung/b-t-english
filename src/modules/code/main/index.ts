@@ -17,6 +17,11 @@ export function codeServiceFor(kernel: Kernel): CodeService {
   return svc
 }
 
+/** The Java runtime of the programming mode, shared with other features that need Java (LanguageTool). */
+export function javaRuntimeFor(kernel: Kernel) {
+  return codeServiceFor(kernel).runtime
+}
+
 export const codeMain: ModuleMain = {
   id: 'code',
   migrations: CODE_MIGRATIONS,

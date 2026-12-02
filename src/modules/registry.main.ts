@@ -8,6 +8,7 @@ import { listeningMain } from './listening/main'
 import { readingMain } from './reading/main'
 import { speakingMain } from './speaking/main'
 import { tutorMain } from './tutor/main'
+import { voaMain } from './voa/main'
 import type { ModuleMain } from './types.main'
 import { writingMain } from './writing/main'
 
@@ -22,4 +23,5 @@ export const MODULES_MAIN: ModuleMain[] = [
   tutorMain,
   coachMain,
   codeMain,
+  voaMain,
 ]

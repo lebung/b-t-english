@@ -40,3 +40,12 @@ từ không có nghĩa đúng nào trong Wiktionary nên được để trống 
 chọn câu hỏi có lượng thông tin lớn nhất. Mỗi kỹ năng dừng khi sai số < 0,45 (khoảng nửa cấp CEFR) hoặc sau 10 câu,
 tối thiểu 5 câu. Độ khó ban đầu lấy từ cấp CEFR của câu hỏi; câu hỏi từ vựng được dịch trong cấp theo thứ hạng NGSL.
 Khi có đủ dữ liệu trả lời, có thể hiệu chỉnh lại độ khó (trường `difficulty` của câu hỏi).
+
+## Khóa video VOA (Let's Learn English)
+
+`scripts/import_voa.py <thư mục crawl>` đọc `crawl.json` (bài, link media mọi chất lượng) và các trang bài đã lưu
+(`pages/L<level>_lesson_<n>.html`), rồi ghi `src/content/packs/voa-lle/lessons.json`: lời thoại theo người nói, link
+video 240p và 360p, audio 64 kbps, video luyện nói/phát âm, và từ mới (từ in đậm của Level 2, hoặc từ A1–B1 trong lời
+thoại) kèm nghĩa lấy từ gói cefr-vocab. Khi lấy trang từ learningenglish.voanews.com, giữ khoảng cách 1–2 giây giữa các
+yêu cầu; `robots.txt` không chặn `/a/` và `/p/`. Media không đóng gói: app phát trực tiếp từ máy chủ VOA, nên các host
+media phải có trong `media-src` của CSP (`src/main/index.ts`); test kiểm tra điều này.

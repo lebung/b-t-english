@@ -217,6 +217,30 @@ distributed under **CC BY-SA 4.0** (some sources are ShareAlike). See `docs/ENGL
 
 ---
 
+## VOA Learning English – Let's Learn English
+
+- **Source:** https://learningenglish.voanews.com (Level 1: /p/5644.html, Level 2: /p/6765.html)
+- **License:** public domain. VOA: "Learning English texts, MP3s, photos and videos are in the public domain. You are
+  allowed to reprint them for educational and commercial purposes, with credit to learningenglish.voanews.com."
+  Material from news agencies (AP, Reuters, AFP) is excluded; none is used.
+- **What B&T English uses:** lesson titles and conversation transcripts of Levels 1–2 (`src/content/packs/voa-lle/`,
+  imported by `scripts/import_voa.py`). Video and audio are streamed from VOA's servers, not bundled. Level 2 Lesson
+  23 is left out because it quotes copyrighted song lyrics. "Voice of America" is VOA's trademark; the app only
+  credits the source.
+
+---
+
+## LanguageTool (downloaded on request, not bundled)
+
+- **Project:** LanguageTool 6.6, https://languagetool.org – **LGPL-2.1**.
+- The offline grammar check in Writing downloads the unmodified official package
+  (https://languagetool.org/download/LanguageTool-6.6.zip, SHA-256 pinned in
+  `src/modules/writing/main/languagetool.ts`) into the user's profile and runs it as a local server. Its license
+  texts (`COPYING.txt`, `third-party-licenses/`) come with that package; the English spelling data (SCOWL, Kevin
+  Atkinson) is under its own permissive license.
+
+---
+
 ## Projects consulted for ideas only
 
 The following projects were reviewed for product and UX ideas. **No code, data, text or media was copied** from

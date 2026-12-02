@@ -142,7 +142,8 @@ function hardenSession() {
     `script-src 'self'${isDev ? " 'unsafe-inline'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
-    "media-src 'self' blob: data:",
+    // VOA Learning English lessons (public domain) stream their video and audio from VOA's servers.
+    "media-src 'self' blob: data: https://voa-video-ns.akamaized.net https://voa-video.voanews.eu https://voa-audio.voanews.eu",
     "font-src 'self' data:",
     `connect-src 'self'${isDev ? ' ws: http://localhost:*' : ''}`,
     "object-src 'none'",

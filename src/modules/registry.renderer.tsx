@@ -11,6 +11,7 @@ import { speakingRenderer } from './speaking/renderer'
 import { tutorRenderer } from './tutor/renderer'
 import type { ModuleRenderer } from './types.renderer'
 import { vocabularyRenderer } from './vocabulary/renderer'
+import { voaRenderer } from './voa/renderer'
 import { writingRenderer } from './writing/renderer'
 
 export const MODULES_RENDERER: ModuleRenderer[] = [
@@ -26,4 +27,5 @@ export const MODULES_RENDERER: ModuleRenderer[] = [
   gameRenderer,
   coachRenderer,
   codeRenderer,
+  voaRenderer,
 ]

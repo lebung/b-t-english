@@ -105,6 +105,37 @@ export interface WritingSelfCorrectResult {
   view: WritingSubmissionView
   recheck: WritingRecheck
 }
+// ---------- offline grammar check (LanguageTool) ----------
+export type GrammarState = 'missing' | 'installing' | 'starting' | 'ready' | 'error'
+
+export interface GrammarStatus {
+  state: GrammarState
+  version: string
+  percent: number | null
+  downloadBytes: number
+  error: string | null
+}
+
+export interface GrammarMatch {
+  offset: number
+  length: number
+  message: string
+  shortMessage: string
+  replacements: string[]
+  ruleId: string
+  category: string
+  /** Vietnamese label of the category. */
+  categoryVi: string
+  issueType: string
+}
+
+export interface GrammarCheckResult {
+  status: GrammarStatus
+  /** Java is needed to run LanguageTool (shared with the programming mode). */
+  javaReady: boolean
+  matches: GrammarMatch[] | null
+}
+
 // ---------- channels ----------
 
 const Id = z.object({ id: z.number().int().positive() })
@@ -138,4 +169,10 @@ export const writingContract = {
       .optional(),
   ),
   'writing:delete': channel<null>()(Id),
+  /** LanguageTool status (offline grammar check) and whether Java is available. */
+  'writing:grammarStatus': channel<GrammarCheckResult>()(NoInput),
+  /** Starts downloading LanguageTool (about 250 MB, once); poll 'writing:grammarStatus' for progress. */
+  'writing:grammarInstall': channel<GrammarCheckResult>()(NoInput),
+  /** Checks English text offline with LanguageTool. */
+  'writing:grammarCheck': channel<GrammarCheckResult>()(z.object({ text: Text })),
 } satisfies Record<`writing:${string}`, ChannelDef>

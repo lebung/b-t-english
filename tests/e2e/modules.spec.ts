@@ -125,6 +125,23 @@ test('English: word lists by CEFR level fill the word bank; a course unit can be
   await page.getByTestId('unit-test-close').click()
 })
 
+test('VOA video course: open a lesson, read the conversation, finish it; grammar check panel in Writing', async () => {
+  const { page } = lq
+  await go(page, '/voa')
+  await page.getByTestId('voa-lesson-voa-l1-02').click()
+  await expect(page.getByTestId('voa-transcript')).toContainText('Anna')
+  await page.getByTestId('voa-save-words').click()
+  await page.getByTestId('voa-complete').click()
+  await expect(page.getByTestId('voa-complete')).toHaveCount(0)
+  await dismissRewards(page)
+
+  await go(page, '/writing')
+  await page.getByTestId('writing-free').click()
+  // E2E never uses a JDK installed on the machine: the panel offers to install Java first.
+  await expect(page.getByTestId('grammar-panel')).toBeVisible()
+  await expect(page.getByTestId('grammar-install-java')).toBeVisible()
+})
+
 test('Cinema Mode: play a film from the first scene to an ending', async () => {
   const { page } = lq
   const before = await totalXp(page)

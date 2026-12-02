@@ -23,6 +23,7 @@ const ROUTES: { route: string; testId: string; name: string }[] = [
   { route: '/vocabulary', testId: 'page-vocabulary', name: 'vocabulary' },
   { route: '/vocabulary/levels', testId: 'page-vocabulary', name: 'vocabulary-levels' },
   { route: '/cinema', testId: 'page-cinema', name: 'cinema' },
+  { route: '/voa', testId: 'page-voa', name: 'voa' },
   { route: '/tutor', testId: 'page-tutor', name: 'tutor' },
   { route: '/game', testId: 'page-game', name: 'game' },
   { route: '/stats', testId: 'page-stats', name: 'stats' },
