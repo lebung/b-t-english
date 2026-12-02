@@ -17,6 +17,11 @@
 - **`/sach tk` trên Telegram:** xem nhanh thống kê đọc sách trên điện thoại (chương, số từ, thời gian, tốc độ, chuỗi ngày đọc và biểu đồ 14 ngày), với nút "📖 Đọc tiếp".
 - Ô "Thời gian đọc" trong thống kê nay ghi "giờ/phút" bằng tiếng Việt.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.21.0.exe`    | 142 967 318 byte | `0cfb8eb22451d847f3f6729c48da69d33c47cbd6dc9970358c1cb4947286ac36` |
+| `BT-English-Portable-1.21.0.exe` | 126 070 007 byte | `4c5bc68fe9afa729587141e6d1565706220041c99a96545fc68f7c965a76c17a` |
+
 ## [1.20.0] – 2026-12-02
 
 ### ISTQB: mức hiểu theo mục syllabus, đề thích ứng thông minh hơn, liên kết TBoK
