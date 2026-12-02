@@ -34,7 +34,7 @@
 
 - **Mục mới "Sách của bạn" trong Phiêu lưu đọc.** Nhập file EPUB (EPUB 2 và 3) hoặc .txt từ máy, ví dụ sách kinh điển miễn phí từ Project Gutenberg hay Standard Ebooks:
   - sách được chia theo chương, tên chương lấy từ mục lục của sách;
-  - chương quá dài được chia thành nhiều phần khoảng 3 000 từ;
+  - chương quá dài được chia thành nhiều phần khoảng 2 000 từ (đoạn văn không xuống dòng cũng được cắt theo câu);
   - file .txt của Project Gutenberg tự nhận tên sách, tác giả và bỏ phần giấy phép ở đầu/cuối;
   - trình độ của sách được ước tính (CEFR) theo độ dài câu và từ vựng.
 - **Đọc từng chương** với cùng trình đọc như các bài đọc có sẵn:

@@ -64,7 +64,7 @@ describe('reading – EPUB import', () => {
     const book = parseEpub(makeEpub({ chapters: [{ title: 'Long', paragraphs }] }))
     expect(book.chapters.length).toBeGreaterThan(1)
     expect(book.chapters[0]?.title).toMatch(/^TOC: Long \(1\/\d+\)$/)
-    for (const c of book.chapters) expect(c.words).toBeLessThanOrEqual(BOOK_LIMITS.partWords * 1.5)
+    for (const c of book.chapters) expect(c.body.length).toBeLessThanOrEqual(BOOK_LIMITS.chapterChars)
     const total = book.chapters.reduce((a, c) => a + c.words, 0)
     expect(total).toBeGreaterThan(9000)
   })
@@ -165,6 +165,20 @@ describe('reading – .txt import', () => {
     expect(book.title).toBe('my short story')
     expect(book.chapters.length).toBeGreaterThan(1)
     expect(book.chapters[0]?.title).toBe('Part 1')
+  })
+
+  it('splits text without any line breaks (or one huge word) so no chapter grows unbounded', () => {
+    const oneLine = Array.from({ length: 700 }, (_, i) => filler(1, i)).join(' ') // ~ 60 000 chars, no newline
+    const book = parseTxt(oneLine, 'wall.txt')
+    expect(book.chapters.length).toBeGreaterThan(3)
+    for (const c of book.chapters) {
+      expect(c.body.length).toBeLessThanOrEqual(BOOK_LIMITS.chapterChars)
+      for (const p of c.body.split(/\n\n/)) expect(p.length).toBeLessThanOrEqual(BOOK_LIMITS.paragraphChars)
+    }
+    // nothing lost: the same words in the same order
+    expect(book.chapters.map((c) => c.body.replace(/\s+/g, ' ')).join(' ')).toBe(oneLine)
+    const word = parseTxt(`${filler(3)} ${'x'.repeat(100_000)} ${filler(3, 1)}`, 'w.txt')
+    for (const c of word.chapters) expect(c.body.length).toBeLessThanOrEqual(BOOK_LIMITS.chapterChars)
   })
 
   it('handles UTF-16 and latin1 files, and refuses binary files renamed to .txt', () => {

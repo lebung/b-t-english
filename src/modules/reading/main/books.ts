@@ -19,9 +19,11 @@ export const BOOK_LIMITS = {
   chapters: 500,
   /** Words kept per book; the rest is cut off (the book is marked truncated). */
   words: 600_000,
-  /** Longer chapters are split into parts of about `partWords`. */
-  chapterWords: 4500,
-  partWords: 3000,
+  /** Longer chapters are split into parts of about `partChars` (characters keep every part a 10–15 minute read). */
+  chapterChars: 18_000,
+  partChars: 12_000,
+  /** Longer paragraphs (or text without any line breaks) are split at sentence ends. */
+  paragraphChars: 3_000,
   /** Spine documents with fewer words (cover, blank pages) are skipped. */
   minChapterWords: 12,
 } as const
@@ -308,6 +310,46 @@ interface RawChapter {
   paragraphs: string[]
 }
 
+/** Splits an overlong paragraph at sentence ends (or, without any, at a space) into pieces of ≤ paragraphChars. */
+export function splitLongParagraph(p: string): string[] {
+  const max = BOOK_LIMITS.paragraphChars
+  const out: string[] = []
+  let rest = p
+  while (rest.length > max) {
+    const head = rest.slice(0, max)
+    let cut = -1
+    for (const m of head.matchAll(/[.!?…]["”’)\]]*\s+/g)) if (m.index >= max / 3) cut = m.index + m[0].length
+    if (cut < 0) cut = head.lastIndexOf(' ') > max / 3 ? head.lastIndexOf(' ') + 1 : max
+    out.push(rest.slice(0, cut).trim())
+    rest = rest.slice(cut)
+  }
+  if (rest.trim()) out.push(rest.trim())
+  return out.filter(Boolean)
+}
+
+/** Packs paragraphs into parts of about partChars; a short tail joins the previous part when it still fits. */
+export function packParagraphs(paragraphs: string[]): string[][] {
+  const parts: string[][] = []
+  let cur: string[] = []
+  let n = 0
+  for (const p of paragraphs) {
+    cur.push(p)
+    n += p.length + 2
+    if (n >= BOOK_LIMITS.partChars) {
+      parts.push(cur)
+      cur = []
+      n = 0
+    }
+  }
+  if (cur.length) {
+    const last = parts[parts.length - 1]
+    const lastChars = last ? last.reduce((a, x) => a + x.length + 2, 0) : 0
+    if (last && n < BOOK_LIMITS.partChars / 3 && lastChars + n <= BOOK_LIMITS.chapterChars) last.push(...cur)
+    else parts.push(cur)
+  }
+  return parts
+}
+
 /** Drops near-empty chapters, splits overlong ones into parts and applies the per-book limits. */
 export function finalizeChapters(raw: RawChapter[]): { chapters: ParsedChapter[]; truncated: boolean } {
   const chapters: ParsedChapter[] = []
@@ -325,31 +367,14 @@ export function finalizeChapters(raw: RawChapter[]): { chapters: ParsedChapter[]
   }
   for (const ch of raw) {
     if (truncated) break
-    const words = ch.paragraphs.map(countWords)
-    const sum = words.reduce((a, b) => a + b, 0)
-    if (sum < BOOK_LIMITS.minChapterWords) continue
-    if (sum <= BOOK_LIMITS.chapterWords) {
-      push(ch.title, ch.paragraphs)
+    const paragraphs = ch.paragraphs.flatMap(splitLongParagraph)
+    if (countWords(paragraphs.join(' ')) < BOOK_LIMITS.minChapterWords) continue
+    const chars = paragraphs.reduce((a, p) => a + p.length + 2, 0)
+    if (chars <= BOOK_LIMITS.chapterChars) {
+      push(ch.title, paragraphs)
       continue
     }
-    // split at paragraph boundaries into parts of about partWords (a single huge paragraph stays whole)
-    const parts: string[][] = []
-    let cur: string[] = []
-    let n = 0
-    ch.paragraphs.forEach((p, i) => {
-      cur.push(p)
-      n += words[i] ?? 0
-      if (n >= BOOK_LIMITS.partWords) {
-        parts.push(cur)
-        cur = []
-        n = 0
-      }
-    })
-    if (cur.length) {
-      // a short tail joins the previous part
-      if (n < BOOK_LIMITS.partWords / 3 && parts.length) parts[parts.length - 1]?.push(...cur)
-      else parts.push(cur)
-    }
+    const parts = packParagraphs(paragraphs)
     parts.forEach((p, i) => push(parts.length > 1 ? `${ch.title} (${i + 1}/${parts.length})` : ch.title, p))
   }
   return { chapters, truncated }
@@ -497,20 +522,11 @@ export function parseTxt(text: string, fileName: string): ParsedBook {
   if (headings >= 2) {
     chapters = raw.map((c, i) => ({ ...c, title: c.title || (i === 0 ? 'Opening' : `Section ${i + 1}`) }))
   } else {
-    // no chapter headings: parts of about partWords
-    chapters = []
-    let part: string[] = []
-    let n = 0
-    for (const p of paragraphs) {
-      part.push(p)
-      n += countWords(p)
-      if (n >= BOOK_LIMITS.partWords) {
-        chapters.push({ title: `Part ${chapters.length + 1}`, paragraphs: part })
-        part = []
-        n = 0
-      }
-    }
-    if (part.length) chapters.push({ title: `Part ${chapters.length + 1}`, paragraphs: part })
+    // no chapter headings: parts of about partChars
+    chapters = packParagraphs(paragraphs.flatMap(splitLongParagraph)).map((part, k) => ({
+      title: `Part ${k + 1}`,
+      paragraphs: part,
+    }))
   }
   const done = finalizeChapters(chapters)
   if (done.chapters.length === 0) throw new UserError('book_empty', 'File không có đủ chữ để đọc.')

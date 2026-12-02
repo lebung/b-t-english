@@ -15,7 +15,7 @@
 | Hành trình        | Onboarding, bài đánh giá trình độ thích ứng theo từng kỹ năng, lộ trình 12 tuần do AI tạo (hoặc tạo offline), giáo trình A1→C2, kế hoạch học mỗi ngày, mục tiêu                  |
 | Listening Lab     | 12 bài hội thoại gốc, nghe 3 tầng (nghe ý chính → chép chính tả có cho thử lại → nhại theo), chỉnh tốc độ và giọng vùng, AI tạo bài mới                                          |
 | Speaking Studio   | Shadowing, lặp câu, đóng vai với AI, thẻ đề IELTS; đo thời lượng, khoảng ngắt và WPM; AI nhận xét; lộ trình phát âm theo âm vị                                                   |
-| Reading Adventure | 18 bài đọc gốc, bấm vào từ để tra và lưu, highlight kèm ghi chú, đo tốc độ đọc, quiz, AI tạo bài mới và giải thích câu                                                           |
+| Reading Adventure | 18 bài đọc gốc, bấm vào từ để tra và lưu, highlight kèm ghi chú, đo tốc độ đọc, quiz, AI tạo bài mới và giải thích câu; nhập sách EPUB/TXT của bạn và đọc theo chương            |
 | Writing Workshop  | Nhiều dạng đề (email, đoạn văn, essay IELTS…), chỉ số viết đo trực tiếp, AI sửa lỗi kèm giải thích tiếng Việt, so sánh bản gốc và bản sửa, vòng tự sửa                           |
 | Grammar Kingdom   | 20 chủ điểm ngữ pháp và 140 bài tập; AI tạo bài tập thêm và giải thích lỗi sai                                                                                                   |
 | Cinema Mode       | 7 phim tương tác gốc (80 cảnh), lời thoại có giọng đọc, phụ đề EN/VI, lựa chọn rẽ nhánh, quiz, nhiều kết thúc; AI viết phim mới                                                  |
