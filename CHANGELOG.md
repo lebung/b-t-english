@@ -17,6 +17,11 @@
   - 20 câu về từ vựng của cả cấp và ngữ pháp cùng cấp; mỗi lần làm lại là bộ câu mới.
   - Đạt 80%: cả cấp được đánh dấu "đã vượt", trình độ từ vựng và ngữ pháp được nâng lên cấp tiếp theo.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.10.0.exe`    | 141 724 002 byte | `bd71c78f84fd4a4a3cf965dbfe8c284bda76a0ba342f0610ac41220a856ae5a5` |
+| `BT-English-Portable-1.10.0.exe` | 124 862 450 byte | `f95331c2b7d483f1bb10336d328e3e8b52bb3e88a18feb03750e2699b4979fde` |
+
 ## [1.9.0] – 2026-12-02
 
 ### Tiếng Anh: khóa video A1–A2 và chấm ngữ pháp offline
