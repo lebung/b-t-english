@@ -9,20 +9,23 @@ import { useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
 import { DictionaryPanel } from '../components/DictionaryPanel'
+import { LevelsPanel } from '../components/LevelsPanel'
 import { PracticePanel } from '../components/PracticePanel'
 import { StatsHeader } from '../components/StatsHeader'
 import { WordBank } from '../components/WordBank'
 import { WordDetail } from '../components/WordDetail'
 import { WordEditor } from '../components/WordEditor'
 
-type Tab = 'bank' | 'practice' | 'dictionary'
+type Tab = 'bank' | 'levels' | 'practice' | 'dictionary'
 
 const tabFromPath = (path: string): Tab =>
-  path.startsWith('/vocabulary/practice')
-    ? 'practice'
-    : path.startsWith('/vocabulary/dictionary')
-      ? 'dictionary'
-      : 'bank'
+  path.startsWith('/vocabulary/levels')
+    ? 'levels'
+    : path.startsWith('/vocabulary/practice')
+      ? 'practice'
+      : path.startsWith('/vocabulary/dictionary')
+        ? 'dictionary'
+        : 'bank'
 
 export default function VocabularyPage() {
   const L = useL()
@@ -115,6 +118,7 @@ export default function VocabularyPage() {
         onChange={goTab}
         items={[
           { value: 'bank', label: L('Word bank', 'Kho từ'), count: stats.data?.total },
+          { value: 'levels', label: L('By level (A1–C2)', 'Theo cấp độ (A1–C2)') },
           { value: 'practice', label: L('Practice', 'Luyện tập') },
           {
             value: 'dictionary',
@@ -131,6 +135,7 @@ export default function VocabularyPage() {
       {tab === 'bank' && (
         <WordBank version={version} onOpen={setDetail} onAdd={() => setAdding(true)} onChanged={bump} />
       )}
+      {tab === 'levels' && <LevelsPanel onAdded={bump} />}
       {tab === 'practice' && <PracticePanel onGoToBank={() => goTab('bank')} />}
       {tab === 'dictionary' && <DictionaryPanel initialWord={lookup || undefined} onSaved={bump} />}
 

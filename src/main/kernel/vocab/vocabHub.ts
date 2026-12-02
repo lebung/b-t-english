@@ -3,7 +3,18 @@
 import { z } from 'zod'
 import type { Cefr } from '@shared/content'
 import { CefrSchema } from '@shared/content'
-import type { DictionaryResult, DueCard, ModuleId, ReviewInfo, VocabItem, VocabStats } from '@shared/types'
+import type {
+  DictionaryResult,
+  DueCard,
+  LevelWord,
+  LevelWordsPage,
+  ModuleId,
+  ReviewInfo,
+  VocabItem,
+  VocabStats,
+} from '@shared/types'
+import { CEFR_LEVELS } from '@shared/content'
+import type { CefrWord } from '@shared/packs'
 import { FsrsScheduler, newCard, type CardMemory, type Rating } from '@core/srs'
 import { addDays, localDateKey } from '@core/dates'
 import type { AppDatabase } from '../../db/database'
@@ -347,7 +358,7 @@ export class VocabHub {
       this.db.runBatch(
         `INSERT INTO vocabulary(word, word_key, ipa, pos, meaning_vi, meaning_en, examples, context, source_module, source_ref,
          collocations, idioms, phrasal_verbs, cefr, topic, notes, is_favorite, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, '', ?, ?, '[]', '[]', '[]', NULL, ?, ?, 0, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, '', ?, ?, '[]', '[]', '[]', ?, ?, ?, 0, ?, ?)`,
         rows.map(([key, it]) => [
           it.word,
           key,
@@ -358,6 +369,7 @@ export class VocabHub {
           JSON.stringify(uniq(it.examples ?? []).slice(0, 8)),
           it.sourceModule,
           it.sourceRef ?? '',
+          it.cefr ?? null,
           (it.topic ?? '').slice(0, 60),
           (it.notes ?? '').slice(0, 1000),
           ts,
@@ -591,6 +603,73 @@ export class VocabHub {
   }
 
   /** Offline dictionary and content glossaries first; AI only when asked and available. */
+  // ---------- CEFR word lists ----------
+  private savedKeys(): Set<string> {
+    return new Set(this.db.all<{ word_key: string }>('SELECT word_key FROM vocabulary').map((r) => r.word_key))
+  }
+
+  private levelView(w: CefrWord, saved: Set<string>): LevelWord {
+    return {
+      word: w.w,
+      cefr: w.cefr,
+      pos: w.pos,
+      ipa: w.ipa ?? null,
+      meaningsVi: w.vi,
+      examples: (w.ex ?? []).map((e) => ({ en: e.en, vi: e.vi, source: e.src })),
+      rank: w.rank ?? null,
+      saved: saved.has(wordKey(w.w)),
+    }
+  }
+
+  /** One level of the CEFR word lists, most frequent first (words without a Vietnamese meaning are left out). */
+  levelWords(input: {
+    cefr: Cefr
+    query?: string
+    unsavedOnly?: boolean
+    offset: number
+    limit: number
+  }): LevelWordsPage {
+    const saved = this.savedKeys()
+    const all = this.content.cefrWords().filter((w) => w.vi.length)
+    const q = input.query?.trim().toLowerCase()
+    const list = all.filter(
+      (w) =>
+        w.cefr === input.cefr &&
+        (!q || w.w.toLowerCase().includes(q) || w.vi.some((m) => m.toLowerCase().includes(q))) &&
+        (!input.unsavedOnly || !saved.has(wordKey(w.w))),
+    )
+    return {
+      items: list.slice(input.offset, input.offset + input.limit).map((w) => this.levelView(w, saved)),
+      total: list.length,
+      levels: CEFR_LEVELS.map((cefr) => {
+        const at = all.filter((w) => w.cefr === cefr)
+        return { cefr, total: at.length, saved: at.filter((w) => saved.has(wordKey(w.w))).length }
+      }),
+    }
+  }
+
+  /** Puts the next `count` most frequent words of a level that are not in the bank yet into it (no XP). */
+  addLevelWords(cefr: Cefr, count: number): { added: number; words: string[] } {
+    const saved = this.savedKeys()
+    const next = this.content
+      .cefrWords()
+      .filter((w) => w.cefr === cefr && w.vi.length && !saved.has(wordKey(w.w)))
+      .slice(0, count)
+    const res = this.importMany(
+      next.map((w) => ({
+        word: w.w,
+        ipa: w.ipa,
+        pos: w.pos.join(', '),
+        meaningVi: w.vi.join('; '),
+        examples: (w.ex ?? []).map((e) => `${e.en} — ${e.vi}`),
+        cefr: w.cefr,
+        topic: `CEFR ${w.cefr}`,
+        sourceModule: 'dictionary' as const,
+      })),
+    )
+    return { added: res.added, words: next.map((w) => w.w) }
+  }
+
   async lookup(word: string, opts: { context?: string; useAi?: boolean } = {}): Promise<DictionaryResult | null> {
     const saved = this.findByWord(word) !== null
     const offline = this.content.lookup(word)

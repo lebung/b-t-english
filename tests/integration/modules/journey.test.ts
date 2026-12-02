@@ -12,7 +12,7 @@ import type {
   SaveWordsResult,
   TodayPlan,
 } from '../../../src/modules/journey/contract'
-import { ITEMS_PER_SKILL } from '../../../src/core/assessment'
+import { ITEMS_PER_SKILL, MIN_ITEMS_PER_SKILL } from '../../../src/core/assessment'
 import { makeApp } from '../../helpers/kernel'
 
 type App = Awaited<ReturnType<typeof makeApp>>
@@ -39,7 +39,7 @@ async function answerAll(
     const choice = correct(n) ? shown.indexOf(right ?? '') : shown.findIndex((o) => o !== right)
     s = await app.call<AssessmentSession>('journey:assessmentAnswer', { id: s.id, itemId: item.id, choice })
     n++
-    if (n > 40) throw new Error('assessment did not terminate')
+    if (n > 4 * ITEMS_PER_SKILL) throw new Error('assessment did not terminate')
   }
   return s
 }
@@ -93,14 +93,17 @@ describe('journey: placement assessment', () => {
 
     const afterObjective = await answerAll(app, start, () => true)
     expect(afterObjective.current).toBeNull()
-    expect(afterObjective.answeredTotal).toBe(4 * ITEMS_PER_SKILL)
+    // Adaptive length: each skill stops once the estimate is precise enough, within [MIN, MAX] items.
+    expect(afterObjective.answeredTotal).toBeGreaterThanOrEqual(4 * MIN_ITEMS_PER_SKILL)
+    expect(afterObjective.answeredTotal).toBeLessThanOrEqual(4 * ITEMS_PER_SKILL)
     expect(afterObjective.progress.every((p) => p.done)).toBe(true)
 
     const listening = app.kernel.db.all<{ item_id: string }>(
       "SELECT item_id FROM assessment_answers WHERE assessment_id = ? AND skill = 'listening'",
       [start.id],
     )
-    expect(listening).toHaveLength(ITEMS_PER_SKILL)
+    expect(listening.length).toBeGreaterThanOrEqual(MIN_ITEMS_PER_SKILL)
+    expect(listening.length).toBeLessThanOrEqual(ITEMS_PER_SKILL)
 
     const writing = await app.call<ProductiveEstimate>('journey:assessmentWriting', {
       id: start.id,
@@ -114,8 +117,9 @@ describe('journey: placement assessment', () => {
     const vocab = result.skills.find((s) => s.skill === 'vocabulary')
     expect(vocab?.method).toBe('adaptive-test')
     expect(vocab?.estimated).toBe(false)
-    expect(vocab?.correct).toBe(ITEMS_PER_SKILL)
-    // All answers right → the staircase climbs well above the A2 start.
+    expect(vocab?.correct).toBe(vocab?.answered)
+    expect(vocab?.note).toMatch(/θ/)
+    // All answers right → the ability estimate climbs well above the A2 start.
     expect(['B2', 'C1', 'C2']).toContain(vocab?.cefr)
     expect(result.skills.find((s) => s.skill === 'writing')?.method).toBe('ai')
     const speaking = result.skills.find((s) => s.skill === 'speaking')

@@ -1,6 +1,8 @@
 // Content registry: bundled original content (and later third-party packs) validated with zod on first
 // access. An invalid item is skipped and reported instead of crashing the app.
 import type { z } from 'zod'
+import { CefrWordSchema, type CefrWord } from '@shared/packs'
+import { vocabularyItems } from '@core/vocabItems'
 import {
   AssessmentItemSchema,
   CinemaStorySchema,
@@ -27,6 +29,7 @@ import listeningJson from '@content/listening.json'
 import readingJson from '@content/reading.json'
 import speakingJson from '@content/speaking-prompts.json'
 import writingJson from '@content/writing-prompts.json'
+import cefrVocabJson from '@content/packs/cefr-vocab/words.json'
 
 export interface ContentIssue {
   collection: string
@@ -57,6 +60,8 @@ export interface ContentSources {
   cinema: unknown
   assessment: unknown
   dictionary: unknown
+  /** CEFR vocabulary pack words (default: the bundled pack). */
+  cefrVocab?: unknown
 }
 
 const BUNDLED: ContentSources = {
@@ -75,6 +80,8 @@ export class ContentRegistry {
   private cache = new Map<string, unknown>()
 
   constructor(private readonly sources: ContentSources = BUNDLED) {}
+
+  private cefrIndex: Map<string, CefrWord> | null = null
 
   private load<T>(key: keyof ContentSources, schema: z.ZodType<T>): T[] {
     if (!this.cache.has(key)) this.cache.set(key, parseList(key, this.sources[key], schema, this.issues))
@@ -99,11 +106,39 @@ export class ContentRegistry {
   stories(): CinemaStory[] {
     return this.load('cinema', CinemaStorySchema)
   }
+  /** Placement items: the bundled bank plus vocabulary items generated from the CEFR word lists. */
   assessment(): AssessmentItem[] {
-    return this.load('assessment', AssessmentItemSchema)
+    if (!this.cache.has('assessment+vocab'))
+      this.cache.set('assessment+vocab', [
+        ...this.load('assessment', AssessmentItemSchema),
+        ...vocabularyItems(this.cefrWords()),
+      ])
+    return this.cache.get('assessment+vocab') as AssessmentItem[]
   }
   dictionary(): DictionaryEntry[] {
     return this.load('dictionary', DictionaryEntrySchema)
+  }
+
+  /** CEFR-levelled words with Vietnamese meanings and examples (cefr-vocab pack), easiest and most frequent first. */
+  cefrWords(): CefrWord[] {
+    if (!this.cache.has('cefrVocab'))
+      this.cache.set(
+        'cefrVocab',
+        parseList('cefrVocab', this.sources.cefrVocab ?? cefrVocabJson.words, CefrWordSchema, this.issues),
+      )
+    return this.cache.get('cefrVocab') as CefrWord[]
+  }
+
+  /** A word of the CEFR pack by its headword or a spelling variant (case-insensitive). */
+  cefrWord(word: string): CefrWord | null {
+    if (!this.cefrIndex) {
+      this.cefrIndex = new Map()
+      for (const w of this.cefrWords()) {
+        for (const k of [w.w, ...(w.variants ?? [])])
+          if (!this.cefrIndex.has(k.toLowerCase())) this.cefrIndex.set(k.toLowerCase(), w)
+      }
+    }
+    return this.cefrIndex.get(word.trim().toLowerCase()) ?? null
   }
 
   /** Looks a word up in the offline dictionary, then in glossaries of bundled content. */
@@ -123,6 +158,23 @@ export class ContentRegistry {
       const g = t.keyVocabulary.find((e) => e.word.toLowerCase() === key)
       if (g) return { entry: { ...g, topic: t.topic }, source: 'content' }
     }
+    // General word list last: context-specific meanings above are better when a passage defines the word.
+    const c = this.cefrWord(key)
+    if (c && c.vi.length)
+      return {
+        entry: {
+          word: c.w,
+          ipa: c.ipa ?? '',
+          pos: c.pos.join(', '),
+          meaningVi: c.vi.join('; '),
+          meaningEn: '',
+          example: c.ex?.[0]?.en ?? '',
+          cefr: c.cefr,
+          topic: 'general',
+          collocations: [],
+        },
+        source: 'offline',
+      }
     return null
   }
 }

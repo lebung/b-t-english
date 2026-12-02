@@ -1,9 +1,10 @@
-// Adaptive placement assessment: one staircase per objective skill (vocabulary, grammar, reading, listening),
-// optional writing/speaking tasks estimated by AI (or offline heuristics), persisted in assessments tables.
+// Adaptive placement assessment: one IRT-based adaptive test per objective skill (vocabulary, grammar, reading,
+// listening) – vocabulary also draws "pick the Vietnamese meaning" items from the CEFR word lists – plus optional
+// writing/speaking tasks estimated by AI (or offline heuristics), persisted in the assessments tables.
 import type { AssessmentItem, Cefr } from '@shared/content'
 import { ASSESSMENT_SKILLS } from '@shared/content'
 import type { AssessmentItemView, AssessmentResult, Skill, SkillLevel, SkillResult } from '@shared/types'
-import { ITEMS_PER_SKILL, estimateLevel, nextAssessmentItem, type AnsweredItem } from '@core/assessment'
+import { ITEMS_PER_SKILL, estimateLevel, irtOf, nextAssessmentItem, type AnsweredItem } from '@core/assessment'
 import { SELF_LEVEL_TO_CEFR, averageCefr, minCefr } from '@core/cefr'
 import { optionOrder, pickOne, rngFor } from '@core/shuffle'
 import { textMetrics, tokenizeWords } from '@core/text'
@@ -95,6 +96,7 @@ const START_CAP: Cefr = 'B2'
 export class AssessmentService {
   constructor(private readonly k: Kernel) {}
 
+  /** The item bank of a skill (bundled items, plus vocabulary items generated from the CEFR word lists). */
   private bank(skill: ObjectiveSkill): AssessmentItem[] {
     return this.k.content.assessment().filter((i) => i.skill === skill)
   }
@@ -113,9 +115,13 @@ export class AssessmentService {
   }
 
   private answered(rows: AnswerRow[], skill: ObjectiveSkill): AnsweredItem[] {
+    const byId = new Map(this.bank(skill).map((i) => [i.id, i]))
     return rows
       .filter((r) => r.skill === skill)
-      .map((r) => ({ itemId: r.item_id, cefr: r.cefr, correct: r.correct === 1 }))
+      .map((r) => {
+        const item = byId.get(r.item_id)
+        return { itemId: r.item_id, cefr: r.cefr, correct: r.correct === 1, ...(item ? { irt: irtOf(item) } : {}) }
+      })
   }
 
   /**
@@ -362,7 +368,7 @@ export class AssessmentService {
     if (this.next(row, rows)) throw new UserError('assessment_incomplete', 'Bạn chưa hoàn thành phần trắc nghiệm.')
 
     const skills: SkillResult[] = OBJECTIVE.map((skill) => {
-      const est = estimateLevel(this.answered(rows, skill))
+      const est = estimateLevel(this.answered(rows, skill), row.start_level)
       return {
         skill,
         cefr: est.cefr,
@@ -371,7 +377,7 @@ export class AssessmentService {
         answered: est.answered,
         estimated: false,
         method: 'adaptive-test' as const,
-        note: `${est.correct}/${est.answered} correct`,
+        note: `${est.correct}/${est.answered} correct · θ ${est.theta} ± ${est.se}`,
       }
     })
     const receptive = skills.map((s) => s.cefr)

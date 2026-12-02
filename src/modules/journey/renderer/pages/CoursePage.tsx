@@ -1,7 +1,16 @@
 // Course path ('/journey/course'): Sprigo-derived syllabus A1 → C2, units and lessons with completion.
 import { motion } from 'framer-motion'
-import { ArrowLeft, CheckCircle2, ChevronRight, Circle, GraduationCap, Trophy } from 'lucide-react'
-import { useMemo } from 'react'
+import {
+  ArrowLeft,
+  CheckCircle2,
+  ChevronRight,
+  Circle,
+  GraduationCap,
+  ShieldCheck,
+  Sparkles,
+  Trophy,
+} from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { Cefr } from '@shared/content'
 import { CEFR_LEVELS } from '@shared/content'
@@ -20,7 +29,8 @@ import {
 } from '@/components/ui'
 import { useL, useTx } from '@/i18n'
 import { useApi } from '@/lib/api'
-import type { CourseLevelView } from '../../contract'
+import type { CourseLessonStatus, CourseLevelView } from '../../contract'
+import { UnitTestModal } from '../components/UnitTestModal'
 import { CEFR_INFO } from '../shared'
 
 export default function CoursePage() {
@@ -28,6 +38,7 @@ export default function CoursePage() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const course = useApi('journey:course', undefined)
+  const [testUnit, setTestUnit] = useState<string | null>(null)
 
   const levelParam = params.get('level')
   const selected: Cefr | null = useMemo(() => {
@@ -38,6 +49,7 @@ export default function CoursePage() {
 
   return (
     <div data-testid="page-journey">
+      <UnitTestModal unitId={testUnit} onClose={() => setTestUnit(null)} onPassed={() => void course.reload()} />
       <button
         onClick={() => navigate('/journey')}
         className="mb-3 flex items-center gap-1 text-sm text-muted hover:text-text"
@@ -101,6 +113,7 @@ export default function CoursePage() {
             level={level}
             recommended={level.cefr === course.data.recommendedLevel}
             onOpen={(id) => navigate(`/journey/course/${id}`)}
+            onTestOut={setTestUnit}
           />
           <p className="mt-8 text-center text-xs text-faint" data-testid="course-attribution">
             {course.data.attribution} ·{' '}
@@ -112,14 +125,30 @@ export default function CoursePage() {
   )
 }
 
+function LessonIcon({ status }: { status: CourseLessonStatus }) {
+  const L = useL()
+  switch (status) {
+    case 'done':
+      return <CheckCircle2 className="size-4 shrink-0 text-success" aria-label={L('Done', 'Đã học')} />
+    case 'tested-out':
+      return <ShieldCheck className="size-4 shrink-0 text-info" aria-label={L('Tested out', 'Đã vượt')} />
+    case 'placed':
+      return <Sparkles className="size-4 shrink-0 text-info" aria-label={L('Known (placement)', 'Đã biết (xếp lớp)')} />
+    default:
+      return <Circle className="size-4 shrink-0 text-faint" />
+  }
+}
+
 function LevelView({
   level,
   recommended,
   onOpen,
+  onTestOut,
 }: {
   level: CourseLevelView
   recommended: boolean
   onOpen: (lessonId: string) => void
+  onTestOut: (unitId: string) => void
 }) {
   const L = useL()
   const tx = useTx()
@@ -135,6 +164,11 @@ function LevelView({
               <CefrBadge level={level.cefr} className="text-sm" />
               <span className="font-display text-2xl font-semibold">{level.title}</span>
               {recommended && <Badge tone="accent">{L('your level', 'trình độ của bạn')}</Badge>}
+              {level.placed && (
+                <Badge tone="info">
+                  <Sparkles className="size-3" /> {L('known from your placement test', 'đã biết qua bài xếp lớp')}
+                </Badge>
+              )}
             </div>
             <p className="mt-2 text-sm text-muted">{level.canDo ?? tx(info.can)}</p>
             <p className="mt-1 text-xs text-faint">{tx(info.can)}</p>
@@ -212,17 +246,25 @@ function LevelView({
                         className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm transition hover:bg-surface-2"
                         data-testid={`course-lesson-${l.id}`}
                       >
-                        {l.completed ? (
-                          <CheckCircle2 className="size-4 shrink-0 text-success" />
-                        ) : (
-                          <Circle className="size-4 shrink-0 text-faint" />
-                        )}
+                        <LessonIcon status={l.status} />
                         <span className={cx('min-w-0 flex-1 truncate', l.completed && 'text-muted')}>{l.title}</span>
                         <ChevronRight className="size-3.5 shrink-0 text-faint opacity-0 transition group-hover:opacity-100" />
                       </button>
                     </li>
                   ))}
                 </ul>
+                {u.testable && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="mt-2"
+                    icon={<ShieldCheck className="size-4" />}
+                    onClick={() => onTestOut(u.id)}
+                    data-testid={`course-testout-${u.id}`}
+                  >
+                    {L('Already know this? Test out', 'Đã biết rồi? Kiểm tra vượt bài')}
+                  </Button>
+                )}
               </Card>
             </motion.div>
           )

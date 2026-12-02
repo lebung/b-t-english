@@ -106,12 +106,19 @@ export interface DashboardData {
 }
 
 // ---------- Course (Sprigo syllabus) ----------
+/**
+ * done: the learner finished the lesson; tested-out: passed the unit test; placed: below the level the placement
+ * test showed (known, not studied here); todo: still to learn. Everything but todo counts as completed.
+ */
+export type CourseLessonStatus = 'done' | 'tested-out' | 'placed' | 'todo'
+
 export interface CourseLessonSummary {
   id: string
   order: number
   title: string
   description: string | null
   completed: boolean
+  status: CourseLessonStatus
 }
 
 export interface CourseUnitView {
@@ -124,6 +131,8 @@ export interface CourseUnitView {
   lessons: CourseLessonSummary[]
   completed: number
   total: number
+  /** The unit can be tested out (it still has lessons to learn). */
+  testable: boolean
 }
 
 export interface CourseLevelView {
@@ -134,6 +143,8 @@ export interface CourseLevelView {
   units: CourseUnitView[]
   completed: number
   total: number
+  /** The whole level is below the placement result. */
+  placed: boolean
 }
 
 export interface CourseOverview {
@@ -141,6 +152,8 @@ export interface CourseOverview {
   sourceUrl: string
   license: string
   recommendedLevel: Cefr
+  /** Level of the latest placement test (lessons below it count as known), or null. */
+  placedLevel: Cefr | null
   levels: CourseLevelView[]
   completed: number
   total: number
@@ -170,6 +183,26 @@ export interface CourseLessonDetail {
   prevId: string | null
   nextId: string | null
   relatedGrammar: { id: string; title: string; cefr: Cefr }[]
+}
+
+export interface UnitTestView {
+  unitId: string
+  title: string
+  cefr: Cefr
+  attempt: number
+  passScore: number
+  questions: { id: string; kind: 'vocabulary' | 'grammar'; prompt: string; passage?: string; options: string[] }[]
+}
+
+export interface UnitTestResult {
+  unitId: string
+  score: number
+  correct: number
+  total: number
+  passed: boolean
+  /** Lessons newly marked as tested out. */
+  markedLessons: number
+  results: { id: string; correct: boolean; answer: number }[]
 }
 
 export interface LessonCompleteResult {
@@ -233,4 +266,13 @@ export const journeyContract = {
   'journey:courseLesson': channel<CourseLessonDetail>()(z.object({ id: LessonId })),
   'journey:courseComplete': channel<LessonCompleteResult>()(z.object({ id: LessonId, completed: z.boolean() })),
   'journey:courseSaveWords': channel<SaveWordsResult>()(z.object({ id: LessonId })),
+  /** A short quiz on a unit's words and level grammar; passing marks the unit's lessons as tested out. */
+  'journey:unitTest': channel<UnitTestView>()(z.object({ unitId: LessonId })),
+  'journey:unitTestSubmit': channel<UnitTestResult>()(
+    z.object({
+      unitId: LessonId,
+      attempt: z.number().int().min(0).max(10_000),
+      answers: z.array(z.object({ id: z.string().min(1).max(120), choice: z.number().int().min(0).max(5) })).max(30),
+    }),
+  ),
 } satisfies Record<`journey:${string}`, ChannelDef>

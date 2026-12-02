@@ -97,6 +97,34 @@ test('Programming mode: switch modes, take the placement, open an exercise with 
   await expect(page.getByTestId('page-journey').first()).toBeVisible()
 })
 
+test('English: word lists by CEFR level fill the word bank; a course unit can be tested out', async () => {
+  const { page } = lq
+  await go(page, '/vocabulary/levels')
+  await expect(page.getByTestId('vocab-levels')).toBeVisible()
+  await expect(page.getByTestId('vocab-level-word').first()).toBeVisible()
+  await page.getByTestId('vocab-level-A2').click()
+  await page.getByTestId('vocab-add-level').click()
+  await expect(
+    page
+      .getByTestId('vocab-level-word')
+      .filter({ hasText: /đã có|in bank/ })
+      .first(),
+  ).toBeVisible()
+
+  await go(page, '/journey/course')
+  const testOut = page.locator('[data-testid^="course-testout-"]').first()
+  await testOut.click()
+  await expect(page.getByTestId('unit-test')).toBeVisible()
+  for (let i = 0; i < 12; i++) {
+    await page.getByTestId('unit-test-option-0').click()
+    if (await page.getByTestId('unit-test-submit').isVisible()) break
+    await page.getByTestId('unit-test-next').click()
+  }
+  await page.getByTestId('unit-test-submit').click()
+  await expect(page.getByTestId('unit-test-result')).toBeVisible()
+  await page.getByTestId('unit-test-close').click()
+})
+
 test('Cinema Mode: play a film from the first scene to an ending', async () => {
   const { page } = lq
   const before = await totalXp(page)

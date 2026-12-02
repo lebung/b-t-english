@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { AssessmentItem } from '../../src/shared/content'
-import { estimateLevel, nextAssessmentItem } from '../../src/core/assessment'
-import { averageCefr, CUMULATIVE_HOURS, ieltsToCefr, nextCefr } from '../../src/core/cefr'
+import type { AssessmentItem, Cefr } from '../../src/shared/content'
+import { estimateLevel, ITEMS_PER_SKILL, MIN_ITEMS_PER_SKILL, nextAssessmentItem } from '../../src/core/assessment'
+import { averageCefr, cefrIndex, CUMULATIVE_HOURS, ieltsToCefr, nextCefr } from '../../src/core/cefr'
 import { addDays, diffDays, isoWeekKey, localDateKey, weekStart } from '../../src/core/dates'
 import {
   computeRegions,
@@ -199,30 +199,36 @@ describe('CEFR, assessment and roadmap', () => {
     expect(CUMULATIVE_HOURS.B2).toBeGreaterThan(CUMULATIVE_HOURS.B1)
   })
 
-  const bank: AssessmentItem[] = (['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const).flatMap((cefr) =>
-    [1, 2].map((n) => ({
-      id: `${cefr}-${n}`,
-      skill: 'grammar' as const,
-      cefr,
-      prompt: 'q',
-      options: ['a', 'b', 'c'],
-      answerIndex: 0,
-    })),
-  )
-
-  it('adapts difficulty up after a correct answer and down after a wrong one', () => {
-    const first = nextAssessmentItem(bank, [], 'A2')
-    expect(first?.cefr).toBe('A2')
-    const up = nextAssessmentItem(bank, [{ itemId: 'A2-1', cefr: 'A2', correct: true }], 'A2')
-    expect(up?.cefr).toBe('B1')
-    const down = nextAssessmentItem(bank, [{ itemId: 'A2-1', cefr: 'A2', correct: false }], 'A2')
-    expect(down?.cefr).toBe('A1')
-    const done = nextAssessmentItem(
-      bank,
-      Array.from({ length: 6 }, (_, i) => ({ itemId: `x${i}`, cefr: 'A1' as const, correct: true })),
-      'A2',
+  it('adapts: harder items after right answers, easier after wrong ones, and stops within the limits', () => {
+    const big: AssessmentItem[] = (['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const).flatMap((cefr) =>
+      [1, 2, 3, 4, 5, 6].map((n) => ({
+        id: `${cefr}-${n}`,
+        skill: 'grammar' as const,
+        cefr,
+        prompt: 'q',
+        options: ['a', 'b', 'c', 'd'],
+        answerIndex: 0,
+      })),
     )
-    expect(done).toBeNull()
+    const first = nextAssessmentItem(big, [], 'A2')
+    expect(first?.cefr).toBe('A2')
+    const run = (correct: boolean) => {
+      const answered: { itemId: string; cefr: Cefr; correct: boolean }[] = []
+      for (let item = nextAssessmentItem(big, [], 'A2'); item; item = nextAssessmentItem(big, answered, 'A2'))
+        answered.push({ itemId: item.id, cefr: item.cefr, correct })
+      return answered
+    }
+    const strong = run(true)
+    const weak = run(false)
+    expect(cefrIndex(strong[strong.length - 1]!.cefr)).toBeGreaterThan(cefrIndex('A2'))
+    expect(cefrIndex(weak[weak.length - 1]!.cefr)).toBeLessThanOrEqual(cefrIndex('A2'))
+    for (const a of [strong, weak]) {
+      expect(a.length).toBeGreaterThanOrEqual(MIN_ITEMS_PER_SKILL)
+      expect(a.length).toBeLessThanOrEqual(ITEMS_PER_SKILL)
+    }
+    expect(estimateLevel(strong, 'A2').cefr).not.toBe('A1')
+    expect(['B2', 'C1', 'C2']).toContain(estimateLevel(strong, 'A2').cefr)
+    expect(estimateLevel(weak, 'A2').cefr).toBe('A1')
   })
 
   it('estimates the highest level answered reliably', () => {

@@ -21,6 +21,7 @@ const ROUTES: { route: string; testId: string; name: string }[] = [
   { route: '/writing', testId: 'page-writing', name: 'writing' },
   { route: '/grammar', testId: 'page-grammar', name: 'grammar' },
   { route: '/vocabulary', testId: 'page-vocabulary', name: 'vocabulary' },
+  { route: '/vocabulary/levels', testId: 'page-vocabulary', name: 'vocabulary-levels' },
   { route: '/cinema', testId: 'page-cinema', name: 'cinema' },
   { route: '/tutor', testId: 'page-tutor', name: 'tutor' },
   { route: '/game', testId: 'page-game', name: 'game' },

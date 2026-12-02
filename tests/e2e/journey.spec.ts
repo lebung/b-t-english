@@ -44,9 +44,11 @@ test('onboarding creates a profile and starts the placement test', async () => {
 
 test('adaptive placement test produces a CEFR result and a roadmap', async () => {
   const { page } = lq
+  // Adaptive length: 4 auto-graded skills × 5–10 items, so allow for the longest test.
+  test.setTimeout(240_000)
   await page.getByTestId('assessment-start').click()
-  // 4 auto-graded skills × 6 items. Answer every item with the first option.
-  for (let i = 0; i < 40; i++) {
+  // Answer every item with the first option.
+  for (let i = 0; i < 45; i++) {
     if (await page.getByTestId('assessment-writing').isVisible()) break
     await page.getByTestId('assessment-option-0').click()
     await page.getByTestId('assessment-next').click()

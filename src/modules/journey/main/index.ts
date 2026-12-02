@@ -61,5 +61,7 @@ export const journeyMain: ModuleMain = {
     router.handle('journey:courseLesson', ({ id }) => course.lesson(id))
     router.handle('journey:courseComplete', ({ id, completed }) => course.complete(id, completed))
     router.handle('journey:courseSaveWords', ({ id }) => course.saveWords(id))
+    router.handle('journey:unitTest', ({ unitId }) => course.unitTest(unitId))
+    router.handle('journey:unitTestSubmit', (input) => course.submitUnitTest(input))
   },
 }

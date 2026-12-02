@@ -89,6 +89,26 @@ export interface AssessmentItemView {
   total: number // max items for this skill
 }
 
+/** A word of the CEFR word lists (Vocabulary → By level). */
+export interface LevelWord {
+  word: string
+  cefr: Cefr
+  pos: string[]
+  ipa: string | null
+  meaningsVi: string[]
+  examples: { en: string; vi: string; source: string }[]
+  /** Frequency rank in the New General Service List (1 = most common), when listed there. */
+  rank: number | null
+  saved: boolean
+}
+
+export interface LevelWordsPage {
+  items: LevelWord[]
+  total: number
+  /** Words per level and how many of them are already in the word bank. */
+  levels: { cefr: Cefr; total: number; saved: number }[]
+}
+
 export interface SkillResult {
   skill: Skill
   cefr: Cefr

@@ -197,6 +197,8 @@ export const AssessmentItemSchema = z
     passage: z.string().optional(), // reading text or listening script (spoken via TTS)
     options: z.array(z.string().min(1)).min(3).max(4),
     answerIndex: z.number().int().min(0),
+    /** IRT difficulty on the ability scale (A1 ≈ −2 … C2 ≈ +3); defaults to the centre of `cefr`. */
+    difficulty: z.number().min(-4).max(5).optional(),
   })
   .refine((q) => q.answerIndex < q.options.length, { message: 'answerIndex out of range' })
 export type AssessmentItem = z.infer<typeof AssessmentItemSchema>

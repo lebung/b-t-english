@@ -1,0 +1,15 @@
+{
+  "id": "cefr-vocab",
+  "name": "CEFR vocabulary with Vietnamese meanings (A1-C2)",
+  "version": "1.0.0",
+  "license": "CC-BY-SA-4.0",
+  "source": "https://github.com/openlanguageprofiles/olp-en-cefrj",
+  "commit": "n/a",
+  "copyright": "CEFR-J Wordlist (c) Tono Laboratory, TUFS; Octanove C1/C2 (c) Octanove Labs; NGSL (c) Browne, Culligan & Phillips; Wiktionary contributors; Tatoeba contributors",
+  "attribution": "Levels: CEFR-J Wordlist Version 1.5, compiled by Yukio Tono, Tokyo University of Foreign Studies (retrieved from http://www.cefr-j.org/download.html) and the Octanove Vocabulary Profile C1/C2 1.0 (CC BY-SA 4.0). Frequency: New General Service List (NGSL) 1.2 (CC BY-SA 4.0). Vietnamese meanings and IPA: Vietnamese Wiktionary (vi.wiktionary.org, CC BY-SA 3.0 / GFDL) via kaikki.org (Tatu Ylonen, Wiktextract, LREC 2022). Example sentences: Tatoeba (tatoeba.org, CC BY 2.0 FR) via www.manythings.org/anki; each sentence keeps its Tatoeba number and contributors. Compiled for B&T English; this pack is CC BY-SA 4.0.",
+  "files": [
+    "words.json"
+  ],
+  "content_sha256": "0a8f6c63b65d20aa80f87d5607b8d78ed474eeda70f0feee8823185a959bae82",
+  "converted_at": "2026-12-02"
+}

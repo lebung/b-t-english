@@ -238,6 +238,8 @@ export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge
     return { items: all.slice(offset, offset + (input?.limit ?? 50)), total: all.length }
   })
   r.handle('vocab:lookup', ({ word, context, useAi }) => k.vocab.lookup(word, { context, useAi }))
+  r.handle('vocab:levelWords', (input) => k.vocab.levelWords(input))
+  r.handle('vocab:addLevelWords', ({ cefr, count }) => k.vocab.addLevelWords(cefr, count))
 
   // ---------- progress ----------
   r.handle('progress:game', () => k.progress.gameState())

@@ -197,6 +197,26 @@ SOFTWARE.
 
 ---
 
+## Open data in the CEFR vocabulary pack
+
+The pack `src/content/packs/cefr-vocab/` is compiled by `scripts/build_cefr_vocab.py` from the sources below and is
+distributed under **CC BY-SA 4.0** (some sources are ShareAlike). See `docs/ENGLISH_DATA.md`.
+
+- **CEFR-J Wordlist Version 1.5** – compiled by Yukio Tono, Tokyo University of Foreign Studies
+  (https://github.com/openlanguageprofiles/olp-en-cefrj). Free for research and commercial use with citation.
+  Used for the A1–B2 level of each word.
+- **Octanove Vocabulary Profile C1/C2 1.0** – Octanove Labs, CC BY-SA 4.0 (same repository). C1–C2 levels.
+- **New General Service List (NGSL) 1.2** – Browne, C., Culligan, B. & Phillips, J., CC BY-SA 4.0
+  (https://www.newgeneralservicelist.com). Frequency rank.
+- **Vietnamese Wiktionary** – Wiktionary contributors, CC BY-SA 3.0 and GFDL (https://vi.wiktionary.org), extracted by
+  Wiktextract / kaikki.org (Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable Structured Data", LREC 2022).
+  Vietnamese meanings and IPA; the everyday meanings were selected among the Wiktionary senses
+  (`scripts/data/cefr-vocab-picks.json`).
+- **Tatoeba** – Tatoeba contributors, CC BY 2.0 FR (https://tatoeba.org), via https://www.manythings.org/anki.
+  English–Vietnamese example sentences; every sentence keeps its Tatoeba numbers and contributor names.
+
+---
+
 ## Projects consulted for ideas only
 
 The following projects were reviewed for product and UX ideas. **No code, data, text or media was copied** from

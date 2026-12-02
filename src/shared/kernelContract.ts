@@ -10,6 +10,7 @@ import {
   type TelegramStatus,
 } from './telegram'
 import type {
+  LevelWordsPage,
   Achievement,
   ActivityEntry,
   AiConfigView,
@@ -278,6 +279,20 @@ export const kernelContract = {
         limit: z.number().int().min(1).max(200).optional(),
       })
       .optional(),
+  ),
+  /** CEFR word lists (cefr-vocab pack): one level, most frequent first, with what the learner already saved. */
+  'vocab:levelWords': channel<LevelWordsPage>()(
+    z.object({
+      cefr: CefrSchema,
+      query: shortText(80).optional(),
+      unsavedOnly: z.boolean().optional(),
+      offset: z.number().int().min(0).max(20_000).default(0),
+      limit: z.number().int().min(1).max(100).default(30),
+    }),
+  ),
+  /** Adds the next `count` words of a level that are not in the bank yet (no XP: a list is not learning). */
+  'vocab:addLevelWords': channel<{ added: number; words: string[] }>()(
+    z.object({ cefr: CefrSchema, count: z.number().int().min(1).max(50) }),
   ),
   'vocab:lookup': channel<DictionaryResult | null>()(
     z.object({

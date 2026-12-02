@@ -14,7 +14,20 @@ import type { Reward } from '@shared/types'
 import type { Kernel } from '../../../main/kernel'
 import { UserError } from '../../../main/ipc/router'
 import { relatedGrammarTopics } from './logic'
-import type { CourseLessonDetail, CourseOverview, LessonCompleteResult, SaveWordsResult } from '../contract'
+import { CEFR_LEVELS } from '@shared/content'
+import type {
+  CourseLessonDetail,
+  CourseLessonStatus,
+  CourseOverview,
+  LessonCompleteResult,
+  SaveWordsResult,
+  UnitTestResult,
+  UnitTestView,
+} from '../contract'
+import { buildUnitTest, isBelow, UNIT_TEST_PASS, type UnitTestQuestion } from './unitTest'
+
+/** Module name of unit-test attempts in lesson_attempts (separate from lesson completions). */
+export const UNIT_TEST_MODULE = 'journey-unit-test'
 
 export const COURSE_ATTRIBUTION = 'Course outline adapted from Sprigo (MIT)'
 
@@ -67,18 +80,64 @@ export class CourseService {
     return new Map(rows.map((r) => [r.content_ref, r.at]))
   }
 
+  /** Lessons passed through a unit test (rows written by submitUnitTest). */
+  private testedOut(): Set<string> {
+    return new Set(
+      this.k.db
+        .all<{ content_ref: string; details: string | null }>(
+          "SELECT content_ref, details FROM lesson_attempts WHERE module = 'journey'",
+        )
+        .filter((r) => {
+          try {
+            return (JSON.parse(r.details ?? '{}') as { kind?: string }).kind === 'test-out'
+          } catch {
+            return false
+          }
+        })
+        .map((r) => r.content_ref),
+    )
+  }
+
+  /** Level of the latest completed placement test. */
+  private placedLevel(): Cefr | null {
+    return (
+      this.k.db.value<Cefr>(
+        'SELECT overall_cefr FROM assessments WHERE completed_at IS NOT NULL ORDER BY completed_at DESC, id DESC LIMIT 1',
+      ) ?? null
+    )
+  }
+
+  private statusOf(
+    id: string,
+    cefr: Cefr,
+    done: Map<string, string>,
+    tested: Set<string>,
+    placed: Cefr | null,
+  ): CourseLessonStatus {
+    if (tested.has(id)) return 'tested-out'
+    if (done.has(id)) return 'done'
+    if (placed && isBelow(CEFR_LEVELS, cefr, placed)) return 'placed'
+    return 'todo'
+  }
+
   overview(): CourseOverview {
     const syllabus = this.load()
     const done = this.completedMap()
+    const tested = this.testedOut()
+    const placed = this.placedLevel()
     const levels = syllabus.map((level) => {
       const units = level.units.map((u) => {
-        const lessons = u.lessons.map((l) => ({
-          id: l.id,
-          order: l.order,
-          title: l.title,
-          description: l.description,
-          completed: done.has(l.id),
-        }))
+        const lessons = u.lessons.map((l) => {
+          const status = this.statusOf(l.id, l.cefr, done, tested, placed)
+          return {
+            id: l.id,
+            order: l.order,
+            title: l.title,
+            description: l.description,
+            completed: status !== 'todo',
+            status,
+          }
+        })
         return {
           id: u.id,
           order: u.order,
@@ -89,6 +148,7 @@ export class CourseService {
           lessons,
           completed: lessons.filter((l) => l.completed).length,
           total: lessons.length,
+          testable: lessons.some((l) => l.status === 'todo'),
         }
       })
       return {
@@ -99,6 +159,7 @@ export class CourseService {
         units,
         completed: units.reduce((n, u) => n + u.completed, 0),
         total: units.reduce((n, u) => n + u.total, 0),
+        placed: !!placed && isBelow(CEFR_LEVELS, level.cefr, placed),
       }
     })
     return {
@@ -106,6 +167,7 @@ export class CourseService {
       sourceUrl: this.meta?.source ?? 'https://github.com/ozerozdas/sprigo',
       license: this.meta?.license ?? 'MIT',
       recommendedLevel: this.k.learner.overallCefr(),
+      placedLevel: placed,
       levels,
       completed: levels.reduce((n, l) => n + l.completed, 0),
       total: levels.reduce((n, l) => n + l.total, 0),
@@ -201,6 +263,91 @@ export class CourseService {
       this.k.db.run("DELETE FROM lesson_attempts WHERE module = 'journey' AND content_ref = ?", [id])
     }
     return { lesson: this.lesson(id), reward }
+  }
+
+  // ---------- unit test-out ----------
+  private unitOrThrow(unitId: string) {
+    const syllabus = this.load()
+    for (const level of syllabus) {
+      const unit = level.units.find((u) => u.id === unitId)
+      if (unit) return { unit, level }
+    }
+    throw new UserError('not_found', 'Không tìm thấy unit này trong khóa học.')
+  }
+
+  private unitAttempts(unitId: string): number {
+    return Number(
+      this.k.db.value('SELECT COUNT(*) FROM lesson_attempts WHERE module = ? AND content_ref = ?', [
+        UNIT_TEST_MODULE,
+        unitId,
+      ]) ?? 0,
+    )
+  }
+
+  private questions(unitId: string, attempt: number): UnitTestQuestion[] {
+    const { unit } = this.unitOrThrow(unitId)
+    const levelWords = this.k.content.cefrWords().filter((w) => w.cefr === unit.cefr && w.vi.length)
+    const grammar = this.k.content.assessment().filter((i) => i.skill === 'grammar' && i.cefr === unit.cefr)
+    return buildUnitTest(unit, attempt, (w) => this.k.content.cefrWord(w), levelWords, grammar)
+  }
+
+  unitTest(unitId: string): UnitTestView {
+    const { unit } = this.unitOrThrow(unitId)
+    const attempt = this.unitAttempts(unitId)
+    const qs = this.questions(unitId, attempt)
+    if (qs.length < 5) throw new UserError('unit_test_unavailable', 'Unit này chưa đủ câu hỏi để kiểm tra vượt bài.')
+    return {
+      unitId,
+      title: unit.title,
+      cefr: unit.cefr,
+      attempt,
+      passScore: UNIT_TEST_PASS,
+      questions: qs.map((q) => ({
+        id: q.id,
+        kind: q.kind,
+        prompt: q.prompt,
+        ...(q.passage ? { passage: q.passage } : {}),
+        options: q.options,
+      })),
+    }
+  }
+
+  submitUnitTest(input: {
+    unitId: string
+    attempt: number
+    answers: { id: string; choice: number }[]
+  }): UnitTestResult {
+    const { unit } = this.unitOrThrow(input.unitId)
+    // Grade the questions of that attempt; a stale attempt number (another try meanwhile) is rejected.
+    if (input.attempt !== this.unitAttempts(input.unitId))
+      throw new UserError('unit_test_stale', 'Bài kiểm tra này đã cũ. Hãy mở lại để làm bài mới.')
+    const qs = this.questions(input.unitId, input.attempt)
+    const given = new Map(input.answers.map((a) => [a.id, a.choice]))
+    const results = qs.map((q) => ({ id: q.id, correct: given.get(q.id) === q.answer, answer: q.answer }))
+    const correct = results.filter((r) => r.correct).length
+    const score = qs.length ? correct / qs.length : 0
+    const passed = score >= UNIT_TEST_PASS
+    const nowIso = this.k.now().toISOString()
+    let marked = 0
+    this.k.db.transaction(() => {
+      this.k.db.run(
+        `INSERT INTO lesson_attempts(module, content_ref, title, score, duration_sec, details, created_at)
+         VALUES (?, ?, ?, ?, 0, ?, ?)`,
+        [UNIT_TEST_MODULE, unit.id, unit.title, score, JSON.stringify({ passed, correct, total: qs.length }), nowIso],
+      )
+      if (!passed) return
+      const done = this.completedMap()
+      for (const l of unit.lessons) {
+        if (done.has(l.id)) continue
+        this.k.db.run(
+          `INSERT INTO lesson_attempts(module, content_ref, title, score, duration_sec, details, created_at)
+           VALUES ('journey', ?, ?, ?, 0, ?, ?)`,
+          [l.id, l.title, score, JSON.stringify({ kind: 'test-out', unitId: unit.id, cefr: l.cefr }), nowIso],
+        )
+        marked++
+      }
+    })
+    return { unitId: unit.id, score, correct, total: qs.length, passed, markedLessons: marked, results }
   }
 
   saveWords(id: string): SaveWordsResult {

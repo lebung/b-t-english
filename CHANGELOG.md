@@ -2,6 +2,27 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.8.0] – 2026-12-02
+
+### Tiếng Anh: dữ liệu chuẩn, xếp lớp thích ứng, không học lại phần đã biết
+
+- **Từ vựng theo cấp CEFR (Từ vựng → Theo cấp độ):**
+  - 8.648 từ A1–C2: cấp theo CEFR-J và Octanove, thứ tự theo độ thông dụng (NGSL).
+  - **~95% có nghĩa tiếng Việt** từ Wiktionary; nghĩa thông dụng được chọn lọc thay cho nghĩa hiếm mà Wiktionary
+    xếp đầu (ví dụ _want_ → "muốn", không phải "thiếu").
+  - Câu ví dụ Anh–Việt của Tatoeba cho phần lớn từ A1–A2.
+  - Bấm **Thêm 20 từ tiếp theo** để đưa vào kho ôn tập (bỏ qua từ đã có, không cộng XP ảo).
+- **Tra từ có nghĩa cho hầu hết từ trong khóa học** (trước đây chỉ 206/1.264 mục có nghĩa).
+- **Bài xếp lớp mới theo IRT** (mô hình chuẩn của các bài thi thích ứng):
+  - Sau mỗi câu, app ước lượng lại trình độ và chọn câu cung cấp nhiều thông tin nhất ở đúng mức đó.
+  - Mỗi kỹ năng dừng khi đủ chắc chắn (5–10 câu) thay vì cố định 6 câu.
+  - Phần từ vựng có thêm câu hỏi "chọn nghĩa đúng" lấy từ danh sách CEFR.
+- **Không phải học lại cái đã biết:**
+  - Sau bài xếp lớp, các cấp thấp hơn trình độ của bạn hiện là "đã biết qua bài xếp lớp".
+  - Mỗi unit có nút **Kiểm tra vượt bài**: 12 câu về từ vựng của chính unit và ngữ pháp cùng cấp; đạt 80% là cả
+    unit được đánh dấu "đã vượt". Mỗi lần làm lại là bộ câu hỏi mới.
+- Ghi công nguồn dữ liệu trong `THIRD_PARTY_NOTICES.md` và `docs/ENGLISH_DATA.md`.
+
 ## [1.7.0] – 2026-12-02
 
 ### Mới: chế độ Lập trình (Java)

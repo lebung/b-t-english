@@ -23,6 +23,30 @@ export const PackMetaSchema = z.object({
 })
 export type PackMeta = z.infer<typeof PackMetaSchema>
 
+/** pack.json of data packs compiled from several open-data sources (any open license, no single commit). */
+export const DataPackMetaSchema = PackMetaSchema.extend({
+  license: z.string().min(1),
+  commit: z.string().min(1),
+})
+
+// ---- cefr-vocab/words.json ----
+
+/** One headword: CEFR level (CEFR-J / Octanove), NGSL rank, Vietnamese meanings (Wiktionary), Tatoeba examples. */
+export const CefrWordSchema = z.object({
+  w: z.string().min(1),
+  cefr: CefrSchema,
+  pos: z.array(z.string().min(1)).min(1),
+  variants: z.array(z.string().min(1)).optional(),
+  rank: z.number().int().positive().optional(),
+  ipa: z.string().min(1).optional(),
+  vi: z.array(z.string().min(1)).max(3),
+  ex: z
+    .array(z.object({ en: z.string().min(1), vi: z.string().min(1), src: z.string().min(1) }))
+    .max(2)
+    .optional(),
+})
+export type CefrWord = z.infer<typeof CefrWordSchema>
+
 // ---- sprigo-en-syllabus/syllabus.json ----
 
 // Activity type ids as used by Sprigo (kept as plain strings so new upstream types do not break loading).
