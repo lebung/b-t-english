@@ -45,6 +45,11 @@
 - **Tiến độ theo chương:** đọc xong một chương lần đầu được cộng XP, tính vào chuỗi ngày học và nhiệm vụ "Đọc". Đọc nhanh hơn 600 từ/phút (lướt) thì chưa được tính. Mục lục đánh dấu chương đã đọc, nút "Đọc tiếp" mở đúng chương đang dở.
 - **An toàn:** chỉ giữ lại chữ của sách, không bao giờ hiển thị HTML hay chạy script trong sách. Có giới hạn kích thước (30 MB, chống file "zip bomb") và từ chối sách có DRM. Sách chỉ lưu trên máy này, không đồng bộ lên mạng.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.15.0.exe`    | 142 733 803 byte | `7739780c744e9fb61daa71998dfc97dd3143598636e2718ed52d58d4cbdb9457` |
+| `BT-English-Portable-1.15.0.exe` | 125 834 379 byte | `0a39a28ee67ca3f061c28f768b2dc5cc7eaed18ed8f048a750cc20e682285465` |
+
 ## [1.14.0] – 2026-12-02
 
 ### Chế độ mới: ISTQB – luyện thi Certified Tester Foundation Level (CTFL v4.0.1)
