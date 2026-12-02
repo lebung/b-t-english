@@ -15,7 +15,12 @@ export function parseArea(args: string): CertAreaId | null {
   if (!a) return null
   const n = Number(a)
   if (Number.isInteger(n) && n >= 1 && n <= CERT_AREAS.length) return CERT_AREAS[n - 1]!.id
-  const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase()
+  const fold = (s: string) =>
+    s
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .toLowerCase()
   const hit = CERT_AREAS.find(
     (x) => x.id === a || x.id.startsWith(a) || fold(x.title).includes(fold(a)) || x.titleEn.toLowerCase().includes(a),
   )

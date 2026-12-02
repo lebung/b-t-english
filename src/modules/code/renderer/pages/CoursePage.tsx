@@ -2,7 +2,7 @@
 // floor above the exercises that teach what it needs). Exercises open as their prerequisites are mastered; the
 // placement test marks what the learner already knows so they never redo it.
 import { motion } from 'framer-motion'
-import { CheckCircle2, Coffee, Compass, ExternalLink, Lock, Play, Sparkles } from 'lucide-react'
+import { Award, CheckCircle2, Coffee, Compass, ExternalLink, Lock, Play, Sparkles } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Badge, Button, Card, ErrorState, LoadingBlock, PageHeader, ProgressBar, cx } from '@/components/ui'
 import { useL } from '@/i18n'
@@ -183,6 +183,22 @@ export default function CoursePage() {
         ))}
 
       <PracticeSection items={data.practice} />
+
+      <Card className="flex flex-wrap items-center gap-4 border-warning/40 bg-warning/5" data-testid="code-cert-cta">
+        <Award className="size-8 shrink-0 text-warning" />
+        <div className="min-w-0 flex-1">
+          <div className="font-semibold">{L('Aiming for a Java certificate?', 'Muốn lấy chứng chỉ Java?')}</div>
+          <p className="text-sm text-muted">
+            {L(
+              'Prepare for Oracle 1Z0-830 (Java SE 21 Developer Professional): lessons for the 11 exam topics, 280 verified questions and timed mock exams.',
+              'Luyện thi Oracle 1Z0-830 (Java SE 21 Developer Professional): bài học cho 11 chủ đề của đề thi, 280 câu hỏi đã kiểm chứng và thi thử có tính giờ.',
+            )}
+          </p>
+        </div>
+        <Button variant="primary" icon={<Award className="size-4" />} onClick={() => navigate('/code/cert')}>
+          {L('OCP certification', 'Luyện thi OCP')}
+        </Button>
+      </Card>
 
       <Card className="text-xs text-muted">
         <div className="flex flex-wrap items-center gap-2">

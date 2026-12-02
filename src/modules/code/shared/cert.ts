@@ -162,3 +162,29 @@ export interface CertMockResult {
   /** An AI provider is set up (the "ask the AI tutor" button). */
   aiAvailable: boolean
 }
+
+/** What to do next on the certification page. */
+export type CertNextStep =
+  | { kind: 'lesson'; area: CertAreaId; title: string }
+  | { kind: 'practice'; area: CertAreaId; title: string; accuracy: number | null }
+  | { kind: 'mock' }
+
+/**
+ * The next step: an unread lesson first (study order), then the weakest area below the pass mark, then a first
+ * mock exam, then the area with the most unanswered questions, then another mock exam.
+ */
+export function certNextStep(o: Pick<CertOverview, 'areas' | 'exam' | 'mocks'>): CertNextStep {
+  const unread = o.areas.find((a) => !a.lessonRead)
+  if (unread) return { kind: 'lesson', area: unread.id, title: unread.title }
+  const pass = o.exam.passPercent / 100
+  const weak = o.areas
+    .filter((a) => a.accuracy !== null && a.accuracy < pass)
+    .sort((a, b) => (a.accuracy ?? 0) - (b.accuracy ?? 0))[0]
+  if (weak) return { kind: 'practice', area: weak.id, title: weak.title, accuracy: weak.accuracy }
+  if (!o.mocks.length) return { kind: 'mock' }
+  const fresh = o.areas
+    .filter((a) => a.answered < a.questions)
+    .sort((a, b) => a.answered / (a.questions || 1) - b.answered / (b.questions || 1))[0]
+  if (fresh) return { kind: 'practice', area: fresh.id, title: fresh.title, accuracy: fresh.accuracy }
+  return { kind: 'mock' }
+}

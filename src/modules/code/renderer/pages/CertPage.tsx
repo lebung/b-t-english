@@ -10,11 +10,13 @@ import {
   FileCheck2,
   ListChecks,
   Shuffle,
+  Target,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Badge, Button, Card, ErrorState, LoadingBlock, PageHeader, ProgressBar, cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, useApi } from '@/lib/api'
+import { certNextStep } from '../../shared/cert'
 
 export default function CertPage() {
   const L = useL()
@@ -26,6 +28,31 @@ export default function CertPage() {
 
   const best = data.mocks.reduce<number | null>((m, x) => (m === null || x.percent > m ? x.percent : m), null)
   const read = data.areas.filter((a) => a.lessonRead).length
+  const step = certNextStep(data)
+  const stepText =
+    step.kind === 'lesson'
+      ? L(`Read the lesson "${step.title}"`, `Học bài "${step.title}"`)
+      : step.kind === 'practice'
+        ? step.accuracy !== null && step.accuracy < data.exam.passPercent / 100
+          ? L(
+              `Practise "${step.title}" – ${Math.round(step.accuracy * 100)}% right so far, below the pass mark`,
+              `Luyện thêm "${step.title}" – mới đúng ${Math.round(step.accuracy * 100)}%, dưới mức đạt`,
+            )
+          : L(`Practise "${step.title}" – questions you have not tried yet`, `Luyện "${step.title}" – còn câu chưa làm`)
+        : data.mocks.length
+          ? L(
+              'Every area is above the pass mark: sit another mock exam',
+              'Mọi chủ đề đều trên mức đạt: thi thử thêm một lần',
+            )
+          : L('Lessons done: sit your first timed mock exam', 'Đã học xong các bài: thi thử lần đầu có tính giờ')
+  const stepGo = () =>
+    navigate(
+      step.kind === 'lesson'
+        ? `/code/cert/learn/${step.area}`
+        : step.kind === 'practice'
+          ? `/code/cert/practice/${step.area}`
+          : '/code/cert/mock',
+    )
 
   return (
     <div className="mx-auto max-w-5xl space-y-5" data-testid="page-code-cert">
@@ -53,6 +80,17 @@ export default function CertPage() {
           </div>
         }
       />
+
+      <Card className="flex flex-wrap items-center gap-3 border-accent/40 bg-accent/5" data-testid="cert-next-step">
+        <Target className="size-6 shrink-0 text-accent" />
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-semibold text-muted">{L('Next step', 'Nên làm tiếp')}</div>
+          <div className="font-semibold">{stepText}</div>
+        </div>
+        <Button variant="primary" onClick={stepGo} data-testid="cert-next-step-go">
+          {L('Go', 'Bắt đầu')}
+        </Button>
+      </Card>
 
       <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
         <Card>
