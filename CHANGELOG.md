@@ -18,6 +18,11 @@
 - Lời giải mẫu của cả 129 bài đã được chạy thử. Bỏ 7 bài không chấm công bằng được trong app: bài tái cấu trúc mà code ban đầu
   đã qua hết test, bài cần thư viện ngoài, và bài chạy quá giới hạn thời gian.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.11.0.exe`    | 142 011 796 byte | `4ad557b4a87a67e41757a905e1d2271798fb6b5a55c9cbeffd8ee2801776fa29` |
+| `BT-English-Portable-1.11.0.exe` | 125 137 033 byte | `b77a7c479bc88aaa75fa268a70234750da3b6d134ed0dc211a9c5867f023d536` |
+
 ## [1.10.0] – 2026-12-02
 
 ### Lộ trình liên kết: học theo khóa, ôn đúng từ vừa học, kiểm tra cuối cấp
