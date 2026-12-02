@@ -17,6 +17,9 @@ export const MODULES = [
 ] as const
 export type ModuleId = (typeof MODULES)[number]
 
+export const APP_MODES = ['english', 'code'] as const
+export type AppMode = (typeof APP_MODES)[number]
+
 export const PROVIDERS = ['gemini', 'openai', 'mock'] as const
 export type ProviderId = (typeof PROVIDERS)[number]
 export const USER_PROVIDERS = ['gemini', 'openai'] as const
@@ -486,6 +489,8 @@ export interface AppSettings {
   launchAtLogin: boolean
   /** Check for new versions in the background and download them, ready to install with one click. */
   autoUpdate: boolean
+  /** Which half of the app is shown: learning English, or learning to program. */
+  appMode: AppMode
 }
 
 // ---------- App updates ----------

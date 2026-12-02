@@ -35,7 +35,7 @@ import type {
   VocabItem,
   VocabStats,
 } from './types'
-import { MODULES, SKILLS, TUTOR_STYLES, USER_PROVIDERS } from './types'
+import { APP_MODES, MODULES, SKILLS, TUTOR_STYLES, USER_PROVIDERS } from './types'
 
 const Provider = z.enum(USER_PROVIDERS)
 const Id = z.object({ id: z.number().int().positive() })
@@ -72,6 +72,7 @@ export const SettingsPatchSchema = z.object({
   runInBackground: z.boolean().optional(),
   launchAtLogin: z.boolean().optional(),
   autoUpdate: z.boolean().optional(),
+  appMode: z.enum(APP_MODES).optional(),
 })
 
 export const SaveWordSchema = z.object({

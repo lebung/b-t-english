@@ -13,7 +13,7 @@ function inline(text: string): ReactNode[] {
     if (part.startsWith('**') && part.endsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>
     if (part.startsWith('`') && part.endsWith('`'))
       return (
-        <code key={i} className="rounded bg-surface-3 px-1 py-px font-mono text-[0.9em]">
+        <code key={i} className="rounded bg-surface-3 px-1 py-px font-code text-[0.9em]">
           {part.slice(1, -1)}
         </code>
       )
@@ -57,7 +57,7 @@ export function ConsoleView({ result, running }: { result: RunResult | null; run
   const L = useL()
   if (running)
     return (
-      <div className="flex items-center gap-2 rounded-xl bg-[#14161c] p-4 font-mono text-sm text-[#c8ccd4]">
+      <div className="flex items-center gap-2 rounded-xl bg-[#14161c] p-4 font-code text-sm text-[#c8ccd4]">
         <Loader2 className="size-4 animate-spin" /> {L('Compiling and running…', 'Đang biên dịch và chạy…')}
       </div>
     )
@@ -65,7 +65,7 @@ export function ConsoleView({ result, running }: { result: RunResult | null; run
   const rt = !result.compileErrors.length ? explainRuntimeError(result.stderr) : null
   return (
     <div
-      className="overflow-hidden rounded-xl bg-[#14161c] font-mono text-sm text-[#e6e6e6]"
+      className="overflow-hidden rounded-xl bg-[#14161c] font-code text-sm text-[#e6e6e6]"
       data-testid="code-console"
     >
       <div className="flex items-center gap-2 border-b border-white/10 px-4 py-1.5 text-xs text-[#8b93a1]">

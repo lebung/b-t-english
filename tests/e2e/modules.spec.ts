@@ -61,52 +61,40 @@ test('Grammar Kingdom: complete a drill and earn XP', async () => {
   expect(await totalXp(page)).toBeGreaterThan(before)
 })
 
-test('Learn Java: finish the first lesson step by step and earn XP', async () => {
+test('Programming mode: switch modes, take the placement, open an exercise with the editor', async () => {
   const { page } = lq
-  const before = await totalXp(page)
-  await go(page, '/code')
-  await expect(page.getByTestId('code-runtime')).toBeVisible()
+  await go(page, '/')
+  await page.getByTestId('mode-code').click()
+  await expect(page).toHaveURL(/#\/code$/)
+  await expect(page.getByTestId('code-level')).toBeVisible()
+  // the sidebar only shows programming entries in this mode
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(2)
+
   // E2E never uses a JDK installed on the machine: the one-time install is offered instead.
   await expect(page.getByTestId('code-install-java')).toBeVisible()
-  await page.getByTestId('code-continue').click()
-  const lesson = await page.evaluate(async () => {
-    const id = window.location.hash.split('/').pop() ?? ''
-    const res = (await window.lq.invoke('code:lesson', { id })) as {
-      data: { lesson: { steps: Record<string, unknown>[] } }
-    }
-    return res.data.lesson
-  })
-  for (const [i, step] of lesson.steps.entries()) {
-    await expect(page.getByTestId('code-step')).toHaveAttribute('data-kind', String(step.kind))
-    if (step.kind === 'predict') await page.getByTestId(`code-option-${step.answer as number}`).click()
-    else if (step.kind === 'quiz') {
-      const answer = step.answer as number[]
-      for (const a of answer) await page.getByTestId(`code-option-${a}`).click()
-      if (answer.length > 1) await page.getByTestId('code-check').click()
-    } else if (step.kind === 'order') {
-      for (const line of step.lines as string[])
-        await page.getByTestId('code-order-line').filter({ hasText: line.trim() }).first().click()
-      await page.getByTestId('code-check').click()
-    } else if (step.kind === 'fill') {
-      for (const [g, b] of (step.blanks as { answers: string[] }[]).entries())
-        await page.getByTestId(`code-gap-${g}`).fill(b.answers[0] ?? '')
-      await page.getByTestId('code-check').click()
-    } else if (step.kind === 'fix' || step.kind === 'write') {
-      await page.getByRole('button', { name: /Tạm bỏ qua|Skip for now/ }).click()
-    }
-    if (step.kind !== 'explain' && step.kind !== 'fix' && step.kind !== 'write')
-      await expect(page.getByTestId('code-feedback-ok')).toBeVisible()
-    if (i < lesson.steps.length - 1) await page.getByTestId('code-next').click()
+  await page.getByTestId('code-start-placement').click()
+  await page.getByTestId('placement-start').click()
+  for (let i = 0; i < 12; i++) {
+    if (await page.getByTestId('placement-finish').isVisible()) break
+    await page.getByTestId('placement-dont-know').click()
   }
-  await page.getByTestId('code-finish').click()
-  await expect(page.getByTestId('code-summary')).toBeVisible()
-  await dismissRewards(page)
-  await page.getByTestId('code-save-terms').click()
-  await expect(page.getByTestId('code-save-terms')).toBeDisabled()
-  expect(await totalXp(page)).toBeGreaterThan(before)
-  // the next lesson is now open on the course map
-  await go(page, '/code')
-  await expect(page.locator('[data-testid^="code-lesson-"]').nth(1)).toBeEnabled()
+  await page.getByTestId('placement-finish').click()
+  await expect(page.getByTestId('placement-result')).toBeVisible()
+  await page.getByTestId('placement-done').click()
+  await expect(page.getByTestId('code-placement-cta')).toHaveCount(0)
+
+  await page.getByTestId('code-exercise-lasagna').click()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await page.getByTestId('code-to-tasks').click()
+  await expect(page.getByTestId('code-task-1')).toBeVisible()
+  await expect(page.locator('.monaco-editor').first()).toBeVisible()
+  await expect(page.getByTestId('code-run-tests')).toBeDisabled()
+  await page.screenshot({ path: 'test-results/e2e-artifacts/code-exercise.png' })
+
+  // back to English: its own home page and sidebar
+  await page.getByTestId('mode-english').click()
+  await expect(page).toHaveURL(/#\/$/)
+  await expect(page.getByTestId('page-journey').first()).toBeVisible()
 })
 
 test('Cinema Mode: play a film from the first scene to an ending', async () => {

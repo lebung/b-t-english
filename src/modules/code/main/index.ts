@@ -1,6 +1,7 @@
 // Main-process side of the Code module (learn programming, Java first): registers the IPC handlers.
 import type { Kernel } from '../../../main/kernel'
 import type { ModuleMain } from '../../types.main'
+import { CODE_MIGRATIONS } from './migrations'
 import { CodeService } from './service'
 
 const services = new WeakMap<Kernel, CodeService>()
@@ -18,16 +19,20 @@ export function codeServiceFor(kernel: Kernel): CodeService {
 
 export const codeMain: ModuleMain = {
   id: 'code',
+  migrations: CODE_MIGRATIONS,
   register(router, kernel) {
     const svc = codeServiceFor(kernel)
     router.handle('code:overview', () => svc.overview())
-    router.handle('code:lesson', ({ id }) => svc.lesson(id))
+    router.handle('code:progress', () => svc.progress())
+    router.handle('code:exercise', ({ slug }) => svc.exercise(slug))
+    router.handle('code:saveDraft', ({ slug, files }) => svc.saveDraft(slug, files))
+    router.handle('code:resetDraft', ({ slug }) => svc.resetDraft(slug))
+    router.handle('code:grade', ({ slug, files, durationSec }) => svc.grade(slug, files, durationSec))
     router.handle('code:runtime', (input) => svc.runtimeStatus(!!input?.refresh))
     router.handle('code:installRuntime', () => svc.installRuntime())
     router.handle('code:run', ({ code, stdin }) => svc.run(code, stdin))
-    router.handle('code:check', ({ lessonId, stepId, code }) => svc.check(lessonId, stepId, code))
-    router.handle('code:complete', (input) => svc.complete(input))
-    router.handle('code:saveTerms', ({ lessonId }) => svc.saveTerms(lessonId))
+    router.handle('code:placement', () => svc.placement())
+    router.handle('code:finishPlacement', ({ known }) => svc.finishPlacement(known))
     router.handle('code:explain', (input) => svc.explain(input))
   },
 }

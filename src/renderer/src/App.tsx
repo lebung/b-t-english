@@ -4,7 +4,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-
 import { MODULES_RENDERER } from '@modules/registry.renderer'
 import type { Reward } from '@shared/types'
 import { ErrorBoundary } from './components/shell/ErrorBoundary'
-import { Shell } from './components/shell/Shell'
+import { modeHomePath, modeOfPath, Shell } from './components/shell/Shell'
 import { Button, Modal, Spinner } from './components/ui'
 import { useL } from './i18n'
 import { api, toApiError } from './lib/api'
@@ -119,8 +119,19 @@ export function App() {
   const setBoot = useApp((s) => s.setBoot)
   const profile = useApp((s) => s.profile)
   const dataEpoch = useApp((s) => s.dataEpoch)
+  const appMode = useApp((s) => s.settings?.appMode ?? 'english')
   const [error, setError] = useState<string | null>(null)
   const location = useLocation()
+  const updateSettings = useApp((s) => s.updateSettings)
+  // Opening a page of the other mode (search, a link, a notification) switches the sidebar and top bar with it.
+  // Only a change of page does this – never a change of mode, or it would undo the learner's own switch.
+  // It also runs once the settings have loaded (the app may start on such a page).
+  const routeMode = modeOfPath(location.pathname)
+  const settingsLoaded = useApp((s) => s.settings !== null)
+  useEffect(() => {
+    const current = useApp.getState().settings?.appMode
+    if (routeMode && current && routeMode !== current) void updateSettings({ appMode: routeMode })
+  }, [routeMode, settingsLoaded, updateSettings])
   useThemeSync()
   usePushEvents()
   useUpdateSubscription()
@@ -149,6 +160,9 @@ export function App() {
         <Spinner className="size-8" />
       </div>
     )
+
+  // The programming mode has its own home page.
+  if (appMode !== 'english' && location.pathname === '/') return <Navigate to={modeHomePath(appMode)} replace />
 
   const needsOnboarding = !profile.onboardingCompletedAt
   if (needsOnboarding && !location.pathname.startsWith('/onboarding') && !location.pathname.startsWith('/settings')) {

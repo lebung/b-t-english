@@ -1,11 +1,12 @@
 // App chrome: sidebar navigation built from module manifests, top bar with search, streak and XP,
 // toasts, reward celebrations and global keyboard shortcuts.
 import { AnimatePresence, motion } from 'framer-motion'
-import { Flame, Heart, Keyboard, Search, Settings, Star } from 'lucide-react'
+import { BookA, Code2, Flame, Heart, Keyboard, Search, Settings, Star } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { MODULES_RENDERER } from '@modules/registry.renderer'
 import type { ModuleNavItem } from '@modules/types.renderer'
+import type { AppMode } from '@shared/types'
 import { useL, useTx } from '../../i18n'
 import { useApp } from '../../lib/store'
 import { cx, Kbd, Modal, ProgressBar } from '../ui'
@@ -33,14 +34,86 @@ export const SHORTCUTS: { keys: string[]; en: string; vi: string }[] = [
   { keys: ['Esc'], en: 'Close dialogs', vi: 'Đóng hộp thoại' },
 ]
 
+/** Current mode: English (default) or programming. Each mode has its own sidebar, home page and level. */
+export function useAppMode(): AppMode {
+  return useApp((s) => s.settings?.appMode ?? 'english')
+}
+
+/** Home page of a mode ('/' for English). */
+export function modeHomePath(mode: AppMode): string {
+  return MODULES_RENDERER.find((m) => m.modeHome?.mode === mode)?.modeHome?.path ?? '/'
+}
+
+/**
+ * The mode a page belongs to: a page of a mode module ('/code/…') → that mode; a page of another feature module
+ * → English; shared pages (home '/', which opens the current mode's home, settings, favorites) → null.
+ */
+export function modeOfPath(pathname: string): AppMode | null {
+  const seg = pathname.split('/')[1] ?? ''
+  if (!seg) return null
+  for (const m of MODULES_RENDERER) {
+    if (!m.routes.some((r) => r.path.split('/')[1] === seg)) continue
+    return m.modeHome?.mode ?? 'english'
+  }
+  return null
+}
+
 function useNav(): ModuleNavItem[] {
-  return useMemo(() => MODULES_RENDERER.flatMap((m) => m.nav ?? []).sort((a, b) => a.order - b.order), [])
+  const mode = useAppMode()
+  return useMemo(
+    () =>
+      MODULES_RENDERER.flatMap((m) => m.nav ?? [])
+        .filter((n) => (n.mode ?? 'english') === mode)
+        .sort((a, b) => a.order - b.order),
+    [mode],
+  )
+}
+
+/** "English | Programming" switch under the brand. */
+function ModeSwitch() {
+  const L = useL()
+  const mode = useAppMode()
+  const updateSettings = useApp((s) => s.updateSettings)
+  const navigate = useNavigate()
+  // Clicking the current mode goes back to its home page.
+  const set = (m: AppMode) => {
+    if (m !== mode) void updateSettings({ appMode: m })
+    navigate(modeHomePath(m))
+  }
+  const btn = (m: AppMode, label: string, Icon: typeof BookA) => (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={mode === m}
+      onClick={() => set(m)}
+      title={label}
+      data-testid={`mode-${m}`}
+      className={cx(
+        'flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold transition-colors',
+        mode === m ? 'bg-surface text-text shadow-card' : 'text-muted hover:text-text',
+      )}
+    >
+      <Icon className="size-3.5 shrink-0" />
+      <span className="max-[900px]:sr-only">{label}</span>
+    </button>
+  )
+  return (
+    <div
+      role="radiogroup"
+      aria-label={L('Mode', 'Chế độ')}
+      className="mb-5 flex gap-1 rounded-lg bg-surface-2 p-1 max-[900px]:flex-col"
+    >
+      {btn('english', L('English', 'Tiếng Anh'), BookA)}
+      {btn('code', L('Programming', 'Lập trình'), Code2)}
+    </div>
+  )
 }
 
 function Sidebar() {
   const tx = useTx()
   const L = useL()
   const nav = useNav()
+  const mode = useAppMode()
   const dueCards = useApp((s) => s.dueCards)
   const groups = (['home', 'skills', 'play', 'progress'] as const).map((g) => ({
     g,
@@ -57,12 +130,13 @@ function Sidebar() {
   return (
     // Below 900 CSS px (window zoomed in) the sidebar becomes an icon rail so the content keeps its room.
     <aside className="flex w-60 shrink-0 flex-col px-3 py-4 max-[900px]:w-16 max-[900px]:px-2">
-      <div className="mb-6 flex items-center gap-2.5 px-2 max-[900px]:justify-center max-[900px]:px-0">
+      <div className="mb-4 flex items-center gap-2.5 px-2 max-[900px]:justify-center max-[900px]:px-0">
         <BrandMark className="size-8 shrink-0" />
         <div className="font-display text-lg leading-none font-semibold max-[900px]:hidden">
-          B&amp;T <span className="text-accent">English</span>
+          B&amp;T <span className="text-accent">{mode === 'code' ? 'Code' : 'English'}</span>
         </div>
       </div>
+      <ModeSwitch />
       <nav className="flex-1 space-y-5 overflow-y-auto" aria-label="Main">
         {groups.map(({ g, items }) =>
           items.length ? (
@@ -74,7 +148,13 @@ function Sidebar() {
               )}
               <div className="space-y-0.5">
                 {items.map((n) => (
-                  <NavLink key={n.path} to={n.path} end={n.path === '/'} className={linkCls} title={tx(n.label)}>
+                  <NavLink
+                    key={n.path}
+                    to={n.path}
+                    end={n.path === '/' || n.path === modeHomePath(mode)}
+                    className={linkCls}
+                    title={tx(n.label)}
+                  >
                     <n.icon className="size-[18px] shrink-0" />
                     <span className="flex-1 truncate max-[900px]:sr-only">{tx(n.label)}</span>
                     {n.badge === 'dueCards' && dueCards > 0 && (
@@ -107,6 +187,9 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
   const L = useL()
   const game = useApp((s) => s.game)
   const navigate = useNavigate()
+  const mode = useAppMode()
+  const ModeLevel =
+    mode === 'english' ? null : MODULES_RENDERER.find((m) => m.modeHome?.mode === mode)?.modeHome?.TopBar
   return (
     <header className="flex h-14 shrink-0 items-center gap-4 px-6 max-[900px]:gap-2 max-[900px]:px-3">
       <button
@@ -144,25 +227,29 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
             <Flame className={cx('size-5', game.streak.activeToday && 'fill-warning/30')} />
             {game.streak.current}
           </button>
-          <button
-            onClick={() => navigate('/game')}
-            className="flex w-44 shrink-0 items-center gap-2.5 text-left max-[700px]:w-auto"
-            title={`${game.xpIntoLevel}/${game.xpForNextLevel} XP`}
-          >
-            <div className="flex size-9 items-center justify-center rounded-xl bg-accent/15 text-sm font-bold text-accent">
-              {game.level}
-            </div>
-            <div className="min-w-0 flex-1 max-[700px]:hidden">
-              <div className="flex items-center justify-between text-xs">
-                <span className="truncate font-semibold">{game.levelTitle}</span>
-                <span className="flex items-center gap-0.5 text-muted">
-                  <Star className="size-3" />
-                  {game.todayXp}
-                </span>
+          {ModeLevel ? (
+            <ModeLevel />
+          ) : (
+            <button
+              onClick={() => navigate('/game')}
+              className="flex w-44 shrink-0 items-center gap-2.5 text-left max-[700px]:w-auto"
+              title={`${game.xpIntoLevel}/${game.xpForNextLevel} XP`}
+            >
+              <div className="flex size-9 items-center justify-center rounded-xl bg-accent/15 text-sm font-bold text-accent">
+                {game.level}
               </div>
-              <ProgressBar value={game.xpIntoLevel} max={game.xpForNextLevel} className="mt-1 h-1.5" />
-            </div>
-          </button>
+              <div className="min-w-0 flex-1 max-[700px]:hidden">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="truncate font-semibold">{game.levelTitle}</span>
+                  <span className="flex items-center gap-0.5 text-muted">
+                    <Star className="size-3" />
+                    {game.todayXp}
+                  </span>
+                </div>
+                <ProgressBar value={game.xpIntoLevel} max={game.xpForNextLevel} className="mt-1 h-1.5" />
+              </div>
+            </button>
+          )}
         </>
       )}
     </header>

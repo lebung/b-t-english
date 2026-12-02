@@ -60,7 +60,7 @@ export function Highlighted({ code }: { code: string }) {
   )
 }
 
-const BOX = 'rounded-xl border border-line bg-surface-2/70 font-mono text-[13px] leading-6'
+const BOX = 'rounded-xl border border-line bg-surface-2/70 font-code text-[13px] leading-6'
 
 /** Read-only program with line numbers; `marks` highlights lines (e.g. the line of a compile error). */
 export function CodeBlock({

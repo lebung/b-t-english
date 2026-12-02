@@ -159,6 +159,44 @@ SOFTWARE.
 
 ---
 
+## Exercism Java track
+
+- **Project:** Exercism – Java track
+- **URL:** https://github.com/exercism/java
+- **Commit:** `eab1ea8bcd80e41823ca161ac38905530f6d92fd`
+- **License:** MIT
+- **What B&T English uses:** the programming mode's course: the concept list and its prerequisite graph, every
+  active concept exercise (introduction, instructions, hints, starter files, JUnit tests and test helpers,
+  reference solutions). Imported by `scripts/import-exercism.cjs` into `src/modules/code/content/`. The
+  reference solutions also provide the placement questions. The Vietnamese translation
+  (`exercism-java.vi.json`) is a B&T English addition.
+
+```
+MIT License
+
+Copyright (c) 2021 Exercism
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+---
+
 ## Projects consulted for ideas only
 
 The following projects were reviewed for product and UX ideas. **No code, data, text or media was copied** from
@@ -191,5 +229,12 @@ license; full license texts are included in each package's `LICENSE` file and ar
 | sql.js                          | 1.15.2  | MIT (SQLite: public domain)                                                                 | Local database               |
 | ts-fsrs                         | 6.0.0   | MIT                                                                                         | Spaced-repetition scheduling |
 | @open-spaced-repetition/srs-kit | 1.0.0   | BSD-3-Clause                                                                                | Dependency of ts-fsrs        |
+| Monaco Editor                   | 0.57.0  | MIT                                                                                         | Code editor (programming)    |
+| JUnit Platform Console          | 1.10.0  | EPL-2.0                                                                                     | Grading Java exercises       |
+| AssertJ                         | 3.25.1  | Apache-2.0                                                                                  | Grading Java exercises       |
+| Byte Buddy                      | 1.14.11 | Apache-2.0                                                                                  | Dependency of AssertJ        |
+
+The programming mode runs Java with a JDK already installed on the PC, or downloads Eclipse Temurin (OpenJDK,
+GPL-2.0 with the Classpath Exception) from Adoptium on the learner's request. The JDK is not part of the installer.
 
 The interface uses the Windows system typeface Segoe UI Variable; no font files are bundled.

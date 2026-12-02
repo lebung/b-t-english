@@ -2,6 +2,30 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.7.0] – 2026-12-02
+
+### Mới: chế độ Lập trình (Java)
+
+- **Công tắc Tiếng Anh | Lập trình** dưới logo. Mỗi chế độ có thanh menu, trang chủ và **cấp độ riêng**
+  (XP lập trình không lẫn vào XP tiếng Anh). Chuỗi ngày học vẫn dùng chung: học code cũng giữ được chuỗi.
+- **Giáo trình chuẩn từ Exercism** (github.com/exercism/java, giấy phép MIT), không phải bài tự soạn:
+  - 24 bài theo 28 khái niệm Java, từ kiến thức cơ bản tới kế thừa, interface, Map/Set, ngày giờ.
+  - **Toàn bộ bài học, nhiệm vụ và gợi ý đã dịch sang tiếng Việt**. Bấm "English" để xem bản gốc.
+  - Bản đồ khóa học chia theo **tầng**: bài mở khi đã nắm các khái niệm nó cần.
+- **Bài tập thật, chấm bằng test thật:**
+  - Trình soạn code Monaco (lõi của VS Code), có tô màu cú pháp, gạch đỏ dòng lỗi, nhiều file một bài.
+  - Bấm **Chạy kiểm tra** (hoặc Ctrl+Enter): app biên dịch và chạy bộ test JUnit của Exercism, rồi báo **đạt/chưa
+    đạt theo từng nhiệm vụ**.
+  - Lỗi biên dịch được giải thích bằng tiếng Việt; nút **Hỏi gia sư AI** chỉ ra chỗ sai mà không đưa lời giải.
+  - Code đang làm được tự lưu; mở lại bài là thấy tiếp.
+- **Xếp lớp thích ứng, không bắt học lại phần đã biết:**
+  - Câu hỏi xếp dòng code lấy từ lời giải mẫu của giáo trình. Trả lời đúng một câu thì các khái niệm nền của nó
+    cũng được tính là đã biết; chưa biết thì các khái niệm xây trên nó cũng chưa biết.
+  - Người mới chỉ cần 2–3 câu; tối đa 12 câu. Bài đã biết được đánh dấu "đã biết sẵn" và có thể bỏ qua.
+- **Chạy Java:** dùng JDK 17+ có sẵn trên máy, hoặc bấm **Cài Java** một lần (OpenJDK 21 của Adoptium, khoảng
+  200 MB, kiểm tra SHA-256). Mỗi lần chạy có giới hạn thời gian và bộ nhớ, nên vòng lặp vô tận không làm treo app.
+- Ghi công Exercism, Monaco, JUnit, AssertJ trong `THIRD_PARTY_NOTICES.md`.
+
 ## [1.6.1] – 2026-12-02
 
 ### Sửa lỗi đồng bộ khi đăng nhập trên máy thứ hai

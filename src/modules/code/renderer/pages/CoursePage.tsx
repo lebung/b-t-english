@@ -1,76 +1,68 @@
-// Code module home: the Java course path (chapters → lessons, unlocked one after another), progress and the
-// Java runtime card.
-import { Award, CheckCircle2, Coffee, Lock, Play, Rocket, Star } from 'lucide-react'
+// Programming home: the Exercism Java track as a map of concept exercises, floor by floor (an exercise sits one
+// floor above the exercises that teach what it needs). Exercises open as their prerequisites are mastered; the
+// placement test marks what the learner already knows so they never redo it.
+import { motion } from 'framer-motion'
+import { CheckCircle2, Coffee, Compass, ExternalLink, Lock, Play, Sparkles } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Badge, Button, Card, ErrorState, LoadingBlock, PageHeader, ProgressBar, cx } from '@/components/ui'
 import { useL } from '@/i18n'
-import { useApi } from '@/lib/api'
-import type { CodeLessonCard } from '../../shared/types'
+import { api, useApi } from '@/lib/api'
+import type { ExerciseCard } from '../../shared/track'
 import { RuntimeCard } from '../components/parts'
 import { useJavaRuntime } from '../components/useRuntime'
 
-function Stars({ score }: { score: number | null }) {
-  if (score === null) return null
-  const n = score >= 0.9 ? 3 : score >= 0.6 ? 2 : 1
-  return (
-    <span className="inline-flex" aria-label={`${n}/3`}>
-      {[0, 1, 2].map((i) => (
-        <Star key={i} className={cx('size-3.5', i < n ? 'fill-warning text-warning' : 'text-faint')} />
-      ))}
-    </span>
-  )
+const TONE: Record<ExerciseCard['status'], string> = {
+  done: 'border-success/50 bg-success/5',
+  known: 'border-info/40 bg-info/5',
+  open: 'border-accent/60 bg-accent/5 hover:border-accent hover:-translate-y-0.5',
+  locked: 'border-line opacity-60',
 }
 
-function LessonRow({ l, n, onOpen }: { l: CodeLessonCard; n: number; onOpen: () => void }) {
+function Node({ e, onOpen }: { e: ExerciseCard; onOpen: () => void }) {
   const L = useL()
-  const locked = l.status === 'locked'
+  const locked = e.status === 'locked'
   return (
-    <button
+    <motion.button
       type="button"
-      disabled={locked}
+      whileTap={locked ? undefined : { scale: 0.98 }}
       onClick={onOpen}
-      data-testid={`code-lesson-${l.id}`}
+      disabled={locked}
+      data-testid={`code-exercise-${e.slug}`}
+      data-status={e.status}
       className={cx(
-        'flex w-full items-center gap-4 rounded-xl border p-3 text-left transition',
-        locked
-          ? 'cursor-not-allowed border-line opacity-60'
-          : l.status === 'new'
-            ? 'border-accent/50 bg-accent/5 hover:border-accent'
-            : 'border-line hover:border-line-strong',
+        'flex w-full flex-col gap-2 rounded-2xl border p-4 text-left transition',
+        TONE[e.status],
+        locked && 'cursor-not-allowed',
       )}
     >
-      <div
-        className={cx(
-          'flex size-10 shrink-0 items-center justify-center rounded-full font-semibold',
-          l.status === 'done'
-            ? 'bg-success/15 text-success'
-            : l.status === 'new'
-              ? 'bg-accent text-accent-ink'
-              : 'bg-surface-3 text-faint',
-        )}
-      >
-        {l.status === 'done' ? (
-          <CheckCircle2 className="size-5" />
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="leading-snug font-semibold">{e.name}</div>
+          <div className="truncate text-xs text-muted">{e.nameEn}</div>
+        </div>
+        {e.status === 'done' ? (
+          <CheckCircle2 className="size-5 shrink-0 text-success" />
+        ) : e.status === 'known' ? (
+          <Sparkles className="size-5 shrink-0 text-info" />
         ) : locked ? (
-          <Lock className="size-4" />
-        ) : l.project ? (
-          <Rocket className="size-5" />
+          <Lock className="size-4 shrink-0 text-faint" />
         ) : (
-          n
+          <Play className="size-4 shrink-0 text-accent" />
         )}
       </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2 font-medium">
-          {l.title}
-          {l.project && <Badge tone="accent">{L('Project', 'Dự án')}</Badge>}
-        </div>
-        <div className="truncate text-xs text-muted">
-          {l.titleEn} · {l.minutes} {L('min', 'phút')}
-        </div>
+      <div className="flex flex-wrap gap-1">
+        {e.concepts.map((c) => (
+          <span key={c.slug} className="rounded bg-surface-3 px-1.5 py-px text-[11px] text-muted">
+            {c.name}
+          </span>
+        ))}
       </div>
-      <Stars score={l.best} />
-      {l.status === 'new' && <Play className="size-4 text-accent" />}
-    </button>
+      <div className="flex items-center gap-2 text-[11px] text-faint">
+        <ProgressBar value={e.bestTasks} max={e.tasks || 1} className="h-1 flex-1" tone="success" />
+        {e.bestTasks}/{e.tasks}
+        {e.status === 'known' && <span className="text-info">{L('known', 'đã biết')}</span>}
+      </div>
+    </motion.button>
   )
 }
 
@@ -80,84 +72,134 @@ export default function CoursePage() {
   const { data, error, loading, reload } = useApi('code:overview', undefined, [])
   const rt = useJavaRuntime()
 
+  if (error) return <ErrorState error={error} onRetry={reload} />
+  if (loading || !data) return <LoadingBlock rows={6} />
+
+  const floors = new Map<number, ExerciseCard[]>()
+  for (const e of data.exercises) floors.set(e.depth, [...(floors.get(e.depth) ?? []), e])
+  const p = data.progress
+
   return (
-    <div className="mx-auto max-w-4xl" data-testid="page-code">
+    <div className="mx-auto max-w-5xl space-y-5" data-testid="page-code">
       <PageHeader
         icon={<Coffee />}
         title={L('Learn Java', 'Lập trình Java')}
         subtitle={L(
-          'Short, hands-on lessons following the Oracle Java certification topics.',
-          'Bài ngắn, thực hành liên tục, theo chủ đề thi chứng chỉ Java của Oracle.',
+          'The Exercism Java track: short lessons, real exercises checked by tests.',
+          'Giáo trình Exercism Java: bài ngắn, bài tập thật được chấm bằng test.',
         )}
         actions={
-          data?.next ? (
+          data.next ? (
             <Button
               variant="primary"
               icon={<Play className="size-4" />}
-              onClick={() => navigate(`/code/${data.next?.id}`)}
+              onClick={() => navigate(`/code/${data.next?.slug}`)}
               data-testid="code-continue"
             >
-              {data.totals.done ? L('Continue', 'Học tiếp') : L('Start', 'Bắt đầu học')}
+              {p.done ? L('Continue', 'Học tiếp') : L('Start', 'Bắt đầu')}: {data.next.name}
             </Button>
           ) : undefined
         }
       />
-      {error && <ErrorState error={error} onRetry={reload} />}
-      {loading && !data && <LoadingBlock rows={4} />}
-      {data && (
-        <div className="space-y-5">
-          <div className="grid gap-4 md:grid-cols-[1fr_1.2fr]">
-            <Card>
-              <div className="flex items-center gap-2 text-sm text-muted">
-                <Award className="size-4 text-accent" />
-                {L('Your progress', 'Tiến độ của bạn')}
-              </div>
-              <div className="mt-2 font-display text-3xl font-semibold">
-                {data.totals.done}/{data.totals.lessons}
-                <span className="ml-2 text-base font-normal text-muted">{L('lessons', 'bài')}</span>
-              </div>
-              <ProgressBar value={data.totals.done} max={data.totals.lessons || 1} className="mt-3" tone="success" />
-              {data.next && (
-                <div className="mt-3 text-sm text-muted">
-                  {L('Next', 'Tiếp theo')}: <span className="text-text">{data.next.title}</span>
-                </div>
-              )}
-            </Card>
-            <RuntimeCard status={rt.status} onInstall={rt.install} onRefresh={rt.refresh} />
-          </div>
 
-          {data.chapters.map((ch) => (
-            <Card key={ch.id} data-testid="code-chapter">
-              <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div className="text-xs font-medium tracking-wide text-accent uppercase">
-                    {L(`Chapter ${ch.order}`, `Chương ${ch.order}`)}
-                  </div>
-                  <h2 className="font-display text-xl font-semibold">{ch.title}</h2>
-                  <p className="mt-1 max-w-xl text-sm text-muted">{ch.summary}</p>
-                </div>
-                <div className="text-right">
-                  <Badge tone="info">{ch.exam}</Badge>
-                  <div className="mt-2 text-sm text-muted">
-                    {ch.done}/{ch.lessons.length} {L('done', 'đã xong')}
-                  </div>
-                </div>
-              </div>
-              <div className="space-y-2">
-                {ch.lessons.map((l, i) => (
-                  <LessonRow key={l.id} l={l} n={i + 1} onOpen={() => navigate(`/code/${l.id}`)} />
-                ))}
-              </div>
-            </Card>
-          ))}
-          <p className="text-xs text-faint">
-            {L(
-              'Lessons and questions are original; they follow the topic list Oracle publishes for its Java exams.',
-              'Bài học và câu hỏi do B&T English tự biên soạn, bám theo danh sách chủ đề Oracle công bố cho các kỳ thi Java.',
-            )}
-          </p>
-        </div>
+      {!data.placementDone && (
+        <Card className="flex flex-wrap items-center gap-4 border-info/40 bg-info/5" data-testid="code-placement-cta">
+          <Compass className="size-8 shrink-0 text-info" />
+          <div className="min-w-0 flex-1">
+            <div className="font-semibold">{L('Already know some Java?', 'Bạn đã biết chút Java?')}</div>
+            <p className="text-sm text-muted">
+              {L(
+                'A short placement (about 5 minutes) marks what you already know, so you never redo it.',
+                'Làm bài xếp lớp ngắn (khoảng 5 phút) để đánh dấu phần đã biết – không phải học lại.',
+              )}
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="primary" onClick={() => navigate('/code/placement')} data-testid="code-start-placement">
+              {L('Take the placement', 'Làm bài xếp lớp')}
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => void api('code:finishPlacement', { known: [] }).then(() => reload())}
+              data-testid="code-skip-placement"
+            >
+              {L("I'm new to Java", 'Tôi mới bắt đầu')}
+            </Button>
+          </div>
+        </Card>
       )}
+
+      <div className="grid gap-4 md:grid-cols-[1fr_1.2fr]">
+        <Card>
+          <div className="flex items-center gap-3">
+            <div className="flex size-12 items-center justify-center rounded-2xl bg-info/15 font-display text-xl font-bold text-info">
+              {p.level}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-sm text-muted">{L('Programming level', 'Cấp độ lập trình')}</div>
+              <ProgressBar value={p.xpIntoLevel} max={p.xpForNextLevel} className="mt-1.5" />
+              <div className="mt-1 text-xs text-faint">
+                {p.xpIntoLevel}/{p.xpForNextLevel} XP
+              </div>
+            </div>
+          </div>
+          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-sm">
+            <div>
+              <div className="font-display text-xl font-semibold">{p.done}</div>
+              <div className="text-xs text-muted">{L('done', 'đã làm')}</div>
+            </div>
+            <div>
+              <div className="font-display text-xl font-semibold">{p.known}</div>
+              <div className="text-xs text-muted">{L('already known', 'đã biết sẵn')}</div>
+            </div>
+            <div>
+              <div className="font-display text-xl font-semibold">
+                {p.mastered}/{p.concepts}
+              </div>
+              <div className="text-xs text-muted">{L('concepts', 'khái niệm')}</div>
+            </div>
+          </div>
+        </Card>
+        <RuntimeCard status={rt.status} onInstall={rt.install} onRefresh={rt.refresh} />
+      </div>
+
+      {[...floors.entries()]
+        .sort((a, b) => a[0] - b[0])
+        .map(([depth, list]) => (
+          <section key={depth}>
+            <div className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wide text-faint uppercase">
+              <span className="flex size-6 items-center justify-center rounded-full bg-surface-3 text-text">
+                {depth + 1}
+              </span>
+              {L(`Floor ${depth + 1}`, `Tầng ${depth + 1}`)}
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {list.map((e) => (
+                <Node key={e.slug} e={e} onOpen={() => navigate(`/code/${e.slug}`)} />
+              ))}
+            </div>
+          </section>
+        ))}
+
+      <Card className="text-xs text-muted">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone="neutral">{data.source.license}</Badge>
+          {L('Course content', 'Nội dung khóa học')}: {data.source.name} – {data.source.copyright}.{' '}
+          {L('Vietnamese translation: B&T English.', 'Bản dịch tiếng Việt: B&T English.')}
+          <button
+            type="button"
+            className="inline-flex items-center gap-1 text-accent hover:underline"
+            onClick={() => void api('app:openExternal', { url: data.source.repo }).catch(() => undefined)}
+          >
+            github.com/exercism/java <ExternalLink className="size-3" />
+          </button>
+          {p.done + p.known === p.total && (
+            <span className="ml-auto font-medium text-success">
+              {L('Track complete!', 'Đã hoàn thành cả lộ trình!')}
+            </span>
+          )}
+        </div>
+      </Card>
     </div>
   )
 }

@@ -1,5 +1,5 @@
 // Pure answer checking for the Code module, shared by main (grading) and renderer (instant feedback).
-import type { CodeChapter, CodeLesson, CodeStep, FillStep, OrderStep, PracticeStep } from './types'
+import type { CodeStep, FillStep, OrderStep, PracticeStep } from './types'
 
 /** Console output as the learner sees it: CRLF → LF, trailing spaces per line and the final newline ignored. */
 export function normalizeOutput(s: string): string {
@@ -51,59 +51,3 @@ export function fillParts(code: string): (string | { gap: number })[] {
 }
 
 export const isPractice = (s: CodeStep): s is PracticeStep => s.kind !== 'explain'
-
-/**
- * Lesson score: share of practice steps solved on the first try. Steps the learner skipped or revealed count
- * as not first-try; a lesson without practice steps scores 1.
- */
-export function lessonScore(lesson: CodeLesson, firstTry: Set<string>): number {
-  const practice = lesson.steps.filter(isPractice)
-  if (!practice.length) return 1
-  return practice.filter((s) => firstTry.has(s.id)).length / practice.length
-}
-
-/** Problems in bundled course content (asserted by tests, logged at start-up). */
-export function validateChapter(ch: CodeChapter): string[] {
-  const issues: string[] = []
-  const lessonIds = new Set<string>()
-  for (const l of ch.lessons) {
-    if (!/^[a-z0-9-]+$/.test(l.id)) issues.push(`${l.id}: bad lesson id`)
-    if (lessonIds.has(l.id)) issues.push(`${l.id}: duplicate lesson id`)
-    lessonIds.add(l.id)
-    const stepIds = new Set<string>()
-    for (const s of l.steps) {
-      const where = `${l.id}/${s.id}`
-      if (!/^[a-z0-9-]+$/.test(s.id)) issues.push(`${where}: bad step id`)
-      if (stepIds.has(s.id)) issues.push(`${where}: duplicate step id`)
-      stepIds.add(s.id)
-      switch (s.kind) {
-        case 'predict':
-          if (!(s.answer >= 0 && s.answer < s.options.length)) issues.push(`${where}: answer out of range`)
-          break
-        case 'quiz':
-          if (!s.answer.length || s.answer.some((a) => !(a >= 0 && a < s.options.length)))
-            issues.push(`${where}: answer out of range`)
-          break
-        case 'order':
-          // Lines that only differ in indentation (two `}`) are fine: grading compares trimmed text, so they are
-          // interchangeable.
-          if (s.lines.length < 2) issues.push(`${where}: too few lines`)
-          break
-        case 'fill': {
-          const gaps = fillParts(s.code).filter((p) => typeof p !== 'string').length
-          if (gaps !== s.blanks.length) issues.push(`${where}: ${gaps} gaps but ${s.blanks.length} blanks`)
-          if (s.blanks.some((b) => !b.answers.length || b.answers.some((a) => !a.trim())))
-            issues.push(`${where}: empty answer`)
-          break
-        }
-        case 'write':
-          if (!s.tests.length) issues.push(`${where}: no tests`)
-          if (!s.tests.some((t) => !t.hidden)) issues.push(`${where}: no visible test`)
-          break
-        default:
-          break
-      }
-    }
-  }
-  return issues
-}

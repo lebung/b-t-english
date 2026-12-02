@@ -2,8 +2,14 @@
 // in both window sizes and both themes, with screenshots saved for review in docs/screenshots.
 import fs from 'node:fs'
 import path from 'node:path'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { expectNoSeriousErrors, launchApp, type LaunchedApp } from './fixtures'
+
+/** The route sweep visits /code, which switches the app to programming mode: start from English again. */
+async function englishMode(page: Page) {
+  await page.getByTestId('mode-english').click()
+  await expect(page.getByTestId('page-journey').first()).toBeVisible()
+}
 
 const ROUTES: { route: string; testId: string; name: string }[] = [
   { route: '/', testId: 'page-journey', name: 'dashboard' },
@@ -61,7 +67,7 @@ async function sweep(theme: 'dark' | 'light', width: number, height: number, sho
     { width, height },
   )
   await page.evaluate(async (t) => {
-    await window.lq.invoke('settings:update', { theme: t, uiLanguage: 'vi' })
+    await window.lq.invoke('settings:update', { theme: t, uiLanguage: 'vi', appMode: 'english' })
   }, theme)
   await page.reload()
   for (const r of ROUTES) {
@@ -95,7 +101,10 @@ test('every route renders in light mode', async () => {
 
 test('keyboard: Ctrl+K opens search, F1 opens shortcuts, Ctrl+, opens settings', async () => {
   const { page } = lq
+  await englishMode(page)
   await page.evaluate(() => (window.location.hash = '#/'))
+  // '/' opens the current mode's home (the sweep may have left the app in programming mode): wait for it.
+  await expect(page.locator('[data-testid^="page-"]').first()).toBeVisible()
   await page.keyboard.press('Control+K')
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
@@ -110,6 +119,7 @@ test('keyboard: Ctrl+K opens search, F1 opens shortcuts, Ctrl+, opens settings',
 
 test('every visible button on the main pages is enabled or deliberately disabled, and has an accessible name', async () => {
   const { page } = lq
+  await englishMode(page)
   for (const r of ROUTES.slice(0, 14)) {
     await page.evaluate((route) => (window.location.hash = `#${route}`), r.route)
     await expect(page.getByTestId(r.testId).first()).toBeVisible()

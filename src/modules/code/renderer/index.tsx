@@ -1,24 +1,38 @@
-// Renderer side of the Code module (learn programming, Java first): routes and the navigation entry.
-import { Coffee } from 'lucide-react'
+// Renderer side of the Code module: the programming mode (Java, Exercism track) – routes, its own sidebar
+// entries and its own level in the top bar.
+import { Compass, Map as MapIcon } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
+import { CodeLevel } from './components/CodeLevel'
 
 const CoursePage = lazy(() => import('./pages/CoursePage'))
-const LessonPage = lazy(() => import('./pages/LessonPage'))
+const ExercisePage = lazy(() => import('./pages/ExercisePage'))
+const PlacementPage = lazy(() => import('./pages/PlacementPage'))
 
 export const codeRenderer: ModuleRenderer = {
   id: 'code',
   routes: [
     { path: '/code', Component: CoursePage },
-    { path: '/code/:id', Component: LessonPage },
+    { path: '/code/placement', Component: PlacementPage },
+    { path: '/code/:slug', Component: ExercisePage },
   ],
   nav: [
     {
       path: '/code',
-      label: { en: 'Learn Java', vi: 'Lập trình Java' },
-      icon: Coffee,
-      group: 'skills',
-      order: 18,
+      label: { en: 'Java course', vi: 'Lộ trình Java' },
+      icon: MapIcon,
+      group: 'home',
+      order: 1,
+      mode: 'code',
+    },
+    {
+      path: '/code/placement',
+      label: { en: 'Placement', vi: 'Xếp lớp' },
+      icon: Compass,
+      group: 'progress',
+      order: 2,
+      mode: 'code',
     },
   ],
+  modeHome: { mode: 'code', path: '/code', TopBar: CodeLevel },
 }

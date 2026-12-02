@@ -26,6 +26,8 @@ export interface KernelPaths {
   keysFile: string
   logs: string
   wasmDir?: string
+  /** JUnit / AssertJ jars used to grade programming exercises (resources/java-lib). */
+  javaLibDir?: string
 }
 
 export interface KernelLog {

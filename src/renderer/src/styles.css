@@ -212,6 +212,11 @@
   .font-mono {
     font-variant-numeric: tabular-nums;
   }
+  /* Program code (programming mode): a real monospace face, unlike .font-mono which stays on the UI font for IPA. */
+  .font-code {
+    font-family: 'Cascadia Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+    font-variant-ligatures: none;
+  }
   .word-token {
     border-radius: 3px;
     transition: background-color 120ms;

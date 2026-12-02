@@ -18,6 +18,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   runInBackground: true,
   launchAtLogin: false,
   autoUpdate: true,
+  appMode: 'english',
 }
 
 export class SettingsService {

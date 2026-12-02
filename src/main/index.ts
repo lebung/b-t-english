@@ -67,6 +67,12 @@ function wasmDir(): string {
   return fs.existsSync(path.join(fromAppPath, 'sql-wasm.wasm')) ? fromAppPath : path.dirname(require.resolve('sql.js'))
 }
 
+function javaLibDir(): string {
+  return app.isPackaged
+    ? path.join(process.resourcesPath, 'java-lib')
+    : path.join(app.getAppPath(), 'resources', 'java-lib')
+}
+
 function isAppUrl(url: string): boolean {
   if (url.startsWith('file://')) return true
   const dev = process.env.ELECTRON_RENDERER_URL
@@ -289,6 +295,7 @@ async function bootstrap() {
       keysFile: KeyStore.defaultPath(userData),
       logs: path.join(userData, 'logs'),
       wasmDir: wasmDir(),
+      javaLibDir: javaLibDir(),
     },
     cipher: safeStorage,
     mockAi: isE2E,

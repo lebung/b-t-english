@@ -1,0 +1,954 @@
+{
+  "exercises": {
+    "annalyns-infiltration": {
+      "name": "Cuộc đột nhập của Annalyn",
+      "blurb": "Học về giá trị boolean trong khi giúp Annalyn giải cứu bạn của cô.",
+      "introduction": "# Giới thiệu\n\n## Giá trị boolean (Booleans)\n\nTrong Java, giá trị boolean được biểu diễn bằng kiểu dữ liệu (type) `boolean`. Giá trị của kiểu này chỉ có thể là `true` (đúng) hoặc `false` (sai).\n\nJava hỗ trợ ba toán tử (operator) boolean:\n\n- `!` (NOT - phủ định): đảo ngược giá trị boolean\n- `&&` (AND - và): nhận hai giá trị boolean và trả về `true` nếu cả hai đều là `true`\n- `||` (OR - hoặc): trả về `true` nếu ít nhất một trong hai giá trị boolean là `true`\n\n### Ví dụ\n\n```java\n!true // => false\n!false // => true\ntrue && false // => false\ntrue && true // => true\nfalse || false // => false\nfalse || true // => true\n```\n",
+      "instructions": "# Hướng dẫn\n\nTrong bài tập này, bạn sẽ viết phần logic nhiệm vụ cho một trò chơi nhập vai (RPG) mới mà một người bạn đang phát triển.\nNhân vật chính của trò chơi là Annalyn, một cô gái dũng cảm có một chú chó cưng hung dữ và trung thành.\nKhông may, tai họa ập đến: bạn thân nhất của cô bị bắt cóc khi đang đi hái quả mọng trong rừng.\nAnnalyn sẽ cố gắng tìm và giải cứu bạn mình. Cô có thể mang chú chó theo trong chuyến đi, hoặc không.\n\nSau một thời gian lần theo dấu vết, Annalyn tìm thấy khu trại nơi bạn cô đang bị giam giữ.\nHóa ra có hai kẻ bắt cóc: một hiệp sĩ mạnh mẽ và một cung thủ xảo quyệt.\n\nSau khi tìm thấy những kẻ bắt cóc, Annalyn cân nhắc xem mình có thể làm những hành động nào sau đây:\n\n- Tấn công nhanh: có thể tấn công nhanh nếu hiệp sĩ đang ngủ, vì hắn cần thời gian để mặc áo giáp, nên lúc đó hắn rất dễ bị đánh bại.\n- Do thám: có thể do thám cả nhóm nếu ít nhất một người trong số họ đang thức.\n  Nếu không, do thám chỉ tốn thời gian.\n- Ra hiệu cho tù nhân: có thể ra hiệu cho tù nhân bằng tiếng chim hót nếu tù nhân đang thức và cung thủ đang ngủ.\n  Cung thủ được huấn luyện để hiểu tiếng chim, nên nếu đang thức, hắn có thể chặn được tin nhắn.\n- _Giải cứu tù nhân_: Annalyn có thể thử lẻn vào trại để giải cứu tù nhân.\n  Việc này rất mạo hiểm và chỉ thành công theo một trong hai cách:\n  - Nếu Annalyn có chú chó cưng đi cùng, cô có thể giải cứu tù nhân nếu cung thủ đang ngủ.\n    Hiệp sĩ sợ chó, còn cung thủ sẽ không kịp chuẩn bị trước khi Annalyn và tù nhân trốn thoát.\n  - Nếu Annalyn không có chú chó cưng đi cùng, thì cô và tù nhân phải thật lén lút!\n    Annalyn có thể giải cứu tù nhân nếu tù nhân đang thức, và cả hiệp sĩ lẫn cung thủ đều đang ngủ.\n    Tuy nhiên, nếu tù nhân đang ngủ thì không thể giải cứu được, vì tù nhân sẽ giật mình khi Annalyn bất ngờ xuất hiện và làm hiệp sĩ cùng cung thủ thức dậy.\n\nBạn có bốn nhiệm vụ: viết logic để xác định xem các hành động trên có thực hiện được hay không, dựa vào trạng thái của ba nhân vật trong rừng và việc chú chó cưng của Annalyn có ở đó hay không.\n\n## 1. Kiểm tra xem có thể tấn công nhanh không\n\nHãy viết phương thức (method) (_static_) `AnnalynsInfiltration.canFastAttack()`. Phương thức này nhận một giá trị boolean cho biết hiệp sĩ có đang thức hay không.\nPhương thức trả về `true` nếu có thể tấn công nhanh, dựa vào trạng thái của hiệp sĩ.\nNgược lại, nó trả về `false`:\n\n```java\nboolean knightIsAwake = true;\nAnnalynsInfiltration.canFastAttack(knightIsAwake);\n// => false\n```\n\n## 2. Kiểm tra xem có thể do thám cả nhóm không\n\nHãy viết phương thức (_static_) `AnnalynsInfiltration.canSpy()`. Phương thức này nhận ba giá trị boolean, lần lượt cho biết hiệp sĩ, cung thủ và tù nhân có đang thức hay không.\nPhương thức trả về `true` nếu có thể do thám cả nhóm, dựa vào trạng thái của ba nhân vật.\nNgược lại, nó trả về `false`:\n\n```java\nboolean knightIsAwake = false;\nboolean archerIsAwake = true;\nboolean prisonerIsAwake = false;\nAnnalynsInfiltration.canSpy(knightIsAwake, archerIsAwake, prisonerIsAwake);\n// => true\n```\n\n## 3. Kiểm tra xem có thể ra hiệu cho tù nhân không\n\nHãy viết phương thức (_static_) `AnnalynsInfiltration.canSignalPrisoner()`. Phương thức này nhận hai giá trị boolean, lần lượt cho biết cung thủ và tù nhân có đang thức hay không.\nPhương thức trả về `true` nếu có thể ra hiệu cho tù nhân, dựa vào trạng thái của hai nhân vật.\nNgược lại, nó trả về `false`:\n\n```java\nboolean archerIsAwake = false;\nboolean prisonerIsAwake = true;\nAnnalynsInfiltration.canSignalPrisoner(archerIsAwake, prisonerIsAwake);\n// => true\n```\n\n## 4. Kiểm tra xem có thể giải cứu tù nhân không\n\nHãy viết phương thức (_static_) `AnnalynsInfiltration.canFreePrisoner()`. Phương thức này nhận bốn giá trị boolean.\nBa tham số (parameter) đầu tiên lần lượt cho biết hiệp sĩ, cung thủ và tù nhân có đang thức hay không.\nTham số cuối cùng cho biết chú chó cưng của Annalyn có ở đó hay không.\nPhương thức trả về `true` nếu có thể giải cứu tù nhân, dựa vào trạng thái của ba nhân vật và việc chú chó cưng của Annalyn có mặt hay không.\nNgược lại, nó trả về `false`:\n\n```java\nboolean knightIsAwake = false;\nboolean archerIsAwake = true;\nboolean prisonerIsAwake = false;\nboolean petDogIsPresent = false;\nAnnalynsInfiltration.canFreePrisoner(knightIsAwake, archerIsAwake, prisonerIsAwake, petDogIsPresent);\n// => false\n```\n",
+      "hints": {
+        "general": "- Có ba [toán tử (operator) boolean][operators] để làm việc với giá trị boolean.\n- Bạn có thể kết hợp nhiều toán tử trong cùng một biểu thức (expression).",
+        "tasks": {
+          "1": "- Bạn cũng có thể dùng [toán tử (operator) boolean][operators] với các tham số (parameter) kiểu boolean.\n\n[operators]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/opsummary.html"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Kiểm tra xem có thể tấn công nhanh không"
+        },
+        {
+          "id": 2,
+          "title": "Kiểm tra xem có thể do thám cả nhóm không"
+        },
+        {
+          "id": 3,
+          "title": "Kiểm tra xem có thể ra hiệu cho tù nhân không"
+        },
+        {
+          "id": 4,
+          "title": "Kiểm tra xem có thể giải cứu tù nhân không"
+        }
+      ]
+    },
+    "beauty-salon-regulars": {
+      "name": "Khách quen của tiệm làm đẹp",
+      "blurb": "Học về bộ điều chỉnh thời gian (temporal adjuster) bằng cách sắp xếp lịch hẹn cố định cho khách quen của một tiệm làm đẹp.",
+      "introduction": "# Giới thiệu\n\n## Bộ điều chỉnh thời gian (Temporal Adjusters)\n\nKhi làm việc với các đối tượng (object) `java.time` như `LocalDate`, bạn thường phải thực hiện những phép điều chỉnh ngày phức tạp, ví dụ như tìm \"thứ Ba thứ hai của tháng\".\nThay vì tự tính toán, bạn có thể dùng **`TemporalAdjusters`**.\n\nLớp (class) tiện ích `java.time.temporal.TemporalAdjusters` (chú ý chữ 's' ở cuối, chỉ số nhiều) cung cấp các phương thức tĩnh (static method) cho nhiều phép điều chỉnh ngày thường gặp.\nBạn áp dụng các phép điều chỉnh này bằng phương thức `.with()` trên một đối tượng thời gian (như `LocalDate`).\n\n```exercism/note\nDùng `with(TemporalAdjuster)` sẽ trả về một thể hiện (instance) _mới_ và không cập nhật thể hiện đang có, vì các đối tượng `java.time` là bất biến (immutable).\n```\n\n```java\nimport java.time.LocalDate;\nimport java.time.Month;\nimport java.time.DayOfWeek;\nimport java.time.temporal.TemporalAdjusters;\n\nLocalDate date = LocalDate.of(2024, Month.AUGUST, 15); // 2024-08-15 (một ngày thứ Năm)\n\n// Dùng một bộ điều chỉnh có sẵn: tìm ngày cuối cùng của tháng\nLocalDate lastDay = date.with(TemporalAdjusters.lastDayOfMonth());\n// => 2024-08-31\n```\n\nDưới đây là một số bộ điều chỉnh quan trọng, hữu ích cho việc tính toán lịch hẹn:\n\n### Tìm thứ trong tuần theo thứ tự\n\nDùng `dayOfWeekInMonth(int ordinal, DayOfWeek dayOfWeek)` để tìm lần xuất hiện thứ n của một thứ trong tuần.\n\n```java\n// Tìm thứ Ba thứ hai của tháng 8 năm 2024\nLocalDate secondTuesday = date.with(TemporalAdjusters.dayOfWeekInMonth(2, DayOfWeek.TUESDAY));\n// => 2024-08-13\n```\n\n### Tìm thứ đầu tiên/cuối cùng trong tháng\n\nDùng `firstInMonth(DayOfWeek dayOfWeek)` hoặc `lastInMonth(DayOfWeek dayOfWeek)`.\n\n```java\n// Tìm thứ Hai cuối cùng của tháng 8 năm 2024\nLocalDate lastMonday = date.with(TemporalAdjusters.lastInMonth(DayOfWeek.MONDAY));\n// => 2024-08-26\n```\n\n### Điều chỉnh tương đối (Tiếp theo/Trước đó)\n\nCác bộ điều chỉnh như `next()`, `previous()`, `nextOrSame()` và `previousOrSame()` tìm lần xuất hiện tiếp theo hoặc trước đó của một thứ trong tuần, tính từ ngày hiện tại.\n\n- `next()`/`previous()`: Không tính ngày hiện tại, kể cả khi nó trùng khớp.\n- `nextOrSame()`/`previousOrSame()`: Có tính ngày hiện tại nếu nó trùng khớp.\n\n```java\nLocalDate thursday = LocalDate.of(2024, Month.AUGUST, 15); // Một ngày thứ Năm\n\n// Tìm thứ Năm tiếp theo (không tính ngày hiện tại)\nLocalDate nextThursday = thursday.with(TemporalAdjusters.next(DayOfWeek.THURSDAY));\n// => 2024-08-22\n\n// Tìm thứ Năm tiếp theo (có tính ngày hiện tại) - trả về chính ngày đó\nLocalDate nextOrSameThursday = thursday.with(TemporalAdjusters.nextOrSame(DayOfWeek.THURSDAY));\n// => 2024-08-15\n\n// Tìm thứ Hai trước đó (không tính ngày hiện tại)\nLocalDate previousMonday = thursday.with(TemporalAdjusters.previous(DayOfWeek.MONDAY));\n// => 2024-08-12\n```\n\n### Bộ điều chỉnh tự viết\n\n`TemporalAdjuster` là một giao diện hàm (functional interface), nên bạn có thể tự viết bộ điều chỉnh của riêng mình dưới dạng một lambda: nó nhận vào đối tượng thời gian cần điều chỉnh và trả về đối tượng đã được điều chỉnh.\nBộ điều chỉnh này được áp dụng bằng `.with()` giống hệt các bộ điều chỉnh có sẵn, và bên trong nó có thể dùng các bộ điều chỉnh có sẵn đó.\n\n```java\nimport java.time.temporal.TemporalAdjuster;\n\n// Một bộ điều chỉnh chuyển ngày cuối tuần sang thứ Hai kế tiếp\nTemporalAdjuster skipWeekend = temporal -> {\n    DayOfWeek day = DayOfWeek.from(temporal);\n    if (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY) {\n        return temporal.with(TemporalAdjusters.next(DayOfWeek.MONDAY));\n    }\n    return temporal;\n};\n\nLocalDate saturday = LocalDate.of(2024, Month.AUGUST, 17);\nLocalDate monday = saturday.with(skipWeekend);\n// => 2024-08-19\n```\n\nDùng các bộ điều chỉnh này từ lớp `TemporalAdjusters` có thể giúp việc xử lý ngày tháng đơn giản hơn rất nhiều.\n",
+      "instructions": "# Hướng dẫn\n\nTiệm làm đẹp ở New York mà bạn đã giúp trong bài tập Booking Up For Beauty đang làm ăn rất tốt, và nhiều khách hàng đã trở thành khách quen.\nThay vì đặt lịch riêng cho từng lần ghé, mỗi khách quen có một lịch hẹn cố định: \"thứ Ba thứ hai của tháng\", \"thứ Sáu cuối cùng của tháng\", v.v.\nChủ tiệm nhờ bạn viết một công cụ hỗ trợ để tính ra các ngày tương ứng với những lịch hẹn này, cũng như các ngày trong lịch làm việc hằng tháng của chính tiệm.\n\n## 1. Tìm lịch hẹn cố định của một khách quen\n\nHãy viết phương thức (method) `SalonCalendar.standingAppointment()` nhận vào một năm, một tháng, một số thứ tự lần xuất hiện (`1` là lần đầu tiên, `2` là lần thứ hai, v.v.) và một thứ trong tuần.\nPhương thức trả về ngày của lần xuất hiện đó của thứ trong tuần ấy trong tháng:\n\n```java\nSalonCalendar calendar = new SalonCalendar();\ncalendar.standingAppointment(2024, Month.AUGUST, 2, DayOfWeek.TUESDAY);\n// => LocalDate.of(2024, 8, 13)\n```\n\n## 2. Tìm lịch hẹn cuối tháng của một khách quen\n\nMột số khách quen thích lần xuất hiện cuối cùng trong tháng của thứ mà họ chọn.\nHãy viết phương thức `SalonCalendar.lastAppointment()` nhận vào một năm, một tháng và một thứ trong tuần, rồi trả về ngày của lần xuất hiện cuối cùng của thứ đó trong tháng:\n\n```java\nSalonCalendar calendar = new SalonCalendar();\ncalendar.lastAppointment(2024, Month.AUGUST, DayOfWeek.FRIDAY);\n// => LocalDate.of(2024, 8, 30)\n```\n\n## 3. Tìm ngày trống tiếp theo cho khách vãng lai\n\nMột khách hàng ở quầy lễ tân hỏi đặt lịch vào \"thứ Bảy tới\".\nNếu hôm khách hỏi đã là thứ Bảy, thì ý khách là chính ngày hôm đó.\nHãy viết phương thức `SalonCalendar.nextAvailable()` nhận vào một ngày và một thứ trong tuần, rồi trả về ngày đầu tiên (bằng hoặc sau ngày đã cho) rơi vào thứ đó:\n\n```java\nSalonCalendar calendar = new SalonCalendar();\ncalendar.nextAvailable(LocalDate.of(2024, 8, 15), DayOfWeek.SATURDAY);\n// => LocalDate.of(2024, 8, 17)\ncalendar.nextAvailable(LocalDate.of(2024, 8, 17), DayOfWeek.SATURDAY);\n// => LocalDate.of(2024, 8, 17)\n```\n\n## 4. Tìm ngày chốt sổ sách\n\nTiệm chốt sổ sách vào ngày cuối cùng của mỗi tháng.\nTuy nhiên, tiệm đóng cửa vào cuối tuần, nên khi ngày cuối tháng rơi vào thứ Bảy hoặc Chủ Nhật, sổ sách sẽ được chốt vào thứ Sáu ngay trước đó.\nHãy viết phương thức `SalonCalendar.bookkeepingDay()` nhận vào một năm và một tháng, rồi trả về ngày chốt sổ sách của tháng đó:\n\n```java\nSalonCalendar calendar = new SalonCalendar();\ncalendar.bookkeepingDay(2024, Month.SEPTEMBER);\n// => LocalDate.of(2024, 9, 30)\ncalendar.bookkeepingDay(2024, Month.AUGUST);\n// => LocalDate.of(2024, 8, 30)\n```\n\n## 5. Dùng lại quy tắc cuối tuần cho ngày trả lương\n\nNhân viên được trả lương vào ngày 15 hằng tháng, với cùng quy tắc cuối tuần: khi ngày 15 rơi vào thứ Bảy hoặc Chủ Nhật, ngày trả lương là thứ Sáu ngay trước đó.\nThay vì viết quy tắc này thêm một lần nữa, hãy biến nó thành một bộ điều chỉnh (adjuster) có thể dùng lại.\n\nHãy viết phương thức `SalonCalendar.precedingWorkday()` trả về một `TemporalAdjuster`. Bộ điều chỉnh này giữ nguyên ngày trong tuần (từ thứ Hai đến thứ Sáu), còn thứ Bảy hoặc Chủ Nhật thì lùi về thứ Sáu ngay trước đó.\nSau đó, hãy viết phương thức `SalonCalendar.payday()` nhận vào một năm và một tháng, sử dụng bộ điều chỉnh đó:\n\n```java\nSalonCalendar calendar = new SalonCalendar();\nLocalDate.of(2024, 6, 15).with(calendar.precedingWorkday());\n// => LocalDate.of(2024, 6, 14)\ncalendar.payday(2024, Month.JUNE);\n// => LocalDate.of(2024, 6, 14)\ncalendar.payday(2024, Month.AUGUST);\n// => LocalDate.of(2024, 8, 15)\n```\n\nBạn cũng có thể quay lại và dùng bộ điều chỉnh này trong `bookkeepingDay()` nếu muốn.\n",
+      "hints": {
+        "general": "- Lớp (class) [`TemporalAdjusters`][temporaladjusters-docs] (chú ý dạng số nhiều) là một tập hợp các phương thức tĩnh (static method) trả về các bộ điều chỉnh (adjuster) làm sẵn.\n- Một bộ điều chỉnh được áp dụng lên `LocalDate` bằng phương thức [`with()`][localdate-with] của nó. Phương thức này trả về một `LocalDate` mới và giữ nguyên ngày ban đầu.\n- Để điều chỉnh \"trong phạm vi một tháng\", hãy bắt đầu từ một ngày bất kỳ trong tháng đó, ví dụ ngày đầu tiên của tháng: `LocalDate.of(year, month, 1)`.",
+        "tasks": {
+          "1": "- Có một [bộ điều chỉnh][dayofweekinmonth-docs] tìm lần xuất hiện thứ n của một thứ trong tuần, trong tháng của ngày mà nó được áp dụng.",
+          "2": "- Có một [bộ điều chỉnh][lastinmonth-docs] tìm lần xuất hiện cuối cùng của một thứ trong tuần, trong tháng của ngày mà nó được áp dụng.",
+          "3": "- Có hai bộ điều chỉnh tiến tới một thứ trong tuần cho trước: một cái luôn chuyển sang một ngày sau đó, và [một cái][nextorsame-docs] giữ nguyên ngày nếu ngày đó đã trùng khớp.",
+          "4": "- Có một [bộ điều chỉnh][lastdayofmonth-docs] chuyển đến ngày cuối cùng của tháng.\n- Một `LocalDate` có thể cho bạn biết [thứ trong tuần][localdate-getdayofweek] của nó.\n- Khi ngày cuối tháng rơi vào cuối tuần, có một [bộ điều chỉnh][previous-docs] lùi về lần xuất hiện trước đó của một thứ trong tuần.",
+          "5": "- [`TemporalAdjuster`][temporaladjuster-docs] là một giao diện hàm (functional interface) chỉ có một phương thức duy nhất là `adjustInto()`, nên bạn có thể hiện thực nó bằng một lambda.\n- Bên trong lambda, [`DayOfWeek.from()`][dayofweek-from] cho bạn biết thứ trong tuần của đối tượng thời gian đang được điều chỉnh.\n- Các bộ điều chỉnh có thể được nối tiếp nhau: kết quả của việc áp dụng một bộ điều chỉnh là một đối tượng thời gian mà bạn có thể áp dụng tiếp một bộ điều chỉnh khác.\n\n[temporaladjusters-docs]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/temporal/TemporalAdjusters.html\n[temporaladjuster-docs]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/temporal/TemporalAdjuster.html\n[localdate-with]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html#with(java.time.temporal.TemporalAdjuster)\n[localdate-getdayofweek]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html#getDayOfWeek()\n[dayofweek-from]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/DayOfWeek.html#from(java.time.temporal.TemporalAccessor)\n[dayofweekinmonth-docs]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/temporal/TemporalAdjusters.html#dayOfWeekInMonth(int,java.time.DayOfWeek)\n[lastinmonth-docs]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/temporal/TemporalAdjusters.html#lastInMonth(java.time.DayOfWeek)\n[nextorsame-docs]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/temporal/TemporalAdjusters.html#nextOrSame(java.time.DayOfWeek)\n[lastdayofmonth-docs]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/temporal/TemporalAdjusters.html#lastDayOfMonth()\n[previous-docs]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/temporal/TemporalAdjusters.html#previous(java.time.DayOfWeek)"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Tìm lịch hẹn cố định của một khách quen"
+        },
+        {
+          "id": 2,
+          "title": "Tìm lịch hẹn cuối tháng của một khách quen"
+        },
+        {
+          "id": 3,
+          "title": "Tìm ngày trống tiếp theo cho khách vãng lai"
+        },
+        {
+          "id": 4,
+          "title": "Tìm ngày chốt sổ sách"
+        },
+        {
+          "id": 5,
+          "title": "Dùng lại quy tắc cuối tuần cho ngày trả lương"
+        }
+      ]
+    },
+    "bird-watcher": {
+      "name": "Người ngắm chim",
+      "blurb": "Học về mảng (array) bằng cách theo dõi số lượng chim ghé thăm khu vườn của bạn.",
+      "introduction": "# Giới thiệu\n\n## Mảng (Array)\n\nTrong Java, mảng (array) là cách để lưu nhiều giá trị cùng một kiểu dữ liệu (type) trong một cấu trúc duy nhất.\nKhác với các cấu trúc dữ liệu khác, mảng có kích thước cố định sau khi được tạo.\nBạn có thể gán phần tử (element) vào mảng hoặc lấy phần tử ra khỏi mảng bằng chỉ số (index).\nMảng trong Java đánh chỉ số từ 0: phần tử đầu tiên có chỉ số 0, phần tử thứ hai có chỉ số 1, v.v.\n\nĐây là cú pháp chuẩn để khởi tạo một mảng:\n\n```java\ntype[] variableName = new type[size];\n```\n\n`type` là kiểu dữ liệu của các phần tử trong mảng. Đó có thể là một kiểu nguyên thủy (primitive type) (ví dụ `int`) hoặc một lớp (class) (ví dụ `String`).\n\n`size` là số phần tử mà mảng này sẽ chứa (sau này không thể thay đổi).\nSau khi tạo mảng, các phần tử được khởi tạo bằng giá trị mặc định của chúng (thường là `0`, `false` hoặc `null`).\n\n```java\n// Khai báo mảng với kích thước cụ thể (kích thước là 2)\nint[] twoInts = new int[2];\n```\n\nMảng cũng có thể được định nghĩa bằng cách viết tắt, giúp bạn vừa tạo mảng vừa gán giá trị cho nó:\n\n```java\n// Hai cách tương đương để khai báo và khởi tạo một mảng (kích thước là 3)\nint[] threeIntsV1 = new int[] { 4, 9, 7 };\nint[] threeIntsV2 = { 4, 9, 7 };\n```\n\nVì lúc này trình biên dịch (compiler) đã biết mảng sẽ có bao nhiêu phần tử, bạn có thể bỏ qua độ dài.\n\nBạn có thể gán và truy cập phần tử của mảng bằng cách viết chỉ số trong dấu ngoặc vuông:\n\n```java\n// Gán phần tử thứ hai theo chỉ số\ntwoInts[1] = 8;\n\n// Lấy phần tử thứ hai theo chỉ số và gán vào biến int element\nint secondElement = twoInts[1];\n```\n\nNếu truy cập một chỉ số nằm ngoài các chỉ số hợp lệ của mảng, bạn sẽ gặp ngoại lệ (exception) `IndexOutOfBoundsException`.\n\nBạn có thể thao tác với mảng bằng cách gọi các phương thức (method) hoặc thuộc tính (property) của chính mảng đó, hoặc dùng các phương thức tĩnh (static method) được định nghĩa trong lớp `Arrays` (thường chỉ dùng trong code tổng quát).\nThuộc tính `length` chứa độ dài của mảng.\nBạn có thể truy cập nó như sau:\n\n```java\nint arrayLength = someArray.length;\n```\n\nJava cũng cung cấp một lớp tiện ích rất hữu ích là [`java.util.Arrays`](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/Arrays.html), có nhiều phương thức hay dùng để làm việc với mảng (ví dụ `Arrays.equals`).\n\nJava còn hỗ trợ [mảng nhiều chiều](https://www.programiz.com/java-programming/multidimensional-array) như `int[][] arr = new int[3][4];`, rất hữu ích trong nhiều trường hợp.\n\nVì mảng cũng là một _tập hợp (collection)_, ngoài việc truy cập giá trị theo chỉ số, bạn còn có thể duyệt qua _tất cả_ các giá trị của nó bằng vòng lặp (loop) `for-each`:\n\n```java\nchar[] vowels = { 'a', 'e', 'i', 'o', 'u' };\n\nfor(char vowel: vowels) {\n    // In ra nguyên âm\n    System.out.print(vowel);\n}\n\n// => aeiou\n```\n\nNếu bạn muốn kiểm soát nhiều hơn việc duyệt qua những giá trị nào, bạn có thể dùng vòng lặp `for`:\n\n```java\nchar[] vowels = { 'a', 'e', 'i', 'o', 'u' };\n\nfor (int i = 0; i < 3; i++) {\n    // In ra nguyên âm\n    System.out.print(vowels[i]);\n}\n\n// => aei\n```\n",
+      "instructions": "# Hướng dẫn\n\nBạn là một người rất mê ngắm chim. Bạn ghi lại số lượng chim đã ghé thăm khu vườn của mình trong bảy ngày qua.\n\nBạn có sáu nhiệm vụ, tất cả đều liên quan đến số lượng chim đã ghé thăm khu vườn của bạn.\n\n## 1. Xem số lượng chim của tuần trước\n\nĐể tiện so sánh, bạn luôn giữ sẵn một bản sao số lượng chim của tuần trước, đó là: 0, 2, 5, 3, 7, 8 và 4. Hãy viết phương thức (method) `BirdWatcher.getLastWeek()` trả về số lượng chim của tuần trước:\n\n```java\nBirdWatcher.getLastWeek();\n// => [0, 2, 5, 3, 7, 8, 4]\n```\n\n## 2. Xem hôm nay có bao nhiêu con chim ghé thăm\n\nHãy viết phương thức `BirdWatcher.getToday()` để trả về số chim đã ghé thăm khu vườn của bạn hôm nay. Số lượng chim được sắp xếp theo ngày: phần tử đầu tiên là số chim của ngày cũ nhất, và phần tử cuối cùng là số chim của hôm nay.\n\n```java\nint[] birdsPerDay = { 2, 5, 0, 7, 4, 1 };\nBirdWatcher birdCount = new BirdWatcher(birdsPerDay);\nbirdCount.getToday();\n// => 1\n```\n\n## 3. Tăng số lượng chim của hôm nay\n\nHãy viết phương thức `BirdWatcher.incrementTodaysCount()` để tăng số lượng chim của hôm nay thêm một:\n\n```java\nint[] birdsPerDay = { 2, 5, 0, 7, 4, 1 };\nBirdWatcher birdCount = new BirdWatcher(birdsPerDay);\nbirdCount.incrementTodaysCount();\nbirdCount.getToday();\n// => 2\n```\n\n## 4. Kiểm tra xem có ngày nào không có chim ghé thăm không\n\nHãy viết phương thức `BirdWatcher.hasDayWithoutBirds()` trả về `true` nếu có một ngày mà không có con chim nào ghé thăm khu vườn; nếu không, trả về `false`:\n\n```java\nint[] birdsPerDay = { 2, 5, 0, 7, 4, 1 };\nBirdWatcher birdCount = new BirdWatcher(birdsPerDay);\nbirdCount.hasDayWithoutBirds();\n// => true\n```\n\n## 5. Tính số chim ghé thăm trong một số ngày đầu tiên\n\nHãy viết phương thức `BirdWatcher.getCountForFirstDays()` trả về số chim đã ghé thăm khu vườn của bạn tính từ đầu tuần, nhưng chỉ đếm trong số ngày được chỉ định, bắt đầu từ đầu tuần.\n\n```java\nint[] birdsPerDay = { 2, 5, 0, 7, 4, 1 };\nBirdWatcher birdCount = new BirdWatcher(birdsPerDay);\nbirdCount.getCountForFirstDays(4);\n// => 14\n```\n\n## 6. Tính số ngày đông đúc\n\nCó những ngày đông chim hơn những ngày khác. Một ngày đông đúc là ngày có từ năm con chim trở lên ghé thăm khu vườn của bạn.\nHãy viết phương thức `BirdWatcher.getBusyDays()` để trả về số ngày đông đúc:\n\n```java\nint[] birdsPerDay = { 2, 5, 0, 7, 4, 1 };\nBirdWatcher birdCount = new BirdWatcher(birdsPerDay);\nbirdCount.getBusyDays();\n// => 2\n```\n",
+      "hints": {
+        "general": "- Số lượng chim mỗi ngày được lưu trong một trường (field) tên là `birdsPerDay`.\n- Số lượng chim mỗi ngày là một mảng (array) chứa đúng 7 số nguyên.",
+        "tasks": {
+          "1": "- Vì chúng ta đã lưu sẵn dữ liệu tuần trước, bạn chỉ cần trả về các giá trị của tuần trước.",
+          "2": "- Hãy nhớ rằng số lượng chim được sắp xếp theo ngày, từ cũ nhất đến mới nhất, và phần tử cuối cùng là hôm nay.\n- Bạn có thể truy cập phần tử cuối cùng bằng chỉ số (index) cố định của nó (nhớ là bắt đầu đếm từ số không), hoặc tính chỉ số đó dựa vào kích thước của mảng.",
+          "3": "- Gán cho phần tử chứa số chim của hôm nay giá trị bằng số chim của hôm nay cộng thêm 1.",
+          "4": "- Bạn có thể duyệt qua mảng bằng vòng lặp (loop) `for`.\n- Một cách giải khác là dùng Java Stream Api.",
+          "5": "- Bạn có thể dùng một biến (variable) để lưu tổng số chim ghé thăm.\n- Bạn có thể duyệt qua mảng bằng vòng lặp (loop) `for`.\n- Biến đó có thể được cập nhật bên trong vòng lặp.\n- Hãy nhớ: mảng được đánh chỉ số bắt đầu từ `0`.",
+          "6": "- Bạn có thể dùng một biến (variable) để lưu số ngày đông đúc.\n- Bạn có thể duyệt qua mảng bằng vòng lặp (loop) `foreach`.\n- Biến đó có thể được cập nhật bên trong vòng lặp.\n- Bạn có thể dùng một câu lệnh điều kiện (conditional statement) bên trong vòng lặp."
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Xem số lượng chim của tuần trước"
+        },
+        {
+          "id": 2,
+          "title": "Xem hôm nay có bao nhiêu con chim ghé thăm"
+        },
+        {
+          "id": 3,
+          "title": "Tăng số lượng chim của hôm nay"
+        },
+        {
+          "id": 4,
+          "title": "Kiểm tra xem có ngày nào không có chim ghé thăm không"
+        },
+        {
+          "id": 5,
+          "title": "Tính số chim ghé thăm trong một số ngày đầu tiên"
+        },
+        {
+          "id": 6,
+          "title": "Tính số ngày đông đúc"
+        }
+      ]
+    },
+    "booking-up-for-beauty": {
+      "name": "Đặt lịch làm đẹp",
+      "blurb": "Học về các lớp LocalDate và LocalDateTime bằng cách làm chương trình đặt lịch hẹn cho một tiệm làm đẹp.",
+      "introduction": "# Giới thiệu\n\n## Ngày giờ (Date-Time)\n\nGói (package) `java.time`, có từ Java 8, chứa nhiều lớp (class) để làm việc với ngày và giờ.\n\n### `LocalDate`\n\nLớp `java.time.LocalDate` biểu diễn một ngày, không kèm múi giờ, theo [hệ lịch ISO-8601][iso-8601], ví dụ `2007-12-03`:\n\n```java\nLocalDate date = LocalDate.of(2007, 12, 3);\n```\n\nBạn có thể so sánh một ngày với ngày khác:\n\n```java\nLocalDate date1 = LocalDate.of(2007, 12, 3);\nLocalDate date2 = LocalDate.of(2007, 12, 4);\n\ndate1.isBefore(date2);\n// => true\n\ndate1.isAfter(date2);\n// => false\n```\n\nMột đối tượng (instance) `LocalDate` có các phương thức (method) getter để lấy từng phần thời gian của nó:\n\n```java\nLocalDate date = LocalDate.of(2007, 12, 3);\n\ndate.getDayOfMonth();\n// => 3\n```\n\nMột đối tượng `LocalDate` có các phương thức để cộng thêm các đơn vị thời gian:\n\n```exercism/note\nCác phương thức này trả về một đối tượng `LocalDate` _mới_ và không thay đổi đối tượng hiện có, vì lớp `LocalDate` là bất biến (immutable).\n```\n\n```java\nLocalDate date = LocalDate.of(2007, 12, 3);\n\ndate.plusDays(3);\n// => 2007-12-06\n```\n\n### `LocalDateTime`\n\nLớp `java.time.LocalDateTime` biểu diễn ngày và giờ, không kèm múi giờ, theo [hệ lịch ISO-8601][iso-8601], ví dụ `2007-12-03T10:15:30`:\n\n```java\nLocalDateTime datetime = LocalDateTime.of(2007, 12, 3, 10, 15, 30);\n```\n\nBạn có thể chuyển một đối tượng `LocalDate` thành `LocalDateTime`:\n\n```java\nLocalDate date = LocalDate.of(2007, 12, 3);\nLocalDateTime datetime = date.atTime(10, 15, 30);\ndatetime.toString();\n// => \"2007-12-03T10:15:30\"\n```\n\n### Định dạng ngày giờ\n\nCả `LocalDate` và `LocalDateTime` đều dùng cách viết chuẩn [ISO-8601][iso-8601] khi chuyển đổi từ `String` và sang `String`.\n\n```java\nLocalDateTime datetime = LocalDateTime.of(2007, 12, 3, 10, 15, 30);\nLocalDateTime parsed = LocalDateTime.parse(\"2007-12-03T10:15:30\");\n\ndatetime.isEqual(parsed);\n// => true\n```\n\nBằng cách này, bạn không thể đọc (parse) một `LocalDate` hay `LocalDateTime` từ một `String` viết theo định dạng khác.\nThay vào đó, để định dạng ngày theo một mẫu tùy chỉnh, bạn nên dùng `java.time.format.DateTimeFormatter`:\n\n```java\nDateTimeFormatter parser = DateTimeFormatter.ofPattern(\"dd/MM/yyyy\");\nLocalDate date = LocalDate.parse(\"03/12/2007\", parser);\n\nDateTimeFormatter printer = DateTimeFormatter.ofPattern(\"MMMM d, yyyy\");\nprinter.format(date);\n// => \"December 3, 2007\"\n```\n\nBạn cũng có thể chỉ định ngôn ngữ và vùng (locale) khi tạo mẫu tùy chỉnh, để định dạng và đọc ngày giờ cho các vùng khác nhau:\n\n```java\nDateTimeFormatter.ofPattern(\"MMMM d, yyyy\", Locale.FRENCH).format(date);\n// => décembre 3, 2007\n\nDateTimeFormatter.ofPattern(\"MMMM d, yyyy\", Locale.of(\"pt\")).format(date);\n// => dezembro 3, 2007\n```\n\n[iso-8601]: https://en.wikipedia.org/wiki/ISO_8601\n",
+      "instructions": "# Hướng dẫn\n\nTrong bài tập này, bạn sẽ làm một chương trình đặt lịch hẹn cho một tiệm làm đẹp ở New York, khai trương vào ngày 15 tháng 9 năm 2012.\n\n## 1. Đọc ngày hẹn\n\nHãy viết phương thức (method) `AppointmentScheduler.schedule()` để đọc (parse) ngày hẹn được viết dưới dạng chữ, và chuyển nó thành giá trị `LocalDateTime` tương ứng:\n\n```java\nAppointmentScheduler scheduler = new AppointmentScheduler();\nscheduler.schedule(\"7/25/2019 13:45:00\");\n// => LocalDateTime.of(2019, 7, 25, 13, 45, 0)\n```\n\n## 2. Kiểm tra xem lịch hẹn đã qua chưa\n\nHãy viết phương thức `AppointmentScheduler.hasPassed()`. Phương thức này nhận một ngày hẹn và kiểm tra xem lịch hẹn đó đã nằm trong quá khứ hay chưa:\n\n```java\nAppointmentScheduler scheduler = new AppointmentScheduler();\nscheduler.hasPassed(LocalDateTime.of(1999, 12, 31, 9, 0, 0));\n// => true\n```\n\n## 3. Kiểm tra xem lịch hẹn có vào buổi chiều không\n\nHãy viết phương thức `AppointmentScheduler.isAfternoonAppointment()`. Phương thức này nhận một ngày hẹn và kiểm tra xem lịch hẹn có vào buổi chiều hay không (>= 12:00 và < 18:00):\n\n```java\nAppointmentScheduler scheduler = new AppointmentScheduler();\nscheduler.isAfternoonAppointment(LocalDateTime.of(2019, 03, 29, 15, 0, 0))\n// => true\n```\n\n## 4. Mô tả ngày và giờ của lịch hẹn\n\nHãy viết phương thức `AppointmentScheduler.getDescription()`. Phương thức này nhận một ngày hẹn và trả về một câu mô tả ngày giờ đó:\n\n```java\nAppointmentScheduler scheduler = new AppointmentScheduler();\nscheduler.getDescription(LocalDateTime.of(2019, 03, 29, 15, 0, 0))\n// => \"You have an appointment on Friday, March 29, 2019, at 3:00 PM.\"\n```\n\n## 5. Trả về ngày kỷ niệm\n\nHãy viết phương thức `AppointmentScheduler.getAnniversaryDate()` để trả về ngày kỷ niệm khai trương của năm nay, tức là ngày 15 tháng 9:\n\n```java\nAppointmentScheduler scheduler = new AppointmentScheduler();\nscheduler.getAnniversaryDate()\n// => LocalDate.of(<current year>, 9, 15)\n```\n",
+      "hints": {
+        "general": "",
+        "tasks": {
+          "1": "- Lớp (class) `LocalDateTime` có một phương thức (method) để [đọc (parse)][localdatetime-parse] một `String` thành `LocalDateTime`.\n- Hãy dùng một [`DateTimeFormatter`][datetimeformatter-docs] với mẫu tùy chỉnh để đọc định dạng ngày/giờ không theo chuẩn.",
+          "2": "- Các đối tượng `LocalDateTime` có [các phương thức (method)][localdatetime-methods] để so sánh chúng với các `LocalDateTime` khác.\n- Có một [phương thức][localdatetime-methods] để lấy ngày và giờ hiện tại.",
+          "3": "- Bạn có thể lấy phần giờ của một đối tượng `LocalDateTime` bằng một trong các [phương thức (method)][localdatetime-methods] của nó.",
+          "4": "- Hãy dùng một [`DateTimeFormatter`][datetimeformatter-docs] với mẫu tùy chỉnh để định dạng `LocalDateTime`.\n- Các bài kiểm tra (test) chạy như thể đang chạy trên một máy tính ở Hoa Kỳ, nên hãy đảm bảo bộ định dạng [dùng đúng locale][datetimeformatter-ofpattern-with-locale].",
+          "5": "- Lớp (class) `LocalDate` có một [phương thức (method)][localdate-methods] để lấy ngày hiện tại.\n- Bạn có thể lấy năm của một đối tượng `LocalDate` bằng một trong các [phương thức][localdate-methods] của nó.\n\n[localdate-methods]: https://docs.oracle.com/javase/8/docs/api/java/time/LocalDate.html\n[localdatetime-methods]: https://docs.oracle.com/javase/8/docs/api/java/time/LocalDateTime.html\n[localdatetime-parse]: https://docs.oracle.com/javase/8/docs/api/java/time/LocalDateTime.html#parse-java.lang.CharSequence-java.time.format.DateTimeFormatter-\n[datetimeformatter-docs]: https://docs.oracle.com/javase/8/docs/api/java/time/format/DateTimeFormatter.html\n[datetimeformatter-ofpattern-with-locale]: https://docs.oracle.com/javase/8/docs/api/java/time/format/DateTimeFormatter.html#ofPattern-java.lang.String-java.util.Locale-"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Đọc ngày hẹn"
+        },
+        {
+          "id": 2,
+          "title": "Kiểm tra xem lịch hẹn đã qua chưa"
+        },
+        {
+          "id": 3,
+          "title": "Kiểm tra xem lịch hẹn có vào buổi chiều không"
+        },
+        {
+          "id": 4,
+          "title": "Mô tả ngày và giờ của lịch hẹn"
+        },
+        {
+          "id": 5,
+          "title": "Trả về ngày kỷ niệm"
+        }
+      ]
+    },
+    "calculator-conundrum": {
+      "name": "Câu đố máy tính",
+      "blurb": "Học cách xử lý ngoại lệ bằng việc làm một chiếc máy tính đơn giản.",
+      "introduction": "# Giới thiệu\n\n## Ngoại lệ\n\nNgôn ngữ lập trình Java dùng _ngoại lệ (exception)_ để xử lý lỗi và những sự kiện bất thường khác.\n\n### Ngoại lệ là gì\n\nNgoại lệ là một sự kiện xảy ra trong lúc chương trình đang chạy, làm gián đoạn luồng thực hiện bình thường của các câu lệnh.\nTrong Java, ngoại lệ được tạo ra một cách tường minh. Hành động tạo ra một ngoại lệ được gọi là _ném ngoại lệ (throwing an exception)_.\nHành động xử lý một ngoại lệ được gọi là _bắt ngoại lệ (catching an exception)_.\n\nTrong Java, mọi ngoại lệ đều là lớp con (subclass) của lớp (class) `Exception`, và bản thân lớp này lại là lớp con của `Throwable`.\n\nJava phân biệt hai loại ngoại lệ:\n\n1. Ngoại lệ được kiểm tra (checked exception)\n2. Ngoại lệ không được kiểm tra (unchecked exception)\n\n#### Ngoại lệ được kiểm tra\n\n_Ngoại lệ được kiểm tra (checked exception)_ là những tình huống bất thường mà một ứng dụng nên lường trước và phục hồi được.\nMột ví dụ về ngoại lệ được kiểm tra là `FileNotFoundException`. Nó xảy ra khi một phương thức (method) cố đọc một tệp không tồn tại.\n\nLoại ngoại lệ này được kiểm tra lúc biên dịch (compile-time): phương thức nào ném ngoại lệ được kiểm tra thì phải ghi rõ điều đó trong chữ ký phương thức (method signature). Đoạn mã nào gọi một phương thức có thể ném ngoại lệ được kiểm tra thì bắt buộc phải xử lý nó, nếu không mã sẽ không biên dịch được.\n\nMọi ngoại lệ được kiểm tra đều là lớp con của `Exception` nhưng không kế thừa (extend) `RuntimeException`.\n\n#### Ngoại lệ không được kiểm tra\n\n_Ngoại lệ không được kiểm tra (unchecked exception)_ là những tình huống bất thường mà ứng dụng thường không thể lường trước hay phục hồi được.\nMột ví dụ về ngoại lệ không được kiểm tra là `NullPointerException`. Nó xảy ra khi một phương thức đang chờ một giá trị khác null nhưng lại nhận được `null`.\n\nLoại ngoại lệ này không được kiểm tra lúc biên dịch: phương thức ném ngoại lệ không được kiểm tra thì không bắt buộc phải ghi rõ điều đó trong chữ ký phương thức. Đoạn mã gọi một phương thức có thể ném ngoại lệ không được kiểm tra cũng không bắt buộc phải xử lý nó.\n\nMọi ngoại lệ không được kiểm tra đều kế thừa từ `RuntimeException`, và bản thân lớp này lại mở rộng từ `Exception`.\n\n### Ném ngoại lệ\n\nMột phương thức trong Java có thể ném ngoại lệ bằng câu lệnh (statement) `throw`.\n\n#### Ném một ngoại lệ được kiểm tra\n\nKhi ném một ngoại lệ được kiểm tra từ một phương thức, bạn bắt buộc phải ghi rõ điều đó trong chữ ký phương thức bằng từ khóa (keyword) `throws`, như trong ví dụ dưới đây.\nViệc này buộc đoạn mã gọi phương thức phải lường trước rằng có thể có ngoại lệ bị ném ra, và xử lý nó cho phù hợp.\n\n```java\npublic class InsufficientBalanceException extends Exception {\n\n}\n\npublic class BankAccount {\n  public void withdraw(double amount) throws InsufficientBalanceException {\n    if (balance < amount) {\n      throw new InsufficientBalanceException();\n    }\n\n    // phần còn lại của phương thức\n  }\n}\n```\n\n#### Ném một ngoại lệ không được kiểm tra\n\nKhi ném một ngoại lệ không được kiểm tra từ một phương thức, bạn không bắt buộc phải ghi rõ điều đó trong chữ ký phương thức - dù bạn vẫn có thể ghi nếu muốn.\n\n```java\npublic class BankAccount {\n  public void withdraw(double amount) {\n    if (amount < 0) {\n      throw new IllegalArgumentException(\"Cannot withdraw a negative amount\");\n    }\n\n    // phần còn lại của phương thức\n  }\n}\n```\n\n### Xử lý ngoại lệ\n\nTrong Java, việc xử lý ngoại lệ được thực hiện bằng các từ khóa `try`, `catch` và `finally`.\n\n- Những câu lệnh có thể ném ngoại lệ nên được bọc trong một khối `try`.\n- Theo sau khối `try` là một hoặc nhiều khối `catch`. Các khối này bắt những ngoại lệ bị ném ra trong khối `try`.\n- Sau các khối `catch`, bạn có thể thêm (không bắt buộc) một khối `finally`. Khối này luôn chạy sau khối `try`, dù có ngoại lệ bị ném ra hay không.\n\nVí dụ sau cho thấy các từ khóa này hoạt động như thế nào:\n\n```java\npublic class ATM {\n  public void withdraw(BankAccount bankAccount, double amount) {\n    try {\n      System.out.println(\"Withdrawing \" + amount);\n      bankAccount.withdraw(amount);\n      System.out.println(\"Withdrawal succeeded\");\n    } catch (InsufficientBalanceException) {\n      System.out.println(\"Withdrawal failed: insufficient balance\");\n    } catch (RuntimeException e) {\n      System.out.println(\"Withdrawal failed: \" + e.getMessage());\n    } finally {\n      System.out.println(\"Current balance: \" + bankAccount.getBalance());\n    }\n  }\n}\n```\n\nTrong ví dụ này, khi không có ngoại lệ nào bị ném ra, chương trình sẽ in ra:\n\n```text\nWithdrawing 10.0\nWithdrawal succeeded\nCurrent balance: 5.0\n```\n\nTuy nhiên, nếu câu lệnh `bankAccount.withdraw(amount)` ném ra một `InsufficientBalanceException`, chương trình sẽ in ra:\n\n```text\nWithdrawing 10.0\nWithdrawal failed: insufficient balance\nCurrent balance: 5.0\n```\n\nCòn nếu `bankAccount.withdraw(amount)` ném ra một ngoại lệ không được kiểm tra, chương trình sẽ in ra:\n\n```text\nWithdrawing -10.0\nWithdrawal failed: Cannot withdraw a negative amount\nCurrent balance: 5.0\n```\n\n### Lỗi (Error)\n\nJava còn có một nhóm riêng gọi là _lỗi (Errors)_. Đây là những vấn đề nghiêm trọng nằm bên ngoài ứng dụng.\nMột ví dụ về lỗi là `OutOfMemoryError`. Nó xảy ra khi ứng dụng cố dùng nhiều bộ nhớ hơn mức hệ thống đang có.\n\nGiống như ngoại lệ không được kiểm tra, lỗi không được kiểm tra lúc biên dịch.\nĐiểm khác là chúng thể hiện những vấn đề ở cấp hệ thống, và thường do Máy ảo Java (Java Virtual Machine) hoặc môi trường ném ra, chứ không phải do ứng dụng.\nNói chung, ứng dụng không nên cố bắt hay xử lý chúng.\n\nMọi lỗi trong Java đều kế thừa từ lớp `Error`.\n",
+      "instructions": "# Hướng dẫn\n\nTrong bài tập này, bạn sẽ xây dựng phần xử lý lỗi cho một chiếc máy tính số nguyên đơn giản.\n\nMục tiêu là có một chiếc máy tính hoạt động được, trả về một chuỗi (String) theo mẫu sau: `16 + 51 = 67`, khi nhận vào các đối số (argument) `16`, `51` và `+`.\n\n```java\nCalculatorConundrum calculator = new CalculatorConundrum();\n\ncalculator.calculate(16, 51, \"+\");\n// => returns \"16 + 51 = 67\"\n\ncalculator.calculate(32, 6, \"*\");\n// => returns \"32 * 6 = 192\"\n\ncalculator.calculate(512, 4, \"/\");\n// => returns \"512 / 4 = 128\"\n```\n\n## 1. Viết phương thức calculate để hỗ trợ một vài phép tính cơ bản\n\nPhương thức (method) chính bạn cần viết trong nhiệm vụ này là `CalculatorConundrum.calculate()`.\nNó nhận ba đối số.\nHai đối số đầu tiên, `operand1` và `operand2`, là các số nguyên mà phép tính sẽ dùng.\nĐối số thứ ba, `operation`, có kiểu dữ liệu (type) là String. Trong bài tập này, bạn cần viết các phép tính sau:\n\n- phép cộng, dùng String `+`\n- phép nhân, dùng String `*`\n- phép chia, dùng String `/`\n\n## 2. Xử lý các phép tính không hợp lệ\n\nHãy cập nhật phương thức `CalculatorConundrum.calculate()` để xử lý các phép tính không hợp lệ:\n\n- Khi đối số `operation` là `null`, cần ném ra một ngoại lệ (exception) `IllegalArgumentException` với thông báo `Operation cannot be null`.\n- Khi đối số `operation` là `\"\"`, cần ném ra một `IllegalArgumentException` với thông báo `Operation cannot be empty`.\n- Khi đối số `operation` là bất kỳ phép tính nào khác ngoài `+`, `*` hoặc `/`, cần ném ra một `IllegalOperationException` với thông báo `Operation '{operation}' does not exist`.\n\n```java\ncalculator.calculate(10, 1, null);\n// => throws IllegalArgumentException with message \"Operation cannot be null\"\n\ncalculator.calculate(10, 1, \"\");\n// => throws IllegalArgumentException with message \"Operation cannot be empty\"\n\ncalculator.calculate(10, 1, \"-\");\n// => throws IllegalOperationException with message \"Operation '-' does not exist\"\n```\n\n## 3. Xử lý ngoại lệ bị ném ra khi chia cho 0\n\nTrong Java, khi bạn cố chia cho 0, chương trình sẽ ném ra một `ArithmeticException`.\nHãy cập nhật phương thức `CalculatorConundrum.calculate()` để bắt ngoại lệ này, rồi ném ra một `IllegalOperationException` với thông báo `Division by zero is not allowed`, kèm theo `ArithmeticException` vừa bắt được làm nguyên nhân (cause) của nó.\n\n```java\ncalculator.calculate(512, 0, \"/\");\n// => throws IllegalOperationException with message \"Division by zero is not allowed\"\n```\n",
+      "hints": {
+        "general": "",
+        "tasks": {
+          "1": "- Hãy dùng một [câu lệnh `switch`][switch-statement-docs] để so khớp các phép tính khác nhau.",
+          "2": "- Bạn không thể kiểm tra `null` bên trong một câu lệnh `switch`.\n- Hãy dùng nhánh `default` ở cuối switch cho mọi trường hợp còn lại.",
+          "3": "- Hãy dùng một [khối `try-catch`][exception-handling-docs] để bắt `ArithmeticException` bị ném ra khi chia cho 0.\n- Lớp `IllegalOperationException` có một hàm khởi tạo (constructor) nhận tham số là một thông báo và một nguyên nhân (cause).\n\n[switch-statement-docs]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/switch.html\n[exception-handling-docs]: https://docs.oracle.com/javase/tutorial/essential/exceptions/handling.html"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Viết phương thức calculate để hỗ trợ một vài phép tính cơ bản"
+        },
+        {
+          "id": 2,
+          "title": "Xử lý các phép tính không hợp lệ"
+        },
+        {
+          "id": 3,
+          "title": "Xử lý ngoại lệ bị ném ra khi chia cho 0"
+        }
+      ]
+    },
+    "captains-log": {
+      "name": "Nhật ký thuyền trưởng",
+      "blurb": "Học về tính ngẫu nhiên bằng cách giúp Mary tạo ra ngày sao và số đăng ký phi thuyền cho những buổi chơi nhập vai trên giấy theo chủ đề Star Trek của cô ấy.",
+      "introduction": "# Giới thiệu\n\n## Tính ngẫu nhiên\n\nTrong Java, bạn có thể dùng một đối tượng (instance) của lớp (class) `java.util.Random` để tạo ra các số ngẫu nhiên.\n\n### Số nguyên ngẫu nhiên\n\nBạn có thể tạo một số nguyên ngẫu nhiên bằng phương thức (method) `nextInt()`.\nPhương thức này sẽ tạo ra một giá trị nằm trong khoảng từ `Integer.MIN_VALUE` đến `Integer.MAX_VALUE`.\n\n```java\nRandom random = new Random();\n\nrandom.nextInt();\n// => -1169335537\n```\n\nĐể giới hạn khoảng giá trị được tạo ra, hãy dùng `nextInt(int)`.\nCách này sẽ tạo ra một giá trị trong khoảng từ `0` (có lấy `0`) đến giới hạn trên mà bạn đưa vào (không lấy giới hạn này).\n\nVí dụ, đoạn mã sau sẽ tạo ra một số ngẫu nhiên từ `0` đến `9`.\n\n```java\nRandom random = new Random();\n\nrandom.nextInt(10);\n// => 6\n```\n\nCòn đoạn mã sau sẽ tạo ra một số ngẫu nhiên từ `10` đến `19`.\n\n```java\nRandom random = new Random();\n\n10 + random.nextInt(10);\n// => 11\n```\n\n### Số thực ngẫu nhiên (double)\n\nBạn có thể tạo một số thực ngẫu nhiên kiểu double bằng phương thức `nextDouble()`.\nPhương thức này sẽ tạo ra một giá trị trong khoảng từ `0.0` đến `1.0`.\n\n```java\nRandom random = new Random();\n\nrandom.nextDouble();\n// => 0.19250004204021398\n```\n\nCòn đoạn mã sau sẽ tạo ra một số ngẫu nhiên từ `100.0` đến `200.0`.\n\n```java\nRandom random = new Random();\n\n100.0 + 100.0 * random.nextDouble();\n// => 111.31849856260328\n```\n",
+      "instructions": "# Hướng dẫn\n\nMary là một người hâm mộ cuồng nhiệt của bộ phim truyền hình _Star Trek: The Next Generation_.\nCô thường chơi các trò chơi nhập vai trên giấy, trong đó cô và bạn bè đóng vai phi hành đoàn của phi thuyền _Starship Enterprise_.\nNhân vật của Mary là Thuyền trưởng Picard, nên cô phải ghi nhật ký thuyền trưởng.\nCô rất thích phần sáng tạo của trò chơi, nhưng lại không thích phải nghĩ ra dữ liệu ngẫu nhiên ngay tại chỗ.\n\nHãy giúp Mary bằng cách viết các bộ tạo ngẫu nhiên cho những dữ liệu thường xuất hiện trong nhật ký thuyền trưởng.\n\n~~~~exercism/note\nMã khởi đầu của bài tập này nhận một đối tượng `java.util.Random` làm đối số (argument) cho hàm khởi tạo (constructor).\nNhờ vậy, các bài kiểm tra (test) của bài tập có thể truyền vào một đối tượng có hạt giống (seed) định sẵn, giúp kết quả kiểm tra luôn đoán trước được.\n\nVì thế, bạn cần dùng chính đối tượng `java.util.Random` được cung cấp trong phần mã của mình.\n~~~~\n\n## 1. Tạo một hành tinh ngẫu nhiên\n\nPhi thuyền _Starship Enterprise_ gặp rất nhiều hành tinh trong các chuyến du hành.\nCác hành tinh trong vũ trụ Star Trek được chia thành nhiều cấp dựa trên đặc điểm của chúng.\nVí dụ, Trái Đất là hành tinh cấp `M`.\nTất cả các cấp hành tinh có thể có là: `D`, `H`, `J`, `K`, `L`, `M`, `N`, `R`, `T` và `Y`.\n\nHãy viết phương thức (method) `randomPlanetClass()`.\nNó phải trả về ngẫu nhiên một trong các cấp hành tinh.\n\n```java\ncaptainsLog.randomPlanetClass();\n// => \"K\"\n```\n\n## 2. Tạo một số đăng ký phi thuyền ngẫu nhiên\n\nEnterprise (số đăng ký `NCC-1701`) không phải là phi thuyền duy nhất bay trong vũ trụ!\nKhi nó gặp một phi thuyền khác, Mary cần ghi lại số đăng ký của phi thuyền đó.\n\nSố đăng ký bắt đầu bằng tiền tố \"NCC-\", sau đó là một số từ `1000` đến `9999` (có lấy cả hai đầu).\n\nHãy viết phương thức `randomShipRegistryNumber()` trả về một số đăng ký phi thuyền ngẫu nhiên.\n\n```java\ncaptainsLog.randomShipRegistryNumber();\n// => \"NCC-1947\"\n```\n\n## 3. Tạo một ngày sao ngẫu nhiên\n\nNhật ký thì có ích gì nếu không ghi ngày tháng?\n\nNgày sao (stardate) là một số thực (floating point number).\nNhững cuộc phiêu lưu của phi thuyền _Starship Enterprise_ trong mùa đầu tiên của _The Next Generation_ diễn ra trong khoảng ngày sao từ `41000.0` đến `42000.0`.\nChữ số \"4\" là thế kỷ 24, chữ số \"1\" là mùa đầu tiên.\n\nHãy viết phương thức `randomStardate()` trả về một số thực nằm giữa `41000.0` (có lấy) và `42000.0` (không lấy).\n\n```java\ncaptainsLog.randomStardate();\n// => 41458.15721310934\n```\n",
+      "hints": {
+        "general": "",
+        "tasks": {
+          "1": "- Java không có sẵn hàm để chọn ngẫu nhiên một phần tử từ một tập hợp dữ liệu (collection).\n- Hãy nhớ rằng bạn có thể lấy một phần tử từ một mảng (array) bằng chỉ số (index) của nó, mà chỉ số là một số nguyên.",
+          "2": "- Lớp (class) `java.util.Random` có một phương thức để tạo ra một số `int` ngẫu nhiên nằm giữa 0 và một giá trị lớn nhất cho trước.",
+          "3": "- Phương thức của lớp `java.util.Random` dùng để tạo một số `double` ngẫu nhiên luôn trả về một số nằm giữa `0.0` và `1.0`."
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Tạo một hành tinh ngẫu nhiên"
+        },
+        {
+          "id": 2,
+          "title": "Tạo một số đăng ký phi thuyền ngẫu nhiên"
+        },
+        {
+          "id": 3,
+          "title": "Tạo một ngày sao ngẫu nhiên"
+        }
+      ]
+    },
+    "cars-assemble": {
+      "name": "Lắp ráp ô tô!",
+      "blurb": "Học về số bằng cách phân tích sản lượng của một dây chuyền lắp ráp.",
+      "introduction": "# Giới thiệu\n\n## Số (Numbers)\n\nJava có hai loại số khác nhau:\n\n- Số nguyên (integer): số không có chữ số nào sau dấu thập phân (số tròn).\n  Ví dụ: `-6`, `0`, `1`, `25`, `976` và `-500000`.\n- Số thực dấu phẩy động (floating-point number): số có không hoặc nhiều chữ số sau dấu thập phân.\n  Ví dụ: `-20.4`, `0.1`, `2.72`, `16.984025` và `1024.0`.\n\nHai kiểu dữ liệu (type) số phổ biến nhất trong Java là `int` và `double`.\n`int` là số nguyên 32 bit, còn `double` là số thực dấu phẩy động 64 bit.\n\nCác phép tính số học được thực hiện bằng các toán tử (operator) số học thông thường.\nBạn có thể so sánh các số bằng các toán tử so sánh thông thường (ví dụ `5 > 4` và `4 <= 5`), toán tử bằng (`==`) và toán tử khác (`!=`).\n\nJava có hai kiểu chuyển đổi số:\n\n1. Chuyển đổi ngầm định (implicit conversion): không mất dữ liệu và không cần viết thêm gì.\n2. Chuyển đổi tường minh (explicit conversion): có thể mất dữ liệu và cần viết thêm cú pháp, gọi là _ép kiểu_ (_cast_).\n\nVì `int` kém chính xác hơn `double`, nên chuyển từ `int` sang `double` là an toàn, và đó là chuyển đổi ngầm định.\nTuy nhiên, chuyển từ `double` sang `int` có thể làm mất dữ liệu, nên cần chuyển đổi tường minh.\n\n## Câu lệnh If-Else (If-Else Statements)\n\n### Câu lệnh _if-then_\n\nCâu lệnh điều khiển luồng (control flow statement) cơ bản nhất trong Java là câu lệnh _if-then_.\nCâu lệnh này dùng để chỉ chạy một đoạn code khi một điều kiện nào đó là `true`.\nCâu lệnh _if-then_ được viết bằng mệnh đề `if`:\n\n```java\nclass Car {\n    void drive() {\n        // mệnh đề \"if\": xe phải còn nhiên liệu thì mới chạy được\n        if (fuel > 0) {\n            // mệnh đề \"then\": xe chạy và tiêu hao nhiên liệu\n            fuel--;\n        }\n    }\n}\n```\n\nTrong ví dụ trên, nếu xe hết nhiên liệu, gọi phương thức (method) `Car.drive` sẽ không làm gì cả.\n\n### Câu lệnh _if-then-else_\n\nCâu lệnh _if-then-else_ cung cấp một hướng thực thi khác cho trường hợp điều kiện trong mệnh đề `if` có giá trị `false`.\nHướng thực thi thay thế này nằm ngay sau mệnh đề `if` và được viết bằng mệnh đề `else`:\n\n```java\nclass Car {\n    void drive() {\n        if (fuel > 0) {\n            fuel--;\n        } else {\n            stop();\n        }\n    }\n}\n```\n\nTrong ví dụ trên, nếu xe hết nhiên liệu, gọi phương thức `Car.drive` sẽ gọi một phương thức khác để dừng xe.\n\nCâu lệnh _if-then-else_ cũng hỗ trợ nhiều điều kiện bằng cách dùng mệnh đề `else if`:\n\n```java\nclass Car {\n    void drive() {\n        if (fuel > 5) {\n            fuel--;\n        } else if (fuel > 0) {\n            turnOnFuelLight();\n            fuel--;\n        } else {\n            stop();\n        }\n    }\n}\n```\n\nTrong ví dụ trên, khi nhiên liệu nhỏ hơn hoặc bằng `5`, xe vẫn chạy nhưng sẽ bật đèn báo nhiên liệu.\nKhi nhiên liệu về `0`, xe sẽ dừng lại.\n",
+      "instructions": "# Hướng dẫn\n\nTrong bài tập này, bạn sẽ viết code để phân tích sản lượng của một dây chuyền lắp ráp trong nhà máy ô tô. Tốc độ của dây chuyền có thể từ `0` (tắt) đến `10` (tối đa).\n\nỞ tốc độ thấp nhất (`1`), mỗi giờ sản xuất được `221` chiếc xe. Sản lượng tăng tuyến tính theo tốc độ. Vì vậy, với tốc độ `4`, dây chuyền sẽ sản xuất `4 * 221 = 884` chiếc xe mỗi giờ. Tuy nhiên, tốc độ càng cao thì càng dễ sản xuất ra xe bị lỗi, và những xe đó phải bị loại bỏ. Bảng sau cho thấy tốc độ ảnh hưởng đến tỷ lệ thành công như thế nào:\n\n- `1` đến `4`: tỷ lệ thành công 100%.\n- `5` đến `8`: tỷ lệ thành công 90%.\n- `9`: tỷ lệ thành công 80%.\n- `10`: tỷ lệ thành công 77%.\n\nBạn có hai nhiệm vụ.\n\n## 1. Tính sản lượng mỗi giờ\n\nHãy viết phương thức (method) `CarsAssemble.productionRatePerHour()` để tính sản lượng mỗi giờ của dây chuyền lắp ráp, có tính đến tốc độ hiện tại và tỷ lệ thành công của dây chuyền:\n\n```Java\nCarsAssemble.productionRatePerHour(6)\n// => 1193.4\n```\n\nLưu ý rằng giá trị trả về (return value) có kiểu `double`.\n\n## 2. Tính số xe hoạt động tốt được sản xuất mỗi phút\n\nHãy viết phương thức `CarsAssemble.workingItemsPerMinute()` để tính số xe hoạt động tốt được sản xuất mỗi phút:\n\n```Java\nCarsAssemble.workingItemsPerMinute(6)\n// => 19\n```\n\nLưu ý rằng giá trị trả về có kiểu `int`.\n",
+      "hints": {
+        "general": "- [Bài hướng dẫn về số][numbers].",
+        "tasks": {
+          "1": "- Bạn có thể xác định tỷ lệ thành công bằng một [câu lệnh điều kiện][if-statement].\n- Java cho phép nhân hai kiểu số khác nhau (ví dụ một `int` và một `double`). Kết quả sẽ tự động có kiểu dữ liệu (type) \"rộng hơn\".\n- Bạn có thể so sánh các số bằng các [toán tử (operator) so sánh][comparison-operators] và [toán tử bằng][comparison-operators] có sẵn.",
+          "2": "- Một `int` có thể tự động chuyển thành `double`, nhưng điều ngược lại thì không. Lý do là `int` kém chính xác hơn `double` nên phải làm tròn, và khoảng số mà `int` biểu diễn được cũng nhỏ hơn `double`. Để bắt buộc chuyển đổi, bạn có thể dùng [ép kiểu sang int][cast-int].\n\n[cast-int]: https://www.w3schools.com/java/java_type_casting.asp\n[numbers]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html\n[if-statement]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/if.html\n[comparison-operators]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Tính sản lượng mỗi giờ"
+        },
+        {
+          "id": 2,
+          "title": "Tính số xe hoạt động tốt được sản xuất mỗi phút"
+        }
+      ]
+    },
+    "football-match-reports": {
+      "name": "Báo cáo trận bóng đá",
+      "blurb": "Học về switch bằng việc phát triển một hệ thống báo cáo các trận bóng đá.",
+      "introduction": "# Giới thiệu\n\n## Câu lệnh switch\n\nGiống như câu lệnh (statement) _if/else_, câu lệnh `switch` cho phép bạn thay đổi luồng chạy của chương trình bằng cách chỉ chạy một đoạn mã khi thỏa điều kiện.\nĐiểm khác là câu lệnh `switch` chỉ có thể so sánh giá trị của một biểu thức kiểu nguyên thủy (primitive) hoặc kiểu chuỗi (string) với các giá trị hằng số (constant) đã định sẵn.\n\nCó một vài từ khóa (keyword) rất hữu ích khi dùng câu lệnh switch.\n\n- `switch`: từ khóa này cho phép bạn khai báo cấu trúc của switch.\n  Theo sau nó là biểu thức hoặc biến (variable) quyết định kết quả.\n- `case`: bạn dùng từ khóa này để khai báo các khả năng khác nhau của kết quả.\n- `break`: từ khóa `break` rất hữu ích để dừng việc chạy switch khi đã đi hết luồng mong muốn.\n  Nếu bạn quên nó, chương trình sẽ chạy tiếp và có thể cho ra kết quả không mong đợi.\n- `default`: đúng như tên gọi, hãy dùng nó làm kết quả mặc định khi không có case nào khớp với kết quả của biểu thức.\n\nỞ dạng đơn giản nhất, chúng kiểm tra một biểu thức kiểu nguyên thủy hoặc kiểu chuỗi và đưa ra quyết định dựa trên giá trị của nó.\nVí dụ:\n\n```java\nString direction = getDirection();\nswitch (direction) {\n    case \"left\":\n        goLeft();\n        break;\n    case \"right\":\n        goRight();\n        break;\n    default:\n        // các trường hợp còn lại\n        markTime();\n        break;\n}\n```\n",
+      "instructions": "# Hướng dẫn\n\nBạn đang phát triển một hệ thống giúp nhân viên trang web của một câu lạc bộ bóng đá viết báo cáo về các trận đấu.\nDữ liệu được nhận từ nhiều nguồn khác nhau, được làm sạch, rồi gộp vào một luồng duy nhất.\n\n## 1. Xuất mô tả cầu thủ dựa trên số áo\n\nĐội bóng chỉ chơi sơ đồ 4-3-3, và chưa bao giờ đồng ý với thay đổi luật năm 1965 cho phép thay người, chứ đừng nói đến việc mở rộng đội hình.\n\nMô tả các cầu thủ như sau:\n\n```text\n1 -> \"goalie\"\n2 -> \"left back\"\n3 & 4 \"center back\"\n5 -> \"right back\"\n6, 7, & 8 -> \"midfielder\"\n9 -> \"left wing\"\n10 -> \"striker\"\n11 -> \"right wing\"\n```\n\nHãy viết phương thức (method) tĩnh (static) `FootballMatchReports.onField()` để xuất mô tả của một cầu thủ dựa trên số áo của họ.\n\n```java\nFootballMatchReports.onField(10);\n// => \"striker\"\n```\n\n## 2. Xuất \"invalid\" nếu số áo không nằm trong danh sách chính thức\n\nHãy sửa phương thức `FootballMatchReports.onField()` để trả về 'invalid' khi gặp một số áo nằm ngoài khoảng 1-11.\n\n```java\nFootballMatchReports.onField(13);\n// => \"invalid\"\n```\n",
+      "hints": {
+        "general": "",
+        "tasks": {
+          "1": "- Câu lệnh [`break`][break] rất hữu ích ở đây.",
+          "2": "- Bạn có thể dùng câu lệnh [`default`][default] ở đây.\n\n[switch-statement]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/switch.html\n[break]: https://www.w3schools.com/java/ref_keyword_break.asp\n[default]: https://www.w3schools.com/java/ref_keyword_default.asp"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Xuất mô tả cầu thủ dựa trên số áo"
+        },
+        {
+          "id": 2,
+          "title": "Xuất \"invalid\" nếu số áo không nằm trong danh sách chính thức"
+        }
+      ]
+    },
+    "gotta-snatch-em-all": {
+      "name": "Gotta Snatch 'Em All",
+      "blurb": "Học cách dùng tập hợp (set) qua việc chơi một trò chơi đổi thẻ bài cổ điển",
+      "introduction": "# Giới thiệu\n\n## Tập hợp\n\nMột [`Set`][set-docs] là một tập hợp dữ liệu (collection) không có thứ tự, và (khác với `List`) được đảm bảo không chứa giá trị nào bị trùng lặp.\n\nTham số kiểu tổng quát (generic type parameter) của giao diện (interface) `Set` cho biết kiểu dữ liệu (type) của các phần tử chứa trong `Set`:\n\n```java\nSet<Integer> ints = Set.of(1, 2, 3);\nSet<String> strings = Set.of(\"alpha\", \"beta\", \"gamma\");\nSet<Object> mixed = Set.of(1, false, \"foo\");\n```\n\nLưu ý rằng phương thức (method) `Set.of()` tạo ra một đối tượng `Set` [_không thể thay đổi_][unmodifiable-set-docs] (unmodifiable).\nNếu bạn gọi các phương thức như `add` và `remove` trên đối tượng này, chương trình sẽ báo ngoại lệ (exception) lúc đang chạy (run-time).\n\nĐể tạo một `Set` có thể thay đổi, bạn cần tạo đối tượng từ một lớp (class) có cài đặt giao diện `Set`.\nLớp có sẵn được dùng nhiều nhất để cài đặt giao diện này là lớp [`HashSet`][hashset-docs].\n\n```java\nSet<Integer> ints = new HashSet<>();\n```\n\nGiao diện `Set` mở rộng từ các giao diện [`Collection`][collection-docs] và [`Iterable`][iterable-docs], vì thế nó có chung rất nhiều phương thức với các loại collection khác.\nTuy nhiên, có một điểm khác đáng chú ý so với giao diện `Collection`: các phương thức như `add` và `remove` trả về một `boolean` (thay vì `void`). Giá trị này cho biết phần tử có nằm trong set hay không vào lúc phương thức được gọi:\n\n```java\nSet<Integer> set = new HashSet<>();\nset.add(1);\n// => true\nset.add(2);\n// => true\nset.add(1);\n// => false\nset.size();\n// => 2\nset.contains(1);\n// => true\nset.contains(3);\n// => false\nset.remove(3);\n// => false\nset.remove(2);\n// => true\nset.size();\n// => 1\n```\n\n[collection-docs]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html\n[hashset-docs]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashSet.html\n[iterable-docs]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Iterable.html\n[set-docs]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html\n[unmodifiable-set-docs]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html#unmodifiable\n",
+      "instructions": "# Hướng dẫn\n\nNỗi hoài niệm của bạn với những tấm thẻ Blorkemon™️ chẳng hề có dấu hiệu nguôi ngoai. Bạn thậm chí đã bắt đầu sưu tầm lại chúng, và còn rủ bạn bè cùng tham gia.\n\nTrong bài tập này, bạn sẽ dùng giao diện (interface) `Set` để quản lý bộ sưu tập của mình, vì khi mục tiêu là có được tất cả các thẻ hiện có thì những thẻ trùng nhau chẳng quan trọng gì.\n\n## 1. Bắt đầu một bộ sưu tập\n\nBạn vừa tìm thấy kho thẻ Blorkemon™️ cũ của mình!\nKho thẻ có rất nhiều thẻ trùng nhau, nên đã đến lúc bắt đầu một bộ sưu tập mới bằng cách bỏ đi các thẻ trùng.\n\nBạn rất muốn bạn bè cùng tham gia cơn sốt Blorkemon™️, và cách tốt nhất là giúp họ khởi đầu bộ sưu tập bằng cách tặng họ một thẻ.\n\nHãy viết phương thức (method) `newCollection`. Phương thức này biến một danh sách thẻ thành một `Set` đại diện cho bộ sưu tập mới của bạn.\n\n```java\nGottaSnatchEmAll.newCollection(List.of(\"Newthree\", \"Newthree\", \"Newthree\"));\n// => {\"Newthree\"}\n```\n\n## 2. Làm bộ sưu tập lớn dần\n\nMột khi đã có bộ sưu tập, nó sẽ có cuộc sống riêng và phải lớn dần lên.\n\nHãy viết phương thức `addCard`. Phương thức này nhận một thẻ mới và tập hợp các thẻ bạn đang sưu tầm.\nPhương thức phải thêm thẻ mới vào bộ sưu tập nếu thẻ đó chưa có, và trả về một `boolean` cho biết bộ sưu tập có được cập nhật hay không.\n\n```java\nSet<String> collection = GottaSnatchEmAll.newCollection(\"Newthree\");\nGottaSnatchEmAll.addCard(\"Scientuna\",collection);\n// => true\n\ncollection.contains(\"Scientuna\");\n// => true\n```\n\n## 3. Bắt đầu trao đổi\n\nBạn rất muốn bạn bè cùng tham gia cơn sốt Blorkemon™️, nên đã đến lúc bắt đầu trao đổi thẻ!\n\nKhi trao đổi với bạn bè, không phải cuộc trao đổi nào cũng đáng làm, hay thậm chí làm được.\nBạn chỉ nên trao đổi nếu cả bạn và người bạn kia đều có một thẻ mà người còn lại chưa có.\n\nHãy viết phương thức `canTrade`. Phương thức này nhận bộ sưu tập hiện tại của bạn và bộ sưu tập của một người bạn.\nNó phải trả về một `boolean` cho biết có thể trao đổi được hay không, theo các quy tắc ở trên.\n\n```java\nSet<String> myCollection = Set.of(\"Newthree\");\nSet<String> theirCollection = Set.of(\"Scientuna\");\nGottaSnatchEmAll.canTrade(myCollection, theirCollection);\n// => true\n```\n\n## 4. Tìm các thẻ chung\n\nBạn và những người bạn mê Blorkemon™️ tụ họp lại và thắc mắc không biết thẻ nào là phổ biến nhất.\n\nHãy viết phương thức `commonCards`. Phương thức này nhận một danh sách các bộ sưu tập và trả về một bộ sưu tập gồm những thẻ mà tất cả các bộ sưu tập đều có.\n\n```java\nGottaSnatchEmAll.commonCards(List.of(Set.of(\"Scientuna\"), Set.of(\"Newthree\",\"Scientuna\")));\n// => {\"Scientuna\"}\n```\n\n## 5. Tất cả các thẻ\n\nBạn và bạn bè có cùng nhau sở hữu tất cả các thẻ Blorkemon™️ không?\n\nHãy viết phương thức `allCards`. Phương thức này nhận một danh sách các bộ sưu tập và trả về một bộ sưu tập gồm tất cả các thẻ khác nhau có trong mọi bộ sưu tập gộp lại.\n\n```java\nGottaSnatchEmAll.allCards(List.of(Set.of(\"Scientuna\"), Set.of(\"Newthree\",\"Scientuna\")));\n// => {\"Newthree\", \"Scientuna\"}\n```\n",
+      "hints": {
+        "general": "- [Tài liệu API của `Set`][set-docs] có danh sách các phương thức (method) dùng được trên giao diện (interface) `Set`.",
+        "tasks": {
+          "1": "- [Lớp `HashSet`][hashset-docs] có một hàm khởi tạo (constructor) nhận vào một `Collection`.",
+          "2": "- Hãy xem chữ ký (signature) của [phương thức `add`][set-add-docs] được định nghĩa trên giao diện `Set`.",
+          "3": "- Bạn có thể tạo một bản sao của một `Set` bằng cách bọc nó trong một `new HashSet<>()`.\n- [Giao diện `Set`][set-docs] có một phương thức xóa tất cả các phần tử có trong một `Collection` khác.",
+          "4": "- Bạn có thể tạo một bản sao của một `Set` bằng cách bọc nó trong một `new HashSet<>()`.\n- [Giao diện `Set`][set-docs] có một phương thức chỉ giữ lại các phần tử có trong một `Collection` khác.",
+          "5": "- Bạn có thể tạo một bản sao của một `Set` bằng cách bọc nó trong một `new HashSet<>()`.\n- [Giao diện `Set`][set-docs] có một phương thức thêm vào tất cả các phần tử có trong một `Collection` khác.\n\n[hashset-docs]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashSet.html\n[set-add-docs]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html#add(E)\n[set-docs]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Bắt đầu một bộ sưu tập"
+        },
+        {
+          "id": 2,
+          "title": "Làm bộ sưu tập lớn dần"
+        },
+        {
+          "id": 3,
+          "title": "Bắt đầu trao đổi"
+        },
+        {
+          "id": 4,
+          "title": "Tìm các thẻ chung"
+        },
+        {
+          "id": 5,
+          "title": "Tất cả các thẻ"
+        }
+      ]
+    },
+    "gym-front-desk": {
+      "name": "Quầy lễ tân phòng gym",
+      "blurb": "Học về Duration và Period bằng cách trả lời câu hỏi của hội viên ở quầy lễ tân một phòng tập leo núi.",
+      "introduction": "# Giới thiệu\n\n## Khoảng thời gian: Duration và Period (Durations and Periods)\n\nCác lớp (class) như `LocalDate` và `LocalDateTime` mô tả một _thời điểm_ (point in time).\nGói (package) `java.time` còn có hai lớp mô tả một _lượng_ thời gian (amount of time):\n\n- `java.time.Period` là một lượng thời gian tính bằng năm, tháng và ngày, ví dụ \"2 tháng và 5 ngày\".\n- `java.time.Duration` là một lượng thời gian tính bằng giờ, phút, giây, mili giây và nano giây, ví dụ \"1 giờ và 30 phút\".\n\n`Period` đi theo lịch, nên nó được dùng với ngày (date) và ngày-giờ (date-time).\n`Duration` đo thời gian chính xác, nên nó được dùng với giờ (time) và ngày-giờ, nhưng không dùng với ngày.\n\n```exercism/note\nGiống các lớp khác trong `java.time`, `Period` và `Duration` là bất biến (immutable), tức là không thay đổi được.\nNhững phương thức (method) trông như thể thay đổi chúng thì thực ra sẽ trả về một thể hiện (instance) _mới_.\n```\n\n### `Period`\n\n`Period` được tạo bằng một trong các phương thức factory tĩnh (static factory method) của nó:\n\n```java\nPeriod.ofDays(10);\n// => P10D\n\nPeriod.ofMonths(3);\n// => P3M\n\nPeriod.of(1, 2, 15);\n// => P1Y2M15D\n```\n\nKết quả của `toString()` dùng ký hiệu [ISO-8601][iso-8601-durations]: `P` (viết tắt của \"period\") theo sau là số năm (`Y`), số tháng (`M`) và số ngày (`D`).\n\nBạn có thể cộng thêm hoặc trừ bớt một period vào một ngày:\n\n```java\nLocalDate date = LocalDate.of(2024, 3, 10);\n\ndate.plus(Period.ofMonths(2));\n// => 2024-05-10\n\ndate.minus(Period.ofDays(10));\n// => 2024-02-29\n```\n\nVì các tháng có độ dài khác nhau, khi cộng thêm tháng, kết quả có thể rơi vào một ngày không tồn tại.\nKhi đó, kết quả được lùi về ngày hợp lệ cuối cùng của tháng:\n\n```java\nLocalDate.of(2025, 1, 31).plus(Period.ofMonths(1));\n// => 2025-02-28\n```\n\n`Period.between()` trả về period tính từ một ngày (có tính ngày đó) đến một ngày khác (không tính ngày đó):\n\n```java\nLocalDate start = LocalDate.of(2023, 3, 10);\nLocalDate end = LocalDate.of(2024, 5, 25);\n\nPeriod period = Period.between(start, end);\n// => P1Y2M15D\n\nperiod.getYears();\n// => 1\nperiod.getMonths();\n// => 2\nperiod.getDays();\n// => 15\n```\n\n### Đếm theo đơn vị với `ChronoUnit`\n\n`Period` giữ riêng từng phần năm, tháng và ngày.\nVì vậy `getDays()` chỉ trả về _phần_ ngày của period, chứ không phải tổng số ngày.\nĐể đếm tổng số của một đơn vị duy nhất giữa hai ngày, hãy dùng phương thức `between()` của [`java.time.temporal.ChronoUnit`][chronounit-docs]:\n\n```java\nLocalDate start = LocalDate.of(2024, 1, 15);\nLocalDate end = LocalDate.of(2024, 3, 20);\n\nPeriod.between(start, end);\n// => P2M5D\n\nPeriod.between(start, end).getDays();\n// => 5\n\nChronoUnit.DAYS.between(start, end);\n// => 65\n```\n\nKết quả là số âm khi ngày thứ hai đứng trước ngày thứ nhất:\n\n```java\nChronoUnit.DAYS.between(end, start);\n// => -65\n```\n\n### `Duration`\n\n`Duration` cũng được tạo bằng các phương thức factory tĩnh:\n\n```java\nDuration.ofMinutes(90);\n// => PT1H30M\n\nDuration.ofHours(2).plusMinutes(15);\n// => PT2H15M\n```\n\nTrong ký hiệu ISO-8601, chữ `T` ngăn cách phần ngày với phần giờ, vì vậy duration được viết dưới dạng `PT...`.\n\nBạn có thể cộng thêm hoặc trừ bớt một duration vào một ngày-giờ:\n\n```java\nLocalDateTime start = LocalDateTime.of(2024, 3, 10, 22, 30);\n\nstart.plus(Duration.ofMinutes(90));\n// => 2024-03-11T00:00\n```\n\n`Duration.between()` trả về chính xác lượng thời gian giữa hai ngày-giờ:\n\n```java\nLocalDateTime checkIn = LocalDateTime.of(2024, 3, 10, 18, 5);\nLocalDateTime checkOut = LocalDateTime.of(2024, 3, 10, 19, 40);\n\nDuration.between(checkIn, checkOut);\n// => PT1H35M\n```\n\nBạn có thể đổi một duration sang một đơn vị duy nhất bằng các phương thức như `toHours()`, `toMinutes()` và `toSeconds()`.\nCác phương thức này trả về _tổng_ lượng thời gian tính theo đơn vị đó, làm tròn xuống:\n\n```java\nDuration duration = Duration.ofMinutes(95);\n\nduration.toHours();\n// => 1\nduration.toMinutes();\n// => 95\n```\n\nĐể tách một duration thành từng phần, giống như trên mặt đồng hồ, hãy dùng các phương thức `toXxxPart()`:\n\n```java\nDuration duration = Duration.ofMinutes(95);\n\nduration.toHoursPart();\n// => 1\nduration.toMinutesPart();\n// => 35\n```\n\n[iso-8601-durations]: https://en.wikipedia.org/wiki/ISO_8601#Durations\n[chronounit-docs]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/temporal/ChronoUnit.html\n",
+      "instructions": "# Hướng dẫn\n\nBạn vừa bắt đầu làm việc ở quầy lễ tân của một phòng tập leo núi.\nHội viên mua gói thành viên theo số tháng, và mỗi lần đến tập họ đều check-in và check-out.\nNgười quản lý nhờ bạn viết một chương trình trợ giúp để trả lời những câu hỏi mà hội viên hay hỏi nhất.\n\n## 1. Tính ngày kết thúc của gói thành viên\n\nMột gói thành viên bắt đầu vào một ngày nào đó sẽ kết thúc vào cùng ngày đó trong tháng, sau đúng số tháng đã cho.\nNếu ngày đó không tồn tại trong tháng kết thúc, thì gói thành viên sẽ kết thúc vào ngày cuối cùng của tháng đó.\n\nHãy hiện thực (implement) phương thức (method) `FrontDesk.membershipEnd()`. Phương thức này nhận ngày bắt đầu của gói thành viên và số tháng của gói, rồi trả về ngày gói kết thúc:\n\n```java\nFrontDesk frontDesk = new FrontDesk();\nfrontDesk.membershipEnd(LocalDate.of(2024, 3, 10), 1);\n// => LocalDate.of(2024, 4, 10)\nfrontDesk.membershipEnd(LocalDate.of(2025, 1, 31), 1);\n// => LocalDate.of(2025, 2, 28)\n```\n\n## 2. Cho biết gói thành viên kéo dài bao lâu\n\nTrên thẻ hội viên, phòng tập in thời hạn của gói theo năm, tháng và ngày.\n\nHãy hiện thực phương thức `FrontDesk.membershipLength()`. Phương thức này nhận ngày bắt đầu và ngày kết thúc của gói thành viên, rồi trả về độ dài của gói dưới dạng một `Period`:\n\n```java\nFrontDesk frontDesk = new FrontDesk();\nfrontDesk.membershipLength(LocalDate.of(2023, 3, 10), LocalDate.of(2024, 5, 25));\n// => Period.of(1, 2, 15)\n```\n\n## 3. Đếm số ngày còn lại của gói thành viên\n\nHội viên thường hỏi họ còn bao nhiêu ngày nữa thì gói thành viên hết hạn.\n\nHãy hiện thực phương thức `FrontDesk.daysLeft()`. Phương thức này nhận ngày hôm nay và ngày kết thúc của gói, rồi trả về tổng số ngày từ hôm nay đến ngày kết thúc.\nNếu ngày kết thúc là hôm nay hoặc đã qua, thì không còn ngày nào, nên phương thức trả về `0`:\n\n```java\nFrontDesk frontDesk = new FrontDesk();\nfrontDesk.daysLeft(LocalDate.of(2024, 1, 15), LocalDate.of(2024, 3, 20));\n// => 65\nfrontDesk.daysLeft(LocalDate.of(2024, 4, 2), LocalDate.of(2024, 3, 20));\n// => 0\n```\n\n## 4. Đo thời gian của một lần đến tập\n\nPhòng tập mở cửa suốt ngày đêm, và cửa xoay ghi lại ngày giờ mỗi khi hội viên check-in và check-out.\n\nHãy hiện thực phương thức `FrontDesk.visitDuration()`. Phương thức này nhận ngày-giờ check-in và ngày-giờ check-out của một lần đến tập, rồi trả về thời gian của lần đến tập đó dưới dạng một `Duration`:\n\n```java\nFrontDesk frontDesk = new FrontDesk();\nfrontDesk.visitDuration(LocalDateTime.of(2024, 3, 10, 23, 30), LocalDateTime.of(2024, 3, 11, 1, 15));\n// => Duration.ofMinutes(105)\n```\n\n## 5. In thời gian đến tập lên hóa đơn\n\nHóa đơn hiển thị thời gian của một lần đến tập theo giờ và phút, ví dụ `1h 35m`.\nSố phút luôn được viết bằng hai chữ số, phần giây (nếu có) được bỏ đi, và số giờ có thể vượt quá một ngày.\n\nHãy hiện thực phương thức `FrontDesk.formatVisit()`. Phương thức này nhận thời gian của một lần đến tập và trả về nó theo định dạng trên:\n\n```java\nFrontDesk frontDesk = new FrontDesk();\nfrontDesk.formatVisit(Duration.ofMinutes(95));\n// => \"1h 35m\"\nfrontDesk.formatVisit(Duration.ofHours(2).plusMinutes(5));\n// => \"2h 05m\"\nfrontDesk.formatVisit(Duration.ofHours(26).plusMinutes(10));\n// => \"26h 10m\"\n```\n",
+      "hints": {
+        "general": "- [`Period`][period-docs] là một lượng thời gian tính bằng năm, tháng và ngày, được dùng với ngày (date) và ngày-giờ (date-time).\n- [`Duration`][duration-docs] là một lượng thời gian tính bằng giờ, phút, giây, mili giây và nano giây, được dùng với giờ (time) và ngày-giờ.\n- Cả hai lớp (class) đều bất biến (immutable): các phương thức (method) của chúng trả về một thể hiện (instance) mới và giữ nguyên bản gốc.",
+        "tasks": {
+          "1": "- Có một [phương thức factory (factory method)][period-ofmonths] tạo ra một `Period` có số tháng cho trước.\n- Bạn có thể cộng một period vào một ngày bằng phương thức [`plus()`][localdate-plus] của ngày đó.\n- `plus()` đã tự lùi một ngày không tồn tại về ngày cuối cùng của tháng, nên bạn không cần tự xử lý việc này.",
+          "2": "- Có một [phương thức tĩnh (static method)][period-between] của `Period` trả về period giữa hai ngày.",
+          "3": "- Phương thức (method) `getDays()` của một `Period` chỉ trả về phần ngày của period, chứ không phải tổng số ngày.\n- Phương thức [`between()`][chronounit-between] của một hằng số (constant) [`ChronoUnit`][chronounit-docs] đếm tổng số đơn vị đó giữa hai ngày.\n- [`Math.max()`][math-max] trả về số lớn hơn trong hai số.",
+          "4": "- Có một [phương thức tĩnh (static method)][duration-between] của `Duration` trả về duration giữa hai ngày-giờ (date-time).",
+          "5": "- Có một [phương thức (method)][duration-tohours] trả về tổng số giờ của một duration.\n- Có một [phương thức][duration-tominutespart] chỉ trả về phần phút của một duration, từ 0 đến 59.\n- [`String.format()`][string-format] với định dạng `%02d` sẽ viết một số với ít nhất hai chữ số, thêm số 0 vào đầu nếu cần.\n\n[period-docs]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html\n[duration-docs]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html\n[period-ofmonths]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html#ofMonths(int)\n[localdate-plus]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html#plus(java.time.temporal.TemporalAmount)\n[period-between]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html#between(java.time.LocalDate,java.time.LocalDate)\n[chronounit-docs]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/temporal/ChronoUnit.html\n[chronounit-between]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/temporal/ChronoUnit.html#between(java.time.temporal.Temporal,java.time.temporal.Temporal)\n[math-max]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html#max(long,long)\n[duration-between]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html#between(java.time.temporal.Temporal,java.time.temporal.Temporal)\n[duration-tohours]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html#toHours()\n[duration-tominutespart]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html#toMinutesPart()\n[string-format]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#format(java.lang.String,java.lang.Object...)"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Tính ngày kết thúc của gói thành viên"
+        },
+        {
+          "id": 2,
+          "title": "Cho biết gói thành viên kéo dài bao lâu"
+        },
+        {
+          "id": 3,
+          "title": "Đếm số ngày còn lại của gói thành viên"
+        },
+        {
+          "id": 4,
+          "title": "Đo thời gian của một lần đến tập"
+        },
+        {
+          "id": 5,
+          "title": "In thời gian đến tập lên hóa đơn"
+        }
+      ]
+    },
+    "international-calling-connoisseur": {
+      "name": "Chuyên gia mã gọi quốc tế",
+      "blurb": "Học về map trong khi quản lý các mã gọi quốc tế.",
+      "introduction": "# Giới thiệu\n\n## Map\n\n**Map** là một cấu trúc dữ liệu (data structure) dùng để lưu các cặp khóa - giá trị (key - value).\nNó giống với kiểu từ điển (dictionary) trong các ngôn ngữ lập trình khác.\nGiao diện (interface) [Map][map-javadoc] định nghĩa các thao tác trên một map.\n\nJava có nhiều cách cài đặt (implementation) Map khác nhau.\n[HashMap][hashmap-javadoc] là một cách cài đặt hay được dùng.\n\n```java\n// Tạo một đối tượng\nMap<String, Integer> fruitPrices = new HashMap<>();\n```\n\nThêm các mục (entry) vào map bằng [put][map-put-javadoc].\n\n```java\nfruitPrices.put(\"apple\", 100);\nfruitPrices.put(\"pear\", 80);\n// => { \"apple\" => 100, \"pear\" => 80 }\n```\n\nMỗi khóa chỉ gắn được với một giá trị.\nGọi `put` với cùng một khóa sẽ cập nhật giá trị của khóa đó.\n\n```java\nfruitPrices.put(\"pear\", 40);\n// => { \"apple\" => 100, \"pear\" => 40 }\n```\n\nDùng [get][map-get-javadoc] để lấy giá trị của một khóa.\n\n```java\nfruitPrices.get(\"apple\"); // => 100\n```\n\nDùng [containsKey][map-containskey-javadoc] để xem map có chứa một khóa nào đó hay không.\n\n```java\nfruitPrices.containsKey(\"apple\");  // => true\nfruitPrices.containsKey(\"orange\"); // => false\n```\n\nXóa các mục bằng [remove][map-remove-javadoc].\n\n```java\nfruitPrices.put(\"plum\", 90);  // Thêm plum vào map\nfruitPrices.remove(\"plum\");   // Xóa plum khỏi map\n```\n\nPhương thức (method) [size][map-size-javadoc] trả về số lượng mục.\n\n```java\nfruitPrices.size();  // Trả về 2\n```\n\nBạn có thể dùng phương thức [keySet][map-keyset-javadoc] hoặc [values][map-values-javadoc] để lấy các khóa hoặc các giá trị trong một Map, lần lượt dưới dạng một Set hoặc một tập hợp (collection).\n\n```java\nfruitPrices.keySet();  // Trả về \"apple\" và \"pear\" trong một set\nfruitPrices.values();  // Trả về 100 và 80, trong một Collection\n```\n\n[map-javadoc]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html\n[hashmap-javadoc]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html\n[map-put-javadoc]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#put(K,V)\n[map-get-javadoc]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#get(java.lang.Object)\n[map-containskey-javadoc]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#containsKey(java.lang.Object)\n[map-remove-javadoc]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#remove(java.lang.Object)\n[map-size-javadoc]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#size()\n[map-keyset-javadoc]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#keySet()\n[map-values-javadoc]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#values()\n",
+      "instructions": "# Hướng dẫn\n\nTrong bài tập này, bạn sẽ viết code để quản lý một cuốn từ điển mã quay số quốc tế bằng một `Map`.\n\nCuốn từ điển cho phép tra tên một quốc gia (là giá trị của map, kiểu `String`) theo mã quay số quốc tế (là khóa của map, kiểu `Integer`).\n\n## 1. Trả về các mã trong một map\n\nHãy viết phương thức (method) `getCodes`. Phương thức này không nhận tham số (parameter) nào và trả về một map gồm các mã quay số và quốc gia tương ứng hiện có trong từ điển.\n\n```java\nDialingCodes dialingCodes = new DialingCodes();\ndialingCodes.getCodes();\n// => empty map \n```\n\n## 2. Thêm các mục vào từ điển\n\nCuốn từ điển cần được thêm dữ liệu.\nHãy viết phương thức `setDialingCode`. Phương thức này nhận một mã quay số và quốc gia tương ứng, rồi thêm mã quay số và quốc gia đó vào.\nNếu mã quay số đã có trong map, hãy cập nhật map với mã và quốc gia được cung cấp.\n\n```java\nDialingCodes dialingCodes = new DialingCodes();\ndialingCodes.setDialingCode(679, \"Unknown\");\n// => { 679 => \"Unknown\" }\n\ndialingCodes.setDialingCode(679, \"Fiji\");\n// => { 679 => \"Fiji\" }\n```\n\n## 3. Tra quốc gia của một mã quay số\n\nHãy viết phương thức `getCountry`. Phương thức này nhận một mã quay số và trả về tên quốc gia có mã quay số đó.\n\n```java\nDialingCodes dialingCodes = new DialingCodes();\ndialingCodes.setDialingCode(55, \"Brazil\");\ndialingCodes.getCountry(55);\n// => \"Brazil\"\n```\n\n## 4. Không cho phép trùng lặp\n\nKhi thêm một mã quay số, cần cẩn thận để không thêm một mã hoặc một quốc gia hai lần.\nNếu điều đó xảy ra, có thể coi mục được thêm đầu tiên là mục đúng.\nHãy viết phương thức `addNewDialingCode` để thêm một mục cho mã quay số và quốc gia được cho.\nTuy nhiên, khác với `setDialingCode`, phương thức này không làm gì cả nếu mã quay số hoặc quốc gia đã có trong map.\n\n```java\nDialingCodes dialingCodes = new DialingCodes();\ndialingCodes.addNewDialingCode(32, \"Belgium\");\ndialingCodes.addNewDialingCode(379, \"Vatican City\");\n// => { 32 => \"Belgium\", 379 => \"Vatican City\" }\n\n\ndialingCodes.addNewDialingCode(32, \"Other\");\ndialingCodes.addNewDialingCode(39, \"Vatican City\");\n// => { 32 => \"Belgium\", 379 => \"Vatican City\" }\n```\n\n## 5. Tìm mã quay số của một quốc gia\n\nTuy hiếm, nhưng vẫn có thể xảy ra nhầm lẫn.\nĐể sửa nhầm lẫn, chúng ta cần biết quốc gia hiện đang gắn với mã quay số nào.\nĐể tìm mã quay số cần sửa, hãy viết phương thức `findDialingCode`. Phương thức này nhận một quốc gia và trả về mã quay số của quốc gia đó.\nTrả về `null` nếu quốc gia _không_ có trong map.\n\n```java\nDialingCodes dialingCodes = new DialingCodes();\ndialingCodes.addDialingCode(44, \"UK\");\ndialingCodes.findDialingCode(\"UK\");\n// => 44\n\ndialingCodes.findDialingCode(\"Unlisted\");\n// => null\n```\n\n## 6. Cập nhật mã quay số của quốc gia\n\nGiờ chúng ta đã biết mã quay số nào cần sửa, hãy tiến hành cập nhật mã.\nHãy viết phương thức `updateCountryDialingCode`. Phương thức này nhận mã quay số mới của quốc gia và tên quốc gia, rồi cập nhật cho phù hợp.\nKhông làm gì cả nếu quốc gia _không_ có trong map (vì phương thức này chỉ dùng để giúp sửa nhầm lẫn).\n\n```java\nDialingCodes dialingCodes = new DialingCodes();\ndialingCodes.addDialingCode(88, \"Japan\");\n// => { 88 => \"Japan\" }\n\ndialingCodes.updateCountryDialingCode(81, \"Japan\");\n// => { 81 => \"Japan\" }\n\ndialingCodes.updateCountryDialingCode(32, \"Mars\");\n// => { 81 => \"Japan\"}\n```\n",
+      "hints": {
+        "general": "- [Tài liệu API của `Map`][map-docs] có danh sách các phương thức (method) có sẵn trên giao diện (interface) `Map`.",
+        "tasks": {
+          "1": "- Bạn cần khai báo một `Map` [theo cách][declaring-members] mà bạn có thể dùng nó trong các phương thức (method) của lớp (class).",
+          "2": "- Map có một [phương thức (method)][map-put-docs] để thêm và cập nhật giá trị của một khóa (key).",
+          "3": "- Map có một [phương thức (method)][map-get-docs] để lấy giá trị của một khóa (key).",
+          "4": "- Có cách để kiểm tra xem map có chứa một [khóa (key)][map-contains-key-docs] hoặc một [giá trị (value)][map-contains-value-docs] hay không.",
+          "5": "- Có một [cách][map-entry-set-docs] để lấy tập hợp các mục (entry) trong map mà bạn có thể duyệt qua, giúp bạn đi qua từng cặp khóa - giá trị.",
+          "6": "- Đừng quên rằng mã quay số cũ của quốc gia vẫn còn trong map.\n- Có một [phương thức (method)][map-remove-docs] để xóa một mục khỏi map.\n\n[declaring-members]: https://dev.java/learn/classes-objects/creating-classes/#declaring-members\n[map-docs]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html\n[map-put-docs]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#put(K,V)\n[map-get-docs]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#get(java.lang.Object)\n[map-contains-key-docs]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#containsKey(java.lang.Object)\n[map-contains-value-docs]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#containsValue(java.lang.Object)\n[map-entry-set-docs]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#entrySet()\n[map-remove-docs]: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#remove(java.lang.Object)"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Trả về các mã trong một map"
+        },
+        {
+          "id": 2,
+          "title": "Thêm các mục vào từ điển"
+        },
+        {
+          "id": 3,
+          "title": "Tra quốc gia của một mã quay số"
+        },
+        {
+          "id": 4,
+          "title": "Không cho phép trùng lặp"
+        },
+        {
+          "id": 5,
+          "title": "Tìm mã quay số của một quốc gia"
+        },
+        {
+          "id": 6,
+          "title": "Cập nhật mã quay số của quốc gia"
+        }
+      ]
+    },
+    "jedliks-toy-car": {
+      "name": "Xe đồ chơi của Jedlik",
+      "blurb": "Học về lớp (class) bằng cách làm việc với một chiếc xe điều khiển từ xa.",
+      "introduction": "# Giới thiệu\n\n## Lớp (Class)\n\nThành phần hướng đối tượng chính trong Java là _lớp (class)_. Một lớp là sự kết hợp giữa dữ liệu (_trường (field)_) và hành vi (_phương thức (method)_).\nCác trường và phương thức của một lớp được gọi là các _thành viên (member)_ của lớp đó.\n\nBạn có thể kiểm soát việc truy cập vào các thành viên bằng các từ khóa phạm vi truy cập (access modifier). Hai từ khóa phổ biến nhất là:\n\n- `public`: bất kỳ đoạn code nào cũng có thể truy cập thành viên này (không có giới hạn).\n- `private`: chỉ code nằm trong cùng lớp mới có thể truy cập thành viên này.\n\nBạn có thể hình dung lớp như một khuôn mẫu để tạo ra các thể hiện (instance) của lớp đó.\nĐể tạo một thể hiện của lớp (còn gọi là một _đối tượng (object)_), bạn dùng từ khóa `new`:\n\n```java\nclass Car {\n}\n\n// Tạo hai thể hiện xe hơi\nCar myCar = new Car();\nCar yourCar = new Car();\n```\n\nTrường có một kiểu dữ liệu (type) và một tên (đặt theo kiểu camelCase), và có thể được định nghĩa ở bất kỳ đâu trong lớp (theo quy ước, viết theo kiểu PascalCase):\n\n```java\nclass Car {\n    // Ai cũng có thể truy cập\n    public int weight;\n\n    // Chỉ code trong lớp này mới truy cập được\n    private String color;\n}\n```\n\nBạn có thể gán giá trị ban đầu cho trường nếu muốn.\nNếu một trường _không_ có giá trị ban đầu, nó sẽ nhận giá trị mặc định của kiểu dữ liệu của nó.\nBạn có thể truy cập và cập nhật giá trị các trường của một thể hiện bằng dấu chấm.\n\n```java\nclass Car {\n    // Sẽ được gán giá trị đã chỉ định\n    public int weight = 2500;\n\n    // Sẽ được gán giá trị mặc định (0)\n    public int year;\n}\n\nCar newCar = new Car();\nnewCar.weight; // => 2500\nnewCar.year;   // => 0\n\n// Cập nhật giá trị của trường\nnewCar.year = 2018;\n```\n\nCác trường private thường được cập nhật như một tác dụng phụ khi gọi một phương thức.\nNhững phương thức như vậy thường không trả về giá trị nào. Khi đó, kiểu giá trị trả về (return type) phải là `void`:\n\n```java\nclass CarImporter {\n    private int carsImported;\n\n    public void importCars(int numberOfCars)\n    {\n        // Cập nhật trường private từ phương thức public\n        carsImported = carsImported + numberOfCars;\n    }\n}\n```\n",
+      "instructions": "# Hướng dẫn\n\nTrong bài tập này, bạn sẽ chơi với một chiếc xe điều khiển từ xa mà cuối cùng bạn cũng đã để dành đủ tiền để mua.\n\nXe bắt đầu với pin đầy (100%). Mỗi lần bạn lái xe bằng điều khiển từ xa, xe đi được 20 mét và tiêu hao một phần trăm pin.\n\nChiếc xe điều khiển từ xa có một màn hình LED xịn hiển thị hai thông tin:\n\n- Tổng quãng đường xe đã đi, hiển thị dạng: `\"Driven <METERS> meters\"`.\n- Lượng pin còn lại, hiển thị dạng: `\"Battery at <PERCENTAGE>%\"`.\n\nNếu pin ở mức 0%, bạn không thể lái xe nữa và màn hình pin sẽ hiển thị `\"Battery empty\"`.\n\nBạn có sáu nhiệm vụ, mỗi nhiệm vụ đều làm việc với các thể hiện (instance) của xe điều khiển từ xa.\n\n## 1. Mua một chiếc xe điều khiển từ xa mới tinh\n\nHãy viết phương thức (method) (_static_) `JedliksToyCar.buy()` để trả về một thể hiện xe điều khiển từ xa mới tinh:\n\n```java\nJedliksToyCar car = JedliksToyCar.buy();\n```\n\n## 2. Hiển thị quãng đường đã đi\n\nHãy viết phương thức `JedliksToyCar.distanceDisplay()` để trả về quãng đường như được hiển thị trên màn hình LED:\n\n```java\nJedliksToyCar car = JedliksToyCar.buy();\ncar.distanceDisplay();\n// => \"Driven 0 meters\"\n```\n\n## 3. Hiển thị phần trăm pin\n\nHãy viết phương thức `JedliksToyCar.batteryDisplay()` để trả về phần trăm pin như được hiển thị trên màn hình LED:\n\n```java\nJedliksToyCar car = JedliksToyCar.buy();\ncar.batteryDisplay();\n// => \"Battery at 100%\"\n```\n\n## 4. Cập nhật số mét đã đi khi lái xe\n\nHãy viết phương thức `JedliksToyCar.drive()` để cập nhật số mét đã đi:\n\n```java\nJedliksToyCar car = JedliksToyCar.buy();\ncar.drive();\ncar.drive();\ncar.distanceDisplay();\n// => \"Driven 40 meters\"\n```\n\n## 5. Cập nhật phần trăm pin khi lái xe\n\nHãy sửa phương thức `JedliksToyCar.drive()` để cập nhật phần trăm pin:\n\n```java\nJedliksToyCar car = JedliksToyCar.buy();\ncar.drive();\ncar.drive();\ncar.batteryDisplay();\n// => \"Battery at 98%\"\n```\n\n## 6. Không cho lái xe khi đã hết pin\n\nHãy sửa phương thức `JedliksToyCar.drive()` để không tăng quãng đường đã đi và không giảm phần trăm pin khi pin đã cạn (ở mức 0%):\n\n```java\nJedliksToyCar car = JedliksToyCar.buy();\n\n// Dùng hết pin\n// ...\n\ncar.distanceDisplay();\n// => \"Driven 2000 meters\"\n\ncar.batteryDisplay();\n// => \"Battery empty\"\n```\n",
+      "hints": {
+        "general": "",
+        "tasks": {
+          "1": "- [Trang này hướng dẫn cách tạo một thể hiện (instance) mới của một lớp (class)][creating-objects].",
+          "2": "- Hãy lưu lại quãng đường đã đi trong một [trường (field)][fields].\n- Hãy cân nhắc nên dùng phạm vi truy cập nào cho trường đó (nó có cần được dùng bên ngoài lớp không?).",
+          "3": "- Hãy lưu lại quãng đường đã đi trong một [trường (field)][fields].\n- Khởi tạo trường đó với một giá trị cụ thể, tương ứng với mức pin ban đầu.\n- Hãy cân nhắc nên dùng phạm vi truy cập nào cho trường đó (nó có cần được dùng bên ngoài lớp không?).",
+          "4": "- Cập nhật trường biểu diễn quãng đường đã đi.",
+          "5": "- Cập nhật trường biểu diễn phần trăm pin đã dùng.",
+          "6": "- Thêm một điều kiện để chỉ cập nhật quãng đường và pin khi pin chưa cạn.\n- Thêm một điều kiện để hiển thị thông báo hết pin khi pin đã cạn.\n\n[creating-objects]: https://docs.oracle.com/javase/tutorial/java/javaOO/objectcreation.html\n[fields]: https://docs.oracle.com/javase/tutorial/java/javaOO/classvars.html"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Mua một chiếc xe điều khiển từ xa mới tinh"
+        },
+        {
+          "id": 2,
+          "title": "Hiển thị quãng đường đã đi"
+        },
+        {
+          "id": 3,
+          "title": "Hiển thị phần trăm pin"
+        },
+        {
+          "id": 4,
+          "title": "Cập nhật số mét đã đi khi lái xe"
+        },
+        {
+          "id": 5,
+          "title": "Cập nhật phần trăm pin khi lái xe"
+        },
+        {
+          "id": 6,
+          "title": "Không cho lái xe khi đã hết pin"
+        }
+      ]
+    },
+    "karls-languages": {
+      "name": "Các ngôn ngữ của Karl",
+      "blurb": "Học về danh sách (list) bằng cách giúp Karl theo dõi các ngôn ngữ lập trình anh ấy muốn học trên Exercism.",
+      "introduction": "# Giới thiệu\n\n## Kiểu tổng quát (Generic Types)\n\nMột **kiểu tổng quát (generic type)** là một lớp (class) hoặc giao diện (interface) tổng quát, được tham số hóa theo kiểu dữ liệu (type).\nNhờ vậy, trình biên dịch (compiler) có thể đảm bảo an toàn kiểu (type safety) cho lớp hoặc giao diện đó.\n\nHãy xem giao diện `Container` không tổng quát sau đây:\n\n```java\nclass Container {\n    private Object object;\n\n    public void set(Object object) { this.object = object; }\n    public Object get() { return object; }\n}\n```\n\nVì nó nhận vào và trả về kiểu Object, nó dùng được với mọi kiểu không phải kiểu nguyên thủy (non-primitive type).\nTuy nhiên, điều này có cái giá của nó. Một đoạn code có thể gọi `get` và mong nhận được các `Integer`, trong khi một đoạn code khác lại gọi `set` để thêm vào các `String`. Kết quả là một ngoại lệ (exception) xảy ra lúc chương trình đang chạy (runtime).\n\nMột **lớp tổng quát (generic class)** và một **giao diện tổng quát (generic interface)** có dạng như sau:\n\n```java\nclass ClassName<T1, T2, ..., Tn> { ... }\ninterface InterfaceName<T1, T2, ..., Tn> { ... }\n```\n\nPhần tham số kiểu (type parameter) được bao bởi dấu ngoặc nhọn (`<>`) và nằm ngay sau tên lớp hoặc tên giao diện. Phần này khai báo các tham số kiểu (còn gọi là biến kiểu, type variables) `T1`, `T2`, ..., và `Tn`.\nBạn có thể dùng chúng bên trong thân lớp hoặc thân giao diện để có được sự an toàn kiểu tổng quát.\n\nĐây là phiên bản tổng quát của `Container`:\n\n```java\nclass Container<E> {\n    private E object;\n\n    public void set(E object) { this.object = object; }\n    public E get() { return object; }\n}\n```\n\nGiờ đây, khi tạo đối tượng, ta phải khai báo nó chứa kiểu gì, và trình biên dịch sẽ bắt buộc tuân theo ràng buộc đó:\n\n```java\n// <> để trống thì có thể tự suy ra kiểu từ ngữ cảnh\nContainer<String> stringContainer = new Container<>();\n// trình biên dịch biết đây là String, nên được phép\nstringContainer.set(\"Some string\");\n// không cần ép kiểu, trình biên dịch biết đây là String\nString result = stringContainer.get();\n// dòng này gây ra lỗi biên dịch:\nstringContainer.set(42);\n```\n\n## Danh sách (Lists)\n\n**Danh sách (list)** là kiểu tập hợp (collection) dạng dãy có thứ tự trong Java.\nKhông giống mảng (array), một [`List`](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/List.html) có thể tăng kích thước để chứa bao nhiêu phần tử cũng được.\nMột cách hiện thực (implementation) chuẩn là `ArrayList`, bên dưới dùng một mảng có thể thay đổi kích thước.\nMột cách hiện thực chuẩn khác là lớp `LinkedList`, bên dưới dùng một danh sách liên kết đôi (doubly-linked list).\n\nCác `List` có thể rỗng hoặc chứa bao nhiêu phần tử cũng được (kể cả các phần tử trùng nhau).\n`List` là một **giao diện tổng quát**, được gắn kiểu để cho biết nó có thể chứa loại đối tượng nào.\nVí dụ:\n\n```java\nList<String> emptyListOfStrings = List.of();\nList<Integer> singleInteger = List.of(1);\nList<Boolean> threeBooleans = List.of(true, false, true);\nList<Object> listWithMultipleTypes = List.of(\"hello\", 1, true);\n```\n\n`List` có nhiều phương thức (method) hữu ích để thêm, xóa, lấy phần tử, và kiểm tra xem một phần tử có nằm trong danh sách hay không:\n\n```java\nList<Character> vowels = new ArrayList<>(List.of('a', 'e', 'i', 'o', 'i', 'e', 'a'));\nint startingSize = vowels.size(); // 7\nvowels.add('u'); // vowels giờ là ['a', 'e', 'i', 'o', 'i', 'e', 'a', 'u']\nchar a = vowels.get(0); // 'a'\nboolean hadI = vowels.remove('i'); // true và vowels giờ là ['a', 'e', 'o', 'i', 'e', 'a', 'u']\nboolean hasI = vowels.contains('i'); // true (vẫn còn lại một chữ nữa)\n```\n",
+      "instructions": "# Hướng dẫn\n\nKarl muốn theo dõi một danh sách các ngôn ngữ lập trình sẽ học trên trang web Exercism.\nKarl cần thêm được ngôn ngữ mới, xóa ngôn ngữ cũ và kiểm tra xem một số ngôn ngữ có nằm trong danh sách hay không.\nSẽ thật thú vị nếu Karl muốn học Java hoặc Kotlin!\n\n## 1. Định nghĩa một hàm (function) để kiểm tra danh sách ngôn ngữ có rỗng không\n\nKarl cần biết khi nào danh sách ngôn ngữ của anh ấy bị rỗng, để anh ấy đi tìm thêm ngôn ngữ mới để học!\nHãy định nghĩa một phương thức (method) tên là `isEmpty`, trả về `true` nếu danh sách không có ngôn ngữ nào.\n\n```java\nif (languageList.isEmpty()) {\n    findMoreLanguagesToLearn();\n}\n```\n\n## 2. Định nghĩa một hàm để thêm một ngôn ngữ vào danh sách\n\nKarl đang rất mong được học Kotlin và Python!\nHãy giúp Karl bắt đầu bằng cách định nghĩa một phương thức tên là `addLanguage`. Phương thức này nhận ngôn ngữ mà anh ấy muốn học và thêm nó vào danh sách.\n\n```java\nlanguageList.addLanguage(\"Kotlin\");\nlanguageList.addLanguage(\"Python\");\n```\n\n## 3. Định nghĩa một hàm để xóa một ngôn ngữ khỏi danh sách\n\nKarl quyết định rằng lúc này anh ấy chưa muốn học Scala.\nHãy giúp Karl xóa nó khỏi danh sách bằng cách định nghĩa một phương thức tên là `removeLanguage`. Phương thức này nhận ngôn ngữ mà anh ấy muốn xóa và xóa nó khỏi danh sách.\n\n```java\nlanguageList.removeLanguage(\"Scala\");\n```\n\n## 4. Định nghĩa một hàm để trả về phần tử đầu tiên trong danh sách\n\nKarl muốn nhớ ngôn ngữ đầu tiên mà anh ấy đã thêm vào danh sách (và vẫn còn trong danh sách).\nHãy định nghĩa một phương thức tên là `firstLanguage`, trả về ngôn ngữ đầu tiên trong danh sách.\n\n```java\nString kotlin = languageList.firstLanguage(); // \"Kotlin\"\n```\n\n## 5. Định nghĩa một hàm để trả về số lượng ngôn ngữ trong danh sách\n\nKarl cần biết anh ấy đang cố học bao nhiêu ngôn ngữ.\nHãy giúp Karl tìm câu trả lời bằng cách định nghĩa một phương thức tên là `count`, trả về số lượng ngôn ngữ trong danh sách.\n\n```java\nint two = languageList.count(); // 2\n```\n\n## 6. Định nghĩa một hàm để xác định một ngôn ngữ có trong danh sách không\n\nKarl đang cố nhớ xem anh ấy muốn học Python hay Ruby.\nHãy định nghĩa một phương thức tên là `containsLanguage`, nhận vào ngôn ngữ mà anh ấy đang hỏi, để Karl có thể biết câu trả lời!\n\n```java\nboolean learningPython = languageList.containsLanguage(\"Python\"); // true\nboolean learningRuby = languageList.containsLanguage(\"Ruby\"); // false\n```\n\n## 7. Định nghĩa một hàm để xác định danh sách có thú vị không\n\nNếu Karl muốn học Java hoặc Kotlin, điều đó thật thú vị!\nHãy định nghĩa một phương thức tên là `isExciting`, trả về true nếu Karl muốn học Java hoặc Kotlin.\n\n```java\njavaLanguageList.isExciting() // true\nneitherKotlinNorJavaLanguageList.isExciting() // false\n```\n",
+      "hints": {
+        "general": "",
+        "tasks": {
+          "1": "- Một trong các [phương thức (method)][list] của kiểu List có thể dùng để kiểm tra xem danh sách có rỗng không.",
+          "2": "- Một trong các [phương thức (method)][list] của kiểu List có thể dùng để thêm phần tử.\n- Nhắc lại: phương thức trả về `void` không cần câu lệnh `return` nào.",
+          "3": "- Một trong các [phương thức (method)][list] của kiểu List có thể dùng để xóa phần tử.\n- Nhắc lại: phương thức trả về `void` không cần câu lệnh `return` nào.",
+          "4": "- Một trong các [phương thức (method)][list] của kiểu List có thể dùng để lấy phần tử ở một vị trí (index) nhất định.",
+          "5": "- Một trong các [phương thức (method)][list] của kiểu List có thể dùng để lấy kích thước (số phần tử) của danh sách.",
+          "6": "- Một trong các [phương thức (method)][list] của kiểu List có thể dùng để kiểm tra xem một phần tử có nằm trong danh sách không.",
+          "7": "- Hãy thử dùng một phương thức (method) đã được định nghĩa sẵn trong lớp (class).\n\n[list]: https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/List.html"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Định nghĩa một hàm (function) để kiểm tra danh sách ngôn ngữ có rỗng không"
+        },
+        {
+          "id": 2,
+          "title": "Định nghĩa một hàm để thêm một ngôn ngữ vào danh sách"
+        },
+        {
+          "id": 3,
+          "title": "Định nghĩa một hàm để xóa một ngôn ngữ khỏi danh sách"
+        },
+        {
+          "id": 4,
+          "title": "Định nghĩa một hàm để trả về phần tử đầu tiên trong danh sách"
+        },
+        {
+          "id": 5,
+          "title": "Định nghĩa một hàm để trả về số lượng ngôn ngữ trong danh sách"
+        },
+        {
+          "id": 6,
+          "title": "Định nghĩa một hàm để xác định một ngôn ngữ có trong danh sách không"
+        },
+        {
+          "id": 7,
+          "title": "Định nghĩa một hàm để xác định danh sách có thú vị không"
+        }
+      ]
+    },
+    "lasagna": {
+      "name": "Nấu món Lasagna",
+      "blurb": "Học những điều cơ bản của Java bằng cách làm theo một công thức nấu lasagna.",
+      "introduction": "# Giới thiệu\n\n## Kiến thức cơ bản\n\nJava là một ngôn ngữ có kiểu tĩnh (statically-typed). Nghĩa là kiểu dữ liệu (type) của một biến (variable) đã được biết ngay lúc biên dịch (compile-time).\nViệc gán một giá trị cho một cái tên được gọi là định nghĩa một biến.\nKhi định nghĩa một biến, bạn phải ghi rõ kiểu dữ liệu của nó.\n\n```java\nint explicitVar = 10;\n```\n\nĐể cập nhật giá trị của một biến, bạn dùng toán tử `=`.\nỞ đây, `=` không có nghĩa là \"bằng nhau\" như trong toán học.\nNó chỉ đơn giản là gán một giá trị cho một biến.\nKhi đã định nghĩa xong, kiểu dữ liệu của biến không bao giờ thay đổi được nữa.\n\n```java\nint count = 1; // Gán giá trị ban đầu\ncount = 2;     // Cập nhật sang giá trị mới\n\n// Trình biên dịch báo lỗi khi gán một giá trị khác kiểu\n// count = false;\n```\n\nJava là một [ngôn ngữ hướng đối tượng][object-oriented-programming] và yêu cầu mọi hàm (function) phải được định nghĩa bên trong một _lớp (class)_.\nTừ khóa (keyword) `class` được dùng để định nghĩa một lớp.\n\n```java\nclass Calculator {\n    // ...\n}\n```\n\nMột hàm nằm bên trong một lớp được gọi là một _phương thức (method)_.\nMỗi phương thức có thể có không, một hoặc nhiều tham số (parameter).\nMọi tham số đều phải ghi rõ kiểu dữ liệu, Java không tự đoán kiểu cho tham số.\nTương tự, kiểu của giá trị trả về (return value) cũng phải được ghi rõ.\nPhương thức trả về giá trị bằng từ khóa `return`.\nĐể các lớp khác có thể gọi một phương thức, bạn phải thêm từ khóa phạm vi truy cập (access modifier) `public`.\n\n```java\nclass Calculator {\n    public int add(int x, int y) {\n        return x + y;\n    }\n}\n```\n\nĐể gọi (invoke/call) một phương thức, bạn ghi rõ lớp và tên phương thức, rồi truyền đối số (argument) cho từng tham số của phương thức đó.\n\n```java\nint sum = new Calculator().add(1, 2);  // ở đây phương thức \"add\" được gọi để thực hiện phép cộng\n```\n\nPhạm vi (scope) trong Java được xác định giữa hai ký tự `{` và `}`.\n\nJava hỗ trợ hai loại chú thích (comment).\nChú thích một dòng bắt đầu bằng `//`, còn chú thích nhiều dòng được đặt giữa `/*` và `*/`.\n\n[object-oriented-programming]: https://docs.oracle.com/javase/tutorial/java/javaOO/index.html\n",
+      "instructions": "# Hướng dẫn\n\nTrong bài tập này, bạn sẽ viết một ít mã để giúp bạn nấu một món lasagna tuyệt hảo theo cuốn sách nấu ăn yêu thích của mình.\n\nBạn có bốn nhiệm vụ, tất cả đều liên quan đến thời gian nấu lasagna.\n\n## 1. Định nghĩa thời gian nướng dự kiến (tính bằng phút)\n\nHãy định nghĩa phương thức (method) `expectedMinutesInOven()`. Phương thức này không nhận tham số (parameter) nào và trả về số phút lasagna cần ở trong lò. Theo sách nấu ăn, thời gian nướng dự kiến là 40 phút:\n\n```java\nLasagna lasagna = new Lasagna();\nlasagna.expectedMinutesInOven();\n// => 40\n```\n\n## 2. Tính thời gian nướng còn lại (tính bằng phút)\n\nHãy định nghĩa phương thức `remainingMinutesInOven()`. Phương thức này nhận một tham số là số phút lasagna đã thực sự ở trong lò, và trả về số phút lasagna còn phải ở trong lò, dựa trên thời gian nướng dự kiến ở nhiệm vụ trước.\n\n```java\nLasagna lasagna = new Lasagna();\nlasagna.remainingMinutesInOven(30);\n// => 10\n```\n\n## 3. Tính thời gian chuẩn bị (tính bằng phút)\n\nHãy định nghĩa phương thức `preparationTimeInMinutes()`. Phương thức này nhận một tham số là số tầng bạn đã xếp vào lasagna, và trả về số phút bạn đã dùng để chuẩn bị lasagna. Giả sử mỗi tầng mất 2 phút để chuẩn bị.\n\n```java\nLasagna lasagna = new Lasagna();\nlasagna.preparationTimeInMinutes(2);\n// => 4\n```\n\n## 4. Tính tổng thời gian làm việc (tính bằng phút)\n\nHãy định nghĩa phương thức `totalTimeInMinutes()`. Phương thức này nhận hai tham số: tham số thứ nhất là số tầng bạn đã xếp vào lasagna, tham số thứ hai là số phút lasagna đã ở trong lò. Hàm phải trả về tổng số phút bạn đã làm việc để nấu lasagna. Đó là tổng của thời gian chuẩn bị và thời gian lasagna đã ở trong lò tính đến lúc này.\n\n```java\nLasagna lasagna = new Lasagna();\nlasagna.totalTimeInMinutes(3, 20);\n// => 26\n```\n",
+      "hints": {
+        "general": "- Một [giá trị số nguyên (integer)][integers] có thể được viết bằng một hoặc nhiều chữ số đứng liền nhau.",
+        "tasks": {
+          "1": "- Bạn cần định nghĩa một [phương thức (method)][methods] không có đối số (argument) nào.\n- Bạn cần trả về một [số nguyên][integers].",
+          "2": "- Bạn cần định nghĩa một [phương thức (method)][methods] có một tham số (parameter).\n- Bạn phải [trả về một số nguyên một cách tường minh][return] từ phương thức.\n- Tham số của phương thức là một [số nguyên][integers].\n- Bạn có thể dùng [toán tử trừ][operators] để trừ các giá trị.",
+          "3": "- Bạn cần định nghĩa một [phương thức (method)][methods] có một tham số (parameter).\n- Bạn phải [trả về một số nguyên một cách tường minh][return] từ phương thức.\n- Tham số của phương thức là một [số nguyên][integers].\n- Bạn có thể dùng [toán tử nhân][operators] để nhân các giá trị.",
+          "4": "- Bạn cần định nghĩa một [phương thức (method)][methods] có hai tham số (parameter).\n- Bạn phải [trả về một số nguyên một cách tường minh][return] từ phương thức.\n- Tham số của phương thức là một [số nguyên][integers].\n- Bạn có thể [gọi][invocation] một trong những phương thức khác mà bạn đã định nghĩa trước đó.\n- Bạn có thể dùng [toán tử cộng][operators] để cộng các giá trị.\n\n[methods]: https://docs.oracle.com/javase/tutorial/java/javaOO/methods.html\n[return]: https://docs.oracle.com/javase/tutorial/java/javaOO/returnvalue.html\n[operators]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/operators.html\n[integers]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html\n[invocation]: https://docs.oracle.com/javase/tutorial/java/javaOO/usingobject.html"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Định nghĩa thời gian nướng dự kiến (tính bằng phút)"
+        },
+        {
+          "id": 2,
+          "title": "Tính thời gian nướng còn lại (tính bằng phút)"
+        },
+        {
+          "id": 3,
+          "title": "Tính thời gian chuẩn bị (tính bằng phút)"
+        },
+        {
+          "id": 4,
+          "title": "Tính tổng thời gian làm việc (tính bằng phút)"
+        }
+      ]
+    },
+    "log-levels": {
+      "name": "Các mức nhật ký",
+      "blurb": "Học về chuỗi (string) bằng cách xử lý nhật ký (log).",
+      "introduction": "# Giới thiệu\n\n## Chuỗi (String)\n\n`String` trong Java là một đối tượng (object) biểu diễn văn bản không thể thay đổi (immutable), dưới dạng một dãy ký tự Unicode (chữ cái, chữ số, dấu câu, v.v.).\nBạn dùng dấu ngoặc kép để định nghĩa một thể hiện (instance) `String`:\n\n```java\nString fruit = \"Apple\";\n```\n\nBạn thao tác với chuỗi bằng cách gọi các phương thức (method) của chuỗi.\nKhi một chuỗi đã được tạo ra, giá trị của nó không bao giờ thay đổi được nữa.\nNhững phương thức trông như đang sửa chuỗi thực ra sẽ trả về một chuỗi mới.\nLớp (class) `String` cung cấp một số phương thức _tĩnh (static)_ để biến đổi chuỗi.\n",
+      "instructions": "# Hướng dẫn\n\nTrong bài tập này, bạn sẽ xử lý các dòng nhật ký (log line).\n\nMỗi dòng nhật ký là một chuỗi (string) có định dạng như sau: `\"[<LEVEL>]: <MESSAGE>\"`.\n\nCó ba mức nhật ký (log level) khác nhau:\n\n- `INFO`\n- `WARNING`\n- `ERROR`\n\nBạn có ba nhiệm vụ. Mỗi nhiệm vụ sẽ nhận một dòng nhật ký và yêu cầu bạn làm gì đó với nó.\n\n## 1. Lấy thông điệp từ một dòng nhật ký\n\nHãy viết phương thức (method) (_static_) `LogLevels.message()` để trả về thông điệp của một dòng nhật ký:\n\n```java\nLogLevels.message(\"[ERROR]: Invalid operation\")\n// => \"Invalid operation\"\n```\n\nMọi khoảng trắng ở đầu hoặc ở cuối đều phải được xóa bỏ:\n\n```java\nLogLevels.message(\"[WARNING]:  Disk almost full\\r\\n\")\n// => \"Disk almost full\"\n```\n\n## 2. Lấy mức nhật ký từ một dòng nhật ký\n\nHãy viết phương thức (_static_) `LogLevels.logLevel()` để trả về mức nhật ký của một dòng nhật ký. Kết quả phải được viết bằng chữ thường:\n\n```java\nLogLevels.logLevel(\"[ERROR]: Invalid operation\")\n// => \"error\"\n```\n\n## 3. Định dạng lại một dòng nhật ký\n\nHãy viết phương thức (_static_) `LogLevels.reformat()` để định dạng lại dòng nhật ký: đặt thông điệp lên trước, rồi đến mức nhật ký trong dấu ngoặc đơn ở phía sau:\n\n```java\nLogLevels.reformat(\"[INFO]: Operation completed\")\n// => \"Operation completed (info)\"\n```\n",
+      "hints": {
+        "general": "- Lớp (class) `String` có nhiều [phương thức (method) có sẵn][string-class] rất hữu ích.",
+        "tasks": {
+          "1": "- Các cách khác nhau để tìm văn bản trong một chuỗi (string) được giới thiệu trong [bài hướng dẫn này][tutorial-search-text-in-string].\n- Cách tách chuỗi được trình bày trong [bài hướng dẫn này][tutorial-split-strings]\n- Việc xóa khoảng trắng đã [có sẵn][tutorial-trim-white-space].",
+          "2": "- Cách đổi chữ hoa/chữ thường của một `String` được giới thiệu trong bài hướng dẫn [đổi sang chữ hoa][tutorial-changing-case-upper] và [đổi sang chữ thường][tutorial-changing-case-lower].",
+          "3": "- Có nhiều cách để [nối chuỗi][tutorial-concatenate-strings]\n\n[string-class]: https://docs.oracle.com/javase/8/docs/api/java/lang/String.html\n[tutorial-search-text-in-string]: https://javarevisited.blogspot.com/2016/10/how-to-check-if-string-contains-another-substring-in-java-indexof-example.html\n[tutorial-trim-white-space]: https://www.geeksforgeeks.org/java-string-trim-method-example/\n[tutorial-changing-case-upper]: https://www.javatpoint.com/java-string-touppercase\n[tutorial-changing-case-lower]: https://www.javatpoint.com/java-string-tolowercase\n[tutorial-concatenate-strings]: https://www.javatpoint.com/string-concatenation-in-java\n[tutorial-split-strings]: https://www.geeksforgeeks.org/split-string-java-examples/"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Lấy thông điệp từ một dòng nhật ký"
+        },
+        {
+          "id": 2,
+          "title": "Lấy mức nhật ký từ một dòng nhật ký"
+        },
+        {
+          "id": 3,
+          "title": "Định dạng lại một dòng nhật ký"
+        }
+      ]
+    },
+    "logs-logs-logs": {
+      "name": "Nhật ký, nhật ký, nhật ký!",
+      "blurb": "Học về enum bằng cách phân tích nhật ký (log).",
+      "introduction": "# Giới thiệu\n\n## Enum\n\nMột _kiểu enum (enum type)_ là một kiểu dữ liệu (type) đặc biệt, cho phép một biến (variable) chỉ nhận một trong một tập hằng số (constant) được định nghĩa sẵn.\nBiến đó phải bằng một trong những giá trị đã được định nghĩa sẵn cho nó.\nVí dụ thường gặp là các hướng trên la bàn (các giá trị `NORTH`, `SOUTH`, `EAST` và `WEST`) và các ngày trong tuần.\n\nVì chúng là hằng số, tên các trường (field) của một kiểu enum được viết bằng chữ in hoa.\n\n### Định nghĩa một kiểu enum\n\nTrong ngôn ngữ lập trình Java, bạn định nghĩa một kiểu enum bằng từ khóa `enum`.\nVí dụ, bạn có thể khai báo một kiểu enum cho các ngày trong tuần như sau:\n\n```java\npublic enum DayOfWeek {\n    SUNDAY,\n    MONDAY,\n    TUESDAY,\n    WEDNESDAY,\n    THURSDAY,\n    FRIDAY,\n    SATURDAY\n}\n```\n\nBạn nên dùng kiểu enum mỗi khi cần biểu diễn một tập hằng số cố định.\nĐiều đó bao gồm những kiểu enum tự nhiên như các hành tinh trong hệ Mặt Trời, và những tập dữ liệu mà bạn biết hết mọi giá trị có thể có ngay lúc biên dịch (compile time) - ví dụ: các lựa chọn trong một menu, các cờ (flag) dòng lệnh, v.v.\n\n### Sử dụng một kiểu enum\n\nĐây là một đoạn code cho bạn thấy cách dùng enum `DayOfWeek` đã định nghĩa ở trên:\n\n```java\npublic class Shop {\n    public String getOpeningHours(DayOfWeek dayOfWeek) {\n        switch (dayOfWeek) {\n            case MONDAY:\n            case TUESDAY:\n            case WEDNESDAY:\n            case THURSDAY:\n            case FRIDAY:\n                return \"9am - 5pm\";\n            case SATURDAY:\n                return \"10am - 4pm\"\n            case SUNDAY:\n                return \"Closed.\";\n        }\n    }\n}\n```\n\n```java\nvar shop = new Shop();\nshop.getOpeningHours(DayOfWeek.WEDNESDAY);\n// => \"9am - 5pm\"\n```\n\n### Thêm phương thức và trường\n\nKiểu enum trong ngôn ngữ lập trình Java mạnh hơn nhiều so với enum trong các ngôn ngữ khác.\nKhai báo `enum` định nghĩa một _lớp (class)_ (gọi là _kiểu enum_).\nPhần thân của lớp enum có thể chứa các phương thức (method) và các trường khác:\n\n```java\npublic enum Rating {\n    GREAT(5),\n    GOOD(4),\n    OK(3),\n    BAD(2),\n    TERRIBLE(1);\n\n    private final int numberOfStars;\n\n    Rating(int numberOfStars) {\n        this.numberOfStars = numberOfStars;\n    }\n\n    public int getNumberOfStars() {\n        return this.numberOfStars;\n    }\n}\n```\n\nGọi phương thức `getNumberOfStars` trên một thành viên của kiểu enum `Rating`:\n\n```java\nRating.GOOD.getNumberOfStars();\n// => 4\n```\n",
+      "instructions": "# Hướng dẫn\n\nTrong bài tập này, bạn sẽ xử lý các dòng nhật ký (log line).\n\nMỗi dòng nhật ký là một chuỗi (string) có định dạng như sau: `\"[<LVL>]: <MESSAGE>\"`.\n\nĐây là các mức nhật ký (log level) khác nhau:\n\n- `TRC` (trace)\n- `DBG` (debug)\n- `INF` (info)\n- `WRN` (warning)\n- `ERR` (error)\n- `FTL` (fatal)\n\nBạn có ba nhiệm vụ.\n\n## 1. Phân tích mức nhật ký\n\nHãy định nghĩa một enum `LogLevel` có sáu phần tử, tương ứng với các mức nhật ký ở trên.\n\n- `TRACE`\n- `DEBUG`\n- `INFO`\n- `WARNING`\n- `ERROR`\n- `FATAL`\n\nTiếp theo, hãy viết phương thức (method) `LogLine.getLogLevel()` trả về mức nhật ký đã được phân tích từ một dòng nhật ký:\n\n```java\nvar logLine = new LogLine(\"[INF]: File deleted\");\nlogLine.getLogLevel();\n// => LogLevel.INFO\n```\n\n## 2. Hỗ trợ mức nhật ký không xác định\n\nĐáng tiếc là thỉnh thoảng có một vài dòng nhật ký mang mức nhật ký không xác định.\nĐể xử lý êm đẹp những dòng này, hãy thêm phần tử `UNKNOWN` vào enum `LogLevel`. Phần tử này sẽ được trả về khi phân tích một mức nhật ký không xác định:\n\n```java\nvar logLine = new LogLine(\"[XYZ]: Overly specific, out of context message\");\nlogLine.getLogLevel();\n// => LogLevel.UNKNOWN\n```\n\n## 3. Chuyển dòng nhật ký sang định dạng ngắn\n\nMức nhật ký của một dòng nhật ký khá dài dòng.\nĐể giảm dung lượng đĩa cần dùng để lưu các dòng nhật ký, người ta đã tạo ra một định dạng ngắn: `\"[<ENCODED_LEVEL>]:<MESSAGE>\"`.\n\nMức nhật ký đã mã hóa chỉ đơn giản là ánh xạ từ một mức nhật ký sang một con số:\n\n- `UNKNOWN` - `0`\n- `TRACE` - `1`\n- `DEBUG` - `2`\n- `INFO` - `4`\n- `WARNING` - `5`\n- `ERROR` - `6`\n- `FATAL` - `42`\n\nHãy viết phương thức `LogLine.getOutputForShortLog()` để xuất ra dòng nhật ký ở định dạng ngắn:\n\n```java\nvar logLine = new LogLine(\"[ERR]: Stack Overflow\");\nlogLine.getOutputForShortLog();\n// => \"6:Stack Overflow\"\n```\n",
+      "hints": {
+        "general": "- [Bài hướng dẫn cách làm việc với enum][java-tutorial-enum-types].",
+        "tasks": {
+          "1": "- Có một [phương thức (method) để lấy một phần của chuỗi (string)][java-docs-substring].\n- Bạn có thể dùng [câu lệnh `switch`][java-tutorial-switch-statement] để xử lý gọn gàng các mức nhật ký khác nhau.",
+          "2": "- Có một trường hợp đặc biệt trong switch tên là `default`, dùng để bắt những trường hợp chưa được liệt kê.",
+          "3": "- Bạn có thể thêm trường (field) và phương thức vào một kiểu enum, xem [bài hướng dẫn cách làm việc với enum][java-tutorial-enum-types].\n\n[java-tutorial-enum-types]: https://docs.oracle.com/javase/tutorial/java/javaOO/enum.html\n[java-tutorial-switch-statement]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/switch.html\n[java-docs-substring]: https://docs.oracle.com/javase/8/docs/api/java/lang/String.html#substring-int-int-"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Phân tích mức nhật ký"
+        },
+        {
+          "id": 2,
+          "title": "Hỗ trợ mức nhật ký không xác định"
+        },
+        {
+          "id": 3,
+          "title": "Chuyển dòng nhật ký sang định dạng ngắn"
+        }
+      ]
+    },
+    "need-for-speed": {
+      "name": "Need for Speed",
+      "blurb": "Học về lớp (class) bằng cách tạo ra những chiếc xe.",
+      "introduction": "# Giới thiệu\n\n## Hàm khởi tạo (Constructors)\n\nĐể tạo một thể hiện (instance) của một _lớp (class)_, bạn gọi _hàm khởi tạo (constructor)_ của nó bằng toán tử (operator) `new`.\nHàm khởi tạo là một loại phương thức (method) đặc biệt. Mục đích của nó là khởi tạo (gán giá trị ban đầu cho) một thể hiện vừa được tạo ra.\nHàm khởi tạo trông giống phương thức bình thường, nhưng không có kiểu trả về (return type), và có tên trùng với tên của lớp.\n\n```java\nclass Library {\n    private int books;\n\n    public Library() {\n        // Khởi tạo trường books\n        this.books = 10;\n    }\n}\n\n// Dòng này sẽ gọi hàm khởi tạo\nvar library = new Library();\n```\n\nGiống như phương thức bình thường, hàm khởi tạo có thể có tham số (parameter).\nTham số của hàm khởi tạo thường được lưu vào các trường (field) (private) để dùng về sau, hoặc được dùng cho một phép tính chỉ làm một lần.\nBạn có thể truyền đối số (argument) vào hàm khởi tạo giống hệt như truyền đối số vào phương thức bình thường.\n\n```java\nclass Building {\n    private int numberOfStories;\n    private int totalHeight;\n\n    public Building(int numberOfStories, double storyHeight) {\n        this.numberOfStories = numberOfStories;\n        this.totalHeight = numberOfStories * storyHeight;\n    }\n}\n\n// Gọi hàm khởi tạo với hai đối số\nvar largeBuilding = new Building(55, 6.2);\n```\n",
+      "instructions": "# Hướng dẫn\n\nTrong bài tập này, bạn sẽ tổ chức các cuộc đua giữa nhiều loại xe điều khiển từ xa khác nhau. Mỗi xe có tốc độ và mức hao pin riêng.\n\nXe bắt đầu với pin đầy (100%). Mỗi lần bạn lái xe bằng điều khiển từ xa, xe đi được một quãng đường bằng tốc độ của nó (tính bằng mét), và phần trăm pin còn lại giảm đi đúng bằng mức hao pin của xe.\n\nNếu pin của xe thấp hơn phần trăm hao pin của nó, bạn không thể lái xe đó nữa.\n\nMỗi đường đua có độ dài riêng. Xe được kiểm tra bằng cách xem nó có chạy hết đường đua mà không bị hết pin hay không.\n\nBạn có sáu nhiệm vụ. Nhiệm vụ nào cũng làm việc với các thể hiện (instance) của xe điều khiển từ xa.\n\n## 1. Tạo một xe điều khiển từ xa\n\nHãy cho phép tạo xe điều khiển từ xa bằng cách định nghĩa một hàm khởi tạo (constructor) cho lớp (class) `NeedForSpeed`. Hàm khởi tạo này nhận hai tham số (parameter): tốc độ của xe tính bằng mét và phần trăm hao pin (cả hai đều có kiểu `int`):\n\n```java\nint speed = 5;\nint batteryDrain = 2;\nvar car = new NeedForSpeed(speed, batteryDrain);\n```\n\n## 2. Tạo một đường đua\n\nHãy cho phép tạo đường đua bằng cách định nghĩa một hàm khởi tạo cho lớp `RaceTrack`. Hàm khởi tạo này nhận một tham số duy nhất là độ dài đường đua tính bằng mét (có kiểu `int`):\n\n```java\nint distance = 800;\nvar raceTrack = new RaceTrack(distance);\n```\n\n## 3. Lái xe\n\nHãy hiện thực (implement) phương thức (method) `NeedForSpeed.drive()` để cập nhật số mét đã đi dựa trên tốc độ của xe. Ngoài ra, hãy hiện thực phương thức `NeedForSpeed.distanceDriven()` để trả về số mét mà xe đã đi:\n\n```java\nint speed = 5;\nint batteryDrain = 2;\nvar car = new NeedForSpeed(speed, batteryDrain);\ncar.drive();\n\ncar.distanceDriven();\n// => 5\n```\n\n## 4. Kiểm tra pin đã cạn chưa\n\nHãy cập nhật phương thức `NeedForSpeed.drive()` để trừ pin dựa trên mức hao pin của xe. Ngoài ra, hãy hiện thực phương thức `NeedForSpeed.batteryDrained()` để cho biết pin có quá cạn để lái tiếp hay không:\n\n```java\nint speed = 5;\nint batteryDrain = 2;\nvar car = new NeedForSpeed(speed, batteryDrain);\ncar.drive();\n\ncar.batteryDrained();\n// => false\n```\n\n## 5. Tạo xe điều khiển từ xa Nitro\n\nXe điều khiển từ xa bán chạy nhất là Nitro, với tốc độ tối đa ấn tượng 50 mét và mức hao pin 4%. Hãy hiện thực phương thức (static) `NeedForSpeed.nitro()` để trả về loại xe này:\n\n```java\nvar car = NeedForSpeed.nitro();\ncar.drive();\ncar.distanceDriven();\n// => 50\n```\n\n## 6. Kiểm tra xe điều khiển từ xa có về đích được không\n\nĐể hoàn thành cuộc đua, xe phải lái được hết quãng đường của cuộc đua. Nghĩa là pin không được cạn trước khi xe vượt qua vạch đích. Hãy hiện thực phương thức `RaceTrack.canFinishRace()`. Phương thức này nhận một thể hiện `NeedForSpeed` làm tham số và trả về `true` nếu xe có thể hoàn thành cuộc đua; ngược lại thì trả về `false`:\n\n```java\nint speed = 5;\nint batteryDrain = 2;\nvar car = new NeedForSpeed(speed, batteryDrain);\n\nint distance1 = 100;\nvar race1 = new RaceTrack(distance1);\n\nint distance2 = 300;\nvar race2 = new RaceTrack(distance2);\n\nrace1.canFinishRace(car);\n// => true\n\nrace2.canFinishRace(car);\n// => false\n```\n",
+      "hints": {
+        "general": "",
+        "tasks": {
+          "1": "- [Định nghĩa một hàm khởi tạo (constructor)][constructor-syntax] có hai tham số (parameter) kiểu `int`.\n- Lưu hai tham số này vào các [trường (field)][fields] để có thể dùng chúng trong các phương thức (method) của lớp.",
+          "2": "- [Định nghĩa một hàm khởi tạo (constructor)][constructor-syntax] có một tham số (parameter) kiểu `int`.\n- Lưu tham số này vào một [trường (field)][fields] để có thể dùng nó trong phương thức (method) của lớp.",
+          "3": "- Thêm một [trường (field)][fields] để theo dõi quãng đường đã đi.\n- Cộng tốc độ của xe vào [trường][fields] dùng để theo dõi quãng đường đã đi.",
+          "4": "- Thêm một [trường (field)][fields] để theo dõi phần trăm pin còn lại (bắt đầu từ 100%).\n- Trừ mức hao pin của xe khỏi [trường][fields] dùng để theo dõi lượng pin.\n- Đừng cập nhật quãng đường đã đi nếu pin đã cạn.\n- Hãy nhớ: nếu lượng pin còn lại nhỏ hơn phần trăm hao pin, thì pin được xem là đã cạn.",
+          "5": "- [Tạo][instance-constructors] một thể hiện (instance) của `RemoteControlCar` với các đối số (argument) đúng.",
+          "6": "- Hãy thử dùng một công thức so sánh quãng đường và tốc độ với lượng pin và mức hao pin.\n- Hãy nhớ rằng xe có một phương thức (method) để lấy quãng đường mà nó đã đi.\n\n[constructor-syntax]: https://docs.oracle.com/javase/tutorial/java/javaOO/constructors.html\n[instance-constructors]: https://docs.oracle.com/javase/tutorial/java/javaOO/objectcreation.html\n[fields]: https://docs.oracle.com/javase/tutorial/java/javaOO/variables.html"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Tạo một xe điều khiển từ xa"
+        },
+        {
+          "id": 2,
+          "title": "Tạo một đường đua"
+        },
+        {
+          "id": 3,
+          "title": "Lái xe"
+        },
+        {
+          "id": 4,
+          "title": "Kiểm tra pin đã cạn chưa"
+        },
+        {
+          "id": 5,
+          "title": "Tạo xe điều khiển từ xa Nitro"
+        },
+        {
+          "id": 6,
+          "title": "Kiểm tra xe điều khiển từ xa có về đích được không"
+        }
+      ]
+    },
+    "remote-control-competition": {
+      "name": "Cuộc thi xe điều khiển từ xa",
+      "blurb": "Học về giao diện (interface) qua việc làm việc với những chiếc xe.",
+      "introduction": "# Giới thiệu\n\n## Giao diện\n\nGiao diện (interface) là một kiểu dữ liệu (type) chứa các thành viên định nghĩa một nhóm chức năng có liên quan với nhau.\nNó tách cách dùng một lớp (class) ra khỏi phần cài đặt (implementation) bên trong. Nhờ vậy, ta có thể có nhiều cách cài đặt khác nhau, hoặc hỗ trợ một số hành vi chung như định dạng, so sánh hay chuyển đổi.\n\nCú pháp của một giao diện giống với cú pháp của một lớp, chỉ khác là các phương thức (method) chỉ có phần chữ ký (signature), không có phần thân.\n\n```java\npublic interface Language {\n    String getLanguageName();\n    String speak();\n}\n\npublic class ItalianTraveller implements Language, Cloneable {\n\n    // từ giao diện Language\n    public String getLanguageName() {\n        return \"Italiano\";\n    }\n\n    // từ giao diện Language\n    public String speak() {\n        return \"Ciao mondo\";\n    }\n\n    // từ giao diện Cloneable\n    public Object clone() {\n        ItalianTraveller it = new ItalianTraveller();\n        return it;\n    }\n}\n```\n\nLớp cài đặt giao diện phải cài đặt tất cả các thao tác mà giao diện định nghĩa.\n\nGiao diện thường chứa các phương thức của đối tượng (instance method).\n\nNgoài `Cloneable` ở ví dụ trên, một ví dụ khác về giao diện có sẵn trong thư viện lớp của Java (Java Class Library) là `Comparable<T>`.\nBạn có thể cài đặt giao diện `Comparable<T>` khi cần một thứ tự sắp xếp mặc định cho các phần tử trong một tập hợp dữ liệu (collection).\n",
+      "instructions": "# Hướng dẫn\n\nTrong bài tập này, bạn sẽ làm thêm một số việc với những chiếc xe điều khiển từ xa.\n\nMột chiếc xe thử nghiệm vừa được phát triển, và đường đua thử cần được điều chỉnh để chạy được cả xe sản xuất hàng loạt lẫn xe thử nghiệm.\nHai loại xe đã được chế tạo sẵn, và bạn cần tìm cách để cả hai cùng chạy được trên đường đua thử.\n\nNgoài ra, những chiếc xe sản xuất hàng loạt đang bắt đầu gặt hái thành công.\nÔng chủ đội đua muốn giữ tinh thần cạnh tranh bằng cách công bố bảng xếp hạng các xe sản xuất hàng loạt.\n\n## 1. Cài đặt giao diện\n\nHãy thêm hai phương thức (method) vào giao diện (interface) `RemoteControlCar`:\n\n- `drive()`, không trả về gì, và\n- `getDistanceTravelled()`, trả về một `int`.\n\nSau đó, hãy cho `ProductionRemoteControlCar` và `ExperimentalRemoteControlCar` cài đặt (implement) giao diện `RemoteControlCar`.\nViệc này bao gồm cài đặt tất cả các phương thức mà giao diện yêu cầu.\n\n## 2. Lái xe\n\nMỗi lần gọi `.drive()` sẽ làm xe đi được một quãng đường nhất định:\n\n- một `ProductionRemoteControlCar` đi được 10 đơn vị,\n- một `ExperimentalRemoteControlCar` đi được 20 đơn vị.\n\nPhương thức `.getDistanceTravelled()` phải trả về tổng số đơn vị mà xe đã đi được từ trước đến nay.\n\n```java\nProductionRemoteControlCar prod = new ProductionRemoteControlCar();\nprod.drive();\nprod.getDistanceTravelled();\n// => 10\n        \nExperimentalRemoteControlCar exp = new ExperimentalRemoteControlCar();\nexp.drive();\nexp.getDistanceTravelled();\n// => 20\n```\n\n## 3. Đua xe\n\nHãy viết phương thức `TestTrack.race(RemoteControlCar car)`, trong đó chiếc xe `car` được `drive()`.\n\n```java\nTestTrack.race(new ProductionRemoteControlCar());\nTestTrack.race(new ExperimentalRemoteControlCar());\n// đoạn này phải chạy xong mà không có ngoại lệ nào bị ném ra\n```\n\n## 4. Cho phép sắp xếp các xe sản xuất hàng loạt\n\nHãy cài đặt giao diện `Comparable<T>` trong lớp (class) `ProductionRemoteControlCar`.\nThứ tự sắp xếp mặc định của các xe phải là giảm dần theo số trận thắng.\n\nHãy viết phương thức tĩnh (static) `TestTrack.getRankedCars()` để trả về các xe được truyền vào, đã sắp xếp giảm dần theo số trận thắng.\n\n```java\nProductionRemoteControlCar prc1 = new ProductionRemoteControlCar();\nProductionRemoteControlCar prc2 = new ProductionRemoteControlCar();\nprc1.setNumberOfVictories(2);\nprc2.setNumberOfVictories(3);\nList<ProductionRemoteControlCar> unsortedCars = new ArrayList<>();\nunsortedCars.add(prc1);\nunsortedCars.add(prc2);\nList<ProductionRemoteControlCar> rankings = TestTrack.getRankedCars(unsortedCars);\n// => rankings.get(0) == prc2\n// => rankings.get(1) == prc1\n```\n",
+      "hints": {
+        "general": "- [Giao diện (interface)][interfaces]: giao diện là gì và cách cài đặt nó.",
+        "tasks": {
+          "1": "- [Bài viết][interfaces] này nói về giao diện và cách cài đặt chúng.",
+          "2": "- Phương thức gán giá trị (setter) và phương thức lấy giá trị (getter) hoạt động giống hệt mọi phương thức khác.",
+          "3": "- Xem [phần giải thích][sort] về việc sắp xếp.\n- Xem [tài liệu Javadoc của Comparable][comparable] để biết cách so sánh mặc định giữa các đối tượng.\n\n[interfaces]: https://docs.oracle.com/javase/tutorial/java/concepts/interface.html\n[sort]: https://docs.oracle.com/javase/7/docs/api/java/util/Collections.html\n[comparable]: https://docs.oracle.com/javase/8/docs/api/java/lang/Comparable.html"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Cài đặt giao diện"
+        },
+        {
+          "id": 2,
+          "title": "Lái xe"
+        },
+        {
+          "id": 3,
+          "title": "Đua xe"
+        },
+        {
+          "id": 4,
+          "title": "Cho phép sắp xếp các xe sản xuất hàng loạt"
+        }
+      ]
+    },
+    "salary-calculator": {
+      "name": "Máy tính lương",
+      "blurb": "Học về toán tử ba ngôi (ternary operator) bằng cách tính lương.",
+      "introduction": "# Giới thiệu\n\n## Toán tử ba ngôi (Ternary Operators)\n\n_Toán tử ba ngôi (ternary operator)_ là một cách viết gọn nhẹ, ngắn gọn để thay cho các câu lệnh _if/else_ đơn giản.\nNó thường được dùng trong câu lệnh return (nhưng không chỉ giới hạn ở đó). Nó chỉ cần đúng một dòng để đưa ra quyết định: trả về giá trị bên trái nếu biểu thức (expression) là `true`, và trả về giá trị bên phải nếu là `false`, như sau:\n\n```java\nboolean expr = 0 != 200;\n\n// Câu lệnh ba ngôi\nint value = expr ? 22 : 33;\n// => 22\n```\n\nRất nhiều biểu thức _if/else_ đơn giản có thể được viết gọn lại bằng _toán tử ba ngôi_.\n",
+      "instructions": "# Hướng dẫn\n\nTrong bài tập này, bạn sẽ hiện thực (implement) các quy tắc để tính tổng lương của một nhân viên trong một tháng.\nCông ty International Siderurgy Company (ISC) cần trợ giúp để tính lương nhân viên, có xét đến nhiều yếu tố có thể ảnh hưởng đến số tiền lương cuối cùng.\n\nBạn có ba nhiệm vụ, và bạn nên dùng toán tử ba ngôi (ternary operator) thay cho các câu lệnh if/else để làm chúng.\n\n## 1. Xác định hệ số lương\n\nHãy hiện thực phương thức (method) `salaryMultiplier`. Phương thức này trả về hệ số lương dựa trên số ngày mà nhân viên đã nghỉ làm.\nÁp dụng mức phạt 15% nếu nhân viên nghỉ làm từ năm ngày trở lên.\n\n```java\nint daysSkipped = 3;\nsalaryMultiplier(daysSkipped);\n// => 1.0\n\ndaysSkipped = 7;\nsalaryMultiplier(daysSkipped);\n// => 0.85\n```\n\n## 2. Tính tiền thưởng cho sản phẩm đã bán\n\nHãy hiện thực các phương thức `bonusMultiplier` và `bonusForProductsSold`.\nISC trả mười đơn vị tiền cho mỗi sản phẩm bán được. Nếu một nhân viên bán được từ hai mươi sản phẩm trở lên, hệ số này tăng lên thành mười ba.\n`bonusMultiplier` cần xác định hệ số nào được áp dụng, còn `bonusForProductSold` cần trả về tổng tiền thưởng tính bằng đơn vị tiền.\n\n```java\nint productsSold = 21;\nbonusMultiplier(productsSold);\n// => 13\nbonusForProductsSold(productsSold);\n// => 273\n\nproductsSold = 5;\nbonusMultiplier(productsSold);\n// => 10\nbonusForProductsSold(productsSold);\n// => 50\n```\n\n## 3. Tính lương cuối cùng của nhân viên\n\nHãy hiện thực phương thức `finalSalary`.\nPhương thức này cần nhân lương cơ bản `1000.00` với hệ số lương, cộng thêm tiền thưởng, rồi trả về kết quả.\nTuy nhiên, lương tối đa chỉ được là `2000.00`.\n\n```java\nint daysSkipped = 2;\nint productsSold = 3;\nfinalSalary(daysSkipped, productsSold);\n// => 1030.00\n\nproductsSold = 90;\nfinalSalary(daysSkipped, productsSold);\n// => 2000.00\n```\n",
+      "hints": {
+        "general": "- Hãy xem các ví dụ trong [bài viết này][ternary-operator-first] và [bài này][ternary-operator-second] để biết cách dùng _toán tử ba ngôi (ternary operator)_.",
+        "tasks": {
+          "1": "- Hệ số lương phụ thuộc vào việc một điều kiện cụ thể có được thỏa mãn hay không.",
+          "2": "- Hệ số thưởng phụ thuộc vào việc một điều kiện cụ thể có được thỏa mãn hay không.",
+          "3": "- Nếu lương vượt quá mức tối đa, hãy bỏ qua giá trị cuối cùng và dùng giá trị tối đa thay vào đó.\n\n[ternary-operator-first]: https://www.programiz.com/java-programming/ternary-operator\n[ternary-operator-second]: https://www.baeldung.com/java-ternary-operator"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Xác định hệ số lương"
+        },
+        {
+          "id": 2,
+          "title": "Tính tiền thưởng cho sản phẩm đã bán"
+        },
+        {
+          "id": 3,
+          "title": "Tính lương cuối cùng của nhân viên"
+        }
+      ]
+    },
+    "secrets": {
+      "name": "Bí mật",
+      "blurb": "Học về thao tác với bit bằng cách viết một chương trình giải mã tin nhắn.",
+      "introduction": "# Giới thiệu\n\n## Thao tác với bit (Bit Manipulation)\n\nJava có các toán tử (operator) để thao tác với các bit của một `byte`, `short`, `int`, `long` hoặc `char`.\n\n### Toán tử dịch bit (Shift operators)\n\nDùng `<<` để dịch các bit sang trái và `>>` để dịch sang phải.\n\n```java\n// Dịch sang trái hai vị trí\n0b0000_1011 << 2;\n// # => 0b0010_1100\n\n// Dịch sang phải hai vị trí\n0b0000_1011 >> 2;\n// # => 0b0000_0010\n```\n\nToán tử `<<` luôn chèn các số 0 vào bên phải.\nTuy nhiên, `>>` chèn vào bit giống với bit ngoài cùng bên trái (1 nếu số đó là số âm, 0 nếu là số dương).\n\n```java\n// Dịch sang phải 2 vị trí thì giữ nguyên dấu\n// Đây là một giá trị âm, có dạng nhị phân là\n// 1000_0000_0000_0000_0000_0000_0010_0110\nint value = -0x7FFFFFDA;\n\n// Dịch sang phải hai vị trí, giữ nguyên bit dấu\nvalue >> 2;\n// # => 1110_0000_0000_0000_0000_0000_0000_1001\n```\n\nHãy dùng `>>>` khi bạn muốn chèn các số 0 vào lúc dịch sang phải.\n\n```java\n// Dịch sang phải hai vị trí, chèn các số 0 vào bên trái\nvalue >>> 2;\n// # => 0010_0000_0000_0000_0000_0000_0000_1001\n```\n\n### Phép toán trên bit (Bitwise Operations)\n\n#### Phép AND trên bit (Bitwise AND)\n\nToán tử AND trên bit (`&`) nhận hai giá trị và thực hiện phép AND trên từng bit.\nNó so sánh từng bit của giá trị thứ nhất với bit ở cùng vị trí của giá trị thứ hai.\nNếu cả hai đều là 1, thì bit kết quả là 1.\nNgược lại, bit kết quả là 0.\n\n```java\n0b0110_0101 & 0b0011_1100;\n// # => 0b0010_0100\n```\n\n#### Phép OR trên bit (Bitwise OR)\n\nToán tử OR trên bit (`|`) nhận hai giá trị và thực hiện phép OR trên từng bit.\nNó so sánh từng bit của giá trị thứ nhất với bit ở cùng vị trí của giá trị thứ hai.\nNếu có ít nhất một bit là 1, thì bit kết quả là 1.\nNgược lại, bit kết quả là 0.\n\n```java\n0b0110_0101 | 0b0011_1100;\n// # => 0b0111_1101\n```\n\n#### Phép XOR trên bit (Bitwise XOR)\n\nToán tử XOR trên bit (`^`) thực hiện phép XOR trên từng bit của hai giá trị.\nGiống như toán tử AND và OR trên bit, nó so sánh từng bit của giá trị thứ nhất với bit ở cùng vị trí của giá trị thứ hai.\nNếu chỉ có đúng một trong hai bit là 1, thì bit kết quả là 1.\nNgược lại, bit kết quả là 0.\n\n```java\n0b0110_0101 ^ 0b0011_1100;\n// # => 0b0101_1001\n```\n\n#### Phép NOT trên bit (`~`)\n\nCuối cùng, toán tử NOT trên bit (`~`) lật ngược từng bit (0 thành 1, 1 thành 0).\nKhông giống các toán tử ở trên, đây là toán tử một ngôi (unary operator), chỉ tác động lên một giá trị.\n\n```java\n~0b0110_0101;\n// # => 0b1001_1010\n```\n",
+      "instructions": "# Hướng dẫn\n\nBạn của bạn vừa gửi cho bạn một tin nhắn chứa một bí mật quan trọng.\nVì không muốn người khác dễ dàng đọc được, tin nhắn đã được mã hóa bằng một loạt thao tác trên bit.\nBạn cần viết các phương thức (method) để giúp giải mã tin nhắn.\n\n## 1. Dịch các bit trở lại\n\nBước đầu tiên để giải mã tin nhắn là hoàn tác việc dịch bit trong quá trình mã hóa, bằng cách dịch các bit trở lại sang phải.\nCác bước tiếp theo của quá trình giải mã đều giả định rằng các số 0 được chèn vào từ bên trái.\n\nHãy hiện thực (implement) phương thức `Secrets.shiftBack`. Phương thức này nhận một giá trị và số vị trí cần dịch, rồi thực hiện phép dịch.\n\n```java\nSecrets.shiftBack(0b1001, 2);\n# => 0b0010\n```\n\n## 2. Bật một số bit\n\nTiếp theo, có một số bit cần được đặt thành 1.\n\nHãy hiện thực phương thức `Secrets.setBits`. Phương thức này nhận một giá trị (value) và một mặt nạ (mask), rồi trả về kết quả sau khi đặt các bit trong value thành 1.\nMột bit của value cần được đặt thành 1 ở những chỗ mà bit trong mask cũng là 1.\nTất cả các bit khác giữ nguyên.\n\n```java\nSecrets.setBits(0b0110, 0b0101);\n# => 0b0111\n```\n\n## 3. Lật các bit cụ thể\n\nMột số bit đã bị lật trong quá trình mã hóa.\nBạn cần lật chúng lại để giải mã tin nhắn.\n\nHãy hiện thực phương thức `Secrets.flipBits`. Phương thức này nhận một giá trị và một mặt nạ.\nMặt nạ cho biết những bit nào trong giá trị cần được lật.\nNếu bit trong mask là 1, thì bit tương ứng trong giá trị sẽ bị lật.\nTất cả các bit khác giữ nguyên.\n\n```java\nSecrets.flipBits(0b1100, 0b0101);\n# => 0b1001\n```\n\n## 4. Xóa các bit cụ thể\n\nCuối cùng, có một số bit luôn được giải mã thành 0.\n\nHãy hiện thực phương thức `Secrets.clearBits`. Phương thức này nhận một giá trị và một mặt nạ.\nCác bit trong `value` cần được đặt thành 0 ở những chỗ mà bit trong mask là 1.\nTất cả các bit khác giữ nguyên.\n\n```java\nSecrets.clearBits(0b0110, 0b0101);\n# => 0b0010\n```\n",
+      "hints": {
+        "general": "",
+        "tasks": {
+          "1": "- Có hai toán tử (operator) để dịch sang phải, nhưng chỉ một trong số đó luôn chèn vào số 0.",
+          "2": "- Một trong các toán tử trên bit (bitwise operator) luôn đặt bit thành 1 ở những chỗ mà bit trong cả hai giá trị đều là 1.",
+          "3": "- Có một phép toán trên bit (bit operation) sẽ lật một bit ở những chỗ mà mask là 1.",
+          "4": "- Một trong các phép toán trên bit (bit operation) sẽ xóa các bit ở những chỗ mà bit trong mask là 0.\n- Nhưng bạn có thể cần kết hợp nó với một toán tử (operator) khác để xóa các bit ở những chỗ mà mask là 1."
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Dịch các bit trở lại"
+        },
+        {
+          "id": 2,
+          "title": "Bật một số bit"
+        },
+        {
+          "id": 3,
+          "title": "Lật các bit cụ thể"
+        },
+        {
+          "id": 4,
+          "title": "Xóa các bit cụ thể"
+        }
+      ]
+    },
+    "squeaky-clean": {
+      "name": "Squeaky Clean",
+      "blurb": "Học về ký tự (char) và StringBuilder bằng cách làm sạch chuỗi.",
+      "introduction": "# Giới thiệu\n\n## Ký tự (Chars)\n\n### Kiểu char\n\nTrong Java, kiểu dữ liệu nguyên thủy (primitive type) `char` dùng 16 bit để biểu diễn một ký tự duy nhất.\nNhiều `char` ghép lại có thể tạo thành một chuỗi (string), ví dụ `\"word\"`. Bạn cũng có thể xử lý từng `char` riêng lẻ.\nMột giá trị `char` viết trực tiếp (literal) được đặt trong dấu nháy đơn (ví dụ `'A'`).\n\n```java\nchar lowerA = 'a';\nchar upperB = 'B';\n```\n\n### Lấy các `char` của một `String`\n\nPhương thức (method) `String.toCharArray` trả về các ký tự của một String dưới dạng mảng (array).\nNhư đã nói trong bài về mảng, bạn có thể dùng vòng lặp (loop) `for` để duyệt qua từng phần tử của mảng.\n\n```java\nString text = \"Hello\";\nchar[] asArray = text.toCharArray();\n\nfor (char ch: asArray) {\n    System.out.println(ch);\n}\n\n// Kết quả in ra:\n// H\n// e\n// l\n// l\n// o\n```\n\n### Lớp (class) Character\n\nThư viện có sẵn của Java có nhiều phương thức để kiểm tra và xử lý `char`.\nChúng là các phương thức tĩnh (static) của lớp `java.lang.Character`.\nDưới đây là vài ví dụ:\n\n```java\nCharacter.isWhitespace(' ');    // true\nCharacter.isWhitespace('#');    // false\n\nCharacter.isLetter('a');        // true\nCharacter.isLetter('3');        // false\n\nCharacter.isDigit('6');         // true\nCharacter.isDigit('?');         // false\n```\n\n### Thêm một `char` vào một `String`\n\nBạn có thể dùng toán tử (operator) `+` để thêm một `char` vào một `String`.\n\n```java\n'a' + \" banana\"     // => \"a banana\"\n\"banana \" + 'a'     // => \"banana a\"\n```\n\n~~~~exercism/caution\nHãy cẩn thận, _đừng_ dùng `+` để nối hai `char` với nhau thành một `String`!\nCộng hai `char` theo cách này sẽ cho ra một `int`, _không phải_ một `String`!\nVí dụ:\n\n```java\n'b' + 'c';\n// => 197 (không phải String \"bc\")\n```\n\nLý do là Java tự động chuyển `char` thành `int` (xem mục [4.2 Kiểu nguyên thủy và giá trị][jls-primitives] trong [Đặc tả ngôn ngữ Java][jls-main]).\n\n[jls-main]: https://docs.oracle.com/javase/specs/jls/se21/html/\n[jls-primitives]: https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.2\n~~~~\n\nTuy nhiên, khi cần thêm nhiều ký tự, dùng `StringBuilder` sẽ hiệu quả hơn:\n\n```java\nStringBuilder builder = new StringBuilder();\nbuilder.append('a');\nbuilder.append('b');\nbuilder.append('c');\n\nString builtString = builder.toString();\n// => abc\n```\n",
+      "instructions": "# Hướng dẫn\n\nTrong bài tập này, bạn sẽ viết một vài hàm tiện ích để giúp một lập trình viên\nlàm sạch các tên theo kiểu SqueakyClean.\n\nQua 4 nhiệm vụ, bạn sẽ xây dựng dần dần phương thức (method) `clean`.\nMột tên SqueakyClean hợp lệ gồm không hoặc nhiều chữ cái và dấu gạch dưới.\n\nTrong mọi trường hợp, chuỗi đầu vào chắc chắn không phải là null. Lưu ý rằng phương thức `clean` phải coi chuỗi rỗng là hợp lệ.\n\n## 1. Thay mọi dấu cách bằng dấu gạch dưới\n\nHãy viết phương thức (_static_) `SqueakyClean.clean()` để thay mọi dấu cách bằng dấu gạch dưới. Điều này cũng áp dụng cho dấu cách ở đầu và ở cuối chuỗi.\n\n```java\nSqueakyClean.clean(\"my   Id\");\n// => \"my___Id\"\n```\n\n## 2. Chuyển kebab-case thành camelCase\n\nHãy sửa phương thức (_static_) `SqueakyClean.clean()` để chuyển kiểu viết kebab-case thành camelCase.\n\n```java\nSqueakyClean.clean(\"a-bc\");\n// => \"aBc\"\n```\n\n## 3. Chuyển leetspeak thành chữ bình thường\n\nHãy sửa phương thức (_static_) `SqueakyClean.clean()` để chuyển [leetspeak][leet-speak] thành chữ bình thường.\n\nĐể đơn giản, chúng ta chỉ thay `4`, `3`, `0`, `1` và `7` lần lượt bằng `a`, `e`, `o`, `l` và `t`.\n\n```java\nSqueakyClean.clean(\"H3ll0 W0rld\");\n// => \"Hello_World\"\nSqueakyClean.clean(\"4 73s7\");\n// => \"a_test\"\n```\n\n## 4. Bỏ đi các ký tự không phải chữ cái\n\nHãy sửa phương thức (_static_) `SqueakyClean.clean()` để bỏ đi mọi ký tự không phải chữ cái.\n\n```java\nSqueakyClean.clean(\"a$#.b\");\n// => \"ab\"\n```\n\n[leet-speak]: https://en.wikipedia.org/wiki/Leet\n",
+      "hints": {
+        "general": "",
+        "tasks": {
+          "1": "- [Bài hướng dẫn này][chars-tutorial] sẽ có ích cho bạn.\n- Bạn có thể lấy từng `char` trong một chuỗi bằng phương thức (method) [charAt][char-at].\n- Bạn nên dùng [`StringBuilder`][string-builder] để tạo chuỗi kết quả.\n- Hãy xem tài liệu về [Character][chars-docs] để tìm phương thức phát hiện khoảng trắng. Nhớ rằng đó là phương thức tĩnh (static).\n- Giá trị `char` viết trực tiếp (literal) được đặt trong dấu nháy đơn.",
+          "2": "- Hãy xem tài liệu về [Character][chars-docs] để tìm phương thức (method) chuyển một ký tự thành chữ hoa. Nhớ rằng đó là phương thức tĩnh (static).",
+          "3": "- Hãy xem tài liệu về [Character][chars-docs] để tìm phương thức (method) kiểm tra một ký tự có phải là chữ số hay không. Nhớ rằng đó là phương thức tĩnh (static).",
+          "4": "- Hãy xem tài liệu về [Character][chars-docs] để tìm phương thức (method) kiểm tra một ký tự có phải là chữ cái hay không. Nhớ rằng đó là phương thức tĩnh (static).\n\n[chars-docs]: https://docs.oracle.com/en/java/javase/14/docs/api/java.base/java/lang/Character.html\n[chars-tutorial]: https://docs.oracle.com/javase/tutorial/java/data/characters.html\n[char-at]: https://docs.oracle.com/en/java/javase/14/docs/api/java.base/java/lang/String.html#charAt(int)\n[string-builder]: https://docs.oracle.com/en/java/javase/14/docs/api/java.base/java/lang/StringBuilder.html"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Thay mọi dấu cách bằng dấu gạch dưới"
+        },
+        {
+          "id": 2,
+          "title": "Chuyển kebab-case thành camelCase"
+        },
+        {
+          "id": 3,
+          "title": "Chuyển leetspeak thành chữ bình thường"
+        },
+        {
+          "id": 4,
+          "title": "Bỏ đi các ký tự không phải chữ cái"
+        }
+      ]
+    },
+    "tim-from-marketing": {
+      "name": "Tim bên phòng Marketing",
+      "blurb": "Học về giá trị null và các biến có thể nhận null trong Java bằng cách in thẻ tên.",
+      "introduction": "# Giới thiệu\n\n## Khả năng nhận giá trị null (Nullability)\n\nTrong Java, giá trị cố định (literal) `null` được dùng để biểu thị việc không có giá trị nào.\n\nCác kiểu dữ liệu nguyên thủy (primitive data type) trong Java đều có giá trị mặc định, vì vậy chúng không bao giờ có thể là `null`.\nTheo quy ước, tên của chúng bắt đầu bằng chữ cái viết thường, ví dụ `int`.\n\nKiểu tham chiếu (reference type) chứa địa chỉ bộ nhớ của một đối tượng (object) và có thể mang giá trị `null`.\nTên của chúng thường bắt đầu bằng chữ cái viết hoa, ví dụ `String`.\n\nNếu bạn cố gán giá trị `null` cho một biến (variable) nguyên thủy, bạn sẽ gặp lỗi lúc biên dịch (compile time error), vì biến đó luôn giữ một giá trị nguyên thủy thuộc kiểu đã khai báo.\n\n```java\n//Gây ra lỗi lúc biên dịch, báo rằng kiểu cần có là int, nhưng lại nhận được null\nint number = null;\n```\n\nGán giá trị `null` cho một biến tham chiếu sẽ không gây lỗi lúc biên dịch, vì biến tham chiếu có thể nhận giá trị null (nullable).\n\n```java\n//Không có lỗi nào xảy ra, vì biến String str có thể nhận null\nString str = null;\n```\n",
+      "instructions": "# Hướng dẫn\n\nTrong bài tập này, bạn sẽ viết code để in thẻ tên cho nhân viên của một nhà máy.\n\n## 1. In thẻ tên cho một nhân viên\n\nMỗi nhân viên có một ID, một tên và tên phòng ban. Nhãn trên thẻ nhân viên có định dạng như sau: `\"[id] - name - DEPARTMENT\"`.\nHãy hiện thực (implement) phương thức (method) `Badge.print()` để trả về nhãn thẻ của một nhân viên:\n\n```java\nBadge badge = new Badge();\nbadge.print(734, \"Ernest Johnny Payne\", \"Strategic Communication\");\n// => \"[734] - Ernest Johnny Payne - STRATEGIC COMMUNICATION\"\n```\n\nLưu ý rằng tên phòng ban phải được viết hoa toàn bộ trên nhãn.\n\n## 2. In thẻ tên cho một nhân viên mới\n\nDo một lỗi lạ trong hệ thống máy tính, đôi khi nhân viên mới chưa có ID khi họ bắt đầu làm việc ở nhà máy.\nVì ai cũng bắt buộc phải có thẻ, họ sẽ nhận một thẻ tạm thời, không có phần ID ở đầu. Hãy sửa phương thức `Badge.print()` để hỗ trợ những nhân viên mới chưa có ID:\n\n```java\nBadge badge = new Badge();\nBadge.print(null, \"Jane Johnson\", \"Procurement\");\n// => \"Jane Johnson - PROCUREMENT\"\n```\n\n## 3. In thẻ tên cho chủ nhà máy\n\nNgay cả chủ nhà máy cũng phải luôn đeo thẻ.\nTuy nhiên, chủ nhà máy không thuộc phòng ban nào. Trong trường hợp này, nhãn cần in `\"OWNER\"` thay cho tên phòng ban.\nHãy sửa phương thức `Badge.print()` để in nhãn cho chủ nhà máy:\n\n```java\nBadge badge = new Badge();\nbadge.print(254, \"Charlotte Hale\", null);\n// => \"[254] - Charlotte Hale - OWNER\"\n```\n\nLưu ý rằng chủ nhà máy cũng có thể đồng thời là một nhân viên mới:\n\n```java\nBadge badge = new Badge();\nbadge.print(null, \"Charlotte Hale\", null);\n// => \"Charlotte Hale - OWNER\"\n```\n",
+      "hints": {
+        "general": "",
+        "tasks": {
+          "1": "- Có thể dùng [nội suy chuỗi (string interpolation)][string-interpolation] để tạo các chuỗi mô tả.\n- Có một [phương thức (method) có sẵn để chuyển một chuỗi (string) thành chữ hoa][to-upper-case].",
+          "2": "- Bạn nên kiểm tra xem ID có phải là `null` không trước khi dùng nó.\n- Bạn có thể dùng các [toán tử so sánh bằng (equality operators)][equality-operators] để so sánh giá trị với `null`",
+          "3": "- Bạn nên kiểm tra xem phòng ban có phải là `null` không trước khi dùng nó.\n- Bạn có thể dùng các [toán tử so sánh bằng (equality operators)][equality-operators] để so sánh giá trị với `null`\n\n[string-interpolation]: https://www.baeldung.com/java-string-interpolation\n[to-upper-case]:https://docs.oracle.com/javase/8/docs/api/java/lang/String.html#toUpperCase--\n[equality-operators]: https://docs.oracle.com/cd/E21764_01/apirefs.1111/e17787/com/sigmadynamics/util/Null.html#isNull_java_lang_String_"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "In thẻ tên cho một nhân viên"
+        },
+        {
+          "id": 2,
+          "title": "In thẻ tên cho một nhân viên mới"
+        },
+        {
+          "id": 3,
+          "title": "In thẻ tên cho chủ nhà máy"
+        }
+      ]
+    },
+    "wizards-and-warriors-2": {
+      "name": "Phù thủy và Chiến binh 2",
+      "blurb": "Học về nạp chồng phương thức (method overloading) bằng cách mở rộng trò chơi nhập vai (RPG) yêu thích của bạn.",
+      "introduction": "# Giới thiệu\n\n## Nạp chồng phương thức (Method Overloading)\n\nTrong Java, nạp chồng phương thức (method overloading) là tính năng cho phép một lớp (class) có nhiều phương thức (method) trùng tên, miễn là\ndanh sách tham số (parameter) của chúng khác nhau.\nNó liên quan đến tính đa hình lúc biên dịch (compile-time polymorphism), hay còn gọi là đa hình tĩnh (static polymorphism).\nKhái niệm này rất quan trọng khi\ntạo ra các phương thức làm những việc giống nhau nhưng với dữ liệu đầu vào khác nhau.\n\n### Vì sao nên nạp chồng phương thức?\n\nNạp chồng phương thức giúp chương trình dễ đọc hơn.\nCác phương thức khác nhau có thể được đặt cùng một tên nhưng với\ncác tham số khác nhau.\nTùy vào số lượng tham số hoặc kiểu dữ liệu (type) của tham số, phương thức tương ứng sẽ được gọi.\n\n### Làm thế nào để nạp chồng phương thức?\n\nChìa khóa của nạp chồng phương thức là chữ ký (signature) của phương thức.\nHai phương thức được xem là khác nhau nếu chúng có chữ ký khác nhau.\nCó hai cách để nạp chồng một phương thức:\n\n1. **Số lượng tham số khác nhau**: Các phương thức có thể trùng tên nhưng có số lượng tham số khác nhau.\n\n   ```java\n   public class Display {\n\n       public void show(int x) {\n           System.out.println(\"Show with int: \" + x);\n       }\n\n       public void show(int x, int y) {\n           System.out.println(\"Show with two ints: \" + x + \", \" + y);\n       }\n   }\n   ```\n\n2. **Kiểu tham số khác nhau**: Các phương thức có thể trùng tên và có cùng số lượng tham số, nhưng\n   khác kiểu dữ liệu.\n\n   ```java\n   public class Display {\n\n       public void show(int x) {\n           System.out.println(\"Show with int: \" + x);\n       }\n\n       public void show(String s) {\n           System.out.println(\"Show with String: \" + s);\n       }\n   }\n   ```\n\n### Những điểm cần nhớ\n\n- Các phương thức nạp chồng phải thay đổi danh sách đối số (argument).\n- Các phương thức nạp chồng cũng có thể thay đổi kiểu giá trị trả về (return type), nhưng chỉ đổi kiểu giá trị trả về thôi thì không được tính là nạp chồng\n  phương thức.\n- Phương thức có thể được nạp chồng trong cùng một lớp hoặc trong một lớp con (subclass).\n\nTrong khái niệm này, chúng ta sẽ cùng khám phá nhiều ví dụ và những điểm tinh tế của nạp chồng phương thức trong Java.\n",
+      "instructions": "# Hướng dẫn\n\nTrong bài tập này, bạn đang chơi một trò chơi nhập vai tên là \"Wizard and Warriors\" cùng những người bạn thân nhất của mình.\nBạn là Game Master, người có nhiệm vụ làm cho thế giới trong trò chơi trở nên sống động với người chơi.\nMột phần quan trọng của việc này là mô tả trò chơi cho người chơi: trạng thái của một nhân vật ra sao, thị trấn mà họ đang ghé thăm trông như thế nào, v.v.\n\nBạn có năm nhiệm vụ, trong đó bạn sẽ mô tả các phần của trò chơi cho người chơi.\n\n## 1. Mô tả một nhân vật\n\nMỗi nhân vật có một lớp nhân vật, một cấp độ và một số điểm máu (hit points), và được mô tả như sau: `\"You're a level <LEVEL> <CLASS> with <HIT_POINTS> hit points.\"`.\nHãy viết phương thức (method) `GameMaster.describe` nhận một `Character` làm tham số (parameter) duy nhất và trả về phần mô tả của nhân vật đó.\n\n```java\nCharacter character = new Character();\ncharacter.setCharacterClass(\"Wizard\");\ncharacter.setLevel(4);\ncharacter.setHitPoints(28);\n\nnew GameMaster().describe(character);\n// => \"You're a level 4 Wizard with 28 hit points.\"\n```\n\n## 2. Mô tả một điểm đến\n\nMỗi điểm đến có một tên và một số lượng cư dân, và được mô tả như sau: `\"You've arrived at <NAME>, which has <INHABITANTS> inhabitants.\"`.\nHãy viết phương thức `GameMaster.describe` nhận một `Destination` làm tham số duy nhất và trả về phần mô tả của điểm đến đó.\n\n```java\nDestination destination = new Destination();\ndestination.setName(\"Muros\");\ndestination.setInhabitants(732);\n\nnew GameMaster().describe(destination);\n// => \"You've arrived at Muros, which has 732 inhabitants.\"\n```\n\n## 3. Mô tả cách di chuyển\n\nNhân vật có thể đi đến một điểm đến bằng một trong hai cách:\n\n- Đi bộ, được mô tả như sau: `\"You're traveling to your destination by walking.\"`\n- Cưỡi ngựa, được mô tả như sau: `\"You're traveling to your destination on horseback.\"`\n\nHãy viết phương thức `GameMaster.describe` nhận một `TravelMethod` làm tham số duy nhất và trả về phần mô tả của cách di chuyển đó.\n\n```java\nnew GameMaster().describe(TravelMethod.HORSEBACK);\n// => \"You're traveling to your destination on horseback.\"\n```\n\n## 4. Mô tả một nhân vật đang đi đến một điểm đến\n\nKhi một nhân vật đang đi đến một điểm đến, điều này được mô tả bằng cách ghép các phần mô tả riêng lẻ lại với nhau: `\"<CHARACTER> <TRAVEL_METHOD> <DESTINATION>\"`.\nHãy viết phương thức `GameMaster.describe` nhận một `Character`, một `Destination` và một `TravelMethod` làm tham số và trả về phần mô tả.\n\n```java\nCharacter character = new Character();\ncharacter.setCharacterClass(\"Wizard\");\ncharacter.setLevel(4);\ncharacter.setHitPoints(28);\n\nDestination destination = new Destination();\ndestination.setName(\"Muros\");\ndestination.setInhabitants(732);\n\nnew GameMaster().describe(character, destination, TravelMethod.HORSEBACK);\n// => \"You're a level 4 Wizard with 28 hit points. You're traveling to your destination on horseback. You've arrived at Muros, which has 732 inhabitants.\"\n```\n\n## 5. Mô tả một nhân vật đang đi đến một điểm đến mà không nêu cách di chuyển\n\nTrong phần lớn trường hợp, nhân vật đi đến điểm đến bằng cách đi bộ.\nĐể cho tiện, người chơi được phép không nói cách di chuyển của mình. Khi đó, cách di chuyển sẽ được xem là đi bộ.\nHãy viết phương thức `GameMaster.describe` nhận một `Character` và một `Destination` làm tham số và trả về phần mô tả.\n\n```java\nCharacter character = new Character();\ncharacter.setCharacterClass(\"Wizard\");\ncharacter.setLevel(4);\ncharacter.setHitPoints(28);\n\nDestination destination = new Destination();\ndestination.setName(\"Muros\");\ndestination.setInhabitants(732);\n\nnew GameMaster().describe(character, destination);\n// => \"You're a level 4 Wizard with 28 hit points. You're traveling to your destination by walking. You've arrived at Muros, which has 732 inhabitants.\"\n```\n",
+      "hints": {
+        "general": "- [Nạp chồng phương thức (method overloading) trong Java][method-overloading].\n- Bạn có thể dùng [nối chuỗi (string concatenation)][string-concatenation] để tạo ra các chuỗi mô tả.",
+        "tasks": {
+          "3": "- Bạn có thể dùng một [câu lệnh điều kiện đơn giản][if-statement] cho phần logic điều kiện.",
+          "4": "- Bạn có thể dùng lại chức năng mô tả (describe) đã có.\n- Bạn có thể gọi phương thức (method) trực tiếp trong các phần của phép nối chuỗi hoặc định dạng chuỗi.",
+          "5": "- Bạn có thể dùng lại chức năng đã có, là chức năng nhận cách di chuyển được chỉ định rõ.\n\n[string-concatenation]: https://docs.oracle.com/javase/8/docs/api/java/lang/String.html#concat-java.lang.String-\n[method-overloading]: https://docs.oracle.com/javase/tutorial/java/javaOO/methods.html#overloading\n[if-statement]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/if.html"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Mô tả một nhân vật"
+        },
+        {
+          "id": 2,
+          "title": "Mô tả một điểm đến"
+        },
+        {
+          "id": 3,
+          "title": "Mô tả cách di chuyển"
+        },
+        {
+          "id": 4,
+          "title": "Mô tả một nhân vật đang đi đến một điểm đến"
+        },
+        {
+          "id": 5,
+          "title": "Mô tả một nhân vật đang đi đến một điểm đến mà không nêu cách di chuyển"
+        }
+      ]
+    },
+    "wizards-and-warriors": {
+      "name": "Phù thủy và Chiến binh",
+      "blurb": "Học về kế thừa (inheritance) bằng cách tạo một trò chơi nhập vai (RPG).",
+      "introduction": "# Giới thiệu\n\n## Kế thừa (Inheritance)\n\nKế thừa (inheritance) là một khái niệm cốt lõi trong OOP (lập trình hướng đối tượng, Object-Oriented Programming).\nNó thể hiện mối quan hệ \"LÀ MỘT\" (IS-A).\nTrong lập trình, từ này có nghĩa giống hệt như ngoài đời: thừa hưởng các đặc điểm từ cha mẹ (trong lập trình, các đặc điểm thường là các hàm và các biến (variable)).\n\nHãy xem lớp (class) `Animal` như dưới đây,\n\n```java\n//Tạo lớp Animal với bark() là một hàm thành viên.\npublic class Animal {\n\n    public void bark() {\n        System.out.println(\"This is an animal\");\n    }\n\n}\n```\n\n`Animal` là một lớp cha, vì các thuộc tính của lớp này có thể mở rộng cho mọi loài động vật nói chung.\n\nHãy xem một con vật tên là `Lion`, có lớp như sau,\n\n```java\n//Lớp Lion là lớp con của Animal.\npublic class Lion extends Animal {\n\n    @Override\n    public void bark() {\n        System.out.println(\"Lion here!!\");\n    }\n\n}\n```\n\n~~~~exercism/note\nChú thích (annotation) `Override` dùng để cho biết một phương thức (method) trong lớp con đang ghi đè (override) một phương thức của lớp cha.\nKhông bắt buộc phải dùng nó, nhưng dùng nó là một thói quen tốt.\n~~~~\n\nBây giờ, mỗi khi ta viết,\n\n```java\nAnimal animal = new Lion(); //tạo đối tượng Animal, có kiểu Lion\nanimal.bark();\n```\n\nLưu ý: Ta khởi tạo lớp `Animal` bằng `Lion`.\nKết quả in ra sẽ như sau\n\n```java\nLion here!!\n```\n\nTheo OOP, có nhiều kiểu kế thừa, nhưng Java chỉ hỗ trợ một số kiểu (Kế thừa nhiều cấp (Multi-level) và Kế thừa phân cấp (Hierarchical)).\nĐể tìm hiểu thêm, hãy đọc [bài này][java-inheritance].\n\n[java-inheritance]: https://www.javatpoint.com/inheritance-in-java#:~:text=On%20the%20basis%20of%20class,will%20learn%20about%20interfaces%20later.\n",
+      "instructions": "# Hướng dẫn\n\nTrong bài tập này, bạn đang chơi một trò chơi nhập vai, nơi các kiểu đấu sĩ khác nhau có thể chiến đấu với nhau.\nTrò chơi có luật riêng cho từng kiểu đấu sĩ.\nChúng ta sẽ tập trung vào hai kiểu cụ thể: Phù thủy (Wizard) và Chiến binh (Warrior).\n\nVới Chiến binh, luật như sau:\n\n- Chiến binh không bao giờ dễ bị tổn thương.\n- Chiến binh gây `6` điểm sát thương nếu đấu sĩ mà họ tấn công không dễ bị tổn thương.\n- Chiến binh gây `10` điểm sát thương nếu đấu sĩ mà họ tấn công dễ bị tổn thương.\n\nVới Phù thủy, luật như sau:\n\n- Phù thủy có thể chuẩn bị phép thuật từ trước.\n- Phù thủy dễ bị tổn thương, trừ khi họ đã chuẩn bị phép thuật từ trước.\n- Phù thủy gây `12` điểm sát thương nếu họ đã chuẩn bị phép thuật từ trước.\n- Phù thủy gây `3` điểm sát thương nếu họ chưa chuẩn bị phép thuật từ trước.\n\n## 1. Tạo lớp Warrior\n\nHãy tạo một lớp (class) mới tên là `Warrior`.\nLớp này phải kế thừa (inherit) từ lớp `Fighter` có sẵn.\n\n## 2. Mô tả Chiến binh\n\nHãy cập nhật lớp `Warrior` để phương thức (method) `toString()` của nó mô tả đây là kiểu đấu sĩ nào.\nPhương thức phải trả về chuỗi `\"Fighter is a Warrior\"`.\n\n```java\nWarrior warrior = new Warrior();\nwarrior.toString();\n// => \"Fighter is a Warrior\"\n```\n\n## 3. Làm cho Chiến binh không thể bị tổn thương\n\nHãy cập nhật lớp `Warrior` để phương thức `isVulnerable()` của nó luôn trả về `false`.\n\n```java\nWarrior warrior = new Warrior();\nwarrior.isVulnerable();\n// => false\n```\n\n## 4. Tính điểm sát thương của Chiến binh\n\nHãy cập nhật lớp `Warrior` để phương thức `getDamagePoints(Fighter)` của nó tính sát thương mà Chiến binh gây ra, theo luật ở trên.\n\n```java\nWarrior warrior = new Warrior();\nWizard wizard = new Wizard();\n\nwarrior.getDamagePoints(wizard);\n// => 10\n```\n\n## 5. Tạo lớp Wizard\n\nHãy tạo thêm một lớp mới tên là `Wizard`.\nLớp này cũng phải kế thừa từ lớp `Fighter` có sẵn.\n\n## 6. Mô tả Phù thủy\n\nHãy cập nhật lớp `Wizard` để phương thức `toString()` của nó mô tả đây là kiểu đấu sĩ nào.\nPhương thức phải trả về chuỗi `\"Fighter is a Wizard\"`.\n\n```java\nWizard wizard = new Wizard();\nwizard.toString();\n// => \"Fighter is a Wizard\"\n```\n\n## 7. Cho phép Phù thủy chuẩn bị phép thuật và làm họ dễ bị tổn thương khi chưa chuẩn bị phép thuật\n\nHãy cập nhật lớp `Wizard` để thêm một phương thức tên là `prepareSpell()`.\nLớp này phải ghi nhớ khi phương thức đó được gọi, và đảm bảo phương thức `isVulnerable()` của nó chỉ trả về `false` khi đã chuẩn bị phép thuật.\n\n```java\nWizard wizard = new Wizard();\nwizard.prepareSpell();\nwizard.isVulnerable();\n// => false\n```\n\n## 8. Tính điểm sát thương của Phù thủy\n\nHãy cập nhật lớp `Wizard` để phương thức `getDamagePoints(Fighter)` của nó tính sát thương mà Phù thủy gây ra, theo luật ở trên.\n\n```java\nWizard wizard = new Wizard();\nWarrior warrior = new Warrior();\n\nwizard.prepareSpell();\nwizard.getDamagePoints(warrior);\n// => 12\n```\n",
+      "hints": {
+        "general": "Bạn có thể tìm lời giải thích chi tiết về kế thừa (inheritance) tại [Kế thừa][inheritance-concept].\nToàn bộ khái niệm kế thừa liên quan nhiều đến các khái niệm xoay quanh việc [ghi đè (overriding)][java-overriding].",
+        "tasks": {
+          "1": "- Hãy ôn lại khái niệm [concept:java/classes](https://github.com/exercism/java/tree/main/concepts/classes).\n- Hãy ôn lại khái niệm [kế thừa (inheritance)][inheritance-concept].",
+          "2": "- Trong Java, phương thức (method) `toString()` thực ra có sẵn trong lớp (class) `Object` (lớp cha của mọi lớp trong Java).\n  Bạn có thể đọc thêm trong [tài liệu chính thức của Oracle][object-class-java].\n- Để ghi đè (override) phương thức này trong lớp của bạn, bạn cần có một phương thức cùng tên, tức là `toString()`, và cùng kiểu trả về, tức là `String`.\n- Phương thức `toString()` phải là `public`.",
+          "3": "- Hãy ghi đè (override) phương thức (method) `isVulnerable()` trong lớp (class) `Warrior` để Chiến binh luôn không thể bị tổn thương.",
+          "4": "- Hãy ghi đè (override) phương thức (method) `getDamagePoints(Fighter)` trong lớp (class) `Warrior`.\n- Dùng một [câu lệnh điều kiện][if-else] để trả về điểm sát thương, có tính đến việc mục tiêu có dễ bị tổn thương hay không.",
+          "5": "- Hãy ôn lại khái niệm [concept:java/classes](https://github.com/exercism/java/tree/main/concepts/classes).\n- Hãy ôn lại khái niệm [kế thừa (inheritance)][inheritance-concept].",
+          "6": "- Trong Java, phương thức (method) `toString()` thực ra có sẵn trong lớp (class) `Object` (lớp cha của mọi lớp trong Java).\n  Bạn có thể đọc thêm trong [tài liệu chính thức của Oracle][object-class-java].\n- Để ghi đè (override) phương thức này trong lớp của bạn, bạn cần có một phương thức cùng tên, tức là `toString()`, và cùng kiểu trả về, tức là `String`.\n- Phương thức `toString()` phải là `public`.",
+          "7": "- Chỉ phù thủy mới có thể chuẩn bị phép thuật. Vì vậy, nên định nghĩa thuộc tính này bên trong lớp (class) `Wizard`.\n- Hãy tạo phương thức (method) `prepareSpell()` bên trong lớp `Wizard`.\n- Nhớ rằng: Lớp cha (ở đây là `Fighter`) không truy cập được các thuộc tính của lớp con (ví dụ `Wizard`)\n- Nhớ rằng: Vì phương thức không có kiểu trả về, bạn nên dùng `void`.\n- Hãy ghi đè (override) phương thức `isVulnerable()` trong lớp `Wizard` để Phù thủy dễ bị tổn thương nếu họ chưa chuẩn bị phép thuật.",
+          "8": "- Hãy ghi đè (override) phương thức (method) `getDamagePoints(Fighter)` trong lớp (class) `Wizard`.\n- Dùng một [câu lệnh điều kiện][if-else] để trả về điểm sát thương, có tính đến giá trị của trường (field) ghi nhớ việc đã chuẩn bị phép thuật hay chưa.\n\n[inheritance-concept]: https://www.geeksforgeeks.org/inheritance-in-java/\n[object-class-java]: https://docs.oracle.com/javase/7/docs/api/java/lang/Object.html\n[java-overriding]: https://docs.oracle.com/javase/tutorial/java/IandI/override.html\n[if-else]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/if.html"
+        }
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Tạo lớp Warrior"
+        },
+        {
+          "id": 2,
+          "title": "Mô tả Chiến binh"
+        },
+        {
+          "id": 3,
+          "title": "Làm cho Chiến binh không thể bị tổn thương"
+        },
+        {
+          "id": 4,
+          "title": "Tính điểm sát thương của Chiến binh"
+        },
+        {
+          "id": 5,
+          "title": "Tạo lớp Wizard"
+        },
+        {
+          "id": 6,
+          "title": "Mô tả Phù thủy"
+        },
+        {
+          "id": 7,
+          "title": "Cho phép Phù thủy chuẩn bị phép thuật và làm họ dễ bị tổn thương khi chưa chuẩn bị phép thuật"
+        },
+        {
+          "id": 8,
+          "title": "Tính điểm sát thương của Phù thủy"
+        }
+      ]
+    }
+  },
+  "concepts": {
+    "arrays": {
+      "name": "Mảng (Arrays)",
+      "blurb": "Mảng (array) là tập hợp có kích thước cố định, chứa các phần tử cùng một kiểu dữ liệu (type)."
+    },
+    "basics": {
+      "name": "Kiến thức cơ bản (Basics)",
+      "blurb": "Tìm hiểu những điều cơ bản của Java như gán giá trị cho biến (variable) và phương thức (method)."
+    },
+    "bit-manipulation": {
+      "name": "Thao tác bit (Bit Manipulation)",
+      "blurb": "Thực hiện các phép toán trên bit bằng các toán tử bit (bitwise operator)."
+    },
+    "booleans": {
+      "name": "Kiểu logic (Booleans)",
+      "blurb": "Giá trị logic (true và false) được dùng cho các điều kiện."
+    },
+    "chars": {
+      "name": "Ký tự (Chars)",
+      "blurb": "Chuỗi (string) được tạo nên từ các ký tự (char), ví dụ như một chữ cái."
+    },
+    "classes": {
+      "name": "Lớp (Classes)",
+      "blurb": "Lớp (class) là nền tảng của lập trình hướng đối tượng trong Java."
+    },
+    "if-else-statements": {
+      "name": "Câu lệnh If-Else (If-Else Statements)",
+      "blurb": "Câu lệnh if-else có thể được dùng để chạy mã theo điều kiện."
+    },
+    "constructors": {
+      "name": "Hàm khởi tạo (Constructors)",
+      "blurb": "Hàm khởi tạo (constructor) được dùng để tạo ra các đối tượng (instance) của một lớp."
+    },
+    "datetime": {
+      "name": "Ngày và giờ (Date-Time)",
+      "blurb": "Java có nhiều lớp (class) để làm việc với ngày và giờ."
+    },
+    "enums": {
+      "name": "Kiểu liệt kê (Enums)",
+      "blurb": "Kiểu liệt kê (enum) rất hữu ích để tạo một tập hợp hằng số (constant) định sẵn."
+    },
+    "exceptions": {
+      "name": "Ngoại lệ (Exceptions)",
+      "blurb": "Ngoại lệ (exception) được ném ra khi xảy ra một lỗi cần được xử lý đặc biệt."
+    },
+    "foreach-loops": {
+      "name": "Vòng lặp For-Each (For-Each Loops)",
+      "blurb": "Vòng lặp (loop) for-each cho phép duyệt qua từng phần tử trong một tập hợp dữ liệu (collection)."
+    },
+    "for-loops": {
+      "name": "Vòng lặp For (For Loops)",
+      "blurb": "Vòng lặp (loop) for cho phép lặp qua một khoảng giá trị được chỉ định."
+    },
+    "generic-types": {
+      "name": "Kiểu tổng quát (Generic Types)",
+      "blurb": "Kiểu tổng quát (generic type) cho phép trình biên dịch (compiler) áp đặt ràng buộc về kiểu dữ liệu bên trong một lớp (class) hoặc giao diện (interface)."
+    },
+    "inheritance": {
+      "name": "Kế thừa (Inheritance)",
+      "blurb": "Java hỗ trợ kế thừa (inheritance) từ một lớp cha duy nhất, để các lớp có thể mở rộng và thừa hưởng hành vi."
+    },
+    "interfaces": {
+      "name": "Giao diện (Interfaces)",
+      "blurb": "Giao diện (interface) trong Java giúp tách rời một lớp (class) khỏi phần cài đặt (implementation) của nó."
+    },
+    "lists": {
+      "name": "Danh sách (Lists)",
+      "blurb": "Danh sách (list) là một tập hợp dữ liệu có thứ tự và cho phép các phần tử trùng lặp."
+    },
+    "maps": {
+      "name": "Bảng ánh xạ (Maps)",
+      "blurb": "Bảng ánh xạ (map) là một tập hợp các cặp khóa - giá trị (key - value)."
+    },
+    "method-overloading": {
+      "name": "Nạp chồng phương thức (Method Overloading)",
+      "blurb": "Nạp chồng phương thức (method overloading) trong Java cho phép nhiều phương thức trong một lớp có cùng tên nhưng khác tham số (parameter), giúp mã linh hoạt và dễ đọc hơn."
+    },
+    "nullability": {
+      "name": "Giá trị null (Nullability)",
+      "blurb": "Trong Java, giá trị null được dùng để biểu thị việc không có giá trị."
+    },
+    "numbers": {
+      "name": "Số (Numbers)",
+      "blurb": "Java có nhiều kiểu số (numeric type) khác nhau, gồm số nguyên (integer) và số thực dấu phẩy động (floating-point)."
+    },
+    "randomness": {
+      "name": "Tính ngẫu nhiên (Randomness)",
+      "blurb": "Java có các công cụ để tạo ra số ngẫu nhiên."
+    },
+    "sets": {
+      "name": "Tập hợp (Sets)",
+      "blurb": "Tập hợp (set) là một tập hợp dữ liệu không có thứ tự và không cho phép các phần tử trùng lặp."
+    },
+    "strings": {
+      "name": "Chuỗi (Strings)",
+      "blurb": "Chuỗi (string) là một dãy ký tự Unicode không thể thay đổi (immutable)."
+    },
+    "switch-statement": {
+      "name": "Câu lệnh switch (Switch Statements)",
+      "blurb": "Câu lệnh switch có thể chuyển giữa nhiều hướng chạy khác nhau của chương trình."
+    },
+    "ternary-operators": {
+      "name": "Toán tử ba ngôi (Ternary Operators)",
+      "blurb": "Toán tử ba ngôi (ternary operator) là một câu lệnh if-else được viết gọn."
+    },
+    "temporal-adjusters": {
+      "name": "Bộ điều chỉnh thời gian (Temporal Adjusters)",
+      "blurb": "Điều chỉnh ngày tháng bằng giao diện (interface) `TemporalAdjuster` và lớp tiện ích (utility class) `TemporalAdjusters` của Java."
+    },
+    "durations-and-periods": {
+      "name": "Khoảng thời gian (Durations and Periods)",
+      "blurb": "Biểu diễn các khoảng thời gian bằng lớp `Period` (tính theo ngày tháng) và lớp `Duration` (tính theo giờ phút) của Java."
+    }
+  }
+}

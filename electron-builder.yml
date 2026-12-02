@@ -19,6 +19,11 @@ extraResources:
     to: sql-wasm/sql-wasm.wasm
   - from: THIRD_PARTY_NOTICES.md
     to: THIRD_PARTY_NOTICES.md
+  # JUnit (EPL-2.0), AssertJ and ByteBuddy (Apache-2.0): grade programming exercises.
+  - from: resources/java-lib
+    to: java-lib
+    filter:
+      - '*.jar'
 asar: true
 # Electron fuses (flipped in the binary at packaging time):
 # - no ELECTRON_RUN_AS_NODE, NODE_OPTIONS or --inspect: the app cannot be turned into a Node shell or debugged
