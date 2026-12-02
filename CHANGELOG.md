@@ -21,6 +21,11 @@
 - **Phát hành:** `npm run release` tạo bản nháp, tải đủ 4 file rồi mới công khai, tự thử lại khi lỗi mạng. Có
   thêm `--skip-build` để chỉ tải lên mà không build lại.
 
+| File                            | Kích thước       | SHA-256                                                            |
+| ------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.6.1.exe`    | 133 248 342 byte | `7f0314a80615c6aaf3c358bafcf9c787d57ad17094a54206ffc741a8a9c450ce` |
+| `BT-English-Portable-1.6.1.exe` | 116 541 926 byte | `864d4ae773273ba683e0e6a4f5868aeb436e0cf615730d31be848e122ab0f5cb` |
+
 ## [1.6.0] – 2026-12-01
 
 ### Tự cập nhật – không cần gỡ ra cài lại
