@@ -2,6 +2,20 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.20.0] – 2026-12-02
+
+### ISTQB: mức hiểu theo mục syllabus, đề thích ứng thông minh hơn, liên kết TBoK
+
+- **Mức hiểu theo mục syllabus (topic):** trang Phân tích có thêm bảng "Theo mục syllabus", nằm giữa cấp chương và cấp LO (ví dụ 4.2 Black-Box Test Techniques).
+  - Mỗi mục có tỉ lệ đúng, số câu, mức hiểu và độ tin cậy; bảng lọc theo chương cùng bảng LO.
+  - Một tỉ lệ cao khi còn ít dữ liệu không được xếp "vững" trở lên: mức hiện tối đa là "khá – cần kiểm chứng", giống quy tắc ở cấp LO.
+- **Bài luyện thích ứng chọn câu kỹ hơn.** Ngoài LO yếu, lỗi lặp lại và câu chưa gặp, giờ còn xét thêm:
+  - **Lâu chưa luyện:** LO đã 7 ngày, nhất là 14 ngày, chưa làm lại được ưu tiên hơn.
+  - **Chương ít được luyện:** chương có số câu đã làm dưới một nửa tỉ trọng của chương đó trong đề thi thật (theo blueprint chính thức) được thêm câu.
+  - **Độ khó hợp trình độ:** LO đang yếu ưu tiên câu dễ/trung bình để sửa gốc; LO trông đã tốt ưu tiên câu khó để kiểm chứng.
+  - Đề thi thử chuẩn 40 câu vẫn giữ nguyên blueprint chính thức, không bị điều chỉnh theo điểm yếu.
+- **ISTQB Testing Body of Knowledge (TBoK):** mỗi bài học có nút "Tra TBoK", mỗi thuật ngữ có nút "Tra trong TBoK". Nút mở trang tìm kiếm chính thức tbok.istqb.org với nội dung LO hoặc tên thuật ngữ. TBoK chỉ có dạng trang web, nên app chỉ liên kết sang, không chép nội dung.
+
 ## [1.19.0] – 2026-12-02
 
 ### Đọc sách: nghe cả chương theo từng đoạn, và thống kê đọc sách

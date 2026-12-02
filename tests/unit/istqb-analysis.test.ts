@@ -5,6 +5,7 @@ import {
   assembleStandard,
   bandOf,
   behaviourOf,
+  bySection,
   comparability,
   confidenceOf,
   errorPatterns,
@@ -318,6 +319,63 @@ describe('exam assembly', () => {
     expect(qs.filter((x) => x.lo === 'FL-4.2.1').length).toBeGreaterThan(qs.filter((x) => x.lo === 'FL-1.1.1').length)
     const focused = assembleAdaptive(m, bank, 6, seeded(3), ['FL-4.2.1', 'FL-4.2.2'])
     expect(focused.every((x) => ['FL-4.2.1', 'FL-4.2.2'].includes(x.lo))).toBe(true)
+  })
+
+  /** How many questions of the LOs matching `pick` an adaptive exam takes, summed over 30 seeds. */
+  const countOver = (pick: (lo: string) => boolean, run: (seed: number) => Question[]) =>
+    Array.from({ length: 30 }, (_, s) => run(s + 1).filter((x) => pick(x.lo)).length).reduce((a, b) => a + b, 0)
+
+  it('brings back Learning Objectives not practised for a while', () => {
+    const now = new Date('2026-12-02T08:00:00Z')
+    const old = attempt([item('FL-1.1.1', true), item('FL-1.1.1', true)], { submittedAt: '2026-11-01T09:00:00Z' })
+    const fresh = attempt([item('FL-2.1.1', true), item('FL-2.1.1', true)], { submittedAt: '2026-12-01T09:00:00Z' })
+    const m = masteryByLo([old, fresh], syllabus.los)
+    const run = (seed: number) => assembleAdaptive(m, bank, 40, seeded(seed), [], { now })
+    expect(countOver((lo) => lo === 'FL-1.1.1', run)).toBeGreaterThan(countOver((lo) => lo === 'FL-2.1.1', run))
+  })
+
+  it('adds questions from chapters practised far less than the exam weighs them', () => {
+    const share: Record<number, number> = {}
+    for (const g of syllabus.blueprint) share[g.chapter] = (share[g.chapter] ?? 0) + g.questions / 40
+    // 30 answers spread over chapters 1, 2, 3, 5 and 6 (wrong twice: weak, recurring); chapter 4 never practised
+    const los = ['FL-1.1.1', 'FL-2.1.1', 'FL-3.1.1', 'FL-5.1.1', 'FL-6.1.1']
+    const as = [1, 2].map(() => attempt(los.flatMap((lo) => [item(lo, false), item(lo, false), item(lo, true)])))
+    const m = masteryByLo(as, syllabus.los)
+    const ch4 = (lo: string) => lo.startsWith('FL-4.')
+    const plain = countOver(ch4, (s) => assembleAdaptive(m, bank, 20, seeded(s)))
+    const weighted = countOver(ch4, (s) => assembleAdaptive(m, bank, 20, seeded(s), [], { chapterShare: share }))
+    expect(weighted).toBeGreaterThan(plain)
+  })
+
+  it('picks a difficulty that suits the current level of the LO', () => {
+    const lo = 'FL-4.2.1'
+    const levels = ['easy', 'medium', 'hard'] as const
+    const graded: BankEntry[] = levels.flatMap((d) =>
+      [1, 2, 3].map((n) => ({ q: { ...q(lo, n), id: `${lo}-${d}-${n}`, difficulty: d }, exposure: 0 })),
+    )
+    const masteryFor = (ok: boolean) =>
+      masteryByLo(
+        [1, 2].map(() => attempt([item(lo, ok), item(lo, ok), item(lo, ok)])),
+        syllabus.los,
+      )
+    const hard = (m: ReturnType<typeof masteryByLo>) =>
+      Array.from({ length: 40 }, (_, s) =>
+        assembleAdaptive(m, graded, 6, seeded(s + 1), [lo]).filter((x) => x.difficulty === 'hard'),
+      ).flat().length
+    expect(hard(masteryFor(false))).toBeLessThan(hard(masteryFor(true)))
+  })
+})
+
+describe('results per syllabus section (topic)', () => {
+  it('pools the LOs of a section and caps a high rate without strong evidence', () => {
+    const a = attempt([item('FL-4.2.1', true), item('FL-4.2.2', true), item('FL-4.2.3', true), item('FL-1.1.1', false)])
+    const topics = bySection([a], syllabus.los)
+    expect(topics.map((t) => t.key)).toEqual([...new Set(syllabus.los.map((l) => l.section))])
+    const t42 = topics.find((t) => t.key === '4.2')!
+    expect(t42).toMatchObject({ answered: 3, correct: 3, pct: 100, band: 'potential', shownBand: 'good' })
+    expect(t42.los).toContain('FL-4.2.1')
+    expect(topics.find((t) => t.key === '1.1')).toMatchObject({ answered: 1, correct: 0, shownBand: 'critical' })
+    expect(topics.find((t) => t.key === '6.1')).toMatchObject({ answered: 0 })
   })
 })
 

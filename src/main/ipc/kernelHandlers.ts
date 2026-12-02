@@ -62,6 +62,8 @@ const ALLOWED_HOSTS = [
   'youglish.com',
   't.me',
   'core.telegram.org',
+  'tbok.istqb.org',
+  'glossary.istqb.org',
 ]
 
 export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge): void {

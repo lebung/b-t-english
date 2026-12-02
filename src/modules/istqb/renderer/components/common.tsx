@@ -1,5 +1,6 @@
 // Shared bits of the ISTQB pages: mastery band and readiness labels, a question body (Markdown stem + options).
 import { Badge, cx } from '@/components/ui'
+import { api } from '@/lib/api'
 import { Markdown } from '../../../code/renderer/components/Markdown'
 import type { Confidence, MasteryBand, Readiness } from '../../shared/analysis'
 import type { QuestionOption } from '../../shared/types'
@@ -52,6 +53,10 @@ export const STRENGTH_VI = {
   probable: 'có khả năng',
   hypothesis: 'giả thuyết (mới gặp 1 lần)',
 }
+
+/** ISTQB Testing Body of Knowledge: a web-only semantic search over the official syllabi (no file to bundle). */
+export const tbokUrl = (q: string) => `https://tbok.istqb.org/search?q=${encodeURIComponent(q).replace(/%20/g, '+')}`
+export const openTbok = (q: string) => void api('app:openExternal', { url: tbokUrl(q) }).catch(() => undefined)
 
 export const pct = (n: number | null | undefined) => (n === null || n === undefined ? '–' : `${n}%`)
 export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`

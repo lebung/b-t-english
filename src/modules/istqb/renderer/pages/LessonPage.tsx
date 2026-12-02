@@ -1,12 +1,12 @@
 // One lesson: the Learning Objective (official English text), the Vietnamese explanation, exam traps, pairs that are
 // easy to confuse, the glossary terms of its chapter, the learner's mastery, and a targeted diagnostic.
-import { ArrowLeft, ArrowRight, BookA, GraduationCap, Stethoscope } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookA, ExternalLink, GraduationCap, Stethoscope } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Badge, Button, Card, EmptyState, ErrorState, LoadingBlock, PageHeader, Section } from '@/components/ui'
 import { toApiError, useApi } from '@/lib/api'
 import { Markdown } from '../../../code/renderer/components/Markdown'
-import { BandBadge, CONFIDENCE, pct } from '../components/common'
+import { BandBadge, CONFIDENCE, openTbok, pct } from '../components/common'
 import { startDiagnostic } from '../diagnostic'
 
 export default function IstqbLessonPage() {
@@ -65,6 +65,17 @@ export default function IstqbLessonPage() {
           <Badge>{data.lo}</Badge>
           <Badge tone="info">K{data.k}</Badge>
           {l && <span className="text-xs text-faint">Syllabus mục {l.syllabusRef}</span>}
+          <Button
+            size="sm"
+            variant="ghost"
+            className="ml-auto"
+            icon={<ExternalLink className="size-3.5" />}
+            onClick={() => openTbok(data.loText)}
+            title="Tìm LO này trong ISTQB Testing Body of Knowledge (trang web chính thức)"
+            data-testid="istqb-lesson-tbok"
+          >
+            Tra TBoK
+          </Button>
         </div>
         <p className="text-sm" lang="en">
           {data.loText}

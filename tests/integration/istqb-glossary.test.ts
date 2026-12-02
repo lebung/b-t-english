@@ -94,7 +94,14 @@ describe('ISTQB – glossary term drills', () => {
 
   it('terminology accuracy shows on the dashboard', async () => {
     const { svc } = await setup()
-    expect(svc.dashboard({}).terminology).toMatchObject({ answered: 0, pct: null, confidence: 'insufficient' })
+    const d = svc.dashboard({})
+    expect(d.terminology).toMatchObject({ answered: 0, pct: null, confidence: 'insufficient' })
+    // topics (syllabus sections) sit between chapters and LOs, with their titles
+    expect(d.topics.length).toBe(new Set(SYLLABUS.los.map((l) => l.section)).size)
+    expect(d.topics.find((t) => t.key === '4.2')).toMatchObject({
+      title: expect.stringMatching(/Black-Box/i),
+      answered: 0,
+    })
   })
 })
 

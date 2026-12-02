@@ -196,6 +196,36 @@ export function breakdown(attempts: AttemptRecord[]) {
   return { chapters, kLevels }
 }
 
+/**
+ * Results per syllabus section ("topic", e.g. 4.2 Black-Box Test Techniques): the level between chapter and LO. Only
+ * sections with at least one LO are listed, in syllabus order. A pooled rate never earns "strong" or above on its
+ * own: without high-confidence evidence the shown band is capped at "good", like the LO gates.
+ */
+export function bySection(
+  attempts: AttemptRecord[],
+  los: SyllabusLo[],
+): (GroupStat & { los: string[]; shownBand: MasteryBand })[] {
+  const done = submitted(attempts)
+  const sectionOf = new Map(los.map((l) => [l.id, l.section]))
+  const order: string[] = []
+  for (const l of los) if (!order.includes(l.section)) order.push(l.section)
+  const rows = done.flatMap((a) =>
+    a.items.map((it) => ({ section: sectionOf.get(it.lo), ok: isCorrect(it), session: a.id })),
+  )
+  return order.map((sec) => {
+    const g = group(
+      sec,
+      rows.filter((r) => r.section === sec),
+    )
+    const high = g.band === 'strong' || g.band === 'potential'
+    return {
+      ...g,
+      shownBand: high && g.confidence !== 'high' ? 'good' : g.band,
+      los: los.filter((l) => l.section === sec).map((l) => l.id),
+    }
+  })
+}
+
 // ---------- exam behaviour ----------
 export interface Behaviour {
   avgTimeSec: number
@@ -602,9 +632,24 @@ export function assembleStandard(blueprint: BlueprintGroup[], bank: BankEntry[],
   return { questions: picked, missing }
 }
 
+export interface AdaptiveOptions {
+  /** Clock for "time since last practice" (defaults to now). */
+  now?: Date
+  /** Share of the standard exam per chapter (blueprint questions / 40): chapters practised well below it get more. */
+  chapterShare?: Record<number, number>
+}
+
+/** Days without practice after which an LO is due again, and the weight it then gets. */
+export const ADAPTIVE_STALE = [
+  { days: 14, bonus: 2 },
+  { days: 7, bonus: 1 },
+] as const
+
 /**
- * An adaptive diagnostic exam: questions weighted towards weak or untested LOs, unseen questions first. It is NOT a
- * mock exam and never replaces the standard blueprint.
+ * An adaptive diagnostic exam: questions weighted towards weak or untested LOs, LOs not practised for a while, chapters
+ * practised less than the exam weighs them, unseen questions first, and a difficulty that suits the current level
+ * (easier/medium questions for weak LOs, harder ones for LOs that look strong). It is NOT a mock exam and never
+ * replaces the standard blueprint.
  */
 export function assembleAdaptive(
   mastery: LoMastery[],
@@ -612,20 +657,50 @@ export function assembleAdaptive(
   size: number,
   rng: Rng,
   focus: string[] = [],
+  opts: AdaptiveOptions = {},
 ) {
+  const now = (opts.now ?? new Date()).getTime()
+  const totalAnswered = mastery.reduce((s, m) => s + m.answered, 0)
+  const chapterAnswered = new Map<number, number>()
+  for (const m of mastery) chapterAnswered.set(m.chapter, (chapterAnswered.get(m.chapter) ?? 0) + m.answered)
+  /** A chapter is under-tested once there is some history and its share of answers is under half its exam share. */
+  const underTested = (chapter: number) => {
+    const share = opts.chapterShare?.[chapter]
+    if (!share || totalAnswered < 20) return false
+    return (chapterAnswered.get(chapter) ?? 0) / totalAnswered < share / 2
+  }
   const weight = (m: LoMastery | undefined, lo: string) => {
     if (focus.length) return focus.includes(lo) ? 10 : 0
-    if (!m || m.answered === 0) return 3
-    const w = m.band === 'critical' ? 8 : m.band === 'weak' ? 6 : m.band === 'basic' ? 4 : m.band === 'good' ? 2 : 1
-    return w + (m.recurringError ? 3 : 0) + (m.k === 3 ? 1 : 0)
+    if (!m || m.answered === 0) return 3 + (m && underTested(m.chapter) ? 2 : 0)
+    let w = m.band === 'critical' ? 8 : m.band === 'weak' ? 6 : m.band === 'basic' ? 4 : m.band === 'good' ? 2 : 1
+    w += (m.recurringError ? 3 : 0) + (m.k === 3 ? 1 : 0)
+    if (m.lastAt) {
+      const days = (now - new Date(m.lastAt).getTime()) / 86_400_000
+      w += ADAPTIVE_STALE.find((s) => days >= s.days)?.bonus ?? 0
+    }
+    if (underTested(m.chapter)) w += 2
+    return w
+  }
+  const difficultyFit = (m: LoMastery | undefined, d: Question['difficulty']) => {
+    if (!m || m.answered === 0) return d === 'hard' ? 0.8 : 1
+    if (m.band === 'critical' || m.band === 'weak') return d === 'hard' ? 0.6 : 1.2
+    if (m.band === 'basic') return 1
+    return d === 'hard' ? 1.5 : d === 'easy' ? 0.6 : 1
   }
   const byLo = new Map(mastery.map((m) => [m.lo, m]))
   const pool = bank
     .filter((b) => b.q.status === 'approved')
-    .map((b) => ({
-      b,
-      w: weight(byLo.get(b.q.lo), b.q.lo) * (b.exposure === 0 ? 2 : 1 / (1 + b.exposure)) * (0.5 + rng()),
-    }))
+    .map((b) => {
+      const m = byLo.get(b.q.lo)
+      return {
+        b,
+        w:
+          weight(m, b.q.lo) *
+          difficultyFit(m, b.q.difficulty) *
+          (b.exposure === 0 ? 2 : 1 / (1 + b.exposure)) *
+          (0.5 + rng()),
+      }
+    })
     .filter((x) => x.w > 0)
     .sort((a, b) => b.w - a.w)
   const out: Question[] = []

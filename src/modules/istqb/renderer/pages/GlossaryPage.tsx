@@ -1,7 +1,7 @@
 // ISTQB Glossary: the CTFL v4.0.1 keywords with their official English definitions (CC BY 4.0, unchanged), B&T's
 // Vietnamese explanation, an example and the terms learners confuse them with – plus the term drill
 // (definition → term / term → definition) whose answers give the terminology accuracy figure.
-import { ArrowLeft, BookA, Check, Dumbbell, Search, X } from 'lucide-react'
+import { ArrowLeft, BookA, Check, Dumbbell, ExternalLink, Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -21,7 +21,7 @@ import {
 import { api, toApiError, useApi } from '@/lib/api'
 import type { GlossaryEntry } from '../../shared/types'
 import type { GlossaryView, TermAnswerResult, TermQuizQuestion } from '../../shared/views'
-import { CONFIDENCE, pct } from '../components/common'
+import { CONFIDENCE, openTbok, pct } from '../components/common'
 
 const CHAPTERS = [1, 2, 3, 4, 5, 6]
 
@@ -87,6 +87,15 @@ function TermCard({
               {t.references.length > 0 && <>Nguồn định nghĩa: {t.references.join('; ')}.</>}
             </p>
           )}
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<ExternalLink className="size-3.5" />}
+            onClick={() => openTbok(t.name)}
+            title="Xem thuật ngữ này trong các syllabus ISTQB qua TBoK (trang web chính thức)"
+          >
+            Tra trong TBoK
+          </Button>
         </div>
       )}
     </Card>

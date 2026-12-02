@@ -14,6 +14,7 @@ import {
   assembleStandard,
   behaviourOf,
   breakdown,
+  bySection,
   comparability,
   confidenceOf,
   errorPatterns,
@@ -83,6 +84,10 @@ const SYL_VERSION = SYLLABUS.source.version
 const STANDARD_TEMPLATE = `ctfl-${SYL_VERSION}/tables-${SYLLABUS.exam.tablesVersion}`
 /** Seconds of grace after the time limit (slow clocks, the final click). */
 const GRACE_SEC = 30
+/** Share of the standard exam per chapter, from the official blueprint (used to spot under-tested chapters). */
+const CHAPTER_SHARE: Record<number, number> = {}
+for (const g of SYLLABUS.blueprint)
+  CHAPTER_SHARE[g.chapter] = (CHAPTER_SHARE[g.chapter] ?? 0) + g.questions / SYLLABUS.exam.questions
 
 interface AttemptRow {
   id: string
@@ -425,7 +430,10 @@ export class IstqbService {
       }
       case 'adaptive': {
         const size = Math.max(5, Math.min(40, input.size ?? 20))
-        picked = assembleAdaptive(masteryByLo(done, SYLLABUS.los), practice, size, rng, input.focusLos ?? [])
+        picked = assembleAdaptive(masteryByLo(done, SYLLABUS.los), practice, size, rng, input.focusLos ?? [], {
+          now: this.k.now(),
+          chapterShare: CHAPTER_SHARE,
+        })
         title = `Bài luyện thích ứng (${picked.length} câu, ưu tiên điểm yếu – không phải đề thi thử)`
         template = 'adaptive-1'
         focusLos = input.focusLos ?? []
@@ -816,6 +824,8 @@ export class IstqbService {
     )
     const { chapters, kLevels } = breakdown(done)
     const los = masteryByLo(done, SYLLABUS.los)
+    const sectionTitle = new Map(SYLLABUS.chapters.flatMap((c) => c.sections.map((s) => [s.id, s.title] as const)))
+    const topics = bySection(done, SYLLABUS.los).map((t) => ({ ...t, title: sectionTitle.get(t.key) ?? t.key }))
     // LO trend: the latest three attempts against everything before them.
     const recent = done.slice(-3)
     const earlier = done.slice(0, -3)
@@ -846,6 +856,7 @@ export class IstqbService {
       terminology: terminologyAccuracy(this.k),
       los: los.map((m) => ({ ...m, text: loInfo(m.lo).text })),
       chapters,
+      topics,
       kLevels,
       patterns: errorPatterns(done),
       trend: done.map(summarize),

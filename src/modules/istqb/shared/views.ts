@@ -9,6 +9,7 @@ import type {
   HistoryStats,
   LoChange,
   LoMastery,
+  MasteryBand,
   ReadinessResult,
 } from './analysis'
 import type {
@@ -152,6 +153,8 @@ export interface DashboardView {
   terminology: TerminologyAccuracy
   los: (LoMastery & { text: string })[]
   chapters: GroupStat[]
+  /** Per syllabus section ("topic"), between chapter and LO. */
+  topics: (GroupStat & { title: string; los: string[]; shownBand: MasteryBand })[]
   kLevels: GroupStat[]
   patterns: ErrorPattern[]
   trend: AttemptSummary[]

@@ -410,6 +410,45 @@ export default function IstqbDashboardPage() {
         </Card>
       </Section>
 
+      <Section title="Theo mục syllabus (topic)">
+        <Card className="overflow-x-auto">
+          <table className="w-full text-sm" data-testid="istqb-topic-table">
+            <thead className="text-left text-xs text-muted">
+              <tr>
+                <th className="py-1">Mục</th>
+                <th>Chủ đề</th>
+                <th>Đúng</th>
+                <th>Mức</th>
+                <th>Độ tin cậy</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.topics
+                .filter((t) => !chapter || t.key.startsWith(`${chapter}.`))
+                .map((t) => (
+                  <tr key={t.key} className="border-t border-line">
+                    <td className="py-1.5 font-mono text-xs">{t.key}</td>
+                    <td lang="en">
+                      {t.title} <span className="text-xs text-faint">· {t.los.length} LO</span>
+                    </td>
+                    <td className="whitespace-nowrap">
+                      {t.answered ? `${t.pct}% (${t.correct}/${t.answered})` : <span className="text-faint">–</span>}
+                    </td>
+                    <td>
+                      {t.answered ? <BandBadge band={t.shownBand} /> : <span className="text-faint">Chưa làm</span>}
+                    </td>
+                    <td className="text-xs text-muted">{CONFIDENCE[t.confidence]}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </Card>
+        <p className="mt-1 text-xs text-faint">
+          Mức theo mục chỉ là tỉ lệ đúng gộp các LO trong mục; mức "vững" trở lên của từng LO vẫn cần đủ bằng chứng ở
+          bảng dưới.
+        </p>
+      </Section>
+
       <Section
         title="Theo Learning Objective"
         actions={
