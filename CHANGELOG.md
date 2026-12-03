@@ -11,6 +11,11 @@
 - **Ô thống kê ở mọi nơi trong app:** biểu tượng luôn giữ đúng kích thước khi nhãn dài.
 - Bài kiểm tra tự động mới: ở cửa sổ nhỏ nhất, thẻ kỹ năng và ô thống kê không được có nội dung tràn hay biểu tượng bị bóp.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.31.0.exe`    | 143 058 427 byte | `c37da83c3ec4ce52a9a81206e38fc567d0e24aca5b3be40a1fcb5d1f48731982` |
+| `BT-English-Portable-1.31.0.exe` | 126 148 531 byte | `060ad49bbfbb6fe4b56e41ecd814994d06feeb02f790f10de48776ce678b35a9` |
+
 ## [1.30.0] – 2026-12-03
 
 ### Bảo trì: thư viện an toàn hơn, lộ trình không còn nhấp nháy
