@@ -2,6 +2,7 @@
 import { Suspense, useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { MODULES_RENDERER } from '@modules/registry.renderer'
+import { applyModeTheme, modeEntry } from './lib/modes'
 import type { Reward } from '@shared/types'
 import { ErrorBoundary } from './components/shell/ErrorBoundary'
 import { modeHomePath, modeOfPath, Shell } from './components/shell/Shell'
@@ -25,12 +26,12 @@ function useThemeSync() {
         settings.theme === 'dark' ||
         (settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
       root.dataset.theme = dark ? 'dark' : 'light'
+      // The mode's design language (accent, heading face, logo colours), declared by the module that brings it.
+      applyModeTheme(root, settings.appMode, dark)
     }
     apply()
     const accent = game && !game.unlockedAccents.includes(settings.accent) ? 'aurora' : settings.accent
     root.dataset.accent = accent
-    // Each learning mode has its own colours, logo mark and heading face (styles.css, "Mode design languages").
-    root.dataset.mode = settings.appMode ?? 'english'
     root.dataset.reduceMotion = String(settings.reduceMotion)
     root.lang = settings.uiLanguage
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
@@ -121,7 +122,7 @@ export function App() {
   const setBoot = useApp((s) => s.setBoot)
   const profile = useApp((s) => s.profile)
   const dataEpoch = useApp((s) => s.dataEpoch)
-  const appMode = useApp((s) => s.settings?.appMode ?? 'english')
+  const appMode = useApp((s) => modeEntry(s.settings?.appMode).id)
   const [error, setError] = useState<string | null>(null)
   const location = useLocation()
   const updateSettings = useApp((s) => s.updateSettings)
@@ -164,7 +165,8 @@ export function App() {
     )
 
   // The programming mode has its own home page.
-  if (appMode !== 'english' && location.pathname === '/') return <Navigate to={modeHomePath(appMode)} replace />
+  // '/' opens the current mode's start page (the English dashboard lives at '/' itself)
+  if (location.pathname === '/' && modeHomePath(appMode) !== '/') return <Navigate to={modeHomePath(appMode)} replace />
 
   const needsOnboarding = !profile.onboardingCompletedAt
   if (needsOnboarding && !location.pathname.startsWith('/onboarding') && !location.pathname.startsWith('/settings')) {

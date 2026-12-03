@@ -1,19 +1,7 @@
 // App chrome: sidebar navigation built from module manifests, top bar with search, streak and XP,
 // toasts, reward celebrations and global keyboard shortcuts.
 import { AnimatePresence, motion } from 'framer-motion'
-import {
-  BookA,
-  BookCheck,
-  Check,
-  ChevronsUpDown,
-  Code2,
-  Flame,
-  Heart,
-  Keyboard,
-  Search,
-  Settings,
-  Star,
-} from 'lucide-react'
+import { Check, ChevronsUpDown, Flame, Heart, Keyboard, Search, Settings, Star } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { MODULES_RENDERER } from '@modules/registry.renderer'
@@ -21,6 +9,7 @@ import type { ModuleNavItem } from '@modules/types.renderer'
 import type { AppMode } from '@shared/types'
 import { useL, useTx } from '../../i18n'
 import { useApp } from '../../lib/store'
+import { DEFAULT_MODE, MODES, modeEntry } from '../../lib/modes'
 import { cx, Kbd, Modal, ProgressBar, useEscapeLayer } from '../ui'
 import { BrandMark } from './BrandMark'
 import { CommandPalette } from './CommandPalette'
@@ -46,14 +35,14 @@ export const SHORTCUTS: { keys: string[]; en: string; vi: string }[] = [
   { keys: ['Esc'], en: 'Close dialogs', vi: 'Đóng hộp thoại' },
 ]
 
-/** Current mode: English (default), programming or ISTQB. Each mode has its own sidebar, home page and level. */
+/** Current learning mode. Each mode (brought by a module, see lib/modes.ts) has its own sidebar, home and look. */
 export function useAppMode(): AppMode {
-  return useApp((s) => s.settings?.appMode ?? 'english')
+  return useApp((s) => modeEntry(s.settings?.appMode).id)
 }
 
-/** Home page of a mode ('/' for English). */
+/** Home page of a mode. */
 export function modeHomePath(mode: AppMode): string {
-  return MODULES_RENDERER.find((m) => m.modeHome?.mode === mode)?.modeHome?.path ?? '/'
+  return modeEntry(mode).path
 }
 
 /**
@@ -65,7 +54,7 @@ export function modeOfPath(pathname: string): AppMode | null {
   if (!seg) return null
   for (const m of MODULES_RENDERER) {
     if (!m.routes.some((r) => r.path.split('/')[1] === seg)) continue
-    return m.modeHome?.mode ?? 'english'
+    return m.modeHome?.mode ?? DEFAULT_MODE
   }
   return null
 }
@@ -75,46 +64,11 @@ function useNav(): ModuleNavItem[] {
   return useMemo(
     () =>
       MODULES_RENDERER.flatMap((m) => m.nav ?? [])
-        .filter((n) => (n.mode ?? 'english') === mode)
+        .filter((n) => (n.mode ?? DEFAULT_MODE) === mode)
         .sort((a, b) => a.order - b.order),
     [mode],
   )
 }
-
-const MODES: {
-  id: AppMode
-  icon: typeof BookA
-  name: { en: string; vi: string }
-  word: string
-  desc: { en: string; vi: string }
-  /** Short line under the logo. */
-  tag: { en: string; vi: string }
-}[] = [
-  {
-    id: 'english',
-    icon: BookA,
-    name: { en: 'English', vi: 'Tiếng Anh' },
-    word: 'English',
-    desc: { en: 'IELTS, vocabulary and the four skills', vi: 'IELTS, từ vựng và 4 kỹ năng' },
-    tag: { en: 'IELTS and four skills', vi: 'IELTS và 4 kỹ năng' },
-  },
-  {
-    id: 'code',
-    icon: Code2,
-    name: { en: 'Programming', vi: 'Lập trình' },
-    word: 'Code',
-    desc: { en: 'Exercises, roadmap and certificates', vi: 'Bài tập, lộ trình và chứng chỉ' },
-    tag: { en: 'Exercises and certificates', vi: 'Bài tập và chứng chỉ' },
-  },
-  {
-    id: 'istqb',
-    icon: BookCheck,
-    name: { en: 'ISTQB CTFL', vi: 'ISTQB CTFL' },
-    word: 'ISTQB',
-    desc: { en: 'Software testing exam prep', vi: 'Luyện thi kiểm thử phần mềm' },
-    tag: { en: 'Software testing exam', vi: 'Luyện thi kiểm thử' },
-  },
-]
 
 /**
  * The brand doubles as the mode switcher (like a workspace switcher): it shows the current mode, and a click opens
@@ -128,7 +82,7 @@ function ModeSwitcher() {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
-  const current = MODES.find((m) => m.id === mode) ?? MODES[0]!
+  const current = modeEntry(mode).look
   useEscapeLayer(open, () => setOpen(false))
   useEffect(() => {
     if (!open) return
@@ -191,6 +145,7 @@ function ModeSwitcher() {
           </div>
           {MODES.map((m) => {
             const on = m.id === mode
+            const ModeIcon = m.look.icon
             return (
               <button
                 key={m.id}
@@ -207,10 +162,10 @@ function ModeSwitcher() {
                 <BrandMark className="size-9 shrink-0" mode={m.id} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5 text-sm font-semibold">
-                    <m.icon className="size-3.5" style={{ color: `var(--mode-${m.id})` }} />
-                    {tx(m.name)}
+                    <ModeIcon className="size-3.5" style={{ color: `var(--mode-${m.id})` }} />
+                    {tx(m.look.name)}
                   </span>
-                  <span className="block truncate text-xs text-muted">{tx(m.desc)}</span>
+                  <span className="block truncate text-xs text-muted">{tx(m.look.desc)}</span>
                 </span>
                 {on && <Check className="size-4 shrink-0 text-accent" />}
               </button>
@@ -295,8 +250,7 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
   const game = useApp((s) => s.game)
   const navigate = useNavigate()
   const mode = useAppMode()
-  const ModeLevel =
-    mode === 'english' ? null : MODULES_RENDERER.find((m) => m.modeHome?.mode === mode)?.modeHome?.TopBar
+  const ModeLevel = modeEntry(mode).TopBar
   return (
     <header className="flex h-14 shrink-0 items-center gap-4 px-6 max-[900px]:gap-2 max-[900px]:px-3">
       <button

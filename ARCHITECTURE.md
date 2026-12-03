@@ -157,6 +157,31 @@ interface ModuleRoutes {
 - Từ vựng từ mọi module đi qua `kernel.vocab.save()`, tự tạo lịch FSRS.
 - AI chỉ gọi qua `kernel.ai.run(promptId, input)`: kernel chọn provider, gắn ràng buộc CEFR và tóm tắt người học, validate output bằng zod. Đổi provider không ảnh hưởng module.
 
+### Chế độ học là module (Tiếng Anh, Lập trình, ISTQB, …)
+
+Mỗi chế độ học do một module mang tới, khai báo trong `modeHome` của manifest renderer
+(`src/modules/<id>/renderer/index.tsx`). Vỏ app (`Shell.tsx`), logo (`BrandMark.tsx`), menu "Chế độ học" và bộ màu
+đều đọc từ registry qua `src/renderer/src/lib/modes.ts`; không file nào ngoài module biết tên một chế độ, trừ chế độ
+mặc định `english`.
+
+```ts
+modeHome: {
+  mode: 'istqb',            // id, cũng có trong APP_MODES (src/shared/types.ts)
+  path: '/istqb',           // trang đầu của chế độ
+  TopBar: IstqbBadge,       // tùy chọn: ô cấp độ riêng ở thanh trên (không có thì hiện cấp XP)
+  look: {                   // ngôn ngữ thiết kế của chế độ (ModeLook)
+    order, name, word, desc, tag, icon,
+    accent: { dark, light },              // bỏ trống = dùng màu nhấn người học đã mở khóa
+    brand: { bg, mark, marks: [{ d, width }] }, // màu ô logo + nét dưới chữ B&T (chữ B&T không đổi)
+    displayFont,                          // phông tiêu đề (không dùng phông có chân); thân bài luôn Segoe UI
+  },
+}
+```
+
+Thêm một chế độ mới: tạo module như mọi module khác, thêm id vào `APP_MODES` (một dòng, để cài đặt lưu được chế độ),
+khai báo `modeHome` với `look`, gắn `mode: '<id>'` cho các mục `nav` của module. Không sửa Shell, CSS hay logo.
+`tests/renderer/modes.test.ts` kiểm tra mỗi id có đúng một module, `look` đủ trường và nét logo nằm dưới chữ B&T.
+
 ### Thư mục dự kiến (bổ sung, không xóa code cũ)
 
 ```

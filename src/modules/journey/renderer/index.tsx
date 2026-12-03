@@ -1,5 +1,5 @@
 // Renderer side of the journey module: routes and navigation entries.
-import { LayoutDashboard, Map } from 'lucide-react'
+import { BookA, LayoutDashboard, Map } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
 
@@ -24,4 +24,18 @@ export const journeyRenderer: ModuleRenderer = {
     { path: '/', label: { en: 'Dashboard', vi: 'Tổng quan' }, icon: LayoutDashboard, group: 'home', order: 0 },
     { path: '/journey', label: { en: 'Journey', vi: 'Hành trình' }, icon: Map, group: 'home', order: 1 },
   ],
+  // English is the default mode: Windows blue, the smile curve under B&T, the learner's unlocked accent colours.
+  modeHome: {
+    mode: 'english',
+    path: '/',
+    look: {
+      order: 0,
+      name: { en: 'English', vi: 'Tiếng Anh' },
+      word: 'English',
+      desc: { en: 'IELTS, vocabulary and the four skills', vi: 'IELTS, từ vựng và 4 kỹ năng' },
+      tag: { en: 'IELTS and four skills', vi: 'IELTS và 4 kỹ năng' },
+      icon: BookA,
+      brand: { bg: '#005FB8', mark: '#60CDFF', marks: [{ d: 'M50 204 C100 218 160 216 206 188', width: 14 }] },
+    },
+  },
 }

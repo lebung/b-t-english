@@ -2,6 +2,29 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.29.0] – 2026-12-03
+
+### Chế độ học là module: thêm chế độ mới không phải sửa vỏ app
+
+- **Mỗi chế độ tự khai báo giao diện của mình** trong module mang chế độ đó (`modeHome.look`):
+  - tên, mô tả, biểu tượng;
+  - màu nhấn cho giao diện sáng và tối;
+  - màu ô logo và nét dưới chữ B&T;
+  - phông tiêu đề.
+- **Vỏ app chỉ đọc từ module:** thanh bên, logo, menu "Chế độ học", thanh trên và bộ màu đều lấy thông tin từ danh sách module, không còn liệt kê chế độ nào trong mã.
+  - Tiếng Anh do module Hành trình mang tới, Lập trình do module Code, ISTQB do module ISTQB.
+- **Thêm chế độ mới chỉ cần:**
+  - tạo module;
+  - thêm id vào `APP_MODES`;
+  - khai báo `modeHome` kèm `look`.
+  - Không sửa Shell, CSS hay logo. Hướng dẫn ở mục "Chế độ học là module" trong `ARCHITECTURE.md`.
+- **Kiểm thử mới** (`tests/renderer/modes.test.ts`) kiểm tra mỗi chế độ:
+  - có đúng một module mang nó;
+  - khai báo đủ giao diện;
+  - có nét logo nằm dưới chữ B&T;
+  - không dùng phông có chân cho tiêu đề.
+- Giao diện mỗi chế độ giữ nguyên như bản 1.28.0.
+
 ## [1.28.0] – 2026-12-03
 
 ### Đổi chế độ học bằng logo, mỗi chế độ có ngôn ngữ thiết kế riêng

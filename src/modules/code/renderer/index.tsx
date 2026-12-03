@@ -1,6 +1,6 @@
 // Renderer side of the Code module: the programming mode (Java, Exercism track) – routes, its own sidebar
 // entries and its own level in the top bar.
-import { Award, Compass, Map as MapIcon } from 'lucide-react'
+import { Award, Code2, Compass, Map as MapIcon } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
 import { CodeLevel } from './components/CodeLevel'
@@ -52,5 +52,28 @@ export const codeRenderer: ModuleRenderer = {
       mode: 'code',
     },
   ],
-  modeHome: { mode: 'code', path: '/code', TopBar: CodeLevel },
+  // Programming: terminal green, a ">_" prompt under B&T, monospaced headings.
+  modeHome: {
+    mode: 'code',
+    path: '/code',
+    TopBar: CodeLevel,
+    look: {
+      order: 1,
+      name: { en: 'Programming', vi: 'Lập trình' },
+      word: 'Code',
+      desc: { en: 'Exercises, roadmap and certificates', vi: 'Bài tập, lộ trình và chứng chỉ' },
+      tag: { en: 'Exercises and certificates', vi: 'Bài tập và chứng chỉ' },
+      icon: Code2,
+      accent: { dark: '#5BD6A0', light: '#0B7A4B' },
+      brand: {
+        bg: '#0E7A4E',
+        mark: '#8AF0BD',
+        marks: [
+          { d: 'M56 188 L80 204 L56 220', width: 14 },
+          { d: 'M100 220 H150', width: 14 },
+        ],
+      },
+      displayFont: "'Cascadia Code', 'Cascadia Mono', Consolas, 'Segoe UI Variable Display', monospace",
+    },
+  },
 }

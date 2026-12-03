@@ -107,5 +107,21 @@ export const istqbRenderer: ModuleRenderer = {
       mode: 'istqb',
     },
   ],
-  modeHome: { mode: 'istqb', path: '/istqb', TopBar: IstqbBadge },
+  // ISTQB: exam-sheet indigo, an amber check mark under B&T, Bahnschrift (technical sans) headings.
+  modeHome: {
+    mode: 'istqb',
+    path: '/istqb',
+    TopBar: IstqbBadge,
+    look: {
+      order: 2,
+      name: { en: 'ISTQB CTFL', vi: 'ISTQB CTFL' },
+      word: 'ISTQB',
+      desc: { en: 'Software testing exam prep', vi: 'Luyện thi kiểm thử phần mềm' },
+      tag: { en: 'Software testing exam', vi: 'Luyện thi kiểm thử' },
+      icon: BookCheck,
+      accent: { dark: '#A9A3FF', light: '#4B40B8' },
+      brand: { bg: '#4B3FB8', mark: '#FFC857', marks: [{ d: 'M60 200 L88 222 L150 182', width: 16 }] },
+      displayFont: "Bahnschrift, 'Segoe UI Variable Display', 'Segoe UI', sans-serif",
+    },
+  },
 }
