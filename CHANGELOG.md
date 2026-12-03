@@ -13,6 +13,11 @@
   - Bật/tắt và đổi giờ ngay dưới "Chuỗi ngày đọc" trong "Sách của bạn", hoặc trên điện thoại: `/sach nhac`, `/sach nhac tat`, `/sach nhac 21:30`.
   - Không nhắc khi bạn đã đọc hôm đó hoặc chưa có chuỗi nào; mỗi ngày nhắc tối đa một lần, kể cả khi mở app muộn.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.23.0.exe`    | 142 978 789 byte | `6df86a9944365dfe380c1cad842a11bb0e223def7ae36c696472c63ddcac51f4` |
+| `BT-English-Portable-1.23.0.exe` | 126 080 488 byte | `21661465a45a4f83ce40ef6745bac7f49fdc9dc7cf5e95a63a78c32ed2b274c4` |
+
 ## [1.22.0] – 2026-12-03
 
 ### Đọc sách: sổ tay theo từng cuốn và tìm trong sách
