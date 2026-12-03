@@ -9,6 +9,11 @@
 - Ở hàng chữ dài trên cửa sổ hẹp (ví dụ "Thêm 25% thời gian" ở ISTQB), công tắc từng bị co lại còn khoảng 35 px khiến núm gạt lòi ra ngoài rãnh. Giờ công tắc luôn giữ đủ kích thước ở mọi trang, kể cả Cài đặt.
 - Bài kiểm tra tự động: ở cửa sổ nhỏ nhất, mọi công tắc đang hiển thị phải rộng đủ 44 px.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.31.1.exe`    | 143 058 570 byte | `27c81da679022b2070d89198f05fdd1513aaae58e6773ab75a8fc951b738a10c` |
+| `BT-English-Portable-1.31.1.exe` | 126 148 677 byte | `8748cf8733d9c9b568c9f5acae2d88f64a6adc7c08dce8840d92634f6e505e9f` |
+
 ## [1.31.0] – 2026-12-03
 
 ### Giao diện gọn hơn trên màn hình nhỏ
