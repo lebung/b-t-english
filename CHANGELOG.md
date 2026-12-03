@@ -20,6 +20,11 @@
 - **Chưa đồng bộ lên tài khoản (giữ nguyên trên máy):** tiến độ ISTQB, sách đã nhập và bản nháp code.
 - Kiểm thử mới cho từng trường hợp: tài khoản có tiến độ, tài khoản trống, học tiếp khi lần đồng bộ đầu lỗi, đóng app giữa chừng, máy chủ trả trang ngắn, đổi qua lại hai tài khoản.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.32.0.exe`    | 143 064 712 byte | `df7e701ceead583f5427f020c7497ac5bed3d4dab6c39fbef29a0162edc20197` |
+| `BT-English-Portable-1.32.0.exe` | 126 161 685 byte | `ee054c5f206027fcfb0ff0102fb8c2fa0fe163372c870f00793d7664cd72b3b8` |
+
 ## [1.31.1] – 2026-12-03
 
 ### Công tắc bật/tắt không còn bị bóp
