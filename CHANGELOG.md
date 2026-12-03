@@ -10,6 +10,11 @@
   - Sách đã nhập trước đây không đổi; nhập lại file để có mục lục mới.
 - **Giao diện tiếng Anh đếm đúng số ít/số nhiều:** "1 highlight or note", "1 match in 1 chapter", "1 chapter", "1 time in this chapter".
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.33.0.exe`    | 143 065 455 byte | `7c94c57c8ea252baae722c221ad359c28e9f7f3b54c219fce30db43f86192c86` |
+| `BT-English-Portable-1.33.0.exe` | 126 155 386 byte | `e1ed4433a5dee715ff5ecf471f18329c88f94415a909cd5d13185ef2723dd25a` |
+
 ## [1.32.0] – 2026-12-03
 
 ### Đăng nhập: lấy đúng tiến độ của tài khoản, không mất phần đang học
