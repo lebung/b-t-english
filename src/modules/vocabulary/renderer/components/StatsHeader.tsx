@@ -10,7 +10,7 @@ export function StatsHeader({ stats }: { stats: VocabStats }) {
   const L = useL()
   const fmt = useFormat()
   return (
-    <div className="grid gap-3 lg:grid-cols-[1fr_320px]" data-testid="vocab-stats">
+    <div className="grid gap-3 xl:grid-cols-[1fr_320px]" data-testid="vocab-stats">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTile icon={<Layers />} label={L('Words', 'Số từ')} value={fmt.number(stats.total)} />
         <StatTile

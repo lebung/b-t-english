@@ -97,6 +97,43 @@ test('every route renders at the minimum window size 1024×680', async () => {
   await expectNoSeriousErrors(lq.consoleErrors)
 })
 
+test('at 1024×680 skill cards and stat tiles keep their labels, badges and icons inside (English, the longest labels)', async () => {
+  const { page, app } = lq
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setContentSize(1024, 680))
+  await page.evaluate(() => window.lq.invoke('settings:update', { uiLanguage: 'en', appMode: 'english' }))
+  await page.reload()
+  for (const [route, box] of [
+    ['/', '[data-testid="journey-skills"] > div'],
+    ['/journey', '[data-testid="journey-skills"] > div'],
+    ['/vocabulary', '[data-testid="vocab-stats"] .rounded-2xl'],
+  ] as const) {
+    await page.evaluate((r) => (window.location.hash = `#${r}`), route)
+    await expect(page.locator(box).first(), route).toBeVisible()
+    await page.waitForTimeout(300)
+    // Thẻ nào có nội dung rộng hơn chính nó (nhãn CEFR bị cắt, biểu tượng bị bóp) thì liệt kê ra
+    const spilled = await page.evaluate(
+      (sel) =>
+        [...document.querySelectorAll<HTMLElement>(sel)].flatMap((card) =>
+          [card, ...card.querySelectorAll<HTMLElement>('div')]
+            .filter((el) => el.scrollWidth > el.clientWidth + 1)
+            .map((el) => `${(card.textContent ?? '').slice(0, 30)} +${el.scrollWidth - el.clientWidth}px`),
+        ),
+      box,
+    )
+    expect(spilled, `${route}: content wider than its card`).toEqual([])
+    const squeezed = await page.evaluate(
+      (sel) =>
+        [...document.querySelectorAll<SVGElement>(`${sel} svg.lucide`)]
+          .filter((svg) => svg.getBoundingClientRect().width < 14)
+          .map((svg) => svg.closest('div')?.textContent?.slice(0, 40) ?? ''),
+      box,
+    )
+    expect(squeezed, `${route}: icons squeezed`).toEqual([])
+  }
+  await page.evaluate(() => window.lq.invoke('settings:update', { uiLanguage: 'vi' }))
+  await page.reload()
+})
+
 test('every route renders in light mode', async () => {
   await sweep('light', 1280, 800, true)
   await expectNoSeriousErrors(lq.consoleErrors)

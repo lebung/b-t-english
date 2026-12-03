@@ -2,6 +2,15 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.31.0] – 2026-12-03
+
+### Giao diện gọn hơn trên màn hình nhỏ
+
+- **Thẻ "Trình độ từng kỹ năng"** (Tổng quan, Hành trình): ở cửa sổ hẹp (1024 px), nhãn CEFR không còn bị cắt hay đẩy ra ngoài thẻ. Số cột giờ tính theo bề rộng thật của khung, tên kỹ năng dài được rút gọn bằng "…".
+- **Ô thống kê Từ vựng:** biểu tượng không còn bị bóp mất; ở cửa sổ dưới 1280 px, biểu đồ dự báo xuống hàng riêng để các ô đủ rộng.
+- **Ô thống kê ở mọi nơi trong app:** biểu tượng luôn giữ đúng kích thước khi nhãn dài.
+- Bài kiểm tra tự động mới: ở cửa sổ nhỏ nhất, thẻ kỹ năng và ô thống kê không được có nội dung tràn hay biểu tượng bị bóp.
+
 ## [1.30.0] – 2026-12-03
 
 ### Bảo trì: thư viện an toàn hơn, lộ trình không còn nhấp nháy

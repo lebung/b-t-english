@@ -294,9 +294,9 @@ export function StatTile({
 }) {
   return (
     <div className="rounded-2xl border border-line bg-surface p-4">
-      <div className="flex items-center gap-2 text-xs font-semibold text-muted [&>svg]:size-4">
+      <div className="flex items-center gap-2 text-xs font-semibold text-muted [&>svg]:size-4 [&>svg]:shrink-0">
         {icon}
-        {label}
+        <span className="min-w-0">{label}</span>
       </div>
       <div className="mt-2 font-display text-2xl font-semibold">{value}</div>
       {sub && <div className="mt-0.5 text-xs text-faint">{sub}</div>}
