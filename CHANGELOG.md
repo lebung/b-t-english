@@ -13,6 +13,11 @@
   - Đã kiểm tra với sách khoảng 270 000 từ: tìm trong cả cuốn và dựng Sổ tay 300 ghi chú đều xong trong chưa tới một giây.
 - **Hướng dẫn sử dụng mới:** `docs/READING_BOOKS.md` tóm tắt mọi tính năng đọc sách và các lệnh `/sach` trên Telegram.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.25.0.exe`    | 142 984 995 byte | `9793004200a021046e509bc50483ee33e32eb15f47c0cee3d32a15d9daeb7f56` |
+| `BT-English-Portable-1.25.0.exe` | 126 084 757 byte | `98a2e1ced7990fc9250123c628a468a97ef7761911626f78ffb785d2ae3b0b9d` |
+
 ## [1.24.0] – 2026-12-03
 
 ### Đọc sách: mục tiêu đọc mỗi ngày và tổng kết tuần
