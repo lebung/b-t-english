@@ -127,6 +127,10 @@ export async function setWindowSize(app: ElectronApplication, width: number, hei
     ({ BrowserWindow }, size) => BrowserWindow.getAllWindows()[0]?.setContentSize(size.width, size.height),
     { width, height },
   )
+  // Trang phải thật sự có cỡ này, kiểm tra bố cục ở cỡ nhỏ nhất mới có nghĩa
+  await expect
+    .poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getContentSize()))
+    .toEqual([width, height])
 }
 
 // Chuỗi người học bất cẩn hoặc nghịch có thể gõ

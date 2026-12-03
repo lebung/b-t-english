@@ -8,7 +8,6 @@ import { useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
 import { AchievementsGrid } from '../components/AchievementsGrid'
 import { AdventureMap } from '../components/AdventureMap'
-import { GameMotion } from '../components/GameMotion'
 import { HeroHeader } from '../components/HeroHeader'
 import { QuestsPanel } from '../components/QuestsPanel'
 import { RewardsPanel } from '../components/RewardsPanel'
@@ -26,7 +25,7 @@ export default function GamePage() {
   const regions = useMemo(() => normalizeRegions(game.data?.regions), [game.data])
 
   return (
-    <GameMotion>
+    <>
       <div data-testid="page-game">
         <PageHeader
           icon={<Swords />}
@@ -89,6 +88,6 @@ export default function GamePage() {
           </Section>
         )}
       </div>
-    </GameMotion>
+    </>
   )
 }

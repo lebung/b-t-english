@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { expectNoSeriousErrors, launchApp, switchMode, type LaunchedApp } from './fixtures'
+import { setWindowSize } from './helpers'
 
 // Quét route ghé /code làm app sang chế độ lập trình: bắt đầu lại từ tiếng Anh
 async function englishMode(page: Page) {
@@ -62,13 +63,22 @@ test.afterAll(async () => {
   await lq?.close()
 })
 
+// Chụp khi màn hình đã đứng yên (hai ảnh liền nhau giống hệt): ảnh tài liệu không bị chụp giữa hoạt ảnh vào trang
+async function settledShot(page: Page, file: string) {
+  let prev = await page.screenshot()
+  for (let i = 0; i < 12; i++) {
+    await page.waitForTimeout(250)
+    const next = await page.screenshot()
+    if (next.equals(prev)) break
+    prev = next
+  }
+  fs.writeFileSync(file, prev)
+}
+
 // Quét mọi route với một giao diện và cỡ cửa sổ, tuỳ chọn chụp ảnh
 async function sweep(theme: 'dark' | 'light', width: number, height: number, shots: boolean) {
   const { page, app } = lq
-  await app.evaluate(
-    ({ BrowserWindow }, size) => BrowserWindow.getAllWindows()[0]?.setContentSize(size.width, size.height),
-    { width, height },
-  )
+  await setWindowSize(app, width, height)
   await page.evaluate(async (t) => {
     await window.lq.invoke('settings:update', { theme: t, uiLanguage: 'vi', appMode: 'english' })
   }, theme)
@@ -83,7 +93,7 @@ async function sweep(theme: 'dark' | 'light', width: number, height: number, sho
       return main ? main.scrollWidth - main.clientWidth : 0
     })
     expect(overflow, `${r.route} overflows horizontally at ${width}px`).toBeLessThanOrEqual(1)
-    if (shots) await page.screenshot({ path: path.join(SHOTS, `${r.name}-${theme}.png`) })
+    if (shots) await settledShot(page, path.join(SHOTS, `${r.name}-${theme}.png`))
   }
 }
 
@@ -99,7 +109,7 @@ test('every route renders at the minimum window size 1024×680', async () => {
 
 test('at 1024×680 skill cards, stat tiles and switches keep their labels, badges, icons and knobs inside (English, the longest labels)', async () => {
   const { page, app } = lq
-  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setContentSize(1024, 680))
+  await setWindowSize(app, 1024, 680)
   await page.evaluate(() => window.lq.invoke('settings:update', { uiLanguage: 'en', appMode: 'english' }))
   await page.reload()
   for (const [route, box] of [
@@ -170,19 +180,69 @@ test('keyboard: Ctrl+K opens search, F1 opens shortcuts, Ctrl+, opens settings',
   await expect(page.getByTestId('page-settings')).toBeVisible()
 })
 
-test('every visible button on the main pages is enabled or deliberately disabled, and has an accessible name', async () => {
+test('every visible button, link, field and switch on every route has an accessible name', async () => {
   const { page } = lq
   await englishMode(page)
-  for (const r of ROUTES.slice(0, 14)) {
+  for (const r of ROUTES) {
     await page.evaluate((route) => (window.location.hash = `#${route}`), r.route)
     await expect(page.getByTestId(r.testId).first()).toBeVisible()
     await page.waitForTimeout(300)
-    const unnamed = await page.evaluate(() =>
-      [...document.querySelectorAll('button')]
-        .filter((b) => b.offsetParent !== null)
-        .filter((b) => !(b.textContent ?? '').trim() && !b.getAttribute('aria-label') && !b.getAttribute('title'))
-        .map((b) => b.outerHTML.slice(0, 120)),
-    )
-    expect(unnamed, `${r.route} has buttons without accessible names`).toEqual([])
+    const unnamed = await page.evaluate(() => {
+      // Tên đọc được: aria-label/labelledby, title, <label> gắn kèm, chữ bên trong hoặc ảnh có alt
+      const named = (el: Element): boolean => {
+        if (el.getAttribute('aria-label')?.trim() || el.getAttribute('title')?.trim()) return true
+        const ids = el.getAttribute('aria-labelledby')?.split(/\s+/) ?? []
+        if (ids.some((id) => document.getElementById(id)?.textContent?.trim())) return true
+        const id = el.getAttribute('id')
+        if (id && document.querySelector(`label[for="${CSS.escape(id)}"]`)?.textContent?.trim()) return true
+        if (el.closest('label')?.textContent?.trim()) return true
+        // Ô nhập chỉ có placeholder thì trình đọc màn hình không chắc đọc: phải có nhãn thật
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return false
+        return !!(el as HTMLElement).innerText?.trim() || !!el.querySelector('img[alt]:not([alt=""])')
+      }
+      const controls = document.querySelectorAll(
+        'button, a[href], [role=button], [role=switch], [role=tab], [role=checkbox], [role=radio], input:not([type=hidden]):not([type=file]), select, textarea',
+      )
+      return [...controls]
+        .filter((el) => (el as HTMLElement).offsetParent !== null && !el.closest('[aria-hidden="true"]'))
+        .filter((el) => !named(el))
+        .map((el) => el.outerHTML.slice(0, 160))
+    })
+    expect(unnamed, `${r.route} has controls without accessible names`).toEqual([])
   }
+})
+
+test('the Reduce motion setting stops sliding and popping on every screen, not only in the game', async () => {
+  const { page } = lq
+  await englishMode(page)
+  await page.evaluate(async () => {
+    await window.lq.invoke('settings:update', { reduceMotion: true })
+  })
+  await page.reload()
+  for (const route of ['/', '/cinema', '/grammar', '/reading', '/game']) {
+    await page.evaluate(() => (window.location.hash = '#/settings/about'))
+    await expect(page.getByTestId('page-settings')).toBeVisible()
+    // Vào trang rồi theo dõi vị trí từng phần tử qua vài khung hình: không có gì đang trượt hay phóng to
+    const moving = await page.evaluate(async (r) => {
+      window.location.hash = `#${r}`
+      const frame = () => new Promise((res) => requestAnimationFrame(res))
+      // Chỉ so phần tử có mặt ở cả hai lúc: phần tử mới hiện khi dữ liệu tải xong không tính là chuyển động
+      const snapshot = () =>
+        new Map([...document.querySelectorAll<HTMLElement>('#main-scroll *')].map((el) => [el, el.style.transform]))
+      // Phần tử đã có ở khung 4 có đủ thời gian về vị trí cuối; nếu nó còn đổi từ khung 9 đến 14 là đang chuyển động
+      for (let i = 0; i < 4; i++) await frame()
+      const early = snapshot()
+      for (let i = 0; i < 5; i++) await frame()
+      const mid = snapshot()
+      for (let i = 0; i < 5; i++) await frame()
+      return [...snapshot()]
+        .filter(([el, t]) => early.has(el) && mid.has(el) && mid.get(el) !== t)
+        .map(([el, t]) => `${el.tagName} ${mid.get(el)} → ${t}`)
+    }, route)
+    expect(moving, `${route} still animates with Reduce motion on`).toEqual([])
+  }
+  await page.evaluate(async () => {
+    await window.lq.invoke('settings:update', { reduceMotion: false })
+  })
+  await page.reload()
 })

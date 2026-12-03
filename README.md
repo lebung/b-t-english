@@ -66,11 +66,11 @@ npm run dist         # build installer NSIS + bản portable vào thư mục rel
 
 Biến môi trường dùng khi kiểm thử:
 
-| Biến                     | Tác dụng                                                                                 |
-| ------------------------ | ---------------------------------------------------------------------------------------- |
-| `LQ_E2E=1`               | Dùng AI giả lập cố định; cửa sổ vẽ ngoài màn hình (không bật lên, không chiếm tiêu điểm) |
-| `LQ_E2E_SHOW=1`          | Cùng với `LQ_E2E=1`: hiện cửa sổ trên màn hình để xem test chạy                          |
-| `LQ_USER_DATA=<thư mục>` | Dùng thư mục dữ liệu riêng                                                               |
+| Biến                     | Tác dụng                                                                                      |
+| ------------------------ | --------------------------------------------------------------------------------------------- |
+| `LQ_E2E=1`               | Dùng AI giả lập cố định; cửa sổ trong suốt, bấm xuyên qua (không thấy, không chiếm tiêu điểm) |
+| `LQ_E2E_SHOW=1`          | Cùng với `LQ_E2E=1`: hiện cửa sổ trên màn hình để xem test chạy                               |
+| `LQ_USER_DATA=<thư mục>` | Dùng thư mục dữ liệu riêng                                                                    |
 
 ## Kiến trúc
 

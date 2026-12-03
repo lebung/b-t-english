@@ -27,7 +27,6 @@ import { toPercentSeries } from '../charts/scale'
 import { ActivityFeed } from '../components/stats/ActivityFeed'
 import { GoalsPanel } from '../components/stats/GoalsPanel'
 import { SkillLevelsPanel } from '../components/stats/SkillLevelsPanel'
-import { GameMotion } from '../components/GameMotion'
 import { SKILL_LABELS } from '../lib/meta'
 
 type Range = '7' | '30'
@@ -189,7 +188,7 @@ export default function StatsPage() {
   const accuracy = s ? toPercentSeries(s.listeningAccuracy.map((p) => p.accuracy)) : []
 
   return (
-    <GameMotion>
+    <>
       <div data-testid="page-stats">
         <PageHeader
           icon={<BarChart3 />}
@@ -370,6 +369,6 @@ export default function StatsPage() {
           <ActivityFeed reloadKey={xpTick} />
         </Section>
       </div>
-    </GameMotion>
+    </>
   )
 }

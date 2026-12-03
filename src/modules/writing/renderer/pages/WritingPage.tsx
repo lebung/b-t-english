@@ -203,6 +203,7 @@ function Picker({ catalog }: { catalog: Query<WritingCatalog> }) {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={L('Search prompts…', 'Tìm đề bài…')}
+                  aria-label={L('Search writing prompts', 'Tìm đề bài viết')}
                 />
               </div>
             </div>

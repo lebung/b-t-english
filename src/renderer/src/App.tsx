@@ -1,4 +1,5 @@
 // Gốc ứng dụng: khởi tạo state, áp theme, cổng onboarding, dựng shell với route module
+import { MotionConfig } from 'framer-motion'
 import { Suspense, useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { MODULES_RENDERER } from '@modules/registry.renderer'
@@ -151,6 +152,8 @@ export function App() {
   const [error, setError] = useState<string | null>(null)
   const location = useLocation()
   const updateSettings = useApp((s) => s.updateSettings)
+  // Giảm chuyển động áp cho mọi hoạt ảnh framer-motion: theo cài đặt của app, không thì theo Windows
+  const reduceMotion = useApp((s) => s.settings?.reduceMotion ?? false)
   // Mở trang của chế độ khác thì đổi sidebar theo; chỉ khi đổi trang, không khi đổi chế độ
   const routeMode = modeOfPath(location.pathname)
   const settingsLoaded = useApp((s) => s.settings !== null)
@@ -196,37 +199,39 @@ export function App() {
   }
 
   return (
-    <ErrorBoundary>
-      <Shell bare={location.pathname.startsWith('/onboarding')}>
-        <DataRecoveryNotice />
-        {moduleBackgrounds.map(({ id, Background }) => (
-          <Background key={id} />
-        ))}
-        <Suspense
-          fallback={
-            <div className="flex h-64 items-center justify-center">
-              <Spinner className="size-7" />
-            </div>
-          }
-        >
-          <Routes key={dataEpoch}>
-            {moduleRoutes.map(({ path, Component, moduleId }) => (
-              <Route
-                key={`${moduleId}:${path}`}
-                path={path}
-                element={
-                  <ErrorBoundary key={path}>
-                    <Component />
-                  </ErrorBoundary>
-                }
-              />
-            ))}
-            <Route path="/settings/*" element={<SettingsPage />} />
-            <Route path="/library" element={<LibraryPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </Suspense>
-      </Shell>
-    </ErrorBoundary>
+    <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>
+      <ErrorBoundary>
+        <Shell bare={location.pathname.startsWith('/onboarding')}>
+          <DataRecoveryNotice />
+          {moduleBackgrounds.map(({ id, Background }) => (
+            <Background key={id} />
+          ))}
+          <Suspense
+            fallback={
+              <div className="flex h-64 items-center justify-center">
+                <Spinner className="size-7" />
+              </div>
+            }
+          >
+            <Routes key={dataEpoch}>
+              {moduleRoutes.map(({ path, Component, moduleId }) => (
+                <Route
+                  key={`${moduleId}:${path}`}
+                  path={path}
+                  element={
+                    <ErrorBoundary key={path}>
+                      <Component />
+                    </ErrorBoundary>
+                  }
+                />
+              ))}
+              <Route path="/settings/*" element={<SettingsPage />} />
+              <Route path="/library" element={<LibraryPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
+        </Shell>
+      </ErrorBoundary>
+    </MotionConfig>
   )
 }

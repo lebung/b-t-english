@@ -2,6 +2,23 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.40.0] – 2026-12-03
+
+### "Giảm chuyển động" có tác dụng trên mọi màn hình
+
+- **Cài đặt → Giảm chuyển động** giờ tắt hiệu ứng trượt, phóng to, xoay trên mọi trang (tổng quan, rạp phim, ngữ pháp, đọc, từ vựng…). Trước đây chỉ màn trò chơi và thống kê làm theo, các trang khác vẫn chạy hiệu ứng.
+- Khi chưa bật trong app, B&T English làm theo thiết lập **giảm hiệu ứng động của Windows**.
+
+### Trợ năng
+
+- Ô tìm kiếm ở **Thư viện bài đọc** và **Xưởng viết** có nhãn cho trình đọc màn hình. Trước đây chỉ có chữ gợi ý mờ.
+- Kiểm thử tự động giờ rà mọi màn hình: mọi nút, liên kết, ô nhập, công tắc đều phải có tên đọc được.
+
+### Kiểm thử và ảnh tài liệu
+
+- **Cửa sổ test E2E** giờ trong suốt hoàn toàn và bấm xuyên qua, thay cho cách đặt ngoài màn hình của bản 1.39.0. Cách cũ làm Windows tính sai cỡ trang (cỡ nhỏ nhất 1024×680 thành 1040×719), nên kiểm tra bố cục ở cỡ nhỏ không còn chính xác. Bước đổi cỡ cửa sổ giờ tự kiểm tra cỡ thật.
+- **Ảnh màn hình trong tài liệu** chỉ chụp khi màn hình đã đứng yên, không còn ảnh trống giữa hoạt ảnh vào trang. Bộ ảnh đã được chụp lại.
+
 ## [1.39.0] – 2026-12-03
 
 ### Kiểm thử tự động không còn bật cửa sổ lên màn hình

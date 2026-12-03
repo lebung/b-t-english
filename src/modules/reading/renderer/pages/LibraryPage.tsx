@@ -247,6 +247,7 @@ export default function LibraryPage() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={L('Search title or topic…', 'Tìm tiêu đề hoặc chủ đề…')}
+                  aria-label={L('Search the reading library', 'Tìm trong thư viện bài đọc')}
                 />
               </div>
             </div>
