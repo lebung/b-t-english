@@ -10,6 +10,11 @@
 - **Phản biện đáp án in trong nguồn không làm câu biến mất:** câu bị gắn cờ sau phản biện vẫn ở lại trong danh sách đang xem (ví dụ thẻ "Đã duyệt") để bạn đọc lập luận của AI; câu sẽ chuyển sang thẻ "Gắn cờ" ở lần tải lại sau.
 - **Kiểm thử tự động:** thêm bước E2E cho câu nhập không có đáp án – nhãn "Đáp án do AI giải", hỏi gia sư theo câu, phản biện được AI chấp nhận và tạo phiên bản 2.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.38.0.exe`    | 143 077 665 byte | `17fcaa57377020989ca3a1a37628c30648a262158ae1dc62635d08e62773588a` |
+| `BT-English-Portable-1.38.0.exe` | 126 166 883 byte | `ce9622e9c844b1bc96f47690cf7bc66af61001181b0f766d19ff24457069b615` |
+
 ## [1.36.0] – 2026-12-03
 
 ### Đọc sách: chuyển chương bằng phím và thẻ tra từ chuẩn hơn
