@@ -128,7 +128,7 @@ export class DataService {
   ) {}
 
   // Tạo bản sao lưu SQLite theo nhãn; nhãn 'auto' chỉ giữ 10 bản mới nhất
-  createBackup(label: 'manual' | 'auto' | 'pre-restore' = 'manual'): BackupInfo {
+  createBackup(label: 'manual' | 'auto' | 'pre-restore' | 'before-join' = 'manual'): BackupInfo {
     fs.mkdirSync(this.backupDir, { recursive: true })
     const base = `lingua-quest-${label}-${stamp(this.now())}`
     // Hai bản cùng một giây (bấm đúp, hoặc pre-restore ngay sau bản thủ công) lấy tên khác nhau
@@ -142,6 +142,7 @@ export class DataService {
       // Bỏ qua lỗi
     }
     if (label === 'auto') this.prune('auto', 10)
+    if (label === 'before-join') this.prune('before-join', 5)
     return this.info(file)
   }
 

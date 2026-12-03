@@ -6,7 +6,7 @@ import { runMigrations, runModuleMigrations, type Migration } from '../db/migrat
 import { AiGateway } from './ai/gateway'
 import { CloudBackupService } from './cloud/backup'
 import { CloudClient } from './cloud/client'
-import { SyncEngine } from './cloud/sync'
+import { SyncEngine, type JoinOutcome } from './cloud/sync'
 import { ContentRegistry } from './content/registry'
 import { DataService } from './data/dataService'
 import { LearnerService } from './learner/learner'
@@ -132,7 +132,7 @@ export async function createKernel(opts: CreateKernelOptions): Promise<Kernel> {
   // Tài khoản online, đồng bộ và sao lưu đám mây
   const cloud = new CloudClient({ keys, settings, fetchImpl: opts.fetchImpl, now, defaults: opts.cloudDefaults })
   // Gắn sau khi kernel tạo xong: kéo dữ liệu sync xong thì báo renderer làm mới
-  let onPulled: (what?: 'pull' | 'join') => void = () => undefined
+  let onPulled: (what?: 'pull' | 'join', join?: JoinOutcome) => void = () => undefined
   // Tạo sau mọi migration để trigger outbox cũng phủ bảng của module (coach_*)
   const sync = new SyncEngine({
     db,
@@ -143,7 +143,8 @@ export async function createKernel(opts: CreateKernelOptions): Promise<Kernel> {
     userData: opts.paths.userData,
     now,
     log,
-    onPulled: (what) => onPulled(what),
+    onPulled: (what, join) => onPulled(what, join),
+    backupLocal: () => data.createBackup('before-join').name,
   })
   const cloudBackups = new CloudBackupService({
     db,
@@ -177,7 +178,7 @@ export async function createKernel(opts: CreateKernelOptions): Promise<Kernel> {
     cloudBackups,
   }
   // Sau khi kéo dữ liệu đồng bộ thì đẩy data-changed cho renderer
-  onPulled = (what = 'pull') => kernel.push('data-changed', { module: 'sync', what })
+  onPulled = (what = 'pull', join) => kernel.push('data-changed', { module: 'sync', what, ...join })
   // Bot cần kernel hoàn chỉnh; chưa gọi mạng tới khi start() hoặc có thao tác cài đặt
   kernel.telegram = new TelegramService(kernel, { fetchImpl: opts.fetchImpl })
   return kernel

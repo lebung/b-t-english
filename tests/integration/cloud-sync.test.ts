@@ -19,10 +19,31 @@ const tick = (ms = 5) => new Promise((r) => setTimeout(r, ms))
 
 type App = Awaited<ReturnType<typeof makeApp>>
 
+// Đăng nhập một máy vào tài khoản theo email
+async function signIn(app: App, server: FakeCloud, email: string) {
+  await app.call('cloud:sendCode', { email })
+  await app.call('cloud:verifyCode', { email, code: server.code(email) })
+}
+
+// Sự kiện data-changed của đồng bộ mà renderer nhận được
+function joinEvents(k: Kernel) {
+  const events: { what: string; mode?: string; backup?: string | null }[] = []
+  k.push = ((event: string, payload: unknown) => {
+    if (event === 'data-changed') events.push(payload as { what: string })
+  }) as Kernel['push']
+  return events
+}
+
 // Một máy: kernel đăng nhập vào server giả, kèm hàm đồng bộ
 async function device(
   server: FakeCloud,
-  opts: { persistent?: boolean; dir?: string; now?: () => Date; beforeSignIn?: (k: Kernel) => void } = {},
+  opts: {
+    persistent?: boolean
+    dir?: string
+    now?: () => Date
+    email?: string
+    beforeSignIn?: (k: Kernel) => void
+  } = {},
 ) {
   const relaunched: number[] = []
   let app: App | null = null
@@ -39,11 +60,12 @@ async function device(
     },
   })
   if (!app.kernel.cloud.config()) app.kernel.cloud.configure(FAKE_URL, FAKE_ANON)
-  opts.beforeSignIn?.(app.kernel)
-  if (!app.kernel.cloud.isSignedIn()) {
-    await app.call('cloud:sendCode', { email: EMAIL })
-    await app.call('cloud:verifyCode', { email: EMAIL, code: server.code(EMAIL) })
+  if (opts.beforeSignIn) {
+    opts.beforeSignIn(app.kernel)
+    // Mốc đăng nhập phải sau phần học trước đó
+    await tick()
   }
+  if (!app.kernel.cloud.isSignedIn()) await signIn(app, server, opts.email ?? EMAIL)
   const a = app
   return {
     ...a,
@@ -343,52 +365,189 @@ describe('sync – two devices', () => {
     expect(server.userRows(server.userId(EMAIL)).filter((r) => r.tbl === 'coach_sessions')).toHaveLength(1)
   })
 
-  it("a PC that was used before signing in takes the account's data, and only adds what the account lacks", async () => {
+  it("a PC used before signing in switches to the account's progress and keeps a backup of what it had", async () => {
     const server = new FakeCloud()
-    // Máy văn phòng: dữ liệu thật của tài khoản
+    // Máy văn phòng: tiến độ thật của tài khoản
     const A = await device(server)
     A.k.learner.updateProfile({ displayName: 'Lan', dailyMinutes: 45, onboardingCompleted: true })
     A.k.learner.setSkillLevel({ skill: 'reading', cefr: 'B1', score: 62, source: 'self', estimated: true })
     save(A.k, 'resilient', 'kiên cường')
+    A.k.progress.record({ type: 'listening_done', module: 'listening', skill: 'listening', minutes: 12, score: 0.9 })
     await A.sync()
     await tick()
 
-    // Máy ở nhà: dùng riêng trước (đã onboarding, sửa MUỘN hơn máy văn phòng) rồi mới đăng nhập
+    // Máy ở nhà: học khi chưa có tài khoản (sửa muộn hơn máy văn phòng) rồi mới đăng nhập
     const B = await device(server, {
       beforeSignIn: (k) => {
         k.learner.updateProfile({ displayName: 'Old home name', dailyMinutes: 10, onboardingCompleted: true })
         k.learner.setSkillLevel({ skill: 'reading', cefr: 'A1', score: 10, source: 'self', estimated: true })
         save(k, 'resilient', 'bản cũ ở nhà')
         save(k, 'homeonly', 'chỉ có ở nhà')
+        k.progress.record({ type: 'reading_done', module: 'reading', skill: 'reading', minutes: 30 })
+        // Bảng chưa đồng bộ (bản nháp code, ISTQB, sách) không có trên tài khoản nên phải giữ nguyên
+        k.db.run("INSERT INTO code_drafts(slug, files, updated_at) VALUES ('hello', '[]', '2026-11-01T00:00:00.000Z')")
       },
     })
-    const pushed: string[] = []
-    B.k.push = ((event: string, payload: unknown) => {
-      if (event === 'data-changed') pushed.push((payload as { what: string }).what)
-    }) as Kernel['push']
+    const events = joinEvents(B.k)
     await B.sync()
 
-    // Tài khoản thắng ở máy nhà, server giữ bản của tài khoản cùng từ chỉ máy nhà có
+    // Máy nhà giờ giống hệt tài khoản: hồ sơ, kỹ năng, từ, nhật ký học, XP và thống kê ngày
     expect(B.k.learner.profile()).toMatchObject({ displayName: 'Lan', dailyMinutes: 45 })
     expect(B.k.learner.skillLevels().find((s) => s.skill === 'reading')).toMatchObject({ cefr: 'B1', score: 62 })
-    expect(words(B.k).map((w) => [w.word_key, w.meaning_vi])).toEqual([
-      ['homeonly', 'chỉ có ở nhà'],
-      ['resilient', 'kiên cường'],
-    ])
-    expect(pushed).toContain('join')
+    expect(words(B.k).map((w) => [w.word_key, w.meaning_vi])).toEqual([['resilient', 'kiên cường']])
+    expect(activities(B.k)).toEqual(activities(A.k))
+    expect(B.k.progress.totalXp()).toBe(A.k.progress.totalXp())
+    expect(dailyStats(B.k)).toEqual(dailyStats(A.k))
+    expect(B.k.sync.status().pending).toBe(0)
+    expect(B.k.db.value('SELECT slug FROM code_drafts')).toBe('hello')
+    expect(B.k.progress.quests().daily.length).toBeGreaterThan(0)
+
+    // Renderer được báo đã thay dữ liệu, kèm bản sao lưu còn đủ dữ liệu cũ của máy nhà
+    const join = events.find((e) => e.what === 'join')
+    expect(join).toMatchObject({ mode: 'replaced', backup: expect.stringContaining('before-join') })
+    const backup = B.k.data.listBackups().find((b) => b.name === join?.backup)
+    expect(backup).toBeTruthy()
+    expect((await B.k.data.validateBackup(backup!.file)).words).toBe(2)
+
+    // Dữ liệu cũ của máy nhà không lọt lên tài khoản
     const rows = server.userRows(server.userId(EMAIL))
+    expect(rows.some((r) => r.tbl === 'vocabulary' && r.row_key === 'homeonly')).toBe(false)
     expect(rows.find((r) => r.tbl === 'user_profile')?.data).toMatchObject({ display_name: 'Lan' })
     await A.sync()
-    expect(A.k.learner.profile()).toMatchObject({ displayName: 'Lan', dailyMinutes: 45 })
-    expect(words(A.k).map((w) => w.word_key)).toEqual(['homeonly', 'resilient'])
-    expect(words(A.k).find((w) => w.word_key === 'resilient')?.meaning_vi).toBe('kiên cường')
+    expect(words(A.k).map((w) => [w.word_key, w.meaning_vi])).toEqual([['resilient', 'kiên cường']])
+    expect(activities(A.k)).toEqual(activities(B.k))
 
+    // Sau đó đồng bộ hai chiều như thường
     await tick()
     B.k.learner.updateProfile({ dailyMinutes: 60 })
+    save(B.k, 'together', 'cùng nhau')
     await B.sync()
     await A.sync()
     expect(A.k.learner.profile().dailyMinutes).toBe(60)
-    expect(B.k.learner.profile().displayName).toBe('Lan')
+    expect(words(A.k).map((w) => w.word_key)).toEqual(['resilient', 'together'])
+  })
+
+  it("a new (empty) account takes this PC's progress instead of wiping it", async () => {
+    const server = new FakeCloud()
+    const B = await device(server, {
+      beforeSignIn: (k) => {
+        k.learner.updateProfile({ displayName: 'Lan', dailyMinutes: 20, onboardingCompleted: true })
+        save(k, 'homeonly', 'chỉ có ở nhà')
+        k.progress.record({ type: 'reading_done', module: 'reading', skill: 'reading', minutes: 15 })
+      },
+    })
+    const before = activities(B.k)
+    const events = joinEvents(B.k)
+    await B.sync()
+
+    expect(events.find((e) => e.what === 'join')).toMatchObject({ mode: 'uploaded', backup: null })
+    expect(words(B.k).map((w) => w.word_key)).toEqual(['homeonly'])
+    expect(activities(B.k)).toEqual(before)
+    expect(B.k.data.listBackups().some((b) => b.name.includes('before-join'))).toBe(false)
+    // Máy thứ hai nhận đủ tiến độ đó
+    const C = await device(server)
+    await C.sync()
+    expect(words(C.k).map((w) => w.word_key)).toEqual(['homeonly'])
+    expect(activities(C.k)).toEqual(before)
+    expect(C.k.learner.profile()).toMatchObject({ displayName: 'Lan', dailyMinutes: 20 })
+  })
+
+  it('progress made after signing in is kept even when the first sync failed', async () => {
+    const server = new FakeCloud()
+    const A = await device(server)
+    save(A.k, 'resilient', 'kiên cường')
+    await A.sync()
+    const B = await device(server, { beforeSignIn: (k) => void save(k, 'oldhome', 'trước khi đăng nhập') })
+    // Lần đồng bộ đầu lỗi mạng, người học vẫn học tiếp trên máy
+    server.down = true
+    await expect(B.sync()).rejects.toMatchObject({ ipc: { code: 'cloud_network' } })
+    save(B.k, 'aftersignin', 'sau khi đăng nhập')
+    B.k.progress.record({ type: 'speaking_done', module: 'speaking', skill: 'speaking', minutes: 9 })
+    const studied = activities(B.k).filter((a) => a.includes('speaking'))
+    expect(studied).toHaveLength(1)
+    server.down = false
+    await B.sync()
+
+    // Phần học trước khi đăng nhập được thay, phần sau khi đăng nhập ở lại và lên tài khoản
+    expect(words(B.k).map((w) => w.word_key)).toEqual(['aftersignin', 'resilient'])
+    expect(activities(B.k).filter((a) => a.includes('speaking'))).toEqual(studied)
+    await A.sync()
+    expect(words(A.k).map((w) => w.word_key)).toEqual(['aftersignin', 'resilient'])
+    expect(activities(A.k).filter((a) => a.includes('speaking'))).toEqual(studied)
+    expect(dailyStats(A.k)).toEqual(dailyStats(B.k))
+  })
+
+  it('closing the app before the first sync finished never uploads the pre-sign-in data', async () => {
+    const server = new FakeCloud()
+    const A = await device(server)
+    save(A.k, 'resilient')
+    await A.sync()
+    const B = await device(server, { beforeSignIn: (k) => void save(k, 'oldhome') })
+    server.down = true
+    await expect(B.sync()).rejects.toBeTruthy()
+    server.down = false
+    expect(B.k.sync.status().pending).toBeGreaterThan(0)
+    await B.k.sync.flushBeforeQuit(500)
+    const rows = server.userRows(server.userId(EMAIL))
+    expect(rows.some((r) => r.row_key === 'oldhome')).toBe(false)
+    await B.sync()
+    expect(words(B.k).map((w) => w.word_key)).toEqual(['resilient'])
+  })
+
+  it('joining pulls every account row even when the server returns short pages', async () => {
+    const server = new FakeCloud()
+    const A = await device(server)
+    const list = Array.from({ length: 23 }, (_, i) => `word${String(i).padStart(2, '0')}`)
+    for (const w of list) save(A.k, w)
+    await A.sync()
+    server.maxRows = 7
+    const B = await device(server, { beforeSignIn: (k) => void save(k, 'guest') })
+    await B.sync()
+    expect(words(B.k).map((w) => w.word_key)).toEqual(list)
+    save(A.k, 'later')
+    await A.sync()
+    await B.sync()
+    expect(words(B.k).map((w) => w.word_key)).toEqual(['later', ...list])
+  })
+
+  it('switching accounts on one PC shows only the signed-in account, and switching back restores it', async () => {
+    const server = new FakeCloud()
+    const OTHER = 'minh@example.com'
+    const P = await device(server)
+    save(P.k, 'mine', 'của tôi')
+    P.k.progress.record({ type: 'listening_done', module: 'listening', skill: 'listening', minutes: 11 })
+    await P.sync()
+    const mine = activities(P.k)
+    const mineStats = dailyStats(P.k)
+
+    // Máy khác học bằng tài khoản thứ hai
+    const Q = await device(server, { email: OTHER })
+    save(Q.k, 'other', 'của Minh')
+    Q.k.progress.record({ type: 'reading_done', module: 'reading', skill: 'reading', minutes: 25 })
+    await Q.sync()
+
+    await P.call('cloud:signOut')
+    await tick()
+    await signIn(P, server, OTHER)
+    await P.sync()
+    expect(words(P.k).map((w) => w.word_key)).toEqual(['other'])
+    expect(activities(P.k)).toEqual(activities(Q.k))
+
+    await P.call('cloud:signOut')
+    await tick()
+    await signIn(P, server, EMAIL)
+    await P.sync()
+    expect(words(P.k).map((w) => [w.word_key, w.meaning_vi])).toEqual([['mine', 'của tôi']])
+    expect(activities(P.k)).toEqual(mine)
+    expect(dailyStats(P.k)).toEqual(mineStats)
+    // Hai tài khoản không lẫn dữ liệu của nhau trên server
+    const keys = (email: string) =>
+      server
+        .userRows(server.userId(email))
+        .filter((r) => r.tbl === 'vocabulary')
+        .map((r) => r.row_key)
+    expect(keys(EMAIL)).toEqual(['mine'])
+    expect(keys(OTHER)).toEqual(['other'])
   })
 
   it('an interrupted first sync still lets the account win on the next try', async () => {

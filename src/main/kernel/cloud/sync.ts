@@ -73,7 +73,17 @@ export interface SyncEngineDeps {
   now: () => Date
   log: { info(m: string): void; warn(m: string): void }
   /** Gọi sau khi pull đổi dữ liệu; 'join' = lần đồng bộ đầu xong, tải lại màn hình. */
-  onPulled?: (what?: 'pull' | 'join') => void
+  onPulled?: (what?: 'pull' | 'join', join?: JoinOutcome) => void
+  /** Sao lưu CSDL máy này trước khi thay bằng dữ liệu tài khoản; trả tên file. */
+  backupLocal?: () => string | null
+}
+
+/** Kết quả lần đầu gắn máy với tài khoản. */
+export interface JoinOutcome {
+  /** replaced = tài khoản có tiến độ, máy lấy toàn bộ của tài khoản; uploaded = tài khoản trống, đưa tiến độ máy lên. */
+  mode: 'replaced' | 'uploaded'
+  /** Tên file sao lưu dữ liệu máy trước khi thay (nếu có). */
+  backup: string | null
 }
 
 type Row = Record<string, unknown>
@@ -259,8 +269,36 @@ export class SyncEngine {
     })
   }
 
+  // Mỗi tài khoản dùng một mã thiết bị riêng trên máy này (server không cho hai tài khoản chung mã)
+  private useDeviceFor(uid: string) {
+    // device_user: tài khoản đang giữ mã thiết bị hiện tại (máy cũ chưa có thì là user_id)
+    const prev = this.getState('device_user') ?? this.getState('user_id')
+    if (prev === uid) return
+    if (!prev) {
+      this.setState('device_user', uid)
+      return
+    }
+    let ids: Record<string, string> = {}
+    try {
+      ids = JSON.parse(this.getState('device_ids') ?? '{}') as Record<string, string>
+    } catch {
+      // Bỏ qua lỗi
+    }
+    ids[prev] = this.deviceId()
+    const next = ids[uid] ?? crypto.randomUUID()
+    ids[uid] = next
+    this.setState('device_ids', JSON.stringify(ids))
+    this.setState('device_user', uid)
+    if (next !== this.deviceId()) {
+      this.deps.settings.setFlag(CLOUD_FLAGS.deviceId, next)
+      this.delState('device_registered')
+      this.registeredThisRun = false
+    }
+  }
+
   // Lần đầu với tài khoản (hoặc tài khoản khác): xếp hàng mọi dòng cục bộ để đẩy lên
   private prepareForUser(uid: string) {
+    this.useDeviceFor(uid)
     if (this.getState('user_id') === uid && this.getState('active') === '1') return
     this.db.transaction(() => {
       // Giữ cờ đến khi pull đầu xong để join bị ngắt vẫn ưu tiên dữ liệu tài khoản
@@ -327,6 +365,10 @@ export class SyncEngine {
 
   // Ngay sau verifyCode: đăng ký thiết bị và tên hiển thị
   async onSignedIn(): Promise<void> {
+    // Mốc đăng nhập: phần học sau mốc này luôn được giữ khi máy lấy dữ liệu tài khoản
+    this.setState('signed_in_at', this.deps.now().toISOString())
+    const uid = this.cloud.userId()
+    if (uid) this.useDeviceFor(uid)
     await this.registerDevice()
     await this.upsertProfile()
   }
@@ -387,7 +429,7 @@ export class SyncEngine {
   }
 
   // Dựng các dòng cần đẩy từ outbox (trạng thái hiện tại của dòng, hoặc đánh dấu xoá)
-  buildPushRows(): { rows: SyncRowOut[]; maxId: number } {
+  buildPushRows(since = 0): { rows: SyncRowOut[]; maxId: number } {
     const maxId = Number(this.db.value('SELECT COALESCE(MAX(id), 0) FROM sync_outbox') ?? 0)
     if (!maxId) return { rows: [], maxId }
     const groups = this.db.all<{ tbl: string; local_id: string; nat_key: string | null; ts: string }>(
@@ -401,6 +443,7 @@ export class SyncEngine {
       out.set(`${r.tbl}\u0000${r.row_key}`, r)
     }
     for (const g of groups) {
+      if (since && time(g.ts) < since) continue
       const spec = SYNC_TABLE_MAP.get(g.tbl)
       if (!spec || !this.tableExists(spec.tbl)) continue
       // Postgres từ chối cả lô nếu một mốc sai, nên không parse được thì coi là rất cũ
@@ -457,8 +500,8 @@ export class SyncEngine {
     return rows.length
   }
 
-  // Kéo các dòng có seq > cursor theo trang rồi áp dụng
-  async pull(opts: { accountWins?: boolean } = {}): Promise<{ pulled: number; applied: number }> {
+  // Tải mọi dòng có seq > cursor; chỉ dừng ở trang rỗng vì server có thể trả ít hơn limit
+  private async download(): Promise<{ rows: SyncRowIn[]; cursor: number }> {
     let cursor = Number(this.getState('cursor') ?? 0)
     const rows: SyncRowIn[] = []
     for (;;) {
@@ -466,22 +509,29 @@ export class SyncEngine {
         `/rest/v1/sync_rows?select=*&seq=gt.${cursor}&order=seq&limit=${PULL_PAGE}`,
       )
       if (!Array.isArray(page) || !page.length) break
+      const next = Math.max(cursor, ...page.map((r) => Number(r.seq) || 0))
       rows.push(...page)
-      cursor = Math.max(cursor, ...page.map((r) => Number(r.seq) || 0))
-      if (page.length < PULL_PAGE) break
+      if (next <= cursor) break
+      cursor = next
     }
+    return { rows, cursor }
+  }
+
+  // Kéo các dòng mới rồi áp dụng
+  async pull(opts: { accountWins?: boolean } = {}): Promise<{ pulled: number; applied: number }> {
+    const { rows, cursor } = await this.download()
     if (!rows.length) return { pulled: 0, applied: 0 }
     const applied = this.apply(rows, cursor, opts)
     return { pulled: rows.length, applied }
   }
 
-  // Áp dụng dòng đã kéo trong một transaction, tắt trigger để không đẩy ngược
-  apply(rows: SyncRowIn[], cursor: number, opts: { accountWins?: boolean } = {}): number {
+  // Bản mới nhất của mỗi dòng; bỏ dòng do chính máy này đẩy (trừ khi thay toàn bộ)
+  private latestByTable(rows: SyncRowIn[], keepOwn = false): Map<string, SyncRowIn[]> {
     const dev = this.deviceId()
     const latest = new Map<string, SyncRowIn>()
     for (const r of rows) {
       if (!r || typeof r.tbl !== 'string' || typeof r.row_key !== 'string') continue
-      if (r.device_id && r.device_id === dev) continue
+      if (!keepOwn && r.device_id && r.device_id === dev) continue
       const k = `${r.tbl}\u0000${r.row_key}`
       const prev = latest.get(k)
       if (!prev || Number(prev.seq) < Number(r.seq)) latest.set(k, r)
@@ -492,22 +542,112 @@ export class SyncEngine {
       list.push(r)
       byTable.set(r.tbl, list)
     }
+    return byTable
+  }
+
+  // Áp dụng từng bảng theo thứ tự cha trước con; dòng lỗi được bỏ qua và ghi log
+  private applyTables(
+    byTable: Map<string, SyncRowIn[]>,
+    dates: Set<string>,
+    mode: { accountWins: boolean; replace: boolean },
+  ): { applied: number; skipped: number } {
+    let applied = 0
+    let skipped = 0
+    for (const spec of this.specs()) {
+      const own = `${this.deviceId()}:`
+      // Khi thay toàn bộ, dòng của chính máy này vào trước để giữ id cũ không bị dòng khác chiếm
+      const rank = (r: SyncRowIn) => (mode.replace && r.row_key.startsWith(own) ? 0 : 1)
+      const list = (byTable.get(spec.tbl) ?? []).sort((a, b) => rank(a) - rank(b) || Number(a.seq) - Number(b.seq))
+      for (const r of list) {
+        try {
+          if (this.db.transaction(() => this.applyOne(spec, r, dates, mode.accountWins, mode.replace))) applied++
+        } catch (err) {
+          skipped++
+          this.deps.log.warn(`sync: skipped ${spec.tbl}/${r.row_key}: ${err instanceof Error ? err.message : err}`)
+        }
+      }
+    }
+    return { applied, skipped }
+  }
+
+  // Tài khoản có tiến độ thật: có dòng học chưa xoá mang mốc thời gian thật (không phải placeholder)
+  private hasAccountProgress(rows: SyncRowIn[]): boolean {
+    return rows.some((r) => {
+      const spec = r && SYNC_TABLE_MAP.get(r.tbl)
+      return !!spec && spec.kind !== 'singleton' && !r.deleted && time(r.client_updated_at) > 0
+    })
+  }
+
+  // Máy có dữ liệu học không (để biết có cần sao lưu trước khi thay)
+  private hasLocalProgress(): boolean {
+    return this.specs().some((s) => s.kind !== 'singleton' && !!this.db.value(`SELECT 1 FROM ${s.tbl} LIMIT 1`))
+  }
+
+  // Ngày có thống kê ở máy, để xoá thống kê cũ sau khi thay dữ liệu
+  private localDates(): string[] {
+    const out: string[] = []
+    for (const tbl of ['activity_log', 'xp_events', 'daily_stats'])
+      if (this.tableExists(tbl))
+        out.push(...this.db.all<{ d: string }>(`SELECT DISTINCT date AS d FROM ${tbl}`).map((r) => r.d))
+    return out
+  }
+
+  // Dòng máy đổi sau khi đăng nhập và mới hơn bản của tài khoản: giữ lại khi thay dữ liệu
+  private keptAfterSignIn(accountRows: SyncRowIn[]): Map<string, SyncRowIn[]> {
+    const since = time(this.getState('signed_in_at'))
+    if (!since) return new Map()
+    const accountTs = new Map<string, number>()
+    for (const r of accountRows) {
+      if (!r || typeof r.tbl !== 'string' || typeof r.row_key !== 'string') continue
+      const k = `${r.tbl}\u0000${r.row_key}`
+      accountTs.set(k, Math.max(accountTs.get(k) ?? 0, time(r.client_updated_at)))
+    }
+    const fresh = this.buildPushRows(since)
+      .rows.filter((r) => time(r.client_updated_at) >= (accountTs.get(`${r.tbl}\u0000${r.row_key}`) ?? 0))
+      .map((r, i): SyncRowIn => ({ ...r, seq: i + 1, device_id: null }))
+    return this.latestByTable(fresh, true)
+  }
+
+  // Thay toàn bộ dữ liệu học đồng bộ của máy bằng dữ liệu tài khoản, trong một transaction
+  private replaceWithAccount(rows: SyncRowIn[], cursor: number): number {
+    const byTable = this.latestByTable(rows, true)
+    const dates = new Set<string>(this.localDates())
+    let result = { applied: 0, skipped: 0 }
+    const kept = this.keptAfterSignIn(rows)
+    this.db.transaction(() => {
+      this.setState('suppress', '1')
+      try {
+        this.db.run('DELETE FROM sync_outbox')
+        this.db.run('DELETE FROM sync_map')
+        // Hồ sơ giữ lại để placeholder của tài khoản không xoá tên và mục tiêu đang có
+        for (const s of [...this.specs()].reverse()) if (s.kind !== 'singleton') this.db.run(`DELETE FROM ${s.tbl}`)
+        for (const tbl of ['daily_stats', 'achievements', 'quests'])
+          if (this.tableExists(tbl)) this.db.run(`DELETE FROM ${tbl}`)
+        result = this.applyTables(byTable, dates, { accountWins: true, replace: true })
+      } finally {
+        this.delState('suppress')
+      }
+      // Ghi lại phần học sau khi đăng nhập với trigger bật để lần đẩy kế tiếp đưa lên tài khoản
+      const again = this.applyTables(kept, dates, { accountWins: false, replace: true })
+      result.skipped += again.skipped
+      this.setState('cursor', cursor)
+      this.delState('joining')
+    })
+    this.deps.progress.recomputeDerived(dates)
+    if (result.skipped) this.deps.log.warn(`sync: join skipped ${result.skipped} account rows`)
+    return result.applied
+  }
+
+  // Áp dụng dòng đã kéo trong một transaction, tắt trigger để không đẩy ngược
+  apply(rows: SyncRowIn[], cursor: number, opts: { accountWins?: boolean } = {}): number {
+    const byTable = this.latestByTable(rows)
     const dates = new Set<string>()
     let applied = 0
     this.db.transaction(() => {
       // Tắt trigger outbox trong lúc áp dụng
       this.setState('suppress', '1')
       try {
-        for (const spec of this.specs()) {
-          const list = (byTable.get(spec.tbl) ?? []).sort((a, b) => Number(a.seq) - Number(b.seq))
-          for (const r of list) {
-            try {
-              if (this.db.transaction(() => this.applyOne(spec, r, dates, !!opts.accountWins))) applied++
-            } catch (err) {
-              this.deps.log.warn(`sync: skipped ${spec.tbl}/${r.row_key}: ${err instanceof Error ? err.message : err}`)
-            }
-          }
-        }
+        applied = this.applyTables(byTable, dates, { accountWins: !!opts.accountWins, replace: false }).applied
       } finally {
         this.delState('suppress')
       }
@@ -584,8 +724,16 @@ export class SyncEngine {
   }
 
   // Áp dụng một dòng từ server; trả true nếu dữ liệu cục bộ đã đổi
-  private applyOne(spec: SyncTableSpec, r: SyncRowIn, dates: Set<string>, accountWins: boolean): boolean {
+  private applyOne(
+    spec: SyncTableSpec,
+    r: SyncRowIn,
+    dates: Set<string>,
+    accountWins: boolean,
+    replace = false,
+  ): boolean {
     const data = r.data && typeof r.data === 'object' ? r.data : {}
+    // Hồ sơ placeholder của tài khoản (máy mới cài) không đè hồ sơ đang có
+    if (replace && spec.kind === 'singleton' && time(r.client_updated_at) <= 0) return false
     if (spec.kind !== 'device') {
       const key = spec.kind === 'singleton' ? 'singleton' : r.row_key
       if (this.localWins(spec, key, null, r.client_updated_at, accountWins)) return false
@@ -616,6 +764,8 @@ export class SyncEngine {
     const v = this.values(spec, data)
     if (!v) return false
     if (exists) this.dateOf(spec, local, dates)
+    // Khi thay toàn bộ, dòng mang khoá của chính máy này giữ đúng id cũ để tham chiếu khớp
+    if (replace && !exists && spec.autoId && r.row_key.startsWith(own)) v[spec.pk] = toParam(local)
     const id = this.write(spec, v, exists ? local : null)
     this.db.run('INSERT OR REPLACE INTO sync_map(tbl, row_key, local_id) VALUES (?, ?, ?)', [
       spec.tbl,
@@ -645,15 +795,28 @@ export class SyncEngine {
       let pushed: number
       let pulled: number
       let applied: number
-      // Join: lấy dữ liệu tài khoản trước, sau đó mới đẩy phần chỉ máy này có
+      // Join: tải hết dữ liệu tài khoản trước khi ghi gì; tài khoản có tiến độ thì thay toàn bộ dữ liệu máy
       if (this.getState('joining') === '1') {
-        ;({ pulled, applied } = await this.pull({ accountWins: true }))
-        this.delState('joining')
-        pushed = await this.push()
+        const { rows, cursor } = await this.download()
+        pulled = rows.length
+        let outcome: JoinOutcome
+        if (this.hasAccountProgress(rows)) {
+          const backup = this.hasLocalProgress() ? (this.deps.backupLocal?.() ?? null) : null
+          applied = this.replaceWithAccount(rows, cursor)
+          pushed = await this.push()
+          outcome = { mode: 'replaced', backup }
+        } else {
+          applied = rows.length ? this.apply(rows, cursor, { accountWins: true }) : 0
+          this.delState('joining')
+          pushed = await this.push()
+          outcome = { mode: 'uploaded', backup: null }
+        }
         // Bot server chào theo tên tài khoản, không phải tên cũ của máy này
         await this.upsertProfile().catch((err: unknown) => this.deps.log.warn(`profile upsert failed: ${String(err)}`))
-        this.deps.log.info(`sync: joined the account (pulled ${pulled}, applied ${applied}, uploaded ${pushed})`)
-        this.deps.onPulled?.('join')
+        this.deps.log.info(
+          `sync: joined the account (${outcome.mode}; pulled ${pulled}, applied ${applied}, uploaded ${pushed})`,
+        )
+        this.deps.onPulled?.('join', outcome)
       } else {
         pushed = await this.push()
         ;({ pulled, applied } = await this.pull())
@@ -678,6 +841,8 @@ export class SyncEngine {
   async flushBeforeQuit(timeoutMs = 4000): Promise<void> {
     try {
       if (!this.cloud.isSignedIn() || !this.settings().autoSync || !this.pendingCount()) return
+      // Chưa join xong thì không đẩy gì, kẻo dữ liệu máy lẫn vào tài khoản
+      if (this.getState('joining') === '1') return
     } catch {
       return
     }

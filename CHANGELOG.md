@@ -2,6 +2,24 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.32.0] – 2026-12-03
+
+### Đăng nhập: lấy đúng tiến độ của tài khoản, không mất phần đang học
+
+- **Tài khoản đã có tiến độ học:** khi đăng nhập trên máy đã học trước đó mà chưa có tài khoản, máy dùng toàn bộ dữ liệu của tài khoản. Dữ liệu học trên máy không bị gộp vào tài khoản nữa. Phần được thay gồm:
+  - hồ sơ, trình độ kỹ năng;
+  - từ vựng và lịch ôn;
+  - bài học, nhật ký học, XP, thống kê ngày và thành tích.
+- **Không mất gì:**
+  - Trước khi thay, app tự sao lưu dữ liệu máy (Cài đặt → Dữ liệu & sao lưu, tên `before-join`, giữ 5 bản gần nhất). Thông báo sau khi đăng nhập có nút mở thẳng tới bản sao lưu.
+  - Phần học **sau khi** đăng nhập luôn được giữ và đưa lên tài khoản, kể cả khi lần đồng bộ đầu bị lỗi mạng.
+  - Đóng app khi chưa đồng bộ xong lần đầu không đẩy dữ liệu cũ của máy lên tài khoản.
+- **Tài khoản mới (trống):** nhận toàn bộ tiến độ đang có trên máy, như trước.
+- **Đổi tài khoản trên cùng một máy:** đăng xuất rồi đăng nhập tài khoản khác giờ đồng bộ được (trước đây máy chủ từ chối vì mã thiết bị thuộc tài khoản cũ). Máy chỉ hiện dữ liệu của tài khoản đang đăng nhập; quay lại tài khoản cũ thì lấy lại đúng dữ liệu của tài khoản đó.
+- **Tải dữ liệu tài khoản không sót dòng:** app tải tiếp cho tới khi máy chủ hết dữ liệu, kể cả khi máy chủ trả mỗi lần ít dòng hơn mức yêu cầu.
+- **Chưa đồng bộ lên tài khoản (giữ nguyên trên máy):** tiến độ ISTQB, sách đã nhập và bản nháp code.
+- Kiểm thử mới cho từng trường hợp: tài khoản có tiến độ, tài khoản trống, học tiếp khi lần đồng bộ đầu lỗi, đóng app giữa chừng, máy chủ trả trang ngắn, đổi qua lại hai tài khoản.
+
 ## [1.31.1] – 2026-12-03
 
 ### Công tắc bật/tắt không còn bị bóp

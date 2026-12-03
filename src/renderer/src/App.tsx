@@ -49,6 +49,8 @@ function usePushEvents() {
   const pushReward = useApp((s) => s.pushReward)
   const refreshGame = useApp((s) => s.refreshGame)
   const reloadData = useApp((s) => s.reloadData)
+  const toast = useApp((s) => s.toast)
+  const L = useL()
   // Đăng ký các sự kiện push từ main
   useEffect(() => {
     if (!window.lq) return
@@ -59,15 +61,34 @@ function usePushEvents() {
     const offNav = window.lq.on('navigate', (route) => typeof route === 'string' && navigate(route))
     // Dữ liệu kéo từ tài khoản: vào tài khoản thì tải lại trang, kéo nền chỉ làm mới hồ sơ và tiến độ
     const offData = window.lq.on('data-changed', (p) => {
-      const ev = p as { module?: string; what?: string } | null
-      if (ev?.module === 'sync') void reloadData(ev.what === 'join')
+      const ev = p as { module?: string; what?: string; mode?: string; backup?: string | null } | null
+      if (ev?.module !== 'sync') return
+      void reloadData(ev.what === 'join')
+      // Lần đầu vào tài khoản: báo đã lấy dữ liệu tài khoản và nơi giữ bản sao dữ liệu cũ của máy
+      if (ev.what === 'join' && ev.mode === 'replaced')
+        toast({
+          kind: 'success',
+          title: L("Loaded your account's progress", 'Đã tải tiến độ học của tài khoản'),
+          body: ev.backup
+            ? L(
+                'What you studied on this PC before signing in was saved as a backup (Data & backup).',
+                'Dữ liệu học trên máy trước khi đăng nhập đã được sao lưu (Dữ liệu & sao lưu).',
+              )
+            : undefined,
+          action: ev.backup ? { label: L('View backups', 'Xem bản sao lưu'), route: '/settings/data' } : undefined,
+        })
+      else if (ev.what === 'join' && ev.mode === 'uploaded')
+        toast({
+          kind: 'success',
+          title: L('Your progress is now in your account', 'Đã đưa tiến độ học lên tài khoản'),
+        })
     })
     return () => {
       offReward()
       offNav()
       offData()
     }
-  }, [navigate, pushReward, refreshGame, reloadData])
+  }, [navigate, pushReward, refreshGame, reloadData, toast, L])
 }
 
 // Hiện một lần sau khi khởi động nếu file dữ liệu hỏng và đã phục hồi (B26)

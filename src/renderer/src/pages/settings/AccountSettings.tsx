@@ -271,6 +271,12 @@ function SignInCard({ status, onChange }: { status: CloudStatusView; onChange: (
           'Bạn sẽ nhận một mã 6 số qua email, không cần mật khẩu. Dùng cùng email này để đăng nhập trên app điện thoại.',
         )}
       </p>
+      <p className="mt-1 text-sm text-muted" data-testid="account-join-note">
+        {L(
+          "If the account already has progress, this PC switches to the account's data; what you studied here is backed up first. A new account takes this PC's progress.",
+          'Nếu tài khoản đã có tiến độ học, máy này sẽ dùng dữ liệu của tài khoản; dữ liệu đang học trên máy được sao lưu trước. Tài khoản mới sẽ nhận tiến độ của máy này.',
+        )}
+      </p>
       <div className="mt-4 space-y-3">
         <div className="flex flex-wrap items-end gap-2">
           <div className="min-w-60 flex-1">
@@ -326,7 +332,7 @@ function SignInCard({ status, onChange }: { status: CloudStatusView; onChange: (
                   onChange(next)
                   setCode('')
                   toast({ kind: 'success', title: L('Signed in', 'Đã đăng nhập') })
-                  // Lần đồng bộ đầu tải dữ liệu máy này lên và kéo dữ liệu từ máy khác
+                  // Lần đồng bộ đầu: tài khoản có tiến độ thì lấy toàn bộ, tài khoản trống thì nhận dữ liệu máy
                   void api('sync:now').catch(() => undefined)
                 })
               }

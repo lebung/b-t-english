@@ -181,7 +181,10 @@ Desktop, bot trên server và PWA cùng đọc/ghi bảng `sync_rows`. Mã ngu�
 
 **Cách desktop đồng bộ:**
 
-- **Ghi nhận thay đổi:** trigger SQLite (migration v5, kèm trigger lúc chạy cho bảng `coach_*`) ghi vào `sync_outbox`. Trigger chỉ bật sau lần đồng bộ đầu tiên. Lần đầu (hoặc khi đổi tài khoản), toàn bộ dữ liệu được đưa lên, với `client_updated_at` lấy từ `updated_at`/`created_at` của dòng. Hồ sơ chưa xong onboarding dùng mốc 1970, nên máy mới cài không đè hồ sơ thật.
+- **Ghi nhận thay đổi:** trigger SQLite (migration v5, kèm trigger lúc chạy cho bảng `coach_*`) ghi vào `sync_outbox`. Trigger chỉ bật sau lần đồng bộ đầu tiên. Lần đầu gắn máy với một tài khoản (hoặc khi đổi tài khoản), app tải hết dữ liệu tài khoản trước khi ghi gì:
+  - **Tài khoản đã có tiến độ học:** sao lưu CSDL máy (`backups/lingua-quest-before-join-*.sqlite`, giữ 5 bản), xoá dữ liệu học đã đồng bộ của máy rồi lấy toàn bộ của tài khoản trong một transaction. Dữ liệu máy học trước khi đăng nhập không được đưa lên. Phần học sau mốc đăng nhập (`signed_in_at`), ví dụ khi lần đồng bộ đầu lỗi mạng, vẫn được giữ và đẩy lên. Bảng chưa đồng bộ (ISTQB, sách đã nhập, bản nháp code) giữ nguyên.
+  - **Tài khoản trống:** toàn bộ dữ liệu máy được đưa lên, với `client_updated_at` lấy từ `updated_at`/`created_at` của dòng.
+  - Đóng app khi chưa join xong không đẩy gì. Hồ sơ chưa xong onboarding dùng mốc 1970, nên máy mới cài không đè hồ sơ thật. Mỗi tài khoản dùng một mã thiết bị riêng trên cùng máy.
 - **Đẩy lên:** RPC `sync_push(rows, device)`, mỗi lượt tối đa 500 dòng. Máy phải được đăng ký trong `devices` trước (khóa ngoại `device_id`).
 - **Kéo về:** `GET /rest/v1/sync_rows?select=*&seq=gt.<cursor>&order=seq&limit=1000`, lặp theo trang.
 - **Áp dữ liệu:**

@@ -71,6 +71,8 @@ export class FakeCloud {
   seq = 0
   down = false
   rateLimitOtp = false
+  /** Giới hạn số dòng mỗi lần GET như db-max-rows của PostgREST. */
+  maxRows = Infinity
   expiresIn = 3600
   private n = 0
   private clock = Date.parse('2026-11-05T08:00:00.000Z')
@@ -221,7 +223,7 @@ export class FakeCloud {
     }
     if (p === '/rest/v1/sync_rows' && method === 'GET') {
       const gt = Number((url.searchParams.get('seq') ?? 'gt.0').replace(/^gt\./, ''))
-      const limit = Number(url.searchParams.get('limit') ?? 1000)
+      const limit = Math.min(Number(url.searchParams.get('limit') ?? 1000), this.maxRows)
       return json(
         this.userRows(uid)
           .filter((r) => r.seq > gt)
