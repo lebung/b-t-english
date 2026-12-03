@@ -944,14 +944,22 @@ describe('sync – ISTQB progress', () => {
     await studyIstqb(A.k, 'office')
     await A.sync()
     // Máy nhà học ISTQB khi chưa có tài khoản rồi mới đăng nhập
-    const B = await device(server, { beforeSignIn: (k) => studyIstqb(k, 'guest') })
+    // Nhãn không trùng chữ nào trong ngân hàng câu (có câu nhắc "guests"), để bài thi của máy A không làm test báo nhầm
+    const guest = 'guestpc-x7q'
+    let guestAttempt = ''
+    const B = await device(server, {
+      beforeSignIn: async (k) => {
+        guestAttempt = await studyIstqb(k, guest)
+      },
+    })
     expect(istqb(B.k).tutor).toHaveLength(1)
     const events = joinEvents(B.k)
     await B.sync()
 
     expect(events.find((e) => e.what === 'join')).toMatchObject({ mode: 'replaced' })
     expect(istqb(B.k)).toEqual(istqb(A.k))
-    expect(server.userRows(server.userId(EMAIL)).some((r) => JSON.stringify(r.data).includes('guest'))).toBe(false)
+    const onServer = server.userRows(server.userId(EMAIL)).map((r) => JSON.stringify(r))
+    expect(onServer.some((r) => r.includes(guest) || r.includes(guestAttempt))).toBe(false)
     // Trigger chỉ-thêm và khoá bài đã nộp vẫn còn sau khi thay dữ liệu
     expect(() => B.k.db.run('DELETE FROM istqb_reports')).toThrow(/append-only/)
     expect(() => B.k.db.run('DELETE FROM istqb_term_answers')).toThrow(/append-only/)
