@@ -1,5 +1,4 @@
-// One full mock test: the four sections in exam order, each taken with the same run id so the overall band is
-// computed once all four are done. A run can be paused between sections and restarted from scratch.
+// Một đề thi thử đủ: bốn phần theo thứ tự, cùng id lượt; có thể tạm dừng hoặc làm lại
 import { ArrowLeft, CheckCircle2, Play, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -9,6 +8,7 @@ import { useApi } from '@/lib/api'
 import type { IeltsSkill } from '../../contract'
 import { bandTone, currentRunId, fmtBand, newRunId, SKILL_META, SKILLS } from '../lib'
 
+// Trang một đề thi thử
 export default function MockPage() {
   const { n: rawN = '1' } = useParams()
   const n = Number(rawN)

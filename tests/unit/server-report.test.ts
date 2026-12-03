@@ -1,5 +1,4 @@
-// Reports and learner context from fixture sync rows: habit statistics in the learner's time zone, deltas, offline
-// advice, validated/sanitised AI advice with fallback, /today and the tutor context block.
+// Báo cáo và ngữ cảnh người học từ hàng đồng bộ mẫu: thống kê thói quen theo múi giờ, lời khuyên AI đã kiểm
 import { describe, expect, it } from 'vitest'
 import { buildReport } from '../../supabase/functions/_shared/bot'
 import {
@@ -22,6 +21,7 @@ import {
 import { FakeAi, learnerFixture, TZ, USER } from '../helpers/fakeEdge'
 
 const NOW = new Date('2026-11-05T03:00:00.000Z')
+// Dữ liệu người học dựng từ hàng đồng bộ mẫu
 const data = () => buildLearner(learnerFixture(USER) as unknown as SyncRow[], TZ)
 
 describe('server habit statistics from synced rows', () => {
@@ -36,7 +36,7 @@ describe('server habit statistics from synced rows', () => {
       elapsedDays: 4,
     })
     expect(s.label.vi).toBe('Tuần 45 · 02/11–08/11')
-    // 13:00Z = 20:00 in Vietnam
+    // 13:00Z = 20:00 ở Việt Nam
     expect(s.preferredHours).toEqual([20])
     expect(s.hourHistogram[20]).toBe(47)
     expect(s.deltas?.studyMinutes).toMatchObject({ previous: 40, current: 47, change: 7 })

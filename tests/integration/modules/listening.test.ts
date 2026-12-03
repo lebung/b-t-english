@@ -8,6 +8,7 @@ import type {
 import type { GameState, Quest } from '../../../src/shared/types'
 import { makeApp } from '../../helpers/kernel'
 
+// Bắt lỗi IPC bị từ chối và trả về mã cùng thông báo
 async function failure(p: Promise<unknown>): Promise<{ code: string; message: string }> {
   try {
     await p

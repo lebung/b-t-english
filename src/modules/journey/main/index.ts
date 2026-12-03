@@ -1,4 +1,4 @@
-// Main-process side of the journey module: registers IPC handlers on the kernel router.
+// Phía main của module journey: đăng ký handler IPC
 import type { Kernel } from '../../../main/kernel'
 import type { IpcRouter } from '../../../main/ipc/router'
 import type { ModuleMain } from '../../types.main'
@@ -8,6 +8,7 @@ import { PlanService } from './plan'
 import { RoadmapService } from './roadmap'
 import { VoaService } from '../../voa/main'
 
+// Tạo các dịch vụ của module
 export function createJourneyServices(kernel: Kernel) {
   const assessment = new AssessmentService(kernel)
   const roadmap = new RoadmapService(kernel)
@@ -16,13 +17,14 @@ export function createJourneyServices(kernel: Kernel) {
   return { assessment, roadmap, plan, course }
 }
 
+// Module main của journey
 export const journeyMain: ModuleMain = {
   id: 'journey',
+  // Đăng ký các kênh IPC
   register(router: IpcRouter, kernel: Kernel) {
     const { assessment, roadmap, plan, course } = createJourneyServices(kernel)
     const changed = (what: string) => kernel.push('data-changed', { module: 'journey', what })
 
-    // dashboard & plan
     router.handle('journey:dashboard', () => {
       const last = assessment.latest()
       return plan.dashboard(last ? { id: last.id, completedAt: last.completedAt, overall: last.overall } : null)
@@ -30,7 +32,6 @@ export const journeyMain: ModuleMain = {
     router.handle('journey:today', () => plan.todayPlan())
     router.handle('journey:planStatus', ({ id, status }) => plan.setStatus(id, status))
 
-    // assessment
     router.handle('journey:assessmentStart', (input) => assessment.start(input?.resume ?? true))
     router.handle('journey:assessmentState', ({ id }) => assessment.session(id))
     router.handle('journey:assessmentAnswer', ({ id, itemId, choice }) => assessment.answer(id, itemId, choice))
@@ -51,13 +52,11 @@ export const journeyMain: ModuleMain = {
       return res
     })
 
-    // roadmap
     router.handle('journey:roadmap', () => roadmap.get())
     router.handle('journey:roadmapGenerate', (input) => roadmap.generate(input?.useAi ?? true))
     router.handle('journey:roadmapWeek', ({ weekId, status }) => roadmap.setWeekStatus(weekId, status))
     router.handle('journey:roadmapNotes', ({ notes }) => roadmap.setNotes(notes))
 
-    // course
     router.handle('journey:course', () => course.overview())
     router.handle('journey:courseLesson', ({ id }) => course.lesson(id))
     router.handle('journey:courseComplete', ({ id, completed }) => course.complete(id, completed))

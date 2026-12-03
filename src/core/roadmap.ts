@@ -1,5 +1,4 @@
-// Offline (rule-based) roadmap, progress projection and daily plan builder.
-// The AI roadmap uses the same output shape; this module is the always-available fallback.
+// Lộ trình ngoại tuyến theo luật, dự báo tiến độ và kế hoạch hằng ngày
 import type { Cefr } from '@shared/content'
 import type { ModuleId, RoadmapSummary, RoadmapWeek, Skill } from '@shared/types'
 import { SKILLS } from '@shared/types'
@@ -23,6 +22,7 @@ export interface RoadmapInput {
   studyDaysPerWeek?: number
 }
 
+// Các kỹ năng yếu nhất (theo bậc rồi điểm), dùng chọn kỹ năng ưu tiên
 export function weakestSkills(skills: SkillSnapshot[], n = 2): Skill[] {
   return [...skills]
     .sort((a, b) => cefrIndex(a.cefr) * 100 + a.score - (cefrIndex(b.cefr) * 100 + b.score))
@@ -30,6 +30,7 @@ export function weakestSkills(skills: SkillSnapshot[], n = 2): Skill[] {
     .map((s) => s.skill)
 }
 
+// Dự báo tiến độ: số giờ cần, số tuần và mốc tuần cho từng bậc tới mục tiêu
 export function projectProgress(input: {
   current: Cefr
   currentScore: number
@@ -41,15 +42,15 @@ export function projectProgress(input: {
   const hoursPerWeek = Math.max(0.5, (input.dailyMinutes * days) / 60)
   const ci = cefrIndex(input.current)
   const ti = cefrIndex(input.target)
-  // Hours already "banked" inside the current level.
   const levelStart = ci === 0 ? 0 : CUMULATIVE_HOURS[cefrAt(ci - 1)]
+  // Số giờ đã "tích lũy" trong bậc hiện tại
   const levelSpan = CUMULATIVE_HOURS[input.current] - levelStart
   const done = levelStart + (levelSpan * Math.min(100, Math.max(0, input.currentScore))) / 100
   if (ti <= ci) return { hoursNeeded: 0, estimatedWeeks: 0, milestones: [] }
   const milestones: { cefr: Cefr; week: number }[] = []
   for (let i = ci + 1; i <= ti; i++) {
     const lvl = cefrAt(i)
-    // Reaching level i means completing the hours of level i-1 → i.
+    // Đạt bậc i nghĩa là hoàn thành số giờ của bậc i-1 -> i
     const hours = CUMULATIVE_HOURS[cefrAt(i - 1)] - done
     milestones.push({ cefr: lvl, week: Math.max(1, Math.ceil(Math.max(0, hours) / hoursPerWeek)) })
   }
@@ -57,6 +58,7 @@ export function projectProgress(input: {
   return { hoursNeeded, estimatedWeeks: Math.max(1, Math.ceil(hoursNeeded / hoursPerWeek)), milestones }
 }
 
+// Nhãn hiển thị cho các chủ đề sở thích
 const THEME_LABELS: Record<string, string> = {
   travel: 'Travel & adventure',
   technology: 'Technology & gadgets',
@@ -72,6 +74,7 @@ const THEME_LABELS: Record<string, string> = {
   daily: 'Everyday life',
 }
 
+// Lộ trình ngoại tuyến theo luật, cùng dạng đầu ra với lộ trình AI (dự phòng luôn có sẵn)
 export function buildOfflineRoadmap(input: RoadmapInput): {
   summary: RoadmapSummary
   weeks: Omit<RoadmapWeek, 'id'>[]
@@ -86,7 +89,7 @@ export function buildOfflineRoadmap(input: RoadmapInput): {
     dailyMinutes: input.dailyMinutes,
     studyDaysPerWeek: input.studyDaysPerWeek,
   })
-  // Fill missing skills at the overall level so there are always three priorities to rotate through.
+  // Thiếu kỹ năng nào thì điền theo bậc tổng để luôn có ba ưu tiên xoay vòng
   const known = new Set(input.skills.map((s) => s.skill))
   const allSkills = [
     ...input.skills,
@@ -96,6 +99,7 @@ export function buildOfflineRoadmap(input: RoadmapInput): {
   const themes = (input.interests.length ? input.interests : ['daily', 'travel', 'movies']).map(
     (i) => THEME_LABELS[i] ?? i,
   )
+  // 12 tuần, mỗi tuần xoay chủ đề, kỹ năng trọng tâm và một chủ điểm ngữ pháp
   const weeks: Omit<RoadmapWeek, 'id'>[] = []
   const grammarPool = [...input.grammarTopics].sort((a, b) => cefrIndex(a.cefr) - cefrIndex(b.cefr))
   const startGrammar = Math.max(
@@ -118,6 +122,7 @@ export function buildOfflineRoadmap(input: RoadmapInput): {
     ]
     weeks.push({ weekIndex: w + 1, theme, focusSkills: focus, objectives, status: w === 0 ? 'current' : 'upcoming' })
   }
+  // Thói quen mỗi ngày chia theo tỷ lệ phút học
   const minutes = input.dailyMinutes
   const routine: RoadmapSummary['dailyRoutine'] = [
     { skill: 'review', minutes: Math.max(5, Math.round(minutes * 0.2)), activity: 'Flashcard review (FSRS)' },
@@ -129,6 +134,7 @@ export function buildOfflineRoadmap(input: RoadmapInput): {
       activity: 'Cinema Mode scene or AI tutor chat',
     },
   ]
+  // Tóm tắt mục tiêu ngắn/dài hạn, mốc và dự báo
   const target = input.targetCefr
   return {
     summary: {
@@ -159,6 +165,7 @@ export function buildOfflineRoadmap(input: RoadmapInput): {
   }
 }
 
+// Kỹ năng nào dẫn tới module nào
 export const SKILL_MODULE: Record<Skill, ModuleId> = {
   vocabulary: 'vocabulary',
   grammar: 'grammar',
@@ -184,7 +191,7 @@ export interface PlannedLesson {
   estimatedMinutes: number
 }
 
-/** Pick concrete content for today: review first, then focus skills, then something fun. */
+// Chọn nội dung cụ thể cho hôm nay: ôn từ trước, rồi kỹ năng trọng tâm, rồi thứ vui
 export function buildDailyPlan(input: {
   dateKey: string
   dailyMinutes: number
@@ -194,9 +201,11 @@ export function buildDailyPlan(input: {
   completedRefs: Set<string>
   dueCards: number
 }): PlannedLesson[] {
+  // Seed theo ngày để kế hoạch ổn định trong ngày
   const rnd = seededRandom(hashString('plan:' + input.dateKey))
   const plan: PlannedLesson[] = []
   let budget = input.dailyMinutes
+  // Ôn thẻ đến hạn trước, tốn 5-10 phút
   if (input.dueCards > 0) {
     const m = Math.min(10, Math.max(5, Math.round(input.dueCards / 3)))
     plan.push({
@@ -208,6 +217,7 @@ export function buildDailyPlan(input: {
     })
     budget -= m
   }
+  // Chọn bài chưa học, đúng bậc; nới dần: cho phép cao hơn 1 bậc, rồi bất kỳ bài nào của module
   const pick = (module: ModuleId, level: Cefr): LibraryItem | null => {
     const fits = (it: LibraryItem, maxUp: number) =>
       it.module === module &&
@@ -220,6 +230,7 @@ export function buildDailyPlan(input: {
     if (!any.length) return null
     return any[Math.floor(rnd() * any.length)] as LibraryItem
   }
+  // Duyệt các kỹ năng trọng tâm trong ngân sách phút còn lại
   for (const skill of input.focusSkills) {
     if (budget < 5) break
     const module = SKILL_MODULE[skill]
@@ -246,6 +257,7 @@ export function buildDailyPlan(input: {
       budget -= 10
     }
   }
+  // Còn dư thời gian thì thêm một truyện Cinema
   if (budget >= 8) {
     const level = input.levels.listening ?? 'A1'
     const story = pick('cinema', level)
@@ -261,6 +273,7 @@ export function buildDailyPlan(input: {
   return plan
 }
 
+// Mô tả ngắn cho từng module
 function describe(module: ModuleId): string {
   switch (module) {
     case 'listening':

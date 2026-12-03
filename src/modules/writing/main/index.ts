@@ -1,4 +1,4 @@
-// Main-process side of the writing module: registers IPC handlers on the kernel router.
+// Phía main của module writing: đăng ký IPC handler
 import path from 'node:path'
 import type { Kernel } from '../../../main/kernel'
 import { UserError } from '../../../main/ipc/router'
@@ -10,7 +10,7 @@ import { WritingService } from './service'
 
 const tools = new WeakMap<Kernel, LanguageTool>()
 
-/** One LanguageTool per kernel (its server process is shared and stopped on quit). */
+// Một LanguageTool cho mỗi kernel (tiến trình server dùng chung, dừng khi thoát)
 export function languageToolFor(kernel: Kernel): LanguageTool {
   let lt = tools.get(kernel)
   if (!lt) {
@@ -29,6 +29,7 @@ export function languageToolFor(kernel: Kernel): LanguageTool {
   return lt
 }
 
+// Kết quả kiểm tra ngữ pháp gồm trạng thái, Java và các lỗi tìm được
 async function grammarResult(kernel: Kernel, text?: string): Promise<GrammarCheckResult> {
   const lt = languageToolFor(kernel)
   const java = javaRuntimeFor(kernel)

@@ -1,5 +1,4 @@
-// Personalised roadmap: AI-generated when a provider is configured, otherwise the offline rule-based builder.
-// Stored in roadmaps / roadmap_weeks; only one roadmap is active at a time.
+// Lộ trình cá nhân: AI nếu có provider, không thì bộ dựng theo luật offline
 import type { ProviderId, RoadmapSummary, RoadmapWeek, Skill } from '@shared/types'
 import { buildOfflineRoadmap, projectProgress } from '@core/roadmap'
 import { averageCefr } from '@core/cefr'
@@ -33,6 +32,7 @@ interface WeekRow {
 const PROJECTION_NOTE =
   'Estimate based on typical guided learning hours per CEFR level (Cambridge guidance); real progress depends on practice quality and consistency. / Ước tính theo số giờ học có hướng dẫn điển hình cho mỗi cấp CEFR; tiến độ thực tế phụ thuộc vào chất lượng và sự đều đặn.'
 
+// Đọc JSON lưu trong DB, lỗi thì dùng giá trị mặc định
 const parse = <T>(s: string, fallback: T): T => {
   try {
     return JSON.parse(s) as T
@@ -41,6 +41,7 @@ const parse = <T>(s: string, fallback: T): T => {
   }
 }
 
+// Dịch vụ lộ trình: tạo (AI hoặc offline), xem, đổi trạng thái tuần
 export class RoadmapService {
   constructor(private readonly k: Kernel) {}
 
@@ -48,6 +49,7 @@ export class RoadmapService {
     return localDateKey(this.k.now())
   }
 
+  // Dữ liệu đầu vào cho bộ dựng lộ trình
   input(): RoadmapPromptInput {
     const profile = this.k.learner.profile()
     const skills = this.k.learner.skillLevels().map((s) => ({ skill: s.skill, cefr: s.cefr, score: s.score }))
@@ -84,6 +86,7 @@ export class RoadmapService {
     return row ? this.view(row) : null
   }
 
+  // Lộ trình đang dùng kèm tuần hiện tại
   private view(row: RoadmapRow, fallbackReason?: string): RoadmapView {
     const current = currentWeekIndex(row.start_date, this.today())
     const weeks = this.k.db
@@ -110,6 +113,7 @@ export class RoadmapService {
     }
   }
 
+  // Tạo lộ trình mới: AI nếu có provider, lỗi thì dùng bộ dựng offline
   async generate(useAi = true): Promise<RoadmapView> {
     const input = this.input()
     const offline = buildOfflineRoadmap(input)
@@ -122,7 +126,7 @@ export class RoadmapService {
       try {
         const res = await this.k.ai.run(roadmapPrompt, input)
         const ai = res.data
-        // Numbers come from the deterministic projection, never from the model.
+        // số liệu lấy từ dự báo xác định, không từ mô hình
         summary = {
           ...ai.summary,
           projection: { ...offline.summary.projection, note: PROJECTION_NOTE },
@@ -171,6 +175,7 @@ export class RoadmapService {
     )
   }
 
+  // Đổi trạng thái một tuần
   setWeekStatus(weekId: number, status: 'upcoming' | 'done'): RoadmapView {
     const active = this.k.db.get<RoadmapRow>('SELECT * FROM roadmaps WHERE is_active = 1 ORDER BY id DESC LIMIT 1')
     if (!active) throw new UserError('no_roadmap', 'Chưa có lộ trình. Hãy tạo lộ trình trước.')
@@ -183,6 +188,7 @@ export class RoadmapService {
     return this.view(active)
   }
 
+  // Lưu ghi chú lộ trình
   setNotes(notes: string): RoadmapView {
     const active = this.k.db.get<RoadmapRow>('SELECT * FROM roadmaps WHERE is_active = 1 ORDER BY id DESC LIMIT 1')
     if (!active) throw new UserError('no_roadmap', 'Chưa có lộ trình. Hãy tạo lộ trình trước.')

@@ -16,6 +16,7 @@ import {
   sortAchievements,
 } from '../../src/modules/game/renderer/lib/meta'
 
+// Thành tựu mẫu với trạng thái mở khoá và tiến độ
 const ach = (key: string, unlockedAt: string | null, progress: number): Achievement => ({
   key,
   title: key,

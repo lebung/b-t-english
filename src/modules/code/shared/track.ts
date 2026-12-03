@@ -1,11 +1,8 @@
-// The programming track (Exercism Java, MIT): types shared by main and renderer, and the pure logic around the
-// concept graph – depth levels for the map, which exercises are open, and the adaptive placement that lets a
-// learner skip what they already know.
+// Track lập trình (Exercism Java, MIT): kiểu dữ liệu và logic thuần quanh đồ thị khái niệm
 import type { Reward } from '@shared/types'
 import type { CompileError, JavaRuntimeStatus, OrderStep } from './types'
 
 export interface TrackFile {
-  /** Path inside the exercise, e.g. src/main/java/Lasagna.java */
   path: string
   content: string
 }
@@ -31,9 +28,7 @@ export interface TrackExercise {
   name: string
   uuid: string
   blurb: string
-  /** Concepts this exercise teaches. */
   concepts: string[]
-  /** Concepts the learner must know first. */
   prerequisites: string[]
   tasks: TrackTask[]
   docs: TrackDocs
@@ -60,7 +55,6 @@ export interface Track {
   exercises: TrackExercise[]
 }
 
-/** Vietnamese translation of one exercise (same structure as the English docs). */
 export interface ExerciseVi {
   name: string
   blurb: string
@@ -70,13 +64,11 @@ export interface ExerciseVi {
   tasks: TrackTask[]
 }
 
-/** A practice exercise: one goal (pass every test), difficulty 1–10, linked to the concepts it exercises. */
 export interface PracticeExercise {
   slug: string
   name: string
   uuid: string
   difficulty: number
-  /** Concepts this exercise practises (may be empty). */
   practices: string[]
   prerequisites: string[]
   blurb: string
@@ -103,20 +95,19 @@ export interface TrackVi {
   concepts: Record<string, { name: string; blurb: string }>
 }
 
-// ---------- graph ----------
-/** The part of the track the graph logic needs (the renderer gets only this for the placement). */
+// Đồ thị
 export interface Graph {
   exercises: Pick<TrackExercise, 'slug' | 'concepts' | 'prerequisites'>[]
 }
 
-/** Exercise that teaches each concept (the first one, in track order). */
+// Bài dạy mỗi khái niệm (bài đầu tiên theo thứ tự track)
 export function teacherOf(track: Graph): Map<string, string> {
   const out = new Map<string, string>()
   for (const e of track.exercises) for (const c of e.concepts) if (!out.has(c)) out.set(c, e.slug)
   return out
 }
 
-/** Depth of every exercise: 0 without prerequisites, else 1 + the deepest exercise teaching a prerequisite. */
+// Độ sâu mỗi bài: 0 nếu không có tiên quyết, ngược lại 1 + bài sâu nhất dạy tiên quyết
 export function depths(track: Graph): Map<string, number> {
   const teacher = teacherOf(track)
   const bySlug = new Map(track.exercises.map((e) => [e.slug, e]))
@@ -124,7 +115,7 @@ export function depths(track: Graph): Map<string, number> {
   const visit = (slug: string, seen: Set<string>): number => {
     const hit = memo.get(slug)
     if (hit !== undefined) return hit
-    if (seen.has(slug)) return 0 // a cycle would be a content bug; never loop
+    if (seen.has(slug)) return 0
     seen.add(slug)
     const e = bySlug.get(slug)
     let d = 0
@@ -139,7 +130,7 @@ export function depths(track: Graph): Map<string, number> {
   return memo
 }
 
-/** Every concept needed before `concept` (transitively), not including itself. */
+// Mọi khái niệm cần trước `concept` (bắc cầu), không gồm chính nó
 export function ancestorsOf(track: Graph, concept: string): Set<string> {
   const teacher = teacherOf(track)
   const bySlug = new Map(track.exercises.map((e) => [e.slug, e]))
@@ -154,7 +145,7 @@ export function ancestorsOf(track: Graph, concept: string): Set<string> {
   return out
 }
 
-/** Every concept that (transitively) needs `concept`. */
+// Mọi khái niệm cần `concept` (bắc cầu)
 export function descendantsOf(track: Graph, concept: string): Set<string> {
   const out = new Set<string>()
   for (const e of track.exercises) for (const c of e.concepts) if (ancestorsOf(track, c).has(concept)) out.add(c)
@@ -163,7 +154,7 @@ export function descendantsOf(track: Graph, concept: string): Set<string> {
 
 export type ExerciseStatus = 'done' | 'known' | 'open' | 'locked'
 
-/** An exercise opens when every prerequisite concept is mastered (taught here or shown in placement). */
+// Bài mở khi mọi khái niệm tiên quyết đã nắm
 export function exerciseStatus(
   e: Pick<TrackExercise, 'slug' | 'concepts' | 'prerequisites'>,
   mastered: Set<string>,
@@ -174,22 +165,17 @@ export function exerciseStatus(
   return e.prerequisites.every((p) => mastered.has(p)) ? 'open' : 'locked'
 }
 
-// ---------- placement ----------
-/**
- * Adaptive placement over the concept graph (knowledge-space style). Each answer settles more than one concept:
- * knowing a concept implies knowing everything it needs; failing it implies not knowing what builds on it.
- * The next probe is the open concept whose answer settles the most others, so ~6–10 questions place a learner
- * anywhere on a 28-concept track.
- */
+// Xếp lớp thích ứng trên đồ thị: biết một khái niệm kéo theo biết các tiên quyết của nó
 export interface PlacementState {
   known: string[]
   unknown: string[]
 }
 
+// Ghi nhận một câu trả lời: đúng thì chốt khái niệm và tiên quyết, sai thì chốt khái niệm phụ thuộc
 export function settle(track: Graph, state: PlacementState, concept: string, ok: boolean) {
   const known = new Set(state.known)
   const unknown = new Set(state.unknown)
-  // Concepts taught together by one exercise share its question, so they are settled together.
+  // Khái niệm cùng một bài dạy dùng chung câu hỏi nên được chốt cùng lúc
   const teacher = teacherOf(track).get(concept)
   const siblings = track.exercises.find((e) => e.slug === teacher)?.concepts ?? [concept]
   for (const s of new Set([concept, ...siblings])) {
@@ -199,7 +185,7 @@ export function settle(track: Graph, state: PlacementState, concept: string, ok:
   return { known: [...known], unknown: [...unknown].filter((c) => !known.has(c)) }
 }
 
-/** Next concept to ask about among `probeable`, or null when the placement is settled. */
+// Khái niệm kế tiếp để hỏi trong `probeable`, null khi xếp lớp đã chốt xong
 export function nextProbe(track: Graph, state: PlacementState, probeable: string[]): string | null {
   const decided = new Set([...state.known, ...state.unknown])
   const open = probeable.filter((c) => !decided.has(c))
@@ -208,14 +194,14 @@ export function nextProbe(track: Graph, state: PlacementState, probeable: string
   for (const c of open) {
     const up = [...ancestorsOf(track, c)].filter((x) => !decided.has(x)).length
     const down = [...descendantsOf(track, c)].filter((x) => !decided.has(x)).length
-    // Balanced splits settle the most whichever way the answer goes.
+    // Cách chia cân bằng chốt được nhiều nhất dù đáp án thế nào
     const score = Math.min(up, down) * 2 + up + down
     if (!best || score > best.score) best = { c, score }
   }
   return best?.c ?? null
 }
 
-// ---------- views ----------
+// Các view
 export interface ExerciseCard {
   slug: string
   name: string
@@ -244,7 +230,6 @@ export interface TrackProgress {
 
 export interface TrackOverview {
   exercises: ExerciseCard[]
-  /** Practice exercises (Exercism practice track), easiest first. */
   practice: PracticeCard[]
   next: { slug: string; name: string } | null
   progress: TrackProgress
@@ -255,7 +240,6 @@ export interface TrackOverview {
 }
 
 export interface ExerciseView {
-  /** 'concept': a lesson with tasks; 'practice': one goal, pass every test. */
   kind: 'concept' | 'practice'
   difficulty: number | null
   slug: string
@@ -264,15 +248,12 @@ export interface ExerciseView {
   blurb: string
   concepts: { slug: string; name: string }[]
   status: ExerciseStatus
-  /** Vietnamese docs when translated (else English), plus the English original. */
   docs: TrackDocs
   docsEn: TrackDocs
   translated: boolean
   tasks: TrackTask[]
-  /** The learner's saved files, or the starter files. */
   files: TrackFile[]
   starter: TrackFile[]
-  /** Read-only files that come with the exercise. */
   readonly: TrackFile[]
   passedTasks: number[]
   next: { slug: string; name: string } | null
@@ -291,30 +272,24 @@ export interface GradeView {
   compiled: boolean
   compileErrors: (CompileError & { file: string })[]
   tasks: TaskResult[]
-  /** Tests not tagged with a task. */
   other: { name: string; passed: boolean; message: string | null }[]
   allPassed: boolean
   timedOut: boolean
   output: string
   ms: number
-  /** Set the first time every task passes. */
   completed: { reward: Reward; xp: number; next: { slug: string; name: string } | null } | null
 }
 
 export interface PlacementProbe {
   concept: string
   conceptName: string
-  /** A Parsons problem built from the track's reference solution for this concept. */
   step: OrderStep
-  /** Method signature shown above the lines. */
   signature: string
 }
 
 export interface PlacementView {
   probes: PlacementProbe[]
-  /** Concepts that can be asked about, in track order. */
   probeable: string[]
-  /** The concept graph, so the renderer can run the adaptive selection. */
   graph: Pick<TrackExercise, 'slug' | 'concepts' | 'prerequisites'>[]
 }
 

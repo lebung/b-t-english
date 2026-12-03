@@ -1,5 +1,4 @@
-// Phase 14 (reading): a daily reading goal (minutes or chapters) with today's progress and the days it was reached,
-// and a summary of the reading week – sent on Sunday evening and shown with "/sach tuan".
+// Giai đoạn 14 (đọc): mục tiêu đọc hằng ngày (phút hoặc chương), tổng kết tuần gửi tối Chủ nhật hoặc qua "/sach tuan"
 import { describe, expect, it } from 'vitest'
 import type { NullTelegram, TelegramReply } from '../../src/main/kernel/telegram/port'
 import type { BookDay, BookGoal, BookReminder, BookStats, BookSummary } from '../../src/modules/reading/contract'
@@ -10,8 +9,9 @@ import { makeApp } from '../helpers/kernel'
 
 const ctx = { chatId: '1', args: '' }
 
+// App có đồng hồ chỉnh được và một cuốn sách đã nhập
 async function setup() {
-  // Thursday 3 December 2026; the 6th is a Sunday
+  // Thứ Năm 03/12/2026; ngày 6 là Chủ nhật
   const clock = { now: new Date(2026, 11, 3, 9, 0, 0) }
   const app = await makeApp({ now: () => clock.now })
   const b = await app.call<BookSummary>('reading:importBook', {
@@ -29,6 +29,7 @@ async function setup() {
   return { ...app, clock, b, tg, read, cmd: tg.commands.find((c) => c.name === 'sach')! }
 }
 
+// Một ngày trong lịch đọc: có từ thì có một chương và 10 phút
 const day = (date: string, words: number, met = false): BookDay => ({
   date,
   words,
@@ -43,8 +44,8 @@ describe('reading – daily goal and the reading week', () => {
     const stats = () => call<BookStats>('reading:bookStats')
     expect((await stats()).goal).toEqual({ kind: 'minutes', value: 15 })
 
-    await read(new Date(2026, 11, 2, 18, 0), 0, 1200) // yesterday: 20 minutes
-    await read(new Date(2026, 11, 3, 8, 0), 1, 600) // today: 10 minutes so far
+    await read(new Date(2026, 11, 2, 18, 0), 0, 1200)
+    await read(new Date(2026, 11, 3, 8, 0), 1, 600)
     let s = await stats()
     expect(s.days.at(-1)).toMatchObject({ date: '2026-12-03', minutes: 10, chapters: 1, met: false })
     expect(s.days.at(-2)).toMatchObject({ minutes: 20, met: true })
@@ -54,7 +55,6 @@ describe('reading – daily goal and the reading week', () => {
     expect(s.days.at(-1)).toMatchObject({ minutes: 16, met: true })
     expect(s.goalMet).toBe(true)
 
-    // a goal of three chapters a day: today is short of it
     expect(await call<BookGoal>('reading:setBookGoal', { kind: 'chapters', value: 3 })).toEqual({
       kind: 'chapters',
       value: 3,
@@ -69,7 +69,7 @@ describe('reading – daily goal and the reading week', () => {
     await expect(call('reading:setBookGoal', { kind: 'pages', value: 5 })).rejects.toMatchObject({
       ipc: { code: 'invalid_input' },
     })
-    // a damaged stored goal falls back to the default
+    // Mục tiêu lưu bị hỏng thì quay về mặc định
     kernel.settings.setFlag('reading.dailyGoal', '{"kind":"minutes","value":9999}')
     expect((await stats()).goal).toEqual({ kind: 'minutes', value: 15 })
   })
@@ -105,13 +105,13 @@ describe('reading – daily goal and the reading week', () => {
     expect((await call<BookReminder>('reading:bookReminder')).weekly).toBe(true)
     expect(((await cmd.run({ ...ctx, args: 'tuan' })) as TelegramReply).text).toContain('chưa đọc xong chương nào')
 
-    await read(new Date(2026, 10, 25, 20, 0), 0) // the week before
-    await read(new Date(2026, 11, 2, 20, 0), 1, 1200) // 20 minutes: goal reached
-    await read(new Date(2026, 11, 3, 20, 0), 2) // 10 + 10 minutes: goal reached
+    await read(new Date(2026, 10, 25, 20, 0), 0)
+    await read(new Date(2026, 11, 2, 20, 0), 1, 1200)
+    await read(new Date(2026, 11, 3, 20, 0), 2)
     await read(new Date(2026, 11, 3, 21, 0), 3)
-    clock.now = new Date(2026, 11, 5, 21, 0) // Saturday
+    clock.now = new Date(2026, 11, 5, 21, 0)
     expect(await tick()).toBe('not_yet')
-    clock.now = new Date(2026, 11, 6, 19, 59) // Sunday, before 20:00
+    clock.now = new Date(2026, 11, 6, 19, 59)
     expect(await tick()).toBe('not_yet')
     clock.now = new Date(2026, 11, 6, 20, 15)
     expect(await tick()).toBe('send')
@@ -127,11 +127,10 @@ describe('reading – daily goal and the reading week', () => {
     expect(await tick()).toBe('already')
     expect(tg.sent).toHaveLength(1)
 
-    // the same week on demand, and today's goal in /sach tk
     expect(((await cmd.run({ ...ctx, args: 'tuần' })) as TelegramReply).html).toContain('Tuần đọc sách')
     expect(((await cmd.run({ ...ctx, args: 'tk' })) as TelegramReply).html).toContain('• Hôm nay: 0/15 phút')
 
-    // switched off: never; on again but nothing read for two weeks: skipped
+    // Tắt thì không bao giờ gửi; bật lại nhưng hai tuần chưa đọc gì thì bỏ qua
     await call('reading:setBookReminder', { enabled: true, weekly: false })
     clock.now = new Date(2026, 11, 13, 20, 30)
     expect(await tick()).toBe('off')

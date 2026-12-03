@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeKernel } from '../helpers/kernel'
 
+// fetch giả trả về mã HTTP và nội dung cho trước
 const respond = (status: number, body: unknown) =>
   (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch
 

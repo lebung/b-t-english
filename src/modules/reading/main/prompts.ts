@@ -1,11 +1,10 @@
-// AI prompts for Reading Adventure. Every prompt has a deterministic mock (used in tests and E2E runs).
+// Prompt AI cho Reading Adventure, mỗi prompt có bản mock xác định
 import { z } from 'zod'
 import { ReadingPassageSchema, type Cefr, type ReadingPassage } from '@shared/content'
 import { countWords } from '@core/text'
 import { JSON_ONLY, jsonPrompt, leaksAnswer } from '../../../main/kernel/ai/prompt'
 import type { SentenceExplanation } from '../contract'
 
-// ---------- passage generation ----------
 export const GeneratedPassageSchema = ReadingPassageSchema.omit({ id: true })
 export type GeneratedPassage = z.infer<typeof GeneratedPassageSchema>
 
@@ -13,10 +12,10 @@ export interface GenerateInput {
   cefr: Cefr
   category: ReadingPassage['category']
   topic: string
-  /** Titles the learner already has, so the AI avoids repeating them. */
   avoidTitles: string[]
 }
 
+// Độ dài bài theo trình độ
 const LENGTH_BY_LEVEL: Record<Cefr, [number, number]> = {
   A1: [120, 180],
   A2: [170, 250],
@@ -28,7 +27,7 @@ const LENGTH_BY_LEVEL: Record<Cefr, [number, number]> = {
 
 const TFNG = ['True', 'False', 'Not Given']
 
-/** Validation beyond the schema: answer leaks, broken True/False/Not Given items, length, glossary. */
+// Kiểm tra thêm: lộ đáp án, True/False/Not Given hỏng, độ dài, glossary
 export function checkGeneratedPassage(input: GenerateInput, out: GeneratedPassage): string | null {
   const words = countWords(out.body)
   const [min, max] = LENGTH_BY_LEVEL[input.cefr]
@@ -56,6 +55,7 @@ export function checkGeneratedPassage(input: GenerateInput, out: GeneratedPassag
   return null
 }
 
+// Prompt tạo bài đọc gốc theo trình độ, chủ đề và thể loại
 export const generatePassagePrompt = jsonPrompt<GenerateInput, GeneratedPassage>({
   id: 'reading.generate',
   version: 1,
@@ -194,7 +194,7 @@ export const generatePassagePrompt = jsonPrompt<GenerateInput, GeneratedPassage>
   },
 })
 
-// ---------- explain a sentence ----------
+// Schema giải thích câu
 const SentenceExplanationSchema = z.object({
   translationVi: z.string().min(1),
   simplified: z.string().default(''),
@@ -208,6 +208,7 @@ const SentenceExplanationSchema = z.object({
     .default([]),
 })
 
+// Prompt giải thích một câu cho người học
 export const explainSentencePrompt = jsonPrompt<
   { sentence: string; context?: string },
   Omit<SentenceExplanation, 'sentence'>
@@ -242,7 +243,7 @@ export const explainSentencePrompt = jsonPrompt<
   }),
 })
 
-// ---------- retelling ----------
+// Schema chấm bài kể lại
 const RetellSchema = z.object({
   score: z.number().min(0).max(10),
   mainPoints: z
@@ -267,6 +268,7 @@ export interface RetellInput {
   retelling: string
 }
 
+// Prompt chấm bài kể lại
 export const retellPrompt = jsonPrompt<RetellInput, RetellOut>({
   id: 'reading.retell',
   version: 1,
@@ -316,7 +318,7 @@ export const retellPrompt = jsonPrompt<RetellInput, RetellOut>({
   }),
 })
 
-// ---------- comprehension quiz for a chapter of the learner's own book ----------
+// Quiz đọc hiểu cho chương sách của người học
 export interface ChapterQuizInput {
   bookTitle: string
   chapterTitle: string
@@ -324,6 +326,7 @@ export interface ChapterQuizInput {
   cefr: Cefr
 }
 
+// Schema quiz chương
 export const ChapterQuizSchema = z.object({
   questions: z
     .array(
@@ -339,7 +342,7 @@ export const ChapterQuizSchema = z.object({
 })
 export type ChapterQuizOut = z.infer<typeof ChapterQuizSchema>
 
-/** Options must differ, and the answer must not be the only option quoted word for word in the question. */
+// Các lựa chọn phải khác nhau; đáp án không được là lựa chọn duy nhất trích nguyên văn
 export function checkChapterQuiz(_input: ChapterQuizInput, out: ChapterQuizOut): string | null {
   for (const [i, q] of out.questions.entries()) {
     const norm = q.options.map((o) => o.trim().toLowerCase())
@@ -355,6 +358,7 @@ export function checkChapterQuiz(_input: ChapterQuizInput, out: ChapterQuizOut):
   return null
 }
 
+// Prompt tạo quiz đọc hiểu cho chương
 export const chapterQuizPrompt = jsonPrompt<ChapterQuizInput, ChapterQuizOut>({
   id: 'reading.chapterQuiz',
   version: 1,

@@ -1,13 +1,11 @@
-// Hard words of a book chapter, offline: every word of the text is looked up in the CEFR word pack (with simple
-// inflections undone), and the ones above the learner's reading level are listed – closest to the learner's level
-// first, then the most repeated, so the list is what is worth learning before / while reading.
+// Từ khó của chương sách, offline: tra từng từ trong gói CEFR, giữ từ cao hơn trình độ
 import type { Cefr } from '@shared/content'
 import type { CefrWord } from '@shared/packs'
 import type { BookWord } from '../contract'
 
 const ORDER: Cefr[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 
-/** Base-form guesses for an inflected English word (the word itself first). */
+// Đoán dạng gốc của từ đã biến đổi
 export function baseForms(word: string): string[] {
   const w = word.toLowerCase()
   const out = [w]
@@ -41,10 +39,7 @@ export function baseForms(word: string): string[] {
   return out
 }
 
-/**
- * Words of `body` above `level` (with a Vietnamese meaning in the pack). Capitalised tokens are names unless the
- * same word also appears in lower case.
- */
+// Từ trong văn bản cao hơn trình độ; từ viết hoa là tên riêng trừ khi cũng có dạng thường
 export function hardWords(
   body: string,
   lookup: (word: string) => CefrWord | null,

@@ -1,4 +1,4 @@
-// Test helpers: an in-memory kernel with a fake cipher and a fake host bridge.
+// Tiện ích test: kernel trong bộ nhớ với mã hoá giả và cầu nối host giả
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -9,7 +9,7 @@ import { IpcRouter } from '../../src/main/ipc/router'
 import { registerKernelHandlers, type HostBridge } from '../../src/main/ipc/kernelHandlers'
 import { MODULES_MAIN } from '../../src/modules/registry.main'
 
-/** Reversible stand-in for DPAPI so tests can assert that keys are never stored in plain text. */
+// Thay DPAPI đảo ngược được để test khẳng định khoá không lưu dạng rõ
 export const fakeCipher: Cipher = {
   isEncryptionAvailable: () => true,
   encryptString: (s) => Buffer.from(s.split('').reverse().join(''), 'utf8').map((b) => b ^ 0x5a) as Buffer,
@@ -21,10 +21,10 @@ export const fakeCipher: Cipher = {
       .join(''),
 }
 
-// The Code module must not find the developer's own JDK in ordinary tests (tests that run Java opt in).
+// Module Code không được thấy JDK của dev trong test thường (test chạy Java tự bật)
 process.env.LQ_CODE_JAVA ??= 'none'
 
-/** A new empty folder under this run's temporary folder (see vitest-global-setup.ts), deleted after the run. */
+// Thư mục trống mới trong thư mục tạm của lượt chạy, xoá sau khi chạy xong
 export function tempDir(prefix = 'lq-test-'): string {
   const parent =
     process.env.LQ_TEST_TMP && fs.existsSync(process.env.LQ_TEST_TMP) ? process.env.LQ_TEST_TMP : os.tmpdir()
@@ -37,15 +37,13 @@ export interface TestKernelOptions {
   fetchImpl?: typeof fetch
   persistent?: boolean
   dir?: string
-  /**
-   * 'null' (default): module tests get a NullTelegram that records what they send and register.
-   * 'real': keep the TelegramService built by createKernel (Telegram bot tests with a fake Bot API).
-   */
+  // 'null' (mặc định): module nhận NullTelegram; 'real': giữ TelegramService thật cho test bot
   telegram?: 'null' | 'real'
-  /** Kernel + router log (defaults to silent); abuse tests capture errors logged as 'internal'. */
+  // Log của kernel + router (mặc định im lặng); test abuse bắt lỗi 'internal'
   log?: KernelLog
 }
 
+// Dựng kernel trong bộ nhớ (hoặc trên thư mục cho trước) với migration của mọi module
 export async function makeKernel(opts: TestKernelOptions = {}): Promise<{ kernel: Kernel; dir: string }> {
   const dir = opts.dir ?? tempDir()
   const moduleMigrations = Object.fromEntries(
@@ -70,6 +68,7 @@ export async function makeKernel(opts: TestKernelOptions = {}): Promise<{ kernel
   return { kernel, dir }
 }
 
+// Cầu nối host giả, ghi lại thông báo và liên kết đã mở
 export function fakeHost(
   overrides: Partial<HostBridge> = {},
 ): HostBridge & { notifications: string[]; opened: string[] } {
@@ -95,7 +94,7 @@ export function fakeHost(
   }
 }
 
-/** Full router with kernel + all module handlers, as wired in production. */
+// Router đầy đủ với kernel và mọi handler module như production
 export async function makeApp(opts: TestKernelOptions & { host?: Partial<HostBridge>; repeatWindowMs?: number } = {}) {
   const { kernel, dir } = await makeKernel(opts)
   const host = fakeHost(opts.host)

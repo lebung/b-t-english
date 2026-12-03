@@ -1,5 +1,4 @@
-// Grammar Kingdom overview: CEFR castles on a kingdom path, topic mastery, recommended next topic and
-// the learner's recurring grammar mistakes.
+// Tổng quan Grammar Kingdom: lâu đài, độ thành thạo, chủ đề gợi ý, lỗi lặp lại
 import { motion } from 'framer-motion'
 import { ArrowRight, Castle, Check, Crown, Flame, Shield, Sparkles, Swords, Target } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -23,6 +22,7 @@ import { useApi } from '@/lib/api'
 import type { GrammarCastle, GrammarTopicCard } from '../../contract'
 import { CastleArt, Stars } from '../components/art'
 
+// Trang tổng quan Grammar Kingdom
 export default function KingdomPage() {
   const L = useL()
   const tx = useTx()
@@ -177,6 +177,7 @@ export default function KingdomPage() {
   )
 }
 
+// Một cấp CEFR: lâu đài và các chủ đề
 function CastleSection({
   castle,
   index,
@@ -227,6 +228,7 @@ function CastleSection({
   )
 }
 
+// Ô chủ đề
 function TopicTile({
   topic,
   recommended,

@@ -1,5 +1,4 @@
-// Google Gemini adapter (Generative Language REST API v1beta). The key travels only in the
-// x-goog-api-key header, never in the URL, so it cannot leak through logged URLs.
+// Adapter Google Gemini; khoá API chỉ đi qua header, không nằm trong URL
 import type { ModelInfo } from '@shared/types'
 import { httpRequest } from './http'
 import {
@@ -19,11 +18,7 @@ const BASE = 'https://generativelanguage.googleapis.com/v1beta'
 export const GEMINI_DEFAULT_MODEL = 'gemini-2.5-flash'
 export const GEMINI_TTS_MODEL = 'gemini-2.5-flash-preview-tts'
 
-/**
- * Gemini 2.5 models "think" before answering and the thinking tokens count against maxOutputTokens, so a small
- * budget (a quiz, a nudge, a word card) could end with an empty or half-written JSON answer. Flash models get
- * thinking switched off; Pro, which cannot switch it off, gets its own thinking budget on top of the output.
- */
+// Gemini 2.5 Flash tắt thinking, Pro cộng ngân sách thinking: thinking ăn vào maxOutputTokens
 export function outputConfigFor(model: string, maxOutputTokens: number) {
   if (/gemini-2\.5-flash/.test(model)) return { maxOutputTokens, thinkingConfig: { thinkingBudget: 0 } }
   if (/gemini-2\.5-pro/.test(model))
@@ -44,6 +39,7 @@ interface GeminiResponse {
 
 const toBase64 = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64')
 
+// Adapter Gemini (REST v1beta)
 export class GeminiProvider implements AiProvider {
   readonly id = 'gemini' as const
   readonly capabilities = { json: true, transcribe: true, synthesize: true, audioInput: true }
@@ -54,10 +50,12 @@ export class GeminiProvider implements AiProvider {
     private readonly fetchImpl?: typeof fetch,
   ) {}
 
+  // Khoá API chỉ đi trong header x-goog-api-key, không bao giờ vào URL
   private headers() {
     return { 'content-type': 'application/json', 'x-goog-api-key': this.apiKey }
   }
 
+  // Gọi generateContent; chặn theo safety và thiếu candidate đều thành AiError
   private async call(model: string, body: unknown, signal?: AbortSignal, timeoutMs = 60_000): Promise<GeminiResponse> {
     const res = await httpRequest(`${BASE}/models/${encodeURIComponent(model)}:generateContent`, {
       headers: this.headers(),
@@ -75,7 +73,9 @@ export class GeminiProvider implements AiProvider {
     return data
   }
 
+  // Sinh văn bản/JSON từ hội thoại
   async generate(req: GenerateRequest): Promise<GenerateResult> {
+    // Audio và ảnh chỉ đính kèm vào tin nhắn cuối cùng
     const contents = req.messages.map((m, i) => {
       const parts: GeminiPart[] = [{ text: m.content }]
       if (req.audio && i === req.messages.length - 1) {
@@ -99,14 +99,16 @@ export class GeminiProvider implements AiProvider {
       },
       req.signal,
     )
+    // Ghép các phần text của câu trả lời
     const text = (data.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('')
     if (!text.trim()) throw new AiError('bad_response', 'Gemini returned an empty answer')
+    // JSON bị cắt ở giới hạn token thì báo lỗi để gateway thử lại
     if (req.json && data.candidates?.[0]?.finishReason === 'MAX_TOKENS')
       throw new AiError('bad_response', 'Gemini stopped at the output limit before the JSON was complete')
     return { text, model: this.model, provider: 'gemini' }
   }
 
-  /** Image generation with a Gemini image model (e.g. gemini-2.5-flash-image). */
+  /** Tạo ảnh bằng model ảnh Gemini (vd gemini-2.5-flash-image). */
   async generateImage(req: ImageRequest): Promise<ImageResult> {
     const parts: GeminiPart[] = [{ text: req.prompt.slice(0, 4000) }]
     if (req.image) parts.unshift({ inlineData: { mimeType: req.image.mimeType, data: toBase64(req.image.data) } })
@@ -116,6 +118,7 @@ export class GeminiProvider implements AiProvider {
       req.signal,
       120_000,
     )
+    // Bỏ các phần "thought" của model khi lấy ảnh và chữ
     const out = (data.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought)
     const img = out.find((p) => p.inlineData?.data && p.inlineData.mimeType.startsWith('image/'))
     if (!img?.inlineData) throw new AiError('bad_response', 'Gemini returned no image')
@@ -129,6 +132,7 @@ export class GeminiProvider implements AiProvider {
     }
   }
 
+  // Chép lời nguyên văn, giữ lỗi của người học; hint chỉ để gỡ chỗ nghe không rõ
   async transcribe(req: TranscribeRequest): Promise<string> {
     const instruction =
       'Transcribe this English speech by a Vietnamese learner exactly as spoken (keep their mistakes, do not correct grammar). ' +
@@ -155,6 +159,7 @@ export class GeminiProvider implements AiProvider {
       .trim()
   }
 
+  // Đọc văn bản bằng Gemini TTS; PCM thô được bọc thành WAV
   async synthesize(req: SynthesizeRequest): Promise<SynthesizeResult> {
     const voice = req.voice && (GEMINI_VOICES as readonly string[]).includes(req.voice) ? req.voice : 'Kore'
     const pace = req.speed && req.speed < 0.9 ? 'Say slowly and clearly: ' : 'Say clearly: '
@@ -177,6 +182,7 @@ export class GeminiProvider implements AiProvider {
     return { audio: pcmToWav(pcm, rate, 1, 16), mimeType: 'audio/wav' }
   }
 
+  // Lấy model chat, bỏ model TTS, embedding, ảnh, live
   async listModels(signal?: AbortSignal): Promise<ModelInfo[]> {
     const res = await httpRequest(`${BASE}/models?pageSize=200`, {
       method: 'GET',

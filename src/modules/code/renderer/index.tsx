@@ -1,5 +1,4 @@
-// Renderer side of the Code module: the programming mode (Java, Exercism track) – routes, its own sidebar
-// entries and its own level in the top bar.
+// Phía renderer của mode Code: route, mục sidebar riêng và cấp độ riêng
 import { Award, Code2, Compass, Map as MapIcon } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
@@ -14,6 +13,7 @@ const CertPracticePage = lazy(() => import('./pages/CertPracticePage'))
 const CertMockPage = lazy(() => import('./pages/CertMockPage'))
 const CertResultPage = lazy(() => import('./pages/CertResultPage'))
 
+// Module renderer của mode Code
 export const codeRenderer: ModuleRenderer = {
   id: 'code',
   routes: [
@@ -52,7 +52,7 @@ export const codeRenderer: ModuleRenderer = {
       mode: 'code',
     },
   ],
-  // Programming: terminal green, a ">_" prompt under B&T, monospaced headings.
+  // Lập trình: xanh terminal, dấu nhắc ">_" dưới B&T, tiêu đề đơn cách
   modeHome: {
     mode: 'code',
     path: '/code',

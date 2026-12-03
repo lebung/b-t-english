@@ -1,4 +1,4 @@
-// Renderer side of the grammar module: routes and navigation entries.
+// Renderer của module grammar: route và mục điều hướng
 import { Shield } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'

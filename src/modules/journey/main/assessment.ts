@@ -1,6 +1,4 @@
-// Adaptive placement assessment: one IRT-based adaptive test per objective skill (vocabulary, grammar, reading,
-// listening) – vocabulary also draws "pick the Vietnamese meaning" items from the CEFR word lists – plus optional
-// writing/speaking tasks estimated by AI (or offline heuristics), persisted in the assessments tables.
+// Bài xếp trình độ thích ứng (IRT) theo từng kỹ năng, kèm viết/nói do AI ước lượng
 import type { AssessmentItem, Cefr } from '@shared/content'
 import { ASSESSMENT_SKILLS } from '@shared/content'
 import type { AssessmentItemView, AssessmentResult, Skill, SkillLevel, SkillResult } from '@shared/types'
@@ -15,7 +13,7 @@ import { estimateFromOtherSkills, heuristicSpeakingCefr } from './logic'
 import type { AssessmentSession, AssessmentSummary, ObjectiveSkill, ProductiveEstimate } from '../contract'
 import { speakingPlacementPrompt, writingPlacementPrompt } from './prompts'
 
-/** Productive tasks: one of each is picked per attempt so a retake is not the same test. */
+// Đề viết/nói: mỗi lần làm chọn một để lần thi lại không trùng
 export const WRITING_TASKS = [
   {
     en: 'Write 3–5 sentences about yourself: where you live, what you do every day and why you want to learn English.',
@@ -90,13 +88,14 @@ interface AnswerRow {
 
 const OBJECTIVE: readonly ObjectiveSkill[] = ASSESSMENT_SKILLS
 
-/** Highest level the staircase starts at; strong learners climb quickly, weak ones are not discouraged. */
+// Trình độ cao nhất khi bắt đầu
 const START_CAP: Cefr = 'B2'
 
+// Dịch vụ xếp trình độ thích ứng và ước lượng viết/nói
 export class AssessmentService {
   constructor(private readonly k: Kernel) {}
 
-  /** The item bank of a skill (bundled items, plus vocabulary items generated from the CEFR word lists). */
+  // Ngân hàng câu hỏi của một kỹ năng
   private bank(skill: ObjectiveSkill): AssessmentItem[] {
     return this.k.content.assessment().filter((i) => i.skill === skill)
   }
@@ -107,6 +106,7 @@ export class AssessmentService {
     return r
   }
 
+  // Các câu đã trả lời của một lần làm
   private answers(id: number): AnswerRow[] {
     return this.k.db.all<AnswerRow>(
       'SELECT skill, item_id, cefr, correct, response, created_at FROM assessment_answers WHERE assessment_id = ? ORDER BY id',
@@ -114,6 +114,7 @@ export class AssessmentService {
     )
   }
 
+  // Số câu đã trả lời theo kỹ năng
   private answered(rows: AnswerRow[], skill: ObjectiveSkill): AnsweredItem[] {
     const byId = new Map(this.bank(skill).map((i) => [i.id, i]))
     return rows
@@ -124,14 +125,12 @@ export class AssessmentService {
       })
   }
 
-  /**
-   * Every random choice of an attempt derives from this key, so each attempt gets different items, option
-   * order and tasks, while resuming (and the double-click guard, which recomputes `next`) stays stable.
-   */
+  // Mọi lựa chọn ngẫu nhiên suy từ khóa này để resume ổn định
   private seed(row: AssessmentRow): string {
     return `assessment:${row.id}:${row.started_at}`
   }
 
+  // Đề viết/nói của lần làm này
   private tasks(row: AssessmentRow): { writing: Task; speaking: Task } {
     return {
       writing: pickOne(WRITING_TASKS, rngFor(`${this.seed(row)}:writing`)) ?? WRITING_TASKS[0],
@@ -139,12 +138,12 @@ export class AssessmentService {
     }
   }
 
-  /** Display order of an item's options: `order[shownIndex] = index in the bank`. */
+  // Thứ tự hiển thị các lựa chọn
   private optionOrder(row: AssessmentRow, item: AssessmentItem): number[] {
     return optionOrder(item.options, rngFor(`${this.seed(row)}:options:${item.id}`))
   }
 
-  /** Objective skill currently being tested and its next item. */
+  // Kỹ năng đang kiểm tra và câu tiếp theo
   private next(
     row: AssessmentRow,
     rows: AnswerRow[],
@@ -158,6 +157,7 @@ export class AssessmentService {
     return null
   }
 
+  // Kết quả viết/nói đã lưu
   private productive(rows: AnswerRow[], skill: 'writing' | 'speaking'): ProductiveEstimate | null {
     const r = [...rows].reverse().find((a) => a.skill === skill)
     if (!r?.response) return null
@@ -169,6 +169,7 @@ export class AssessmentService {
     }
   }
 
+  // Phiên làm bài hiện tại: câu kế tiếp, tiến độ, kết quả
   session(id: number): AssessmentSession {
     const row = this.row(id)
     const rows = this.answers(id)
@@ -208,6 +209,7 @@ export class AssessmentService {
     }
   }
 
+  // Bắt đầu hoặc tiếp tục lần làm bài
   start(resume = true): AssessmentSession {
     if (resume) {
       const open = this.k.db.get<{ id: number }>(
@@ -224,19 +226,20 @@ export class AssessmentService {
     return this.session(res.lastInsertRowid)
   }
 
+  // Nhận câu trả lời, cập nhật năng lực (IRT)
   answer(id: number, itemId: string, choice: number): AssessmentSession {
     const row = this.row(id)
     if (row.completed_at) throw new UserError('assessment_done', 'Bài kiểm tra này đã hoàn thành.')
     const rows = this.answers(id)
     const nxt = this.next(row, rows)
     if (!nxt) throw new UserError('assessment_objective_done', 'Phần trắc nghiệm đã xong.')
-    // Answers must follow the adaptive order; a stale double-click on an old item is ignored.
+    // trả lời phải theo thứ tự thích ứng; bấm đúp trên câu cũ bị bỏ qua
     if (nxt.item.id !== itemId) {
       if (rows.some((r) => r.item_id === itemId)) return this.session(id)
       throw new UserError('assessment_order', 'Câu hỏi không khớp với tiến trình bài kiểm tra. Hãy tải lại trang.')
     }
     if (choice >= nxt.item.options.length) throw new UserError('invalid_input', 'Lựa chọn không hợp lệ.')
-    // `choice` is the position on screen; options are shown shuffled, so map it back to the bank's index.
+    // `choice` là vị trí trên màn hình; ánh xạ về chỉ số trong ngân hàng
     const original = this.optionOrder(row, nxt.item)[choice] ?? -1
     const correct = original === nxt.item.answerIndex
     this.k.db.run(
@@ -247,6 +250,7 @@ export class AssessmentService {
     return this.session(id)
   }
 
+  // Lưu bài viết/nói đã ước lượng
   private saveProductive(id: number, est: ProductiveEstimate, text: string): ProductiveEstimate {
     const { skill, cefr, ...rest } = est
     const itemId = `${skill}-task`
@@ -261,6 +265,7 @@ export class AssessmentService {
     return est
   }
 
+  // Chấm bài viết bằng AI hoặc heuristic offline
   async writing(id: number, text: string): Promise<ProductiveEstimate> {
     const row = this.row(id)
     if (row.completed_at) throw new UserError('assessment_done', 'Bài kiểm tra này đã hoàn thành.')
@@ -300,6 +305,7 @@ export class AssessmentService {
     return this.saveProductive(id, est, text)
   }
 
+  // Chấm bài nói bằng AI hoặc heuristic offline
   async speaking(id: number, transcript: string, durationSec: number): Promise<ProductiveEstimate> {
     const row = this.row(id)
     if (row.completed_at) throw new UserError('assessment_done', 'Bài kiểm tra này đã hoàn thành.')
@@ -346,6 +352,7 @@ export class AssessmentService {
     return this.saveProductive(id, est, transcript)
   }
 
+  // Dòng DB → kết quả
   private toResult(row: AssessmentRow): AssessmentResult | null {
     if (!row.completed_at || !row.overall_cefr || !row.results) return null
     try {
@@ -360,6 +367,7 @@ export class AssessmentService {
     }
   }
 
+  // Kết thúc: lưu trình độ từng kỹ năng, ước lượng kỹ năng bị bỏ qua
   finish(id: number): AssessmentResult {
     const row = this.row(id)
     const existing = this.toResult(row)
@@ -430,6 +438,7 @@ export class AssessmentService {
     return this.toResult(this.row(id)) as AssessmentResult
   }
 
+  // Lần làm bài gần nhất
   latest(): AssessmentResult | null {
     const row = this.k.db.get<AssessmentRow>(
       'SELECT * FROM assessments WHERE completed_at IS NOT NULL ORDER BY completed_at DESC, id DESC LIMIT 1',
@@ -437,6 +446,7 @@ export class AssessmentService {
     return row ? this.toResult(row) : null
   }
 
+  // Lịch sử các lần làm bài
   history(): AssessmentSummary[] {
     return this.k.db
       .all<{ id: number; completed_at: string; overall_cefr: Cefr }>(
@@ -445,7 +455,7 @@ export class AssessmentService {
       .map((r) => ({ id: r.id, completedAt: r.completed_at, overall: r.overall_cefr }))
   }
 
-  /** Skip placement: every skill takes the self-reported level, marked as a self estimate. */
+  // Bỏ qua xếp lớp: mọi kỹ năng lấy trình độ tự khai
   skip(): SkillLevel[] {
     const cefr = SELF_LEVEL_TO_CEFR[this.k.learner.profile().selfReportedLevel]
     const all: Skill[] = ['vocabulary', 'grammar', 'reading', 'listening', 'writing', 'speaking']

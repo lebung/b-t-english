@@ -1,11 +1,11 @@
-// Java certification prep through the real UI: the overview, a lesson marked read (programming XP), a practice
-// question checked with its explanation, and a mock exam handed in with the scored review.
+// Luyện chứng chỉ Java qua UI thật: tổng quan, bài học, câu hỏi luyện tập, đề thi thử
 import { expect, test } from '@playwright/test'
 import { dismissRewards, expectNoSeriousErrors, launchApp, switchMode, type LaunchedApp } from './fixtures'
 
 let lq: LaunchedApp
 test.describe.configure({ mode: 'serial' })
 
+// XP lập trình hiện tại (-1 nếu lỗi)
 const codeXp = () =>
   lq.page.evaluate(async () => {
     const res = await window.lq.invoke('code:progress')
@@ -27,8 +27,7 @@ test.beforeAll(async () => {
     res.map((r) => r.ok),
     JSON.stringify(res),
   ).toEqual([true, true])
-  // The first start redirected to #/onboarding and a reload keeps that route. Reload first (so the renderer reads
-  // the finished profile), then go home – before the reload the stale profile would redirect back to onboarding.
+  // Lần đầu chuyển về #/onboarding: reload trước để renderer đọc hồ sơ mới rồi mới về trang chủ
   await lq.page.reload()
   await lq.page.waitForSelector('#main-scroll')
   await lq.page.evaluate(() => (window.location.hash = '#/'))
@@ -49,7 +48,6 @@ test('Java OCP: read a lesson, check a practice question, hand in a mock exam', 
   await expect(page.getByTestId('cert-area-streams')).toBeVisible()
   await page.screenshot({ path: 'test-results/e2e-artifacts/code-cert.png' })
 
-  // a lesson: read it, earn programming XP once
   const before = await codeXp()
   await page.getByTestId('cert-lesson-values').click()
   await expect(page.getByTestId('page-code-cert-lesson')).toBeVisible()
@@ -58,7 +56,6 @@ test('Java OCP: read a lesson, check a practice question, hand in a mock exam', 
   expect(await codeXp()).toBeGreaterThan(before)
   await dismissRewards(page)
 
-  // practice: pick the first option(s), check, the explanation shows
   await page.getByTestId('cert-lesson-practice').click()
   await expect(page.getByTestId('page-code-cert-practice')).toBeVisible()
   const q = page.getByTestId('cert-question')
@@ -71,7 +68,7 @@ test('Java OCP: read a lesson, check a practice question, hand in a mock exam', 
   await page.getByTestId('cert-next').click()
   await expect(page.getByTestId('cert-question')).toBeVisible()
 
-  // a mock exam: timer and navigator; hand in at once (all unanswered) and see the review
+  // Đề thi thử: nộp ngay (chưa trả lời câu nào) rồi xem bài chấm
   await page.evaluate(() => (window.location.hash = '#/code/cert/mock'))
   await page.getByTestId('cert-mock-begin').click()
   await expect(page.getByTestId('cert-timer')).toBeVisible()
@@ -79,12 +76,11 @@ test('Java OCP: read a lesson, check a practice question, hand in a mock exam', 
   await page.getByTestId('cert-option-0').click()
   await page.getByTestId('cert-flag').click()
   await page.getByTestId('cert-mock-next').click()
-  // closing the app mid-exam keeps it: after a reload it can be continued with its answers and flags
+  // Đóng app giữa chừng vẫn giữ bài: reload rồi làm tiếp với đáp án và cờ
   await page.reload()
   await expect(page.getByTestId('cert-mock-saved')).toContainText(/\/50/)
   await page.getByTestId('cert-mock-resume').click()
   await expect(page.getByTestId('cert-timer')).toBeVisible()
-  // back on question 2, and question 1 still flagged
   await expect(page.getByTestId('cert-question')).toContainText(/(Câu|Question) 2\/50/)
   await page.getByTestId('cert-navigator').getByRole('button').first().click()
   await expect(page.getByTestId('cert-flag')).toHaveText(/Đã đánh dấu|Flagged/)
@@ -96,7 +92,6 @@ test('Java OCP: read a lesson, check a practice question, hand in a mock exam', 
   await expect(page.getByTestId('page-code-cert-result')).toBeVisible()
   await expect(page.getByTestId('cert-result-percent')).toBeVisible()
   await expect(page.getByTestId('cert-explanation').first()).toBeVisible()
-  // a missed question: the AI tutor explains the trap (simulated AI)
   await page.getByTestId('cert-ask-ai').first().click()
   await expect(page.getByTestId('cert-ai').first()).toBeVisible()
   await page.screenshot({ path: 'test-results/e2e-artifacts/code-cert-result.png' })

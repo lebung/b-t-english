@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { UpdateStatus } from '../../src/shared/types'
 import { describeUpdateError, plainNotes, UpdateService, type UpdaterLike } from '../../src/main/update/updateService'
 
-/** Stand-in for electron-updater's autoUpdater: tests drive its events by hand. */
+// Thay autoUpdater của electron-updater: test tự phát sự kiện
 class FakeUpdater extends EventEmitter implements UpdaterLike {
   autoDownload = true
   autoInstallOnAppQuit = false
@@ -28,6 +28,7 @@ class FakeUpdater extends EventEmitter implements UpdaterLike {
   }
 }
 
+// Dựng UpdateService với updater giả và ghi lại trạng thái đã phát
 function setup(opts: { auto?: boolean; updater?: FakeUpdater | null; reason?: 'dev' | 'portable' } = {}) {
   const updater = opts.updater === undefined ? new FakeUpdater() : opts.updater
   const published: UpdateStatus[] = []
@@ -49,6 +50,7 @@ function setup(opts: { auto?: boolean; updater?: FakeUpdater | null; reason?: 'd
   return { svc, updater: updater as FakeUpdater, published, ready, saved, setAuto: (v: boolean) => (auto = v) }
 }
 
+// Nhường một vòng sự kiện để tác vụ bất đồng bộ chạy
 const flush = () => new Promise((r) => setTimeout(r, 0))
 
 afterEach(() => vi.useRealTimers())
@@ -91,7 +93,7 @@ describe('UpdateService', () => {
     updater.emit('update-downloaded', { version: '1.6.1' })
     expect(svc.status()).toMatchObject({ state: 'ready', percent: 100 })
     expect(ready).toEqual(['1.6.1'])
-    expect(updater.installs).toEqual([]) // waits for the learner's click
+    expect(updater.installs).toEqual([])
     expect(published.map((s) => s.state)).toContain('available')
   })
 
@@ -110,8 +112,8 @@ describe('UpdateService', () => {
     updater.emit('update-downloaded', { version: '1.7.0' })
     await flush()
     expect(saved).toEqual(['flushed'])
-    expect(updater.installs).toEqual([[true, true]]) // silent install, start the new version afterwards
-    expect(ready).toEqual([]) // installing right away, no "ready" notification
+    expect(updater.installs).toEqual([[true, true]])
+    expect(ready).toEqual([])
   })
 
   it('installs a ready download immediately, once, after saving data', async () => {

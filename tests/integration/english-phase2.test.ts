@@ -1,5 +1,4 @@
-// Phase 2 (English) through IPC: CEFR word lists in Vocabulary, placement-driven course statuses, the unit
-// test-out, and generated vocabulary items in the adaptive placement test.
+// Giai đoạn 2 (tiếng Anh) qua IPC: từ vựng theo CEFR, trạng thái khoá học theo xếp lớp, thi vượt đơn vị
 import { describe, expect, it } from 'vitest'
 import type { LevelWordsPage } from '../../src/shared/types'
 import type {
@@ -32,7 +31,6 @@ describe('vocabulary by CEFR level', () => {
     )
     expect(saved?.cefr).toBe('A1')
     expect(saved?.meaning_vi.length).toBeGreaterThan(0)
-    // the next batch continues after the saved words
     const again = await call<{ added: number; words: string[] }>('vocab:addLevelWords', { cefr: 'A1', count: 5 })
     expect(again.words.some((w) => added.words.includes(w))).toBe(false)
     const after = await call<LevelWordsPage>('vocab:levelWords', { cefr: 'A1', unsavedOnly: true, limit: 5 })
@@ -50,7 +48,6 @@ describe('course: placement and test-out', () => {
     expect(before.placedLevel).toBeNull()
     expect(before.completed).toBe(0)
 
-    // a finished placement at B1 → A1 and A2 lessons are "placed"
     kernel.db.run(
       "INSERT INTO assessments(started_at, completed_at, start_level, overall_cefr, results) VALUES ('2026-12-01T00:00:00Z', '2026-12-01T00:10:00Z', 'A2', 'B1', '[]')",
     )
@@ -61,13 +58,12 @@ describe('course: placement and test-out', () => {
     expect(a1.units.every((u) => u.lessons.every((l) => l.status === 'placed' && l.completed))).toBe(true)
     expect(placed.levels.find((l) => l.cefr === 'B1')!.placed).toBe(false)
 
-    // test out of the first B1 unit
     const unit = placed.levels.find((l) => l.cefr === 'B1')!.units[0]!
     expect(unit.testable).toBe(true)
     const test = await call<UnitTestView>('journey:unitTest', { unitId: unit.id })
     expect(test.questions.length).toBeGreaterThanOrEqual(8)
     expect(JSON.stringify(test)).not.toContain('"answer"')
-    // the right answers, as main computes them (the renderer never gets them)
+    // Đáp án đúng do main tính (renderer không bao giờ nhận)
     const svc = new CourseService(kernel)
     const key = (svc as unknown as { questions(u: string, a: number): { id: string; answer: number }[] }).questions(
       unit.id,
@@ -80,7 +76,6 @@ describe('course: placement and test-out', () => {
     })
     expect(wrong.passed).toBe(false)
     expect(wrong.markedLessons).toBe(0)
-    // the same attempt cannot be submitted twice; a new attempt has new questions
     await expect(
       call('journey:unitTestSubmit', { unitId: unit.id, attempt: test.attempt, answers: [] }),
     ).rejects.toThrow(/unit_test_stale/)

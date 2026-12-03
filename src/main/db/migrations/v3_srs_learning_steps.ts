@@ -1,5 +1,4 @@
-// Schema v3: ts-fsrs tracks the position inside short (re)learning steps.
-// Also stores activity scores (perfect-quiz achievements) and adds per-module migration bookkeeping so feature modules can own their tables.
+// Schema v3: bước học lại của FSRS, điểm hoạt động và sổ migration theo module
 export const V3_SRS_LEARNING_STEPS = `
 ALTER TABLE review_schedules ADD COLUMN learning_steps INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE activity_log ADD COLUMN score REAL;

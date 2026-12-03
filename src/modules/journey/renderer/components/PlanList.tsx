@@ -1,4 +1,4 @@
-// Today's plan: each lesson opens its module and can be marked done or skipped.
+// Kế hoạch hôm nay: mở bài, đánh dấu xong hoặc bỏ qua
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, ChevronRight, Clock, RotateCcw, SkipForward } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -7,6 +7,7 @@ import { useL, useTx } from '@/i18n'
 import type { PlanLessonView } from '../../contract'
 import { moduleMeta } from '../shared'
 
+// Danh sách kế hoạch hôm nay
 export function PlanList({
   lessons,
   pendingId,

@@ -1,5 +1,4 @@
-// Typed IPC router. Validates every payload against the contract schema, runs the handler and returns
-// a serialisable IpcResult. Errors are normalised so the renderer never sees stack traces or secrets.
+// Router IPC có kiểu: kiểm tra payload theo schema và chuẩn hoá lỗi trả về
 import { ZodError, type z } from 'zod'
 import type { IpcError, IpcResult } from '@shared/ipc'
 import { CONTRACT, type Channel, type Contract } from '@modules/contract'
@@ -19,6 +18,7 @@ export type Handler<K extends Channel> = (
   input: HandlerInput<K>,
 ) => ChannelOutput<Contract, K> | Promise<ChannelOutput<Contract, K>>
 
+// Gợi ý đưa người dùng tới trang cài đặt AI khi lỗi do khoá hoặc hạn mức
 const AI_HINTS: Partial<Record<string, string>> = {
   no_key: 'ai-settings',
   invalid_key: 'ai-settings',
@@ -26,9 +26,10 @@ const AI_HINTS: Partial<Record<string, string>> = {
   model_not_found: 'ai-settings',
 }
 
+// Cắt chuỗi quá dài để thông báo lỗi gọn
 const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max)}…` : s)
 
-/** Drops `undefined` values from plain objects (structured clone keeps `{ field: undefined }` keys). */
+// Bỏ giá trị undefined khỏi object thuần (structured clone vẫn giữ khoá đó)
 function stripUndefined(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(stripUndefined)
   if (!v || typeof v !== 'object' || Object.getPrototypeOf(v) !== Object.prototype) return v
@@ -37,17 +38,14 @@ function stripUndefined(v: unknown): unknown {
   return out
 }
 
-/** Stable key of a validated payload for de-duplicating double clicks (binary is summarised, not copied). */
+// Khoá ổn định của payload để chặn bấm đúp (dữ liệu nhị phân chỉ tóm tắt)
 function payloadKey(channel: string, input: unknown): string {
   return `${channel}\u0000${JSON.stringify(input ?? null, (_k, v: unknown) =>
     v instanceof Uint8Array ? `bin:${v.byteLength}:${v.subarray(0, 64).join('.')}` : v,
   )}`
 }
 
-/**
- * Mutations that must not run twice when the learner double-clicks: a repeat with an identical payload
- * within the repeat window gets the first call's result instead of awarding XP / creating rows again.
- */
+// Thao tác ghi không được chạy hai lần khi bấm đúp: gọi lặp cùng payload trong cửa sổ lặp trả kết quả lần đầu, tránh cộng XP hay tạo dòng trùng
 export const REPEAT_GUARDED_CHANNELS = new Set<string>([
   'vocab:review',
   'grammar:submit',
@@ -81,11 +79,13 @@ export const REPEAT_GUARDED_CHANNELS = new Set<string>([
   'cloud:createBackup',
 ])
 
+// Tuỳ chọn của router
 export interface RouterOptions {
-  /** How long (ms) a completed guarded mutation answers identical repeats (0 = only while in flight). */
+  /** Thời gian (ms) trả lại kết quả cũ cho lời gọi lặp (0 = chỉ khi đang chạy) */
   repeatWindowMs?: number
 }
 
+// Chuẩn hoá lỗi thành IpcError để renderer không thấy stack hay bí mật
 export function toIpcError(err: unknown, log?: KernelLog, channel?: string): IpcError {
   if (err instanceof AiError) {
     const hint = AI_HINTS[err.code]
@@ -103,15 +103,16 @@ export function toIpcError(err: unknown, log?: KernelLog, channel?: string): Ipc
       code: 'db_closed',
       message: 'Ứng dụng đang khởi động lại để mở dữ liệu vừa khôi phục. Vui lòng đợi trong giây lát.',
     }
+  // Đường dẫn có thể chứa khoá do người học nhập nên giữ thông báo ngắn
   if (err instanceof ZodError) {
     const first = err.issues[0]
-    // Paths can contain learner-controlled record keys: keep the message short.
     const where = first ? clip(first.path.map(String).join('.') || 'input', 80) : ''
     return {
       code: 'invalid_input',
       message: `Dữ liệu không hợp lệ${first ? ` (${where}: ${clip(first.message, 160)})` : ''}.`,
     }
   }
+  // Lỗi lạ: ghi log đã che bí mật, chỉ trả thông báo chung cho renderer
   const msg = err instanceof Error ? err.message : String(err)
   log?.error(
     `ipc ${channel ?? '?'} failed: ${redactSecrets(msg)}${err instanceof Error && err.stack ? ` ${redactSecrets(err.stack.split('\n').slice(0, 4).join(' | '))}` : ''}`,
@@ -122,12 +123,13 @@ export function toIpcError(err: unknown, log?: KernelLog, channel?: string): Ipc
   }
 }
 
+// Router: đăng ký handler, kiểm tra payload theo schema và điều phối
 export class IpcRouter {
   private readonly handlers = new Map<string, (input: unknown) => unknown>()
 
-  /** Identical calls still running: a second identical call shares the first one's promise. */
+  // Các lời gọi giống hệt đang chạy: lời gọi thứ hai dùng chung promise của lần đầu
   private readonly inflight = new Map<string, Promise<IpcResult<unknown>>>()
-  /** Recently completed guarded mutations (payload key → time and result). */
+  // Thao tác ghi vừa xong (khoá payload → thời điểm và kết quả)
   private readonly recent = new Map<string, { at: number; result: IpcResult<unknown> }>()
   private readonly repeatWindowMs: number
 
@@ -138,6 +140,7 @@ export class IpcRouter {
     this.repeatWindowMs = opts.repeatWindowMs ?? 0
   }
 
+  // Đăng ký handler cho một kênh; kênh phải có trong contract và chỉ đăng ký một lần
   handle<K extends Channel>(channel: K, handler: Handler<K>): void {
     if (!(channel in CONTRACT)) throw new Error(`Channel ${channel} is not in the IPC contract`)
     if (this.handlers.has(channel)) throw new Error(`Channel ${channel} registered twice`)
@@ -148,11 +151,12 @@ export class IpcRouter {
     return this.handlers.has(channel)
   }
 
-  /** Channels declared in the contract that have no handler – checked by a test. */
+  // Kênh khai báo trong contract nhưng chưa có handler (có test kiểm tra)
   missing(): string[] {
     return Object.keys(CONTRACT).filter((c) => !this.handlers.has(c))
   }
 
+  // Kiểm tra payload, chống chạy lặp rồi chạy handler và trả IpcResult
   async dispatch(channel: string, payload: unknown): Promise<IpcResult<unknown>> {
     const handler = this.handlers.get(channel)
     const def = (CONTRACT as Record<string, { input: z.ZodType } | undefined>)[channel]
@@ -176,6 +180,7 @@ export class IpcRouter {
       const prev = this.recent.get(key)
       if (prev && Date.now() - prev.at < this.repeatWindowMs) return prev.result
     }
+    // Chạy handler, mọi lỗi đều chuyển thành IpcError
     const run = (async (): Promise<IpcResult<unknown>> => {
       try {
         const data = await handler(input)
@@ -186,6 +191,7 @@ export class IpcRouter {
     })()
     this.inflight.set(key, run)
     const result = await run.finally(() => this.inflight.delete(key))
+    // Lưu kết quả thành công và dọn các mục đã quá hạn
     if (guarded && result.ok) {
       const now = Date.now()
       for (const [k, v] of this.recent) if (now - v.at >= this.repeatWindowMs) this.recent.delete(k)

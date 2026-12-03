@@ -1,4 +1,4 @@
-// Reading Adventure library: recommendations, the learner's own books, filters, bookmarks, history and AI passages.
+// Thư viện Reading Adventure: gợi ý, sách riêng, bộ lọc, lịch sử, bài AI
 import { motion } from 'framer-motion'
 import {
   BookMarked,
@@ -43,6 +43,7 @@ import { CATEGORIES, CATEGORY_META, CategoryCover, formatClock, Sparkline } from
 
 type StatusFilter = 'all' | 'unread' | 'read' | 'favorites' | 'ai'
 
+// Thư viện bài đọc: gợi ý, sách riêng, bộ lọc, lịch sử
 export default function LibraryPage() {
   const L = useL()
   const tx = useTx()

@@ -1,5 +1,4 @@
-// Stage 3 – Shadow & review: transcript with translation toggle and click-to-look-up words, key vocabulary,
-// and line-by-line shadowing (record → transcribe → word match score).
+// Stage 3 – Shadow & review: bản ghi, dịch, từ vựng, nhại từng dòng
 import { AnimatePresence, motion } from 'framer-motion'
 import { CheckCircle2, Languages, Mic, Play, ThumbsUp } from 'lucide-react'
 import { useState } from 'react'
@@ -15,6 +14,7 @@ import type { ListeningSubmitResult } from '../../contract'
 import { useStopwatch, type TrackPlayer } from '../lib/usePlayer'
 import { StageResult } from './StageResult'
 
+// Điểm shadowing của một dòng
 interface ShadowScore {
   score: number | null
   transcript: string | null
@@ -25,6 +25,7 @@ interface ShadowScore {
 
 const PASS = 0.7
 
+// Stage Shadow và review
 export function ShadowStage({
   track,
   player,
@@ -98,6 +99,7 @@ export function ShadowStage({
     return res
   })
 
+  // Nộp kết quả shadowing
   const finish = async () => {
     setFinished(true)
     player.stop()

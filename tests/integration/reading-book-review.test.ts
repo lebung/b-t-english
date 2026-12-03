@@ -1,6 +1,4 @@
-// Phase 13 (reading): review the words of one book, and keep the reading streak. Flashcard review can be limited to
-// the words saved from a book; in the evening, when a reading streak is running and no chapter was finished today,
-// the app nudges once (Telegram with a "continue" button, and Windows), configurable in the app and with /sach nhac.
+// Giai đoạn 13 (đọc): ôn từ của một cuốn sách và giữ chuỗi đọc (tối nhắc một lần nếu chưa xong chương nào hôm nay)
 import { describe, expect, it } from 'vitest'
 import type { NullTelegram, TelegramReply } from '../../src/main/kernel/telegram/port'
 import type { DueCard } from '../../src/shared/types'
@@ -18,6 +16,7 @@ import { makeApp } from '../helpers/kernel'
 
 const ctx = { chatId: '1', args: '' }
 
+// App có đồng hồ chỉnh được và hàm nhập sách theo tên
 async function setup() {
   const clock = { now: new Date(2026, 11, 3, 9, 0, 0) }
   const app = await makeApp({ now: () => clock.now })
@@ -55,11 +54,10 @@ describe('reading – review a book’s words and keep the reading streak', () =
     expect((await call<BookView>('reading:book', { id: b.id })).wordsDue).toBe(2)
     expect((await call<BookNotebook>('reading:bookNotebook', { id: b.id })).wordsDue).toBe(2)
 
-    // a reviewed card is no longer due, for the book and in its view
     await call('vocab:review', { id: mine[0]!.id, rating: 3, durationMs: 2000 })
     expect(await call<DueCard[]>('vocab:due', { source: `book:${b.id}:` })).toHaveLength(1)
     expect((await call<BookView>('reading:book', { id: b.id })).wordsDue).toBe(1)
-    // "%" and "_" in a source are plain characters, not wildcards
+    // "%" và "_" trong nguồn là ký tự thường, không phải wildcard
     expect(await call<DueCard[]>('vocab:due', { source: 'book:%' })).toEqual([])
   })
 
@@ -78,7 +76,7 @@ describe('reading – review a book’s words and keep the reading streak', () =
 
   it('nudges once in the evening while a streak is at risk, with a button to continue', async () => {
     const { call, kernel, clock, b, tg } = await setup()
-    // the scheduler's tick, as the app runs it every minute
+    // Nhịp của scheduler, như app chạy mỗi phút
     const tick = () => new ReadingService(kernel).books.reminderTick()
     expect(await call<BookReminder>('reading:bookReminder')).toMatchObject({
       enabled: true,
@@ -86,12 +84,10 @@ describe('reading – review a book’s words and keep the reading streak', () =
       telegram: false,
       lastSent: null,
     })
-    // no streak yet: nothing to keep
     clock.now = new Date(2026, 11, 3, 21, 30)
     expect(await tick()).toBe('skip')
     expect(tg.sent).toHaveLength(0)
 
-    // read a chapter yesterday, nothing today
     clock.now = new Date(2026, 11, 3, 20, 0)
     await call('reading:completeChapter', { id: b.id, idx: 0, seconds: 600 })
     clock.now = new Date(2026, 11, 4, 20, 30)
@@ -106,7 +102,6 @@ describe('reading – review a book’s words and keep the reading streak', () =
     expect(await tick()).toBe('already')
     expect(tg.sent).toHaveLength(1)
 
-    // a day with a chapter read: no nudge; switched off: never
     clock.now = new Date(2026, 11, 5, 10, 0)
     await call('reading:completeChapter', { id: b.id, idx: 1, seconds: 600 })
     clock.now = new Date(2026, 11, 5, 21, 30)

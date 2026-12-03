@@ -1,4 +1,4 @@
-// Writing Workshop entry: prompt picker, or the editor when `?prompt=<id>` / `?free=1` is in the URL.
+// Cửa vào Writing Workshop: chọn đề, hoặc trình soạn khi URL có `?prompt=<id>` / `?free=1`
 import { motion } from 'framer-motion'
 import { History, PenLine, Search, Settings2, Sparkles, Trophy } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -23,6 +23,7 @@ import type { WritingCatalog, WritingPromptInfo } from '../../contract'
 import { Editor } from '../components/Editor'
 import { TASK_META, TASK_TYPES } from '../components/shared'
 
+// Chọn hiện trình soạn hay bộ chọn đề
 export default function WritingPage() {
   const [params] = useSearchParams()
   const promptId = params.get('prompt')
@@ -64,6 +65,7 @@ export default function WritingPage() {
   return <Picker catalog={catalog} />
 }
 
+// Bộ chọn đề viết
 function Picker({ catalog }: { catalog: Query<WritingCatalog> }) {
   const L = useL()
   const tx = useTx()
@@ -72,6 +74,7 @@ function Picker({ catalog }: { catalog: Query<WritingCatalog> }) {
   const [level, setLevel] = useState<Cefr | 'all'>('all')
   const [query, setQuery] = useState('')
   const prompts = useMemo(() => catalog.data?.prompts ?? [], [catalog.data])
+  // Lọc đề theo từ khóa
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return prompts.filter(
@@ -223,6 +226,7 @@ function Picker({ catalog }: { catalog: Query<WritingCatalog> }) {
   )
 }
 
+// Thẻ một đề viết
 function PromptCard({ p, onOpen, featured }: { p: WritingPromptInfo; onOpen: () => void; featured?: boolean }) {
   const L = useL()
   const tx = useTx()

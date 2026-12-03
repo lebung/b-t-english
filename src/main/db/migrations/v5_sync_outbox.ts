@@ -1,12 +1,7 @@
-// Schema v5: change capture for multi-device sync (B&T English Online, phase 3).
-// sync_outbox  – rows changed locally since the last push (filled by triggers, emptied after a push)
-// sync_map     – rows pulled from other devices: remote row_key → local id (append-only tables)
-// sync_state   – cursor, flags ('active' enables the triggers, 'suppress' mutes them while applying a pull)
-// Triggers for module-owned tables (coach_*) are installed at runtime by the sync engine because module
-// tables are created after the kernel migrations.
+// Schema v5: ghi nhận thay đổi để đồng bộ nhiều máy (outbox + sync_map)
 import { syncTriggerSql } from '../../kernel/cloud/syncTables'
 
-/** Frozen copy of the kernel tables captured by v5: [table, primary key, natural key over `$` or null]. */
+// Bản đóng băng các bảng lõi tại v5: [bảng, khoá chính, khoá tự nhiên trên `$` hoặc null]
 const V5_TABLES: [string, string, string | null][] = [
   ['user_profile', 'id', "'singleton'"],
   ['skill_levels', 'skill', '$.skill'],
@@ -38,6 +33,8 @@ const V5_TABLES: [string, string, string | null][] = [
 
 export const V5_SYNC_TABLES_FROZEN = V5_TABLES
 
+// Trigger của bảng module (coach_*) do engine cài lúc chạy vì module tạo bảng sau migration lõi
+// outbox: dòng đổi chờ push; sync_map: khoá server -> id cục bộ; sync_state: cursor và cờ
 export const V5_SYNC_OUTBOX = `
 CREATE TABLE IF NOT EXISTS sync_state (
   key TEXT PRIMARY KEY,

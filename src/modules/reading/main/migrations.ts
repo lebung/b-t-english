@@ -1,6 +1,4 @@
-// Tables owned by the Reading module (prefixed reading_book). Append-only: never edit a released migration.
-// The learner's own books (imported EPUB / .txt) as plain text chapters with per-chapter progress. Local to this PC
-// (not synced: a book can be several MB); finishing a chapter is recorded through the progress kernel as usual.
+// Bảng của module đọc; chỉ thêm, không sửa migration đã phát hành
 import type { Migration } from '../../../main/db/migrations'
 
 const V1 = `
@@ -31,15 +29,14 @@ CREATE TABLE IF NOT EXISTS reading_book_chapters (
 );
 `
 
-// The chapter's AI comprehension quiz (JSON, made once) and the latest result of checking it.
+// Quiz AI của chương và kết quả lần kiểm tra gần nhất
 const V2 = `
 ALTER TABLE reading_book_chapters ADD COLUMN quiz TEXT;
 ALTER TABLE reading_book_chapters ADD COLUMN quiz_correct INTEGER;
 ALTER TABLE reading_book_chapters ADD COLUMN quiz_total INTEGER;
 `
 
-// Where the learner stopped inside a chapter: index of the paragraph (as the reader splits the text), null = start.
-// Shared by the app and the phone (/sach), so either one continues where the other stopped.
+// Đoạn người học dừng lại trong chương (dùng chung app và điện thoại)
 const V3 = `
 ALTER TABLE reading_book_chapters ADD COLUMN position INTEGER;
 `

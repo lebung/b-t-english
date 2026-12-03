@@ -1,7 +1,4 @@
-// Seeded random walker ("monkey test") over the whole UI. Each step clicks a random reachable control,
-// types nasty text, presses shortcuts, jumps to a random route, goes back/forward or resizes the window;
-// after every step the app must stay healthy (see helpers.assertHealthy). Failures carry seed + step
-// + the last actions so they can be replayed:  LQ_MONKEY_SEEDS=1234 LQ_MONKEY_STEPS=400 npx playwright test monkey
+// Đi ngẫu nhiên có seed (monkey test) trên toàn UI; phát lại: LQ_MONKEY_SEEDS=1234 LQ_MONKEY_STEPS=400 npx playwright test monkey
 import { expect, test, type Page } from '@playwright/test'
 import { launchApp, type LaunchedApp } from './fixtures'
 import {
@@ -15,9 +12,10 @@ import {
   type Rng,
 } from './helpers'
 
-/** Progress lines (seed, slow steps, failures) go to the test log. */
+// Dòng tiến trình (seed, bước chậm, lỗi) ghi vào log test
 const say = (msg: string) => console.warn(msg)
 
+// Cấu hình qua biến môi trường: danh sách seed và số bước mỗi lượt
 const SEEDS = (process.env.LQ_MONKEY_SEEDS ?? '101,202,303,404,505').split(',').map((s) => Number(s.trim()))
 const STEPS = Number(process.env.LQ_MONKEY_STEPS ?? 400)
 
@@ -90,11 +88,7 @@ const KEYS = [
   'PageDown',
 ]
 
-/**
- * Controls whose effect leaves the scope of a UI test: restoring a backup or wiping data restarts the
- * app, signing out / deleting the cloud account talks to the server. Native dialogs, external links
- * and relaunch are stubbed in the main process anyway (helpers.stubLeavingActions).
- */
+// Control có tác dụng ngoài phạm vi test UI (khôi phục, xoá dữ liệu, đăng xuất, xoá tài khoản)
 const SKIP =
   /restore|khôi phục|xóa dữ liệu|delete my|xóa tài khoản|delete account|reset all|đặt lại toàn bộ|sign out|đăng xuất|quit|thoát hẳn/i
 
@@ -105,7 +99,7 @@ interface Target {
   kind: 'click' | 'field' | 'select'
 }
 
-/** Lists controls the learner could actually hit right now (visible, enabled, topmost at their centre). */
+// Liệt kê control người học có thể bấm ngay lúc này
 function listTargets(page: Page): Promise<Target[]> {
   return page.evaluate((skipSrc) => {
     const skip = new RegExp(skipSrc, 'i')
@@ -142,6 +136,7 @@ function listTargets(page: Page): Promise<Target[]> {
   }, SKIP.source)
 }
 
+// Một bước ngẫu nhiên; trả về mô tả để ghi lại
 async function step(lq: LaunchedApp, r: Rng): Promise<string> {
   const { page, app } = lq
   const roll = r.next()
@@ -152,7 +147,7 @@ async function step(lq: LaunchedApp, r: Rng): Promise<string> {
     if (t.kind === 'field') {
       await page.mouse.click(t.x, t.y)
       const text = r.pick(NASTY_TEXT)
-      // Long strings are pasted (fill), short ones typed key by key like a real learner.
+      // Chuỗi dài được dán (fill), chuỗi ngắn gõ từng phím như người thật
       if (text.length > 60 || r.chance(0.3)) {
         await page
           .locator(':focus')
@@ -238,7 +233,7 @@ for (const seed of SEEDS) {
           )
           say(`[monkey] FAIL ${failures.at(-1)}`)
           if (failures.length >= 8) break
-          // Recover so one bug does not hide the next: close overlays and return to the dashboard.
+          // Phục hồi để một lỗi không che lỗi sau: đóng overlay và về dashboard
           await lq.page.keyboard.press('Escape').catch(() => undefined)
           await lq.page.reload().catch(() => undefined)
           await lq.page.waitForSelector('#main-scroll', { timeout: 10_000 }).catch(() => undefined)

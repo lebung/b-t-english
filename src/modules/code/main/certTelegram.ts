@@ -1,6 +1,4 @@
-// Java OCP practice from the phone: /ocp [area] sends one certification question with A/B/C/D buttons; a press
-// checks it like in the app (recorded, programming XP for a first right answer) and shows the explanation with a
-// "next question" button. Questions with several answers ("choose 2") stay in the app, where checkboxes exist.
+// Luyện OCP qua Telegram: /ocp [mảng] gửi một câu hỏi với nút A/B/C/D
 import type { Kernel } from '../../../main/kernel'
 import { escapeHtml } from '../../../main/kernel/telegram/format'
 import type { TelegramReply } from '../../../main/kernel/telegram/port'
@@ -9,12 +7,13 @@ import type { CertService } from './cert'
 
 const letter = (i: number) => String.fromCharCode(65 + i)
 
-/** "/ocp streams", "/ocp luong", "/ocp 7" → an area; anything else → all areas. */
+// "/ocp streams", "/ocp luong", "/ocp 7" chọn một mảng; còn lại là mọi mảng
 export function parseArea(args: string): CertAreaId | null {
   const a = args.trim().toLowerCase()
   if (!a) return null
   const n = Number(a)
   if (Number.isInteger(n) && n >= 1 && n <= CERT_AREAS.length) return CERT_AREAS[n - 1]!.id
+  // Bỏ dấu và chữ hoa để so khớp tên mảng
   const fold = (s: string) =>
     s
       .normalize('NFD')
@@ -27,6 +26,7 @@ export function parseArea(args: string): CertAreaId | null {
   return hit?.id ?? null
 }
 
+// Câu hỏi dạng HTML cho tin nhắn Telegram
 export function questionHtml(q: CertQuestionView): string {
   const area = CERT_AREAS.find((a) => a.id === q.area)
   return [
@@ -41,10 +41,11 @@ export function questionHtml(q: CertQuestionView): string {
     .join('\n')
 }
 
+// Đăng ký lệnh /ocp và các nút trả lời trên Telegram
 export function registerCertTelegram(kernel: Kernel, cert: CertService): void {
   const tg = kernel.telegram
 
-  /** The next practice question with a single answer (never answered first, then missed ones). */
+  // Câu luyện kế tiếp có một đáp án (chưa làm trước, rồi câu sai)
   const nextReply = (area: CertAreaId | null, edit = false): TelegramReply => {
     const q = cert.practice(area, 50).find((x) => x.choose === 1)
     if (!q) return { text: 'Chưa có câu hỏi cho chủ đề này.', edit }

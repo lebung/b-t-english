@@ -1,4 +1,4 @@
-// One certification lesson (Vietnamese, original): read it, mark it done (programming XP once), then practise.
+// Một bài học chứng chỉ: đọc, đánh dấu xong rồi luyện tập
 import { ArrowLeft, ArrowRight, CheckCircle2, Dumbbell } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -10,6 +10,7 @@ import type { CertAreaId } from '../../shared/cert'
 import { notifyCodeProgress } from '../components/CodeLevel'
 import { Markdown } from '../components/Markdown'
 
+// Trang một bài học chứng chỉ
 export default function CertLessonPage() {
   const { area = '' } = useParams()
   const L = useL()
@@ -32,6 +33,7 @@ export default function CertLessonPage() {
   if (loading || !data) return <LoadingBlock rows={8} />
 
   const done = data.read || read
+  // Đánh dấu đã đọc rồi chuyển sang luyện tập
   const finish = async () => {
     setSaving(true)
     setSaveError(null)

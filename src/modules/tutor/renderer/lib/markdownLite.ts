@@ -1,7 +1,4 @@
-// Tiny, safe "markdown-lite" parser for AI replies. Produces a plain data tree (never HTML strings), so
-// rendering goes through React text nodes and nothing from the model can inject markup.
-// Supported: paragraphs, line breaks, "- " / "* " / "• " bullet lists, "1." / "1)" numbered lists,
-// **bold** / __bold__, *italic* / _italic_, `code`. Headings ("# x") become bold paragraphs.
+// Parser markdown-lite an toàn cho trả lời AI: ra cây dữ liệu, không bao giờ là chuỗi HTML
 
 export type Inline =
   | { type: 'text'; text: string }
@@ -18,6 +15,7 @@ const HEADING = /^\s*#{1,6}\s+(.*)$/
 const WORD_CHAR = /[\p{L}\p{N}]/u
 const MAX_INPUT = 20_000
 
+// Thêm chữ vào danh sách, gộp với đoạn chữ liền trước
 function pushText(out: Inline[], text: string) {
   if (!text) return
   const last = out.at(-1)
@@ -25,18 +23,18 @@ function pushText(out: Inline[], text: string) {
   else out.push({ type: 'text', text })
 }
 
-/** Finds the closing delimiter for an emphasis run starting at `from`, or -1. */
+// Tìm dấu đóng của đoạn nhấn bắt đầu ở `from`, hoặc -1
 function findClose(src: string, delim: string, from: number): number {
   let j = src.indexOf(delim, from)
   while (j !== -1) {
     const single = delim.length === 1
-    // "***" closing a bold run: the inner '*' belongs to a nested italic, so close on the last two.
+    // '***' đóng đậm: '*' trong là nghiêng lồng nhau nên đóng ở hai ký tự cuối
     if (!single) while (src[j + 2] === delim[0]) j++
-    // A single '*' must not be half of '**'.
+    // Một '*' không được là nửa của '**'
     const partOfDouble = single && delim === '*' && (src[j + 1] === '*' || src[j - 1] === '*')
     const content = src.slice(from, j)
     const okContent = content.length > 0 && !/^\s/.test(content) && !/\s$/.test(content)
-    // '_' only closes at a word boundary (keeps snake_case intact).
+    // '_' chỉ đóng ở ranh giới từ (giữ nguyên snake_case)
     const okBoundary = delim[0] !== '_' || !WORD_CHAR.test(src[j + delim.length] ?? '')
     if (!partOfDouble && okContent && okBoundary) return j
     j = src.indexOf(delim, j + 1)
@@ -44,6 +42,7 @@ function findClose(src: string, delim: string, from: number): number {
   return -1
 }
 
+// Parse đậm/nghiêng/code trong một dòng
 export function parseInline(src: string, depth = 0): Inline[] {
   const out: Inline[] = []
   let i = 0
@@ -71,7 +70,7 @@ export function parseInline(src: string, depth = 0): Inline[] {
           continue
         }
       }
-      // Unmatched marker: keep it literally (both characters of a double marker).
+      // Dấu không khớp thì giữ nguyên chữ
       pushText(out, delim)
       i += delim.length
       continue
@@ -82,12 +81,14 @@ export function parseInline(src: string, depth = 0): Inline[] {
   return out
 }
 
+// Parse cả văn bản thành các khối đoạn và danh sách
 export function parseMarkdownLite(input: string): Block[] {
   const src = input.slice(0, MAX_INPUT).replace(/\r\n?/g, '\n')
   const blocks: Block[] = []
   let para: string[] = []
   let list: { ordered: boolean; items: string[] } | null = null
 
+  // Chốt đoạn văn đang gom
   const flushPara = () => {
     if (!para.length) return
     const children: Inline[] = []
@@ -128,7 +129,7 @@ export function parseMarkdownLite(input: string): Block[] {
       blocks.push({ type: 'paragraph', children: [{ type: 'bold', children: parseInline((heading[1] ?? '').trim()) }] })
       continue
     }
-    // A plain line right after a list item continues that item ("lazy" continuation).
+    // Dòng thường ngay sau mục danh sách là phần nối tiếp của mục đó
     if (list && /^\s{2,}/.test(raw)) {
       const items: string[] = list.items
       items[items.length - 1] = `${items.at(-1) ?? ''} ${line.trim()}`
@@ -142,7 +143,7 @@ export function parseMarkdownLite(input: string): Block[] {
   return blocks
 }
 
-/** Plain text of a parsed tree (used for TTS and copy). */
+// Văn bản thuần của cây đã parse (cho TTS và sao chép)
 export function plainText(blocks: Block[]): string {
   const inl = (xs: Inline[]): string =>
     xs.map((x) => (x.type === 'text' || x.type === 'code' ? x.text : x.type === 'br' ? '\n' : inl(x.children))).join('')

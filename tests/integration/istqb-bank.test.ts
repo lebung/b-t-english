@@ -1,7 +1,4 @@
-// ISTQB question bank (§9 quality review, §1 provenance): "Select TWO" keys, keys withheld while an exam runs, an
-// unknown LO never mapped silently, AI-only approvals labelled until the learner confirms, misconception tags and an
-// AI-written explanation on imports, rejected questions not blocking a re-import, and the difficulty stage.
-// Runs with the deterministic mock AI (the mock reviewer answers with the first option(s); difficulty follows K).
+// Ngân hàng câu hỏi ISTQB: khoá "chọn HAI", khoá ẩn khi đang thi, LO lạ không bị ánh xạ ngầm, nhãn duyệt chỉ bằng AI
 import { describe, expect, it } from 'vitest'
 import { runModuleMigrations } from '../../src/main/db/migrations'
 import { ISTQB_MIGRATIONS } from '../../src/modules/istqb/main/migrations'
@@ -10,6 +7,7 @@ import { IstqbService } from '../../src/modules/istqb/main/service'
 import { MISCONCEPTIONS, QUALITY_STAGE_VI } from '../../src/modules/istqb/shared/types'
 import { makeKernel } from '../helpers/kernel'
 
+// Dựng dịch vụ ISTQB với đồng hồ cố định, AI giả và seed xác định
 async function setup() {
   const t = new Date('2026-12-02T08:00:00Z').getTime()
   const { kernel } = await makeKernel({ now: () => new Date(t) })
@@ -31,7 +29,6 @@ describe('ISTQB bank – Select TWO', () => {
     expect(() => svc.setStatus({ id: q.id, version: 1, status: 'approved', answer: ['b'] })).toThrow(/đúng 2/)
     const v2 = svc.setStatus({ id: q.id, version: 1, status: 'approved', answer: ['d', 'b'] })
     expect(v2).toMatchObject({ version: 2, select: 2, answer: ['b', 'd'], status: 'approved' })
-    // the learner chose the key: a human decision, not an AI-only approval
     expect(v2).toMatchObject({ humanReviewed: true, aiOnly: false })
   })
 
@@ -56,7 +53,7 @@ describe('ISTQB bank – keys hidden during an exam', () => {
       expect(q).toMatchObject({ keysHidden: true, answer: [], explanation: null, review: null, note: '' })
     const json = JSON.stringify(bank)
     expect(json).not.toMatch(/Đúng:|independentAnswer|optionsVi/)
-    // every other way to read a bank view is redacted too, and a re-review (it would solve the question) is refused
+    // Mọi cách đọc khác của bank cũng bị che, và duyệt lại (sẽ giải câu hỏi) bị từ chối
     expect(svc.setStatus({ id: imported.id, version: 1, status: 'flagged' })).toMatchObject({
       keysHidden: true,
       answer: [],
@@ -77,21 +74,19 @@ describe('ISTQB bank – §9 review stages', () => {
   it('an LO that is not in the syllabus is flagged for review, never silently mapped', async () => {
     const { svc } = await setup()
     const q = (await svc.importQuestions({ text: `${STEM}\nLO: FL-2.9.9\nAnswer: a` })).added[0]!
-    // the reviewer agrees with the key, but the question still waits for the learner
     expect(q.review?.conflict).toBe(false)
     expect(q.status).toBe('needs_review')
     expect(q.aiOnly).toBe(false)
     expect(q.lo).toMatch(/^FL-2\./)
     expect(q.note).toMatch(/FL-2\.9\.9.*không có trong syllabus/)
     expect(q.review?.stages.find((s) => s.stage === 'lo_classification')).toMatchObject({ ok: false })
-    // a known LO passes the classification stage
     const ok = (await svc.importQuestions({ text: 'Which activity belongs to test analysis?\nAnswer: a' })).added[0]!
     expect(ok.review?.stages.find((s) => s.stage === 'lo_classification')).toMatchObject({ ok: true })
   })
 
   it('estimates difficulty (stage 9) and records the duplicate check as a named stage', async () => {
     const { svc } = await setup()
-    // FL-4.2.2 is K3: the reviewer's estimate ("hard") replaces the generator's own label ("medium")
+    // FL-4.2.2 là K3: ước lượng độ khó của người duyệt thay nhãn của bộ sinh
     const { added } = await svc.generate({ lo: 'FL-4.2.2', count: 2 })
     for (const q of added) {
       expect(q.difficulty).toBe('hard')
@@ -100,7 +95,6 @@ describe('ISTQB bank – §9 review stages', () => {
       expect(q.review?.stages.find((s) => s.stage === 'difficulty')).toMatchObject({ ok: true })
       expect(q.review?.stages.find((s) => s.stage === 'duplicate_check')).toMatchObject({ ok: true })
     }
-    // an imported question is no longer hardcoded "medium" (FL-1.1.1 is K1)
     const imp = (await svc.importQuestions({ text: `${STEM}\nAnswer: a` })).added[0]!
     expect(imp.difficulty).toBe('easy')
     expect(imp.review?.stages.map((s) => s.stage).slice(0, 2)).toEqual(['content_extraction', 'lo_classification'])
@@ -131,15 +125,13 @@ describe('ISTQB bank – AI is not the final proof', () => {
       [q.id],
     )
     expect(events.map((e) => e.actor)).toEqual(['generate', 'user'])
-    // a new AI review does not undo the learner's confirmation
+    // AI duyệt lại không huỷ xác nhận của người học
     expect(await svc.reviewQuestion({ id: q.id, version: 1 })).toMatchObject({ aiOnly: false, humanReviewed: true })
 
-    // official sample imports keep their behaviour (approved when the reviewer agrees) but carry the label
     const s = (await svc.importQuestions({ text: `${STEM}\nAnswer: a`, sample: { set: 'A', firstNumber: 1 } }))
       .added[0]!
     expect(s).toMatchObject({ official: true, status: 'approved', aiOnly: true })
 
-    // the learner can flag an AI-approved question instead
     const g = (await svc.generate({ lo: 'FL-1.1.1', count: 1 })).added[0]!
     expect(svc.setStatus({ id: g.id, version: 1, status: 'flagged', note: 'Đáp án đáng ngờ' }).status).toBe('flagged')
   })
@@ -169,7 +161,6 @@ describe('ISTQB bank – explanations and misconception tags on imports', () => 
     const v3 = await svc.reviewQuestion({ id: q.id, version: 2 })
     expect(v3).toMatchObject({ version: 3, answer: ['a'], status: 'approved', humanReviewed: true })
     expect(Object.keys(v3.explanation!.misconceptions).sort()).toEqual(['b', 'c', 'd'])
-    // earlier versions are never changed
     expect(svc.bank().find((x) => x.id === q.id)!.version).toBe(3)
   })
 })

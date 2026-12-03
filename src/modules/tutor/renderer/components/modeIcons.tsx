@@ -1,4 +1,4 @@
-// Icon per tutor mode.
+// Icon cho từng chế độ tutor
 import { AudioLines, Briefcase, Coffee, Gavel, GraduationCap, Heart, SpellCheck, type LucideIcon } from 'lucide-react'
 import type { TutorStyle } from '@shared/types'
 

@@ -1,5 +1,4 @@
-// IPC handlers for kernel services. Electron-specific actions (dialogs, shell, notifications, relaunch)
-// come in through the HostBridge so these handlers stay testable without Electron.
+// IPC cho các dịch vụ kernel; hành động riêng của Electron đi qua HostBridge
 import fs from 'node:fs'
 import path from 'node:path'
 import type { AppSettings, DiagnosticsInfo, UpdateStatus } from '@shared/types'
@@ -12,6 +11,7 @@ import { registerCloudHandlers, restoreDatabaseFrom } from './cloudHandlers'
 import { UserError, type IpcRouter } from './router'
 import { registerTelegramHandlers } from './telegramHandlers'
 
+// Thao tác riêng của Electron (hộp thoại, shell, thông báo) qua cầu nối để handler test được không cần Electron
 export interface HostBridge {
   version: string
   versions: { electron: string; chrome: string; node: string }
@@ -24,12 +24,12 @@ export interface HostBridge {
   openExternal(url: string): Promise<void>
   openPath(dir: string): Promise<void>
   notify(title: string, body: string): void
-  /** Closes the database and restarts the app (used after restore). */
+  /** Đóng CSDL và khởi động lại app (dùng sau khi khôi phục) */
   relaunch(): void
-  /** Applies OS-level settings (start with Windows) after the user changes them. */
+  /** Áp dụng cài đặt cấp hệ điều hành (khởi động cùng Windows) sau khi người dùng đổi */
   applySystemSettings?(settings: AppSettings): void
   online(): boolean | null
-  /** Self-update (absent in tests and development builds). */
+  /** Tự cập nhật (không có trong test và bản dev) */
   updates?: {
     status(): UpdateStatus
     check(): Promise<UpdateStatus>
@@ -37,6 +37,7 @@ export interface HostBridge {
   }
 }
 
+// Trạng thái cập nhật khi không hỗ trợ (dev, test)
 function noUpdates(version: string): UpdateStatus {
   return {
     state: 'unsupported',
@@ -52,6 +53,7 @@ function noUpdates(version: string): UpdateStatus {
   }
 }
 
+// Chỉ cho mở các trang https trong danh sách này ra trình duyệt ngoài
 const ALLOWED_HOSTS = [
   'aistudio.google.com',
   'ai.google.dev',
@@ -66,8 +68,9 @@ const ALLOWED_HOSTS = [
   'glossary.istqb.org',
 ]
 
+// Đăng ký IPC cho các dịch vụ kernel
 export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge): void {
-  // ---------- app ----------
+  // App
   r.handle('app:bootstrap', () => {
     const profile = k.learner.profile()
     return {
@@ -83,6 +86,7 @@ export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge
     }
   })
 
+  // Chẩn đoán: phiên bản, kích thước DB, số dòng từng bảng, trạng thái khoá AI
   r.handle('app:diagnostics', () => {
     const tables = [
       'vocabulary',
@@ -126,6 +130,7 @@ export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge
     }
   })
 
+  // Chặn mọi liên kết không phải https hoặc ngoài danh sách cho phép
   r.handle('app:openExternal', async ({ url }) => {
     const u = new URL(url)
     if (u.protocol !== 'https:' || !ALLOWED_HOSTS.includes(u.hostname)) {
@@ -152,12 +157,12 @@ export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge
     return null
   })
 
-  // ---------- updates ----------
+  // Cập nhật
   r.handle('update:status', () => host.updates?.status() ?? noUpdates(host.version))
   r.handle('update:check', async () => (host.updates ? host.updates.check() : noUpdates(host.version)))
   r.handle('update:install', async () => (host.updates ? host.updates.install() : noUpdates(host.version)))
 
-  // ---------- learner ----------
+  // Người học
   r.handle('learner:profile', () => k.learner.profile())
   r.handle('learner:updateProfile', (patch) => k.learner.updateProfile(patch))
   r.handle('learner:skills', () => k.learner.skillLevels())
@@ -174,7 +179,7 @@ export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge
     return null
   })
 
-  // ---------- settings ----------
+  // Cài đặt
   r.handle('settings:get', () => k.settings.get())
   r.handle('settings:update', (patch) => {
     const next = k.settings.update(patch)
@@ -183,7 +188,7 @@ export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge
     return next
   })
 
-  // ---------- AI ----------
+  // AI
   r.handle('ai:config', () => k.ai.getConfig())
   r.handle('ai:updateConfig', (patch) => k.ai.updateConfig(patch))
   r.handle('ai:setKey', ({ provider, key }) => {
@@ -197,7 +202,7 @@ export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge
   r.handle('ai:test', ({ provider }) => k.ai.testConnection(provider))
   r.handle('ai:models', ({ provider }) => k.ai.listModels(provider))
 
-  // ---------- audio ----------
+  // Âm thanh (TTS có cache trên đĩa)
   const ttsCache = new TtsCache(path.join(k.paths.userData, 'cache', 'tts'))
   r.handle('audio:tts', async ({ text, engine, voice, speed }) => {
     const key = `${engine}|${k.ai.getConfig().providers[engine].model}|${voice ?? ''}|${speed ?? 1}|${text}`
@@ -209,7 +214,7 @@ export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge
   })
   r.handle('audio:stt', ({ audio, mimeType, hint }) => k.ai.transcribe(audio, mimeType, hint))
 
-  // ---------- vocabulary ----------
+  // Từ vựng
   r.handle('vocab:save', (input) => k.vocab.save(input))
   r.handle('vocab:list', (filter) => k.vocab.list(filter ?? {}))
   r.handle('vocab:get', ({ id }) => k.vocab.get(id))
@@ -224,6 +229,7 @@ export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge
   r.handle('vocab:topics', () => k.vocab.topics())
   r.handle('vocab:dictionary', (input) => {
     const q = norm(input?.query?.trim() ?? '')
+    // Từ bắt đầu bằng truy vấn xếp trước, sau đó theo bảng chữ cái
     const all = k.content
       .dictionary()
       .filter(
@@ -231,7 +237,6 @@ export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge
           (!input?.cefr || e.cefr === input.cefr) && (!q || norm(e.word).includes(q) || norm(e.meaningVi).includes(q)),
       )
       .sort((a, b) => {
-        // Words starting with the query first, then alphabetical.
         const pa = q && norm(a.word).startsWith(q) ? 0 : 1
         const pb = q && norm(b.word).startsWith(q) ? 0 : 1
         return pa - pb || a.word.localeCompare(b.word)
@@ -243,7 +248,7 @@ export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge
   r.handle('vocab:levelWords', (input) => k.vocab.levelWords(input))
   r.handle('vocab:addLevelWords', ({ cefr, count }) => k.vocab.addLevelWords(cefr, count))
 
-  // ---------- progress ----------
+  // Tiến độ
   r.handle('progress:game', () => k.progress.gameState())
   r.handle('progress:quests', () => k.progress.quests())
   r.handle('progress:achievements', () => k.progress.achievements())
@@ -251,7 +256,7 @@ export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge
   r.handle('progress:activity', (input) => k.progress.activity(input?.limit ?? 50, input?.beforeId))
   r.handle('progress:calendar', ({ from, to }) => k.progress.calendar(from, to))
 
-  // ---------- library ----------
+  // Thư viện
   r.handle('library:favorites', (input) => k.settings.favorites(input?.kind))
   r.handle('library:toggleFavorite', ({ kind, ref, title }) => k.settings.toggleFavorite(kind, ref, title))
   r.handle('library:isFavorite', ({ kind, ref }) => k.settings.isFavorite(kind, ref))
@@ -262,16 +267,16 @@ export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge
     return null
   })
 
-  // ---------- search ----------
+  // Tìm kiếm
   r.handle('search:query', ({ q }) => k.search.search(q))
 
-  // ---------- Telegram ----------
+  // Telegram
   registerTelegramHandlers(r, k)
 
-  // ---------- online account, sync and cloud backups ----------
+  // Tài khoản online, đồng bộ và sao lưu đám mây
   registerCloudHandlers(r, k, host)
 
-  // ---------- data ----------
+  // Dữ liệu
   r.handle('data:backups', () => k.data.listBackups())
   r.handle('data:createBackup', () => k.data.createBackup('manual'))
   r.handle('data:deleteBackup', ({ file }) => {
@@ -309,6 +314,7 @@ export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge
     fs.writeFileSync(file, k.data.vocabularyCsv(), 'utf8')
     return { file }
   })
+  // Giới hạn file nhập 20 MB; lỗi đọc file đều báo chung cho người dùng
   r.handle('data:importVocab', async () => {
     const file = await host.openFile({
       title: 'Nhập từ vựng',

@@ -1,4 +1,4 @@
-// Favorites and bookmarks collected across modules.
+// Yêu thích và đánh dấu từ mọi module
 import { Bookmark, Heart, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -6,7 +6,7 @@ import { Button, Card, EmptyState, ErrorState, LoadingBlock, PageHeader, Tabs } 
 import { useFormat, useL } from '../i18n'
 import { api, useApi } from '../lib/api'
 
-/** Maps a favorite/bookmark kind to the route that opens it. */
+// Đổi loại yêu thích/đánh dấu thành route mở nó
 export function routeFor(kind: string, ref: string): string {
   switch (kind) {
     case 'reading':
@@ -41,6 +41,7 @@ const KIND_LABEL: Record<string, { en: string; vi: string }> = {
   tutor: { en: 'Tutor', vi: 'Gia sư' },
 }
 
+// Trang thư viện yêu thích
 export function LibraryPage() {
   const L = useL()
   const f = useFormat()

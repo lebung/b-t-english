@@ -1,5 +1,4 @@
-// Tutor Edge Function (PWA): JWT verification via /auth/v1/user, CORS, request validation, learner context,
-// daily quota and error mapping.
+// Edge Function gia sư (PWA): xác thực JWT, CORS, kiểm tra request, hạn mức ngày, ánh xạ lỗi
 import { describe, expect, it } from 'vitest'
 import { handleTutor, readEnv } from '../../supabase/functions/_shared/handlers'
 import { parseTutorRequest, TutorHttpError } from '../../supabase/functions/_shared/tutor'
@@ -9,6 +8,7 @@ const env = readEnv(
   (k) => ({ SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY, SUPABASE_ANON_KEY: 'anon', AI_DAILY_LIMIT: '1' })[k],
 )
 
+// Dựng Edge Function gia sư với người dùng JWT và dữ liệu mẫu
 function setup() {
   const sb = new FakePostgrest()
   sb.users.set('user-jwt', { id: USER, email: 'lan@example.com' })

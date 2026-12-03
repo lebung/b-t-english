@@ -1,5 +1,4 @@
-// "Your books" on the reading library: import an EPUB or .txt book from this PC, continue where you stopped, and
-// see how much you have read (chapters, words, time, speed – all books together).
+// Mục "Sách của bạn": nhập EPUB/.txt, đọc tiếp, thống kê đọc
 import {
   BellRing,
   BookCheck,
@@ -35,9 +34,10 @@ import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
 import type { BookGoal, BookStats, BookSummary } from '../../contract'
 
-/** Same limit as the main process (BOOK_LIMITS.fileBytes). */
+// Cùng giới hạn với main (BOOK_LIMITS.fileBytes)
 const MAX_FILE_BYTES = 30 * 1024 * 1024
 
+// File → base64 để gửi qua IPC
 const toBase64 = (file: File) =>
   new Promise<string>((resolve, reject) => {
     const r = new FileReader()
@@ -46,6 +46,7 @@ const toBase64 = (file: File) =>
     r.readAsDataURL(file)
   })
 
+// Danh sách sách và nút nhập sách
 export function BooksSection() {
   const L = useL()
   const fmt = useFormat()
@@ -198,6 +199,7 @@ export function BooksSection() {
   )
 }
 
+// Dải thống kê đọc và chuỗi ngày
 function BookStatsStrip({ stats, onChange }: { stats: BookStats; onChange: () => void }) {
   const L = useL()
   const fmt = useFormat()
@@ -268,8 +270,7 @@ function BookStatsStrip({ stats, onChange }: { stats: BookStats; onChange: () =>
   )
 }
 
-/** The last 14 days as small bars (words of the chapters finished each day) and the reading streak. */
-/** The evening nudge that keeps the streak: on/off and its time (Telegram, and Windows when notifications are on). */
+// Nhắc đọc buổi tối giữ chuỗi: bật/tắt và giờ
 function StreakReminder() {
   const L = useL()
   const toast = useApp((s) => s.toast)
@@ -325,7 +326,7 @@ function StreakReminder() {
   )
 }
 
-/** Today's progress towards the daily goal, and the goal itself (minutes or chapters a day). */
+// Tiến độ hôm nay và mục tiêu hằng ngày
 function DailyGoal({ stats, onChange }: { stats: BookStats; onChange: () => void }) {
   const L = useL()
   const toast = useApp((s) => s.toast)
@@ -405,6 +406,7 @@ function DailyGoal({ stats, onChange }: { stats: BookStats; onChange: () => void
   )
 }
 
+// 14 ngày gần nhất dạng cột nhỏ
 function ReadingDays({ stats, onChange }: { stats: BookStats; onChange: () => void }) {
   const L = useL()
   const fmt = useFormat()

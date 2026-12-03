@@ -1,6 +1,4 @@
-// Tables owned by the ISTQB module (prefixed istqb_). Append-only: never edit a released migration.
-// Local to this PC: official sample questions and the learner's screenshots must never leave the machine. A summary
-// row per submitted exam goes to lesson_attempts (synced), without any question text.
+// Bảng của mode ISTQB (istqb_), chỉ lưu trên máy; chỉ thêm, không sửa migration đã phát hành
 import type { Migration } from '../../../main/db/migrations'
 
 const V1 = `

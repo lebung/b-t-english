@@ -1,8 +1,4 @@
-// Desktop-side in-memory stand-in for a Supabase project (Auth email OTP, PostgREST, RPC, Storage), served
-// through a fake fetch. It implements the semantics of supabase/migrations/0001_init.sql that the desktop relies
-// on: sync_push last-writer-wins on client_updated_at, a global increasing seq cursor, the devices FK, RLS per
-// user, delete_my_data and the private `backups/<uid>/` bucket. Used by tests/integration/cloud-*.test.ts.
-
+// Giả lập Supabase trong bộ nhớ (Auth OTP, PostgREST, RPC, Storage) qua fetch giả, theo 0001_init.sql
 export const FAKE_URL = 'https://lqtest.supabase.co'
 export const FAKE_ANON = 'eyJhbGciOiJIUzI1NiJ9.anon-public-key.signature_abc123'
 
@@ -51,25 +47,26 @@ interface PushRow {
   client_updated_at: string
 }
 
+// Tạo Response JSON
 const json = (body: unknown, status = 200) =>
   new Response(body === undefined ? null : JSON.stringify(body), {
     status,
     headers: { 'content-type': 'application/json' },
   })
 
-/** Postgres renders timestamptz with an explicit offset – clients must parse, not compare strings. */
+// Postgres trả timestamptz có offset: client phải parse chứ không so chuỗi
 const pgTime = (iso: string) => new Date(iso).toISOString().replace('Z', '+00:00')
 
+// Supabase giả: trạng thái người dùng, phiên, bảng và bucket nằm trong bộ nhớ
 export class FakeCloud {
   readonly requests: FakeRequest[] = []
   readonly codes = new Map<string, string>()
-  readonly users = new Map<string, string>() // email → user id
+  readonly users = new Map<string, string>()
   readonly sessions: Session[] = []
   readonly rows = new Map<string, SyncRow>()
   readonly devices = new Map<string, Device>()
   readonly profiles = new Map<string, { user_id: string; display_name: string }>()
-  readonly objects = new Map<string, { bytes: Uint8Array; created_at: string }>() // "<bucket>/<path>"
-  /** Every sync_push call: device id and the rows it carried. */
+  readonly objects = new Map<string, { bytes: Uint8Array; created_at: string }>()
   readonly pushes: { device: string | null; rows: { tbl: string; row_key: string; data: unknown }[] }[] = []
   seq = 0
   down = false
@@ -98,7 +95,6 @@ export class FakeCloud {
     return this.route(method, url, headers, body)
   }) as typeof fetch
 
-  /** Latest OTP code e-mailed to `email`. */
   code(email: string): string {
     const c = this.codes.get(email.toLowerCase())
     if (!c) throw new Error(`no code sent to ${email}`)
@@ -111,7 +107,6 @@ export class FakeCloud {
     return id
   }
 
-  /** Makes every current access token invalid (server-side expiry / key rotation). */
   expireAccessTokens() {
     for (const s of this.sessions) s.accessValid = false
   }
@@ -124,7 +119,6 @@ export class FakeCloud {
     return [...this.rows.values()].filter((r) => r.user_id === userId).sort((a, b) => a.seq - b.seq)
   }
 
-  /** Writes a row as the server bot / PWA would (device_id null). */
   serverWrite(
     userId: string,
     row: {
@@ -183,7 +177,7 @@ export class FakeCloud {
   private route(method: string, url: URL, headers: Record<string, string>, body: unknown): Response {
     const p = url.pathname
     const b = (body ?? {}) as Record<string, unknown>
-    // ---------- auth ----------
+    // Xác thực
     if (p === '/auth/v1/otp' && method === 'POST') {
       if (this.rateLimitOtp) return json({ msg: 'email rate limit exceeded' }, 429)
       const email = String(b.email).toLowerCase()
@@ -201,7 +195,7 @@ export class FakeCloud {
     if (p === '/auth/v1/token' && url.searchParams.get('grant_type') === 'refresh_token') {
       const s = this.sessions.find((x) => x.refresh === b.refresh_token && x.refreshValid)
       if (!s) return json({ error: 'invalid_grant', error_description: 'Invalid Refresh Token' }, 400)
-      s.refreshValid = false // rotation
+      s.refreshValid = false
       s.accessValid = false
       return json(this.sessionBody(this.issue(s.userId), this.emailOf(s.userId)))
     }
@@ -216,7 +210,7 @@ export class FakeCloud {
     }
     if (!uid) return json({ message: 'JWT expired', code: 'PGRST301' }, 401)
 
-    // ---------- PostgREST ----------
+    // PostgREST
     if (p === '/rest/v1/rpc/sync_push') return this.syncPush(uid, b)
     if (p === '/rest/v1/rpc/delete_my_data') {
       for (const [k, r] of this.rows) if (r.user_id === uid) this.rows.delete(k)
@@ -253,7 +247,7 @@ export class FakeCloud {
     }
     if (p.startsWith('/functions/v1/')) return json({ ok: true, name: p.split('/').pop() })
 
-    // ---------- Storage ----------
+    // Storage
     const own = (objectPath: string) => objectPath.split('/')[0] === uid
     if (p.startsWith('/storage/v1/object/list/')) {
       const bucket = p.split('/')[5] as string
@@ -309,7 +303,7 @@ export class FakeCloud {
     for (const r of rows) {
       const key = `${uid}\u0000${r.tbl}\u0000${r.row_key}`
       const prev = this.rows.get(key)
-      // sync_push: "where s.client_updated_at <= excluded.client_updated_at"
+      // Như sync_push: chỉ ghi khi client_updated_at không cũ hơn
       if (prev && Date.parse(prev.client_updated_at) > Date.parse(r.client_updated_at)) continue
       this.rows.set(key, {
         user_id: uid,

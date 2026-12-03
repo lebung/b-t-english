@@ -1,6 +1,4 @@
-// Grades an Exercism-style exercise: the learner's solution files + the track's JUnit 5 / AssertJ tests are
-// compiled with javac and run with the JUnit Platform console launcher (bundled in resources/java-lib). Results
-// come back per test, grouped by the `@Tag("task:n")` the tests carry, with the test's @DisplayName.
+// Chấm bài kiểu Exercism: biên dịch bằng javac rồi chạy test JUnit 5 / AssertJ
 import { execFile, spawn } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -12,7 +10,6 @@ export const TEST_LIBS = ['assertj-core-3.25.1.jar', 'byte-buddy-1.14.11.jar']
 export const GRADE_TIMEOUT_MS = 30_000
 
 export interface SourceFile {
-  /** Path relative to the exercise root, e.g. src/main/java/Lasagna.java */
   path: string
   content: string
 }
@@ -27,16 +24,14 @@ export interface TestResult {
 
 export interface GradeResult {
   compiled: boolean
-  /** Errors in the learner's files (line numbers are in those files). */
   compileErrors: (CompileError & { file: string })[]
   tests: TestResult[]
   timedOut: boolean
-  /** Text the learner's code printed while the tests ran. */
   output: string
   ms: number
 }
 
-/** `@Tag("task:2") @DisplayName("…") public void name()` → method → { task, name }. */
+// Đọc `@Tag("task:2") @DisplayName("…")` của từng phương thức thành { task, name }
 export function testIndex(testSource: string): Map<string, { task: number | null; name: string }> {
   const out = new Map<string, { task: number | null; name: string }>()
   const re = /((?:\s*@[A-Za-z.]+(?:\([^)]*\))?\s*)+)\s*(?:public\s+)?void\s+(\w+)\s*\(/g
@@ -50,6 +45,7 @@ export function testIndex(testSource: string): Map<string, { task: number | null
   return out
 }
 
+// Giải mã các thực thể XML trong báo cáo
 const unescapeXml = (s: string) =>
   s
     .replace(/&lt;/g, '<')
@@ -59,7 +55,7 @@ const unescapeXml = (s: string) =>
     .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
     .replace(/&amp;/g, '&')
 
-/** Parses JUnit's legacy XML report into method → passed / failure message. */
+// Phân tích báo cáo XML cũ của JUnit thành phương thức → đạt / lời lỗi
 export function parseJunitXml(xml: string): Map<string, { passed: boolean; message: string | null }> {
   const out = new Map<string, { passed: boolean; message: string | null }>()
   const re = /<testcase\b([^>]*?)(\/>|>([\s\S]*?)<\/testcase>)/g
@@ -85,9 +81,10 @@ export function parseJunitXml(xml: string): Map<string, { passed: boolean; messa
   return out
 }
 
-/** `src/main/java/Lasagna.java:12: error: ';' expected` with the temp folder prefix removed. */
+// Bỏ tiền tố thư mục tạm khỏi thông báo lỗi của trình biên dịch
 export function parseJavacErrors(stderr: string, root: string): (CompileError & { file: string })[] {
   const out: (CompileError & { file: string })[] = []
+  // Đường dẫn tương đối theo gốc bài, dùng dấu /
   const norm = (p: string) => path.relative(root, path.resolve(root, p)).split(path.sep).join('/')
   for (const line of stderr.replace(/\r\n?/g, '\n').split('\n')) {
     const m = /^(.+?\.java):(\d+): error: (.*)$/.exec(line)
@@ -96,6 +93,7 @@ export function parseJavacErrors(stderr: string, root: string): (CompileError & 
   return out
 }
 
+// Chạy một lệnh với giới hạn thời gian và dung lượng đầu ra
 function run(
   file: string,
   args: string[],
@@ -153,10 +151,7 @@ const JVM_FLAGS = [
   '-Duser.country.format=US',
 ]
 
-/**
- * Compiles `files` (solution + tests + helpers) and runs every test class. `javaPath` is the JDK's java
- * executable; javac sits next to it.
- */
+// Biên dịch toàn bộ file rồi chạy mọi lớp test
 export async function grade(
   javaPath: string,
   libDir: string,

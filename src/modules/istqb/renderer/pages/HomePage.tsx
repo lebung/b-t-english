@@ -1,5 +1,4 @@
-// ISTQB mode home: the CTFL v4.0.1 exam facts, the four kinds of practice (standard mock exam, adaptive practice,
-// diagnostic on weak LOs, imported official sample exams), readiness with its confidence, and recent attempts.
+// Trang chủ mode ISTQB: thông tin kỳ thi, các kiểu luyện tập và mức sẵn sàng
 import { BarChart3, BookCheck, ClipboardList, FileText, History, PlayCircle, Stethoscope, Target } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -21,6 +20,7 @@ import { CONFIDENCE, dateVi, MODE_VI } from '../components/common'
 import { ReadinessCard } from '../components/ReadinessCard'
 import { nonNativePref, setNonNativePref, startDiagnostic } from '../diagnostic'
 
+// Trang chủ mode ISTQB
 export default function IstqbHomePage() {
   const navigate = useNavigate()
   const { data, error, reload } = useApi('istqb:overview', undefined, [])
@@ -33,6 +33,7 @@ export default function IstqbHomePage() {
   const [size, setSize] = useState(20)
   const [err, setErr] = useState<string | null>(null)
 
+  // Tạo bài thi theo chế độ rồi chuyển sang làm bài
   const start = async (mode: ExamMode, extra: { size?: number; sampleSet?: string } = {}) => {
     setBusy(mode + (extra.sampleSet ?? ''))
     setErr(null)

@@ -1,4 +1,4 @@
-// Tutor modes (one per TutorStyle): bilingual names, descriptions and starter prompts.
+// Các chế độ tutor (mỗi TutorStyle một chế độ): tên song ngữ, mô tả, câu mở đầu
 import type { TutorStyle } from '@shared/types'
 import { TUTOR_STYLES } from '@shared/types'
 
@@ -8,7 +8,7 @@ export interface ModeInfo {
   descEn: string
   descVi: string
   bestFor: { en: string; vi: string }
-  /** English prompts the learner can send to start, with a Vietnamese gloss. */
+  /** Câu tiếng Anh học viên có thể gửi để bắt đầu, kèm nghĩa tiếng Việt */
   starters: { text: string; vi: string }[]
 }
 

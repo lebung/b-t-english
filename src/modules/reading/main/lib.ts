@@ -1,20 +1,21 @@
-// Pure helpers for the reading module (shared by main and renderer, unit-tested).
+// Hàm thuần của module đọc
 import type { Cefr, Question } from '@shared/content'
 import { CEFR_LEVELS } from '@shared/content'
 import { countWords } from '@core/text'
 
-/** Comfortable reading speed (words per minute) used for time estimates at each level. */
+// Tốc độ đọc thoải mái (từ/phút) theo trình độ
 const LEVEL_WPM: Record<Cefr, number> = { A1: 70, A2: 90, B1: 120, B2: 150, C1: 180, C2: 210 }
 
 export function estimateMinutes(words: number, cefr: Cefr): number {
   return Math.max(1, Math.round(words / LEVEL_WPM[cefr]))
 }
 
-/** Target speed the learner can aim for at a level (used to colour WPM results). */
+// Tốc độ mục tiêu theo trình độ
 export function targetWpm(cefr: Cefr): number {
   return LEVEL_WPM[cefr]
 }
 
+// Tách đoạn của bài đọc
 export function splitParagraphs(body: string): string[] {
   return body
     .split(/\n\s*\n|\r?\n/)
@@ -32,10 +33,7 @@ export interface RecommendCandidate {
   readCount: number
 }
 
-/**
- * Picks passages for the learner's reading level: unread passages at the level first, then i+1
- * (one level above), then one level below, then re-reads. Stable order inside each tier.
- */
+// Gợi ý bài: chưa đọc đúng trình độ, rồi i+1, rồi thấp hơn, rồi đọc lại
 export function recommendPassages(passages: RecommendCandidate[], level: Cefr, limit = 4): string[] {
   const li = CEFR_LEVELS.indexOf(level)
   const tier = (p: RecommendCandidate): number => {
@@ -45,12 +43,13 @@ export function recommendPassages(passages: RecommendCandidate[], level: Cefr, l
   }
   return passages
     .map((p, i) => ({ p, i, t: tier(p) }))
-    .filter((x) => x.t < 10 + 2) // never recommend far-off levels that were already read
+    .filter((x) => x.t < 10 + 2)
     .sort((a, b) => a.t - b.t || a.i - b.i)
     .slice(0, limit)
     .map((x) => x.p.id)
 }
 
+// Chấm quiz: số câu đúng trên tổng
 export function scoreQuiz(
   questions: Pick<Question, 'answerIndex'>[],
   answers: number[],
@@ -59,7 +58,7 @@ export function scoreQuiz(
   return { correct, count: correct.filter(Boolean).length }
 }
 
-/** Turns a title/topic into an id fragment matching /^[a-z0-9-]+$/. */
+// Biến tiêu đề thành id dạng /^[a-z0-9-]+$/
 export function slugify(s: string, max = 40): string {
   const slug = s
     .normalize('NFD')

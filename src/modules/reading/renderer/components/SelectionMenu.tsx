@@ -1,4 +1,4 @@
-// Floating menu shown over selected passage text: highlight (with colour), add a note, explain with AI, listen.
+// Menu nổi trên đoạn chữ được chọn
 import { motion } from 'framer-motion'
 import { Check, Highlighter, Sparkles, StickyNote, Volume2 } from 'lucide-react'
 import { useState } from 'react'
@@ -7,12 +7,14 @@ import { useL } from '@/i18n'
 import { speak } from '@/lib/audio'
 import type { HighlightColor } from '../../contract'
 
+// Lớp màu highlight
 export const HIGHLIGHT_CLASS: Record<HighlightColor, string> = {
   amber: 'bg-amber-400/30',
   green: 'bg-emerald-400/30',
   blue: 'bg-sky-400/30',
   pink: 'bg-pink-400/30',
 }
+// Chấm chọn màu
 export const HIGHLIGHT_DOT: Record<HighlightColor, string> = {
   amber: 'bg-amber-400',
   green: 'bg-emerald-400',
@@ -28,6 +30,7 @@ export interface TextSelection {
   y: number
 }
 
+// Menu nổi: highlight, ghi chú, giải thích, nghe
 export function SelectionMenu({
   sel,
   onHighlight,

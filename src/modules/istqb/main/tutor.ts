@@ -1,7 +1,4 @@
-// AI tutor of the ISTQB mode. The learner asks in Vietnamese (or English) about a concept, a Learning Objective or a
-// question they reviewed. Every answer is grounded in material the app ships: the CTFL v4.0.1 syllabus extract (LO
-// texts), B&T's Vietnamese lessons and the ISTQB Glossary definitions (CC BY 4.0). The AI may only cite LOs and terms
-// it was given; without an AI key the tutor assembles an answer from the same material and says so.
+// Gia sư AI của mode ISTQB: trả lời dựa trên giáo trình trích, bài học và Glossary mà app có sẵn
 import crypto from 'node:crypto'
 import { z } from 'zod'
 import type { Kernel } from '../../../main/kernel'
@@ -13,7 +10,7 @@ import { LESSONS, LO_BY_ID, SYLLABUS } from './content'
 import { GLOSSARY } from './glossary'
 import { FLATTERY } from './prompts'
 
-/** A submitted question the learner asks about (the key is shown only after submission). */
+// Câu hỏi đã nộp mà người học hỏi (đáp án chỉ hiện sau khi nộp)
 export interface ReviewedQuestion {
   lo: string
   stem: string
@@ -48,6 +45,7 @@ export interface TutorInput {
   history: { role: 'user' | 'tutor'; text: string }[]
 }
 
+// Schema câu trả lời của gia sư
 export const TutorSchema = z.object({
   answerVi: z.string().min(1).max(4000),
   refs: z.array(z.string().regex(/^FL-\d\.\d\.\d$/)).max(6),
@@ -57,7 +55,7 @@ export const TutorSchema = z.object({
 })
 export type TutorOutput = z.infer<typeof TutorSchema>
 
-/** The answer assembled from the material alone (no AI): also the deterministic mock for offline tests. */
+// Câu trả lời ghép từ tài liệu (không AI); cũng là mock xác định cho test offline
 export function groundedAnswer(input: TutorInput): TutorOutput {
   const parts: string[] = []
   const r = input.reviewed
@@ -99,6 +97,7 @@ export function groundedAnswer(input: TutorInput): TutorOutput {
   }
 }
 
+// Prompt gia sư: chỉ được trích LO và thuật ngữ đã cung cấp
 export const istqbTutorPrompt = jsonPrompt<TutorInput, TutorOutput>({
   id: 'istqb.tutor',
   version: 1,
@@ -159,12 +158,13 @@ export const istqbTutorPrompt = jsonPrompt<TutorInput, TutorOutput>({
   mock: (input) => groundedAnswer(input),
 })
 
-// ---------- retrieval ----------
+// Truy xuất
 const STOP = new Set(
   'the and for with that this what which when how why are is was can does from into about test testing của và là các những một cho với khi thì được không này đó gì nào như thế nào hãy giải thích trong về'.split(
     ' ',
   ),
 )
+// Tách văn bản thành các từ để so độ trùng
 const words = (s: string) =>
   s
     .toLowerCase()
@@ -194,6 +194,7 @@ const LO_INDEX = SYLLABUS.los.map((l) => {
   return { id: l.id, words: new Set(words(`${l.text} ${g.titleVi} ${g.summaryVi}`)) }
 })
 
+// Dạng thuật ngữ đưa vào prompt làm tài liệu nền
 const ground = (t: GlossaryEntry): GroundTerm => ({
   name: t.name,
   termVi: t.termVi,
@@ -201,7 +202,7 @@ const ground = (t: GlossaryEntry): GroundTerm => ({
   explainVi: t.explainVi,
 })
 
-/** Terms named in the text (English name, abbreviation or Vietnamese name), longest names first. */
+// Thuật ngữ được nêu trong văn bản (tên Anh, viết tắt hoặc tên Việt), tên dài trước
 export function termsIn(text: string): GlossaryEntry[] {
   const low = ` ${text.toLowerCase()} `
   const hit = (s: string) =>
@@ -216,7 +217,7 @@ export function termsIn(text: string): GlossaryEntry[] {
     .sort((a, b) => b.name.length - a.name.length)
 }
 
-/** Learning Objectives a question is about: named ids/sections first, then the best word overlap. */
+// LO mà câu hỏi nói tới: id/mục được nêu trước, rồi theo độ trùng từ
 export function losFor(text: string, terms: GlossaryEntry[]): string[] {
   const named = [...text.matchAll(/(?:FL-)?(\d\.\d\.\d)\b/g)].map((m) => `FL-${m[1]}`).filter((id) => LO_BY_ID.has(id))
   if (named.length) return [...new Set(named)].slice(0, 3)
@@ -229,7 +230,7 @@ export function losFor(text: string, terms: GlossaryEntry[]): string[] {
     .map((x) => x.id)
 }
 
-// ---------- service ----------
+// Dịch vụ
 interface MessageRow {
   id: number
   thread: string
@@ -244,6 +245,7 @@ interface MessageRow {
   model: string | null
   created_at: string
 }
+// Chuyển dòng DB thành tin nhắn gia sư
 const toMessage = (r: MessageRow): TutorMessage => ({
   id: r.id,
   role: r.role,
@@ -258,12 +260,14 @@ const toMessage = (r: MessageRow): TutorMessage => ({
   createdAt: r.created_at,
 })
 
+// Dịch vụ gia sư: lưu hội thoại và trả lời dựa trên tài liệu có sẵn
 export class TutorService {
   constructor(
     private readonly k: Kernel,
     private readonly questionOf: (attemptId: string, index: number) => ReviewedQuestion,
   ) {}
 
+  // Ghi một tin nhắn vào hội thoại
   private insert(m: Omit<MessageRow, 'id'> & { context?: unknown }) {
     this.k.db.run(
       `INSERT INTO istqb_tutor_messages(thread, role, text, lo, refs, terms, follow_up, source, provider, model, context, created_at)
@@ -285,12 +289,14 @@ export class TutorService {
     )
   }
 
+  // Một hội thoại với các tin nhắn
   thread(thread: string): TutorThreadView {
     const rows = this.k.db.all<MessageRow>('SELECT * FROM istqb_tutor_messages WHERE thread = ? ORDER BY id', [thread])
     if (!rows.length) throw new UserError('not_found', 'Không tìm thấy cuộc trò chuyện này.')
     return { thread, title: rows[0]!.text.slice(0, 80), messages: rows.map(toMessage) }
   }
 
+  // Danh sách hội thoại gần đây
   threads(): TutorThreadItem[] {
     return this.k.db
       .all<{ thread: string; title: string; messages: number; updated: string }>(
@@ -334,7 +340,7 @@ export class TutorService {
     ]
       .filter((id) => LO_BY_ID.has(id))
       .slice(0, 3)
-    // A lesson's own chapter terms help when the question names none.
+    // Thuật ngữ của chương bài học giúp khi câu hỏi không nêu thuật ngữ nào
     if (!terms.length && loIds[0]) {
       const ch = LO_BY_ID.get(loIds[0])!.chapter
       const loText = LO_BY_ID.get(loIds[0])!.text.toLowerCase()

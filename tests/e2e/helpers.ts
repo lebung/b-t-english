@@ -1,10 +1,8 @@
-// Shared helpers for the abuse and monkey specs: a seeded PRNG, main-process stubs for actions that
-// would leave the app (file dialogs, external links, folders, relaunch/quit) and a health check that
-// every step must pass (no error boundary, no blank page, no horizontal overflow, IPC still answers).
+// Tiện ích chung cho spec abuse/monkey: PRNG, stub hành động thoát app, kiểm tra sức khoẻ
 import { expect, type ElectronApplication, type Page } from '@playwright/test'
 import { seriousErrors, type LaunchedApp } from './fixtures'
 
-/** mulberry32: tiny deterministic PRNG so a failing walk can be replayed from its seed. */
+// mulberry32: PRNG xác định để phát lại lượt đi từ seed
 export function rng(seed: number) {
   let a = seed >>> 0
   const next = () => {
@@ -23,10 +21,7 @@ export function rng(seed: number) {
 }
 export type Rng = ReturnType<typeof rng>
 
-/**
- * Replaces Electron APIs that open native windows or leave the app, so random clicking cannot
- * block the test on a file dialog, open a browser, or restart/quit the process.
- */
+// Thay API Electron mở cửa sổ gốc hoặc thoát app để click ngẫu nhiên không bị kẹt
 export async function stubLeavingActions(app: ElectronApplication) {
   await app.evaluate(({ app: electronApp, dialog, shell }) => {
     const g = globalThis as unknown as { __lqStubbed?: { external: string[]; dialogs: number; relaunch: number } }
@@ -40,12 +35,12 @@ export async function stubLeavingActions(app: ElectronApplication) {
     sh.openExternal = async (url: string) => void s.external.push(url)
     sh.openPath = async () => ''
     sh.showItemInFolder = () => undefined
-    // Only relaunch is stubbed: Playwright needs quit/exit to close the app at the end of a test.
+    // Chỉ stub relaunch: Playwright cần quit/exit để đóng app cuối test
     ;(electronApp as unknown as Record<string, unknown>).relaunch = () => void s.relaunch++
   })
 }
 
-/** Finishes onboarding through the API so tests start on the dashboard. */
+// Hoàn tất onboarding qua API để test bắt đầu ở dashboard
 export async function completeOnboarding(page: Page, name = 'Minh') {
   await page.evaluate(async (displayName) => {
     await window.lq.invoke('learner:updateProfile', {
@@ -60,9 +55,10 @@ export async function completeOnboarding(page: Page, name = 'Minh') {
   await page.waitForSelector('#main-scroll')
 }
 
+// Đi tới route bằng cách đặt hash
 export const goto = (page: Page, route: string) => page.evaluate((r) => (window.location.hash = `#${r}`), route)
 
-/** Round-trips an IPC call; returns elapsed ms, or Infinity if the renderer or main did not answer in time. */
+// Gọi IPC khứ hồi, trả về ms hoặc Infinity nếu không phản hồi kịp
 export async function ipcPing(page: Page, timeoutMs = 2000): Promise<number> {
   const started = Date.now()
   const ok = await Promise.race([
@@ -83,6 +79,7 @@ export interface Health {
   route: string
 }
 
+// Đọc trạng thái sức khoẻ của trang (lỗi, trắng, tràn ngang)
 export async function readHealth(page: Page): Promise<Health> {
   return page.evaluate(() => {
     const main = document.getElementById('main-scroll')
@@ -98,13 +95,13 @@ export async function readHealth(page: Page): Promise<Health> {
   })
 }
 
-/** Throws a descriptive error when the app is in a broken state. `seen` is the console-error watermark. */
+// Ném lỗi mô tả khi app ở trạng thái hỏng
 export async function assertHealthy(lq: LaunchedApp, seen: number, opts: { ping?: boolean } = {}) {
   const { page } = lq
   const errors = seriousErrors(lq.consoleErrors.slice(seen))
   if (errors.length) throw new Error(`console error: ${errors.join(' | ').slice(0, 600)}`)
   let h = await readHealth(page)
-  // Page transitions and slide-in animations can overflow for a frame; only a lasting state counts.
+  // Animation chuyển trang có thể tràn một khung hình: chỉ tính trạng thái kéo dài
   if (h.blank || h.overflow > 1 || h.docOverflow > 1) {
     await page.waitForTimeout(900)
     h = await readHealth(page)
@@ -119,10 +116,12 @@ export async function assertHealthy(lq: LaunchedApp, seen: number, opts: { ping?
   }
 }
 
+// Khẳng định app đang khoẻ
 export async function expectHealthy(lq: LaunchedApp, seen = 0) {
   await expect(assertHealthy(lq, seen)).resolves.toBeUndefined()
 }
 
+// Đổi kích thước nội dung cửa sổ
 export async function setWindowSize(app: ElectronApplication, width: number, height: number) {
   await app.evaluate(
     ({ BrowserWindow }, size) => BrowserWindow.getAllWindows()[0]?.setContentSize(size.width, size.height),
@@ -130,7 +129,7 @@ export async function setWindowSize(app: ElectronApplication, width: number, hei
   )
 }
 
-/** Strings a careless or mischievous learner might type. */
+// Chuỗi người học bất cẩn hoặc nghịch có thể gõ
 export const NASTY_TEXT = [
   'hello',
   'Xin chào, tôi tên là Nguyễn Văn Minh – học tiếng Anh!',
@@ -155,10 +154,7 @@ export const NASTY_TEXT = [
   'undefined',
 ] as const
 
-/**
- * Wraps the main-process IPC entry point so tests can count calls per channel and inject latency or
- * failures (e.g. "offline") without touching application code. Uses Electron's internal handler map.
- */
+// Bọc điểm vào IPC của main để đếm lệnh theo kênh và chèn độ trễ/lỗi
 export async function instrumentIpc(app: ElectronApplication) {
   await app.evaluate(({ ipcMain }) => {
     type Handler = (e: unknown, channel: string, payload: unknown) => Promise<unknown>
@@ -183,6 +179,7 @@ export async function instrumentIpc(app: ElectronApplication) {
   })
 }
 
+// Đếm số lần main nhận một kênh IPC
 export async function ipcCalls(app: ElectronApplication, channel: string): Promise<number> {
   return app.evaluate(
     (_e, ch) =>
@@ -191,6 +188,7 @@ export async function ipcCalls(app: ElectronApplication, channel: string): Promi
   )
 }
 
+// Chèn độ trễ (ms) cho một kênh IPC
 export async function setIpcDelay(app: ElectronApplication, channel: string, ms: number) {
   await app.evaluate(
     (_e, a) => {
@@ -200,7 +198,7 @@ export async function setIpcDelay(app: ElectronApplication, channel: string, ms:
   )
 }
 
-/** Makes a channel fail like the main process does when the network is down (null clears it). */
+// Cho kênh lỗi như khi mất mạng (null để xoá)
 export async function setIpcFailure(
   app: ElectronApplication,
   channel: string,

@@ -1,4 +1,4 @@
-// Full view of one saved word: meanings, examples, collocations, memory state; edit / favorite / delete.
+// Chi tiết một từ đã lưu: nghĩa, ví dụ, collocation, trạng thái nhớ; sửa/yêu thích/xóa
 import { Heart, Pencil, Trash } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import type { VocabItem } from '@shared/types'
@@ -10,6 +10,7 @@ import { useApp } from '@/lib/store'
 import { REVIEW_STATE_LABEL, SOURCE_LABEL } from '../lib/labels'
 import { Highlight, StrengthMeter } from './bits'
 
+// Chi tiết một từ đã lưu
 export function WordDetail({
   item,
   onClose,
@@ -34,6 +35,7 @@ export function WordDetail({
       </Modal>
     )
 
+  // Bật/tắt yêu thích
   const toggleFav = async () => {
     try {
       onChanged(await api('vocab:update', { id: item.id, patch: { isFavorite: !item.isFavorite } }))
@@ -41,6 +43,7 @@ export function WordDetail({
       useApp.getState().toast({ kind: 'error', title: toApiError(err).message })
     }
   }
+  // Xóa từ sau khi xác nhận
   const remove = async () => {
     setConfirm(false)
     try {
@@ -170,6 +173,7 @@ export function WordDetail({
   )
 }
 
+// Một cặp nhãn và giá trị
 function Info({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>

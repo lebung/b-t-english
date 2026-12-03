@@ -1,4 +1,4 @@
-// Genre metadata (labels, icons, colours) and the original poster art used on library cards.
+// Metadata thể loại (nhãn, icon, màu) và poster cho thẻ thư viện
 import {
   Briefcase,
   Building,
@@ -18,6 +18,7 @@ import { Backdrop, type BackdropId, type Mood } from './Backdrop'
 
 export type Genre = CinemaStory['genre']
 
+// Nhãn, icon, màu theo thể loại
 export const GENRES: Record<Genre, { en: string; vi: string; icon: LucideIcon; from: string; to: string }> = {
   'new-york-life': {
     en: 'Big-city life',
@@ -38,7 +39,7 @@ export const GENRES: Record<Genre, { en: string; vi: string; icon: LucideIcon; f
 
 export const genreMeta = (g: string) => GENRES[g as Genre] ?? GENRES['real-life']
 
-/** Poster: the opening scene's backdrop with a flat title bar and the genre icon. */
+// Poster: nền cảnh mở đầu, thanh tiêu đề và icon thể loại
 export function Poster({
   title,
   genre,
@@ -65,7 +66,6 @@ export function Poster({
       >
         <Icon className="size-5" />
       </div>
-      {/* Flat title bar keeps the title legible over the scene without a gradient scrim. */}
       <div className="absolute inset-x-0 bottom-0 bg-black/65 px-4 py-3">
         <div className="font-display text-xl leading-tight font-semibold text-white">{title}</div>
       </div>

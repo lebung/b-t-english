@@ -1,6 +1,4 @@
-// ISTQB CTFL v4.0.1 exam simulator and strict assessment. Answer keys stay in main until an attempt is submitted;
-// a submitted attempt is an immutable snapshot (enforced by DB triggers). Every report is computed by analysis.ts
-// first; the AI only words it, and each report is stored as a new version with full audit data.
+// Mô phỏng thi CTFL v4.0.1 và đánh giá nghiêm: đáp án ở main tới khi nộp, bài nộp bất biến
 import crypto from 'node:crypto'
 import { localDateKey } from '@core/dates'
 import type { Kernel } from '../../../main/kernel'
@@ -99,9 +97,9 @@ import type { ReviewedQuestion } from './tutor'
 export const ISTQB_MODULE = 'istqb'
 const SYL_VERSION = SYLLABUS.source.version
 const STANDARD_TEMPLATE = `ctfl-${SYL_VERSION}/tables-${SYLLABUS.exam.tablesVersion}`
-/** Seconds of grace after the time limit (slow clocks, the final click). */
+// Số giây ân hạn sau giờ làm bài (đồng hồ chậm, cú nhấp cuối)
 const GRACE_SEC = 30
-/** Share of the standard exam per chapter, from the official blueprint (used to spot under-tested chapters). */
+// Tỷ lệ mỗi chương trong đề chuẩn theo blueprint chính thức (để phát hiện chương ít được thi)
 const CHAPTER_SHARE: Record<number, number> = {}
 for (const g of SYLLABUS.blueprint)
   CHAPTER_SHARE[g.chapter] = (CHAPTER_SHARE[g.chapter] ?? 0) + g.questions / SYLLABUS.exam.questions
@@ -143,15 +141,16 @@ interface ReportRow {
   created_at: string
 }
 
+// Khóa duy nhất của một phiên bản câu hỏi
 const qkey = (id: string, version: number) => `${id}@${version}`
-/** A question version with what its event log adds (latest note, whether the learner confirmed it). */
+// Một phiên bản câu hỏi kèm phần nhật ký sự kiện bổ sung (ghi chú mới nhất, đã xác nhận chưa)
 type Versioned = Question & { note: string; humanReviewed: boolean }
-/** The stored part of a version (the event-derived fields are never written into a new version's data). */
+// Phần được lưu của một phiên bản (trường suy từ sự kiện không ghi vào phiên bản mới)
 const stripLocal = (q: Versioned): Question => {
   const { note: _note, humanReviewed: _human, ...rest } = q
   return rest
 }
-/** The learner's local calendar day (YYYY-MM-DD) of an ISO timestamp, for date filters. */
+// Ngày địa phương (YYYY-MM-DD) của một mốc ISO, cho bộ lọc theo ngày
 const localDay = (iso: string | null) => (iso ? localDateKey(new Date(iso)) : '')
 const parse = <T>(s: string | null | undefined, fallback: T): T => {
   try {
@@ -160,11 +159,12 @@ const parse = <T>(s: string | null | undefined, fallback: T): T => {
     return fallback
   }
 }
+// Thông tin chương và mục của một LO
 const loInfo = (lo: string) => {
   const l = LO_BY_ID.get(lo)
   return { id: lo, k: l?.k ?? 2, text: l?.text ?? '' }
 }
-/** A placeholder LO for an LO id the syllabus does not have: same section, else same chapter, else the first. */
+// LO giữ chỗ cho id LO không có trong giáo trình: cùng mục, rồi cùng chương, rồi LO đầu
 const nearestLo = (id: string) => {
   const [chapter, section] = id.replace(/^FL-/, '').split('.')
   return (
@@ -173,19 +173,21 @@ const nearestLo = (id: string) => {
     SYLLABUS.los[0]!
   ).id
 }
+// Số phút làm bài theo mức K (thêm 25% nếu không phải người bản ngữ)
 export const minutesFor = (ks: KLevel[], nonNative: boolean) => {
   const per = SYLLABUS.exam.minutesPerK
   const base = ks.reduce((s, k) => s + (k === 3 ? per.K3 : k === 2 ? per.K2 : per.K1), 0)
   return Math.max(1, Math.ceil(nonNative ? base * 1.25 : base))
 }
 
+// Dịch vụ thi ISTQB: ngân hàng câu, bài thi, báo cáo, nhập và sinh câu bằng AI
 export class IstqbService {
   constructor(
     private readonly k: Kernel,
     private readonly rng: () => number = Math.random,
   ) {}
 
-  // ---------- question bank ----------
+  // Ngân hàng câu hỏi
   private events(): Map<string, EventRow[]> {
     const map = new Map<string, EventRow[]>()
     for (const e of this.k.db.all<EventRow>(
@@ -197,7 +199,7 @@ export class IstqbService {
     return map
   }
 
-  /** Every version of every question, with its latest status and review applied. */
+  // Mọi phiên bản của mọi câu, kèm trạng thái và rà soát mới nhất
   private allVersions(): Versioned[] {
     const events = this.events()
     const local = this.k.db
@@ -213,13 +215,13 @@ export class IstqbService {
         status: last ? last.status : q.status,
         review: lastReview ? parse<QualityReview | null>(lastReview.review, null) : q.review,
         note: last?.note ?? '',
-        // The learner approved (confirmed) this very version at least once: an append-only 'user' event.
+        // Người học đã duyệt đúng phiên bản này ít nhất một lần (sự kiện 'user' chỉ thêm)
         humanReviewed: ev.some((e) => e.actor === 'user' && e.status === 'approved'),
       }
     })
   }
 
-  /** The latest version of each question. */
+  // Phiên bản mới nhất của mỗi câu
   private questions(): Versioned[] {
     const latest = new Map<string, Versioned>()
     for (const q of this.allVersions()) {
@@ -229,20 +231,22 @@ export class IstqbService {
     return [...latest.values()]
   }
 
-  /** Questions a new one may duplicate: a rejected question never blocks a re-import. */
+  // Các câu mà câu mới có thể trùng: câu bị từ chối không chặn việc nhập lại
   private activeQuestions(): Versioned[] {
     return this.questions().filter((q) => q.status !== 'rejected')
   }
 
+  // Tìm một phiên bản câu hỏi cụ thể
   private findVersion(id: string, version: number) {
     return this.allVersions().find((q) => q.id === id && q.version === version) ?? null
   }
 
-  /** While an exam is in progress the bank never reveals keys, explanations or review details (they hold keys). */
+  // Khi đang thi, ngân hàng không lộ đáp án, giải thích hay chi tiết rà soát
   private keysHidden(): boolean {
     return !!this.inProgress()
   }
 
+  // Dạng ngân hàng của câu hỏi, ẩn đáp án khi đang thi
   private bankView(q: Versioned, hidden = this.keysHidden()): BankQuestionView {
     const humanReviewed = q.humanReviewed || !!q.review?.humanReviewed
     return {
@@ -301,6 +305,7 @@ export class IstqbService {
     )
   }
 
+  // Thêm câu hỏi mới và ghi sự kiện đầu tiên
   private insertQuestion(q: Question) {
     this.k.db.run(
       `INSERT INTO istqb_questions(id, version, source, official, lo, data, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -308,11 +313,7 @@ export class IstqbService {
     )
   }
 
-  /**
-   * The learner's decision on a question. Approving with a different key creates a NEW version (the old key stays
-   * in history and in every attempt that used it); a key is never replaced silently. Approving an AI-approved
-   * question is the learner's confirmation: a new 'user' event whose review copy says humanReviewed.
-   */
+  // Quyết định của người học về câu hỏi; đổi đáp án tạo phiên bản MỚI, không thay thầm lặng
   setStatus(input: {
     id: string
     version: number
@@ -333,7 +334,7 @@ export class IstqbService {
         ...stripLocal(q),
         version: q.version + 1,
         answer,
-        // The old explanation (and its misconception tags) explained the old key; "Kiểm tra lại (AI)" writes a new one.
+        // Giải thích cũ ứng với đáp án cũ; "Kiểm tra lại (AI)" sẽ viết bản mới
         explanation: null,
         status: input.status,
         createdAt: this.k.now().toISOString(),
@@ -358,6 +359,7 @@ export class IstqbService {
     return this.bankView(this.findVersion(q.id, q.version)!)
   }
 
+  // Số lần mỗi câu đã được trả lời trong các bài đã nộp
   private exposure(attempts: AttemptRecord[]): Map<string, number> {
     const m = new Map<string, number>()
     for (const a of attempts)
@@ -365,7 +367,7 @@ export class IstqbService {
     return m
   }
 
-  // ---------- attempts ----------
+  // Bài thi
   private attempts(): AttemptRecord[] {
     return this.k.db
       .all<AttemptRow>('SELECT id, status, data FROM istqb_attempts ORDER BY started_at, id')
@@ -373,12 +375,14 @@ export class IstqbService {
       .filter((a): a is AttemptRecord => !!a)
   }
 
+  // Các bài đã nộp, mới nhất trước
   private submitted(): AttemptRecord[] {
     return this.attempts()
       .filter((a) => a.status === 'submitted')
       .sort((a, b) => (a.submittedAt ?? '').localeCompare(b.submittedAt ?? ''))
   }
 
+  // Đọc một bài theo id, lỗi nếu không có
   private attempt(id: string): AttemptRecord {
     const row = this.k.db.get<AttemptRow>('SELECT id, status, data FROM istqb_attempts WHERE id = ?', [id])
     const a = parse<AttemptRecord | null>(row?.data, null)
@@ -386,6 +390,7 @@ export class IstqbService {
     return a
   }
 
+  // Lưu bài đang làm
   private saveInProgress(a: AttemptRecord) {
     const res = this.k.db.run(`UPDATE istqb_attempts SET data = ? WHERE id = ? AND status = 'in_progress'`, [
       JSON.stringify(a),
@@ -394,10 +399,7 @@ export class IstqbService {
     if (!res.changes) throw new UserError('submitted', 'Bài thi đã nộp, không thể thay đổi.')
   }
 
-  /**
-   * While an exam is running, the keys and explanations of earlier attempts stay hidden: the same questions may be
-   * in the running exam, and "seen before" evidence would no longer be honest.
-   */
+  // Khi đang thi, đáp án các lần trước vẫn ẩn để bằng chứng "đã gặp" còn trung thực
   private guardReview() {
     if (this.inProgress())
       throw new UserError(
@@ -406,10 +408,12 @@ export class IstqbService {
       )
   }
 
+  // Bài đang làm dở nếu có
   private inProgress(): AttemptRecord | null {
     return this.attempts().find((a) => a.status === 'in_progress') ?? null
   }
 
+  // Tổng quan trang chủ: thông tin kỳ thi, ngân hàng, mức sẵn sàng
   overview(): IstqbOverview {
     const all = this.attempts()
     const done = all.filter((a) => a.status === 'submitted')
@@ -468,12 +472,13 @@ export class IstqbService {
     }
   }
 
+  // Dựng đề theo chế độ và tạo bài thi mới
   start(input: StartExamInput): ExamView {
     if (this.inProgress())
       throw new UserError('in_progress', 'Bạn đang có một bài thi chưa nộp – hãy làm tiếp hoặc hủy bài đó trước.')
     const done = this.submitted()
     const exposure = this.exposure(done)
-    // Official sample questions are only used in "sample" mode, so practice exams never leak them into scores.
+    // Đề mẫu chính thức chỉ dùng ở chế độ "sample", không lọt vào điểm
     const approved = this.questions().filter((q) => q.status === 'approved')
     const practice: BankEntry[] = approved
       .filter((q) => !q.official)
@@ -522,7 +527,7 @@ export class IstqbService {
           .slice(0, 8)
         if (!focusLos.length)
           throw new UserError('no_focus', 'Chưa có Learning Objective yếu nào để chẩn đoán – hãy làm một đề trước.')
-        // Diagnostic evidence must come from questions never answered before.
+        // Bằng chứng chẩn đoán phải từ câu chưa từng làm
         const unseen = practice.filter((b) => b.exposure === 0 && focusLos.includes(b.q.lo))
         const perLo = diagnosticPerLo(focusLos.length)
         picked = []
@@ -538,7 +543,7 @@ export class IstqbService {
             'no_unseen',
             'Không đủ câu hỏi mới (chưa từng làm) cho các LO này, và AI chưa tạo được câu mới qua kiểm tra chất lượng. Thử lại sau hoặc tạo câu trong mục Ngân hàng câu hỏi.',
           )
-        // Already chosen per LO (unseen only); keep every one of them, just mix the order.
+        // Đã chọn theo từng LO (chỉ câu chưa gặp); giữ hết, chỉ trộn thứ tự
         picked = shuffle(picked, rng)
         title = `Bài chẩn đoán: ${focusLos.join(', ')} (chỉ câu mới)`
         template = 'diagnostic-1'
@@ -632,6 +637,7 @@ export class IstqbService {
     return this.view(a)
   }
 
+  // LO yếu nhất để nhắm tới trong chẩn đoán
   private weakLos(done: AttemptRecord[]): string[] {
     return masteryByLo(done, SYLLABUS.los)
       .filter(
@@ -642,6 +648,7 @@ export class IstqbService {
       .map((m) => m.lo)
   }
 
+  // Dạng bài thi gửi cho renderer, không có đáp án
   private view(a: AttemptRecord): ExamView {
     const questions: ExamQuestionView[] = a.items.map((it, index) => ({
       index,
@@ -670,13 +677,14 @@ export class IstqbService {
     }
   }
 
+  // Bài thi đang làm hoặc xem lại
   exam(attemptId: string): ExamView {
     const a = this.attempt(attemptId)
     if (a.status !== 'in_progress') throw new UserError('submitted', 'Bài thi này đã nộp.')
     return this.view(a)
   }
 
-  /** Saves one answer (and the time spent on it). Changes are counted; the first answer is kept. */
+  // Lưu một câu trả lời kèm thời gian; đếm số lần đổi, giữ đáp án đầu
   answer(input: {
     attemptId: string
     index: number
@@ -708,12 +716,13 @@ export class IstqbService {
     return null
   }
 
-  /** The renderer's clock, never more than the wall-clock time since the start (plus a little slack). */
+  // Đồng hồ của renderer, không vượt quá thời gian thực từ lúc bắt đầu (cộng chút dung sai)
   private clampElapsed(a: AttemptRecord, elapsedSec: number) {
     const wall = (this.k.now().getTime() - new Date(a.startedAt).getTime()) / 1000
     return Math.max(0, Math.round(Math.min(elapsedSec, wall + 5)))
   }
 
+  // Bỏ một bài đang làm dở
   discard(attemptId: string): null {
     const res = this.k.db.run(`DELETE FROM istqb_attempts WHERE id = ? AND status = 'in_progress'`, [attemptId])
     if (!res.changes) throw new UserError('submitted', 'Chỉ hủy được bài chưa nộp.')
@@ -743,7 +752,7 @@ export class IstqbService {
          WHERE id = ? AND status = 'in_progress'`,
         [done.submittedAt, score, max, done.passed ? 1 : 0, JSON.stringify(done), done.id],
       )
-      // Synced summary (no question text: official sample questions stay on this PC).
+      // Tóm tắt đồng bộ (không có nội dung câu hỏi: đề mẫu chỉ ở trên máy)
       this.k.db.run(
         `INSERT INTO lesson_attempts(module, content_ref, title, score, duration_sec, details, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
         [
@@ -756,7 +765,7 @@ export class IstqbService {
           done.submittedAt,
         ],
       )
-      // The day counts for the shared streak (no English XP).
+      // Ngày này tính vào streak chung (không có XP tiếng Anh)
       this.k.db.run(
         `INSERT INTO activity_log(module, action, title, ref, skill, minutes, xp, date, created_at, score)
          VALUES (?, 'istqb_exam', ?, ?, NULL, ?, 0, ?, ?, ?)`,
@@ -774,6 +783,7 @@ export class IstqbService {
     return this.result(done.id)
   }
 
+  // Kết quả bài đã nộp kèm xem lại từng câu
   result(attemptId: string): AttemptResultView {
     const a = this.attempt(attemptId)
     if (a.status !== 'submitted') throw new UserError('not_submitted', 'Bài thi chưa nộp.')
@@ -846,6 +856,7 @@ export class IstqbService {
     }
   }
 
+  // Danh sách bài đã nộp theo bộ lọc
   history(filter: HistoryFilter = {}): AttemptSummary[] {
     return this.submitted()
       .filter(
@@ -865,6 +876,7 @@ export class IstqbService {
       .reverse()
   }
 
+  // So sánh nhiều bài đã nộp
   compare(ids: string[]): ComparisonView {
     const as = [...new Set(ids)].map((id) => this.attempt(id))
     if (as.some((a) => a.status !== 'submitted'))
@@ -895,6 +907,7 @@ export class IstqbService {
     }
   }
 
+  // Số liệu dashboard theo bộ lọc
   dashboard(filter: DashboardFilter = {}): DashboardView {
     const all = this.submitted()
     const inRange = all.filter(
@@ -908,7 +921,7 @@ export class IstqbService {
     const los = masteryByLo(done, SYLLABUS.los)
     const sectionTitle = new Map(SYLLABUS.chapters.flatMap((c) => c.sections.map((s) => [s.id, s.title] as const)))
     const topics = bySection(done, SYLLABUS.los).map((t) => ({ ...t, title: sectionTitle.get(t.key) ?? t.key }))
-    // LO trend: the latest three attempts against everything before them.
+    // Xu hướng LO: ba bài gần nhất so với mọi bài trước đó
     const recent = done.slice(-3)
     const earlier = done.slice(0, -3)
     const loTrend = earlier.length
@@ -943,14 +956,14 @@ export class IstqbService {
       patterns: errorPatterns(done),
       behaviour: behaviourAcross(done),
       trend: done.map(summarize),
-      // Readiness always looks at the whole record: a filter must not be able to hide a bad exam.
+      // Mức sẵn sàng luôn xét toàn bộ lịch sử: bộ lọc không được che bài thi tệ
       readiness: readinessOf(all, SYLLABUS.los, SYLLABUS.exam.passPercent),
       bands: MASTERY_BANDS.map((b) => ({ band: b.band, min: b.min, vi: b.vi })),
       confidenceVi: CONFIDENCE_VI,
     }
   }
 
-  // ---------- lessons per Learning Objective ----------
+  // Bài học theo Learning Objective
   lessons(): LessonListItem[] {
     const mastery = new Map(masteryByLo(this.submitted(), SYLLABUS.los).map((m) => [m.lo, m]))
     return SYLLABUS.los.map((l) => {
@@ -970,6 +983,7 @@ export class IstqbService {
     })
   }
 
+  // Một bài học theo LO kèm mức nắm vững
   lesson(lo: string): LessonView {
     const info = LO_BY_ID.get(lo)
     if (!info) throw new UserError('not_found', 'Không có Learning Objective này.')
@@ -992,12 +1006,7 @@ export class IstqbService {
     }
   }
 
-  // ---------- reports (append-only, audited) ----------
-  /**
-   * Everything a report may say, computed here: scores, per-LO gaps with chapter, section, mistakes and misconception,
-   * the score trend, LO changes (validated or not by new questions), terminology accuracy and, for comparisons,
-   * chapter/K deltas, behaviour, memory signal and question-level LO shifts.
-   */
+  // Mọi điều báo cáo được phép nói, tính tại đây
   private evidenceFor(
     kind: Exclude<ReportKind, 'explanation'>,
     attempts: AttemptRecord[],
@@ -1041,7 +1050,7 @@ export class IstqbService {
       .filter(
         (m) => m.answered > 0 && (m.band === 'critical' || m.band === 'weak' || m.band === 'basic' || m.recurringError),
       )
-      // recurring errors first, so the cap never drops a repeated mistake
+      // Lỗi lặp lại lên trước để giới hạn số lượng không bỏ mất lỗi lặp
       .sort((a, b) => Number(b.recurringError) - Number(a.recurringError) || a.pct - b.pct)
       .slice(0, 12)
       .map((m) => {
@@ -1077,7 +1086,7 @@ export class IstqbService {
         los: p.los.slice(0, 6),
       }))
 
-    // score trend of the standard mock exams (for one attempt: up to that attempt)
+    // Xu hướng điểm của các đề thi thử chuẩn (với một bài: tới bài đó)
     const last = attempts[attempts.length - 1]
     const trendScope =
       kind === 'comparison'
@@ -1097,12 +1106,12 @@ export class IstqbService {
       confidence: stats.confidence,
     }
 
-    // pooled mastery estimate; a high pooled rate is capped like the LO gates
+    // Ước lượng nắm vững gộp; tỷ lệ gộp cao bị chặn như các cổng LO
     const pooledPct = answered ? Math.round((correct / answered) * 100) : null
     let band = pooledPct === null ? null : bandOf(pooledPct)
     if ((band === 'strong' || band === 'potential') && (confidence !== 'high' || !validatedLos.length)) band = 'good'
 
-    // LO changes: earlier vs later period ("have previous weaknesses improved?")
+    // Thay đổi LO: giai đoạn đầu so với giai đoạn sau ("điểm yếu cũ đã khá hơn chưa?")
     let older: AttemptRecord[] = []
     let newer: AttemptRecord[] = []
     let changeBasis: string
@@ -1115,7 +1124,7 @@ export class IstqbService {
       newer = attempts.slice(-1)
       changeBasis = 'bài đầu với bài cuối được chọn'
     } else {
-      // the later half of the record (at most the latest 3) against everything before it
+      // Nửa sau của lịch sử (tối đa 3 bài mới nhất) so với mọi bài trước đó
       const n = Math.min(3, Math.floor(all.length / 2))
       older = n ? all.slice(0, -n) : []
       newer = n ? all.slice(-n) : []
@@ -1297,7 +1306,7 @@ export class IstqbService {
     return this.reportGet(res.lastInsertRowid)
   }
 
-  /** A strict assessment report; without an AI key the deterministic rule-based wording is used (and labelled so). */
+  // Báo cáo đánh giá nghiêm; không có khóa AI thì dùng lời theo luật (có gắn nhãn)
   async report(input: { kind: Exclude<ReportKind, 'explanation'>; attemptIds: string[] }): Promise<ReportView> {
     const all = this.submitted()
     const attempts = [...new Set(input.attemptIds)].map((id) => this.attempt(id))
@@ -1337,7 +1346,7 @@ export class IstqbService {
     })
   }
 
-  /** AI explanation of one reviewed question, with a NEW verification question. Needs an AI key. */
+  // Giải thích AI cho một câu đã xem lại, kèm câu kiểm tra MỚI; cần khóa AI
   async explain(input: { attemptId: string; index: number }): Promise<ReportView> {
     const a = this.attempt(input.attemptId)
     if (a.status !== 'submitted') throw new UserError('not_submitted', 'Nộp bài trước khi xem giải thích.')
@@ -1354,7 +1363,7 @@ export class IstqbService {
       syllabusRef: q?.syllabusRef ?? it.lo.slice(3),
     })
     const data: ExplanationReport = res.data
-    // A doubt about the key is never acted on automatically: the question is flagged for the learner to check.
+    // Nghi ngờ đáp án không bao giờ tự xử lý: chỉ gắn cờ cho người học kiểm tra
     if (/^CẦN KIỂM TRA/i.test(data.misconceptionVi.trim()))
       this.addEvent(it.qid, it.qversion, 'flagged', 'ai-explain', data.misconceptionVi.slice(0, 400))
     return this.storeReport({
@@ -1371,7 +1380,7 @@ export class IstqbService {
     })
   }
 
-  /** A submitted question for the tutor (the key is only available once the attempt is submitted). */
+  // Một câu đã nộp cho gia sư (đáp án chỉ có sau khi nộp bài)
   reviewedQuestion(attemptId: string, index: number): ReviewedQuestion {
     const a = this.attempt(attemptId)
     if (a.status !== 'submitted') throw new UserError('not_submitted', 'Nộp bài trước khi hỏi gia sư về câu này.')
@@ -1390,10 +1399,7 @@ export class IstqbService {
     }
   }
 
-  /**
-   * Scores the learner's answer to the NEW verification question of an explanation report and stores it as
-   * append-only evidence (a correct answer on the original question is not proof of understanding on its own).
-   */
+  // Chấm câu trả lời cho câu kiểm tra MỚI và lưu làm bằng chứng chỉ thêm
   checkAnswer(input: { reportId: number; key: string }): CheckAnswerResult {
     const row = this.k.db.get<ReportRow>('SELECT * FROM istqb_reports WHERE id = ?', [input.reportId])
     if (!row || row.kind !== 'explanation') throw new UserError('not_found', 'Không tìm thấy câu kiểm chứng.')
@@ -1413,7 +1419,7 @@ export class IstqbService {
     return { correct, answer: data.check.answer, explanationVi: data.check.explanationVi }
   }
 
-  /** Latest explanation report and verification answer per question of an attempt (reused instead of a new AI call). */
+  // Giải thích và câu trả lời kiểm tra mới nhất mỗi câu của một bài (dùng lại thay vì gọi AI)
   private explainedItems(a: AttemptRecord) {
     const reports = this.k.db.all<{ id: number; subject: string; attempt_ids: string }>(
       `SELECT id, subject, attempt_ids FROM istqb_reports WHERE kind = 'explanation' ORDER BY id`,
@@ -1429,6 +1435,7 @@ export class IstqbService {
     return { byKey, checks }
   }
 
+  // Danh sách báo cáo đã lưu
   reports(filter: { kind?: ReportKind } = {}): ReportListItem[] {
     return this.k.db
       .all<ReportRow>(
@@ -1451,6 +1458,7 @@ export class IstqbService {
       }))
   }
 
+  // Một báo cáo đã lưu kèm dấu vết kiểm toán
   reportGet(id: number): ReportView {
     const r = this.k.db.get<ReportRow>('SELECT * FROM istqb_reports WHERE id = ?', [id])
     if (!r) throw new UserError('not_found', 'Không tìm thấy báo cáo này.')
@@ -1475,12 +1483,7 @@ export class IstqbService {
     }
   }
 
-  // ---------- adding questions (AI) ----------
-  /**
-   * The quality review (§9). The reviewer answers without the key; a disagreement flags the question. The app adds
-   * its own named stages: answer check, duplicate detection against the active bank, and the difficulty estimate.
-   * An approval here is an AI-only approval (approvedBy 'ai'): it is labelled until the learner confirms it.
-   */
+  // Rà soát chất lượng (§9): reviewer trả lời không thấy đáp án, lệch thì gắn cờ
   private async review(
     q: Question,
     pool: Question[],
@@ -1545,7 +1548,7 @@ export class IstqbService {
     return { review, status, note, difficulty: res.data.difficulty }
   }
 
-  /** AI-written Vietnamese explanation and misconception tags for the wrong options of a question with a key. */
+  // AI viết giải thích tiếng Việt và thẻ hiểu lầm cho các lựa chọn sai của câu đã có đáp án
   private async annotate(q: Question): Promise<QuestionExplanation> {
     const res = await this.k.ai.run(istqbAnnotatePrompt, {
       stem: q.stem,
@@ -1565,10 +1568,7 @@ export class IstqbService {
     }
   }
 
-  /**
-   * Re-runs the quality review of a question version (a new review event). When the version has a key but no
-   * explanation yet (e.g. a key the learner chose), the AI explanation comes as a NEW version with the same key.
-   */
+  // Chạy lại rà soát một phiên bản câu hỏi (sự kiện review mới)
   async reviewQuestion(input: { id: string; version: number }): Promise<BankQuestionView> {
     if (this.keysHidden())
       throw new UserError(
@@ -1578,10 +1578,10 @@ export class IstqbService {
     const q = this.findVersion(input.id, input.version)
     if (!q) throw new UserError('not_found', 'Không tìm thấy câu hỏi này.')
     const r = await this.review(q, this.activeQuestions())
-    // A review never approves a question the learner rejected, and never un-flags one by itself.
+    // Rà soát không bao giờ duyệt câu người học đã từ chối
     const status: QuestionStatus =
       q.status === 'rejected' ? 'rejected' : q.status === 'flagged' && r.status === 'approved' ? 'flagged' : r.status
-    // A new AI review does not undo the learner's confirmation of the same key.
+    // Rà soát AI mới không hủy xác nhận của người học cho cùng đáp án
     if (status === 'approved' && (q.humanReviewed || q.review?.humanReviewed))
       r.review = { ...r.review, approvedBy: 'human', humanReviewed: true }
     this.addEvent(q.id, q.version, status, 'ai-review', r.note, r.review)
@@ -1627,16 +1627,13 @@ export class IstqbService {
     return this.bankView(this.findVersion(next.id, next.version)!)
   }
 
+  // Câu trong ngân hàng trùng với đề và lựa chọn đã cho, hoặc null
   private duplicateOf(stem: string, options: { text: string }[], pool: Question[]): Question | null {
     const text = `${stem} ${options.map((o) => o.text).join(' ')}`
     return pool.find((p) => similarity(text, `${p.stem} ${p.options.map((o) => o.text).join(' ')}`) >= 0.75) ?? null
   }
 
-  /**
-   * Imports questions from the learner's screenshot or pasted text. Official sample questions are marked official
-   * and private (this PC only). A key printed in the source is kept; the AI never supplies a missing key. An LO the
-   * AI names that is not in the syllabus is never mapped silently: the question waits for the learner.
-   */
+  // Nhập câu từ ảnh chụp hoặc văn bản dán; đáp án in sẵn được giữ, AI không tự bịa
   async importQuestions(input: {
     text?: string
     image?: { base64: string; mimeType: string }
@@ -1731,7 +1728,7 @@ export class IstqbService {
           stages: [extraction, classification, ...r.review.stages],
           approvedBy: status === 'approved' ? 'ai' : null,
         }
-        // The key stays the source's; the explanation is only written for an undisputed key.
+        // Đáp án giữ theo nguồn; chỉ viết giải thích khi đáp án không bị tranh cãi
         if (draft.answer.length && !r.review.conflict) explanation = await this.annotate(draft)
       } catch (err) {
         note = [note, `Chưa kiểm tra chất lượng xong (AI lỗi: ${String(err).slice(0, 120)}).`].filter(Boolean).join(' ')
@@ -1750,12 +1747,7 @@ export class IstqbService {
     return { added, skipped }
   }
 
-  /** Generates new practice questions for one LO; each goes through the quality review before it can be used. */
-  /**
-   * Makes sure each focus LO has enough never-seen questions for an honest diagnostic. Where the bank has run out,
-   * new questions are generated for that LO, aimed at the misconceptions recorded in the learner's wrong answers and
-   * told not to reuse those questions. Generated questions only count once the quality review approved them.
-   */
+  // Bảo đảm mỗi LO trọng tâm đủ câu chưa làm cho chẩn đoán trung thực
   async prepareDiagnostic(input: { focusLos: string[] }): Promise<DiagnosticPrep> {
     const done = this.submitted()
     const focusLos = (input.focusLos.length ? input.focusLos : this.weakLos(done))
@@ -1777,7 +1769,7 @@ export class IstqbService {
     for (const lo of focusLos) {
       const have = unseenCount(lo)
       if (have >= perLo) continue
-      // AI calls are slow: top up at most three LOs per diagnostic, the rest next time.
+      // Gọi AI chậm: mỗi lần chẩn đoán bổ sung tối đa ba LO
       if (calls >= 3) {
         notes.push(`${lo}: còn ${have} câu mới, sẽ tạo thêm ở lần chẩn đoán sau.`)
         continue
@@ -1813,7 +1805,7 @@ export class IstqbService {
     const info = LO_BY_ID.get(input.lo)
     if (!info) throw new UserError('not_found', 'Không có Learning Objective này.')
     const all = this.questions()
-    // A rejected question never counts as a duplicate.
+    // Câu bị từ chối không bao giờ tính là trùng
     const existing: Question[] = all.filter((q) => q.status !== 'rejected')
     const chapter = SYLLABUS.chapters.find((c) => c.n === info.chapter)
     const res = await this.k.ai.run(istqbGeneratePrompt, {
@@ -1877,7 +1869,7 @@ export class IstqbService {
       let review: QualityReview | null = null
       let difficulty = draft.difficulty
       try {
-        // The independent reviewer's estimate (stage 9) wins over the generator's own label.
+        // Ước lượng độ khó của reviewer (giai đoạn 9) thắng nhãn của bộ sinh
         ;({ review, status, note, difficulty } = await this.review(draft, existing))
       } catch (err) {
         note = `Chưa kiểm tra chất lượng (AI lỗi: ${String(err).slice(0, 120)}).`
@@ -1892,7 +1884,7 @@ export class IstqbService {
   }
 }
 
-/** Questions per focus LO in a diagnostic (about 20 questions in total, 2–4 per LO). */
+// Số câu mỗi LO trọng tâm trong chẩn đoán (khoảng 20 câu, 2–4 câu mỗi LO)
 export function diagnosticPerLo(focusCount: number): number {
   return Math.max(2, Math.min(4, Math.floor(20 / Math.max(1, focusCount))))
 }

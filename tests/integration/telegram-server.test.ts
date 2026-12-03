@@ -1,6 +1,4 @@
-// Desktop side of "Bot chạy trên server": mode switch (local polling and sending stop), link status from
-// telegram_links, pairing codes via RPC create_link_code, unlinking, and pushing the coach schedules to
-// notification_schedules on mode switch / sign-in / change – all against a fake Supabase (fake fetch).
+// Phía desktop của "Bot chạy trên server": đổi chế độ, trạng thái liên kết, mã ghép cặp RPC, đẩy lịch coach lên server
 import { describe, expect, it, vi } from 'vitest'
 import type { TelegramLinkCode, TelegramServerStatus, TelegramStatus } from '../../src/shared/telegram'
 import { TELEGRAM_FLAGS } from '../../src/main/kernel/telegram/legacy'
@@ -21,7 +19,7 @@ interface Req {
   body: unknown
 }
 
-/** Just enough Supabase for the Telegram settings page: OTP sign-in, telegram_links, link codes, schedules. */
+// Supabase vừa đủ cho trang cài đặt Telegram: OTP, telegram_links, mã liên kết, lịch
 class FakeCloudServer {
   readonly requests: Req[] = []
   readonly telegramCalls: string[] = []
@@ -57,7 +55,7 @@ class FakeCloudServer {
         return json(
           200,
           this.links.filter((l) => l.user_id === UID),
-        ) // RLS: own row only
+        )
       case 'DELETE /rest/v1/telegram_links':
         if (uidFilter === `eq.${UID}`) this.links = this.links.filter((l) => l.user_id !== UID)
         return json(204)
@@ -82,6 +80,7 @@ class FakeCloudServer {
   }
 }
 
+// App ở chế độ bot thật trỏ vào server giả, tuỳ chọn đã đăng nhập
 async function setup(opts: { signIn?: boolean } = {}) {
   const server = new FakeCloudServer()
   const app = await makeApp({
@@ -141,7 +140,7 @@ describe('Telegram server mode – status and mode switch', () => {
     expect(post?.search).toBe('?on_conflict=user_id')
     expect(post?.headers.get('prefer')).toContain('resolution=merge-duplicates')
 
-    // The local bot is silent: no polling, no sending, coach falls back to Windows notifications only.
+    // Bot cục bộ im lặng: không polling, không gửi, coach chỉ dùng thông báo Windows
     expect(svc.isConnected()).toBe(false)
     expect(await svc.send({ text: 'hi' })).toBe(false)
     expect(await svc.pollOnce(0)).toMatchObject({ ok: false, code: 'server_mode' })
@@ -177,7 +176,7 @@ describe('Telegram server mode – linking', () => {
     expect(rpc?.headers.get('apikey')).toBe(ANON)
     expect((await call<TelegramServerStatus>('telegram:serverStatus')).linked).toBe(false)
 
-    // The learner sends /start 123456 to the server bot, which inserts the link row.
+    // Người học gửi /start 123456 cho bot server, bot chèn hàng liên kết
     server.links.push({ user_id: UID, chat_id: 777, username: 'lan_tg', linked_at: '2026-11-05T03:01:00.000Z' })
     server.links.push({
       user_id: '44444444-4444-4444-8444-444444444444',
@@ -217,7 +216,7 @@ describe('Telegram server mode – schedule push', () => {
     await call('telegram:setMode', { mode: 'server' })
     expect(server.count('POST', '/rest/v1/notification_schedules')).toBe(1)
     await svc.server.autoPush()
-    expect(server.count('POST', '/rest/v1/notification_schedules')).toBe(1) // unchanged → no request
+    expect(server.count('POST', '/rest/v1/notification_schedules')).toBe(1)
 
     await call('coach:updateSchedules', { morningBrief: { time: '06:15' }, weeklyReport: { weekday: 6 } })
     await svc.server.autoPush()
@@ -237,9 +236,9 @@ describe('Telegram server mode – schedule push', () => {
     try {
       await signIn()
       await new Promise((r) => setTimeout(r, 20))
-      expect(server.count('POST', '/rest/v1/notification_schedules')).toBe(0) // local mode
+      expect(server.count('POST', '/rest/v1/notification_schedules')).toBe(0)
       await kernel.cloud.signOut()
-      await call('telegram:setMode', { mode: 'server' }) // signed out: nothing to push yet
+      await call('telegram:setMode', { mode: 'server' })
       expect(server.count('POST', '/rest/v1/notification_schedules')).toBe(0)
       await signIn()
       await vi.waitFor(() => expect(server.count('POST', '/rest/v1/notification_schedules')).toBe(1))

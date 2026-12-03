@@ -1,9 +1,4 @@
-// Downloads the official ISTQB CTFL v4.0 documents into docs/istqb/official/ (kept on this PC only: they are
-// copyrighted by ISTQB, so the PDFs are gitignored) and checks each file against the SHA-256 recorded in
-// docs/istqb/README.md. A changed hash means ISTQB published a new version: review it, then update the README and
-// rerun scripts/istqb/build-syllabus.cjs.
-//
-//   node scripts/istqb/fetch-docs.cjs
+// Tải tài liệu ISTQB CTFL v4.0 vào docs/istqb/official/ (chỉ giữ trên máy, PDF bị gitignore) và kiểm SHA-256 theo README
 'use strict'
 const fs = require('node:fs')
 const path = require('node:path')
@@ -12,7 +7,7 @@ const crypto = require('node:crypto')
 const dir = path.join(__dirname, '..', '..', 'docs', 'istqb', 'official')
 const BASE = 'https://istqb.org/?sdm_process_download=1&download_id='
 
-/** download id on istqb.org → file name and expected SHA-256 (as downloaded on 2026-12-02). */
+// Mã tải trên istqb.org → tên file và SHA-256 kỳ vọng (tải ngày 2026-12-02)
 const DOCS = [
   [3345, 'ISTQB_CTFL_Syllabus_v4.0.1.pdf', '3b072f81db5c7671aadacc42553e726faa93913a969cc7a89e9dc28c2318d1f1'],
   [

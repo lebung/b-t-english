@@ -1,4 +1,4 @@
-// Result card shown when a practice stage is submitted.
+// Thẻ kết quả khi nộp một stage
 import { motion } from 'framer-motion'
 import { ArrowRight, RotateCcw, Zap } from 'lucide-react'
 import { Button, ErrorState, ProgressRing, Spinner } from '@/components/ui'
@@ -6,6 +6,7 @@ import { useL } from '@/i18n'
 import type { ApiError } from '@/lib/api'
 import type { ListeningSubmitResult } from '../../contract'
 
+// Thẻ kết quả stage
 export function StageResult({
   result,
   pending,

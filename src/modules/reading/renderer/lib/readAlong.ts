@@ -1,12 +1,11 @@
-// Read-along: the chapter is spoken paragraph after paragraph while the reader follows the highlighted paragraph.
-// Pausing keeps the position, so "continue" goes on from the paragraph being read. Any other speech (a word
-// lookup, a single paragraph) stops the read-along, which can then be resumed.
+// Đọc theo: đọc to từng đoạn và tô đoạn đang đọc; tạm dừng giữ vị trí
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { onSpeakingChange, speakSequence } from '@/lib/audio'
 
 export const READ_ALONG_RATES = [0.75, 0.9, 1, 1.15] as const
 const RATE_KEY = 'lq.reading.readAlongRate'
 
+// Tốc độ đọc đã lưu
 function loadRate(): number {
   try {
     const r = Number(localStorage.getItem(RATE_KEY))
@@ -16,6 +15,7 @@ function loadRate(): number {
   }
 }
 
+// Đọc to cả chương từng đoạn; tạm dừng giữ vị trí
 export function useReadAlong(paragraphs: string[]) {
   const [playing, setPlaying] = useState(false)
   const [current, setCurrent] = useState<number | null>(null)
@@ -23,7 +23,6 @@ export function useReadAlong(paragraphs: string[]) {
   const cancel = useRef<(() => void) | null>(null)
   const active = useRef(false)
 
-  // another speech (or the end) stopped ours: keep the position, show "continue"
   useEffect(
     () =>
       onSpeakingChange((speaking) => {
@@ -40,7 +39,6 @@ export function useReadAlong(paragraphs: string[]) {
     (from: number, atRate = rate) => {
       const start = Math.min(Math.max(0, from), paragraphs.length - 1)
       if (start < 0) return
-      // speakSequence first stops whatever is playing (which reports "not speaking"), so ours is marked active after
       active.current = false
       setPlaying(true)
       setCurrent(start)
@@ -77,7 +75,7 @@ export function useReadAlong(paragraphs: string[]) {
       try {
         localStorage.setItem(RATE_KEY, String(r))
       } catch {
-        // per-viewer convenience only
+        // bỏ qua
       }
       if (active.current && current !== null) play(current, r)
     },

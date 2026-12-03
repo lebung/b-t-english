@@ -1,4 +1,4 @@
-// Grammar topic page: bilingual explanation, pattern cards, examples with audio, common mistakes and the drill.
+// Trang chủ đề ngữ pháp: giải thích, mẫu câu, ví dụ có audio, lỗi thường gặp, drill
 import { motion } from 'framer-motion'
 import {
   ArrowLeft,
@@ -35,6 +35,7 @@ import { Drill } from '../components/Drill'
 
 type Mode = 'learn' | 'practice'
 
+// Trang một chủ đề ngữ pháp
 export default function TopicPage() {
   const { id = '' } = useParams()
   const L = useL()
@@ -46,8 +47,7 @@ export default function TopicPage() {
   const [aiLoading, setAiLoading] = useState(false)
   const [aiError, setAiError] = useState<ApiError | null>(null)
 
-  // Every run (and every "try again") shuffles the exercises and the multiple-choice options; grading is by
-  // the option text, so the order does not matter to the server.
+  // Mỗi lượt xáo bài và lựa chọn; chấm theo nội dung lựa chọn nên thứ tự không ảnh hưởng
   const startDrill = (exercises: GrammarExercise[], ai = false) => {
     const mixed = shuffled(exercises).map((ex) =>
       ex.type === 'mcq' ? { ...ex, options: optionOrder(ex.options).map((i) => ex.options[i] ?? '') } : ex,
@@ -56,6 +56,7 @@ export default function TopicPage() {
     setMode('practice')
   }
 
+  // Tạo thêm bài tập bằng AI
   const generate = async () => {
     setAiLoading(true)
     setAiError(null)

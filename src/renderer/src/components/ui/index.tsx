@@ -1,5 +1,4 @@
-// Design-system primitives. Modules compose these instead of styling from scratch, so the app looks
-// consistent and theme/accent changes apply everywhere.
+// Thành phần thiết kế nền tảng: module ghép từ đây để app nhất quán và đổi theme/accent áp dụng khắp nơi
 import { AnimatePresence, motion } from 'framer-motion'
 import { AlertTriangle, Loader2, Settings2, X } from 'lucide-react'
 import {
@@ -19,7 +18,6 @@ import type { ApiError } from '../../lib/api'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
-// ---------- Button ----------
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success'
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-accent text-accent-ink font-semibold hover:opacity-90 active:opacity-80',
@@ -37,6 +35,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: ReactNode
 }
 
+// Nút bấm có biến thể và trạng thái đang tải
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = 'secondary', size = 'md', loading, icon, className, children, disabled, ...rest },
   ref,
@@ -59,6 +58,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   )
 })
 
+// Nút chỉ có icon
 export function IconButton({
   label,
   className,
@@ -80,7 +80,7 @@ export function IconButton({
   )
 }
 
-// ---------- Surfaces ----------
+// Thẻ nền cơ bản
 export function Card({
   className,
   children,
@@ -109,6 +109,7 @@ export function Card({
   )
 }
 
+// Tiêu đề trang kèm hành động
 export function PageHeader({
   title,
   subtitle,
@@ -138,6 +139,7 @@ export function PageHeader({
   )
 }
 
+// Khối có tiêu đề trong trang
 export function Section({
   title,
   actions,
@@ -160,7 +162,6 @@ export function Section({
   )
 }
 
-// ---------- Badges & progress ----------
 const BADGE_TONES = {
   neutral: 'bg-surface-3 text-muted',
   accent: 'bg-accent/15 text-accent',
@@ -169,6 +170,7 @@ const BADGE_TONES = {
   danger: 'bg-danger/15 text-danger',
   info: 'bg-info/15 text-info',
 }
+// Huy hiệu nhỏ có sắc thái
 export function Badge({
   tone = 'neutral',
   children,
@@ -191,6 +193,7 @@ export function Badge({
   )
 }
 
+// Huy hiệu cấp CEFR
 export function CefrBadge({ level, className }: { level: Cefr; className?: string }) {
   return (
     <span
@@ -205,6 +208,7 @@ export function CefrBadge({ level, className }: { level: Cefr; className?: strin
   )
 }
 
+// Thanh tiến độ
 export function ProgressBar({
   value,
   max = 1,
@@ -238,6 +242,7 @@ export function ProgressBar({
   )
 }
 
+// Vòng tiến độ
 export function ProgressRing({
   value,
   size = 64,
@@ -275,6 +280,7 @@ export function ProgressRing({
   )
 }
 
+// Ô thống kê
 export function StatTile({
   label,
   value,
@@ -298,7 +304,6 @@ export function StatTile({
   )
 }
 
-// ---------- States ----------
 export function Spinner({ className }: { className?: string }) {
   return <Loader2 className={cx('size-5 animate-spin text-accent', className)} />
 }
@@ -307,6 +312,7 @@ export function Skeleton({ className }: { className?: string }) {
   return <div className={cx('animate-pulse rounded-xl bg-surface-2', className)} />
 }
 
+// Khối đang tải
 export function LoadingBlock({ rows = 3 }: { rows?: number }) {
   return (
     <div className="space-y-3" aria-busy="true">
@@ -317,6 +323,7 @@ export function LoadingBlock({ rows = 3 }: { rows?: number }) {
   )
 }
 
+// Trạng thái rỗng
 export function EmptyState({
   icon,
   title,
@@ -338,7 +345,7 @@ export function EmptyState({
   )
 }
 
-/** Shows an API error; AI-configuration errors get a shortcut to AI Settings. */
+// Hiện lỗi API; lỗi cấu hình AI có lối tắt tới AI Settings
 export function ErrorState({
   error,
   onRetry,
@@ -405,12 +412,12 @@ export function ErrorState({
   )
 }
 
-// ---------- Form controls ----------
 const FIELD =
   'rounded-md border border-line border-b-line-strong bg-surface-2 px-3 text-sm text-text placeholder:text-faint focus:border-b-2 focus:border-b-accent focus:outline-none'
-/** Fields are full width unless the caller sets its own width (w-28, w-auto, …). */
+// Field rộng toàn dòng trừ khi caller tự đặt độ rộng (w-28, w-auto…)
 const fieldWidth = (className?: string) => (className && /(^|\s)w-/.test(className) ? '' : 'w-full')
 
+// Ô nhập một dòng
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input(
   { className, ...rest },
   ref,
@@ -418,6 +425,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
   return <input ref={ref} className={cx(FIELD, fieldWidth(className), 'h-10', className)} {...rest} />
 })
 
+// Ô nhập nhiều dòng
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea(
   { className, ...rest },
   ref,
@@ -431,6 +439,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
   )
 })
 
+// Ô chọn
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <select className={cx(FIELD, fieldWidth(className), 'lq-select h-10', className)} {...rest}>
@@ -439,6 +448,7 @@ export function Select({ className, children, ...rest }: SelectHTMLAttributes<HT
   )
 }
 
+// Nhãn kèm gợi ý cho một ô nhập
 export function Field({ label, hint, children }: { label: ReactNode; hint?: ReactNode; children: ReactNode }) {
   return (
     <label className="block space-y-1.5">
@@ -449,6 +459,7 @@ export function Field({ label, hint, children }: { label: ReactNode; hint?: Reac
   )
 }
 
+// Công tắc bật/tắt
 export function Toggle({
   checked,
   onChange,
@@ -476,6 +487,7 @@ export function Toggle({
   )
 }
 
+// Thanh tab
 export function Tabs<T extends string>({
   value,
   onChange,
@@ -492,7 +504,7 @@ export function Tabs<T extends string>({
       role="tablist"
       className={cx('inline-flex flex-wrap gap-1 rounded-md border border-line bg-surface p-1', className)}
       onKeyDown={(e) => {
-        // arrow keys, Home and End move between tabs (and select them), like native tab strips
+        // Mũi tên, Home, End chuyển và chọn tab như thanh tab gốc
         const i = items.findIndex((it) => it.value === value)
         const to =
           e.key === 'ArrowRight' || e.key === 'ArrowDown'
@@ -542,6 +554,7 @@ export function Tabs<T extends string>({
   )
 }
 
+// Hiển thị phím tắt
 export function Kbd({ children }: { children: ReactNode }) {
   return (
     <kbd className="rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted">
@@ -550,17 +563,17 @@ export function Kbd({ children }: { children: ReactNode }) {
   )
 }
 
-// ---------- Overlays ----------
-// Open overlays (dialogs, the command palette, reward cards) form a stack: Esc closes only the top one.
+// Overlay đang mở (dialog, bảng lệnh, thẻ thưởng) tạo thành stack: Esc chỉ đóng cái trên cùng
 const overlayStack: number[] = []
 let overlaySeq = 0
 
-/** Registers an open overlay; Esc calls `onClose` only when it is the top-most one. */
+// Đăng ký overlay đang mở; Esc chỉ gọi onClose khi nó ở trên cùng
 export function useEscapeLayer(open: boolean, onClose: () => void) {
   const onCloseRef = useRef(onClose)
   useEffect(() => {
     onCloseRef.current = onClose
   })
+  // Đăng ký phím Esc cho modal khi mở
   useEffect(() => {
     if (!open) return
     const id = ++overlaySeq
@@ -579,7 +592,7 @@ export function useEscapeLayer(open: boolean, onClose: () => void) {
   }, [open])
 }
 
-/** Shows "n/max" under a capped text field once the text gets close to the limit. */
+// Hiện n/max dưới ô giới hạn khi gần chạm giới hạn
 export function CharCount({
   value,
   max,
@@ -602,7 +615,7 @@ export function CharCount({
   )
 }
 
-// ---------- Modal ----------
+// Hộp thoại modal
 export function Modal({
   open,
   onClose,
@@ -656,7 +669,7 @@ export function Modal({
   )
 }
 
-/** Simple confirm dialog for destructive or irreversible actions. */
+// Hộp xác nhận cho thao tác phá hủy hoặc không hoàn tác
 export function ConfirmDialog({
   open,
   title,

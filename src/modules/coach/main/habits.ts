@@ -1,5 +1,4 @@
-// Habit data of the coach module: stores renderer heartbeats (app sessions and page views) and loads every
-// signal for a period (activity_log, review_logs, lessons, quests, reminders) into the pure analytics.
+// Dữ liệu thói quen: lưu heartbeat và nạp tín hiệu theo kỳ
 import { addDays, localDateKey, parseDateKey } from '@core/dates'
 import type { Skill } from '@shared/types'
 import type { Kernel } from '../../../main/kernel'
@@ -14,9 +13,10 @@ import {
   type RawActivity,
 } from './analytics'
 
-/** Clock skew tolerated between renderer timestamps and the main clock. */
+// Độ lệch đồng hồ cho phép giữa renderer và main
 const SKEW_MS = 5 * 60_000
 
+// Chạy truy vấn, trả mảng rỗng khi lỗi (vd. bảng chưa có)
 function safe<T>(fn: () => T[]): T[] {
   try {
     return fn()
@@ -25,6 +25,7 @@ function safe<T>(fn: () => T[]): T[] {
   }
 }
 
+// Lưu tracking và nạp dữ liệu thói quen
 export class HabitService {
   constructor(private readonly k: Kernel) {}
 
@@ -32,11 +33,7 @@ export class HabitService {
     return localDateKey(this.k.now())
   }
 
-  // ---------- tracking ----------
-  /**
-   * Upserts cumulative snapshots (idempotent: values only grow). Active time is clamped to the wall-clock span
-   * so a stuck renderer timer can never inflate it, and timestamps from the future are rejected.
-   */
+  // Ghi snapshot tích luỹ (idempotent), thời gian active bị giới hạn theo khoảng thực
   track(payload: TrackPayload): TrackResult {
     const nowMs = this.k.now().getTime()
     let sessions = 0
@@ -101,11 +98,11 @@ export class HabitService {
     return { sessions, views }
   }
 
-  // ---------- loading ----------
   private isoBounds(from: string, to: string): [string, string] {
     return [parseDateKey(from).toISOString(), parseDateKey(addDays(to, 1)).toISOString()]
   }
 
+  // Gom mọi tín hiệu của một kỳ thành đầu vào cho phân tích
   input(range: PeriodRange): HabitInput {
     const db = this.k.db
     const today = this.today()
@@ -174,7 +171,7 @@ export class HabitService {
         [isoFrom, isoTo],
       )
       .map((r) => ({ sentAt: r.sent_at }))
-    // Activities shortly after the period end still count as following a late reminder.
+    // Hoạt động ngay sau kỳ vẫn tính là theo nhắc muộn
     const after = db
       .all<{ created_at: string }>('SELECT created_at FROM activity_log WHERE created_at >= ? AND created_at < ?', [
         isoTo,
@@ -208,7 +205,7 @@ export class HabitService {
     }
   }
 
-  /** Statistics of a period with deltas against the previous period of the same kind. */
+  // Thống kê một kỳ kèm chênh lệch so với kỳ trước
   stats(period: CoachPeriod, offset = 0, ref?: string): HabitStats {
     const base = ref ?? this.today()
     const cur = computeHabitStats(this.input(periodRange(period, base, offset)))
@@ -216,7 +213,7 @@ export class HabitService {
     return withDeltas(cur, prev)
   }
 
-  /** Habit profile over the last 28 days – used for briefs, nudges and Q&A context. */
+  // Hồ sơ thói quen 28 ngày gần nhất
   profile(): HabitStats {
     const today = this.today()
     const from = addDays(today, -27)
@@ -231,12 +228,14 @@ export class HabitService {
     )
   }
 
+  // Số phút đã học hôm nay
   minutesToday(): number {
     return Number(
       this.k.db.value('SELECT COALESCE(SUM(minutes), 0) FROM activity_log WHERE date = ?', [this.today()]) ?? 0,
     )
   }
 
+  // Hôm nay đã học chưa
   studiedToday(): boolean {
     return Number(this.k.db.value('SELECT COUNT(*) FROM activity_log WHERE date = ?', [this.today()]) ?? 0) > 0
   }

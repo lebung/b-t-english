@@ -1,4 +1,4 @@
-// Feature modules loaded by the renderer. Adding a module = adding one line here.
+// Các module nạp ở renderer; thêm module = thêm một dòng ở đây
 import { cinemaRenderer } from './cinema/renderer'
 import { coachRenderer } from './coach/renderer'
 import { codeRenderer } from './code/renderer'

@@ -1,4 +1,4 @@
-// Nested routes of the Speaking Studio (mounted at /speaking/*).
+// Các route con của Speaking Studio (/speaking/*)
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { LoadingBlock } from '@/components/ui'
@@ -9,6 +9,7 @@ const PronPathPage = lazy(() => import('./pages/PronPathPage'))
 const PronLessonPage = lazy(() => import('./pages/PronLessonPage'))
 const HistoryPage = lazy(() => import('./pages/HistoryPage'))
 
+// Khai báo các route con của Speaking Studio
 export default function SpeakingApp() {
   return (
     <Suspense fallback={<LoadingBlock rows={4} />}>

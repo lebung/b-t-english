@@ -1,7 +1,4 @@
-// "Test out" of a course unit: a short quiz on the unit's own words (pick the Vietnamese meaning, from the CEFR word
-// lists) and grammar items of the unit's level (placement bank). Passing marks every lesson of the unit as known.
-// Questions are generated deterministically from the unit id and the attempt number, so the server can grade what
-// it showed without storing the quiz, and a retake gets different questions.
+// Thi vượt unit: quiz từ vựng và ngữ pháp, sinh xác định từ id unit và số lần thử
 import type { AssessmentItem, Cefr } from '@shared/content'
 import type { CefrWord, SyllabusPack } from '@shared/packs'
 import { optionOrder, rngFor, shuffled } from '@core/shuffle'
@@ -9,7 +6,7 @@ import { optionOrder, rngFor, shuffled } from '@core/shuffle'
 export const UNIT_TEST_SIZE = 12
 export const UNIT_TEST_VOCAB = 8
 export const UNIT_TEST_PASS = 0.8
-/** End-of-level checkpoint: words from every unit of the level and the level's grammar. */
+// Bài kiểm tra cuối cấp: từ của mọi unit và ngữ pháp của cấp
 export const LEVEL_TEST_SIZE = 20
 export const LEVEL_TEST_VOCAB = 12
 
@@ -21,10 +18,10 @@ export interface UnitTestQuestion {
   prompt: string
   passage?: string
   options: string[]
-  /** Index of the right option in `options` (never sent to the renderer). */
   answer: number
 }
 
+// Dựng bài thi từ id unit và số lần thử (xác định, nên chấm lại được)
 export function buildUnitTest(
   unit: Unit,
   attempt: number,
@@ -77,5 +74,5 @@ export function buildUnitTest(
   return out
 }
 
-/** CEFR level index helper for "below the placed level". */
+// So sánh trình độ: a thấp hơn b
 export const isBelow = (levels: readonly Cefr[], a: Cefr, b: Cefr) => levels.indexOf(a) < levels.indexOf(b)

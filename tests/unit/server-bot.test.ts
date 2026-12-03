@@ -1,6 +1,4 @@
-// Central Telegram bot (Edge Function logic) against a fake PostgREST, a fake Bot API and a scripted AI:
-// linking with /start <code>, unlinked chats, command routing, FSRS review buttons writing sync rows, saving words,
-// quiz, tutor memory, quota, photo/voice, webhook authentication and per-user filtering of every query.
+// Bot Telegram trung tâm (Edge Function) với PostgREST, Bot API và AI giả: liên kết, lệnh, nút ôn FSRS, từ, quiz, gia sư
 import { describe, expect, it } from 'vitest'
 import { ServerBot, UNLINKED_HTML } from '../../supabase/functions/_shared/bot'
 import { handleTelegramWebhook, readEnv } from '../../supabase/functions/_shared/handlers'
@@ -23,8 +21,9 @@ import {
   type Row,
 } from '../helpers/fakeEdge'
 
-const NOW = '2026-11-05T03:00:00.000Z' // Thursday 10:00 in Vietnam
+const NOW = '2026-11-05T03:00:00.000Z'
 
+// Dựng bot với PostgREST, Telegram và AI giả, tuỳ chọn đã liên kết
 function setup(opts: { linked?: boolean; ai?: boolean; limit?: number; fixture?: boolean } = {}) {
   const sb = new FakePostgrest()
   const tg = new FakeTelegramApi()
@@ -79,7 +78,7 @@ function setup(opts: { linked?: boolean; ai?: boolean; limit?: number; fixture?:
   return { sb, tg, ai, bot, say, send, press, lastButtons, rows, advance: (ms: number) => (t += ms) }
 }
 
-/** Every call on a per-user table carries user_id=eq.<user> (or stamps user_id on inserted rows). */
+// Mọi lệnh gọi bảng theo người dùng đều mang user_id=eq.<user> (hoặc gắn user_id vào hàng chèn)
 function expectUserScoped(sb: FakePostgrest, user = USER) {
   const perUser = ['sync_rows', 'bot_messages', 'ai_usage', 'notification_log', 'profiles']
   for (const c of sb.calls.filter((x) => perUser.includes(x.table))) {
@@ -194,7 +193,7 @@ describe('server bot – FSRS review buttons', () => {
     const data = sched.data as Row
     expect(data).toMatchObject({ state: 'review', reps: 3, last_review_at: NOW, vocab_id: 5, word_key: 'resilient' })
     expect(new Date(String(data.due_at)).getTime()).toBeGreaterThan(Date.parse(NOW) + 3 * 86_400_000)
-    // Newer than the stored version even though that device clock was ahead, and a fresh seq for the pull cursor.
+    // Mới hơn bản đã lưu dù đồng hồ máy đó chạy trước, và seq mới cho con trỏ kéo
     expect(sched.client_updated_at).toBe('2026-11-06T00:00:00.001Z')
     expect(sched.seq as number).toBeGreaterThan(seqBefore)
     expect(rows('review_logs')).toEqual([
@@ -228,7 +227,7 @@ describe('server bot – FSRS review buttons', () => {
     expect(tg.sent('editMessageText')[0]?.body.text).toContain('✅ <b>resilient</b> – 🙂 Nhớ')
     expect(tg.sent('sendMessage')[0]?.body.text).toContain('Không còn thẻ nào cần ôn')
 
-    // Double tap: the pending card is gone → no second review.
+    // Bấm đúp: thẻ chờ đã mất nên không ôn lần hai
     tg.clear()
     await press(rate[2]?.callback_data as string)
     expect(tg.sent('answerCallbackQuery')[0]?.body.text).toBe('Thẻ này đã được chấm rồi.')
@@ -263,7 +262,7 @@ describe('server bot – words, quiz and tutor', () => {
     ai.push(WORD)
     await say('/word')
     expect(tg.texts()[0]).toContain('<b>mitigate</b>')
-    expect(ai.inputs[0]?.messages[0]?.content).toContain('resilient') // avoid list = saved words
+    expect(ai.inputs[0]?.messages[0]?.content).toContain('resilient')
     const save = lastButtons().find((b) => b.text.includes('Lưu'))?.callback_data as string
     await press(save)
     const v = rows('vocabulary').find((r) => r.row_key === 'mitigate')?.data as Row
@@ -458,7 +457,7 @@ describe('telegram-bot webhook handler', () => {
     })
     expect(ok.status).toBe(200)
     expect(tg.texts()[0]).toContain('Lệnh / Commands')
-    // Missing secrets → 500 with the names (never the values).
+    // Thiếu secret thì 500 kèm tên (không bao giờ kèm giá trị)
     const res = await handleTelegramWebhook(
       post({}),
       readEnv(() => undefined),

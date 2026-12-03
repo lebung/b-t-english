@@ -1,9 +1,4 @@
-// Finds or installs the Java runtime the Code module runs programs with.
-//
-// 1. A JDK the app downloaded earlier (userData/runtimes/java.json points at it).
-// 2. A JDK already on this PC (JAVA_HOME, then `java` on PATH), version 17 or newer, that can run a source file.
-// 3. Otherwise the learner can install Eclipse Temurin (OpenJDK) 21 from Adoptium: the metadata API gives the
-//    zip link, size and SHA-256; the zip is downloaded, verified, extracted with Windows' tar.exe and tested.
+// Tìm hoặc cài runtime Java: JDK đã tải, JDK trên máy, hoặc tải Temurin 21
 import { execFile } from 'node:child_process'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -14,18 +9,16 @@ import { runJava } from './runner'
 export const MIN_JAVA = 17
 export const ADOPTIUM_META =
   'https://api.adoptium.net/v3/assets/latest/21/hotspot?architecture=x64&image_type=jdk&os=windows&vendor=eclipse'
-/** Shown before the first install; refreshed from the metadata when installing. */
 export const APPROX_DOWNLOAD_BYTES = 205 * 1024 * 1024
 
 const HELLO = 'public class Main { public static void main(String[] a) { System.out.println("ok"); } }'
 
 export interface JavaRuntimeDeps {
-  /** userData/runtimes */
   dir: string
   fetchImpl?: typeof fetch
   log: { info(m: string): void; warn(m: string): void }
   env?: NodeJS.ProcessEnv
-  /** Tests: skip looking for a system JDK. */
+  // Test: bỏ qua việc tìm JDK hệ thống
   ignoreSystem?: boolean
 }
 
@@ -34,8 +27,10 @@ interface Marker {
   version: string
 }
 
+// Đường dẫn file java trong thư mục JDK
 const javaExe = (home: string) => path.join(home, 'bin', process.platform === 'win32' ? 'java.exe' : 'java')
 
+// Chạy lệnh và trả về đầu ra văn bản (có giới hạn thời gian)
 function execText(file: string, args: string[], timeout = 15_000): Promise<string> {
   return new Promise((resolve) => {
     execFile(file, args, { timeout, windowsHide: true }, (err, stdout, stderr) =>
@@ -44,17 +39,19 @@ function execText(file: string, args: string[], timeout = 15_000): Promise<strin
   })
 }
 
-/** "21.0.1" from `java -version` output ('java version "21.0.1"' / 'openjdk version "17.0.9"'). */
+// Lấy phiên bản như "21.0.1" từ đầu ra của `java -version`
 export function parseJavaVersion(text: string): string | null {
   return /version "([\d._+-]+)"/.exec(text)?.[1] ?? /^(?:openjdk|java) (\d[\d.]*)/m.exec(text)?.[1] ?? null
 }
 
+// Số phiên bản chính của Java
 export const majorOf = (v: string | null): number => {
   const parts = (v ?? '').split('.')
   const major = Number(parts[0] === '1' ? parts[1] : parts[0])
   return Number.isFinite(major) ? major : 0
 }
 
+// Quản lý runtime Java: tìm JDK sẵn có hoặc tải về
 export class JavaRuntime {
   private st: JavaRuntimeStatus = {
     state: 'checking',
@@ -71,11 +68,12 @@ export class JavaRuntime {
 
   constructor(private readonly deps: JavaRuntimeDeps) {}
 
+  // Trạng thái hiện tại của runtime
   status(): JavaRuntimeStatus {
     return { ...this.st }
   }
 
-  /** The `java` executable once the runtime is ready. */
+  // File java khi runtime đã sẵn sàng
   javaPath(): string | null {
     return this.st.state === 'ready' ? this.java : null
   }
@@ -84,7 +82,7 @@ export class JavaRuntime {
     return path.join(this.deps.dir, 'java.json')
   }
 
-  /** Looks for a usable JDK (cached after the first call; `force` looks again). */
+  // Tìm JDK dùng được (lưu cache sau lần gọi đầu; `force` tìm lại)
   detect(force = false): Promise<JavaRuntimeStatus> {
     if (this.installing) return this.installing
     if (this.detecting) return this.detecting
@@ -95,11 +93,7 @@ export class JavaRuntime {
     return this.detecting
   }
 
-  /**
-   * The JDK's own java executable and its version, or null when it is older than 17 or has no compiler. Oracle's
-   * javapath launcher (C:\Program Files\Common Files\Oracle\Java\javapath) is resolved to the real JDK via
-   * java.home, so a time limit can stop the program itself.
-   */
+  // Lấy java và phiên bản của JDK; null nếu cũ hơn 17 hoặc thiếu trình biên dịch
   private async usable(java: string): Promise<{ java: string; version: string } | null> {
     if (!fs.existsSync(java) && path.isAbsolute(java)) return null
     const info = await execText(java, ['-XshowSettings:properties', '-version'])
@@ -107,11 +101,12 @@ export class JavaRuntime {
     if (majorOf(version) < MIN_JAVA || !version) return null
     const home = /^\s*java\.home = (.+)$/m.exec(info)?.[1]?.trim()
     const real = home && fs.existsSync(javaExe(home)) ? javaExe(home) : java
-    // A JRE has no compiler: the source launcher needs one.
+    // JRE không có trình biên dịch mà source launcher cần
     const res = await runJava(real, HELLO, { timeoutMs: 30_000, workRoot: path.join(this.deps.dir, 'tmp') })
     return res.ok && res.stdout.trim() === 'ok' ? { java: real, version } : null
   }
 
+  // Dò JDK đã tải, JAVA_HOME rồi java trên PATH
   private async findRuntime(): Promise<JavaRuntimeStatus> {
     try {
       const marker = this.readMarker()
@@ -140,6 +135,7 @@ export class JavaRuntime {
     return this.set({ state: 'missing', source: null, version: null })
   }
 
+  // Các đường dẫn java tìm thấy trên PATH
   private async onPath(): Promise<string[]> {
     if (process.platform !== 'win32') return ['java']
     const out = await execText(path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'where.exe'), ['java'])
@@ -149,6 +145,7 @@ export class JavaRuntime {
       .filter((l) => /java\.exe$/i.test(l))
   }
 
+  // Đọc file đánh dấu JDK đã tải trước đó
   private readMarker(): Marker | null {
     try {
       const m = JSON.parse(fs.readFileSync(this.markerFile, 'utf8')) as Partial<Marker>
@@ -158,13 +155,14 @@ export class JavaRuntime {
     }
   }
 
+  // Cập nhật trạng thái và trả về bản mới
   private set(patch: Partial<JavaRuntimeStatus>): JavaRuntimeStatus {
     this.st = { ...this.st, ...patch }
     if (patch.state && patch.state !== 'installing') this.st = { ...this.st, percent: null, phase: null }
     return this.status()
   }
 
-  /** Downloads and installs Temurin 21. Concurrent calls share one install. */
+  // Tải và cài Temurin 21; các lời gọi đồng thời dùng chung một lần cài
   install(): Promise<JavaRuntimeStatus> {
     if (this.installing) return this.installing
     if (this.st.state === 'ready') return Promise.resolve(this.status())
@@ -174,6 +172,7 @@ export class JavaRuntime {
     return this.installing
   }
 
+  // Tải, giải nén và ghi nhận JDK
   private async doInstall(): Promise<JavaRuntimeStatus> {
     const f = this.deps.fetchImpl ?? fetch
     const tmp = path.join(this.deps.dir, 'tmp')
@@ -245,7 +244,7 @@ export class JavaRuntime {
     }
   }
 
-  /** Windows 10+ ships bsdtar, which extracts zip files; PowerShell is the fallback. */
+  // Windows 10+ có bsdtar giải nén zip; PowerShell là phương án dự phòng
   private extract(zip: string, dest: string): Promise<void> {
     const sys = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32')
     const run = (file: string, args: string[]) =>

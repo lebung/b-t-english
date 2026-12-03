@@ -1,4 +1,4 @@
-// Adventure (Game Mode) page: hero, illustrated region map, quests, achievements and level rewards.
+// Trang Phiêu lưu: banner, bản đồ, nhiệm vụ, thành tựu, phần thưởng
 import { BarChart3, Swords } from 'lucide-react'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -14,10 +14,11 @@ import { QuestsPanel } from '../components/QuestsPanel'
 import { RewardsPanel } from '../components/RewardsPanel'
 import { normalizeRegions } from '../lib/regions'
 
+// Trang Phiêu lưu
 export default function GamePage() {
   const L = useL()
   const navigate = useNavigate()
-  // The store's game summary refreshes after every reward push – reload the page data when XP changes.
+  // Tóm tắt game của store đổi sau mỗi lần thưởng: tải lại khi XP đổi
   const xpTick = useApp((s) => s.game?.totalXp ?? 0)
   const game = useApi('progress:game', undefined, [xpTick])
   const quests = useApi('progress:quests', undefined, [xpTick])

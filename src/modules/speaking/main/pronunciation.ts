@@ -1,4 +1,4 @@
-// Loads and validates the Cadence pronunciation pack (MIT) bundled under src/content/packs.
+// Nạp và kiểm tra bộ phát âm Cadence (MIT) trong src/content/packs
 import { PronunciationPackSchema, type PronunciationPack } from '@shared/packs'
 import conversations from '@content/packs/cadence-pronunciation/conversations.json'
 import modules from '@content/packs/cadence-pronunciation/modules.json'
@@ -9,7 +9,7 @@ import type { PackAttribution } from '../contract'
 
 let cached: { pack: PronunciationPack | null; error: string | null } | null = null
 
-/** Validated pack, or null (with an error message) when the bundled files are broken. */
+// Bộ đã kiểm tra, hoặc null kèm lỗi khi file bị hỏng
 export function loadPronunciationPack(): { pack: PronunciationPack | null; error: string | null } {
   if (cached) return cached
   const parsed = PronunciationPackSchema.safeParse({ meta, phonemes, modules, targets, conversations })
@@ -25,6 +25,7 @@ export function loadPronunciationPack(): { pack: PronunciationPack | null; error
   return cached
 }
 
+// Lấy thông tin ghi công của bộ phát âm để hiển thị
 export function attributionOf(pack: PronunciationPack): PackAttribution {
   return {
     name: pack.meta.name,

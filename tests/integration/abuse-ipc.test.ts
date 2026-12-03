@@ -1,19 +1,11 @@
-// IPC abuse fuzzer: every channel in CONTRACT gets a valid sample plus hundreds of hostile variants (wrong
-// types, missing / extra / prototype-pollution keys, NaN / Infinity / huge numbers, 100k-char, emoji, RTL,
-// zero-width, HTML, SQL and regex strings, ids that do not exist, empty and >25 MB binaries).
-// Invariants: dispatch never throws or hangs, user-input problems never surface as 'internal', results are
-// structured-cloneable (Electron IPC), no secret or stack trace leaks into an error, and the database stays
-// consistent (PRAGMA integrity_check + foreign_key_check) after every channel.
+// Fuzz mọi kênh IPC: không ném lỗi, không treo, không lộ bí mật, DB luôn nhất quán
 import { afterAll, describe, expect, it } from 'vitest'
 import { CONTRACT } from '../../src/modules/contract'
 import type { KernelLog } from '../../src/main/kernel'
 import { SECRET_GEMINI, SECRET_OPENAI, variants, withTimeout } from '../helpers/fuzz'
 import { makeApp } from '../helpers/kernel'
 
-/**
- * AI providers answer 401 with a body that echoes the key (some providers do): it must never reach the renderer.
- * Everything else (Supabase, Telegram) is unreachable. No retries/back-off, so the pass stays fast.
- */
+// Nhà cung cấp AI trả 401 kèm khoá: khoá không được tới renderer; dịch vụ khác không với tới được
 const offlineFetch: typeof fetch = (input) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   if (/googleapis|openai/.test(url))
@@ -34,6 +26,7 @@ for (const ch of Object.keys(CONTRACT)) {
 
 const totals = { dispatches: 0, ok: 0, invalid: 0, otherErrors: 0, channels: 0 }
 
+// Fuzz một nhóm kênh trên app bền vững và gom các lỗi 'internal' đã log
 async function fuzzGroup(channels: string[], mockAi: boolean) {
   const logged: string[] = []
   const log: KernelLog = { info: () => undefined, warn: () => undefined, error: (m) => logged.push(m) }
@@ -46,7 +39,7 @@ async function fuzzGroup(channels: string[], mockAi: boolean) {
   })
   await call('ai:setKey', { provider: 'gemini', key: SECRET_GEMINI })
   await call('ai:setKey', { provider: 'openai', key: SECRET_OPENAI })
-  // Some data so ids 1..n exist for update/delete/review style channels.
+  // Có sẵn dữ liệu để id 1..n tồn tại cho các kênh sửa/xoá/ôn
   await call('vocab:save', { word: 'lighthouse', meaningVi: 'ngọn hải đăng', sourceModule: 'manual' })
   await call('vocab:save', { word: 'resilient', meaningVi: 'kiên cường', sourceModule: 'reading' })
 
@@ -88,7 +81,7 @@ async function fuzzGroup(channels: string[], mockAi: boolean) {
     if (fk.length) problems.push(`${channel}: foreign_key_check = ${JSON.stringify(fk.slice(0, 3))}`)
     if (({} as Record<string, unknown>).polluted !== undefined) problems.push(`${channel}: Object.prototype polluted`)
   }
-  // Server-side length caps: nothing a learner typed may be stored unbounded (100k-char inputs above).
+  // Giới hạn độ dài phía server: không lưu thứ người học gõ mà không chặn
   const tables = kernel.db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table'")
   for (const { name } of tables) {
     for (const col of kernel.db.all<{ name: string; type: string }>(`PRAGMA table_info(${name})`)) {
@@ -101,7 +94,7 @@ async function fuzzGroup(channels: string[], mockAi: boolean) {
     if (line.includes(SECRET_GEMINI) || line.includes(SECRET_OPENAI)) problems.push(`secret in log: ${line}`)
   }
   kernel.db.close()
-  // Collapse repeats of the same failure so the report stays readable.
+  // Gộp các lỗi lặp để báo cáo dễ đọc
   const seen = new Map<string, number>()
   for (const p of problems) {
     const key = p.replace(/\[[^\]]*\]/, '[…]')
@@ -118,8 +111,7 @@ describe('IPC abuse fuzzer', () => {
     })
   }
 
-  // Same abuse with real providers configured but the network down: every AI / cloud / Telegram path fails
-  // and must still answer with a coded, Vietnamese error.
+  // Cùng lạm dụng khi có nhà cung cấp thật nhưng mất mạng: mọi đường vẫn trả lỗi có mã, tiếng Việt
   for (const [prefix, channels] of groups) {
     it(`survives hostile input on ${prefix}:* with AI providers rejecting the key`, { timeout: 300_000 }, async () => {
       const problems = await fuzzGroup(channels, false)

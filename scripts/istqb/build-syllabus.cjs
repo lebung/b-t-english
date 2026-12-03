@@ -1,13 +1,4 @@
-// Builds src/modules/istqb/content/ctfl-syllabus.json from the official ISTQB CTFL documents kept on this PC in
-// docs/istqb/official/ (not in git, see docs/istqb/README.md). Needs `pdftotext` (xpdf or poppler) on PATH.
-//
-//   node scripts/istqb/build-syllabus.cjs
-//
-// What it extracts (short extracts, source acknowledged, as the ISTQB copyright notice allows):
-//   - chapters (title, study minutes, keywords), sections and every Learning Objective with its K-level
-//   - the exam configuration from Exam Structures & Rules v1.2 and the Tables v1.21
-//   - the exam blueprint (questions per LO group), validated against the chapter / K-level totals in the tables
-//     AND against the Learning Objectives of the 40 questions in each official Sample Exam A–D.
+// Dựng ctfl-syllabus.json từ tài liệu ISTQB CTFL chính thức trong docs/istqb/official/ (cần pdftotext trên PATH)
 'use strict'
 const fs = require('node:fs')
 const path = require('node:path')
@@ -29,6 +20,7 @@ const FILES = {
   },
 }
 
+// Trích văn bản từ PDF bằng pdftotext, dừng nếu thiếu file
 const text = (file, layout = true) => {
   const p = path.join(docs, file)
   if (!fs.existsSync(p)) {
@@ -39,12 +31,13 @@ const text = (file, layout = true) => {
     .replace(/\r\n/g, '\n')
     .replace(/\u0096|\u0097/g, '–')
 }
+// In lỗi rồi thoát
 const fail = (msg) => {
   console.error(`✗ ${msg}`)
   process.exit(1)
 }
 
-// ---------- syllabus ----------
+// Giáo trình
 const syl = text(FILES.syllabus)
 const body = syl.slice(syl.search(/^\s*1\. Fundamentals of Testing \S 180 minutes\s*$/m))
 if (body.length === syl.length) fail('chapter 1 heading not found')
@@ -88,7 +81,7 @@ for (const [i, c] of chapters.entries()) {
       !/^Learning Objectives/.test(line.trim()) &&
       /^\s{6,}\S/.test(raw)
     ) {
-      // wrapped LO statement
+      // Nối dòng tiếp theo của câu LO
       los[los.length - 1].text += ` ${line.trim()}`
     }
   }
@@ -97,7 +90,7 @@ for (const [i, c] of chapters.entries()) {
 for (const c of chapters) c.sections = c.sections.filter((s, i, a) => a.findIndex((x) => x.id === s.id) === i)
 if (los.length !== 64) fail(`expected 64 Learning Objectives, found ${los.length}`)
 
-// ---------- exam configuration ----------
+// Cấu hình đề thi
 const rules = text(FILES.rules)
 const tables = text(FILES.tables)
 const ctflRow = /Foundation CTFL\s+(\d+)\s+(\d+)\s+([\d,]+)\s+(\d+)/.exec(tables)
@@ -118,8 +111,7 @@ if (!/additional 25% time/.test(rules.replace(/\s+/g, ' '))) fail('25% extra-tim
 if (exam.questions !== 40 || exam.passScore !== 26 || exam.minutes !== 60 || exam.minutesNonNative !== 75)
   fail(`unexpected exam row ${JSON.stringify(exam)}`)
 
-// Chapter and K-level totals stated in the tables ("There is a total of N questions required for Chapter X. K1 = a …").
-// Only the CTFL v4.0 page: the tables document also covers the other certifications.
+// Tổng số câu theo chương và mức K ghi trong bảng; chỉ lấy trang CTFL v4.0 vì file bảng gồm cả chứng chỉ khác
 const ctflStart = tables.search(/CTFL - Certified Tester Foundation Level v4\.0/)
 const ctflEnd = tables.search(/CTFL-AT - Certified Tester Foundation Level Agile Tester/)
 if (ctflStart < 0 || ctflEnd < ctflStart) fail('CTFL v4.0 page not found in the tables')
@@ -128,7 +120,7 @@ const flat = ctflTables.replace(/\s+/g, ' ')
 const totals = {}
 for (const m of flat.matchAll(/There is a total of (\d+) questions required for Chapter (\d)\./g))
   totals[m[2]] = { total: Number(m[1]) }
-// K counts follow each statement in the right-hand column; read them in order.
+// Số câu K nằm sau mỗi phát biểu ở cột phải; đọc theo thứ tự
 const kSeq = [...ctflTables.matchAll(/K([123]) = (\d+)/g)].map((m) => [Number(m[1]), Number(m[2])])
 for (let ch = 1; ch <= 6; ch++) {
   const three = kSeq.slice((ch - 1) * 3, ch * 3)
@@ -136,9 +128,7 @@ for (let ch = 1; ch <= 6; ch++) {
   totals[ch].k = Object.fromEntries(three.map(([k, n]) => [`K${k}`, n]))
 }
 
-// LO groups of the CTFL v4.0 blueprint (Tables v1.21, "Question Distribution"). The table layout does not survive
-// text extraction reliably, so the groups are written here and checked below against the stated totals and the
-// four official sample exams.
+// Nhóm LO của blueprint CTFL v4.0: bố cục bảng không trích văn bản ổn định nên viết tay rồi đối chiếu với tổng đã nêu
 const G = (chapter, k, ids, questions) => ({ chapter, k, los: ids.map((x) => `FL-${x}`), questions })
 const blueprint = [
   G(1, 1, ['1.1.1', '1.2.2'], 1),
@@ -187,7 +177,7 @@ for (let ch = 1; ch <= 6; ch++) {
 }
 if (blueprint.reduce((s, g) => s + g.questions, 0) !== exam.questions) fail('blueprint does not add up to 40')
 
-// ---------- sample exams: the LO of each of the 40 questions ----------
+// Đề mẫu: LO của từng câu trong 40 câu
 function answerKey(t) {
   const s = t.search(/^\s*Answer Key\s*$/m)
   const rest = t.slice(s)

@@ -1,4 +1,4 @@
-// Modal for generating a new original passage with AI at a chosen level, category and topic.
+// Hộp thoại tạo bài đọc mới bằng AI
 import { Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSafeNavigate } from '@/lib/navigation'
@@ -10,6 +10,7 @@ import { api, useAction } from '@/lib/api'
 import { useApp } from '@/lib/store'
 import { CATEGORIES, CATEGORY_META } from './shared'
 
+// Chọn trình độ, thể loại, chủ đề rồi tạo bài
 export function GenerateModal({
   open,
   onClose,

@@ -1,5 +1,4 @@
-// Progress kernel: modules emit LearningEvents; this service turns them into XP, quests, achievements,
-// streaks, goal progress and statistics inside one transaction, then notifies listeners (UI celebration).
+// Tiến trình: biến LearningEvent thành XP, nhiệm vụ, thành tích, streak trong một giao dịch
 import type {
   Achievement,
   ActivityEntry,
@@ -33,22 +32,24 @@ import { weakestSkills } from '@core/roadmap'
 import type { AppDatabase } from '../../db/database'
 import type { LearnerService } from '../learner/learner'
 
+// Sự kiện học do các module phát ra; service biến thành XP, nhiệm vụ, thành tích
 export interface LearningEvent {
   type: ActivityType
-  /** Module that produced the event, e.g. 'listening'. */
+  /** Module tạo sự kiện, vd 'listening' */
   module: string
   skill?: Skill | null
   minutes?: number
-  /** Quality 0..1 – adds bonus XP, never reduces base XP. */
+  /** Chất lượng 0..1: cộng thêm XP thưởng, không bao giờ làm giảm XP cơ bản */
   score?: number
   ref?: string
   title?: string
-  /** For speaking events: seconds actually spoken. */
+  /** Với sự kiện nói: số giây đã nói thực tế */
   speakingSeconds?: number
-  /** Overrides computed XP (used for quest rewards etc.). */
+  /** Ghi đè XP tính sẵn (dùng cho thưởng nhiệm vụ...) */
   xpOverride?: number
 }
 
+// Loại sự kiện nào làm tăng chỉ số nhiệm vụ nào
 const EVENT_METRICS: Partial<Record<ActivityType, QuestMetric>> = {
   word_saved: 'words_saved',
   review_done: 'reviews_done',
@@ -61,6 +62,7 @@ const EVENT_METRICS: Partial<Record<ActivityType, QuestMetric>> = {
   lesson_completed: 'lessons_done',
 }
 
+// Dòng bảng quests (cột snake_case)
 interface QuestRow {
   id: number
   period: 'daily' | 'weekly'
@@ -76,6 +78,7 @@ interface QuestRow {
   completed_at: string | null
 }
 
+// Chuyển dòng DB thành Quest (tiến độ không vượt mục tiêu)
 const toQuest = (r: QuestRow): Quest => ({
   id: r.id,
   period: r.period,
@@ -91,8 +94,10 @@ const toQuest = (r: QuestRow): Quest => ({
   route: r.route,
 })
 
+// Hàm lắng nghe phần thưởng (để UI hiển thị hiệu ứng chúc mừng)
 export type RewardListener = (reward: Reward, event: LearningEvent) => void
 
+// Biến LearningEvent thành XP, nhiệm vụ, thành tích, streak trong một giao dịch rồi báo cho listener
 export class ProgressService {
   private listeners: RewardListener[] = []
 
@@ -103,6 +108,7 @@ export class ProgressService {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
+  // Đăng ký nghe phần thưởng; trả về hàm huỷ
   onReward(listener: RewardListener): () => void {
     this.listeners.push(listener)
     return () => {
@@ -114,29 +120,33 @@ export class ProgressService {
     return localDateKey(this.now())
   }
 
+  // Tổng XP tích luỹ
   totalXp(): number {
     return Number(this.db.value('SELECT COALESCE(SUM(amount), 0) FROM xp_events') ?? 0)
   }
 
+  // Các ngày có hoạt động (tăng dần)
   activeDays(): string[] {
     return this.db.all<{ date: string }>('SELECT DISTINCT date FROM activity_log ORDER BY date').map((r) => r.date)
   }
 
-  // ---------- recording ----------
+  // Ghi một sự kiện học trong giao dịch, rồi báo thưởng cho listener
   record(event: LearningEvent): Reward {
     const reward = this.db.transaction(() => this.recordInTx(event))
     if (reward.xpGained > 0 || reward.questsCompleted.length || reward.achievementsUnlocked.length) {
+      // Listener không được làm hỏng việc ghi nhận
       for (const l of this.listeners) {
         try {
           l(reward, event)
         } catch {
-          /* listeners must never break recording */
+          // Bỏ qua lỗi
         }
       }
     }
     return reward
   }
 
+  // Phần chính của record: XP, nhật ký, mục tiêu, nhiệm vụ, thành tích
   private recordInTx(event: LearningEvent): Reward {
     const nowIso = this.now().toISOString()
     const date = this.today()
@@ -144,6 +154,7 @@ export class ProgressService {
     const levelBefore = levelFromXp(this.totalXp()).level
 
     let xp = event.xpOverride ?? xpForActivity(event.type, { score: event.score, minutes: event.minutes })
+    // Tin nhắn gia sư bị giới hạn XP mỗi ngày
     if (event.type === 'tutor_message') {
       const todayTutor = Number(
         this.db.value("SELECT COALESCE(SUM(amount), 0) FROM xp_events WHERE date = ? AND source = 'tutor_message'", [
@@ -189,13 +200,13 @@ export class ProgressService {
       skill,
     })
 
-    // Goals
+    // Cập nhật mục tiêu của người học
     if (minutes) this.learner.bumpGoals('minutes', minutes)
     if (event.type === 'word_saved') this.learner.bumpGoals('words', 1)
     if (event.type === 'lesson_completed') this.learner.bumpGoals('lessons', 1)
     if (xp) this.learner.bumpGoals('xp', xp)
 
-    // Quests
+    // Cập nhật tiến độ nhiệm vụ
     const increments: [QuestMetric, number][] = []
     const metric = EVENT_METRICS[event.type]
     if (metric) increments.push([metric, 1])
@@ -207,6 +218,7 @@ export class ProgressService {
     for (const [m, amount] of increments) completed.push(...this.advanceQuests(m, amount, nowIso))
     completed.push(...this.refreshActiveDaysQuest(nowIso))
     let questXp = 0
+    // Thưởng XP cho nhiệm vụ vừa hoàn thành
     for (const q of completed) {
       questXp += q.xpReward
       this.db.run('INSERT INTO xp_events(amount, source, skill, ref, date, created_at) VALUES (?, ?, ?, ?, ?, ?)', [
@@ -220,7 +232,7 @@ export class ProgressService {
       this.bumpDaily(date, { minutes: 0, xp: q.xpReward, words: 0, reviews: 0, lessons: 0, skill: null })
     }
 
-    // Achievements
+    // Mở khoá thành tích và tính lên cấp
     const unlocked = this.unlockAchievements(nowIso)
     const levelAfter = levelFromXp(this.totalXp()).level
     return {
@@ -231,6 +243,7 @@ export class ProgressService {
     }
   }
 
+  // Cộng dồn số liệu ngày (phút theo kỹ năng được gộp trong JSON)
   private bumpDaily(
     date: string,
     d: { minutes: number; xp: number; words: number; reviews: number; lessons: number; skill: Skill | null },
@@ -247,12 +260,13 @@ export class ProgressService {
     )
   }
 
-  // ---------- quests ----------
+  // Khoá kỳ hiện tại của nhiệm vụ ngày và tuần
   private periodKeys() {
     const now = this.now()
     return { daily: this.today(), weekly: isoWeekKey(now) }
   }
 
+  // Tạo nhiệm vụ ngày/tuần của kỳ hiện tại nếu chưa có
   ensureQuests(): void {
     const { daily, weekly } = this.periodKeys()
     const dailyMinutes = this.learner.profile().dailyMinutes
@@ -283,6 +297,7 @@ export class ProgressService {
     insert('weekly', weekly, generateWeeklyQuests({ weekKey: weekly, dailyMinutes }))
   }
 
+  // Tăng tiến độ các nhiệm vụ chưa xong theo chỉ số, trả về nhiệm vụ vừa hoàn thành
   private advanceQuests(metric: QuestMetric, amount: number, nowIso: string): Quest[] {
     const { daily, weekly } = this.periodKeys()
     const rows = this.db.all<QuestRow>(
@@ -304,6 +319,7 @@ export class ProgressService {
     return done
   }
 
+  // Nhiệm vụ "số ngày học" tính lại từ nhật ký tuần này, không cộng dồn
   private refreshActiveDaysQuest(nowIso: string): Quest[] {
     const { weekly } = this.periodKeys()
     const start = weekStart(this.today())
@@ -330,6 +346,7 @@ export class ProgressService {
     return done
   }
 
+  // Nhiệm vụ ngày và tuần hiện tại
   quests(): { daily: Quest[]; weekly: Quest[] } {
     this.ensureQuests()
     const { daily, weekly } = this.periodKeys()
@@ -340,7 +357,7 @@ export class ProgressService {
     return { daily: list('daily', daily), weekly: list('weekly', weekly) }
   }
 
-  // ---------- achievements ----------
+  // Số liệu đầu vào để đánh giá thành tích
   achievementStats(): AchievementStats {
     const count = (action: string) =>
       Number(this.db.value('SELECT COUNT(*) FROM activity_log WHERE action = ?', [action]) ?? 0)
@@ -358,7 +375,6 @@ export class ProgressService {
       ),
       cinemaScenes: count('cinema_scene'),
       storiesCompleted: count('story_completed'),
-      // Counted from history so replaying a film never lowers it (a good ending is recorded with score 1).
       goodEndings: Number(
         this.db.value("SELECT COUNT(*) FROM activity_log WHERE action = 'story_completed' AND score >= 1") ?? 0,
       ),
@@ -373,10 +389,7 @@ export class ProgressService {
     }
   }
 
-  /**
-   * Recomputes daily_stats for the given days from activity_log and xp_events (used after a sync pull
-   * merged logs from other devices), then unlocks any achievements the merged history now earns.
-   */
+  // Tính lại daily_stats từ activity_log và xp_events (sau khi đồng bộ gộp log từ máy khác) rồi mở khoá thành tích đủ điều kiện
   recomputeDerived(dates: Iterable<string>): Achievement[] {
     return this.db.transaction(() => {
       for (const date of new Set(dates)) {
@@ -417,6 +430,7 @@ export class ProgressService {
     })
   }
 
+  // Lưu các thành tích mới đạt được và trả về danh sách
   private unlockAchievements(nowIso: string): Achievement[] {
     const unlockedKeys = new Set(this.db.all<{ key: string }>('SELECT key FROM achievements').map((r) => r.key))
     const evals = evaluateAchievements(this.achievementStats(), unlockedKeys)
@@ -429,6 +443,7 @@ export class ProgressService {
     return fresh
   }
 
+  // Danh sách thành tích kèm tiến độ và thời điểm mở khoá
   achievements(): Achievement[] {
     const unlocked = new Map(
       this.db
@@ -456,7 +471,7 @@ export class ProgressService {
     })
   }
 
-  // ---------- game state ----------
+  // Trạng thái trò chơi: XP, cấp, streak, vùng và giọng mở khoá
   gameState(): GameState {
     const total = this.totalXp()
     const lvl = levelFromXp(total)
@@ -483,7 +498,7 @@ export class ProgressService {
     }
   }
 
-  // ---------- statistics ----------
+  // Số liệu theo ngày cho `days` ngày gần nhất, ngày trống điền 0
   private dailyRange(days: number): DailyStat[] {
     const today = this.today()
     const from = addDays(today, -(days - 1))
@@ -511,6 +526,7 @@ export class ProgressService {
     return out
   }
 
+  // Tổng quan thống kê cho trang Thống kê
   stats(): StatsOverview {
     const last30 = this.dailyRange(30)
     const last7 = last30.slice(-7)
@@ -522,6 +538,7 @@ export class ProgressService {
     )) {
       if (r.skill in skillMinutes) skillMinutes[r.skill] = Math.round(Number(r.m))
     }
+    // Chạy truy vấn lịch sử rồi ánh xạ từng dòng
     const series = <T>(sql: string, map: (r: Record<string, unknown>) => T) =>
       this.db.all<Record<string, unknown>>(sql).map(map)
     return {
@@ -564,7 +581,7 @@ export class ProgressService {
             const vals = Object.values(fb.scores ?? {})
             score = vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : 0
           } catch {
-            /* ignore malformed feedback */
+            // Bỏ qua lỗi
           }
           return { date: String(r.d), score }
         },
@@ -572,6 +589,7 @@ export class ProgressService {
     }
   }
 
+  // Nhật ký hoạt động, mới nhất trước, phân trang theo id
   activity(limit = 50, beforeId?: number): ActivityEntry[] {
     return this.db
       .all<{
@@ -591,7 +609,7 @@ export class ProgressService {
       .map((r) => ({ ...r, createdAt: r.created_at }))
   }
 
-  /** Activity counts per day for the calendar heatmap (inclusive range). */
+  // Phút và XP mỗi ngày cho bản đồ nhiệt lịch (khoảng đóng)
   calendar(from: string, to: string): { date: string; minutes: number; xp: number }[] {
     return this.db
       .all<{ date: string; minutes: number; xp: number }>(
@@ -601,7 +619,7 @@ export class ProgressService {
       .map((r) => ({ date: r.date, minutes: Math.round(r.minutes), xp: r.xp }))
   }
 
-  /** Minutes already studied today – used by reminders. */
+  // Số phút đã học hôm nay (dùng cho nhắc nhở)
   minutesToday(): number {
     return Number(this.db.value('SELECT minutes FROM daily_stats WHERE date = ?', [this.today()]) ?? 0)
   }

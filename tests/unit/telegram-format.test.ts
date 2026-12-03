@@ -30,7 +30,7 @@ describe('HTML helpers', () => {
     const parts = splitHtml(text, 1000)
     expect(parts.length).toBeGreaterThan(8)
     for (const p of parts) expect(p.length).toBeLessThanOrEqual(1000)
-    // No line is cut in the middle.
+    // Không dòng nào bị cắt giữa chừng
     for (const p of parts) for (const l of p.split('\n')) expect(l).toMatch(/^\d+ x{90}$/)
     expect(parts.join('\n')).toBe(text)
   })
@@ -50,7 +50,7 @@ describe('HTML helpers', () => {
   })
 
   it('never cuts inside an HTML entity', () => {
-    const long = '&amp;'.repeat(400) // one "word" of 2000 characters
+    const long = '&amp;'.repeat(400)
     for (const p of splitHtml(long, 700)) expect(p).toMatch(/^(&amp;)+$/)
   })
 })

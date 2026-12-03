@@ -1,7 +1,4 @@
-// IELTS mock tests on the BandReady practice bank (CC0): Listening and Reading checked against the answer key in
-// main (answers never reach the renderer before a section is submitted), converted with the published average
-// tables; Writing and Speaking banded by the AI on the four public criteria. Every finished section is one row in
-// lesson_attempts (module 'ielts', synced) holding a snapshot of its result, so history never changes later.
+// Đề IELTS thi thử từ bộ BandReady (CC0): chấm bằng đáp án ở main, Writing/Speaking do AI chấm
 import listeningJson from '@content/packs/ielts-bandready/listening.json'
 import metaJson from '@content/packs/ielts-bandready/pack.json'
 import readingJson from '@content/packs/ielts-bandready/reading.json'
@@ -46,7 +43,7 @@ export const IELTS_MODULE = 'ielts'
 export const IELTS_CREDIT =
   'Đề luyện: BandReady Core (github.com/Luxshan2000/ielts-prep), CC0 – nội dung tự soạn theo format IELTS, không phải đề thi chính thức. B&T English không liên kết với British Council, IDP hay Cambridge. Điểm band là ước lượng.'
 
-// ---------- content ----------
+// Câu hỏi trong gói đề
 interface Q {
   n: number
   prompt: string
@@ -57,6 +54,7 @@ interface Q {
   paragraphs: string[]
   cueLine?: number | null
 }
+// Nhóm câu hỏi trong gói đề
 interface G {
   id: string
   type: string
@@ -67,6 +65,7 @@ interface G {
   layout: IeltsLayout | null
   questions: Q[]
 }
+// Bài đọc trong gói đề
 interface ReadingTest {
   id: string
   format: IeltsFormat
@@ -79,11 +78,13 @@ interface ReadingTest {
     groups: G[]
   }[]
 }
+// Bài nghe trong gói đề
 interface ListeningTest {
   id: string
   title: string
   parts: (Omit<ListeningPartView, 'groups'> & { scenario: string; groups: G[] })[]
 }
+// Đề viết trong gói đề
 interface WritingPrompt {
   id: string
   task: 'ac1' | 'gt1' | 'task2'
@@ -115,10 +116,7 @@ const byFormat = (f: IeltsFormat) => READING.filter((t) => t.format === f)
 const task1Of = (f: IeltsFormat) => WRITING.filter((w) => w.task === (f === 'academic' ? 'ac1' : 'gt1'))
 const TASK2 = WRITING.filter((w) => w.task === 'task2')
 
-/**
- * Full mock tests: Academic mock n uses listening n, academic reading n, the n-th Task 1 and Task 2 and speaking
- * set n; General Training mocks use the GT reading tests and letters and continue through the other prompts.
- */
+// Đề thi thử đầy đủ: Academic n dùng listening n, reading n, Task 1/2 thứ n, speaking set n
 export function mocksFor(format: IeltsFormat) {
   const reading = byFormat(format)
   const t1 = task1Of(format)
@@ -135,6 +133,7 @@ export function mocksFor(format: IeltsFormat) {
   }))
 }
 
+// Bỏ đáp án khỏi nhóm câu hỏi trước khi gửi renderer
 const stripGroup = (g: G): IeltsGroup => ({
   id: g.id,
   type: g.type,
@@ -146,7 +145,7 @@ const stripGroup = (g: G): IeltsGroup => ({
   questions: g.questions.map((q) => ({ n: q.n, prompt: q.prompt, options: q.options })),
 })
 
-/** Academic Task 1 data in words (what the candidate sees), for the examiner prompt. */
+// Dữ liệu Task 1 Academic bằng lời (thí sinh nhìn thấy) cho prompt giám khảo
 export function chartToText(c: ChartSpec | null): string {
   if (!c) return ''
   const x = c as Record<string, unknown> & {
@@ -170,27 +169,32 @@ export function chartToText(c: ChartSpec | null): string {
   return lines.join('\n')
 }
 
+// Đếm từ
 const countWords = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length
+// Đổi giây sang phút trong khoảng 1..180
 const minutesOf = (sec: number, fallback: number) => Math.max(1, Math.min(180, Math.round(sec / 60) || fallback))
 
+// Snapshot kết quả lưu trong lesson_attempts
 interface Stored {
   result: SectionResult
 }
 
+// Dịch vụ IELTS thi thử
 export class IeltsService {
   constructor(private readonly k: Kernel) {}
 
-  // ---------- settings ----------
+  // Định dạng đang chọn (Academic hoặc General Training)
   format(): IeltsFormat {
     return this.k.settings.getFlag('ielts.format') === 'general' ? 'general' : 'academic'
   }
 
+  // Đổi định dạng và trả tổng quan mới
   setFormat(format: IeltsFormat): IeltsOverview {
     this.k.settings.setFlag('ielts.format', format)
     return this.overview()
   }
 
-  // ---------- history ----------
+  // Các lần làm đã lưu của module
   private rows(): { id: number; content_ref: string; details: string | null; created_at: string }[] {
     return this.k.db.all(
       'SELECT id, content_ref, details, created_at FROM lesson_attempts WHERE module = ? ORDER BY created_at, id',
@@ -198,6 +202,7 @@ export class IeltsService {
     )
   }
 
+  // Đọc snapshot từ details
   private stored(details: string | null): Stored | null {
     try {
       const d = details ? (JSON.parse(details) as Stored) : null
@@ -207,6 +212,7 @@ export class IeltsService {
     }
   }
 
+  // Tổng quan: band, đề thi thử, luyện từng phần, lịch sử
   overview(): IeltsOverview {
     const format = this.format()
     const attempts: AttemptCard[] = []
@@ -233,7 +239,7 @@ export class IeltsService {
       ? overallBand(latest as Record<IeltsSkill, number>)
       : null
 
-    // full mocks: the four skills submitted with the same mock id
+    // Đề thi thử đủ: bốn kỹ năng nộp cùng mock id
     const byMock = new Map<string, AttemptCard[]>()
     for (const a of attempts) if (a.mockId) byMock.set(a.mockId, [...(byMock.get(a.mockId) ?? []), a])
     const results: MockResultCard[] = []
@@ -281,28 +287,32 @@ export class IeltsService {
     }
   }
 
-  // ---------- sections ----------
+  // Lấy bài nghe theo id
   private listeningOrThrow(id: string) {
     const t = LISTENING.find((x) => x.id === id)
     if (!t) throw new UserError('not_found', 'Không tìm thấy bài Listening này.')
     return t
   }
+  // Lấy bài đọc theo id
   private readingOrThrow(id: string) {
     const t = READING.find((x) => x.id === id)
     if (!t) throw new UserError('not_found', 'Không tìm thấy bài Reading này.')
     return t
   }
+  // Lấy đề viết theo id
   private writingOrThrow(id: string) {
     const w = WRITING.find((x) => x.id === id)
     if (!w) throw new UserError('not_found', 'Không tìm thấy đề Writing này.')
     return w
   }
+  // Lấy bộ đề nói theo id
   private speakingOrThrow(id: string) {
     const s = SPEAKING.find((x) => x.id === id)
     if (!s) throw new UserError('not_found', 'Không tìm thấy bộ đề Speaking này.')
     return s
   }
 
+  // Đề viết dạng hiển thị cho renderer
   private writingView(w: WritingPrompt): WritingTaskView {
     return {
       id: w.id,
@@ -315,6 +325,7 @@ export class IeltsService {
     }
   }
 
+  // Một phần thi để làm, không kèm đáp án
   section(input: { skill: IeltsSkill; id: string; format: IeltsFormat; task2?: string }): SectionView {
     switch (input.skill) {
       case 'listening': {
@@ -379,7 +390,7 @@ export class IeltsService {
     }
   }
 
-  // ---------- grading ----------
+  // Chấm Listening/Reading theo đáp án và quy đổi band
   submitObjective(input: {
     skill: 'listening' | 'reading'
     id: string
@@ -455,6 +466,7 @@ export class IeltsService {
     )
   }
 
+  // Chấm hai bài Writing bằng AI
   async submitWriting(input: {
     format: IeltsFormat
     task1: { id: string; text: string }
@@ -493,7 +505,7 @@ export class IeltsService {
         { key: 'LR', name: 'Lexical Resource', ...out.lexical },
         { key: 'GRA', name: 'Grammatical Range & Accuracy', ...out.grammar },
       ]
-      // a blank or near-blank answer is band 0–1 whatever the model says
+      // Bài trống hoặc gần trống là band 0–1 bất kể model nói gì
       const band = words <= 20 ? Math.min(1, criteriaBand(criteria.map((c) => c.band))) : criteriaBand(criteria.map((c) => c.band))
       return {
         task: w.task,
@@ -526,6 +538,7 @@ export class IeltsService {
     )
   }
 
+  // Chấm bài Speaking bằng AI từ bản ghi và độ trôi chảy
   async submitSpeaking(input: {
     id: string
     answers: SpeakingAnswerInput[]
@@ -565,7 +578,7 @@ export class IeltsService {
     )
   }
 
-  /** Stores the result snapshot and records the activity (XP, streak). */
+  // Lưu snapshot kết quả và ghi hoạt động (XP, streak)
   private save(
     r: Omit<SectionResult, 'attemptId' | 'reward' | 'createdAt'>,
     seconds: number,
@@ -599,6 +612,7 @@ export class IeltsService {
     return result
   }
 
+  // Đọc lại kết quả đã lưu
   result(attemptId: number): SectionResult {
     const row = this.k.db.get<{ details: string | null }>(
       'SELECT details FROM lesson_attempts WHERE id = ? AND module = ?',
@@ -610,6 +624,7 @@ export class IeltsService {
   }
 }
 
+// Dòng tiêu đề của đề, cắt ngắn
 const firstLine = (s: string) => {
   const line = s.split('\n').find((l) => l.trim() && !/^write about the following/i.test(l)) ?? s
   return line.length > 110 ? `${line.slice(0, 107)}…` : line
@@ -617,6 +632,7 @@ const firstLine = (s: string) => {
 
 export const ieltsMain: ModuleMain = {
   id: 'ielts',
+  // Đăng ký các handler IPC 'ielts:*'
   register(router, kernel) {
     const svc = new IeltsService(kernel)
     router.handle('ielts:overview', () => svc.overview())

@@ -1,4 +1,4 @@
-// Renderer side of the writing module: routes and navigation entries.
+// Manifest renderer của module writing: route và mục điều hướng
 import { PenLine } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'

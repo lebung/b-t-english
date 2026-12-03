@@ -1,10 +1,11 @@
-// Transport controls for a track: play all / stop, previous / next line, replay, loop and speed.
+// Điều khiển phát: phát hết/dừng, dòng trước/sau, nghe lại, lặp, tốc độ
 import { Gauge, Pause, Play, Repeat, RotateCcw, SkipBack, SkipForward } from 'lucide-react'
 import type { ListeningTrack } from '@shared/content'
 import { IconButton, cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import { SPEED_MAX, SPEED_MIN, type TrackPlayer } from '../lib/usePlayer'
 
+// Thanh điều khiển phát
 export function PlayerBar({
   track,
   player,

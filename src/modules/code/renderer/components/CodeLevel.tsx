@@ -1,4 +1,4 @@
-// Programming level and XP in the top bar (programming mode), refreshed when an exercise is completed.
+// Cấp độ và XP lập trình trên thanh trên
 import { Code2 } from 'lucide-react'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -8,9 +8,10 @@ import { useApi } from '@/lib/api'
 
 const EVENT = 'code-progress'
 
-/** Tells the top bar to reload the programming level (after a completion or a placement). */
+// Báo thanh trên tải lại cấp lập trình (sau khi hoàn thành hoặc xếp lớp)
 export const notifyCodeProgress = () => window.dispatchEvent(new Event(EVENT))
 
+// Huy hiệu cấp lập trình trên thanh trên
 export function CodeLevel() {
   const L = useL()
   const navigate = useNavigate()

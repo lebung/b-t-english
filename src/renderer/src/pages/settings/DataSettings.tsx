@@ -1,4 +1,4 @@
-// Backups, restore and import/export of learning data.
+// Backup, khôi phục, nhập/xuất dữ liệu học
 import { Archive, Download, FolderOpen, History, Trash2, Upload } from 'lucide-react'
 import { useState } from 'react'
 import type { BackupInfo } from '@shared/types'
@@ -10,6 +10,7 @@ import { useApp } from '../../lib/store'
 const size = (b: number) =>
   b > 1_048_576 ? `${(b / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`
 
+// Trang dữ liệu: backup, khôi phục, nhập/xuất
 export function DataSettings() {
   const L = useL()
   const f = useFormat()
@@ -19,6 +20,7 @@ export function DataSettings() {
   const [restore, setRestore] = useState<BackupInfo | 'file' | null>(null)
   const [remove, setRemove] = useState<BackupInfo | null>(null)
 
+  // Chạy một thao tác dữ liệu và báo kết quả
   const run = async (id: string, fn: () => Promise<void>) => {
     setBusy(id)
     try {

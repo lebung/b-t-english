@@ -1,4 +1,4 @@
-// Schema v2: indexes for global search and history views (kept separate to exercise the upgrade path).
+// Schema v2: chỉ mục cho tìm kiếm toàn cục và lịch sử
 export const V2_GENERATED_CONTENT_INDEX = `
 CREATE INDEX IF NOT EXISTS idx_generated_kind ON generated_content(kind, created_at);
 CREATE INDEX IF NOT EXISTS idx_vocabulary_topic ON vocabulary(topic);

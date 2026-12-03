@@ -1,6 +1,4 @@
-// Book import parser: EPUB 3 (nav) and EPUB 2 (NCX) chapters as plain text, .txt books (Project Gutenberg header,
-// chapter headings, encodings), and every hostile input (zip bomb, lying headers, DRM, garbage, mutated bytes)
-// ending in a user error – never an internal one.
+// Bộ phân tích nhập sách: EPUB 3/2, .txt, và mọi đầu vào thù địch (zip bomb, header giả, DRM, rác) kết thúc bằng lỗi người dùng
 import { deflateRawSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { UserError } from '../../src/main/kernel/errors'
@@ -16,6 +14,7 @@ import {
 } from '../../src/modules/reading/main/books'
 import { filler, makeEpub, makeZip } from '../helpers/epub'
 
+// Chạy hàm và khẳng định nó ném UserError, trả về mã lỗi
 const code = (fn: () => unknown) => {
   try {
     fn()
@@ -40,12 +39,10 @@ describe('reading – EPUB import', () => {
       }),
     )
     expect(book).toMatchObject({ title: 'The Harbour & the Hill', author: 'Mai Tran', language: 'en', format: 'epub' })
-    // the cover page (no text) is skipped
     expect(book.chapters.map((c) => c.title)).toEqual(['TOC: Arrival', 'TOC: The Storm'])
     const [first, second] = book.chapters
     expect(first?.body.split('\n\n')).toEqual(['Arrival', filler(3), 'He said “hello” & waved—twice.'])
     expect(second?.body).toContain('Rain fell all night.')
-    // the <script> and <style> of the page never become text
     expect(book.chapters.map((c) => c.body).join(' ')).not.toMatch(/alert|margin/)
     expect(first?.words).toBeGreaterThan(40)
     expect(book.truncated).toBe(false)
@@ -61,7 +58,7 @@ describe('reading – EPUB import', () => {
   })
 
   it('splits a very long chapter into parts at paragraph boundaries', () => {
-    const paragraphs = Array.from({ length: 60 }, (_, i) => filler(12, i)) // ~ 60 × 170 words
+    const paragraphs = Array.from({ length: 60 }, (_, i) => filler(12, i))
     const book = parseEpub(makeEpub({ chapters: [{ title: 'Long', paragraphs }] }))
     expect(book.chapters.length).toBeGreaterThan(1)
     expect(book.chapters[0]?.title).toMatch(/^TOC: Long \(1\/\d+\)$/)
@@ -101,7 +98,7 @@ describe('reading – EPUB import', () => {
     expect(code(() => parseBook('x.epub', makeZip([{ name: 'readme.txt', data: 'hi' }])))).toBe('book_invalid')
     expect(code(() => parseBook('x.pdf', Buffer.from('%PDF-1.7 ...')))).toBe('book_format')
     expect(code(() => parseBook('x.epub', Buffer.alloc(0)))).toBe('book_empty')
-    // random byte flips anywhere: a result or a UserError, never anything else
+    // Lật byte ngẫu nhiên ở bất kỳ đâu: ra kết quả hoặc UserError, không gì khác
     let seed = 7
     const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff
     for (let n = 0; n < 300; n++) {
@@ -169,14 +166,13 @@ describe('reading – .txt import', () => {
   })
 
   it('splits text without any line breaks (or one huge word) so no chapter grows unbounded', () => {
-    const oneLine = Array.from({ length: 700 }, (_, i) => filler(1, i)).join(' ') // ~ 60 000 chars, no newline
+    const oneLine = Array.from({ length: 700 }, (_, i) => filler(1, i)).join(' ')
     const book = parseTxt(oneLine, 'wall.txt')
     expect(book.chapters.length).toBeGreaterThan(3)
     for (const c of book.chapters) {
       expect(c.body.length).toBeLessThanOrEqual(BOOK_LIMITS.chapterChars)
       for (const p of c.body.split(/\n\n/)) expect(p.length).toBeLessThanOrEqual(BOOK_LIMITS.paragraphChars)
     }
-    // nothing lost: the same words in the same order
     expect(book.chapters.map((c) => c.body.replace(/\s+/g, ' ')).join(' ')).toBe(oneLine)
     const word = parseTxt(`${filler(3)} ${'x'.repeat(100_000)} ${filler(3, 1)}`, 'w.txt')
     for (const c of word.chapters) expect(c.body.length).toBeLessThanOrEqual(BOOK_LIMITS.chapterChars)

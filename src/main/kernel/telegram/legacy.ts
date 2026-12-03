@@ -1,23 +1,21 @@
-// One-time import of the old stand-alone Python bot's config.json (bot token, chat id, Gemini key/models).
-// The file is staged at <userData>/legacy/telegram-config.json; secrets go into the encrypted key store and the
-// plain-text file is overwritten and deleted, so the token never stays on disk unencrypted.
+// Nhập một lần cấu hình bot Python cũ rồi xoá file chứa bí mật
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Kernel } from '..'
 
-/** Settings flags shared by the Telegram service, the coach module and this importer. */
+// Các cờ settings dùng chung cho service, module coach và bộ nhập này
 export const TELEGRAM_FLAGS = {
   chatId: 'telegram.chatId',
-  imageProvider: 'telegram.imageProvider', // 'pollinations' | 'gemini' | 'off'
+  imageProvider: 'telegram.imageProvider',
   imageModel: 'telegram.imageModel',
   offset: 'telegram.offset',
-  /** Cached @username of the bot (not secret), refreshed by getMe. */
+  // @username của bot (không bí mật), làm mới bằng getMe
   botUsername: 'telegram.botUsername',
-  /** 'local' (default, this app polls the learner's own bot) or 'server' (central bot on Supabase). */
+  // 'local' (app tự polling bot của người học) hoặc 'server' (bot trung tâm Supabase)
   mode: 'telegram.mode',
-  /** @username of the central server bot, shown in the server-mode instructions. */
+  // @username bot server, hiện trong hướng dẫn chế độ server
   serverBot: 'telegram.serverBot',
-  /** JSON {hash, userId, at} of the last coach-schedule push to notification_schedules. */
+  // JSON {hash, userId, at} của lần đẩy lịch coach gần nhất lên notification_schedules
   schedulesPushed: 'telegram.schedulesPushed',
 } as const
 
@@ -34,17 +32,18 @@ export function legacyConfigPath(userData: string): string {
   return path.join(userData, 'legacy', 'telegram-config.json')
 }
 
+// Ghi đè file bằng số 0 rồi xoá để token không còn trên đĩa dạng rõ
 function shred(file: string) {
   try {
     const size = fs.statSync(file).size
     fs.writeFileSync(file, Buffer.alloc(size, 0))
   } catch {
-    /* best effort */
+    // Bỏ qua lỗi
   }
   fs.rmSync(file, { force: true })
 }
 
-/** Returns what was imported (never the secret values). */
+// Nhập config bot Python cũ; chỉ trả tên mục đã nhập, không bao giờ trả giá trị bí mật
 export function importLegacyTelegramConfig(k: Kernel): string[] {
   const file = legacyConfigPath(k.paths.userData)
   if (!fs.existsSync(file)) return []
@@ -77,7 +76,7 @@ export function importLegacyTelegramConfig(k: Kernel): string[] {
   try {
     fs.rmdirSync(path.dirname(file))
   } catch {
-    /* folder not empty */
+    // Bỏ qua lỗi
   }
   return imported
 }

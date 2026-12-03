@@ -10,6 +10,7 @@ import { pcmToWav } from '../../src/main/kernel/ai/wav'
 import { makeKernel } from '../helpers/kernel'
 
 type Call = { url: string; init: RequestInit }
+// fetch giả trả lần lượt các phản hồi (hoặc ném lỗi) và ghi lại các lệnh gọi
 function fakeFetch(responses: (Response | Error)[]) {
   const calls: Call[] = []
   const impl = (async (url: string, init: RequestInit) => {
@@ -21,6 +22,7 @@ function fakeFetch(responses: (Response | Error)[]) {
   }) as unknown as typeof fetch
   return { impl, calls }
 }
+// Response JSON và phản hồi Gemini giả
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } })
 const gemini = (text: string) => json({ candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }] })

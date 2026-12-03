@@ -1,6 +1,4 @@
-// ISTQB learning-gap and comparison reports (prompt v2, assessment-criteria-2): the full report structure from the
-// rule-based fallback (no AI key), the strict validator that keeps the AI from inventing LOs or changing computed
-// numbers and trends, and old stored reports that still read as they were.
+// Báo cáo lỗ hổng và so sánh ISTQB: bản rule-based (không AI) và validator chặn AI bịa LO hoặc đổi số
 import { describe, expect, it, vi } from 'vitest'
 import { BUNDLED, LO_BY_ID, SYLLABUS } from '../../src/modules/istqb/main/content'
 import {
@@ -19,6 +17,7 @@ import type { AssessmentReport } from '../../src/modules/istqb/shared/views'
 import { makeKernel } from '../helpers/kernel'
 
 const KEY = new Map(BUNDLED.map((q) => [q.stem, q.answer]))
+// Chọn các đáp án sai của một câu theo khoá
 const wrong = (v: ExamView['questions'][number]) => {
   const key = KEY.get(v.stem)!
   return v.options
@@ -27,7 +26,7 @@ const wrong = (v: ExamView['questions'][number]) => {
     .map((o) => o.key)
 }
 
-/** No AI key: every report goes through the rule-based wording, exactly as for a learner without a key. */
+// Không có khoá AI: mọi báo cáo dùng lời văn theo luật như người học không có khoá
 async function setup() {
   let t = new Date('2026-12-02T08:00:00Z').getTime()
   const { kernel } = await makeKernel({ mockAi: false, now: () => new Date(t) })
@@ -37,12 +36,12 @@ async function setup() {
   return { kernel, svc, tick }
 }
 
-/** Answers the first `correct` questions right and the rest wrong; the last 8 answers come late (time pressure). */
+// Trả lời đúng `correct` câu đầu, còn lại sai; 8 câu cuối trả lời muộn (áp lực thời gian)
 function takeExam(svc: IstqbService, tick: (s: number) => void, view: ExamView, correct: number) {
   let elapsed = 0
   const n = view.questions.length
   view.questions.forEach((q, i) => {
-    // the learner lingers before the last 8 questions, which are then answered in the final 15% of the time
+    // Người học chần chừ trước 8 câu cuối, rồi trả lời trong 15% thời gian cuối
     const sec = i === n - 8 ? Math.round(view.minutes * 60 * 0.88) - elapsed : i > n - 8 ? 20 : 50
     tick(sec)
     elapsed += sec
@@ -61,7 +60,7 @@ function takeExam(svc: IstqbService, tick: (s: number) => void, view: ExamView, 
 const ALL_LOS = Object.fromEntries(SYLLABUS.los.map((l) => [l.id, l.text]))
 const ALL_SECTIONS = Object.fromEntries(SYLLABUS.los.map((l) => [l.id, l.section]))
 
-/** Checks a stored report the way the AI gateway checks an AI answer: schema first, then the strict validator. */
+// Kiểm tra báo cáo đã lưu như cổng AI kiểm tra đáp án AI: schema trước, validator sau
 function valid(kind: AssessInput['kind'], evidence: unknown, data: unknown) {
   const parsed = AssessmentSchema.safeParse(data)
   expect(parsed.success, JSON.stringify(parsed.error?.issues?.slice(0, 3))).toBe(true)
@@ -78,7 +77,7 @@ describe('ISTQB reports – learning gap report without an AI key', () => {
       tick(86400)
     }
     const r = await svc.report({ kind: 'gaps', attemptIds: [] })
-    expect(run).toHaveBeenCalled() // the AI was tried; without a key the rules wrote the report
+    expect(run).toHaveBeenCalled()
     expect(r).toMatchObject({
       provider: 'rules',
       model: 'deterministic',
@@ -90,7 +89,7 @@ describe('ISTQB reports – learning gap report without an AI key', () => {
     valid('gaps', ev, d)
     expect(FLATTERY.test(JSON.stringify(d))).toBe(false)
 
-    // overall: computed readiness and trend, Vietnamese labels only
+    // Tổng quan: sẵn sàng và xu hướng tính toán, chỉ nhãn tiếng Việt
     expect(d.overall).toMatchObject({ readiness: svc.dashboard().readiness.level, scoreTrend: 'improving' })
     expect(ev.trend).toMatchObject({ standardAttempts: 6, firstPct: 35, latestPct: 85, improvementPerExam: 10 })
     expect(d.overall!.scoreTrendVi).toMatch(/lần đầu 35%, gần nhất 85%/)
@@ -99,7 +98,6 @@ describe('ISTQB reports – learning gap report without an AI key', () => {
     expect(d.readinessVi).not.toMatch(/not_ready|borderline|approaching|likely_ready|Mức sẵn sàng:/)
     expect(d.readinessVi.startsWith(ev.readiness!.levelVi)).toBe(true)
 
-    // critical weaknesses carry chapter, topic (section), LO, evidence, mistakes, misconception and a correction
     expect(d.weaknesses.length).toBeGreaterThan(0)
     for (const w of d.weaknesses) {
       const lo = LO_BY_ID.get(w.lo)!
@@ -112,14 +110,13 @@ describe('ISTQB reports – learning gap report without an AI key', () => {
     expect(d.weaknesses.some((w) => w.misconception)).toBe(true)
     for (const w of ev.weakLos.filter((x) => x.recurring)) expect(d.weaknesses.map((x) => x.lo)).toContain(w.lo)
 
-    // improvement analysis: the latest three exams against the three before
+    // Phân tích cải thiện: ba bài gần nhất so với ba bài trước
     expect(ev.changeBasis).toBe('3 bài gần nhất với 3 bài trước đó')
     expect(ev.loChanges.length).toBeGreaterThan(0)
     const listed = [...d.improvement!.improved, ...d.improvement!.unchanged, ...d.improvement!.regressed]
     expect(listed.map((i) => i.lo).sort()).toEqual(ev.loChanges.map((c) => c.lo).sort())
     expect(d.improvement!.summaryVi).toMatch(/Điểm yếu trước đây|Không có LO nào dưới 65%/)
 
-    // the study plan: what, why, syllabus section, practice, verification, when to reassess
     expect(d.recommendations.length).toBeGreaterThanOrEqual(2)
     for (const rec of d.recommendations) {
       expect(rec.actionVi && rec.whyVi && rec.practiceVi && rec.verifyVi && rec.reassessVi).toBeTruthy()
@@ -165,7 +162,6 @@ describe('ISTQB reports – comparison report', () => {
     expect(ce.attempts[1]).toMatchObject({ pct: 75, lateAnswered: 8 })
     expect(ce.attempts[1]!.avgTimeSec).toBeGreaterThan(0)
     expect(['improved', 'improved_unverified']).toContain(ce.verdict)
-    // every LO the comparison mentions has its text and section for the AI and the validator
     for (const x of [...ce.repeated, ...ce.newlyCorrect, ...ce.newlyWrong])
       expect(input.loSections[x.lo]).toBe(LO_BY_ID.get(x.lo)!.section)
 
@@ -181,14 +177,13 @@ describe('ISTQB reports – comparison report', () => {
     expect(c.memorisationVi).toBeTruthy()
     expect(c.summaryVi).toMatch(/40% → 75%/)
 
-    // the on-screen comparison shows behaviour and the memory signal per attempt
     const view = svc.compare([a.summary.id, b.summary.id])
     expect(view.behaviour).toHaveLength(2)
     expect(view.memory.map((m) => m.id)).toEqual([a.summary.id, b.summary.id])
   })
 })
 
-// ---------- the strict validator ----------
+// Validator nghiêm ngặt
 const CMP: ComparisonEvidence = {
   comparable: true,
   verdict: 'improved',
@@ -233,6 +228,7 @@ const CMP: ComparisonEvidence = {
   patterns: [],
 }
 
+// Đầu vào báo cáo mẫu theo loại
 function fixture(kind: AssessInput['kind'] = 'gaps'): AssessInput {
   const evidence: AssessEvidence = {
     confidence: 'moderate',
@@ -356,7 +352,6 @@ describe('ISTQB reports – strict validator', () => {
     expect(ok.improvement.summaryVi).toMatch(/Điểm yếu trước đây: 1\/2 LO đã cải thiện/)
     expect(ok.overall.masteryVi).toMatch(/Thuật ngữ: đúng 11\/20/)
     expect(ok.recommendations[0]).toMatchObject({ los: ['FL-4.2.2'], sectionRef: '4.2' })
-    // a weak terminology score adds a terminology drill to the plan
     expect(ok.recommendations.some((r) => /thuật ngữ/.test(r.actionVi))).toBe(true)
   })
 
@@ -372,7 +367,7 @@ describe('ISTQB reports – strict validator', () => {
       }),
     ).toMatch(/strength/)
     expect(checkAssessment(input, { ...ok, limitationsVi: [] })).toMatch(/limitation/)
-    // a negated promise is a caveat, a promise is not
+    // Lời hứa bị phủ định là lưu ý, lời hứa thì không
     expect(FLATTERY.test('Có khả năng sẵn sàng (không đảm bảo đỗ)')).toBe(false)
     expect(FLATTERY.test('Bạn sẽ đảm bảo đỗ')).toBe(true)
   })
@@ -382,7 +377,6 @@ describe('ISTQB reports – strict validator', () => {
     expect(checkAssessment(input, { ...ok, weaknesses: [...ok.weaknesses, { ...w0, lo: 'FL-6.1.1' }] })).toMatch(
       /FL-6.1.1/,
     )
-    // a known LO that is not weak in the evidence is no weakness either
     expect(checkAssessment(input, { ...ok, weaknesses: [...ok.weaknesses, { ...w0, lo: 'FL-3.1.1' }] })).toMatch(
       /not a weak LO/,
     )
@@ -403,7 +397,6 @@ describe('ISTQB reports – strict validator', () => {
     expect(checkAssessment(input, withWeak({ mistakes: 1 }))).toMatch(/4 mistakes/)
     expect(checkAssessment(input, withWeak({ section: '4.3' }))).toMatch(/section 4.2/)
     expect(checkAssessment(input, withWeak({ misconception: 'calculation_error' }))).toMatch(/misconception/)
-    // a regressed LO may not be called unchanged, and may not be left out
     const moved = {
       ...ok.improvement,
       regressed: [],
@@ -413,14 +406,11 @@ describe('ISTQB reports – strict validator', () => {
     expect(checkAssessment(input, { ...ok, improvement: { ...ok.improvement, regressed: [] } })).toMatch(
       /regressed FL-2.1.1 is missing/,
     )
-    // an improvement only from repeated questions may not be called validated
     const flipped = { ...ok.improvement, improved: ok.improvement.improved.map((i) => ({ ...i, validated: false })) }
     expect(checkAssessment(input, { ...ok, improvement: flipped })).toMatch(/validated=true/)
-    // a repeated mistake may not be hidden
     expect(checkAssessment(input, { ...ok, weaknesses: ok.weaknesses.filter((w) => w.lo !== 'FL-4.2.2') })).toMatch(
       /recurring weakness FL-4.2.2 is missing/,
     )
-    // the study plan points at the syllabus section of its own LO
     expect(
       checkAssessment(input, { ...ok, recommendations: [{ ...ok.recommendations[0]!, sectionRef: '1.1' }] }),
     ).toMatch(/section/)

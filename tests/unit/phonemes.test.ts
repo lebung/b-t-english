@@ -101,7 +101,7 @@ describe('alignPhonemes', () => {
   })
 
   it('aligns diphthongs as single units via alignIpa', () => {
-    // Vietnamese learners often flatten /eɪ/ to /e/: one substitution, not a deletion of /ɪ/.
+    // Người Việt hay làm phẳng /eɪ/ thành /e/: một phép thay, không phải xoá /ɪ/
     const result = alignIpa('/deɪ/', 'de')
     expect(result.ops.map((o) => o.op)).toEqual(['match', 'substitute'])
     expect(result.ops[1]?.expected).toBe('eɪ')

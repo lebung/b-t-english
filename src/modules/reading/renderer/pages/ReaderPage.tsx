@@ -1,5 +1,4 @@
-// Reader: comfortable typography, click-to-lookup words, highlights & notes, listening, timer → WPM,
-// comprehension quiz, AI sentence explanations and a retelling exercise.
+// Trình đọc bài: tra từ, highlight, nghe, bấm giờ → WPM, quiz, giải thích, kể lại
 import { motion } from 'framer-motion'
 import {
   ArrowLeft,
@@ -40,6 +39,7 @@ import { segmentByHighlights } from '../lib/highlights'
 
 const LEVEL_WPM = { A1: 70, A2: 90, B1: 120, B2: 150, C1: 180, C2: 210 } as const
 
+// Tải bài rồi hiện trình đọc
 export default function ReaderPage() {
   const { id = '' } = useParams()
   const L = useL()
@@ -65,6 +65,7 @@ export default function ReaderPage() {
 
 type Phase = 'reading' | 'quiz' | 'done'
 
+// Trình đọc bài: tra từ, highlight, bấm giờ, quiz, giải thích, kể lại
 function Reader({ view }: { view: PassageView }) {
   const L = useL()
   const tx = useTx()
@@ -93,7 +94,7 @@ function Reader({ view }: { view: PassageView }) {
   const [bookmark, setBookmark] = useState<BookmarkRow | null>(null)
   const [side, setSide] = useState<'glossary' | 'notes'>('glossary')
 
-  // ---------- timer ----------
+  // bấm giờ đọc
   const [phase, setPhase] = useState<Phase>('reading')
   const [elapsed, setElapsed] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -106,7 +107,6 @@ function Reader({ view }: { view: PassageView }) {
   }, [phase, paused])
   useEffect(() => () => stopSpeaking(), [])
 
-  // ---------- bookmarks ----------
   useEffect(() => {
     api('library:bookmarks', { kind: 'reading', ref: passage.id }).then(
       (rows) => setBookmark(rows[0] ?? null),
@@ -134,7 +134,6 @@ function Reader({ view }: { view: PassageView }) {
   const jumpTo = (idx: number) =>
     document.getElementById(`para-${idx}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 
-  // ---------- selection → highlight / note / explain ----------
   const articleRef = useRef<HTMLDivElement>(null)
   const [sel, setSel] = useState<TextSelection | null>(null)
   const onMouseUp = useCallback(() => {
@@ -209,7 +208,7 @@ function Reader({ view }: { view: PassageView }) {
     if (res) setExplanation(res)
   }
 
-  // ---------- quiz ----------
+  // quiz cuối bài
   const [answers, setAnswers] = useState<(number | null)[]>(() => passage.questions.map(() => null))
   const [result, setResult] = useState<ReadingResult | null>(null)
   const complete = useAction(() =>
@@ -220,7 +219,7 @@ function Reader({ view }: { view: PassageView }) {
     }),
   )
   const allAnswered = answers.every((a) => a !== null)
-  // Questions are shown in a random order per visit; `answers` stays in the passage's own order for scoring.
+  // Câu hỏi xáo ngẫu nhiên mỗi lần vào; `answers` giữ thứ tự gốc để chấm
   const questionOrder = useMemo(() => permutation(passage.questions.length), [passage.questions])
   const finishReading = () => {
     setPhase('quiz')
@@ -556,6 +555,7 @@ function Reader({ view }: { view: PassageView }) {
   )
 }
 
+// Ô số liệu kết quả
 function ResultStat({ icon, label, value, sub }: { icon: ReactNode; label: string; value: string; sub?: string }) {
   return (
     <div>

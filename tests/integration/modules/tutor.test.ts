@@ -36,7 +36,7 @@ describe('tutor module', () => {
     expect(res.assistantMessage.newWords[0]?.word).toBe('routine')
     expect(res.assistantMessage.followUpQuestion).toBeTruthy()
     expect(res.xpGained).toBeGreaterThan(0)
-    // Untitled conversations take their title from the first learner message.
+    // Hội thoại chưa có tên lấy tên từ tin nhắn đầu của người học
     expect(res.conversation.title).toBe('Yesterday i goed to the market')
     expect(res.conversation.messageCount).toBe(2)
 
@@ -49,7 +49,7 @@ describe('tutor module', () => {
     expect(mistakes.map((m) => m.pattern)).toEqual(
       expect.arrayContaining(['past simple of irregular verbs', 'capital I']),
     )
-    // Same mistake again → counted, not duplicated.
+    // Cùng lỗi lần nữa thì đếm thêm chứ không tạo trùng
     await call('tutor:send', { conversationId: conv.id, text: 'Then he goed home' })
     const again = await call<LearnerMistake[]>('learner:mistakes')
     expect(again.find((m) => m.pattern === 'past simple of irregular verbs')?.count).toBe(2)
@@ -96,14 +96,14 @@ describe('tutor module', () => {
     expect(window.droppedCount).toBe(40 - input.history.length)
     expect(input.summary.length).toBeGreaterThan(0)
     expect(input.summary.length).toBeLessThanOrEqual(900)
-    // The stored summary exists, so only the most recent dropped turns are added as raw notes.
+    // Đã có tóm tắt nên chỉ các lượt bị bỏ gần nhất được thêm làm ghi chú thô
     const state = kernel.db.get<{ summary: string; summarized_upto: number }>(
       'SELECT summary, summarized_upto FROM tutor_conversation_state WHERE conversation_id = ?',
       [conv.id],
     )
     expect(state?.summary).toBeTruthy()
     expect(window.unsummarized.length).toBeLessThan(8)
-    // The prompt really sent to the model contains the window plus the new message, and the summary.
+    // Prompt thật gửi cho mô hình gồm cửa sổ hội thoại, tin mới và bản tóm tắt
     const built = tutorReplyPrompt.build(input, kernel.ai.context(undefined, 'writing'))
     expect(built.messages).toHaveLength(input.history.length + 1)
     expect(built.messages.at(-1)?.content).toBe('And what about you?')

@@ -1,6 +1,4 @@
-// Phase 15 (reading): long books stay quick. A book of about 300 000 words: searching the whole book, building its
-// notebook with hundreds of highlights and opening a phone page of a match all answer well within a second or two
-// (bounds are generous so a busy test machine does not fail them; a regression to quadratic work would).
+// Giai đoạn 15 (đọc): sách dài vẫn nhanh (~300 000 từ): tìm cả sách, dựng sổ ghi chú, mở trang điện thoại; ngưỡng rộng để máy chậm không flaky
 import { describe, expect, it } from 'vitest'
 import {
   bookPassageId,

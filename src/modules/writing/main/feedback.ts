@@ -1,11 +1,11 @@
-// Pure helpers around writing feedback: error marking, self-correction check, offline checklist, scores.
+// Hàm thuần cho phản hồi viết: đánh dấu lỗi, kiểm tra tự sửa, checklist offline, điểm
 import type { WritingFeedback, TextMetrics } from '@shared/types'
 import { splitSentences, tokenizeWords } from '@core/text'
 import type { CheckItem, MarkedSegment } from '../contract'
 
 const isWordChar = (c: string | undefined) => !!c && /[\p{L}\p{N}'’]/u.test(c)
 
-/** Finds `needle` in `hay` from `from`, requiring word boundaries where the needle starts/ends with a letter. */
+// Tìm `needle` trong `hay`, đòi ranh giới từ khi đầu/cuối needle là chữ cái
 function findPhrase(hay: string, needle: string, from: number, caseSensitive: boolean): number {
   const h = caseSensitive ? hay : hay.toLowerCase()
   const n = caseSensitive ? needle : needle.toLowerCase()
@@ -21,10 +21,7 @@ function findPhrase(hay: string, needle: string, from: number, caseSensitive: bo
 
 const unquote = (s: string) => s.replace(/[’‘]/g, "'")
 
-/**
- * Marks the first non-overlapping occurrence of each error's `original` phrase in `text`: exact case
- * and whole words first, then case-insensitive. Errors whose phrase cannot be found are not marked.
- */
+// Đánh dấu lần xuất hiện đầu không chồng lấn của mỗi lỗi: khớp đúng hoa/thường và nguyên từ trước
 export function markErrors(text: string, errors: { original: string }[]): MarkedSegment[] {
   const hay = unquote(text)
   const ranges: { start: number; end: number; idx: number }[] = []
@@ -57,10 +54,7 @@ export function markErrors(text: string, errors: { original: string }[]): Marked
   return out
 }
 
-/**
- * Offline check of a self-corrected text: an error counts as fixed when the suggested correction now
- * appears, or the original wrong phrase is gone. Capitalisation-only errors are checked case-sensitively.
- */
+// Kiểm tra offline bài tự sửa: lỗi coi là đã sửa khi bản sửa xuất hiện hoặc cụm sai biến mất
 export function checkFixes(
   errors: { original: string; correction: string }[],
   revised: string,
@@ -81,16 +75,17 @@ export function checkFixes(
   return { fixed, remaining }
 }
 
+// Điểm AI trung bình
 export function averageScore(scores: WritingFeedback['scores']): number {
   const vals = Object.values(scores)
   return vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : 0
 }
 
-// ---------- offline checklist ----------
 const CONNECTED_TASKS = new Set(['paragraph', 'journal', 'email', 'business', 'essay', 'creative', 'free'])
 const GREETING = /^(dear|hi|hello|good (morning|afternoon|evening)|to whom)/i
 const SIGN_OFF = /(regards|best|sincerely|thanks|thank you|cheers|yours|love)[,!.]?\s*\n?.{0,60}$/i
 
+// Checklist offline ước lượng thô từ số đo văn bản
 export function buildChecklist(
   text: string,
   task: { taskType: string; minWords: number; maxWords: number; hints: string[] },

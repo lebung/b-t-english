@@ -1,5 +1,4 @@
-// Speaking Studio business logic: prompts (built-in + Cadence scenarios), sessions with measured metrics,
-// AI feedback, AI role-play turns and the Cadence pronunciation path.
+// Nghiệp vụ Speaking Studio: đề, phiên có số đo, phản hồi AI, nhập vai, lộ trình phát âm
 import type { Cefr, SpeakingPrompt } from '@shared/content'
 import type { ConversationScenario, PronunciationPack } from '@shared/packs'
 import type { ProviderId, SpeakingFeedback, SpeakingMeasured, SpeakingSession } from '@shared/types'
@@ -40,6 +39,7 @@ interface SessionRow {
   created_at: string
 }
 
+// Đọc JSON từ DB, hỏng thì dùng giá trị dự phòng
 const parseJson = <T>(s: string | null, fallback: T): T => {
   if (!s) return fallback
   try {
@@ -61,6 +61,7 @@ const EMPTY_MEASURED: SpeakingMeasured = {
   extraWords: [],
 }
 
+// Đổi dòng DB thành phiên nói
 const toSession = (r: SessionRow): SpeakingSession => ({
   id: r.id,
   mode: r.mode,
@@ -75,6 +76,7 @@ const toSession = (r: SessionRow): SpeakingSession => ({
 
 const NO_PACK = 'Gói nội dung phát âm bị lỗi hoặc thiếu. / The pronunciation pack is missing or invalid.'
 
+// Đổi kịch bản Cadence thành đề nói
 function scenarioToPrompt(
   s: ConversationScenario,
 ): SpeakingPrompt & { source: SpeakingSource; scenario: SpeakingPromptView['scenario'] } {
@@ -104,10 +106,11 @@ function scenarioToPrompt(
   }
 }
 
+// Dịch vụ Speaking Studio
 export class SpeakingService {
   constructor(private readonly k: Kernel) {}
 
-  // ---------- prompts ----------
+  // Gộp đề có sẵn và kịch bản Cadence
   private allPrompts(): (SpeakingPrompt & { source: SpeakingSource; scenario: SpeakingPromptView['scenario'] })[] {
     const builtin = this.k.content.speakingPrompts().map((p) => ({ ...p, source: 'builtin' as const, scenario: null }))
     const pack = loadPronunciationPack().pack
@@ -115,6 +118,7 @@ export class SpeakingService {
     return [...builtin, ...cadence]
   }
 
+  // Thống kê số phiên và điểm tốt nhất theo từng đề
   private promptStats(): Map<string, { attempts: number; best: number | null; last: string }> {
     const rows = this.k.db.all<SessionRow>('SELECT * FROM speaking_sessions WHERE prompt_id IS NOT NULL ORDER BY id')
     const map = new Map<string, { attempts: number; best: number | null; last: string }>()
@@ -130,6 +134,7 @@ export class SpeakingService {
     return map
   }
 
+  // Danh sách đề, lọc theo tham số
   prompts(filter: { kind?: SpeakingPrompt['kind']; source?: SpeakingSource } = {}): SpeakingPromptView[] {
     const stats = this.promptStats()
     return this.allPrompts()
@@ -140,12 +145,14 @@ export class SpeakingService {
       })
   }
 
+  // Một đề theo id
   prompt(id: string): SpeakingPromptView {
     const found = this.prompts().find((p) => p.id === id)
     if (!found) throw new UserError('not_found', 'Không tìm thấy bài luyện nói này. / Speaking prompt not found.')
     return found
   }
 
+  // Lịch sử các phiên đã lưu
   history(input: { promptId?: string; limit?: number } = {}): SpeakingSession[] {
     const limit = input.limit ?? 30
     const rows = input.promptId
@@ -157,13 +164,14 @@ export class SpeakingService {
     return rows.map(toSession)
   }
 
+  // Một phiên theo id
   private session(id: number): SpeakingSession {
     const row = this.k.db.get<SessionRow>('SELECT * FROM speaking_sessions WHERE id = ?', [id])
     if (!row) throw new UserError('not_found', 'Không tìm thấy lượt nói này. / Speaking session not found.')
     return toSession(row)
   }
 
-  // ---------- sessions ----------
+  // Lưu phiên kèm số đo, cộng XP và kỹ năng
   submit(input: {
     mode: SpeakingMode
     promptId?: string | null
@@ -174,7 +182,7 @@ export class SpeakingService {
   }): SpeakingSubmitResult {
     const promptView = input.promptId ? this.allPrompts().find((p) => p.id === input.promptId) : undefined
     if (input.promptId && !promptView && input.mode !== 'pronunciation') {
-      // Pronunciation sessions reference lesson ids (m1-practice-a…); anything else must be a known prompt.
+      // Phiên phát âm dùng id bài học; còn lại phải là đề đã biết
       throw new UserError('not_found', 'Không tìm thấy bài luyện nói này. / Speaking prompt not found.')
     }
     const transcript = input.transcript?.trim() ? input.transcript.trim() : null
@@ -205,13 +213,14 @@ export class SpeakingService {
       ref: input.promptId ?? input.mode,
       title: promptView?.title ?? `Speaking · ${input.mode}`,
     })
-    // More voiced time and higher accuracy move the speaking skill further (0.5..3).
+    // Nói lâu và chính xác hơn thì kỹ năng tăng nhiều hơn (0.5..3)
     const timeFactor = Math.min(1, speakingSeconds / 45)
     const delta = Math.min(3, Math.max(0.5, 0.5 + timeFactor * (1 + (score ?? 0.6) * 1.5)))
     const skill = this.k.learner.addSkillProgress('speaking', Math.round(delta * 10) / 10)
     return { session: this.session(id), reward, skill, speakingSeconds, score }
   }
 
+  // Xin phản hồi AI cho phiên đã lưu
   async feedback(sessionId: number): Promise<SpeakingSession> {
     const s = this.session(sessionId)
     if (s.feedback) return s
@@ -251,6 +260,7 @@ export class SpeakingService {
     return this.session(sessionId)
   }
 
+  // Một lượt hội thoại nhập vai với AI
   async roleplayTurn(input: {
     promptId: string
     history: { role: 'user' | 'assistant'; content: string }[]
@@ -275,7 +285,7 @@ export class SpeakingService {
     return { ...res.data, provider: res.provider }
   }
 
-  // ---------- pronunciation path ----------
+  // Bộ phát âm đã nạp, ném lỗi nếu hỏng
   private pack(): PronunciationPack {
     const { pack, error } = loadPronunciationPack()
     if (!pack) {
@@ -285,6 +295,7 @@ export class SpeakingService {
     return pack
   }
 
+  // Thống kê hoàn thành của một bài phát âm
   private lessonStats(): Map<string, { attempts: number; best: number }> {
     const rows = this.k.db.all<{ ref: string; n: number; best: number | null }>(
       `SELECT content_ref AS ref, COUNT(*) AS n, MAX(score) AS best FROM lesson_attempts
@@ -293,6 +304,7 @@ export class SpeakingService {
     return new Map(rows.map((r) => [r.ref, { attempts: r.n, best: r.best ?? 0 }]))
   }
 
+  // Tóm tắt một bài cho danh sách
   private lessonSummary(
     l: PronunciationPack['modules'][number]['lessons'][number],
     stats: Map<string, { attempts: number; best: number }>,
@@ -311,12 +323,14 @@ export class SpeakingService {
     }
   }
 
+  // Các bài theo thứ tự học
   private orderedLessons(pack: PronunciationPack) {
     return [...pack.modules]
       .sort((a, b) => a.order - b.order)
       .flatMap((m) => [...m.lessons].sort((a, b) => a.order - b.order).map((l) => ({ module: m, lesson: l })))
   }
 
+  // Tổng quan lộ trình phát âm
   pronOverview(): PronOverview {
     const pack = this.pack()
     const stats = this.lessonStats()
@@ -345,6 +359,7 @@ export class SpeakingService {
     }
   }
 
+  // Chi tiết một bài phát âm
   pronLesson(id: string): PronLessonView {
     const pack = this.pack()
     const ordered = this.orderedLessons(pack)
@@ -374,6 +389,7 @@ export class SpeakingService {
     }
   }
 
+  // AI ước lượng âm vị học viên đã phát ra
   async pronEstimate(input: { word: string; ipa: string; transcript: string }): Promise<PronEstimateResult> {
     const res = await this.k.ai.run(phonemeEstimatePrompt, {
       word: input.word,
@@ -394,6 +410,7 @@ export class SpeakingService {
     }
   }
 
+  // Ghi nhận hoàn thành bài phát âm và cộng thưởng
   pronComplete(input: {
     lessonId: string
     score: number

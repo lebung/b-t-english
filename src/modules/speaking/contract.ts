@@ -1,4 +1,4 @@
-// IPC contract for the speaking module. Channel names must start with 'speaking:'.
+// Hợp đồng IPC của module speaking (kênh bắt đầu bằng 'speaking:')
 import { z } from 'zod'
 import { SPEAKING_KINDS, type SpeakingPrompt } from '@shared/content'
 import { channel, clampedNumber, NoInput, type ChannelDef } from '@shared/ipc'
@@ -6,7 +6,6 @@ import type { ConversationTurn, PhonemeEntry, PronunciationWord } from '@shared/
 import type { Reward, SkillLevel, SpeakingSession } from '@shared/types'
 import type { PhonemeAlignment } from '@core/phonemes'
 
-// ---------- output types (shared by main and renderer) ----------
 export const SPEAKING_MODES = [
   'shadowing',
   'repeat',
@@ -22,7 +21,6 @@ export type SpeakingMode = (typeof SPEAKING_MODES)[number]
 
 export type SpeakingSource = 'builtin' | 'cadence'
 
-/** Cadence conversation scenario attached to a prompt converted from the pronunciation pack. */
 export interface ScenarioInfo {
   level: string
   topic: string
@@ -38,12 +36,12 @@ export interface SpeakingPromptView extends SpeakingPrompt {
   source: SpeakingSource
   scenario: ScenarioInfo | null
   attempts: number
-  /** Best session score 0..1 (word accuracy or AI feedback average), null when never scored. */
+  /** Điểm tốt nhất 0..1, null nếu chưa từng chấm */
   bestScore: number | null
   lastAt: string | null
 }
 
-/** Measured pause analysis from the renderer recorder (all values in seconds). */
+/** Phân tích quãng nghỉ đo từ bộ ghi âm (đơn vị giây) */
 export interface RecordingAnalysis {
   durationSec: number
   speakingSec: number
@@ -55,7 +53,6 @@ export interface SpeakingSubmitResult {
   session: SpeakingSession
   reward: Reward
   skill: SkillLevel
-  /** Seconds credited to speaking quests. */
   speakingSeconds: number
   score: number | null
 }
@@ -63,13 +60,10 @@ export interface SpeakingSubmitResult {
 export interface RoleplayReply {
   reply: string
   correction: { original: string; better: string; explanationVi: string } | null
-  /** Vietnamese hint about what the learner could say next. */
   hintVi: string
   done: boolean
   provider: string
 }
-
-// ---------- pronunciation path ----------
 
 export interface PronLessonSummary {
   id: string
@@ -106,7 +100,6 @@ export interface PronOverview {
   modules: PronModuleView[]
   phonemes: PhonemeEntry[]
   categories: Record<string, string>
-  /** First lesson that is not completed yet (recommended next step). */
   nextLessonId: string | null
 }
 
@@ -123,7 +116,6 @@ export interface PronLessonView {
   focusPhonemes: PhonemeEntry[]
   prevLessonId: string | null
   nextLessonId: string | null
-  /** Score needed to pass an exam lesson (0..1). */
   passScore: number
   attribution: PackAttribution
 }
@@ -134,7 +126,6 @@ export interface PronEstimateResult {
   heardIpa: string
   transcript: string
   alignment: PhonemeAlignment
-  /** Phoneme accuracy 0..1 (AI estimate). */
   score: number
   confidence: 'low' | 'medium' | 'high'
   tipVi: string
@@ -148,8 +139,6 @@ export interface PronCompleteResult {
   skill: SkillLevel
 }
 
-// ---------- pronunciation theory (sanitised Cadence markup) ----------
-
 export interface InlineRun {
   text: string
   strong?: boolean
@@ -160,8 +149,6 @@ export type TheoryBlock =
   | { type: 'heading'; runs: InlineRun[] }
   | { type: 'paragraph'; runs: InlineRun[] }
   | { type: 'list'; items: InlineRun[][] }
-
-// ---------- channels ----------
 
 const Slug = z
   .string()
@@ -178,11 +165,9 @@ export const RecordingAnalysisSchema = z.object({
 export const SpeakingSubmitSchema = z.object({
   mode: z.enum(SPEAKING_MODES),
   promptId: Slug.nullable().optional(),
-  /** What the learner was asked to do (instruction, cue card or target sentence). */
   prompt: z.string().max(4000).default(''),
-  /** Exact text the learner tried to say (shadowing/repeat/scenario), used for word accuracy. */
   target: z.string().max(4000).nullable().optional(),
-  /** Speech-to-text result or typed answer; null when no transcription was possible (no AI key). */
+  /** Null khi không có phiên âm (chưa có khóa AI) */
   transcript: z.string().max(8000).nullable(),
   analysis: RecordingAnalysisSchema,
 })
@@ -195,12 +180,10 @@ export const speakingContract = {
   ),
   'speaking:prompt': channel<SpeakingPromptView>()(z.object({ id: Slug })),
   'speaking:submit': channel<SpeakingSubmitResult>()(SpeakingSubmitSchema),
-  /** AI feedback for a stored session (needs an AI key). */
   'speaking:feedback': channel<SpeakingSession>()(z.object({ sessionId: z.number().int().positive() })),
   'speaking:history': channel<SpeakingSession[]>()(
     z.object({ promptId: Slug.optional(), limit: z.number().int().min(1).max(200).optional() }).optional(),
   ),
-  /** One AI turn of a role-play / real-world conversation. */
   'speaking:roleplayTurn': channel<RoleplayReply>()(
     z.object({
       promptId: Slug,
@@ -209,10 +192,8 @@ export const speakingContract = {
     }),
   ),
 
-  // ---------- pronunciation path (Cadence pack) ----------
   'speaking:pronOverview': channel<PronOverview>()(NoInput),
   'speaking:pronLesson': channel<PronLessonView>()(z.object({ id: Slug })),
-  /** AI estimate of the phonemes the learner produced, aligned with the target IPA. */
   'speaking:pronEstimate': channel<PronEstimateResult>()(
     z.object({
       word: z.string().trim().min(1).max(80),

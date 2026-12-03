@@ -1,12 +1,11 @@
-// Pure habit tracker used by the always-mounted renderer component: counts active seconds per app session and
-// per page view (only while the window is visible, focused and the learner gave input in the last 2 minutes),
-// and produces idempotent snapshots that main upserts. No DOM or React imports – unit tested.
+// Bộ theo dõi thói quen thuần: đếm giây active theo session và page view
 
 export const IDLE_MS = 2 * 60_000
-/** A new session starts after this long without activity. */
+// Không hoạt động quá lâu thì mở session mới
 export const SESSION_GAP_MS = 30 * 60_000
 export const FLUSH_MS = 60_000
 
+// Snapshot một buổi dùng app
 export interface SessionSnapshot {
   id: string
   startedAt: string
@@ -16,6 +15,7 @@ export interface SessionSnapshot {
   ended: boolean
 }
 
+// Snapshot một lượt xem trang
 export interface ViewSnapshot {
   id: string
   sessionId: string
@@ -25,6 +25,7 @@ export interface ViewSnapshot {
   activeSeconds: number
 }
 
+// Dữ liệu gửi về main mỗi lần flush
 export interface TrackPayload {
   sessions: SessionSnapshot[]
   views: ViewSnapshot[]
@@ -46,7 +47,7 @@ const KNOWN_MODULES = new Set([
   'library',
 ])
 
-/** Module (feature area) a hash route belongs to. */
+// Module (khu vực tính năng) của một hash route
 export function moduleForRoute(route: string): string {
   const seg = (route.split('?')[0] ?? '').split('/').filter(Boolean)[0]?.toLowerCase() ?? ''
   if (!seg) return 'dashboard'
@@ -55,6 +56,7 @@ export function moduleForRoute(route: string): string {
   return KNOWN_MODULES.has(seg) ? seg : 'other'
 }
 
+// Trạng thái buổi đang chạy
 interface SessionState {
   id: string
   startedAt: number
@@ -63,6 +65,7 @@ interface SessionState {
   idleMs: number
 }
 
+// Trạng thái lượt xem đang chạy
 interface ViewState {
   id: string
   route: string
@@ -74,6 +77,7 @@ interface ViewState {
 const iso = (ms: number) => new Date(ms).toISOString()
 const secs = (ms: number) => Math.round(ms / 1000)
 
+// Bộ đếm thời gian hoạt động, không phụ thuộc DOM
 export class HabitTracker {
   private session: SessionState | null = null
   private view: ViewState | null = null
@@ -93,12 +97,13 @@ export class HabitTracker {
     this.lastTickAt = now
   }
 
+  // Id mới cho buổi
   private newId(now: number): string {
     this.seq++
     return `${now.toString(36)}-${this.seq.toString(36)}-${Math.floor(this.random() * 1e8).toString(36)}`
   }
 
-  /** Accounts the time since the last call as active, idle or away. */
+  // Tính thời gian từ lần gọi trước là active, idle hay away
   private advance(now: number): void {
     const from = this.lastTickAt
     this.lastTickAt = Math.max(from, now)
@@ -118,10 +123,12 @@ export class HabitTracker {
     if (this.visible) s.idleMs = Math.min(SESSION_GAP_MS * 4, s.idleMs + (now - from - active))
   }
 
+  // Buổi đã hết hạn do không hoạt động
   private expired(now: number): boolean {
     return !!this.session && now - this.session.lastActiveAt > SESSION_GAP_MS
   }
 
+  // Đóng lượt xem hiện tại
   private closeView(): void {
     const v = this.view
     const s = this.session
@@ -130,6 +137,7 @@ export class HabitTracker {
     this.pendingViews.push(this.viewSnapshot(v, s.id))
   }
 
+  // Kết thúc buổi hiện tại
   private endSession(): void {
     this.closeView()
     const s = this.session
@@ -137,11 +145,13 @@ export class HabitTracker {
     if (s && s.activeMs >= 1000) this.pendingSessions.push(this.sessionSnapshot(s, true))
   }
 
+  // Bắt đầu lượt xem mới
   private startView(now: number): void {
     if (!this.session) return
     this.view = { id: this.newId(now), route: this.route, startedAt: now, endedAt: now, activeMs: 0 }
   }
 
+  // Dựng snapshot buổi
   private sessionSnapshot(s: SessionState, ended: boolean): SessionSnapshot {
     return {
       id: s.id,
@@ -153,6 +163,7 @@ export class HabitTracker {
     }
   }
 
+  // Dựng snapshot lượt xem
   private viewSnapshot(v: ViewState, sessionId: string): ViewSnapshot {
     return {
       id: v.id,
@@ -164,7 +175,7 @@ export class HabitTracker {
     }
   }
 
-  /** Keyboard, mouse, wheel or touch input. */
+  // Ghi nhận input của người học
   input(now: number): void {
     this.advance(now)
     if (this.expired(now)) this.endSession()
@@ -176,6 +187,7 @@ export class HabitTracker {
     if (!this.view) this.startView(now)
   }
 
+  // Ghi nhận chuyển route
   navigate(route: string, now: number): void {
     this.advance(now)
     if (route !== this.route || !this.view) {
@@ -183,33 +195,36 @@ export class HabitTracker {
       this.route = route
       this.startView(now)
     }
-    // A navigation is a deliberate action of the learner.
+    // Điều hướng là hành động chủ động của người học
     this.input(now)
   }
 
+  // Ghi nhận cửa sổ hiện/ẩn
   setVisible(visible: boolean, now: number): void {
     this.advance(now)
     this.visible = visible
     if (visible) this.input(now)
   }
 
+  // Ghi nhận cửa sổ có/mất focus
   setFocused(focused: boolean, now: number): void {
     this.advance(now)
     this.focused = focused
     if (focused) this.input(now)
   }
 
+  // Nhịp đồng hồ: cộng dồn thời gian
   tick(now: number): void {
     this.advance(now)
     if (this.expired(now)) this.endSession()
   }
 
-  /** True while the learner counts as active (visible, focused, input within IDLE_MS). */
+  // Đúng khi người học đang active (hiển thị, focus, có input trong IDLE_MS)
   isActive(now: number): boolean {
     return !!this.session && this.visible && this.focused && now - this.lastInputAt < IDLE_MS
   }
 
-  /** Cumulative snapshots of finished and current session/view; null when there is nothing to send. */
+  // Snapshot tích luỹ; null nếu không có gì để gửi
   flush(now: number): TrackPayload | null {
     this.tick(now)
     const sessions = this.pendingSessions.splice(0)

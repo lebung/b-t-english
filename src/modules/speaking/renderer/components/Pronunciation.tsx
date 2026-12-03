@@ -1,5 +1,4 @@
-// Pronunciation widgets: safe theory renderer (no raw HTML), phoneme alignment view, phoneme cards and
-// the Cadence attribution line.
+// Widget phát âm: lý thuyết an toàn (không HTML thô), căn âm vị, thẻ âm, dòng ghi công Cadence
 import { Check, ExternalLink, Lightbulb } from 'lucide-react'
 import { useState } from 'react'
 import type { PhonemeAlignment } from '@core/phonemes'
@@ -10,6 +9,7 @@ import { useL } from '@/i18n'
 import { api } from '@/lib/api'
 import type { InlineRun, PackAttribution, TheoryBlock } from '../../contract'
 
+// Hiện các đoạn chữ đậm/nghiêng
 function Runs({ runs }: { runs: InlineRun[] }) {
   return (
     <>
@@ -33,7 +33,7 @@ function Runs({ runs }: { runs: InlineRun[] }) {
   )
 }
 
-/** Renders sanitised theory blocks as React text (never as HTML). */
+// Dựng các khối lý thuyết thành text React, không bao giờ là HTML
 export function TheoryView({ blocks }: { blocks: TheoryBlock[] }) {
   return (
     <div className="space-y-3 leading-relaxed text-muted" data-testid="pron-theory">
@@ -63,7 +63,7 @@ export function TheoryView({ blocks }: { blocks: TheoryBlock[] }) {
   )
 }
 
-/** Per-phoneme comparison of target vs (AI-estimated) produced phonemes. */
+// So từng âm vị giữa câu mẫu và âm AI ước lượng
 export function AlignmentView({ alignment }: { alignment: PhonemeAlignment }) {
   const L = useL()
   return (
@@ -106,6 +106,7 @@ export function AlignmentView({ alignment }: { alignment: PhonemeAlignment }) {
   )
 }
 
+// Thẻ một âm vị
 export function PhonemeCard({ p, onOpen }: { p: PhonemeEntry; onOpen: () => void }) {
   return (
     <button
@@ -119,6 +120,7 @@ export function PhonemeCard({ p, onOpen }: { p: PhonemeEntry; onOpen: () => void
   )
 }
 
+// Hộp thoại chi tiết một âm vị
 export function PhonemeModal({ p, onClose }: { p: PhonemeEntry | null; onClose: () => void }) {
   const L = useL()
   return (
@@ -211,6 +213,7 @@ export function PhonemeModal({ p, onClose }: { p: PhonemeEntry | null; onClose: 
   )
 }
 
+// Ghi công bộ phát âm Cadence
 export function CadenceAttribution({ attribution }: { attribution: PackAttribution }) {
   const L = useL()
   const [open, setOpen] = useState(false)

@@ -1,5 +1,4 @@
-// Certification practice: 10 questions of one area (or mixed), checked one by one with the explanation right away.
-// Questions never answered come first, then those missed last time.
+// Luyện chứng chỉ: 10 câu của một mảng (hoặc trộn), kiểm tra từng câu và xem giải thích ngay
 import { ArrowLeft, ArrowRight, RotateCcw, Trophy } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -14,6 +13,7 @@ import { notifyCodeProgress } from '../components/CodeLevel'
 
 const COUNT = 10
 
+// Trang luyện từng câu của một mảng
 export default function CertPracticePage() {
   const { area = 'all' } = useParams()
   const L = useL()
@@ -53,6 +53,7 @@ export default function CertPracticePage() {
   const finished = i >= data.length
   const score = results.filter(Boolean).length
 
+  // Kiểm tra đáp án đã chọn
   const check = async () => {
     if (!q || !selected.length) return
     setBusy(true)
@@ -71,6 +72,7 @@ export default function CertPracticePage() {
       setBusy(false)
     }
   }
+  // Sang câu kế tiếp
   const next = () => {
     setI((x) => x + 1)
     setSelected([])

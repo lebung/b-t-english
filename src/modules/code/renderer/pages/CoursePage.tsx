@@ -1,6 +1,4 @@
-// Programming home: the Exercism Java track as a map of concept exercises, floor by floor (an exercise sits one
-// floor above the exercises that teach what it needs). Exercises open as their prerequisites are mastered; the
-// placement test marks what the learner already knows so they never redo it.
+// Trang chủ lập trình: track Exercism Java dạng bản đồ bài tập khái niệm theo tầng
 import { motion } from 'framer-motion'
 import { Award, CheckCircle2, Coffee, Compass, ExternalLink, Lock, Play, Sparkles } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -19,6 +17,7 @@ const TONE: Record<ExerciseCard['status'], string> = {
   locked: 'border-line opacity-60',
 }
 
+// Một ô bài tập trên bản đồ
 function Node({ e, onOpen }: { e: ExerciseCard; onOpen: () => void }) {
   const L = useL()
   const locked = e.status === 'locked'
@@ -67,6 +66,7 @@ function Node({ e, onOpen }: { e: ExerciseCard; onOpen: () => void }) {
   )
 }
 
+// Trang bản đồ khái niệm của track
 export default function CoursePage() {
   const L = useL()
   const navigate = useNavigate()

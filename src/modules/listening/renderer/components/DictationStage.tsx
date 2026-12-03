@@ -1,5 +1,4 @@
-// Stage 2 – Dictation: listen to one line at a time and type it (or fill the gaps). Checking is lenient
-// (case, punctuation, contractions and small typos), shows a word-level diff and allows instant retries.
+// Stage 2 – Dictation: nghe từng dòng rồi gõ lại (hoặc điền chỗ trống), chấm dễ tính
 import { motion } from 'framer-motion'
 import { CheckCircle2, Eye, Keyboard, Play, RotateCcw, SkipForward, Volume2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -14,13 +13,14 @@ import { StageResult } from './StageResult'
 
 type Variant = 'dictation' | 'gap'
 
+// Trạng thái của một dòng
 interface LineState {
   attempts: number
   done: boolean
   revealed: boolean
   accepted: boolean
   accuracy: number
-  /** Gap mode: correct blanks and total blanks of this line. */
+  // Chế độ điền chỗ trống: số ô đúng và tổng số ô của dòng
   correct: number
   total: number
 }
@@ -35,6 +35,7 @@ const fresh = (): LineState => ({
   total: 0,
 })
 
+// Stage Dictation
 export function DictationStage({
   track,
   gaps,
@@ -89,7 +90,7 @@ export function DictationStage({
   const patch = (i: number, p: Partial<LineState>) => setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...p } : l)))
 
   useEffect(() => {
-    // Lines without any blank (very short lines) are skipped in gap mode.
+    // Dòng không có ô trống (rất ngắn) bị bỏ qua ở chế độ điền chỗ trống
     if (variant === 'gap' && gap && gap.blanks.length === 0 && !state.done)
       patch(idx, { done: true, accepted: true, accuracy: 1, correct: 0, total: 0 })
   }, [variant, gap, idx, state.done])
@@ -115,6 +116,7 @@ export function DictationStage({
     return res
   })
 
+  // Chấm dòng hiện tại
   const runCheck = async () => {
     if (!line || state.done) return
     setChecking(true)
@@ -151,12 +153,14 @@ export function DictationStage({
     }
   }
 
+  // Hiện đáp án dòng hiện tại
   const reveal = () => {
-    // Gap mode keeps partial credit for blanks already answered correctly; a revealed dictation line scores 0.
+    // Điền chỗ trống giữ điểm từng phần; dòng dictation đã hiện đáp án được 0
     const partial = variant === 'gap' ? (gapResults?.filter((r) => r !== 'wrong').length ?? 0) : 0
     patch(idx, { done: true, revealed: true, total: gap?.blanks.length ?? 0, correct: partial })
   }
 
+  // Sang dòng kế hoặc nộp kết quả
   const goNext = async () => {
     if (idx < track.lines.length - 1) {
       const next = idx + 1

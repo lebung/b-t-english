@@ -1,6 +1,4 @@
-// ISTQB Glossary: the CTFL v4.0.1 keywords with their official English definitions (CC BY 4.0, unchanged), B&T's
-// Vietnamese explanation, an example and the terms learners confuse them with – plus the term drill
-// (definition → term / term → definition) whose answers give the terminology accuracy figure.
+// Thuật ngữ ISTQB: từ khóa CTFL v4.0.1 với định nghĩa tiếng Anh chính thức (CC BY 4.0) và giải thích tiếng Việt
 import { ArrowLeft, BookA, Check, Dumbbell, ExternalLink, Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -25,6 +23,7 @@ import { CONFIDENCE, openTbok, pct } from '../components/common'
 
 const CHAPTERS = [1, 2, 3, 4, 5, 6]
 
+// Thẻ một thuật ngữ kèm ví dụ và từ dễ nhầm
 function TermCard({
   t,
   byslug,
@@ -102,6 +101,7 @@ function TermCard({
   )
 }
 
+// Bài luyện thuật ngữ theo chương
 function Drill({ chapter, onDone }: { chapter: number; onDone: () => void }) {
   const [qs, setQs] = useState<TermQuizQuestion[] | null>(null)
   const [i, setI] = useState(0)
@@ -110,6 +110,7 @@ function Drill({ chapter, onDone }: { chapter: number; onDone: () => void }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
 
+  // Bắt đầu một lượt luyện
   const start = async () => {
     setBusy(true)
     setErr(null)
@@ -124,6 +125,7 @@ function Drill({ chapter, onDone }: { chapter: number; onDone: () => void }) {
       setBusy(false)
     }
   }
+  // Chọn đáp án và xem kết quả
   const choose = async (optionId: string) => {
     if (!qs || res) return
     setBusy(true)
@@ -234,6 +236,7 @@ function Drill({ chapter, onDone }: { chapter: number; onDone: () => void }) {
   )
 }
 
+// Trang thuật ngữ ISTQB
 export default function IstqbGlossaryPage() {
   const navigate = useNavigate()
   const { data, error, reload } = useApi('istqb:glossary', undefined, [])

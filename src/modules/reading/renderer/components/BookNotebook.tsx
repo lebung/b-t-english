@@ -1,5 +1,4 @@
-// A book's notebook (every highlight, note and saved word, in reading order, with Markdown export) and search
-// inside the whole book. Both open the chapter at the right paragraph (`?para=N`).
+// Sổ tay của sách (highlight, ghi chú, từ đã lưu, xuất Markdown) và tìm trong sách
 import { ClipboardCopy, Download, Layers, NotebookPen, Pencil, Search, SearchX, Trash2 } from 'lucide-react'
 import { Fragment, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -25,7 +24,7 @@ import { downloadText } from '../lib/notebook'
 import { notebookFileName, notebookMarkdown } from '../../shared/notebook'
 import { HIGHLIGHT_DOT } from './SelectionMenu'
 
-/** The flashcard review limited to the words saved from one book, coming back to its notebook. */
+// Ôn flashcard riêng các từ của một sách
 export const bookReviewRoute = (bookId: string, title: string) =>
   `/vocabulary/review?${new URLSearchParams({
     source: `book:${bookId}:`,
@@ -33,10 +32,11 @@ export const bookReviewRoute = (bookId: string, title: string) =>
     back: `/reading/book/${encodeURIComponent(bookId)}?tab=notes`,
   }).toString()}`
 
-/** Route of a chapter opened at one paragraph. */
+// Route mở chương tại một đoạn
 export const chapterAt = (bookId: string, idx: number, para: number) =>
   `/reading/book/${encodeURIComponent(bookId)}/${idx}?para=${para}`
 
+// Nhãn trạng thái từ đã lưu
 const STATE_LABEL: Record<BookSavedWord['state'], [string, string]> = {
   new: ['New', 'Mới'],
   learning: ['Learning', 'Đang học'],
@@ -49,6 +49,7 @@ const localToday = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
+// Panel sổ tay của sách
 export function BookNotebookPanel({ bookId }: { bookId: string }) {
   const L = useL()
   const nb = useApi('reading:bookNotebook', { id: bookId }, [bookId])
@@ -57,6 +58,7 @@ export function BookNotebookPanel({ bookId }: { bookId: string }) {
   return <Notebook nb={nb.data} L={L} onChanged={nb.reload} />
 }
 
+// Nội dung sổ tay theo chương, kèm xuất Markdown
 function Notebook({ nb, L, onChanged }: { nb: BookNotebook; L: ReturnType<typeof useL>; onChanged: () => void }) {
   const navigate = useNavigate()
   const toast = useApp((s) => s.toast)
@@ -169,6 +171,7 @@ function Notebook({ nb, L, onChanged }: { nb: BookNotebook; L: ReturnType<typeof
   )
 }
 
+// Tìm trong cả cuốn sách
 export function BookSearchPanel({ bookId }: { bookId: string }) {
   const L = useL()
   const navigate = useNavigate()
@@ -245,7 +248,7 @@ export function BookSearchPanel({ bookId }: { bookId: string }) {
   )
 }
 
-/** One highlight of the notebook: opens the chapter at its paragraph; its note can be edited and it can be removed. */
+// Một highlight trong sổ tay: mở chương, sửa ghi chú, xóa
 function NoteRow({ bookId, note, onChanged }: { bookId: string; note: BookNote; onChanged: () => void }) {
   const L = useL()
   const navigate = useNavigate()

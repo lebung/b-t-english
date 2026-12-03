@@ -1,9 +1,8 @@
-// End-to-end learner journey on the real built app (simulated AI, isolated data folder):
-// onboarding → placement test → roadmap → reading + saving a word → flashcard review → XP →
-// settings / AI key / backup → restart → data still there.
+// Hành trình người học trên app thật: onboarding, xếp lớp, lộ trình, đọc, ôn thẻ, cài đặt, khởi động lại
 import { expect, test } from '@playwright/test'
 import { dismissRewards, expectNoSeriousErrors, launchApp, type LaunchedApp } from './fixtures'
 
+// Đóng hiệu ứng thưởng rồi đi tới route
 const go = async (lq: LaunchedApp, route: string) => {
   await dismissRewards(lq.page)
   await lq.page.evaluate((r) => (window.location.hash = `#${r}`), route)
@@ -28,14 +27,13 @@ test('onboarding creates a profile and starts the placement test', async () => {
   await page.getByTestId('onboarding-next').click()
   await page.getByTestId('level-elementary').click()
   await page.getByTestId('onboarding-next').click()
-  await page.getByTestId('purpose-communication').click() // IELTS is preselected
+  await page.getByTestId('purpose-communication').click()
   await page.getByTestId('onboarding-next').click()
   await page.getByTestId('interest-travel').click()
   await page.getByTestId('interest-technology').click()
   await page.getByTestId('onboarding-next').click()
   await page.getByTestId('minutes-30').click()
   await page.getByTestId('onboarding-next').click()
-  // With simulated AI the step shows "AI is configured" instead of the skip link.
   if (await page.getByTestId('onboarding-skip-ai').isVisible()) await page.getByTestId('onboarding-skip-ai').click()
   else await page.getByTestId('onboarding-next').click()
   await page.getByTestId('onboarding-take-test').click()
@@ -44,10 +42,9 @@ test('onboarding creates a profile and starts the placement test', async () => {
 
 test('adaptive placement test produces a CEFR result and a roadmap', async () => {
   const { page } = lq
-  // Adaptive length: 4 auto-graded skills × 5–10 items, so allow for the longest test.
+  // Độ dài thích ứng: 4 kỹ năng × 5–10 câu, nên chờ theo bài dài nhất
   test.setTimeout(240_000)
   await page.getByTestId('assessment-start').click()
-  // Answer every item with the first option.
   for (let i = 0; i < 45; i++) {
     if (await page.getByTestId('assessment-writing').isVisible()) break
     await page.getByTestId('assessment-option-0').click()
@@ -63,11 +60,10 @@ test('adaptive placement test produces a CEFR result and a roadmap', async () =>
   await page.getByTestId('assessment-grade-writing').click()
   await page.getByTestId('assessment-next-speaking').click()
   await expect(page.getByTestId('assessment-speaking')).toBeVisible()
-  // Skipping speaking finishes the test (speaking is estimated from the other skills).
+  // Bỏ qua nói vẫn kết thúc bài (điểm nói ước từ các kỹ năng khác)
   await page.getByTestId('assessment-skip-speaking').click()
   await expect(page.getByTestId('assessment-result')).toBeVisible()
   await expect(page.getByTestId('assessment-overall')).toContainText(/A1|A2|B1|B2|C1|C2/)
-  // Finishing the placement unlocks the "First Steps" achievement.
   await expect(page.getByTestId('reward-continue')).toBeVisible()
   await dismissRewards(page)
   await page.getByTestId('assessment-to-roadmap').click()

@@ -1,11 +1,13 @@
-// Text utilities and objective (measured) metrics for writing and speaking.
+// Tiện ích văn bản và chỉ số đo được cho bài viết/nói
 import type { Cefr } from '@shared/content'
 import type { SpeakingMeasured, TextMetrics } from '@shared/types'
 
+// Tách từ tiếng Anh (giữ dạng viết tắt như don't), chuẩn hóa dấu nháy cong
 export function tokenizeWords(text: string): string[] {
   return (text.toLowerCase().match(/[a-z]+(?:['’][a-z]+)*/g) ?? []).map((w) => w.replace('’', "'"))
 }
 
+// Tách câu ở dấu .!? theo sau là khoảng trắng và chữ hoa/số/ngoặc kép
 export function splitSentences(text: string): string[] {
   return text
     .replace(/\s+/g, ' ')
@@ -14,10 +16,12 @@ export function splitSentences(text: string): string[] {
     .filter(Boolean)
 }
 
+// Đếm số từ
 export function countWords(text: string): number {
   return tokenizeWords(text).length
 }
 
+// Từ nối dùng để đếm mức liên kết ý trong bài viết
 const LINKING_WORDS = [
   'however',
   'therefore',
@@ -43,6 +47,7 @@ const LINKING_WORDS = [
   'since',
 ]
 
+// Các chỉ số đo được của bài viết, kèm dự đoán bậc CEFR theo heuristic
 export function textMetrics(text: string): TextMetrics {
   const words = tokenizeWords(text)
   const sentences = splitSentences(text)
@@ -50,7 +55,6 @@ export function textMetrics(text: string): TextMetrics {
   const lower = ` ${text.toLowerCase().replace(/\s+/g, ' ')} `
   const linkingWords = LINKING_WORDS.reduce((n, w) => n + (lower.split(` ${w}`).length - 1), 0)
   const avgSentenceLength = sentences.length ? words.length / sentences.length : 0
-  // Type-token ratio is length-sensitive; use a 100-word window average (MSTTR-like) for longer texts.
   const lexicalDiversity = movingTtr(words)
   const longWordRatio = words.length ? words.filter((w) => w.length >= 7).length / words.length : 0
   const metrics: Omit<TextMetrics, 'heuristicCefr'> = {
@@ -64,6 +68,7 @@ export function textMetrics(text: string): TextMetrics {
   return { ...metrics, heuristicCefr: heuristicCefr(metrics, unique.size) }
 }
 
+// TTR phụ thuộc độ dài nên dùng trung bình cửa sổ 50 từ (kiểu MSTTR) cho văn bản dài
 function movingTtr(words: string[]): number {
   if (words.length === 0) return 0
   const win = 50
@@ -77,7 +82,7 @@ function movingTtr(words: string[]): number {
   return sum / n
 }
 
-/** Rough level guess from measurable features only – always labelled as a heuristic in the UI. */
+// Đoán bậc từ các đặc trưng đo được; UI luôn gắn nhãn đây là heuristic
 export function heuristicCefr(m: Omit<TextMetrics, 'heuristicCefr'>, uniqueWords: number): Cefr {
   if (m.words < 8) return 'A1'
   let points = 0
@@ -93,9 +98,10 @@ export function heuristicCefr(m: Omit<TextMetrics, 'heuristicCefr'>, uniqueWords
   return levels[Math.min(points, levels.length - 1)] as Cefr
 }
 
+// Làm tròn d chữ số thập phân
 const round = (v: number, d: number) => Math.round(v * 10 ** d) / 10 ** d
 
-/** Word-level alignment (Levenshtein on tokens) between a target sentence and what was recognised. */
+// So khớp từng từ (Levenshtein trên token) giữa câu mẫu và câu nhận dạng được
 export function compareWords(
   target: string,
   spoken: string,
@@ -112,7 +118,7 @@ export function compareWords(
       const prev = dp[i - 1] as number[]
       row[j] = Math.min((prev[j] as number) + 1, (row[j - 1] as number) + 1, (prev[j - 1] as number) + cost)
     }
-  // Backtrack to collect matches / misses.
+  // Truy vết ngược để gom từ khớp, từ thiếu và từ thừa
   let i = a.length
   let j = b.length
   let matched = 0
@@ -140,16 +146,14 @@ export function compareWords(
   return { accuracy: a.length ? matched / a.length : 0, matched, missing, extra }
 }
 
-/**
- * Objective speaking metrics. `segments` are voiced intervals (seconds) detected from the
- * microphone signal in the renderer; everything here is measured, not AI-estimated.
- */
+// Chỉ số nói đo được; segments là đoạn có tiếng (giây) do renderer phát hiện từ micro
 export function speakingMetrics(input: {
   durationSec: number
   segments: { start: number; end: number }[]
   transcript: string | null
   target?: string | null
 }): SpeakingMeasured {
+  // Đếm quãng nghỉ từ 0.5 giây trở lên giữa các đoạn
   const segs = [...input.segments].sort((x, y) => x.start - y.start)
   const speakingSec = segs.reduce((s, x) => s + Math.max(0, x.end - x.start), 0)
   let pauseCount = 0
@@ -176,7 +180,7 @@ export function speakingMetrics(input: {
   }
 }
 
-/** Normalise free-text answers for dictation / gap checks (case, punctuation, curly quotes, spacing). */
+// Chuẩn hóa đáp án tự do cho chép chính tả/điền chỗ trống (hoa thường, dấu câu, nháy cong)
 export function normalizeAnswer(s: string): string {
   return s
     .toLowerCase()
@@ -186,9 +190,10 @@ export function normalizeAnswer(s: string): string {
     .trim()
 }
 
-/** Pick blanks for a fill-in-the-gaps exercise: content words of 4+ letters, deterministic per seed. */
+// Chọn ô trống cho bài điền từ: từ nội dung từ 4 chữ trở lên, tất định theo seed
 export function pickBlanks(sentence: string, count: number, seed: number): number[] {
   const tokens = sentence.split(/\s+/)
+  // Từ chức năng không được chọn làm ô trống
   const STOP = new Set([
     'this',
     'that',
@@ -220,23 +225,19 @@ export function pickBlanks(sentence: string, count: number, seed: number): numbe
   return out.sort((x, y) => x - y)
 }
 
+// Tính từ/giây thành từ/phút
 export function readingWpm(words: number, seconds: number): number {
   if (seconds <= 0) return 0
   return Math.round((words / seconds) * 60)
 }
 
-// Line breaks, tabs and other C0/C1 controls become spaces in one-line labels (matching them is the point).
+// Xuống dòng, tab và ký tự điều khiển C0/C1 thành khoảng trắng (khớp chúng là chủ đích)
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/g
-// Invisible format characters that spoof or hide text: zero-width space, LRM/RLM, bidi embeddings and
-// overrides (U+202A–202E: "txt.exe" shown reversed), isolates, word joiner, BOM. ZWJ/ZWNJ stay (emoji, scripts).
+// Ký tự ẩn dễ giả mạo/ẩn chữ (zero-width, LRM/RLM, bidi); giữ ZWJ/ZWNJ cho emoji và chữ viết
 const INVISIBLE_CHARS = /[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g
 
-/**
- * One-line learner text (display name, titles): no control or invisible bidi characters, single spaces,
- * cut to `max` characters without splitting a surrogate pair. Markup is kept as text – escaping is the
- * job of the output (React, Telegram HTML).
- */
+// Nhãn một dòng: bỏ ký tự điều khiển/ẩn, cắt theo max không chẻ cặp thay thế; escape markup do nơi xuất lo
 export function cleanInline(s: string, max: number): string {
   const one = s.replace(INVISIBLE_CHARS, '').replace(CONTROL_CHARS, ' ').replace(/\s+/g, ' ').trim()
   return Array.from(one).slice(0, max).join('').trim()

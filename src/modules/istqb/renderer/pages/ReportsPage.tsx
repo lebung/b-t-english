@@ -1,7 +1,4 @@
-// Saved assessment reports (never overwritten: a regenerated report is a new version) and one report with its full
-// audit trail – attempts and questions used, syllabus/scoring/criteria versions, AI provider, model and prompt.
-// Reports from prompt v2 on have the full learning-gap structure (overall assessment, critical gaps, improvement
-// analysis, study plan) and, for comparisons, the comparison analysis; older reports render with what they have.
+// Báo cáo đánh giá đã lưu (không ghi đè: tạo lại là phiên bản mới) kèm dấu vết kiểm toán
 import { ArrowLeft } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -52,14 +49,12 @@ const VERDICT_TONE: Record<ComparisonVerdict, 'success' | 'warning' | 'info' | '
   regressed: 'danger',
 }
 
-/**
- * Reports written before v2 by the rule-based wording say "Mức sẵn sàng: not_ready." – the page already shows that
- * label, and the code is not Vietnamese. Display only: the stored report stays as it was.
- */
+// Báo cáo cũ ghi "not_ready": chỉ đổi nhãn hiển thị, không sửa bản lưu
 const READINESS_CODE = /\b(not_ready|borderline|approaching|likely_ready)\b/g
 const readinessText = (s: string) =>
   s.replace(/^\s*Mức sẵn sàng:\s*/i, '').replace(READINESS_CODE, (m) => READINESS[m as Readiness].vi)
 
+// Danh sách gạch đầu dòng, hoặc dòng thay thế khi rỗng
 function Lines({ items, empty }: { items: string[]; empty: string }) {
   return items.length ? (
     <ul className="list-disc space-y-1 pl-5">
@@ -72,6 +67,7 @@ function Lines({ items, empty }: { items: string[]; empty: string }) {
   )
 }
 
+// Một trường có nhãn
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
@@ -81,6 +77,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
+// Phần đánh giá tổng quan
 function Overall({ d }: { d: AssessmentReport }) {
   const o = d.overall
   return (
@@ -104,6 +101,7 @@ function Overall({ d }: { d: AssessmentReport }) {
   )
 }
 
+// Phần điểm yếu theo LO
 function Weaknesses({ d }: { d: AssessmentReport }) {
   if (!d.weaknesses.length) return null
   return (
@@ -136,6 +134,7 @@ function Weaknesses({ d }: { d: AssessmentReport }) {
   )
 }
 
+// Một cột thay đổi LO (tiến bộ, giữ nguyên hoặc lùi)
 function ChangeColumn({
   title,
   items,
@@ -171,6 +170,7 @@ function ChangeColumn({
   )
 }
 
+// Phần phân tích tiến bộ
 function Improvement({ d }: { d: AssessmentReport }) {
   const m = d.improvement
   if (!m) return null
@@ -200,7 +200,7 @@ const delta = (n: number | null) =>
     </span>
   )
 
-/** The computed numbers behind a comparison report (stored with it as evidence). */
+// Số liệu đã tính đứng sau báo cáo so sánh (lưu cùng làm bằng chứng)
 function ComparisonNumbers({ ce }: { ce: ComparisonEvidence }) {
   return (
     <div className="grid gap-3 lg:grid-cols-2">
@@ -274,6 +274,7 @@ function ComparisonNumbers({ ce }: { ce: ComparisonEvidence }) {
   )
 }
 
+// Phần so sánh các bài
 function Comparison({ d, ce }: { d: AssessmentReport; ce: ComparisonEvidence | null }) {
   const c = d.comparison
   if (!c) return null
@@ -345,6 +346,7 @@ function Comparison({ d, ce }: { d: AssessmentReport; ce: ComparisonEvidence | n
   )
 }
 
+// Phần kế hoạch học
 function StudyPlan({ d }: { d: AssessmentReport }) {
   return (
     <Section title="Kế hoạch học (theo thứ tự ưu tiên)">
@@ -381,6 +383,7 @@ function StudyPlan({ d }: { d: AssessmentReport }) {
   )
 }
 
+// Báo cáo đánh giá đầy đủ
 function Assessment({ d, evidence }: { d: AssessmentReport; evidence: Partial<AssessEvidence> | null }) {
   return (
     <div className="space-y-4">
@@ -433,7 +436,7 @@ function Assessment({ d, evidence }: { d: AssessmentReport; evidence: Partial<As
   )
 }
 
-/** The new question the explanation offers to verify understanding: answer it first, then see the key. */
+// Câu hỏi mới của phần giải thích để kiểm tra mức hiểu: trả lời trước rồi mới xem đáp án
 function VerificationQuestion({ check }: { check: ExplanationReport['check'] }) {
   const [picked, setPicked] = useState<string[]>([])
   const [shown, setShown] = useState(false)
@@ -466,6 +469,7 @@ function VerificationQuestion({ check }: { check: ExplanationReport['check'] }) 
   )
 }
 
+// Báo cáo giải thích một câu kèm câu kiểm tra
 function Explanation({ d }: { d: ExplanationReport }) {
   return (
     <div className="space-y-4">
@@ -495,6 +499,7 @@ function Explanation({ d }: { d: ExplanationReport }) {
   )
 }
 
+// Dấu vết kiểm toán của báo cáo
 function Audit({ r }: { r: ReportView }) {
   return (
     <Card className="space-y-1 text-xs text-muted" data-testid="istqb-report-audit">
@@ -516,6 +521,7 @@ function Audit({ r }: { r: ReportView }) {
   )
 }
 
+// Chi tiết một báo cáo
 function ReportDetail({ id }: { id: number }) {
   const { data, error } = useApi('istqb:reportGet', { id }, [id])
   if (error) return <ErrorState error={error} />
@@ -536,6 +542,7 @@ function ReportDetail({ id }: { id: number }) {
   )
 }
 
+// Trang danh sách báo cáo
 export default function IstqbReportsPage() {
   const { id } = useParams()
   const navigate = useNavigate()

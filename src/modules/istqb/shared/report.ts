@@ -1,6 +1,4 @@
-// Deterministic building blocks of the learning-gap and comparison reports: score trend direction, LO shifts between
-// two attempts, the comparison verdict, and the Vietnamese labels the reports use. Pure functions (no DB, no AI), so
-// main (evidence and the rule-based fallback wording) and the renderer share them.
+// Thành phần xác định của báo cáo lỗ hổng và so sánh: xu hướng, thay đổi LO, kết luận, nhãn tiếng Việt
 import {
   isCorrect,
   isSkipped,
@@ -12,17 +10,19 @@ import {
 } from './analysis'
 import type { AttemptRecord, Misconception } from './types'
 
-/** Direction of the standard mock-exam scores (least-squares slope, percentage points per exam). */
+// Hướng của điểm đề thi thử chuẩn (độ dốc bình phương tối thiểu, điểm phần trăm mỗi bài)
 export type ScoreTrend = 'improving' | 'flat' | 'declining' | 'insufficient'
+// Nhãn tiếng Việt của xu hướng điểm
 export const SCORE_TREND_VI: Record<ScoreTrend, string> = {
   improving: 'Đang tăng',
   flat: 'Đi ngang',
   declining: 'Đang giảm',
   insufficient: 'Chưa đủ dữ liệu',
 }
-/** A slope under 2 points per exam is noise on a 40-question exam (one question is 2.5 points). */
+// Độ dốc dưới 2 điểm/bài là nhiễu trên đề 40 câu (một câu = 2,5 điểm)
 export const TREND_SLOPE_MIN = 2
 
+// Xu hướng điểm từ thống kê lịch sử
 export function scoreTrendOf(stats: HistoryStats): ScoreTrend {
   if (stats.standardAttempts < 2 || stats.improvementPerExam === null) return 'insufficient'
   if (stats.improvementPerExam >= TREND_SLOPE_MIN) return 'improving'
@@ -30,17 +30,19 @@ export function scoreTrendOf(stats: HistoryStats): ScoreTrend {
   return 'flat'
 }
 
-/** Verdict of a comparison: an improvement only counts as real when the attempts are comparable and not memorised. */
+// Kết luận so sánh: chỉ coi là tiến bộ thật khi hai bài so sánh được và không do học thuộc
 export type ComparisonVerdict = 'improved' | 'improved_unverified' | 'unchanged' | 'regressed'
+// Nhãn tiếng Việt của kết luận so sánh
 export const VERDICT_VI: Record<ComparisonVerdict, string> = {
   improved: 'Tiến bộ thật (so sánh được, không có dấu hiệu nhớ câu)',
   improved_unverified: 'Điểm tăng nhưng chưa kiểm chứng được',
   unchanged: 'Không tiến bộ rõ rệt',
   regressed: 'Giảm sút',
 }
-/** Score change (percentage points) below which two attempts count as unchanged. */
+// Ngưỡng thay đổi điểm (điểm phần trăm) để coi hai bài là không đổi
 export const VERDICT_DELTA_MIN = 5
 
+// Kết luận so sánh hai bài dựa trên khả năng so sánh và điểm thay đổi
 export function comparisonVerdict(
   deltaPct: number,
   comparable: boolean,
@@ -51,13 +53,14 @@ export function comparisonVerdict(
   return 'unchanged'
 }
 
+// Nhãn tiếng Việt của xu hướng LO
 export const LO_TREND_VI = {
   improved: 'Tiến bộ',
   unchanged: 'Không đổi',
   regressed: 'Giảm',
 }
 
-/** Vietnamese names of the error patterns (misconception tags plus behaviour patterns). */
+// Tên tiếng Việt của các mẫu lỗi (thẻ hiểu lầm cộng mẫu hành vi)
 export const MISCONCEPTION_VI: Record<ErrorPattern['kind'], string> = {
   definition_confusion: 'Nhầm định nghĩa',
   concept_confusion: 'Nhầm hai khái niệm gần nhau',
@@ -71,7 +74,7 @@ export const MISCONCEPTION_VI: Record<ErrorPattern['kind'], string> = {
   time_management: 'Phân bổ thời gian',
 }
 
-/** The correction that fits each error pattern (used by the rule-based report and offered to the AI as a default). */
+// Cách sửa tương ứng từng mẫu lỗi (dùng cho báo cáo theo luật và gợi ý mặc định cho AI)
 export const CORRECTION_VI: Record<ErrorPattern['kind'], string> = {
   definition_confusion:
     'Đối chiếu lại định nghĩa trong ISTQB Glossary và syllabus, tự diễn đạt lại bằng lời của mình, rồi luyện thuật ngữ (định nghĩa ↔ thuật ngữ).',
@@ -95,16 +98,14 @@ export interface LoTally {
   correct: number
 }
 
-/** Question-level LO changes between two attempts (small samples: one or two questions per LO in a mock exam). */
+// Thay đổi LO theo câu hỏi giữa hai bài (mẫu nhỏ: một hai câu mỗi LO)
 export interface LoShifts {
-  /** Wrong at least once in both attempts: the mistake repeats. */
   repeated: { lo: string; before: LoTally; after: LoTally }[]
-  /** Wrong in the first attempt, all correct in the last; validated when the last answers were new questions. */
   newlyCorrect: { lo: string; before: LoTally; after: LoTally; validated: boolean }[]
-  /** All correct in the first attempt, wrong in the last. */
   newlyWrong: { lo: string; before: LoTally; after: LoTally }[]
 }
 
+// Thay đổi LO theo câu giữa bài đầu và bài cuối
 export function loShifts(first: AttemptRecord, last: AttemptRecord): LoShifts {
   const tally = (a: AttemptRecord, lo: string) => {
     const its = a.items.filter((i) => i.lo === lo && !isSkipped(i))
@@ -134,7 +135,7 @@ export function loShifts(first: AttemptRecord, last: AttemptRecord): LoShifts {
   return out
 }
 
-// ---------- evidence handed to the report writer (AI or rules) and stored with every report ----------
+// Bằng chứng giao cho người viết báo cáo (AI hoặc luật) và lưu cùng mỗi báo cáo
 export interface WeakLoEvidence {
   lo: string
   answered: number
@@ -142,13 +143,10 @@ export interface WeakLoEvidence {
   band: string
   recurring: boolean
   chapter: number
-  /** Syllabus section ("topic"), e.g. "4.2", and its title. */
   section: string
   sectionTitle: string
   k: number
-  /** Wrong answers (skipped questions excluded). */
   mistakes: number
-  /** Most frequent misconception behind the wrong answers, when the questions carry tags. */
   misconception: Misconception | null
   misconceptionCount: number
   unseenAnswered: number
@@ -160,9 +158,7 @@ export interface LoChangeEvidence {
   before: LoTally
   after: LoTally
   trend: 'improved' | 'unchanged' | 'regressed'
-  /** The later answers were mostly new questions answered correctly. */
   validated: boolean
-  /** Below 65% in the earlier period: a previous weakness. */
   wasWeak: boolean
 }
 
@@ -181,7 +177,6 @@ export interface ComparisonAttemptEvidence {
   changedCorrectToWrong: number
   changedWrongToCorrect: number
   skipped: number
-  /** Answers given in the last 15% of the time and their accuracy, vs. the accuracy before. */
   lateAnswered: number
   lateCorrectPct: number | null
   earlyCorrectPct: number | null
@@ -200,7 +195,6 @@ export interface DeltaRow {
 }
 
 export interface ComparisonEvidence {
-  /** First and last attempt compare directly (same blueprint, LO coverage, K mix, few repeated questions). */
   comparable: boolean
   verdict: ComparisonVerdict
   scoreDeltaPct: number
@@ -210,21 +204,18 @@ export interface ComparisonEvidence {
   repeated: LoShifts['repeated']
   newlyCorrect: LoShifts['newlyCorrect']
   newlyWrong: LoShifts['newlyWrong']
-  /** Weak LOs over the compared attempts that are still answered wrongly in the last one. */
   unresolved: string[]
   patterns: { kind: string; before: number; after: number; status: string }[]
 }
 
 export interface AssessEvidence {
   confidence: Confidence
-  /** LOs whose evidence allows "strong"/"potential" (passed the gates). Only these may be called strengths. */
   validatedLos: string[]
   weakLos: WeakLoEvidence[]
   patterns: { kind: string; count: number; sessions: number; strength: string; los: string[] }[]
   limitations: string[]
   readiness: { level: Readiness; levelVi: string; confidence: string; risks: string[] } | null
   facts: string[]
-  /** Standard mock-exam score trend. */
   trend: {
     direction: ScoreTrend
     standardAttempts: number
@@ -235,7 +226,6 @@ export interface AssessEvidence {
     improvementPerExam: number | null
     confidence: Confidence
   }
-  /** Pooled estimate over the analysed attempts (band capped like the LO gates). */
   mastery: {
     answered: number
     correct: number
@@ -244,9 +234,7 @@ export interface AssessEvidence {
     losTested: number
     losTotal: number
   }
-  /** LO changes between an earlier and a later period (only LOs with enough answers on both sides). */
   loChanges: LoChangeEvidence[]
-  /** What the LO changes compare, in Vietnamese. */
   changeBasis: string
   terminology: {
     answered: number

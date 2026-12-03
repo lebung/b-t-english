@@ -1,5 +1,4 @@
-// Today's plan: concrete lessons picked from bundled content at the learner's levels, persisted in `lessons`
-// so the plan stays stable for the day. Also builds the dashboard summary.
+// Kế hoạch hôm nay: chọn bài từ nội dung có sẵn, lưu để ổn định trong ngày; dựng dashboard
 import type { Cefr } from '@shared/content'
 import type { PlanLesson, Reward, Skill } from '@shared/types'
 import { buildDailyPlan, weakestSkills, type LibraryItem } from '@core/roadmap'
@@ -27,7 +26,7 @@ interface LessonRow {
   position: number
 }
 
-/** Runs a query against a table that another module owns; returns [] if the shape differs. */
+// Chạy truy vấn trên bảng module khác; trả [] nếu khác cấu trúc
 function safe<T>(fn: () => T[]): T[] {
   try {
     return fn()
@@ -36,8 +35,9 @@ function safe<T>(fn: () => T[]): T[] {
   }
 }
 
+// Dịch vụ kế hoạch ngày và dashboard
 export class PlanService {
-  /** Lesson ids auto-completed in this process (shown with a hint in the UI). */
+  // Id bài tự hoàn thành trong tiến trình này
   private readonly auto = new Set<number>()
 
   constructor(
@@ -47,10 +47,7 @@ export class PlanService {
     private readonly voa?: VoaService,
   ) {}
 
-  /**
-   * The spine of the day: the next lesson of the course (lessons known from the placement test or tested out are
-   * skipped) and, for A1–A2 learners, the next VOA video lesson. Practice items fill the rest of the time.
-   */
+  // Trục chính của ngày: bài khóa học kế tiếp và video VOA cho A1–A2
   private coreItems(): {
     module: 'journey' | 'voa'
     title: string
@@ -75,7 +72,6 @@ export class PlanService {
           contentRef: next.id,
           estimatedMinutes: next.minutes,
         })
-      // The video lesson only when there is time for it next to the course lesson and some practice.
       if (
         this.voa &&
         this.k.learner.profile().dailyMinutes >= 30 &&
@@ -101,7 +97,7 @@ export class PlanService {
     return localDateKey(this.k.now())
   }
 
-  /** Bundled content as plan candidates. */
+  // Nội dung có sẵn làm ứng viên kế hoạch
   library(): LibraryItem[] {
     const c = this.k.content
     const items: LibraryItem[] = []
@@ -130,7 +126,7 @@ export class PlanService {
     return items
   }
 
-  /** Content already finished, so the plan offers something new. */
+  // Nội dung đã xong để kế hoạch đưa cái mới
   completedRefs(): Set<string> {
     const db = this.k.db
     const refs = [
@@ -152,6 +148,7 @@ export class PlanService {
     return new Set(refs.map((x) => x.r).filter(Boolean))
   }
 
+  // Kỹ năng cần ưu tiên theo trình độ
   private focusSkills(): { skills: Skill[]; roadmapId: number | null } {
     const roadmap = this.roadmaps.get()
     const levels = this.k.learner.skillLevels()
@@ -169,6 +166,7 @@ export class PlanService {
     return this.k.db.all<LessonRow>('SELECT * FROM lessons WHERE date = ? ORDER BY position, id', [date])
   }
 
+  // Tạo kế hoạch hôm nay: ôn tập, trục khóa học, rồi luyện tập
   private create(date: string): void {
     const profile = this.k.learner.profile()
     const levels: Partial<Record<Skill, Cefr>> = {}
@@ -185,13 +183,13 @@ export class PlanService {
       completedRefs: this.completedRefs(),
       dueCards: this.k.vocab.dueCount(),
     })
-    // Due reviews first (they keep yesterday's words), then the course spine, then practice.
+    // ưu tiên thẻ ôn đến hạn, rồi trục khóa học, rồi luyện tập
     const reviews = practice.filter(
       (p) => p.module === 'vocabulary' && p.contentRef === null && /review/i.test(p.title),
     )
     const plan = [...reviews, ...core, ...practice.filter((p) => !reviews.includes(p))]
     this.k.db.transaction(() => {
-      // Re-check inside the transaction so a plan is never created twice for a day.
+      // kiểm tra lại trong transaction để không tạo kế hoạch hai lần/ngày
       if (Number(this.k.db.value('SELECT COUNT(*) FROM lessons WHERE date = ?', [date]) ?? 0) > 0) return
       plan.forEach((p, i) => {
         this.k.db.run(
@@ -212,7 +210,7 @@ export class PlanService {
     })
   }
 
-  /** Marks plan items done when the learner already did that activity today in its module (no extra XP). */
+  // Đánh dấu xong mục mà hôm nay đã làm trong module của nó (không thêm XP)
   private autoComplete(date: string, rows: LessonRow[]): void {
     const todo = rows.filter((r) => r.status === 'todo')
     if (!todo.length) return
@@ -231,7 +229,6 @@ export class PlanService {
         const saved = activity.filter((a) => a.action === 'word_saved').length
         done = /review/i.test(r.title) ? reviewed && this.k.vocab.dueCount() === 0 : saved >= 10
       } else if (r.module === 'journey' && r.content_ref) {
-        // Done in the course, tested out, or done on another device (synced lesson_attempts).
         done = !!this.k.db.value("SELECT 1 FROM lesson_attempts WHERE module = 'journey' AND content_ref = ?", [
           r.content_ref,
         ])
@@ -254,6 +251,7 @@ export class PlanService {
     }
   }
 
+  // Dòng DB → mục kế hoạch cho renderer
   private toView(r: LessonRow): PlanLessonView {
     return {
       id: r.id,
@@ -271,6 +269,7 @@ export class PlanService {
     }
   }
 
+  // Kế hoạch hôm nay (tạo nếu chưa có)
   todayPlan(): TodayPlan {
     const date = this.today()
     if (!this.rows(date).length) this.create(date)
@@ -287,6 +286,7 @@ export class PlanService {
     }
   }
 
+  // Đánh dấu mục xong hoặc bỏ qua, cộng XP/phút nếu cần
   setStatus(id: number, status: PlanLesson['status']): PlanStatusResult {
     const row = this.k.db.get<LessonRow>('SELECT * FROM lessons WHERE id = ?', [id])
     if (!row) throw new UserError('not_found', 'Không tìm thấy bài học trong kế hoạch.')
@@ -294,7 +294,7 @@ export class PlanService {
     const nowIso = this.k.now().toISOString()
     if (status === 'done' && row.status !== 'done') {
       this.k.db.run("UPDATE lessons SET status = 'done', completed_at = ? WHERE id = ?", [nowIso, id])
-      // Minutes are only counted when the module itself did not already log this activity today.
+      // chỉ tính phút khi module chưa tự ghi hoạt động này hôm nay
       const logged = Number(
         this.k.db.value('SELECT COUNT(*) FROM activity_log WHERE date = ? AND module = ? AND ref = ?', [
           this.today(),
@@ -317,6 +317,7 @@ export class PlanService {
     return { plan: this.todayPlan(), reward }
   }
 
+  // Mục "tiếp tục học": hoạt động hoặc sách mở gần nhất
   private continueItem(): ContinueItem | null {
     const c = this.k.content
     const rows = safe(() =>
@@ -325,8 +326,7 @@ export class PlanService {
          WHERE action NOT IN ('word_saved', 'review_done', 'assessment_done') ORDER BY id DESC LIMIT 20`,
       ),
     )
-    // The learner's own book opened last (reading module; the table is absent when that module is not loaded).
-    // Opening a chapter is not an activity, so a book read more recently than the last activity comes first.
+    // sách người học mở gần nhất (bảng reading có thể vắng); sách đọc mới hơn hoạt động cuối thì ưu tiên
     const book = safe(() =>
       this.k.db.all<{ id: string; title: string; idx: number; chapter: string; at: string }>(
         `SELECT b.id, b.title, b.last_chapter AS idx, c.title AS chapter, b.last_opened_at AS at
@@ -343,7 +343,7 @@ export class PlanService {
             at: book.at,
           }
         : null
-    // Content modules need a ref that still exists; open-ended modules resume at their home page.
+    // module nội dung cần ref còn tồn tại; module mở thì quay về trang chủ
     const withRef: Record<string, (ref: string) => boolean> = {
       reading: (ref) => c.reading().some((x) => x.id === ref),
       listening: (ref) => c.listening().some((x) => x.id === ref),
@@ -368,6 +368,7 @@ export class PlanService {
     return bookItem()
   }
 
+  // Dữ liệu trang chủ
   dashboard(lastAssessment: DashboardData['lastAssessment']): DashboardData {
     const plan = this.todayPlan()
     const roadmap = this.roadmaps.get()

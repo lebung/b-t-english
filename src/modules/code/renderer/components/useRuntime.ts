@@ -1,4 +1,4 @@
-// Java runtime status in the renderer: asks main to look for a JDK on mount, polls while an install runs.
+// Trạng thái runtime Java: tìm JDK khi mount, hỏi lại trong lúc đang cài
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import type { JavaRuntimeStatus } from '../../shared/types'
@@ -13,6 +13,7 @@ const INITIAL: JavaRuntimeStatus = {
   error: null,
 }
 
+// Hook trạng thái runtime Java kèm hành động cài đặt
 export function useJavaRuntime() {
   const [status, setStatus] = useState<JavaRuntimeStatus>(INITIAL)
 

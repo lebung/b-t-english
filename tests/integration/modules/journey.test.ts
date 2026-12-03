@@ -17,7 +17,7 @@ import { makeApp } from '../../helpers/kernel'
 
 type App = Awaited<ReturnType<typeof makeApp>>
 
-/** Answers the objective part; `correct` decides whether each answer is right. */
+// Trả lời phần khách quan; `correct` quyết định từng câu đúng hay sai
 async function answerAll(
   app: App,
   session: AssessmentSession,
@@ -30,9 +30,9 @@ async function answerAll(
     const item = bank.find((i) => i.id === s.current?.id)
     expect(item).toBeDefined()
     if (!item) break
-    // The renderer never receives the answer key.
+    // Renderer không bao giờ nhận khoá đáp án
     expect(JSON.stringify(s.current)).not.toContain('answerIndex')
-    // Options are shown shuffled: answer by the position of the option text on screen.
+    // Đáp án hiển thị xáo trộn: chọn theo vị trí chữ của đáp án trên màn hình
     const right = item.options[item.answerIndex]
     const shown = s.current.options
     expect([...shown].sort()).toEqual([...item.options].sort())
@@ -79,21 +79,18 @@ describe('journey: placement assessment', () => {
     expect(start.current?.index).toBe(1)
     expect(start.progress.map((p) => p.skill)).toEqual(['vocabulary', 'grammar', 'reading', 'listening'])
 
-    // Resuming returns the same open assessment.
     const resumed = await app.call<AssessmentSession>('journey:assessmentStart')
     expect(resumed.id).toBe(start.id)
 
-    // Out-of-order answers are rejected.
     await expect(
       app.call('journey:assessmentAnswer', { id: start.id, itemId: 'not-the-current-item', choice: 0 }),
     ).rejects.toThrow(/assessment_order/)
 
-    // Finishing before the objective part is done is refused.
     await expect(app.call('journey:assessmentFinish', { id: start.id })).rejects.toThrow(/assessment_incomplete/)
 
     const afterObjective = await answerAll(app, start, () => true)
     expect(afterObjective.current).toBeNull()
-    // Adaptive length: each skill stops once the estimate is precise enough, within [MIN, MAX] items.
+    // Độ dài thích ứng: mỗi kỹ năng dừng khi ước lượng đủ chính xác, trong [MIN, MAX] câu
     expect(afterObjective.answeredTotal).toBeGreaterThanOrEqual(4 * MIN_ITEMS_PER_SKILL)
     expect(afterObjective.answeredTotal).toBeLessThanOrEqual(4 * ITEMS_PER_SKILL)
     expect(afterObjective.progress.every((p) => p.done)).toBe(true)
@@ -119,7 +116,6 @@ describe('journey: placement assessment', () => {
     expect(vocab?.estimated).toBe(false)
     expect(vocab?.correct).toBe(vocab?.answered)
     expect(vocab?.note).toMatch(/θ/)
-    // All answers right → the ability estimate climbs well above the A2 start.
     expect(['B2', 'C1', 'C2']).toContain(vocab?.cefr)
     expect(result.skills.find((s) => s.skill === 'writing')?.method).toBe('ai')
     const speaking = result.skills.find((s) => s.skill === 'speaking')
@@ -142,14 +138,12 @@ describe('journey: placement assessment', () => {
     )
     expect(events).toHaveLength(1)
 
-    // Finishing twice is idempotent and does not award XP twice.
     const again = await app.call<AssessmentResult>('journey:assessmentFinish', { id: start.id })
     expect(again.id).toBe(result.id)
     expect(app.kernel.db.all("SELECT 1 FROM activity_log WHERE action = 'assessment_done'")).toHaveLength(1)
 
     const latest = await app.call<AssessmentResult | null>('journey:assessmentLatest')
     expect(latest?.id).toBe(start.id)
-    // Retaking starts a fresh assessment.
     const retake = await app.call<AssessmentSession>('journey:assessmentStart')
     expect(retake.id).not.toBe(start.id)
   })
@@ -169,7 +163,6 @@ describe('journey: placement assessment', () => {
     expect(new Set(attempts.map(signature)).size).toBeGreaterThan(3)
     expect(new Set(attempts.map((s) => s.current?.id)).size).toBeGreaterThan(1)
     expect(new Set(attempts.map((s) => s.tasks.writing.en)).size).toBeGreaterThan(1)
-    // Every attempt still starts at the learner's level.
     expect(attempts.every((s) => s.current?.cefr === 'A2')).toBe(true)
   })
 
@@ -226,7 +219,6 @@ describe('journey: roadmap', () => {
     expect(second.userNotes).toBe('Focus on listening before work.')
     const active = app.kernel.db.all('SELECT id FROM roadmaps WHERE is_active = 1')
     expect(active).toHaveLength(1)
-    // Week ids of the old roadmap can no longer be changed.
     await expect(app.call('journey:roadmapWeek', { weekId: week2.id, status: 'done' })).rejects.toThrow(/not_found/)
   })
 
@@ -269,7 +261,6 @@ describe('journey: daily plan & dashboard', () => {
       app.kernel.db.all("SELECT 1 FROM activity_log WHERE action = 'lesson_completed' AND module = 'journey'"),
     ).toHaveLength(1)
 
-    // Marking done twice does not award XP twice.
     const twice = await app.call<PlanStatusResult>('journey:planStatus', { id: target.id, status: 'done' })
     expect(twice.reward).toBeNull()
 
@@ -289,10 +280,9 @@ describe('journey: daily plan & dashboard', () => {
   it('auto-completes a plan item that was done in its module today', async () => {
     const now = new Date(2026, 10, 5, 10, 0, 0)
     const app = await makeApp({ now: () => now })
-    // enough time for practice items next to the course lesson
     await app.call('learner:updateProfile', { dailyMinutes: 45 })
     const plan = await app.call<TodayPlan>('journey:today')
-    // a practice item (course and VOA items are ticked from their own lesson records)
+    // Mục luyện (mục khoá học và VOA được tick từ bản ghi bài học riêng)
     const item = plan.lessons.find((l) => l.contentRef && !['vocabulary', 'journey', 'voa'].includes(l.module))
     if (!item?.contentRef) throw new Error('expected a content lesson')
     app.kernel.progress.record({
@@ -364,7 +354,6 @@ describe('journey: course (Sprigo syllabus)', () => {
     expect(after.completed).toBe(1)
     expect(after.levels[0]?.units[0]?.completed).toBe(1)
 
-    // completing the lesson already banked the words that have a meaning; saving adds the rest
     const banked = Number(app.kernel.db.value('SELECT COUNT(*) FROM vocabulary'))
     expect(banked).toBeGreaterThan(0)
     const saved = await app.call<SaveWordsResult>('journey:courseSaveWords', { id: firstId })

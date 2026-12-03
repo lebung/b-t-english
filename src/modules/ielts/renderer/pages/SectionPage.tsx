@@ -1,5 +1,4 @@
-// Takes one section (Listening, Reading, Writing or Speaking), alone or as a step of a full mock (?mock=<run id>),
-// submits it to the main side for marking and opens the result.
+// Làm một phần thi (riêng hoặc trong mock ?mock=<id>), nộp lên main chấm rồi mở kết quả
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -15,6 +14,7 @@ import { parseRunId } from '../lib'
 
 const SKILL_SET = new Set<IeltsSkill>(['listening', 'reading', 'writing', 'speaking'])
 
+// Trang làm một phần thi
 export default function SectionPage() {
   const { skill: rawSkill = '', id = '' } = useParams()
   const [params] = useSearchParams()

@@ -21,9 +21,11 @@ import {
 import type { AttemptItem, AttemptRecord, KLevel, Question, Syllabus } from '../../src/modules/istqb/shared/types'
 
 const syllabus = syllabusJson as unknown as Syllabus
+// Mức K của một LO
 const loK = (lo: string) => syllabus.los.find((l) => l.id === lo)!.k
 
 let seq = 0
+// Một câu đã trả lời của LO đó
 function item(lo: string, ok: boolean, extra: Partial<AttemptItem> = {}): AttemptItem {
   const k = loK(lo)
   return {
@@ -51,6 +53,7 @@ function item(lo: string, ok: boolean, extra: Partial<AttemptItem> = {}): Attemp
 }
 
 let aseq = 0
+// Một lượt làm bài từ các câu đã trả lời
 function attempt(items: AttemptItem[], extra: Partial<AttemptRecord> = {}): AttemptRecord {
   const { score, max } = scoreItems(items)
   const n = ++aseq
@@ -75,7 +78,7 @@ function attempt(items: AttemptItem[], extra: Partial<AttemptRecord> = {}): Atte
   }
 }
 
-/** A full 40-question exam following the blueprint, with `correct` of them right. */
+// Đề đầy đủ 40 câu theo blueprint, đúng `correct` câu
 function fullExam(correct: number, extra: Partial<AttemptRecord> = {}, seen = 0) {
   const los = syllabus.blueprint.flatMap((g) => Array.from({ length: g.questions }, (_, i) => g.los[i % g.los.length]!))
   return attempt(
@@ -204,7 +207,7 @@ describe('comparison', () => {
     const c = comparability(fullExam(30), diag)
     expect(c.comparable).toBe(false)
     expect(c.limitations.join(' ')).toMatch(/chẩn đoán/)
-    expect(c.limitations.join(' ')).not.toMatch(/standard|diagnostic/) // Vietnamese mode names only
+    expect(c.limitations.join(' ')).not.toMatch(/standard|diagnostic/)
     expect(c.limitations.join(' ')).toMatch(/Số câu khác nhau/)
   })
 
@@ -252,12 +255,12 @@ describe('readiness', () => {
   })
 
   it('never reports readiness from one strong exam with high confidence, and never promises a pass', () => {
-    // one 40-question exam covers at most 40 of the 64 LOs: never more than "approaching"
+    // Một đề 40 câu phủ tối đa 40 trong 64 LO: không bao giờ vượt "approaching"
     const one = readinessOf([fullExam(38)], syllabus.los)
     expect(one.level).toBe('approaching')
     expect(one.confidence).toBe('low')
     expect(one.risks.join(' ')).toMatch(/LO chưa được kiểm tra/)
-    // with every LO answered (e.g. adaptive practice) the same strong exam can count as likely ready
+    // Khi mọi LO đều được trả lời (vd luyện thích ứng) thì đề mạnh đó có thể là likely ready
     const all = attempt(
       syllabus.los.map((l) => item(l.id, true)),
       { mode: 'adaptive' },
@@ -314,7 +317,6 @@ describe('exam assembly', () => {
     for (const g of syllabus.blueprint) expect(questions.filter((x) => g.los.includes(x.lo))).toHaveLength(g.questions)
     expect(questions.filter((x) => x.k === 3)).toHaveLength(8)
     expect(new Set(questions.map((x) => x.id)).size).toBe(40)
-    // prefers questions the learner has not seen yet
     expect(questions.filter((x) => x.id.endsWith('-1')).length).toBeLessThan(5)
   })
 
@@ -343,7 +345,7 @@ describe('exam assembly', () => {
     expect(focused.every((x) => ['FL-4.2.1', 'FL-4.2.2'].includes(x.lo))).toBe(true)
   })
 
-  /** How many questions of the LOs matching `pick` an adaptive exam takes, summed over 30 seeds. */
+  // Số câu của các LO khớp `pick` mà đề thích ứng lấy, cộng qua 30 seed
   const countOver = (pick: (lo: string) => boolean, run: (seed: number) => Question[]) =>
     Array.from({ length: 30 }, (_, s) => run(s + 1).filter((x) => pick(x.lo)).length).reduce((a, b) => a + b, 0)
 
@@ -359,7 +361,7 @@ describe('exam assembly', () => {
   it('adds questions from chapters practised far less than the exam weighs them', () => {
     const share: Record<number, number> = {}
     for (const g of syllabus.blueprint) share[g.chapter] = (share[g.chapter] ?? 0) + g.questions / 40
-    // 30 answers spread over chapters 1, 2, 3, 5 and 6 (wrong twice: weak, recurring); chapter 4 never practised
+    // 30 câu trải trên chương 1, 2, 3, 5, 6 (sai hai lần: yếu, lặp lại); chương 4 chưa luyện
     const los = ['FL-1.1.1', 'FL-2.1.1', 'FL-3.1.1', 'FL-5.1.1', 'FL-6.1.1']
     const as = [1, 2].map(() => attempt(los.flatMap((lo) => [item(lo, false), item(lo, false), item(lo, true)])))
     const m = masteryByLo(as, syllabus.los)
@@ -442,7 +444,6 @@ describe('adaptive exams and the learner K-level results', () => {
         exposure: 0,
       })),
     )
-    // every LO answered once; K1 always wrong, K2/K3 always right
     const as = [
       attempt(syllabus.los.map((l) => item(l.id, l.k !== 1))),
       attempt(syllabus.los.map((l) => item(l.id, l.k !== 1))),

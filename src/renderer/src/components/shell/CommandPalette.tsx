@@ -1,4 +1,4 @@
-// Ctrl+K palette: global search over pages, content and the word bank.
+// Bảng Ctrl+K: tìm toàn cục trong trang, nội dung và sổ từ
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   BookOpen,
@@ -32,6 +32,7 @@ const ICONS: Record<SearchResult['kind'], typeof Search> = {
   'speaking-prompt': Mic,
 }
 
+// Bảng lệnh Ctrl+K
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const L = useL()
   const navigate = useNavigate()
@@ -40,6 +41,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
 
+  // Mở bảng thì xóa ô tìm và focus vào input
   useEffect(() => {
     if (open) {
       setQ('')
@@ -49,10 +51,10 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     }
   }, [open])
 
-  // Escape closes the palette even before the input has received focus (and only the palette when it
-  // sits on top of a page dialog).
+  // Esc đóng bảng ngay cả khi input chưa focus (và chỉ bảng khi nó nằm trên dialog)
   useEscapeLayer(open, onClose)
 
+  // Tìm khi gõ, có debounce
   useEffect(() => {
     if (!q.trim()) {
       setResults([])

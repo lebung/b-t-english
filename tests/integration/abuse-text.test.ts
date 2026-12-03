@@ -1,6 +1,4 @@
-// Text abuse in learner-facing data: display names, words and notes with HTML, emoji, RTL overrides, zero-width
-// characters, newlines and 10k characters; search with regex / LIKE metacharacters; CSV export → import
-// round-trip with quotes, commas, newlines and spreadsheet formula injection; Telegram HTML escaping.
+// Văn bản thù địch trong dữ liệu người học: HTML, emoji, RTL, ký tự rộng 0, CSV, công thức, escape Telegram
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -27,7 +25,7 @@ describe('display name, titles and notes', () => {
       const p = await call<Profile>('learner:updateProfile', { displayName: input })
       expect(p.displayName).toBe(expected)
     }
-    // 60 emoji = 120 UTF-16 units: rejected by the schema, never cut inside a surrogate pair.
+    // 60 emoji = 120 đơn vị UTF-16: schema từ chối, không cắt giữa cặp surrogate
     const long = await router.dispatch('learner:updateProfile', { displayName: 'a'.repeat(10_000) })
     expect(long).toMatchObject({ ok: false, error: { code: 'invalid_input' } })
     const emoji = await call<Profile>('learner:updateProfile', { displayName: '😀'.repeat(30) })
@@ -148,7 +146,6 @@ describe('CSV export / import round-trip', () => {
     const text = fs.readFileSync(out, 'utf8')
     const rows = parseCsv(text)
     expect(rows).toHaveLength(tricky.length + 1)
-    // No exported cell may start with a formula trigger.
     for (const cell of rows.flat()) expect(cell, cell).not.toMatch(/^[=+\-@\t\r]/)
 
     const b = await makeApp({ host: { openFile: async () => out } })
@@ -157,7 +154,7 @@ describe('CSV export / import round-trip', () => {
     for (const t of tricky) {
       const item = b.kernel.vocab.findByWord(t.word)
       expect(item, t.word).not.toBeNull()
-      // Import trims cells; the stored values otherwise come back exactly.
+      // Import cắt khoảng trắng ô; giá trị lưu còn lại trở về nguyên vẹn
       expect(item?.meaningVi).toBe(t.meaningVi.trim())
       expect(item?.notes).toBe(t.notes.trim())
     }
@@ -182,12 +179,12 @@ describe('Telegram / notification output', () => {
     for (const [, s] of NASTY_STRINGS) {
       const html = `<b>${escapeHtml(s)}</b>`
       expect(html.slice(3, -4)).not.toMatch(/<|>/)
-      // 120 is below the 200-character reserve for re-opened tags: it used to cut pieces of length 0 forever.
+      // 120 dưới mức dự trữ 200 ký tự cho thẻ mở lại: từng cắt ra đoạn dài 0 mãi mãi
       for (const limit of [CAPTION_LIMIT, TELEGRAM_CHUNK, 120]) {
         const parts = splitHtml(html, limit)
         for (const p of parts) {
           expect(p.length).toBeLessThanOrEqual(limit + 20)
-          // No part ends inside an entity such as "&am".
+          // Không đoạn nào kết thúc giữa entity như "&am"
           expect(p).not.toMatch(/&[a-z]{0,4}$/)
         }
         if (s.trim()) expect(stripHtml(parts.join('')).replace(/\s/g, '')).toBe(s.replace(/\s/g, ''))

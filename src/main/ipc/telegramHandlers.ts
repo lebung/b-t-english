@@ -1,16 +1,18 @@
-// IPC handlers for the in-app Telegram bot (Settings → Telegram). The bot token goes in once and is never
-// returned: status only carries a masked hint.
+// IPC cho bot Telegram; token chỉ nhận vào, không bao giờ trả ra
 import type { Kernel } from '../kernel'
 import { TelegramService } from '../kernel/telegram/service'
 import { UserError, type IpcRouter } from './router'
 
+// Đăng ký các kênh IPC telegram:* (chế độ local và server)
 export function registerTelegramHandlers(r: IpcRouter, k: Kernel): void {
+  // Lấy TelegramService thật; kernel khác (vd NullTelegram) thì báo lỗi
   const service = (): TelegramService => {
     if (k.telegram instanceof TelegramService) return k.telegram
     throw new UserError('telegram_unavailable', 'Dịch vụ Telegram không khả dụng trong phiên này.')
   }
 
   r.handle('telegram:status', () => service().status())
+  // Lưu token; đổi lỗi API thành UserError mang mã telegram_*
   r.handle('telegram:setToken', async ({ token }) => {
     const s = service()
     try {
@@ -25,7 +27,7 @@ export function registerTelegramHandlers(r: IpcRouter, k: Kernel): void {
   r.handle('telegram:test', () => service().sendTest())
   r.handle('telegram:updateSettings', (patch) => service().updateSettings(patch))
 
-  // ---------- server mode (central bot on Supabase) ----------
+  // Chế độ server: bot trung tâm trên Supabase
   r.handle('telegram:serverStatus', () => service().server.status())
   r.handle('telegram:setMode', async ({ mode, serverBot }) => {
     const s = service()

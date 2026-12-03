@@ -1,6 +1,4 @@
-// Java certification prep (1Z0-830): lessons per topic area, practice by area with instant feedback, and timed
-// 50-question mock exams. Answer keys stay in main until a question or a mock is submitted. Attempts go to
-// lesson_attempts (module 'code-cert', synced) and earn programming XP; the day counts for the shared streak.
+// Luyện thi chứng chỉ Java 1Z0-830: bài học, luyện theo mảng, thi thử 50 câu; đáp án ở main tới khi nộp
 import crypto from 'node:crypto'
 import { shuffled } from '@core/shuffle'
 import { localDateKey } from '@core/dates'
@@ -49,6 +47,7 @@ const parse = <T>(s: string | null, fallback: T): T => {
 
 const sameSet = (a: number[], b: number[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join()
 
+// Chuyển câu hỏi thành dạng hiển thị, bỏ đáp án
 export function questionView(q: CertQuestion): CertQuestionView {
   return {
     id: q.id,
@@ -62,12 +61,14 @@ export function questionView(q: CertQuestion): CertQuestionView {
   }
 }
 
+// Dịch vụ luyện thi chứng chỉ: bài học, luyện tập, thi thử, gia sư AI
 export class CertService {
   constructor(
     private readonly k: Kernel,
     private readonly rng: () => number = Math.random,
   ) {}
 
+  // Đọc các dòng lịch sử làm bài từ lesson_attempts
   private rows(): Row[] {
     return this.k.db.all<Row>(
       'SELECT id, content_ref, details, duration_sec, created_at FROM lesson_attempts WHERE module = ? ORDER BY created_at, id',
@@ -75,7 +76,7 @@ export class CertService {
     )
   }
 
-  /** Lessons read, the latest result per question, ever-correct questions and mock rows. */
+  // Bài đã đọc, kết quả mới nhất mỗi câu, câu từng đúng và các dòng thi thử
   private state() {
     const read = new Set<string>()
     const latest = new Map<string, boolean>()
@@ -101,7 +102,7 @@ export class CertService {
     return { read, latest, everCorrect, mocks, xp }
   }
 
-  /** Programming XP earned in the certification section (added to the programming level). */
+  // XP lập trình kiếm được ở phần chứng chỉ (cộng vào cấp lập trình)
   xp(): number {
     return this.state().xp
   }
@@ -112,6 +113,7 @@ export class CertService {
     return a
   }
 
+  // Tổng quan trang chứng chỉ: từng mảng, thi thử và bước kế tiếp
   overview(): CertOverview {
     const s = this.state()
     const areas: CertAreaCard[] = CERT_AREAS.map((a) => {
@@ -153,6 +155,7 @@ export class CertService {
     }
   }
 
+  // Bài học của một mảng cùng bài trước và sau
   lesson(areaId: string): CertLessonView {
     const a = this.area(areaId)
     const content = BANK.areas.find((x) => x.id === a.id)
@@ -171,7 +174,7 @@ export class CertService {
     }
   }
 
-  /** Marks a lesson as read (XP once). */
+  // Đánh dấu đã đọc bài (XP một lần)
   markRead(areaId: string, seconds: number): { lesson: CertLessonView; xp: number } {
     const a = this.area(areaId)
     if (this.state().read.has(a.id)) return { lesson: this.lesson(a.id), xp: 0 }
@@ -181,10 +184,7 @@ export class CertService {
     return { lesson: this.lesson(a.id), xp }
   }
 
-  /**
-   * Practice questions for an area (or all areas): questions never answered first, then those answered wrongly
-   * last time, then the rest – each group shuffled.
-   */
+  // Chọn câu luyện: chưa làm trước, rồi câu sai lần trước, rồi phần còn lại (mỗi nhóm xáo trộn)
   practice(areaId: string | null, count: number): CertQuestionView[] {
     if (areaId) this.area(areaId)
     const s = this.state()
@@ -197,13 +197,13 @@ export class CertService {
       .map(questionView)
   }
 
-  /** One question as shown before answering (no key), or null. */
+  // Một câu như hiển thị trước khi trả lời (không có đáp án), hoặc null
   view(id: string): CertQuestionView | null {
     const q = BY_ID.get(id)
     return q ? questionView(q) : null
   }
 
-  /** Checks one practice answer and records it. */
+  // Kiểm tra một đáp án luyện tập và ghi lại
   check(id: string, given: number[]): CertChecked & { xp: number; aiAvailable: boolean } {
     const q = BY_ID.get(id)
     if (!q) throw new UserError('not_found', 'Không tìm thấy câu hỏi này.')
@@ -223,10 +223,7 @@ export class CertService {
     }
   }
 
-  /**
-   * AI tutor for a missed question: why the pick is wrong and the trap behind it. Only for a question already
-   * answered (practice or mock), so it never gives a key away before the learner has tried.
-   */
+  // Gia sư AI cho câu đã trả lời, nên không lộ đáp án trước khi người học thử
   async explain(id: string, given: number[]): Promise<CodeExplanation> {
     const q = BY_ID.get(id)
     if (!q) throw new UserError('not_found', 'Không tìm thấy câu hỏi này.')
@@ -244,7 +241,7 @@ export class CertService {
     return { ...res.data, provider: res.provider }
   }
 
-  /** A 50-question mock exam spread over the areas like the real exam, harder questions mixed in. */
+  // Thi thử 50 câu chia theo mảng như đề thật, trộn thêm câu khó
   startMock(): CertMockView {
     const picked: CertQuestion[] = []
     for (const a of CERT_AREAS) {
@@ -254,7 +251,7 @@ export class CertService {
       )
       picked.push(...pool.slice(0, a.mock))
     }
-    // top up from any area when an area has fewer questions than its share
+    // Mảng thiếu câu thì bù từ các mảng khác
     if (picked.length < CERT_EXAM.questions) {
       const rest = shuffled(
         BANK.questions.filter((q) => !picked.includes(q)),
@@ -269,6 +266,7 @@ export class CertService {
     }
   }
 
+  // Chấm bài thi thử, lưu kết quả và cộng XP
   submitMock(mockId: string, ids: string[], answers: Record<string, number[]>, seconds: number): CertMockResult {
     const qs = [...new Set(ids)].map((id) => BY_ID.get(id)).filter((q): q is CertQuestion => !!q)
     if (!qs.length) throw new UserError('invalid', 'Bài thi không có câu hỏi hợp lệ.')
@@ -308,7 +306,7 @@ export class CertService {
     return this.mockResult(attemptId, xp)
   }
 
-  /** A finished mock exam with its review. */
+  // Bài thi thử đã nộp kèm phần xem lại
   mockResult(attemptId: number, xp?: number): CertMockResult {
     const r = this.k.db.get<Row>(
       'SELECT id, content_ref, details, duration_sec, created_at FROM lesson_attempts WHERE id = ? AND module = ?',
@@ -355,6 +353,7 @@ export class CertService {
     }
   }
 
+  // Ghi một dòng kết quả vào lesson_attempts
   private insert(ref: string, title: string, score: number | null, seconds: number, details: object): number {
     const res = this.k.db.run(
       `INSERT INTO lesson_attempts(module, content_ref, title, score, duration_sec, details, created_at)
@@ -372,7 +371,7 @@ export class CertService {
     return res.lastInsertRowid
   }
 
-  /** The day counts for the streak shared with English (no English XP). */
+  // Ngày này tính vào streak chung với tiếng Anh (không có XP tiếng Anh)
   private logActivity(title: string, ref: string, seconds: number) {
     const now = this.k.now()
     const minutes = Math.max(1, Math.min(180, Math.round(seconds / 60) || 5))

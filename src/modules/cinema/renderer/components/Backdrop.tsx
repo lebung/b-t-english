@@ -1,5 +1,4 @@
-// Original SVG scene illustrations for Cinema Mode – one composition per BACKDROP plus a mood tint.
-// Everything here is drawn from simple shapes; no external images or copyrighted artwork.
+// Tranh nền SVG gốc cho từng cảnh, kèm màu theo tâm trạng
 import { memo, type ReactNode } from 'react'
 import type { Scene } from '@shared/content'
 import { cx } from '@/components/ui'
@@ -10,7 +9,7 @@ export type Mood = Scene['mood']
 const W = 1600
 const H = 900
 
-/** Deterministic pseudo-random numbers so illustrations are stable between renders. */
+// Số giả ngẫu nhiên xác định để tranh ổn định giữa các lần render
 function rng(seed: number) {
   let s = seed >>> 0
   return () => {
@@ -19,7 +18,7 @@ function rng(seed: number) {
   }
 }
 
-/** Blends two #rrggbb colours (t = 0 → a, 1 → b). */
+// Pha hai màu #rrggbb (t = 0 → a, 1 → b)
 function mixHex(a: string, b: string, t: number): string {
   const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16))
   const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16))
@@ -32,11 +31,12 @@ function mixHex(a: string, b: string, t: number): string {
     .join('')}`
 }
 
-/** Flat sky / wall: a single solid colour between the two scene tones (no gradient). */
+// Trời/tường phẳng một màu giữa hai tông cảnh
 function Sky({ top, bottom }: { id: string; top: string; bottom: string }) {
   return <rect width={W} height={H} fill={mixHex(top, bottom, 0.4)} />
 }
 
+// Sao trên bầu trời
 function Stars({ count, seed, maxY = 500 }: { count: number; seed: number; maxY?: number }) {
   const r = rng(seed)
   return (
@@ -48,6 +48,7 @@ function Stars({ count, seed, maxY = 500 }: { count: number; seed: number; maxY?
   )
 }
 
+// Đường chân trời thành phố
 function Skyline({
   seed,
   base,
@@ -93,6 +94,7 @@ function Skyline({
   return <g>{out}</g>
 }
 
+// Mưa
 function Rain({ seed, count = 140, color = '#cbd5e1' }: { seed: number; count?: number; color?: string }) {
   const r = rng(seed)
   return (
@@ -106,6 +108,7 @@ function Rain({ seed, count = 140, color = '#cbd5e1' }: { seed: number; count?: 
   )
 }
 
+// Đĩa sáng phẳng mờ thay cho quầng sáng tròn
 function Glow({
   cx,
   cy,
@@ -121,11 +124,11 @@ function Glow({
   opacity?: number
   id: string
 }) {
-  // Flat translucent light disc instead of a radial glow.
   void id
   return <circle cx={cx} cy={cy} r={r * 0.55} fill={color} opacity={opacity * 0.45} />
 }
 
+// Cây cảnh
 function Plant({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
@@ -145,6 +148,7 @@ function Plant({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   )
 }
 
+// Hình người đơn giản
 function Person({ x, y, color, s = 1 }: { x: number; y: number; color: string; s?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} opacity="0.85">
@@ -154,6 +158,7 @@ function Person({ x, y, color, s = 1 }: { x: number; y: number; color: string; s
   )
 }
 
+// Bố cục tranh nền theo từng BACKDROP
 const SCENES: Record<BackdropId, () => ReactNode> = {
   'city-night': () => (
     <>
@@ -718,7 +723,7 @@ const SCENES: Record<BackdropId, () => ReactNode> = {
   ),
 }
 
-/** Flat colour wash per mood (no gradient). */
+// Màu phủ phẳng theo tâm trạng
 const MOOD_TINT: Record<Mood, string> = {
   calm: 'rgb(30 64 120 / 0.14)',
   tense: 'rgb(90 20 25 / 0.30)',
@@ -744,7 +749,7 @@ const KEYFRAMES = `
 .lq-backdrop.lq-still * { animation: none !important }
 `
 
-/** Full-bleed flat scene illustration with a mood tint. `still` disables the ambient animation. */
+// Tranh nền toàn cảnh; `still` tắt hoạt ảnh
 export const Backdrop = memo(function Backdrop({
   backdrop,
   mood,

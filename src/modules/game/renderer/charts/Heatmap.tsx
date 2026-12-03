@@ -1,4 +1,4 @@
-// Calendar heatmap: one column per week (Monday first), five intensity levels relative to the daily goal.
+// Bản đồ nhiệt lịch: mỗi cột một tuần, 5 mức theo mục tiêu ngày
 import { useState } from 'react'
 import { ChartTooltip, useChartIds, useElementWidth } from './common'
 import { monthStarts, type HeatCell } from './heatmapData'
@@ -7,14 +7,13 @@ export interface HeatmapProps {
   cols: HeatCell[][]
   title: string
   description: string
-  /** Seven short weekday names, Monday first. */
   weekdayLabels: string[]
   monthLabel: (date: string) => string
   tooltip: (cell: HeatCell) => { title: string; body: string }
   legend: { less: string; more: string }
 }
 
-/** Fill for each intensity level – mixes the accent into the empty-cell colour. */
+// Màu từng mức, trộn màu nhấn vào màu ô trống
 export const HEAT_FILLS = [
   'var(--surface-3)',
   'color-mix(in oklab, var(--accent) 30%, var(--surface-3))',
@@ -26,6 +25,7 @@ export const HEAT_FILLS = [
 const LEFT = 30
 const TOP = 18
 
+// Bản đồ nhiệt theo tuần
 export function Heatmap({ cols, title, description, weekdayLabels, monthLabel, tooltip, legend }: HeatmapProps) {
   const { ref, width } = useElementWidth<HTMLDivElement>()
   const { titleId, descId } = useChartIds()

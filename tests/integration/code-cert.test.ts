@@ -1,6 +1,4 @@
-// Phase 6 (programming): Java certification prep (1Z0-830) – lessons per topic area, practice with instant feedback,
-// timed 50-question mock exams whose keys stay in main until handed in, and programming XP for all of it.
-// Set LQ_TEST_JAVA_CERT=1 (with a JDK 21+) to also compile and run every code question against its answer key.
+// Luyện chứng chỉ Java (1Z0-830): bài học, câu luyện, đề thi thử giữ đáp án ở main, XP lập trình
 import { execFile, spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -24,6 +22,7 @@ import { makeApp } from '../helpers/kernel'
 
 const BANK = bank as unknown as CertBank
 const KEY = new Map(BANK.questions.map((q) => [q.id, q]))
+// Chỉ số đáp án sai đầu tiên của một câu
 const wrongOf = (id: string) => {
   const q = KEY.get(id)!
   return [q.options.findIndex((_, i) => !q.answers.includes(i))]
@@ -57,7 +56,6 @@ describe('programming mode – Java certification prep', () => {
     expect(r2.xp).toBe(0)
     expect((await call<TrackProgress>('code:progress')).xp).toBe(before.xp + CERT_XP.lesson)
     expect(kernel.db.value("SELECT COUNT(*) FROM activity_log WHERE module = 'code' AND action = 'code_cert'")).toBe(1)
-    // English XP is untouched
     expect(kernel.db.value("SELECT COALESCE(SUM(xp), 0) FROM activity_log WHERE module <> 'code'")).toBe(0)
     const o = await call<CertOverview>('code:certOverview')
     expect(o.areas.find((a) => a.id === 'streams')?.lessonRead).toBe(true)
@@ -73,7 +71,7 @@ describe('programming mode – Java certification prep', () => {
     const { call } = await makeApp({ mockAi: true })
     const q = BANK.questions.find((x) => x.area === 'flow')!
     const given = wrongOf(q.id)
-    // asking before answering would give the key away
+    // Hỏi giải thích trước khi trả lời sẽ lộ đáp án
     await expect(call('code:certExplain', { id: q.id, given })).rejects.toThrow(/invalid/)
     const checked = await call<{ correct: boolean; aiAvailable: boolean }>('code:certCheck', { id: q.id, given })
     expect(checked).toMatchObject({ correct: false, aiAvailable: true })
@@ -113,7 +111,7 @@ describe('programming mode – Java certification prep', () => {
     const wrong = await call<CertChecked & { xp: number }>('code:certCheck', { id: b!.id, given: wrongOf(b!.id) })
     expect(wrong).toMatchObject({ correct: false, xp: 0, answers: KEY.get(b!.id)!.answers })
 
-    // the whole area: everything never answered comes first, then the missed one, the right one last
+    // Cả mảng: câu chưa trả lời đứng trước, rồi câu sai, câu đúng sau cùng
     const next = await call<CertQuestionView[]>('code:certPractice', { area, count: 50 })
     expect(next).toHaveLength(total)
     expect(next.at(-1)?.id).toBe(a!.id)
@@ -153,7 +151,6 @@ describe('programming mode – Java certification prep', () => {
     const o = await call<CertOverview>('code:certOverview')
     expect(o.areas.find((a) => a.id === 'collections')).toMatchObject({ answered: 1, correct: 1 })
 
-    // the next question skips the one just answered right
     const next = (await cb('ocp:n:collections', { chatId: '1', args: '' })) as TelegramReply
     expect(next.buttons![0]![0]!.data).not.toContain(`:${id}:`)
     const bad = (await cb('ocp:a:no-such-question:0:all', { chatId: '1', args: '' })) as TelegramReply
@@ -177,7 +174,6 @@ describe('programming mode – Java certification prep', () => {
     const text = JSON.stringify(m)
     expect(text).not.toMatch(/"answers"|"explanation"|compileError|"exception"/)
 
-    // answer 40 right and 10 wrong: 80% passes
     const ids = m.questions.map((q) => q.id)
     const answers = Object.fromEntries(ids.map((id, i) => [id, i < 40 ? KEY.get(id)!.answers : wrongOf(id)]))
     const before = (await call<TrackProgress>('code:progress')).xp
@@ -189,7 +185,6 @@ describe('programming mode – Java certification prep', () => {
     expect(res.review.every((r) => r.explanation.length > 0)).toBe(true)
     expect((await call<TrackProgress>('code:progress')).xp).toBe(before + res.xp)
 
-    // handed in twice: rejected; the stored result reads back the same
     await expect(call('code:certSubmitMock', { mockId: m.mockId, ids, answers, seconds: 3600 })).rejects.toThrow(
       /invalid/,
     )
@@ -220,7 +215,7 @@ describe('programming mode – Java certification prep', () => {
   it.skipIf(!JDK21)(
     'every code question compiles and runs to exactly the outcome its key says (JDK 21)',
     async () => {
-      // async, so the test worker stays responsive during the minutes the JDK runs take
+      // Bất đồng bộ để worker test vẫn phản hồi trong những phút JDK chạy
       const script = path.join(__dirname, '../../scripts/verify-java-cert.cjs')
       const r = await new Promise<{ code: number; out: string }>((resolve) => {
         execFile(process.execPath, [script], { encoding: 'utf8', maxBuffer: 1 << 26 }, (err, stdout, stderr) =>

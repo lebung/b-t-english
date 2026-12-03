@@ -1,5 +1,4 @@
-// Renderer side of the vocabulary module: routes and navigation entries. Renderer-only: all data comes
-// from the kernel 'vocab:*' channels.
+// Manifest renderer của module vocabulary: route và điều hướng; dữ liệu qua kênh 'vocab:*'
 import { Library } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'

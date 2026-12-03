@@ -14,6 +14,7 @@ import {
 } from '../../web/src/lib/stats'
 import { applyRows, emptyCache, type Activity, type SyncRow } from '../../web/src/lib/sync'
 
+// Hoạt động mẫu trong ngày
 const act = (date: string, action: string, minutes: number, xp = 0): Activity => ({
   module: 'vocabulary',
   action,
@@ -26,7 +27,7 @@ const act = (date: string, action: string, minutes: number, xp = 0): Activity =>
   created_at: `${date}T10:00:00.000Z`,
 })
 
-const TODAY = '2026-11-05' // Thursday
+const TODAY = '2026-11-05'
 const ACTS: Activity[] = [
   act(TODAY, 'review_done', 0.5, 1),
   act(TODAY, 'review_done', 0.2, 1),
@@ -98,7 +99,7 @@ describe('web stats – aggregation', () => {
 
 describe('web stats – overview from synced rows', () => {
   it('computes streak, level, today minutes, lessons and profile goal', () => {
-    const now = new Date(2026, 10, 5, 12, 0, 0) // local noon, 5 Nov 2026
+    const now = new Date(2026, 10, 5, 12, 0, 0)
     const today = localDateKey(now)
     const rows: SyncRow[] = []
     let seq = 0

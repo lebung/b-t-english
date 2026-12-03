@@ -1,4 +1,4 @@
-// Listening track page: player plus the three practice stages (gist → dictation → shadow & review).
+// Trang track: trình phát và ba stage luyện (gist → dictation → shadow)
 import { ArrowLeft, Check, Clock, Ear, History, Mic, PenLine, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -28,6 +28,7 @@ import { useTrackPlayer } from '../lib/usePlayer'
 
 type Stage = 'gist' | 'dictation' | 'shadow'
 
+// Trang một track
 export default function PlayerPage() {
   const L = useL()
   const { id = '' } = useParams()
@@ -72,6 +73,7 @@ export default function PlayerPage() {
   )
 }
 
+// Trình phát và ba stage luyện
 function TrackView({ detail, onSaved }: { detail: TrackDetail; onSaved: () => void }) {
   const L = useL()
   const tx = useTx()

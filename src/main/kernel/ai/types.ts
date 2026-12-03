@@ -1,5 +1,4 @@
-// AI provider abstraction. Providers only know how to talk to one vendor; prompts, validation and
-// learner context live in the gateway so switching vendor never changes module code.
+// Trừu tượng hoá provider AI; prompt và ngữ cảnh nằm ở gateway
 import type { ModelInfo, ProviderId } from '@shared/types'
 
 export const AI_ERROR_CODES = [
@@ -18,6 +17,7 @@ export const AI_ERROR_CODES = [
 ] as const
 export type AiErrorCode = (typeof AI_ERROR_CODES)[number]
 
+// Thông điệp tiếng Việt cho người học theo từng mã lỗi
 const MESSAGES_VI: Record<AiErrorCode, string> = {
   no_key: 'Chưa có API key. Vào Cài đặt AI để thêm key Gemini hoặc OpenAI.',
   invalid_key: 'API key không hợp lệ hoặc đã bị thu hồi. Kiểm tra lại key trong Cài đặt AI.',
@@ -33,6 +33,7 @@ const MESSAGES_VI: Record<AiErrorCode, string> = {
   cancelled: 'Đã hủy yêu cầu.',
 }
 
+// Lỗi AI mang mã ổn định; userMessage là câu tiếng Việt hiển thị cho người học
 export class AiError extends Error {
   constructor(
     readonly code: AiErrorCode,
@@ -54,15 +55,17 @@ export interface ChatMessage {
   content: string
 }
 
+// Yêu cầu sinh văn bản/JSON gửi tới provider
 export interface GenerateRequest {
   system: string
   messages: ChatMessage[]
+  /** Bật chế độ trả JSON của vendor. */
   json?: boolean
   temperature?: number
   maxOutputTokens?: number
-  /** Optional inline audio for multimodal models (WAV/MP3 bytes). */
+  /** Âm thanh đính kèm cho model đa phương thức (WAV/MP3). */
   audio?: { data: Uint8Array; mimeType: string }
-  /** Optional inline image (JPEG/PNG/WebP) attached to the last user message – vision input. */
+  /** Ảnh đính kèm (JPEG/PNG/WebP) vào tin nhắn cuối: đầu vào thị giác. */
   image?: { data: Uint8Array; mimeType: string }
   signal?: AbortSignal
 }
@@ -76,7 +79,7 @@ export interface GenerateResult {
 export interface TranscribeRequest {
   audio: Uint8Array
   mimeType: string
-  /** Text the learner was expected to say – improves recognition of learner speech. */
+  /** Câu người học định nói, giúp nhận dạng giọng chính xác hơn. */
   hint?: string
   signal?: AbortSignal
 }
@@ -95,9 +98,9 @@ export interface SynthesizeResult {
 
 export interface ImageRequest {
   prompt: string
-  /** Image-capable model id, e.g. gemini-2.5-flash-image. */
+  /** Id model ảnh, vd gemini-2.5-flash-image. */
   model: string
-  /** Optional source image to edit or redraw. */
+  /** Ảnh nguồn tuỳ chọn để sửa hoặc vẽ lại. */
   image?: { data: Uint8Array; mimeType: string }
   signal?: AbortSignal
 }
@@ -105,7 +108,7 @@ export interface ImageRequest {
 export interface ImageResult {
   image: Uint8Array
   mimeType: string
-  /** Text the model returned next to the image (may be empty). */
+  /** Văn bản model trả kèm ảnh (có thể rỗng). */
   text: string
 }
 
@@ -116,6 +119,7 @@ export interface ProviderCapabilities {
   audioInput: boolean
 }
 
+// Giao diện provider: chỉ biết nói chuyện với đúng một nhà cung cấp
 export interface AiProvider {
   readonly id: ProviderId
   readonly model: string

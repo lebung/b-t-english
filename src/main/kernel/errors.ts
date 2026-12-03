@@ -1,8 +1,6 @@
-// Errors that carry a stable code and a learner-facing (Vietnamese) message. Kernel services throw these for
-// problems caused by input or state (not found, already done, invalid file…); the IPC router passes them to
-// the renderer as-is instead of turning them into a logged 'internal' error.
+// Lỗi có mã ổn định và thông điệp tiếng Việt cho người học
 
-/** Error with a user-facing message (Vietnamese-first) and a stable code. */
+// Lỗi do đầu vào hoặc trạng thái; router IPC chuyển nguyên cho renderer, không log 'internal'
 export class UserError extends Error {
   constructor(
     readonly code: string,
@@ -14,7 +12,7 @@ export class UserError extends Error {
   }
 }
 
-/** Removes keys whose value is `undefined` (a renderer may send `{ field: undefined }` for "unchanged"). */
+// Bỏ khoá có giá trị undefined (renderer gửi { field: undefined } nghĩa là không đổi)
 export function definedOnly<T extends object>(patch: T): Partial<T> {
   return Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)) as Partial<T>
 }

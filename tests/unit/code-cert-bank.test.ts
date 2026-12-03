@@ -1,5 +1,4 @@
-// The Java certification bank (1Z0-830): every topic area has a Vietnamese lesson and enough well-formed questions
-// for its share of a mock exam; keys point at real options; explanations are in Vietnamese.
+// Ngân hàng chứng chỉ Java (1Z0-830): mỗi mảng có bài học tiếng Việt và đủ câu hỏi đúng dạng, khoá trỏ đúng đáp án
 import { describe, expect, it } from 'vitest'
 import bank from '../../src/modules/code/content/java-cert.json'
 import { CERT_AREAS, CERT_EXAM, type CertBank } from '../../src/modules/code/shared/cert'

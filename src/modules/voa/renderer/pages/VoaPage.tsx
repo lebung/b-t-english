@@ -1,4 +1,4 @@
-// VOA Let's Learn English: Level 1 (A1, 52 lessons) and Level 2 (A2, 29 lessons) – short sitcom-style video lessons.
+// VOA Let's Learn English: Level 1 (A1) và Level 2 (A2)
 import { CheckCircle2, Clapperboard, ExternalLink, Play } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -17,6 +17,7 @@ import {
 import { useL } from '@/i18n'
 import { api, useApi } from '@/lib/api'
 
+// Danh sách bài theo Level 1 và Level 2
 export default function VoaPage() {
   const L = useL()
   const navigate = useNavigate()

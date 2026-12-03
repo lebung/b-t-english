@@ -1,27 +1,27 @@
-// Spaced repetition scheduler. A thin adapter over ts-fsrs (MIT, open-spaced-repetition) that keeps
-// the plain-data CardMemory shape stored in SQLite and the API the rest of the app already uses.
+// Lập lịch lặp lại ngắt quãng, bọc mỏng ts-fsrs
 import { createEmptyCard, default_w, fsrs, generatorParameters, State, type Card, type FSRS, type Grade } from 'ts-fsrs'
 
-export type Rating = 1 | 2 | 3 | 4 // Again, Hard, Good, Easy
+export type Rating = 1 | 2 | 3 | 4
 export type CardState = 'new' | 'learning' | 'review' | 'relearning'
 
+/** Giữ nguyên kiểu thẻ lưu trong SQLite: stability = số ngày để khả năng nhớ tụt còn 90%, difficulty 1..10. */
 export interface CardMemory {
   state: CardState
-  stability: number // days until retrievability falls to 90 %
-  difficulty: number // 1 (easy) .. 10 (hard)
+  stability: number
+  difficulty: number
   reps: number
   lapses: number
-  lastReviewAt: string | null // ISO timestamp
-  dueAt: string // ISO timestamp
+  lastReviewAt: string | null
+  dueAt: string
   scheduledDays: number
-  /** Position inside the short (re)learning steps; 0 once graduated. */
+  /** Vị trí trong các bước học ngắn; 0 khi đã tốt nghiệp sang khoảng ngày. */
   learningSteps?: number
 }
 
+/** requestRetention = xác suất nhớ mong muốn; maximumInterval tính bằng ngày. */
 export interface SchedulerOptions {
-  requestRetention?: number // desired probability of recall at review time
-  maximumInterval?: number // days
-  /** Short learning steps before a new card graduates to day intervals. */
+  requestRetention?: number
+  maximumInterval?: number
   learningSteps?: `${number}m`[]
   relearningSteps?: `${number}m`[]
 }
@@ -40,6 +40,7 @@ const STATE_FROM_LIB: Record<State, CardState> = {
   [State.Relearning]: 'relearning',
 }
 
+// Chuyển thẻ của app sang thẻ ts-fsrs
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
 function toLib(card: CardMemory): Card {
@@ -56,6 +57,7 @@ function toLib(card: CardMemory): Card {
   }
 }
 
+// Chuyển thẻ ts-fsrs về dạng thuần dữ liệu để lưu
 function fromLib(card: Card): CardMemory {
   return {
     state: STATE_FROM_LIB[card.state],
@@ -70,29 +72,32 @@ function fromLib(card: Card): CardMemory {
   }
 }
 
+// Tạo thẻ mới tinh
 export function newCard(now: Date): CardMemory {
   return fromLib(createEmptyCard(now))
 }
 
-// FSRS-6 forgetting curve: R(t, S) = (1 + factor * t / S) ^ -w20, with factor chosen so R(S, S) = 0.9.
+// Đường cong quên FSRS-6: R = (1 + factor*t/S)^-w20, factor chọn để R(S,S) = 0.9
 const DECAY = -(default_w[20] ?? 0.1542)
 const FACTOR = Math.pow(0.9, 1 / DECAY) - 1
 
-/** Probability of recall after `elapsedDays` for a memory of the given stability. */
+// Xác suất nhớ sau elapsedDays ngày với độ ổn định cho trước
 export function retrievability(elapsedDays: number, stability: number): number {
   if (stability <= 0) return 0
   return Math.pow(1 + (FACTOR * Math.max(0, elapsedDays)) / stability, DECAY)
 }
 
+// Bộ lập lịch FSRS, bọc ts-fsrs
 export class FsrsScheduler {
   private readonly engine: FSRS
 
   constructor(opts: SchedulerOptions = {}) {
+    // enable_fuzz tắt để khoảng ôn tất định, dễ giải thích và dễ kiểm thử
     this.engine = fsrs(
       generatorParameters({
         request_retention: clamp(opts.requestRetention ?? 0.9, 0.7, 0.99),
         maximum_interval: opts.maximumInterval ?? 36500,
-        enable_fuzz: false, // deterministic intervals: easier to explain to the learner and to test
+        enable_fuzz: false,
         enable_short_term: true,
         learning_steps: opts.learningSteps ?? ['1m', '10m'],
         relearning_steps: opts.relearningSteps ?? ['10m'],
@@ -100,21 +105,19 @@ export class FsrsScheduler {
     )
   }
 
-  /**
-   * The review time, never earlier than the last review: when the system clock moved back (manual change,
-   * dead CMOS battery, synced data from a PC with a wrong clock) ts-fsrs rejects the negative interval.
-   */
+  // Giờ ôn không sớm hơn lần ôn trước: đồng hồ hệ thống lùi thì ts-fsrs từ chối khoảng âm
   private reviewTime(card: CardMemory, now: Date): Date {
     const last = card.lastReviewAt ? Date.parse(card.lastReviewAt) : Number.NaN
     if (Number.isNaN(now.getTime())) return Number.isNaN(last) ? new Date() : new Date(last)
     return !Number.isNaN(last) && now.getTime() < last ? new Date(last) : now
   }
 
+  // Ôn thẻ với mức đánh giá, trả về thẻ mới
   review(card: CardMemory, rating: Rating, now: Date): CardMemory {
     return fromLib(this.engine.next(toLib(card), this.reviewTime(card, now), rating as Grade).card)
   }
 
-  /** Preview the next due interval for each rating – shown on flashcard buttons. */
+  // Xem trước hạn ôn kế tiếp cho từng mức (hiện trên nút flashcard)
   preview(card: CardMemory, now: Date): Record<Rating, { dueAt: string; label: string }> {
     const out = {} as Record<Rating, { dueAt: string; label: string }>
     const at = this.reviewTime(card, now)
@@ -126,7 +129,7 @@ export class FsrsScheduler {
     return out
   }
 
-  /** Current probability of recall – used for "memory strength" display. */
+  // Xác suất nhớ hiện tại, dùng hiển thị "độ bền trí nhớ"
   currentRetrievability(card: CardMemory, now: Date): number {
     if (!card.lastReviewAt || card.stability <= 0 || card.state === 'new') return 0
     const days = (now.getTime() - new Date(card.lastReviewAt).getTime()) / DAY_MS
@@ -134,6 +137,7 @@ export class FsrsScheduler {
   }
 }
 
+// Định dạng khoảng thời gian ngắn gọn: 5m, 3h, 2d, 4mo, 1.2y
 export function formatInterval(ms: number): string {
   const min = Math.round(ms / 60_000)
   if (min < 60) return `${Math.max(1, min)}m`

@@ -1,5 +1,4 @@
-// AI Gateway: the only way modules reach an AI vendor. Chooses the provider, injects learner context
-// and CEFR constraints, validates JSON output with zod (one repair round), and maps errors.
+// Cổng AI: chọn nhà cung cấp, chèn ngữ cảnh, kiểm tra JSON bằng zod, ánh xạ lỗi
 import type { Cefr } from '@shared/content'
 import type {
   AiConfigView,
@@ -21,6 +20,7 @@ import { OPENAI_DEFAULT_MODEL, OpenAIProvider } from './openai'
 import type { LearnerSummary, PromptContext, PromptSpec } from './prompt'
 import { AiError, type AiProvider, type ImageResult, type SynthesizeResult } from './types'
 
+// Hàng cấu hình AI trong bảng ai_settings (luôn là id = 1)
 interface AiSettingsRow {
   default_provider: UserProviderId | null
   gemini_model: string
@@ -33,8 +33,9 @@ interface AiSettingsRow {
 export interface AiGatewayDeps {
   db: AppDatabase
   keys: KeyStore
-  /** True only for E2E runs (LQ_E2E=1): all calls are answered by deterministic mocks. */
+  /** Chỉ bật khi chạy E2E (LQ_E2E=1): mọi lệnh gọi được trả lời bằng mock xác định. */
   mock: boolean
+  /** Hàm lấy tóm tắt người học để chèn vào prompt. */
   learner: () => LearnerSummary
   log?: (level: 'info' | 'warn' | 'error', msg: string) => void
   fetchImpl?: typeof fetch
@@ -43,7 +44,7 @@ export interface AiGatewayDeps {
 export interface RunOptions {
   provider?: UserProviderId
   signal?: AbortSignal
-  /** Overrides the CEFR level used for constraints (e.g. content generated for a chosen level). */
+  /** Ép trình độ CEFR dùng cho ràng buộc (vd nội dung sinh theo level đã chọn). */
   level?: Cefr
 }
 
@@ -53,10 +54,11 @@ export interface RunResult<O> {
   model: string
 }
 
+// Cổng AI duy nhất: module chỉ gọi vendor qua đây, không bao giờ gọi trực tiếp
 export class AiGateway {
   constructor(private readonly deps: AiGatewayDeps) {}
 
-  // ---------- configuration ----------
+  // Đọc cấu hình AI; chưa có thì tạo hàng mặc định
   private settings(): AiSettingsRow {
     const row = this.deps.db.get<AiSettingsRow>('SELECT * FROM ai_settings WHERE id = 1')
     if (row) return row
@@ -68,6 +70,7 @@ export class AiGateway {
     return this.settings()
   }
 
+  // Cấu hình trả về renderer: chỉ có gợi ý khoá (hint), không bao giờ có khoá thật
   getConfig(): AiConfigView {
     const s = this.settings()
     const providers = {} as AiConfigView['providers']
@@ -90,6 +93,7 @@ export class AiGateway {
     }
   }
 
+  // Cập nhật từng phần cấu hình; giá trị rỗng giữ nguyên giá trị cũ
   updateConfig(patch: {
     defaultProvider?: UserProviderId | null
     geminiModel?: string
@@ -123,6 +127,7 @@ export class AiGateway {
     return this.getConfig()
   }
 
+  // Lưu khoá API; nếu chưa có nhà cung cấp mặc định thì chọn luôn nhà này
   setKey(provider: UserProviderId, key: string): { persisted: boolean } {
     const res = this.deps.keys.set(provider, key)
     const s = this.settings()
@@ -131,6 +136,7 @@ export class AiGateway {
     return res
   }
 
+  // Xoá khoá; nếu là nhà mặc định thì chuyển sang nhà khác đang có khoá
   removeKey(provider: UserProviderId): void {
     this.deps.keys.remove(provider)
     const s = this.settings()
@@ -141,7 +147,7 @@ export class AiGateway {
     this.deps.log?.('info', `API key removed for ${provider}`)
   }
 
-  /** Provider that will answer requests right now, or null when no key is configured. */
+  /** Nhà cung cấp sẽ trả lời ngay lúc này, hoặc null khi chưa có khoá nào. */
   activeProviderId(): ProviderId | null {
     if (this.deps.mock) return 'mock'
     const s = this.settings()
@@ -153,6 +159,7 @@ export class AiGateway {
     return this.activeProviderId() !== null
   }
 
+  // Tạo provider theo nhà được chọn hoặc nhà đang dùng; thiếu khoá thì no_key
   provider(id?: UserProviderId): AiProvider {
     if (this.deps.mock) return new MockProvider()
     const chosen = id ?? this.activeProviderId()
@@ -165,6 +172,7 @@ export class AiGateway {
       : new OpenAIProvider(key, s.openai_model, this.deps.fetchImpl)
   }
 
+  // Gọi thử một câu ngắn để kiểm tra khoá, model và độ trễ; không ném lỗi
   async testConnection(provider: UserProviderId): Promise<ConnectionTestResult> {
     const started = Date.now()
     let model = ''
@@ -188,7 +196,7 @@ export class AiGateway {
     return this.provider(provider).listModels()
   }
 
-  // ---------- prompts ----------
+  // Dựng ngữ cảnh prompt: trình độ hiệu lực, ngôn ngữ giải thích, hồ sơ người học
   context(level?: Cefr, skill?: string): PromptContext {
     const learner = this.deps.learner()
     const s = this.settings()
@@ -207,8 +215,10 @@ export class AiGateway {
     }
   }
 
+  // Chạy một prompt: mock khi E2E, văn bản thẳng, hoặc JSON kiểm bằng zod
   async run<I, O>(spec: PromptSpec<I, O>, input: I, opts: RunOptions = {}): Promise<RunResult<O>> {
     const ctx = this.context(opts.level, spec.skill)
+    // Chế độ E2E: trả dữ liệu mock của prompt, không gọi mạng
     if (this.deps.mock) {
       return { data: spec.mock(input, ctx) as O, provider: 'mock', model: 'mock-1' }
     }
@@ -225,6 +235,7 @@ export class AiGateway {
         })
         return { data: res.text.trim() as O, provider: provider.id, model: provider.model }
       }
+      // JSON không hợp lệ: tối đa 2 lượt, lượt sau gửi lại lỗi để AI tự sửa
       let messages = built.messages
       for (let attempt = 0; attempt < 2; attempt++) {
         const res = await provider.generate({
@@ -257,6 +268,7 @@ export class AiGateway {
               .join('; ')
           }
         } catch {
+          // JSON hỏng cú pháp cũng tính là vấn đề để thử lại
           problem = 'The answer was not valid JSON.'
         }
         this.deps.log?.(
@@ -280,7 +292,7 @@ export class AiGateway {
     }
   }
 
-  // ---------- audio ----------
+  // Nhà cung cấp chuyển giọng nói: theo cài đặt, 'auto' ưu tiên OpenAI rồi Gemini
   sttProviderId(): UserProviderId | 'mock' | null {
     if (this.deps.mock) return 'mock'
     const s = this.settings()
@@ -290,6 +302,7 @@ export class AiGateway {
     return null
   }
 
+  // Chuyển giọng nói thành chữ; hint là câu người học định nói để gỡ chỗ khó nghe
   async transcribe(
     audio: Uint8Array,
     mimeType: string,
@@ -305,8 +318,7 @@ export class AiGateway {
     }
   }
 
-  // ---------- images ----------
-  /** Image generation (Gemini image models only). Mock mode returns a 1×1 PNG. */
+  // Tạo ảnh (chỉ model ảnh của Gemini); chế độ mock trả PNG 1×1
   async generateImage(
     prompt: string,
     model: string,
@@ -328,6 +340,7 @@ export class AiGateway {
     }
   }
 
+  // Đọc văn bản thành giọng nói bằng engine đã chọn
   async synthesize(engine: UserProviderId, text: string, voice?: string, speed?: number): Promise<SynthesizeResult> {
     const p = this.deps.mock ? new MockProvider() : this.provider(engine)
     try {
@@ -338,7 +351,7 @@ export class AiGateway {
   }
 }
 
-/** 1×1 transparent PNG used by mock image generation. */
+// PNG 1×1 trong suốt dùng cho tạo ảnh ở chế độ mock
 const MOCK_PNG = new Uint8Array(
   Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
@@ -346,6 +359,7 @@ const MOCK_PNG = new Uint8Array(
   ),
 )
 
+// Bọc mọi lỗi lạ thành AiError để tầng trên chỉ xử lý một kiểu lỗi
 export function toAiError(err: unknown): AiError {
   if (err instanceof AiError) return err
   return new AiError('bad_response', err instanceof Error ? err.message : String(err))

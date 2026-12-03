@@ -19,6 +19,7 @@ interface Call {
   body: unknown
 }
 
+// fetch giả ghi lại lệnh gọi và trả phản hồi do handler quyết định
 function fakeFetch(handler: (c: Call) => Response | Promise<Response>) {
   const calls: Call[] = []
   const impl = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -34,6 +35,7 @@ function fakeFetch(handler: (c: Call) => Response | Promise<Response>) {
   return { impl, calls }
 }
 
+// Response JSON và nội dung phản hồi token mẫu
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 
@@ -44,6 +46,7 @@ const tokenBody = (access: string, expiresIn = 3600) => ({
   user: { id: 'user-1', email: 'learner@example.com' },
 })
 
+// Kho lưu trữ có sẵn cấu hình và phiên hết hạn vào lúc cho trước
 function signedInStorage(expiresAt: number): KV {
   return memoryKV({
     [STORAGE_KEYS.config]: JSON.stringify({ url: URL_, anonKey: KEY }),
@@ -70,7 +73,7 @@ describe('web supabase config', () => {
     const client = new SupabaseClient({ storage, defaults: { url: 'https://built-in.supabase.co', anonKey: KEY } })
     expect(client.config()?.url).toBe(URL_)
     expect(client.hasBuiltInConfig()).toBe(true)
-    client.configure(URL_, KEY) // same server: session kept
+    client.configure(URL_, KEY)
     expect(client.session()).not.toBeNull()
     client.configure('https://other.supabase.co', KEY)
     expect(client.session()).toBeNull()
@@ -149,7 +152,7 @@ describe('web supabase auth', () => {
     const refreshes = calls.filter((c) => c.url.includes('refresh_token'))
     expect(refreshes).toHaveLength(1)
     expect(refreshes[0]?.body).toEqual({ refresh_token: 'refresh-old' })
-    expect(await client.accessToken()).toBe('renewed') // now valid: no further call
+    expect(await client.accessToken()).toBe('renewed')
     expect(calls).toHaveLength(1)
   })
 

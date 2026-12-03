@@ -4,7 +4,7 @@ interface State {
   error: Error | null
 }
 
-/** Keeps a crashing page from taking down the whole app; offers a reload. */
+// Chặn trang lỗi làm sập cả app, cho nút tải lại
 export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
   override state: State = { error: null }
 
@@ -16,6 +16,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     console.error('UI error', error, info.componentStack)
   }
 
+  // Hiện màn lỗi kèm nút tải lại khi con crash
   override render() {
     if (!this.state.error) return this.props.children
     return (

@@ -1,15 +1,15 @@
-// IPC contract for the listening module. Channel names must start with 'listening:'.
+// Hợp đồng IPC của module listening ('listening:*')
 import { z } from 'zod'
 import { AccentSchema, CefrSchema, type Cefr, type ListeningTrack } from '@shared/content'
 import { channel, clampedNumber, type ChannelDef } from '@shared/ipc'
 import type { Reward, SkillLevel } from '@shared/types'
 
-// ---------- output types (shared by main and renderer) ----------
 export const LISTENING_MODES = ['gist', 'dictation', 'gap', 'shadow'] as const
 export type ListeningMode = (typeof LISTENING_MODES)[number]
 
 export type TrackSource = 'builtin' | 'ai'
 
+// Tóm tắt một track trong thư viện
 export interface TrackSummary {
   id: string
   title: string
@@ -19,7 +19,7 @@ export interface TrackSummary {
   kind: ListeningTrack['kind']
   lineCount: number
   wordCount: number
-  /** Rough audio length at normal speed (TTS ≈ 150 wpm plus line gaps). */
+  // Độ dài audio ước lượng ở tốc độ thường (TTS ≈ 150 từ/phút cộng khoảng nghỉ)
   estSeconds: number
   source: TrackSource
   provider: string | null
@@ -31,6 +31,7 @@ export interface TrackSummary {
   createdAt: string | null
 }
 
+// Một lần làm bài
 export interface ListeningAttempt {
   id: number
   trackId: string
@@ -42,64 +43,65 @@ export interface ListeningAttempt {
   createdAt: string
 }
 
+// Chi tiết một track
 export interface TrackDetail {
   track: ListeningTrack
   summary: TrackSummary
   history: ListeningAttempt[]
-  /** Deterministic gap-fill version of every line (same order as track.lines). */
+  // Bản điền chỗ trống cố định của mỗi dòng (cùng thứ tự track.lines)
   gaps: GapLine[]
 }
 
+// Kết quả nộp một stage
 export interface ListeningSubmitResult {
   attempt: ListeningAttempt
   reward: Reward
   skill: SkillLevel
-  /** Minutes credited to the activity log. */
+  // Số phút ghi vào nhật ký hoạt động
   minutes: number
 }
 
-// ---------- dictation / gap-fill checking ----------
-
 export type DiffStatus = 'ok' | 'typo' | 'missing' | 'wrong' | 'extra'
 
+// Một token của diff dictation
 export interface DiffToken {
   status: DiffStatus
-  /** Expected word (normalised); null for an extra typed word. */
+  // Từ mong đợi (đã chuẩn hoá); null nếu là từ gõ thừa
   expected: string | null
-  /** What the learner typed for this slot; null for a missing word. */
+  // Thứ người học gõ ở vị trí này; null nếu thiếu từ
   typed: string | null
 }
 
+// Kết quả chấm một dòng dictation
 export interface DictationCheck {
-  /** True when every expected word is present (typos allowed) and nothing extra was typed. */
+  // Đúng khi có đủ từ mong đợi (cho phép lỗi chính tả) và không gõ thừa
   accepted: boolean
-  /** True when the answer matches exactly after normalisation. */
+  // Đúng khi khớp hoàn toàn sau chuẩn hoá
   perfect: boolean
-  /** Share of expected words typed correctly (typos count as correct), 0..1. */
+  // Tỷ lệ từ gõ đúng (lỗi chính tả vẫn tính đúng), 0..1
   accuracy: number
-  /** Strict word accuracy from @core/text compareWords (no typo tolerance), 0..1. */
+  // Độ chính xác nghiêm ngặt từ compareWords, 0..1
   strictAccuracy: number
   tokens: DiffToken[]
 }
 
+// Một ô trống của dòng điền chỗ trống
 export interface GapBlank {
-  /** Token index in `tokens`. */
   index: number
-  /** Word to type (letters and apostrophes only). */
+  // Từ cần gõ (chỉ chữ cái và dấu nháy)
   answer: string
-  /** Punctuation that stays visible around the blank. */
+  // Dấu câu vẫn hiện quanh ô trống
   before: string
   after: string
 }
 
+// Một dòng điền chỗ trống
 export interface GapLine {
   tokens: string[]
   blanks: GapBlank[]
 }
 
 export type GapResult = 'ok' | 'typo' | 'wrong'
-
-// ---------- channels ----------
 
 const TrackId = z
   .string()
@@ -120,7 +122,7 @@ export const ListeningSubmitSchema = z
     correct: z.number().int().min(0).max(1000),
     total: z.number().int().min(1).max(1000),
     speed: z.number().min(0.5).max(1.5).default(1),
-    /** Time actually spent on the stage (renderer stopwatch). */
+    // Thời gian thực tế làm stage (đồng hồ renderer)
     durationSec: clampedNumber(0, 7200).optional(),
     lines: z.array(LineResultSchema).max(200).optional(),
   })
@@ -152,11 +154,11 @@ export const listeningContract = {
     }),
   ),
   'listening:deleteGenerated': channel<null>()(z.object({ id: TrackId })),
-  /** Lenient dictation check of one line (word-level diff). */
+  // Chấm dễ tính một dòng dictation (diff theo từ)
   'listening:checkLine': channel<DictationCheck>()(
     z.object({ trackId: TrackId, line: z.number().int().min(0).max(500), typed: z.string().max(1000) }),
   ),
-  /** Checks the blanks of one gap-fill line, in blank order. */
+  // Chấm các ô trống của một dòng điền chỗ trống
   'listening:checkGaps': channel<GapResult[]>()(
     z.object({
       trackId: TrackId,

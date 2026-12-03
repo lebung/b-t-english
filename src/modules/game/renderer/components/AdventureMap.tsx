@@ -1,5 +1,4 @@
-// Illustrated adventure map: seven landmarks on a winding trail, coloured by stage with a progress ring,
-// plus a details panel (hover previews, click/Enter selects) with a "train here" shortcut.
+// Bản đồ phiêu lưu minh hoạ: 7 địa danh, vòng tiến độ, bảng chi tiết
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -48,7 +47,7 @@ const LANDMARK_ICONS: Record<Landmark, LucideIcon> = {
   summit: MountainSnow,
 }
 
-/** Region to suggest first: the unlocked skill region with the least XP. */
+// Vùng gợi ý đầu tiên: kỹ năng đã mở có ít XP nhất
 function recommendedRegion(regions: RegionProgress[]): RegionKey {
   const candidates = regions.filter((r) => r.unlocked && r.key !== 'mastery-challenge')
   const pick = candidates.sort((a, b) => a.xp - b.xp)[0]
@@ -58,6 +57,7 @@ function recommendedRegion(regions: RegionProgress[]): RegionKey {
   return pick?.key ?? 'vocabulary-forest'
 }
 
+// Nền bản đồ: địa hình, núi, sao, la bàn
 function MapBackdrop() {
   const W = MAP_SIZE.width
   const H = MAP_SIZE.height
@@ -71,19 +71,19 @@ function MapBackdrop() {
       <rect width={W} height={H} style={{ fill: 'var(--surface)' }} />
       <rect width={W} height={H} fill="url(#lq-map-grid)" opacity={0.5} />
       <ellipse cx={420} cy={500} rx={210} ry={130} style={{ fill: 'var(--info)' }} opacity={0.1} />
-      {/* contour lines – a hint of terrain */}
+      {/* Đường đồng mức gợi địa hình */}
       <g fill="none" style={{ stroke: 'var(--line-strong)' }} opacity={0.35} strokeWidth={1}>
         <path d="M560 40 C640 10 820 10 900 60 C960 100 940 160 880 170" />
         <path d="M590 70 C650 45 800 45 860 80 C900 105 890 140 850 150" />
         <path d="M20 200 C80 160 150 170 170 210" />
         <path d="M40 230 C90 200 140 205 150 235" />
       </g>
-      {/* distant mountains */}
+      {/* Dãy núi xa */}
       <g opacity={0.35} style={{ fill: 'var(--surface-3)' }}>
         <path d="M0 150 L50 90 L90 130 L140 70 L200 150 Z" />
         <path d="M880 470 L930 410 L970 450 L1000 420 L1000 520 L880 520 Z" />
       </g>
-      {/* stars */}
+      {/* Các ngôi sao */}
       <g style={{ fill: 'var(--muted)' }} opacity={0.5}>
         {[
           [330, 60],
@@ -98,7 +98,7 @@ function MapBackdrop() {
           <circle key={`${x}-${y}`} cx={x} cy={y} r={1.6} />
         ))}
       </g>
-      {/* compass rose */}
+      {/* La bàn */}
       <g transform="translate(70 70)" opacity={0.75}>
         <circle r={30} fill="none" style={{ stroke: 'var(--line-strong)' }} />
         <circle r={22} fill="none" style={{ stroke: 'var(--line)' }} strokeDasharray="2 4" />
@@ -125,6 +125,7 @@ interface NodeProps {
   onHover: (on: boolean) => void
 }
 
+// Một địa danh trên bản đồ
 function RegionNode({ region, index, selected, hovered, label, stageLabel, ariaLabel, onSelect, onHover }: NodeProps) {
   const meta = regionMeta(region.key)
   const R = REGION_RADIUS
@@ -158,7 +159,7 @@ function RegionNode({ region, index, selected, hovered, label, stageLabel, ariaL
         onFocus={() => onHover(true)}
         onBlur={() => onHover(false)}
       >
-        {/* hit area + base disc */}
+        {/* Vùng bấm và đĩa nền */}
         <circle r={R + 10} fill="transparent" />
         <circle
           r={R}
@@ -168,7 +169,7 @@ function RegionNode({ region, index, selected, hovered, label, stageLabel, ariaL
           }}
           strokeWidth={6}
         />
-        {/* progress to next stage */}
+        {/* Tiến độ lên giai đoạn kế */}
         {region.unlocked &&
           (maxed ? (
             <circle r={R} fill="none" strokeWidth={6} style={{ stroke: 'var(--warning)' }} />
@@ -210,7 +211,7 @@ function RegionNode({ region, index, selected, hovered, label, stageLabel, ariaL
             <Lock x={-7} y={-7} width={14} height={14} style={{ color: 'var(--muted)' }} />
           </g>
         )}
-        {/* stage badge */}
+        {/* Huy hiệu giai đoạn */}
         <g transform={`translate(${-R * 0.7} ${R * 0.62})`}>
           <circle
             r={13}
@@ -227,7 +228,7 @@ function RegionNode({ region, index, selected, hovered, label, stageLabel, ariaL
             {region.stage}
           </text>
         </g>
-        {/* name plaque */}
+        {/* Bảng tên */}
         <g transform={`translate(0 ${R + 14})`}>
           <rect
             x={-86}
@@ -257,6 +258,7 @@ function RegionNode({ region, index, selected, hovered, label, stageLabel, ariaL
   )
 }
 
+// Bản đồ phiêu lưu và bảng chi tiết
 export function AdventureMap({ regions }: { regions: RegionProgress[] }) {
   const L = useL()
   const tx = useTx()
@@ -284,7 +286,7 @@ export function AdventureMap({ regions }: { regions: RegionProgress[] }) {
           aria-label={L('Adventure map with seven regions', 'Bản đồ phiêu lưu với bảy vùng đất')}
         >
           <MapBackdrop />
-          {/* trail */}
+          {/* Con đường */}
           <g fill="none" strokeLinecap="round">
             {segments.map((s) => (
               <path
@@ -333,7 +335,7 @@ export function AdventureMap({ regions }: { regions: RegionProgress[] }) {
         </svg>
       </div>
 
-      {/* Details panel */}
+      {/* Bảng chi tiết */}
       <div
         className="rounded-3xl border border-line bg-surface p-5 shadow-card"
         aria-live="polite"
@@ -372,7 +374,7 @@ export function AdventureMap({ regions }: { regions: RegionProgress[] }) {
 
             <p className="mt-3 text-sm leading-relaxed text-muted">{tx(meta.lore)}</p>
 
-            {/* stage pips */}
+            {/* Chấm giai đoạn */}
             <div className="mt-4">
               <div className="mb-1.5 flex items-center justify-between text-xs">
                 <span className="font-semibold text-text">

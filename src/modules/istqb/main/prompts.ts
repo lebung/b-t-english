@@ -1,6 +1,4 @@
-// AI prompts of the ISTQB module. The AI never scores, never changes an answer key and never decides mastery: every
-// number in a report comes from analysis.ts and is passed in as evidence. Checks reject flattery, unsupported
-// mastery claims, Learning Objectives that are not in the evidence, and explanations that contradict the key.
+// Prompt AI của mode ISTQB: AI không chấm điểm, không đổi đáp án; mọi số liệu lấy từ analysis.ts
 import { z } from 'zod'
 import { JSON_ONLY, jsonPrompt } from '../../../main/kernel/ai/prompt'
 import { CONFIDENCE_VI, MASTERY_BANDS, type Confidence, type ErrorPattern } from '../shared/analysis'
@@ -20,14 +18,11 @@ const Key = z.string().regex(/^[a-e]$/)
 const Option = z.object({ key: Key, text: z.string().min(1).max(600) })
 const Misc = z.enum(MISCONCEPTIONS)
 
-/**
- * Words that praise instead of informing, or promise a result. Reports containing them are rejected. A negated
- * promise ("không đảm bảo đỗ", as in the readiness label) is a caveat, not a promise.
- */
+// Từ khen ngợi hoặc hứa kết quả; báo cáo chứa chúng bị loại
 export const FLATTERY =
   /(tuyệt vời|xuất sắc|hoàn hảo|rất giỏi|giỏi lắm|làm tốt lắm|(?<!không )chắc chắn (sẽ )?(đỗ|đậu|đạt)|(?<!không )đảm bảo (đỗ|đậu|đạt)|không thể trượt|guarantee|you will pass|excellent|amazing|perfect)/i
 
-// ---------- question extraction (screenshot or pasted text) ----------
+// Trích xuất câu hỏi (ảnh chụp hoặc văn bản dán)
 export const ExtractedSchema = z.object({
   questions: z
     .array(
@@ -36,7 +31,6 @@ export const ExtractedSchema = z.object({
         stem: z.string().min(5).max(4000),
         options: z.array(Option).min(3).max(5),
         select: z.number().int().min(1).max(2),
-        /** Key printed in the source (e.g. an answer sheet), or null when the source shows none. */
         sourceAnswer: z.array(Key).max(2).nullable(),
         lo: z.string().regex(/^FL-\d\.\d(\.\d)?$/),
         k: z.number().int().min(1).max(3),
@@ -53,6 +47,7 @@ export interface ExtractInput {
   los: { id: string; k: number; text: string }[]
 }
 
+// Prompt trích câu hỏi từ ảnh chụp hoặc văn bản
 export const istqbExtractPrompt = jsonPrompt<ExtractInput, ExtractedOutput>({
   id: 'istqb.extract',
   version: 1,
@@ -85,8 +80,7 @@ export const istqbExtractPrompt = jsonPrompt<ExtractInput, ExtractedOutput>({
     }
     return null
   },
-  // Offline stand-in: one question from the first long line. "Select TWO" in the text gives a 5-option two-answer
-  // question, "Answer: b" / "Answer: a, c" a printed key, "LO: FL-x.y.z" the LO the "AI" classified it under.
+  // Giả lập offline: một câu hỏi từ dòng dài đầu tiên
   mock: (input) => {
     const text = input.text ?? ''
     const stem =
@@ -122,7 +116,7 @@ export const istqbExtractPrompt = jsonPrompt<ExtractInput, ExtractedOutput>({
   },
 })
 
-// ---------- question quality review (10 stages, independent answer) ----------
+// Rà soát chất lượng câu hỏi
 export const QUALITY_STAGES = [
   'lo_alignment',
   'k_level',
@@ -136,11 +130,12 @@ export const QUALITY_STAGES = [
   'scenario_completeness',
 ] as const
 
+// Schema kết quả rà soát chất lượng
 export const ReviewSchema = z.object({
   independentAnswer: z.array(Key).min(1).max(2),
   reasoning: z.string().min(1).max(1500),
   stages: z.array(z.object({ stage: z.enum(QUALITY_STAGES), ok: z.boolean(), note: z.string().max(400) })).length(10),
-  /** Stage 9 (difficulty estimation) for a CTFL candidate, with a short Vietnamese reason. */
+  // Giai đoạn 9: ước lượng độ khó cho thí sinh CTFL, kèm lý do ngắn bằng tiếng Việt
   difficulty: z.enum(['easy', 'medium', 'hard']),
   difficultyReasonVi: z.string().min(1).max(400),
 })
@@ -154,6 +149,7 @@ export interface ReviewInput {
   syllabusRef: string
 }
 
+// Prompt rà soát chất lượng: reviewer trả lời độc lập rồi so với đáp án
 export const istqbReviewPrompt = jsonPrompt<ReviewInput, ReviewOutput>({
   id: 'istqb.review',
   version: 2,
@@ -195,8 +191,7 @@ export const istqbReviewPrompt = jsonPrompt<ReviewInput, ReviewOutput>({
     if (new Set(out.stages.map((s) => s.stage)).size !== QUALITY_STAGES.length) return 'every stage must be judged once'
     return null
   },
-  // Offline: the mock "reviewer" answers with the first option(s) – tests set keys so this agrees or conflicts.
-  // Difficulty follows the K-level so tests can tell the reviewer's estimate from the generator's.
+  // Offline: "reviewer" giả chọn đáp án đầu tiên; độ khó theo K-level
   mock: (input) => ({
     independentAnswer: input.options.slice(0, input.select).map((o) => o.key),
     reasoning: 'Mock review (offline mode).',
@@ -206,12 +201,11 @@ export const istqbReviewPrompt = jsonPrompt<ReviewInput, ReviewOutput>({
   }),
 })
 
-// ---------- explanation + misconception tags for an imported question (after the blind review) ----------
+// Giải thích và thẻ hiểu lầm cho câu nhập vào
 export const AnnotationSchema = z.object({
   conceptVi: z.string().min(1).max(400),
   explanationVi: z.string().min(1).max(1500),
   optionsVi: z.record(Key, z.string().min(1).max(500)),
-  /** Every WRONG option → the misconception that choosing it reveals. */
   misconceptions: z.record(Key, Misc),
   exampleVi: z.string().min(1).max(600),
 })
@@ -220,12 +214,12 @@ export type AnnotationOutput = z.infer<typeof AnnotationSchema>
 export interface AnnotateInput {
   stem: string
   options: { key: string; text: string }[]
-  /** The source's (or learner's) key: authoritative, never changed by the AI. */
   answer: string[]
   lo: { id: string; k: number; text: string }
   syllabusRef: string
 }
 
+// Prompt viết giải thích và thẻ hiểu lầm cho các lựa chọn sai
 export const istqbAnnotatePrompt = jsonPrompt<AnnotateInput, AnnotationOutput>({
   id: 'istqb.annotate',
   version: 1,
@@ -288,7 +282,7 @@ export const istqbAnnotatePrompt = jsonPrompt<AnnotateInput, AnnotationOutput>({
   },
 })
 
-// ---------- question generation ----------
+// Sinh câu hỏi
 export const GeneratedSchema = z.object({
   questions: z
     .array(
@@ -315,14 +309,13 @@ export interface GenerateInput {
   chapterTitle: string
   keywords: string[]
   count: number
-  /** Stems already in the bank for this LO (to avoid duplicates). */
   existing: string[]
-  /** Diagnostic top-up: the learner's recorded misconceptions on this LO and the questions they got wrong. */
   target?: { misconceptions: string[]; wrongStems: string[] }
 }
 
 const bullets = (xs: string[]) => xs.map((s) => `- ${s.slice(0, 200)}`).join('\n')
 
+// Prompt sinh câu hỏi mới cho một LO
 export const istqbGeneratePrompt = jsonPrompt<GenerateInput, GeneratedOutput>({
   id: 'istqb.generate',
   version: 2,
@@ -391,7 +384,7 @@ export const istqbGeneratePrompt = jsonPrompt<GenerateInput, GeneratedOutput>({
     }
     return null
   },
-  // Offline stand-in: up to five clearly different questions (distinct wording so the duplicate check keeps them).
+  // Giả lập offline: tối đa năm câu khác hẳn nhau (lời lẽ riêng để qua bước kiểm tra trùng)
   mock: (input) => ({
     questions: Array.from(
       { length: input.count },
@@ -458,14 +451,12 @@ export const istqbGeneratePrompt = jsonPrompt<GenerateInput, GeneratedOutput>({
   }),
 })
 
-// ---------- strict assessment report ----------
-// v2 (assessment-criteria-2): the full learning-gap structure (overall assessment, weaknesses with chapter, section,
-// mistakes and misconception, improvement analysis, a study plan with section, practice, verification and timing)
-// and, for comparisons, real improvement vs. regression, repeated mistakes, memorisation and time pressure.
+// Báo cáo đánh giá nghiêm
 const Severity = z.enum(['critical', 'high', 'medium'])
 const LoId = z.string().max(12)
 const Text = (max: number) => z.string().min(1).max(max)
 const ChangeItem = z.object({ lo: LoId, validated: z.boolean(), noteVi: Text(400) })
+// Schema báo cáo đánh giá nghiêm
 export const AssessmentSchema = z.object({
   summaryVi: Text(1500),
   overall: z.object({
@@ -540,14 +531,12 @@ export type AssessmentOutput = z.infer<typeof AssessmentSchema>
 
 export interface AssessInput {
   kind: 'attempt' | 'comparison' | 'gaps' | 'readiness'
-  /** Deterministic evidence from analysis.ts and report.ts; the report may word it but never change it. */
   evidence: AssessEvidence
-  /** LO texts for every LO mentioned in the evidence. */
   los: Record<string, string>
-  /** Syllabus section of every LO in `los` (e.g. "4.2"). */
   loSections: Record<string, string>
 }
 
+// Prompt viết báo cáo từ bằng chứng đã tính sẵn
 export const istqbAssessPrompt = jsonPrompt<AssessInput, AssessmentOutput>({
   id: 'istqb.assess',
   version: 2,
@@ -601,6 +590,7 @@ export const istqbAssessPrompt = jsonPrompt<AssessInput, AssessmentOutput>({
 
 const CHANGE_TRENDS = ['improved', 'unchanged', 'regressed'] as const
 
+// Kiểm tra báo cáo: khen ngợi, LO ngoài bằng chứng, số liệu bị đổi; trả về lỗi hoặc null
 export function checkAssessment(input: AssessInput, out: AssessmentOutput): string | null {
   const e = input.evidence
   const c = out.comparison
@@ -652,7 +642,7 @@ export function checkAssessment(input: AssessInput, out: AssessmentOutput): stri
     return 'thin evidence needs stated limitations'
   if (e.limitations.length > out.limitationsVi.length) return 'every computed limitation must be reported'
 
-  // Computed values are copied, never re-judged.
+  // Giá trị đã tính được sao chép nguyên, không đánh giá lại
   if (out.overall.readiness !== (e.readiness?.level ?? null)) return 'readiness must equal the computed readiness level'
   if (out.overall.scoreTrend !== e.trend.direction) return 'score trend must equal the computed trend'
   const weak = new Map(e.weakLos.map((w) => [w.lo, w]))
@@ -705,16 +695,17 @@ export function checkAssessment(input: AssessInput, out: AssessmentOutput): stri
   return null
 }
 
-// ---------- rule-based wording (the real report when no AI key is set) ----------
+// Lời báo cáo theo luật (khi không có khóa AI)
 const clip = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n - 1).trimEnd()}…`)
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`)
 const pctOf = (c: number, a: number) => (a ? Math.round((c / a) * 100) : 0)
 const tally = (t: { correct: number; answered: number }) => `${t.correct}/${t.answered}`
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
-/** Chapter or K-level change (percentage points) that counts as a clear change in a comparison. */
+// Thay đổi chương hoặc K-level (điểm phần trăm) được coi là thay đổi rõ trong so sánh
 const CLEAR_DELTA = 15
 
+// Mức nghiêm trọng của một điểm yếu
 const severityOf = (w: WeakLoEvidence) =>
   w.band === 'critical' || w.recurring
     ? ('critical' as const)
@@ -722,6 +713,7 @@ const severityOf = (w: WeakLoEvidence) =>
       ? ('high' as const)
       : ('medium' as const)
 
+// Mô tả điểm yếu bằng tiếng Việt từ bằng chứng
 function weakEvidenceVi(w: WeakLoEvidence): string {
   const parts = [`Đúng ${tally(w)} câu (${pctOf(w.correct, w.answered)}%), sai ${w.mistakes} câu`]
   if (w.recurring) parts.push('sai lặp lại ở ít nhất 2 phiên')
@@ -730,6 +722,7 @@ function weakEvidenceVi(w: WeakLoEvidence): string {
   return `${parts.join('; ')}.`
 }
 
+// Cách sửa phù hợp với điểm yếu
 function correctionFor(w: WeakLoEvidence): string {
   if (w.misconception) return CORRECTION_VI[w.misconception]
   const where = `mục ${w.section}${w.sectionTitle ? ` (${w.sectionTitle})` : ''}`
@@ -741,6 +734,7 @@ function correctionFor(w: WeakLoEvidence): string {
 
 type Rec = AssessmentOutput['recommendations'][number]
 
+// Mục kế hoạch học cho một điểm yếu
 function studyRec(w: WeakLoEvidence): Rec {
   const urgent = w.recurring || w.band === 'critical'
   return {
@@ -762,6 +756,7 @@ function studyRec(w: WeakLoEvidence): Rec {
   }
 }
 
+// Mục thay đổi LO cho phần phân tích tiến bộ
 function changeItem(c: LoChangeEvidence) {
   const note =
     c.trend === 'improved'
@@ -776,6 +771,7 @@ function changeItem(c: LoChangeEvidence) {
   }
 }
 
+// Phần so sánh các bài trong báo cáo theo luật
 function comparisonSection(input: AssessInput): AssessmentOutput['comparison'] {
   const e = input.evidence
   const ce = e.comparison
@@ -859,7 +855,7 @@ function comparisonSection(input: AssessInput): AssessmentOutput['comparison'] {
   }
 }
 
-/** Deterministic report wording from the evidence alone: the report itself when no AI key is set, never a stub. */
+// Lời báo cáo xác định từ bằng chứng: bản báo cáo thật khi không có khóa AI
 export function mockAssessment(input: AssessInput): AssessmentOutput {
   const e = input.evidence
   const weak = [...e.weakLos].sort(
@@ -870,7 +866,7 @@ export function mockAssessment(input: AssessInput): AssessmentOutput {
   )
   const comparison = comparisonSection(input)
 
-  // overall
+  // Tổng quan
   const t = e.trend
   const scoreTrendVi =
     t.direction === 'insufficient'
@@ -894,7 +890,7 @@ export function mockAssessment(input: AssessInput): AssessmentOutput {
       : 'Chưa luyện thuật ngữ nên chưa đo được độ chính xác thuật ngữ.',
   ].join(' ')
 
-  // improvement analysis
+  // Phân tích tiến bộ
   const byTrend = (tr: LoChangeEvidence['trend']) => e.loChanges.filter((c) => c.trend === tr).map(changeItem)
   const improved = byTrend('improved')
   const unchanged = byTrend('unchanged')
@@ -916,7 +912,7 @@ export function mockAssessment(input: AssessInput): AssessmentOutput {
           `, ${prev.length - prevUp.length} LO chưa cải thiện.`
         : 'Không có LO nào dưới 65% ở giai đoạn trước để theo dõi.')
 
-  // study plan, most serious first
+  // Kế hoạch học, nghiêm trọng nhất trước
   const recs: Rec[] = weak.slice(0, 4).map(studyRec)
   for (const c of e.loChanges.filter((x) => x.trend === 'regressed' && !weak.some((w) => w.lo === x.lo)).slice(0, 1))
     recs.push({
@@ -955,7 +951,7 @@ export function mockAssessment(input: AssessInput): AssessmentOutput {
       reassessVi: 'Sau khi xong các mục ôn ở trên, hoặc sau 1 tuần.',
     })
 
-  // summary
+  // Tóm tắt
   const confirmed = e.patterns.filter((p) => p.strength === 'confirmed')
   const summary = [
     ...e.facts.slice(0, 3),
@@ -1023,7 +1019,7 @@ export function mockAssessment(input: AssessInput): AssessmentOutput {
   }
 }
 
-// ---------- explanation with a new verification question ----------
+// Giải thích kèm câu hỏi kiểm tra mới
 export const ExplanationSchema = z.object({
   conceptVi: z.string().min(1).max(500),
   whyCorrectVi: z.string().min(1).max(1200),
@@ -1049,6 +1045,7 @@ export interface ExplainInput {
   syllabusRef: string
 }
 
+// Prompt giải thích một câu kèm câu hỏi kiểm tra mới
 export const istqbExplainPrompt = jsonPrompt<ExplainInput, ExplanationOutput>({
   id: 'istqb.explain',
   version: 1,

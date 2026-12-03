@@ -1,4 +1,4 @@
-// Result panels for speaking sessions: measured metrics (objective) and AI feedback (estimated).
+// Bảng kết quả phiên nói: số đo khách quan và phản hồi AI (ước lượng)
 import { motion } from 'framer-motion'
 import { Activity, Clock, Gauge, MessageSquareQuote, PauseCircle, Sparkles, Wand2 } from 'lucide-react'
 import { useState } from 'react'
@@ -9,6 +9,7 @@ import { useL } from '@/i18n'
 import { api, useAction } from '@/lib/api'
 import { noKeyError } from '../lib/shared'
 
+// Bảng số đo khách quan của phiên
 export function MetricsPanel({
   measured,
   transcript,
@@ -100,6 +101,7 @@ export function MetricsPanel({
   )
 }
 
+// Một dòng điểm kèm thanh tiến độ
 function ScoreRow({ label, score, children }: { label: string; score: number; children?: React.ReactNode }) {
   return (
     <div className="rounded-xl border border-line bg-surface p-4">
@@ -113,7 +115,7 @@ function ScoreRow({ label, score, children }: { label: string; score: number; ch
   )
 }
 
-/** AI feedback for a stored session; requests it on demand (or automatically with `auto`). */
+// Phản hồi AI của phiên đã lưu; xin theo yêu cầu hoặc tự động với `auto`
 export function FeedbackPanel({
   session,
   aiReady,
@@ -128,6 +130,7 @@ export function FeedbackPanel({
   const req = useAction(() => api('speaking:feedback', { sessionId: session.id }))
   const fb = current.feedback
 
+  // Gửi yêu cầu phản hồi AI
   const ask = async () => {
     const s = await req.run()
     if (s) {

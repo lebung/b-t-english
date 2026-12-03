@@ -1,4 +1,4 @@
-// Renderer side of the reading module: routes and navigation entries.
+// Phía renderer của module đọc: route và mục điều hướng
 import { BookOpen } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
@@ -8,6 +8,7 @@ const ReaderPage = lazy(() => import('./pages/ReaderPage'))
 const BookPage = lazy(() => import('./pages/BookPage'))
 const BookChapterPage = lazy(() => import('./pages/BookChapterPage'))
 
+// Module renderer của đọc
 export const readingRenderer: ModuleRenderer = {
   id: 'reading',
   routes: [

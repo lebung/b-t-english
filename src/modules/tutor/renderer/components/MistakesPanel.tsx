@@ -1,4 +1,4 @@
-// "My recurring mistakes": the learner's mistake memory (shared with every AI prompt), with delete.
+// Lỗi hay gặp: bộ nhớ lỗi của học viên (dùng cho mọi prompt AI), có xóa
 import { ArrowRight, Trash, Repeat } from 'lucide-react'
 import { useState } from 'react'
 import { Badge, EmptyState, ErrorState, IconButton, LoadingBlock } from '@/components/ui'
@@ -7,6 +7,7 @@ import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
 import { CATEGORY_LABEL } from '../lib/modes'
 
+// Danh sách lỗi hay gặp
 export function MistakesPanel({ limit = 50, compact }: { limit?: number; compact?: boolean }) {
   const L = useL()
   const tx = useTx()
@@ -14,6 +15,7 @@ export function MistakesPanel({ limit = 50, compact }: { limit?: number; compact
   const q = useApi('learner:mistakes', { limit }, [limit])
   const [busy, setBusy] = useState<number | null>(null)
 
+  // Xóa một lỗi khỏi bộ nhớ
   const remove = async (id: number) => {
     setBusy(id)
     try {

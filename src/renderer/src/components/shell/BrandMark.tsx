@@ -1,9 +1,8 @@
-// B&T logo mark: same artwork as build/logo.svg (the app icon), drawn inline so it stays sharp at any size.
-// The B&T letters never change; the tile colour and the mark under the letters come from the mode's look
-// (declared by the module that brings the mode, see lib/modes.ts).
+// Logo B&T: cùng hình với build/logo.svg, vẽ inline để sắc nét mọi cỡ; màu lấy từ look của chế độ
 import type { AppMode } from '@shared/types'
 import { modeEntry } from '../../lib/modes'
 
+// Vẽ logo B&T theo màu của chế độ
 export function BrandMark({ className, mode }: { className?: string; mode?: AppMode }) {
   const { id, look } = modeEntry(mode ?? (document.documentElement.dataset.mode as AppMode | undefined))
   return (

@@ -1,5 +1,4 @@
-// Practice exercises (the Exercism Java practice track) under the concept map: optional extra exercises, easiest
-// first, each opening once the concepts it needs are mastered. Filtered by difficulty band and status.
+// Bài luyện (track practice của Exercism) dưới bản đồ khái niệm, từ dễ đến khó
 import { CheckCircle2, Dumbbell, Lock, Play } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -18,6 +17,7 @@ const BANDS: Record<Band, (d: number) => boolean> = {
 }
 const PAGE = 24
 
+// Thang độ khó 1–10
 export function DifficultyMeter({ value, className }: { value: number; className?: string }) {
   const L = useL()
   const tone = value <= 3 ? 'bg-success' : value <= 6 ? 'bg-warning' : 'bg-danger'
@@ -37,6 +37,7 @@ export function DifficultyMeter({ value, className }: { value: number; className
   )
 }
 
+// Danh sách bài luyện lọc theo độ khó
 export function PracticeSection({ items }: { items: PracticeCard[] }) {
   const L = useL()
   const navigate = useNavigate()

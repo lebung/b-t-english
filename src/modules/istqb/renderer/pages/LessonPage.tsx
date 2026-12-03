@@ -1,5 +1,4 @@
-// One lesson: the Learning Objective (official English text), the Vietnamese explanation, exam traps, pairs that are
-// easy to confuse, the glossary terms of its chapter, the learner's mastery, and a targeted diagnostic.
+// Một bài học: LO, giải thích tiếng Việt, bẫy thi, cặp dễ nhầm, thuật ngữ và mức nắm vững
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,6 +16,7 @@ import { Markdown } from '../../../code/renderer/components/Markdown'
 import { BandBadge, CONFIDENCE, openTbok, pct } from '../components/common'
 import { nonNativePref, startDiagnostic } from '../diagnostic'
 
+// Trang một bài học theo LO
 export default function IstqbLessonPage() {
   const navigate = useNavigate()
   const { lo = '' } = useParams()
@@ -27,6 +27,7 @@ export default function IstqbLessonPage() {
   if (error) return <ErrorState error={error} onRetry={() => void reload()} />
   if (!data) return <LoadingBlock rows={6} />
 
+  // Bắt đầu chẩn đoán trên LO này
   const diagnose = async () => {
     setBusy(true)
     setErr(null)

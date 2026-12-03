@@ -1,13 +1,12 @@
-// Small pure helpers and bilingual metadata for the game and statistics pages.
+// Hàm thuần và metadata song ngữ cho trang game và thống kê
 import { ACCENT_UNLOCKS } from '@core/game'
 import { addDays } from '@core/dates'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
 import type { Achievement, Quest, Skill } from '@shared/types'
 
-/** Bilingual label (same shape as regions.ts `Bi`; kept local so this file has no sibling imports). */
 type Bi = { en: string; vi: string }
 
-/** Vietnamese names for the level titles produced by core/game levelTitle(). */
+// Tên tiếng Việt cho danh hiệu cấp độ
 export const LEVEL_TITLE_VI: Record<string, string> = {
   Wanderer: 'Lữ khách',
   Explorer: 'Nhà thám hiểm',
@@ -19,15 +18,17 @@ export const LEVEL_TITLE_VI: Record<string, string> = {
   Legend: 'Huyền thoại',
 }
 
+// Tên song ngữ của danh hiệu cấp độ
 export function levelTitleBi(title: string): Bi {
   return { en: title, vi: LEVEL_TITLE_VI[title] ?? title }
 }
 
+// Một màu nhấn mở khoá theo cấp
 export interface AccentTheme {
   key: string
   level: number
   name: Bi
-  /** Flat swatch colour (Windows accent colour) – mirrors the CSS accent tokens. Single-element tuple kept for compatibility. */
+  // Màu mẫu phẳng (màu nhấn Windows), giữ tuple một phần tử để tương thích
   swatch: [string, string]
 }
 
@@ -39,6 +40,7 @@ const ACCENT_META: Record<string, { name: Bi; swatch: [string, string] }> = {
   sunset: { name: { en: 'Sunset', vi: 'Hoàng hôn' }, swatch: ['#c239b3', '#c239b3'] },
 }
 
+// Danh sách màu nhấn kèm nhãn
 export function accentThemes(): AccentTheme[] {
   return ACCENT_UNLOCKS.map((a) => {
     const meta = ACCENT_META[a.key] ?? {
@@ -49,19 +51,19 @@ export function accentThemes(): AccentTheme[] {
   })
 }
 
-/** The next accent the learner will unlock, or null when all are unlocked. */
+// Màu nhấn kế tiếp sẽ mở khoá, null nếu đã mở hết
 export function nextAccentUnlock(level: number): AccentTheme | null {
   return accentThemes().find((a) => a.level > level) ?? null
 }
 
-/** Quest progress as 0..1. */
+// Tiến độ nhiệm vụ 0..1
 export function questFraction(q: Pick<Quest, 'progress' | 'target' | 'completedAt'>): number {
   if (q.completedAt) return 1
   if (q.target <= 0) return 0
   return Math.max(0, Math.min(1, q.progress / q.target))
 }
 
-/** Speaking quests count seconds; show them as whole minutes. */
+// Nhiệm vụ nói tính bằng giây, hiển thị thành phút
 export function questDisplay(q: Pick<Quest, 'metric' | 'progress' | 'target'>): {
   value: number
   target: number
@@ -80,7 +82,7 @@ export function questDisplay(q: Pick<Quest, 'metric' | 'progress' | 'target'>): 
 
 export type AchievementFilter = 'all' | 'unlocked' | 'locked'
 
-/** Unlocked first (newest first), then locked by how close they are. */
+// Đã mở khoá trước (mới nhất trước), rồi đến chưa mở theo độ gần
 export function sortAchievements(list: Achievement[]): Achievement[] {
   return [...list].sort((a, b) => {
     if (!!a.unlockedAt !== !!b.unlockedAt) return a.unlockedAt ? -1 : 1
@@ -89,13 +91,14 @@ export function sortAchievements(list: Achievement[]): Achievement[] {
   })
 }
 
+// Lọc và sắp xếp thành tựu
 export function filterAchievements(list: Achievement[], filter: AchievementFilter): Achievement[] {
   if (filter === 'unlocked') return list.filter((a) => !!a.unlockedAt)
   if (filter === 'locked') return list.filter((a) => !a.unlockedAt)
   return list
 }
 
-/** When the rest-day shield recharges (7 days after the most recent bridged day). */
+// Lúc khiên ngày nghỉ nạp lại (7 ngày sau ngày bắc cầu gần nhất)
 export function restDayRechargeDate(restDaysUsedRecently: string[]): string | null {
   if (!restDaysUsedRecently.length) return null
   const last = restDaysUsedRecently.reduce((a, b) => (a > b ? a : b))
@@ -111,7 +114,7 @@ export const SKILL_LABELS: Record<Skill, Bi> = {
   speaking: { en: 'Speaking', vi: 'Nói' },
 }
 
-/** Labels for activity_log actions (ActivityType). Unknown actions fall back to the raw key. */
+// Nhãn cho activity_log; hành động lạ dùng khoá gốc
 export const ACTION_LABELS: Record<string, Bi> = {
   word_saved: { en: 'Saved a word', vi: 'Lưu từ mới' },
   review_done: { en: 'Flashcard review', vi: 'Ôn thẻ từ' },
@@ -127,6 +130,7 @@ export const ACTION_LABELS: Record<string, Bi> = {
   assessment_done: { en: 'Assessment', vi: 'Bài đánh giá' },
 }
 
+// Nhãn song ngữ của hành động
 export function actionLabel(action: string): Bi {
   return Object.hasOwn(ACTION_LABELS, action) ? (ACTION_LABELS[action] as Bi) : { en: action, vi: action }
 }
@@ -139,7 +143,7 @@ export const GOAL_METRIC_LABELS: Record<string, Bi> = {
   none: { en: '', vi: '' },
 }
 
-/** Groups activity entries by local calendar day, keeping order. */
+// Nhóm hoạt động theo ngày địa phương, giữ thứ tự
 export function groupByDay<T extends { createdAt: string }>(
   items: T[],
   dayOf: (iso: string) => string,
@@ -154,12 +158,12 @@ export function groupByDay<T extends { createdAt: string }>(
   return out
 }
 
-/** Radius fraction (0..1) of the ring marking the start of CEFR level `index` (A1 = 0). The centre is "pre-A1". */
+// Bán kính (0..1) vòng đánh dấu đầu cấp CEFR thứ index (A1 = 0)
 export function cefrRingFraction(index: number): number {
   return (index + 1) / (CEFR_LEVELS.length + 1)
 }
 
-/** Position of a skill on the radar: start of its CEFR ring plus progress inside the level (score 0..100). */
+// Vị trí kỹ năng trên radar: đầu vòng CEFR cộng tiến độ trong cấp
 export function cefrFraction(cefr: Cefr, score: number): number {
   const idx = Math.max(0, CEFR_LEVELS.indexOf(cefr))
   const inLevel = Math.max(0, Math.min(100, Number.isFinite(score) ? score : 0)) / 100

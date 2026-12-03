@@ -1,31 +1,29 @@
-// Pure helpers for the activity calendar heatmap: date range, week bucketing (Monday-first) and intensity levels.
+// Hàm thuần cho bản đồ nhiệt: khoảng ngày, chia tuần, mức cường độ
 import { addDays, weekStart } from '@core/dates'
 
+// Giá trị của một ngày
 export interface HeatDay {
   date: string
   minutes: number
   xp: number
 }
 
+// Ô của lưới bản đồ nhiệt
 export interface HeatCell extends HeatDay {
-  /** 0 = nothing, 1..4 = increasing effort. */
+  // 0 = không có, 1..4 = tăng dần
   level: number
-  /** Day after `today` – drawn as an empty slot. */
+  // Ngày sau hôm nay, vẽ ô trống
   future: boolean
-  /** 0 = Monday … 6 = Sunday. */
   weekday: number
 }
 
-/** Inclusive date range covering `weeks` full weeks (Monday-first) ending with the week that contains `today`. */
+// Khoảng ngày trọn các tuần, kết thúc ở tuần chứa today
 export function heatmapRange(today: string, weeks: number): { from: string; to: string } {
   const start = addDays(weekStart(today), -7 * (Math.max(1, Math.floor(weeks)) - 1))
   return { from: start, to: today }
 }
 
-/**
- * Intensity 0..4 relative to the learner's daily goal: under a quarter of the goal is level 1,
- * half → 2, the full goal → 3 and 1.5× the goal → 4. Any activity at all is at least level 1.
- */
+// Mức 0..4 theo mục tiêu ngày; có hoạt động thì tối thiểu mức 1
 export function intensityLevel(minutes: number, goalMinutes = 20): number {
   if (!(minutes > 0)) return 0
   const goal = Math.max(5, goalMinutes)
@@ -35,7 +33,7 @@ export function intensityLevel(minutes: number, goalMinutes = 20): number {
   return 1
 }
 
-/** Buckets daily values into columns of 7 days (Mon..Sun). Missing days count as zero. */
+// Chia giá trị theo ngày thành cột 7 ngày; ngày thiếu tính 0
 export function buildHeatmapWeeks(today: string, weeks: number, data: HeatDay[], goalMinutes = 20): HeatCell[][] {
   const byDate = new Map<string, HeatDay>()
   for (const d of data) {
@@ -65,14 +63,14 @@ export function buildHeatmapWeeks(today: string, weeks: number, data: HeatDay[],
   return cols
 }
 
-/** Column indexes where a new month starts (for labels above the grid). */
+// Chỉ số cột bắt đầu tháng mới (nhãn phía trên lưới)
 export function monthStarts(cols: HeatCell[][]): { index: number; date: string }[] {
   const out: { index: number; date: string }[] = []
   let lastMonth = ''
   cols.forEach((col, index) => {
     const first = col[0]
     if (!first) return
-    // Label the column that contains the 1st of a month (or the very first column).
+    // Gắn nhãn cột chứa ngày 1 của tháng (hoặc cột đầu)
     const firstOfMonth = col.find((c) => c.date.endsWith('-01'))
     const labelDate = firstOfMonth?.date ?? first.date
     if ((index === 0 || firstOfMonth) && labelDate.slice(0, 7) !== lastMonth) {
@@ -80,12 +78,12 @@ export function monthStarts(cols: HeatCell[][]): { index: number; date: string }
       lastMonth = labelDate.slice(0, 7)
     }
   })
-  // Drop the first label when the next one is too close to fit.
+  // Bỏ nhãn đầu nếu nhãn kế tiếp quá gần
   if (out.length > 1 && (out[1] as { index: number }).index - (out[0] as { index: number }).index < 3) out.shift()
   return out
 }
 
-/** Summary used under the heatmap. */
+// Tóm tắt dưới bản đồ nhiệt
 export function heatmapSummary(cols: HeatCell[][]): { activeDays: number; minutes: number; bestDay: HeatCell | null } {
   let activeDays = 0
   let minutes = 0

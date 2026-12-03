@@ -1,4 +1,4 @@
-// Bilingual labels used across the vocabulary pages.
+// Nhãn song ngữ dùng trong các trang từ vựng
 import type { Strength } from './practice'
 
 type Bi = { en: string; vi: string }
@@ -76,7 +76,7 @@ export const RATINGS: { value: 1 | 2 | 3 | 4; label: Bi; tone: string; key: stri
 
 export const CEFR_OPTIONS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const
 
-/** Per-viewer UI preferences (best-effort; storage may be unavailable). */
+// Tùy chọn giao diện theo người xem (best-effort, storage có thể không có)
 export function readPref(key: string, fallback: string): string {
   try {
     return localStorage.getItem(`lq.vocab.${key}`) ?? fallback
@@ -84,10 +84,11 @@ export function readPref(key: string, fallback: string): string {
     return fallback
   }
 }
+// Ghi tùy chọn, bỏ qua lỗi storage
 export function writePref(key: string, value: string): void {
   try {
     localStorage.setItem(`lq.vocab.${key}`, value)
   } catch {
-    /* ignore */
+    /* bỏ qua */
   }
 }

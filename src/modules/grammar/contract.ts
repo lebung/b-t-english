@@ -1,42 +1,42 @@
-// IPC contract for the grammar module (channel names start with 'grammar:'), plus the plain types and the
-// pure answer-checking helpers shared by main and renderer. They live in this file because the tsconfig
-// projects only include `src/modules/*/contract.ts` from the module root.
+// Hợp đồng IPC grammar ('grammar:*'); để chung file vì tsconfig chỉ nhận contract.ts của module
 import { z } from 'zod'
 import type { Cefr, GrammarTopic } from '@shared/content'
 import type { ProviderId, Reward, SkillLevel } from '@shared/types'
 import { normalizeAnswer } from '@core/text'
 import { channel, clampedNumber, NoInput, type ChannelDef } from '@shared/ipc'
 
-// ---------- types ----------
 export type GrammarExercise = GrammarTopic['exercises'][number]
 
 export type TopicStatus = 'new' | 'learning' | 'mastered'
 
+// Thẻ chủ đề trong tổng quan
 export interface GrammarTopicCard {
   id: string
   title: string
   cefr: Cefr
   summaryEn: string
   exerciseCount: number
-  /** Best drill score so far, 0..1. */
+  // Điểm drill tốt nhất, 0..1
   mastery: number
   attempts: number
   lastScore: number | null
   lastAt: string | null
-  /** How often the learner tripped over this topic (recurring-mistake memory). */
+  // Số lần người học sai chủ đề này (nhớ lỗi lặp lại)
   mistakeCount: number
   status: TopicStatus
 }
 
+// Lâu đài của một cấp CEFR
 export interface GrammarCastle {
   cefr: Cefr
   name: { en: string; vi: string }
   topics: GrammarTopicCard[]
   mastered: number
-  /** True when the castle is above the learner's current grammar level (a challenge, not locked). */
+  // Lâu đài cao hơn trình độ hiện tại (thử thách, không khoá)
   aboveLevel: boolean
 }
 
+// Chủ đề được gợi ý học tiếp
 export interface GrammarRecommendation {
   topicId: string
   title: string
@@ -46,6 +46,7 @@ export interface GrammarRecommendation {
   reasonVi: string
 }
 
+// Lỗi ngữ pháp lặp lại
 export interface RecurringGrammarMistake {
   pattern: string
   example: string
@@ -54,6 +55,7 @@ export interface RecurringGrammarMistake {
   topicId: string | null
 }
 
+// Dữ liệu trang tổng quan
 export interface GrammarOverview {
   level: Cefr
   levelScore: number
@@ -64,6 +66,7 @@ export interface GrammarOverview {
   aiAvailable: boolean
 }
 
+// Một lần làm bài của chủ đề
 export interface GrammarAttemptView {
   score: number
   correct: number
@@ -71,6 +74,7 @@ export interface GrammarAttemptView {
   createdAt: string
 }
 
+// Dữ liệu trang chủ đề
 export interface GrammarTopicView {
   topic: GrammarTopic
   mastery: number
@@ -82,6 +86,7 @@ export interface GrammarTopicView {
   learnerLevel: Cefr
 }
 
+// Kết quả chấm một câu
 export interface GrammarAnswerResult {
   exerciseId: string
   given: string
@@ -89,6 +94,7 @@ export interface GrammarAnswerResult {
   expected: string
 }
 
+// Kết quả nộp một drill
 export interface GrammarSubmitResult {
   topicId: string
   score: number
@@ -103,6 +109,7 @@ export interface GrammarSubmitResult {
   skill: SkillLevel
 }
 
+// Bài tập do AI tạo thêm
 export interface GeneratedExercises {
   topicId: string
   level: Cefr
@@ -110,6 +117,7 @@ export interface GeneratedExercises {
   provider: ProviderId
 }
 
+// Lời giải thích lỗi từ AI
 export interface MistakeExplanation {
   explanationVi: string
   explanationEn: string
@@ -119,7 +127,6 @@ export interface MistakeExplanation {
   provider: ProviderId
 }
 
-// ---------- answer checking ----------
 const CONTRACTIONS: [RegExp, string][] = [
   [/\bwon't\b/g, 'will not'],
   [/\bcan't\b/g, 'can not'],
@@ -134,26 +141,26 @@ const CONTRACTIONS: [RegExp, string][] = [
   [/\b(he|she|it|that|there|what|who|where|here)'s\b/g, '$1 is'],
 ]
 
-/** Normalises an answer and expands common contractions so "don't drink" equals "do not drink". */
+// Chuẩn hoá đáp án và bung viết tắt: "don't drink" = "do not drink"
 export function canonicalAnswer(s: string): string {
   let out = normalizeAnswer(s)
   for (const [re, rep] of CONTRACTIONS) out = out.replace(re, rep)
   return out.replace(/\s+/g, ' ').trim()
 }
 
-/** All accepted answers: alternatives may be separated by '/' (e.g. "who/that"). */
+// Mọi đáp án chấp nhận: các lựa chọn cách nhau bằng '/'
 export function acceptedAnswers(answer: string): string[] {
   const parts = answer.includes('/') ? answer.split('/') : [answer]
   return parts.map((p) => p.trim()).filter(Boolean)
 }
 
-/** Sentence with the gap filled in by the (first) expected answer. */
+// Câu với chỗ trống điền bằng đáp án đầu tiên
 export function fillGap(prompt: string, answer: string): string {
   const first = acceptedAnswers(answer)[0] ?? answer
   return prompt.includes('___') ? prompt.replace(/\s*\([^)]*\)/, '').replace('___', first) : prompt
 }
 
-/** Lenient check: case/punctuation/contractions ignored, '/' alternatives accepted, full sentence accepted for gaps. */
+// Chấm dễ tính: bỏ qua hoa/thường, dấu câu, viết tắt; nhận '/' và cả câu
 export function checkAnswer(
   ex: Pick<GrammarExercise, 'type' | 'prompt' | 'answer' | 'options'>,
   given: string,
@@ -167,19 +174,18 @@ export function checkAnswer(
   for (const a of acceptedAnswers(ex.answer)) {
     const ca = canonicalAnswer(a)
     if (ca === g) return true
-    // The learner typed the whole sentence instead of just the missing words.
+    // Người học gõ cả câu thay vì chỉ từ còn thiếu
     if (ex.prompt.includes('___') && canonicalAnswer(fillGap(ex.prompt, a)) === g) return true
   }
   return false
 }
 
-// ---------- channels ----------
 const TopicId = z
   .string()
   .regex(/^[a-z0-9-]+$/)
   .max(80)
 
-/** An exercise sent back by the renderer (AI-generated extras are not stored, so they travel with the answer). */
+// Bài tập renderer gửi lại (bài AI không lưu nên đi kèm đáp án)
 export const ExerciseInputSchema = z.object({
   id: z.string().min(1).max(120),
   type: z.enum(['mcq', 'gap']),
@@ -201,7 +207,7 @@ export const grammarContract = {
           z.object({
             exerciseId: z.string().min(1).max(120),
             given: z.string().max(400),
-            /** Required only for exercises that are not part of the bundled topic (AI extras). */
+            // Chỉ cần cho bài ngoài chủ đề đóng gói (bài AI)
             exercise: ExerciseInputSchema.optional(),
           }),
         )

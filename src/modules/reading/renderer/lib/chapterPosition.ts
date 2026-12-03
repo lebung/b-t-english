@@ -1,12 +1,11 @@
-// Remembers where the learner is inside a chapter: the first paragraph at the top of the reading area, saved a
-// moment after scrolling stops (and when leaving the page). The phone (/sach) continues from the same paragraph.
+// Nhớ đoạn đang đọc trong chương, lưu sau khi ngừng cuộn
 import { useEffect, useRef } from 'react'
 import { api } from '@/lib/api'
 
 const SAVE_AFTER_MS = 1200
 const QUIET_START_MS = 1000
 
-/** Index of the first paragraph whose bottom is below the top of the scroll area (plus a small margin). */
+// Chỉ số đoạn đầu tiên có đáy nằm dưới đỉnh vùng cuộn
 export function topParagraph(container: HTMLElement): number | null {
   const top = container.getBoundingClientRect().top + 80
   const paras = container.querySelectorAll<HTMLElement>('[data-para]')
@@ -14,6 +13,7 @@ export function topParagraph(container: HTMLElement): number | null {
   return paras.length ? paras.length - 1 : null
 }
 
+// Lưu đoạn đầu màn hình khi cuộn dừng và khi rời trang
 export function useChapterPosition(bookId: string, idx: number, initial: number | null, enabled: boolean) {
   const sent = useRef(initial ?? 0)
   const pending = useRef<number | null>(null)
@@ -47,7 +47,6 @@ export function useChapterPosition(bookId: string, idx: number, initial: number 
     }
   }, [bookId, idx, enabled])
 
-  /** Forget a position not saved yet (the chapter is being finished, which resets it). */
   return {
     discard: () => {
       pending.current = null

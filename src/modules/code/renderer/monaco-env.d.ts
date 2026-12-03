@@ -1,4 +1,4 @@
-// Vite's `?worker` imports (Monaco's editor worker) and Monaco's per-language registration modules.
+// Khai báo import ?worker của Vite và các module ngôn ngữ của Monaco
 declare module '*?worker' {
   const WorkerFactory: new () => Worker
   export default WorkerFactory

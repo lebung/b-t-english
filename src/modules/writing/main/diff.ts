@@ -1,4 +1,4 @@
-// Word-level diff (LCS) between the learner's text and the corrected text. Pure and unit-tested.
+// Diff mức từ (LCS) giữa bài học viên và bản sửa; hàm thuần, có test
 
 import type { DiffOp, DiffType } from '../contract'
 
@@ -6,13 +6,12 @@ export type { DiffOp }
 
 export interface Token {
   text: string
-  /** Whitespace that followed the token in the source. */
   ws: string
 }
 
 const TOKEN_RE = /([\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*|[^\s\p{L}\p{N}])(\s*)/gu
 
-/** Splits text into words and single punctuation marks, remembering the whitespace after each. */
+// Tách thành từ và dấu câu, nhớ khoảng trắng theo sau mỗi token
 export function tokenize(text: string): Token[] {
   const out: Token[] = []
   for (const m of text.matchAll(TOKEN_RE)) out.push({ text: m[1] ?? '', ws: m[2] ?? '' })
@@ -21,20 +20,16 @@ export function tokenize(text: string): Token[] {
 
 const key = (t: Token) => t.text.replace(/[’‘]/g, "'").replace(/[“”]/g, '"')
 
-/** Above this many cells the middle part is treated as one replacement instead of running LCS. */
+// Quá số ô này thì phần giữa coi là một lần thay thế thay vì chạy LCS
 const MAX_CELLS = 4_000_000
 
-/**
- * Computes a word-level diff from `original` to `corrected`. Equal and inserted segments keep the
- * corrected text's spacing, deleted segments keep the original spacing. Adjacent ops of the same type
- * are merged; within a changed block deletions come before insertions.
- */
+// Diff mức từ từ bản gốc sang bản sửa; trong khối đổi, xóa đứng trước chèn
 export function wordDiff(original: string, corrected: string): DiffOp[] {
   const a = tokenize(original)
   const b = tokenize(corrected)
   const ops: { type: DiffType; tok: Token }[] = []
 
-  // Common prefix / suffix shortcut keeps the LCS table small for mostly-correct texts.
+  // Cắt tiền tố/hậu tố chung để bảng LCS nhỏ
   let start = 0
   while (start < a.length && start < b.length && key(a[start] as Token) === key(b[start] as Token)) start++
   let endA = a.length
@@ -53,7 +48,6 @@ export function wordDiff(original: string, corrected: string): DiffOp[] {
     for (const t of midA) ops.push({ type: 'delete', tok: t })
     for (const t of midB) ops.push({ type: 'insert', tok: t })
   } else if (n || m) {
-    // dp[i][j] = LCS length of midA[i:] and midB[j:]
     const w = m + 1
     const dp = new Int32Array((n + 1) * w)
     for (let i = n - 1; i >= 0; i--)
@@ -80,7 +74,7 @@ export function wordDiff(original: string, corrected: string): DiffOp[] {
   }
   for (let k = endB; k < b.length; k++) ops.push({ type: 'equal', tok: b[k] as Token })
 
-  // Reorder inserts/deletes inside each changed block (deletes first), then merge neighbours.
+  // Sắp xếp chèn/xóa trong mỗi khối đổi (xóa trước) rồi gộp phần tử kề nhau
   const ordered: { type: DiffType; tok: Token }[] = []
   let block: { type: DiffType; tok: Token }[] = []
   const flush = () => {
@@ -109,12 +103,12 @@ export interface DiffStats {
   inserted: number
   deleted: number
   unchanged: number
-  /** Share of corrected words that differ from the original (0..1). */
   changeRatio: number
 }
 
 const countTokens = (s: string) => tokenize(s).filter((t) => /[\p{L}\p{N}]/u.test(t.text)).length
 
+// Thống kê số từ thêm, xóa và tỷ lệ thay đổi
 export function diffStats(ops: DiffOp[]): DiffStats {
   let inserted = 0
   let deleted = 0
@@ -134,7 +128,7 @@ export function diffStats(ops: DiffOp[]): DiffStats {
   }
 }
 
-/** Rebuilds either side of the diff (useful for tests and for "show original / corrected" toggles). */
+// Dựng lại một phía của diff (cho test và nút xem gốc/đã sửa)
 export function applyDiff(ops: DiffOp[], side: 'original' | 'corrected'): string {
   return ops
     .filter((o) => o.type === 'equal' || o.type === (side === 'original' ? 'delete' : 'insert'))

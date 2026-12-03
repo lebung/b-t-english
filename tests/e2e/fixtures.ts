@@ -1,5 +1,4 @@
-// Launches the built Electron app with an isolated data folder and simulated AI (LQ_E2E=1),
-// and collects console errors so any test fails on unexpected renderer errors.
+// Mở app Electron với thư mục dữ liệu riêng và AI giả lập, gom lỗi console của renderer
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -11,27 +10,27 @@ export interface LaunchedApp {
   page: Page
   userData: string
   consoleErrors: string[]
-  /** Closes the app and deletes its data folder, unless `keepData` (to launch again on the same data). */
   close(opts?: { keepData?: boolean }): Promise<void>
 }
 
 const ROOT = path.resolve(__dirname, '../..')
 
-/** Data folders created by launchApp: deleted when their app closes. */
+// Thư mục dữ liệu do launchApp tạo, xoá khi app đóng
 const ownedDirs = new Set<string>()
 
-/** A new empty folder for test data, under this run's temporary folder (see global-setup.ts). */
+// Tạo thư mục dữ liệu trống trong thư mục tạm của lượt chạy
 export function tempDataDir(prefix = 'lq-e2e-'): string {
   const parent = process.env.LQ_E2E_TMP && fs.existsSync(process.env.LQ_E2E_TMP) ? process.env.LQ_E2E_TMP : os.tmpdir()
   return fs.mkdtempSync(path.join(parent, prefix))
 }
 
-/** Deletes a test data folder (never fails the test; the run's teardown catches what is left). */
+// Xoá thư mục dữ liệu trừ khi LQ_E2E_KEEP_DATA=1
 export async function removeDataDir(dir: string): Promise<void> {
   if (process.env.LQ_E2E_KEEP_DATA === '1') return
   if (await removeDir(dir)) ownedDirs.delete(dir)
 }
 
+// Mở app Electron với thư mục dữ liệu mới hoặc đã có
 export async function launchApp(userData?: string): Promise<LaunchedApp> {
   const dir = userData ?? tempDataDir()
   if (!userData) ownedDirs.add(dir)
@@ -39,7 +38,7 @@ export async function launchApp(userData?: string): Promise<LaunchedApp> {
   delete env.ELECTRON_RENDERER_URL
   delete env.ELECTRON_RUN_AS_NODE
   const flags = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream']
-  // LQ_E2E_EXE=<path to B&T English.exe> runs the same tests against the packaged application.
+  // LQ_E2E_EXE=<đường dẫn exe> chạy cùng bộ test trên bản đóng gói
   const exe = process.env.LQ_E2E_EXE
   const app = await electron.launch(
     exe ? { executablePath: exe, args: flags, env } : { args: [ROOT, ...flags], cwd: ROOT, env },
@@ -63,28 +62,28 @@ export async function launchApp(userData?: string): Promise<LaunchedApp> {
   }
 }
 
-/** Errors that are expected in tests (e.g. no speech voices in CI) are filtered here. */
+// Lọc các lỗi được phép trong test (vd không có giọng đọc trên CI)
 export function seriousErrors(errors: string[]): string[] {
   return errors.filter((e) => !/Autofill|DevTools|speechSynthesis|net::ERR_FILE_NOT_FOUND.*favicon/i.test(e))
 }
 
+// Khẳng định không có lỗi renderer nghiêm trọng
 export async function expectNoSeriousErrors(errors: string[]) {
   expect(seriousErrors(errors), seriousErrors(errors).join('\n')).toEqual([])
 }
 
-/** Closes any reward celebration (level-up / achievement / quest) that may cover the page. */
+// Đóng hiệu ứng thưởng che trang
 export async function dismissRewards(page: Page) {
   for (let i = 0; i < 8; i++) {
     const btn = page.getByTestId('reward-continue')
     if (!(await btn.isVisible().catch(() => false))) return
-    // A card that is already animating out is still "visible" but detaches mid-click: do not wait for it.
+    // Thẻ đang animate ra vẫn "visible" nhưng bị tách giữa lúc click: không chờ
     await btn.click({ timeout: 2000 }).catch(() => undefined)
-    // Each card ignores clicks during its first 400 ms (double-click protection).
     await page.waitForTimeout(450)
   }
 }
 
-/** Switches the learning mode through the brand menu at the top of the sidebar. */
+// Đổi chế độ học qua menu thương hiệu ở đầu sidebar
 export async function switchMode(page: Page, mode: 'english' | 'code' | 'istqb') {
   await page.getByTestId('mode-switcher').click()
   await page.getByTestId(`mode-${mode}`).click()

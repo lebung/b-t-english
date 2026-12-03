@@ -1,4 +1,4 @@
-// Recent activity feed grouped by day, with "load more" paging via progress:activity { beforeId }.
+// Dòng hoạt động gần đây theo ngày, tải thêm bằng progress:activity { beforeId }
 import {
   BookOpen,
   Clapperboard,
@@ -40,6 +40,7 @@ const ACTION_ICONS: Record<string, LucideIcon> = {
   assessment_done: ClipboardCheck,
 }
 
+// Dòng hoạt động gần đây
 export function ActivityFeed({ reloadKey }: { reloadKey: number }) {
   const L = useL()
   const tx = useTx()
@@ -71,6 +72,7 @@ export function ActivityFeed({ reloadKey }: { reloadKey: number }) {
     void loadFirst()
   }, [loadFirst, reloadKey])
 
+  // Tải trang hoạt động kế tiếp
   const loadMore = async () => {
     const last = items[items.length - 1]
     if (!last) return

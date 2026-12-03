@@ -1,9 +1,10 @@
-// Main-process side of the listening module: registers IPC handlers on the kernel router.
+// Phía main của module listening: đăng ký IPC
 import type { ModuleMain } from '../../types.main'
 import { ListeningService } from './service'
 
 export const listeningMain: ModuleMain = {
   id: 'listening',
+  // Đăng ký các handler IPC 'listening:*'
   register(router, kernel) {
     const service = new ListeningService(kernel)
     router.handle('listening:list', (input) => service.list(input ?? {}))

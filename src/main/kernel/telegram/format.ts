@@ -1,16 +1,16 @@
-// Pure helpers for the Telegram bot: HTML escaping, message splitting that keeps tags balanced, command
-// parsing and the natural-language "draw me…" detector. No I/O, so everything here is unit-tested directly.
+// Hàm thuần cho bot: escape HTML, tách tin nhắn, phân tích lệnh
 
-/** Telegram rejects messages longer than 4096 characters; keep a safety margin. */
+// Telegram từ chối tin dài hơn 4096 ký tự; chừa biên an toàn
 export const TELEGRAM_CHUNK = 4000
-/** Photo / audio captions are limited to 1024 characters. */
+// Chú thích ảnh/audio tối đa 1024 ký tự
 export const CAPTION_LIMIT = 1000
 
+// Escape ký tự đặc biệt để chèn chữ người dùng vào HTML của Telegram
 export function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
-/** Removes tags and decodes the few entities Telegram HTML uses (for plain-text fallbacks and logs). */
+// Bỏ thẻ và giải mã vài entity Telegram dùng (cho bản văn bản thuần và log)
 export function stripHtml(html: string): string {
   return html
     .replace(/<[^>]+>/g, '')
@@ -20,19 +20,20 @@ export function stripHtml(html: string): string {
     .replace(/&amp;/g, '&')
 }
 
+// Cắt chuỗi tới max ký tự, thêm dấu … nếu bị cắt
 export function truncate(text: string, max: number): string {
   return text.length <= max ? text : `${text.slice(0, Math.max(0, max - 1)).trimEnd()}…`
 }
 
+// Khớp thẻ mở/đóng HTML để tách token
 const TAG_RE = /<\/?([a-zA-Z-]+)(?:\s[^<>]*)?>/g
 
 interface Token {
   text: string
-  /** Set for tags: lower-case tag name and whether it closes. */
   tag?: { name: string; closing: boolean }
 }
 
-/** Splits HTML into tags and text pieces; text is cut at line breaks, long lines further at spaces. */
+// Tách HTML thành thẻ và đoạn chữ; chữ cắt ở xuống dòng, dòng dài cắt ở khoảng trắng
 function tokenize(html: string, limit: number): Token[] {
   const tokens: Token[] = []
   const pushText = (text: string) => {
@@ -46,7 +47,7 @@ function tokenize(html: string, limit: number): Token[] {
           if (word) tokens.push({ text: word })
           continue
         }
-        // A single huge "word": hard-cut, never inside an HTML entity.
+        // Một "từ" quá dài: cắt cứng nhưng không bao giờ cắt giữa entity HTML
         let rest = word
         while (rest.length > limit / 2) {
           let cut = Math.max(1, Math.floor(limit / 2))
@@ -69,16 +70,14 @@ function tokenize(html: string, limit: number): Token[] {
   return tokens
 }
 
-/**
- * Splits Telegram HTML into chunks of at most `limit` characters. Breaks prefer line ends; tags left open
- * at a break are closed at the end of the chunk and re-opened at the start of the next one.
- */
+// Chia HTML thành các đoạn <= limit; thẻ đang mở được đóng cuối đoạn và mở lại ở đoạn sau
 export function splitHtml(html: string, limit = TELEGRAM_CHUNK): string[] {
   const text = html.trim()
   if (!text) return []
   if (text.length <= limit) return [text]
   const chunks: string[] = []
   const open: { name: string; raw: string }[] = []
+  // Chuỗi thẻ đóng cho các thẻ còn mở (theo thứ tự ngược)
   const closing = () =>
     open
       .slice()
@@ -86,13 +85,13 @@ export function splitHtml(html: string, limit = TELEGRAM_CHUNK): string[] {
       .map((t) => `</${t.name}>`)
       .join('')
   let current = ''
+  // Chốt đoạn hiện tại; đoạn chỉ có thẻ mở lại không có nội dung thì bỏ
   const flush = () => {
     const body = current.trim()
-    // A chunk made only of re-opened tags carries no content.
     if (body && stripHtml(body).trim()) chunks.push(`${body}${closing()}`)
     current = open.map((t) => t.raw).join('')
   }
-  // Text pieces stay well below the limit (room for re-opened tags); never 0, which would cut forever.
+  // Đoạn chữ nhỏ hơn limit để chừa chỗ mở lại thẻ; không bao giờ là 0 kẻo cắt vô hạn
   for (const tok of tokenize(text, Math.max(40, limit - 200))) {
     if (current.length + tok.text.length + closing().length > limit) flush()
     current += tok.text
@@ -111,15 +110,11 @@ export function splitHtml(html: string, limit = TELEGRAM_CHUNK): string[] {
 }
 
 export interface ParsedCommand {
-  /** Lower-case command name without slash. */
   name: string
   args: string
 }
 
-/**
- * Parses "/cmd", "/cmd args" and "/cmd@BotName args". Returns null for normal text and for commands
- * addressed to a different bot (group chats).
- */
+// Phân tích "/cmd", "/cmd args", "/cmd@Bot args"; null nếu là chữ thường hoặc lệnh gửi cho bot khác
 export function parseCommand(text: string, botUsername?: string | null): ParsedCommand | null {
   const m = /^\/([A-Za-z0-9_]{1,32})(?:@([A-Za-z0-9_]{3,64}))?(?:\s+([\s\S]*))?$/.exec(text.trim())
   if (!m) return null
@@ -127,7 +122,7 @@ export function parseCommand(text: string, botUsername?: string | null): ParsedC
   return { name: (m[1] ?? '').toLowerCase(), args: (m[3] ?? '').trim() }
 }
 
-/** Natural requests for a picture ("vẽ…", "tạo ảnh…", "cho mình xem hình…", "draw…"), ported from the old bot. */
+// Nhận ra yêu cầu vẽ ảnh bằng ngôn ngữ tự nhiên (vẽ, tạo ảnh, draw...), chuyển từ bot cũ
 const IMAGE_INTENT = new RegExp(
   '(^|\\s)(' +
     'vẽ|tạo\\s+(1\\s+|một\\s+)?(cái\\s+)?(ảnh(?!\\s+hưởng)|hình(?!\\s+(thức|thành|như))|tranh)|' +
@@ -139,19 +134,20 @@ const IMAGE_INTENT = new RegExp(
   'iu',
 )
 
+// Chuẩn hoá NFC trước khi so khớp để dấu tiếng Việt dựng sẵn khớp regex
 export function isImageRequest(text: string): boolean {
   return IMAGE_INTENT.test(text.normalize('NFC'))
 }
 
-/** Telegram limits callback data to 64 bytes. */
+// Telegram giới hạn callback data 64 byte
 export function callbackDataOk(data: string): boolean {
   return new TextEncoder().encode(data).byteLength <= 64
 }
 
-/** Bot tokens look like "123456789:AA…" (digits, colon, 30+ url-safe characters). */
+// Token bot dạng "123456789:AA..." (số, dấu hai chấm, 30+ ký tự url-safe)
 export const BOT_TOKEN_RE = /^\d{5,15}:[A-Za-z0-9_-]{30,64}$/
 
-/** Removes bot tokens from any text (URLs contain "/bot<token>/"). */
+// Che token bot trong mọi chuỗi (URL chứa "/bot<token>/")
 export function redactToken(text: string): string {
   return text
     .replace(/bot\d{5,15}:[A-Za-z0-9_-]{20,}/g, 'bot<redacted>')

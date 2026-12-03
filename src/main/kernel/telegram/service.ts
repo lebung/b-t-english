@@ -1,6 +1,4 @@
-// In-app Telegram bot. Long-polls the Bot API while B&T English runs, answers only the linked chat, pairs a
-// new chat with a 6-digit code shown in Settings, and lets modules register commands and button callbacks.
-// No network activity happens until start() (or an explicit settings action such as setToken).
+// Bot Telegram trong app: long-poll, chỉ trả lời chat đã liên kết
 import { randomInt } from 'node:crypto'
 import {
   DEFAULT_IMAGE_MODEL,
@@ -26,7 +24,7 @@ import { TelegramServerLink } from './server'
 
 export interface TelegramServiceOptions {
   fetchImpl?: typeof fetch
-  /** Long-polling timeout in seconds (25 in the app). */
+  /** Thời gian long-poll (giây), 25 trong app */
   pollTimeoutSec?: number
 }
 
@@ -37,13 +35,15 @@ export interface PollResult {
   retryAfterMs?: number
 }
 
-/** Pairing attempts with a wrong code before the code is replaced. */
+// Số lần nhập sai mã ghép đôi trước khi đổi mã mới
 const MAX_PAIRING_ATTEMPTS = 5
+// Bí danh lệnh: /ve và /draw đều chạy /anh
 const COMMAND_ALIASES: Record<string, string> = { ve: 'anh', draw: 'anh' }
 
 const toList = (r: Replies): TelegramReply[] => (Array.isArray(r) ? r : r ? [r] : [])
 const hasContent = (r: TelegramReply) => !!(r.text || r.html || r.photo || r.audio)
 
+// Bot Telegram trong app: long-poll, chỉ trả lời chat đã liên kết, không gọi mạng trước khi start()
 export class TelegramService implements TelegramPort {
   private readonly commands = new Map<string, TelegramCommand>()
   private readonly callbacks = new Map<string, CallbackHandler>()
@@ -53,14 +53,14 @@ export class TelegramService implements TelegramPort {
   private state: TelegramPollingState = 'stopped'
   private lastError: { code: string; message: string } | null = null
   private running = false
-  /** Set by stop(): a long poll that still completes afterwards must not flip the state back. */
+  // Đặt bởi stop(): long poll hoàn tất muộn không được lật trạng thái lại
   private stopped = false
   private wakeController = new AbortController()
   private syncedBot: string | null = null
   private readonly ignoredChats = new Set<string>()
   readonly fetchImpl: typeof fetch
   readonly features: BotFeatures
-  /** "Bot chạy trên server" mode: link status, pairing codes and schedule push through the online account. */
+  /** Chế độ bot server: liên kết, mã ghép đôi và đẩy lịch qua tài khoản online */
   readonly server: TelegramServerLink
   private stopWatch: (() => void) | null = null
 
@@ -74,12 +74,12 @@ export class TelegramService implements TelegramPort {
     this.server = new TelegramServerLink(k)
   }
 
-  /** True while the central server bot is used: this app neither polls nor sends. */
+  /** Đang dùng bot server trung tâm: app này không polling và không gửi tin */
   serverMode(): boolean {
     return this.server.mode() === 'server'
   }
 
-  /** Switches between the local bot and the server bot (wakes the polling loop). */
+  // Chuyển giữa bot local và bot server, đồng thời đánh thức vòng polling
   async setMode(mode: 'local' | 'server', serverBot?: string): Promise<void> {
     if (serverBot !== undefined) this.server.setServerBot(serverBot)
     await this.server.setMode(mode)
@@ -88,11 +88,11 @@ export class TelegramService implements TelegramPort {
     this.wake()
   }
 
-  // ---------- configuration ----------
   private token(): string | null {
     return this.k.keys.get('telegram')
   }
 
+  // Client API theo token hiện tại; cache lại và bỏ cache khi token đổi hoặc bị xoá
   api(): TelegramApi | null {
     const token = this.token()
     if (!token) {
@@ -103,6 +103,7 @@ export class TelegramService implements TelegramPort {
     return this.apiCache.api
   }
 
+  // Id chat đã liên kết; giá trị không phải số nguyên thì coi như chưa liên kết
   chatId(): string | null {
     const v = this.k.settings.getFlag(TELEGRAM_FLAGS.chatId)?.trim()
     return v && /^-?\d+$/.test(v) ? v : null
@@ -122,6 +123,7 @@ export class TelegramService implements TelegramPort {
     return this.k.settings.getFlag(TELEGRAM_FLAGS.imageModel)?.trim() || DEFAULT_IMAGE_MODEL
   }
 
+  // Mã ghép đôi 6 số, sinh ngẫu nhiên một lần cho tới khi dùng hoặc bị xoay
   private currentPairingCode(): string {
     this.pairingCode ??= String(randomInt(0, 1_000_000)).padStart(6, '0')
     return this.pairingCode
@@ -131,6 +133,7 @@ export class TelegramService implements TelegramPort {
     return !this.serverMode() && this.token() !== null && this.chatId() !== null
   }
 
+  // Trạng thái cho UI; chỉ có gợi ý token đã che, không bao giờ có token thật
   status(): TelegramStatus {
     const hasToken = this.token() !== null
     const chatLinked = this.chatId() !== null
@@ -153,7 +156,7 @@ export class TelegramService implements TelegramPort {
     }
   }
 
-  /** Verifies the token with getMe, stores it encrypted and wakes the polling loop. */
+  // Xác minh token bằng getMe, lưu mã hoá rồi đánh thức vòng polling
   async setToken(token: string): Promise<TelegramStatus> {
     const clean = token.trim()
     if (!BOT_TOKEN_RE.test(clean)) throw new TelegramApiError('bad_request', 'token format')
@@ -161,6 +164,7 @@ export class TelegramService implements TelegramPort {
     const me = await candidate.getMe()
     const previousBot = this.api()?.botId ?? null
     const res = this.k.keys.set('telegram', clean)
+    // Đổi sang bot khác thì offset cũ vô nghĩa nên xoá
     if (previousBot !== candidate.botId) this.k.settings.setFlag(TELEGRAM_FLAGS.offset, '')
     this.k.settings.setFlag(TELEGRAM_FLAGS.botUsername, me.username ?? '')
     this.lastError = null
@@ -174,6 +178,7 @@ export class TelegramService implements TelegramPort {
     return this.status()
   }
 
+  // Xoá token và mọi trạng thái gắn với bot đó
   removeToken(): TelegramStatus {
     this.k.keys.remove('telegram')
     this.k.settings.setFlag(TELEGRAM_FLAGS.offset, '')
@@ -187,6 +192,7 @@ export class TelegramService implements TelegramPort {
     return this.status()
   }
 
+  // Huỷ liên kết chat; bot lại chờ mã ghép đôi mới
   unlink(): TelegramStatus {
     this.k.settings.setFlag(TELEGRAM_FLAGS.chatId, '')
     this.pairingCode = null
@@ -201,7 +207,7 @@ export class TelegramService implements TelegramPort {
     return this.status()
   }
 
-  /** Sends a test message to the linked chat, reporting why it failed. */
+  // Gửi tin thử tới chat đã liên kết và báo lý do nếu thất bại
   async sendTest(): Promise<{ ok: boolean; error?: string }> {
     const api = this.api()
     const chat = this.chatId()
@@ -217,15 +223,16 @@ export class TelegramService implements TelegramPort {
     }
   }
 
-  // ---------- port ----------
+  // Đăng ký lệnh; đổi menu lệnh nên phải đồng bộ lại với Telegram
   registerCommand(cmd: TelegramCommand): void {
     const name = cmd.name.toLowerCase()
     if (!/^[a-z0-9_]{1,32}$/.test(name)) throw new Error(`Invalid Telegram command name: ${cmd.name}`)
     if (this.commands.has(name)) this.k.log.warn(`Telegram command /${name} registered twice – the last one wins`)
     this.commands.set(name, { ...cmd, name })
-    this.syncedBot = null // re-publish the command menu on the next poll
+    this.syncedBot = null
   }
 
+  // Đăng ký xử lý callback theo tiền tố của callback data
   registerCallback(prefix: string, handler: CallbackHandler): void {
     if (!/^[a-z0-9_-]{1,20}$/i.test(prefix)) throw new Error(`Invalid Telegram callback prefix: ${prefix}`)
     this.callbacks.set(prefix, handler)
@@ -235,8 +242,9 @@ export class TelegramService implements TelegramPort {
     return [...this.commands.values()]
   }
 
+  // Gửi tin chủ động; không bao giờ ném lỗi, trả false nếu thất bại
   async send(reply: TelegramReply | TelegramReply[]): Promise<boolean> {
-    // Server mode: the server scheduler delivers Telegram messages; sending here too would double them.
+    // Chế độ server: bộ lập lịch server đã gửi, gửi thêm ở đây sẽ bị trùng tin
     if (this.serverMode()) return false
     const api = this.api()
     const chat = this.chatId()
@@ -250,26 +258,27 @@ export class TelegramService implements TelegramPort {
     }
   }
 
-  // ---------- BotHost ----------
+  // Hiện trạng thái "đang gõ/ghi âm"; lỗi chỉ là phụ nên bỏ qua
   async chatAction(chatId: string, action: ChatAction): Promise<void> {
     await this.api()
       ?.sendChatAction(chatId, action)
       .catch(() => undefined)
   }
 
+  // Gửi thông báo ngắn, nuốt lỗi
   async notice(chatId: string, reply: TelegramReply): Promise<void> {
     const api = this.api()
     if (api) await this.deliver(api, chatId, reply).catch(() => undefined)
   }
 
+  // Tải file người dùng gửi qua bot
   async download(fileId: string): Promise<Uint8Array> {
     const api = this.api()
     if (!api) throw new TelegramApiError('invalid_token')
     return api.downloadFile(fileId)
   }
 
-  // ---------- polling ----------
-  /** Starts the long-polling loop; returns the stop function (called on quit). */
+  // Bắt đầu vòng long-poll và theo dõi lịch server; trả hàm dừng (gọi khi thoát app)
   start(): () => void {
     if (!this.running) {
       this.running = true
@@ -290,12 +299,13 @@ export class TelegramService implements TelegramPort {
     this.wake()
   }
 
-  /** Interrupts the current wait or long poll (token changed, stopping). */
+  // Ngắt lượt chờ/long poll hiện tại (đổi token, đang dừng)
   private wake(): void {
     this.wakeController.abort()
     this.wakeController = new AbortController()
   }
 
+  // Chờ ms mili giây nhưng bị đánh thức sớm bởi wake()
   private idle(ms: number): Promise<void> {
     const signal = this.wakeController.signal
     return new Promise((resolve) => {
@@ -308,12 +318,13 @@ export class TelegramService implements TelegramPort {
     })
   }
 
+  // Vòng lặp polling với backoff theo loại lỗi
   private async loop(): Promise<void> {
     let backoff = 3_000
     this.k.log.info('Telegram polling started')
     while (this.running) {
+      // Bot server trung tâm trả lời qua webhook; ở đây không được polling
       if (this.serverMode()) {
-        // The central server bot answers (webhook); polling here would steal nothing but must not run anyway.
         await this.idle(10 * 60_000)
         continue
       }
@@ -327,10 +338,11 @@ export class TelegramService implements TelegramPort {
         backoff = 3_000
         continue
       }
+      // Thời gian chờ theo mã lỗi: token sai chờ lâu, lỗi mạng backoff gấp đôi tới 2 phút
       let wait: number
       switch (res.code) {
         case 'invalid_token':
-          wait = 10 * 60_000 // until the learner fixes the token (setToken wakes the loop)
+          wait = 10 * 60_000
           break
         case 'conflict':
           wait = 30_000
@@ -352,7 +364,7 @@ export class TelegramService implements TelegramPort {
     this.k.log.info('Telegram polling stopped')
   }
 
-  /** Publishes the command menu and refreshes the bot's username once per token. */
+  // Đăng menu lệnh và làm mới username của bot, mỗi token một lần
   private async syncBot(api: TelegramApi): Promise<void> {
     if (this.syncedBot === api.botId) return
     try {
@@ -372,7 +384,7 @@ export class TelegramService implements TelegramPort {
     }
   }
 
-  /** One getUpdates round: fetches, persists the offset and handles every update. Never throws. */
+  // Một lượt getUpdates: lấy, lưu offset và xử lý từng update; không bao giờ ném lỗi
   async pollOnce(timeoutSec = this.opts.pollTimeoutSec ?? 25): Promise<PollResult> {
     if (this.serverMode()) return { ok: false, code: 'server_mode', handled: 0 }
     const api = this.api()
@@ -398,7 +410,7 @@ export class TelegramService implements TelegramPort {
     this.lastError = null
     let handled = 0
     for (const u of updates) {
-      // Persist first: a message that crashes the handler must not be fetched again forever.
+      // Lưu offset trước: tin làm handler sập không được tải lại mãi mãi
       this.k.settings.setFlag(TELEGRAM_FLAGS.offset, String(u.update_id + 1))
       try {
         await this.handleUpdate(api, u)
@@ -412,6 +424,7 @@ export class TelegramService implements TelegramPort {
     return { ok: true, handled }
   }
 
+  // Chuyển lỗi thành mã và thông báo thân thiện (có hướng dẫn xử lý 409)
   private describe(err: unknown): { code: string; message: string } {
     if (err instanceof TelegramApiError) {
       if (err.code === 'bad_request' && err.detail === 'token format')
@@ -430,17 +443,18 @@ export class TelegramService implements TelegramPort {
     return { code: 'internal', message: 'Lỗi không mong muốn khi kết nối Telegram.' }
   }
 
-  /** User-facing message for an error thrown by setToken() and friends. */
+  // Thông báo lỗi cho người dùng từ lỗi của setToken() và các hàm tương tự
   errorMessage(err: unknown): { code: string; message: string } {
     return this.describe(err)
   }
 
-  // ---------- updates ----------
+  // Phân loại update thành callback hoặc tin nhắn
   async handleUpdate(api: TelegramApi, u: TgUpdate): Promise<void> {
     if (u.callback_query) return this.handleCallback(api, u.callback_query)
     if (u.message) return this.handleMessage(api, u.message)
   }
 
+  // Ghép đôi chat riêng bằng mã 6 số; nhập sai quá nhiều lần thì xoay mã
   private async handlePairing(api: TelegramApi, msg: TgMessage, text: string): Promise<void> {
     const chatId = String(msg.chat.id)
     if (msg.chat.type !== 'private') return
@@ -459,7 +473,7 @@ export class TelegramService implements TelegramPort {
       return
     }
     if (/^\d{6}$/.test(candidate) && ++this.pairingFailures >= MAX_PAIRING_ATTEMPTS) {
-      this.pairingCode = null // too many wrong guesses: show a fresh code in the app
+      this.pairingCode = null
       this.pairingFailures = 0
       this.k.log.warn('Telegram pairing code rotated after repeated wrong attempts')
     }
@@ -469,6 +483,7 @@ export class TelegramService implements TelegramPort {
     )
   }
 
+  // Xử lý tin nhắn; chat chưa liên kết bị bỏ qua (chỉ log một lần mỗi chat)
   private async handleMessage(api: TelegramApi, msg: TgMessage): Promise<void> {
     const chatId = String(msg.chat.id)
     const text = (msg.text ?? msg.caption ?? '').trim()
@@ -494,6 +509,7 @@ export class TelegramService implements TelegramPort {
     await this.deliver(api, chatId, replies)
   }
 
+  // Định tuyến: lệnh, ảnh, giọng nói, yêu cầu vẽ rồi mới đến gia sư
   private async route(ctx: TelegramContext, msg: TgMessage, text: string): Promise<Replies> {
     const cmd = text ? parseCommand(text, this.k.settings.getFlag(TELEGRAM_FLAGS.botUsername)) : null
     if (cmd) {
@@ -513,6 +529,7 @@ export class TelegramService implements TelegramPort {
     return this.features.onText(ctx, text)
   }
 
+  // Xử lý bấm nút inline; chỉ chấp nhận từ chat đã liên kết
   private async handleCallback(api: TelegramApi, cq: TgCallbackQuery): Promise<void> {
     const chatId = String(cq.message?.chat.id ?? cq.from.id)
     if (!this.chatId() || chatId !== this.chatId()) {
@@ -533,27 +550,30 @@ export class TelegramService implements TelegramPort {
       this.k.log.warn(`telegram callback failed: ${this.describe(err).code}`)
       replies = [errorReply(err)]
     }
+    // Trả lời callback trước để Telegram tắt vòng xoay trên nút
     const toast = replies.find((r) => r.toast)?.toast
     await api.answerCallbackQuery(cq.id, toast).catch(() => undefined)
     for (const r of replies) {
       if (!hasContent(r)) continue
       if (r.edit && cq.message && !r.photo && !r.audio) {
+        // Tin cũ hoặc đã xoá: sửa không được thì gửi tin mới
         try {
           await api.editMessageText(chatId, cq.message.message_id, r.html ?? escapeHtml(r.text ?? ''), r.buttons)
           continue
         } catch {
-          /* old or deleted message: fall back to a new one */
+          // Bỏ qua lỗi
         }
       }
       await this.deliverOne(api, chatId, r)
     }
   }
 
-  // ---------- sending ----------
+  // Gửi lần lượt các reply có nội dung
   private async deliver(api: TelegramApi, chatId: string, replies: Replies): Promise<void> {
     for (const r of toList(replies)) if (hasContent(r)) await this.deliverOne(api, chatId, r)
   }
 
+  // Gửi một reply: ảnh (chú thích nếu đủ ngắn), HTML, rồi âm thanh theo định dạng
   private async deliverOne(api: TelegramApi, chatId: string, r: TelegramReply): Promise<void> {
     const html = r.html ?? (r.text ? escapeHtml(r.text) : '')
     let buttonsUsed = false
@@ -582,6 +602,7 @@ export class TelegramService implements TelegramPort {
       const caption = r.audio.caption ? truncate(escapeHtml(r.audio.caption), 1024) : undefined
       const buttons = buttonsUsed ? undefined : r.buttons
       const mime = r.audio.mimeType.toLowerCase()
+      // Chọn cách gửi theo mime: OGG là voice, MP3/M4A là audio, còn lại là tài liệu
       if (/ogg|opus/.test(mime)) await api.sendVoice(chatId, file, caption, buttons)
       else if (/mpeg|mp3|mp4|m4a|aac/.test(mime)) await api.sendAudio(chatId, file, caption, buttons)
       else await api.sendDocument(chatId, file, caption, buttons)

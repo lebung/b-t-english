@@ -3,6 +3,7 @@ import { acceptedAnswers, canonicalAnswer, checkAnswer, fillGap } from '../../sr
 import { GrammarTopicSchema } from '../../src/shared/content'
 import grammarJson from '../../src/content/grammar.json'
 
+// Bài điền chỗ trống mẫu
 const gap = (prompt: string, answer: string) => ({ type: 'gap' as const, prompt, answer, options: [] })
 
 describe('grammar grading', () => {
@@ -25,7 +26,7 @@ describe('grammar grading', () => {
     expect(checkAnswer(ex, "Don't drink!")).toBe(true)
     expect(checkAnswer(ex, 'not drink')).toBe(false)
     expect(checkAnswer(ex, '')).toBe(false)
-    // Whole sentence typed instead of the missing words.
+    // Gõ cả câu thay vì chỉ phần còn thiếu
     expect(checkAnswer(ex, "I don't drink coffee at night.")).toBe(true)
     expect(fillGap('My father ___ (work) in an office.', 'works')).toBe('My father works in an office.')
   })

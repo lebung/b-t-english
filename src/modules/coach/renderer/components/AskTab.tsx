@@ -1,4 +1,4 @@
-// "Ask AI about my habits": free question with suggested prompts; answers use the habit statistics as context.
+// Hỏi AI về thói quen học
 import { MessageCircleQuestion, Send } from 'lucide-react'
 import { useState } from 'react'
 import { Badge, Button, Card, EmptyState, ErrorState, LoadingBlock, Select, Textarea } from '@/components/ui'
@@ -15,6 +15,7 @@ const SUGGESTIONS = [
   { en: 'How can I study more regularly?', vi: 'Làm sao để học đều đặn hơn?' },
 ]
 
+// Tab hỏi đáp thói quen
 export function AskTab() {
   const L = useL()
   const tx = useTx()

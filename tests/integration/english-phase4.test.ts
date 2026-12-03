@@ -1,5 +1,4 @@
-// Phase 4: the daily plan follows the course path (and the VOA video course for A1–A2), skipping what the learner
-// already knows; finished lessons bank their words for review; the end-of-level checkpoint moves the learner up.
+// Giai đoạn 4: kế hoạch ngày theo lộ trình, bài xong đưa từ vào ôn, bài kiểm tra cuối cấp
 import { describe, expect, it } from 'vitest'
 import type { SkillLevel } from '../../src/shared/types'
 import type { CourseOverview, TodayPlan, UnitTestResult, UnitTestView } from '../../src/modules/journey/contract'
@@ -21,14 +20,12 @@ describe('daily plan follows the course and the video course', () => {
     expect(voa?.route).toBe('/voa/voa-l1-01')
     expect(voa?.skill).toBe('listening')
 
-    // finishing them in their own pages ticks the plan items automatically
     const vocabBefore = Number(kernel.db.value('SELECT COUNT(*) FROM vocabulary'))
     await call('journey:courseComplete', { id: course!.contentRef, completed: true })
     await call('voa:complete', { id: 'voa-l1-01' })
     const after = await call<TodayPlan>('journey:today')
     expect(after.lessons.find((l) => l.module === 'journey')?.status).toBe('done')
     expect(after.lessons.find((l) => l.module === 'voa')?.status).toBe('done')
-    // …and their words went into the word bank, ready for tomorrow's review
     expect(Number(kernel.db.value('SELECT COUNT(*) FROM vocabulary'))).toBeGreaterThan(vocabBefore + 3)
     expect(kernel.db.value("SELECT COUNT(*) FROM vocabulary WHERE source_ref = 'voa:voa-l1-01'")).toBeGreaterThan(0)
   })
@@ -71,7 +68,6 @@ describe('end-of-level checkpoint', () => {
     const skills = await call<SkillLevel[]>('learner:skills')
     expect(skills.find((s) => s.skill === 'vocabulary')?.cefr).toBe('A2')
     expect(skills.find((s) => s.skill === 'grammar')?.cefr).toBe('A2')
-    // a failed attempt changes nothing
     const t2 = await call<UnitTestView>('journey:levelTest', { cefr: 'A2' })
     const fail = await call<UnitTestResult>('journey:levelTestSubmit', { cefr: 'A2', attempt: t2.attempt, answers: [] })
     expect(fail).toMatchObject({ passed: false, markedLessons: 0 })

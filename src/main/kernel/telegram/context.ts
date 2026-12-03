@@ -1,5 +1,4 @@
-// Learner context for the Telegram tutor and the /today summary. Kernel-only: reads profile, levels,
-// mistakes, progress, due cards and today's plan rows from the `lessons` table.
+// Ngữ cảnh người học cho gia sư Telegram và bản tóm tắt /today
 import { localDateKey } from '@core/dates'
 import type { ChatMessage } from '../ai/types'
 import type { Kernel } from '..'
@@ -14,6 +13,7 @@ interface LessonRow {
   estimated_minutes: number
 }
 
+// Tên module bài học bằng tiếng Việt để hiển thị
 const MODULE_VI: Record<string, string> = {
   listening: 'Nghe',
   speaking: 'Nói',
@@ -26,6 +26,7 @@ const MODULE_VI: Record<string, string> = {
   assessment: 'Kiểm tra',
 }
 
+// Tên kỹ năng bằng tiếng Việt
 export const SKILL_VI: Record<string, string> = {
   vocabulary: 'Từ vựng',
   grammar: 'Ngữ pháp',
@@ -37,6 +38,7 @@ export const SKILL_VI: Record<string, string> = {
 
 const WEEKDAY_VI = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7']
 
+// Các bài trong kế hoạch của ngày hôm nay, theo thứ tự
 export function todayLessons(k: Kernel): LessonRow[] {
   return k.db.all<LessonRow>(
     'SELECT id, module, title, status, estimated_minutes FROM lessons WHERE date = ? ORDER BY position, id',
@@ -44,7 +46,7 @@ export function todayLessons(k: Kernel): LessonRow[] {
   )
 }
 
-/** Compact English/Vietnamese context block handed to the tutor prompt. */
+// Khối ngữ cảnh người học (tiếng Anh) đưa vào prompt gia sư
 export function learnerContext(k: Kernel): string {
   const profile = k.learner.profile()
   const skills = k.learner.skillLevels()
@@ -76,7 +78,7 @@ export function learnerContext(k: Kernel): string {
   return lines.join('\n')
 }
 
-/** HTML for /today with quick-action buttons. */
+// HTML cho /today kèm các nút thao tác nhanh
 export function todayReply(k: Kernel): { html: string; buttons: TelegramButton[][] } {
   const now = k.now()
   const date = `${WEEKDAY_VI[now.getDay()]}, ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`
@@ -123,24 +125,26 @@ export function todayReply(k: Kernel): { html: string; buttons: TelegramButton[]
   return { html: out.join('\n'), buttons }
 }
 
-// ---------- chat memory ----------
-/** Number of stored messages per chat (≈ 20 learner/tutor turns). */
+// Số tin lưu mỗi chat (khoảng 20 lượt học viên/gia sư)
 export const MEMORY_LIMIT = 40
 
+// Bộ nhớ hội thoại của gia sư Telegram, lưu trong bảng telegram_messages
 export class ChatMemory {
   constructor(private readonly k: Kernel) {}
 
+  // Lấy lịch sử theo thứ tự cũ đến mới
   history(chatId: string, turns = 20): ChatMessage[] {
     const rows = this.k.db.all<{ role: 'user' | 'assistant'; content: string }>(
       'SELECT role, content FROM telegram_messages WHERE chat_id = ? ORDER BY id DESC LIMIT ?',
       [chatId, turns * 2],
     )
     const msgs = rows.reverse().map((r) => ({ role: r.role, content: r.content }))
-    // Providers expect the conversation to start with the learner.
+    // Nhà cung cấp AI yêu cầu hội thoại bắt đầu bằng lượt của người học
     while (msgs.length && msgs[0]?.role !== 'user') msgs.shift()
     return msgs
   }
 
+  // Thêm tin và xoá bớt tin cũ vượt MEMORY_LIMIT trong cùng một giao dịch
   add(chatId: string, role: 'user' | 'assistant', content: string, kind = 'text'): void {
     this.k.db.transaction(() => {
       this.k.db.run('INSERT INTO telegram_messages(chat_id, role, content, kind, created_at) VALUES (?, ?, ?, ?, ?)', [

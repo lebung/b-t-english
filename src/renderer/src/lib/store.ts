@@ -1,4 +1,4 @@
-// Global app state: bootstrap data, settings, game summary, toasts and reward celebrations.
+// State toàn cục: dữ liệu khởi động, cài đặt, tóm tắt game, toast, chúc mừng
 import { create } from 'zustand'
 import type { BootstrapData } from '@shared/kernelContract'
 import type { AppSettings, GameState, Profile, Reward } from '@shared/types'
@@ -18,7 +18,7 @@ interface AppState {
   settings: AppSettings | null
   game: GameState | null
   dueCards: number
-  /** Bumped when synced data replaced what is on screen (joining an account): the current page remounts. */
+  /** Tăng khi dữ liệu đồng bộ thay màn hình (vào tài khoản): trang hiện tại mount lại */
   dataEpoch: number
   toasts: Toast[]
   rewards: Reward[]
@@ -27,18 +27,19 @@ interface AppState {
   setSettings(s: AppSettings): void
   updateSettings(patch: Partial<AppSettings>): Promise<void>
   refreshGame(): Promise<void>
-  /** Reloads profile, settings and progress after a sync pulled data; `remount` also reloads the current page. */
+  /** Tải lại hồ sơ, cài đặt, tiến độ sau đồng bộ; `remount` cũng tải lại trang */
   reloadData(remount?: boolean): Promise<void>
   toast(t: Omit<Toast, 'id'>): void
   dismissToast(id: number): void
   pushReward(r: Reward): void
   shiftReward(): void
-  /** Drops every queued celebration; their XP is summed into one toast so nothing goes unacknowledged. */
+  /** Bỏ mọi chúc mừng đang chờ; XP gộp thành một toast */
   clearRewards(): void
 }
 
 let toastId = 0
 
+// Store toàn cục của app
 export const useApp = create<AppState>((set, get) => ({
   boot: null,
   profile: null,
@@ -66,7 +67,7 @@ export const useApp = create<AppState>((set, get) => ({
       const [game, stats] = await Promise.all([api('progress:game'), api('vocab:stats')])
       set({ game, dueCards: stats.dueNow })
     } catch {
-      /* non-critical */
+      /* không quan trọng */
     }
   },
   async reloadData(remount = false) {
@@ -74,7 +75,7 @@ export const useApp = create<AppState>((set, get) => ({
       get().setBoot(await api('app:bootstrap'))
       if (remount) set({ dataEpoch: get().dataEpoch + 1 })
     } catch {
-      /* the next pull or a restart shows the data */
+      /* lần kéo sau hoặc khởi động lại sẽ hiện dữ liệu */
     }
   },
   toast(t) {

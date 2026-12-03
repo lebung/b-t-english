@@ -1,4 +1,4 @@
-// Reader display preferences (font size, line height, font family, page theme), persisted per device.
+// Tùy chọn hiển thị trình đọc, lưu theo thiết bị
 import { AArrowDown, AArrowUp, Moon, Sun, Coffee, Monitor, Type, Rows3 } from 'lucide-react'
 import { useCallback, useState, type CSSProperties } from 'react'
 import { cx, IconButton } from '@/components/ui'
@@ -17,11 +17,7 @@ export interface ReaderPrefs {
 const DEFAULTS: ReaderPrefs = { fontSize: 19, lineHeight: 1.8, serif: true, theme: 'app', showSummary: false }
 const KEY = 'lq.reading.prefs'
 
-/**
- * Page palettes for the reading surface only. They override the design tokens locally so every nested
- * component (word popovers, buttons) follows the chosen reading mode. Colours here are the "paper"
- * illustration of each mode.
- */
+// Bảng màu trang đọc, ghi đè token cục bộ để mọi thành phần con theo chế độ đọc
 export const READER_THEMES: Record<ReaderTheme, CSSProperties> = {
   app: {},
   paper: {
@@ -59,6 +55,7 @@ export const READER_THEMES: Record<ReaderTheme, CSSProperties> = {
   },
 }
 
+// Đọc tùy chọn đã lưu
 function load(): ReaderPrefs {
   try {
     const raw = localStorage.getItem(KEY)
@@ -76,6 +73,7 @@ function load(): ReaderPrefs {
   }
 }
 
+// Tùy chọn trình đọc, lưu theo thiết bị
 export function useReaderPrefs() {
   const [prefs, setPrefs] = useState<ReaderPrefs>(load)
   const update = useCallback((patch: Partial<ReaderPrefs>) => {
@@ -84,7 +82,7 @@ export function useReaderPrefs() {
       try {
         localStorage.setItem(KEY, JSON.stringify(next))
       } catch {
-        /* storage unavailable – keep in memory */
+        /* bỏ qua */
       }
       return next
     })
@@ -92,6 +90,7 @@ export function useReaderPrefs() {
   return [prefs, update] as const
 }
 
+// Thanh chỉnh cỡ chữ, giãn dòng, kiểu chữ, nền
 export function ReaderSettingsBar({
   prefs,
   update,

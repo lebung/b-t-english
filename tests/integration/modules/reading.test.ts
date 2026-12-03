@@ -13,7 +13,7 @@ import type {
 } from '../../../src/modules/reading/contract'
 import { makeApp } from '../../helpers/kernel'
 
-/** Makes reading the weakest skill so today's daily quests deterministically include the reading quest. */
+// Cho đọc là kỹ năng yếu nhất để nhiệm vụ ngày chắc chắn có nhiệm vụ đọc
 async function readingApp(opts: { mockAi?: boolean } = {}) {
   const app = await makeApp(opts)
   for (const skill of SKILLS)
@@ -88,7 +88,7 @@ describe('reading module', () => {
     expect(item?.readCount).toBe(1)
     expect(item?.bestScore).toBeCloseTo((total - 1) / total)
     expect(lib.stats.completed).toBe(1)
-    // A read passage moves behind unread passages of the same level.
+    // Bài đã đọc xuống sau các bài chưa đọc cùng cấp
     expect(lib.recommended[0]).not.toBe(PASSAGE)
   })
 
@@ -96,7 +96,7 @@ describe('reading module', () => {
     const { router } = await readingApp()
     const bad = await router.dispatch('reading:complete', { id: PASSAGE, seconds: Number.NaN, answers: [] })
     expect(bad).toMatchObject({ ok: false, error: { code: 'invalid_input' } })
-    // Out-of-range durations (a page left open for hours, a clock jump) are clamped, not rejected.
+    // Thời lượng ngoài khoảng (mở trang hàng giờ, đồng hồ nhảy) bị cắt chứ không từ chối
     const clamped = await router.dispatch('reading:complete', { id: PASSAGE, seconds: 0, answers: [] })
     expect(clamped).toMatchObject({ ok: true })
   })

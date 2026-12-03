@@ -10,7 +10,7 @@ describe('shuffle helpers', () => {
     expect([...a].sort((x, y) => x - y)).toEqual(xs)
     expect(shuffled(xs, rngFor('k'))).toEqual(a)
     expect(shuffled(xs, rngFor('other'))).not.toEqual(a)
-    expect(xs[0]).toBe(0) // input untouched
+    expect(xs[0]).toBe(0)
   })
 
   it('spreads the first position evenly', () => {

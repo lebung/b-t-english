@@ -1,14 +1,12 @@
-// Temporary folders for test runs: every run gets its own parent folder in the OS temp directory,
-// removed by the global teardown, so a run never leaves data behind (each e2e launch alone is ~300 MB).
-// Folders left by a run that was killed before its teardown are swept by the next run.
+// Thư mục tạm cho mỗi lượt chạy, xoá ở teardown; thư mục sót của lượt bị kill được dọn lượt sau
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-/** Older than this, a leftover folder cannot belong to a run that is still going. */
+// Cũ hơn mốc này thì không thể thuộc lượt chạy đang diễn ra
 const STALE_AFTER_MS = 6 * 60 * 60 * 1000
 
-/** Removes a folder and everything in it; Windows may still hold a file of a just-closed process, hence the retries. */
+// Xoá thư mục cùng nội dung; Windows có thể còn giữ file nên thử lại
 export function removeDirSync(dir: string): boolean {
   try {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
@@ -18,6 +16,7 @@ export function removeDirSync(dir: string): boolean {
   }
 }
 
+// Xoá thư mục, thử lại khi Windows còn giữ file; trả về có xoá được không
 export async function removeDir(dir: string): Promise<boolean> {
   try {
     await fs.promises.rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
@@ -27,7 +26,7 @@ export async function removeDir(dir: string): Promise<boolean> {
   }
 }
 
-/** Removes folders in the OS temp directory that start with one of `prefixes` and were last changed over 6 hours ago. */
+// Xoá thư mục tạm của OS có tiền tố trong prefixes và đổi lần cuối hơn 6 giờ
 export function sweepStaleTempDirs(prefixes: string[]): number {
   const tmp = os.tmpdir()
   const cutoff = Date.now() - STALE_AFTER_MS
@@ -51,10 +50,7 @@ export function sweepStaleTempDirs(prefixes: string[]): number {
   return removed
 }
 
-/**
- * Creates the parent folder for this run and publishes it in `process.env[envVar]` (workers start
- * after the global setup and inherit it). Returns the teardown that removes it.
- */
+// Tạo thư mục cha của lượt chạy, đặt vào process.env[envVar]; trả về hàm teardown
 export function createRunRoot(prefix: string, envVar: string, opts: { keep?: boolean } = {}): () => void {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), prefix))
   process.env[envVar] = root

@@ -1,5 +1,4 @@
-// Shows XP gains as a small toast and big moments (level-up, achievements, completed quests) as a
-// celebration card. Driven by the 'reward' push event from the Progress kernel.
+// Hiện XP nhận được dạng toast và khoảnh khắc lớn (lên cấp, thành tựu, nhiệm vụ) dạng thẻ chúc mừng
 import { AnimatePresence, motion } from 'framer-motion'
 import { Award, Check, PartyPopper, ScrollText, Star } from 'lucide-react'
 import { useCallback, useEffect, useRef } from 'react'
@@ -10,6 +9,7 @@ import { Button, useEscapeLayer } from '../ui'
 
 const CONFETTI_COLORS = ['var(--accent)', 'var(--accent-2)', '#fbbf24', '#f472b6', '#4ade80']
 
+// Hiệu ứng pháo giấy
 function Confetti() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -34,6 +34,7 @@ function Confetti() {
 
 const isBig = (r: Reward) => r.levelUp !== null || r.achievementsUnlocked.length > 0 || r.questsCompleted.length > 0
 
+// Toast XP và thẻ chúc mừng
 export function RewardCelebration() {
   const L = useL()
   const rewards = useApp((s) => s.rewards)
@@ -44,8 +45,7 @@ export function RewardCelebration() {
   const current = rewards[0]
   const big = !!current && isBig(current)
 
-  // A double click on "Keep going" (or Esc held down) must not skip the next card unseen: each card
-  // ignores dismissals during its first 400 ms.
+  // Nhấp đúp hoặc giữ Esc không được bỏ thẻ kế khi chưa thấy: mỗi thẻ bỏ qua đóng trong 400 ms đầu
   const shownAt = useRef(0)
   useEffect(() => {
     shownAt.current = Date.now()
@@ -54,9 +54,10 @@ export function RewardCelebration() {
     if (Date.now() - shownAt.current >= 400) shift()
   }, [shift])
   useEscapeLayer(big, next)
-  // Celebrations still waiting behind this one (a burst of achievements can arrive at once).
+  // Số thẻ chúc mừng còn chờ sau thẻ này (có thể nhiều thành tựu cùng lúc)
   const remaining = rewards.slice(1).filter(isBig).length
 
+  // Thẻ nhỏ: hiện toast XP rồi chuyển thẻ kế
   useEffect(() => {
     if (current && !big) {
       if (current.xpGained >= 5) toast({ kind: 'xp', title: `+${current.xpGained} XP` })

@@ -1,4 +1,4 @@
-// App updates, diagnostics (versions, paths, database, providers, logs) and credits.
+// Cập nhật app, chẩn đoán (phiên bản, đường dẫn, CSDL, nhà cung cấp, log) và ghi công
 import { Copy, FileText, FolderOpen, RefreshCw, Stethoscope } from 'lucide-react'
 import { useState } from 'react'
 import { UpdateCard } from '../../components/shell/Updates'
@@ -8,6 +8,7 @@ import { api, toApiError, useApi } from '../../lib/api'
 import { copyText } from '../../lib/clipboard'
 import { useApp } from '../../lib/store'
 
+// Trang About: cập nhật, chẩn đoán, ghi công
 export function AboutSettings() {
   const L = useL()
   const toast = useApp((s) => s.toast)

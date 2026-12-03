@@ -1,6 +1,4 @@
-// ISTQB Glossary and lessons: term drills keep the key in the main process, every answer is stored append-only and
-// becomes the terminology accuracy figure (with its evidence level); lessons per Learning Objective show the learner's
-// mastery and link to the neighbouring LOs.
+// Thuật ngữ và bài học ISTQB: câu hỏi giữ khoá ở main, đáp án chỉ ghi thêm và thành độ chính xác thuật ngữ
 import { describe, expect, it } from 'vitest'
 import { runModuleMigrations } from '../../src/main/db/migrations'
 import { SYLLABUS } from '../../src/modules/istqb/main/content'
@@ -9,6 +7,7 @@ import { ISTQB_MIGRATIONS } from '../../src/modules/istqb/main/migrations'
 import { IstqbService } from '../../src/modules/istqb/main/service'
 import { makeKernel } from '../helpers/kernel'
 
+// Dựng dịch vụ thuật ngữ với đồng hồ cố định và seed xác định
 async function setup() {
   const { kernel } = await makeKernel({ now: () => new Date('2026-12-02T08:00:00Z') })
   runModuleMigrations(kernel.db, 'istqb', ISTQB_MIGRATIONS)
@@ -17,7 +16,7 @@ async function setup() {
   return { kernel, gloss: new GlossaryService(kernel, rng), svc: new IstqbService(kernel, rng) }
 }
 
-/** The correct option, found the way a learner who knows the glossary would: by the term's own name / definition. */
+// Đáp án đúng tìm như người thuộc thuật ngữ: theo tên hoặc định nghĩa của nó
 function rightOption(q: { direction: string; prompt: string; options: { id: string; text: string }[] }) {
   if (q.direction === 'term2def') {
     const t = GLOSSARY.terms.find((x) => x.name === q.prompt)!
@@ -25,7 +24,7 @@ function rightOption(q: { direction: string; prompt: string; options: { id: stri
   }
   return q.options.find((o) => sameDef(q.prompt, GLOSSARY.terms.find((t) => t.name === o.text)!.definition))!
 }
-/** Does a definition with the term masked as ___ come from `def`? */
+// Định nghĩa che thuật ngữ bằng ___ có đến từ `def` không
 const sameDef = (masked: string, def: string) => {
   const re = new RegExp(
     `^${masked
@@ -65,11 +64,10 @@ describe('ISTQB – glossary term drills', () => {
     const acc = gloss.glossary().accuracy
     expect(acc).toMatchObject({ answered: 10, correct: 7, pct: 70, termsPractised: 10, confidence: 'low' })
     expect(acc.weakest.length).toBe(3)
-    // a question can be answered only once, and options are checked
     expect(() => gloss.answer({ qid: qs[0]!.qid, optionId: qs[0]!.options[0]!.id })).toThrow(/hết hạn/)
     const q2 = gloss.quiz({ count: 1 })[0]!
     expect(() => gloss.answer({ qid: q2.qid, optionId: 'deadbeef' })).toThrow(/không hợp lệ/)
-    // append-only evidence
+    // Bằng chứng chỉ được ghi thêm
     expect(() => kernel.db.run('UPDATE istqb_term_answers SET correct = 1')).toThrow(/append-only/)
     expect(() => kernel.db.run('DELETE FROM istqb_term_answers')).toThrow(/append-only/)
   })
@@ -96,7 +94,6 @@ describe('ISTQB – glossary term drills', () => {
     const { svc } = await setup()
     const d = svc.dashboard({})
     expect(d.terminology).toMatchObject({ answered: 0, pct: null, confidence: 'insufficient' })
-    // topics (syllabus sections) sit between chapters and LOs, with their titles
     expect(d.topics.length).toBe(new Set(SYLLABUS.los.map((l) => l.section)).size)
     expect(d.topics.find((t) => t.key === '4.2')).toMatchObject({
       title: expect.stringMatching(/Black-Box/i),

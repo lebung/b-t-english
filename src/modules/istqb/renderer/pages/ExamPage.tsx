@@ -1,5 +1,4 @@
-// The exam runner: countdown, free navigation, "mark for review", every answer saved at once with the time spent on
-// the question (so a closed app resumes where it stopped). Keys stay in main until the attempt is handed in.
+// Làm bài thi: đếm ngược, đi lại tự do, đánh dấu xem lại, lưu từng đáp án ngay
 import { ArrowLeft, ArrowRight, Clock, Flag, Send, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -8,8 +7,10 @@ import { api, toApiError } from '@/lib/api'
 import type { ExamView } from '../../shared/types'
 import { QuestionBody } from '../components/common'
 
+// Định dạng số giây thành m:ss
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
+// Trang làm bài thi
 export default function IstqbExamPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
@@ -52,7 +53,7 @@ export default function IstqbExamPage() {
   const elapsed = Math.round(base.current.elapsed + (now - base.current.at) / 1000)
   const left = exam ? Math.max(0, exam.minutes * 60 - elapsed) : 0
 
-  /** Adds the time spent on the current question since it was opened. */
+  // Cộng thời gian đã dùng cho câu hiện tại
   const flushTime = (index: number) => {
     const spent = (Date.now() - qStart.current) / 1000
     qStart.current = Date.now()

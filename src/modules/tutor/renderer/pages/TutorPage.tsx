@@ -1,4 +1,4 @@
-// AI Tutor page: conversation list (search / rename / delete) + chat, or the mode picker when no chat is open.
+// Trang AI Tutor: danh sách hội thoại (tìm, đổi tên, xóa) và chat, hoặc chọn chế độ
 import { MessagesSquare, Pencil, Plus, Search, Trash } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -26,6 +26,7 @@ import { MistakesPanel } from '../components/MistakesPanel'
 import { MODE_ICONS } from '../components/modeIcons'
 import { MODE_LIST, MODES } from '../lib/modes'
 
+// Trang tutor: danh sách hội thoại và khung chat
 export default function TutorPage() {
   const L = useL()
   const params = useParams()
@@ -44,6 +45,7 @@ export default function TutorPage() {
   const [renaming, setRenaming] = useState<TutorConversationView | null>(null)
   const [deleting, setDeleting] = useState<TutorConversationView | null>(null)
 
+  // Xóa hội thoại sau khi xác nhận
   const doDelete = async () => {
     if (!deleting) return
     const target = deleting
@@ -154,6 +156,7 @@ export default function TutorPage() {
   )
 }
 
+// Một hội thoại trong danh sách bên trái
 function ConversationItem({
   c,
   active,
@@ -218,6 +221,7 @@ function ConversationItem({
   )
 }
 
+// Hộp thoại đổi tên hội thoại
 function RenameDialog({
   conv,
   onClose,
@@ -231,6 +235,7 @@ function RenameDialog({
   const [title, setTitle] = useState('')
   const [saving, setSaving] = useState(false)
   useEffect(() => setTitle(conv?.title ?? ''), [conv])
+  // Lưu tên mới
   const save = async () => {
     if (!conv || !title.trim() || saving) return
     setSaving(true)
@@ -272,6 +277,7 @@ function RenameDialog({
   )
 }
 
+// Màn chọn chế độ khi chưa mở hội thoại
 function TutorHome({
   noKey,
   defaultMode,
@@ -289,6 +295,7 @@ function TutorHome({
   const [error, setError] = useState<ApiError | null>(null)
   useEffect(() => setMode(defaultMode), [defaultMode])
 
+  // Tạo hội thoại ở chế độ đã chọn
   const start = async (draft?: string) => {
     if (creating) return
     setCreating(true)

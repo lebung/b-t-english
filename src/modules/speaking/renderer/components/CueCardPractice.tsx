@@ -1,5 +1,4 @@
-// Challenge and IELTS practice: cue card, preparation timer, speaking timer (auto-stop), then measured
-// metrics, transcript and AI feedback.
+// Luyện cue card/IELTS: chuẩn bị, giờ nói tự dừng, rồi số đo và phản hồi AI
 import { motion } from 'framer-motion'
 import { Hourglass, Mic, NotebookPen, RotateCcw, Square } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -15,12 +14,13 @@ import { FeedbackPanel, MetricsPanel } from './Panels'
 
 type Phase = 'ready' | 'prep' | 'speaking' | 'processing' | 'done'
 
-/** Preparation time: IELTS Part 2 gives one minute; Part 3 and challenges start almost immediately. */
+// Thời gian chuẩn bị: IELTS Part 2 một phút, còn lại gần như ngay
 function prepSeconds(p: SpeakingPromptView): number {
   if (p.kind === 'ielts') return /part 3/i.test(p.title) ? 15 : 60
   return 20
 }
 
+// Màn luyện cue card: chuẩn bị, nói, nhận kết quả
 export function CueCardPractice({
   prompt,
   aiReady,
@@ -31,7 +31,6 @@ export function CueCardPractice({
   onSaved: () => void
 }) {
   const L = useL()
-  // Generous hard limit: the component stops the recording itself at durationSec.
   const rec = useRecorder(prompt.durationSec + 30)
   const [phase, setPhase] = useState<Phase>('ready')
   const [left, setLeft] = useState(prepSeconds(prompt))
@@ -41,7 +40,7 @@ export function CueCardPractice({
   const [recUrl, setRecUrl] = useState<string | null>(null)
   const autoFeedback = useRef(false)
 
-  // Preparation countdown.
+  // Đếm ngược thời gian chuẩn bị
   useEffect(() => {
     if (phase !== 'prep') return
     if (left <= 0) {
@@ -53,7 +52,7 @@ export function CueCardPractice({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, left])
 
-  // Stop at the time limit ourselves (the recorder's own auto-stop would not hand us the recording).
+  // Tự dừng ở hết giờ vì auto-stop của bộ ghi không trả bản ghi
   const stopping = useRef(false)
   useEffect(() => {
     if (phase === 'speaking' && rec.state === 'recording' && rec.elapsed >= prompt.durationSec && !stopping.current)
@@ -67,6 +66,7 @@ export function CueCardPractice({
     await rec.start()
   }
 
+  // Dừng ghi âm và xử lý ngay
   const stopNow = async () => {
     if (stopping.current) return
     stopping.current = true
@@ -75,6 +75,7 @@ export function CueCardPractice({
     else setPhase('ready')
   }
 
+  // Phiên âm bản ghi, lưu phiên và xin phản hồi nếu có AI
   const process = async (r: Recording) => {
     setPhase('processing')
     setRecUrl(r.url)
@@ -93,7 +94,7 @@ export function CueCardPractice({
       setPhase('done')
       onSaved()
       void useApp.getState().refreshGame()
-      // With AI available, feedback is requested right away for timed tasks.
+      // Có AI thì xin phản hồi ngay với bài có giờ
       if (aiReady && res.session.transcript && !autoFeedback.current) {
         autoFeedback.current = true
         try {
@@ -108,6 +109,7 @@ export function CueCardPractice({
     }
   }
 
+  // Làm lại từ đầu
   const reset = () => {
     setPhase('ready')
     setLeft(prepSeconds(prompt))

@@ -1,5 +1,4 @@
-// Vietnamese lessons, one per CTFL v4.0.1 Learning Objective, grouped by chapter with the learner's current mastery
-// band, so a weak LO leads straight to its lesson.
+// Bài học tiếng Việt cho từng Learning Objective, nhóm theo chương, kèm mức nắm vững
 import { ArrowLeft, GraduationCap } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -17,6 +16,7 @@ const CHAPTER_VI: Record<number, string> = {
   6: 'Công cụ kiểm thử',
 }
 
+// Trang danh sách bài học theo chương
 export default function IstqbLearnPage() {
   const navigate = useNavigate()
   const { data, error, reload } = useApi('istqb:lessons', undefined, [])

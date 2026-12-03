@@ -1,6 +1,4 @@
-// Analytics over the stored attempts (filterable by date and kind): headline numbers, mastery per Learning Objective
-// (with the evidence gates and confidence), chapter / K-level / LO trends, recurring error patterns, the current
-// critical gaps, the score trend and readiness. Reports and targeted diagnostics are started from here.
+// Phân tích các bài đã nộp: số liệu chính, mức nắm vững theo LO, xu hướng, lỗi lặp lại
 import { ArrowLeft, FileSearch, Stethoscope } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -31,6 +29,7 @@ const TREND_VI = {
 } as const
 const TREND_ORDER = ['regressed', 'unchanged', 'improved', 'new', 'insufficient']
 
+// Trang dashboard phân tích các bài đã nộp
 export default function IstqbDashboardPage() {
   const navigate = useNavigate()
   const [mode, setMode] = useState<ExamMode | ''>('')
@@ -52,6 +51,7 @@ export default function IstqbDashboardPage() {
   if (error) return <ErrorState error={error} onRetry={() => void reload()} />
   if (!data) return <LoadingBlock rows={5} />
 
+  // Tạo báo cáo lỗ hổng hoặc mức sẵn sàng
   const report = async (kind: 'gaps' | 'readiness') => {
     setBusy(kind)
     setErr(null)
@@ -64,6 +64,7 @@ export default function IstqbDashboardPage() {
       setBusy(null)
     }
   }
+  // Bắt đầu chẩn đoán trên các LO yếu
   const diagnose = async (los: string[], key = 'diag') => {
     setBusy(key)
     setErr(null)

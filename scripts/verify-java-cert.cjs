@@ -1,18 +1,4 @@
-// Verifies the Java certification question bank by compiling and running every code question on a real JDK, so
-// the answer key cannot be wrong.
-//
-//   node scripts/verify-java-cert.cjs [bank.json ...] [--java <path to java(.exe)>] [--only <id>]
-//
-// Default bank: src/modules/code/content/java-cert.json. JDK: --java, else JAVA_HOME, else `java` on PATH (needs 21+).
-//
-// A code question's options are outcomes:
-//   { "text": "..." }                                  – the program prints exactly this (stdout, trailing spaces and
-//                                                       final newline ignored, \r\n = \n)
-//   { "text": "...", "compileError": true }           – the code does not compile
-//   { "text": "...", "exception": "java.lang.X" }      – the program throws X (uncaught) at run time
-// The verifier works out the real outcome and checks that exactly the options in `answers` match it – a distractor
-// that also matches fails the check. Each program runs twice (the output must not change), with the locale en-US,
-// UTC and UTF-8, and a time limit. `kind: "concept"` questions have no code and are checked for shape only.
+// Kiểm ngân hàng câu hỏi Java bằng cách biên dịch và chạy mọi câu code trên JDK thật: node scripts/verify-java-cert.cjs [bank.json] [--java <java>] [--only <id>]
 'use strict'
 const fs = require('node:fs')
 const os = require('node:os')
@@ -20,6 +6,7 @@ const path = require('node:path')
 const { spawnSync } = require('node:child_process')
 
 const args = process.argv.slice(2)
+// Lấy giá trị của cờ dòng lệnh rồi bỏ cờ khỏi danh sách
 const flag = (name) => {
   const i = args.indexOf(name)
   if (i < 0) return null
@@ -36,7 +23,7 @@ if (!java) {
     ? path.join(process.env.JAVA_HOME, 'bin', process.platform === 'win32' ? 'java.exe' : 'java')
     : 'java'
 }
-// Oracle's javapath launcher on Windows hides the real JDK: resolve java.home.
+// Launcher javapath của Oracle trên Windows che JDK thật: lấy java.home
 const props = spawnSync(java, ['-XshowSettings:properties', '-version'], { encoding: 'utf8' })
 const home = /^\s*java\.home = (.+)$/m.exec(`${props.stdout}${props.stderr}`)?.[1]?.trim()
 const version = Number(/^\s*java\.specification\.version = (\d+)/m.exec(`${props.stdout}${props.stderr}`)?.[1] ?? 0)
@@ -44,6 +31,7 @@ if (!home || version < 21) {
   console.error(`A JDK 21+ is needed (found ${version || 'none'}). Pass --java <path to java>.`)
   process.exit(2)
 }
+// Đường dẫn javac/java trong java.home
 const exe = (n) => path.join(home, 'bin', process.platform === 'win32' ? `${n}.exe` : n)
 const JAVAC = exe('javac')
 const JAVA = exe('java')
@@ -57,6 +45,7 @@ const RUN_FLAGS = [
   '-XX:TieredStopAtLevel=1',
 ]
 
+// Chuẩn hoá đầu ra: xuống dòng, khoảng trắng cuối dòng và dòng trống cuối
 const norm = (s) =>
   String(s)
     .replace(/\r\n/g, '\n')
@@ -65,7 +54,7 @@ const norm = (s) =>
     .join('\n')
     .replace(/\n+$/, '')
 
-/** The class to run: the public class, else the one with a main method. */
+// Lớp để chạy: lớp public, nếu không thì lớp có phương thức main
 function mainClass(code) {
   const pub = /public\s+(?:final\s+|abstract\s+)*(?:class|record|enum|interface)\s+(\w+)/.exec(code)?.[1]
   if (pub) return pub
@@ -75,6 +64,7 @@ function mainClass(code) {
   return m?.[1] ?? 'Main'
 }
 
+// Biên dịch và chạy mã hai lần, trả về kết quả thực (output, lỗi biên dịch hoặc exception)
 function outcome(code) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jcert-'))
   try {
@@ -117,6 +107,7 @@ function outcome(code) {
   }
 }
 
+// Một lựa chọn có khớp kết quả thực không
 function matches(opt, o) {
   if (opt.compileError) return o.type === 'compileError'
   if (opt.exception) return o.type === 'exception' && (o.name === opt.exception || o.name.endsWith(`.${opt.exception}`))

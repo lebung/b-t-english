@@ -1,4 +1,4 @@
-// Renderer side of the IELTS mock-test module: routes and navigation entry.
+// Renderer của module IELTS: route và mục điều hướng
 import { GraduationCap } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'

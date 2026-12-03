@@ -1,5 +1,4 @@
-// Habit overview: period switcher, KPI tiles with deltas, hour / weekday / module charts, consistency heatmap,
-// detected anomalies and the AI insight card.
+// Tổng quan thói quen: KPI, biểu đồ, bản đồ nhiệt, bất thường
 import {
   AlertTriangle,
   CalendarCheck,
@@ -38,6 +37,7 @@ import { DeltaText, RecommendationList, SourceBadge } from './shared'
 
 const HEATMAP_WEEKS = 17
 
+// Tab tổng quan: chọn kỳ, nạp dữ liệu
 export function OverviewTab() {
   const L = useL()
   const tx = useTx()
@@ -88,6 +88,7 @@ export function OverviewTab() {
   )
 }
 
+// Nội dung tổng quan sau khi có dữ liệu
 function OverviewBody({ data, offset, onReload }: { data: CoachOverview; offset: number; onReload: () => void }) {
   const L = useL()
   const tx = useTx()
@@ -300,6 +301,7 @@ function OverviewBody({ data, offset, onReload }: { data: CoachOverview; offset:
   )
 }
 
+// Thẻ nhận định AI, có nút tạo báo cáo
 function InsightCard({ data, offset, onChanged }: { data: CoachOverview; offset: number; onChanged: () => void }) {
   const L = useL()
   const navigate = useNavigate()

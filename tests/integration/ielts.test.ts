@@ -1,5 +1,4 @@
-// IELTS mock tests (phase 6): the BandReady pack (CC0), band conversion and rounding, answers kept in main until a
-// section is submitted, Writing/Speaking banded by the (mock) AI, immutable result snapshots and full-mock results.
+// Đề thi IELTS (BandReady): quy đổi band, đáp án giữ ở main tới khi nộp, kết quả bất biến
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -17,6 +16,7 @@ import { chartToText, mocksFor } from '../../src/modules/ielts/main'
 import { makeApp } from '../helpers/kernel'
 
 const PACK = path.join(__dirname, '../../src/content/packs/ielts-bandready')
+// Đọc và parse file JSON của gói
 const read = (f: string) => JSON.parse(fs.readFileSync(path.join(PACK, f), 'utf8'))
 
 describe('IELTS pack and scoring', () => {
@@ -42,14 +42,14 @@ describe('IELTS pack and scoring', () => {
     expect(listeningBand(26)).toBe(6.5)
     expect(readingBand(27, 'academic')).toBe(6.5)
     expect(readingBand(32, 'general')).toBe(6.5)
-    expect(readingBand(20, 'academic', 20)).toBe(9) // scaled to 40
+    expect(readingBand(20, 'academic', 20)).toBe(9)
     expect(roundBand(6.25)).toBe(6.5)
     expect(roundBand(6.125)).toBe(6)
     expect(roundBand(3.875)).toBe(4)
     expect(roundBand(6.75)).toBe(7)
     expect(overallBand({ listening: 6.5, reading: 6.5, writing: 5, speaking: 7 })).toBe(6.5)
     expect(writingBand(6, 7)).toBe(6.5)
-    expect(bandNeeded(6.5, [6.5, 6.5, 6])).toBe(6) // 6.25 rounds up to 6.5
+    expect(bandNeeded(6.5, [6.5, 6.5, 6])).toBe(6)
     expect(bandNeeded(7, [5, 5, 5])).toBeNull()
   })
 
@@ -95,7 +95,6 @@ describe('IELTS module', () => {
     expect(lv.parts).toHaveLength(4)
     expect(lv.parts[0]!.lines.length).toBeGreaterThan(10)
 
-    // answer the reading test perfectly from the pack's key
     const key = read('reading.json').tests.find((t: { id: string }) => t.id === 'rt_academic_1')
     const answers: Record<string, string> = {}
     for (const p of key.passages) for (const g of p.groups) for (const q of g.questions) answers[String(q.n)] = q.answers[0]
@@ -116,7 +115,6 @@ describe('IELTS module', () => {
     })
     expect(half.raw).toBe(27)
     expect(half.band).toBe(6.5)
-    // stored snapshot comes back unchanged
     expect(await call<SectionResult>('ielts:result', { attemptId: res.attemptId })).toMatchObject({
       raw: 40,
       band: 9,
@@ -164,7 +162,6 @@ describe('IELTS module', () => {
     expect(sp.speaking?.criteria.map((c) => c.key)).toEqual(['FC', 'LR', 'GRA', 'P'])
     expect(sp.band).toBeGreaterThan(0)
 
-    // finishing listening and reading with the same mock id completes the full mock
     await call('ielts:submitObjective', { skill: 'listening', id: ac.listening.id, answers: { '1': 'okafor' }, mockId })
     await call('ielts:submitObjective', { skill: 'reading', id: ac.reading.id, answers: {}, mockId })
     const o = await call<IeltsOverview>('ielts:overview')

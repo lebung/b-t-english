@@ -70,6 +70,7 @@ const tiny: CinemaStory = CinemaStorySchema.parse({
   ],
 })
 
+// Chạy chuỗi hành động qua reducer của trình phát
 const run = (story: CinemaStory, s: PlayerState, ...actions: PlayerAction[]) =>
   actions.reduce((st, a) => playerReducer(story, st, a), s)
 
@@ -81,10 +82,9 @@ describe('cinema player reducer', () => {
     expect(s.lineIndex).toBe(1)
     s = run(tiny, s, { type: 'next' })
     expect(s.phase).toBe('quiz')
-    // Cannot leave the quiz before answering.
     expect(run(tiny, s, { type: 'next' })).toBe(s)
     s = run(tiny, s, { type: 'answer', index: 0, choice: 1 })
-    expect(run(tiny, s, { type: 'answer', index: 0, choice: 0 }).quizAnswers).toEqual([1]) // first answer sticks
+    expect(run(tiny, s, { type: 'answer', index: 0, choice: 0 }).quizAnswers).toEqual([1])
     s = run(tiny, s, { type: 'next' })
     expect(s).toMatchObject({ sceneId: 'two', lineIndex: 0, phase: 'lines', path: ['one', 'two'] })
     expect(s.lastExit).toEqual({ seq: 1, sceneId: 'one', optionIndex: null, quizAnswers: [1], ending: false })
@@ -94,7 +94,7 @@ describe('cinema player reducer', () => {
     let s = initPlayer(tiny, 'two', ['one', 'two'])
     s = run(tiny, s, { type: 'next' })
     expect(s.phase).toBe('choice')
-    expect(run(tiny, s, { type: 'next' })).toBe(s) // must choose
+    expect(run(tiny, s, { type: 'next' })).toBe(s)
     expect(run(tiny, s, { type: 'choose', optionIndex: 7 })).toBe(s)
     s = run(tiny, s, { type: 'choose', optionIndex: 1 })
     expect(s).toMatchObject({ phase: 'feedback', choiceIndex: 1 })
@@ -162,7 +162,7 @@ describe('bundled cinema stories', () => {
       expect(a.deadEnds).toEqual([])
       expect(a.endings.length).toBeGreaterThan(0)
 
-      // Drive the reducer through every combination of choices; each run must end in the 'ending' phase.
+      // Chạy reducer qua mọi tổ hợp lựa chọn; mỗi lượt phải kết thúc ở pha 'ending'
       const visited = new Set<string>()
       let endings = 0
       const explore = (state: PlayerState, depth: number) => {
@@ -189,7 +189,7 @@ describe('bundled cinema stories', () => {
           return
         }
         const next = run(story, state, { type: 'next' })
-        expect(next).not.toBe(state) // never stuck
+        expect(next).not.toBe(state)
         explore(next, depth + 1)
       }
       explore(initPlayer(story), 0)

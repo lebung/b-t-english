@@ -1,18 +1,19 @@
-// Telegram side of the coach module: HTML message builders and the /report, /advice, /habits, /plan commands
-// plus inline-button callbacks ('coach:*'). Uses only the kernel TelegramPort.
+// Phía Telegram của module coach: dựng tin HTML, lệnh và nút inline
 import type { Kernel } from '../../../main/kernel'
 import type { TelegramReply } from '../../../main/kernel/telegram/port'
 import type { CoachPeriod, CoachReport, HabitStats } from '../types'
 import { hourLabel, SKILL_VI } from './analytics'
 import type { CoachService } from './service'
 
-/** Escapes text for Telegram HTML. */
+// Escape văn bản cho Telegram HTML
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 const WEEKDAY_VI = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật']
 
+// Thêm dấu + cho số dương
 const sign = (n: number) => (n > 0 ? `+${n}` : String(n))
 
+// Các dòng số liệu chính của kỳ
 export function statsLines(s: HabitStats): string[] {
   const lines = [
     `📚 Học: <b>${Math.round(s.studyMinutes)} phút</b> · ${s.activeDays}/${s.elapsedDays} ngày${s.deltas ? ` (${sign(Math.round(s.deltas.studyMinutes.change))} phút)` : ''}`,
@@ -26,6 +27,7 @@ export function statsLines(s: HabitStats): string[] {
   return lines
 }
 
+// Tin HTML tóm tắt báo cáo
 export function reportHtml(r: CoachReport): string {
   const a = r.advice
   const parts = [
@@ -40,6 +42,7 @@ export function reportHtml(r: CoachReport): string {
   return parts.join('\n').slice(0, 3800)
 }
 
+// Tin HTML lời khuyên chi tiết
 export function adviceHtml(r: CoachReport): string {
   const a = r.advice
   const list = (title: string, items: string[]) =>
@@ -60,6 +63,7 @@ export function adviceHtml(r: CoachReport): string {
   return parts.join('\n').slice(0, 3800)
 }
 
+// Tin HTML kế hoạch theo ngày
 export function planHtml(r: CoachReport): string {
   const parts = [`<b>🗓️ Kế hoạch AI</b> (${esc(r.label.vi)})`]
   for (const d of r.advice.nextPeriodPlan.slice(0, 7)) {
@@ -72,6 +76,7 @@ export function planHtml(r: CoachReport): string {
   return parts.join('\n').slice(0, 3800)
 }
 
+// Tin HTML hồ sơ thói quen tuần và 28 ngày
 export function habitsHtml(week: HabitStats, last28: HabitStats): string {
   const parts = [`<b>📈 Thói quen học – ${esc(week.label.vi)}</b>`, ...statsLines(week), '', '<b>28 ngày qua</b>']
   parts.push(`Học ${Math.round(last28.studyMinutes)} phút trong ${last28.activeDays} ngày`)
@@ -85,7 +90,7 @@ export function habitsHtml(week: HabitStats, last28: HabitStats): string {
   return parts.join('\n')
 }
 
-/** Maps /report arguments (Vietnamese with or without diacritics, or English) to a period. */
+// Đổi tham số /report thành kỳ báo cáo
 export function parsePeriodArg(args: string): CoachPeriod {
   const a = args.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd')
   if (/^(tuan|week|w)\b/.test(a)) return 'week'
@@ -93,11 +98,13 @@ export function parsePeriodArg(args: string): CoachPeriod {
   return 'day'
 }
 
+// Nút inline dưới báo cáo
 const reportButtons = (id: number) => [
   [{ text: 'Xem lời khuyên chi tiết', data: `coach:advice:${id}` }],
   [{ text: 'Áp dụng kế hoạch', data: `coach:apply:${id}` }],
 ]
 
+// Đăng ký lệnh và callback Telegram của coach
 export function registerCoachTelegram(kernel: Kernel, svc: CoachService): void {
   const tg = kernel.telegram
   const reportReply = async (period: CoachPeriod): Promise<TelegramReply> => {
@@ -145,6 +152,7 @@ export function registerCoachTelegram(kernel: Kernel, svc: CoachService): void {
     }
   })
 
+  // Xử lý nút inline 'coach:*'
   const handleCallback = async (data: string): Promise<TelegramReply> => {
     const [, action, arg] = data.split(':')
     if (action === 'advice') {

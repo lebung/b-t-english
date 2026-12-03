@@ -1,8 +1,4 @@
-// Reading one chapter of an imported book: the same comfortable reader as passages (tap a word to look it up and
-// save it, select text to highlight or have it explained, listen to a paragraph), a timer for reading speed, and
-// "chapter finished" → progress, XP the first time, on to the next chapter. "Listen to the chapter" reads it aloud
-// paragraph by paragraph and highlights the paragraph being read, so the learner can read along (and pause/resume).
-// The paragraph at the top of the screen is remembered, so the chapter (here or on the phone) continues there.
+// Đọc một chương sách: tra từ, highlight, nghe, bấm giờ, hoàn thành chương
 import { motion } from 'framer-motion'
 import {
   ArrowLeft,
@@ -43,9 +39,10 @@ import { segmentByHighlights } from '../lib/highlights'
 import { useChapterPosition } from '../lib/chapterPosition'
 import { READ_ALONG_RATES, useReadAlong } from '../lib/readAlong'
 
-/** From this many paragraphs on, paragraphs far off screen are not laid out until scrolled near (long chapters). */
+// Từ số đoạn này, đoạn ngoài màn hình chưa dàn trang tới khi cuộn gần
 const LONG_CHAPTER = 80
 
+// Tải chương rồi hiện trình đọc
 export default function BookChapterPage() {
   const { id = '', idx: rawIdx = '0' } = useParams()
   const idx = Math.max(0, Number.parseInt(rawIdx, 10) || 0)
@@ -70,6 +67,7 @@ export default function BookChapterPage() {
   return <Chapter key={`${id}:${idx}`} view={view.data} />
 }
 
+// Trình đọc chương: tra từ, highlight, nghe, bấm giờ, hoàn thành
 function Chapter({ view }: { view: BookChapterView }) {
   const L = useL()
   const navigate = useNavigate()
@@ -82,7 +80,7 @@ function Chapter({ view }: { view: BookChapterView }) {
   const paragraphs = useMemo(() => splitParagraphs(chapter.body), [chapter.body])
   const saved = useApi('reading:savedWords', undefined)
   const savedWords = useMemo(() => new Set(saved.data ?? []), [saved.data])
-  // hard words are marked in the text and open with their Vietnamese meaning
+  // từ khó được đánh dấu trong văn bản, bấm ra nghĩa tiếng Việt
   const glossary: WordSeed[] = useMemo(
     () =>
       view.hardWords.flatMap((w) => {
@@ -107,7 +105,6 @@ function Chapter({ view }: { view: BookChapterView }) {
     return () => stopSpeaking()
   }, [])
 
-  // Alt+← / Alt+→: previous / next chapter (not while typing)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
@@ -123,12 +120,12 @@ function Chapter({ view }: { view: BookChapterView }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [view.prev, view.next, view.book.id, navigate])
 
-  // ---------- timer (only while the window is visible) ----------
+  // bấm giờ (chỉ chạy khi cửa sổ đang hiện)
   const [elapsed, setElapsed] = useState(0)
   const [paused, setPaused] = useState(false)
   const [result, setResult] = useState<BookChapterResult | null>(null)
   const position = useChapterPosition(book.id, chapter.idx, chapter.position, !result)
-  // `?para=N` (from the notebook or a search) opens the chapter at that paragraph instead of offering to resume
+  // `?para=N` mở chương tại đoạn đó thay vì hỏi đọc tiếp
   const [params] = useSearchParams()
   const [jump] = useState<number | null>(() => {
     const n = Number.parseInt(params.get('para') ?? '', 10)
@@ -165,7 +162,6 @@ function Chapter({ view }: { view: BookChapterView }) {
     return () => window.clearInterval(t)
   }, [paused, result])
 
-  // ---------- selection → highlight / explain ----------
   const articleRef = useRef<HTMLDivElement>(null)
   const [sel, setSel] = useState<TextSelection | null>(null)
   const onMouseUp = useCallback(() => {
@@ -234,7 +230,6 @@ function Chapter({ view }: { view: BookChapterView }) {
     if (res) setExplanation(res)
   }
 
-  // ---------- finish ----------
   const complete = useAction(() =>
     api('reading:completeChapter', { id: book.id, idx: chapter.idx, seconds: Math.max(1, elapsed) }),
   )
@@ -602,6 +597,7 @@ function Chapter({ view }: { view: BookChapterView }) {
   )
 }
 
+// Ô số liệu nhỏ
 function Stat({ icon, label, value, sub }: { icon: ReactNode; label: string; value: string; sub?: string }) {
   return (
     <div>

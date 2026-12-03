@@ -1,9 +1,8 @@
-// Pure helpers for vocabulary practice modes and the word bank UI (no React, no DOM) – unit tested in
-// tests/unit/vocabulary-practice.test.ts.
+// Hàm thuần cho chế độ luyện và sổ từ (không React/DOM), test ở tests/unit/vocabulary-practice.test.ts
 
 export type Rng = () => number
 
-/** Small seeded PRNG so practice rounds are reproducible in tests. */
+// PRNG nhỏ có seed để vòng luyện lặp lại được trong test
 export function mulberry32(seed: number): Rng {
   let a = seed >>> 0
   return () => {
@@ -15,6 +14,7 @@ export function mulberry32(seed: number): Rng {
   }
 }
 
+// Xáo trộn mảng (không đổi mảng gốc)
 export function shuffle<T>(xs: readonly T[], rng: Rng = Math.random): T[] {
   const a = [...xs]
   for (let i = a.length - 1; i > 0; i--) {
@@ -26,6 +26,7 @@ export function shuffle<T>(xs: readonly T[], rng: Rng = Math.random): T[] {
   return a
 }
 
+// Chuẩn hóa nghĩa để so sánh
 const normMeaning = (s: string) =>
   s
     .toLowerCase()
@@ -41,17 +42,13 @@ export interface WordLike {
 }
 
 export interface Mcq {
-  /** The thing being asked about (a word, or a meaning for reverse questions). */
+  /** Thứ được hỏi (từ, hoặc nghĩa với câu hỏi đảo) */
   prompt: string
   options: string[]
   answerIndex: number
 }
 
-/**
- * Meaning quiz: "what does <word> mean?" with Vietnamese options. Distractors come from other words
- * (word bank first, then dictionary extras) and never repeat the right meaning or each other.
- * Returns null when no distractor is available.
- */
+// Trắc nghiệm nghĩa: đáp án nhiễu từ sổ từ rồi từ điển; null khi không có đáp án nhiễu
 export function buildMeaningMcq(
   target: WordLike,
   pool: readonly WordLike[],
@@ -76,17 +73,14 @@ export function buildMeaningMcq(
   return { prompt: target.word, options, answerIndex: options.indexOf(right) }
 }
 
-/** Similarity used to pick tricky distractors for listening (same start, similar length). */
+// Độ gần để chọn đáp án nhiễu khó cho bài nghe (đầu giống, độ dài gần)
 function closeness(a: string, b: string): number {
   let prefix = 0
   while (prefix < a.length && a[prefix] === b[prefix]) prefix++
   return prefix * 2 - Math.abs(a.length - b.length)
 }
 
-/**
- * Listening match: the learner hears `target.word` and picks the written word. Distractors are
- * preferably words that look/sound similar (shared beginning, similar length).
- */
+// Nghe chọn từ viết; đáp án nhiễu ưu tiên từ giống hình/âm
 export function buildListeningMcq(
   target: WordLike,
   pool: readonly WordLike[],
@@ -109,14 +103,11 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 export interface Cloze {
   before: string
   after: string
-  /** The form of the word exactly as it appears in the sentence. */
+  /** Dạng của từ đúng như trong câu */
   answer: string
 }
 
-/**
- * Blanks `word` in `sentence`. Handles common inflections (plural, -ed, -ing, -ies, dropped "e") and
- * multi-word phrases. Returns null when the word cannot be found.
- */
+// Che từ trong câu, hiểu biến thể thường gặp và cụm nhiều từ; null nếu không tìm thấy
 export function buildCloze(word: string, sentence: string): Cloze | null {
   const w = word.trim()
   if (!w || !sentence.trim()) return null
@@ -131,7 +122,7 @@ export function buildCloze(word: string, sentence: string): Cloze | null {
   return { before: sentence.slice(0, start), after: sentence.slice(start + m[2].length), answer: m[2] }
 }
 
-/** First example (or context sentence) of an item that can be turned into a cloze. */
+// Ví dụ đầu tiên (hoặc câu ngữ cảnh) có thể thành câu điền chỗ trống
 export function pickCloze(item: {
   word: string
   examples: readonly string[]
@@ -144,6 +135,7 @@ export function pickCloze(item: {
   return null
 }
 
+// Khoảng cách chỉnh sửa giữa hai chuỗi
 export function levenshtein(a: string, b: string): number {
   if (a === b) return 0
   if (!a.length) return b.length
@@ -162,7 +154,7 @@ export function levenshtein(a: string, b: string): number {
 
 export type SpellingGrade = 'correct' | 'close' | 'wrong'
 
-/** Typed-answer grading: exact (case/space-insensitive) or one typo away for words of 4+ letters. */
+// Chấm bài gõ: khớp đúng (bỏ qua hoa/thường, khoảng trắng) hoặc sai một lỗi với từ từ 4 chữ
 export function gradeSpelling(expected: string, input: string): SpellingGrade {
   const e = normWord(expected)
   const i = normWord(input)
@@ -172,7 +164,7 @@ export function gradeSpelling(expected: string, input: string): SpellingGrade {
   return levenshtein(e, i) <= limit ? 'close' : 'wrong'
 }
 
-/** "resilient" → "r _ _ _ _ _ _ _ t" (keeps spaces and hyphens of phrases). */
+// Gợi ý chữ cái: giữ khoảng trắng và gạch nối của cụm
 export function letterHint(word: string): string {
   const w = word.trim()
   return [...w].map((ch, i) => (i === 0 || i === w.length - 1 || !/[\p{L}]/u.test(ch) ? ch : '_')).join(' ')
@@ -180,7 +172,7 @@ export function letterHint(word: string): string {
 
 export type Strength = 'new' | 'weak' | 'fair' | 'strong'
 
-/** Memory strength bucket from FSRS retrievability (0..1) and review state. */
+// Mức sức nhớ từ FSRS retrievability (0..1) và trạng thái ôn
 export function strengthOf(review: { state: string; retrievability: number; reps: number }): Strength {
   if (review.state === 'new' || review.reps === 0) return 'new'
   if (review.retrievability >= 0.9) return 'strong'
@@ -188,7 +180,7 @@ export function strengthOf(review: { state: string; retrievability: number; reps
   return 'weak'
 }
 
-/** Bars for the review forecast mini chart: heights scaled to `height`, with a minimum visible stub. */
+// Cột biểu đồ dự báo: chiều cao theo `height`, có cột tối thiểu nhìn thấy
 export function forecastBars(
   forecast: readonly { date: string; count: number }[],
   height: number,
@@ -197,7 +189,7 @@ export function forecastBars(
   return forecast.map((f) => ({ ...f, h: f.count ? Math.max(3, Math.round((f.count / max) * height)) : 1 }))
 }
 
-/** Picks practice words, weakest first with some variety: shuffles the weaker half of the bank. */
+// Chọn từ luyện, yếu nhất trước, xáo nửa yếu để đa dạng
 export function pickPracticeSet<T extends { review: { retrievability: number; state: string; reps: number } }>(
   items: readonly T[],
   count: number,
@@ -212,7 +204,7 @@ export function pickPracticeSet<T extends { review: { retrievability: number; st
   return shuffle(head, rng).slice(0, count)
 }
 
-/** Splits user-entered lists (one per line, or comma separated for short items). */
+// Tách danh sách người dùng nhập (mỗi dòng, hoặc dấu phẩy với mục ngắn)
 export function splitList(text: string, allowCommas = false): string[] {
   const parts = text.split(allowCommas ? /[\n,;]/ : /\n/)
   return [...new Set(parts.map((p) => p.trim()).filter(Boolean))]

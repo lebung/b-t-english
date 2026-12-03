@@ -1,4 +1,4 @@
-// Pure helpers of the journey module (no Electron, DB or React imports) – unit tested.
+// Hàm thuần của module journey
 import type { Cefr } from '@shared/content'
 import type { ModuleId, RoadmapWeek, Skill } from '@shared/types'
 import { averageCefr, cefrAt, cefrIndex } from '@core/cefr'
@@ -6,7 +6,7 @@ import { diffDays, hashString } from '@core/dates'
 
 const SLUG = /^[a-z0-9][a-z0-9-]*$/
 
-/** Route that opens a plan item in its module. */
+// Route mở mục kế hoạch trong module của nó
 export function routeForPlanItem(module: ModuleId | string, contentRef: string | null, title = ''): string {
   const ref = contentRef && SLUG.test(contentRef) ? encodeURIComponent(contentRef) : null
   switch (module) {
@@ -31,7 +31,7 @@ export function routeForPlanItem(module: ModuleId | string, contentRef: string |
   }
 }
 
-/** Skill credited when a plan item of a module is completed. */
+// Kỹ năng được cộng khi hoàn thành mục của module
 export function skillForModule(module: string): Skill | null {
   switch (module) {
     case 'reading':
@@ -51,12 +51,12 @@ export function skillForModule(module: string): Skill | null {
   }
 }
 
-/** 1-based week of the roadmap that contains `today`. */
+// Tuần (từ 1) của lộ trình chứa hôm nay
 export function currentWeekIndex(startDate: string, today: string): number {
   return Math.max(1, Math.floor(diffDays(today, startDate) / 7) + 1)
 }
 
-/** Display status: weeks marked done stay done, the week containing today is current, others upcoming. */
+// Trạng thái tuần: đã xong, hiện tại hoặc sắp tới
 export function deriveWeekStatus(
   stored: RoadmapWeek['status'],
   weekIndex: number,
@@ -66,17 +66,14 @@ export function deriveWeekStatus(
   return weekIndex === current ? 'current' : 'upcoming'
 }
 
-/**
- * Estimate for a productive skill (writing/speaking) the learner skipped: the average of the measured
- * receptive skills, one level lower (production usually lags behind comprehension), never below A1.
- */
+// Ước lượng kỹ năng sản xuất bị bỏ qua: trung bình kỹ năng tiếp nhận, thấp hơn một bậc
 export function estimateFromOtherSkills(levels: Cefr[]): Cefr {
   if (!levels.length) return 'A1'
   const avg = averageCefr(levels)
   return cefrAt(cefrIndex(avg) - 1)
 }
 
-/** Speaking rate guess → CEFR band, combined with a text-based level (used offline only). */
+// Tốc độ nói + trình độ văn bản → CEFR (chỉ offline)
 export function heuristicSpeakingCefr(textLevel: Cefr, wordsPerMinute: number | null, words: number): Cefr {
   if (words < 8) return 'A1'
   let idx = cefrIndex(textLevel)
@@ -90,6 +87,7 @@ export function heuristicSpeakingCefr(textLevel: Cefr, wordsPerMinute: number | 
 
 export type DayPart = 'morning' | 'afternoon' | 'evening' | 'night'
 
+// Buổi trong ngày theo giờ
 export function dayPart(hour: number): DayPart {
   if (hour >= 5 && hour < 12) return 'morning'
   if (hour >= 12 && hour < 18) return 'afternoon'
@@ -97,6 +95,7 @@ export function dayPart(hour: number): DayPart {
   return 'night'
 }
 
+// Mẹo học trong ngày (EN + VI)
 export const TIPS: { en: string; vi: string }[] = [
   {
     en: 'Little and often beats long and rare: 20 focused minutes every day builds more than 3 hours on Sunday.',
@@ -140,7 +139,7 @@ export const TIPS: { en: string; vi: string }[] = [
   },
 ]
 
-/** Tip of the day, stable within a day. */
+// Mẹo trong ngày, ổn định trong ngày
 export function tipForDate(dateKey: string): { en: string; vi: string } {
   return TIPS[hashString('tip:' + dateKey) % TIPS.length] as { en: string; vi: string }
 }
@@ -164,6 +163,7 @@ const STOP = new Set([
   'be',
 ])
 
+// Từ khóa để so khớp chủ đề
 function keywords(s: string): Set<string> {
   return new Set(
     s
@@ -174,7 +174,7 @@ function keywords(s: string): Set<string> {
   )
 }
 
-/** Grammar topics related to a syllabus lesson: shared keywords first, otherwise topics at the same level. */
+// Chủ đề ngữ pháp liên quan đến bài học
 export function relatedGrammarTopics<T extends { id: string; title: string; cefr: Cefr; summaryEn?: string }>(
   lesson: { title: string; cefr: Cefr; grammar: string[] },
   topics: T[],

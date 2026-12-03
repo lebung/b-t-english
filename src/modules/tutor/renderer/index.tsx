@@ -1,4 +1,4 @@
-// Renderer side of the tutor module: routes and navigation entries.
+// Manifest renderer của module tutor: route và mục điều hướng
 import { MessagesSquare } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'

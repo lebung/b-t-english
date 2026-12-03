@@ -1,4 +1,4 @@
-// IELTS home: target vs estimated band, full mock tests, single-section practice, history and a plain-language band guide.
+// Trang chủ IELTS: band mục tiêu và ước lượng, thi thử, luyện từng phần, lịch sử
 import { Award, ClipboardList, GraduationCap, Info, Play, Target } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -9,6 +9,7 @@ import { useApp } from '@/lib/store'
 import type { IeltsFormat, IeltsOverview, IeltsSkill } from '../../contract'
 import { bandTone, fmtBand, SKILL_META, SKILLS } from '../lib'
 
+// Trang chủ IELTS
 export default function IeltsPage() {
   const L = useL()
   const q = useApi('ielts:overview', undefined, [])
@@ -51,6 +52,7 @@ export default function IeltsPage() {
   )
 }
 
+// Chọn Academic hoặc General Training
 function FormatSwitch({ format, onChange }: { format: IeltsFormat; onChange: (o: IeltsOverview) => void }) {
   const L = useL()
   const toast = useApp((s) => s.toast)
@@ -70,6 +72,7 @@ function FormatSwitch({ format, onChange }: { format: IeltsFormat; onChange: (o:
   )
 }
 
+// Tóm tắt band mục tiêu và ước lượng
 function BandSummary({ o }: { o: IeltsOverview }) {
   const L = useL()
   return (
@@ -103,6 +106,7 @@ function BandSummary({ o }: { o: IeltsOverview }) {
   )
 }
 
+// Danh sách đề thi thử
 function Mocks({ o }: { o: IeltsOverview }) {
   const L = useL()
   const navigate = useNavigate()
@@ -123,6 +127,7 @@ function Mocks({ o }: { o: IeltsOverview }) {
   )
 }
 
+// Luyện từng phần
 function Practice({ o }: { o: IeltsOverview }) {
   const L = useL()
   const navigate = useNavigate()
@@ -204,6 +209,7 @@ function Practice({ o }: { o: IeltsOverview }) {
   )
 }
 
+// Lịch sử làm bài
 function History({ o }: { o: IeltsOverview }) {
   const L = useL()
   const navigate = useNavigate()
@@ -251,7 +257,7 @@ function History({ o }: { o: IeltsOverview }) {
   )
 }
 
-/** Our own plain-language summary of the bands (not the official descriptors). */
+// Tóm tắt các band bằng lời của chúng tôi (không phải mô tả chính thức)
 function BandGuide() {
   const L = useL()
   const [open, setOpen] = useState(false)

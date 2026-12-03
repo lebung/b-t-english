@@ -1,12 +1,4 @@
-// Imports the Exercism Java track (MIT, https://github.com/exercism/java) into the Code module's content.
-//
-//   git clone --depth 1 https://github.com/exercism/java.git <dir>
-//   node scripts/import-exercism.cjs <dir>
-//
-// Writes src/modules/code/content/exercism-java.json: the concept graph, every active concept exercise (English
-// docs, task list, starter/solution files, tests and test helpers, exemplar) and the source commit, plus the
-// track's LICENSE next to it. Vietnamese translations live in exercism-java.vi.json (see docs/CODE_CONTENT.md)
-// and are matched by exercise slug, so re-importing a newer commit keeps them.
+// Nhập track Java của Exercism (MIT) vào nội dung module Code: node scripts/import-exercism.cjs <thư mục git clone>
 'use strict'
 const fs = require('node:fs')
 const path = require('node:path')
@@ -27,17 +19,17 @@ let commit = 'unknown'
 try {
   commit = execFileSync('git', ['-C', src, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 } catch {
-  /* not a git checkout */
+  /* bỏ qua */
 }
 
-/** "## 1. Define the expected oven time" sections → [{ id: 1, title }]. */
+// Các mục "## 1. Tên nhiệm vụ" thành [{ id: 1, title }]
 function tasksOf(md) {
   const out = []
   for (const m of md.matchAll(/^## (\d+)\.\s+(.+)$/gm)) out.push({ id: Number(m[1]), title: m[2].trim() })
   return out
 }
 
-/** Hints split by task: { general, tasks: { [n]: md } }. */
+// Gợi ý tách theo nhiệm vụ: { general, tasks: { [n]: md } }
 function hintsOf(md) {
   const res = { general: '', tasks: {} }
   const parts = md.split(/^## /m)
@@ -52,6 +44,7 @@ function hintsOf(md) {
   return res
 }
 
+// Liệt kê đệ quy các file .java trong thư mục
 const javaFiles = (dir) => {
   const out = []
   const walk = (d) => {
@@ -65,22 +58,20 @@ const javaFiles = (dir) => {
   return out
 }
 
-/** Test file with @Disabled removed (Exercism disables all but the first test for the CLI workflow). */
+// File test bỏ @Disabled (Exercism tắt mọi test trừ test đầu cho luồng CLI)
 const cleanTest = (code) =>
   code.replace(/^[ \t]*@Disabled(\(.*?\))?[ \t]*\n/gm, '').replace(/^import org\.junit\.jupiter\.api\.Disabled;\n/m, '')
 
-/**
- * Practice exercises left out, with the reason: they cannot be graded fairly in the app.
- */
+// Bài luyện bị bỏ kèm lý do: app không chấm công bằng được
 const PRACTICE_SKIP = {
-  // refactoring exercises: the starter code already passes every test
+  // Bài refactor: code khởi đầu đã qua mọi test
   ledger: 'refactoring',
   markdown: 'refactoring',
   'tree-building': 'refactoring',
-  // need libraries the app does not ship
+  // Cần thư viện app không kèm theo
   'rest-api': 'needs org.json',
   hangman: 'needs RxJava',
-  // the reference solution needs a second class / runs past the time limit on large puzzles
+  // Lời giải mẫu cần thêm lớp hoặc chạy quá giờ trên bài lớn
   forth: 'reference needs extra classes',
   alphametics: 'reference too slow for the grading time limit',
 }
@@ -110,7 +101,7 @@ for (const e of config.exercises.concept) {
     .map(file)
     .filter((f) => !testPaths.has(f.path))
   const exemplar = meta.files.exemplar.map((p) => file(path.join(dir, p)))
-  // Read-only files the learner gets with the exercise (e.g. an exception class they must use).
+  // File chỉ đọc đi kèm bài (vd lớp exception người học phải dùng)
   const editor = (meta.files.editor ?? []).map((p) => file(path.join(dir, p)))
   const instructions = read('exercises', 'concept', e.slug, '.docs', 'instructions.md')
   exercises.push({
@@ -136,8 +127,7 @@ for (const e of config.exercises.concept) {
   })
 }
 
-// Practice exercises: one task each (pass every test), difficulty 1-10, linked to concepts through `practices`
-// and `prerequisites`. Written to a separate file so the concept course stays small.
+// Bài luyện: mỗi bài một nhiệm vụ (qua mọi test), độ khó 1-10, liên kết khái niệm; ghi file riêng để khoá học gọn
 const practice = []
 for (const e of config.exercises.practice) {
   if (e.status === 'deprecated' || PRACTICE_SKIP[e.slug]) continue
@@ -152,7 +142,7 @@ for (const e of config.exercises.practice) {
     return { ...f, content: cleanTest(f.content) }
   })
   const testPaths = new Set(tests.map((t) => t.path))
-  // extra test classes (e.g. tests for a provided class) are not part of the learner's goal
+  // Lớp test phụ (vd test cho lớp có sẵn) không nằm trong mục tiêu của người học
   const helpers = javaFiles(path.join(dir, 'src', 'test', 'java'))
     .map(file)
     .filter((f) => !testPaths.has(f.path) && !/@Test\b/.test(f.content))

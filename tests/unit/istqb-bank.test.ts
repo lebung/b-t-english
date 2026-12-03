@@ -1,5 +1,4 @@
-// Integrity of the bundled ISTQB practice bank: exam-style structure, keys consistent with the explanations, every
-// Learning Objective covered, enough questions for several distinct standard mock exams, no near-duplicates.
+// Toàn vẹn ngân hàng câu hỏi ISTQB có sẵn: cấu trúc, khoá khớp giải thích, phủ mọi LO, đủ cho nhiều đề, không trùng gần
 import { describe, expect, it } from 'vitest'
 import { BUNDLED, SYLLABUS } from '../../src/modules/istqb/main/content'
 import { similarity } from '../../src/modules/istqb/shared/analysis'

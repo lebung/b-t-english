@@ -1,5 +1,4 @@
-// Server calendar + schedule logic: time-zone helpers, due computation with catch-up windows in the learner's zone,
-// period keys (day / ISO week / month), pushed schedule parsing and the streak port.
+// Lịch và múi giờ phía server: tính đến hạn có cửa sổ bù, khoá kỳ (ngày/tuần ISO/tháng), phân tích lịch đẩy lên
 import { describe, expect, it } from 'vitest'
 import {
   addDays,
@@ -22,11 +21,12 @@ import { parseCommand, safeEqual, splitHtml } from '../../supabase/functions/_sh
 
 const HCM = 'Asia/Ho_Chi_Minh'
 const NY = 'America/New_York'
+// Thời điểm từ chuỗi ISO
 const at = (iso: string) => new Date(iso)
 
 describe('server dates – time zones', () => {
   it('maps instants to the learner calendar day and hour', () => {
-    expect(dateKeyIn(at('2026-11-04T17:30:00Z'), HCM)).toBe('2026-11-05') // 00:30 local
+    expect(dateKeyIn(at('2026-11-04T17:30:00Z'), HCM)).toBe('2026-11-05')
     expect(dateKeyIn(at('2026-11-04T16:59:00Z'), HCM)).toBe('2026-11-04')
     expect(hourIn('2026-11-05T13:00:00Z', HCM)).toBe(20)
     expect(hourIn('2026-11-05T13:00:00Z', 'UTC')).toBe(13)
@@ -35,7 +35,7 @@ describe('server dates – time zones', () => {
   it('converts a local wall-clock time to the right instant, also across DST', () => {
     expect(zonedTime('2026-11-05', '07:00', HCM).toISOString()).toBe('2026-11-05T00:00:00.000Z')
     expect(zonedTime('2026-11-05', '00:00', HCM).toISOString()).toBe('2026-11-04T17:00:00.000Z')
-    // US daylight saving time ends on 2026-11-01.
+    // Giờ mùa hè Mỹ kết thúc ngày 2026-11-01
     expect(zonedTime('2026-10-30', '07:00', NY).toISOString()).toBe('2026-10-30T11:00:00.000Z')
     expect(zonedTime('2026-11-02', '07:00', NY).toISOString()).toBe('2026-11-02T12:00:00.000Z')
   })
@@ -43,7 +43,7 @@ describe('server dates – time zones', () => {
   it('date-key arithmetic is time-zone free', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
     expect(addDays('2026-03-01', -1)).toBe('2026-02-28')
-    expect(weekdayOf('2026-11-05')).toBe(4) // Thursday
+    expect(weekdayOf('2026-11-05')).toBe(4)
     expect(weekStart('2026-11-08')).toBe('2026-11-02')
     expect(isoWeekKey('2026-11-05')).toBe('2026-W45')
     expect(isoWeekKey('2027-01-01')).toBe('2026-W53')
@@ -63,25 +63,24 @@ describe('server schedules – due computation in the learner time zone', () => 
   const schedules = defaultSchedules('20:00')
 
   it('the morning brief is due from 07:00 local until local midnight, once per day', () => {
-    expect(lastOccurrence('morningBrief', schedules.morningBrief, at('2026-11-04T23:59:00Z'), HCM)).toBeNull() // 06:59
+    expect(lastOccurrence('morningBrief', schedules.morningBrief, at('2026-11-04T23:59:00Z'), HCM)).toBeNull()
     const occ = lastOccurrence('morningBrief', schedules.morningBrief, at('2026-11-05T00:02:00Z'), HCM)
     expect(occ).toMatchObject({ key: '2026-11-05', day: '2026-11-05' })
     expect(occ?.until.toISOString()).toBe('2026-11-05T17:00:00.000Z')
     const due = dueSchedules(at('2026-11-05T00:02:00Z'), schedules, new Set(), HCM)
     expect(due.map((d) => d.kind)).toEqual(['morningBrief'])
     expect(due[0]?.catchUp).toBe(false)
-    // Already sent (notification_log) → not due again.
     expect(dueSchedules(at('2026-11-05T00:30:00Z'), schedules, new Set(['morningBrief:2026-11-05']), HCM)).toEqual([])
   })
 
   it('catches up a missed morning brief later the same day, flagged as catch-up', () => {
-    const due = dueSchedules(at('2026-11-05T05:00:00Z'), schedules, new Set(), HCM) // 12:00 local
+    const due = dueSchedules(at('2026-11-05T05:00:00Z'), schedules, new Set(), HCM)
     expect(due).toHaveLength(1)
     expect(due[0]).toMatchObject({ kind: 'morningBrief', catchUp: true })
   })
 
   it('the same UTC instant is a different day in another zone', () => {
-    const now = at('2026-11-05T13:05:00Z') // 20:05 in Vietnam, 08:05 in New York
+    const now = at('2026-11-05T13:05:00Z')
     const vn = dueSchedules(now, schedules, new Set(), HCM).map((d) => `${d.kind}:${d.key}`)
     const ny = dueSchedules(now, schedules, new Set(), NY).map((d) => `${d.kind}:${d.key}`)
     expect(vn).toEqual(['morningBrief:2026-11-05', 'eveningReminder:2026-11-05'])

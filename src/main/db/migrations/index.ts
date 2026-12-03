@@ -1,3 +1,4 @@
+// Danh sách migration chỉ thêm, không sửa migration đã phát hành
 import fs from 'node:fs'
 import type { AppDatabase } from '../database'
 import { writeFileAtomic } from '../database'
@@ -7,13 +8,14 @@ import { V3_SRS_LEARNING_STEPS } from './v3_srs_learning_steps'
 import { V4_TELEGRAM_MESSAGES } from './v4_telegram_messages'
 import { V5_SYNC_OUTBOX } from './v5_sync_outbox'
 
+// Một migration: version tăng dần, sql chạy trong một transaction
 export interface Migration {
   version: number
   name: string
   sql: string
 }
 
-/** Append-only. Never edit a released migration – add a new one instead. */
+// Chỉ thêm, không sửa migration đã phát hành – cần đổi thì thêm bản mới
 export const MIGRATIONS: Migration[] = [
   { version: 1, name: 'initial schema', sql: V1_INITIAL },
   { version: 2, name: 'search and history indexes', sql: V2_GENERATED_CONTENT_INDEX },
@@ -22,8 +24,10 @@ export const MIGRATIONS: Migration[] = [
   { version: 5, name: 'multi-device sync outbox and triggers', sql: V5_SYNC_OUTBOX },
 ]
 
+// Phiên bản schema mới nhất mà app này hỗ trợ
 export const LATEST_SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.version ?? 0
 
+// Phiên bản schema hiện tại của CSDL (tạo bảng sổ migration nếu chưa có)
 export function currentSchemaVersion(db: AppDatabase): number {
   db.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (
     version INTEGER PRIMARY KEY,
@@ -33,12 +37,10 @@ export function currentSchemaVersion(db: AppDatabase): number {
   return Number(db.value('SELECT COALESCE(MAX(version), 0) FROM schema_migrations') ?? 0)
 }
 
-/**
- * Applies pending migrations, each in its own transaction. Before upgrading an existing
- * database a byte-for-byte copy is written next to it, so an upgrade can never lose data.
- */
+// Chạy các migration còn thiếu, mỗi cái một transaction; có bản sao dự phòng trước khi nâng cấp
 export function runMigrations(db: AppDatabase, migrations: Migration[] = MIGRATIONS): { from: number; to: number } {
   const from = currentSchemaVersion(db)
+  // CSDL do bản app mới hơn tạo: dừng thay vì làm hỏng dữ liệu
   if (from > (migrations[migrations.length - 1]?.version ?? 0)) {
     throw new Error(
       `Dữ liệu được tạo bởi phiên bản B&T English mới hơn (schema v${from}). Hãy cài bản mới nhất của ứng dụng. ` +
@@ -46,6 +48,7 @@ export function runMigrations(db: AppDatabase, migrations: Migration[] = MIGRATI
     )
   }
   const pending = migrations.filter((m) => m.version > from).sort((a, b) => a.version - b.version)
+  // Sao nguyên byte cạnh CSDL trước khi nâng cấp để không bao giờ mất dữ liệu
   if (pending.length && from > 0 && db.filePath && fs.existsSync(db.filePath)) {
     writeFileAtomic(`${db.filePath}.pre-migration-v${from}`, db.exportBytes())
   }
@@ -63,10 +66,7 @@ export function runMigrations(db: AppDatabase, migrations: Migration[] = MIGRATI
   return { from, to: pending.length ? (pending[pending.length - 1] as Migration).version : from }
 }
 
-/**
- * Applies a feature module's own migrations (namespaced by module id). Must run after the kernel
- * migrations, which create the bookkeeping table.
- */
+// Chạy migration riêng của module (theo module id); phải chạy sau migration lõi vì bảng sổ do chúng tạo
 export function runModuleMigrations(db: AppDatabase, moduleId: string, migrations: Migration[]): number {
   const applied = new Set(
     db

@@ -1,38 +1,41 @@
-// Output types of the coach module shared by main and renderer (types only, no runtime code).
+// Kiểu đầu ra của module coach dùng chung main/renderer
 import type { ProviderId, Skill } from '@shared/types'
 
 export type CoachPeriod = 'day' | 'week' | 'month'
 
 export type ScheduleKind = 'morningBrief' | 'eveningReminder' | 'dailyReport' | 'weeklyReport' | 'monthlyReport'
 
+// Kênh nhận của một lịch
 export interface ScheduleChannels {
   app: boolean
   telegram: boolean
 }
 
+// Cấu hình một lịch thông báo
 export interface ScheduleConfig {
   enabled: boolean
-  /** Local time "HH:MM". */
   time: string
   channels: ScheduleChannels
-  /** Weekly report only: 0 = Sunday … 6 = Saturday. */
+  // Chỉ báo cáo tuần: 0 = Chủ nhật … 6 = Thứ bảy
   weekday?: number
-  /** Monthly report only: day of month 1–28. */
+  // Chỉ báo cáo tháng: ngày 1–28
   dayOfMonth?: number
 }
 
 export type ScheduleMap = Record<ScheduleKind, ScheduleConfig>
 
+// Chuỗi song ngữ
 export interface Bilingual {
   en: string
   vi: string
 }
 
+// Chênh lệch so với kỳ trước
 export interface Delta {
   current: number
   previous: number
   change: number
-  /** Relative change in percent, null when the previous value is 0. */
+  // Phần trăm thay đổi, null khi giá trị trước là 0
   pct: number | null
 }
 
@@ -57,6 +60,7 @@ export type AnomalyCode =
   | 'app_without_study'
   | 'no_activity'
 
+// Một bất thường phát hiện được
 export interface HabitAnomaly {
   code: AnomalyCode
   severity: 'info' | 'warning'
@@ -64,6 +68,7 @@ export interface HabitAnomaly {
   vi: string
 }
 
+// Một buổi học đã gom
 export interface StudySession {
   start: string
   end: string
@@ -71,6 +76,7 @@ export interface StudySession {
   activities: number
 }
 
+// Số liệu thói quen của một ngày
 export interface DailyHabit {
   date: string
   studyMinutes: number
@@ -78,38 +84,34 @@ export interface DailyHabit {
   activities: number
 }
 
+// Thống kê thói quen của một kỳ
 export interface HabitStats {
   period: CoachPeriod
   key: string
   label: Bilingual
   from: string
   to: string
-  /** Days of the period that have already started (≥ 1). */
   elapsedDays: number
   activeDays: number
   studyMinutes: number
   appMinutes: number
   avgMinutesPerActiveDay: number
   dailyGoalMinutes: number
-  /** Studied minutes / (goal × elapsed days), 0..1+. */
+  // Phút học / (mục tiêu × số ngày đã qua)
   goalRate: number
   appSessions: { count: number; medianMinutes: number; totalMinutes: number }
   studySessions: { count: number; medianMinutes: number; longestMinutes: number; list: StudySession[] }
   firstStudyAt: string | null
   lastStudyAt: string | null
-  /** Studied minutes per local hour (0..23). */
   hourHistogram: number[]
-  /** Minutes the app was actively used per local hour (0..23). */
   appHourHistogram: number[]
-  /** Studied minutes per weekday, Monday first. */
   weekdayMinutes: number[]
   preferredHours: number[]
-  /** Monday = 0 … Sunday = 6. */
+  // Thứ Hai = 0 … Chủ nhật = 6
   preferredWeekdays: number[]
   moduleMix: { module: string; studyMinutes: number; appMinutes: number; activities: number }[]
   skillMix: { skill: Skill; minutes: number; share: number }[]
   weakestSkills: Skill[]
-  /** Share of studied minutes spent on the weakest skills (0..1). */
   weakSkillShare: number
   avgScore: number | null
   scoreTrend: { date: string; score: number }[]
@@ -120,7 +122,7 @@ export interface HabitStats {
   plan: { done: number; total: number; skipped: number; rate: number | null }
   quests: { completed: number; total: number }
   streak: { current: number; longest: number }
-  /** 0..100 – active-day ratio plus regularity of start times. */
+  // 0..100: tỷ lệ ngày hoạt động cộng độ đều giờ bắt đầu
   consistency: number
   daily: DailyHabit[]
   reminders: { sent: number; followed: number; rate: number | null }
@@ -131,6 +133,7 @@ export interface HabitStats {
 export type PlanModule =
   'listening' | 'speaking' | 'reading' | 'writing' | 'grammar' | 'vocabulary' | 'cinema' | 'tutor'
 
+// Một khuyến nghị
 export interface CoachRecommendation {
   title: string
   why: string
@@ -139,8 +142,8 @@ export interface CoachRecommendation {
   minutes: number
 }
 
+// Kế hoạch của một ngày
 export interface CoachPlanDay {
-  /** YYYY-MM-DD */
   day: string
   focus: string
   modules: PlanModule[]
@@ -148,6 +151,7 @@ export interface CoachPlanDay {
   minutes: number
 }
 
+// Lời khuyên (AI hoặc offline)
 export interface CoachAdvice {
   headline: string
   summary: string
@@ -162,6 +166,7 @@ export interface CoachAdvice {
 
 export type DeliveryChannel = 'app' | 'telegram'
 
+// Báo cáo dạng tóm tắt
 export interface CoachReportSummary {
   id: number
   period: CoachPeriod
@@ -175,13 +180,15 @@ export interface CoachReportSummary {
   appliedAt: string | null
 }
 
+// Báo cáo đầy đủ
 export interface CoachReport extends CoachReportSummary {
   stats: HabitStats
   advice: CoachAdvice
-  /** Why the offline advice was used although AI was requested. */
+  // Lý do dùng lời khuyên offline dù đã yêu cầu AI
   fallbackReason: string | null
 }
 
+// Dữ liệu trang tổng quan
 export interface CoachOverview {
   stats: HabitStats
   latestReport: CoachReportSummary | null
@@ -190,6 +197,7 @@ export interface CoachOverview {
   today: string
 }
 
+// Trạng thái lịch thông báo
 export interface ScheduleState {
   schedules: ScheduleMap
   lastSent: Partial<Record<ScheduleKind, string>>
@@ -198,6 +206,7 @@ export interface ScheduleState {
   notificationsEnabled: boolean
 }
 
+// Kết quả một câu hỏi đáp
 export interface AskResult {
   id: number
   question: string
@@ -207,17 +216,20 @@ export interface AskResult {
   createdAt: string
 }
 
+// Kết quả áp dụng kế hoạch
 export interface ApplyPlanResult {
   created: number
   skipped: number
   dates: string[]
 }
 
+// Kết quả gửi thử
 export interface SendTestResult {
   ok: boolean
   message: string
 }
 
+// Kết quả ghi tracking
 export interface TrackResult {
   sessions: number
   views: number

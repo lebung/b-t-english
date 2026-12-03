@@ -1,6 +1,4 @@
-// IPC contract of the IELTS module (channels 'ielts:*'): IELTS-format mock tests – Listening and Reading checked
-// against the answer key (answers stay in main until a section is submitted), Writing and Speaking banded by the AI
-// on the four official criteria, and the band history against the learner's target.
+// Hợp đồng IPC của module IELTS ('ielts:*'): đề thi thử, chấm bằng đáp án/AI, lịch sử band
 import { z } from 'zod'
 import { channel, clampedNumber, NoInput, type ChannelDef } from '@shared/ipc'
 import type { Reward } from '@shared/types'
@@ -8,19 +6,21 @@ import type { IeltsFormat, IeltsSkill } from '@core/ielts'
 
 export type { IeltsFormat, IeltsSkill }
 
+// Một lựa chọn đáp án
 export interface IeltsOption {
   key: string
   text: string
 }
 
-/** A question as shown during the test (no answer). */
+// Câu hỏi hiển thị khi làm bài (không có đáp án)
 export interface IeltsQuestion {
   n: number
   prompt: string
-  /** Per-question options (multiple choice); group options apply otherwise. */
+  // Lựa chọn riêng của câu; nếu không thì dùng lựa chọn của nhóm
   options: IeltsOption[] | null
 }
 
+// Bố cục câu hỏi (ghi chú, bảng, sơ đồ)
 export interface IeltsLayout {
   kind: 'note' | 'table' | 'flow_chart' | 'diagram' | string
   title?: string
@@ -33,6 +33,7 @@ export interface IeltsLayout {
   labels?: { number: number; x: number; y: number }[]
 }
 
+// Nhóm câu hỏi dùng chung hướng dẫn
 export interface IeltsGroup {
   id: string
   type: string
@@ -44,6 +45,7 @@ export interface IeltsGroup {
   questions: IeltsQuestion[]
 }
 
+// Bài đọc hiển thị
 export interface ReadingPassageView {
   id: string
   title: string
@@ -52,22 +54,25 @@ export interface ReadingPassageView {
   groups: IeltsGroup[]
 }
 
+// Phần nghe hiển thị
 export interface ListeningPartView {
   id: string
   part: number
   title: string
   speakers: { id: string; name: string; gender: 'female' | 'male'; accent: 'en-GB' | 'en-US' | 'en-AU' }[]
-  /** The recording's script, read aloud by the app; shown only after the section. */
+  // Lời thoại bản ghi, app đọc to; chỉ hiện sau phần thi
   lines: { speaker: string; text: string; pauseMs: number }[]
   groups: IeltsGroup[]
 }
 
+// Đặc tả biểu đồ Task 1
 export interface ChartSpec {
   kind: string
   title?: string
   [k: string]: unknown
 }
 
+// Đề Writing hiển thị
 export interface WritingTaskView {
   id: string
   task: 'ac1' | 'gt1' | 'task2'
@@ -78,6 +83,7 @@ export interface WritingTaskView {
   minutes: number
 }
 
+// Bộ đề Speaking hiển thị
 export interface SpeakingSetView {
   id: string
   title: string
@@ -86,13 +92,14 @@ export interface SpeakingSetView {
   part3: { title: string; questions: string[] }[]
 }
 
+// Một phần thi đưa cho renderer
 export type SectionView =
   | { skill: 'listening'; id: string; title: string; minutes: number; parts: ListeningPartView[] }
   | { skill: 'reading'; id: string; title: string; format: IeltsFormat; minutes: number; passages: ReadingPassageView[] }
   | { skill: 'writing'; id: string; title: string; format: IeltsFormat; minutes: number; tasks: WritingTaskView[] }
   | { skill: 'speaking'; id: string; title: string; minutes: number; set: SpeakingSetView }
 
-/** One reviewed question after a Listening/Reading section. */
+// Một câu đã xem lại sau phần Listening/Reading
 export interface ReviewItem {
   n: number
   given: string
@@ -103,6 +110,7 @@ export interface ReviewItem {
   where: string
 }
 
+// Điểm một tiêu chí chấm
 export interface CriterionResult {
   key: string
   name: string
@@ -110,6 +118,7 @@ export interface CriterionResult {
   commentVi: string
 }
 
+// Kết quả chấm một bài viết
 export interface WritingTaskResult {
   task: 'ac1' | 'gt1' | 'task2'
   words: number
@@ -118,29 +127,31 @@ export interface WritingTaskResult {
   criteria: CriterionResult[]
   strengthsVi: string
   improveVi: string
-  /** A few sentences rewritten at a higher band. */
+  // Vài câu viết lại ở band cao hơn
   upgrades: { original: string; better: string; whyVi: string }[]
 }
 
+// Kết quả một phần thi
 export interface SectionResult {
   attemptId: number
   skill: IeltsSkill
   testId: string
   title: string
   band: number
-  /** Listening/Reading: correct answers out of `outOf`. */
+  // Listening/Reading: số câu đúng trên outOf
   raw: number | null
   outOf: number | null
   review: ReviewItem[]
   writing: WritingTaskResult[] | null
   speaking: { criteria: CriterionResult[]; strengthsVi: string; improveVi: string; transcriptWords: number } | null
-  /** The band is an estimate (converted from an average table, or given by the AI). */
+  // Band là ước lượng (quy đổi từ bảng trung bình hoặc do AI)
   note: string
   mockId: string | null
   reward: Reward | null
   createdAt: string
 }
 
+// Thẻ một đề thi thử
 export interface MockTestCard {
   n: number
   format: IeltsFormat
@@ -149,10 +160,11 @@ export interface MockTestCard {
   task1: string
   task2: string
   speaking: string
-  /** Latest finished run of this mock (all four skills), if any. */
+  // Lần làm xong gần nhất của đề này (đủ 4 kỹ năng)
   lastOverall: number | null
 }
 
+// Thẻ một lần làm
 export interface AttemptCard {
   id: number
   skill: IeltsSkill
@@ -165,6 +177,7 @@ export interface AttemptCard {
   createdAt: string
 }
 
+// Kết quả một lượt thi thử đủ bốn kỹ năng
 export interface MockResultCard {
   mockId: string
   n: number | null
@@ -174,12 +187,13 @@ export interface MockResultCard {
   finishedAt: string
 }
 
+// Dữ liệu trang chủ IELTS
 export interface IeltsOverview {
   target: number | null
   format: IeltsFormat
-  /** Latest band per skill (from any attempt). */
+  // Band mới nhất mỗi kỹ năng
   latest: Record<IeltsSkill, number | null>
-  /** Estimated overall from the latest band of each skill (null until all four exist). */
+  // Tổng ước lượng từ band mới nhất mỗi kỹ năng (null đến khi đủ bốn)
   estimate: number | null
   mocks: MockTestCard[]
   results: MockResultCard[]
@@ -205,7 +219,7 @@ const MockId = z
 
 export const ieltsContract = {
   'ielts:overview': channel<IeltsOverview>()(NoInput),
-  /** A section to take; Listening/Reading come without answers. Writing takes `task1`,`task2` ids. */
+  // Một phần thi; Listening/Reading không kèm đáp án, Writing dùng id task1/task2
   'ielts:section': channel<SectionView>()(
     z.object({
       skill: Skill,
@@ -214,7 +228,7 @@ export const ieltsContract = {
       task2: Id.optional(),
     }),
   ),
-  /** Checks a Listening or Reading section; answers maps question number → answer. */
+  // Chấm phần Listening/Reading; answers ánh xạ số câu → đáp án
   'ielts:submitObjective': channel<SectionResult>()(
     z.object({
       skill: z.enum(['listening', 'reading']),
@@ -224,7 +238,7 @@ export const ieltsContract = {
       mockId: MockId,
     }),
   ),
-  /** Bands the two writing tasks with the AI (needs an AI key). */
+  // Chấm hai bài viết bằng AI (cần khoá AI)
   'ielts:submitWriting': channel<SectionResult>()(
     z.object({
       format: Format.default('academic'),
@@ -234,7 +248,7 @@ export const ieltsContract = {
       mockId: MockId,
     }),
   ),
-  /** Bands the speaking test from the transcripts and the measured fluency (needs an AI key). */
+  // Chấm bài nói từ bản ghi và độ trôi chảy đo được (cần khoá AI)
   'ielts:submitSpeaking': channel<SectionResult>()(
     z.object({
       id: Id,

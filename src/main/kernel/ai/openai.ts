@@ -1,4 +1,4 @@
-// OpenAI adapter (REST): chat completions, audio transcriptions and speech.
+// Adapter OpenAI: chat, chuyển giọng nói thành chữ và đọc văn bản
 import type { ModelInfo } from '@shared/types'
 import { httpRequest } from './http'
 import {
@@ -17,9 +17,10 @@ export const OPENAI_STT_MODEL = 'gpt-4o-mini-transcribe'
 export const OPENAI_TTS_MODEL = 'gpt-4o-mini-tts'
 export const OPENAI_VOICES = ['alloy', 'nova', 'shimmer', 'echo', 'onyx', 'fable', 'coral', 'sage'] as const
 
-/** Reasoning models only accept the default temperature. */
+// Model reasoning (o*, gpt-5) chỉ nhận temperature mặc định
 const fixedTemperature = (model: string) => /^(o\d|gpt-5)/.test(model)
 
+// Adapter OpenAI (REST)
 export class OpenAIProvider implements AiProvider {
   readonly id = 'openai' as const
   readonly capabilities = { json: true, transcribe: true, synthesize: true, audioInput: false }
@@ -34,10 +35,13 @@ export class OpenAIProvider implements AiProvider {
     return { authorization: `Bearer ${this.apiKey}` }
   }
 
+  // Chat completions; hỗ trợ ảnh, JSON mode và chặn nội dung bị lọc
   async generate(req: GenerateRequest): Promise<GenerateResult> {
+    // Âm thanh đầu vào với OpenAI đi qua transcribe, không gửi thẳng vào chat
     if (req.audio) throw new AiError('unsupported', 'Audio input is handled through transcription for OpenAI')
     const messages: { role: string; content: unknown }[] = req.messages.map((m) => ({ ...m }))
     const last = messages[messages.length - 1]
+    // Ảnh gửi dạng data URL gắn vào tin nhắn cuối
     if (req.image && last) {
       const url = `data:${req.image.mimeType};base64,${Buffer.from(req.image.data).toString('base64')}`
       last.content = [
@@ -50,6 +54,7 @@ export class OpenAIProvider implements AiProvider {
       messages: [{ role: 'system', content: req.system }, ...messages],
       max_completion_tokens: req.maxOutputTokens ?? 4096,
     }
+    // Model có temperature cố định thì không gửi tham số này
     if (!fixedTemperature(this.model)) body.temperature = req.temperature ?? 0.7
     if (req.json) body.response_format = { type: 'json_object' }
     const res = await httpRequest(`${BASE}/chat/completions`, {
@@ -68,7 +73,9 @@ export class OpenAIProvider implements AiProvider {
     return { text, model: this.model, provider: 'openai' }
   }
 
+  // Chuyển giọng nói thành chữ; hint làm prompt gợi ý để nhận dạng
   async transcribe(req: TranscribeRequest): Promise<string> {
+    // Chọn đuôi file theo mime để API nhận đúng định dạng
     const form = new FormData()
     const ext = req.mimeType.includes('wav')
       ? 'wav'
@@ -95,6 +102,7 @@ export class OpenAIProvider implements AiProvider {
     return (data.text ?? '').trim()
   }
 
+  // Đọc văn bản bằng OpenAI TTS, trả mp3; tốc độ kẹp trong 0.5–1.5
   async synthesize(req: SynthesizeRequest): Promise<SynthesizeResult> {
     const voice = req.voice && (OPENAI_VOICES as readonly string[]).includes(req.voice) ? req.voice : 'alloy'
     const res = await httpRequest(`${BASE}/audio/speech`, {
@@ -113,6 +121,7 @@ export class OpenAIProvider implements AiProvider {
     return { audio: new Uint8Array(await res.arrayBuffer()), mimeType: 'audio/mpeg' }
   }
 
+  // Lấy model chat, bỏ model audio, embedding, ảnh, realtime
   async listModels(signal?: AbortSignal): Promise<ModelInfo[]> {
     const res = await httpRequest(`${BASE}/models`, {
       method: 'GET',

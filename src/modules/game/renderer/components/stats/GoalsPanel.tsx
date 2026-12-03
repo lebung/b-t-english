@@ -1,4 +1,4 @@
-// Learning goals with progress (read-only here; goals are created and edited in the Journey module).
+// Mục tiêu học và tiến độ (chỉ đọc, tạo/sửa ở module Journey)
 import { CalendarClock, CheckCircle2, Flag, Target } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { localDateKey } from '@core/dates'
@@ -13,6 +13,7 @@ const KIND_LABELS = {
   custom: { en: 'Custom', vi: 'Tự đặt' },
 }
 
+// Bảng mục tiêu
 export function GoalsPanel({ reloadKey }: { reloadKey: number }) {
   const L = useL()
   const tx = useTx()

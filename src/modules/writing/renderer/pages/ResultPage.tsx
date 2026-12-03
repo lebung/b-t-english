@@ -1,5 +1,4 @@
-// Result of a writing submission: AI feedback (scores, diff, clickable errors, vocabulary) or the offline
-// rough estimate, plus a second round where the learner self-corrects and resubmits.
+// Kết quả bài viết: phản hồi AI hoặc ước lượng offline, và vòng hai tự sửa rồi nộp lại
 import { motion } from 'framer-motion'
 import {
   ArrowLeft,
@@ -44,6 +43,7 @@ interface NavState {
   xp?: number
 }
 
+// Nạp bài nộp rồi hiện kết quả
 export default function ResultPage() {
   const { id = '' } = useParams()
   const numericId = Number(id)
@@ -75,6 +75,7 @@ export default function ResultPage() {
   return <Result key={numericId} view={q.data} setView={(v) => q.setData(v)} navState={navState} />
 }
 
+// Chọn hiện kết quả AI hay offline
 function Result({
   view,
   setView,
@@ -168,7 +169,7 @@ function Result({
   )
 }
 
-// ---------- offline result ----------
+// Kết quả offline
 function OfflineView({
   view,
   onAnalyze,
@@ -226,7 +227,7 @@ function OfflineView({
   )
 }
 
-// ---------- AI feedback ----------
+// Phản hồi AI: điểm, diff, lỗi bấm được, từ vựng
 function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; feedback: WritingFeedback }) {
   const L = useL()
   const tx = useTx()
@@ -243,6 +244,7 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
     if (selected !== null) errorRefs.current[selected]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }, [selected])
 
+  // Lưu từ vựng gợi ý vào sổ từ
   const saveAll = async () => {
     setSavingAll(true)
     let created = 0
@@ -479,7 +481,7 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
   )
 }
 
-// ---------- round 2: self-correction ----------
+// Vòng 2: tự sửa
 function SelfCorrect({ view, setView }: { view: WritingSubmissionView; setView: (v: WritingSubmissionView) => void }) {
   const L = useL()
   const s = view.submission

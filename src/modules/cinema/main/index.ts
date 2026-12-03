@@ -1,9 +1,11 @@
-// Main-process side of the cinema module: registers IPC handlers on the kernel router.
+// Phía main của cinema: đăng ký handler IPC
 import type { ModuleMain } from '../../types.main'
 import { CinemaService } from './service'
 
+// Module main của cinema
 export const cinemaMain: ModuleMain = {
   id: 'cinema',
+  // Đăng ký các kênh IPC
   register(router, kernel) {
     const service = new CinemaService(kernel)
     router.handle('cinema:list', () => service.list())

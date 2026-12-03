@@ -1,5 +1,4 @@
-// Server building blocks: per-user daily AI quota, the user-scoped REST helper, the Gemini request format
-// (JSON mode, inline image/audio, error mapping), the Telegram client and FSRS on synced rows.
+// Khối nền của server: hạn mức AI theo ngày, REST theo người dùng, định dạng Gemini, client Telegram, FSRS
 import { describe, expect, it } from 'vitest'
 import { AiError, Gemini, generateJson, InvalidOutput } from '../../supabase/functions/_shared/gemini'
 import { AiQuota, DailyLimitError, parseLimit } from '../../supabase/functions/_shared/quota'

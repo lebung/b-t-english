@@ -1,6 +1,4 @@
-// AI prompts of the IELTS module: Writing (both tasks) and Speaking banded on the four public IELTS criteria.
-// The rubric summaries the model gets are our own wording (the official descriptors are not reproduced); every
-// prompt has a deterministic mock so tests and offline E2E runs work without a key.
+// Prompt AI của IELTS: chấm Writing và Speaking theo bốn tiêu chí công khai
 import { z } from 'zod'
 import { roundBand } from '@core/ielts'
 import { JSON_ONLY, jsonPrompt } from '../../../main/kernel/ai/prompt'
@@ -12,17 +10,17 @@ const Band = z
   .transform((b) => roundBand(b))
 const CommentVi = z.string().min(1).max(500)
 
-// ---------- writing ----------
-
+// Đầu vào của một đề viết
 export interface WritingTaskInput {
   task: 'ac1' | 'gt1' | 'task2'
   prompt: string
-  /** Chart / process / map data in text (Academic Task 1), or the letter's bullet points. */
+  // Dữ liệu biểu đồ/quy trình/bản đồ dạng chữ (Task 1 Academic) hoặc ý của thư
   data: string
   text: string
   words: number
 }
 
+// Đầu vào chấm Writing
 export interface WritingInput {
   tasks: WritingTaskInput[]
 }
@@ -48,7 +46,7 @@ const TaskOut = z.object({
 export const WritingOutSchema = z.object({ tasks: z.array(TaskOut).min(1).max(2) })
 export type WritingOut = z.infer<typeof WritingOutSchema>
 
-/** Our own summary of what separates the bands on each writing criterion (not the official wording). */
+// Tóm tắt riêng của chúng tôi về khác biệt giữa các band (không phải lời văn chính thức)
 export const WRITING_RUBRIC = [
   'Criteria (each 0–9 in half bands):',
   '- achievement: Task 1 = Task Achievement (a clear overview of the main trends/stages, key figures selected and compared accurately, no invented data; a letter covers every bullet with a suitable tone and purpose). Task 2 = Task Response (answers every part of the question, a clear position kept throughout, ideas extended and supported, not off topic).',
@@ -100,7 +98,7 @@ export const ieltsWritingPrompt = jsonPrompt<WritingInput, WritingOut>({
   mock: (input) => ({ tasks: input.tasks.map(mockWritingTask) }),
 })
 
-/** Deterministic estimate from length and sentence variety – only for tests and offline demo runs. */
+// Ước lượng cố định theo độ dài và đa dạng câu, chỉ cho test và demo offline
 export function mockWritingTask(t: WritingTaskInput): WritingOut['tasks'][number] {
   const min = t.task === 'task2' ? 250 : 150
   const sentences = t.text.split(/[.!?]+\s/).filter((s) => s.trim()).length
@@ -121,8 +119,7 @@ export function mockWritingTask(t: WritingTaskInput): WritingOut['tasks'][number
   }
 }
 
-// ---------- speaking ----------
-
+// Một câu trả lời Speaking
 export interface SpeakingAnswerInput {
   part: 1 | 2 | 3
   question: string
@@ -133,6 +130,7 @@ export interface SpeakingAnswerInput {
   longestPauseSec: number
 }
 
+// Đầu vào chấm Speaking
 export interface SpeakingInput {
   answers: SpeakingAnswerInput[]
 }
@@ -193,6 +191,7 @@ export const ieltsSpeakingPrompt = jsonPrompt<SpeakingInput, SpeakingOut>({
 
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length
 
+// Kết quả Speaking giả lập, cố định cho test và offline
 export function mockSpeaking(input: SpeakingInput): SpeakingOut {
   const total = input.answers.reduce((n, a) => n + words(a.transcript), 0)
   const voiced = input.answers.reduce((n, a) => n + a.speakingSec, 0)

@@ -1,11 +1,10 @@
-// UI sweep: every main route renders (no blank screen, no error boundary, no horizontal overflow),
-// in both window sizes and both themes, with screenshots saved for review in docs/screenshots.
+// Quét UI: mọi route hiển thị tốt ở hai cỡ cửa sổ, hai giao diện, ảnh lưu vào docs/screenshots
 import fs from 'node:fs'
 import path from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { expectNoSeriousErrors, launchApp, switchMode, type LaunchedApp } from './fixtures'
 
-/** The route sweep visits /code, which switches the app to programming mode: start from English again. */
+// Quét route ghé /code làm app sang chế độ lập trình: bắt đầu lại từ tiếng Anh
 async function englishMode(page: Page) {
   await switchMode(page, 'english')
   await expect(page.getByTestId('page-journey').first()).toBeVisible()
@@ -46,7 +45,6 @@ test.describe.configure({ mode: 'serial' })
 
 test.beforeAll(async () => {
   lq = await launchApp()
-  // Finish onboarding through the API so the sweep starts on the dashboard.
   await lq.page.evaluate(async () => {
     await window.lq.invoke('learner:updateProfile', {
       displayName: 'Minh',
@@ -64,6 +62,7 @@ test.afterAll(async () => {
   await lq?.close()
 })
 
+// Quét mọi route với một giao diện và cỡ cửa sổ, tuỳ chọn chụp ảnh
 async function sweep(theme: 'dark' | 'light', width: number, height: number, shots: boolean) {
   const { page, app } = lq
   await app.evaluate(
@@ -107,7 +106,7 @@ test('keyboard: Ctrl+K opens search, F1 opens shortcuts, Ctrl+, opens settings',
   const { page } = lq
   await englishMode(page)
   await page.evaluate(() => (window.location.hash = '#/'))
-  // '/' opens the current mode's home (the sweep may have left the app in programming mode): wait for it.
+  // '/' mở trang chủ của chế độ hiện tại (có thể đang ở lập trình): chờ nó
   await expect(page.locator('[data-testid^="page-"]').first()).toBeVisible()
   await page.keyboard.press('Control+K')
   await expect(page.getByRole('dialog')).toBeVisible()

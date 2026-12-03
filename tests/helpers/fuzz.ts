@@ -1,6 +1,4 @@
-// Schema-driven input generator for the IPC abuse tests. Walks a zod 4 schema to build one valid sample,
-// then derives hostile variants: every leaf replaced by wrong types, boundary values and nasty strings,
-// fields removed, unknown / prototype-pollution keys added, and generic garbage payloads.
+// Sinh đầu vào từ schema zod cho test abuse IPC: một mẫu hợp lệ rồi các biến thể thù địch
 import type { z } from 'zod'
 
 interface Def {
@@ -8,12 +6,13 @@ interface Def {
   [k: string]: unknown
 }
 type Schema = z.ZodType
+// Lấy định nghĩa nội bộ của schema zod
 const defOf = (s: Schema): Def => (s as unknown as { _zod: { def: Def } })._zod.def
 
 export const SECRET_GEMINI = 'AIzaSyFAKE-SECRET-0123456789abcdefghijklmn'
 export const SECRET_OPENAI = 'sk-proj-FAKESECRET0123456789abcdefABCDEF'
 
-/** Hostile strings: whitespace, huge, emoji / ZWJ / flags, zero-width, RTL override, combining marks, markup, SQL, regex. */
+// Chuỗi thù địch: khoảng trắng, rất dài, emoji, RTL, markup, SQL, regex
 export const NASTY_STRINGS: [string, string][] = [
   ['empty', ''],
   ['spaces', '   '],
@@ -60,12 +59,14 @@ const WRONG_TYPES: [string, unknown][] = [
   ['number', 42],
 ]
 
+// Đối tượng lồng sâu `depth` tầng
 function deepNested(depth: number): unknown {
   let o: Record<string, unknown> = { leaf: 1 }
   for (let i = 0; i < depth; i++) o = { a: o, id: 1 }
   return o
 }
 
+// Payload thử ô nhiễm prototype
 const protoPayload = (): Record<string, unknown> =>
   JSON.parse('{"__proto__":{"polluted":"yes"},"constructor":{"prototype":{"polluted":"yes"}}}') as Record<
     string,
@@ -101,6 +102,7 @@ const STRING_CANDIDATES = [
   'a',
 ]
 
+// Dựng một mẫu hợp lệ từ schema
 export function sample(schema: Schema): unknown {
   const d = defOf(schema)
   switch (d.type) {
@@ -172,7 +174,7 @@ export function sample(schema: Schema): unknown {
 
 type Leaf = { path: (string | number)[]; schema: Schema }
 
-/** Leaves (and containers) of a sample with the schema that validates them. */
+// Các lá (và container) của mẫu cùng schema kiểm tra chúng
 function leaves(schema: Schema, path: (string | number)[] = []): Leaf[] {
   const d = defOf(schema)
   switch (d.type) {
@@ -206,6 +208,7 @@ function leaves(schema: Schema, path: (string | number)[] = []): Leaf[] {
   }
 }
 
+// Bóc các lớp optional/nullable/default để lấy kiểu bên trong
 const innermost = (s: Schema): Def => {
   let d = defOf(s)
   while (['optional', 'nullable', 'default', 'nonoptional', 'readonly', 'catch', 'prefault', 'pipe'].includes(d.type))
@@ -213,6 +216,7 @@ const innermost = (s: Schema): Def => {
   return d
 }
 
+// Bản sao của đối tượng với giá trị đặt (hoặc xoá) tại đường dẫn
 function setAt(obj: unknown, path: (string | number)[], value: unknown, remove = false): unknown {
   const root = structuredClone(obj)
   let cur = root as Record<string | number, unknown>
@@ -223,6 +227,7 @@ function setAt(obj: unknown, path: (string | number)[], value: unknown, remove =
   return root
 }
 
+// Các giá trị thù địch cho một lá của schema
 function valuesFor(schema: Schema): [string, unknown][] {
   const d = innermost(schema)
   const out: [string, unknown][] = [...WRONG_TYPES]
@@ -275,6 +280,7 @@ export interface Variant {
   payload: unknown
 }
 
+// Mọi biến thể thù địch của một schema, mỗi biến thể kèm mô tả
 export function variants(schema: Schema): Variant[] {
   const base = sample(schema)
   const out: Variant[] = [{ desc: 'valid sample', payload: base }]
@@ -291,6 +297,7 @@ export function variants(schema: Schema): Variant[] {
   return out
 }
 
+// Từ chối nếu promise không xong trong ms
 export function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
   let timer: NodeJS.Timeout | undefined
   return Promise.race([

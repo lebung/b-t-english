@@ -1,4 +1,4 @@
-// Learning goals CRUD (kernel channels learner:goals / saveGoal / deleteGoal).
+// Quản lý mục tiêu học
 import { AnimatePresence, motion } from 'framer-motion'
 import { CalendarDays, Check, Pencil, Plus, Target, Trash2 } from 'lucide-react'
 import { useState } from 'react'
@@ -31,6 +31,7 @@ type GoalDraft = {
   status: LearningGoal['status']
 }
 
+// Mục tiêu trống cho form
 const EMPTY: GoalDraft = {
   kind: 'short',
   title: '',
@@ -40,6 +41,7 @@ const EMPTY: GoalDraft = {
   status: 'active',
 }
 
+// Thêm, sửa, xóa mục tiêu học
 export function GoalsPanel() {
   const L = useL()
   const fmt = useFormat()
@@ -67,7 +69,7 @@ export function GoalsPanel() {
         await api('learner:saveGoal', {
           ...g,
           title: g.title.trim(),
-          // The contract accepts exactly 'YYYY-MM-DD' or null (older goals may carry a full timestamp).
+          // hợp đồng chỉ nhận 'YYYY-MM-DD' hoặc null (mục tiêu cũ có thể mang timestamp đầy đủ)
           targetDate: /^\d{4}-\d{2}-\d{2}/.test(g.targetDate ?? '') ? (g.targetDate as string).slice(0, 10) : null,
           targetValue: g.metric === 'none' ? 0 : g.targetValue,
         }),

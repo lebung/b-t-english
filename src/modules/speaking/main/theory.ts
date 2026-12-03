@@ -1,6 +1,4 @@
-// Tiny allowlisted converter for pronunciation theory markup (from the Cadence pack). The markup is never
-// injected as HTML: it is parsed into plain blocks (heading / paragraph / list) with bold/italic runs that
-// React renders as text. Every other tag is dropped; script/style/iframe content is discarded entirely.
+// Bộ chuyển markup lý thuyết phát âm theo allowlist, không bao giờ chèn HTML thô
 
 import type { InlineRun, TheoryBlock } from '../contract'
 
@@ -37,11 +35,12 @@ const NAMED_ENTITIES: Readonly<Record<string, string>> = {
   ldquo: '“',
 }
 
+// Giải mã các HTML entity thường gặp
 export function decodeEntities(text: string): string {
   return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, body: string) => {
     if (body[0] === '#') {
       const code = body[1] === 'x' || body[1] === 'X' ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10)
-      // Drop control characters and invalid code points.
+      // Bỏ ký tự điều khiển và code point không hợp lệ
       if (!Number.isFinite(code) || code < 32 || code > 0x10ffff) return ''
       return String.fromCodePoint(code)
     }
@@ -51,7 +50,7 @@ export function decodeEntities(text: string): string {
 
 const TOKEN_RE = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>|<|[^<]+/g
 
-/** Parses theory markup into safe blocks. */
+// Chuyển markup lý thuyết thành các khối an toàn
 export function theoryHtmlToBlocks(html: string): TheoryBlock[] {
   const blocks: TheoryBlock[] = []
   let block: { type: 'heading' | 'paragraph'; runs: InlineRun[] } | null = null
@@ -61,6 +60,7 @@ export function theoryHtmlToBlocks(html: string): TheoryBlock[] {
   let em = 0
   let dropping: string | null = null
 
+  // Chốt đoạn chữ đang gom
   const finishRuns = (runs: InlineRun[]): InlineRun[] => {
     const out = runs.filter((r) => r.text.length > 0)
     if (out[0]) out[0] = { ...out[0], text: out[0].text.replace(/^\s+/, '') }
@@ -68,6 +68,7 @@ export function theoryHtmlToBlocks(html: string): TheoryBlock[] {
     if (last) out[out.length - 1] = { ...last, text: last.text.replace(/\s+$/, '') }
     return out.filter((r) => r.text.length > 0)
   }
+  // Đóng khối đang mở
   const closeBlock = () => {
     if (block) {
       const runs = finishRuns(block.runs)
@@ -75,6 +76,7 @@ export function theoryHtmlToBlocks(html: string): TheoryBlock[] {
     }
     block = null
   }
+  // Đóng mục danh sách đang mở
   const closeItem = () => {
     if (item && list) {
       const runs = finishRuns(item)
@@ -87,6 +89,7 @@ export function theoryHtmlToBlocks(html: string): TheoryBlock[] {
     if (list?.items.length) blocks.push(list)
     list = null
   }
+  // Thêm chữ vào đoạn hiện tại theo kiểu đậm/nghiêng đang bật
   const addText = (raw: string) => {
     const text = decodeEntities(raw).replace(/\s+/g, ' ')
     if (!text.trim() && !(item ?? block)) return
@@ -148,14 +151,13 @@ export function theoryHtmlToBlocks(html: string): TheoryBlock[] {
     }
     if (STRONG.has(tag)) strong = Math.max(0, strong + (closing ? -1 : 1))
     else if (EM.has(tag)) em = Math.max(0, em + (closing ? -1 : 1))
-    // Any other tag (a, span, img, …) is ignored; its text content is kept as plain text.
   }
   closeList()
   closeBlock()
   return blocks
 }
 
-/** Plain-text version (used for search, TTS and tests). */
+// Bản văn thuần (cho tìm kiếm, TTS và test)
 export function theoryHtmlToText(html: string): string {
   return theoryHtmlToBlocks(html)
     .map((b) =>

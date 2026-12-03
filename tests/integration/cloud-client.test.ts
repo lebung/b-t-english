@@ -1,5 +1,4 @@
-// CloudClient against a fake Supabase: server config, email OTP sign-in, encrypted session storage,
-// token refresh (before expiry, on 401, revoked), request paths/headers for REST, RPC, Storage, Functions.
+// CloudClient với Supabase giả: cấu hình, đăng nhập OTP, session mã hoá, làm mới token, request
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -9,6 +8,7 @@ import { makeApp } from '../helpers/kernel'
 
 const EMAIL = 'Lan.Nguyen@example.com'
 
+// Dựng CloudClient với đồng hồ giả chỉnh tay được
 async function setup(opts: { configure?: boolean } = {}) {
   const server = new FakeCloud()
   let t = Date.parse('2026-11-05T08:00:00.000Z')
@@ -26,6 +26,7 @@ async function setup(opts: { configure?: boolean } = {}) {
   return { server, clock, ...app, cloud: app.kernel.cloud, signIn }
 }
 
+// Mã lỗi của CloudError (hoặc 'other:...' nếu lỗi khác)
 const errCode = async (p: Promise<unknown>) => {
   try {
     await p
@@ -61,7 +62,7 @@ describe('cloud client – configuration', () => {
     })
     expect(st).toMatchObject({ configured: true, url: FAKE_URL })
     expect(cloud.config()).toEqual({ url: FAKE_URL, anonKey: FAKE_ANON })
-    // localhost over http is allowed for a local Supabase (supabase start)
+    // localhost qua http được phép cho Supabase local
     expect(() => cloud.configure('http://localhost:54321', FAKE_ANON)).not.toThrow()
   })
 
@@ -143,7 +144,7 @@ describe('cloud client – email OTP sign-in', () => {
   it('changing the server URL drops the session', async () => {
     const { cloud, signIn } = await setup()
     await signIn()
-    cloud.configure(FAKE_URL, `${FAKE_ANON}-rotated`) // same server, new key: stay signed in
+    cloud.configure(FAKE_URL, `${FAKE_ANON}-rotated`)
     expect(cloud.session()).not.toBeNull()
     cloud.configure('https://other.supabase.co', FAKE_ANON)
     expect(cloud.session()).toBeNull()
@@ -157,7 +158,7 @@ describe('cloud client – tokens', () => {
     const first = server.sessions[0]!.access
     await cloud.json('/rest/v1/devices?select=*')
     expect(server.requests.filter((r) => r.url.includes('grant_type=refresh_token'))).toHaveLength(0)
-    clock.advance((3600 - 30) * 1000) // 30 s left → refresh first
+    clock.advance((3600 - 30) * 1000)
     await Promise.all([cloud.json('/rest/v1/devices?select=*'), cloud.json('/rest/v1/devices?select=*')])
     expect(server.requests.filter((r) => r.url.includes('grant_type=refresh_token'))).toHaveLength(1)
     const latest = server.sessions[server.sessions.length - 1]!.access
@@ -239,7 +240,7 @@ describe('cloud client – request paths and headers', () => {
   it('maps HTTP errors to CloudError codes', async () => {
     const { cloud, signIn } = await setup()
     await signIn()
-    expect(await errCode(cloud.download('backups', 'someone-else/x.sqlite'))).toBe('bad_request') // 404
+    expect(await errCode(cloud.download('backups', 'someone-else/x.sqlite'))).toBe('bad_request')
     expect(await errCode(cloud.upload('backups', 'someone-else/x.sqlite', new Uint8Array([1])))).toBe('forbidden')
     expect(await errCode(cloud.json('/rest/v1/nope'))).toBe('bad_request')
   })

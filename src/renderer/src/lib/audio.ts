@@ -1,5 +1,4 @@
-// Audio helpers: text-to-speech (Windows voices offline, or OpenAI/Gemini voices through main) and
-// microphone recording converted to 16 kHz mono WAV, with simple pause/fluency analysis.
+// Tiện ích âm thanh: TTS (giọng Windows offline, hoặc OpenAI/Gemini qua main) và ghi âm WAV 16 kHz kèm phân tích nghỉ
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import { useApp } from './store'
@@ -9,21 +8,18 @@ export type Accent = 'en-US' | 'en-GB' | 'en-AU'
 export interface SpeakOptions {
   accent?: Accent
   rate?: number
-  /** Voice gender hint for dialogues (system voices only, best effort). */
+  /** Gợi ý giới tính giọng cho hội thoại (chỉ giọng hệ thống) */
   gender?: 'female' | 'male'
   onEnd?: () => void
 }
 
-// ---------- playback controller ----------
-// Exactly one thing speaks at a time. Every speak()/speakSequence() call takes a new "generation"; anything
-// belonging to an older generation (a pending AI request, a queued sentence, a running dialogue) is dropped,
-// and its promise resolves immediately so buttons never stay stuck in the "playing" state.
+// Mỗi lần nói lấy một generation mới; việc của đời cũ bị bỏ và promise kết thúc ngay
 
 let generation = 0
 let currentAudio: HTMLAudioElement | null = null
 let settleCurrent: (() => void) | null = null
 const listeners = new Set<(speaking: boolean) => void>()
-/** Resolved whenever playback is stopped, so work waiting on a download can give up immediately. */
+// Gọi khi dừng phát để việc đang chờ tải hủy ngay
 let supersededWaiters: (() => void)[] = []
 const superseded = () => new Promise<'superseded'>((r) => supersededWaiters.push(() => r('superseded')))
 
@@ -31,7 +27,7 @@ function setSpeaking(v: boolean) {
   for (const l of listeners) l(v)
 }
 
-/** Subscribe to "something is speaking" changes (used by buttons and players). */
+// Theo dõi trạng thái đang nói (cho nút và trình phát)
 export function onSpeakingChange(listener: (speaking: boolean) => void): () => void {
   listeners.add(listener)
   return () => {
@@ -39,6 +35,7 @@ export function onSpeakingChange(listener: (speaking: boolean) => void): () => v
   }
 }
 
+// Dừng mọi thứ đang phát và hủy việc đang chờ
 export function stopSpeaking() {
   generation++
   if (typeof speechSynthesis !== 'undefined' && (speechSynthesis.speaking || speechSynthesis.pending)) {
@@ -57,20 +54,20 @@ export function stopSpeaking() {
   setSpeaking(false)
 }
 
-// ---------- system (Windows) voices ----------
-
 let voiceCache: SpeechSynthesisVoice[] = []
+// Nạp danh sách giọng hệ thống
 function loadVoices() {
   if (typeof speechSynthesis === 'undefined') return
   const all = speechSynthesis.getVoices()
   if (all.length) voiceCache = all.filter((v) => v.lang.toLowerCase().startsWith('en'))
 }
 if (typeof speechSynthesis !== 'undefined') {
-  // Voices load asynchronously; warm the list up at start so the first click is not slow.
+  // Giọng tải bất đồng bộ: khởi động trước để lần bấm đầu không chậm
   loadVoices()
   speechSynthesis.addEventListener('voiceschanged', loadVoices)
 }
 
+// Danh sách giọng hệ thống, nạp nếu chưa có
 export function systemVoices(): SpeechSynthesisVoice[] {
   if (!voiceCache.length) loadVoices()
   return voiceCache
@@ -79,10 +76,7 @@ export function systemVoices(): SpeechSynthesisVoice[] {
 const FEMALE_HINT = /female|zira|aria|jenny|sonia|libby|hazel|susan|natasha|catherine|emma|ava|michelle/i
 const MALE_HINT = /male|david|mark|guy|ryan|george|james|william|christopher|eric|brian|andrew/i
 
-/**
- * Local (offline) voices start instantly; "Online (Natural)" voices need a network round-trip per sentence,
- * so they are only used when the learner picked one explicitly in Settings.
- */
+// Ưu tiên giọng local (bắt đầu ngay) hơn giọng Online (Natural) cần mạng mỗi câu
 export function pickVoice(
   voices: SpeechSynthesisVoice[],
   accent: Accent,
@@ -105,7 +99,7 @@ export function pickVoice(
   return pool[0] ?? null
 }
 
-/** Chromium stops long utterances after ~15 s, so long text is spoken in sentence-sized chunks. */
+// Chromium dừng câu dài sau ~15 s nên chia văn bản thành đoạn cỡ câu
 export function splitForSpeech(text: string, max = 220): string[] {
   const clean = text.replace(/\s+/g, ' ').trim()
   if (!clean) return []
@@ -123,6 +117,7 @@ export function splitForSpeech(text: string, max = 220): string[] {
   return out
 }
 
+// Đọc một đoạn bằng giọng hệ thống
 function speakSystemChunk(text: string, opts: SpeakOptions, rate: number, voiceUri: string, my: number) {
   return new Promise<void>((resolve) => {
     if (typeof speechSynthesis === 'undefined' || my !== generation) return resolve()
@@ -139,11 +134,12 @@ function speakSystemChunk(text: string, opts: SpeakOptions, rate: number, voiceU
     u.onend = done
     u.onerror = done
     speechSynthesis.speak(u)
-    // Chromium sometimes leaves the queue paused after cancel(); resume() kicks it.
+    // Chromium đôi khi để hàng đợi tạm dừng sau cancel(); resume() đẩy tiếp
     if (speechSynthesis.paused) speechSynthesis.resume()
   })
 }
 
+// Đọc văn bản bằng giọng hệ thống theo từng đoạn
 async function speakSystem(text: string, opts: SpeakOptions, rate: number, voiceUri: string, my: number) {
   for (const chunk of splitForSpeech(text)) {
     if (my !== generation) return
@@ -151,9 +147,7 @@ async function speakSystem(text: string, opts: SpeakOptions, rate: number, voice
   }
 }
 
-// ---------- AI voices (OpenAI / Gemini) ----------
-
-const ttsCache = new Map<string, string>() // key → object URL (main also keeps a disk cache)
+const ttsCache = new Map<string, string>() // key → object URL
 const inflight = new Map<string, Promise<string>>()
 const MAX_CACHE = 120
 
@@ -161,10 +155,10 @@ function aiVoice(engine: 'openai' | 'gemini', gender?: 'female' | 'male') {
   return engine === 'openai' ? (gender === 'male' ? 'onyx' : 'nova') : gender === 'male' ? 'Charon' : 'Kore'
 }
 
-/** Fetches (or reuses) the audio for a sentence. Concurrent requests for the same text share one download. */
+// Lấy (hoặc dùng lại) audio một câu; yêu cầu trùng văn bản dùng chung một lần tải
 function loadAiAudio(engine: 'openai' | 'gemini', text: string, rate: number, gender?: 'female' | 'male') {
   const voice = aiVoice(engine, gender)
-  // Gemini ignores the speed parameter (playbackRate is used instead), so its audio is cached at speed 1.
+  // Gemini bỏ qua tham số tốc độ (dùng playbackRate) nên cache ở tốc độ 1
   const speed = engine === 'openai' ? Math.round(rate * 100) / 100 : 1
   const key = `${engine}|${voice}|${speed}|${text}`
   const cached = ttsCache.get(key)
@@ -187,7 +181,7 @@ function loadAiAudio(engine: 'openai' | 'gemini', text: string, rate: number, ge
   return p
 }
 
-/** Starts downloading upcoming sentences so a dialogue plays without gaps (AI voices only). */
+// Tải trước các câu sắp tới để hội thoại phát liền mạch (chỉ giọng AI)
 export function prefetchSpeech(texts: { text: string; gender?: 'female' | 'male' }[], rate = 1) {
   const s = useApp.getState().settings
   const engine = s?.ttsEngine ?? 'system'
@@ -196,6 +190,7 @@ export function prefetchSpeech(texts: { text: string; gender?: 'female' | 'male'
   for (const t of texts.slice(0, 2)) void loadAiAudio(engine, t.text, r, t.gender).catch(() => undefined)
 }
 
+// Đọc bằng giọng AI
 async function speakAi(
   engine: 'openai' | 'gemini',
   text: string,
@@ -204,7 +199,7 @@ async function speakAi(
   gender?: 'female' | 'male',
 ) {
   const url = await Promise.race([loadAiAudio(engine, text, rate, gender), superseded()])
-  if (url === 'superseded' || my !== generation) return // superseded while downloading – never play late audio
+  if (url === 'superseded' || my !== generation) return // bị thay thế khi đang tải: không phát audio muộn
   await new Promise<void>((resolve) => {
     const audio = new Audio(url)
     currentAudio = audio
@@ -221,6 +216,7 @@ async function speakAi(
   })
 }
 
+// Bắt đầu đọc ngay theo engine đã chọn
 async function speakNow(text: string, opts: SpeakOptions, my: number) {
   const s = useApp.getState().settings
   const rate = (opts.rate ?? 1) * (s?.speechRate ?? 1)
@@ -229,15 +225,12 @@ async function speakNow(text: string, opts: SpeakOptions, my: number) {
     if (engine !== 'system') await speakAi(engine, text, rate, my, opts.gender)
     else await speakSystem(text, opts, rate, s?.systemVoiceUri ?? '', my)
   } catch {
-    // AI voice unavailable (no key, offline, quota): fall back to Windows voices.
+    // Giọng AI không dùng được (không khóa, offline, quota): quay về giọng Windows
     if (my === generation) await speakSystem(text, opts, rate, s?.systemVoiceUri ?? '', my)
   }
 }
 
-/**
- * Speaks English text with the learner's chosen engine. Starting a new speak() stops whatever was playing
- * (including audio still downloading), so repeated clicks never stack up.
- */
+// Đọc tiếng Anh bằng engine học viên chọn; speak() mới dừng thứ đang phát
 export async function speak(text: string, opts: SpeakOptions = {}): Promise<void> {
   stopSpeaking()
   const my = generation
@@ -250,7 +243,7 @@ export async function speak(text: string, opts: SpeakOptions = {}): Promise<void
   }
 }
 
-/** One line of a dialogue: its voice (gender, accent) and an optional silence after it (exam recordings). */
+// Một dòng hội thoại: giọng (giới tính, giọng vùng) và khoảng lặng tùy chọn sau đó
 export interface SequenceLine {
   text: string
   gender?: 'female' | 'male'
@@ -258,7 +251,7 @@ export interface SequenceLine {
   pauseAfterMs?: number
 }
 
-/** Speaks lines one after another (dialogues). Returns a cancel function. Any other speak() cancels it. */
+// Đọc lần lượt các dòng (hội thoại), trả hàm hủy; speak() khác sẽ hủy nó
 export function speakSequence(lines: SequenceLine[], opts: SpeakOptions & { onLine?: (i: number) => void } = {}) {
   stopSpeaking()
   const my = generation
@@ -268,7 +261,11 @@ export function speakSequence(lines: SequenceLine[], opts: SpeakOptions & { onLi
       opts.onLine?.(i)
       prefetchSpeech(lines.slice(i + 1), opts.rate ?? 1)
       const line = lines[i] as SequenceLine
-      await speakNow(line.text, { ...opts, accent: line.accent ?? opts.accent, gender: line.gender, onEnd: undefined }, my)
+      await speakNow(
+        line.text,
+        { ...opts, accent: line.accent ?? opts.accent, gender: line.gender, onEnd: undefined },
+        my,
+      )
       if (my === generation && i < lines.length - 1) await pauseFor(Math.max(200, line.pauseAfterMs ?? 0), my)
     }
     if (my === generation) {
@@ -281,13 +278,11 @@ export function speakSequence(lines: SequenceLine[], opts: SpeakOptions & { onLi
   }
 }
 
-/** Waits, but returns at once when playback is stopped or superseded. */
+// Chờ, nhưng dừng ngay khi bị dừng hoặc thay thế
 async function pauseFor(ms: number, my: number) {
   const end = Date.now() + ms
   while (my === generation && Date.now() < end) await new Promise((r) => setTimeout(r, Math.min(250, end - Date.now())))
 }
-
-// ---------- recording ----------
 
 export interface PauseAnalysis {
   durationSec: number
@@ -296,7 +291,7 @@ export interface PauseAnalysis {
   longestPauseSec: number
 }
 
-/** Energy-based voice activity detection over 30 ms frames. Pauses are silences of 0.4 s or more inside speech. */
+// VAD theo năng lượng trên khung 30 ms; nghỉ là im lặng từ 0.4 s trong lời nói
 export function analysePauses(samples: Float32Array, sampleRate: number): PauseAnalysis {
   const frame = Math.max(1, Math.round(sampleRate * 0.03))
   const energies: number[] = []
@@ -338,6 +333,7 @@ export function analysePauses(samples: Float32Array, sampleRate: number): PauseA
   }
 }
 
+// Mã hóa mẫu PCM thành file WAV
 function encodeWav(samples: Float32Array, sampleRate: number): Uint8Array<ArrayBuffer> {
   const buffer = new ArrayBuffer(44 + samples.length * 2)
   const view = new DataView(buffer)
@@ -368,6 +364,7 @@ export interface Recording {
   analysis: PauseAnalysis
 }
 
+// Đổi âm thanh ghi được sang WAV 16 kHz mono
 async function toWav16k(blob: Blob): Promise<{ wav: Uint8Array<ArrayBuffer>; analysis: PauseAnalysis }> {
   const ctx = new AudioContext()
   try {
@@ -404,10 +401,7 @@ const MIC_TEXT = {
 }
 const micText = (k: keyof typeof MIC_TEXT) => MIC_TEXT[k][useApp.getState().settings?.uiLanguage === 'en' ? 'en' : 'vi']
 
-/**
- * Microphone recorder hook. `stop()` resolves with a 16 kHz WAV and pause analysis. When the time limit
- * stops the recording by itself, the result is delivered to `onAutoStop` so it is never lost.
- */
+// Hook ghi âm micro: stop() trả WAV 16 kHz và phân tích nghỉ
 export function useRecorder(maxSeconds = 120, onAutoStop?: (rec: Recording | null) => void) {
   const [state, setState] = useState<RecorderState>('idle')
   const [error, setError] = useState<string | null>(null)
@@ -425,21 +419,23 @@ export function useRecorder(maxSeconds = 120, onAutoStop?: (rec: Recording | nul
   const autoStopRef = useRef(onAutoStop)
   autoStopRef.current = onAutoStop
 
+  // Dọn timer, micro và AudioContext
   const cleanup = useCallback(() => {
     if (timer.current) window.clearInterval(timer.current)
     if (raf.current) cancelAnimationFrame(raf.current)
     stream.current?.getTracks().forEach((t) => t.stop())
     stream.current = null
-    // Each recording opens an AudioContext for the level meter; close it or they pile up.
+    // Mỗi bản ghi mở một AudioContext cho thanh mức; phải đóng kẻo dồn lại
     void audioCtx.current?.close().catch(() => undefined)
     audioCtx.current = null
     setLevel(0)
   }, [])
 
+  // Rời trang thì dọn dẹp
   useEffect(() => {
     alive.current = true
     return () => {
-      // Leaving the page mid-recording: stop the microphone and drop the result.
+      // Rời trang giữa lúc ghi: tắt micro và bỏ kết quả
       alive.current = false
       resolver.current = null
       if (media.current && media.current.state !== 'inactive') media.current.stop()
@@ -447,6 +443,7 @@ export function useRecorder(maxSeconds = 120, onAutoStop?: (rec: Recording | nul
     }
   }, [cleanup])
 
+  // Dừng ghi và trả bản ghi
   const stop = useCallback((): Promise<Recording | null> => {
     const rec = media.current
     if (!rec || rec.state === 'inactive') return Promise.resolve(null)
@@ -456,6 +453,7 @@ export function useRecorder(maxSeconds = 120, onAutoStop?: (rec: Recording | nul
     })
   }, [])
 
+  // Xin micro và bắt đầu ghi
   const start = useCallback(async () => {
     setError(null)
     setState('requesting')
@@ -467,7 +465,7 @@ export function useRecorder(maxSeconds = 120, onAutoStop?: (rec: Recording | nul
       const rec = new MediaRecorder(s, { mimeType: 'audio/webm;codecs=opus' })
       media.current = rec
       rec.ondataavailable = (e) => e.data.size && chunks.current.push(e.data)
-      // A manual stop() waits on `resolver`; an automatic stop (time limit) goes to onAutoStop.
+      // stop() thủ công chờ `resolver`; tự dừng (hết giờ) đi vào onAutoStop
       const deliver = (r: Recording | null) => {
         const resolve = resolver.current
         resolver.current = null
@@ -489,13 +487,13 @@ export function useRecorder(maxSeconds = 120, onAutoStop?: (rec: Recording | nul
           deliver(null)
         }
       }
-      // Level meter for visual feedback.
       const actx = new AudioContext()
       audioCtx.current = actx
       const analyser = actx.createAnalyser()
       analyser.fftSize = 512
       actx.createMediaStreamSource(s).connect(analyser)
       const data = new Uint8Array(analyser.fftSize)
+      // Cập nhật thanh mức âm lượng mỗi khung hình
       const tick = () => {
         analyser.getByteTimeDomainData(data)
         let peak = 0
@@ -524,7 +522,7 @@ export function useRecorder(maxSeconds = 120, onAutoStop?: (rec: Recording | nul
   return { state, error, elapsed, level, start, stop }
 }
 
-/** Sends a recording to speech-to-text (OpenAI or Gemini). `hint` is the text the learner tried to say. */
+// Gửi bản ghi đi phiên âm (OpenAI hoặc Gemini); `hint` là câu học viên định nói
 export async function transcribe(rec: Recording, hint?: string) {
   return api('audio:stt', { audio: rec.wav, mimeType: 'audio/wav', hint })
 }

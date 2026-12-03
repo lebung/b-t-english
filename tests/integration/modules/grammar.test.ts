@@ -19,7 +19,6 @@ describe('grammar module', () => {
     expect(ov.totals.exercises).toBeGreaterThanOrEqual(140)
     expect(ov.castles.map((c) => c.cefr)).toEqual(['A1', 'A2', 'B1', 'B2', 'C1'])
     expect(ov.castles.flatMap((c) => c.topics).every((t) => t.mastery === 0 && t.status === 'new')).toBe(true)
-    // Fresh learner (self-reported beginner → A1): first A1 topic recommended.
     expect(ov.recommended).toMatchObject({ topicId: 'gr-to-be', reason: 'level' })
     expect(ov.aiAvailable).toBe(true)
   })
@@ -42,7 +41,7 @@ describe('grammar module', () => {
     const topic = kernel.content.grammar().find((t) => t.id === 'gr-to-be')!
     const answers = topic.exercises.map((e, i) => ({
       exerciseId: e.id,
-      // First answer wrong on purpose; gap answers typed in a sloppy way to test the lenient check.
+      // Câu đầu cố ý sai; câu điền gõ cẩu thả để thử kiểm tra khoan dung
       given: i === 0 ? 'banana' : e.type === 'gap' ? `  ${e.answer.toUpperCase()}. ` : e.answer,
     }))
     const res = await call<GrammarSubmitResult>('grammar:submit', { topicId: topic.id, durationSec: 180, answers })
@@ -120,7 +119,7 @@ describe('grammar module', () => {
       if (e.type === 'mcq') expect(e.options).toContain(e.answer)
       else expect(e.prompt).toContain('___')
     }
-    // The mock output itself must satisfy the schema and the leak check used against real providers.
+    // Đầu ra mock phải qua schema và kiểm tra rò rỉ dùng cho nhà cung cấp thật
     const topic = kernel.content.grammar()[1]!
     const ctx = kernel.ai.context(undefined, 'grammar')
     const mock = exercisesPrompt.mock({ topic }, ctx)

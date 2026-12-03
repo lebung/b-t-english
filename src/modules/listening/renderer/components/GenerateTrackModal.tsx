@@ -1,4 +1,4 @@
-// Modal to generate a new, original listening track with AI for a chosen level, topic and accent.
+// Hộp thoại tạo track nghe mới bằng AI
 import { Wand2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { CEFR_LEVELS, type Cefr, type ListeningTrack } from '@shared/content'
@@ -22,6 +22,7 @@ const TOPIC_IDEAS = [
   'city life',
 ]
 
+// Hộp thoại tạo track bằng AI
 export function GenerateTrackModal({
   open,
   onClose,

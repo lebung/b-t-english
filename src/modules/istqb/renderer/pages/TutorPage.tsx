@@ -1,6 +1,4 @@
-// ISTQB tutor: ask about a concept, a Learning Objective or a reviewed exam question. Answers are grounded in the
-// CTFL v4.0.1 syllabus extract, the Vietnamese lessons and the ISTQB Glossary; the sources are shown under each
-// answer. Opened from a lesson (?lo=) or a reviewed question (?attempt=&index=) the tutor keeps that context.
+// Gia sư ISTQB: hỏi về khái niệm, LO hoặc câu thi đã xem lại
 import { BookA, GraduationCap, MessageCircleQuestion, Plus, Send } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -18,6 +16,7 @@ const SUGGESTIONS = [
   'Giải thích 7 nguyên tắc kiểm thử, nguyên tắc nào hay bị hỏi mẹo?',
 ]
 
+// Một câu trả lời của gia sư kèm nguồn
 function TutorAnswer({ m }: { m: TutorMessage }) {
   const navigate = useNavigate()
   return (
@@ -55,6 +54,7 @@ function TutorAnswer({ m }: { m: TutorMessage }) {
   )
 }
 
+// Trang gia sư ISTQB
 export default function IstqbTutorPage() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -81,10 +81,11 @@ export default function IstqbTutorPage() {
     }
   }, [threadId])
   useEffect(() => {
-    // braces matter: newer Chromium returns a Promise from scrollIntoView, which React would call as a cleanup
+    // Phải dùng ngoặc: scrollIntoView trả Promise, React sẽ coi nó là hàm dọn dẹp
     bottom.current?.scrollIntoView({ block: 'end' })
   }, [view])
 
+  // Gửi câu hỏi cho gia sư
   const send = async (q: string) => {
     if (!q.trim() || busy) return
     setBusy(true)
@@ -108,6 +109,7 @@ export default function IstqbTutorPage() {
       setBusy(false)
     }
   }
+  // Bắt đầu hội thoại mới
   const newThread = () => {
     setView(null)
     setText('')

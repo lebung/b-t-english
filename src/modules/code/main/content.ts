@@ -1,5 +1,4 @@
-// The bundled track: Exercism Java (MIT) imported by scripts/import-exercism.cjs, with the Vietnamese translation
-// next to it. Placement questions are generated from the track's own reference solutions (see probesFor).
+// Nội dung đóng gói: track Exercism Java (MIT) kèm bản dịch tiếng Việt; câu xếp mã sinh từ lời giải mẫu
 import trackJson from '../content/exercism-java.json'
 import viJson from '../content/exercism-java.vi.json'
 import practiceJson from '../content/exercism-java-practice.json'
@@ -19,7 +18,7 @@ export interface Method {
   body: string[]
 }
 
-/** Top-level methods of a Java source file with their body lines (dedented), via brace matching. */
+// Các phương thức cấp cao nhất của file Java kèm các dòng thân (bỏ thụt lề), bằng đối sánh ngoặc
 export function methodsOf(source: string): Method[] {
   const out: Method[] = []
   const code = source.replace(/\r\n/g, '\n')
@@ -46,17 +45,11 @@ export function methodsOf(source: string): Method[] {
   return out
 }
 
-/**
- * One Parsons question per concept, from the reference solution of the exercise that teaches it:
- * - preferably the body of one method with 3–8 lines (at least three distinct ones – a one-liner would be a
- *   give-away), shown under its signature;
- * - otherwise two short methods one after the other, signatures included (beginner exercises are often made of
- *   one-line methods), shown inside their class.
- * Concepts with neither are settled by the questions about the concepts around them.
- */
+// Mỗi khái niệm một câu Parsons từ lời giải mẫu của bài dạy khái niệm đó
 export function probeFor(concept: string, track: Track = TRACK): { step: OrderStep; signature: string } | null {
   const exercise = track.exercises.find((e) => e.concepts.includes(concept))
   if (!exercise) return null
+  // Một bước xếp dòng mã với đề bài
   const step = (lines: string[], prompt: string): OrderStep => ({
     kind: 'order',
     id: `probe-${concept}`,
@@ -64,12 +57,13 @@ export function probeFor(concept: string, track: Track = TRACK): { step: OrderSt
     lines,
     explanation: 'Đây là cách lời giải mẫu của Exercism viết đoạn code này.',
   })
+  // Số dòng mã khác nhau (sau khi bỏ khoảng trắng)
   const distinct = (lines: string[]) => new Set(lines.map((l) => l.trim())).size
   for (const f of exercise.files.exemplar) {
     const methods = methodsOf(f.content)
     const single = methods
       .filter((m) => m.body.length >= 3 && m.body.length <= 8 && distinct(m.body) >= 3)
-      // Prefer about five lines: long enough to show the concept, short enough for a quick check.
+      // Ưu tiên khoảng năm dòng: đủ minh họa khái niệm, đủ ngắn để kiểm tra nhanh
       .sort((a, b) => Math.abs(a.body.length - 5) - Math.abs(b.body.length - 5))[0]
     if (single)
       return { signature: single.signature, step: step(single.body, 'Sắp xếp các dòng thành thân phương thức đúng.') }

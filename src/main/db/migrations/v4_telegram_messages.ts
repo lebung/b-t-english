@@ -1,4 +1,4 @@
-// Schema v4: short-term memory of the in-app Telegram bot (the last ~20 turns of the linked chat).
+// Schema v4: bộ nhớ ngắn hạn của bot Telegram trong app
 export const V4_TELEGRAM_MESSAGES = `
 CREATE TABLE IF NOT EXISTS telegram_messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -1,5 +1,4 @@
-// "Ask the AI tutor" under a missed certification question: a step-by-step explanation of why the pick was wrong
-// and one rule to remember for the exam (the key is already shown, so nothing is given away).
+// Nút "Hỏi gia sư AI" dưới câu chứng chỉ làm sai: giải thích vì sao sai và quy tắc cần nhớ
 import { Bot } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui'
@@ -8,12 +7,14 @@ import { api, toApiError } from '@/lib/api'
 import type { CodeExplanation } from '../../shared/types'
 import { Markdown } from './Markdown'
 
+// Nút hỏi gia sư AI cho một câu đã làm
 export function CertAiHelp({ id, given }: { id: string; given: number[] }) {
   const L = useL()
   const [ai, setAi] = useState<CodeExplanation | null>(null)
   const [loading, setLoading] = useState(false)
   const [err, setErr] = useState<string | null>(null)
 
+  // Gọi AI giải thích câu đã trả lời
   const ask = async () => {
     setLoading(true)
     setErr(null)

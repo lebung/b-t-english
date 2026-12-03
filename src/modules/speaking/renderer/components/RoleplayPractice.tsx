@@ -1,5 +1,4 @@
-// AI role-play / real-world conversation: the character speaks (TTS), the learner answers by voice or
-// typing, receives gentle corrections and at the end gets measured metrics plus AI feedback.
+// Nhập vai với AI: nhân vật nói (TTS), học viên trả lời, cuối buổi có số đo và phản hồi
 import { AnimatePresence, motion } from 'framer-motion'
 import { Bot, Flag, Lightbulb, Mic, Send, User, Volume2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -20,6 +19,7 @@ interface Msg {
   correction?: RoleplayReply['correction']
 }
 
+// Màn nhập vai: nhân vật nói, học viên đáp, kết thúc thì chấm
 export function RoleplayPractice({
   prompt,
   aiReady,
@@ -74,6 +74,7 @@ export function RoleplayPractice({
     void speak(opening)
   }
 
+  // Gửi câu trả lời và nhận lượt kế của AI
   const send = async (text: string) => {
     const userText = text.trim()
     if (!userText || thinking) return
@@ -102,6 +103,7 @@ export function RoleplayPractice({
     }
   }
 
+  // Nhận bản ghi, phiên âm rồi gửi như một lượt
   const onRecorded = async (rec: Recording) => {
     setAnalyses((a) => [...a, analysisOf(rec)])
     setTranscribing(true)
@@ -111,6 +113,7 @@ export function RoleplayPractice({
     if (stt.text) await send(stt.text)
   }
 
+  // Kết thúc hội thoại, lưu phiên và xin phản hồi
   const finish = async () => {
     setEnded(true)
     stopSpeaking()

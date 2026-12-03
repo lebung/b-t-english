@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { applyDiff, diffStats, tokenize, wordDiff } from '../../src/modules/writing/main/diff'
 
+// Gộp khoảng trắng và cắt hai đầu để so sánh
 const norm = (s: string) => s.replace(/[ \t]+/g, ' ').trim()
 
 describe('writing word diff', () => {
@@ -52,7 +53,7 @@ describe('writing word diff', () => {
     const ops = wordDiff(a, b)
     expect(norm(applyDiff(ops, 'original'))).toBe(a)
     expect(norm(applyDiff(ops, 'corrected'))).toBe(b)
-    // Adjacent ops never share a type (they are merged).
+    // Các phép liền kề không bao giờ cùng loại (được gộp)
     expect(ops.every((o, i) => i === 0 || !(o.type === ops[i - 1]?.type))).toBe(true)
   })
 

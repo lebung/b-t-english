@@ -1,6 +1,4 @@
-// Vocabulary → By level: the CEFR word lists (CEFR-J / Octanove levels, NGSL frequency, Vietnamese meanings from
-// Wiktionary, Tatoeba examples). Browse a level, most frequent words first, and add the next words you do not
-// have yet to the word bank in one click.
+// Từ vựng theo cấp CEFR (CEFR-J/Octanove, NGSL, nghĩa Wiktionary, ví dụ Tatoeba); thêm từ vào sổ
 import { BookmarkPlus, CheckCircle2, Search } from 'lucide-react'
 import { useState } from 'react'
 import type { Cefr } from '@shared/content'
@@ -24,6 +22,7 @@ import { useApp } from '@/lib/store'
 
 const PAGE = 30
 
+// Duyệt từ theo cấp CEFR và thêm vào sổ
 export function LevelsPanel({ onAdded }: { onAdded: () => void }) {
   const L = useL()
   const [cefr, setCefr] = useState<Cefr>('A1')
@@ -31,6 +30,7 @@ export function LevelsPanel({ onAdded }: { onAdded: () => void }) {
   const [unsavedOnly, setUnsavedOnly] = useState(false)
   const [limit, setLimit] = useState(PAGE)
   const [adding, setAdding] = useState(false)
+  // Tải danh sách từ theo cấp độ và từ khóa
   const page = useApi('vocab:levelWords', { cefr, query: query.trim() || undefined, unsavedOnly, offset: 0, limit }, [
     cefr,
     query,
@@ -38,6 +38,7 @@ export function LevelsPanel({ onAdded }: { onAdded: () => void }) {
     limit,
   ])
 
+  // Thêm các từ kế tiếp chưa có vào sổ
   const add = async (count: number) => {
     setAdding(true)
     try {

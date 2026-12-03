@@ -41,7 +41,7 @@ describe('vocabulary practice helpers', () => {
       expect(q!.options).toHaveLength(4)
       expect(q!.options[q!.answerIndex]).toBe('kiên cường')
       expect(new Set(q!.options.map((o) => o.toLowerCase())).size).toBe(4)
-      // "Kiên cường!" normalises to the right answer, so it must never be a distractor.
+      // "Kiên cường!" chuẩn hoá thành đáp án đúng nên không được làm đáp án nhiễu
       expect(q!.options).not.toContain('Kiên cường!')
       expect(q!.options).not.toContain('')
     }
@@ -74,7 +74,7 @@ describe('vocabulary practice helpers', () => {
     expect(buildCloze('stop', 'They stopped the car.')?.answer).toBe('stopped')
     expect(buildCloze('look forward to', 'I look forward to it.')?.answer).toBe('look forward to')
     expect(buildCloze('Run', 'run, run fast')?.before).toBe('')
-    // Not inside other words.
+    // Không khớp bên trong từ khác
     expect(buildCloze('cat', 'The category is wide.')).toBeNull()
     expect(buildCloze('art', 'A smart start.')).toBeNull()
     expect(buildCloze('x', '')).toBeNull()

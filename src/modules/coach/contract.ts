@@ -1,5 +1,4 @@
-// IPC contract of the coach module (channels 'coach:*'): habit tracking, analytics, AI advice reports,
-// notification schedules and habit Q&A.
+// Hợp đồng IPC của module coach (kênh 'coach:*')
 import { z } from 'zod'
 import { channel, clampedNumber, NoInput } from '@shared/ipc'
 import type {

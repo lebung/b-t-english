@@ -1,5 +1,4 @@
-// Playback controller: rapid clicks must never stack audio, late AI downloads must not play, and identical
-// requests share one download. Browser speech/audio APIs are replaced with small fakes.
+// Bộ phát âm thanh: bấm nhanh không chồng tiếng, tải AI trễ không phát, yêu cầu giống nhau dùng chung một lần tải
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const apiMock = vi.fn()
@@ -41,6 +40,7 @@ const fakeSpeech = {
   resume: () => undefined,
 }
 const audios: { src: string; paused: boolean; ended: () => void }[] = []
+// Phần tử Audio giả: test tự điều khiển sự kiện kết thúc và lỗi
 class FakeAudio {
   onended: (() => void) | null = null
   onerror: (() => void) | null = null
@@ -77,11 +77,13 @@ Object.assign(globalThis, {
 })
 
 const audio = await import('../../src/renderer/src/lib/audio')
+// Kết thúc câu đang đọc, chuyển sang câu kế trong hàng đợi
 const finishCurrent = () => {
   const u = active.shift()
   fakeSpeech.speaking = active.length > 0
   u?.onend?.()
 }
+// Nhường một vòng sự kiện để tác vụ bất đồng bộ chạy
 const tick = () => new Promise((r) => setTimeout(r, 0))
 
 beforeEach(() => {
@@ -127,7 +129,7 @@ describe('playback controller', () => {
     apiMock.mockImplementation(() => new Promise((r) => resolvers.push(r)))
     const first = audio.speak('first')
     const second = audio.speak('second')
-    await first // superseded → settles at once
+    await first
     resolvers[0]?.({ data: new Uint8Array(10), mimeType: 'audio/mpeg' })
     resolvers[1]?.({ data: new Uint8Array(20), mimeType: 'audio/mpeg' })
     await tick()
@@ -176,7 +178,7 @@ describe('playback controller', () => {
     finishCurrent()
     await p
     off()
-    expect(states[0]).toBe(false) // stop of the previous generation
+    expect(states[0]).toBe(false)
     expect(states).toContain(true)
     expect(states[states.length - 1]).toBe(false)
   })

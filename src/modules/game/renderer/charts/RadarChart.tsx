@@ -1,28 +1,26 @@
-// Radar (hexagon for six skills) chart: concentric level rings, a highlighted target ring and the learner's shape.
+// Biểu đồ radar: vòng cấp độ, vòng mục tiêu và hình dạng người học
 import { motion } from 'framer-motion'
 import { ChartTooltip, useActiveIndex, useChartIds, useElementWidth } from './common'
 import { polarPoint, radarPolygon } from './scale'
 
+// Một trục của radar
 export interface RadarAxis {
   key: string
   label: string
-  /** 0..1 along the axis. */
   value: number
-  /** Tooltip text, e.g. "B1 · 40%". */
   detail: string
 }
 
 export interface RadarChartProps {
   axes: RadarAxis[]
-  /** Labelled reference rings, `value` 0..1 from the centre (e.g. the start of each CEFR level). */
   rings: { label: string; value: number }[]
-  /** Highlighted ring index (e.g. B2 target). */
   targetRing?: number
   targetLabel?: string
   title: string
   size?: number
 }
 
+// Biểu đồ radar
 export function RadarChart({ axes, rings, targetRing, targetLabel, title, size = 300 }: RadarChartProps) {
   const { titleId, descId } = useChartIds()
   const { ref, width } = useElementWidth<HTMLDivElement>(size)

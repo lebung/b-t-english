@@ -1,5 +1,4 @@
-// Learning modes are declared by modules (modeHome.look): every mode id has exactly one module that brings it, with a
-// complete look, so the shell, the logo and the mode menu never need to know a mode by name.
+// Chế độ học do module khai báo (modeHome.look): mỗi mode có đúng một module và bộ giao diện đầy đủ
 import { describe, expect, it } from 'vitest'
 import { MODULES_RENDERER } from '../../src/modules/registry.renderer'
 import { DEFAULT_MODE, modeColour, modeEntry, MODES } from '../../src/renderer/src/lib/modes'
@@ -32,7 +31,6 @@ describe('learning modes come from modules', () => {
         expect(Math.min(...ys), `${id} ${m.d}`).toBeGreaterThanOrEqual(176)
         expect(Math.max(...ys), `${id} ${m.d}`).toBeLessThanOrEqual(232)
       }
-      // headings never fall back to a serif face
       if (look.displayFont) expect(look.displayFont, id).not.toMatch(/(^|,\s*)serif\s*$|Cambria|Georgia|Times/)
     }
   })

@@ -1,8 +1,8 @@
-// Gamification rules: XP, levels, streaks (with forgiving rest days), map regions, quests and achievements.
+// Luật game hoá: XP, cấp, streak, vùng bản đồ, nhiệm vụ, thành tích
 import type { ActivityType, QuestMetric, RegionKey, RegionProgress, Skill, StreakInfo } from '@shared/types'
 import { addDays, diffDays, hashString, seededRandom } from './dates'
 
-// ---------- XP ----------
+// XP cơ bản cho từng loại hoạt động
 export const XP_RULES: Record<ActivityType, number> = {
   word_saved: 2,
   review_done: 1,
@@ -18,7 +18,7 @@ export const XP_RULES: Record<ActivityType, number> = {
   assessment_done: 60,
 }
 
-/** Bonus multiplier for quality (0..1 score). Quality never reduces the base XP – effort is always rewarded. */
+// XP của một hoạt động: cộng thưởng chất lượng theo điểm 0..1, không bao giờ trừ XP gốc
 export function xpForActivity(type: ActivityType, opts: { score?: number; minutes?: number } = {}): number {
   let xp = XP_RULES[type]
   if (type === 'speaking_done' && opts.minutes) xp += Math.round(Math.min(opts.minutes, 30) * 5)
@@ -26,15 +26,16 @@ export function xpForActivity(type: ActivityType, opts: { score?: number; minute
   return xp
 }
 
+// Trần XP mỗi ngày từ chat gia sư
 export const TUTOR_DAILY_XP_CAP = 20
 
-// ---------- Levels ----------
-/** XP needed to go from `level` to `level + 1`. Grows gently so early levels come fast. */
+// XP cần để lên từ cấp `level` sang cấp kế; tăng nhẹ để các cấp đầu lên nhanh
 export function xpToNextLevel(level: number): number {
   const l = Math.max(1, level) - 1
   return 100 + 40 * l + 5 * l * l
 }
 
+// Tổng XP -> cấp, XP trong cấp và XP cần cho cấp kế
 export function levelFromXp(totalXp: number): { level: number; xpIntoLevel: number; xpForNextLevel: number } {
   let level = 1
   let remaining = Math.max(0, Math.floor(totalXp))
@@ -45,6 +46,7 @@ export function levelFromXp(totalXp: number): { level: number; xpIntoLevel: numb
   return { level, xpIntoLevel: remaining, xpForNextLevel: xpToNextLevel(level) }
 }
 
+// Danh hiệu theo cấp tối thiểu
 const LEVEL_TITLES: [number, string][] = [
   [1, 'Wanderer'],
   [3, 'Explorer'],
@@ -55,13 +57,14 @@ const LEVEL_TITLES: [number, string][] = [
   [30, 'Sage'],
   [40, 'Legend'],
 ]
+// Danh hiệu ứng với cấp
 export function levelTitle(level: number): string {
   let title = 'Wanderer'
   for (const [min, t] of LEVEL_TITLES) if (level >= min) title = t
   return title
 }
 
-/** Accent colour themes unlocked by level – a real, visible reward. */
+// Màu nhấn mở khóa theo cấp (phần thưởng nhìn thấy được)
 export const ACCENT_UNLOCKS: { key: string; level: number }[] = [
   { key: 'aurora', level: 1 },
   { key: 'ember', level: 3 },
@@ -71,17 +74,12 @@ export const ACCENT_UNLOCKS: { key: string; level: number }[] = [
 ]
 export const unlockedAccents = (level: number) => ACCENT_UNLOCKS.filter((a) => level >= a.level).map((a) => a.key)
 
-// ---------- Streak ----------
-/**
- * Streak with forgiving rest days: a single missed day is bridged automatically if no other
- * day was bridged in the previous 7 days. Two missed days in a row end the streak, but
- * total active days never decrease – missing a day is never punished beyond that.
- */
+// Streak khoan dung: lỡ một ngày được nối nếu 7 ngày trước chưa nối; lỡ hai ngày liền thì đứt
 export function computeStreak(activeDays: string[], today: string): StreakInfo {
   const set = new Set(activeDays)
   const activeToday = set.has(today)
   const rest: string[] = []
-  // Walk backwards from today (or yesterday if today isn't done yet – the day isn't over).
+  // Đi ngược từ hôm nay (hoặc hôm qua nếu hôm nay chưa học: ngày chưa kết thúc)
   let cursor = activeToday ? today : addDays(today, -1)
   let current = 0
   let lastRest: string | null = null
@@ -92,8 +90,8 @@ export function computeStreak(activeDays: string[], today: string): StreakInfo {
       cursor = addDays(cursor, -1)
       continue
     }
+    // Hôm qua được nối khi hôm nay còn chờ, để streak không bị mất trước khi người học kịp học
     const prev = addDays(cursor, -1)
-    // Yesterday may be bridged while today is still pending, so the streak doesn't look lost before the learner studies.
     const pendingToday = !activeToday && cursor === addDays(today, -1)
     const canRest =
       set.has(prev) && (current > 0 || pendingToday) && (lastRest === null || diffDays(lastRest, cursor) >= 7)
@@ -113,6 +111,7 @@ export function computeStreak(activeDays: string[], today: string): StreakInfo {
   }
 }
 
+// Chuỗi dài nhất, áp dụng cùng luật ngày nghỉ (cách tối đa một ngày, mỗi 7 ngày một lần)
 function longestStreak(days: string[]): number {
   const sorted = [...new Set(days)].sort()
   let best = 0
@@ -138,7 +137,7 @@ function longestStreak(days: string[]): number {
   return best
 }
 
-// ---------- Regions ----------
+// Vùng bản đồ ứng với kỹ năng nào ('all' cho thử thách tổng hợp)
 export const REGION_SKILL: Record<RegionKey, Skill | 'all'> = {
   'vocabulary-forest': 'vocabulary',
   'grammar-kingdom': 'grammar',
@@ -149,8 +148,10 @@ export const REGION_SKILL: Record<RegionKey, Skill | 'all'> = {
   'mastery-challenge': 'all',
 }
 
+// XP tích lũy để vào từng chặng (0..5) của vùng
 export const REGION_STAGE_XP = [0, 150, 400, 900, 1800, 3500] as const
 
+// Tiến độ một vùng: chặng hiện tại và XP tới chặng kế
 export function regionProgress(key: RegionKey, xp: number, unlocked: boolean): RegionProgress {
   let stage = 0
   for (let i = 0; i < REGION_STAGE_XP.length; i++) if (xp >= (REGION_STAGE_XP[i] as number)) stage = i
@@ -166,7 +167,7 @@ export function regionProgress(key: RegionKey, xp: number, unlocked: boolean): R
   }
 }
 
-/** The Mastery Challenge opens once every skill region reaches stage 2. */
+// Tiến độ các vùng; Mastery Challenge mở khi mọi vùng kỹ năng đạt chặng 2
 export function computeRegions(xpBySkill: Record<Skill, number>): RegionProgress[] {
   const skillRegions = (Object.keys(REGION_SKILL) as RegionKey[]).filter((k) => k !== 'mastery-challenge')
   const regions = skillRegions.map((k) => regionProgress(k, xpBySkill[REGION_SKILL[k] as Skill] ?? 0, true))
@@ -176,18 +177,20 @@ export function computeRegions(xpBySkill: Record<Skill, number>): RegionProgress
   return regions
 }
 
-// ---------- Quests ----------
+// Mẫu nhiệm vụ; {n} là số lượng, {m} là số phút trong tiêu đề
 export interface QuestTemplate {
   key: string
   metric: QuestMetric
   title: string
   titleVi: string
-  base: number // target for a 20-minute learner
+  /** Mục tiêu cho người học 20 phút/ngày; sẽ co giãn theo số phút học mỗi ngày. */
+  base: number
   xp: number
   skill: Skill | null
   route: string
 }
 
+// Nhiệm vụ hằng ngày
 export const DAILY_QUESTS: QuestTemplate[] = [
   {
     key: 'learn-words',
@@ -281,6 +284,7 @@ export const DAILY_QUESTS: QuestTemplate[] = [
   },
 ]
 
+// Nhiệm vụ hằng tuần
 export const WEEKLY_QUESTS: QuestTemplate[] = [
   {
     key: 'week-active',
@@ -344,6 +348,7 @@ export const WEEKLY_QUESTS: QuestTemplate[] = [
   },
 ]
 
+// Nhiệm vụ đã sinh, sẵn sàng lưu
 export interface GeneratedQuest {
   key: string
   metric: QuestMetric
@@ -354,13 +359,15 @@ export interface GeneratedQuest {
   route: string
 }
 
+// Co giãn mục tiêu theo phút học mỗi ngày (số buổi nhỏ thì giữ nguyên)
 function scaleTarget(t: QuestTemplate, dailyMinutes: number): number {
   const factor = Math.max(0.5, Math.min(3, dailyMinutes / 20))
-  if (t.base <= 2) return t.base // session counts stay small
+  if (t.base <= 2) return t.base
   const raw = t.base * factor
   return t.metric === 'speaking_seconds' ? Math.max(120, Math.round(raw / 60) * 60) : Math.max(1, Math.round(raw))
 }
 
+// Thay {n}/{m} trong tiêu đề bằng mục tiêu thật
 function render(t: QuestTemplate, target: number): Pick<GeneratedQuest, 'title' | 'titleVi'> {
   const n = String(target)
   const m = String(Math.round(target / 60))
@@ -370,10 +377,7 @@ function render(t: QuestTemplate, target: number): Pick<GeneratedQuest, 'title' 
   }
 }
 
-/**
- * Three daily quests: a vocabulary quest (review when cards are due, otherwise collect),
- * one for the weakest skill and one random variety quest. Stable for a given date.
- */
+// Ba nhiệm vụ ngày: từ vựng, kỹ năng yếu nhất, một nhiệm vụ ngẫu nhiên; ổn định theo ngày
 export function generateDailyQuests(input: {
   dateKey: string
   dailyMinutes: number
@@ -384,7 +388,7 @@ export function generateDailyQuests(input: {
   const chosen: QuestTemplate[] = []
   const byKey = (k: string) => DAILY_QUESTS.find((q) => q.key === k) as QuestTemplate
   chosen.push(input.dueCards >= 5 ? byKey('review-words') : byKey('learn-words'))
-  // Respect the order of weakness: the weakest skill that has a quest wins.
+  // Theo thứ tự yếu: kỹ năng yếu nhất có nhiệm vụ sẽ thắng
   const weakTemplate = input.weakestSkills
     .filter((s) => s !== 'vocabulary')
     .map((s) => DAILY_QUESTS.find((q) => q.skill === s && !chosen.includes(q)))
@@ -399,6 +403,7 @@ export function generateDailyQuests(input: {
   })
 }
 
+// Ba nhiệm vụ tuần: luôn có nhiệm vụ số ngày học, hai cái còn lại bốc theo tuần
 export function generateWeeklyQuests(input: { weekKey: string; dailyMinutes: number }): GeneratedQuest[] {
   const rnd = seededRandom(hashString('weekly:' + input.weekKey))
   const pool = WEEKLY_QUESTS.filter((q) => q.key !== 'week-active')
@@ -415,7 +420,7 @@ export function generateWeeklyQuests(input: { weekKey: string; dailyMinutes: num
   })
 }
 
-// ---------- Achievements ----------
+// Số liệu đầu vào để đánh giá thành tích
 export interface AchievementStats {
   words: number
   reviews: number
@@ -436,6 +441,7 @@ export interface AchievementStats {
   questsCompleted: number
 }
 
+// Định nghĩa thành tích; stat là số liệu cần đạt target
 export interface AchievementDef {
   key: string
   title: string
@@ -448,6 +454,7 @@ export interface AchievementDef {
   target: number
 }
 
+// Danh sách thành tích
 export const ACHIEVEMENTS: AchievementDef[] = [
   {
     key: 'first-steps',
@@ -748,6 +755,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
 ]
 
+// Đánh giá tiến độ thành tích và cái nào vừa mở khóa
 export function evaluateAchievements(
   stats: AchievementStats,
   alreadyUnlocked: Set<string>,

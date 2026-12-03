@@ -1,9 +1,8 @@
-// Starting a diagnostic: first make sure every focus LO has never-seen questions (the main process generates and
-// reviews new ones aimed at the learner's misconceptions when the bank has run out), then start the attempt.
+// Bắt đầu chẩn đoán: bảo đảm mỗi LO có câu chưa làm (main sinh thêm nếu hết) rồi mới tạo bài thi
 import { api, toApiError } from '@/lib/api'
 
 const NON_NATIVE_KEY = 'istqb.nonNative'
-/** The learner's "extra 25% time (not a native speaker)" choice, remembered on this device (default: on). */
+// Lựa chọn "thêm 25% thời gian (không phải người bản ngữ)", nhớ trên máy này (mặc định bật)
 export function nonNativePref(): boolean {
   try {
     return localStorage.getItem(NON_NATIVE_KEY) !== '0'
@@ -11,21 +10,23 @@ export function nonNativePref(): boolean {
     return true
   }
 }
+// Lưu lựa chọn thêm thời gian trên máy này
 export function setNonNativePref(on: boolean) {
   try {
     localStorage.setItem(NON_NATIVE_KEY, on ? '1' : '0')
   } catch {
-    // storage unavailable: the choice applies to this page only
+    // storage không khả dụng: lựa chọn chỉ áp dụng cho trang này
   }
 }
 
+// Chuẩn bị câu chưa làm rồi tạo bài chẩn đoán, trả về id bài
 export async function startDiagnostic(focusLos: string[], nonNative: boolean): Promise<string> {
   const prep = await api('istqb:prepareDiagnostic', { focusLos })
   try {
     const v = await api('istqb:start', { mode: 'diagnostic', nonNative, focusLos: prep.focusLos })
     return v.attemptId
   } catch (e) {
-    // Say why there were not enough new questions (AI unavailable, questions held back by the quality review).
+    // Nêu lý do thiếu câu mới (AI không có, câu bị rà soát giữ lại)
     const err = toApiError(e)
     throw new Error([err.message, ...prep.notes].join(' '))
   }

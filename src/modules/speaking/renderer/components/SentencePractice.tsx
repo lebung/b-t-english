@@ -1,5 +1,4 @@
-// Shadowing and listen-&-repeat practice: hear a target sentence, record yourself, then see measured
-// metrics (duration, pauses, WPM, word match) and optional AI feedback.
+// Shadowing và nghe-lặp: nghe câu mẫu, ghi âm, xem số đo và phản hồi AI
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Turtle, Volume2 } from 'lucide-react'
 import { useState } from 'react'
@@ -14,6 +13,7 @@ import type { SpeakingPromptView } from '../../contract'
 import { analysisOf, transcribeSafe } from '../lib/shared'
 import { FeedbackPanel, MetricsPanel } from './Panels'
 
+// Màn shadowing/nghe-lặp từng câu
 export function SentencePractice({
   prompt,
   aiReady,
@@ -34,6 +34,7 @@ export function SentencePractice({
   const [best, setBest] = useState<Record<number, number>>({})
   const sentence = prompt.sentences[idx] ?? ''
 
+  // Chuyển sang câu khác
   const go = (i: number) => {
     setIdx(i)
     setSession(null)
@@ -42,6 +43,7 @@ export function SentencePractice({
     setShowText(!isRepeat)
   }
 
+  // Nhận bản ghi, phiên âm và lưu phiên
   const onRecorded = async (rec: Recording) => {
     setRecUrl(rec.url)
     setBusy(true)

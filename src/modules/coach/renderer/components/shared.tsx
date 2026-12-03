@@ -1,11 +1,11 @@
-// Small building blocks shared by the coach tabs.
+// Thành phần nhỏ dùng chung cho các tab coach
 import { ArrowRight, Sparkles } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Badge, Button, cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import type { CoachRecommendation, Delta } from '../../types'
 
-/** "+12 vs. previous" with a flat success / danger colour. */
+// Chênh lệch so với kỳ trước, màu thành công/nguy hiểm
 export function DeltaText({ delta, unit = '', testId }: { delta: Delta | undefined; unit?: string; testId?: string }) {
   const L = useL()
   if (!delta) return null
@@ -21,6 +21,7 @@ export function DeltaText({ delta, unit = '', testId }: { delta: Delta | undefin
   )
 }
 
+// Nhãn nguồn: AI hay offline
 export function SourceBadge({ source }: { source: 'ai' | 'offline' }) {
   const L = useL()
   return source === 'ai' ? (
@@ -33,6 +34,7 @@ export function SourceBadge({ source }: { source: 'ai' | 'offline' }) {
   )
 }
 
+// Danh sách khuyến nghị kèm nút đi tới
 export function RecommendationList({ items }: { items: CoachRecommendation[] }) {
   const L = useL()
   const navigate = useNavigate()

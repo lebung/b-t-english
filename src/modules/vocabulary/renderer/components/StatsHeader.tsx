@@ -1,10 +1,11 @@
-// Word bank statistics + 14-day review forecast (hand-drawn SVG bars).
+// Thống kê sổ từ và dự báo ôn 14 ngày (cột SVG tự vẽ)
 import { Brain, CalendarDays, Flame, Layers, Repeat, Sprout, Target, TriangleAlert } from 'lucide-react'
 import type { VocabStats } from '@shared/types'
 import { StatTile } from '@/components/ui'
 import { useFormat, useL } from '@/i18n'
 import { forecastBars } from '../lib/practice'
 
+// Các ô thống kê sổ từ
 export function StatsHeader({ stats }: { stats: VocabStats }) {
   const L = useL()
   const fmt = useFormat()
@@ -49,6 +50,7 @@ export function StatsHeader({ stats }: { stats: VocabStats }) {
   )
 }
 
+// Biểu đồ cột dự báo số thẻ đến hạn
 function ForecastChart({ forecast }: { forecast: VocabStats['forecast'] }) {
   const L = useL()
   const fmt = useFormat()

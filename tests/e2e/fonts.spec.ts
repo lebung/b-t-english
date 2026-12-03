@@ -1,6 +1,4 @@
-// Font audit on the real renderer: asks Chromium (CDP CSS.getPlatformFontsForNode) which installed font actually
-// drew every text node on every page, in Vietnamese and English UI. Any glyph drawn by a font outside the
-// Windows 11 system set means a missing glyph / font fallback ("lỗi font") and fails the test.
+// Kiểm tra font thật trên renderer: mọi glyph phải do font hệ thống Windows 11 vẽ
 import { expect, test, type Page } from '@playwright/test'
 import { launchApp, type LaunchedApp } from './fixtures'
 
@@ -60,7 +58,6 @@ test.beforeAll(async () => {
       onboardingCompleted: true,
     })
     await window.lq.invoke('journey:placementSkip')
-    // Save a Vietnamese-heavy word so the vocabulary page renders real diacritics and IPA.
     await window.lq.invoke('vocab:save', {
       word: 'thoroughly',
       ipa: '/ˈθʌrəli/',
@@ -96,12 +93,12 @@ interface Usage {
   glyphs: number
 }
 
+// Hỏi CDP font nào thực sự vẽ từng nút văn bản của trang
 async function auditPage(page: Page): Promise<{ fonts: Map<string, number>; offenders: string[] }> {
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('DOM.enable')
   await cdp.send('CSS.enable')
   const { root } = (await cdp.send('DOM.getDocument', { depth: -1, pierce: true })) as { root: { nodeId: number } }
-  // Elements that directly contain non-whitespace text.
   await page.evaluate(() => {
     document.querySelectorAll('[data-font-audit]').forEach((e) => e.removeAttribute('data-font-audit'))
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
@@ -157,7 +154,6 @@ for (const lang of ['vi', 'en'] as const) {
       description: JSON.stringify(Object.fromEntries([...total].sort((a, b) => b[1] - a[1]))),
     })
     expect(problems, problems.join('\n')).toEqual([])
-    // The interface itself must be drawn with Segoe UI Variable, not a fallback.
     const segoe = [...total].filter(([k]) => k.startsWith('Segoe UI Variable')).reduce((s, [, v]) => s + v, 0)
     const all = [...total].reduce((s, [, v]) => s + v, 0)
     expect(segoe / all).toBeGreaterThan(0.9)
@@ -186,13 +182,12 @@ test('Vietnamese diacritics and IPA are drawn by the UI font, not a fallback', a
   const { nodeId } = (await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#font-sample' })) as {
     nodeId: number
   }
-  // Under load the sample may not be laid out yet (no fonts reported): ask again for up to 3 s.
+  // Khi máy tải nặng mẫu chưa layout kịp: hỏi lại tối đa 3 giây
   let fonts: { familyName: string; postScriptName: string; glyphCount: number }[] = []
   for (let i = 0; i < 15 && !fonts.length; i++) {
     if (i) await page.waitForTimeout(200)
     fonts = ((await cdp.send('CSS.getPlatformFontsForNode', { nodeId })) as { fonts: typeof fonts }).fonts
   }
   test.info().annotations.push({ type: 'sample fonts', description: JSON.stringify(fonts) })
-  // Every glyph (all Vietnamese letters with diacritics + IPA) comes from one font: Segoe UI Variable Text.
   expect(fonts.map((f) => [f.familyName, f.postScriptName])).toEqual([['Segoe UI Variable', 'Segoe-UI-Variable-Text']])
 })

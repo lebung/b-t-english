@@ -1,4 +1,4 @@
-// Tutor business logic: conversations, structured replies, mistake memory and XP. No Electron imports.
+// Nghiệp vụ tutor: hội thoại, phản hồi có cấu trúc, bộ nhớ lỗi và XP (không import Electron)
 import type { TutorConversation, TutorStyle } from '@shared/types'
 import { TUTOR_STYLES } from '@shared/types'
 import { cleanInline } from '@core/text'
@@ -39,6 +39,7 @@ interface MessageRow {
 
 const MAX_THREAD_MESSAGES = 500
 
+// Đọc mảng JSON từ DB, hỏng thì trả mảng rỗng
 const parseList = <T>(s: string | null): T[] => {
   if (!s) return []
   try {
@@ -51,6 +52,7 @@ const parseList = <T>(s: string | null): T[] => {
 
 const asMode = (m: string): TutorStyle =>
   (TUTOR_STYLES as readonly string[]).includes(m) ? (m as TutorStyle) : 'friendly'
+// Chuẩn hóa chuỗi để so sánh không phân biệt hoa/thường
 const norm = (s: string) =>
   s
     .toLowerCase()
@@ -58,14 +60,14 @@ const norm = (s: string) =>
     .trim()
 const likeEscape = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`)
 
-/** Drops empty, unchanged and duplicate corrections and caps their number. */
+// Bỏ sửa lỗi rỗng, không đổi hoặc trùng và giới hạn số lượng
 export function cleanCorrections(raw: TutorReplyOutput['corrections']): (TutorCorrection & { pattern: string })[] {
   const seen = new Set<string>()
   const out: (TutorCorrection & { pattern: string })[] = []
   for (const c of raw) {
     const original = c.original.trim()
     const correction = c.correction.trim()
-    // 'i' → 'I' is a real fix, so compare exactly here (case-insensitive only for duplicates below).
+    // 'i' → 'I' là sửa thật nên so khớp chính xác (chỉ trùng mới bỏ qua hoa/thường)
     if (!original || !correction || original === correction) continue
     const key = `${norm(original)}→${norm(correction)}`
     if (seen.has(key)) continue
@@ -83,6 +85,7 @@ export function cleanCorrections(raw: TutorReplyOutput['corrections']): (TutorCo
   return out
 }
 
+// Bỏ từ mới rỗng hoặc trùng và giới hạn số lượng
 export function cleanNewWords(raw: TutorReplyOutput['newWords']): TutorNewWord[] {
   const seen = new Set<string>()
   const out: TutorNewWord[] = []
@@ -101,12 +104,13 @@ export function cleanNewWords(raw: TutorReplyOutput['newWords']): TutorNewWord[]
   return out
 }
 
+// Dịch vụ tutor
 export class TutorService {
   private readonly summarizing = new Set<number>()
 
   constructor(private readonly k: Kernel) {}
 
-  // ---------- conversations ----------
+  // Dòng hội thoại theo id
   private convRow(id: number): ConversationRow | undefined {
     return this.k.db.get<ConversationRow>(
       `SELECT c.*, (SELECT COUNT(*) FROM tutor_messages m WHERE m.conversation_id = c.id) AS message_count
@@ -115,6 +119,7 @@ export class TutorService {
     )
   }
 
+  // Đổi dòng DB thành hội thoại
   private toConversation(r: ConversationRow): TutorConversation {
     return {
       id: r.id,
@@ -126,12 +131,14 @@ export class TutorService {
     }
   }
 
+  // Lấy hội thoại, ném not_found nếu không có
   private requireConversation(id: number): TutorConversation {
     const row = this.convRow(id)
     if (!row) throw new UserError('not_found', 'Không tìm thấy cuộc hội thoại này.')
     return this.toConversation(row)
   }
 
+  // Danh sách hội thoại, có thể tìm theo nội dung
   list(query?: string): TutorConversationView[] {
     const q = query?.trim() ?? ''
     const params: string[] = []
@@ -164,6 +171,7 @@ export class TutorService {
     })
   }
 
+  // Tạo hội thoại mới
   create(mode: TutorStyle, title?: string): TutorConversation {
     const now = this.k.now().toISOString()
     const { lastInsertRowid } = this.k.db.run(
@@ -173,6 +181,7 @@ export class TutorService {
     return this.requireConversation(lastInsertRowid)
   }
 
+  // Đổi tên hội thoại
   rename(id: number, title: string): TutorConversation {
     this.requireConversation(id)
     this.k.db.run('UPDATE tutor_conversations SET title = ? WHERE id = ?', [
@@ -182,15 +191,17 @@ export class TutorService {
     return this.requireConversation(id)
   }
 
+  // Đổi chế độ của hội thoại
   setMode(id: number, mode: TutorStyle): TutorConversation {
     this.requireConversation(id)
     this.k.db.run('UPDATE tutor_conversations SET mode = ? WHERE id = ?', [mode, id])
     return this.requireConversation(id)
   }
 
+  // Xóa hội thoại cùng tin nhắn và lỗi liên quan
   delete(id: number): void {
     this.k.db.transaction(() => {
-      // Explicit cascade (foreign keys are on, but module tables may predate a constraint change).
+      // Xóa cascade tường minh vì bảng module có thể có từ trước khi đổi ràng buộc
       this.k.db.run(
         'DELETE FROM tutor_message_meta WHERE message_id IN (SELECT id FROM tutor_messages WHERE conversation_id = ?)',
         [id],
@@ -201,7 +212,7 @@ export class TutorService {
     })
   }
 
-  // ---------- messages ----------
+  // Đổi dòng DB thành tin nhắn
   private toMessage(r: MessageRow): TutorChatMessage {
     return {
       id: r.id,
@@ -215,6 +226,7 @@ export class TutorService {
     }
   }
 
+  // Các tin của hội thoại, cũ trước
   private messages(conversationId: number, limit = MAX_THREAD_MESSAGES): TutorChatMessage[] {
     return this.k.db
       .all<MessageRow>(
@@ -228,12 +240,14 @@ export class TutorService {
       .map((r) => this.toMessage(r))
   }
 
+  // Hội thoại cùng tin nhắn
   get(id: number): TutorThread | null {
     const row = this.convRow(id)
     if (!row) return null
     return { conversation: this.toConversation(row), messages: this.messages(id) }
   }
 
+  // Trạng thái tóm tắt của hội thoại
   private state(conversationId: number): { summary: string; uptoId: number } {
     const r = this.k.db.get<{ summary: string; summarized_upto: number }>(
       'SELECT summary, summarized_upto FROM tutor_conversation_state WHERE conversation_id = ?',
@@ -242,6 +256,7 @@ export class TutorService {
     return { summary: r?.summary ?? '', uptoId: r?.summarized_upto ?? 0 }
   }
 
+  // Cửa sổ tin gửi cho mô hình
   private window(conversationId: number): HistoryWindow {
     const rows = this.k.db.all<{ id: number; role: 'user' | 'assistant'; content: string }>(
       'SELECT id, role, content FROM tutor_messages WHERE conversation_id = ? ORDER BY id',
@@ -251,7 +266,7 @@ export class TutorService {
     return windowHistory(rows, { summary: st.summary, summarizedUptoId: st.uptoId })
   }
 
-  /** Builds the model input for a new learner message (exposed for tests: history must stay bounded). */
+  // Dựng đầu vào cho mô hình (xuất ra để test: lịch sử phải bị chặn)
   buildPromptInput(
     conversationId: number,
     text: string,
@@ -265,11 +280,12 @@ export class TutorService {
     }
   }
 
+  // Gửi một tin: gọi AI, lưu lượt, ghi nhận lỗi và XP
   async send(conversationId: number, text: string, viaVoice = false): Promise<TutorSendResult> {
     const conv = this.requireConversation(conversationId)
     const message = text.trim()
     const { input } = this.buildPromptInput(conversationId, message, viaVoice)
-    // The AI call happens before anything is written, so a failure (no key, quota…) leaves no half-saved turn.
+    // Gọi AI trước khi ghi gì, để lỗi không để lại lượt lưu dở
     const { data, provider } = await this.k.ai.run(tutorReplyPrompt, input)
     const corrections = cleanCorrections(data.corrections)
     const newWords = cleanNewWords(data.newWords)
@@ -332,7 +348,7 @@ export class TutorService {
       ref: `tutor:${conversationId}`,
       title: conv.title === DEFAULT_TITLE ? clip(message, 48) : conv.title,
     })
-    // Small, rate-limited skill credit: every 5th substantial learner message of a conversation.
+    // Cộng kỹ năng nhỏ, có giới hạn: mỗi 5 tin đáng kể của một hội thoại
     const learnerTurns = Number(
       this.k.db.value("SELECT COUNT(*) FROM tutor_messages WHERE conversation_id = ? AND role = 'user'", [
         conversationId,
@@ -342,7 +358,7 @@ export class TutorService {
       this.k.learner.addSkillProgress(skill, corrections.length <= 1 ? 1 : 0.5)
     }
 
-    // Long chats: refresh the rolling summary in the background (best-effort, never blocks the reply).
+    // Chat dài: làm mới tóm tắt nền, không chặn phản hồi
     void this.summarizeIfNeeded(conversationId).catch((err: unknown) =>
       this.k.log.warn(`tutor summary failed: ${err instanceof Error ? err.message : String(err)}`),
     )
@@ -358,7 +374,7 @@ export class TutorService {
     }
   }
 
-  /** Folds messages that fell out of the prompt window into the stored summary. Returns true when it ran. */
+  // Gộp tin rơi khỏi cửa sổ prompt vào tóm tắt đã lưu; trả true nếu có chạy
   async summarizeIfNeeded(conversationId: number): Promise<boolean> {
     if (this.summarizing.has(conversationId) || !this.k.ai.isAvailable()) return false
     const win = this.window(conversationId)

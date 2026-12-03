@@ -1,4 +1,4 @@
-// Renderer side of the coach module: AI Coach pages under /coach/* and the always-mounted habit tracker.
+// Phía renderer của module coach
 import { Compass } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'

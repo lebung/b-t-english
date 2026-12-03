@@ -1,4 +1,4 @@
-// Renderer side of the listening module: routes and navigation entries.
+// Renderer của module listening: route và mục điều hướng
 import { Headphones } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'

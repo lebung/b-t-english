@@ -1,6 +1,4 @@
-// Timed mock exam like 1Z0-830: 50 questions spread over the topic areas, 120 minutes, move freely between
-// questions, flag some for review, submit (or the time runs out) – then the scored review. The exam in progress is
-// kept in localStorage, so closing the app (or a crash) does not lose it; the clock keeps running meanwhile.
+// Thi thử như 1Z0-830: 50 câu, 120 phút, đánh dấu xem lại, hết giờ tự nộp
 import { ArrowLeft, ArrowRight, Clock, Flag, History, Send } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -12,6 +10,7 @@ import { CERT_EXAM, type CertMockView } from '../../shared/cert'
 import { CertQuestionCard } from '../components/CertQuestion'
 import { notifyCodeProgress } from '../components/CodeLevel'
 
+// Định dạng số giây thành mm:ss
 const fmt = (s: number) =>
   `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 
@@ -22,10 +21,11 @@ interface SavedRun {
   answers: Record<string, number[]>
   flags: string[]
   i: number
-  /** Date.now() when the exam started. */
+  // Date.now() lúc bắt đầu bài thi
   started: number
 }
 
+// Đọc bài thi đang dở từ bộ nhớ trình duyệt
 function loadRun(): SavedRun | null {
   try {
     const raw = localStorage.getItem(RUN_KEY)
@@ -37,15 +37,17 @@ function loadRun(): SavedRun | null {
   }
 }
 
+// Lưu hoặc xóa bài thi đang dở
 function saveRun(r: SavedRun | null) {
   try {
     if (r) localStorage.setItem(RUN_KEY, JSON.stringify(r))
     else localStorage.removeItem(RUN_KEY)
   } catch {
-    // storage full or disabled: the exam still works, only resuming after a restart does not
+    // Lưu trữ lỗi: vẫn thi được, chỉ không khôi phục sau khi khởi động lại
   }
 }
 
+// Trang thi thử 1Z0-830
 export default function CertMockPage() {
   const L = useL()
   const navigate = useNavigate()
@@ -62,6 +64,7 @@ export default function CertMockPage() {
   const submitted = useRef(false)
   const [saved, setSaved] = useState<SavedRun | null>(() => loadRun())
 
+  // Bắt đầu bài thi mới
   const start = async () => {
     setBusy(true)
     setErr(null)
@@ -83,6 +86,7 @@ export default function CertMockPage() {
     }
   }
 
+  // Tiếp tục bài thi đang dở
   const resume = (r: SavedRun) => {
     started.current = r.started
     submitted.current = false
@@ -94,7 +98,7 @@ export default function CertMockPage() {
     setMock(r.mock)
   }
 
-  // keep the exam in progress, so it survives closing the app
+  // Lưu bài đang làm để không mất khi đóng app
   useEffect(() => {
     if (mock && !submitted.current) saveRun({ mock, answers, flags: [...flags], i, started: started.current })
   }, [mock, answers, flags, i])
@@ -123,7 +127,7 @@ export default function CertMockPage() {
     }
   }, [mock, answers, navigate, pushReward])
 
-  // countdown; at zero the exam is handed in automatically
+  // Đếm ngược; về 0 thì tự nộp bài
   useEffect(() => {
     if (!mock) return
     const t = setInterval(() => {

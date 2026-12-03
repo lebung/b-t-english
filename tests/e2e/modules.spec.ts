@@ -1,15 +1,16 @@
-// Module flows through the real UI (simulated AI): grammar drill, interactive film to an ending,
-// tutor chat with corrections, writing feedback and listening dictation. Each must award progress.
+// Luồng các module qua UI thật (AI giả lập): ngữ pháp, phim, gia sư, viết, nghe chép
 import { expect, test, type Page } from '@playwright/test'
 import { dismissRewards, expectNoSeriousErrors, launchApp, switchMode, type LaunchedApp } from './fixtures'
 
 let lq: LaunchedApp
 test.describe.configure({ mode: 'serial' })
 
+// Đóng hiệu ứng thưởng rồi đi tới route
 const go = async (page: Page, route: string) => {
   await dismissRewards(page)
   await page.evaluate((r) => (window.location.hash = `#${r}`), route)
 }
+// Tổng XP hiện tại (-1 nếu lỗi)
 const totalXp = (page: Page) =>
   page.evaluate(async () => {
     const res = await window.lq.invoke('progress:game')
@@ -41,7 +42,7 @@ test('Grammar Kingdom: complete a drill and earn XP', async () => {
   await page.locator('[data-testid^="grammar-topic-"]').first().click()
   await page.getByTestId('grammar-start-drill').click()
   await expect(page.getByTestId('grammar-drill')).toBeVisible()
-  // The previous (answered, disabled) item animates out, so wait for a fresh, enabled one.
+  // Câu cũ (đã trả lời, bị khoá) đang animate ra: chờ câu mới còn bật
   const ready = page.locator(
     '[data-testid="grammar-option-0"]:not([disabled]), [data-testid="grammar-gap-input"]:not([disabled]), [data-testid="grammar-summary"]',
   )
@@ -67,17 +68,15 @@ test('Programming mode: switch modes, take the placement, open an exercise with 
   await switchMode(page, 'code')
   await expect(page).toHaveURL(/#\/code$/)
   await expect(page.getByTestId('code-level')).toBeVisible()
-  // the sidebar only shows programming entries in this mode
-  // Java course, OCP certification, placement
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(3)
 
-  // E2E never uses a JDK installed on the machine: the one-time install is offered instead.
+  // E2E không dùng JDK trên máy: app đề nghị cài một lần
   await expect(page.getByTestId('code-install-java')).toBeVisible()
   await page.getByTestId('code-start-placement').click()
   await page.getByTestId('placement-start').click()
   for (let i = 0; i < 12; i++) {
     if (await page.getByTestId('placement-finish').isVisible()) break
-    // long code lines (some signatures are 100+ characters) wrap inside their buttons: nothing pushes the page sideways
+    // Dòng code dài (chữ ký 100+ ký tự) phải xuống dòng trong nút, không đẩy trang ngang
     await expect(page.getByTestId('placement-line').first()).toBeVisible()
     expect(await placementOverflow(page)).toEqual({ lines: [], page: 0 })
     await page.getByTestId('placement-dont-know').click()
@@ -95,7 +94,6 @@ test('Programming mode: switch modes, take the placement, open an exercise with 
   await expect(page.getByTestId('code-run-tests')).toBeDisabled()
   await page.screenshot({ path: 'test-results/e2e-artifacts/code-exercise.png' })
 
-  // practice exercises under the map: open one with a single goal and its difficulty
   await page.getByRole('button', { name: /Map|Bản đồ/ }).click()
   await expect(page.getByTestId('code-practice')).toBeVisible()
   await page.getByTestId('code-practice-hello-world').click()
@@ -104,7 +102,6 @@ test('Programming mode: switch modes, take the placement, open an exercise with 
   await expect(page.locator('.monaco-editor').first()).toBeVisible()
   await page.screenshot({ path: 'test-results/e2e-artifacts/code-practice.png' })
 
-  // back to English: its own home page and sidebar
   await switchMode(page, 'english')
   await expect(page).toHaveURL(/#\/$/)
   await expect(page.getByTestId('page-journey').first()).toBeVisible()
@@ -151,7 +148,7 @@ test('VOA video course: open a lesson, read the conversation, finish it; grammar
 
   await go(page, '/writing')
   await page.getByTestId('writing-free').click()
-  // E2E never uses a JDK installed on the machine: the panel offers to install Java first.
+  // E2E không dùng JDK trên máy: panel đề nghị cài Java trước
   await expect(page.getByTestId('grammar-panel')).toBeVisible()
   await expect(page.getByTestId('grammar-install-java')).toBeVisible()
 })
@@ -166,7 +163,7 @@ test('Cinema Mode: play a film from the first scene to an ending', async () => {
     if (await page.getByTestId('cinema-ending').isVisible()) break
     await dismissRewards(page)
     if (await page.getByTestId('cinema-choice').isVisible()) {
-      // Keyboard shortcut 1 picks the first option (the overlay animates, so keys are more reliable than clicks).
+      // Phím 1 chọn đáp án đầu (overlay có animation nên phím ổn định hơn click)
       await page.keyboard.press('1')
       await page.waitForTimeout(300)
     } else if (await page.getByTestId('cinema-quiz').isVisible()) {
@@ -272,7 +269,7 @@ test('IELTS mock tests: a Reading section is marked with a band and an answer re
   await expectNoSeriousErrors(lq.consoleErrors)
 })
 
-/** Placement code lines wider than their button, and how far the main area scrolls sideways. */
+// Dòng code xếp lớp rộng hơn nút và mức cuộn ngang của vùng chính
 async function placementOverflow(page: Page) {
   return page.evaluate(() => {
     const lines = [...document.querySelectorAll<HTMLElement>('[data-testid="placement-line"]')]

@@ -1,28 +1,31 @@
-// Local-calendar date helpers. Learning days follow the learner's local midnight, not UTC.
+// Tiện ích ngày theo lịch địa phương, không theo UTC
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
+// Khóa ngày YYYY-MM-DD theo giờ địa phương (ngày học tính theo nửa đêm của người học)
 export function localDateKey(d: Date = new Date()): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
+// Đổi khóa ngày về Date lúc 0h địa phương
 export function parseDateKey(key: string): Date {
   const [y, m, d] = key.split('-').map(Number)
   return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1)
 }
 
+// Cộng/trừ số ngày vào khóa ngày
 export function addDays(key: string, days: number): string {
   const d = parseDateKey(key)
   d.setDate(d.getDate() + days)
   return localDateKey(d)
 }
 
+// Chênh lệch ngày giữa hai khóa; làm tròn để chịu được đổi giờ DST
 export function diffDays(a: string, b: string): number {
-  // Round to tolerate DST shifts.
   return Math.round((parseDateKey(a).getTime() - parseDateKey(b).getTime()) / 86_400_000)
 }
 
-/** ISO-8601 week key, e.g. 2026-W45 (weeks start on Monday). */
+// Khóa tuần ISO-8601 (vd 2026-W45), tuần bắt đầu từ thứ Hai
 export function isoWeekKey(d: Date = new Date()): string {
   const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
   const day = date.getUTCDay() || 7
@@ -32,14 +35,14 @@ export function isoWeekKey(d: Date = new Date()): string {
   return `${date.getUTCFullYear()}-W${pad(week)}`
 }
 
-/** Monday of the week containing the given date key. */
+// Khóa ngày của thứ Hai trong tuần chứa ngày đó
 export function weekStart(key: string): string {
   const d = parseDateKey(key)
   const day = d.getDay() || 7
   return addDays(key, 1 - day)
 }
 
-/** Deterministic 32-bit hash for seeding per-day choices. */
+// Băm FNV-1a 32 bit, tất định, dùng làm hạt giống cho lựa chọn theo ngày
 export function hashString(s: string): number {
   let h = 2166136261
   for (let i = 0; i < s.length; i++) {
@@ -49,7 +52,7 @@ export function hashString(s: string): number {
   return h >>> 0
 }
 
-/** Small seeded PRNG (mulberry32) so daily quests / plans are stable within a day. */
+// Bộ sinh số ngẫu nhiên mulberry32 để nhiệm vụ/kế hoạch ngày ổn định trong ngày
 export function seededRandom(seed: number): () => number {
   let a = seed >>> 0
   return () => {

@@ -1,9 +1,11 @@
-// Domain types shared by main, preload and renderer. Plain data only (IPC-serializable).
+// Kiểu miền dùng chung cho main, preload, renderer
 import type { Cefr, GlossaryEntry } from './content'
 
+// Sáu kỹ năng học
 export const SKILLS = ['vocabulary', 'grammar', 'reading', 'listening', 'writing', 'speaking'] as const
 export type Skill = (typeof SKILLS)[number]
 
+// Các module học (mỗi module là một hoạt động độc lập)
 export const MODULES = [
   'listening',
   'speaking',
@@ -17,14 +19,17 @@ export const MODULES = [
 ] as const
 export type ModuleId = (typeof MODULES)[number]
 
+// Chế độ ứng dụng: học tiếng Anh, lập trình hoặc luyện ISTQB
 export const APP_MODES = ['english', 'code', 'istqb'] as const
 export type AppMode = (typeof APP_MODES)[number]
 
+// Nhà cung cấp AI (mock chỉ dùng cho test)
 export const PROVIDERS = ['gemini', 'openai', 'mock'] as const
 export type ProviderId = (typeof PROVIDERS)[number]
 export const USER_PROVIDERS = ['gemini', 'openai'] as const
 export type UserProviderId = (typeof USER_PROVIDERS)[number]
 
+// Phong cách gia sư AI
 export const TUTOR_STYLES = [
   'friendly',
   'strict',
@@ -42,6 +47,7 @@ export type ThemeMode = 'dark' | 'light' | 'system'
 export type LearningStyle = 'visual' | 'auditory' | 'reading' | 'kinesthetic' | 'mixed'
 export type SelfLevel = 'beginner' | 'elementary' | 'intermediate' | 'upper' | 'advanced'
 
+// Hồ sơ người học
 export interface Profile {
   displayName: string
   selfReportedLevel: SelfLevel
@@ -59,12 +65,15 @@ export interface Profile {
 export interface SkillLevel {
   skill: Skill
   cefr: Cefr
-  score: number // 0..100 progress inside the level
+  /** Tiến độ 0..100 bên trong cấp */
+  score: number
   source: 'assessment' | 'progress' | 'self'
-  estimated: boolean // true when produced by AI/heuristics rather than an objective test
+  /** true khi do AI hoặc heuristic ước lượng, không phải bài kiểm tra khách quan */
+  estimated: boolean
   updatedAt: string
 }
 
+// Mục tiêu học tập
 export interface LearningGoal {
   id: number
   kind: 'short' | 'long' | 'custom'
@@ -77,7 +86,7 @@ export interface LearningGoal {
   createdAt: string
 }
 
-// ---------- Assessment ----------
+// Câu hỏi đánh giá trình độ gửi cho renderer
 export interface AssessmentItemView {
   id: string
   skill: 'vocabulary' | 'grammar' | 'reading' | 'listening'
@@ -85,11 +94,13 @@ export interface AssessmentItemView {
   prompt: string
   passage?: string
   options: string[]
-  index: number // position within skill
-  total: number // max items for this skill
+  /** Vị trí trong kỹ năng */
+  index: number
+  /** Số câu tối đa của kỹ năng này */
+  total: number
 }
 
-/** A word of the CEFR word lists (Vocabulary → By level). */
+// Một từ trong danh sách từ CEFR (Từ vựng → Theo cấp)
 export interface LevelWord {
   word: string
   cefr: Cefr
@@ -97,7 +108,7 @@ export interface LevelWord {
   ipa: string | null
   meaningsVi: string[]
   examples: { en: string; vi: string; source: string }[]
-  /** Frequency rank in the New General Service List (1 = most common), when listed there. */
+  /** Hạng tần suất trong New General Service List (1 = phổ biến nhất), nếu có */
   rank: number | null
   saved: boolean
 }
@@ -105,10 +116,11 @@ export interface LevelWord {
 export interface LevelWordsPage {
   items: LevelWord[]
   total: number
-  /** Words per level and how many of them are already in the word bank. */
+  /** Số từ mỗi cấp và số đã có trong kho từ */
   levels: { cefr: Cefr; total: number; saved: number }[]
 }
 
+// Kết quả đánh giá một kỹ năng
 export interface SkillResult {
   skill: Skill
   cefr: Cefr
@@ -120,6 +132,7 @@ export interface SkillResult {
   note?: string
 }
 
+// Kết quả cả bài đánh giá
 export interface AssessmentResult {
   id: number
   completedAt: string
@@ -127,13 +140,14 @@ export interface AssessmentResult {
   skills: SkillResult[]
 }
 
-// ---------- Roadmap & plan ----------
+// Cột mốc trong lộ trình
 export interface RoadmapMilestone {
   title: string
   week: number
   cefr?: Cefr
 }
 
+// Tóm tắt lộ trình học
 export interface RoadmapSummary {
   headline: string
   shortTermGoals: string[]
@@ -151,6 +165,7 @@ export interface RoadmapSummary {
   interestThemes: string[]
 }
 
+// Một tuần của lộ trình
 export interface RoadmapWeek {
   id: number
   weekIndex: number
@@ -160,6 +175,7 @@ export interface RoadmapWeek {
   status: 'upcoming' | 'current' | 'done'
 }
 
+// Lộ trình học đầy đủ
 export interface Roadmap {
   id: number
   createdAt: string
@@ -171,10 +187,11 @@ export interface Roadmap {
   startDate: string
 }
 
+// Bài học trong kế hoạch theo ngày
 export interface PlanLesson {
   id: number
   date: string
-  /** A practice module, or the course ('journey') and the VOA video course ('voa'). */
+  /** Module luyện tập, hoặc khoá học (journey) và khoá video VOA (voa) */
   module: ModuleId | 'journey' | 'voa'
   title: string
   description: string
@@ -184,7 +201,7 @@ export interface PlanLesson {
   completedAt: string | null
 }
 
-// ---------- Vocabulary ----------
+// Trạng thái lịch ôn FSRS của một từ
 export interface ReviewInfo {
   state: 'new' | 'learning' | 'review' | 'relearning'
   dueAt: string
@@ -197,6 +214,7 @@ export interface ReviewInfo {
   scheduledDays: number
 }
 
+// Một từ trong kho từ
 export interface VocabItem {
   id: number
   word: string
@@ -226,29 +244,34 @@ export interface ReviewPreview {
   4: string
 }
 
+// Thẻ đến hạn kèm nhãn khoảng cách cho 4 nút đánh giá
 export interface DueCard extends VocabItem {
   preview: ReviewPreview
 }
 
+// Thống kê kho từ
 export interface VocabStats {
   total: number
   dueNow: number
   dueToday: number
   learning: number
-  mature: number // stability >= 21 days
-  difficult: number // lapses >= 2 or difficulty >= 7
+  /** Độ ổn định >= 21 ngày */
+  mature: number
+  /** Lapses >= 2 hoặc độ khó >= 7 */
+  difficult: number
   averageRetention: number
   reviewsToday: number
   forecast: { date: string; count: number }[]
 }
 
+// Kết quả tra từ (offline, nội dung hoặc AI)
 export interface DictionaryResult {
   entry: GlossaryEntry & { collocations?: string[]; topic?: string }
   source: 'offline' | 'content' | 'ai'
   saved: boolean
 }
 
-// ---------- Gamification ----------
+// Thông tin chuỗi ngày học
 export interface StreakInfo {
   current: number
   longest: number
@@ -257,16 +280,19 @@ export interface StreakInfo {
   restDaysUsedRecently: string[]
 }
 
+// Tiến độ một vùng trên bản đồ trò chơi
 export interface RegionProgress {
   key: RegionKey
   skill: Skill | 'all'
   xp: number
-  stage: number // 0..5
+  /** 0..5 */
+  stage: number
   stageXp: number
   nextStageXp: number | null
   unlocked: boolean
 }
 
+// Khoá các vùng trên bản đồ trò chơi
 export const REGION_KEYS = [
   'vocabulary-forest',
   'grammar-kingdom',
@@ -278,6 +304,7 @@ export const REGION_KEYS = [
 ] as const
 export type RegionKey = (typeof REGION_KEYS)[number]
 
+// Trạng thái trò chơi hoá
 export interface GameState {
   totalXp: number
   level: number
@@ -291,6 +318,7 @@ export interface GameState {
   unlockedAccents: string[]
 }
 
+// Nhiệm vụ ngày hoặc tuần
 export interface Quest {
   id: number
   period: 'daily' | 'weekly'
@@ -306,6 +334,7 @@ export interface Quest {
   route: string
 }
 
+// Chỉ số mà nhiệm vụ đo
 export type QuestMetric =
   | 'words_saved'
   | 'reviews_done'
@@ -321,6 +350,7 @@ export type QuestMetric =
   | 'active_days'
   | 'xp'
 
+// Thành tích
 export interface Achievement {
   key: string
   title: string
@@ -329,12 +359,14 @@ export interface Achievement {
   descriptionVi: string
   icon: string
   tier: 'bronze' | 'silver' | 'gold' | 'legend'
-  progress: number // 0..1
+  /** 0..1 */
+  progress: number
   current: number
   target: number
   unlockedAt: string | null
 }
 
+// Phần thưởng sau một sự kiện học
 export interface Reward {
   xpGained: number
   levelUp: number | null
@@ -342,6 +374,7 @@ export interface Reward {
   achievementsUnlocked: Achievement[]
 }
 
+// Loại hoạt động ghi vào nhật ký
 export type ActivityType =
   | 'word_saved'
   | 'review_done'
@@ -356,12 +389,13 @@ export type ActivityType =
   | 'tutor_message'
   | 'assessment_done'
 
-// ---------- Skills modules ----------
+// Phản hồi bài viết từ AI
 export interface WritingFeedback {
   correctedText: string
   overallComment: string
   cefrEstimate: Cefr
   ieltsBandEstimate: number | null
+  /** Điểm từng tiêu chí, thang 0..10 */
   scores: {
     grammar: number
     spelling: number
@@ -371,7 +405,7 @@ export interface WritingFeedback {
     coherence: number
     naturalness: number
     toneRegister: number
-  } // 0..10
+  }
   errors: {
     original: string
     correction: string
@@ -383,6 +417,7 @@ export interface WritingFeedback {
   newVocabulary: { word: string; meaningVi: string; example: string }[]
 }
 
+// Bài viết đã nộp
 export interface WritingSubmission {
   id: number
   promptId: string | null
@@ -396,30 +431,36 @@ export interface WritingSubmission {
   createdAt: string
 }
 
+// Số đo văn bản tính cục bộ
 export interface TextMetrics {
   words: number
   sentences: number
   avgSentenceLength: number
-  lexicalDiversity: number // type-token ratio 0..1
+  /** Tỉ lệ type-token 0..1 */
+  lexicalDiversity: number
   longWordRatio: number
   linkingWords: number
   heuristicCefr: Cefr
 }
 
+// Số đo bài nói tính cục bộ
 export interface SpeakingMeasured {
   durationSec: number
   speakingSec: number
   wordsPerMinute: number | null
   pauseCount: number
   longestPauseSec: number
-  wordAccuracy: number | null // vs target text, 0..1
+  /** So với văn bản mẫu, 0..1 */
+  wordAccuracy: number | null
   matchedWords: number | null
   missingWords: string[]
   extraWords: string[]
 }
 
+// Phản hồi bài nói từ AI
 export interface SpeakingFeedback {
-  pronunciation: { score: number; notes: string[] } // AI estimate from transcript/audio
+  /** AI ước lượng từ bản chép lời hoặc âm thanh */
+  pronunciation: { score: number; notes: string[] }
   fluency: { score: number; notes: string[] }
   grammar: { score: number; corrections: { original: string; better: string; explanationVi: string }[] }
   vocabulary: { score: number; suggestions: string[] }
@@ -428,6 +469,7 @@ export interface SpeakingFeedback {
   cefrEstimate: Cefr
 }
 
+// Một phiên luyện nói
 export interface SpeakingSession {
   id: number
   mode: string
@@ -440,6 +482,7 @@ export interface SpeakingSession {
   createdAt: string
 }
 
+// Tiến độ một truyện tương tác
 export interface StoryProgress {
   storyId: string
   currentSceneId: string
@@ -451,6 +494,7 @@ export interface StoryProgress {
   endingType: 'good' | 'neutral' | 'bad' | null
 }
 
+// Tóm tắt truyện cho danh sách
 export interface StorySummaryView {
   id: string
   title: string
@@ -463,7 +507,7 @@ export interface StorySummaryView {
   progress: StoryProgress | null
 }
 
-// ---------- Tutor ----------
+// Cuộc trò chuyện với gia sư
 export interface TutorConversation {
   id: number
   mode: TutorStyle
@@ -473,6 +517,7 @@ export interface TutorConversation {
   messageCount: number
 }
 
+// Tin nhắn trong cuộc trò chuyện gia sư
 export interface TutorMessage {
   id: number
   conversationId: number
@@ -481,6 +526,7 @@ export interface TutorMessage {
   createdAt: string
 }
 
+// Lỗi hay gặp của người học
 export interface LearnerMistake {
   id: number
   category: string
@@ -491,61 +537,61 @@ export interface LearnerMistake {
   lastSeenAt: string
 }
 
-// ---------- Settings ----------
+// Cài đặt ứng dụng
 export interface AppSettings {
   uiLanguage: UiLanguage
   theme: ThemeMode
   accent: string
   notificationsEnabled: boolean
-  reminderTime: string // HH:MM
+  /** Giờ nhắc, định dạng HH:MM */
+  reminderTime: string
   ttsEngine: 'system' | 'openai' | 'gemini'
   systemVoiceUri: string
   speechRate: number
   showVietnameseHints: boolean
   reduceMotion: boolean
   dailyGoalXp: number
-  /** Closing the window keeps B&T English running in the system tray (Telegram bot, reminders, reports). */
+  /** Đóng cửa sổ vẫn chạy ở khay hệ thống (bot Telegram, nhắc nhở, báo cáo) */
   runInBackground: boolean
-  /** Start B&T English hidden in the tray when signing in to Windows. */
+  /** Khởi động ẩn ở khay khi đăng nhập Windows */
   launchAtLogin: boolean
-  /** Check for new versions in the background and download them, ready to install with one click. */
+  /** Kiểm tra và tải bản mới nền, cài bằng một cú bấm */
   autoUpdate: boolean
-  /** Which half of the app is shown: learning English, or learning to program. */
+  /** Nửa nào của app đang hiển thị: học tiếng Anh hay lập trình */
   appMode: AppMode
 }
 
-// ---------- App updates ----------
-/**
- * unsupported: this copy cannot update itself (development build, portable build or tests);
- * idle: not checked yet; checking; none: already the latest version; available: a newer version exists;
- * downloading; ready: downloaded, installs on restart; error: the last check or download failed.
- */
+// Trạng thái cập nhật: unsupported = bản này không tự cập nhật (dev, portable, test); ready = đã tải, cài khi khởi động lại
 export type UpdateState = 'unsupported' | 'idle' | 'checking' | 'none' | 'available' | 'downloading' | 'ready' | 'error'
 
+// Trạng thái cập nhật gửi cho renderer
 export interface UpdateStatus {
   state: UpdateState
   currentVersion: string
-  /** The newer version, once one was found. */
+  /** Phiên bản mới, khi đã tìm thấy */
   version: string | null
-  /** Plain-text release notes of the newer version. */
+  /** Ghi chú phát hành dạng văn bản thuần */
   notes: string | null
   releaseDate: string | null
-  /** Download progress 0–100 while downloading. */
+  /** Tiến độ tải 0-100 khi đang tải */
   percent: number | null
-  /** Why this copy cannot update itself (state = unsupported). */
+  /** Lý do bản này không tự cập nhật được (state = unsupported) */
   reason: 'dev' | 'portable' | null
   error: string | null
   lastCheckedAt: string | null
-  /** Restart and install as soon as the download finishes (the user already clicked "Update"). */
+  /** Khởi động lại và cài ngay khi tải xong (người dùng đã bấm Cập nhật) */
   installWhenReady: boolean
 }
 
+// Trạng thái khoá của một nhà cung cấp AI
 export interface ProviderStatus {
   hasKey: boolean
-  keyHint: string | null // e.g. "••••3xQz"
+  /** Vd "••••3xQz" */
+  keyHint: string | null
   model: string
 }
 
+// Cấu hình AI gửi cho renderer (không chứa khoá thật)
 export interface AiConfigView {
   defaultProvider: UserProviderId | null
   activeProvider: ProviderId | null
@@ -557,12 +603,14 @@ export interface AiConfigView {
   mockMode: boolean
 }
 
+// Thông tin một model AI
 export interface ModelInfo {
   id: string
   label: string
   supportsAudio?: boolean
 }
 
+// Kết quả thử kết nối AI
 export interface ConnectionTestResult {
   ok: boolean
   latencyMs: number
@@ -571,7 +619,7 @@ export interface ConnectionTestResult {
   errorCode?: string
 }
 
-// ---------- Stats / search ----------
+// Số liệu của một ngày
 export interface DailyStat {
   date: string
   minutes: number
@@ -581,6 +629,7 @@ export interface DailyStat {
   lessons: number
 }
 
+// Dữ liệu tổng quan cho trang Thống kê
 export interface StatsOverview {
   today: DailyStat
   last7: DailyStat[]
@@ -605,6 +654,7 @@ export interface StatsOverview {
   writingScores: { date: string; score: number }[]
 }
 
+// Một dòng trong nhật ký hoạt động
 export interface ActivityEntry {
   id: number
   module: string
@@ -616,6 +666,7 @@ export interface ActivityEntry {
   createdAt: string
 }
 
+// Kết quả tìm kiếm toàn cục
 export interface SearchResult {
   kind:
     | 'reading'
@@ -633,6 +684,7 @@ export interface SearchResult {
   route: string
 }
 
+// Mục yêu thích
 export interface Favorite {
   id: number
   kind: string
@@ -641,6 +693,7 @@ export interface Favorite {
   createdAt: string
 }
 
+// Dấu trang
 export interface Bookmark {
   id: number
   kind: string
@@ -651,6 +704,7 @@ export interface Bookmark {
   createdAt: string
 }
 
+// Thông tin một bản sao lưu
 export interface BackupInfo {
   file: string
   name: string
@@ -658,6 +712,7 @@ export interface BackupInfo {
   createdAt: string
 }
 
+// Thông tin chẩn đoán cho trang Cài đặt
 export interface DiagnosticsInfo {
   appVersion: string
   electron: string

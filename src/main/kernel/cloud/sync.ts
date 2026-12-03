@@ -1,16 +1,6 @@
-// Multi-device sync (B&T English Online, phase 3). Local SQLite stays the source of truth; Supabase keeps a
-// copy of every synced row in `sync_rows` (one jsonb row per local row, last-writer-wins on client_updated_at).
-//
-// push: SQLite triggers record changed rows in sync_outbox → the current row (or a deletion) is sent in
-//       batches of ≤ 500 through rpc('sync_push').
-// join: the first sync of a database with an account (a second PC, or another account) pulls BEFORE it pushes,
-//       and the account's rows win over what this PC had before signing in. Only rows the account does not have
-//       yet (and history, which merges) are uploaded. Without this the PC's old profile, levels and word
-//       schedules overwrote the account whenever they had been edited more recently.
-// pull: GET sync_rows with seq > cursor → applied inside one transaction with the triggers muted (so pulled
-//       rows are never echoed back), remote ids mapped to local ids (sync_map), foreign keys resolved through
-//       sync keys (word_key, conversation_key, …), then daily_stats / achievements are recomputed.
-// The row format is a contract with the server bot and the PWA – see syncTables.ts and docs/ONLINE_PLAN.md.
+// Đồng bộ nhiều máy: SQLite cục bộ là nguồn chính, Supabase giữ bản sao
+// Push: trigger ghi outbox; join lần đầu thì pull trước và dữ liệu tài khoản thắng
+// Định dạng dòng là hợp đồng với bot server và PWA – xem syncTables.ts
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -25,8 +15,9 @@ export const PUSH_BATCH = 500
 export const PULL_PAGE = 1000
 export const SYNC_INTERVAL_MS = 5 * 60_000
 const EPOCH = '1970-01-01T00:00:00.000Z'
+// Cờ file đánh dấu: lần khởi động sau cấp danh tính thiết bị mới (sau khi khôi phục)
 const REKEY_MARKER = 'sync-rekey.flag'
-/** Tables whose rows feed daily_stats (recomputed for every touched day after a pull). */
+// Các bảng nuôi daily_stats, sau khi pull phải tính lại cho từng ngày bị đụng
 const DATED_TABLES = new Set(['activity_log', 'xp_events'])
 
 export interface SyncRowOut {
@@ -34,6 +25,7 @@ export interface SyncRowOut {
   row_key: string
   data: Record<string, unknown>
   deleted: boolean
+  /** Thời điểm sửa phía máy khách, dùng cho last-writer-wins. */
   client_updated_at: string
 }
 
@@ -51,12 +43,12 @@ export interface SyncSettings {
 
 export interface SyncStatus extends SyncSettings {
   signedIn: boolean
-  /** Change capture is on (this database has been synced with an account at least once). */
+  /** Đã bật ghi nhận thay đổi (CSDL này từng đồng bộ với một tài khoản). */
   active: boolean
   running: boolean
   lastSyncAt: string | null
   lastError: string | null
-  /** Distinct local rows waiting to be pushed. */
+  /** Số dòng cục bộ riêng biệt đang chờ đẩy lên. */
   pending: number
   lastPushed: number
   lastPulled: number
@@ -80,15 +72,13 @@ export interface SyncEngineDeps {
   userData: string
   now: () => Date
   log: { info(m: string): void; warn(m: string): void }
-  /**
-   * Called after pulled rows changed local data (the kernel pushes 'data-changed' to the renderer).
-   * 'join' = the first sync with an account finished: the whole screen reloads.
-   */
+  /** Gọi sau khi pull đổi dữ liệu; 'join' = lần đồng bộ đầu xong, tải lại màn hình. */
   onPulled?: (what?: 'pull' | 'join') => void
 }
 
 type Row = Record<string, unknown>
 
+// Chuyển giá trị JSON sang tham số SQLite (boolean -> 0/1, object -> chuỗi JSON)
 const toParam = (v: unknown): Param => {
   if (v === undefined || v === null) return null
   if (typeof v === 'boolean') return v ? 1 : 0
@@ -96,13 +86,15 @@ const toParam = (v: unknown): Param => {
   return JSON.stringify(v)
 }
 
+// Parse ISO sang mili giây; không hợp lệ coi là 0 (rất cũ)
 const time = (iso: string | null | undefined) => {
   const t = iso ? Date.parse(iso) : NaN
   return Number.isFinite(t) ? t : 0
 }
 
+// Bộ máy đồng bộ: đẩy thay đổi từ outbox, kéo dòng mới từ server và áp dụng
 export class SyncEngine {
-  /** Version reported to the devices table (set by the IPC layer from the host). */
+  /** Phiên bản báo lên bảng devices (IPC đặt từ host). */
   appVersion = ''
   private running: Promise<SyncResult> | null = null
   private registeredThisRun = false
@@ -120,7 +112,7 @@ export class SyncEngine {
     return this.deps.cloud
   }
 
-  // ---------- state ----------
+  // Đọc/ghi trạng thái đồng bộ trong bảng sync_state
   getState(key: string): string | null {
     return this.db.value<string>('SELECT value FROM sync_state WHERE key = ?', [key]) ?? null
   }
@@ -134,6 +126,7 @@ export class SyncEngine {
     for (const k of keys) this.db.run('DELETE FROM sync_state WHERE key = ?', [k])
   }
 
+  // Tuỳ chọn đồng bộ: tự đồng bộ mặc định bật, sao lưu hằng ngày mặc định tắt
   settings(): SyncSettings {
     return { autoSync: this.getState('auto_sync') !== '0', dailyCloudBackup: this.getState('daily_backup') === '1' }
   }
@@ -152,6 +145,7 @@ export class SyncEngine {
     }
   }
 
+  // Đếm dòng riêng biệt trong outbox (gộp theo bảng + khoá)
   pendingCount(): number {
     return Number(
       this.db.value(
@@ -161,6 +155,7 @@ export class SyncEngine {
     )
   }
 
+  // Trạng thái tổng hợp để hiển thị trong Cài đặt
   status(): SyncStatus {
     return {
       ...this.settings(),
@@ -178,11 +173,11 @@ export class SyncEngine {
     }
   }
 
-  // ---------- schema helpers ----------
   private tableExists(tbl: string): boolean {
     return !!this.db.value("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", [tbl])
   }
 
+  // Danh sách cột của bảng (có cache) để bỏ qua cột server gửi mà máy chưa có
   private cols(tbl: string): Set<string> {
     let c = this.columns.get(tbl)
     if (!c) {
@@ -196,11 +191,12 @@ export class SyncEngine {
     return SYNC_TABLES.filter((s) => this.tableExists(s.tbl))
   }
 
-  /** Installs the outbox triggers for synced tables created outside the kernel migration (module tables). */
+  // Cài trigger outbox cho các bảng đồng bộ (cả bảng module tạo ngoài migration)
   private ensureTriggers() {
     for (const s of this.specs()) this.db.exec(syncTriggerSql(s.tbl, s.pk, s.key ?? null))
   }
 
+  // Biểu thức SQL lấy mốc thời gian của dòng khi xếp hàng toàn bộ dữ liệu cũ
   private snapshotTs(spec: SyncTableSpec): string {
     if (spec.ts) return spec.ts.replace(/\$\./g, 'r.')
     const cols = this.cols(spec.tbl)
@@ -218,21 +214,21 @@ export class SyncEngine {
     return c.length ? `COALESCE(${c.map((x) => `r.${x}`).join(', ')}, '${EPOCH}')` : `'${EPOCH}'`
   }
 
-  // ---------- identity ----------
   private deviceId(): string {
     return this.cloud.deviceId()
   }
 
-  /** Writes a marker so the next start gives this database a fresh device identity (after a restore). */
+  // Ghi cờ để lần khởi động sau CSDL vừa khôi phục có danh tính thiết bị mới
   static markRestored(userData: string): void {
     try {
       fs.mkdirSync(userData, { recursive: true })
       fs.writeFileSync(path.join(userData, REKEY_MARKER), new Date().toISOString(), 'utf8')
     } catch {
-      /* best effort */
+      // Bỏ qua lỗi
     }
   }
 
+  // Nếu có cờ khôi phục thì đổi danh tính rồi xoá cờ
   private applyRestoreMarker() {
     const marker = path.join(this.deps.userData, REKEY_MARKER)
     if (!fs.existsSync(marker)) return
@@ -244,11 +240,7 @@ export class SyncEngine {
     }
   }
 
-  /**
-   * A restored database (from a backup) may reuse local ids that this device already pushed. It gets a new
-   * device id; rows that existed under the old id keep their old sync keys through sync_map, and the next pull
-   * starts from the beginning so newer cloud rows come back.
-   */
+  // CSDL khôi phục có thể trùng id đã đẩy: cấp device id mới, giữ khoá cũ qua sync_map
   rekey(): void {
     const oldDev = this.deps.settings.getFlag(CLOUD_FLAGS.deviceId)
     if (!oldDev) return
@@ -267,12 +259,11 @@ export class SyncEngine {
     })
   }
 
-  /** First sync for an account (or a different account): queue every local row for upload. */
+  // Lần đầu với tài khoản (hoặc tài khoản khác): xếp hàng mọi dòng cục bộ để đẩy lên
   private prepareForUser(uid: string) {
     if (this.getState('user_id') === uid && this.getState('active') === '1') return
     this.db.transaction(() => {
-      // Kept until the first pull for this account has been applied, so an interrupted join still lets the
-      // account's data win on the next attempt.
+      // Giữ cờ đến khi pull đầu xong để join bị ngắt vẫn ưu tiên dữ liệu tài khoản
       this.setState('joining', '1')
       this.db.run('DELETE FROM sync_outbox')
       for (const s of this.specs()) {
@@ -289,7 +280,7 @@ export class SyncEngine {
     })
   }
 
-  /** After the cloud data was deleted: stop capturing changes until the next sign-in. */
+  // Sau khi xoá dữ liệu đám mây: ngừng ghi nhận thay đổi đến lần đăng nhập sau
   resetAfterCloudDelete(): void {
     this.db.transaction(() => {
       this.db.run('DELETE FROM sync_outbox')
@@ -298,7 +289,7 @@ export class SyncEngine {
     this.registeredThisRun = false
   }
 
-  // ---------- server registration ----------
+  // Đăng ký máy này (tên, nền tảng, phiên bản) vào bảng devices
   async registerDevice(): Promise<void> {
     const uid = this.cloud.userId()
     if (!uid) throw new CloudError('not_signed_in', cloudMessage('not_signed_in'))
@@ -319,6 +310,7 @@ export class SyncEngine {
     this.registeredThisRun = true
   }
 
+  // Cập nhật tên hiển thị để bot server chào đúng tên tài khoản
   async upsertProfile(): Promise<void> {
     const uid = this.cloud.userId()
     if (!uid) throw new CloudError('not_signed_in', cloudMessage('not_signed_in'))
@@ -333,13 +325,13 @@ export class SyncEngine {
     })
   }
 
-  /** Right after verifyCode: register this PC and the display name. */
+  // Ngay sau verifyCode: đăng ký thiết bị và tên hiển thị
   async onSignedIn(): Promise<void> {
     await this.registerDevice()
     await this.upsertProfile()
   }
 
-  // ---------- keys ----------
+  // sync_map: khoá đồng bộ <-> id cục bộ cho các dòng khoá theo thiết bị
   private mapGet(tbl: string, rowKey: string): string | null {
     return this.db.value<string>('SELECT local_id FROM sync_map WHERE tbl = ? AND row_key = ?', [tbl, rowKey]) ?? null
   }
@@ -350,6 +342,7 @@ export class SyncEngine {
     )
   }
 
+  // Tìm khoá chính cục bộ theo khoá đồng bộ (mới nhất trước)
   private findPks(spec: SyncTableSpec, key: string): unknown[] {
     const sql =
       spec.findSql ??
@@ -361,7 +354,7 @@ export class SyncEngine {
     return !!this.db.value(`SELECT 1 FROM ${spec.tbl} WHERE ${spec.pk} = ?`, [toParam(pk)])
   }
 
-  /** Sync key of a local row (used for references and for device-keyed rows). */
+  // Khoá đồng bộ của một dòng cục bộ (dùng cho tham chiếu và dòng khoá theo thiết bị)
   private keyOfLocal(spec: SyncTableSpec, localId: unknown): string | null {
     if (localId === null || localId === undefined) return null
     if (spec.kind === 'device') return this.mapKeyOf(spec.tbl, String(localId)) ?? `${this.deviceId()}:${localId}`
@@ -372,7 +365,7 @@ export class SyncEngine {
     )
   }
 
-  /** Local primary key for a sync key, or null when the row is not here. */
+  // Khoá chính cục bộ ứng với khoá đồng bộ, null nếu dòng chưa có ở máy này
   private localIdOf(spec: SyncTableSpec, key: unknown): unknown {
     if (typeof key !== 'string' || !key) return null
     if (spec.kind !== 'device') return this.findPks(spec, key)[0] ?? null
@@ -383,6 +376,7 @@ export class SyncEngine {
     return this.rowExists(spec, pk) ? pk : null
   }
 
+  // Thêm các khoá tham chiếu (word_key, conversation_key...) thay cho id cục bộ
   private enrich(spec: SyncTableSpec, row: Row): Record<string, unknown> {
     const data: Record<string, unknown> = { ...row }
     for (const ref of spec.refs ?? []) {
@@ -392,8 +386,7 @@ export class SyncEngine {
     return data
   }
 
-  // ---------- push ----------
-  /** Builds the rows to upload from the outbox (current row state, or a deletion). */
+  // Dựng các dòng cần đẩy từ outbox (trạng thái hiện tại của dòng, hoặc đánh dấu xoá)
   buildPushRows(): { rows: SyncRowOut[]; maxId: number } {
     const maxId = Number(this.db.value('SELECT COALESCE(MAX(id), 0) FROM sync_outbox') ?? 0)
     if (!maxId) return { rows: [], maxId }
@@ -410,7 +403,7 @@ export class SyncEngine {
     for (const g of groups) {
       const spec = SYNC_TABLE_MAP.get(g.tbl)
       if (!spec || !this.tableExists(spec.tbl)) continue
-      // Postgres rejects the whole batch on one bad timestamp, so anything unparsable counts as "very old".
+      // Postgres từ chối cả lô nếu một mốc sai, nên không parse được thì coi là rất cũ
       const ts = time(g.ts) ? new Date(time(g.ts)).toISOString() : EPOCH
       if (spec.kind === 'device') {
         const pk = spec.autoId ? Number(g.local_id) : g.local_id
@@ -425,7 +418,7 @@ export class SyncEngine {
         })
         continue
       }
-      if (!g.nat_key) continue // e.g. a schedule removed together with its word – covered by the word below
+      if (!g.nat_key) continue
       const pk = this.findPks(spec, g.nat_key)[0]
       const row =
         pk === undefined ? undefined : this.db.get<Row>(`SELECT * FROM ${spec.tbl} WHERE ${spec.pk} = ?`, [toParam(pk)])
@@ -449,6 +442,7 @@ export class SyncEngine {
     return { rows: [...out.values()], maxId }
   }
 
+  // Đẩy theo lô PUSH_BATCH qua rpc sync_push rồi xoá outbox đã gửi
   async push(): Promise<number> {
     const { rows, maxId } = this.buildPushRows()
     if (!rows.length) {
@@ -463,7 +457,7 @@ export class SyncEngine {
     return rows.length
   }
 
-  // ---------- pull ----------
+  // Kéo các dòng có seq > cursor theo trang rồi áp dụng
   async pull(opts: { accountWins?: boolean } = {}): Promise<{ pulled: number; applied: number }> {
     let cursor = Number(this.getState('cursor') ?? 0)
     const rows: SyncRowIn[] = []
@@ -481,16 +475,13 @@ export class SyncEngine {
     return { pulled: rows.length, applied }
   }
 
-  /**
-   * Applies pulled rows (triggers muted) and advances the cursor. Returns how many rows changed locally.
-   * `accountWins` (joining an account): a pulled row replaces this PC's pending version whatever the timestamps.
-   */
+  // Áp dụng dòng đã kéo trong một transaction, tắt trigger để không đẩy ngược
   apply(rows: SyncRowIn[], cursor: number, opts: { accountWins?: boolean } = {}): number {
     const dev = this.deviceId()
     const latest = new Map<string, SyncRowIn>()
     for (const r of rows) {
       if (!r || typeof r.tbl !== 'string' || typeof r.row_key !== 'string') continue
-      if (r.device_id && r.device_id === dev) continue // our own push coming back
+      if (r.device_id && r.device_id === dev) continue
       const k = `${r.tbl}\u0000${r.row_key}`
       const prev = latest.get(k)
       if (!prev || Number(prev.seq) < Number(r.seq)) latest.set(k, r)
@@ -504,6 +495,7 @@ export class SyncEngine {
     const dates = new Set<string>()
     let applied = 0
     this.db.transaction(() => {
+      // Tắt trigger outbox trong lúc áp dụng
       this.setState('suppress', '1')
       try {
         for (const spec of this.specs()) {
@@ -528,11 +520,7 @@ export class SyncEngine {
     return applied
   }
 
-  /**
-   * A local change newer than the remote row wins (it is pushed next); an older one is dropped.
-   * When joining an account the remote row wins, unless it is only a placeholder (a fresh install's profile or
-   * an unreviewed schedule, uploaded with the epoch timestamp) and this PC has real data for it.
-   */
+  // Bản cục bộ mới hơn thì thắng; khi join tài khoản thắng, trừ dòng placeholder
   private localWins(
     spec: SyncTableSpec,
     natKey: string | null,
@@ -551,6 +539,7 @@ export class SyncEngine {
     return false
   }
 
+  // Chuyển dữ liệu server thành giá trị cột, phân giải khoá tham chiếu về id cục bộ
   private values(spec: SyncTableSpec, data: Record<string, unknown>): Record<string, Param> | null {
     const cols = this.cols(spec.tbl)
     const v: Record<string, Param> = {}
@@ -568,6 +557,7 @@ export class SyncEngine {
     return v
   }
 
+  // INSERT hoặc UPDATE một dòng, trả về khoá chính
   private write(spec: SyncTableSpec, v: Record<string, Param>, existing: unknown): unknown {
     const keys = Object.keys(v)
     if (existing !== null && existing !== undefined) {
@@ -586,12 +576,14 @@ export class SyncEngine {
     return spec.autoId ? res.lastInsertRowid : v[spec.pk]
   }
 
+  // Ghi nhớ ngày của dòng để tính lại daily_stats
   private dateOf(spec: SyncTableSpec, pk: unknown, dates: Set<string>) {
     if (!DATED_TABLES.has(spec.tbl)) return
     const d = this.db.value<string>(`SELECT date FROM ${spec.tbl} WHERE ${spec.pk} = ?`, [toParam(pk)])
     if (d) dates.add(d)
   }
 
+  // Áp dụng một dòng từ server; trả true nếu dữ liệu cục bộ đã đổi
   private applyOne(spec: SyncTableSpec, r: SyncRowIn, dates: Set<string>, accountWins: boolean): boolean {
     const data = r.data && typeof r.data === 'object' ? r.data : {}
     if (spec.kind !== 'device') {
@@ -608,7 +600,7 @@ export class SyncEngine {
       return true
     }
 
-    // device-keyed rows
+    // Dòng khoá theo thiết bị: khoá là <deviceId>:<id cục bộ> hoặc tra qua sync_map
     const own = `${this.deviceId()}:`
     let local: unknown = r.row_key.startsWith(own) ? r.row_key.slice(own.length) : this.mapGet(spec.tbl, r.row_key)
     if (local !== null && spec.autoId) local = Number(local)
@@ -634,8 +626,7 @@ export class SyncEngine {
     return true
   }
 
-  // ---------- orchestration ----------
-  /** Push local changes, then pull remote ones. Concurrent calls share one run. */
+  // Đẩy rồi kéo; các lệnh gọi đồng thời dùng chung một lượt chạy
   syncNow(): Promise<SyncResult> {
     if (this.running) return this.running
     this.running = this.run().finally(() => {
@@ -644,6 +635,7 @@ export class SyncEngine {
     return this.running
   }
 
+  // Một lượt đồng bộ đầy đủ, ghi last_error nếu thất bại
   private async run(): Promise<SyncResult> {
     try {
       const uid = this.cloud.isSignedIn() ? this.cloud.userId() : null
@@ -653,12 +645,12 @@ export class SyncEngine {
       let pushed: number
       let pulled: number
       let applied: number
+      // Join: lấy dữ liệu tài khoản trước, sau đó mới đẩy phần chỉ máy này có
       if (this.getState('joining') === '1') {
-        // Joining: take the account's data first, then upload what only this PC has.
         ;({ pulled, applied } = await this.pull({ accountWins: true }))
         this.delState('joining')
         pushed = await this.push()
-        // The server bot greets the learner by the account's name, not by this PC's old one.
+        // Bot server chào theo tên tài khoản, không phải tên cũ của máy này
         await this.upsertProfile().catch((err: unknown) => this.deps.log.warn(`profile upsert failed: ${String(err)}`))
         this.deps.log.info(`sync: joined the account (pulled ${pulled}, applied ${applied}, uploaded ${pushed})`)
         this.deps.onPulled?.('join')
@@ -676,13 +668,13 @@ export class SyncEngine {
       try {
         this.setState('last_error', err instanceof Error ? err.message : String(err))
       } catch {
-        /* database closed */
+        // Bỏ qua lỗi
       }
       throw err
     }
   }
 
-  /** Best-effort upload of pending changes before the app quits (bounded by timeoutMs). */
+  // Cố gắng đẩy nốt thay đổi trước khi thoát (giới hạn timeoutMs)
   async flushBeforeQuit(timeoutMs = 4000): Promise<void> {
     try {
       if (!this.cloud.isSignedIn() || !this.settings().autoSync || !this.pendingCount()) return

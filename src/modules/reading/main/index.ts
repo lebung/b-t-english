@@ -1,12 +1,14 @@
-// Main-process side of the reading module: registers IPC handlers on the kernel router.
+// Phía main của module đọc: đăng ký handler IPC
 import type { ModuleMain } from '../../types.main'
 import { registerBookTelegram } from './bookTelegram'
 import { READING_MIGRATIONS } from './migrations'
 import { ReadingService } from './service'
 
+// Module main của đọc
 export const readingMain: ModuleMain = {
   id: 'reading',
   migrations: READING_MIGRATIONS,
+  // Đăng ký các kênh IPC
   register(router, kernel) {
     const service = new ReadingService(kernel)
     router.handle('reading:library', () => service.library())
@@ -41,6 +43,7 @@ export const readingMain: ModuleMain = {
     router.handle('reading:checkChapterQuiz', ({ id, idx, answers }) => books.checkQuiz(id, idx, answers))
     registerBookTelegram(kernel, books)
   },
+  // Khởi động tác vụ nền (nhắc đọc, tổng kết tuần)
   start(kernel) {
     const books = new ReadingService(kernel).books
     const tick = () => {

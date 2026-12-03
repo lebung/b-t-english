@@ -1,5 +1,4 @@
-// Track player built on the shared TTS helpers: play one line (optionally looping), play the whole track
-// with the current line highlighted, and a speed control. Every new action cancels the previous one.
+// Trình phát track trên TTS dùng chung; mỗi hành động mới huỷ hành động trước
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ListeningTrack } from '@shared/content'
 import { speak, speakSequence, stopSpeaking } from '@/lib/audio'
@@ -7,23 +6,25 @@ import { speak, speakSequence, stopSpeaking } from '@/lib/audio'
 export const SPEED_MIN = 0.6
 export const SPEED_MAX = 1.25
 
+// Giao diện trình phát track
 export interface TrackPlayer {
   speed: number
   setSpeed: (v: number) => void
   loop: boolean
   setLoop: (v: boolean) => void
-  /** Line currently being spoken (or last spoken), null when idle at the start. */
+  // Dòng đang đọc (hoặc vừa đọc), null khi chờ ở đầu
   current: number | null
   playing: boolean
   playLine: (index: number) => Promise<void>
   playAll: (from?: number) => void
   stop: () => void
-  /** Number of times any audio was started – used as a rough "listens" counter. */
+  // Số lần bắt đầu phát, dùng làm số lần nghe gần đúng
   plays: number
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
+// Hook trình phát track
 export function useTrackPlayer(track: ListeningTrack | undefined): TrackPlayer {
   const [speed, setSpeedState] = useState(1)
   const [loop, setLoopState] = useState(false)
@@ -102,11 +103,11 @@ export function useTrackPlayer(track: ListeningTrack | undefined): TrackPlayer {
   return { speed, setSpeed, loop, setLoop, current, playing, playLine, playAll, stop, plays }
 }
 
-/** Stopwatch for a practice stage (seconds since mount or last reset). */
+// Đồng hồ bấm giờ cho một stage (giây từ lúc mount hoặc reset)
 export function useStopwatch() {
   const started = useRef(Date.now())
   return {
-    // Capped at the contract limit (2 h) so a stage left open for hours can still be saved.
+    // Giới hạn theo contract (2 giờ) để stage mở cả buổi vẫn lưu được
     seconds: () => Math.min(7200, Math.round((Date.now() - started.current) / 1000)),
     reset: () => {
       started.current = Date.now()

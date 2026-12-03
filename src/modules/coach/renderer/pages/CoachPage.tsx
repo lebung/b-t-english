@@ -1,4 +1,4 @@
-// AI Coach page: habit overview, reports, notification schedule and habit Q&A, one tab per sub-route.
+// Trang AI Coach, mỗi tab một route con
 import { Compass } from 'lucide-react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { PageHeader, Tabs } from '@/components/ui'
@@ -18,6 +18,7 @@ const TAB_ROUTES: Record<Tab, string> = {
   ask: '/coach/ask',
 }
 
+// Tab theo đường dẫn
 function tabFor(path: string): Tab {
   if (path.startsWith('/coach/reports')) return 'reports'
   if (path.startsWith('/coach/schedule')) return 'schedule'
@@ -25,6 +26,7 @@ function tabFor(path: string): Tab {
   return 'overview'
 }
 
+// Trang AI Coach
 export default function CoachPage() {
   const L = useL()
   const location = useLocation()

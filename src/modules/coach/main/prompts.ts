@@ -1,5 +1,4 @@
-// AI prompts of the coach module: habit advice reports, morning brief, evening nudge and habit Q&A.
-// Mocks reuse the rule-based texts, so they are deterministic and always valid.
+// Prompt AI của module coach
 import { z } from 'zod'
 import { JSON_ONLY, jsonPrompt, textPrompt } from '../../../main/kernel/ai/prompt'
 import type { CoachAdvice, HabitStats } from '../types'
@@ -16,10 +15,7 @@ const PLAN_MODULES = [
   'cinema',
   'tutor',
 ] as const
-/**
- * Lenient text field: models sometimes answer `{ "time": …, "reason": … }` instead of a string, or run a little
- * long. Flatten and cut instead of rejecting the whole report.
- */
+// Trường văn bản dễ dãi: làm phẳng và cắt thay vì từ chối cả báo cáo
 const text = (max: number) =>
   z
     .preprocess(
@@ -67,7 +63,7 @@ export const AdviceSchema = z.object({
   ieltsOutlook: text(600),
 }) satisfies z.ZodType<CoachAdvice>
 
-/** Compact, token-friendly view of the statistics for prompts. */
+// Bản thống kê gọn cho prompt
 export function compactStats(s: HabitStats) {
   return {
     period: s.period,
@@ -107,12 +103,12 @@ export function compactStats(s: HabitStats) {
   }
 }
 
+// Đầu vào của prompt báo cáo
 export interface AdvicePromptInput {
   stats: HabitStats
   planDates: string[]
   targetIelts: number | null
   skills: { skill: string; cefr: string }[]
-  /** Rule-based advice: the mock answer and a reference the AI may improve on. */
   offline: CoachAdvice
 }
 
@@ -199,6 +195,7 @@ export const eveningNudgePrompt = textPrompt<NudgeInput & { fallback: string }>(
   mock: (input) => input.fallback,
 })
 
+// Đầu vào của prompt hỏi đáp
 export interface AskPromptInput {
   question: string
   stats: HabitStats

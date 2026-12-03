@@ -1,5 +1,4 @@
-// Java certification prep home (Oracle 1Z0-830): the exam facts, one card per topic area (lesson + practice +
-// accuracy), the mock exam and its history.
+// Trang chủ luyện thi Java 1Z0-830: thông tin kỳ thi, thẻ từng mảng, thi thử và lịch sử
 import {
   Award,
   BookOpen,
@@ -18,6 +17,7 @@ import { useL } from '@/i18n'
 import { api, useApi } from '@/lib/api'
 import { certNextStep } from '../../shared/cert'
 
+// Trang chủ luyện thi chứng chỉ Java
 export default function CertPage() {
   const L = useL()
   const navigate = useNavigate()

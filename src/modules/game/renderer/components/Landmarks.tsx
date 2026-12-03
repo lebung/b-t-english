@@ -1,16 +1,19 @@
-// Original illustrated landmarks for the adventure map. Each is drawn around (0, 0) inside a ~50px radius.
-// `c` is the stage colour (theme-driven); a few natural colours (wood, sand, water) are illustration-only.
+// Các địa danh minh hoạ cho bản đồ, vẽ quanh (0, 0) bán kính ~50px
 import type { Landmark } from '../lib/regions'
 
+// Làm tối màu
 const shade = (c: string, pct: number) => `color-mix(in oklab, ${c} ${100 - pct}%, black)`
+// Làm sáng màu
 const tint = (c: string, pct: number) => `color-mix(in oklab, ${c} ${100 - pct}%, white)`
 const WOOD = '#7a5a3f'
 const DARK = 'color-mix(in oklab, var(--bg) 85%, black)'
 
+// Mặt đất dưới địa danh
 function Ground({ c, y = 28, rx = 46 }: { c: string; y?: number; rx?: number }) {
   return <ellipse cx={0} cy={y} rx={rx} ry={9} style={{ fill: shade(c, 55) }} opacity={0.55} />
 }
 
+// Một cây thông
 function Pine({ x, y, h, c }: { x: number; y: number; h: number; c: string }) {
   return (
     <g>
@@ -25,6 +28,7 @@ function Pine({ x, y, h, c }: { x: number; y: number; h: number; c: string }) {
   )
 }
 
+// Rừng
 function Forest({ c }: { c: string }) {
   return (
     <g>
@@ -38,6 +42,7 @@ function Forest({ c }: { c: string }) {
   )
 }
 
+// Răng cưa trên tường thành
 function Crenels({ x, y, w }: { x: number; y: number; w: number }) {
   const n = Math.max(2, Math.floor(w / 6))
   const step = w / n
@@ -50,6 +55,7 @@ function Crenels({ x, y, w }: { x: number; y: number; w: number }) {
   )
 }
 
+// Lâu đài
 function Castle({ c }: { c: string }) {
   return (
     <g>
@@ -76,19 +82,20 @@ function Castle({ c }: { c: string }) {
   )
 }
 
+// Đại dương
 function Ocean({ c }: { c: string }) {
   const wave = (y: number, amp: number) => `M-48 ${y} q 8 -${amp} 16 0 t 16 0 t 16 0 t 16 0 t 16 0 t 16 0`
   return (
     <g>
       <ellipse cx={0} cy={18} rx={50} ry={22} style={{ fill: shade(c, 45) }} opacity={0.6} />
-      {/* island + lighthouse */}
+      {/* Đảo và hải đăng */}
       <ellipse cx={-14} cy={10} rx={18} ry={6} fill="#c8a96b" opacity={0.9} />
       <path d="M-20 8 L-17 -32 L-11 -32 L-8 8 Z" style={{ fill: tint(c, 70) }} />
       <path d="M-19.2 -2 L-8.8 -2 L-8.4 3 L-19.6 3 Z M-18.3 -16 L-9.7 -16 L-9.4 -11 L-18.6 -11 Z" style={{ fill: c }} />
       <rect x={-18} y={-38} width={8} height={6} rx={1} style={{ fill: 'var(--warning)' }} />
       <path d="M-21 -38 L-14 -45 L-7 -38 Z" style={{ fill: shade(c, 25) }} />
       <path d="M-10 -36 L30 -48 L30 -24 Z" style={{ fill: 'var(--warning)' }} opacity={0.18} />
-      {/* sailboat */}
+      {/* Thuyền buồm */}
       <path d="M14 8 L36 8 L32 14 L18 14 Z" fill={WOOD} />
       <line x1={25} y1={8} x2={25} y2={-16} strokeWidth={1.5} style={{ stroke: tint(c, 60) }} />
       <path d="M26 -15 L26 6 L40 6 Z" style={{ fill: tint(c, 75) }} />
@@ -101,6 +108,7 @@ function Ocean({ c }: { c: string }) {
   )
 }
 
+// Đấu trường
 function Arena({ c }: { c: string }) {
   const arches = [-36, -24, -12, 0, 12, 24, 36]
   return (
@@ -122,13 +130,14 @@ function Arena({ c }: { c: string }) {
       <path d="M-30 -34 L-18 -30 L-30 -26 Z" style={{ fill: 'var(--accent-2)' }} />
       <line x1={30} y1={-14} x2={30} y2={-34} strokeWidth={1.6} style={{ stroke: tint(c, 40) }} />
       <path d="M30 -34 L42 -30 L30 -26 Z" style={{ fill: 'var(--accent-2)' }} />
-      {/* microphone at centre stage */}
+      {/* Micro giữa sân khấu */}
       <rect x={-2} y={-22} width={4} height={8} rx={2} style={{ fill: 'var(--text)' }} />
       <line x1={0} y1={-14} x2={0} y2={-7} strokeWidth={1.4} style={{ stroke: 'var(--text)' }} />
     </g>
   )
 }
 
+// Thư viện
 function Library({ c }: { c: string }) {
   const cols = [-30, -16, -2, 12, 26]
   return (
@@ -143,12 +152,13 @@ function Library({ c }: { c: string }) {
       <rect x={-44} y={-20} width={88} height={7} rx={1} style={{ fill: c }} />
       <path d="M-46 -20 L0 -44 L46 -20 Z" style={{ fill: c }} />
       <path d="M-34 -23 L0 -40 L34 -23 Z" style={{ fill: shade(c, 20) }} />
-      {/* open book emblem */}
+      {/* Biểu tượng sách mở */}
       <path d="M-8 -30 q4 -3 8 0 q4 -3 8 0 v6 q-4 -3 -8 0 q-4 -3 -8 0 Z" style={{ fill: tint(c, 70) }} />
     </g>
   )
 }
 
+// Học viện
 function Academy({ c }: { c: string }) {
   return (
     <g>
@@ -164,12 +174,13 @@ function Academy({ c }: { c: string }) {
         <path key={x} d={`M${x - 3} 10 v-8 a4 4 0 0 1 8 0 v8 Z`} style={{ fill: DARK }} opacity={0.85} />
       ))}
       <path d="M-5 28 V18 a5 5 0 0 1 10 0 V28 Z" style={{ fill: DARK }} />
-      {/* quill */}
+      {/* Bút lông */}
       <path d="M40 -6 q10 -18 2 -30 q-4 14 -6 28 Z" style={{ fill: tint(c, 75) }} opacity={0.9} />
     </g>
   )
 }
 
+// Đỉnh núi
 function Summit({ c, locked }: { c: string; locked: boolean }) {
   return (
     <g>
@@ -189,6 +200,7 @@ function Summit({ c, locked }: { c: string; locked: boolean }) {
   )
 }
 
+// Chọn hình minh hoạ theo loại địa danh
 export function LandmarkArt({ kind, color, locked = false }: { kind: Landmark; color: string; locked?: boolean }) {
   switch (kind) {
     case 'forest':

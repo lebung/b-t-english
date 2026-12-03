@@ -1,4 +1,4 @@
-// IPC contract for the journey module (channels 'journey:*') and the output types shared by main and renderer.
+// Hợp đồng IPC của module journey (kênh "journey:*") và các kiểu dùng chung
 import { z } from 'zod'
 import { CefrSchema } from '@shared/content'
 import { channel, clampedNumber, NoInput, type ChannelDef } from '@shared/ipc'
@@ -16,7 +16,6 @@ import type {
 
 export type ObjectiveSkill = 'vocabulary' | 'grammar' | 'reading' | 'listening'
 
-// ---------- Assessment ----------
 export interface ProductiveEstimate {
   skill: 'writing' | 'speaking'
   cefr: Cefr
@@ -33,7 +32,6 @@ export interface AssessmentSession {
   startedAt: string
   startLevel: Cefr
   completedAt: string | null
-  /** Next objective item, or null once the four objective skills are done. */
   current: AssessmentItemView | null
   progress: { skill: ObjectiveSkill; answered: number; total: number; done: boolean }[]
   answeredTotal: number
@@ -53,19 +51,14 @@ export interface AssessmentSummary {
   overall: Cefr
 }
 
-// ---------- Roadmap ----------
 export interface RoadmapView extends Roadmap {
-  /** 1-based index of the week that contains today (may exceed the number of weeks). */
   currentWeek: number
-  /** Set when an AI roadmap was requested but the offline builder had to be used. */
   fallbackReason?: string
 }
 
-// ---------- Daily plan ----------
 export interface PlanLessonView extends PlanLesson {
   route: string
   skill: Skill | null
-  /** True when the plan item was marked done automatically because the activity was done in its module. */
   autoDone: boolean
 }
 
@@ -106,11 +99,7 @@ export interface DashboardData {
   dueCards: number
 }
 
-// ---------- Course (Sprigo syllabus) ----------
-/**
- * done: the learner finished the lesson; tested-out: passed the unit test; placed: below the level the placement
- * test showed (known, not studied here); todo: still to learn. Everything but todo counts as completed.
- */
+// Trạng thái bài: done, tested-out, placed (dưới trình độ xếp lớp), todo
 export type CourseLessonStatus = 'done' | 'tested-out' | 'placed' | 'todo'
 
 export interface CourseLessonSummary {
@@ -132,7 +121,6 @@ export interface CourseUnitView {
   lessons: CourseLessonSummary[]
   completed: number
   total: number
-  /** The unit can be tested out (it still has lessons to learn). */
   testable: boolean
 }
 
@@ -144,7 +132,6 @@ export interface CourseLevelView {
   units: CourseUnitView[]
   completed: number
   total: number
-  /** The whole level is below the placement result. */
   placed: boolean
 }
 
@@ -153,7 +140,6 @@ export interface CourseOverview {
   sourceUrl: string
   license: string
   recommendedLevel: Cefr
-  /** Level of the latest placement test (lessons below it count as known), or null. */
   placedLevel: Cefr | null
   levels: CourseLevelView[]
   completed: number
@@ -201,7 +187,6 @@ export interface UnitTestResult {
   correct: number
   total: number
   passed: boolean
-  /** Lessons newly marked as tested out. */
   markedLessons: number
   results: { id: string; correct: boolean; answer: number }[]
 }
@@ -217,7 +202,6 @@ export interface SaveWordsResult {
   lesson: CourseLessonDetail
 }
 
-// ---------- channels ----------
 const AssessmentId = z.number().int().positive()
 const LessonId = z
   .string()
@@ -225,14 +209,12 @@ const LessonId = z
   .max(120)
 
 export const journeyContract = {
-  // ---------- dashboard & daily plan ----------
   'journey:dashboard': channel<DashboardData>()(NoInput),
   'journey:today': channel<TodayPlan>()(NoInput),
   'journey:planStatus': channel<PlanStatusResult>()(
     z.object({ id: z.number().int().positive(), status: z.enum(['todo', 'done', 'skipped']) }),
   ),
 
-  // ---------- placement assessment ----------
   'journey:assessmentStart': channel<AssessmentSession>()(z.object({ resume: z.boolean().optional() }).optional()),
   'journey:assessmentState': channel<AssessmentSession>()(z.object({ id: AssessmentId })),
   'journey:assessmentAnswer': channel<AssessmentSession>()(
@@ -251,10 +233,8 @@ export const journeyContract = {
   'journey:assessmentFinish': channel<AssessmentResult>()(z.object({ id: AssessmentId })),
   'journey:assessmentLatest': channel<AssessmentResult | null>()(NoInput),
   'journey:assessmentHistory': channel<AssessmentSummary[]>()(NoInput),
-  /** Skips the placement test: skill levels come from the self-reported level. */
   'journey:placementSkip': channel<SkillLevel[]>()(NoInput),
 
-  // ---------- roadmap ----------
   'journey:roadmap': channel<RoadmapView | null>()(NoInput),
   'journey:roadmapGenerate': channel<RoadmapView>()(z.object({ useAi: z.boolean().optional() }).optional()),
   'journey:roadmapWeek': channel<RoadmapView>()(
@@ -262,14 +242,11 @@ export const journeyContract = {
   ),
   'journey:roadmapNotes': channel<RoadmapView>()(z.object({ notes: z.string().max(5000) })),
 
-  // ---------- course (Sprigo syllabus) ----------
   'journey:course': channel<CourseOverview>()(NoInput),
   'journey:courseLesson': channel<CourseLessonDetail>()(z.object({ id: LessonId })),
   'journey:courseComplete': channel<LessonCompleteResult>()(z.object({ id: LessonId, completed: z.boolean() })),
   'journey:courseSaveWords': channel<SaveWordsResult>()(z.object({ id: LessonId })),
-  /** A short quiz on a unit's words and level grammar; passing marks the unit's lessons as tested out. */
   'journey:unitTest': channel<UnitTestView>()(z.object({ unitId: LessonId })),
-  /** End-of-level checkpoint: passing marks every lesson of the level and moves vocabulary/grammar up a level. */
   'journey:levelTest': channel<UnitTestView>()(z.object({ cefr: CefrSchema })),
   'journey:levelTestSubmit': channel<UnitTestResult>()(
     z.object({

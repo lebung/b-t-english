@@ -1,11 +1,11 @@
-// Rule-based (offline) coaching texts built from the habit analytics. Used when no AI key is configured, when
-// an AI call fails, and as the deterministic mock of the AI prompts. Vietnamese-first.
+// Lời khuyên theo luật (offline), dùng khi không có AI hoặc AI lỗi
 import type { Cefr } from '@shared/content'
 import type { Skill } from '@shared/types'
 import { hashString } from '@core/dates'
 import type { CoachAdvice, CoachPlanDay, CoachRecommendation, HabitStats, PlanModule } from '../types'
 import { hourLabel, SKILL_VI } from './analytics'
 
+// Ngữ cảnh cho lời khuyên: trình độ, mục tiêu, tuyến đã được phép
 export interface AdviceContext {
   planDates: string[]
   overallCefr: Cefr
@@ -32,7 +32,7 @@ const SKILL_MODULE: Record<Skill, PlanModule> = {
   speaking: 'speaking',
 }
 
-/** Routes the AI may link to; anything else is mapped to the closest allowed route. */
+// Các route AI được phép gắn link
 export const ALLOWED_ROUTES = [
   '/',
   '/journey',
@@ -51,6 +51,7 @@ export const ALLOWED_ROUTES = [
   '/coach/ask',
 ]
 
+// Đưa route về một route hợp lệ gần nhất
 export function sanitizeRoute(route: string): string {
   const r = route.trim().split('?')[0]?.replace(/\/+$/, '') || '/'
   if (ALLOWED_ROUTES.includes(r)) return r
@@ -58,11 +59,12 @@ export function sanitizeRoute(route: string): string {
   return ALLOWED_ROUTES.includes(root) ? root : '/journey'
 }
 
-/** Rough IELTS band for a CEFR level (Cambridge alignment). */
+// Quy đổi CEFR sang band IELTS gần đúng
 export const CEFR_IELTS: Record<Cefr, number> = { A1: 2.5, A2: 3.5, B1: 4.5, B2: 6, C1: 7, C2: 8.5 }
 
 const fmtMin = (m: number) => `${Math.round(m)} phút`
 
+// Nhận định khả năng đạt band mục tiêu từ thống kê
 export function ieltsOutlookText(cefr: Cefr, target: number | null, stats: HabitStats): string {
   const goal = target ?? 6.5
   const band = CEFR_IELTS[cefr]
@@ -77,6 +79,7 @@ export function ieltsOutlookText(cefr: Cefr, target: number | null, stats: Habit
     : `Bạn đang ở ${cefr} (≈ IELTS ${band}). Để đạt ${goal} cần khoảng ${hours} giờ học có hướng dẫn – hãy bắt đầu lại nhịp học hằng ngày.`
 }
 
+// Các điểm mạnh rút ra từ thống kê
 function strengths(s: HabitStats): string[] {
   const out: string[] = []
   if (s.streak.current >= 3) out.push(`Chuỗi ${s.streak.current} ngày học liên tiếp – rất đáng khen.`)
@@ -93,6 +96,7 @@ function strengths(s: HabitStats): string[] {
   return out.slice(0, 5)
 }
 
+// Danh sách khuyến nghị theo thói quen
 function recommendations(s: HabitStats, ctx: AdviceContext): CoachRecommendation[] {
   const out: CoachRecommendation[] = []
   const weak = s.weakestSkills[0]
@@ -144,7 +148,7 @@ function recommendations(s: HabitStats, ctx: AdviceContext): CoachRecommendation
   return out.slice(0, 5)
 }
 
-/** Day-by-day plan rotating through the weakest skills plus vocabulary review. */
+// Kế hoạch theo ngày, xoay vòng các kỹ năng yếu nhất
 export function offlinePlan(s: HabitStats, ctx: AdviceContext): CoachPlanDay[] {
   const weak = s.weakestSkills.length ? s.weakestSkills : (['listening', 'speaking'] as Skill[])
   const rotation: PlanModule[] = [...weak.map((w) => SKILL_MODULE[w]), 'reading', 'listening', 'speaking', 'writing']
@@ -163,6 +167,7 @@ export function offlinePlan(s: HabitStats, ctx: AdviceContext): CoachPlanDay[] {
   })
 }
 
+// Lời khuyên offline đầy đủ: tóm tắt, điểm mạnh, khuyến nghị, kế hoạch
 export function offlineAdvice(s: HabitStats, ctx: AdviceContext): CoachAdvice {
   const headline =
     s.activeDays === 0
@@ -201,7 +206,6 @@ export function offlineAdvice(s: HabitStats, ctx: AdviceContext): CoachAdvice {
   }
 }
 
-// ---------- short texts (briefs, nudges, Q&A) ----------
 export interface BriefInput {
   name: string
   todayPlan: { title: string; module: string; minutes: number }[]
@@ -213,6 +217,7 @@ export interface BriefInput {
   dailyGoalMinutes: number
 }
 
+// Bản tin buổi sáng offline
 export function offlineMorningBrief(b: BriefInput): string {
   const hello = b.name ? `Chào buổi sáng, ${b.name}!` : 'Chào buổi sáng!'
   const y = b.yesterdayMinutes > 0 ? `Hôm qua bạn học ${fmtMin(b.yesterdayMinutes)}.` : 'Hôm qua bạn chưa học.'
@@ -238,6 +243,7 @@ export interface NudgeInput {
   suggestion: { skill: Skill; minutes: number }
 }
 
+// Lời nhắc buổi tối offline
 export function offlineEveningNudge(n: NudgeInput): string {
   const when = n.preferredHour !== null ? `Bạn thường học lúc ${hourLabel(n.preferredHour)}` : 'Tối nay còn thời gian'
   const what = `${n.suggestion.minutes} phút ${SKILL_VI[n.suggestion.skill]} tối nay nhé?`
@@ -246,6 +252,7 @@ export function offlineEveningNudge(n: NudgeInput): string {
   return `${when} – ${what}${streak}${due}`
 }
 
+// Trả lời câu hỏi về thói quen bằng luật, không dùng AI
 export function offlineHabitAnswer(question: string, s: HabitStats): string {
   const q = question.toLowerCase()
   const best = s.preferredHours.length ? s.preferredHours.map(hourLabel).join(', ') : 'chưa đủ dữ liệu'

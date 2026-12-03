@@ -1,10 +1,10 @@
-// Phase 10 (reading): reading stats over all imported books – chapters and words read (and this week), reading time,
-// average speed over the counted chapters only, books finished, and the last quiz scores.
+// Giai đoạn 10 (đọc): thống kê đọc trên mọi sách: chương và từ đã đọc, thời gian, tốc độ trung bình, điểm quiz gần nhất
 import { describe, expect, it } from 'vitest'
 import type { BookStats, BookSummary, BookView } from '../../src/modules/reading/contract'
 import { filler, makeEpub } from '../helpers/epub'
 import { makeApp } from '../helpers/kernel'
 
+// Sách EPUB (base64) với số chương cho trước
 const book = (title: string, chapters: number) =>
   makeEpub({
     title,
@@ -38,10 +38,9 @@ describe('reading – book stats', () => {
     const [a0 = 0, a1 = 0] = await words(a.id)
     const [b0 = 0] = await words(b.id)
 
-    // ten days ago: one chapter of the second book, in two minutes
     clock.now = new Date(2026, 10, 22, 20, 0, 0)
     await call('reading:completeChapter', { id: b.id, idx: 0, seconds: 120 })
-    // today: the whole first book (one minute per chapter), plus a skimmed chapter that does not count
+    // Hôm nay: cả cuốn đầu (một phút mỗi chương), thêm một chương lướt qua không được tính
     clock.now = new Date(2026, 11, 2, 9, 0, 0)
     await call('reading:completeChapter', { id: a.id, idx: 0, seconds: 60 })
     await call('reading:completeChapter', { id: a.id, idx: 1, seconds: 60 })
@@ -60,7 +59,7 @@ describe('reading – book stats', () => {
     })
     expect(s.averageWpm).toBe(Math.round(((a0 + a1 + b0) / 240) * 60))
 
-    // the last quiz attempt per chapter is summed
+    // Lần làm quiz gần nhất của mỗi chương được cộng lại
     const quiz = await call<{ questions: { answerIndex: number }[] }>('reading:chapterQuiz', { id: a.id, idx: 0 })
     const answers = quiz.questions.map((q, i) => (i === 0 ? (q.answerIndex + 1) % 4 : q.answerIndex))
     await call('reading:checkChapterQuiz', { id: a.id, idx: 0, answers })
@@ -69,7 +68,6 @@ describe('reading – book stats', () => {
       quizTotal: quiz.questions.length,
     })
 
-    // deleting a book removes its reading from the totals
     await call('reading:deleteBook', { id: a.id })
     expect(await call<BookStats>('reading:bookStats')).toMatchObject({
       books: 1,

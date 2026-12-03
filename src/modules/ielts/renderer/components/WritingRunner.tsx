@@ -1,5 +1,4 @@
-// Writing section: Task 1 (chart/process/map or letter) and Task 2 side by side with the editor, live word
-// counts, a draft kept in localStorage and automatic submission when the hour is up.
+// Phần Writing: Task 1 và Task 2 cạnh trình soạn, đếm từ, lưu nháp, tự nộp khi hết giờ
 import { Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Badge, Button, Card, ConfirmDialog, Tabs, Textarea } from '@/components/ui'
@@ -13,6 +12,7 @@ type Writing = Extract<SectionView, { skill: 'writing' }>
 const words = (t: string) => t.split(/\s+/).filter(Boolean).length
 const draftKey = (v: Writing) => `ielts.draft.${v.tasks.map((t) => t.id).join('+')}`
 
+// Đọc bản nháp đã lưu
 function loadDraft(v: Writing): Record<string, string> {
   try {
     return JSON.parse(localStorage.getItem(draftKey(v)) ?? '{}') as Record<string, string>
@@ -21,14 +21,16 @@ function loadDraft(v: Writing): Record<string, string> {
   }
 }
 
+// Xoá bản nháp đã lưu
 export function clearWritingDraft(v: Writing) {
   try {
     localStorage.removeItem(draftKey(v))
   } catch {
-    // ignore
+    // bỏ qua
   }
 }
 
+// Làm bài Writing
 export function WritingRunner({
   view,
   submitting,
@@ -48,7 +50,7 @@ export function WritingRunner({
       try {
         localStorage.setItem(draftKey(view), JSON.stringify(texts))
       } catch {
-        // ignore
+        // bỏ qua
       }
     }, 500)
     return () => window.clearTimeout(t)
@@ -115,6 +117,7 @@ export function WritingRunner({
   )
 }
 
+// Đề của một task
 function TaskPrompt({ task }: { task: WritingTaskView }) {
   return (
     <Card className="space-y-4 p-5 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto" data-testid="ielts-task-prompt">

@@ -1,4 +1,4 @@
-// AI prompt for Cinema Mode: writes a brand-new, original interactive story in the exact CinemaStory schema.
+// Prompt AI viết truyện tương tác gốc đúng schema CinemaStory
 import { BACKDROPS, CinemaStorySchema, type Cefr, type CinemaStory } from '@shared/content'
 import { JSON_ONLY, jsonPrompt, leaksAnswer } from '../../../main/kernel/ai/prompt'
 import { storyProblems } from '../contract'
@@ -12,6 +12,7 @@ export interface StoryInput {
 
 export const SCENE_RANGE: Record<StoryInput['length'], [number, number]> = { short: [4, 6], medium: [7, 10] }
 
+// Gợi ý văn phong theo thể loại
 const GENRE_HINTS: Record<CinemaStory['genre'], string> = {
   'new-york-life': 'everyday life of a newcomer in a big American city',
   travel: 'a trip abroad: airports, hotels, getting around, meeting locals',
@@ -49,6 +50,7 @@ const SCHEMA_TEXT = `{
   }]
 }`
 
+// Prompt viết truyện tương tác gốc đúng schema
 export const storyPrompt = jsonPrompt<StoryInput, CinemaStory>({
   id: 'cinema.story',
   version: 1,

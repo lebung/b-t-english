@@ -1,5 +1,4 @@
-// Adventure map data: where each region sits on the illustrated map, its landmark, route, names and stage styling.
-// Pure data + helpers (no React) so the layout can be unit-tested.
+// Dữ liệu bản đồ phiêu lưu: vị trí, địa danh, tuyến, tên, màu theo giai đoạn
 import { REGION_SKILL, REGION_STAGE_XP } from '@core/game'
 import { REGION_KEYS, type RegionKey, type RegionProgress } from '@shared/types'
 import { curveSegment, smoothPath, type Point } from '../charts/scale'
@@ -7,10 +6,11 @@ import { curveSegment, smoothPath, type Point } from '../charts/scale'
 export type Bi = { en: string; vi: string }
 export type Landmark = 'forest' | 'castle' | 'ocean' | 'arena' | 'library' | 'academy' | 'summit'
 
+// Metadata cố định của một vùng
 export interface RegionMeta {
   key: RegionKey
   landmark: Landmark
-  /** Centre of the landmark in map coordinates (MAP_SIZE). */
+  // Tâm địa danh theo toạ độ bản đồ
   x: number
   y: number
   route: string
@@ -20,11 +20,11 @@ export interface RegionMeta {
 }
 
 export const MAP_SIZE = { width: 1000, height: 640 } as const
-/** Radius of the progress ring drawn around each landmark. */
+// Bán kính vòng tiến độ quanh địa danh
 export const REGION_RADIUS = 62
 const TRAIL_TENSION = 0.6
 
-/** Regions in path order: the trail winds through the six skills and climbs to the summit. */
+// Các vùng theo thứ tự đường đi: sáu kỹ năng rồi lên đỉnh
 export const REGION_LAYOUT: RegionMeta[] = [
   {
     key: 'vocabulary-forest',
@@ -119,7 +119,7 @@ export const REGION_LAYOUT: RegionMeta[] = [
   },
 ]
 
-/** Stage names (index = stage 0..5). */
+// Tên giai đoạn (chỉ số = giai đoạn 0..5)
 export const STAGE_NAMES: Bi[] = [
   { en: 'Uncharted', vi: 'Chưa khai phá' },
   { en: 'Campsite', vi: 'Trại dừng chân' },
@@ -130,47 +130,47 @@ export const STAGE_NAMES: Bi[] = [
 ]
 
 export const MAX_STAGE = REGION_STAGE_XP.length - 1
-/** Stage the six skill regions need before the Mastery Summit opens (see computeRegions in core/game). */
+// Giai đoạn cần của sáu vùng kỹ năng trước khi mở Đỉnh Thành thạo
 export const MASTERY_REQUIRED_STAGE = 2
 
+// Tên giai đoạn song ngữ
 export function stageName(stage: number): Bi {
   return STAGE_NAMES[Math.max(0, Math.min(STAGE_NAMES.length - 1, Math.floor(stage)))] as Bi
 }
 
+// Metadata của vùng theo khoá
 export function regionMeta(key: RegionKey): RegionMeta {
   return (REGION_LAYOUT.find((r) => r.key === key) ?? REGION_LAYOUT[0]) as RegionMeta
 }
 
+// Route luyện tập của vùng
 export function regionRoute(key: RegionKey): string {
   return regionMeta(key).route
 }
 
-/** Progress inside the current stage, 0..1 (1 at the final stage). */
+// Tiến độ trong giai đoạn hiện tại 0..1
 export function stageFraction(r: Pick<RegionProgress, 'stageXp' | 'nextStageXp'>): number {
   if (r.nextStageXp === null || r.nextStageXp <= 0) return 1
   return Math.max(0, Math.min(1, r.stageXp / r.nextStageXp))
 }
 
-/** XP still needed to reach the next stage (0 at the final stage). */
+// XP còn thiếu để lên giai đoạn kế
 export function xpToNextStage(r: Pick<RegionProgress, 'stageXp' | 'nextStageXp'>): number {
   if (r.nextStageXp === null) return 0
   return Math.max(0, r.nextStageXp - r.stageXp)
 }
 
-/**
- * Fill colour for a landmark at a given stage. Uses theme variables so accent themes recolour the map;
- * stage 5 turns gold. Locked regions are greyed out.
- */
+// Màu tô địa danh theo giai đoạn: dùng biến theme, giai đoạn 5 màu vàng, vùng khoá màu xám
 export function stageColor(stage: number, unlocked = true): string {
   if (!unlocked) return 'var(--surface-3)'
   const s = Math.max(0, Math.min(MAX_STAGE, Math.floor(stage)))
   if (s === 0) return 'color-mix(in oklab, var(--muted) 45%, var(--surface-3))'
   if (s >= MAX_STAGE) return 'var(--warning)'
-  const pct = 35 + s * 15 // 50, 65, 80, 95
+  const pct = 35 + s * 15
   return `color-mix(in oklab, var(--accent) ${pct}%, var(--surface-3))`
 }
 
-/** Fills missing regions with an empty stage-0 entry so the map always draws all seven. */
+// Bù vùng thiếu bằng giai đoạn 0 để bản đồ luôn đủ bảy
 export function normalizeRegions(regions: RegionProgress[] | undefined): RegionProgress[] {
   return REGION_KEYS.map((key) => {
     const found = regions?.find((r) => r.key === key)
@@ -187,7 +187,7 @@ export function normalizeRegions(regions: RegionProgress[] | undefined): RegionP
   })
 }
 
-/** The winding trail through the regions in layout order. */
+// Con đường uốn lượn qua các vùng
 export function trailPath(): string {
   return smoothPath(
     REGION_LAYOUT.map((r): Point => ({ x: r.x, y: r.y })),
@@ -195,7 +195,7 @@ export function trailPath(): string {
   )
 }
 
-/** Trail segments between consecutive regions; `active` when the learner has started both ends. */
+// Đoạn đường giữa các vùng; active khi đã bắt đầu cả hai đầu
 export function trailSegments(
   regions: RegionProgress[],
 ): { from: RegionKey; to: RegionKey; d: string; active: boolean }[] {
@@ -205,7 +205,7 @@ export function trailSegments(
   for (let i = 0; i < REGION_LAYOUT.length - 1; i++) {
     const a = REGION_LAYOUT[i] as RegionMeta
     const b = REGION_LAYOUT[i + 1] as RegionMeta
-    // Same Catmull-Rom curve as trailPath, one segment at a time so segments can be coloured independently.
+    // Cùng đường cong Catmull-Rom với trailPath, tách từng đoạn để tô màu riêng
     const d = `M${a.x} ${a.y} ${curveSegment(points, i, TRAIL_TENSION)}`
     const ra = byKey.get(a.key)
     const rb = byKey.get(b.key)
@@ -214,12 +214,12 @@ export function trailSegments(
   return out
 }
 
-/** Regions that still block the summit (below the required stage). */
+// Vùng còn chặn đỉnh (dưới giai đoạn yêu cầu)
 export function regionsBlockingMastery(regions: RegionProgress[]): RegionProgress[] {
   return regions.filter((r) => r.key !== 'mastery-challenge' && r.stage < MASTERY_REQUIRED_STAGE)
 }
 
-/** Minimum distance between any two region centres – used by tests to make sure landmarks never overlap. */
+// Khoảng cách nhỏ nhất giữa hai tâm vùng, test dùng để kiểm tra không chồng
 export function minRegionDistance(layout: RegionMeta[] = REGION_LAYOUT): number {
   let best = Infinity
   for (let i = 0; i < layout.length; i++)

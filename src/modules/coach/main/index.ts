@@ -1,4 +1,4 @@
-// Main-process side of the coach module: IPC handlers, Telegram commands and the minute scheduler.
+// Phía main của module coach: IPC, lệnh Telegram, bộ lập lịch
 import type { Kernel } from '../../../main/kernel'
 import type { IpcRouter } from '../../../main/ipc/router'
 import type { ModuleMain } from '../../types.main'
@@ -8,7 +8,7 @@ import { registerCoachTelegram } from './telegram'
 
 const services = new WeakMap<Kernel, CoachService>()
 
-/** One CoachService per kernel, shared by the IPC handlers, Telegram commands and the scheduler. */
+// Lấy (hoặc tạo) CoachService của kernel
 export function coachServicesFor(kernel: Kernel): CoachService {
   let svc = services.get(kernel)
   if (!svc) {
@@ -21,6 +21,7 @@ export function coachServicesFor(kernel: Kernel): CoachService {
 export const coachMain: ModuleMain = {
   id: 'coach',
   migrations: COACH_MIGRATIONS,
+  // Đăng ký các handler IPC 'coach:*'
   register(router: IpcRouter, kernel: Kernel) {
     const svc = coachServicesFor(kernel)
     router.handle('coach:track', (input) => svc.habits.track(input))
@@ -36,6 +37,7 @@ export const coachMain: ModuleMain = {
     router.handle('coach:applyPlan', ({ reportId }) => svc.applyPlan(reportId))
     registerCoachTelegram(kernel, svc)
   },
+  // Khởi động lệnh Telegram và scheduler mỗi phút
   start(kernel: Kernel) {
     const svc = coachServicesFor(kernel)
     const tick = () => {

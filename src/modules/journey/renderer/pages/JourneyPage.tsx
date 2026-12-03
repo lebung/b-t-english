@@ -1,4 +1,4 @@
-// Journey ('/journey'): personalised roadmap, projection, weekly timeline, notes and goals.
+// Hành trình: lộ trình cá nhân, dự báo, mốc theo tuần, ghi chú, mục tiêu
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   AlertTriangle,
@@ -41,6 +41,7 @@ import { GoalsPanel } from '../components/GoalsPanel'
 import { SkillGrid } from '../components/SkillGrid'
 import { SKILL_META, moduleMeta } from '../shared'
 
+// Tải lộ trình; `?generate=1` tạo lộ trình mới một lần
 export default function JourneyPage() {
   const L = useL()
   const navigate = useNavigate()
@@ -67,7 +68,6 @@ export default function JourneyPage() {
     }
   }
 
-  // '/journey?generate=1' (after onboarding or a placement test) builds a fresh roadmap once.
   useEffect(() => {
     if (params.get('generate') !== '1' || autoRan.current || roadmap.loading) return
     autoRan.current = true
@@ -174,6 +174,7 @@ export default function JourneyPage() {
   )
 }
 
+// Tiêu đề, dự báo, thói quen, mốc theo tuần
 function RoadmapContent({
   data,
   onChange,
@@ -193,7 +194,6 @@ function RoadmapContent({
 
   return (
     <div className="space-y-6" data-testid="journey-roadmap">
-      {/* headline & projection */}
       <Card className="relative overflow-hidden p-6">
         <div className="relative">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -341,6 +341,7 @@ function RoadmapContent({
   )
 }
 
+// Ô số liệu nhỏ
 function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: string }) {
   return (
     <div className="rounded-xl border border-line bg-surface-2/60 p-3">
@@ -351,6 +352,7 @@ function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: st
   )
 }
 
+// Danh sách mục tiêu
 function GoalList({ title, items }: { title: string; items: string[] }) {
   return (
     <Card>
@@ -367,6 +369,7 @@ function GoalList({ title, items }: { title: string; items: string[] }) {
   )
 }
 
+// Thói quen học hằng tuần
 function RoutineBar({ routine }: { routine: RoadmapSummary['dailyRoutine'] }) {
   const L = useL()
   const tx = useTx()
@@ -410,6 +413,7 @@ function RoutineBar({ routine }: { routine: RoadmapSummary['dailyRoutine'] }) {
   )
 }
 
+// Mốc theo tuần, đổi trạng thái tuần
 function WeekTimeline({ data, onChange }: { data: RoadmapView; onChange: (r: RoadmapView) => void }) {
   const L = useL()
   const tx = useTx()
@@ -543,6 +547,7 @@ function WeekTimeline({ data, onChange }: { data: RoadmapView; onChange: (r: Roa
   )
 }
 
+// Ghi chú của lộ trình
 function NotesCard({ data, onChange }: { data: RoadmapView; onChange: (r: RoadmapView) => void }) {
   const L = useL()
   const toast = useApp((s) => s.toast)

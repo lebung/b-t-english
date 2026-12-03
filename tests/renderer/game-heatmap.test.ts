@@ -8,7 +8,7 @@ import {
   monthStarts,
 } from '../../src/modules/game/renderer/charts/heatmapData'
 
-const TODAY = '2026-11-05' // a Thursday
+const TODAY = '2026-11-05'
 
 describe('game heatmap – range and bucketing', () => {
   it('covers whole Monday-first weeks ending today', () => {
@@ -36,7 +36,6 @@ describe('game heatmap – range and bucketing', () => {
     expect(last.filter((c) => c.future).map((c) => c.date)).toEqual(['2026-11-06', '2026-11-07', '2026-11-08'])
     expect(last[0]!.weekday).toBe(0)
     expect(last[6]!.weekday).toBe(6)
-    // consecutive days across columns
     expect(diffDays(cols[1]![0]!.date, cols[0]![6]!.date)).toBe(1)
   })
 
@@ -48,8 +47,8 @@ describe('game heatmap – range and bucketing', () => {
         { date: '2026-11-03', minutes: 30, xp: 50 },
         { date: '2026-11-03', minutes: 5, xp: 5 },
         { date: '2026-10-27', minutes: 4, xp: 10 },
-        { date: '2026-11-07', minutes: 99, xp: 99 }, // future – ignored
-        { date: '2025-01-01', minutes: 99, xp: 99 }, // outside range – ignored
+        { date: '2026-11-07', minutes: 99, xp: 99 },
+        { date: '2025-01-01', minutes: 99, xp: 99 },
       ],
       20,
     )

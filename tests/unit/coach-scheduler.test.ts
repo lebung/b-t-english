@@ -10,9 +10,10 @@ import {
 } from '../../src/modules/coach/main/scheduler'
 import type { ScheduleMap } from '../../src/modules/coach/types'
 
-// 2026-11-05 is a Thursday; 2026-11-08 a Sunday.
+// 05/11/2026 là thứ Năm; 08/11/2026 là Chủ nhật
 const t = (d: number, hh: number, mm = 0, month = 10) => new Date(2026, month, d, hh, mm)
 
+// Lịch chỉ bật đúng một loại nhắc
 function only(kind: keyof ScheduleMap, map = defaultSchedules()): ScheduleMap {
   const out = { ...map }
   for (const k of Object.keys(out) as (keyof ScheduleMap)[]) out[k] = { ...out[k], enabled: k === kind }
@@ -26,10 +27,8 @@ describe('dueSchedules', () => {
     const due = dueSchedules(t(5, 7, 0), s, {})
     expect(due).toHaveLength(1)
     expect(due[0]).toMatchObject({ kind: 'morningBrief', key: '2026-11-05', catchUp: false })
-    // Already sent today → never twice.
     expect(dueSchedules(t(5, 7, 1), s, { morningBrief: '2026-11-05' })).toEqual([])
     expect(dueSchedules(t(5, 18, 0), s, { morningBrief: '2026-11-05' })).toEqual([])
-    // Next day it is due again.
     expect(dueSchedules(t(6, 7, 0), s, { morningBrief: '2026-11-05' })[0]?.key).toBe('2026-11-06')
   })
 
@@ -37,7 +36,7 @@ describe('dueSchedules', () => {
     const s = only('eveningReminder')
     const due = dueSchedules(t(5, 22, 30), s, { eveningReminder: '2026-11-04' })
     expect(due[0]).toMatchObject({ kind: 'eveningReminder', key: '2026-11-05', catchUp: true })
-    // Yesterday's missed reminder is not sent after midnight.
+    // Nhắc bỏ lỡ của hôm qua không gửi sau nửa đêm
     expect(dueSchedules(t(6, 0, 30), s, { eveningReminder: '2026-11-04' })).toEqual([])
   })
 
@@ -50,7 +49,6 @@ describe('dueSchedules', () => {
     expect(monday[0]).toMatchObject({ key: '2026-W45', catchUp: true })
     expect(dueSchedules(t(9, 10, 0), s, { weeklyReport: '2026-W45' })).toEqual([])
     expect(dueSchedules(t(10, 10, 0), s, {})).toEqual([])
-    // Thursday: last Sunday is too old.
     expect(dueSchedules(t(5, 12, 0), s, {})).toEqual([])
   })
 
@@ -61,7 +59,7 @@ describe('dueSchedules', () => {
     expect(dueSchedules(t(3, 23, 0, 11), s, {})[0]?.catchUp).toBe(true)
     expect(dueSchedules(t(4, 0, 30, 11), s, {})).toEqual([])
     expect(dueSchedules(t(2, 9, 0, 11), s, { monthlyReport: '2026-11' })).toEqual([])
-    // January 1st reports December of the previous year.
+    // Ngày 1/1 báo cáo tháng 12 của năm trước
     expect(dueSchedules(new Date(2027, 0, 1, 9, 5), s, {})[0]?.key).toBe('2026-12')
   })
 

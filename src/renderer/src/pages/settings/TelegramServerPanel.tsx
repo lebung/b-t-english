@@ -1,6 +1,4 @@
-// Settings → Telegram, "Bot chạy trên server" mode: the central B&T English bot runs on Supabase (works while the
-// PC is off). Needs the online account; shows the link status (telegram_links), creates a 6-digit link code to send
-// as /start <code>, unlinks, and keeps the AI Coach schedules in sync with the server scheduler.
+// Settings → Telegram, chế độ bot trên server (Supabase): liên kết, mã 6 số, hủy liên kết, đồng bộ lịch Coach
 import { CalendarClock, CheckCircle2, Copy, ExternalLink, Link2, Link2Off, LogIn, RefreshCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -27,6 +25,7 @@ const SERVER_COMMANDS: [string, string, string][] = [
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })
 
+// Bảng cấu hình bot Telegram chạy trên server
 export function TelegramServerPanel() {
   const L = useL()
   const toast = useApp((s) => s.toast)
@@ -46,7 +45,7 @@ export function TelegramServerPanel() {
     if (serverBot !== undefined) setBot(serverBot ?? '')
   }, [serverBot])
 
-  // While a code is shown, refresh until the server bot has linked the chat.
+  // Khi đang hiện mã, làm mới đến khi bot server liên kết chat
   useEffect(() => {
     if (!waiting) return
     const t = setInterval(() => void reload(), 4000)
@@ -54,6 +53,7 @@ export function TelegramServerPanel() {
   }, [waiting, reload])
 
   const linked = !!st?.linked
+  // Đang hiện mã thì tải lại trạng thái liên kết
   useEffect(() => {
     if (linked && code) {
       setCode(null)
@@ -96,6 +96,7 @@ export function TelegramServerPanel() {
       </Card>
     )
 
+  // Tạo mã liên kết 6 số
   const createCode = async () => {
     setBusy('code')
     try {
@@ -107,6 +108,7 @@ export function TelegramServerPanel() {
     }
   }
 
+  // Hủy liên kết chat
   const unlink = async () => {
     setConfirmUnlink(false)
     setBusy('unlink')
@@ -119,6 +121,7 @@ export function TelegramServerPanel() {
     }
   }
 
+  // Đẩy lịch Coach lên server
   const push = async () => {
     setBusy('push')
     try {
@@ -132,6 +135,7 @@ export function TelegramServerPanel() {
     }
   }
 
+  // Lưu cấu hình bot
   const saveBot = async () => {
     const clean = bot.trim().replace(/^@/, '')
     if (clean === (st.serverBot ?? '')) return

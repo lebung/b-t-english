@@ -1,4 +1,4 @@
-// Schema v1. Timestamps are ISO-8601 strings, calendar days are local YYYY-MM-DD keys.
+// Schema v1: thời gian ISO-8601, ngày theo khoá YYYY-MM-DD giờ địa phương
 export const V1_INITIAL = `
 CREATE TABLE user_profile (
   id INTEGER PRIMARY KEY CHECK (id = 1),

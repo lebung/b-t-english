@@ -1,6 +1,4 @@
-// Code module business logic (programming mode, Java first): the Exercism Java track as a concept map, saved
-// drafts, grading with JUnit, completion (own XP and level, streak shared with English), the adaptive placement
-// and the AI error explainer. Free of Electron imports so it runs under Vitest.
+// Logic của mode Code: track Exercism, bản nháp, chấm JUnit, hoàn thành, xếp lớp và AI
 import path from 'node:path'
 import { levelFromXp } from '@core/game'
 import { localDateKey } from '@core/dates'
@@ -33,16 +31,16 @@ import { JavaRuntime, type JavaRuntimeDeps } from './runtime'
 
 export const MODULE = 'code'
 export const PLACEMENT_MODULE = 'code-placement'
-/** XP for finishing an exercise: per task, plus a bonus for the whole exercise. */
+// XP khi hoàn thành bài: theo từng task, cộng thưởng cả bài
 export const XP_PER_TASK = 15
 export const XP_BONUS = 25
-/** XP for a practice exercise (all tests passing): a base plus more for harder ones (difficulty 1–10). */
+// XP bài luyện (mọi test đạt): mức cơ bản, bài khó thêm nhiều hơn
 export const practiceXp = (difficulty: number) => 10 + 5 * difficulty
 export const PRACTICE_TASK_TITLE = 'Vượt qua tất cả các test'
 
 const PRACTICE_BY_SLUG = new Map(PRACTICE.map((p) => [p.slug, p]))
 
-/** A practice exercise in the concept-exercise shape (one task: pass every test). */
+// Bài luyện dưới dạng bài khái niệm (một task: đạt mọi test)
 function practiceAsTrack(p: PracticeExercise): TrackExercise {
   return {
     slug: p.slug,
@@ -59,7 +57,7 @@ function practiceAsTrack(p: PracticeExercise): TrackExercise {
   }
 }
 
-/** Practice exercises are optional: open once their prerequisite concepts are mastered, never "known". */
+// Bài luyện tùy chọn: mở khi đủ khái niệm tiên quyết, không bao giờ tính là "đã biết"
 function practiceStatus(p: PracticeExercise, mastered: Set<string>, done: Set<string>): PracticeCard['status'] {
   if (done.has(p.slug)) return 'done'
   return p.prerequisites.every((c) => mastered.has(c)) ? 'open' : 'locked'
@@ -81,10 +79,11 @@ const parse = <T>(s: string | null, fallback: T): T => {
 }
 
 export interface CodeServiceOptions extends Partial<JavaRuntimeDeps> {
-  /** Folder with the JUnit / AssertJ jars (resources/java-lib). */
+  // Thư mục chứa các jar JUnit / AssertJ (resources/java-lib)
   libDir?: string
 }
 
+// Dịch vụ của mode Code: track, bản nháp, chấm bài, XP, xếp lớp, AI
 export class CodeService {
   readonly runtime: JavaRuntime
   private readonly libDir: string
@@ -102,7 +101,7 @@ export class CodeService {
     return path.join(this.k.paths.userData, 'runtimes', 'tmp')
   }
 
-  // ---------- content ----------
+  // Nội dung
   private exerciseOrThrow(slug: string): TrackExercise {
     const e = TRACK.exercises.find((x) => x.slug === slug)
     if (e) return e
@@ -111,6 +110,7 @@ export class CodeService {
     throw new UserError('not_found', 'Không tìm thấy bài này.')
   }
 
+  // Tên hiển thị của một khái niệm
   private conceptName(slug: string): string {
     return TRACK_VI.concepts[slug]?.name ?? TRACK.concepts.find((c) => c.slug === slug)?.name ?? slug
   }
@@ -119,8 +119,7 @@ export class CodeService {
     return TRACK_VI.exercises[e.slug]?.name ?? PRACTICE_VI.exercises[e.slug]?.name ?? e.name
   }
 
-  // ---------- progress ----------
-  /** Finished exercises, tasks passed per exercise, programming XP and mastered concepts. */
+  // Tiến độ
   private state() {
     const done = new Set<string>()
     const best = new Map<string, Set<number>>()
@@ -137,7 +136,7 @@ export class CodeService {
       if (d.complete) done.add(a.content_ref)
       xp += Number(d.xp ?? 0)
     }
-    // certification prep (lessons, practice, mock exams) earns programming XP too
+    // Luyện thi chứng chỉ cũng tính XP lập trình
     for (const r of this.k.db.all<{ details: string | null }>('SELECT details FROM lesson_attempts WHERE module = ?', [
       CERT_MODULE,
     ]))
@@ -148,7 +147,7 @@ export class CodeService {
     return { done, best, xp, mastered, placementDone: placement !== null }
   }
 
-  /** Concepts the latest placement showed as known, or null when no placement was taken. */
+  // Khái niệm lần xếp lớp gần nhất cho là đã biết, hoặc null nếu chưa xếp lớp
   private placementKnown(): string[] | null {
     const row = this.k.db.get<{ details: string | null }>(
       'SELECT details FROM lesson_attempts WHERE module = ? ORDER BY created_at DESC, id DESC LIMIT 1',
@@ -157,6 +156,7 @@ export class CodeService {
     return row ? (parse<{ known?: string[] }>(row.details, {}).known ?? []) : null
   }
 
+  // Tiến độ toàn track
   progress(): TrackProgress {
     const s = this.state()
     const lvl = levelFromXp(s.xp)
@@ -175,7 +175,7 @@ export class CodeService {
     }
   }
 
-  /** Next open, unfinished practice exercise after `after` in difficulty order. */
+  // Bài luyện mở kế tiếp, chưa xong, sau `after` theo thứ tự độ khó
   private nextPractice(mastered: Set<string>, done: Set<string>, after: string): { slug: string; name: string } | null {
     const start = PRACTICE.findIndex((p) => p.slug === after) + 1
     const order = [...PRACTICE.slice(start), ...PRACTICE.slice(0, start)]
@@ -183,7 +183,7 @@ export class CodeService {
     return n ? { slug: n.slug, name: this.nameOf(n) } : null
   }
 
-  /** First open exercise in track order (after `after`, wrapping around). */
+  // Bài mở đầu tiên theo thứ tự track (sau `after`, vòng lại đầu)
   private nextOpen(mastered: Set<string>, done: Set<string>, after?: string): { slug: string; name: string } | null {
     const list = TRACK.exercises
     const start = after ? list.findIndex((e) => e.slug === after) + 1 : 0
@@ -192,6 +192,7 @@ export class CodeService {
     return n ? { slug: n.slug, name: this.nameOf(n) } : null
   }
 
+  // Bản đồ track: thẻ từng bài kèm trạng thái mở/khóa
   overview(): TrackOverview {
     const s = this.state()
     const depth = depths(TRACK)
@@ -227,11 +228,13 @@ export class CodeService {
     }
   }
 
+  // Bản nháp đã lưu của một bài, hoặc null
   private draft(slug: string): TrackFile[] | null {
     const row = this.k.db.get<{ files: string }>('SELECT files FROM code_drafts WHERE slug = ?', [slug])
     return row ? parse<TrackFile[] | null>(row.files, null) : null
   }
 
+  // Chi tiết một bài: bài học, task, file và kết quả đã có
   exercise(slug: string): ExerciseView {
     const e = this.exerciseOrThrow(slug)
     const s = this.state()
@@ -240,7 +243,7 @@ export class CodeService {
     const pvi = PRACTICE_VI.exercises[slug]
     const starter = e.files.solution
     const saved = this.draft(slug)
-    // A draft only counts when it has the same files as the starter (the track may have changed since).
+    // Bản nháp chỉ dùng khi có đúng các file như bản khởi đầu (track có thể đã đổi)
     const files =
       saved && saved.length === starter.length && starter.every((f) => saved.some((d) => d.path === f.path))
         ? starter.map((f) => saved.find((d) => d.path === f.path) as TrackFile)
@@ -291,7 +294,7 @@ export class CodeService {
     }
   }
 
-  /** Only the exercise's own solution files can be sent; everything else comes from the bundled track. */
+  // Chỉ nhận file lời giải của bài; phần còn lại lấy từ track đóng gói
   private solutionFiles(e: TrackExercise, files: TrackFile[]): TrackFile[] {
     return e.files.solution.map((f) => {
       const given = files.find((x) => x.path === f.path)
@@ -299,6 +302,7 @@ export class CodeService {
     })
   }
 
+  // Lưu bản nháp của người học
   saveDraft(slug: string, files: TrackFile[]): null {
     const e = this.exerciseOrThrow(slug)
     this.k.db.run(
@@ -309,22 +313,25 @@ export class CodeService {
     return null
   }
 
+  // Xóa bản nháp và trả về file khởi đầu
   resetDraft(slug: string): TrackFile[] {
     const e = this.exerciseOrThrow(slug)
     this.k.db.run('DELETE FROM code_drafts WHERE slug = ?', [slug])
     return e.files.solution
   }
 
-  // ---------- runtime & running ----------
+  // Runtime và chạy mã
   runtimeStatus(refresh = false): Promise<JavaRuntimeStatus> {
     return this.runtime.detect(refresh)
   }
 
+  // Bắt đầu cài runtime Java
   installRuntime(): JavaRuntimeStatus {
     void this.runtime.install()
     return this.runtime.status()
   }
 
+  // Đường dẫn java đang dùng được, báo lỗi nếu chưa có
   private async java(): Promise<string> {
     await this.runtime.detect()
     const java = this.runtime.javaPath()
@@ -332,11 +339,12 @@ export class CodeService {
     return java
   }
 
+  // Chạy một chương trình Java đơn file
   async run(code: string, stdin?: string): Promise<RunResult> {
     return runJava(await this.java(), code, { stdin, workRoot: this.workRoot })
   }
 
-  /** Compiles the learner's files with the exercise's tests and reports per task. */
+  // Biên dịch và chấm theo từng task
   async grade(slug: string, files: TrackFile[], durationSec = 0): Promise<GradeView> {
     const e = this.exerciseOrThrow(slug)
     const java = await this.java()
@@ -351,7 +359,7 @@ export class CodeService {
     )
     const practice = PRACTICE_BY_SLUG.get(slug)
     const tasksVi = practice ? [{ id: 1, title: PRACTICE_TASK_TITLE }] : TRACK_VI.exercises[slug]?.tasks
-    // Practice tests are not tagged by task: they all belong to its single task.
+    // Bài luyện không gắn tag task: mọi test thuộc về task duy nhất
     const taskOf = (x: { task: number | null }) => (practice ? 1 : x.task)
     const tasks: TaskResult[] = e.tasks.map((t) => {
       const tests = res.tests.filter((x) => taskOf(x) === t.id)
@@ -415,10 +423,7 @@ export class CodeService {
     }
   }
 
-  /**
-   * Programming has its own XP and level (from its attempts); the day still counts for the streak shared with
-   * English through one activity_log row – with no English XP and no English quests.
-   */
+  // Lập trình có XP riêng; ngày vẫn tính vào streak chung qua một dòng activity_log
   private logActivity(e: TrackExercise, durationSec: number, xpBefore: number, xp: number): Reward {
     const now = this.k.now()
     const minutes = Math.max(1, Math.min(120, durationSec / 60 || e.tasks.length * 3))
@@ -432,7 +437,7 @@ export class CodeService {
     return { xpGained: xp, levelUp: after > before ? after : null, questsCompleted: [], achievementsUnlocked: [] }
   }
 
-  // ---------- placement ----------
+  // Xếp lớp
   placement(): PlacementView {
     const probes = TRACK.concepts.flatMap((c) => {
       const p = probeFor(c.slug)
@@ -445,6 +450,7 @@ export class CodeService {
     }
   }
 
+  // Lưu kết quả xếp lớp: các khái niệm đã biết
   finishPlacement(known: string[]): PlacementResult {
     const valid = [...new Set(known)].filter((c) => TRACK.concepts.some((x) => x.slug === c))
     this.k.db.run(
@@ -462,7 +468,7 @@ export class CodeService {
     return { known: valid, skippedExercises }
   }
 
-  // ---------- AI ----------
+  // AI
   async explain(input: { slug: string; code: string; problem: string }): Promise<CodeExplanation> {
     const e = this.exerciseOrThrow(input.slug)
     const vi = TRACK_VI.exercises[input.slug] ?? PRACTICE_VI.exercises[input.slug]

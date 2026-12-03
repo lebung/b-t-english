@@ -1,4 +1,4 @@
-// IPC contract for Platform Kernel services (shared by every module).
+// Hợp đồng IPC cho các dịch vụ kernel
 import { z } from 'zod'
 import { CefrSchema, type DictionaryEntry } from './content'
 import { channel, clampedNumber, NoInput, truncatedText } from './ipc'
@@ -38,10 +38,12 @@ import type {
 } from './types'
 import { APP_MODES, MODULES, SKILLS, TUTOR_STYLES, USER_PROVIDERS } from './types'
 
+// Schema dùng lại: nhà cung cấp, id dương và chuỗi giới hạn độ dài
 const Provider = z.enum(USER_PROVIDERS)
 const Id = z.object({ id: z.number().int().positive() })
 const shortText = (max: number) => z.string().max(max)
 
+// Schema cập nhật hồ sơ (mọi trường đều tuỳ chọn)
 export const ProfilePatchSchema = z.object({
   displayName: shortText(60).optional(),
   selfReportedLevel: z.enum(['beginner', 'elementary', 'intermediate', 'upper', 'advanced']).optional(),
@@ -55,6 +57,7 @@ export const ProfilePatchSchema = z.object({
   onboardingCompleted: z.boolean().optional(),
 })
 
+// Schema cập nhật cài đặt; giờ nhắc theo định dạng HH:MM
 export const SettingsPatchSchema = z.object({
   uiLanguage: z.enum(['en', 'vi']).optional(),
   theme: z.enum(['dark', 'light', 'system']).optional(),
@@ -76,6 +79,7 @@ export const SettingsPatchSchema = z.object({
   appMode: z.enum(APP_MODES).optional(),
 })
 
+// Schema lưu từ vào kho; giới hạn độ dài để chặn dữ liệu quá lớn
 export const SaveWordSchema = z.object({
   word: z.string().trim().min(1).max(80),
   ipa: shortText(80).optional(),
@@ -94,6 +98,7 @@ export const SaveWordSchema = z.object({
   notes: shortText(1000).optional(),
 })
 
+// Schema lọc danh sách từ
 export const VocabFilterSchema = z.object({
   query: shortText(80).optional(),
   topic: shortText(60).optional(),
@@ -104,13 +109,13 @@ export const VocabFilterSchema = z.object({
   offset: z.number().int().min(0).optional(),
 })
 
+// Schema mục tiêu; targetDate là giá trị input date, chuỗi rỗng = không có ngày
 const GoalSchema = z.object({
   id: z.number().int().positive().optional(),
   kind: z.enum(['short', 'long', 'custom']),
   title: z.string().trim().min(1).max(200),
   metric: z.enum(['minutes', 'words', 'lessons', 'xp', 'none']),
   targetValue: z.number().min(0).max(1_000_000),
-  // <input type="date"> value; '' = no date.
   targetDate: z
     .string()
     .regex(/^(\d{4}-\d{2}-\d{2})?$/)
@@ -118,8 +123,10 @@ const GoalSchema = z.object({
   status: z.enum(['active', 'done', 'archived']),
 })
 
+// Âm thanh tối đa 25 MB
 const Bytes = z.instanceof(Uint8Array).refine((b) => b.byteLength <= 25 * 1024 * 1024, 'Audio is larger than 25 MB')
 
+// Trạng thái tài khoản online
 export interface CloudStatusView {
   configured: boolean
   url: string | null
@@ -129,11 +136,13 @@ export interface CloudStatusView {
   deviceId: string | null
 }
 
+// Cài đặt đồng bộ
 export interface SyncSettingsView {
   autoSync: boolean
   dailyCloudBackup: boolean
 }
 
+// Trạng thái đồng bộ nhiều thiết bị
 export interface SyncStatusView extends SyncSettingsView {
   signedIn: boolean
   active: boolean
@@ -148,12 +157,14 @@ export interface SyncStatusView extends SyncSettingsView {
   deviceName: string
 }
 
+// Một bản sao lưu trên đám mây
 export interface CloudBackupView {
   name: string
   sizeBytes: number
   createdAt: string
 }
 
+// Một thiết bị đã đăng nhập tài khoản
 export interface CloudDeviceView {
   id: string
   name: string
@@ -163,8 +174,10 @@ export interface CloudDeviceView {
   current: boolean
 }
 
+// Tên bản sao lưu đám mây phải đúng mẫu để không bị chèn đường dẫn
 const CloudBackupName = z.object({ name: z.string().regex(/^lingua-quest-[0-9A-Za-z_-]{1,80}\.sqlite$/) })
 
+// Dữ liệu khởi động gửi cho renderer
 export interface BootstrapData {
   version: string
   profile: Profile
@@ -174,15 +187,13 @@ export interface BootstrapData {
   dueCards: number
   contentIssues: number
   isFirstRun: boolean
-  /**
-   * Set when the database file was damaged at start-up: 'backup' = the last good copy was loaded (recent
-   * changes may be missing), 'fresh' = no usable copy, the app started empty (restore a backup in Settings → Data).
-   */
+  /** Khi CSDL hỏng lúc mở: backup = nạp bản tốt gần nhất, fresh = bắt đầu trống */
   dataRecovery: { kind: 'backup' | 'fresh'; corruptFile: string } | null
 }
 
+// Danh sách kênh IPC: tên kênh → kiểu kết quả và schema đầu vào
 export const kernelContract = {
-  // ---------- app ----------
+  // App
   'app:bootstrap': channel<BootstrapData>()(NoInput),
   'app:diagnostics': channel<DiagnosticsInfo>()(NoInput),
   'app:logs': channel<string>()(NoInput),
@@ -190,13 +201,13 @@ export const kernelContract = {
   'app:openFolder': channel<null>()(z.object({ which: z.enum(['data', 'backups', 'logs']) })),
   'app:testNotification': channel<null>()(NoInput),
 
-  // ---------- updates ----------
+  // Cập nhật
   'update:status': channel<UpdateStatus>()(NoInput),
   'update:check': channel<UpdateStatus>()(NoInput),
-  /** Downloads the newer version and restarts into it as soon as it is ready. */
+  // Tải bản mới và khởi động lại ngay khi sẵn sàng
   'update:install': channel<UpdateStatus>()(NoInput),
 
-  // ---------- learner ----------
+  // Người học
   'learner:profile': channel<Profile>()(NoInput),
   'learner:updateProfile': channel<Profile>()(ProfilePatchSchema),
   'learner:skills': channel<SkillLevel[]>()(NoInput),
@@ -211,11 +222,11 @@ export const kernelContract = {
   ),
   'learner:deleteMistake': channel<null>()(Id),
 
-  // ---------- settings ----------
+  // Cài đặt
   'settings:get': channel<AppSettings>()(NoInput),
   'settings:update': channel<AppSettings>()(SettingsPatchSchema),
 
-  // ---------- AI ----------
+  // AI
   'ai:config': channel<AiConfigView>()(NoInput),
   'ai:updateConfig': channel<AiConfigView>()(
     z.object({
@@ -234,7 +245,7 @@ export const kernelContract = {
   'ai:test': channel<ConnectionTestResult>()(z.object({ provider: Provider })),
   'ai:models': channel<ModelInfo[]>()(z.object({ provider: Provider })),
 
-  // ---------- audio ----------
+  // Âm thanh
   'audio:tts': channel<{ data: Uint8Array; mimeType: string }>()(
     z.object({
       text: z.string().min(1).max(4000),
@@ -247,7 +258,7 @@ export const kernelContract = {
     z.object({ audio: Bytes, mimeType: shortText(60), hint: shortText(1000).optional() }),
   ),
 
-  // ---------- vocabulary hub ----------
+  // Kho từ vựng
   'vocab:save': channel<{ item: VocabItem; created: boolean }>()(SaveWordSchema),
   'vocab:list': channel<{ items: VocabItem[]; total: number }>()(VocabFilterSchema.optional()),
   'vocab:get': channel<VocabItem | null>()(Id),
@@ -260,11 +271,11 @@ export const kernelContract = {
     }),
   ),
   'vocab:delete': channel<null>()(Id),
+  // source chỉ lấy từ lưu từ một nguồn (tiền tố source_ref, vd book:<id>: cho một cuốn sách)
   'vocab:due': channel<DueCard[]>()(
     z
       .object({
         limit: z.number().int().min(1).max(200).optional(),
-        /** Only words saved from this source (a `source_ref` prefix, e.g. `book:<id>:` for one book). */
         source: z.string().trim().min(1).max(120).optional(),
       })
       .optional(),
@@ -288,7 +299,7 @@ export const kernelContract = {
       })
       .optional(),
   ),
-  /** CEFR word lists (cefr-vocab pack): one level, most frequent first, with what the learner already saved. */
+  // Danh sách từ CEFR: một cấp, phổ biến nhất trước, kèm trạng thái đã lưu
   'vocab:levelWords': channel<LevelWordsPage>()(
     z.object({
       cefr: CefrSchema,
@@ -298,7 +309,7 @@ export const kernelContract = {
       limit: z.number().int().min(1).max(100).default(30),
     }),
   ),
-  /** Adds the next `count` words of a level that are not in the bank yet (no XP: a list is not learning). */
+  // Thêm `count` từ của cấp chưa có trong kho (không cộng XP: nhập danh sách không phải học)
   'vocab:addLevelWords': channel<{ added: number; words: string[] }>()(
     z.object({ cefr: CefrSchema, count: z.number().int().min(1).max(50) }),
   ),
@@ -310,7 +321,7 @@ export const kernelContract = {
     }),
   ),
 
-  // ---------- progress / game ----------
+  // Tiến độ / trò chơi
   'progress:game': channel<GameState>()(NoInput),
   'progress:quests': channel<{ daily: Quest[]; weekly: Quest[] }>()(NoInput),
   'progress:achievements': channel<Achievement[]>()(NoInput),
@@ -322,7 +333,7 @@ export const kernelContract = {
     z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
   ),
 
-  // ---------- library ----------
+  // Thư viện
   'library:favorites': channel<Favorite[]>()(z.object({ kind: shortText(30).optional() }).optional()),
   'library:toggleFavorite': channel<boolean>()(
     z.object({ kind: shortText(30), ref: shortText(120), title: shortText(200) }),
@@ -342,12 +353,12 @@ export const kernelContract = {
   ),
   'library:removeBookmark': channel<null>()(Id),
 
-  // ---------- search ----------
+  // Tìm kiếm
   'search:query': channel<SearchResult[]>()(z.object({ q: truncatedText(100) })),
 
-  // ---------- Telegram bot ----------
+  // Bot Telegram
   'telegram:status': channel<TelegramStatus>()(NoInput),
-  /** Verifies the token with Telegram (getMe) before storing it encrypted. */
+  // Kiểm tra token với Telegram (getMe) rồi mới lưu dạng mã hoá
   'telegram:setToken': channel<TelegramStatus>()(z.object({ token: z.string().trim().min(10).max(200) })),
   'telegram:removeToken': channel<TelegramStatus>()(NoInput),
   'telegram:unlink': channel<TelegramStatus>()(NoInput),
@@ -363,10 +374,9 @@ export const kernelContract = {
         .optional(),
     }),
   ),
-  // Server mode: the central bot on Supabase (needs the online account).
-  /** Link status from telegram_links (no network call when signed out). */
+  // Chế độ server: bot trung tâm trên Supabase (cần tài khoản online)
   'telegram:serverStatus': channel<TelegramServerStatus>()(NoInput),
-  /** 'local' = this app polls the learner's own bot; 'server' = the central bot (local polling stops). */
+  // 'local' = app tự polling bot của người học; 'server' = bot trung tâm (dừng polling local)
   'telegram:setMode': channel<TelegramServerStatus>()(
     z.object({
       mode: z.enum(TELEGRAM_MODES),
@@ -378,13 +388,13 @@ export const kernelContract = {
         .optional(),
     }),
   ),
-  /** Fresh 6-digit code (RPC create_link_code, valid 15 minutes) to send as /start <code> to the server bot. */
+  // Mã 6 số mới (RPC create_link_code, hiệu lực 15 phút) để gửi /start <mã> cho bot server
   'telegram:createLinkCode': channel<TelegramLinkCode>()(NoInput),
   'telegram:unlinkServer': channel<TelegramServerStatus>()(NoInput),
-  /** Pushes the coach schedules to notification_schedules now. */
+  // Đẩy lịch nhắc của coach lên notification_schedules ngay
   'telegram:pushSchedules': channel<{ pushed: boolean; at: string | null }>()(NoInput),
 
-  // ---------- online account (Supabase) ----------
+  // Tài khoản online (Supabase)
   'cloud:status': channel<CloudStatusView>()(NoInput),
   'cloud:configure': channel<CloudStatusView>()(
     z.object({ url: z.url().max(300), anonKey: z.string().min(20).max(2000) }),
@@ -394,28 +404,28 @@ export const kernelContract = {
     z.object({ email: z.email().max(200), code: z.string().regex(/^[0-9]{6,8}$/) }),
   ),
   'cloud:signOut': channel<CloudStatusView>()(NoInput),
-  /** Deletes every row, device and backup stored for this account on the server, then signs out. */
+  // Xoá mọi dòng, thiết bị và bản sao lưu của tài khoản trên server rồi đăng xuất
   'cloud:deleteMyData': channel<CloudStatusView>()(NoInput),
   'cloud:devices': channel<CloudDeviceView[]>()(NoInput),
   'cloud:backups': channel<CloudBackupView[]>()(NoInput),
   'cloud:createBackup': channel<CloudBackupView>()(NoInput),
-  /** Downloads + validates, writes a local safety copy, replaces the database and relaunches the app. */
+  // Tải và kiểm tra, ghi bản sao an toàn cục bộ, thay CSDL rồi khởi động lại app
   'cloud:restoreBackup': channel<null>()(CloudBackupName),
   'cloud:deleteBackup': channel<CloudBackupView[]>()(CloudBackupName),
 
-  // ---------- multi-device sync ----------
+  // Đồng bộ nhiều thiết bị
   'sync:status': channel<SyncStatusView>()(NoInput),
   'sync:now': channel<SyncStatusView>()(NoInput),
-  /** Reads the sync settings; pass fields to change them. */
+  // Đọc cài đặt đồng bộ; truyền trường để đổi
   'sync:settings': channel<SyncSettingsView>()(
     z.object({ autoSync: z.boolean().optional(), dailyCloudBackup: z.boolean().optional() }).optional(),
   ),
 
-  // ---------- data ----------
+  // Dữ liệu
   'data:backups': channel<BackupInfo[]>()(NoInput),
   'data:createBackup': channel<BackupInfo>()(NoInput),
   'data:deleteBackup': channel<BackupInfo[]>()(z.object({ file: shortText(1000) })),
-  /** Validates the backup, writes a safety copy, replaces the database and relaunches the app. */
+  // Kiểm tra bản sao lưu, ghi bản an toàn, thay CSDL rồi khởi động lại app
   'data:restoreBackup': channel<null>()(z.object({ file: shortText(1000).optional() })),
   'data:exportJson': channel<{ file: string } | null>()(NoInput),
   'data:exportVocabCsv': channel<{ file: string } | null>()(NoInput),

@@ -1,4 +1,4 @@
-// Course lesson ('/journey/course/:lessonId'): grammar patterns, vocabulary, activities and practice links.
+// Bài học khóa học: mẫu ngữ pháp, từ vựng, hoạt động, liên kết luyện tập
 import { motion } from 'framer-motion'
 import {
   ArrowLeft,
@@ -24,6 +24,7 @@ import { useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
 
+// Nhãn loại hoạt động
 const ACTIVITY_LABELS: Record<string, { en: string; vi: string }> = {
   learn: { en: 'Learn new items', vi: 'Học nội dung mới' },
   translate: { en: 'Translate', vi: 'Dịch câu' },
@@ -44,7 +45,7 @@ const ACTIVITY_LABELS: Record<string, { en: string; vi: string }> = {
   video_call: { en: 'Video call practice', vi: 'Gọi video luyện tập' },
 }
 
-/** Where the learner can practise each activity type in B&T English. */
+// Nơi luyện từng loại hoạt động
 function practiceLinks(types: string[]) {
   const set = new Set(types)
   const links: { route: string; icon: typeof Ear; en: string; vi: string }[] = []
@@ -60,7 +61,7 @@ function practiceLinks(types: string[]) {
   return links
 }
 
-/** Renders a grammar pattern with `{slot}` placeholders highlighted (plain text only, no HTML). */
+// Hiện mẫu ngữ pháp, tô các chỗ `{slot}` (chỉ văn bản thuần)
 function Pattern({ text }: { text: string }) {
   const parts = text.split(/(\{[^}]+\})/g).filter(Boolean)
   return (
@@ -78,6 +79,7 @@ function Pattern({ text }: { text: string }) {
   )
 }
 
+// Bài khóa học: mẫu câu, từ vựng, hoạt động, luyện tập
 export default function CourseLessonPage() {
   const L = useL()
   const navigate = useNavigate()

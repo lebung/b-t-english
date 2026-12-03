@@ -1,6 +1,4 @@
-// Double-click / race abuse: the same mutating channel fired 2–10 times concurrently (Promise.all, as an
-// impatient learner or a stuck button would) and sequential repeats within the router's repeat window
-// (separate IPC messages). No duplicates, no double XP, no double quests, no constraint error as 'internal'.
+// Đua / bấm đúp: cùng kênh ghi bị gọi 2–10 lần đồng thời hoặc lặp liên tiếp; không trùng, không nhân đôi XP
 import fs from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { CinemaStory } from '../../src/shared/content'
@@ -14,8 +12,10 @@ import { makeApp } from '../helpers/kernel'
 
 type App = Awaited<ReturnType<typeof makeApp>>
 
+// Đếm số hàng (hoặc giá trị đầu) của câu SQL
 const n = (app: App, sql: string, p: (string | number)[] = []) => Number(app.kernel.db.value(sql, p) ?? 0)
 
+// Gọi một kênh đồng thời nhiều lần; không lần nào được trả lỗi 'internal'
 async function burst(app: App, times: number, channel: string, payload: unknown) {
   const results = await Promise.all(Array.from({ length: times }, () => app.router.dispatch(channel, payload)))
   for (const r of results) {
@@ -24,10 +24,10 @@ async function burst(app: App, times: number, channel: string, payload: unknown)
   return results
 }
 
+// Kiểm tra DB còn toàn vẹn và không có nhiệm vụ trả thưởng hai lần
 function healthy(app: App) {
   expect(app.kernel.db.value('PRAGMA integrity_check')).toBe('ok')
   expect(app.kernel.db.all('PRAGMA foreign_key_check')).toEqual([])
-  // Every completed quest paid out exactly once.
   const dup = app.kernel.db.all(
     "SELECT ref, COUNT(*) c FROM xp_events WHERE source = 'quest' GROUP BY ref HAVING c > 1",
   )
@@ -94,7 +94,7 @@ describe('concurrent double clicks (Promise.all)', () => {
       quizAnswers: (scene.quiz ?? []).map((q) => q.answerIndex),
     }
     const res = await burst(app, 5, 'cinema:advance', payload)
-    expect(res.filter((r) => r.ok)).toHaveLength(5) // all callers see the one result
+    expect(res.filter((r) => r.ok)).toHaveLength(5)
     expect(n(app, "SELECT COUNT(*) FROM activity_log WHERE action = 'cinema_scene'")).toBe(1)
     healthy(app)
   })
@@ -197,7 +197,7 @@ describe('sequential double clicks (separate IPC messages inside the repeat wind
     const r1 = await app.router.dispatch('vocab:review', { id: 999, rating: 3 })
     expect(r1).toMatchObject({ ok: false, error: { code: 'not_found' } })
     await app.call('vocab:save', { word: 'first', sourceModule: 'manual' })
-    // id 1 now exists; the earlier failure for id 999 is unrelated, and a failing key is never cached.
+    // id 1 giờ đã tồn tại; lỗi id 999 trước đó không liên quan và khoá lỗi không bị cache
     const r2 = await app.router.dispatch('vocab:review', { id: 999, rating: 3 })
     expect(r2.ok).toBe(false)
     expect(n(app, 'SELECT COUNT(*) FROM review_logs')).toBe(0)

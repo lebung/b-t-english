@@ -1,4 +1,4 @@
-// Small presentational pieces shared by the vocabulary pages.
+// Các phần giao diện nhỏ dùng chung cho trang từ vựng
 import type { ReactNode } from 'react'
 import type { VocabItem } from '@shared/types'
 import { cx } from '@/components/ui'
@@ -8,7 +8,7 @@ import { buildCloze, strengthOf } from '../lib/practice'
 
 const STRENGTH_TONE = { new: 'bg-surface-3', weak: 'bg-danger', fair: 'bg-warning', strong: 'bg-success' } as const
 
-/** 4-segment memory strength meter (FSRS retrievability). */
+// Thanh sức nhớ 4 đoạn (FSRS retrievability)
 export function StrengthMeter({ review, showLabel }: { review: VocabItem['review']; showLabel?: boolean }) {
   const tx = useTx()
   const s = strengthOf(review)
@@ -26,7 +26,7 @@ export function StrengthMeter({ review, showLabel }: { review: VocabItem['review
   )
 }
 
-/** Renders a sentence with the target word highlighted (plain React nodes, no HTML). */
+// Hiện câu với từ đích được tô sáng (React node thuần, không HTML)
 export function Highlight({ text, word, className }: { text: string; word: string; className?: string }): ReactNode {
   const c = buildCloze(word, text)
   if (!c) return <span className={className}>{text}</span>

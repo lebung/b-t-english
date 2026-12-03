@@ -1,5 +1,4 @@
-// Draws an Academic Writing Task 1 visual from the pack's chart spec: bar (single, grouped, stacked), line, pie,
-// table, process diagram, before/after maps and two-panel "mixed" charts. Plain SVG, themed with CSS variables.
+// Vẽ hình Task 1 Academic từ chart spec của bộ đề bằng SVG thuần
 import type { ChartSpec } from '../../contract'
 
 const COLORS = ['#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16']
@@ -20,6 +19,7 @@ const W = 640
 const H = 320
 const PAD = { l: 48, r: 12, t: 12, b: 64 }
 
+// Chú thích các chuỗi
 function Legend({ series }: { series: Series[] }) {
   if (series.length < 2) return null
   return (
@@ -34,6 +34,7 @@ function Legend({ series }: { series: Series[] }) {
   )
 }
 
+// Trục toạ độ
 function Axes({ max, label }: { max: number; label?: string }) {
   const ticks = 5
   return (
@@ -59,6 +60,7 @@ function Axes({ max, label }: { max: number; label?: string }) {
   )
 }
 
+// Nhãn danh mục dưới trục
 function CategoryLabels({ cats }: { cats: string[] }) {
   const step = (W - PAD.l - PAD.r) / cats.length
   return (
@@ -81,6 +83,7 @@ function CategoryLabels({ cats }: { cats: string[] }) {
   )
 }
 
+// Biểu đồ cột
 function Bars({ s }: { s: Spec }) {
   const cats = s.x_axis?.categories ?? []
   const series = s.series ?? []
@@ -117,6 +120,7 @@ function Bars({ s }: { s: Spec }) {
   )
 }
 
+// Biểu đồ đường
 function Lines({ s }: { s: Spec }) {
   const cats = s.x_axis?.categories ?? []
   const series = s.series ?? []
@@ -148,6 +152,7 @@ function Lines({ s }: { s: Spec }) {
   )
 }
 
+// Biểu đồ tròn
 function Pie({ s }: { s: Spec }) {
   const cats = s.x_axis?.categories ?? []
   const values = s.series?.[0]?.values ?? []
@@ -185,6 +190,7 @@ function Pie({ s }: { s: Spec }) {
   )
 }
 
+// Bảng số liệu
 function Table({ s }: { s: Spec }) {
   const [head, ...rows] = s.rows ?? []
   return (
@@ -215,6 +221,7 @@ function Table({ s }: { s: Spec }) {
   )
 }
 
+// Sơ đồ quy trình
 function Process({ s }: { s: Spec }) {
   return (
     <ol className="mx-auto max-w-md space-y-1 text-sm">
@@ -231,6 +238,7 @@ function Process({ s }: { s: Spec }) {
   )
 }
 
+// Bản đồ trước/sau
 function Maps({ s }: { s: Spec }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
@@ -257,6 +265,7 @@ function Maps({ s }: { s: Spec }) {
   )
 }
 
+// Chọn kiểu vẽ theo loại biểu đồ
 export function ChartView({ chart }: { chart: ChartSpec }) {
   const s = chart as Spec
   const body =

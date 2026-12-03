@@ -1,5 +1,4 @@
-// One exercise of the track: the lesson (Vietnamese, English original one click away), the tasks with progressive
-// hints, the Monaco editor and the JUnit results per task. The learner's code is saved as they type.
+// Một bài của track: bài học, task có gợi ý, trình soạn Monaco và kết quả JUnit theo task
 import { motion } from 'framer-motion'
 import {
   ArrowLeft,
@@ -35,6 +34,7 @@ const MonacoEditor = lazy(() => import('../components/Monaco'))
 
 type Tab = 'lesson' | 'tasks'
 
+// Danh sách task kèm gợi ý và kết quả test
 function TaskList({ view, english, result }: { view: ExerciseView; english: boolean; result: GradeView | null }) {
   const L = useL()
   const docs = english ? view.docsEn : view.docs
@@ -119,7 +119,7 @@ function TaskList({ view, english, result }: { view: ExerciseView; english: bool
   )
 }
 
-/** A practice exercise: the problem statement, then every test with its result after a run. */
+// Bài luyện: đề bài rồi từng test với kết quả sau khi chạy
 function PracticeBrief({ view, english, result }: { view: ExerciseView; english: boolean; result: GradeView | null }) {
   const L = useL()
   const tests = result?.compiled ? [...(result.tasks[0]?.tests ?? []), ...result.other] : []
@@ -178,10 +178,12 @@ function PracticeBrief({ view, english, result }: { view: ExerciseView; english:
   )
 }
 
+// Lấy tiêu đề của task thứ id từ Markdown
 function splitTitle(md: string, id: number): string | null {
   return new RegExp(`^## ${id}\\.\\s+(.+)$`, 'm').exec(md)?.[1]?.trim() ?? null
 }
 
+// Thông báo hoàn thành bài kèm XP nhận được
 function Completed({ view, result }: { view: ExerciseView; result: NonNullable<GradeView['completed']> }) {
   const L = useL()
   const navigate = useNavigate()
@@ -216,6 +218,7 @@ function Completed({ view, result }: { view: ExerciseView; result: NonNullable<G
   )
 }
 
+// Trang làm một bài tập
 export default function ExercisePage() {
   const { slug = '' } = useParams()
   const L = useL()
@@ -260,6 +263,7 @@ export default function ExercisePage() {
     saveTimer.current = setTimeout(() => void api('code:saveDraft', { slug, files: next }).catch(() => undefined), 1200)
   }
 
+  // Chạy test của bài
   const runTests = async () => {
     if (rt.status.state !== 'ready' || grading) return
     setGrading(true)
@@ -284,12 +288,14 @@ export default function ExercisePage() {
     }
   }
 
+  // Đặt lại về file khởi đầu
   const reset = async () => {
     const starter = await api('code:resetDraft', { slug })
     setFiles(starter)
     setResult(null)
   }
 
+  // Nhờ AI giải thích lỗi hoặc test thất bại
   const askAi = async () => {
     if (!result) return
     setAiLoading(true)

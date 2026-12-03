@@ -1,4 +1,4 @@
-// Statistics page: KPI tiles, 7/30-day charts, skill levels, calendar heatmap, goals and the activity feed.
+// Trang Thống kê: KPI, biểu đồ, cấp độ kỹ năng, bản đồ nhiệt, mục tiêu, hoạt động
 import {
   BarChart3,
   BookOpen,
@@ -33,6 +33,7 @@ import { SKILL_LABELS } from '../lib/meta'
 type Range = '7' | '30'
 const HEATMAP_WEEKS = 20
 
+// Thẻ biểu đồ có tiêu đề
 function ChartCard({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children: ReactNode }) {
   return (
     <Card className="min-w-0">
@@ -45,6 +46,7 @@ function ChartCard({ title, subtitle, children }: { title: string; subtitle?: Re
   )
 }
 
+// Các ô KPI
 function Kpis({ stats }: { stats: StatsOverview }) {
   const L = useL()
   const fmt = useFormat()
@@ -96,6 +98,7 @@ function Kpis({ stats }: { stats: StatsOverview }) {
   )
 }
 
+// Thẻ bản đồ nhiệt hoạt động
 function HeatmapCard({ reloadKey }: { reloadKey: number }) {
   const L = useL()
   const fmt = useFormat()
@@ -108,7 +111,7 @@ function HeatmapCard({ reloadKey }: { reloadKey: number }) {
     [today, cal.data, dailyMinutes],
   )
   const summary = heatmapSummary(cols)
-  // Monday-first short weekday names in the UI language (2026-11-02 is a Monday).
+  // Tên thứ viết tắt bắt đầu từ Thứ Hai theo ngôn ngữ UI (2026-11-02 là Thứ Hai)
   const weekdays = Array.from({ length: 7 }, (_, i) => fmt.date(addDays('2026-11-02', i), { weekday: 'short' }))
 
   return (
@@ -160,6 +163,7 @@ function HeatmapCard({ reloadKey }: { reloadKey: number }) {
   )
 }
 
+// Trang Thống kê
 export default function StatsPage() {
   const L = useL()
   const tx = useTx()

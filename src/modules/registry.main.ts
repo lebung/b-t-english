@@ -1,4 +1,4 @@
-// Feature modules loaded by the main process. Adding a module = adding one line here.
+// Các module nạp ở main process; thêm module = thêm một dòng ở đây
 import { cinemaMain } from './cinema/main'
 import { codeMain } from './code/main'
 import { coachMain } from './coach/main'

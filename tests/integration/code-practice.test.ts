@@ -1,6 +1,4 @@
-// Phase 5 (programming): the Exercism Java practice exercises – listed easiest first, unlocked by the concepts they
-// need, opened in the same editor with one goal (pass every test), and – when a JDK 17+ is installed – graded with
-// difficulty-based XP. Set LQ_TEST_PRACTICE_ALL=1 to also check every reference solution (takes several minutes).
+// Bài luyện Exercism Java: xếp dễ trước, mở khoá theo khái niệm, chấm điểm khi có JDK 17+
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -12,13 +10,14 @@ import { CodeService, practiceXp } from '../../src/modules/code/main/service'
 import type { ExerciseView, TrackFile, TrackOverview } from '../../src/modules/code/shared/track'
 import { makeApp, makeKernel } from '../helpers/kernel'
 
+// Có JDK 17+ (java.home đọc được) thì bật các test chạy Java thật
 const JAVA = (() => {
   const r = spawnSync('java', ['-XshowSettings:properties', '-version'], { encoding: 'utf8' })
   const out = `${r.stdout ?? ''}${r.stderr ?? ''}`
   return majorOf(parseJavaVersion(out)) >= 17 && /^\s*java\.home = /m.test(out)
 })()
 
-/** The reference solution in the place of the learner's files (matched by file name). */
+// Lời giải mẫu thay cho file của người học (khớp theo tên file)
 const referenceOf = (slug: string): TrackFile[] => {
   const p = PRACTICE.find((x) => x.slug === slug)!
   return p.files.solution.map((f) => {
@@ -27,10 +26,7 @@ const referenceOf = (slug: string): TrackFile[] => {
   })
 }
 
-/**
- * Reference-solution classes beyond the learner's files (e.g. bowling's Frame). The learner can write such helpers
- * inside their own file; the reference keeps them separate, so it is graded with them added.
- */
+// Lớp phụ của lời giải mẫu (vd Frame của bowling): người học viết chung file nên chấm kèm lớp này
 const extrasOf = (slug: string): TrackFile[] => {
   const p = PRACTICE.find((x) => x.slug === slug)!
   const names = new Set([...p.files.solution, ...p.files.editor].map((f) => f.path.split('/').pop()))
@@ -50,10 +46,8 @@ describe('programming mode – practice exercises', () => {
     expect(open).toContain('hello-world')
     expect(o.practice.find((p) => p.slug === 'leap')?.status).toBe('locked')
     expect(o.progress).toMatchObject({ practiceDone: 0, practiceTotal: PRACTICE.length })
-    // practice exercises never count as "already known" and never change the concept-course numbers
     expect(o.progress.total).toBe(TRACK.exercises.length)
 
-    // knowing the concepts (placement) opens the practice exercises that need them
     await call('code:finishPlacement', { known: ['basics', 'booleans', 'numbers'] })
     const after = await call<TrackOverview>('code:overview')
     expect(after.practice.find((p) => p.slug === 'leap')?.status).toBe('open')
@@ -72,7 +66,6 @@ describe('programming mode – practice exercises', () => {
     )
     const concept = await call<ExerciseView>('code:exercise', { slug: TRACK.exercises[0]!.slug })
     expect(concept).toMatchObject({ kind: 'concept', difficulty: null })
-    // drafts work the same way
     await call('code:saveDraft', { slug: 'leap', files: [{ path: v.files[0]!.path, content: 'class Leap {}' }] })
     expect((await call<ExerciseView>('code:exercise', { slug: 'leap' })).files[0]?.content).toBe('class Leap {}')
   })
@@ -88,7 +81,7 @@ describe.skipIf(!JAVA)('programming mode – grading practice exercises (JDK on 
     const starter = await svc.grade('leap', leap.files.solution)
     expect(starter.allPassed).toBe(false)
     expect(starter.tasks).toHaveLength(1)
-    expect(starter.tasks[0]?.tests.length).toBeGreaterThan(5) // untagged tests all belong to the single goal
+    expect(starter.tasks[0]?.tests.length).toBeGreaterThan(5)
     expect(starter.other).toEqual([])
 
     const ok = await svc.grade('leap', referenceOf('leap'), 120)

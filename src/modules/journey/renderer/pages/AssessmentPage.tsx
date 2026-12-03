@@ -1,4 +1,4 @@
-// Adaptive placement assessment ('/assessment'): 4 objective skills, optional writing/speaking, results.
+// Bài xếp trình độ thích ứng: 4 kỹ năng, viết/nói tùy chọn, kết quả
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -43,10 +43,12 @@ import { useApp } from '@/lib/store'
 import type { AssessmentSession, ProductiveEstimate } from '../../contract'
 import { CEFR_INFO, SKILL_META } from '../shared'
 
-const MAX_PLAYS = 3 // first listen + 2 replays
+// Số lần nghe tối đa: nghe đầu + 2 lần nghe lại
+const MAX_PLAYS = 3
 
 type Phase = 'intro' | 'test' | 'writing' | 'speaking' | 'finishing' | 'result'
 
+// Điều phối các bước: giới thiệu, câu hỏi, viết, nói, kết quả
 export default function AssessmentPage() {
   const L = useL()
   const navigate = useNavigate()
@@ -175,7 +177,7 @@ export default function AssessmentPage() {
   )
 }
 
-// ---------------- intro ----------------
+// Màn giới thiệu và chọn trình độ tự khai
 function Intro({
   latest,
   loading,
@@ -285,7 +287,7 @@ function Intro({
   )
 }
 
-// ---------------- objective items ----------------
+// Hiện từng câu hỏi khách quan, giới hạn lượt nghe
 function TestView({
   session,
   item,
@@ -312,12 +314,12 @@ function TestView({
 
   const play = async () => {
     if (!item.passage || plays >= MAX_PLAYS || playing) return
+    // lần phát lỗi không tính vào lượt của người học
     setPlays((p) => p + 1)
     setPlaying(true)
     try {
       await speak(item.passage, { rate: 0.95 })
     } catch {
-      // A failed play does not count against the learner.
       setPlays((p) => Math.max(0, p - 1))
     } finally {
       setPlaying(false)
@@ -463,7 +465,7 @@ function TestView({
   )
 }
 
-// ---------------- writing ----------------
+// Thẻ ước lượng viết/nói
 function EstimateCard({ est }: { est: ProductiveEstimate }) {
   const L = useL()
   return (
@@ -506,6 +508,7 @@ function EstimateCard({ est }: { est: ProductiveEstimate }) {
   )
 }
 
+// Bài viết ngắn
 function WritingTask({
   session,
   onDone,
@@ -606,7 +609,7 @@ function WritingTask({
   )
 }
 
-// ---------------- speaking ----------------
+// Bài nói: thu âm rồi gửi để ước lượng
 function SpeakingTask({
   session,
   busy,
@@ -722,7 +725,7 @@ function SpeakingTask({
   )
 }
 
-// ---------------- results ----------------
+// Nhãn phương pháp đánh giá
 function MethodLabel({ s }: { s: SkillResult }) {
   const L = useL()
   if (s.method === 'adaptive-test')
@@ -736,6 +739,7 @@ function MethodLabel({ s }: { s: SkillResult }) {
   return <Badge tone="neutral">{L('estimated from other skills', 'ước lượng từ kỹ năng khác')}</Badge>
 }
 
+// Kết quả xếp trình độ từng kỹ năng
 function ResultView({
   result,
   onRoadmap,

@@ -14,7 +14,7 @@ import { makeApp } from '../../helpers/kernel'
 
 type Call = <T = unknown>(channel: string, payload?: unknown) => Promise<T>
 
-/** Plays a story from its current scene to an ending, always picking `pick(options)` and answering quizzes correctly. */
+// Chơi truyện từ cảnh hiện tại tới kết thúc, luôn chọn `pick(options)` và trả lời đúng câu đố
 async function playToEnd(
   call: Call,
   story: CinemaStory,
@@ -73,12 +73,10 @@ describe('cinema module', () => {
     expect(r1.sceneReward.xpGained).toBeGreaterThan(0)
     expect(r1.storyReward).toBeNull()
 
-    // Resume returns the saved scene rather than restarting.
     const resumed = await call<StoryProgress>('cinema:start', { id: story.id })
     expect(resumed.currentSceneId).toBe(s1.nextSceneId)
     expect(resumed.path).toEqual([s1.id, s1.nextSceneId])
 
-    // A choice scene requires an option and returns quality feedback.
     const choiceScene = sceneById(story, resumed.currentSceneId)!
     expect(choiceScene.choice).toBeTruthy()
     await expect(call('cinema:advance', { id: story.id, sceneId: choiceScene.id })).rejects.toThrow(/invalid_input/)
@@ -93,7 +91,6 @@ describe('cinema module', () => {
       { sceneId: choiceScene.id, optionIndex: 0, quality: choiceScene.choice!.options[0]!.quality },
     ])
 
-    // Out-of-sync scene ids are rejected.
     await expect(call('cinema:advance', { id: story.id, sceneId: s1.id })).rejects.toThrow(/scene_mismatch/)
 
     const row = kernel.db.get<{ path: string; choices: string }>(
@@ -109,7 +106,7 @@ describe('cinema module', () => {
     const { call } = await makeApp()
     const { story } = await call<StoryDetail>('cinema:story', { id: 'window-seat' })
     let progress = await call<StoryProgress>('cinema:start', { id: story.id })
-    // Walk until a scene with a quiz, answering it wrong.
+    // Đi tới cảnh có câu đố rồi trả lời sai
     for (let i = 0; i < 20; i++) {
       const scene = sceneById(story, progress.currentSceneId)!
       if (scene.quiz?.length) {

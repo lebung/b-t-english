@@ -1,6 +1,4 @@
-// ISTQB tutor (grounded answers with sources, threads kept), the verification question of an AI explanation (scored
-// and stored append-only), stored explanations reused on the review, the review snapshot inside each attempt,
-// readiness (LO coverage, next actions), exam behaviour across attempts and the dashboard filters.
+// Gia sư ISTQB (trả lời có nguồn), câu kiểm chứng của giải thích AI, mức sẵn sàng và hành động tiếp theo
 import { describe, expect, it } from 'vitest'
 import { runModuleMigrations } from '../../src/main/db/migrations'
 import { BUNDLED } from '../../src/modules/istqb/main/content'
@@ -12,6 +10,7 @@ import { makeKernel } from '../helpers/kernel'
 
 const KEY = new Map(BUNDLED.map((q) => [q.stem, q.answer]))
 
+// Dựng dịch vụ ISTQB với đồng hồ chỉnh được và seed xác định
 async function setup(start = '2026-12-02T08:00:00Z') {
   let t = new Date(start).getTime()
   const { kernel } = await makeKernel({ now: () => new Date(t) })
@@ -23,7 +22,7 @@ async function setup(start = '2026-12-02T08:00:00Z') {
   return { kernel, svc, tutor, tick }
 }
 
-/** Answers the first `correct` questions right, skips every 7th of the rest, answers the others wrong. */
+// Trả lời đúng `correct` câu đầu, bỏ qua mỗi câu thứ 7 của phần còn lại, còn lại sai
 function take(svc: IstqbService, tick: (s: number) => void, view: ExamView, correct: number) {
   let elapsed = 0
   view.questions.forEach((q, i) => {
@@ -61,7 +60,6 @@ describe('ISTQB tutor', () => {
     expect(v2.messages).toHaveLength(4)
     expect(v2.messages[3]!.refs).toContain('FL-4.2.1')
     expect(tutor.threads()).toEqual([expect.objectContaining({ thread: v.thread, messages: 4 })])
-    // a question the material does not cover is said to be out of scope, not guessed
     const out = await tutor.ask({ text: 'xyz qwerty' })
     expect(out.messages[1]!.text).toMatch(/chưa tìm thấy/)
   })
@@ -121,7 +119,7 @@ describe('ISTQB readiness, behaviour and dashboard filters', () => {
   })
 
   it('filters by the local calendar day and by the latest N attempts', async () => {
-    // 2026-12-02 23:30 UTC is already 2026-12-03 in Vietnam (UTC+7) but not in UTC
+    // 23:30 UTC ngày 02/12/2026 đã là 03/12 ở Việt Nam (UTC+7) nhưng chưa phải theo UTC
     const { svc, tick } = await setup('2026-12-02T20:00:00Z')
     take(svc, tick, svc.start({ mode: 'adaptive', nonNative: false, size: 5 }), 3)
     take(svc, tick, svc.start({ mode: 'adaptive', nonNative: false, size: 5 }), 4)

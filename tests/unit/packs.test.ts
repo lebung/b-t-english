@@ -16,6 +16,7 @@ import { tokenizeIpa } from '@core/phonemes'
 const PACKS_DIR = resolve(__dirname, '../../src/content/packs')
 const MAX_FILE_BYTES = 2 * 1024 * 1024
 
+// Đọc file gói, khẳng định không vượt giới hạn dung lượng
 function readPackFile(pack: string, file: string): unknown {
   const raw = readFileSync(resolve(PACKS_DIR, pack, file), 'utf8')
   expect(Buffer.byteLength(raw, 'utf8')).toBeLessThan(MAX_FILE_BYTES)

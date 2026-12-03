@@ -16,6 +16,7 @@ const ACCENT_SWATCH: Record<string, string> = {
   sunset: '#c239b3',
 }
 
+// Một dòng cài đặt gồm nhãn và điều khiển
 function Row({ title, desc, children }: { title: ReactNode; desc?: ReactNode; children: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-6 border-b border-line py-4 last:border-0">
@@ -28,6 +29,7 @@ function Row({ title, desc, children }: { title: ReactNode; desc?: ReactNode; ch
   )
 }
 
+// Trang cài đặt chung
 export function GeneralSettings() {
   const L = useL()
   const settings = useApp((s) => s.settings)

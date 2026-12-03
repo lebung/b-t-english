@@ -1,8 +1,4 @@
-// The question bank: import questions from a screenshot or pasted text (the learner's own material or an official
-// sample exam kept on this PC), generate new practice questions for an LO with AI, and the review queue. Every new
-// question passes a 10-stage AI review in which the reviewer answers without seeing the key; a disagreement flags
-// the question and the key is never changed without the learner's decision (which creates a new version). An AI
-// approval is labelled until the learner confirms it, and while an exam is running the main process withholds keys.
+// Ngân hàng câu hỏi: nhập từ ảnh/văn bản, sinh câu bằng AI, duyệt, sửa đáp án
 import { ArrowLeft, Check, EyeOff, Flag, ImagePlus, RefreshCw, Sparkles, X } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -43,6 +39,7 @@ const SOURCE_VI: Record<string, string> = {
 }
 const LOS = (syllabus as { los: { id: string; k: number; text: string }[] }).los
 
+// Đọc file thành chuỗi base64
 const toBase64 = (file: File) =>
   new Promise<string>((resolve, reject) => {
     const r = new FileReader()
@@ -51,11 +48,13 @@ const toBase64 = (file: File) =>
     r.readAsDataURL(file)
   })
 
+// Thẻ một câu hỏi trong ngân hàng kèm các thao tác duyệt
 function QuestionCard({ q, onChange }: { q: BankQuestionView; onChange: (q: BankQuestionView) => void }) {
   const [key, setKey] = useState<string[]>(q.answer)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
+  // Chạy một thao tác rồi cập nhật thẻ
   const act = async (name: string, fn: () => Promise<BankQuestionView>) => {
     setBusy(name)
     setErr(null)
@@ -68,7 +67,7 @@ function QuestionCard({ q, onChange }: { q: BankQuestionView; onChange: (q: Bank
     }
   }
   const keyChanged = key.length > 0 && key.slice().sort().join() !== q.answer.slice().sort().join()
-  // "Select TWO": a new key needs exactly `select` options before it can be approved.
+  // "Select TWO": đáp án mới cần đúng select lựa chọn mới duyệt được
   const keyIncomplete = keyChanged && key.length !== q.select
   const editable = q.source !== 'bundled' && !q.keysHidden
   const setStatus = (status: QuestionStatus) =>
@@ -223,11 +222,12 @@ function QuestionCard({ q, onChange }: { q: BankQuestionView; onChange: (q: Bank
   )
 }
 
+// Trang ngân hàng câu hỏi
 export default function IstqbBankPage() {
   const navigate = useNavigate()
   const [status, setStatus] = useState<QuestionStatus>('needs_review')
   const { data, error, reload, setData } = useApi('istqb:bank', { status }, [status])
-  // The exam in progress (if any): the main process hides every key in the bank until it is submitted.
+  // Khi đang thi, main ẩn mọi đáp án trong ngân hàng tới lúc nộp
   const { data: overview } = useApi('istqb:overview', undefined, [])
   const running = overview?.inProgress ?? null
   const hidden = !!running || !!data?.some((q) => q.keysHidden)
@@ -243,6 +243,7 @@ export default function IstqbBankPage() {
   const [err, setErr] = useState<string | null>(null)
   const [last, setLast] = useState<ImportResult | null>(null)
 
+  // Chạy một thao tác nhập/sinh câu và hiện kết quả
   const run = async (name: string, fn: () => Promise<ImportResult>) => {
     setBusy(name)
     setErr(null)

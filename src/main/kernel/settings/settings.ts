@@ -1,8 +1,9 @@
-// App settings (key/value) with typed defaults, favorites and bookmarks.
+// Cài đặt dạng key/value có mặc định, yêu thích và đánh dấu
 import type { AppSettings, Bookmark, Favorite } from '@shared/types'
 import { SettingsPatchSchema } from '@shared/kernelContract'
 import type { AppDatabase } from '../../db/database'
 
+// Giá trị mặc định của mọi cài đặt
 export const DEFAULT_SETTINGS: AppSettings = {
   uiLanguage: 'vi',
   theme: 'dark',
@@ -21,12 +22,14 @@ export const DEFAULT_SETTINGS: AppSettings = {
   appMode: 'english',
 }
 
+// Dịch vụ cài đặt (key/value), yêu thích và đánh dấu
 export class SettingsService {
   constructor(
     private readonly db: AppDatabase,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
+  // Đọc cài đặt: mặc định ghi đè bởi giá trị đã lưu hợp lệ
   get(): AppSettings {
     const rows = this.db.all<{ key: string; value: string }>('SELECT key, value FROM app_settings')
     const out: AppSettings = { ...DEFAULT_SETTINGS }
@@ -35,16 +38,17 @@ export class SettingsService {
       if (!(r.key in DEFAULT_SETTINGS)) continue
       try {
         const v: unknown = JSON.parse(r.value)
-        // A damaged or hand-edited row (wrong type, out of range) keeps the default instead of reaching the UI.
+        // Dòng hỏng hoặc sửa tay (sai kiểu, ngoài khoảng) giữ mặc định, không đến UI
         if (v !== undefined && v !== null && (shape[r.key]?.safeParse(v).success ?? true))
           (out as unknown as Record<string, unknown>)[r.key] = v
       } catch {
-        /* invalid JSON: keep default */
+        // Bỏ qua lỗi
       }
     }
     return out
   }
 
+  // Lưu các cài đặt trong patch trong một transaction; khoá lạ hoặc undefined bị bỏ
   update(patch: Partial<AppSettings>): AppSettings {
     this.db.transaction(() => {
       for (const [k, v] of Object.entries(patch)) {
@@ -58,7 +62,7 @@ export class SettingsService {
     return this.get()
   }
 
-  /** Internal flags not exposed as user settings (e.g. last reminder date). */
+  /** Cờ nội bộ không hiển thị như cài đặt người dùng (vd ngày nhắc gần nhất). */
   getFlag(key: string): string | null {
     const v = this.db.value<string>('SELECT value FROM app_settings WHERE key = ?', [`flag:${key}`])
     return v ?? null
@@ -71,7 +75,7 @@ export class SettingsService {
     )
   }
 
-  // ---------- favorites ----------
+  // Yêu thích, mới nhất trước; lọc theo loại nếu có
   favorites(kind?: string): Favorite[] {
     return this.db
       .all<{ id: number; kind: string; ref: string; title: string; created_at: string }>(
@@ -85,6 +89,7 @@ export class SettingsService {
     return Number(this.db.value('SELECT COUNT(*) FROM favorites WHERE kind = ? AND ref = ?', [kind, ref]) ?? 0) > 0
   }
 
+  // Bật/tắt yêu thích; trả true khi vừa thêm
   toggleFavorite(kind: string, ref: string, title: string): boolean {
     if (this.isFavorite(kind, ref)) {
       this.db.run('DELETE FROM favorites WHERE kind = ? AND ref = ?', [kind, ref])
@@ -99,7 +104,7 @@ export class SettingsService {
     return true
   }
 
-  // ---------- bookmarks ----------
+  // Đánh dấu, mới nhất trước; lọc theo loại và tham chiếu nếu có
   bookmarks(kind?: string, ref?: string): Bookmark[] {
     const where: string[] = []
     const params: string[] = []
@@ -127,6 +132,7 @@ export class SettingsService {
       .map((r) => ({ ...r, createdAt: r.created_at }))
   }
 
+  // Thêm đánh dấu (cắt độ dài các trường) rồi trả danh sách của mục đó
   addBookmark(b: Omit<Bookmark, 'id' | 'createdAt'>): Bookmark[] {
     this.db.run('INSERT INTO bookmarks(kind, ref, title, note, position, created_at) VALUES (?, ?, ?, ?, ?, ?)', [
       b.kind,

@@ -1,6 +1,4 @@
-// Clock abuse: the kernel clock jumps back a day / a year, forward a year, crosses midnight by two seconds,
-// and runs through 23 h / 25 h DST days (America/New_York). Streak, quests, FSRS due dates, the coach
-// scheduler, statistics and the daily plan must keep working: no crash, no NaN / Infinity, no negative counts.
+// Lạm dụng đồng hồ: nhảy lùi/tiến, qua nửa đêm, ngày DST 23h/25h; không crash, NaN hay số âm
 import { afterEach, describe, expect, it } from 'vitest'
 import type { VocabItem } from '../../src/shared/types'
 import { addDays, diffDays, isoWeekKey, localDateKey } from '../../src/core/dates'
@@ -9,9 +7,10 @@ import { makeApp } from '../helpers/kernel'
 
 type App = Awaited<ReturnType<typeof makeApp>>
 
-/** Keys whose numbers may legitimately be negative (offsets, deltas, trends). */
+// Các khoá có thể âm hợp lệ (offset, delta, xu hướng)
 const SIGNED = /offset|delta|change|diff|trend|previous|lat|lng|slope/i
 
+// Tìm số không hữu hạn hoặc âm ở nơi không được phép
 function badNumbers(value: unknown, path = '$', out: string[] = []): string[] {
   if (typeof value === 'number') {
     if (!Number.isFinite(value)) out.push(`${path} = ${value}`)
@@ -44,6 +43,7 @@ const READS: [string, unknown?][] = [
   ['cinema:list'],
 ]
 
+// Gọi mọi kênh đọc rồi chạy các thao tác ghi, trả về các vấn đề tìm thấy
 async function exercise(app: App, label: string) {
   const problems: string[] = []
   for (const [ch, payload] of READS) {
@@ -51,7 +51,6 @@ async function exercise(app: App, label: string) {
     if (!res.ok) problems.push(`${label} ${ch}: ${res.error.code} ${res.error.message}`)
     else problems.push(...badNumbers(res.data, ch).map((p) => `${label} ${p}`))
   }
-  // Writes that depend on "now": a review, a new word, an activity, a report.
   const due = await app.call<VocabItem[]>('vocab:list', { limit: 5 })
   for (const rating of [1, 3] as const) {
     const id = (due as unknown as { items: VocabItem[] }).items[0]?.id
@@ -72,7 +71,6 @@ async function exercise(app: App, label: string) {
   else problems.push(...badNumbers(rep.data, 'report').map((p) => `${label} ${p}`))
   const tick = await app.router.dispatch('coach:sendTest', { channel: 'app' })
   if (!tick.ok) problems.push(`${label} coach:sendTest: ${tick.error.code}`)
-  // Review logs never store negative elapsed time; every due date parses.
   const negElapsed = Number(app.kernel.db.value('SELECT COUNT(*) FROM review_logs WHERE elapsed_days < 0') ?? 0)
   if (negElapsed) problems.push(`${label} ${negElapsed} review_logs with negative elapsed_days`)
   const badDue = app.kernel.db
@@ -82,6 +80,7 @@ async function exercise(app: App, label: string) {
   return problems
 }
 
+// App có sẵn vài từ để các truy vấn theo thời gian có dữ liệu
 async function seeded(clock: { now: Date }) {
   const app = await makeApp({ now: () => clock.now })
   for (const w of ['harbour', 'beacon', 'drift', 'shore'])
@@ -105,7 +104,7 @@ afterEach(() => {
 })
 
 describe('clock jumps', () => {
-  const start = new Date(2026, 10, 5, 10, 0, 0) // local Thursday 5 Nov 2026, 10:00
+  const start = new Date(2026, 10, 5, 10, 0, 0)
 
   it.each([
     ['back one day', -86_400_000],
@@ -117,7 +116,6 @@ describe('clock jumps', () => {
     const app = await seeded(clock)
     clock.now = new Date(start.getTime() + delta)
     const problems = await exercise(app, label)
-    // …and coming back to the real time again.
     clock.now = new Date(start.getTime() + 3_600_000)
     problems.push(...(await exercise(app, `${label} → back to now`)))
     expect(problems).toEqual([])
@@ -163,7 +161,7 @@ describe('clock jumps', () => {
 describe('daylight saving time (America/New_York)', () => {
   it('date keys, diffs and ISO weeks stay calendar-correct on 23 h and 25 h days', () => {
     process.env.TZ = 'America/New_York'
-    // 8 Mar 2026: clocks go forward (23 h day); 1 Nov 2026: clocks go back (25 h day).
+    // 8/3/2026: đồng hồ tiến (ngày 23 giờ); 1/11/2026: lùi (ngày 25 giờ)
     expect(new Date(2026, 2, 8, 12).getTimezoneOffset()).not.toBe(new Date(2026, 2, 7, 12).getTimezoneOffset())
     expect(addDays('2026-03-07', 1)).toBe('2026-03-08')
     expect(addDays('2026-03-08', 1)).toBe('2026-03-09')
@@ -184,10 +182,10 @@ describe('daylight saving time (America/New_York)', () => {
     const problems: string[] = []
     for (const d of [
       new Date(2026, 2, 8, 0, 30),
-      new Date(2026, 2, 8, 3, 30), // just after the skipped hour
+      new Date(2026, 2, 8, 3, 30),
       new Date(2026, 2, 9, 0, 0, 1),
       new Date(2026, 9, 31, 23, 59, 59),
-      new Date(2026, 10, 1, 1, 30), // the repeated hour
+      new Date(2026, 10, 1, 1, 30),
       new Date(2026, 10, 2, 0, 0, 1),
     ]) {
       clock.now = d
@@ -203,11 +201,10 @@ describe('coach scheduler under clock abuse', () => {
     const now = new Date(2026, 10, 6, 21, 0)
     const sent = Object.fromEntries(dueSchedules(now, schedules, {}).map((d) => [d.kind, d.key]))
     expect(Object.keys(sent).length).toBeGreaterThan(0)
-    // Clock jumps back one day: what was already sent "tomorrow" is not sent again.
+    // Đồng hồ lùi một ngày: tin đã gửi "ngày mai" không gửi lại
     expect(dueSchedules(new Date(2026, 10, 5, 21, 0), schedules, sent)).toEqual([])
-    // A year back means the stored keys came from a wrong clock that was fixed: reminders must not stop for a year.
+    // Lùi một năm nghĩa là khoá cũ do đồng hồ sai đã được sửa: nhắc nhở không được dừng cả năm
     expect(dueSchedules(new Date(2025, 10, 6, 21, 0), schedules, sent).length).toBeGreaterThan(0)
-    // Moving forward again behaves normally.
     expect(dueSchedules(new Date(2026, 10, 7, 21, 0), schedules, sent).length).toBeGreaterThan(0)
   })
 

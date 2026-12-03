@@ -1,5 +1,4 @@
-// One VOA lesson: the episode video (streamed from VOA), the conversation audio, the transcript with click-to-look-up
-// words, key words with Vietnamese meanings (save them to the word bank), and "lesson done".
+// Một bài VOA: video, âm thanh hội thoại, transcript, từ khóa, hoàn thành
 import { ArrowLeft, ArrowRight, BookmarkPlus, CheckCircle2, ExternalLink, Headphones, WifiOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -9,6 +8,7 @@ import { useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
 
+// Video, âm thanh, transcript, từ khóa và nút hoàn thành
 export default function VoaLessonPage() {
   const { id = '' } = useParams()
   const L = useL()

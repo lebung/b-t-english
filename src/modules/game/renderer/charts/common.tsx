@@ -1,8 +1,8 @@
-// Shared building blocks for the hand-drawn SVG charts: responsive width, tooltip, empty state, keyboard focus.
+// Thành phần chung của biểu đồ SVG: độ rộng, tooltip, trạng thái rỗng, focus
 import { BarChart3 } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
-/** Measures an element's width with ResizeObserver so charts draw at real pixel size (crisp text). */
+// Đo độ rộng phần tử bằng ResizeObserver để vẽ đúng pixel
 export function useElementWidth<T extends HTMLElement>(fallback = 560) {
   const ref = useRef<T | null>(null)
   const [width, setWidth] = useState(fallback)
@@ -22,7 +22,7 @@ export function useElementWidth<T extends HTMLElement>(fallback = 560) {
   return { ref, width }
 }
 
-/** Index-based hover/focus state with arrow-key navigation for charts. */
+// Trạng thái hover/focus theo chỉ số, điều hướng bằng phím mũi tên
 export function useActiveIndex(count: number) {
   const [active, setActive] = useState<number | null>(null)
   const onKeyDown = useCallback(
@@ -52,15 +52,15 @@ export function useActiveIndex(count: number) {
   }
 }
 
-/** Ids for <title>/<desc> so screen readers announce the chart. */
+// Id cho <title>/<desc> để trình đọc màn hình đọc biểu đồ
 export function useChartIds() {
   const id = useId()
   return { titleId: `${id}-t`, descId: `${id}-d` }
 }
 
-/** Tooltip positioned over the chart; `x` in px from the left of the wrapper, `y` in px from the top. */
+// Tooltip đặt trên biểu đồ (x, y tính bằng px)
 export function ChartTooltip({ x, y, width, children }: { x: number; y: number; width: number; children: ReactNode }) {
-  // Keep the tooltip inside the chart horizontally.
+  // Giữ tooltip trong biểu đồ theo chiều ngang
   const left = Math.max(70, Math.min(width - 70, x))
   return (
     <div
@@ -73,6 +73,7 @@ export function ChartTooltip({ x, y, width, children }: { x: number; y: number; 
   )
 }
 
+// Khung trạng thái rỗng của biểu đồ
 export function ChartEmpty({ text, height }: { text: ReactNode; height: number }) {
   return (
     <div

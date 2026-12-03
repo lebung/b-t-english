@@ -1,6 +1,4 @@
-// Speaking section: the examiner voice asks Part 1 questions, gives the Part 2 cue card (one minute to prepare,
-// up to two minutes to talk) and leads the Part 3 discussion. Every answer is recorded, transcribed and timed;
-// the AI examiner bands the whole test at the end.
+// Phần Speaking: giám khảo hỏi Part 1, thẻ gợi ý Part 2, thảo luận Part 3; ghi âm và chấm cuối bài
 import { Mic, Send, SkipForward, Volume2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { RecordButton } from '@/components/learning'
@@ -14,6 +12,7 @@ import { ExamBar } from './ObjectiveRunner'
 
 type Speaking = Extract<SectionView, { skill: 'speaking' }>
 
+// Câu trả lời đã ghi
 export interface SpokenAnswer {
   part: 1 | 2 | 3
   question: string
@@ -24,14 +23,16 @@ export interface SpokenAnswer {
   longestPauseSec: number
 }
 
+// Một bước của bài nói
 interface Step {
   part: 1 | 2 | 3
   question: string
-  /** Cue-card bullets (Part 2 long turn). */
+  // Gạch đầu dòng của thẻ gợi ý (Part 2)
   bullets?: string[]
   maxSeconds: number
 }
 
+// Dựng danh sách bước từ đề
 function buildSteps(view: Speaking): Step[] {
   const s = view.set
   const p1 = s.part1.flatMap((t) => t.questions).slice(0, 9)
@@ -44,6 +45,7 @@ function buildSteps(view: Speaking): Step[] {
   ]
 }
 
+// Làm bài Speaking
 export function SpeakingRunner({
   view,
   submitting,
@@ -64,7 +66,7 @@ export function SpeakingRunner({
   const step = steps[i]
   const finished = i >= steps.length
 
-  // The examiner asks each question aloud; the Part 2 cue card starts a one-minute preparation countdown.
+  // Giám khảo đọc từng câu; thẻ Part 2 bắt đầu đếm ngược chuẩn bị một phút
   useEffect(() => {
     if (!step) return
     const text = step.bullets ? `Now, I'd like you to talk about a topic. ${step.question}. You have one minute to prepare.` : step.question

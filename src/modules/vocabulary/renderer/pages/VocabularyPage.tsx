@@ -1,5 +1,5 @@
-// Vocabulary hub page: word bank (stats, filters, edit), practice modes and dictionary.
-// Handles /vocabulary?word=<id> (open that word) and /vocabulary?lookup=<word> (open the dictionary).
+// Trang chủ từ vựng: sổ từ, các chế độ luyện và từ điển
+// Xử lý /vocabulary?word=<id> (mở từ) và ?lookup=<word> (mở từ điển)
 import { BookOpen, Library, Play, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
@@ -18,6 +18,7 @@ import { WordEditor } from '../components/WordEditor'
 
 type Tab = 'bank' | 'levels' | 'practice' | 'dictionary'
 
+// Lấy tab từ đường dẫn
 const tabFromPath = (path: string): Tab =>
   path.startsWith('/vocabulary/levels')
     ? 'levels'
@@ -27,6 +28,7 @@ const tabFromPath = (path: string): Tab =>
         ? 'dictionary'
         : 'bank'
 
+// Trang từ vựng với các tab sổ từ, luyện, từ điển
 export default function VocabularyPage() {
   const L = useL()
   const navigate = useNavigate()
@@ -44,7 +46,7 @@ export default function VocabularyPage() {
 
   const bump = () => setVersion((v) => v + 1)
 
-  // ?word=<id> → open that word.
+  // ?word=<id> thì mở chi tiết từ đó
   useEffect(() => {
     if (!wordParam || !/^\d+$/.test(wordParam)) return
     let alive = true
@@ -64,6 +66,7 @@ export default function VocabularyPage() {
     }
   }, [wordParam, L])
 
+  // Đóng chi tiết từ và bỏ ?word khỏi URL
   const closeDetail = () => {
     setDetail(null)
     if (wordParam) {

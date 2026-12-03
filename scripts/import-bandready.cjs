@@ -1,13 +1,4 @@
-// Imports the BandReady IELTS-format practice bank (CC0-1.0, https://github.com/Luxshan2000/ielts-prep,
-// content/core-en) into src/content/packs/ielts-bandready/ for the IELTS mock-test module.
-//
-//   git clone --depth 1 https://github.com/Luxshan2000/ielts-prep.git <dir>
-//   node scripts/import-bandready.cjs <dir>
-//
-// Keeps what a mock test needs: the 12 reading tests (8 Academic, 4 General Training), the 7 listening tests
-// (scripts with speakers, accents and pauses for text-to-speech), the writing prompts (Task 1 charts, letters,
-// Task 2) and the linked speaking sets (Part 1, 2, 3). Teaching notes are dropped except each question's
-// explanation and evidence. All material is original practice content, not official IELTS material.
+// Nhập bộ đề BandReady (CC0) vào src/content/packs/ielts-bandready/: node scripts/import-bandready.cjs <thư mục git clone>
 'use strict'
 const fs = require('node:fs')
 const path = require('node:path')
@@ -22,27 +13,29 @@ if (!core || !fs.existsSync(path.join(core, 'manifest.json'))) {
 }
 const manifest = JSON.parse(fs.readFileSync(path.join(core, 'manifest.json'), 'utf8'))
 if (manifest.license !== 'CC0-1.0') throw new Error(`unexpected license ${manifest.license}`)
+// Đọc file jsonl của gói nguồn thành mảng đối tượng
 const rd = (name) =>
   fs
     .readFileSync(path.join(core, 'data', `${name}.jsonl`), 'utf8')
     .trim()
     .split('\n')
     .map((l) => JSON.parse(l))
+// Đọc file SVG, chuẩn hoá xuống dòng
 const svg = (rel) => fs.readFileSync(path.join(core, rel), 'utf8').replace(/\r\n/g, '\n').trim()
 let commit = 'unknown'
 try {
   commit = execFileSync('git', ['-C', src, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 } catch {
-  /* not a git checkout */
 }
 
 const FIXED = {
   true_false_not_given: ['TRUE', 'FALSE', 'NOT GIVEN'],
   yes_no_not_given: ['YES', 'NO', 'NOT GIVEN'],
 }
+// Chuẩn hoá lựa chọn về dạng [{ key, text }]
 const opts = (o) => (Array.isArray(o) ? o : Object.entries(o).map(([key, text]) => ({ key, text })))
 
-// ---------- reading ----------
+// Đọc
 const passages = new Map(rd('reading_passages').map((p) => [p.id, p]))
 const reading = rd('reading_tests').map((t) => ({
   id: t.id,
@@ -90,9 +83,10 @@ const reading = rd('reading_tests').map((t) => ({
   }),
 }))
 
-// ---------- listening ----------
+// Nghe
 const scripts = new Map(rd('listening_scripts').map((s) => [s.id, s]))
 const ACCENT = { uk: 'en-GB', us: 'en-US', au: 'en-AU' }
+// Suy giới tính giọng đọc từ mã giọng hoặc vai
 const genderOf = (sp) => (/^.f_/.test(sp.voice) || /female/.test(sp.role) ? 'female' : 'male')
 const listening = rd('listening_tests').map((t) => ({
   id: t.id,
@@ -121,7 +115,7 @@ const listening = rd('listening_tests').map((t) => ({
         })
         const first = qs[0]
         const asset = qs.find((q) => q.asset?.src)?.asset
-        // matching / multiple choice: the same option box for the group, or per-question options
+        // Ghép/trắc nghiệm: cùng một hộp lựa chọn cho cả nhóm, hoặc lựa chọn riêng từng câu
         const shared = qs.every((q) => q.options && JSON.stringify(q.options) === JSON.stringify(first.options))
         return {
           id: `${s.id}-${g.id ?? gi}`,
@@ -149,7 +143,7 @@ const listening = rd('listening_tests').map((t) => ({
   }),
 }))
 
-// ---------- writing ----------
+// Viết
 const writing = rd('writing_prompts').map((p) => ({
   id: p.id,
   task: p.task_type === 'task2' ? 'task2' : p.task_type === 'ac_task1' ? 'ac1' : 'gt1',
@@ -166,7 +160,7 @@ const writing = rd('writing_prompts').map((p) => ({
   })),
 }))
 
-// ---------- speaking ----------
+// Nói
 const cards = new Map(rd('speaking_cards').map((c) => [c.id, c.payload_json]))
 const speaking = rd('card_sets').map((s) => {
   const pl = s.payload_json
@@ -181,7 +175,7 @@ const speaking = rd('card_sets').map((s) => {
   }
 })
 
-// ---------- write ----------
+// Ghi ra file
 const outDir = path.join(__dirname, '..', 'src', 'content', 'packs', 'ielts-bandready')
 fs.mkdirSync(outDir, { recursive: true })
 const files = { 'reading.json': { tests: reading }, 'listening.json': { tests: listening }, 'writing.json': { prompts: writing }, 'speaking.json': { sets: speaking } }

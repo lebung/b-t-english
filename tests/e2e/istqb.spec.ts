@@ -1,7 +1,4 @@
-// ISTQB mode through the real UI: switch mode, take a 40-question standard mock exam (answers saved, marked
-// question, handed in), the scored review, a strict assessment report with its audit trail, the dashboard, the
-// history, the question bank with an import from pasted text (mock AI), glossary, lessons, the tutor, the deep
-// explanation with its verification question and the readiness actions.
+// Chế độ ISTQB qua UI thật: đề thi thử, báo cáo, ngân hàng câu hỏi, thuật ngữ, bài học, gia sư
 import { expect, test } from '@playwright/test'
 import { dismissRewards, expectNoSeriousErrors, launchApp, switchMode, type LaunchedApp } from './fixtures'
 
@@ -23,8 +20,7 @@ test.beforeAll(async () => {
     res.map((r) => r.ok),
     JSON.stringify(res),
   ).toEqual([true, true])
-  // The first start redirected to #/onboarding and a reload keeps that route: reload first (the renderer reads the
-  // finished profile), then go home.
+  // Lần đầu chuyển về #/onboarding: reload trước để renderer đọc hồ sơ mới rồi về trang chủ
   await lq.page.reload()
   await lq.page.waitForSelector('#main-scroll')
   await lq.page.evaluate(() => (window.location.hash = '#/'))
@@ -45,7 +41,7 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page.getByTestId('istqb-level')).toBeVisible()
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb.png' })
 
-  // standard mock exam: 40 questions, timer, answer two, mark one, hand in
+  // Đề thi thử chuẩn 40 câu: trả lời, đánh dấu, nộp bài
   await page.getByTestId('istqb-start-standard').click()
   await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
   await expect(page.getByTestId('istqb-timer')).toBeVisible()
@@ -55,7 +51,7 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await page.getByTestId('istqb-next').click()
   await page.getByTestId('istqb-option-b').click()
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-exam.png' })
-  // a reload resumes the attempt with the saved answers
+  // Reload tiếp tục lượt thi với đáp án đã lưu
   await page.reload()
   await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
   await expect(page.getByTestId('istqb-navigator').getByRole('button').nth(1)).toHaveClass(/text-accent/)
@@ -67,12 +63,12 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page.getByTestId('istqb-review-2')).toBeVisible()
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-result.png' })
 
-  // strict report with audit data
+  // Báo cáo nghiêm ngặt kèm dữ liệu kiểm toán
   await page.getByTestId('istqb-report').click()
   await expect(page.getByTestId('istqb-report-detail')).toBeVisible()
   await expect(page.getByTestId('istqb-report-audit')).toContainText('istqb.assess')
   await expect(page.getByTestId('istqb-report-detail')).not.toContainText(/xuất sắc|chắc chắn đỗ/)
-  // the learning-gap structure: overall assessment and a study plan, Vietnamese labels only
+  // Cấu trúc lỗ hổng học tập: đánh giá chung và kế hoạch ôn, nhãn tiếng Việt
   await expect(page.getByTestId('istqb-report-overall')).toBeVisible()
   await expect(page.getByTestId('istqb-report-plan')).toBeVisible()
   await expect(page.getByTestId('istqb-report-detail')).not.toContainText(
@@ -80,7 +76,7 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   )
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-report.png', fullPage: true })
 
-  // dashboard and history
+  // Dashboard và lịch sử
   await page.evaluate(() => (window.location.hash = '#/istqb/dashboard'))
   await expect(page.getByTestId('page-istqb-dashboard')).toBeVisible()
   await expect(page.getByTestId('istqb-lo-table').locator('tbody tr')).toHaveCount(64)
@@ -90,7 +86,7 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page.getByTestId('istqb-critical')).toBeVisible()
   await expect(page.getByTestId('istqb-lo-trend')).toContainText('Cần ít nhất 4 bài')
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-dashboard.png', fullPage: true })
-  // a filter that matches nothing empties the numbers (readiness stays on the whole record)
+  // Bộ lọc không khớp thì số liệu về rỗng
   await page.getByTestId('istqb-dashboard-filter').getByLabel('Kiểu bài').selectOption('diagnostic')
   await expect(page.getByTestId('istqb-stats')).toContainText('0 đề chuẩn 40 câu')
   await page.getByTestId('istqb-dashboard-filter').getByRole('button', { name: 'Bỏ lọc' }).click()
@@ -104,7 +100,7 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await page.getByTestId('istqb-history-filter').getByLabel('Điểm từ').fill('')
   await expect(page.getByRole('checkbox', { name: 'Chọn để so sánh' })).toHaveCount(1)
 
-  // a diagnostic from the result page: never-seen questions on the LOs answered wrongly, then discarded
+  // Chẩn đoán từ trang kết quả: câu chưa gặp theo LO làm sai, rồi huỷ
   await page
     .getByTestId('page-istqb-history')
     .getByText(/\/40 \(\d+%\)/)
@@ -117,7 +113,7 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await page.getByRole('dialog').getByRole('button', { name: 'Hủy bài' }).click()
   await expect(page.getByTestId('page-istqb')).toBeVisible()
 
-  // bank: import a question from pasted text (mock AI), the result is reported
+  // Ngân hàng: nhập câu hỏi từ văn bản dán (AI giả lập)
   await page.evaluate(() => (window.location.hash = '#/istqb/bank'))
   await expect(page.getByTestId('page-istqb-bank')).toBeVisible()
   await page.getByTestId('istqb-import-text').fill('Which of the following is a typical objective of testing?')
@@ -125,7 +121,7 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page.getByTestId('istqb-import-result')).toContainText('Đã thêm 1 câu')
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-bank.png' })
 
-  // glossary: search a term, open its Vietnamese notes, a term drill updates the terminology accuracy
+  // Thuật ngữ: tìm, mở ghi chú tiếng Việt, luyện thuật ngữ
   await page.evaluate(() => (window.location.hash = '#/istqb/glossary'))
   await expect(page.getByTestId('page-istqb-glossary')).toBeVisible()
   await expect(page.getByTestId('istqb-glossary-attribution')).toContainText('CC BY 4.0')
@@ -143,7 +139,7 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await page.evaluate(() => (window.location.hash = '#/istqb/dashboard'))
   await expect(page.getByTestId('istqb-dashboard-terminology')).toContainText('1 câu')
 
-  // lessons: list per LO, open one, go to the next
+  // Bài học: danh sách theo LO, mở một bài, sang bài kế
   await page.evaluate(() => (window.location.hash = '#/istqb/learn'))
   await expect(page.getByTestId('page-istqb-learn')).toBeVisible()
   await page.getByTestId('istqb-lesson-FL-4.2.1').click()
@@ -154,7 +150,7 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await page.getByTestId('istqb-lesson-next').click()
   await expect(page).toHaveURL(/#\/istqb\/learn\/FL-4\.2\.2$/)
 
-  // tutor from a lesson: grounded answer with its sources, a follow-up question
+  // Gia sư từ bài học: trả lời có nguồn, câu hỏi nối tiếp
   await page.getByTestId('istqb-lesson-tutor').click()
   await expect(page.getByTestId('page-istqb-tutor')).toBeVisible()
   await expect(page.getByTestId('istqb-tutor-context')).toContainText('FL-4.2.2')
@@ -164,7 +160,7 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page.getByTestId('istqb-tutor-followup').last()).toBeVisible()
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-tutor.png' })
 
-  // review: deep explanation of a wrong question, its new verification question scored and kept
+  // Ôn lại: giải thích sâu câu sai, câu kiểm chứng mới được chấm và lưu
   await page.evaluate(() => (window.location.hash = '#/istqb/history'))
   await page
     .getByTestId('page-istqb-history')
@@ -183,14 +179,14 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await page.getByTestId('istqb-review-2').getByRole('button', { name: 'Hỏi gia sư về câu này' }).click()
   await expect(page.getByTestId('istqb-tutor-context')).toBeVisible()
 
-  // readiness: LO coverage, next actions and exam behaviour on the dashboard
+  // Mức sẵn sàng: phủ LO, hành động tiếp theo, hành vi thi
   await page.evaluate(() => (window.location.hash = '#/istqb/dashboard'))
   await expect(page.getByTestId('istqb-readiness-actions').locator('li').first()).toBeVisible()
   await expect(page.getByTestId('istqb-readiness')).toContainText(/LO/)
   await expect(page.getByTestId('istqb-behaviour')).toContainText('Bỏ trống')
   await expect(page.getByTestId('istqb-trend')).toContainText('65%')
 
-  // back to English
+  // Quay lại tiếng Anh
   await switchMode(page, 'english')
   await expectNoSeriousErrors(lq.consoleErrors)
 })

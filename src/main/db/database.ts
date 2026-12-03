@@ -1,5 +1,4 @@
-// SQLite (sql.js / WASM) wrapper with transactions and crash-safe atomic persistence.
-// Kept free of Electron imports so it runs unchanged under Vitest.
+// Bọc SQLite (sql.js/WASM): giao dịch và ghi file an toàn khi crash; không phụ thuộc Electron
 import fs from 'node:fs'
 import path from 'node:path'
 import initSqlJs, { type Database as SqlJsDatabase, type SqlValue } from 'sql.js'
@@ -8,15 +7,16 @@ export type Param = string | number | bigint | boolean | null | undefined | Uint
 export type Row = Record<string, SqlValue>
 
 export interface OpenOptions {
-  /** Absolute path of the database file; null keeps the database in memory only (tests). */
+  /** Đường dẫn file CSDL; null = chỉ trong bộ nhớ (dùng cho test). */
   filePath: string | null
-  /** Directory containing sql-wasm.wasm (defaults to sql.js resolution). */
+  /** Thư mục chứa sql-wasm.wasm (mặc định theo cách sql.js tự tìm). */
   wasmDir?: string
-  /** Debounce for automatic saves after writes. 0 = save synchronously after every write. */
+  /** Độ trễ tự lưu sau khi ghi; 0 = lưu đồng bộ sau mỗi lần ghi. */
   autosaveMs?: number
   onError?: (err: unknown) => void
 }
 
+// Chuyển tham số sang kiểu sql.js hiểu (boolean -> 0/1, bigint -> number)
 const toSql = (p: Param): SqlValue => {
   if (p === undefined) return null
   if (typeof p === 'boolean') return p ? 1 : 0
@@ -24,7 +24,7 @@ const toSql = (p: Param): SqlValue => {
   return p
 }
 
-/** Raised when a call reaches the database after it was closed (e.g. while the app relaunches after a restore). */
+// Lỗi khi gọi vào CSDL đã đóng (ví dụ lúc app relaunch sau khôi phục)
 export class DatabaseClosedError extends Error {
   constructor() {
     super('Database is closed')
@@ -32,9 +32,9 @@ export class DatabaseClosedError extends Error {
   }
 }
 
-/** How open() recovered from a damaged database file (null when the file was fine). */
+// Cách open() phục hồi khi file CSDL hỏng
 export interface DbRecovery {
-  /** 'backup' = the last good .bak copy was used; 'fresh' = no usable copy, started empty. */
+  /** 'backup' = dùng bản .bak tốt gần nhất; 'fresh' = không còn bản dùng được, bắt đầu rỗng. */
   kind: 'backup' | 'fresh'
   corruptFile: string
   reason: string
@@ -42,12 +42,14 @@ export interface DbRecovery {
 
 const SQLITE_MAGIC = 'SQLite format 3\u0000'
 
+// Kiểm tra header SQLite; file rỗng/cụt không được mở như CSDL mới rỗng
 export function isSqliteFile(bytes: Uint8Array): boolean {
   return bytes.byteLength >= 512 && Buffer.from(bytes.subarray(0, 16)).toString('latin1') === SQLITE_MAGIC
 }
 
+// Bọc sql.js: giao dịch lồng nhau, tự lưu có debounce, ghi file nguyên tử
 export class AppDatabase {
-  /** Set by open() when the file on disk was damaged and had to be replaced. */
+  /** Đặt bởi open() khi file trên đĩa bị hỏng và phải thay thế. */
   recovery: DbRecovery | null = null
   private saveTimer: NodeJS.Timeout | null = null
   private depth = 0
@@ -63,14 +65,14 @@ export class AppDatabase {
     this.applyPragmas()
   }
 
+  // Mở CSDL; file hỏng thì chuyển sang .corrupt-*, thử .bak, không có thì tạo rỗng
   static async open(opts: OpenOptions): Promise<AppDatabase> {
     const SQL = await initSqlJs(
       opts.wasmDir ? { locateFile: (f: string) => path.join(opts.wasmDir as string, f) } : undefined,
     )
-    /** Opens a database file only when it is a SQLite file that passes integrity_check. */
+    // Chỉ mở file đúng chuẩn SQLite và qua integrity_check, nếu không sẽ lặng lẽ mất dữ liệu
     const openChecked = (file: string): SqlJsDatabase => {
       const bytes = fs.readFileSync(file)
-      // An empty or truncated file would otherwise open as a brand-new empty database and hide the data loss.
       if (!isSqliteFile(bytes)) throw new Error('not a SQLite database file')
       const candidate = new SQL.Database(bytes)
       try {
@@ -88,7 +90,7 @@ export class AppDatabase {
       try {
         db = openChecked(opts.filePath)
       } catch (err) {
-        // Move the damaged file aside (kept for diagnostics, never copied over the .bak by the next save).
+        // Để file hỏng cạnh CSDL để chẩn đoán, lần lưu sau không ghi đè lên .bak
         const corruptFile = `${opts.filePath}.corrupt-${Date.now()}`
         fs.renameSync(opts.filePath, corruptFile)
         const bak = opts.filePath + '.bak'
@@ -97,8 +99,7 @@ export class AppDatabase {
           fs.copyFileSync(bak, opts.filePath)
           recovery = { kind: 'backup', corruptFile, reason: String(err) }
         } catch (bakErr) {
-          // No usable copy: start with an empty database instead of failing on every launch. The learner can
-          // restore one of the daily backups from Settings → Data; the damaged file stays next to the database.
+          // Không còn bản nào dùng được: bắt đầu rỗng thay vì lỗi mỗi lần mở app
           db = new SQL.Database()
           recovery = { kind: 'fresh', corruptFile, reason: `${String(err)}; .bak: ${String(bakErr)}` }
         }
@@ -112,8 +113,8 @@ export class AppDatabase {
     return app
   }
 
+  // sql.js đặt lại pragma mỗi khi export() mở lại CSDL nên gọi lại sau mỗi lần lưu
   private applyPragmas() {
-    // sql.js resets pragmas whenever export() re-opens the database, so this runs after every save.
     this.db.exec('PRAGMA foreign_keys = ON;')
   }
 
@@ -123,6 +124,7 @@ export class AppDatabase {
     this.markDirty()
   }
 
+  // Chạy một câu lệnh, trả số dòng đổi và id vừa chèn
   run(sql: string, params: Param[] = []): { changes: number; lastInsertRowid: number } {
     this.assertOpen()
     this.db.run(sql, params.map(toSql))
@@ -133,7 +135,7 @@ export class AppDatabase {
     return { changes, lastInsertRowid }
   }
 
-  /** Runs one statement for many parameter rows with a single prepared statement (bulk import). */
+  // Chạy một câu lệnh đã prepare cho nhiều bộ tham số (nhập hàng loạt)
   runBatch(sql: string, rows: Param[][]): number {
     this.assertOpen()
     if (!rows.length) return 0
@@ -151,6 +153,7 @@ export class AppDatabase {
     return changes
   }
 
+  // Truy vấn nhiều dòng
   all<T = Row>(sql: string, params: Param[] = []): T[] {
     this.assertOpen()
     const stmt = this.db.prepare(sql)
@@ -173,17 +176,14 @@ export class AppDatabase {
     return row ? (Object.values(row)[0] as T) : undefined
   }
 
-  /**
-   * `base`, or `base-2`, `base-3`… – the first value not yet used as `id` in `table` (a trusted constant).
-   * Generated content ids contain a millisecond stamp, which repeats on double clicks or when the clock moves back.
-   */
+  // Trả `base`, hoặc `base-2`, `base-3`... chưa dùng làm id (table là hằng tin cậy); tránh trùng khi bấm đúp
   uniqueId(table: string, base: string): string {
     let id = base
     for (let n = 2; this.value(`SELECT 1 FROM ${table} WHERE id = ?`, [id]) !== undefined; n++) id = `${base}-${n}`
     return id
   }
 
-  /** Runs fn atomically. Nested calls use savepoints, so inner failures roll back only their part. */
+  // Chạy nguyên tử; lồng nhau dùng savepoint nên lỗi bên trong chỉ rollback phần đó
   transaction<T>(fn: () => T): T {
     this.assertOpen()
     const sp = `sp_${this.depth}`
@@ -207,6 +207,7 @@ export class AppDatabase {
     return this.depth > 0
   }
 
+  // Đánh dấu cần lưu; ngoài giao dịch thì lưu ngay hoặc hẹn giờ debounce
   private markDirty() {
     this.dirty = true
     if (!this.filePath || this.depth > 0) return
@@ -225,7 +226,7 @@ export class AppDatabase {
     }, this.autosaveMs)
   }
 
-  /** Serialises the database and replaces the file atomically (tmp → fsync → rename), keeping one .bak. */
+  // Ghi file nguyên tử (tmp, fsync, rename) và giữ một bản .bak
   save(): void {
     if (!this.filePath || !this.dirty || this.depth > 0 || this.closed) return
     const data = this.db.export()
@@ -234,13 +235,14 @@ export class AppDatabase {
     this.dirty = false
   }
 
-  /** Raw bytes of the current database (used for backups). */
+  // Lấy byte CSDL hiện tại (dùng cho sao lưu)
   exportBytes(): Uint8Array {
     const data = this.db.export()
     this.applyPragmas()
     return data
   }
 
+  // Lưu ngay phần đang chờ
   flush(): void {
     if (this.saveTimer) {
       clearTimeout(this.saveTimer)
@@ -249,6 +251,7 @@ export class AppDatabase {
     this.save()
   }
 
+  // Lưu rồi đóng
   close(): void {
     if (this.closed) return
     this.flush()
@@ -256,10 +259,7 @@ export class AppDatabase {
     this.closed = true
   }
 
-  /**
-   * Closes without saving. Used after the database file was replaced (restore): any later write must not
-   * overwrite the restored file with the old in-memory data before the app relaunches.
-   */
+  // Đóng không lưu; dùng sau khi khôi phục để dữ liệu cũ trong RAM không đè file mới
   discard(): void {
     if (this.closed) return
     if (this.saveTimer) clearTimeout(this.saveTimer)
@@ -278,6 +278,7 @@ export class AppDatabase {
   }
 }
 
+// Ghi file nguyên tử: tmp, fsync, sao .bak, rồi rename
 export function writeFileAtomic(file: string, data: Uint8Array): void {
   fs.mkdirSync(path.dirname(file), { recursive: true })
   const tmp = `${file}.tmp`
@@ -292,10 +293,10 @@ export function writeFileAtomic(file: string, data: Uint8Array): void {
     try {
       fs.copyFileSync(file, `${file}.bak`)
     } catch {
-      /* a missing .bak is not fatal */
+      // Bỏ qua lỗi
     }
   }
-  // Windows can briefly lock the target (antivirus, indexer); retry the rename a few times.
+  // Windows đôi khi khoá file đích (antivirus, indexer) nên thử rename lại vài lần
   for (let attempt = 0; ; attempt++) {
     try {
       fs.renameSync(tmp, file)
@@ -304,7 +305,7 @@ export function writeFileAtomic(file: string, data: Uint8Array): void {
       if (attempt >= 5) throw err
       const until = Date.now() + 50 * (attempt + 1)
       while (Date.now() < until) {
-        /* short synchronous back-off */
+        // Chờ bận ngắn
       }
     }
   }

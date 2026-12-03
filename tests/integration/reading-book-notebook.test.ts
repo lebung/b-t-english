@@ -1,6 +1,4 @@
-// Phase 12 (reading): a notebook per book and search inside the book. The notebook gathers every highlight and note
-// of the book in reading order (with the paragraph to open) and the words saved from it; it exports as Markdown.
-// Search finds a word or phrase in every chapter, in the app and with "/sach tim" on the phone.
+// Giai đoạn 12 (đọc): sổ ghi chú theo sách (xuất Markdown) và tìm kiếm trong sách
 import { describe, expect, it } from 'vitest'
 import type { NullTelegram, TelegramReply } from '../../src/main/kernel/telegram/port'
 import {
@@ -19,6 +17,7 @@ import { makeApp } from '../helpers/kernel'
 
 const ctx = { chatId: '1', args: '' }
 
+// App có đồng hồ chỉnh được và hàm nhập sách từ danh sách chương
 async function setup() {
   const clock = { now: new Date(2026, 11, 3, 9, 0, 0) }
   const app = await makeApp({ now: () => clock.now })
@@ -54,7 +53,7 @@ describe('reading – book notebook and search', () => {
 
     const highlight = (idx: number, text: string, note = '', id = b.id) =>
       call<ReadingHighlight>('reading:addHighlight', { passageId: bookPassageId(id, idx), text, note })
-    // added out of order: chapter 2 first, then a later and an earlier paragraph of chapter 1
+    // Thêm không theo thứ tự: chương 2 trước, rồi đoạn sau và đoạn trước của chương 1
     const storm = await highlight(1, 'Mira held the COMPASS tight.', 'she is scared')
     const compass = await highlight(0, 'The compass pointed north', 'a sign?')
     const first = await highlight(0, filler(3, 0).slice(0, 40))
@@ -89,7 +88,7 @@ describe('reading – book notebook and search', () => {
     expect(nb.words[0]).toMatchObject({ idx: 0, meaningVi: 'đồng thau', example: expect.stringContaining('brass') })
     expect(nb.wordsDue).toBe(2)
 
-    // Markdown export: chapters as headings, quotes, notes and a words table (pipes escaped)
+    // Xuất Markdown: chương là tiêu đề, trích dẫn, ghi chú và bảng từ (dấu | được escape)
     const md = notebookMarkdown({ ...nb, words: [...nb.words, { ...nb.words[0]!, word: 'a|b' }] }, '2026-12-03')
     expect(md).toContain('# The Lighthouse')
     expect(md).toContain('## Ghi chú và đoạn tô sáng (3)')
@@ -100,7 +99,6 @@ describe('reading – book notebook and search', () => {
     expect(md).toContain('| a\\|b |')
     expect(notebookFileName('Đêm trắng: Tập 1!')).toBe('so-tay-dem-trang-tap-1.md')
 
-    // deleting the book's highlight or the book itself; unknown books are user errors
     await call('reading:deleteHighlight', { id: storm.id })
     expect((await call<BookNotebook>('reading:bookNotebook', { id: b.id })).notes).toHaveLength(2)
     await call('reading:deleteBook', { id: b.id })
@@ -121,14 +119,13 @@ describe('reading – book notebook and search', () => {
     const hit = r.hits[1]!
     expect(readerParagraphs(body0)[hit.para]).toBe(`${hit.before}${hit.match}${hit.after}`)
 
-    // a phrase across extra spaces; the start of a word only ("ouse" is not in "lighthouse"); long snippets are cut
+    // Cụm từ qua nhiều khoảng trắng; chỉ khớp đầu từ ("ouse" không nằm trong "lighthouse"); đoạn trích dài bị cắt
     expect((await find('  pointed   north ')).total).toBe(1)
     expect((await find('ouse')).total).toBe(0)
     const many = await find('the')
     expect(many.total).toBeGreaterThan(MAX_SEARCH_HITS)
     expect(many.hits).toHaveLength(MAX_SEARCH_HITS)
     expect(many.hits.some((h) => h.before.startsWith('…') || h.after.endsWith('…'))).toBe(true)
-    // another book's text is not searched; bad input is refused
     expect((await find('Another')).total).toBe(0)
     await expect(find('a')).rejects.toMatchObject({ ipc: { code: 'invalid_input' } })
     await expect(call('reading:searchBook', { id: 'nope', q: 'compass' })).rejects.toMatchObject({

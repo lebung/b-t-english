@@ -1,4 +1,4 @@
-// Small presentational pieces shared by the reading pages.
+// Thành phần nhỏ dùng chung cho các trang đọc
 import {
   Brain,
   Briefcase,
@@ -15,6 +15,7 @@ import type { ReadingPassage } from '@shared/content'
 
 type Category = ReadingPassage['category']
 
+// Nhãn, icon, màu theo chủ đề
 export const CATEGORY_META: Record<Category, { icon: LucideIcon; en: string; vi: string }> = {
   'short-story': { icon: BookOpen, en: 'Short story', vi: 'Truyện ngắn' },
   article: { icon: Newspaper, en: 'Article', vi: 'Bài viết' },
@@ -29,7 +30,7 @@ export const CATEGORY_META: Record<Category, { icon: LucideIcon; en: string; vi:
 
 export const CATEGORIES = Object.keys(CATEGORY_META) as Category[]
 
-/** Decorative cover: flat accent wash and waves with the category icon (illustration only). */
+// Ảnh bìa trang trí theo chủ đề
 export function CategoryCover({ category, className }: { category: Category; className?: string }) {
   const Icon = CATEGORY_META[category].icon
   return (
@@ -54,7 +55,7 @@ export function formatClock(totalSeconds: number): string {
 
 export { splitParagraphs } from '../../contract'
 
-/** Tiny SVG sparkline for a numeric series. */
+// Biểu đồ đường nhỏ cho một dãy số
 export function Sparkline({
   values,
   width = 160,

@@ -1,4 +1,4 @@
-// Electron entry: creates the kernel, registers module IPC, opens a hardened window and runs reminders.
+// Điểm vào Electron: tạo kernel, đăng ký IPC, mở cửa sổ và chạy nhắc nhở
 import fs from 'node:fs'
 import path from 'node:path'
 import {
@@ -29,22 +29,23 @@ import { importLegacyTelegramConfig } from './kernel/telegram/legacy'
 import { startCloudServices } from './kernel/cloud/background'
 import { UpdateService, type UpdaterLike } from './update/updateService'
 
+// Chế độ dev: chỉ khi chạy từ mã nguồn và có URL renderer
 const isDev = !app.isPackaged && !!process.env.ELECTRON_RENDERER_URL
-// Test mode (simulated AI, isolated data) is only honoured by development builds, never by the released app.
+// Chế độ test (AI giả, dữ liệu riêng) không bao giờ bật ở bản phát hành
 const isE2E = process.env.LQ_E2E === '1' && !app.isPackaged
-// E2E runs must not depend on a JDK installed on the machine (Code module).
+// Test E2E không được phụ thuộc JDK cài sẵn trên máy
 if (isE2E) process.env.LQ_CODE_JAVA ??= 'none'
 
-// Released builds refuse debugger / remote-control switches (the inspect fuse already blocks --inspect for Node).
+// Bản phát hành từ chối cờ debug và điều khiển từ xa
 if (app.isPackaged && process.argv.some((a) => /^--(inspect|remote-debugging|remote-allow-origins|js-flags)/.test(a))) {
   app.exit(1)
 }
 
-// The data folder keeps the app's original name: renaming the product (now "B&T English") must never orphan a
-// learner's database, keys and backups. LQ_USER_DATA overrides it for tests.
+// Giữ tên thư mục dữ liệu cũ để đổi tên sản phẩm không làm mất CSDL, khoá, bản sao lưu
 app.setPath('userData', process.env.LQ_USER_DATA || path.join(app.getPath('appData'), 'Lingua Quest'))
 app.setAppUserModelId('com.linguaquest.app')
 
+// Chỉ cho chạy một bản; test E2E được mở nhiều bản
 if (!isE2E && !app.requestSingleInstanceLock()) {
   app.quit()
 }
@@ -53,36 +54,41 @@ let mainWindow: BrowserWindow | null = null
 let tray: Tray | null = null
 let quitting = false
 const stopBackground: (() => void)[] = []
-/** Started by Windows at sign-in: stay in the tray until the learner opens the window. */
+// Windows tự khởi động lúc đăng nhập: ẩn xuống khay cho đến khi người học mở
 const startHidden = process.argv.includes('--hidden')
 let kernel: Kernel | null = null
 let updates: UpdateService | null = null
 let logger: Logger | null = null
 const allowedChannels = new Set<string>(CHANNELS)
 
+// Thư mục chứa sql-wasm (bản đóng gói hoặc node_modules)
 function wasmDir(): string {
   if (app.isPackaged) return path.join(process.resourcesPath, 'sql-wasm')
+  // Lùi về tìm theo Node khi chạy từ thư mục khác (vd electron out/main)
   const fromAppPath = path.join(app.getAppPath(), 'node_modules', 'sql.js', 'dist')
-  // Fall back to Node resolution when the app was started from another folder (e.g. `electron out/main`).
   return fs.existsSync(path.join(fromAppPath, 'sql-wasm.wasm')) ? fromAppPath : path.dirname(require.resolve('sql.js'))
 }
 
+// Thư mục thư viện Java cho module Code
 function javaLibDir(): string {
   return app.isPackaged
     ? path.join(process.resourcesPath, 'java-lib')
     : path.join(app.getAppPath(), 'resources', 'java-lib')
 }
 
+// Chỉ tin URL của chính ứng dụng (file:// hoặc server dev)
 function isAppUrl(url: string): boolean {
   if (url.startsWith('file://')) return true
   const dev = process.env.ELECTRON_RENDERER_URL
   return !!dev && url.startsWith(dev)
 }
 
+// Đẩy sự kiện từ main sang renderer nếu cửa sổ còn sống
 function push(contents: WebContents | undefined, event: string, payload: unknown) {
   if (contents && !contents.isDestroyed()) contents.send('lq:push', event, payload)
 }
 
+// Tạo cửa sổ chính với sandbox, cách ly ngữ cảnh và chặn điều hướng lạ
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1360,
@@ -107,16 +113,18 @@ function createWindow() {
   mainWindow.once('ready-to-show', () => {
     if (!startHidden || isE2E) mainWindow?.show()
   })
-  // Closing the window keeps the app (Telegram bot, reminders, reports) running in the tray when enabled.
+  // Bật chạy nền thì đóng cửa sổ chỉ ẩn đi (bot Telegram, nhắc nhở vẫn chạy)
   mainWindow.on('close', (e) => {
     if (quitting || isE2E || !kernel?.settings.get().runInBackground) return
     e.preventDefault()
     mainWindow?.hide()
   })
+  // Chỉ mở liên kết https ra trình duyệt ngoài, không mở cửa sổ mới
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://')) void shell.openExternal(url)
     return { action: 'deny' }
   })
+  // Chặn điều hướng ra ngoài ứng dụng
   mainWindow.webContents.on('will-navigate', (e, url) => {
     if (!isAppUrl(url)) e.preventDefault()
   })
@@ -124,10 +132,10 @@ function createWindow() {
   else void mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'))
 }
 
+// Siết quyền và CSP cho phiên mặc định
 function hardenSession() {
   const ses = session.defaultSession
-  // Only the app itself may use the microphone (speaking practice) and write to the clipboard (copy buttons);
-  // everything else is denied.
+  // Chỉ app được dùng micro (luyện nói) và ghi clipboard, còn lại bị từ chối
   ses.setPermissionRequestHandler((_wc, permission, cb, details) => {
     const mediaTypes = 'mediaTypes' in details ? (details.mediaTypes ?? []) : []
     if (permission === 'clipboard-sanitized-write') return cb(isAppUrl(details.requestingUrl))
@@ -137,12 +145,12 @@ function hardenSession() {
     (_wc, permission, origin) =>
       (permission === 'media' || permission === 'clipboard-sanitized-write') && isAppUrl(origin),
   )
+  // Chính sách CSP chặt; chỉ nới ở chế độ dev
   const csp = [
     "default-src 'self'",
     `script-src 'self'${isDev ? " 'unsafe-inline'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
-    // VOA Learning English lessons (public domain) stream their video and audio from VOA's servers.
     "media-src 'self' blob: data: https://voa-video-ns.akamaized.net https://voa-video.voanews.eu https://voa-audio.voanews.eu",
     "font-src 'self' data:",
     `connect-src 'self'${isDev ? ' ws: http://localhost:*' : ''}`,
@@ -155,6 +163,7 @@ function hardenSession() {
   })
 }
 
+// Cầu nối các thao tác của hệ điều hành (hộp thoại, thông báo, cập nhật) cho handler IPC
 function hostBridge(upd: UpdateService): HostBridge {
   return {
     version: app.getVersion(),
@@ -193,15 +202,12 @@ function hostBridge(upd: UpdateService): HostBridge {
   }
 }
 
-/**
- * Self-update from GitHub Releases. Only the installed (NSIS) copy updates itself: development builds, tests and
- * the portable exe report "unsupported" and are never touched.
- */
+// Tự cập nhật từ GitHub Releases; chỉ bản cài NSIS, bỏ qua dev, test và portable
 function createUpdateService(k: Kernel): UpdateService {
   const portable = !!process.env.PORTABLE_EXECUTABLE_FILE
   let updater: UpdaterLike | null = null
   if (app.isPackaged && !isE2E && !portable) {
-    // Loaded lazily so development builds and tests never start electron-updater.
+    // Nạp lười để bản dev và test không khởi động electron-updater
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { autoUpdater } = require('electron-updater') as { autoUpdater: AppUpdater }
     autoUpdater.logger = {
@@ -228,6 +234,7 @@ function createUpdateService(k: Kernel): UpdateService {
         '/settings/about',
       )
     },
+    // Đẩy nốt dữ liệu đồng bộ rồi ghi DB trước khi cài bản mới
     beforeInstall: async () => {
       quitting = true
       if (!syncFlushed && !isE2E) {
@@ -240,6 +247,7 @@ function createUpdateService(k: Kernel): UpdateService {
   })
 }
 
+// Hiện cửa sổ chính (tạo lại nếu cần) và điều hướng tới route
 function showWindow(route?: string) {
   if (!mainWindow) createWindow()
   mainWindow?.show()
@@ -248,11 +256,13 @@ function showWindow(route?: string) {
   if (route) push(mainWindow?.webContents, 'navigate', route)
 }
 
+// Đăng ký khởi động cùng Windows; không đăng ký cho bản dev/test
 function applyLoginItem(enabled: boolean) {
-  if (isE2E || !app.isPackaged) return // never register a dev build with Windows
+  if (isE2E || !app.isPackaged) return
   app.setLoginItemSettings({ openAtLogin: enabled, args: ['--hidden'] })
 }
 
+// Tạo biểu tượng khay hệ thống với menu nhanh
 function createTray() {
   const icon = nativeImage
     .createFromPath(path.join(app.getAppPath(), 'build', 'icon.png'))
@@ -278,6 +288,7 @@ function createTray() {
   tray.on('click', () => showWindow())
 }
 
+// Khởi động toàn bộ: kernel, IPC, cửa sổ và dịch vụ nền
 async function bootstrap() {
   const userData = app.getPath('userData')
   logger = new Logger(path.join(userData, 'logs'))
@@ -288,6 +299,7 @@ async function bootstrap() {
   const moduleMigrations = Object.fromEntries(
     MODULES_MAIN.filter((m) => m.migrations?.length).map((m) => [m.id, m.migrations ?? []]),
   )
+  // Tạo kernel với đường dẫn dữ liệu, mã hoá khoá và cấu hình đám mây
   kernel = await createKernel({
     paths: {
       userData,
@@ -312,9 +324,10 @@ async function bootstrap() {
     n.on('click', () => showWindow(route))
     n.show()
   }
-  // Secrets of the old stand-alone Python bot are moved into the encrypted store once, then the file is deleted.
+  // Chuyển bí mật của bot Python cũ vào kho mã hoá một lần rồi xoá file cũ
   const legacy = importLegacyTelegramConfig(k)
   if (legacy.length) logger.info(`imported from the old Telegram bot: ${legacy.join(', ')}`)
+  // Phát phần thưởng XP/huy hiệu sang renderer
   k.progress.onReward((reward) => k.push('reward', reward))
 
   updates = createUpdateService(k)
@@ -324,6 +337,7 @@ async function bootstrap() {
   const missing = router.missing()
   if (missing.length) logger.warn(`IPC channels without handler: ${missing.join(', ')}`)
 
+  // Cổng IPC duy nhất: kiểm tra nguồn gửi và kênh trước khi điều phối
   ipcMain.handle('lq:invoke', async (event, channel: unknown, payload: unknown) => {
     const url = event.senderFrame?.url ?? ''
     if (!isAppUrl(url)) return { ok: false, error: { code: 'forbidden', message: 'Untrusted sender' } }
@@ -333,8 +347,8 @@ async function bootstrap() {
     return router.dispatch(channel, payload)
   })
 
-  // Daily automatic backup (keeps the last 10).
   try {
+    // Tự sao lưu mỗi ngày một lần (giữ 10 bản gần nhất)
     const today = localDateKey()
     if (k.settings.getFlag('lastAutoBackup') !== today && k.vocab.stats().total + k.progress.totalXp() > 0) {
       k.data.createBackup('auto')
@@ -347,24 +361,24 @@ async function bootstrap() {
   hardenSession()
   Menu.setApplicationMenu(null)
   createWindow()
+  // Dịch vụ nền (Telegram, nhắc học) chỉ chạy ở app thật, không chạy trong test
   if (!isE2E) {
     createTray()
     applyLoginItem(k.settings.get().launchAtLogin)
-    // Background services (Telegram polling, coach scheduler) run only in the real app, never in tests.
     const tg = k.telegram as { start?: () => () => void }
     if (tg.start) stopBackground.push(tg.start())
     for (const m of MODULES_MAIN) {
       const stop = m.start?.(k)
       if (stop) stopBackground.push(stop)
     }
-    // Online account: sync on start, every 5 minutes and the daily cloud backup (no-op when signed out).
+    // Đồng bộ tài khoản khi mở, mỗi 5 phút và sao lưu đám mây hằng ngày
     stopBackground.push(startCloudServices(k))
-    // Looks for a newer B&T English shortly after start and every 6 hours (installed copy only).
+    // Kiểm tra bản mới sau khi mở và mỗi 6 giờ (chỉ bản cài)
     stopBackground.push(updates.start())
   }
 }
 
-/** Uploads pending sync changes (bounded wait) before the database closes on quit. */
+// Đẩy thay đổi đồng bộ còn chờ (có giới hạn thời gian) trước khi đóng DB
 let syncFlushed = false
 function flushSyncThen(done: () => void): boolean {
   if (syncFlushed || !kernel || isE2E) return false
@@ -375,10 +389,12 @@ function flushSyncThen(done: () => void): boolean {
 
 app.on('second-instance', () => showWindow())
 
+// Cấm nhúng webview
 app.on('web-contents-created', (_e, contents) => {
   contents.on('will-attach-webview', (e) => e.preventDefault())
 })
 
+// Lỗi khởi động được ghi log và hiện hộp thoại rồi thoát
 app
   .whenReady()
   .then(bootstrap)
@@ -391,8 +407,8 @@ app
     app.exit(1)
   })
 
+// Đóng hết cửa sổ: đồng bộ nốt rồi đóng DB và thoát
 app.on('window-all-closed', () => {
-  // With "run in background" the window is only hidden, so this fires only on a real quit.
   const close = () => {
     kernel?.db.close()
     app.quit()
@@ -400,17 +416,19 @@ app.on('window-all-closed', () => {
   if (!flushSyncThen(close)) close()
 })
 
+// Thoát thật (chạy nền chỉ ẩn cửa sổ): dừng dịch vụ nền, ghi DB
 app.on('before-quit', (event) => {
   if (flushSyncThen(() => app.quit())) {
     event.preventDefault()
     return
   }
   quitting = true
+  // Dừng từng dịch vụ nền, lỗi một cái không chặn các cái khác
   for (const stop of stopBackground.splice(0)) {
     try {
       stop()
     } catch {
-      /* shutting down */
+      // Bỏ qua lỗi
     }
   }
   try {

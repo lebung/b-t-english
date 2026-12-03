@@ -1,5 +1,4 @@
-// Shared HTTP helper for AI vendors: timeout, retry with back-off on 429/5xx (honours Retry-After)
-// and mapping of vendor errors to AiErrorCode. Never includes request headers in errors or logs.
+// HTTP dùng chung cho AI: timeout, thử lại khi 429/5xx, ánh xạ lỗi
 import { AiError, type AiErrorCode } from './types'
 
 export interface HttpOptions {
@@ -12,6 +11,7 @@ export interface HttpOptions {
   fetchImpl?: typeof fetch
 }
 
+// Chờ có thể huỷ: abort thì ném lỗi cancelled
 const sleep = (ms: number, signal?: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
     const t = setTimeout(resolve, ms)
@@ -21,6 +21,7 @@ const sleep = (ms: number, signal?: AbortSignal) =>
     })
   })
 
+// Ánh xạ mã HTTP và nội dung lỗi của nhà cung cấp sang AiErrorCode
 export function classifyHttpError(status: number, bodyText: string): AiErrorCode {
   const body = bodyText.toLowerCase()
   if (status === 401 || status === 403) return 'invalid_key'
@@ -40,6 +41,7 @@ export function classifyHttpError(status: number, bodyText: string): AiErrorCode
   return 'bad_response'
 }
 
+// Đọc Retry-After (giây hoặc ngày giờ) ra mili giây
 function retryAfterMs(res: Response): number | undefined {
   const h = res.headers.get('retry-after')
   if (!h) return undefined
@@ -49,24 +51,26 @@ function retryAfterMs(res: Response): number | undefined {
   return Number.isFinite(date) ? Math.max(0, date - Date.now()) : undefined
 }
 
-/** Extracts a short, key-free message from a vendor error body. */
+// Trích thông điệp lỗi ngắn từ nội dung vendor, đã che khoá bí mật
 export function vendorMessage(bodyText: string): string {
   try {
     const parsed = JSON.parse(bodyText) as { error?: { message?: string } | string }
     const msg = typeof parsed.error === 'string' ? parsed.error : parsed.error?.message
     if (msg) return redactSecrets(msg).slice(0, 300)
   } catch {
-    /* not JSON */
+    // Bỏ qua lỗi
   }
   return redactSecrets(bodyText).slice(0, 200)
 }
 
+// Mẫu khoá/token cần che trước khi ghi log hoặc trả lỗi
 const SECRET_PATTERNS = [/AIza[0-9A-Za-z_-]{20,}/g, /sk-[A-Za-z0-9_-]{16,}/g, /Bearer\s+[A-Za-z0-9._-]{10,}/gi]
 
 export function redactSecrets(text: string): string {
   return SECRET_PATTERNS.reduce((s, re) => s.replace(re, '[redacted]'), text)
 }
 
+// Gọi HTTP có timeout, thử lại khi 429/5xx; không đưa header vào lỗi hay log
 export async function httpRequest(url: string, opts: HttpOptions = {}): Promise<Response> {
   const retries = opts.retries ?? 2
   const doFetch = opts.fetchImpl ?? fetch
@@ -85,6 +89,7 @@ export async function httpRequest(url: string, opts: HttpOptions = {}): Promise<
         signal: controller.signal,
       })
     } catch {
+      // Lỗi mạng thì thử lại với back-off; hết giờ (timeout) thì không thử lại
       if (opts.signal?.aborted) throw new AiError('cancelled')
       const timedOut = controller.signal.aborted
       if (attempt < retries && !timedOut) {
@@ -104,13 +109,14 @@ export async function httpRequest(url: string, opts: HttpOptions = {}): Promise<
       await sleep(Math.min(wait ?? 800 * 2 ** attempt, 8_000), opts.signal)
       continue
     }
+    // Hết lượt thử hoặc lỗi không thể thử lại: ném AiError kèm chi tiết đã che khoá
     const err = new AiError(code, undefined, res.status, wait)
     ;(err as AiError & { detail?: string }).detail = vendorMessage(bodyText)
     throw err
   }
 }
 
-/** Removes ```json fences and leading prose so JSON.parse has a chance. */
+// Bỏ rào ```json và lời dẫn ở đầu để JSON.parse có cơ hội
 export function extractJson(text: string): unknown {
   const trimmed = text.trim()
   const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(trimmed)

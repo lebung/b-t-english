@@ -1,5 +1,5 @@
-// The complete IPC contract: kernel channels plus every feature module's channels.
-// Preload derives its allowlist from these keys; main validates payloads with these schemas.
+// Hợp đồng IPC đầy đủ: kênh kernel và kênh của mọi module
+// Preload lấy allowlist từ các key này, main kiểm payload bằng schema
 import { kernelContract } from '@shared/kernelContract'
 import type { ChannelInput, ChannelOutput } from '@shared/ipc'
 import { cinemaContract } from './cinema/contract'

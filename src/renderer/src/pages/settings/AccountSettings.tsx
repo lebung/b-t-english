@@ -1,5 +1,4 @@
-// Optional online account (Supabase): server config, sign-in with an e-mailed 6-digit code, multi-device sync,
-// cloud backups and "delete all my cloud data". The app works fully offline without any of this.
+// Tài khoản online tùy chọn (Supabase): đăng nhập, đồng bộ, backup cloud; app vẫn chạy offline
 import {
   Cloud,
   CloudOff,
@@ -34,6 +33,7 @@ import { useApp } from '../../lib/store'
 const size = (b: number) =>
   b > 1_048_576 ? `${(b / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`
 
+// Tiêu đề nhỏ của một thẻ cài đặt
 function SectionTitle({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
     <h3 className="flex items-center gap-2 font-semibold">
@@ -43,6 +43,7 @@ function SectionTitle({ icon, children }: { icon: ReactNode; children: ReactNode
   )
 }
 
+// Trang tài khoản online
 export function AccountSettings() {
   const L = useL()
   const status = useApi('cloud:status', undefined)
@@ -87,7 +88,7 @@ export function AccountSettings() {
   )
 }
 
-// ---------- server ----------
+// Cấu hình server Supabase
 function ServerCard({ status, onChange }: { status: CloudStatusView; onChange: (s: CloudStatusView) => void }) {
   const L = useL()
   const toast = useApp((s) => s.toast)
@@ -97,6 +98,7 @@ function ServerCard({ status, onChange }: { status: CloudStatusView; onChange: (
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Lưu cấu hình server
   const save = async () => {
     setBusy(true)
     setError(null)
@@ -202,7 +204,7 @@ function ServerCard({ status, onChange }: { status: CloudStatusView; onChange: (
   )
 }
 
-// ---------- sign-in ----------
+// Đăng nhập bằng mã gửi qua e-mail
 function SignInCard({ status, onChange }: { status: CloudStatusView; onChange: (s: CloudStatusView) => void }) {
   const L = useL()
   const toast = useApp((s) => s.toast)
@@ -212,6 +214,7 @@ function SignInCard({ status, onChange }: { status: CloudStatusView; onChange: (
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  // Chạy một thao tác đăng nhập và báo lỗi
   const run = async (id: string, fn: () => Promise<void>) => {
     setBusy(id)
     setError(null)
@@ -323,7 +326,7 @@ function SignInCard({ status, onChange }: { status: CloudStatusView; onChange: (
                   onChange(next)
                   setCode('')
                   toast({ kind: 'success', title: L('Signed in', 'Đã đăng nhập') })
-                  // First sync uploads this PC's data and pulls what other devices saved.
+                  // Lần đồng bộ đầu tải dữ liệu máy này lên và kéo dữ liệu từ máy khác
                   void api('sync:now').catch(() => undefined)
                 })
               }
@@ -338,7 +341,7 @@ function SignInCard({ status, onChange }: { status: CloudStatusView; onChange: (
   )
 }
 
-// ---------- sync ----------
+// Thẻ đồng bộ nhiều thiết bị
 function SyncCard() {
   const L = useL()
   const f = useFormat()
@@ -347,6 +350,7 @@ function SyncCard() {
   const [busy, setBusy] = useState(false)
   const s = sync.data
 
+  // Đồng bộ ngay
   const syncNow = async () => {
     setBusy(true)
     try {
@@ -361,6 +365,7 @@ function SyncCard() {
     }
   }
 
+  // Đổi một cài đặt đồng bộ
   const setSetting = async (patch: { autoSync?: boolean; dailyCloudBackup?: boolean }) => {
     try {
       const next = await api('sync:settings', patch)
@@ -467,7 +472,7 @@ function SyncCard() {
   )
 }
 
-// ---------- cloud backups ----------
+// Thẻ backup cloud
 function BackupsCard() {
   const L = useL()
   const f = useFormat()
@@ -477,6 +482,7 @@ function BackupsCard() {
   const [restore, setRestore] = useState<CloudBackupView | null>(null)
   const [remove, setRemove] = useState<CloudBackupView | null>(null)
 
+  // Chạy một thao tác backup và báo lỗi
   const run = async (id: string, fn: () => Promise<void>) => {
     setBusy(id)
     try {
@@ -591,7 +597,7 @@ function BackupsCard() {
   )
 }
 
-// ---------- devices ----------
+// Thẻ danh sách thiết bị
 function DevicesCard() {
   const L = useL()
   const f = useFormat()
@@ -632,7 +638,7 @@ function DevicesCard() {
   )
 }
 
-// ---------- danger zone ----------
+// Vùng nguy hiểm: xóa dữ liệu cloud, đăng xuất
 function DangerCard({ onChange }: { onChange: (s: CloudStatusView) => void }) {
   const L = useL()
   const toast = useApp((s) => s.toast)

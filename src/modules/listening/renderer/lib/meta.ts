@@ -1,4 +1,4 @@
-// Small display helpers for the listening module.
+// Hàm hiển thị nhỏ của module listening
 import { Megaphone, MessagesSquare, Mic2, type LucideIcon } from 'lucide-react'
 import type { ListeningTrack } from '@shared/content'
 import type { ListeningMode } from '../../contract'
@@ -22,6 +22,7 @@ export const MODE_LABEL: Record<ListeningMode, { en: string; vi: string }> = {
   shadow: { en: 'Shadow', vi: 'Nói đuổi' },
 }
 
+// Định dạng thời lượng
 export function formatDuration(sec: number): string {
   const s = Math.max(0, Math.round(sec))
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`

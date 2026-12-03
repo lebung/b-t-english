@@ -1,10 +1,10 @@
-// IPC contract for the tutor module. Channel names must start with 'tutor:'.
+// Hợp đồng IPC của module tutor (kênh bắt đầu bằng 'tutor:')
 import { z } from 'zod'
 import { channel, type ChannelDef } from '@shared/ipc'
 import type { TutorConversation, TutorMessage } from '@shared/types'
 import { TUTOR_STYLES } from '@shared/types'
 
-// ---------- shared types (kept here: contract.ts is part of both tsconfig projects) ----------
+// Kiểu dùng chung đặt ở đây vì contract.ts thuộc cả hai project tsconfig
 export const CORRECTION_CATEGORIES = [
   'grammar',
   'vocabulary',
@@ -29,7 +29,6 @@ export interface TutorNewWord {
   example: string
 }
 
-/** A message plus the structured feedback attached to it (corrections on learner turns, words on tutor turns). */
 export interface TutorChatMessage extends TutorMessage {
   corrections: TutorCorrection[]
   newWords: TutorNewWord[]
@@ -38,7 +37,7 @@ export interface TutorChatMessage extends TutorMessage {
 
 export interface TutorConversationView extends TutorConversation {
   lastMessage: string
-  /** Snippet of a matching message when the list was searched. */
+  /** Đoạn khớp khi danh sách được tìm kiếm */
   match: string
 }
 

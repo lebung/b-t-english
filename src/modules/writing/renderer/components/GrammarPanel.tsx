@@ -1,4 +1,4 @@
-// Offline grammar & spelling check (LanguageTool) under the writing editor: install once, check, apply suggestions.
+// Kiểm tra ngữ pháp/chính tả offline (LanguageTool) dưới trình soạn: cài một lần, kiểm, áp gợi ý
 import { CheckCircle2, Download, Loader2, SpellCheck2, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, Button, ProgressBar, cx } from '@/components/ui'
@@ -12,6 +12,7 @@ const TONE: Record<string, string> = {
   PUNCTUATION: 'border-info/40 bg-info/5',
 }
 
+// Bảng kiểm tra ngữ pháp dưới trình soạn
 export function GrammarPanel({ text, onChange }: { text: string; onChange: (t: string) => void }) {
   const L = useL()
   const [res, setRes] = useState<GrammarCheckResult | null>(null)
@@ -34,6 +35,7 @@ export function GrammarPanel({ text, onChange }: { text: string; onChange: (t: s
     return () => clearInterval(t)
   }, [res?.status.state, load])
 
+  // Chạy kiểm tra trên văn bản hiện tại
   const check = async () => {
     setChecking(true)
     setError(null)
@@ -49,7 +51,7 @@ export function GrammarPanel({ text, onChange }: { text: string; onChange: (t: s
     }
   }
 
-  /** Applies a suggestion; later matches keep pointing at the right words. */
+  // Áp gợi ý; các lỗi sau vẫn trỏ đúng từ
   const apply = (m: GrammarMatch, value: string) => {
     onChange(text.slice(0, m.offset) + value + text.slice(m.offset + m.length))
     const delta = value.length - m.length

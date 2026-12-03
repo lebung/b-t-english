@@ -1,4 +1,4 @@
-// Accent colour themes unlocked by level: preview swatch, apply button, required level for locked ones.
+// Màu nhấn mở khoá theo cấp độ
 import { Check, Lock, Palette } from 'lucide-react'
 import type { GameState } from '@shared/types'
 import { Button, cx } from '@/components/ui'
@@ -6,6 +6,7 @@ import { useL, useTx } from '@/i18n'
 import { useApp } from '@/lib/store'
 import { accentThemes } from '../lib/meta'
 
+// Bảng phần thưởng màu nhấn
 export function RewardsPanel({ game }: { game: GameState }) {
   const L = useL()
   const tx = useTx()

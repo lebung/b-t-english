@@ -1,5 +1,4 @@
-// Notification schedule: toggle, time and channels (Windows / Telegram) for each coach message, Telegram
-// status and "send test" buttons.
+// Lịch thông báo của từng tin coach
 import { Bell, Monitor, Send } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -12,6 +11,7 @@ import { SCHEDULE_META, WEEKDAYS_SUN_FIRST } from '../meta'
 
 const KINDS: ScheduleKind[] = ['morningBrief', 'eveningReminder', 'dailyReport', 'weeklyReport', 'monthlyReport']
 
+// Tab lịch thông báo
 export function ScheduleTab() {
   const L = useL()
   const tx = useTx()
@@ -191,6 +191,7 @@ export function ScheduleTab() {
   )
 }
 
+// Nút bật/tắt một kênh gửi
 function ChannelChip({
   active,
   label,

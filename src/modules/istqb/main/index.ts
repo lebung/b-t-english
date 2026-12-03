@@ -1,13 +1,15 @@
-// Main-process side of the ISTQB module (CTFL v4.0.1 exam simulator): registers the IPC handlers.
+// Phía main của mode ISTQB: đăng ký các IPC handler
 import type { ModuleMain } from '../../types.main'
 import { GlossaryService } from './glossary'
 import { ISTQB_MIGRATIONS } from './migrations'
 import { IstqbService } from './service'
 import { TutorService } from './tutor'
 
+// Module main của mode ISTQB
 export const istqbMain: ModuleMain = {
   id: 'istqb',
   migrations: ISTQB_MIGRATIONS,
+  // Đăng ký IPC handler của mode ISTQB lên router
   register(router, kernel) {
     const svc = new IstqbService(kernel)
     const gloss = new GlossaryService(kernel)

@@ -1,5 +1,4 @@
-// Pure scheduling logic of the coach module: default schedules, parsing of stored JSON and the due-time
-// computation with catch-up (once, inside the same period) and double-send protection via last-sent keys.
+// Lập lịch thuần: lịch mặc định, giờ đến hạn, bù lịch và chống gửi trùng
 import { addDays, isoWeekKey, localDateKey, parseDateKey } from '@core/dates'
 import type { CoachPeriod, ScheduleConfig, ScheduleKind, ScheduleMap } from '../types'
 
@@ -11,6 +10,7 @@ export const SCHEDULE_KINDS: ScheduleKind[] = [
   'monthlyReport',
 ]
 
+// Lịch mặc định cho từng loại tin
 export function defaultSchedules(eveningTime = '20:00'): ScheduleMap {
   const both = { app: true, telegram: true }
   return {
@@ -24,7 +24,7 @@ export function defaultSchedules(eveningTime = '20:00'): ScheduleMap {
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 
-/** Merges stored (possibly partial or malformed) JSON over the defaults. */
+// Trộn JSON đã lưu (có thể thiếu/hỏng) lên mặc định
 export function parseSchedules(raw: string | null, defaults: ScheduleMap): ScheduleMap {
   let stored: Partial<Record<ScheduleKind, Partial<ScheduleConfig>>> = {}
   try {
@@ -37,6 +37,7 @@ export function parseSchedules(raw: string | null, defaults: ScheduleMap): Sched
   return out
 }
 
+// Trộn một phần cấu hình lên lịch nền, kẹp giá trị hợp lệ
 export function mergeSchedule(base: ScheduleConfig, patch: Partial<ScheduleConfig> | undefined): ScheduleConfig {
   if (!patch || typeof patch !== 'object') return base
   const next: ScheduleConfig = {
@@ -56,6 +57,7 @@ export function mergeSchedule(base: ScheduleConfig, patch: Partial<ScheduleConfi
   return next
 }
 
+// Ngày + giờ "HH:MM" thành Date
 const at = (dateKey: string, time: string): Date => {
   const d = parseDateKey(dateKey)
   const [h, m] = time.split(':').map(Number)
@@ -63,12 +65,12 @@ const at = (dateKey: string, time: string): Date => {
   return d
 }
 
-/** Reported period and its key for a schedule occurrence. */
+// Kỳ báo cáo và khoá của một lần lịch
 export function reportTarget(kind: ScheduleKind, occurrence: Date): { period: CoachPeriod; ref: string } | null {
   const day = localDateKey(occurrence)
   if (kind === 'dailyReport') return { period: 'day', ref: day }
   if (kind === 'weeklyReport') {
-    // Sent on the weekend → the week that is ending; on another weekday → the previous (complete) week.
+    // Gửi cuối tuần: tuần đang kết thúc; ngày khác: tuần trước đã trọn
     const wd = occurrence.getDay()
     return { period: 'week', ref: wd === 0 || wd === 6 ? day : addDays(day, -7) }
   }
@@ -79,23 +81,21 @@ export function reportTarget(kind: ScheduleKind, occurrence: Date): { period: Co
   return null
 }
 
+// Một lần chạy của lịch
 export interface Occurrence {
   kind: ScheduleKind
-  /** Scheduled time of the most recent occurrence ≤ now. */
   at: Date
-  /** Last-sent key: day for daily kinds, ISO week of the reported week, YYYY-MM of the reported month. */
   key: string
-  /** Latest moment the occurrence may still be caught up. */
   until: Date
 }
 
-/** Most recent occurrence of a schedule at or before `now` (null if none qualifies). */
+// Lần lịch gần nhất không muộn hơn now
 export function lastOccurrence(kind: ScheduleKind, cfg: ScheduleConfig, now: Date): Occurrence | null {
   const today = localDateKey(now)
   if (kind === 'morningBrief' || kind === 'eveningReminder' || kind === 'dailyReport') {
     const t = at(today, cfg.time)
     if (t > now) return null
-    // Catch-up only on the same day.
+    // Chỉ bù trong cùng ngày
     return { kind, at: t, key: today, until: at(addDays(today, 1), '00:00') }
   }
   if (kind === 'weeklyReport') {
@@ -106,7 +106,7 @@ export function lastOccurrence(kind: ScheduleKind, cfg: ScheduleConfig, now: Dat
       const t = at(day, cfg.time)
       if (t > now) continue
       const target = reportTarget(kind, t)
-      // Catch-up until the end of the following day.
+      // Bù đến hết ngày hôm sau
       return { kind, at: t, key: isoWeekKey(parseDateKey(target?.ref ?? day)), until: at(addDays(day, 2), '00:00') }
     }
     return null
@@ -117,22 +117,18 @@ export function lastOccurrence(kind: ScheduleKind, cfg: ScheduleConfig, now: Dat
     const t = at(localDateKey(first), cfg.time)
     if (t > now) continue
     const target = reportTarget(kind, t)
-    // Catch-up within three days of the scheduled day.
+    // Bù trong vòng ba ngày
     return { kind, at: t, key: (target?.ref ?? '').slice(0, 7), until: at(addDays(localDateKey(first), 3), '00:00') }
   }
   return null
 }
 
+// Lịch đến hạn; catchUp là bị trễ quá 5 phút
 export interface DueSchedule extends Occurrence {
-  /** True when the scheduled time was missed by more than 5 minutes (the app was off or asleep). */
   catchUp: boolean
 }
 
-/**
- * Schedules that must run now: enabled, the latest occurrence has passed, it is still inside its catch-up
- * window and it was not sent before (lastSent[kind] !== key).
- */
-/** Approximate start time of a last-sent key (YYYY-MM-DD, YYYY-Www or YYYY-MM); NaN when unparsable. */
+// Thời điểm bắt đầu gần đúng của khoá lần gửi gần nhất, NaN nếu không đọc được
 function keyTime(key: string): number {
   const week = /^(\d{4})-W(\d{2})$/.exec(key)
   if (week) return new Date(Number(week[1]), 0, 4 + (Number(week[2]) - 1) * 7).getTime()
@@ -141,14 +137,15 @@ function keyTime(key: string): number {
   return Number.NaN
 }
 
-/** True when `last` is a little ahead of `key`: the clock moved back, so `key` was already handled. */
+// Khoá cuối hơi vượt trước: đồng hồ lùi nên khoá này đã xử lý
 function sentLater(key: string, last: string | undefined): boolean {
   if (!last) return false
   const gap = keyTime(last) - keyTime(key)
-  // A key far in the future came from a wrong clock that has since been fixed: ignore it.
+  // Khoá quá xa tương lai do đồng hồ sai đã sửa: bỏ qua
   return gap > 0 && gap <= 31 * 86_400_000
 }
 
+// Các lịch phải chạy ngay (đã bật, còn trong hạn bù, chưa gửi)
 export function dueSchedules(
   now: Date,
   schedules: ScheduleMap,
@@ -166,7 +163,7 @@ export function dueSchedules(
   return out
 }
 
-/** Next scheduled time of each enabled schedule (for display). */
+// Giờ chạy kế tiếp của mỗi lịch đang bật
 export function nextRuns(now: Date, schedules: ScheduleMap): { kind: ScheduleKind; at: string }[] {
   const out: { kind: ScheduleKind; at: string }[] = []
   for (const kind of SCHEDULE_KINDS) {

@@ -1,4 +1,4 @@
-// Listening Lab library: built-in and AI-generated tracks with filters, progress and favourites.
+// Thư viện Listening Lab: track có sẵn và do AI tạo, bộ lọc, tiến độ, yêu thích
 import { motion } from 'framer-motion'
 import { CheckCircle2, Clock, Headphones, ListMusic, Search, Sparkles, Target, Wand2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -28,6 +28,7 @@ import { ACCENT_LABEL, KIND_META, MODE_LABEL, formatDuration, pct } from '../lib
 
 type StatusFilter = 'all' | 'new' | 'done' | 'favorite' | 'ai'
 
+// Trang thư viện Listening Lab
 export default function LibraryPage() {
   const L = useL()
   const tx = useTx()
@@ -216,6 +217,7 @@ export default function LibraryPage() {
   )
 }
 
+// Thẻ một track
 function TrackCard({ track: t, index, onOpen }: { track: TrackSummary; index: number; onOpen: () => void }) {
   const L = useL()
   const tx = useTx()

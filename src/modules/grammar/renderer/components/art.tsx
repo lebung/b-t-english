@@ -1,4 +1,4 @@
-// Original illustrations for Grammar Kingdom: a castle per CEFR level and star ratings for mastery.
+// Minh hoạ Grammar Kingdom: lâu đài theo cấp CEFR và sao thành thạo
 import { Star } from 'lucide-react'
 import type { Cefr } from '@shared/content'
 import { cx } from '@/components/ui'
@@ -14,7 +14,7 @@ const PALETTE: Record<Cefr, { wall: string; roof: string; glow: string }> = {
 
 const LEVEL_INDEX: Record<Cefr, number> = { A1: 0, A2: 1, B1: 2, B2: 3, C1: 4, C2: 5 }
 
-/** A small castle; more towers for higher levels, golden banners when every topic is mastered. */
+// Lâu đài nhỏ: cấp cao nhiều tháp, cờ vàng khi thạo hết
 export function CastleArt({ cefr, progress, className }: { cefr: Cefr; progress: number; className?: string }) {
   const c = PALETTE[cefr]
   const towers = 2 + Math.min(3, LEVEL_INDEX[cefr])
@@ -25,17 +25,17 @@ export function CastleArt({ cefr, progress, className }: { cefr: Cefr; progress:
   return (
     <svg viewBox="0 0 160 110" className={className} aria-hidden="true">
       <ellipse cx="80" cy="92" rx="78" ry="26" fill={c.glow} opacity={0.12 + 0.18 * progress} />
-      {/* hill */}
+      {/* Đồi */}
       <path d="M0 104 Q40 84 80 88 T160 100 L160 110 L0 110 Z" fill="#1f2a3a" />
-      {/* curtain wall */}
+      {/* Tường thành */}
       <rect x="22" y="58" width="116" height="34" fill={c.wall} />
       {Array.from({ length: 12 }, (_, i) => (
         <rect key={i} x={22 + i * 10} y="52" width="6" height="7" fill={c.wall} />
       ))}
-      {/* gate */}
+      {/* Cổng */}
       <path d="M70 92 L70 74 Q80 62 90 74 L90 92 Z" fill="#0b0d14" />
       <path d="M70 92 L70 74 Q80 62 90 74 L90 92" fill="none" stroke={c.roof} strokeOpacity="0.5" strokeWidth="1.2" />
-      {/* towers */}
+      {/* Các tháp */}
       {Array.from({ length: towers }, (_, i) => {
         const x = spacing * (i + 1)
         const tall = i === Math.floor(towers / 2)
@@ -61,8 +61,10 @@ export function CastleArt({ cefr, progress, className }: { cefr: Cefr; progress:
   )
 }
 
+// Số sao theo độ thành thạo
 export const starsFor = (mastery: number) => (mastery >= 0.95 ? 3 : mastery >= 0.8 ? 2 : mastery >= 0.5 ? 1 : 0)
 
+// Hiển thị sao thành thạo
 export function Stars({ mastery, className }: { mastery: number; className?: string }) {
   const n = starsFor(mastery)
   return (

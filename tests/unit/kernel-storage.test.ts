@@ -65,7 +65,7 @@ describe('database layer', () => {
           throw new Error('inner')
         })
       } catch {
-        /* inner rolled back */
+        /* bỏ qua */
       }
     })
     expect(db.value('SELECT COUNT(*) FROM favorites')).toBe(1)

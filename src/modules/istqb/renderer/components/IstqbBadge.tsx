@@ -1,9 +1,10 @@
-// Top bar of the ISTQB mode: readiness from the latest standard mock exams (never a pass promise).
+// Thanh trên của mode ISTQB: mức sẵn sàng từ các bài thi thử chuẩn gần nhất (không hứa đỗ)
 import { BookCheck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useApi } from '@/lib/api'
 import { CONFIDENCE, READINESS } from './common'
 
+// Huy hiệu mức sẵn sàng trên thanh trên
 export function IstqbBadge() {
   const navigate = useNavigate()
   const { data } = useApi('istqb:overview', undefined, [])

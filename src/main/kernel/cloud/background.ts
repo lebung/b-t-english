@@ -1,11 +1,11 @@
-// Background cloud work in the real app (never in tests): sync shortly after start and every 5 minutes,
-// then the daily cloud backup when enabled. Failures (offline, server down) are logged and shown as the
-// sync status' last error; the next tick simply tries again.
+// Việc nền của đám mây: đồng bộ định kỳ và sao lưu hằng ngày
 import type { Kernel } from '..'
 import { SYNC_INTERVAL_MS } from './sync'
 
+// Chạy nền: đồng bộ sau 5 giây rồi định kỳ, kèm sao lưu hằng ngày; trả về hàm dừng
 export function startCloudServices(k: Kernel, opts: { firstDelayMs?: number } = {}): () => void {
   let stopped = false
+  // Mỗi lượt: lỗi (offline, server sập) chỉ ghi log, lượt sau tự thử lại
   const tick = async () => {
     if (stopped || !k.cloud.isSignedIn()) return
     if (k.sync.settings().autoSync) {

@@ -1,5 +1,4 @@
-// A scored mock exam: pass/fail against the real pass mark, the score per topic area, and every question again with
-// the right answer and the explanation (all, or only the ones missed).
+// Kết quả một bài thi thử: đạt/trượt, điểm theo mảng và xem lại từng câu
 import { ArrowLeft, Award, Clock, FileCheck2, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -12,6 +11,7 @@ import { CertQuestionCard } from '../components/CertQuestion'
 
 const mins = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
+// Trang kết quả bài thi thử
 export default function CertResultPage() {
   const { id = '0' } = useParams()
   const L = useL()

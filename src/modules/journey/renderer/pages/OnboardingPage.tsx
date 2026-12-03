@@ -1,4 +1,4 @@
-// Onboarding wizard ('/onboarding', full screen): profile, goals, interests, schedule, optional AI, placement.
+// Chào mừng: hồ sơ, mục tiêu, sở thích, lịch học, AI, xếp trình độ
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft,
@@ -37,6 +37,7 @@ const STORAGE_KEY = 'lq.journey.onboarding'
 const STEPS = ['welcome', 'name', 'level', 'goals', 'interests', 'schedule', 'ai', 'placement'] as const
 type Step = (typeof STEPS)[number]
 
+// Các mức trình độ tự khai
 const LEVELS: { key: SelfLevel; cefr: Cefr; label: Bi; desc: Bi }[] = [
   {
     key: 'beginner',
@@ -82,6 +83,7 @@ const LEVELS: { key: SelfLevel; cefr: Cefr; label: Bi; desc: Bi }[] = [
   },
 ]
 
+// Mục đích học
 const PURPOSES: { key: string; label: Bi; emoji: string }[] = [
   { key: 'ielts', label: { en: 'IELTS exam', vi: 'Thi IELTS' }, emoji: '🎯' },
   { key: 'work', label: { en: 'Work & career', vi: 'Công việc' }, emoji: '💼' },
@@ -93,6 +95,7 @@ const PURPOSES: { key: string; label: Bi; emoji: string }[] = [
   { key: 'kids', label: { en: 'Help my children', vi: 'Dạy con' }, emoji: '👨‍👩‍👧' },
 ]
 
+// Phong cách học
 const STYLES: { key: LearningStyle; label: Bi; desc: Bi }[] = [
   { key: 'mixed', label: { en: 'Mixed', vi: 'Kết hợp' }, desc: { en: 'A bit of everything', vi: 'Mỗi thứ một chút' } },
   {
@@ -120,6 +123,7 @@ const STYLES: { key: LearningStyle; label: Bi; desc: Bi }[] = [
 const MINUTES = [10, 20, 30, 45, 60]
 const IELTS_BANDS = [4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8]
 
+// Các bước: hồ sơ, mục tiêu, sở thích, lịch, AI, xếp trình độ
 export default function OnboardingPage() {
   const L = useL()
   const tx = useTx()
@@ -177,11 +181,10 @@ export default function OnboardingPage() {
   })
 
   const openAiSettings = async () => {
-    // Persist what we have so the learner can come back after configuring a key.
     try {
       setProfile(await api('learner:updateProfile', profilePatch()))
     } catch {
-      /* the draft is also kept in session storage */
+      /* bỏ qua */
     }
     navigate('/settings/ai')
   }
@@ -207,7 +210,6 @@ export default function OnboardingPage() {
 
   return (
     <div data-testid="page-journey" className="relative flex h-full flex-col overflow-hidden">
-      {/* progress */}
       <header className="relative flex items-center justify-between px-8 pt-6">
         <div className="flex items-center gap-2.5">
           <div className="flex size-9 items-center justify-center rounded-xl bg-accent text-accent-ink">
@@ -608,6 +610,7 @@ export default function OnboardingPage() {
   )
 }
 
+// Khung chung của một bước
 function StepFrame({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
     <div>
@@ -619,6 +622,7 @@ function StepFrame({ title, subtitle, children }: { title: string; subtitle?: st
   )
 }
 
+// Thẻ lựa chọn một đáp án
 function ChoiceCard({
   selected,
   onClick,
@@ -655,6 +659,7 @@ function ChoiceCard({
   )
 }
 
+// Nhãn chọn nhiều
 function Chip({
   selected,
   onClick,

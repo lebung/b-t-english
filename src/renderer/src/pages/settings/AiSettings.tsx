@@ -1,5 +1,4 @@
-// AI provider settings. Keys are typed here once and sent to the main process, which encrypts them
-// with Windows DPAPI; the renderer only ever receives a masked hint afterwards.
+// Cài đặt nhà cung cấp AI: khóa gõ một lần, main mã hóa bằng Windows DPAPI, renderer chỉ nhận gợi ý đã che
 import { CheckCircle2, ExternalLink, KeyRound, Loader2, PlugZap, ShieldCheck, Trash2, XCircle } from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { In } from '@modules/contract'
@@ -41,6 +40,7 @@ const STYLE_LABEL: Record<string, { en: string; vi: string }> = {
   casual: { en: 'Casual chat', vi: 'Trò chuyện thoải mái' },
 }
 
+// Thẻ cấu hình một nhà cung cấp AI
 function ProviderCard({
   meta,
   config,
@@ -62,8 +62,9 @@ function ProviderCard({
   const [confirmRemove, setConfirmRemove] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Enter in the field and a click on Save can arrive before the re-render disables the button.
+  // Enter trong ô và bấm Save có thể đến trước khi re-render khóa nút
   const savingRef = useRef(false)
+  // Lưu khóa API
   const save = async () => {
     if (savingRef.current || !key.trim()) return
     savingRef.current = true
@@ -94,6 +95,7 @@ function ProviderCard({
     }
   }
 
+  // Thử kết nối nhà cung cấp
   const runTest = async () => {
     setTesting(true)
     setTest(null)
@@ -106,6 +108,7 @@ function ProviderCard({
     }
   }
 
+  // Tải danh sách model
   const loadModels = async () => {
     setLoadingModels(true)
     try {
@@ -117,6 +120,7 @@ function ProviderCard({
     }
   }
 
+  // Xóa khóa đã lưu
   const remove = async () => {
     setConfirmRemove(false)
     try {
@@ -275,6 +279,7 @@ function ProviderCard({
   )
 }
 
+// Trang cài đặt AI
 export function AiSettings() {
   const L = useL()
   const { data: config, error, loading, setData, reload } = useApi('ai:config', undefined)

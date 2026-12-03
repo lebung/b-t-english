@@ -1,4 +1,4 @@
-// Side panels and AI panels of the reader: glossary, highlights & notes, sentence explanation, retelling.
+// Các panel của trình đọc: glossary, ghi chú, giải thích câu, kể lại
 import { CheckCircle2, Circle, Pencil, RotateCcw, Send, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { GlossaryEntry } from '@shared/content'
@@ -21,7 +21,7 @@ import { api, useAction, type ApiError } from '@/lib/api'
 import type { HighlightColor, ReadingHighlight, RetellFeedback, SentenceExplanation } from '../../contract'
 import { HIGHLIGHT_CLASS, HIGHLIGHT_DOT } from './SelectionMenu'
 
-// ---------- glossary ----------
+// Bảng từ vựng của bài
 export function GlossaryPanel({ glossary, passageId }: { glossary: GlossaryEntry[]; passageId: string }) {
   const L = useL()
   return (
@@ -61,7 +61,7 @@ export function GlossaryPanel({ glossary, passageId }: { glossary: GlossaryEntry
   )
 }
 
-// ---------- highlights & notes ----------
+// Highlight và ghi chú của bài
 export function NotesPanel({
   highlights,
   onUpdate,
@@ -157,7 +157,7 @@ export function NotesPanel({
   )
 }
 
-// ---------- explain a sentence ----------
+// Giải thích câu bằng AI
 export function ExplainModal({
   open,
   onClose,
@@ -235,7 +235,7 @@ export function ExplainModal({
   )
 }
 
-// ---------- retelling ----------
+// Kể lại bài và nhận phản hồi
 export function RetellPanel({ passageId }: { passageId: string }) {
   const L = useL()
   const [text, setText] = useState('')

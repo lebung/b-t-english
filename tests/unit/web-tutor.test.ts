@@ -10,6 +10,7 @@ import {
   type ChatMessage,
 } from '../../web/src/lib/tutor'
 
+// Tin nhắn mẫu
 const msg = (role: 'user' | 'assistant', content: string): ChatMessage => ({
   role,
   content,

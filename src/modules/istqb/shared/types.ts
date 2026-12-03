@@ -1,4 +1,4 @@
-// Shared types of the ISTQB module (CTFL v4.0.1 exam simulator and assessment). Used by main and renderer.
+// Kiểu dùng chung của mode ISTQB (mô phỏng thi và đánh giá CTFL v4.0.1)
 
 export type KLevel = 1 | 2 | 3
 
@@ -44,11 +44,11 @@ export interface Syllabus {
   chapters: SyllabusChapter[]
   los: SyllabusLo[]
   blueprint: BlueprintGroup[]
-  /** LO of every question of the official sample exams (by set letter), used to classify imported sample questions. */
+  // LO của mọi câu trong đề mẫu chính thức (theo chữ cái bộ đề), để phân loại câu mẫu nhập vào
   sampleExamLos: Record<string, { number: number; lo: string }[]>
 }
 
-/** Tags for the misconception behind a wrong option. */
+// Danh sách thẻ hiểu lầm
 export const MISCONCEPTIONS = [
   'definition_confusion',
   'concept_confusion',
@@ -61,7 +61,7 @@ export const MISCONCEPTIONS = [
 ] as const
 export type Misconception = (typeof MISCONCEPTIONS)[number]
 
-/** Where a question comes from. Only 'sample-import' questions are official ISTQB questions. */
+// Nguồn câu hỏi; chỉ 'sample-import' là câu chính thức của ISTQB
 export type QuestionSource = 'bundled' | 'ai-generated' | 'image-import' | 'sample-import' | 'manual'
 export type QuestionStatus = 'approved' | 'needs_review' | 'flagged' | 'rejected'
 
@@ -76,21 +76,18 @@ export interface QuestionExplanation {
   optionsVi: Record<string, string>
   misconceptions: Record<string, Misconception>
   exampleVi: string
-  /** Set when the explanation was written by AI (e.g. "AI (gemini/gemini-2.5-flash)"); bundled ones are by B&T. */
   writtenBy?: string
 }
 
-/** One version of a question. Versions never change; an edit creates a new version. */
+// Một phiên bản câu hỏi; phiên bản không đổi, sửa tạo phiên bản mới
 export interface Question {
   id: string
   version: number
   source: QuestionSource
-  /** True only for questions imported from an official ISTQB sample exam. */
   official: boolean
-  /** Human-readable origin, e.g. "ISTQB Sample Exam A v1.7 – Q12" or "AI (gemini-2.5-flash), 2026-12-02". */
   originLabel: string
   provenance: Record<string, unknown>
-  /** Official / user-owned material: kept on this PC only (never synced). */
+  // Tài liệu chính thức hoặc của người học: chỉ lưu trên máy, không đồng bộ
   private: boolean
   syllabusVersion: string
   lo: string
@@ -117,21 +114,18 @@ export interface QualityStage {
 export interface QualityReview {
   at: string
   stages: QualityStage[]
-  /** Answer the reviewer derived without seeing the key (independent check). */
   independentAnswer: string[] | null
   conflict: boolean
   provider: string
   model: string
   promptVersion: number
-  /** Difficulty estimated by the reviewer (stage 9), with its reason. Absent in reviews before prompt v2. */
   difficulty?: { level: 'easy' | 'medium' | 'hard'; reason: string }
-  /** Who approved this version: an AI review alone is never treated as proof (§9). */
+  // Ai duyệt: một lần rà soát AI không bao giờ được coi là bằng chứng (§9)
   approvedBy?: 'ai' | 'human' | null
-  /** True once the learner confirmed the question (an append-only 'approved' event by the user). */
   humanReviewed?: boolean
 }
 
-/** Vietnamese names of the quality-review stages (AI stages and the ones the app adds itself). */
+// Tên tiếng Việt của các giai đoạn rà soát (giai đoạn AI và giai đoạn app tự thêm)
 export const QUALITY_STAGE_VI: Record<string, string> = {
   content_extraction: 'Trích xuất nội dung',
   lo_alignment: 'Khớp Learning Objective',
@@ -153,7 +147,7 @@ export const DIFFICULTY_VI = { easy: 'Dễ', medium: 'Trung bình', hard: 'Khó'
 
 export type ExamMode = 'standard' | 'adaptive' | 'diagnostic' | 'sample'
 
-/** One question of an attempt, as snapshotted when the exam started. */
+// Một câu của bài thi, chụp lại lúc bắt đầu bài
 export type Difficulty = 'easy' | 'medium' | 'hard'
 
 export interface AttemptItem {
@@ -165,26 +159,19 @@ export interface AttemptItem {
   select: number
   stem: string
   options: QuestionOption[]
-  /** The key at the time of the exam (never sent to the renderer before submission). */
+  // Đáp án lúc thi (không bao giờ gửi tới renderer trước khi nộp)
   correct: string[]
   source: QuestionSource
   official: boolean
   misconceptions: Record<string, Misconception>
-  /** Times this question had been answered in earlier submitted attempts when this one started. */
   seenBefore: number
   given: string[]
-  /** First answer the learner chose (to see changes). */
   firstGiven: string[] | null
   changes: number
   timeSec: number
   marked: boolean
-  /** Seconds into the exam when the final answer was given (time-pressure analysis). */
   answeredAtSec: number | null
-  /**
-   * Snapshot of the question's review material at the time of the exam (attempts from 1.26.0 on), so an old attempt
-   * is reviewed exactly as it was taken even if the bundled question is later edited. Older attempts fall back to the
-   * stored question version.
-   */
+  // Ảnh chụp tài liệu rà soát lúc thi (bài từ 1.26.0), để xem lại đúng như lúc làm
   difficulty?: Difficulty
   syllabusRef?: string
   originLabel?: string
@@ -196,7 +183,6 @@ export interface AttemptConfig {
   minutes: number
   passScore: number
   nonNative: boolean
-  /** Learning Objectives a diagnostic/adaptive exam targets. */
   focusLos: string[]
   title: string
 }
@@ -220,7 +206,7 @@ export interface AttemptRecord {
   items: AttemptItem[]
 }
 
-/** What the renderer gets while an exam runs: no keys, no misconceptions. */
+// Phần renderer nhận khi đang thi: không đáp án, không hiểu lầm
 export interface ExamQuestionView {
   index: number
   stem: string
@@ -246,19 +232,16 @@ export interface ExamView {
   questions: ExamQuestionView[]
 }
 
-/** One ISTQB Glossary term (English definition unchanged, CC BY 4.0) with B&T's Vietnamese explanation. */
+// Một thuật ngữ ISTQB Glossary (định nghĩa Anh giữ nguyên, CC BY 4.0) kèm giải thích của B&T
 export interface GlossaryEntry {
   slug: string
   name: string
   abbreviation: string
   definition: string
-  /** Version of this term in the ISTQB Glossary. */
   version: number
-  /** CTFL v4.0.1 chapters that list it as a keyword. */
   chapters: number[]
   synonyms: string[]
   seeAlso: string[]
-  /** Sources the ISTQB Glossary cites, e.g. "After ISO 24765". */
   references: string[]
   termVi: string
   explainVi: string
@@ -276,15 +259,13 @@ export interface GlossaryFile {
   terms: GlossaryEntry[]
 }
 
-/** Vietnamese study lesson for one Learning Objective. */
 export interface LessonEntry {
   titleVi: string
   summaryVi: string
-  /** Markdown. */
   bodyVi: string
   trapsVi: string[]
   confuseVi: { a: string; b: string; noteVi: string }[]
   syllabusRef: string
-  /** ayazhamiya = adapted from github.com/ayazhamiya/istqb-ctfl-practice-exam (MIT); bt = written by B&T. */
+  // ayazhamiya: chuyển thể từ github.com/ayazhamiya/istqb-ctfl-practice-exam (MIT); bt: do B&T viết
   origin: 'ayazhamiya' | 'ayazhamiya+bt' | 'bt'
 }

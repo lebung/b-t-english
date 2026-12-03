@@ -10,7 +10,7 @@ import type {
 } from '../../../src/modules/writing/contract'
 import { makeApp } from '../../helpers/kernel'
 
-/** Makes writing the weakest skill so today's daily quests deterministically include the writing quest. */
+// Cho viết là kỹ năng yếu nhất để nhiệm vụ ngày chắc chắn có nhiệm vụ viết
 async function writingApp(opts: { mockAi?: boolean } = {}) {
   const app = await makeApp(opts)
   for (const skill of SKILLS)
@@ -55,12 +55,10 @@ describe('writing module', () => {
     expect(fb?.correctedText).toContain('She likes')
     expect(view.score).toBeGreaterThan(0)
     expect(view.score).toBeLessThanOrEqual(10)
-    // Word diff and clickable error marks
     expect(view.diff?.some((d) => d.type === 'delete' && d.text.trim() === 'i')).toBe(true)
     expect(view.diff?.some((d) => d.type === 'insert' && d.text.trim() === 'I')).toBe(true)
     expect(view.marked?.filter((m) => m.errorIndex !== null)).toHaveLength(2)
     expect(view.checklist.find((c) => c.id === 'pronoun-i')?.status).toBe('fail')
-    // Rewards and progress
     expect(res.reward.xpGained).toBeGreaterThan(0)
     expect(res.skill.score).toBeGreaterThan(10)
     const quests = await call<{ daily: Quest[] }>('progress:quests')
@@ -68,10 +66,8 @@ describe('writing module', () => {
     const stats = await call<StatsOverview>('progress:stats')
     expect(stats.totals.writing).toBe(1)
     expect(stats.writingScores[0]?.score).toBeCloseTo(view.score as number)
-    // Mistake memory
     const mistakes = await call<LearnerMistake[]>('learner:mistakes')
     expect(mistakes.map((m) => m.pattern)).toEqual(expect.arrayContaining(['subject-verb agreement', 'capital I']))
-    // Persisted and listed
     const again = await call<WritingSubmissionView>('writing:get', { id: view.submission.id })
     expect(again.submission.feedback).toEqual(fb)
     const history = await call<WritingHistoryItem[]>('writing:history')

@@ -1,5 +1,4 @@
-// Learning widgets shared by modules: TTS buttons, click-a-word lookup, saving words to the Vocab Hub,
-// recording, quizzes and the "AI estimate" label.
+// Widget học dùng chung: nút TTS, tra từ khi bấm, lưu từ, ghi âm, quiz, nhãn AI ước lượng
 import { AnimatePresence, motion } from 'framer-motion'
 import { BookmarkPlus, Check, Heart, Loader2, Mic, Sparkles, Square, Volume2, X } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -12,7 +11,7 @@ import { speak, stopSpeaking, useRecorder, type Accent, type Recording } from '.
 import { useApp } from '../../lib/store'
 import { Badge, Button, cx, IconButton, Spinner } from '../ui'
 
-// ---------- speech ----------
+// Nút đọc văn bản bằng TTS
 export function SpeakButton({
   text,
   accent,
@@ -30,6 +29,7 @@ export function SpeakButton({
 }) {
   const L = useL()
   const [playing, setPlaying] = useState(false)
+  // Bấm để đọc hoặc dừng
   const onClick = async (e: React.MouseEvent) => {
     e.stopPropagation()
     if (playing) {
@@ -59,6 +59,7 @@ export function SpeakButton({
   )
 }
 
+// Nhãn cho biết nội dung là ước lượng của AI
 export function AiBadge({ estimated = true }: { estimated?: boolean }) {
   const L = useL()
   return (
@@ -69,7 +70,6 @@ export function AiBadge({ estimated = true }: { estimated?: boolean }) {
   )
 }
 
-// ---------- vocabulary ----------
 export interface WordSeed {
   word: string
   ipa?: string
@@ -82,6 +82,7 @@ export interface WordSeed {
   cefr?: DictionaryResult['entry']['cefr']
 }
 
+// Nút lưu từ vào sổ từ
 export function SaveWordButton({
   seed,
   sourceModule,
@@ -97,6 +98,7 @@ export function SaveWordButton({
   const toast = useApp((s) => s.toast)
   const refreshGame = useApp((s) => s.refreshGame)
   const [state, setState] = useState<'idle' | 'saving' | 'saved'>('idle')
+  // Lưu từ kèm nghĩa và ví dụ
   const save = async (e: React.MouseEvent) => {
     e.stopPropagation()
     setState('saving')
@@ -153,7 +155,7 @@ export function SaveWordButton({
   )
 }
 
-/** Popover with dictionary lookup for a clicked word (offline first, AI on demand). */
+// Popover tra từ khi bấm (offline trước, AI theo yêu cầu)
 export function WordPopover({
   word,
   context,
@@ -177,6 +179,7 @@ export function WordPopover({
   const [error, setError] = useState<string | null>(null)
   const local = glossary?.find((g) => g.word.toLowerCase() === word.toLowerCase())
 
+  // Tra từ khi popover mở
   useEffect(() => {
     let alive = true
     setResult(undefined)
@@ -189,6 +192,7 @@ export function WordPopover({
     }
   }, [word, context, local])
 
+  // Xin AI giải thích từ
   const askAi = async () => {
     setAiLoading(true)
     setError(null)
@@ -273,10 +277,7 @@ export function WordPopover({
 
 const TOKEN_RE = /([A-Za-z][A-Za-z'’-]*)/g
 
-/**
- * Renders English text where every word is clickable for a dictionary popover.
- * `highlight` marks glossary words; `savedWords` underlines words already in the word bank.
- */
+// Hiện văn bản tiếng Anh mà từng từ bấm được để tra từ điển
 export function InteractiveText({
   text,
   sourceModule,
@@ -298,12 +299,14 @@ export function InteractiveText({
   const glossarySet = useMemo(() => new Set((glossary ?? []).map((g) => g.word.toLowerCase())), [glossary])
   const parts = useMemo(() => text.split(TOKEN_RE), [text])
   const wrapRef = useRef<HTMLSpanElement>(null)
+  // Bấm ra ngoài thì đóng popover
   useEffect(() => {
     if (!open) return
     const close = (e: MouseEvent) => !wrapRef.current?.contains(e.target as Node) && setOpen(null)
     window.addEventListener('mousedown', close)
     return () => window.removeEventListener('mousedown', close)
   }, [open])
+  // Lấy câu chứa từ được bấm
   const sentenceOf = (idx: number) => {
     const before = parts.slice(0, idx).join('')
     const after = parts.slice(idx).join('')
@@ -354,7 +357,7 @@ export function InteractiveText({
   )
 }
 
-// ---------- favorites ----------
+// Nút yêu thích dùng chung
 export function FavoriteButton({ kind, refId, title }: { kind: string; refId: string; title: string }) {
   const L = useL()
   const [fav, setFav] = useState(false)
@@ -374,7 +377,7 @@ export function FavoriteButton({ kind, refId, title }: { kind: string; refId: st
   )
 }
 
-// ---------- recording ----------
+// Nút ghi âm
 export function RecordButton({
   onRecorded,
   maxSeconds = 120,
@@ -434,7 +437,7 @@ export function RecordButton({
   )
 }
 
-// ---------- quiz ----------
+// Một câu hỏi trắc nghiệm
 export function QuizQuestion({
   q,
   index,
@@ -445,11 +448,11 @@ export function QuizQuestion({
 }: {
   q: Question
   index?: number
-  /** `choice` is always the option's index in `q.options`, whatever order it was shown in. */
+  /** `choice` luôn là chỉ số trong q.options dù hiển thị thứ tự nào */
   onAnswer: (choice: number, correct: boolean) => void
   answered?: number | null
   showVietnameseHint?: ReactNode
-  /** Show the options in a random order (fixed for this mount). Order-sensitive sets such as True/False/Not Given keep their order. */
+  /** Xáo đáp án; bộ có thứ tự (True/False/Not Given) giữ nguyên */
   shuffle?: boolean
 }) {
   const L = useL()

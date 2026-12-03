@@ -1,49 +1,40 @@
-// Which local tables are synchronised through Supabase `sync_rows`, and how each row gets a stable key.
-// This is a CONTRACT shared with the server bot (supabase/functions) and the PWA (web/): see
-// docs/ONLINE_PLAN.md → "Hợp đồng dữ liệu đồng bộ". Change it only together with those readers.
-//
-// - tbl      = the local SQLite table name
-// - data     = the full local row (local column names) + the extra reference fields listed in `refs`
-// - row_key  = 'device' tables: `<deviceId>:<local id>` (rows from the bot/PWA use their own prefix, e.g. `web:<uuid>`)
-//              'natural' tables: the natural key below; 'singleton' tables: the literal 'singleton'
-//
-// Never listed (never leave the machine): app_settings, ai_settings, telegram_messages, keys (keys.bin),
-// generated_content (cache), coach_notifications (per-device delivery log), tutor_message_meta and
-// tutor_conversation_state (per-device AI memory). daily_stats, achievements and quests are derived and
-// recomputed locally after every pull.
+// Bảng nào được đồng bộ và khoá hàng; hợp đồng chung với bot server và PWA
+// Đổi định dạng chỉ cùng lúc với bot server (supabase/functions) và PWA (web/), xem docs/ONLINE_PLAN.md
 
+// Loại khoá: device = <deviceId>:<id cục bộ>; natural = khoá tự nhiên; singleton = 'singleton'
 export type SyncKind = 'device' | 'natural' | 'singleton'
 
 export interface SyncRef {
-  /** Local foreign-key column, e.g. review_logs.vocab_id. */
+  /** Cột khoá ngoại cục bộ, ví dụ review_logs.vocab_id. */
   col: string
-  /** Referenced table (must be synced and come earlier in SYNC_TABLES). */
+  /** Bảng được tham chiếu (phải được đồng bộ và đứng trước trong SYNC_TABLES). */
   table: string
-  /** Extra field added to `data` carrying the referenced row's sync key, e.g. `word_key`. */
+  /** Trường thêm vào `data` mang khoá đồng bộ của dòng được tham chiếu, ví dụ word_key. */
   field: string
-  /** Rows whose reference cannot be resolved are skipped when the column is NOT NULL. */
+  /** Cột NOT NULL mà không phân giải được tham chiếu thì bỏ qua dòng. */
   required: boolean
 }
 
 export interface SyncTableSpec {
   tbl: string
   kind: SyncKind
-  /** Local primary-key column. */
+  /** Cột khoá chính cục bộ. */
   pk: string
-  /** INTEGER PRIMARY KEY AUTOINCREMENT: the local id is never copied to another device. */
+  /** INTEGER PRIMARY KEY AUTOINCREMENT: id cục bộ không bao giờ sao sang máy khác. */
   autoId: boolean
-  /** Natural key as an SQL expression over the row alias `$` (natural/singleton tables). */
+  /** Khoá tự nhiên dạng biểu thức SQL trên alias `$` (bảng natural/singleton). */
   key?: string
-  /** Optional faster lookup returning `pk` for a key (one `?` parameter). */
+  /** Truy vấn tìm nhanh `pk` theo khoá (một tham số `?`). */
   findSql?: string
   refs?: SyncRef[]
-  /** Timestamp (SQL over `$`) used as client_updated_at for the first full upload. */
+  /** Mốc thời gian (SQL trên `$`) làm client_updated_at cho lần tải lên đầy đủ đầu tiên. */
   ts?: string
 }
 
+// Mốc rất cũ cho dòng placeholder, để dữ liệu thật từ máy khác luôn thắng
 const EPOCH = "'1970-01-01T00:00:00.000Z'"
 
-/** Ordered so that referenced tables are applied before the tables that point at them. */
+// Danh sách có thứ tự: bảng được tham chiếu đứng trước bảng trỏ tới nó
 export const SYNC_TABLES: SyncTableSpec[] = [
   {
     tbl: 'user_profile',
@@ -51,7 +42,7 @@ export const SYNC_TABLES: SyncTableSpec[] = [
     pk: 'id',
     autoId: false,
     key: "'singleton'",
-    // A fresh install (onboarding not done) must never overwrite the real profile from another device.
+    // Máy mới cài (chưa onboarding) không được đè hồ sơ thật từ máy khác
     ts: `CASE WHEN $.onboarding_completed_at IS NULL THEN ${EPOCH} ELSE $.updated_at END`,
   },
   { tbl: 'skill_levels', kind: 'natural', pk: 'skill', autoId: false, key: '$.skill' },
@@ -126,7 +117,7 @@ export const SYNC_TABLES: SyncTableSpec[] = [
   { tbl: 'learner_mistakes', kind: 'natural', pk: 'id', autoId: true, key: '$.pattern_key' },
   { tbl: 'favorites', kind: 'natural', pk: 'id', autoId: true, key: "$.kind || ':' || $.ref" },
   { tbl: 'bookmarks', kind: 'device', pk: 'id', autoId: true },
-  // Coach module tables (created by the module migration, so their triggers are installed at runtime).
+  // Bảng của module Coach (tạo bởi migration module nên trigger cài lúc chạy)
   { tbl: 'coach_sessions', kind: 'device', pk: 'id', autoId: false },
   { tbl: 'coach_views', kind: 'device', pk: 'id', autoId: false },
   {
@@ -140,9 +131,10 @@ export const SYNC_TABLES: SyncTableSpec[] = [
   { tbl: 'coach_qa', kind: 'device', pk: 'id', autoId: true },
 ]
 
+// Tra cứu spec theo tên bảng
 export const SYNC_TABLE_MAP = new Map(SYNC_TABLES.map((s) => [s.tbl, s]))
 
-/** Tables that are never synchronised – asserted by tests. */
+// Bảng không bao giờ rời máy (có test kiểm tra); bảng dẫn xuất được tính lại sau pull
 export const NEVER_SYNCED = [
   'app_settings',
   'ai_settings',
@@ -159,14 +151,11 @@ export const NEVER_SYNCED = [
   'sync_state',
 ]
 
+// Thay `$.` bằng alias bảng trong biểu thức khoá
 export const keySql = (spec: SyncTableSpec, alias: string): string | null =>
   spec.key ? spec.key.replace(/\$\./g, `${alias}.`) : null
 
-/**
- * AFTER INSERT/UPDATE/DELETE triggers that record changed rows in sync_outbox. They only fire while
- * sync is active (signed in once) and not while pulled rows are being applied ('suppress').
- * Frozen: the v5 migration uses this for the kernel tables – change it only with a new migration.
- */
+// Trigger ghi dòng đổi vào outbox khi sync active và không đang suppress (đã đóng băng, đổi thì thêm migration)
 export function syncTriggerSql(tbl: string, pk: string, key: string | null): string {
   const k = (alias: string) => (key ? key.replace(/\$\./g, `${alias}.`) : 'NULL')
   const when =

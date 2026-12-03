@@ -1,5 +1,4 @@
-// A Pronunciation Path lesson: theory (sanitised text) or a word drill (listen → record → AI phoneme
-// estimate aligned with the target IPA, or self-assessment offline). Completion is stored per lesson.
+// Một bài của lộ trình phát âm: lý thuyết hoặc luyện từ; lưu hoàn thành theo bài
 import { motion } from 'framer-motion'
 import {
   ArrowLeft,
@@ -48,6 +47,7 @@ const TYPE_META = {
   exam: { icon: GraduationCap, en: 'Exam', vi: 'Kiểm tra' },
 }
 
+// Nạp bài rồi hiện lý thuyết hoặc luyện từ
 export default function PronLessonPage() {
   const L = useL()
   const navigate = useNavigate()
@@ -81,6 +81,7 @@ export default function PronLessonPage() {
   )
 }
 
+// Chọn kiểu bài: lý thuyết hay luyện từ
 function Lesson({ view, aiReady, onDone }: { view: PronLessonView; aiReady: boolean; onDone: () => void }) {
   const L = useL()
   const navigate = useNavigate()
@@ -148,10 +149,12 @@ function Lesson({ view, aiReady, onDone }: { view: PronLessonView; aiReady: bool
   )
 }
 
+// Bài lý thuyết: đọc xong thì đánh dấu hoàn thành
 function TheoryLesson({ view, onDone }: { view: PronLessonView; onDone: () => void }) {
   const L = useL()
   const navigate = useNavigate()
   const started = useRef(Date.now())
+  // Gửi kết quả hoàn thành bài lên server
   const complete = useAction(async () => {
     const res = await api('speaking:pronComplete', {
       lessonId: view.lesson.id,
@@ -240,6 +243,7 @@ interface WordResult {
   estimate?: PronEstimateResult
 }
 
+// Bài luyện từ: nghe, ghi âm, AI ước lượng hoặc tự đánh giá
 function WordDrill({
   view: lessonView,
   aiReady,
@@ -249,7 +253,7 @@ function WordDrill({
   aiReady: boolean
   onDone: () => void
 }) {
-  // Words come in a new random order on every attempt; results are submitted by word, not position.
+  // Mỗi lượt từ xáo ngẫu nhiên; kết quả gửi theo từ, không theo vị trí
   const [view] = useState(() => ({ ...lessonView, words: shuffled(lessonView.words) }))
   const L = useL()
   const navigate = useNavigate()
@@ -269,6 +273,7 @@ function WordDrill({
 
   if (view.words.length === 0) return <EmptyState title={L('No words in this lesson', 'Bài này chưa có từ')} />
 
+  // Nhận bản ghi và xin AI ước lượng âm vị
   const onRecorded = async (rec: Recording) => {
     if (!word) return
     speakingSec.current += rec.analysis.speakingSec
@@ -300,6 +305,7 @@ function WordDrill({
   const scored = Object.values(results)
   const avg = scored.length ? scored.reduce((s, r) => s + r.score, 0) / view.words.length : 0
 
+  // Lưu kết quả cả bài
   const save = async () => {
     setSaving(true)
     setError(null)
@@ -325,6 +331,7 @@ function WordDrill({
     }
   }
 
+  // Làm lại với thứ tự từ mới
   const restart = () => {
     setIdx(0)
     setResults({})

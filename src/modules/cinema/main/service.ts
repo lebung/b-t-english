@@ -1,5 +1,4 @@
-// Cinema Mode business logic: story library (bundled + AI-generated), progress persistence, scene rewards
-// and AI story generation. Free of Electron imports so it runs under Vitest.
+// Logic nghiệp vụ Cinema: thư viện truyện, tiến độ, thưởng cảnh, tạo truyện AI
 import { CinemaStorySchema, type CinemaStory, type Scene } from '@shared/content'
 import type { Reward, StoryProgress, StorySummaryView } from '@shared/types'
 import type { Kernel } from '../../../main/kernel'
@@ -36,6 +35,7 @@ interface StoryRow {
 export const ENDING_SCORE: Record<EndingType, number> = { good: 1, neutral: 0.6, bad: 0.3 }
 const ENDING_SKILL: Record<EndingType, number> = { good: 2, neutral: 1.5, bad: 1 }
 
+// Đọc JSON, lỗi thì trả null
 const parseJson = <T>(s: string, fallback: T): T => {
   try {
     return JSON.parse(s) as T
@@ -44,6 +44,7 @@ const parseJson = <T>(s: string, fallback: T): T => {
   }
 }
 
+// Dòng DB → tiến độ truyện
 const toProgress = (r: ProgressRow): StoryProgress => ({
   storyId: r.story_id,
   currentSceneId: r.current_scene_id,
@@ -55,6 +56,7 @@ const toProgress = (r: ProgressRow): StoryProgress => ({
   endingType: r.ending_type,
 })
 
+// Tiêu đề → id
 export const slugify = (s: string) =>
   s
     .toLowerCase()
@@ -66,10 +68,11 @@ export const slugify = (s: string) =>
     .slice(0, 40)
     .replace(/-+$/g, '')
 
+// Dịch vụ cinema: thư viện, tiến độ, thưởng cảnh, tạo truyện
 export class CinemaService {
   constructor(private readonly kernel: Kernel) {}
 
-  // ---------- stories ----------
+  // Truyện do AI tạo đã lưu
   private aiStories(): { story: CinemaStory; createdAt: string }[] {
     const rows = this.kernel.db.all<StoryRow>(
       "SELECT id, data, created_at FROM stories WHERE source = 'ai' ORDER BY created_at DESC",
@@ -83,6 +86,7 @@ export class CinemaService {
     return out
   }
 
+  // Tìm truyện theo id
   private find(id: string): { story: CinemaStory; source: 'builtin' | 'ai' } | null {
     const builtin = this.kernel.content.stories().find((s) => s.id === id)
     if (builtin) return { story: builtin, source: 'builtin' }
@@ -96,6 +100,7 @@ export class CinemaService {
     return found
   }
 
+  // Tóm tắt truyện cho thư viện
   private summary(story: CinemaStory, source: 'builtin' | 'ai', progress: StoryProgress | null): StorySummaryView {
     return {
       id: story.id,
@@ -110,6 +115,7 @@ export class CinemaService {
     }
   }
 
+  // Danh sách truyện kèm tiến độ
   list(): CinemaLibrary {
     const progress = new Map(
       this.kernel.db.all<ProgressRow>('SELECT * FROM story_progress').map((r) => [r.story_id, toProgress(r)]),
@@ -138,16 +144,16 @@ export class CinemaService {
     return { story, source, progress: this.progress(id) }
   }
 
-  // ---------- progress ----------
   progress(id: string): StoryProgress | null {
     const row = this.kernel.db.get<ProgressRow>('SELECT * FROM story_progress WHERE story_id = ?', [id])
     return row ? toProgress(row) : null
   }
 
+  // Tạo hoặc tiếp tục tiến độ truyện
   start(id: string, restart = false): StoryProgress {
     const { story } = this.storyOrThrow(id)
     const existing = this.progress(id)
-    // Resume unless asked to restart (or the saved scene no longer exists, e.g. content was updated).
+    // tiếp tục trừ khi yêu cầu chơi lại (hoặc cảnh đã lưu không còn)
     if (existing && !restart && sceneById(story, existing.currentSceneId)) return existing
     const now = this.kernel.now().toISOString()
     this.kernel.db.run(
@@ -160,6 +166,7 @@ export class CinemaService {
     return this.progress(id) as StoryProgress
   }
 
+  // Rời cảnh: chấm quiz, áp lựa chọn, thưởng, chuyển cảnh hoặc kết thúc
   advance(input: { id: string; sceneId: string; optionIndex?: number | null; quizAnswers: number[] }): AdvanceResult {
     const { story } = this.storyOrThrow(input.id)
     const progress = this.progress(input.id) ?? this.start(input.id)
@@ -169,12 +176,12 @@ export class CinemaService {
       throw new UserError('scene_mismatch', 'Tiến độ phim đã thay đổi. Hãy tải lại trang để tiếp tục.')
     const scene = sceneById(story, input.sceneId) as Scene
 
-    // Quiz (graded here, never trusted from the renderer).
+    // quiz chấm ở đây, không tin dữ liệu từ renderer
     const questions = scene.quiz ?? []
     const correct = questions.filter((q, i) => input.quizAnswers[i] === q.answerIndex).length
     const total = questions.length
 
-    // Exit: choice, linear continuation or ending.
+    // lối ra: lựa chọn, đi tiếp tuyến tính hoặc kết thúc
     let next: string | null = null
     let choice: AdvanceResult['choice'] = null
     const choices = [...progress.choices]
@@ -248,7 +255,7 @@ export class CinemaService {
     }
   }
 
-  // ---------- AI stories ----------
+  // Tạo truyện mới bằng AI, kiểm tra cấu trúc trước khi lưu
   async generate(input: StoryInput): Promise<GeneratedStoryResult> {
     const res = await this.kernel.ai.run(storyPrompt, input, { level: input.cefr })
     const stamp = this.kernel.now().getTime().toString(36)
@@ -269,6 +276,7 @@ export class CinemaService {
     return { summary: this.summary(story, 'ai', null), provider: res.provider }
   }
 
+  // Xóa truyện do AI tạo
   deleteStory(id: string): null {
     const found = this.find(id)
     if (!found) throw new UserError('not_found', 'Không tìm thấy bộ phim này.')

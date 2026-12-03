@@ -1,7 +1,8 @@
-// AI prompts for the listening module: generating a new, original listening track.
+// Prompt AI của listening: tạo track nghe mới
 import { ListeningTrackSchema, type Cefr, type ListeningTrack } from '@shared/content'
 import { JSON_ONLY, jsonPrompt, leaksAnswer } from '../../../main/kernel/ai/prompt'
 
+// Đầu vào prompt tạo track
 export interface GenerateTrackInput {
   id: string
   cefr: Cefr
@@ -25,10 +26,7 @@ const ACCENT_NOTE: Record<ListeningTrack['accent'], string> = {
   'en-AU': 'Australian English (UK spelling, light Australian vocabulary such as "arvo" only if explained by context)',
 }
 
-/**
- * Quality checks that zod cannot express. Returns a description of the first problem or null.
- * Exported for unit tests.
- */
+// Kiểm tra chất lượng mà zod không diễn đạt được; trả mô tả lỗi đầu tiên hoặc null
 export function checkGeneratedTrack(track: ListeningTrack): string | null {
   const speakerIds = new Set(track.speakers.map((s) => s.id))
   const unknown = track.lines.find((l) => !speakerIds.has(l.speaker))
@@ -40,7 +38,7 @@ export function checkGeneratedTrack(track: ListeningTrack): string | null {
     const answer = q.options[q.answerIndex] ?? ''
     if (new Set(q.options.map((o) => o.trim().toLowerCase())).size !== q.options.length)
       return `Question "${q.id}" has duplicate options.`
-    // True/False/Not given options are generic words – only check real answer texts for leaks.
+    // Lựa chọn True/False/Not given là từ chung, chỉ kiểm tra rò đáp án ở đáp án thật
     if (q.type === 'mcq' && answer.trim().length >= 3 && leaksAnswer(q.prompt, answer))
       return `Question "${q.id}" reveals its answer ("${answer}") in the question text.`
     if (
@@ -86,7 +84,7 @@ export const generateTrackPrompt = jsonPrompt<GenerateTrackInput, ListeningTrack
   mock: (input) => mockTrack(input),
 })
 
-/** Deterministic, schema-valid track used for E2E runs and tests. */
+// Track cố định hợp lệ schema cho E2E và test
 export function mockTrack(input: GenerateTrackInput): ListeningTrack {
   const topic = input.topic.trim()
   return {

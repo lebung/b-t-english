@@ -1,8 +1,9 @@
-// Global search across bundled content, the word bank and app pages (Ctrl+K palette).
+// Tìm kiếm toàn cục (Ctrl+K): nội dung, kho từ và các trang
 import type { SearchResult } from '@shared/types'
 import type { AppDatabase } from '../../db/database'
 import type { ContentRegistry } from '../content/registry'
 
+// Các trang trong app tìm được bằng Ctrl+K
 export const PAGES: { id: string; title: string; titleVi: string; route: string; keywords: string }[] = [
   { id: 'dashboard', title: 'Dashboard', titleVi: 'Trang chủ', route: '/', keywords: 'home today plan' },
   {
@@ -81,23 +82,27 @@ export const PAGES: { id: string; title: string; titleVi: string; route: string;
   },
 ]
 
-/** Lower-cases and strips Vietnamese diacritics so "hai dang" matches "hải đăng". */
+// Hạ chữ thường và bỏ dấu tiếng Việt để "hai dang" khớp "hải đăng"
 export const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd')
 
+// Dịch vụ tìm kiếm toàn cục trên nội dung, kho từ và các trang
 export class SearchService {
   constructor(
     private readonly db: AppDatabase,
     private readonly content: ContentRegistry,
   ) {}
 
+  // Tìm trong trang, nội dung đi kèm, phim AI, từ vựng và từ điển; cắt theo limit
   search(query: string, limit = 30): SearchResult[] {
     const q = norm(query.trim())
     if (q.length < 1) return []
     const hit = (...fields: string[]) => fields.some((f) => norm(f).includes(q))
     const out: SearchResult[] = []
+    // Trang trong app
     for (const p of PAGES)
       if (hit(p.title, p.titleVi, p.keywords))
         out.push({ kind: 'page', id: p.id, title: p.title, subtitle: p.titleVi, route: p.route })
+    // Bài đọc
     for (const r of this.content.reading())
       if (hit(r.title, r.topicTags.join(' '), r.summaryVi))
         out.push({
@@ -107,6 +112,7 @@ export class SearchService {
           subtitle: `Reading · ${r.cefr}`,
           route: `/reading/${r.id}`,
         })
+    // Bài nghe
     for (const t of this.content.listening())
       if (hit(t.title, t.topic))
         out.push({
@@ -116,10 +122,11 @@ export class SearchService {
           subtitle: `Listening · ${t.cefr}`,
           route: `/listening/${t.id}`,
         })
+    // Phim tương tác đi kèm
     for (const s of this.content.stories())
       if (hit(s.title, s.synopsisEn, s.synopsisVi, s.genre))
         out.push({ kind: 'story', id: s.id, title: s.title, subtitle: `Cinema · ${s.cefr}`, route: `/cinema/${s.id}` })
-    // AI-generated films live in the database rather than the bundled content.
+    // Phim do AI sinh nằm trong DB, không nằm trong nội dung đi kèm
     for (const s of this.db.all<{ id: string; title: string; genre: string; cefr: string }>(
       "SELECT id, title, genre, cefr FROM stories WHERE source = 'ai'",
     ))
@@ -131,6 +138,7 @@ export class SearchService {
           subtitle: `Cinema · AI · ${s.cefr}`,
           route: `/cinema/${s.id}`,
         })
+    // Ngữ pháp
     for (const g of this.content.grammar())
       if (hit(g.title, g.summaryEn, g.patterns.join(' ')))
         out.push({
@@ -140,6 +148,7 @@ export class SearchService {
           subtitle: `Grammar · ${g.cefr}`,
           route: `/grammar/${g.id}`,
         })
+    // Đề viết
     for (const w of this.content.writingPrompts())
       if (hit(w.title, w.instructions))
         out.push({
@@ -149,6 +158,7 @@ export class SearchService {
           subtitle: `Writing · ${w.cefr}`,
           route: `/writing?prompt=${w.id}`,
         })
+    // Đề nói
     for (const s of this.content.speakingPrompts())
       if (hit(s.title, s.kind))
         out.push({
@@ -158,7 +168,7 @@ export class SearchService {
           subtitle: `Speaking · ${s.cefr}`,
           route: `/speaking?prompt=${s.id}`,
         })
-    // Diacritic-insensitive match ("hai dang" finds "hải đăng"), so filter in JS rather than with LIKE.
+    // Khớp không phân biệt dấu nên lọc bằng JS thay vì LIKE; tối đa 10 từ vựng
     let vocabHits = 0
     for (const v of this.db.all<{ id: number; word: string; meaning_vi: string }>(
       'SELECT id, word, meaning_vi FROM vocabulary',
@@ -174,6 +184,7 @@ export class SearchService {
         route: `/vocabulary?word=${v.id}`,
       })
     }
+    // Từ điển offline: khớp đầu từ, hoặc nghĩa Việt khi truy vấn từ 3 ký tự
     for (const d of this.content.dictionary())
       if (norm(d.word).startsWith(q) || (q.length >= 3 && norm(d.meaningVi).includes(q)))
         out.push({

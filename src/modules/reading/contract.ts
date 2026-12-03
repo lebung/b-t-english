@@ -1,10 +1,9 @@
-// IPC contract for the reading module. Channel names must start with 'reading:'.
+// Hợp đồng IPC của module đọc: tên kênh bắt đầu bằng "reading:"
 import { z } from 'zod'
 import { CefrSchema, ReadingCategorySchema, type Cefr, type Question, type ReadingPassage } from '@shared/content'
 import { channel, clampedNumber, NoInput, type ChannelDef } from '@shared/ipc'
 import type { Reward, SkillLevel } from '@shared/types'
 
-// ---------- output types (shared by main and renderer) ----------
 export type PassageSource = 'builtin' | 'ai'
 
 export interface PassageSummary {
@@ -15,11 +14,11 @@ export interface PassageSummary {
   topicTags: string[]
   summaryVi: string
   words: number
-  /** Estimated reading minutes at a comfortable learner speed. */
+  /** Số phút đọc ước tính ở tốc độ thoải mái. */
   minutes: number
   source: PassageSource
   readCount: number
-  /** Best quiz accuracy 0..1 or null when never completed. */
+  /** Độ chính xác quiz tốt nhất 0..1, null nếu chưa làm. */
   bestScore: number | null
   bestWpm: number | null
   lastReadAt: string | null
@@ -29,7 +28,7 @@ export interface PassageSummary {
 export interface ReadingLibrary {
   passages: PassageSummary[]
   readingLevel: Cefr
-  /** Ids of passages recommended for the learner's reading level (unread first). */
+  /** Id bài hợp trình độ đọc, bài chưa đọc xếp trước. */
   recommended: string[]
   stats: { completed: number; averageWpm: number | null; averageScore: number | null }
 }
@@ -83,8 +82,9 @@ export interface SentenceExplanation {
 }
 
 export interface RetellFeedback {
-  score: number // 0..10
-  coverage: number // 0..1 share of main points mentioned
+  score: number
+  /** Tỉ lệ ý chính đã nhắc tới, 0..1. */
+  coverage: number
   mainPoints: { point: string; covered: boolean }[]
   strengths: string[]
   inaccuracies: string[]
@@ -93,9 +93,7 @@ export interface RetellFeedback {
   encouragementVi: string
 }
 
-// ---------- the learner's own books (imported EPUB / .txt) ----------
-
-/** A daily reading goal: minutes of reading (counted chapters) or chapters finished. */
+// Mục tiêu đọc hằng ngày: số phút hoặc số chương
 export interface BookGoal {
   kind: 'minutes' | 'chapters'
   value: number
@@ -104,38 +102,32 @@ export interface BookGoal {
 export const BOOK_GOAL_DEFAULT: BookGoal = { kind: 'minutes', value: 15 }
 export const BOOK_GOAL_MAX = { minutes: 240, chapters: 20 } as const
 
-/** One local day of reading: counted chapters finished that day. */
+// Một ngày đọc theo giờ địa phương
 export interface BookDay {
   date: string
   words: number
   chapters: number
-  /** Reading time of those chapters, rounded to minutes. */
   minutes: number
-  /** The daily goal was reached. */
   met: boolean
 }
 
-/** Totals over every imported book: what the learner has read, how long, how fast, and this week. */
+// Thống kê tổng của mọi sách đã nhập
 export interface BookStats {
   books: number
   booksFinished: number
   chaptersRead: number
   wordsRead: number
-  /** Reading time of the counted chapters (best time when a chapter was re-read). */
   minutes: number
-  /** Words per minute over all counted chapters; null before the first one. */
+  /** Từ/phút trên mọi chương được tính; null khi chưa có. */
   averageWpm: number | null
-  /** Last 7 days (from now). */
   chaptersThisWeek: number
   wordsThisWeek: number
   quizCorrect: number
   quizTotal: number
-  /** The last 14 local days, oldest first: words, chapters and minutes of counted chapters finished that day. */
   days: BookDay[]
   goal: BookGoal
-  /** Today's goal is reached. */
   goalMet: boolean
-  /** Days in a row (up to today, or up to yesterday while today has no chapter yet) with a counted chapter. */
+  /** Số ngày liên tiếp có chương được tính (tới hôm nay hoặc hôm qua). */
   streak: number
   readToday: boolean
 }
@@ -146,15 +138,14 @@ export interface BookSummary {
   author: string
   language: string
   format: 'epub' | 'txt'
-  /** Heuristic level from sentence length and vocabulary (an estimate, labelled as such in the UI). */
   cefr: Cefr
   words: number
   chapters: number
   chaptersDone: number
   wordsRead: number
-  /** The book was longer than the import limit and was cut off. */
+  /** Sách dài quá giới hạn nhập nên bị cắt. */
   truncated: boolean
-  /** Chapter to continue with (index). */
+  /** Chương để đọc tiếp (chỉ số). */
   lastChapter: number
   lastOpenedAt: string | null
   createdAt: string
@@ -166,31 +157,26 @@ export interface BookChapterInfo {
   words: number
   completedAt: string | null
   wpm: number | null
-  /** Latest result of the chapter's comprehension quiz, null before the first try. */
   quizCorrect: number | null
   quizTotal: number | null
-  /** Paragraph where the learner stopped reading (app or phone); null = from the start. */
+  /** Đoạn người học dừng lại (app hoặc điện thoại); null = từ đầu. */
   position: number | null
 }
 
-/** A word of a chapter above the learner's reading level (from the CEFR word pack, offline). */
+// Từ trong chương cao hơn trình độ đọc (từ gói CEFR, offline)
 export interface BookWord {
-  /** Headword in the pack. */
   word: string
-  /** The form first met in the chapter (e.g. "wandered" for "wander"). */
   form: string
   cefr: Cefr
   ipa: string | null
   pos: string | null
   vi: string[]
-  /** How often it occurs in the chapter. */
   count: number
 }
 
-/** AI comprehension questions for one chapter, made once and kept with the chapter. */
+// Câu hỏi đọc hiểu AI của một chương, tạo một lần rồi lưu
 export interface BookQuiz {
   questions: Question[]
-  /** Result of the latest check, null when never checked. */
   last: { correct: number; total: number } | null
 }
 
@@ -198,7 +184,7 @@ export interface BookQuizResult {
   correct: boolean[]
   score: number
   total: number
-  /** First check of this chapter's quiz: only then does the reading skill move. */
+  /** Lần hoàn thành đầu: chỉ lần này mới được XP và tiến độ. */
   firstTime: boolean
   skill: SkillLevel | null
 }
@@ -206,20 +192,15 @@ export interface BookQuizResult {
 export interface BookView {
   book: BookSummary
   chapters: BookChapterInfo[]
-  /** Words saved from this book that are due for review now. */
   wordsDue: number
 }
 
-/** The evening nudge that keeps the reading streak: sent once a day when a streak is running and today is unread. */
+// Nhắc đọc buổi tối để giữ chuỗi ngày đọc
 export interface BookReminder {
   enabled: boolean
-  /** Local time "HH:MM". */
   time: string
-  /** The Telegram bot is connected (the nudge also goes to Windows when notifications are on). */
   telegram: boolean
-  /** Local date it was last handled, null before the first time. */
   lastSent: string | null
-  /** A summary of the reading week on Sunday evening (Telegram, and Windows when notifications are on). */
   weekly: boolean
 }
 
@@ -230,9 +211,7 @@ export interface BookChapterView {
   chapter: BookChapterInfo & { body: string }
   prev: number | null
   next: number | null
-  /** Highlights of this chapter (passage id `book:<bookId>:<idx>`). */
   highlights: ReadingHighlight[]
-  /** Words above the learner's reading level, in order of appearance. */
   hardWords: BookWord[]
   aiAvailable: boolean
 }
@@ -240,19 +219,18 @@ export interface BookChapterView {
 export interface BookChapterResult {
   seconds: number
   wpm: number
-  /** First completion of this chapter: XP and reading progress are given only then. */
   firstTime: boolean
-  /** Faster than anyone reads (skimmed or skipped): no XP. */
+  /** Đọc nhanh bất thường (lướt/bỏ qua): không có XP. */
   tooFast: boolean
   reward: Reward | null
   next: number | null
   book: BookSummary
 }
 
-/** One phone-sized page of a chapter (Telegram reading). */
+// Một trang cỡ điện thoại của chương (đọc qua Telegram)
 export interface BookPhonePage {
   book: BookSummary
-  /** Short numeric handle of the book for Telegram button data (64-byte limit). */
+  /** Mã số ngắn của sách cho nút Telegram (giới hạn 64 byte). */
   handle: number
   idx: number
   chapterTitle: string
@@ -262,15 +240,13 @@ export interface BookPhonePage {
   hardWords: BookWord[]
 }
 
-/** A highlight or note kept in a book, with the chapter and paragraph it belongs to (for the notebook). */
+// Highlight hoặc ghi chú trong sách, kèm chương và đoạn
 export interface BookNote extends ReadingHighlight {
   idx: number
   chapterTitle: string
-  /** Reader paragraph where the highlighted text starts (0 when it can no longer be found). */
   para: number
 }
 
-/** A word saved to the vocabulary from a book chapter. */
 export interface BookSavedWord {
   id: number
   word: string
@@ -283,12 +259,11 @@ export interface BookSavedWord {
   dueAt: string
 }
 
-/** Everything the learner kept from one book. */
+// Mọi thứ người học đã lưu từ một cuốn sách
 export interface BookNotebook {
   book: BookSummary
   notes: BookNote[]
   words: BookSavedWord[]
-  /** Saved words of this book that are due for review now. */
   wordsDue: number
 }
 
@@ -296,7 +271,6 @@ export interface BookSearchHit {
   idx: number
   chapterTitle: string
   para: number
-  /** The text around the match: `before` + `match` + `after`. */
   before: string
   match: string
   after: string
@@ -305,16 +279,11 @@ export interface BookSearchHit {
 export interface BookSearchResult {
   query: string
   hits: BookSearchHit[]
-  /** Matches in the whole book (hits holds the first ones). */
   total: number
-  /** Chapters with at least one match. */
   chapters: number
 }
 
-/**
- * Paragraphs of a text as the reader shows them (blank lines and single line breaks both separate paragraphs).
- * Shared by the app reader and the main process, so a remembered paragraph index means the same in both.
- */
+// Tách đoạn như trình đọc; dùng chung để chỉ số đoạn khớp giữa app và main
 export function splitParagraphs(body: string): string[] {
   return body
     .split(/\n\s*\n|\r?\n/)
@@ -322,10 +291,8 @@ export function splitParagraphs(body: string): string[] {
     .filter(Boolean)
 }
 
-/** Passage id used for highlights inside a book chapter. */
+// Id bài đọc dùng cho highlight trong chương sách
 export const bookPassageId = (bookId: string, idx: number) => `book:${bookId}:${idx}`
-
-// ---------- channels ----------
 
 const PassageId = z.string().trim().min(1).max(120)
 const HighlightColorSchema = z.enum(HIGHLIGHT_COLORS)
@@ -339,7 +306,6 @@ export const readingContract = {
     z.object({
       id: PassageId,
       seconds: clampedNumber(1, 4 * 3600),
-      /** Chosen option index per question (same order as passage.questions); -1 = skipped. */
       answers: z.array(z.number().int().min(-1).max(10)).max(30),
     }),
   ),
@@ -401,27 +367,21 @@ export const readingContract = {
         .optional(),
     }),
   ),
-  /** Remembers the paragraph being read (sent while scrolling, a few seconds apart). */
   'reading:saveChapterPosition': channel<{ ok: true }>()(
     z.object({ id: BookId, idx: ChapterIdx, para: z.number().int().min(0).max(100_000) }),
   ),
-  /** An EPUB or .txt file picked in the renderer, base64 (the file itself may be up to 30 MB). */
   'reading:importBook': channel<BookSummary>()(
     z.object({ name: z.string().trim().min(1).max(260), base64: z.string().min(1).max(41_000_000) }),
   ),
   'reading:book': channel<BookView>()(z.object({ id: BookId })),
-  /** Highlights, notes and saved words of one book, in reading order. */
   'reading:bookNotebook': channel<BookNotebook>()(z.object({ id: BookId })),
-  /** Finds a word or phrase in every chapter of a book (case-insensitive). */
   'reading:searchBook': channel<BookSearchResult>()(z.object({ id: BookId, q: z.string().trim().min(2).max(80) })),
   'reading:bookChapter': channel<BookChapterView>()(z.object({ id: BookId, idx: ChapterIdx })),
   'reading:completeChapter': channel<BookChapterResult>()(
     z.object({ id: BookId, idx: ChapterIdx, seconds: clampedNumber(1, 6 * 3600) }),
   ),
   'reading:deleteBook': channel<null>()(z.object({ id: BookId })),
-  /** The chapter's comprehension quiz (AI, made on first request and kept); `fresh` makes a new one. */
   'reading:chapterQuiz': channel<BookQuiz>()(z.object({ id: BookId, idx: ChapterIdx, fresh: z.boolean().optional() })),
-  /** Saves every hard word of the chapter to the vocabulary (with the sentence it appears in). */
   'reading:saveHardWords': channel<{ saved: number; total: number }>()(z.object({ id: BookId, idx: ChapterIdx })),
   'reading:checkChapterQuiz': channel<BookQuizResult>()(
     z.object({ id: BookId, idx: ChapterIdx, answers: z.array(z.number().int().min(-1).max(10)).max(10) }),

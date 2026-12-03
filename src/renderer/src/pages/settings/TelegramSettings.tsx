@@ -1,6 +1,4 @@
-// Telegram bot settings: connect a bot made with @BotFather, pair the learner's chat with a 6-digit code,
-// choose how pictures are drawn and keep the app running in the background. The token is typed once and
-// sent to the main process, which encrypts it; the page only ever sees a masked hint.
+// Cài đặt bot Telegram: kết nối bot @BotFather, ghép chat bằng mã 6 số, kiểu ảnh, chạy nền; token mã hóa ở main
 import {
   AlertTriangle,
   CheckCircle2,
@@ -35,6 +33,7 @@ import { api, toApiError, useApi } from '../../lib/api'
 import { useApp } from '../../lib/store'
 import { TelegramServerPanel } from './TelegramServerPanel'
 
+// Một bước trong hướng dẫn cài bot
 function Step({ n, title, done, children }: { n: number; title: ReactNode; done?: boolean; children: ReactNode }) {
   return (
     <div className="flex gap-4 border-b border-line py-4 first:pt-0 last:border-0 last:pb-0">
@@ -65,6 +64,7 @@ const POLLING_LABEL: Record<
   conflict: { en: 'Another bot instance is running', vi: 'Có chương trình khác đang chạy bot', tone: 'warning' },
 }
 
+// Trang cài đặt bot Telegram
 export function TelegramSettings() {
   const L = useL()
   const toast = useApp((s) => s.toast)
@@ -84,7 +84,7 @@ export function TelegramSettings() {
   const waitingForPairing = st?.mode === 'local' && !!st?.hasToken && !st.chatLinked
   const imageModel = st?.imageModel
 
-  // While the pairing code is shown, refresh until the learner has sent it to the bot.
+  // Khi đang hiện mã ghép, làm mới đến khi học viên gửi mã cho bot
   useEffect(() => {
     if (!waitingForPairing) return
     const t = setInterval(() => void reload(), 3000)
@@ -101,6 +101,7 @@ export function TelegramSettings() {
 
   const open = (url: string) => api('app:openExternal', { url }).catch(() => undefined)
 
+  // Đổi chế độ bot (máy này hoặc server)
   const switchMode = async (mode: TelegramMode) => {
     if (mode === st.mode) return
     setSwitching(true)
@@ -173,6 +174,7 @@ export function TelegramSettings() {
       </div>
     )
 
+  // Lưu token bot
   const saveToken = async () => {
     if (saving || !token.trim()) return
     setSaving(true)
@@ -188,6 +190,7 @@ export function TelegramSettings() {
     }
   }
 
+  // Thử gửi tin qua bot
   const runTest = async () => {
     setTesting(true)
     try {
@@ -204,6 +207,7 @@ export function TelegramSettings() {
     }
   }
 
+  // Xác nhận rồi chạy thao tác
   const confirmAction = async () => {
     const which = confirm
     setConfirm(null)
@@ -214,6 +218,7 @@ export function TelegramSettings() {
     }
   }
 
+  // Đổi nhà cung cấp AI của bot
   const setProvider = async (imageProvider: ImageProvider) => {
     try {
       status.setData(await api('telegram:updateSettings', { imageProvider }))
@@ -222,6 +227,7 @@ export function TelegramSettings() {
     }
   }
 
+  // Lưu model của bot
   const saveModel = async () => {
     if (model.trim() === st.imageModel) return
     try {
@@ -262,7 +268,6 @@ export function TelegramSettings() {
   return (
     <div className="space-y-6" data-testid="telegram-settings">
       {modeSwitch}
-      {/* ---------- status ---------- */}
       <Card data-testid="tg-status">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -318,7 +323,6 @@ export function TelegramSettings() {
         )}
       </Card>
 
-      {/* ---------- setup steps ---------- */}
       <Card>
         <h3 className="mb-4 font-semibold">{L('Connect in three steps', 'Kết nối trong 3 bước')}</h3>
         <Step n={1} title={L('Create a bot with @BotFather', 'Tạo bot với @BotFather')} done={st.hasToken}>
@@ -469,7 +473,6 @@ export function TelegramSettings() {
         </Step>
       </Card>
 
-      {/* ---------- pictures ---------- */}
       <Card>
         <h3 className="mb-1 flex items-center gap-2 font-semibold">
           <ImageIcon className="size-4 text-accent" />
@@ -538,7 +541,6 @@ export function TelegramSettings() {
         )}
       </Card>
 
-      {/* ---------- background ---------- */}
       {settings && (
         <Card>
           <h3 className="mb-1 flex items-center gap-2 font-semibold">
@@ -594,7 +596,6 @@ export function TelegramSettings() {
         </Card>
       )}
 
-      {/* ---------- commands ---------- */}
       <Card>
         <h3 className="mb-3 font-semibold">{L('Bot commands', 'Lệnh của bot')}</h3>
         <ul className="grid gap-x-6 gap-y-1.5 text-sm md:grid-cols-2" data-testid="tg-commands">

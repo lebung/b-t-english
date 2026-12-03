@@ -1,10 +1,11 @@
-// Shared bits of the ISTQB pages: mastery band and readiness labels, a question body (Markdown stem + options).
+// Thành phần dùng chung của các trang ISTQB: nhãn mức nắm vững, mức sẵn sàng, thân câu hỏi
 import { Badge, cx } from '@/components/ui'
 import { api } from '@/lib/api'
 import { Markdown } from '../../../code/renderer/components/Markdown'
 import type { Confidence, MasteryBand, Readiness } from '../../shared/analysis'
 import type { QuestionOption } from '../../shared/types'
 
+// Nhãn và màu cho từng mức nắm vững
 export const BAND: Record<MasteryBand, { vi: string; tone: 'danger' | 'warning' | 'info' | 'accent' | 'success' }> = {
   critical: { vi: 'Lỗ hổng nghiêm trọng', tone: 'danger' },
   weak: { vi: 'Yếu', tone: 'danger' },
@@ -21,6 +22,7 @@ export const CONFIDENCE: Record<Confidence, string> = {
   high: 'Độ tin cậy cao',
 }
 
+// Nhãn và màu cho từng mức sẵn sàng
 export const READINESS: Record<Readiness, { vi: string; tone: 'danger' | 'warning' | 'info' | 'success' }> = {
   not_ready: { vi: 'Chưa sẵn sàng', tone: 'danger' },
   borderline: { vi: 'Sát ngưỡng đạt – rủi ro cao', tone: 'warning' },
@@ -28,6 +30,7 @@ export const READINESS: Record<Readiness, { vi: string; tone: 'danger' | 'warnin
   likely_ready: { vi: 'Có khả năng sẵn sàng (không đảm bảo đỗ)', tone: 'success' },
 }
 
+// Tên tiếng Việt của các chế độ thi
 export const MODE_VI: Record<string, string> = {
   standard: 'Đề chuẩn 40 câu',
   adaptive: 'Luyện thích ứng',
@@ -35,6 +38,7 @@ export const MODE_VI: Record<string, string> = {
   sample: 'Đề mẫu chính thức',
 }
 
+// Tên tiếng Việt của các mẫu lỗi
 export const PATTERN_VI: Record<string, string> = {
   definition_confusion: 'Nhầm định nghĩa',
   concept_confusion: 'Nhầm hai khái niệm gần nhau',
@@ -54,8 +58,9 @@ export const STRENGTH_VI = {
   hypothesis: 'giả thuyết (mới gặp 1 lần)',
 }
 
-/** ISTQB Testing Body of Knowledge: a web-only semantic search over the official syllabi (no file to bundle). */
+// ISTQB Testing Body of Knowledge: tìm kiếm ngữ nghĩa trên web trong các giáo trình chính thức
 export const tbokUrl = (q: string) => `https://tbok.istqb.org/search?q=${encodeURIComponent(q).replace(/%20/g, '+')}`
+// Mở tìm kiếm trên ISTQB TBOK bằng trình duyệt ngoài
 export const openTbok = (q: string) => void api('app:openExternal', { url: tbokUrl(q) }).catch(() => undefined)
 
 export const pct = (n: number | null | undefined) => (n === null || n === undefined ? '–' : `${n}%`)
@@ -63,10 +68,12 @@ export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s 
 export const dateVi = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : '–'
 
+// Huy hiệu mức nắm vững
 export function BandBadge({ band }: { band: MasteryBand }) {
   return <Badge tone={BAND[band].tone}>{BAND[band].vi}</Badge>
 }
 
+// Thân câu hỏi: đề dạng Markdown và các lựa chọn
 export function QuestionBody({
   stem,
   options,
@@ -81,7 +88,7 @@ export function QuestionBody({
   select: number
   selected: string[]
   onToggle?: (key: string) => void
-  /** Shown after submission: marks the key and wrong choices. */
+  // Hiện sau khi nộp: đánh dấu đáp án và các lựa chọn sai
   correct?: string[]
   disabled?: boolean
 }) {

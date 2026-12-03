@@ -1,4 +1,4 @@
-// Learner model: profile, per-skill CEFR, goals and the recurring-mistake memory that personalises AI.
+// Mô hình người học: hồ sơ, CEFR từng kỹ năng, mục tiêu, bộ nhớ lỗi lặp lại
 import type { Cefr } from '@shared/content'
 import type { LearningGoal, Profile, Skill, SkillLevel } from '@shared/types'
 import { SKILLS } from '@shared/types'
@@ -43,6 +43,7 @@ interface GoalRow {
   created_at: string
 }
 
+// Đọc cột JSON dạng danh sách chuỗi; dữ liệu hỏng trả mảng rỗng
 const parseList = (s: string): string[] => {
   try {
     const v = JSON.parse(s) as unknown
@@ -52,16 +53,19 @@ const parseList = (s: string): string[] => {
   }
 }
 
+// Bản vá hồ sơ; onboardingCompleted đặt hoặc xoá mốc hoàn tất onboarding
 export type ProfilePatch = Partial<Omit<Profile, 'createdAt' | 'onboardingCompletedAt'>> & {
   onboardingCompleted?: boolean
 }
 
+// Dịch vụ mô hình người học: hồ sơ, trình độ từng kỹ năng, mục tiêu, bộ nhớ lỗi
 export class LearnerService {
   constructor(
     private readonly db: AppDatabase,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
+  // Lấy hàng hồ sơ duy nhất (id = 1), chưa có thì tạo
   private ensureProfile(): ProfileRow {
     const row = this.db.get<ProfileRow>('SELECT * FROM user_profile WHERE id = 1')
     if (row) return row
@@ -70,6 +74,7 @@ export class LearnerService {
     return this.db.get<ProfileRow>('SELECT * FROM user_profile WHERE id = 1') as ProfileRow
   }
 
+  // Hồ sơ người học (danh sách lưu dạng JSON trong DB)
   profile(): Profile {
     const r = this.ensureProfile()
     return {
@@ -87,16 +92,19 @@ export class LearnerService {
     }
   }
 
+  // Cập nhật hồ sơ và chuẩn hoá giá trị trước khi lưu
   updateProfile(patch: ProfilePatch): Profile {
     const cur = this.profile()
-    // `{ displayName: undefined }` means "unchanged", never "clear the column".
+    // `{ displayName: undefined }` nghĩa là giữ nguyên, không bao giờ xoá cột
     const next = { ...cur, ...definedOnly(patch) }
+    // Mốc hoàn tất onboarding: đặt lần đầu, xoá khi cờ false, còn lại giữ nguyên
     const completedAt =
       patch.onboardingCompleted === true
         ? (cur.onboardingCompletedAt ?? this.now().toISOString())
         : patch.onboardingCompleted === false
           ? null
           : cur.onboardingCompletedAt
+    // Giới hạn dữ liệu: tên 60 ký tự, 5–240 phút/ngày, tối đa 12 mục đích, 20 sở thích
     this.db.run(
       `UPDATE user_profile SET display_name = ?, self_reported_level = ?, overall_cefr = ?, target_cefr = ?, target_ielts = ?,
        daily_minutes = ?, purposes = ?, interests = ?, learning_style = ?, onboarding_completed_at = ?, updated_at = ? WHERE id = 1`,
@@ -117,6 +125,7 @@ export class LearnerService {
     return this.profile()
   }
 
+  // Trình độ mọi kỹ năng; kỹ năng chưa có dữ liệu lấy theo mức tự đánh giá
   skillLevels(): SkillLevel[] {
     const rows = this.db.all<SkillRow>('SELECT * FROM skill_levels')
     const byKey = new Map(rows.map((r) => [r.skill, r]))
@@ -136,6 +145,7 @@ export class LearnerService {
     })
   }
 
+  // Ghi đè trình độ một kỹ năng (điểm kẹp 0–100) rồi tính lại CEFR tổng
   setSkillLevel(level: Omit<SkillLevel, 'updatedAt'>): void {
     this.db.run(
       `INSERT INTO skill_levels(skill, cefr, score, source, estimated, updated_at) VALUES (?, ?, ?, ?, ?, ?)
@@ -153,7 +163,7 @@ export class LearnerService {
     this.refreshOverall()
   }
 
-  /** Nudges the progress score inside the current level; promotes to the next level at 100. */
+  // Cộng điểm tiến bộ trong trình độ hiện tại; đủ 100 thì lên bậc CEFR kế tiếp
   addSkillProgress(skill: Skill, delta: number): SkillLevel {
     const cur = this.skillLevels().find((s) => s.skill === skill) as SkillLevel
     let score = cur.score + delta
@@ -167,17 +177,19 @@ export class LearnerService {
     return this.skillLevels().find((s) => s.skill === skill) as SkillLevel
   }
 
+  // CEFR tổng là trung bình CEFR của các kỹ năng
   private refreshOverall() {
     const overall = averageCefr(this.skillLevels().map((s) => s.cefr))
     this.db.run('UPDATE user_profile SET overall_cefr = ? WHERE id = 1', [overall])
   }
 
+  // CEFR tổng; chưa tính thì suy từ mức tự đánh giá
   overallCefr(): Cefr {
     const p = this.profile()
     return p.overallCefr ?? SELF_LEVEL_TO_CEFR[p.selfReportedLevel]
   }
 
-  // ---------- goals ----------
+  // Mục tiêu chưa lưu trữ, mục đang làm trước
   goals(): LearningGoal[] {
     return this.db
       .all<GoalRow>("SELECT * FROM learning_goals WHERE status != 'archived' ORDER BY status, created_at DESC")
@@ -194,6 +206,7 @@ export class LearnerService {
       }))
   }
 
+  // Tạo mới hoặc sửa mục tiêu (có id là sửa); không đụng giá trị hiện tại
   saveGoal(goal: Omit<LearningGoal, 'id' | 'createdAt' | 'currentValue'> & { id?: number }): LearningGoal[] {
     if (goal.id) {
       this.db.run(
@@ -225,12 +238,13 @@ export class LearnerService {
     return this.goals()
   }
 
+  // Xoá mục tiêu rồi trả danh sách mới
   deleteGoal(id: number): LearningGoal[] {
     this.db.run('DELETE FROM learning_goals WHERE id = ?', [id])
     return this.goals()
   }
 
-  /** Advances metric-based goals; called by the progress service. */
+  // Cộng tiến độ cho mục tiêu đang làm theo metric; đạt đích thì chuyển 'done'
   bumpGoals(metric: LearningGoal['metric'], amount: number): void {
     if (amount <= 0 || metric === 'none') return
     this.db.run(
@@ -241,7 +255,7 @@ export class LearnerService {
     )
   }
 
-  // ---------- mistake memory ----------
+  // Ghi lỗi lặp lại, gộp theo khoá chuẩn hoá (loại + mẫu); gặp lại thì tăng count
   recordMistake(m: { category: string; pattern: string; example?: string; correction?: string }): void {
     const key = `${m.category}:${m.pattern}`.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 200)
     if (!m.pattern.trim()) return
@@ -261,6 +275,7 @@ export class LearnerService {
     )
   }
 
+  // Lỗi hay gặp nhất trước, cùng số lần thì lỗi mới hơn trước
   mistakes(limit = 20) {
     return this.db
       .all<{
@@ -287,7 +302,7 @@ export class LearnerService {
     this.db.run('DELETE FROM learner_mistakes WHERE id = ?', [id])
   }
 
-  /** Compact profile handed to every AI prompt (no personal data beyond display name and interests). */
+  // Hồ sơ gọn đưa vào mọi prompt AI (chỉ tên hiển thị và sở thích, không dữ liệu cá nhân khác)
   summary(): LearnerSummary {
     const p = this.profile()
     return {

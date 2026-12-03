@@ -1,4 +1,4 @@
-// Daily and weekly quests with progress, XP rewards, completed state and a "go" shortcut to the right module.
+// Nhiệm vụ ngày/tuần với tiến độ, XP và lối tắt
 import { motion } from 'framer-motion'
 import { ArrowRight, CalendarRange, CheckCircle2, ScrollText, Sun } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -9,6 +9,7 @@ import { useFormat, useL, useTx } from '@/i18n'
 import type { ApiError } from '@/lib/api'
 import { questDisplay, questFraction } from '../lib/meta'
 
+// Một nhiệm vụ
 function QuestRow({ quest, index }: { quest: Quest; index: number }) {
   const L = useL()
   const tx = useTx()
@@ -71,6 +72,7 @@ function QuestRow({ quest, index }: { quest: Quest; index: number }) {
   )
 }
 
+// Cột nhiệm vụ (ngày hoặc tuần)
 function QuestColumn({ title, icon, quests, note }: { title: string; icon: ReactNode; quests: Quest[]; note: string }) {
   const L = useL()
   const doneCount = quests.filter((q) => q.completedAt).length
@@ -99,6 +101,7 @@ function QuestColumn({ title, icon, quests, note }: { title: string; icon: React
   )
 }
 
+// Bảng nhiệm vụ
 export function QuestsPanel({
   data,
   error,

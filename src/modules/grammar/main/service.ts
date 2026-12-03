@@ -1,5 +1,4 @@
-// Grammar Kingdom business logic: topic mastery, recommendations, drill grading and AI extras.
-// Free of Electron imports so it runs under Vitest.
+// Logic Grammar Kingdom: độ thành thạo, gợi ý, chấm drill, bài AI
 import type { Cefr, GrammarTopic } from '@shared/content'
 import { CEFR_LEVELS } from '@shared/content'
 import { cefrIndex } from '@core/cefr'
@@ -34,6 +33,7 @@ const CASTLE_NAMES: Record<Cefr, { en: string; vi: string }> = {
   C2: { en: 'Crown of Mastery', vi: 'Vương miện Bậc Thầy' },
 }
 
+// Dòng lần làm bài trong DB
 interface AttemptRow {
   content_ref: string
   score: number | null
@@ -41,6 +41,7 @@ interface AttemptRow {
   created_at: string
 }
 
+// Chi tiết lần làm bài lưu dạng JSON
 interface AttemptDetails {
   correct: number
   total: number
@@ -48,6 +49,7 @@ interface AttemptDetails {
 
 type SubmitAnswer = { exerciseId: string; given: string; exercise?: GrammarExercise }
 
+// Đọc JSON chi tiết, trả mặc định nếu hỏng
 const parseDetails = (s: string | null): AttemptDetails => {
   try {
     const v = JSON.parse(s ?? '{}') as Partial<AttemptDetails>
@@ -57,9 +59,11 @@ const parseDetails = (s: string | null): AttemptDetails => {
   }
 }
 
+// Trạng thái chủ đề theo độ thành thạo và số lần làm
 const statusOf = (mastery: number, attempts: number): TopicStatus =>
   mastery >= MASTERY_THRESHOLD ? 'mastered' : attempts > 0 ? 'learning' : 'new'
 
+// Chữ thường và bỏ dấu để so khớp
 const norm = (s: string) =>
   s
     .toLowerCase()
@@ -69,13 +73,13 @@ const norm = (s: string) =>
     .replace(/\s+/g, ' ')
     .trim()
 
-/** Maps a recorded mistake pattern (a topic title, or free text from other modules) to a topic. */
+// Ánh xạ mẫu lỗi đã ghi (tên chủ đề hoặc văn bản tự do) sang chủ đề
 export function matchTopic(pattern: string, topics: GrammarTopic[]): GrammarTopic | null {
   const p = norm(pattern)
   if (!p) return null
   const exact = topics.find((t) => norm(t.title) === p)
   if (exact) return exact
-  // Keyword match on the topic id ("gr-past-simple" → "past simple").
+  // So khớp từ khoá trên id chủ đề ("gr-past-simple" → "past simple")
   let best: { topic: GrammarTopic; score: number } | null = null
   for (const t of topics) {
     const key = t.id.replace(/^gr-/, '').replace(/-/g, ' ')
@@ -89,25 +93,30 @@ export function matchTopic(pattern: string, topics: GrammarTopic[]): GrammarTopi
   return best?.topic ?? null
 }
 
+// Dịch vụ Grammar Kingdom
 export class GrammarService {
   constructor(private readonly kernel: Kernel) {}
 
+  // Mọi chủ đề đóng gói
   private topics(): GrammarTopic[] {
     return this.kernel.content.grammar()
   }
 
+  // Lấy chủ đề theo id, ném lỗi nếu không có
   private topicOrThrow(id: string): GrammarTopic {
     const t = this.topics().find((x) => x.id === id)
     if (!t) throw new UserError('not_found', 'Không tìm thấy chủ điểm ngữ pháp này.')
     return t
   }
 
+  // Mọi lần làm bài đã lưu
   private attempts(): AttemptRow[] {
     return this.kernel.db.all<AttemptRow>(
       "SELECT content_ref, score, details, created_at FROM lesson_attempts WHERE module = 'grammar' AND content_ref IS NOT NULL ORDER BY created_at ASC, id ASC",
     )
   }
 
+  // Lỗi ngữ pháp lặp lại từ nhật ký lỗi chung
   private grammarMistakes(): RecurringGrammarMistake[] {
     const topics = this.topics()
     return this.kernel.learner
@@ -122,11 +131,13 @@ export class GrammarService {
       }))
   }
 
+  // Trình độ ngữ pháp hiện tại của người học
   private grammarLevel(): { cefr: Cefr; score: number } {
     const s = this.kernel.learner.skillLevels().find((k) => k.skill === 'grammar')
     return { cefr: s?.cefr ?? 'A1', score: s?.score ?? 0 }
   }
 
+  // Thẻ chủ đề kèm độ thành thạo và trạng thái
   private cards(): GrammarTopicCard[] {
     const byTopic = new Map<string, AttemptRow[]>()
     for (const a of this.attempts()) byTopic.set(a.content_ref, [...(byTopic.get(a.content_ref) ?? []), a])
@@ -153,7 +164,7 @@ export class GrammarService {
     })
   }
 
-  /** Picks the next topic: recurring mistakes first, then the first unmastered topic at/below the learner's level. */
+  // Chọn chủ đề kế: lỗi lặp trước, rồi chủ đề chưa thạo đầu tiên trong trình độ
   recommend(cards: GrammarTopicCard[], level: Cefr): GrammarRecommendation | null {
     const lvl = cefrIndex(level)
     const open = cards.filter((c) => c.status !== 'mastered')
@@ -181,7 +192,7 @@ export class GrammarService {
       .sort((a, b) => b.mistakeCount - a.mistakeCount || cefrIndex(a.cefr) - cefrIndex(b.cefr))
     if (withMistakes[0]) return make(withMistakes[0], 'mistakes')
     const atLevel = open.filter((c) => cefrIndex(c.cefr) <= lvl)
-    // Prefer topics already started (finish what you began), then course order.
+    // Ưu tiên chủ đề đã bắt đầu, rồi theo thứ tự khoá học
     const started = atLevel.find((c) => c.status === 'learning')
     if (started) return make(started, 'level')
     if (atLevel[0]) return make(atLevel[0], 'level')
@@ -191,6 +202,7 @@ export class GrammarService {
     return stalest ? make(stalest, 'review') : null
   }
 
+  // Dữ liệu trang tổng quan
   overview(): GrammarOverview {
     const cards = this.cards()
     const level = this.grammarLevel()
@@ -223,6 +235,7 @@ export class GrammarService {
     }
   }
 
+  // Dữ liệu trang một chủ đề
   topic(id: string): GrammarTopicView {
     const topic = this.topicOrThrow(id)
     const cards = this.cards()
@@ -248,6 +261,7 @@ export class GrammarService {
     }
   }
 
+  // Chấm một lượt drill, lưu kết quả và ghi tiến độ
   submit(input: { topicId: string; durationSec: number; answers: SubmitAnswer[] }): GrammarSubmitResult {
     const topic = this.topicOrThrow(input.topicId)
     const results: GrammarAnswerResult[] = []
@@ -296,7 +310,7 @@ export class GrammarService {
       ref: topic.id,
       title: topic.title,
     })
-    // Skill progress scales with quality and size of the drill (0.5..3).
+    // Tiến độ kỹ năng theo chất lượng và độ dài drill (0.5..3)
     const delta = total < 3 ? 0.5 : Math.min(3, Math.max(0.5, 0.5 + 2.5 * score * Math.min(1, total / 6)))
     const skill = this.kernel.learner.addSkillProgress('grammar', Math.round(delta * 10) / 10)
     const mastery = Math.max(previousMastery, score)
@@ -315,6 +329,7 @@ export class GrammarService {
     }
   }
 
+  // Tạo thêm bài tập cho chủ đề bằng AI
   async generate(topicId: string): Promise<GeneratedExercises> {
     const topic = this.topicOrThrow(topicId)
     const level = this.grammarLevel().cefr
@@ -333,6 +348,7 @@ export class GrammarService {
     return { topicId: topic.id, level, exercises, provider: res.provider }
   }
 
+  // Nhờ AI giải thích vì sao đáp án sai
   async explain(input: { topicId: string; exercise: GrammarExercise; given: string }): Promise<MistakeExplanation> {
     const topic = this.topicOrThrow(input.topicId)
     const res = await this.kernel.ai.run(explainPrompt, { topic, exercise: input.exercise, given: input.given })

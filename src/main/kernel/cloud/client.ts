@@ -1,9 +1,8 @@
-// Supabase client for the optional online account (REST only – no SDK, so it is easy to test with a fake fetch).
-// Signs in with an email one-time code, keeps the session encrypted in the KeyStore ('cloud'), refreshes the access
-// token automatically and exposes small helpers for PostgREST, RPC, Storage and Edge Functions.
+// Client Supabase (REST, không SDK): đăng nhập bằng mã email, tự làm mới token
 import type { KeyStore } from '../secure/keyStore'
 import type { SettingsService } from '../settings/settings'
 
+// Khoá cờ cấu hình lưu trong settings
 export const CLOUD_FLAGS = {
   url: 'cloud.url',
   anonKey: 'cloud.anonKey',
@@ -13,7 +12,7 @@ export const CLOUD_FLAGS = {
 export interface CloudSession {
   accessToken: string
   refreshToken: string
-  /** Epoch milliseconds when the access token expires. */
+  /** Thời điểm access token hết hạn (epoch mili giây). */
   expiresAt: number
   user: { id: string; email: string }
 }
@@ -27,6 +26,7 @@ export interface CloudStatus {
   deviceId: string | null
 }
 
+// Lỗi cloud có mã để giao diện hiển thị thông báo tiếng Việt
 export class CloudError extends Error {
   constructor(
     readonly code:
@@ -46,6 +46,7 @@ export class CloudError extends Error {
   }
 }
 
+// Thông báo tiếng Việt cho từng mã lỗi
 const MESSAGES_VI: Record<CloudError['code'], string> = {
   not_configured: 'Chưa cấu hình máy chủ. Vào Cài đặt → Tài khoản để nhập URL và anon key của Supabase.',
   not_signed_in: 'Bạn chưa đăng nhập tài khoản online.',
@@ -64,17 +65,18 @@ export interface CloudClientDeps {
   settings: SettingsService
   fetchImpl?: typeof fetch
   now?: () => Date
-  /** Build-time defaults (LQ_CLOUD_URL / LQ_CLOUD_ANON_KEY). */
+  /** Giá trị mặc định lúc build (LQ_CLOUD_URL / LQ_CLOUD_ANON_KEY). */
   defaults?: { url?: string; anonKey?: string }
 }
 
+// Client REST Supabase: phiên mã hoá trong KeyStore, tự làm mới token
 export class CloudClient {
   private refreshing: Promise<CloudSession> | null = null
   private listeners: ((s: CloudStatus) => void)[] = []
 
   constructor(private readonly deps: CloudClientDeps) {}
 
-  /** Called as a plain function (never as a method), so the global fetch keeps a valid receiver. */
+  // Gọi như hàm thường (không phải method) để fetch toàn cục giữ đúng receiver
   private get fetch(): typeof fetch {
     const impl = this.deps.fetchImpl ?? globalThis.fetch
     return (input, init) => impl(input, init)
@@ -83,13 +85,14 @@ export class CloudClient {
     return (this.deps.now ?? (() => new Date()))().getTime()
   }
 
-  // ---------- configuration ----------
+  // Cấu hình máy chủ: ưu tiên cờ người dùng, sau đó mặc định lúc build
   config(): { url: string; anonKey: string } | null {
     const url = this.deps.settings.getFlag(CLOUD_FLAGS.url) ?? this.deps.defaults?.url ?? ''
     const anonKey = this.deps.settings.getFlag(CLOUD_FLAGS.anonKey) ?? this.deps.defaults?.anonKey ?? ''
     return url && anonKey ? { url: url.replace(/\/+$/, ''), anonKey } : null
   }
 
+  // Kiểm tra và lưu URL/anon key; đổi máy chủ thì xoá phiên cũ
   configure(url: string, anonKey: string): void {
     let u: URL
     try {
@@ -108,6 +111,7 @@ export class CloudClient {
     this.emit()
   }
 
+  // Id thiết bị cố định, tạo lần đầu rồi lưu
   deviceId(): string {
     let id = this.deps.settings.getFlag(CLOUD_FLAGS.deviceId)
     if (!id) {
@@ -117,7 +121,7 @@ export class CloudClient {
     return id
   }
 
-  // ---------- session ----------
+  // Đọc phiên đã lưu; base64url để giá trị không có khoảng trắng (KeyStore từ chối)
   session(): CloudSession | null {
     const raw = this.deps.keys.get('cloud')
     if (!raw) return null
@@ -128,8 +132,8 @@ export class CloudClient {
     }
   }
 
+  // Lưu phiên vào KeyStore và báo cho listener
   private saveSession(s: CloudSession) {
-    // base64url keeps the stored value free of whitespace (KeyStore rejects whitespace).
     this.deps.keys.set('cloud', Buffer.from(JSON.stringify(s), 'utf8').toString('base64url'))
     this.emit()
   }
@@ -160,6 +164,7 @@ export class CloudClient {
     return !!this.config() && !!this.session()
   }
 
+  // Đăng ký nghe thay đổi trạng thái; trả về hàm huỷ đăng ký
   onChange(listener: (s: CloudStatus) => void): () => void {
     this.listeners.push(listener)
     return () => {
@@ -167,29 +172,30 @@ export class CloudClient {
     }
   }
 
+  // Báo trạng thái mới cho listener, lỗi của listener không ảnh hưởng nhau
   private emit() {
     const st = this.status()
     for (const l of this.listeners) {
       try {
         l(st)
       } catch {
-        /* ignore */
+        // Bỏ qua lỗi
       }
     }
   }
 
-  // ---------- low-level HTTP ----------
   private requireConfig() {
     const cfg = this.config()
     if (!cfg) throw new CloudError('not_configured', MESSAGES_VI.not_configured)
     return cfg
   }
 
+  // Gửi request và chỉ lấy response
   private async raw(path: string, init: RequestInit & { auth?: 'user' | 'anon' } = {}): Promise<Response> {
     return (await this.send(path, init)).res
   }
 
-  /** Sends one request; returns the response and the access token it used (null for anon calls). */
+  // Gửi một request; trả response và token đã dùng (null nếu gọi anon)
   private async send(
     path: string,
     init: RequestInit & { auth?: 'user' | 'anon' } = {},
@@ -207,6 +213,7 @@ export class CloudClient {
     }
   }
 
+  // Chuyển response lỗi thành CloudError theo mã HTTP
   private static async fail(res: Response): Promise<never> {
     const body = await res.text().catch(() => '')
     let message = ''
@@ -229,12 +236,12 @@ export class CloudClient {
     throw new CloudError(code, message ? `${MESSAGES_VI[code]} (${message})` : MESSAGES_VI[code], res.status)
   }
 
-  /** Authenticated request; refreshes the token once on 401. */
+  // Request có xác thực; gặp 401 thì làm mới token đúng một lần
   async request(path: string, init: RequestInit = {}): Promise<Response> {
     const first = await this.send(path, init)
     let res = first.res
     if (res.status === 401 && this.session()) {
-      // Another request may already have refreshed the token while this one was in flight.
+      // Request khác có thể đã làm mới token trong lúc request này đang bay
       if (this.session()?.accessToken === first.token) await this.refresh(true)
       res = (await this.send(path, init)).res
     }
@@ -242,6 +249,7 @@ export class CloudClient {
     return res
   }
 
+  // Gọi và parse JSON; body rỗng trả null
   async json<T>(path: string, init: RequestInit = {}): Promise<T> {
     const headers = new Headers(init.headers)
     if (init.body && !headers.has('content-type')) headers.set('content-type', 'application/json')
@@ -251,22 +259,22 @@ export class CloudClient {
     try {
       return JSON.parse(text) as T
     } catch {
-      // A captive portal, proxy or misconfigured URL answered with HTML instead of JSON.
+      // Captive portal, proxy hay URL sai trả về HTML thay vì JSON
       throw new CloudError('server', 'Máy chủ trả về dữ liệu không đúng định dạng. Kiểm tra URL máy chủ và mạng.')
     }
   }
 
-  /** PostgREST RPC call: POST /rest/v1/rpc/<fn>. */
+  // Gọi RPC PostgREST: POST /rest/v1/rpc/<fn>
   rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
     return this.json<T>(`/rest/v1/rpc/${encodeURIComponent(fn)}`, { method: 'POST', body: JSON.stringify(args) })
   }
 
-  /** Edge Function call: POST /functions/v1/<name>. */
+  // Gọi Edge Function: POST /functions/v1/<name>
   invoke<T>(name: string, body: unknown): Promise<T> {
     return this.json<T>(`/functions/v1/${encodeURIComponent(name)}`, { method: 'POST', body: JSON.stringify(body) })
   }
 
-  // ---------- storage ----------
+  // Tải file lên Storage (ghi đè nếu đã có)
   async upload(bucket: string, path: string, data: Uint8Array, contentType = 'application/octet-stream') {
     await this.request(`/storage/v1/object/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`, {
       method: 'POST',
@@ -275,6 +283,7 @@ export class CloudClient {
     })
   }
 
+  // Tải file từ Storage về dạng byte
   async download(bucket: string, path: string): Promise<Uint8Array> {
     const res = await this.request(
       `/storage/v1/object/authenticated/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`,
@@ -282,6 +291,7 @@ export class CloudClient {
     return new Uint8Array(await res.arrayBuffer())
   }
 
+  // Liệt kê file theo tiền tố, mới nhất trước
   list(bucket: string, prefix: string) {
     return this.json<{ name: string; created_at: string; updated_at: string; metadata?: { size?: number } }[]>(
       `/storage/v1/object/list/${bucket}`,
@@ -289,11 +299,12 @@ export class CloudClient {
     )
   }
 
+  // Xoá nhiều file trong bucket
   async remove(bucket: string, paths: string[]) {
     await this.json(`/storage/v1/object/${bucket}`, { method: 'DELETE', body: JSON.stringify({ prefixes: paths }) })
   }
 
-  // ---------- auth ----------
+  // Gửi mã đăng nhập qua email (tự tạo tài khoản nếu chưa có)
   async sendCode(email: string): Promise<void> {
     const clean = email.trim().toLowerCase()
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean)) throw new CloudError('bad_request', 'Email không hợp lệ.')
@@ -308,7 +319,7 @@ export class CloudClient {
         .clone()
         .text()
         .catch(() => '')
-      // Supabase could not deliver the email (SMTP/template problem on the server, not in the app).
+      // Supabase không gửi được email: lỗi SMTP/mẫu thư phía server, không phải ở app
       if (/error sending|sending (confirmation|magic link|otp)|smtp/i.test(body)) {
         throw new CloudError(
           'server',
@@ -328,6 +339,7 @@ export class CloudClient {
     }
   }
 
+  // Xác thực mã email và lưu phiên
   async verifyCode(email: string, code: string): Promise<CloudStatus> {
     const res = await this.raw('/auth/v1/verify', {
       method: 'POST',
@@ -342,6 +354,7 @@ export class CloudClient {
     return this.status()
   }
 
+  // Chuẩn hoá phản hồi auth thành CloudSession
   private toSession(j: unknown): CloudSession {
     const d = j as {
       access_token: string
@@ -361,7 +374,7 @@ export class CloudClient {
     }
   }
 
-  /** Valid access token, refreshed when it expires within 60 s. */
+  // Access token hợp lệ, làm mới nếu sắp hết hạn trong 60 giây
   async accessToken(): Promise<string> {
     const s = this.session()
     if (!s) throw new CloudError('not_signed_in', MESSAGES_VI.not_signed_in)
@@ -369,6 +382,7 @@ export class CloudClient {
     return (await this.refresh()).accessToken
   }
 
+  // Làm mới token; gom các lần gọi đồng thời vào một request
   private async refresh(force = false): Promise<CloudSession> {
     if (this.refreshing) return this.refreshing
     const s = this.session()
@@ -381,8 +395,9 @@ export class CloudClient {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ refresh_token: s.refreshToken }),
       })
+      // Refresh token bị từ chối: phiên hết hiệu lực nên xoá
       if (res.status === 400 || res.status === 401) {
-        this.clearSession() // refresh token revoked (signed out elsewhere)
+        this.clearSession()
         throw new CloudError('not_signed_in', MESSAGES_VI.not_signed_in)
       }
       if (!res.ok) await CloudClient.fail(res)
@@ -397,12 +412,13 @@ export class CloudClient {
     }
   }
 
+  // Đăng xuất toàn cục; offline vẫn xoá phiên cục bộ
   async signOut(): Promise<void> {
     if (this.session() && this.config()) {
       try {
         await this.raw('/auth/v1/logout?scope=global', { method: 'POST' })
       } catch {
-        /* offline: the local session is removed anyway */
+        // Bỏ qua lỗi
       }
     }
     this.clearSession()

@@ -1,6 +1,4 @@
-// Level-aware language constraints injected into every learner-facing prompt, so AI output stays
-// comprehensible (i+1) for the learner. Idea inspired by Babblr's per-level prompt templates
-// (AGPL – ideas only, wording and rules written for B&T English).
+// Ràng buộc ngôn ngữ theo trình độ CEFR chèn vào mọi prompt cho người học
 import type { Cefr } from '@shared/content'
 import type { ResponseLanguage, TutorStyle } from '@shared/types'
 
@@ -11,6 +9,7 @@ interface LevelRule {
   correction: string
 }
 
+// Giới hạn câu, từ vựng, ngữ pháp và cách sửa lỗi cho từng trình độ CEFR
 export const CEFR_RULES: Record<Cefr, LevelRule> = {
   A1: {
     sentence: 'Use very short sentences (5–8 words). One idea per sentence.',
@@ -50,6 +49,7 @@ export const CEFR_RULES: Record<Cefr, LevelRule> = {
   },
 }
 
+// Khối ràng buộc trình độ chèn vào prompt để câu AI viết vừa sức người học
 export function cefrConstraintBlock(level: Cefr): string {
   const r = CEFR_RULES[level]
   return [
@@ -61,6 +61,7 @@ export function cefrConstraintBlock(level: Cefr): string {
   ].join('\n')
 }
 
+// Chỉ dẫn ngôn ngữ giải thích (Việt/Anh/pha trộn) theo trình độ người học
 export function languageInstruction(lang: ResponseLanguage, level: Cefr): string {
   if (lang === 'en') return 'Write explanations in simple English.'
   if (lang === 'vi')
@@ -71,6 +72,7 @@ export function languageInstruction(lang: ResponseLanguage, level: Cefr): string
     : 'Write explanations in English, adding a short Vietnamese gloss (tiếng Việt có dấu) for difficult points.'
 }
 
+// Phong cách gia sư người dùng chọn, chèn vào system prompt
 export const TUTOR_STYLE_RULES: Record<TutorStyle, string> = {
   friendly: 'You are a warm, encouraging tutor. Celebrate progress, keep the mood light, ask follow-up questions.',
   strict: 'You are a demanding but fair coach. Point out every meaningful mistake and ask the learner to retry.',

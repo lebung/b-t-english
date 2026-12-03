@@ -1,5 +1,4 @@
-// Phase 2 English data and placement: the CEFR vocabulary pack (open data, curated Vietnamese meanings), the IRT
-// engine of the adaptive placement test, generated vocabulary items and the unit test-out quiz.
+// Dữ liệu tiếng Anh giai đoạn 2: gói từ vựng CEFR, bộ IRT của bài xếp lớp thích ứng, câu hỏi từ vựng sinh ra, bài thi vượt đơn vị
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -19,6 +18,7 @@ import { ContentRegistry } from '../../src/main/kernel/content/registry'
 import { buildUnitTest, UNIT_TEST_SIZE } from '../../src/modules/journey/main/unitTest'
 
 const PACK = path.join(__dirname, '../../src/content/packs/cefr-vocab')
+// Mọi từ của gói, đã qua schema
 const words = (JSON.parse(fs.readFileSync(path.join(PACK, 'words.json'), 'utf8')) as { words: unknown[] }).words.map(
   (w) => CefrWordSchema.parse(w),
 )
@@ -36,7 +36,7 @@ describe('cefr-vocab pack', () => {
       expect(at.length, lv).toBeGreaterThan(800)
       expect(at.filter((w) => w.vi.length).length / at.length, lv).toBeGreaterThan(0.85)
     }
-    // A1 words come with example sentences from Tatoeba, each with its credit
+    // Từ A1 có câu ví dụ từ Tatoeba kèm ghi công
     const a1 = words.filter((w) => w.cefr === 'A1')
     expect(a1.filter((w) => w.ex?.length).length / a1.length).toBeGreaterThan(0.8)
     expect(a1.flatMap((w) => w.ex ?? []).every((e) => /#\d+/.test(e.src))).toBe(true)
@@ -51,7 +51,6 @@ describe('cefr-vocab pack', () => {
       for (const m of w.vi) {
         expect(m.length, w.w).toBeLessThanOrEqual(70)
         expect(m.split('(').length, `${w.w}: ${m}`).toBe(m.split(')').length)
-        // no wiki markup and no bare cross-reference to another English word ("Xem be")
         expect(m, w.w).not.toMatch(/\{\{|\[\[|^Xem [A-Za-z' -]+$/)
       }
   })
@@ -61,8 +60,6 @@ describe('cefr-vocab pack', () => {
     const hit = content.lookup('appearance')
     expect(hit?.entry.meaningVi).toMatch(/xuất hiện/i)
     expect(content.cefrWord('analyse')?.w).toBe(content.cefrWord('analyze')?.w)
-    // the course's single words now nearly all have a meaning (was 206 of 1,264 entries); multi-word phrases
-    // and idioms are not in a word list
     const syllabus = SyllabusPackSchema.parse(
       JSON.parse(
         fs.readFileSync(path.join(__dirname, '../../src/content/packs/sprigo-en-syllabus/syllabus.json'), 'utf8'),
@@ -91,8 +88,8 @@ describe('IRT engine', () => {
 
   it('EAP recovers a simulated learner and shrinks its error with more answers', () => {
     const items = CEFR_LEVELS.flatMap((lv) => [0, 1, 2, 3].map(() => itemFromCefr(lv, 4)))
-    const learner = 1 // B2
-    // deterministic "expected" responses: right whenever the chance is above one half
+    const learner = 1
+    // Phản hồi "kỳ vọng" xác định: đúng khi xác suất trên một nửa
     const resp = items.map((i) => ({ ...i, correct: probCorrect(learner, i) > 0.5 }))
     const est = eap(resp, CEFR_THETA.A2)
     expect(Math.abs(est.theta - learner)).toBeLessThan(0.8)

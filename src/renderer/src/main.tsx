@@ -6,12 +6,11 @@ import { toApiError } from './lib/api'
 import { useApp } from './lib/store'
 import './styles.css'
 
-// Safety net: a failed action that a component forgot to catch shows an error toast instead of failing
-// silently. It is still logged as an error so the E2E suites catch the missing handler.
+// Lưới an toàn: hành động lỗi chưa bắt sẽ hiện toast; vẫn log lỗi để E2E phát hiện
 window.addEventListener('unhandledrejection', (e) => {
   e.preventDefault()
   const err = toApiError(e.reason)
-  // db_closed: a backup is being restored and the app is about to restart – nothing to report.
+  // db_closed: đang khôi phục backup và app sắp khởi động lại, không báo gì
   if (err.code === 'db_closed') return
   console.error('Unhandled rejection:', err.message)
   if ((e.reason as Error | undefined)?.name !== 'AbortError')

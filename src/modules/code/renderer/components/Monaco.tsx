@@ -1,6 +1,4 @@
-// Monaco (the editor of VS Code, MIT) for exercise files: one model per file, tabs for several files, read-only
-// files that come with the exercise, light/dark theme following the app, Ctrl+Enter to run the tests.
-// Loaded lazily (its own chunk) so the rest of the app does not pay for it.
+// Monaco (trình soạn của VS Code, MIT) cho file bài tập: mỗi file một model, nhiều tab, theme theo app
 import 'monaco-editor/languages/definitions/java/register'
 import * as monaco from 'monaco-editor/editor'
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker'
@@ -16,6 +14,7 @@ import type { TrackFile } from '../../shared/track'
 
 const fileName = (p: string) => p.split('/').pop() ?? p
 
+// Theme Monaco theo giao diện sáng/tối của app
 function theme(): string {
   return document.documentElement.dataset.theme === 'dark' ? 'vs-dark' : 'vs'
 }
@@ -26,6 +25,7 @@ export interface EditorMark {
   message: string
 }
 
+// Trình soạn Monaco nhiều file
 export default function MonacoEditor({
   files,
   readonly,
@@ -50,7 +50,7 @@ export default function MonacoEditor({
   const all = [...files.map((f) => ({ ...f, ro: false })), ...readonly.map((f) => ({ ...f, ro: true }))]
   const [active, setActive] = useState(files[0]?.path ?? '')
 
-  // Create the editor once.
+  // Tạo trình soạn một lần
   useEffect(() => {
     if (!host.current) return
     const ed = monaco.editor.create(host.current, {
@@ -79,7 +79,7 @@ export default function MonacoEditor({
     }
   }, [])
 
-  // Keep one model per file in sync with the props (e.g. after "reset").
+  // Giữ mỗi file một model, đồng bộ với props (vd sau khi "reset")
   useEffect(() => {
     for (const f of all) {
       let m = models.current.get(f.path)
@@ -107,7 +107,7 @@ export default function MonacoEditor({
     ed.updateOptions({ readOnly: readonly.some((f) => f.path === active) })
   }, [active, readonly])
 
-  // Compile errors as squiggles.
+  // Lỗi biên dịch hiện thành gạch lượn
   useEffect(() => {
     for (const [path, m] of models.current) {
       monaco.editor.setModelMarkers(

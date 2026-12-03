@@ -1,4 +1,4 @@
-// Hero banner of the Adventure page: level crest, title, animated XP bar, streak with the rest-day rule, totals.
+// Banner đầu trang Phiêu lưu: cấp độ, XP, streak, tổng
 import { motion } from 'framer-motion'
 import { CalendarCheck, Flame, ShieldCheck, ShieldOff, Sparkles, Trophy } from 'lucide-react'
 import type { GameState } from '@shared/types'
@@ -8,6 +8,7 @@ import { useFormat, useL, useTx } from '@/i18n'
 import { useApp } from '@/lib/store'
 import { levelTitleBi, nextAccentUnlock, restDayRechargeDate } from '../lib/meta'
 
+// Huy hiệu cấp độ
 function LevelCrest({ level }: { level: number }) {
   return (
     <div className="relative size-24 shrink-0" aria-hidden>
@@ -35,6 +36,7 @@ function LevelCrest({ level }: { level: number }) {
   )
 }
 
+// Banner đầu trang
 export function HeroHeader({ game }: { game: GameState }) {
   const L = useL()
   const tx = useTx()
@@ -54,7 +56,7 @@ export function HeroHeader({ game }: { game: GameState }) {
       aria-label={L('Your hero', 'Nhân vật của bạn')}
     >
       <div className="relative grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        {/* Level + XP */}
+        {/* Cấp độ và XP */}
         <div className="flex items-center gap-5">
           <LevelCrest level={game.level} />
           <div className="min-w-0 flex-1">
@@ -114,7 +116,7 @@ export function HeroHeader({ game }: { game: GameState }) {
           </div>
         </div>
 
-        {/* Streak + today */}
+        {/* Streak và hôm nay */}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           <div className="rounded-2xl border border-line bg-surface-2/70 p-4" data-testid="game-streak">
             <div className="flex items-center gap-3">

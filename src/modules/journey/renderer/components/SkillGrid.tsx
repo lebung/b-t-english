@@ -1,9 +1,10 @@
-// Six-skill overview: CEFR per skill with progress inside the level.
+// Tổng quan sáu kỹ năng
 import type { SkillLevel } from '@shared/types'
 import { CefrBadge, ProgressBar, cx } from '@/components/ui'
 import { useL, useTx } from '@/i18n'
 import { SKILL_META } from '../shared'
 
+// Lưới CEFR và tiến độ từng kỹ năng
 export function SkillGrid({ skills, compact }: { skills: SkillLevel[]; compact?: boolean }) {
   const L = useL()
   const tx = useTx()

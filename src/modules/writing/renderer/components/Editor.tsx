@@ -1,4 +1,4 @@
-// Writing editor: live word count vs target, live metrics, autosaved draft, optional IELTS-style timer.
+// Trình soạn viết: đếm từ theo mục tiêu, số đo trực tiếp, tự lưu nháp, đồng hồ kiểu IELTS
 import { ArrowLeft, ChevronDown, ChevronUp, Hourglass, Lightbulb, Save, Send, Timer } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSafeNavigate } from '@/lib/navigation'
@@ -35,6 +35,7 @@ interface Draft {
 
 const draftKey = (promptId: string | null) => `lq.writing.draft.${promptId ?? 'free'}`
 
+// Đọc nháp đã lưu, storage lỗi thì coi như không có
 function readDraft(key: string): Draft | null {
   try {
     const raw = localStorage.getItem(key)
@@ -52,18 +53,20 @@ function readDraft(key: string): Draft | null {
   }
 }
 
+// Ghi nháp, bỏ qua lỗi storage
 function writeDraft(key: string, d: Draft | null) {
   try {
     if (d && d.text.trim()) localStorage.setItem(key, JSON.stringify(d))
     else localStorage.removeItem(key)
   } catch {
-    /* storage unavailable – the draft just isn't persisted */
+    /* storage không dùng được: nháp không được lưu */
   }
 }
 
-/** Same limit as the writing:submit contract. */
+// Cùng giới hạn với contract writing:submit
 const MAX_CHARS = 12000
 
+// Trình soạn: nhập bài, xem số đo, nộp
 export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | null; aiAvailable: boolean }) {
   const L = useL()
   const tx = useTx()
@@ -83,13 +86,13 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
   const [elapsed, setElapsed] = useState(0)
   const textRef = useRef<HTMLTextAreaElement>(null)
 
-  // Live metrics (pure, cheap) – recomputed on every keystroke.
+  // Số đo trực tiếp (thuần, rẻ), tính lại mỗi lần gõ
   const metrics = useMemo(() => textMetrics(text), [text])
   const minWords = prompt?.minWords ?? 30
   const maxWords = prompt?.maxWords ?? 500
   const words = metrics.words
 
-  // Autosave the draft (debounced).
+  // Tự lưu nháp (debounce)
   useEffect(() => {
     const t = window.setTimeout(() => {
       const now = new Date().toISOString()
@@ -99,7 +102,7 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
     return () => window.clearTimeout(t)
   }, [key, text, topic, taskType])
 
-  // Writing time: counts while the learner has started typing and the window is visible.
+  // Thời gian viết: tính khi đã gõ và cửa sổ đang hiện
   const started = text.trim().length > 0
   useEffect(() => {
     if (!started) return
@@ -109,6 +112,7 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
   const limit = meta.timerMinutes ? meta.timerMinutes * 60 : null
   const remaining = timed && limit ? limit - elapsed : null
 
+  // Nộp bài, kèm xin phản hồi AI nếu analyze
   const submit = useAction(async (analyze: boolean) => {
     const res = await api('writing:submit', {
       promptId: prompt?.id ?? null,

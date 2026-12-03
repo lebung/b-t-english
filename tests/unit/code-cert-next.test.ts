@@ -1,5 +1,4 @@
-// The "next step" hint on the certification page: unread lessons first, then the weakest area below the pass
-// mark, then a first mock exam, then areas with untried questions, then more mock exams.
+// Gợi ý "bước tiếp theo" ở trang chứng chỉ: bài chưa đọc, mảng yếu dưới điểm đậu, đề thi đầu, câu chưa thử, đề thi nữa
 import { describe, expect, it } from 'vitest'
 import {
   CERT_AREAS,
@@ -9,6 +8,7 @@ import {
   type CertMockCard,
 } from '../../src/modules/code/shared/cert'
 
+// Thẻ mảng kiến thức mẫu
 const card = (over: Partial<CertAreaCard> = {}, i = 0): CertAreaCard => ({
   id: CERT_AREAS[i]!.id,
   title: CERT_AREAS[i]!.title,
@@ -20,6 +20,7 @@ const card = (over: Partial<CertAreaCard> = {}, i = 0): CertAreaCard => ({
   accuracy: 0.9,
   ...over,
 })
+// Danh sách các mảng, ghi đè theo chỉ số
 const areas = (over: Record<number, Partial<CertAreaCard>> = {}) => CERT_AREAS.map((_, i) => card(over[i], i))
 const mock: CertMockCard = {
   attemptId: 1,

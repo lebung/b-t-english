@@ -1,5 +1,4 @@
-// Vocab Hub: the single word bank shared by every module. Saving a word from Reading, Listening,
-// Cinema, Tutor… lands here and is scheduled with FSRS (ts-fsrs) automatically.
+// Vocab Hub: kho từ chung của mọi module, lên lịch bằng FSRS
 import { z } from 'zod'
 import type { Cefr } from '@shared/content'
 import { CefrSchema } from '@shared/content'
@@ -25,6 +24,7 @@ import type { ContentRegistry } from '../content/registry'
 import type { LearnerService } from '../learner/learner'
 import type { ProgressService } from '../progress/progress'
 
+// Dữ liệu lưu một từ vào kho; từ trùng sẽ được bổ sung thay vì tạo mới
 export interface SaveWordInput {
   word: string
   ipa?: string
@@ -34,6 +34,7 @@ export interface SaveWordInput {
   examples?: string[]
   context?: string
   sourceModule: ModuleId | 'manual' | 'dictionary'
+  /** Tham chiếu nguồn của từ (vd book:<id>:<chương>), dùng để lọc thẻ ôn theo nguồn */
   sourceRef?: string
   collocations?: string[]
   idioms?: string[]
@@ -43,6 +44,7 @@ export interface SaveWordInput {
   notes?: string
 }
 
+// Bộ lọc danh sách từ
 export interface VocabFilter {
   query?: string
   topic?: string
@@ -53,6 +55,7 @@ export interface VocabFilter {
   offset?: number
 }
 
+// Dòng gộp bảng vocabulary và review_schedules (cột snake_case)
 interface VocabRow {
   id: number
   word: string
@@ -83,6 +86,7 @@ interface VocabRow {
   learning_steps: number
 }
 
+// Đọc mảng chuỗi từ JSON; dữ liệu hỏng thì trả mảng rỗng
 const list = (s: string): string[] => {
   try {
     const v = JSON.parse(s) as unknown
@@ -91,8 +95,9 @@ const list = (s: string): string[] => {
     return []
   }
 }
+// Bỏ khoảng trắng thừa, chuỗi rỗng và trùng lặp
 const uniq = (xs: string[]) => [...new Set(xs.map((x) => x.trim()).filter(Boolean))]
-/** Minimal card for retrievability (state 'review' so the stored stability is used). */
+// Thẻ tối thiểu để tính độ nhớ (state review để dùng đúng stability đã lưu)
 const memoryOf = (r: { stability: number; last_review_at: string | null }): CardMemory => ({
   state: 'review',
   stability: r.stability,
@@ -103,14 +108,18 @@ const memoryOf = (r: { stability: number; last_review_at: string | null }): Card
   dueAt: '',
   scheduledDays: 0,
 })
+// Lỗi chuẩn khi không thấy từ
 const notFound = () => new UserError('not_found', 'Không tìm thấy từ này trong kho từ (có thể đã bị xoá).')
-/** Escapes LIKE wildcards so a search for "50%" or "a_b" matches literally (used with ESCAPE '\'). */
+// Escape ký tự đại diện của LIKE để tìm "50%" hay "a_b" khớp đúng nghĩa đen (dùng với ESCAPE)
 export const likeEscape = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`)
+// Khoá chuẩn hoá của từ để nhận ra trùng lặp
 export const wordKey = (w: string) => w.trim().toLowerCase().replace(/\s+/g, ' ')
 
+// Truy vấn nền: từ kèm lịch ôn
 const SELECT = `SELECT v.*, r.state, r.due_at, r.stability, r.difficulty, r.reps, r.lapses, r.scheduled_days,
   r.last_review_at, r.learning_steps FROM vocabulary v JOIN review_schedules r ON r.vocab_id = v.id`
 
+// Schema kết quả tra từ bằng AI
 const WordInfoSchema = z.object({
   word: z.string().min(1),
   ipa: z.string().default(''),
@@ -124,6 +133,7 @@ const WordInfoSchema = z.object({
 })
 type WordInfo = z.infer<typeof WordInfoSchema>
 
+// Prompt tra từ Anh-Việt theo ngữ cảnh; có bản mock cho test
 export const wordLookupPrompt = jsonPrompt<{ word: string; context?: string }, WordInfo>({
   id: 'vocab.lookup',
   version: 1,
@@ -160,6 +170,7 @@ export const wordLookupPrompt = jsonPrompt<{ word: string; context?: string }, W
   }),
 })
 
+// Kho từ chung của mọi module; từ lưu từ Reading, Listening, Cinema, Tutor... được lên lịch FSRS tự động
 export class VocabHub {
   private readonly scheduler = new FsrsScheduler()
 
@@ -172,6 +183,7 @@ export class VocabHub {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
+  // Chuyển dòng DB thành VocabItem kèm độ nhớ hiện tại
   private toItem(r: VocabRow): VocabItem {
     const card = this.toCard(r)
     return {
@@ -207,6 +219,7 @@ export class VocabHub {
     }
   }
 
+  // Chuyển dòng DB thành thẻ FSRS
   private toCard(r: VocabRow): CardMemory {
     return {
       state: r.state,
@@ -221,21 +234,24 @@ export class VocabHub {
     }
   }
 
+  // Lấy một từ theo id
   get(id: number): VocabItem | null {
     const r = this.db.get<VocabRow>(`${SELECT} WHERE v.id = ?`, [id])
     return r ? this.toItem(r) : null
   }
 
+  // Tìm từ theo khoá chuẩn hoá
   findByWord(word: string): VocabItem | null {
     const r = this.db.get<VocabRow>(`${SELECT} WHERE v.word_key = ?`, [wordKey(word)])
     return r ? this.toItem(r) : null
   }
 
-  /** Saves (or enriches) a word. Returns created=false when the word was already in the bank. */
+  // Lưu hoặc bổ sung một từ; created=false khi từ đã có trong kho
   save(input: SaveWordInput): { item: VocabItem; created: boolean } {
     const word = input.word.trim().slice(0, 80)
     if (!word) throw new UserError('invalid_input', 'Từ vựng không được để trống.')
     const ts = this.now().toISOString()
+    // Từ đã có: chỉ điền chỗ còn trống và gộp ví dụ, cụm từ
     const existing = this.db.get<VocabRow>(`${SELECT} WHERE v.word_key = ?`, [wordKey(word)])
     if (existing) {
       this.db.run(
@@ -256,6 +272,7 @@ export class VocabHub {
       )
       return { item: this.get(existing.id) as VocabItem, created: false }
     }
+    // Từ mới: thêm từ và lịch ôn trong cùng một giao dịch
     const id = this.db.transaction(() => {
       const res = this.db.run(
         `INSERT INTO vocabulary(word, word_key, ipa, pos, meaning_vi, meaning_en, examples, context, source_module, source_ref,
@@ -312,11 +329,7 @@ export class VocabHub {
     return { item: this.get(id) as VocabItem, created: true }
   }
 
-  /**
-   * Bulk import (CSV / JSON export): new words are inserted and existing ones enriched like save(), but with
-   * prepared statements in one transaction (20 000 words in well under a second instead of ~8 s of frozen
-   * main process) and without XP – importing a word list must not farm 2 XP per word.
-   */
+  // Nhập hàng loạt (CSV/JSON): dùng câu lệnh chuẩn bị sẵn trong một giao dịch để 20.000 từ không treo tiến trình chính, và không cộng XP để tránh cày điểm
   importMany(inputs: SaveWordInput[]): { added: number; merged: number } {
     const ts = this.now().toISOString()
     const existing = new Map(
@@ -324,6 +337,7 @@ export class VocabHub {
         .all<{ id: number; word_key: string; examples: string }>('SELECT id, word_key, examples FROM vocabulary')
         .map((r) => [r.word_key, r]),
     )
+    // Từ mới theo khoá (bỏ trùng ngay trong danh sách nhập)
     const fresh = new Map<string, SaveWordInput & { word: string }>()
     const updates: (string | number)[][] = []
     let merged = 0
@@ -396,6 +410,7 @@ export class VocabHub {
     return { added: fresh.size, merged }
   }
 
+  // Cập nhật các trường được gửi lên, giữ nguyên trường còn lại
   update(
     id: number,
     patch: Partial<Omit<SaveWordInput, 'sourceModule' | 'word'>> & { isFavorite?: boolean },
@@ -427,10 +442,12 @@ export class VocabHub {
     return this.get(id) as VocabItem
   }
 
+  // Xoá từ (lịch ôn xoá theo)
   remove(id: number): void {
     this.db.run('DELETE FROM vocabulary WHERE id = ?', [id])
   }
 
+  // Danh sách từ có lọc, sắp xếp và phân trang (tối đa 500 dòng)
   list(filter: VocabFilter = {}): { items: VocabItem[]; total: number } {
     const where: string[] = []
     const params: (string | number)[] = []
@@ -488,22 +505,21 @@ export class VocabHub {
     return { items: rows.map((r) => this.toItem(r)), total }
   }
 
+  // Các chủ đề đang có
   topics(): string[] {
     return this.db
       .all<{ topic: string }>("SELECT DISTINCT topic FROM vocabulary WHERE topic != '' ORDER BY topic")
       .map((r) => r.topic)
   }
 
+  // Số thẻ đến hạn
   dueCount(): number {
     return Number(
       this.db.value('SELECT COUNT(*) FROM review_schedules WHERE due_at <= ?', [this.now().toISOString()]) ?? 0,
     )
   }
 
-  /**
-   * Due cards (oldest first), with interval previews for the four rating buttons. `source` keeps only the words
-   * saved from one place (a prefix of their source ref, e.g. `book:<id>:` for every chapter of a book).
-   */
+  // Thẻ đến hạn (cũ nhất trước, thẻ mới xếp sau) kèm xem trước khoảng cách cho 4 nút đánh giá; source lọc theo tiền tố nguồn
   due(limit = 30, source?: string): DueCard[] {
     const now = this.now()
     const bySource = source ? ' AND substr(v.source_ref, 1, ?) = ?' : ''
@@ -518,13 +534,14 @@ export class VocabHub {
       })
   }
 
+  // Ghi một lượt ôn: cập nhật lịch FSRS, nhật ký và XP
   review(id: number, rating: Rating, durationMs = 0): VocabItem {
     const row = this.db.get<VocabRow>(`${SELECT} WHERE v.id = ?`, [id])
     if (!row) throw notFound()
     const now = this.now()
     const before = this.toCard(row)
     const next = this.scheduler.review(before, rating, now)
-    // Clamped: the clock may have moved back since the last review.
+    // Số ngày kể từ lần ôn trước; kẹp về 0 phòng đồng hồ bị lùi
     const elapsed = before.lastReviewAt
       ? Math.max(0, (now.getTime() - new Date(before.lastReviewAt).getTime()) / 86_400_000)
       : 0
@@ -563,13 +580,14 @@ export class VocabHub {
     return this.get(id) as VocabItem
   }
 
+  // Thống kê kho từ và dự báo ôn 14 ngày tới
   stats(): VocabStats {
     const now = this.now()
     const today = localDateKey(now)
     const endOfToday = new Date(now)
     endOfToday.setHours(23, 59, 59, 999)
+    // Chỉ lấy cột cần thiết (kho 20.000 từ từng mất ~300 ms với SELECT v.* và 14 lần COUNT)
     const n = (sql: string, p: (string | number)[] = []) => Number(this.db.value(sql, p) ?? 0)
-    // Only the columns needed (a 20 000-word bank took ~300 ms with SELECT v.* and 14 COUNT scans).
     const rows = this.db.all<{ stability: number; last_review_at: string | null }>(
       "SELECT stability, last_review_at FROM review_schedules WHERE state != 'new'",
     )
@@ -581,8 +599,8 @@ export class VocabHub {
     for (const r of this.db.all<{ due_at: string }>('SELECT due_at FROM review_schedules WHERE due_at <= ?', [
       new Date(`${last}T23:59:59.999`).toISOString(),
     ])) {
-      // Everything overdue counts for today; the rest by the learner's local calendar day.
       const d = new Date(r.due_at)
+      // Thẻ quá hạn tính vào hôm nay, còn lại theo ngày địa phương của người học
       const key = Number.isNaN(d.getTime()) || d <= now ? today : localDateKey(d)
       buckets.set(key, (buckets.get(key) ?? 0) + 1)
     }
@@ -606,12 +624,12 @@ export class VocabHub {
     }
   }
 
-  /** Offline dictionary and content glossaries first; AI only when asked and available. */
-  // ---------- CEFR word lists ----------
+  // Tập khoá các từ đã lưu
   private savedKeys(): Set<string> {
     return new Set(this.db.all<{ word_key: string }>('SELECT word_key FROM vocabulary').map((r) => r.word_key))
   }
 
+  // Chuyển từ trong bộ từ CEFR thành LevelWord kèm cờ đã lưu
   private levelView(w: CefrWord, saved: Set<string>): LevelWord {
     return {
       word: w.w,
@@ -625,7 +643,7 @@ export class VocabHub {
     }
   }
 
-  /** One level of the CEFR word lists, most frequent first (words without a Vietnamese meaning are left out). */
+  // Một cấp CEFR của danh sách từ, từ phổ biến nhất trước (bỏ từ chưa có nghĩa tiếng Việt)
   levelWords(input: {
     cefr: Cefr
     query?: string
@@ -652,7 +670,7 @@ export class VocabHub {
     }
   }
 
-  /** Puts the next `count` most frequent words of a level that are not in the bank yet into it (no XP). */
+  // Thêm `count` từ phổ biến nhất của cấp mà chưa có trong kho (không cộng XP)
   addLevelWords(cefr: Cefr, count: number): { added: number; words: string[] } {
     const saved = this.savedKeys()
     const next = this.content
@@ -674,6 +692,7 @@ export class VocabHub {
     return { added: res.added, words: next.map((w) => w.w) }
   }
 
+  // Từ điển offline trước; chỉ gọi AI khi được yêu cầu và khả dụng
   async lookup(word: string, opts: { context?: string; useAi?: boolean } = {}): Promise<DictionaryResult | null> {
     const saved = this.findByWord(word) !== null
     const offline = this.content.lookup(word)

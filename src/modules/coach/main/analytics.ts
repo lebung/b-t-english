@@ -1,5 +1,4 @@
-// Pure habit analytics of the coach module (no DB, no Electron): period ranges, study-session clustering,
-// histograms, consistency score, anomaly detection and period-over-period deltas. Unit tested.
+// Phân tích thói quen thuần (không DB, không Electron)
 import type { Cefr } from '@shared/content'
 import type { Skill } from '@shared/types'
 import { SKILLS } from '@shared/types'
@@ -17,7 +16,7 @@ import type {
   StudySession,
 } from '../types'
 
-// ---------- periods ----------
+// Khoảng ngày của một kỳ báo cáo
 export interface PeriodRange {
   period: CoachPeriod
   key: string
@@ -29,7 +28,7 @@ export interface PeriodRange {
 const pad = (n: number) => String(n).padStart(2, '0')
 const dm = (key: string) => `${key.slice(8, 10)}/${key.slice(5, 7)}`
 
-/** Range of the day / ISO week (Mon–Sun) / calendar month containing `today`, shifted by `offset` periods. */
+// Khoảng ngày/tuần ISO/tháng chứa today, dịch theo offset
 export function periodRange(period: CoachPeriod, today: string, offset = 0): PeriodRange {
   if (period === 'day') {
     const d = addDays(today, offset)
@@ -58,25 +57,24 @@ export function periodRange(period: CoachPeriod, today: string, offset = 0): Per
   return { period, key: from.slice(0, 7), from, to, label: { en: mm, vi: `Tháng ${mm}` } }
 }
 
-/** Number of days of [from, to] that have started by `today` (at least 1). */
+// Số ngày đã trôi qua trong khoảng (tối thiểu 1)
 export function elapsedDays(from: string, to: string, today: string): number {
   const end = to < today ? to : today
   return Math.max(1, diffDays(end, from) + 1)
 }
 
-/** Every date key in [from, to]. */
+// Mọi khoá ngày trong khoảng
 export function dateKeys(from: string, to: string): string[] {
   const out: string[] = []
   for (let d = from; d <= to && out.length < 400; d = addDays(d, 1)) out.push(d)
   return out
 }
 
-/** Local hour (0..23) of an ISO timestamp. */
 export const hourOf = (iso: string) => new Date(iso).getHours()
 
-/** Monday = 0 … Sunday = 6. */
 export const weekdayIndex = (dateKey: string) => (parseDateKey(dateKey).getDay() + 6) % 7
 
+// Trung vị của danh sách số
 export function median(values: number[]): number {
   if (!values.length) return 0
   const s = [...values].sort((a, b) => a - b)
@@ -86,7 +84,7 @@ export function median(values: number[]): number {
 
 const round1 = (n: number) => Math.round(n * 10) / 10
 
-/** Indexes of the `n` largest positive values (ties: lower index first). */
+// Chỉ số của n giá trị dương lớn nhất
 export function topIndexes(values: number[], n: number): number[] {
   return values
     .map((v, i) => ({ v, i }))
@@ -96,7 +94,7 @@ export function topIndexes(values: number[], n: number): number[] {
     .map((x) => x.i)
 }
 
-// ---------- raw data ----------
+// Dòng hoạt động thô lấy từ DB
 export interface RawActivity {
   createdAt: string
   date: string
@@ -107,6 +105,7 @@ export interface RawActivity {
   score: number | null
 }
 
+// Buổi dùng app thô
 export interface RawSession {
   id: string
   startedAt: string
@@ -115,6 +114,7 @@ export interface RawSession {
   activeSeconds: number
 }
 
+// Lượt xem trang thô
 export interface RawView {
   module: string
   date: string
@@ -122,6 +122,7 @@ export interface RawView {
   activeSeconds: number
 }
 
+// Toàn bộ tín hiệu đầu vào để tính thống kê
 export interface HabitInput {
   range: PeriodRange
   today: string
@@ -131,16 +132,14 @@ export interface HabitInput {
   reviews: { reviewedAt: string; rating: number }[]
   plan: { date: string; status: 'todo' | 'done' | 'skipped' }[]
   quests: { completed: boolean }[]
-  /** Evening reminders / morning briefs sent in the range. */
   reminders: { sentAt: string }[]
-  /** Every active day up to the end of the range (for the streak). */
   allActiveDays: string[]
   reviewBacklog: number
   skillLevels: { skill: Skill; cefr: Cefr; score: number }[]
   dailyGoalMinutes: number
 }
 
-/** Skill credited by a module when the activity row has none. */
+// Kỹ năng gán cho module khi dòng hoạt động không có
 export function skillForModule(module: string): Skill | null {
   switch (module) {
     case 'reading':
@@ -162,8 +161,7 @@ export function skillForModule(module: string): Skill | null {
 const activitySkill = (a: RawActivity): Skill | null =>
   a.skill ?? (a.action === 'review_done' || a.action === 'word_saved' ? 'vocabulary' : skillForModule(a.module))
 
-// ---------- study sessions ----------
-/** Clusters learning activities into study sessions: a gap of more than `gapMinutes` starts a new session. */
+// Gom hoạt động thành buổi học: cách quá gapMinutes thì tách buổi mới
 export function clusterStudySessions(activities: RawActivity[], gapMinutes = 30): StudySession[] {
   const items = activities
     .map((a) => {
@@ -188,11 +186,7 @@ export function clusterStudySessions(activities: RawActivity[], gapMinutes = 30)
   }))
 }
 
-// ---------- consistency ----------
-/**
- * 0..100: 70 % for the share of elapsed days with study, 30 % for regular start times (share of study
- * sessions starting within ±2 h of the learner's most common start hour).
- */
+// Điểm đều đặn 0..100: 70% số ngày có học, 30% giờ bắt đầu ổn định
 export function consistencyScore(activeDays: number, elapsed: number, startHours: number[]): number {
   if (!activeDays || !elapsed) return 0
   const ratio = Math.min(1, activeDays / elapsed)
@@ -207,7 +201,6 @@ export function consistencyScore(activeDays: number, elapsed: number, startHours
   return Math.round(100 * (0.7 * ratio + 0.3 * regular))
 }
 
-// ---------- anomalies ----------
 export const SKILL_VI: Record<Skill, string> = {
   vocabulary: 'từ vựng',
   grammar: 'ngữ pháp',
@@ -217,7 +210,7 @@ export const SKILL_VI: Record<Skill, string> = {
   speaking: 'nói',
 }
 
-/** Longest run of consecutive days without study inside [from, end]. */
+// Chuỗi ngày liên tiếp không học dài nhất
 export function longestGap(activeDays: Set<string>, from: string, end: string): number {
   let best = 0
   let run = 0
@@ -228,6 +221,7 @@ export function longestGap(activeDays: Set<string>, from: string, end: string): 
   return best
 }
 
+// Phát hiện bất thường trong thói quen học
 export function detectAnomalies(s: Omit<HabitStats, 'anomalies' | 'deltas'>, today: string): HabitAnomaly[] {
   const out: HabitAnomaly[] = []
   const end = s.to < today ? s.to : today
@@ -304,7 +298,7 @@ export function detectAnomalies(s: Omit<HabitStats, 'anomalies' | 'deltas'>, tod
   return out
 }
 
-// ---------- main computation ----------
+// Tính toàn bộ thống kê thói quen của một kỳ
 export function computeHabitStats(input: HabitInput): HabitStats {
   const { range, today } = input
   const end = range.to < today ? range.to : today
@@ -363,7 +357,7 @@ export function computeHabitStats(input: HabitInput): HabitStats {
     mod(v.module).appMinutes += m
     appSeconds += v.activeSeconds
   }
-  // Sessions carry the authoritative app time; views may miss the last unflushed seconds.
+  // Dùng thời gian của session làm chuẩn; view có thể thiếu vài giây cuối
   const sessionSeconds = sessions.reduce((n, s) => n + s.activeSeconds, 0)
   const appMinutes = Math.max(appSeconds, sessionSeconds) / 60
 
@@ -470,7 +464,7 @@ export function computeHabitStats(input: HabitInput): HabitStats {
   return { ...base, anomalies: detectAnomalies(base, today), deltas: null }
 }
 
-// ---------- deltas ----------
+// Chênh lệch tuyệt đối và phần trăm giữa hai giá trị
 export function delta(current: number, previous: number): Delta {
   const change = round1(current - previous)
   return { current, previous, change, pct: previous ? Math.round(((current - previous) / previous) * 100) : null }
@@ -488,7 +482,7 @@ const DELTA_PICK: Record<DeltaKey, (s: HabitStats) => number> = {
   planRate: (s) => Math.round((s.plan.rate ?? 0) * 100),
 }
 
-/** Attaches period-over-period deltas (avgScore and planRate in percentage points). */
+// Gắn chênh lệch so với kỳ trước
 export function withDeltas(current: HabitStats, previous: HabitStats): HabitStats {
   const deltas = Object.fromEntries(
     (Object.keys(DELTA_PICK) as DeltaKey[]).map((k) => [k, delta(DELTA_PICK[k](current), DELTA_PICK[k](previous))]),
@@ -496,10 +490,9 @@ export function withDeltas(current: HabitStats, previous: HabitStats): HabitStat
   return { ...current, deltas }
 }
 
-/** "21:00" style label of an hour. */
 export const hourLabel = (h: number) => `${pad(h)}:00`
 
-/** Plan dates starting tomorrow: one day for a daily report, seven for weekly/monthly reports. */
+// Các ngày của kế hoạch, bắt đầu từ ngày mai
 export function planDates(period: CoachPeriod, today: string): string[] {
   const n = period === 'day' ? 1 : 7
   return Array.from({ length: n }, (_, i) => addDays(today, i + 1))

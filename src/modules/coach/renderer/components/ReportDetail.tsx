@@ -1,4 +1,4 @@
-// One report: key numbers, AI (or rule-based) advice, recommendations as actions and the plan with "Apply".
+// Chi tiết một báo cáo và kế hoạch có nút "Áp dụng"
 import {
   ArrowLeft,
   CalendarPlus,
@@ -19,6 +19,7 @@ import type { ApplyPlanResult } from '../../types'
 import { PERIOD_LABELS } from '../meta'
 import { DeltaText, RecommendationList, SourceBadge } from './shared'
 
+// Chi tiết một báo cáo
 export function ReportDetail({ id }: { id: number }) {
   const L = useL()
   const tx = useTx()

@@ -1,5 +1,4 @@
-// Cinema library: bundled and AI-generated interactive films with poster art, progress and favourites,
-// plus the "create a story with AI" dialog.
+// Thư viện phim tương tác: poster, tiến độ, yêu thích, tạo truyện AI
 import { motion } from 'framer-motion'
 import { Clapperboard, Film, Play, RotateCcw, Trash2, WandSparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -35,6 +34,7 @@ type Item = CinemaLibrary['stories'][number]
 
 const ENDING_TONE = { good: 'success', neutral: 'warning', bad: 'danger' } as const
 
+// Thư viện truyện: lọc, yêu thích, tạo truyện
 export default function LibraryPage() {
   const L = useL()
   const navigate = useSafeNavigate()
@@ -227,6 +227,7 @@ export default function LibraryPage() {
   )
 }
 
+// Thẻ truyện: poster, tiến độ, thao tác
 function StoryCard({
   story,
   index,
@@ -319,6 +320,7 @@ function StoryCard({
   )
 }
 
+// Hộp thoại tạo truyện bằng AI
 function CreateStoryModal({
   open,
   onClose,

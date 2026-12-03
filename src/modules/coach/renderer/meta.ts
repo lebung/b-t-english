@@ -1,4 +1,4 @@
-// Bilingual labels used by the coach pages.
+// Nhãn song ngữ cho các trang coach
 import type { Skill } from '@shared/types'
 import type { CoachPeriod, ScheduleKind } from '../types'
 
@@ -72,6 +72,7 @@ export const MODULE_LABELS: Record<string, B> = {
   other: { en: 'Other', vi: 'Khác' },
 }
 
+// Nhãn song ngữ của module
 export const moduleLabel = (m: string): B => MODULE_LABELS[m] ?? { en: m, vi: m }
 
 export const WEEKDAYS_MON_FIRST: B[] = [
@@ -84,7 +85,7 @@ export const WEEKDAYS_MON_FIRST: B[] = [
   { en: 'Sun', vi: 'CN' },
 ]
 
-/** Sunday-first names for the weekly-report weekday picker (Date.getDay()). */
+// Tên thứ bắt đầu từ Chủ nhật (Date.getDay())
 export const WEEKDAYS_SUN_FIRST: B[] = [
   { en: 'Sunday', vi: 'Chủ nhật' },
   { en: 'Monday', vi: 'Thứ Hai' },

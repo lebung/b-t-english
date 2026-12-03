@@ -1,5 +1,4 @@
-// The reading week as a Telegram message (Vietnamese): totals, days read, the daily goal, the comparison with the
-// week before, the best day and a 7-day bar chart. Sent on Sunday evening and shown by "/sach tuan".
+// Tuần đọc thành tin nhắn Telegram (tiếng Việt)
 import { parseDateKey } from '@core/dates'
 import { escapeHtml } from '../../../main/kernel/telegram/format'
 import type { BookGoal } from '../contract'
@@ -8,9 +7,9 @@ import { sparkline } from './bookTelegram'
 
 const WEEKDAYS = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy']
 
-/** "03/12" from "2026-12-03". */
 const dm = (key: string) => `${key.slice(8, 10)}/${key.slice(5, 7)}`
 
+// Tin nhắn tuần đọc: tổng, ngày đọc, mục tiêu, so tuần trước, ngày tốt nhất
 export function weekHtml(w: BookWeek, goal: BookGoal, streak: number): string {
   const num = (n: number) => n.toLocaleString('vi-VN')
   const change =

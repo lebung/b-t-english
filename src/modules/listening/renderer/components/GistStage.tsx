@@ -1,4 +1,4 @@
-// Stage 1 – Gist: listen to the whole track without the text, then answer the comprehension questions.
+// Stage 1 – Gist: nghe cả track không xem chữ rồi trả lời câu hỏi hiểu
 import { EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { shuffled } from '@core/shuffle'
@@ -11,6 +11,7 @@ import type { ListeningSubmitResult } from '../../contract'
 import { useStopwatch, type TrackPlayer } from '../lib/usePlayer'
 import { StageResult } from './StageResult'
 
+// Stage Gist
 export function GistStage({
   track,
   player,
@@ -40,7 +41,7 @@ export function GistStage({
   })
   const [result, setResult] = useState<ListeningSubmitResult | undefined>()
 
-  // A new random question order for every round (options are shuffled by QuizQuestion).
+  // Mỗi vòng xáo thứ tự câu hỏi (lựa chọn do QuizQuestion xáo)
   const [questions, setQuestions] = useState(() => shuffled(track.questions))
   const answered = Object.keys(answers).length
   const correct = track.questions.filter((q) => answers[q.id] === q.answerIndex).length

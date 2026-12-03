@@ -1,5 +1,4 @@
-// Copies text to the clipboard. The async Clipboard API can be refused by the window's permission
-// policy, so fall back to a hidden textarea + execCommand('copy'). Never throws.
+// Chép vào clipboard; Clipboard API có thể bị từ chối nên dùng textarea ẩn + execCommand, không ném lỗi
 export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text)

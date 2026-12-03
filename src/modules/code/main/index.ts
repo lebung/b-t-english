@@ -1,4 +1,4 @@
-// Main-process side of the Code module (learn programming, Java first): registers the IPC handlers.
+// Phía main của mode Code: đăng ký các IPC handler
 import type { Kernel } from '../../../main/kernel'
 import type { ModuleMain } from '../../types.main'
 import { CertService } from './cert'
@@ -8,25 +8,27 @@ import { CodeService } from './service'
 
 const services = new WeakMap<Kernel, CodeService>()
 
-/** One CodeService per kernel, so the Java runtime status (and a running install) is shared. */
+// Mỗi kernel một CodeService để dùng chung trạng thái runtime Java
 export function codeServiceFor(kernel: Kernel): CodeService {
   let svc = services.get(kernel)
   if (!svc) {
-    // LQ_CODE_JAVA=none: tests and E2E never pick up a JDK installed on the developer's PC.
+    // LQ_CODE_JAVA=none: test và E2E không dùng JDK cài trên máy dev
     svc = new CodeService(kernel, { fetchImpl: kernel.fetch, ignoreSystem: process.env.LQ_CODE_JAVA === 'none' })
     services.set(kernel, svc)
   }
   return svc
 }
 
-/** The Java runtime of the programming mode, shared with other features that need Java (LanguageTool). */
+// Runtime Java của mode lập trình, dùng chung với các tính năng cần Java (LanguageTool)
 export function javaRuntimeFor(kernel: Kernel) {
   return codeServiceFor(kernel).runtime
 }
 
+// Module main của mode Code
 export const codeMain: ModuleMain = {
   id: 'code',
   migrations: CODE_MIGRATIONS,
+  // Đăng ký IPC handler của mode Code lên router
   register(router, kernel) {
     const svc = codeServiceFor(kernel)
     router.handle('code:overview', () => svc.overview())

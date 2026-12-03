@@ -1,6 +1,4 @@
-// In-memory stand-ins for the services used by the Edge Functions: a small PostgREST emulator (the subset of
-// filters, ordering, upserts and deletes the server code uses), GoTrue's /auth/v1/user, the Telegram Bot API and a
-// scripted AI model. Used by tests/unit/server-*.test.ts.
+// Giả lập dịch vụ cho Edge Functions: PostgREST, GoTrue, Telegram Bot API, mô hình AI theo kịch bản
 import type { AiModel, GenerateInput } from '../../supabase/functions/_shared/gemini'
 
 export type Row = Record<string, unknown>
@@ -29,6 +27,7 @@ const PK: Record<string, string[]> = {
 }
 const UNIQUE: Record<string, string[][]> = { telegram_links: [['chat_id']] }
 
+// Đọc cột, hỗ trợ cú pháp JSON `cột->>khoá`
 function field(row: Row, col: string): unknown {
   const m = /^(\w+)->>(\w+)$/.exec(col)
   if (m) {
@@ -39,12 +38,14 @@ function field(row: Row, col: string): unknown {
   return row[col]
 }
 
+// So sánh số hoặc chuỗi như PostgREST
 function cmp(a: unknown, b: string): number {
   if (typeof a === 'number') return a - Number(b)
   const s = String(a)
   return s < b ? -1 : s > b ? 1 : 0
 }
 
+// Một hàng có thoả bộ lọc PostgREST `op.giá_trị` không
 function matches(row: Row, col: string, expr: string): boolean {
   const dot = expr.indexOf('.')
   const op = expr.slice(0, dot)
@@ -79,10 +80,10 @@ function matches(row: Row, col: string, expr: string): boolean {
 
 const RESERVED = new Set(['select', 'order', 'limit', 'offset', 'on_conflict'])
 
+// PostgREST giả: tập con bộ lọc, sắp xếp, upsert và xoá mà code server dùng
 export class FakePostgrest {
   readonly tables = new Map<string, Row[]>()
   readonly calls: RestCall[] = []
-  /** access token → user */
   readonly users = new Map<string, { id: string; email: string }>()
   private seq = 0
   private identity = 0
@@ -214,12 +215,13 @@ export class FakePostgrest {
   }
 }
 
-// ---------- Telegram ----------
+// Telegram
 export interface TgCall {
   method: string
   body: Record<string, unknown>
 }
 
+// Telegram Bot API giả: ghi lại mọi lệnh gọi
 export class FakeTelegramApi {
   readonly calls: TgCall[] = []
   readonly files = new Map<string, Uint8Array>()
@@ -257,8 +259,7 @@ export class FakeTelegramApi {
   }
 }
 
-// ---------- AI ----------
-/** Scripted model: each call pops the next answer (string or function of the input); records every input. */
+// Mô hình AI theo kịch bản: mỗi lần gọi lấy đáp án kế, ghi lại input
 export class FakeAi implements AiModel {
   readonly inputs: GenerateInput[] = []
   readonly answers: (string | ((input: GenerateInput) => string))[] = []
@@ -276,7 +277,7 @@ export class FakeAi implements AiModel {
   }
 }
 
-/** One fetch that routes Supabase and Telegram URLs to the fakes. */
+// Một fetch định tuyến URL Supabase và Telegram tới đồ giả
 export function combinedFetch(sb: FakePostgrest, tg: FakeTelegramApi) {
   return async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const url = String(input)
@@ -286,6 +287,7 @@ export function combinedFetch(sb: FakePostgrest, tg: FakeTelegramApi) {
   }
 }
 
+// Tạo một hàng đồng bộ như desktop đẩy lên
 export function syncRow(
   user: string,
   tbl: string,
@@ -296,13 +298,13 @@ export function syncRow(
   return { user_id: user, tbl, row_key: rowKey, data, deleted: false, device_id: null, client_updated_at: updatedAt }
 }
 
-// ---------- learner fixture (synced rows as the desktop pushes them) ----------
+// Dữ liệu người học (các hàng đồng bộ như desktop đẩy lên)
 export const USER = '11111111-1111-4111-8111-111111111111'
 export const OTHER = '22222222-2222-4222-8222-222222222222'
 export const CHAT = 777
 export const TZ = 'Asia/Ho_Chi_Minh'
 
-/** Activity row in the desktop's activity_log shape; `at` is UTC ISO, `date` the learner's local day. */
+// Hàng activity theo dạng activity_log của desktop; at là UTC ISO, date là ngày địa phương
 export function activity(
   at: string,
   date: string,
@@ -327,6 +329,7 @@ export function activity(
   }
 }
 
+// Bộ hàng đồng bộ mẫu của một người học
 export function learnerFixture(user = USER): Row[] {
   const rows: Row[] = [
     syncRow(user, 'user_profile', 'singleton', {
@@ -384,7 +387,7 @@ export function learnerFixture(user = USER): Row[] {
         last_review_at: '2026-11-01T00:00:00.000Z',
         learning_steps: 0,
       },
-      // A device clock running ahead: the server must still produce a newer client_updated_at.
+      // Đồng hồ máy chạy trước: server vẫn phải tạo client_updated_at mới hơn
       '2026-11-06T00:00:00.000Z',
     ),
     syncRow(user, 'review_schedules', 'commute', {
@@ -431,7 +434,7 @@ export function learnerFixture(user = USER): Row[] {
       created_at: '2026-11-01T13:00:00.000Z',
     }),
   ]
-  // Study on 3 days of the previous week and 3 days of this week (local evening ≈ 20:00 = 13:00Z).
+  // Học 3 ngày tuần trước và 3 ngày tuần này (tối địa phương ≈ 20:00 = 13:00Z)
   const acts: [string, string, string, string, number][] = [
     ['2026-10-27T13:00:00.000Z', '2026-10-27', 'listening', 'listening_done', 20],
     ['2026-10-29T13:00:00.000Z', '2026-10-29', 'reading', 'reading_done', 15],

@@ -1,4 +1,4 @@
-// AI prompts for Grammar Kingdom: extra drill exercises for a topic and "explain my mistake".
+// Prompt AI cho Grammar Kingdom: bài tập thêm và giải thích lỗi
 import { z } from 'zod'
 import type { GrammarTopic } from '@shared/content'
 import { JSON_ONLY, jsonPrompt, leaksAnswer } from '../../../main/kernel/ai/prompt'
@@ -28,14 +28,14 @@ export type GeneratedExercise = z.infer<typeof GeneratedExerciseSchema>
 export const GeneratedExercisesSchema = z.object({ exercises: z.array(GeneratedExerciseSchema).length(6) })
 export type GeneratedExercisesOutput = z.infer<typeof GeneratedExercisesSchema>
 
+// Đầu vào prompt tạo bài tập
 export interface ExercisesInput {
   topic: GrammarTopic
 }
 
-/** Returns a problem description when an exercise gives its answer away, else null. */
+// Trả về mô tả lỗi nếu bài tập lộ đáp án, ngược lại null
 export function exerciseLeak(e: Pick<GeneratedExercise, 'type' | 'prompt' | 'answer'>): string | null {
-  // Only the prompt is checked: mcq options are supposed to contain the answer. A gap hint such as "(live)"
-  // is fine for "lives" (word-bounded match), but "(go)" for the answer "go" is a leak.
+  // Chỉ kiểm tra đề: lựa chọn mcq được chứa đáp án; gợi ý "(go)" cho đáp án "go" là lộ
   for (const a of acceptedAnswers(e.answer))
     if (leaksAnswer(e.prompt, a)) return `the prompt "${e.prompt}" already contains the answer "${a}"`
   return null
@@ -136,7 +136,6 @@ export const exercisesPrompt = jsonPrompt<ExercisesInput, GeneratedExercisesOutp
   },
 })
 
-// ---------- explain my mistake ----------
 export const ExplanationSchema = z.object({
   explanationVi: z.string().min(1).max(1200),
   explanationEn: z.string().min(1).max(800),
@@ -146,6 +145,7 @@ export const ExplanationSchema = z.object({
 })
 export type ExplanationOutput = z.infer<typeof ExplanationSchema>
 
+// Đầu vào prompt giải thích lỗi
 export interface ExplainInput {
   topic: GrammarTopic
   exercise: { type: 'mcq' | 'gap'; prompt: string; options: string[]; answer: string; explanation: string }

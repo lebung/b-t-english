@@ -1,5 +1,4 @@
-// Practice modes over the word bank (no scheduling changes): spelling, meaning quiz, context cloze and
-// listening match. Results are tracked for the session only.
+// Luyện trên sổ từ: chính tả, trắc nghiệm nghĩa, điền ngữ cảnh, nghe chọn (kết quả chỉ trong phiên)
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -91,6 +90,7 @@ interface Result {
   correct: boolean
 }
 
+// Dựng các câu hỏi cho chế độ luyện
 function buildRounds(mode: Mode, items: VocabItem[], pool: WordLike[]): Round[] {
   const out: Round[] = []
   for (const item of pickPracticeSet(items, Math.min(items.length, ROUNDS * 3))) {
@@ -110,6 +110,7 @@ function buildRounds(mode: Mode, items: VocabItem[], pool: WordLike[]): Round[] 
   return out
 }
 
+// Chọn chế độ luyện và bắt đầu
 export function PracticePanel({ onGoToBank }: { onGoToBank: () => void }) {
   const L = useL()
   const bank = useApi('vocab:list', { limit: 500, sort: 'recent' })
@@ -118,7 +119,7 @@ export function PracticePanel({ onGoToBank }: { onGoToBank: () => void }) {
   const [rounds, setRounds] = useState<Round[]>([])
   const [message, setMessage] = useState<string | null>(null)
 
-  // Dictionary entries widen the distractor pool when the word bank is small.
+  // Từ điển bổ sung đáp án nhiễu khi sổ từ ít
   useEffect(() => {
     let alive = true
     api('vocab:dictionary', { limit: 200 })
@@ -134,6 +135,7 @@ export function PracticePanel({ onGoToBank }: { onGoToBank: () => void }) {
   const items = useMemo(() => bank.data?.items ?? [], [bank.data])
   const pool = useMemo<WordLike[]>(() => [...items, ...extras], [items, extras])
 
+  // Dựng vòng luyện rồi bắt đầu
   const start = (m: Mode) => {
     const r = buildRounds(m, items, pool)
     if (!r.length) {
@@ -212,6 +214,7 @@ export function PracticePanel({ onGoToBank }: { onGoToBank: () => void }) {
   )
 }
 
+// Chạy lần lượt các câu hỏi và tổng kết
 function Session({ rounds, onExit, onAgain }: { rounds: Round[]; onExit: () => void; onAgain: () => void }) {
   const L = useL()
   const [index, setIndex] = useState(0)
@@ -230,6 +233,7 @@ function Session({ rounds, onExit, onAgain }: { rounds: Round[]; onExit: () => v
     setIndex((i) => i + 1)
   }
 
+  // Sau khi trả lời, Enter chuyển sang câu kế
   useEffect(() => {
     if (!answered) return
     const onKey = (e: KeyboardEvent) => {
@@ -238,7 +242,7 @@ function Session({ rounds, onExit, onAgain }: { rounds: Round[]; onExit: () => v
         next()
       }
     }
-    // Defer so the Enter that submitted the answer does not also skip ahead.
+    // Hoãn để phím Enter vừa nộp bài không bỏ qua câu kế
     const t = setTimeout(() => window.addEventListener('keydown', onKey), 0)
     return () => {
       clearTimeout(t)
@@ -323,6 +327,7 @@ function Session({ rounds, onExit, onAgain }: { rounds: Round[]; onExit: () => v
   )
 }
 
+// Phản hồi sau khi chấm bài gõ
 function Feedback({ grade, expected }: { grade: SpellingGrade; expected: string }) {
   const L = useL()
   return (
@@ -341,6 +346,7 @@ function Feedback({ grade, expected }: { grade: SpellingGrade; expected: string 
   )
 }
 
+// Câu hỏi gõ chính tả
 function SpellingRound({
   item,
   onResult,
@@ -359,6 +365,7 @@ function SpellingRound({
     void speak(item.word)
     inputRef.current?.focus()
   }, [item.word])
+  // Chấm đáp án vừa gõ
   const check = () => {
     if (answered || !value.trim()) return
     const g = gradeSpelling(item.word, value)
@@ -409,6 +416,7 @@ function SpellingRound({
   )
 }
 
+// Câu hỏi điền chỗ trống theo ngữ cảnh
 function ClozeRound({
   item,
   cloze,
@@ -423,10 +431,11 @@ function ClozeRound({
   const L = useL()
   const [value, setValue] = useState('')
   const [grade, setGrade] = useState<SpellingGrade | null>(null)
+  // Chấm đáp án vừa gõ
   const check = () => {
     if (answered || !value.trim()) return
     let g = gradeSpelling(cloze.answer, value)
-    // The base form for an inflected gap ("run" for "running") is nearly right.
+    // Dạng gốc của chỗ trống biến thể (run cho running) coi như gần đúng
     if (g === 'wrong' && gradeSpelling(item.word, value) === 'correct') g = 'close'
     setGrade(g)
     onResult(g !== 'wrong')
@@ -477,6 +486,7 @@ function ClozeRound({
   )
 }
 
+// Câu hỏi trắc nghiệm (nghĩa hoặc nghe chọn)
 function McqRound({ round, onResult }: { round: Extract<Round, { mcq: Mcq }>; onResult: (ok: boolean) => void }) {
   const L = useL()
   const [choice, setChoice] = useState<number | null>(null)

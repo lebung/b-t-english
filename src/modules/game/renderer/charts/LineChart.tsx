@@ -1,8 +1,9 @@
-// Single-series line chart with a flat area fill, nice y ticks, optional target line and hover/keyboard tooltips.
+// Biểu đồ đường một chuỗi có vùng tô, trục đẹp và tooltip
 import { motion } from 'framer-motion'
 import { ChartEmpty, ChartTooltip, useActiveIndex, useChartIds, useElementWidth } from './common'
 import { closeArea, linearScale, linePath, niceTicks, shouldShowLabel, smoothPath, type Point } from './scale'
 
+// Một điểm của biểu đồ đường
 export interface LineDatum {
   key: string
   label: string
@@ -18,15 +19,14 @@ export interface LineChartProps {
   formatTick?: (v: number) => string
   tooltipTitle?: (d: LineDatum) => string
   emptyText: string
-  /** Fixed y domain (e.g. [0, 100] for percentages); otherwise computed from the data. */
   domain?: [number, number]
   target?: { value: number; label: string }
-  /** Points needed before a line is drawn (a single point is still shown as a dot). */
   minPoints?: number
 }
 
 const M = { top: 16, right: 14, bottom: 26, left: 40 }
 
+// Biểu đồ đường
 export function LineChart({
   data,
   title,

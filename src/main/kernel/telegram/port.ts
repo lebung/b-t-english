@@ -1,54 +1,53 @@
-// Contract between the Telegram bot service and the rest of the app. Modules never talk to the Telegram API
-// directly: they send messages and register commands / button callbacks through this port.
+// Hợp đồng giữa bot Telegram và phần còn lại của app
 
+// Module không gọi API Telegram trực tiếp, chỉ gửi qua port này
 export interface TelegramButton {
   text: string
-  /** Callback data, at most 64 bytes, e.g. "review:42:3". */
+  /** Callback data, tối đa 64 byte, vd "review:42:3" */
   data: string
 }
 
 export interface TelegramReply {
-  /** Plain text (escaped automatically). */
+  /** Văn bản thuần (tự escape) */
   text?: string
-  /** Telegram HTML subset: <b>, <i>, <u>, <s>, <code>, <pre>, <a href>, <blockquote>. Caller must escape user text. */
+  /** HTML con của Telegram; người gọi phải tự escape chữ người dùng */
   html?: string
-  /** Inline keyboard, rows of buttons. */
+  /** Bàn phím inline: các hàng nút */
   buttons?: TelegramButton[][]
   photo?: { data: Uint8Array; filename: string; caption?: string }
-  /** Optional voice/audio answer (e.g. TTS of an English sentence). */
+  /** Câu trả lời bằng giọng nói (vd TTS câu tiếng Anh) */
   audio?: { data: Uint8Array; filename: string; mimeType: string; caption?: string }
-  /** Button callbacks only: replace the message holding the pressed button instead of sending a new one. */
+  /** Chỉ cho callback: sửa tin chứa nút vừa bấm thay vì gửi tin mới */
   edit?: boolean
-  /** Button callbacks only: short pop-up text shown by Telegram (answerCallbackQuery). */
+  /** Chỉ cho callback: thông báo nhỏ hiện qua answerCallbackQuery */
   toast?: string
 }
 
 export interface TelegramContext {
   chatId: string
-  /** Text after the command name, trimmed. */
+  /** Phần chữ sau tên lệnh, đã trim */
   args: string
-  /** Telegram user's first name, when known. */
   firstName?: string
 }
 
 export interface TelegramCommand {
-  /** Command without slash, lowercase a–z0–9_. */
+  /** Tên lệnh không có dấu gạch chéo, chữ thường a-z0-9_ */
   name: string
   description: { en: string; vi: string }
   run(ctx: TelegramContext): Promise<TelegramReply | TelegramReply[] | void>
 }
 
 export interface TelegramPort {
-  /** True when a bot token and a linked chat are configured. */
+  /** Đã có token bot và chat được liên kết */
   isConnected(): boolean
-  /** Sends to the linked chat. Resolves false (never throws) when not connected or sending failed. */
+  /** Gửi tới chat đã liên kết; trả false (không ném lỗi) nếu chưa nối hoặc gửi hỏng */
   send(reply: TelegramReply | TelegramReply[]): Promise<boolean>
   registerCommand(cmd: TelegramCommand): void
-  /** Handles inline-button callbacks whose data starts with `${prefix}:`. */
+  /** Xử lý callback nút có data bắt đầu bằng "prefix:" */
   registerCallback(prefix: string, handler: (data: string, ctx: TelegramContext) => Promise<TelegramReply | void>): void
 }
 
-/** Used until the real service is wired (tests, or when Telegram is not configured). */
+// Bản giả dùng khi dịch vụ thật chưa nối (test hoặc chưa cấu hình Telegram)
 export class NullTelegram implements TelegramPort {
   readonly commands: TelegramCommand[] = []
   readonly callbacks = new Map<string, (data: string, ctx: TelegramContext) => Promise<TelegramReply | void>>()

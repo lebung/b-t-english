@@ -1,8 +1,8 @@
-// AI prompts of the Code module: explain why a beginner's Java program fails and give a hint (never the answer), and
-// explain a missed certification question once its key is shown.
+// Prompt AI của mode Code: giải thích lỗi Java cho người mới (chỉ gợi ý) và câu chứng chỉ đã làm sai
 import { z } from 'zod'
 import { JSON_ONLY, jsonPrompt } from '../../../main/kernel/ai/prompt'
 
+// Schema JSON của lời giải thích AI
 export const CodeExplanationSchema = z.object({
   explanationVi: z.string().min(1).max(1200),
   hint: z.string().min(1).max(400),
@@ -16,6 +16,7 @@ export interface CodeExplainInput {
   problem: string
 }
 
+// Prompt giải thích lỗi biên dịch hoặc test thất bại, chỉ gợi ý không đưa đáp án
 export const codeExplainPrompt = jsonPrompt<CodeExplainInput, CodeExplanationOutput>({
   id: 'code.explain',
   version: 1,
@@ -60,13 +61,13 @@ export interface CertExplainInput {
   objective: string
   question: string
   code: string | null
-  /** Options as "A. text", the right ones marked "(đúng)". */
+  // Các lựa chọn dạng "A. nội dung", đáp án đúng đánh dấu "(đúng)"
   options: string[]
   given: string
   explanation: string
 }
 
-/** OCP practice: the learner already sees the key; explain why their pick is wrong and how to spot the trap. */
+// Prompt giải thích câu chứng chỉ đã làm sai
 export const certExplainPrompt = jsonPrompt<CertExplainInput, CodeExplanationOutput>({
   id: 'code.certExplain',
   version: 1,

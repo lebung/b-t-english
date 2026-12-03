@@ -15,6 +15,7 @@ import { applyRows, emptyCache, rawRow, type SyncCache, type SyncRow } from '../
 
 const NOW = new Date('2026-11-05T09:00:00.000Z')
 const at = '2026-11-01T00:00:00.000Z'
+// Hàng đồng bộ mẫu
 const r = (tbl: string, row_key: string, data: Record<string, unknown>, seq = 1): SyncRow => ({
   tbl,
   row_key,
@@ -23,6 +24,7 @@ const r = (tbl: string, row_key: string, data: Record<string, unknown>, seq = 1)
   client_updated_at: at,
   seq,
 })
+// Hàng từ vựng và hàng lịch ôn của nó
 const vocab = (key: string, id: number) =>
   r('vocabulary', key, { id, word: key, word_key: key, meaning_vi: `nghĩa ${key}`, examples: '[]', created_at: at })
 const schedule = (key: string, id: number, state: string, due: string, extra: Record<string, unknown> = {}) =>
@@ -41,6 +43,7 @@ const schedule = (key: string, id: number, state: string, due: string, extra: Re
     ...extra,
   })
 
+// Bộ nhớ đệm đồng bộ mẫu với vài từ và lịch ôn
 function fixture(): SyncCache {
   return applyRows(
     emptyCache('u1'),
@@ -49,11 +52,11 @@ function fixture(): SyncCache {
       vocab('banana', 2),
       vocab('cherry', 3),
       vocab('durian', 4),
-      vocab('orphan', 5), // no schedule row → new card due now
+      vocab('orphan', 5),
       schedule('apple', 1, 'new', '2026-11-01T00:00:00.000Z'),
       schedule('banana', 2, 'review', '2026-11-04T00:00:00.000Z'),
       schedule('cherry', 3, 'review', '2026-11-03T00:00:00.000Z', { custom_column: 'keep me' }),
-      schedule('durian', 4, 'review', '2026-11-20T00:00:00.000Z'), // not due
+      schedule('durian', 4, 'review', '2026-11-20T00:00:00.000Z'),
     ],
     { pulled: true },
   )
@@ -109,7 +112,7 @@ describe('web review – rating to rows', () => {
       reps: 4,
       last_review_at: NOW.toISOString(),
     })
-    // Same FSRS result as the desktop scheduler.
+    // Cùng kết quả FSRS như bộ lập lịch của desktop
     const expected = new FsrsScheduler().review(card.memory, 3, NOW)
     expect(next).toEqual(expected)
 
@@ -132,7 +135,7 @@ describe('web review – rating to rows', () => {
       title: 'cherry',
       date: localDateKey(NOW),
     })
-    expect(act?.data.minutes).toBe(0.1) // 4 s → clamped to the 0.1 min floor
+    expect(act?.data.minutes).toBe(0.1)
     expect(xp?.data).toMatchObject({ amount: 1, source: 'review_done', skill: 'vocabulary', date: localDateKey(NOW) })
     expect(new Set([log?.row_key, act?.row_key, xp?.row_key]).size).toBe(3)
   })

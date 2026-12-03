@@ -1,6 +1,4 @@
-// Programming mode (Exercism Java track): map statuses and unlocking, placement, drafts, the Java runtime install
-// (fake Adoptium), and – when a JDK 17+ is installed on this machine – real program runs and JUnit grading,
-// including every exercise's reference solution passing its tests and the starter failing them.
+// Chế độ lập trình (Exercism Java): bản đồ, xếp lớp, bản nháp, cài Java; chạy thật khi có JDK 17+
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -13,8 +11,7 @@ import type { ExerciseView, PlacementView, TrackFile, TrackOverview } from '../.
 import type { JavaRuntimeStatus } from '../../src/modules/code/shared/types'
 import { makeApp, makeKernel } from '../helpers/kernel'
 
-// A JDK 17+ on PATH enables the tests that really run programs. `java` on PATH may be Oracle's javapath
-// launcher: the tests use the real java.exe from java.home, like the app does.
+// JDK 17+ trên PATH bật test chạy chương trình thật; dùng java.exe thật từ java.home vì `java` trên PATH có thể là launcher của Oracle
 const JAVA = (() => {
   const r = spawnSync('java', ['-XshowSettings:properties', '-version'], { encoding: 'utf8' })
   const out = `${r.stdout ?? ''}${r.stderr ?? ''}`
@@ -25,7 +22,7 @@ const JAVA = (() => {
 const java = JAVA ?? 'java'
 
 const first = TRACK.exercises[0]!
-/** The reference solution in the place of the learner's files. */
+// Lời giải mẫu thay cho file của người học
 const solutionOf = (slug: string): TrackFile[] => {
   const e = TRACK.exercises.find((x) => x.slug === slug)!
   return e.files.solution.map((f) => {
@@ -42,7 +39,7 @@ describe('programming mode – map, placement and drafts', () => {
     expect(o.next?.slug).toBe(first.slug)
     expect(o.exercises.filter((e) => e.status === 'open').map((e) => e.slug)).toEqual([first.slug])
     expect(o.progress).toMatchObject({ xp: 0, level: 1, done: 0, total: TRACK.exercises.length })
-    expect(o.runtime.state).not.toBe('ready') // tests never use the developer's JDK
+    expect(o.runtime.state).not.toBe('ready')
     expect(o.source.license).toBe('MIT')
   })
 
@@ -63,7 +60,6 @@ describe('programming mode – map, placement and drafts', () => {
     expect(o.exercises.find((e) => e.slug === 'log-levels')?.status).toBe('known')
     expect(o.next?.slug).not.toBe('lasagna')
     expect(o.progress.known).toBe(res.skippedExercises)
-    // "I'm new to Java" afterwards resets what is known
     await call('code:finishPlacement', { known: [] })
     expect((await call<TrackOverview>('code:overview')).progress.known).toBe(0)
   })
@@ -158,7 +154,7 @@ describe.skipIf(!JAVA)('programming mode – running and grading Java (JDK on th
       'import java.util.Scanner;\npublic class Main { public static void main(String[] a) { Scanner s = new Scanner(System.in); double d = s.nextDouble(); System.out.println(d * 2); } }',
       { stdin: '1.5\n' },
     )
-    expect(echo.stdout.trim()).toBe('3.0') // en-US number format even on a Vietnamese Windows
+    expect(echo.stdout.trim()).toBe('3.0')
     const loop = await runJava(java, 'public class Main { public static void main(String[] a) { while (true) {} } }', {
       timeoutMs: 3000,
     })
@@ -194,7 +190,6 @@ describe.skipIf(!JAVA)('programming mode – running and grading Java (JDK on th
     expect(ok.tasks.every((t) => t.passed)).toBe(true)
     expect(ok.completed?.xp).toBe(XP_PER_TASK * first.tasks.length + XP_BONUS)
     expect(ok.completed?.next).not.toBeNull()
-    // programming XP is its own; English XP is untouched, and the day counts for the shared streak
     expect(Number(kernel.db.value('SELECT COALESCE(SUM(amount), 0) FROM xp_events'))).toBe(xpBefore)
     expect(kernel.db.value("SELECT COUNT(*) FROM activity_log WHERE module = 'code'")).toBe(1)
     expect(svc.progress()).toMatchObject({ done: 1, xp: ok.completed?.xp })

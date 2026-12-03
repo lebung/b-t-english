@@ -1,5 +1,4 @@
-// Built-in features of the Telegram bot: /start /help /today /review /word /quiz /anh /reset, the AI tutor
-// for free text, photos (vision) and voice messages, and the inline-button callbacks they use.
+// Tính năng dựng sẵn của bot: lệnh, gia sư AI, ảnh, giọng nói, nút inline
 import { localDateKey } from '@core/dates'
 import type { Rating } from '@core/srs'
 import type { ImageProvider } from '@shared/telegram'
@@ -26,7 +25,7 @@ import {
 export type Replies = TelegramReply | TelegramReply[] | void
 export type CallbackHandler = (data: string, ctx: TelegramContext) => Promise<Replies>
 
-/** What the features need from the service (keeps this file free of polling / transport details). */
+// Những gì tính năng cần từ service (giữ file này không dính polling/vận chuyển)
 export interface BotHost {
   readonly k: Kernel
   readonly fetchImpl: typeof fetch
@@ -34,7 +33,7 @@ export interface BotHost {
   registerCallback(prefix: string, handler: CallbackHandler): void
   commandList(): TelegramCommand[]
   chatAction(chatId: string, action: ChatAction): Promise<void>
-  /** Sends a message right away (progress notices such as "drawing…"); never throws. */
+  /** Gửi ngay một tin (vd "đang vẽ..."); không bao giờ ném lỗi */
   notice(chatId: string, reply: TelegramReply): Promise<void>
   download(fileId: string): Promise<Uint8Array>
   imageProvider(): ImageProvider
@@ -42,11 +41,12 @@ export interface BotHost {
 }
 
 const esc = escapeHtml
+// Dịch vụ vẽ ảnh miễn phí, không cần key
 const POLLINATIONS = 'https://image.pollinations.ai/prompt/'
 const RATING_LABEL: Record<Rating, string> = { 1: '😵 Quên', 2: '😐 Khó', 3: '🙂 Nhớ', 4: '😎 Dễ' }
 const CEFR_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 
-/** Short-lived values referenced by inline buttons (callback data is limited to 64 bytes). */
+// Kho giá trị ngắn hạn mà nút inline tham chiếu (callback data chỉ 64 byte); giữ tối đa 300
 class PendingStore<T> {
   private readonly items = new Map<string, T>()
   private seq = 0
@@ -66,6 +66,7 @@ class PendingStore<T> {
   }
 }
 
+// Dữ liệu chờ gắn với nút: từ cần lưu hoặc câu quiz đang làm
 type Pending =
   | {
       kind: 'word'
@@ -83,8 +84,10 @@ type Pending =
     }
   | { kind: 'quiz'; quiz: Quiz; skill: QuizSkill; startedAt: number }
 
+// Chờ ms mili giây
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
+// Tin báo chưa có API key AI, kèm các lệnh vẫn dùng được offline
 export function noAiReply(): TelegramReply {
   return {
     html: [
@@ -96,6 +99,7 @@ export function noAiReply(): TelegramReply {
   }
 }
 
+// Đổi lỗi AI/Telegram/khác thành tin thân thiện; chi tiết đã ghi nhật ký
 export function errorReply(err: unknown): TelegramReply {
   if (err instanceof AiError) {
     return {
@@ -106,6 +110,7 @@ export function errorReply(err: unknown): TelegramReply {
   return { html: '⚠️ Có lỗi khi xử lý tin này, mình đã ghi vào nhật ký. Bạn thử lại nhé.' }
 }
 
+// Diễn đạt hạn ôn tiếp theo bằng "N phút/giờ/ngày nữa"
 function relativeDue(dueAt: string, now: Date): string {
   const mins = Math.max(0, Math.round((new Date(dueAt).getTime() - now.getTime()) / 60_000))
   if (mins < 60) return `${Math.max(1, mins)} phút nữa`
@@ -114,9 +119,10 @@ function relativeDue(dueAt: string, now: Date): string {
   return `${Math.round(hours / 24)} ngày nữa`
 }
 
+// Lệnh dựng sẵn: /start /help /today /review /word /quiz /anh /reset, gia sư AI cho chữ, ảnh, giọng nói và các nút inline
 export class BotFeatures {
   private readonly pending = new PendingStore<Pending>()
-  /** Card id → time the card was shown (for review duration and double-tap protection). */
+  // Id thẻ -> lúc hiện thẻ (tính thời gian ôn và chặn bấm đôi)
   private readonly reviewShown = new Map<number, number>()
   private readonly recentQuiz: string[] = []
   private wordRequests = 0
@@ -130,6 +136,7 @@ export class BotFeatures {
     return this.host.k
   }
 
+  // Đăng ký lệnh và callback nút với service
   register(): void {
     const h = this.host
     const cmd = (
@@ -163,7 +170,7 @@ export class BotFeatures {
     h.registerCallback('word', async () => this.wordOfDay())
   }
 
-  // ---------- help ----------
+  // Tin hướng dẫn; welcome=true dùng lời chào cho lần đầu
   help(welcome: boolean): TelegramReply {
     const lines = [
       welcome
@@ -181,7 +188,7 @@ export class BotFeatures {
     return { html: lines.join('\n') }
   }
 
-  // ---------- review ----------
+  // Hiện thẻ đến hạn tiếp theo (mặt trước), kèm nút hiện đáp án
   nextCard(): TelegramReply {
     const card = this.k.vocab.due(1)[0]
     if (!card) return { html: '🎉 Không còn thẻ nào cần ôn lúc này. Lưu thêm từ mới bằng /word nhé!' }
@@ -202,6 +209,7 @@ export class BotFeatures {
     }
   }
 
+  // Xử lý nút ôn thẻ: start, stop, show (hiện đáp án), rate (chấm FSRS)
   private async onReviewButton(data: string): Promise<Replies> {
     const [, action, idText, ratingText] = data.split(':')
     if (action === 'start') return this.nextCard()
@@ -239,6 +247,7 @@ export class BotFeatures {
       const rating = Number(ratingText)
       if (![1, 2, 3, 4].includes(rating)) return { toast: 'Nút không hợp lệ.' }
       const shownAt = this.reviewShown.get(id)
+      // Thẻ chưa hiện mà chưa đến hạn nghĩa là đã chấm rồi (chống bấm đôi)
       if (shownAt === undefined && new Date(item.review.dueAt).getTime() > this.k.now().getTime())
         return { toast: 'Thẻ này đã được chấm rồi.' }
       this.reviewShown.delete(id)
@@ -256,7 +265,7 @@ export class BotFeatures {
     return { toast: 'Nút này đã hết hạn.' }
   }
 
-  // ---------- saving words ----------
+  // Lưu từ đang chờ vào kho từ khi bấm nút 💾
   private onSave(data: string): TelegramReply {
     const id = data.split(':')[1] ?? ''
     const p = this.pending.get(id)
@@ -278,11 +287,12 @@ export class BotFeatures {
     return { toast: res.created ? `Đã lưu “${w.word}” vào kho từ ✅` : `“${w.word}” đã có trong kho từ.` }
   }
 
+  // Tạo nút lưu từ; từ được giữ trong PendingStore vì callback data quá ngắn
   private saveButton(word: Pending & { kind: 'word' }, label?: string): TelegramButton {
     return { text: label ?? `💾 ${truncate(word.word.word, 24)}`, data: `save:${this.pending.put(word)}` }
   }
 
-  // ---------- word of the day ----------
+  // Từ của ngày: AI chọn từ, không có AI thì lấy từ điển offline
   async wordOfDay(): Promise<TelegramReply> {
     const date = localDateKey(this.k.now())
     const n = this.wordRequests++
@@ -349,14 +359,14 @@ export class BotFeatures {
     }
   }
 
-  // ---------- quiz ----------
+  // Kỹ năng quiz yếu nhất; hoà thì chọn theo thứ tự grammar trước (nhiều lỗi lặp nhất)
   private weakestQuizSkill(): QuizSkill {
     const levels = this.k.learner.skillLevels()
     const rank = (s: QuizSkill) => CEFR_ORDER.indexOf(levels.find((l) => l.skill === s)?.cefr ?? 'B1')
-    // Stable choice on ties, preferring grammar (where most recurring mistakes live).
     return [...QUIZ_SKILLS].sort((a, b) => rank(a) - rank(b))[0] ?? 'grammar'
   }
 
+  // Tạo câu quiz nhắm vào điểm yếu và các lỗi hay gặp, tránh lặp câu gần đây
   async quiz(): Promise<TelegramReply> {
     if (!this.k.ai.isAvailable()) return noAiReply()
     const skill = this.weakestQuizSkill()
@@ -380,6 +390,7 @@ export class BotFeatures {
     }
   }
 
+  // Chấm câu trả lời quiz, ghi tiến độ và lỗi sai rồi hiện giải thích
   private async onQuizButton(data: string): Promise<Replies> {
     const [, action, qid, choiceText] = data.split(':')
     if (action === 'new') return this.quiz()
@@ -429,7 +440,7 @@ export class BotFeatures {
     }
   }
 
-  // ---------- tutor ----------
+  // Dựng HTML từ kết quả gia sư: trả lời, sửa lỗi, phát âm, từ mới kèm nút lưu
   private renderTutor(data: TgTutorOutput, transcript?: string): TelegramReply {
     const parts: string[] = []
     if (transcript) parts.push(`🎙 <b>Mình nghe được:</b> <i>${esc(transcript)}</i>`, '')
@@ -471,6 +482,7 @@ export class BotFeatures {
     return { html: parts.join('\n'), buttons }
   }
 
+  // Ghi các lỗi được sửa vào sổ lỗi; lỗi khi ghi không được phá câu trả lời
   private recordCorrections(data: TgTutorOutput): void {
     for (const c of data.corrections) {
       if (!c.pattern) continue
@@ -482,11 +494,12 @@ export class BotFeatures {
           correction: c.correction,
         })
       } catch {
-        /* never break the reply */
+        // Bỏ qua lỗi
       }
     }
   }
 
+  // Gọi gia sư AI với lịch sử và ngữ cảnh; lưu lượt hội thoại và lỗi sau khi có kết quả
   private async tutor(
     ctx: TelegramContext,
     message: string,
@@ -508,6 +521,7 @@ export class BotFeatures {
     return data
   }
 
+  // Tin chữ thường: gia sư sửa câu và trả lời
   async onText(ctx: TelegramContext, text: string): Promise<Replies> {
     if (!this.k.ai.isAvailable()) return noAiReply()
     await this.host.chatAction(ctx.chatId, 'typing')
@@ -517,6 +531,7 @@ export class BotFeatures {
     return this.renderTutor(data)
   }
 
+  // Lấy ảnh lớn nhất trong tin hoặc file đính kèm có mime image/*
   private imageOf(msg: TgMessage): { fileId: string; mimeType: string } | null {
     const largest = msg.photo?.[msg.photo.length - 1]
     if (largest) return { fileId: largest.file_id, mimeType: 'image/jpeg' }
@@ -529,12 +544,14 @@ export class BotFeatures {
     return this.imageOf(msg) !== null
   }
 
+  // Tải ảnh của tin nhắn nếu có
   async downloadImage(msg: TgMessage): Promise<{ data: Uint8Array; mimeType: string } | null> {
     const ref = this.imageOf(msg)
     if (!ref) return null
     return { data: await this.host.download(ref.fileId), mimeType: ref.mimeType }
   }
 
+  // Tin có ảnh: yêu cầu vẽ thì vẽ lại, còn lại gia sư đọc và chữa
   async onPhoto(ctx: TelegramContext, msg: TgMessage, caption: string): Promise<Replies> {
     let image: { data: Uint8Array; mimeType: string } | null
     try {
@@ -559,6 +576,7 @@ export class BotFeatures {
     return this.renderTutor(data)
   }
 
+  // Chọn engine TTS: theo cài đặt nếu có key, sau đó OpenAI rồi Gemini
   private ttsEngine(): UserProviderId | null {
     const cfg = this.k.ai.getConfig()
     if (cfg.mockMode) return 'gemini'
@@ -569,6 +587,7 @@ export class BotFeatures {
     return null
   }
 
+  // Tin thoại: phiên âm, gia sư góp ý, đọc lại câu đúng bằng TTS
   async onVoice(ctx: TelegramContext, msg: TgMessage): Promise<Replies> {
     const v = msg.voice ?? msg.audio
     if (!v) return
@@ -598,6 +617,7 @@ export class BotFeatures {
     if (!data) return { html: `🎙 <b>Mình nghe được:</b> <i>${esc(transcript)}</i>` }
     this.k.learner.addSkillProgress('speaking', data.corrections.length ? 0.5 : 1)
     const replies: TelegramReply[] = [this.renderTutor(data, transcript)]
+    // TTS lỗi chỉ ghi log, vẫn gửi phần chữ
     const engine = data.correctedSentence ? this.ttsEngine() : null
     if (engine && data.correctedSentence) {
       try {
@@ -618,7 +638,7 @@ export class BotFeatures {
     return replies
   }
 
-  // ---------- images ----------
+  // Tạo ảnh minh họa bằng Gemini hoặc Pollinations tuỳ cài đặt
   async draw(ctx: TelegramContext, request: string, image?: { data: Uint8Array; mimeType: string }): Promise<Replies> {
     const provider = this.host.imageProvider()
     if (provider === 'off')
@@ -630,6 +650,7 @@ export class BotFeatures {
       .map((m) => `${m.role === 'user' ? 'Learner' : 'Tutor'}: ${m.content.slice(0, 200)}`)
       .join('\n')
 
+    // Gemini: model ảnh tự vẽ; hết hạn mức thì báo bật billing hoặc đổi sang Pollinations
     if (provider === 'gemini') {
       await this.host.chatAction(ctx.chatId, 'upload_photo')
       try {
@@ -651,7 +672,7 @@ export class BotFeatures {
       }
     }
 
-    // Pollinations: AI writes an English prompt and a Vietnamese caption; the free service draws a picture without text.
+    // Pollinations: AI viết prompt tiếng Anh và chú thích tiếng Việt, dịch vụ miễn phí vẽ ảnh không chữ
     if (!this.k.ai.isAvailable()) return noAiReply()
     await this.host.notice(ctx.chatId, { text: '🎨 Đang vẽ, chờ mình khoảng 10–60 giây nhé…' })
     await this.host.chatAction(ctx.chatId, 'upload_photo')
@@ -663,19 +684,21 @@ export class BotFeatures {
     return this.photoReplies(picture.data, `lingua-quest.${picture.ext}`, plan.captionVi)
   }
 
+  // Chú thích quá dài thì tách thành tin chữ riêng sau ảnh
   private photoReplies(data: Uint8Array, filename: string, caption: string): TelegramReply[] {
     const text = caption.trim()
     if (text.length <= CAPTION_LIMIT) return [{ photo: { data, filename, ...(text ? { caption: text } : {}) } }]
     return [{ photo: { data, filename } }, { text }]
   }
 
-  /** Builds the Pollinations URL (exported for tests through the class). */
+  // Dựng URL Pollinations (public để test); luôn ép "no text" vì dịch vụ không viết được chữ
   static pollinationsUrl(promptEn: string, seed: number): string {
     let prompt = promptEn.replace(/\s+/g, ' ').trim().slice(0, 800)
     if (!/no text/i.test(prompt)) prompt += ', no text, no letters, no words'
     return `${POLLINATIONS}${encodeURIComponent(prompt)}?width=1024&height=1024&nologo=true&seed=${seed}`
   }
 
+  // Tải ảnh Pollinations, thử tối đa 3 lần và tôn trọng retry-after khi 429/402
   private async fetchPollinations(promptEn: string): Promise<{ data: Uint8Array; ext: string } | null> {
     const url = BotFeatures.pollinationsUrl(promptEn, Math.floor(Math.random() * 1_000_000))
     for (let attempt = 1; attempt <= 3; attempt++) {

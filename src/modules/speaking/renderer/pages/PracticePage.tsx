@@ -1,4 +1,4 @@
-// One speaking prompt: chooses the practice UI by kind and lists recent sessions for it.
+// Một đề nói: chọn giao diện luyện theo loại và liệt kê phiên gần đây
 import { ArrowLeft, Mic } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Badge, Button, CefrBadge, EmptyState, ErrorState, LoadingBlock, Section } from '@/components/ui'
@@ -10,6 +10,7 @@ import { ScenarioPractice } from '../components/ScenarioPractice'
 import { SentencePractice } from '../components/SentencePractice'
 import { KIND_META, useAiReady } from '../lib/shared'
 
+// Trang luyện một đề, chọn giao diện theo loại
 export default function PracticePage() {
   const L = useL()
   const tx = useTx()

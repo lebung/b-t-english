@@ -1,5 +1,4 @@
-// In-app Telegram bot against a fake Bot API: token handling, pairing, authorisation, commands, FSRS review
-// buttons, AI tutor memory, word saving, vision and voice paths, 409 conflicts and token secrecy.
+// Bot Telegram trong app với Bot API giả: token, ghép cặp, phân quyền, lệnh, nút ôn FSRS, nhớ hội thoại gia sư, ảnh, giọng nói
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -23,11 +22,11 @@ interface Call {
   body: Record<string, unknown>
 }
 
-/** Emulates the Bot API (and optionally other hosts such as Gemini or Pollinations). */
+// Giả lập Bot API (và tuỳ chọn các host khác như Gemini hay Pollinations)
 class FakeTelegram {
   readonly calls: Call[] = []
   readonly urls: string[] = []
-  /** Updates returned (all at once) by the next getUpdates call. */
+  // Các update trả về một lượt ở lần getUpdates kế tiếp
   readonly queue: TgUpdate[] = []
   readonly files = new Map<string, Uint8Array>()
   conflict = false
@@ -137,7 +136,7 @@ class FakeTelegram {
     return this.calls.filter((c) => c.method === method)
   }
 
-  /** Text of every message sent to `chatId` (HTML). */
+  // Nội dung mọi tin gửi tới `chatId` (HTML)
   sentTo(chatId: number): string[] {
     return this.calls
       .filter((c) => ['sendMessage', 'editMessageText'].includes(c.method) && String(c.body.chat_id) === String(chatId))
@@ -155,6 +154,7 @@ class FakeTelegram {
   }
 }
 
+// App với Bot API giả, tuỳ chọn đã có token và đã liên kết
 async function setup(opts: { mockAi?: boolean; linked?: boolean; token?: boolean } = {}) {
   const fake = new FakeTelegram()
   const app = await makeApp({ fetchImpl: fake.impl, mockAi: opts.mockAi ?? true, telegram: 'real' })
@@ -166,6 +166,7 @@ async function setup(opts: { mockAi?: boolean; linked?: boolean; token?: boolean
   return { ...app, fake, svc, poll }
 }
 
+// Số hàng (hoặc giá trị đầu) của câu SQL
 const rows = (k: Kernel, sql: string, p: (string | number)[] = []) => Number(k.db.value(sql, p) ?? 0)
 
 describe('Telegram bot: token and pairing', () => {
@@ -200,10 +201,10 @@ describe('Telegram bot: token and pairing', () => {
     expect(st.chatLinked).toBe(false)
     expect(st.pairingCode).toMatch(/^\d{6}$/)
     expect(JSON.stringify(st)).not.toContain(SECRET)
-    // Stored encrypted: the key file never contains the token in plain text.
+    // Lưu mã hoá: file khoá không bao giờ chứa token dạng rõ
     const keyFile = fs.readFileSync(path.join(dir, 'secure', 'keys.bin'), 'utf8')
     expect(keyFile).not.toContain(SECRET)
-    // The command menu is published (Vietnamese default + English).
+    // Menu lệnh được đăng (mặc định tiếng Việt + tiếng Anh)
     const menus = fake.of('setMyCommands')
     expect(menus).toHaveLength(2)
     expect((menus[0]?.body.commands as { command: string }[]).map((c) => c.command)).toEqual(
@@ -229,10 +230,10 @@ describe('Telegram bot: token and pairing', () => {
     expect(st).toMatchObject({ chatLinked: true, connected: true, pairingCode: null })
     expect(kernel.settings.getFlag(TELEGRAM_FLAGS.chatId)).toBe(String(ME))
     expect(fake.sentTo(ME).join('\n')).toContain('Đã liên kết')
-    // The offset is persisted so a restart does not handle the same updates again.
+    // Offset được lưu để khởi động lại không xử lý lại update cũ
     expect(Number(kernel.settings.getFlag(TELEGRAM_FLAGS.offset))).toBeGreaterThan(1)
 
-    // After linking, other chats are ignored completely.
+    // Sau khi liên kết, các chat khác bị bỏ qua hoàn toàn
     fake.reset()
     fake.text(STRANGER, `/start ${code}`)
     fake.press(STRANGER, 'review:start')
@@ -240,7 +241,7 @@ describe('Telegram bot: token and pairing', () => {
     expect(fake.sentTo(STRANGER)).toHaveLength(0)
     expect(fake.of('answerCallbackQuery')[0]?.body.text).toBe('Không được phép.')
 
-    // Unlinking shows a fresh pairing code; the bare code (without /start) also pairs.
+    // Huỷ liên kết hiện mã ghép cặp mới; mã trần (không /start) cũng ghép được
     const unlinked = await call<TelegramStatus>('telegram:unlink')
     expect(unlinked.chatLinked).toBe(false)
     fake.text(ME, unlinked.pairingCode as string)
@@ -257,7 +258,7 @@ describe('Telegram bot: token and pairing', () => {
     expect((await call<TelegramStatus>('telegram:status')).pairingCode).not.toBe(first)
 
     const legacy = await setup({ linked: false })
-    legacy.kernel.settings.setFlag(TELEGRAM_FLAGS.chatId, '123456') // imported from the Python bot's config.json
+    legacy.kernel.settings.setFlag(TELEGRAM_FLAGS.chatId, '123456')
     const st = await legacy.call<TelegramStatus>('telegram:status')
     expect(st).toMatchObject({ chatLinked: true, connected: true, pairingCode: null })
   })
@@ -296,7 +297,7 @@ describe('Telegram bot: token and pairing', () => {
     const { kernel, fake, poll, call, svc } = await setup()
     const logs: string[] = []
     kernel.log = { info: (m) => logs.push(m), warn: (m) => logs.push(m), error: (m) => logs.push(m) }
-    fake.networkDown = true // the thrown error message contains the full URL with the token
+    fake.networkDown = true
     const res = await poll()
     expect(res.code).toBe('network')
     expect(await kernel.telegram.send({ text: 'x' })).toBe(false)
@@ -404,7 +405,7 @@ describe('Telegram bot: commands', () => {
     expect(fake.of('answerCallbackQuery').at(-1)?.body.text).toBe('Đã lưu kết quả ôn tập')
     expect(fake.sentTo(ME).at(-1)).toContain('Không còn thẻ nào cần ôn')
 
-    // A second tap on an old button does not review the card twice.
+    // Bấm lần hai vào nút cũ không ôn thẻ hai lần
     fake.press(ME, `review:rate:${item.id}:4`, 41)
     await poll()
     expect(kernel.vocab.get(item.id)?.review.reps).toBe(1)
@@ -436,7 +437,7 @@ describe('Telegram bot: commands', () => {
     expect(fake.sentTo(ME)[0]).toContain('Quiz nhanh')
     const buttons = fake.lastButtons()
     expect(buttons.map((b) => b.text)).toEqual(['A', 'B', 'C', 'D'])
-    fake.press(ME, buttons[1]?.callback_data as string, 50) // the mock's answer is B
+    fake.press(ME, buttons[1]?.callback_data as string, 50)
     await poll()
     const result = String(fake.of('editMessageText').at(-1)?.body.text)
     expect(result).toContain('Chính xác')
@@ -464,13 +465,12 @@ describe('Telegram bot: commands', () => {
     expect(pollUrls[0]).toMatch(/^https:\/\/image\.pollinations\.ai\/prompt\/simple%20colorful/)
     expect(pollUrls[0]).toContain('no%20text')
     expect(pollUrls[0]).toContain('width=1024&height=1024&nologo=true')
-    expect(decodeURIComponent(pollUrls[0] as string)).not.toContain('trái cây') // only the English prompt leaves
+    expect(decodeURIComponent(pollUrls[0] as string)).not.toContain('trái cây')
     const photo = fake.of('sendPhoto')[0]
     expect(photo?.body.photo).toMatchObject({ file: true, size: 4 })
     expect(String(photo?.body.caption)).toContain('apple')
     expect(fake.sentTo(ME)[0]).toContain('Đang vẽ')
 
-    // Natural request, Gemini image model (mock returns a PNG).
     await call('telegram:updateSettings', { imageProvider: 'gemini', imageModel: 'gemini-2.5-flash-image' })
     fake.text(ME, 'vẽ cho mình con mèo đang học tiếng Anh')
     await poll()
@@ -521,7 +521,7 @@ describe('Telegram bot: AI tutor', () => {
     await poll()
     const [noKey, word] = fake.sentTo(ME)
     expect(noKey).toContain('Chưa có API key AI')
-    expect(word).toContain('Từ của ngày') // offline dictionary still works
+    expect(word).toContain('Từ của ngày')
     expect(word).toContain('offline')
   })
 
@@ -611,7 +611,7 @@ describe('Telegram bot: AI tutor', () => {
     )
     const html = fake.sentTo(ME)[0] as string
     expect(html).toContain('Mình nghe được')
-    expect(html).toContain('I like learning English every day.') // mock transcription
+    expect(html).toContain('I like learning English every day.')
     expect(html).toContain('Phát âm')
     const audio = fake.calls.find((c) => ['sendAudio', 'sendVoice', 'sendDocument'].includes(c.method))
     expect(audio).toBeDefined()

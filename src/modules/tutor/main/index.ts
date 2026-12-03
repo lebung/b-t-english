@@ -1,4 +1,4 @@
-// Main-process side of the tutor module: registers IPC handlers on the kernel router.
+// Phía main của module tutor: đăng ký IPC handler
 import type { ModuleMain } from '../../types.main'
 import { TutorService } from './service'
 

@@ -1,12 +1,12 @@
-// Minimal Telegram Bot API client over fetch. The bot token is part of the URL path (that is how the Bot API
-// works), so URLs are never logged and every error message passes through redactToken().
+// Client Bot API của Telegram; không log URL vì token nằm trong đường dẫn
 import type { TelegramButton } from './port'
 import { callbackDataOk, redactToken, splitHtml, stripHtml, TELEGRAM_CHUNK } from './format'
 
 const BASE = 'https://api.telegram.org'
-/** Telegram's own download limit for bots. */
+// Giới hạn tải file của Telegram cho bot (20 MB)
 const MAX_DOWNLOAD = 20 * 1024 * 1024
 
+// Mã lỗi gọn để UI và service ánh xạ sang thông báo
 export type TelegramErrorCode =
   | 'invalid_token'
   | 'conflict'
@@ -19,6 +19,7 @@ export type TelegramErrorCode =
   | 'cancelled'
   | 'too_large'
 
+// Thông báo tiếng Việt hiển thị cho người dùng theo từng mã lỗi
 const MESSAGES_VI: Record<TelegramErrorCode, string> = {
   invalid_token: 'Token bot không hợp lệ hoặc đã bị thu hồi (401). Lấy lại token từ @BotFather.',
   conflict:
@@ -33,8 +34,9 @@ const MESSAGES_VI: Record<TelegramErrorCode, string> = {
   too_large: 'File quá lớn (Telegram cho bot tải tối đa 20 MB).',
 }
 
+// Lỗi API; detail luôn đã che token nên log/hiển thị an toàn
 export class TelegramApiError extends Error {
-  /** Telegram's description (or the network error), token-free. */
+  /** Mô tả của Telegram (hoặc lỗi mạng), không chứa token */
   readonly detail: string
 
   constructor(
@@ -43,6 +45,7 @@ export class TelegramApiError extends Error {
     readonly status?: number,
     readonly retryAfterSec?: number,
   ) {
+    // Token nằm trong URL nên mọi thông điệp lỗi phải qua redactToken
     const clean = redactToken(detail).slice(0, 300)
     super(`${code}${clean ? `: ${clean.slice(0, 200)}` : ''}`)
     this.name = 'TelegramApiError'
@@ -112,6 +115,7 @@ export interface FileUpload {
 
 export type ChatAction = 'typing' | 'upload_photo' | 'upload_voice' | 'record_voice'
 
+// Dựng inline keyboard; bỏ nút rỗng hoặc callback data quá 64 byte
 const keyboard = (buttons?: TelegramButton[][]) => {
   const rows = (buttons ?? [])
     .map((row) =>
@@ -121,8 +125,9 @@ const keyboard = (buttons?: TelegramButton[][]) => {
   return rows.length ? { inline_keyboard: rows } : undefined
 }
 
+// Ánh xạ mã HTTP/mô tả của Telegram sang TelegramErrorCode
 export function classifyTelegramError(status: number, description = ''): TelegramErrorCode {
-  if (status === 401 || status === 404) return 'invalid_token' // a malformed token in the path yields 404
+  if (status === 401 || status === 404) return 'invalid_token'
   if (status === 409) return 'conflict'
   if (status === 429) return 'rate_limited'
   if (status === 403) return 'forbidden'
@@ -132,17 +137,19 @@ export function classifyTelegramError(status: number, description = ''): Telegra
   return 'bad_request'
 }
 
+// Client Bot API tối giản trên fetch; không bao giờ log URL vì token nằm trong đường dẫn
 export class TelegramApi {
   constructor(
     private readonly token: string,
     private readonly fetchImpl: typeof fetch = fetch,
   ) {}
 
-  /** Numeric bot id (the part of the token before the colon) – not secret. */
+  /** Id số của bot (phần trước dấu hai chấm), không bí mật */
   get botId(): string {
     return this.token.split(':')[0] ?? ''
   }
 
+  // Gọi một method Bot API với timeout, huỷ qua signal và phân loại lỗi
   private async request<T>(
     method: string,
     body?: Record<string, unknown> | FormData,
@@ -159,6 +166,7 @@ export class TelegramApi {
     }, opts.timeoutMs ?? 30_000)
     let res: Response
     try {
+      // FormData (upload file) để fetch tự đặt content-type kèm boundary
       const isForm = typeof FormData !== 'undefined' && body instanceof FormData
       res = await this.fetchImpl(`${BASE}/bot${this.token}/${method}`, {
         method: 'POST',
@@ -176,6 +184,7 @@ export class TelegramApi {
     }
     let data: TgResponse<T>
     try {
+      // Phản hồi không phải JSON hợp lệ thì quy về lỗi có phân loại
       data = (await res.json()) as TgResponse<T>
     } catch {
       throw new TelegramApiError(res.ok ? 'bad_request' : classifyTelegramError(res.status), 'invalid JSON', res.status)
@@ -194,7 +203,7 @@ export class TelegramApi {
     return this.request<TgUser>('getMe', {}, { signal, timeoutMs: 20_000 })
   }
 
-  /** Long polling: waits up to `timeoutSec` for new updates. */
+  // Long polling: chờ tối đa timeoutSec giây; timeout fetch dài hơn 15 giây để không tự ngắt trước
   getUpdates(offset: number | null, timeoutSec = 25, signal?: AbortSignal): Promise<TgUpdate[]> {
     return this.request<TgUpdate[]>(
       'getUpdates',
@@ -207,7 +216,7 @@ export class TelegramApi {
     )
   }
 
-  /** Sends HTML, split into several messages when longer than 4000 characters. Buttons go on the last part. */
+  // Gửi HTML, tách nhiều tin nếu dài hơn 4000 ký tự; nút chỉ gắn vào tin cuối
   async sendMessage(
     chatId: string,
     html: string,
@@ -222,7 +231,7 @@ export class TelegramApi {
         const msg = await this.request<TgMessage>('sendMessage', { ...base, text: part, parse_mode: 'HTML' }, opts)
         lastId = msg.message_id
       } catch (err) {
-        // Malformed HTML from a caller must not swallow the message: retry as plain text.
+        // HTML lỗi từ người gọi không được nuốt tin: gửi lại dạng văn bản thuần
         if (err instanceof TelegramApiError && err.code === 'bad_request' && /parse|entit/i.test(err.detail)) {
           const msg = await this.request<TgMessage>('sendMessage', { ...base, text: stripHtml(part) }, opts)
           lastId = msg.message_id
@@ -232,6 +241,7 @@ export class TelegramApi {
     return lastId
   }
 
+  // Upload file qua multipart; chú thích HTML và nút tuỳ chọn
   private async upload(
     method: 'sendPhoto' | 'sendAudio' | 'sendVoice' | 'sendDocument',
     field: string,
@@ -254,11 +264,11 @@ export class TelegramApi {
     return msg.message_id
   }
 
+  // Ảnh quá lớn/lạ bị sendPhoto từ chối nhưng sendDocument vẫn nhận
   async sendPhoto(chatId: string, file: FileUpload, captionHtml?: string, buttons?: TelegramButton[][]) {
     try {
       return await this.upload('sendPhoto', 'photo', chatId, file, captionHtml, buttons)
     } catch (err) {
-      // Very large or unusual images are rejected by sendPhoto but accepted as documents.
       if (err instanceof TelegramApiError && (err.code === 'bad_request' || err.code === 'too_large'))
         return this.upload('sendDocument', 'document', chatId, file, captionHtml, buttons)
       throw err
@@ -269,12 +279,12 @@ export class TelegramApi {
     return this.upload('sendAudio', 'audio', chatId, file, captionHtml, buttons)
   }
 
-  /** Any file (e.g. WAV audio, which sendAudio does not accept). */
+  // Gửi file bất kỳ (vd WAV mà sendAudio không nhận)
   sendDocument(chatId: string, file: FileUpload, captionHtml?: string, buttons?: TelegramButton[][]) {
     return this.upload('sendDocument', 'document', chatId, file, captionHtml, buttons)
   }
 
-  /** Voice notes must be OGG/Opus; other formats go through sendAudio. */
+  // Tin thoại phải là OGG/Opus; định dạng khác đi qua sendAudio
   sendVoice(chatId: string, file: FileUpload, captionHtml?: string, buttons?: TelegramButton[][]) {
     return this.upload('sendVoice', 'voice', chatId, file, captionHtml, buttons)
   }
@@ -283,6 +293,7 @@ export class TelegramApi {
     await this.request<boolean>('sendChatAction', { chat_id: chatId, action }, { timeoutMs: 10_000 })
   }
 
+  // Tắt vòng xoay trên nút; toast tối đa 200 ký tự nên cắt ở 190
   async answerCallbackQuery(id: string, text?: string): Promise<void> {
     await this.request<boolean>(
       'answerCallbackQuery',
@@ -291,6 +302,7 @@ export class TelegramApi {
     )
   }
 
+  // Sửa tin đã gửi; bỏ qua lỗi "not modified" khi nội dung không đổi
   async editMessageText(chatId: string, messageId: number, html: string, buttons?: TelegramButton[][]): Promise<void> {
     const text = splitHtml(html, TELEGRAM_CHUNK)[0] ?? '…'
     try {
@@ -312,7 +324,7 @@ export class TelegramApi {
     return this.request('getFile', { file_id: fileId })
   }
 
-  /** Downloads a file the user sent (photo, voice…). */
+  // Tải file người dùng gửi (ảnh, giọng nói...), kiểm tra dung lượng cả trước và sau khi tải
   async downloadFile(fileId: string): Promise<Uint8Array> {
     const info = await this.getFile(fileId)
     if (!info.file_path) throw new TelegramApiError('bad_request', 'file has no path')

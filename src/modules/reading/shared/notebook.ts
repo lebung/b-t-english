@@ -1,6 +1,7 @@
-// The book notebook as Markdown, to keep or print outside the app (pure: shared by the renderer and the tests).
+// Sổ tay sách dạng Markdown (hàm thuần, dùng chung)
 import type { BookNotebook } from '../contract'
 
+// Trích dẫn nhiều dòng trong Markdown
 const quote = (t: string) =>
   t
     .trim()
@@ -8,7 +9,7 @@ const quote = (t: string) =>
     .map((l) => `> ${l}`)
     .join('\n')
 
-/** Notes grouped by chapter, then the saved words as a table. Vietnamese labels, like the rest of the app. */
+// Ghi chú theo chương rồi bảng từ đã lưu
 export function notebookMarkdown(nb: BookNotebook, today: string): string {
   const out: string[] = [`# ${nb.book.title}`]
   if (nb.book.author) out.push(`_${nb.book.author}_`)
@@ -42,7 +43,7 @@ export function notebookMarkdown(nb: BookNotebook, today: string): string {
   return out.join('\n')
 }
 
-/** A file name from a book title: letters, digits and dashes only. */
+// Tên file từ tiêu đề sách
 export function notebookFileName(title: string): string {
   const base = title
     .normalize('NFD')

@@ -1,5 +1,4 @@
-// Maps the lucide icon names stored on achievements (see ACHIEVEMENTS in core/game) to components,
-// with a safe fallback so a new or misspelled name never breaks the grid.
+// Ánh xạ tên icon lucide của thành tựu sang component, có fallback an toàn
 import {
   Award,
   BookOpen,
@@ -63,7 +62,7 @@ export const ACHIEVEMENT_ICONS: Record<string, LucideIcon> = {
 
 export const FALLBACK_ACHIEVEMENT_ICON: LucideIcon = Award
 
-/** Normalises "book-open", "book_open" or "bookOpen" to the PascalCase lucide export name. */
+// Chuẩn hoá tên về PascalCase của lucide
 export function normalizeIconName(name: string): string {
   return name
     .trim()
@@ -73,9 +72,10 @@ export function normalizeIconName(name: string): string {
     .join('')
 }
 
+// Tìm icon của thành tựu, mặc định nếu tên lạ
 export function resolveAchievementIcon(name: string | null | undefined): LucideIcon {
   if (!name) return FALLBACK_ACHIEVEMENT_ICON
-  // Own-property check so names like "constructor" never resolve to Object.prototype members.
+  // Kiểm tra own-property để "constructor" không trỏ tới Object.prototype
   const pick = (k: string) => (Object.hasOwn(ACHIEVEMENT_ICONS, k) ? ACHIEVEMENT_ICONS[k] : undefined)
   return pick(name) ?? pick(normalizeIconName(name)) ?? FALLBACK_ACHIEVEMENT_ICON
 }

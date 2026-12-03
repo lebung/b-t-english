@@ -1,4 +1,4 @@
-// Word bank list: search, filters (state / topic / source), sort, grid or list layout, quick favorite.
+// Danh sách sổ từ: tìm, lọc, sắp xếp, lưới/danh sách, yêu thích nhanh
 import { Heart, LayoutGrid, Library, List, Plus, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { VocabItem } from '@shared/types'
@@ -26,6 +26,7 @@ const PAGE = 60
 type StateFilter = (typeof STATE_FILTERS)[number]['value']
 type Sort = (typeof SORTS)[number]['value']
 
+// Sổ từ: thanh lọc và lưới/danh sách từ
 export function WordBank({
   version,
   onOpen,
@@ -68,6 +69,7 @@ export function WordBank({
   const total = list.data?.total ?? 0
   const filtered = !!(debounced || state || topic || source)
 
+  // Bật/tắt yêu thích của một từ
   const toggleFav = async (v: VocabItem) => {
     try {
       const updated = await api('vocab:update', { id: v.id, patch: { isFavorite: !v.isFavorite } })
@@ -219,6 +221,7 @@ export function WordBank({
   )
 }
 
+// Nút yêu thích trên thẻ từ
 function FavButton({ v, onFav }: { v: VocabItem; onFav: () => void }) {
   const L = useL()
   return (
@@ -234,6 +237,7 @@ function FavButton({ v, onFav }: { v: VocabItem; onFav: () => void }) {
   )
 }
 
+// Nhãn hạn ôn của một từ
 function DueLabel({ v }: { v: VocabItem }) {
   const L = useL()
   const fmt = useFormat()
@@ -246,6 +250,7 @@ function DueLabel({ v }: { v: VocabItem }) {
   )
 }
 
+// Từ dạng ô lưới
 function WordTile({ v, onOpen, onFav }: { v: VocabItem; onOpen: () => void; onFav: () => void }) {
   const tx = useTx()
   return (
@@ -279,6 +284,7 @@ function WordTile({ v, onOpen, onFav }: { v: VocabItem; onOpen: () => void; onFa
   )
 }
 
+// Từ dạng dòng
 function WordRow({ v, onOpen, onFav }: { v: VocabItem; onOpen: () => void; onFav: () => void }) {
   const tx = useTx()
   return (

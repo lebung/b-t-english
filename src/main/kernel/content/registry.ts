@@ -1,5 +1,4 @@
-// Content registry: bundled original content (and later third-party packs) validated with zod on first
-// access. An invalid item is skipped and reported instead of crashing the app.
+// Registry nội dung đóng gói, kiểm tra bằng zod; mục lỗi bị bỏ qua và báo lại
 import type { z } from 'zod'
 import { CefrWordSchema, type CefrWord } from '@shared/packs'
 import { vocabularyItems } from '@core/vocabItems'
@@ -31,12 +30,14 @@ import speakingJson from '@content/speaking-prompts.json'
 import writingJson from '@content/writing-prompts.json'
 import cefrVocabJson from '@content/packs/cefr-vocab/words.json'
 
+// Lỗi của một phần tử nội dung không qua được schema
 export interface ContentIssue {
   collection: string
   index: number
   message: string
 }
 
+// Kiểm từng phần tử bằng zod; phần tử sai bị bỏ qua và ghi vào issues
 function parseList<T>(collection: string, raw: unknown, schema: z.ZodType<T>, issues: ContentIssue[]): T[] {
   if (!Array.isArray(raw)) {
     issues.push({ collection, index: -1, message: 'not an array' })
@@ -51,6 +52,7 @@ function parseList<T>(collection: string, raw: unknown, schema: z.ZodType<T>, is
   return out
 }
 
+// Nguồn dữ liệu thô của từng bộ nội dung (test có thể truyền bản giả)
 export interface ContentSources {
   reading: unknown
   listening: unknown
@@ -60,10 +62,11 @@ export interface ContentSources {
   cinema: unknown
   assessment: unknown
   dictionary: unknown
-  /** CEFR vocabulary pack words (default: the bundled pack). */
+  /** Từ của gói từ vựng CEFR (mặc định: gói đi kèm). */
   cefrVocab?: unknown
 }
 
+// Nội dung đóng gói sẵn trong app
 const BUNDLED: ContentSources = {
   reading: readingJson,
   listening: listeningJson,
@@ -75,6 +78,7 @@ const BUNDLED: ContentSources = {
   dictionary: dictionaryJson,
 }
 
+// Registry nội dung: parse lười lần đầu truy cập, mục lỗi không làm sập app
 export class ContentRegistry {
   readonly issues: ContentIssue[] = []
   private cache = new Map<string, unknown>()
@@ -83,6 +87,7 @@ export class ContentRegistry {
 
   private cefrIndex: Map<string, CefrWord> | null = null
 
+  // Parse bằng zod lần đầu rồi cache theo khoá
   private load<T>(key: keyof ContentSources, schema: z.ZodType<T>): T[] {
     if (!this.cache.has(key)) this.cache.set(key, parseList(key, this.sources[key], schema, this.issues))
     return this.cache.get(key) as T[]
@@ -106,7 +111,7 @@ export class ContentRegistry {
   stories(): CinemaStory[] {
     return this.load('cinema', CinemaStorySchema)
   }
-  /** Placement items: the bundled bank plus vocabulary items generated from the CEFR word lists. */
+  /** Câu hỏi xếp lớp: ngân hàng đi kèm cộng câu từ vựng sinh từ danh sách từ CEFR. */
   assessment(): AssessmentItem[] {
     if (!this.cache.has('assessment+vocab'))
       this.cache.set('assessment+vocab', [
@@ -119,7 +124,7 @@ export class ContentRegistry {
     return this.load('dictionary', DictionaryEntrySchema)
   }
 
-  /** CEFR-levelled words with Vietnamese meanings and examples (cefr-vocab pack), easiest and most frequent first. */
+  /** Từ có CEFR kèm nghĩa Việt và ví dụ (gói cefr-vocab), dễ và thường gặp trước. */
   cefrWords(): CefrWord[] {
     if (!this.cache.has('cefrVocab'))
       this.cache.set(
@@ -129,7 +134,7 @@ export class ContentRegistry {
     return this.cache.get('cefrVocab') as CefrWord[]
   }
 
-  /** A word of the CEFR pack by its headword or a spelling variant (case-insensitive). */
+  /** Từ của gói CEFR theo từ gốc hoặc biến thể (không phân biệt hoa thường). */
   cefrWord(word: string): CefrWord | null {
     if (!this.cefrIndex) {
       this.cefrIndex = new Map()
@@ -141,7 +146,7 @@ export class ContentRegistry {
     return this.cefrIndex.get(word.trim().toLowerCase()) ?? null
   }
 
-  /** Looks a word up in the offline dictionary, then in glossaries of bundled content. */
+  /** Tra từ điển offline, sau đó đến glossary của nội dung đi kèm. */
   lookup(word: string): {
     entry: DictionaryEntry | (ReadingPassage['glossary'][number] & { topic?: string })
     source: 'offline' | 'content'
@@ -158,7 +163,7 @@ export class ContentRegistry {
       const g = t.keyVocabulary.find((e) => e.word.toLowerCase() === key)
       if (g) return { entry: { ...g, topic: t.topic }, source: 'content' }
     }
-    // General word list last: context-specific meanings above are better when a passage defines the word.
+    // Danh sách từ chung xếp cuối: nghĩa theo ngữ cảnh ở trên chính xác hơn khi bài định nghĩa từ
     const c = this.cefrWord(key)
     if (c && c.vi.length)
       return {

@@ -1,8 +1,9 @@
-// Renders a markdown-lite tree with React elements only (no dangerouslySetInnerHTML).
+// Dựng cây markdown-lite bằng React element, không dùng dangerouslySetInnerHTML
 import { Fragment, useMemo, type ReactNode } from 'react'
 import { InteractiveText } from '@/components/learning'
 import { parseMarkdownLite, type Inline } from '../lib/markdownLite'
 
+// Hiện văn bản markdown-lite, có thể bấm từ để tra
 export function RichText({
   text,
   interactive,
@@ -13,8 +14,9 @@ export function RichText({
   sourceRef?: string
 }) {
   const blocks = useMemo(() => parseMarkdownLite(text), [text])
-  // Word popovers render block elements, which are not allowed inside <p>.
+  // Popover từ dùng phần tử khối, không được nằm trong <p>
   const Para = interactive ? 'div' : 'p'
+  // Dựng các đoạn inline
   const renderInline = (nodes: Inline[], keyPrefix: string): ReactNode[] =>
     nodes.map((n, i) => {
       const key = `${keyPrefix}.${i}`

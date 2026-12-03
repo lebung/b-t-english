@@ -1,9 +1,4 @@
-// Offline grammar and spelling check with LanguageTool (LGPL-2.1, languagetool.org), run as a local HTTP server.
-//
-// Installed on request: the official LanguageTool 6.6 zip (the last packaged release) is downloaded, checked against
-// a pinned SHA-256 (the project publishes none), extracted with Windows' tar.exe, and started with the Java runtime of
-// the programming mode (a JDK on the PC or Temurin). The server listens on 127.0.0.1 only, starts on the first
-// check, and stops after 10 idle minutes or when the app quits.
+// Kiểm tra ngữ pháp/chính tả offline bằng LanguageTool (LGPL-2.1, languagetool.org) qua server HTTP cục bộ
 import { execFile, spawn, type ChildProcess } from 'node:child_process'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -17,7 +12,7 @@ export const LT_SHA256 = '53600506b399bb5ffe1e4c8dec794fd378212f14aaf38ccef9b6f8
 export const LT_BYTES = 251_998_221
 const IDLE_MS = 10 * 60_000
 
-/** Server settings measured to keep the JVM around 300 MB with fast checks after warm-up. */
+// Cấu hình server đo được để JVM ~300 MB, kiểm tra nhanh sau khi khởi động
 const LT_CONFIG = [
   'cacheSize=500',
   'cacheTTLSeconds=600',
@@ -58,7 +53,7 @@ interface LtResponse {
   }[]
 }
 
-/** LanguageTool's /v2/check response → the matches the app shows (at most 5 suggestions each). */
+// Đổi phản hồi /v2/check của LanguageTool thành lỗi hiển thị (tối đa 5 gợi ý)
 export function toMatches(res: LtResponse): GrammarMatch[] {
   return (res.matches ?? []).map((m) => {
     const category = m.rule?.category?.id ?? 'MISC'
@@ -80,16 +75,15 @@ export function toMatches(res: LtResponse): GrammarMatch[] {
 }
 
 export interface LanguageToolDeps {
-  /** userData/runtimes */
   dir: string
-  /** Resolves the JDK's java executable (null when Java is not installed). */
   java: () => Promise<string | null>
   fetchImpl: typeof fetch
   log: { info(m: string): void; warn(m: string): void }
-  /** An already extracted LanguageTool folder (tests); default: <dir>/LanguageTool-<version>. */
+  /** Thư mục LanguageTool đã giải nén sẵn (dùng cho test) */
   home?: string
 }
 
+// Xin một cổng TCP trống từ hệ điều hành
 const freePort = () =>
   new Promise<number>((resolve, reject) => {
     const s = net.createServer()
@@ -100,6 +94,7 @@ const freePort = () =>
     })
   })
 
+// Quản lý cài đặt và server LanguageTool
 export class LanguageTool {
   private st: GrammarStatus = {
     state: 'missing',
@@ -118,17 +113,19 @@ export class LanguageTool {
     if (this.home()) this.st.state = 'ready'
   }
 
-  /** The extracted LanguageTool folder, when installed. */
+  // Thư mục LanguageTool đã giải nén, nếu đã cài
   private home(): string | null {
     const h = this.deps.home ?? path.join(this.deps.dir, `LanguageTool-${LT_VERSION}`)
     return fs.existsSync(path.join(h, 'languagetool-server.jar')) ? h : null
   }
 
+  // Trạng thái cài đặt hiện tại
   status(): GrammarStatus {
     if (this.st.state === 'missing' && this.home()) this.st = { ...this.st, state: 'ready' }
     return { ...this.st }
   }
 
+  // Cài LanguageTool (dùng chung một lần cài đang chạy)
   install(): Promise<GrammarStatus> {
     if (this.installing) return this.installing
     if (this.home()) return Promise.resolve(this.status())
@@ -138,6 +135,7 @@ export class LanguageTool {
     return this.installing
   }
 
+  // Tải zip, kiểm SHA-256, giải nén
   private async doInstall(): Promise<GrammarStatus> {
     const tmp = path.join(this.deps.dir, 'tmp')
     const zip = path.join(tmp, `LanguageTool-${LT_VERSION}.zip`)
@@ -198,7 +196,7 @@ export class LanguageTool {
     return this.status()
   }
 
-  /** Starts the local server if needed and returns its port. */
+  // Khởi động server cục bộ nếu cần và trả về cổng
   private ensureServer(): Promise<number> {
     if (this.proc && this.port) return Promise.resolve(this.port)
     if (this.starting) return this.starting
@@ -208,6 +206,7 @@ export class LanguageTool {
     return this.starting
   }
 
+  // Chạy server Java trên 127.0.0.1 và chờ sẵn sàng
   private async startServer(): Promise<number> {
     const home = this.home()
     if (!home) throw new Error('not installed')
@@ -242,7 +241,7 @@ export class LanguageTool {
         if (this.st.state === 'starting' || this.st.state === 'ready') this.st = { ...this.st, state: 'ready' }
       }
     })
-    // Wait until the server answers (first start with prewarming takes a few seconds).
+    // Chờ server trả lời (lần đầu có prewarm mất vài giây)
     const deadline = Date.now() + 60_000
     for (;;) {
       if (!this.proc) throw new Error('LanguageTool dừng ngay khi khởi động')
@@ -250,7 +249,7 @@ export class LanguageTool {
         const r = await this.deps.fetchImpl(`http://127.0.0.1:${port}/v2/languages`)
         if (r.ok) break
       } catch {
-        /* not up yet */
+        /* chưa chạy */
       }
       if (Date.now() > deadline) {
         this.stop()
@@ -263,13 +262,14 @@ export class LanguageTool {
     return port
   }
 
+  // Đặt lại bộ đếm tự dừng khi rảnh
   private touch() {
     if (this.idle) clearTimeout(this.idle)
     this.idle = setTimeout(() => this.stop(), IDLE_MS)
     this.idle.unref?.()
   }
 
-  /** Checks English text (en-US); throws 'not installed' / 'java' when a prerequisite is missing. */
+  // Kiểm tra tiếng Anh (en-US); ném 'not installed'/'java' khi thiếu điều kiện
   async check(text: string): Promise<GrammarMatch[]> {
     const port = await this.ensureServer()
     this.touch()
@@ -283,7 +283,7 @@ export class LanguageTool {
     return toMatches((await res.json()) as LtResponse)
   }
 
-  /** Stops the server (idle timeout, app quit). */
+  // Dừng server (hết thời gian rảnh hoặc thoát app)
   stop(): void {
     if (this.idle) clearTimeout(this.idle)
     const p = this.proc

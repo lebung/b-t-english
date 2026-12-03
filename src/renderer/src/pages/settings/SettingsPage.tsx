@@ -1,4 +1,4 @@
-// Settings hub: general preferences, AI providers, Telegram bot, online account (sync + cloud backup), data (backup/restore/import/export) and diagnostics.
+// Trang cài đặt: chung, AI, Telegram, tài khoản, dữ liệu, chẩn đoán
 import { Bot, Cloud, Database, Info, Send, SlidersHorizontal } from 'lucide-react'
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { PageHeader, cx } from '../../components/ui'
@@ -10,6 +10,7 @@ import { DataSettings } from './DataSettings'
 import { GeneralSettings } from './GeneralSettings'
 import { TelegramSettings } from './TelegramSettings'
 
+// Trang cài đặt với các tab
 export function SettingsPage() {
   const L = useL()
   const tabs = [

@@ -1,5 +1,4 @@
-// Result of a submitted attempt: score against the pass mark, chapter and K-level results, exam behaviour, weak LOs,
-// then every question with the key, the learner's answer, the explanation of each option and the misconception.
+// Kết quả bài đã nộp: điểm, chương, K-level, hành vi, LO yếu và xem lại từng câu
 import { ArrowLeft, FileSearch, Flag, MessageCircleQuestion, Sparkles, Stethoscope } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -9,12 +8,13 @@ import type { CheckAnswerResult, ExplanationReport, ReviewItem } from '../../sha
 import { CONFIDENCE, dateVi, mmss, MODE_VI, PATTERN_VI, pct, QuestionBody } from '../components/common'
 import { startDiagnostic } from '../diagnostic'
 
+// Thẻ xem lại một câu: đáp án, lựa chọn, giải thích
 function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: string; refreshKey: number }) {
   const navigate = useNavigate()
   const [deep, setDeep] = useState<{ id: number; data: ExplanationReport } | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
-  // A stored AI explanation is shown again instead of asking the AI a second time.
+  // Giải thích AI đã lưu được hiện lại, không hỏi AI lần nữa
   useEffect(() => {
     if (!it.explainReportId || deep?.id === it.explainReportId) return
     let live = true
@@ -25,6 +25,7 @@ function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: st
       live = false
     }
   }, [it.explainReportId, refreshKey, deep?.id])
+  // Nhờ AI giải thích câu này
   const ask = async () => {
     setBusy(true)
     setErr(null)
@@ -146,6 +147,7 @@ function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: st
   )
 }
 
+// Câu kiểm tra mới của phần giải thích AI
 function VerifyQuestion({
   reportId,
   check,
@@ -160,6 +162,7 @@ function VerifyQuestion({
     previous ? { correct: previous.correct, answer: check.answer, explanationVi: check.explanationVi } : null,
   )
   const [err, setErr] = useState<string | null>(null)
+  // Chọn đáp án cho câu kiểm tra
   const choose = async (k: string) => {
     if (res) return
     setSel([k])
@@ -192,6 +195,7 @@ function VerifyQuestion({
   )
 }
 
+// Trang kết quả bài đã nộp
 export default function IstqbResultPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
@@ -218,6 +222,7 @@ export default function IstqbResultPage() {
   const b = data.behaviour
   const items = data.items.filter((it) => (filter === 'all' ? true : filter === 'wrong' ? !it.ok : it.marked))
 
+  // Tạo báo cáo lỗ hổng cho bài này
   const report = async () => {
     setBusy('report')
     setErr(null)
@@ -230,7 +235,7 @@ export default function IstqbResultPage() {
       setBusy(null)
     }
   }
-  /** Asks the AI to explain every wrong or blank question that has no stored explanation yet, one by one. */
+  // Nhờ AI giải thích từng câu sai hoặc bỏ trống chưa có giải thích
   const explainAll = async () => {
     const todo = data.items.filter((it) => !it.ok && !it.explainReportId)
     setErr(null)
@@ -248,6 +253,7 @@ export default function IstqbResultPage() {
       setRefreshKey((x) => x + 1)
     }
   }
+  // Bắt đầu chẩn đoán trên các LO yếu
   const diagnose = async () => {
     setBusy('diag')
     setErr(null)

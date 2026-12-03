@@ -1,10 +1,11 @@
-// Small rotating file logger. Every line passes through redactSecrets so API keys can never be logged.
+// Logger file xoay vòng; mọi dòng đều qua redactSecrets
 import fs from 'node:fs'
 import path from 'node:path'
 import { redactSecrets } from './ai/http'
 
 export type LogLevel = 'info' | 'warn' | 'error'
 
+// Logger file xoay vòng, tối đa `keep` file cũ
 export class Logger {
   private readonly file: string
 
@@ -21,13 +22,14 @@ export class Logger {
     return this.file
   }
 
+  // Ghi một dòng đã che bí mật, gộp khoảng trắng và cắt 2000 ký tự
   log(level: LogLevel, message: string): void {
     const line = `${new Date().toISOString()} [${level}] ${redactSecrets(message).replace(/\s+/g, ' ').slice(0, 2000)}\n`
     try {
       this.rotate()
       fs.appendFileSync(this.file, line)
     } catch {
-      /* logging must never crash the app */
+      // Bỏ qua lỗi
     }
     // eslint-disable-next-line no-console
     if (process.env.NODE_ENV === 'development') console.log(line.trim())
@@ -37,6 +39,7 @@ export class Logger {
   warn = (m: string) => this.log('warn', m)
   error = (m: string) => this.log('error', m)
 
+  // Xoay vòng khi file vượt maxBytes: .1 -> .2 ..., xoá file quá `keep`
   private rotate() {
     if (!fs.existsSync(this.file) || fs.statSync(this.file).size < this.maxBytes) return
     for (let i = this.keep - 1; i >= 1; i--) {
@@ -48,6 +51,7 @@ export class Logger {
     if (fs.existsSync(oldest)) fs.unlinkSync(oldest)
   }
 
+  // Lấy N dòng cuối để hiển thị/gửi báo lỗi
   tail(lines = 200): string {
     try {
       return fs.readFileSync(this.file, 'utf8').split('\n').slice(-lines).join('\n')

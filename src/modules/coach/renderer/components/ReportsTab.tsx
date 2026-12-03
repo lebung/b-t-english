@@ -1,4 +1,4 @@
-// Report list with period filter and buttons to generate a new day / week / month report.
+// Danh sách báo cáo và nút tạo báo cáo mới
 import { FileText, Send, Monitor } from 'lucide-react'
 import { useState } from 'react'
 import { useSafeNavigate } from '@/lib/navigation'
@@ -11,6 +11,7 @@ import { SourceBadge } from './shared'
 
 type Filter = 'all' | CoachPeriod
 
+// Tab danh sách báo cáo
 export function ReportsTab() {
   const L = useL()
   const tx = useTx()

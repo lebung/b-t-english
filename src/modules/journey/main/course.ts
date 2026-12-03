@@ -1,5 +1,4 @@
-// Course path built from the Sprigo-derived syllabus pack (MIT). Lesson completion is stored in
-// lesson_attempts (module 'journey', content_ref = lesson id).
+// Lộ trình khóa học từ giáo trình Sprigo (MIT); hoàn thành bài lưu trong lesson_attempts
 import packJson from '@content/packs/sprigo-en-syllabus/pack.json'
 import syllabusJson from '@content/packs/sprigo-en-syllabus/syllabus.json'
 import type { Cefr } from '@shared/content'
@@ -34,7 +33,7 @@ import {
   type UnitTestQuestion,
 } from './unitTest'
 
-/** Module name of unit-test attempts in lesson_attempts (separate from lesson completions). */
+// Tên module của lần thi unit trong lesson_attempts
 export const UNIT_TEST_MODULE = 'journey-unit-test'
 
 export const COURSE_ATTRIBUTION = 'Course outline adapted from Sprigo (MIT)'
@@ -46,6 +45,7 @@ interface Located {
   flatIndex: number
 }
 
+// Dịch vụ khóa học: tiến độ bài, thi vượt unit, kiểm tra cuối cấp
 export class CourseService {
   private syllabus: SyllabusPack | null = null
   private meta: PackMeta | null = null
@@ -56,6 +56,7 @@ export class CourseService {
     private readonly sources: { syllabus: unknown; meta: unknown } = { syllabus: syllabusJson, meta: packJson },
   ) {}
 
+  // Nạp giáo trình từ gói nội dung
   private load(): SyllabusPack {
     if (this.syllabus) return this.syllabus
     const parsed = SyllabusPackSchema.safeParse(this.sources.syllabus)
@@ -80,6 +81,7 @@ export class CourseService {
     return parsed.data
   }
 
+  // Bài đã hoàn thành
   private completedMap(): Map<string, string> {
     const rows = this.k.db.all<{ content_ref: string; at: string }>(
       `SELECT content_ref, MIN(created_at) AS at FROM lesson_attempts
@@ -88,7 +90,7 @@ export class CourseService {
     return new Map(rows.map((r) => [r.content_ref, r.at]))
   }
 
-  /** Lessons passed through a unit test (rows written by submitUnitTest). */
+  // Các bài đã qua bằng bài thi unit
   private testedOut(): Set<string> {
     return new Set(
       this.k.db
@@ -106,7 +108,7 @@ export class CourseService {
     )
   }
 
-  /** Level of the latest completed placement test. */
+  // Trình độ của bài xếp lớp gần nhất
   private placedLevel(): Cefr | null {
     return (
       this.k.db.value<Cefr>(
@@ -115,6 +117,7 @@ export class CourseService {
     )
   }
 
+  // Trạng thái của bài: done, tested-out, placed, todo
   private statusOf(
     id: string,
     cefr: Cefr,
@@ -128,6 +131,7 @@ export class CourseService {
     return 'todo'
   }
 
+  // Tổng quan khóa học theo cấp và unit
   overview(): CourseOverview {
     const syllabus = this.load()
     const done = this.completedMap()
@@ -182,6 +186,7 @@ export class CourseService {
     }
   }
 
+  // Tìm bài trong giáo trình
   private locate(id: string): Located {
     this.load()
     const found = this.flat.find((f) => f.lesson.id === id)
@@ -189,6 +194,7 @@ export class CourseService {
     return found
   }
 
+  // Chi tiết một bài kèm bài kế
   lesson(id: string): CourseLessonDetail {
     const syllabus = this.load()
     const loc = this.locate(id)
@@ -234,11 +240,13 @@ export class CourseService {
     }
   }
 
+  // Hoàn thành bài: ghi nhận, XP, đưa từ vào kho từ
   complete(id: string, completed: boolean): LessonCompleteResult {
     const { lesson } = this.locate(id)
     const already = this.completedMap().has(id)
     let reward: Reward | null = null
     if (completed && !already) {
+      // tối đa 15 phút để ngày còn chỗ luyện tập cạnh bài khóa học
       const minutes = Math.max(
         5,
         Math.min(
@@ -274,7 +282,7 @@ export class CourseService {
     return { lesson: this.lesson(id), reward }
   }
 
-  // ---------- unit test-out ----------
+  // Bài thi vượt unit
   private unitOrThrow(unitId: string) {
     const syllabus = this.load()
     for (const level of syllabus) {
@@ -284,6 +292,7 @@ export class CourseService {
     throw new UserError('not_found', 'Không tìm thấy unit này trong khóa học.')
   }
 
+  // Số lần thi unit đã làm
   private unitAttempts(unitId: string): number {
     return Number(
       this.k.db.value('SELECT COUNT(*) FROM lesson_attempts WHERE module = ? AND content_ref = ?', [
@@ -293,6 +302,7 @@ export class CourseService {
     )
   }
 
+  // Câu hỏi thi của lần thử hiện tại
   private questions(unitId: string, attempt: number): UnitTestQuestion[] {
     const { unit } = this.unitOrThrow(unitId)
     const levelWords = this.k.content.cefrWords().filter((w) => w.cefr === unit.cefr && w.vi.length)
@@ -300,6 +310,7 @@ export class CourseService {
     return buildUnitTest(unit, attempt, (w) => this.k.content.cefrWord(w), levelWords, grammar)
   }
 
+  // Bài thi vượt unit của lần thử hiện tại
   unitTest(unitId: string): UnitTestView {
     const { unit } = this.unitOrThrow(unitId)
     const attempt = this.unitAttempts(unitId)
@@ -321,13 +332,14 @@ export class CourseService {
     }
   }
 
+  // Chấm bài thi unit; đạt thì các bài của unit thành đã biết
   submitUnitTest(input: {
     unitId: string
     attempt: number
     answers: { id: string; choice: number }[]
   }): UnitTestResult {
     const { unit } = this.unitOrThrow(input.unitId)
-    // Grade the questions of that attempt; a stale attempt number (another try meanwhile) is rejected.
+    // chấm theo lần thử đó; số lần cũ (đã thử lại) bị từ chối
     if (input.attempt !== this.unitAttempts(input.unitId))
       throw new UserError('unit_test_stale', 'Bài kiểm tra này đã cũ. Hãy mở lại để làm bài mới.')
     const qs = this.questions(input.unitId, input.attempt)
@@ -359,16 +371,17 @@ export class CourseService {
     return { unitId: unit.id, score, correct, total: qs.length, passed, markedLessons: marked, results }
   }
 
-  // ---------- level checkpoint ----------
+  // Bài kiểm tra cuối cấp
   private levelOrThrow(cefr: Cefr) {
     const level = this.load().find((l) => l.cefr === cefr)
     if (!level) throw new UserError('not_found', 'Không tìm thấy cấp độ này trong khóa học.')
     return level
   }
 
+  // Câu hỏi kiểm tra cuối cấp
   private levelQuestions(cefr: Cefr, attempt: number): UnitTestQuestion[] {
     const level = this.levelOrThrow(cefr)
-    // The whole level as one "unit" for the question builder.
+    // cả cấp được coi như một unit cho bộ dựng câu hỏi
     const pseudo = {
       ...level.units[0]!,
       id: `checkpoint-${cefr.toLowerCase()}`,
@@ -385,6 +398,7 @@ export class CourseService {
     )
   }
 
+  // Bài kiểm tra cuối cấp
   levelTest(cefr: Cefr): UnitTestView {
     const level = this.levelOrThrow(cefr)
     const ref = `checkpoint-${cefr.toLowerCase()}`
@@ -408,6 +422,7 @@ export class CourseService {
     }
   }
 
+  // Chấm kiểm tra cuối cấp; đạt thì cả cấp xong và từ vựng/ngữ pháp lên cấp
   submitLevelTest(input: { cefr: Cefr; attempt: number; answers: { id: string; choice: number }[] }): UnitTestResult {
     const level = this.levelOrThrow(input.cefr)
     const ref = `checkpoint-${input.cefr.toLowerCase()}`
@@ -445,7 +460,7 @@ export class CourseService {
         )
         marked++
       }
-      // Passing the checkpoint proves the level: vocabulary and grammar move up to the next one.
+      // qua kiểm tra cuối cấp chứng minh trình độ: từ vựng và ngữ pháp lên cấp kế
       const up = nextCefr(input.cefr) ?? input.cefr
       for (const skill of ['vocabulary', 'grammar'] as const) {
         const cur = this.k.learner.skillLevels().find((s) => s.skill === skill)
@@ -456,7 +471,7 @@ export class CourseService {
     return { unitId: ref, score, correct, total: qs.length, passed, markedLessons: marked, results }
   }
 
-  /** Next lessons to learn, from the learner's level on (lessons known or tested out are skipped). */
+  // Các bài tiếp theo cần học, bỏ bài đã biết
   nextLessons(count = 1): { id: string; title: string; cefr: Cefr; minutes: number }[] {
     const overview = this.overview()
     const all = overview.levels.flatMap((l) => l.units.flatMap((u) => u.lessons.map((x) => ({ ...x, cefr: l.cefr }))))
@@ -464,7 +479,6 @@ export class CourseService {
     const atLevel = todo.filter((x) => !isBelow(CEFR_LEVELS, x.cefr, overview.recommendedLevel))
     return (atLevel.length ? atLevel : todo).slice(0, count).map((x) => {
       const lesson = this.locate(x.id).lesson
-      // At most 15 minutes, so the day keeps room for practice next to the course lesson.
       const minutes = Math.max(
         8,
         Math.min(
@@ -476,7 +490,7 @@ export class CourseService {
     })
   }
 
-  /** The lesson's words go to the word bank (no XP) so tomorrow's review covers what was just learned. */
+  // Từ của bài vào kho từ (không XP) để mai ôn lại
   private bankWords(loc: Located): number {
     const unit = this.load()[loc.levelIndex]?.units[loc.unitIndex]
     const res = this.k.vocab.importMany(
@@ -499,6 +513,7 @@ export class CourseService {
     return res.added
   }
 
+  // Lưu từ khóa của bài vào kho từ
   saveWords(id: string): SaveWordsResult {
     const loc = this.locate(id)
     const syllabus = this.load()

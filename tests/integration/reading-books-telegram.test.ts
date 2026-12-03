@@ -1,6 +1,4 @@
-// Phase 9 (reading): your books on the phone and hard words to the vocabulary. /sach continues the last book a page
-// at a time with the page's hard words; buttons turn pages, save words and finish the chapter (timed from its first
-// page, so skimming does not count). In the app, "save all" puts a chapter's hard words into the vocabulary.
+// Giai đoạn 9 (đọc): sách trên điện thoại và từ khó vào từ vựng; /sach đọc tiếp từng trang kèm từ khó của trang
 import { describe, expect, it } from 'vitest'
 import type { NullTelegram, TelegramReply } from '../../src/main/kernel/telegram/port'
 import type { BookChapterView, BookSummary } from '../../src/modules/reading/contract'
@@ -9,6 +7,7 @@ import { filler, makeEpub } from '../helpers/epub'
 import { makeApp } from '../helpers/kernel'
 
 const ctx = { chatId: '1', args: '' }
+// Các nút của phản hồi, và nút khớp mẫu (dữ liệu nút tối đa 64 byte theo giới hạn Telegram)
 const buttons = (r: TelegramReply) => (r.buttons ?? []).flat()
 const button = (r: TelegramReply, text: RegExp) => {
   const b = buttons(r).find((x) => text.test(x.text))
@@ -22,6 +21,7 @@ const STORY = [
   'He caught a glimpse of a ship and whispered to himself.',
 ]
 
+// App có đồng hồ chỉnh được và cuốn sách nhiều trang để lật trên điện thoại
 async function setup() {
   const clock = { now: new Date(2026, 11, 2, 9, 0, 0) }
   const app = await makeApp({ now: () => clock.now })
@@ -55,7 +55,6 @@ describe('reading – books on Telegram and hard words to the vocabulary', () =>
     expect(first.html).toMatch(/Chương 1\/2: <i>TOC: Night<\/i> · trang 1\/\d+/)
     expect(first.html).toContain('reluctant')
     expect(first.html).toContain('Từ khó trong trang')
-    // pages until the last one, which offers "finish"
     let page = first
     let turns = 0
     while (buttons(page).some((x) => /Trang tiếp/.test(x.text))) {
@@ -66,11 +65,10 @@ describe('reading – books on Telegram and hard words to the vocabulary', () =>
     expect(turns).toBeGreaterThan(0)
     const finish = button(page, /Xong chương/)
 
-    // finishing right away is skimming: not counted
+    // Hoàn thành ngay là lướt qua: không tính
     const fast = (await cb(finish, ctx)) as TelegramReply
     expect(fast.html).toContain('chưa được tính')
     const xp = kernel.progress.totalXp()
-    // read for a few minutes from the first page, then finish
     await cb(button(fast, /Đọc lại/), ctx)
     clock.now = new Date(clock.now.getTime() + 4 * 60_000)
     const done = (await cb(finish, ctx)) as TelegramReply
@@ -79,7 +77,6 @@ describe('reading – books on Telegram and hard words to the vocabulary', () =>
     expect(kernel.progress.totalXp()).toBeGreaterThan(xp)
     expect((await call<BookSummary[]>('reading:books'))[0]).toMatchObject({ id: b.id, chaptersDone: 1, lastChapter: 1 })
 
-    // next chapter, and /sach now continues there
     const next = (await cb(button(done, /Chương tiếp/), ctx)) as TelegramReply
     expect(next.html).toContain('Chương 2/2')
     expect(((await cmd.run(ctx)) as TelegramReply).html).toContain('Chương 2/2')
@@ -107,13 +104,11 @@ describe('reading – books on Telegram and hard words to the vocabulary', () =>
     const first = (await cmd.run(ctx)) as TelegramReply
     const res = (await cb(button(first, /Lưu từ khó/), ctx)) as TelegramReply
     expect(res.toast).toMatch(/Đã lưu \d+ từ/)
-    // the first hard word listed on the page is in the vocabulary, with its sentence from the book
     const word = /• <b>([^<]+)<\/b>/.exec(first.html ?? '')?.[1] ?? ''
     const item = kernel.vocab.list({ query: word }).items.find((v) => v.word === word)
     expect(item?.sourceModule).toBe('reading')
     expect(item?.sourceRef).toBe(`book:${b.id}:0`)
     expect(item?.examples[0]?.toLowerCase()).toContain(word.toLowerCase().slice(0, 4))
-    // again: nothing new
     expect(((await cb(button(first, /Lưu từ khó/), ctx)) as TelegramReply).toast).toContain('đã có')
 
     const ch = await call<BookChapterView>('reading:bookChapter', { id: b.id, idx: 0 })

@@ -1,8 +1,9 @@
-// Word-level diff of a dictation attempt. Expected words stay hidden until the answer is accepted or revealed.
+// Diff theo từ của lần dictation; từ mong đợi ẩn đến khi đúng hoặc hiện đáp án
 import type { DiffToken } from '../../contract'
 import { useL } from '@/i18n'
 import { cx } from '@/components/ui'
 
+// Hiển thị diff theo từ
 export function DiffView({ tokens, showExpected }: { tokens: DiffToken[]; showExpected: boolean }) {
   const L = useL()
   return (

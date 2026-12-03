@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Button, EmptyState } from '../components/ui'
 import { useL } from '../i18n'
 
+// Trang không tìm thấy
 export function NotFoundPage() {
   const L = useL()
   const navigate = useNavigate()

@@ -1,8 +1,9 @@
-// Weekly minutes mini-chart (hand-drawn SVG, no chart library).
+// Biểu đồ phút theo tuần (SVG tự vẽ)
 import { motion } from 'framer-motion'
 import type { DailyStat } from '@shared/types'
 import { useFormat, useL } from '@/i18n'
 
+// Cột phút học 7 ngày
 export function WeeklyChart({ days, goal }: { days: DailyStat[]; goal: number }) {
   const L = useL()
   const fmt = useFormat()

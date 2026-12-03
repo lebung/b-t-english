@@ -1,4 +1,4 @@
-// Builds small ZIP / EPUB files in memory for the book import tests (unit, integration and E2E).
+// Dựng file ZIP / EPUB nhỏ trong bộ nhớ cho test nhập sách
 import { deflateRawSync } from 'node:zlib'
 
 const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
@@ -7,6 +7,7 @@ const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
   return c >>> 0
 })
 
+// CRC-32 của buffer (cần cho header ZIP)
 function crc32(b: Buffer): number {
   let c = 0xffffffff
   for (const x of b) c = (CRC_TABLE[(c ^ x) & 0xff] as number) ^ (c >>> 8)
@@ -16,14 +17,12 @@ function crc32(b: Buffer): number {
 export interface ZipFile {
   name: string
   data: string | Buffer
-  /** Stored (0) or deflated (8, default). */
   method?: 0 | 8
-  /** Sets the "encrypted" flag bit (the data stays as is). */
   encrypted?: boolean
-  /** Uncompressed size written in the headers (to test lying headers). */
   declaredSize?: number
 }
 
+// Dựng file ZIP trong bộ nhớ, hỗ trợ cả header giả
 export function makeZip(files: ZipFile[]): Buffer {
   const locals: Buffer[] = []
   const central: Buffer[] = []
@@ -80,14 +79,14 @@ export interface EpubOptions {
   author?: string
   version?: 2 | 3
   chapters: EpubChapter[]
-  /** Adds a cover page (an image only, no text) before the chapters. */
   cover?: boolean
-  /** Extra files, e.g. META-INF/encryption.xml. */
   extra?: ZipFile[]
 }
 
+// Escape ký tự đặc biệt của XML
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
+// Dựng EPUB 2 hoặc 3 từ các chương
 export function makeEpub(o: EpubOptions): Buffer {
   const version = o.version ?? 3
   const docs = o.chapters.map((c, i) => ({
@@ -134,7 +133,7 @@ ${c.paragraphs.map((p) => `<p>${p}</p>`).join('\n')}
     ${all.map((d) => `<itemref idref="${d.id}"/>`).join('\n    ')}
   </spine>
 </package>`
-  // TOC titles differ from the <h1> so tests can tell which one was used
+  // Tiêu đề TOC khác <h1> để test biết cái nào được dùng
   const nav = `<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body>
 <nav epub:type="toc"><ol>${docs.map((d) => `<li><a href="${d.href}">TOC: ${esc(d.title)}</a></li>`).join('')}</ol></nav>
 </body></html>`
@@ -154,7 +153,7 @@ ${docs.map((d, i) => `<navPoint id="n${i}" playOrder="${i + 1}"><navLabel><text>
   ])
 }
 
-/** n sentences of plain English filler text, varied enough for word counts. */
+// n câu tiếng Anh đệm, đủ đa dạng để đếm từ
 export function filler(n: number, seed = 0): string {
   const s = [
     'The old lighthouse keeper climbed the stairs every evening before the sun went down.',

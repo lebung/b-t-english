@@ -1,4 +1,4 @@
-// Renderer side of the ISTQB module: the ISTQB mode (CTFL v4.0.1 exam simulator) – routes, sidebar, top bar.
+// Phía renderer của mode ISTQB: route, sidebar, thanh trên
 import {
   BarChart3,
   BookA,
@@ -25,6 +25,7 @@ const LearnPage = lazy(() => import('./pages/LearnPage'))
 const LessonPage = lazy(() => import('./pages/LessonPage'))
 const TutorPage = lazy(() => import('./pages/TutorPage'))
 
+// Module renderer của mode ISTQB
 export const istqbRenderer: ModuleRenderer = {
   id: 'istqb',
   routes: [
@@ -107,7 +108,7 @@ export const istqbRenderer: ModuleRenderer = {
       mode: 'istqb',
     },
   ],
-  // ISTQB: exam-sheet indigo, an amber check mark under B&T, Bahnschrift (technical sans) headings.
+  // ISTQB: xanh chàm, dấu tích hổ phách dưới B&T, tiêu đề Bahnschrift
   modeHome: {
     mode: 'istqb',
     path: '/istqb',

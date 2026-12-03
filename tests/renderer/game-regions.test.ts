@@ -20,6 +20,7 @@ import {
   xpToNextStage,
 } from '../../src/modules/game/renderer/lib/regions'
 
+// Cùng một mức XP cho mọi kỹ năng
 const xp = (v: number) => ({ vocabulary: v, grammar: v, reading: v, listening: v, writing: v, speaking: v })
 
 describe('game regions – layout data', () => {
@@ -29,10 +30,10 @@ describe('game regions – layout data', () => {
 
   it('keeps landmarks and name plaques inside the map without overlapping', () => {
     for (const r of REGION_LAYOUT) {
-      expect(r.x - 86).toBeGreaterThanOrEqual(0) // name plaque is 172 wide
+      expect(r.x - 86).toBeGreaterThanOrEqual(0)
       expect(r.x + 86).toBeLessThanOrEqual(MAP_SIZE.width)
       expect(r.y - REGION_RADIUS - 10).toBeGreaterThanOrEqual(0)
-      expect(r.y + REGION_RADIUS + 14 + 42).toBeLessThanOrEqual(MAP_SIZE.height) // plaque below the ring
+      expect(r.y + REGION_RADIUS + 14 + 42).toBeLessThanOrEqual(MAP_SIZE.height)
     }
     expect(minRegionDistance()).toBeGreaterThan(REGION_RADIUS * 2 + 20)
   })
@@ -63,7 +64,7 @@ describe('game regions – layout data', () => {
 
 describe('game regions – progress helpers', () => {
   it('computes in-stage progress from core regions', () => {
-    const regions = computeRegions(xp(275)) // stage 1: 150..400
+    const regions = computeRegions(xp(275))
     const forest = regions.find((r) => r.key === 'vocabulary-forest')!
     expect(forest.stage).toBe(1)
     expect(stageFraction(forest)).toBeCloseTo(0.5)
@@ -102,7 +103,7 @@ describe('game regions – progress helpers', () => {
     expect(trailPath().startsWith(`M${REGION_LAYOUT[0]!.x} ${REGION_LAYOUT[0]!.y}`)).toBe(true)
     const segs = trailSegments(computeRegions({ ...xp(0), vocabulary: 200, grammar: 200 }))
     expect(segs).toHaveLength(6)
-    expect(segs[0]!.active).toBe(true) // forest → kingdom, both started
+    expect(segs[0]!.active).toBe(true)
     expect(segs[1]!.active).toBe(false)
     const last = REGION_LAYOUT[6]!
     expect(segs[5]!.d.endsWith(`${last.x} ${last.y}`)).toBe(true)

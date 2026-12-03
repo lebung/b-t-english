@@ -1,5 +1,4 @@
-// The learner's own books: import (EPUB / .txt → plain text chapters), table of contents, chapter reading with
-// per-chapter progress. Finishing a chapter the first time is a normal reading activity (XP, streak, quests).
+// Sách của người học: nhập, mục lục, đọc chương và tiến độ từng chương
 import { addDays, localDateKey } from '@core/dates'
 import { cleanInline, readingWpm, textMetrics } from '@core/text'
 import type { Cefr, Question } from '@shared/content'
@@ -66,9 +65,9 @@ interface ChapterRow {
 
 const CHAPTER_COLS = 'idx, title, words, completed_at, wpm, quiz_correct, quiz_total, position'
 
-/** Books kept on this PC at most (each can be a few MB of text in the database). */
+// Số sách tối đa lưu trên máy
 export const MAX_BOOKS = 40
-/** Faster than this nobody reads with understanding: the chapter is not counted. */
+// Đọc nhanh hơn mức này thì chương không được tính
 export const MAX_COUNTED_WPM = 600
 
 const GOAL_FLAG = 'reading.dailyGoal'
@@ -76,7 +75,7 @@ const WEEKLY_SENT_FLAG = 'reading.weeklySummary.lastSent'
 const REMINDER_FLAG = 'reading.streakReminder'
 const REMINDER_SENT_FLAG = 'reading.streakReminder.lastSent'
 
-/** What the evening reading nudge does now (pure, for the scheduler and tests). */
+// Việc nhắc đọc buổi tối cần làm lúc này (hàm thuần)
 export function reminderAction(
   cfg: { enabled: boolean; time: string },
   lastSent: string | null,
@@ -90,11 +89,11 @@ export function reminderAction(
   return stats.streak > 0 && !stats.readToday ? 'send' : 'skip'
 }
 
-/** Search hits returned at most (the total still counts every match). */
+// Số kết quả tìm kiếm tối đa
 export const MAX_SEARCH_HITS = 60
 const SNIPPET = 70
 
-/** Text around a match, cut at word boundaries, with an ellipsis where it was cut. */
+// Đoạn trích quanh kết quả, cắt ở ranh giới từ
 function snippet(text: string, at: number, len: number): Pick<BookSearchHit, 'before' | 'match' | 'after'> {
   let start = Math.max(0, at - SNIPPET)
   if (start > 0) {
@@ -116,7 +115,7 @@ function snippet(text: string, at: number, len: number): Pick<BookSearchHit, 'be
 const collapse = (t: string) => t.replace(/\s+/g, ' ').trim()
 const isLetter = (ch: string | undefined) => !!ch && /[\p{L}\p{N}]/u.test(ch)
 
-/** Start offsets of `needle` (lower case) in `lower` where a word starts ("run" finds "running", not "rerun"). */
+// Vị trí đầu các lần xuất hiện của từ (khớp đầu từ)
 function matchesAt(lower: string, needle: string): number[] {
   const out: number[] = []
   for (let at = lower.indexOf(needle); at >= 0; at = lower.indexOf(needle, at + needle.length)) {
@@ -125,6 +124,7 @@ function matchesAt(lower: string, needle: string): number[] {
   return out
 }
 
+// Dòng DB → chương trả về renderer
 const toChapter = (r: ChapterRow): BookChapterInfo => ({
   idx: Number(r.idx),
   title: r.title,
@@ -136,6 +136,7 @@ const toChapter = (r: ChapterRow): BookChapterInfo => ({
   position: r.position === null || r.position === undefined ? null : Number(r.position),
 })
 
+// Dịch vụ sách riêng: nhập, tiến độ, thống kê, sổ tay, đọc trên điện thoại, quiz
 export class BookService {
   constructor(
     private readonly k: Kernel,
@@ -143,6 +144,7 @@ export class BookService {
     private readonly readingLevel: () => Cefr,
   ) {}
 
+  // Tiến độ đọc của một sách
   private progress(id?: string) {
     const rows = this.k.db.all<{ book_id: string; done: number; read: number }>(
       `SELECT book_id, COUNT(completed_at) AS done,
@@ -153,6 +155,7 @@ export class BookService {
     return new Map(rows.map((r) => [r.book_id, { done: Number(r.done), read: Number(r.read) }]))
   }
 
+  // Tóm tắt một sách cho danh sách
   private summarize(r: BookRow, p = this.progress(r.id)): BookSummary {
     const s = p.get(r.id)
     return {
@@ -179,6 +182,7 @@ export class BookService {
     return r
   }
 
+  // Danh sách sách, mới đọc trước
   list(): BookSummary[] {
     const p = this.progress()
     return this.k.db
@@ -186,6 +190,7 @@ export class BookService {
       .map((r) => this.summarize(r, p))
   }
 
+  // Thống kê đọc: tổng, tuần này, 14 ngày, mục tiêu, chuỗi
   stats(): BookStats {
     const n = (v: unknown) => Number(v ?? 0)
     const books = this.k.db.get<{ books: number; finished: number }>(
@@ -210,7 +215,7 @@ export class BookService {
        FROM reading_book_chapters WHERE quiz_total IS NOT NULL`,
     )
     const seconds = n(read?.seconds)
-    // per local day (completed_at is UTC): the last 14 days for the chart, all days for the streak
+    // gom theo ngày địa phương (completed_at là UTC): 14 ngày cho biểu đồ, mọi ngày cho chuỗi
     const perDay = new Map<string, { words: number; chapters: number; seconds: number }>()
     for (const r of this.k.db.all<{ completed_at: string; words: number; seconds: number | null }>(
       'SELECT completed_at, words, seconds FROM reading_book_chapters WHERE completed_at IS NOT NULL',
@@ -253,7 +258,7 @@ export class BookService {
     }
   }
 
-  // ---------- the daily goal ----------
+  // Mục tiêu hằng ngày
   goal(): BookGoal {
     try {
       const raw: unknown = JSON.parse(this.k.settings.getFlag(GOAL_FLAG) ?? 'null')
@@ -264,7 +269,7 @@ export class BookService {
         if (kind && Number.isInteger(value) && value >= 1 && value <= BOOK_GOAL_MAX[kind]) return { kind, value }
       }
     } catch {
-      // a damaged flag falls back to the default goal
+      // bỏ qua
     }
     return { ...BOOK_GOAL_DEFAULT }
   }
@@ -274,7 +279,7 @@ export class BookService {
     return this.goal()
   }
 
-  /** Remembers the paragraph being read in the app (clamped to the chapter). */
+  // Lưu đoạn đang đọc (kẹp trong chương)
   savePosition(id: string, idx: number, para: number): { ok: true } {
     const c = this.k.db.get<{ body: string }>('SELECT body FROM reading_book_chapters WHERE book_id = ? AND idx = ?', [
       id,
@@ -290,7 +295,7 @@ export class BookService {
     return { ok: true }
   }
 
-  /** The phone page to continue a chapter with: where the learner stopped (app or phone), else the first. */
+  // Trang điện thoại để đọc tiếp: nơi đã dừng, nếu không thì trang đầu
   phoneResumePage(handle: number, idx: number): number {
     const b = this.phoneBook(handle)
     const c = b
@@ -302,8 +307,7 @@ export class BookService {
     return c && c.position ? pageOfParagraph(c.body, Number(c.position)) : 0
   }
 
-  // ---------- notebook and search ----------
-  /** Highlights and notes of every chapter (in reading order) and the words saved to the vocabulary from the book. */
+  // Sổ tay của một sách
   notebook(id: string): BookNotebook {
     const book = this.summarize(this.row(id))
     const chapters = new Map(
@@ -377,7 +381,7 @@ export class BookService {
           const list: unknown = JSON.parse(r.examples)
           if (Array.isArray(list) && typeof list[0] === 'string') example = list[0]
         } catch {
-          // a damaged examples column only loses the example
+          // bỏ qua
         }
         return [
           {
@@ -397,7 +401,7 @@ export class BookService {
     return { book, notes, words, wordsDue: words.filter((w) => w.dueAt <= now).length }
   }
 
-  /** Every place a word or phrase occurs in the book (case-insensitive, at the start of a word). */
+  // Tìm từ/cụm trong cả sách
   search(id: string, query: string): BookSearchResult {
     this.row(id)
     const q = collapse(query)
@@ -414,7 +418,6 @@ export class BookService {
       readerParagraphs(c.body).forEach((p, para) => {
         const text = collapse(p)
         const lower = text.toLowerCase()
-        // lower-casing can change the length of a few rare letters: then show the lower-case text
         const shown = lower.length === text.length ? text : lower
         for (const at of matchesAt(lower, needle)) {
           total++
@@ -428,7 +431,7 @@ export class BookService {
     return { query: q, hits, total, chapters: inChapters }
   }
 
-  /** The phone page of a chapter that holds this paragraph. */
+  // Trang điện thoại chứa một đoạn
   phonePageOf(handle: number, idx: number, para: number): number {
     const b = this.phoneBook(handle)
     const c = b
@@ -440,6 +443,7 @@ export class BookService {
     return c ? pageOfParagraph(c.body, para) : 0
   }
 
+  // Nhập sách từ file base64 và lưu các chương
   import(name: string, base64: string): BookSummary {
     const count = Number(this.k.db.value('SELECT COUNT(*) FROM reading_books') ?? 0)
     if (count >= MAX_BOOKS)
@@ -454,7 +458,7 @@ export class BookService {
     ])
     if (dup) throw new UserError('book_exists', 'Sách này đã có trong thư viện của bạn.')
 
-    // level estimate from the middle of the book (front matter and endings are untypical)
+    // ước lượng trình độ từ giữa sách (phần đầu/cuối không điển hình)
     const mid = Math.floor(book.chapters.length / 2)
     let sample = ''
     for (let i = mid; i < book.chapters.length && sample.length < 20_000; i++) sample += `${book.chapters[i]?.body}\n\n`
@@ -494,6 +498,7 @@ export class BookService {
     return this.summarize(this.row(id))
   }
 
+  // Chi tiết một sách: mục lục và tiến độ từng chương
   view(id: string): BookView {
     const r = this.row(id)
     const chapters = this.k.db
@@ -509,7 +514,7 @@ export class BookService {
     return { book: this.summarize(r), chapters, wordsDue }
   }
 
-  // ---------- the evening nudge that keeps the reading streak ----------
+  // Cài đặt nhắc đọc buổi tối
   reminder(): BookReminder {
     let cfg: { enabled: boolean; time: string; weekly: boolean } = { ...BOOK_REMINDER_DEFAULT }
     try {
@@ -523,11 +528,12 @@ export class BookService {
         }
       }
     } catch {
-      // a damaged flag falls back to the defaults
+      // bỏ qua
     }
     return { ...cfg, telegram: this.k.telegram.isConnected(), lastSent: this.k.settings.getFlag(REMINDER_SENT_FLAG) }
   }
 
+  // Cập nhật nhắc đọc
   setReminder(enabled: boolean, time?: string, weekly?: boolean): BookReminder {
     const cur = this.reminder()
     this.k.settings.setFlag(
@@ -537,10 +543,7 @@ export class BookService {
     return this.reminder()
   }
 
-  /**
-   * Sunday evening (from 20:00, once a week): a summary of the reading week on Telegram (and Windows), when the
-   * weekly summary is on and something was read in the last two weeks.
-   */
+  // Tối Chủ nhật: gửi tổng kết tuần đọc qua Telegram/Windows
   async weeklyTick(): Promise<'off' | 'not_yet' | 'already' | 'skip' | 'send'> {
     const now = this.k.now()
     const cfg = this.reminder()
@@ -571,11 +574,7 @@ export class BookService {
     return 'send'
   }
 
-  /**
-   * Run every minute by the app: once a day, after the reminder time, when a reading streak is running and no
-   * chapter was finished today, nudges on Telegram (with a "continue" button) and in Windows. The day is marked
-   * before sending, so a failure never sends twice.
-   */
+  // Chạy mỗi phút: nhắc đọc một lần/ngày; đánh dấu trước khi gửi để không gửi hai lần
   async reminderTick(): Promise<'off' | 'not_yet' | 'already' | 'skip' | 'send'> {
     const now = this.k.now()
     const cfg = this.reminder()
@@ -605,6 +604,7 @@ export class BookService {
     return 'send'
   }
 
+  // Nội dung một chương kèm highlight và từ khó
   chapter(id: string, idx: number): BookChapterView {
     const r = this.row(id)
     const c = this.k.db.get<ChapterRow & { body: string }>(
@@ -629,6 +629,7 @@ export class BookService {
     }
   }
 
+  // Hoàn thành chương: tính thời gian/WPM, XP lần đầu, tiến độ kỹ năng
   complete(id: string, idx: number, secondsIn: number): BookChapterResult {
     const r = this.row(id)
     const c = this.k.db.get<ChapterRow>(
@@ -657,7 +658,7 @@ export class BookService {
         ref: bookPassageId(id, idx),
         title: `${r.title} – ${c.title}`.slice(0, 200),
       })
-      // longer chapters move the reading skill a little more (no quiz, so less than a passage with questions)
+      // chương dài tăng kỹ năng đọc nhiều hơn chút (không có quiz nên ít hơn bài có câu hỏi)
       this.k.learner.addSkillProgress('reading', Math.round(Math.min(1.5, 0.3 + words / 3000) * 10) / 10)
     } else if (!firstTime && !tooFast && (c.wpm === null || wpm > Number(c.wpm))) {
       this.k.db.run('UPDATE reading_book_chapters SET seconds = ?, wpm = ? WHERE book_id = ? AND idx = ?', [
@@ -677,6 +678,7 @@ export class BookService {
     return { seconds, wpm, firstTime, tooFast, reward, next, book: this.summarize(this.row(id)) }
   }
 
+  // Xóa sách và dữ liệu liên quan
   delete(id: string): null {
     this.row(id)
     const prefix = `book:${id}:`
@@ -688,8 +690,7 @@ export class BookService {
     return null
   }
 
-  // ---------- hard words to the vocabulary ----------
-  /** Saves the chapter's hard words (or those of one phone page) with the sentence each first appears in. */
+  // Lưu từ khó của chương (hoặc một trang) vào từ vựng kèm câu chứa nó
   saveHardWords(id: string, idx: number, page?: number): { saved: number; total: number } {
     this.row(id)
     const c = this.k.db.get<{ body: string }>('SELECT body FROM reading_book_chapters WHERE book_id = ? AND idx = ?', [
@@ -720,11 +721,10 @@ export class BookService {
     return { saved, total: words.length }
   }
 
-  // ---------- reading on the phone (Telegram) ----------
-  /** When a chapter was opened on the phone (`${id}:${idx}` → ms), to measure its reading time. Memory only. */
+  // Thời điểm mở chương trên điện thoại, để đo thời gian đọc (chỉ trong bộ nhớ)
   private readonly phoneStarts = new Map<string, number>()
 
-  /** The book with this rowid (the short Telegram handle), or the most recently opened one. */
+  // Sách theo mã ngắn Telegram, hoặc sách mở gần nhất
   phoneBook(handle?: number): { row: BookRow; handle: number } | null {
     const r =
       handle === undefined
@@ -737,7 +737,7 @@ export class BookService {
     return r ? { row: r, handle: Number(r.rid) } : null
   }
 
-  /** Books for the phone list: handle, title and progress, most recent first. */
+  // Danh sách sách cho điện thoại
   phoneList(): { handle: number; book: BookSummary }[] {
     const p = this.progress()
     return this.k.db
@@ -747,6 +747,7 @@ export class BookService {
       .map((r) => ({ handle: Number(r.rid), book: this.summarize(r, p) }))
   }
 
+  // Một trang cỡ điện thoại kèm từ khó
   phonePage(handle: number, idx: number, page: number): BookPhonePage {
     const b = this.phoneBook(handle)
     if (!b) throw new UserError('not_found', 'Không tìm thấy sách này.')
@@ -779,7 +780,7 @@ export class BookService {
     }
   }
 
-  /** Finishes a chapter read on the phone; the reading time runs from when its first page was opened. */
+  // Hoàn thành chương đọc trên điện thoại
   phoneFinish(handle: number, idx: number): BookChapterResult {
     const b = this.phoneBook(handle)
     if (!b) throw new UserError('not_found', 'Không tìm thấy sách này.')
@@ -791,7 +792,7 @@ export class BookService {
     return res
   }
 
-  /** Title, text and level of a chapter by its passage id (`book:<id>:<idx>`), for retelling. */
+  // Tiêu đề, văn bản và trình độ chương theo id bài đọc
   chapterText(passageId: string): { title: string; body: string; cefr: Cefr } {
     const m = /^book:(.+):(\d+)$/.exec(passageId)
     const r = m ? this.k.db.get<BookRow>('SELECT * FROM reading_books WHERE id = ?', [m[1]]) : undefined
@@ -805,7 +806,7 @@ export class BookService {
     return { title: `${r.title} – ${c.title}`.slice(0, 200), body: c.body, cefr: r.cefr }
   }
 
-  // ---------- comprehension quiz ----------
+  // Quiz đã lưu của chương
   private storedQuiz(id: string, idx: number): { questions: Question[]; row: ChapterRow & { quiz: string | null } } {
     const row = this.k.db.get<ChapterRow & { quiz: string | null }>(
       `SELECT ${CHAPTER_COLS}, quiz FROM reading_book_chapters WHERE book_id = ? AND idx = ?`,
@@ -823,6 +824,7 @@ export class BookService {
     return { questions, row }
   }
 
+  // Quiz đọc hiểu của chương (tạo bằng AI lần đầu)
   async quiz(id: string, idx: number, fresh = false): Promise<BookQuiz> {
     const r = this.row(id)
     const stored = this.storedQuiz(id, idx)
@@ -852,6 +854,7 @@ export class BookService {
     return { questions, last: last(stored.row) }
   }
 
+  // Chấm quiz chương; chỉ lần đầu mới tăng kỹ năng
   checkQuiz(id: string, idx: number, answers: number[]): BookQuizResult {
     this.row(id)
     const { questions, row } = this.storedQuiz(id, idx)
@@ -872,7 +875,7 @@ export class BookService {
     return { correct, score, total, firstTime, skill }
   }
 
-  /** Level of a book chapter passage id (`book:<id>:<idx>`), or throws when it does not exist. */
+  // Trình độ của chương theo id bài đọc
   passageLevel(passageId: string): Cefr {
     const m = /^book:(.+):(\d+)$/.exec(passageId)
     const r = m ? this.k.db.get<{ cefr: Cefr }>('SELECT cefr FROM reading_books WHERE id = ?', [m[1]]) : undefined

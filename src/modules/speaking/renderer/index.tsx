@@ -1,4 +1,4 @@
-// Renderer side of the speaking module: routes and navigation entries.
+// Manifest renderer của module speaking: route và mục điều hướng
 import { Mic } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'

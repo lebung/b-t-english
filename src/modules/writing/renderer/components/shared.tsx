@@ -1,4 +1,4 @@
-// Presentational building blocks for the Writing Workshop pages.
+// Thành phần hiển thị dùng chung cho các trang Writing Workshop
 import {
   AlignLeft,
   Briefcase,
@@ -61,7 +61,7 @@ export const CATEGORY_LABELS: Record<
   coherence: { en: 'Coherence', vi: 'Mạch lạc', tone: 'info' },
 }
 
-/** Word-level diff: deletions struck through, insertions highlighted. */
+// Diff mức từ: phần xóa gạch ngang, phần chèn tô sáng
 export function DiffView({ ops, className }: { ops: DiffOp[]; className?: string }) {
   const L = useL()
   return (
@@ -87,6 +87,7 @@ export function DiffView({ ops, className }: { ops: DiffOp[]; className?: string
   )
 }
 
+// Bảng số đo văn bản
 export function MetricsPanel({ metrics, compact }: { metrics: TextMetrics; compact?: boolean }) {
   const L = useL()
   const rows: [string, string | number][] = [
@@ -125,6 +126,7 @@ const STATUS_STYLE: Record<CheckItem['status'], { mark: ReactNode; cls: string }
   manual: { mark: '?', cls: 'bg-surface-3 text-muted' },
 }
 
+// Checklist offline
 export function Checklist({ items }: { items: CheckItem[] }) {
   const L = useL()
   return (
@@ -151,7 +153,7 @@ export function Checklist({ items }: { items: CheckItem[] }) {
   )
 }
 
-/** Line chart of AI scores (0–10) over submissions. */
+// Biểu đồ đường điểm AI (0–10) theo các bài nộp
 export function ScoreTrend({ points, label }: { points: { score: number; label: string }[]; label: string }) {
   const w = 560
   const h = 160
@@ -197,6 +199,7 @@ export function ScoreTrend({ points, label }: { points: { score: number; label: 
   )
 }
 
+// Định dạng giây thành m:ss
 export function formatClock(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds))
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`

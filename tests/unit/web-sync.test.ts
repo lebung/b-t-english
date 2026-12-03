@@ -22,6 +22,7 @@ import {
   type SyncRow,
 } from '../../web/src/lib/sync'
 
+// Hàng đồng bộ nhận về từ server
 const row = (
   tbl: string,
   row_key: string,
@@ -38,6 +39,7 @@ const row = (
   seq,
 })
 
+// Hàng đẩy lên từ client
 const push = (tbl: string, row_key: string, at: string, data: Record<string, unknown> = {}): PushRow => ({
   tbl,
   row_key,
@@ -93,7 +95,7 @@ describe('web sync – row parsing', () => {
           },
           1,
         ),
-        row('vocabulary', 'broken', { word_key: 'broken' }, 2), // no word
+        row('vocabulary', 'broken', { word_key: 'broken' }, 2),
         row('vocabulary', 'arr', { word: 'arr', word_key: 'arr', examples: ['a', 'b'], cefr: '' }, 3),
       ],
       { pulled: true },
@@ -159,7 +161,6 @@ describe('web sync – row parsing', () => {
     expect(p.label.vi).toBe('Tuần 45')
     expect(p.advice.recommendations[0]?.minutes).toBe(15)
     expect(p.advice.nextPeriodPlan[0]?.activities).toEqual(['Dictation'])
-    // Partial advice still renders.
     const partial = CoachReportSchema.parse({
       period: 'day',
       period_key: '2026-11-05',
@@ -176,16 +177,16 @@ describe('web sync – cache', () => {
     let cache = emptyCache('u')
     cache = applyRows(cache, [row('vocabulary', 'a', { v: 1 }, 5, '2026-11-01T10:00:00Z')], { pulled: true })
     expect(cache.cursor).toBe(5)
-    // An older version (e.g. a slow desktop push) does not overwrite the newer one.
+    // Bản cũ hơn (vd desktop đẩy chậm) không ghi đè bản mới
     cache = applyRows(cache, [row('vocabulary', 'a', { v: 0 }, 9, '2026-11-01T09:00:00Z')], { pulled: true })
     expect(rawRow(cache, 'vocabulary', 'a')).toEqual({ v: 1 })
     expect(cache.cursor).toBe(9)
-    // Local optimistic row: applied, cursor unchanged.
+    // Hàng lạc quan cục bộ: được áp dụng, con trỏ giữ nguyên
     const before = cache
     cache = applyRows(cache, [push('vocabulary', 'a', '2026-11-01T11:00:00Z', { v: 2 })])
     expect(rawRow(cache, 'vocabulary', 'a')).toEqual({ v: 2 })
     expect(cache.cursor).toBe(9)
-    expect(rawRow(before, 'vocabulary', 'a')).toEqual({ v: 1 }) // immutable update
+    expect(rawRow(before, 'vocabulary', 'a')).toEqual({ v: 1 })
     cache = applyRows(cache, [row('vocabulary', 'a', {}, 12, '2026-11-01T12:00:00Z', true)], { pulled: true })
     expect(rawRow(cache, 'vocabulary', 'a')).toBeNull()
   })
@@ -243,7 +244,7 @@ describe('web sync – offline queue', () => {
       push('review_schedules', 'apple', '2026-11-05T10:05:00Z', { reps: 2 }),
       push('review_logs', 'web:2', '2026-11-05T10:05:00Z'),
     ])
-    q = enqueue(q, [push('review_schedules', 'apple', '2026-11-05T09:00:00Z', { reps: 0 })]) // stale: ignored
+    q = enqueue(q, [push('review_schedules', 'apple', '2026-11-05T09:00:00Z', { reps: 0 })])
     expect(q.map((r) => r.row_key)).toEqual(['web:1', 'apple', 'web:2'])
     expect(q.find((r) => r.row_key === 'apple')?.data).toEqual({ reps: 2 })
   })

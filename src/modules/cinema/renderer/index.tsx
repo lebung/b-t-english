@@ -1,4 +1,4 @@
-// Renderer side of the cinema module: routes and navigation entries.
+// Phía renderer của cinema: route và mục điều hướng
 import { Clapperboard } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
@@ -6,6 +6,7 @@ import type { ModuleRenderer } from '../../types.renderer'
 const CinemaLibraryPage = lazy(() => import('./pages/LibraryPage'))
 const PlayerPage = lazy(() => import('./pages/PlayerPage'))
 
+// Module renderer của cinema
 export const cinemaRenderer: ModuleRenderer = {
   id: 'cinema',
   routes: [

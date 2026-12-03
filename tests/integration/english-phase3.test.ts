@@ -1,6 +1,4 @@
-// Phase 3 (English): the VOA "Let's Learn English" video course and the offline grammar check (LanguageTool).
-// The real LanguageTool test runs only when LQ_TEST_LT_HOME points at an extracted LanguageTool folder and a JDK is
-// installed (it starts the local server once).
+// Giai đoạn 3: khoá video VOA và kiểm tra ngữ pháp offline (LanguageTool); bài thật cần LQ_TEST_LT_HOME và JDK
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -30,7 +28,7 @@ describe('VOA video course pack', () => {
         expect(csp, `${l.id} ${host}`).toContain(host)
       }
     }
-    // the lesson that quotes copyrighted song lyrics is left out
+    // Bài trích lời bài hát có bản quyền bị loại
     expect(VOA.lessons.some((l) => l.id === 'voa-l2-23')).toBe(false)
     const meta = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/packs/voa-lle/pack.json'), 'utf8'))
     expect(meta.license).toBe('Public-Domain')
@@ -61,7 +59,6 @@ describe('VOA module', () => {
     expect(kernel.db.value("SELECT COUNT(*) FROM lesson_attempts WHERE module = 'voa'")).toBe(1)
 
     const xp = Number(kernel.db.value('SELECT COALESCE(SUM(amount), 0) FROM xp_events'))
-    // completing the lesson already banked its key words (no XP); saving again adds nothing
     expect(first.lesson.keyWords.every((w) => w.saved)).toBe(true)
     const saved = await call<{ added: number; lesson: VoaLessonView }>('voa:saveWords', { id: 'voa-l1-06' })
     expect(saved.added).toBe(0)

@@ -25,7 +25,7 @@ describe('journey logic', () => {
     expect(routeForPlanItem('vocabulary', null, 'Review 12 due words')).toBe('/vocabulary/review')
     expect(routeForPlanItem('vocabulary', null, 'Collect 10 new words')).toBe('/vocabulary')
     expect(routeForPlanItem('journey', 'a1-basic-greetings')).toBe('/journey/course/a1-basic-greetings')
-    // Unsafe refs never reach a route.
+    // Tham chiếu không an toàn không bao giờ tới route
     expect(routeForPlanItem('reading', '../../settings')).toBe('/reading')
   })
 
@@ -93,7 +93,7 @@ describe('journey prompts', () => {
       learningStyle: 'mixed',
       interests: ['travel'],
       purposes: ['ielts'],
-      // buildOfflineRoadmap expects all six skills (the learner service always provides them).
+      // buildOfflineRoadmap cần đủ sáu kỹ năng (service của người học luôn cấp đủ)
       skills: SKILLS.map((skill) => ({ skill, cefr: 'A2' as const, score: 10 })),
       grammarTopics: [{ id: 'g', title: 'Past simple', cefr: 'A2' as const }],
       projection: { currentCefr: 'A2' as const, hoursNeeded: 300, estimatedWeeks: 40, milestones: [] },

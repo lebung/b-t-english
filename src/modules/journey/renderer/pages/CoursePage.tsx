@@ -1,4 +1,4 @@
-// Course path ('/journey/course'): Sprigo-derived syllabus A1 → C2, units and lessons with completion.
+// Lộ trình khóa học A1 → C2: unit, bài và tiến độ
 import { motion } from 'framer-motion'
 import {
   ArrowLeft,
@@ -33,6 +33,7 @@ import type { CourseLessonStatus, CourseLevelView } from '../../contract'
 import { UnitTestModal, type TestTarget } from '../components/UnitTestModal'
 import { CEFR_INFO } from '../shared'
 
+// Giáo trình theo cấp
 export default function CoursePage() {
   const L = useL()
   const navigate = useNavigate()
@@ -126,6 +127,7 @@ export default function CoursePage() {
   )
 }
 
+// Biểu tượng theo trạng thái bài
 function LessonIcon({ status }: { status: CourseLessonStatus }) {
   const L = useL()
   switch (status) {
@@ -140,6 +142,7 @@ function LessonIcon({ status }: { status: CourseLessonStatus }) {
   }
 }
 
+// Các unit và bài của một cấp
 function LevelView({
   level,
   recommended,
@@ -156,7 +159,7 @@ function LevelView({
   const L = useL()
   const tx = useTx()
   const info = CEFR_INFO[level.cefr]
-  // The first unfinished lesson is where "continue" points.
+  // bài chưa xong đầu tiên là chỗ "tiếp tục" trỏ tới
   const next = level.units.flatMap((u) => u.lessons).find((l) => !l.completed)
   return (
     <motion.div key={level.cefr} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>

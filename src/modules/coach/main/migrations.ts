@@ -1,4 +1,4 @@
-// Tables owned by the coach module (prefixed coach_). Append-only: never edit a released migration.
+// Bảng của module coach (tiền tố coach_), chỉ thêm, không sửa migration đã phát hành
 import type { Migration } from '../../../main/db/migrations'
 
 const V1 = `

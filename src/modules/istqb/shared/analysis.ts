@@ -1,14 +1,13 @@
-// Deterministic assessment engine of the ISTQB module. Everything the AI reports say is computed here first, from
-// stored attempts only; the AI may explain these numbers but never change them. Pure functions (no DB, no AI), so
-// they run in main, in the renderer and in tests.
+// Bộ máy đánh giá xác định: mọi điều báo cáo AI nói đều tính ở đây từ các bài đã lưu
 import type { AttemptItem, AttemptRecord, BlueprintGroup, KLevel, Misconception, Question, SyllabusLo } from './types'
 
-/** Version of the scoring and assessment rules; stored with every attempt and report. */
+// Phiên bản luật chấm và đánh giá, lưu cùng mỗi bài và báo cáo
 export const SCORING_VERSION = 'ctfl-4.0.1/scoring-1'
 export const CRITERIA_VERSION = 'assessment-criteria-2'
 
-// ---------- mastery bands (internal learning indicators, NOT official ISTQB grades) ----------
+// Mức nắm vững (chỉ báo học tập nội bộ, KHÔNG phải điểm ISTQB chính thức)
 export type MasteryBand = 'critical' | 'weak' | 'basic' | 'good' | 'strong' | 'potential'
+// Các mức nắm vững theo ngưỡng điểm
 export const MASTERY_BANDS: { band: MasteryBand; min: number; vi: string; en: string }[] = [
   {
     band: 'potential',
@@ -22,9 +21,10 @@ export const MASTERY_BANDS: { band: MasteryBand; min: number; vi: string; en: st
   { band: 'weak', min: 50, vi: 'Hiểu yếu', en: 'Weak understanding' },
   { band: 'critical', min: 0, vi: 'Lỗ hổng kiến thức nghiêm trọng', en: 'Critical knowledge gap' },
 ]
-/** Evidence required before a "strong"/"potential" band is shown as such (otherwise it is capped at "good"). */
+// Bằng chứng cần có trước khi hiện mức "strong"/"potential" (nếu không bị chặn ở "good")
 export const MASTERY_GATES = { minSessions: 3, minUnseenAnswered: 4, minAnswered: 6 }
 
+// Mức nắm vững ứng với một tỷ lệ phần trăm
 export const bandOf = (pct: number): MasteryBand => (MASTERY_BANDS.find((b) => pct >= b.min) ?? MASTERY_BANDS[5]!).band
 
 export type Confidence = 'insufficient' | 'low' | 'moderate' | 'high'
@@ -34,6 +34,7 @@ export const CONFIDENCE_VI: Record<Confidence, string> = {
   moderate: 'Độ tin cậy trung bình',
   high: 'Độ tin cậy cao',
 }
+// Độ tin cậy theo số đáp án và số phiên
 export const confidenceOf = (answered: number, sessions: number): Confidence =>
   answered < 3
     ? 'insufficient'
@@ -43,18 +44,19 @@ export const confidenceOf = (answered: number, sessions: number): Confidence =>
         ? 'moderate'
         : 'high'
 
-// ---------- scoring ----------
+// Chấm điểm
 export const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x))
 export const isCorrect = (it: Pick<AttemptItem, 'given' | 'correct'>) =>
   it.given.length > 0 && sameSet(it.given, it.correct)
 export const isSkipped = (it: Pick<AttemptItem, 'given'>) => it.given.length === 0
 
+// Điểm, số đúng, sai và bỏ qua của một nhóm câu
 export function scoreItems(items: AttemptItem[]) {
   const score = items.filter(isCorrect).length
   return { score, max: items.length }
 }
 
-// ---------- per-LO mastery ----------
+// Nắm vững theo LO
 export interface LoMastery {
   lo: string
   chapter: number
@@ -64,17 +66,17 @@ export interface LoMastery {
   pct: number
   sessions: number
   distinctQuestions: number
-  /** Answers to questions the learner had never seen before (the honest measure of understanding). */
+  // Đáp án cho câu chưa từng gặp (thước đo trung thực của mức hiểu)
   unseenAnswered: number
   unseenCorrect: number
-  /** Correct answers on questions seen before (could be memory). */
+  // Đáp án đúng cho câu đã gặp (có thể là nhớ)
   repeatAnswered: number
   repeatCorrect: number
-  /** Wrong in two or more different sessions. */
+  // Sai trong từ hai phiên khác nhau trở lên
   recurringError: boolean
   misconceptions: Partial<Record<Misconception, number>>
   band: MasteryBand
-  /** Band after the evidence gates (a high score with little evidence is capped at "good"). */
+  // Mức sau các cổng bằng chứng (điểm cao nhưng ít bằng chứng bị chặn ở "good")
   shownBand: MasteryBand
   gated: boolean
   confidence: Confidence
@@ -84,6 +86,7 @@ export interface LoMastery {
 const submitted = (a: AttemptRecord[]) =>
   a.filter((x) => x.status === 'submitted').sort((x, y) => (x.submittedAt ?? '').localeCompare(y.submittedAt ?? ''))
 
+// Mức nắm vững theo từng LO từ các bài đã nộp
 export function masteryByLo(attempts: AttemptRecord[], los: SyllabusLo[]): LoMastery[] {
   const done = submitted(attempts)
   return los.map((lo) => {
@@ -177,7 +180,7 @@ const group = (key: string, items: { ok: boolean; session: string }[]): GroupSta
   }
 }
 
-/** Chapter and K-level results over the given attempts (skipped questions count as wrong, as in the exam). */
+// Kết quả theo chương và K-level (câu bỏ qua tính là sai, như khi thi)
 export function breakdown(attempts: AttemptRecord[]) {
   const done = submitted(attempts)
   const rows = done.flatMap((a) => a.items.map((it) => ({ it, ok: isCorrect(it), session: a.id })))
@@ -196,11 +199,7 @@ export function breakdown(attempts: AttemptRecord[]) {
   return { chapters, kLevels }
 }
 
-/**
- * Results per syllabus section ("topic", e.g. 4.2 Black-Box Test Techniques): the level between chapter and LO. Only
- * sections with at least one LO are listed, in syllabus order. A pooled rate never earns "strong" or above on its
- * own: without high-confidence evidence the shown band is capped at "good", like the LO gates.
- */
+// Kết quả theo mục của giáo trình, nằm giữa chương và LO
 export function bySection(
   attempts: AttemptRecord[],
   los: SyllabusLo[],
@@ -226,7 +225,7 @@ export function bySection(
   })
 }
 
-// ---------- exam behaviour ----------
+// Hành vi khi thi
 export interface Behaviour {
   avgTimeSec: number
   avgTimeCorrectSec: number | null
@@ -236,15 +235,16 @@ export interface Behaviour {
   changedWrongToCorrect: number
   skipped: number
   marked: number
-  /** Accuracy of answers given in the last 15% of the allowed time vs. the rest. */
+  // Độ chính xác của đáp án trong 15% thời gian cuối so với phần còn lại
   pressure: { lateAnswered: number; lateCorrectPct: number | null; earlyCorrectPct: number | null }
-  /** Wrong answers given in under 20 s to K2/K3 questions: likely guesses. */
+  // Câu K2/K3 sai trong dưới 20 giây: nhiều khả năng đoán mò
   fastWrong: number
   unanswered: number
 }
 
 const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((s, x) => s + x, 0) / xs.length) : null)
 
+// Hành vi thi của một bài
 export function behaviourOf(a: AttemptRecord): Behaviour {
   const items = a.items
   const ok = items.filter(isCorrect)
@@ -269,17 +269,17 @@ export function behaviourOf(a: AttemptRecord): Behaviour {
   }
 }
 
-// ---------- error patterns ----------
+// Mẫu lỗi
 export interface ErrorPattern {
   kind: Misconception | 'guessing' | 'time_management'
   count: number
   los: string[]
   sessions: number
-  /** 'confirmed' = seen in 2+ sessions with 3+ occurrences; 'probable' = 2+ occurrences; 'hypothesis' = once. */
+  // confirmed: ≥2 phiên và ≥3 lần; probable: ≥2 lần; hypothesis: 1 lần
   strength: 'confirmed' | 'probable' | 'hypothesis'
 }
 
-/** Exam behaviour over several attempts, including questions skipped or changed again and again. */
+// Hành vi thi qua nhiều bài, gồm câu bỏ qua hoặc đổi đáp án nhiều lần
 export interface BehaviourAcross {
   attempts: number
   answered: number
@@ -290,17 +290,15 @@ export interface BehaviourAcross {
   changedCorrectToWrong: number
   changedWrongToCorrect: number
   skipped: number
-  /** Accuracy of answers given in the last 15% of the allowed time vs. the rest (time pressure). */
   lateCorrectPct: number | null
   earlyCorrectPct: number | null
   lateAnswered: number
   fastWrong: number
-  /** The same question skipped in two or more attempts. */
   repeatedlySkipped: { qid: string; lo: string; times: number }[]
-  /** The same question whose answer was changed in two or more attempts, or 3+ times in one. */
   oftenChanged: { qid: string; lo: string; times: number }[]
 }
 
+// Hành vi thi qua nhiều bài
 export function behaviourAcross(attempts: AttemptRecord[]): BehaviourAcross {
   const done = submitted(attempts)
   const items = done.flatMap((a) => a.items.map((it) => ({ a, it })))
@@ -349,6 +347,7 @@ export function behaviourAcross(attempts: AttemptRecord[]): BehaviourAcross {
   }
 }
 
+// Các mẫu lỗi lặp lại qua nhiều phiên
 export function errorPatterns(attempts: AttemptRecord[]): ErrorPattern[] {
   const done = submitted(attempts)
   const map = new Map<string, { count: number; los: Set<string>; sessions: Set<string> }>()
@@ -389,7 +388,7 @@ export function errorPatterns(attempts: AttemptRecord[]): ErrorPattern[] {
     .sort((a, b) => b.count - a.count)
 }
 
-// ---------- comparison ----------
+// So sánh
 export interface AttemptSummary {
   id: string
   mode: string
@@ -407,6 +406,7 @@ export interface AttemptSummary {
   kLevels: Record<string, number | null>
 }
 
+// Tóm tắt một bài đã nộp
 export function summarize(a: AttemptRecord): AttemptSummary {
   const { chapters, kLevels } = breakdown([a])
   const b = behaviourOf(a)
@@ -428,8 +428,7 @@ export function summarize(a: AttemptRecord): AttemptSummary {
   }
 }
 
-/** Headline numbers for the dashboard. Score figures use standard 40-question mock exams only: adaptive, diagnostic and
- * sample sets have different question mixes, so averaging them in would make the numbers meaningless. */
+// Số liệu dashboard chỉ tính đề thi thử chuẩn 40 câu vì các loại khác có cơ cấu khác
 export interface HistoryStats {
   attempts: number
   standardAttempts: number
@@ -437,14 +436,15 @@ export interface HistoryStats {
   bestPct: number | null
   firstPct: number | null
   latestPct: number | null
-  /** Share of standard mock exams passed (65%). */
+  // Tỷ lệ đề thi thử chuẩn đạt (65%)
   passRate: number | null
   avgDurationSec: number | null
-  /** Least-squares slope of the standard exam scores, in percentage points per exam (needs 2+ exams). */
+  // Độ dốc bình phương tối thiểu của điểm đề chuẩn, điểm phần trăm mỗi bài (cần từ 2 bài)
   improvementPerExam: number | null
   confidence: Confidence
 }
 
+// Thống kê lịch sử các đề thi thử chuẩn
 export function historyStats(attempts: AttemptRecord[]): HistoryStats {
   const std = attempts
     .filter((a) => a.mode === 'standard' && a.status === 'submitted')
@@ -474,7 +474,7 @@ export function historyStats(attempts: AttemptRecord[]): HistoryStats {
     passRate: n ? round((std.filter((a) => a.passed).length / n) * 100) : null,
     avgDurationSec: n ? round(std.reduce((s, a) => s + a.durationSec, 0) / n) : null,
     improvementPerExam: slope,
-    // A trend from 2 exams is anecdotal; it takes several before the slope means anything.
+    // Xu hướng từ 2 bài chỉ là giai thoại, cần vài bài mới có nghĩa
     confidence: n < 2 ? 'insufficient' : n < 3 ? 'low' : n < 5 ? 'moderate' : 'high',
   }
 }
@@ -482,13 +482,12 @@ export function historyStats(attempts: AttemptRecord[]): HistoryStats {
 export interface Comparability {
   comparable: boolean
   limitations: string[]
-  /** Share of Learning Objectives tested in both (Jaccard). */
+  // Tỷ lệ LO được kiểm tra ở cả hai bài (Jaccard)
   loOverlap: number
-  /** Questions that appear in both attempts. */
   sharedQuestions: number
 }
 
-/** Vietnamese names of the exam modes, for messages shown to the learner. */
+// Tên tiếng Việt của các chế độ thi, cho thông báo hiển thị
 const MODE_NAME_VI: Record<string, string> = {
   standard: 'đề chuẩn 40 câu',
   adaptive: 'luyện thích ứng',
@@ -497,13 +496,14 @@ const MODE_NAME_VI: Record<string, string> = {
 }
 
 const DIFFICULTY_SCORE = { easy: 1, medium: 2, hard: 3 } as const
-/** Mean estimated difficulty of an attempt's questions, or null when fewer than 80% carry a difficulty snapshot. */
+// Độ khó ước lượng trung bình của một bài, null nếu dưới 80% câu có bản chụp độ khó
 function meanDifficulty(a: AttemptRecord): number | null {
   const ds = a.items.flatMap((i) => (i.difficulty ? [DIFFICULTY_SCORE[i.difficulty]] : []))
   if (!a.items.length || ds.length < a.items.length * 0.8) return null
   return ds.reduce((x, y) => x + y, 0) / ds.length
 }
 
+// Hai bài có so sánh được không và vì sao
 export function comparability(a: AttemptRecord, b: AttemptRecord): Comparability {
   const limitations: string[] = []
   if (a.syllabusVersion !== b.syllabusVersion) limitations.push('Khác phiên bản syllabus.')
@@ -517,8 +517,7 @@ export function comparability(a: AttemptRecord, b: AttemptRecord): Comparability
   const lb = new Set(b.items.map((i) => i.lo))
   const inter = [...la].filter((x) => lb.has(x)).length
   const loOverlap = la.size + lb.size - inter ? inter / (la.size + lb.size - inter) : 1
-  // Two standard exams follow the same blueprint (same questions per LO group, chapter and K-level), so differing
-  // LOs inside a group are expected; for any other pair a low overlap means different content was tested.
+  // Hai đề chuẩn cùng blueprint nên LO khác nhau trong một nhóm là bình thường
   const sameBlueprint = a.mode === 'standard' && b.mode === 'standard' && a.templateVersion === b.templateVersion
   if (!sameBlueprint && loOverlap < 0.6)
     limitations.push(`Hai bài chỉ chung ${Math.round(loOverlap * 100)}% Learning Objective.`)
@@ -526,8 +525,7 @@ export function comparability(a: AttemptRecord, b: AttemptRecord): Comparability
   const kb = [1, 2, 3].map((k) => b.items.filter((i) => i.k === k).length)
   if (ka.some((n, i) => Math.abs(n - kb[i]!) > Math.max(2, a.items.length * 0.1)))
     limitations.push(`Phân bổ cấp K khác nhau (K1/K2/K3: ${ka.join('/')} và ${kb.join('/')}).`)
-  // Comparable difficulty: the mean estimated difficulty (easy 1, medium 2, hard 3) of the questions, from the
-  // snapshot taken when each attempt started (older attempts have none, then no claim is made either way).
+  // Độ khó so sánh được: trung bình (dễ 1, vừa 2, khó 3) từ ảnh chụp lúc bắt đầu bài
   const da = meanDifficulty(a)
   const db = meanDifficulty(b)
   if (da !== null && db !== null && Math.abs(da - db) >= 0.3)
@@ -553,11 +551,11 @@ export interface LoChange {
   before: { answered: number; correct: number }
   after: { answered: number; correct: number }
   trend: Trend
-  /** The later result came from questions not seen before (validated), or only from repeats. */
+  // Kết quả sau đến từ câu chưa gặp (đã kiểm chứng) hay chỉ từ câu lặp
   validatedWithNewQuestions: boolean
 }
 
-/** LO-level change from `older` attempts to `newer` attempts. Needs 2+ answers on both sides to call a trend. */
+// Thay đổi theo LO từ bài cũ sang bài mới; cần ≥2 đáp án mỗi bên mới kết luận xu hướng
 export function loChanges(older: AttemptRecord[], newer: AttemptRecord[], los: SyllabusLo[]): LoChange[] {
   const tally = (as: AttemptRecord[], lo: string) => {
     const its = as.flatMap((a) => a.items).filter((i) => i.lo === lo && !isSkipped(i))
@@ -590,7 +588,7 @@ export function loChanges(older: AttemptRecord[], newer: AttemptRecord[], los: S
     .filter((c) => c.before.answered || c.after.answered)
 }
 
-/** Accuracy on repeated vs. new questions in an attempt: a large gap suggests memorisation. */
+// Độ chính xác câu lặp so với câu mới: chênh lớn gợi ý học thuộc
 export function memorySignal(a: AttemptRecord) {
   const rep = a.items.filter((i) => i.seenBefore > 0 && !isSkipped(i))
   const fresh = a.items.filter((i) => i.seenBefore === 0 && !isSkipped(i))
@@ -605,8 +603,9 @@ export function memorySignal(a: AttemptRecord) {
   }
 }
 
-// ---------- readiness ----------
+// Mức sẵn sàng
 export type Readiness = 'not_ready' | 'borderline' | 'approaching' | 'likely_ready'
+// Nhãn tiếng Việt cho mức sẵn sàng
 export const READINESS_VI: Record<Readiness, string> = {
   not_ready: 'Chưa sẵn sàng',
   borderline: 'Sát ngưỡng đạt – rủi ro cao',
@@ -621,13 +620,13 @@ export interface ReadinessResult {
   risks: string[]
   criticalLos: string[]
   standardAttempts: number
-  /** Learning Objectives with at least one answer, out of all LOs of the syllabus. */
+  // Số LO có ít nhất một đáp án trên tổng LO của giáo trình
   coverage: { answered: number; total: number }
-  /** What to do next, most important first (derived from the risks; never a promise). */
+  // Việc nên làm tiếp, quan trọng nhất trước (suy ra từ rủi ro; không hứa hẹn)
   actions: string[]
 }
 
-/** Readiness from the latest standard mock exams. Never promises a pass. */
+// Mức sẵn sàng từ các bài thi thử chuẩn gần nhất; không bao giờ hứa đỗ
 export function readinessOf(attempts: AttemptRecord[], los: SyllabusLo[], passPct = 65): ReadinessResult {
   const std = submitted(attempts).filter((a) => a.mode === 'standard' && a.items.length >= 40)
   const recent = std.slice(-3)
@@ -667,7 +666,7 @@ export function readinessOf(attempts: AttemptRecord[], los: SyllabusLo[], passPc
       risks.push(
         `${K_VI[k.key] ?? k.key}: ${k.pct}% (${k.correct}/${k.answered}) – dưới ngưỡng${k.key === 'K3' ? ', và đây là phần tốn nhiều thời gian nhất' : ''}.`,
       )
-  // LO coverage over the whole record: a good score on a few LOs says nothing about the others.
+  // Độ phủ LO toàn lịch sử: điểm cao trên vài LO không nói gì về LO khác
   const coveredLos = mastery.filter((m) => m.answered > 0).length
   evidence.push(`Đã có câu trả lời cho ${coveredLos}/${los.length} Learning Objective.`)
   const lowCoverage = coveredLos < los.length * 0.8
@@ -724,14 +723,15 @@ export function readinessOf(attempts: AttemptRecord[], los: SyllabusLo[], passPc
   }
 }
 
-// ---------- exam assembly ----------
+// Dựng đề
 export interface BankEntry {
   q: Question
-  /** Times answered in submitted attempts. */
+  // Số lần đã trả lời trong các bài đã nộp
   exposure: number
 }
 
 type Rng = () => number
+// Xáo trộn mảng theo bộ sinh số ngẫu nhiên đã cho
 export const shuffle = <T>(xs: T[], rng: Rng) => {
   const a = xs.slice()
   for (let i = a.length - 1; i > 0; i--) {
@@ -741,10 +741,7 @@ export const shuffle = <T>(xs: T[], rng: Rng) => {
   return a
 }
 
-/**
- * A standard mock exam: exactly the official blueprint (questions per LO group), spreading picks over the group's
- * LOs and preferring questions the learner has seen least. Returns null groups it could not fill.
- */
+// Đề thi thử chuẩn: đúng blueprint chính thức, ưu tiên câu người học ít gặp nhất
 export function assembleStandard(blueprint: BlueprintGroup[], bank: BankEntry[], rng: Rng) {
   const picked: Question[] = []
   const missing: { group: string[]; need: number; have: number }[] = []
@@ -754,7 +751,7 @@ export function assembleStandard(blueprint: BlueprintGroup[], bank: BankEntry[],
       rng,
     ).sort((a, b) => a.exposure - b.exposure)
     const chosen: Question[] = []
-    // round-robin over LOs so a 3-question group does not take all from one LO
+    // Xoay vòng giữa các LO để nhóm 3 câu không lấy hết từ một LO
     const byLo = new Map<string, BankEntry[]>()
     for (const b of pool) byLo.set(b.q.lo, [...(byLo.get(b.q.lo) ?? []), b])
     const order = shuffle([...byLo.keys()], rng)
@@ -771,24 +768,19 @@ export function assembleStandard(blueprint: BlueprintGroup[], bank: BankEntry[],
 }
 
 export interface AdaptiveOptions {
-  /** Clock for "time since last practice" (defaults to now). */
+  // Đồng hồ cho "thời gian từ lần luyện cuối" (mặc định là hiện tại)
   now?: Date
-  /** Share of the standard exam per chapter (blueprint questions / 40): chapters practised well below it get more. */
+  // Tỷ lệ mỗi chương trong đề chuẩn (câu blueprint / 40): chương luyện ít hơn nhiều được thêm câu
   chapterShare?: Record<number, number>
 }
 
-/** Days without practice after which an LO is due again, and the weight it then gets. */
+// Số ngày không luyện để LO đến hạn lại, và trọng số khi đó
 export const ADAPTIVE_STALE = [
   { days: 14, bonus: 2 },
   { days: 7, bonus: 1 },
 ] as const
 
-/**
- * An adaptive diagnostic exam: questions weighted towards weak or untested LOs, LOs not practised for a while, chapters
- * practised less than the exam weighs them, unseen questions first, and a difficulty that suits the current level
- * (easier/medium questions for weak LOs, harder ones for LOs that look strong). It is NOT a mock exam and never
- * replaces the standard blueprint.
- */
+// Đề chẩn đoán thích ứng: ưu tiên LO yếu, chưa kiểm tra hoặc lâu chưa luyện, câu chưa gặp
 export function assembleAdaptive(
   mastery: LoMastery[],
   bank: BankEntry[],
@@ -801,14 +793,13 @@ export function assembleAdaptive(
   const totalAnswered = mastery.reduce((s, m) => s + m.answered, 0)
   const chapterAnswered = new Map<number, number>()
   for (const m of mastery) chapterAnswered.set(m.chapter, (chapterAnswered.get(m.chapter) ?? 0) + m.answered)
-  /** A chapter is under-tested once there is some history and its share of answers is under half its exam share. */
+  // Chương bị coi là ít được thi khi đã có lịch sử và tỷ lệ đáp án dưới nửa tỷ lệ trong đề
   const underTested = (chapter: number) => {
     const share = opts.chapterShare?.[chapter]
     if (!share || totalAnswered < 20) return false
     return (chapterAnswered.get(chapter) ?? 0) / totalAnswered < share / 2
   }
-  // K-level the learner is weak at (65% threshold, 5+ answers): its LOs get more questions. Without K data, K3
-  // (application, most exam time) gets a small default boost.
+  // K-level yếu (ngưỡng 65%, ≥5 đáp án) được thêm câu; thiếu dữ liệu thì tăng nhẹ K3
   const kStat = new Map<number, { answered: number; correct: number }>()
   for (const m of mastery) {
     const e = kStat.get(m.k) ?? { answered: 0, correct: 0 }
@@ -816,12 +807,14 @@ export function assembleAdaptive(
     e.correct += m.correct
     kStat.set(m.k, e)
   }
+  // Điểm cộng theo K-level
   const kBonus = (k: number) => {
     const e = kStat.get(k)
     if (!e || e.answered < 5) return k === 3 ? 1 : 0
     const p = e.correct / e.answered
     return p < 0.5 ? 3 : p < 0.65 ? 2 : 0
   }
+  // Trọng số chọn câu cho một LO
   const weight = (m: LoMastery | undefined, lo: string) => {
     if (focus.length) return focus.includes(lo) ? 10 : 0
     if (!m || m.answered === 0) return 3 + (m ? kBonus(m.k) + (underTested(m.chapter) ? 2 : 0) : 0)
@@ -834,6 +827,7 @@ export function assembleAdaptive(
     if (underTested(m.chapter)) w += 2
     return w
   }
+  // Độ phù hợp giữa độ khó câu hỏi và mức LO
   const difficultyFit = (m: LoMastery | undefined, d: Question['difficulty']) => {
     if (!m || m.answered === 0) return d === 'hard' ? 0.8 : 1
     if (m.band === 'critical' || m.band === 'weak') return d === 'hard' ? 0.6 : 1.2
@@ -869,7 +863,7 @@ export function assembleAdaptive(
   return shuffle(out, rng)
 }
 
-/** Deterministic PRNG for reproducible exams (seeded per attempt). */
+// PRNG xác định để đề tái lập được (hạt giống theo từng bài)
 export function seeded(seed: number): Rng {
   let s = seed >>> 0 || 1
   return () => {
@@ -880,15 +874,16 @@ export function seeded(seed: number): Rng {
   }
 }
 
-/** Normalised text for duplicate detection. */
+// Chuẩn hóa văn bản để phát hiện trùng
 export const normText = (s: string) =>
   s
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 
-/** Word-trigram Jaccard similarity of two question stems+options (duplicate detection). */
+// Độ tương đồng Jaccard theo trigram từ của đề và lựa chọn (phát hiện trùng câu hỏi)
 export function similarity(a: string, b: string): number {
+  // Tập trigram từ của một văn bản
   const grams = (s: string) => {
     const w = normText(s).split(' ')
     const g = new Set<string>()

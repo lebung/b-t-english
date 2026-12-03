@@ -1,4 +1,4 @@
-// Writing Workshop business logic. No Electron imports – fully testable with an in-memory kernel.
+// Nghiệp vụ Writing Workshop, không import Electron nên test được với kernel trong bộ nhớ
 import type { Cefr, WritingPrompt } from '@shared/content'
 import { CEFR_LEVELS } from '@shared/content'
 import type { ProviderId, TextMetrics, WritingFeedback, WritingSubmission } from '@shared/types'
@@ -41,6 +41,7 @@ export interface SubmitInput {
   analyze: boolean
 }
 
+// Đọc JSON từ DB, hỏng thì dùng giá trị dự phòng
 function parseJson<T>(s: string | null): T | null {
   if (!s) return null
   try {
@@ -50,6 +51,7 @@ function parseJson<T>(s: string | null): T | null {
   }
 }
 
+// Đổi dòng DB thành bài nộp
 const toSubmission = (r: SubmissionRow): WritingSubmission => ({
   id: r.id,
   promptId: r.prompt_id,
@@ -63,6 +65,7 @@ const toSubmission = (r: SubmissionRow): WritingSubmission => ({
   createdAt: r.created_at,
 })
 
+// Dịch vụ Writing Workshop
 export class WritingService {
   constructor(private readonly k: Kernel) {}
 
@@ -74,6 +77,7 @@ export class WritingService {
     return this.k.learner.skillLevels().find((s) => s.skill === 'writing')?.cefr ?? this.k.learner.overallCefr()
   }
 
+  // Dòng bài nộp theo id
   private row(id: number): SubmissionRow {
     const r = this.k.db.get<SubmissionRow>('SELECT * FROM writing_submissions WHERE id = ?', [id])
     if (!r) throw new UserError('not_found', 'Không tìm thấy bài viết này.')
@@ -84,6 +88,7 @@ export class WritingService {
     return toSubmission(this.row(id))
   }
 
+  // Dựng view đầy đủ cho trang kết quả
   view(id: number): WritingSubmissionView {
     const submission = this.get(id)
     const prompt = this.prompt(submission.promptId)
@@ -111,7 +116,7 @@ export class WritingService {
     }
   }
 
-  // ---------- catalog ----------
+  // Danh mục đề và thống kê
   catalog(): WritingCatalog {
     const stats = new Map<string, { attempts: number; best: number | null }>()
     for (const r of this.k.db.all<{ prompt_id: string; feedback: string | null }>(
@@ -142,7 +147,7 @@ export class WritingService {
     return { prompts, writingLevel: level, recommended, aiAvailable: this.k.ai.isAvailable() }
   }
 
-  // ---------- submit ----------
+  // Lưu bài, tính số đo, cộng XP và xin AI nếu được
   async submit(input: SubmitInput): Promise<WritingSubmitResult> {
     const prompt = this.prompt(input.promptId)
     if (input.promptId && !prompt) throw new UserError('not_found', 'Không tìm thấy đề bài viết này.')
@@ -184,7 +189,7 @@ export class WritingService {
     return { view: this.view(id), reward, skill, aiError }
   }
 
-  /** 0.5..3: AI score (scaled by task difficulty) when available, otherwise length vs target. */
+  // 0.5..3: theo điểm AI (nhân độ khó) nếu có, không thì theo độ dài so với mục tiêu
   private progressDelta(prompt: WritingPrompt | null, metrics: TextMetrics, score: number | null): number {
     const min = prompt?.minWords ?? 30
     const lengthFactor = Math.min(1, metrics.words / Math.max(1, min))
@@ -197,7 +202,7 @@ export class WritingService {
     )
   }
 
-  /** Runs AI feedback for a stored submission, saves it and records recurring mistakes. */
+  // Chạy phản hồi AI cho bài đã lưu, lưu lại và ghi nhận lỗi lặp
   private async runFeedback(id: number): Promise<WritingFeedback> {
     const row = this.row(id)
     const prompt = this.prompt(row.prompt_id)
@@ -220,6 +225,7 @@ export class WritingService {
     return feedback
   }
 
+  // Ghi các lỗi lặp vào bộ nhớ lỗi
   private recordMistakes(errors: FeedbackOutput['errors']): void {
     for (const e of errors.slice(0, 10)) {
       const pattern = e.rule.trim() || `${e.original.trim()} → ${e.correction.trim()}`
@@ -227,12 +233,13 @@ export class WritingService {
     }
   }
 
+  // Chạy lại phản hồi AI cho bài đã lưu
   async analyze(id: number): Promise<WritingSubmissionView> {
     await this.runFeedback(id)
     return this.view(id)
   }
 
-  // ---------- self-correction ----------
+  // Kiểm tra bài tự sửa và lưu bản sửa
   async selfCorrect(input: { id: number; text: string; useAi: boolean }): Promise<WritingSelfCorrectResult> {
     const row = this.row(input.id)
     const revised = input.text.replace(/\r\n/g, '\n').trim()
@@ -256,7 +263,7 @@ export class WritingService {
     return { view: this.view(input.id), recheck }
   }
 
-  // ---------- history ----------
+  // Lịch sử bài nộp
   history(opts: { limit?: number; promptId?: string } = {}): WritingHistoryItem[] {
     const rows = opts.promptId
       ? this.k.db.all<SubmissionRow>('SELECT * FROM writing_submissions WHERE prompt_id = ? ORDER BY id DESC LIMIT ?', [
@@ -283,12 +290,14 @@ export class WritingService {
     })
   }
 
+  // Xóa bài nộp
   delete(id: number): null {
     this.k.db.run('DELETE FROM writing_submissions WHERE id = ?', [id])
     return null
   }
 }
 
+// Đổi lỗi thành dạng gửi cho UI
 function toAiFailure(err: unknown): AiFailure {
   const e = toIpcError(err)
   return { code: e.code, message: e.message, ...(e.hint ? { hint: e.hint } : {}) }

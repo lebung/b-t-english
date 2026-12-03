@@ -1,5 +1,4 @@
-// Multi-device sync and cloud backups: two kernels (two PCs) share one in-memory Supabase that implements
-// sync_push (last-writer-wins on client_updated_at, seq cursor), RLS per user and the backups bucket.
+// Đồng bộ nhiều máy và sao lưu đám mây: hai kernel dùng chung một Supabase giả trong bộ nhớ
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -15,10 +14,12 @@ const EMAIL = 'lan@example.com'
 const GEMINI_KEY = 'AIzaSyFAKEKEY_abcdefghijklmnopqrstuv'
 const BOT_TOKEN = '123456789:AAHfakeTokenForSync_abcdefghijk'
 
+// Chờ ngắn để các tác vụ nền chạy
 const tick = (ms = 5) => new Promise((r) => setTimeout(r, ms))
 
 type App = Awaited<ReturnType<typeof makeApp>>
 
+// Một máy: kernel đăng nhập vào server giả, kèm hàm đồng bộ
 async function device(
   server: FakeCloud,
   opts: { persistent?: boolean; dir?: string; now?: () => Date; beforeSignIn?: (k: Kernel) => void } = {},
@@ -52,25 +53,31 @@ async function device(
   }
 }
 
+// Các từ đã lưu, xếp theo khoá
 const words = (k: Kernel) =>
   k.db.all<{ word_key: string; meaning_vi: string; notes: string }>(
     'SELECT word_key, meaning_vi, notes FROM vocabulary ORDER BY word_key',
   )
+// Lưu một từ như người học làm
 const save = (k: Kernel, word: string, meaningVi = '') => k.vocab.save({ word, meaningVi, sourceModule: 'manual' }).item
+// id hàng của một từ theo khoá
 const idOf = (k: Kernel, wordKey: string) =>
   Number(k.db.value('SELECT id FROM vocabulary WHERE word_key = ?', [wordKey]))
+// Lịch ôn FSRS của một từ
 const schedule = (k: Kernel, wordKey: string) =>
   k.db.get<Record<string, unknown>>(
     `SELECT s.state, s.due_at, s.stability, s.difficulty, s.reps, s.lapses, s.scheduled_days, s.last_review_at, s.learning_steps
      FROM review_schedules s JOIN vocabulary v ON v.id = s.vocab_id WHERE v.word_key = ?`,
     [wordKey],
   )
+// Nhật ký hoạt động theo thứ tự cố định
 const activities = (k: Kernel) =>
   k.db
     .all<{ action: string; created_at: string; minutes: number }>(
       'SELECT action, created_at, minutes FROM activity_log ORDER BY created_at, action, minutes',
     )
     .map((r) => `${r.created_at}|${r.action}|${r.minutes}`)
+// Thống kê theo ngày
 const dailyStats = (k: Kernel) =>
   k.db
     .all<{ date: string; minutes: number; xp: number; words_saved: number; reviews: number; skill_minutes: string }>(
@@ -98,7 +105,7 @@ describe('sync – contract', () => {
       expect(spec?.key ?? null).toBe(key)
     }
     for (const t of NEVER_SYNCED) expect(SYNC_TABLE_MAP.has(t), t).toBe(false)
-    // every reference points at an earlier table, so pulled rows can be applied in one ordered pass
+    // Mỗi tham chiếu trỏ tới bảng đứng trước để áp dụng hàng kéo về trong một lượt
     SYNC_TABLES.forEach((s, i) => {
       for (const ref of s.refs ?? []) expect(SYNC_TABLES.findIndex((x) => x.tbl === ref.table)).toBeLessThan(i)
     })
@@ -138,7 +145,7 @@ describe('sync – two devices', () => {
     const B = await device(server)
     save(A.k, 'resilient', 'kiên cường')
     save(A.k, 'Thrive', 'phát triển mạnh')
-    expect(A.k.sync.pendingCount()).toBe(0) // capture starts with the first sync (full upload)
+    expect(A.k.sync.pendingCount()).toBe(0)
     const st = await A.sync()
     expect(st).toMatchObject({ active: true, pending: 0, lastError: null })
     expect(st.lastPushed).toBeGreaterThan(4)
@@ -156,7 +163,7 @@ describe('sync – two devices', () => {
     expect(words(B.k)).toEqual(words(A.k))
     expect(schedule(B.k, 'thrive')).toEqual(schedule(A.k, 'thrive'))
     expect(B.k.vocab.dueCount()).toBe(2)
-    // pulled rows are applied with the triggers muted: no outbox entries, no re-push
+    // Hàng kéo về được áp dụng khi tắt trigger: không vào outbox, không đẩy lại
     expect(B.k.sync.pendingCount()).toBe(0)
     const pushesBefore = server.pushes.length
     const seqBefore = server.seq
@@ -210,7 +217,6 @@ describe('sync – two devices', () => {
     expect(day?.xp).toBe(xp(A.k))
     expect(day?.skills).toMatchObject({ listening: 10, reading: 7, speaking: 3 })
     expect(A.k.progress.gameState().streak).toEqual(B.k.progress.gameState().streak)
-    // a third device starting from scratch gets the same totals
     const C = await device(server)
     await C.sync()
     expect(activities(C.k)).toEqual(activities(A.k))
@@ -235,7 +241,7 @@ describe('sync – two devices', () => {
 
     A.k.vocab.remove(idOf(A.k, 'ephemeral'))
     B.k.settings.removeBookmark(Number(B.k.db.value('SELECT id FROM bookmarks')))
-    A.k.settings.toggleFavorite('story', 's1', 'Story') // un-favourite
+    A.k.settings.toggleFavorite('story', 's1', 'Story')
     await A.sync()
     await B.sync()
     await A.sync()
@@ -263,8 +269,8 @@ describe('sync – two devices', () => {
     A.k.vocab.update(idOf(A.k, 'resilient'), { notes: 'older edit on A' })
     await tick()
     B.k.vocab.update(idOf(B.k, 'resilient'), { notes: 'newer edit on B' })
-    await B.sync() // newer first
-    await A.sync() // older push is rejected by the server, B's version is pulled
+    await B.sync()
+    await A.sync()
     await B.sync()
     expect(words(A.k)[0]?.notes).toBe('newer edit on B')
     expect(words(B.k)[0]?.notes).toBe('newer edit on B')
@@ -272,13 +278,13 @@ describe('sync – two devices', () => {
     B.k.vocab.update(idOf(B.k, 'resilient'), { notes: 'older edit on B' })
     await tick()
     A.k.vocab.update(idOf(A.k, 'resilient'), { notes: 'newest edit on A' })
-    await B.sync() // older first
-    await A.sync() // newer wins on the server
+    await B.sync()
+    await A.sync()
     await B.sync()
     expect(words(A.k)[0]?.notes).toBe('newest edit on A')
     expect(words(B.k)[0]?.notes).toBe('newest edit on A')
 
-    // a local edit made after the remote one survives a pull that happens before its push
+    // Sửa cục bộ sau bản từ xa vẫn còn sau lần kéo xảy ra trước khi đẩy
     B.k.vocab.update(idOf(B.k, 'resilient'), { notes: 'B remote' })
     await B.sync()
     await tick()
@@ -313,7 +319,7 @@ describe('sync – two devices', () => {
       `INSERT INTO coach_sessions(id, started_at, last_active_at, date, start_hour, active_seconds) VALUES ('sess-1', 'a', 'b', '2026-11-05', 8, 600)`,
     )
     await A.sync()
-    // B is a fresh install: its default profile must not overwrite A's real one
+    // B là máy mới cài: hồ sơ mặc định không được ghi đè hồ sơ thật của A
     const B = await device(server)
     await B.sync()
     expect(B.k.learner.profile()).toMatchObject({ displayName: 'Lan', dailyMinutes: 45 })
@@ -327,7 +333,7 @@ describe('sync – two devices', () => {
       }),
     ])
     expect(B.k.db.value("SELECT active_seconds FROM coach_sessions WHERE id = 'sess-1'")).toBe(600)
-    // an update to a row that came from A keeps A's key on the server
+    // Sửa hàng đến từ A vẫn giữ khoá của A trên server
     A.k.db.run("UPDATE coach_sessions SET active_seconds = 900 WHERE id = 'sess-1'")
     await A.sync()
     B.k.db.run("UPDATE coach_sessions SET active_seconds = 1200 WHERE id = 'sess-1'")
@@ -339,7 +345,7 @@ describe('sync – two devices', () => {
 
   it("a PC that was used before signing in takes the account's data, and only adds what the account lacks", async () => {
     const server = new FakeCloud()
-    // Office PC: the account's real data.
+    // Máy văn phòng: dữ liệu thật của tài khoản
     const A = await device(server)
     A.k.learner.updateProfile({ displayName: 'Lan', dailyMinutes: 45, onboardingCompleted: true })
     A.k.learner.setSkillLevel({ skill: 'reading', cefr: 'B1', score: 62, source: 'self', estimated: true })
@@ -347,7 +353,7 @@ describe('sync – two devices', () => {
     await A.sync()
     await tick()
 
-    // Home PC: used on its own first (onboarded, edited LATER than the office PC), then signs in.
+    // Máy ở nhà: dùng riêng trước (đã onboarding, sửa MUỘN hơn máy văn phòng) rồi mới đăng nhập
     const B = await device(server, {
       beforeSignIn: (k) => {
         k.learner.updateProfile({ displayName: 'Old home name', dailyMinutes: 10, onboardingCompleted: true })
@@ -362,15 +368,14 @@ describe('sync – two devices', () => {
     }) as Kernel['push']
     await B.sync()
 
-    // The account wins on the home PC …
+    // Tài khoản thắng ở máy nhà, server giữ bản của tài khoản cùng từ chỉ máy nhà có
     expect(B.k.learner.profile()).toMatchObject({ displayName: 'Lan', dailyMinutes: 45 })
     expect(B.k.learner.skillLevels().find((s) => s.skill === 'reading')).toMatchObject({ cefr: 'B1', score: 62 })
     expect(words(B.k).map((w) => [w.word_key, w.meaning_vi])).toEqual([
       ['homeonly', 'chỉ có ở nhà'],
       ['resilient', 'kiên cường'],
     ])
-    expect(pushed).toContain('join') // the renderer reloads the whole screen
-    // … the server still has the account's version, plus the word only the home PC had …
+    expect(pushed).toContain('join')
     const rows = server.userRows(server.userId(EMAIL))
     expect(rows.find((r) => r.tbl === 'user_profile')?.data).toMatchObject({ display_name: 'Lan' })
     await A.sync()
@@ -378,7 +383,6 @@ describe('sync – two devices', () => {
     expect(words(A.k).map((w) => w.word_key)).toEqual(['homeonly', 'resilient'])
     expect(words(A.k).find((w) => w.word_key === 'resilient')?.meaning_vi).toBe('kiên cường')
 
-    // … and from then on it is ordinary syncing: a later edit at home wins everywhere.
     await tick()
     B.k.learner.updateProfile({ dailyMinutes: 60 })
     await B.sync()
@@ -407,7 +411,7 @@ describe('sync – two devices', () => {
 
   it("a fresh install's placeholder profile in the account never replaces a real one when joining", async () => {
     const server = new FakeCloud()
-    const A = await device(server) // never onboarded: its profile is uploaded as a placeholder
+    const A = await device(server)
     await A.sync()
     const B = await device(server, {
       beforeSignIn: (k) => k.learner.updateProfile({ displayName: 'Lan', dailyMinutes: 30, onboardingCompleted: true }),
@@ -483,7 +487,7 @@ describe('sync – two devices', () => {
   it('pushes in batches of at most 500 rows and pulls in pages', async () => {
     const server = new FakeCloud()
     const A = await device(server)
-    // Saved one by one, not imported: a bulk import awards no XP / activity, and those rows are needed here.
+    // Lưu từng từ thay vì import: import hàng loạt không cấp XP/hoạt động mà ở đây cần các hàng đó
     for (let i = 0; i < 300; i++) save(A.k, `word${i}`, `nghĩa ${i}`)
     await A.sync()
     const fromA = server.pushes.filter((p) => p.device === A.k.cloud.status().deviceId)
@@ -500,7 +504,7 @@ describe('sync – two devices', () => {
     )
     expect(words(B.k)).toHaveLength(300)
     expect(B.k.vocab.dueCount()).toBe(A.k.vocab.dueCount())
-    // achievements are derived: unlocked on B from the merged history, never synced themselves
+    // Thành tựu được suy ra: mở trên B từ lịch sử đã gộp, không bao giờ đồng bộ
     expect(B.k.db.value("SELECT COUNT(*) FROM achievements WHERE key = 'word-collector'")).toBe(1)
     expect(server.userRows(server.userId(EMAIL)).some((r) => r.tbl === 'achievements')).toBe(false)
   }, 60_000)
@@ -537,7 +541,7 @@ describe('sync – two devices', () => {
     expect(A.k.sync.status()).toMatchObject({ active: false, pending: 0, signedIn: false })
     save(A.k, 'after')
     expect(A.k.sync.pendingCount()).toBe(0)
-    expect(words(A.k)).toHaveLength(2) // local data stays
+    expect(words(A.k)).toHaveLength(2)
   })
 })
 
@@ -573,7 +577,7 @@ describe('cloud backups', () => {
     let t = Date.parse('2026-11-05T08:00:00.000Z')
     const A = await device(server, { now: () => new Date(t) })
     save(A.k, 'resilient')
-    expect(await A.k.cloudBackups.maybeDailyBackup()).toBeNull() // disabled by default
+    expect(await A.k.cloudBackups.maybeDailyBackup()).toBeNull()
     await A.call('sync:settings', { dailyCloudBackup: true })
     expect(await A.k.cloudBackups.maybeDailyBackup()).not.toBeNull()
     t += 3600_000
@@ -606,7 +610,7 @@ describe('cloud backups', () => {
     expect(fs.existsSync(path.join(dir, 'sync-rekey.flag'))).toBe(true)
     expect(fs.readdirSync(path.join(dir, 'cache', 'cloud-restore'))).toHaveLength(0)
 
-    // "relaunch": the restored database gets a new sync identity and catches up from the cloud
+    // "Khởi động lại": database khôi phục có định danh đồng bộ mới và bắt kịp từ đám mây
     const A2 = await device(server, { persistent: true, dir })
     expect(fs.existsSync(path.join(dir, 'sync-rekey.flag'))).toBe(false)
     expect(words(A2.k).map((w) => w.word_key)).toEqual(['before'])
@@ -615,7 +619,6 @@ describe('cloud backups', () => {
     expect(words(A2.k).map((w) => w.word_key)).toEqual(['after-backup', 'before'])
     expect(activities(A2.k)).toHaveLength(serverActivity)
     expect(new Set(activities(A2.k)).size).toBe(serverActivity)
-    // no duplicate rows were created on the server for rows that existed before the restore
     expect(server.userRows(server.userId(EMAIL)).filter((r) => r.tbl === 'activity_log' && !r.deleted)).toHaveLength(
       serverActivity,
     )

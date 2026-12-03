@@ -1,4 +1,4 @@
-// One-by-one grammar drill with instant feedback, combo streaks, AI "explain my mistake" and an end summary.
+// Drill từng câu với phản hồi tức thì, combo, giải thích lỗi bằng AI và tổng kết
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -29,12 +29,14 @@ import {
 } from '../../contract'
 import { Stars } from './art'
 
+// Đáp án đã trả lời
 interface Answer {
   exercise: GrammarExercise
   given: string
   correct: boolean
 }
 
+// Drill ngữ pháp từng câu
 export function Drill({
   topicId,
   exercises,
@@ -86,13 +88,14 @@ export function Drill({
     setBest((b) => Math.max(b, nextStreak))
   }
 
+  // Nộp kết quả lên main
   const submit = async (all: Answer[]) => {
     setSubmitting(true)
     setSubmitError(null)
     try {
       const res = await api('grammar:submit', {
         topicId,
-        // Capped like the contract: a drill left open over lunch must still be saved.
+        // Giới hạn như contract: drill mở cả buổi trưa vẫn phải lưu được
         durationSec: Math.min(4 * 3600, Math.round((Date.now() - started.current) / 1000)),
         answers: all.map((a) => ({
           exerciseId: a.exercise.id,
@@ -118,7 +121,7 @@ export function Drill({
     } else if (!result && !submitting) void submit(answers)
   }
 
-  // Enter moves on after an answer; A–D pick a multiple-choice option.
+  // Enter qua câu sau khi trả lời; A–D chọn đáp án trắc nghiệm
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (result || submitting || (e.target as HTMLElement | null)?.closest?.('button, input, textarea, select')) return
@@ -294,6 +297,7 @@ export function Drill({
   )
 }
 
+// Phản hồi đúng/sai sau mỗi câu
 function Feedback({
   topicId,
   answer,
@@ -343,7 +347,7 @@ function Feedback({
   )
 }
 
-/** "Explain my mistake" – asks the AI tutor why the answer was wrong (needs an AI key). */
+// "Giải thích lỗi": hỏi gia sư AI vì sao sai (cần khoá AI)
 export function ExplainMistake({
   topicId,
   answer,
@@ -357,6 +361,7 @@ export function ExplainMistake({
   const [data, setData] = useState<MistakeExplanation | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<ApiError | null>(null)
+  // Hỏi AI giải thích lỗi
   const run = async () => {
     setLoading(true)
     setError(null)
@@ -407,6 +412,7 @@ export function ExplainMistake({
   )
 }
 
+// Màn tổng kết drill
 function Summary({
   answers,
   result,

@@ -1,5 +1,4 @@
-// One certification question: the prompt, the program (if any) and the options (one answer: radio-like, "choose
-// N": checkboxes). After checking, the right options turn green, a wrong pick turns red, and the explanation shows.
+// Một câu hỏi chứng chỉ: đề, đoạn mã, các lựa chọn và kết quả sau khi kiểm tra
 import { CheckCircle2, Circle, Square, SquareCheck, XCircle } from 'lucide-react'
 import { cx } from '@/components/ui'
 import { useL } from '@/i18n'
@@ -7,6 +6,7 @@ import type { CertQuestionView } from '../../shared/cert'
 import { CodeBlock } from './JavaCode'
 import { RichText } from './parts'
 
+// Thẻ một câu hỏi chứng chỉ
 export function CertQuestionCard({
   q,
   number,
@@ -20,7 +20,7 @@ export function CertQuestionCard({
   total?: number
   selected: number[]
   onSelect?: (next: number[]) => void
-  /** After checking: the key, what was given and the explanation. */
+  // Sau khi kiểm tra: đáp án, lựa chọn đã chọn và giải thích
   reveal?: { answers: number[]; explanation: string; correct: boolean } | null
 }) {
   const L = useL()

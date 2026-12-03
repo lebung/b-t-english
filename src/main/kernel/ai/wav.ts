@@ -1,4 +1,5 @@
-// Minimal RIFF/WAV writer for raw PCM returned by Gemini TTS.
+// Ghi WAV tối giản cho PCM thô từ Gemini TTS
+// Bọc PCM thô thành file WAV bằng header RIFF 44 byte
 export function pcmToWav(pcm: Uint8Array, sampleRate: number, channels: number, bitsPerSample: number): Uint8Array {
   const blockAlign = (channels * bitsPerSample) / 8
   const header = Buffer.alloc(44)
@@ -7,7 +8,8 @@ export function pcmToWav(pcm: Uint8Array, sampleRate: number, channels: number, 
   header.write('WAVE', 8)
   header.write('fmt ', 12)
   header.writeUInt32LE(16, 16)
-  header.writeUInt16LE(1, 20) // PCM
+  // Mã định dạng 1 = PCM
+  header.writeUInt16LE(1, 20)
   header.writeUInt16LE(channels, 22)
   header.writeUInt32LE(sampleRate, 24)
   header.writeUInt32LE(sampleRate * blockAlign, 28)

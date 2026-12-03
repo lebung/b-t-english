@@ -11,6 +11,7 @@ import type {
 import type { LearnerMistake, Quest, SpeakingSession } from '../../../src/shared/types'
 import { makeApp } from '../../helpers/kernel'
 
+// Bắt lỗi IPC bị từ chối và trả về mã, thông báo và gợi ý
 async function failure(p: Promise<unknown>): Promise<{ code: string; message: string; hint?: string }> {
   try {
     await p
@@ -40,15 +41,14 @@ describe('speaking module', () => {
 
   it('submits a shadowing session, measures it and counts speaking seconds in quests', async () => {
     const { call, kernel } = await makeApp()
-    // Speaking is the weakest skill, so today's daily quests always include the speaking quest
-    // (otherwise whether one exists depends on the date-seeded random pick).
+    // Cho nói là kỹ năng yếu nhất để nhiệm vụ ngày luôn có nhiệm vụ nói (nếu không thì phụ thuộc lượt chọn ngẫu nhiên theo ngày)
     for (const skill of ['vocabulary', 'grammar', 'reading', 'listening', 'writing'] as const)
       kernel.learner.setSkillLevel({ skill, cefr: 'B1', score: 50, source: 'self', estimated: true })
     kernel.learner.setSkillLevel({ skill: 'speaking', cefr: 'A1', score: 0, source: 'self', estimated: true })
     const [prompt] = await call<SpeakingPromptView[]>('speaking:prompts', { kind: 'shadowing' })
     const target = prompt?.sentences[0] as string
     const words = target.split(' ')
-    const spoken = words.slice(0, -1).join(' ') // drop the last word
+    const spoken = words.slice(0, -1).join(' ')
     const res = await call<SpeakingSubmitResult>('speaking:submit', {
       mode: 'shadowing',
       promptId: prompt?.id,
@@ -96,7 +96,7 @@ describe('speaking module', () => {
     expect(withFeedback.provider).toBe('mock')
     const mistakes = await call<LearnerMistake[]>('learner:mistakes')
     expect(mistakes.find((m) => m.pattern === 'missing third-person -s')).toBeTruthy()
-    // A second session with the same mistake increments the counter.
+    // Phiên thứ hai cùng lỗi thì tăng bộ đếm
     const again = await call<SpeakingSubmitResult>('speaking:submit', {
       mode: 'free',
       prompt: 'Talk about your family',
@@ -240,7 +240,7 @@ describe('speaking module', () => {
       expect(err.code).toBe('ai_no_key')
       expect(err.hint).toBe('ai-settings')
     }
-    // Pack and lesson tracking stay available offline.
+    // Gói và theo dõi bài học vẫn dùng được khi offline
     expect((await call<PronOverview>('speaking:pronOverview')).modules).toHaveLength(10)
     expect(
       (

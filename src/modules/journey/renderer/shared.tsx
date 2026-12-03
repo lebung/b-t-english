@@ -1,4 +1,4 @@
-// Renderer helpers shared by the journey pages: skill / module metadata, CEFR descriptions, small widgets.
+// Tiện ích dùng chung của các trang journey: metadata kỹ năng/module, mô tả CEFR
 import {
   BookOpen,
   BookText,
@@ -17,6 +17,7 @@ import type { Skill } from '@shared/types'
 
 export type Bi = { en: string; vi: string }
 
+// Nhãn, icon, màu theo kỹ năng
 export const SKILL_META: Record<Skill, { label: Bi; icon: LucideIcon }> = {
   vocabulary: { label: { en: 'Vocabulary', vi: 'Từ vựng' }, icon: Layers },
   grammar: { label: { en: 'Grammar', vi: 'Ngữ pháp' }, icon: Puzzle },
@@ -26,6 +27,7 @@ export const SKILL_META: Record<Skill, { label: Bi; icon: LucideIcon }> = {
   speaking: { label: { en: 'Speaking', vi: 'Nói' }, icon: Mic },
 }
 
+// Nhãn, icon, màu theo module
 export const MODULE_META: Record<string, { label: Bi; icon: LucideIcon; tone: string }> = {
   vocabulary: {
     label: { en: 'Flashcards', vi: 'Thẻ từ' },
@@ -86,6 +88,7 @@ export const MODULE_META: Record<string, { label: Bi; icon: LucideIcon; tone: st
 
 export const moduleMeta = (m: string) => MODULE_META[m] ?? (MODULE_META.journey as (typeof MODULE_META)[string])
 
+// Mô tả từng cấp CEFR
 export const CEFR_INFO: Record<Cefr, { name: Bi; can: Bi; ielts: string }> = {
   A1: {
     name: { en: 'Beginner', vi: 'Mới bắt đầu' },
@@ -137,6 +140,7 @@ export const CEFR_INFO: Record<Cefr, { name: Bi; can: Bi; ielts: string }> = {
   },
 }
 
+// Danh sách chủ đề học
 export const THEMES: { key: string; label: Bi; emoji: string }[] = [
   { key: 'travel', label: { en: 'Travel', vi: 'Du lịch' }, emoji: '✈️' },
   { key: 'technology', label: { en: 'Technology', vi: 'Công nghệ' }, emoji: '💻' },
@@ -152,6 +156,7 @@ export const THEMES: { key: string; label: Bi; emoji: string }[] = [
   { key: 'daily', label: { en: 'Daily life', vi: 'Đời sống' }, emoji: '☕' },
 ]
 
+// Lời chào theo buổi
 export function dayPartGreeting(hour: number): Bi {
   if (hour >= 5 && hour < 12) return { en: 'Good morning', vi: 'Chào buổi sáng' }
   if (hour >= 12 && hour < 18) return { en: 'Good afternoon', vi: 'Chào buổi chiều' }
@@ -159,7 +164,7 @@ export function dayPartGreeting(hour: number): Bi {
   return { en: 'Studying late', vi: 'Học khuya nhỉ' }
 }
 
-/** Safe sessionStorage access (private windows / tests may throw). */
+// Truy cập sessionStorage an toàn (cửa sổ riêng tư/test có thể ném lỗi)
 export const session = {
   get<T>(key: string): T | null {
     try {
@@ -173,14 +178,14 @@ export const session = {
     try {
       sessionStorage.setItem(key, JSON.stringify(value))
     } catch {
-      /* ignore */
+      /* bỏ qua */
     }
   },
   remove(key: string) {
     try {
       sessionStorage.removeItem(key)
     } catch {
-      /* ignore */
+      /* bỏ qua */
     }
   },
 }

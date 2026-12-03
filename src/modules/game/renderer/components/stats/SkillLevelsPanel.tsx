@@ -1,4 +1,4 @@
-// Six skills on a CEFR radar (B2 = IELTS 6.5 target ring highlighted) plus a list with level and in-level progress.
+// Radar CEFR sáu kỹ năng và danh sách cấp độ
 import { GraduationCap } from 'lucide-react'
 import { CEFR_LEVELS } from '@shared/content'
 import { SKILLS, type SkillLevel } from '@shared/types'
@@ -7,6 +7,7 @@ import { useL, useTx } from '@/i18n'
 import { RadarChart } from '../../charts'
 import { cefrFraction, cefrRingFraction, SKILL_LABELS } from '../../lib/meta'
 
+// Bảng cấp độ kỹ năng
 export function SkillLevelsPanel({ levels }: { levels: SkillLevel[] }) {
   const L = useL()
   const tx = useTx()

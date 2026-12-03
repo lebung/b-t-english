@@ -1,5 +1,4 @@
-// Cinema player: cinematic stage with original backdrops, typewriter dialogue + TTS, subtitles, clickable
-// words, expressions to save, choices with feedback, scene quizzes, endings, scene path and resume/replay.
+// Trình phát: sân khấu, lời thoại gõ chữ + TTS, phụ đề, lựa chọn, quiz, kết thúc
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft,
@@ -59,6 +58,7 @@ import { genreMeta } from '../components/genre'
 
 type Subs = 'en' | 'both' | 'off'
 
+// Tùy chọn trình phát lưu theo thiết bị
 function usePref<T extends string | boolean>(key: string, initial: T): [T, (v: T) => void] {
   const [value, setValue] = useState<T>(() => {
     try {
@@ -74,7 +74,7 @@ function usePref<T extends string | boolean>(key: string, initial: T): [T, (v: T
       try {
         localStorage.setItem(key, JSON.stringify(v))
       } catch {
-        /* preferences are best effort */
+        /* bỏ qua */
       }
     },
     [key],
@@ -82,6 +82,7 @@ function usePref<T extends string | boolean>(key: string, initial: T): [T, (v: T
   return [value, set]
 }
 
+// Tải truyện và tiến độ rồi hiện trình phát
 export default function PlayerPage() {
   const { id = '' } = useParams()
   const L = useL()
@@ -144,6 +145,7 @@ const ENDING = {
   bad: { en: 'Bad ending', vi: 'Kết chưa vui', color: '#f87171' },
 } as const
 
+// Trình phát: sân khấu, thoại gõ chữ, giọng đọc, lựa chọn, quiz, kết thúc
 function Player({ story, source, initial }: { story: CinemaStory; source: 'builtin' | 'ai'; initial: StoryProgress }) {
   const L = useL()
   const navigate = useNavigate()
@@ -166,12 +168,10 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
   const line = scene.lines[state.lineIndex]
   const characters = useMemo(() => new Map(story.characters.map((c) => [c.id, c])), [story])
   const speaker = line && line.characterId !== 'narrator' ? characters.get(line.characterId) : undefined
-  // Choices and quiz questions are shown in a random order per visit (the best reply is not always first);
-  // dispatched indexes stay the scene's own indexes.
+  // Lựa chọn và câu hỏi xáo ngẫu nhiên mỗi lần vào; index gửi đi vẫn là của cảnh
   const choiceOrder = useMemo(() => permutation(scene.choice?.options.length ?? 0), [scene])
   const quizOrder = useMemo(() => permutation(scene.quiz?.length ?? 0), [scene])
 
-  // ---------- typewriter ----------
   const lineKey = `${state.sceneId}:${state.lineIndex}`
   const full = line?.text ?? ''
   const [typing, setTyping] = useState({ key: '', n: 0 })
@@ -183,14 +183,12 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
     return () => clearTimeout(t)
   }, [typed, typingDone, lineKey, full.length])
 
-  // ---------- voice ----------
   useEffect(() => {
     if (!voice || !line || state.phase !== 'lines') return
     void speak(line.text, { gender: speaker?.voiceGender })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lineKey, voice])
 
-  // ---------- sync scene exits to main ----------
   useEffect(() => {
     const exit = state.lastExit
     if (!exit || exit.seq <= synced.current) return
@@ -247,7 +245,6 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
     if (state.phase === 'lines' || state.phase === 'feedback' || state.phase === 'quiz') dispatch({ type: 'next' })
   }, [state.phase, typingDone, lineKey, full.length])
 
-  // Space / Enter = next line; 1–4 pick a choice.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
@@ -282,7 +279,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
   const revealedCount = state.lineIndex + (subs === 'off' && !ended ? 0 : 1)
   const g = genreMeta(story.genre)
 
-  // Expressions collected along the path so far (earlier scenes fully, current scene up to the revealed line).
+  // Cụm từ thu thập dọc đường đi tới giờ
   const expressions = useMemo(() => {
     const seen = new Set<string>()
     const out: { phrase: string; meaningVi: string; explanation: string; line: string }[] = []
@@ -302,7 +299,6 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
 
   return (
     <div data-testid="cinema-player">
-      {/* title bar */}
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 text-xs font-semibold" style={{ color: g.from }}>
@@ -346,7 +342,6 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
         </div>
       )}
 
-      {/* stage */}
       <div
         className="relative aspect-video w-full cursor-pointer select-none"
         onClick={advance}
@@ -374,7 +369,6 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
           <div className="absolute inset-x-0 bottom-0 h-[9%] bg-black" />
         </div>
 
-        {/* cast */}
         <div className="absolute top-[12%] left-4 flex flex-wrap gap-2">
           {presentIds.map((cid) => {
             const c = characters.get(cid)
@@ -400,7 +394,6 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
           })}
         </div>
 
-        {/* dialogue box */}
         {line && !ended && state.phase !== 'choice' && (
           <motion.div
             key={lineKey}
@@ -452,7 +445,6 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
           </motion.div>
         )}
 
-        {/* quiz hint */}
         {state.phase === 'quiz' && (
           <div className="absolute inset-x-0 top-[12%] flex justify-center">
             <span className="rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-accent-ink shadow-lg">
@@ -461,7 +453,6 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
           </div>
         )}
 
-        {/* choice */}
         <AnimatePresence>
           {state.phase === 'choice' && scene.choice && (
             <motion.div
@@ -506,7 +497,6 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
           )}
         </AnimatePresence>
 
-        {/* choice feedback */}
         {state.phase === 'feedback' && chosen && (
           <motion.div
             initial={{ opacity: 0, y: -8 }}
@@ -527,7 +517,6 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
           </motion.div>
         )}
 
-        {/* ending */}
         <AnimatePresence>
           {ended && scene.ending && (
             <motion.div
@@ -603,7 +592,6 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
         )}
       </div>
 
-      {/* quiz */}
       {state.phase === 'quiz' && scene.quiz && (
         <div ref={quizRef} className="mt-5" data-testid="cinema-quiz">
           <Card>

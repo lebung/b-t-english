@@ -1,6 +1,4 @@
-// Data integrity abuse: database file deleted / truncated / replaced with garbage between runs, the .bak copy
-// damaged as well, keys.bin damaged or written on another machine, hand-edited settings rows, an invalid
-// content item, a 20 000-word database (timed), hostile import files and restore while writes are pending.
+// Toàn vẹn dữ liệu: file DB bị xoá/cắt/hỏng, .bak hỏng, keys.bin sai máy, import thù địch, khôi phục khi đang ghi
 import fs from 'node:fs'
 import path from 'node:path'
 import { performance } from 'node:perf_hooks'
@@ -16,7 +14,7 @@ import { makeApp, makeKernel, tempDir } from '../helpers/kernel'
 
 type App = Awaited<ReturnType<typeof makeApp>>
 
-/** A persistent app with three words, saved twice so that both the file and its .bak exist. */
+// App bền vững với ba từ, lưu hai lần để có cả file và .bak
 async function persistentApp(dir = tempDir()) {
   const app = await makeApp({ persistent: true, dir })
   for (const word of ['anchor', 'harbour', 'lighthouse']) await app.call('vocab:save', { word, sourceModule: 'manual' })
@@ -27,6 +25,7 @@ async function persistentApp(dir = tempDir()) {
   return { dir, dbFile: path.join(dir, 'data', 'lq.sqlite') }
 }
 
+// Số từ trong bảng vocabulary
 const words = (app: App) => Number(app.kernel.db.value('SELECT COUNT(*) FROM vocabulary') ?? 0)
 
 describe('damaged database file between runs', () => {
@@ -49,11 +48,11 @@ describe('damaged database file between runs', () => {
     const { dir, dbFile } = await persistentApp()
     fs.writeFileSync(dbFile, damage(fs.readFileSync(dbFile)))
     const app = await makeApp({ persistent: true, dir })
-    expect(words(app)).toBeGreaterThanOrEqual(3) // the .bak is one save behind
+    expect(words(app)).toBeGreaterThanOrEqual(3)
     const boot = await app.call<BootstrapData>('app:bootstrap')
     expect(boot.dataRecovery?.kind).toBe('backup')
     expect(fs.existsSync(boot.dataRecovery?.corruptFile ?? '')).toBe(true)
-    // The recovered copy is written back as the main file right away: a second start is clean.
+    // Bản khôi phục được ghi lại làm file chính ngay: lần khởi động sau sạch
     app.kernel.db.close()
     const again = await makeApp({ persistent: true, dir })
     expect(again.kernel.db.recovery).toBeNull()
@@ -68,13 +67,12 @@ describe('damaged database file between runs', () => {
     const boot = await app.call<BootstrapData>('app:bootstrap')
     expect(boot.dataRecovery?.kind).toBe('fresh')
     expect(words(app)).toBe(0)
-    // Usable: saving works and the next launch is normal (no crash loop).
     await app.call('vocab:save', { word: 'new start', sourceModule: 'manual' })
     app.kernel.db.close()
     const next = await makeApp({ persistent: true, dir })
     expect(next.kernel.db.recovery).toBeNull()
     expect(words(next)).toBe(1)
-    // The damaged file is kept for support.
+    // File hỏng được giữ lại cho hỗ trợ
     expect(fs.readdirSync(path.dirname(dbFile)).some((f) => f.includes('.corrupt-'))).toBe(true)
   })
 
@@ -174,10 +172,8 @@ describe('restore and backups under abuse', () => {
     const app = await makeApp({ persistent: true, dir, host: { relaunch: () => relaunched.push(1) } })
     await app.call('vocab:save', { word: 'kept', sourceModule: 'manual' })
     const backup = await app.call<{ file: string }>('data:createBackup')
-    // Pending (debounced) writes after the backup …
     await app.call('vocab:save', { word: 'lost-after-restore', sourceModule: 'manual' })
     await app.call('data:restoreBackup', { file: backup.file })
-    // … and a click that arrives before the relaunch.
     const late = await app.router.dispatch('vocab:save', { word: 'too-late', sourceModule: 'manual' })
     expect(late).toMatchObject({ ok: false, error: { code: 'db_closed' } })
     await new Promise((r) => setTimeout(r, 400))
@@ -185,7 +181,6 @@ describe('restore and backups under abuse', () => {
     const reopened = await makeKernel({ persistent: true, dir })
     const list = reopened.kernel.db.all<{ word: string }>('SELECT word FROM vocabulary').map((r) => r.word)
     expect(list).toEqual(['kept'])
-    // The pre-restore safety copy holds the newer word.
     const safety = fs.readdirSync(path.join(dir, 'backups')).find((f) => f.includes('pre-restore'))
     expect(safety).toBeDefined()
   })
@@ -215,7 +210,6 @@ describe('restore and backups under abuse', () => {
       expect(res, file).toMatchObject({ ok: false, error: { code } })
       if (!res.ok) expect(res.error.message.length).toBeLessThan(200)
     }
-    // The live database is untouched.
     await app.call('vocab:save', { word: 'still-works', sourceModule: 'manual' })
   })
 
@@ -319,7 +313,7 @@ describe('20 000-word database performance', () => {
     const t0 = performance.now()
     app.kernel.data.importVocabulary(lines.join('\n'), 'csv')
     const importMs = performance.now() - t0
-    // Make most cards "reviewed" so retention / due / forecast queries have real work.
+    // Để phần lớn thẻ ở trạng thái đã ôn để truy vấn retention/due/forecast có việc thật
     app.kernel.db.run(
       `UPDATE review_schedules SET state = CASE WHEN vocab_id % 4 = 0 THEN 'new' ELSE 'review' END,
        stability = (vocab_id % 50) + 1, difficulty = (vocab_id % 10), reps = 3, lapses = vocab_id % 3,

@@ -1,26 +1,27 @@
-// AI prompts of the in-app Telegram bot: tutor replies (text, voice transcript or photo), word of the day,
-// quick quizzes and image planning for the free Pollinations renderer. Each prompt has a deterministic mock.
+// Prompt AI của bot Telegram, mỗi prompt có mock xác định
 import { z } from 'zod'
 import { CefrSchema } from '@shared/content'
 import { JSON_ONLY, jsonPrompt } from '../ai/prompt'
 import type { ChatMessage } from '../ai/types'
 
+// Ràng buộc định dạng: chat Telegram không render Markdown nên chỉ dùng văn bản thuần
 const PLAIN_TELEGRAM =
   'Write for a Telegram chat: plain text only – no Markdown (no **bold**, no # headings, no tables, no code fences) and no HTML. Use line breaks, "-" bullets and a few emoji.'
 
-// ---------- tutor ----------
+// Cách học viên gửi tin: gõ chữ, giọng nói (đã phiên âm) hoặc ảnh
 export type TutorMode = 'text' | 'voice' | 'photo'
 
 export interface TgTutorInput {
   message: string
-  /** Earlier turns, oldest first, without `message`. */
+  /** Các lượt trước, cũ nhất trước, không gồm `message` */
   history: ChatMessage[]
-  /** Pre-rendered learner context (levels, mistakes, plan, activity). */
+  /** Ngữ cảnh người học đã dựng sẵn (trình độ, lỗi, kế hoạch, hoạt động) */
   context: string
   mode: TutorMode
   image?: { data: Uint8Array; mimeType: string }
 }
 
+// Một lỗi cần sửa kèm giải thích tiếng Việt
 const CorrectionSchema = z.object({
   original: z.string().trim().min(1).max(300),
   correction: z.string().trim().min(1).max(300),
@@ -29,6 +30,7 @@ const CorrectionSchema = z.object({
   pattern: z.string().max(120).nullable().optional(),
 })
 
+// Từ mới đáng lưu từ câu trả lời của gia sư
 const NewWordSchema = z.object({
   word: z.string().trim().min(1).max(60),
   ipa: z.string().max(80).default(''),
@@ -36,6 +38,7 @@ const NewWordSchema = z.object({
   example: z.string().max(300).default(''),
 })
 
+// Kết quả gia sư: câu trả lời, các lỗi, từ mới, mẹo phát âm
 export const TgTutorSchema = z.object({
   reply: z.string().trim().min(1).max(3500),
   corrections: z.array(CorrectionSchema).max(6).default([]),
@@ -45,6 +48,7 @@ export const TgTutorSchema = z.object({
 })
 export type TgTutorOutput = z.infer<typeof TgTutorSchema>
 
+// Quy tắc thêm cho từng kiểu tin nhắn (gõ, giọng nói, ảnh)
 const MODE_RULES: Record<TutorMode, string> = {
   text: 'The learner typed the message.',
   voice:
@@ -56,6 +60,7 @@ const MODE_RULES: Record<TutorMode, string> = {
     'if it is an IELTS Task 1 chart, describe the main trends; otherwise explain the English in it. Corrections refer to English written in the photo or caption.',
 }
 
+// Prompt gia sư IELTS trả lời trên Telegram
 export const tgTutorPrompt = jsonPrompt<TgTutorInput, TgTutorOutput>({
   id: 'telegram.tutor',
   version: 1,
@@ -85,6 +90,7 @@ export const tgTutorPrompt = jsonPrompt<TgTutorInput, TgTutorOutput>({
     messages: [...input.history, { role: 'user', content: input.message }],
     ...(input.image ? { image: input.image } : {}),
   }),
+  // Bản mock xác định: bắt lỗi "yesterday + go" để test không cần gọi AI
   mock: (input) => {
     const pastMistake = /\byesterday\b/i.test(input.message) && /\b(go|eat|see)\b/i.test(input.message)
     return {
@@ -109,13 +115,13 @@ export const tgTutorPrompt = jsonPrompt<TgTutorInput, TgTutorOutput>({
   },
 })
 
-// ---------- word of the day ----------
 export interface WordOfDayInput {
   date: string
-  /** Words the learner already has (do not suggest them). */
+  /** Các từ người học đã có (không đề xuất lại) */
   avoid: string[]
 }
 
+// Từ trong ngày kèm IPA, nghĩa, ví dụ, collocation
 export const WordOfDaySchema = z.object({
   word: z.string().trim().min(1).max(60),
   ipa: z.string().max(80).default(''),
@@ -129,6 +135,7 @@ export const WordOfDaySchema = z.object({
 })
 export type WordOfDay = z.infer<typeof WordOfDaySchema>
 
+// Từ mẫu cho bản mock
 const MOCK_WORDS: WordOfDay[] = [
   {
     word: 'resilient',
@@ -165,6 +172,7 @@ const MOCK_WORDS: WordOfDay[] = [
   },
 ]
 
+// Prompt chọn từ trong ngày, nhỉnh hơn trình độ hiện tại
 export const wordOfDayPrompt = jsonPrompt<WordOfDayInput, WordOfDay>({
   id: 'telegram.wordOfDay',
   version: 1,
@@ -187,6 +195,7 @@ export const wordOfDayPrompt = jsonPrompt<WordOfDayInput, WordOfDay>({
       },
     ],
   }),
+  // Từ AI chọn trùng từ đã biết thì bị từ chối để sinh lại
   check: (input, out) =>
     input.avoid.some((w) => w.toLowerCase() === out.word.toLowerCase()) ? 'The learner already knows this word' : null,
   mock: (input) => {
@@ -197,18 +206,19 @@ export const wordOfDayPrompt = jsonPrompt<WordOfDayInput, WordOfDay>({
   },
 })
 
-// ---------- quiz ----------
+// Các kỹ năng có trong quiz nhanh
 export const QUIZ_SKILLS = ['grammar', 'vocabulary', 'reading'] as const
 export type QuizSkill = (typeof QUIZ_SKILLS)[number]
 
 export interface QuizInput {
   skill: QuizSkill
-  /** Recurring mistakes / weak points to target. */
+  /** Lỗi lặp lại / điểm yếu cần nhắm tới */
   focus: string[]
-  /** Recent quiz questions to avoid repeating. */
+  /** Các câu hỏi quiz gần đây để tránh lặp */
   recent: string[]
 }
 
+// Câu trắc nghiệm 4 lựa chọn kèm giải thích tiếng Việt
 export const QuizSchema = z.object({
   passage: z.string().max(700).nullable().optional(),
   question: z.string().trim().min(5).max(400),
@@ -219,6 +229,7 @@ export const QuizSchema = z.object({
 })
 export type Quiz = z.infer<typeof QuizSchema>
 
+// Prompt tạo một câu quiz nhanh (ngữ pháp, từ vựng hoặc đọc hiểu)
 export const quizPrompt = jsonPrompt<QuizInput, Quiz>({
   id: 'telegram.quiz',
   version: 1,
@@ -252,6 +263,7 @@ export const quizPrompt = jsonPrompt<QuizInput, Quiz>({
       },
     ],
   }),
+  // Các lựa chọn phải khác nhau
   check: (_input, out) => {
     if (new Set(out.options.map((o) => o.toLowerCase())).size !== out.options.length) return 'Options must be distinct'
     return null
@@ -277,20 +289,21 @@ export const quizPrompt = jsonPrompt<QuizInput, Quiz>({
         },
 })
 
-// ---------- image planning (Pollinations) ----------
 export interface ImagePlanInput {
   request: string
-  /** Last few chat lines, so "vẽ minh họa cho từ vừa rồi" works. */
+  /** Vài dòng chat gần nhất để "vẽ minh họa cho từ vừa rồi" hiểu được */
   recent: string
   image?: { data: Uint8Array; mimeType: string }
 }
 
+// Kế hoạch vẽ ảnh: prompt tiếng Anh cho trình vẽ và chú thích tiếng Việt
 export const ImagePlanSchema = z.object({
   promptEn: z.string().trim().min(3).max(900),
   captionVi: z.string().trim().min(1).max(900),
 })
 export type ImagePlan = z.infer<typeof ImagePlanSchema>
 
+// Prompt lập kế hoạch ảnh cho trình vẽ Pollinations (không viết được chữ nên chữ học nằm ở chú thích)
 export const imagePlanPrompt = jsonPrompt<ImagePlanInput, ImagePlan>({
   id: 'telegram.imagePlan',
   version: 1,

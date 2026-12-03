@@ -1,6 +1,4 @@
-// A small Markdown renderer for the track's lesson texts (Exercism docs): headings, paragraphs, nested lists,
-// tables, block quotes, fenced code (Java highlighted), "~~~~exercism/note" admonitions, links, `code`,
-// **bold** and *italic*. Reference-style links ([text][ref] + [ref]: url) are resolved. No HTML is rendered.
+// Trình render Markdown nhỏ cho bài học của track (tiêu đề, danh sách, bảng, khối mã Java)
 import { ExternalLink, Info } from 'lucide-react'
 import { Fragment, type ReactNode } from 'react'
 import { api } from '@/lib/api'
@@ -17,6 +15,7 @@ type Block =
 
 const FENCE = /^(\s*)(`{3,}|~{3,})\s*([\w/+-]*)\s*$/
 
+// Phân tích Markdown thành các khối và bảng liên kết tham chiếu
 export function parseMarkdown(src: string): { blocks: Block[]; refs: Map<string, string> } {
   const refs = new Map<string, string>()
   const lines = src
@@ -30,6 +29,7 @@ export function parseMarkdown(src: string): { blocks: Block[]; refs: Map<string,
   return { blocks: blocksOf(lines), refs }
 }
 
+// Chia các dòng thành khối: tiêu đề, danh sách, bảng, trích dẫn, mã
 function blocksOf(lines: string[]): Block[] {
   const out: Block[] = []
   let i = 0
@@ -90,7 +90,7 @@ function blocksOf(lines: string[]): Block[] {
           i++
           continue
         }
-        // Indented lines (sub-lists, continued text, code) belong to the last item.
+        // Dòng thụt lề (danh sách con, đoạn nối tiếp, mã) thuộc về mục cuối
         if (cur.trim() && /^\s+/.test(cur) && (/^\s*/.exec(cur)?.[0].length ?? 0) > base) {
           const sub: string[] = []
           while (i < lines.length) {
@@ -124,10 +124,12 @@ function blocksOf(lines: string[]): Block[] {
   return out
 }
 
+// Mở liên kết ngoài bằng trình duyệt hệ thống
 function openLink(url: string) {
   if (/^https?:\/\//.test(url)) void api('app:openExternal', { url }).catch(() => undefined)
 }
 
+// Văn bản nội dòng: nhấn mạnh, mã, liên kết
 function Inline({ text, refs }: { text: string; refs: Map<string, string> }): ReactNode {
   const parts: ReactNode[] = []
   const re =
@@ -170,6 +172,7 @@ function Inline({ text, refs }: { text: string; refs: Map<string, string> }): Re
   return <>{parts}</>
 }
 
+// Vẽ các khối Markdown
 function Blocks({ blocks, refs }: { blocks: Block[]; refs: Map<string, string> }) {
   return (
     <>
@@ -261,6 +264,7 @@ function Blocks({ blocks, refs }: { blocks: Block[]; refs: Map<string, string> }
   )
 }
 
+// Hiển thị văn bản Markdown
 export function Markdown({ text, className }: { text: string; className?: string }) {
   const { blocks, refs } = parseMarkdown(text)
   return (
@@ -270,7 +274,7 @@ export function Markdown({ text, className }: { text: string; className?: string
   )
 }
 
-/** Splits instructions into the intro text and one section per "## n. title" task. */
+// Tách hướng dẫn thành phần mở đầu và từng task "## n. tiêu đề"
 export function splitTasks(md: string): { intro: string; tasks: Map<number, string> } {
   const tasks = new Map<number, string>()
   const parts = md.split(/^(?=## \d+\.)/m)

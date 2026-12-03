@@ -1,6 +1,4 @@
-// Pure helpers for dictation and gap-fill checking (served to the renderer through listening:check*).
-// Checking is deliberately lenient: case, punctuation, contractions, digits vs number words and small
-// spelling slips are accepted, while missing or wrong words are shown in a word-level diff.
+// Hàm thuần chấm dictation và điền chỗ trống (renderer gọi qua listening:check*)
 import { compareWords, normalizeAnswer, pickBlanks } from '@core/text'
 import type { DictationCheck, DiffToken, GapLine, GapResult } from '../contract'
 
@@ -41,7 +39,7 @@ const NUMBER_WORDS: Readonly<Record<string, string>> = {
   '5th': 'fifth',
 }
 
-/** Equivalent spellings that should never count as mistakes. */
+// Cách viết tương đương không tính là lỗi
 const VARIANTS: Readonly<Record<string, string>> = {
   ok: 'okay',
   alright: 'all right',
@@ -64,7 +62,7 @@ const CONTRACTIONS: [RegExp, string][] = [
   [/\b(it|that|what|there|here|he|she|who|where|how|when|everything|nothing|something)'s\b/g, '$1 is'],
 ]
 
-/** Tokenises a sentence for dictation comparison (lower case, no punctuation, contractions expanded). */
+// Tách câu thành token để so sánh (chữ thường, bỏ dấu câu, bung viết tắt)
 export function dictationTokens(text: string): string[] {
   let t = ` ${normalizeAnswer(text)} `
   for (const [re, rep] of CONTRACTIONS) t = t.replace(re, rep)
@@ -75,7 +73,7 @@ export function dictationTokens(text: string): string[] {
     .flatMap((w) => (VARIANTS[w] ?? NUMBER_WORDS[w] ?? w).split(' '))
 }
 
-/** Plain Levenshtein distance between two short strings. */
+// Khoảng cách Levenshtein
 export function editDistance(a: string, b: string): number {
   if (a === b) return 0
   if (!a.length) return b.length
@@ -92,13 +90,14 @@ export function editDistance(a: string, b: string): number {
   return prev[b.length] as number
 }
 
-/** Number of letter slips tolerated for a word of this length (none for short words like "a", "the"). */
+// Số lỗi chữ cái chấp nhận theo độ dài từ (từ ngắn không cho phép)
 export function allowedTypos(word: string): number {
   if (word.length >= 8) return 2
   if (word.length >= 5) return 1
   return 0
 }
 
+// So một từ gõ với từ mong đợi, cho phép lỗi chính tả nhỏ
 export function wordMatch(expected: string, typed: string): 'ok' | 'typo' | 'wrong' {
   if (expected === typed) return 'ok'
   const limit = allowedTypos(expected)
@@ -106,11 +105,11 @@ export function wordMatch(expected: string, typed: string): 'ok' | 'typo' | 'wro
   return 'wrong'
 }
 
-/** Compares a dictation answer with the expected line and returns a word-level diff. */
+// So đáp án dictation với dòng mong đợi, trả diff theo từ
 export function checkDictation(expected: string, typed: string): DictationCheck {
   const a = dictationTokens(expected)
   const b = dictationTokens(typed)
-  // Weighted alignment: exact match 0, typo 0.4, substitution 1, insertion/deletion 1.
+  // Căn chỉnh có trọng số: khớp 0, lỗi chính tả 0.4, thay thế 1, chèn/xoá 1
   const cost = (i: number, j: number) => {
     const m = wordMatch(a[i] as string, b[j] as string)
     return m === 'ok' ? 0 : m === 'typo' ? 0.4 : 1
@@ -154,9 +153,7 @@ export function checkDictation(expected: string, typed: string): DictationCheck 
   }
 }
 
-// ---------- gap fill ----------
-
-/** Builds a deterministic gap-fill version of a line using pickBlanks from @core/text. */
+// Dựng bản điền chỗ trống cố định của một dòng bằng pickBlanks
 export function buildGaps(text: string, seed: number, count?: number): GapLine {
   const tokens = text.split(/\s+/).filter(Boolean)
   const wanted = count ?? Math.max(1, Math.min(3, Math.round(tokens.length / 5)))
@@ -169,6 +166,7 @@ export function buildGaps(text: string, seed: number, count?: number): GapLine {
   return { tokens, blanks }
 }
 
+// Chấm một ô trống
 export function checkGap(answer: string, typed: string): GapResult {
   const a = dictationTokens(answer).join(' ')
   const b = dictationTokens(typed).join(' ')
@@ -176,14 +174,14 @@ export function checkGap(answer: string, typed: string): GapResult {
   return wordMatch(a, b)
 }
 
-/** Stable small hash used as the blank seed for a track line. */
+// Hash nhỏ ổn định làm seed chỗ trống
 export function lineSeed(trackId: string, line: number): number {
   let h = 7
   for (const ch of `${trackId}#${line}`) h = (h * 31 + ch.charCodeAt(0)) % 233280
   return h
 }
 
-/** Rough spoken length of a track at the given speed (≈150 wpm + 0.25 s gap per line). */
+// Độ dài đọc ước lượng của track theo tốc độ (≈150 từ/phút + 0.25 giây mỗi dòng)
 export function estimateSeconds(words: number, lines: number, speed = 1): number {
   return Math.round(((words / 150) * 60) / Math.max(0.5, speed) + lines * 0.25)
 }

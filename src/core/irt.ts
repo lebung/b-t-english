@@ -1,15 +1,13 @@
-// Item response theory for the adaptive placement test: a 3-parameter logistic model with the guessing parameter
-// fixed by the number of options, EAP ability estimates on a grid, and maximum-information item selection.
-// Self-contained (no library): a few dozen lines are easier to audit and ship offline than a dependency.
+// IRT 3 tham số cho bài xếp lớp: ước lượng năng lực EAP, chọn câu nhiều thông tin nhất
 import type { Cefr } from '@shared/content'
 import { CEFR_LEVELS } from '@shared/content'
 
 export interface IrtItem {
-  /** Difficulty on the ability scale (A1 ≈ −2 … C2 ≈ +3). */
+  /** Độ khó trên thang năng lực (A1 ≈ -2 ... C2 ≈ +3). */
   b: number
-  /** Discrimination. */
+  /** Độ phân biệt. */
   a: number
-  /** Lower asymptote (chance of guessing right). */
+  /** Cận dưới (xác suất đoán trúng). */
   c: number
 }
 
@@ -17,14 +15,15 @@ export interface IrtResponse extends IrtItem {
   correct: boolean
 }
 
-/** Centre of each CEFR level on the ability scale; band edges are half-way between centres. */
+// Tâm của mỗi bậc CEFR trên thang năng lực; ranh giới bậc nằm giữa hai tâm
 export const CEFR_THETA: Record<Cefr, number> = { A1: -2, A2: -1, B1: 0, B2: 1, C1: 2, C2: 3 }
 
+// Xác suất trả lời đúng theo mô hình 3PL
 export function probCorrect(theta: number, i: IrtItem): number {
   return i.c + (1 - i.c) / (1 + Math.exp(-1.7 * i.a * (theta - i.b)))
 }
 
-/** Fisher information of an item at ability theta (3PL). */
+// Thông tin Fisher của câu hỏi tại năng lực theta
 export function information(theta: number, i: IrtItem): number {
   const p = probCorrect(theta, i)
   const q = 1 - p
@@ -32,12 +31,10 @@ export function information(theta: number, i: IrtItem): number {
   return (k * k * q * ((p - i.c) * (p - i.c))) / (p * (1 - i.c) * (1 - i.c))
 }
 
-const GRID = Array.from({ length: 141 }, (_, n) => -4 + n * 0.06) // −4 … +4.4
+// Lưới theta từ -4 đến +4.4 dùng cho ước lượng EAP
+const GRID = Array.from({ length: 141 }, (_, n) => -4 + n * 0.06)
 
-/**
- * Expected-a-posteriori ability with a normal prior. Returns the estimate and its standard error; with no
- * responses this is the prior itself.
- */
+// Năng lực EAP với prior chuẩn; trả về ước lượng và sai số chuẩn (không có đáp án thì là prior)
 export function eap(responses: IrtResponse[], priorMean = 0, priorSd = 1.25): { theta: number; se: number } {
   let sum = 0
   let sumT = 0
@@ -61,10 +58,7 @@ export function eap(responses: IrtResponse[], priorMean = 0, priorSd = 1.25): { 
   return { theta, se: Math.sqrt(v / sum) }
 }
 
-/**
- * The unused item with the most information at theta. To keep tests from being identical, one of the `top`
- * most informative items is drawn with `rng` (seeded per attempt so a resumed test stays the same).
- */
+// Câu chưa dùng nhiều thông tin nhất; bốc ngẫu nhiên trong top bằng rng (seed theo lượt thi)
 export function mostInformative<T extends IrtItem & { id: string }>(
   bank: T[],
   used: Set<string>,
@@ -82,7 +76,7 @@ export function mostInformative<T extends IrtItem & { id: string }>(
   return (ranked[k] ?? ranked[0])?.i ?? null
 }
 
-/** CEFR level for an ability, and how far into that level the learner is (0–100). */
+// Bậc CEFR theo năng lực và vị trí trong bậc (0-100)
 export function thetaToCefr(theta: number): { cefr: Cefr; score: number } {
   let best: Cefr = 'A1'
   for (const lv of CEFR_LEVELS) if (theta >= CEFR_THETA[lv] - 0.5) best = lv
@@ -91,7 +85,7 @@ export function thetaToCefr(theta: number): { cefr: Cefr; score: number } {
   return { cefr: best, score: best === 'A1' && theta < lower ? 0 : score }
 }
 
-/** Default item parameters from its CEFR level (`shift` moves it within the level, e.g. by word frequency). */
+// Tham số mặc định theo bậc CEFR; shift dịch trong bậc (vd theo tần suất từ)
 export function itemFromCefr(cefr: Cefr, options: number, shift = 0, a = 1): IrtItem {
   return { b: CEFR_THETA[cefr] + Math.max(-0.45, Math.min(0.45, shift)), a, c: options > 1 ? 1 / options : 0 }
 }

@@ -1,8 +1,6 @@
-// Java certification prep (Oracle 1Z0-830, Java SE 21 Developer Professional): exam facts, topic areas and the
-// question-bank types. Lessons and questions are original B&T English content; every code question's answer is
-// checked by compiling and running it (scripts/verify-java-cert.cjs).
+// Luyện thi chứng chỉ Java (1Z0-830): thông tin kỳ thi, mảng chủ đề và kiểu dữ liệu ngân hàng câu hỏi
 
-/** Public exam facts (Oracle MyLearn exam page), shown with the source. */
+// Thông tin kỳ thi công khai (trang Oracle MyLearn), hiển thị kèm nguồn
 export const CERT_EXAM = {
   code: '1Z0-830',
   name: 'Java SE 21 Developer Professional',
@@ -25,7 +23,7 @@ export type CertAreaId =
   | 'io'
   | 'localization'
 
-/** Topic areas in study order, with how many of the 50 mock-exam questions come from each. */
+// Các mảng theo thứ tự học, kèm số câu trong 50 câu thi thử
 export const CERT_AREAS: { id: CertAreaId; title: string; titleEn: string; mock: number }[] = [
   {
     id: 'values',
@@ -52,9 +50,7 @@ export const CERT_AREAS: { id: CertAreaId; title: string; titleEn: string; mock:
 
 export interface CertOption {
   text: string
-  /** The outcome is "does not compile". */
   compileError?: boolean
-  /** The outcome is this uncaught exception. */
   exception?: string
 }
 
@@ -72,13 +68,13 @@ export interface CertQuestion {
 }
 
 export interface CertBank {
-  /** Where the content comes from (shown in the app). */
+  // Nguồn nội dung (hiển thị trong app)
   source: string
   areas: { id: CertAreaId; lesson: { title: string; titleEn: string; md: string } }[]
   questions: CertQuestion[]
 }
 
-/** A question as shown before it is answered (no key, no outcome flags). */
+// Câu hỏi như hiển thị trước khi trả lời (không đáp án, không cờ kết quả)
 export interface CertQuestionView {
   id: string
   area: CertAreaId
@@ -87,7 +83,6 @@ export interface CertQuestionView {
   question: string
   code: string | null
   options: string[]
-  /** How many answers to choose. */
   choose: number
 }
 
@@ -107,7 +102,7 @@ export interface CertAreaCard {
   lessonRead: boolean
   answered: number
   correct: number
-  /** Share of answered questions in this area answered correctly the last time (0..1), null before any. */
+  // Tỷ lệ câu của mảng trả lời đúng ở lần gần nhất (0..1), null nếu chưa có
   accuracy: number | null
 }
 
@@ -126,7 +121,6 @@ export interface CertOverview {
   areas: CertAreaCard[]
   totalQuestions: number
   mocks: CertMockCard[]
-  /** Questions answered correctly at least once / bank size. */
   mastered: number
   source: string
 }
@@ -159,20 +153,15 @@ export interface CertMockResult {
   review: (CertQuestionView & CertChecked & { optionsFull: CertOption[] })[]
   xp: number
   createdAt: string
-  /** An AI provider is set up (the "ask the AI tutor" button). */
   aiAvailable: boolean
 }
 
-/** What to do next on the certification page. */
 export type CertNextStep =
   | { kind: 'lesson'; area: CertAreaId; title: string }
   | { kind: 'practice'; area: CertAreaId; title: string; accuracy: number | null }
   | { kind: 'mock' }
 
-/**
- * The next step: an unread lesson first (study order), then the weakest area below the pass mark, then a first
- * mock exam, then the area with the most unanswered questions, then another mock exam.
- */
+// Bước tiếp theo: bài chưa đọc, mảng yếu nhất, thi thử, mảng nhiều câu chưa làm nhất
 export function certNextStep(o: Pick<CertOverview, 'areas' | 'exam' | 'mocks'>): CertNextStep {
   const unread = o.areas.find((a) => !a.lessonRead)
   if (unread) return { kind: 'lesson', area: unread.id, title: unread.title }

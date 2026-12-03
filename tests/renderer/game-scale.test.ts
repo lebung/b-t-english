@@ -105,7 +105,6 @@ describe('game chart scale – paths', () => {
     expect(polarPoint(50, 50, 10, 0, 4)).toEqual({ x: 50, y: 40 })
     expect(polarPoint(50, 50, 10, 1, 4)).toEqual({ x: 60, y: 50 })
     expect(radarPolygon([1, 1, 1, 1], 50, 50, 10)).toBe('50,40 60,50 50,60 40,50')
-    // values are clamped to 0..1
     expect(radarPolygon([2, -1, 0, 0], 50, 50, 10).split(' ')[0]).toBe('50,40')
   })
 

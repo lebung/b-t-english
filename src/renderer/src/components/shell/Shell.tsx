@@ -1,5 +1,4 @@
-// App chrome: sidebar navigation built from module manifests, top bar with search, streak and XP,
-// toasts, reward celebrations and global keyboard shortcuts.
+// Khung app: sidebar từ manifest module, thanh trên (tìm kiếm, streak, XP), toast, chúc mừng, phím tắt
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, ChevronsUpDown, Flame, Heart, Keyboard, Search, Settings, Star } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
@@ -35,20 +34,17 @@ export const SHORTCUTS: { keys: string[]; en: string; vi: string }[] = [
   { keys: ['Esc'], en: 'Close dialogs', vi: 'Đóng hộp thoại' },
 ]
 
-/** Current learning mode. Each mode (brought by a module, see lib/modes.ts) has its own sidebar, home and look. */
+// Chế độ học hiện tại (mỗi chế độ do một module mang tới, có sidebar, trang chủ, giao diện riêng)
 export function useAppMode(): AppMode {
   return useApp((s) => modeEntry(s.settings?.appMode).id)
 }
 
-/** Home page of a mode. */
+// Trang chủ của một chế độ
 export function modeHomePath(mode: AppMode): string {
   return modeEntry(mode).path
 }
 
-/**
- * The mode a page belongs to: a page of a mode module ('/code/…') → that mode; a page of another feature module
- * → English; shared pages (home '/', which opens the current mode's home, settings, favorites) → null.
- */
+// Chế độ của một trang: module chế độ → chế độ đó; module tính năng khác → English; trang chung → null
 export function modeOfPath(pathname: string): AppMode | null {
   const seg = pathname.split('/')[1] ?? ''
   if (!seg) return null
@@ -59,6 +55,7 @@ export function modeOfPath(pathname: string): AppMode | null {
   return null
 }
 
+// Danh sách mục điều hướng của chế độ hiện tại
 function useNav(): ModuleNavItem[] {
   const mode = useAppMode()
   return useMemo(
@@ -70,10 +67,7 @@ function useNav(): ModuleNavItem[] {
   )
 }
 
-/**
- * The brand doubles as the mode switcher (like a workspace switcher): it shows the current mode, and a click opens
- * the three modes with a short description. Clicking the current mode goes back to its home page.
- */
+// Thương hiệu kiêm nút đổi chế độ: hiện chế độ hiện tại, bấm mở menu các chế độ
 function ModeSwitcher() {
   const tx = useTx()
   const L = useL()
@@ -84,13 +78,14 @@ function ModeSwitcher() {
   const box = useRef<HTMLDivElement>(null)
   const current = modeEntry(mode).look
   useEscapeLayer(open, () => setOpen(false))
+  // Đóng menu khi bấm ra ngoài
   useEffect(() => {
     if (!open) return
     const onDown = (e: MouseEvent) => {
       if (!box.current?.contains(e.target as Node)) setOpen(false)
     }
     window.addEventListener('mousedown', onDown)
-    // move keyboard focus into the menu on the current mode
+    // Chuyển focus bàn phím vào menu ở chế độ hiện tại
     box.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus()
     return () => window.removeEventListener('mousedown', onDown)
   }, [open])
@@ -99,6 +94,7 @@ function ModeSwitcher() {
     if (m !== mode) void updateSettings({ appMode: m })
     navigate(modeHomePath(m))
   }
+  // Phím mũi tên di chuyển trong menu chế độ
   const onMenuKey = (e: ReactKeyboardEvent) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
     e.preventDefault()
@@ -124,7 +120,7 @@ function ModeSwitcher() {
       >
         <BrandMark className="size-8 shrink-0" mode={mode} />
         <span className="min-w-0 flex-1 max-[900px]:hidden">
-          {/* "B&T" is the fixed part of the brand (always Segoe UI); the mode word uses the mode heading face. */}
+          {/* B&T cố định (luôn Segoe UI); từ chế độ dùng font heading của chế độ */}
           <span className="block truncate text-lg leading-tight font-semibold">
             <span className="font-[Segoe_UI_Variable_Display,Segoe_UI,sans-serif]">B&amp;T</span>{' '}
             <span className="font-display text-accent">{current.word}</span>
@@ -177,6 +173,7 @@ function ModeSwitcher() {
   )
 }
 
+// Sidebar điều hướng
 function Sidebar() {
   const tx = useTx()
   const L = useL()
@@ -187,16 +184,17 @@ function Sidebar() {
     g,
     items: nav.filter((n) => n.group === g),
   }))
+  // Class của một mục điều hướng
   const linkCls = ({ isActive }: { isActive: boolean }) =>
     cx(
-      // Windows 11 NavigationView: subtle fill on the selected item plus a short accent pill on the left.
+      // Windows 11 NavigationView: nền nhẹ cho mục chọn và vạch nhấn ngắn bên trái
       'group relative flex items-center gap-3 rounded-md px-3 py-[7px] text-sm text-text transition-colors max-[900px]:justify-center max-[900px]:px-0',
       isActive
         ? 'bg-surface-2 font-semibold before:absolute before:top-1/2 before:left-0 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-accent'
         : 'hover:bg-surface-2',
     )
   return (
-    // Below 900 CSS px (window zoomed in) the sidebar becomes an icon rail so the content keeps its room.
+    // Dưới 900 CSS px (cửa sổ phóng to) sidebar thành thanh icon để nội dung còn chỗ
     <aside className="flex w-60 shrink-0 flex-col px-3 py-4 max-[900px]:w-16 max-[900px]:px-2">
       <ModeSwitcher />
       <nav className="flex-1 space-y-5 overflow-y-auto" aria-label="Main">
@@ -245,6 +243,7 @@ function Sidebar() {
   )
 }
 
+// Thanh trên: tìm kiếm, streak, XP
 function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: () => void }) {
   const L = useL()
   const game = useApp((s) => s.game)
@@ -317,6 +316,7 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
   )
 }
 
+// Khung app gồm sidebar, thanh trên, nội dung và phím tắt
 export function Shell({ children, bare }: { children: ReactNode; bare?: boolean }) {
   const L = useL()
   const navigate = useNavigate()
@@ -325,10 +325,11 @@ export function Shell({ children, bare }: { children: ReactNode; bare?: boolean 
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
 
   useEffect(() => {
+    // Phím tắt toàn cục
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement
       const typing = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable
-      // The palette and the shortcut sheet replace each other instead of stacking.
+      // Bảng lệnh và bảng phím tắt thay thế nhau, không chồng
       if (e.ctrlKey && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setShortcutsOpen(false)
@@ -361,7 +362,7 @@ export function Shell({ children, bare }: { children: ReactNode; bare?: boolean 
       <div className="flex min-w-0 flex-1 flex-col">
         {!bare && <TopBar onSearch={() => setPaletteOpen(true)} onShortcuts={() => setShortcutsOpen(true)} />}
         {!bare && <UpdateBanner />}
-        {/* Content sits on a layer above the Mica-coloured window background, like Windows 11 Settings. */}
+        {/* Nội dung nằm trên lớp phía trên nền Mica, như Settings của Windows 11 */}
         <main
           className={cx('flex-1 overflow-y-auto', !bare && 'rounded-tl-lg border-t border-l border-line bg-layer')}
           id="main-scroll"

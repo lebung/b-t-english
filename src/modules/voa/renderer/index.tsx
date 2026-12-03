@@ -1,4 +1,4 @@
-// Renderer side of the VOA module: the "Let's Learn English" video course (A1–A2) in English mode.
+// Phía renderer của VOA: khóa video A1–A2
 import { Clapperboard } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
@@ -6,6 +6,7 @@ import type { ModuleRenderer } from '../../types.renderer'
 const VoaPage = lazy(() => import('./pages/VoaPage'))
 const VoaLessonPage = lazy(() => import('./pages/VoaLessonPage'))
 
+// Module renderer của VOA
 export const voaRenderer: ModuleRenderer = {
   id: 'voa',
   routes: [

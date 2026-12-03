@@ -20,11 +20,13 @@ import { offlineAdvice, sanitizeRoute } from '../../src/modules/coach/main/advic
 import { AdviceSchema } from '../../src/modules/coach/main/prompts'
 import { parsePeriodArg } from '../../src/modules/coach/main/telegram'
 
+// Thời điểm theo giờ địa phương của ngày đó (ISO)
 const at = (date: string, hh: number, mm = 0) => {
   const [y, m, d] = date.split('-').map(Number)
   return new Date(y ?? 2026, (m ?? 1) - 1, d ?? 1, hh, mm).toISOString()
 }
 
+// Hoạt động nghe mẫu trong ngày
 const act = (date: string, hh: number, minutes: number, extra: Partial<RawActivity> = {}): RawActivity => ({
   createdAt: at(date, hh),
   date,
@@ -45,6 +47,7 @@ const SKILLS: HabitInput['skillLevels'] = [
   { skill: 'speaking', cefr: 'A2', score: 20 },
 ]
 
+// Đầu vào phân tích cho một kỳ so với kỳ trước
 function input(
   today: string,
   activities: RawActivity[],
@@ -109,9 +112,9 @@ describe('coach analytics helpers', () => {
 
   it('clusters activities into study sessions with a 30 minute gap', () => {
     const s = clusterStudySessions([
-      act('2026-11-05', 20, 10), // 19:50–20:00
-      { ...act('2026-11-05', 20, 15), createdAt: at('2026-11-05', 20, 20) }, // 20:05–20:20
-      act('2026-11-05', 23, 5), // separate
+      act('2026-11-05', 20, 10),
+      { ...act('2026-11-05', 20, 15), createdAt: at('2026-11-05', 20, 20) },
+      act('2026-11-05', 23, 5),
     ])
     expect(s).toHaveLength(2)
     expect(s[0]).toMatchObject({ minutes: 25, activities: 2 })
@@ -132,7 +135,7 @@ describe('computeHabitStats', () => {
       act('2026-11-02', 21, 15, { score: 0.8 }),
       act('2026-11-03', 21, 10, { module: 'reading', action: 'reading_done', skill: 'reading', score: 0.6 }),
       act('2026-11-05', 9, 20, { module: 'grammar', action: 'grammar_done', skill: 'grammar', score: 1 }),
-      act('2026-10-28', 20, 5), // previous week
+      act('2026-10-28', 20, 5),
     ]
     const s = computeHabitStats(input('2026-11-05', acts))
     expect(s.studyMinutes).toBe(45)
@@ -148,7 +151,7 @@ describe('computeHabitStats', () => {
     expect(s.skillMix.find((m) => m.skill === 'grammar')?.minutes).toBe(20)
     expect(s.weakestSkills).toEqual(['writing', 'speaking'])
     expect(s.weakSkillShare).toBe(0)
-    expect(s.streak.current).toBe(3) // Nov 4 is bridged as a rest day
+    expect(s.streak.current).toBe(3)
     expect(s.daily).toHaveLength(7)
     expect(s.anomalies.map((a) => a.code)).toContain('skipping_weak_skill')
 
@@ -182,7 +185,7 @@ describe('computeHabitStats', () => {
         { date: '2026-11-03', status: 'done' },
         { date: '2026-11-04', status: 'todo' },
         { date: '2026-11-04', status: 'skipped' },
-        { date: '2026-11-07', status: 'todo' }, // future – not counted
+        { date: '2026-11-07', status: 'todo' },
       ],
       reminders: [{ sentAt: at('2026-11-04', 20) }, { sentAt: at('2026-11-02', 20) }],
     })

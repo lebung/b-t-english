@@ -1,5 +1,4 @@
-// One imported book: its table of contents with per-chapter progress and where to continue, the book's notebook
-// (highlights, notes and saved words) and search inside the whole book.
+// Một cuốn sách: mục lục, sổ tay và tìm kiếm
 import { ArrowLeft, Bookmark, BookOpen, CheckCircle2, Circle, Layers, PlayCircle, TriangleAlert } from 'lucide-react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Badge, Button, Card, CefrBadge, cx, ErrorState, LoadingBlock, ProgressBar, Tabs } from '@/components/ui'
@@ -10,6 +9,7 @@ import { BookNotebookPanel, BookSearchPanel, bookReviewRoute } from '../componen
 type BookTab = 'toc' | 'notes' | 'search'
 const isTab = (t: string | null): t is BookTab => t === 'toc' || t === 'notes' || t === 'search'
 
+// Mục lục sách, sổ tay và tìm kiếm
 export default function BookPage() {
   const { id = '' } = useParams()
   const L = useL()

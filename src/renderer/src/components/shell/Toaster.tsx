@@ -6,6 +6,7 @@ import { useApp } from '../../lib/store'
 const ICON = { success: CheckCircle2, error: AlertCircle, info: Info, xp: Star }
 const TONE = { success: 'text-success', error: 'text-danger', info: 'text-info', xp: 'text-warning' }
 
+// Hiện các toast đang chờ
 export function Toaster() {
   const toasts = useApp((s) => s.toasts)
   const dismiss = useApp((s) => s.dismissToast)

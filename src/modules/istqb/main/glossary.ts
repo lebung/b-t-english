@@ -1,6 +1,4 @@
-// ISTQB Glossary (keywords of CTFL v4.0.1, English definitions unchanged, CC BY 4.0) with B&T's Vietnamese
-// explanations, and term drills: definition → term and term → definition. The key of a drill question stays here
-// until the learner answers; every answer is stored append-only and feeds the terminology accuracy figure.
+// Thuật ngữ ISTQB (CTFL v4.0.1, định nghĩa tiếng Anh giữ nguyên, CC BY 4.0) và bài luyện thuật ngữ
 import crypto from 'node:crypto'
 import type { Kernel } from '../../../main/kernel'
 import { UserError } from '../../../main/kernel/errors'
@@ -16,6 +14,7 @@ import type {
   TermStat,
 } from '../shared/views'
 
+// Dữ liệu Glossary đóng gói
 export const GLOSSARY = glossaryJson as unknown as GlossaryFile
 export const TERM_BY_SLUG = new Map(GLOSSARY.terms.map((t) => [t.slug, t]))
 
@@ -24,6 +23,7 @@ interface AnswerRow {
   correct: number
 }
 
+// Thống kê trả lời từng thuật ngữ từ lịch sử luyện
 export function termStats(k: Kernel): Map<string, TermStat> {
   const m = new Map<string, TermStat>()
   for (const r of k.db.all<AnswerRow>('SELECT slug, correct FROM istqb_term_answers ORDER BY seq')) {
@@ -36,7 +36,7 @@ export function termStats(k: Kernel): Map<string, TermStat> {
   return m
 }
 
-/** Evidence thresholds: a handful of drills says little about terminology across 97 terms. */
+// Ngưỡng bằng chứng: vài bài luyện chưa nói được gì về cả 97 thuật ngữ
 export function termConfidence(answered: number, terms: number): Confidence {
   if (answered < 10) return 'insufficient'
   if (answered < 30 || terms < 15) return 'low'
@@ -44,6 +44,7 @@ export function termConfidence(answered: number, terms: number): Confidence {
   return 'high'
 }
 
+// Độ chính xác thuật ngữ tổng hợp kèm bằng chứng
 export function terminologyAccuracy(k: Kernel): TerminologyAccuracy {
   const stats = termStats(k)
   let answered = 0
@@ -71,7 +72,7 @@ export function terminologyAccuracy(k: Kernel): TerminologyAccuracy {
   }
 }
 
-/** Hides the term (and its abbreviation) inside its own definition so the drill is not answered by the wording. */
+// Che thuật ngữ trong chính định nghĩa để bài luyện không lộ đáp án
 export function maskTerm(text: string, t: GlossaryEntry): string {
   let out = text
   for (const w of [t.name, t.abbreviation].filter((x) => x && x.length > 1))
@@ -86,8 +87,9 @@ interface Pending {
   options: Map<string, string>
 }
 
+// Dịch vụ Glossary: danh sách thuật ngữ và bài luyện thuật ngữ
 export class GlossaryService {
-  /** Unanswered drill questions of this app session (bounded). */
+  // Câu luyện chưa trả lời trong phiên app này (có giới hạn)
   private readonly pending = new Map<string, Pending>()
 
   constructor(
@@ -95,6 +97,7 @@ export class GlossaryService {
     private readonly rng: () => number = Math.random,
   ) {}
 
+  // Toàn bộ thuật ngữ kèm độ chính xác hiện tại
   glossary(): GlossaryView {
     const stats = termStats(this.k)
     return {
@@ -111,6 +114,7 @@ export class GlossaryService {
     }
   }
 
+  // Xáo trộn ngẫu nhiên một mảng
   private shuffle<T>(xs: T[]): T[] {
     const a = [...xs]
     for (let i = a.length - 1; i > 0; i--) {
@@ -120,10 +124,7 @@ export class GlossaryService {
     return a
   }
 
-  /**
-   * A drill of `count` terms: terms answered wrongly last time first, then never-practised ones, then the rest.
-   * Distractors come from the terms learners confuse with it, then from the same chapter.
-   */
+  // Bài luyện gồm count thuật ngữ: sai lần trước, chưa luyện, rồi phần còn lại
   quiz(input: { count: number; chapter?: number; slugs?: string[] }): TermQuizQuestion[] {
     const stats = termStats(this.k)
     let pool = GLOSSARY.terms.filter((t) => !input.chapter || t.chapters.includes(input.chapter))

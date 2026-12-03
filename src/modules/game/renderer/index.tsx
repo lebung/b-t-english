@@ -1,4 +1,4 @@
-// Renderer side of the game module: Adventure (game mode) at /game and Statistics at /stats.
+// Renderer của module game: Phiêu lưu (/game) và Thống kê (/stats)
 import { BarChart3, Swords } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'

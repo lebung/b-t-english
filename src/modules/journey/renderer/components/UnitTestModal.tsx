@@ -1,5 +1,4 @@
-// "Test out" of a course unit: one question at a time, graded by main at the end. Passing marks every lesson of the
-// unit as known, so the learner does not have to study what they already master.
+// Thi vượt unit: từng câu, chấm ở main khi nộp
 import { motion } from 'framer-motion'
 import { CheckCircle2, ShieldCheck, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -9,9 +8,10 @@ import { api, toApiError, type ApiError } from '@/lib/api'
 import type { Cefr } from '@shared/content'
 import type { UnitTestResult, UnitTestView } from '../../contract'
 
-/** What to test: one unit, or the whole level (end-of-level checkpoint). */
+// Đối tượng thi: một unit hoặc cả cấp
 export type TestTarget = { kind: 'unit'; id: string } | { kind: 'level'; cefr: Cefr }
 
+// Hộp thoại thi: từng câu, nộp để chấm
 export function UnitTestModal({
   target,
   onClose,

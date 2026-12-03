@@ -1,22 +1,25 @@
-// Types shared by the Telegram bot service (main) and the Telegram settings page (renderer).
+// Kiểu dùng chung giữa dịch vụ bot (main) và trang cài đặt (renderer)
 
+// Nhà cung cấp ảnh cho bot
 export const IMAGE_PROVIDERS = ['pollinations', 'gemini', 'off'] as const
 export type ImageProvider = (typeof IMAGE_PROVIDERS)[number]
 export const DEFAULT_IMAGE_MODEL = 'gemini-2.5-flash-image'
 
+// Trạng thái polling của bot cục bộ
 export type TelegramPollingState = 'stopped' | 'idle' | 'running' | 'error' | 'conflict'
 
+// Trạng thái bot Telegram cho trang cài đặt
 export interface TelegramStatus {
-  /** 'server': the local bot does not poll; the central server bot is used instead. */
+  /** 'server': bot cục bộ không polling mà dùng bot trung tâm trên máy chủ. */
   mode: 'local' | 'server'
-  /** Token saved and a chat linked: the bot can message the learner. */
+  /** Đã lưu token và liên kết chat: bot có thể nhắn cho người học. */
   connected: boolean
   hasToken: boolean
-  /** Masked token such as "••••a1B2" – the token itself never leaves the main process. */
+  /** Token che dạng "••••a1B2"; token thật không bao giờ rời tiến trình main. */
   tokenHint: string | null
   botUsername: string | null
   chatLinked: boolean
-  /** 6-digit code to send to the bot while a token is set but no chat is linked yet. */
+  /** Mã 6 số gửi cho bot khi đã có token nhưng chưa liên kết chat. */
   pairingCode: string | null
   polling: TelegramPollingState
   lastError: string | null
@@ -24,35 +27,36 @@ export interface TelegramStatus {
   imageProvider: ImageProvider
   imageModel: string
   encryptionAvailable: boolean
-  /** Every registered bot command (built-in and module commands). */
+  /** Mọi lệnh bot đã đăng ký (có sẵn và của module). */
   commands: { name: string; description: { en: string; vi: string } }[]
 }
 
-/** Where the bot runs: the learner's own bot polled by this app, or the central bot on the Supabase server. */
+// Nơi bot chạy: bot riêng của người học do app polling, hoặc bot trung tâm trên Supabase
 export const TELEGRAM_MODES = ['local', 'server'] as const
 export type TelegramMode = (typeof TELEGRAM_MODES)[number]
 
-/** Settings → Telegram in "server" mode (online account required). */
+// Cài đặt Telegram ở chế độ "server" (cần tài khoản online)
 export interface TelegramServerStatus {
   mode: TelegramMode
   cloud: { configured: boolean; signedIn: boolean; email: string | null }
-  /** A Telegram chat is linked to the online account (telegram_links). */
+  /** Đã liên kết một chat Telegram với tài khoản online (telegram_links). */
   linked: boolean
   link: { username: string | null; linkedAt: string } | null
-  /** @username of the central server bot (configurable, flag telegram.serverBot). */
+  /** @username của bot máy chủ (cấu hình được, cờ telegram.serverBot). */
   serverBot: string | null
-  /** Last time the coach schedules were pushed to notification_schedules. */
+  /** Lần cuối đẩy lịch coach lên notification_schedules. */
   schedulesPushedAt: string | null
-  /** Why the link status could not be read (offline, server error…), Vietnamese. */
+  /** Lý do không đọc được trạng thái liên kết (offline, lỗi máy chủ...), tiếng Việt. */
   error: string | null
 }
+// Mã liên kết để gửi cho bot máy chủ
 
 export interface TelegramLinkCode {
   code: string
+  /** Lệnh gửi cho bot máy chủ. */
   expiresAt: string
-  /** Text to send to the server bot. */
+  /** Deep link t.me tự gửi /start <code> (null cho tới khi có username bot). */
   startCommand: string
-  /** t.me deep link that sends /start <code> automatically (null until the bot username is set). */
   deepLink: string | null
   serverBot: string | null
 }

@@ -1,5 +1,4 @@
-// Every submitted attempt (immutable), with filters; pick two or more to compare – the comparison says first whether
-// the attempts are comparable at all (mode, blueprint, LO overlap, K mix, repeated questions).
+// Mọi bài đã nộp (bất biến), có bộ lọc; chọn từ hai bài để so sánh
 import { ArrowLeft, FileSearch, GitCompare } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -30,7 +29,7 @@ const TREND_VI = {
 }
 const PSTATUS_VI = { resolved: 'Đã hết', persistent: 'Còn lặp lại', new: 'Mới xuất hiện', improving: 'Giảm dần' }
 
-/** Exam behaviour per attempt: time, answer changes, accuracy late in the exam, and repeated vs. new questions. */
+// Hành vi thi mỗi bài: thời gian, lần đổi đáp án, độ chính xác cuối bài, câu lặp
 function BehaviourTable({ cmp }: { cmp: ComparisonView }) {
   const byId = new Map(cmp.behaviour.map((b) => [b.id, b.behaviour]))
   const memById = new Map(cmp.memory.map((m) => [m.id, m]))
@@ -95,7 +94,7 @@ function BehaviourTable({ cmp }: { cmp: ComparisonView }) {
   )
 }
 
-/** Last minus first; for wrong answers and time a negative change is the better one. */
+// Cuối trừ đầu; với câu sai và thời gian, giảm là tốt hơn
 function DiffRow({ a, b }: { a: AttemptSummary; b: AttemptSummary }) {
   const cell = (x: number | null | undefined, y: number | null | undefined, unit = '', lowerIsBetter = false) => {
     if (x === null || x === undefined || y === null || y === undefined) return <td className="text-faint">–</td>
@@ -127,6 +126,7 @@ function DiffRow({ a, b }: { a: AttemptSummary; b: AttemptSummary }) {
   )
 }
 
+// Trang lịch sử các bài đã nộp và so sánh
 export default function IstqbHistoryPage() {
   const navigate = useNavigate()
   const [mode, setMode] = useState<ExamMode | ''>('')
@@ -152,6 +152,7 @@ export default function IstqbHistoryPage() {
   const [busy, setBusy] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
 
+  // Chạy so sánh các bài đã chọn
   const compare = async (ids: string[] = picked, key = 'cmp') => {
     setBusy(key)
     setErr(null)
@@ -164,6 +165,7 @@ export default function IstqbHistoryPage() {
       setBusy(null)
     }
   }
+  // Tạo báo cáo từ các bài đã chọn
   const report = async () => {
     setBusy('report')
     try {
@@ -176,7 +178,7 @@ export default function IstqbHistoryPage() {
     }
   }
 
-  // First vs latest: standard mock exams when there are two (comparable), otherwise any two attempts in the list.
+  // Đầu so với mới nhất: hai bài thi chuẩn nếu có, nếu không thì hai bài bất kỳ
   const firstVsLatest = () => {
     const list = data ?? []
     const std = list.filter((a) => a.mode === 'standard')

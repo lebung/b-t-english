@@ -1,13 +1,13 @@
-// Horizontal bar chart (e.g. minutes per skill): label column, proportional bars, value at the end of each bar.
+// Biểu đồ cột ngang: nhãn, cột tỉ lệ, giá trị cuối cột
 import { motion } from 'framer-motion'
 import { ChartEmpty, ChartTooltip, useActiveIndex, useChartIds, useElementWidth } from './common'
 import { linearScale } from './scale'
 
+// Một thanh của biểu đồ ngang
 export interface HBarDatum {
   key: string
   label: string
   value: number
-  /** Extra line in the tooltip, e.g. share of total. */
   sub?: string
 }
 
@@ -21,6 +21,7 @@ export interface HBarChartProps {
   labelWidth?: number
 }
 
+// Biểu đồ cột ngang
 export function HBarChart({
   data,
   title,

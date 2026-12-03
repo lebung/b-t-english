@@ -1,24 +1,26 @@
-// Typed client for the IPC contract. `api('vocab:save', {...})` is fully typed from the contract and
-// throws ApiError with a user-facing message (and optional hint such as 'ai-settings') on failure.
+// Client có kiểu cho hợp đồng IPC; lỗi ném ApiError kèm thông điệp cho người dùng
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { IpcError } from '@shared/ipc'
 import type { Channel, In, Out } from '@modules/contract'
 
+// Lỗi API có mã, gợi ý và thông điệp cho người dùng
 export class ApiError extends Error {
   readonly code: string
   readonly hint?: string
+  // Dựng lỗi từ mã, thông điệp và gợi ý
   constructor(err: IpcError) {
     super(err.message)
     this.name = 'ApiError'
     this.code = err.code
     this.hint = err.hint
   }
-  /** True for AI errors that the learner fixes in AI Settings (missing / invalid key, quota, model). */
+  // Lỗi AI mà học viên sửa ở AI Settings (thiếu/sai khóa, hết quota, model)
   get needsAiSettings(): boolean {
     return this.hint === 'ai-settings'
   }
 }
 
+// Gọi một kênh IPC có kiểu
 export async function api<K extends Channel>(
   channel: K,
   ...args: undefined extends In<K> ? [In<K>?] : [In<K>]
@@ -29,6 +31,7 @@ export async function api<K extends Channel>(
   return res.data as Out<K>
 }
 
+// Đổi lỗi bất kỳ thành ApiError
 export const toApiError = (err: unknown): ApiError =>
   err instanceof ApiError
     ? err
@@ -42,10 +45,7 @@ export interface Query<T> {
   setData: (updater: T | ((prev: T | undefined) => T)) => void
 }
 
-/**
- * Loads data from a channel and reloads when `deps` change. Stale responses are ignored.
- * Pass `null` as input to skip loading (e.g. while an id is unknown).
- */
+// Tải dữ liệu từ kênh, tải lại khi deps đổi; bỏ phản hồi cũ; input null thì không tải
 export function useApi<K extends Channel>(channel: K, input: In<K> | null, deps: unknown[] = []): Query<Out<K>> {
   const [data, setDataState] = useState<Out<K> | undefined>(undefined)
   const [error, setError] = useState<ApiError | null>(null)
@@ -54,6 +54,7 @@ export function useApi<K extends Channel>(channel: K, input: In<K> | null, deps:
   const inputRef = useRef(input)
   inputRef.current = input
 
+  // Tải dữ liệu từ kênh, bỏ phản hồi cũ
   const reload = useCallback(async () => {
     if (inputRef.current === null) return
     const id = ++seq.current
@@ -85,16 +86,14 @@ export function useApi<K extends Channel>(channel: K, input: In<K> | null, deps:
   return { data, error, loading, reload, setData }
 }
 
-/**
- * Wraps an async action with pending/error state. Single-flight: while a run is pending, further calls
- * (double clicks, Enter spam, a shortcut plus a click) are ignored and resolve to undefined.
- */
+// Bọc hành động async với trạng thái pending/lỗi; đang chạy thì bỏ lời gọi thêm (single-flight)
 export function useAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<ApiError | null>(null)
   const fnRef = useRef(fn)
   fnRef.current = fn
   const inFlight = useRef(false)
+  // Chạy hành động, bỏ qua nếu đang chạy
   const run = useCallback(async (...args: A): Promise<R | undefined> => {
     if (inFlight.current) return undefined
     inFlight.current = true

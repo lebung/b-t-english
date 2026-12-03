@@ -1,11 +1,11 @@
-// Pure helpers for speaking: measured metrics from recorder analysis, session scores and phoneme matching.
+// Hàm thuần: số đo từ phân tích ghi âm, điểm phiên và so khớp âm vị
 import type { SpeakingFeedback, SpeakingMeasured } from '@shared/types'
 import { countWords, speakingMetrics } from '@core/text'
 import type { RecordingAnalysis } from '../contract'
 
 const round1 = (v: number) => Math.round(v * 10) / 10
 
-/** Sums the analyses of several recordings (e.g. all turns of a role-play). */
+// Cộng gộp phân tích của nhiều bản ghi (vd mọi lượt nhập vai)
 export function combineAnalyses(list: RecordingAnalysis[]): RecordingAnalysis {
   return {
     durationSec: round1(list.reduce((s, a) => s + a.durationSec, 0)),
@@ -15,10 +15,7 @@ export function combineAnalyses(list: RecordingAnalysis[]): RecordingAnalysis {
   }
 }
 
-/**
- * Objective metrics for one session. Pause figures come from the recorder's voice-activity analysis;
- * WPM and word accuracy come from @core/text speakingMetrics/compareWords.
- */
+// Số đo khách quan của một phiên (nghỉ từ VAD, WPM và độ chính xác từ)
 export function measureSpeaking(
   a: RecordingAnalysis,
   transcript: string | null,
@@ -34,14 +31,14 @@ export function measureSpeaking(
   return { ...base, pauseCount: a.pauseCount, longestPauseSec: round1(a.longestPauseSec) }
 }
 
-/** Seconds credited to speaking quests: measured voiced time, or a cautious estimate from the transcript. */
+// Số giây tính cho nhiệm vụ nói: thời gian có tiếng hoặc ước lượng từ transcript
 export function creditedSpeakingSeconds(measured: SpeakingMeasured, transcript: string | null): number {
   if (measured.speakingSec > 0) return Math.round(measured.speakingSec)
   const words = transcript ? countWords(transcript) : 0
   return Math.round(Math.min(measured.durationSec, words / 2.5))
 }
 
-/** 0..1 score for a session: word accuracy when there was a target, otherwise the AI feedback average. */
+// Điểm 0..1: độ chính xác từ nếu có câu mẫu, không thì trung bình điểm AI
 export function sessionScore(measured: SpeakingMeasured, feedback: SpeakingFeedback | null): number | null {
   if (measured.wordAccuracy !== null) return measured.wordAccuracy
   if (!feedback) return null
@@ -54,7 +51,7 @@ export function sessionScore(measured: SpeakingMeasured, feedback: SpeakingFeedb
   return Math.round((parts.reduce((s, v) => s + v, 0) / parts.length / 10) * 100) / 100
 }
 
-// Accent variants and transcription conventions that should not count as mistakes.
+// Biến thể giọng và quy ước phiên âm không tính là lỗi
 const EQUIVALENT: string[][] = [
   ['ɹ', 'r', 'ɻ'],
   ['e', 'ɛ'],
@@ -69,7 +66,7 @@ const EQUIVALENT: string[][] = [
   ['ɪə', 'ɪɹ'],
 ]
 
-/** Phoneme equality used for pronunciation alignment (lenient about accent-level differences). */
+// So khớp âm vị khi căn chỉnh phát âm, du di khác biệt giọng vùng
 export function samePhoneme(expected: string, actual: string): boolean {
   if (expected === actual) return true
   return EQUIVALENT.some((group) => group.includes(expected) && group.includes(actual))

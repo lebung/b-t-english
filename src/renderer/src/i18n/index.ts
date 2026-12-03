@@ -1,23 +1,22 @@
-// Bilingual UI helpers. Strings live next to the component that uses them: `L('Start', 'Bắt đầu')`.
-// This keeps modules self-contained (no shared dictionary to edit) while every label exists in both languages.
+// Tiện ích UI song ngữ: chuỗi nằm cạnh component dùng nó, `L('Start', 'Bắt đầu')`
 import { useCallback } from 'react'
 import { useLang } from '../lib/store'
 
 export type Bilingual = { en: string; vi: string }
 
-/** Returns a translator picking the English or Vietnamese variant for the current UI language. */
+// Trả hàm dịch chọn bản Anh hoặc Việt theo ngôn ngữ UI
 export function useL() {
   const lang = useLang()
   return useCallback((en: string, vi: string) => (lang === 'vi' ? vi : en), [lang])
 }
 
-/** Picks a variant from a {en, vi} object. */
+// Chọn biến thể từ object {en, vi}
 export function useTx() {
   const lang = useLang()
   return useCallback((b: Bilingual) => (lang === 'vi' ? b.vi : b.en), [lang])
 }
 
-/** Formats numbers and dates for the current language. */
+// Định dạng số và ngày theo ngôn ngữ hiện tại
 export function useFormat() {
   const lang = useLang()
   const locale = lang === 'vi' ? 'vi-VN' : 'en-GB'

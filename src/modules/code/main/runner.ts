@@ -1,7 +1,4 @@
-// Runs one learner program with a JDK's single-file source launcher (`java Main.java`): compiled in memory,
-// no build step. Each run gets its own temp folder, a small heap, a time limit and an output cap, and runs one
-// at a time. The program is the learner's own code running with their own rights, as in any IDE; the limits
-// only keep a mistake (an endless loop, a huge print) from freezing the app.
+// Chạy chương trình Java bằng source launcher (java Main.java), mỗi lần một thư mục tạm riêng
 import { execFile, spawn, type ChildProcess } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -15,11 +12,11 @@ export interface RunOptions {
   stdin?: string
   timeoutMs?: number
   maxOutput?: number
-  /** Parent folder for the per-run temp folders (default: the OS temp folder). */
+  // Thư mục cha của các thư mục tạm mỗi lần chạy
   workRoot?: string
 }
 
-/** JVM flags: small heap and fast start-up (C1 only); UTF-8 everywhere so Vietnamese text survives. */
+// Cờ JVM: heap nhỏ, khởi động nhanh, UTF-8 để giữ tiếng Việt
 export const JVM_ARGS = [
   '-Xmx256m',
   '-Xss4m',
@@ -33,13 +30,12 @@ export const JVM_ARGS = [
   '-Dsun.stderr.encoding=UTF-8',
   '-Duser.language=en',
   '-Duser.country=US',
-  // On a Vietnamese Windows the *format* locale is vi-VN, where Scanner.nextDouble() rejects "1.6" (it expects
-  // "1,6"); lessons use the standard dot.
+  // Locale vi-VN làm Scanner.nextDouble() từ chối "1.6"; bài học dùng dấu chấm chuẩn
   '-Duser.language.format=en',
   '-Duser.country.format=US',
 ]
 
-/** `Main.java:3: error: ';' expected` lines from the source launcher's compiler output. */
+// Lấy các dòng lỗi dạng `Main.java:3: error: ...` từ đầu ra trình biên dịch
 export function parseCompileErrors(stderr: string): CompileError[] {
   const out: CompileError[] = []
   for (const line of stderr.replace(/\r\n?/g, '\n').split('\n')) {
@@ -53,7 +49,7 @@ export function parseCompileErrors(stderr: string): CompileError[] {
   return out
 }
 
-/** Minimal environment: no inherited secrets (GH_TOKEN, API keys) reach the learner's program. */
+// Môi trường tối thiểu: không để lộ bí mật (GH_TOKEN, khóa API) cho chương trình người học
 function childEnv(): NodeJS.ProcessEnv {
   const keep = ['SystemRoot', 'SYSTEMROOT', 'windir', 'TEMP', 'TMP', 'PATH', 'Path', 'PATHEXT', 'COMSPEC', 'HOME']
   const env: NodeJS.ProcessEnv = {}
@@ -61,10 +57,7 @@ function childEnv(): NodeJS.ProcessEnv {
   return env
 }
 
-/**
- * Stops the program and everything it started. On Windows `java` on PATH may be Oracle's javapath launcher,
- * which starts the real java.exe as a child: killing only the launcher would leave an endless loop running.
- */
+// Dừng cả cây tiến trình (launcher javapath trên Windows sinh java.exe con)
 function killTree(child: ChildProcess) {
   if (process.platform === 'win32' && child.pid) {
     const taskkill = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'taskkill.exe')
@@ -75,7 +68,7 @@ function killTree(child: ChildProcess) {
 
 let queue: Promise<unknown> = Promise.resolve()
 
-/** Runs `code` with the `java` executable at `javaPath`. Runs are queued (one JVM at a time). */
+// Chạy mã bằng java ở javaPath, xếp hàng từng JVM một
 export function runJava(javaPath: string, code: string, opts: RunOptions = {}): Promise<RunResult> {
   const job = queue.then(
     () => runNow(javaPath, code, opts),
@@ -85,6 +78,7 @@ export function runJava(javaPath: string, code: string, opts: RunOptions = {}): 
   return job
 }
 
+// Chạy một lần: ghi file tạm, spawn java, thu đầu ra, dọn dẹp
 async function runNow(javaPath: string, code: string, opts: RunOptions): Promise<RunResult> {
   const started = Date.now()
   const root = opts.workRoot ?? os.tmpdir()
@@ -142,9 +136,9 @@ async function runNow(javaPath: string, code: string, opts: RunOptions): Promise
       }
       child.on('error', (err) => finish(null, err))
       child.on('close', (code) => finish(code))
-      // A grandchild that survived could keep the pipes (and so 'close') open: never wait more than 2 s after exit.
+      // Tiến trình cháu còn giữ pipe: chờ tối đa 2 giây sau khi thoát
       child.on('exit', (code) => setTimeout(() => finish(code), 2000).unref())
-      child.stdin.on('error', () => undefined) // the program may exit without reading its input
+      child.stdin.on('error', () => undefined)
       child.stdin.end(opts.stdin ?? '')
     })
   } finally {

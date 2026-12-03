@@ -1,5 +1,4 @@
-// Hard words of a book chapter: inflections are undone before the CEFR lookup, names are skipped, only words above
-// the learner's level are listed (closest level and most repeated first), in reading order.
+// Từ khó của chương: bỏ biến cách trước khi tra CEFR, bỏ tên riêng, chỉ liệt kê từ trên trình độ người học
 import { describe, expect, it } from 'vitest'
 import type { CefrWord } from '../../src/shared/packs'
 import { baseForms, hardWords } from '../../src/modules/reading/main/bookWords'
@@ -16,6 +15,7 @@ const PACK: CefrWord[] = [
   { w: 'Bath', cefr: 'B1', pos: ['noun'], vi: ['bồn tắm'], rank: 3500 },
 ]
 const index = new Map(PACK.map((w) => [w.w.toLowerCase(), w]))
+// Tra từ trong chỉ mục CEFR
 const lookup = (w: string) => index.get(w.toLowerCase()) ?? null
 
 describe('reading – hard words of a chapter', () => {
@@ -40,7 +40,6 @@ describe('reading – hard words of a chapter', () => {
     expect(words.find((w) => w.word === 'harbour')).toMatchObject({ cefr: 'B2', count: 3, vi: ['bến cảng'] })
     expect(words.find((w) => w.word === 'wander')?.form).toBe('wandered')
     expect(words.find((w) => w.word === 'lantern')?.count).toBe(2)
-    // a B2 reader only sees what is above B2
     expect(hardWords(body, lookup, 'B2').map((w) => w.word)).toEqual(['lantern'])
     expect(hardWords(body, lookup, 'C2')).toEqual([])
   })

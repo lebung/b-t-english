@@ -1,12 +1,11 @@
-// Pure chart maths shared by the SVG chart components: nice ticks, linear/band scales and path builders.
-// No React or DOM here so it can be unit-tested in Node.
+// Toán biểu đồ thuần: tick đẹp, scale tuyến tính/band, dựng path
 
 export interface Point {
   x: number
   y: number
 }
 
-/** A "nice" step (1, 2, 2.5, 5 × 10^n) that splits `range` into roughly `targetTicks` intervals. */
+// Bước "đẹp" (1, 2, 2.5, 5 × 10^n) chia range thành ~targetTicks đoạn
 export function niceStep(range: number, targetTicks = 4): number {
   if (!Number.isFinite(range) || range <= 0) return 1
   const raw = range / Math.max(1, targetTicks)
@@ -16,13 +15,10 @@ export function niceStep(range: number, targetTicks = 4): number {
   return nice * mag
 }
 
-/** Rounds floating point noise (0.30000000000000004 → 0.3). */
+// Làm tròn nhiễu số thực (0.30000000000000004 → 0.3)
 const clean = (n: number) => Math.round(n * 1e9) / 1e9
 
-/**
- * Ticks covering [min, max] on nice boundaries. The domain always includes `min`/`max`;
- * an empty or flat domain still yields at least two ticks so axes render.
- */
+// Tick bao phủ [min, max]; miền phẳng vẫn có ít nhất hai tick
 export function niceTicks(min: number, max: number, targetTicks = 4): number[] {
   let lo = Number.isFinite(min) ? min : 0
   let hi = Number.isFinite(max) ? max : 0
@@ -40,13 +36,13 @@ export function niceTicks(min: number, max: number, targetTicks = 4): number[] {
   return ticks
 }
 
-/** Domain [first tick, last tick] for the given data. */
+// Miền [tick đầu, tick cuối] cho dữ liệu
 export function niceDomain(min: number, max: number, targetTicks = 4): [number, number] {
   const t = niceTicks(min, max, targetTicks)
   return [t[0] ?? 0, t[t.length - 1] ?? 1]
 }
 
-/** Linear scale mapping a domain to a range. A zero-width domain maps everything to the range midpoint. */
+// Scale tuyến tính; miền rộng 0 ánh xạ về giữa range
 export function linearScale(domain: [number, number], range: [number, number]): (v: number) => number {
   const [d0, d1] = domain
   const [r0, r1] = range
@@ -55,7 +51,7 @@ export function linearScale(domain: [number, number], range: [number, number]): 
   return (v: number) => r0 + (v - d0) * k
 }
 
-/** Evenly spaced bands (bar charts). `padding` is the fraction of each step left empty (0..0.9). */
+// Các band cách đều cho biểu đồ cột; padding là phần trống mỗi bước
 export function bandScale(count: number, width: number, padding = 0.25) {
   const n = Math.max(1, count)
   const step = width / n
@@ -64,34 +60,31 @@ export function bandScale(count: number, width: number, padding = 0.25) {
   return {
     step,
     bandwidth,
-    /** Left edge of band i. */
     x: (i: number) => i * step + (step - bandwidth) / 2,
-    /** Centre of band i. */
     center: (i: number) => i * step + step / 2,
-    /** Index under a horizontal coordinate (clamped). */
     indexAt: (px: number) => Math.max(0, Math.min(n - 1, Math.floor(px / step))),
   }
 }
 
-/** Show at most `maxLabels` evenly spread labels; returns true when label i should be drawn. */
+// Hiện tối đa maxLabels nhãn rải đều; true nếu nhãn i được vẽ
 export function shouldShowLabel(i: number, count: number, maxLabels: number): boolean {
   if (count <= maxLabels) return true
   const every = Math.ceil(count / Math.max(1, maxLabels))
-  // Always label the last point (today) and step backwards from it so the newest data is labelled.
+  // Luôn gắn nhãn điểm cuối và lùi dần từ đó
   return (count - 1 - i) % every === 0
 }
 
-/** Straight polyline path. */
+// Đường gấp khúc thẳng
 export function linePath(points: Point[]): string {
   return points.map((p, i) => `${i === 0 ? 'M' : 'L'}${round(p.x)} ${round(p.y)}`).join(' ')
 }
 
-/** Closed area under a polyline down to `baseline`. */
+// Vùng kín dưới đường gấp khúc
 export function areaPath(points: Point[], baseline: number): string {
   return closeArea(linePath(points), points, baseline)
 }
 
-/** Closes any line path (straight or smooth) through `points` down to `baseline`. */
+// Đóng một path xuống baseline
 export function closeArea(line: string, points: Point[], baseline: number): string {
   if (!points.length) return ''
   const first = points[0] as Point
@@ -99,10 +92,7 @@ export function closeArea(line: string, points: Point[], baseline: number): stri
   return `${line} L${round(last.x)} ${round(baseline)} L${round(first.x)} ${round(baseline)} Z`
 }
 
-/**
- * Smooth curve through all points (Catmull-Rom converted to cubic Béziers).
- * `tension` 0 = straight lines, 0.5 ≈ natural curve.
- */
+// Đường cong mượt Catmull-Rom đổi sang Bézier bậc ba
 export function smoothPath(points: Point[], tension = 0.5): string {
   if (points.length < 3) return linePath(points)
   let d = `M${round((points[0] as Point).x)} ${round((points[0] as Point).y)}`
@@ -110,7 +100,7 @@ export function smoothPath(points: Point[], tension = 0.5): string {
   return d
 }
 
-/** Cubic Bézier command ("C…") for the segment points[i] → points[i + 1] of a Catmull-Rom curve. */
+// Lệnh Bézier "C…" cho đoạn points[i] → points[i + 1]
 export function curveSegment(points: Point[], i: number, tension = 0.5): string {
   const t = tension / 3
   const p1 = points[i] as Point
@@ -122,13 +112,13 @@ export function curveSegment(points: Point[], i: number, tension = 0.5): string 
   return `C${round(c1.x)} ${round(c1.y)} ${round(c2.x)} ${round(c2.y)} ${round(p2.x)} ${round(p2.y)}`
 }
 
-/** Point on a circle for radar charts; index 0 points straight up, going clockwise. */
+// Điểm trên đường tròn cho radar, chỉ số 0 hướng lên, theo chiều kim đồng hồ
 export function polarPoint(cx: number, cy: number, r: number, index: number, total: number): Point {
   const angle = -Math.PI / 2 + (2 * Math.PI * index) / Math.max(1, total)
   return { x: round(cx + r * Math.cos(angle)), y: round(cy + r * Math.sin(angle)) }
 }
 
-/** Polygon points attribute for values in 0..1 around a centre. */
+// Thuộc tính points của đa giác cho giá trị 0..1
 export function radarPolygon(values: number[], cx: number, cy: number, r: number): string {
   return values
     .map((v, i) => {
@@ -138,7 +128,7 @@ export function radarPolygon(values: number[], cx: number, cy: number, r: number
     .join(' ')
 }
 
-/** SVG arc path (used for progress rings drawn inside a larger SVG). Fraction 0..1, starts at 12 o'clock. */
+// Path cung SVG cho vòng tiến độ, bắt đầu ở 12 giờ
 export function arcPath(cx: number, cy: number, r: number, fraction: number): string {
   const f = Math.max(0, Math.min(0.9999, fraction))
   if (f <= 0) return ''
@@ -149,7 +139,7 @@ export function arcPath(cx: number, cy: number, r: number, fraction: number): st
   return `M${round(start.x)} ${round(start.y)} A${r} ${r} 0 ${large} 1 ${round(end.x)} ${round(end.y)}`
 }
 
-/** Values stored as 0..1 fractions are shown as percentages; values already in 0..100 are kept. */
+// Giá trị dạng 0..1 hiển thị thành phần trăm, giá trị 0..100 giữ nguyên
 export function toPercentSeries(values: number[]): number[] {
   const max = values.reduce((m, v) => Math.max(m, v), 0)
   return max <= 1 ? values.map((v) => Math.round(v * 1000) / 10) : values

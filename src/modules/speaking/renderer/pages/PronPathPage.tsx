@@ -1,4 +1,4 @@
-// Pronunciation Path (Cadence pack): 10 modules of theory/practice/exam lessons plus the phoneme catalogue.
+// Lộ trình phát âm (Cadence): 10 module lý thuyết/luyện/thi và danh mục âm vị
 import { motion } from 'framer-motion'
 import { ArrowLeft, AudioLines, BookOpen, CheckCircle2, Dumbbell, GraduationCap, Play } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -23,6 +23,7 @@ import { CadenceAttribution, PhonemeCard, PhonemeModal } from '../components/Pro
 
 const LESSON_ICON = { theory: BookOpen, practice: Dumbbell, exam: GraduationCap }
 
+// Trang lộ trình phát âm: các module và danh mục âm vị
 export default function PronPathPage() {
   const L = useL()
   const navigate = useNavigate()
@@ -165,6 +166,7 @@ export default function PronPathPage() {
   )
 }
 
+// Ô một bài trong lộ trình
 function LessonTile({ l, highlight, onOpen }: { l: PronLessonSummary; highlight: boolean; onOpen: () => void }) {
   const L = useL()
   const Icon = LESSON_ICON[l.type]

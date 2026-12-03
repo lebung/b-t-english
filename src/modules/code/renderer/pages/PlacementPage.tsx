@@ -1,6 +1,4 @@
-// Adaptive Java placement: Parsons questions built from the track's reference solutions. Each answer settles
-// several concepts at once (knowing a concept implies its prerequisites; not knowing it implies what builds on
-// it), so a handful of questions places the learner, who then skips every exercise they already know.
+// Xếp lớp Java thích ứng: câu Parsons dựng từ lời giải mẫu, mỗi đáp án chốt nhiều khái niệm
 import { motion } from 'framer-motion'
 import { ArrowRight, CheckCircle2, Compass, HelpCircle, Undo2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -14,9 +12,10 @@ import { nextProbe, settle, type PlacementProbe, type PlacementResult, type Plac
 import { notifyCodeProgress } from '../components/CodeLevel'
 import { CodeBlock } from '../components/JavaCode'
 
-/** Upper bound on questions; the graph usually settles well before. */
+// Số câu tối đa; đồ thị thường chốt xong sớm hơn
 const MAX_QUESTIONS = 12
 
+// Câu Parsons: sắp xếp lại các dòng mã
 function Parsons({ probe, onAnswer }: { probe: PlacementProbe; onAnswer: (ok: boolean) => void }) {
   const L = useL()
   const pool0 = useMemo(() => {
@@ -103,6 +102,7 @@ function Parsons({ probe, onAnswer }: { probe: PlacementProbe; onAnswer: (ok: bo
   )
 }
 
+// Trang xếp lớp Java thích ứng
 export default function PlacementPage() {
   const L = useL()
   const navigate = useNavigate()
@@ -125,6 +125,7 @@ export default function PlacementPage() {
   if (error) return <ErrorState error={error} onRetry={reload} />
   if (loading || !data) return <LoadingBlock rows={4} />
 
+  // Kết thúc xếp lớp và lưu kết quả
   const finish = async (s: PlacementState) => {
     setSaving(true)
     setSaveError(null)

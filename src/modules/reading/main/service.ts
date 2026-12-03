@@ -1,4 +1,4 @@
-// Reading Adventure business logic. No Electron imports – fully testable with an in-memory kernel.
+// Logic nghiệp vụ Reading Adventure, không import Electron
 import { ReadingPassageSchema, type Cefr, type ReadingPassage } from '@shared/content'
 import { readingWpm } from '@core/text'
 import type { Kernel } from '../../../main/kernel'
@@ -52,6 +52,7 @@ interface LoadedPassage {
   createdAt: string | null
 }
 
+// Dòng DB → highlight
 const toHighlight = (r: HighlightRow): ReadingHighlight => ({
   id: r.id,
   passageId: r.passage_id,
@@ -61,8 +62,8 @@ const toHighlight = (r: HighlightRow): ReadingHighlight => ({
   createdAt: r.created_at,
 })
 
+// Dịch vụ Reading Adventure: thư viện bài, lịch sử, highlight, AI
 export class ReadingService {
-  /** The learner's imported books; their chapters share highlights and sentence explanations with passages. */
   readonly books: BookService
 
   constructor(private readonly k: Kernel) {
@@ -73,12 +74,12 @@ export class ReadingService {
     )
   }
 
-  /** Level of a passage or a book chapter (`book:<id>:<idx>`); throws not_found when it does not exist. */
+  // Trình độ của bài đọc hoặc chương sách
   private levelOf(passageId: string): Cefr {
     return passageId.startsWith('book:') ? this.books.passageLevel(passageId) : this.find(passageId).passage.cefr
   }
 
-  // ---------- passages ----------
+  // Các bài do AI tạo đã lưu
   private generated(): LoadedPassage[] {
     const rows = this.k.db.all<GeneratedRow>(
       "SELECT id, data, provider, created_at FROM generated_content WHERE kind = 'reading' ORDER BY created_at DESC",
@@ -96,6 +97,7 @@ export class ReadingService {
     return out
   }
 
+  // Mọi bài (có sẵn + AI)
   private all(): LoadedPassage[] {
     return [
       ...this.k.content.reading().map((passage) => ({ passage, source: 'builtin' as const, createdAt: null })),
@@ -103,6 +105,7 @@ export class ReadingService {
     ]
   }
 
+  // Tìm bài theo id
   private find(id: string): LoadedPassage {
     const builtin = this.k.content.reading().find((p) => p.id === id)
     if (builtin) return { passage: builtin, source: 'builtin', createdAt: null }
@@ -115,6 +118,7 @@ export class ReadingService {
     return this.k.learner.skillLevels().find((s) => s.skill === 'reading')?.cefr ?? this.k.learner.overallCefr()
   }
 
+  // Tóm tắt bài cho danh sách
   private summarize(
     l: LoadedPassage,
     stats: Map<string, { n: number; best: number | null; wpm: number | null; last: string }>,
@@ -139,6 +143,7 @@ export class ReadingService {
     }
   }
 
+  // Thống kê lịch sử làm bài của từng bài
   private historyStats() {
     const rows = this.k.db.all<{
       passage_id: string
@@ -165,6 +170,7 @@ export class ReadingService {
     )
   }
 
+  // Thư viện: danh sách bài và gợi ý theo trình độ
   library(): ReadingLibrary {
     const stats = this.historyStats()
     const passages = this.all().map((l) => this.summarize(l, stats))
@@ -187,6 +193,7 @@ export class ReadingService {
     }
   }
 
+  // Một bài đầy đủ kèm lịch sử
   get(id: string): PassageView {
     const l = this.find(id)
     return {
@@ -198,7 +205,7 @@ export class ReadingService {
     }
   }
 
-  // ---------- history ----------
+  // Lịch sử làm bài
   history(opts: { limit?: number; passageId?: string } = {}): ReadingHistoryEntry[] {
     const rows = opts.passageId
       ? this.k.db.all<HistoryRow>('SELECT * FROM reading_history WHERE passage_id = ? ORDER BY id DESC LIMIT ?', [
@@ -220,6 +227,7 @@ export class ReadingService {
     }))
   }
 
+  // Nộp bài: chấm quiz, WPM, XP và tiến độ kỹ năng
   complete(input: { id: string; seconds: number; answers: number[] }): ReadingResult {
     const { passage } = this.find(input.id)
     const words = passageWordCount(passage.body)
@@ -263,7 +271,7 @@ export class ReadingService {
     }
   }
 
-  /** 0.5..3 depending on quiz accuracy and how challenging the passage is for the learner. */
+  // Mức tăng kỹ năng 0.5..3 theo độ chính xác và độ khó
   private progressDelta(cefr: Cefr, accuracy: number): number {
     const order = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
     const diff = order.indexOf(cefr) - order.indexOf(this.readingLevel())
@@ -275,13 +283,13 @@ export class ReadingService {
     return this.k.db.all<{ word: string }>('SELECT word FROM vocabulary').map((r) => r.word.trim().toLowerCase())
   }
 
-  // ---------- highlights ----------
   highlights(passageId: string): ReadingHighlight[] {
     return this.k.db
       .all<HighlightRow>('SELECT * FROM reading_highlights WHERE passage_id = ? ORDER BY id', [passageId])
       .map(toHighlight)
   }
 
+  // Thêm highlight hoặc ghi chú
   addHighlight(input: { passageId: string; text: string; note: string; color: HighlightColor }): ReadingHighlight {
     this.levelOf(input.passageId)
     const { lastInsertRowid } = this.k.db.run(
@@ -297,6 +305,7 @@ export class ReadingService {
     return toHighlight(row)
   }
 
+  // Sửa ghi chú hoặc màu highlight
   updateHighlight(input: { id: number; note?: string; color?: HighlightColor }): ReadingHighlight {
     const cur = this.highlightById(input.id)
     this.k.db.run('UPDATE reading_highlights SET note = ?, color = ? WHERE id = ?', [
@@ -312,7 +321,7 @@ export class ReadingService {
     return null
   }
 
-  // ---------- AI ----------
+  // Tạo bài đọc mới bằng AI
   async generate(input: { cefr: Cefr; category: ReadingPassage['category']; topic: string }): Promise<PassageSummary> {
     const avoidTitles = this.all().map((l) => l.passage.title)
     const res = await this.k.ai.run(generatePassagePrompt, { ...input, avoidTitles }, { level: input.cefr })
@@ -324,7 +333,7 @@ export class ReadingService {
       id,
       questions: res.data.questions.map((q, i) => ({ ...q, id: `${id}-q${i + 1}` })),
     }
-    // Re-validate the final object so a stored passage can always be loaded again.
+    // kiểm tra lại đối tượng cuối để bài đã lưu luôn tải lại được
     const parsed = ReadingPassageSchema.parse(passage)
     this.k.db.run(
       `INSERT INTO generated_content(id, kind, cefr, title, data, provider, created_at) VALUES (?, 'reading', ?, ?, ?, ?, ?)`,
@@ -333,6 +342,7 @@ export class ReadingService {
     return this.summarize({ passage: parsed, source: 'ai', createdAt: nowIso }, new Map())
   }
 
+  // Xóa bài do AI tạo
   deleteGenerated(id: string): null {
     const row = this.k.db.get<{ id: string }>("SELECT id FROM generated_content WHERE id = ? AND kind = 'reading'", [
       id,
@@ -345,6 +355,7 @@ export class ReadingService {
     return null
   }
 
+  // Giải thích một câu bằng AI
   async explainSentence(input: {
     passageId?: string
     sentence: string
@@ -359,6 +370,7 @@ export class ReadingService {
     return { sentence: input.sentence, ...res.data }
   }
 
+  // Chấm bài kể lại bằng AI
   async retell(input: { id: string; text: string }): Promise<RetellFeedback> {
     const passage = input.id.startsWith('book:') ? this.books.chapterText(input.id) : this.find(input.id).passage
     const res = await this.k.ai.run(

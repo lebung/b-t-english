@@ -1,5 +1,4 @@
-// Result of one section: the band, every Listening/Reading question with the key, an explanation and the line of
-// the recording or text that proves it, and the four-criteria feedback for Writing and Speaking.
+// Kết quả một phần: band, từng câu có đáp án và giải thích, phản hồi bốn tiêu chí
 import { ArrowLeft, ArrowRight, CheckCircle2, Quote, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -9,6 +8,7 @@ import { useApi } from '@/lib/api'
 import type { CriterionResult, ReviewItem, SectionResult } from '../../contract'
 import { fmtBand, parseRunId, SKILL_META } from '../lib'
 
+// Trang kết quả một phần
 export default function ResultPage() {
   const { attemptId = '0' } = useParams()
   const id = Number(attemptId)
@@ -23,6 +23,7 @@ export default function ResultPage() {
   return <Result r={q.data} />
 }
 
+// Nội dung kết quả
 function Result({ r }: { r: SectionResult }) {
   const L = useL()
   const navigate = useNavigate()
@@ -92,6 +93,7 @@ function Result({ r }: { r: SectionResult }) {
   )
 }
 
+// Điểm bốn tiêu chí
 function Criteria({ list }: { list: CriterionResult[] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2" data-testid="ielts-criteria">
@@ -110,6 +112,7 @@ function Criteria({ list }: { list: CriterionResult[] }) {
   )
 }
 
+// Điểm mạnh và việc cần cải thiện
 function Feedback({ strengths, improve }: { strengths: string; improve: string }) {
   const L = useL()
   return (
@@ -126,6 +129,7 @@ function Feedback({ strengths, improve }: { strengths: string; improve: string }
   )
 }
 
+// Xem lại từng câu
 function Review({ items }: { items: ReviewItem[] }) {
   const L = useL()
   const [filter, setFilter] = useState<'wrong' | 'all'>('wrong')

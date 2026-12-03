@@ -17,7 +17,7 @@ describe('lenient IPC schemas', () => {
     const s = truncatedText(5)
     expect(s.parse('abc')).toBe('abc')
     expect(s.parse('abcdefgh')).toBe('abcde')
-    // Emoji are not split into lone surrogates.
+    // Emoji không bị cắt thành surrogate lẻ
     expect(s.parse('😀😀😀😀😀😀')).toBe('😀😀😀😀😀')
     expect(s.safeParse('x'.repeat(10_001)).success).toBe(false)
   })

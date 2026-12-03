@@ -1,4 +1,4 @@
-// One tutor conversation: message bubbles with inline corrections, new words, TTS, voice input.
+// Một hội thoại tutor: bong bóng tin, sửa lỗi nội dòng, từ mới, TTS, nhập giọng nói
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, BookmarkPlus, Lightbulb, Mic, Repeat, Send, Sparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
@@ -29,6 +29,7 @@ import { MistakesPanel } from './MistakesPanel'
 import { MODE_ICONS } from './modeIcons'
 import { RichText } from './RichText'
 
+// Khung chat của một hội thoại
 export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean; onChanged: () => void }) {
   const L = useL()
   const tx = useTx()
@@ -57,6 +58,7 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
     inputRef.current?.focus()
   }, [id])
 
+  // Gửi tin của học viên
   const send = async (raw?: string) => {
     const message = (raw ?? text).trim()
     if (!message || pending) return
@@ -89,6 +91,7 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
     }
   }
 
+  // Nhận bản ghi, phiên âm rồi gửi
   const onRecorded = async (rec: Recording) => {
     setTranscribing(true)
     try {
@@ -106,6 +109,7 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
     }
   }
 
+  // Đổi chế độ tutor của hội thoại
   const changeMode = async (mode: TutorStyle) => {
     try {
       const c = await api('tutor:setMode', { id, mode })
@@ -136,7 +140,6 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
 
   return (
     <div className="flex h-full min-h-0 flex-col rounded-2xl border border-line bg-surface" data-testid="tutor-chat">
-      {/* header */}
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3">
         <div className="flex size-10 items-center justify-center rounded-xl bg-accent/15 text-accent">
           <ModeIcon className="size-5" />
@@ -163,7 +166,6 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
         </Button>
       </div>
 
-      {/* messages */}
       <div ref={scrollRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5" aria-live="polite">
         {!messages.length && !pending && (
           <div className="mx-auto max-w-xl py-8 text-center">
@@ -214,7 +216,6 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
         )}
       </div>
 
-      {/* composer */}
       <div className="border-t border-line p-4">
         {noKey && (
           <div className="mb-3">
@@ -326,6 +327,7 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
   )
 }
 
+// Bong bóng tin của học viên
 function UserBubble({ m, pending }: { m: TutorChatMessage; pending?: boolean }) {
   const fmt = useFormat()
   return (
@@ -349,6 +351,7 @@ function UserBubble({ m, pending }: { m: TutorChatMessage; pending?: boolean }) 
   )
 }
 
+// Danh sách sửa lỗi gắn với tin
 function Corrections({ items }: { items: TutorCorrection[] }) {
   const L = useL()
   const tx = useTx()
@@ -378,6 +381,7 @@ function Corrections({ items }: { items: TutorCorrection[] }) {
   )
 }
 
+// Bong bóng tin của tutor
 function TutorBubble({
   m,
   conversationId,
@@ -418,10 +422,12 @@ function TutorBubble({
   )
 }
 
+// Danh sách từ mới tutor gợi ý
 function NewWords({ words, conversationId }: { words: TutorNewWord[]; conversationId: number }) {
   const L = useL()
   const [savingAll, setSavingAll] = useState(false)
   const [savedAll, setSavedAll] = useState(false)
+  // Lưu tất cả từ mới vào sổ từ
   const saveAll = async () => {
     setSavingAll(true)
     try {
@@ -479,6 +485,7 @@ function NewWords({ words, conversationId }: { words: TutorNewWord[]; conversati
   )
 }
 
+// Hiệu ứng đang gõ
 function TypingIndicator() {
   const L = useL()
   return (

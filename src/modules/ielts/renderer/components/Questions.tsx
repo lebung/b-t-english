@@ -1,17 +1,16 @@
-// Question groups of an IELTS Listening/Reading section, rendered like the paper: gaps become answer boxes inside
-// notes, tables, flow charts and sentences; choice questions use the group's option box or their own options.
-// Answers are kept by question number; nothing here knows the key (it stays in main until submission).
+// Nhóm câu hỏi Listening/Reading dựng như đề giấy, không biết đáp án (nằm ở main)
 import { Fragment, type ReactNode } from 'react'
 import { cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import type { IeltsGroup, IeltsOption, IeltsQuestion } from '../../contract'
 
+// Đáp án theo số câu
 export type Answers = Record<string, string>
 
 const FIXED_CHOICE = new Set(['true_false_not_given', 'yes_no_not_given'])
 const GAP = /(\{\{(?:\d+|gap)\}\}|_{4,})/
 
-/** "ONE WORD AND/OR A NUMBER" style hint from a word limit. */
+// Gợi ý dạng "ONE WORD AND/OR A NUMBER" từ giới hạn từ
 export function limitText(limit: IeltsGroup['wordLimit'], vi: boolean): string | null {
   if (!limit) return null
   const n = ['', 'ONE', 'TWO', 'THREE', 'FOUR'][limit.words] ?? String(limit.words)
@@ -21,6 +20,7 @@ export function limitText(limit: IeltsGroup['wordLimit'], vi: boolean): string |
     : en
 }
 
+// Ô nhập cho một chỗ trống
 function GapInput({
   n,
   value,
@@ -70,7 +70,7 @@ function GapInput({
   )
 }
 
-/** Text with gaps ({{12}}, {{gap}} or ______) turned into answer boxes; `numbers` names the gaps in order. */
+// Văn bản có chỗ trống ({{12}}, {{gap}}, ______) thành ô trả lời
 function Template({
   text,
   numbers,
@@ -103,7 +103,7 @@ function Template({
   )
 }
 
-/** A Markdown pipe table (listening tables) with its gaps as inputs. */
+// Bảng Markdown (listening) với chỗ trống là ô nhập
 function PipeTable(props: { text: string; answers: Answers; onChange: (n: number, v: string) => void; disabled?: boolean }) {
   const rows = props.text
     .split('\n')
@@ -150,6 +150,7 @@ function PipeTable(props: { text: string; answers: Answers; onChange: (n: number
   )
 }
 
+// Khung lựa chọn chung của nhóm
 function OptionBox({ options, title }: { options: IeltsOption[]; title?: string }) {
   return (
     <div className="rounded-lg border border-line bg-surface-2 p-3 text-sm">
@@ -166,6 +167,7 @@ function OptionBox({ options, title }: { options: IeltsOption[]; title?: string 
   )
 }
 
+// Câu hỏi chọn đáp án
 function Choice({
   q,
   options,
@@ -207,6 +209,7 @@ function Choice({
   )
 }
 
+// Một nhóm câu hỏi
 export function QuestionGroupView({
   group,
   answers,
@@ -223,10 +226,10 @@ export function QuestionGroupView({
   const nums = group.questions.map((q) => q.n)
   const range = nums.length > 1 ? `${nums[0]}–${nums[nums.length - 1]}` : String(nums[0])
   const L0 = group.layout
-  const choiceOpts = group.options // group option box (matching, bank, TFNG)
+  const choiceOpts = group.options
   const fixed = FIXED_CHOICE.has(group.type)
   const samePrompt = group.questions.length > 1 && group.questions.every((q) => q.prompt === group.questions[0]!.prompt)
-  // Gaps that live inside the layout (notes, tables, flow charts) are answered there.
+  // Chỗ trống nằm trong bố cục (ghi chú, bảng, sơ đồ) được trả lời tại đó
   const layoutHasGaps = !!L0 && JSON.stringify(L0).includes('{{')
   let body: ReactNode
 
@@ -291,7 +294,7 @@ export function QuestionGroupView({
               className="rounded-lg border border-line bg-white p-2 [&_svg]:h-auto [&_svg]:w-full"
               role="img"
               aria-label={L0.alt ?? L0.title ?? 'diagram'}
-              // the SVG comes from the bundled CC0 pack, not from user input
+              // SVG lấy từ bộ CC0 đóng gói, không phải input người dùng
               dangerouslySetInnerHTML={{ __html: L0.svg }}
             />
             {L0.title && <figcaption className="mt-1 text-center text-xs text-muted">{L0.title}</figcaption>}
@@ -358,7 +361,7 @@ export function QuestionGroupView({
   )
 }
 
-/** Small status grid: which question numbers have an answer. */
+// Lưới trạng thái: số câu nào đã có đáp án
 export function AnswerGrid({ total, answers, onJump }: { total: number; answers: Answers; onJump?: (n: number) => void }) {
   return (
     <div className="flex flex-wrap gap-1" aria-label="answered questions">

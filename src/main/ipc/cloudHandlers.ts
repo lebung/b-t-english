@@ -1,5 +1,4 @@
-// IPC handlers for the optional online account: server config, email-code sign-in, multi-device sync,
-// cloud backups (Supabase Storage), registered devices and "delete all my cloud data".
+// IPC cho tài khoản online: đăng nhập, đồng bộ, sao lưu đám mây, thiết bị
 import fs from 'node:fs'
 import type { CloudDeviceView } from '@shared/kernelContract'
 import type { Kernel } from '../kernel'
@@ -7,10 +6,7 @@ import { SyncEngine } from '../kernel/cloud/sync'
 import type { HostBridge } from './kernelHandlers'
 import { UserError, type IpcRouter } from './router'
 
-/**
- * Validated restore with the same safety net as a local restore: a pre-restore backup of the current data,
- * atomic replacement, a new sync identity for the restored database, then a relaunch.
- */
+// Khôi phục CSDL từ file đã kiểm tra: sao lưu an toàn, thay nguyên tử, rồi khởi động lại
 export async function restoreDatabaseFrom(k: Kernel, host: HostBridge, file: string): Promise<void> {
   if (!k.paths.dbFile) throw new UserError('no_db_file', 'Database đang chạy trong bộ nhớ, không thể khôi phục.')
   try {
@@ -21,14 +17,14 @@ export async function restoreDatabaseFrom(k: Kernel, host: HostBridge, file: str
   }
   k.db.flush()
   await k.data.restoreBackup(file, k.paths.dbFile)
-  // From here on the old in-memory data must never be saved again: a write in the relaunch window (a timer,
-  // another click) would otherwise overwrite the file that was just restored.
+  // Từ đây dữ liệu cũ trong bộ nhớ không được ghi lại, kẻo đè file vừa khôi phục
   k.db.discard()
   SyncEngine.markRestored(k.paths.userData)
   k.log.info(`database restored from ${file.split(/[\\/]/).pop() ?? 'backup'}; relaunching`)
   setTimeout(() => host.relaunch(), 300)
 }
 
+// Đăng ký các kênh IPC của tài khoản online
 export function registerCloudHandlers(r: IpcRouter, k: Kernel, host: HostBridge): void {
   k.sync.appVersion = host.version
 
@@ -43,7 +39,7 @@ export function registerCloudHandlers(r: IpcRouter, k: Kernel, host: HostBridge)
   })
   r.handle('cloud:verifyCode', async ({ email, code }) => {
     const status = await k.cloud.verifyCode(email, code)
-    // Registering the PC and the display name must not fail the sign-in itself (it is retried on sync).
+    // Đăng ký thiết bị không được làm hỏng việc đăng nhập (sẽ thử lại khi sync)
     await k.sync.onSignedIn().catch((err: unknown) => k.log.warn(`device registration failed: ${String(err)}`))
     return status
   })
@@ -51,12 +47,14 @@ export function registerCloudHandlers(r: IpcRouter, k: Kernel, host: HostBridge)
     await k.cloud.signOut()
     return k.cloud.status()
   })
+  // Xoá dữ liệu trên server, đặt lại trạng thái sync rồi đăng xuất
   r.handle('cloud:deleteMyData', async () => {
     await k.cloud.rpc('delete_my_data')
     k.sync.resetAfterCloudDelete()
     await k.cloud.signOut()
     return k.cloud.status()
   })
+  // Danh sách thiết bị đã đăng ký, đánh dấu máy hiện tại
   r.handle('cloud:devices', async () => {
     const rows = await k.cloud.json<
       { id: string; name: string; platform: string; app_version: string; last_seen_at: string }[]
@@ -72,10 +70,11 @@ export function registerCloudHandlers(r: IpcRouter, k: Kernel, host: HostBridge)
     }))
   })
 
-  // ---------- cloud backups ----------
+  // Sao lưu đám mây
   r.handle('cloud:backups', () => k.cloudBackups.list())
   r.handle('cloud:createBackup', () => k.cloudBackups.create())
   r.handle('cloud:deleteBackup', ({ name }) => k.cloudBackups.remove(name))
+  // Tải bản sao lưu, khôi phục rồi luôn xoá file tạm
   r.handle('cloud:restoreBackup', async ({ name }) => {
     let file: string
     try {
@@ -95,7 +94,7 @@ export function registerCloudHandlers(r: IpcRouter, k: Kernel, host: HostBridge)
     return null
   })
 
-  // ---------- sync ----------
+  // Đồng bộ nhiều thiết bị
   r.handle('sync:status', () => k.sync.status())
   r.handle('sync:now', async () => {
     await k.sync.syncNow()

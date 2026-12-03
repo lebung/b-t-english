@@ -1,5 +1,4 @@
-// Backups, restore, and import/export of learning data. API keys are never part of the database,
-// so no backup or export can contain them.
+// Sao lưu, khôi phục, nhập/xuất dữ liệu học; không bao giờ chứa khoá API
 import fs from 'node:fs'
 import path from 'node:path'
 import initSqlJs from 'sql.js'
@@ -9,6 +8,7 @@ import { LATEST_SCHEMA_VERSION } from '../../db/migrations'
 import { UserError } from '../errors'
 import type { VocabHub } from '../vocab/vocabHub'
 
+// Các bảng đưa vào file xuất JSON
 const EXPORT_TABLES = [
   'user_profile',
   'learning_goals',
@@ -39,6 +39,7 @@ const EXPORT_TABLES = [
   'bookmarks',
 ]
 
+// Cấu trúc file xuất JSON toàn bộ dữ liệu học
 export interface ExportFile {
   format: 'lingua-quest-export'
   version: 1
@@ -47,29 +48,28 @@ export interface ExportFile {
   tables: Record<string, Record<string, unknown>[]>
 }
 
+// BOM UTF-8 đặt đầu file CSV
 const BOM = String.fromCharCode(0xfeff)
+// Dấu thời gian dùng trong tên file sao lưu
 const stamp = (d: Date) => d.toISOString().replace(/[:T]/g, '-').replace(/\..+$/, '')
 
-/** Max rows read from one import file; the rest is reported as skipped. */
+/** Số dòng tối đa đọc từ một file nhập; phần dư được tính là bỏ qua. */
 export const IMPORT_MAX_ROWS = 20_000
 
-/**
- * CSV cell for spreadsheets: quotes when needed and neutralises formula injection (OWASP): a cell starting
- * with = + - @ TAB or CR is prefixed with ' so Excel / Sheets show it as text instead of evaluating it.
- */
+// Ô CSV: thêm nháy khi cần và vô hiệu công thức (OWASP formula injection)
 export function csvCell(v: unknown): string {
+  // Ô bắt đầu bằng = + - @ TAB hoặc CR được thêm ' để Excel/Sheets coi là chữ
   let s = v === null || v === undefined ? '' : String(v)
-  // Also for a value that already starts with ' + trigger, so the import (which strips one ') restores it.
   if (/^'*[=+\-@\t\r]/.test(s)) s = `'${s}`
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
-/** Reverses the formula-injection guard of csvCell on import. */
+// Đảo bước chống formula injection của csvCell khi nhập
 function uncsvCell(s: string): string {
   return /^'+[=+\-@\t\r]/.test(s) ? s.slice(1) : s
 }
 
-/** NUL bytes or many U+FFFD replacement characters mean the file is not text (image, zip, exe…). */
+// NUL hoặc nhiều ký tự thay thế U+FFFD nghĩa là file không phải văn bản
 function looksBinary(text: string): boolean {
   const head = text.slice(0, 8192)
   if (head.includes('\u0000')) return true
@@ -77,12 +77,13 @@ function looksBinary(text: string): boolean {
   return head.length > 0 && bad / head.length > 0.02
 }
 
+// Cắt chuỗi về tối đa max ký tự, giống giới hạn schema IPC
 const cap = (v: unknown, max: number): string =>
   (typeof v === 'string' ? v : v === null || v === undefined ? '' : String(v)).trim().slice(0, max)
 
 const importError = (message: string) => new UserError('invalid_import', message)
 
-/** RFC 4180 CSV parser (quoted fields, escaped quotes, CRLF). */
+// Parser CSV theo RFC 4180 (ô có nháy, nháy kép thoát, CRLF)
 export function parseCsv(text: string): string[][] {
   const rows: string[][] = []
   let row: string[] = []
@@ -116,6 +117,7 @@ export function parseCsv(text: string): string[][] {
   return rows.filter((r) => r.some((x) => x.trim()))
 }
 
+// Dịch vụ sao lưu, khôi phục và nhập/xuất dữ liệu
 export class DataService {
   constructor(
     private readonly db: AppDatabase,
@@ -125,22 +127,25 @@ export class DataService {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
+  // Tạo bản sao lưu SQLite theo nhãn; nhãn 'auto' chỉ giữ 10 bản mới nhất
   createBackup(label: 'manual' | 'auto' | 'pre-restore' = 'manual'): BackupInfo {
     fs.mkdirSync(this.backupDir, { recursive: true })
-    // Two backups in the same second (double click, or a pre-restore right after a manual one) get distinct names.
     const base = `lingua-quest-${label}-${stamp(this.now())}`
+    // Hai bản cùng một giây (bấm đúp, hoặc pre-restore ngay sau bản thủ công) lấy tên khác nhau
     let file = path.join(this.backupDir, `${base}.sqlite`)
     for (let n = 2; fs.existsSync(file); n++) file = path.join(this.backupDir, `${base}-${n}.sqlite`)
     writeFileAtomic(file, this.db.exportBytes())
+    // File .bak do ghi nguyên tử để lại không cần giữ; có thể không tồn tại
     try {
       fs.unlinkSync(`${file}.bak`)
     } catch {
-      /* no previous copy */
+      // Bỏ qua lỗi
     }
     if (label === 'auto') this.prune('auto', 10)
     return this.info(file)
   }
 
+  // Giữ `keep` bản mới nhất theo nhãn, xoá các bản cũ hơn
   private prune(label: string, keep: number) {
     const files = this.listBackups().filter((b) => b.name.includes(`-${label}-`))
     for (const b of files.slice(keep)) fs.rmSync(b.file, { force: true })
@@ -151,6 +156,7 @@ export class DataService {
     return { file, name: path.basename(file), sizeBytes: st.size, createdAt: st.mtime.toISOString() }
   }
 
+  // Danh sách bản sao lưu, mới nhất trước
   listBackups(): BackupInfo[] {
     if (!fs.existsSync(this.backupDir)) return []
     return fs
@@ -160,6 +166,7 @@ export class DataService {
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   }
 
+  // Chỉ xoá file .sqlite nằm trong thư mục sao lưu, không đụng file ngoài
   deleteBackup(file: string): void {
     const resolved = path.resolve(file)
     if (path.dirname(resolved) !== path.resolve(this.backupDir) || !resolved.endsWith('.sqlite'))
@@ -167,7 +174,7 @@ export class DataService {
     fs.rmSync(resolved, { force: true })
   }
 
-  /** Checks that a file is a readable B&T English database this version can open. */
+  // Kiểm tra file là bản sao lưu B&T English mà phiên bản này mở được
   async validateBackup(file: string): Promise<{ schemaVersion: number; words: number }> {
     const SQL = await initSqlJs(
       this.wasmDir ? { locateFile: (f: string) => path.join(this.wasmDir as string, f) } : undefined,
@@ -179,6 +186,7 @@ export class DataService {
     } catch {
       throw new UserError('invalid_backup', 'Không tìm thấy hoặc không đọc được file sao lưu.')
     }
+    // Kiểm tra chữ ký SQLite trước khi mở bằng sql.js
     if (bytes.subarray(0, 15).toString('latin1') !== 'SQLite format 3')
       throw new UserError('invalid_backup', 'File này không phải bản sao lưu B&T English (không phải SQLite).')
     const db = new SQL.Database(bytes)
@@ -193,7 +201,7 @@ export class DataService {
           words = Number(db.exec('SELECT COUNT(*) FROM vocabulary')[0]?.values[0]?.[0] ?? 0)
         }
       } catch {
-        // malformed pages, or a SQLite file without the B&T English tables
+        // Trang DB hỏng, hoặc file SQLite không có bảng của B&T English
         if (ok === 'ok') throw new UserError('invalid_backup', 'File này không phải bản sao lưu B&T English.')
       }
       if (ok !== 'ok') throw new UserError('invalid_backup', 'File sao lưu bị hỏng (kiểm tra toàn vẹn thất bại).')
@@ -209,10 +217,7 @@ export class DataService {
     }
   }
 
-  /**
-   * Replaces the live database file with a backup. A pre-restore backup is written first.
-   * The caller must close the database before and relaunch the app after.
-   */
+  // Thay file DB bằng bản sao lưu; ghi bản pre-restore trước, gọi xong phải đóng DB và mở lại app
   async restoreBackup(file: string, dbPath: string): Promise<BackupInfo> {
     await this.validateBackup(file)
     const safety = this.createBackup('pre-restore')
@@ -220,6 +225,7 @@ export class DataService {
     return safety
   }
 
+  // Xuất toàn bộ bảng dữ liệu học ra một đối tượng JSON
   exportJson(): ExportFile {
     const tables: ExportFile['tables'] = {}
     for (const t of EXPORT_TABLES) tables[t] = this.db.all(`SELECT * FROM ${t}`)
@@ -232,6 +238,7 @@ export class DataService {
     }
   }
 
+  // Xuất kho từ ra CSV (BOM, CRLF); mọi ô qua csvCell để chống formula injection
   vocabularyCsv(): string {
     const header = ['word', 'ipa', 'pos', 'meaning_vi', 'meaning_en', 'example', 'topic', 'cefr', 'notes']
     const rows = this.db.all<Record<string, unknown>>(
@@ -242,7 +249,7 @@ export class DataService {
       try {
         example = (JSON.parse(String(r.examples)) as string[])[0] ?? ''
       } catch {
-        /* ignore */
+        // Bỏ qua lỗi
       }
       return [r.word, r.ipa, r.pos, r.meaning_vi, r.meaning_en, example, r.topic, r.cefr, r.notes]
         .map(csvCell)
@@ -251,18 +258,14 @@ export class DataService {
     return BOM + [header.join(','), ...lines].join('\r\n')
   }
 
-  /**
-   * Imports words from a B&T English JSON export or a CSV (first column = word). Existing words are merged.
-   * Hostile files are rejected with a Vietnamese message (binary, wrong JSON shape); fields are capped like
-   * the IPC schema; at most IMPORT_MAX_ROWS rows; imported words award no XP; everything runs in one
-   * transaction (VocabHub.importMany), so a failure leaves the word bank unchanged.
-   */
+  // Nhập từ vựng từ JSON xuất của app hoặc CSV; từ đã có thì gộp, không cộng XP
   importVocabulary(text: string, kind: 'json' | 'csv'): { added: number; merged: number; skipped: number } {
     if (looksBinary(text))
       throw importError('File không phải văn bản (có thể là ảnh, file nén hoặc file chương trình).')
     const items: Record<'word' | 'ipa' | 'pos' | 'meaningVi' | 'meaningEn' | 'example' | 'topic' | 'notes', string>[] =
       []
     let skipped = 0
+    // JSON: chỉ nhận file xuất của B&T English, sai dạng thì báo lỗi tiếng Việt
     if (kind === 'json') {
       let parsed: unknown
       try {
@@ -275,7 +278,6 @@ export class DataService {
         file && typeof file === 'object' ? (file.tables as Record<string, unknown> | undefined)?.vocabulary : null
       if (!file || file.format !== 'lingua-quest-export' || !Array.isArray(vocab))
         throw importError('Đây không phải file xuất dữ liệu của B&T English.')
-      // A newer export may carry extra columns: only the known ones are read, unknown ones are ignored.
       for (const raw of vocab as unknown[]) {
         if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
           skipped++
@@ -287,8 +289,9 @@ export class DataService {
           const ex = JSON.parse(String(r.examples ?? '[]')) as unknown
           example = Array.isArray(ex) && typeof ex[0] === 'string' ? ex[0] : ''
         } catch {
-          /* ignore */
+          // Bỏ qua lỗi
         }
+        // Bản xuất mới hơn có thể thêm cột lạ: chỉ đọc cột đã biết, bỏ qua phần còn lại
         items.push({
           word: typeof r.word === 'string' ? r.word : '',
           ipa: cap(r.ipa, 80),
@@ -301,6 +304,7 @@ export class DataService {
         })
       }
     } else {
+      // CSV: có dòng tiêu đề thì theo tên cột, không thì theo thứ tự word, nghĩa Việt, nghĩa Anh, ví dụ
       const rows = parseCsv(text)
       const header = rows[0]?.map((h) => h.trim().toLowerCase()) ?? []
       const hasHeader = header.includes('word')
@@ -319,7 +323,9 @@ export class DataService {
         })
       }
     }
+    // Vượt giới hạn số dòng thì phần dư tính vào skipped
     if (items.length > IMPORT_MAX_ROWS) skipped += items.length - IMPORT_MAX_ROWS
+    // Từ rỗng hoặc quá 80 ký tự bị bỏ; nhập một transaction (importMany), lỗi thì kho từ không đổi
     const valid: Parameters<VocabHub['importMany']>[0] = []
     for (const it of items.slice(0, IMPORT_MAX_ROWS)) {
       const word = it.word.trim()
@@ -345,7 +351,7 @@ export class DataService {
   }
 }
 
-/** Raw word cell of a CSV row (formula guard removed, not truncated: over-long words are skipped). */
+// Ô từ ở cột i (đã bỏ bảo vệ formula); cột âm trả chuỗi rỗng
 function i0(r: string[], i: number): string {
   return i >= 0 ? uncsvCell((r[i] ?? '').trim()) : ''
 }

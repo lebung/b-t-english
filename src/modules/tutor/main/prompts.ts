@@ -1,5 +1,4 @@
-// AI prompts of the tutor module: one structured reply per learner message (reply + corrections + new
-// words, an idea shared by many tutor apps, written from scratch here) and a rolling summary for long chats.
+// Prompt AI của tutor: một phản hồi có cấu trúc mỗi tin (trả lời, sửa lỗi, từ mới) và tóm tắt cuộn
 import { z } from 'zod'
 import type { TutorStyle } from '@shared/types'
 import { TUTOR_STYLE_RULES } from '../../../main/kernel/ai/cefrConstraints'
@@ -10,9 +9,9 @@ import { CORRECTION_CATEGORIES, type TutorCorrection } from '../contract'
 export interface TutorReplyInput {
   mode: TutorStyle
   message: string
-  /** Last turns of the conversation, oldest first (without `message`). */
+  /** Các lượt gần nhất, cũ trước (không gồm `message`) */
   history: ChatMessage[]
-  /** Rolling summary of older turns ('' for short chats). */
+  /** Tóm tắt cuộn của các lượt cũ ('' với chat ngắn) */
   summary: string
   viaVoice?: boolean
 }
@@ -22,7 +21,7 @@ const CorrectionSchema = z.object({
   correction: z.string().trim().min(1).max(300),
   explanationVi: z.string().max(600).default(''),
   category: z.enum(CORRECTION_CATEGORIES).catch('grammar'),
-  /** Short English rule name used to group recurring mistakes. */
+  /** Tên quy tắc tiếng Anh ngắn để gom lỗi lặp lại */
   pattern: z.string().max(120).nullable().optional(),
 })
 
@@ -103,7 +102,7 @@ export const tutorReplyPrompt = jsonPrompt<TutorReplyInput, TutorReplyOutput>({
   },
 })
 
-/** Deterministic corrections used by the offline mock (and therefore by E2E tests). */
+// Sửa lỗi xác định cho mock offline (dùng cả trong E2E)
 export function mockCorrections(message: string): TutorReplyOutput['corrections'] {
   const rules: (TutorCorrection & { re: RegExp; pattern: string })[] = [
     {

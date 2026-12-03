@@ -19,7 +19,7 @@ describe('HabitTracker', () => {
       ['/listening', 60],
       ['/vocabulary/review', 60],
     ])
-    // Snapshots are cumulative and repeat the current view only.
+    // Ảnh chụp tích luỹ và chỉ lặp lại chế độ xem hiện tại
     const p2 = tr.flush(T0 + 150 * sec)
     expect(p2?.sessions[0]?.activeSeconds).toBe(150)
     expect(p2?.views).toHaveLength(1)
@@ -40,7 +40,7 @@ describe('HabitTracker', () => {
     const tr = new HabitTracker(T0)
     tr.navigate('/writing', T0)
     tr.setFocused(false, T0 + 30 * sec)
-    tr.input(T0 + 60 * sec) // input while another window is focused is ignored
+    tr.input(T0 + 60 * sec)
     tr.setFocused(true, T0 + 5 * min)
     tr.setVisible(false, T0 + 5 * min + 20 * sec)
     const p = tr.flush(T0 + 20 * min)

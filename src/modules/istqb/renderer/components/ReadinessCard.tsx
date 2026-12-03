@@ -1,10 +1,10 @@
-// Readiness for the real exam: level and confidence, the evidence it rests on, the remaining risks, the critical
-// Learning Objectives to revise (linked to their lessons) and the recommended next actions. Never a promise.
+// Mức sẵn sàng cho kỳ thi thật: bằng chứng, rủi ro, LO cần ôn và việc nên làm tiếp (không hứa đỗ)
 import { useNavigate } from 'react-router-dom'
 import { Badge, Card } from '@/components/ui'
 import type { ReadinessResult } from '../../shared/analysis'
 import { CONFIDENCE, READINESS } from './common'
 
+// Thẻ mức sẵn sàng; compact chỉ hiện phần chính
 export function ReadinessCard({ r, compact = false }: { r: ReadinessResult; compact?: boolean }) {
   const navigate = useNavigate()
   const cov = r.coverage

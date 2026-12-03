@@ -1,5 +1,4 @@
-// AI prompts of the journey module: personalised roadmap and placement estimates for writing/speaking.
-// Every prompt has a deterministic mock (used in E2E runs) that is valid against its schema.
+// Prompt AI của journey: lộ trình cá nhân và ước lượng viết/nói; mỗi prompt có mock
 import { z } from 'zod'
 import { CefrSchema, type Cefr } from '@shared/content'
 import { SKILLS } from '@shared/types'
@@ -11,7 +10,7 @@ import { heuristicSpeakingCefr } from './logic'
 const SkillSchema = z.enum(SKILLS)
 const shortList = (max: number) => z.array(z.string().min(1).max(300)).min(1).max(max)
 
-// ---------- roadmap ----------
+// Schema lộ trình do AI tạo
 export const RoadmapAiSchema = z.object({
   summary: z.object({
     headline: z.string().min(1).max(200),
@@ -62,7 +61,6 @@ export type RoadmapAiOutput = z.infer<typeof RoadmapAiSchema>
 export interface RoadmapPromptInput extends RoadmapInput {
   targetIelts: number | null
   learningStyle: string
-  /** Deterministic projection (guided learning hours) the AI must respect. */
   projection: {
     currentCefr: Cefr
     hoursNeeded: number
@@ -71,6 +69,7 @@ export interface RoadmapPromptInput extends RoadmapInput {
   }
 }
 
+// Prompt lộ trình cá nhân, bám dự báo xác định
 export const roadmapPrompt = jsonPrompt<RoadmapPromptInput, RoadmapAiOutput>({
   id: 'journey.roadmap',
   version: 1,
@@ -128,7 +127,7 @@ export const roadmapPrompt = jsonPrompt<RoadmapPromptInput, RoadmapAiOutput>({
   },
 })
 
-// ---------- placement: writing ----------
+// Schema ước lượng viết/nói
 export const PlacementEstimateSchema = z.object({
   cefr: CefrSchema,
   score: z.number().min(0).max(100),
@@ -138,6 +137,7 @@ export const PlacementEstimateSchema = z.object({
 })
 export type PlacementEstimate = z.infer<typeof PlacementEstimateSchema>
 
+// Prompt ước lượng trình độ từ bài viết
 export const writingPlacementPrompt = jsonPrompt<{ task: string; text: string }, PlacementEstimate>({
   id: 'journey.placement.writing',
   version: 1,
@@ -168,7 +168,7 @@ export const writingPlacementPrompt = jsonPrompt<{ task: string; text: string },
   },
 })
 
-// ---------- placement: speaking ----------
+// Prompt ước lượng trình độ từ bài nói
 export const speakingPlacementPrompt = jsonPrompt<
   { task: string; transcript: string; durationSec: number; wordsPerMinute: number | null },
   PlacementEstimate

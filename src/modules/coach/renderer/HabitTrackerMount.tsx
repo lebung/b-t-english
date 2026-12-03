@@ -1,5 +1,4 @@
-// Always-mounted, invisible habit tracker: feeds input, focus, visibility and route changes into the pure
-// HabitTracker and flushes cumulative snapshots to main every minute and whenever the window is hidden.
+// Theo dõi thói quen ẩn, gửi snapshot về main mỗi phút và khi ẩn cửa sổ
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { api } from '@/lib/api'
@@ -7,6 +6,7 @@ import { FLUSH_MS, HabitTracker } from '../shared/tracker'
 
 const INPUT_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const
 
+// Gắn bộ theo dõi thói quen và nghe các sự kiện giao diện
 export function HabitTrackerMount() {
   const location = useLocation()
   const tracker = useRef<HabitTracker | null>(null)
@@ -26,7 +26,7 @@ export function HabitTrackerMount() {
     }
     const onInput = (e: Event) => {
       const now = Date.now()
-      // Mouse moves are frequent – sample them.
+      // Di chuột rất dày nên lấy mẫu
       if (e.type === 'pointermove' && now - lastMove < 5000) return
       lastMove = now
       t.input(now)

@@ -1,6 +1,4 @@
-// Listening and Reading sections: answers stay in the renderer until submit, the timer submits automatically,
-// Listening plays each part's recording (several voices and accents) once in a mock, Reading shows text and
-// questions side by side.
+// Phần Listening/Reading: đáp án giữ ở renderer đến khi nộp, hết giờ tự nộp
 import { CheckCircle2, Clock, Pause, Play, Send } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Badge, Button, Card, ConfirmDialog, cx, Tabs } from '@/components/ui'
@@ -12,6 +10,7 @@ import { AnswerGrid, QuestionGroupView, type Answers } from './Questions'
 
 type Objective = Extract<SectionView, { skill: 'listening' | 'reading' }>
 
+// Thanh đồng hồ và nút nộp bài
 export function ExamBar({
   title,
   left,
@@ -35,6 +34,7 @@ export function ExamBar({
   )
 }
 
+// Làm bài Listening/Reading
 export function ObjectiveRunner({
   view,
   mockId,
@@ -130,6 +130,7 @@ export function ObjectiveRunner({
   )
 }
 
+// Bài đọc
 function Passage({ passage }: { passage: ReadingPassageView }) {
   return (
     <Card className="p-5 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto" data-testid="ielts-passage">
@@ -150,7 +151,7 @@ function Passage({ passage }: { passage: ReadingPassageView }) {
   )
 }
 
-/** Plays one Listening part with each speaker's voice; in a mock it can be played only once. */
+// Phát một part Listening với giọng từng người; trong mock chỉ nghe một lần
 function PartPlayer({ part, once }: { part: ListeningPartView; once: boolean }) {
   const L = useL()
   const [state, setState] = useState<'idle' | 'playing' | 'done'>('idle')

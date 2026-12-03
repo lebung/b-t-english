@@ -1,5 +1,4 @@
-// Playwright global setup: the apps' data folders of this run go under one temporary parent folder,
-// removed when the run ends (LQ_E2E_KEEP_DATA=1 keeps it for debugging).
+// Thư mục dữ liệu của lượt chạy nằm trong một thư mục tạm, xoá khi chạy xong
 import { createRunRoot, sweepStaleTempDirs } from '../helpers/tempRoot'
 
 export default function globalSetup() {

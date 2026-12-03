@@ -1,4 +1,4 @@
-// Add a word manually (with dictionary lookup, AI on demand) or edit an existing word.
+// Thêm từ thủ công (tra từ điển, AI theo yêu cầu) hoặc sửa từ có sẵn
 import { BookOpen, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Cefr } from '@shared/content'
@@ -37,6 +37,7 @@ const EMPTY: Draft = {
   cefr: '',
 }
 
+// Đổi từ đã lưu thành bản nháp để sửa
 const fromItem = (v: VocabItem): Draft => ({
   word: v.word,
   ipa: v.ipa,
@@ -50,6 +51,7 @@ const fromItem = (v: VocabItem): Draft => ({
   cefr: v.cefr ?? '',
 })
 
+// Biểu mẫu thêm hoặc sửa từ
 export function WordEditor({
   open,
   item,
@@ -82,6 +84,7 @@ export function WordEditor({
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((prev) => ({ ...prev, [k]: v }))
 
+  // Tra từ điển và điền sẵn vào biểu mẫu
   const doLookup = async (useAi: boolean) => {
     const word = d.word.trim()
     if (!word) return
@@ -109,6 +112,7 @@ export function WordEditor({
     }
   }
 
+  // Lưu từ
   const save = async () => {
     if (!d.word.trim()) return
     setSaving(true)
@@ -310,7 +314,7 @@ export function WordEditor({
   )
 }
 
-/** Tells the learner when a list field has more entries than the word bank keeps. */
+// Báo khi một danh sách có nhiều mục hơn sổ từ lưu
 function ListLimit({ text, max, commas }: { text: string; max: number; commas?: boolean }) {
   const L = useL()
   const n = splitList(text, commas).length

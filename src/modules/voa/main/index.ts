@@ -1,5 +1,4 @@
-// VOA "Let's Learn English" (public domain): lessons from the voa-lle pack, completion in lesson_attempts
-// (module 'voa', synced), XP as a listening activity, key words to the word bank.
+// VOA "Let's Learn English" (public domain): bài từ gói voa-lle, hoàn thành lưu trong lesson_attempts
 import metaJson from '@content/packs/voa-lle/pack.json'
 import lessonsJson from '@content/packs/voa-lle/lessons.json'
 import type { Cefr } from '@shared/content'
@@ -27,9 +26,11 @@ interface Lesson {
 const LESSONS = (lessonsJson as { lessons: Lesson[] }).lessons
 const SOURCE = (metaJson as { source: string }).source
 
+// Dịch vụ VOA: danh sách bài, hoàn thành, từ khóa
 export class VoaService {
   constructor(private readonly k: Kernel) {}
 
+  // Id bài đã hoàn thành
   private done(): Set<string> {
     return new Set(
       this.k.db
@@ -44,6 +45,7 @@ export class VoaService {
     return l
   }
 
+  // Danh sách bài theo level và bài kế tiếp
   overview(): VoaOverview {
     const done = this.done()
     const card = (l: Lesson): VoaLessonCard => ({
@@ -63,6 +65,7 @@ export class VoaService {
     return { levels, next: next ? { id: next.id, title: next.title } : null, credit: VOA_CREDIT, source: SOURCE }
   }
 
+  // Chi tiết một bài: transcript, từ khóa, trạng thái
   lesson(id: string): VoaLessonView {
     const l = this.lessonOrThrow(id)
     const i = LESSONS.indexOf(l)
@@ -87,6 +90,7 @@ export class VoaService {
     }
   }
 
+  // Đánh dấu đã học: XP nghe một lần
   complete(id: string, minutes: number) {
     const l = this.lessonOrThrow(id)
     if (this.done().has(id)) return { lesson: this.lesson(id), reward: null }
@@ -113,7 +117,7 @@ export class VoaService {
     return { added: this.bankWords(l), lesson: this.lesson(id) }
   }
 
-  /** Key words → word bank (no XP), each with the transcript line it appears in. */
+  // Từ khóa vào kho từ (không XP) kèm dòng transcript chứa nó
   private bankWords(l: Lesson): number {
     const res = this.k.vocab.importMany(
       l.keyWords.map((w) => {
@@ -135,8 +139,10 @@ export class VoaService {
   }
 }
 
+// Module main của VOA
 export const voaMain: ModuleMain = {
   id: 'voa',
+  // Đăng ký các kênh IPC
   register(router, kernel) {
     const svc = new VoaService(kernel)
     router.handle('voa:overview', () => svc.overview())

@@ -1,6 +1,4 @@
-// Cloud backups (B&T English Online, phase 1): the same SQLite file as a local backup, uploaded to the private
-// Supabase Storage bucket `backups/<user id>/lingua-quest-<stamp>.sqlite`. API keys live in keys.bin, never in
-// the database, so a cloud backup never contains them. The last 20 backups are kept.
+// Sao lưu đám mây: tải file SQLite lên Supabase Storage, giữ 20 bản gần nhất
 import fs from 'node:fs'
 import path from 'node:path'
 import { localDateKey } from '@core/dates'
@@ -11,6 +9,7 @@ import type { SyncEngine } from './sync'
 
 export const CLOUD_BACKUP_BUCKET = 'backups'
 export const CLOUD_BACKUP_KEEP = 20
+// Chỉ chấp nhận tên file đúng mẫu, chặn path traversal khi tải/xoá
 export const CLOUD_BACKUP_NAME = /^lingua-quest-[0-9A-Za-z_-]{1,80}\.sqlite$/
 
 export interface CloudBackupInfo {
@@ -24,26 +23,29 @@ export interface CloudBackupDeps {
   cloud: CloudClient
   data: DataService
   sync: SyncEngine
-  /** Folder for downloaded backups waiting to be validated/restored. */
   tmpDir: string
   now: () => Date
 }
 
+// Dấu thời gian an toàn cho tên file (không có ':' và 'T')
 const stamp = (d: Date) => d.toISOString().replace(/[:T]/g, '-').replace(/\..+$/, '')
 
 export class CloudBackupService {
   constructor(private readonly deps: CloudBackupDeps) {}
 
+  // Lấy id người dùng; chưa đăng nhập thì báo lỗi
   private uid(): string {
     const uid = this.deps.cloud.isSignedIn() ? this.deps.cloud.userId() : null
     if (!uid) throw new CloudError('not_signed_in', cloudMessage('not_signed_in'))
     return uid
   }
 
+  // Kiểm tra tên bản sao lưu trước khi ghép vào đường dẫn
   private checkName(name: string) {
     if (!CLOUD_BACKUP_NAME.test(name)) throw new CloudError('bad_request', 'Tên bản sao lưu không hợp lệ.')
   }
 
+  // Tải file SQLite hiện tại lên bucket rồi dọn bản cũ (lỗi dọn bị bỏ qua)
   async create(): Promise<CloudBackupInfo> {
     const uid = this.uid()
     const now = this.deps.now()
@@ -56,6 +58,7 @@ export class CloudBackupService {
     return { name, sizeBytes: bytes.byteLength, createdAt: now.toISOString() }
   }
 
+  // Liệt kê bản sao lưu hợp lệ, mới nhất trước
   async list(): Promise<CloudBackupInfo[]> {
     const uid = this.uid()
     const items = await this.deps.cloud.list(CLOUD_BACKUP_BUCKET, uid)
@@ -69,7 +72,7 @@ export class CloudBackupService {
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.name.localeCompare(a.name))
   }
 
-  /** Keeps the newest `keep` backups. */
+  // Chỉ giữ `keep` bản mới nhất, xoá phần còn lại
   async prune(keep = CLOUD_BACKUP_KEEP): Promise<number> {
     const uid = this.uid()
     const extra = (await this.list()).slice(keep)
@@ -81,6 +84,7 @@ export class CloudBackupService {
     return extra.length
   }
 
+  // Xoá một bản sao lưu rồi trả danh sách mới
   async remove(name: string): Promise<CloudBackupInfo[]> {
     this.checkName(name)
     const uid = this.uid()
@@ -88,10 +92,7 @@ export class CloudBackupService {
     return this.list()
   }
 
-  /**
-   * Downloads a backup into the temp folder and validates it (SQLite header, integrity, schema version).
-   * Returns the local file; the caller restores it with the same safety-copy + relaunch flow as a local backup.
-   */
+  // Tải về thư mục tạm và kiểm tra hợp lệ; file hỏng thì xoá ngay
   async download(name: string): Promise<{ file: string; schemaVersion: number; words: number }> {
     this.checkName(name)
     const uid = this.uid()
@@ -108,7 +109,7 @@ export class CloudBackupService {
     }
   }
 
-  /** Once a day when enabled (called from the background timer). Skips an empty database. */
+  // Mỗi ngày một lần khi bật tuỳ chọn; bỏ qua nếu CSDL còn trống
   async maybeDailyBackup(): Promise<CloudBackupInfo | null> {
     if (!this.deps.sync.settings().dailyCloudBackup || !this.deps.cloud.isSignedIn()) return null
     const today = localDateKey(this.deps.now())

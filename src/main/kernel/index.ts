@@ -1,5 +1,4 @@
-// Platform Kernel: shared services every feature module builds on. Free of Electron imports so the
-// whole kernel (and every module service) runs under Vitest with an in-memory database.
+// Kernel nền tảng: các dịch vụ chung, không phụ thuộc Electron
 import path from 'node:path'
 import type { PushEvent } from '@shared/ipc'
 import { AppDatabase } from '../db/database'
@@ -19,6 +18,7 @@ import { TelegramService } from './telegram/service'
 import { SettingsService } from './settings/settings'
 import { VocabHub } from './vocab/vocabHub'
 
+// Các đường dẫn thư mục và file dữ liệu của app
 export interface KernelPaths {
   userData: string
   dbFile: string | null
@@ -26,7 +26,7 @@ export interface KernelPaths {
   keysFile: string
   logs: string
   wasmDir?: string
-  /** JUnit / AssertJ jars used to grade programming exercises (resources/java-lib). */
+  /** Thư mục jar JUnit/AssertJ dùng chấm bài lập trình (resources/java-lib). */
   javaLibDir?: string
 }
 
@@ -36,6 +36,7 @@ export interface KernelLog {
   error(msg: string): void
 }
 
+// Tập dịch vụ kernel mà mọi module tính năng dùng chung
 export interface Kernel {
   db: AppDatabase
   content: ContentRegistry
@@ -50,38 +51,42 @@ export interface Kernel {
   log: KernelLog
   paths: KernelPaths
   now: () => Date
-  /** HTTP client for module downloads (the injected fake in tests, so they never touch the network). */
+  /** HTTP client tải module (test truyền bản giả để không chạm mạng). */
   fetch: typeof fetch
-  /** Pushes an event to the renderer (no-op in tests unless replaced). */
+  /** Đẩy sự kiện tới renderer (no-op trong test trừ khi thay). */
   push: (event: PushEvent, payload: unknown) => void
-  /** Shows a Windows notification; clicking it opens `route` (no-op in tests unless replaced). */
+  /** Hiện thông báo Windows; bấm vào thì mở `route` (no-op trong test trừ khi thay). */
   notify: (title: string, body: string, route?: string) => void
-  /** Telegram bot port: send messages, register commands and button callbacks (TelegramService). */
+  /** Cổng bot Telegram: gửi tin, đăng ký lệnh và callback nút (TelegramService). */
   telegram: TelegramPort
-  /** Optional online account (Supabase): auth session, REST/RPC/Storage helpers. */
+  /** Tài khoản online (Supabase): phiên đăng nhập, REST/RPC/Storage. */
   cloud: CloudClient
-  /** Multi-device sync through Supabase sync_rows (push outbox, pull by seq cursor). */
+  /** Đồng bộ nhiều máy qua sync_rows (đẩy outbox, kéo theo con trỏ seq). */
   sync: SyncEngine
-  /** Cloud backups in Supabase Storage (backups/<uid>/…). */
+  /** Sao lưu đám mây trong Supabase Storage (backups/<uid>/…). */
   cloudBackups: CloudBackupService
 }
 
+// Tuỳ chọn tạo kernel (test truyền bản giả cho fetch, thời gian, nội dung)
 export interface CreateKernelOptions {
   paths: KernelPaths
   cipher: Cipher
+  /** True khi chạy E2E: AI trả mock xác định, không cần khoá. */
   mockAi?: boolean
   log?: KernelLog
   now?: () => Date
   fetchImpl?: typeof fetch
   content?: ContentRegistry
-  /** Build-time default server for the online account (LQ_CLOUD_URL / LQ_CLOUD_ANON_KEY). */
+  /** Máy chủ mặc định của tài khoản online lúc build (LQ_CLOUD_URL / LQ_CLOUD_ANON_KEY). */
   cloudDefaults?: { url?: string; anonKey?: string }
-  /** Feature-module migrations, keyed by module id. */
+  /** Migration của module tính năng, khoá theo id module. */
   moduleMigrations?: Record<string, Migration[]>
 }
 
+// Log rỗng dùng khi không truyền log
 const silentLog: KernelLog = { info: () => undefined, warn: () => undefined, error: () => undefined }
 
+// Dựng kernel: mở DB, chạy migration, rồi nối các dịch vụ với nhau
 export async function createKernel(opts: CreateKernelOptions): Promise<Kernel> {
   const log = opts.log ?? silentLog
   const now = opts.now ?? (() => new Date())
@@ -90,10 +95,12 @@ export async function createKernel(opts: CreateKernelOptions): Promise<Kernel> {
     wasmDir: opts.paths.wasmDir,
     onError: (err) => log.error(`database save failed: ${String(err)}`),
   })
+  // DB hỏng thì đã khôi phục từ .bak hoặc tạo DB rỗng; ghi cảnh báo, giữ file hỏng
   if (db.recovery)
     log.warn(
       `database file was damaged (${db.recovery.reason}); ${db.recovery.kind === 'backup' ? 'restored the last good copy (.bak)' : 'started with an empty database'}; damaged file kept at ${db.recovery.corruptFile}`,
     )
+  // Migration lõi rồi migration riêng của từng module
   const mig = runMigrations(db)
   if (mig.from !== mig.to) log.info(`database migrated v${mig.from} → v${mig.to}`)
   for (const [moduleId, migrations] of Object.entries(opts.moduleMigrations ?? {})) {
@@ -101,6 +108,7 @@ export async function createKernel(opts: CreateKernelOptions): Promise<Kernel> {
     if (n) log.info(`module ${moduleId}: applied ${n} migration(s)`)
   }
 
+  // Khởi tạo các dịch vụ lõi theo thứ tự phụ thuộc
   const content = opts.content ?? new ContentRegistry()
   const learner = new LearnerService(db, now)
   const keys = new KeyStore(opts.paths.keysFile, opts.cipher)
@@ -112,8 +120,7 @@ export async function createKernel(opts: CreateKernelOptions): Promise<Kernel> {
     log: (level, msg) => log[level](msg),
     fetchImpl: opts.fetchImpl,
   })
-  // VocabHub and ProgressService reference each other (saving a word records progress; daily quests
-  // look at due cards), so they are wired through lazy getters.
+  // VocabHub và ProgressService tham chiếu nhau nên nối bằng getter lười
   let progress: ProgressService | null = null
   const vocab = new VocabHub(db, content, () => progress as ProgressService, learner, ai, now)
   progress = new ProgressService(db, learner, () => vocab.dueCount(), now)
@@ -122,9 +129,11 @@ export async function createKernel(opts: CreateKernelOptions): Promise<Kernel> {
   const data = new DataService(db, opts.paths.backups, vocab, opts.paths.wasmDir, now)
   if (content.issues.length) log.warn(`content issues: ${JSON.stringify(content.issues.slice(0, 5))}`)
 
+  // Tài khoản online, đồng bộ và sao lưu đám mây
   const cloud = new CloudClient({ keys, settings, fetchImpl: opts.fetchImpl, now, defaults: opts.cloudDefaults })
-  // Created after all migrations so the outbox triggers also cover module tables (coach_*).
+  // Gắn sau khi kernel tạo xong: kéo dữ liệu sync xong thì báo renderer làm mới
   let onPulled: (what?: 'pull' | 'join') => void = () => undefined
+  // Tạo sau mọi migration để trigger outbox cũng phủ bảng của module (coach_*)
   const sync = new SyncEngine({
     db,
     cloud,
@@ -167,8 +176,9 @@ export async function createKernel(opts: CreateKernelOptions): Promise<Kernel> {
     sync,
     cloudBackups,
   }
+  // Sau khi kéo dữ liệu đồng bộ thì đẩy data-changed cho renderer
   onPulled = (what = 'pull') => kernel.push('data-changed', { module: 'sync', what })
-  // The bot needs the finished kernel; it makes no network request until start() or a settings action.
+  // Bot cần kernel hoàn chỉnh; chưa gọi mạng tới khi start() hoặc có thao tác cài đặt
   kernel.telegram = new TelegramService(kernel, { fetchImpl: opts.fetchImpl })
   return kernel
 }

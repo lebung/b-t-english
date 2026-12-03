@@ -1,4 +1,4 @@
-// IPC contract of the ISTQB module (channels 'istqb:*'): CTFL v4.0.1 exam simulator and strict assessment.
+// Hợp đồng IPC của mode ISTQB (kênh 'istqb:*'): thi thử CTFL v4.0.1 và đánh giá nghiêm
 import { z } from 'zod'
 import { channel, clampedNumber, NoInput, type ChannelDef } from '@shared/ipc'
 import type { AttemptSummary } from './shared/analysis'
@@ -37,9 +37,10 @@ const Slug = z
   .regex(/^[a-z0-9-]+$/)
   .max(80)
 
+// Các kênh IPC của mode ISTQB
 export const istqbContract = {
   'istqb:overview': channel<IstqbOverview>()(NoInput),
-  /** Starts an exam. Keys never reach the renderer until the attempt is submitted. */
+  // Bắt đầu bài thi; đáp án không tới renderer trước khi nộp
   'istqb:start': channel<ExamView>()(
     z.object({
       mode: Mode,
@@ -87,14 +88,13 @@ export const istqbContract = {
       })
       .default({}),
   ),
-  /** Before a diagnostic: makes sure every focus LO has unseen questions, generating (and reviewing) new ones with AI
-   * aimed at the learner's recorded misconceptions when the bank has run out. */
+  // Chuẩn bị chẩn đoán: bảo đảm mỗi LO trọng tâm có câu chưa làm
   'istqb:prepareDiagnostic': channel<DiagnosticPrep>()(
     z.object({ focusLos: z.array(Lo).max(10).default([]) }).default({ focusLos: [] }),
   ),
-  /** ISTQB Glossary keywords of CTFL (official English definitions, CC BY 4.0) with Vietnamese explanations. */
+  // Từ khóa Glossary ISTQB của CTFL (định nghĩa tiếng Anh chính thức, CC BY 4.0) kèm giải thích tiếng Việt
   'istqb:glossary': channel<GlossaryView>()(NoInput),
-  /** A term drill (definition → term / term → definition). The key stays in the main process until answered. */
+  // Một bài luyện thuật ngữ; đáp án ở main tới khi người học trả lời
   'istqb:termQuiz': channel<TermQuizQuestion[]>()(
     z.object({
       count: z.number().int().min(1).max(20).default(10),
@@ -105,10 +105,10 @@ export const istqbContract = {
   'istqb:termAnswer': channel<TermAnswerResult>()(
     z.object({ qid: z.string().uuid(), optionId: z.string().regex(/^[a-f0-9-]{1,36}$/) }),
   ),
-  /** Vietnamese lessons, one per Learning Objective. */
+  // Bài học tiếng Việt, mỗi Learning Objective một bài
   'istqb:lessons': channel<LessonListItem[]>()(NoInput),
   'istqb:lesson': channel<LessonView>()(z.object({ lo: Lo })),
-  /** AI tutor grounded in the syllabus extract, lessons and Glossary (answers from the material without an AI key). */
+  // Gia sư AI dựa trên giáo trình, bài học và Glossary (không có khóa AI vẫn trả lời từ tài liệu)
   'istqb:tutorAsk': channel<TutorThreadView>()(
     z.object({
       thread: Id.optional(),
@@ -120,9 +120,9 @@ export const istqbContract = {
   ),
   'istqb:tutorThread': channel<TutorThreadView>()(z.object({ thread: Id })),
   'istqb:tutorThreads': channel<TutorThreadItem[]>()(NoInput),
-  /** Answer to the verification question of an AI explanation (stored as evidence). */
+  // Trả lời câu kiểm tra của giải thích AI (lưu làm bằng chứng)
   'istqb:checkAnswer': channel<CheckAnswerResult>()(z.object({ reportId: z.number().int().positive(), key: Key })),
-  /** Strict assessment report, stored as a new version (never overwritten). */
+  // Báo cáo đánh giá nghiêm, lưu thành phiên bản mới (không ghi đè)
   'istqb:report': channel<ReportView>()(
     z.object({
       kind: z.enum(['attempt', 'comparison', 'gaps', 'readiness']),
@@ -134,7 +134,7 @@ export const istqbContract = {
     z.object({ kind: z.enum(['attempt', 'comparison', 'gaps', 'readiness', 'explanation']).optional() }).default({}),
   ),
   'istqb:reportGet': channel<ReportView>()(z.object({ id: z.number().int().positive() })),
-  /** The question bank. While an exam is in progress every key, explanation and review is withheld (keysHidden). */
+  // Ngân hàng câu hỏi; khi đang thi mọi đáp án bị ẩn
   'istqb:bank': channel<BankQuestionView[]>()(
     z.object({ status: Status.optional(), source: z.string().max(20).optional() }).default({}),
   ),
@@ -148,7 +148,7 @@ export const istqbContract = {
     }),
   ),
   'istqb:reviewQuestion': channel<BankQuestionView>()(z.object({ id: QId, version: z.number().int().positive() })),
-  /** Imports questions from a screenshot (base64, ≤ 8 MB) or pasted text; official sample questions stay on this PC. */
+  // Nhập câu từ ảnh chụp (≤ 8 MB) hoặc văn bản dán; đề mẫu chính thức chỉ lưu trên máy
   'istqb:import': channel<ImportResult>()(
     z
       .object({

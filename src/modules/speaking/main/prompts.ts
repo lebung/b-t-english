@@ -1,12 +1,10 @@
-// AI prompts for the speaking module: session feedback, role-play turns and phoneme estimation.
+// Prompt AI cho module speaking: nhận xét phiên, lượt nhập vai, ước lượng âm vị
 import { z } from 'zod'
 import { CefrSchema, type Cefr } from '@shared/content'
 import type { SpeakingMeasured } from '@shared/types'
 import { normalizeAnswer } from '@core/text'
 import { tokenizeIpa } from '@core/phonemes'
 import { JSON_ONLY, jsonPrompt } from '../../../main/kernel/ai/prompt'
-
-// ---------- session feedback ----------
 
 const Score = z.number().min(0).max(10)
 const Note = z.string().min(1).max(400)
@@ -53,6 +51,7 @@ export interface FeedbackInput {
   cefr: Cefr
 }
 
+// Tóm số đo thành một dòng đưa vào prompt
 function measuredLine(m: SpeakingMeasured): string {
   return [
     `recording ${m.durationSec}s`,
@@ -114,6 +113,7 @@ export const speakingFeedbackPrompt = jsonPrompt<FeedbackInput, FeedbackOutput>(
 const THIRD_PERSON =
   /\b(he|she|it|my (?:mother|father|friend|teacher|sister|brother))\s+(go|do|have|like|want|work|live|play|need)\b/i
 
+// Phản hồi giả xác định cho chế độ offline/test
 export function mockFeedback(input: FeedbackInput): FeedbackOutput {
   const m = input.measured
   const pron = m.wordAccuracy !== null ? Math.round(m.wordAccuracy * 10) : 6
@@ -162,8 +162,6 @@ export function mockFeedback(input: FeedbackInput): FeedbackOutput {
       : [],
   }
 }
-
-// ---------- role-play ----------
 
 export const RoleplayOutputSchema = z.object({
   reply: z.string().min(1).max(500),
@@ -237,8 +235,6 @@ export const roleplayTurnPrompt = jsonPrompt<RoleplayInput, RoleplayOutput>({
     }
   },
 })
-
-// ---------- phoneme estimation ----------
 
 export const PhonemeEstimateSchema = z.object({
   heardIpa: z.string().min(1).max(120),

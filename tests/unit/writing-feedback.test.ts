@@ -26,7 +26,7 @@ describe('writing feedback helpers', () => {
     ])
     expect(markErrors('Nothing wrong.', [])).toEqual([{ text: 'Nothing wrong.', errorIndex: null }])
     expect(markErrors('I don’t like it', [{ original: "don't" }])[1]).toEqual({ text: 'don’t', errorIndex: 0 })
-    // Whole words only: a one-letter error never matches inside another word.
+    // Chỉ khớp nguyên từ: lỗi một chữ không khớp bên trong từ khác
     expect(markErrors('This is it, i think', [{ original: 'i' }])).toEqual([
       { text: 'This is it, ', errorIndex: null },
       { text: 'i', errorIndex: 0 },
@@ -45,7 +45,7 @@ describe('writing feedback helpers', () => {
       remaining: [1],
     })
     expect(checkFixes(errors, 'Completely rewritten text.')).toEqual({ fixed: [0, 1, 2], remaining: [] })
-    // Capitalisation-only corrections are checked case-sensitively.
+    // Chỉnh chữ hoa chỉ kiểm tra phân biệt hoa thường
     const caps = [{ original: 'i', correction: 'I' }]
     expect(checkFixes(caps, 'Today i think I can.')).toEqual({ fixed: [], remaining: [0] })
     expect(checkFixes(caps, 'Today I think I can.')).toEqual({ fixed: [0], remaining: [] })

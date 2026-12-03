@@ -3,6 +3,7 @@ import { clip, windowHistory, type HistoryMessage } from '../../src/modules/tuto
 import { cleanCorrections, cleanNewWords } from '../../src/modules/tutor/main/service'
 import { mockCorrections } from '../../src/modules/tutor/main/prompts'
 
+// Hội thoại n tin xen kẽ người học và gia sư
 const chat = (n: number): HistoryMessage[] =>
   Array.from({ length: n }, (_, i) => ({
     id: i + 1,
@@ -30,11 +31,11 @@ describe('tutor history window', () => {
   })
 
   it('drops a leading assistant turn when the window starts on one', () => {
-    // chat(30): the last 12 start on message 19 (a learner turn) → kept whole.
+    // chat(30): 12 tin cuối bắt đầu ở tin 19 (lượt người học) nên giữ nguyên
     const even = windowHistory(chat(30), { window: 12 })
     expect(even.recent).toHaveLength(12)
     expect(even.recent[0]?.content).toBe('message 19')
-    // chat(31): the last 12 start on message 20 (a tutor turn) → that one moves to the summary.
+    // chat(31): 12 tin cuối bắt đầu ở tin 20 (lượt gia sư) nên tin đó chuyển vào bản tóm tắt
     const odd = windowHistory(chat(31), { window: 12 })
     expect(odd.recent).toHaveLength(11)
     expect(odd.summary).toContain('Tutor: message 20')

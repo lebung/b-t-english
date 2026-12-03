@@ -1,5 +1,4 @@
-// Server notification scheduler: due items in the learner's time zone, notification_log de-duplication (also for
-// overlapping runs), evening reminder skipped after studying, reports from synced rows, catch-up and HTTP auth.
+// Bộ lập lịch thông báo server: đến hạn theo múi giờ, khử trùng notification_log, bù khi lỡ, xác thực HTTP
 import { describe, expect, it } from 'vitest'
 import { handleScheduler, readEnv } from '../../supabase/functions/_shared/handlers'
 import { AiQuota } from '../../supabase/functions/_shared/quota'
@@ -22,6 +21,7 @@ import {
   USER,
 } from '../helpers/fakeEdge'
 
+// Dựng bộ lập lịch với PostgREST, Telegram và AI giả
 function setup(opts: { ai?: boolean; schedules?: unknown; linked?: boolean } = {}) {
   const sb = new FakePostgrest()
   const tg = new FakeTelegramApi()
@@ -48,7 +48,7 @@ function setup(opts: { ai?: boolean; schedules?: unknown; linked?: boolean } = {
 describe('server scheduler', () => {
   it('sends the morning brief at 07:00 local once and records it in notification_log', async () => {
     const { sb, tg, run } = setup()
-    expect((await run('2026-11-04T23:58:00.000Z')).runs).toEqual([]) // 06:58 in Vietnam
+    expect((await run('2026-11-04T23:58:00.000Z')).runs).toEqual([])
     const res = await run('2026-11-05T00:01:00.000Z')
     expect(res.runs).toEqual([
       expect.objectContaining({ kind: 'morningBrief', key: '2026-11-05', result: 'sent', catchUp: false }),
@@ -88,7 +88,7 @@ describe('server scheduler', () => {
         activity('2026-11-05T12:00:00.000Z', '2026-11-05', 'vocabulary', 'review_done', 1),
       ),
     ])
-    const res = await run('2026-11-05T13:02:00.000Z') // 20:02
+    const res = await run('2026-11-05T13:02:00.000Z')
     expect(res.runs).toEqual([expect.objectContaining({ kind: 'eveningReminder', result: 'skipped' })])
     expect(tg.calls).toHaveLength(0)
     expect(sb.rows('notification_log').map((r) => r.kind)).toContain('eveningReminder')
@@ -114,7 +114,7 @@ describe('server scheduler', () => {
       { user_id: USER, kind: 'morningBrief', period_key: '2026-11-04', sent_at: '2026-11-04T00:01:00.000Z' },
       { user_id: USER, kind: 'eveningReminder', period_key: '2026-11-04', sent_at: '2026-11-04T13:01:00.000Z' },
     ])
-    const res = await run('2026-11-04T14:31:00.000Z') // Wednesday 21:31
+    const res = await run('2026-11-04T14:31:00.000Z')
     expect(res.runs.map((r) => `${r.kind}:${r.result}`)).toEqual(['dailyReport:sent'])
     const text = String(tg.sent()[0]?.body.text)
     expect(text).toContain('📊 Ngày 04/11/2026</b> · offline')
@@ -126,7 +126,7 @@ describe('server scheduler', () => {
 
   it('catches up the weekly and monthly reports on Monday (missed on Sunday / the 1st)', async () => {
     const { tg, run } = setup()
-    const res = await run('2026-11-02T03:00:00.000Z') // Monday 10:00
+    const res = await run('2026-11-02T03:00:00.000Z')
     const map = Object.fromEntries(res.runs.map((r) => [r.kind, r]))
     expect(map.weeklyReport).toMatchObject({ key: '2026-W44', catchUp: true, result: 'sent' })
     expect(map.monthlyReport).toMatchObject({ key: '2026-10', catchUp: true, result: 'sent' })
@@ -145,7 +145,7 @@ describe('server scheduler', () => {
   it('uses the learner time zone from profiles (fallback: the zone pushed by the desktop)', async () => {
     const { sb, tg, run } = setup({ schedules: { schedules: {}, timezone: 'America/New_York' } })
     sb.tables.set('profiles', [])
-    await run('2026-11-05T12:01:00.000Z') // 07:01 in New York
+    await run('2026-11-05T12:01:00.000Z')
     expect(String(tg.sent()[0]?.body.text)).toContain('Chào buổi sáng')
     expect(sb.rows('notification_log')[0]).toMatchObject({ period_key: '2026-11-05' })
   })

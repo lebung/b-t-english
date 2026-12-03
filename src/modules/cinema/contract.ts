@@ -1,12 +1,9 @@
-// IPC contract for the cinema module (channel names start with 'cinema:'), plus the plain types and the pure
-// story-navigation logic shared by main and renderer. They live in this file because the tsconfig projects
-// only include `src/modules/*/contract.ts` from the module root.
+// Hợp đồng IPC của cinema (kênh "cinema:*"), kiểu thuần và logic điều hướng truyện dùng chung
 import { z } from 'zod'
 import { CefrSchema, StoryGenreSchema, type CinemaStory, type Scene } from '@shared/content'
 import { channel, NoInput, type ChannelDef } from '@shared/ipc'
 import type { ProviderId, Reward, StoryProgress, StorySummaryView } from '@shared/types'
 
-// ---------- types ----------
 export type { StoryProgress, StorySummaryView }
 
 export type EndingType = 'good' | 'neutral' | 'bad'
@@ -24,9 +21,7 @@ export interface StoryDetail {
 
 export interface AdvanceResult {
   progress: StoryProgress
-  /** Reward for the scene just played (cinema_scene). */
   sceneReward: Reward
-  /** Reward for finishing the story (story_completed), when the scene was an ending. */
   storyReward: Reward | null
   quiz: { correct: number; total: number }
   choice: { quality: 'great' | 'ok' | 'awkward'; feedbackVi: string } | null
@@ -38,25 +33,19 @@ export interface GeneratedStoryResult {
   provider: ProviderId
 }
 
-// ---------- story navigation ----------
-// Pure player reducer (line → quiz → choice → next scene → ending) and graph analysis (reachability, cycles,
-// dead ends). Shared by main (validation) and renderer (player).
-
 export type PlayerPhase = 'lines' | 'quiz' | 'choice' | 'feedback' | 'ending'
 
-/** A scene the player has just left; the renderer syncs it to main with `cinema:advance`. */
+// Cảnh vừa rời; renderer đồng bộ lên main bằng `cinema:advance`
 export interface SceneExit {
   seq: number
   sceneId: string
   optionIndex: number | null
-  /** One entry per quiz question of the scene (-1 = not answered). */
   quizAnswers: number[]
   ending: boolean
 }
 
 export interface PlayerState {
   sceneId: string
-  /** Index of the last revealed line of the current scene. */
   lineIndex: number
   phase: PlayerPhase
   path: string[]
@@ -79,7 +68,7 @@ export function sceneById(story: CinemaStory, id: string): Scene | undefined {
 const emptyAnswers = (scene: Scene | undefined): (number | null)[] =>
   Array.from({ length: scene?.quiz?.length ?? 0 }, () => null)
 
-/** Initial player state at a scene (start of story, resume point, or a completed story's ending). */
+// Trạng thái ban đầu của trình phát tại một cảnh
 export function initPlayer(story: CinemaStory, sceneId?: string, path?: string[], completed = false): PlayerState {
   const id = sceneId && sceneById(story, sceneId) ? sceneId : story.startSceneId
   const scene = sceneById(story, id)
@@ -96,6 +85,7 @@ export function initPlayer(story: CinemaStory, sceneId?: string, path?: string[]
   }
 }
 
+// Cảnh vừa rời khi chuyển tiếp
 function exitOf(state: PlayerState, ending: boolean, optionIndex: number | null): SceneExit {
   return {
     seq: (state.lastExit?.seq ?? 0) + 1,
@@ -106,6 +96,7 @@ function exitOf(state: PlayerState, ending: boolean, optionIndex: number | null)
   }
 }
 
+// Vào một cảnh: reset dòng thoại, quiz, lựa chọn
 function enter(story: CinemaStory, state: PlayerState, nextId: string, exit: SceneExit): PlayerState {
   const next = sceneById(story, nextId)
   if (!next) return state
@@ -120,7 +111,7 @@ function enter(story: CinemaStory, state: PlayerState, nextId: string, exit: Sce
   }
 }
 
-/** After lines (and quiz): open the choice, finish on an ending, or continue to the linear next scene. */
+// Sau lời thoại (và quiz): mở lựa chọn, kết thúc, hoặc sang cảnh kế
 function decide(story: CinemaStory, state: PlayerState, scene: Scene): PlayerState {
   if (scene.choice) return { ...state, phase: 'choice' }
   if (scene.ending) return { ...state, phase: 'ending', lastExit: exitOf(state, true, null) }
@@ -128,6 +119,7 @@ function decide(story: CinemaStory, state: PlayerState, scene: Scene): PlayerSta
   return state
 }
 
+// Reducer của trình phát: dòng → quiz → lựa chọn → cảnh kế → kết thúc
 export function playerReducer(story: CinemaStory, state: PlayerState, action: PlayerAction): PlayerState {
   const scene = sceneById(story, state.sceneId)
   if (action.type === 'reset') return initPlayer(story, action.sceneId, action.path, action.completed)
@@ -166,7 +158,7 @@ export function playerReducer(story: CinemaStory, state: PlayerState, action: Pl
   }
 }
 
-/** Target of leaving `scene` (with the chosen option when it has a choice); null for endings. */
+// Cảnh đích khi rời `scene`; null nếu là cảnh kết
 export function exitTarget(scene: Scene, optionIndex?: number | null): string | null {
   if (scene.choice) return scene.choice.options[optionIndex ?? -1]?.nextSceneId ?? null
   return scene.nextSceneId ?? null
@@ -174,16 +166,14 @@ export function exitTarget(scene: Scene, optionIndex?: number | null): string | 
 
 export interface StoryAnalysis {
   unreachable: string[]
-  /** Scenes that cannot continue (no valid exit and no ending). */
   deadEnds: string[]
-  /** True when some path loops forever (a reachable cycle). */
   cyclic: boolean
   endings: string[]
-  /** Number of distinct start→ending paths (capped at 10 000). */
   pathCount: number
   longestPath: number
 }
 
+// Phân tích đồ thị truyện: tới được, vòng lặp, ngõ cụt, số đường đi
 export function analyzeStory(story: CinemaStory): StoryAnalysis {
   const byId = new Map(story.scenes.map((s) => [s.id, s]))
   const successors = (s: Scene): string[] =>
@@ -233,7 +223,7 @@ export function analyzeStory(story: CinemaStory): StoryAnalysis {
   }
 }
 
-/** Human-readable structural problems (used by the AI story check and tests); empty when the story is playable. */
+// Các lỗi cấu trúc truyện; rỗng khi chơi được
 export function storyProblems(story: CinemaStory): string[] {
   const a = analyzeStory(story)
   const out: string[] = []
@@ -244,7 +234,6 @@ export function storyProblems(story: CinemaStory): string[] {
   return out
 }
 
-// ---------- channels ----------
 const StoryId = z
   .string()
   .regex(/^[a-z0-9-]+$/)
@@ -254,9 +243,7 @@ const SceneId = z.string().min(1).max(80)
 export const cinemaContract = {
   'cinema:list': channel<CinemaLibrary>()(NoInput),
   'cinema:story': channel<StoryDetail>()(z.object({ id: StoryId })),
-  /** Creates progress (or resumes it); `restart` starts the story again from the first scene. */
   'cinema:start': channel<StoryProgress>()(z.object({ id: StoryId, restart: z.boolean().optional() })),
-  /** Leaves the current scene: grades its quiz, applies the choice and moves on (or finishes on an ending). */
   'cinema:advance': channel<AdvanceResult>()(
     z.object({
       id: StoryId,

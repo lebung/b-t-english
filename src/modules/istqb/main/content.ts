@@ -1,12 +1,11 @@
-// Bundled content of the ISTQB module: the syllabus extract (LOs, blueprint, exam rules), the original practice
-// question bank, practice questions adapted from MIT-licensed open projects (with their origin), and the Vietnamese
-// study lessons per Learning Objective. Bundled questions are practice questions, never official ISTQB questions.
+// Nội dung đóng gói: giáo trình trích, ngân hàng câu luyện gốc, câu chuyển thể từ dự án MIT và bài học
 import bankJson from '../content/bank.json'
 import syllabusJson from '../content/ctfl-syllabus.json'
 import lessonsJson from '../content/lessons.json'
 import openBankJson from '../content/open-bank.json'
 import type { KLevel, LessonEntry, Misconception, Question, QuestionOption, Syllabus } from '../shared/types'
 
+// Giáo trình CTFL trích: LO, blueprint, quy tắc thi
 export const SYLLABUS = syllabusJson as unknown as Syllabus
 export const LO_BY_ID = new Map(SYLLABUS.los.map((l) => [l.id, l]))
 export const CHAPTER_TITLE = new Map(SYLLABUS.chapters.map((c) => [c.n, c.title]))
@@ -26,9 +25,9 @@ export interface BundledQuestion {
   optionsVi: Record<string, string>
   misconceptions: Record<string, Misconception>
   exampleVi: string
-  /** Version of this question; bump when the text or key changes (attempts keep their own snapshot). */
+  // Phiên bản câu hỏi; tăng khi đổi đề hoặc đáp án (bài đã làm giữ bản chụp riêng)
   version?: number
-  /** Third-party origin with licence, for adapted open material. */
+  // Nguồn bên thứ ba kèm giấy phép, cho tài liệu mở được chuyển thể
   origin?: { label: string; licence: string; url: string }
 }
 
@@ -39,6 +38,7 @@ interface BankFile {
 
 export const PRACTICE_LABEL = 'Câu luyện tập B&T – không phải câu hỏi chính thức của ISTQB'
 
+// Chuyển câu đóng gói thành phiên bản câu hỏi đã duyệt
 export function bundledQuestion(b: BundledQuestion, syllabusVersion: string): Question {
   const lo = LO_BY_ID.get(b.lo)
   return {
@@ -73,13 +73,15 @@ export function bundledQuestion(b: BundledQuestion, syllabusVersion: string): Qu
 }
 
 const BANK = bankJson as unknown as BankFile
-/** Adapted from MIT-licensed open projects (see THIRD_PARTY_NOTICES.md); each question carries its origin. */
+// Chuyển thể từ dự án mở MIT (xem THIRD_PARTY_NOTICES.md); mỗi câu ghi nguồn
 const OPEN_BANK = openBankJson as unknown as BankFile
+// Câu luyện chuyển thể từ dự án mở MIT
 export const BUNDLED: Question[] = [
   ...BANK.questions.map((q) => bundledQuestion(q, BANK.syllabusVersion)),
   ...OPEN_BANK.questions.map((q) => bundledQuestion(q, OPEN_BANK.syllabusVersion)),
 ]
 
+// Bài học tiếng Việt theo Learning Objective
 export const LESSONS = lessonsJson as unknown as Record<string, LessonEntry>
 export const LESSON_ORIGIN: Record<LessonEntry['origin'], string> = {
   ayazhamiya:

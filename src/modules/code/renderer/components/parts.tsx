@@ -1,5 +1,4 @@
-// Small building blocks of the Code module: lesson text, the console (output, errors explained in Vietnamese,
-// input box), the Java runtime card and the feedback banner.
+// Thành phần nhỏ của mode Code: văn bản bài học, console, thẻ runtime Java, banner phản hồi
 import { CheckCircle2, Coffee, Download, Loader2, RefreshCw, Sparkles, TerminalSquare, XCircle } from 'lucide-react'
 import { Fragment, type ReactNode } from 'react'
 import { Button, Card, ProgressBar, cx } from '@/components/ui'
@@ -7,7 +6,7 @@ import { useL } from '@/i18n'
 import { describeRun, explainCompileError, explainRuntimeError } from '../../shared/explain'
 import type { JavaRuntimeStatus, RunResult } from '../../shared/types'
 
-// ---------- text ----------
+// Tô đậm và mã trong một dòng
 function inline(text: string): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>
@@ -21,7 +20,7 @@ function inline(text: string): ReactNode[] {
   })
 }
 
-/** Paragraphs (blank line), `- ` bullets, **bold** and `code`. */
+// Đoạn văn (dòng trống), gạch đầu dòng, **đậm** và `mã`
 export function RichText({ text, className }: { text: string; className?: string }) {
   const blocks = text.trim().split(/\n\s*\n/)
   return (
@@ -51,8 +50,7 @@ export function RichText({ text, className }: { text: string; className?: string
   )
 }
 
-// ---------- console ----------
-/** Output of a run, with compile/runtime errors translated into plain Vietnamese under the original text. */
+// Kết quả chạy; lỗi biên dịch/chạy được giải thích bằng tiếng Việt dưới bản gốc
 export function ConsoleView({ result, running }: { result: RunResult | null; running: boolean }) {
   const L = useL()
   if (running)
@@ -126,14 +124,14 @@ export function ConsoleView({ result, running }: { result: RunResult | null; run
   )
 }
 
+// Tóm tắt vấn đề của lần chạy để gửi cho AI
 export function problemText(r: RunResult): string {
   return describeRun(r)
 }
 
-// ---------- runtime ----------
 const mb = (b: number | null) => (b ? `${Math.round(b / 1048576)} MB` : '')
 
-/** Java runtime status with the one-time install button. `compact` for inside a lesson. */
+// Trạng thái runtime Java kèm nút cài một lần
 export function RuntimeCard({
   status,
   onInstall,
@@ -224,9 +222,9 @@ export function RuntimeCard({
   )
 }
 
-// ---------- feedback ----------
 const PRAISE = ['Chuẩn luôn!', 'Tuyệt vời!', 'Đúng rồi!', 'Quá đỉnh!', 'Chính xác!', 'Làm tốt lắm!']
 
+// Banner phản hồi đúng/sai kèm chuỗi đúng liên tiếp
 export function Feedback({ ok, streak, children }: { ok: boolean; streak?: number; children?: ReactNode }) {
   const L = useL()
   return (

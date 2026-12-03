@@ -1,4 +1,4 @@
-// Speaking Studio home: practice types, prompt library, Cadence scenarios and the pronunciation path entry.
+// Trang chủ Speaking Studio: các dạng luyện, thư viện đề, kịch bản, lộ trình phát âm
 import { motion } from 'framer-motion'
 import { ArrowRight, AudioLines, Clock, History, Mic, Settings2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -23,6 +23,7 @@ import { KIND_META, formatClock, useAiReady } from '../lib/shared'
 
 type Filter = 'all' | 'shadowing' | 'repeat' | 'roleplay' | 'real-world' | 'challenge' | 'ielts' | 'scenario'
 
+// Có ?prompt thì mở đề đó, không thì trang chủ
 export default function HomePage() {
   const [params] = useSearchParams()
   const promptId = params.get('prompt')
@@ -31,6 +32,7 @@ export default function HomePage() {
   return <Home />
 }
 
+// Trang chủ với các dạng luyện và thư viện đề
 function Home() {
   const L = useL()
   const tx = useTx()
@@ -154,6 +156,7 @@ function Home() {
   )
 }
 
+// Thẻ một đề trong thư viện
 function PromptCard({ p, index, onOpen }: { p: SpeakingPromptView; index: number; onOpen: () => void }) {
   const L = useL()
   const tx = useTx()

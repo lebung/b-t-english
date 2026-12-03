@@ -1,4 +1,4 @@
-// Writing history: every submission with its scores and a trend chart of AI scores over time.
+// Lịch sử viết: mọi bài nộp với điểm và biểu đồ xu hướng điểm AI
 import { ArrowLeft, FileText, GraduationCap, PenLine, Sigma, Trash2, TrendingUp } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -23,6 +23,7 @@ import { useApp } from '@/lib/store'
 import type { WritingHistoryItem } from '../../contract'
 import { ScoreTrend, taskMeta } from '../components/shared'
 
+// Trang lịch sử bài viết
 export default function HistoryPage() {
   const L = useL()
   const tx = useTx()
@@ -34,6 +35,7 @@ export default function HistoryPage() {
   const items = useMemo(() => q.data ?? [], [q.data])
 
   const scored = useMemo(() => [...items].reverse().filter((h) => h.score !== null), [items])
+  // Tổng hợp thống kê điểm của các bài đã chấm
   const stats = useMemo(() => {
     const scores = scored.map((h) => h.score as number)
     const bands = items.map((h) => h.ieltsBand).filter((b): b is number => b !== null)
@@ -45,6 +47,7 @@ export default function HistoryPage() {
     }
   }, [items, scored])
 
+  // Xóa bài nộp sau khi xác nhận
   const remove = async (h: WritingHistoryItem) => {
     setToDelete(null)
     try {

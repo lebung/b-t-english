@@ -1,4 +1,4 @@
-// AI prompts for the Writing Workshop. Every prompt has a deterministic mock (used in tests and E2E runs).
+// Prompt AI cho Writing Workshop; mỗi prompt có mock xác định (dùng trong test và E2E)
 import { z } from 'zod'
 import { CefrSchema, type Cefr } from '@shared/content'
 import type { WritingFeedback } from '@shared/types'
@@ -17,6 +17,7 @@ const ERROR_CATEGORIES = [
 type ErrorCategory = (typeof ERROR_CATEGORIES)[number]
 
 const Score = z.number().min(0).max(10)
+// Chuẩn hóa nhóm lỗi, lạ thì về nhóm mặc định
 const Category = z.string().transform((c): ErrorCategory => {
   const v = c.trim().toLowerCase()
   return (ERROR_CATEGORIES as readonly string[]).includes(v)
@@ -54,7 +55,7 @@ const FeedbackSchema = z.object({
         correction: z.string(),
         category: Category,
         explanationVi: z.string().min(1),
-        /** Short, reusable name of the rule (e.g. "subject-verb agreement") – used for mistake memory. */
+        /** Tên ngắn của quy tắc, dùng cho bộ nhớ lỗi */
         rule: z.string().default(''),
       }),
     )
@@ -82,7 +83,7 @@ export interface FeedbackInput {
   maxWords: number | null
 }
 
-/** Drops the internal `rule` field so the stored object matches WritingFeedback exactly. */
+// Bỏ trường `rule` nội bộ để object lưu khớp WritingFeedback
 export function toWritingFeedback(out: FeedbackOutput): WritingFeedback {
   return {
     ...out,
@@ -95,6 +96,7 @@ export function toWritingFeedback(out: FeedbackOutput): WritingFeedback {
   }
 }
 
+// Kiểm tra lỗi AI trả về có thật sự nằm trong bài; trả thông báo nếu sai
 export function checkFeedback(input: FeedbackInput, out: FeedbackOutput): string | null {
   if (!out.errors.length) return null
   const text = input.text.replace(/[’‘]/g, "'").toLowerCase()
@@ -208,7 +210,6 @@ export const writingFeedbackPrompt = jsonPrompt<FeedbackInput, FeedbackOutput>({
   },
 })
 
-// ---------- second round: self-correction recheck ----------
 const RecheckSchema = z.object({
   comment: z.string().min(1),
   score: z.number().min(0).max(10),

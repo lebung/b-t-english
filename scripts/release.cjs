@@ -1,15 +1,4 @@
-// Builds the Windows installers and publishes them as a GitHub release that installed copies update from.
-//
-//   npm run release
-//
-// Needs a GitHub token with write access to the releases repo in the GH_TOKEN environment variable (see
-// docs/RELEASING.md). The token is only read from the environment and never printed.
-// The release notes shown in the app come from this version's section of CHANGELOG.md.
-//
-// electron-builder only builds here (--publish never) and this script uploads. electron-builder's own GitHub
-// publisher creates the release once per target in parallel; with releaseType "release" the second create fails
-// (422) and leaves a published release without latest.yml, which installed copies need to see the update. So this
-// script creates a draft, uploads every file, and publishes the draft only once everything is there.
+// Dựng bộ cài Windows và đăng thành bản phát hành GitHub (npm run release); cần GH_TOKEN, xem docs/RELEASING.md
 'use strict'
 const { spawnSync } = require('node:child_process')
 const crypto = require('node:crypto')
@@ -17,6 +6,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const root = path.join(__dirname, '..')
+// In lỗi rồi dừng script
 const fail = (msg) => {
   console.error(`\n✗ ${msg}\n`)
   process.exit(1)
@@ -32,13 +22,13 @@ if (!process.env.GH_TOKEN) {
 const { version } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 const tag = `v${version}`
 
-// owner/repo come from the publish block of electron-builder.yml, the same place app-update.yml is built from.
+// owner/repo lấy từ khối publish của electron-builder.yml, cùng nơi dựng app-update.yml
 const builderYml = fs.readFileSync(path.join(root, 'electron-builder.yml'), 'utf8')
 const owner = /^\s+owner:\s*(\S+)/m.exec(builderYml)?.[1]
 const repo = /^\s+repo:\s*(\S+)/m.exec(builderYml)?.[1]
 if (!owner || !repo) fail('electron-builder.yml thiếu publish.owner / publish.repo.')
 
-// Release notes = the "## [version]" section of CHANGELOG.md, without the checksum table.
+// Ghi chú phát hành = mục "## [version]" của CHANGELOG.md, bỏ bảng checksum
 const changelog = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8')
 const start = changelog.indexOf(`## [${version}]`)
 if (start < 0) fail(`CHANGELOG.md chưa có mục "## [${version}]". Viết ghi chú cho bản này trước khi phát hành.`)
@@ -56,9 +46,10 @@ const dirty = spawnSync('git', ['status', '--porcelain'], { cwd: root, encoding:
 if (dirty) console.warn('! Có thay đổi chưa commit – bản phát hành sẽ gồm cả các thay đổi này.\n')
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+// Gộp thông báo lỗi và mã nguyên nhân thành một chuỗi
 const describe = (err) => [err?.message, err?.cause?.code, err?.cause?.message].filter(Boolean).join(' – ')
 
-/** fetch with retries on network errors (not on HTTP errors). `beforeRetry` can clean up a half-done upload. */
+// fetch có thử lại khi lỗi mạng (không thử lại với lỗi HTTP); `beforeRetry` dọn lần tải dở
 async function fetchRetry(url, init, beforeRetry) {
   for (let attempt = 1; ; attempt++) {
     try {
@@ -72,7 +63,7 @@ async function fetchRetry(url, init, beforeRetry) {
   }
 }
 
-/** GitHub REST call. GET 404 → null; any other failure stops the script with a readable message. */
+// Gọi REST GitHub: GET 404 trả null, lỗi khác dừng script kèm thông báo dễ đọc
 async function gh(method, url, body, headers = {}, beforeRetry) {
   const raw = Buffer.isBuffer(body)
   const full = url.startsWith('https://') ? url : `https://api.github.com${url}`
@@ -110,7 +101,7 @@ async function gh(method, url, body, headers = {}, beforeRetry) {
   return data
 }
 
-/** Checks that the token can write the releases repo before spending minutes on a build. */
+// Kiểm tra token ghi được repo phát hành trước khi mất vài phút dựng
 async function preflight() {
   const info = await gh('GET', `/repos/${owner}/${repo}`)
   if (!info) fail(`Không thấy repo ${owner}/${repo} (hoặc token không được cấp quyền vào repo này).`)
@@ -124,6 +115,7 @@ async function preflight() {
   return info.default_branch || 'main'
 }
 
+// Tải mọi file phát hành lên bản nháp
 async function upload(branch) {
   const files = [
     `BT-English-Setup-${version}.exe`,
@@ -135,7 +127,7 @@ async function upload(branch) {
   const latest = fs.readFileSync(path.join(root, 'release', 'latest.yml'), 'utf8')
   if (!latest.includes(`version: ${version}`)) fail(`release/latest.yml không phải của bản ${version}.`)
 
-  // Reuse a draft left by an interrupted run (drafts do not show up in the tag lookup).
+  // Dùng lại bản nháp do lần chạy dở để lại (bản nháp không hiện khi tra theo tag)
   const recent = (await gh('GET', `/repos/${owner}/${repo}/releases?per_page=30`)) ?? []
   let release = recent.find((r) => r.draft && r.tag_name === tag)
   if (!release) {
@@ -149,7 +141,7 @@ async function upload(branch) {
   }
 
   const uploadUrl = release.upload_url.replace(/\{.*\}$/, '')
-  // Removes an asset of this name (left by an earlier run or a dropped upload) so the upload does not clash.
+  // Xoá asset trùng tên (do lần trước hoặc lần tải dở) để lần tải lên không xung đột
   const removeAsset = async (name) => {
     const assets = (await gh('GET', `/repos/${owner}/${repo}/releases/${release.id}/assets?per_page=100`)) ?? []
     const old = assets.find((a) => a.name === name)
@@ -178,12 +170,14 @@ async function upload(branch) {
   return done.html_url
 }
 
+// Chạy lệnh npx, lỗi thì dừng script
 const run = (args) => {
   console.log(`\n> npx ${args.join(' ')}`)
   const res = spawnSync('npx', args, { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' })
   if (res.status !== 0) fail(`Lệnh "npx ${args.join(' ')}" lỗi (mã ${res.status}).`)
 }
 
+// Luồng chính: kiểm tra token, dựng, tải lên, rồi đăng bản nháp
 async function main() {
   const branch = await preflight()
   if (process.argv.includes('--skip-build')) {

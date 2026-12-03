@@ -1,5 +1,4 @@
-// Integrity of the ISTQB Glossary snapshot (official English definitions, CC BY 4.0, with B&T's Vietnamese notes), the
-// Vietnamese lessons (one per Learning Objective) and the open-source practice questions (MIT, attributed).
+// Toàn vẹn thuật ngữ ISTQB, bài học tiếng Việt (mỗi LO một bài) và câu hỏi luyện mã nguồn mở
 import { describe, expect, it } from 'vitest'
 import { BUNDLED, LESSON_ORIGIN, LESSONS, SYLLABUS } from '../../src/modules/istqb/main/content'
 import { GLOSSARY, maskTerm, TERM_BY_SLUG, termConfidence } from '../../src/modules/istqb/main/glossary'
@@ -24,7 +23,6 @@ describe('ISTQB Glossary snapshot', () => {
         expect(c.noteVi.length).toBeGreaterThan(10)
       }
     }
-    // every syllabus keyword with a glossary entry is present
     const names = new Set(GLOSSARY.terms.map((t) => t.name.toLowerCase()))
     expect([...keywords].filter((k) => names.has(k)).length).toBeGreaterThanOrEqual(GLOSSARY.terms.length * 0.9)
   })

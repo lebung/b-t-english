@@ -59,7 +59,7 @@ describe('code – the bundled Exercism Java track', () => {
       for (const p of e.prerequisites) expect(taught.has(p), `${e.slug} needs ${p}`).toBe(true)
       for (const t of e.files.tests) expect(t.content).not.toMatch(/@Disabled/)
     }
-    // the first exercise needs nothing, and every exercise sits above what it needs
+    // Bài đầu không cần gì, và mọi bài đứng trên những gì nó cần
     const d = depths(TRACK)
     expect(d.get(TRACK.exercises[0]!.slug)).toBe(0)
     for (const e of TRACK.exercises)
@@ -88,7 +88,7 @@ describe('code – the bundled Exercism Java track', () => {
   })
 })
 
-/** Any Vietnamese letter with a diacritic. */
+// Mọi chữ tiếng Việt có dấu
 const VIET = /[ăâđêôơưĂÂĐÊÔƠƯẠ-ỹ]/
 
 describe('code – practice exercises', () => {
@@ -113,7 +113,7 @@ describe('code – practice exercises', () => {
 
   it('every practice exercise is translated into Vietnamese with its code untouched', () => {
     const fences = (s: string) => (s.match(/^\s*(```|~~~~)/gm) ?? []).length
-    // code blocks with their comments (which may be translated) removed
+    // Khối code bỏ phần chú thích (có thể đã dịch)
     const blocks = (s: string) =>
       [...s.matchAll(/```[\s\S]*?```/g)].map((m) => m[0].replace(/(\/\/|\s#\s).*$/gm, '').replace(/\s+/g, ' '))
     for (const p of PRACTICE) {
@@ -124,7 +124,7 @@ describe('code – practice exercises', () => {
       expect(vi.blurb, p.slug).toMatch(VIET)
       expect(vi.instructions, p.slug).toMatch(VIET)
       expect(fences(vi.instructions), p.slug).toBe(fences(p.instructions))
-      // code samples stay as they are (only their comments may be translated)
+      // Mẫu code giữ nguyên (chỉ chú thích được dịch)
       const viBlocks = new Set(blocks(vi.instructions))
       for (const b of blocks(p.instructions)) expect(viBlocks.has(b), `${p.slug}: ${b.slice(0, 60)}`).toBe(true)
     }
@@ -160,8 +160,8 @@ describe('code – concept graph and placement', () => {
   it('settles concepts in groups and asks the most informative question first', () => {
     let s: PlacementState = { known: [], unknown: [] }
     const probeable = ['basics', 'strings', 'loops', 'classes']
-    expect(nextProbe(g, s, probeable)).toBe('strings') // splits the graph best
-    s = settle(g, s, 'loops', true) // knowing loops ⇒ arrays (same exercise), strings and basics
+    expect(nextProbe(g, s, probeable)).toBe('strings')
+    s = settle(g, s, 'loops', true)
     expect(s.known.sort()).toEqual(['arrays', 'basics', 'loops', 'strings'])
     s = settle(g, s, 'classes', false)
     expect(s.unknown).toEqual(['classes'])
@@ -181,9 +181,8 @@ describe('code – concept graph and placement', () => {
       return { n, s }
     }
     const firstN = (k: number) => (c: string) => TRACK.exercises.slice(0, k).some((e) => e.concepts.includes(c))
-    expect(run(() => false).n).toBeLessThanOrEqual(3) // a beginner is placed almost at once
+    expect(run(() => false).n).toBeLessThanOrEqual(3)
     expect(run(firstN(8)).n).toBeLessThanOrEqual(5)
-    // an expert reaches the limit but is already shown to know most of the track
     const expert = run(() => true)
     expect(expert.n).toBeLessThanOrEqual(12)
     expect(expert.s.known.length / TRACK.concepts.length).toBeGreaterThanOrEqual(0.6)

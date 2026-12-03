@@ -1,4 +1,4 @@
-// Speaking history: every stored session with measured metrics and (optional) AI feedback.
+// Lịch sử nói: các phiên đã lưu cùng số đo và phản hồi AI
 import { ArrowLeft, ChevronDown, History, Mic } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -11,6 +11,7 @@ import { KIND_META, useAiReady } from '../lib/shared'
 
 const modeLabel = (mode: string) => KIND_META[mode as keyof typeof KIND_META] ?? null
 
+// Trang lịch sử các phiên nói
 export default function HistoryPage() {
   const L = useL()
   const tx = useTx()

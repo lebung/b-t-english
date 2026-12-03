@@ -1,5 +1,4 @@
-// Coach service: AI / offline advice reports, habit Q&A, morning briefs and evening nudges, schedule storage,
-// delivery to Windows notifications + Telegram, and applying AI plans to the `lessons` table.
+// Dịch vụ coach: báo cáo AI/offline, hỏi đáp, bản tin, lịch, gửi thông báo
 import type { Cefr } from '@shared/content'
 import type { ProviderId, Skill } from '@shared/types'
 import { addDays, hashString, localDateKey } from '@core/dates'
@@ -54,6 +53,7 @@ import { adviceHtml, esc, reportHtml } from './telegram'
 const SCHEDULES_FLAG = 'coach.schedules'
 const LAST_SENT_FLAG = 'coach.lastSent'
 
+// Dòng báo cáo trong DB
 interface ReportRow {
   id: number
   period: CoachPeriod
@@ -77,6 +77,7 @@ const parse = <T>(json: string, fallback: T): T => {
   }
 }
 
+// Tin nhắn gửi đi (tiêu đề, nội dung, route)
 export interface OutgoingMessage {
   kind: ScheduleKind | 'test'
   key: string
@@ -88,6 +89,7 @@ export interface OutgoingMessage {
   reportId?: number
 }
 
+// Dịch vụ coach của một kernel
 export class CoachService {
   readonly habits: HabitService
   private running = false
@@ -100,7 +102,7 @@ export class CoachService {
     return localDateKey(this.k.now())
   }
 
-  // ---------- overview ----------
+  // Tổng quan thói quen của một kỳ
   overview(period: CoachPeriod, offset: number): CoachOverview {
     const stats = this.habits.stats(period, offset)
     const today = this.today()
@@ -118,7 +120,7 @@ export class CoachService {
     }
   }
 
-  // ---------- reports ----------
+  // Ngữ cảnh cho lời khuyên: trình độ, mục tiêu, route
   private adviceContext(period: CoachPeriod): AdviceContext {
     const profile = this.k.learner.profile()
     return {
@@ -130,7 +132,7 @@ export class CoachService {
     }
   }
 
-  /** Normalises AI output: allowed routes only, plan days restricted to the requested dates. */
+  // Chuẩn hoá đầu ra AI: chỉ route hợp lệ, kế hoạch đúng các ngày yêu cầu
   private sanitize(advice: CoachAdvice, ctx: AdviceContext, offline: CoachAdvice): CoachAdvice {
     const seen = new Set<string>()
     const plan = advice.nextPeriodPlan
@@ -144,6 +146,7 @@ export class CoachService {
     }
   }
 
+  // Tạo báo cáo bằng AI (hoặc offline khi không có/AI lỗi) và lưu
   async generateReport(period: CoachPeriod, offset = 0, useAi = true, ref?: string): Promise<CoachReport> {
     const stats = this.habits.stats(period, offset, ref)
     const ctx = this.adviceContext(period)
@@ -192,6 +195,7 @@ export class CoachService {
     return this.report(id)
   }
 
+  // Rút gọn dòng báo cáo thành bản tóm tắt
   private toSummary(r: ReportRow): CoachReportSummary {
     const advice = parse<Partial<CoachAdvice>>(r.advice, {})
     return {
@@ -208,6 +212,7 @@ export class CoachService {
     }
   }
 
+  // Danh sách báo cáo gần nhất, lọc theo kỳ
   reports(period?: CoachPeriod, limit = 50): CoachReportSummary[] {
     return this.k.db
       .all<ReportRow>(
@@ -217,17 +222,18 @@ export class CoachService {
       .map((r) => this.toSummary(r))
   }
 
+  // Đọc một báo cáo đầy đủ
   report(id: number): CoachReport {
     const r = this.k.db.get<ReportRow>('SELECT * FROM coach_reports WHERE id = ?', [id])
     if (!r) throw new UserError('not_found', 'Không tìm thấy báo cáo.')
     const stats = parse<CoachReport['stats'] | null>(r.stats, null)
     const advice = parse<CoachAdvice | null>(r.advice, null)
-    // A damaged row (e.g. synced from another device) must not break the reports page.
+    // Dòng hỏng (vd. đồng bộ từ máy khác) không được làm hỏng trang báo cáo
     if (!stats || !advice) throw new UserError('report_damaged', 'Báo cáo này bị hỏng dữ liệu. Hãy tạo báo cáo mới.')
     return { ...this.toSummary(r), stats, advice, fallbackReason: r.fallback_reason }
   }
 
-  /** Latest report of the period created in the last `maxAgeMin` minutes, or a fresh one. */
+  // Báo cáo mới nhất của kỳ trong maxAgeMin phút, hoặc tạo mới
   async recentOrGenerate(period: CoachPeriod, maxAgeMin = 180): Promise<CoachReport> {
     const key = this.habits.stats(period, 0).key
     const row = this.k.db.get<{ id: number; created_at: string }>(
@@ -239,7 +245,7 @@ export class CoachService {
     return this.generateReport(period, 0, true)
   }
 
-  // ---------- apply plan ----------
+  // Các bài đã hoàn thành, để không gợi ý lại
   private completedRefs(): Set<string> {
     const q = (sql: string) => {
       try {
@@ -261,6 +267,7 @@ export class CoachService {
     )
   }
 
+  // Ứng viên bài học cho một module trong kế hoạch
   private candidates(module: PlanModule): { id: string; title: string; cefr: Cefr }[] {
     const c = this.k.content
     switch (module) {
@@ -281,7 +288,7 @@ export class CoachService {
     }
   }
 
-  /** Picks unused bundled content closest to the learner's level for that skill (deterministic per date). */
+  // Chọn nội dung có sẵn chưa dùng, sát trình độ nhất (cố định theo ngày)
   private pick(module: PlanModule, date: string, used: Set<string>): { ref: string | null; title: string } {
     if (module === 'vocabulary') return { ref: null, title: 'Review due flashcards' }
     if (module === 'tutor') return { ref: null, title: 'Conversation practice with the AI tutor' }
@@ -298,6 +305,7 @@ export class CoachService {
     return best ? { ref: best.id, title: best.title } : { ref: null, title: module }
   }
 
+  // Áp dụng kế hoạch của báo cáo vào bảng lessons
   applyPlan(reportId: number): ApplyPlanResult {
     const report = this.report(reportId)
     const today = this.today()
@@ -318,7 +326,7 @@ export class CoachService {
         const modules = [...new Set(day.modules)].slice(0, 3)
         const minutes = Math.max(5, Math.round(day.minutes / Math.max(1, modules.length)))
         for (const m of modules) {
-          // One item per module and day: never duplicates the journey plan or an earlier "apply".
+          // Mỗi module một mục mỗi ngày: không trùng lộ trình hay lần áp dụng trước
           if (existing.some((r) => r.module === m)) {
             skipped++
             continue
@@ -349,7 +357,7 @@ export class CoachService {
     return { created, skipped, dates }
   }
 
-  // ---------- Q&A ----------
+  // Hỏi đáp về thói quen (AI, hoặc luật khi offline) và lưu lịch sử
   async ask(question: string, period: CoachPeriod): Promise<AskResult> {
     const stats = this.habits.stats(period, 0)
     const fallback = offlineHabitAnswer(question, stats)
@@ -378,6 +386,7 @@ export class CoachService {
     return { id, question, answer, source, provider, createdAt }
   }
 
+  // Lịch sử hỏi đáp gần nhất
   qaHistory(limit = 30): AskResult[] {
     return this.k.db
       .all<{
@@ -391,7 +400,7 @@ export class CoachService {
       .map((r) => ({ ...r, createdAt: r.created_at }))
   }
 
-  // ---------- briefs & nudges ----------
+  // Đầu vào cho bản tin buổi sáng
   briefInput(): BriefInput {
     const profile = this.k.learner.profile()
     const habit = this.habits.profile()
@@ -417,6 +426,7 @@ export class CoachService {
     }
   }
 
+  // Bản tin buổi sáng (AI hoặc offline)
   async morningBrief(): Promise<{ text: string; source: 'ai' | 'offline' }> {
     const input = this.briefInput()
     const fallback = offlineMorningBrief(input)
@@ -430,6 +440,7 @@ export class CoachService {
     }
   }
 
+  // Đầu vào cho lời nhắc buổi tối
   nudgeInput(): NudgeInput {
     const habit = this.habits.profile()
     const weak = habit.weakestSkills[0] ?? null
@@ -444,6 +455,7 @@ export class CoachService {
     }
   }
 
+  // Lời nhắc buổi tối (AI hoặc offline)
   async eveningNudge(): Promise<{ text: string; route: string; source: 'ai' | 'offline' }> {
     const input = this.nudgeInput()
     const route = SKILL_ROUTE[input.suggestion.skill]
@@ -458,15 +470,17 @@ export class CoachService {
     }
   }
 
-  // ---------- schedules ----------
+  // Lịch đang lưu, đã trộn với mặc định
   schedules(): ScheduleMap {
     return parseSchedules(this.k.settings.getFlag(SCHEDULES_FLAG), defaultSchedules(this.k.settings.get().reminderTime))
   }
 
+  // Khoá lần gửi gần nhất của từng loại tin
   lastSent(): Partial<Record<ScheduleKind, string>> {
     return parse(this.k.settings.getFlag(LAST_SENT_FLAG) ?? '{}', {})
   }
 
+  // Lịch, lần gửi cuối và giờ chạy kế tiếp
   scheduleState(): ScheduleState {
     const schedules = this.schedules()
     return {
@@ -478,6 +492,7 @@ export class CoachService {
     }
   }
 
+  // Cập nhật lịch và trả trạng thái mới
   updateSchedules(patch: Partial<Record<ScheduleKind, Partial<ScheduleConfig>>>): ScheduleState {
     const current = this.schedules()
     for (const kind of SCHEDULE_KINDS) {
@@ -489,12 +504,12 @@ export class CoachService {
       })
     }
     this.k.settings.setFlag(SCHEDULES_FLAG, JSON.stringify(current))
-    // Keep the general "reminder time" setting in sync with the evening reminder.
+    // Đồng bộ giờ nhắc chung với lịch nhắc buổi tối
     if (patch.eveningReminder?.time) this.k.settings.update({ reminderTime: current.eveningReminder.time })
     return this.scheduleState()
   }
 
-  // ---------- delivery ----------
+  // Gửi tin qua các kênh bật (thông báo Windows, Telegram)
   async deliver(msg: OutgoingMessage, channels: ScheduleChannels): Promise<DeliveryChannel[]> {
     const delivered: DeliveryChannel[] = []
     if (channels.app && this.k.settings.get().notificationsEnabled) {
@@ -531,6 +546,7 @@ export class CoachService {
     return delivered
   }
 
+  // Dựng tin nhắn từ báo cáo
   reportMessage(report: CoachReport, kind: ScheduleKind | 'test', key: string): OutgoingMessage {
     return {
       kind,
@@ -547,7 +563,7 @@ export class CoachService {
     }
   }
 
-  /** Runs one due schedule. Returns the channels it was delivered to ('skipped' when not needed). */
+  // Chạy một lịch đến hạn, trả về các kênh đã gửi ('skipped' nếu không cần)
   async run(due: DueSchedule, cfg: ScheduleConfig): Promise<DeliveryChannel[] | 'skipped'> {
     if (due.kind === 'morningBrief') {
       const brief = await this.morningBrief()
@@ -586,7 +602,7 @@ export class CoachService {
     return this.deliver(this.reportMessage(report, due.kind, due.key), cfg.channels)
   }
 
-  /** One scheduler tick: runs every due schedule once (the last-sent key is stored before delivery). */
+  // Một nhịp scheduler: chạy mỗi lịch đến hạn một lần (khoá lưu trước khi gửi)
   async tick(now: Date = this.k.now()): Promise<{ kind: ScheduleKind; key: string; result: string }[]> {
     if (this.running) return []
     this.running = true
@@ -612,6 +628,7 @@ export class CoachService {
     return done
   }
 
+  // Gửi thử một kênh
   async sendTest(channel: 'app' | 'telegram'): Promise<SendTestResult> {
     if (channel === 'app') {
       if (!this.k.settings.get().notificationsEnabled)
@@ -633,7 +650,7 @@ export class CoachService {
       : { ok: false, message: 'Chưa gửi được – hãy kết nối bot Telegram trong Cài đặt → Telegram.' }
   }
 
-  /** Detailed advice text for Telegram. */
+  // Văn bản lời khuyên chi tiết cho Telegram
   adviceHtml(id: number): string {
     return adviceHtml(this.report(id))
   }

@@ -1,10 +1,10 @@
-// Contract every feature module implements on the renderer side.
+// Hợp đồng mỗi module phải cài ở phía renderer
 import type { LucideIcon } from 'lucide-react'
 import type { ComponentType, LazyExoticComponent } from 'react'
 import type { AppMode } from '@shared/types'
 
 export interface ModuleRoute {
-  /** Router path, e.g. '/listening' or '/listening/:trackId'. */
+  /** Đường dẫn router, vd '/listening/:trackId' */
   path: string
   Component: LazyExoticComponent<ComponentType> | ComponentType
 }
@@ -15,38 +15,27 @@ export interface ModuleNavItem {
   icon: LucideIcon
   group: 'home' | 'skills' | 'play' | 'progress'
   order: number
-  /** Optional badge, e.g. number of due cards (read from the global store). */
+  /** Huy hiệu tùy chọn, vd số thẻ đến hạn */
   badge?: 'dueCards'
-  /** Which mode shows this entry (default: English). */
+  /** Chế độ hiện mục này (mặc định English) */
   mode?: AppMode
 }
 
 type Text = { en: string; vi: string }
 
-/**
- * How a learning mode looks. The B&T letters of the logo never change; everything here does. A module that brings a
- * mode declares it in `modeHome.look`, and the shell, the logo, the mode menu and the colours read it from there.
- */
+// Giao diện của một chế độ học: chữ B&T của logo không đổi, mọi thứ ở đây đổi
 export interface ModeLook {
-  /** Position in the mode menu. */
   order: number
-  /** Name in the mode menu, e.g. "Tiếng Anh". */
   name: Text
-  /** Word after "B&T" in the sidebar, e.g. "English". */
   word: string
-  /** One line in the mode menu. */
   desc: Text
-  /** Short line under the logo. */
   tag: Text
   icon: LucideIcon
-  /** Accent colour in the dark and the light theme. Omit it to use the learner's unlocked accent colours. */
+  /** Màu accent theme tối/sáng; bỏ qua để dùng accent học viên đã mở */
   accent?: { dark: string; light: string }
-  /**
-   * Logo tile colour, colour of the mark under the B&T letters, and that mark as SVG strokes in the logo's 256×256
-   * box (keep them between y 176 and 232, under the letters).
-   */
+  /** Màu nền logo, màu dấu dưới chữ B&T và dấu đó dạng nét SVG trong khung 256×256 */
   brand: { bg: string; mark: string; marks: { d: string; width: number }[] }
-  /** CSS font-family of headings and the mode word (body text is always Segoe UI). Omit for Segoe UI Display. */
+  /** font-family của heading và từ chế độ (thân bài luôn Segoe UI) */
   displayFont?: string
 }
 
@@ -54,11 +43,8 @@ export interface ModuleRenderer {
   id: string
   routes: ModuleRoute[]
   nav?: ModuleNavItem[]
-  /** Invisible component mounted once inside the shell on every page (e.g. habit tracking). */
+  /** Component vô hình mount một lần trong shell ở mọi trang */
   Background?: ComponentType
-  /**
-   * The module brings a learning mode: its start page, its look and, optionally, its own level widget in the top bar
-   * (without one the top bar shows the XP level). To add a mode: add its id to APP_MODES and declare this.
-   */
+  /** Module mang một chế độ học: trang bắt đầu, giao diện và widget cấp độ tùy chọn ở thanh trên */
   modeHome?: { mode: AppMode; path: string; TopBar?: ComponentType; look: ModeLook }
 }

@@ -1,4 +1,4 @@
-// App root: bootstraps state, applies theme, gates onboarding and renders the shell with module routes.
+// Gốc ứng dụng: khởi tạo state, áp theme, cổng onboarding, dựng shell với route module
 import { Suspense, useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { MODULES_RENDERER } from '@modules/registry.renderer'
@@ -15,18 +15,21 @@ import { LibraryPage } from './pages/LibraryPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { SettingsPage } from './pages/settings/SettingsPage'
 
+// Áp theme, accent và chế độ lên trang
 function useThemeSync() {
   const settings = useApp((s) => s.settings)
   const game = useApp((s) => s.game)
+  // Áp theme khi cài đặt đã nạp
   useEffect(() => {
     if (!settings) return
     const root = document.documentElement
+    // Áp thiết lập hiện tại
     const apply = () => {
       const dark =
         settings.theme === 'dark' ||
         (settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
       root.dataset.theme = dark ? 'dark' : 'light'
-      // The mode's design language (accent, heading face, logo colours), declared by the module that brings it.
+      // Ngôn ngữ thiết kế của chế độ do module của nó khai báo
       applyModeTheme(root, settings.appMode, dark)
     }
     apply()
@@ -40,11 +43,13 @@ function useThemeSync() {
   }, [settings, game])
 }
 
+// Lắng nghe sự kiện push từ main (thưởng, đổi dữ liệu, cập nhật)
 function usePushEvents() {
   const navigate = useNavigate()
   const pushReward = useApp((s) => s.pushReward)
   const refreshGame = useApp((s) => s.refreshGame)
   const reloadData = useApp((s) => s.reloadData)
+  // Đăng ký các sự kiện push từ main
   useEffect(() => {
     if (!window.lq) return
     const offReward = window.lq.on('reward', (r) => {
@@ -52,9 +57,7 @@ function usePushEvents() {
       void refreshGame()
     })
     const offNav = window.lq.on('navigate', (route) => typeof route === 'string' && navigate(route))
-    // Data pulled from the account (another PC, the bot): show it without a restart. After joining an account
-    // the open page reloads too; a background pull only refreshes the profile and progress, so an exercise in
-    // progress is never reset under the learner.
+    // Dữ liệu kéo từ tài khoản: vào tài khoản thì tải lại trang, kéo nền chỉ làm mới hồ sơ và tiến độ
     const offData = window.lq.on('data-changed', (p) => {
       const ev = p as { module?: string; what?: string } | null
       if (ev?.module === 'sync') void reloadData(ev.what === 'join')
@@ -67,7 +70,7 @@ function usePushEvents() {
   }, [navigate, pushReward, refreshGame, reloadData])
 }
 
-/** Shown once after start-up when the data file was damaged and the app had to recover (see B26). */
+// Hiện một lần sau khi khởi động nếu file dữ liệu hỏng và đã phục hồi (B26)
 function DataRecoveryNotice() {
   const L = useL()
   const navigate = useNavigate()
@@ -117,6 +120,7 @@ const moduleBackgrounds = MODULES_RENDERER.flatMap((m) =>
   m.Background ? [{ id: m.id, Background: m.Background }] : [],
 )
 
+// Gốc ứng dụng
 export function App() {
   const boot = useApp((s) => s.boot)
   const setBoot = useApp((s) => s.setBoot)
@@ -126,9 +130,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null)
   const location = useLocation()
   const updateSettings = useApp((s) => s.updateSettings)
-  // Opening a page of the other mode (search, a link, a notification) switches the sidebar and top bar with it.
-  // Only a change of page does this – never a change of mode, or it would undo the learner's own switch.
-  // It also runs once the settings have loaded (the app may start on such a page).
+  // Mở trang của chế độ khác thì đổi sidebar theo; chỉ khi đổi trang, không khi đổi chế độ
   const routeMode = modeOfPath(location.pathname)
   const settingsLoaded = useApp((s) => s.settings !== null)
   useEffect(() => {
@@ -164,8 +166,7 @@ export function App() {
       </div>
     )
 
-  // The programming mode has its own home page.
-  // '/' opens the current mode's start page (the English dashboard lives at '/' itself)
+  // '/' mở trang chủ của chế độ hiện tại (dashboard tiếng Anh nằm ở '/')
   if (location.pathname === '/' && modeHomePath(appMode) !== '/') return <Navigate to={modeHomePath(appMode)} replace />
 
   const needsOnboarding = !profile.onboardingCompletedAt

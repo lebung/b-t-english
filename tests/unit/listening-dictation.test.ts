@@ -78,7 +78,7 @@ describe('gap fill', () => {
 
   it('checks a gap leniently', () => {
     expect(checkGap('medium', 'Medium')).toBe('ok')
-    expect(checkGap('medium', 'meduim')).toBe('wrong') // transposition = 2 edits on a 6-letter word
+    expect(checkGap('medium', 'meduim')).toBe('wrong')
     expect(checkGap('medium', 'mediun')).toBe('typo')
     expect(checkGap('large', '')).toBe('wrong')
   })

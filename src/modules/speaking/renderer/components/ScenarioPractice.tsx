@@ -1,5 +1,4 @@
-// Scripted conversation scenarios from the Cadence pack: the coach line is spoken, the learner answers
-// following the prompt, and each answer is compared with the model response (works offline by typing).
+// Kịch bản Cadence: nghe câu của coach, trả lời, so với câu mẫu (gõ được khi offline)
 import { motion } from 'framer-motion'
 import { ArrowRight, CheckCircle2, Eye, Flag, Lightbulb, Volume2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -22,6 +21,7 @@ interface TurnResult {
   url: string | null
 }
 
+// Màn luyện kịch bản: từng lượt so với câu mẫu
 export function ScenarioPractice({
   prompt,
   scenario,
@@ -60,6 +60,7 @@ export function ScenarioPractice({
     setShowModel(true)
   }
 
+  // Nhận bản ghi và phiên âm câu trả lời
   const onRecorded = async (rec: Recording) => {
     if (!turn) return
     setAnalyses((a) => [...a, analysisOf(rec)])
@@ -72,6 +73,7 @@ export function ScenarioPractice({
     if (stt.text) score(stt.text, rec.url)
   }
 
+  // Sang lượt kế
   const next = () => {
     setIdx((i) => i + 1)
     setDraft('')
@@ -84,6 +86,7 @@ export function ScenarioPractice({
   const avg = done ? Object.values(results).reduce((s, r) => s + r.score, 0) / done : 0
   const finished = idx >= scenario.turns.length
 
+  // Kết thúc kịch bản, lưu phiên
   const finish = async () => {
     setSaving(true)
     setError(null)

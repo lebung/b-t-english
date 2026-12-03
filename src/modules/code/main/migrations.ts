@@ -1,8 +1,6 @@
-// Tables owned by the Code module (prefixed code_). Append-only: never edit a released migration.
+// Bảng của mode Code (tiền tố code_); chỉ thêm, không sửa migration đã phát hành
 import type { Migration } from '../../../main/db/migrations'
 
-// Unfinished work per exercise, so the learner finds their code again. Local to this PC (not synced): progress
-// itself lives in lesson_attempts, which syncs.
 const V1 = `
 CREATE TABLE IF NOT EXISTS code_drafts (
   slug TEXT PRIMARY KEY,

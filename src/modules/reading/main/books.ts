@@ -1,37 +1,24 @@
-// Importing the learner's own books (EPUB 2/3 or plain .txt) as plain text chapters. No Electron imports and no
-// dependencies: a small ZIP reader on top of node:zlib, regex-based OPF/XHTML handling. Book HTML is never rendered –
-// only its text is kept, so scripts, styles and links inside a book can do nothing.
-//
-// Hard limits keep a hostile or broken file harmless: file size, number of ZIP entries, inflated size per entry and
-// in total (zip bombs), chapters and words per book.
+// Nhập sách EPUB/.txt thành chương văn bản thuần; không phụ thuộc Electron, chỉ giữ text
 import { inflateRawSync } from 'node:zlib'
 import { countWords } from '@core/text'
 import { UserError } from '../../../main/kernel/errors'
 import { splitParagraphs } from '../contract'
 
 export const BOOK_LIMITS = {
-  /** Size of the imported file. */
   fileBytes: 30 * 1024 * 1024,
   zipEntries: 5000,
-  /** Inflated size of one ZIP entry. */
   entryBytes: 16 * 1024 * 1024,
-  /** Inflated size of everything read from one EPUB. */
   totalBytes: 96 * 1024 * 1024,
   chapters: 500,
-  /** Words kept per book; the rest is cut off (the book is marked truncated). */
   words: 600_000,
-  /** Longer chapters are split into parts of about `partChars` (characters keep every part a 10–15 minute read). */
   chapterChars: 18_000,
   partChars: 12_000,
-  /** Longer paragraphs (or text without any line breaks) are split at sentence ends. */
   paragraphChars: 3_000,
-  /** Spine documents with fewer words (cover, blank pages) are skipped. */
   minChapterWords: 12,
 } as const
 
 export interface ParsedChapter {
   title: string
-  /** Paragraphs separated by a blank line. */
   body: string
   words: number
 }
@@ -42,13 +29,10 @@ export interface ParsedBook {
   language: string
   format: 'epub' | 'txt'
   chapters: ParsedChapter[]
-  /** The book was longer than BOOK_LIMITS.words / chapters and was cut off. */
   truncated: boolean
 }
 
 const invalid = (msg = 'File sách bị hỏng hoặc không đúng định dạng EPUB.') => new UserError('book_invalid', msg)
-
-// ---------- ZIP ----------
 
 interface ZipEntry {
   name: string
@@ -59,6 +43,7 @@ interface ZipEntry {
   offset: number
 }
 
+// Đọc ZIP tối giản trên node:zlib, có giới hạn chống zip bomb
 export class ZipReader {
   private readonly entries = new Map<string, ZipEntry>()
   private inflated = 0
@@ -107,7 +92,7 @@ export class ZipReader {
     return this.entries.has(name)
   }
 
-  /** The entry's bytes, or null when it does not exist. Throws on encrypted, unsupported or oversized entries. */
+  // Byte của mục, null nếu không có; ném lỗi khi mục bị mã hóa/không hỗ trợ/quá lớn
   read(name: string): Buffer | null {
     const e = this.entries.get(name)
     if (!e) return null
@@ -143,8 +128,7 @@ export class ZipReader {
   }
 }
 
-// ---------- text helpers ----------
-
+// Bảng thực thể HTML có tên
 const NAMED: Record<string, string> = {
   amp: '&',
   lt: '<',
@@ -220,6 +204,7 @@ const NAMED: Record<string, string> = {
   Ccedil: 'Ç',
 }
 
+// Giải mã thực thể HTML trong văn bản
 export function decodeEntities(s: string): string {
   return s.replace(/&(#x[0-9a-f]{1,6}|#[0-9]{1,7}|[a-z][a-z0-9]{1,8});/gi, (m, e: string) => {
     if (e[0] === '#') {
@@ -232,7 +217,7 @@ export function decodeEntities(s: string): string {
   })
 }
 
-/** UTF-8 (BOM stripped), UTF-16 with a BOM, or Windows-1252 when the bytes are not valid UTF-8. */
+// Giải mã UTF-8, UTF-16 (có BOM) hoặc Windows-1252
 export function decodeText(b: Buffer): string {
   if (b.length >= 2 && b[0] === 0xff && b[1] === 0xfe) return b.toString('utf16le', 2)
   if (b.length >= 2 && b[0] === 0xfe && b[1] === 0xff) {
@@ -243,7 +228,7 @@ export function decodeText(b: Buffer): string {
   try {
     text = new TextDecoder('utf-8', { fatal: true }).decode(b)
   } catch {
-    // not valid UTF-8: most older English e-texts are Windows-1252 / ISO-8859-1
+    // không phải UTF-8: phần lớn sách cũ dùng Windows-1252
     text = new TextDecoder('windows-1252').decode(b)
   }
   return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text
@@ -252,7 +237,7 @@ export function decodeText(b: Buffer): string {
 const BLOCK =
   /<\/?(?:p|div|h[1-6]|li|ul|ol|dl|dd|dt|blockquote|tr|table|section|article|header|footer|aside|nav|pre|figure|figcaption|hr|address|center|body)\b[^>]*>/gi
 
-/** Text paragraphs of an (X)HTML document. Tags are dropped; only text survives. */
+// Lấy các đoạn văn từ (X)HTML, bỏ thẻ
 export function htmlToParagraphs(html: string): string[] {
   const body = /<body\b[^>]*>([\s\S]*)<\/body\s*>/i.exec(html)?.[1] ?? html
   const s = body
@@ -277,6 +262,7 @@ const cleanParagraph = (p: string) =>
 
 const inlineText = (html: string) => cleanParagraph(decodeEntities(html.replace(/<[^>]*>/g, ' ')))
 
+// Lấy thuộc tính của một thẻ
 function attrs(tag: string): Record<string, string> {
   const out: Record<string, string> = {}
   for (const m of tag.matchAll(/([\w:.-]+)\s*=\s*("([^"]*)"|'([^']*)')/g)) {
@@ -285,13 +271,13 @@ function attrs(tag: string): Record<string, string> {
   return out
 }
 
-/** Resolves an href inside the EPUB relative to `base` (the directory of the referring file). */
+// Giải href trong EPUB theo thư mục của file gọi
 function resolvePath(base: string, href: string): string {
   let ref = href.split('#')[0] ?? ''
   try {
     ref = decodeURIComponent(ref)
   } catch {
-    // keep the raw href
+    // bỏ qua
   }
   const parts = (ref.startsWith('/') ? ref.slice(1) : base ? `${base}/${ref}` : ref).split('/')
   const out: string[] = []
@@ -304,16 +290,14 @@ function resolvePath(base: string, href: string): string {
 
 const dirOf = (path: string) => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '')
 
-// ---------- chapters ----------
-
 interface RawChapter {
   title: string
   paragraphs: string[]
 }
 
-/** Splits an overlong paragraph at sentence ends (or, without any, at a space) into pieces of ≤ paragraphChars. */
+// Cắt đoạn quá dài ở cuối câu thành các mẩu <= paragraphChars
 export function splitLongParagraph(p: string, maxChars: number = BOOK_LIMITS.paragraphChars): string[] {
-  // never below 200 characters: a tiny or bogus limit (e.g. an array index from flatMap) would loop forever
+  // tối thiểu 200 ký tự: giới hạn nhỏ/sai sẽ lặp vô hạn
   const max = Math.max(200, Number.isFinite(maxChars) ? maxChars : BOOK_LIMITS.paragraphChars)
   const out: string[] = []
   let rest = p
@@ -329,11 +313,9 @@ export function splitLongParagraph(p: string, maxChars: number = BOOK_LIMITS.par
   return out.filter(Boolean)
 }
 
-/** Pages of a chapter for a phone screen (Telegram): paragraphs packed up to `max` characters per page. */
-/** Paragraphs exactly as the reader in the app splits a chapter. */
 export const readerParagraphs = splitParagraphs
 
-/** Where each piece starts in the text (pieces in order; a piece not found keeps the previous position). */
+// Vị trí bắt đầu của từng mẩu trong văn bản
 function startsOf(body: string, pieces: string[]): number[] {
   let at = 0
   return pieces.map((p) => {
@@ -344,7 +326,7 @@ function startsOf(body: string, pieces: string[]): number[] {
   })
 }
 
-/** The reader paragraph a phone page starts with. */
+// Đoạn trong trình đọc mà một trang điện thoại bắt đầu
 export function paragraphOfPage(body: string, page: number, max = 1400): number {
   const pages = pagesOf(body, max)
   const p = Math.min(Math.max(0, Math.trunc(page) || 0), pages.length - 1)
@@ -359,7 +341,7 @@ export function paragraphOfPage(body: string, page: number, max = 1400): number 
   return n
 }
 
-/** The phone page that shows a reader paragraph. */
+// Trang điện thoại chứa một đoạn của trình đọc
 export function pageOfParagraph(body: string, para: number, max = 1400): number {
   const paras = readerParagraphs(body)
   if (!paras.length) return 0
@@ -374,6 +356,7 @@ export function pageOfParagraph(body: string, para: number, max = 1400): number 
   return n
 }
 
+// Chia chương thành các trang cỡ điện thoại
 export function pagesOf(body: string, max = 1400): string[][] {
   const pages: string[][] = []
   let cur: string[] = []
@@ -392,7 +375,7 @@ export function pagesOf(body: string, max = 1400): string[][] {
   return pages.length ? pages : [['']]
 }
 
-/** Packs paragraphs into parts of about partChars; a short tail joins the previous part when it still fits. */
+// Gộp đoạn thành các phần cỡ partChars; phần đuôi ngắn nhập vào phần trước
 export function packParagraphs(paragraphs: string[]): string[][] {
   const parts: string[][] = []
   let cur: string[] = []
@@ -415,7 +398,7 @@ export function packParagraphs(paragraphs: string[]): string[][] {
   return parts
 }
 
-/** Drops near-empty chapters, splits overlong ones into parts and applies the per-book limits. */
+// Bỏ chương gần rỗng, chia chương dài, áp giới hạn mỗi sách
 export function finalizeChapters(raw: RawChapter[]): { chapters: ParsedChapter[]; truncated: boolean } {
   const chapters: ParsedChapter[] = []
   let total = 0
@@ -445,8 +428,7 @@ export function finalizeChapters(raw: RawChapter[]): { chapters: ParsedChapter[]
   return { chapters, truncated }
 }
 
-// ---------- EPUB ----------
-
+// Tiêu đề chương lấy từ mục lục (EPUB 3 nav hoặc EPUB 2 NCX)
 function tocTitles(
   zip: ZipReader,
   opfDir: string,
@@ -458,7 +440,6 @@ function tocTitles(
     const t = cleanParagraph(title)
     if (t && !titles.has(path)) titles.set(path, t)
   }
-  // EPUB 3 navigation document
   const nav = [...manifest.values()].find((m) => m.props.split(/\s+/).includes('nav'))
   if (nav) {
     const path = resolvePath(opfDir, nav.href)
@@ -470,7 +451,6 @@ function tocTitles(
       if (href) add(resolvePath(dirOf(path), href), inlineText(m[2] ?? ''))
     }
   }
-  // EPUB 2 NCX
   const ncx =
     (spineToc && manifest.get(spineToc)) || [...manifest.values()].find((m) => m.type === 'application/x-dtbncx+xml')
   if (ncx && titles.size === 0) {
@@ -484,6 +464,7 @@ function tocTitles(
   return titles
 }
 
+// Phân tích EPUB: OPF, mục lục, thứ tự spine, kiểm tra DRM
 export function parseEpub(buf: Buffer): ParsedBook {
   const zip = new ZipReader(buf)
   const container = zip.text('META-INF/container.xml')
@@ -512,7 +493,7 @@ export function parseEpub(buf: Buffer): ParsedBook {
   }
   if (spine.length === 0) throw invalid('Sách không có nội dung để đọc.')
 
-  // DRM: content documents listed in encryption.xml (font obfuscation only touches fonts, which we never read)
+  // DRM: tài liệu trong encryption.xml (làm rối font không ảnh hưởng vì không đọc font)
   const enc = zip.text('META-INF/encryption.xml')
   const encrypted = new Set<string>()
   if (enc)
@@ -550,14 +531,13 @@ export function parseEpub(buf: Buffer): ParsedBook {
   }
 }
 
-// ---------- plain text ----------
-
 const CHAPTER_LINE =
   /^(?:(?:chapter|part|book|act|letter|stave)\s+(?:[0-9]{1,4}|[ivxlcdm]{1,8}|the\s+\w+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty[\w-]*|thirty[\w-]*|forty[\w-]*|fifty[\w-]*|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last)\b|prologue\b|epilogue\b|[ivxlc]{1,7}\.?$)/i
 
+// Phân tích .txt: tiêu đề, đoạn và chương
 export function parseTxt(text: string, fileName: string): ParsedBook {
   let s = text.replace(/\r\n?/g, '\n')
-  // Project Gutenberg: title/author from the header, licence text stripped
+  // Project Gutenberg: lấy tiêu đề/tác giả từ phần đầu, bỏ phần giấy phép
   const field = (name: string) => new RegExp(`^${name}:\\s*(.+)$`, 'mi').exec(s.slice(0, 6000))?.[1]?.trim() ?? ''
   const pgTitle = field('Title')
   const pgAuthor = field('Author')
@@ -568,7 +548,7 @@ export function parseTxt(text: string, fileName: string): ParsedBook {
 
   const lines = s.split('\n')
   const blocks = s.split(/\n[ \t]*\n/).filter((b) => b.trim())
-  // Hard-wrapped text keeps paragraphs apart with blank lines; otherwise every line is a paragraph.
+  // văn bản ngắt dòng cứng: đoạn cách nhau bằng dòng trống; không thì mỗi dòng là một đoạn
   const lineParagraphs = lines.filter((l) => l.trim()).length > 40 && blocks.length < lines.length / 25
   const paragraphs = (lineParagraphs ? lines : blocks).map(cleanParagraph).filter(Boolean)
 
@@ -587,7 +567,6 @@ export function parseTxt(text: string, fileName: string): ParsedBook {
   if (headings >= 2) {
     chapters = raw.map((c, i) => ({ ...c, title: c.title || (i === 0 ? 'Opening' : `Section ${i + 1}`) }))
   } else {
-    // no chapter headings: parts of about partChars
     chapters = packParagraphs(paragraphs.flatMap((p) => splitLongParagraph(p))).map((part, k) => ({
       title: `Part ${k + 1}`,
       paragraphs: part,
@@ -609,7 +588,7 @@ export function parseTxt(text: string, fileName: string): ParsedBook {
   }
 }
 
-/** Parses an uploaded book by its file name. Any failure is a UserError (never an internal error). */
+// Phân tích sách theo tên file; mọi lỗi đều là UserError
 export function parseBook(fileName: string, buf: Buffer): ParsedBook {
   if (buf.length === 0) throw new UserError('book_empty', 'File rỗng.')
   if (buf.length > BOOK_LIMITS.fileBytes) throw new UserError('book_too_large', 'File sách lớn hơn 30 MB.')
@@ -619,7 +598,7 @@ export function parseBook(fileName: string, buf: Buffer): ParsedBook {
     if (ext === 'epub' || (ext !== 'txt' && isZip)) return parseEpub(buf)
     if (ext === 'txt' || ext === 'text' || !ext) {
       const text = decodeText(buf)
-      // a binary file renamed to .txt (PDF, Word, image): many control characters
+      // file nhị phân đổi đuôi .txt (PDF, Word, ảnh): nhiều ký tự điều khiển
       const sample = text.slice(0, 20_000)
       // eslint-disable-next-line no-control-regex
       if ((sample.match(/[\x00-\x08\x0e-\x1f]/g) ?? []).length > sample.length / 100)

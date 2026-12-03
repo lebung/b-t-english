@@ -1,5 +1,4 @@
-// Plain-Vietnamese explanations of the Java errors beginners meet most. Shown under the original message, so the
-// learner also learns to read the real (English) one. Pure functions: used by the renderer and tested directly.
+// Giải thích bằng tiếng Việt các lỗi Java hay gặp, hiện dưới thông báo gốc
 import type { CompileError, RunResult } from './types'
 
 const COMPILE: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -80,7 +79,7 @@ const RUNTIME: [RegExp, string][] = [
   [/OutOfMemoryError/, 'Chương trình dùng quá nhiều bộ nhớ (thường do vòng lặp tạo dữ liệu không dừng).'],
 ]
 
-/** Vietnamese explanation for a compiler message, or null when it is not a common one. */
+// Giải thích tiếng Việt cho thông báo biên dịch, null nếu không phổ biến
 export function explainCompileError(e: CompileError): string | null {
   for (const [re, fn] of COMPILE) {
     const m = re.exec(e.message)
@@ -89,7 +88,7 @@ export function explainCompileError(e: CompileError): string | null {
   return null
 }
 
-/** The exception name and line from a runtime stack trace, with a Vietnamese explanation when known. */
+// Tên ngoại lệ và dòng từ stack trace lúc chạy, kèm giải thích tiếng Việt nếu biết
 export function explainRuntimeError(stderr: string): { title: string; line: number | null; vi: string | null } | null {
   const m =
     /Exception in thread "main" ([\w.$]+)(?::\s*(.*))?/.exec(stderr) ??
@@ -101,7 +100,7 @@ export function explainRuntimeError(stderr: string): { title: string; line: numb
   return { title: m[2] ? `${name}: ${m[2]}` : name, line: line ? Number(line) : null, vi }
 }
 
-/** One-line summary of a failed run for the AI explainer and the UI. */
+// Tóm tắt một dòng lần chạy lỗi cho bộ giải thích AI và giao diện
 export function describeRun(r: RunResult): string {
   if (r.compileErrors.length)
     return r.compileErrors.map((e) => `Compile error${e.line ? ` at line ${e.line}` : ''}: ${e.message}`).join('\n')
@@ -113,5 +112,5 @@ export function describeRun(r: RunResult): string {
   return ''
 }
 
-/** The program reads input (so the console shows an input box). */
+// Chương trình đọc đầu vào (console hiện ô nhập)
 export const readsInput = (code: string): boolean => /\bScanner\b|System\.in\b|readLine\(/.test(code)

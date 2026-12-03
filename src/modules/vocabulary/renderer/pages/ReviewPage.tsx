@@ -1,5 +1,4 @@
-// FSRS flashcard review: due cards from 'vocab:due', flip with Space, rate with 1–4 (interval previews),
-// time measured per card, progress bar and a session summary.
+// Ôn thẻ FSRS: thẻ đến hạn, lật bằng Space, chấm 1–4, đo thời gian, tổng kết phiên
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, BookOpen, CalendarDays, Clock, PartyPopper, RotateCcw, Volume2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -33,11 +32,12 @@ interface Rated {
   ms: number
 }
 
+// Trang ôn thẻ FSRS
 export default function ReviewPage() {
   const L = useL()
   const navigate = useNavigate()
   const [session, setSession] = useState(0)
-  // `?source=book:<id>:&title=…&back=/reading/…` reviews only the words saved from one book
+  // `?source=book:<id>:` chỉ ôn các từ đã lưu từ một sách
   const [params] = useSearchParams()
   const source = params.get('source')?.slice(0, 120) || undefined
   const sourceTitle = params.get('title')?.slice(0, 120) ?? ''
@@ -56,7 +56,7 @@ export default function ReviewPage() {
   const card: DueCard | undefined = cards[index]
   const finished = !!due.data && cards.length > 0 && index >= cards.length
 
-  // New card shown: reset the timer and optionally speak it.
+  // Thẻ mới: đặt lại đồng hồ và đọc nếu bật
   useEffect(() => {
     if (!card) return
     shownAt.current = Date.now()
@@ -66,6 +66,7 @@ export default function ReviewPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [card?.id])
 
+  // Chấm thẻ hiện tại rồi chuyển thẻ kế
   const rate = useCallback(
     async (rating: 1 | 2 | 3 | 4) => {
       if (!card || !flipped || submitting) return
@@ -75,14 +76,14 @@ export default function ReviewPage() {
       try {
         await api('vocab:review', { id: card.id, rating, durationMs: ms })
         setResults((r) => [...r, { id: card.id, word: card.word, rating, ms }])
-        // Flip back in the same render as the index change, or the next card shows its answer for a frame.
+        // Lật lại cùng lượt render với đổi chỉ số, kẻo thẻ sau lộ đáp án một khung hình
         setFlipped(false)
         setIndex((i) => i + 1)
         void useApp.getState().refreshGame()
       } catch (err) {
         const e = toApiError(err)
         if (e.code === 'not_found') {
-          // The word was deleted elsewhere (word bank, another device): skip it and carry on.
+          // Từ đã bị xóa nơi khác: bỏ qua và đi tiếp
           useApp.getState().toast({
             kind: 'info',
             title: L(`“${card.word}” was deleted – skipped`, `“${card.word}” đã bị xóa – bỏ qua`),
@@ -98,6 +99,7 @@ export default function ReviewPage() {
   )
 
   useEffect(() => {
+    // Phím tắt: Space lật thẻ, 1–4 chấm điểm
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
       if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable) return
@@ -204,6 +206,7 @@ export default function ReviewPage() {
   )
 }
 
+// Thẻ ôn có mặt trước và mặt sau
 function Flashcard({ card, flipped, onFlip }: { card: DueCard; flipped: boolean; onFlip: () => void }) {
   const L = useL()
   const tx = useTx()
@@ -286,6 +289,7 @@ function Flashcard({ card, flipped, onFlip }: { card: DueCard; flipped: boolean;
   )
 }
 
+// Bốn nút chấm kèm khoảng ôn tiếp theo
 function RatingButtons({
   card,
   disabled,
@@ -320,6 +324,7 @@ function RatingButtons({
   )
 }
 
+// Tổng kết sau phiên ôn
 function Summary({ results, onMore }: { results: Rated[]; onMore: () => void }) {
   const L = useL()
   const tx = useTx()
@@ -374,6 +379,7 @@ function Summary({ results, onMore }: { results: Rated[]; onMore: () => void }) 
   )
 }
 
+// Màn khi không còn thẻ đến hạn
 function NothingDue() {
   const L = useL()
   const fmt = useFormat()

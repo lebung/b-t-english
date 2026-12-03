@@ -1,7 +1,7 @@
-// Pure answer checking for the Code module, shared by main (grading) and renderer (instant feedback).
+// Chấm đáp án thuần cho mode Code, dùng chung main (chấm) và renderer (phản hồi tức thì)
 import type { CodeStep, FillStep, OrderStep, PracticeStep } from './types'
 
-/** Console output as the learner sees it: CRLF → LF, trailing spaces per line and the final newline ignored. */
+// Đầu ra console như người học thấy: CRLF → LF, bỏ khoảng trắng cuối dòng và dòng cuối
 export function normalizeOutput(s: string): string {
   return s
     .replace(/\r\n?/g, '\n')
@@ -11,16 +11,17 @@ export function normalizeOutput(s: string): string {
     .replace(/\n+$/, '')
 }
 
+// Đầu ra thực tế có khớp đầu ra mong đợi không
 export const outputsMatch = (expected: string, actual: string): boolean =>
   normalizeOutput(expected) === normalizeOutput(actual)
 
-/** Lines compared by content: indentation is not graded (the learner cannot change it). */
+// So từng dòng theo nội dung: không chấm thụt lề (người học không đổi được)
 export function checkOrder(step: Pick<OrderStep, 'lines'>, given: string[]): boolean {
   if (given.length !== step.lines.length) return false
   return step.lines.every((l, i) => l.trim() === (given[i] ?? '').trim())
 }
 
-/** One boolean per gap. Whitespace around the answer and inside it is not significant. */
+// Mỗi chỗ trống một giá trị đúng/sai; bỏ khoảng trắng quanh và trong đáp án
 export function checkFill(step: Pick<FillStep, 'blanks'>, given: string[]): boolean[] {
   const squash = (s: string) => s.replace(/\s+/g, '').trim()
   return step.blanks.map((b, i) => {
@@ -29,6 +30,7 @@ export function checkFill(step: Pick<FillStep, 'blanks'>, given: string[]): bool
   })
 }
 
+// Chọn đúng khi tập đáp án trùng khớp
 export function checkChoice(answer: number[], given: number[]): boolean {
   if (answer.length !== given.length) return false
   const a = [...answer].sort()
@@ -36,7 +38,7 @@ export function checkChoice(answer: number[], given: number[]): boolean {
   return a.every((v, i) => v === g[i])
 }
 
-/** Splits fill-step code into text and gap markers. */
+// Tách mã điền chỗ trống thành văn bản và dấu chỗ trống
 export function fillParts(code: string): (string | { gap: number })[] {
   const out: (string | { gap: number })[] = []
   const re = /\[\[(\d+)\]\]/g

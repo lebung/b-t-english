@@ -1,5 +1,4 @@
-// Extras for a chapter of the learner's own book: the hard words above their level (offline, from the CEFR word
-// pack) and an AI comprehension quiz made once per chapter.
+// Từ khó và quiz AI cho chương sách
 import { BookmarkPlus, CheckCircle2, RefreshCw, Sparkles, Trophy } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { AiBadge, QuizQuestion, SaveWordButton, SpeakButton } from '@/components/learning'
@@ -9,6 +8,7 @@ import { api, toApiError, useAction } from '@/lib/api'
 import { useApp } from '@/lib/store'
 import type { BookQuiz, BookQuizResult, BookWord } from '../../contract'
 
+// Từ khó của chương, lưu vào từ vựng
 export function HardWordsPanel({
   words,
   sourceRef,
@@ -111,6 +111,7 @@ export function HardWordsPanel({
   )
 }
 
+// Quiz đọc hiểu của chương
 export function ChapterQuizPanel({
   bookId,
   idx,

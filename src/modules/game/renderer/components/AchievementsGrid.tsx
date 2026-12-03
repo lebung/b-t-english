@@ -1,4 +1,4 @@
-// Achievement badges grouped by tier colour, with lucide icons, progress for locked ones and unlock dates.
+// Huy hiệu thành tựu theo bậc màu, tiến độ và ngày mở khoá
 import { motion } from 'framer-motion'
 import { Lock, Trophy } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -9,7 +9,7 @@ import type { ApiError } from '@/lib/api'
 import { resolveAchievementIcon } from '../lib/achievementIcons'
 import { filterAchievements, sortAchievements, type AchievementFilter } from '../lib/meta'
 
-/** Tier styling – medal colours are illustration colours; legend uses the theme accent. */
+// Màu theo bậc: màu huy chương là màu minh hoạ
 const TIERS: Record<Achievement['tier'], { label: { en: string; vi: string }; ring: string; text: string }> = {
   bronze: {
     label: { en: 'Bronze', vi: 'Đồng' },
@@ -33,6 +33,7 @@ const TIERS: Record<Achievement['tier'], { label: { en: string; vi: string }; ri
   },
 }
 
+// Một huy hiệu thành tựu
 function AchievementBadge({ a, index }: { a: Achievement; index: number }) {
   const L = useL()
   const tx = useTx()
@@ -97,6 +98,7 @@ function AchievementBadge({ a, index }: { a: Achievement; index: number }) {
   )
 }
 
+// Lưới thành tựu có bộ lọc
 export function AchievementsGrid({
   data,
   error,

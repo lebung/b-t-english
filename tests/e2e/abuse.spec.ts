@@ -1,7 +1,4 @@
-// Targeted abuse tests: what a careless or mischievous learner does to the UI. Double/triple clicks and
-// Enter spam on every primary action (exactly one effect, controls disabled while pending), leaving a
-// page mid-request, shortcuts on the wrong page, stacked dialogs, very long and exotic text, empty data,
-// no microphone, offline AI, reloads, rapid theme/language switching, zoom and a burst of rewards.
+// Kiểm thử lạm dụng UI: bấm đúp, spam Enter, rời trang giữa chừng, văn bản dài, offline, reload
 import fs from 'node:fs'
 import path from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
@@ -28,8 +25,8 @@ import {
 } from './helpers'
 
 let lq: LaunchedApp
-// Not serial: after a failure Playwright starts a fresh worker (and app) and carries on with the next test.
 
+// Không chạy tuần tự: sau lỗi Playwright mở worker mới rồi chạy tiếp
 test.beforeAll(async () => {
   lq = await launchApp()
   await stubLeavingActions(lq.app)
@@ -42,7 +39,6 @@ test.afterAll(async () => {
 })
 
 test.afterEach(async () => {
-  // Every test leaves the shared app with normal latency and no injected failures.
   await lq.app.evaluate(() => {
     const s = (globalThis as unknown as { __lqIpc: { delay: object; fail: object } }).__lqIpc
     s.delay = {}
@@ -50,19 +46,20 @@ test.afterEach(async () => {
   })
 })
 
+// Đóng hiệu ứng thưởng rồi đi tới route
 const go = async (page: Page, route: string) => {
   await dismissRewards(page)
   await goto(page, route)
 }
 
-/** Clicks the centre of a control `n` times as fast as a mouse can (no waiting between clicks). */
+// Bấm giữa control n lần liên tiếp, không chờ
 async function hammer(page: Page, target: Locator, n = 3) {
   const box = await target.boundingBox()
   if (!box) throw new Error('target not visible')
   for (let i = 0; i < n; i++) await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
 }
 
-/** Runs `act` with `channel` slowed down and checks it reached the main process exactly once. */
+// Làm chậm kênh rồi kiểm tra main chỉ nhận đúng một lần
 async function exactlyOnce(channel: string, act: () => Promise<void>, delayMs = 700) {
   const before = await ipcCalls(lq.app, channel)
   await setIpcDelay(lq.app, channel, delayMs)
@@ -71,6 +68,7 @@ async function exactlyOnce(channel: string, act: () => Promise<void>, delayMs = 
   expect(await ipcCalls(lq.app, channel), `${channel} calls`).toBe(before + 1)
 }
 
+// Lưu danh sách từ vào từ vựng qua IPC
 async function saveWords(page: Page, words: string[]) {
   await page.evaluate(async (list) => {
     for (const word of list)
@@ -78,8 +76,7 @@ async function saveWords(page: Page, words: string[]) {
   }, words)
 }
 
-// ---------------------------------------------------------------- double submits
-
+// Bấm đúp / gửi lặp
 test.describe('double / triple clicks cause exactly one effect', () => {
   test('save word from the reader', async () => {
     const { page } = lq
@@ -109,7 +106,6 @@ test.describe('double / triple clicks cause exactly one effect', () => {
       for (let i = 0; i < 4; i++) await page.keyboard.press('3')
     })
     await dismissRewards(page)
-    // The next card must not reveal its answer before the learner flips it.
     await expect(page.getByRole('button', { name: /Show answer|Xem đáp án/ })).toBeVisible()
     await page.keyboard.press('Space')
     const good = page.getByRole('button', { name: /Good|Tốt/ }).first()
@@ -198,7 +194,6 @@ test.describe('double / triple clicks cause exactly one effect', () => {
       const res = await window.lq.invoke('cinema:start', { id })
       return res.ok ? (res.data as { path: string[] }) : null
     })
-    // One advance per scene left: never more calls than scenes on the path.
     expect(await ipcCalls(lq.app, 'cinema:advance')).toBeLessThanOrEqual(progress?.path.length ?? 0)
     await assertHealthy(lq, 0)
   })
@@ -241,7 +236,6 @@ test.describe('double / triple clicks cause exactly one effect', () => {
     await expect(btn).toBeVisible()
     await exactlyOnce('journey:roadmapGenerate', async () => {
       await hammer(page, btn, 3)
-      // Regenerating asks for confirmation first.
       const confirm = page.getByRole('dialog').getByRole('button', { name: /Regenerate|Tạo lại|Tạo/ })
       if (await confirm.isVisible().catch(() => false)) await hammer(page, confirm, 3)
     })
@@ -291,12 +285,10 @@ test('reviewing a card that was deleted meanwhile skips it with a note instead o
   await assertHealthy(lq, 0)
 })
 
-// ---------------------------------------------------------------- leaving mid-request
-
+// Rời trang giữa chừng
 test('leaving a page while its request is pending does not hijack navigation or leave spinners', async () => {
   const { page, app } = lq
   const seen = lq.consoleErrors.length
-  // Writing: the learner submits, then leaves before feedback arrives.
   await go(page, '/writing?free=1')
   await page.getByTestId('writing-editor').fill('My favourite place is the beach near my house in Nha Trang.')
   await setIpcDelay(app, 'writing:submit', 1500)
@@ -304,7 +296,6 @@ test('leaving a page while its request is pending does not hijack navigation or 
   await go(page, '/vocabulary')
   await page.waitForTimeout(2200)
   expect(await page.evaluate(() => location.hash)).toBe('#/vocabulary')
-  // Tutor: send and leave.
   await go(page, '/tutor')
   await page.getByTestId('tutor-new').click()
   await page.getByTestId('tutor-start').click()
@@ -314,7 +305,6 @@ test('leaving a page while its request is pending does not hijack navigation or 
   await go(page, '/stats')
   await page.waitForTimeout(2000)
   expect(await page.evaluate(() => location.hash)).toBe('#/stats')
-  // Roadmap: generate and leave.
   await go(page, '/journey')
   await setIpcDelay(app, 'journey:roadmapGenerate', 1500)
   await page.getByTestId('roadmap-regenerate').or(page.getByTestId('roadmap-generate')).first().click()
@@ -328,8 +318,7 @@ test('leaving a page while its request is pending does not hijack navigation or 
   await assertHealthy(lq, seen)
 })
 
-// ---------------------------------------------------------------- shortcuts and dialogs
-
+// Phím tắt và hộp thoại
 test('Space, Enter and 1–4 on pages where they do nothing keep the app on the same page', async () => {
   const { page } = lq
   const seen = lq.consoleErrors.length
@@ -367,7 +356,6 @@ test('Ctrl+K and F1 never stack: one dialog at a time, Esc closes only the top o
   await expect(page.getByRole('dialog')).toHaveCount(1)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  // A palette opened over a page dialog closes first; the page dialog stays.
   await go(page, '/vocabulary')
   await page.getByTestId('vocab-add').click()
   await expect(page.getByTestId('vocab-editor')).toBeVisible()
@@ -378,7 +366,6 @@ test('Ctrl+K and F1 never stack: one dialog at a time, Esc closes only the top o
   await expect(page.getByTestId('vocab-editor')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('vocab-editor')).toHaveCount(0)
-  // The palette caps its query to what search accepts.
   await page.keyboard.press('Control+K')
   await page.getByPlaceholder(/Search lessons|Tìm bài học/).fill('x'.repeat(500))
   expect((await page.getByPlaceholder(/Search lessons|Tìm bài học/).inputValue()).length).toBeLessThanOrEqual(100)
@@ -386,12 +373,10 @@ test('Ctrl+K and F1 never stack: one dialog at a time, Esc closes only the top o
   await assertHealthy(lq, 0)
 })
 
-// ---------------------------------------------------------------- long and exotic text
-
+// Văn bản dài và lạ
 test('very long input is capped with a visible counter and never breaks the layout', async () => {
   const { page } = lq
   const seen = lq.consoleErrors.length
-  // Tutor: 2 500 characters → capped at 2 000 with a counter.
   await go(page, '/tutor')
   await page.getByTestId('tutor-new').click()
   await page.getByTestId('tutor-start').click()
@@ -399,12 +384,10 @@ test('very long input is capped with a visible counter and never breaks the layo
   expect((await page.getByTestId('tutor-input').inputValue()).length).toBe(2000)
   await expect(page.getByTestId('tutor-char-count')).toContainText('2000')
   await assertHealthy(lq, seen)
-  // Writing: 10 000 words → capped, the counter says the limit is reached.
   await go(page, '/writing?free=1')
   await page.getByTestId('writing-editor').fill('word '.repeat(10_000))
   await expect(page.getByTestId('writing-char-limit')).toBeVisible()
   await assertHealthy(lq, seen)
-  // Vocabulary editor: 5 000-character notes are capped with a counter.
   await go(page, '/vocabulary')
   await page.getByTestId('vocab-add').click()
   const editor = page.getByTestId('vocab-editor')
@@ -440,7 +423,6 @@ test('emoji, RTL and zero-width text render without breaking the layout', async 
     await page.waitForTimeout(400)
     await assertHealthy(lq, seen)
   }
-  // Every due flashcard (including the 75-letter word) fits on both sides of the card.
   await go(page, '/vocabulary/review')
   for (let i = 0; i < 30; i++) {
     await dismissRewards(page)
@@ -469,7 +451,6 @@ test('a drill left open for five hours still saves, and over-long answers are ca
   await page.locator('[data-testid^="grammar-topic-"]').first().click()
   await page.getByTestId('grammar-start-drill').click()
   await expect(page.getByTestId('grammar-drill')).toBeVisible()
-  // The learner went to lunch (and dinner): the clock jumps five hours.
   await page.evaluate(() => {
     const real = Date.now.bind(Date)
     Date.now = () => real() + 5 * 3600 * 1000
@@ -496,8 +477,7 @@ test('a drill left open for five hours still saves, and over-long answers are ca
   await assertHealthy(lq, 0)
 })
 
-// ---------------------------------------------------------------- failures
-
+// Lỗi
 test('offline AI: a clear error with Retry, and Retry works once back online', async () => {
   const { page, app } = lq
   await go(page, '/tutor')
@@ -508,13 +488,11 @@ test('offline AI: a clear error with Retry, and Retry works once back online', a
   await page.keyboard.press('Enter')
   const alert = page.getByRole('alert').filter({ hasText: /Internet/ })
   await expect(alert).toBeVisible()
-  // The draft is kept so nothing is lost.
   await expect(page.getByTestId('tutor-input')).toHaveValue('Can you help me with the present perfect?')
   await setIpcFailure(app, 'tutor:send', null)
   await alert.getByRole('button', { name: /Try again|Thử lại/ }).click()
   await expect(page.getByTestId('tutor-msg-assistant').last()).toBeVisible()
   await expect(alert).toHaveCount(0)
-  // Writing feedback offline: the submission is kept and the error is explained.
   await go(page, '/writing?free=1')
   await page
     .getByTestId('writing-editor')
@@ -527,7 +505,6 @@ test('offline AI: a clear error with Retry, and Retry works once back online', a
   await page.getByTestId('writing-submit').click()
   await dismissRewards(page)
   await expect(page.getByTestId('writing-feedback')).toBeVisible()
-  // Roadmap with AI offline.
   await go(page, '/journey')
   await setIpcFailure(app, 'journey:roadmapGenerate', OFFLINE_ERROR)
   await page.getByTestId('roadmap-regenerate').or(page.getByTestId('roadmap-generate')).first().click()
@@ -645,7 +622,6 @@ test('zoom 50%–200%: sidebar, top bar and content never overlap', async () => 
         if (nav && main && nav.right > main.left + 1) problems.push('sidebar overlaps content')
         if (header && main && header.bottom > main.top + 1) problems.push('top bar overlaps content')
         if (docOverflow > 1) problems.push(`window scrolls horizontally by ${docOverflow}px`)
-        // Top-bar controls must not overlap each other.
         const ctrls = [...(document.querySelector('header')?.children ?? [])].map((c) => c.getBoundingClientRect())
         for (let i = 1; i < ctrls.length; i++)
           if (ctrls[i]!.width && ctrls[i - 1]!.width && ctrls[i]!.left < ctrls[i - 1]!.right - 1)
@@ -689,20 +665,17 @@ test('a burst of rewards shows one celebration at a time and can be skipped at o
   const left = async () => Number((await page.getByTestId('reward-remaining').innerText()).match(/\d+/)?.[0])
   await page.waitForTimeout(500)
   const before = await left()
-  // A double click on "Keep going" moves on by exactly one card.
   await page.getByTestId('reward-continue').dblclick()
   await page.waitForTimeout(600)
   expect(await left()).toBe(before - 1)
   await expect(page.getByTestId('reward-continue')).toHaveCount(1)
   await page.getByTestId('reward-skip-all').click()
   await expect(page.getByTestId('reward-continue')).toHaveCount(0)
-  // XP toasts are capped, so the corner never fills the screen.
   expect(await page.locator('[aria-live="polite"] > *').count()).toBeLessThanOrEqual(4)
   await assertHealthy(lq, 0)
 })
 
-// ---------------------------------------------------------------- fresh-app scenarios
-
+// Kịch bản app mới
 test.describe('fresh profile', () => {
   let fresh: LaunchedApp
   test.beforeAll(async () => {
@@ -782,7 +755,6 @@ test.describe('fresh profile', () => {
       await page.waitForTimeout(500)
       await dismissRewards(page)
       await assertHealthy(fresh, 0)
-      // Nothing stays in a loading state forever.
       await expect(page.locator('main [aria-busy="true"]'), `${route} still loading`).toHaveCount(0, { timeout: 5000 })
     }
     await goto(page, '/vocabulary/review')

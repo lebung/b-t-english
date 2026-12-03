@@ -1,6 +1,4 @@
-// ISTQB mode: CTFL v4.0.1 exam simulator with immutable attempt history, a comparison engine with comparability
-// checks, strict (non-flattering) assessment reports stored as audited versions, and an AI question pipeline that
-// never replaces an answer key silently. Runs with the deterministic mock AI.
+// Chế độ ISTQB: mô phỏng đề CTFL 4.0.1, lịch sử bất biến, so sánh, báo cáo nghiêm ngặt, pipeline câu hỏi AI
 import { describe, expect, it, vi } from 'vitest'
 import { runModuleMigrations } from '../../src/main/db/migrations'
 import type { Kernel } from '../../src/main/kernel'
@@ -13,6 +11,7 @@ import type { ExamView } from '../../src/modules/istqb/shared/types'
 import { makeKernel } from '../helpers/kernel'
 
 const KEY = new Map(BUNDLED.map((q) => [q.stem, q.answer]))
+// Chọn các đáp án sai của một câu theo khoá
 const wrong = (v: ExamView['questions'][number]) => {
   const key = KEY.get(v.stem)!
   return v.options
@@ -21,17 +20,18 @@ const wrong = (v: ExamView['questions'][number]) => {
     .map((o) => o.key)
 }
 
+// Dựng dịch vụ ISTQB với đồng hồ chỉnh được, AI giả và seed xác định
 async function setup() {
   let t = new Date('2026-12-02T08:00:00Z').getTime()
   const { kernel } = await makeKernel({ now: () => new Date(t) })
-  runModuleMigrations(kernel.db, 'istqb', ISTQB_MIGRATIONS) // no-op once the module is registered
+  runModuleMigrations(kernel.db, 'istqb', ISTQB_MIGRATIONS)
   let seed = 0
   const svc = new IstqbService(kernel, () => ((seed = (seed * 9301 + 49297) % 233280), seed / 233280))
   const tick = (sec: number) => (t += sec * 1000)
   return { kernel, svc, tick }
 }
 
-/** Answers `correct` questions right (the rest wrong), spending 40 s per question. */
+// Trả lời đúng `correct` câu (còn lại sai), mỗi câu 40 giây
 function takeExam(svc: IstqbService, tick: (s: number) => void, view: ExamView, correct: number) {
   let elapsed = 0
   view.questions.forEach((q, i) => {
@@ -49,6 +49,7 @@ function takeExam(svc: IstqbService, tick: (s: number) => void, view: ExamView, 
   return svc.submit({ attemptId: view.attemptId, elapsedSec: elapsed })
 }
 
+// Khẳng định câu lệnh bị trigger chặn vì bất biến / chỉ ghi thêm
 const raises = (k: Kernel, sql: string, params: (string | number)[] = []) =>
   expect(() => k.db.run(sql, params)).toThrow(/immutable|append-only/)
 
@@ -130,7 +131,6 @@ describe('ISTQB – exam simulator', () => {
     expect(() => svc.discard(v.attemptId)).toThrow()
     const w = svc.start({ mode: 'adaptive', nonNative: false, size: 10 })
     expect(svc.discard(w.attemptId)).toBeNull()
-    // synced summary row carries no question text; the day counts for the streak
     const row = kernel.db.get<{ details: string }>("SELECT details FROM lesson_attempts WHERE module = 'istqb'")!
     expect(JSON.parse(row.details)).toMatchObject({ mode: 'standard', score: 20, max: 40, passed: false })
     expect(row.details).not.toMatch(/stem|options/)
@@ -184,7 +184,6 @@ describe('ISTQB – history, comparison, diagnostics', () => {
     expect(r.items.every((i) => !seen.has(i.qid) && i.seenBefore === 0)).toBe(true)
     const c = svc.compare([a.summary.id, r.summary.id])
     expect(c.pairs[0]!.result.comparable).toBe(false)
-    // the learner reads Vietnamese mode names, never the internal codes
     expect(c.pairs[0]!.result.limitations.join(' ')).toMatch(/đề chuẩn 40 câu và chẩn đoán/)
     expect(c.pairs[0]!.result.limitations.join(' ')).not.toMatch(/standard|diagnostic/)
   })
@@ -231,7 +230,6 @@ describe('ISTQB – history, comparison, diagnostics', () => {
     const f = svc.dashboard({ from: '2026-12-04' })
     expect(f.stats.standardAttempts).toBe(2)
     expect(f.trend.map((t) => t.score)).toEqual([25, 30])
-    // a filter can never hide a bad exam from the readiness verdict
     expect(f.readiness).toEqual(d.readiness)
     expect(svc.dashboard({ mode: 'diagnostic' }).stats).toMatchObject({
       attempts: 0,
@@ -245,7 +243,7 @@ describe('ISTQB – history, comparison, diagnostics', () => {
     const perLo = new Map<string, number>()
     for (const q of BUNDLED) perLo.set(q.lo, (perLo.get(q.lo) ?? 0) + 1)
     const lo = [...perLo.entries()].filter(([, n]) => n <= 4).sort((a, b) => a[1] - b[1])[0]![0]
-    // answer every question of that LO wrongly, so nothing unseen is left and misconceptions are recorded
+    // Làm sai mọi câu của LO đó để không còn câu chưa gặp và ghi nhận hiểu lầm
     takeExam(svc, tick, svc.start({ mode: 'diagnostic', nonNative: false, focusLos: [lo] }), 0)
     expect(() => svc.start({ mode: 'diagnostic', nonNative: false, focusLos: [lo] })).toThrow(/Không đủ câu hỏi mới/)
 
@@ -263,9 +261,7 @@ describe('ISTQB – history, comparison, diagnostics', () => {
     const v = svc.start({ mode: 'diagnostic', nonNative: false, focusLos: [lo] })
     expect(v.questions.length).toBeGreaterThanOrEqual(3)
     expect(v.questions.every((q) => q.lo === lo)).toBe(true)
-    // the exam screen shows one neutral practice label; the new questions are the mock-generated ones
     expect(v.questions.filter((q) => q.stem.startsWith('[Mock')).length).toBe(3)
-    // a single focus LO aims at 4 unseen questions: one more is generated, after that nothing
     svc.discard(v.attemptId)
     expect((await svc.prepareDiagnostic({ focusLos: [lo] })).generated).toBe(1)
     run.mockClear()
@@ -295,7 +291,7 @@ describe('ISTQB – strict assessment reports', () => {
     raises(kernel, 'DELETE FROM istqb_reports WHERE id = ?', [r1.id])
     const data = r1.data as AssessmentReport
     expect(FLATTERY.test(JSON.stringify(data))).toBe(false)
-    expect(data.strengths).toEqual([]) // one exam never validates a strength
+    expect(data.strengths).toEqual([])
     expect(['low', 'insufficient']).toContain(data.confidence)
     expect(svc.reports().map((x) => x.version)).toEqual([2, 1])
     const g = await svc.report({ kind: 'readiness', attemptIds: [] })
@@ -316,7 +312,7 @@ describe('ISTQB – strict assessment reports', () => {
 describe('ISTQB – question pipeline', () => {
   it('keeps the source key when the AI reviewer disagrees, and flags the question instead', async () => {
     const { svc } = await setup()
-    // mock reviewer always answers the first option; the source key is b
+    // Reviewer giả luôn chọn đáp án đầu; khoá nguồn là b
     const res = await svc.importQuestions({ text: 'Which of the following is a typical test objective?\nAnswer: b' })
     expect(res.added).toHaveLength(1)
     const q = res.added[0]!
@@ -335,7 +331,6 @@ describe('ISTQB – question pipeline', () => {
     const v2 = svc.setStatus({ id: q.id, version: 1, status: 'approved', answer: ['b'] })
     expect(v2).toMatchObject({ version: 2, answer: ['b'], status: 'approved' })
     expect(svc.bank({ status: 'approved' }).find((x) => x.id === q.id)!.version).toBe(2)
-    // duplicates are not imported twice
     expect(
       (await svc.importQuestions({ text: 'Which of the following is a typical test objective?' })).skipped[0],
     ).toMatch(/trùng/)
@@ -349,7 +344,7 @@ describe('ISTQB – question pipeline', () => {
     })
     const q = added[0]!
     expect(q).toMatchObject({ source: 'sample-import', official: true, status: 'approved' })
-    expect(q.lo).toBe(SYLLABUS.sampleExamLos.A!.find((s) => s.number === 1)!.lo) // the text says question 1
+    expect(q.lo).toBe(SYLLABUS.sampleExamLos.A!.find((s) => s.number === 1)!.lo)
     expect(q.originLabel).toMatch(/Sample Exam A/)
     expect(svc.overview().sampleSets).toEqual([{ set: 'A', questions: 1 }])
     const std = svc.start({ mode: 'standard', nonNative: false })
@@ -366,7 +361,7 @@ describe('ISTQB – question pipeline', () => {
     expect(added.length).toBeGreaterThanOrEqual(1)
     for (const q of added) {
       expect(q.originLabel).toMatch(/do AI tạo.*không phải câu hỏi chính thức/)
-      // 10 AI stages + answer key, duplicate check and difficulty (named stages added by the app)
+      // 10 giai đoạn AI + khoá đáp án, kiểm tra trùng và độ khó (do app thêm)
       expect(q.review?.stages).toHaveLength(13)
       expect(q.status).toBe('approved')
       expect(q.explanation?.optionsVi.a).toMatch(/^Đúng/)

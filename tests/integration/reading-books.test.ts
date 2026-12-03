@@ -1,5 +1,4 @@
-// Phase 7 (reading): the learner's own books. Import an EPUB / .txt over IPC, read chapter by chapter with progress,
-// XP only for the first honest read of a chapter, highlights and AI sentence help inside chapters, delete.
+// Giai đoạn 7 (đọc): sách của người học: nhập EPUB/.txt, đọc theo chương, XP chỉ cho lần đọc thật đầu tiên, highlight, hỗ trợ câu bằng AI
 import { describe, expect, it } from 'vitest'
 import type {
   BookChapterResult,
@@ -16,6 +15,7 @@ import { MAX_COUNTED_WPM } from '../../src/modules/reading/main/bookService'
 import { filler, makeEpub } from '../helpers/epub'
 import { makeApp } from '../helpers/kernel'
 
+// Sách EPUB mẫu (base64) để nhập
 const epub = (title = 'River Town') =>
   makeEpub({
     title,
@@ -48,7 +48,6 @@ describe('reading – your own books', () => {
     const v = await call<BookView>('reading:book', { id: b.id })
     expect(v.chapters.map((c) => c.title)).toEqual(['TOC: Morning', 'TOC: Noon', 'TOC: Night'])
     expect(v.chapters.every((c) => c.words > 50 && c.completedAt === null)).toBe(true)
-    // the same book twice is refused
     await expect(call('reading:importBook', { name: 'again.epub', base64: epub() })).rejects.toMatchObject({
       ipc: { code: 'book_exists' },
     })
@@ -64,7 +63,7 @@ describe('reading – your own books', () => {
 
     const xp = () => kernel.progress.totalXp()
     const before = xp()
-    // 100+ words in 2 seconds: too fast to count
+    // Hơn 100 từ trong 2 giây: nhanh quá nên không tính
     const fast = await call<BookChapterResult>('reading:completeChapter', { id: b.id, idx: 1, seconds: 2 })
     expect(fast).toMatchObject({ tooFast: true, firstTime: true, reward: null })
     expect(fast.wpm).toBeGreaterThan(MAX_COUNTED_WPM)
@@ -84,7 +83,6 @@ describe('reading – your own books', () => {
     expect(v.chapters[1]).toMatchObject({ wpm: again.wpm })
     expect(v.chapters[1]?.completedAt).not.toBeNull()
 
-    // the last chapter has no next one
     const last = await call<BookChapterResult>('reading:completeChapter', { id: b.id, idx: 2, seconds: 60 })
     expect(last.next).toBeNull()
     await expect(call('reading:bookChapter', { id: b.id, idx: 3 })).rejects.toMatchObject({
@@ -155,13 +153,12 @@ describe('reading – your own books', () => {
       expect(w.vi.length).toBeGreaterThan(0)
     }
     const keeper = ch.hardWords.find((w) => w.word === 'keeper')
-    expect(keeper?.count).toBe(3) // twice in the text, once in the filler paragraph
-    // the 12 words closest to the learner's level, in reading order
+    expect(keeper?.count).toBe(3)
+    // 12 từ gần trình độ người học nhất, theo thứ tự đọc
     expect(ch.hardWords.length).toBeLessThanOrEqual(12)
     expect(ch.hardWords.map((w) => w.word)).toEqual(expect.arrayContaining(['keeper', 'reluctant', 'glimpse']))
     expect(ch.aiAvailable).toBe(true)
 
-    // checking before any quiz exists is a user error
     await expect(call('reading:checkChapterQuiz', { id: b.id, idx: 0, answers: [0] })).rejects.toMatchObject({
       ipc: { code: 'quiz_missing' },
     })
@@ -169,7 +166,7 @@ describe('reading – your own books', () => {
     expect(quiz.questions.length).toBeGreaterThanOrEqual(3)
     expect(quiz.last).toBeNull()
     expect(quiz.questions[0]?.id).toBe(`book:${b.id}:0-q1`)
-    // kept: the same questions come back without a new AI call
+    // Được lưu: cùng bộ câu hỏi trả về mà không gọi AI lần nữa
     expect((await call<BookQuiz>('reading:chapterQuiz', { id: b.id, idx: 0 })).questions).toEqual(quiz.questions)
 
     const skillBefore = kernel.learner.skillLevels().find((x) => x.skill === 'reading')!.score
@@ -188,7 +185,6 @@ describe('reading – your own books', () => {
       correct: 0,
       total: quiz.questions.length,
     })
-    // a new set on request
     expect(
       (await call<BookQuiz>('reading:chapterQuiz', { id: b.id, idx: 0, fresh: true })).questions.length,
     ).toBeGreaterThan(0)

@@ -1,4 +1,4 @@
-// Offline dictionary search (472 entries + content glossaries) with AI explanation on demand and save.
+// Tra từ điển offline, giải thích AI theo yêu cầu và lưu từ
 import { BookOpen, Check, Search, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { DictionaryResult, SearchResult } from '@shared/types'
@@ -8,6 +8,7 @@ import { useL } from '@/i18n'
 import { api, toApiError, type ApiError } from '@/lib/api'
 import { useApp } from '@/lib/store'
 
+// Ô tìm và danh sách kết quả từ điển
 export function DictionaryPanel({ initialWord, onSaved }: { initialWord?: string; onSaved: () => void }) {
   const L = useL()
   const [q, setQ] = useState(initialWord ?? '')
@@ -15,6 +16,7 @@ export function DictionaryPanel({ initialWord, onSaved }: { initialWord?: string
   const [searching, setSearching] = useState(false)
   const [selected, setSelected] = useState<string | null>(initialWord?.trim() || null)
 
+  // Có từ khởi đầu thì điền vào ô tìm
   useEffect(() => {
     if (initialWord?.trim()) {
       setQ(initialWord)
@@ -22,7 +24,7 @@ export function DictionaryPanel({ initialWord, onSaved }: { initialWord?: string
     }
   }, [initialWord])
 
-  // Browse (empty query) or search the whole offline dictionary; saved words are merged in by the lookup itself.
+  // Duyệt (ô tìm trống) hoặc tìm trong cả từ điển; từ đã lưu được gộp sẵn
   useEffect(() => {
     const term = q.trim()
     let alive = true
@@ -137,6 +139,7 @@ export function DictionaryPanel({ initialWord, onSaved }: { initialWord?: string
   )
 }
 
+// Một mục từ điển, có giải thích AI và lưu
 function Entry({ word, onSaved }: { word: string; onSaved: () => void }) {
   const L = useL()
   const [result, setResult] = useState<DictionaryResult | null | undefined>(undefined)
@@ -144,6 +147,7 @@ function Entry({ word, onSaved }: { word: string; onSaved: () => void }) {
   const [aiLoading, setAiLoading] = useState(false)
   const [saving, setSaving] = useState(false)
 
+  // Tra từ khi từ đổi; bỏ kết quả của lần tra cũ
   useEffect(() => {
     let alive = true
     api('vocab:lookup', { word })
@@ -158,6 +162,7 @@ function Entry({ word, onSaved }: { word: string; onSaved: () => void }) {
     }
   }, [word])
 
+  // Xin AI giải thích từ
   const askAi = async () => {
     setAiLoading(true)
     setError(null)
@@ -170,6 +175,7 @@ function Entry({ word, onSaved }: { word: string; onSaved: () => void }) {
     }
   }
 
+  // Lưu từ vào sổ
   const save = async () => {
     if (!result) return
     const e = result.entry

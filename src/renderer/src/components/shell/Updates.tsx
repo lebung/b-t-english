@@ -1,5 +1,4 @@
-// Self-update UI: the banner at the top of every page when a newer version exists, and the "App updates" card in
-// Settings → About. The work happens in the main process (UpdateService); these only show its status.
+// UI cập nhật: banner đầu trang khi có bản mới và thẻ cập nhật ở Settings → About (việc chính ở main)
 import { AlertTriangle, Download, RefreshCw, Rocket, Sparkles, X } from 'lucide-react'
 import { useState } from 'react'
 import type { UpdateStatus } from '@shared/types'
@@ -11,6 +10,7 @@ import { Button, Card, Modal, ProgressBar, Toggle } from '../ui'
 
 const RELEASES_URL = 'https://github.com/lebung/b-t-english-releases/releases/latest'
 
+// Ghi chú phát hành của bản mới
 function ReleaseNotes({ status, open, onClose }: { status: UpdateStatus; open: boolean; onClose: () => void }) {
   const L = useL()
   return (
@@ -30,7 +30,7 @@ function ReleaseNotes({ status, open, onClose }: { status: UpdateStatus; open: b
   )
 }
 
-/** One line describing where the update stands. */
+// Một dòng mô tả trạng thái cập nhật
 function useStatusText(s: UpdateStatus): string {
   const L = useL()
   switch (s.state) {
@@ -66,6 +66,7 @@ function useStatusText(s: UpdateStatus): string {
   }
 }
 
+// Nút cài bản cập nhật
 function InstallButton({ status, size = 'md' }: { status: UpdateStatus; size?: 'sm' | 'md' }) {
   const L = useL()
   const install = useUpdates((s) => s.install)
@@ -88,7 +89,7 @@ function InstallButton({ status, size = 'md' }: { status: UpdateStatus; size?: '
   )
 }
 
-/** Banner above the page content while a newer version is available, downloading or ready. */
+// Banner trên nội dung khi có bản mới, đang tải hoặc sẵn sàng
 export function UpdateBanner() {
   const L = useL()
   const status = useUpdates((s) => s.status)
@@ -162,7 +163,7 @@ const EMPTY: UpdateStatus = {
   installWhenReady: false,
 }
 
-/** Settings → About: current version, manual check, the update button and the "update automatically" switch. */
+// Settings → About: phiên bản, kiểm tra thủ công, nút cập nhật, công tắc tự cập nhật
 export function UpdateCard() {
   const L = useL()
   const status = useUpdates((s) => s.status)

@@ -1,6 +1,4 @@
-// Java source display and editing: a tiny highlighter, a read-only code block and a light editor (textarea over
-// a highlighted layer; Tab indents, Enter keeps the indentation). No editor library: the lessons only need short
-// programs, and this keeps the bundle small.
+// Hiển thị và soạn mã Java: bộ tô màu nhỏ, khối mã chỉ đọc, trình soạn nhẹ không cần thư viện
 import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { cx } from '@/components/ui'
 
@@ -16,7 +14,7 @@ const TYPES = new Set(['String', 'System', 'Scanner', 'Math', 'Integer', 'Double
 
 type Token = { t: 'kw' | 'type' | 'str' | 'num' | 'com' | 'txt'; v: string }
 
-/** Splits Java source into coloured tokens (line by line safe: block comments are rare in lessons). */
+// Tách mã Java thành token màu theo từng dòng
 export function tokenize(src: string): Token[] {
   const out: Token[] = []
   const re =
@@ -44,6 +42,7 @@ const TONE: Record<Token['t'], string> = {
   txt: '',
 }
 
+// Khối mã Java tô màu, chỉ đọc
 export function Highlighted({ code }: { code: string }) {
   return (
     <>
@@ -62,7 +61,7 @@ export function Highlighted({ code }: { code: string }) {
 
 const BOX = 'rounded-xl border border-line bg-surface-2/70 font-code text-[13px] leading-6'
 
-/** Read-only program with line numbers; `marks` highlights lines (e.g. the line of a compile error). */
+// Chương trình chỉ đọc có số dòng; marks tô sáng các dòng (vd lỗi biên dịch)
 export function CodeBlock({
   code,
   marks = [],
@@ -90,7 +89,7 @@ export function CodeBlock({
   )
 }
 
-/** Editable program: a transparent textarea over the highlighted text, kept in sync on every change/scroll. */
+// Trình soạn: textarea trong suốt phủ lên lớp mã tô màu
 export function CodeEditor({
   value,
   onChange,
@@ -104,7 +103,6 @@ export function CodeEditor({
   marks?: number[]
   minLines?: number
   label: string
-  /** Ctrl+Enter */
   onRun?: () => void
 }) {
   const ta = useRef<HTMLTextAreaElement>(null)
@@ -134,6 +132,7 @@ export function CodeEditor({
     pendingCaret.current = caret
   }
 
+  // Xử lý Tab, Enter và } trong trình soạn
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     const el = e.currentTarget
     const { selectionStart: s, selectionEnd: en } = el
@@ -153,7 +152,7 @@ export function CodeEditor({
       const text = `\n${indent}${extra}`
       replace(s, en, text, s + text.length)
     } else if (e.key === '}' && s === en) {
-      // Typing } on a line that only has indentation dedents it by one level.
+      // Gõ } trên dòng chỉ có thụt lề thì lùi một cấp
       const lineStart = value.lastIndexOf('\n', s - 1) + 1
       const before = value.slice(lineStart, s)
       if (/^ {4,}$/.test(before)) {

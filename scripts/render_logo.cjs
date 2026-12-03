@@ -1,6 +1,4 @@
-// Renders build/logo.svg to build/icon.png (1024 px, transparent) with Electron's own Chromium.
-// Usage (repo root): npx electron --force-device-scale-factor=1 scripts/render_logo.cjs
-// Then run `python -I scripts/make_icons.py` (ICO) and `python -I web/scripts/make_icons.py` (PWA icons).
+// Vẽ build/logo.svg thành build/icon.png bằng Chromium của Electron: npx electron --force-device-scale-factor=1 scripts/render_logo.cjs
 const fs = require('node:fs')
 const path = require('node:path')
 const { app, BrowserWindow } = require('electron')

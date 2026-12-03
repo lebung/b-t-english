@@ -1,42 +1,38 @@
-// Adaptive placement test: one computerized adaptive test (CAT) per skill on an IRT model (see ./irt). Each answer
-// updates the ability estimate; the next item is the most informative one at that estimate; a skill stops once the
-// estimate is precise enough (or after ITEMS_PER_SKILL items). The ability maps to a CEFR level and a score.
+// Bài xếp lớp thích ứng (CAT) theo từng kỹ năng trên mô hình IRT
 import type { AssessmentItem, Cefr } from '@shared/content'
 import { CEFR_THETA, eap, itemFromCefr, mostInformative, thetaToCefr, type IrtItem } from './irt'
 
-/** Upper bound per skill; most learners stop earlier. */
+/** Số câu tối đa cho mỗi kỹ năng; đa số người học dừng sớm hơn. */
 export const ITEMS_PER_SKILL = 10
 export const MIN_ITEMS_PER_SKILL = 5
-/** Stop a skill once the standard error of the ability estimate is below this (≈ half a CEFR level). */
+/** Dừng kỹ năng khi sai số chuẩn của ước lượng nhỏ hơn mức này (~nửa bậc CEFR). */
 export const TARGET_SE = 0.45
 
 export interface AnsweredItem {
   itemId: string
   cefr: Cefr
   correct: boolean
-  /** IRT parameters of the item when known (else derived from its CEFR level, 4 options). */
+  /** Tham số IRT của câu (nếu thiếu thì suy từ mức CEFR, 4 lựa chọn). */
   irt?: IrtItem
 }
 
-/** IRT parameters of a bank item: explicit `difficulty` wins, else its CEFR level. */
+// Tham số IRT của câu hỏi: `difficulty` tường minh thắng, không thì suy từ CEFR
 export function irtOf(item: Pick<AssessmentItem, 'cefr' | 'options'> & { difficulty?: number }): IrtItem {
   const base = itemFromCefr(item.cefr, item.options.length)
   return item.difficulty === undefined ? base : { ...base, b: item.difficulty }
 }
 
+// Đổi các câu đã trả lời sang dạng phản hồi IRT (thiếu tham số thì suy từ CEFR)
 function responses(answered: AnsweredItem[]) {
   return answered.map((a) => ({ ...(a.irt ?? itemFromCefr(a.cefr, 4)), correct: a.correct }))
 }
 
-/** Current ability estimate for a skill, starting from the learner's self-assessed level. */
+// Ước lượng năng lực hiện tại, xuất phát từ trình độ người học tự đánh giá
 export function abilityOf(answered: AnsweredItem[], startLevel: Cefr): { theta: number; se: number } {
   return eap(responses(answered), CEFR_THETA[startLevel])
 }
 
-/**
- * Next item for a skill, or null when the skill is finished (enough precision, the item limit, or no items left).
- * `rng` (seeded per attempt) varies which of the most informative items is shown, so retakes differ.
- */
+// Chọn câu kế tiếp, null khi đã đủ độ chính xác/hết số câu; rng làm mỗi lần thi khác nhau
 export function nextAssessmentItem(
   bank: AssessmentItem[],
   answered: AnsweredItem[],
@@ -52,7 +48,7 @@ export function nextAssessmentItem(
   return mostInformative(pool, used, theta, rng)?.item ?? null
 }
 
-/** Level, in-level score (0–100) and accuracy for a skill's answers. */
+// Trình độ, điểm trong bậc (0-100) và độ chính xác của các câu đã làm
 export function estimateLevel(
   answered: AnsweredItem[],
   startLevel: Cefr = 'A2',

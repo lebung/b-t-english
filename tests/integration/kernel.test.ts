@@ -136,7 +136,7 @@ describe('kernel IPC', () => {
     const { kernel } = await makeKernel()
     expect(kernel.content.reading().length).toBeGreaterThanOrEqual(18)
     expect(kernel.content.stories().length).toBe(7)
-    // 192 bundled items + 40 generated vocabulary items per CEFR level (cefr-vocab pack)
+    // 192 mục có sẵn + 40 mục từ vựng sinh ra cho mỗi cấp CEFR (gói cefr-vocab)
     const items = kernel.content.assessment()
     expect(items.filter((i) => !i.id.startsWith('cefr-')).length).toBe(192)
     expect(items.filter((i) => i.id.startsWith('cefr-')).length).toBe(240)
@@ -187,7 +187,6 @@ describe('app updates IPC', () => {
     expect((await call<UpdateStatus>('update:status')).state).toBe('available')
     expect((await call<UpdateStatus>('update:install')).installWhenReady).toBe(true)
     expect((await call<UpdateStatus>('update:check')).state).toBe('none')
-    // Defaults to on; switching it off does not check, switching it back on does.
     expect((await call<AppSettings>('settings:get')).autoUpdate).toBe(true)
     await call('settings:update', { autoUpdate: false })
     await call('settings:update', { autoUpdate: true })

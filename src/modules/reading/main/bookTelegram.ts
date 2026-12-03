@@ -1,10 +1,4 @@
-// Reading your own books on the phone: /sach continues the book you read last, a phone-sized page at a time with
-// the page's hard words and their meanings; buttons turn pages, save the hard words, and finish the chapter (it
-// counts like in the app: XP and progress the first time, timed from when its first page was opened).
-// "/sach ds" lists the books, "/sach 2" opens the second one of that list, "/sach tk" shows the reading stats,
-// "/sach tim <word>" finds a word or phrase in the book read last, with buttons to the pages it is on, and
-// "/sach tuan" shows the reading week, "/sach nhac" shows or changes the evening nudge that keeps the reading streak ("/sach nhac tat", "/sach nhac 21:30").
-// A chapter continues at the page where the learner stopped (in the app or on the phone).
+// Đọc sách riêng trên điện thoại qua lệnh /sach (trang, từ khó, lưu từ, hoàn thành chương)
 import type { Kernel } from '../../../main/kernel'
 import { escapeHtml } from '../../../main/kernel/telegram/format'
 import type { TelegramButton, TelegramReply } from '../../../main/kernel/telegram/port'
@@ -13,6 +7,7 @@ import { goalLabel, goalProgress, readingWeek } from '../shared/week'
 import { weekHtml } from './bookWeek'
 import type { BookService } from './bookService'
 
+// Nội dung HTML của một trang kèm từ khó
 export function pageHtml(p: BookPhonePage): string {
   const words = p.hardWords.map((w) => `• <b>${escapeHtml(w.word)}</b> (${w.cefr}) – ${escapeHtml(w.vi.join('; '))}`)
   return [
@@ -27,6 +22,7 @@ export function pageHtml(p: BookPhonePage): string {
   ].join('\n')
 }
 
+// Nút lật trang, lưu từ và hoàn thành chương
 export function pageButtons(p: BookPhonePage): TelegramButton[][] {
   const at = `${p.handle}:${p.idx}`
   const nav: TelegramButton[] = []
@@ -40,7 +36,7 @@ export function pageButtons(p: BookPhonePage): TelegramButton[][] {
 
 const BARS = '▁▂▃▄▅▆▇█'
 
-/** Words per day as a one-line bar chart (an empty day is the lowest bar). */
+// Số từ mỗi ngày dạng biểu đồ cột một dòng
 export function sparkline(values: number[]): string {
   const max = Math.max(0, ...values)
   return values
@@ -48,6 +44,7 @@ export function sparkline(values: number[]): string {
     .join('')
 }
 
+// Thống kê đọc dạng tin nhắn
 export function statsHtml(s: BookStats): string {
   if (!s.chaptersRead)
     return '📊 Bạn chưa đọc xong chương sách nào. Gõ /sach để đọc tiếp, rồi bấm "✅ Xong chương" ở trang cuối.'
@@ -71,9 +68,10 @@ export function statsHtml(s: BookStats): string {
   ].join('\n')
 }
 
-/** Search hits shown on the phone at most (each with a button to its page). */
+// Số kết quả tìm tối đa hiện trên điện thoại
 export const PHONE_SEARCH_HITS = 5
 
+// Kết quả tìm trong sách dạng tin nhắn
 export function searchHtml(title: string, r: BookSearchResult): string {
   const q = `"<b>${escapeHtml(r.query)}</b>"`
   if (!r.total) return `🔎 Không thấy ${q} trong <i>${escapeHtml(title)}</i>.`
@@ -91,6 +89,7 @@ export function searchHtml(title: string, r: BookSearchResult): string {
   ].join('\n')
 }
 
+// Đăng ký lệnh /sach và các nút bấm
 export function registerBookTelegram(kernel: Kernel, books: BookService): void {
   const tg = kernel.telegram
 

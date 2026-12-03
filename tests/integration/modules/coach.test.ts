@@ -16,9 +16,10 @@ import type {
 } from '../../../src/modules/coach/types'
 import { makeApp } from '../../helpers/kernel'
 
-// 2026-11-05 is a Thursday (ISO week 45: Mon 02 – Sun 08).
+// 05/11/2026 là thứ Năm (tuần ISO 45: thứ Hai 02 – Chủ nhật 08)
 const local = (d: number, hh: number, mm = 0, month = 10) => new Date(2026, month, d, hh, mm)
 
+// App có đồng hồ chỉnh được, ghi lại thông báo của kernel
 async function setup(opts: { mockAi?: boolean } = {}) {
   const clock = { now: local(5, 10) }
   const app = await makeApp({ mockAi: opts.mockAi, now: () => clock.now })
@@ -27,6 +28,7 @@ async function setup(opts: { mockAi?: boolean } = {}) {
   return { ...app, clock, notes, tg: app.kernel.telegram as NullTelegram }
 }
 
+// Ghi một hoạt động tại thời điểm `at` rồi trả đồng hồ về
 function record(k: Kernel, clock: { now: Date }, at: Date, ev: Parameters<Kernel['progress']['record']>[0]) {
   const prev = clock.now
   clock.now = at
@@ -34,7 +36,7 @@ function record(k: Kernel, clock: { now: Date }, at: Date, ev: Parameters<Kernel
   clock.now = prev
 }
 
-/** Seeds a learning history across the current and previous week / month. */
+// Gieo lịch sử học qua tuần/tháng hiện tại và trước đó
 function seed(k: Kernel, clock: { now: Date }) {
   record(k, clock, local(28, 20, 0, 9), { type: 'listening_done', module: 'listening', skill: 'listening', minutes: 5 })
   record(k, clock, local(2, 21), {
@@ -60,6 +62,7 @@ function seed(k: Kernel, clock: { now: Date }) {
   })
 }
 
+// Gộp html của các phản hồi Telegram
 const html = (r: TelegramReply | TelegramReply[] | void) =>
   Array.isArray(r) ? r.map((x) => x.html).join('\n') : (r?.html ?? '')
 
@@ -70,12 +73,12 @@ describe('coach module – tracking', () => {
     tr.navigate('/listening', local(5, 9).getTime())
     tr.input(local(5, 9, 1).getTime())
     tr.navigate('/coach', local(5, 9, 2).getTime())
-    // No input for 10 minutes → only 2 more active minutes (idle after 2 min).
+    // Không thao tác 10 phút thì chỉ cộng thêm 2 phút hoạt động (nhàn rỗi sau 2 phút)
     const payload = tr.flush(local(5, 9, 12).getTime())
     expect(payload).not.toBeNull()
     const res = await call<TrackResult>('coach:track', payload)
     expect(res).toEqual({ sessions: 1, views: 2 })
-    // Same snapshot again (retry) and an older, smaller snapshot never inflate or shrink the values.
+    // Gửi lại cùng ảnh chụp (thử lại) hoặc ảnh cũ nhỏ hơn không làm tăng/giảm giá trị
     await call('coach:track', payload)
     const session = kernel.db.get<{ active_seconds: number; idle_seconds: number; start_hour: number; date: string }>(
       'SELECT * FROM coach_sessions',
@@ -93,7 +96,7 @@ describe('coach module – tracking', () => {
     await call('coach:track', { sessions: [{ ...s0, activeSeconds: 10 }], views: [] })
     expect(kernel.db.value('SELECT active_seconds FROM coach_sessions')).toBe(240)
 
-    // A renderer claiming more active time than the wall clock allows is clamped; future timestamps are rejected.
+    // Renderer khai thời gian hoạt động hơn đồng hồ thật bị cắt, mốc tương lai bị từ chối
     await call('coach:track', {
       sessions: [
         { ...s0, id: 'abcd-1', activeSeconds: 50_000 },
@@ -104,7 +107,6 @@ describe('coach module – tracking', () => {
     expect(kernel.db.value("SELECT active_seconds FROM coach_sessions WHERE id = 'abcd-1'")).toBe(300)
     expect(kernel.db.value("SELECT COUNT(*) FROM coach_sessions WHERE id = 'abcd-2'")).toBe(0)
 
-    // Invalid payloads are rejected by the contract.
     await expect(call('coach:track', { sessions: [{ id: 'X Y' }], views: [] })).rejects.toThrow(/invalid_input/)
 
     clock.now = local(5, 12)
@@ -246,12 +248,10 @@ describe('coach module – reports', () => {
     expect(again.skipped).toBe(res.created)
     expect((await call<CoachReport>('coach:report', { id: r.id })).appliedAt).not.toBeNull()
 
-    // The journey module shows the applied lessons as tomorrow's plan.
     clock.now = local(6, 8)
     const plan = await call<TodayPlan>('journey:today')
     expect(plan.lessons.length).toBe(rows.filter((x) => x.date === '2026-11-06').length)
 
-    // A plan whose days are all in the past cannot be applied.
     clock.now = local(20, 8)
     await expect(call('coach:applyPlan', { reportId: r.id })).rejects.toThrow(/plan_expired/)
   })
@@ -280,7 +280,7 @@ describe('coach module – schedules', () => {
     const { kernel, clock, notes, tg } = await setup()
     const svc = coachServicesFor(kernel)
 
-    // 07:00 morning brief → app + Telegram.
+    // 07:00 bản tin sáng gửi tới app và Telegram
     clock.now = local(5, 7)
     const t1 = await svc.tick()
     expect(t1.map((x) => x.kind)).toEqual(['morningBrief'])
@@ -288,18 +288,18 @@ describe('coach module – schedules', () => {
     expect(notes[0]?.title).toContain('Chào buổi sáng')
     expect(tg.sent).toHaveLength(1)
     expect(html(tg.sent[0] as TelegramReply)).toContain('Chào buổi sáng')
-    // Same minute and later the same day → never twice.
+    // Cùng phút hoặc muộn hơn trong ngày: không gửi hai lần
     expect(await svc.tick(local(5, 7, 1))).toEqual([])
     expect(await svc.tick(local(5, 12))).toEqual([])
 
-    // 20:00 evening reminder: nothing studied today → AI nudge routed to the weakest skill.
+    // 20:00 nhắc tối: hôm nay chưa học thì AI nhắc, hướng tới kỹ năng yếu nhất
     clock.now = local(5, 20)
     const t2 = await svc.tick()
     expect(t2.map((x) => x.kind)).toEqual(['eveningReminder'])
     expect(notes[1]?.body.length).toBeGreaterThan(10)
     expect(notes[1]?.route).toMatch(/^\//)
 
-    // App off at 21:30, opened at 23:00 → daily report is caught up once and links to the report page.
+    // App tắt lúc 21:30, mở lúc 23:00: báo cáo ngày được bù một lần kèm liên kết trang báo cáo
     clock.now = local(5, 23)
     const t3 = await svc.tick()
     expect(t3.map((x) => x.kind)).toEqual(['dailyReport'])
@@ -310,14 +310,14 @@ describe('coach module – schedules', () => {
     expect(report).toMatchObject({ period: 'day', period_key: '2026-11-05' })
     expect(await svc.tick(local(5, 23, 30))).toEqual([])
 
-    // Next morning: yesterday is not re-sent, today's brief is.
+    // Sáng hôm sau: hôm qua không gửi lại, bản tin hôm nay thì gửi
     expect((await svc.tick(local(6, 7, 5))).map((x) => x.kind)).toEqual(['morningBrief'])
     expect(kernel.settings.getFlag('coach.lastSent')).toContain('2026-11-06')
     const reminders = kernel.db.all<{ kind: string; channels: string }>(
       'SELECT kind, channels FROM coach_notifications ORDER BY id',
     )
     expect(reminders.map((r) => r.kind)).toEqual(['morningBrief', 'eveningReminder', 'dailyReport', 'morningBrief'])
-    // NullTelegram reports "not delivered", so only the app channel is recorded (the daily report is Telegram-only).
+    // NullTelegram báo "chưa gửi" nên chỉ ghi kênh app (báo cáo ngày chỉ qua Telegram)
     expect(reminders.map((r) => r.channels)).toEqual(['["app"]', '["app"]', '[]', '["app"]'])
     expect(tg.sent).toHaveLength(4)
   })
@@ -397,7 +397,6 @@ describe('coach module – Telegram commands', () => {
     const data = plan.buttons?.[0]?.[0]?.data ?? ''
     expect(data).toMatch(/^coach:apply:\d+$/)
 
-    // Inline buttons are handled by the 'coach' callback.
     const cb = tg.callbacks.get('coach')
     if (!cb) throw new Error('no coach callback')
     const applied = await cb(data, ctx)

@@ -1,4 +1,4 @@
-// Dashboard ('/'): greeting, streak/XP, today's plan, quests, due cards, skills, recent activity and a tip.
+// Trang chủ: chào, chuỗi/XP, kế hoạch, nhiệm vụ, thẻ đến hạn, kỹ năng, mẹo
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -39,6 +39,7 @@ import { SkillGrid } from '../components/SkillGrid'
 import { WeeklyChart } from '../components/WeeklyChart'
 import { dayPartGreeting, moduleMeta } from '../shared'
 
+// Trang chủ: chào, kế hoạch, nhiệm vụ, thẻ đến hạn, kỹ năng
 export default function DashboardPage() {
   const L = useL()
   const tx = useTx()
@@ -67,7 +68,7 @@ export default function DashboardPage() {
     setPendingId(id)
     try {
       const res = await api('journey:planStatus', { id, status })
-      // Status changes are only possible once the dashboard is loaded.
+      // chỉ đổi trạng thái được khi dashboard đã tải
       dash.setData((prev) => ({ ...(prev as DashboardData), plan: res.plan }))
       if (res.reward) {
         void refreshGame()
@@ -87,7 +88,6 @@ export default function DashboardPage() {
 
   return (
     <div data-testid="page-journey" className="space-y-6">
-      {/* ---------- hero ---------- */}
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
@@ -162,7 +162,6 @@ export default function DashboardPage() {
         </div>
       </motion.div>
 
-      {/* ---------- first-run guidance ---------- */}
       {dash.data && (!dash.data.lastAssessment || !dash.data.roadmap) && (
         <div className="grid gap-4 md:grid-cols-2">
           {!dash.data.lastAssessment && (
@@ -205,7 +204,6 @@ export default function DashboardPage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* ---------- left column ---------- */}
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -334,7 +332,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* ---------- right column ---------- */}
         <div className="space-y-6">
           <Card className={dueCards > 0 ? 'border-accent/30' : undefined} data-testid="due-cards">
             <div className="flex items-center gap-4">
@@ -433,6 +430,7 @@ export default function DashboardPage() {
   )
 }
 
+// Ô số liệu ở đầu trang
 function HeroStat({ icon, value, label }: { icon: ReactNode; value: string; label: string }) {
   return (
     <div className="text-center">

@@ -1,6 +1,4 @@
-// Phase 11 (reading): keep your place and your habit. The paragraph being read is remembered (app and phone share
-// it), the dashboard's "continue" opens the book chapter you were reading, and the stats show the last 14 days and
-// the reading streak – also on the phone with /sach tk.
+// Giai đoạn 11 (đọc): nhớ vị trí đang đọc (app và điện thoại dùng chung), "tiếp tục" trên dashboard, thống kê 14 ngày và chuỗi đọc
 import { describe, expect, it } from 'vitest'
 import type { NullTelegram, TelegramReply } from '../../src/main/kernel/telegram/port'
 import type { DashboardData } from '../../src/modules/journey/contract'
@@ -17,6 +15,7 @@ import { makeApp } from '../helpers/kernel'
 
 const ctx = { chatId: '1', args: '' }
 
+// App có đồng hồ chỉnh được và một cuốn sách đã nhập
 async function setup() {
   const clock = { now: new Date(2026, 11, 2, 9, 0, 0) }
   const app = await makeApp({ now: () => clock.now })
@@ -46,7 +45,7 @@ describe('reading – keep your place and your habit', () => {
       expect(readerParagraphs(body)[para]).toBe(pages[p]?.[0])
       expect(pageOfParagraph(body, para)).toBe(p)
     }
-    // the last paragraph is on the last page; out-of-range values are clamped
+    // Đoạn cuối nằm ở trang cuối; giá trị ngoài khoảng bị cắt
     expect(pageOfParagraph(body, readerParagraphs(body).length - 1)).toBe(pages.length - 1)
     expect(pageOfParagraph(body, 10_000)).toBe(pages.length - 1)
     expect(paragraphOfPage(body, -3)).toBe(0)
@@ -61,7 +60,7 @@ describe('reading – keep your place and your habit', () => {
 
     await call('reading:saveChapterPosition', { id: b.id, idx: 0, para: 20 })
     expect((await chapter()).position).toBe(20)
-    // the phone opens the page with that paragraph, and paging on the phone moves the shared position
+    // Điện thoại mở trang chứa đoạn đó, và lật trang trên điện thoại dời vị trí dùng chung
     const phone = (await cmd.run(ctx)) as TelegramReply
     const page = Number(/trang (\d+)\//.exec(phone.html ?? '')?.[1]) - 1
     expect(page).toBeGreaterThan(0)
@@ -72,14 +71,13 @@ describe('reading – keep your place and your habit', () => {
     await cb(`bk:p:1:0:0`, ctx)
     expect((await chapter()).position).toBeNull()
 
-    // too large is clamped to the last paragraph; unknown chapters are user errors
     await call('reading:saveChapterPosition', { id: b.id, idx: 0, para: 99_999 })
     expect((await chapter()).position).toBe(readerParagraphs(body).length - 1)
     await expect(call('reading:saveChapterPosition', { id: b.id, idx: 9, para: 1 })).rejects.toMatchObject({
       ipc: { code: 'not_found' },
     })
 
-    // skimming does not reset it, a counted read does
+    // Lướt qua không đặt lại vị trí, đọc có tính thì có
     await call('reading:completeChapter', { id: b.id, idx: 0, seconds: 1 })
     expect((await chapter()).position).not.toBeNull()
     clock.now = new Date(clock.now.getTime() + 60_000)
@@ -98,7 +96,6 @@ describe('reading – keep your place and your habit', () => {
       title: 'The Tower – TOC: Morning',
       route: `/reading/book/${encodeURIComponent(b.id)}/1`,
     })
-    // a later lesson elsewhere comes first
     clock.now = new Date(2026, 11, 2, 11, 0, 0)
     kernel.progress.record({
       type: 'writing_submitted',
@@ -108,7 +105,6 @@ describe('reading – keep your place and your habit', () => {
       title: 'Essay',
     })
     expect((await cont())?.module).toBe('writing')
-    // reading the book again puts it back on top
     clock.now = new Date(2026, 11, 2, 12, 0, 0)
     await call('reading:bookChapter', { id: b.id, idx: 2 })
     expect((await cont())?.route).toBe(`/reading/book/${encodeURIComponent(b.id)}/2`)
@@ -117,7 +113,7 @@ describe('reading – keep your place and your habit', () => {
   it('shows the last 14 days and the reading streak, in the app and with /sach tk', async () => {
     const { call, b, cmd, clock } = await setup()
     expect(((await cmd.run({ ...ctx, args: 'tk' })) as TelegramReply).html).toContain('chưa đọc xong chương')
-    // chapters on Nov 29, Nov 30 and Dec 1 just after local midnight (a UTC date could say the day before), none today
+    // Chương ngày 29/11, 30/11 và 01/12 ngay sau nửa đêm địa phương (ngày UTC có thể lùi một ngày), hôm nay không có
     const days = [new Date(2026, 10, 29, 0, 30), new Date(2026, 10, 30, 0, 30), new Date(2026, 11, 1, 0, 30)]
     for (const [idx, d] of days.entries()) {
       clock.now = d

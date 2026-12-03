@@ -1,8 +1,9 @@
-// Vertical bar chart (e.g. minutes or XP per day) with y-axis ticks, optional goal line and hover/keyboard tooltips.
+// Biểu đồ cột dọc có trục, đường mục tiêu và tooltip
 import { motion } from 'framer-motion'
 import { ChartEmpty, ChartTooltip, useActiveIndex, useChartIds, useElementWidth } from './common'
 import { bandScale, linearScale, niceTicks, shouldShowLabel } from './scale'
 
+// Một cột của biểu đồ
 export interface BarDatum {
   key: string
   label: string
@@ -12,22 +13,19 @@ export interface BarDatum {
 export interface BarChartProps {
   data: BarDatum[]
   title: string
-  /** Short text summary for screen readers. */
   description?: string
   height?: number
   formatValue: (v: number) => string
-  /** Axis tick labels (defaults to formatValue). */
   formatTick?: (v: number) => string
-  /** Tooltip heading for a bar (defaults to its label). */
   tooltipTitle?: (d: BarDatum) => string
   emptyText: string
   goal?: { value: number; label: string }
-  /** Highlight the last bar (today). */
   highlightLast?: boolean
 }
 
 const M = { top: 14, right: 8, bottom: 26, left: 40 }
 
+// Biểu đồ cột dọc
 export function BarChart({
   data,
   title,
