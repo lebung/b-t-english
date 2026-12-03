@@ -1,12 +1,11 @@
-// FSRS scheduling on the synced review_schedules rows (local column names), with exactly the parameters of the
-// desktop FsrsScheduler (src/core/srs.ts): retention 0.9, no fuzz, short-term steps 1m/10m, relearning 10m.
-// 'ts-fsrs' resolves from node_modules in Node/Vitest and through each function's deno.json import map in Deno.
+// Lên lịch FSRS trên dòng review_schedules đã sync, đúng tham số của FsrsScheduler desktop
+// ts-fsrs lấy từ node_modules (Node/Vitest) hoặc import map deno.json của từng function
 import { createEmptyCard, fsrs, generatorParameters, State, type Card, type FSRS, type Grade } from 'ts-fsrs'
 
 export type Rating = 1 | 2 | 3 | 4
 export type CardState = 'new' | 'learning' | 'review' | 'relearning'
 
-/** review_schedules row as stored by the desktop (plus word_key added for sync). */
+/** Dòng review_schedules như desktop lưu (thêm word_key cho sync). */
 export interface ScheduleRow {
   vocab_id?: number | null
   word_key: string
@@ -36,6 +35,7 @@ const FROM_LIB: Record<State, CardState> = {
 }
 
 let engine: FSRS | null = null
+// Bộ FSRS dùng chung, tạo khi cần
 function scheduler(): FSRS {
   engine ??= fsrs(
     generatorParameters({
@@ -52,6 +52,7 @@ function scheduler(): FSRS {
 
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : Number(v) || d)
 
+// Dòng lịch thành thẻ của ts-fsrs
 function toLib(row: ScheduleRow): Card {
   const state = TO_LIB[row.state] ?? State.New
   return {
@@ -67,7 +68,7 @@ function toLib(row: ScheduleRow): Card {
   } as Card
 }
 
-/** A fresh schedule row for a newly saved word (due now). */
+// Dòng lịch mới cho từ vừa lưu (đến hạn ngay)
 export function newScheduleRow(wordKey: string, now: Date): ScheduleRow {
   const c = createEmptyCard(now)
   return {
@@ -87,7 +88,7 @@ export function newScheduleRow(wordKey: string, now: Date): ScheduleRow {
 
 export interface ReviewResult {
   next: ScheduleRow
-  /** review_logs columns (without id / vocab mapping). */
+  /** Các cột review_logs (không có id / ánh xạ vocab). */
   log: {
     rating: Rating
     state_before: CardState
@@ -98,7 +99,7 @@ export interface ReviewResult {
   }
 }
 
-/** Applies a rating; keeps every extra column of the stored row (vocab_id, word_key…). */
+// Áp một lượt chấm; giữ mọi cột phụ của dòng đã lưu (vocab_id, word_key…)
 export function reviewRow(row: ScheduleRow, rating: Rating, now: Date, durationMs = 0): ReviewResult {
   const card = scheduler().next(toLib(row), now, rating as Grade).card
   const elapsed = row.last_review_at ? (now.getTime() - new Date(row.last_review_at).getTime()) / 86_400_000 : 0
@@ -127,7 +128,7 @@ export function reviewRow(row: ScheduleRow, rating: Rating, now: Date, durationM
   }
 }
 
-/** Interval labels for the four rating buttons ("1m", "10m", "3d"…). */
+// Nhãn khoảng ôn lại cho bốn nút chấm (1m, 10m, 3d…)
 export function previewRow(row: ScheduleRow, now: Date): Record<Rating, string> {
   const all = scheduler().repeat(toLib(row), now)
   const out = {} as Record<Rating, string>
@@ -135,6 +136,7 @@ export function previewRow(row: ScheduleRow, now: Date): Record<Rating, string> 
   return out
 }
 
+// Khoảng thời gian dạng ngắn: m, h, d, mo, y
 export function formatInterval(ms: number): string {
   const min = Math.round(ms / 60_000)
   if (min < 60) return `${Math.max(1, min)}m`
@@ -147,11 +149,12 @@ export function formatInterval(ms: number): string {
   return `${(days / 365).toFixed(1)}y`
 }
 
+// Thẻ đã đến hạn chưa
 export function isDue(row: ScheduleRow, now: Date): boolean {
   return new Date(row.due_at).getTime() <= now.getTime()
 }
 
-/** Due cards ordered like the desktop: learning/review first, then new; oldest due first. */
+// Thẻ đến hạn theo thứ tự desktop: học/ôn trước, mới sau; hạn cũ nhất đầu
 export function sortDue(rows: ScheduleRow[], now: Date): ScheduleRow[] {
   return rows
     .filter((r) => isDue(r, now))

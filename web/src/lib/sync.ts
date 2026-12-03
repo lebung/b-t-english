@@ -1,13 +1,9 @@
-// Data layer over the shared `sync_rows` table (see docs/ONLINE_PLAN.md, phase 3/4).
-// - Row parsing: every synced row's `data` is the desktop's SQLite row (local column names), validated with zod.
-//   JSON text columns (examples, advice, label…) may arrive as strings or as already-parsed JSON – both work.
-// - Pull: incremental by `seq` cursor into a local cache (IndexedDB in the browser, memory in tests).
-// - Push: rows go through RPC sync_push (last-writer-wins on client_updated_at); while offline they wait in a
-//   small queue (localStorage) that is replayed when the connection comes back.
+// Lớp dữ liệu trên bảng sync_rows: kéo theo con trỏ seq vào cache, đẩy qua RPC sync_push (LWW)
+// Định dạng dòng là hợp đồng với desktop: data là dòng SQLite, cột JSON có thể là chuỗi hoặc đã parse
 import { z } from 'zod'
 import { CloudError, type KV } from './supabase'
 
-/** Desktop tables the PWA reads. daily_stats / achievements / quests are recomputed, never synced. */
+/** Các bảng desktop mà PWA đọc; daily_stats, achievements, quests tự tính, không sync. */
 export const PULL_TABLES = [
   'vocabulary',
   'review_schedules',
@@ -29,7 +25,7 @@ export interface SyncRow {
   seq: number
 }
 
-/** One element of the `rows` argument of sync_push. */
+/** Một phần tử của tham số rows trong sync_push. */
 export interface PushRow {
   tbl: string
   row_key: string
@@ -38,7 +34,8 @@ export interface PushRow {
   client_updated_at: string
 }
 
-// ---------- zod helpers ----------
+// Các helper zod: chuẩn hoá giá trị lỏng thành kiểu chặt
+// Parse chuỗi JSON, lỗi trả undefined
 const parseJson = (v: unknown): unknown => {
   if (typeof v !== 'string') return v
   try {
@@ -55,6 +52,7 @@ const num = (fallback = 0) =>
     const n = Number(v)
     return Number.isFinite(n) ? n : fallback
   }, z.number())
+// Schema parse JSON với giá trị dự phòng khi hỏng
 function json<T>(schema: z.ZodType<T>, fallback: T): z.ZodType<T> {
   return z.preprocess(parseJson, schema).catch(fallback) as unknown as z.ZodType<T>
 }
@@ -206,7 +204,7 @@ export const UserProfileSchema = z.object({
 })
 export type UserProfile = z.output<typeof UserProfileSchema>
 
-/** Validates raw PostgREST rows; malformed rows are dropped (never crash the app on one bad row). */
+// Kiểm tra dòng PostgREST thô; dòng hỏng bị bỏ để không làm sập app
 export function parseSyncRows(raw: unknown): SyncRow[] {
   if (!Array.isArray(raw)) return []
   const out: SyncRow[] = []
@@ -217,24 +215,20 @@ export function parseSyncRows(raw: unknown): SyncRow[] {
   return out
 }
 
-// ---------- local cache ----------
 export interface SyncCache {
   userId: string
-  /** Highest server seq seen; the next pull asks for rows after it. */
+  /** Seq server cao nhất đã thấy; lần kéo sau lấy các dòng sau nó. */
   cursor: number
   lastPullAt: string | null
   rows: Record<string, Record<string, SyncRow>>
 }
 
+// Cache rỗng của một người dùng
 export function emptyCache(userId: string): SyncCache {
   return { userId, cursor: 0, lastPullAt: null, rows: {} }
 }
 
-/**
- * Applies rows to the cache with the same last-writer-wins rule as the server (newer or equal
- * client_updated_at wins). Deleted rows are removed. Pulled rows advance the cursor; local
- * (optimistic) rows do not. Returns a new cache object; untouched tables are shared.
- */
+// Áp dòng vào cache theo LWW như server; dòng xoá bị gỡ, chỉ dòng kéo về mới đẩy con trỏ
 export function applyRows(cache: SyncCache, rows: (SyncRow | PushRow)[], opts: { pulled?: boolean } = {}): SyncCache {
   const next: SyncCache = { ...cache, rows: { ...cache.rows } }
   const copied = new Set<string>()
@@ -254,7 +248,7 @@ export function applyRows(cache: SyncCache, rows: (SyncRow | PushRow)[], opts: {
   return next
 }
 
-/** Valid, non-deleted rows of one table as `{ key, row }` pairs. */
+// Các dòng hợp lệ chưa xoá của một bảng, dạng { key, row }
 export function tableRows<T>(cache: SyncCache, tbl: string, schema: z.ZodType<T>): { key: string; row: T }[] {
   const out: { key: string; row: T }[] = []
   for (const [key, r] of Object.entries(cache.rows[tbl] ?? {})) {
@@ -266,19 +260,19 @@ export function tableRows<T>(cache: SyncCache, tbl: string, schema: z.ZodType<T>
   return out
 }
 
-/** Raw data of one cached row (used to keep unknown columns when the PWA updates a row). */
+// Dữ liệu thô của một dòng cache (giữ cột lạ khi PWA sửa dòng)
 export function rawRow(cache: SyncCache, tbl: string, key: string): Record<string, unknown> | null {
   const r = cache.rows[tbl]?.[key]
   return r && !r.deleted ? r.data : null
 }
 
-// ---------- REST ----------
-/** The part of SupabaseClient the sync layer needs (lets tests pass a fake). */
+/** Phần SupabaseClient mà lớp sync cần (test truyền bản giả). */
 export interface RestClient {
   json<T>(path: string, init?: RequestInit): Promise<T>
   rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T>
 }
 
+// Đường dẫn REST kéo các dòng sau con trỏ
 export function pullPath(cursor: number, tables: readonly string[], limit: number): string {
   return (
     `/rest/v1/sync_rows?select=tbl,row_key,data,deleted,client_updated_at,seq` +
@@ -286,7 +280,7 @@ export function pullPath(cursor: number, tables: readonly string[], limit: numbe
   )
 }
 
-/** Pulls every row changed after the cache cursor (paged). */
+// Kéo mọi dòng đổi sau con trỏ cache, theo trang
 export async function pullChanges(
   client: RestClient,
   cache: SyncCache,
@@ -306,16 +300,15 @@ export async function pullChanges(
   return { cache: { ...current, lastPullAt: (opts.now?.() ?? new Date()).toISOString() }, pulled }
 }
 
-// ---------- offline queue ----------
 const rowId = (r: PushRow) => `${r.tbl}\u0000${r.row_key}`
 
-/** Adds rows to the queue; a later version of the same row replaces the queued one. */
+// Thêm dòng vào hàng đợi; bản mới của cùng dòng thay bản đang chờ
 export function enqueue(queue: PushRow[], rows: PushRow[]): PushRow[] {
   const map = new Map(queue.map((r) => [rowId(r), r]))
   for (const r of rows) {
     const old = map.get(rowId(r))
     if (old && Date.parse(old.client_updated_at) > Date.parse(r.client_updated_at)) continue
-    map.delete(rowId(r)) // keep insertion order = order of last change
+    map.delete(rowId(r))
     map.set(rowId(r), r)
   }
   return [...map.values()]
@@ -323,6 +316,7 @@ export function enqueue(queue: PushRow[], rows: PushRow[]): PushRow[] {
 
 export const queueKey = (userId: string) => `lq.queue.${userId}`
 
+// Đọc hàng đợi đã lưu, bỏ phần tử hỏng
 export function loadQueue(kv: KV, userId: string): PushRow[] {
   try {
     const v = JSON.parse(kv.get(queueKey(userId)) ?? '[]') as unknown
@@ -334,6 +328,7 @@ export function loadQueue(kv: KV, userId: string): PushRow[] {
   }
 }
 
+// Lưu hàng đợi; rỗng thì xoá khoá
 export function saveQueue(kv: KV, userId: string, queue: PushRow[]): void {
   if (queue.length) kv.set(queueKey(userId), JSON.stringify(queue))
   else kv.remove(queueKey(userId))
@@ -343,11 +338,11 @@ export interface FlushResult {
   sent: number
   remaining: PushRow[]
   error: CloudError | null
-  /** True when the server rejected the device id (row deleted) – the caller should forget it. */
+  /** Server từ chối device id (dòng đã xoá): nơi gọi nên quên id này. */
   deviceRejected: boolean
 }
 
-/** Sends the queue in batches via sync_push. Stops at the first failure and keeps the unsent rows. */
+// Gửi hàng đợi theo lô qua sync_push; lỗi đầu tiên thì dừng và giữ phần chưa gửi
 export async function flushQueue(
   client: RestClient,
   queue: PushRow[],
@@ -364,7 +359,7 @@ export async function flushQueue(
       await client.rpc<number>('sync_push', { rows: batch, device: dev })
     } catch (e) {
       const err = e instanceof CloudError ? e : new CloudError('network', String(e))
-      // devices.id is a foreign key: a deleted device row must not block the queue forever.
+      // devices.id là khoá ngoại: dòng thiết bị đã xoá không được chặn hàng đợi mãi
       if (dev && err.code === 'bad_request' && /foreign key|devices/i.test(err.message)) {
         dev = null
         deviceRejected = true
@@ -378,10 +373,9 @@ export async function flushQueue(
   return { sent, remaining, error: null, deviceRejected }
 }
 
-// ---------- device ----------
 export const deviceKey = (userId: string) => `lq.device.${userId}`
 
-/** Registers this browser in `devices` once (id is needed by sync_push); null when it cannot. */
+// Đăng ký trình duyệt vào devices một lần (sync_push cần id); không được thì null
 export async function ensureDevice(
   client: RestClient,
   kv: KV,
@@ -407,7 +401,7 @@ export async function ensureDevice(
       return id
     }
   } catch {
-    /* offline or not allowed – push with device = null */
+    // bỏ qua: offline hoặc bị từ chối, đẩy với device = null
   }
   return null
 }

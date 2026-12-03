@@ -1,5 +1,4 @@
-// Gemini generateContent client for the server (key from the GEMINI_API_KEY secret). JSON mode with validation and one
-// repair round, inline images (vision) and inline audio (voice messages: transcription + feedback in one call).
+// Client Gemini generateContent cho server: chế độ JSON có kiểm tra và một vòng sửa, ảnh và âm thanh inline
 import { toBase64 } from './format.ts'
 import type { FetchLike } from './rest.ts'
 
@@ -20,6 +19,7 @@ const MESSAGES_VI: Record<AiErrorCode, string> = {
   server: 'Dịch vụ AI đang lỗi, bạn thử lại sau nhé.',
 }
 
+// Lỗi AI kèm mã và thông điệp tiếng Việt cho người dùng
 export class AiError extends Error {
   constructor(
     readonly code: AiErrorCode,
@@ -46,7 +46,7 @@ export interface Media {
 export interface GenerateInput {
   system: string
   messages: ChatMessage[]
-  /** Attached to the last user message. */
+  /** Gắn vào tin nhắn người dùng cuối cùng. */
   image?: Media
   audio?: Media
   json?: boolean
@@ -54,7 +54,7 @@ export interface GenerateInput {
   maxOutputTokens?: number
 }
 
-/** Something that can generate text – the real Gemini client or a test fake. */
+/** Thứ sinh được chữ: Gemini thật hoặc bản giả khi test. */
 export interface AiModel {
   generate(input: GenerateInput): Promise<string>
 }
@@ -65,11 +65,7 @@ interface GeminiResponse {
   error?: { message?: string; status?: string }
 }
 
-/**
- * Gemini 2.5 models "think" before answering and the thinking tokens count against maxOutputTokens, so a small
- * budget (a quiz, a nudge, a word card) could end with an empty or half-written JSON answer. Flash models get
- * thinking switched off; Pro, which cannot switch it off, gets its own thinking budget on top of the output.
- */
+// Token "suy nghĩ" của Gemini 2.5 tính vào maxOutputTokens: Flash tắt suy nghĩ, Pro cộng thêm ngân sách riêng
 export function outputConfigFor(model: string, maxOutputTokens: number) {
   if (/gemini-2\.5-flash/.test(model)) return { maxOutputTokens, thinkingConfig: { thinkingBudget: 0 } }
   if (/gemini-2\.5-pro/.test(model))
@@ -77,6 +73,7 @@ export function outputConfigFor(model: string, maxOutputTokens: number) {
   return { maxOutputTokens }
 }
 
+// Client Gemini thật; fetch tiêm được để test
 export class Gemini implements AiModel {
   constructor(
     private readonly apiKey: string,
@@ -84,6 +81,7 @@ export class Gemini implements AiModel {
     private readonly fetchImpl: FetchLike = (input, init) => fetch(input, init),
   ) {}
 
+  // Gọi generateContent và đổi lỗi HTTP/an toàn thành AiError
   async generate(input: GenerateInput): Promise<string> {
     if (!this.apiKey) throw new AiError('no_key')
     const contents = input.messages.map((m, i) => {
@@ -135,9 +133,10 @@ export class Gemini implements AiModel {
   }
 }
 
-/** Thrown by output validators; the message is shown to the model in the repair round. */
+/** Do validator ném; thông điệp được đưa lại cho model ở vòng sửa. */
 export class InvalidOutput extends Error {}
 
+// Parse JSON từ câu trả lời, bỏ rào ``` hoặc lấy khối {…}
 export function parseJsonText(text: string): unknown {
   const clean = text
     .trim()
@@ -152,14 +151,14 @@ export function parseJsonText(text: string): unknown {
       try {
         return JSON.parse(clean.slice(start, end + 1))
       } catch {
-        /* fall through */
+        // bỏ qua: báo lỗi bên dưới
       }
     }
     throw new InvalidOutput('The answer was not valid JSON.')
   }
 }
 
-/** JSON generation with validation and one repair round. */
+// Sinh JSON có kiểm tra, sai thì cho model sửa một lần
 export async function generateJson<T>(
   ai: AiModel,
   input: Omit<GenerateInput, 'json'>,
@@ -193,20 +192,22 @@ export async function generateJson<T>(
   }
 }
 
-// ---------- tiny validation helpers (no zod in the Edge bundle) ----------
+// Kiểm tra nhỏ gọn thay zod (bundle Edge không có zod): có phải object thường
 export const isObj = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
+// Chuỗi đã cắt gọn, thiếu mà required thì ném InvalidOutput
 export function str(v: unknown, max: number, opts: { required?: string; fallback?: string } = {}): string {
   const s = typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : ''
   if (!s && opts.required) throw new InvalidOutput(`Field "${opts.required}" must be a non-empty string.`)
   return (s || opts.fallback || '').slice(0, max)
 }
 
+// Danh sách chuỗi tối đa maxItems phần tử, mỗi phần tử ≤ maxLen
 export function strList(v: unknown, maxItems: number, maxLen: number): string[] {
   return (
     (Array.isArray(v) ? v : [])
-      // Models sometimes send { "time": …, "reason": … } instead of a string: flatten it rather than dropping it.
+      // Model đôi khi trả object thay vì chuỗi: làm phẳng thay vì bỏ
       .map((x) =>
         isObj(x)
           ? Object.values(x)
@@ -220,6 +221,7 @@ export function strList(v: unknown, maxItems: number, maxLen: number): string[] 
   )
 }
 
+// Danh sách object tối đa maxItems phần tử
 export function objList(v: unknown, maxItems: number): Record<string, unknown>[] {
   return (Array.isArray(v) ? v : []).filter(isObj).slice(0, maxItems)
 }

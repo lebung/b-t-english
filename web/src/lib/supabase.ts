@@ -1,11 +1,6 @@
-// Minimal Supabase REST client for the PWA (no SDK). Mirrors src/main/kernel/cloud/client.ts:
-// email one-time code (/auth/v1/otp → /auth/v1/verify type=email), refresh_token grant, PostgREST, RPC, Functions.
-//
-// Storage trade-off: in a browser there is no OS key store (DPAPI) like on the desktop, so the session
-// (access + refresh token) lives in localStorage. Any script running on this origin could read it, so the app
-// ships no third-party scripts, uses a strict same-origin build, and "Đăng xuất" revokes the refresh token on
-// the server (scope=global is NOT used here: signing out on the phone must not sign out the desktop).
-// Everything is injectable (storage, fetch, clock) so it runs under Vitest in Node.
+// Client Supabase REST tối giản cho PWA (không dùng SDK), tương ứng kernel/cloud/client.ts
+// Phiên nằm trong localStorage (không có kho khoá OS): app không nạp script bên thứ ba, đăng xuất thu hồi token
+// Đăng xuất dùng scope=local để không đăng xuất cả desktop; storage/fetch/đồng hồ đều tiêm được để test
 
 export interface KV {
   get(key: string): string | null
@@ -21,7 +16,7 @@ export interface CloudConfig {
 export interface Session {
   accessToken: string
   refreshToken: string
-  /** Epoch milliseconds when the access token expires. */
+  /** Mốc hết hạn access token (epoch ms). */
   expiresAt: number
   user: { id: string; email: string }
 }
@@ -39,6 +34,7 @@ export type CloudErrorCode =
   | 'not_found'
   | 'bad_request'
 
+// Lỗi cloud kèm mã để giao diện dịch
 export class CloudError extends Error {
   constructor(
     readonly code: CloudErrorCode,
@@ -52,7 +48,7 @@ export class CloudError extends Error {
 
 export const STORAGE_KEYS = { config: 'lq.cloud.config', session: 'lq.cloud.session' } as const
 
-/** Memory-backed KV (tests, private browsing fallback). */
+// KV trong bộ nhớ (test, chế độ riêng tư)
 export function memoryKV(seed: Record<string, string> = {}): KV {
   const m = new Map(Object.entries(seed))
   return {
@@ -62,7 +58,7 @@ export function memoryKV(seed: Record<string, string> = {}): KV {
   }
 }
 
-/** Validates and normalises a server URL + anon key. Throws CloudError('invalid_config'). */
+// Kiểm tra và chuẩn hoá URL server + anon key; sai thì ném CloudError invalid_config
 export function normalizeConfig(url: string, anonKey: string): CloudConfig {
   let u: URL
   try {
@@ -78,11 +74,12 @@ export function normalizeConfig(url: string, anonKey: string): CloudConfig {
   return { url: u.origin, anonKey: key }
 }
 
+// Kiểm tra định dạng email
 export function isValidEmail(email: string): boolean {
   return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())
 }
 
-/** Converts a GoTrue token response into a Session. */
+// Đổi phản hồi token của GoTrue thành Session
 export function parseSession(j: unknown, nowMs: number): Session {
   const d = j as {
     access_token?: string
@@ -102,6 +99,7 @@ export function parseSession(j: unknown, nowMs: number): Session {
   }
 }
 
+// Đổi mã HTTP thành mã lỗi cloud
 function codeForStatus(status: number): CloudErrorCode {
   if (status === 429) return 'rate_limited'
   if (status === 401) return 'not_signed_in'
@@ -111,6 +109,7 @@ function codeForStatus(status: number): CloudErrorCode {
   return 'bad_request'
 }
 
+// Dựng CloudError từ phản hồi lỗi
 async function failure(res: Response): Promise<CloudError> {
   const body = await res.text().catch(() => '')
   let message = ''
@@ -127,10 +126,11 @@ export interface ClientDeps {
   storage: KV
   fetchImpl?: typeof fetch
   now?: () => number
-  /** Build-time defaults (VITE_CLOUD_URL / VITE_CLOUD_ANON_KEY). */
+  /** Mặc định lúc build (VITE_CLOUD_URL / VITE_CLOUD_ANON_KEY). */
   defaults?: { url?: string; anonKey?: string }
 }
 
+// Client Supabase: cấu hình, phiên, request, đăng nhập bằng mã email
 export class SupabaseClient {
   private refreshing: Promise<Session> | null = null
   private listeners = new Set<() => void>()
@@ -138,13 +138,12 @@ export class SupabaseClient {
   private readonly now: () => number
 
   constructor(private readonly deps: ClientDeps) {
-    // Bound so the browser never sees `fetch` called with a foreign `this` ("Illegal invocation").
+    // Phải bind, nếu không trình duyệt báo "Illegal invocation"
     this.doFetch = deps.fetchImpl ?? globalThis.fetch.bind(globalThis)
     this.now = deps.now ?? (() => Date.now())
   }
 
-  // ---------- configuration ----------
-  /** Config from the setup screen (localStorage) or, failing that, from the build env. */
+  // Cấu hình từ màn thiết lập (localStorage), không có thì lấy từ biến build
   config(): CloudConfig | null {
     const raw = this.deps.storage.get(STORAGE_KEYS.config)
     if (raw) {
@@ -152,7 +151,7 @@ export class SupabaseClient {
         const c = JSON.parse(raw) as Partial<CloudConfig>
         if (c.url && c.anonKey) return { url: c.url.replace(/\/+$/, ''), anonKey: c.anonKey }
       } catch {
-        /* fall through to defaults */
+        // bỏ qua: dùng mặc định
       }
     }
     const url = this.deps.defaults?.url ?? ''
@@ -160,11 +159,12 @@ export class SupabaseClient {
     return url && anonKey ? { url: url.replace(/\/+$/, ''), anonKey } : null
   }
 
-  /** True when the server comes from the build env (setup screen is not needed). */
+  // Server lấy từ biến build thì không cần màn thiết lập
   hasBuiltInConfig(): boolean {
     return !!(this.deps.defaults?.url && this.deps.defaults.anonKey)
   }
 
+  // Lưu cấu hình server; đổi server thì xoá phiên
   configure(url: string, anonKey: string): CloudConfig {
     const cfg = normalizeConfig(url, anonKey)
     if (this.config()?.url !== cfg.url) this.deps.storage.remove(STORAGE_KEYS.session)
@@ -173,19 +173,21 @@ export class SupabaseClient {
     return cfg
   }
 
+  // Xoá cấu hình và phiên
   clearConfig(): void {
     this.deps.storage.remove(STORAGE_KEYS.config)
     this.deps.storage.remove(STORAGE_KEYS.session)
     this.emit()
   }
 
+  // Lấy cấu hình hoặc ném not_configured
   private requireConfig(): CloudConfig {
     const cfg = this.config()
     if (!cfg) throw new CloudError('not_configured', 'Chưa cấu hình máy chủ.')
     return cfg
   }
 
-  // ---------- session ----------
+  // Phiên đã lưu, null nếu thiếu hoặc hỏng
   session(): Session | null {
     const raw = this.deps.storage.get(STORAGE_KEYS.session)
     if (!raw) return null
@@ -197,32 +199,36 @@ export class SupabaseClient {
     }
   }
 
+  // Lưu phiên và báo listener
   private saveSession(s: Session) {
     this.deps.storage.set(STORAGE_KEYS.session, JSON.stringify(s))
     this.emit()
   }
 
+  // Xoá phiên và báo listener
   private clearSession() {
     this.deps.storage.remove(STORAGE_KEYS.session)
     this.emit()
   }
 
+  // Đăng ký nghe thay đổi cấu hình/phiên; trả hàm huỷ
   onChange(listener: () => void): () => void {
     this.listeners.add(listener)
     return () => void this.listeners.delete(listener)
   }
 
+  // Gọi mọi listener
   private emit() {
     for (const l of this.listeners) {
       try {
         l()
       } catch {
-        /* listeners never break the client */
+        // bỏ qua: listener lỗi không làm hỏng client
       }
     }
   }
 
-  // ---------- transport ----------
+  // Gửi request thô kèm apikey và Bearer (user hoặc anon)
   private async raw(path: string, init: RequestInit & { auth?: 'user' | 'anon' } = {}): Promise<Response> {
     const cfg = this.requireConfig()
     const { auth, ...rest } = init
@@ -237,7 +243,7 @@ export class SupabaseClient {
     }
   }
 
-  /** Authenticated request; refreshes the token once on 401. Throws CloudError on non-2xx. */
+  // Request có xác thực; gặp 401 thì làm mới token một lần, lỗi HTTP ném CloudError
   async request(path: string, init: RequestInit = {}): Promise<Response> {
     let res = await this.raw(path, init)
     if (res.status === 401 && this.session()) {
@@ -248,21 +254,24 @@ export class SupabaseClient {
     return res
   }
 
+  // Request rồi parse JSON, thân rỗng trả null
   async json<T>(path: string, init: RequestInit = {}): Promise<T> {
     const res = await this.request(path, init)
     const text = await res.text()
     return (text ? JSON.parse(text) : null) as T
   }
 
+  // Gọi hàm RPC PostgREST
   rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
     return this.json<T>(`/rest/v1/rpc/${encodeURIComponent(fn)}`, { method: 'POST', body: JSON.stringify(args) })
   }
 
+  // Gọi Edge Function
   invoke<T>(name: string, body: unknown): Promise<T> {
     return this.json<T>(`/functions/v1/${encodeURIComponent(name)}`, { method: 'POST', body: JSON.stringify(body) })
   }
 
-  // ---------- auth ----------
+  // Gửi mã một lần 6 số qua email
   async sendCode(email: string): Promise<void> {
     const clean = email.trim().toLowerCase()
     if (!isValidEmail(clean)) throw new CloudError('invalid_email', 'Email không hợp lệ.')
@@ -274,6 +283,7 @@ export class SupabaseClient {
     if (!res.ok) throw await failure(res)
   }
 
+  // Đổi mã email lấy phiên đăng nhập
   async verifyCode(email: string, code: string): Promise<Session> {
     const token = code.replace(/\s+/g, '')
     if (!/^\d{6}$/.test(token)) throw new CloudError('invalid_code', 'Mã gồm 6 chữ số.')
@@ -290,7 +300,7 @@ export class SupabaseClient {
     return s
   }
 
-  /** Valid access token, refreshed when it expires within 60 s. */
+  // Access token còn hạn, làm mới nếu sắp hết trong 60 giây
   async accessToken(): Promise<string> {
     const s = this.session()
     if (!s) throw new CloudError('not_signed_in', 'Bạn chưa đăng nhập.')
@@ -298,7 +308,7 @@ export class SupabaseClient {
     return (await this.refresh()).accessToken
   }
 
-  /** Refreshes the session (deduplicated). A rejected refresh token signs the user out locally. */
+  // Làm mới phiên (gộp lời gọi trùng); refresh token bị từ chối thì đăng xuất cục bộ
   async refresh(force = false): Promise<Session> {
     if (this.refreshing) return this.refreshing
     const s = this.session()
@@ -326,13 +336,13 @@ export class SupabaseClient {
     }
   }
 
-  /** Revokes this device's refresh token (scope=local) and forgets the session. */
+  // Thu hồi refresh token của máy này rồi quên phiên
   async signOut(): Promise<void> {
     if (this.session() && this.config()) {
       try {
         await this.raw('/auth/v1/logout?scope=local', { method: 'POST' })
       } catch {
-        /* offline: the local session is removed anyway */
+        // bỏ qua: offline vẫn xoá phiên cục bộ
       }
     }
     this.clearSession()

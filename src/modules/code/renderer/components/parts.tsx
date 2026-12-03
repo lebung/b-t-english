@@ -1,10 +1,9 @@
-// Thành phần nhỏ của mode Code: văn bản bài học, console, thẻ runtime Java, banner phản hồi
-import { CheckCircle2, Coffee, Download, Loader2, RefreshCw, Sparkles, TerminalSquare, XCircle } from 'lucide-react'
+// Thành phần nhỏ của mode Code: văn bản bài học và thẻ runtime Java
+import { CheckCircle2, Coffee, Download, Loader2, RefreshCw } from 'lucide-react'
 import { Fragment, type ReactNode } from 'react'
 import { Button, Card, ProgressBar, cx } from '@/components/ui'
 import { useL } from '@/i18n'
-import { describeRun, explainCompileError, explainRuntimeError } from '../../shared/explain'
-import type { JavaRuntimeStatus, RunResult } from '../../shared/types'
+import type { JavaRuntimeStatus } from '../../shared/types'
 
 // Tô đậm và mã trong một dòng
 function inline(text: string): ReactNode[] {
@@ -48,85 +47,6 @@ export function RichText({ text, className }: { text: string; className?: string
       })}
     </div>
   )
-}
-
-// Kết quả chạy; lỗi biên dịch/chạy được giải thích bằng tiếng Việt dưới bản gốc
-export function ConsoleView({ result, running }: { result: RunResult | null; running: boolean }) {
-  const L = useL()
-  if (running)
-    return (
-      <div className="flex items-center gap-2 rounded-xl bg-[#14161c] p-4 font-code text-sm text-[#c8ccd4]">
-        <Loader2 className="size-4 animate-spin" /> {L('Compiling and running…', 'Đang biên dịch và chạy…')}
-      </div>
-    )
-  if (!result) return null
-  const rt = !result.compileErrors.length ? explainRuntimeError(result.stderr) : null
-  return (
-    <div
-      className="overflow-hidden rounded-xl bg-[#14161c] font-code text-sm text-[#e6e6e6]"
-      data-testid="code-console"
-    >
-      <div className="flex items-center gap-2 border-b border-white/10 px-4 py-1.5 text-xs text-[#8b93a1]">
-        <TerminalSquare className="size-3.5" /> Console
-        <span className="ml-auto">{(result.ms / 1000).toFixed(1)}s</span>
-      </div>
-      <div className="max-h-72 space-y-3 overflow-auto p-4">
-        {result.compileErrors.length > 0 ? (
-          result.compileErrors.map((e, i) => (
-            <div key={i}>
-              <div className="text-[#ff7b72]">
-                {e.line ? `Main.java:${e.line}: ` : ''}error: {e.message}
-              </div>
-              {explainCompileError(e) && (
-                <div className="mt-1 font-sans text-[13px] text-[#f0c674]">💡 {explainCompileError(e)}</div>
-              )}
-            </div>
-          ))
-        ) : (
-          <>
-            {result.stdout ? (
-              <pre className="whitespace-pre-wrap">{result.stdout}</pre>
-            ) : (
-              !rt &&
-              !result.timedOut && (
-                <div className="text-[#8b93a1] italic">
-                  {L('(the program printed nothing)', '(chương trình không in ra gì)')}
-                </div>
-              )
-            )}
-            {rt && (
-              <div>
-                <pre className="whitespace-pre-wrap text-[#ff7b72]">
-                  {rt.title}
-                  {rt.line ? ` (dòng ${rt.line})` : ''}
-                </pre>
-                {rt.vi && <div className="mt-1 font-sans text-[13px] text-[#f0c674]">💡 {rt.vi}</div>}
-              </div>
-            )}
-            {result.timedOut && (
-              <div className="font-sans text-[13px] text-[#f0c674]">
-                ⏱{' '}
-                {L(
-                  'Stopped after 10 seconds: an endless loop, or the program is waiting for input?',
-                  'Đã dừng sau 10 giây: có vòng lặp vô tận, hoặc chương trình đang chờ nhập dữ liệu?',
-                )}
-              </div>
-            )}
-            {result.truncated && (
-              <div className="font-sans text-[13px] text-[#f0c674]">
-                {L('Output cut off (too long).', 'Kết quả quá dài nên đã bị cắt bớt.')}
-              </div>
-            )}
-          </>
-        )}
-      </div>
-    </div>
-  )
-}
-
-// Tóm tắt vấn đề của lần chạy để gửi cho AI
-export function problemText(r: RunResult): string {
-  return describeRun(r)
 }
 
 const mb = (b: number | null) => (b ? `${Math.round(b / 1048576)} MB` : '')
@@ -219,33 +139,5 @@ export function RuntimeCard({
         </div>
       </div>
     </Card>
-  )
-}
-
-const PRAISE = ['Chuẩn luôn!', 'Tuyệt vời!', 'Đúng rồi!', 'Quá đỉnh!', 'Chính xác!', 'Làm tốt lắm!']
-
-// Banner phản hồi đúng/sai kèm chuỗi đúng liên tiếp
-export function Feedback({ ok, streak, children }: { ok: boolean; streak?: number; children?: ReactNode }) {
-  const L = useL()
-  return (
-    <div
-      role="status"
-      data-testid={ok ? 'code-feedback-ok' : 'code-feedback-wrong'}
-      className={cx(
-        'rounded-xl border p-4 text-sm',
-        ok ? 'border-success/40 bg-success/10' : 'border-warning/40 bg-warning/10',
-      )}
-    >
-      <div className="mb-1 flex items-center gap-2 font-semibold">
-        {ok ? <CheckCircle2 className="size-4 text-success" /> : <XCircle className="size-4 text-warning" />}
-        {ok ? PRAISE[(streak ?? 0) % PRAISE.length] : L('Not quite – try again!', 'Chưa đúng – thử lại nhé!')}
-        {ok && (streak ?? 0) >= 3 && (
-          <span className="ml-auto inline-flex items-center gap-1 text-accent">
-            <Sparkles className="size-4" /> {L(`${streak} in a row`, `${streak} câu đúng liên tiếp`)}
-          </span>
-        )}
-      </div>
-      {children}
-    </div>
   )
 }

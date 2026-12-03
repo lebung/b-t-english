@@ -48,4 +48,3 @@ export const SELF_LEVEL_TO_CEFR = {
   upper: 'B2',
   advanced: 'C1',
 } as const satisfies Record<string, Cefr>
-export type SelfReportedLevel = keyof typeof SELF_LEVEL_TO_CEFR

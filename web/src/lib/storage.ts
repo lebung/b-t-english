@@ -1,8 +1,8 @@
-// Browser storage adapters: localStorage for small values (config, session, queue, settings) and IndexedDB for
-// the synced-row cache (can be several MB). Both fall back to memory when the browser blocks storage.
+// Lưu trữ trình duyệt: localStorage cho giá trị nhỏ, IndexedDB cho cache dòng sync; chặn thì dùng bộ nhớ
 import { memoryKV, type KV } from './supabase'
 import type { SyncCache } from './sync'
 
+// KV dựa trên localStorage, lỗi thì chuyển sang bộ nhớ
 export function browserKV(): KV {
   try {
     const ls = globalThis.localStorage
@@ -15,7 +15,7 @@ export function browserKV(): KV {
         try {
           ls.setItem(k, v)
         } catch {
-          /* quota exceeded – value stays in memory for this session only */
+          // hết quota: giá trị chỉ còn trong phiên này
         }
       },
       remove: (k) => ls.removeItem(k),
@@ -28,6 +28,7 @@ export function browserKV(): KV {
 const DB_NAME = 'lingua-quest'
 const STORE = 'cache'
 
+// Mở IndexedDB; null nếu bị chặn
 function openDb(): Promise<IDBDatabase | null> {
   return new Promise((resolve) => {
     try {
@@ -46,6 +47,7 @@ let dbPromise: Promise<IDBDatabase | null> | null = null
 const memory = new Map<string, SyncCache>()
 const db = () => (dbPromise ??= openDb())
 
+// Đọc cache của người dùng, null nếu thiếu hoặc sai chủ
 export async function loadCache(userId: string): Promise<SyncCache | null> {
   const d = await db()
   if (!d) return memory.get(userId) ?? null
@@ -63,6 +65,7 @@ export async function loadCache(userId: string): Promise<SyncCache | null> {
   })
 }
 
+// Lưu cache vào bộ nhớ và IndexedDB
 export async function saveCache(cache: SyncCache): Promise<void> {
   memory.set(cache.userId, cache)
   const d = await db()
@@ -80,7 +83,7 @@ export async function saveCache(cache: SyncCache): Promise<void> {
   })
 }
 
-/** Removes every cached copy of synced data on this device (sign-out). */
+// Xoá mọi bản sao dữ liệu sync trên máy (khi đăng xuất)
 export async function clearAllCaches(): Promise<void> {
   memory.clear()
   const d = await db()
@@ -99,7 +102,7 @@ export async function clearAllCaches(): Promise<void> {
   try {
     await globalThis.caches?.delete('lq-api')
   } catch {
-    /* Cache Storage unavailable */
+    // bỏ qua: không có Cache Storage
   }
   navigator.serviceWorker?.controller?.postMessage('clear-api')
 }

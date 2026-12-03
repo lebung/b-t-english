@@ -73,7 +73,7 @@ của Oracle.
   - đọc xong một bài: 20 XP (một lần);
   - lần đầu làm đúng một câu luyện tập: 2 XP;
   - thi thử: 1 XP cho mỗi câu đúng, đạt thì cộng thêm 30 XP.
-  Kết quả lưu trong `lesson_attempts`, module `code-cert`, nên được đồng bộ. Ngày học vẫn tính vào chuỗi ngày chung.
+    Kết quả lưu trong `lesson_attempts`, module `code-cert`, nên được đồng bộ. Ngày học vẫn tính vào chuỗi ngày chung.
 
 ### Kiểm tra đáp án bằng cách chạy thật
 
@@ -92,6 +92,7 @@ node scripts/verify-java-cert.cjs
 - Bộ test chạy script này khi đặt `LQ_TEST_JAVA_CERT=1`.
 
 Khi thêm hoặc sửa câu hỏi:
+
 - giải thích bằng tiếng Việt, nói rõ vì sao từng lựa chọn sai là sai;
 - không lặp lựa chọn;
 - chạy lại script trước khi commit.

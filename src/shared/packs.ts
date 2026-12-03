@@ -252,6 +252,3 @@ export const PronunciationPackSchema = z.object({
   conversations: ConversationScenariosSchema,
 })
 export type PronunciationPack = z.infer<typeof PronunciationPackSchema>
-
-// Mã định danh các gói nội dung
-export const PACK_IDS = { sprigoSyllabus: 'sprigo-en-syllabus', cadencePronunciation: 'cadence-pronunciation' } as const

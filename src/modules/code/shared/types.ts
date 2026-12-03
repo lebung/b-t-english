@@ -1,5 +1,5 @@
 // Kiểu nội dung và view của mode Code (học lập trình, Java trước), dùng chung main và renderer
-import type { ProviderId, Reward } from '@shared/types'
+import type { ProviderId } from '@shared/types'
 
 export type RichText = string
 
@@ -97,17 +97,6 @@ export interface CodeLesson {
   project?: boolean
 }
 
-export interface CodeChapter {
-  id: string
-  track: 'java'
-  order: number
-  title: string
-  titleEn: string
-  exam: string
-  summary: string
-  lessons: CodeLesson[]
-}
-
 // Các view
 export type LessonStatus = 'locked' | 'new' | 'done'
 
@@ -146,25 +135,6 @@ export interface JavaRuntimeStatus {
   error: string | null
 }
 
-export interface CodeOverview {
-  chapters: CodeChapterView[]
-  totals: { lessons: number; done: number }
-  next: { id: string; title: string } | null
-  runtime: JavaRuntimeStatus
-  aiAvailable: boolean
-}
-
-export interface CodeLessonView {
-  lesson: CodeLesson
-  chapter: { id: string; title: string; order: number }
-  index: number
-  count: number
-  best: number | null
-  next: { id: string; title: string } | null
-  runtime: JavaRuntimeStatus
-  aiAvailable: boolean
-}
-
 export interface CompileError {
   line: number | null
   message: string
@@ -187,27 +157,6 @@ export interface TestOutcome {
   expected: string
   actual: string
   hidden: boolean
-}
-
-export interface CheckResult {
-  passed: boolean
-  run: RunResult
-  tests: TestOutcome[]
-}
-
-export interface StepResult {
-  stepId: string
-  firstTry: boolean
-  solved: boolean
-}
-
-export interface CompleteResult {
-  lessonId: string
-  score: number
-  best: number
-  firstTime: boolean
-  reward: Reward
-  next: { id: string; title: string } | null
 }
 
 export interface CodeExplanation {

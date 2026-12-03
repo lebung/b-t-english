@@ -1,6 +1,5 @@
-// Learner data on the server, read from sync_rows (tbl = local SQLite table, data = the local row with local column
-// names, see docs/ONLINE_PLAN.md). Builds the same context and /today summary as the in-app bot
-// (src/main/kernel/telegram/context.ts), but in the learner's time zone. Also writes rows back (reviews, saved words).
+// Dữ liệu người học trên server, đọc từ sync_rows (tbl = bảng SQLite cục bộ, data = dòng với tên cột cục bộ)
+// Dựng ngữ cảnh và tóm tắt /today như bot trong app nhưng theo múi giờ người học; cũng ghi dòng ngược lại
 import { addDays, computeStreak, dateKeyIn, DEFAULT_TIMEZONE, validTimeZone, weekdayOf } from './dates.ts'
 import { escapeHtml } from './format.ts'
 import { eq, inList, type Filters, type UserRest } from './rest.ts'
@@ -67,7 +66,7 @@ export interface LearnerData {
   profile: Profile
   skills: { skill: Skill; cefr: Cefr; score: number }[]
   vocab: Map<string, VocabRow>
-  /** word_key → schedule row and its client_updated_at. */
+  /** word_key → dòng lịch và client_updated_at của nó. */
   schedules: Map<string, { row: ScheduleRow; updatedAt: string }>
   activities: RawActivity[]
   reviews: { reviewedAt: string; rating: number }[]
@@ -85,12 +84,13 @@ export interface LearnerData {
   }[]
   sessions: { id: string; startedAt: string; lastActiveAt: string; date: string; activeSeconds: number }[]
   coachReports: { period: string; periodKey: string; headline: string; summary: string; createdAt: string }[]
-  /** Oldest day for which logs were loaded. */
+  /** Ngày cũ nhất đã nạp log. */
   since: string
 }
 
-// ---------- tolerant field readers ----------
+// Đọc trường lỏng: chuỗi
 const s = (v: unknown, d = ''): string => (typeof v === 'string' ? v : v === null || v === undefined ? d : String(v))
+// Đọc trường lỏng: số, lỗi thì dùng d
 const n = (v: unknown, d = 0): number => {
   const x = typeof v === 'number' ? v : Number(v)
   return Number.isFinite(x) ? x : d
@@ -100,6 +100,7 @@ const nullableNum = (v: unknown): number | null => {
   const x = Number(v)
   return Number.isFinite(x) ? x : null
 }
+// Danh sách chuỗi từ mảng hoặc chuỗi JSON, lỗi thì rỗng
 export function jsonList(v: unknown): string[] {
   if (Array.isArray(v)) return v.map((x) => s(x)).filter(Boolean)
   if (typeof v === 'string' && v.trim().startsWith('[')) {
@@ -122,11 +123,12 @@ const SELF_LEVEL_TO_CEFR: Record<string, Cefr> = {
   advanced: 'C1',
 }
 
+// CEFR tổng thể: đã chấm, hoặc suy từ mức tự khai
 export function overallCefr(p: Profile): Cefr {
   return p.overallCefr ?? SELF_LEVEL_TO_CEFR[p.selfReportedLevel] ?? 'A1'
 }
 
-/** Same as weakestSkills() in src/core/roadmap.ts. */
+// Giống weakestSkills() của src/core/roadmap.ts
 export function weakestSkills(skills: { skill: Skill; cefr: Cefr; score: number }[], k = 2): Skill[] {
   return [...skills]
     .sort((a, b) => CEFR_LEVELS.indexOf(a.cefr) * 100 + a.score - (CEFR_LEVELS.indexOf(b.cefr) * 100 + b.score))
@@ -134,10 +136,10 @@ export function weakestSkills(skills: { skill: Skill; cefr: Cefr; score: number 
     .map((x) => x.skill)
 }
 
-// ---------- loading ----------
 const PAGE = 1000
 const MAX_PAGES = 20
 
+// Đọc hết các trang sync_rows khớp bộ lọc (tối đa MAX_PAGES trang)
 async function pages(user: UserRest, filters: Filters, order: string): Promise<SyncRow[]> {
   const out: SyncRow[] = []
   for (let page = 0; page < MAX_PAGES; page++) {
@@ -154,12 +156,13 @@ async function pages(user: UserRest, filters: Filters, order: string): Promise<S
 }
 
 export interface LoadOptions {
-  /** Days of logs (activity, reviews, lessons, sessions) to load; 60 by default. */
+  /** Số ngày log (hoạt động, ôn, bài học, buổi học) cần nạp; mặc định 60. */
   sinceDays?: number
-  /** Skip the vocabulary table (schedules are always loaded). */
+  /** Bỏ bảng vocabulary (lịch ôn luôn được nạp). */
   skipVocab?: boolean
 }
 
+// Múi giờ trong hồ sơ, không hợp lệ thì dùng dự phòng hoặc mặc định
 export async function loadTimezone(user: UserRest, fallback?: string | null): Promise<string> {
   const rows = await user.select<{ timezone: string | null }>('profiles', [], { select: 'timezone', limit: 1 })
   const tz = rows[0]?.timezone
@@ -167,6 +170,7 @@ export async function loadTimezone(user: UserRest, fallback?: string | null): Pr
   return validTimeZone(fallback) ? fallback : DEFAULT_TIMEZONE
 }
 
+// Nạp song song các bảng cần thiết của một người học
 export async function loadLearner(
   user: UserRest,
   now: Date,
@@ -241,7 +245,7 @@ export async function loadLearner(
   return buildLearner([...base, ...acts, ...reviews, ...lessons, ...quests, ...sessions, ...reports], timezone, since)
 }
 
-/** Builds LearnerData from raw sync rows (also used directly by tests). */
+// Dựng LearnerData từ dòng sync thô (test cũng dùng trực tiếp)
 export function buildLearner(rows: SyncRow[], timezone: string, since = '0000-00-00'): LearnerData {
   const by = (tbl: string) => rows.filter((r) => r.tbl === tbl && !r.deleted)
   const p = by('user_profile')[0]?.data ?? {}
@@ -354,7 +358,7 @@ export function buildLearner(rows: SyncRow[], timezone: string, since = '0000-00
   }
 }
 
-// ---------- derived values ----------
+// Giá trị suy ra từ LearnerData
 export const scheduleRows = (d: LearnerData) => [...d.schedules.values()].map((x) => x.row)
 export const dueCount = (d: LearnerData, now: Date) => sortDue(scheduleRows(d), now).length
 export const activeDays = (d: LearnerData) => [...new Set(d.activities.map((a) => a.date))].sort()
@@ -388,7 +392,7 @@ export const SKILL_VI: Record<string, string> = {
 
 const WEEKDAY_VI = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7']
 
-/** Compact learner context for the tutor prompt (same lines as the in-app bot). */
+// Ngữ cảnh người học gọn cho prompt gia sư (cùng các dòng như bot trong app)
 export function learnerContext(d: LearnerData, now: Date): string {
   const today = dateKeyIn(now, d.timezone)
   const lessons = todayLessons(d, today)
@@ -423,13 +427,13 @@ export function learnerContext(d: LearnerData, now: Date): string {
   return lines.join('\n')
 }
 
-/** One-line learner profile for system prompts. */
+// Hồ sơ người học một dòng cho system prompt
 export function learnerLine(d: LearnerData): string {
   const interests = d.profile.interests.length ? ` Interests: ${d.profile.interests.slice(0, 5).join(', ')}.` : ''
   return `The learner is Vietnamese, overall CEFR ${overallCefr(d.profile)}, aiming for ${d.profile.targetCefr} (≈ IELTS ${d.profile.targetIelts ?? 6.5}).${interests}`
 }
 
-/** HTML for /today with quick-action buttons (in the learner's time zone). */
+// HTML cho /today kèm nút thao tác nhanh (theo múi giờ người học)
 export function todayReply(d: LearnerData, now: Date): { html: string; buttons: TelegramButton[][] } {
   const today = dateKeyIn(now, d.timezone)
   const [y, m, day] = today.split('-')
@@ -473,7 +477,7 @@ export function todayReply(d: LearnerData, now: Date): { html: string; buttons: 
   return { html: out.join('\n'), buttons }
 }
 
-// ---------- writing rows back ----------
+// Ghi dòng ngược lại sync_rows
 export interface OutRow {
   tbl: string
   row_key: string
@@ -482,17 +486,14 @@ export interface OutRow {
   deleted?: boolean
 }
 
-/**
- * client_updated_at for an edited row: the server time, but never older than the stored version (a device clock that
- * runs ahead must not make the server's change lose last-writer-wins on the desktops).
- */
+// client_updated_at luôn mới hơn bản đang lưu, để máy đồng hồ nhanh không làm thay đổi của server thua LWW
 export function nextUpdatedAt(now: Date, previous?: string | null): string {
   const prev = previous ? new Date(previous).getTime() : NaN
   const t = Number.isFinite(prev) && prev >= now.getTime() ? prev + 1 : now.getTime()
   return new Date(t).toISOString()
 }
 
-/** Upserts rows into sync_rows (a fresh seq is assigned, so every desktop pulls them on its next sync). */
+// Upsert vào sync_rows (seq mới được cấp nên mọi desktop sẽ kéo ở lần sync sau)
 export async function pushRows(user: UserRest, rows: OutRow[]): Promise<void> {
   if (!rows.length) return
   await user.insert(
@@ -502,7 +503,8 @@ export async function pushRows(user: UserRest, rows: OutRow[]): Promise<void> {
   )
 }
 
+// Khoá từ: bỏ khoảng trắng thừa, chữ thường
 export const wordKeyOf = (w: string) => w.trim().toLowerCase().replace(/\s+/g, ' ')
 
-/** examples column may be a JSON string (SQLite TEXT) or an array. */
+// Cột examples có thể là chuỗi JSON (TEXT của SQLite) hoặc mảng
 export const examplesOf = (v: VocabRow) => jsonList(v.examples)

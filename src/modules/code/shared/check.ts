@@ -1,5 +1,5 @@
 // Chấm đáp án thuần cho mode Code, dùng chung main (chấm) và renderer (phản hồi tức thì)
-import type { CodeStep, FillStep, OrderStep, PracticeStep } from './types'
+import type { FillStep, OrderStep } from './types'
 
 // Đầu ra console như người học thấy: CRLF → LF, bỏ khoảng trắng cuối dòng và dòng cuối
 export function normalizeOutput(s: string): string {
@@ -51,5 +51,3 @@ export function fillParts(code: string): (string | { gap: number })[] {
   if (last < code.length) out.push(code.slice(last))
   return out
 }
-
-export const isPractice = (s: CodeStep): s is PracticeStep => s.kind !== 'explain'

@@ -12,6 +12,7 @@ const PERIOD: Record<CoachReport['period'], MsgKey> = {
   month: 'reports.month',
 }
 
+// Danh sách gạch đầu dòng, rỗng thì ẩn
 function List({ items, title }: { items: string[]; title: string }) {
   if (!items.length) return null
   return (
@@ -28,6 +29,7 @@ function List({ items, title }: { items: string[]; title: string }) {
   )
 }
 
+// Chi tiết một báo cáo huấn luyện viên
 function Detail({ report, onBack }: { report: CoachReport; onBack: () => void }) {
   const t = useT()
   const lang = useApp((s) => s.lang)
@@ -106,6 +108,7 @@ function Detail({ report, onBack }: { report: CoachReport; onBack: () => void })
   )
 }
 
+// Danh sách báo cáo; bấm để xem chi tiết
 export function Reports() {
   const t = useT()
   const cache = useApp((s) => s.cache)

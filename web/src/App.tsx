@@ -32,6 +32,7 @@ const TABS: { to: string; key: MsgKey; icon: ReactNode }[] = [
   { to: '/tutor', key: 'tab.tutor', icon: <Bot className="size-5" /> },
 ]
 
+// Áp giao diện sáng/tối và ngôn ngữ lên tài liệu
 function useThemeAndLang() {
   const theme = useApp((s) => s.theme)
   const lang = useApp((s) => s.lang)
@@ -53,7 +54,7 @@ function useThemeAndLang() {
   }, [lang])
 }
 
-/** Online/offline events, periodic sync (5 min, like the desktop) and token refresh while the app is open. */
+// Theo dõi online/offline, sync mỗi 5 phút và làm mới token khi app đang mở
 function useBackgroundSync() {
   const phase = useApp((s) => s.phase)
   useEffect(() => {
@@ -70,7 +71,7 @@ function useBackgroundSync() {
     if (phase !== 'ready') return
     const tick = () => {
       if (document.visibilityState !== 'visible' || !useApp.getState().online) return
-      client.accessToken().catch(() => undefined) // keeps the session fresh (refresh_token grant)
+      client.accessToken().catch(() => undefined)
       void useApp.getState().sync()
     }
     const timer = window.setInterval(tick, 5 * 60_000)
@@ -83,11 +84,12 @@ function useBackgroundSync() {
   }, [phase])
 }
 
+// Nhãn trạng thái đồng bộ ở thanh trên; bấm để sync ngay
 function SyncBadge() {
   const t = useT()
   const syncing = useApp((s) => s.syncing)
   const online = useApp((s) => s.online)
-  // Count reviews rather than rows (one rating = 4 rows).
+  // Đếm lượt ôn thay vì dòng (một lượt = 4 dòng)
   const pending = useApp((s) => s.queue.filter((r) => r.tbl === 'review_logs').length || s.queue.length)
   const error = useApp((s) => s.error)
   const sync = useApp((s) => s.sync)
@@ -122,6 +124,7 @@ function SyncBadge() {
   )
 }
 
+// Khung app: thanh tiêu đề, nội dung và thanh tab dưới
 function Shell({ children }: { children: ReactNode }) {
   const t = useT()
   const navigate = useNavigate()
@@ -172,6 +175,7 @@ function Shell({ children }: { children: ReactNode }) {
   )
 }
 
+// Chọn màn hình theo pha đăng nhập
 function Gate() {
   const phase = useApp((s) => s.phase)
   if (phase === 'boot')
@@ -197,6 +201,7 @@ function Gate() {
   )
 }
 
+// Gốc ứng dụng
 export function App() {
   useThemeAndLang()
   useBackgroundSync()

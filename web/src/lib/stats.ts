@@ -1,4 +1,4 @@
-// Progress numbers computed from synced log rows (daily_stats is not synced – it is derived, like on the desktop).
+// Số liệu tiến độ tính từ các dòng log đã sync (daily_stats không sync, được suy ra)
 import { addDays, localDateKey, parseDateKey, weekStart } from '@core/dates'
 import { computeStreak, levelFromXp, levelTitle } from '@core/game'
 import type { StreakInfo } from '@shared/types'
@@ -28,6 +28,7 @@ export interface Bucket {
 
 const emptyBucket = (key: string): Bucket => ({ key, minutes: 0, words: 0, reviews: 0, xp: 0, lessons: 0 })
 
+// Cộng một hoạt động vào nhóm
 function add(b: Bucket, a: Activity) {
   b.minutes += a.minutes
   b.xp += a.xp
@@ -38,16 +39,17 @@ function add(b: Bucket, a: Activity) {
 
 const round1 = (b: Bucket): Bucket => ({ ...b, minutes: Math.round(b.minutes * 10) / 10 })
 
-/** Distinct local days with any activity (the desktop's definition of an "active day"). */
+// Các ngày có hoạt động (định nghĩa "ngày hoạt động" như desktop)
 export function activeDays(activities: Activity[]): string[] {
   return [...new Set(activities.map((a) => a.date))].sort()
 }
 
+// Tổng XP của các sự kiện
 export function totalXp(events: XpEvent[]): number {
   return events.reduce((s, e) => s + e.amount, 0)
 }
 
-/** One bucket per day, oldest first, ending today. */
+// Mỗi ngày một nhóm, cũ nhất trước, kết thúc hôm nay
 export function dailySeries(activities: Activity[], today: string, days: number): Bucket[] {
   const from = addDays(today, -(days - 1))
   const map = new Map<string, Bucket>()
@@ -62,7 +64,7 @@ export function dailySeries(activities: Activity[], today: string, days: number)
   return [...map.values()].map(round1)
 }
 
-/** One bucket per week (key = Monday), oldest first, ending with the current week. */
+// Mỗi tuần một nhóm (khoá = thứ Hai), kết thúc ở tuần này
 export function weeklySeries(activities: Activity[], today: string, weeks: number): Bucket[] {
   const current = weekStart(today)
   const map = new Map<string, Bucket>()
@@ -79,7 +81,7 @@ export function weeklySeries(activities: Activity[], today: string, weeks: numbe
 
 const monthKey = (dateKey: string) => dateKey.slice(0, 7)
 
-/** One bucket per calendar month (key = YYYY-MM), oldest first, ending with the current month. */
+// Mỗi tháng một nhóm (khoá = YYYY-MM), kết thúc ở tháng này
 export function monthlySeries(activities: Activity[], today: string, months: number): Bucket[] {
   const d = parseDateKey(today)
   const map = new Map<string, Bucket>()
@@ -94,6 +96,7 @@ export function monthlySeries(activities: Activity[], today: string, months: num
   return [...map.values()].map(round1)
 }
 
+// Cộng gộp nhiều nhóm
 export function sumBuckets(buckets: Bucket[]): Bucket {
   const t = emptyBucket('total')
   for (const b of buckets) {
@@ -121,10 +124,12 @@ export interface Overview {
   profile: UserProfile | null
 }
 
+// Bài học của hôm nay
 export function todaysLessons(lessons: Lesson[], today: string): Lesson[] {
   return lessons.filter((l) => l.date === today).sort((a, b) => a.position - b.position || a.id - b.id)
 }
 
+// Tổng quan: XP, cấp, chuỗi ngày, số liệu hôm nay
 export function overview(cache: SyncCache, now: Date): Overview {
   const today = localDateKey(now)
   const activities = tableRows(cache, 'activity_log', ActivitySchema).map((r) => r.row)
@@ -149,11 +154,12 @@ export function overview(cache: SyncCache, now: Date): Overview {
   }
 }
 
+// Các hoạt động hợp lệ trong cache
 export function activities(cache: SyncCache): Activity[] {
   return tableRows(cache, 'activity_log', ActivitySchema).map((r) => r.row)
 }
 
-/** Coach reports, newest first. */
+// Báo cáo huấn luyện viên, mới nhất trước
 export function coachReports(cache: SyncCache): (CoachReport & { key: string })[] {
   return tableRows(cache, 'coach_reports', CoachReportSchema)
     .map(({ key, row }) => ({ ...row, key }))

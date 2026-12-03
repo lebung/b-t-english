@@ -1,6 +1,5 @@
-// Notification schedules on the server: the same kinds, defaults, catch-up windows and period keys as the desktop
-// coach scheduler (src/modules/coach/main/scheduler.ts), computed in the learner's time zone. Instead of the
-// desktop's "last sent" flag, sent occurrences are recorded in notification_log (primary key user_id, kind, period_key).
+// Lịch thông báo trên server: cùng loại, mặc định, cửa sổ bù và khoá kỳ với scheduler của desktop, theo múi giờ người học
+// Thay cờ "đã gửi" của desktop, các lần đã gửi được ghi ở notification_log (khoá user_id, kind, period_key)
 import { addDays, dateKeyIn, dayOfMonth, isoWeekKey, monthStart, validTimeZone, weekdayOf, zonedTime } from './dates.ts'
 import type { CoachPeriod } from './habits.ts'
 
@@ -24,6 +23,7 @@ export const SCHEDULE_KINDS: ScheduleKind[] = [
   'monthlyReport',
 ]
 
+// Lịch mặc định cho năm loại thông báo
 export function defaultSchedules(eveningTime = '20:00'): ScheduleMap {
   const both = { app: true, telegram: true }
   return {
@@ -37,6 +37,7 @@ export function defaultSchedules(eveningTime = '20:00'): ScheduleMap {
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 
+// Trộn phần patch hợp lệ vào cấu hình gốc, trường sai thì giữ gốc
 export function mergeSchedule(base: ScheduleConfig, patch: unknown): ScheduleConfig {
   if (!patch || typeof patch !== 'object') return base
   const p = patch as Partial<ScheduleConfig>
@@ -57,21 +58,22 @@ export function mergeSchedule(base: ScheduleConfig, patch: unknown): ScheduleCon
   return next
 }
 
-/** Content of notification_schedules.data as pushed by the desktop app. */
+/** Nội dung notification_schedules.data do desktop đẩy lên. */
 export interface PushedSchedules {
   version?: number
-  /** Parsed coach.schedules JSON (may be partial or empty: defaults fill the gaps). */
+  /** JSON coach.schedules (có thể thiếu hoặc rỗng, mặc định lấp chỗ trống). */
   schedules?: unknown
-  /** General reminder time of the desktop (default of the evening reminder). */
+  /** Giờ nhắc chung của desktop (mặc định cho nhắc buổi tối). */
   reminderTime?: string
-  /** IANA zone of the desktop (fallback when profiles.timezone is missing). */
+  /** Múi giờ IANA của desktop (dự phòng khi profiles.timezone thiếu). */
   timezone?: string
   updatedAt?: string
 }
 
+// Đọc lịch desktop đẩy lên, trộn với mặc định, kèm múi giờ nếu hợp lệ
 export function parsePushedSchedules(data: unknown): { schedules: ScheduleMap; timezone: string | null } {
   const d = (data && typeof data === 'object' ? data : {}) as PushedSchedules & Record<string, unknown>
-  // Accept both {schedules: {...}} and a bare schedule map.
+  // Nhận cả {schedules: {...}} lẫn bản đồ lịch trần
   const stored = (d.schedules && typeof d.schedules === 'object' ? d.schedules : d) as Record<string, unknown>
   const defaults = defaultSchedules(
     typeof d.reminderTime === 'string' && TIME.test(d.reminderTime) ? d.reminderTime : '20:00',
@@ -81,7 +83,7 @@ export function parsePushedSchedules(data: unknown): { schedules: ScheduleMap; t
   return { schedules, timezone: validTimeZone(d.timezone) ? d.timezone : null }
 }
 
-/** Reported period and the date key inside it, for a schedule occurrence on `day` (learner's calendar). */
+// Kỳ được báo cáo và khoá ngày trong kỳ đó cho lần chạy vào ngày day
 export function reportTarget(kind: ScheduleKind, day: string): { period: CoachPeriod; ref: string } | null {
   if (kind === 'dailyReport') return { period: 'day', ref: day }
   if (kind === 'weeklyReport') {
@@ -95,13 +97,14 @@ export function reportTarget(kind: ScheduleKind, day: string): { period: CoachPe
 export interface Occurrence {
   kind: ScheduleKind
   at: Date
-  /** Learner-calendar day of the occurrence. */
+  /** Ngày (lịch người học) của lần chạy. */
   day: string
-  /** Period key: day for daily kinds, ISO week of the reported week, YYYY-MM of the reported month. */
+  /** Khoá kỳ: ngày, tuần ISO của tuần được báo cáo, hoặc YYYY-MM của tháng được báo cáo. */
   key: string
   until: Date
 }
 
+// Lần chạy gần nhất đã qua của một loại lịch, null nếu chưa có
 export function lastOccurrence(kind: ScheduleKind, cfg: ScheduleConfig, now: Date, tz: string): Occurrence | null {
   const today = dateKeyIn(now, tz)
   if (kind === 'morningBrief' || kind === 'eveningReminder' || kind === 'dailyReport') {
@@ -132,14 +135,12 @@ export function lastOccurrence(kind: ScheduleKind, cfg: ScheduleConfig, now: Dat
   return null
 }
 
+// Lần chạy đến hạn; catchUp báo là chạy bù sau hơn 5 phút
 export interface DueSchedule extends Occurrence {
   catchUp: boolean
 }
 
-/**
- * Telegram schedules that must run now: enabled with the Telegram channel, the latest occurrence has passed, it is
- * still inside its catch-up window and `${kind}:${key}` is not in `sent`.
- */
+// Lịch Telegram phải chạy ngay: đã bật, lần gần nhất đã qua, còn trong cửa sổ bù và chưa có trong sent
 export function dueSchedules(now: Date, schedules: ScheduleMap, sent: Set<string>, tz: string): DueSchedule[] {
   const out: DueSchedule[] = []
   for (const kind of SCHEDULE_KINDS) {

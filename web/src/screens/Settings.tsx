@@ -4,6 +4,7 @@ import { Button, Card, Notice, Segmented, SectionTitle } from '../components/ui'
 import { errorKey, useT } from '../i18n'
 import { APP_VERSION, client, useApp, type Theme } from '../store'
 
+// Cài đặt: ngôn ngữ, giao diện, đồng bộ, đăng xuất
 export function Settings() {
   const t = useT()
   const lang = useApp((s) => s.lang)

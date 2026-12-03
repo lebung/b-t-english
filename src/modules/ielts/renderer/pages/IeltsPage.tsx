@@ -87,7 +87,13 @@ function BandSummary({ o }: { o: IeltsOverview }) {
         <span className="flex items-center gap-1 text-xs text-muted">
           <Award className="size-3.5" /> {L('Estimated overall', 'Band ước tính')}
         </span>
-        <span data-testid="ielts-estimate" className={cx('font-display text-2xl font-semibold', o.estimate !== null && o.target !== null && o.estimate >= o.target && 'text-success')}>
+        <span
+          data-testid="ielts-estimate"
+          className={cx(
+            'font-display text-2xl font-semibold',
+            o.estimate !== null && o.target !== null && o.estimate >= o.target && 'text-success',
+          )}
+        >
           {fmtBand(o.estimate)}
         </span>
       </Card>
@@ -111,15 +117,30 @@ function Mocks({ o }: { o: IeltsOverview }) {
   const L = useL()
   const navigate = useNavigate()
   return (
-    <Section title={L(`Full mock tests (${o.format === 'academic' ? 'Academic' : 'General Training'})`, `Đề thi thử đầy đủ (${o.format === 'academic' ? 'Học thuật' : 'Tổng quát'})`)}>
+    <Section
+      title={L(
+        `Full mock tests (${o.format === 'academic' ? 'Academic' : 'General Training'})`,
+        `Đề thi thử đầy đủ (${o.format === 'academic' ? 'Học thuật' : 'Tổng quát'})`,
+      )}
+    >
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {o.mocks.map((m) => (
-          <Card key={m.n} data-testid={`ielts-mock-${m.n}`} interactive onClick={() => navigate(`/ielts/mock/${m.n}`)} className="flex flex-col gap-2 p-4">
+          <Card
+            key={m.n}
+            data-testid={`ielts-mock-${m.n}`}
+            interactive
+            onClick={() => navigate(`/ielts/mock/${m.n}`)}
+            className="flex flex-col gap-2 p-4"
+          >
             <div className="flex items-center justify-between">
               <span className="font-semibold">{L(`Mock test ${m.n}`, `Đề số ${m.n}`)}</span>
-              {m.lastOverall !== null && <Badge tone={bandTone(m.lastOverall, o.target)}>{fmtBand(m.lastOverall)}</Badge>}
+              {m.lastOverall !== null && (
+                <Badge tone={bandTone(m.lastOverall, o.target)}>{fmtBand(m.lastOverall)}</Badge>
+              )}
             </div>
-            <span className="text-xs text-muted">{L('4 skills · about 2h 45m', '4 kỹ năng · khoảng 2 giờ 45 phút')}</span>
+            <span className="text-xs text-muted">
+              {L('4 skills · about 2h 45m', '4 kỹ năng · khoảng 2 giờ 45 phút')}
+            </span>
           </Card>
         ))}
       </div>
@@ -132,13 +153,22 @@ function Practice({ o }: { o: IeltsOverview }) {
   const L = useL()
   const navigate = useNavigate()
   const [skill, setSkill] = useState<IeltsSkill>('reading')
-  const task1s = useMemo(() => o.practice.writing.filter((w) => w.task === (o.format === 'academic' ? 'ac1' : 'gt1')), [o])
+  const task1s = useMemo(
+    () => o.practice.writing.filter((w) => w.task === (o.format === 'academic' ? 'ac1' : 'gt1')),
+    [o],
+  )
   const task2s = useMemo(() => o.practice.writing.filter((w) => w.task === 'task2'), [o])
   const [t1, setT1] = useState('')
   const [t2, setT2] = useState('')
   const reading = o.practice.reading.filter((r) => r.format === o.format)
   const list =
-    skill === 'listening' ? o.practice.listening : skill === 'reading' ? reading : skill === 'speaking' ? o.practice.speaking : []
+    skill === 'listening'
+      ? o.practice.listening
+      : skill === 'reading'
+        ? reading
+        : skill === 'speaking'
+          ? o.practice.speaking
+          : []
   const done = new Set(o.attempts.map((a) => `${a.skill}:${a.testId}`))
   return (
     <Section
@@ -246,7 +276,11 @@ function History({ o }: { o: IeltsOverview }) {
             >
               <M.icon className="size-4 text-muted" />
               <span className="line-clamp-1 flex-1">{a.title}</span>
-              {a.raw !== null && <span className="text-xs text-muted">{a.raw}/{a.outOf}</span>}
+              {a.raw !== null && (
+                <span className="text-xs text-muted">
+                  {a.raw}/{a.outOf}
+                </span>
+              )}
               <Badge tone={bandTone(a.band, o.target)}>{fmtBand(a.band)}</Badge>
               <span className="w-20 text-right text-xs text-faint">{new Date(a.createdAt).toLocaleDateString()}</span>
             </button>
@@ -272,7 +306,12 @@ function BandGuide() {
     <Section
       title={L('How bands work', 'Cách tính band')}
       actions={
-        <Button size="sm" variant="ghost" icon={<ClipboardList className="size-4" />} onClick={() => setOpen((v) => !v)}>
+        <Button
+          size="sm"
+          variant="ghost"
+          icon={<ClipboardList className="size-4" />}
+          onClick={() => setOpen((v) => !v)}
+        >
           {open ? L('Hide', 'Ẩn') : L('Show', 'Xem')}
         </Button>
       }
@@ -280,7 +319,8 @@ function BandGuide() {
       {open && (
         <Card className="space-y-3 p-4 text-sm">
           <p>
-            Nghe và Đọc: 40 câu, mỗi câu 1 điểm, quy đổi số câu đúng sang band theo bảng (vd. Nghe 30/40 ≈ 7.0; Đọc Học thuật 27/40 ≈ 6.5). Viết: Task 2 nặng gấp đôi Task 1. Nói và Viết chấm theo 4 tiêu chí ngang nhau.
+            Nghe và Đọc: 40 câu, mỗi câu 1 điểm, quy đổi số câu đúng sang band theo bảng (vd. Nghe 30/40 ≈ 7.0; Đọc Học
+            thuật 27/40 ≈ 6.5). Viết: Task 2 nặng gấp đôi Task 1. Nói và Viết chấm theo 4 tiêu chí ngang nhau.
           </p>
           <p>
             Band tổng là trung bình 4 kỹ năng, làm tròn đến 0.5 gần nhất (x.25 lên x.5, x.75 lên số nguyên kế tiếp).

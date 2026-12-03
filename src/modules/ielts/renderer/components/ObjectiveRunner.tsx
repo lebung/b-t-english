@@ -11,21 +11,16 @@ import { AnswerGrid, QuestionGroupView, type Answers } from './Questions'
 type Objective = Extract<SectionView, { skill: 'listening' | 'reading' }>
 
 // Thanh đồng hồ và nút nộp bài
-export function ExamBar({
-  title,
-  left,
-  children,
-}: {
-  title: ReactNode
-  left: number
-  children?: ReactNode
-}) {
+export function ExamBar({ title, left, children }: { title: ReactNode; left: number; children?: ReactNode }) {
   return (
     <div className="sticky top-0 z-20 -mx-2 mb-4 flex flex-wrap items-center gap-3 border-b border-line bg-bg/95 px-2 py-2 backdrop-blur">
       <h1 className="line-clamp-1 flex-1 font-display text-lg font-semibold">{title}</h1>
       <span
         data-testid="ielts-timer"
-        className={cx('flex items-center gap-1 font-mono text-sm tabular-nums', left < 300 ? 'text-danger' : 'text-muted')}
+        className={cx(
+          'flex items-center gap-1 font-mono text-sm tabular-nums',
+          left < 300 ? 'text-danger' : 'text-muted',
+        )}
       >
         <Clock className="size-4" /> {formatClock(left)}
       </span>
@@ -62,7 +57,15 @@ export function ObjectiveRunner({
   }, [pages])
   const jump = (n: number) => {
     setPage(pageOf.get(n) ?? 0)
-    window.setTimeout(() => document.querySelector(`[data-testid="ielts-answer-${n}"], [data-testid^="ielts-answer-${n}-"], [data-testid="ielts-q-${n}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60)
+    window.setTimeout(
+      () =>
+        document
+          .querySelector(
+            `[data-testid="ielts-answer-${n}"], [data-testid^="ielts-answer-${n}-"], [data-testid="ielts-q-${n}"]`,
+          )
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+      60,
+    )
   }
   useEffect(() => () => stopSpeaking(), [])
   const current = pages[page]!
@@ -73,7 +76,14 @@ export function ObjectiveRunner({
         <Badge>
           {answered}/{total}
         </Badge>
-        <Button variant="primary" size="sm" icon={<Send className="size-4" />} loading={submitting} data-testid="ielts-submit" onClick={() => setConfirm(true)}>
+        <Button
+          variant="primary"
+          size="sm"
+          icon={<Send className="size-4" />}
+          loading={submitting}
+          data-testid="ielts-submit"
+          onClick={() => setConfirm(true)}
+        >
           {L('Submit', 'Nộp bài')}
         </Button>
       </ExamBar>
@@ -115,7 +125,10 @@ export function ObjectiveRunner({
         title={L('Submit this section?', 'Nộp phần thi này?')}
         body={
           answered < total
-            ? L(`${total - answered} questions are still empty. Blank answers score zero.`, `Còn ${total - answered} câu chưa trả lời. Câu bỏ trống được 0 điểm.`)
+            ? L(
+                `${total - answered} questions are still empty. Blank answers score zero.`,
+                `Còn ${total - answered} câu chưa trả lời. Câu bỏ trống được 0 điểm.`,
+              )
             : L('All questions answered.', 'Bạn đã trả lời tất cả câu hỏi.')
         }
         confirmLabel={L('Submit', 'Nộp bài')}
@@ -192,7 +205,13 @@ function PartPlayer({ part, once }: { part: ListeningPartView; once: boolean }) 
           {L('Stop', 'Dừng')}
         </Button>
       ) : (
-        <Button variant="primary" icon={<Play className="size-4" />} disabled={once && state === 'done'} onClick={play} data-testid="ielts-play">
+        <Button
+          variant="primary"
+          icon={<Play className="size-4" />}
+          disabled={once && state === 'done'}
+          onClick={play}
+          data-testid="ielts-play"
+        >
           {state === 'done' ? L('Play again', 'Nghe lại') : L(`Play Part ${part.part}`, `Phát Part ${part.part}`)}
         </Button>
       )}
@@ -200,10 +219,16 @@ function PartPlayer({ part, once }: { part: ListeningPartView; once: boolean }) 
         <div className="font-medium">{part.title}</div>
         <div className="text-xs text-muted">
           {state === 'playing'
-            ? L(`Playing… line ${Math.max(1, line + 1)}/${part.lines.length}`, `Đang phát… câu ${Math.max(1, line + 1)}/${part.lines.length}`)
+            ? L(
+                `Playing… line ${Math.max(1, line + 1)}/${part.lines.length}`,
+                `Đang phát… câu ${Math.max(1, line + 1)}/${part.lines.length}`,
+              )
             : state === 'done'
               ? once
-                ? L('Recording finished – it is played once, as in the real test.', 'Đã phát xong – như thi thật, chỉ được nghe một lần.')
+                ? L(
+                    'Recording finished – it is played once, as in the real test.',
+                    'Đã phát xong – như thi thật, chỉ được nghe một lần.',
+                  )
                 : L('Recording finished.', 'Đã phát xong.')
               : L('Read the questions first, then play the recording.', 'Đọc trước câu hỏi rồi bấm phát.')}
         </div>

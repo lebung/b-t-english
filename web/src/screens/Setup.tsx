@@ -5,7 +5,7 @@ import { CloudError } from '../lib/supabase'
 import { client, useApp } from '../store'
 import { AuthLayout } from './AuthLayout'
 
-/** First run without VITE_CLOUD_URL / VITE_CLOUD_ANON_KEY: the server is entered once and kept in localStorage. */
+// Lần đầu thiếu VITE_CLOUD_*: nhập server một lần, lưu vào localStorage
 export function Setup() {
   const t = useT()
   const afterAuth = useApp((s) => s.afterAuth)
@@ -13,6 +13,7 @@ export function Setup() {
   const [key, setKey] = useState('')
   const [error, setError] = useState<string | null>(null)
 
+  // Lưu cấu hình server, sai thì báo lỗi
   const save = () => {
     try {
       client.configure(url, key)

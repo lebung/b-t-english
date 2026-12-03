@@ -1,4 +1,4 @@
-// App state (zustand): auth phase, synced-row cache, offline queue and UI preferences.
+// Trạng thái app (zustand): pha đăng nhập, cache dòng đã sync, hàng đợi offline, tuỳ chọn UI
 import { create } from 'zustand'
 import type { Rating } from '@core/srs'
 import type { Lang } from './i18n'
@@ -32,6 +32,7 @@ export const client = new SupabaseClient({
 
 const PREFS_KEY = 'lq.prefs'
 
+// Đọc ngôn ngữ và giao diện đã lưu, mặc định vi + tối
 function loadPrefs(): { lang: Lang; theme: Theme } {
   try {
     const p = JSON.parse(kv.get(PREFS_KEY) ?? '{}') as { lang?: string; theme?: string }
@@ -58,7 +59,7 @@ interface AppState {
   setLang(lang: Lang): void
   setTheme(theme: Theme): void
   boot(): Promise<void>
-  /** Re-evaluates the phase after configuring the server or signing in. */
+  /** Xác định lại pha sau khi cấu hình server hoặc đăng nhập. */
   afterAuth(): Promise<void>
   sync(): Promise<void>
   push(): Promise<void>
@@ -71,6 +72,7 @@ let syncRunning: Promise<void> | null = null
 
 const uuid = () => crypto.randomUUID()
 
+// Store chính của app
 export const useApp = create<AppState>((set, get) => ({
   phase: 'boot',
   ...loadPrefs(),
@@ -91,6 +93,7 @@ export const useApp = create<AppState>((set, get) => ({
     kv.set(PREFS_KEY, JSON.stringify({ lang: get().lang, theme }))
   },
 
+  // Khởi động: xác định pha ban đầu
   async boot() {
     await get().afterAuth()
   },
@@ -101,11 +104,12 @@ export const useApp = create<AppState>((set, get) => ({
     if (!s) return set({ phase: 'signedOut', userId: null, email: null, cache: null })
     const cache = (await loadCache(s.user.id)) ?? emptyCache(s.user.id)
     const queue = loadQueue(kv, s.user.id)
-    // Re-apply queued rows so the UI shows reviews made offline even before they reach the server.
+    // Áp lại hàng đợi để thấy ngay các lượt ôn offline
     set({ phase: 'ready', userId: s.user.id, email: s.user.email, cache: applyRows(cache, queue), queue, error: null })
     void get().sync()
   },
 
+  // Đẩy hàng đợi rồi kéo thay đổi mới; chỉ một lượt chạy cùng lúc
   async sync() {
     if (syncRunning) return syncRunning
     syncRunning = (async () => {
@@ -116,7 +120,7 @@ export const useApp = create<AppState>((set, get) => ({
         await get().push()
         const base = get().cache ?? emptyCache(userId)
         const { cache } = await pullChanges(client, base)
-        // Rows still waiting in the queue win over older server copies (same LWW rule as the server).
+        // Dòng còn trong hàng đợi thắng bản server cũ (cùng luật LWW)
         const merged = applyRows(cache, get().queue)
         set({ cache: merged })
         await saveCache(merged)
@@ -133,6 +137,7 @@ export const useApp = create<AppState>((set, get) => ({
     }
   },
 
+  // Gửi hàng đợi lên server qua sync_push
   async push() {
     const { userId, queue } = get()
     if (!userId || !queue.length || !get().online) return
@@ -142,7 +147,7 @@ export const useApp = create<AppState>((set, get) => ({
     })
     const res = await flushQueue(client, queue, device)
     if (res.deviceRejected) kv.remove(deviceKey(userId))
-    // Rows added while the push was running stay queued.
+    // Dòng thêm vào trong lúc đẩy vẫn ở lại hàng đợi
     const sentIds = new Set(
       queue.slice(0, res.sent).map((r) => `${r.tbl}\u0000${r.row_key}\u0000${r.client_updated_at}`),
     )
@@ -152,6 +157,7 @@ export const useApp = create<AppState>((set, get) => ({
     if (res.error) throw res.error
   },
 
+  // Ghi một lượt ôn: cập nhật cache, xếp hàng đợi, đẩy nếu đang online
   review(card, rating, durationMs) {
     const { cache, userId } = get()
     if (!cache || !userId) return
@@ -167,12 +173,13 @@ export const useApp = create<AppState>((set, get) => ({
         .catch((e: unknown) => handleError(e, set))
   },
 
+  // Đăng xuất và xoá cache cục bộ
   async signOut() {
     const { userId } = get()
     await client.signOut()
     await clearAllCaches()
     if (userId) {
-      // Unsent reviews are kept on purpose: signing in again with the same account uploads them.
+      // Giữ lại hàng đợi chưa gửi: đăng nhập lại cùng tài khoản sẽ đẩy tiếp
       kv.remove(deviceKey(userId))
       kv.remove(`lq.tutor.${userId}`)
     }
@@ -185,6 +192,7 @@ export const useApp = create<AppState>((set, get) => ({
   },
 }))
 
+// Đưa lỗi cloud vào state; mất phiên thì về màn đăng nhập
 function handleError(e: unknown, set: (p: Partial<AppState>) => void) {
   const code = e instanceof CloudError ? e.code : 'network'
   if (code === 'not_signed_in' && !client.session())

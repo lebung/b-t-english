@@ -1,7 +1,5 @@
-// AI tutor chat through the server's `tutor` Edge Function (server-side Gemini key, daily quota).
-// Request: POST /functions/v1/tutor { message, history } → { reply, corrections, newWords, usage }
-// (contract: supabase/functions/_shared/tutor.ts; corrections {original, correction, explanationVi},
-// newWords {word, ipa, meaningVi, example}; other shapes are tolerated).
+// Chat gia sư AI qua Edge Function tutor (khoá Gemini và hạn mức nằm ở server)
+// Hợp đồng phản hồi theo supabase/functions/_shared/tutor.ts; dạng khác vẫn được chấp nhận
 import { z } from 'zod'
 import { CloudError, type KV } from './supabase'
 
@@ -86,7 +84,7 @@ export const TutorResponseSchema = z.object({
 })
 export type TutorResponse = z.output<typeof TutorResponseSchema>
 
-/** The last turns sent as context (the function keeps its own limits too). */
+// Các lượt gần nhất gửi làm ngữ cảnh (function cũng tự giới hạn)
 export function historyForRequest(
   messages: ChatMessage[],
   max = 12,
@@ -94,6 +92,7 @@ export function historyForRequest(
   return messages.slice(-max).map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }))
 }
 
+// Kiểm tra phản hồi gia sư, bỏ mục sửa lỗi/từ mới rỗng
 export function parseTutorResponse(raw: unknown): TutorResponse {
   const p = TutorResponseSchema.safeParse(raw)
   if (!p.success) throw new CloudError('server', 'Phản hồi của gia sư không hợp lệ.')
@@ -106,7 +105,7 @@ export function parseTutorResponse(raw: unknown): TutorResponse {
 
 export type TutorErrorKind = 'not_deployed' | 'no_ai' | 'quota' | 'offline' | 'signed_out' | 'other'
 
-/** Maps a failed call to a user-facing category (404 = function not deployed, 503 = no GEMINI_API_KEY). */
+// Phân loại lỗi cho người dùng (404 = chưa deploy function, 503 = thiếu GEMINI_API_KEY)
 export function tutorErrorKind(e: unknown): TutorErrorKind {
   if (!(e instanceof CloudError)) return 'other'
   if (e.code === 'not_found') return 'not_deployed'
@@ -121,6 +120,7 @@ export interface Invoker {
   invoke<T>(name: string, body: unknown): Promise<T>
 }
 
+// Gửi tin nhắn kèm lịch sử cho gia sư
 export async function askTutor(client: Invoker, message: string, history: ChatMessage[]): Promise<TutorResponse> {
   const raw = await client.invoke<unknown>('tutor', {
     message: message.slice(0, 2000),
@@ -129,9 +129,9 @@ export async function askTutor(client: Invoker, message: string, history: ChatMe
   return parseTutorResponse(raw)
 }
 
-// ---------- local chat history ----------
 export const chatKey = (userId: string) => `lq.tutor.${userId}`
 
+// Đọc lịch sử chat đã lưu, bỏ phần tử hỏng
 export function loadChat(kv: KV, userId: string): ChatMessage[] {
   try {
     const v = JSON.parse(kv.get(chatKey(userId)) ?? '[]') as unknown
@@ -141,6 +141,7 @@ export function loadChat(kv: KV, userId: string): ChatMessage[] {
   }
 }
 
+// Lưu các tin nhắn gần nhất
 export function saveChat(kv: KV, userId: string, messages: ChatMessage[], keep = 60): void {
   kv.set(chatKey(userId), JSON.stringify(messages.slice(-keep)))
 }

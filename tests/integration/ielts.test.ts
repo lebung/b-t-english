@@ -24,8 +24,12 @@ describe('IELTS pack and scoring', () => {
     const meta = read('pack.json')
     expect(meta.license).toBe('CC0-1.0')
     expect(meta.attribution).toMatch(/not official IELTS/)
-    const reading = read('reading.json').tests as { passages: { groups: { questions: { n: number; answers: string[] }[] }[] }[] }[]
-    const listening = read('listening.json').tests as { parts: { groups: { questions: { n: number; answers: string[] }[] }[] }[] }[]
+    const reading = read('reading.json').tests as {
+      passages: { groups: { questions: { n: number; answers: string[] }[] }[] }[]
+    }[]
+    const listening = read('listening.json').tests as {
+      parts: { groups: { questions: { n: number; answers: string[] }[] }[] }[]
+    }[]
     expect(reading.length).toBe(12)
     expect(listening.length).toBe(7)
     for (const t of [...reading.map((r) => r.passages), ...listening.map((l) => l.parts)]) {
@@ -97,7 +101,8 @@ describe('IELTS module', () => {
 
     const key = read('reading.json').tests.find((t: { id: string }) => t.id === 'rt_academic_1')
     const answers: Record<string, string> = {}
-    for (const p of key.passages) for (const g of p.groups) for (const q of g.questions) answers[String(q.n)] = q.answers[0]
+    for (const p of key.passages)
+      for (const g of p.groups) for (const q of g.questions) answers[String(q.n)] = q.answers[0]
     const res = await call<SectionResult>('ielts:submitObjective', {
       skill: 'reading',
       id: 'rt_academic_1',
@@ -137,7 +142,9 @@ describe('IELTS module', () => {
     const { call } = await makeApp({ mockAi: true })
     const ac = mocksFor('academic')[0]!
     const essay = Array.from({ length: 30 }, (_, i) =>
-      i % 3 === 0 ? 'Although cars are convenient, they cause traffic which harms health.' : 'Cities should invest in buses.',
+      i % 3 === 0
+        ? 'Although cars are convenient, they cause traffic which harms health.'
+        : 'Cities should invest in buses.',
     ).join(' ')
     const mockId = 'ma1-test0001'
     const w = await call<SectionResult>('ielts:submitWriting', {
@@ -154,8 +161,20 @@ describe('IELTS module', () => {
     const sp = await call<SectionResult>('ielts:submitSpeaking', {
       id: ac.speaking.id,
       answers: [
-        { part: 1, question: 'Do you work or study?', transcript: 'I study economics at a university in Hanoi and I enjoy it a lot', durationSec: 12, speakingSec: 9 },
-        { part: 2, question: 'Describe a festival', transcript: 'The festival I want to talk about is Tet which is the lunar new year '.repeat(8), durationSec: 110, speakingSec: 95 },
+        {
+          part: 1,
+          question: 'Do you work or study?',
+          transcript: 'I study economics at a university in Hanoi and I enjoy it a lot',
+          durationSec: 12,
+          speakingSec: 9,
+        },
+        {
+          part: 2,
+          question: 'Describe a festival',
+          transcript: 'The festival I want to talk about is Tet which is the lunar new year '.repeat(8),
+          durationSec: 110,
+          speakingSec: 95,
+        },
       ],
       mockId,
     })

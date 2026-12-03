@@ -1,7 +1,5 @@
-// The central Telegram bot (webhook). Same commands, wording and HTML as the in-app bot
-// (src/main/kernel/telegram/builtins.ts + the coach commands), but multi-user: a chat is linked to an account with
-// `/start <code>` (link_codes → telegram_links), data comes from sync_rows and results are written back to sync_rows
-// so the desktops pull them on their next sync. AI runs on the server key with a per-user daily quota.
+// Bot Telegram trung tâm (webhook): cùng lệnh và HTML với bot trong app nhưng nhiều người dùng
+// Chat liên kết tài khoản bằng /start <mã>; dữ liệu đọc/ghi qua sync_rows để desktop kéo về; AI dùng khoá server có hạn mức ngày
 import { AiError, type AiModel, type Media } from './gemini.ts'
 import {
   adviceHtml,
@@ -63,9 +61,9 @@ import {
 export interface Reply {
   html?: string
   buttons?: TelegramButton[][]
-  /** Callbacks only: replace the message holding the pressed button. */
+  /** Chỉ với callback: sửa tin nhắn chứa nút vừa bấm. */
   edit?: boolean
-  /** Callbacks only: short pop-up (answerCallbackQuery). */
+  /** Chỉ với callback: thông báo ngắn dạng pop-up. */
   toast?: string
 }
 type Replies = Reply | Reply[]
@@ -73,7 +71,7 @@ type Replies = Reply | Reply[]
 export interface BotDeps {
   rest: SupabaseRest
   tg: TelegramBot
-  /** Server Gemini model; null when GEMINI_API_KEY is not set. */
+  /** Model Gemini của server; null khi chưa đặt GEMINI_API_KEY. */
   ai: AiModel | null
   quota: AiQuota
   botUsername?: string | null
@@ -98,7 +96,7 @@ const LINK_WINDOW_MS = 15 * 60_000
 export const MEMORY_TURNS = 20
 const MEMORY_KEEP = 40
 
-/** Commands shown in /help and published with setMyCommands (see supabase/README.md). */
+// Lệnh hiển thị trong /help và đăng ký qua setMyCommands
 export const COMMANDS: { name: string; en: string; vi: string }[] = [
   { name: 'start', en: 'Welcome and how to use the bot', vi: 'Chào mừng và hướng dẫn' },
   { name: 'help', en: 'List all commands', vi: 'Danh sách lệnh' },
@@ -126,6 +124,7 @@ export const UNLINKED_HTML = [
   '3. Gửi cho mình <code>/start 123456</code> (thay bằng mã 6 số, hiệu lực 15 phút).',
 ].join('\n')
 
+// HTML danh sách lệnh; welcome chỉ là cờ của lời chào
 export function helpHtml(welcome: boolean): string {
   return [
     welcome
@@ -142,6 +141,7 @@ export function helpHtml(welcome: boolean): string {
   ].join('\n')
 }
 
+// Thời gian còn lại tới hạn, dạng "N phút/giờ/ngày nữa"
 function relativeDue(dueAt: string, now: Date): string {
   const mins = Math.max(0, Math.round((new Date(dueAt).getTime() - now.getTime()) / 60_000))
   if (mins < 60) return `${Math.max(1, mins)} phút nữa`
@@ -153,12 +153,14 @@ function relativeDue(dueAt: string, now: Date): string {
 const XP = { review_done: 1, word_saved: 2, grammar_done: 12, reading_done: 15, tutor_message: 2, speaking_done: 10 }
 const TUTOR_DAILY_XP_CAP = 20
 
+// Đổi lỗi thành tin trả lời thân thiện
 export function errorReply(err: unknown): Reply {
   if (err instanceof DailyLimitError) return { html: esc(err.userMessage) }
   if (err instanceof AiError) return { html: `⚠️ ${esc(err.userMessage)}` }
   return { html: '⚠️ Có lỗi khi xử lý tin này. Bạn thử lại sau ít phút nhé.' }
 }
 
+// Tin báo server chưa bật AI
 export const noAiReply = (): Reply => ({
   html: '🔑 Máy chủ chưa bật AI (thiếu GEMINI_API_KEY). Bạn vẫn dùng được /today, /review, /habits và /report.',
 })
@@ -175,6 +177,7 @@ type PendingWord = {
   notes?: string
 }
 
+// Bot server: định tuyến lệnh, nút bấm, tin chữ/ảnh/thoại
 export class ServerBot {
   private readonly pending: PendingStore
   private readonly now: () => Date
@@ -188,12 +191,13 @@ export class ServerBot {
     this.pending = new PendingStore(d.rest, this.now)
   }
 
-  // ---------- entry ----------
+  // Điểm vào: callback hoặc tin nhắn
   async handleUpdate(u: TgUpdate): Promise<void> {
     if (u.callback_query) return this.handleCallback(u.callback_query)
     if (u.message) return this.handleMessage(u.message)
   }
 
+  // Tài khoản đã liên kết với chat, null nếu chưa
   private async linkedUser(chatId: number): Promise<string | null> {
     const rows = await this.d.rest.select<{ user_id: string }>('telegram_links', [['chat_id', eq(chatId)]], {
       select: 'user_id',
@@ -202,11 +206,13 @@ export class ServerBot {
     return rows[0]?.user_id ?? null
   }
 
+  // Gửi các câu trả lời có nội dung
   private async send(chatId: number, replies: Replies): Promise<void> {
     for (const r of Array.isArray(replies) ? replies : [replies])
       if (r.html) await this.d.tg.sendMessage(chatId, r.html, r.buttons)
   }
 
+  // Xử lý tin nhắn: liên kết bằng mã, còn lại cần chat đã liên kết
   private async handleMessage(msg: TgMessage): Promise<void> {
     const chatId = msg.chat.id
     const text = (msg.text ?? msg.caption ?? '').trim()
@@ -240,6 +246,7 @@ export class ServerBot {
     await this.send(chatId, replies)
   }
 
+  // Chọn xử lý theo lệnh, rồi theo loại tin (ảnh, thoại, chữ)
   private async route(ctx: Ctx, msg: TgMessage, text: string, command: string | null): Promise<Replies> {
     if (command) {
       switch (command) {
@@ -281,7 +288,7 @@ export class ServerBot {
     return this.onText(ctx, text)
   }
 
-  // ---------- linking ----------
+  // Liên kết chat với tài khoản bằng mã 6 số; sai quá nhiều lần thì khoá 15 phút
   private async link(msg: TgMessage, code: string): Promise<Reply> {
     const chatId = msg.chat.id
     if (msg.chat.type !== 'private') return { html: 'Hãy liên kết trong cuộc trò chuyện riêng với bot.' }
@@ -311,7 +318,7 @@ export class ServerBot {
       }
     }
     const user = this.d.rest.forUser(found.user_id)
-    // A chat belongs to one account: drop an older link of this chat, then link (replacing the user's old chat).
+    // Một chat chỉ thuộc một tài khoản: gỡ liên kết cũ của chat rồi liên kết (thay chat cũ của người dùng)
     await this.d.rest.remove('telegram_links', [['chat_id', eq(chatId)]])
     await user.insert(
       'telegram_links',
@@ -326,7 +333,7 @@ export class ServerBot {
     }
   }
 
-  // ---------- callbacks ----------
+  // Xử lý bấm nút inline
   private async handleCallback(cq: TgCallbackQuery): Promise<void> {
     const chatId = cq.message?.chat.id ?? cq.from.id
     const userId = await this.linkedUser(chatId)
@@ -360,13 +367,14 @@ export class ServerBot {
           await this.d.tg.editMessageText(chatId, cq.message.message_id, r.html, r.buttons)
           continue
         } catch {
-          /* old or deleted message: send a new one */
+          // bỏ qua: tin nhắn cũ hoặc đã xoá, gửi tin mới bên dưới
         }
       }
       await this.d.tg.sendMessage(chatId, r.html, r.buttons)
     }
   }
 
+  // Chọn xử lý theo tiền tố callback data
   private async callback(ctx: Ctx, data: string): Promise<Replies> {
     const [prefix, action, id, extra] = data.split(':')
     switch (prefix) {
@@ -399,15 +407,17 @@ export class ServerBot {
     return { toast: 'Nút này đã hết hạn.' }
   }
 
-  // ---------- AI helpers ----------
+  // Model AI đã bọc hạn mức ngày; null khi server chưa có AI
   private ai(ctx: Ctx, tz: string): AiModel | null {
     return this.d.ai ? this.d.quota.metered(this.d.ai, ctx.userId, dateKeyIn(ctx.now, tz)) : null
   }
 
+  // Hiện trạng thái đang gõ
   private typing(chatId: number) {
     return this.d.tg.sendChatAction(chatId, 'typing').catch(() => undefined)
   }
 
+  // Dựng dòng activity_log (và xp_events nếu có XP) cho một hoạt động
   private activityRows(
     ctx: Ctx,
     tz: string,
@@ -454,6 +464,7 @@ export class ServerBot {
     return rows
   }
 
+  // Đọc một dòng sync_rows chưa xoá
   private async syncRow(user: UserRest, tbl: string, key: string): Promise<SyncRow | null> {
     const rows = await user.select<SyncRow>(
       'sync_rows',
@@ -467,7 +478,7 @@ export class ServerBot {
     return rows[0] ?? null
   }
 
-  // ---------- review ----------
+  // Các thẻ đến hạn (tối đa 10 trang), sắp theo thứ tự ôn
   private async dueRows(ctx: Ctx): Promise<ScheduleRow[]> {
     const rows: SyncRow[] = []
     for (let page = 0; page < 10; page++) {
@@ -489,6 +500,7 @@ export class ServerBot {
     )
   }
 
+  // Hiện thẻ đến hạn kế tiếp
   async nextCard(ctx: Ctx): Promise<Reply> {
     const due = await this.dueRows(ctx)
     const card = due[0]
@@ -508,6 +520,7 @@ export class ServerBot {
     }
   }
 
+  // Hiện đáp án thẻ và các nút chấm
   private async showAnswer(ctx: Ctx, pid: string): Promise<Reply> {
     const p = await this.pending.get<{ wordKey: string }>(ctx.userId, pid, 'review')
     if (!p) return { toast: 'Thẻ này đã được chấm rồi.' }
@@ -544,6 +557,7 @@ export class ServerBot {
     }
   }
 
+  // Chấm thẻ: cập nhật lịch FSRS, ghi log, rồi hiện thẻ kế tiếp
   private async rate(ctx: Ctx, pid: string, rating: number): Promise<Replies> {
     if (![1, 2, 3, 4].includes(rating)) return { toast: 'Nút không hợp lệ.' }
     const p = await this.pending.take<{ wordKey: string; shownAt: string }>(ctx.userId, pid, 'review')
@@ -591,7 +605,7 @@ export class ServerBot {
     ]
   }
 
-  // ---------- words ----------
+  // Khoá các từ đã lưu
   private async savedWordKeys(ctx: Ctx): Promise<string[]> {
     const rows = await ctx.user.select<{ row_key: string }>(
       'sync_rows',
@@ -604,10 +618,12 @@ export class ServerBot {
     return rows.map((r) => r.row_key)
   }
 
+  // Nút lưu từ vào kho
   private saveButton(pid: string, label: string): TelegramButton {
     return { text: label, data: `save:${pid}` }
   }
 
+  // Từ của ngày: AI chọn, lỗi hoặc hết hạn mức thì lấy từ danh sách offline
   async wordOfDay(ctx: Ctx): Promise<Reply> {
     const [data, saved] = await Promise.all([
       loadLearner(ctx.user, ctx.now, { skipVocab: true, sinceDays: 7 }),
@@ -678,6 +694,7 @@ export class ServerBot {
     }
   }
 
+  // Lưu từ đang chờ vào kho từ cùng lịch ôn mới
   private async saveWord(ctx: Ctx, pid: string): Promise<Reply> {
     const p = await this.pending.get<PendingWord>(ctx.userId, pid, 'word')
     if (!p) return { toast: 'Nút này đã hết hạn – hỏi lại từ đó nhé.' }
@@ -726,12 +743,13 @@ export class ServerBot {
     return { toast: `Đã lưu “${w.word}” vào kho từ ✅` }
   }
 
-  // ---------- quiz ----------
+  // Kỹ năng quiz có trình độ thấp nhất
   private weakestQuizSkill(d: LearnerData): QuizSkill {
     const rank = (x: QuizSkill) => CEFR_ORDER.indexOf(d.skills.find((l) => l.skill === x)?.cefr ?? 'B1')
     return [...QUIZ_SKILLS].sort((a, b) => rank(a) - rank(b))[0] ?? 'grammar'
   }
 
+  // Ra câu quiz theo kỹ năng yếu nhất và lỗi hay gặp
   async quiz(ctx: Ctx): Promise<Reply> {
     if (!this.d.ai) return noAiReply()
     const data = await loadLearner(ctx.user, ctx.now, { skipVocab: true, sinceDays: 3 })
@@ -757,6 +775,7 @@ export class ServerBot {
     }
   }
 
+  // Chấm câu quiz và ghi XP
   private async answerQuiz(ctx: Ctx, qid: string, choice: number): Promise<Reply> {
     const p = await this.pending.take<{ quiz: Quiz; skill: QuizSkill; startedAt: string }>(ctx.userId, qid, 'quiz')
     if (!p) return { toast: 'Câu hỏi đã hết hạn – gõ /quiz để làm câu mới.' }
@@ -800,12 +819,13 @@ export class ServerBot {
     }
   }
 
-  // ---------- coach ----------
+  // Dựng báo cáo coach của một kỳ
   async report(ctx: Ctx, period: CoachPeriod, data?: LearnerData, ref?: string): Promise<CoachReport> {
     const d = data ?? (await loadLearner(ctx.user, ctx.now, { skipVocab: true, sinceDays: 100 }))
     return buildReport(d, period, ctx.now, this.ai(ctx, d.timezone), ref, this.log)
   }
 
+  // Gửi báo cáo kèm nút xem lời khuyên chi tiết
   private async reportReply(ctx: Ctx, period: CoachPeriod): Promise<Reply> {
     await this.typing(ctx.chatId)
     const r = await this.report(ctx, period)
@@ -813,16 +833,19 @@ export class ServerBot {
     return { html: reportHtml(r), buttons: [[{ text: 'Xem lời khuyên chi tiết', data: `coach:advice:${pid}` }]] }
   }
 
+  // Gửi lời khuyên AI dựa trên tuần này
   private async adviceReply(ctx: Ctx): Promise<Reply> {
     await this.typing(ctx.chatId)
     return { html: adviceHtml(await this.report(ctx, 'week')) }
   }
 
+  // Gửi kế hoạch học cho ngày mai
   private async planReply(ctx: Ctx): Promise<Reply> {
     await this.typing(ctx.chatId)
     return { html: planHtml(await this.report(ctx, 'day')) }
   }
 
+  // Gửi thống kê thói quen tuần này và 28 ngày
   private async habitsReply(ctx: Ctx): Promise<Reply> {
     const d = await loadLearner(ctx.user, ctx.now, { skipVocab: true, sinceDays: 35 })
     return {
@@ -831,7 +854,7 @@ export class ServerBot {
     }
   }
 
-  // ---------- tutor ----------
+  // Lịch sử trò chuyện gần nhất, bắt đầu từ lượt của người dùng
   private async history(ctx: Ctx) {
     const rows = await ctx.user.select<{ role: 'user' | 'assistant'; content: string }>('bot_messages', [], {
       select: 'role,content',
@@ -843,6 +866,7 @@ export class ServerBot {
     return msgs
   }
 
+  // Lưu lượt hỏi đáp vào bộ nhớ và dọn bớt lượt cũ
   private async remember(ctx: Ctx, user: string, assistant: string): Promise<void> {
     await ctx.user.insert('bot_messages', [
       { role: 'user', content: user.slice(0, 4000) },
@@ -857,6 +881,7 @@ export class ServerBot {
     if (ids[0]) await ctx.user.remove('bot_messages', [['id', `lte.${ids[0].id}`]])
   }
 
+  // Gọi gia sư AI với lịch sử và ngữ cảnh người học, rồi ghi nhớ lượt này
   private async tutor(
     ctx: Ctx,
     message: string,
@@ -884,6 +909,7 @@ export class ServerBot {
     return { out, data }
   }
 
+  // XP của tin gia sư, bị chặn bởi trần XP ngày
   private tutorXp(d: LearnerData, now: Date): number {
     const today = dateKeyIn(now, d.timezone)
     const used = d.activities
@@ -892,6 +918,7 @@ export class ServerBot {
     return Math.max(0, Math.min(XP.tutor_message, TUTOR_DAILY_XP_CAP - used))
   }
 
+  // Dựng HTML trả lời gia sư: sửa lỗi, phát âm, từ mới kèm nút lưu
   private async renderTutor(ctx: Ctx, out: TutorOutput, transcript?: string): Promise<Reply> {
     const parts: string[] = []
     if (transcript) parts.push(`🎙 <b>Mình nghe được:</b> <i>${esc(transcript)}</i>`, '')
@@ -926,6 +953,7 @@ export class ServerBot {
     return { html: parts.join('\n'), buttons: buttons.length ? [buttons] : undefined }
   }
 
+  // Xử lý tin chữ cho gia sư
   async onText(ctx: Ctx, text: string): Promise<Reply> {
     if (!this.d.ai) return noAiReply()
     const { out, data } = await this.tutor(ctx, text, 'text')
@@ -943,6 +971,7 @@ export class ServerBot {
     return this.renderTutor(ctx, out)
   }
 
+  // Lấy ảnh đính kèm (ảnh hoặc tài liệu ảnh)
   private imageOf(msg: TgMessage): { fileId: string; mimeType: string } | null {
     const largest = msg.photo?.[msg.photo.length - 1]
     if (largest) return { fileId: largest.file_id, mimeType: 'image/jpeg' }
@@ -951,6 +980,7 @@ export class ServerBot {
     return null
   }
 
+  // Xử lý ảnh: tải về rồi nhờ gia sư xem
   async onPhoto(ctx: Ctx, ref: { fileId: string; mimeType: string }, caption: string): Promise<Reply> {
     if (!this.d.ai) return noAiReply()
     let data: Uint8Array
@@ -977,6 +1007,7 @@ export class ServerBot {
     return this.renderTutor(ctx, out)
   }
 
+  // Xử lý tin thoại: tải về, gia sư chép lời và nhận xét phát âm
   async onVoice(ctx: Ctx, msg: TgMessage): Promise<Reply> {
     const v = msg.voice ?? msg.audio
     if (!v) return { html: '' }
@@ -1012,7 +1043,7 @@ export class ServerBot {
   }
 }
 
-/** Coach report from synced data: offline advice, improved by AI when available (falls back silently). */
+// Báo cáo coach từ dữ liệu sync: lời khuyên offline, có AI thì nâng cấp (lỗi AI thì lặng lẽ dùng offline)
 export async function buildReport(
   d: LearnerData,
   period: CoachPeriod,

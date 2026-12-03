@@ -1,4 +1,4 @@
-// ESLint flat config: TypeScript strict-ish rules + React hooks. Formatting is Prettier's job.
+// Cấu hình ESLint: luật TypeScript + React hooks, định dạng để Prettier lo
 import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
@@ -16,7 +16,7 @@ export default tseslint.config(
       'coverage/**',
       'scripts/**',
       'web/dist/**',
-      // Deno entrypoints of the Edge Functions (Deno globals); their logic in supabase/functions/_shared is linted.
+      // Entry Deno của Edge Function; phần logic ở _shared vẫn được lint
       'supabase/functions/*/index.ts',
     ],
   },
@@ -41,7 +41,7 @@ export default tseslint.config(
     },
   },
   {
-    // Hand-written PWA service worker (plain JS, service worker globals).
+    // Service worker viết tay (JS thuần)
     files: ['web/public/sw.js'],
     languageOptions: { globals: { ...globals.serviceworker }, sourceType: 'script' },
   },

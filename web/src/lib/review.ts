@@ -1,6 +1,5 @@
-// Flashcard review on the phone: builds the deck from synced vocabulary + review_schedules rows, picks due
-// cards, schedules with the same FSRS adapter as the desktop (@core/srs) and turns one rating into the rows
-// the desktop would have written: review_schedules (updated), review_logs, activity_log and xp_events (new).
+// Ôn flashcard trên điện thoại: dựng bộ thẻ, chọn thẻ đến hạn, lên lịch FSRS như desktop
+// Mỗi lượt chấm sinh đúng các dòng desktop sẽ ghi: review_schedules, review_logs, activity_log, xp_events
 import { localDateKey } from '@core/dates'
 import { XP_RULES } from '@core/game'
 import { FsrsScheduler, newCard, type CardMemory, type Rating } from '@core/srs'
@@ -18,11 +17,12 @@ import {
 export interface StudyCard {
   wordKey: string
   vocab: Vocab
-  /** null when the word has no schedule row yet (treated as a new card, due now). */
+  /** null khi từ chưa có dòng lịch (coi là thẻ mới, đến hạn ngay). */
   schedule: ReviewSchedule | null
   memory: CardMemory
 }
 
+// Đổi dòng lịch đã sync thành trạng thái thẻ FSRS
 export function scheduleToMemory(s: ReviewSchedule): CardMemory {
   return {
     state: s.state,
@@ -37,7 +37,7 @@ export function scheduleToMemory(s: ReviewSchedule): CardMemory {
   }
 }
 
-/** Joins vocabulary and review_schedules by word_key. */
+// Ghép vocabulary với review_schedules theo word_key
 export function buildDeck(cache: SyncCache, now: Date): StudyCard[] {
   const schedules = new Map(
     tableRows(cache, 'review_schedules', ReviewScheduleSchema).map((r) => [r.row.word_key, r.row]),
@@ -49,12 +49,13 @@ export function buildDeck(cache: SyncCache, now: Date): StudyCard[] {
   })
 }
 
+// Mốc đến hạn tính bằng ms, lỗi coi là 0
 const dueMs = (c: StudyCard) => {
   const t = Date.parse(c.memory.dueAt)
   return Number.isFinite(t) ? t : 0
 }
 
-/** Due cards like the desktop: cards in learning/review first (oldest due first), new cards after. */
+// Thẻ đến hạn như desktop: học/ôn trước (hạn cũ nhất đầu), thẻ mới sau
 export function selectDue(deck: StudyCard[], now: Date, limit = 50): StudyCard[] {
   const t = now.getTime()
   return deck
@@ -67,22 +68,19 @@ export function selectDue(deck: StudyCard[], now: Date, limit = 50): StudyCard[]
     .slice(0, Math.max(0, limit))
 }
 
+// Đếm số thẻ đến hạn
 export function countDue(deck: StudyCard[], now: Date): number {
   const t = now.getTime()
   return deck.reduce((n, c) => n + (dueMs(c) <= t ? 1 : 0), 0)
 }
 
-/**
- * client_updated_at for an edited row: now, or 1 ms after the stored version when this device's clock is
- * behind (sync_push keeps the newer client_updated_at, so a slow phone clock would otherwise lose the review).
- * Same rule as the server bot (supabase/functions/_shared/learner.ts nextUpdatedAt).
- */
+// client_updated_at luôn mới hơn bản cũ 1 ms nếu đồng hồ máy chậm (sync_push giữ bản mới hơn)
 export function nextUpdatedAt(now: Date, previous?: string | null): string {
   const prev = previous ? Date.parse(previous) : NaN
   return new Date(Number.isFinite(prev) && prev >= now.getTime() ? prev + 1 : now.getTime()).toISOString()
 }
 
-/** Minutes credited for one review – same formula as the desktop vocabulary hub. */
+// Số phút tính cho một lượt ôn, cùng công thức desktop
 export function reviewMinutes(durationMs: number): number {
   return Math.min(2, Math.max(0.1, durationMs / 60_000 || 0.2))
 }
@@ -92,9 +90,9 @@ export interface ReviewInput {
   rating: Rating
   now: Date
   durationMs: number
-  /** Existing raw review_schedules data (keeps columns the PWA does not know). */
+  /** Dữ liệu thô review_schedules hiện có (giữ các cột PWA chưa biết). */
   previousData?: Record<string, unknown> | null
-  /** client_updated_at of the existing schedule row: the new version must be strictly newer (clock skew). */
+  /** client_updated_at của dòng lịch hiện có; bản mới phải mới hơn hẳn. */
   previousUpdatedAt?: string | null
   uuid: () => string
   scheduler?: FsrsScheduler
@@ -105,7 +103,7 @@ export interface ReviewOutput {
   next: CardMemory
 }
 
-/** One rating → the rows to push. Append-only rows get row_key `web:<uuid>`. */
+// Một lượt chấm thành các dòng cần đẩy; dòng chỉ-thêm có row_key web:<uuid>
 export function buildReviewRows(input: ReviewInput): ReviewOutput {
   const { card, rating, now } = input
   const scheduler = input.scheduler ?? new FsrsScheduler()
@@ -178,7 +176,7 @@ export function buildReviewRows(input: ReviewInput): ReviewOutput {
   }
 }
 
-/** Convenience for the UI: builds rows for a card straight from the cache. */
+// Dựng dòng cho một thẻ trực tiếp từ cache
 export function reviewFromCache(
   cache: SyncCache,
   card: StudyCard,
@@ -198,7 +196,7 @@ export function reviewFromCache(
   })
 }
 
-/** Interval labels for the four rating buttons. */
+// Nhãn khoảng ôn lại cho bốn nút chấm
 export function previewLabels(card: StudyCard, now: Date, scheduler = new FsrsScheduler()): Record<Rating, string> {
   const p = scheduler.preview(card.memory, now)
   return { 1: p[1].label, 2: p[2].label, 3: p[3].label, 4: p[4].label }

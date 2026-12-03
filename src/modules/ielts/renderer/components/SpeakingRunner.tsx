@@ -69,7 +69,9 @@ export function SpeakingRunner({
   // Giám khảo đọc từng câu; thẻ Part 2 bắt đầu đếm ngược chuẩn bị một phút
   useEffect(() => {
     if (!step) return
-    const text = step.bullets ? `Now, I'd like you to talk about a topic. ${step.question}. You have one minute to prepare.` : step.question
+    const text = step.bullets
+      ? `Now, I'd like you to talk about a topic. ${step.question}. You have one minute to prepare.`
+      : step.question
     void speak(text, { accent: 'en-GB' })
     if (step.bullets) setPrep(60)
     return () => stopSpeaking()
@@ -121,7 +123,12 @@ export function SpeakingRunner({
         <Card className="space-y-5 p-6">
           <div className="flex items-center justify-between">
             <Badge tone="accent">Part {step.part}</Badge>
-            <Button size="sm" variant="ghost" icon={<Volume2 className="size-4" />} onClick={() => void speak(step.question, { accent: 'en-GB' })}>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<Volume2 className="size-4" />}
+              onClick={() => void speak(step.question, { accent: 'en-GB' })}
+            >
               {L('Repeat question', 'Nghe lại câu hỏi')}
             </Button>
           </div>
@@ -154,9 +161,18 @@ export function SpeakingRunner({
             <span className="text-xs text-muted">
               {busy
                 ? L('Transcribing…', 'Đang chuyển giọng nói thành chữ…')
-                : L(`Up to ${step.maxSeconds} s – press again to stop.`, `Tối đa ${step.maxSeconds} giây – bấm lần nữa để dừng.`)}
+                : L(
+                    `Up to ${step.maxSeconds} s – press again to stop.`,
+                    `Tối đa ${step.maxSeconds} giây – bấm lần nữa để dừng.`,
+                  )}
             </span>
-            <Button size="sm" variant="ghost" icon={<SkipForward className="size-4" />} disabled={busy} onClick={() => setI((n) => n + 1)}>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<SkipForward className="size-4" />}
+              disabled={busy}
+              onClick={() => setI((n) => n + 1)}
+            >
               {L('Skip', 'Bỏ qua')}
             </Button>
           </div>
@@ -167,7 +183,10 @@ export function SpeakingRunner({
           <Mic className="mx-auto size-8 text-accent" />
           <p>
             {answers.length
-              ? L(`That is the end of the speaking test. ${answers.length} answers recorded.`, `Kết thúc phần thi Nói. Đã ghi ${answers.length} câu trả lời.`)
+              ? L(
+                  `That is the end of the speaking test. ${answers.length} answers recorded.`,
+                  `Kết thúc phần thi Nói. Đã ghi ${answers.length} câu trả lời.`,
+                )
               : L('No answers were recorded.', 'Chưa ghi âm câu trả lời nào.')}
           </p>
           <Button

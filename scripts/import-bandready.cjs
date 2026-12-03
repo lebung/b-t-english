@@ -25,8 +25,7 @@ const svg = (rel) => fs.readFileSync(path.join(core, rel), 'utf8').replace(/\r\n
 let commit = 'unknown'
 try {
   commit = execFileSync('git', ['-C', src, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
-} catch {
-}
+} catch {}
 
 const FIXED = {
   true_false_not_given: ['TRUE', 'FALSE', 'NOT GIVEN'],
@@ -178,7 +177,12 @@ const speaking = rd('card_sets').map((s) => {
 // Ghi ra file
 const outDir = path.join(__dirname, '..', 'src', 'content', 'packs', 'ielts-bandready')
 fs.mkdirSync(outDir, { recursive: true })
-const files = { 'reading.json': { tests: reading }, 'listening.json': { tests: listening }, 'writing.json': { prompts: writing }, 'speaking.json': { sets: speaking } }
+const files = {
+  'reading.json': { tests: reading },
+  'listening.json': { tests: listening },
+  'writing.json': { prompts: writing },
+  'speaking.json': { sets: speaking },
+}
 const hash = crypto.createHash('sha256')
 for (const [name, data] of Object.entries(files)) {
   const text = `${JSON.stringify(data, null, 1)}\n`

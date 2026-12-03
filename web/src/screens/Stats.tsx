@@ -8,6 +8,7 @@ import { useApp } from '../store'
 type Range = 'day' | 'week' | 'month'
 type Metric = 'minutes' | 'words' | 'reviews' | 'xp'
 
+// Nhãn trục: ngày/tháng hoặc tháng viết tắt
 function label(range: Range, key: string, lang: 'vi' | 'en'): string {
   if (range === 'month') {
     const m = Number(key.slice(5, 7))
@@ -17,6 +18,7 @@ function label(range: Range, key: string, lang: 'vi' | 'en'): string {
   return `${d.getDate()}/${d.getMonth() + 1}`
 }
 
+// Thống kê theo ngày/tuần/tháng cho từng chỉ số
 export function Stats() {
   const t = useT()
   const cache = useApp((s) => s.cache)

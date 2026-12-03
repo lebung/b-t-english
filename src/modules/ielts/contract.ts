@@ -95,7 +95,14 @@ export interface SpeakingSetView {
 // Một phần thi đưa cho renderer
 export type SectionView =
   | { skill: 'listening'; id: string; title: string; minutes: number; parts: ListeningPartView[] }
-  | { skill: 'reading'; id: string; title: string; format: IeltsFormat; minutes: number; passages: ReadingPassageView[] }
+  | {
+      skill: 'reading'
+      id: string
+      title: string
+      format: IeltsFormat
+      minutes: number
+      passages: ReadingPassageView[]
+    }
   | { skill: 'writing'; id: string; title: string; format: IeltsFormat; minutes: number; tasks: WritingTaskView[] }
   | { skill: 'speaking'; id: string; title: string; minutes: number; set: SpeakingSetView }
 

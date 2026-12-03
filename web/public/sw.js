@@ -1,9 +1,5 @@
-// B&T English Online – hand-written service worker.
-// - App shell (index.html, manifest, icons) is pre-cached on install.
-// - Navigations: network first, cached index.html when offline (the SPA then reads its own IndexedDB cache).
-// - Hashed build assets (./assets/*): cache first – their names change on every build.
-// - Supabase REST GETs (/rest/v1/): network first with a cached copy as offline fallback. POSTs (auth, RPC,
-//   functions) are never cached. The app deletes the API cache on sign-out (message 'clear-api').
+// Service worker: shell cache lúc cài, điều hướng/REST mạng trước, asset băm cache trước
+// Chỉ cache GET /rest/v1/; POST (auth, RPC, functions) không bao giờ cache
 const VERSION = 'lq-v1'
 const SHELL = `${VERSION}-shell`
 const ASSETS = `${VERSION}-assets`
@@ -48,12 +44,14 @@ self.addEventListener('message', (event) => {
   if (event.data === 'skip-waiting') self.skipWaiting()
 })
 
+// Xoá các mục cũ nhất cho đến khi cache không vượt max
 async function trim(cacheName, max) {
   const cache = await caches.open(cacheName)
   const keys = await cache.keys()
   for (let i = 0; i < keys.length - max; i++) await cache.delete(keys[i])
 }
 
+// Mạng trước, lưu bản sao để dùng khi offline
 async function networkFirst(request, cacheName, max) {
   try {
     const res = await fetch(request)
@@ -73,6 +71,7 @@ async function networkFirst(request, cacheName, max) {
   }
 }
 
+// Điều hướng: mạng trước, offline thì dùng index.html đã cache
 async function navigation(request) {
   try {
     const res = await fetch(request)
@@ -91,6 +90,7 @@ async function navigation(request) {
   }
 }
 
+// Asset băm tên: cache trước, thiếu thì tải rồi lưu
 async function cacheFirst(request) {
   const cached = await caches.match(request)
   if (cached) return cached
@@ -122,5 +122,5 @@ self.addEventListener('fetch', (event) => {
     return
   }
   if (url.pathname.startsWith('/rest/v1/')) event.respondWith(networkFirst(request, API, MAX_API))
-  // Everything else (auth, functions, other hosts) goes straight to the network.
+  // Còn lại đi thẳng ra mạng
 })

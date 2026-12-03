@@ -52,15 +52,27 @@ export default function MockPage() {
 
   return (
     <div data-testid="page-ielts-mock" className="mx-auto max-w-3xl">
-      <Button variant="ghost" size="sm" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/ielts')} className="mb-2">
+      <Button
+        variant="ghost"
+        size="sm"
+        icon={<ArrowLeft className="size-4" />}
+        onClick={() => navigate('/ielts')}
+        className="mb-2"
+      >
         IELTS
       </Button>
       <PageHeader
         title={L(`Mock test ${n}`, `Đề thi thử ${n}`)}
         subtitle={
           o.format === 'academic'
-            ? L('Academic · Listening 30 min · Reading 60 min · Writing 60 min · Speaking 11–14 min', 'Học thuật · Nghe 30 phút · Đọc 60 phút · Viết 60 phút · Nói 11–14 phút')
-            : L('General Training · Listening 30 min · Reading 60 min · Writing 60 min · Speaking 11–14 min', 'Tổng quát · Nghe 30 phút · Đọc 60 phút · Viết 60 phút · Nói 11–14 phút')
+            ? L(
+                'Academic · Listening 30 min · Reading 60 min · Writing 60 min · Speaking 11–14 min',
+                'Học thuật · Nghe 30 phút · Đọc 60 phút · Viết 60 phút · Nói 11–14 phút',
+              )
+            : L(
+                'General Training · Listening 30 min · Reading 60 min · Writing 60 min · Speaking 11–14 min',
+                'Tổng quát · Nghe 30 phút · Đọc 60 phút · Viết 60 phút · Nói 11–14 phút',
+              )
         }
         actions={
           run && done.size > 0 ? (
@@ -90,7 +102,9 @@ export default function MockPage() {
                   {i + 1}. {L(M.en, M.vi)}
                 </div>
                 <div className="text-xs text-muted">
-                  {needsAi(s) ? L('Needs an AI key for banding.', 'Cần khoá AI để chấm band.') : L(`${M.minutes} minutes`, `${M.minutes} phút`)}
+                  {needsAi(s)
+                    ? L('Needs an AI key for banding.', 'Cần khoá AI để chấm band.')
+                    : L(`${M.minutes} minutes`, `${M.minutes} phút`)}
                 </div>
               </div>
               {a ? (
@@ -126,7 +140,10 @@ export default function MockPage() {
       <ConfirmDialog
         open={confirm}
         title={L('Start this mock again?', 'Làm lại đề này?')}
-        body={L('Finished sections stay in your history; the new attempt starts empty.', 'Các phần đã làm vẫn lưu trong lịch sử; lượt mới bắt đầu từ đầu.')}
+        body={L(
+          'Finished sections stay in your history; the new attempt starts empty.',
+          'Các phần đã làm vẫn lưu trong lịch sử; lượt mới bắt đầu từ đầu.',
+        )}
         confirmLabel={L('Start over', 'Làm lại')}
         onCancel={() => setConfirm(false)}
         onConfirm={() => {

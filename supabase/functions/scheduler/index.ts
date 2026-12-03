@@ -1,6 +1,5 @@
-// Edge Function "scheduler": called by pg_cron every 5 minutes (supabase/migrations/0002_cron.sql) with the
-// x-scheduler-secret header = SCHEDULER_SECRET. Sends morning briefs, evening reminders and reports via Telegram.
-// Deploy with --no-verify-jwt. All logic lives in ../_shared (unit-tested).
+// Edge Function scheduler: pg_cron gọi mỗi 5 phút kèm header x-scheduler-secret, gửi nhắc/báo cáo qua Telegram
+// Deploy với --no-verify-jwt; logic nằm ở _shared
 import { handleScheduler, readEnv } from '../_shared/handlers.ts'
 
 const env = readEnv((key) => Deno.env.get(key))

@@ -1,16 +1,15 @@
-// Telegram Bot API client for the central server bot (webhook mode): sendMessage with HTML and inline keyboards
-// (split into ≤ 4000-character parts, plain-text fallback on HTML errors), editMessageText, answerCallbackQuery,
-// chat actions and file downloads for photos and voice messages. Port of src/main/kernel/telegram/api.ts.
+// Client Telegram Bot API cho bot trung tâm (webhook): gửi/sửa tin HTML, nút inline, tải ảnh và giọng nói
+// Port từ kernel/telegram/api.ts
 import { callbackDataOk, redactToken, splitHtml, stripHtml, TELEGRAM_CHUNK } from './format.ts'
 import type { FetchLike } from './rest.ts'
 
 const BASE = 'https://api.telegram.org'
-/** Telegram's download limit for bots. */
+// Giới hạn tải file của bot Telegram
 export const MAX_DOWNLOAD = 20 * 1024 * 1024
 
 export interface TelegramButton {
   text: string
-  /** Callback data, at most 64 bytes. */
+  /** Callback data, tối đa 64 byte. */
   data: string
 }
 
@@ -49,6 +48,7 @@ export interface TgUpdate {
   callback_query?: TgCallbackQuery
 }
 
+// Lỗi từ Telegram, token được che trong thông điệp
 export class TelegramError extends Error {
   constructor(
     readonly status: number,
@@ -59,6 +59,7 @@ export class TelegramError extends Error {
   }
 }
 
+// Bàn phím inline, bỏ nút trống hoặc callback data quá dài
 export const keyboard = (buttons?: TelegramButton[][]) => {
   const rows = (buttons ?? [])
     .map((row) =>
@@ -68,12 +69,14 @@ export const keyboard = (buttons?: TelegramButton[][]) => {
   return rows.length ? { inline_keyboard: rows } : undefined
 }
 
+// Client bot Telegram
 export class TelegramBot {
   constructor(
     private readonly token: string,
     private readonly fetchImpl: FetchLike = (input, init) => fetch(input, init),
   ) {}
 
+  // Gọi một phương thức Bot API, lỗi ném TelegramError
   private async call<T>(method: string, body: Record<string, unknown>): Promise<T> {
     let res: Response
     try {
@@ -95,7 +98,7 @@ export class TelegramBot {
     throw new TelegramError(data?.error_code ?? res.status, data?.description ?? '')
   }
 
-  /** Sends HTML (split when long); buttons go on the last part. Returns the last message id. */
+  // Gửi HTML (dài thì tách), nút nằm ở đoạn cuối; lỗi parse HTML thì gửi lại dạng thuần chữ
   async sendMessage(chatId: number | string, html: string, buttons?: TelegramButton[][]): Promise<number | null> {
     let lastId: number | null = null
     const parts = splitHtml(html, TELEGRAM_CHUNK)
@@ -116,6 +119,7 @@ export class TelegramBot {
     return lastId
   }
 
+  // Sửa tin nhắn; "not modified" thì bỏ qua
   async editMessageText(chatId: number | string, messageId: number, html: string, buttons?: TelegramButton[][]) {
     try {
       await this.call('editMessageText', {
@@ -148,7 +152,7 @@ export class TelegramBot {
     return this.call('getFile', { file_id: fileId })
   }
 
-  /** Downloads a file the user sent (photo, voice…), at most 20 MB. */
+  // Tải file người dùng gửi (ảnh, giọng nói…), tối đa 20 MB
   async download(fileId: string): Promise<Uint8Array> {
     const info = await this.getFile(fileId)
     if (!info.file_path) throw new TelegramError(400, 'file has no path')

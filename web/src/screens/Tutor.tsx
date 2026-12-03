@@ -14,6 +14,7 @@ const ERROR_KEY: Record<TutorErrorKind, MsgKey> = {
   other: 'tutor.failed',
 }
 
+// Bong bóng chat kèm sửa lỗi và từ mới
 function Bubble({ m }: { m: ChatMessage }) {
   const t = useT()
   const mine = m.role === 'user'
@@ -64,6 +65,7 @@ function Bubble({ m }: { m: ChatMessage }) {
   )
 }
 
+// Màn chat với gia sư AI
 export function Tutor() {
   const t = useT()
   const userId = useApp((s) => s.userId) ?? ''
@@ -79,11 +81,13 @@ export function Tutor() {
     endRef.current?.scrollIntoView({ block: 'end' })
   }, [messages, busy])
 
+  // Cập nhật và lưu lịch sử chat
   const update = (next: ChatMessage[]) => {
     setMessages(next)
     saveChat(kv, userId, next)
   }
 
+  // Gửi tin nhắn cho gia sư và thêm phản hồi
   const send = async () => {
     const message = text.trim()
     if (!message || busy) return

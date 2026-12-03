@@ -7,7 +7,7 @@ import { AuthLayout } from './AuthLayout'
 
 const LAST_EMAIL = 'lq.lastEmail'
 
-/** Email → 6-digit one-time code (same account as the desktop app). */
+// Đăng nhập: email rồi mã 6 số (cùng tài khoản với desktop)
 export function Login() {
   const t = useT()
   const afterAuth = useApp((s) => s.afterAuth)
@@ -18,6 +18,7 @@ export function Login() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Chạy một bước có trạng thái bận và lỗi
   const run = async (fn: () => Promise<void>) => {
     setBusy(true)
     setError(null)

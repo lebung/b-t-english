@@ -1,6 +1,5 @@
-// Coach texts for the server bot and scheduler: rule-based advice, morning brief and evening nudge (port of
-// src/modules/coach/main/advice.ts), the Telegram HTML builders (port of coach/main/telegram.ts) and the AI prompts
-// (port of coach/main/prompts.ts) with manual validation. Offline texts are always the fallback.
+// Lời khuyên coach cho bot và scheduler: luật offline, bản tin sáng/nhắc tối, HTML Telegram và prompt AI (port từ coach/main)
+// Văn bản offline luôn là phương án dự phòng
 import { generateJson, InvalidOutput, isObj, objList, str, strList, type AiModel } from './gemini.ts'
 import { esc, foldVi } from './format.ts'
 import { hashString } from './dates.ts'
@@ -88,6 +87,7 @@ export const ALLOWED_ROUTES = [
   '/coach/ask',
 ]
 
+// Đưa route về một route cho phép, lạ thì về /journey
 export function sanitizeRoute(route: string): string {
   const r = route.trim().split('?')[0]?.replace(/\/+$/, '') || '/'
   if (ALLOWED_ROUTES.includes(r)) return r
@@ -98,6 +98,7 @@ export function sanitizeRoute(route: string): string {
 export const CEFR_IELTS: Record<Cefr, number> = { A1: 2.5, A2: 3.5, B1: 4.5, B2: 6, C1: 7, C2: 8.5 }
 const fmtMin = (m: number) => `${Math.round(m)} phút`
 
+// Nhận định IELTS: khoảng cách tới mục tiêu và số tuần ước tính theo nhịp học
 export function ieltsOutlookText(level: Cefr, target: number | null, st: HabitStats): string {
   const goal = target ?? 6.5
   const band = CEFR_IELTS[level]
@@ -112,6 +113,7 @@ export function ieltsOutlookText(level: Cefr, target: number | null, st: HabitSt
     : `Bạn đang ở ${level} (≈ IELTS ${band}). Để đạt ${goal} cần khoảng ${hours} giờ học có hướng dẫn – hãy bắt đầu lại nhịp học hằng ngày.`
 }
 
+// Tối đa 5 điểm mạnh suy ra từ thống kê
 function strengths(st: HabitStats): string[] {
   const out: string[] = []
   if (st.streak.current >= 3) out.push(`Chuỗi ${st.streak.current} ngày học liên tiếp – rất đáng khen.`)
@@ -128,6 +130,7 @@ function strengths(st: HabitStats): string[] {
   return out.slice(0, 5)
 }
 
+// Gợi ý theo luật từ thống kê và bối cảnh
 function recommendations(st: HabitStats, ctx: AdviceContext): CoachRecommendation[] {
   const out: CoachRecommendation[] = []
   const weak = st.weakestSkills[0]
@@ -179,6 +182,7 @@ function recommendations(st: HabitStats, ctx: AdviceContext): CoachRecommendatio
   return out.slice(0, 5)
 }
 
+// Kế hoạch các ngày tới, xoay vòng kỹ năng yếu trước
 export function offlinePlan(st: HabitStats, ctx: AdviceContext): CoachPlanDay[] {
   const weak = st.weakestSkills.length ? st.weakestSkills : (['listening', 'speaking'] as Skill[])
   const rotation: PlanModule[] = [...(weak as PlanModule[]), 'reading', 'listening', 'speaking', 'writing']
@@ -197,6 +201,7 @@ export function offlinePlan(st: HabitStats, ctx: AdviceContext): CoachPlanDay[] 
   })
 }
 
+// Lời khuyên dựng bằng luật, không cần AI
 export function offlineAdvice(st: HabitStats, ctx: AdviceContext): CoachAdvice {
   const headline =
     st.activeDays === 0
@@ -234,7 +239,7 @@ export function offlineAdvice(st: HabitStats, ctx: AdviceContext): CoachAdvice {
   }
 }
 
-// ---------- briefs & nudges ----------
+// Bản tin sáng và nhắc tối
 export interface BriefInput {
   name: string
   todayPlan: { title: string; module: string; minutes: number }[]
@@ -246,6 +251,7 @@ export interface BriefInput {
   dailyGoalMinutes: number
 }
 
+// Bản tin sáng offline
 export function offlineMorningBrief(b: BriefInput): string {
   const hello = b.name ? `Chào buổi sáng, ${b.name}!` : 'Chào buổi sáng!'
   const y = b.yesterdayMinutes > 0 ? `Hôm qua bạn học ${fmtMin(b.yesterdayMinutes)}.` : 'Hôm qua bạn chưa học.'
@@ -271,6 +277,7 @@ export interface NudgeInput {
   suggestion: { skill: Skill; minutes: number }
 }
 
+// Nhắc học buổi tối offline
 export function offlineEveningNudge(x: NudgeInput): string {
   const when = x.preferredHour !== null ? `Bạn thường học lúc ${hourLabel(x.preferredHour)}` : 'Tối nay còn thời gian'
   const what = `${x.suggestion.minutes} phút ${SKILL_VI[x.suggestion.skill]} tối nay nhé?`
@@ -279,10 +286,11 @@ export function offlineEveningNudge(x: NudgeInput): string {
   return `${when} – ${what}${streak}${due}`
 }
 
-// ---------- Telegram HTML ----------
+// HTML gửi qua Telegram
 const WEEKDAY_VI = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật']
 const sign = (x: number) => (x > 0 ? `+${x}` : String(x))
 
+// Các dòng số liệu của một kỳ
 export function statsLines(st: HabitStats): string[] {
   const lines = [
     `📚 Học: <b>${Math.round(st.studyMinutes)} phút</b> · ${st.activeDays}/${st.elapsedDays} ngày${st.deltas ? ` (${sign(Math.round(st.deltas.studyMinutes.change))} phút)` : ''}`,
@@ -296,6 +304,7 @@ export function statsLines(st: HabitStats): string[] {
   return lines
 }
 
+// HTML báo cáo ngắn: số liệu, tóm tắt và hai gợi ý
 export function reportHtml(r: CoachReport): string {
   const a = r.advice
   const parts = [
@@ -310,6 +319,7 @@ export function reportHtml(r: CoachReport): string {
   return parts.join('\n').slice(0, 3800)
 }
 
+// HTML lời khuyên chi tiết
 export function adviceHtml(r: CoachReport): string {
   const a = r.advice
   const list = (title: string, items: string[]) =>
@@ -331,6 +341,7 @@ export function adviceHtml(r: CoachReport): string {
     .slice(0, 3800)
 }
 
+// HTML kế hoạch các ngày tới
 export function planHtml(r: CoachReport): string {
   const parts = [`<b>🗓️ Kế hoạch AI</b> (${esc(r.label.vi)})`]
   for (const d of r.advice.nextPeriodPlan.slice(0, 7))
@@ -343,6 +354,7 @@ export function planHtml(r: CoachReport): string {
   return parts.join('\n').slice(0, 3800)
 }
 
+// HTML thói quen: tuần này và 28 ngày
 export function habitsHtml(week: HabitStats, last28: HabitStats): string {
   const parts = [`<b>📈 Thói quen học – ${esc(week.label.vi)}</b>`, ...statsLines(week), '', '<b>28 ngày qua</b>']
   parts.push(`Học ${Math.round(last28.studyMinutes)} phút trong ${last28.activeDays} ngày`)
@@ -356,7 +368,7 @@ export function habitsHtml(week: HabitStats, last28: HabitStats): string {
   return parts.join('\n')
 }
 
-/** /report argument → period (Vietnamese with or without diacritics, or English). */
+// Đối số /report thành kỳ (tiếng Việt có hoặc không dấu, hoặc tiếng Anh)
 export function parsePeriodArg(args: string): CoachPeriod {
   const a = foldVi(args)
   if (/^(tuan|week|w)\b/.test(a)) return 'week'
@@ -364,7 +376,7 @@ export function parsePeriodArg(args: string): CoachPeriod {
   return 'day'
 }
 
-// ---------- AI prompts ----------
+// Prompt AI
 const COACH_ROLE =
   'You are an expert, warm English-learning coach for a Vietnamese adult preparing for IELTS (goal band 6.5). ' +
   'You analyse the learner’s real study-habit data and give concrete, actionable advice. Never invent numbers that are not in the data.'
@@ -373,6 +385,7 @@ const VI_FIRST =
 const JSON_ONLY =
   'Respond with a single valid JSON object only – no markdown fences, no commentary. Use exactly the fields described.'
 
+// Rút gọn thống kê để đưa vào prompt
 export function compactStats(st: HabitStats) {
   return {
     period: st.period,
@@ -408,7 +421,7 @@ export function compactStats(st: HabitStats) {
   }
 }
 
-/** Validates and normalises AI advice (allowed routes, plan days restricted to the requested dates). */
+// Kiểm tra và chuẩn hoá lời khuyên AI (route cho phép, ngày kế hoạch đúng các ngày yêu cầu)
 export function validateAdvice(raw: unknown, ctx: AdviceContext, offline: CoachAdvice): CoachAdvice {
   if (!isObj(raw)) throw new InvalidOutput('Expected a JSON object.')
   const recs = objList(raw.recommendations, 6).map((r) => ({
@@ -448,6 +461,7 @@ export function validateAdvice(raw: unknown, ctx: AdviceContext, offline: CoachA
   }
 }
 
+// Nhờ AI viết lời khuyên, sai định dạng thì để validateAdvice xử lý
 export async function aiAdvice(
   ai: AiModel,
   st: HabitStats,
@@ -490,12 +504,14 @@ export async function aiAdvice(
   )
 }
 
+// Bỏ markdown, cắt gọn
 const plainText = (text: string, max: number) =>
   text
     .replace(/\*\*|__|^#+\s*/gm, '')
     .trim()
     .slice(0, max)
 
+// AI viết bản tin sáng
 export async function aiMorningBrief(ai: AiModel, input: BriefInput, learnerLine: string): Promise<string> {
   const text = await ai.generate({
     temperature: 0.7,
@@ -512,6 +528,7 @@ export async function aiMorningBrief(ai: AiModel, input: BriefInput, learnerLine
   return plainText(text, 700)
 }
 
+// AI viết nhắc tối
 export async function aiEveningNudge(ai: AiModel, input: NudgeInput, learnerLine: string): Promise<string> {
   const text = await ai.generate({
     temperature: 0.7,

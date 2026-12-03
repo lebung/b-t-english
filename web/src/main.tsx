@@ -9,7 +9,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
   </StrictMode>,
 )
 
-// Offline support: the hand-written service worker in public/sw.js (production builds only, so dev reloads stay fresh).
+// Đăng ký service worker offline (chỉ bản production)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker

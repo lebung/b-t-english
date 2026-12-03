@@ -109,7 +109,10 @@ export function mockWritingTask(t: WritingTaskInput): WritingOut['tasks'][number
   const c = (band: number, vi: string) => ({ band: roundBand(band), commentVi: vi })
   return {
     task: t.task,
-    achievement: c(t.words < min ? b - 0.5 : b, t.words < min ? `Bài chưa đủ ${min} từ (${t.words} từ).` : 'Trả lời đủ các ý của đề.'),
+    achievement: c(
+      t.words < min ? b - 0.5 : b,
+      t.words < min ? `Bài chưa đủ ${min} từ (${t.words} từ).` : 'Trả lời đủ các ý của đề.',
+    ),
     coherence: c(b, 'Bố cục theo đoạn, có từ nối cơ bản.'),
     lexical: c(b, 'Từ vựng đủ dùng, còn lặp từ.'),
     grammar: c(b - (complex ? 0 : 0.5), complex ? 'Có dùng câu phức.' : 'Chủ yếu là câu đơn.'),

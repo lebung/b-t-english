@@ -1,5 +1,5 @@
-// Hiển thị và soạn mã Java: bộ tô màu nhỏ, khối mã chỉ đọc, trình soạn nhẹ không cần thư viện
-import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
+// Hiển thị mã Java: bộ tô màu nhỏ và khối mã chỉ đọc
+import type { ReactNode } from 'react'
 import { cx } from '@/components/ui'
 
 const KEYWORDS = new Set(
@@ -85,120 +85,6 @@ export function CodeBlock({
         ))}
       </pre>
       {footer}
-    </div>
-  )
-}
-
-// Trình soạn: textarea trong suốt phủ lên lớp mã tô màu
-export function CodeEditor({
-  value,
-  onChange,
-  marks = [],
-  minLines = 8,
-  label,
-  onRun,
-}: {
-  value: string
-  onChange: (v: string) => void
-  marks?: number[]
-  minLines?: number
-  label: string
-  onRun?: () => void
-}) {
-  const ta = useRef<HTMLTextAreaElement>(null)
-  const layer = useRef<HTMLPreElement>(null)
-  const gutter = useRef<HTMLDivElement>(null)
-  const pendingCaret = useRef<number | null>(null)
-  const lines = Math.max(minLines, value.split('\n').length)
-
-  useLayoutEffect(() => {
-    if (pendingCaret.current !== null && ta.current) {
-      ta.current.selectionStart = ta.current.selectionEnd = pendingCaret.current
-      pendingCaret.current = null
-    }
-  })
-
-  const syncScroll = () => {
-    if (!ta.current) return
-    if (layer.current) {
-      layer.current.scrollTop = ta.current.scrollTop
-      layer.current.scrollLeft = ta.current.scrollLeft
-    }
-    if (gutter.current) gutter.current.scrollTop = ta.current.scrollTop
-  }
-
-  const replace = (start: number, end: number, text: string, caret: number) => {
-    onChange(value.slice(0, start) + text + value.slice(end))
-    pendingCaret.current = caret
-  }
-
-  // Xử lý Tab, Enter và } trong trình soạn
-  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    const el = e.currentTarget
-    const { selectionStart: s, selectionEnd: en } = el
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-      e.preventDefault()
-      onRun?.()
-      return
-    }
-    if (e.key === 'Tab' && !e.shiftKey && s === en) {
-      e.preventDefault()
-      replace(s, en, '    ', s + 4)
-    } else if (e.key === 'Enter' && !e.shiftKey && !e.altKey) {
-      e.preventDefault()
-      const lineStart = value.lastIndexOf('\n', s - 1) + 1
-      const indent = /^[ \t]*/.exec(value.slice(lineStart, s))?.[0] ?? ''
-      const extra = value.slice(lineStart, s).trimEnd().endsWith('{') ? '    ' : ''
-      const text = `\n${indent}${extra}`
-      replace(s, en, text, s + text.length)
-    } else if (e.key === '}' && s === en) {
-      // Gõ } trên dòng chỉ có thụt lề thì lùi một cấp
-      const lineStart = value.lastIndexOf('\n', s - 1) + 1
-      const before = value.slice(lineStart, s)
-      if (/^ {4,}$/.test(before)) {
-        e.preventDefault()
-        replace(lineStart, s, `${before.slice(4)}}`, lineStart + before.length - 3)
-      }
-    }
-  }
-
-  return (
-    <div className={cx(BOX, 'relative flex overflow-hidden')} style={{ height: `${lines * 24 + 24}px` }}>
-      <div
-        ref={gutter}
-        aria-hidden
-        className="w-10 shrink-0 overflow-hidden py-3 pr-3 text-right text-faint select-none"
-      >
-        {Array.from({ length: lines }, (_, i) => (
-          <div key={i} className={cx(marks.includes(i + 1) && 'rounded-l bg-danger/20 text-danger')}>
-            {i + 1}
-          </div>
-        ))}
-      </div>
-      <div className="relative min-w-0 flex-1">
-        <pre
-          ref={layer}
-          aria-hidden
-          className="pointer-events-none absolute inset-0 overflow-hidden py-3 pr-4 whitespace-pre"
-        >
-          <Highlighted code={value.endsWith('\n') ? `${value} ` : value} />
-        </pre>
-        <textarea
-          ref={ta}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={onKeyDown}
-          onScroll={syncScroll}
-          spellCheck={false}
-          autoCapitalize="off"
-          autoComplete="off"
-          autoCorrect="off"
-          aria-label={label}
-          data-testid="code-editor"
-          wrap="off"
-          className="absolute inset-0 resize-none overflow-auto bg-transparent py-3 pr-4 whitespace-pre text-transparent caret-text outline-none selection:bg-accent/25"
-        />
-      </div>
     </div>
   )
 }

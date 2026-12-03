@@ -1,7 +1,5 @@
-// Server notification scheduler, called by pg_cron every 5 minutes. For every user with notification_schedules and a
-// linked Telegram chat it computes the due occurrences in the learner's time zone (same rules and catch-up windows
-// as the desktop coach scheduler), claims each one in notification_log (so overlapping runs never double-send) and
-// sends the morning brief, the evening reminder (skipped when the learner already studied today) or a report.
+// Scheduler thông báo của server, pg_cron gọi mỗi 5 phút
+// Với mỗi người có lịch và chat Telegram: tính lần đến hạn theo múi giờ, giữ chỗ ở notification_log rồi gửi bản tin/nhắc/báo cáo
 import { buildReport } from './bot.ts'
 import {
   aiEveningNudge,
@@ -58,6 +56,7 @@ interface Message {
   buttons?: TelegramButton[][]
 }
 
+// Đầu vào bản tin sáng từ dữ liệu người học
 export function briefInput(d: LearnerData, now: Date): BriefInput {
   const today = dateKeyIn(now, d.timezone)
   const habit = profile28(d, now)
@@ -75,6 +74,7 @@ export function briefInput(d: LearnerData, now: Date): BriefInput {
   }
 }
 
+// Đầu vào nhắc tối từ dữ liệu người học
 export function nudgeInput(d: LearnerData, now: Date): NudgeInput {
   const today = dateKeyIn(now, d.timezone)
   const habit = profile28(d, now)
@@ -92,6 +92,7 @@ export function nudgeInput(d: LearnerData, now: Date): NudgeInput {
   }
 }
 
+// Chạy AI, lỗi AI hoặc hết hạn mức thì dùng văn bản dự phòng
 async function aiText(fn: () => Promise<string>, fallback: string, log: (m: string) => void): Promise<string> {
   try {
     return (await fn()) || fallback
@@ -102,7 +103,7 @@ async function aiText(fn: () => Promise<string>, fallback: string, log: (m: stri
   }
 }
 
-/** Builds the message of one due schedule, or null when it should be skipped. */
+// Dựng tin nhắn của một lịch đến hạn; null nếu cần bỏ qua (nhắc tối khi hôm nay đã học)
 export async function buildMessage(
   due: DueSchedule,
   d: LearnerData,
@@ -142,6 +143,7 @@ export async function buildMessage(
   return { html: reportHtml(report), buttons: [[{ text: 'Xem lời khuyên chi tiết', data: `coach:advice:${pid}` }]] }
 }
 
+// Chạy một lượt cho mọi người dùng có lịch và đã liên kết Telegram
 export async function runScheduler(deps: SchedulerDeps): Promise<SchedulerResult> {
   const now = (deps.now ?? (() => new Date()))()
   const log = deps.log ?? (() => undefined)
@@ -172,6 +174,7 @@ export async function runScheduler(deps: SchedulerDeps): Promise<SchedulerResult
   return result
 }
 
+// Xử lý các lịch đến hạn của một người, lỗi từng lịch không ảnh hưởng lịch khác
 async function runForUser(
   deps: SchedulerDeps,
   userId: string,
@@ -195,7 +198,7 @@ async function runForUser(
   if (!due.length) return
   let learner: LearnerData | null = null
   for (const occ of due) {
-    // Claim first: a concurrent or later run sees the row and never sends twice.
+    // Giữ chỗ trước để lượt chạy song song hoặc sau đó không gửi trùng
     const claimed = await user.insert(
       'notification_log',
       [{ kind: occ.kind, period_key: occ.key, sent_at: now.toISOString() }],

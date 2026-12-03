@@ -235,9 +235,7 @@ export class IeltsService {
     const latest: Record<IeltsSkill, number | null> = { listening: null, reading: null, writing: null, speaking: null }
     for (const a of attempts) latest[a.skill] = a.band
     const all = Object.values(latest)
-    const estimate = all.every((b) => b !== null)
-      ? overallBand(latest as Record<IeltsSkill, number>)
-      : null
+    const estimate = all.every((b) => b !== null) ? overallBand(latest as Record<IeltsSkill, number>) : null
 
     // Đề thi thử đủ: bốn kỹ năng nộp cùng mock id
     const byMock = new Map<string, AttemptCard[]>()
@@ -265,8 +263,7 @@ export class IeltsService {
       task1: m.task1.id,
       task2: m.task2.id,
       speaking: m.speaking.title,
-      lastOverall:
-        [...results].reverse().find((r) => r.n === m.n && r.format === format)?.overall ?? null,
+      lastOverall: [...results].reverse().find((r) => r.n === m.n && r.format === format)?.overall ?? null,
     }))
     return {
       target: this.k.learner.profile().targetIelts ?? null,
@@ -353,15 +350,13 @@ export class IeltsService {
           title: t.title,
           format: t.format,
           minutes: MINUTES.reading,
-          passages: t.passages.map(
-            (p): ReadingPassageView => ({
-              id: p.id,
-              title: p.title,
-              words: p.wordCount,
-              texts: p.texts,
-              groups: p.groups.map(stripGroup),
-            }),
-          ),
+          passages: t.passages.map((p): ReadingPassageView => ({
+            id: p.id,
+            title: p.title,
+            words: p.wordCount,
+            texts: p.texts,
+            groups: p.groups.map(stripGroup),
+          })),
         }
       }
       case 'writing': {
@@ -377,7 +372,8 @@ export class IeltsService {
         return {
           skill: 'writing',
           id: tasks.map((t) => t.id).join('+'),
-          title: tasks.length > 1 ? 'Writing Task 1 + Task 2' : first.task === 'task2' ? 'Writing Task 2' : 'Writing Task 1',
+          title:
+            tasks.length > 1 ? 'Writing Task 1 + Task 2' : first.task === 'task2' ? 'Writing Task 2' : 'Writing Task 1',
           format,
           minutes: tasks.length > 1 ? MINUTES.writing : first.task === 'task2' ? 40 : 20,
           tasks: tasks.map((t) => this.writingView(t)),
@@ -421,8 +417,7 @@ export class IeltsService {
         p.groups.forEach((g) =>
           groups.push({
             g,
-            where: (q) =>
-              `Passage ${i + 1}${q.paragraphs.length ? `, paragraph ${q.paragraphs.join(', ')}` : ''}`,
+            where: (q) => `Passage ${i + 1}${q.paragraphs.length ? `, paragraph ${q.paragraphs.join(', ')}` : ''}`,
           }),
         ),
       )
@@ -457,8 +452,7 @@ export class IeltsService {
         review,
         writing: null,
         speaking: null,
-        note:
-          'Band quy đổi từ bảng điểm trung bình IDP công bố; ngưỡng thật thay đổi chút ít giữa các đề nên đây là ước lượng.',
+        note: 'Band quy đổi từ bảng điểm trung bình IDP công bố; ngưỡng thật thay đổi chút ít giữa các đề nên đây là ước lượng.',
         mockId: input.mockId,
       },
       input.seconds,
@@ -500,13 +494,18 @@ export class IeltsService {
       const out = res.data.tasks.find((t) => t.task === w.task) ?? res.data.tasks[0]!
       const words = countWords(text)
       const criteria: CriterionResult[] = [
-        { key: w.task === 'task2' ? 'TR' : 'TA', name: w.task === 'task2' ? 'Task Response' : 'Task Achievement', ...out.achievement },
+        {
+          key: w.task === 'task2' ? 'TR' : 'TA',
+          name: w.task === 'task2' ? 'Task Response' : 'Task Achievement',
+          ...out.achievement,
+        },
         { key: 'CC', name: 'Coherence & Cohesion', ...out.coherence },
         { key: 'LR', name: 'Lexical Resource', ...out.lexical },
         { key: 'GRA', name: 'Grammatical Range & Accuracy', ...out.grammar },
       ]
       // Bài trống hoặc gần trống là band 0–1 bất kể model nói gì
-      const band = words <= 20 ? Math.min(1, criteriaBand(criteria.map((c) => c.band))) : criteriaBand(criteria.map((c) => c.band))
+      const band =
+        words <= 20 ? Math.min(1, criteriaBand(criteria.map((c) => c.band))) : criteriaBand(criteria.map((c) => c.band))
       return {
         task: w.task,
         words,
@@ -547,7 +546,10 @@ export class IeltsService {
   }): Promise<SectionResult> {
     const s = this.speakingOrThrow(input.id)
     if (!this.k.ai.isAvailable())
-      throw new UserError('ai_missing', 'Chấm Speaking cần AI (Gemini hoặc OpenAI) để chuyển giọng nói thành chữ và chấm.')
+      throw new UserError(
+        'ai_missing',
+        'Chấm Speaking cần AI (Gemini hoặc OpenAI) để chuyển giọng nói thành chữ và chấm.',
+      )
     const res = await this.k.ai.run(ieltsSpeakingPrompt, { answers: input.answers })
     const d = res.data
     const criteria: CriterionResult[] = [

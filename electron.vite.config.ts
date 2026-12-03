@@ -11,8 +11,7 @@ const alias = {
 }
 
 export default defineConfig({
-  // Source protection: the main process ships as V8 bytecode (no readable JavaScript); preload and renderer are
-  // minified without source maps. The sandboxed preload cannot load bytecode, so it is only minified.
+  // Main chạy bytecode V8; preload (sandbox, không nạp được bytecode) và renderer chỉ minify
   main: {
     plugins: [externalizeDepsPlugin(), bytecodePlugin({ transformArrowFunctions: false, removeBundleJS: true })],
     resolve: { alias },

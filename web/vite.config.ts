@@ -1,4 +1,4 @@
-// B&T English Online (PWA). Build: npm run web:build → web/dist (static files, host anywhere).
+// Cấu hình build PWA: web:build ra web/dist (file tĩnh)
 import { resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'

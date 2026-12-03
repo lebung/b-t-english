@@ -1,6 +1,5 @@
-// Calendar helpers for the server. The Edge runtime clock is UTC, but learning days, schedules and reports follow the
-// learner's own time zone (profiles.timezone), so everything here takes an IANA zone explicitly and never uses
-// local Date getters. Date keys are "YYYY-MM-DD"; key arithmetic is done in UTC so it is time-zone free.
+// Hàm lịch cho server: runtime chạy UTC nhưng ngày học theo múi giờ người học, nên luôn truyền IANA zone
+// Khoá ngày dạng YYYY-MM-DD, cộng trừ ngày tính theo UTC nên không lệch múi giờ
 
 export const DEFAULT_TIMEZONE = 'Asia/Ho_Chi_Minh'
 
@@ -8,7 +7,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 
 const formatters = new Map<string, Intl.DateTimeFormat>()
 
-/** True when the runtime knows the IANA zone. */
+// Runtime có biết múi giờ IANA này không
 export function validTimeZone(tz: string | null | undefined): tz is string {
   if (!tz) return false
   try {
@@ -19,6 +18,7 @@ export function validTimeZone(tz: string | null | undefined): tz is string {
   }
 }
 
+// Bộ định dạng Intl theo múi giờ, có cache
 function formatter(tz: string): Intl.DateTimeFormat {
   let f = formatters.get(tz)
   if (!f) {
@@ -46,7 +46,7 @@ export interface ZonedParts {
   second: number
 }
 
-/** Wall-clock fields of an instant in a time zone. */
+// Các trường giờ treo tường của một thời điểm trong múi giờ
 export function zonedParts(d: Date, tz: string): ZonedParts {
   const out: Record<string, number> = {}
   for (const p of formatter(tz).formatToParts(d)) if (p.type !== 'literal') out[p.type] = Number(p.value)
@@ -60,80 +60,83 @@ export function zonedParts(d: Date, tz: string): ZonedParts {
   }
 }
 
-/** Calendar day of an instant in the zone. */
+// Ngày lịch của một thời điểm trong múi giờ
 export function dateKeyIn(d: Date, tz: string): string {
   const p = zonedParts(d, tz)
   return `${p.year}-${pad(p.month)}-${pad(p.day)}`
 }
 
-/** Hour 0..23 of an ISO timestamp in the zone. */
+// Giờ 0..23 của một mốc ISO trong múi giờ
 export function hourIn(iso: string | Date, tz: string): number {
   return zonedParts(typeof iso === 'string' ? new Date(iso) : iso, tz).hour
 }
 
-/** Offset of the zone from UTC at an instant, in milliseconds (e.g. +7 h for Asia/Ho_Chi_Minh). */
+// Độ lệch múi giờ so với UTC tại thời điểm đó, tính bằng ms
 export function tzOffsetMs(d: Date, tz: string): number {
   const p = zonedParts(d, tz)
   const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second)
   return asUtc - Math.floor(d.getTime() / 1000) * 1000
 }
 
-/** The instant at which the wall clock in `tz` shows `dateKey` `time` ("HH:MM"). */
+// Thời điểm đồng hồ ở tz chỉ đúng dateKey và giờ HH:MM
 export function zonedTime(dateKey: string, time: string, tz: string): Date {
   const [y, m, d] = dateKey.split('-').map(Number)
   const [h, min] = time.split(':').map(Number)
   const guess = Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1, h ?? 0, min ?? 0)
   let t = guess - tzOffsetMs(new Date(guess), tz)
-  // Re-check once around DST transitions.
+  // Tính lại một lần quanh thời điểm chuyển giờ mùa hè
   const second = guess - tzOffsetMs(new Date(t), tz)
   if (second !== t) t = second
   return new Date(t)
 }
 
-// ---------- pure date-key arithmetic ----------
+// Khoá ngày thành Date UTC
 function keyToUtc(key: string): Date {
   const [y, m, d] = key.split('-').map(Number)
   return new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1))
 }
 
+// Date UTC thành khoá ngày
 function utcToKey(d: Date): string {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`
 }
 
+// Cộng days ngày vào khoá
 export function addDays(key: string, days: number): string {
   const d = keyToUtc(key)
   d.setUTCDate(d.getUTCDate() + days)
   return utcToKey(d)
 }
 
+// Số ngày a trừ b
 export function diffDays(a: string, b: string): number {
   return Math.round((keyToUtc(a).getTime() - keyToUtc(b).getTime()) / 86_400_000)
 }
 
-/** 0 = Sunday … 6 = Saturday. */
+// Thứ trong tuần: 0 = Chủ nhật … 6 = thứ Bảy
 export function weekdayOf(key: string): number {
   return keyToUtc(key).getUTCDay()
 }
 
-/** First day of a month shifted by `monthOffset` months, as a key. */
+// Ngày đầu tháng, lệch monthOffset tháng
 export function monthStart(key: string, monthOffset = 0): string {
   const d = keyToUtc(key)
   return utcToKey(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + monthOffset, 1)))
 }
 
-/** Last day of the month containing `key`. */
+// Ngày cuối của tháng chứa key
 export function monthEnd(key: string): string {
   const d = keyToUtc(key)
   return utcToKey(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)))
 }
 
-/** Day `dom` of the month containing `key` shifted by `monthOffset`. */
+// Ngày dom của tháng chứa key, lệch monthOffset tháng
 export function dayOfMonth(key: string, monthOffset: number, dom: number): string {
   const d = keyToUtc(key)
   return utcToKey(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + monthOffset, dom)))
 }
 
-/** ISO-8601 week key of a date key, e.g. 2026-W45. */
+// Khoá tuần ISO-8601, ví dụ 2026-W45
 export function isoWeekKey(key: string): string {
   const date = keyToUtc(key)
   const day = date.getUTCDay() || 7
@@ -143,12 +146,13 @@ export function isoWeekKey(key: string): string {
   return `${date.getUTCFullYear()}-W${pad(week)}`
 }
 
-/** Monday of the week containing the key. */
+// Thứ Hai của tuần chứa key
 export function weekStart(key: string): string {
   const day = weekdayOf(key) || 7
   return addDays(key, 1 - day)
 }
 
+// Băm FNV-1a thành số không dấu
 export function hashString(s: string): number {
   let h = 2166136261
   for (let i = 0; i < s.length; i++) {
@@ -158,13 +162,14 @@ export function hashString(s: string): number {
   return h >>> 0
 }
 
-// ---------- streak (port of computeStreak in src/core/game.ts) ----------
+// Chuỗi ngày: port computeStreak của src/core/game.ts
 export interface StreakInfo {
   current: number
   longest: number
   activeToday: boolean
 }
 
+// Chuỗi liên tiếp dài nhất, mỗi 7 ngày được nghỉ một ngày
 function longestStreak(days: string[]): number {
   const sorted = [...new Set(days)].sort()
   let best = 0
@@ -190,7 +195,7 @@ function longestStreak(days: string[]): number {
   return best
 }
 
-/** Streak with forgiving rest days, identical rules to the desktop app. */
+// Chuỗi ngày có ngày nghỉ được tha, cùng luật với desktop
 export function computeStreak(activeDays: string[], today: string): StreakInfo {
   const set = new Set(activeDays)
   const activeToday = set.has(today)

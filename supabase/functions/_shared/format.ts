@@ -1,16 +1,17 @@
-// Pure Telegram text helpers for the server bot, ported from src/main/kernel/telegram/format.ts (the in-app bot):
-// HTML escaping, tag-balanced message splitting and command parsing. Standard JS only (runs in Deno and Node).
+// Hàm chữ Telegram cho bot server (port từ kernel/telegram/format.ts): escape HTML, tách tin, parse lệnh
+// Chỉ dùng JS chuẩn để chạy được cả Deno lẫn Node
 
-/** Telegram rejects messages longer than 4096 characters; keep a safety margin. */
+// Telegram giới hạn 4096 ký tự, chừa lề an toàn
 export const TELEGRAM_CHUNK = 4000
 
+// Escape ký tự đặc biệt của HTML
 export function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
 export const esc = escapeHtml
 
-/** Removes tags and decodes the few entities Telegram HTML uses (plain-text fallbacks). */
+// Bỏ thẻ và giải mã vài entity của Telegram HTML (dùng khi gửi lại dạng thuần chữ)
 export function stripHtml(html: string): string {
   return html
     .replace(/<[^>]+>/g, '')
@@ -20,6 +21,7 @@ export function stripHtml(html: string): string {
     .replace(/&amp;/g, '&')
 }
 
+// Cắt chữ tới max ký tự, thêm dấu …
 export function truncate(text: string, max: number): string {
   return text.length <= max ? text : `${text.slice(0, Math.max(0, max - 1)).trimEnd()}…`
 }
@@ -31,6 +33,7 @@ interface Token {
   tag?: { name: string; closing: boolean }
 }
 
+// Tách HTML thành chữ và thẻ, chữ dài bị chia nhỏ theo limit
 function tokenize(html: string, limit: number): Token[] {
   const tokens: Token[] = []
   const pushText = (text: string) => {
@@ -67,7 +70,7 @@ function tokenize(html: string, limit: number): Token[] {
   return tokens
 }
 
-/** Splits Telegram HTML into chunks ≤ limit, closing and re-opening tags across the break. */
+// Tách HTML thành các đoạn ≤ limit, đóng rồi mở lại thẻ ở chỗ cắt
 export function splitHtml(html: string, limit = TELEGRAM_CHUNK): string[] {
   const text = html.trim()
   if (!text) return []
@@ -106,7 +109,7 @@ export interface ParsedCommand {
   args: string
 }
 
-/** Parses "/cmd", "/cmd args" and "/cmd@BotName args" (null for normal text or another bot's command). */
+// Parse /cmd, /cmd args, /cmd@Bot args; chữ thường hoặc lệnh của bot khác thì null
 export function parseCommand(text: string, botUsername?: string | null): ParsedCommand | null {
   const m = /^\/([A-Za-z0-9_]{1,32})(?:@([A-Za-z0-9_]{3,64}))?(?:\s+([\s\S]*))?$/.exec(text.trim())
   if (!m) return null
@@ -114,19 +117,19 @@ export function parseCommand(text: string, botUsername?: string | null): ParsedC
   return { name: (m[1] ?? '').toLowerCase(), args: (m[3] ?? '').trim() }
 }
 
-/** Telegram limits callback data to 64 bytes. */
+// Callback data tối đa 64 byte
 export function callbackDataOk(data: string): boolean {
   return new TextEncoder().encode(data).byteLength <= 64
 }
 
-/** Removes bot tokens from any text (URLs contain "/bot<token>/"). */
+// Xoá token bot khỏi chữ (URL chứa /bot<token>/)
 export function redactToken(text: string): string {
   return text
     .replace(/bot\d{5,15}:[A-Za-z0-9_-]{20,}/g, 'bot<redacted>')
     .replace(/\d{5,15}:[A-Za-z0-9_-]{30,}/g, '<redacted>')
 }
 
-/** Base64 of bytes without Node's Buffer (Deno + Node both have btoa). */
+// Base64 của byte, không cần Buffer của Node
 export function toBase64(bytes: Uint8Array): string {
   let binary = ''
   const step = 0x8000
@@ -134,12 +137,12 @@ export function toBase64(bytes: Uint8Array): string {
   return btoa(binary)
 }
 
-/** Strips accents (Vietnamese diacritics) and lowercases – for argument matching. */
+// Bỏ dấu tiếng Việt và hạ chữ thường để so khớp đối số
 export function foldVi(text: string): string {
   return text.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd')
 }
 
-/** Constant-time-ish string comparison for shared secrets. */
+// So sánh chuỗi gần như thời gian hằng cho bí mật dùng chung
 export function safeEqual(a: string, b: string): boolean {
   if (a.length !== b.length || !a) return false
   let diff = 0

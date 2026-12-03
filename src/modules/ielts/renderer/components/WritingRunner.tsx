@@ -61,7 +61,14 @@ export function WritingRunner({
   return (
     <div data-testid="ielts-runner" data-skill="writing">
       <ExamBar title={view.title} left={left}>
-        <Button variant="primary" size="sm" icon={<Send className="size-4" />} loading={submitting} data-testid="ielts-submit" onClick={() => setConfirm(true)}>
+        <Button
+          variant="primary"
+          size="sm"
+          icon={<Send className="size-4" />}
+          loading={submitting}
+          data-testid="ielts-submit"
+          onClick={() => setConfirm(true)}
+        >
           {L('Submit for banding', 'Nộp để chấm band')}
         </Button>
       </ExamBar>
@@ -104,7 +111,10 @@ export function WritingRunner({
                 `${short.map((t) => (t.task === 'task2' ? 'Task 2' : 'Task 1')).join(' and ')} is under the word minimum – that lowers the band.`,
                 `${short.map((t) => (t.task === 'task2' ? 'Task 2' : 'Task 1')).join(' và ')} chưa đủ số từ tối thiểu – sẽ bị trừ band.`,
               )
-            : L('The AI examiner will band both tasks on the four criteria.', 'Giám khảo AI sẽ chấm cả hai task theo 4 tiêu chí.')
+            : L(
+                'The AI examiner will band both tasks on the four criteria.',
+                'Giám khảo AI sẽ chấm cả hai task theo 4 tiêu chí.',
+              )
         }
         confirmLabel={L('Submit', 'Nộp bài')}
         onCancel={() => setConfirm(false)}

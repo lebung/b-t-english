@@ -1,6 +1,5 @@
-// AI prompts of the server bot and the tutor function, ported from src/main/kernel/telegram/prompts.ts with the same
-// wording and output fields. Validation is hand-written (no zod in the Edge bundle). Voice messages are sent to
-// Gemini as inline audio: one call returns the transcript and the feedback.
+// Prompt AI của bot server và function tutor (port từ kernel/telegram/prompts.ts), kiểm tra tay vì Edge không có zod
+// Tin nhắn thoại gửi cho Gemini dạng audio inline: một lần gọi trả cả bản chép và nhận xét
 import {
   generateJson,
   InvalidOutput,
@@ -19,7 +18,7 @@ const JSON_ONLY =
 const PLAIN_TELEGRAM =
   'Write for a Telegram chat: plain text only – no Markdown (no **bold**, no # headings, no tables, no code fences) and no HTML. Use line breaks, "-" bullets and a few emoji.'
 
-// ---------- tutor ----------
+// Gia sư
 export type TutorMode = 'text' | 'voice' | 'photo'
 
 export interface Correction {
@@ -43,7 +42,7 @@ export interface TutorOutput {
   newWords: NewWord[]
   pronunciationTips: string[]
   correctedSentence: string | null
-  /** Voice mode: what the learner said. */
+  /** Chế độ giọng nói: điều người học đã nói. */
   transcript: string | null
 }
 
@@ -66,10 +65,11 @@ export interface TutorInput {
   mode: TutorMode
   image?: Media
   audio?: Media
-  /** 'telegram' (bot) or 'app' (PWA tutor function). */
+  /** telegram (bot) hoặc app (function tutor của PWA). */
   surface?: 'telegram' | 'app'
 }
 
+// Kiểm tra đầu ra gia sư, trường thiếu thì dùng giá trị mặc định
 export function validateTutor(raw: unknown, mode: TutorMode): TutorOutput {
   if (!isObj(raw)) throw new InvalidOutput('Expected a JSON object.')
   const corrections = objList(raw.corrections, 6)
@@ -99,6 +99,7 @@ export function validateTutor(raw: unknown, mode: TutorMode): TutorOutput {
   }
 }
 
+// System prompt của gia sư theo nền tảng, chế độ và ngữ cảnh người học
 export function tutorSystem(input: TutorInput): string {
   const surface =
     input.surface === 'app'
@@ -121,6 +122,7 @@ export function tutorSystem(input: TutorInput): string {
   ].join('\n')
 }
 
+// Gọi AI trả lời một tin nhắn (chữ, giọng nói hoặc ảnh)
 export function runTutor(ai: AiModel, input: TutorInput): Promise<TutorOutput> {
   return generateJson(
     ai,
@@ -136,7 +138,7 @@ export function runTutor(ai: AiModel, input: TutorInput): Promise<TutorOutput> {
   )
 }
 
-// ---------- word of the day ----------
+// Từ của ngày
 export interface WordOfDay {
   word: string
   ipa: string
@@ -151,6 +153,7 @@ export interface WordOfDay {
 
 const CEFRS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 
+// Kiểm tra từ AI chọn: bắt buộc có nghĩa, không trùng từ đã biết
 export function validateWord(raw: unknown, avoid: string[]): WordOfDay {
   if (!isObj(raw)) throw new InvalidOutput('Expected a JSON object.')
   const word = str(raw.word, 60, { required: 'word' })
@@ -171,7 +174,7 @@ export function validateWord(raw: unknown, avoid: string[]): WordOfDay {
   }
 }
 
-/** Offline words (no AI or quota exhausted), same as the in-app mock list. */
+// Từ dự phòng khi không có AI hoặc hết hạn mức, giống danh sách mock trong app
 export const OFFLINE_WORDS: WordOfDay[] = [
   {
     word: 'resilient',
@@ -219,6 +222,7 @@ export const OFFLINE_WORDS: WordOfDay[] = [
   },
 ]
 
+// Nhờ AI chọn từ của ngày hơi cao hơn trình độ, tránh từ đã biết
 export function wordOfDay(
   ai: AiModel,
   date: string,
@@ -250,7 +254,7 @@ export function wordOfDay(
   )
 }
 
-// ---------- quiz ----------
+// Câu hỏi nhanh
 export const QUIZ_SKILLS = ['grammar', 'vocabulary', 'reading'] as const
 export type QuizSkill = (typeof QUIZ_SKILLS)[number]
 
@@ -263,6 +267,7 @@ export interface Quiz {
   topic: string
 }
 
+// Kiểm tra câu hỏi: đúng 4 đáp án khác nhau và answerIndex 0–3
 export function validateQuiz(raw: unknown): Quiz {
   if (!isObj(raw)) throw new InvalidOutput('Expected a JSON object.')
   const options = strList(raw.options, 4, 120)
@@ -283,6 +288,7 @@ export function validateQuiz(raw: unknown): Quiz {
   }
 }
 
+// Nhờ AI ra một câu trắc nghiệm theo kỹ năng và điểm yếu
 export function quizPrompt(
   ai: AiModel,
   skill: QuizSkill,

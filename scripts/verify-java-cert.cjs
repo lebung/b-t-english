@@ -58,9 +58,10 @@ const norm = (s) =>
 function mainClass(code) {
   const pub = /public\s+(?:final\s+|abstract\s+)*(?:class|record|enum|interface)\s+(\w+)/.exec(code)?.[1]
   if (pub) return pub
-  const m = /(?:class|record|enum|interface)\s+(\w+)[^{]*\{(?:(?!\b(?:class|record|enum|interface)\b)[\s\S])*?static\s+void\s+main\s*\(/.exec(
-    code,
-  )
+  const m =
+    /(?:class|record|enum|interface)\s+(\w+)[^{]*\{(?:(?!\b(?:class|record|enum|interface)\b)[\s\S])*?static\s+void\s+main\s*\(/.exec(
+      code,
+    )
   return m?.[1] ?? 'Main'
 }
 
@@ -128,8 +129,10 @@ for (const f of files) {
     if (!Array.isArray(q.options) || q.options.length < 2) problems.push(`${where}: needs 2+ options`)
     if (!Array.isArray(q.answers) || !q.answers.length || q.answers.some((a) => !(a >= 0 && a < q.options.length)))
       problems.push(`${where}: bad answers`)
-    if (!q.explanation || !/[ăâđêôơưĂÂĐÊÔƠƯẠ-ỹ]/.test(q.explanation)) problems.push(`${where}: explanation must be Vietnamese`)
-    if (new Set(q.options.map((o) => o.text.trim())).size !== q.options.length) problems.push(`${where}: repeated option`)
+    if (!q.explanation || !/[ăâđêôơưĂÂĐÊÔƠƯẠ-ỹ]/.test(q.explanation))
+      problems.push(`${where}: explanation must be Vietnamese`)
+    if (new Set(q.options.map((o) => o.text.trim())).size !== q.options.length)
+      problems.push(`${where}: repeated option`)
     if (q.kind === 'concept') {
       concepts++
       continue
@@ -153,7 +156,9 @@ for (const f of files) {
           : o.type === 'exception'
             ? `throws ${o.name}`
             : `does not compile: ${o.detail.split('\n')[0]}`
-      problems.push(`${where}: answer key ${JSON.stringify(want)} but the program ${real} (matching options ${JSON.stringify(hit)})`)
+      problems.push(
+        `${where}: answer key ${JSON.stringify(want)} but the program ${real} (matching options ${JSON.stringify(hit)})`,
+      )
     }
   }
 }

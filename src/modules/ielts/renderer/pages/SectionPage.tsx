@@ -85,7 +85,11 @@ export default function SectionPage() {
               api('ielts:submitObjective', {
                 skill: v.skill,
                 id: v.id,
-                answers: Object.fromEntries(Object.entries(answers).filter(([, a]) => a.trim()).map(([n, a]) => [n, a.slice(0, 120)])),
+                answers: Object.fromEntries(
+                  Object.entries(answers)
+                    .filter(([, a]) => a.trim())
+                    .map(([n, a]) => [n, a.slice(0, 120)]),
+                ),
                 seconds,
                 mockId: mock,
               }),
@@ -116,7 +120,9 @@ export default function SectionPage() {
         <SpeakingRunner
           view={v}
           submitting={submitting}
-          onSubmit={(answers, seconds) => void finish(api('ielts:submitSpeaking', { id: v.id, answers: answers.slice(0, 30), seconds, mockId: mock }))}
+          onSubmit={(answers, seconds) =>
+            void finish(api('ielts:submitSpeaking', { id: v.id, answers: answers.slice(0, 30), seconds, mockId: mock }))
+          }
         />
       )}
     </div>

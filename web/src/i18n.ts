@@ -1,4 +1,4 @@
-// Vietnamese first (the learner's language), English as a toggle.
+// Chuỗi giao diện: tiếng Việt là mặc định, tiếng Anh để chuyển đổi
 import { useApp } from './store'
 
 export type Lang = 'vi' | 'en'
@@ -287,16 +287,19 @@ const EN: Record<MsgKey, string> = {
 
 const DICTS: Record<Lang, Record<MsgKey, string>> = { vi: VI, en: EN }
 
+// Dịch khoá sang ngôn ngữ đã chọn, thay các biến {name}
 export function translate(lang: Lang, key: MsgKey, vars: Record<string, string | number> = {}): string {
   const text = DICTS[lang][key] ?? VI[key]
   return text.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''))
 }
 
+// Hook trả hàm dịch theo ngôn ngữ hiện tại
 export function useT() {
   const lang = useApp((s) => s.lang)
   return (key: MsgKey, vars?: Record<string, string | number>) => translate(lang, key, vars)
 }
 
+// Đổi mã lỗi thành khoá chuỗi hiển thị
 export function errorKey(code: string | null | undefined): MsgKey {
   const k = `err.${code ?? 'server'}` as MsgKey
   return k in VI ? k : 'err.server'

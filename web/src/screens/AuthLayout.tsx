@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useApp } from '../store'
 
-/** Centered card layout for the setup and sign-in screens, with the language toggle. */
+// Khung thẻ giữa màn hình cho thiết lập và đăng nhập, kèm nút đổi ngôn ngữ
 export function AuthLayout({ title, desc, children }: { title: string; desc: string; children: ReactNode }) {
   const lang = useApp((s) => s.lang)
   const setLang = useApp((s) => s.setLang)

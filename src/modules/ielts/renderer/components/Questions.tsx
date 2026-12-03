@@ -15,9 +15,7 @@ export function limitText(limit: IeltsGroup['wordLimit'], vi: boolean): string |
   if (!limit) return null
   const n = ['', 'ONE', 'TWO', 'THREE', 'FOUR'][limit.words] ?? String(limit.words)
   const en = `Write NO MORE THAN ${n} WORD${limit.words > 1 ? 'S' : ''}${limit.numbers ? ' AND/OR A NUMBER' : ''} for each answer.`
-  return vi
-    ? `${en} (Tối đa ${limit.words} từ${limit.numbers ? ', có thể thêm một số' : ''} – quá số từ là sai.)`
-    : en
+  return vi ? `${en} (Tối đa ${limit.words} từ${limit.numbers ? ', có thể thêm một số' : ''} – quá số từ là sai.)` : en
 }
 
 // Ô nhập cho một chỗ trống
@@ -96,7 +94,14 @@ function Template({
         const n = explicit ? Number(explicit) : numbers[k++]
         if (n === undefined) return <Fragment key={i}>____</Fragment>
         return (
-          <GapInput key={i} n={n} value={answers[String(n)] ?? ''} onChange={onChange} options={options} disabled={disabled} />
+          <GapInput
+            key={i}
+            n={n}
+            value={answers[String(n)] ?? ''}
+            onChange={onChange}
+            options={options}
+            disabled={disabled}
+          />
         )
       })}
     </>
@@ -104,7 +109,12 @@ function Template({
 }
 
 // Bảng Markdown (listening) với chỗ trống là ô nhập
-function PipeTable(props: { text: string; answers: Answers; onChange: (n: number, v: string) => void; disabled?: boolean }) {
+function PipeTable(props: {
+  text: string
+  answers: Answers
+  onChange: (n: number, v: string) => void
+  disabled?: boolean
+}) {
   const rows = props.text
     .split('\n')
     .filter((l) => l.trim().startsWith('|') && !/^\|\s*-/.test(l.trim()))
@@ -119,7 +129,14 @@ function PipeTable(props: { text: string; answers: Answers; onChange: (n: number
   const cell = (c: string) => {
     const n = /\*\*(\d+)\*\*/.exec(c)?.[1]
     return (
-      <Template text={c} numbers={n ? [Number(n)] : []} answers={props.answers} onChange={props.onChange} disabled={props.disabled} options={null} />
+      <Template
+        text={c}
+        numbers={n ? [Number(n)] : []}
+        answers={props.answers}
+        onChange={props.onChange}
+        disabled={props.disabled}
+        options={null}
+      />
     )
   }
   return (
@@ -197,7 +214,9 @@ function Choice({
             value === o.key ? 'border-accent bg-accent/15 font-medium' : 'border-line hover:border-accent/60',
           )}
         >
-          {o.key === o.text ? o.key : (
+          {o.key === o.text ? (
+            o.key
+          ) : (
             <>
               <span className="mr-1 font-semibold">{o.key}</span>
               {o.text}
@@ -313,13 +332,26 @@ export function QuestionGroupView({
                     <span className="mr-1.5 font-semibold">{q.n}</span>
                     {q.prompt}
                   </p>
-                  <Choice q={q} options={(own ?? choiceOpts) as IeltsOption[]} value={value} onChange={onChange} disabled={disabled} />
+                  <Choice
+                    q={q}
+                    options={(own ?? choiceOpts) as IeltsOption[]}
+                    value={value}
+                    onChange={onChange}
+                    disabled={disabled}
+                  />
                 </>
               ) : choiceOpts ? (
                 <p>
                   <span className="mr-1.5 font-semibold">{q.n}</span>
                   {hasGap ? (
-                    <Template text={q.prompt} numbers={[q.n]} answers={answers} onChange={onChange} options={choiceOpts} disabled={disabled} />
+                    <Template
+                      text={q.prompt}
+                      numbers={[q.n]}
+                      answers={answers}
+                      onChange={onChange}
+                      options={choiceOpts}
+                      disabled={disabled}
+                    />
                   ) : (
                     <>
                       {q.prompt}
@@ -331,7 +363,14 @@ export function QuestionGroupView({
                 <p className="whitespace-pre-line">
                   {!hasGap && <span className="mr-1.5 font-semibold">{q.n}</span>}
                   {hasGap ? (
-                    <Template text={q.prompt} numbers={[q.n]} answers={answers} onChange={onChange} options={null} disabled={disabled} />
+                    <Template
+                      text={q.prompt}
+                      numbers={[q.n]}
+                      answers={answers}
+                      onChange={onChange}
+                      options={null}
+                      disabled={disabled}
+                    />
                   ) : (
                     <>
                       {q.prompt}
@@ -354,7 +393,9 @@ export function QuestionGroupView({
           {L('Questions', 'Câu')} {range}
         </div>
         {group.instructions && <p className="text-muted">{group.instructions}</p>}
-        {limitText(group.wordLimit, vi) && <p className="text-xs font-medium text-warning">{limitText(group.wordLimit, vi)}</p>}
+        {limitText(group.wordLimit, vi) && (
+          <p className="text-xs font-medium text-warning">{limitText(group.wordLimit, vi)}</p>
+        )}
       </div>
       {body}
     </section>
@@ -362,7 +403,15 @@ export function QuestionGroupView({
 }
 
 // Lưới trạng thái: số câu nào đã có đáp án
-export function AnswerGrid({ total, answers, onJump }: { total: number; answers: Answers; onJump?: (n: number) => void }) {
+export function AnswerGrid({
+  total,
+  answers,
+  onJump,
+}: {
+  total: number
+  answers: Answers
+  onJump?: (n: number) => void
+}) {
   return (
     <div className="flex flex-wrap gap-1" aria-label="answered questions">
       {Array.from({ length: total }, (_, i) => i + 1).map((n) => (

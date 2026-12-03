@@ -1,5 +1,4 @@
-// HTTP handlers of the three Edge Functions. The Deno entrypoints (supabase/functions/<name>/index.ts) only read
-// Deno.env and call these with the incoming Request, so everything is testable under Vitest with a fake fetch.
+// Handler HTTP của ba Edge Function; entry Deno chỉ đọc env rồi gọi vào đây nên test được bằng fetch giả
 import { ServerBot } from './bot.ts'
 import { safeEqual } from './format.ts'
 import { DEFAULT_GEMINI_MODEL, Gemini, type AiModel } from './gemini.ts'
@@ -22,7 +21,7 @@ export interface ServerEnv {
   botUsername: string | null
 }
 
-/** Reads the secrets (Supabase provides SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY / SUPABASE_ANON_KEY itself). */
+// Đọc các secret từ env (Supabase tự cấp SUPABASE_URL, service role và anon key)
 export function readEnv(get: (key: string) => string | undefined): ServerEnv {
   return {
     supabaseUrl: get('SUPABASE_URL') ?? '',
@@ -45,6 +44,7 @@ export interface Services {
   quota: AiQuota
 }
 
+// Dựng các dịch vụ; overrides dùng để thay bản giả khi test
 export function makeServices(env: ServerEnv, fetchImpl?: FetchLike, overrides: Partial<Services> = {}): Services {
   const rest = overrides.rest ?? new SupabaseRest(env.supabaseUrl, env.serviceRoleKey, fetchImpl)
   return {
@@ -60,6 +60,7 @@ export function makeServices(env: ServerEnv, fetchImpl?: FetchLike, overrides: P
   }
 }
 
+// Phản hồi JSON
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), {
     status,
@@ -73,9 +74,10 @@ export interface HandlerOptions {
   log?: (msg: string) => void
 }
 
+// Các biến env bắt buộc còn thiếu
 const missing = (env: ServerEnv, keys: (keyof ServerEnv)[]) => keys.filter((k) => !env[k])
 
-// ---------- telegram-bot ----------
+// Webhook Telegram: kiểm tra secret rồi giao update cho ServerBot
 export async function handleTelegramWebhook(
   req: Request,
   env: ServerEnv,
@@ -97,13 +99,13 @@ export async function handleTelegramWebhook(
   try {
     await bot.handleUpdate(update)
   } catch (err) {
-    // Always 200: Telegram would otherwise retry the same update again and again.
+    // Luôn trả 200, nếu không Telegram gửi lại update mãi
     opts.log?.(`update ${update.update_id} failed: ${err instanceof Error ? err.message : String(err)}`.slice(0, 300))
   }
   return json({ ok: true })
 }
 
-// ---------- scheduler ----------
+// Scheduler do pg_cron gọi: kiểm tra secret rồi chạy các lịch đến hạn
 export async function handleScheduler(req: Request, env: ServerEnv, opts: HandlerOptions = {}): Promise<Response> {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
   const notSet = missing(env, ['supabaseUrl', 'serviceRoleKey', 'telegramToken', 'schedulerSecret'])
@@ -118,13 +120,14 @@ export async function handleScheduler(req: Request, env: ServerEnv, opts: Handle
   return json({ ok: true, users: res.users, ...counts })
 }
 
-// ---------- tutor (PWA) ----------
+// Header CORS cho PWA gọi function tutor
 export const CORS_HEADERS = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info',
   'access-control-allow-methods': 'POST, OPTIONS',
 }
 
+// Tutor cho PWA: xác thực JWT người dùng rồi trả lời kèm sửa lỗi và từ mới
 export async function handleTutor(req: Request, env: ServerEnv, opts: HandlerOptions = {}): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS })
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, CORS_HEADERS)

@@ -1,7 +1,8 @@
-// Small Fluent-style primitives for the PWA (patterns copied from the desktop renderer UI, no Electron code).
+// Thành phần UI nhỏ kiểu Fluent cho PWA
 import { Loader2 } from 'lucide-react'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
 
+// Ghép class, bỏ giá trị falsy
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success'
@@ -14,6 +15,7 @@ const VARIANTS: Record<Variant, string> = {
 }
 const SIZES = { sm: 'h-9 px-3 text-sm gap-1.5', md: 'h-11 px-4 text-[15px] gap-2', lg: 'h-12 px-5 text-base gap-2' }
 
+// Nút theo biến thể và cỡ, có trạng thái loading
 export function Button({
   variant = 'secondary',
   size = 'md',
@@ -46,10 +48,12 @@ export function Button({
   )
 }
 
+// Thẻ nội dung
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cx('rounded-2xl border border-line bg-surface p-4 shadow-card', className)}>{children}</div>
 }
 
+// Tiêu đề phần, có thể kèm nút hành động
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-2 mt-5 flex items-center justify-between px-1">
@@ -59,6 +63,7 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
   )
 }
 
+// Ô nhập có nhãn
 export function Input({ label, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label?: string }) {
   return (
     <label className="block">
@@ -74,6 +79,7 @@ export function Input({ label, className, ...rest }: InputHTMLAttributes<HTMLInp
   )
 }
 
+// Thanh tiến độ, value từ 0 đến 1
 export function ProgressBar({ value, className }: { value: number; className?: string }) {
   const pct = Math.round(Math.min(1, Math.max(0, value)) * 100)
   return (
@@ -89,6 +95,7 @@ export function ProgressBar({ value, className }: { value: number; className?: s
   )
 }
 
+// Bộ chọn phân đoạn
 export function Segmented<T extends string>({
   value,
   options,
@@ -118,6 +125,7 @@ export function Segmented<T extends string>({
   )
 }
 
+// Trạng thái trống
 export function Empty({ icon, children, action }: { icon?: ReactNode; children: ReactNode; action?: ReactNode }) {
   return (
     <Card className="flex flex-col items-center gap-3 py-10 text-center">
@@ -128,6 +136,7 @@ export function Empty({ icon, children, action }: { icon?: ReactNode; children: 
   )
 }
 
+// Hộp thông báo theo mức độ
 export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warning' | 'danger'; children: ReactNode }) {
   const tones = {
     info: 'border-info/30 bg-info/10 text-text',
@@ -137,11 +146,12 @@ export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warning' 
   return <div className={cx('rounded-xl border px-3 py-2.5 text-sm', tones[tone])}>{children}</div>
 }
 
+// Vòng quay chờ
 export function Spinner() {
   return <Loader2 className="size-5 animate-spin text-muted" />
 }
 
-/** Plain SVG bar chart: flat accent bars (current period solid), HTML labels underneath so text never stretches. */
+// Biểu đồ cột SVG; nhãn là HTML bên dưới để chữ không bị kéo giãn
 export function BarChart({
   data,
   height = 120,
@@ -151,7 +161,7 @@ export function BarChart({
   data: { label: string; value: number; highlight?: boolean }[]
   height?: number
   format?: (v: number) => string
-  /** Show every n-th axis label (dense daily charts). */
+  /** Chỉ hiện nhãn trục mỗi n cột (biểu đồ ngày dày). */
   showEvery?: number
 }) {
   const max = Math.max(1, ...data.map((d) => d.value))

@@ -31,7 +31,13 @@ function Result({ r }: { r: SectionResult }) {
   const M = SKILL_META[r.skill]
   return (
     <div data-testid="page-ielts-result" className="mx-auto max-w-4xl">
-      <Button variant="ghost" size="sm" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/ielts')} className="mb-2">
+      <Button
+        variant="ghost"
+        size="sm"
+        icon={<ArrowLeft className="size-4" />}
+        onClick={() => navigate('/ielts')}
+        className="mb-2"
+      >
         IELTS
       </Button>
       <PageHeader
@@ -40,7 +46,11 @@ function Result({ r }: { r: SectionResult }) {
         icon={<M.icon />}
         actions={
           run && (
-            <Button variant="primary" icon={<ArrowRight className="size-4" />} onClick={() => navigate(`/ielts/mock/${run.n}`)}>
+            <Button
+              variant="primary"
+              icon={<ArrowRight className="size-4" />}
+              onClick={() => navigate(`/ielts/mock/${run.n}`)}
+            >
               {L('Continue the mock test', 'Tiếp tục đề thi thử')}
             </Button>
           )
@@ -66,7 +76,10 @@ function Result({ r }: { r: SectionResult }) {
       </Card>
       {r.review.length > 0 && <Review items={r.review} />}
       {r.writing?.map((t) => (
-        <Section key={t.task} title={`${t.task === 'task2' ? 'Task 2' : 'Task 1'} · ${L('band', 'band')} ${fmtBand(t.band)} · ${t.words}/${t.minWords} ${L('words', 'từ')}`}>
+        <Section
+          key={t.task}
+          title={`${t.task === 'task2' ? 'Task 2' : 'Task 1'} · ${L('band', 'band')} ${fmtBand(t.band)} · ${t.words}/${t.minWords} ${L('words', 'từ')}`}
+        >
           <Criteria list={t.criteria} />
           <Feedback strengths={t.strengthsVi} improve={t.improveVi} />
           {t.upgrades.length > 0 && (
@@ -84,7 +97,12 @@ function Result({ r }: { r: SectionResult }) {
         </Section>
       ))}
       {r.speaking && (
-        <Section title={L(`Speaking criteria · ${r.speaking.transcriptWords} words spoken`, `Tiêu chí Nói · ${r.speaking.transcriptWords} từ đã nói`)}>
+        <Section
+          title={L(
+            `Speaking criteria · ${r.speaking.transcriptWords} words spoken`,
+            `Tiêu chí Nói · ${r.speaking.transcriptWords} từ đã nói`,
+          )}
+        >
           <Criteria list={r.speaking.criteria} />
           <Feedback strengths={r.speaking.strengthsVi} improve={r.speaking.improveVi} />
         </Section>
@@ -153,9 +171,18 @@ function Review({ items }: { items: ReviewItem[] }) {
         {shown.map((it) => (
           <Card key={it.n} className="space-y-2 p-4 text-sm">
             <div className="flex flex-wrap items-center gap-2">
-              {it.correct ? <CheckCircle2 className="size-4 text-success" /> : <XCircle className="size-4 text-danger" />}
+              {it.correct ? (
+                <CheckCircle2 className="size-4 text-success" />
+              ) : (
+                <XCircle className="size-4 text-danger" />
+              )}
               <span className="font-semibold">{it.n}.</span>
-              <span className={cx(it.correct ? 'text-success' : 'text-danger line-through', !it.given && 'italic text-faint no-underline')}>
+              <span
+                className={cx(
+                  it.correct ? 'text-success' : 'text-danger line-through',
+                  !it.given && 'italic text-faint no-underline',
+                )}
+              >
                 {it.given || L('(blank)', '(bỏ trống)')}
               </span>
               {!it.correct && (
@@ -173,9 +200,10 @@ function Review({ items }: { items: ReviewItem[] }) {
             )}
           </Card>
         ))}
-        {!shown.length && <p className="text-sm text-muted">{L('No wrong answers – excellent!', 'Không sai câu nào – xuất sắc!')}</p>}
+        {!shown.length && (
+          <p className="text-sm text-muted">{L('No wrong answers – excellent!', 'Không sai câu nào – xuất sắc!')}</p>
+        )}
       </div>
     </Section>
   )
 }
-

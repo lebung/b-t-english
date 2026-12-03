@@ -11,7 +11,10 @@ interface Spec extends ChartSpec {
   series?: Series[]
   rows?: (string | number)[][]
   steps?: { id: string; label: string }[]
-  snapshots?: { label: string; features: { label: string; shape: string; x: number; y: number; w?: number; h?: number }[] }[]
+  snapshots?: {
+    label: string
+    features: { label: string; shape: string; x: number; y: number; w?: number; h?: number }[]
+  }[]
   panels?: Spec[]
 }
 
@@ -69,7 +72,9 @@ function CategoryLabels({ cats }: { cats: string[] }) {
         <text key={c} x={PAD.l + step * (i + 0.5)} y={H - PAD.b + 14} textAnchor="middle">
           {c.length > 16 ? (
             <>
-              <tspan x={PAD.l + step * (i + 0.5)}>{c.slice(0, c.lastIndexOf(' ', 16) > 0 ? c.lastIndexOf(' ', 16) : 16)}</tspan>
+              <tspan x={PAD.l + step * (i + 0.5)}>
+                {c.slice(0, c.lastIndexOf(' ', 16) > 0 ? c.lastIndexOf(' ', 16) : 16)}
+              </tspan>
               <tspan x={PAD.l + step * (i + 0.5)} dy="12">
                 {c.slice(c.lastIndexOf(' ', 16) > 0 ? c.lastIndexOf(' ', 16) + 1 : 16)}
               </tspan>
@@ -90,7 +95,11 @@ function Bars({ s }: { s: Spec }) {
   const stacked = s.kind === 'stacked_bar'
   const max =
     s.y_axis?.max ??
-    Math.max(...cats.map((_, i) => (stacked ? series.reduce((a, x) => a + (x.values[i] ?? 0), 0) : Math.max(...series.map((x) => x.values[i] ?? 0)))))
+    Math.max(
+      ...cats.map((_, i) =>
+        stacked ? series.reduce((a, x) => a + (x.values[i] ?? 0), 0) : Math.max(...series.map((x) => x.values[i] ?? 0)),
+      ),
+    )
   const ph = H - PAD.t - PAD.b
   const step = (W - PAD.l - PAD.r) / Math.max(1, cats.length)
   const bw = stacked ? step * 0.6 : (step * 0.75) / Math.max(1, series.length)
@@ -107,7 +116,14 @@ function Bars({ s }: { s: Spec }) {
             const y = H - PAD.b - h - (stacked ? (acc / max) * ph : 0)
             acc += v
             return (
-              <rect key={`${i}-${j}`} x={xPos} y={y} width={bw - 1} height={Math.max(0, h)} fill={COLORS[j % COLORS.length]}>
+              <rect
+                key={`${i}-${j}`}
+                x={xPos}
+                y={y}
+                width={bw - 1}
+                height={Math.max(0, h)}
+                fill={COLORS[j % COLORS.length]}
+              >
                 <title>{`${x.name}: ${v}`}</title>
               </rect>
             )
@@ -134,7 +150,12 @@ function Lines({ s }: { s: Spec }) {
         <Axes max={max} label={s.y_axis?.label} />
         {series.map((x, j) => (
           <g key={x.name}>
-            <polyline fill="none" stroke={COLORS[j % COLORS.length]} strokeWidth={2} points={x.values.map((v, i) => pt(i, v)).join(' ')} />
+            <polyline
+              fill="none"
+              stroke={COLORS[j % COLORS.length]}
+              strokeWidth={2}
+              points={x.values.map((v, i) => pt(i, v)).join(' ')}
+            />
             {x.values.map((v, i) => {
               const [cx, cy] = pt(i, v).split(',')
               return (
@@ -170,7 +191,12 @@ function Pie({ s }: { s: Spec }) {
         const p0 = `${c.x + r * Math.cos(a0)},${c.y + r * Math.sin(a0)}`
         const p1 = `${c.x + r * Math.cos(a1)},${c.y + r * Math.sin(a1)}`
         return (
-          <path key={i} d={`M${c.x},${c.y} L${p0} A${r},${r} 0 ${large} 1 ${p1} Z`} fill={COLORS[i % COLORS.length]} stroke="white">
+          <path
+            key={i}
+            d={`M${c.x},${c.y} L${p0} A${r},${r} 0 ${large} 1 ${p1} Z`}
+            fill={COLORS[i % COLORS.length]}
+            stroke="white"
+          >
             <title>{`${cats[i]}: ${v}`}</title>
           </path>
         )
@@ -244,14 +270,39 @@ function Maps({ s }: { s: Spec }) {
     <div className="grid gap-3 sm:grid-cols-2">
       {s.snapshots?.map((snap) => (
         <figure key={snap.label}>
-          <svg viewBox="0 0 100 100" className="w-full rounded-lg border border-line bg-white text-slate-800" role="img" aria-label={snap.label}>
+          <svg
+            viewBox="0 0 100 100"
+            className="w-full rounded-lg border border-line bg-white text-slate-800"
+            role="img"
+            aria-label={snap.label}
+          >
             {snap.features.map((f, i) => {
               const fill =
-                f.shape === 'river' ? '#93c5fd' : f.shape === 'road' ? '#d4d4d8' : f.shape === 'tree' ? '#86efac' : '#fde68a'
+                f.shape === 'river'
+                  ? '#93c5fd'
+                  : f.shape === 'road'
+                    ? '#d4d4d8'
+                    : f.shape === 'tree'
+                      ? '#86efac'
+                      : '#fde68a'
               return (
                 <g key={i}>
-                  <rect x={f.x} y={f.y} width={f.w ?? 6} height={f.h ?? 6} fill={fill} stroke="#475569" strokeWidth={0.2} />
-                  <text x={f.x + (f.w ?? 6) / 2} y={f.y + (f.h ?? 6) / 2} fontSize="2.6" textAnchor="middle" dominantBaseline="middle">
+                  <rect
+                    x={f.x}
+                    y={f.y}
+                    width={f.w ?? 6}
+                    height={f.h ?? 6}
+                    fill={fill}
+                    stroke="#475569"
+                    strokeWidth={0.2}
+                  />
+                  <text
+                    x={f.x + (f.w ?? 6) / 2}
+                    y={f.y + (f.h ?? 6) / 2}
+                    fontSize="2.6"
+                    textAnchor="middle"
+                    dominantBaseline="middle"
+                  >
                     {f.label}
                   </text>
                 </g>

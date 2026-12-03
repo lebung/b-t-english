@@ -95,5 +95,4 @@ export const useApp = create<AppState>((set, get) => ({
   },
 }))
 
-export const useSettings = () => useApp((s) => s.settings)
 export const useLang = () => useApp((s) => s.settings?.uiLanguage ?? 'vi')

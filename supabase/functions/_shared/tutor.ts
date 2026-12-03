@@ -1,5 +1,4 @@
-// Tutor endpoint for the PWA: POST {message, history?} with the user's JWT → {reply, corrections[], newWords[]}.
-// Same prompt and learner context as the Telegram tutor, same per-user daily quota.
+// Endpoint tutor cho PWA: POST {message, history?} kèm JWT người dùng, cùng prompt, ngữ cảnh và hạn mức với tutor Telegram
 import { dateKeyIn } from './dates.ts'
 import { AiError, type AiModel, type ChatMessage } from './gemini.ts'
 import { learnerContext, learnerLine, loadLearner } from './learner.ts'
@@ -19,6 +18,7 @@ export interface TutorResponse {
   usage: { used: number; limit: number }
 }
 
+// Lỗi HTTP kèm mã để PWA hiển thị
 export class TutorHttpError extends Error {
   constructor(
     readonly status: number,
@@ -30,6 +30,7 @@ export class TutorHttpError extends Error {
   }
 }
 
+// Kiểm tra yêu cầu, chỉ giữ 20 lượt hợp lệ gần nhất và bắt đầu từ lượt người dùng
 export function parseTutorRequest(body: unknown): TutorRequest {
   const b = (body && typeof body === 'object' ? body : {}) as { message?: unknown; history?: unknown }
   const message = typeof b.message === 'string' ? b.message.trim() : ''
@@ -49,6 +50,7 @@ export function parseTutorRequest(body: unknown): TutorRequest {
   return { message, history }
 }
 
+// Trả lời một tin nhắn: trừ hạn mức rồi gọi AI với ngữ cảnh người học
 export async function tutorReply(
   deps: { rest: SupabaseRest; ai: AiModel | null; quota: AiQuota; now?: () => Date },
   userId: string,

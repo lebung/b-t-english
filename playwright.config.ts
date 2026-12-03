@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test'
 
-// E2E tests drive the built Electron app (run `electron-vite build` first; `npm run test:e2e` does both).
+// E2E chạy app Electron đã build (cần electron-vite build trước)
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 90_000,
@@ -11,6 +11,6 @@ export default defineConfig({
   reporter: [['list'], ['json', { outputFile: 'test-results/playwright.json' }]],
   use: { trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   outputDir: 'test-results/e2e-artifacts',
-  // Data folders of the launched apps live under one temporary folder per run, removed afterwards.
+  // Thư mục dữ liệu app tạo dưới một thư mục tạm mỗi lần chạy, xong thì xoá
   globalSetup: './tests/e2e/global-setup.ts',
 })

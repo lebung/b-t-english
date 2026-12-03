@@ -19,6 +19,7 @@ const MODULE_VI: Record<string, string> = {
   story: 'Truyện',
 }
 
+// Màn hôm nay: chuỗi ngày, XP, thẻ đến hạn, bài học
 export function Today() {
   const t = useT()
   const navigate = useNavigate()

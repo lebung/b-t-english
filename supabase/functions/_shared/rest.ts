@@ -1,9 +1,9 @@
-// Minimal PostgREST client for the Edge Functions. It authenticates with the service role key (which bypasses
-// Row Level Security), so every query on per-user data goes through `forUser(userId)`, which adds
-// `user_id=eq.<id>` to each filter and stamps user_id on each inserted row. No SDK: plain fetch, easy to fake.
+// Client PostgREST tối giản cho Edge Function, dùng service role (bỏ qua RLS)
+// Truy vấn dữ liệu từng người bắt buộc qua forUser: tự thêm user_id vào bộ lọc và dòng ghi
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
 
+// Lỗi HTTP từ PostgREST
 export class RestError extends Error {
   constructor(
     readonly status: number,
@@ -15,7 +15,7 @@ export class RestError extends Error {
   }
 }
 
-/** Filters as [column, "op.value"] pairs, e.g. [['code', 'eq.123456'], ['data->>date', 'gte.2026-11-01']]. */
+/** Bộ lọc dạng cặp [cột, "toán tử.giá trị"], ví dụ ['code', 'eq.123456']. */
 export type Filters = [string, string][]
 
 export interface QueryOptions {
@@ -26,17 +26,20 @@ export interface QueryOptions {
 }
 
 export interface InsertOptions {
-  /** Comma-separated conflict columns for an upsert. */
+  /** Các cột xung đột (phân cách bằng dấu phẩy) cho upsert. */
   onConflict?: string
-  /** 'merge' updates the existing row, 'ignore' keeps it (insert only when new). */
+  /** merge cập nhật dòng cũ, ignore giữ nguyên (chỉ chèn khi mới). */
   resolution?: 'merge' | 'ignore'
-  /** Return the written rows (needed to know whether an ignore-duplicates insert wrote anything). */
+  /** Trả về các dòng đã ghi (để biết insert ignore-duplicates có ghi gì không). */
   returning?: boolean
 }
 
+// Bộ lọc bằng
 export const eq = (v: string | number | boolean) => `eq.${String(v)}`
+// Bộ lọc nằm trong danh sách
 export const inList = (values: string[]) => `in.(${values.map((v) => `"${v.replace(/"/g, '\\"')}"`).join(',')})`
 
+// Dựng query string từ bộ lọc và tuỳ chọn
 function buildQuery(filters: Filters, opts: QueryOptions = {}): string {
   const p = new URLSearchParams()
   p.set('select', opts.select ?? '*')
@@ -47,6 +50,7 @@ function buildQuery(filters: Filters, opts: QueryOptions = {}): string {
   return p.toString()
 }
 
+// Client REST dùng service role
 export class SupabaseRest {
   readonly url: string
 
@@ -58,6 +62,7 @@ export class SupabaseRest {
     this.url = url.replace(/\/+$/, '')
   }
 
+  // Gửi request kèm khoá service role; lỗi HTTP ném RestError
   private async request(path: string, init: RequestInit = {}): Promise<Response> {
     const headers = new Headers(init.headers)
     headers.set('apikey', this.serviceKey)
@@ -68,6 +73,7 @@ export class SupabaseRest {
     return res
   }
 
+  // Đọc thân phản hồi thành mảng dòng
   private static async rows<T>(res: Response): Promise<T[]> {
     const text = await res.text()
     if (!text) return []
@@ -75,10 +81,12 @@ export class SupabaseRest {
     return (Array.isArray(data) ? data : [data]) as T[]
   }
 
+  // Đọc dòng theo bộ lọc
   async select<T>(table: string, filters: Filters, opts: QueryOptions = {}): Promise<T[]> {
     return SupabaseRest.rows<T>(await this.request(`/rest/v1/${table}?${buildQuery(filters, opts)}`))
   }
 
+  // Chèn hoặc upsert dòng
   async insert<T = Record<string, unknown>>(
     table: string,
     rows: Record<string, unknown>[],
@@ -96,6 +104,7 @@ export class SupabaseRest {
     return opts.returning ? SupabaseRest.rows<T>(res) : []
   }
 
+  // Cập nhật dòng khớp bộ lọc; bắt buộc có bộ lọc
   async update(table: string, filters: Filters, patch: Record<string, unknown>): Promise<void> {
     if (!filters.length) throw new Error('update without filter')
     const p = new URLSearchParams(filters)
@@ -106,19 +115,20 @@ export class SupabaseRest {
     })
   }
 
+  // Xoá dòng khớp bộ lọc; bắt buộc có bộ lọc
   async remove(table: string, filters: Filters): Promise<void> {
     if (!filters.length) throw new Error('delete without filter')
     const p = new URLSearchParams(filters)
     await this.request(`/rest/v1/${table}?${p.toString()}`, { method: 'DELETE', headers: { prefer: 'return=minimal' } })
   }
 
-  /** Scoped access to one user's rows: user_id is always part of the filter / row. */
+  // Truy cập giới hạn trong dòng của một người dùng; user_id luôn nằm trong bộ lọc/dòng ghi
   forUser(userId: string): UserRest {
     if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error('invalid user id')
     return new UserRest(this, userId)
   }
 
-  /** Verifies a user's access token with GoTrue (GET /auth/v1/user). Returns null when invalid. */
+  // Xác minh access token qua GoTrue; không hợp lệ thì null
   async authUser(jwt: string, anonKey: string): Promise<{ id: string; email: string | null } | null> {
     if (!jwt) return null
     let res: Response
@@ -135,12 +145,14 @@ export class SupabaseRest {
   }
 }
 
+// Truy cập REST đã gắn user_id
 export class UserRest {
   constructor(
     private readonly rest: SupabaseRest,
     readonly userId: string,
   ) {}
 
+  // Thêm bộ lọc user_id, bỏ user_id do nơi gọi truyền
   private scope(filters: Filters): Filters {
     return [['user_id', eq(this.userId)], ...filters.filter(([k]) => k !== 'user_id')]
   }

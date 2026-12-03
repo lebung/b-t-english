@@ -14,6 +14,7 @@ const RATINGS: { r: Rating; key: MsgKey; cls: string }[] = [
   { r: 4, key: 'review.easy', cls: 'border-info/40 text-info' },
 ]
 
+// Đọc to từ bằng giọng en-US
 function speak(text: string) {
   try {
     const synth = window.speechSynthesis
@@ -24,10 +25,11 @@ function speak(text: string) {
     u.rate = 0.9
     synth.speak(u)
   } catch {
-    /* speech not available */
+    // bỏ qua: không có giọng đọc
   }
 }
 
+// Màn ôn thẻ: lật thẻ rồi chấm 4 mức
 export function Review() {
   const t = useT()
   const cache = useApp((s) => s.cache)
@@ -41,7 +43,7 @@ export function Review() {
   const deck = useMemo(() => (cache ? buildDeck(cache, new Date()) : []), [cache])
   const byKey = useMemo(() => new Map(deck.map((c) => [c.wordKey, c])), [deck])
 
-  // Start a session once the cache is there (snapshot of due word keys, so new syncs don't reshuffle cards).
+  // Chốt danh sách thẻ đến hạn một lần khi có cache, để sync mới không xáo thẻ
   useEffect(() => {
     if (session === null && cache) setSession(selectDue(deck, new Date(), SESSION_SIZE).map((c) => c.wordKey))
   }, [cache, deck, session])
@@ -50,6 +52,7 @@ export function Review() {
   const card: StudyCard | undefined = currentKey ? byKey.get(currentKey) : undefined
   const labels = useMemo(() => (card ? previewLabels(card, new Date()) : null), [card])
 
+  // Chấm thẻ hiện tại rồi chuyển thẻ sau
   const rate = (r: Rating) => {
     if (!card) return
     review(card, r, Date.now() - shownAt.current)
@@ -59,6 +62,7 @@ export function Review() {
     shownAt.current = Date.now()
   }
 
+  // Bắt đầu phiên mới từ các thẻ đến hạn
   const restart = () => {
     setDone(0)
     setRevealed(false)
