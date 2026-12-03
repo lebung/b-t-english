@@ -43,6 +43,9 @@ import { segmentByHighlights } from '../lib/highlights'
 import { useChapterPosition } from '../lib/chapterPosition'
 import { READ_ALONG_RATES, useReadAlong } from '../lib/readAlong'
 
+/** From this many paragraphs on, paragraphs far off screen are not laid out until scrolled near (long chapters). */
+const LONG_CHAPTER = 80
+
 export default function BookChapterPage() {
   const { id = '', idx: rawIdx = '0' } = useParams()
   const idx = Math.max(0, Number.parseInt(rawIdx, 10) || 0)
@@ -103,6 +106,22 @@ function Chapter({ view }: { view: BookChapterView }) {
     document.getElementById('main-scroll')?.scrollTo({ top: 0 })
     return () => stopSpeaking()
   }, [])
+
+  // Alt+← / Alt+→: previous / next chapter (not while typing)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable))
+        return
+      const to = e.key === 'ArrowLeft' ? view.prev : e.key === 'ArrowRight' ? view.next : null
+      if (to === null) return
+      e.preventDefault()
+      navigate(`/reading/book/${encodeURIComponent(view.book.id)}/${to}`)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [view.prev, view.next, view.book.id, navigate])
 
   // ---------- timer (only while the window is visible) ----------
   const [elapsed, setElapsed] = useState(0)
@@ -250,7 +269,7 @@ function Chapter({ view }: { view: BookChapterView }) {
             {L('Contents', 'Mục lục')}
           </Button>
           <IconButton
-            label={L('Previous chapter', 'Chương trước')}
+            label={L('Previous chapter (Alt+←)', 'Chương trước (Alt+←)')}
             disabled={view.prev === null}
             onClick={() => view.prev !== null && goChapter(view.prev)}
             data-testid="chapter-prev"
@@ -261,7 +280,7 @@ function Chapter({ view }: { view: BookChapterView }) {
             {chapter.idx + 1}/{book.chapters}
           </span>
           <IconButton
-            label={L('Next chapter', 'Chương sau')}
+            label={L('Next chapter (Alt+→)', 'Chương sau (Alt+→)')}
             disabled={view.next === null}
             onClick={() => view.next !== null && goChapter(view.next)}
             data-testid="chapter-next"
@@ -398,6 +417,7 @@ function Chapter({ view }: { view: BookChapterView }) {
                   data-flash={flash === i ? 'true' : undefined}
                   className={cx(
                     'group relative scroll-mt-24 rounded-lg transition-colors duration-700',
+                    paragraphs.length > LONG_CHAPTER && '[contain-intrinsic-size:auto_7rem] [content-visibility:auto]',
                     readAlong.current === i && '-mx-2 bg-accent/10 px-2 ring-1 ring-accent/30',
                     flash === i && readAlong.current !== i && '-mx-2 bg-amber-400/15 px-2 ring-2 ring-amber-400/50',
                   )}

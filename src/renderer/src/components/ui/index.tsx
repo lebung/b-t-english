@@ -491,12 +491,33 @@ export function Tabs<T extends string>({
     <div
       role="tablist"
       className={cx('inline-flex flex-wrap gap-1 rounded-md border border-line bg-surface p-1', className)}
+      onKeyDown={(e) => {
+        // arrow keys, Home and End move between tabs (and select them), like native tab strips
+        const i = items.findIndex((it) => it.value === value)
+        const to =
+          e.key === 'ArrowRight' || e.key === 'ArrowDown'
+            ? (i + 1) % items.length
+            : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+              ? (i - 1 + items.length) % items.length
+              : e.key === 'Home'
+                ? 0
+                : e.key === 'End'
+                  ? items.length - 1
+                  : -1
+        const next = items[to]
+        if (to < 0 || !next || to === i) return
+        e.preventDefault()
+        onChange(next.value)
+        const tabs = e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+        tabs[to]?.focus()
+      }}
     >
       {items.map((it) => (
         <button
           key={it.value}
           role="tab"
           aria-selected={value === it.value}
+          tabIndex={value === it.value ? 0 : -1}
           onClick={() => onChange(it.value)}
           className={cx(
             'relative rounded-[4px] px-3 py-1.5 text-sm font-medium transition-colors',

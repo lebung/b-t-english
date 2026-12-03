@@ -2,6 +2,17 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.25.0] – 2026-12-03
+
+### Đọc sách: hoàn thiện – sửa ghi chú trong Sổ tay, phím tắt, chương dài và hướng dẫn
+
+- **Sửa và xóa ghi chú ngay trong Sổ tay:** bút chì để sửa (hoặc thêm) ghi chú, thùng rác để bỏ đoạn tô sáng, có hỏi lại trước khi xóa. Không cần mở lại chương.
+- **Phím tắt:** Alt+← / Alt+→ chuyển chương trước / sau khi đang đọc.
+- **Tab dùng được bằng bàn phím:** ở mọi tab trong app (Mục lục, Sổ tay, Tìm trong sách…), dùng phím mũi tên, Home và End để chuyển tab.
+- **Chương rất dài mở nhanh hơn:** với chương có nhiều đoạn, các đoạn ở xa màn hình chỉ được dựng khi bạn cuộn tới.
+  - Đã kiểm tra với sách khoảng 270 000 từ: tìm trong cả cuốn và dựng Sổ tay 300 ghi chú đều xong trong chưa tới một giây.
+- **Hướng dẫn sử dụng mới:** `docs/READING_BOOKS.md` tóm tắt mọi tính năng đọc sách và các lệnh `/sach` trên Telegram.
+
 ## [1.24.0] – 2026-12-03
 
 ### Đọc sách: mục tiêu đọc mỗi ngày và tổng kết tuần

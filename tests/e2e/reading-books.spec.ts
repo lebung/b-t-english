@@ -1,4 +1,4 @@
-// Phases 7–14 (reading): import a book from this PC through the real UI, read a chapter with the timer, finish it for
+// Phases 7–15 (reading): import a book from this PC through the real UI, read a chapter with the timer, finish it for
 // XP, see its hard words, answer the AI quiz on it, go on to the next chapter and listen to it paragraph by paragraph
 // (read-along), come back to the paragraph where you stopped, see the progress in the table of contents, open a note
 // from the book's notebook and a match of a search in the book at its paragraph, review the words saved from the book,
@@ -215,17 +215,33 @@ test('your books: import a .txt book, read a chapter for XP, continue, delete', 
     .click()
   await expect(page.getByTestId('book-notebook')).toBeVisible()
   await page.getByTestId('book-notebook').screenshot({ path: 'test-results/e2e-artifacts/reading-book-notebook.png' })
+  // phase 15: the note can be edited right in the notebook
+  await page.locator('[data-testid^="notebook-edit-"]').click()
+  await page.locator('[data-testid^="notebook-text-"]').fill('Lá thư bí ẩn')
+  await page.locator('[data-testid^="notebook-save-"]').click()
+  await expect(note).toContainText('Lá thư bí ẩn')
   await note.click()
   await expect(page.getByTestId('chapter-title')).toHaveText('CHAPTER II')
   await expect(page.locator('#para-1')).toHaveAttribute('data-flash', 'true')
   await expect(page.getByTestId('chapter-resume-bar')).toHaveCount(0)
+  // Alt+→ / Alt+← move to the next / previous chapter
+  await page.keyboard.press('Alt+ArrowRight')
+  await expect(page.getByTestId('chapter-title')).toHaveText('CHAPTER III')
+  await page.keyboard.press('Alt+ArrowLeft')
+  await expect(page.getByTestId('chapter-title')).toHaveText('CHAPTER II')
 
   // search in the whole book: a match opens its chapter at that paragraph
   await page
     .getByRole('button', { name: /Mục lục|Contents/ })
     .first()
     .click()
-  await page.getByRole('tab', { name: /Tìm trong sách|Search in book/ }).click()
+  // the tabs work with the keyboard: End selects the last one (search)
+  await page.getByRole('tab', { name: /Mục lục|Contents/ }).focus()
+  await page.keyboard.press('End')
+  await expect(page.getByRole('tab', { name: /Tìm trong sách|Search in book/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
   await page.getByTestId('book-search-input').fill('LETTER')
   await expect(page.getByTestId('book-search-summary')).toContainText(/1 chỗ ở 1 chương|1 matches in 1 chapters/)
   await expect(page.getByTestId('book-search-hit-0').locator('mark')).toHaveText('letter')
@@ -239,6 +255,14 @@ test('your books: import a .txt book, read a chapter for XP, continue, delete', 
     .getByRole('button', { name: /Mục lục|Contents/ })
     .first()
     .click()
+  await expect(page.getByTestId('book-chapters')).toBeVisible()
+  // removing the highlight from the notebook (confirmed) leaves the notebook empty
+  await page.getByRole('tab', { name: /Mục lục|Contents/ }).focus()
+  await page.keyboard.press('ArrowRight')
+  await page.locator('[data-testid^="notebook-delete-"]').click()
+  await page.getByRole('button', { name: /^(Bỏ|Remove)$/ }).click()
+  await expect(page.locator('[data-testid^="notebook-note-"]')).toHaveCount(0)
+  await page.getByRole('tab', { name: /Mục lục|Contents/ }).click()
   await expect(page.getByTestId('book-chapters')).toBeVisible()
 
   // back in the library: the book card, then delete it

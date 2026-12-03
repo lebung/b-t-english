@@ -1,14 +1,26 @@
 // A book's notebook (every highlight, note and saved word, in reading order, with Markdown export) and search
 // inside the whole book. Both open the chapter at the right paragraph (`?para=N`).
-import { ClipboardCopy, Download, Layers, NotebookPen, Search, SearchX } from 'lucide-react'
+import { ClipboardCopy, Download, Layers, NotebookPen, Pencil, Search, SearchX, Trash2 } from 'lucide-react'
 import { Fragment, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Badge, Button, Card, cx, EmptyState, ErrorState, Input, LoadingBlock } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  ConfirmDialog,
+  cx,
+  EmptyState,
+  ErrorState,
+  IconButton,
+  Input,
+  LoadingBlock,
+  Textarea,
+} from '@/components/ui'
 import { useL } from '@/i18n'
-import { useApi } from '@/lib/api'
+import { api, toApiError, useApi } from '@/lib/api'
 import { copyText } from '@/lib/clipboard'
 import { useApp } from '@/lib/store'
-import type { BookNotebook, BookSavedWord } from '../../contract'
+import type { BookNote, BookNotebook, BookSavedWord } from '../../contract'
 import { downloadText } from '../lib/notebook'
 import { notebookFileName, notebookMarkdown } from '../../shared/notebook'
 import { HIGHLIGHT_DOT } from './SelectionMenu'
@@ -42,10 +54,10 @@ export function BookNotebookPanel({ bookId }: { bookId: string }) {
   const nb = useApi('reading:bookNotebook', { id: bookId }, [bookId])
   if (nb.error) return <ErrorState error={nb.error} onRetry={nb.reload} />
   if (!nb.data) return <LoadingBlock rows={4} />
-  return <Notebook nb={nb.data} L={L} />
+  return <Notebook nb={nb.data} L={L} onChanged={nb.reload} />
 }
 
-function Notebook({ nb, L }: { nb: BookNotebook; L: ReturnType<typeof useL> }) {
+function Notebook({ nb, L, onChanged }: { nb: BookNotebook; L: ReturnType<typeof useL>; onChanged: () => void }) {
   const navigate = useNavigate()
   const toast = useApp((s) => s.toast)
   if (!nb.notes.length && !nb.words.length)
@@ -122,23 +134,7 @@ function Notebook({ nb, L }: { nb: BookNotebook; L: ReturnType<typeof useL> }) {
                       {L(`Chapter ${n.idx + 1}`, `Chương ${n.idx + 1}`)} · {n.chapterTitle}
                     </p>
                   )}
-                  <button
-                    className="group flex w-full gap-3 rounded-xl p-2 text-left transition hover:bg-surface-2"
-                    onClick={() => navigate(chapterAt(nb.book.id, n.idx, n.para))}
-                    title={L('Open at this place', 'Mở đúng chỗ này')}
-                    data-testid={`notebook-note-${n.id}`}
-                  >
-                    <span className={cx('mt-1 w-1 shrink-0 self-stretch rounded-full', HIGHLIGHT_DOT[n.color])} />
-                    <span className="min-w-0 flex-1 space-y-1">
-                      <span className="line-clamp-4 block text-sm leading-relaxed">“{n.text}”</span>
-                      {n.note.trim() && (
-                        <span className="block rounded-lg bg-surface-2 px-2 py-1 text-sm text-muted">
-                          <NotebookPen className="mr-1 inline size-3.5" />
-                          {n.note}
-                        </span>
-                      )}
-                    </span>
-                  </button>
+                  <NoteRow bookId={nb.book.id} note={n} onChanged={onChanged} />
                 </Fragment>
               )
             })}
@@ -245,6 +241,115 @@ export function BookSearchPanel({ bookId }: { bookId: string }) {
           </Card>
         </>
       )}
+    </div>
+  )
+}
+
+/** One highlight of the notebook: opens the chapter at its paragraph; its note can be edited and it can be removed. */
+function NoteRow({ bookId, note, onChanged }: { bookId: string; note: BookNote; onChanged: () => void }) {
+  const L = useL()
+  const navigate = useNavigate()
+  const toast = useApp((s) => s.toast)
+  const [editing, setEditing] = useState(false)
+  const [text, setText] = useState(note.note)
+  const [confirm, setConfirm] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const run = async (fn: () => Promise<unknown>) => {
+    setBusy(true)
+    try {
+      await fn()
+      onChanged()
+    } catch (err) {
+      toast({ kind: 'error', title: toApiError(err).message })
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="group flex gap-1 rounded-xl transition hover:bg-surface-2" data-testid={`notebook-row-${note.id}`}>
+      <button
+        className="flex min-w-0 flex-1 gap-3 rounded-xl p-2 text-left"
+        onClick={() => navigate(chapterAt(bookId, note.idx, note.para))}
+        title={L('Open at this place', 'Mở đúng chỗ này')}
+        data-testid={`notebook-note-${note.id}`}
+      >
+        <span className={cx('mt-1 w-1 shrink-0 self-stretch rounded-full', HIGHLIGHT_DOT[note.color])} />
+        <span className="min-w-0 flex-1 space-y-1">
+          <span className="line-clamp-4 block text-sm leading-relaxed">“{note.text}”</span>
+          {note.note.trim() && !editing && (
+            <span className="block rounded-lg bg-surface-2 px-2 py-1 text-sm text-muted">
+              <NotebookPen className="mr-1 inline size-3.5" />
+              {note.note}
+            </span>
+          )}
+        </span>
+      </button>
+      {editing ? (
+        <div className="flex w-72 shrink-0 flex-col gap-1 p-2">
+          <Textarea
+            autoFocus
+            rows={3}
+            maxLength={2000}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            aria-label={L('Note', 'Ghi chú')}
+            data-testid={`notebook-text-${note.id}`}
+          />
+          <div className="flex justify-end gap-1">
+            <Button size="sm" variant="ghost" onClick={() => (setEditing(false), setText(note.note))}>
+              {L('Cancel', 'Hủy')}
+            </Button>
+            <Button
+              size="sm"
+              variant="primary"
+              disabled={busy}
+              onClick={() =>
+                void run(async () => {
+                  await api('reading:updateHighlight', { id: note.id, note: text })
+                  setEditing(false)
+                })
+              }
+              data-testid={`notebook-save-${note.id}`}
+            >
+              {L('Save', 'Lưu')}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex shrink-0 flex-col opacity-60 transition group-focus-within:opacity-100 group-hover:opacity-100">
+          <IconButton
+            label={note.note.trim() ? L('Edit note', 'Sửa ghi chú') : L('Add a note', 'Thêm ghi chú')}
+            onClick={() => setEditing(true)}
+            className="size-8"
+            data-testid={`notebook-edit-${note.id}`}
+          >
+            <Pencil className="size-4" />
+          </IconButton>
+          <IconButton
+            label={L('Remove highlight', 'Bỏ đoạn tô sáng')}
+            onClick={() => setConfirm(true)}
+            className="size-8"
+            data-testid={`notebook-delete-${note.id}`}
+          >
+            <Trash2 className="size-4" />
+          </IconButton>
+        </div>
+      )}
+      <ConfirmDialog
+        open={confirm}
+        title={L('Remove this highlight?', 'Bỏ đoạn tô sáng này?')}
+        body={L(
+          'The highlight and its note are removed from the chapter and the notebook.',
+          'Đoạn tô sáng và ghi chú của nó sẽ bị xóa khỏi chương và sổ tay.',
+        )}
+        confirmLabel={L('Remove', 'Bỏ')}
+        danger
+        onCancel={() => setConfirm(false)}
+        onConfirm={() => {
+          setConfirm(false)
+          void run(() => api('reading:deleteHighlight', { id: note.id }))
+        }}
+      />
     </div>
   )
 }
