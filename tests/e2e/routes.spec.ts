@@ -97,7 +97,7 @@ test('every route renders at the minimum window size 1024×680', async () => {
   await expectNoSeriousErrors(lq.consoleErrors)
 })
 
-test('at 1024×680 skill cards and stat tiles keep their labels, badges and icons inside (English, the longest labels)', async () => {
+test('at 1024×680 skill cards, stat tiles and switches keep their labels, badges, icons and knobs inside (English, the longest labels)', async () => {
   const { page, app } = lq
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setContentSize(1024, 680))
   await page.evaluate(() => window.lq.invoke('settings:update', { uiLanguage: 'en', appMode: 'english' }))
@@ -130,6 +130,19 @@ test('at 1024×680 skill cards and stat tiles keep their labels, badges and icon
     )
     expect(squeezed, `${route}: icons squeezed`).toEqual([])
   }
+  // Công tắc (Toggle) không bị co trong hàng hẹp: núm luôn nằm trong rãnh 44px
+  for (const mode of ['english', 'istqb'] as const) {
+    await switchMode(page, mode)
+    if (mode === 'english') await page.evaluate(() => (window.location.hash = '#/settings/general'))
+    await expect(page.getByRole('switch').first()).toBeVisible()
+    const narrow = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('[role="switch"]')]
+        .filter((s) => s.offsetParent !== null && s.clientWidth < 44)
+        .map((s) => `${s.getAttribute('aria-label') ?? ''} ${s.clientWidth}px`),
+    )
+    expect(narrow, `${mode}: switches shrunk below their 44px track`).toEqual([])
+  }
+  await englishMode(page)
   await page.evaluate(() => window.lq.invoke('settings:update', { uiLanguage: 'vi' }))
   await page.reload()
 })

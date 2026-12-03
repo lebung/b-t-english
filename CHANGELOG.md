@@ -2,6 +2,13 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.31.1] – 2026-12-03
+
+### Công tắc bật/tắt không còn bị bóp
+
+- Ở hàng chữ dài trên cửa sổ hẹp (ví dụ "Thêm 25% thời gian" ở ISTQB), công tắc từng bị co lại còn khoảng 35 px khiến núm gạt lòi ra ngoài rãnh. Giờ công tắc luôn giữ đủ kích thước ở mọi trang, kể cả Cài đặt.
+- Bài kiểm tra tự động: ở cửa sổ nhỏ nhất, mọi công tắc đang hiển thị phải rộng đủ 44 px.
+
 ## [1.31.0] – 2026-12-03
 
 ### Giao diện gọn hơn trên màn hình nhỏ

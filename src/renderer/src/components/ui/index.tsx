@@ -475,7 +475,7 @@ export function Toggle({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={cx('relative h-6 w-11 rounded-full transition', checked ? 'bg-accent' : 'bg-surface-3')}
+      className={cx('relative h-6 w-11 shrink-0 rounded-full transition', checked ? 'bg-accent' : 'bg-surface-3')}
     >
       <span
         className={cx(
