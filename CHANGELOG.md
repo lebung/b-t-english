@@ -35,6 +35,11 @@
 - **Lựa chọn "+25% thời gian"** được nhớ trên máy.
 - **Checklist yêu cầu:** `docs/istqb/CHECKLIST.md` đối chiếu từng yêu cầu ISTQB với tính năng và bài kiểm thử.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.26.0.exe`    | 143 033 194 byte | `d574f292c292fb8d068558cde0f218f5d09a78f199e52f6169456b855024baf2` |
+| `BT-English-Portable-1.26.0.exe` | 126 129 814 byte | `5462707129d2056743edd0058d2d89a0a80b0e09020cd9fc3c11c11513d08fa0` |
+
 ## [1.25.0] – 2026-12-03
 
 ### Đọc sách: hoàn thiện – sửa ghi chú trong Sổ tay, phím tắt, chương dài và hướng dẫn
