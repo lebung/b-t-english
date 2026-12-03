@@ -9,6 +9,11 @@
 - **Chạy test E2E không làm phiền:** khi chạy `npm run test:e2e`, cửa sổ ứng dụng được vẽ ngoài màn hình, không hiện ở thanh tác vụ và không giành tiêu điểm, nên có thể làm việc khác trong lúc test chạy. Trang vẫn được tính là "đang hiện" (đồng hồ đọc/viết, hoạt ảnh, chụp màn hình chạy như thường). Đặt `LQ_E2E_SHOW=1` để xem cửa sổ khi cần gỡ lỗi.
 - Không đổi gì với bản cài đặt: chế độ này chỉ bật khi chạy kiểm thử từ mã nguồn.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.39.0.exe`    | 143 079 730 byte | `c7a7868955dcd1d7bd824cd3cb974b29b8c79982f4a1f125db0e9b2cc53ef4b8` |
+| `BT-English-Portable-1.39.0.exe` | 126 171 306 byte | `e9dcd1748cb50b679a68f6b897b1844b3c9f17c8aea3d9846cb8aebd91e325c6` |
+
 ## [1.38.0] – 2026-12-03
 
 ### ISTQB: hội thoại phản biện không còn tự đóng
