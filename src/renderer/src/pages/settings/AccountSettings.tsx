@@ -273,8 +273,8 @@ function SignInCard({ status, onChange }: { status: CloudStatusView; onChange: (
       </p>
       <p className="mt-1 text-sm text-muted" data-testid="account-join-note">
         {L(
-          "If the account already has progress, this PC switches to the account's data; what you studied here is backed up first. A new account takes this PC's progress.",
-          'Nếu tài khoản đã có tiến độ học, máy này sẽ dùng dữ liệu của tài khoản; dữ liệu đang học trên máy được sao lưu trước. Tài khoản mới sẽ nhận tiến độ của máy này.',
+          "If the account already has progress, this PC switches to the account's data; what you studied here is backed up first. A new account takes this PC's progress. ISTQB progress syncs too; imported questions stay on this PC.",
+          'Nếu tài khoản đã có tiến độ học, máy này sẽ dùng dữ liệu của tài khoản; dữ liệu đang học trên máy được sao lưu trước. Tài khoản mới sẽ nhận tiến độ của máy này. Tiến độ ISTQB cũng được đồng bộ; câu bạn tự nhập chỉ lưu trên máy này.',
         )}
       </p>
       <div className="mt-4 space-y-3">

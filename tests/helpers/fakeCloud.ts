@@ -224,9 +224,10 @@ export class FakeCloud {
     if (p === '/rest/v1/sync_rows' && method === 'GET') {
       const gt = Number((url.searchParams.get('seq') ?? 'gt.0').replace(/^gt\./, ''))
       const limit = Math.min(Number(url.searchParams.get('limit') ?? 1000), this.maxRows)
+      const only = /^in\.\((.*)\)$/.exec(url.searchParams.get('tbl') ?? '')?.[1]?.split(',')
       return json(
         this.userRows(uid)
-          .filter((r) => r.seq > gt)
+          .filter((r) => r.seq > gt && (!only || only.includes(r.tbl)))
           .slice(0, limit)
           .map((r) => ({ ...r, client_updated_at: pgTime(r.client_updated_at) })),
       )

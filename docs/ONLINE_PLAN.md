@@ -182,11 +182,16 @@ Desktop, bot trên server và PWA cùng đọc/ghi bảng `sync_rows`. Mã ngu�
 **Cách desktop đồng bộ:**
 
 - **Ghi nhận thay đổi:** trigger SQLite (migration v5, kèm trigger lúc chạy cho bảng `coach_*`) ghi vào `sync_outbox`. Trigger chỉ bật sau lần đồng bộ đầu tiên. Lần đầu gắn máy với một tài khoản (hoặc khi đổi tài khoản), app tải hết dữ liệu tài khoản trước khi ghi gì:
-  - **Tài khoản đã có tiến độ học:** sao lưu CSDL máy (`backups/lingua-quest-before-join-*.sqlite`, giữ 5 bản), xoá dữ liệu học đã đồng bộ của máy rồi lấy toàn bộ của tài khoản trong một transaction. Dữ liệu máy học trước khi đăng nhập không được đưa lên. Phần học sau mốc đăng nhập (`signed_in_at`), ví dụ khi lần đồng bộ đầu lỗi mạng, vẫn được giữ và đẩy lên. Bảng chưa đồng bộ (ISTQB, sách đã nhập, bản nháp code) giữ nguyên.
+  - **Tài khoản đã có tiến độ học:** sao lưu CSDL máy (`backups/lingua-quest-before-join-*.sqlite`, giữ 5 bản), xoá dữ liệu học đã đồng bộ của máy rồi lấy toàn bộ của tài khoản trong một transaction. Dữ liệu máy học trước khi đăng nhập không được đưa lên. Phần học sau mốc đăng nhập (`signed_in_at`), ví dụ khi lần đồng bộ đầu lỗi mạng, vẫn được giữ và đẩy lên. Bảng chưa đồng bộ (sách đã nhập, bản nháp code) và dòng ISTQB chỉ lưu trên máy giữ nguyên.
   - **Tài khoản trống:** toàn bộ dữ liệu máy được đưa lên, với `client_updated_at` lấy từ `updated_at`/`created_at` của dòng.
   - Đóng app khi chưa join xong không đẩy gì. Hồ sơ chưa xong onboarding dùng mốc 1970, nên máy mới cài không đè hồ sơ thật. Mỗi tài khoản dùng một mã thiết bị riêng trên cùng máy.
-- **Đẩy lên:** RPC `sync_push(rows, device)`, mỗi lượt tối đa 500 dòng. Máy phải được đăng ký trong `devices` trước (khóa ngoại `device_id`).
+- **Đẩy lên:** RPC `sync_push(rows, device)`, mỗi lượt tối đa 500 dòng và khoảng 1 MB JSON. Máy phải được đăng ký trong `devices` trước (khóa ngoại `device_id`).
 - **Kéo về:** `GET /rest/v1/sync_rows?select=*&seq=gt.<cursor>&order=seq&limit=1000`, lặp theo trang.
+- **ISTQB (từ 1.34.0):**
+  - Đồng bộ bài thi (`istqb_attempts`, khoá `id`), câu tự thêm (`istqb_questions`, khoá `id#version`), báo cáo (`istqb_reports`, khoá `kind:subject:version`), nhật ký trạng thái câu, luyện thuật ngữ, câu kiểm tra và hội thoại gia sư.
+  - Câu, nhật ký, báo cáo và câu trả lời chỉ thêm; bài thi khoá khi đã nộp. Dòng đã khoá không bao giờ bị sửa hay xoá theo server.
+  - Câu nhập từ đề mẫu chính thức hoặc ảnh/văn bản của người học (`sample-import`, `image-import`, `private`) không lên tài khoản, cùng nhật ký và giải thích AI của chúng. Bài thi có các câu này vẫn đồng bộ điểm, LO và đáp án đã chọn, còn đề và phương án của các câu đó được thay bằng dòng ghi chú.
+  - Máy đã đồng bộ bằng bản cũ: lần đồng bộ đầu trên bản mới đưa toàn bộ lịch sử ISTQB của máy lên và kéo bù dòng ISTQB của máy khác từ đầu (`sync_state.sync_tables` ghi các bảng đã bù).
 - **Áp dữ liệu:**
   - Chạy trong một transaction, có tắt trigger, nên dòng kéo về không bị đẩy ngược lên.
   - Bỏ qua dòng có `device_id` của chính máy này.

@@ -2,6 +2,29 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.34.0] – 2026-12-03
+
+### Tiến độ ISTQB đồng bộ lên tài khoản
+
+- **Học ISTQB trên máy nào cũng thấy cùng một tiến độ:** bài thi (cả bài đang làm dở), điểm và lịch sử, báo cáo đánh giá, câu tự soạn, trạng thái duyệt câu, luyện thuật ngữ, câu kiểm tra sau giải thích và hội thoại với gia sư AI giờ đi theo tài khoản.
+- **Lịch sử không bị sửa:**
+  - Bài thi đã nộp, báo cáo và câu trả lời luyện tập chỉ thêm, không bao giờ bị sửa hay xoá theo dữ liệu từ máy khác.
+  - Khi đăng nhập trên máy đã học ISTQB mà tài khoản đã có tiến độ, máy dùng dữ liệu ISTQB của tài khoản như các phần học khác, sau khi đã sao lưu. Các khoá chống sửa lịch sử vẫn còn nguyên sau khi thay.
+- **Câu bạn tự nhập vẫn chỉ ở trên máy này:**
+  - Câu nhập từ đề mẫu chính thức ISTQB hoặc từ ảnh, văn bản của bạn không được đưa lên tài khoản, cùng nhật ký duyệt và giải thích AI của chúng. Khi đăng nhập lại, các câu này được giữ nguyên trên máy.
+  - Bài thi có các câu đó vẫn đồng bộ điểm, LO và đáp án đã chọn. Trên máy khác, đề và phương án của các câu này hiện dòng "Nội dung câu này chỉ lưu trên máy đã nhập nó."
+- **Máy đã đồng bộ từ bản trước:** lần đồng bộ đầu sau khi cập nhật đưa toàn bộ lịch sử ISTQB của máy lên và nhận phần ISTQB máy khác đã có, chỉ làm một lần.
+- Dữ liệu lớn (bài thi chứa cả đề) được đẩy theo từng lô khoảng 1 MB.
+- **Chưa đồng bộ (giữ trên máy):** sách đã nhập và bản nháp code.
+- Kiểm thử mới:
+  - tiến độ ISTQB qua lại hai máy;
+  - bài đang làm dở rồi nộp;
+  - server không mở lại hay xoá được bài đã nộp;
+  - đăng nhập trên máy có lịch sử ISTQB riêng;
+  - máy cập nhật từ bản cũ;
+  - câu nhập riêng không lên tài khoản;
+  - chia lô theo dung lượng.
+
 ## [1.33.0] – 2026-12-03
 
 ### Đọc sách: nhập file .txt gọn hơn

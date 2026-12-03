@@ -1,4 +1,4 @@
-// Bảng của mode ISTQB (istqb_), chỉ lưu trên máy; chỉ thêm, không sửa migration đã phát hành
+// Bảng của mode ISTQB (istqb_), đồng bộ lên tài khoản trừ câu nhập riêng; chỉ thêm, không sửa migration đã phát hành
 import type { Migration } from '../../../main/db/migrations'
 
 const V1 = `

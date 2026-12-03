@@ -3,8 +3,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Kernel } from '../../src/main/kernel'
-import { SYNC_TABLE_MAP, SYNC_TABLES, NEVER_SYNCED } from '../../src/main/kernel/cloud/syncTables'
-import { PUSH_BATCH } from '../../src/main/kernel/cloud/sync'
+import { ISTQB_HIDDEN_TEXT, SYNC_TABLE_MAP, SYNC_TABLES, NEVER_SYNCED } from '../../src/main/kernel/cloud/syncTables'
+import { PUSH_BATCH, PUSH_MAX_CHARS } from '../../src/main/kernel/cloud/sync'
+import { GlossaryService } from '../../src/modules/istqb/main/glossary'
+import { IstqbService } from '../../src/modules/istqb/main/service'
 import { V5_SYNC_TABLES_FROZEN } from '../../src/main/db/migrations/v5_sync_outbox'
 import type { SyncStatusView } from '../../src/shared/kernelContract'
 import { FAKE_ANON, FAKE_URL, FakeCloud } from '../helpers/fakeCloud'
@@ -42,7 +44,7 @@ async function device(
     dir?: string
     now?: () => Date
     email?: string
-    beforeSignIn?: (k: Kernel) => void
+    beforeSignIn?: (k: Kernel) => unknown
   } = {},
 ) {
   const relaunched: number[] = []
@@ -61,7 +63,7 @@ async function device(
   })
   if (!app.kernel.cloud.config()) app.kernel.cloud.configure(FAKE_URL, FAKE_ANON)
   if (opts.beforeSignIn) {
-    opts.beforeSignIn(app.kernel)
+    await opts.beforeSignIn(app.kernel)
     // Mốc đăng nhập phải sau phần học trước đó
     await tick()
   }
@@ -800,5 +802,260 @@ describe('cloud backups', () => {
     expect(A.relaunched).toHaveLength(0)
     expect(words(A.k).map((w) => w.word_key)).toEqual(['keep'])
     expect(fs.existsSync(path.join(dir, 'sync-rekey.flag'))).toBe(false)
+  })
+})
+
+// Tiến độ ISTQB của một máy, không kèm id cục bộ, để so giữa các máy
+const istqb = (k: Kernel) => ({
+  attempts: k.db.all('SELECT id, status, score, submitted_at, data FROM istqb_attempts ORDER BY id'),
+  questions: k.db.all('SELECT id, version, data FROM istqb_questions ORDER BY id, version'),
+  events: k.db.all(
+    'SELECT qid, qversion, status, note, created_at FROM istqb_question_events ORDER BY created_at, note',
+  ),
+  reports: k.db.all('SELECT kind, subject, version, data FROM istqb_reports ORDER BY kind, subject, version'),
+  checks: k.db.all(
+    `SELECT r.kind, r.subject, r.version, c.attempt_id, c.item_index, c.chosen FROM istqb_check_answers c
+     JOIN istqb_reports r ON r.id = c.report_id ORDER BY c.created_at, c.chosen`,
+  ),
+  terms: k.db.all(
+    'SELECT slug, direction, chosen, correct, created_at FROM istqb_term_answers ORDER BY created_at, slug',
+  ),
+  tutor: k.db.all('SELECT thread, role, text, created_at FROM istqb_tutor_messages ORDER BY created_at, thread, role'),
+})
+
+// Học ISTQB như người học: bài thi đã nộp, báo cáo, luyện thuật ngữ, hỏi gia sư, câu tự thêm
+async function studyIstqb(k: Kernel, label: string) {
+  const svc = new IstqbService(k)
+  const exam = svc.start({ mode: 'standard', nonNative: false })
+  exam.questions.slice(0, 5).forEach((q, i) =>
+    svc.answer({
+      attemptId: exam.attemptId,
+      index: i,
+      given: q.options.slice(0, q.select).map((o) => o.key),
+      marked: false,
+      timeSec: 30,
+      elapsedSec: 30 * (i + 1),
+    }),
+  )
+  svc.submit({ attemptId: exam.attemptId, elapsedSec: 300 })
+  const report = await svc.report({ kind: 'attempt', attemptIds: [exam.attemptId] })
+  const gloss = new GlossaryService(k)
+  const q = gloss.quiz({ count: 1 })[0]!
+  gloss.answer({ qid: q.qid, optionId: q.options[0]!.id })
+  const now = k.now().toISOString()
+  k.db.run(
+    "INSERT INTO istqb_questions (id, version, source, official, lo, data, created_at) VALUES (?, 1, 'manual', 0, 'FL-1.1.1', '{}', ?)",
+    [`${label}-q-${Math.random().toString(16).slice(2, 10)}`, now],
+  )
+  k.db.run(
+    "INSERT INTO istqb_question_events (qid, qversion, status, actor, note, created_at) VALUES ('B-001', 1, 'approved', 'user', ?, ?)",
+    [label, now],
+  )
+  k.db.run(
+    "INSERT INTO istqb_tutor_messages (thread, role, text, source, created_at) VALUES (?, 'user', ?, 'test', ?)",
+    [`${label}-thread`, `câu hỏi của ${label}`, now],
+  )
+  k.db.run(
+    "INSERT INTO istqb_check_answers (report_id, attempt_id, item_index, lo, chosen, correct, created_at) VALUES (?, ?, 0, 'FL-1.1.1', ?, 1, ?)",
+    [report.id, exam.attemptId, label, now],
+  )
+  return exam.attemptId
+}
+
+// Học ISTQB trên bản cũ: bảng ISTQB chưa đồng bộ nên không có gì vào outbox
+async function studyIstqbOnOldVersion(k: Kernel, label: string) {
+  k.sync.setState('suppress', '1')
+  try {
+    await studyIstqb(k, label)
+  } finally {
+    k.db.run("DELETE FROM sync_state WHERE key IN ('suppress', 'sync_tables')")
+  }
+}
+
+describe('sync – ISTQB progress', () => {
+  it('exams, reports, term drills, tutor chats and added questions follow the account to another PC', async () => {
+    const server = new FakeCloud()
+    const A = await device(server)
+    await studyIstqb(A.k, 'office')
+    await A.sync()
+    const B = await device(server)
+    await B.sync()
+    const mine = istqb(A.k)
+    expect(mine.attempts).toHaveLength(1)
+    expect(mine.checks).toHaveLength(1)
+    expect(istqb(B.k)).toEqual(mine)
+
+    // Học tiếp ở máy thứ hai rồi quay lại máy đầu
+    await tick()
+    await studyIstqb(B.k, 'home')
+    await B.sync()
+    await A.sync()
+    expect(istqb(A.k).attempts).toHaveLength(2)
+    expect(istqb(A.k)).toEqual(istqb(B.k))
+    expect(A.k.sync.status().pending).toBe(0)
+    expect(B.k.sync.status().pending).toBe(0)
+  })
+
+  it('an exam in progress follows the account, and a submitted exam can never be changed by the server', async () => {
+    const server = new FakeCloud()
+    const A = await device(server)
+    const svc = new IstqbService(A.k)
+    const exam = svc.start({ mode: 'standard', nonNative: false })
+    await A.sync()
+    const B = await device(server)
+    await B.sync()
+    expect(B.k.db.value('SELECT status FROM istqb_attempts WHERE id = ?', [exam.attemptId])).toBe('in_progress')
+
+    svc.submit({ attemptId: exam.attemptId, elapsedSec: 60 })
+    await A.sync()
+    await B.sync()
+    const submitted = istqb(A.k).attempts
+    expect(istqb(B.k).attempts).toEqual(submitted)
+    expect((submitted[0] as { status: string }).status).toBe('submitted')
+
+    // Bản "mới hơn" trên server muốn mở lại rồi xoá bài đã nộp: máy giữ nguyên, đồng bộ không lỗi
+    const uid = server.userId(EMAIL)
+    const row = server.userRows(uid).find((r) => r.tbl === 'istqb_attempts')!
+    server.serverWrite(uid, {
+      tbl: 'istqb_attempts',
+      row_key: row.row_key,
+      data: { ...(row.data as Record<string, unknown>), status: 'in_progress', score: 0 },
+      client_updated_at: new Date(Date.now() + 60_000).toISOString(),
+    })
+    await B.sync()
+    expect(istqb(B.k).attempts).toEqual(submitted)
+    server.serverWrite(uid, {
+      tbl: 'istqb_attempts',
+      row_key: row.row_key,
+      data: {},
+      deleted: true,
+      client_updated_at: new Date(Date.now() + 120_000).toISOString(),
+    })
+    await B.sync()
+    await A.sync()
+    expect(istqb(B.k).attempts).toEqual(submitted)
+    expect(istqb(A.k).attempts).toEqual(submitted)
+    expect(() => B.k.db.run('UPDATE istqb_attempts SET score = 0 WHERE id = ?', [exam.attemptId])).toThrow(/immutable/)
+  })
+
+  it("signing in on a PC with its own ISTQB history switches to the account's, keeps a backup and the guards", async () => {
+    const server = new FakeCloud()
+    const A = await device(server)
+    await studyIstqb(A.k, 'office')
+    await A.sync()
+    // Máy nhà học ISTQB khi chưa có tài khoản rồi mới đăng nhập
+    const B = await device(server, { beforeSignIn: (k) => studyIstqb(k, 'guest') })
+    expect(istqb(B.k).tutor).toHaveLength(1)
+    const events = joinEvents(B.k)
+    await B.sync()
+
+    expect(events.find((e) => e.what === 'join')).toMatchObject({ mode: 'replaced' })
+    expect(istqb(B.k)).toEqual(istqb(A.k))
+    expect(server.userRows(server.userId(EMAIL)).some((r) => JSON.stringify(r.data).includes('guest'))).toBe(false)
+    // Trigger chỉ-thêm và khoá bài đã nộp vẫn còn sau khi thay dữ liệu
+    expect(() => B.k.db.run('DELETE FROM istqb_reports')).toThrow(/append-only/)
+    expect(() => B.k.db.run('DELETE FROM istqb_term_answers')).toThrow(/append-only/)
+    expect(() => B.k.db.run("UPDATE istqb_attempts SET score = 0 WHERE status = 'submitted'")).toThrow(/immutable/)
+  })
+
+  it('a PC that synced before ISTQB was synced uploads its history once and pulls what the other PC already has', async () => {
+    const server = new FakeCloud()
+    const A = await device(server)
+    const B = await device(server)
+    await A.sync()
+    await B.sync()
+    // Máy B còn bản cũ: học ISTQB mà không đẩy, và kéo qua các dòng ISTQB của máy A mà bỏ qua chúng
+    await studyIstqbOnOldVersion(B.k, 'old-home')
+    await tick()
+    await studyIstqb(A.k, 'office')
+    await A.sync()
+    B.k.sync.setState('cursor', server.seq)
+
+    // Lên bản mới: B đưa lịch sử ISTQB lên và nhận phần của A
+    await B.sync()
+    expect(istqb(B.k).attempts).toHaveLength(2)
+    expect(
+      istqb(B.k)
+        .tutor.map((t) => (t as { thread: string }).thread)
+        .sort(),
+    ).toEqual(['office-thread', 'old-home-thread'])
+    await A.sync()
+    expect(istqb(A.k)).toEqual(istqb(B.k))
+    // Chỉ bù một lần
+    const pushes = server.pushes.length
+    await B.sync()
+    expect(server.pushes.length).toBe(pushes)
+    expect(JSON.parse(B.k.sync.getState('sync_tables') ?? '[]')).toEqual(
+      expect.arrayContaining(['istqb_attempts', 'istqb_tutor_messages']),
+    )
+  })
+
+  it('large rows are pushed in batches that stay under the size limit', async () => {
+    const server = new FakeCloud()
+    const A = await device(server)
+    await A.sync()
+    const big = 'x'.repeat(Math.floor(PUSH_MAX_CHARS / 3))
+    for (let i = 0; i < 7; i++)
+      A.k.db.run(
+        "INSERT INTO istqb_tutor_messages (thread, role, text, source, created_at) VALUES ('t', 'user', ?, 'test', ?)",
+        [`${i}${big}`, new Date().toISOString()],
+      )
+    const before = server.pushes.length
+    await A.sync()
+    const batches = server.pushes.slice(before)
+    expect(batches.length).toBeGreaterThanOrEqual(3)
+    for (const b of batches) expect(JSON.stringify(b.rows).length).toBeLessThan(PUSH_MAX_CHARS + 1000)
+    expect(batches.flatMap((b) => b.rows).filter((r) => r.tbl === 'istqb_tutor_messages')).toHaveLength(7)
+    const B = await device(server)
+    await B.sync()
+    expect(B.k.db.value('SELECT COUNT(*) FROM istqb_tutor_messages')).toBe(7)
+  })
+  it('imported and official sample questions stay on the PC that imported them; their exams sync without the text', async () => {
+    const server = new FakeCloud()
+    const A = await device(server)
+    const now = new Date().toISOString()
+    // Câu nhập từ ảnh của người học (riêng) và một câu tự soạn thường
+    A.k.db.run(
+      "INSERT INTO istqb_questions (id, version, source, official, lo, data, created_at) VALUES ('img-1234abcd', 1, 'image-import', 0, 'FL-1.1.1', '{\"private\":true}', ?)",
+      [now],
+    )
+    A.k.db.run(
+      "INSERT INTO istqb_question_events (qid, qversion, status, actor, note, created_at) VALUES ('img-1234abcd', 1, 'approved', 'user', 'mine', ?)",
+      [now],
+    )
+    const svc = new IstqbService(A.k)
+    const exam = svc.start({ mode: 'standard', nonNative: false })
+    // Câu đầu của bài là câu nhập riêng
+    A.k.db.run(
+      "UPDATE istqb_attempts SET data = json_set(data, '$.items[0].source', 'image-import', '$.items[0].stem', 'Secret stem') WHERE id = ?",
+      [exam.attemptId],
+    )
+    svc.submit({ attemptId: exam.attemptId, elapsedSec: 60 })
+    const full = A.k.db.value<string>('SELECT data FROM istqb_attempts WHERE id = ?', [exam.attemptId])!
+    await A.sync()
+
+    const rows = server.userRows(server.userId(EMAIL))
+    expect(rows.some((r) => r.tbl === 'istqb_questions')).toBe(false)
+    expect(rows.some((r) => r.tbl === 'istqb_question_events')).toBe(false)
+    expect(JSON.stringify(rows)).not.toContain('Secret stem')
+
+    const B = await device(server)
+    await B.sync()
+    const synced = JSON.parse(B.k.db.value<string>('SELECT data FROM istqb_attempts WHERE id = ?', [exam.attemptId])!)
+    const original = JSON.parse(full)
+    expect(synced.items[0]).toMatchObject({ stem: ISTQB_HIDDEN_TEXT, hidden: true, given: original.items[0].given })
+    expect(synced.items[1]).toEqual(original.items[1])
+    expect(B.k.db.value('SELECT score FROM istqb_attempts')).toBe(
+      A.k.db.value('SELECT score FROM istqb_attempts WHERE id = ?', [exam.attemptId]),
+    )
+
+    // Máy đã nhập vẫn giữ đầy đủ, kể cả khi đồng bộ lại hay đăng nhập lại (thay bằng dữ liệu tài khoản)
+    await A.sync()
+    expect(A.k.db.value('SELECT data FROM istqb_attempts WHERE id = ?', [exam.attemptId])).toBe(full)
+    A.k.db.run('DELETE FROM sync_state WHERE key = ?', ['active'])
+    await A.sync()
+    expect(A.k.db.value('SELECT data FROM istqb_attempts WHERE id = ?', [exam.attemptId])).toBe(full)
+    expect(A.k.db.value("SELECT COUNT(*) FROM istqb_questions WHERE id = 'img-1234abcd'")).toBe(1)
+    expect(A.k.db.value("SELECT COUNT(*) FROM istqb_question_events WHERE qid = 'img-1234abcd'")).toBe(1)
   })
 })

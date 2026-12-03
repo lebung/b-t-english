@@ -19,6 +19,8 @@ const EPOCH = '1970-01-01T00:00:00.000Z'
 const REKEY_MARKER = 'sync-rekey.flag'
 // Các bảng nuôi daily_stats, sau khi pull phải tính lại cho từng ngày bị đụng
 const DATED_TABLES = new Set(['activity_log', 'xp_events'])
+// Giới hạn kích thước JSON mỗi lô đẩy (bài thi ISTQB mang cả đề nên có thể lớn)
+export const PUSH_MAX_CHARS = 1_000_000
 
 export interface SyncRowOut {
   tbl: string
@@ -314,6 +316,7 @@ export class SyncEngine {
       this.setState('user_id', uid)
       this.setState('cursor', 0)
       this.setState('active', '1')
+      this.setState('sync_tables', JSON.stringify(this.specs().map((s) => s.tbl)))
       this.delState('device_registered')
     })
   }
@@ -428,6 +431,15 @@ export class SyncEngine {
     return data
   }
 
+  // Dữ liệu đẩy lên của một dòng; null nếu dòng chỉ lưu trên máy
+  private outData(spec: SyncTableSpec, pk: unknown, row: Row): Record<string, unknown> | null {
+    const data = this.enrich(spec, row)
+    if (!spec.local) return data
+    const local = this.db.value(`SELECT 1 FROM ${spec.tbl} r WHERE r.${spec.pk} = ? AND (${spec.local})`, [toParam(pk)])
+    if (!local) return data
+    return spec.redact ? spec.redact(data) : null
+  }
+
   // Dựng các dòng cần đẩy từ outbox (trạng thái hiện tại của dòng, hoặc đánh dấu xoá)
   buildPushRows(since = 0): { rows: SyncRowOut[]; maxId: number } {
     const maxId = Number(this.db.value('SELECT COALESCE(MAX(id), 0) FROM sync_outbox') ?? 0)
@@ -452,10 +464,12 @@ export class SyncEngine {
         const pk = spec.autoId ? Number(g.local_id) : g.local_id
         const row = this.db.get<Row>(`SELECT * FROM ${spec.tbl} WHERE ${spec.pk} = ?`, [pk])
         const rowKey = this.mapKeyOf(spec.tbl, g.local_id) ?? `${this.deviceId()}:${g.local_id}`
+        const data = row ? this.outData(spec, pk, row) : {}
+        if (data === null) continue
         add({
           tbl: spec.tbl,
           row_key: rowKey,
-          data: row ? this.enrich(spec, row) : {},
+          data,
           deleted: !row,
           client_updated_at: ts,
         })
@@ -466,10 +480,12 @@ export class SyncEngine {
       const row =
         pk === undefined ? undefined : this.db.get<Row>(`SELECT * FROM ${spec.tbl} WHERE ${spec.pk} = ?`, [toParam(pk)])
       const wordKeyed = spec.tbl === 'vocabulary' || spec.tbl === 'review_schedules'
+      const data = row ? this.outData(spec, pk, row) : wordKeyed ? { word_key: g.nat_key } : {}
+      if (data === null) continue
       add({
         tbl: spec.tbl,
         row_key: g.nat_key,
-        data: row ? this.enrich(spec, row) : wordKeyed ? { word_key: g.nat_key } : {},
+        data,
         deleted: !row,
         client_updated_at: ts,
       })
@@ -493,20 +509,34 @@ export class SyncEngine {
       return 0
     }
     const device = this.deviceId()
-    for (let i = 0; i < rows.length; i += PUSH_BATCH) {
-      await this.cloud.rpc<number>('sync_push', { rows: rows.slice(i, i + PUSH_BATCH), device })
+    let batch: SyncRowOut[] = []
+    let size = 0
+    for (const r of rows) {
+      const n = JSON.stringify(r).length
+      if (batch.length && (batch.length >= PUSH_BATCH || size + n > PUSH_MAX_CHARS)) {
+        await this.cloud.rpc<number>('sync_push', { rows: batch, device })
+        batch = []
+        size = 0
+      }
+      batch.push(r)
+      size += n
     }
+    if (batch.length) await this.cloud.rpc<number>('sync_push', { rows: batch, device })
     this.db.run('DELETE FROM sync_outbox WHERE id <= ?', [maxId])
     return rows.length
   }
 
   // Tải mọi dòng có seq > cursor; chỉ dừng ở trang rỗng vì server có thể trả ít hơn limit
-  private async download(): Promise<{ rows: SyncRowIn[]; cursor: number }> {
-    let cursor = Number(this.getState('cursor') ?? 0)
+  private async download(
+    from = Number(this.getState('cursor') ?? 0),
+    tables?: string[],
+  ): Promise<{ rows: SyncRowIn[]; cursor: number }> {
+    let cursor = from
     const rows: SyncRowIn[] = []
+    const only = tables ? `&tbl=in.(${tables.join(',')})` : ''
     for (;;) {
       const page = await this.cloud.json<SyncRowIn[]>(
-        `/rest/v1/sync_rows?select=*&seq=gt.${cursor}&order=seq&limit=${PULL_PAGE}`,
+        `/rest/v1/sync_rows?select=*&seq=gt.${cursor}${only}&order=seq&limit=${PULL_PAGE}`,
       )
       if (!Array.isArray(page) || !page.length) break
       const next = Math.max(cursor, ...page.map((r) => Number(r.seq) || 0))
@@ -515,6 +545,39 @@ export class SyncEngine {
       cursor = next
     }
     return { rows, cursor }
+  }
+
+  // Bảng mới đồng bộ từ bản này: xếp hàng dữ liệu máy và kéo bù từ đầu (cursor cũ đã vượt qua chúng)
+  private async catchUpNewTables(): Promise<number> {
+    let known: string[]
+    try {
+      known = JSON.parse(this.getState('sync_tables') ?? 'null') as string[]
+    } catch {
+      known = []
+    }
+    // Máy đồng bộ bằng bản cũ: coi như đã biết mọi bảng không có `since`
+    if (!Array.isArray(known))
+      known = this.specs()
+        .filter((s) => !s.since)
+        .map((s) => s.tbl)
+    const fresh = this.specs().filter((s) => !known.includes(s.tbl))
+    if (!fresh.length) return 0
+    this.db.transaction(() => {
+      for (const s of fresh)
+        this.db.run(
+          `INSERT INTO sync_outbox(tbl, local_id, nat_key, changed_at)
+           SELECT ?, r.${s.pk}, ${keySql(s, 'r') ?? 'NULL'}, ${this.snapshotTs(s)} FROM ${s.tbl} r`,
+          [s.tbl],
+        )
+    })
+    const { rows } = await this.download(
+      0,
+      fresh.map((s) => s.tbl),
+    )
+    const applied = rows.length ? this.apply(rows, Number(this.getState('cursor') ?? 0)) : 0
+    this.setState('sync_tables', JSON.stringify([...known, ...fresh.map((s) => s.tbl)]))
+    this.deps.log.info(`sync: caught up ${fresh.map((s) => s.tbl).join(', ')} (pulled ${rows.length})`)
+    return applied
   }
 
   // Kéo các dòng mới rồi áp dụng
@@ -608,6 +671,23 @@ export class SyncEngine {
     return this.latestByTable(fresh, true)
   }
 
+  // Trigger chặn sửa/xoá (RAISE) trên các bảng đồng bộ; trigger khác như FTS vẫn chạy bình thường
+  private guardTriggers(): { name: string; sql: string }[] {
+    const tables = new Set(this.specs().map((s) => s.tbl))
+    return this.db
+      .all<{ name: string; sql: string; tbl_name: string }>(
+        "SELECT name, sql, tbl_name FROM sqlite_master WHERE type = 'trigger' AND sql IS NOT NULL",
+      )
+      .filter((t) => tables.has(t.tbl_name) && !t.name.startsWith('sync_') && /RAISE\s*\(/i.test(t.sql))
+  }
+
+  // Dòng đã khoá (chỉ thêm, hoặc bài thi đã nộp) thì không sửa hay xoá theo server
+  private isFrozen(spec: SyncTableSpec, pk: unknown): boolean {
+    if (!spec.frozen || pk === null || pk === undefined) return false
+    const cond = spec.frozen.replace(/\$\./g, 'r.')
+    return !!this.db.value(`SELECT 1 FROM ${spec.tbl} r WHERE r.${spec.pk} = ? AND (${cond})`, [toParam(pk)])
+  }
+
   // Thay toàn bộ dữ liệu học đồng bộ của máy bằng dữ liệu tài khoản, trong một transaction
   private replaceWithAccount(rows: SyncRowIn[], cursor: number): number {
     const byTable = this.latestByTable(rows, true)
@@ -615,17 +695,28 @@ export class SyncEngine {
     let result = { applied: 0, skipped: 0 }
     const kept = this.keptAfterSignIn(rows)
     this.db.transaction(() => {
+      // Thay dữ liệu như khôi phục bản sao lưu: gỡ tạm trigger chỉ-thêm để xoá được, xong cài lại nguyên văn
+      const guards = this.guardTriggers()
+      for (const g of guards) this.db.exec(`DROP TRIGGER IF EXISTS ${g.name}`)
       this.setState('suppress', '1')
       try {
         this.db.run('DELETE FROM sync_outbox')
         this.db.run('DELETE FROM sync_map')
         // Hồ sơ giữ lại để placeholder của tài khoản không xoá tên và mục tiêu đang có
-        for (const s of [...this.specs()].reverse()) if (s.kind !== 'singleton') this.db.run(`DELETE FROM ${s.tbl}`)
+        // Dòng chỉ lưu trên máy (câu nhập riêng...) không có trên tài khoản nên được giữ lại
+        for (const s of [...this.specs()].reverse())
+          if (s.kind !== 'singleton')
+            this.db.run(
+              s.local
+                ? `DELETE FROM ${s.tbl} WHERE rowid NOT IN (SELECT r.rowid FROM ${s.tbl} r WHERE ${s.local})`
+                : `DELETE FROM ${s.tbl}`,
+            )
         for (const tbl of ['daily_stats', 'achievements', 'quests'])
           if (this.tableExists(tbl)) this.db.run(`DELETE FROM ${tbl}`)
         result = this.applyTables(byTable, dates, { accountWins: true, replace: true })
       } finally {
         this.delState('suppress')
+        for (const g of guards) this.db.exec(g.sql)
       }
       // Ghi lại phần học sau khi đăng nhập với trigger bật để lần đẩy kế tiếp đưa lên tài khoản
       const again = this.applyTables(kept, dates, { accountWins: false, replace: true })
@@ -736,8 +827,10 @@ export class SyncEngine {
     if (replace && spec.kind === 'singleton' && time(r.client_updated_at) <= 0) return false
     if (spec.kind !== 'device') {
       const key = spec.kind === 'singleton' ? 'singleton' : r.row_key
-      if (this.localWins(spec, key, null, r.client_updated_at, accountWins)) return false
       const pks = this.findPks(spec, key)
+      // Dòng đã khoá giữ nguyên, kể cả bản chờ đẩy của nó
+      if (pks.some((pk) => this.isFrozen(spec, pk))) return false
+      if (this.localWins(spec, key, null, r.client_updated_at, accountWins)) return false
       if (r.deleted) {
         for (const pk of pks) this.db.run(`DELETE FROM ${spec.tbl} WHERE ${spec.pk} = ?`, [toParam(pk)])
         return pks.length > 0
@@ -754,6 +847,7 @@ export class SyncEngine {
     if (local !== null && spec.autoId) local = Number(local)
     if (local === null && !spec.autoId && typeof data[spec.pk] === 'string') local = data[spec.pk]
     const exists = local !== null && this.rowExists(spec, local)
+    if (exists && this.isFrozen(spec, local)) return false
     if (exists && this.localWins(spec, null, local, r.client_updated_at, accountWins)) return false
     if (r.deleted) {
       if (!exists) return false
@@ -818,8 +912,10 @@ export class SyncEngine {
         )
         this.deps.onPulled?.('join', outcome)
       } else {
+        const caught = await this.catchUpNewTables()
         pushed = await this.push()
         ;({ pulled, applied } = await this.pull())
+        applied += caught
       }
       this.setState('last_sync_at', this.deps.now().toISOString())
       this.setState('last_pushed', pushed)
