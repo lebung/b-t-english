@@ -11,6 +11,11 @@
 - **Thẻ tra từ khi đọc sách/bài đọc:** thẻ hiện khi bấm vào một từ giờ là HTML hợp lệ bên trong đoạn văn (trước đây chèn khối `<div>` vào giữa `<p>`, React cảnh báo và bố cục có thể lệch khi trình duyệt tự sửa thẻ). Trình đọc màn hình nhận thẻ là hộp thoại mang tên từ đang tra.
 - **Kiểm thử tự động bớt chập chờn:** bài kiểm tra micro bị từ chối ở màn gia sư luôn bắt đầu cuộc trò chuyện mới trước khi bấm nút giọng nói; bài kiểm tra bước khóa AI ở màn chào chờ nút "Bỏ qua" hiện ra thay vì chỉ kiểm tra một lần.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.36.0.exe`    | 143 077 689 byte | `f00833de405147c66f13e34fd8aec2c7502458e0faa5002b14c75bbc6a0d6a28` |
+| `BT-English-Portable-1.36.0.exe` | 126 170 941 byte | `2f4c8ff36ffbfaa5b7f9915c3fc0720f2dd3f02db0d739f0c245fa89eb654a57` |
+
 ## [1.35.0] – 2026-12-03
 
 ### ISTQB: nhập câu từ ảnh có đáp án và giải thích, hỏi thêm và phản biện từng câu
