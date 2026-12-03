@@ -2,6 +2,14 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.38.0] – 2026-12-03
+
+### ISTQB: hội thoại phản biện không còn tự đóng
+
+- **Trả lời của AI khi phản biện luôn hiện ra:** khi AI đồng ý và đáp án đổi sang phiên bản mới, mục "Hỏi thêm hoặc phản biện đáp án" trước đây tự đóng và mất dòng kết quả. Giờ mục vẫn mở, hiện trả lời của AI cùng kết quả (đã đổi đáp án hay chỉ gắn cờ).
+- **Phản biện đáp án in trong nguồn không làm câu biến mất:** câu bị gắn cờ sau phản biện vẫn ở lại trong danh sách đang xem (ví dụ thẻ "Đã duyệt") để bạn đọc lập luận của AI; câu sẽ chuyển sang thẻ "Gắn cờ" ở lần tải lại sau.
+- **Kiểm thử tự động:** thêm bước E2E cho câu nhập không có đáp án – nhãn "Đáp án do AI giải", hỏi gia sư theo câu, phản biện được AI chấp nhận và tạo phiên bản 2.
+
 ## [1.36.0] – 2026-12-03
 
 ### Đọc sách: chuyển chương bằng phím và thẻ tra từ chuẩn hơn

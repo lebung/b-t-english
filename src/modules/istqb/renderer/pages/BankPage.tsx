@@ -186,9 +186,24 @@ function QuestionDiscussion({
 }
 
 // Thẻ một câu hỏi trong ngân hàng kèm các thao tác duyệt
-function QuestionCard({ q, onChange }: { q: BankQuestionView; onChange: (q: BankQuestionView) => void }) {
+function QuestionCard({
+  q,
+  onChange,
+  onReplace,
+}: {
+  q: BankQuestionView
+  onChange: (q: BankQuestionView) => void
+  onReplace: (q: BankQuestionView) => void
+}) {
   const [key, setKey] = useState<string[]>(q.answer)
   const [note, setNote] = useState('')
+  // Phiên bản mới (đổi đáp án, phản biện) thì chọn lại theo đáp án mới mà không dựng lại thẻ, để hội thoại còn mở
+  const [version, setVersion] = useState(q.version)
+  if (version !== q.version) {
+    setVersion(q.version)
+    setKey(q.answer)
+    setNote('')
+  }
   const [busy, setBusy] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
   // Chạy một thao tác rồi cập nhật thẻ
@@ -230,9 +245,9 @@ function QuestionCard({ q, onChange }: { q: BankQuestionView; onChange: (q: Bank
         {q.humanReviewed && q.status === 'approved' && <Badge tone="success">Bạn đã kiểm</Badge>}
         <Badge>{SOURCE_VI[q.source] ?? q.source}</Badge>
         {q.answerBy === 'ai' && (
-          <Badge tone="warning" data-testid="istqb-bank-ai-key">
-            Đáp án do AI giải
-          </Badge>
+          <span data-testid="istqb-bank-ai-key">
+            <Badge tone="warning">Đáp án do AI giải</Badge>
+          </span>
         )}
         {q.answerBy === 'learner' && <Badge>Đáp án bạn chọn</Badge>}
         <Badge>
@@ -311,7 +326,7 @@ function QuestionCard({ q, onChange }: { q: BankQuestionView; onChange: (q: Bank
           </div>
         </details>
       )}
-      {!q.keysHidden && <QuestionDiscussion q={q} selected={key} onQuestion={onChange} />}
+      {!q.keysHidden && <QuestionDiscussion q={q} selected={key} onQuestion={onReplace} />}
       {q.keysHidden ? (
         <p className="text-xs text-muted">Đáp án, giải thích và kết quả kiểm tra tạm ẩn cho tới khi bạn nộp bài thi.</p>
       ) : (
@@ -584,13 +599,15 @@ export default function IstqbBankPage() {
           <div className="space-y-3">
             {data.slice(0, limit).map((q) => (
               <QuestionCard
-                key={`${q.id}@${q.version}${q.keysHidden ? ':hidden' : ''}`}
+                key={`${q.id}${q.keysHidden ? ':hidden' : ''}`}
                 q={q}
                 onChange={(next) =>
                   setData((cur) =>
                     (cur ?? []).map((x) => (x.id === q.id ? next : x)).filter((x) => x.status === status),
                   )
                 }
+                // Phản biện có thể gắn cờ câu: giữ thẻ tại chỗ để người học đọc được trả lời của AI
+                onReplace={(next) => setData((cur) => (cur ?? []).map((x) => (x.id === q.id ? next : x)))}
               />
             ))}
             {data.length > limit && (

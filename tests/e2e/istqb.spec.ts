@@ -121,6 +121,28 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page.getByTestId('istqb-import-result')).toContainText('Đã thêm 1 câu')
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-bank.png' })
 
+  // Nguồn không có đáp án: AI giải (gắn nhãn); hỏi gia sư rồi phản biện ngay trên thẻ câu
+  await page.getByRole('tab', { name: 'Đã duyệt' }).click()
+  const bankCard = page.locator('[data-testid^="istqb-bank-img-"]').first()
+  await expect(bankCard.getByTestId('istqb-bank-ai-key')).toHaveText('Đáp án do AI giải')
+  await bankCard.getByTestId('istqb-bank-discuss').click()
+  await bankCard.getByTestId('istqb-bank-discuss-input').fill('Vì sao đáp án này đúng?')
+  await bankCard.getByTestId('istqb-bank-ask').click()
+  await expect(bankCard.getByTestId('istqb-tutor-answer')).toHaveCount(1)
+  await expect(bankCard.getByTestId('istqb-bank-dispute')).toBeDisabled()
+  await bankCard.getByTestId('istqb-option-b').click()
+  await bankCard
+    .getByTestId('istqb-bank-discuss-input')
+    .fill('Theo syllabus mục 1.1.1, đánh giá sản phẩm công việc mới là mục tiêu.')
+  await expect(bankCard.getByTestId('istqb-bank-dispute')).toHaveText('Phản biện: đáp án đúng là b')
+  await bankCard.getByTestId('istqb-bank-dispute').click()
+  await expect(bankCard.getByTestId('istqb-bank-dispute-outcome')).toContainText('AI đồng ý với bạn')
+  await expect(bankCard.getByTestId('istqb-bank-dispute-outcome')).toContainText('Đáp án đã đổi thành b')
+  await expect(bankCard.getByTestId('istqb-tutor-answer')).toHaveCount(2)
+  await expect(bankCard).toContainText('Đáp án bạn chọn')
+  await expect(bankCard).toContainText('v2')
+  await bankCard.screenshot({ path: 'test-results/e2e-artifacts/istqb-bank-dispute.png' })
+
   // Thuật ngữ: tìm, mở ghi chú tiếng Việt, luyện thuật ngữ
   await page.evaluate(() => (window.location.hash = '#/istqb/glossary'))
   await expect(page.getByTestId('page-istqb-glossary')).toBeVisible()
