@@ -3,6 +3,8 @@
 Chế độ **ISTQB** của B&T English dựa trên bộ tài liệu chính thức của ISTQB® cho chứng chỉ Certified Tester Foundation
 Level (CTFL) v4.0. Trang nguồn: https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/
 
+Đối chiếu từng yêu cầu của chế độ ISTQB với tính năng và bài kiểm thử: [CHECKLIST.md](CHECKLIST.md).
+
 ## Bản quyền: PDF chỉ lưu trên máy, không đưa lên GitHub
 
 Mọi tài liệu thuộc bản quyền của International Software Testing Qualifications Board (ISTQB®). Điều khoản trong từng
@@ -35,6 +37,28 @@ PDF chỉ cho phép **trích đoạn, dùng phi thương mại, có ghi nguồn*
 | Testing Body of Knowledge (TBoK)           | trực tuyến        | https://tbok.istqb.org/                             | **Không có file** | Điều hướng kiến thức: nút "Tra TBoK" ở bài học và thuật ngữ mở trang tìm kiếm     | –                       |
 
 Mã băm đầy đủ nằm trong `scripts/istqb/fetch-docs.cjs`.
+
+### Nguồn tải từng tài liệu
+
+Mỗi file tải từ trang chính thức của ISTQB theo mã tải (download id). `fetch-docs.cjs` dùng đúng các địa chỉ này:
+
+| File                                                | Địa chỉ tải chính thức                                     |
+| --------------------------------------------------- | ---------------------------------------------------------- |
+| `ISTQB_CTFL_Syllabus_v4.0.1.pdf`                    | https://istqb.org/?sdm_process_download=1&download_id=3345 |
+| `ISTQB_Exam-Structures-and-Rules_v1.2.pdf`          | https://istqb.org/?sdm_process_download=1&download_id=3829 |
+| `ISTQB_Exam-Structures-and-Rules-Tables_v1.21.pdf`  | https://istqb.org/?sdm_process_download=1&download_id=3832 |
+| `ISTQB_CTFL_v4.0_Sample-Exam-A-Questions_v1.7.pdf`  | https://istqb.org/?sdm_process_download=1&download_id=3352 |
+| `ISTQB_CTFL_v4.0_Sample-Exam-A-Answers_v1.7.pdf`    | https://istqb.org/?sdm_process_download=1&download_id=3357 |
+| `ISTQB_CTFL_v4.0_Sample-Exam-B-Questions_v1.7.pdf`  | https://istqb.org/?sdm_process_download=1&download_id=3359 |
+| `ISTQB_CTFL_v4.0_Sample-Exam-B-Answers_v1.7.pdf`    | https://istqb.org/?sdm_process_download=1&download_id=3365 |
+| `ISTQB_CTFL_v4.0_Sample-Exam-C-Questions_v1.6.pdf`  | https://istqb.org/?sdm_process_download=1&download_id=3369 |
+| `ISTQB_CTFL_v4.0_Sample-Exam-C-Answers_v1.6.pdf`    | https://istqb.org/?sdm_process_download=1&download_id=3372 |
+| `ISTQB_CTFL_v4.0_Sample-Exam-D-Questions_v1.5.pdf`  | https://istqb.org/?sdm_process_download=1&download_id=3376 |
+| `ISTQB_CTFL_v4.0_Sample-Exam-D-Answers_v1.5.pdf`    | https://istqb.org/?sdm_process_download=1&download_id=3380 |
+| `ISTQB_CTFL_v4.0_Release-Notes.pdf`                 | https://istqb.org/?sdm_process_download=1&download_id=3336 |
+| `ISTQB_CTFL_v4.0_Accreditation-Guidelines_v0.3.pdf` | https://istqb.org/?sdm_process_download=1&download_id=3340 |
+| ISTQB Glossary                                      | https://glossary.istqb.org/ (API công khai, CC BY 4.0)     |
+| Testing Body of Knowledge                           | https://tbok.istqb.org/ (chỉ có trang web)                 |
 
 **Glossary:** ISTQB không phát hành file tải về, nhưng nội dung glossary.istqb.org được cấp phép CC BY 4.0. Ngày
 2026-12-02 app lấy 97 từ khóa của syllabus CTFL v4.0.1 (Glossary v4.8.2) qua API công khai của trang và lưu nguyên văn

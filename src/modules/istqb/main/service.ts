@@ -10,9 +10,12 @@ import {
   MASTERY_BANDS,
   SCORING_VERSION,
   CONFIDENCE_VI,
+  READINESS_VI,
   assembleAdaptive,
   assembleStandard,
+  bandOf,
   behaviourOf,
+  behaviourAcross,
   breakdown,
   bySection,
   comparability,
@@ -35,6 +38,15 @@ import {
   type BankEntry,
   type Confidence,
 } from '../shared/analysis'
+import {
+  comparisonVerdict,
+  loShifts,
+  scoreTrendOf,
+  type AssessEvidence,
+  type ComparisonEvidence,
+  type LoChangeEvidence,
+  type WeakLoEvidence,
+} from '../shared/report'
 import type {
   AttemptItem,
   AttemptRecord,
@@ -44,8 +56,10 @@ import type {
   Misconception,
   Question,
   QualityReview,
+  QuestionExplanation,
   QuestionStatus,
 } from '../shared/types'
+import { DIFFICULTY_VI, QUALITY_STAGE_VI } from '../shared/types'
 import type {
   AssessmentReport,
   AttemptResultView,
@@ -54,6 +68,7 @@ import type {
   DashboardFilter,
   DashboardView,
   DiagnosticPrep,
+  CheckAnswerResult,
   ExplanationReport,
   HistoryFilter,
   LessonListItem,
@@ -70,6 +85,7 @@ import { BUNDLED, CHAPTER_TITLE, LESSON_ORIGIN, LESSONS, LO_BY_ID, SYLLABUS } fr
 import { GLOSSARY, terminologyAccuracy } from './glossary'
 import {
   QUALITY_STAGES,
+  istqbAnnotatePrompt,
   istqbAssessPrompt,
   istqbExplainPrompt,
   istqbExtractPrompt,
@@ -78,6 +94,7 @@ import {
   mockAssessment,
   type AssessInput,
 } from './prompts'
+import type { ReviewedQuestion } from './tutor'
 
 export const ISTQB_MODULE = 'istqb'
 const SYL_VERSION = SYLLABUS.source.version
@@ -127,6 +144,15 @@ interface ReportRow {
 }
 
 const qkey = (id: string, version: number) => `${id}@${version}`
+/** A question version with what its event log adds (latest note, whether the learner confirmed it). */
+type Versioned = Question & { note: string; humanReviewed: boolean }
+/** The stored part of a version (the event-derived fields are never written into a new version's data). */
+const stripLocal = (q: Versioned): Question => {
+  const { note: _note, humanReviewed: _human, ...rest } = q
+  return rest
+}
+/** The learner's local calendar day (YYYY-MM-DD) of an ISO timestamp, for date filters. */
+const localDay = (iso: string | null) => (iso ? localDateKey(new Date(iso)) : '')
 const parse = <T>(s: string | null | undefined, fallback: T): T => {
   try {
     return s ? (JSON.parse(s) as T) : fallback
@@ -137,6 +163,15 @@ const parse = <T>(s: string | null | undefined, fallback: T): T => {
 const loInfo = (lo: string) => {
   const l = LO_BY_ID.get(lo)
   return { id: lo, k: l?.k ?? 2, text: l?.text ?? '' }
+}
+/** A placeholder LO for an LO id the syllabus does not have: same section, else same chapter, else the first. */
+const nearestLo = (id: string) => {
+  const [chapter, section] = id.replace(/^FL-/, '').split('.')
+  return (
+    SYLLABUS.los.find((l) => l.id.startsWith(`FL-${chapter}.${section}.`)) ??
+    SYLLABUS.los.find((l) => l.id.startsWith(`FL-${chapter}.`)) ??
+    SYLLABUS.los[0]!
+  ).id
 }
 export const minutesFor = (ks: KLevel[], nonNative: boolean) => {
   const per = SYLLABUS.exam.minutesPerK
@@ -163,7 +198,7 @@ export class IstqbService {
   }
 
   /** Every version of every question, with its latest status and review applied. */
-  private allVersions(): (Question & { note: string })[] {
+  private allVersions(): Versioned[] {
     const events = this.events()
     const local = this.k.db
       .all<QuestionRow>('SELECT id, version, data FROM istqb_questions ORDER BY created_at, id, version')
@@ -178,13 +213,15 @@ export class IstqbService {
         status: last ? last.status : q.status,
         review: lastReview ? parse<QualityReview | null>(lastReview.review, null) : q.review,
         note: last?.note ?? '',
+        // The learner approved (confirmed) this very version at least once: an append-only 'user' event.
+        humanReviewed: ev.some((e) => e.actor === 'user' && e.status === 'approved'),
       }
     })
   }
 
   /** The latest version of each question. */
-  private questions(): (Question & { note: string })[] {
-    const latest = new Map<string, Question & { note: string }>()
+  private questions(): Versioned[] {
+    const latest = new Map<string, Versioned>()
     for (const q of this.allVersions()) {
       const cur = latest.get(q.id)
       if (!cur || q.version > cur.version) latest.set(q.id, q)
@@ -192,11 +229,22 @@ export class IstqbService {
     return [...latest.values()]
   }
 
+  /** Questions a new one may duplicate: a rejected question never blocks a re-import. */
+  private activeQuestions(): Versioned[] {
+    return this.questions().filter((q) => q.status !== 'rejected')
+  }
+
   private findVersion(id: string, version: number) {
     return this.allVersions().find((q) => q.id === id && q.version === version) ?? null
   }
 
-  private bankView(q: Question & { note: string }): BankQuestionView {
+  /** While an exam is in progress the bank never reveals keys, explanations or review details (they hold keys). */
+  private keysHidden(): boolean {
+    return !!this.inProgress()
+  }
+
+  private bankView(q: Versioned, hidden = this.keysHidden()): BankQuestionView {
+    const humanReviewed = q.humanReviewed || !!q.review?.humanReviewed
     return {
       id: q.id,
       version: q.version,
@@ -206,23 +254,29 @@ export class IstqbService {
       lo: q.lo,
       chapter: q.chapter,
       k: q.k,
+      select: q.select,
+      difficulty: q.review?.difficulty?.level ?? q.difficulty,
       status: q.status,
       stem: q.stem,
       options: q.options,
-      answer: q.answer,
+      answer: hidden ? [] : q.answer,
       syllabusRef: q.syllabusRef,
-      explanation: q.explanation,
-      review: q.review,
-      note: q.note,
+      explanation: hidden ? null : q.explanation,
+      review: hidden ? null : q.review,
+      note: hidden ? '' : q.note,
       createdAt: q.createdAt,
+      aiOnly: q.status === 'approved' && q.source !== 'bundled' && !humanReviewed,
+      humanReviewed,
+      keysHidden: hidden,
     }
   }
 
   bank(filter: { status?: QuestionStatus; source?: string } = {}): BankQuestionView[] {
+    const hidden = this.keysHidden()
     return this.questions()
       .filter((q) => (!filter.status || q.status === filter.status) && (!filter.source || q.source === filter.source))
       .sort((a, b) => a.lo.localeCompare(b.lo, 'en', { numeric: true }) || a.id.localeCompare(b.id))
-      .map((q) => this.bankView(q))
+      .map((q) => this.bankView(q, hidden))
   }
 
   private addEvent(
@@ -256,7 +310,8 @@ export class IstqbService {
 
   /**
    * The learner's decision on a question. Approving with a different key creates a NEW version (the old key stays
-   * in history and in every attempt that used it); a key is never replaced silently.
+   * in history and in every attempt that used it); a key is never replaced silently. Approving an AI-approved
+   * question is the learner's confirmation: a new 'user' event whose review copy says humanReviewed.
    */
   setStatus(input: {
     id: string
@@ -275,13 +330,14 @@ export class IstqbService {
       if (answer.length !== q.select || answer.some((a) => !q.options.some((o) => o.key === a)))
         throw new UserError('bad_key', `Cần chọn đúng ${q.select} phương án.`)
       const next: Question = {
-        ...q,
+        ...stripLocal(q),
         version: q.version + 1,
         answer,
+        // The old explanation (and its misconception tags) explained the old key; "Kiểm tra lại (AI)" writes a new one.
+        explanation: null,
         status: input.status,
         createdAt: this.k.now().toISOString(),
       }
-      delete (next as Partial<Question & { note: string }>).note
       this.insertQuestion(next)
       this.addEvent(
         next.id,
@@ -290,11 +346,15 @@ export class IstqbService {
         'user',
         note || `Đáp án do người học xác nhận: ${answer.join(', ')} (trước đó: ${q.answer.join(', ') || 'chưa có'}).`,
       )
-      return this.bankView({ ...next, note })
+      return this.bankView(this.findVersion(next.id, next.version)!)
     }
     if (input.status === 'approved' && !q.answer.length)
       throw new UserError('no_key', 'Câu này chưa có đáp án – hãy chọn đáp án trước khi duyệt.')
-    this.addEvent(q.id, q.version, input.status, 'user', note)
+    const review =
+      input.status === 'approved' && q.review
+        ? { ...q.review, approvedBy: 'human' as const, humanReviewed: true }
+        : null
+    this.addEvent(q.id, q.version, input.status, 'user', note, review)
     return this.bankView(this.findVersion(q.id, q.version)!)
   }
 
@@ -332,6 +392,18 @@ export class IstqbService {
       a.id,
     ])
     if (!res.changes) throw new UserError('submitted', 'Bài thi đã nộp, không thể thay đổi.')
+  }
+
+  /**
+   * While an exam is running, the keys and explanations of earlier attempts stay hidden: the same questions may be
+   * in the running exam, and "seen before" evidence would no longer be honest.
+   */
+  private guardReview() {
+    if (this.inProgress())
+      throw new UserError(
+        'exam_running',
+        'Đang có bài thi chưa nộp – đáp án và giải thích của các bài cũ tạm ẩn. Nộp hoặc hủy bài đó rồi xem lại.',
+      )
   }
 
   private inProgress(): AttemptRecord | null {
@@ -525,6 +597,10 @@ export class IstqbService {
       timeSec: 0,
       marked: false,
       answeredAtSec: null,
+      difficulty: q.difficulty,
+      syllabusRef: q.syllabusRef,
+      originLabel: q.originLabel,
+      explanation: q.explanation ?? null,
     }))
     const a: AttemptRecord = {
       id: crypto.randomUUID(),
@@ -701,8 +777,10 @@ export class IstqbService {
   result(attemptId: string): AttemptResultView {
     const a = this.attempt(attemptId)
     if (a.status !== 'submitted') throw new UserError('not_submitted', 'Bài thi chưa nộp.')
+    this.guardReview()
     const versions = new Map(this.allVersions().map((q) => [qkey(q.id, q.version), q]))
     const latest = new Map(this.questions().map((q) => [q.id, q]))
+    const explained = this.explainedItems(a)
     const items: ReviewItem[] = a.items.map((it, index) => {
       const q = versions.get(qkey(it.qid, it.qversion))
       const ok = isCorrect(it)
@@ -728,11 +806,13 @@ export class IstqbService {
         timeSec: it.timeSec,
         seenBefore: it.seenBefore,
         official: it.official,
-        originLabel: q?.originLabel ?? (it.official ? 'Câu hỏi chính thức ISTQB' : 'Câu luyện tập'),
-        syllabusRef: q?.syllabusRef ?? it.lo.slice(3),
-        explanation: q?.explanation ?? null,
+        originLabel: it.originLabel ?? q?.originLabel ?? (it.official ? 'Câu hỏi chính thức ISTQB' : 'Câu luyện tập'),
+        syllabusRef: it.syllabusRef ?? q?.syllabusRef ?? it.lo.slice(3),
+        explanation: it.explanation !== undefined ? it.explanation : (q?.explanation ?? null),
         misconception: tag,
         flagged: (latest.get(it.qid)?.status ?? 'approved') === 'flagged',
+        explainReportId: explained.byKey.get(qkey(it.qid, it.qversion)) ?? null,
+        check: explained.checks.get(index) ?? null,
       }
     })
     const { chapters, kLevels } = breakdown([a])
@@ -772,8 +852,8 @@ export class IstqbService {
         (a) =>
           (!filter.mode || a.mode === filter.mode) &&
           (filter.passed === undefined || a.passed === filter.passed) &&
-          (!filter.from || (a.submittedAt ?? '') >= filter.from) &&
-          (!filter.to || (a.submittedAt ?? '').slice(0, 10) <= filter.to) &&
+          (!filter.from || localDay(a.submittedAt) >= filter.from) &&
+          (!filter.to || localDay(a.submittedAt) <= filter.to) &&
           (!filter.chapter || a.items.some((i) => i.chapter === filter.chapter)),
       )
       .map(summarize)
@@ -811,17 +891,19 @@ export class IstqbService {
         }
       }),
       behaviour: as.map((a) => ({ id: a.id, behaviour: behaviourOf(a) })),
+      memory: as.map((a) => ({ id: a.id, ...memorySignal(a) })),
     }
   }
 
   dashboard(filter: DashboardFilter = {}): DashboardView {
     const all = this.submitted()
-    const done = all.filter(
+    const inRange = all.filter(
       (a) =>
         (!filter.mode || a.mode === filter.mode) &&
-        (!filter.from || (a.submittedAt ?? '') >= filter.from) &&
-        (!filter.to || (a.submittedAt ?? '').slice(0, 10) <= filter.to),
+        (!filter.from || localDay(a.submittedAt) >= filter.from) &&
+        (!filter.to || localDay(a.submittedAt) <= filter.to),
     )
+    const done = filter.last ? inRange.slice(-filter.last) : inRange
     const { chapters, kLevels } = breakdown(done)
     const los = masteryByLo(done, SYLLABUS.los)
     const sectionTitle = new Map(SYLLABUS.chapters.flatMap((c) => c.sections.map((s) => [s.id, s.title] as const)))
@@ -859,6 +941,7 @@ export class IstqbService {
       topics,
       kLevels,
       patterns: errorPatterns(done),
+      behaviour: behaviourAcross(done),
       trend: done.map(summarize),
       // Readiness always looks at the whole record: a filter must not be able to hide a bad exam.
       readiness: readinessOf(all, SYLLABUS.los, SYLLABUS.exam.passPercent),
@@ -910,6 +993,11 @@ export class IstqbService {
   }
 
   // ---------- reports (append-only, audited) ----------
+  /**
+   * Everything a report may say, computed here: scores, per-LO gaps with chapter, section, mistakes and misconception,
+   * the score trend, LO changes (validated or not by new questions), terminology accuracy and, for comparisons,
+   * chapter/K deltas, behaviour, memory signal and question-level LO shifts.
+   */
   private evidenceFor(
     kind: Exclude<ReportKind, 'explanation'>,
     attempts: AttemptRecord[],
@@ -918,9 +1006,10 @@ export class IstqbService {
     const scope = kind === 'gaps' || kind === 'readiness' ? all : attempts
     const mastery = masteryByLo(scope, SYLLABUS.los)
     const answered = mastery.reduce((s, m) => s + m.answered, 0)
+    const correct = mastery.reduce((s, m) => s + m.correct, 0)
     const sessions = new Set(scope.map((a) => a.id)).size
     const limitations: string[] = []
-    let readiness: AssessInput['evidence']['readiness'] = null
+    let readiness: AssessEvidence['readiness'] = null
     let readinessConfidence: Confidence | null = null
     const facts: string[] = []
     for (const a of attempts.length ? attempts : scope.slice(-3)) {
@@ -933,7 +1022,7 @@ export class IstqbService {
       for (const b of attempts.slice(1)) limitations.push(...comparability(attempts[0]!, b).limitations)
     if (kind === 'readiness' || kind === 'gaps') {
       const r = readinessOf(all, SYLLABUS.los, SYLLABUS.exam.passPercent)
-      readiness = { level: r.level, confidence: r.confidence, risks: r.risks }
+      readiness = { level: r.level, levelVi: READINESS_VI[r.level], confidence: r.confidence, risks: r.risks }
       readinessConfidence = r.confidence
       facts.push(...r.evidence)
     }
@@ -946,13 +1035,35 @@ export class IstqbService {
     let confidence = confidenceOf(answered, sessions)
     if (kind === 'readiness' && readinessConfidence) confidence = readinessConfidence
     if (kind === 'attempt' && confidence === 'high') confidence = 'moderate'
-    const weakLos = mastery
+
+    const sectionTitle = new Map(SYLLABUS.chapters.flatMap((c) => c.sections.map((s) => [s.id, s.title] as const)))
+    const weakLos: WeakLoEvidence[] = mastery
       .filter(
         (m) => m.answered > 0 && (m.band === 'critical' || m.band === 'weak' || m.band === 'basic' || m.recurringError),
       )
-      .sort((a, b) => a.pct - b.pct)
+      // recurring errors first, so the cap never drops a repeated mistake
+      .sort((a, b) => Number(b.recurringError) - Number(a.recurringError) || a.pct - b.pct)
       .slice(0, 12)
-      .map((m) => ({ lo: m.lo, answered: m.answered, correct: m.correct, band: m.band, recurring: m.recurringError }))
+      .map((m) => {
+        const section = LO_BY_ID.get(m.lo)?.section ?? ''
+        const top = (Object.entries(m.misconceptions) as [Misconception, number][]).sort((x, y) => y[1] - x[1])[0]
+        return {
+          lo: m.lo,
+          answered: m.answered,
+          correct: m.correct,
+          band: m.band,
+          recurring: m.recurringError,
+          chapter: m.chapter,
+          section,
+          sectionTitle: sectionTitle.get(section) ?? '',
+          k: m.k,
+          mistakes: m.answered - m.correct,
+          misconception: top?.[0] ?? null,
+          misconceptionCount: top?.[1] ?? 0,
+          unseenAnswered: m.unseenAnswered,
+          unseenCorrect: m.unseenCorrect,
+        }
+      })
     const validatedLos = mastery
       .filter((m) => !m.gated && (m.shownBand === 'strong' || m.shownBand === 'potential'))
       .map((m) => m.lo)
@@ -965,7 +1076,154 @@ export class IstqbService {
         strength: p.strength,
         los: p.los.slice(0, 6),
       }))
-    const mentioned = new Set([...weakLos.map((w) => w.lo), ...validatedLos, ...patterns.flatMap((p) => p.los)])
+
+    // score trend of the standard mock exams (for one attempt: up to that attempt)
+    const last = attempts[attempts.length - 1]
+    const trendScope =
+      kind === 'comparison'
+        ? attempts
+        : kind === 'attempt' && last
+          ? all.filter((a) => (a.submittedAt ?? '') <= (last.submittedAt ?? ''))
+          : all
+    const stats = historyStats(trendScope)
+    const trend: AssessEvidence['trend'] = {
+      direction: scoreTrendOf(stats),
+      standardAttempts: stats.standardAttempts,
+      firstPct: stats.firstPct,
+      latestPct: stats.latestPct,
+      avgPct: stats.avgPct,
+      bestPct: stats.bestPct,
+      improvementPerExam: stats.improvementPerExam,
+      confidence: stats.confidence,
+    }
+
+    // pooled mastery estimate; a high pooled rate is capped like the LO gates
+    const pooledPct = answered ? Math.round((correct / answered) * 100) : null
+    let band = pooledPct === null ? null : bandOf(pooledPct)
+    if ((band === 'strong' || band === 'potential') && (confidence !== 'high' || !validatedLos.length)) band = 'good'
+
+    // LO changes: earlier vs later period ("have previous weaknesses improved?")
+    let older: AttemptRecord[] = []
+    let newer: AttemptRecord[] = []
+    let changeBasis: string
+    if (kind === 'attempt' && last) {
+      older = all.filter((a) => a.id !== last.id && (a.submittedAt ?? '') < (last.submittedAt ?? ''))
+      newer = [last]
+      changeBasis = older.length ? `bài này với ${older.length} bài trước đó` : 'chưa có bài trước để so sánh'
+    } else if (kind === 'comparison') {
+      older = attempts.slice(0, 1)
+      newer = attempts.slice(-1)
+      changeBasis = 'bài đầu với bài cuối được chọn'
+    } else {
+      // the later half of the record (at most the latest 3) against everything before it
+      const n = Math.min(3, Math.floor(all.length / 2))
+      older = n ? all.slice(0, -n) : []
+      newer = n ? all.slice(-n) : []
+      changeBasis = n
+        ? `${n === 1 ? 'bài gần nhất' : `${n} bài gần nhất`} với ${older.length} bài trước đó`
+        : 'chưa có bài trước để so sánh'
+    }
+    const trendOrder = { regressed: 0, improved: 1, unchanged: 2 } as const
+    const changes: LoChangeEvidence[] = (older.length && newer.length ? loChanges(older, newer, SYLLABUS.los) : [])
+      .flatMap((c) =>
+        c.trend === 'improved' || c.trend === 'unchanged' || c.trend === 'regressed'
+          ? [
+              {
+                lo: c.lo,
+                before: c.before,
+                after: c.after,
+                trend: c.trend,
+                validated: c.validatedWithNewQuestions,
+                wasWeak: c.before.answered > 0 && c.before.correct / c.before.answered < 0.65,
+              },
+            ]
+          : [],
+      )
+      .sort((a, b) => trendOrder[a.trend] - trendOrder[b.trend])
+      .slice(0, 24)
+
+    const term = terminologyAccuracy(this.k)
+    const terminology: AssessEvidence['terminology'] = term.answered
+      ? {
+          answered: term.answered,
+          correct: term.correct,
+          pct: term.pct,
+          termsPractised: term.termsPractised,
+          confidence: term.confidence,
+          weakest: term.weakest.slice(0, 5).map((w) => w.name),
+        }
+      : null
+
+    let comparison: ComparisonEvidence | null = null
+    if (kind === 'comparison' && attempts.length >= 2 && last) {
+      const first = attempts[0]!
+      const sf = summarize(first)
+      const sl = summarize(last)
+      const pair = comparability(first, last)
+      const shifts = loShifts(first, last)
+      const delta = (a: number | null | undefined, b: number | null | undefined) =>
+        a === null || a === undefined || b === null || b === undefined ? null : b - a
+      const row = (key: string, a: number | null | undefined, b: number | null | undefined) => ({
+        key,
+        before: a ?? null,
+        after: b ?? null,
+        delta: delta(a, b),
+      })
+      comparison = {
+        comparable: pair.comparable,
+        verdict: comparisonVerdict(sl.pct - sf.pct, pair.comparable, memorySignal(last).possibleMemorisation),
+        scoreDeltaPct: sl.pct - sf.pct,
+        attempts: attempts.map((a) => {
+          const s = summarize(a)
+          const b = behaviourOf(a)
+          const mem = memorySignal(a)
+          return {
+            id: a.id,
+            mode: a.mode,
+            date: a.submittedAt,
+            score: s.score,
+            max: s.max,
+            pct: s.pct,
+            durationSec: s.durationSec,
+            avgTimeSec: b.avgTimeSec,
+            avgTimeCorrectSec: b.avgTimeCorrectSec,
+            avgTimeWrongSec: b.avgTimeWrongSec,
+            changed: b.changed,
+            changedCorrectToWrong: b.changedCorrectToWrong,
+            changedWrongToCorrect: b.changedWrongToCorrect,
+            skipped: b.skipped,
+            lateAnswered: b.pressure.lateAnswered,
+            lateCorrectPct: b.pressure.lateCorrectPct,
+            earlyCorrectPct: b.pressure.earlyCorrectPct,
+            fastWrong: b.fastWrong,
+            repeated: mem.repeated,
+            repeatPct: mem.repeatPct,
+            newPct: mem.newPct,
+            possibleMemorisation: mem.possibleMemorisation,
+          }
+        }),
+        chapters: [1, 2, 3, 4, 5, 6].map((c) => row(String(c), sf.chapters[String(c)], sl.chapters[String(c)])),
+        kLevels: ['K1', 'K2', 'K3'].map((k) => row(k, sf.kLevels[k], sl.kLevels[k])),
+        repeated: shifts.repeated.slice(0, 12),
+        newlyCorrect: shifts.newlyCorrect.slice(0, 12),
+        newlyWrong: shifts.newlyWrong.slice(0, 12),
+        unresolved: weakLos
+          .filter((w) => last.items.some((i) => i.lo === w.lo && !isSkipped(i) && !isCorrect(i)))
+          .map((w) => w.lo)
+          .slice(0, 12),
+        patterns: this.compare(attempts.map((a) => a.id)).patterns,
+      }
+    }
+
+    const mentioned = new Set([
+      ...weakLos.map((w) => w.lo),
+      ...validatedLos,
+      ...patterns.flatMap((p) => p.los),
+      ...changes.map((c) => c.lo),
+      ...(comparison
+        ? [...comparison.repeated, ...comparison.newlyCorrect, ...comparison.newlyWrong].map((x) => x.lo)
+        : []),
+    ])
     return {
       kind,
       evidence: {
@@ -973,11 +1231,25 @@ export class IstqbService {
         validatedLos,
         weakLos,
         patterns,
-        limitations: [...new Set(limitations)],
+        limitations: [...new Set(limitations)].slice(0, 8),
         readiness,
         facts,
+        trend,
+        mastery: {
+          answered,
+          correct,
+          pct: pooledPct,
+          band,
+          losTested: mastery.filter((m) => m.answered > 0).length,
+          losTotal: SYLLABUS.los.length,
+        },
+        loChanges: changes,
+        changeBasis,
+        terminology,
+        comparison,
       },
       los: Object.fromEntries([...mentioned].map((lo) => [lo, loInfo(lo).text])),
+      loSections: Object.fromEntries([...mentioned].map((lo) => [lo, LO_BY_ID.get(lo)?.section ?? ''])),
     }
   }
 
@@ -1069,6 +1341,7 @@ export class IstqbService {
   async explain(input: { attemptId: string; index: number }): Promise<ReportView> {
     const a = this.attempt(input.attemptId)
     if (a.status !== 'submitted') throw new UserError('not_submitted', 'Nộp bài trước khi xem giải thích.')
+    this.guardReview()
     const it = a.items[input.index]
     if (!it) throw new UserError('not_found', 'Không có câu này.')
     const q = this.findVersion(it.qid, it.qversion)
@@ -1098,6 +1371,64 @@ export class IstqbService {
     })
   }
 
+  /** A submitted question for the tutor (the key is only available once the attempt is submitted). */
+  reviewedQuestion(attemptId: string, index: number): ReviewedQuestion {
+    const a = this.attempt(attemptId)
+    if (a.status !== 'submitted') throw new UserError('not_submitted', 'Nộp bài trước khi hỏi gia sư về câu này.')
+    this.guardReview()
+    const it = a.items[index]
+    if (!it) throw new UserError('not_found', 'Không có câu này.')
+    const q = this.findVersion(it.qid, it.qversion)
+    return {
+      lo: it.lo,
+      stem: it.stem,
+      options: it.options,
+      correct: it.correct,
+      given: it.given,
+      syllabusRef: it.syllabusRef ?? q?.syllabusRef ?? it.lo.slice(3),
+      explanation: it.explanation !== undefined ? it.explanation : (q?.explanation ?? null),
+    }
+  }
+
+  /**
+   * Scores the learner's answer to the NEW verification question of an explanation report and stores it as
+   * append-only evidence (a correct answer on the original question is not proof of understanding on its own).
+   */
+  checkAnswer(input: { reportId: number; key: string }): CheckAnswerResult {
+    const row = this.k.db.get<ReportRow>('SELECT * FROM istqb_reports WHERE id = ?', [input.reportId])
+    if (!row || row.kind !== 'explanation') throw new UserError('not_found', 'Không tìm thấy câu kiểm chứng.')
+    this.guardReview()
+    const data = JSON.parse(row.data) as ExplanationReport
+    if (!data.check.options.some((o) => o.key === input.key))
+      throw new UserError('bad_option', 'Phương án không hợp lệ.')
+    const attemptId = (JSON.parse(row.attempt_ids) as string[])[0] ?? ''
+    const a = this.attempt(attemptId)
+    const index = a.items.findIndex((it) => qkey(it.qid, it.qversion) === row.subject)
+    const correct = data.check.answer.includes(input.key)
+    this.k.db.run(
+      `INSERT INTO istqb_check_answers(report_id, attempt_id, item_index, lo, chosen, correct, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [row.id, attemptId, index, a.items[index]?.lo ?? '', input.key, correct ? 1 : 0, this.k.now().toISOString()],
+    )
+    return { correct, answer: data.check.answer, explanationVi: data.check.explanationVi }
+  }
+
+  /** Latest explanation report and verification answer per question of an attempt (reused instead of a new AI call). */
+  private explainedItems(a: AttemptRecord) {
+    const reports = this.k.db.all<{ id: number; subject: string; attempt_ids: string }>(
+      `SELECT id, subject, attempt_ids FROM istqb_reports WHERE kind = 'explanation' ORDER BY id`,
+    )
+    const byKey = new Map<string, number>()
+    for (const r of reports) if ((JSON.parse(r.attempt_ids) as string[]).includes(a.id)) byKey.set(r.subject, r.id)
+    const checks = new Map<number, { chosen: string; correct: boolean }>()
+    for (const c of this.k.db.all<{ item_index: number; chosen: string; correct: number }>(
+      'SELECT item_index, chosen, correct FROM istqb_check_answers WHERE attempt_id = ? ORDER BY seq',
+      [a.id],
+    ))
+      checks.set(c.item_index, { chosen: c.chosen, correct: !!c.correct })
+    return { byKey, checks }
+  }
+
   reports(filter: { kind?: ReportKind } = {}): ReportListItem[] {
     return this.k.db
       .all<ReportRow>(
@@ -1123,6 +1454,7 @@ export class IstqbService {
   reportGet(id: number): ReportView {
     const r = this.k.db.get<ReportRow>('SELECT * FROM istqb_reports WHERE id = ?', [id])
     if (!r) throw new UserError('not_found', 'Không tìm thấy báo cáo này.')
+    if (r.kind === 'explanation') this.guardReview()
     return {
       id: r.id,
       kind: r.kind,
@@ -1144,8 +1476,15 @@ export class IstqbService {
   }
 
   // ---------- adding questions (AI) ----------
-  /** Runs the 10-stage review. The reviewer answers without the key; a disagreement flags the question. */
-  private async review(q: Question): Promise<{ review: QualityReview; status: QuestionStatus; note: string }> {
+  /**
+   * The quality review (§9). The reviewer answers without the key; a disagreement flags the question. The app adds
+   * its own named stages: answer check, duplicate detection against the active bank, and the difficulty estimate.
+   * An approval here is an AI-only approval (approvedBy 'ai'): it is labelled until the learner confirms it.
+   */
+  private async review(
+    q: Question,
+    pool: Question[],
+  ): Promise<{ review: QualityReview; status: QuestionStatus; note: string; difficulty: Question['difficulty'] }> {
     const res = await this.k.ai.run(istqbReviewPrompt, {
       stem: q.stem,
       options: q.options,
@@ -1154,6 +1493,11 @@ export class IstqbService {
       syllabusRef: q.syllabusRef,
     })
     const conflict = q.answer.length > 0 && !sameSet(res.data.independentAnswer, q.answer)
+    const dup = this.duplicateOf(
+      q.stem,
+      q.options,
+      pool.filter((p) => p.id !== q.id),
+    )
     const stages = [
       ...res.data.stages,
       {
@@ -1165,7 +1509,21 @@ export class IstqbService {
             ? `AI tự giải ra ${res.data.independentAnswer.join(', ')}, khác đáp án ${q.answer.join(', ')}.`
             : '',
       },
+      {
+        stage: 'duplicate_check',
+        ok: !dup,
+        note: dup
+          ? `Giống câu ${dup.id} đã có trong ngân hàng (độ giống ≥ 75%).`
+          : 'Không trùng câu nào đang dùng trong ngân hàng.',
+      },
+      {
+        stage: 'difficulty',
+        ok: true,
+        note: `${DIFFICULTY_VI[res.data.difficulty]}: ${res.data.difficultyReasonVi}`,
+      },
     ]
+    const failed = stages.filter((s) => !s.ok)
+    const status: QuestionStatus = conflict ? 'flagged' : failed.length ? 'needs_review' : 'approved'
     const review: QualityReview = {
       at: this.k.now().toISOString(),
       stages,
@@ -1174,28 +1532,99 @@ export class IstqbService {
       provider: res.provider,
       model: res.model,
       promptVersion: istqbReviewPrompt.version,
+      difficulty: { level: res.data.difficulty, reason: res.data.difficultyReasonVi },
+      approvedBy: status === 'approved' ? 'ai' : null,
+      humanReviewed: false,
     }
-    const failed = stages.filter((s) => !s.ok)
-    const status: QuestionStatus = conflict ? 'flagged' : failed.length ? 'needs_review' : 'approved'
     const note = conflict
       ? `Đáp án cần kiểm tra: AI tự giải ra ${res.data.independentAnswer.join(', ')}, khác đáp án ${q.answer.join(', ')}. Đáp án gốc được giữ nguyên.`
       : failed
-          .map((s) => `${s.stage}: ${s.note}`)
+          .map((s) => `${QUALITY_STAGE_VI[s.stage] ?? s.stage}: ${s.note}`)
           .join(' | ')
           .slice(0, 500)
-    return { review, status, note }
+    return { review, status, note, difficulty: res.data.difficulty }
   }
 
-  /** Re-runs the quality review of a question version (a new review event; nothing else changes). */
+  /** AI-written Vietnamese explanation and misconception tags for the wrong options of a question with a key. */
+  private async annotate(q: Question): Promise<QuestionExplanation> {
+    const res = await this.k.ai.run(istqbAnnotatePrompt, {
+      stem: q.stem,
+      options: q.options,
+      answer: q.answer,
+      lo: loInfo(q.lo),
+      syllabusRef: q.syllabusRef,
+    })
+    const wrong = new Set(q.options.filter((o) => !q.answer.includes(o.key)).map((o) => o.key))
+    return {
+      conceptVi: res.data.conceptVi,
+      explanationVi: res.data.explanationVi,
+      optionsVi: res.data.optionsVi,
+      misconceptions: Object.fromEntries(Object.entries(res.data.misconceptions).filter(([k]) => wrong.has(k))),
+      exampleVi: res.data.exampleVi,
+      writtenBy: `Giải thích do AI viết (${res.provider}/${res.model}), chưa có người kiểm`,
+    }
+  }
+
+  /**
+   * Re-runs the quality review of a question version (a new review event). When the version has a key but no
+   * explanation yet (e.g. a key the learner chose), the AI explanation comes as a NEW version with the same key.
+   */
   async reviewQuestion(input: { id: string; version: number }): Promise<BankQuestionView> {
+    if (this.keysHidden())
+      throw new UserError(
+        'exam_running',
+        'Đang có bài thi dở – đáp án tạm ẩn. Hãy nộp hoặc hủy bài đó trước khi kiểm tra lại câu hỏi.',
+      )
     const q = this.findVersion(input.id, input.version)
     if (!q) throw new UserError('not_found', 'Không tìm thấy câu hỏi này.')
-    const r = await this.review(q)
+    const r = await this.review(q, this.activeQuestions())
     // A review never approves a question the learner rejected, and never un-flags one by itself.
     const status: QuestionStatus =
       q.status === 'rejected' ? 'rejected' : q.status === 'flagged' && r.status === 'approved' ? 'flagged' : r.status
+    // A new AI review does not undo the learner's confirmation of the same key.
+    if (status === 'approved' && (q.humanReviewed || q.review?.humanReviewed))
+      r.review = { ...r.review, approvedBy: 'human', humanReviewed: true }
     this.addEvent(q.id, q.version, status, 'ai-review', r.note, r.review)
-    return this.bankView(this.findVersion(q.id, q.version)!)
+    const latest = Math.max(
+      ...this.allVersions()
+        .filter((x) => x.id === q.id)
+        .map((x) => x.version),
+    )
+    if (
+      q.source === 'bundled' ||
+      q.version !== latest ||
+      !q.answer.length ||
+      q.explanation ||
+      r.review.conflict ||
+      status === 'rejected'
+    )
+      return this.bankView(this.findVersion(q.id, q.version)!)
+    let explanation: QuestionExplanation
+    try {
+      explanation = await this.annotate(q)
+    } catch (err) {
+      this.k.log.warn(`istqb review: explanation not written (${String(err).slice(0, 200)})`)
+      return this.bankView(this.findVersion(q.id, q.version)!)
+    }
+    const next: Question = {
+      ...stripLocal(q),
+      version: q.version + 1,
+      difficulty: r.difficulty,
+      explanation,
+      status,
+      review: r.review,
+      createdAt: this.k.now().toISOString(),
+    }
+    this.insertQuestion(next)
+    this.addEvent(
+      next.id,
+      next.version,
+      status,
+      'ai-review',
+      [r.note, 'Phiên bản mới: thêm giải thích do AI viết; đáp án giữ nguyên.'].filter(Boolean).join(' '),
+      r.review,
+    )
+    return this.bankView(this.findVersion(next.id, next.version)!)
   }
 
   private duplicateOf(stem: string, options: { text: string }[], pool: Question[]): Question | null {
@@ -1205,7 +1634,8 @@ export class IstqbService {
 
   /**
    * Imports questions from the learner's screenshot or pasted text. Official sample questions are marked official
-   * and private (this PC only). A key printed in the source is kept; the AI never supplies a missing key.
+   * and private (this PC only). A key printed in the source is kept; the AI never supplies a missing key. An LO the
+   * AI names that is not in the syllabus is never mapped silently: the question waits for the learner.
    */
   async importQuestions(input: {
     text?: string
@@ -1220,7 +1650,7 @@ export class IstqbService {
         : null,
       los: SYLLABUS.los.map((l) => ({ id: l.id, k: l.k, text: l.text })),
     })
-    const existing: Question[] = this.questions()
+    const existing: Question[] = this.activeQuestions()
     const added: BankQuestionView[] = []
     const skipped: string[] = []
     const now = this.k.now().toISOString()
@@ -1240,10 +1670,14 @@ export class IstqbService {
       const sampleLo = input.sample
         ? SYLLABUS.sampleExamLos[input.sample.set]?.find((s) => s.number === number)?.lo
         : undefined
-      const lo = sampleLo ?? (LO_BY_ID.has(x.lo) ? x.lo : 'FL-1.1.1')
+      const unknownLo = !sampleLo && !LO_BY_ID.has(x.lo)
+      const lo = sampleLo ?? (unknownLo ? nearestLo(x.lo) : x.lo)
+      const loNote = unknownLo
+        ? `LO do AI phân loại (${x.lo}) không có trong syllabus CTFL v${SYL_VERSION} – tạm xếp vào ${lo}, cần kiểm tra trước khi dùng.`
+        : ''
       const info = LO_BY_ID.get(lo)!
       const official = !!input.sample
-      const q: Question = {
+      const draft: Question = {
         id: `${official ? `sample-${input.sample!.set}-${number}` : 'img'}-${crypto.randomUUID().slice(0, 8)}`,
         version: 1,
         source: official ? 'sample-import' : 'image-import',
@@ -1251,9 +1685,11 @@ export class IstqbService {
         originLabel: official
           ? `ISTQB CTFL v4.0 Sample Exam ${input.sample!.set} – câu ${number} (© ISTQB®, nhập từ tài liệu trên máy này)`
           : `Nhập từ ${input.image ? 'ảnh chụp' : 'văn bản'} của bạn (${now.slice(0, 10)})`,
-        provenance: official
-          ? { sampleSet: input.sample!.set, number, extractedBy: `${res.provider}/${res.model}` }
-          : { extractedBy: `${res.provider}/${res.model}` },
+        provenance: {
+          ...(official ? { sampleSet: input.sample!.set, number } : {}),
+          extractedBy: `${res.provider}/${res.model}`,
+          ...(unknownLo ? { aiLo: x.lo } : {}),
+        },
         private: true,
         syllabusVersion: SYL_VERSION,
         lo,
@@ -1270,19 +1706,44 @@ export class IstqbService {
         review: null,
         createdAt: now,
       }
+      let status: QuestionStatus = 'needs_review'
+      let note = draft.answer.length ? '' : 'Nguồn không có đáp án – hãy chọn đáp án đúng trước khi duyệt.'
+      let review: QualityReview | null = null
+      let difficulty = draft.difficulty
+      let explanation: QuestionExplanation | null = null
+      try {
+        const r = await this.review(draft, existing)
+        difficulty = r.difficulty
+        status = draft.answer.length ? r.status : 'needs_review'
+        note = [note, r.note].filter(Boolean).join(' ')
+        const extraction = {
+          stage: 'content_extraction',
+          ok: true,
+          note: `Chép nguyên văn bởi ${res.provider}/${res.model}; nội dung đọc rõ.`,
+        }
+        const classification = {
+          stage: 'lo_classification',
+          ok: !unknownLo,
+          note: unknownLo ? loNote : sampleLo ? 'Theo bảng LO chính thức của đề mẫu.' : `AI xếp vào ${lo}.`,
+        }
+        review = {
+          ...r.review,
+          stages: [extraction, classification, ...r.review.stages],
+          approvedBy: status === 'approved' ? 'ai' : null,
+        }
+        // The key stays the source's; the explanation is only written for an undisputed key.
+        if (draft.answer.length && !r.review.conflict) explanation = await this.annotate(draft)
+      } catch (err) {
+        note = [note, `Chưa kiểm tra chất lượng xong (AI lỗi: ${String(err).slice(0, 120)}).`].filter(Boolean).join(' ')
+      }
+      if (unknownLo) {
+        if (status === 'approved') status = 'needs_review'
+        if (review) review = { ...review, approvedBy: null }
+        note = [loNote, note].filter(Boolean).join(' ')
+      }
+      const q: Question = { ...draft, difficulty, explanation }
       this.insertQuestion(q)
       existing.push(q)
-      let status: QuestionStatus = 'needs_review'
-      let note = q.answer.length ? '' : 'Nguồn không có đáp án – hãy chọn đáp án đúng trước khi duyệt.'
-      let review: QualityReview | null = null
-      try {
-        const r = await this.review(q)
-        review = r.review
-        status = q.answer.length ? r.status : 'needs_review'
-        note = [note, r.note].filter(Boolean).join(' ')
-      } catch (err) {
-        note = [note, `Chưa kiểm tra chất lượng (AI lỗi: ${String(err).slice(0, 120)}).`].filter(Boolean).join(' ')
-      }
       this.addEvent(q.id, q.version, status, 'import', note, review)
       added.push(this.bankView(this.findVersion(q.id, q.version)!))
     }
@@ -1351,14 +1812,16 @@ export class IstqbService {
   }): Promise<ImportResult> {
     const info = LO_BY_ID.get(input.lo)
     if (!info) throw new UserError('not_found', 'Không có Learning Objective này.')
-    const existing: Question[] = this.questions()
+    const all = this.questions()
+    // A rejected question never counts as a duplicate.
+    const existing: Question[] = all.filter((q) => q.status !== 'rejected')
     const chapter = SYLLABUS.chapters.find((c) => c.n === info.chapter)
     const res = await this.k.ai.run(istqbGeneratePrompt, {
       lo: loInfo(info.id),
       chapterTitle: CHAPTER_TITLE.get(info.chapter) ?? '',
       keywords: chapter?.keywords ?? [],
       count: Math.max(1, Math.min(5, input.count)),
-      existing: existing
+      existing: all
         .filter((q) => q.lo === info.id)
         .map((q) => q.stem)
         .slice(0, 15),
@@ -1373,7 +1836,7 @@ export class IstqbService {
         skipped.push(`Bỏ một câu trùng với ${dup.id}.`)
         continue
       }
-      const q: Question = {
+      const draft: Question = {
         id: `gen-${info.id.slice(3)}-${crypto.randomUUID().slice(0, 8)}`,
         version: 1,
         source: 'ai-generated',
@@ -1384,6 +1847,7 @@ export class IstqbService {
           model: res.model,
           promptId: istqbGeneratePrompt.id,
           promptVersion: istqbGeneratePrompt.version,
+          generatorDifficulty: g.difficulty,
         },
         private: false,
         syllabusVersion: SYL_VERSION,
@@ -1402,22 +1866,25 @@ export class IstqbService {
           optionsVi: g.optionsVi,
           misconceptions: g.misconceptions,
           exampleVi: g.exampleVi,
+          writtenBy: `Giải thích do AI viết (${res.provider}/${res.model}), chưa có người kiểm`,
         },
         status: 'needs_review',
         review: null,
         createdAt: now,
       }
-      this.insertQuestion(q)
-      existing.push(q)
       let status: QuestionStatus = 'needs_review'
       let note = ''
       let review: QualityReview | null = null
+      let difficulty = draft.difficulty
       try {
-        const r = await this.review(q)
-        ;({ review, status, note } = r)
+        // The independent reviewer's estimate (stage 9) wins over the generator's own label.
+        ;({ review, status, note, difficulty } = await this.review(draft, existing))
       } catch (err) {
         note = `Chưa kiểm tra chất lượng (AI lỗi: ${String(err).slice(0, 120)}).`
       }
+      const q: Question = { ...draft, difficulty }
+      this.insertQuestion(q)
+      existing.push(q)
       this.addEvent(q.id, q.version, status, 'generate', note, review)
       added.push(this.bankView(this.findVersion(q.id, q.version)!))
     }

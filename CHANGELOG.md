@@ -2,6 +2,39 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.26.0] – 2026-12-03
+
+### ISTQB: gia sư, giải thích sâu có câu kiểm chứng, mức sẵn sàng đầy đủ, ngân hàng câu chặt hơn
+
+- **Gia sư ISTQB (mục "Gia sư"):** hỏi về khái niệm, Learning Objective hoặc một câu đã làm.
+  - Câu trả lời dựa trên syllabus CTFL v4.0.1, bài học tiếng Việt và ISTQB Glossary, ghi nguồn LO và thuật ngữ, kèm một câu tự kiểm tra.
+  - Mở từ bài học hoặc từ một câu trong bài đã nộp thì gia sư giữ đúng ngữ cảnh đó. Các cuộc trò chuyện được lưu.
+  - Không có khóa AI thì gia sư trả lời từ tài liệu có sẵn và ghi rõ điều đó.
+- **Xem lại bài thi:**
+  - "Giải thích sâu" cho từng câu: khái niệm, vì sao đáp án đúng, vì sao từng phương án sai, hiểu nhầm đằng sau lựa chọn của bạn, mục syllabus, ví dụ thực tế.
+  - Mỗi giải thích có một **câu kiểm chứng mới**; câu trả lời được chấm và lưu làm bằng chứng.
+  - Câu bạn làm đúng có nút "kiểm tra hiểu thật", vì chọn đúng chưa chắc đã hiểu.
+  - "Giải thích tất cả câu sai" một lần. Giải thích đã có được dùng lại, không gọi AI lần nữa.
+  - Giải thích do AI viết có nhãn "chưa có người kiểm".
+- **Mức sẵn sàng:** có thêm độ phủ LO (dưới 80% thì tối đa "đang tiến gần"), danh sách việc nên làm tiếp và chủ đề cần ôn bấm được để mở bài học.
+- **Trang Phân tích:**
+  - Mục "Hành vi làm bài": thời gian mỗi câu, đổi đáp án, áp lực cuối giờ, câu bị bỏ trống nhiều lần, câu hay đổi đáp án.
+  - Biểu đồ điểm có trục và vạch 65%.
+  - Lọc "N bài gần nhất". Lọc theo ngày tính theo giờ Việt Nam.
+- **Báo cáo:**
+  - Báo cáo lỗ hổng kiến thức có đủ 4 phần: tổng quan, điểm yếu, phân tích cải thiện, kế hoạch học. Có đủ cả khi không dùng AI.
+  - AI không được đổi số liệu, xu hướng hay kết luận đã tính sẵn.
+  - Báo cáo so sánh có kết luận "cải thiện thật / chưa xác nhận / không đổi / thụt lùi", lỗi lặp lại, kiến thức mới, dấu hiệu học thuộc và áp lực thời gian. Trang Lịch sử có thêm bảng hành vi làm bài.
+  - So sánh hai bài cảnh báo khi độ khó ước tính khác nhau.
+- **Ngân hàng câu hỏi:**
+  - Câu "chọn 2 đáp án" duyệt đúng.
+  - AI duyệt chỉ là bước trung gian: câu có nhãn "AI duyệt – chưa có người kiểm" và nút "Xác nhận đã kiểm".
+  - AI ước tính độ khó, gắn kiểu hiểu nhầm cho phương án sai và viết giải thích tiếng Việt. Câu bị loại không còn chặn câu mới vì trùng.
+- **Đang có bài thi dở:** đáp án và giải thích (ngân hàng, kết quả bài cũ, gia sư) tạm ẩn cho tới khi nộp hoặc hủy bài.
+- **Đề thích ứng:** chọn câu theo cả cấp K yếu, bên cạnh LO yếu, chương ít làm, độ khó và thời gian chưa ôn. Có thể chọn 10/20/30/40 câu.
+- **Lựa chọn "+25% thời gian"** được nhớ trên máy.
+- **Checklist yêu cầu:** `docs/istqb/CHECKLIST.md` đối chiếu từng yêu cầu ISTQB với tính năng và bài kiểm thử.
+
 ## [1.25.0] – 2026-12-03
 
 ### Đọc sách: hoàn thiện – sửa ghi chú trong Sổ tay, phím tắt, chương dài và hướng dẫn

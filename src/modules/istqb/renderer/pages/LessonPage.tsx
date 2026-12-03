@@ -1,13 +1,21 @@
 // One lesson: the Learning Objective (official English text), the Vietnamese explanation, exam traps, pairs that are
 // easy to confuse, the glossary terms of its chapter, the learner's mastery, and a targeted diagnostic.
-import { ArrowLeft, ArrowRight, BookA, ExternalLink, GraduationCap, Stethoscope } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookA,
+  ExternalLink,
+  GraduationCap,
+  MessageCircleQuestion,
+  Stethoscope,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Badge, Button, Card, EmptyState, ErrorState, LoadingBlock, PageHeader, Section } from '@/components/ui'
 import { toApiError, useApi } from '@/lib/api'
 import { Markdown } from '../../../code/renderer/components/Markdown'
 import { BandBadge, CONFIDENCE, openTbok, pct } from '../components/common'
-import { startDiagnostic } from '../diagnostic'
+import { nonNativePref, startDiagnostic } from '../diagnostic'
 
 export default function IstqbLessonPage() {
   const navigate = useNavigate()
@@ -23,7 +31,7 @@ export default function IstqbLessonPage() {
     setBusy(true)
     setErr(null)
     try {
-      navigate(`/istqb/exam/${await startDiagnostic([data.lo], true)}`)
+      navigate(`/istqb/exam/${await startDiagnostic([data.lo], nonNativePref())}`)
     } catch (e) {
       setErr(toApiError(e).message)
     } finally {
@@ -47,15 +55,25 @@ export default function IstqbLessonPage() {
         title={l?.titleVi ?? data.lo}
         subtitle={`Chương ${data.chapter} – ${data.chapterTitle}`}
         actions={
-          <Button
-            variant="primary"
-            icon={<Stethoscope className="size-4" />}
-            loading={busy}
-            onClick={() => void diagnose()}
-            data-testid="istqb-lesson-diagnose"
-          >
-            Làm câu chẩn đoán LO này
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="ghost"
+              icon={<MessageCircleQuestion className="size-4" />}
+              onClick={() => navigate(`/istqb/tutor?lo=${data.lo}`)}
+              data-testid="istqb-lesson-tutor"
+            >
+              Hỏi gia sư
+            </Button>
+            <Button
+              variant="primary"
+              icon={<Stethoscope className="size-4" />}
+              loading={busy}
+              onClick={() => void diagnose()}
+              data-testid="istqb-lesson-diagnose"
+            >
+              Làm câu chẩn đoán LO này
+            </Button>
+          </div>
         }
       />
       {err && <p className="mb-4 text-sm text-danger">{err}</p>}

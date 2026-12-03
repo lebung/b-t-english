@@ -1,6 +1,7 @@
 // ISTQB mode through the real UI: switch mode, take a 40-question standard mock exam (answers saved, marked
 // question, handed in), the scored review, a strict assessment report with its audit trail, the dashboard, the
-// history and the question bank with an import from pasted text (mock AI).
+// history, the question bank with an import from pasted text (mock AI), glossary, lessons, the tutor, the deep
+// explanation with its verification question and the readiness actions.
 import { expect, test } from '@playwright/test'
 import { dismissRewards, expectNoSeriousErrors, launchApp, type LaunchedApp } from './fixtures'
 
@@ -71,6 +72,13 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page.getByTestId('istqb-report-detail')).toBeVisible()
   await expect(page.getByTestId('istqb-report-audit')).toContainText('istqb.assess')
   await expect(page.getByTestId('istqb-report-detail')).not.toContainText(/xuất sắc|chắc chắn đỗ/)
+  // the learning-gap structure: overall assessment and a study plan, Vietnamese labels only
+  await expect(page.getByTestId('istqb-report-overall')).toBeVisible()
+  await expect(page.getByTestId('istqb-report-plan')).toBeVisible()
+  await expect(page.getByTestId('istqb-report-detail')).not.toContainText(
+    /not_ready|borderline|approaching|likely_ready/,
+  )
+  await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-report.png', fullPage: true })
 
   // dashboard and history
   await page.evaluate(() => (window.location.hash = '#/istqb/dashboard'))
@@ -145,6 +153,42 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-lesson.png' })
   await page.getByTestId('istqb-lesson-next').click()
   await expect(page).toHaveURL(/#\/istqb\/learn\/FL-4\.2\.2$/)
+
+  // tutor from a lesson: grounded answer with its sources, a follow-up question
+  await page.getByTestId('istqb-lesson-tutor').click()
+  await expect(page.getByTestId('page-istqb-tutor')).toBeVisible()
+  await expect(page.getByTestId('istqb-tutor-context')).toContainText('FL-4.2.2')
+  await page.getByTestId('istqb-tutor-input').fill('Boundary value analysis là gì, cho ví dụ?')
+  await page.getByTestId('istqb-tutor-send').click()
+  await expect(page.getByTestId('istqb-tutor-answer').last()).toContainText('FL-4.2.2')
+  await expect(page.getByTestId('istqb-tutor-followup').last()).toBeVisible()
+  await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-tutor.png' })
+
+  // review: deep explanation of a wrong question, its new verification question scored and kept
+  await page.evaluate(() => (window.location.hash = '#/istqb/history'))
+  await page
+    .getByTestId('page-istqb-history')
+    .getByText(/\/40 \(\d+%\)/)
+    .click()
+  await expect(page.getByTestId('page-istqb-result')).toBeVisible()
+  const card = page.getByTestId('istqb-review-2')
+  await card.getByTestId('istqb-explain-2').click()
+  const deep = card.getByTestId('istqb-deep-2')
+  await expect(deep).toContainText('Câu kiểm chứng mới')
+  await deep.getByTestId('istqb-option-a').click()
+  await expect(deep.getByTestId('istqb-check-result')).toContainText('đã lưu làm bằng chứng')
+  await page.reload()
+  await expect(page.getByTestId('istqb-review-2').getByTestId('istqb-check-result')).toBeVisible()
+  await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-deep.png' })
+  await page.getByTestId('istqb-review-2').getByRole('button', { name: 'Hỏi gia sư về câu này' }).click()
+  await expect(page.getByTestId('istqb-tutor-context')).toBeVisible()
+
+  // readiness: LO coverage, next actions and exam behaviour on the dashboard
+  await page.evaluate(() => (window.location.hash = '#/istqb/dashboard'))
+  await expect(page.getByTestId('istqb-readiness-actions').locator('li').first()).toBeVisible()
+  await expect(page.getByTestId('istqb-readiness')).toContainText(/LO/)
+  await expect(page.getByTestId('istqb-behaviour')).toContainText('Bỏ trống')
+  await expect(page.getByTestId('istqb-trend')).toContainText('65%')
 
   // back to English
   await page.getByTestId('mode-english').click()

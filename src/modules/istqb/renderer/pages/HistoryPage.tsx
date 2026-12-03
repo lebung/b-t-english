@@ -30,6 +30,71 @@ const TREND_VI = {
 }
 const PSTATUS_VI = { resolved: 'Đã hết', persistent: 'Còn lặp lại', new: 'Mới xuất hiện', improving: 'Giảm dần' }
 
+/** Exam behaviour per attempt: time, answer changes, accuracy late in the exam, and repeated vs. new questions. */
+function BehaviourTable({ cmp }: { cmp: ComparisonView }) {
+  const byId = new Map(cmp.behaviour.map((b) => [b.id, b.behaviour]))
+  const memById = new Map(cmp.memory.map((m) => [m.id, m]))
+  return (
+    <Card className="overflow-x-auto" data-testid="istqb-compare-behaviour">
+      <div className="mb-2 text-sm font-semibold">Hành vi làm bài</div>
+      <table className="w-full text-sm">
+        <thead className="text-left text-xs text-muted">
+          <tr>
+            <th className="py-1">Bài</th>
+            <th>Thời gian làm</th>
+            <th>TB/câu</th>
+            <th>TB câu đúng / sai</th>
+            <th title="Tổng số câu đổi đáp án (đúng→sai / sai→đúng)">Đổi đáp án</th>
+            <th>Bỏ trống</th>
+            <th title="Độ chính xác của câu trả lời trong 15% thời gian cuối, so với trước đó">
+              Đúng ở 15% thời gian cuối
+            </th>
+            <th title="Câu K2/K3 trả lời sai dưới 20 giây">Sai nhanh</th>
+            <th title="Độ chính xác trên câu đã gặp so với câu mới">Câu đã gặp / mới</th>
+          </tr>
+        </thead>
+        <tbody>
+          {cmp.attempts.map((a) => {
+            const b = byId.get(a.id)
+            const m = memById.get(a.id)
+            if (!b) return null
+            return (
+              <tr key={a.id} className="border-t border-line">
+                <td className="py-1">
+                  {MODE_VI[a.mode]} · {dateVi(a.submittedAt)}
+                </td>
+                <td>{mmss(a.durationSec)}</td>
+                <td>{b.avgTimeSec}s</td>
+                <td>
+                  {b.avgTimeCorrectSec ?? '–'}s / {b.avgTimeWrongSec ?? '–'}s
+                </td>
+                <td>
+                  {b.changed} ({b.changedCorrectToWrong} / {b.changedWrongToCorrect})
+                </td>
+                <td>{b.skipped}</td>
+                <td>
+                  {b.pressure.lateAnswered
+                    ? `${pct(b.pressure.lateCorrectPct)} (${b.pressure.lateAnswered} câu) – trước đó ${pct(b.pressure.earlyCorrectPct)}`
+                    : 'không có câu nào'}
+                </td>
+                <td>{b.fastWrong}</td>
+                <td>
+                  {m && m.repeated ? `${pct(m.repeatPct)} / ${pct(m.newPct)}` : `– / ${pct(m?.newPct)}`}
+                  {m?.possibleMemorisation && (
+                    <Badge tone="warning" className="ml-1">
+                      có thể nhớ câu
+                    </Badge>
+                  )}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </Card>
+  )
+}
+
 /** Last minus first; for wrong answers and time a negative change is the better one. */
 function DiffRow({ a, b }: { a: AttemptSummary; b: AttemptSummary }) {
   const cell = (x: number | null | undefined, y: number | null | undefined, unit = '', lowerIsBetter = false) => {
@@ -328,6 +393,7 @@ export default function IstqbHistoryPage() {
                 </tbody>
               </table>
             </Card>
+            <BehaviourTable cmp={cmp} />
             <div className="grid gap-4 md:grid-cols-2">
               <Card className="space-y-1 text-sm">
                 <div className="mb-1 font-semibold">Learning Objective (bài đầu → bài cuối)</div>

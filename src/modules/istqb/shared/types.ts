@@ -76,6 +76,8 @@ export interface QuestionExplanation {
   optionsVi: Record<string, string>
   misconceptions: Record<string, Misconception>
   exampleVi: string
+  /** Set when the explanation was written by AI (e.g. "AI (gemini/gemini-2.5-flash)"); bundled ones are by B&T. */
+  writtenBy?: string
 }
 
 /** One version of a question. Versions never change; an edit creates a new version. */
@@ -95,7 +97,7 @@ export interface Question {
   chapter: number
   k: KLevel
   select: number
-  difficulty: 'easy' | 'medium' | 'hard'
+  difficulty: Difficulty
   stem: string
   options: QuestionOption[]
   answer: string[]
@@ -121,11 +123,39 @@ export interface QualityReview {
   provider: string
   model: string
   promptVersion: number
+  /** Difficulty estimated by the reviewer (stage 9), with its reason. Absent in reviews before prompt v2. */
+  difficulty?: { level: 'easy' | 'medium' | 'hard'; reason: string }
+  /** Who approved this version: an AI review alone is never treated as proof (§9). */
+  approvedBy?: 'ai' | 'human' | null
+  /** True once the learner confirmed the question (an append-only 'approved' event by the user). */
+  humanReviewed?: boolean
 }
+
+/** Vietnamese names of the quality-review stages (AI stages and the ones the app adds itself). */
+export const QUALITY_STAGE_VI: Record<string, string> = {
+  content_extraction: 'Trích xuất nội dung',
+  lo_alignment: 'Khớp Learning Objective',
+  lo_classification: 'Phân loại LO',
+  k_level: 'Mức nhận thức (K-level)',
+  syllabus_scope: 'Trong phạm vi syllabus',
+  single_best_answer: 'Đúng số đáp án',
+  ambiguity: 'Không mơ hồ',
+  distractor_quality: 'Chất lượng phương án nhiễu',
+  terminology: 'Thuật ngữ ISTQB',
+  language_clarity: 'Ngôn ngữ rõ ràng',
+  negative_wording: 'Câu phủ định',
+  scenario_completeness: 'Tình huống đủ dữ kiện',
+  answer_key: 'Kiểm tra đáp án (AI giải độc lập)',
+  duplicate_check: 'Kiểm tra trùng lặp',
+  difficulty: 'Ước lượng độ khó',
+}
+export const DIFFICULTY_VI = { easy: 'Dễ', medium: 'Trung bình', hard: 'Khó' } as const
 
 export type ExamMode = 'standard' | 'adaptive' | 'diagnostic' | 'sample'
 
 /** One question of an attempt, as snapshotted when the exam started. */
+export type Difficulty = 'easy' | 'medium' | 'hard'
+
 export interface AttemptItem {
   qid: string
   qversion: number
@@ -150,6 +180,15 @@ export interface AttemptItem {
   marked: boolean
   /** Seconds into the exam when the final answer was given (time-pressure analysis). */
   answeredAtSec: number | null
+  /**
+   * Snapshot of the question's review material at the time of the exam (attempts from 1.26.0 on), so an old attempt
+   * is reviewed exactly as it was taken even if the bundled question is later edited. Older attempts fall back to the
+   * stored question version.
+   */
+  difficulty?: Difficulty
+  syllabusRef?: string
+  originLabel?: string
+  explanation?: QuestionExplanation | null
 }
 
 export interface AttemptConfig {

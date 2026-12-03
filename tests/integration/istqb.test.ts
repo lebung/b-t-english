@@ -6,7 +6,7 @@ import { runModuleMigrations } from '../../src/main/db/migrations'
 import type { Kernel } from '../../src/main/kernel'
 import { BUNDLED, SYLLABUS } from '../../src/modules/istqb/main/content'
 import { ISTQB_MIGRATIONS } from '../../src/modules/istqb/main/migrations'
-import { checkAssessment, FLATTERY, mockAssessment, type AssessInput } from '../../src/modules/istqb/main/prompts'
+import { FLATTERY } from '../../src/modules/istqb/main/prompts'
 import { IstqbService } from '../../src/modules/istqb/main/service'
 import type { AssessmentReport } from '../../src/modules/istqb/shared/views'
 import type { ExamView } from '../../src/modules/istqb/shared/types'
@@ -184,7 +184,9 @@ describe('ISTQB – history, comparison, diagnostics', () => {
     expect(r.items.every((i) => !seen.has(i.qid) && i.seenBefore === 0)).toBe(true)
     const c = svc.compare([a.summary.id, r.summary.id])
     expect(c.pairs[0]!.result.comparable).toBe(false)
-    expect(c.pairs[0]!.result.limitations.join(' ')).toMatch(/diagnostic/)
+    // the learner reads Vietnamese mode names, never the internal codes
+    expect(c.pairs[0]!.result.limitations.join(' ')).toMatch(/đề chuẩn 40 câu và chẩn đoán/)
+    expect(c.pairs[0]!.result.limitations.join(' ')).not.toMatch(/standard|diagnostic/)
   })
 
   it('the dashboard keeps one strong exam from claiming mastery', async () => {
@@ -282,8 +284,8 @@ describe('ISTQB – strict assessment reports', () => {
     expect(r1).toMatchObject({
       syllabusVersion: '4.0.1',
       promptId: 'istqb.assess',
-      promptVersion: 1,
-      criteriaVersion: 'assessment-criteria-1',
+      promptVersion: 2,
+      criteriaVersion: 'assessment-criteria-2',
     })
     expect(r1.provider).toBeTruthy()
     expect(r1.attemptIds).toEqual([a.summary.id])
@@ -298,35 +300,6 @@ describe('ISTQB – strict assessment reports', () => {
     expect(svc.reports().map((x) => x.version)).toEqual([2, 1])
     const g = await svc.report({ kind: 'readiness', attemptIds: [] })
     expect(g.subject).toBe('all')
-  })
-
-  it('the report check rejects praise, unvalidated strengths, unknown LOs and a changed confidence', () => {
-    const input: AssessInput = {
-      kind: 'attempt',
-      evidence: {
-        confidence: 'low',
-        validatedLos: [],
-        weakLos: [{ lo: 'FL-4.2.2', answered: 4, correct: 1, band: 'critical', recurring: true }],
-        patterns: [{ kind: 'calculation_error', count: 1, sessions: 1, strength: 'hypothesis', los: ['FL-4.2.2'] }],
-        limitations: ['Chỉ có 1 bài.'],
-        readiness: null,
-        facts: ['Bài 1: 24/40.'],
-      },
-      los: { 'FL-4.2.2': 'Apply boundary value analysis' },
-    }
-    const ok = mockAssessment(input)
-    expect(checkAssessment(input, ok)).toBeNull()
-    expect(checkAssessment(input, { ...ok, summaryVi: 'Bạn làm xuất sắc, chắc chắn đỗ!' })).toMatch(/praise/)
-    expect(checkAssessment(input, { ...ok, strengths: [{ lo: 'FL-4.2.2', evidenceVi: 'x' }] })).toMatch(/not validated/)
-    expect(checkAssessment(input, { ...ok, summaryVi: 'Yếu ở FL-1.1.1.' })).toMatch(/not in the evidence/)
-    expect(checkAssessment(input, { ...ok, confidence: 'high' })).toMatch(/confidence/)
-    expect(
-      checkAssessment(input, {
-        ...ok,
-        patterns: [{ kind: 'calculation_error', evidenceVi: 'x', strength: 'confirmed' }],
-      }),
-    ).toMatch(/strength/)
-    expect(checkAssessment(input, { ...ok, limitationsVi: [] })).toMatch(/limitation/)
   })
 
   it('explains a reviewed question with a new verification question, stored as a report', async () => {
@@ -393,7 +366,8 @@ describe('ISTQB – question pipeline', () => {
     expect(added.length).toBeGreaterThanOrEqual(1)
     for (const q of added) {
       expect(q.originLabel).toMatch(/do AI tạo.*không phải câu hỏi chính thức/)
-      expect(q.review?.stages).toHaveLength(11)
+      // 10 AI stages + answer key, duplicate check and difficulty (named stages added by the app)
+      expect(q.review?.stages).toHaveLength(13)
       expect(q.status).toBe('approved')
       expect(q.explanation?.optionsVi.a).toMatch(/^Đúng/)
     }

@@ -18,18 +18,9 @@ import {
 } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { ExamMode } from '../../shared/types'
-import {
-  BandBadge,
-  CONFIDENCE,
-  dateVi,
-  mmss,
-  MODE_VI,
-  PATTERN_VI,
-  pct,
-  READINESS,
-  STRENGTH_VI,
-} from '../components/common'
-import { startDiagnostic } from '../diagnostic'
+import { BandBadge, CONFIDENCE, dateVi, mmss, MODE_VI, PATTERN_VI, pct, STRENGTH_VI } from '../components/common'
+import { ReadinessCard } from '../components/ReadinessCard'
+import { nonNativePref, startDiagnostic } from '../diagnostic'
 
 const TREND_VI = {
   improved: { vi: 'Tiến bộ', tone: 'success' },
@@ -45,8 +36,14 @@ export default function IstqbDashboardPage() {
   const [mode, setMode] = useState<ExamMode | ''>('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
-  const filter = { ...(mode ? { mode } : {}), ...(from ? { from } : {}), ...(to ? { to } : {}) }
-  const { data, error, reload } = useApi('istqb:dashboard', filter, [mode, from, to])
+  const [last, setLast] = useState(0)
+  const filter = {
+    ...(mode ? { mode } : {}),
+    ...(from ? { from } : {}),
+    ...(to ? { to } : {}),
+    ...(last ? { last } : {}),
+  }
+  const { data, error, reload } = useApi('istqb:dashboard', filter, [mode, from, to, last])
   const [chapter, setChapter] = useState(0)
   const [busy, setBusy] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -71,7 +68,7 @@ export default function IstqbDashboardPage() {
     setBusy(key)
     setErr(null)
     try {
-      navigate(`/istqb/exam/${await startDiagnostic(los, true)}`)
+      navigate(`/istqb/exam/${await startDiagnostic(los, nonNativePref())}`)
     } catch (e) {
       setErr(toApiError(e).message)
     } finally {
@@ -79,10 +76,11 @@ export default function IstqbDashboardPage() {
     }
   }
   const r = data.readiness
+  const bh = data.behaviour
   const st = data.stats
   const los = data.los.filter((l) => !chapter || l.chapter === chapter)
   const recent = data.trend.slice(-10).reverse()
-  const filtered = !!(mode || from || to)
+  const filtered = !!(mode || from || to || last)
   const loTrend = data.loTrend
     .filter((c) => c.trend !== 'insufficient')
     .sort((a, b) => TREND_ORDER.indexOf(a.trend) - TREND_ORDER.indexOf(b.trend))
@@ -136,6 +134,14 @@ export default function IstqbDashboardPage() {
             </option>
           ))}
         </Select>
+        <Select value={last} onChange={(e) => setLast(Number(e.target.value))} aria-label="Số bài" className="w-44">
+          <option value={0}>Mọi bài</option>
+          {[3, 5, 10, 20].map((n) => (
+            <option key={n} value={n}>
+              {n} bài gần nhất
+            </option>
+          ))}
+        </Select>
         <label className="text-xs text-muted">
           Từ ngày
           <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="Từ ngày" />
@@ -153,6 +159,7 @@ export default function IstqbDashboardPage() {
                 setMode('')
                 setFrom('')
                 setTo('')
+                setLast(0)
               }}
             >
               Bỏ lọc
@@ -265,80 +272,157 @@ export default function IstqbDashboardPage() {
         </Card>
       </Section>
 
-      <div className="mb-6 grid gap-4 md:grid-cols-3">
-        <Card className="space-y-2">
-          <div className="text-sm font-semibold text-muted">Mức sẵn sàng</div>
-          <div className="flex flex-wrap gap-2">
-            <Badge tone={READINESS[r.level].tone}>{READINESS[r.level].vi}</Badge>
-            <Badge>{CONFIDENCE[r.confidence]}</Badge>
-          </div>
-          <ul className="list-disc pl-5 text-xs text-muted">
-            {[...r.evidence, ...r.risks].slice(0, 6).map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
-        </Card>
-        <Card className="space-y-1 text-sm">
-          <div className="text-sm font-semibold text-muted">Theo chương</div>
-          {data.chapters.map((c) => (
-            <div key={c.key} className="flex justify-between">
-              <span>Chương {c.key}</span>
-              <span>{c.answered ? `${c.pct}% (${c.correct}/${c.answered})` : '–'}</span>
-            </div>
-          ))}
-          {data.kLevels.map((k) => (
-            <div key={k.key} className="flex justify-between text-muted">
-              <span>{k.key}</span>
-              <span>{k.answered ? `${k.pct}% · ${CONFIDENCE[k.confidence]}` : '–'}</span>
-            </div>
-          ))}
-        </Card>
-        <Card className="space-y-2 text-sm">
-          <div className="text-sm font-semibold text-muted">Kiểu lỗi lặp lại</div>
-          {data.patterns.length === 0 && <p className="text-muted">Chưa có.</p>}
-          {data.patterns.slice(0, 8).map((p) => (
-            <div key={p.kind} className="space-y-1 border-b border-line pb-2 last:border-0 last:pb-0">
-              <div className="font-medium">{PATTERN_VI[p.kind] ?? p.kind}</div>
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="text-muted">
-                  {p.count} lần / {p.sessions} phiên
+      <div className="mb-6 grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <ReadinessCard r={r} />
+        <div className="space-y-4">
+          <Card className="space-y-1 text-sm">
+            <div className="text-sm font-semibold text-muted">Theo chương và cấp K</div>
+            {data.chapters.map((c) => (
+              <div key={c.key} className="flex justify-between gap-2">
+                <span>Chương {c.key}</span>
+                <span className={c.answered && c.pct < 65 ? 'text-danger' : ''}>
+                  {c.answered ? `${c.pct}% (${c.correct}/${c.answered})` : '–'}
                 </span>
-                <Badge tone={p.strength === 'confirmed' ? 'danger' : p.strength === 'probable' ? 'warning' : 'neutral'}>
-                  {STRENGTH_VI[p.strength]}
-                </Badge>
               </div>
-            </div>
-          ))}
-        </Card>
+            ))}
+            <div className="my-1 border-t border-line" />
+            {data.kLevels.map((k) => (
+              <div key={k.key} className="flex justify-between gap-2 text-muted">
+                <span>{k.key}</span>
+                <span>{k.answered ? `${k.pct}% · ${CONFIDENCE[k.confidence]}` : '–'}</span>
+              </div>
+            ))}
+          </Card>
+          <Card className="space-y-2 text-sm">
+            <div className="text-sm font-semibold text-muted">Kiểu lỗi lặp lại</div>
+            {data.patterns.length === 0 && <p className="text-muted">Chưa có.</p>}
+            {data.patterns.slice(0, 8).map((p) => (
+              <div
+                key={p.kind}
+                className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2 last:border-0 last:pb-0"
+              >
+                <span className="font-medium">{PATTERN_VI[p.kind] ?? p.kind}</span>
+                <span className="flex items-center gap-2 text-xs">
+                  <span className="text-muted">
+                    {p.count} lần / {p.sessions} phiên
+                  </span>
+                  <Badge
+                    tone={p.strength === 'confirmed' ? 'danger' : p.strength === 'probable' ? 'warning' : 'neutral'}
+                  >
+                    {STRENGTH_VI[p.strength]}
+                  </Badge>
+                </span>
+              </div>
+            ))}
+          </Card>
+        </div>
       </div>
 
+      <Section title="Hành vi làm bài">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="istqb-behaviour">
+          <StatTile
+            label="Thời gian TB mỗi câu"
+            value={bh.avgTimeSec === null ? '–' : `${bh.avgTimeSec}s`}
+            sub={`câu đúng ${bh.avgTimeCorrectSec ?? '–'}s · câu sai ${bh.avgTimeWrongSec ?? '–'}s`}
+          />
+          <StatTile
+            label="Đổi đáp án"
+            value={bh.changed}
+            sub={`đúng→sai ${bh.changedCorrectToWrong} · sai→đúng ${bh.changedWrongToCorrect}`}
+          />
+          <StatTile
+            label="Áp lực cuối giờ"
+            value={pct(bh.lateCorrectPct)}
+            sub={`đúng ở 15% thời gian cuối (${bh.lateAnswered} câu) · trước đó ${pct(bh.earlyCorrectPct)}`}
+          />
+          <StatTile
+            label="Bỏ trống / đoán nhanh"
+            value={`${bh.skipped} / ${bh.fastWrong}`}
+            sub="câu bỏ trống · câu K2/K3 sai dưới 20 giây"
+          />
+        </div>
+        {(bh.repeatedlySkipped.length > 0 || bh.oftenChanged.length > 0) && (
+          <div className="mt-3 grid gap-3 md:grid-cols-2">
+            {bh.repeatedlySkipped.length > 0 && (
+              <Card className="space-y-1 text-sm">
+                <div className="text-sm font-semibold text-muted">Câu bị bỏ trống nhiều lần</div>
+                {bh.repeatedlySkipped.map((x) => (
+                  <div key={x.qid} className="flex justify-between gap-2">
+                    <span className="font-mono text-xs">{x.qid}</span>
+                    <span className="text-muted">
+                      {x.lo} · {x.times} lần
+                    </span>
+                  </div>
+                ))}
+              </Card>
+            )}
+            {bh.oftenChanged.length > 0 && (
+              <Card className="space-y-1 text-sm">
+                <div className="text-sm font-semibold text-muted">Câu hay đổi đáp án</div>
+                {bh.oftenChanged.map((x) => (
+                  <div key={x.qid} className="flex justify-between gap-2">
+                    <span className="font-mono text-xs">{x.qid}</span>
+                    <span className="text-muted">
+                      {x.lo} · đổi {x.times} lần
+                    </span>
+                  </div>
+                ))}
+              </Card>
+            )}
+          </div>
+        )}
+      </Section>
+
       <Section title="Điểm qua các bài">
-        <Card className="flex h-40 items-end gap-1.5 overflow-x-auto" data-testid="istqb-trend">
-          {data.trend.length === 0 && <p className="text-sm text-muted">Chưa có bài nào.</p>}
-          {data.trend.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              title={`${MODE_VI[a.mode]} · ${a.pct}% · ${dateVi(a.submittedAt)}`}
-              onClick={() => navigate(`/istqb/result/${a.id}`)}
-              className="relative flex h-full w-6 shrink-0 items-end"
-            >
-              <span
-                className={
-                  a.mode === 'standard'
-                    ? a.passed
-                      ? 'w-full rounded-t bg-success'
-                      : 'w-full rounded-t bg-danger'
-                    : 'w-full rounded-t bg-surface-3'
-                }
-                style={{ height: `${Math.max(4, a.pct)}%` }}
-              />
-              <span className="absolute inset-x-0 border-t border-dashed border-warning" style={{ bottom: '65%' }} />
-            </button>
-          ))}
+        <Card className="p-4" data-testid="istqb-trend">
+          {data.trend.length === 0 ? (
+            <p className="text-sm text-muted">Chưa có bài nào.</p>
+          ) : (
+            <div className="relative h-48 pl-9">
+              {[0, 50, 65, 100].map((y) => (
+                <div
+                  key={y}
+                  className={
+                    y === 65
+                      ? 'absolute inset-x-0 border-t border-dashed border-warning'
+                      : 'absolute inset-x-0 border-t border-line'
+                  }
+                  style={{ bottom: `calc(${y}% * 0.86)` }}
+                >
+                  <span className={`absolute -top-2 left-0 text-[10px] ${y === 65 ? 'text-warning' : 'text-faint'}`}>
+                    {y}%
+                  </span>
+                </div>
+              ))}
+              <div className="relative flex h-full items-end gap-2 overflow-x-auto pl-1">
+                {data.trend.map((a) => (
+                  <button
+                    key={a.id}
+                    type="button"
+                    title={`${MODE_VI[a.mode]} · ${a.score}/${a.max} (${a.pct}%) · ${dateVi(a.submittedAt)}`}
+                    onClick={() => navigate(`/istqb/result/${a.id}`)}
+                    className="group flex h-full w-8 shrink-0 flex-col items-center justify-end"
+                  >
+                    <span className="mb-0.5 text-[10px] text-muted group-hover:text-ink">{a.pct}</span>
+                    <span
+                      className={
+                        a.mode === 'standard'
+                          ? a.passed
+                            ? 'w-full rounded-t bg-success'
+                            : 'w-full rounded-t bg-danger/80'
+                          : 'w-full rounded-t bg-surface-3'
+                      }
+                      style={{ height: `calc(${Math.max(2, a.pct)}% * 0.86)` }}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </Card>
         <p className="mt-1 text-xs text-faint">
-          Cột màu: đề chuẩn (xanh = đạt, đỏ = chưa đạt); cột xám: bài luyện/chẩn đoán. Vạch vàng: ngưỡng 65%.
+          Cột màu: đề chuẩn (xanh = đạt, đỏ = chưa đạt); cột xám: bài luyện/chẩn đoán. Vạch vàng: ngưỡng đạt 65%. Bấm
+          vào cột để mở bài.
         </p>
       </Section>
 
@@ -491,7 +575,7 @@ export default function IstqbDashboardPage() {
             <tbody>
               {los.map((l) => (
                 <tr key={l.lo} className="border-t border-line align-top">
-                  <td className="py-1.5">
+                  <td className="py-1.5 pr-2">
                     <input
                       type="checkbox"
                       className="size-4"
@@ -502,7 +586,7 @@ export default function IstqbDashboardPage() {
                       aria-label={`Chọn ${l.lo}`}
                     />
                   </td>
-                  <td className="py-1.5 font-semibold whitespace-nowrap">
+                  <td className="py-1.5 pr-3 font-semibold whitespace-nowrap">
                     <button
                       type="button"
                       className="hover:text-accent hover:underline"
@@ -513,7 +597,7 @@ export default function IstqbDashboardPage() {
                     </button>{' '}
                     <span className="text-xs text-muted">K{l.k}</span>
                   </td>
-                  <td className="max-w-md text-xs text-muted">{l.text}</td>
+                  <td className="max-w-md py-1.5 pr-3 text-xs text-muted">{l.text}</td>
                   <td className="whitespace-nowrap">{l.answered ? `${l.correct}/${l.answered}` : '–'}</td>
                   <td className="whitespace-nowrap">
                     {l.unseenAnswered ? `${l.unseenCorrect}/${l.unseenAnswered}` : '–'}

@@ -2,6 +2,7 @@
 import type {
   AttemptSummary,
   Behaviour,
+  BehaviourAcross,
   Comparability,
   Confidence,
   ErrorPattern,
@@ -10,8 +11,10 @@ import type {
   LoChange,
   LoMastery,
   MasteryBand,
+  Readiness,
   ReadinessResult,
 } from './analysis'
+import type { ComparisonVerdict, ScoreTrend } from './report'
 import type {
   ExamMode,
   GlossaryEntry,
@@ -84,6 +87,10 @@ export interface ReviewItem {
   misconception: Misconception | null
   /** The question has since been flagged (e.g. a disputed key): the score is kept, the flag is shown. */
   flagged: boolean
+  /** Latest stored AI explanation of this question in this attempt (reused instead of a new AI call). */
+  explainReportId: number | null
+  /** Latest answer to that explanation's verification question. */
+  check: { chosen: string; correct: boolean } | null
 }
 
 export interface AttemptResultView {
@@ -119,6 +126,8 @@ export interface DashboardFilter {
   mode?: ExamMode
   from?: string
   to?: string
+  /** Only the latest N attempts (after the other filters). */
+  last?: number
 }
 
 export interface ComparisonView {
@@ -133,6 +142,14 @@ export interface ComparisonView {
     status: 'resolved' | 'persistent' | 'new' | 'improving'
   }[]
   behaviour: { id: string; behaviour: Behaviour }[]
+  /** Accuracy on questions seen before vs. new ones, per attempt (a large gap suggests memorisation). */
+  memory: {
+    id: string
+    repeated: number
+    repeatPct: number | null
+    newPct: number | null
+    possibleMemorisation: boolean
+  }[]
 }
 
 export interface DashboardView {
@@ -157,6 +174,7 @@ export interface DashboardView {
   topics: (GroupStat & { title: string; los: string[]; shownBand: MasteryBand })[]
   kLevels: GroupStat[]
   patterns: ErrorPattern[]
+  behaviour: BehaviourAcross
   trend: AttemptSummary[]
   readiness: ReadinessResult
   bands: { band: string; min: number; vi: string }[]
@@ -184,15 +202,70 @@ export interface ReportView {
   data: AssessmentReport | ExplanationReport
 }
 
+/**
+ * A stored assessment report. Fields marked optional were added with prompt v2 / assessment-criteria-2: reports
+ * stored before that lack them and are shown as they were (stored reports are never rewritten).
+ */
 export interface AssessmentReport {
   summaryVi: string
+  /** Overall assessment: readiness and score trend exactly as computed, with the wording around them. */
+  overall?: {
+    readiness: Readiness | null
+    scoreTrend: ScoreTrend
+    scoreTrendVi: string
+    masteryVi: string
+  }
   strengths: { lo: string; evidenceVi: string }[]
-  weaknesses: { lo: string; evidenceVi: string; severity: 'critical' | 'high' | 'medium' }[]
+  weaknesses: {
+    lo: string
+    evidenceVi: string
+    severity: 'critical' | 'high' | 'medium'
+    chapter?: number
+    section?: string
+    mistakes?: number
+    misconception?: Misconception | null
+    correctionVi?: string
+  }[]
   patterns: { kind: string; evidenceVi: string; strength: 'confirmed' | 'probable' | 'hypothesis' }[]
-  recommendations: { actionVi: string; los: string[]; whyVi: string }[]
+  /** Improvement analysis: LOs that improved, stayed the same or regressed (validated = with new questions). */
+  improvement?: {
+    summaryVi: string
+    improved: ImprovementItem[]
+    unchanged: ImprovementItem[]
+    regressed: ImprovementItem[]
+  }
+  /** Comparison reports only. */
+  comparison?: {
+    verdict: ComparisonVerdict
+    summaryVi: string
+    realImprovementVi: string[]
+    noImprovementVi: string[]
+    regressionVi: string[]
+    repeatedMistakes: { lo: string; evidenceVi: string }[]
+    newKnowledge: { lo: string; evidenceVi: string; validated: boolean }[]
+    unresolved: { lo: string; evidenceVi: string }[]
+    memorisationVi: string
+    timePressureVi: string
+  } | null
+  recommendations: {
+    actionVi: string
+    los: string[]
+    whyVi: string
+    /** Syllabus section to read, e.g. "4.2". */
+    sectionRef?: string
+    practiceVi?: string
+    verifyVi?: string
+    reassessVi?: string
+  }[]
   readinessVi: string
   confidence: Confidence
   limitationsVi: string[]
+}
+
+export interface ImprovementItem {
+  lo: string
+  validated: boolean
+  noteVi: string
 }
 
 export interface ExplanationReport {
@@ -225,15 +298,25 @@ export interface BankQuestionView {
   lo: string
   chapter: number
   k: KLevel
+  /** Number of options to choose (2 for "Select TWO"). */
+  select: number
+  difficulty: Question['difficulty']
   status: QuestionStatus
   stem: string
   options: QuestionOption[]
+  /** Empty while an exam is in progress (keysHidden). */
   answer: string[]
   syllabusRef: string
   explanation: QuestionExplanation | null
   review: QualityReview | null
   note: string
   createdAt: string
+  /** Approved by the AI review only, nobody has checked it yet (shown as a badge; the learner can confirm). */
+  aiOnly: boolean
+  /** The learner confirmed this version. */
+  humanReviewed: boolean
+  /** An exam is in progress: answer, explanation, review details and notes are withheld by the main process. */
+  keysHidden: boolean
 }
 
 export interface DiagnosticPrep {
@@ -322,4 +405,11 @@ export interface LessonView {
   practiceQuestions: number
   prev: string | null
   next: string | null
+}
+
+/** Result of answering the verification question of an AI explanation. */
+export interface CheckAnswerResult {
+  correct: boolean
+  answer: string[]
+  explanationVi: string
 }

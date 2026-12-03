@@ -102,7 +102,44 @@ CREATE TRIGGER IF NOT EXISTS istqb_term_answers_no_delete BEFORE DELETE ON istqb
 BEGIN SELECT RAISE(ABORT, 'istqb term answers are append-only'); END;
 `
 
+const V3 = `
+-- AI tutor conversations (learner questions and the tutor's grounded answers).
+CREATE TABLE IF NOT EXISTS istqb_tutor_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  thread TEXT NOT NULL,
+  role TEXT NOT NULL,
+  text TEXT NOT NULL,
+  lo TEXT,
+  refs TEXT NOT NULL DEFAULT '[]',
+  terms TEXT NOT NULL DEFAULT '[]',
+  follow_up TEXT,
+  source TEXT NOT NULL,
+  provider TEXT,
+  model TEXT,
+  context TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS istqb_tutor_messages_thread ON istqb_tutor_messages (thread, id);
+-- Answers to the AI verification question of an explanation report: append-only evidence.
+CREATE TABLE IF NOT EXISTS istqb_check_answers (
+  seq INTEGER PRIMARY KEY AUTOINCREMENT,
+  report_id INTEGER NOT NULL,
+  attempt_id TEXT NOT NULL,
+  item_index INTEGER NOT NULL,
+  lo TEXT NOT NULL,
+  chosen TEXT NOT NULL,
+  correct INTEGER NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS istqb_check_answers_attempt ON istqb_check_answers (attempt_id, item_index);
+CREATE TRIGGER IF NOT EXISTS istqb_check_answers_no_update BEFORE UPDATE ON istqb_check_answers
+BEGIN SELECT RAISE(ABORT, 'istqb check answers are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS istqb_check_answers_no_delete BEFORE DELETE ON istqb_check_answers
+BEGIN SELECT RAISE(ABORT, 'istqb check answers are append-only'); END;
+`
+
 export const ISTQB_MIGRATIONS: Migration[] = [
   { version: 1, name: 'istqb questions, attempts, reports', sql: V1 },
   { version: 2, name: 'istqb glossary term drills', sql: V2 },
+  { version: 3, name: 'istqb tutor and verification answers', sql: V3 },
 ]

@@ -3,6 +3,7 @@ import type { ModuleMain } from '../../types.main'
 import { GlossaryService } from './glossary'
 import { ISTQB_MIGRATIONS } from './migrations'
 import { IstqbService } from './service'
+import { TutorService } from './tutor'
 
 export const istqbMain: ModuleMain = {
   id: 'istqb',
@@ -10,6 +11,7 @@ export const istqbMain: ModuleMain = {
   register(router, kernel) {
     const svc = new IstqbService(kernel)
     const gloss = new GlossaryService(kernel)
+    const tutor = new TutorService(kernel, (attemptId, index) => svc.reviewedQuestion(attemptId, index))
     router.handle('istqb:overview', () => svc.overview())
     router.handle('istqb:start', (input) => svc.start(input))
     router.handle('istqb:exam', ({ attemptId }) => svc.exam(attemptId))
@@ -35,5 +37,9 @@ export const istqbMain: ModuleMain = {
     router.handle('istqb:termAnswer', (input) => gloss.answer(input))
     router.handle('istqb:lessons', () => svc.lessons())
     router.handle('istqb:lesson', ({ lo }) => svc.lesson(lo))
+    router.handle('istqb:tutorAsk', (input) => tutor.ask(input))
+    router.handle('istqb:tutorThread', ({ thread }) => tutor.thread(thread))
+    router.handle('istqb:tutorThreads', () => tutor.threads())
+    router.handle('istqb:checkAnswer', (input) => svc.checkAnswer(input))
   },
 }

@@ -5,7 +5,7 @@ import type { AttemptItem, AttemptRecord, BlueprintGroup, KLevel, Misconception,
 
 /** Version of the scoring and assessment rules; stored with every attempt and report. */
 export const SCORING_VERSION = 'ctfl-4.0.1/scoring-1'
-export const CRITERIA_VERSION = 'assessment-criteria-1'
+export const CRITERIA_VERSION = 'assessment-criteria-2'
 
 // ---------- mastery bands (internal learning indicators, NOT official ISTQB grades) ----------
 export type MasteryBand = 'critical' | 'weak' | 'basic' | 'good' | 'strong' | 'potential'
@@ -279,6 +279,76 @@ export interface ErrorPattern {
   strength: 'confirmed' | 'probable' | 'hypothesis'
 }
 
+/** Exam behaviour over several attempts, including questions skipped or changed again and again. */
+export interface BehaviourAcross {
+  attempts: number
+  answered: number
+  avgTimeSec: number | null
+  avgTimeCorrectSec: number | null
+  avgTimeWrongSec: number | null
+  changed: number
+  changedCorrectToWrong: number
+  changedWrongToCorrect: number
+  skipped: number
+  /** Accuracy of answers given in the last 15% of the allowed time vs. the rest (time pressure). */
+  lateCorrectPct: number | null
+  earlyCorrectPct: number | null
+  lateAnswered: number
+  fastWrong: number
+  /** The same question skipped in two or more attempts. */
+  repeatedlySkipped: { qid: string; lo: string; times: number }[]
+  /** The same question whose answer was changed in two or more attempts, or 3+ times in one. */
+  oftenChanged: { qid: string; lo: string; times: number }[]
+}
+
+export function behaviourAcross(attempts: AttemptRecord[]): BehaviourAcross {
+  const done = submitted(attempts)
+  const items = done.flatMap((a) => a.items.map((it) => ({ a, it })))
+  const answered = items.filter(({ it }) => !isSkipped(it))
+  const late = answered.filter(
+    ({ a, it }) => it.answeredAtSec !== null && it.answeredAtSec >= a.config.minutes * 60 * 0.85,
+  )
+  const early = answered.filter(
+    ({ a, it }) => it.answeredAtSec !== null && it.answeredAtSec < a.config.minutes * 60 * 0.85,
+  )
+  const pctOf = (xs: typeof items) =>
+    xs.length ? Math.round((xs.filter(({ it }) => isCorrect(it)).length / xs.length) * 100) : null
+  const changedItems = items.filter(({ it }) => it.changes > 0 && it.firstGiven)
+  const count = (pick: (it: AttemptItem) => number) => {
+    const m = new Map<string, { qid: string; lo: string; times: number }>()
+    for (const { it } of items) {
+      const n = pick(it)
+      if (!n) continue
+      const e = m.get(it.qid) ?? { qid: it.qid, lo: it.lo, times: 0 }
+      e.times += n
+      m.set(it.qid, e)
+    }
+    return [...m.values()]
+  }
+  const skippedBy = count((it) => (isSkipped(it) ? 1 : 0)).filter((x) => x.times >= 2)
+  const changedBy = new Map(count((it) => (it.changes > 0 ? 1 : 0)).map((x) => [x.qid, x]))
+  const oftenChanged = count((it) => it.changes).filter((x) => (changedBy.get(x.qid)?.times ?? 0) >= 2 || x.times >= 3)
+  return {
+    attempts: done.length,
+    answered: answered.length,
+    avgTimeSec: avg(answered.map(({ it }) => it.timeSec)),
+    avgTimeCorrectSec: avg(answered.filter(({ it }) => isCorrect(it)).map(({ it }) => it.timeSec)),
+    avgTimeWrongSec: avg(answered.filter(({ it }) => !isCorrect(it)).map(({ it }) => it.timeSec)),
+    changed: changedItems.length,
+    changedCorrectToWrong: changedItems.filter(({ it }) => sameSet(it.firstGiven!, it.correct) && !isCorrect(it))
+      .length,
+    changedWrongToCorrect: changedItems.filter(({ it }) => !sameSet(it.firstGiven!, it.correct) && isCorrect(it))
+      .length,
+    skipped: items.length - answered.length,
+    lateCorrectPct: pctOf(late),
+    earlyCorrectPct: pctOf(early),
+    lateAnswered: late.length,
+    fastWrong: answered.filter(({ it }) => it.k >= 2 && it.timeSec > 0 && it.timeSec < 20 && !isCorrect(it)).length,
+    repeatedlySkipped: skippedBy.sort((x, y) => y.times - x.times).slice(0, 10),
+    oftenChanged: oftenChanged.sort((x, y) => y.times - x.times).slice(0, 10),
+  }
+}
+
 export function errorPatterns(attempts: AttemptRecord[]): ErrorPattern[] {
   const done = submitted(attempts)
   const map = new Map<string, { count: number; los: Set<string>; sessions: Set<string> }>()
@@ -418,13 +488,29 @@ export interface Comparability {
   sharedQuestions: number
 }
 
+/** Vietnamese names of the exam modes, for messages shown to the learner. */
+const MODE_NAME_VI: Record<string, string> = {
+  standard: 'đề chuẩn 40 câu',
+  adaptive: 'luyện thích ứng',
+  diagnostic: 'chẩn đoán',
+  sample: 'đề mẫu chính thức',
+}
+
+const DIFFICULTY_SCORE = { easy: 1, medium: 2, hard: 3 } as const
+/** Mean estimated difficulty of an attempt's questions, or null when fewer than 80% carry a difficulty snapshot. */
+function meanDifficulty(a: AttemptRecord): number | null {
+  const ds = a.items.flatMap((i) => (i.difficulty ? [DIFFICULTY_SCORE[i.difficulty]] : []))
+  if (!a.items.length || ds.length < a.items.length * 0.8) return null
+  return ds.reduce((x, y) => x + y, 0) / ds.length
+}
+
 export function comparability(a: AttemptRecord, b: AttemptRecord): Comparability {
   const limitations: string[] = []
   if (a.syllabusVersion !== b.syllabusVersion) limitations.push('Khác phiên bản syllabus.')
   if (a.templateVersion !== b.templateVersion) limitations.push('Khác phiên bản cấu trúc đề (blueprint).')
   if (a.mode !== b.mode)
     limitations.push(
-      `Khác loại bài: ${a.mode} và ${b.mode} – bài chẩn đoán/thích ứng cố ý tập trung vào điểm yếu nên điểm không so trực tiếp với đề chuẩn.`,
+      `Khác loại bài: ${MODE_NAME_VI[a.mode] ?? a.mode} và ${MODE_NAME_VI[b.mode] ?? b.mode} – bài chẩn đoán/thích ứng cố ý tập trung vào điểm yếu nên điểm không so trực tiếp với đề chuẩn.`,
     )
   if (a.items.length !== b.items.length) limitations.push(`Số câu khác nhau (${a.items.length} và ${b.items.length}).`)
   const la = new Set(a.items.map((i) => i.lo))
@@ -440,6 +526,14 @@ export function comparability(a: AttemptRecord, b: AttemptRecord): Comparability
   const kb = [1, 2, 3].map((k) => b.items.filter((i) => i.k === k).length)
   if (ka.some((n, i) => Math.abs(n - kb[i]!) > Math.max(2, a.items.length * 0.1)))
     limitations.push(`Phân bổ cấp K khác nhau (K1/K2/K3: ${ka.join('/')} và ${kb.join('/')}).`)
+  // Comparable difficulty: the mean estimated difficulty (easy 1, medium 2, hard 3) of the questions, from the
+  // snapshot taken when each attempt started (older attempts have none, then no claim is made either way).
+  const da = meanDifficulty(a)
+  const db = meanDifficulty(b)
+  if (da !== null && db !== null && Math.abs(da - db) >= 0.3)
+    limitations.push(
+      `Độ khó ước tính khác nhau (trung bình ${da.toFixed(1)} và ${db.toFixed(1)} trên thang dễ 1 – vừa 2 – khó 3).`,
+    )
   const qa = new Set(a.items.map((i) => i.qid))
   const sharedQuestions = b.items.filter((i) => qa.has(i.qid)).length
   if (sharedQuestions > b.items.length * 0.3)
@@ -527,6 +621,10 @@ export interface ReadinessResult {
   risks: string[]
   criticalLos: string[]
   standardAttempts: number
+  /** Learning Objectives with at least one answer, out of all LOs of the syllabus. */
+  coverage: { answered: number; total: number }
+  /** What to do next, most important first (derived from the risks; never a promise). */
+  actions: string[]
 }
 
 /** Readiness from the latest standard mock exams. Never promises a pass. */
@@ -547,6 +645,8 @@ export function readinessOf(attempts: AttemptRecord[], los: SyllabusLo[], passPc
       risks: ['Không thể đánh giá mức sẵn sàng khi chưa làm đề chuẩn.'],
       criticalLos,
       standardAttempts: 0,
+      coverage: { answered: mastery.filter((m) => m.answered > 0).length, total: los.length },
+      actions: ['Làm một đề thi thử chuẩn 40 câu trong đúng thời gian để có số liệu đầu tiên.'],
     }
   const pcts = recent.map((a) => Math.round((a.score / a.maxScore) * 100))
   const mean = pcts.reduce((s, x) => s + x, 0) / pcts.length
@@ -557,9 +657,24 @@ export function readinessOf(attempts: AttemptRecord[], los: SyllabusLo[], passPc
   for (const c of chapters)
     if (c.answered >= 4 && c.pct < passPct)
       risks.push(`Chương ${c.key}: ${c.pct}% (${c.correct}/${c.answered}) – dưới ngưỡng.`)
-  const k3 = kLevels.find((k) => k.key === 'K3')
-  if (k3 && k3.answered >= 5 && k3.pct < passPct)
-    risks.push(`Câu K3 (áp dụng kỹ thuật): ${k3.pct}% – điểm yếu ở phần chiếm nhiều thời gian nhất.`)
+  const K_VI: Record<string, string> = {
+    K1: 'Câu K1 (nhớ khái niệm)',
+    K2: 'Câu K2 (hiểu, phân biệt)',
+    K3: 'Câu K3 (áp dụng kỹ thuật)',
+  }
+  for (const k of kLevels)
+    if (k.answered >= 5 && k.pct < passPct)
+      risks.push(
+        `${K_VI[k.key] ?? k.key}: ${k.pct}% (${k.correct}/${k.answered}) – dưới ngưỡng${k.key === 'K3' ? ', và đây là phần tốn nhiều thời gian nhất' : ''}.`,
+      )
+  // LO coverage over the whole record: a good score on a few LOs says nothing about the others.
+  const coveredLos = mastery.filter((m) => m.answered > 0).length
+  evidence.push(`Đã có câu trả lời cho ${coveredLos}/${los.length} Learning Objective.`)
+  const lowCoverage = coveredLos < los.length * 0.8
+  if (lowCoverage)
+    risks.push(
+      `Mới có bằng chứng cho ${coveredLos}/${los.length} LO – ${los.length - coveredLos} LO chưa được kiểm tra lần nào.`,
+    )
   if (sd >= 8) risks.push(`Điểm dao động mạnh (độ lệch ${Math.round(sd)} điểm %) – kết quả chưa ổn định.`)
   const mem = recent.map(memorySignal)
   const freshPct = recent.flatMap((a) => a.items.filter((i) => i.seenBefore === 0 && !isSkipped(i)))
@@ -580,10 +695,33 @@ export function readinessOf(attempts: AttemptRecord[], los: SyllabusLo[], passPc
   const freshOk = freshScore === null || freshScore >= passPct
   if (mean < passPct - 5 || min < passPct - 15) level = 'not_ready'
   else if (mean < passPct + 5 || min < passPct) level = 'borderline'
-  else if (mean < passPct + 15 || !freshOk || mostlyRepeats || risks.length >= 2) level = 'approaching'
+  else if (mean < passPct + 15 || !freshOk || mostlyRepeats || lowCoverage || risks.length >= 2) level = 'approaching'
   else level = 'likely_ready'
   const confidence: Confidence = recent.length < 2 ? 'low' : recent.length < 3 || sd >= 8 ? 'moderate' : 'high'
-  return { level, confidence, evidence, risks, criticalLos, standardAttempts: std.length }
+  const actions: string[] = []
+  if (criticalLos.length)
+    actions.push(
+      `Học lại bài của ${criticalLos.slice(0, 3).join(', ')}${criticalLos.length > 3 ? '…' : ''} rồi làm bài chẩn đoán chỉ gồm câu chưa gặp.`,
+    )
+  const weakK = kLevels.filter((k) => k.answered >= 5 && k.pct < passPct).map((k) => k.key)
+  if (weakK.includes('K3'))
+    actions.push('Luyện các LO K3 của chương 4 (kỹ thuật thiết kế test) bằng bài luyện thích ứng.')
+  if (lowCoverage) actions.push('Làm bài luyện thích ứng để phủ các LO chưa có câu trả lời.')
+  if (mem.some((m) => m.possibleMemorisation) || mostlyRepeats)
+    actions.push('Kiểm chứng bằng câu mới: dùng bài chẩn đoán thay vì làm lại đề cũ.')
+  if (timeouts) actions.push('Làm đề chuẩn có bấm giờ và tập bỏ qua câu khó, quay lại sau.')
+  if (recent.length < 3) actions.push(`Làm thêm ${3 - recent.length} đề chuẩn 40 câu để đánh giá ổn định hơn.`)
+  if (!actions.length) actions.push('Giữ nhịp: mỗi tuần một đề chuẩn và kiểm tra lại các LO cũ bằng câu mới.')
+  return {
+    level,
+    confidence,
+    evidence,
+    risks,
+    criticalLos,
+    standardAttempts: std.length,
+    coverage: { answered: coveredLos, total: los.length },
+    actions,
+  }
 }
 
 // ---------- exam assembly ----------
@@ -669,11 +807,26 @@ export function assembleAdaptive(
     if (!share || totalAnswered < 20) return false
     return (chapterAnswered.get(chapter) ?? 0) / totalAnswered < share / 2
   }
+  // K-level the learner is weak at (65% threshold, 5+ answers): its LOs get more questions. Without K data, K3
+  // (application, most exam time) gets a small default boost.
+  const kStat = new Map<number, { answered: number; correct: number }>()
+  for (const m of mastery) {
+    const e = kStat.get(m.k) ?? { answered: 0, correct: 0 }
+    e.answered += m.answered
+    e.correct += m.correct
+    kStat.set(m.k, e)
+  }
+  const kBonus = (k: number) => {
+    const e = kStat.get(k)
+    if (!e || e.answered < 5) return k === 3 ? 1 : 0
+    const p = e.correct / e.answered
+    return p < 0.5 ? 3 : p < 0.65 ? 2 : 0
+  }
   const weight = (m: LoMastery | undefined, lo: string) => {
     if (focus.length) return focus.includes(lo) ? 10 : 0
-    if (!m || m.answered === 0) return 3 + (m && underTested(m.chapter) ? 2 : 0)
+    if (!m || m.answered === 0) return 3 + (m ? kBonus(m.k) + (underTested(m.chapter) ? 2 : 0) : 0)
     let w = m.band === 'critical' ? 8 : m.band === 'weak' ? 6 : m.band === 'basic' ? 4 : m.band === 'good' ? 2 : 1
-    w += (m.recurringError ? 3 : 0) + (m.k === 3 ? 1 : 0)
+    w += (m.recurringError ? 3 : 0) + kBonus(m.k)
     if (m.lastAt) {
       const days = (now - new Date(m.lastAt).getTime()) / 86_400_000
       w += ADAPTIVE_STALE.find((s) => days >= s.days)?.bonus ?? 0

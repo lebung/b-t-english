@@ -2,10 +2,12 @@
 import { z } from 'zod'
 import { channel, clampedNumber, NoInput, type ChannelDef } from '@shared/ipc'
 import type { AttemptSummary } from './shared/analysis'
+import type { TutorThreadItem, TutorThreadView } from './shared/tutor'
 import type { ExamView } from './shared/types'
 import type {
   AttemptResultView,
   BankQuestionView,
+  CheckAnswerResult,
   ComparisonView,
   DashboardView,
   DiagnosticPrep,
@@ -81,6 +83,7 @@ export const istqbContract = {
         mode: Mode.optional(),
         from: z.string().max(30).optional(),
         to: z.string().max(30).optional(),
+        last: z.number().int().min(1).max(200).optional(),
       })
       .default({}),
   ),
@@ -105,6 +108,20 @@ export const istqbContract = {
   /** Vietnamese lessons, one per Learning Objective. */
   'istqb:lessons': channel<LessonListItem[]>()(NoInput),
   'istqb:lesson': channel<LessonView>()(z.object({ lo: Lo })),
+  /** AI tutor grounded in the syllabus extract, lessons and Glossary (answers from the material without an AI key). */
+  'istqb:tutorAsk': channel<TutorThreadView>()(
+    z.object({
+      thread: Id.optional(),
+      text: z.string().trim().min(1).max(1000),
+      lo: Lo.optional(),
+      attemptId: Id.optional(),
+      index: z.number().int().min(0).max(99).optional(),
+    }),
+  ),
+  'istqb:tutorThread': channel<TutorThreadView>()(z.object({ thread: Id })),
+  'istqb:tutorThreads': channel<TutorThreadItem[]>()(NoInput),
+  /** Answer to the verification question of an AI explanation (stored as evidence). */
+  'istqb:checkAnswer': channel<CheckAnswerResult>()(z.object({ reportId: z.number().int().positive(), key: Key })),
   /** Strict assessment report, stored as a new version (never overwritten). */
   'istqb:report': channel<ReportView>()(
     z.object({
@@ -117,6 +134,7 @@ export const istqbContract = {
     z.object({ kind: z.enum(['attempt', 'comparison', 'gaps', 'readiness', 'explanation']).optional() }).default({}),
   ),
   'istqb:reportGet': channel<ReportView>()(z.object({ id: z.number().int().positive() })),
+  /** The question bank. While an exam is in progress every key, explanation and review is withheld (keysHidden). */
   'istqb:bank': channel<BankQuestionView[]>()(
     z.object({ status: Status.optional(), source: z.string().max(20).optional() }).default({}),
   ),

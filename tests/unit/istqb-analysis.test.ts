@@ -203,8 +203,19 @@ describe('comparison', () => {
     const diag = attempt([item('FL-4.2.1', true), item('FL-4.2.2', false)], { mode: 'diagnostic' })
     const c = comparability(fullExam(30), diag)
     expect(c.comparable).toBe(false)
-    expect(c.limitations.join(' ')).toMatch(/diagnostic/)
+    expect(c.limitations.join(' ')).toMatch(/chẩn đoán/)
+    expect(c.limitations.join(' ')).not.toMatch(/standard|diagnostic/) // Vietnamese mode names only
     expect(c.limitations.join(' ')).toMatch(/Số câu khác nhau/)
+  })
+
+  it('flags a different estimated difficulty, and makes no claim for attempts without a difficulty snapshot', () => {
+    const tag = (e: ReturnType<typeof fullExam>, d: 'easy' | 'medium' | 'hard') =>
+      attempt(e.items.map((i) => ({ ...i, difficulty: d })))
+    const hard = comparability(tag(fullExam(24), 'medium'), tag(fullExam(30), 'easy'))
+    expect(hard.comparable).toBe(false)
+    expect(hard.limitations.join(' ')).toContain('Độ khó ước tính khác nhau (trung bình 2.0 và 1.0')
+    expect(comparability(tag(fullExam(24), 'medium'), tag(fullExam(30), 'medium')).comparable).toBe(true)
+    expect(comparability(fullExam(24), tag(fullExam(30), 'hard')).comparable).toBe(true)
   })
 
   it('warns when the score may come from repeated questions', () => {
@@ -241,9 +252,20 @@ describe('readiness', () => {
   })
 
   it('never reports readiness from one strong exam with high confidence, and never promises a pass', () => {
+    // one 40-question exam covers at most 40 of the 64 LOs: never more than "approaching"
     const one = readinessOf([fullExam(38)], syllabus.los)
-    expect(one.level).toBe('likely_ready')
+    expect(one.level).toBe('approaching')
     expect(one.confidence).toBe('low')
+    expect(one.risks.join(' ')).toMatch(/LO chưa được kiểm tra/)
+    // with every LO answered (e.g. adaptive practice) the same strong exam can count as likely ready
+    const all = attempt(
+      syllabus.los.map((l) => item(l.id, true)),
+      { mode: 'adaptive' },
+    )
+    const covered = readinessOf([all, fullExam(38)], syllabus.los)
+    expect(covered.coverage).toEqual({ answered: 64, total: 64 })
+    expect(covered.level).toBe('likely_ready')
+    expect(covered.confidence).toBe('low')
     const three = readinessOf([fullExam(36), fullExam(37), fullExam(38)], syllabus.los)
     expect(three.confidence).toBe('high')
     expect(JSON.stringify(three)).not.toMatch(/chắc chắn đỗ|đảm bảo đỗ|guarantee/i)
@@ -387,5 +409,49 @@ describe('duplicate detection', () => {
       'Which test technique is most suitable for testing the boundaries of an input field that accepts ages from 18 to 65?'
     expect(similarity(a, b)).toBeGreaterThan(0.6)
     expect(similarity(a, 'What is the main purpose of a retrospective in an agile team?')).toBeLessThan(0.1)
+  })
+})
+
+describe('adaptive exams and the learner K-level results', () => {
+  it('gives more questions to the K-level the learner keeps getting wrong', () => {
+    const bankK: BankEntry[] = syllabus.los.flatMap((l) =>
+      [1, 2].map((n) => ({
+        q: {
+          id: `${l.id}-${n}`,
+          version: 1,
+          source: 'bundled',
+          official: false,
+          originLabel: 't',
+          provenance: {},
+          private: false,
+          syllabusVersion: '4.0.1',
+          lo: l.id,
+          chapter: l.chapter,
+          k: l.k,
+          select: 1,
+          difficulty: 'medium',
+          stem: `Q ${l.id} ${n}`,
+          options: [],
+          answer: ['a'],
+          syllabusRef: l.section,
+          explanation: null,
+          status: 'approved',
+          review: null,
+          createdAt: '2026-12-02',
+        } as Question,
+        exposure: 0,
+      })),
+    )
+    // every LO answered once; K1 always wrong, K2/K3 always right
+    const as = [
+      attempt(syllabus.los.map((l) => item(l.id, l.k !== 1))),
+      attempt(syllabus.los.map((l) => item(l.id, l.k !== 1))),
+    ]
+    const m = masteryByLo(as, syllabus.los)
+    const k1 = Array.from({ length: 20 }, (_, s) => assembleAdaptive(m, bankK, 20, seeded(s + 1)))
+      .flat()
+      .filter((q) => q.k === 1).length
+    const share = syllabus.los.filter((l) => l.k === 1).length / syllabus.los.length
+    expect(k1 / 400).toBeGreaterThan(share)
   })
 })

@@ -1,30 +1,43 @@
 // Result of a submitted attempt: score against the pass mark, chapter and K-level results, exam behaviour, weak LOs,
 // then every question with the key, the learner's answer, the explanation of each option and the misconception.
-import { ArrowLeft, FileSearch, Flag, Sparkles, Stethoscope } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowLeft, FileSearch, Flag, MessageCircleQuestion, Sparkles, Stethoscope } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Badge, Button, Card, ErrorState, LoadingBlock, Section, StatTile, Tabs } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
-import type { ExplanationReport, ReviewItem } from '../../shared/views'
+import type { CheckAnswerResult, ExplanationReport, ReviewItem } from '../../shared/views'
 import { CONFIDENCE, dateVi, mmss, MODE_VI, PATTERN_VI, pct, QuestionBody } from '../components/common'
 import { startDiagnostic } from '../diagnostic'
 
-function ItemCard({ it, attemptId }: { it: ReviewItem; attemptId: string }) {
-  const [deep, setDeep] = useState<ExplanationReport | null>(null)
+function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: string; refreshKey: number }) {
+  const navigate = useNavigate()
+  const [deep, setDeep] = useState<{ id: number; data: ExplanationReport } | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
+  // A stored AI explanation is shown again instead of asking the AI a second time.
+  useEffect(() => {
+    if (!it.explainReportId || deep?.id === it.explainReportId) return
+    let live = true
+    api('istqb:reportGet', { id: it.explainReportId })
+      .then((r) => live && setDeep({ id: r.id, data: r.data as ExplanationReport }))
+      .catch(() => undefined)
+    return () => {
+      live = false
+    }
+  }, [it.explainReportId, refreshKey, deep?.id])
   const ask = async () => {
     setBusy(true)
     setErr(null)
     try {
       const r = await api('istqb:explain', { attemptId, index: it.index })
-      setDeep(r.data as ExplanationReport)
+      setDeep({ id: r.id, data: r.data as ExplanationReport })
     } catch (e) {
       setErr(toApiError(e).message)
     } finally {
       setBusy(false)
     }
   }
+  const d = deep?.data
   return (
     <Card className="space-y-3" data-testid={`istqb-review-${it.index}`}>
       <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -69,20 +82,43 @@ function ItemCard({ it, attemptId }: { it: ReviewItem; attemptId: string }) {
           <p className="text-muted">
             <b>Ví dụ:</b> {it.explanation.exampleVi}
           </p>
+          {it.explanation.writtenBy && <p className="text-xs text-faint">{it.explanation.writtenBy}</p>}
         </div>
       )}
-      {deep ? (
-        <div className="space-y-2 rounded-xl border border-accent/40 p-3 text-sm">
-          <p>
-            <b>Vì sao đúng:</b> {deep.whyCorrectVi}
+      {d ? (
+        <div
+          className="space-y-2 rounded-xl border border-accent/40 p-3 text-sm"
+          data-testid={`istqb-deep-${it.index}`}
+        >
+          <p className="text-xs font-semibold text-muted">
+            Giải thích sâu (AI, theo syllabus mục {d.syllabusRef || it.syllabusRef})
           </p>
           <p>
-            <b>Hiểu nhầm thường gặp:</b> {deep.misconceptionVi}
+            <b>Khái niệm được hỏi:</b> {d.conceptVi}
           </p>
-          <p className="text-muted">{deep.exampleVi}</p>
+          <p>
+            <b>Vì sao đáp án {it.correct.map((c) => c.toUpperCase()).join(', ')} đúng:</b> {d.whyCorrectVi}
+          </p>
+          <ul className="space-y-1">
+            {it.options.map((o) =>
+              d.optionsVi[o.key] ? (
+                <li key={o.key}>
+                  <b className="uppercase">{o.key}.</b> {d.optionsVi[o.key]}
+                </li>
+              ) : null,
+            )}
+          </ul>
+          <p>
+            <b>{it.ok ? 'Điều cần chắc chắn bạn hiểu' : 'Hiểu nhầm đằng sau lựa chọn của bạn'}:</b> {d.misconceptionVi}
+          </p>
+          <p className="text-muted">
+            <b>Ví dụ thực tế:</b> {d.exampleVi}
+          </p>
           <div className="rounded-lg bg-surface-2 p-3">
-            <div className="mb-1 text-xs font-semibold text-muted">Câu kiểm chứng mới</div>
-            <VerifyQuestion check={deep.check} />
+            <div className="mb-1 text-xs font-semibold text-muted">
+              Câu kiểm chứng mới (cùng khái niệm, tình huống khác)
+            </div>
+            <VerifyQuestion reportId={deep!.id} check={d.check} previous={it.check} />
           </div>
         </div>
       ) : (
@@ -92,18 +128,47 @@ function ItemCard({ it, attemptId }: { it: ReviewItem; attemptId: string }) {
           icon={<Sparkles className="size-4" />}
           loading={busy}
           onClick={() => void ask()}
+          data-testid={`istqb-explain-${it.index}`}
         >
-          Giải thích sâu + câu kiểm chứng (AI)
+          {it.ok ? 'Bạn chọn đúng – kiểm tra hiểu thật bằng câu mới (AI)' : 'Giải thích sâu + câu kiểm chứng (AI)'}
         </Button>
       )}
+      <Button
+        size="sm"
+        variant="ghost"
+        icon={<MessageCircleQuestion className="size-4" />}
+        onClick={() => navigate(`/istqb/tutor?attempt=${attemptId}&index=${it.index}`)}
+      >
+        Hỏi gia sư về câu này
+      </Button>
       {err && <p className="text-sm text-danger">{err}</p>}
     </Card>
   )
 }
 
-function VerifyQuestion({ check }: { check: ExplanationReport['check'] }) {
-  const [sel, setSel] = useState<string[]>([])
-  const done = sel.length === 1
+function VerifyQuestion({
+  reportId,
+  check,
+  previous,
+}: {
+  reportId: number
+  check: ExplanationReport['check']
+  previous: ReviewItem['check']
+}) {
+  const [sel, setSel] = useState<string[]>(previous ? [previous.chosen] : [])
+  const [res, setRes] = useState<CheckAnswerResult | null>(
+    previous ? { correct: previous.correct, answer: check.answer, explanationVi: check.explanationVi } : null,
+  )
+  const [err, setErr] = useState<string | null>(null)
+  const choose = async (k: string) => {
+    if (res) return
+    setSel([k])
+    try {
+      setRes(await api('istqb:checkAnswer', { reportId, key: k }))
+    } catch (e) {
+      setErr(toApiError(e).message)
+    }
+  }
   return (
     <div className="space-y-2">
       <QuestionBody
@@ -111,10 +176,18 @@ function VerifyQuestion({ check }: { check: ExplanationReport['check'] }) {
         options={check.options}
         select={1}
         selected={sel}
-        onToggle={(k) => !done && setSel([k])}
-        correct={done ? check.answer : undefined}
+        onToggle={(k) => void choose(k)}
+        correct={res ? res.answer : undefined}
       />
-      {done && <p className="text-sm">{check.explanationVi}</p>}
+      {res && (
+        <p className={res.correct ? 'text-sm text-success' : 'text-sm text-danger'} data-testid="istqb-check-result">
+          {res.correct
+            ? 'Đúng – một dấu hiệu bạn hiểu khái niệm (đã lưu làm bằng chứng).'
+            : 'Chưa đúng – khái niệm này cần học lại (đã lưu làm bằng chứng).'}{' '}
+          <span className="text-ink">{res.explanationVi}</span>
+        </p>
+      )}
+      {err && <p className="text-sm text-danger">{err}</p>}
     </div>
   )
 }
@@ -126,7 +199,19 @@ export default function IstqbResultPage() {
   const [filter, setFilter] = useState<'all' | 'wrong' | 'marked'>('wrong')
   const [busy, setBusy] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
+  const [batch, setBatch] = useState<{ done: number; total: number } | null>(null)
+  const [refreshKey, setRefreshKey] = useState(0)
 
+  if (error && error.code === 'exam_running')
+    return (
+      <Card className="space-y-3" data-testid="istqb-result-hidden">
+        <p className="font-semibold">Đang có bài thi chưa nộp</p>
+        <p className="text-sm text-muted">{error.message}</p>
+        <Button variant="primary" size="sm" onClick={() => navigate('/istqb')}>
+          Về trang ISTQB
+        </Button>
+      </Card>
+    )
   if (error) return <ErrorState error={error} onRetry={() => void reload()} />
   if (!data) return <LoadingBlock rows={4} />
   const s = data.summary
@@ -143,6 +228,24 @@ export default function IstqbResultPage() {
       setErr(toApiError(e).message)
     } finally {
       setBusy(null)
+    }
+  }
+  /** Asks the AI to explain every wrong or blank question that has no stored explanation yet, one by one. */
+  const explainAll = async () => {
+    const todo = data.items.filter((it) => !it.ok && !it.explainReportId)
+    setErr(null)
+    setBatch({ done: 0, total: todo.length })
+    try {
+      for (const [n, it] of todo.entries()) {
+        await api('istqb:explain', { attemptId: id, index: it.index })
+        setBatch({ done: n + 1, total: todo.length })
+      }
+    } catch (e) {
+      setErr(toApiError(e).message)
+    } finally {
+      setBatch(null)
+      await reload()
+      setRefreshKey((x) => x + 1)
     }
   }
   const diagnose = async () => {
@@ -281,20 +384,33 @@ export default function IstqbResultPage() {
       <Section
         title="Xem lại từng câu"
         actions={
-          <Tabs
-            value={filter}
-            onChange={setFilter}
-            items={[
-              { value: 'wrong', label: 'Sai/bỏ trống', count: data.items.filter((x) => !x.ok).length },
-              { value: 'marked', label: 'Đã đánh dấu', count: data.items.filter((x) => x.marked).length },
-              { value: 'all', label: 'Tất cả', count: data.items.length },
-            ]}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            {data.items.some((it) => !it.ok && !it.explainReportId) && (
+              <Button
+                size="sm"
+                icon={<Sparkles className="size-4" />}
+                loading={!!batch}
+                onClick={() => void explainAll()}
+                data-testid="istqb-explain-all"
+              >
+                {batch ? `Đang giải thích ${batch.done}/${batch.total}` : 'Giải thích tất cả câu sai (AI)'}
+              </Button>
+            )}
+            <Tabs
+              value={filter}
+              onChange={setFilter}
+              items={[
+                { value: 'wrong', label: 'Sai/bỏ trống', count: data.items.filter((x) => !x.ok).length },
+                { value: 'marked', label: 'Đã đánh dấu', count: data.items.filter((x) => x.marked).length },
+                { value: 'all', label: 'Tất cả', count: data.items.length },
+              ]}
+            />
+          </div>
         }
       >
         <div className="space-y-3">
           {items.map((it) => (
-            <ItemCard key={it.index} it={it} attemptId={id} />
+            <ItemCard key={it.index} it={it} attemptId={id} refreshKey={refreshKey} />
           ))}
         </div>
       </Section>

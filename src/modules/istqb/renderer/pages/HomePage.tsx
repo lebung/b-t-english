@@ -3,17 +3,34 @@
 import { BarChart3, BookCheck, ClipboardList, FileText, History, PlayCircle, Stethoscope, Target } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Badge, Button, Card, ErrorState, LoadingBlock, PageHeader, Section, StatTile, Toggle } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  ErrorState,
+  LoadingBlock,
+  PageHeader,
+  Section,
+  Select,
+  StatTile,
+  Toggle,
+} from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { ExamMode } from '../../shared/types'
-import { CONFIDENCE, dateVi, MODE_VI, READINESS } from '../components/common'
-import { startDiagnostic } from '../diagnostic'
+import { CONFIDENCE, dateVi, MODE_VI } from '../components/common'
+import { ReadinessCard } from '../components/ReadinessCard'
+import { nonNativePref, setNonNativePref, startDiagnostic } from '../diagnostic'
 
 export default function IstqbHomePage() {
   const navigate = useNavigate()
   const { data, error, reload } = useApi('istqb:overview', undefined, [])
-  const [nonNative, setNonNative] = useState(true)
+  const [nonNative, setNonNativeState] = useState(nonNativePref)
+  const setNonNative = (on: boolean) => {
+    setNonNativeState(on)
+    setNonNativePref(on)
+  }
   const [busy, setBusy] = useState<string | null>(null)
+  const [size, setSize] = useState(20)
   const [err, setErr] = useState<string | null>(null)
 
   const start = async (mode: ExamMode, extra: { size?: number; sampleSet?: string } = {}) => {
@@ -107,17 +124,31 @@ export default function IstqbHomePage() {
                 <Target className="size-4" /> Luyện thích ứng
               </div>
               <p className="mt-1 text-sm text-muted">
-                20 câu dồn vào LO yếu và LO chưa làm. Không phải đề thi thử – điểm không dùng để dự đoán kết quả thi.
+                Dồn vào LO yếu, LO chưa làm hoặc lâu chưa luyện, cấp K bạn hay sai và chương ít được luyện. Không phải
+                đề thi thử – điểm không dùng để dự đoán kết quả thi.
               </p>
-              <Button
-                className="mt-3"
-                loading={busy === 'adaptive'}
-                disabled={!!data.inProgress}
-                onClick={() => void start('adaptive', { size: 20 })}
-                data-testid="istqb-start-adaptive"
-              >
-                Luyện 20 câu
-              </Button>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Select
+                  value={size}
+                  onChange={(e) => setSize(Number(e.target.value))}
+                  aria-label="Số câu luyện thích ứng"
+                  className="w-28"
+                >
+                  {[10, 20, 30, 40].map((n) => (
+                    <option key={n} value={n}>
+                      {n} câu
+                    </option>
+                  ))}
+                </Select>
+                <Button
+                  loading={busy === 'adaptive'}
+                  disabled={!!data.inProgress}
+                  onClick={() => void start('adaptive', { size })}
+                  data-testid="istqb-start-adaptive"
+                >
+                  Luyện {size} câu
+                </Button>
+              </div>
             </div>
             <div className="rounded-xl border border-line p-4">
               <div className="flex items-center gap-2 font-semibold">
@@ -172,29 +203,7 @@ export default function IstqbHomePage() {
           )}
         </Card>
 
-        <Card className="space-y-3" data-testid="istqb-readiness">
-          <h2 className="font-display text-lg font-semibold">Mức sẵn sàng thi</h2>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={READINESS[r.level].tone}>{READINESS[r.level].vi}</Badge>
-            <Badge>{CONFIDENCE[r.confidence]}</Badge>
-          </div>
-          <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
-            {r.evidence.map((e) => (
-              <li key={e}>{e}</li>
-            ))}
-          </ul>
-          {r.risks.length > 0 && (
-            <ul className="list-disc space-y-1 pl-5 text-sm text-warning">
-              {r.risks.slice(0, 5).map((e) => (
-                <li key={e}>{e}</li>
-              ))}
-            </ul>
-          )}
-          <p className="text-xs text-faint">
-            Đánh giá dựa trên các đề chuẩn đã làm trong app; không phải điểm thi chính thức và không đảm bảo kết quả
-            thi.
-          </p>
-        </Card>
+        <ReadinessCard r={r} compact />
       </div>
 
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">

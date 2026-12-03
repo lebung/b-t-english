@@ -1,8 +1,9 @@
 // The question bank: import questions from a screenshot or pasted text (the learner's own material or an official
 // sample exam kept on this PC), generate new practice questions for an LO with AI, and the review queue. Every new
 // question passes a 10-stage AI review in which the reviewer answers without seeing the key; a disagreement flags
-// the question and the key is never changed without the learner's decision (which creates a new version).
-import { ArrowLeft, Check, Flag, ImagePlus, RefreshCw, Sparkles, X } from 'lucide-react'
+// the question and the key is never changed without the learner's decision (which creates a new version). An AI
+// approval is labelled until the learner confirms it, and while an exam is running the main process withholds keys.
+import { ArrowLeft, Check, EyeOff, Flag, ImagePlus, RefreshCw, Sparkles, X } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -22,7 +23,7 @@ import {
 } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import syllabus from '../../content/ctfl-syllabus.json'
-import type { QuestionStatus } from '../../shared/types'
+import { DIFFICULTY_VI, QUALITY_STAGE_VI, type QuestionStatus } from '../../shared/types'
 import type { BankQuestionView, ImportResult } from '../../shared/views'
 import { dateVi, QuestionBody } from '../components/common'
 
@@ -67,6 +68,9 @@ function QuestionCard({ q, onChange }: { q: BankQuestionView; onChange: (q: Bank
     }
   }
   const keyChanged = key.length > 0 && key.slice().sort().join() !== q.answer.slice().sort().join()
+  // "Select TWO": a new key needs exactly `select` options before it can be approved.
+  const keyIncomplete = keyChanged && key.length !== q.select
+  const editable = q.source !== 'bundled' && !q.keysHidden
   const setStatus = (status: QuestionStatus) =>
     act(status, () =>
       api('istqb:setStatus', {
@@ -82,10 +86,17 @@ function QuestionCard({ q, onChange }: { q: BankQuestionView; onChange: (q: Bank
     <Card className="space-y-3" data-testid={`istqb-bank-${q.id}`}>
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <Badge tone={STATUS_TONE[q.status]}>{STATUS_VI[q.status]}</Badge>
+        {q.aiOnly && (
+          <Badge tone="warning" className="font-semibold">
+            AI duyệt – chưa có người kiểm
+          </Badge>
+        )}
+        {q.humanReviewed && q.status === 'approved' && <Badge tone="success">Bạn đã kiểm</Badge>}
         <Badge>{SOURCE_VI[q.source] ?? q.source}</Badge>
         <Badge>
           {q.lo} · K{q.k}
         </Badge>
+        <Badge>Độ khó: {DIFFICULTY_VI[q.difficulty]}</Badge>
         <span className="text-muted">
           {q.id} v{q.version} · {dateVi(q.createdAt)}
         </span>
@@ -94,21 +105,28 @@ function QuestionCard({ q, onChange }: { q: BankQuestionView; onChange: (q: Bank
       <QuestionBody
         stem={q.stem}
         options={q.options}
-        select={q.answer.length || 1}
+        select={q.select}
         selected={key}
-        correct={q.status === 'approved' && !keyChanged ? q.answer : undefined}
+        correct={q.status === 'approved' && !keyChanged && !q.keysHidden ? q.answer : undefined}
         onToggle={
-          q.source === 'bundled'
-            ? undefined
-            : (k) =>
+          editable
+            ? (k) =>
                 setKey((cur) =>
-                  q.answer.length > 1 ? (cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k].slice(-2)) : [k],
+                  q.select > 1 ? (cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k].slice(-q.select)) : [k],
                 )
+            : undefined
         }
       />
-      {q.source !== 'bundled' && (
+      {editable && (
         <p className="text-xs text-muted">
-          Bấm vào phương án để chọn đáp án đúng. Đổi đáp án sẽ tạo phiên bản mới, phiên bản cũ vẫn được giữ.
+          Bấm vào phương án để chọn đáp án đúng
+          {q.select > 1 ? ` (câu này cần chọn đúng ${q.select} phương án)` : ''}. Đổi đáp án sẽ tạo phiên bản mới, phiên
+          bản cũ vẫn được giữ.
+        </p>
+      )}
+      {keyIncomplete && (
+        <p className="text-xs text-warning">
+          Đã chọn {key.length}/{q.select} phương án.
         </p>
       )}
       {q.note && <p className="text-sm text-warning">{q.note}</p>}
@@ -122,55 +140,84 @@ function QuestionCard({ q, onChange }: { q: BankQuestionView; onChange: (q: Bank
           <ul className="mt-1 list-disc pl-5">
             {q.review.stages.map((s) => (
               <li key={s.stage} className={s.ok ? '' : 'text-danger'}>
-                {s.stage}: {s.ok ? 'đạt' : s.note}
+                {QUALITY_STAGE_VI[s.stage] ?? s.stage}: {s.ok ? (s.note ? `đạt – ${s.note}` : 'đạt') : s.note}
               </li>
             ))}
           </ul>
+          <p className="mt-1">
+            {q.aiOnly
+              ? 'Câu này chỉ được AI duyệt. Một lần AI kiểm tra không phải bằng chứng đáp án đúng – hãy tự kiểm rồi bấm "Xác nhận đã kiểm" hoặc gắn cờ.'
+              : q.humanReviewed
+                ? 'Bạn đã xác nhận câu này.'
+                : ''}
+          </p>
         </details>
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          className="h-8 max-w-xs text-xs"
-          placeholder="Ghi chú (tùy chọn)"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-        />
-        <Button
-          size="sm"
-          variant="success"
-          icon={<Check className="size-4" />}
-          loading={busy === 'approved'}
-          onClick={() => void setStatus('approved')}
-        >
-          {keyChanged ? 'Duyệt với đáp án đã chọn' : 'Duyệt'}
-        </Button>
-        <Button
-          size="sm"
-          icon={<Flag className="size-4" />}
-          loading={busy === 'flagged'}
-          onClick={() => void setStatus('flagged')}
-        >
-          Gắn cờ
-        </Button>
-        <Button
-          size="sm"
-          variant="danger"
-          icon={<X className="size-4" />}
-          loading={busy === 'rejected'}
-          onClick={() => void setStatus('rejected')}
-        >
-          Loại
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={<RefreshCw className="size-4" />}
-          loading={busy === 'review'}
-          onClick={() => void act('review', () => api('istqb:reviewQuestion', { id: q.id, version: q.version }))}
-        >
-          Kiểm tra lại (AI)
-        </Button>
-      </div>
+      {q.explanation && (
+        <details className="text-xs text-muted">
+          <summary>Giải thích{q.explanation.writtenBy ? ` – ${q.explanation.writtenBy}` : ''}</summary>
+          <div className="mt-1 space-y-1">
+            <p>{q.explanation.conceptVi}</p>
+            <p>{q.explanation.explanationVi}</p>
+            <ul className="list-disc pl-5">
+              {q.options.map((o) => (
+                <li key={o.key}>
+                  {o.key}) {q.explanation!.optionsVi[o.key] ?? ''}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
+      )}
+      {q.keysHidden ? (
+        <p className="text-xs text-muted">Đáp án, giải thích và kết quả kiểm tra tạm ẩn cho tới khi bạn nộp bài thi.</p>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            className="h-8 max-w-xs text-xs"
+            placeholder="Ghi chú (tùy chọn)"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+          <Button
+            size="sm"
+            variant="success"
+            icon={<Check className="size-4" />}
+            loading={busy === 'approved'}
+            disabled={keyIncomplete}
+            onClick={() => void setStatus('approved')}
+            data-testid="istqb-bank-approve"
+          >
+            {keyChanged ? 'Duyệt với đáp án đã chọn' : q.aiOnly ? 'Xác nhận đã kiểm' : 'Duyệt'}
+          </Button>
+          <Button
+            size="sm"
+            icon={<Flag className="size-4" />}
+            loading={busy === 'flagged'}
+            onClick={() => void setStatus('flagged')}
+          >
+            Gắn cờ
+          </Button>
+          <Button
+            size="sm"
+            variant="danger"
+            icon={<X className="size-4" />}
+            loading={busy === 'rejected'}
+            onClick={() => void setStatus('rejected')}
+          >
+            Loại
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<RefreshCw className="size-4" />}
+            loading={busy === 'review'}
+            onClick={() => void act('review', () => api('istqb:reviewQuestion', { id: q.id, version: q.version }))}
+          >
+            Kiểm tra lại (AI)
+          </Button>
+        </div>
+      )}
       {err && <p className="text-sm text-danger">{err}</p>}
     </Card>
   )
@@ -180,6 +227,10 @@ export default function IstqbBankPage() {
   const navigate = useNavigate()
   const [status, setStatus] = useState<QuestionStatus>('needs_review')
   const { data, error, reload, setData } = useApi('istqb:bank', { status }, [status])
+  // The exam in progress (if any): the main process hides every key in the bank until it is submitted.
+  const { data: overview } = useApi('istqb:overview', undefined, [])
+  const running = overview?.inProgress ?? null
+  const hidden = !!running || !!data?.some((q) => q.keysHidden)
   const [limit, setLimit] = useState(30)
   const [text, setText] = useState('')
   const [file, setFile] = useState<File | null>(null)
@@ -230,6 +281,23 @@ export default function IstqbBankPage() {
         title="Ngân hàng câu hỏi"
         subtitle="Nhập câu từ ảnh chụp, tạo câu mới bằng AI và duyệt câu trước khi dùng trong đề."
       />
+      {hidden && (
+        <Card className="mb-6 flex flex-wrap items-center gap-3 border-warning/60" data-testid="istqb-bank-hidden">
+          <EyeOff className="size-5 text-warning" />
+          <div className="flex-1 text-sm">
+            <p className="font-semibold">Đang có bài thi dở – đáp án tạm ẩn</p>
+            <p className="text-muted">
+              Đáp án, giải thích và kết quả kiểm tra của mọi câu được ẩn cho tới khi bạn nộp hoặc hủy bài, để bài thi và
+              bằng chứng "câu chưa gặp" luôn trung thực.
+            </p>
+          </div>
+          {running && (
+            <Button variant="primary" size="sm" onClick={() => navigate(`/istqb/exam/${running.attemptId}`)}>
+              Quay lại bài thi
+            </Button>
+          )}
+        </Card>
+      )}
 
       <div className="mb-6 grid gap-4 md:grid-cols-2">
         <Card className="space-y-3">
@@ -315,7 +383,8 @@ export default function IstqbBankPage() {
           </Field>
           <p className="text-xs text-faint">
             Câu do AI tạo luôn mang nhãn "không phải câu hỏi chính thức". Câu chỉ được dùng khi AI kiểm tra độc lập ra
-            cùng đáp án và đạt cả 10 bước kiểm tra; nếu không, câu nằm trong hàng chờ duyệt.
+            cùng đáp án và đạt mọi bước kiểm tra; nếu không, câu nằm trong hàng chờ duyệt. Câu chỉ được AI duyệt mang
+            nhãn "AI duyệt – chưa có người kiểm" cho tới khi bạn xác nhận.
           </p>
           <Button
             variant="primary"
@@ -330,8 +399,8 @@ export default function IstqbBankPage() {
       {err && <p className="mb-4 text-sm text-danger">{err}</p>}
       {last && (
         <Card className="mb-6 text-sm" data-testid="istqb-import-result">
-          Đã thêm {last.added.length} câu ({last.added.filter((q) => q.status === 'approved').length} được duyệt tự
-          động, {last.added.filter((q) => q.status === 'flagged').length} bị gắn cờ,{' '}
+          Đã thêm {last.added.length} câu ({last.added.filter((q) => q.status === 'approved').length} được AI duyệt –
+          chưa có người kiểm, {last.added.filter((q) => q.status === 'flagged').length} bị gắn cờ,{' '}
           {last.added.filter((q) => q.status === 'needs_review').length} chờ duyệt).
           {last.skipped.length > 0 && (
             <ul className="mt-1 list-disc pl-5 text-warning">
@@ -368,7 +437,7 @@ export default function IstqbBankPage() {
           <div className="space-y-3">
             {data.slice(0, limit).map((q) => (
               <QuestionCard
-                key={`${q.id}@${q.version}`}
+                key={`${q.id}@${q.version}${q.keysHidden ? ':hidden' : ''}`}
                 q={q}
                 onChange={(next) =>
                   setData((cur) =>
