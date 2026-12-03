@@ -7,6 +7,7 @@ import { useL } from '@/i18n'
 import { api, toApiError, useAction } from '@/lib/api'
 import { useApp } from '@/lib/store'
 import type { BookQuiz, BookQuizResult, BookWord } from '../../contract'
+import { en } from '../lib/plural'
 
 // Từ khó của chương, lưu vào từ vựng
 export function HardWordsPanel({
@@ -101,7 +102,7 @@ export function HardWordsPanel({
             <div className="mt-1 text-muted">{w.vi.join('; ')}</div>
             {w.count > 1 && (
               <div className="mt-1 text-xs text-faint">
-                {L(`${w.count} times in this chapter`, `${w.count} lần trong chương`)}
+                {L(`${en(w.count, 'time')} in this chapter`, `${w.count} lần trong chương`)}
               </div>
             )}
           </li>

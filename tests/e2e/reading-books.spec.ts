@@ -237,7 +237,7 @@ test('your books: import a .txt book, read a chapter for XP, continue, delete', 
     'true',
   )
   await page.getByTestId('book-search-input').fill('LETTER')
-  await expect(page.getByTestId('book-search-summary')).toContainText(/1 chỗ ở 1 chương|1 matches in 1 chapters/)
+  await expect(page.getByTestId('book-search-summary')).toContainText(/1 chỗ ở 1 chương|1 match in 1 chapter/)
   await expect(page.getByTestId('book-search-hit-0').locator('mark')).toHaveText('letter')
   await page.getByTestId('book-search-input').fill('zebra')
   await expect(page.getByTestId('book-search-results')).toHaveCount(0)

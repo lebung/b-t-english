@@ -534,6 +534,10 @@ export function parseEpub(buf: Buffer): ParsedBook {
 const CHAPTER_LINE =
   /^(?:(?:chapter|part|book|act|letter|stave)\s+(?:[0-9]{1,4}|[ivxlcdm]{1,8}|the\s+\w+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty[\w-]*|thirty[\w-]*|forty[\w-]*|fifty[\w-]*|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last)\b|prologue\b|epilogue\b|[ivxlc]{1,7}\.?$)/i
 
+// Các dòng thông tin kiểu Gutenberg ở đầu file (và dòng trống xen giữa)
+const META_HEADER =
+  /^(?:[ \t]*\n|[ \t]*(?:title|author|translator|editor|illustrator|language|release date|posting date)[ \t]*:[^\n]*(?:\n|$))+/i
+
 // Phân tích .txt: tiêu đề, đoạn và chương
 export function parseTxt(text: string, fileName: string): ParsedBook {
   let s = text.replace(/\r\n?/g, '\n')
@@ -543,6 +547,8 @@ export function parseTxt(text: string, fileName: string): ParsedBook {
   const pgAuthor = field('Author')
   const start = /^\*{3}\s*START OF (?:THE|THIS) PROJECT GUTENBERG[^\n]*$/im.exec(s)
   if (start) s = s.slice(start.index + start[0].length)
+  // File tự soạn: các dòng thông tin ở đầu (Title:, Author:…) đã thành tiêu đề/tác giả, không thành chương "Opening"
+  else s = s.replace(META_HEADER, '')
   const end = /^\*{3}\s*END OF (?:THE|THIS) PROJECT GUTENBERG[\s\S]*$/im.exec(s)
   if (end) s = s.slice(0, end.index)
 

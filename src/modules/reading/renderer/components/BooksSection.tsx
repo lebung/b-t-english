@@ -33,6 +33,7 @@ import { useFormat, useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
 import type { BookGoal, BookStats, BookSummary } from '../../contract'
+import { en } from '../lib/plural'
 
 // Cùng giới hạn với main (BOOK_LIMITS.fileBytes)
 const MAX_FILE_BYTES = 30 * 1024 * 1024
@@ -70,7 +71,7 @@ export function BooksSection() {
       toast({
         kind: 'success',
         title: L(`Added “${b.title}”`, `Đã thêm “${b.title}”`),
-        body: L(`${b.chapters} chapters · ${b.words} words`, `${b.chapters} chương · ${b.words} từ`),
+        body: L(`${en(b.chapters, 'chapter')} · ${en(b.words, 'word')}`, `${b.chapters} chương · ${b.words} từ`),
       })
       books.reload()
       stats.reload()

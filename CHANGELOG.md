@@ -2,6 +2,14 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.33.0] – 2026-12-03
+
+### Đọc sách: nhập file .txt gọn hơn
+
+- **Không còn chương "Opening" thừa:** với file .txt tự soạn có dòng `Title:` và `Author:` ở đầu, các dòng này chỉ dùng làm tên sách và tác giả, không còn thành một chương riêng. Tiến độ đếm đúng số chương thật. Đoạn mở đầu thật (trước chương đầu tiên) vẫn được giữ là "Opening".
+  - Sách đã nhập trước đây không đổi; nhập lại file để có mục lục mới.
+- **Giao diện tiếng Anh đếm đúng số ít/số nhiều:** "1 highlight or note", "1 match in 1 chapter", "1 chapter", "1 time in this chapter".
+
 ## [1.32.0] – 2026-12-03
 
 ### Đăng nhập: lấy đúng tiến độ của tài khoản, không mất phần đang học

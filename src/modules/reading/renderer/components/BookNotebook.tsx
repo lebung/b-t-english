@@ -20,6 +20,7 @@ import { api, toApiError, useApi } from '@/lib/api'
 import { copyText } from '@/lib/clipboard'
 import { useApp } from '@/lib/store'
 import type { BookNote, BookNotebook, BookSavedWord } from '../../contract'
+import { en } from '../lib/plural'
 import { downloadText } from '../lib/notebook'
 import { notebookFileName, notebookMarkdown } from '../../shared/notebook'
 import { HIGHLIGHT_DOT } from './SelectionMenu'
@@ -80,7 +81,7 @@ function Notebook({ nb, L, onChanged }: { nb: BookNotebook; L: ReturnType<typeof
       <div className="flex flex-wrap items-center gap-2">
         <p className="mr-auto text-sm text-muted" data-testid="notebook-summary">
           {L(
-            `${nb.notes.length} highlights and notes · ${nb.words.length} saved words`,
+            `${en(nb.notes.length, 'highlight or note', 'highlights and notes')} · ${en(nb.words.length, 'saved word')}`,
             `${nb.notes.length} đoạn tô sáng và ghi chú · ${nb.words.length} từ đã lưu`,
           )}
         </p>
@@ -215,7 +216,10 @@ export function BookSearchPanel({ bookId }: { bookId: string }) {
       {data && data.total > 0 && (
         <>
           <p className="text-sm text-muted" data-testid="book-search-summary">
-            {L(`${data.total} matches in ${data.chapters} chapters`, `${data.total} chỗ ở ${data.chapters} chương`)}
+            {L(
+              `${en(data.total, 'match', 'matches')} in ${en(data.chapters, 'chapter')}`,
+              `${data.total} chỗ ở ${data.chapters} chương`,
+            )}
             {data.total > data.hits.length &&
               L(` – showing the first ${data.hits.length}`, ` – hiện ${data.hits.length} chỗ đầu`)}
           </p>

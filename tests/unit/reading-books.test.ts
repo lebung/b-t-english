@@ -157,6 +157,33 @@ describe('reading – .txt import', () => {
     expect(book.chapters.map((c) => c.body).join(' ')).not.toMatch(/Licence|Gutenberg/)
   })
 
+  it('a hand-made text: the Title/Author header names the book and never becomes an "Opening" chapter', () => {
+    const text = [
+      'Title: The Extraordinarily Long and Winding Chronicle of the Lighthouse Keeper Who Wrote Letters to the Sea',
+      'Author: Nguyễn Thị Minh Anh và Những Người Bạn Đồng Hành',
+      '',
+      'CHAPTER I',
+      '',
+      filler(3),
+      '',
+      'CHAPTER II',
+      '',
+      filler(3, 1),
+    ].join('\n')
+    const book = parseTxt(text, 'letters.txt')
+    expect(book.title).toMatch(/^The Extraordinarily Long/)
+    expect(book.author).toBe('Nguyễn Thị Minh Anh và Những Người Bạn Đồng Hành')
+    expect(book.chapters.map((c) => c.title)).toEqual(['CHAPTER I', 'CHAPTER II'])
+    expect(book.chapters.map((c) => c.body).join(' ')).not.toMatch(/Title:|Author:/)
+    // a real opening paragraph before the first heading is kept
+    const withPrologue = parseTxt(
+      `Title: X\nAuthor: Y\n\n${filler(3, 4)}\n\n${text.split('\n').slice(3).join('\n')}`,
+      'x.txt',
+    )
+    expect(withPrologue.chapters.map((c) => c.title)).toEqual(['Opening', 'CHAPTER I', 'CHAPTER II'])
+    expect(withPrologue.chapters[0]?.body).toBe(filler(3, 4))
+  })
+
   it('splits a text without headings into parts and names it after the file', () => {
     const text = Array.from({ length: 40 }, (_, i) => filler(10, i)).join('\n\n')
     const book = parseTxt(text, 'C:\\books\\my_short_story.txt')
