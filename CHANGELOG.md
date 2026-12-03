@@ -25,6 +25,11 @@
 - **Dòng code dài không còn tràn ra ngoài thẻ:** ở bài xếp lớp Java, các dòng code dài (ví dụ một chữ ký hàm hơn 100 ký tự) giờ xuống dòng gọn trong thẻ thay vì đẩy cả trang ra ngang. Thụt lề của code vẫn được giữ.
 - Lỗi này chỉ thỉnh thoảng gặp, tùy câu xếp lớp nào được chọn; bài kiểm tra tự động bấm ngẫu nhiên khắp app đã phát hiện nó.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.27.0.exe`    | 143 032 151 byte | `d0ce831ea70fe8e6df030e8448cb93e30bcefca102b262207ee1f0cf7bea6959` |
+| `BT-English-Portable-1.27.0.exe` | 126 127 282 byte | `00b44e006776b08f1872e0675dd16b1bd404f610b383eef76313be1208633863` |
+
 ## [1.26.0] – 2026-12-03
 
 ### ISTQB: gia sư, giải thích sâu có câu kiểm chứng, mức sẵn sàng đầy đủ, ngân hàng câu chặt hơn
