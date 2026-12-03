@@ -19,6 +19,11 @@
   - Bật/tắt bằng công tắc "Tổng kết tuần" ngay dưới phần nhắc giờ đọc. Xem bất cứ lúc nào bằng `/sach tuan`.
   - Không gửi khi hai tuần qua bạn không đọc chương nào.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.24.0.exe`    | 142 982 605 byte | `8b8a1f3013e24c82ca3648468bc7464f50e905609a9bce183ac79afc7c60dda8` |
+| `BT-English-Portable-1.24.0.exe` | 126 080 833 byte | `8b4f9131cf1e1c9dc7dec74c5d0d5a5224aa9b9b0baa8b0b87d667dfcb26d0b1` |
+
 ## [1.23.0] – 2026-12-03
 
 ### Đọc sách: ôn từ theo từng cuốn và nhắc giữ chuỗi ngày đọc
