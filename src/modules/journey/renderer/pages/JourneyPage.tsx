@@ -109,7 +109,7 @@ export default function JourneyPage() {
         </div>
       )}
 
-      {generating ? (
+      {generating || params.get('generate') === '1' ? (
         <Card className="flex flex-col items-center gap-4 py-16 text-center">
           <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 6, ease: 'linear' }}>
             <Compass className="size-12 text-accent" />

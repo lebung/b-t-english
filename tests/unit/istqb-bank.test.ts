@@ -51,7 +51,8 @@ describe('ISTQB bundled question bank', () => {
       expect(single.filter((q) => q.answer[0] === k).length, k).toBeGreaterThan(single.length * 0.15)
   })
 
-  it('has no near-duplicate questions', () => {
+  // So từng cặp câu: chạy riêng ~10 giây, chạy song song có thể quá 20 giây mặc định
+  it('has no near-duplicate questions', { timeout: 60_000 }, () => {
     const text = BUNDLED.map((q) => `${q.stem} ${q.options.map((o) => o.text).join(' ')}`)
     const dups: string[] = []
     for (let i = 0; i < text.length; i++)

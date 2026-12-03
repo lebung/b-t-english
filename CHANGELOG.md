@@ -2,6 +2,15 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.30.0] – 2026-12-03
+
+### Bảo trì: thư viện an toàn hơn, lộ trình không còn nhấp nháy
+
+- **Khung soạn code Java (Monaco) lên 0.58.0:** vá lỗi bảo mật mức thấp trong thư viện làm sạch HTML đi kèm.
+- **Công cụ kiểm thử lên Vitest 4** và vá các lỗ hổng của công cụ build (cross-spawn, tar, typescript-eslint). Không còn cảnh báo mức nghiêm trọng; thư viện chạy trong app không còn lỗ hổng nào.
+- **Hành trình:** sau bài kiểm tra trình độ, bấm sang lộ trình giờ hiện ngay màn hình "Đang thiết kế lộ trình", không còn chớp qua "Chưa có lộ trình" trong tích tắc.
+- Bài kiểm tra tự động ổn định hơn: chờ đúng trạng thái lộ trình, và cho phép kiểm tra trùng câu hỏi ISTQB chạy lâu hơn khi máy bận.
+
 ## [1.29.0] – 2026-12-03
 
 ### Chế độ học là module: thêm chế độ mới không phải sửa vỏ app

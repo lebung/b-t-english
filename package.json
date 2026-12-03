@@ -1,7 +1,7 @@
 {
   "name": "lingua-quest",
   "productName": "B&T English",
-  "version": "1.29.0",
+  "version": "1.30.0",
   "description": "Personalized AI English learning adventure for Vietnamese learners",
   "author": "B&T English",
   "license": "UNLICENSED",
@@ -51,7 +51,7 @@
     "framer-motion": "^12.43.0",
     "globals": "^17.14.0",
     "lucide-react": "^1.68.0",
-    "monaco-editor": "0.57.0",
+    "monaco-editor": "0.58.0",
     "prettier": "^3.9.10",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -60,7 +60,7 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.72.1",
     "vite": "^7.3.7",
-    "vitest": "^3.2.4",
+    "vitest": "^4.1.12",
     "zustand": "^5.0.16"
   }
 }

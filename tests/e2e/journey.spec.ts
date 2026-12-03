@@ -68,8 +68,10 @@ test('adaptive placement test produces a CEFR result and a roadmap', async () =>
   await dismissRewards(page)
   await page.getByTestId('assessment-to-roadmap').click()
   const generate = page.getByTestId('roadmap-generate')
-  if (await generate.isVisible().catch(() => false)) await generate.click()
-  await expect(page.getByTestId('journey-roadmap')).toBeVisible()
+  const roadmap = page.getByTestId('journey-roadmap')
+  await expect(roadmap.or(generate)).toBeVisible()
+  if (!(await roadmap.isVisible())) await generate.click()
+  await expect(roadmap).toBeVisible()
   await expect(page.getByTestId('roadmap-week-1')).toBeVisible()
 })
 
