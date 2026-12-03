@@ -25,6 +25,11 @@
   - câu nhập riêng không lên tài khoản;
   - chia lô theo dung lượng.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.34.0.exe`    | 143 071 806 byte | `9f8ae5d47e1dcdd996bff1cc3735f3bcc3a537c48aaa86411ef8188d9549f73a` |
+| `BT-English-Portable-1.34.0.exe` | 126 156 402 byte | `72e37292911712ed292d8ea122e940da5f658d30c03347117f596af055c7fa41` |
+
 ## [1.33.0] – 2026-12-03
 
 ### Đọc sách: nhập file .txt gọn hơn
