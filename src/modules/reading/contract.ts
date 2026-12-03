@@ -95,6 +95,26 @@ export interface RetellFeedback {
 
 // ---------- the learner's own books (imported EPUB / .txt) ----------
 
+/** A daily reading goal: minutes of reading (counted chapters) or chapters finished. */
+export interface BookGoal {
+  kind: 'minutes' | 'chapters'
+  value: number
+}
+
+export const BOOK_GOAL_DEFAULT: BookGoal = { kind: 'minutes', value: 15 }
+export const BOOK_GOAL_MAX = { minutes: 240, chapters: 20 } as const
+
+/** One local day of reading: counted chapters finished that day. */
+export interface BookDay {
+  date: string
+  words: number
+  chapters: number
+  /** Reading time of those chapters, rounded to minutes. */
+  minutes: number
+  /** The daily goal was reached. */
+  met: boolean
+}
+
 /** Totals over every imported book: what the learner has read, how long, how fast, and this week. */
 export interface BookStats {
   books: number
@@ -110,8 +130,11 @@ export interface BookStats {
   wordsThisWeek: number
   quizCorrect: number
   quizTotal: number
-  /** The last 14 local days, oldest first: words and chapters of counted chapters finished that day. */
-  days: { date: string; words: number; chapters: number }[]
+  /** The last 14 local days, oldest first: words, chapters and minutes of counted chapters finished that day. */
+  days: BookDay[]
+  goal: BookGoal
+  /** Today's goal is reached. */
+  goalMet: boolean
   /** Days in a row (up to today, or up to yesterday while today has no chapter yet) with a counted chapter. */
   streak: number
   readToday: boolean
@@ -196,9 +219,11 @@ export interface BookReminder {
   telegram: boolean
   /** Local date it was last handled, null before the first time. */
   lastSent: string | null
+  /** A summary of the reading week on Sunday evening (Telegram, and Windows when notifications are on). */
+  weekly: boolean
 }
 
-export const BOOK_REMINDER_DEFAULT = { enabled: true, time: '21:00' } as const
+export const BOOK_REMINDER_DEFAULT = { enabled: true, time: '21:00', weekly: true } as const
 
 export interface BookChapterView {
   book: BookSummary
@@ -361,9 +386,15 @@ export const readingContract = {
   'reading:books': channel<BookSummary[]>()(NoInput),
   'reading:bookStats': channel<BookStats>()(NoInput),
   'reading:bookReminder': channel<BookReminder>()(NoInput),
+  'reading:setBookGoal': channel<BookGoal>()(
+    z
+      .object({ kind: z.enum(['minutes', 'chapters']), value: z.number().int().min(1).max(BOOK_GOAL_MAX.minutes) })
+      .refine((g) => g.value <= BOOK_GOAL_MAX[g.kind], { message: 'Mục tiêu quá lớn.' }),
+  ),
   'reading:setBookReminder': channel<BookReminder>()(
     z.object({
       enabled: z.boolean(),
+      weekly: z.boolean().optional(),
       time: z
         .string()
         .regex(/^([01]\d|2[0-3]):[0-5]\d$/)

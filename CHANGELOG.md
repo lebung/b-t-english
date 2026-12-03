@@ -2,6 +2,23 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.24.0] – 2026-12-03
+
+### Đọc sách: mục tiêu đọc mỗi ngày và tổng kết tuần
+
+- **Mục tiêu đọc mỗi ngày:** dải thống kê ở "Sách của bạn" có vòng tiến độ "Mục tiêu hôm nay" (mặc định 15 phút đọc mỗi ngày).
+  - Bấm "đổi" để đặt số phút (1–240) hoặc số chương (1–20) mỗi ngày.
+  - Thời gian tính theo các chương đọc xong và được tính (không tính khi lướt quá nhanh).
+  - Ngày đạt mục tiêu có cột màu xanh lá trong biểu đồ 14 ngày; bên dưới vòng tiến độ ghi số ngày đạt mục tiêu trong tuần.
+  - `/sach tk` trên Telegram có thêm dòng "Hôm nay: 8/15 phút".
+- **Tổng kết tuần đọc sách:** tối Chủ nhật (từ 20:00), app gửi một tin tổng kết qua Telegram, kèm thông báo Windows khi thông báo đang bật. Tin gồm:
+  - số chương, số từ, số phút đã đọc trong tuần;
+  - số ngày có đọc và số ngày đạt mục tiêu;
+  - so sánh với tuần trước, ngày đọc nhiều nhất và biểu đồ 7 ngày;
+  - nút "📖 Đọc tiếp".
+  - Bật/tắt bằng công tắc "Tổng kết tuần" ngay dưới phần nhắc giờ đọc. Xem bất cứ lúc nào bằng `/sach tuan`.
+  - Không gửi khi hai tuần qua bạn không đọc chương nào.
+
 ## [1.23.0] – 2026-12-03
 
 ### Đọc sách: ôn từ theo từng cuốn và nhắc giữ chuỗi ngày đọc

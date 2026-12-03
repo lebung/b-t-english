@@ -26,7 +26,8 @@ export const readingMain: ModuleMain = {
     router.handle('reading:books', () => books.list())
     router.handle('reading:bookStats', () => books.stats())
     router.handle('reading:bookReminder', () => books.reminder())
-    router.handle('reading:setBookReminder', ({ enabled, time }) => books.setReminder(enabled, time))
+    router.handle('reading:setBookReminder', ({ enabled, time, weekly }) => books.setReminder(enabled, time, weekly))
+    router.handle('reading:setBookGoal', (goal) => books.setGoal(goal))
     router.handle('reading:saveChapterPosition', ({ id, idx, para }) => books.savePosition(id, idx, para))
     router.handle('reading:importBook', ({ name, base64 }) => books.import(name, base64))
     router.handle('reading:book', ({ id }) => books.view(id))
@@ -44,6 +45,7 @@ export const readingMain: ModuleMain = {
     const books = new ReadingService(kernel).books
     const tick = () => {
       books.reminderTick().catch((err: unknown) => kernel.log.error(`reading reminder failed: ${String(err)}`))
+      books.weeklyTick().catch((err: unknown) => kernel.log.error(`reading weekly summary failed: ${String(err)}`))
     }
     const first = setTimeout(tick, 30_000)
     const timer = setInterval(tick, 60_000)

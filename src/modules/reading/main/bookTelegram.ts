@@ -3,12 +3,14 @@
 // counts like in the app: XP and progress the first time, timed from when its first page was opened).
 // "/sach ds" lists the books, "/sach 2" opens the second one of that list, "/sach tk" shows the reading stats,
 // "/sach tim <word>" finds a word or phrase in the book read last, with buttons to the pages it is on, and
-// "/sach nhac" shows or changes the evening nudge that keeps the reading streak ("/sach nhac tat", "/sach nhac 21:30").
+// "/sach tuan" shows the reading week, "/sach nhac" shows or changes the evening nudge that keeps the reading streak ("/sach nhac tat", "/sach nhac 21:30").
 // A chapter continues at the page where the learner stopped (in the app or on the phone).
 import type { Kernel } from '../../../main/kernel'
 import { escapeHtml } from '../../../main/kernel/telegram/format'
 import type { TelegramButton, TelegramReply } from '../../../main/kernel/telegram/port'
 import type { BookPhonePage, BookSearchResult, BookStats } from '../contract'
+import { goalLabel, goalProgress, readingWeek } from '../shared/week'
+import { weekHtml } from './bookWeek'
 import type { BookService } from './bookService'
 
 export function pageHtml(p: BookPhonePage): string {
@@ -58,6 +60,7 @@ export function statsHtml(s: BookStats): string {
     '📊 <b>Thống kê đọc sách</b>',
     `• Đã đọc: <b>${num(s.chaptersRead)}</b> chương · <b>${num(s.wordsRead)}</b> từ · xong ${s.booksFinished}/${s.books} cuốn`,
     `• 7 ngày qua: ${weekChapters} chương · ${num(weekWords)} từ`,
+    `• Hôm nay: ${s.goal.kind === 'minutes' ? `${s.days.at(-1)?.minutes ?? 0}/${s.goal.value} phút` : `${s.days.at(-1)?.chapters ?? 0}/${s.goal.value} chương`}${s.goalMet ? ' ✅ đạt mục tiêu' : ` (mục tiêu ${goalLabel(s.goal)}, ${Math.round(goalProgress(s.goal, s.days.at(-1) ?? { minutes: 0, chapters: 0 }) * 100)}%)`}`,
     `• Thời gian đọc: ${time}${s.averageWpm !== null ? ` · tốc độ TB ${s.averageWpm} từ/phút` : ''}`,
     ...(s.quizTotal ? [`• Câu hỏi hiểu bài: đúng ${Math.round((s.quizCorrect / s.quizTotal) * 100)}%`] : []),
     s.streak
@@ -155,8 +158,8 @@ export function registerBookTelegram(kernel: Kernel, books: BookService): void {
   tg.registerCommand({
     name: 'sach',
     description: {
-      en: 'Read your own book (EPUB/TXT): /sach, /sach ds (list), /sach 2, /sach tk (stats), /sach tim <word>, /sach nhac',
-      vi: 'Đọc tiếp sách của bạn (EPUB/TXT): /sach, /sach ds, /sach 2, /sach tk (thống kê), /sach tim <từ>, /sach nhac (nhắc)',
+      en: 'Read your own book (EPUB/TXT): /sach, /sach ds (list), /sach 2, /sach tk, /sach tuan (week), /sach tim <word>, /sach nhac',
+      vi: 'Đọc tiếp sách của bạn (EPUB/TXT): /sach, /sach ds, /sach 2, /sach tk, /sach tuan (tuần), /sach tim <từ>, /sach nhac',
     },
     run: async (ctx) => {
       try {
@@ -166,6 +169,17 @@ export function registerBookTelegram(kernel: Kernel, books: BookService): void {
         const search = /^(?:tim|tìm|find)(?:\s+|$)([\s\S]*)$/i.exec(ctx.args.trim())
         if (search) return find(search[1] ?? '')
         if (a === 'ds' || a === 'list') return list()
+        if (a === 'tuan' || a === 'tuần' || a === 'week') {
+          const s = books.stats()
+          const w = readingWeek(s.days)
+          if (!w.words && !w.prevWords)
+            return { text: 'Hai tuần qua bạn chưa đọc xong chương nào. Gõ /sach để đọc tiếp nhé.' }
+          const last = books.phoneBook()
+          return {
+            html: weekHtml(w, s.goal, s.streak),
+            buttons: last ? [[{ text: '📖 Đọc tiếp', data: `bk:o:${last.handle}` }]] : undefined,
+          }
+        }
         if (a === 'tk' || a === 'stats') {
           const last = books.phoneBook()
           return {

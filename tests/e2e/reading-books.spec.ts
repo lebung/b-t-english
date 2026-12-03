@@ -1,8 +1,8 @@
-// Phases 7–13 (reading): import a book from this PC through the real UI, read a chapter with the timer, finish it for
+// Phases 7–14 (reading): import a book from this PC through the real UI, read a chapter with the timer, finish it for
 // XP, see its hard words, answer the AI quiz on it, go on to the next chapter and listen to it paragraph by paragraph
 // (read-along), come back to the paragraph where you stopped, see the progress in the table of contents, open a note
 // from the book's notebook and a match of a search in the book at its paragraph, review the words saved from the book,
-// see the reading stats with the streak and its evening reminder, and delete the book again.
+// see the reading stats with the streak, its evening reminder and the daily goal, and delete the book again.
 import fs from 'node:fs'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
@@ -261,10 +261,19 @@ test('your books: import a .txt book, read a chapter for XP, continue, delete', 
   )
   // phase 13: the evening reminder that keeps the streak (on at 21:00 by default) can be switched off
   await expect(page.getByTestId('book-reminder-time')).toHaveValue('21:00')
-  await page.getByTestId('book-reminder').getByRole('switch').click()
+  await page.getByRole('switch', { name: /Nhắc khi chuỗi|Remind me when/ }).click()
   await expect(page.getByTestId('book-reminder-time')).toBeDisabled()
-  await page.getByTestId('book-reminder').getByRole('switch').click()
+  await page.getByRole('switch', { name: /Nhắc khi chuỗi|Remind me when/ }).click()
   await expect(page.getByTestId('book-reminder-time')).toBeEnabled()
+  // phase 14: today's goal (15 minutes by default); a goal of one chapter a day is already reached today
+  await expect(page.getByTestId('book-goal-progress')).toContainText(/15 (phút|min)/)
+  await expect(page.getByTestId('book-weekly').getByRole('switch')).toHaveAttribute('aria-checked', 'true')
+  await page.getByTestId('book-goal-edit').click()
+  await page.getByTestId('book-goal-kind').selectOption('chapters')
+  await expect(page.getByTestId('book-goal-progress')).toHaveText(/1\/1 (chương|chapter)/)
+  await expect(page.getByTestId('book-goal')).toHaveAttribute('data-met', 'true')
+  await expect(page.getByTestId('book-goal-value')).toHaveValue('1')
+  await expect(page.getByTestId('book-stats-days').locator('[data-met]').last()).toHaveAttribute('data-met', 'true')
   await page.getByTestId('book-stats').screenshot({ path: 'test-results/e2e-artifacts/reading-book-stats.png' })
   await card.getByRole('button', { name: /Xóa sách|Delete book/ }).click()
   await page

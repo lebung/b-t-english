@@ -5,10 +5,13 @@ import {
   BookCheck,
   BookText,
   BookUp,
+  CalendarCheck,
+  CheckCircle2,
   Clock,
   Flame,
   Gauge,
   Layers,
+  Target,
   Trash2,
   type LucideIcon,
 } from 'lucide-react'
@@ -23,13 +26,14 @@ import {
   IconButton,
   Input,
   ProgressBar,
+  ProgressRing,
   Section,
   Toggle,
 } from '@/components/ui'
 import { useFormat, useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
-import type { BookStats, BookSummary } from '../../contract'
+import type { BookGoal, BookStats, BookSummary } from '../../contract'
 
 /** Same limit as the main process (BOOK_LIMITS.fileBytes). */
 const MAX_FILE_BYTES = 30 * 1024 * 1024
@@ -128,7 +132,7 @@ export function BooksSection() {
         </Card>
       ) : (
         <>
-          {stats.data && stats.data.chaptersRead > 0 && <BookStatsStrip stats={stats.data} />}
+          {stats.data && stats.data.chaptersRead > 0 && <BookStatsStrip stats={stats.data} onChange={stats.reload} />}
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3" data-testid="books-list">
             {list.map((b) => (
               <Card
@@ -194,7 +198,7 @@ export function BooksSection() {
   )
 }
 
-function BookStatsStrip({ stats }: { stats: BookStats }) {
+function BookStatsStrip({ stats, onChange }: { stats: BookStats; onChange: () => void }) {
   const L = useL()
   const fmt = useFormat()
   const hours = Math.floor(stats.minutes / 60)
@@ -259,7 +263,7 @@ function BookStatsStrip({ stats }: { stats: BookStats }) {
           </div>
         ))}
       </div>
-      <ReadingDays stats={stats} />
+      <ReadingDays stats={stats} onChange={onChange} />
     </div>
   )
 }
@@ -273,7 +277,7 @@ function StreakReminder() {
   const [saving, setSaving] = useState(false)
   if (!q.data) return null
   const r = q.data
-  const save = async (patch: { enabled: boolean; time?: string }) => {
+  const save = async (patch: { enabled: boolean; time?: string; weekly?: boolean }) => {
     setSaving(true)
     try {
       q.setData(await api('reading:setBookReminder', patch))
@@ -308,11 +312,100 @@ function StreakReminder() {
       >
         {r.telegram ? L('Telegram + Windows', 'Telegram + Windows') : L('Windows only', 'chỉ trên Windows')}
       </span>
+      <label className="flex w-full items-center gap-1.5" data-testid="book-weekly">
+        <CalendarCheck className="size-3.5" />
+        <span>{L('Weekly summary (Sunday 20:00)', 'Tổng kết tuần (CN 20:00)')}</span>
+        <Toggle
+          checked={r.weekly}
+          label={L('Send a summary of my reading week', 'Gửi tổng kết tuần đọc sách')}
+          onChange={(v) => void save({ enabled: r.enabled, weekly: v })}
+        />
+      </label>
     </div>
   )
 }
 
-function ReadingDays({ stats }: { stats: BookStats }) {
+/** Today's progress towards the daily goal, and the goal itself (minutes or chapters a day). */
+function DailyGoal({ stats, onChange }: { stats: BookStats; onChange: () => void }) {
+  const L = useL()
+  const toast = useApp((s) => s.toast)
+  const [editing, setEditing] = useState(false)
+  const today = stats.days.at(-1) ?? { minutes: 0, chapters: 0 }
+  const goal = stats.goal
+  const done = goal.kind === 'minutes' ? today.minutes : today.chapters
+  const unit = (n: number) =>
+    goal.kind === 'minutes' ? L(`${n} min`, `${n} phút`) : L(`${n} ${n === 1 ? 'chapter' : 'chapters'}`, `${n} chương`)
+  const save = async (kind: BookGoal['kind'], value: number) => {
+    const max = kind === 'minutes' ? 240 : 20
+    if (!Number.isInteger(value) || value < 1 || value > max) return
+    try {
+      await api('reading:setBookGoal', { kind, value })
+      onChange()
+    } catch (err) {
+      toast({ kind: 'error', title: toApiError(err).message })
+    }
+  }
+  return (
+    <div className="flex items-center gap-3" data-testid="book-goal" data-met={stats.goalMet ? 'true' : 'false'}>
+      <ProgressRing value={done / Math.max(1, goal.value)} size={48} stroke={5}>
+        {stats.goalMet ? <CheckCircle2 className="size-5 text-success" /> : <Target className="size-5 text-muted" />}
+      </ProgressRing>
+      <div className="min-w-0 text-xs">
+        <div className="text-muted">{L('Today’s goal', 'Mục tiêu hôm nay')}</div>
+        <div className="font-display text-lg font-semibold tabular-nums" data-testid="book-goal-progress">
+          {done}/{unit(goal.value)}
+        </div>
+        {editing ? (
+          <div className="mt-1 flex items-center gap-1">
+            <Input
+              type="number"
+              min={1}
+              max={goal.kind === 'minutes' ? 240 : 20}
+              key={`${goal.kind}:${goal.value}`}
+              defaultValue={goal.value}
+              onBlur={(e) => void save(goal.kind, Number(e.target.value))}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') void save(goal.kind, Number((e.target as HTMLInputElement).value))
+              }}
+              className="!h-7 w-16 px-1.5 text-xs"
+              aria-label={L('Daily goal', 'Mục tiêu mỗi ngày')}
+              data-testid="book-goal-value"
+            />
+            <select
+              value={goal.kind}
+              onChange={(e) => {
+                const kind = e.target.value as BookGoal['kind']
+                void save(kind, kind === 'minutes' ? 15 : 1)
+              }}
+              className="h-7 rounded-md border border-line bg-surface px-1 text-xs"
+              aria-label={L('Goal type', 'Loại mục tiêu')}
+              data-testid="book-goal-kind"
+            >
+              <option value="minutes">{L('minutes', 'phút')}</option>
+              <option value="chapters">{L('chapters', 'chương')}</option>
+            </select>
+            <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
+              {L('Done', 'Xong')}
+            </Button>
+          </div>
+        ) : (
+          <button
+            className="text-faint underline-offset-2 hover:text-text hover:underline"
+            onClick={() => setEditing(true)}
+            data-testid="book-goal-edit"
+          >
+            {L(
+              `${stats.days.slice(-7).filter((d) => d.met).length}/7 days this week · change`,
+              `đạt ${stats.days.slice(-7).filter((d) => d.met).length}/7 ngày tuần này · đổi`,
+            )}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function ReadingDays({ stats, onChange }: { stats: BookStats; onChange: () => void }) {
   const L = useL()
   const fmt = useFormat()
   const max = Math.max(1, ...stats.days.map((d) => d.words))
@@ -335,6 +428,7 @@ function ReadingDays({ stats }: { stats: BookStats }) {
         </div>
         <StreakReminder />
       </div>
+      <DailyGoal stats={stats} onChange={onChange} />
       <div className="min-w-0 flex-1">
         <div className="mb-1 text-xs text-muted">{L('Last 14 days', '14 ngày qua')}</div>
         <div
@@ -346,19 +440,22 @@ function ReadingDays({ stats }: { stats: BookStats }) {
           {stats.days.map((d, i) => (
             <div
               key={d.date}
-              title={`${fmt.date(d.date, { weekday: 'short', day: 'numeric', month: 'short' })}: ${fmt.number(d.words)} ${L('words', 'từ')}`}
+              title={`${fmt.date(d.date, { weekday: 'short', day: 'numeric', month: 'short' })}: ${fmt.number(d.words)} ${L('words', 'từ')} · ${d.minutes} ${L('min', 'phút')}${d.met ? L(' · goal reached', ' · đạt mục tiêu') : ''}`}
               className="flex h-full min-w-0 flex-1 items-end"
             >
               <div
                 className={
                   d.words > 0
-                    ? i === stats.days.length - 1
-                      ? 'w-full rounded-sm bg-accent'
-                      : 'w-full rounded-sm bg-accent/60'
+                    ? d.met
+                      ? 'w-full rounded-sm bg-success'
+                      : i === stats.days.length - 1
+                        ? 'w-full rounded-sm bg-accent'
+                        : 'w-full rounded-sm bg-accent/60'
                     : 'w-full rounded-sm bg-surface-3'
                 }
                 style={{ height: d.words > 0 ? `${Math.max(12, (d.words / max) * 100)}%` : '3px' }}
                 data-words={d.words}
+                data-met={d.met ? 'true' : undefined}
               />
             </div>
           ))}

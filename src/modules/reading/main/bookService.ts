@@ -8,11 +8,14 @@ import type { Kernel } from '../../../main/kernel'
 import { UserError } from '../../../main/kernel/errors'
 import { escapeHtml } from '../../../main/kernel/telegram/format'
 import {
+  BOOK_GOAL_DEFAULT,
+  BOOK_GOAL_MAX,
   BOOK_REMINDER_DEFAULT,
   bookPassageId,
   type BookChapterInfo,
   type BookChapterResult,
   type BookChapterView,
+  type BookGoal,
   type BookNote,
   type BookNotebook,
   type BookSavedWord,
@@ -29,6 +32,8 @@ import {
   type ReadingHighlight,
 } from '../contract'
 import { pageOfParagraph, pagesOf, paragraphOfPage, parseBook, readerParagraphs } from './books'
+import { readingWeek } from '../shared/week'
+import { weekHtml } from './bookWeek'
 import { hardWords } from './bookWords'
 import { chapterQuizPrompt, ChapterQuizSchema } from './prompts'
 import { slugify } from './lib'
@@ -66,6 +71,8 @@ export const MAX_BOOKS = 40
 /** Faster than this nobody reads with understanding: the chapter is not counted. */
 export const MAX_COUNTED_WPM = 600
 
+const GOAL_FLAG = 'reading.dailyGoal'
+const WEEKLY_SENT_FLAG = 'reading.weeklySummary.lastSent'
 const REMINDER_FLAG = 'reading.streakReminder'
 const REMINDER_SENT_FLAG = 'reading.streakReminder.lastSent'
 
@@ -204,20 +211,25 @@ export class BookService {
     )
     const seconds = n(read?.seconds)
     // per local day (completed_at is UTC): the last 14 days for the chart, all days for the streak
-    const perDay = new Map<string, { words: number; chapters: number }>()
-    for (const r of this.k.db.all<{ completed_at: string; words: number }>(
-      'SELECT completed_at, words FROM reading_book_chapters WHERE completed_at IS NOT NULL',
+    const perDay = new Map<string, { words: number; chapters: number; seconds: number }>()
+    for (const r of this.k.db.all<{ completed_at: string; words: number; seconds: number | null }>(
+      'SELECT completed_at, words, seconds FROM reading_book_chapters WHERE completed_at IS NOT NULL',
     )) {
       const key = localDateKey(new Date(r.completed_at))
-      const d = perDay.get(key) ?? { words: 0, chapters: 0 }
+      const d = perDay.get(key) ?? { words: 0, chapters: 0, seconds: 0 }
       d.words += n(r.words)
       d.chapters += 1
+      d.seconds += n(r.seconds)
       perDay.set(key, d)
     }
+    const goal = this.goal()
     const today = localDateKey(this.k.now())
     const days = Array.from({ length: 14 }, (_, i) => {
       const date = addDays(today, i - 13)
-      return { date, ...(perDay.get(date) ?? { words: 0, chapters: 0 }) }
+      const d = perDay.get(date) ?? { words: 0, chapters: 0, seconds: 0 }
+      const minutes = Math.round(d.seconds / 60)
+      const met = (goal.kind === 'minutes' ? minutes : d.chapters) >= goal.value
+      return { date, words: d.words, chapters: d.chapters, minutes, met }
     })
     const readToday = perDay.has(today)
     let streak = 0
@@ -234,9 +246,32 @@ export class BookService {
       quizCorrect: n(quiz?.correct),
       quizTotal: n(quiz?.total),
       days,
+      goal,
+      goalMet: days.at(-1)?.met ?? false,
       streak,
       readToday,
     }
+  }
+
+  // ---------- the daily goal ----------
+  goal(): BookGoal {
+    try {
+      const raw: unknown = JSON.parse(this.k.settings.getFlag(GOAL_FLAG) ?? 'null')
+      if (raw && typeof raw === 'object') {
+        const o = raw as Record<string, unknown>
+        const kind = o.kind === 'chapters' ? 'chapters' : o.kind === 'minutes' ? 'minutes' : null
+        const value = Number(o.value)
+        if (kind && Number.isInteger(value) && value >= 1 && value <= BOOK_GOAL_MAX[kind]) return { kind, value }
+      }
+    } catch {
+      // a damaged flag falls back to the default goal
+    }
+    return { ...BOOK_GOAL_DEFAULT }
+  }
+
+  setGoal(goal: BookGoal): BookGoal {
+    this.k.settings.setFlag(GOAL_FLAG, JSON.stringify({ kind: goal.kind, value: goal.value }))
+    return this.goal()
   }
 
   /** Remembers the paragraph being read in the app (clamped to the chapter). */
@@ -476,7 +511,7 @@ export class BookService {
 
   // ---------- the evening nudge that keeps the reading streak ----------
   reminder(): BookReminder {
-    let cfg: { enabled: boolean; time: string } = { ...BOOK_REMINDER_DEFAULT }
+    let cfg: { enabled: boolean; time: string; weekly: boolean } = { ...BOOK_REMINDER_DEFAULT }
     try {
       const raw: unknown = JSON.parse(this.k.settings.getFlag(REMINDER_FLAG) ?? 'null')
       if (raw && typeof raw === 'object') {
@@ -484,6 +519,7 @@ export class BookService {
         cfg = {
           enabled: typeof o.enabled === 'boolean' ? o.enabled : cfg.enabled,
           time: typeof o.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(o.time) ? o.time : cfg.time,
+          weekly: typeof o.weekly === 'boolean' ? o.weekly : cfg.weekly,
         }
       }
     } catch {
@@ -492,10 +528,47 @@ export class BookService {
     return { ...cfg, telegram: this.k.telegram.isConnected(), lastSent: this.k.settings.getFlag(REMINDER_SENT_FLAG) }
   }
 
-  setReminder(enabled: boolean, time?: string): BookReminder {
+  setReminder(enabled: boolean, time?: string, weekly?: boolean): BookReminder {
     const cur = this.reminder()
-    this.k.settings.setFlag(REMINDER_FLAG, JSON.stringify({ enabled, time: time ?? cur.time }))
+    this.k.settings.setFlag(
+      REMINDER_FLAG,
+      JSON.stringify({ enabled, time: time ?? cur.time, weekly: weekly ?? cur.weekly }),
+    )
     return this.reminder()
+  }
+
+  /**
+   * Sunday evening (from 20:00, once a week): a summary of the reading week on Telegram (and Windows), when the
+   * weekly summary is on and something was read in the last two weeks.
+   */
+  async weeklyTick(): Promise<'off' | 'not_yet' | 'already' | 'skip' | 'send'> {
+    const now = this.k.now()
+    const cfg = this.reminder()
+    if (!cfg.weekly) return 'off'
+    if (now.getDay() !== 0 || now.getHours() < 20) return 'not_yet'
+    const today = localDateKey(now)
+    if (this.k.settings.getFlag(WEEKLY_SENT_FLAG) === today) return 'already'
+    this.k.settings.setFlag(WEEKLY_SENT_FLAG, today)
+    const stats = this.stats()
+    const week = readingWeek(stats.days)
+    if (!week.words && !week.prevWords) return 'skip'
+    const last = this.phoneBook()
+    await this.k.telegram.send({
+      html: weekHtml(week, stats.goal, stats.streak),
+      buttons: last ? [[{ text: '📖 Đọc tiếp', data: `bk:o:${last.handle}` }]] : undefined,
+    })
+    if (this.k.settings.get().notificationsEnabled) {
+      try {
+        this.k.notify(
+          'B&T English – Tuần đọc sách',
+          `Tuần này: ${week.chapters} chương, ${week.words.toLocaleString('vi-VN')} từ, đạt mục tiêu ${week.goalDays}/7 ngày.`,
+          '/reading',
+        )
+      } catch (err) {
+        this.k.log.warn(`reading weekly notify failed: ${String(err)}`)
+      }
+    }
+    return 'send'
   }
 
   /**
