@@ -46,6 +46,7 @@ import {
   type WeakLoEvidence,
 } from '../shared/report'
 import type {
+  AnswerBy,
   AttemptItem,
   AttemptRecord,
   ExamQuestionView,
@@ -66,6 +67,7 @@ import type {
   DashboardFilter,
   DashboardView,
   DiagnosticPrep,
+  DisputeResult,
   CheckAnswerResult,
   ExplanationReport,
   HistoryFilter,
@@ -86,13 +88,15 @@ import {
   istqbAnnotatePrompt,
   istqbAssessPrompt,
   istqbExplainPrompt,
+  istqbDisputePrompt,
   istqbExtractPrompt,
   istqbGeneratePrompt,
   istqbReviewPrompt,
+  istqbSolvePrompt,
   mockAssessment,
   type AssessInput,
 } from './prompts'
-import type { ReviewedQuestion } from './tutor'
+import { questionThread, type ReviewedQuestion } from './tutor'
 
 export const ISTQB_MODULE = 'istqb'
 const SYL_VERSION = SYLLABUS.source.version
@@ -160,6 +164,17 @@ const parse = <T>(s: string | null | undefined, fallback: T): T => {
   }
 }
 // Thông tin chương và mục của một LO
+// Kết quả phản biện trước khi ghi vào hội thoại của câu
+export interface DisputeOutcome extends Omit<DisputeResult, 'discussion'> {
+  reply: string
+  provider: string
+  model: string
+}
+
+// Ai đặt đáp án; câu cũ chưa ghi thì suy theo nguồn
+const answerByOf = (q: Question): AnswerBy | null =>
+  !q.answer.length ? null : (q.answerBy ?? (q.source === 'ai-generated' ? 'ai' : 'source'))
+
 const loInfo = (lo: string) => {
   const l = LO_BY_ID.get(lo)
   return { id: lo, k: l?.k ?? 2, text: l?.text ?? '' }
@@ -272,6 +287,8 @@ export class IstqbService {
       aiOnly: q.status === 'approved' && q.source !== 'bundled' && !humanReviewed,
       humanReviewed,
       keysHidden: hidden,
+      answerBy: hidden ? null : answerByOf(q),
+      thread: questionThread(q.id),
     }
   }
 
@@ -334,6 +351,7 @@ export class IstqbService {
         ...stripLocal(q),
         version: q.version + 1,
         answer,
+        answerBy: 'learner',
         // Giải thích cũ ứng với đáp án cũ; "Kiểm tra lại (AI)" sẽ viết bản mới
         explanation: null,
         status: input.status,
@@ -1380,6 +1398,104 @@ export class IstqbService {
     })
   }
 
+  // Một câu trong ngân hàng cho gia sư (đáp án ẩn khi đang thi)
+  bankQuestion(id: string, version: number): ReviewedQuestion {
+    if (this.keysHidden())
+      throw new UserError('exam_running', 'Đang có bài thi dở – đáp án tạm ẩn. Hãy nộp hoặc hủy bài đó trước.')
+    const q = this.findVersion(id, version)
+    if (!q) throw new UserError('not_found', 'Không tìm thấy câu hỏi này.')
+    return {
+      lo: q.lo,
+      stem: q.stem,
+      options: q.options,
+      correct: q.answer,
+      given: [],
+      syllabusRef: q.syllabusRef,
+      explanation: q.explanation,
+      keyBy: answerByOf(q),
+    }
+  }
+
+  // Người học phản biện đáp án: AI xét trung lập; chỉ đổi đáp án AI giải hoặc người học chọn,
+  // đáp án in trong nguồn không bao giờ tự đổi mà chỉ gắn cờ
+  async dispute(input: { id: string; version: number; answer: string[]; reason: string }): Promise<DisputeOutcome> {
+    if (this.keysHidden())
+      throw new UserError('exam_running', 'Đang có bài thi dở – đáp án tạm ẩn. Hãy nộp hoặc hủy bài đó trước.')
+    const q = this.findVersion(input.id, input.version)
+    if (!q) throw new UserError('not_found', 'Không tìm thấy câu hỏi này.')
+    const keyBy = answerByOf(q)
+    if (!keyBy) throw new UserError('no_key', 'Câu này chưa có đáp án – hãy chọn đáp án rồi duyệt.')
+    const proposed = [...new Set(input.answer)].sort()
+    if (proposed.length !== q.select || proposed.some((a) => !q.options.some((o) => o.key === a)))
+      throw new UserError('bad_key', `Cần chọn đúng ${q.select} phương án.`)
+    if (sameSet(proposed, q.answer))
+      throw new UserError('same_key', 'Đáp án bạn chọn trùng đáp án hiện tại – hãy dùng "Hỏi gia sư" để hỏi thêm.')
+    const res = await this.k.ai.run(istqbDisputePrompt, {
+      stem: q.stem,
+      options: q.options,
+      select: q.select,
+      key: q.answer,
+      keyBy,
+      proposed,
+      reason: input.reason.trim(),
+      lo: loInfo(q.lo),
+      syllabusRef: q.syllabusRef,
+    })
+    const by = `${res.provider}/${res.model}`
+    let changed = false
+    let flagged = false
+    let latest = q
+    if (res.data.verdict === 'change') {
+      const editable = keyBy !== 'source' && q.source !== 'bundled' && !q.official
+      if (editable) {
+        const next: Question = {
+          ...stripLocal(q),
+          version: q.version + 1,
+          answer: proposed,
+          answerBy: 'learner',
+          explanation: null,
+          status: 'approved',
+          createdAt: this.k.now().toISOString(),
+        }
+        try {
+          next.explanation = await this.annotate(next)
+        } catch (err) {
+          this.k.log.warn(`istqb dispute: explanation not written (${String(err).slice(0, 200)})`)
+        }
+        this.insertQuestion(next)
+        this.addEvent(
+          next.id,
+          next.version,
+          'approved',
+          'user',
+          `Đổi đáp án theo phản biện của bạn: ${q.answer.join(', ')} → ${proposed.join(', ')}; AI (${by}) đồng ý.`,
+        )
+        latest = this.findVersion(next.id, next.version)!
+        changed = true
+      } else {
+        this.addEvent(
+          q.id,
+          q.version,
+          'flagged',
+          'dispute',
+          `Phản biện: bạn chọn ${proposed.join(', ')}, AI (${by}) đồng ý rằng đáp án ${q.answer.join(', ')} có thể sai. Đáp án ${q.source === 'bundled' ? 'của câu có sẵn' : 'in trong nguồn'} không tự đổi – hãy đối chiếu tài liệu gốc.`,
+        )
+        latest = this.findVersion(q.id, q.version)!
+        flagged = true
+      }
+    }
+    return {
+      verdict: res.data.verdict,
+      correctAnswer: res.data.correctAnswer,
+      changed,
+      flagged,
+      question: this.bankView(latest),
+      reply: res.data.replyVi,
+      provider: res.provider,
+      model: res.model,
+    }
+  }
+
   // Một câu đã nộp cho gia sư (đáp án chỉ có sau khi nộp bài)
   reviewedQuestion(attemptId: string, index: number): ReviewedQuestion {
     const a = this.attempt(attemptId)
@@ -1697,6 +1813,7 @@ export class IstqbService {
         stem: x.stem,
         options: x.options,
         answer: x.sourceAnswer ? [...x.sourceAnswer].sort() : [],
+        answerBy: x.sourceAnswer ? 'source' : undefined,
         syllabusRef: info.section,
         explanation: null,
         status: 'needs_review',
@@ -1704,7 +1821,29 @@ export class IstqbService {
         createdAt: now,
       }
       let status: QuestionStatus = 'needs_review'
-      let note = draft.answer.length ? '' : 'Nguồn không có đáp án – hãy chọn đáp án đúng trước khi duyệt.'
+      let note = ''
+      // Nguồn không in đáp án: AI tự giải, sau đó lượt rà soát giải lại độc lập để đối chiếu
+      if (!draft.answer.length) {
+        try {
+          const solved = await this.k.ai.run(istqbSolvePrompt, {
+            stem: draft.stem,
+            options: draft.options,
+            select: draft.select,
+            lo: loInfo(draft.lo),
+            syllabusRef: draft.syllabusRef,
+          })
+          draft.answer = [...solved.data.answer].sort()
+          draft.answerBy = 'ai'
+          draft.provenance = {
+            ...draft.provenance,
+            answeredBy: `${solved.provider}/${solved.model}`,
+            answerConfidence: solved.data.confidence,
+          }
+          note = `Nguồn không có đáp án – AI (${solved.provider}/${solved.model}) giải ra ${draft.answer.join(', ')}${solved.data.confidence === 'low' ? ', độ tin cậy thấp' : ''}. Bạn có thể phản biện nếu thấy sai.`
+        } catch (err) {
+          note = `Nguồn không có đáp án và AI chưa giải được (${String(err).slice(0, 120)}) – hãy chọn đáp án đúng trước khi duyệt.`
+        }
+      }
       let review: QualityReview | null = null
       let difficulty = draft.difficulty
       let explanation: QuestionExplanation | null = null
@@ -1712,7 +1851,11 @@ export class IstqbService {
         const r = await this.review(draft, existing)
         difficulty = r.difficulty
         status = draft.answer.length ? r.status : 'needs_review'
-        note = [note, r.note].filter(Boolean).join(' ')
+        const lowConfidence = draft.answerBy === 'ai' && draft.provenance.answerConfidence === 'low'
+        if (lowConfidence && status === 'approved') status = 'needs_review'
+        if (draft.answerBy === 'ai' && r.review.conflict)
+          note = `Nguồn không có đáp án – hai lượt AI giải độc lập cho hai đáp án khác nhau (${draft.answer.join(', ')} và ${r.review.independentAnswer?.join(', ') ?? '?'}). Hãy chọn đáp án đúng, hoặc phản biện để AI xét lại.`
+        else note = [note, r.note].filter(Boolean).join(' ')
         const extraction = {
           stage: 'content_extraction',
           ok: true,
@@ -1728,8 +1871,10 @@ export class IstqbService {
           stages: [extraction, classification, ...r.review.stages],
           approvedBy: status === 'approved' ? 'ai' : null,
         }
-        // Đáp án giữ theo nguồn; chỉ viết giải thích khi đáp án không bị tranh cãi
-        if (draft.answer.length && !r.review.conflict) explanation = await this.annotate(draft)
+        // Đáp án nguồn luôn được giải thích (kể cả khi AI rà soát không đồng ý, câu vẫn bị gắn cờ);
+        // đáp án AI giải chỉ được giải thích khi lượt rà soát độc lập cho cùng kết quả
+        if (draft.answer.length && (draft.answerBy === 'source' || !r.review.conflict))
+          explanation = await this.annotate(draft)
       } catch (err) {
         note = [note, `Chưa kiểm tra chất lượng xong (AI lỗi: ${String(err).slice(0, 120)}).`].filter(Boolean).join(' ')
       }

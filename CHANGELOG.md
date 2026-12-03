@@ -2,6 +2,33 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.35.0] – 2026-12-03
+
+### ISTQB: nhập câu từ ảnh có đáp án và giải thích, hỏi thêm và phản biện từng câu
+
+- **Ảnh hoặc văn bản có đáp án** (trang đáp án, phương án được đánh dấu): app dùng đúng đáp án đó và AI viết giải thích cho từng phương án.
+  - Giải thích được viết kể cả khi AI rà soát giải ra đáp án khác. Khi đó câu vẫn bị gắn cờ để bạn đối chiếu, và đáp án nguồn không bị đổi.
+- **Không có đáp án:** AI tự giải, rồi một lượt AI khác giải lại độc lập để đối chiếu.
+  - Hai lượt cùng kết quả: câu có đáp án và giải thích, gắn nhãn "Đáp án do AI giải".
+  - Hai lượt khác nhau, hoặc AI không chắc chắn: câu chờ bạn chọn đáp án, không tự duyệt.
+  - AI lỗi hoặc chưa có khóa AI: câu chờ bạn chọn đáp án như trước.
+- **Hỏi thêm và phản biện ngay trên từng câu** (Ngân hàng câu hỏi → "Hỏi thêm hoặc phản biện đáp án"):
+  - Hỏi gia sư về câu đó. Gia sư biết đáp án lấy từ nguồn, do AI giải hay do bạn chọn, và các câu hỏi tiếp nối trong cùng một hội thoại.
+  - Phản biện: chọn phương án bạn cho là đúng, viết lý do. AI xét trung lập theo syllabus và trả lời từng ý; trả lời được lưu trong hội thoại để hỏi tiếp.
+  - Đáp án do AI giải hoặc bạn chọn: nếu AI đồng ý với bạn, câu có phiên bản mới với đáp án của bạn và giải thích mới. Phiên bản cũ vẫn được giữ.
+  - Đáp án in trong nguồn hoặc của câu có sẵn: không bao giờ tự đổi; câu được gắn cờ để bạn đối chiếu tài liệu gốc rồi tự sửa nếu cần.
+  - Khi đang có bài thi dở, hỏi thêm và phản biện tạm khóa vì đáp án đang ẩn.
+- Hội thoại về câu bạn tự nhập chỉ lưu trên máy này, như chính câu đó.
+- Kiểm thử mới:
+  - AI giải và rà soát cùng kết quả;
+  - hai lượt AI khác nhau;
+  - AI không chắc chắn;
+  - AI lỗi;
+  - phản biện được chấp nhận với đáp án AI và với đáp án nguồn;
+  - phản biện bị bác rồi hỏi tiếp trong cùng hội thoại;
+  - phản biện không hợp lệ hoặc khi đang thi;
+  - hội thoại về câu nhập riêng không lên tài khoản.
+
 ## [1.34.0] – 2026-12-03
 
 ### Tiến độ ISTQB đồng bộ lên tài khoản

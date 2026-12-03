@@ -1109,3 +1109,139 @@ export const istqbExplainPrompt = jsonPrompt<ExplainInput, ExplanationOutput>({
     },
   }),
 })
+
+// Tự giải câu nhập vào khi nguồn không có đáp án
+export const SolveSchema = z.object({
+  answer: z.array(Key).min(1).max(2),
+  reasoningVi: z.string().min(1).max(1500),
+  confidence: z.enum(['high', 'medium', 'low']),
+})
+export type SolveOutput = z.infer<typeof SolveSchema>
+
+// Prompt giải câu hỏi khi nguồn không in đáp án; kết quả luôn được rà soát độc lập sau đó
+export const istqbSolvePrompt = jsonPrompt<ReviewInput, SolveOutput>({
+  id: 'istqb.solve',
+  version: 1,
+  temperature: 0,
+  maxOutputTokens: 1500,
+  schema: SolveSchema,
+  build: (input) => ({
+    system: [
+      'Solve an ISTQB CTFL v4.0.1 multiple-choice question whose source shows no answer key.',
+      `answer: exactly ${input.select} option key(s), chosen only from the CTFL v4.0.1 syllabus (no outside knowledge).`,
+      'reasoningVi: the reasoning in Vietnamese (English ISTQB terms in parentheses), citing the syllabus idea used.',
+      'confidence: low when the question is ambiguous, depends on missing context, or two options are defensible.',
+      JSON_ONLY,
+    ].join('\n'),
+    messages: [
+      {
+        role: 'user',
+        content: [
+          `LO ${input.lo.id} (K${input.lo.k}): ${input.lo.text}`,
+          `Syllabus section: ${input.syllabusRef}`,
+          '',
+          input.stem,
+          ...input.options.map((o) => `${o.key}) ${o.text}`),
+        ].join('\n'),
+      },
+    ],
+  }),
+  check: (input, out) => {
+    if (out.answer.length !== input.select) return 'answer has the wrong number of keys'
+    if (new Set(out.answer).size !== out.answer.length) return 'duplicate keys'
+    if (out.answer.some((k) => !input.options.some((o) => o.key === k))) return 'answer is not an option'
+    return null
+  },
+  // Offline: chọn như reviewer giả để hai lượt giải khớp nhau
+  mock: (input) => ({
+    answer: input.options.slice(0, input.select).map((o) => o.key),
+    reasoningVi: 'Lời giải giả lập (offline).',
+    confidence: 'medium',
+  }),
+})
+
+// Phán xử phản biện đáp án của người học
+export const DisputeSchema = z.object({
+  verdict: z.enum(['keep', 'change', 'unclear']),
+  correctAnswer: z.array(Key).min(1).max(2),
+  replyVi: z.string().min(1).max(3000),
+})
+export type DisputeOutput = z.infer<typeof DisputeSchema>
+
+export interface DisputeInput {
+  stem: string
+  options: { key: string; text: string }[]
+  select: number
+  key: string[]
+  keyBy: 'source' | 'ai' | 'learner'
+  proposed: string[]
+  reason: string
+  lo: { id: string; k: number; text: string }
+  syllabusRef: string
+}
+
+const KEY_BY_EN = {
+  source: 'printed in the source document',
+  ai: 'solved by AI (the source had no key)',
+  learner: 'chosen by the learner',
+} as const
+
+// Prompt xét phản biện: trung lập, chỉ dựa vào syllabus, không chiều theo người học
+export const istqbDisputePrompt = jsonPrompt<DisputeInput, DisputeOutput>({
+  id: 'istqb.dispute',
+  version: 1,
+  temperature: 0,
+  maxOutputTokens: 2500,
+  schema: DisputeSchema,
+  build: (input) => ({
+    system: [
+      'You are a neutral ISTQB CTFL v4.0.1 examiner. A learner disputes the answer key of a question.',
+      'Re-solve the question from the CTFL v4.0.1 syllabus only, then weigh the learner argument on its merits.',
+      'Do not side with the learner to please them, and do not defend the key out of authority.',
+      `verdict: "keep" (the current key is right), "change" (the learner's answer is right) or "unclear" (the question`,
+      'is ambiguous or both are defensible). correctAnswer: the key(s) you consider correct, exactly',
+      `${input.select} option(s) ("keep" → the current key, "change" → the learner's answer).`,
+      'replyVi: reply to the learner in Vietnamese (English ISTQB terms in parentheses, Markdown allowed): address',
+      'their argument point by point, explain why each of the two answers is or is not correct, cite the syllabus idea.',
+      'No praise, no encouragement formulas.',
+      JSON_ONLY,
+    ].join('\n'),
+    messages: [
+      {
+        role: 'user',
+        content: [
+          `LO ${input.lo.id} (K${input.lo.k}): ${input.lo.text}`,
+          `Syllabus section: ${input.syllabusRef}`,
+          '',
+          input.stem,
+          ...input.options.map((o) => `${o.key}) ${o.text}`),
+          '',
+          `Current key: ${input.key.join(', ')} (${KEY_BY_EN[input.keyBy]})`,
+          `Learner's answer: ${input.proposed.join(', ')}`,
+          `Learner's argument: ${input.reason}`,
+        ].join('\n'),
+      },
+    ],
+  }),
+  check: (input, out) => {
+    const same = (a: string[], b: string[]) => a.length === b.length && a.every((k) => b.includes(k))
+    if (out.correctAnswer.length !== input.select) return 'correctAnswer has the wrong number of keys'
+    if (out.correctAnswer.some((k) => !input.options.some((o) => o.key === k))) return 'correctAnswer is not an option'
+    if (out.verdict === 'keep' && !same(out.correctAnswer, input.key)) return 'keep must return the current key'
+    if (out.verdict === 'change' && !same(out.correctAnswer, input.proposed))
+      return "change must return the learner's answer"
+    if (FLATTERY.test(out.replyVi)) return 'no praise in the reply'
+    return null
+  },
+  // Offline: đồng ý khi lập luận viện dẫn syllabus, nếu không thì giữ đáp án
+  mock: (input) => {
+    const agree = /syllabus/i.test(input.reason)
+    return {
+      verdict: agree ? 'change' : 'keep',
+      correctAnswer: agree ? input.proposed : input.key,
+      replyVi: agree
+        ? `Lập luận của bạn khớp syllabus mục ${input.syllabusRef}: đáp án ${input.proposed.join(', ')} đúng (offline).`
+        : `Đáp án ${input.key.join(', ')} vẫn đúng theo syllabus mục ${input.syllabusRef} (offline).`,
+    }
+  },
+})

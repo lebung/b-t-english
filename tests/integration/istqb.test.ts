@@ -322,8 +322,11 @@ describe('ISTQB – question pipeline', () => {
     expect(q.note).toMatch(/giữ nguyên/)
   })
 
-  it('a question without a key waits for the learner, and a chosen key becomes a new version', async () => {
-    const { svc } = await setup()
+  it('a question without a key waits for the learner when AI cannot solve it, and a chosen key becomes a new version', async () => {
+    const { kernel, svc } = await setup()
+    const run = kernel.ai.run.bind(kernel.ai)
+    vi.spyOn(kernel.ai, 'run').mockImplementation(((spec: { id: string }, input: unknown) =>
+      spec.id === 'istqb.solve' ? Promise.reject(new Error('AI offline')) : run(spec as never, input as never)) as typeof kernel.ai.run)
     const { added } = await svc.importQuestions({ text: 'Which of the following is a typical test objective?' })
     const q = added[0]!
     expect(q).toMatchObject({ answer: [], status: 'needs_review' })

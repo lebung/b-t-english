@@ -1,5 +1,16 @@
 // Ngân hàng câu hỏi: nhập từ ảnh/văn bản, sinh câu bằng AI, duyệt, sửa đáp án
-import { ArrowLeft, Check, EyeOff, Flag, ImagePlus, RefreshCw, Sparkles, X } from 'lucide-react'
+import {
+  ArrowLeft,
+  Check,
+  EyeOff,
+  Flag,
+  ImagePlus,
+  MessageCircleQuestion,
+  RefreshCw,
+  Scale,
+  Sparkles,
+  X,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -20,8 +31,10 @@ import {
 import { api, toApiError, useApi } from '@/lib/api'
 import syllabus from '../../content/ctfl-syllabus.json'
 import { DIFFICULTY_VI, QUALITY_STAGE_VI, type QuestionStatus } from '../../shared/types'
-import type { BankQuestionView, ImportResult } from '../../shared/views'
+import type { TutorMessage } from '../../shared/tutor'
+import type { BankQuestionView, DisputeResult, ImportResult } from '../../shared/views'
 import { dateVi, QuestionBody } from '../components/common'
+import { LearnerBubble, TutorAnswer } from '../components/TutorAnswer'
 
 const STATUS_VI: Record<QuestionStatus, string> = {
   needs_review: 'Chờ duyệt',
@@ -47,6 +60,130 @@ const toBase64 = (file: File) =>
     r.onerror = () => reject(new Error('Không đọc được file.'))
     r.readAsDataURL(file)
   })
+
+const VERDICT_VI: Record<DisputeResult['verdict'], string> = {
+  keep: 'AI giữ đáp án hiện tại.',
+  change: 'AI đồng ý với bạn.',
+  unclear: 'AI cho rằng câu này mơ hồ – cả hai cách hiểu đều có lý.',
+}
+
+// Hội thoại riêng của một câu: hỏi gia sư, hoặc phản biện đáp án bằng phương án đang chọn
+function QuestionDiscussion({
+  q,
+  selected,
+  onQuestion,
+}: {
+  q: BankQuestionView
+  selected: string[]
+  onQuestion: (q: BankQuestionView) => void
+}) {
+  const [messages, setMessages] = useState<TutorMessage[] | null>(null)
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState<'ask' | 'dispute' | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const [outcome, setOutcome] = useState<string | null>(null)
+  // Tải hội thoại cũ khi mở lần đầu
+  const load = async () => {
+    if (messages) return
+    try {
+      setMessages((await api('istqb:tutorThread', { thread: q.thread })).messages)
+    } catch {
+      setMessages([])
+    }
+  }
+  const differs = selected.length === q.select && selected.slice().sort().join() !== q.answer.slice().sort().join()
+  const canDispute = q.answer.length > 0 && differs && text.trim().length >= 5
+  // Gửi câu hỏi hoặc phản biện rồi cập nhật hội thoại
+  const send = async (kind: 'ask' | 'dispute') => {
+    setBusy(kind)
+    setErr(null)
+    setOutcome(null)
+    try {
+      if (kind === 'ask') {
+        const r = await api('istqb:tutorAsk', { text: text.trim(), questionId: q.id, version: q.version })
+        setMessages(r.messages)
+      } else {
+        const r = await api('istqb:dispute', { id: q.id, version: q.version, answer: selected, reason: text.trim() })
+        setMessages(r.discussion.messages)
+        setOutcome(
+          [
+            VERDICT_VI[r.verdict],
+            r.changed ? `Đáp án đã đổi thành ${r.correctAnswer.join(', ')} (phiên bản mới, bản cũ vẫn giữ).` : '',
+            r.flagged ? 'Đáp án in trong nguồn không tự đổi – câu đã được gắn cờ để bạn đối chiếu tài liệu gốc.' : '',
+          ]
+            .filter(Boolean)
+            .join(' '),
+        )
+        onQuestion(r.question)
+      }
+      setText('')
+    } catch (e) {
+      setErr(toApiError(e).message)
+    } finally {
+      setBusy(null)
+    }
+  }
+  return (
+    <details className="rounded-lg border border-line p-3" onToggle={(e) => e.currentTarget.open && void load()}>
+      <summary className="cursor-pointer text-sm font-medium" data-testid="istqb-bank-discuss">
+        Hỏi thêm hoặc phản biện đáp án
+      </summary>
+      <div className="mt-3 space-y-3">
+        {messages?.map((m) =>
+          m.role === 'user' ? <LearnerBubble key={m.id} text={m.text} /> : <TutorAnswer key={m.id} m={m} />,
+        )}
+        <Textarea
+          rows={3}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={
+            q.answer.length
+              ? 'Hỏi về câu này, hoặc chọn phương án bạn cho là đúng ở trên rồi viết lý do để phản biện'
+              : 'Hỏi về câu này'
+          }
+          data-testid="istqb-bank-discuss-input"
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            icon={<MessageCircleQuestion className="size-4" />}
+            loading={busy === 'ask'}
+            disabled={!text.trim() || !!busy}
+            onClick={() => void send('ask')}
+            data-testid="istqb-bank-ask"
+          >
+            Hỏi gia sư
+          </Button>
+          {q.answer.length > 0 && (
+            <Button
+              size="sm"
+              icon={<Scale className="size-4" />}
+              loading={busy === 'dispute'}
+              disabled={!canDispute || !!busy}
+              onClick={() => void send('dispute')}
+              data-testid="istqb-bank-dispute"
+            >
+              {differs ? `Phản biện: đáp án đúng là ${selected.slice().sort().join(', ')}` : 'Phản biện đáp án'}
+            </Button>
+          )}
+        </div>
+        {q.answer.length > 0 && !differs && (
+          <p className="text-xs text-muted">
+            Để phản biện: bấm chọn phương án bạn cho là đúng ở phần câu hỏi, viết lý do rồi bấm "Phản biện". AI xét
+            trung lập theo syllabus. Đáp án do AI giải hoặc bạn chọn sẽ được đổi nếu AI đồng ý; đáp án in trong nguồn
+            không tự đổi mà chỉ gắn cờ để bạn đối chiếu.
+          </p>
+        )}
+        {outcome && (
+          <p className="text-sm text-accent" data-testid="istqb-bank-dispute-outcome">
+            {outcome}
+          </p>
+        )}
+        {err && <p className="text-sm text-danger">{err}</p>}
+      </div>
+    </details>
+  )
+}
 
 // Thẻ một câu hỏi trong ngân hàng kèm các thao tác duyệt
 function QuestionCard({ q, onChange }: { q: BankQuestionView; onChange: (q: BankQuestionView) => void }) {
@@ -92,6 +229,12 @@ function QuestionCard({ q, onChange }: { q: BankQuestionView; onChange: (q: Bank
         )}
         {q.humanReviewed && q.status === 'approved' && <Badge tone="success">Bạn đã kiểm</Badge>}
         <Badge>{SOURCE_VI[q.source] ?? q.source}</Badge>
+        {q.answerBy === 'ai' && (
+          <Badge tone="warning" data-testid="istqb-bank-ai-key">
+            Đáp án do AI giải
+          </Badge>
+        )}
+        {q.answerBy === 'learner' && <Badge>Đáp án bạn chọn</Badge>}
         <Badge>
           {q.lo} · K{q.k}
         </Badge>
@@ -168,6 +311,7 @@ function QuestionCard({ q, onChange }: { q: BankQuestionView; onChange: (q: Bank
           </div>
         </details>
       )}
+      {!q.keysHidden && <QuestionDiscussion q={q} selected={key} onQuestion={onChange} />}
       {q.keysHidden ? (
         <p className="text-xs text-muted">Đáp án, giải thích và kết quả kiểm tra tạm ẩn cho tới khi bạn nộp bài thi.</p>
       ) : (
@@ -349,8 +493,10 @@ export default function IstqbBankPage() {
             </div>
           )}
           <p className="text-xs text-faint">
-            Câu nhập vào chỉ lưu trên máy này. Đáp án chỉ lấy từ chính nguồn (ví dụ trang đáp án); AI không tự điền đáp
-            án còn thiếu. Câu đề mẫu được gắn nhãn chính thức và chỉ dùng trong chế độ "Đề mẫu".
+            Câu nhập vào chỉ lưu trên máy này. Ảnh có đáp án (ví dụ trang đáp án, phương án được đánh dấu): dùng đúng
+            đáp án đó và AI viết giải thích. Không có đáp án: AI tự giải, một lượt AI khác giải lại độc lập để đối
+            chiếu, đáp án được gắn nhãn "Đáp án do AI giải". Mỗi câu có mục hỏi thêm và phản biện đáp án. Câu đề mẫu
+            được gắn nhãn chính thức và chỉ dùng trong chế độ "Đề mẫu".
           </p>
           <Button
             variant="primary"

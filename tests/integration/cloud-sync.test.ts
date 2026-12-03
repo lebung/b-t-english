@@ -1023,6 +1023,19 @@ describe('sync – ISTQB progress', () => {
       "INSERT INTO istqb_question_events (qid, qversion, status, actor, note, created_at) VALUES ('img-1234abcd', 1, 'approved', 'user', 'mine', ?)",
       [now],
     )
+    // Hội thoại hỏi thêm về câu nhập riêng, và một hội thoại thường
+    A.k.db.run(
+      "INSERT INTO istqb_tutor_messages (thread, role, text, source, context, created_at) VALUES ('t-private', 'user', 'Secret question chat', 'rules', '{\"questionId\":\"img-1234abcd\",\"version\":1}', ?)",
+      [now],
+    )
+    A.k.db.run(
+      "INSERT INTO istqb_tutor_messages (thread, role, text, source, created_at) VALUES ('t-private', 'tutor', 'Secret answer', 'ai', ?)",
+      [now],
+    )
+    A.k.db.run(
+      "INSERT INTO istqb_tutor_messages (thread, role, text, source, created_at) VALUES ('t-public', 'user', 'Public chat', 'rules', ?)",
+      [now],
+    )
     const svc = new IstqbService(A.k)
     const exam = svc.start({ mode: 'standard', nonNative: false })
     // Câu đầu của bài là câu nhập riêng
@@ -1038,6 +1051,8 @@ describe('sync – ISTQB progress', () => {
     expect(rows.some((r) => r.tbl === 'istqb_questions')).toBe(false)
     expect(rows.some((r) => r.tbl === 'istqb_question_events')).toBe(false)
     expect(JSON.stringify(rows)).not.toContain('Secret stem')
+    expect(JSON.stringify(rows)).not.toMatch(/Secret (question chat|answer)/)
+    expect(rows.filter((r) => r.tbl === 'istqb_tutor_messages')).toHaveLength(1)
 
     const B = await device(server)
     await B.sync()
@@ -1057,5 +1072,6 @@ describe('sync – ISTQB progress', () => {
     expect(A.k.db.value('SELECT data FROM istqb_attempts WHERE id = ?', [exam.attemptId])).toBe(full)
     expect(A.k.db.value("SELECT COUNT(*) FROM istqb_questions WHERE id = 'img-1234abcd'")).toBe(1)
     expect(A.k.db.value("SELECT COUNT(*) FROM istqb_question_events WHERE qid = 'img-1234abcd'")).toBe(1)
+    expect(A.k.db.value("SELECT COUNT(*) FROM istqb_tutor_messages WHERE thread = 't-private'")).toBe(2)
   })
 })

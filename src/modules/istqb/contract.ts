@@ -11,6 +11,7 @@ import type {
   ComparisonView,
   DashboardView,
   DiagnosticPrep,
+  DisputeResult,
   GlossaryView,
   ImportResult,
   IstqbOverview,
@@ -116,6 +117,17 @@ export const istqbContract = {
       lo: Lo.optional(),
       attemptId: Id.optional(),
       index: z.number().int().min(0).max(99).optional(),
+      questionId: QId.optional(),
+      version: z.number().int().positive().optional(),
+    }),
+  ),
+  // Phản biện đáp án một câu trong ngân hàng
+  'istqb:dispute': channel<DisputeResult>()(
+    z.object({
+      id: QId,
+      version: z.number().int().positive(),
+      answer: z.array(Key).min(1).max(2),
+      reason: z.string().trim().min(5).max(1500),
     }),
   ),
   'istqb:tutorThread': channel<TutorThreadView>()(z.object({ thread: Id })),

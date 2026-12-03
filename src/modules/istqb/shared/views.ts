@@ -15,7 +15,9 @@ import type {
   ReadinessResult,
 } from './analysis'
 import type { ComparisonVerdict, ScoreTrend } from './report'
+import type { TutorThreadView } from './tutor'
 import type {
+  AnswerBy,
   ExamMode,
   GlossaryEntry,
   KLevel,
@@ -295,6 +297,22 @@ export interface BankQuestionView {
   humanReviewed: boolean
   // Đang thi: đáp án, giải thích, rà soát và ghi chú bị main giữ lại
   keysHidden: boolean
+  answerBy: AnswerBy | null
+  // Hội thoại hỏi thêm và phản biện của câu này với gia sư
+  thread: string
+}
+
+// Kết quả phản biện đáp án
+export interface DisputeResult {
+  verdict: 'keep' | 'change' | 'unclear'
+  correctAnswer: string[]
+  // Đáp án đã đổi sang đáp án của người học (chỉ với đáp án AI giải hoặc người học chọn)
+  changed: boolean
+  // Đáp án in trong nguồn không tự đổi: câu được gắn cờ để người học đối chiếu
+  flagged: boolean
+  question: BankQuestionView
+  // Hội thoại của câu, gồm lượt phản biện vừa rồi
+  discussion: TutorThreadView
 }
 
 export interface DiagnosticPrep {

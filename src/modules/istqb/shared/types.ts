@@ -103,7 +103,11 @@ export interface Question {
   status: QuestionStatus
   review: QualityReview | null
   createdAt: string
+  // Ai đặt đáp án: in trong nguồn, AI tự giải (nguồn không có), hay người học chọn
+  answerBy?: AnswerBy
 }
+
+export type AnswerBy = 'source' | 'ai' | 'learner'
 
 export interface QualityStage {
   stage: string

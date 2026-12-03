@@ -218,7 +218,16 @@ export const SYNC_TABLES: SyncTableSpec[] = [
     since: '1.34.0',
   },
   { tbl: 'istqb_term_answers', kind: 'device', pk: 'seq', autoId: true, frozen: '1', since: '1.34.0' },
-  { tbl: 'istqb_tutor_messages', kind: 'device', pk: 'id', autoId: true, since: '1.34.0' },
+  {
+    tbl: 'istqb_tutor_messages',
+    kind: 'device',
+    pk: 'id',
+    autoId: true,
+    since: '1.34.0',
+    // Hội thoại hỏi thêm hoặc phản biện về một câu nhập riêng có thể trích đề
+    local: `EXISTS (SELECT 1 FROM istqb_tutor_messages m WHERE m.thread = r.thread
+      AND ${privateId("json_extract(m.context, '$.questionId')")})`,
+  },
 ]
 
 // Tra cứu spec theo tên bảng

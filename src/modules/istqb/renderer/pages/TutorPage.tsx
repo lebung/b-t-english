@@ -1,12 +1,12 @@
 // Gia sư ISTQB: hỏi về khái niệm, LO hoặc câu thi đã xem lại
-import { BookA, GraduationCap, MessageCircleQuestion, Plus, Send } from 'lucide-react'
+import { MessageCircleQuestion, Plus, Send } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Badge, Button, Card, cx, EmptyState, PageHeader, Textarea } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
-import { Markdown } from '../../../code/renderer/components/Markdown'
-import type { TutorMessage, TutorThreadView } from '../../shared/tutor'
+import type { TutorThreadView } from '../../shared/tutor'
 import { dateVi } from '../components/common'
+import { TutorAnswer } from '../components/TutorAnswer'
 
 const SUGGESTIONS = [
   'Phân biệt error, defect và failure, cho ví dụ',
@@ -15,44 +15,6 @@ const SUGGESTIONS = [
   'Test level và test type khác nhau ra sao?',
   'Giải thích 7 nguyên tắc kiểm thử, nguyên tắc nào hay bị hỏi mẹo?',
 ]
-
-// Một câu trả lời của gia sư kèm nguồn
-function TutorAnswer({ m }: { m: TutorMessage }) {
-  const navigate = useNavigate()
-  return (
-    <Card className="space-y-3" data-testid="istqb-tutor-answer">
-      <Markdown text={m.text} className="space-y-2 text-[15px] leading-relaxed" />
-      {m.followUp && (
-        <p className="rounded-lg bg-accent/10 p-3 text-sm" data-testid="istqb-tutor-followup">
-          <b>Tự kiểm tra:</b> {m.followUp.replace(/^Tự kiểm tra:\s*/i, '')}
-        </p>
-      )}
-      <div className="flex flex-wrap items-center gap-1.5 border-t border-line pt-2 text-xs">
-        {m.refs.map((lo) => (
-          <button
-            key={lo}
-            type="button"
-            onClick={() => navigate(`/istqb/learn/${lo}`)}
-            className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 hover:border-accent"
-            title="Mở bài học của LO này"
-          >
-            <GraduationCap className="size-3" /> {lo}
-          </button>
-        ))}
-        {m.terms.map((t) => (
-          <span key={t} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5" lang="en">
-            <BookA className="size-3" /> {t}
-          </span>
-        ))}
-        <span className="ml-auto text-faint">
-          {m.source === 'ai'
-            ? `AI (${m.provider}/${m.model}) dựa trên syllabus, bài học và Glossary`
-            : 'Trả lời từ tài liệu có sẵn (chưa dùng AI – thêm khóa AI trong Cài đặt để hỏi tự do hơn)'}
-        </span>
-      </div>
-    </Card>
-  )
-}
 
 // Trang gia sư ISTQB
 export default function IstqbTutorPage() {

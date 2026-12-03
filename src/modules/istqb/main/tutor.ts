@@ -4,13 +4,13 @@ import { z } from 'zod'
 import type { Kernel } from '../../../main/kernel'
 import { JSON_ONLY, jsonPrompt } from '../../../main/kernel/ai/prompt'
 import { UserError } from '../../../main/kernel/errors'
-import type { GlossaryEntry, QuestionExplanation, QuestionOption } from '../shared/types'
+import type { AnswerBy, GlossaryEntry, QuestionExplanation, QuestionOption } from '../shared/types'
 import type { TutorMessage, TutorThreadItem, TutorThreadView } from '../shared/tutor'
 import { LESSONS, LO_BY_ID, SYLLABUS } from './content'
 import { GLOSSARY } from './glossary'
 import { FLATTERY } from './prompts'
 
-// Câu hỏi đã nộp mà người học hỏi (đáp án chỉ hiện sau khi nộp)
+// Câu hỏi người học hỏi: câu đã nộp trong bài thi, hoặc câu trong ngân hàng (có keyBy)
 export interface ReviewedQuestion {
   lo: string
   stem: string
@@ -19,6 +19,20 @@ export interface ReviewedQuestion {
   given: string[]
   syllabusRef: string
   explanation: QuestionExplanation | null
+  keyBy?: AnswerBy | null
+}
+
+// Mã hội thoại cố định của một câu hỏi (UUID v5 từ id câu), dùng cho hỏi thêm và phản biện
+export function questionThread(id: string): string {
+  const h = crypto.createHash('sha1').update(`istqb-question:${id}`).digest('hex')
+  const variant = ((parseInt(h[16]!, 16) & 0x3) | 0x8).toString(16)
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-${variant}${h.slice(17, 20)}-${h.slice(20, 32)}`
+}
+
+const KEY_BY_EN: Record<AnswerBy, string> = {
+  source: 'printed in the source',
+  ai: 'solved by AI, the source had no key',
+  learner: 'chosen by the learner',
 }
 
 interface GroundLo {
@@ -100,7 +114,7 @@ export function groundedAnswer(input: TutorInput): TutorOutput {
 // Prompt gia sư: chỉ được trích LO và thuật ngữ đã cung cấp
 export const istqbTutorPrompt = jsonPrompt<TutorInput, TutorOutput>({
   id: 'istqb.tutor',
-  version: 1,
+  version: 2,
   temperature: 0.3,
   maxOutputTokens: 2500,
   schema: TutorSchema,
@@ -111,8 +125,10 @@ export const istqbTutorPrompt = jsonPrompt<TutorInput, TutorOutput>({
       'Ground every statement in the MATERIAL below: the syllabus Learning Objectives, the B&T lessons and the ISTQB',
       'Glossary definitions. Quote a Glossary definition verbatim when you define a term. If the question is outside',
       'the CTFL v4.0.1 syllabus or the material does not cover it, say so plainly and set outOfScope=true instead of',
-      'guessing. When a reviewed exam question is given, its answer key is authoritative: explain it, never argue for',
-      'another option. No praise, no encouragement formulas, never promise an exam result.',
+      'guessing. When a reviewed question is given, explain its answer key. If the key was solved by AI or chosen by',
+      'the learner and the syllabus clearly supports another option, say so plainly and suggest using "Phản biện"',
+      '(dispute) on the question; never change the key yourself. No praise, no encouragement formulas, never promise',
+      'an exam result.',
       'Fields: answerVi; refs = ids of the Learning Objectives you used (only ids from the material); terms = Glossary',
       'term names you used (only from the material); followUpVi = ONE short question the learner should answer to check',
       'understanding (no answer given); outOfScope.',
@@ -136,7 +152,7 @@ export const istqbTutorPrompt = jsonPrompt<TutorInput, TutorOutput>({
             ? [
                 `REVIEWED QUESTION (${input.reviewed.lo}, section ${input.reviewed.syllabusRef}): ${input.reviewed.stem}`,
                 ...input.reviewed.options.map((o) => `${o.key}) ${o.text}`),
-                `Answer key: ${input.reviewed.correct.join(', ')}; learner chose: ${input.reviewed.given.join(', ') || '(blank)'}`,
+                `Answer key: ${input.reviewed.correct.join(', ') || '(none yet)'}${input.reviewed.keyBy ? ` (${KEY_BY_EN[input.reviewed.keyBy]})` : ''}${input.reviewed.keyBy === undefined ? `; learner chose: ${input.reviewed.given.join(', ') || '(blank)'}` : ''}`,
               ]
             : []),
           '',
@@ -265,6 +281,9 @@ export class TutorService {
   constructor(
     private readonly k: Kernel,
     private readonly questionOf: (attemptId: string, index: number) => ReviewedQuestion,
+    private readonly bankQuestionOf: (id: string, version: number) => ReviewedQuestion = () => {
+      throw new UserError('not_found', 'Không tìm thấy câu hỏi này.')
+    },
   ) {}
 
   // Ghi một tin nhắn vào hội thoại
@@ -313,26 +332,76 @@ export class TutorService {
       }))
   }
 
+  // Ghi lượt phản biện (lời người học và phán xử của AI) vào hội thoại của câu
+  logDispute(input: {
+    questionId: string
+    version: number
+    lo: string
+    text: string
+    reply: string
+    provider: string
+    model: string
+  }): TutorThreadView {
+    const thread = questionThread(input.questionId)
+    const at = this.k.now().toISOString()
+    this.insert({
+      thread,
+      role: 'user',
+      text: input.text,
+      lo: input.lo,
+      refs: '[]',
+      terms: '[]',
+      follow_up: null,
+      source: 'rules',
+      provider: null,
+      model: null,
+      context: { questionId: input.questionId, version: input.version, dispute: true },
+      created_at: at,
+    })
+    this.insert({
+      thread,
+      role: 'tutor',
+      text: input.reply,
+      lo: input.lo,
+      refs: '[]',
+      terms: '[]',
+      follow_up: null,
+      source: input.provider === 'mock' ? 'rules' : 'ai',
+      provider: input.provider,
+      model: input.model,
+      created_at: at,
+    })
+    return this.thread(thread)
+  }
+
   async ask(input: {
     thread?: string
     text: string
     lo?: string
     attemptId?: string
     index?: number
+    questionId?: string
+    version?: number
   }): Promise<TutorThreadView> {
     const text = input.text.trim()
     if (!text) throw new UserError('empty', 'Hãy nhập câu hỏi.')
-    const thread = input.thread ?? crypto.randomUUID()
-    const history = input.thread
-      ? this.k.db
-          .all<{ role: 'user' | 'tutor'; text: string }>(
-            'SELECT role, text FROM istqb_tutor_messages WHERE thread = ? ORDER BY id DESC LIMIT 6',
-            [thread],
-          )
-          .reverse()
-      : []
-    const reviewed =
-      input.attemptId !== undefined && input.index !== undefined ? this.questionOf(input.attemptId, input.index) : null
+    const bank = input.questionId !== undefined && input.version !== undefined
+    // Câu trong ngân hàng có một hội thoại riêng, nối tiếp qua các lần hỏi và phản biện
+    const thread = input.thread ?? (bank ? questionThread(input.questionId!) : crypto.randomUUID())
+    const history =
+      input.thread || bank
+        ? this.k.db
+            .all<{ role: 'user' | 'tutor'; text: string }>(
+              'SELECT role, text FROM istqb_tutor_messages WHERE thread = ? ORDER BY id DESC LIMIT 6',
+              [thread],
+            )
+            .reverse()
+        : []
+    const reviewed = bank
+      ? this.bankQuestionOf(input.questionId!, input.version!)
+      : input.attemptId !== undefined && input.index !== undefined
+        ? this.questionOf(input.attemptId, input.index)
+        : null
     const context = [text, reviewed?.stem ?? '', ...(reviewed?.options.map((o) => o.text) ?? [])].join(' ')
     const terms = termsIn(context).slice(0, 6)
     const loIds = [
@@ -367,7 +436,11 @@ export class TutorService {
       source: 'rules',
       provider: null,
       model: null,
-      context: input.attemptId ? { attemptId: input.attemptId, index: input.index } : undefined,
+      context: bank
+        ? { questionId: input.questionId, version: input.version }
+        : input.attemptId
+          ? { attemptId: input.attemptId, index: input.index }
+          : undefined,
       created_at: now(),
     })
     let out: TutorOutput

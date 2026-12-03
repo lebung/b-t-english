@@ -13,7 +13,11 @@ export const istqbMain: ModuleMain = {
   register(router, kernel) {
     const svc = new IstqbService(kernel)
     const gloss = new GlossaryService(kernel)
-    const tutor = new TutorService(kernel, (attemptId, index) => svc.reviewedQuestion(attemptId, index))
+    const tutor = new TutorService(
+      kernel,
+      (attemptId, index) => svc.reviewedQuestion(attemptId, index),
+      (id, version) => svc.bankQuestion(id, version),
+    )
     router.handle('istqb:overview', () => svc.overview())
     router.handle('istqb:start', (input) => svc.start(input))
     router.handle('istqb:exam', ({ attemptId }) => svc.exam(attemptId))
@@ -43,5 +47,19 @@ export const istqbMain: ModuleMain = {
     router.handle('istqb:tutorThread', ({ thread }) => tutor.thread(thread))
     router.handle('istqb:tutorThreads', () => tutor.threads())
     router.handle('istqb:checkAnswer', (input) => svc.checkAnswer(input))
+    // Phản biện đáp án, ghi vào hội thoại của câu để hỏi tiếp
+    router.handle('istqb:dispute', async (input) => {
+      const { reply, provider, model, ...result } = await svc.dispute(input)
+      const discussion = tutor.logDispute({
+        questionId: input.id,
+        version: input.version,
+        lo: result.question.lo,
+        text: `Phản biện: đáp án đúng là ${[...input.answer].sort().join(', ')}. ${input.reason.trim()}`,
+        reply,
+        provider,
+        model,
+      })
+      return { ...result, discussion }
+    })
   },
 }
