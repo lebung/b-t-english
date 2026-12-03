@@ -15,6 +15,8 @@ export default defineConfig({
     include: ['tests/unit/**/*.test.ts', 'tests/renderer/**/*.test.ts', 'tests/integration/**/*.test.ts'],
     environment: 'node',
     testTimeout: 20000,
+    // Test kernels' folders live under one temporary folder per run, removed afterwards.
+    globalSetup: ['tests/helpers/vitest-global-setup.ts'],
     reporters: ['default', 'json'],
     outputFile: { json: 'test-results/vitest.json' },
   },

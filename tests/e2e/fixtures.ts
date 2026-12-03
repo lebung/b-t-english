@@ -4,19 +4,37 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { _electron as electron, expect, type ElectronApplication, type Page } from '@playwright/test'
+import { removeDir } from '../helpers/tempRoot'
 
 export interface LaunchedApp {
   app: ElectronApplication
   page: Page
   userData: string
   consoleErrors: string[]
-  close(): Promise<void>
+  /** Closes the app and deletes its data folder, unless `keepData` (to launch again on the same data). */
+  close(opts?: { keepData?: boolean }): Promise<void>
 }
 
 const ROOT = path.resolve(__dirname, '../..')
 
+/** Data folders created by launchApp: deleted when their app closes. */
+const ownedDirs = new Set<string>()
+
+/** A new empty folder for test data, under this run's temporary folder (see global-setup.ts). */
+export function tempDataDir(prefix = 'lq-e2e-'): string {
+  const parent = process.env.LQ_E2E_TMP && fs.existsSync(process.env.LQ_E2E_TMP) ? process.env.LQ_E2E_TMP : os.tmpdir()
+  return fs.mkdtempSync(path.join(parent, prefix))
+}
+
+/** Deletes a test data folder (never fails the test; the run's teardown catches what is left). */
+export async function removeDataDir(dir: string): Promise<void> {
+  if (process.env.LQ_E2E_KEEP_DATA === '1') return
+  if (await removeDir(dir)) ownedDirs.delete(dir)
+}
+
 export async function launchApp(userData?: string): Promise<LaunchedApp> {
-  const dir = userData ?? fs.mkdtempSync(path.join(os.tmpdir(), 'lq-e2e-'))
+  const dir = userData ?? tempDataDir()
+  if (!userData) ownedDirs.add(dir)
   const env: Record<string, string> = { ...(process.env as Record<string, string>), LQ_E2E: '1', LQ_USER_DATA: dir }
   delete env.ELECTRON_RENDERER_URL
   delete env.ELECTRON_RUN_AS_NODE
@@ -38,8 +56,9 @@ export async function launchApp(userData?: string): Promise<LaunchedApp> {
     page,
     userData: dir,
     consoleErrors,
-    async close() {
+    async close(opts) {
       await app.close()
+      if (!opts?.keepData && ownedDirs.has(dir)) await removeDataDir(dir)
     },
   }
 }

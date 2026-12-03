@@ -24,8 +24,11 @@ export const fakeCipher: Cipher = {
 // The Code module must not find the developer's own JDK in ordinary tests (tests that run Java opt in).
 process.env.LQ_CODE_JAVA ??= 'none'
 
+/** A new empty folder under this run's temporary folder (see vitest-global-setup.ts), deleted after the run. */
 export function tempDir(prefix = 'lq-test-'): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), prefix))
+  const parent =
+    process.env.LQ_TEST_TMP && fs.existsSync(process.env.LQ_TEST_TMP) ? process.env.LQ_TEST_TMP : os.tmpdir()
+  return fs.mkdtempSync(path.join(parent, prefix))
 }
 
 export interface TestKernelOptions {

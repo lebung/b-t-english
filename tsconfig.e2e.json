@@ -5,5 +5,5 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["node"]
   },
-  "include": ["tests/e2e/**/*", "src/preload/api.d.ts", "src/shared/**/*"]
+  "include": ["tests/e2e/**/*", "tests/helpers/tempRoot.ts", "src/preload/api.d.ts", "src/shared/**/*"]
 }

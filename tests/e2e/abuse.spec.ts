@@ -3,10 +3,17 @@
 // page mid-request, shortcuts on the wrong page, stacked dialogs, very long and exotic text, empty data,
 // no microphone, offline AI, reloads, rapid theme/language switching, zoom and a burst of rewards.
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { dismissRewards, expectNoSeriousErrors, launchApp, seriousErrors, type LaunchedApp } from './fixtures'
+import {
+  dismissRewards,
+  expectNoSeriousErrors,
+  launchApp,
+  removeDataDir,
+  seriousErrors,
+  tempDataDir,
+  type LaunchedApp,
+} from './fixtures'
 import {
   OFFLINE_ERROR,
   assertHealthy,
@@ -717,7 +724,7 @@ test.describe('fresh profile', () => {
   })
 
   test('a damaged data file at start-up: the app opens and explains what happened', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lq-e2e-broken-'))
+    const dir = tempDataDir('lq-e2e-broken-')
     fs.mkdirSync(path.join(dir, 'data'), { recursive: true })
     fs.writeFileSync(path.join(dir, 'data', 'lingua-quest.sqlite'), 'this is not a database '.repeat(200))
     const broken = await launchApp(dir)
@@ -729,6 +736,7 @@ test.describe('fresh profile', () => {
       expect(seriousErrors(broken.consoleErrors)).toEqual([])
     } finally {
       await broken.close()
+      await removeDataDir(dir)
     }
   })
 

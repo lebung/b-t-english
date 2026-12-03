@@ -166,7 +166,7 @@ test('global search finds content without Vietnamese diacritics', async () => {
 })
 
 test('data persists after restarting the app', async () => {
-  await lq.close()
+  await lq.close({ keepData: true })
   lq = await launchApp(userData)
   const { page } = lq
   await expect(page.getByTestId('journey-dashboard')).toBeVisible()

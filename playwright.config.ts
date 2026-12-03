@@ -11,4 +11,6 @@ export default defineConfig({
   reporter: [['list'], ['json', { outputFile: 'test-results/playwright.json' }]],
   use: { trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   outputDir: 'test-results/e2e-artifacts',
+  // Data folders of the launched apps live under one temporary folder per run, removed afterwards.
+  globalSetup: './tests/e2e/global-setup.ts',
 })
