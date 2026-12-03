@@ -2,6 +2,19 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.22.0] – 2026-12-03
+
+### Đọc sách: sổ tay theo từng cuốn và tìm trong sách
+
+- **Sổ tay của cuốn sách** (tab "Sổ tay" trong trang sách): gom mọi đoạn tô sáng và ghi chú của cả cuốn, xếp theo chương và theo thứ tự đọc, cùng các từ bạn đã lưu từ sách này (nghĩa, câu ví dụ, trạng thái ôn).
+  - Bấm vào một ghi chú để mở chương đúng đoạn đó; đoạn được tô sáng thoáng qua để dễ thấy.
+  - Nút "Ôn N từ đến hạn" khi có từ của sách cần ôn.
+  - "Lưu file .md" xuất sổ tay ra file Markdown (chương, trích đoạn, ghi chú, bảng từ) để giữ hoặc in; "Chép" sao chép cùng nội dung đó.
+- **Tìm trong sách** (tab "Tìm trong sách"): gõ một từ hoặc cụm từ để thấy mọi chỗ nó xuất hiện trong cả cuốn, kèm câu xung quanh và số chương, số đoạn. Bấm vào kết quả để mở đúng đoạn.
+  - Không phân biệt chữ hoa/thường; tìm theo đầu từ ("run" thấy "running" nhưng "art" không khớp "start").
+- **`/sach tim <từ>` trên Telegram:** tìm trong cuốn bạn đọc gần nhất, hiện 5 chỗ đầu tiên với nút mở đúng trang trên điện thoại.
+- Mục lục hiện nhãn "đoạn N" ở chương bạn đang đọc dở.
+
 ## [1.21.0] – 2026-12-02
 
 ### Đọc sách: nhớ chỗ đọc dở, chuỗi ngày đọc và biểu đồ 14 ngày

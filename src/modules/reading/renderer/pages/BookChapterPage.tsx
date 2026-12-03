@@ -19,7 +19,7 @@ import {
   Trophy,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { InteractiveText, SpeakButton, type WordSeed } from '@/components/learning'
 import { Button, Card, cx, ErrorState, IconButton, LoadingBlock, ProgressBar, Tabs } from '@/components/ui'
 import { useL } from '@/i18n'
@@ -109,8 +109,29 @@ function Chapter({ view }: { view: BookChapterView }) {
   const [paused, setPaused] = useState(false)
   const [result, setResult] = useState<BookChapterResult | null>(null)
   const position = useChapterPosition(book.id, chapter.idx, chapter.position, !result)
+  // `?para=N` (from the notebook or a search) opens the chapter at that paragraph instead of offering to resume
+  const [params] = useSearchParams()
+  const [jump] = useState<number | null>(() => {
+    const n = Number.parseInt(params.get('para') ?? '', 10)
+    return Number.isInteger(n) && n >= 0 && n < paragraphs.length ? n : null
+  })
+  const [flash, setFlash] = useState<number | null>(jump)
+  useEffect(() => {
+    if (jump === null) return
+    const t = window.setTimeout(
+      () => document.getElementById(`para-${jump}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+      60,
+    )
+    const t2 = window.setTimeout(() => setFlash(null), 2600)
+    return () => {
+      window.clearTimeout(t)
+      window.clearTimeout(t2)
+    }
+  }, [jump])
   const [resumeAt, setResumeAt] = useState<number | null>(() =>
-    chapter.position && chapter.position > 0 && chapter.position < paragraphs.length ? chapter.position : null,
+    jump === null && chapter.position && chapter.position > 0 && chapter.position < paragraphs.length
+      ? chapter.position
+      : null,
   )
   const resume = () => {
     if (resumeAt === null) return
@@ -374,9 +395,11 @@ function Chapter({ view }: { view: BookChapterView }) {
                   id={`para-${i}`}
                   data-para={i}
                   data-reading-now={readAlong.current === i ? 'true' : undefined}
+                  data-flash={flash === i ? 'true' : undefined}
                   className={cx(
-                    'group relative scroll-mt-24 rounded-lg transition-colors',
+                    'group relative scroll-mt-24 rounded-lg transition-colors duration-700',
                     readAlong.current === i && '-mx-2 bg-accent/10 px-2 ring-1 ring-accent/30',
+                    flash === i && readAlong.current !== i && '-mx-2 bg-amber-400/15 px-2 ring-2 ring-amber-400/50',
                   )}
                 >
                   <div className="absolute top-0 -left-11 hidden flex-col opacity-0 transition group-hover:opacity-100 sm:flex">

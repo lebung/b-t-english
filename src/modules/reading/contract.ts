@@ -222,6 +222,55 @@ export interface BookPhonePage {
   hardWords: BookWord[]
 }
 
+/** A highlight or note kept in a book, with the chapter and paragraph it belongs to (for the notebook). */
+export interface BookNote extends ReadingHighlight {
+  idx: number
+  chapterTitle: string
+  /** Reader paragraph where the highlighted text starts (0 when it can no longer be found). */
+  para: number
+}
+
+/** A word saved to the vocabulary from a book chapter. */
+export interface BookSavedWord {
+  id: number
+  word: string
+  ipa: string
+  meaningVi: string
+  example: string
+  idx: number
+  chapterTitle: string
+  state: 'new' | 'learning' | 'review' | 'relearning'
+  dueAt: string
+}
+
+/** Everything the learner kept from one book. */
+export interface BookNotebook {
+  book: BookSummary
+  notes: BookNote[]
+  words: BookSavedWord[]
+  /** Saved words of this book that are due for review now. */
+  wordsDue: number
+}
+
+export interface BookSearchHit {
+  idx: number
+  chapterTitle: string
+  para: number
+  /** The text around the match: `before` + `match` + `after`. */
+  before: string
+  match: string
+  after: string
+}
+
+export interface BookSearchResult {
+  query: string
+  hits: BookSearchHit[]
+  /** Matches in the whole book (hits holds the first ones). */
+  total: number
+  /** Chapters with at least one match. */
+  chapters: number
+}
+
 /**
  * Paragraphs of a text as the reader shows them (blank lines and single line breaks both separate paragraphs).
  * Shared by the app reader and the main process, so a remembered paragraph index means the same in both.
@@ -305,6 +354,10 @@ export const readingContract = {
     z.object({ name: z.string().trim().min(1).max(260), base64: z.string().min(1).max(41_000_000) }),
   ),
   'reading:book': channel<BookView>()(z.object({ id: BookId })),
+  /** Highlights, notes and saved words of one book, in reading order. */
+  'reading:bookNotebook': channel<BookNotebook>()(z.object({ id: BookId })),
+  /** Finds a word or phrase in every chapter of a book (case-insensitive). */
+  'reading:searchBook': channel<BookSearchResult>()(z.object({ id: BookId, q: z.string().trim().min(2).max(80) })),
   'reading:bookChapter': channel<BookChapterView>()(z.object({ id: BookId, idx: ChapterIdx })),
   'reading:completeChapter': channel<BookChapterResult>()(
     z.object({ id: BookId, idx: ChapterIdx, seconds: clampedNumber(1, 6 * 3600) }),

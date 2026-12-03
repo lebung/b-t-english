@@ -1,7 +1,10 @@
-// Phases 7–11 (reading): import a book from this PC through the real UI, read a chapter with the timer, finish it for
+// Phases 7–12 (reading): import a book from this PC through the real UI, read a chapter with the timer, finish it for
 // XP, see its hard words, answer the AI quiz on it, go on to the next chapter and listen to it paragraph by paragraph
-// (read-along), come back to the paragraph where you stopped, see the progress in the table of contents and the
-// reading stats with the streak, and delete the book again.
+// (read-along), come back to the paragraph where you stopped, see the progress in the table of contents, open a note
+// from the book's notebook and a match of a search in the book at its paragraph, see the reading stats with the
+// streak, and delete the book again.
+import fs from 'node:fs'
+import path from 'node:path'
 import { expect, test } from '@playwright/test'
 import { dismissRewards, expectNoSeriousErrors, launchApp, type LaunchedApp } from './fixtures'
 
@@ -176,6 +179,58 @@ test('your books: import a .txt book, read a chapter for XP, continue, delete', 
     .click()
   await expect(page.getByTestId('book-chapter-0').getByLabel(/Đã đọc|Read/)).toBeVisible()
   await expect(page.getByTestId('book-continue')).toContainText('CHAPTER II')
+
+  // phase 12: the book's notebook gathers its notes; a note opens the chapter at its paragraph
+  const added = await page.evaluate(
+    (id) =>
+      window.lq.invoke('reading:addHighlight', {
+        passageId: `book:${id}:1`,
+        text: 'Nobody knew who had written it',
+        note: 'Ai viết lá thư?',
+      }),
+    bookId,
+  )
+  expect(added.ok, JSON.stringify(added)).toBe(true)
+  await page.getByRole('tab', { name: /Sổ tay|Notebook/ }).click()
+  const note = page.locator('[data-testid^="notebook-note-"]')
+  await expect(note).toHaveCount(1)
+  await expect(note).toContainText('Ai viết lá thư?')
+  // "Save .md" downloads the notebook as Markdown (the save dialog is answered in the main process here)
+  const mdFile = path.join(lq.userData, 'notebook-export.md')
+  await lq.app.evaluate(({ session }, file) => {
+    session.defaultSession.once('will-download', (_e, item) => item.setSavePath(file))
+  }, mdFile)
+  await page.getByTestId('notebook-export').click()
+  await expect
+    .poll(() => (fs.existsSync(mdFile) ? fs.readFileSync(mdFile, 'utf8') : ''))
+    .toContain('**Ghi chú:** Ai viết lá thư?')
+  expect(fs.readFileSync(mdFile, 'utf8')).toContain('# The Lighthouse Letters')
+  await page.getByTestId('book-notebook').screenshot({ path: 'test-results/e2e-artifacts/reading-book-notebook.png' })
+  await note.click()
+  await expect(page.getByTestId('chapter-title')).toHaveText('CHAPTER II')
+  await expect(page.locator('#para-1')).toHaveAttribute('data-flash', 'true')
+  await expect(page.getByTestId('chapter-resume-bar')).toHaveCount(0)
+
+  // search in the whole book: a match opens its chapter at that paragraph
+  await page
+    .getByRole('button', { name: /Mục lục|Contents/ })
+    .first()
+    .click()
+  await page.getByRole('tab', { name: /Tìm trong sách|Search in book/ }).click()
+  await page.getByTestId('book-search-input').fill('LETTER')
+  await expect(page.getByTestId('book-search-summary')).toContainText(/1 chỗ ở 1 chương|1 matches in 1 chapters/)
+  await expect(page.getByTestId('book-search-hit-0').locator('mark')).toHaveText('letter')
+  await page.getByTestId('book-search-input').fill('zebra')
+  await expect(page.getByTestId('book-search-results')).toHaveCount(0)
+  await page.getByTestId('book-search-input').fill('river')
+  await page.getByTestId('book-search-hit-0').click()
+  await expect(page.getByTestId('chapter-title')).toHaveText('CHAPTER III')
+  await expect(page.locator('#para-0')).toHaveAttribute('data-flash', 'true')
+  await page
+    .getByRole('button', { name: /Mục lục|Contents/ })
+    .first()
+    .click()
+  await expect(page.getByTestId('book-chapters')).toBeVisible()
 
   // back in the library: the book card, then delete it
   await page

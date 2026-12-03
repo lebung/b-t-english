@@ -1,9 +1,14 @@
-// One imported book: its table of contents with per-chapter progress, and where to continue.
-import { ArrowLeft, BookOpen, CheckCircle2, Circle, PlayCircle, TriangleAlert } from 'lucide-react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { Badge, Button, Card, CefrBadge, cx, ErrorState, LoadingBlock, ProgressBar } from '@/components/ui'
+// One imported book: its table of contents with per-chapter progress and where to continue, the book's notebook
+// (highlights, notes and saved words) and search inside the whole book.
+import { ArrowLeft, Bookmark, BookOpen, CheckCircle2, Circle, PlayCircle, TriangleAlert } from 'lucide-react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Badge, Button, Card, CefrBadge, cx, ErrorState, LoadingBlock, ProgressBar, Tabs } from '@/components/ui'
 import { useFormat, useL } from '@/i18n'
 import { useApi } from '@/lib/api'
+import { BookNotebookPanel, BookSearchPanel } from '../components/BookNotebook'
+
+type BookTab = 'toc' | 'notes' | 'search'
+const isTab = (t: string | null): t is BookTab => t === 'toc' || t === 'notes' || t === 'search'
 
 export default function BookPage() {
   const { id = '' } = useParams()
@@ -11,6 +16,10 @@ export default function BookPage() {
   const fmt = useFormat()
   const navigate = useNavigate()
   const view = useApi('reading:book', { id }, [id])
+  const [params, setParams] = useSearchParams()
+  const rawTab = params.get('tab')
+  const tab: BookTab = isTab(rawTab) ? rawTab : 'toc'
+  const setTab = (t: BookTab) => setParams(t === 'toc' ? {} : { tab: t }, { replace: true })
   const back = (
     <Button variant="ghost" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/reading')}>
       {L('Library', 'Thư viện')}
@@ -87,34 +96,57 @@ export default function BookPage() {
         </Button>
       </Card>
 
-      <Card className="p-2">
-        <ol className="divide-y divide-line" data-testid="book-chapters">
-          {chapters.map((c) => (
-            <li key={c.idx}>
-              <button
-                className={cx(
-                  'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-surface-2',
-                  c.idx === cont && 'bg-accent/5',
-                )}
-                onClick={() => open(c.idx)}
-                data-testid={`book-chapter-${c.idx}`}
-              >
-                {c.completedAt ? (
-                  <CheckCircle2 className="size-4 shrink-0 text-success" aria-label={L('Read', 'Đã đọc')} />
-                ) : (
-                  <Circle className="size-4 shrink-0 text-faint" />
-                )}
-                <span className="min-w-0 flex-1 truncate font-medium">{c.title}</span>
-                <span className="shrink-0 text-xs text-muted tabular-nums">
-                  {c.quizTotal ? `${L('quiz', 'câu hỏi')} ${c.quizCorrect}/${c.quizTotal} · ` : ''}
-                  {c.wpm ? `${c.wpm} wpm · ` : ''}
-                  {fmt.number(c.words)} {L('words', 'từ')}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </Card>
+      <Tabs
+        value={tab}
+        onChange={setTab}
+        items={[
+          { value: 'toc', label: L('Contents', 'Mục lục') },
+          { value: 'notes', label: L('Notebook', 'Sổ tay') },
+          { value: 'search', label: L('Search in book', 'Tìm trong sách') },
+        ]}
+      />
+      {tab === 'notes' && <BookNotebookPanel bookId={book.id} />}
+      {tab === 'search' && <BookSearchPanel bookId={book.id} />}
+      {tab === 'toc' && (
+        <Card className="p-2">
+          <ol className="divide-y divide-line" data-testid="book-chapters">
+            {chapters.map((c) => (
+              <li key={c.idx}>
+                <button
+                  className={cx(
+                    'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-surface-2',
+                    c.idx === cont && 'bg-accent/5',
+                  )}
+                  onClick={() => open(c.idx)}
+                  data-testid={`book-chapter-${c.idx}`}
+                >
+                  {c.completedAt ? (
+                    <CheckCircle2 className="size-4 shrink-0 text-success" aria-label={L('Read', 'Đã đọc')} />
+                  ) : (
+                    <Circle className="size-4 shrink-0 text-faint" />
+                  )}
+                  <span className="min-w-0 flex-1 truncate font-medium">{c.title}</span>
+                  {c.position !== null && !c.completedAt && (
+                    <span
+                      className="flex shrink-0 items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-xs text-accent"
+                      title={L(`You stopped at paragraph ${c.position + 1}`, `Bạn dừng ở đoạn ${c.position + 1}`)}
+                      data-testid={`book-chapter-pos-${c.idx}`}
+                    >
+                      <Bookmark className="size-3" />
+                      {L(`para ${c.position + 1}`, `đoạn ${c.position + 1}`)}
+                    </span>
+                  )}
+                  <span className="shrink-0 text-xs text-muted tabular-nums">
+                    {c.quizTotal ? `${L('quiz', 'câu hỏi')} ${c.quizCorrect}/${c.quizTotal} · ` : ''}
+                    {c.wpm ? `${c.wpm} wpm · ` : ''}
+                    {fmt.number(c.words)} {L('words', 'từ')}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </Card>
+      )}
     </div>
   )
 }

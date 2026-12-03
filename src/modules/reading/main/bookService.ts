@@ -11,12 +11,18 @@ import {
   type BookChapterInfo,
   type BookChapterResult,
   type BookChapterView,
+  type BookNote,
+  type BookNotebook,
+  type BookSavedWord,
+  type BookSearchHit,
+  type BookSearchResult,
   type BookPhonePage,
   type BookQuiz,
   type BookQuizResult,
   type BookStats,
   type BookSummary,
   type BookView,
+  type HighlightColor,
   type ReadingHighlight,
 } from '../contract'
 import { pageOfParagraph, pagesOf, paragraphOfPage, parseBook, readerParagraphs } from './books'
@@ -56,6 +62,41 @@ const CHAPTER_COLS = 'idx, title, words, completed_at, wpm, quiz_correct, quiz_t
 export const MAX_BOOKS = 40
 /** Faster than this nobody reads with understanding: the chapter is not counted. */
 export const MAX_COUNTED_WPM = 600
+
+/** Search hits returned at most (the total still counts every match). */
+export const MAX_SEARCH_HITS = 60
+const SNIPPET = 70
+
+/** Text around a match, cut at word boundaries, with an ellipsis where it was cut. */
+function snippet(text: string, at: number, len: number): Pick<BookSearchHit, 'before' | 'match' | 'after'> {
+  let start = Math.max(0, at - SNIPPET)
+  if (start > 0) {
+    const sp = text.indexOf(' ', start)
+    start = sp >= 0 && sp < at ? sp + 1 : start
+  }
+  let end = Math.min(text.length, at + len + SNIPPET)
+  if (end < text.length) {
+    const sp = text.lastIndexOf(' ', end)
+    end = sp > at + len ? sp : end
+  }
+  return {
+    before: (start > 0 ? '…' : '') + text.slice(start, at),
+    match: text.slice(at, at + len),
+    after: text.slice(at + len, end) + (end < text.length ? '…' : ''),
+  }
+}
+
+const collapse = (t: string) => t.replace(/\s+/g, ' ').trim()
+const isLetter = (ch: string | undefined) => !!ch && /[\p{L}\p{N}]/u.test(ch)
+
+/** Start offsets of `needle` (lower case) in `lower` where a word starts ("run" finds "running", not "rerun"). */
+function matchesAt(lower: string, needle: string): number[] {
+  const out: number[] = []
+  for (let at = lower.indexOf(needle); at >= 0; at = lower.indexOf(needle, at + needle.length)) {
+    if (!isLetter(needle[0]) || !isLetter(lower[at - 1])) out.push(at)
+  }
+  return out
+}
 
 const toChapter = (r: ChapterRow): BookChapterInfo => ({
   idx: Number(r.idx),
@@ -204,6 +245,144 @@ export class BookService {
         )
       : undefined
     return c && c.position ? pageOfParagraph(c.body, Number(c.position)) : 0
+  }
+
+  // ---------- notebook and search ----------
+  /** Highlights and notes of every chapter (in reading order) and the words saved to the vocabulary from the book. */
+  notebook(id: string): BookNotebook {
+    const book = this.summarize(this.row(id))
+    const chapters = new Map(
+      this.k.db
+        .all<{ idx: number; title: string; body: string }>(
+          'SELECT idx, title, body FROM reading_book_chapters WHERE book_id = ? ORDER BY idx',
+          [id],
+        )
+        .map((c) => [Number(c.idx), c] as const),
+    )
+    const prefix = `book:${id}:`
+    const idxOf = (ref: string) => {
+      const rest = ref.slice(prefix.length)
+      return ref.startsWith(prefix) && /^\d+$/.test(rest) && chapters.has(Number(rest)) ? Number(rest) : -1
+    }
+    const paragraphs = new Map<number, string[]>()
+    const paraOf = (idx: number, text: string) => {
+      if (!paragraphs.has(idx))
+        paragraphs.set(
+          idx,
+          readerParagraphs(chapters.get(idx)?.body ?? '').map((p) => collapse(p).toLowerCase()),
+        )
+      const head = collapse(text).toLowerCase().slice(0, 60)
+      return Math.max(0, paragraphs.get(idx)?.findIndex((p) => p.includes(head)) ?? 0)
+    }
+    const notes: BookNote[] = this.k.db
+      .all<{ id: number; passage_id: string; text: string; note: string; color: HighlightColor; created_at: string }>(
+        'SELECT id, passage_id, text, note, color, created_at FROM reading_highlights WHERE substr(passage_id, 1, ?) = ? ORDER BY id LIMIT 2000',
+        [prefix.length, prefix],
+      )
+      .flatMap((r) => {
+        const idx = idxOf(r.passage_id)
+        if (idx < 0) return []
+        return [
+          {
+            id: Number(r.id),
+            passageId: r.passage_id,
+            text: r.text,
+            note: r.note,
+            color: r.color,
+            createdAt: r.created_at,
+            idx,
+            chapterTitle: chapters.get(idx)?.title ?? '',
+            para: paraOf(idx, r.text),
+          },
+        ]
+      })
+      .sort((a, b) => a.idx - b.idx || a.para - b.para || a.id - b.id)
+    const now = this.k.now().toISOString()
+    const words: BookSavedWord[] = this.k.db
+      .all<{
+        id: number
+        word: string
+        ipa: string
+        meaning_vi: string
+        examples: string
+        source_ref: string
+        state: BookSavedWord['state']
+        due_at: string
+      }>(
+        `SELECT v.id, v.word, v.ipa, v.meaning_vi, v.examples, v.source_ref, r.state, r.due_at
+         FROM vocabulary v JOIN review_schedules r ON r.vocab_id = v.id
+         WHERE v.source_module = 'reading' AND substr(v.source_ref, 1, ?) = ? LIMIT 2000`,
+        [prefix.length, prefix],
+      )
+      .flatMap((r) => {
+        const idx = idxOf(r.source_ref)
+        if (idx < 0) return []
+        let example = ''
+        try {
+          const list: unknown = JSON.parse(r.examples)
+          if (Array.isArray(list) && typeof list[0] === 'string') example = list[0]
+        } catch {
+          // a damaged examples column only loses the example
+        }
+        return [
+          {
+            id: Number(r.id),
+            word: r.word,
+            ipa: r.ipa,
+            meaningVi: r.meaning_vi,
+            example,
+            idx,
+            chapterTitle: chapters.get(idx)?.title ?? '',
+            state: r.state,
+            dueAt: r.due_at,
+          },
+        ]
+      })
+      .sort((a, b) => a.idx - b.idx || a.word.localeCompare(b.word))
+    return { book, notes, words, wordsDue: words.filter((w) => w.dueAt <= now).length }
+  }
+
+  /** Every place a word or phrase occurs in the book (case-insensitive, at the start of a word). */
+  search(id: string, query: string): BookSearchResult {
+    this.row(id)
+    const q = collapse(query)
+    const needle = q.toLowerCase()
+    const chapters = this.k.db.all<{ idx: number; title: string; body: string }>(
+      'SELECT idx, title, body FROM reading_book_chapters WHERE book_id = ? ORDER BY idx',
+      [id],
+    )
+    const hits: BookSearchHit[] = []
+    let total = 0
+    let inChapters = 0
+    for (const c of chapters) {
+      let found = false
+      readerParagraphs(c.body).forEach((p, para) => {
+        const text = collapse(p)
+        const lower = text.toLowerCase()
+        // lower-casing can change the length of a few rare letters: then show the lower-case text
+        const shown = lower.length === text.length ? text : lower
+        for (const at of matchesAt(lower, needle)) {
+          total++
+          found = true
+          if (hits.length < MAX_SEARCH_HITS)
+            hits.push({ idx: Number(c.idx), chapterTitle: c.title, para, ...snippet(shown, at, needle.length) })
+        }
+      })
+      if (found) inChapters++
+    }
+    return { query: q, hits, total, chapters: inChapters }
+  }
+
+  /** The phone page of a chapter that holds this paragraph. */
+  phonePageOf(handle: number, idx: number, para: number): number {
+    const b = this.phoneBook(handle)
+    const c = b
+      ? this.k.db.get<{ body: string }>('SELECT body FROM reading_book_chapters WHERE book_id = ? AND idx = ?', [
+          b.row.id,
+          idx,
+        ])
+      : undefined
+    return c ? pageOfParagraph(c.body, para) : 0
   }
 
   import(name: string, base64: string): BookSummary {

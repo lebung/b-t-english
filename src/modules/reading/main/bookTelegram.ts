@@ -1,12 +1,13 @@
 // Reading your own books on the phone: /sach continues the book you read last, a phone-sized page at a time with
 // the page's hard words and their meanings; buttons turn pages, save the hard words, and finish the chapter (it
 // counts like in the app: XP and progress the first time, timed from when its first page was opened).
-// "/sach ds" lists the books, "/sach 2" opens the second one of that list, "/sach tk" shows the reading stats.
+// "/sach ds" lists the books, "/sach 2" opens the second one of that list, "/sach tk" shows the reading stats,
+// "/sach tim <word>" finds a word or phrase in the book read last, with buttons to the pages it is on.
 // A chapter continues at the page where the learner stopped (in the app or on the phone).
 import type { Kernel } from '../../../main/kernel'
 import { escapeHtml } from '../../../main/kernel/telegram/format'
 import type { TelegramButton, TelegramReply } from '../../../main/kernel/telegram/port'
-import type { BookPhonePage, BookStats } from '../contract'
+import type { BookPhonePage, BookSearchResult, BookStats } from '../contract'
 import type { BookService } from './bookService'
 
 export function pageHtml(p: BookPhonePage): string {
@@ -66,6 +67,26 @@ export function statsHtml(s: BookStats): string {
   ].join('\n')
 }
 
+/** Search hits shown on the phone at most (each with a button to its page). */
+export const PHONE_SEARCH_HITS = 5
+
+export function searchHtml(title: string, r: BookSearchResult): string {
+  const q = `"<b>${escapeHtml(r.query)}</b>"`
+  if (!r.total) return `🔎 Không thấy ${q} trong <i>${escapeHtml(title)}</i>.`
+  const top = r.hits.slice(0, PHONE_SEARCH_HITS)
+  return [
+    `🔎 ${q} trong <i>${escapeHtml(title)}</i>: ${r.total} chỗ, ở ${r.chapters} chương`,
+    '',
+    ...top.map(
+      (h, i) =>
+        `${i + 1}. <i>Chương ${h.idx + 1}</i>: ${escapeHtml(h.before)}<b>${escapeHtml(h.match)}</b>${escapeHtml(h.after)}`,
+    ),
+    ...(r.total > top.length
+      ? ['', `… và ${r.total - top.length} chỗ khác (xem đủ trong app: mở sách → Tìm trong sách).`]
+      : []),
+  ].join('\n')
+}
+
 export function registerBookTelegram(kernel: Kernel, books: BookService): void {
   const tg = kernel.telegram
 
@@ -99,15 +120,34 @@ export function registerBookTelegram(kernel: Kernel, books: BookService): void {
     return show(b.handle, idx, books.phoneResumePage(b.handle, idx), false)
   }
 
+  const find = (query: string): TelegramReply => {
+    const b = books.phoneBook()
+    if (!b) return list()
+    const q = query.trim().slice(0, 80)
+    if (q.length < 2) return { text: 'Gõ /sach tim rồi từ hoặc cụm từ cần tìm, ví dụ: /sach tim lighthouse' }
+    const r = books.search(b.row.id, q)
+    return {
+      html: searchHtml(b.row.title, r),
+      buttons: r.hits.slice(0, PHONE_SEARCH_HITS).map((h, i) => {
+        const page = books.phonePageOf(b.handle, h.idx, h.para)
+        return [
+          { text: `${i + 1}. Chương ${h.idx + 1} · trang ${page + 1}`, data: `bk:p:${b.handle}:${h.idx}:${page}` },
+        ]
+      }),
+    }
+  }
+
   tg.registerCommand({
     name: 'sach',
     description: {
-      en: 'Read your own book (EPUB/TXT): /sach, /sach ds (list), /sach 2, /sach tk (stats)',
-      vi: 'Đọc tiếp sách của bạn (EPUB/TXT): /sach, /sach ds (danh sách), /sach 2, /sach tk (thống kê)',
+      en: 'Read your own book (EPUB/TXT): /sach, /sach ds (list), /sach 2, /sach tk (stats), /sach tim <word>',
+      vi: 'Đọc tiếp sách của bạn (EPUB/TXT): /sach, /sach ds (danh sách), /sach 2, /sach tk (thống kê), /sach tim <từ>',
     },
     run: async (ctx) => {
       try {
         const a = ctx.args.trim().toLowerCase()
+        const search = /^(?:tim|tìm|find)(?:\s+|$)([\s\S]*)$/i.exec(ctx.args.trim())
+        if (search) return find(search[1] ?? '')
         if (a === 'ds' || a === 'list') return list()
         if (a === 'tk' || a === 'stats') {
           const last = books.phoneBook()
