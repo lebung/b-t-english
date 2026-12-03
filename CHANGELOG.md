@@ -19,6 +19,11 @@
 - **Cửa sổ test E2E** giờ trong suốt hoàn toàn và bấm xuyên qua, thay cho cách đặt ngoài màn hình của bản 1.39.0. Cách cũ làm Windows tính sai cỡ trang (cỡ nhỏ nhất 1024×680 thành 1040×719), nên kiểm tra bố cục ở cỡ nhỏ không còn chính xác. Bước đổi cỡ cửa sổ giờ tự kiểm tra cỡ thật.
 - **Ảnh màn hình trong tài liệu** chỉ chụp khi màn hình đã đứng yên, không còn ảnh trống giữa hoạt ảnh vào trang. Bộ ảnh đã được chụp lại.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.40.0.exe`    | 143 078 827 byte | `f93d84a2f5b93c0ab15b028f8e3ee85183dc5c19e2b91d058c87c9df2df3c5f3` |
+| `BT-English-Portable-1.40.0.exe` | 126 172 438 byte | `3d60810a80aa4f5f4d092f571473691d674fa58d7c8df441a9b28705f49a86e0` |
+
 ## [1.39.0] – 2026-12-03
 
 ### Kiểm thử tự động không còn bật cửa sổ lên màn hình
