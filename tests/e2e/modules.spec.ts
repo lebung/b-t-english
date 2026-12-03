@@ -77,6 +77,9 @@ test('Programming mode: switch modes, take the placement, open an exercise with 
   await page.getByTestId('placement-start').click()
   for (let i = 0; i < 12; i++) {
     if (await page.getByTestId('placement-finish').isVisible()) break
+    // long code lines (some signatures are 100+ characters) wrap inside their buttons: nothing pushes the page sideways
+    await expect(page.getByTestId('placement-line').first()).toBeVisible()
+    expect(await placementOverflow(page)).toEqual({ lines: [], page: 0 })
     await page.getByTestId('placement-dont-know').click()
   }
   await page.getByTestId('placement-finish').click()
@@ -268,3 +271,14 @@ test('IELTS mock tests: a Reading section is marked with a band and an answer re
   await expect(page.getByTestId('ielts-criteria').first()).toBeVisible()
   await expectNoSeriousErrors(lq.consoleErrors)
 })
+
+/** Placement code lines wider than their button, and how far the main area scrolls sideways. */
+async function placementOverflow(page: Page) {
+  return page.evaluate(() => {
+    const lines = [...document.querySelectorAll<HTMLElement>('[data-testid="placement-line"]')]
+      .filter((b) => b.scrollWidth > b.clientWidth + 1)
+      .map((b) => (b.textContent ?? '').slice(0, 60))
+    const main = document.getElementById('main-scroll')
+    return { lines, page: main ? Math.max(0, main.scrollWidth - main.clientWidth) : 0 }
+  })
+}
