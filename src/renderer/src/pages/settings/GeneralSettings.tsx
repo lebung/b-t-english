@@ -90,7 +90,10 @@ export function GeneralSettings() {
         </Row>
         <Row
           title={L('Accent colour', 'Màu nhấn')}
-          desc={L('New colours unlock as you level up.', 'Màu mới được mở khóa khi bạn lên cấp.')}
+          desc={L(
+            'New colours unlock as you level up. Used in English mode; Programming and ISTQB have their own colours.',
+            'Màu mới được mở khóa khi bạn lên cấp. Dùng ở chế độ Tiếng Anh; Lập trình và ISTQB có màu riêng.',
+          )}
         >
           <div className="flex gap-2">
             {ACCENT_UNLOCKS.map((a) => {

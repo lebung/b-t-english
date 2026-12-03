@@ -3,7 +3,7 @@
 // history, the question bank with an import from pasted text (mock AI), glossary, lessons, the tutor, the deep
 // explanation with its verification question and the readiness actions.
 import { expect, test } from '@playwright/test'
-import { dismissRewards, expectNoSeriousErrors, launchApp, type LaunchedApp } from './fixtures'
+import { dismissRewards, expectNoSeriousErrors, launchApp, switchMode, type LaunchedApp } from './fixtures'
 
 let lq: LaunchedApp
 test.describe.configure({ mode: 'serial' })
@@ -28,7 +28,7 @@ test.beforeAll(async () => {
   await lq.page.reload()
   await lq.page.waitForSelector('#main-scroll')
   await lq.page.evaluate(() => (window.location.hash = '#/'))
-  await expect(lq.page.getByTestId('mode-istqb')).toBeVisible()
+  await expect(lq.page.getByTestId('mode-switcher')).toBeVisible()
 })
 
 test.afterAll(async () => {
@@ -37,7 +37,7 @@ test.afterAll(async () => {
 
 test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   const { page } = lq
-  await page.getByTestId('mode-istqb').click()
+  await switchMode(page, 'istqb')
   await expect(page).toHaveURL(/#\/istqb$/)
   await dismissRewards(page)
   await expect(page.getByTestId('page-istqb')).toBeVisible()
@@ -191,7 +191,6 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page.getByTestId('istqb-trend')).toContainText('65%')
 
   // back to English
-  await page.getByTestId('mode-english').click()
-  await expect(page.getByTestId('mode-english')).toHaveAttribute('aria-checked', 'true')
+  await switchMode(page, 'english')
   await expectNoSeriousErrors(lq.consoleErrors)
 })

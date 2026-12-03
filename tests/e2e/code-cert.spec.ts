@@ -1,7 +1,7 @@
 // Java certification prep through the real UI: the overview, a lesson marked read (programming XP), a practice
 // question checked with its explanation, and a mock exam handed in with the scored review.
 import { expect, test } from '@playwright/test'
-import { dismissRewards, expectNoSeriousErrors, launchApp, type LaunchedApp } from './fixtures'
+import { dismissRewards, expectNoSeriousErrors, launchApp, switchMode, type LaunchedApp } from './fixtures'
 
 let lq: LaunchedApp
 test.describe.configure({ mode: 'serial' })
@@ -32,7 +32,7 @@ test.beforeAll(async () => {
   await lq.page.reload()
   await lq.page.waitForSelector('#main-scroll')
   await lq.page.evaluate(() => (window.location.hash = '#/'))
-  await expect(lq.page.getByTestId('mode-code')).toBeVisible()
+  await expect(lq.page.getByTestId('mode-switcher')).toBeVisible()
 })
 
 test.afterAll(async () => {
@@ -41,7 +41,7 @@ test.afterAll(async () => {
 
 test('Java OCP: read a lesson, check a practice question, hand in a mock exam', async () => {
   const { page } = lq
-  await page.getByTestId('mode-code').click()
+  await switchMode(page, 'code')
   await expect(page).toHaveURL(/#\/code$/)
   await dismissRewards(page)
   await page.getByRole('link', { name: /OCP/ }).first().click()

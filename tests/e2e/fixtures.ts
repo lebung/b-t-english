@@ -83,3 +83,10 @@ export async function dismissRewards(page: Page) {
     await page.waitForTimeout(450)
   }
 }
+
+/** Switches the learning mode through the brand menu at the top of the sidebar. */
+export async function switchMode(page: Page, mode: 'english' | 'code' | 'istqb') {
+  await page.getByTestId('mode-switcher').click()
+  await page.getByTestId(`mode-${mode}`).click()
+  await expect(page.getByTestId('mode-switcher')).toHaveAttribute('data-mode', mode)
+}

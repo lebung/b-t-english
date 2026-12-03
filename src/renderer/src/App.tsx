@@ -29,6 +29,8 @@ function useThemeSync() {
     apply()
     const accent = game && !game.unlockedAccents.includes(settings.accent) ? 'aurora' : settings.accent
     root.dataset.accent = accent
+    // Each learning mode has its own colours, logo mark and heading face (styles.css, "Mode design languages").
+    root.dataset.mode = settings.appMode ?? 'english'
     root.dataset.reduceMotion = String(settings.reduceMotion)
     root.lang = settings.uiLanguage
     const mq = window.matchMedia('(prefers-color-scheme: dark)')

@@ -3,11 +3,11 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { expectNoSeriousErrors, launchApp, type LaunchedApp } from './fixtures'
+import { expectNoSeriousErrors, launchApp, switchMode, type LaunchedApp } from './fixtures'
 
 /** The route sweep visits /code, which switches the app to programming mode: start from English again. */
 async function englishMode(page: Page) {
-  await page.getByTestId('mode-english').click()
+  await switchMode(page, 'english')
   await expect(page.getByTestId('page-journey').first()).toBeVisible()
 }
 

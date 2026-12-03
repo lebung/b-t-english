@@ -2,6 +2,22 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.28.0] – 2026-12-03
+
+### Đổi chế độ học bằng logo, mỗi chế độ có ngôn ngữ thiết kế riêng
+
+- **Bộ chuyển chế độ mới:** 3 nút "Tiếng Anh | Lập trình | ISTQB" dưới logo được thay bằng chính logo.
+  - Logo hiện chế độ đang học và một dòng mô tả ngắn.
+  - Bấm vào logo để mở menu "Chế độ học": mỗi chế độ có logo riêng, tên và mô tả, chế độ hiện tại có dấu ✓.
+  - Dùng được bằng bàn phím: mũi tên lên/xuống để chọn, Esc để đóng.
+  - Khi cửa sổ hẹp, chỉ còn logo; bấm vào vẫn mở cùng menu đó.
+- **Mỗi chế độ một phong cách.** Chữ "B&T" của logo giữ nguyên ở mọi chế độ.
+  - **Tiếng Anh:** xanh Windows và nét cười dưới chữ B&T, dùng màu nhấn bạn đã mở khóa.
+  - **Lập trình:** xanh lá kiểu terminal, dấu nhắc `>_` dưới chữ B&T, tiêu đề dùng phông chữ lập trình (Cascadia Code).
+  - **ISTQB:** chàm kiểu đề thi, dấu ✓ màu hổ phách dưới chữ B&T, tiêu đề dùng phông có chân (Cambria).
+  - Nút, mục đang chọn ở thanh bên và các điểm nhấn trong trang đổi màu theo chế độ, ở cả giao diện sáng và tối.
+- **Cài đặt → Màu nhấn:** ghi rõ màu nhấn mở khóa được dùng ở chế độ Tiếng Anh, còn Lập trình và ISTQB có màu riêng.
+
 ## [1.27.0] – 2026-12-03
 
 ### Lập trình: sửa lỗi tràn ngang ở bài xếp lớp

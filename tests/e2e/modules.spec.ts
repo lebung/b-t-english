@@ -1,7 +1,7 @@
 // Module flows through the real UI (simulated AI): grammar drill, interactive film to an ending,
 // tutor chat with corrections, writing feedback and listening dictation. Each must award progress.
 import { expect, test, type Page } from '@playwright/test'
-import { dismissRewards, expectNoSeriousErrors, launchApp, type LaunchedApp } from './fixtures'
+import { dismissRewards, expectNoSeriousErrors, launchApp, switchMode, type LaunchedApp } from './fixtures'
 
 let lq: LaunchedApp
 test.describe.configure({ mode: 'serial' })
@@ -64,7 +64,7 @@ test('Grammar Kingdom: complete a drill and earn XP', async () => {
 test('Programming mode: switch modes, take the placement, open an exercise with the editor', async () => {
   const { page } = lq
   await go(page, '/')
-  await page.getByTestId('mode-code').click()
+  await switchMode(page, 'code')
   await expect(page).toHaveURL(/#\/code$/)
   await expect(page.getByTestId('code-level')).toBeVisible()
   // the sidebar only shows programming entries in this mode
@@ -102,7 +102,7 @@ test('Programming mode: switch modes, take the placement, open an exercise with 
   await page.screenshot({ path: 'test-results/e2e-artifacts/code-practice.png' })
 
   // back to English: its own home page and sidebar
-  await page.getByTestId('mode-english').click()
+  await switchMode(page, 'english')
   await expect(page).toHaveURL(/#\/$/)
   await expect(page.getByTestId('page-journey').first()).toBeVisible()
 })
@@ -234,7 +234,10 @@ test('IELTS mock tests: a Reading section is marked with a band and an answer re
   const firstText = page.locator('input[data-testid^="ielts-answer-"]').first()
   if (await firstText.count()) await firstText.fill('water')
   await page.getByTestId('ielts-submit').click()
-  await page.getByRole('dialog').getByRole('button', { name: /Submit|Nộp bài/ }).click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Submit|Nộp bài/ })
+    .click()
   await dismissRewards(page)
   await expect(page.getByTestId('page-ielts-result')).toBeVisible()
   await expect(page.getByTestId('ielts-band')).toBeVisible()
@@ -250,12 +253,16 @@ test('IELTS mock tests: a Reading section is marked with a band and an answer re
   if (!ids) throw new Error('no mock')
   await go(page, `/ielts/test/writing/${ids.task1}?task2=${ids.task2}`)
   await expect(page.getByTestId('ielts-chart')).toBeVisible()
-  const essay = 'Public transport should receive more investment because it reduces traffic and pollution, which benefits everyone. '
+  const essay =
+    'Public transport should receive more investment because it reduces traffic and pollution, which benefits everyone. '
   await page.getByTestId('ielts-essay-ac1').fill(essay.repeat(10))
   await page.getByRole('tab', { name: /Task 2/ }).click()
   await page.getByTestId('ielts-essay-task2').fill(essay.repeat(20))
   await page.getByTestId('ielts-submit').click()
-  await page.getByRole('dialog').getByRole('button', { name: /Submit|Nộp bài/ }).click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Submit|Nộp bài/ })
+    .click()
   await dismissRewards(page)
   await expect(page.getByTestId('page-ielts-result')).toBeVisible()
   await expect(page.getByTestId('ielts-criteria').first()).toBeVisible()

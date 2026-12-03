@@ -1,15 +1,27 @@
 // App chrome: sidebar navigation built from module manifests, top bar with search, streak and XP,
 // toasts, reward celebrations and global keyboard shortcuts.
 import { AnimatePresence, motion } from 'framer-motion'
-import { BookA, BookCheck, Code2, Flame, Heart, Keyboard, Search, Settings, Star } from 'lucide-react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  BookA,
+  BookCheck,
+  Check,
+  ChevronsUpDown,
+  Code2,
+  Flame,
+  Heart,
+  Keyboard,
+  Search,
+  Settings,
+  Star,
+} from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { MODULES_RENDERER } from '@modules/registry.renderer'
 import type { ModuleNavItem } from '@modules/types.renderer'
 import type { AppMode } from '@shared/types'
 import { useL, useTx } from '../../i18n'
 import { useApp } from '../../lib/store'
-import { cx, Kbd, Modal, ProgressBar } from '../ui'
+import { cx, Kbd, Modal, ProgressBar, useEscapeLayer } from '../ui'
 import { BrandMark } from './BrandMark'
 import { CommandPalette } from './CommandPalette'
 import { RewardCelebration } from './RewardCelebration'
@@ -69,43 +81,143 @@ function useNav(): ModuleNavItem[] {
   )
 }
 
-/** "English | Programming | ISTQB" switch under the brand. */
-function ModeSwitch() {
+const MODES: {
+  id: AppMode
+  icon: typeof BookA
+  name: { en: string; vi: string }
+  word: string
+  desc: { en: string; vi: string }
+  /** Short line under the logo. */
+  tag: { en: string; vi: string }
+}[] = [
+  {
+    id: 'english',
+    icon: BookA,
+    name: { en: 'English', vi: 'Tiếng Anh' },
+    word: 'English',
+    desc: { en: 'IELTS, vocabulary and the four skills', vi: 'IELTS, từ vựng và 4 kỹ năng' },
+    tag: { en: 'IELTS and four skills', vi: 'IELTS và 4 kỹ năng' },
+  },
+  {
+    id: 'code',
+    icon: Code2,
+    name: { en: 'Programming', vi: 'Lập trình' },
+    word: 'Code',
+    desc: { en: 'Exercises, roadmap and certificates', vi: 'Bài tập, lộ trình và chứng chỉ' },
+    tag: { en: 'Exercises and certificates', vi: 'Bài tập và chứng chỉ' },
+  },
+  {
+    id: 'istqb',
+    icon: BookCheck,
+    name: { en: 'ISTQB CTFL', vi: 'ISTQB CTFL' },
+    word: 'ISTQB',
+    desc: { en: 'Software testing exam prep', vi: 'Luyện thi kiểm thử phần mềm' },
+    tag: { en: 'Software testing exam', vi: 'Luyện thi kiểm thử' },
+  },
+]
+
+/**
+ * The brand doubles as the mode switcher (like a workspace switcher): it shows the current mode, and a click opens
+ * the three modes with a short description. Clicking the current mode goes back to its home page.
+ */
+function ModeSwitcher() {
+  const tx = useTx()
   const L = useL()
   const mode = useAppMode()
   const updateSettings = useApp((s) => s.updateSettings)
   const navigate = useNavigate()
-  // Clicking the current mode goes back to its home page.
-  const set = (m: AppMode) => {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const current = MODES.find((m) => m.id === mode) ?? MODES[0]!
+  useEscapeLayer(open, () => setOpen(false))
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false)
+    }
+    window.addEventListener('mousedown', onDown)
+    // move keyboard focus into the menu on the current mode
+    box.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus()
+    return () => window.removeEventListener('mousedown', onDown)
+  }, [open])
+  const choose = (m: AppMode) => {
+    setOpen(false)
     if (m !== mode) void updateSettings({ appMode: m })
     navigate(modeHomePath(m))
   }
-  const btn = (m: AppMode, label: string, Icon: typeof BookA) => (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={mode === m}
-      onClick={() => set(m)}
-      title={label}
-      data-testid={`mode-${m}`}
-      className={cx(
-        'flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold transition-colors',
-        mode === m ? 'bg-surface text-text shadow-card' : 'text-muted hover:text-text',
-      )}
-    >
-      <Icon className="size-3.5 shrink-0" />
-      <span className="max-[900px]:sr-only">{label}</span>
-    </button>
-  )
+  const onMenuKey = (e: ReactKeyboardEvent) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    e.preventDefault()
+    const items = [...(box.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]') ?? [])]
+    const i = items.indexOf(document.activeElement as HTMLButtonElement)
+    items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus()
+  }
   return (
-    <div
-      role="radiogroup"
-      aria-label={L('Mode', 'Chế độ')}
-      className="mb-5 flex gap-1 rounded-lg bg-surface-2 p-1 max-[900px]:flex-col"
-    >
-      {btn('english', L('English', 'Tiếng Anh'), BookA)}
-      {btn('code', L('Programming', 'Lập trình'), Code2)}
-      {btn('istqb', 'ISTQB', BookCheck)}
+    <div ref={box} className="relative mb-4">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={L(`Mode: ${current.name.en}. Switch mode`, `Chế độ: ${current.name.vi}. Đổi chế độ`)}
+        title={L('Switch mode', 'Đổi chế độ')}
+        data-testid="mode-switcher"
+        data-mode={mode}
+        className={cx(
+          'flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-surface-2 max-[900px]:justify-center max-[900px]:px-0',
+          open && 'bg-surface-2',
+        )}
+      >
+        <BrandMark className="size-8 shrink-0" mode={mode} />
+        <span className="min-w-0 flex-1 max-[900px]:hidden">
+          {/* "B&T" is the fixed part of the brand (always Segoe UI); the mode word uses the mode heading face. */}
+          <span className="block truncate text-lg leading-tight font-semibold">
+            <span className="font-[Segoe_UI_Variable_Display,Segoe_UI,sans-serif]">B&amp;T</span>{' '}
+            <span className="font-display text-accent">{current.word}</span>
+          </span>
+          <span className="block truncate text-[11px] text-faint">{tx(current.tag)}</span>
+        </span>
+        <ChevronsUpDown className="size-4 shrink-0 text-faint max-[900px]:hidden" />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          aria-label={L('Mode', 'Chế độ học')}
+          onKeyDown={onMenuKey}
+          className="absolute top-full left-0 z-50 mt-1 w-72 rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-flyout)]"
+        >
+          <div className="px-2.5 pt-1 pb-1.5 text-[11px] font-semibold text-faint">
+            {L('Learning mode', 'Chế độ học')}
+          </div>
+          {MODES.map((m) => {
+            const on = m.id === mode
+            return (
+              <button
+                key={m.id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={on}
+                onClick={() => choose(m.id)}
+                data-testid={`mode-${m.id}`}
+                className={cx(
+                  'flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors outline-none hover:bg-surface-2 focus-visible:bg-surface-2',
+                  on && 'bg-surface-2',
+                )}
+              >
+                <BrandMark className="size-9 shrink-0" mode={m.id} />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5 text-sm font-semibold">
+                    <m.icon className="size-3.5" style={{ color: `var(--mode-${m.id})` }} />
+                    {tx(m.name)}
+                  </span>
+                  <span className="block truncate text-xs text-muted">{tx(m.desc)}</span>
+                </span>
+                {on && <Check className="size-4 shrink-0 text-accent" />}
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }
@@ -131,13 +243,7 @@ function Sidebar() {
   return (
     // Below 900 CSS px (window zoomed in) the sidebar becomes an icon rail so the content keeps its room.
     <aside className="flex w-60 shrink-0 flex-col px-3 py-4 max-[900px]:w-16 max-[900px]:px-2">
-      <div className="mb-4 flex items-center gap-2.5 px-2 max-[900px]:justify-center max-[900px]:px-0">
-        <BrandMark className="size-8 shrink-0" />
-        <div className="font-display text-lg leading-none font-semibold max-[900px]:hidden">
-          B&amp;T <span className="text-accent">{mode === 'code' ? 'Code' : mode === 'istqb' ? 'ISTQB' : 'English'}</span>
-        </div>
-      </div>
-      <ModeSwitch />
+      <ModeSwitcher />
       <nav className="flex-1 space-y-5 overflow-y-auto" aria-label="Main">
         {groups.map(({ g, items }) =>
           items.length ? (

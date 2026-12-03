@@ -95,6 +95,48 @@
   --accent: #9a2f8f;
 }
 
+/* ---------- Mode design languages ----------
+   Each learning mode (data-mode on <html>) has its own colour, logo mark and heading face; the B&T letters of the
+   logo stay the same everywhere. English keeps the Windows blue and the learner's unlocked accent colours;
+   Programming is a terminal green with monospaced headings; ISTQB is an exam-paper indigo with serif headings and
+   an amber check mark. Body text stays in Segoe UI in every mode (Vietnamese and IPA coverage). */
+:root {
+  --display-font: 'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
+  --mode-english: #60cdff;
+  --mode-code: #5bd6a0;
+  --mode-istqb: #a9a3ff;
+  --brand-bg: #005fb8;
+  --brand-mark: #60cdff;
+}
+:root[data-theme='light'] {
+  --mode-english: #005fb8;
+  --mode-code: #0b7a4b;
+  --mode-istqb: #4b40b8;
+}
+:root[data-mode='code'] {
+  --display-font: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Segoe UI Variable Display', monospace;
+  --brand-bg: #0e7a4e;
+  --brand-mark: #8af0bd;
+}
+:root[data-mode='istqb'] {
+  --display-font: Cambria, Georgia, 'Segoe UI Variable Display', serif;
+  --brand-bg: #4b3fb8;
+  --brand-mark: #ffc857;
+}
+/* The mode colour replaces the accent outside English (more specific than any data-accent rule above). */
+:root[data-accent][data-mode='code'] {
+  --accent: var(--mode-code);
+}
+:root[data-accent][data-mode='istqb'] {
+  --accent: var(--mode-istqb);
+}
+:root[data-theme='light'][data-accent][data-mode='code'] {
+  --accent: var(--mode-code);
+}
+:root[data-theme='light'][data-accent][data-mode='istqb'] {
+  --accent: var(--mode-istqb);
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-layer: var(--layer);
@@ -114,7 +156,7 @@
   --color-danger: var(--danger);
   --color-info: var(--info);
   /* Windows 11 system typefaces: full Vietnamese and IPA coverage, no bundled web fonts. */
-  --font-display: 'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
+  --font-display: var(--display-font);
   --font-sans: 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
   /* IPA and badges use the UI font too: Cascadia Mono/Consolas lack IPA letters (ˈ ɒ ɜ ɹ ɡ ɾ) and would mix fonts. */
   --font-mono: 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
