@@ -15,6 +15,11 @@
 - **`/sach tim <từ>` trên Telegram:** tìm trong cuốn bạn đọc gần nhất, hiện 5 chỗ đầu tiên với nút mở đúng trang trên điện thoại.
 - Mục lục hiện nhãn "đoạn N" ở chương bạn đang đọc dở.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.22.0.exe`    | 142 974 266 byte | `ed6d06da217b86fe6159a07076c982ab5d2296fe60c3f2ea6c1fcc8832ded797` |
+| `BT-English-Portable-1.22.0.exe` | 126 073 040 byte | `a87d673e7b91a30776534c90c50ed38096bbd95c994bb5385f42dadc8e5df0c1` |
+
 ## [1.21.0] – 2026-12-02
 
 ### Đọc sách: nhớ chỗ đọc dở, chuỗi ngày đọc và biểu đồ 14 ngày
