@@ -6,7 +6,9 @@ import type { Cefr, Question } from '@shared/content'
 import type { SkillLevel } from '@shared/types'
 import type { Kernel } from '../../../main/kernel'
 import { UserError } from '../../../main/kernel/errors'
+import { escapeHtml } from '../../../main/kernel/telegram/format'
 import {
+  BOOK_REMINDER_DEFAULT,
   bookPassageId,
   type BookChapterInfo,
   type BookChapterResult,
@@ -19,6 +21,7 @@ import {
   type BookPhonePage,
   type BookQuiz,
   type BookQuizResult,
+  type BookReminder,
   type BookStats,
   type BookSummary,
   type BookView,
@@ -62,6 +65,23 @@ const CHAPTER_COLS = 'idx, title, words, completed_at, wpm, quiz_correct, quiz_t
 export const MAX_BOOKS = 40
 /** Faster than this nobody reads with understanding: the chapter is not counted. */
 export const MAX_COUNTED_WPM = 600
+
+const REMINDER_FLAG = 'reading.streakReminder'
+const REMINDER_SENT_FLAG = 'reading.streakReminder.lastSent'
+
+/** What the evening reading nudge does now (pure, for the scheduler and tests). */
+export function reminderAction(
+  cfg: { enabled: boolean; time: string },
+  lastSent: string | null,
+  now: Date,
+  stats: { streak: number; readToday: boolean },
+): 'off' | 'not_yet' | 'already' | 'skip' | 'send' {
+  if (!cfg.enabled) return 'off'
+  if (lastSent === localDateKey(now)) return 'already'
+  const [h = 21, m = 0] = cfg.time.split(':').map(Number)
+  if (now.getHours() * 60 + now.getMinutes() < h * 60 + m) return 'not_yet'
+  return stats.streak > 0 && !stats.readToday ? 'send' : 'skip'
+}
 
 /** Search hits returned at most (the total still counts every match). */
 export const MAX_SEARCH_HITS = 60
@@ -444,7 +464,72 @@ export class BookService {
     const chapters = this.k.db
       .all<ChapterRow>(`SELECT ${CHAPTER_COLS} FROM reading_book_chapters WHERE book_id = ? ORDER BY idx`, [id])
       .map(toChapter)
-    return { book: this.summarize(r), chapters }
+    const wordsDue = Number(
+      this.k.db.value(
+        `SELECT COUNT(*) FROM vocabulary v JOIN review_schedules r ON r.vocab_id = v.id
+         WHERE v.source_module = 'reading' AND substr(v.source_ref, 1, ?) = ? AND r.due_at <= ?`,
+        [`book:${id}:`.length, `book:${id}:`, this.k.now().toISOString()],
+      ) ?? 0,
+    )
+    return { book: this.summarize(r), chapters, wordsDue }
+  }
+
+  // ---------- the evening nudge that keeps the reading streak ----------
+  reminder(): BookReminder {
+    let cfg: { enabled: boolean; time: string } = { ...BOOK_REMINDER_DEFAULT }
+    try {
+      const raw: unknown = JSON.parse(this.k.settings.getFlag(REMINDER_FLAG) ?? 'null')
+      if (raw && typeof raw === 'object') {
+        const o = raw as Record<string, unknown>
+        cfg = {
+          enabled: typeof o.enabled === 'boolean' ? o.enabled : cfg.enabled,
+          time: typeof o.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(o.time) ? o.time : cfg.time,
+        }
+      }
+    } catch {
+      // a damaged flag falls back to the defaults
+    }
+    return { ...cfg, telegram: this.k.telegram.isConnected(), lastSent: this.k.settings.getFlag(REMINDER_SENT_FLAG) }
+  }
+
+  setReminder(enabled: boolean, time?: string): BookReminder {
+    const cur = this.reminder()
+    this.k.settings.setFlag(REMINDER_FLAG, JSON.stringify({ enabled, time: time ?? cur.time }))
+    return this.reminder()
+  }
+
+  /**
+   * Run every minute by the app: once a day, after the reminder time, when a reading streak is running and no
+   * chapter was finished today, nudges on Telegram (with a "continue" button) and in Windows. The day is marked
+   * before sending, so a failure never sends twice.
+   */
+  async reminderTick(): Promise<'off' | 'not_yet' | 'already' | 'skip' | 'send'> {
+    const now = this.k.now()
+    const cfg = this.reminder()
+    const pre = reminderAction(cfg, cfg.lastSent, now, { streak: 1, readToday: false })
+    if (pre !== 'send') return pre
+    const stats = this.stats()
+    const action = reminderAction(cfg, cfg.lastSent, now, stats)
+    this.k.settings.setFlag(REMINDER_SENT_FLAG, localDateKey(now))
+    if (action !== 'send') return action
+    const last = this.phoneBook()
+    const text = `Chuỗi ${stats.streak} ngày đọc sách sẽ đứt nếu hôm nay bạn chưa đọc xong một chương${last ? ` – đọc tiếp "${last.row.title}" nhé` : ''}.`
+    await this.k.telegram.send({
+      html: `🔥 <b>Giữ chuỗi đọc sách</b>${String.fromCharCode(10)}${escapeHtml(text)}`,
+      buttons: last ? [[{ text: '📖 Đọc tiếp', data: `bk:o:${last.handle}` }]] : undefined,
+    })
+    if (this.k.settings.get().notificationsEnabled) {
+      try {
+        this.k.notify(
+          'B&T English – Đọc sách',
+          text,
+          last ? `/reading/book/${encodeURIComponent(last.row.id)}` : '/reading',
+        )
+      } catch (err) {
+        this.k.log.warn(`reading reminder notify failed: ${String(err)}`)
+      }
+    }
+    return 'send'
   }
 
   chapter(id: string, idx: number): BookChapterView {

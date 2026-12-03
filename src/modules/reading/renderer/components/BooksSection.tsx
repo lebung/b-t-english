@@ -1,9 +1,31 @@
 // "Your books" on the reading library: import an EPUB or .txt book from this PC, continue where you stopped, and
 // see how much you have read (chapters, words, time, speed – all books together).
-import { BookCheck, BookText, BookUp, Clock, Flame, Gauge, Layers, Trash2, type LucideIcon } from 'lucide-react'
+import {
+  BellRing,
+  BookCheck,
+  BookText,
+  BookUp,
+  Clock,
+  Flame,
+  Gauge,
+  Layers,
+  Trash2,
+  type LucideIcon,
+} from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Badge, Button, Card, CefrBadge, ConfirmDialog, IconButton, ProgressBar, Section } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  CefrBadge,
+  ConfirmDialog,
+  IconButton,
+  Input,
+  ProgressBar,
+  Section,
+  Toggle,
+} from '@/components/ui'
 import { useFormat, useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -243,6 +265,53 @@ function BookStatsStrip({ stats }: { stats: BookStats }) {
 }
 
 /** The last 14 days as small bars (words of the chapters finished each day) and the reading streak. */
+/** The evening nudge that keeps the streak: on/off and its time (Telegram, and Windows when notifications are on). */
+function StreakReminder() {
+  const L = useL()
+  const toast = useApp((s) => s.toast)
+  const q = useApi('reading:bookReminder', undefined)
+  const [saving, setSaving] = useState(false)
+  if (!q.data) return null
+  const r = q.data
+  const save = async (patch: { enabled: boolean; time?: string }) => {
+    setSaving(true)
+    try {
+      q.setData(await api('reading:setBookReminder', patch))
+    } catch (err) {
+      toast({ kind: 'error', title: toApiError(err).message })
+    } finally {
+      setSaving(false)
+    }
+  }
+  return (
+    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted" data-testid="book-reminder">
+      <BellRing className="size-3.5" />
+      <span>{L('Remind me at', 'Nhắc lúc')}</span>
+      <Input
+        type="time"
+        value={r.time}
+        disabled={!r.enabled || saving}
+        onChange={(e) => {
+          if (/^([01]\d|2[0-3]):[0-5]\d$/.test(e.target.value)) void save({ enabled: true, time: e.target.value })
+        }}
+        className="!h-7 w-32 px-1.5 text-xs"
+        aria-label={L('Reminder time', 'Giờ nhắc')}
+        data-testid="book-reminder-time"
+      />
+      <Toggle
+        checked={r.enabled}
+        label={L('Remind me when my reading streak is at risk', 'Nhắc khi chuỗi ngày đọc sắp đứt')}
+        onChange={(v) => void save({ enabled: v })}
+      />
+      <span
+        title={r.telegram ? undefined : L('Connect the Telegram bot in Settings', 'Kết nối bot Telegram trong Cài đặt')}
+      >
+        {r.telegram ? L('Telegram + Windows', 'Telegram + Windows') : L('Windows only', 'chỉ trên Windows')}
+      </span>
+    </div>
+  )
+}
+
 function ReadingDays({ stats }: { stats: BookStats }) {
   const L = useL()
   const fmt = useFormat()
@@ -264,6 +333,7 @@ function ReadingDays({ stats }: { stats: BookStats }) {
               ? L('Finish a chapter today to keep it.', 'Đọc xong 1 chương hôm nay để giữ chuỗi.')
               : L('Finish a chapter to start one.', 'Đọc xong 1 chương để bắt đầu chuỗi.')}
         </div>
+        <StreakReminder />
       </div>
       <div className="min-w-0 flex-1">
         <div className="mb-1 text-xs text-muted">{L('Last 14 days', '14 ngày qua')}</div>

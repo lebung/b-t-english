@@ -183,7 +183,22 @@ export interface BookQuizResult {
 export interface BookView {
   book: BookSummary
   chapters: BookChapterInfo[]
+  /** Words saved from this book that are due for review now. */
+  wordsDue: number
 }
+
+/** The evening nudge that keeps the reading streak: sent once a day when a streak is running and today is unread. */
+export interface BookReminder {
+  enabled: boolean
+  /** Local time "HH:MM". */
+  time: string
+  /** The Telegram bot is connected (the nudge also goes to Windows when notifications are on). */
+  telegram: boolean
+  /** Local date it was last handled, null before the first time. */
+  lastSent: string | null
+}
+
+export const BOOK_REMINDER_DEFAULT = { enabled: true, time: '21:00' } as const
 
 export interface BookChapterView {
   book: BookSummary
@@ -345,6 +360,16 @@ export const readingContract = {
 
   'reading:books': channel<BookSummary[]>()(NoInput),
   'reading:bookStats': channel<BookStats>()(NoInput),
+  'reading:bookReminder': channel<BookReminder>()(NoInput),
+  'reading:setBookReminder': channel<BookReminder>()(
+    z.object({
+      enabled: z.boolean(),
+      time: z
+        .string()
+        .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+        .optional(),
+    }),
+  ),
   /** Remembers the paragraph being read (sent while scrolling, a few seconds apart). */
   'reading:saveChapterPosition': channel<{ ok: true }>()(
     z.object({ id: BookId, idx: ChapterIdx, para: z.number().int().min(0).max(100_000) }),

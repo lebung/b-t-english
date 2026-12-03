@@ -260,7 +260,15 @@ export const kernelContract = {
     }),
   ),
   'vocab:delete': channel<null>()(Id),
-  'vocab:due': channel<DueCard[]>()(z.object({ limit: z.number().int().min(1).max(200).optional() }).optional()),
+  'vocab:due': channel<DueCard[]>()(
+    z
+      .object({
+        limit: z.number().int().min(1).max(200).optional(),
+        /** Only words saved from this source (a `source_ref` prefix, e.g. `book:<id>:` for one book). */
+        source: z.string().trim().min(1).max(120).optional(),
+      })
+      .optional(),
+  ),
   'vocab:review': channel<VocabItem>()(
     z.object({
       id: z.number().int().positive(),

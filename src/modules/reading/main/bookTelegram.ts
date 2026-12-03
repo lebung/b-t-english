@@ -2,7 +2,8 @@
 // the page's hard words and their meanings; buttons turn pages, save the hard words, and finish the chapter (it
 // counts like in the app: XP and progress the first time, timed from when its first page was opened).
 // "/sach ds" lists the books, "/sach 2" opens the second one of that list, "/sach tk" shows the reading stats,
-// "/sach tim <word>" finds a word or phrase in the book read last, with buttons to the pages it is on.
+// "/sach tim <word>" finds a word or phrase in the book read last, with buttons to the pages it is on, and
+// "/sach nhac" shows or changes the evening nudge that keeps the reading streak ("/sach nhac tat", "/sach nhac 21:30").
 // A chapter continues at the page where the learner stopped (in the app or on the phone).
 import type { Kernel } from '../../../main/kernel'
 import { escapeHtml } from '../../../main/kernel/telegram/format'
@@ -137,15 +138,31 @@ export function registerBookTelegram(kernel: Kernel, books: BookService): void {
     }
   }
 
+  const reminder = (arg: string): TelegramReply => {
+    const time = /^([01]?\d|2[0-3])[:hg]([0-5]\d)$/.exec(arg)
+    let r = books.reminder()
+    if (arg === 'tat' || arg === 'tắt' || arg === 'off') r = books.setReminder(false)
+    else if (arg === 'bat' || arg === 'bật' || arg === 'on') r = books.setReminder(true)
+    else if (time) r = books.setReminder(true, `${(time[1] ?? '').padStart(2, '0')}:${time[2] ?? '00'}`)
+    else if (arg) return { text: 'Dùng: /sach nhac (xem), /sach nhac tat, /sach nhac bat, hoặc /sach nhac 21:30' }
+    return {
+      html: r.enabled
+        ? `🔔 Nhắc giữ chuỗi đọc sách: <b>bật</b>, lúc <b>${r.time}</b> nếu hôm đó bạn chưa đọc xong chương nào.\nĐổi giờ: /sach nhac 21:30 · Tắt: /sach nhac tat`
+        : '🔕 Nhắc giữ chuỗi đọc sách đang <b>tắt</b>. Bật lại: /sach nhac bat',
+    }
+  }
+
   tg.registerCommand({
     name: 'sach',
     description: {
-      en: 'Read your own book (EPUB/TXT): /sach, /sach ds (list), /sach 2, /sach tk (stats), /sach tim <word>',
-      vi: 'Đọc tiếp sách của bạn (EPUB/TXT): /sach, /sach ds (danh sách), /sach 2, /sach tk (thống kê), /sach tim <từ>',
+      en: 'Read your own book (EPUB/TXT): /sach, /sach ds (list), /sach 2, /sach tk (stats), /sach tim <word>, /sach nhac',
+      vi: 'Đọc tiếp sách của bạn (EPUB/TXT): /sach, /sach ds, /sach 2, /sach tk (thống kê), /sach tim <từ>, /sach nhac (nhắc)',
     },
     run: async (ctx) => {
       try {
         const a = ctx.args.trim().toLowerCase()
+        const remind = /^(?:nhac|nhắc|remind)(?:\s+(.*))?$/i.exec(ctx.args.trim())
+        if (remind) return reminder((remind[1] ?? '').trim().toLowerCase())
         const search = /^(?:tim|tìm|find)(?:\s+|$)([\s\S]*)$/i.exec(ctx.args.trim())
         if (search) return find(search[1] ?? '')
         if (a === 'ds' || a === 'list') return list()

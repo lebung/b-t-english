@@ -13,6 +13,14 @@ import { downloadText } from '../lib/notebook'
 import { notebookFileName, notebookMarkdown } from '../../shared/notebook'
 import { HIGHLIGHT_DOT } from './SelectionMenu'
 
+/** The flashcard review limited to the words saved from one book, coming back to its notebook. */
+export const bookReviewRoute = (bookId: string, title: string) =>
+  `/vocabulary/review?${new URLSearchParams({
+    source: `book:${bookId}:`,
+    title: title.slice(0, 120),
+    back: `/reading/book/${encodeURIComponent(bookId)}?tab=notes`,
+  }).toString()}`
+
 /** Route of a chapter opened at one paragraph. */
 export const chapterAt = (bookId: string, idx: number, para: number) =>
   `/reading/book/${encodeURIComponent(bookId)}/${idx}?para=${para}`
@@ -67,10 +75,10 @@ function Notebook({ nb, L }: { nb: BookNotebook; L: ReturnType<typeof useL> }) {
             size="sm"
             variant="primary"
             icon={<Layers className="size-4" />}
-            onClick={() => navigate('/vocabulary/review')}
+            onClick={() => navigate(bookReviewRoute(nb.book.id, nb.book.title))}
             data-testid="notebook-review"
           >
-            {L(`Review ${nb.wordsDue} due words`, `Ôn ${nb.wordsDue} từ đến hạn`)}
+            {L(`Review ${nb.wordsDue} words from this book`, `Ôn ${nb.wordsDue} từ của sách`)}
           </Button>
         )}
         <Button

@@ -2,6 +2,17 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.23.0] – 2026-12-03
+
+### Đọc sách: ôn từ theo từng cuốn và nhắc giữ chuỗi ngày đọc
+
+- **Ôn từ của một cuốn sách:** nút "Ôn N từ của sách" (ở trang sách và trong Sổ tay) mở màn ôn thẻ quen thuộc nhưng chỉ với các từ bạn đã lưu từ cuốn đó. Ôn xong, nút "Quay lại" đưa bạn về Sổ tay của sách.
+- **Nhắc giữ chuỗi ngày đọc:** nếu bạn đang có chuỗi ngày đọc mà đến giờ nhắc (mặc định 21:00) hôm đó chưa đọc xong chương nào, app nhắc một lần:
+  - qua Telegram, kèm nút "📖 Đọc tiếp" mở đúng cuốn đang đọc;
+  - và bằng thông báo Windows (khi thông báo đang bật).
+  - Bật/tắt và đổi giờ ngay dưới "Chuỗi ngày đọc" trong "Sách của bạn", hoặc trên điện thoại: `/sach nhac`, `/sach nhac tat`, `/sach nhac 21:30`.
+  - Không nhắc khi bạn đã đọc hôm đó hoặc chưa có chuỗi nào; mỗi ngày nhắc tối đa một lần, kể cả khi mở app muộn.
+
 ## [1.22.0] – 2026-12-03
 
 ### Đọc sách: sổ tay theo từng cuốn và tìm trong sách

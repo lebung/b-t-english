@@ -500,13 +500,17 @@ export class VocabHub {
     )
   }
 
-  /** Due cards (oldest first), with interval previews for the four rating buttons. */
-  due(limit = 30): DueCard[] {
+  /**
+   * Due cards (oldest first), with interval previews for the four rating buttons. `source` keeps only the words
+   * saved from one place (a prefix of their source ref, e.g. `book:<id>:` for every chapter of a book).
+   */
+  due(limit = 30, source?: string): DueCard[] {
     const now = this.now()
+    const bySource = source ? ' AND substr(v.source_ref, 1, ?) = ?' : ''
     return this.db
       .all<VocabRow>(
-        `${SELECT} WHERE r.due_at <= ? ORDER BY CASE r.state WHEN 'new' THEN 1 ELSE 0 END, r.due_at LIMIT ?`,
-        [now.toISOString(), Math.min(200, limit)],
+        `${SELECT} WHERE r.due_at <= ?${bySource} ORDER BY CASE r.state WHEN 'new' THEN 1 ELSE 0 END, r.due_at LIMIT ?`,
+        [now.toISOString(), ...(source ? [source.length, source] : []), Math.min(200, limit)],
       )
       .map((r) => {
         const p = this.scheduler.preview(this.toCard(r), now)

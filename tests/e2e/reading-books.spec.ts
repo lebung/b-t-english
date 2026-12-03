@@ -1,8 +1,8 @@
-// Phases 7–12 (reading): import a book from this PC through the real UI, read a chapter with the timer, finish it for
+// Phases 7–13 (reading): import a book from this PC through the real UI, read a chapter with the timer, finish it for
 // XP, see its hard words, answer the AI quiz on it, go on to the next chapter and listen to it paragraph by paragraph
 // (read-along), come back to the paragraph where you stopped, see the progress in the table of contents, open a note
-// from the book's notebook and a match of a search in the book at its paragraph, see the reading stats with the
-// streak, and delete the book again.
+// from the book's notebook and a match of a search in the book at its paragraph, review the words saved from the book,
+// see the reading stats with the streak and its evening reminder, and delete the book again.
 import fs from 'node:fs'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
@@ -205,6 +205,15 @@ test('your books: import a .txt book, read a chapter for XP, continue, delete', 
     .poll(() => (fs.existsSync(mdFile) ? fs.readFileSync(mdFile, 'utf8') : ''))
     .toContain('**Ghi chú:** Ai viết lá thư?')
   expect(fs.readFileSync(mdFile, 'utf8')).toContain('# The Lighthouse Letters')
+  // phase 13: review only the words saved from this book, then come back to its notebook
+  await page.getByTestId('notebook-review').click()
+  await expect(page.getByTestId('review-source')).toContainText('The Lighthouse Letters')
+  await expect(page.getByTestId('review-progress')).toHaveText('1/3')
+  await page
+    .getByRole('button', { name: /Quay lại|Back/ })
+    .first()
+    .click()
+  await expect(page.getByTestId('book-notebook')).toBeVisible()
   await page.getByTestId('book-notebook').screenshot({ path: 'test-results/e2e-artifacts/reading-book-notebook.png' })
   await note.click()
   await expect(page.getByTestId('chapter-title')).toHaveText('CHAPTER II')
@@ -250,6 +259,12 @@ test('your books: import a .txt book, read a chapter for XP, continue, delete', 
     'data-words',
     '0',
   )
+  // phase 13: the evening reminder that keeps the streak (on at 21:00 by default) can be switched off
+  await expect(page.getByTestId('book-reminder-time')).toHaveValue('21:00')
+  await page.getByTestId('book-reminder').getByRole('switch').click()
+  await expect(page.getByTestId('book-reminder-time')).toBeDisabled()
+  await page.getByTestId('book-reminder').getByRole('switch').click()
+  await expect(page.getByTestId('book-reminder-time')).toBeEnabled()
   await page.getByTestId('book-stats').screenshot({ path: 'test-results/e2e-artifacts/reading-book-stats.png' })
   await card.getByRole('button', { name: /Xóa sách|Delete book/ }).click()
   await page

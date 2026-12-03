@@ -1,11 +1,11 @@
 // One imported book: its table of contents with per-chapter progress and where to continue, the book's notebook
 // (highlights, notes and saved words) and search inside the whole book.
-import { ArrowLeft, Bookmark, BookOpen, CheckCircle2, Circle, PlayCircle, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, Bookmark, BookOpen, CheckCircle2, Circle, Layers, PlayCircle, TriangleAlert } from 'lucide-react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Badge, Button, Card, CefrBadge, cx, ErrorState, LoadingBlock, ProgressBar, Tabs } from '@/components/ui'
 import { useFormat, useL } from '@/i18n'
 import { useApi } from '@/lib/api'
-import { BookNotebookPanel, BookSearchPanel } from '../components/BookNotebook'
+import { BookNotebookPanel, BookSearchPanel, bookReviewRoute } from '../components/BookNotebook'
 
 type BookTab = 'toc' | 'notes' | 'search'
 const isTab = (t: string | null): t is BookTab => t === 'toc' || t === 'notes' || t === 'search'
@@ -38,7 +38,7 @@ export default function BookPage() {
         <LoadingBlock rows={6} />
       </div>
     )
-  const { book, chapters } = view.data
+  const { book, chapters, wordsDue } = view.data
   const open = (idx: number) => navigate(`/reading/book/${encodeURIComponent(book.id)}/${idx}`)
   const finished = book.chaptersDone === book.chapters
   const cont = Math.min(book.lastChapter, book.chapters - 1)
@@ -84,16 +84,28 @@ export default function BookPage() {
             {L('This book is very long: only its first part was imported.', 'Sách rất dài nên chỉ phần đầu được nhập.')}
           </p>
         )}
-        <Button
-          variant="primary"
-          icon={<PlayCircle className="size-4" />}
-          onClick={() => open(cont)}
-          data-testid="book-continue"
-        >
-          {book.chaptersDone === 0 && !book.lastOpenedAt
-            ? L('Start reading', 'Bắt đầu đọc')
-            : L(`Continue: ${chapters[cont]?.title ?? ''}`, `Đọc tiếp: ${chapters[cont]?.title ?? ''}`)}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="primary"
+            icon={<PlayCircle className="size-4" />}
+            onClick={() => open(cont)}
+            data-testid="book-continue"
+          >
+            {book.chaptersDone === 0 && !book.lastOpenedAt
+              ? L('Start reading', 'Bắt đầu đọc')
+              : L(`Continue: ${chapters[cont]?.title ?? ''}`, `Đọc tiếp: ${chapters[cont]?.title ?? ''}`)}
+          </Button>
+          {wordsDue > 0 && (
+            <Button
+              variant="secondary"
+              icon={<Layers className="size-4" />}
+              onClick={() => navigate(bookReviewRoute(book.id, book.title))}
+              data-testid="book-review"
+            >
+              {L(`Review ${wordsDue} words from this book`, `Ôn ${wordsDue} từ của sách`)}
+            </Button>
+          )}
+        </div>
       </Card>
 
       <Tabs

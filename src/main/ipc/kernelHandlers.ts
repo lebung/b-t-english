@@ -218,7 +218,7 @@ export function registerKernelHandlers(r: IpcRouter, k: Kernel, host: HostBridge
     k.vocab.remove(id)
     return null
   })
-  r.handle('vocab:due', (input) => k.vocab.due(input?.limit ?? 30))
+  r.handle('vocab:due', (input) => k.vocab.due(input?.limit ?? 30, input?.source))
   r.handle('vocab:review', ({ id, rating, durationMs }) => k.vocab.review(id, rating, durationMs))
   r.handle('vocab:stats', () => k.vocab.stats())
   r.handle('vocab:topics', () => k.vocab.topics())

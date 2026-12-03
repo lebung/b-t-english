@@ -1,9 +1,9 @@
 // FSRS flashcard review: due cards from 'vocab:due', flip with Space, rate with 1–4 (interval previews),
 // time measured per card, progress bar and a session summary.
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, CalendarDays, Clock, PartyPopper, RotateCcw, Volume2 } from 'lucide-react'
+import { ArrowLeft, BookOpen, CalendarDays, Clock, PartyPopper, RotateCcw, Volume2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { DueCard } from '@shared/types'
 import { SpeakButton } from '@/components/learning'
 import {
@@ -37,7 +37,13 @@ export default function ReviewPage() {
   const L = useL()
   const navigate = useNavigate()
   const [session, setSession] = useState(0)
-  const due = useApi('vocab:due', { limit: 100 }, [session])
+  // `?source=book:<id>:&title=…&back=/reading/…` reviews only the words saved from one book
+  const [params] = useSearchParams()
+  const source = params.get('source')?.slice(0, 120) || undefined
+  const sourceTitle = params.get('title')?.slice(0, 120) ?? ''
+  const rawBack = params.get('back') ?? ''
+  const back = rawBack.startsWith('/') && !rawBack.startsWith('//') ? rawBack : null
+  const due = useApi('vocab:due', source ? { limit: 100, source } : { limit: 100 }, [session, source])
   const [index, setIndex] = useState(0)
   const [flipped, setFlipped] = useState(false)
   const [results, setResults] = useState<Rated[]>([])
@@ -122,9 +128,9 @@ export default function ReviewPage() {
           size="sm"
           variant="ghost"
           icon={<ArrowLeft className="size-4" />}
-          onClick={() => navigate('/vocabulary')}
+          onClick={() => navigate(back ?? '/vocabulary')}
         >
-          {L('Word bank', 'Kho từ')}
+          {back ? L('Back', 'Quay lại') : L('Word bank', 'Kho từ')}
         </Button>
         <div className="flex-1">
           {cards.length > 0 && !finished && (
@@ -149,6 +155,18 @@ export default function ReviewPage() {
           />
         </label>
       </div>
+
+      {source && (
+        <p
+          className="mb-4 flex items-center gap-2 rounded-xl border border-accent/30 bg-accent/5 px-3 py-2 text-sm"
+          data-testid="review-source"
+        >
+          <BookOpen className="size-4 shrink-0 text-accent" />
+          <span className="min-w-0 truncate">
+            {L('Words from', 'Từ của sách')} <b>{sourceTitle || source}</b>
+          </span>
+        </p>
+      )}
 
       {due.loading ? (
         <LoadingBlock rows={3} />
