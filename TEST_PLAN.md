@@ -21,7 +21,7 @@ Dùng DB sql.js thật trong thư mục tạm + MockProvider: IPC router (valida
 
 ## 4. E2E (Playwright `_electron` – `tests/e2e`)
 
-Chạy bản build thật với `LQ_E2E=1` (MockProvider, micro giả lập của Chromium, thư mục dữ liệu riêng):
+Chạy bản build thật với `LQ_E2E=1` (MockProvider, micro giả lập của Chromium, thư mục dữ liệu riêng, cửa sổ vẽ ngoài màn hình nên không che máy khi chạy; `LQ_E2E_SHOW=1` để xem cửa sổ):
 khởi chạy → onboarding → mục tiêu → assessment → roadmap → Listening → Speaking → Reading → Writing → Cinema → lưu từ → ôn từ → nhận XP → achievement mở khóa → đóng app → mở lại → dữ liệu còn đúng. Thu thập lỗi console nghiêm trọng (fail nếu có).
 
 ## 5. UI/UX

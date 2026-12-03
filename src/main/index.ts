@@ -35,6 +35,10 @@ const isDev = !app.isPackaged && !!process.env.ELECTRON_RENDERER_URL
 const isE2E = process.env.LQ_E2E === '1' && !app.isPackaged
 // Test E2E không được phụ thuộc JDK cài sẵn trên máy
 if (isE2E) process.env.LQ_CODE_JAVA ??= 'none'
+// Test E2E vẽ cửa sổ ngoài màn hình: không bật lên che máy, không chiếm tiêu điểm, không hiện ở thanh tác vụ.
+// Tắt dò cửa sổ bị che để trang vẫn "đang hiện" (đồng hồ, hoạt ảnh chạy như thường). LQ_E2E_SHOW=1 để xem cửa sổ.
+const e2eOffscreen = isE2E && process.env.LQ_E2E_SHOW !== '1'
+if (e2eOffscreen) app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion')
 
 // Bản phát hành từ chối cờ debug và điều khiển từ xa
 if (app.isPackaged && process.argv.some((a) => /^--(inspect|remote-debugging|remote-allow-origins|js-flags)/.test(a))) {
@@ -99,6 +103,7 @@ function createWindow() {
     backgroundColor: '#202020',
     title: 'B&T English',
     autoHideMenuBar: true,
+    ...(e2eOffscreen ? { x: -20000, y: -20000, skipTaskbar: true } : {}),
     icon: path.join(app.getAppPath(), 'build', 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),
@@ -111,7 +116,8 @@ function createWindow() {
     },
   })
   mainWindow.once('ready-to-show', () => {
-    if (!startHidden || isE2E) mainWindow?.show()
+    if (e2eOffscreen) mainWindow?.showInactive()
+    else if (!startHidden || isE2E) mainWindow?.show()
   })
   // Bật chạy nền thì đóng cửa sổ chỉ ẩn đi (bot Telegram, nhắc nhở vẫn chạy)
   mainWindow.on('close', (e) => {

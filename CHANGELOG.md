@@ -2,6 +2,13 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.39.0] – 2026-12-03
+
+### Kiểm thử tự động không còn bật cửa sổ lên màn hình
+
+- **Chạy test E2E không làm phiền:** khi chạy `npm run test:e2e`, cửa sổ ứng dụng được vẽ ngoài màn hình, không hiện ở thanh tác vụ và không giành tiêu điểm, nên có thể làm việc khác trong lúc test chạy. Trang vẫn được tính là "đang hiện" (đồng hồ đọc/viết, hoạt ảnh, chụp màn hình chạy như thường). Đặt `LQ_E2E_SHOW=1` để xem cửa sổ khi cần gỡ lỗi.
+- Không đổi gì với bản cài đặt: chế độ này chỉ bật khi chạy kiểm thử từ mã nguồn.
+
 ## [1.38.0] – 2026-12-03
 
 ### ISTQB: hội thoại phản biện không còn tự đóng
