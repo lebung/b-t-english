@@ -25,6 +25,11 @@
   - không dùng phông có chân cho tiêu đề.
 - Giao diện mỗi chế độ giữ nguyên như bản 1.28.0.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.29.0.exe`    | 143 034 634 byte | `b16f7591af5f669d4d084c6ae7af4ca92f67e4d066df8d00450d3fe0c53bd962` |
+| `BT-English-Portable-1.29.0.exe` | 126 130 332 byte | `99c0997f359da5b6c9ce9f802120e2c4941fa33c61eb8253ac0cd6557296f9c5` |
+
 ## [1.28.0] – 2026-12-03
 
 ### Đổi chế độ học bằng logo, mỗi chế độ có ngôn ngữ thiết kế riêng
