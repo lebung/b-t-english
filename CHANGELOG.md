@@ -18,6 +18,11 @@
   - Nút, mục đang chọn ở thanh bên và các điểm nhấn trong trang đổi màu theo chế độ, ở cả giao diện sáng và tối.
 - **Cài đặt → Màu nhấn:** ghi rõ màu nhấn mở khóa được dùng ở chế độ Tiếng Anh, còn Lập trình và ISTQB có màu riêng.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.28.0.exe`    | 143 033 974 byte | `629d9872ad7aaeaeb6e22ebd5b8e3e1849e72938a41d87da0d852d19830807a7` |
+| `BT-English-Portable-1.28.0.exe` | 126 126 951 byte | `198fec3d83210375912b8348c48dbf0d6c70fff305a5a826e67c40a195bce2db` |
+
 ## [1.27.0] – 2026-12-03
 
 ### Lập trình: sửa lỗi tràn ngang ở bài xếp lớp
