@@ -1,7 +1,6 @@
 // Thuật ngữ ISTQB: từ khóa CTFL v4.0.1 với định nghĩa tiếng Anh chính thức (CC BY 4.0) và giải thích tiếng Việt
-import { ArrowLeft, BookA, Check, Dumbbell, ExternalLink, Search, X } from 'lucide-react'
+import { BookA, Check, Dumbbell, ExternalLink, Search, Target, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import {
   Badge,
   Button,
@@ -14,12 +13,12 @@ import {
   PageHeader,
   Section,
   Select,
-  StatTile,
 } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { GlossaryEntry } from '../../shared/types'
 import type { GlossaryView, TermAnswerResult, TermQuizQuestion } from '../../shared/views'
 import { CONFIDENCE, openTbok, pct } from '../components/common'
+import { Kpi } from '../components/kit'
 
 const CHAPTERS = [1, 2, 3, 4, 5, 6]
 
@@ -238,7 +237,6 @@ function Drill({ chapter, onDone }: { chapter: number; onDone: () => void }) {
 
 // Trang thuật ngữ ISTQB
 export default function IstqbGlossaryPage() {
-  const navigate = useNavigate()
   const { data, error, reload } = useApi('istqb:glossary', undefined, [])
   const [q, setQ] = useState('')
   const [chapter, setChapter] = useState(0)
@@ -262,9 +260,6 @@ export default function IstqbGlossaryPage() {
 
   return (
     <div className="mx-auto max-w-5xl" data-testid="page-istqb-glossary">
-      <Button variant="ghost" size="sm" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/istqb')}>
-        ISTQB
-      </Button>
       <PageHeader
         icon={<BookA />}
         title="Thuật ngữ ISTQB"
@@ -279,10 +274,21 @@ export default function IstqbGlossaryPage() {
       />
 
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="istqb-terminology">
-        <StatTile label="Độ chính xác thuật ngữ" value={pct(a.pct)} sub={CONFIDENCE[a.confidence]} />
-        <StatTile label="Câu đã luyện" value={a.answered} sub={`đúng ${a.correct}`} />
-        <StatTile label="Thuật ngữ đã luyện" value={`${a.termsPractised}/${data.terms.length}`} />
-        <StatTile label="Đang sai" value={data.terms.filter((t) => t.stat.lastWrong).length} sub="sai ở lần gần nhất" />
+        <Kpi icon={Target} label="Độ chính xác thuật ngữ" value={pct(a.pct)} sub={CONFIDENCE[a.confidence]} />
+        <Kpi icon={Dumbbell} tone="info" label="Câu đã luyện" value={a.answered} sub={`đúng ${a.correct}`} />
+        <Kpi
+          icon={BookA}
+          tone="success"
+          label="Thuật ngữ đã luyện"
+          value={`${a.termsPractised}/${data.terms.length}`}
+        />
+        <Kpi
+          icon={X}
+          tone="danger"
+          label="Đang sai"
+          value={data.terms.filter((t) => t.stat.lastWrong).length}
+          sub="sai ở lần gần nhất"
+        />
       </div>
 
       {drill && (

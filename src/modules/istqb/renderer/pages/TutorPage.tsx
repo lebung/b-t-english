@@ -1,8 +1,8 @@
 // Gia sư ISTQB: hỏi về khái niệm, LO hoặc câu thi đã xem lại
-import { MessageCircleQuestion, Plus, Send } from 'lucide-react'
+import { History, Lightbulb, MessageCircleQuestion, Plus, Send, Target } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Badge, Button, Card, cx, EmptyState, PageHeader, Textarea } from '@/components/ui'
+import { Button, cx, EmptyState, PageHeader, Textarea } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { TutorThreadView } from '../../shared/tutor'
 import { dateVi } from '../components/common'
@@ -95,27 +95,34 @@ export default function IstqbTutorPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_15rem]">
         <div className="min-w-0 space-y-4">
           {context && (
-            <p className="rounded-lg border border-line px-3 py-2 text-sm text-muted" data-testid="istqb-tutor-context">
-              Đang hỏi về <b className="text-ink">{context}</b>: gia sư dùng nội dung đó làm căn cứ.
+            <p
+              className="flex items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-sm text-muted"
+              data-testid="istqb-tutor-context"
+            >
+              <Target className="size-4 shrink-0 text-accent" />
+              <span>
+                Đang hỏi về <b className="text-text">{context}</b>: gia sư dùng nội dung đó làm căn cứ.
+              </span>
             </p>
           )}
           {!view && (
-            <Card className="space-y-2">
-              <p className="text-sm text-muted">Gợi ý câu hỏi:</p>
-              <div className="flex flex-wrap gap-2">
+            <div className="space-y-3">
+              <p className="text-sm text-muted">Bắt đầu bằng một câu hỏi gợi ý, hoặc tự gõ câu hỏi ở ô dưới.</p>
+              <div className="grid gap-2 sm:grid-cols-2">
                 {(lo ? [`Giải thích ${lo} và cho ví dụ`, `Đề thi hay hỏi mẹo gì ở ${lo}?`] : SUGGESTIONS).map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => void send(s)}
                     disabled={busy}
-                    className="rounded-full border border-line px-3 py-1 text-left text-sm hover:border-accent"
+                    className="flex items-start gap-2.5 rounded-xl border border-line bg-surface p-3 text-left text-sm transition-colors hover:border-accent/60 hover:bg-surface-2"
                   >
+                    <Lightbulb className="mt-0.5 size-4 shrink-0 text-accent" />
                     {s}
                   </button>
                 ))}
               </div>
-            </Card>
+            </div>
           )}
           {view?.messages.map((m) =>
             m.role === 'user' ? (
@@ -131,7 +138,7 @@ export default function IstqbTutorPage() {
           <div ref={bottom} />
           {err && <p className="text-sm text-danger">{err}</p>}
           <form
-            className="flex items-end gap-2"
+            className="sticky bottom-0 -mx-1 flex items-end gap-2 rounded-2xl border border-line bg-layer/95 p-2 backdrop-blur"
             onSubmit={(e) => {
               e.preventDefault()
               void send(text)
@@ -166,7 +173,9 @@ export default function IstqbTutorPage() {
           </form>
         </div>
         <aside className="space-y-2">
-          <p className="text-sm font-semibold text-muted">Cuộc trò chuyện trước</p>
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-muted">
+            <History className="size-4" /> Cuộc trò chuyện trước
+          </p>
           {threads.data?.length === 0 && <EmptyState title="Chưa có" body="Câu hỏi của bạn sẽ được lưu ở đây." />}
           {threads.data?.map((t) => (
             <button
@@ -185,7 +194,7 @@ export default function IstqbTutorPage() {
               </span>
             </button>
           ))}
-          <Badge className="mt-2">Gia sư không thay thế syllabus chính thức</Badge>
+          <p className="mt-2 px-1 text-xs text-faint">Gia sư không thay thế syllabus chính thức.</p>
         </aside>
       </div>
     </div>

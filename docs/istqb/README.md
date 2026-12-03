@@ -109,3 +109,6 @@ Anh): khái niệm, vì sao đúng, vì sao từng phương án sai, kiểu hi�
   lưu kèm bài, câu (id@phiên bản), phiên bản syllabus/chấm điểm/tiêu chí, nhà cung cấp AI, model, prompt.
 - Câu nhập từ ảnh/văn bản chỉ lấy đáp án in trong nguồn. Người kiểm tra AI tự giải không nhìn đáp án; nếu khác, câu bị
   gắn cờ và đáp án gốc giữ nguyên. Đổi đáp án luôn do người học chọn và tạo phiên bản mới.
+- Trang Ngân hàng câu hỏi nhận nhiều ảnh một lần (kéo thả hoặc chọn), văn bản dán vào hoặc file .txt/.md. Mỗi ảnh được
+  gửi lần lượt qua cùng kênh `istqb:import` như trước. File PDF và Word chưa đọc trực tiếp được: chụp ảnh trang hoặc
+  chép nội dung vào ô văn bản.

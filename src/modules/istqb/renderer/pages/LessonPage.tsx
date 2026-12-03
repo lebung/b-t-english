@@ -1,19 +1,23 @@
-// Một bài học: LO, giải thích tiếng Việt, bẫy thi, cặp dễ nhầm, thuật ngữ và mức nắm vững
+// Một bài học: LO, mức nắm vững, giải thích tiếng Việt, bẫy thi, cặp dễ nhầm, thuật ngữ và bài trước/sau
 import {
   ArrowLeft,
   ArrowRight,
   BookA,
   ExternalLink,
   GraduationCap,
+  Lightbulb,
   MessageCircleQuestion,
+  Shuffle,
   Stethoscope,
+  TriangleAlert,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Badge, Button, Card, EmptyState, ErrorState, LoadingBlock, PageHeader, Section } from '@/components/ui'
+import { Badge, Button, EmptyState, ErrorState, LoadingBlock, PageHeader } from '@/components/ui'
 import { toApiError, useApi } from '@/lib/api'
 import { Markdown } from '../../../code/renderer/components/Markdown'
-import { BandBadge, CONFIDENCE, openTbok, pct } from '../components/common'
+import { BandBadge, CONFIDENCE, openTbok } from '../components/common'
+import { BackLink, Callout, learnStatusOf, Meter, Panel, StatusPill } from '../components/kit'
 import { nonNativePref, startDiagnostic } from '../diagnostic'
 
 // Trang một bài học theo LO
@@ -42,45 +46,40 @@ export default function IstqbLessonPage() {
   const l = data.lesson
   const m = data.mastery
   return (
-    <div className="mx-auto max-w-4xl" data-testid="page-istqb-lesson">
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={<ArrowLeft className="size-4" />}
-        onClick={() => navigate('/istqb/learn')}
-      >
-        Bài học
-      </Button>
-      <PageHeader
-        icon={<GraduationCap />}
-        title={l?.titleVi ?? data.lo}
-        subtitle={`Chương ${data.chapter} – ${data.chapterTitle}`}
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="ghost"
-              icon={<MessageCircleQuestion className="size-4" />}
-              onClick={() => navigate(`/istqb/tutor?lo=${data.lo}`)}
-              data-testid="istqb-lesson-tutor"
-            >
-              Hỏi gia sư
-            </Button>
-            <Button
-              variant="primary"
-              icon={<Stethoscope className="size-4" />}
-              loading={busy}
-              onClick={() => void diagnose()}
-              data-testid="istqb-lesson-diagnose"
-            >
-              Làm câu chẩn đoán LO này
-            </Button>
-          </div>
-        }
-      />
-      {err && <p className="mb-4 text-sm text-danger">{err}</p>}
+    <div className="mx-auto max-w-4xl space-y-6" data-testid="page-istqb-lesson">
+      <div>
+        <BackLink to={`/istqb/learn?chapter=${data.chapter}`} label="Lộ trình học" />
+        <PageHeader
+          icon={<GraduationCap />}
+          title={l?.titleVi ?? data.lo}
+          subtitle={`Chương ${data.chapter} – ${data.chapterTitle}`}
+          actions={
+            <>
+              <Button
+                variant="ghost"
+                icon={<MessageCircleQuestion className="size-4" />}
+                onClick={() => navigate(`/istqb/tutor?lo=${data.lo}`)}
+                data-testid="istqb-lesson-tutor"
+              >
+                Hỏi gia sư
+              </Button>
+              <Button
+                variant="primary"
+                icon={<Stethoscope className="size-4" />}
+                loading={busy}
+                onClick={() => void diagnose()}
+                data-testid="istqb-lesson-diagnose"
+              >
+                Làm câu chẩn đoán LO này
+              </Button>
+            </>
+          }
+        />
+        {err && <p className="-mt-3 text-sm text-danger">{err}</p>}
+      </div>
 
-      <Card className="mb-6 p-4">
-        <div className="mb-1 flex flex-wrap items-center gap-2">
+      <Panel>
+        <div className="flex flex-wrap items-center gap-2">
           <Badge>{data.lo}</Badge>
           <Badge tone="info">K{data.k}</Badge>
           {l && <span className="text-xs text-faint">Syllabus mục {l.syllabusRef}</span>}
@@ -96,105 +95,137 @@ export default function IstqbLessonPage() {
             Tra TBoK
           </Button>
         </div>
-        <p className="text-sm" lang="en">
+        <p className="mt-2 text-sm" lang="en">
           {data.loText}
         </p>
-        <div
-          className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3 text-sm"
-          data-testid="istqb-lesson-mastery"
-        >
+        <div className="mt-4 border-t border-line pt-3" data-testid="istqb-lesson-mastery">
           {m ? (
-            <>
-              <BandBadge band={m.shownBand} />
-              <span className="text-muted">
-                {m.correct}/{m.answered} câu đúng ({pct(m.pct)}) · {m.sessions} phiên · {CONFIDENCE[m.confidence]}
-              </span>
-            </>
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <StatusPill status={learnStatusOf(m.shownBand)} />
+                <BandBadge band={m.shownBand} />
+                <span className="text-muted">
+                  {m.sessions} phiên · {CONFIDENCE[m.confidence]}
+                </span>
+                <span className="ml-auto text-xs text-faint">
+                  {data.practiceQuestions} câu luyện tập trong ngân hàng
+                </span>
+              </div>
+              <Meter label="Tỉ lệ đúng của bạn" value={m.pct} detail={`${m.correct}/${m.answered} câu`} />
+            </div>
           ) : (
-            <span className="text-muted">Bạn chưa làm câu nào thuộc LO này.</span>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <StatusPill status="new" />
+              <span className="text-muted">Bạn chưa làm câu nào thuộc LO này.</span>
+              <span className="ml-auto text-xs text-faint">{data.practiceQuestions} câu luyện tập trong ngân hàng</span>
+            </div>
           )}
-          <span className="ml-auto text-xs text-faint">{data.practiceQuestions} câu luyện tập trong ngân hàng</span>
         </div>
-      </Card>
+      </Panel>
 
       {!l ? (
         <EmptyState title="Chưa có bài học cho LO này" body="Hãy đọc mục tương ứng trong syllabus chính thức." />
       ) : (
         <>
-          {l.summaryVi && <p className="mb-4 rounded-xl bg-accent/10 p-4 text-[15px] font-medium">{l.summaryVi}</p>}
-          <Section title="Bài học">
-            <Markdown text={l.bodyVi} className="text-[15px] leading-relaxed" />
-          </Section>
+          {l.summaryVi && (
+            <Callout tone="accent" icon={Lightbulb} title="Ý chính" className="text-[15px]">
+              <p className="font-medium">{l.summaryVi}</p>
+            </Callout>
+          )}
+          <Panel title="Bài học" icon={GraduationCap}>
+            <Markdown text={l.bodyVi} className="max-w-[72ch] text-[15px] leading-7" />
+          </Panel>
           {l.trapsVi.length > 0 && (
-            <Section title="Bẫy thường gặp trong đề">
-              <ul className="list-disc space-y-1 pl-5 text-sm" data-testid="istqb-lesson-traps">
+            <Panel title="Bẫy thường gặp trong đề" icon={TriangleAlert} tone="warning">
+              <ul className="space-y-2 text-sm" data-testid="istqb-lesson-traps">
                 {l.trapsVi.map((t, i) => (
-                  <li key={i}>{t}</li>
+                  <li key={i} className="flex gap-2.5">
+                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-warning/15 text-[11px] font-bold text-warning">
+                      {i + 1}
+                    </span>
+                    <span>{t}</span>
+                  </li>
                 ))}
               </ul>
-            </Section>
+            </Panel>
           )}
           {l.confuseVi.length > 0 && (
-            <Section title="Dễ nhầm">
-              <div className="space-y-2">
+            <Panel title="Dễ nhầm" icon={Shuffle} tone="info">
+              <div className="grid gap-3 md:grid-cols-2">
                 {l.confuseVi.map((c, i) => (
-                  <Card key={i} className="p-3 text-sm">
-                    <p className="font-semibold">
-                      {c.a} ↔ {c.b}
+                  <div key={i} className="rounded-xl border border-line bg-surface-2/50 p-3 text-sm">
+                    <p className="flex flex-wrap items-center gap-1.5 font-semibold" lang="en">
+                      <span className="rounded-md bg-surface-3 px-1.5">{c.a}</span>
+                      <span className="text-faint">↔</span>
+                      <span className="rounded-md bg-surface-3 px-1.5">{c.b}</span>
                     </p>
-                    <p className="mt-1 text-muted">{c.noteVi}</p>
-                  </Card>
+                    <p className="mt-1.5 text-muted">{c.noteVi}</p>
+                  </div>
                 ))}
               </div>
-            </Section>
+            </Panel>
           )}
         </>
       )}
 
       {data.terms.length > 0 && (
-        <Section
+        <Panel
           title={`Thuật ngữ chương ${data.chapter}`}
+          icon={BookA}
+          tone="neutral"
           actions={
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={<BookA className="size-4" />}
-              onClick={() => navigate('/istqb/glossary')}
-            >
+            <Button size="sm" variant="ghost" onClick={() => navigate('/istqb/glossary')}>
               Mở bảng thuật ngữ
             </Button>
           }
         >
           <div className="flex flex-wrap gap-1.5">
             {data.terms.map((t) => (
-              <span key={t.slug} title={t.definition} className="rounded-md border border-line px-2 py-0.5 text-xs">
-                {t.name} <span className="text-faint">· {t.termVi}</span>
+              <span
+                key={t.slug}
+                title={t.definition}
+                className="rounded-md border border-line bg-surface-2/50 px-2 py-0.5 text-xs"
+              >
+                <span lang="en">{t.name}</span> <span className="text-faint">· {t.termVi}</span>
               </span>
             ))}
           </div>
-        </Section>
+        </Panel>
       )}
 
-      {data.originLabel && <p className="mb-6 text-xs text-faint">{data.originLabel}</p>}
+      {data.originLabel && <p className="text-xs text-faint">{data.originLabel}</p>}
 
-      <div className="flex justify-between">
+      <nav className="grid grid-cols-2 gap-3" aria-label="Bài trước và bài sau">
         {data.prev ? (
-          <Button
-            variant="ghost"
-            icon={<ArrowLeft className="size-4" />}
+          <button
+            type="button"
             onClick={() => navigate(`/istqb/learn/${data.prev}`)}
+            className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-left transition-colors hover:border-line-strong"
           >
-            {data.prev}
-          </Button>
+            <ArrowLeft className="size-4 shrink-0 text-muted" />
+            <span>
+              <span className="block text-xs text-muted">Bài trước</span>
+              <span className="font-semibold tabular-nums">{data.prev}</span>
+            </span>
+          </button>
         ) : (
           <span />
         )}
         {data.next && (
-          <Button variant="ghost" onClick={() => navigate(`/istqb/learn/${data.next}`)} data-testid="istqb-lesson-next">
-            {data.next} <ArrowRight className="size-4" />
-          </Button>
+          <button
+            type="button"
+            onClick={() => navigate(`/istqb/learn/${data.next}`)}
+            data-testid="istqb-lesson-next"
+            className="flex items-center justify-end gap-3 rounded-2xl border border-line bg-surface p-4 text-right transition-colors hover:border-line-strong"
+          >
+            <span>
+              <span className="block text-xs text-muted">Bài tiếp theo</span>
+              <span className="font-semibold tabular-nums">{data.next}</span>
+            </span>
+            <ArrowRight className="size-4 shrink-0 text-muted" />
+          </button>
         )}
-      </div>
+      </nav>
     </div>
   )
 }

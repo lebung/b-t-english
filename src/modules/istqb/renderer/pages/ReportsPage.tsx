@@ -1,8 +1,21 @@
 // Báo cáo đánh giá đã lưu (không ghi đè: tạo lại là phiên bản mới) kèm dấu vết kiểm toán
-import { ArrowLeft } from 'lucide-react'
+import {
+  BadgeCheck,
+  Brain,
+  ClipboardList,
+  FileSearch,
+  GitCompare,
+  Lightbulb,
+  ListOrdered,
+  Repeat2,
+  ShieldAlert,
+  TrendingUp,
+  TriangleAlert,
+  type LucideIcon,
+} from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Badge, Button, Card, EmptyState, ErrorState, LoadingBlock, PageHeader, Section } from '@/components/ui'
+import { Badge, Button, Card, cx, EmptyState, ErrorState, LoadingBlock, PageHeader } from '@/components/ui'
 import { useApi } from '@/lib/api'
 import type { Readiness } from '../../shared/analysis'
 import {
@@ -26,6 +39,7 @@ import {
   READINESS,
   STRENGTH_VI,
 } from '../components/common'
+import { BackLink, Callout, Panel, softTone, type Tone } from '../components/kit'
 
 const KIND_VI: Record<string, string> = {
   attempt: 'Đánh giá một bài',
@@ -34,7 +48,22 @@ const KIND_VI: Record<string, string> = {
   readiness: 'Mức sẵn sàng thi',
   explanation: 'Giải thích câu hỏi',
 }
+const KIND_ICON: Record<string, LucideIcon> = {
+  attempt: ClipboardList,
+  comparison: GitCompare,
+  gaps: ShieldAlert,
+  readiness: TrendingUp,
+  explanation: Lightbulb,
+}
+const KIND_TONE: Record<string, Tone> = {
+  attempt: 'accent',
+  comparison: 'info',
+  gaps: 'danger',
+  readiness: 'success',
+  explanation: 'warning',
+}
 const SEV_TONE = { critical: 'danger', high: 'warning', medium: 'info' } as const
+const SEV_BORDER = { critical: 'border-l-danger', high: 'border-l-warning', medium: 'border-l-info' } as const
 const SEV_VI = { critical: 'Nghiêm trọng', high: 'Cao', medium: 'Trung bình' } as const
 const TREND_TONE: Record<ScoreTrend, 'success' | 'info' | 'danger' | 'neutral'> = {
   improving: 'success',
@@ -81,23 +110,29 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 function Overall({ d }: { d: AssessmentReport }) {
   const o = d.overall
   return (
-    <Card className="space-y-3" data-testid="istqb-report-overall">
-      <div className="flex flex-wrap gap-2">
-        <Badge>{CONFIDENCE[d.confidence]}</Badge>
-        {o?.readiness && <Badge tone={READINESS[o.readiness].tone}>{READINESS[o.readiness].vi}</Badge>}
-        {o && <Badge tone={TREND_TONE[o.scoreTrend]}>Xu hướng điểm: {SCORE_TREND_VI[o.scoreTrend]}</Badge>}
-      </div>
-      <p className="whitespace-pre-line">{d.summaryVi}</p>
-      {o && (
-        <div className="grid gap-3 text-sm md:grid-cols-2">
-          <Field label="Xu hướng điểm (đề chuẩn 40 câu)">{o.scoreTrendVi}</Field>
-          <Field label="Ước lượng mức hiểu hiện tại">{o.masteryVi}</Field>
+    <Panel title="Đánh giá tổng quan" icon={Brain} testId="istqb-report-overall">
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          <Badge>{CONFIDENCE[d.confidence]}</Badge>
+          {o?.readiness && <Badge tone={READINESS[o.readiness].tone}>{READINESS[o.readiness].vi}</Badge>}
+          {o && <Badge tone={TREND_TONE[o.scoreTrend]}>Xu hướng điểm: {SCORE_TREND_VI[o.scoreTrend]}</Badge>}
         </div>
-      )}
-      <p className="text-sm">
-        <b>Mức sẵn sàng:</b> {readinessText(d.readinessVi)}
-      </p>
-    </Card>
+        <p className="text-[15px] leading-7 whitespace-pre-line">{d.summaryVi}</p>
+        {o && (
+          <div className="grid gap-3 text-sm md:grid-cols-2">
+            <div className="rounded-xl bg-surface-2 p-3">
+              <Field label="Xu hướng điểm (đề chuẩn 40 câu)">{o.scoreTrendVi}</Field>
+            </div>
+            <div className="rounded-xl bg-surface-2 p-3">
+              <Field label="Ước lượng mức hiểu hiện tại">{o.masteryVi}</Field>
+            </div>
+          </div>
+        )}
+        <Callout tone={o?.readiness ? READINESS[o.readiness].tone : 'neutral'} icon={TrendingUp} title="Mức sẵn sàng">
+          {readinessText(d.readinessVi)}
+        </Callout>
+      </div>
+    </Panel>
   )
 }
 
@@ -105,10 +140,18 @@ function Overall({ d }: { d: AssessmentReport }) {
 function Weaknesses({ d }: { d: AssessmentReport }) {
   if (!d.weaknesses.length) return null
   return (
-    <Section title="Lỗ hổng kiến thức nghiêm trọng (có bằng chứng)">
+    <Panel
+      title="Điểm yếu – lỗ hổng kiến thức có bằng chứng"
+      icon={ShieldAlert}
+      tone="danger"
+      subtitle={`${d.weaknesses.length} Learning Objective, nặng nhất trước`}
+    >
       <div className="space-y-2" data-testid="istqb-report-weaknesses">
         {d.weaknesses.map((w) => (
-          <Card key={w.lo} className="space-y-1.5 py-3 text-sm">
+          <div
+            key={w.lo}
+            className={cx('space-y-1.5 rounded-xl border border-l-4 border-line p-3 text-sm', SEV_BORDER[w.severity])}
+          >
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={SEV_TONE[w.severity]}>{w.lo}</Badge>
               <span className="text-xs text-muted">Mức độ: {SEV_VI[w.severity]}</span>
@@ -127,10 +170,10 @@ function Weaknesses({ d }: { d: AssessmentReport }) {
                 <b className="text-text">Cách sửa:</b> {w.correctionVi}
               </p>
             )}
-          </Card>
+          </div>
         ))}
       </div>
-    </Section>
+    </Panel>
   )
 }
 
@@ -175,9 +218,9 @@ function Improvement({ d }: { d: AssessmentReport }) {
   const m = d.improvement
   if (!m) return null
   return (
-    <Section title="Phân tích tiến bộ">
+    <Panel title="Xu hướng tiến bộ" icon={TrendingUp} tone="info">
       <div className="space-y-3" data-testid="istqb-report-improvement">
-        <Card className="text-sm">{m.summaryVi}</Card>
+        <p className="text-sm">{m.summaryVi}</p>
         {m.improved.length + m.unchanged.length + m.regressed.length > 0 && (
           <div className="grid gap-3 md:grid-cols-3">
             <ChangeColumn title={LO_TREND_VI.improved} items={m.improved} tone="success" improved />
@@ -186,7 +229,7 @@ function Improvement({ d }: { d: AssessmentReport }) {
           </div>
         )}
       </div>
-    </Section>
+    </Panel>
   )
 }
 
@@ -297,7 +340,7 @@ function Comparison({ d, ce }: { d: AssessmentReport; ce: ComparisonEvidence | n
       <p className="text-muted">{empty}</p>
     )
   return (
-    <Section title="Phân tích so sánh">
+    <Panel title="Phân tích so sánh" icon={GitCompare} tone="info">
       <div className="space-y-3" data-testid="istqb-report-comparison">
         <Card className="space-y-2 text-sm">
           <div className="flex flex-wrap gap-2">
@@ -342,20 +385,23 @@ function Comparison({ d, ce }: { d: AssessmentReport; ce: ComparisonEvidence | n
           </Card>
         </div>
       </div>
-    </Section>
+    </Panel>
   )
 }
 
 // Phần kế hoạch học
 function StudyPlan({ d }: { d: AssessmentReport }) {
   return (
-    <Section title="Kế hoạch học (theo thứ tự ưu tiên)">
-      <ol className="space-y-2" data-testid="istqb-report-plan">
+    <Panel title="Kế hoạch học tiếp theo" icon={ListOrdered} subtitle="Theo thứ tự ưu tiên">
+      <ol
+        className="relative space-y-4 before:absolute before:top-3 before:bottom-3 before:left-3 before:w-px before:bg-line"
+        data-testid="istqb-report-plan"
+      >
         {d.recommendations.map((r, i) => (
-          <li key={i}>
-            <Card className="space-y-2 py-3 text-sm">
+          <li key={i} className="relative">
+            <div className="space-y-2 text-sm">
               <div className="flex items-start gap-3">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-accent/15 text-xs font-bold text-accent">
+                <span className="relative flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-ink">
                   {i + 1}
                 </span>
                 <div className="space-y-2">
@@ -375,11 +421,11 @@ function StudyPlan({ d }: { d: AssessmentReport }) {
                   </div>
                 </div>
               </div>
-            </Card>
+            </div>
           </li>
         ))}
       </ol>
-    </Section>
+    </Panel>
   )
 }
 
@@ -391,8 +437,8 @@ function Assessment({ d, evidence }: { d: AssessmentReport; evidence: Partial<As
       <Comparison d={d} ce={evidence?.comparison ?? null} />
       <Weaknesses d={d} />
       <Improvement d={d} />
-      <Section title="Điểm mạnh đã được kiểm chứng">
-        <Card className="space-y-2 text-sm">
+      <Panel title="Điểm mạnh đã được kiểm chứng" icon={BadgeCheck} tone="success">
+        <div className="space-y-2 text-sm">
           {d.strengths.length === 0 ? (
             <p className="text-muted">
               Chưa có LO nào đủ bằng chứng (nhiều phiên, câu mới, không sai lặp lại) để xác nhận là điểm mạnh.
@@ -405,11 +451,11 @@ function Assessment({ d, evidence }: { d: AssessmentReport; evidence: Partial<As
               </div>
             ))
           )}
-        </Card>
-      </Section>
+        </div>
+      </Panel>
       {d.patterns.length > 0 && (
-        <Section title="Kiểu lỗi">
-          <Card className="space-y-2 text-sm">
+        <Panel title="Lỗi thường lặp lại" icon={Repeat2} tone="warning">
+          <div className="space-y-2 text-sm">
             {d.patterns.map((p) => (
               <div key={p.kind} className="flex flex-wrap gap-2">
                 <span className="font-semibold">{PATTERN_VI[p.kind] ?? p.kind}</span>
@@ -417,20 +463,18 @@ function Assessment({ d, evidence }: { d: AssessmentReport; evidence: Partial<As
                 <span className="text-muted">{p.evidenceVi}</span>
               </div>
             ))}
-          </Card>
-        </Section>
+          </div>
+        </Panel>
       )}
       <StudyPlan d={d} />
       {d.limitationsVi.length > 0 && (
-        <Section title="Giới hạn của đánh giá này">
-          <Card>
-            <ul className="list-disc space-y-1 pl-5 text-sm text-warning">
-              {d.limitationsVi.map((l) => (
-                <li key={l}>{l}</li>
-              ))}
-            </ul>
-          </Card>
-        </Section>
+        <Callout tone="warning" icon={TriangleAlert} title="Giới hạn của đánh giá này">
+          <ul className="list-disc space-y-1 pl-5">
+            {d.limitationsVi.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+        </Callout>
       )}
     </div>
   )
@@ -521,14 +565,24 @@ function Audit({ r }: { r: ReportView }) {
   )
 }
 
+// Biểu tượng theo loại báo cáo
+function KindIcon({ kind, className }: { kind: string; className?: string }) {
+  const Icon = KIND_ICON[kind] ?? FileSearch
+  return <Icon className={className} />
+}
+
 // Chi tiết một báo cáo
 function ReportDetail({ id }: { id: number }) {
   const { data, error } = useApi('istqb:reportGet', { id }, [id])
   if (error) return <ErrorState error={error} />
   if (!data) return <LoadingBlock />
   return (
-    <div className="space-y-4" data-testid="istqb-report-detail">
-      <h1 className="font-display text-2xl font-semibold">{KIND_VI[data.kind]}</h1>
+    <div className="space-y-5" data-testid="istqb-report-detail">
+      <PageHeader
+        icon={<KindIcon kind={data.kind} />}
+        title={KIND_VI[data.kind]}
+        subtitle={`Báo cáo #${data.id} · phiên bản ${data.version} · ${dateVi(data.createdAt)} · ${data.provider === 'rules' ? 'diễn giải theo quy tắc' : `AI ${data.model}`}`}
+      />
       {data.kind === 'explanation' ? (
         <Explanation d={data.data as ExplanationReport} />
       ) : (
@@ -549,37 +603,50 @@ export default function IstqbReportsPage() {
   const { data, error } = useApi('istqb:reports', {}, [])
   return (
     <div className="mx-auto max-w-5xl" data-testid="page-istqb-reports">
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={<ArrowLeft className="size-4" />}
-        onClick={() => navigate(id ? '/istqb/reports' : '/istqb/dashboard')}
-      >
-        {id ? 'Các báo cáo' : 'Phân tích'}
-      </Button>
+      {id && <BackLink to="/istqb/reports" label="Các báo cáo" />}
       {id ? (
         <ReportDetail id={Number(id)} />
       ) : (
         <>
           <PageHeader
-            title="Báo cáo đã lưu"
-            subtitle="Mỗi lần tạo lại là một phiên bản mới; phiên bản cũ được giữ nguyên."
+            icon={<FileSearch />}
+            title="Báo cáo đánh giá"
+            subtitle="Phân tích năng lực có bằng chứng từ kết quả thật. Mỗi lần tạo lại là một phiên bản mới; phiên bản cũ được giữ nguyên."
+            actions={
+              <Button size="sm" onClick={() => navigate('/istqb/dashboard')}>
+                Tạo báo cáo ở trang Phân tích
+              </Button>
+            }
           />
           {error && <ErrorState error={error} />}
           {data && data.length === 0 && (
-            <EmptyState title="Chưa có báo cáo" body="Tạo báo cáo từ trang kết quả bài thi hoặc trang Phân tích." />
+            <EmptyState
+              icon={<FileSearch />}
+              title="Chưa có báo cáo"
+              body="Tạo báo cáo từ trang kết quả bài thi, trang Lịch sử (so sánh) hoặc trang Phân tích."
+            />
           )}
           <div className="space-y-2">
             {data?.map((r) => (
-              <Card key={r.id} onClick={() => navigate(`/istqb/reports/${r.id}`)} className="space-y-1 py-3">
-                <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <Badge>{KIND_VI[r.kind]}</Badge>
-                  <span className="text-muted">v{r.version}</span>
-                  <span className="ml-auto text-xs text-muted">
-                    {dateVi(r.createdAt)} · {r.provider === 'rules' ? 'theo quy tắc' : r.model}
-                  </span>
+              <Card key={r.id} onClick={() => navigate(`/istqb/reports/${r.id}`)} className="flex gap-4 py-4">
+                <span
+                  className={cx(
+                    'flex size-10 shrink-0 items-center justify-center rounded-xl',
+                    softTone(KIND_TONE[r.kind] ?? 'accent'),
+                  )}
+                >
+                  <KindIcon kind={r.kind} className="size-5" />
+                </span>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className="font-semibold">{KIND_VI[r.kind]}</span>
+                    <Badge>v{r.version}</Badge>
+                    <span className="ml-auto text-xs text-muted">
+                      {dateVi(r.createdAt)} · {r.provider === 'rules' ? 'theo quy tắc' : r.model}
+                    </span>
+                  </div>
+                  <p className="line-clamp-2 text-sm text-muted">{r.summary}</p>
                 </div>
-                <p className="line-clamp-2 text-sm text-muted">{r.summary}</p>
               </Card>
             ))}
           </div>

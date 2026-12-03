@@ -1,22 +1,38 @@
-// Phân tích các bài đã nộp: số liệu chính, mức nắm vững theo LO, xu hướng, lỗi lặp lại
-import { ArrowLeft, FileSearch, Stethoscope } from 'lucide-react'
+// Phân tích năng lực: số liệu chính, xu hướng điểm, mức sẵn sàng, lỗ hổng, kiểu lỗi, hành vi, mức nắm vững theo LO
+import {
+  Activity,
+  AlertOctagon,
+  BarChart3,
+  BookA,
+  ClipboardCheck,
+  FileSearch,
+  Filter,
+  GitCompareArrows,
+  Layers,
+  ListTree,
+  Repeat2,
+  Stethoscope,
+  Table2,
+  Target,
+  TrendingUp,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import {
-  Badge,
-  Button,
-  Card,
-  ErrorState,
-  Input,
-  LoadingBlock,
-  PageHeader,
-  Section,
-  Select,
-  StatTile,
-} from '@/components/ui'
+import { Badge, Button, cx, ErrorState, Input, LoadingBlock, PageHeader, Select } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { ExamMode } from '../../shared/types'
-import { BandBadge, CONFIDENCE, dateVi, mmss, MODE_VI, PATTERN_VI, pct, STRENGTH_VI } from '../components/common'
+import {
+  BandBadge,
+  CHAPTER_VI,
+  CONFIDENCE,
+  dateVi,
+  mmss,
+  MODE_VI,
+  PATTERN_VI,
+  pct,
+  STRENGTH_VI,
+} from '../components/common'
+import { Kpi, Meter, Panel, PASS_PCT, Swatch, TrendChart } from '../components/kit'
 import { ReadinessCard } from '../components/ReadinessCard'
 import { nonNativePref, startDiagnostic } from '../diagnostic'
 
@@ -29,7 +45,17 @@ const TREND_VI = {
 } as const
 const TREND_ORDER = ['regressed', 'unchanged', 'improved', 'new', 'insufficient']
 
-// Trang dashboard phân tích các bài đã nộp
+// Ô bảng tô màu theo tỉ lệ đúng
+const heat = (v: number | null | undefined) =>
+  v === null || v === undefined
+    ? 'text-faint'
+    : v >= PASS_PCT
+      ? 'bg-success/15 text-success'
+      : v >= 50
+        ? 'bg-warning/15 text-warning'
+        : 'bg-danger/15 text-danger'
+
+// Trang phân tích các bài đã nộp
 export default function IstqbDashboardPage() {
   const navigate = useNavigate()
   const [mode, setMode] = useState<ExamMode | ''>('')
@@ -85,19 +111,28 @@ export default function IstqbDashboardPage() {
   const loTrend = data.loTrend
     .filter((c) => c.trend !== 'insufficient')
     .sort((a, b) => TREND_ORDER.indexOf(a.trend) - TREND_ORDER.indexOf(b.trend))
+  const loGroups = (['regressed', 'unchanged', 'improved', 'new'] as const)
+    .map((t) => ({ t, items: loTrend.filter((c) => c.trend === t) }))
+    .filter((g) => g.items.length > 0)
+  const points = data.trend.map((a) => ({
+    id: a.id,
+    pct: a.pct,
+    standard: a.mode === 'standard',
+    passed: a.passed,
+    title: `${MODE_VI[a.mode] ?? a.mode} · ${a.score}/${a.max} (${a.pct}%) · ${dateVi(a.submittedAt)}`,
+  }))
 
   return (
-    <div className="mx-auto max-w-6xl" data-testid="page-istqb-dashboard">
-      <Button variant="ghost" size="sm" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/istqb')}>
-        ISTQB
-      </Button>
+    <div className="mx-auto max-w-6xl space-y-6" data-testid="page-istqb-dashboard">
       <PageHeader
-        title="Phân tích kết quả"
-        subtitle="Mức hiểu là chỉ số học tập nội bộ, không phải điểm chính thức của ISTQB. Mức 'vững' trở lên chỉ hiện khi có ít nhất 3 phiên, đủ câu mới và không sai lặp lại."
+        icon={<BarChart3 />}
+        title="Phân tích năng lực"
+        subtitle="Điểm mạnh, điểm yếu và xu hướng từ chính các bài bạn đã làm. Mức hiểu là chỉ số học tập nội bộ, không phải điểm chính thức của ISTQB."
         actions={
           <>
             <Button
               size="sm"
+              variant="primary"
               icon={<FileSearch className="size-4" />}
               loading={busy === 'gaps'}
               onClick={() => void report('gaps')}
@@ -119,14 +154,20 @@ export default function IstqbDashboardPage() {
           </>
         }
       />
-      {err && <p className="mb-4 text-sm text-danger">{err}</p>}
+      {err && <p className="text-sm text-danger">{err}</p>}
 
-      <div className="mb-4 flex flex-wrap items-end gap-2" data-testid="istqb-dashboard-filter">
+      <div
+        className="flex flex-wrap items-end gap-2 rounded-2xl border border-line bg-surface px-4 py-3"
+        data-testid="istqb-dashboard-filter"
+      >
+        <span className="mr-1 flex h-10 items-center gap-1.5 text-sm font-semibold text-muted">
+          <Filter className="size-4" /> Lọc
+        </span>
         <Select
           value={mode}
           onChange={(e) => setMode(e.target.value as ExamMode | '')}
           aria-label="Kiểu bài"
-          className="w-52"
+          className="w-48"
         >
           <option value="">Mọi kiểu bài</option>
           {Object.entries(MODE_VI).map(([k, v]) => (
@@ -135,7 +176,7 @@ export default function IstqbDashboardPage() {
             </option>
           ))}
         </Select>
-        <Select value={last} onChange={(e) => setLast(Number(e.target.value))} aria-label="Số bài" className="w-44">
+        <Select value={last} onChange={(e) => setLast(Number(e.target.value))} aria-label="Số bài" className="w-40">
           <option value={0}>Mọi bài</option>
           {[3, 5, 10, 20].map((n) => (
             <option key={n} value={n}>
@@ -143,11 +184,11 @@ export default function IstqbDashboardPage() {
             </option>
           ))}
         </Select>
-        <label className="text-xs text-muted">
+        <label className="flex flex-col gap-1 text-xs text-muted">
           Từ ngày
           <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="Từ ngày" />
         </label>
-        <label className="text-xs text-muted">
+        <label className="flex flex-col gap-1 text-xs text-muted">
           Đến ngày
           <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label="Đến ngày" />
         </label>
@@ -156,6 +197,7 @@ export default function IstqbDashboardPage() {
             <Button
               size="sm"
               variant="ghost"
+              className="h-10"
               onClick={() => {
                 setMode('')
                 setFrom('')
@@ -165,41 +207,112 @@ export default function IstqbDashboardPage() {
             >
               Bỏ lọc
             </Button>
-            <span className="text-xs text-faint">Mức sẵn sàng luôn tính trên toàn bộ lịch sử, không theo bộ lọc.</span>
+            <span className="basis-full text-xs text-faint">
+              Mức sẵn sàng luôn tính trên toàn bộ lịch sử, không theo bộ lọc.
+            </span>
           </>
         )}
       </div>
 
-      <div className="mb-2 grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="istqb-stats">
-        <StatTile label="Số bài đã nộp" value={st.attempts} sub={`${st.standardAttempts} đề chuẩn 40 câu`} />
-        <StatTile
-          label="Điểm TB đề chuẩn"
-          value={pct(st.avgPct)}
-          sub={`cao nhất ${pct(st.bestPct)} · gần nhất ${pct(st.latestPct)}`}
-        />
-        <StatTile
-          label="Tỉ lệ đạt (≥ 65%)"
-          value={pct(st.passRate)}
-          sub={st.avgDurationSec === null ? 'chưa có đề chuẩn' : `TB ${mmss(st.avgDurationSec)} mỗi đề`}
-        />
-        <StatTile
-          label="Mức cải thiện"
-          value={
-            st.improvementPerExam === null
-              ? '–'
-              : `${st.improvementPerExam > 0 ? '+' : ''}${st.improvementPerExam} điểm %/đề`
-          }
-          sub={`lần đầu ${pct(st.firstPct)} → gần nhất ${pct(st.latestPct)} · ${CONFIDENCE[st.confidence]}`}
-        />
+      <div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="istqb-stats">
+          <Kpi
+            icon={ClipboardCheck}
+            label="Số bài đã nộp"
+            value={st.attempts}
+            sub={`${st.standardAttempts} đề chuẩn 40 câu`}
+          />
+          <Kpi
+            icon={Target}
+            label="Điểm TB đề chuẩn"
+            value={pct(st.avgPct)}
+            tone={st.avgPct === null ? 'neutral' : st.avgPct >= PASS_PCT ? 'success' : 'warning'}
+            sub={`cao nhất ${pct(st.bestPct)} · gần nhất ${pct(st.latestPct)}`}
+          />
+          <Kpi
+            icon={Activity}
+            label={`Tỉ lệ đạt (≥ ${PASS_PCT}%)`}
+            value={pct(st.passRate)}
+            tone="info"
+            sub={st.avgDurationSec === null ? 'chưa có đề chuẩn' : `TB ${mmss(st.avgDurationSec)} mỗi đề`}
+          />
+          <Kpi
+            icon={TrendingUp}
+            label="Mức cải thiện"
+            value={
+              st.improvementPerExam === null ? '–' : `${st.improvementPerExam > 0 ? '+' : ''}${st.improvementPerExam}`
+            }
+            delta={st.improvementPerExam !== null && <span className="text-xs text-muted">điểm %/đề</span>}
+            tone={st.improvementPerExam === null ? 'neutral' : st.improvementPerExam > 0 ? 'success' : 'danger'}
+            sub={`lần đầu ${pct(st.firstPct)} → gần nhất ${pct(st.latestPct)} · ${CONFIDENCE[st.confidence]}`}
+          />
+        </div>
+        <p className="mt-2 text-xs text-faint">
+          Điểm trung bình, cao nhất, tỉ lệ đạt và mức cải thiện chỉ tính đề chuẩn 40 câu: bài thích ứng, chẩn đoán và đề
+          mẫu có bộ câu khác nhau nên không cộng chung được.
+        </p>
       </div>
-      <div className="mb-2 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Card
-          className="col-span-2 flex flex-wrap items-center gap-3 p-4 md:col-span-4"
-          data-testid="istqb-dashboard-terminology"
-        >
-          <div className="flex-1">
-            <p className="text-xs font-semibold text-muted">Độ chính xác thuật ngữ (luyện Glossary)</p>
-            <p className="font-display text-2xl font-semibold">{pct(data.terminology.pct)}</p>
+
+      <Panel
+        title="Điểm qua các bài"
+        icon={TrendingUp}
+        subtitle="Bấm vào một điểm để mở bài"
+        actions={
+          <div className="flex flex-wrap gap-3">
+            <Swatch tone="success" label="Đề chuẩn đạt" />
+            <Swatch tone="danger" label="Đề chuẩn chưa đạt" />
+            <Swatch tone="neutral" hollow label="Bài luyện/chẩn đoán" />
+          </div>
+        }
+        testId="istqb-trend"
+      >
+        {points.length === 0 ? (
+          <p className="text-sm text-muted">Chưa có bài nào – đường ngưỡng đạt {PASS_PCT}% sẽ hiện khi có điểm.</p>
+        ) : (
+          <div className="pt-3 pb-1">
+            <TrendChart points={points} onOpen={(id) => navigate(`/istqb/result/${id}`)} />
+          </div>
+        )}
+      </Panel>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <ReadinessCard r={r} />
+        <div className="space-y-6">
+          <Panel title="Theo chương và cấp K" icon={Layers}>
+            <div className="space-y-0.5">
+              {data.chapters.map((c) => (
+                <Meter
+                  key={c.key}
+                  label={`Chương ${c.key}`}
+                  title={CHAPTER_VI[Number(c.key)]}
+                  value={c.answered ? c.pct : null}
+                  detail={c.answered ? `${c.correct}/${c.answered}` : undefined}
+                />
+              ))}
+              <div className="my-2 border-t border-line" />
+              {data.kLevels.map((k) => (
+                <Meter
+                  key={k.key}
+                  label={k.key}
+                  value={k.answered ? k.pct : null}
+                  title={k.answered ? CONFIDENCE[k.confidence] : undefined}
+                  detail={k.answered ? `${k.correct}/${k.answered}` : undefined}
+                />
+              ))}
+            </div>
+          </Panel>
+          <Panel
+            title="Thuật ngữ (luyện Glossary)"
+            icon={BookA}
+            tone="info"
+            actions={
+              <Button size="sm" onClick={() => navigate('/istqb/glossary')}>
+                Luyện thuật ngữ
+              </Button>
+            }
+            testId="istqb-dashboard-terminology"
+          >
+            <p className="font-display text-2xl font-semibold tabular-nums">{pct(data.terminology.pct)}</p>
             <p className="text-xs text-faint">
               {data.terminology.answered} câu · {data.terminology.termsPractised} thuật ngữ ·{' '}
               {CONFIDENCE[data.terminology.confidence]}
@@ -209,19 +322,15 @@ export default function IstqbDashboardPage() {
                   .map((w) => w.name)
                   .join(', ')}`}
             </p>
-          </div>
-          <Button size="sm" onClick={() => navigate('/istqb/glossary')}>
-            Luyện thuật ngữ
-          </Button>
-        </Card>
+          </Panel>
+        </div>
       </div>
-      <p className="mb-6 text-xs text-faint">
-        Điểm trung bình, cao nhất, tỉ lệ đạt và mức cải thiện chỉ tính đề chuẩn 40 câu: bài thích ứng, chẩn đoán và đề
-        mẫu có bộ câu khác nhau nên không cộng chung được.
-      </p>
 
-      <Section
+      <Panel
         title="Lỗ hổng nghiêm trọng hiện tại"
+        icon={AlertOctagon}
+        tone="danger"
+        subtitle="LO có ít nhất 2 câu đã làm và tỉ lệ đúng thấp – ưu tiên ôn trước"
         actions={
           data.critical.length > 0 && (
             <Button
@@ -241,70 +350,52 @@ export default function IstqbDashboardPage() {
             </Button>
           )
         }
+        testId="istqb-critical"
       >
-        <Card className="space-y-2 text-sm" data-testid="istqb-critical">
-          {data.critical.length === 0 && (
-            <p className="text-muted">
-              Chưa có LO nào đủ bằng chứng để xếp vào lỗ hổng nghiêm trọng (cần ít nhất 2 câu đã làm cho một LO).
-            </p>
-          )}
+        {data.critical.length === 0 && (
+          <p className="text-sm text-muted">
+            Chưa có LO nào đủ bằng chứng để xếp vào lỗ hổng nghiêm trọng (cần ít nhất 2 câu đã làm cho một LO).
+          </p>
+        )}
+        <ul className="divide-y divide-line">
           {data.critical.map((c) => (
-            <div
-              key={c.lo}
-              className="flex flex-wrap items-baseline gap-2 border-b border-line pb-2 last:border-0 last:pb-0"
-            >
-              <span className="font-semibold">{c.lo}</span>
-              <span className="flex-1 text-xs text-muted">{c.text}</span>
-              <span>
-                {c.pct}% ({c.answered} câu)
+            <li key={c.lo} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5 text-sm">
+              <span className="w-20 shrink-0 font-semibold tabular-nums">{c.lo}</span>
+              <span className="min-w-[12rem] flex-1 text-xs text-muted" lang="en">
+                {c.text}
               </span>
-              <button
-                type="button"
-                className="text-xs text-accent hover:underline"
+              {c.recurring && <Badge tone="danger">sai lặp lại qua nhiều phiên</Badge>}
+              {c.misconception && <Badge tone="warning">{PATTERN_VI[c.misconception] ?? c.misconception}</Badge>}
+              <span className="w-24 shrink-0 text-right text-xs tabular-nums">
+                <b className="text-danger">{c.pct}%</b> <span className="text-faint">({c.answered} câu)</span>
+              </span>
+              <Button
+                size="sm"
+                variant="ghost"
                 onClick={() => navigate(`/istqb/learn/${c.lo}`)}
                 data-testid="istqb-critical-lesson"
               >
                 Xem bài học
-              </button>
-              {c.recurring && <Badge tone="danger">sai lặp lại qua nhiều phiên</Badge>}
-              {c.misconception && <Badge tone="warning">{PATTERN_VI[c.misconception] ?? c.misconception}</Badge>}
-            </div>
+              </Button>
+            </li>
           ))}
-        </Card>
-      </Section>
+        </ul>
+      </Panel>
 
-      <div className="mb-6 grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <ReadinessCard r={r} />
-        <div className="space-y-4">
-          <Card className="space-y-1 text-sm">
-            <div className="text-sm font-semibold text-muted">Theo chương và cấp K</div>
-            {data.chapters.map((c) => (
-              <div key={c.key} className="flex justify-between gap-2">
-                <span>Chương {c.key}</span>
-                <span className={c.answered && c.pct < 65 ? 'text-danger' : ''}>
-                  {c.answered ? `${c.pct}% (${c.correct}/${c.answered})` : '–'}
-                </span>
-              </div>
-            ))}
-            <div className="my-1 border-t border-line" />
-            {data.kLevels.map((k) => (
-              <div key={k.key} className="flex justify-between gap-2 text-muted">
-                <span>{k.key}</span>
-                <span>{k.answered ? `${k.pct}% · ${CONFIDENCE[k.confidence]}` : '–'}</span>
-              </div>
-            ))}
-          </Card>
-          <Card className="space-y-2 text-sm">
-            <div className="text-sm font-semibold text-muted">Kiểu lỗi lặp lại</div>
-            {data.patterns.length === 0 && <p className="text-muted">Chưa có.</p>}
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Panel
+          title="Kiểu lỗi lặp lại"
+          icon={Repeat2}
+          tone="warning"
+          subtitle="Lỗi tư duy được nhận ra qua các câu sai"
+        >
+          {data.patterns.length === 0 && <p className="text-sm text-muted">Chưa có.</p>}
+          <ul className="divide-y divide-line text-sm">
             {data.patterns.slice(0, 8).map((p) => (
-              <div
-                key={p.kind}
-                className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2 last:border-0 last:pb-0"
-              >
+              <li key={p.kind} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span className="font-medium">{PATTERN_VI[p.kind] ?? p.kind}</span>
                 <span className="flex items-center gap-2 text-xs">
-                  <span className="text-muted">
+                  <span className="text-muted tabular-nums">
                     {p.count} lần / {p.sessions} phiên
                   </span>
                   <Badge
@@ -313,130 +404,146 @@ export default function IstqbDashboardPage() {
                     {STRENGTH_VI[p.strength]}
                   </Badge>
                 </span>
-              </div>
+              </li>
             ))}
-          </Card>
-        </div>
-      </div>
+          </ul>
+        </Panel>
 
-      <Section title="Hành vi làm bài">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="istqb-behaviour">
-          <StatTile
-            label="Thời gian TB mỗi câu"
-            value={bh.avgTimeSec === null ? '–' : `${bh.avgTimeSec}s`}
-            sub={`câu đúng ${bh.avgTimeCorrectSec ?? '–'}s · câu sai ${bh.avgTimeWrongSec ?? '–'}s`}
-          />
-          <StatTile
-            label="Đổi đáp án"
-            value={bh.changed}
-            sub={`đúng→sai ${bh.changedCorrectToWrong} · sai→đúng ${bh.changedWrongToCorrect}`}
-          />
-          <StatTile
-            label="Áp lực cuối giờ"
-            value={pct(bh.lateCorrectPct)}
-            sub={`đúng ở 15% thời gian cuối (${bh.lateAnswered} câu) · trước đó ${pct(bh.earlyCorrectPct)}`}
-          />
-          <StatTile
-            label="Bỏ trống / đoán nhanh"
-            value={`${bh.skipped} / ${bh.fastWrong}`}
-            sub="câu bỏ trống · câu K2/K3 sai dưới 20 giây"
-          />
-        </div>
-        {(bh.repeatedlySkipped.length > 0 || bh.oftenChanged.length > 0) && (
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
-            {bh.repeatedlySkipped.length > 0 && (
-              <Card className="space-y-1 text-sm">
-                <div className="text-sm font-semibold text-muted">Câu bị bỏ trống nhiều lần</div>
-                {bh.repeatedlySkipped.map((x) => (
-                  <div key={x.qid} className="flex justify-between gap-2">
-                    <span className="font-mono text-xs">{x.qid}</span>
-                    <span className="text-muted">
-                      {x.lo} · {x.times} lần
-                    </span>
-                  </div>
-                ))}
-              </Card>
-            )}
-            {bh.oftenChanged.length > 0 && (
-              <Card className="space-y-1 text-sm">
-                <div className="text-sm font-semibold text-muted">Câu hay đổi đáp án</div>
-                {bh.oftenChanged.map((x) => (
-                  <div key={x.qid} className="flex justify-between gap-2">
-                    <span className="font-mono text-xs">{x.qid}</span>
-                    <span className="text-muted">
-                      {x.lo} · đổi {x.times} lần
-                    </span>
-                  </div>
-                ))}
-              </Card>
-            )}
-          </div>
-        )}
-      </Section>
-
-      <Section title="Điểm qua các bài">
-        <Card className="p-4" data-testid="istqb-trend">
-          {data.trend.length === 0 ? (
-            <p className="text-sm text-muted">Chưa có bài nào.</p>
-          ) : (
-            <div className="relative h-48 pl-9">
-              {[0, 50, 65, 100].map((y) => (
-                <div
-                  key={y}
-                  className={
-                    y === 65
-                      ? 'absolute inset-x-0 border-t border-dashed border-warning'
-                      : 'absolute inset-x-0 border-t border-line'
-                  }
-                  style={{ bottom: `calc(${y}% * 0.86)` }}
-                >
-                  <span className={`absolute -top-2 left-0 text-[10px] ${y === 65 ? 'text-warning' : 'text-faint'}`}>
-                    {y}%
-                  </span>
+        <Panel title="Hành vi làm bài" icon={Activity} tone="info" testId="istqb-behaviour">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
+            <div>
+              <dt className="text-xs text-muted">Thời gian TB mỗi câu</dt>
+              <dd className="font-display text-xl font-semibold tabular-nums">
+                {bh.avgTimeSec === null ? '–' : `${bh.avgTimeSec}s`}
+              </dd>
+              <dd className="text-xs text-faint">
+                câu đúng {bh.avgTimeCorrectSec ?? '–'}s · câu sai {bh.avgTimeWrongSec ?? '–'}s
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">Đổi đáp án</dt>
+              <dd className="font-display text-xl font-semibold tabular-nums">{bh.changed}</dd>
+              <dd className="text-xs text-faint">
+                đúng→sai {bh.changedCorrectToWrong} · sai→đúng {bh.changedWrongToCorrect}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">Áp lực cuối giờ</dt>
+              <dd className="font-display text-xl font-semibold tabular-nums">{pct(bh.lateCorrectPct)}</dd>
+              <dd className="text-xs text-faint">
+                đúng ở 15% thời gian cuối ({bh.lateAnswered} câu) · trước đó {pct(bh.earlyCorrectPct)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">Bỏ trống / đoán nhanh</dt>
+              <dd className="font-display text-xl font-semibold tabular-nums">
+                {bh.skipped} / {bh.fastWrong}
+              </dd>
+              <dd className="text-xs text-faint">câu bỏ trống · câu K2/K3 sai dưới 20 giây</dd>
+            </div>
+          </dl>
+          {(bh.repeatedlySkipped.length > 0 || bh.oftenChanged.length > 0) && (
+            <div className="mt-4 grid gap-3 border-t border-line pt-3 sm:grid-cols-2">
+              {bh.repeatedlySkipped.length > 0 && (
+                <div className="space-y-1 text-sm">
+                  <div className="text-xs font-semibold text-muted">Câu bị bỏ trống nhiều lần</div>
+                  {bh.repeatedlySkipped.map((x) => (
+                    <div key={x.qid} className="flex justify-between gap-2">
+                      <span className="truncate font-mono text-xs">{x.qid}</span>
+                      <span className="shrink-0 text-xs text-muted">
+                        {x.lo} · {x.times} lần
+                      </span>
+                    </div>
+                  ))}
                 </div>
-              ))}
-              <div className="relative flex h-full items-end gap-2 overflow-x-auto pl-1">
-                {data.trend.map((a) => (
-                  <button
-                    key={a.id}
-                    type="button"
-                    title={`${MODE_VI[a.mode]} · ${a.score}/${a.max} (${a.pct}%) · ${dateVi(a.submittedAt)}`}
-                    onClick={() => navigate(`/istqb/result/${a.id}`)}
-                    className="group flex h-full w-8 shrink-0 flex-col items-center justify-end"
-                  >
-                    <span className="mb-0.5 text-[10px] text-muted group-hover:text-ink">{a.pct}</span>
-                    <span
-                      className={
-                        a.mode === 'standard'
-                          ? a.passed
-                            ? 'w-full rounded-t bg-success'
-                            : 'w-full rounded-t bg-danger/80'
-                          : 'w-full rounded-t bg-surface-3'
-                      }
-                      style={{ height: `calc(${Math.max(2, a.pct)}% * 0.86)` }}
-                    />
-                  </button>
-                ))}
-              </div>
+              )}
+              {bh.oftenChanged.length > 0 && (
+                <div className="space-y-1 text-sm">
+                  <div className="text-xs font-semibold text-muted">Câu hay đổi đáp án</div>
+                  {bh.oftenChanged.map((x) => (
+                    <div key={x.qid} className="flex justify-between gap-2">
+                      <span className="truncate font-mono text-xs">{x.qid}</span>
+                      <span className="shrink-0 text-xs text-muted">
+                        {x.lo} · đổi {x.times} lần
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
-        </Card>
-        <p className="mt-1 text-xs text-faint">
-          Cột màu: đề chuẩn (xanh = đạt, đỏ = chưa đạt); cột xám: bài luyện/chẩn đoán. Vạch vàng: ngưỡng đạt 65%. Bấm
-          vào cột để mở bài.
-        </p>
-      </Section>
+        </Panel>
+      </div>
 
-      <Section title="Theo chương và cấp K qua từng bài (10 bài gần nhất)">
-        <Card className="overflow-x-auto">
+      <Panel
+        title="Xu hướng theo Learning Objective"
+        icon={GitCompareArrows}
+        subtitle="3 bài gần nhất so với các bài trước"
+        testId="istqb-lo-trend"
+      >
+        {data.loTrend.length === 0 && (
+          <p className="text-sm text-muted">
+            Cần ít nhất 4 bài đã nộp (trong bộ lọc hiện tại) để thấy xu hướng theo LO.
+          </p>
+        )}
+        {data.loTrend.length > 0 && loTrend.length === 0 && (
+          <p className="text-sm text-muted">Mỗi LO cần ít nhất 2 câu ở cả hai giai đoạn mới kết luận được xu hướng.</p>
+        )}
+        <div className="grid gap-4 md:grid-cols-2">
+          {loGroups.map(({ t, items }) => (
+            <div key={t}>
+              <div className="mb-1.5 flex items-center gap-2">
+                <Badge tone={TREND_VI[t].tone}>{TREND_VI[t].vi}</Badge>
+                <span className="text-xs text-faint">{items.length} LO</span>
+              </div>
+              <ul className="space-y-1 text-sm">
+                {items.map((c) => (
+                  <li key={c.lo} className="flex flex-wrap items-baseline gap-x-2">
+                    <button
+                      type="button"
+                      className="font-semibold tabular-nums hover:text-accent hover:underline"
+                      onClick={() => navigate(`/istqb/learn/${c.lo}`)}
+                    >
+                      {c.lo}
+                    </button>
+                    <span className="text-xs tabular-nums">
+                      {c.before.answered ? `${c.before.correct}/${c.before.answered}` : '–'} →{' '}
+                      {`${c.after.correct}/${c.after.answered}`}
+                    </span>
+                    {c.trend === 'improved' && (
+                      <span className={c.validatedWithNewQuestions ? 'text-xs text-success' : 'text-xs text-warning'}>
+                        {c.validatedWithNewQuestions
+                          ? 'đã kiểm chứng bằng câu mới'
+                          : 'chưa kiểm chứng – có thể do nhớ câu'}
+                      </span>
+                    )}
+                    <span className="basis-full truncate text-xs text-muted" lang="en">
+                      {c.text}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </Panel>
+
+      <Panel
+        title="Theo chương và cấp K qua từng bài"
+        icon={Table2}
+        subtitle="10 bài gần nhất · ô xanh đạt ngưỡng, vàng sát ngưỡng, đỏ dưới 50%"
+      >
+        <div className="-mx-1 overflow-x-auto">
           <table className="w-full text-sm" data-testid="istqb-chapter-trend">
             <thead className="text-left text-xs text-muted">
               <tr>
-                <th className="py-1">Ngày</th>
-                <th>Kiểu</th>
-                <th>Tổng</th>
+                <th className="px-1 py-1.5 font-medium">Ngày</th>
+                <th className="px-1 font-medium">Kiểu</th>
+                <th className="px-1 font-medium">Tổng</th>
                 {['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'K1', 'K2', 'K3'].map((h) => (
-                  <th key={h}>{h}</th>
+                  <th key={h} className="px-1 text-center font-medium">
+                    {h}
+                  </th>
                 ))}
               </tr>
             </thead>
@@ -450,14 +557,14 @@ export default function IstqbDashboardPage() {
               )}
               {recent.map((a) => (
                 <tr key={a.id} className="border-t border-line">
-                  <td className="py-1.5 text-xs whitespace-nowrap">{dateVi(a.submittedAt)}</td>
-                  <td className="text-xs whitespace-nowrap text-muted">{MODE_VI[a.mode]}</td>
-                  <td className="font-semibold">{a.pct}%</td>
+                  <td className="px-1 py-1.5 text-xs whitespace-nowrap">{dateVi(a.submittedAt)}</td>
+                  <td className="px-1 text-xs whitespace-nowrap text-muted">{MODE_VI[a.mode]}</td>
+                  <td className="px-1 font-semibold tabular-nums">{a.pct}%</td>
                   {['1', '2', '3', '4', '5', '6', 'K1', 'K2', 'K3'].map((k) => {
                     const v = (k.startsWith('K') ? a.kLevels[k] : a.chapters[k]) ?? null
                     return (
-                      <td key={k} className={v === null ? 'text-faint' : v < 65 ? 'text-danger' : 'text-success'}>
-                        {pct(v)}
+                      <td key={k} className="p-0.5 text-center">
+                        <span className={cx('block rounded px-1 py-1 text-xs tabular-nums', heat(v))}>{pct(v)}</span>
                       </td>
                     )
                   })}
@@ -465,46 +572,23 @@ export default function IstqbDashboardPage() {
               ))}
             </tbody>
           </table>
-        </Card>
-      </Section>
+        </div>
+      </Panel>
 
-      <Section title="Xu hướng theo Learning Objective (3 bài gần nhất so với các bài trước)">
-        <Card className="space-y-1 text-sm" data-testid="istqb-lo-trend">
-          {data.loTrend.length === 0 && (
-            <p className="text-muted">Cần ít nhất 4 bài đã nộp (trong bộ lọc hiện tại) để thấy xu hướng theo LO.</p>
-          )}
-          {data.loTrend.length > 0 && loTrend.length === 0 && (
-            <p className="text-muted">Mỗi LO cần ít nhất 2 câu ở cả hai giai đoạn mới kết luận được xu hướng.</p>
-          )}
-          {loTrend.map((c) => (
-            <div key={c.lo} className="flex flex-wrap items-baseline gap-2">
-              <Badge tone={TREND_VI[c.trend].tone}>{TREND_VI[c.trend].vi}</Badge>
-              <span className="font-semibold">{c.lo}</span>
-              <span className="flex-1 text-xs text-muted">{c.text}</span>
-              <span className="text-xs">
-                {c.before.answered ? `${c.before.correct}/${c.before.answered}` : '–'} →{' '}
-                {`${c.after.correct}/${c.after.answered}`}
-              </span>
-              {c.trend === 'improved' && (
-                <span className={c.validatedWithNewQuestions ? 'text-xs text-success' : 'text-xs text-warning'}>
-                  {c.validatedWithNewQuestions ? 'đã kiểm chứng bằng câu mới' : 'chưa kiểm chứng – có thể do nhớ câu'}
-                </span>
-              )}
-            </div>
-          ))}
-        </Card>
-      </Section>
-
-      <Section title="Theo mục syllabus (topic)">
-        <Card className="overflow-x-auto">
+      <Panel
+        title="Theo mục syllabus"
+        icon={ListTree}
+        subtitle='Tỉ lệ đúng gộp các LO trong mục; mức "vững" của từng LO vẫn cần đủ bằng chứng ở bảng dưới'
+      >
+        <div className="-mx-1 max-h-[28rem] overflow-auto">
           <table className="w-full text-sm" data-testid="istqb-topic-table">
-            <thead className="text-left text-xs text-muted">
+            <thead className="sticky top-0 bg-surface text-left text-xs text-muted">
               <tr>
-                <th className="py-1">Mục</th>
-                <th>Chủ đề</th>
-                <th>Đúng</th>
-                <th>Mức</th>
-                <th>Độ tin cậy</th>
+                <th className="px-1 py-1.5 font-medium">Mục</th>
+                <th className="px-1 font-medium">Chủ đề</th>
+                <th className="px-1 font-medium">Đúng</th>
+                <th className="px-1 font-medium">Mức</th>
+                <th className="px-1 font-medium">Độ tin cậy</th>
               </tr>
             </thead>
             <tbody>
@@ -512,33 +596,36 @@ export default function IstqbDashboardPage() {
                 .filter((t) => !chapter || t.key.startsWith(`${chapter}.`))
                 .map((t) => (
                   <tr key={t.key} className="border-t border-line">
-                    <td className="py-1.5 font-mono text-xs">{t.key}</td>
-                    <td lang="en">
+                    <td className="px-1 py-1.5 font-mono text-xs">{t.key}</td>
+                    <td className="px-1" lang="en">
                       {t.title} <span className="text-xs text-faint">· {t.los.length} LO</span>
                     </td>
-                    <td className="whitespace-nowrap">
+                    <td className="px-1 whitespace-nowrap tabular-nums">
                       {t.answered ? `${t.pct}% (${t.correct}/${t.answered})` : <span className="text-faint">–</span>}
                     </td>
-                    <td>
+                    <td className="px-1">
                       {t.answered ? <BandBadge band={t.shownBand} /> : <span className="text-faint">Chưa làm</span>}
                     </td>
-                    <td className="text-xs text-muted">{CONFIDENCE[t.confidence]}</td>
+                    <td className="px-1 text-xs text-muted">{CONFIDENCE[t.confidence]}</td>
                   </tr>
                 ))}
             </tbody>
           </table>
-        </Card>
-        <p className="mt-1 text-xs text-faint">
-          Mức theo mục chỉ là tỉ lệ đúng gộp các LO trong mục; mức "vững" trở lên của từng LO vẫn cần đủ bằng chứng ở
-          bảng dưới.
-        </p>
-      </Section>
+        </div>
+      </Panel>
 
-      <Section
+      <Panel
         title="Theo Learning Objective"
+        icon={ListTree}
+        subtitle="Chọn tối đa 8 LO để làm bài chẩn đoán bằng câu chưa gặp"
         actions={
-          <div className="flex gap-2">
-            <Select value={chapter} onChange={(e) => setChapter(Number(e.target.value))} aria-label="Chương">
+          <>
+            <Select
+              value={chapter}
+              onChange={(e) => setChapter(Number(e.target.value))}
+              aria-label="Chương"
+              className="w-36"
+            >
               <option value={0}>Mọi chương</option>
               {[1, 2, 3, 4, 5, 6].map((c) => (
                 <option key={c} value={c}>
@@ -556,27 +643,30 @@ export default function IstqbDashboardPage() {
             >
               Chẩn đoán {pick.length || ''} LO đã chọn
             </Button>
-          </div>
+          </>
         }
       >
-        <Card className="overflow-x-auto">
+        <div className="-mx-1 overflow-x-auto">
           <table className="w-full text-sm" data-testid="istqb-lo-table">
             <thead className="text-left text-xs text-muted">
               <tr>
-                <th />
-                <th className="py-1">LO</th>
-                <th>Nội dung</th>
-                <th>Đúng</th>
-                <th>Câu mới</th>
-                <th>Phiên</th>
-                <th>Mức hiểu</th>
-                <th>Độ tin cậy</th>
+                <th className="px-1" />
+                <th className="px-1 py-1.5 font-medium">LO</th>
+                <th className="px-1 font-medium">Nội dung</th>
+                <th className="px-1 font-medium">Đúng</th>
+                <th className="px-1 font-medium">Câu mới</th>
+                <th className="px-1 font-medium">Phiên</th>
+                <th className="px-1 font-medium">Mức hiểu</th>
+                <th className="px-1 font-medium">Độ tin cậy</th>
               </tr>
             </thead>
             <tbody>
               {los.map((l) => (
-                <tr key={l.lo} className="border-t border-line align-top">
-                  <td className="py-1.5 pr-2">
+                <tr
+                  key={l.lo}
+                  className={cx('border-t border-line align-top', pick.includes(l.lo) && 'bg-accent/[0.06]')}
+                >
+                  <td className="px-1 py-1.5">
                     <input
                       type="checkbox"
                       className="size-4"
@@ -587,10 +677,10 @@ export default function IstqbDashboardPage() {
                       aria-label={`Chọn ${l.lo}`}
                     />
                   </td>
-                  <td className="py-1.5 pr-3 font-semibold whitespace-nowrap">
+                  <td className="px-1 py-1.5 font-semibold whitespace-nowrap">
                     <button
                       type="button"
-                      className="hover:text-accent hover:underline"
+                      className="tabular-nums hover:text-accent hover:underline"
                       onClick={() => navigate(`/istqb/learn/${l.lo}`)}
                       title="Mở bài học của LO này"
                     >
@@ -598,25 +688,29 @@ export default function IstqbDashboardPage() {
                     </button>{' '}
                     <span className="text-xs text-muted">K{l.k}</span>
                   </td>
-                  <td className="max-w-md py-1.5 pr-3 text-xs text-muted">{l.text}</td>
-                  <td className="whitespace-nowrap">{l.answered ? `${l.correct}/${l.answered}` : '–'}</td>
-                  <td className="whitespace-nowrap">
+                  <td className="max-w-md px-1 py-1.5 text-xs text-muted" lang="en">
+                    {l.text}
+                  </td>
+                  <td className="px-1 py-1.5 whitespace-nowrap tabular-nums">
+                    {l.answered ? `${l.correct}/${l.answered}` : '–'}
+                  </td>
+                  <td className="px-1 py-1.5 whitespace-nowrap tabular-nums">
                     {l.unseenAnswered ? `${l.unseenCorrect}/${l.unseenAnswered}` : '–'}
                   </td>
-                  <td>{l.sessions || '–'}</td>
-                  <td>
+                  <td className="px-1 py-1.5 tabular-nums">{l.sessions || '–'}</td>
+                  <td className="px-1 py-1.5">
                     {l.answered ? <BandBadge band={l.shownBand} /> : <span className="text-faint">Chưa làm</span>}
                     {l.gated && <div className="text-[11px] text-faint">điểm cao nhưng chưa đủ bằng chứng</div>}
                     {l.recurringError && <div className="text-[11px] text-danger">sai lặp lại qua nhiều phiên</div>}
                   </td>
-                  <td className="text-xs text-muted">{CONFIDENCE[l.confidence]}</td>
+                  <td className="px-1 py-1.5 text-xs text-muted">{CONFIDENCE[l.confidence]}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </Card>
+        </div>
         <p className="mt-2 text-xs text-faint">{data.bands.map((b) => `${b.min}+: ${b.vi}`).join(' · ')}</p>
-      </Section>
+      </Panel>
     </div>
   )
 }

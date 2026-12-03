@@ -30,6 +30,16 @@ export const READINESS: Record<Readiness, { vi: string; tone: 'danger' | 'warnin
   likely_ready: { vi: 'Có khả năng sẵn sàng (không đảm bảo đỗ)', tone: 'success' },
 }
 
+// Tên tiếng Việt của 6 chương syllabus CTFL v4.0.1
+export const CHAPTER_VI: Record<number, string> = {
+  1: 'Cơ bản về kiểm thử',
+  2: 'Kiểm thử trong vòng đời phát triển phần mềm',
+  3: 'Kiểm thử tĩnh',
+  4: 'Phân tích và thiết kế kiểm thử',
+  5: 'Quản lý các hoạt động kiểm thử',
+  6: 'Công cụ kiểm thử',
+}
+
 // Tên tiếng Việt của các chế độ thi
 export const MODE_VI: Record<string, string> = {
   standard: 'Đề chuẩn 40 câu',
@@ -82,6 +92,7 @@ export function QuestionBody({
   onToggle,
   correct,
   disabled,
+  size = 'md',
 }: {
   stem: string
   options: QuestionOption[]
@@ -91,15 +102,28 @@ export function QuestionBody({
   // Hiện sau khi nộp: đánh dấu đáp án và các lựa chọn sai
   correct?: string[]
   disabled?: boolean
+  // lg: màn hình làm bài, chữ to hơn cho dễ đọc
+  size?: 'md' | 'lg'
 }) {
+  const lg = size === 'lg'
   return (
-    <div className="space-y-3">
-      <Markdown text={stem} className="text-[15px] leading-relaxed" />
-      {select > 1 && <p className="text-xs font-semibold text-warning">Chọn {select} phương án.</p>}
-      <div className="space-y-2" role={select > 1 ? 'group' : 'radiogroup'}>
+    <div className={lg ? 'space-y-5' : 'space-y-3'}>
+      <Markdown text={stem} className={lg ? 'text-base leading-7' : 'text-[15px] leading-relaxed'} />
+      {select > 1 && (
+        <p className="inline-flex items-center gap-2 rounded-md bg-warning/15 px-2 py-1 text-xs font-semibold text-warning">
+          Chọn {select} phương án
+          {onToggle && !correct && (
+            <span className="font-normal tabular-nums">
+              · đã chọn {selected.length}/{select}
+            </span>
+          )}
+        </p>
+      )}
+      <div className={lg ? 'space-y-2.5' : 'space-y-2'} role={select > 1 ? 'group' : 'radiogroup'}>
         {options.map((o) => {
           const on = selected.includes(o.key)
           const isKey = correct?.includes(o.key)
+          const state = correct ? (isKey ? 'key' : on ? 'wrong' : 'idle') : on ? 'on' : 'idle'
           return (
             <button
               key={o.key}
@@ -109,27 +133,39 @@ export function QuestionBody({
               aria-pressed={on}
               data-testid={`istqb-option-${o.key}`}
               className={cx(
-                'flex w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-left text-sm transition-colors',
-                correct
-                  ? isKey
-                    ? 'border-success/60 bg-success/10'
-                    : on
-                      ? 'border-danger/60 bg-danger/10'
-                      : 'border-line'
-                  : on
-                    ? 'border-accent bg-accent/10'
-                    : 'border-line hover:border-line-strong',
+                'flex w-full items-start gap-3 rounded-xl border text-left transition-colors',
+                lg ? 'px-4 py-3 text-[15px] leading-6' : 'px-3 py-2.5 text-sm',
+                state === 'key'
+                  ? 'border-success/60 bg-success/10'
+                  : state === 'wrong'
+                    ? 'border-danger/60 bg-danger/10'
+                    : state === 'on'
+                      ? 'border-accent bg-accent/10'
+                      : cx('border-line', onToggle && !disabled && 'hover:border-line-strong hover:bg-surface-2'),
               )}
             >
               <span
                 className={cx(
-                  'flex size-6 shrink-0 items-center justify-center rounded-md border text-xs font-bold uppercase',
-                  on ? 'border-accent bg-accent text-accent-ink' : 'border-line',
+                  'flex size-6 shrink-0 items-center justify-center border text-xs font-bold uppercase',
+                  select > 1 ? 'rounded-md' : 'rounded-full',
+                  state === 'key'
+                    ? 'border-success bg-success text-accent-ink'
+                    : state === 'wrong'
+                      ? 'border-danger bg-danger text-accent-ink'
+                      : on
+                        ? 'border-accent bg-accent text-accent-ink'
+                        : 'border-line-strong text-muted',
                 )}
               >
                 {o.key}
               </span>
-              <span className="pt-0.5">{o.text}</span>
+              <span className="min-w-0 flex-1 pt-px">{o.text}</span>
+              {state === 'key' && (
+                <span className="shrink-0 text-xs font-semibold text-success">
+                  {on ? 'Bạn chọn đúng' : 'Đáp án đúng'}
+                </span>
+              )}
+              {state === 'wrong' && <span className="shrink-0 text-xs font-semibold text-danger">Bạn chọn</span>}
             </button>
           )
         })}

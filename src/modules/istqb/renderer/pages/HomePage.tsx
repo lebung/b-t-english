@@ -1,24 +1,67 @@
-// Trang chủ mode ISTQB: thông tin kỳ thi, các kiểu luyện tập và mức sẵn sàng
-import { BarChart3, BookCheck, ClipboardList, FileText, History, PlayCircle, Stethoscope, Target } from 'lucide-react'
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+// Trung tâm học ISTQB: tiến độ, điểm gần nhất, mức sẵn sàng, chương cần ưu tiên, các kiểu luyện và hoạt động gần đây
 import {
-  Badge,
-  Button,
-  Card,
-  ErrorState,
-  LoadingBlock,
-  PageHeader,
-  Section,
-  Select,
-  StatTile,
-  Toggle,
-} from '@/components/ui'
+  BookCheck,
+  CalendarClock,
+  ChevronRight,
+  ClipboardList,
+  Clock,
+  Database,
+  FileText,
+  Flag,
+  Layers,
+  PlayCircle,
+  Stethoscope,
+  Target,
+  TrendingUp,
+  type LucideIcon,
+} from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Button, cx, ErrorState, LoadingBlock, ProgressBar, Select, Toggle } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { ExamMode } from '../../shared/types'
-import { CONFIDENCE, dateVi, MODE_VI } from '../components/common'
+import { CONFIDENCE, dateVi, MODE_VI, READINESS } from '../components/common'
+import { Delta, Fact, Meter, Panel, PASS_PCT, ScoreRing, toneOf, toneText, TrendChart } from '../components/kit'
 import { ReadinessCard } from '../components/ReadinessCard'
 import { nonNativePref, setNonNativePref, startDiagnostic } from '../diagnostic'
+
+// Thẻ một kiểu luyện tập; thẻ chính được nhấn mạnh
+function ModeCard({
+  icon: Icon,
+  title,
+  body,
+  children,
+  primary,
+}: {
+  icon: LucideIcon
+  title: string
+  body: ReactNode
+  children: ReactNode
+  primary?: boolean
+}) {
+  return (
+    <div
+      className={cx(
+        'flex flex-col rounded-xl border p-4',
+        primary ? 'border-accent/50 bg-accent/[0.06]' : 'border-line bg-surface-2/40',
+      )}
+    >
+      <div className="flex items-center gap-2.5">
+        <span
+          className={cx(
+            'flex size-8 shrink-0 items-center justify-center rounded-lg',
+            primary ? 'bg-accent text-accent-ink' : 'bg-surface-3 text-muted',
+          )}
+        >
+          <Icon className="size-4" />
+        </span>
+        <span className="font-semibold">{title}</span>
+      </div>
+      <p className="mt-2 flex-1 text-sm text-muted">{body}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">{children}</div>
+    </div>
+  )
+}
 
 // Trang chủ mode ISTQB
 export default function IstqbHomePage() {
@@ -53,31 +96,61 @@ export default function IstqbHomePage() {
   if (error) return <ErrorState error={error} onRetry={() => void reload()} />
   if (!data) return <LoadingBlock rows={4} />
   const r = data.readiness
+  const running = !!data.inProgress
+  // Bài mới nhất trước; đề chuẩn dùng cho vòng điểm và đường xu hướng
+  const std = data.recent.filter((a) => a.mode === 'standard')
+  const latest = std[0] ?? null
+  const prevStd = std[1] ?? null
+  const trend = data.recent
+    .slice()
+    .reverse()
+    .map((a) => ({
+      id: a.id,
+      pct: a.pct,
+      standard: a.mode === 'standard',
+      passed: a.passed,
+      title: `${MODE_VI[a.mode] ?? a.mode} · ${a.score}/${a.max} (${a.pct}%) · ${dateVi(a.submittedAt)}`,
+    }))
+  // Chương yếu nhất có dữ liệu lên đầu, chương chưa làm cuối
+  const chapters = data.chapters.slice().sort((a, b) => (a.stat?.pct ?? 101) - (b.stat?.pct ?? 101) || a.n - b.n)
+  const priority = chapters.filter((c) => c.stat && c.stat.pct < PASS_PCT).slice(0, 2)
+  const minutes = nonNative ? data.exam.minutesNonNative : data.exam.minutes
 
   return (
-    <div className="mx-auto max-w-6xl" data-testid="page-istqb">
-      <PageHeader
-        icon={<BookCheck />}
-        title="ISTQB CTFL v4.0.1"
-        subtitle={`Thi thử và đánh giá theo syllabus ${data.syllabus.version} (${data.syllabus.date}) – ${data.exam.questions} câu, đạt ${data.exam.passScore}/${data.exam.questions}, ${data.exam.minutes} phút (${data.exam.minutesNonNative} phút nếu thi bằng ngôn ngữ không phải tiếng mẹ đẻ).`}
-        actions={
-          <>
-            <Button size="sm" icon={<BarChart3 className="size-4" />} onClick={() => navigate('/istqb/dashboard')}>
-              Phân tích
-            </Button>
-            <Button size="sm" icon={<History className="size-4" />} onClick={() => navigate('/istqb/history')}>
-              Lịch sử
-            </Button>
-          </>
-        }
-      />
+    <div className="mx-auto max-w-6xl space-y-6" data-testid="page-istqb">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="flex size-12 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+            <BookCheck className="size-6" />
+          </div>
+          <div>
+            <h1 className="font-display text-3xl font-semibold tracking-tight">ISTQB CTFL v4.0.1</h1>
+            <p className="mt-1 text-sm text-muted">
+              Trung tâm luyện thi theo syllabus {data.syllabus.version} ({data.syllabus.date})
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Fact icon={ClipboardList}>{data.exam.questions} câu trắc nghiệm</Fact>
+          <Fact icon={Target}>
+            Đạt từ {data.exam.passScore}/{data.exam.questions} ({PASS_PCT}%)
+          </Fact>
+          <Fact icon={Clock}>
+            {data.exam.minutes} phút · {data.exam.minutesNonNative} phút nếu không phải tiếng mẹ đẻ
+          </Fact>
+        </div>
+      </header>
 
       {data.inProgress && (
-        <Card className="mb-6 flex flex-wrap items-center gap-3 border-accent/50">
-          <PlayCircle className="size-5 text-accent" />
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-accent/50 bg-accent/10 p-4">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-accent text-accent-ink">
+            <PlayCircle className="size-5" />
+          </span>
           <div className="min-w-0 flex-1">
             <div className="font-semibold">Bài đang làm dở: {data.inProgress.title}</div>
-            <div className="text-xs text-muted">Bắt đầu {dateVi(data.inProgress.startedAt)}</div>
+            <div className="text-xs text-muted">
+              Bắt đầu {dateVi(data.inProgress.startedAt)} · đáp án đã lưu, đồng hồ chạy tiếp khi bạn quay lại
+            </div>
           </div>
           <Button
             variant="primary"
@@ -86,49 +159,104 @@ export default function IstqbHomePage() {
           >
             Làm tiếp
           </Button>
-        </Card>
+        </div>
       )}
 
-      <div className="mb-6 grid gap-4 md:grid-cols-[minmax(0,1fr)_320px]">
-        <Card className="space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-semibold">Bắt đầu</h2>
-            <label className="flex items-center gap-2 text-sm text-muted">
-              <Toggle checked={nonNative} onChange={setNonNative} label="Thêm 25% thời gian" />
-              Thêm 25% thời gian (không phải tiếng mẹ đẻ)
-            </label>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-line p-4">
-              <div className="flex items-center gap-2 font-semibold">
-                <ClipboardList className="size-4" /> Đề thi thử chuẩn
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-6">
+          <Panel
+            title="Tiến độ của bạn"
+            icon={TrendingUp}
+            subtitle="Điểm các bài gần nhất và độ phủ Learning Objective"
+            testId="istqb-progress"
+          >
+            <div className="flex flex-wrap items-center gap-6">
+              <ScoreRing pct={latest?.pct ?? null}>
+                <span className={cx('font-display text-3xl font-semibold tabular-nums', toneText(toneOf(latest?.pct)))}>
+                  {latest ? `${latest.pct}%` : '–'}
+                </span>
+                <span className="text-[11px] text-muted">
+                  {latest ? `${latest.score}/${latest.max} câu` : 'chưa thi'}
+                </span>
+              </ScoreRing>
+              <div className="min-w-[14rem] flex-1 space-y-3">
+                <div>
+                  <div className="text-xs font-semibold text-muted">Đề chuẩn gần nhất</div>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <span className={cx('font-semibold', READINESS[r.level].tone === 'success' ? 'text-success' : '')}>
+                      {latest
+                        ? latest.passed
+                          ? 'Đạt ngưỡng'
+                          : `Còn thiếu ${Math.max(0, data.exam.passScore - latest.score)} câu để đạt`
+                        : 'Chưa có đề chuẩn nào'}
+                    </span>
+                    {latest && prevStd && <Delta value={latest.pct - prevStd.pct} unit=" điểm %" />}
+                  </div>
+                </div>
+                <div>
+                  <div className="mb-1 flex justify-between text-xs text-muted">
+                    <span>Learning Objective đã làm</span>
+                    <span className="tabular-nums">
+                      {r.coverage.answered}/{r.coverage.total}
+                    </span>
+                  </div>
+                  <ProgressBar value={r.coverage.answered} max={r.coverage.total} />
+                </div>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+                  <span>
+                    <b className="text-text tabular-nums">{data.attempts}</b> bài đã nộp
+                  </span>
+                  <span>
+                    <b className="text-text tabular-nums">{r.standardAttempts}</b> đề chuẩn 40 câu
+                  </span>
+                  <span>{CONFIDENCE[r.confidence]}</span>
+                </div>
               </div>
-              <p className="mt-1 text-sm text-muted">
-                40 câu theo đúng phân bổ chương và cấp K của ISTQB, ưu tiên câu bạn chưa gặp. Dùng để đo mức sẵn sàng.
-              </p>
-              <Button
-                className="mt-3"
-                variant="primary"
-                loading={busy === 'standard'}
-                disabled={!!data.inProgress || data.standardMissing.length > 0}
-                onClick={() => void start('standard')}
-                data-testid="istqb-start-standard"
-              >
-                Thi thử 40 câu
-              </Button>
-              {data.standardMissing.length > 0 && (
-                <p className="mt-2 text-xs text-warning">Ngân hàng câu hỏi chưa đủ cho đề chuẩn.</p>
-              )}
             </div>
-            <div className="rounded-xl border border-line p-4">
-              <div className="flex items-center gap-2 font-semibold">
-                <Target className="size-4" /> Luyện thích ứng
+            {trend.length > 1 && (
+              <div className="mt-5 border-t border-line pt-4">
+                <div className="mb-3 text-xs font-semibold text-muted">{trend.length} bài gần nhất</div>
+                <TrendChart points={trend} height={110} onOpen={(id) => navigate(`/istqb/result/${id}`)} />
               </div>
-              <p className="mt-1 text-sm text-muted">
-                Dồn vào LO yếu, LO chưa làm hoặc lâu chưa luyện, cấp K bạn hay sai và chương ít được luyện. Không phải
-                đề thi thử – điểm không dùng để dự đoán kết quả thi.
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+            )}
+          </Panel>
+
+          <Panel
+            title="Luyện tập"
+            icon={Target}
+            subtitle={`Mỗi đề chuẩn có ${minutes} phút`}
+            actions={
+              <label className="flex items-center gap-2 text-sm text-muted">
+                <Toggle checked={nonNative} onChange={setNonNative} label="Thêm 25% thời gian" />
+                Thêm 25% thời gian
+              </label>
+            }
+          >
+            <div className="grid gap-3 sm:grid-cols-2">
+              <ModeCard
+                primary
+                icon={ClipboardList}
+                title="Đề thi thử chuẩn"
+                body="40 câu theo đúng phân bổ chương và cấp K của ISTQB, ưu tiên câu bạn chưa gặp. Dùng để đo mức sẵn sàng."
+              >
+                <Button
+                  variant="primary"
+                  loading={busy === 'standard'}
+                  disabled={running || data.standardMissing.length > 0}
+                  onClick={() => void start('standard')}
+                  data-testid="istqb-start-standard"
+                >
+                  Thi thử 40 câu
+                </Button>
+                {data.standardMissing.length > 0 && (
+                  <span className="text-xs text-warning">Ngân hàng câu hỏi chưa đủ cho đề chuẩn.</span>
+                )}
+              </ModeCard>
+              <ModeCard
+                icon={Target}
+                title="Luyện thích ứng"
+                body="Dồn vào LO yếu, LO chưa làm hoặc lâu chưa luyện, cấp K bạn hay sai. Điểm không dùng để dự đoán kết quả thi."
+              >
                 <Select
                   value={size}
                   onChange={(e) => setSize(Number(e.target.value))}
@@ -143,49 +271,43 @@ export default function IstqbHomePage() {
                 </Select>
                 <Button
                   loading={busy === 'adaptive'}
-                  disabled={!!data.inProgress}
+                  disabled={running}
                   onClick={() => void start('adaptive', { size })}
                   data-testid="istqb-start-adaptive"
                 >
                   Luyện {size} câu
                 </Button>
-              </div>
-            </div>
-            <div className="rounded-xl border border-line p-4">
-              <div className="flex items-center gap-2 font-semibold">
-                <Stethoscope className="size-4" /> Chẩn đoán điểm yếu
-              </div>
-              <p className="mt-1 text-sm text-muted">
-                Chỉ dùng câu bạn chưa từng làm, cho các LO yếu nhất – để kiểm chứng bạn đã thật sự hiểu hay chỉ nhớ câu.
-              </p>
-              <Button
-                className="mt-3"
-                loading={busy === 'diagnostic'}
-                disabled={!!data.inProgress || data.attempts === 0}
-                onClick={() => void start('diagnostic')}
-                data-testid="istqb-start-diagnostic"
+              </ModeCard>
+              <ModeCard
+                icon={Stethoscope}
+                title="Chẩn đoán điểm yếu"
+                body="Chỉ dùng câu bạn chưa từng làm, cho các LO yếu nhất – kiểm chứng bạn đã thật sự hiểu hay chỉ nhớ câu."
               >
-                Làm bài chẩn đoán
-              </Button>
-            </div>
-            <div className="rounded-xl border border-line p-4">
-              <div className="flex items-center gap-2 font-semibold">
-                <FileText className="size-4" /> Đề mẫu chính thức ISTQB
-              </div>
-              <p className="mt-1 text-sm text-muted">
-                Nhập từ file/ảnh đề mẫu trên máy bạn (không đóng gói, không đồng bộ). Đã nhập:{' '}
-                {data.sampleSets.length
-                  ? data.sampleSets.map((s) => `${s.set} (${s.questions} câu)`).join(', ')
-                  : 'chưa có'}
-                .
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
+                  loading={busy === 'diagnostic'}
+                  disabled={running || data.attempts === 0}
+                  onClick={() => void start('diagnostic')}
+                  data-testid="istqb-start-diagnostic"
+                >
+                  Làm bài chẩn đoán
+                </Button>
+                {data.attempts === 0 && <span className="text-xs text-faint">Cần nộp ít nhất một bài trước.</span>}
+              </ModeCard>
+              <ModeCard
+                icon={FileText}
+                title="Đề mẫu chính thức ISTQB"
+                body={
+                  data.sampleSets.length
+                    ? `Đã nhập: ${data.sampleSets.map((s) => `đề ${s.set} (${s.questions} câu)`).join(', ')}. Chỉ lưu trên máy này.`
+                    : 'Nhập từ ảnh hoặc văn bản đề mẫu trên máy bạn (không đóng gói, không đồng bộ).'
+                }
+              >
                 {data.sampleSets.map((s) => (
                   <Button
                     key={s.set}
                     size="sm"
                     loading={busy === `sample${s.set}`}
-                    disabled={!!data.inProgress}
+                    disabled={running}
                     onClick={() => void start('sample', { sampleSet: s.set })}
                   >
                     Đề {s.set}
@@ -194,83 +316,140 @@ export default function IstqbHomePage() {
                 <Button size="sm" variant="ghost" onClick={() => navigate('/istqb/bank')}>
                   Nhập câu hỏi
                 </Button>
-              </div>
+              </ModeCard>
             </div>
-          </div>
-          {err && (
-            <p className="text-sm text-danger" data-testid="istqb-error">
-              {err}
-            </p>
-          )}
-        </Card>
+            {err && (
+              <p className="mt-3 text-sm text-danger" data-testid="istqb-error">
+                {err}
+              </p>
+            )}
+          </Panel>
 
-        <ReadinessCard r={r} compact />
-      </div>
-
-      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatTile label="Bài đã nộp" value={data.attempts} />
-        <StatTile
-          label="Câu luyện tập đã duyệt"
-          value={data.bank.approved - data.bank.official}
-          sub="Câu B&T, không phải câu chính thức"
-        />
-        <StatTile label="Câu chờ duyệt" value={data.bank.pendingReview} sub={`${data.bank.flagged} câu bị gắn cờ`} />
-        <StatTile label="Câu đề mẫu đã nhập" value={data.bank.official} sub="Chỉ lưu trên máy này" />
-      </div>
-
-      <Section title="Theo chương">
-        <div className="grid gap-3 md:grid-cols-3">
-          {data.chapters.map((c) => (
-            <Card key={c.n} className="space-y-1">
-              <div className="text-xs font-semibold text-muted">Chương {c.n}</div>
-              <div className="font-semibold">{c.title}</div>
-              <div className="text-xs text-muted">
-                {c.los} LO · {c.questions} câu trong ngân hàng
-              </div>
-              <div className="text-sm">
-                {c.stat ? (
-                  <>
-                    Đúng {c.stat.correct}/{c.stat.answered} ({c.stat.pct}%) ·{' '}
-                    <span className="text-muted">{CONFIDENCE[c.stat.confidence]}</span>
-                  </>
-                ) : (
-                  <span className="text-faint">Chưa có dữ liệu</span>
-                )}
-              </div>
-            </Card>
-          ))}
+          <Panel
+            title="Tiến độ theo chương"
+            icon={Layers}
+            subtitle="Tỉ lệ đúng trên mọi bài đã nộp; vạch dọc là ngưỡng đạt 65%. Chương yếu nhất ở trên."
+            actions={
+              <Button size="sm" variant="ghost" onClick={() => navigate('/istqb/learn')}>
+                Lộ trình học <ChevronRight className="size-4" />
+              </Button>
+            }
+            testId="istqb-chapters"
+          >
+            {priority.length > 0 && (
+              <p className="mb-3 rounded-lg bg-warning/10 px-3 py-2 text-sm">
+                <Flag className="mr-1.5 inline size-4 text-warning" />
+                Nên ưu tiên ôn: {priority.map((c) => `Chương ${c.n} (${c.stat!.pct}%)`).join(', ')}.
+              </p>
+            )}
+            <div className="space-y-0.5">
+              {chapters.map((c) => (
+                <Meter
+                  key={c.n}
+                  wide
+                  label={
+                    <>
+                      <span className="text-faint">C{c.n}</span> <span lang="en">{c.title}</span>
+                    </>
+                  }
+                  value={c.stat?.pct ?? null}
+                  detail={c.stat ? `${c.stat.correct}/${c.stat.answered}` : `${c.los} LO`}
+                  title={
+                    c.stat
+                      ? `${c.los} LO · ${c.questions} câu trong ngân hàng · ${CONFIDENCE[c.stat.confidence]} – mở bài học chương này`
+                      : `${c.los} LO · ${c.questions} câu trong ngân hàng · chưa có dữ liệu – mở bài học chương này`
+                  }
+                  onClick={() => navigate(`/istqb/learn?chapter=${c.n}`)}
+                />
+              ))}
+            </div>
+          </Panel>
         </div>
-      </Section>
 
-      <Section
-        title="Bài gần đây"
-        actions={
-          <Button size="sm" variant="ghost" onClick={() => navigate('/istqb/history')}>
-            Xem tất cả
-          </Button>
-        }
-      >
-        {data.recent.length === 0 ? (
-          <p className="text-sm text-muted">Chưa có bài nào.</p>
-        ) : (
-          <div className="space-y-2">
-            {data.recent.map((a) => (
-              <Card
-                key={a.id}
-                onClick={() => navigate(`/istqb/result/${a.id}`)}
-                className="flex flex-wrap items-center gap-3 py-3"
-              >
-                <Badge>{MODE_VI[a.mode]}</Badge>
-                <span className="font-semibold">
-                  {a.score}/{a.max} ({a.pct}%)
-                </span>
-                <Badge tone={a.passed ? 'success' : 'danger'}>{a.passed ? 'Đạt' : 'Chưa đạt'}</Badge>
-                <span className="ml-auto text-xs text-muted">{dateVi(a.submittedAt)}</span>
-              </Card>
-            ))}
-          </div>
-        )}
-      </Section>
+        <div className="space-y-6">
+          <ReadinessCard r={r} compact />
+
+          <Panel
+            title="Hoạt động gần đây"
+            icon={CalendarClock}
+            actions={
+              <Button size="sm" variant="ghost" onClick={() => navigate('/istqb/history')}>
+                Xem tất cả
+              </Button>
+            }
+          >
+            {data.recent.length === 0 ? (
+              <p className="text-sm text-muted">Chưa có bài nào. Bắt đầu bằng một đề thi thử để có điểm xuất phát.</p>
+            ) : (
+              <ul className="-mx-2 space-y-0.5">
+                {data.recent.map((a, i) => {
+                  const prev = data.recent.slice(i + 1).find((x) => x.mode === a.mode)
+                  return (
+                    <li key={a.id}>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/istqb/result/${a.id}`)}
+                        className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-surface-2"
+                      >
+                        <span
+                          className={cx(
+                            'flex size-10 shrink-0 items-center justify-center rounded-lg font-display text-sm font-semibold tabular-nums',
+                            a.passed ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger',
+                          )}
+                        >
+                          {a.pct}%
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium">{MODE_VI[a.mode] ?? a.mode}</span>
+                          <span className="block text-xs text-faint">
+                            {a.score}/{a.max} · {dateVi(a.submittedAt)}
+                          </span>
+                        </span>
+                        {prev && <Delta value={a.pct - prev.pct} />}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </Panel>
+
+          <Panel title="Ngân hàng câu hỏi" icon={Database} tone="neutral">
+            <dl className="grid grid-cols-2 gap-3 text-sm">
+              <div>
+                <dt className="text-xs text-muted">Câu luyện tập đã duyệt</dt>
+                <dd className="font-display text-lg font-semibold tabular-nums">
+                  {data.bank.approved - data.bank.official}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted">Câu đề mẫu đã nhập</dt>
+                <dd className="font-display text-lg font-semibold tabular-nums">{data.bank.official}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted">Chờ duyệt</dt>
+                <dd className="font-display text-lg font-semibold tabular-nums">{data.bank.pendingReview}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted">Bị gắn cờ</dt>
+                <dd
+                  className={cx(
+                    'font-display text-lg font-semibold tabular-nums',
+                    data.bank.flagged > 0 && 'text-warning',
+                  )}
+                >
+                  {data.bank.flagged}
+                </dd>
+              </div>
+            </dl>
+            {data.bank.pendingReview + data.bank.flagged > 0 && (
+              <Button size="sm" className="mt-3" onClick={() => navigate('/istqb/bank')}>
+                Duyệt câu hỏi
+              </Button>
+            )}
+          </Panel>
+        </div>
+      </div>
 
       <p className="text-xs text-faint">
         Nội dung dựa trên ISTQB® CTFL Syllabus v{data.syllabus.version}. {data.syllabus.copyright} Câu hỏi luyện tập do

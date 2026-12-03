@@ -1,14 +1,18 @@
-// Làm bài thi: đếm ngược, đi lại tự do, đánh dấu xem lại, lưu từng đáp án ngay
+// Làm bài thi: đếm ngược, đi lại tự do, đánh dấu xem lại, lưu từng đáp án ngay. Không hoạt ảnh để giữ tập trung
 import { ArrowLeft, ArrowRight, Clock, Flag, Send, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Badge, Button, Card, ConfirmDialog, cx, ErrorState, LoadingBlock } from '@/components/ui'
+import { Badge, Button, ConfirmDialog, cx, ErrorState, Kbd, LoadingBlock } from '@/components/ui'
 import { api, toApiError } from '@/lib/api'
 import type { ExamView } from '../../shared/types'
 import { QuestionBody } from '../components/common'
 
 // Định dạng số giây thành m:ss
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+
+// Danh sách số câu gọn: "3, 7, 12" hoặc "3, 7, 12 … (+5)"
+const nums = (xs: number[], max = 12) =>
+  xs.length <= max ? xs.join(', ') : `${xs.slice(0, max).join(', ')} … (+${xs.length - max})`
 
 // Trang làm bài thi
 export default function IstqbExamPage() {
@@ -102,17 +106,14 @@ export default function IstqbExamPage() {
     if (exam && left === 0) void submit()
   }, [exam, left, submit])
 
-  if (loadErr) return <ErrorState error={loadErr} />
-  if (!exam) return <LoadingBlock rows={4} />
-  const q = exam.questions[i]!
+  const q = exam?.questions[i]
   const sel = given[i] ?? []
-  const answered = given.filter((g, j) => g.length === exam.questions[j]!.select).length
-
   const go = (j: number) => {
     void save(i, sel, marked[i] ?? false)
     setI(j)
   }
   const toggle = (key: string) => {
+    if (!q) return
     let next: string[]
     if (q.select === 1) next = sel.includes(key) ? [] : [key]
     else next = sel.includes(key) ? sel.filter((k) => k !== key) : sel.length < q.select ? [...sel, key] : sel
@@ -125,23 +126,75 @@ export default function IstqbExamPage() {
     void save(i, sel, m)
   }
 
+  // Phím tắt: A–D hoặc 1–4 chọn phương án, ←/→ đổi câu, F đánh dấu. Bỏ qua khi đang gõ hoặc có hộp thoại
+  const keys = useRef({ toggle, go, toggleMark, i, total: 0, options: [] as string[], blocked: false })
+  useEffect(() => {
+    keys.current = {
+      toggle,
+      go,
+      toggleMark,
+      i,
+      total: exam?.questions.length ?? 0,
+      options: q?.options.map((o) => o.key) ?? [],
+      blocked: !!confirm || busy,
+    }
+  })
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const k = keys.current
+      if (k.blocked || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+      const t = e.target as HTMLElement | null
+      if (t?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return
+      if (document.querySelector('[role="dialog"]')) return
+      const key = e.key.toLowerCase()
+      const byNum = /^[1-9]$/.test(key) ? k.options[Number(key) - 1] : undefined
+      const opt = k.options.includes(key) ? key : byNum
+      if (opt) {
+        e.preventDefault()
+        k.toggle(opt)
+      } else if (e.key === 'ArrowRight' && k.i < k.total - 1) {
+        e.preventDefault()
+        k.go(k.i + 1)
+      } else if (e.key === 'ArrowLeft' && k.i > 0) {
+        e.preventDefault()
+        k.go(k.i - 1)
+      } else if (key === 'f') {
+        e.preventDefault()
+        k.toggleMark()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  if (loadErr) return <ErrorState error={loadErr} />
+  if (!exam || !q) return <LoadingBlock rows={4} />
+  const total = exam.questions.length
+  const isDone = (j: number) => (given[j]?.length ?? 0) === exam.questions[j]!.select
+  const answered = exam.questions.filter((_, j) => isDone(j)).length
+  const unanswered = exam.questions.map((_, j) => j).filter((j) => !isDone(j))
+  const markedList = marked.map((m, j) => (m ? j : -1)).filter((j) => j >= 0)
+  const low = left < 300
+  const nextOpen = unanswered.find((j) => j > i) ?? unanswered[0]
+
   return (
-    <div className="mx-auto max-w-6xl space-y-4" data-testid="page-istqb-exam">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-xl font-semibold">{exam.title}</h1>
-        <span
-          className={cx(
-            'flex items-center gap-1.5 rounded-full px-3 py-1 font-code text-sm',
-            left < 300 ? 'bg-danger/15 text-danger' : 'bg-surface-3',
-          )}
-          data-testid="istqb-timer"
-        >
-          <Clock className="size-4" /> {fmt(left)}
-        </span>
-        <span className="text-sm text-muted">
-          {answered}/{exam.questions.length} đã trả lời · đạt từ {exam.passScore} câu
-        </span>
-        <div className="ml-auto flex gap-2">
+    <div className="mx-auto max-w-6xl" data-testid="page-istqb-exam">
+      <div className="sticky top-0 z-20 -mx-3 -mt-3 mb-5 border-b border-line bg-layer/95 px-3 pt-3 pb-3 backdrop-blur">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h1 className="min-w-0 flex-1 truncate font-display text-lg font-semibold" title={exam.title}>
+            {exam.title}
+          </h1>
+          <span
+            className={cx(
+              'flex items-center gap-1.5 rounded-full px-3 py-1 font-code text-sm font-semibold tabular-nums',
+              low ? 'bg-danger/15 text-danger' : 'bg-surface-3',
+            )}
+            data-testid="istqb-timer"
+            role="timer"
+            aria-label={`Còn ${fmt(left)}`}
+          >
+            <Clock className="size-4" /> {fmt(left)}
+          </span>
           <Button size="sm" variant="ghost" icon={<Trash2 className="size-4" />} onClick={() => setConfirm('discard')}>
             Hủy bài
           </Button>
@@ -155,51 +208,95 @@ export default function IstqbExamPage() {
             Nộp bài
           </Button>
         </div>
+        <div className="mt-2.5 flex items-center gap-3 text-xs text-muted">
+          <div
+            className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3"
+            role="progressbar"
+            aria-label="Số câu đã trả lời"
+            aria-valuenow={answered}
+            aria-valuemin={0}
+            aria-valuemax={total}
+          >
+            <div className="h-full rounded-full bg-accent" style={{ width: `${(answered / total) * 100}%` }} />
+          </div>
+          <span className="shrink-0 tabular-nums">
+            <b className="text-text">{answered}</b>/{total} đã trả lời · đạt từ {exam.passScore} câu
+          </span>
+        </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
-        <Card>
-          <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted">
-            <span className="font-semibold text-text">
-              Câu {i + 1}/{exam.questions.length}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <section
+          className="min-w-0 rounded-2xl border border-line bg-surface p-6 shadow-card"
+          aria-label={`Câu ${i + 1}`}
+        >
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <span className="font-display text-xl font-semibold tabular-nums">
+              Câu {i + 1}
+              <span className="text-base font-normal text-faint">/{total}</span>
             </span>
-            <Badge>K{q.k}</Badge>
+            <Badge tone="info">K{q.k}</Badge>
             <Badge>{q.lo}</Badge>
-            <span className={cx(q.official && 'text-info')}>{q.originLabel}</span>
+            {marked[i] && (
+              <Badge tone="warning">
+                <Flag className="size-3.5" /> Đang đánh dấu
+              </Badge>
+            )}
+            <span className={cx('ml-auto text-xs', q.official ? 'text-info' : 'text-faint')}>{q.originLabel}</span>
           </div>
-          <QuestionBody stem={q.stem} options={q.options} select={q.select} selected={sel} onToggle={toggle} />
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={<ArrowLeft className="size-4" />}
-              disabled={i === 0}
-              onClick={() => go(i - 1)}
-            >
+          <QuestionBody
+            stem={q.stem}
+            options={q.options}
+            select={q.select}
+            selected={sel}
+            onToggle={toggle}
+            size="lg"
+          />
+          <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+            <Button size="sm" icon={<ArrowLeft className="size-4" />} disabled={i === 0} onClick={() => go(i - 1)}>
               Câu trước
             </Button>
             <Button
               size="sm"
-              variant={marked[i] ? 'primary' : 'ghost'}
+              variant="ghost"
+              className={cx(marked[i] && 'bg-warning/15 text-warning hover:bg-warning/25 hover:text-warning')}
               icon={<Flag className="size-4" />}
               onClick={toggleMark}
+              aria-pressed={!!marked[i]}
               data-testid="istqb-mark"
             >
               {marked[i] ? 'Đã đánh dấu' : 'Đánh dấu xem lại'}
             </Button>
             <Button
               size="sm"
+              variant="primary"
               className="ml-auto"
-              disabled={i >= exam.questions.length - 1}
+              disabled={i >= total - 1}
               onClick={() => go(i + 1)}
               data-testid="istqb-next"
             >
               Câu sau <ArrowRight className="size-4" />
             </Button>
           </div>
-        </Card>
-        <Card className="h-fit">
-          <div className="mb-2 text-xs font-semibold text-muted">Danh sách câu</div>
+          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-faint">
+            <span>
+              <Kbd>A</Kbd>–<Kbd>{(q.options[q.options.length - 1]?.key ?? 'd').toUpperCase()}</Kbd> chọn
+            </span>
+            <span>
+              <Kbd>←</Kbd> <Kbd>→</Kbd> đổi câu
+            </span>
+            <span>
+              <Kbd>F</Kbd> đánh dấu
+            </span>
+            <span>Đáp án được lưu ngay khi chọn.</span>
+          </p>
+        </section>
+
+        <aside className="rounded-2xl border border-line bg-surface p-4 shadow-card lg:sticky lg:top-28">
+          <div className="mb-3 flex items-baseline justify-between">
+            <span className="text-sm font-semibold">Danh sách câu</span>
+            <span className="text-xs text-muted tabular-nums">còn {total - answered} câu</span>
+          </div>
           <div className="grid grid-cols-5 gap-1.5" data-testid="istqb-navigator">
             {exam.questions.map((x, j) => (
               <button
@@ -207,28 +304,89 @@ export default function IstqbExamPage() {
                 type="button"
                 onClick={() => go(j)}
                 className={cx(
-                  'relative h-8 rounded-md border text-xs font-semibold',
-                  j === i ? 'border-accent ring-2 ring-accent/40' : 'border-line',
-                  (given[j]?.length ?? 0) === x.select ? 'bg-accent/15 text-accent' : 'bg-surface',
+                  'relative h-9 rounded-md border text-xs font-semibold tabular-nums transition-colors',
+                  j === i ? 'border-accent ring-2 ring-accent/40' : 'border-line hover:border-line-strong',
+                  (given[j]?.length ?? 0) === x.select ? 'bg-accent/15 text-accent' : 'bg-surface text-muted',
                 )}
-                aria-label={`Câu ${j + 1}`}
+                aria-label={`Câu ${j + 1}${isDone(j) ? ', đã trả lời' : ', chưa trả lời'}${marked[j] ? ', đánh dấu xem lại' : ''}`}
+                aria-current={j === i ? 'step' : undefined}
               >
                 {j + 1}
-                {marked[j] && <Flag className="absolute -top-1 -right-1 size-3 text-warning" />}
+                {marked[j] && (
+                  <Flag className="absolute -top-1.5 -right-1.5 size-3.5 fill-warning text-warning" aria-hidden />
+                )}
               </button>
             ))}
           </div>
-        </Card>
+          <div className="mt-4 space-y-1.5 border-t border-line pt-3 text-xs text-muted">
+            <div className="flex items-center gap-2">
+              <span className="size-3 rounded-sm border border-accent/40 bg-accent/15" /> Đã trả lời
+              <span className="ml-auto tabular-nums">{answered}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="size-3 rounded-sm border border-line bg-surface" /> Chưa trả lời
+              <span className="ml-auto tabular-nums">{unanswered.length}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Flag className="size-3.5 fill-warning text-warning" /> Đánh dấu xem lại
+              <span className="ml-auto tabular-nums">{markedList.length}</span>
+            </div>
+          </div>
+          {nextOpen !== undefined && nextOpen !== i && (
+            <Button size="sm" variant="ghost" className="mt-3 w-full" onClick={() => go(nextOpen)}>
+              Tới câu chưa trả lời ({nextOpen + 1})
+            </Button>
+          )}
+        </aside>
       </div>
-      {err && <p className="text-sm text-danger">{err}</p>}
+      {err && <p className="mt-3 text-sm text-danger">{err}</p>}
 
       <ConfirmDialog
         open={confirm === 'submit'}
         title="Nộp bài thi?"
         body={
-          answered < exam.questions.length
-            ? `Còn ${exam.questions.length - answered} câu chưa trả lời, sẽ bị tính là sai. ${marked.filter(Boolean).length} câu đang đánh dấu xem lại.`
-            : 'Bạn đã trả lời hết các câu. Sau khi nộp, bài làm được lưu vĩnh viễn và không sửa được.'
+          <div className="space-y-3">
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-lg bg-surface-2 p-2">
+                <div className="font-display text-xl font-semibold text-text tabular-nums">{answered}</div>
+                <div className="text-xs">đã trả lời</div>
+              </div>
+              <div className={cx('rounded-lg p-2', unanswered.length ? 'bg-danger/10' : 'bg-surface-2')}>
+                <div
+                  className={cx(
+                    'font-display text-xl font-semibold tabular-nums',
+                    unanswered.length ? 'text-danger' : 'text-text',
+                  )}
+                >
+                  {unanswered.length}
+                </div>
+                <div className="text-xs">chưa trả lời</div>
+              </div>
+              <div className={cx('rounded-lg p-2', markedList.length ? 'bg-warning/10' : 'bg-surface-2')}>
+                <div
+                  className={cx(
+                    'font-display text-xl font-semibold tabular-nums',
+                    markedList.length ? 'text-warning' : 'text-text',
+                  )}
+                >
+                  {markedList.length}
+                </div>
+                <div className="text-xs">đánh dấu</div>
+              </div>
+            </div>
+            {unanswered.length > 0 ? (
+              <p>
+                Câu chưa trả lời ({nums(unanswered.map((j) => j + 1))}) sẽ bị tính là sai.
+                {markedList.length > 0 && ` Câu đang đánh dấu: ${nums(markedList.map((j) => j + 1))}.`}
+              </p>
+            ) : (
+              <p>
+                Bạn đã trả lời hết các câu.
+                {markedList.length > 0 && ` Còn ${markedList.length} câu đang đánh dấu xem lại.`}
+              </p>
+            )}
+            <p>Sau khi nộp, bài làm được lưu vĩnh viễn và không sửa được. Còn {fmt(left)}.</p>
+          </div>
         }
         confirmLabel="Nộp bài"
         onConfirm={() => {

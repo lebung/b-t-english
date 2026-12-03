@@ -2,6 +2,23 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.41.0] – 2026-12-03
+
+### Chế độ ISTQB được thiết kế lại
+
+Mọi màn hình luyện thi ISTQB dùng chung một bộ thành phần giao diện (thẻ phân mục, thanh tỉ lệ có vạch đạt 65%, vòng điểm, biểu đồ xu hướng, trạng thái học). Cách chấm điểm, phân tích, dữ liệu và luồng thi giữ nguyên.
+
+- **Trang chủ** thành trung tâm học tập: vòng điểm bài chuẩn gần nhất và mức thay đổi, độ phủ Learning Objective, biểu đồ xu hướng các bài gần đây, ba cách luyện tập dạng thẻ, tiến độ theo chương (chương yếu nhất lên đầu, bấm để vào bài học), mức sẵn sàng, hoạt động gần đây. Bỏ các nút trùng với thanh bên.
+- **Làm bài**: thanh trên cố định có đồng hồ, nút nộp và thanh tiến độ. Bảng câu hỏi có chú thích màu và nút tới câu chưa trả lời. Phím tắt: A–D hoặc 1–9 chọn đáp án, ←/→ chuyển câu, F đánh dấu. Hộp xác nhận nộp bài liệt kê số câu chưa trả lời và đang đánh dấu.
+- **Kết quả**: vòng điểm, khoảng cách tới ngưỡng đạt, thanh đúng/sai/bỏ trống, thời gian, điểm theo chương và cấp K, kiến thức cần cải thiện, xem lại từng câu kèm nút mở bài học của LO.
+- **Phân tích năng lực**: chỉ số tổng hợp, biểu đồ xu hướng, mức sẵn sàng có việc nên làm tiếp, LO nghiêm trọng, lỗi lặp lại, xu hướng theo LO, bảng nhiệt theo chương và chủ đề.
+- **Lịch sử bài thi**: mỗi bài hiện mức tăng/giảm so với bài trước cùng loại. Thanh so sánh cố định khi đã chọn bài. Phần so sánh nêu thay đổi nổi bật, lỗi đã khắc phục và lỗi vẫn lặp lại.
+- **Lộ trình học**: mỗi LO có trạng thái đã nắm, đang học, cần ôn, chưa bắt đầu. Có bộ lọc theo trạng thái và dòng thời gian theo chương.
+- **Bài học**: thẻ thông tin LO và mức nắm vững, khung ý chính, bẫy thường gặp đánh số, cặp dễ nhầm, nút bài trước/sau.
+- **Báo cáo đánh giá**: đánh giá tổng quan, điểm yếu, xu hướng tiến bộ, kế hoạch học dạng các bước, điểm mạnh, lỗi thường lặp lại, giới hạn của báo cáo.
+- **Ngân hàng câu hỏi**: kéo thả hoặc chọn **nhiều ảnh một lần**, hàng chờ hiện trạng thái từng ảnh khi AI Vision đọc, mở file .txt/.md, kết quả nhập có nút tới thẳng câu cần duyệt. Danh sách có ô tìm kiếm và lọc theo chương. File PDF/Word chưa đọc trực tiếp được: chụp ảnh trang hoặc dán nội dung.
+- **Gia sư** và **Thuật ngữ**: gợi ý câu hỏi dạng thẻ, ô hỏi luôn ở cuối màn hình, chỉ số thuật ngữ có biểu tượng.
+
 ## [1.40.0] – 2026-12-03
 
 ### "Giảm chuyển động" có tác dụng trên mọi màn hình
