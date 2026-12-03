@@ -44,7 +44,7 @@ function Parsons({ probe, onAnswer }: { probe: PlacementProbe; onAnswer: (ok: bo
             key={p.i}
             type="button"
             onClick={() => setPlaced((x) => x.filter((y) => y.i !== p.i))}
-            className="block w-full rounded-md border border-line bg-surface-2 px-3 py-1.5 text-left font-code text-sm whitespace-pre"
+            className="block w-full rounded-md border border-line bg-surface-2 px-3 py-1.5 text-left font-code text-sm [overflow-wrap:anywhere] whitespace-pre-wrap"
           >
             {p.l}
           </button>
@@ -60,7 +60,7 @@ function Parsons({ probe, onAnswer }: { probe: PlacementProbe; onAnswer: (ok: bo
             type="button"
             data-testid="placement-line"
             onClick={() => setPlaced((x) => [...x, p])}
-            className="block w-full rounded-md border border-line bg-surface px-3 py-1.5 text-left font-code text-sm whitespace-pre hover:border-accent"
+            className="block w-full rounded-md border border-line bg-surface px-3 py-1.5 text-left font-code text-sm [overflow-wrap:anywhere] whitespace-pre-wrap hover:border-accent"
           >
             {p.l.trim()}
           </button>

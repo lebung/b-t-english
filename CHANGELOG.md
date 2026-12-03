@@ -2,6 +2,13 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.27.0] – 2026-12-03
+
+### Lập trình: sửa lỗi tràn ngang ở bài xếp lớp
+
+- **Dòng code dài không còn tràn ra ngoài thẻ:** ở bài xếp lớp Java, các dòng code dài (ví dụ một chữ ký hàm hơn 100 ký tự) giờ xuống dòng gọn trong thẻ thay vì đẩy cả trang ra ngang. Thụt lề của code vẫn được giữ.
+- Lỗi này chỉ thỉnh thoảng gặp, tùy câu xếp lớp nào được chọn; bài kiểm tra tự động bấm ngẫu nhiên khắp app đã phát hiện nó.
+
 ## [1.26.0] – 2026-12-03
 
 ### ISTQB: gia sư, giải thích sâu có câu kiểm chứng, mức sẵn sàng đầy đủ, ngân hàng câu chặt hơn
