@@ -29,6 +29,11 @@
   - phản biện không hợp lệ hoặc khi đang thi;
   - hội thoại về câu nhập riêng không lên tài khoản.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.35.0.exe`    | 143 077 490 byte | `5f582f7f6e200fe2a919941eb99263b9e1a775ea413dd17228c66bcba7216184` |
+| `BT-English-Portable-1.35.0.exe` | 126 168 079 byte | `0055b3cc0fdc50ed655c1c1fde1a641a9a271a39ac846e5cbfb6dbc2d03501aa` |
+
 ## [1.34.0] – 2026-12-03
 
 ### Tiến độ ISTQB đồng bộ lên tài khoản
