@@ -98,7 +98,7 @@
 /* ---------- Mode design languages ----------
    Each learning mode (data-mode on <html>) has its own colour, logo mark and heading face; the B&T letters of the
    logo stay the same everywhere. English keeps the Windows blue and the learner's unlocked accent colours;
-   Programming is a terminal green with monospaced headings; ISTQB is an exam-paper indigo with serif headings and
+   Programming is a terminal green with monospaced headings; ISTQB is an exam-sheet indigo with technical (Bahnschrift) headings and
    an amber check mark. Body text stays in Segoe UI in every mode (Vietnamese and IPA coverage). */
 :root {
   --display-font: 'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
@@ -119,7 +119,7 @@
   --brand-mark: #8af0bd;
 }
 :root[data-mode='istqb'] {
-  --display-font: Cambria, Georgia, 'Segoe UI Variable Display', serif;
+  --display-font: Bahnschrift, 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
   --brand-bg: #4b3fb8;
   --brand-mark: #ffc857;
 }

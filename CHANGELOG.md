@@ -14,7 +14,7 @@
 - **Mỗi chế độ một phong cách.** Chữ "B&T" của logo giữ nguyên ở mọi chế độ.
   - **Tiếng Anh:** xanh Windows và nét cười dưới chữ B&T, dùng màu nhấn bạn đã mở khóa.
   - **Lập trình:** xanh lá kiểu terminal, dấu nhắc `>_` dưới chữ B&T, tiêu đề dùng phông chữ lập trình (Cascadia Code).
-  - **ISTQB:** chàm kiểu đề thi, dấu ✓ màu hổ phách dưới chữ B&T, tiêu đề dùng phông có chân (Cambria).
+  - **ISTQB:** chàm kiểu đề thi, dấu ✓ màu hổ phách dưới chữ B&T, tiêu đề dùng phông kỹ thuật không chân (Bahnschrift).
   - Nút, mục đang chọn ở thanh bên và các điểm nhấn trong trang đổi màu theo chế độ, ở cả giao diện sáng và tối.
 - **Cài đặt → Màu nhấn:** ghi rõ màu nhấn mở khóa được dùng ở chế độ Tiếng Anh, còn Lập trình và ISTQB có màu riêng.
 
