@@ -11,6 +11,11 @@
 - **Hành trình:** sau bài kiểm tra trình độ, bấm sang lộ trình giờ hiện ngay màn hình "Đang thiết kế lộ trình", không còn chớp qua "Chưa có lộ trình" trong tích tắc.
 - Bài kiểm tra tự động ổn định hơn: chờ đúng trạng thái lộ trình, và cho phép kiểm tra trùng câu hỏi ISTQB chạy lâu hơn khi máy bận.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.30.0.exe`    | 143 058 084 byte | `09b1d5dcd302ff4e60c9c6531bbe880f5176b9270f25eb7c656e5ba2762deef1` |
+| `BT-English-Portable-1.30.0.exe` | 126 145 273 byte | `71a724cf6aaa9611fa1b2417a3d4a879e6a6d96373c4811cfbf903dc65d5c71a` |
+
 ## [1.29.0] – 2026-12-03
 
 ### Chế độ học là module: thêm chế độ mới không phải sửa vỏ app
