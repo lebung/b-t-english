@@ -19,6 +19,11 @@ Mọi màn hình luyện thi ISTQB dùng chung một bộ thành phần giao di�
 - **Ngân hàng câu hỏi**: kéo thả hoặc chọn **nhiều ảnh một lần**, hàng chờ hiện trạng thái từng ảnh khi AI Vision đọc, mở file .txt/.md, kết quả nhập có nút tới thẳng câu cần duyệt. Danh sách có ô tìm kiếm và lọc theo chương. File PDF/Word chưa đọc trực tiếp được: chụp ảnh trang hoặc dán nội dung.
 - **Gia sư** và **Thuật ngữ**: gợi ý câu hỏi dạng thẻ, ô hỏi luôn ở cuối màn hình, chỉ số thuật ngữ có biểu tượng.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.41.0.exe`    | 143 087 836 byte | `e12e44a2062278988c80c460162956590a255b56a82632d93a25ddc23ff088a6` |
+| `BT-English-Portable-1.41.0.exe` | 126 181 446 byte | `da86ff4143ae545c5e35d6466c40c868daa2e6c38d257a0a3ccaedbc0ef80314` |
+
 ## [1.40.0] – 2026-12-03
 
 ### "Giảm chuyển động" có tác dụng trên mọi màn hình
