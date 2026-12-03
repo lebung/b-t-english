@@ -2,6 +2,15 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.36.0] – 2026-12-03
+
+### Đọc sách: chuyển chương bằng phím và thẻ tra từ chuẩn hơn
+
+- **Alt+← / Alt+→ không còn lỡ phím:** bấm chuyển chương liên tiếp ngay khi chương mới vừa hiện giờ luôn có tác dụng. Trước đây phím bấm quá nhanh sau khi sang chương có thể bị bỏ qua.
+
+- **Thẻ tra từ khi đọc sách/bài đọc:** thẻ hiện khi bấm vào một từ giờ là HTML hợp lệ bên trong đoạn văn (trước đây chèn khối `<div>` vào giữa `<p>`, React cảnh báo và bố cục có thể lệch khi trình duyệt tự sửa thẻ). Trình đọc màn hình nhận thẻ là hộp thoại mang tên từ đang tra.
+- **Kiểm thử tự động bớt chập chờn:** bài kiểm tra micro bị từ chối ở màn gia sư luôn bắt đầu cuộc trò chuyện mới trước khi bấm nút giọng nói; bài kiểm tra bước khóa AI ở màn chào chờ nút "Bỏ qua" hiện ra thay vì chỉ kiểm tra một lần.
+
 ## [1.35.0] – 2026-12-03
 
 ### ISTQB: nhập câu từ ảnh có đáp án và giải thích, hỏi thêm và phản biện từng câu

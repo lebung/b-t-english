@@ -49,6 +49,27 @@ export default function BookChapterPage() {
   const L = useL()
   const navigate = useNavigate()
   const view = useApi('reading:bookChapter', { id, idx }, [id, idx])
+  // Số chương của sách (giữ từ chương trước khi chương mới đang tải)
+  const total = view.data?.book.id === id ? view.data.book.chapters : null
+
+  // Alt+← / Alt+→ sang chương trước / sau. Đặt ở trang (không gắn lại mỗi chương) nên bấm ngay khi chương mới vừa hiện vẫn ăn
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable))
+        return
+      const prev = idx > 0 ? idx - 1 : null
+      const next = total !== null && idx + 1 < total ? idx + 1 : null
+      const to = e.key === 'ArrowLeft' ? prev : e.key === 'ArrowRight' ? next : null
+      if (to === null) return
+      e.preventDefault()
+      navigate(`/reading/book/${encodeURIComponent(id)}/${to}`)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [id, idx, total, navigate])
+
   if (view.error)
     return (
       <div data-testid="page-reading-chapter" className="mx-auto max-w-3xl space-y-4">
@@ -104,21 +125,6 @@ function Chapter({ view }: { view: BookChapterView }) {
     document.getElementById('main-scroll')?.scrollTo({ top: 0 })
     return () => stopSpeaking()
   }, [])
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
-      const t = e.target as HTMLElement | null
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable))
-        return
-      const to = e.key === 'ArrowLeft' ? view.prev : e.key === 'ArrowRight' ? view.next : null
-      if (to === null) return
-      e.preventDefault()
-      navigate(`/reading/book/${encodeURIComponent(view.book.id)}/${to}`)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [view.prev, view.next, view.book.id, navigate])
 
   // bấm giờ (chỉ chạy khi cửa sổ đang hiện)
   const [elapsed, setElapsed] = useState(0)

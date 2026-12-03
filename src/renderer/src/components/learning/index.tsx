@@ -220,46 +220,51 @@ export function WordPopover({
       : null)
 
   return (
-    <motion.div
+    // Thẻ nằm trong đoạn văn <p> nên chỉ dùng <span> (block/flex) cho HTML hợp lệ
+    <motion.span
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      className="w-80 rounded-2xl border border-line-strong bg-surface p-4 text-left shadow-card"
+      role="dialog"
+      aria-label={entry?.word ?? word}
+      className="block w-80 rounded-2xl border border-line-strong bg-surface p-4 text-left shadow-card"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <div className="font-display text-xl font-semibold">{entry?.word ?? word}</div>
+      <span className="flex items-start justify-between gap-2">
+        <span className="block">
+          <span className="block font-display text-xl font-semibold">{entry?.word ?? word}</span>
           {entry?.ipa && (
-            <div className="font-mono text-sm text-muted">
+            <span className="block font-mono text-sm text-muted">
               {entry.ipa} {entry.pos && <span className="italic">· {entry.pos}</span>}
-            </div>
+            </span>
           )}
-        </div>
-        <div className="flex">
+        </span>
+        <span className="flex">
           <SpeakButton text={entry?.word ?? word} accent={accent} />
           <IconButton label={L('Close', 'Đóng')} onClick={onClose}>
             <X className="size-4" />
           </IconButton>
-        </div>
-      </div>
+        </span>
+      </span>
       {result === undefined && !local ? (
-        <div className="py-4">
+        <span className="block py-4">
           <Spinner />
-        </div>
+        </span>
       ) : entry ? (
-        <div className="mt-3 space-y-2 text-sm">
-          {entry.meaningVi && <p className="font-medium">{entry.meaningVi}</p>}
-          {entry.meaningEn && <p className="text-muted">{entry.meaningEn}</p>}
-          {entry.example && <p className="border-l-2 border-accent/50 pl-2 text-muted italic">{entry.example}</p>}
+        <span className="block mt-3 space-y-2 text-sm">
+          {entry.meaningVi && <span className="block font-medium">{entry.meaningVi}</span>}
+          {entry.meaningEn && <span className="block text-muted">{entry.meaningEn}</span>}
+          {entry.example && (
+            <span className="block border-l-2 border-accent/50 pl-2 text-muted italic">{entry.example}</span>
+          )}
           {result?.source === 'ai' && <AiBadge estimated={false} />}
-        </div>
+        </span>
       ) : (
-        <p className="mt-3 text-sm text-muted">
+        <span className="block mt-3 text-sm text-muted">
           {L('Not in the offline dictionary.', 'Chưa có trong từ điển offline.')}
-        </p>
+        </span>
       )}
-      {error && <p className="mt-2 text-xs text-danger">{error}</p>}
-      <div className="mt-4 flex flex-wrap gap-2">
+      {error && <span className="block mt-2 text-xs text-danger">{error}</span>}
+      <span className="mt-4 flex flex-wrap gap-2">
         <SaveWordButton
           seed={{ ...(entry ?? { word }), context: context ?? entry?.context }}
           sourceModule={sourceModule}
@@ -270,8 +275,8 @@ export function WordPopover({
             {L('Explain with AI', 'Giải thích bằng AI')}
           </Button>
         )}
-      </div>
-    </motion.div>
+      </span>
+    </motion.span>
   )
 }
 

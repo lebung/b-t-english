@@ -778,8 +778,9 @@ test.describe('fresh profile', () => {
           }),
         name,
       )
-      const start = page.getByTestId('tutor-start')
-      if (await start.isVisible().catch(() => false)) await start.click()
+      // /tutor (không id) luôn là màn chào: chờ nút "bắt đầu" thay vì nhầm với khung chat cũ còn trên màn hình
+      await page.getByTestId('tutor-start').click()
+      await expect(page).toHaveURL(/#\/tutor\/\d+$/)
       await page.getByRole('button', { name: /Voice input|Nhập bằng giọng nói/ }).click()
       await page
         .getByRole('button', { name: /Speak your message|Nói tin nhắn|Start recording|Bắt đầu ghi âm/ })

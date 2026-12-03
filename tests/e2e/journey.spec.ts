@@ -34,8 +34,11 @@ test('onboarding creates a profile and starts the placement test', async () => {
   await page.getByTestId('onboarding-next').click()
   await page.getByTestId('minutes-30').click()
   await page.getByTestId('onboarding-next').click()
-  if (await page.getByTestId('onboarding-skip-ai').isVisible()) await page.getByTestId('onboarding-skip-ai').click()
-  else await page.getByTestId('onboarding-next').click()
+  // Bước khóa AI hiện dần sau khi bấm "Tiếp": chờ nó một chút thay vì kiểm tra đúng một lần
+  await page
+    .getByTestId('onboarding-skip-ai')
+    .click({ timeout: 5000 })
+    .catch(() => page.getByTestId('onboarding-next').click())
   await page.getByTestId('onboarding-take-test').click()
   await expect(page.getByTestId('assessment-start')).toBeVisible()
 })
