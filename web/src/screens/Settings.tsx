@@ -1,5 +1,6 @@
 import { LogOut, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
+import { DangerZone } from '../components/DangerZone'
 import { Button, Card, Input, Notice, Segmented, SectionTitle, Toggle } from '../components/ui'
 import { FONT_SCALES } from '../lib/prefs'
 import { applyReminder, notificationPlugin, type ReminderResult } from '../lib/reminder'
@@ -133,6 +134,10 @@ export function Settings() {
         </div>
         <p className="text-xs text-faint">{t('settings.privacy')}</p>
       </Card>
+
+      <div className="mt-4">
+        <DangerZone />
+      </div>
 
       {/* Trong app iOS thì đã cài rồi, không cần gợi ý thêm vào màn hình chính */}
       {window.location.protocol !== 'capacitor:' && (

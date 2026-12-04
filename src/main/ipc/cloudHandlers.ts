@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import type { CloudDeviceView } from '@shared/kernelContract'
 import type { Kernel } from '../kernel'
 import { SyncEngine } from '../kernel/cloud/sync'
+import { deleteAccount, resetModeProgress } from '../kernel/data/resetMode'
 import type { HostBridge } from './kernelHandlers'
 import { UserError, type IpcRouter } from './router'
 
@@ -53,6 +54,20 @@ export function registerCloudHandlers(r: IpcRouter, k: Kernel, host: HostBridge)
     k.sync.resetAfterCloudDelete()
     await k.cloud.signOut()
     return k.cloud.status()
+  })
+  // Xoá tài khoản và mọi dữ liệu (không sao lưu), rồi khởi động lại về màn hình làm quen
+  r.handle('cloud:deleteAccount', async () => {
+    await deleteAccount(k)
+    k.db.flush()
+    k.log.info('account deleted; relaunching')
+    setTimeout(() => host.relaunch(), 300)
+    return null
+  })
+  // Xoá quá trình học của một chế độ (máy chủ trước, lỗi mạng thì không xoá gì)
+  r.handle('data:resetMode', async ({ mode }) => {
+    const res = await resetModeProgress(k, mode)
+    k.db.flush()
+    return res
   })
   // Danh sách thiết bị đã đăng ký, đánh dấu máy hiện tại
   r.handle('cloud:devices', async () => {

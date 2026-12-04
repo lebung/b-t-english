@@ -94,6 +94,8 @@ PowerShell: viết trên một dòng, bỏ các dấu `\`.
 supabase functions deploy telegram-bot --no-verify-jwt
 supabase functions deploy scheduler --no-verify-jwt
 supabase functions deploy tutor
+supabase functions deploy ai
+supabase functions deploy account
 ```
 
 - `telegram-bot` và `scheduler` cần `--no-verify-jwt`, vì Telegram và pg_cron không có JWT Supabase. Hai function này được bảo vệ bằng secret riêng.

@@ -29,6 +29,7 @@ import {
 import { useFormat, useL } from '../../i18n'
 import { api, toApiError, useApi } from '../../lib/api'
 import { useApp } from '../../lib/store'
+import { DeleteAccountButton } from './ResetCards'
 
 const size = (b: number) =>
   b > 1_048_576 ? `${(b / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`
@@ -669,6 +670,7 @@ function DangerCard({ onChange }: { onChange: (s: CloudStatusView) => void }) {
       >
         {L('Delete all cloud data', 'Xóa toàn bộ dữ liệu cloud')}
       </Button>
+      <DeleteAccountButton />
       <ConfirmDialog
         open={confirm}
         title={L('Delete all cloud data?', 'Xóa toàn bộ dữ liệu cloud?')}

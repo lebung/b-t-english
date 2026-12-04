@@ -830,8 +830,8 @@ export class SyncEngine {
     if (spec.kind !== 'device') {
       const key = spec.kind === 'singleton' ? 'singleton' : r.row_key
       const pks = this.findPks(spec, key)
-      // Dòng đã khoá giữ nguyên, kể cả bản chờ đẩy của nó
-      if (pks.some((pk) => this.isFrozen(spec, pk))) return false
+      // Dòng đã khoá không bị sửa, kể cả bản chờ đẩy của nó; xoá (ví dụ xoá quá trình học) vẫn áp dụng
+      if (!r.deleted && pks.some((pk) => this.isFrozen(spec, pk))) return false
       if (this.localWins(spec, key, null, r.client_updated_at, accountWins)) return false
       if (r.deleted) {
         for (const pk of pks) this.db.run(`DELETE FROM ${spec.tbl} WHERE ${spec.pk} = ?`, [toParam(pk)])
@@ -849,7 +849,7 @@ export class SyncEngine {
     if (local !== null && spec.autoId) local = Number(local)
     if (local === null && !spec.autoId && typeof data[spec.pk] === 'string') local = data[spec.pk]
     const exists = local !== null && this.rowExists(spec, local)
-    if (exists && this.isFrozen(spec, local)) return false
+    if (exists && !r.deleted && this.isFrozen(spec, local)) return false
     if (exists && this.localWins(spec, null, local, r.client_updated_at, accountWins)) return false
     if (r.deleted) {
       if (!exists) return false

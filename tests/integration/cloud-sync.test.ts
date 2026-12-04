@@ -1122,3 +1122,84 @@ describe('sync – ISTQB progress', () => {
     expect(A.k.db.value("SELECT COUNT(*) FROM istqb_tutor_messages WHERE thread = 't-private'")).toBe(2)
   })
 })
+
+describe('reset learning progress per mode and delete account', () => {
+  // Một lần làm ISTQB như module ghi: dòng activity_log có module 'istqb'
+  const istqbActivity = (k: Kernel, title: string) =>
+    k.db.run(
+      `INSERT INTO activity_log(module, action, title, ref, skill, minutes, xp, date, created_at, score)
+       VALUES ('istqb', 'istqb_exam', ?, ?, NULL, 30, 0, '2026-12-01', '2026-12-01T08:00:00.000Z', 0.7)`,
+      [title, title],
+    )
+  const istqbRows = (k: Kernel) => Number(k.db.value("SELECT COUNT(*) FROM activity_log WHERE module = 'istqb'"))
+
+  it('clears only the chosen mode, on this PC, on the server and on the other PCs', async () => {
+    const server = new FakeCloud()
+    const A = await device(server)
+    save(A.k, 'keepme')
+    istqbActivity(A.k, 'mock 1')
+    await A.sync()
+    const B = await device(server)
+    await B.sync()
+    expect(istqbRows(B.k)).toBe(1)
+
+    const res = await B.call<{ cloud: boolean; localRows: number }>('data:resetMode', { mode: 'istqb' })
+    expect(res.cloud).toBe(true)
+    expect(istqbRows(B.k)).toBe(0)
+    expect(words(B.k).map((w) => w.word_key)).toEqual(['keepme'])
+    const uid = server.userId(EMAIL)
+    const live = server.userRows(uid).filter((r) => !r.deleted)
+    expect(live.some((r) => r.tbl === 'activity_log' && r.data.module === 'istqb')).toBe(false)
+    expect(live.some((r) => r.tbl === 'vocabulary')).toBe(true)
+
+    // Máy kia kéo về dấu xoá và tự xoá theo; tiếng Anh còn nguyên
+    await A.sync()
+    expect(istqbRows(A.k)).toBe(0)
+    expect(words(A.k).map((w) => w.word_key)).toEqual(['keepme'])
+
+    // Xoá tiếng Anh: từ vựng mất ở cả hai máy, không đẩy ngược lên
+    await A.call('data:resetMode', { mode: 'english' })
+    expect(words(A.k)).toEqual([])
+    await B.sync()
+    expect(words(B.k)).toEqual([])
+    await A.sync()
+    expect(server.userRows(uid).filter((r) => !r.deleted && r.tbl === 'vocabulary')).toHaveLength(0)
+  })
+
+  it('does not touch this PC when the server cannot be reached', async () => {
+    const server = new FakeCloud()
+    const A = await device(server)
+    istqbActivity(A.k, 'mock 1')
+    await A.sync()
+    server.down = true
+    await expect(A.call('data:resetMode', { mode: 'istqb' })).rejects.toBeTruthy()
+    expect(istqbRows(A.k)).toBe(1)
+  })
+
+  it('works offline-only when not signed in', async () => {
+    const server = new FakeCloud()
+    const A = await device(server)
+    istqbActivity(A.k, 'mock 1')
+    await A.call('cloud:signOut')
+    const res = await A.call<{ cloud: boolean }>('data:resetMode', { mode: 'istqb' })
+    expect(res.cloud).toBe(false)
+    expect(istqbRows(A.k)).toBe(0)
+  })
+
+  it('"delete account" calls the server, wipes this PC, signs out and relaunches', async () => {
+    const server = new FakeCloud()
+    const A = await device(server)
+    save(A.k, 'gone')
+    istqbActivity(A.k, 'mock 1')
+    await A.sync()
+    await A.call('cloud:deleteAccount')
+    expect(server.requests.some((r) => r.path === '/functions/v1/account')).toBe(true)
+    expect(words(A.k)).toEqual([])
+    expect(istqbRows(A.k)).toBe(0)
+    expect(A.k.cloud.isSignedIn()).toBe(false)
+    // Cấu hình máy chủ vẫn giữ để đăng nhập lại được
+    expect(A.k.cloud.config()).not.toBeNull()
+    await new Promise((r) => setTimeout(r, 400))
+    expect(A.relaunched.length).toBe(1)
+  })
+})

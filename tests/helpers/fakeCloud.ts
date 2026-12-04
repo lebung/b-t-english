@@ -235,6 +235,45 @@ export class FakeCloud {
           .map((r) => ({ ...r, client_updated_at: pgTime(r.client_updated_at) })),
       )
     }
+    // PATCH theo bộ lọc PostgREST mà "xoá quá trình học" dùng (tbl in, deleted is, module in / or)
+    if (p === '/rest/v1/sync_rows' && method === 'PATCH') {
+      const inList = (v: string | null, op = 'in') =>
+        new RegExp(`^${op}\\.\\((.*)\\)$`)
+          .exec(v ?? '')?.[1]
+          ?.split(',')
+          .map((x) => x.replace(/^"|"$/g, ''))
+      const tbls = inList(url.searchParams.get('tbl'))
+      const mods = inList(url.searchParams.get('data->>module'))
+      const or = /^\(data->>module\.is\.null,data->>module\.not\.in\.\((.*)\)\)$/
+        .exec(url.searchParams.get('or') ?? '')?.[1]
+        ?.split(',')
+        .map((x) => x.replace(/^"|"$/g, ''))
+      const onlyLive = url.searchParams.get('deleted') === 'is.false'
+      const patch = b as {
+        deleted?: boolean
+        data?: Record<string, unknown>
+        client_updated_at?: string
+        device_id?: string | null
+      }
+      for (const r of this.userRows(uid)) {
+        const m = typeof r.data.module === 'string' ? r.data.module : null
+        if (tbls && !tbls.includes(r.tbl)) continue
+        if (onlyLive && r.deleted) continue
+        if (mods && !(m !== null && mods.includes(m))) continue
+        if (or && !(m === null || !or.includes(m))) continue
+        Object.assign(r, {
+          deleted: patch.deleted ?? r.deleted,
+          data: patch.data ?? r.data,
+          client_updated_at: patch.client_updated_at
+            ? new Date(patch.client_updated_at).toISOString()
+            : r.client_updated_at,
+          device_id: 'device_id' in patch ? (patch.device_id ?? null) : r.device_id,
+          server_updated_at: this.nowIso(),
+          seq: ++this.seq,
+        })
+      }
+      return new Response(null, { status: 204 })
+    }
     if (p === '/rest/v1/devices' && method === 'POST') {
       const d = b as unknown as Device
       if (d.user_id !== uid) return json({ message: 'new row violates row-level security policy' }, 403)

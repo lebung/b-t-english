@@ -2,7 +2,7 @@
 
 Vỏ iOS bọc bản web PWA (`web/`) bằng [Capacitor](https://capacitorjs.com/) 8. App chạy cùng mã với bản web, đọc và ghi dữ liệu đồng bộ trên Supabase. Không cần tài khoản Apple Developer trả phí.
 
-Bấm tên chế độ trên thanh tiêu đề để đổi chế độ học. Từ bản 1.5.0 điện thoại có đủ các mảng học như máy tính:
+Bấm tên chế độ trên thanh tiêu đề để đổi chế độ học. Từ bản 1.5.0 điện thoại có đủ các mảng học như máy tính (bản 1.5.1 thêm Cài đặt → Vùng nguy hiểm: xoá quá trình học của chế độ đang dùng, xoá tài khoản):
 
 - **Tiếng Anh**: Hôm nay (kèm bước tiếp theo của lộ trình), tab **Học** gồm Lộ trình & khoá A1–C2 (bài xếp lớp, kế hoạch 12 tuần), Phiêu lưu (bản đồ, nhiệm vụ, thành tích, thống kê chi tiết), Từ vựng (kho từ, tra từ, gói CEFR, luyện tập), Ngữ pháp, Đọc (bài theo trình độ, nhập sách EPUB/TXT), Nghe (ý chính, chép chính tả, nói đuổi), Nói (luyện nói, lộ trình phát âm, nhập vai), Viết (AI chấm, tự sửa), VOA Let's Learn English (video), Truyện tương tác, IELTS (4 kỹ năng, thi thử đủ bài), Thói quen học (AI Coach) và Báo cáo AI; Ôn thẻ; Gia sư (cuộc trò chuyện đồng bộ với máy tính, nói bằng giọng); Thống kê.
 - **ISTQB**: Tổng quan, Phân tích năng lực, Báo cáo đánh giá, Gia sư ISTQB, Ngân hàng câu hỏi (duyệt, sửa đáp án, AI tạo câu, nhập từ chữ hoặc ảnh chụp), Luyện thi (đề chuẩn 40 câu, thích ứng, chẩn đoán theo LO đã chọn), Kết quả có AI giải thích sâu và câu kiểm chứng, Bài học theo LO, Thuật ngữ, Lịch sử có lọc và so sánh các bài.

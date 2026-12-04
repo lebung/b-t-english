@@ -6,6 +6,7 @@ import { Button, Card, ConfirmDialog, EmptyState, ErrorState, LoadingBlock } fro
 import { useFormat, useL } from '../../i18n'
 import { api, toApiError, useApi } from '../../lib/api'
 import { useApp } from '../../lib/store'
+import { ResetProgressCard } from './ResetCards'
 
 const size = (b: number) =>
   b > 1_048_576 ? `${(b / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`
@@ -202,6 +203,7 @@ export function DataSettings() {
           if (target) void run('delete', async () => setData(await api('data:deleteBackup', { file: target.file })))
         }}
       />
+      <ResetProgressCard />
     </div>
   )
 }

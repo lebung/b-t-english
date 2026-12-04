@@ -36,7 +36,7 @@ import type {
   VocabItem,
   VocabStats,
 } from './types'
-import { APP_MODES, MODULES, SKILLS, TUTOR_STYLES, USER_PROVIDERS } from './types'
+import { APP_MODES, MODULES, SKILLS, TUTOR_STYLES, USER_PROVIDERS, type AppMode } from './types'
 
 // Schema dùng lại: nhà cung cấp, id dương và chuỗi giới hạn độ dài
 const Provider = z.enum(USER_PROVIDERS)
@@ -408,6 +408,8 @@ export const kernelContract = {
   'cloud:signOut': channel<CloudStatusView>()(NoInput),
   // Xoá mọi dòng, thiết bị và bản sao lưu của tài khoản trên server rồi đăng xuất
   'cloud:deleteMyData': channel<CloudStatusView>()(NoInput),
+  // Xoá tài khoản: server xoá dữ liệu và tài khoản đăng nhập, máy này xoá sạch rồi khởi động lại
+  'cloud:deleteAccount': channel<null>()(NoInput),
   'cloud:devices': channel<CloudDeviceView[]>()(NoInput),
   'cloud:backups': channel<CloudBackupView[]>()(NoInput),
   'cloud:createBackup': channel<CloudBackupView>()(NoInput),
@@ -432,4 +434,8 @@ export const kernelContract = {
   'data:exportJson': channel<{ file: string } | null>()(NoInput),
   'data:exportVocabCsv': channel<{ file: string } | null>()(NoInput),
   'data:importVocab': channel<{ added: number; merged: number; skipped: number } | null>()(NoInput),
+  // Xoá quá trình học của một chế độ, trên máy và trên tài khoản online (không sao lưu)
+  'data:resetMode': channel<{ mode: AppMode; cloud: boolean; localRows: number }>()(
+    z.object({ mode: z.enum(APP_MODES) }),
+  ),
 }

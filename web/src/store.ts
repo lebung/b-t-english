@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import type { Rating } from '@core/srs'
 import type { Lang } from './i18n'
 import { accountPrefs, parseUi, prefsRows } from './lib/prefs'
+import { resetModeOnServer, runKeys, withoutMode } from './lib/reset'
 import { reviewFromCache, type StudyCard } from './lib/review'
 import { browserKV, clearAllCaches, loadCache, saveCache } from './lib/storage'
 import { CloudError, SupabaseClient } from './lib/supabase'
@@ -25,7 +26,7 @@ export type Theme = 'dark' | 'light' | 'system'
 export type Mode = 'english' | 'istqb' | 'code'
 export type Phase = 'boot' | 'setup' | 'signedOut' | 'ready'
 
-export const APP_VERSION = '1.5.0'
+export const APP_VERSION = '1.5.1'
 
 export const kv = browserKV()
 export const client = new SupabaseClient({
@@ -94,6 +95,10 @@ interface AppState {
   /** Ghi các dòng đã dựng sẵn (bài ISTQB, luyện Java): cập nhật cache, xếp hàng đợi, đẩy nếu online. */
   commit(rows: PushRow[]): void
   signOut(): Promise<void>
+  /** Xoá quá trình học của một chế độ: máy chủ trước (lỗi thì không xoá gì), rồi điện thoại. */
+  resetMode(mode: Mode): Promise<void>
+  /** Xoá tài khoản online và mọi dữ liệu trên điện thoại. */
+  deleteAccount(): Promise<void>
   setOnline(online: boolean): void
 }
 
@@ -263,6 +268,35 @@ export const useApp = create<AppState>((set, get) => ({
       kv.remove(`lq.istqb.run.${userId}`)
       kv.remove(`lq.cert.run.${userId}`)
     }
+    set({ phase: client.config() ? 'signedOut' : 'setup', userId: null, email: null, cache: null, queue: [] })
+  },
+
+  async resetMode(mode) {
+    const { userId } = get()
+    if (!userId) throw new CloudError('not_signed_in', 'Bạn chưa đăng nhập.')
+    if (!get().online) throw new CloudError('network', 'Cần có mạng để xoá cả trên tài khoản.')
+    // Chờ lượt đồng bộ đang chạy xong để nó không ghi lại dữ liệu cũ
+    if (syncRunning) await syncRunning.catch(() => undefined)
+    await resetModeOnServer(client, mode, new Date())
+    const cur = get().cache ?? emptyCache(userId)
+    const { cache, queue } = withoutMode(cur, get().queue, mode)
+    set({ cache, queue })
+    saveQueue(kv, userId, queue)
+    await saveCache(cache)
+    for (const k of runKeys(mode, userId)) kv.remove(k)
+  },
+
+  async deleteAccount() {
+    const { userId } = get()
+    if (!userId) throw new CloudError('not_signed_in', 'Bạn chưa đăng nhập.')
+    if (!get().online) throw new CloudError('network', 'Cần có mạng để xoá tài khoản.')
+    await client.invoke('account', { action: 'delete' })
+    // Tài khoản đã mất: xoá sạch mọi thứ trên máy, kể cả hàng đợi chưa gửi
+    saveQueue(kv, userId, [])
+    for (const k of [deviceKey(userId), ...(['english', 'istqb', 'code'] as const).flatMap((m) => runKeys(m, userId))])
+      kv.remove(k)
+    await client.signOut().catch(() => undefined)
+    await clearAllCaches()
     set({ phase: client.config() ? 'signedOut' : 'setup', userId: null, email: null, cache: null, queue: [] })
   },
 
