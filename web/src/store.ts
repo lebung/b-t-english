@@ -20,9 +20,11 @@ import {
 } from './lib/sync'
 
 export type Theme = 'dark' | 'light' | 'system'
+/** Chế độ học như desktop: tiếng Anh, ISTQB, lập trình (luyện thi Java). */
+export type Mode = 'english' | 'istqb' | 'code'
 export type Phase = 'boot' | 'setup' | 'signedOut' | 'ready'
 
-export const APP_VERSION = '1.0.0'
+export const APP_VERSION = '1.1.0'
 
 export const kv = browserKV()
 export const client = new SupabaseClient({
@@ -45,23 +47,33 @@ async function loadBundledConfig(): Promise<void> {
 
 const PREFS_KEY = 'lq.prefs'
 
-// Đọc ngôn ngữ và giao diện đã lưu, mặc định vi + tối
-function loadPrefs(): { lang: Lang; theme: Theme } {
+interface Prefs {
+  lang: Lang
+  theme: Theme
+  mode: Mode
+}
+
+// Đọc ngôn ngữ, giao diện và chế độ học đã lưu, mặc định vi + tối + tiếng Anh
+function loadPrefs(): Prefs {
   try {
-    const p = JSON.parse(kv.get(PREFS_KEY) ?? '{}') as { lang?: string; theme?: string }
+    const p = JSON.parse(kv.get(PREFS_KEY) ?? '{}') as { lang?: string; theme?: string; mode?: string }
     return {
       lang: p.lang === 'en' ? 'en' : 'vi',
       theme: p.theme === 'light' || p.theme === 'system' ? p.theme : 'dark',
+      mode: p.mode === 'istqb' || p.mode === 'code' ? p.mode : 'english',
     }
   } catch {
-    return { lang: 'vi', theme: 'dark' }
+    return { lang: 'vi', theme: 'dark', mode: 'english' }
   }
 }
+
+const savePrefs = (p: Prefs) => kv.set(PREFS_KEY, JSON.stringify(p))
 
 interface AppState {
   phase: Phase
   lang: Lang
   theme: Theme
+  mode: Mode
   userId: string | null
   email: string | null
   cache: SyncCache | null
@@ -71,12 +83,15 @@ interface AppState {
   error: string | null
   setLang(lang: Lang): void
   setTheme(theme: Theme): void
+  setMode(mode: Mode): void
   boot(): Promise<void>
   /** Xác định lại pha sau khi cấu hình server hoặc đăng nhập. */
   afterAuth(): Promise<void>
   sync(): Promise<void>
   push(): Promise<void>
   review(card: StudyCard, rating: Rating, durationMs: number): void
+  /** Ghi các dòng đã dựng sẵn (bài ISTQB, luyện Java): cập nhật cache, xếp hàng đợi, đẩy nếu online. */
+  commit(rows: PushRow[]): void
   signOut(): Promise<void>
   setOnline(online: boolean): void
 }
@@ -99,11 +114,15 @@ export const useApp = create<AppState>((set, get) => ({
 
   setLang(lang) {
     set({ lang })
-    kv.set(PREFS_KEY, JSON.stringify({ lang, theme: get().theme }))
+    savePrefs({ lang, theme: get().theme, mode: get().mode })
   },
   setTheme(theme) {
     set({ theme })
-    kv.set(PREFS_KEY, JSON.stringify({ lang: get().lang, theme }))
+    savePrefs({ lang: get().lang, theme, mode: get().mode })
+  },
+  setMode(mode) {
+    set({ mode })
+    savePrefs({ lang: get().lang, theme: get().theme, mode })
   },
 
   // Khởi động: xác định pha ban đầu
@@ -176,6 +195,12 @@ export const useApp = create<AppState>((set, get) => ({
     const { cache, userId } = get()
     if (!cache || !userId) return
     const { rows } = reviewFromCache(cache, card, rating, new Date(), durationMs, uuid)
+    get().commit(rows)
+  },
+
+  commit(rows) {
+    const { cache, userId } = get()
+    if (!cache || !userId || !rows.length) return
     const nextCache = applyRows(cache, rows)
     const queue = enqueue(get().queue, rows)
     set({ cache: nextCache, queue })
@@ -196,6 +221,8 @@ export const useApp = create<AppState>((set, get) => ({
       // Giữ lại hàng đợi chưa gửi: đăng nhập lại cùng tài khoản sẽ đẩy tiếp
       kv.remove(deviceKey(userId))
       kv.remove(`lq.tutor.${userId}`)
+      kv.remove(`lq.istqb.run.${userId}`)
+      kv.remove(`lq.cert.run.${userId}`)
     }
     set({ phase: client.config() ? 'signedOut' : 'setup', userId: null, email: null, cache: null, queue: [] })
   },

@@ -13,8 +13,17 @@ export const PULL_TABLES = [
   'lessons',
   'coach_reports',
   'user_profile',
+  // Mode ISTQB và Code (luyện thi Java) trên điện thoại
+  'lesson_attempts',
+  'istqb_attempts',
+  'istqb_questions',
+  'istqb_question_events',
+  'istqb_term_answers',
 ] as const
 export type PullTable = (typeof PULL_TABLES)[number]
+
+/** Các bảng bản đầu tiên kéo về: cache cũ không ghi danh sách bảng thì coi như đã có các bảng này. */
+export const LEGACY_PULL_TABLES = PULL_TABLES.slice(0, 8)
 
 export interface SyncRow {
   tbl: string
@@ -221,11 +230,13 @@ export interface SyncCache {
   cursor: number
   lastPullAt: string | null
   rows: Record<string, Record<string, SyncRow>>
+  /** Các bảng đã kéo đủ từ đầu; bảng mới thêm vào PULL_TABLES được kéo bù một lần. */
+  tables?: string[]
 }
 
 // Cache rỗng của một người dùng
 export function emptyCache(userId: string): SyncCache {
-  return { userId, cursor: 0, lastPullAt: null, rows: {} }
+  return { userId, cursor: 0, lastPullAt: null, rows: {}, tables: [...PULL_TABLES] }
 }
 
 // Áp dòng vào cache theo LWW như server; dòng xoá bị gỡ, chỉ dòng kéo về mới đẩy con trỏ
@@ -290,6 +301,23 @@ export async function pullChanges(
   const pageSize = opts.pageSize ?? 1000
   let current = cache
   let pulled = 0
+  // Bảng mới (app vừa cập nhật) chưa từng kéo: lấy lại từ đầu riêng các bảng đó, không đụng con trỏ chung
+  const known = cache.tables ?? (cache.cursor > 0 ? [...LEGACY_PULL_TABLES] : [...tables])
+  const fresh = tables.filter((t) => !known.includes(t))
+  if (fresh.length) {
+    // Trang nhỏ hơn: dòng bài thi ISTQB mang cả đề nên nặng
+    const size = Math.min(pageSize, 200)
+    let seq = 0
+    for (let page = 0; page < (opts.maxPages ?? 200); page++) {
+      const rows = parseSyncRows(await client.json<unknown>(pullPath(seq, fresh, size)))
+      const before = seq
+      for (const r of rows) seq = Math.max(seq, r.seq)
+      current = applyRows(current, rows)
+      pulled += rows.length
+      if (rows.length < size || seq === before) break
+    }
+  }
+  current = { ...current, tables: [...new Set([...known, ...tables])] }
   for (let page = 0; page < (opts.maxPages ?? 200); page++) {
     const rows = parseSyncRows(await client.json<unknown>(pullPath(current.cursor, tables, pageSize)))
     const before = current.cursor
@@ -342,6 +370,20 @@ export interface FlushResult {
   deviceRejected: boolean
 }
 
+/** Giới hạn kích thước JSON mỗi lô đẩy, như desktop (bài thi ISTQB mang cả đề nên có thể lớn). */
+export const PUSH_MAX_CHARS = 1_000_000
+
+// Lô kế tiếp: tối đa n dòng và không quá PUSH_MAX_CHARS ký tự (luôn ít nhất một dòng)
+export function nextBatch(rows: PushRow[], n: number, maxChars = PUSH_MAX_CHARS): PushRow[] {
+  let chars = 0
+  let i = 0
+  for (; i < Math.min(n, rows.length); i++) {
+    chars += JSON.stringify(rows[i]).length
+    if (i > 0 && chars > maxChars) break
+  }
+  return rows.slice(0, Math.max(1, i))
+}
+
 // Gửi hàng đợi theo lô qua sync_push; lỗi đầu tiên thì dừng và giữ phần chưa gửi
 export async function flushQueue(
   client: RestClient,
@@ -354,7 +396,7 @@ export async function flushQueue(
   let dev = device
   let deviceRejected = false
   while (remaining.length) {
-    const batch = remaining.slice(0, Math.min(1000, batchSize))
+    const batch = nextBatch(remaining, Math.min(1000, batchSize))
     try {
       await client.rpc<number>('sync_push', { rows: batch, device: dev })
     } catch (e) {

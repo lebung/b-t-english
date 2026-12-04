@@ -8,8 +8,19 @@
     "paths": {
       "@shared/*": ["src/shared/*"],
       "@core/*": ["src/core/*"],
+      "@modules/*": ["src/modules/*"],
       "@web/*": ["web/src/*"]
     }
   },
-  "include": ["src/**/*", "../src/core/**/*", "../src/shared/**/*", "../tests/unit/web-*.test.ts"]
+  "include": [
+    "src/**/*",
+    "../src/core/**/*",
+    "../src/shared/**/*",
+    "../src/modules/istqb/shared/**/*",
+    "../src/modules/istqb/main/content.ts",
+    "../src/modules/istqb/content/*.json",
+    "../src/modules/code/shared/cert.ts",
+    "../src/modules/code/content/java-cert.json",
+    "../tests/unit/web-*.test.ts"
+  ]
 }

@@ -1,6 +1,14 @@
 # B&T English cho iOS (Capacitor)
 
-Vỏ iOS bọc bản web PWA (`web/`) bằng [Capacitor](https://capacitorjs.com/) 8. App chạy cùng mã với bản web: ôn thẻ, thống kê, gia sư, đọc và ghi dữ liệu đồng bộ trên Supabase. Không cần tài khoản Apple Developer trả phí.
+Vỏ iOS bọc bản web PWA (`web/`) bằng [Capacitor](https://capacitorjs.com/) 8. App chạy cùng mã với bản web, đọc và ghi dữ liệu đồng bộ trên Supabase. Không cần tài khoản Apple Developer trả phí.
+
+Bấm tên chế độ trên thanh tiêu đề để đổi chế độ học, như trên máy tính:
+
+- **Tiếng Anh**: Hôm nay, Ôn thẻ, Thống kê, Báo cáo AI, Gia sư.
+- **ISTQB**: Tổng quan (mức sẵn sàng, điểm đề chuẩn, tiến độ theo chương và cấp K, LO cần ôn), Luyện thi (đề chuẩn 40 câu, luyện thích ứng, chẩn đoán, luyện riêng một LO), Bài học theo LO, Thuật ngữ (tra cứu và luyện), Lịch sử kèm xem lại từng câu.
+- **Lập trình**: luyện thi Java SE 21 (1Z0-830) gồm 11 bài học, luyện theo mảng, thi thử 50 câu, lịch sử.
+
+Bài làm trên điện thoại được ghi đúng định dạng của bản máy tính (`istqb_attempts`, `lesson_attempts`, `istqb_term_answers`, `activity_log`), nên hai bên thấy chung tiến độ. Đề mẫu chính thức ISTQB, câu nhập từ ảnh và bài tập viết code chạy Java chỉ có trên máy tính.
 
 ## Lấy file cài
 

@@ -172,7 +172,7 @@ export function Tutor() {
           rows={1}
           maxLength={2000}
           placeholder={t('tutor.placeholder')}
-          className="max-h-32 min-h-11 flex-1 resize-none rounded-md border border-line border-b-line-strong bg-surface-2 px-3 py-2.5 text-[15px] outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
+          className="max-h-32 min-h-11 flex-1 resize-none rounded-md border border-line border-b-line-strong bg-surface-2 px-3 py-2.5 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
         />
         <Button
           type="submit"

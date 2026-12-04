@@ -9,9 +9,11 @@ import {
   ensureDevice,
   flushQueue,
   loadQueue,
+  nextBatch,
   parseSyncRows,
   pullChanges,
   pullPath,
+  PULL_TABLES,
   rawRow,
   ReviewScheduleSchema,
   saveQueue,
@@ -210,6 +212,7 @@ describe('web sync – cache', () => {
       },
     }
     const start = { ...emptyCache('u'), cursor: 10 }
+    expect(start.tables).toEqual([...PULL_TABLES])
     const { cache, pulled } = await pullChanges(client, start, {
       pageSize: 2,
       now: () => new Date('2026-11-05T00:00:00Z'),
@@ -222,8 +225,44 @@ describe('web sync – cache', () => {
     expect(paths[1]).toContain('seq=gt.12')
     expect(paths[0]).toContain('order=seq.asc')
     expect(paths[0]).toContain(
-      'tbl=in.(vocabulary,review_schedules,review_logs,activity_log,xp_events,lessons,coach_reports,user_profile)',
+      'tbl=in.(vocabulary,review_schedules,review_logs,activity_log,xp_events,lessons,coach_reports,user_profile,lesson_attempts,istqb_attempts,istqb_questions,istqb_question_events,istqb_term_answers)',
     )
+  })
+
+  it('backfills tables added after the cache was created, without moving the shared cursor', async () => {
+    const pages: SyncRow[][] = [
+      // Kéo bù riêng các bảng mới, từ seq 0
+      [row('istqb_attempts', 'a1', { id: 'a1' }, 3), row('lesson_attempts', 'd:1', { module: 'code-cert' }, 7)],
+      // Lượt kéo thường từ con trỏ cũ
+      [row('vocabulary', 'x', { word: 'x', word_key: 'x' }, 21)],
+    ]
+    const paths: string[] = []
+    const client: RestClient = {
+      json: async <T>(path: string) => {
+        paths.push(path)
+        return (pages.shift() ?? []) as T
+      },
+      rpc: async () => {
+        throw new Error('unused')
+      },
+    }
+    // Cache của bản cũ: không có danh sách bảng
+    const { tables: _t, ...legacy } = { ...emptyCache('u'), cursor: 20 }
+    const { cache, pulled } = await pullChanges(client, legacy, { pageSize: 50 })
+    expect(paths[0]).toContain('seq=gt.0')
+    expect(paths[0]).toContain(
+      'tbl=in.(lesson_attempts,istqb_attempts,istqb_questions,istqb_question_events,istqb_term_answers)',
+    )
+    expect(paths[1]).toContain('seq=gt.20')
+    expect(pulled).toBe(3)
+    expect(cache.cursor).toBe(21)
+    expect(rawRow(cache, 'istqb_attempts', 'a1')).toEqual({ id: 'a1' })
+    expect(cache.tables).toEqual([...PULL_TABLES])
+    // Lần sau không kéo bù nữa
+    paths.length = 0
+    await pullChanges(client, cache, { pageSize: 50 })
+    expect(paths).toHaveLength(1)
+    expect(paths[0]).toContain('seq=gt.21')
   })
 
   it('builds the pull path with a sane cursor', () => {
@@ -321,5 +360,15 @@ describe('web sync – offline queue', () => {
       rpc: async () => null as never,
     }
     expect(await ensureDevice(failing, memoryKV(), 'u2', { name: 'x', appVersion: '1' })).toBeNull()
+  })
+})
+
+describe('web sync – push batches', () => {
+  it('caps a batch by row count and JSON size, always sending at least one row', () => {
+    const big = (k: string) => push('istqb_attempts', k, '2026-11-05T10:00:00Z', { data: 'x'.repeat(400) })
+    const rows = [big('a'), big('b'), big('c'), big('d')]
+    expect(nextBatch(rows, 2)).toHaveLength(2)
+    expect(nextBatch(rows, 10, 1200).map((r) => r.row_key)).toEqual(['a', 'b'])
+    expect(nextBatch(rows, 10, 10)).toHaveLength(1)
   })
 })

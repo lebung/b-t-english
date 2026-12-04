@@ -65,6 +65,8 @@
   --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', sans-serif;
   --font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', sans-serif;
   --font-mono: var(--font-sans);
+  /* Mã nguồn (câu hỏi Java, ví dụ trong bài học) */
+  --font-code: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, Menlo, monospace;
   --shadow-card: var(--shadow);
   --radius-md: 4px;
   --radius-lg: 4px;

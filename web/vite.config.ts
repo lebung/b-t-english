@@ -15,6 +15,8 @@ export default defineConfig({
     alias: {
       '@core': resolve(repo, 'src/core'),
       '@shared': resolve(repo, 'src/shared'),
+      // Nội dung và logic thuần của mode ISTQB, Code (dùng chung với desktop)
+      '@modules': resolve(repo, 'src/modules'),
       '@web': resolve(__dirname, 'src'),
     },
   },

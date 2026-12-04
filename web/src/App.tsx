@@ -1,19 +1,33 @@
 import {
   AlertTriangle,
   BarChart3,
+  BookA,
+  BookOpen,
   Bot,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ClipboardCheck,
   CloudOff,
+  Code2,
+  GraduationCap,
+  History,
   Home,
+  Languages,
   Layers,
+  LayoutDashboard,
   Loader2,
   RefreshCw,
   Settings as SettingsIcon,
   Sparkles,
+  Target,
+  Timer,
 } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
-import { HashRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { cx } from './components/ui'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { HashRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { cx, Sheet } from './components/ui'
 import { useT, type MsgKey } from './i18n'
+import type { PushRow } from './lib/sync'
 import { Login } from './screens/Login'
 import { Reports } from './screens/Reports'
 import { Review } from './screens/Review'
@@ -22,14 +36,83 @@ import { Setup } from './screens/Setup'
 import { Stats } from './screens/Stats'
 import { Today } from './screens/Today'
 import { Tutor } from './screens/Tutor'
-import { client, useApp } from './store'
+import { client, useApp, type Mode } from './store'
 
-const TABS: { to: string; key: MsgKey; icon: ReactNode }[] = [
-  { to: '/', key: 'tab.today', icon: <Home className="size-5" /> },
-  { to: '/review', key: 'tab.review', icon: <Layers className="size-5" /> },
-  { to: '/stats', key: 'tab.stats', icon: <BarChart3 className="size-5" /> },
-  { to: '/reports', key: 'tab.reports', icon: <Sparkles className="size-5" /> },
-  { to: '/tutor', key: 'tab.tutor', icon: <Bot className="size-5" /> },
+// Màn ISTQB và Code tải khi cần (đề, bài học khá nặng)
+const IstqbHome = lazy(() => import('./screens/istqb/Home'))
+const IstqbPractice = lazy(() => import('./screens/istqb/Practice'))
+const IstqbExam = lazy(() => import('./screens/istqb/Exam'))
+const IstqbResult = lazy(() => import('./screens/istqb/Result'))
+const IstqbLearn = lazy(() => import('./screens/istqb/Learn'))
+const IstqbLesson = lazy(() => import('./screens/istqb/Lesson'))
+const IstqbGlossary = lazy(() => import('./screens/istqb/Glossary'))
+const IstqbHistory = lazy(() => import('./screens/istqb/History'))
+const CodeHome = lazy(() => import('./screens/code/Home'))
+const CodeLearn = lazy(() => import('./screens/code/Learn'))
+const CodeLesson = lazy(() => import('./screens/code/Lesson'))
+const CodePractice = lazy(() => import('./screens/code/Practice'))
+const CodeMock = lazy(() => import('./screens/code/Mock'))
+const CodeResult = lazy(() => import('./screens/code/Result'))
+const CodeHistory = lazy(() => import('./screens/code/History'))
+
+interface Tab {
+  to: string
+  key: MsgKey
+  icon: ReactNode
+  /** Các đường dẫn con cũng làm tab này sáng lên. */
+  also?: string[]
+}
+
+const icon = (C: typeof Home) => <C className="size-[22px]" />
+
+// Thanh tab dưới của từng chế độ học (tiếng Anh giữ nguyên 5 tab cũ)
+const TABS: Record<Mode, Tab[]> = {
+  english: [
+    { to: '/', key: 'tab.today', icon: icon(Home) },
+    { to: '/review', key: 'tab.review', icon: icon(Layers) },
+    { to: '/stats', key: 'tab.stats', icon: icon(BarChart3) },
+    { to: '/reports', key: 'tab.reports', icon: icon(Sparkles) },
+    { to: '/tutor', key: 'tab.tutor', icon: icon(Bot) },
+  ],
+  istqb: [
+    { to: '/istqb', key: 'tab.overview', icon: icon(LayoutDashboard) },
+    { to: '/istqb/practice', key: 'tab.practice', icon: icon(Target), also: ['/istqb/exam'] },
+    { to: '/istqb/learn', key: 'tab.learn', icon: icon(BookOpen) },
+    { to: '/istqb/glossary', key: 'tab.glossary', icon: icon(BookA) },
+    { to: '/istqb/history', key: 'tab.history', icon: icon(History), also: ['/istqb/result'] },
+  ],
+  code: [
+    { to: '/code', key: 'tab.overview', icon: icon(LayoutDashboard) },
+    { to: '/code/learn', key: 'tab.learn', icon: icon(BookOpen) },
+    { to: '/code/practice', key: 'tab.drill', icon: icon(Target) },
+    { to: '/code/mock', key: 'tab.mock', icon: icon(Timer) },
+    { to: '/code/history', key: 'tab.history', icon: icon(History), also: ['/code/result'] },
+  ],
+}
+
+const MODE_HOME: Record<Mode, string> = { english: '/', istqb: '/istqb', code: '/code' }
+const MODE_ICON: Record<Mode, typeof Home> = { english: Languages, istqb: ClipboardCheck, code: Code2 }
+const MODES: Mode[] = ['english', 'istqb', 'code']
+
+// Chế độ suy ra từ đường dẫn; trang dùng chung (Cài đặt) giữ chế độ đang chọn
+const modeOfPath = (path: string): Mode | null =>
+  path.startsWith('/istqb') ? 'istqb' : path.startsWith('/code') ? 'code' : path === '/settings' ? null : 'english'
+
+// Tab sáng khi đúng trang hoặc trang con của nó (tab trang chủ chỉ khớp đúng đường dẫn)
+const tabActive = (tab: Tab, path: string) => {
+  if (path === tab.to) return true
+  const home = tab.to === '/' || tab.to === '/istqb' || tab.to === '/code'
+  return [...(home ? [] : [tab.to]), ...(tab.also ?? [])].some((p) => path === p || path.startsWith(`${p}/`))
+}
+
+// Trang chi tiết: tiêu đề riêng và nút quay lại; trang làm bài ẩn thanh tab để tập trung
+const DETAIL: { prefix: string; key: MsgKey; back: string; focus?: boolean }[] = [
+  { prefix: '/istqb/exam', key: 'title.exam', back: '/istqb/practice', focus: true },
+  { prefix: '/istqb/result/', key: 'title.result', back: '/istqb/history' },
+  { prefix: '/istqb/learn/', key: 'title.lesson', back: '/istqb/learn' },
+  { prefix: '/code/learn/', key: 'title.lesson', back: '/code/learn' },
+  { prefix: '/code/mock/run', key: 'tab.mock', back: '/code/mock', focus: true },
+  { prefix: '/code/result/', key: 'title.result', back: '/code/history' },
 ]
 
 // Áp giao diện sáng/tối và ngôn ngữ lên tài liệu
@@ -84,27 +167,38 @@ function useBackgroundSync() {
   }, [phase])
 }
 
+// Số việc chờ gửi: một lượt ôn, một bài thi, một câu luyện, không phải số dòng
+function pendingActions(queue: PushRow[]): number {
+  const n = queue.filter(
+    (r) =>
+      r.tbl === 'review_logs' ||
+      r.tbl === 'istqb_attempts' ||
+      r.tbl === 'istqb_term_answers' ||
+      (r.tbl === 'lesson_attempts' && r.data.module !== 'istqb'),
+  ).length
+  return n || queue.length
+}
+
 // Nhãn trạng thái đồng bộ ở thanh trên; bấm để sync ngay
 function SyncBadge() {
   const t = useT()
   const syncing = useApp((s) => s.syncing)
   const online = useApp((s) => s.online)
-  // Đếm lượt ôn thay vì dòng (một lượt = 4 dòng)
-  const pending = useApp((s) => s.queue.filter((r) => r.tbl === 'review_logs').length || s.queue.length)
+  const pending = useApp((s) => pendingActions(s.queue))
   const error = useApp((s) => s.error)
   const sync = useApp((s) => s.sync)
   if (!online)
     return (
-      <span className="inline-flex items-center gap-1 rounded-md bg-warning/15 px-2 py-1 text-xs text-warning">
+      <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-warning/15 px-2 py-1 text-xs text-warning">
         <CloudOff className="size-3.5" /> {t('sync.offline')}
-        {pending > 0 && ` · ${t('sync.pending', { n: pending })}`}
+        {pending > 0 && ` · ${pending}`}
       </span>
     )
   return (
     <button
       onClick={() => void sync()}
       aria-label={t('settings.syncNow')}
-      className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted active:bg-surface-2"
+      className="inline-flex h-11 shrink-0 items-center gap-1 rounded-md px-2 text-xs text-muted active:bg-surface-2"
     >
       {syncing ? (
         <Loader2 className="size-3.5 animate-spin" />
@@ -113,64 +207,191 @@ function SyncBadge() {
       ) : (
         <RefreshCw className="size-3.5" />
       )}
-      {syncing
-        ? t('sync.syncing')
-        : pending > 0
-          ? t('sync.pending', { n: pending })
-          : error
-            ? t('sync.error')
-            : t('sync.ok')}
+      <span className="max-[359px]:hidden">
+        {syncing
+          ? t('sync.syncing')
+          : pending > 0
+            ? t('sync.pending', { n: pending })
+            : error
+              ? t('sync.error')
+              : t('sync.ok')}
+      </span>
     </button>
   )
 }
 
-// Khung app: thanh tiêu đề, nội dung và thanh tab dưới
+// Bảng chọn chế độ học
+function ModeSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const t = useT()
+  const navigate = useNavigate()
+  const mode = useApp((s) => s.mode)
+  const setMode = useApp((s) => s.setMode)
+  return (
+    <Sheet open={open} onClose={onClose} title={t('mode.switch')}>
+      <div className="space-y-2">
+        {MODES.map((m) => {
+          const Icon = MODE_ICON[m]
+          const active = m === mode
+          return (
+            <button
+              key={m}
+              onClick={() => {
+                setMode(m)
+                onClose()
+                navigate(MODE_HOME[m])
+              }}
+              className={cx(
+                'flex w-full items-center gap-3 rounded-xl border p-3 text-left active:bg-surface-2',
+                active ? 'border-accent bg-accent/10' : 'border-line bg-surface',
+              )}
+              data-testid={`mode-${m}`}
+            >
+              <span
+                className={cx(
+                  'inline-flex size-10 shrink-0 items-center justify-center rounded-lg',
+                  active ? 'bg-accent text-accent-ink' : 'bg-surface-3 text-muted',
+                )}
+              >
+                <Icon className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{t(`mode.${m}`)}</span>
+                <span className="block text-xs text-muted">{t(`mode.${m}.desc`)}</span>
+              </span>
+              {active && <Check className="size-5 shrink-0 text-accent" />}
+            </button>
+          )
+        })}
+      </div>
+      <p className="mt-3 flex items-start gap-2 px-1 text-xs text-faint">
+        <GraduationCap className="mt-px size-4 shrink-0" /> {t('mode.desktopOnly')}
+      </p>
+    </Sheet>
+  )
+}
+
+// Khung app: thanh tiêu đề (chế độ + trang), nội dung và thanh tab dưới
 function Shell({ children }: { children: ReactNode }) {
   const t = useT()
   const navigate = useNavigate()
   const location = useLocation()
-  const title =
-    TABS.find((x) => x.to === location.pathname)?.key ??
-    (location.pathname === '/settings' ? 'tab.settings' : 'appName')
+  const path = location.pathname
+  const mode = useApp((s) => s.mode)
+  const setMode = useApp((s) => s.setMode)
+  const [picker, setPicker] = useState(false)
+  const mainRef = useRef<HTMLElement>(null)
+
+  // Mở app ở trang chủ của chế độ đã chọn; đi tới trang của chế độ khác thì đổi chế độ
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      if (path === '/' && mode !== 'english') {
+        navigate(MODE_HOME[mode], { replace: true })
+        return
+      }
+    }
+    const m = modeOfPath(path)
+    if (m && m !== mode) setMode(m)
+  }, [path, mode, navigate, setMode])
+
+  // Trang mới bắt đầu từ đầu
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 })
+  }, [path])
+
+  const detail = DETAIL.find((d) => path.startsWith(d.prefix))
+  const tabs = TABS[mode]
+  const title: MsgKey =
+    detail?.key ?? tabs.find((x) => tabActive(x, path))?.key ?? (path === '/settings' ? 'tab.settings' : 'appName')
+  const ModeIcon = MODE_ICON[mode]
+  const back = () => (window.history.length > 1 ? navigate(-1) : navigate(detail?.back ?? MODE_HOME[mode]))
   return (
     <div className="mx-auto flex h-full max-w-xl flex-col bg-bg">
       <header className="pt-safe sticky top-0 z-10 border-b border-line bg-layer">
-        <div className="flex h-12 items-center gap-2 px-4">
-          <h1 className="flex-1 truncate text-base font-semibold">{t(title)}</h1>
-          <SyncBadge />
+        <div className="flex h-14 items-center gap-0.5 pl-1 pr-1">
+          {detail || path === '/settings' ? (
+            <button
+              onClick={back}
+              aria-label={t('common.back')}
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted active:bg-surface-2"
+            >
+              <ChevronLeft className="size-6" />
+            </button>
+          ) : (
+            <span className="w-2 shrink-0" />
+          )}
           <button
-            onClick={() => navigate('/settings')}
+            onClick={() => setPicker(true)}
+            className="flex min-w-0 flex-1 flex-col items-start rounded-md px-1.5 py-1 text-left active:bg-surface-2"
+            aria-label={`${t('mode.switch')}: ${t(`mode.${mode}`)}`}
+            data-testid="mode-switch"
+          >
+            <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-accent">
+              <ModeIcon className="size-3.5" />
+              {t(`mode.${mode}`)}
+              <ChevronDown className="size-3.5" />
+            </span>
+            <h1 className="w-full truncate text-[17px] font-semibold leading-6">{t(title)}</h1>
+          </button>
+          <SyncBadge />
+          <Link
+            to="/settings"
             aria-label={t('tab.settings')}
             className={cx(
-              'inline-flex size-9 items-center justify-center rounded-md active:bg-surface-2',
-              location.pathname === '/settings' ? 'text-accent' : 'text-muted',
+              'inline-flex size-11 shrink-0 items-center justify-center rounded-md active:bg-surface-2',
+              path === '/settings' ? 'text-accent' : 'text-muted',
             )}
           >
             <SettingsIcon className="size-5" />
-          </button>
+          </Link>
         </div>
       </header>
-      <main className="flex-1 overflow-y-auto px-4 pb-6 pt-3">{children}</main>
-      <nav className="pb-safe border-t border-line bg-layer" aria-label="Main">
-        <div className="grid grid-cols-5">
-          {TABS.map((tab) => (
-            <NavLink
-              key={tab.to}
-              to={tab.to}
-              end
-              className={({ isActive }) =>
-                cx(
-                  'flex h-14 flex-col items-center justify-center gap-0.5 text-[11px]',
-                  isActive ? 'font-semibold text-accent' : 'text-muted',
-                )
-              }
-            >
-              {tab.icon}
-              <span className="max-w-full truncate px-1">{t(tab.key)}</span>
-            </NavLink>
-          ))}
-        </div>
-      </nav>
+      <main
+        ref={mainRef}
+        className={cx('flex-1 overflow-y-auto overscroll-contain px-4 pt-3', detail?.focus ? 'pb-0' : 'pb-8')}
+      >
+        <Suspense
+          fallback={
+            <div className="flex justify-center py-16">
+              <Loader2 className="size-6 animate-spin text-muted" />
+            </div>
+          }
+        >
+          {children}
+        </Suspense>
+      </main>
+      {!detail?.focus && (
+        <nav className="pb-safe border-t border-line bg-layer" aria-label="Main">
+          <div className="grid grid-cols-5">
+            {tabs.map((tab) => {
+              const active = tabActive(tab, path)
+              return (
+                <Link
+                  key={tab.to}
+                  to={tab.to}
+                  aria-current={active ? 'page' : undefined}
+                  className={cx(
+                    'flex h-[58px] flex-col items-center justify-center gap-0.5 text-[11px]',
+                    active ? 'font-semibold text-accent' : 'text-muted',
+                  )}
+                >
+                  <span
+                    className={cx(
+                      'inline-flex h-7 w-14 items-center justify-center rounded-full transition-colors',
+                      active && 'bg-accent/15',
+                    )}
+                  >
+                    {tab.icon}
+                  </span>
+                  <span className="max-w-full truncate px-1">{t(tab.key)}</span>
+                </Link>
+              )
+            })}
+          </div>
+        </nav>
+      )}
+      <ModeSheet open={picker} onClose={() => setPicker(false)} />
     </div>
   )
 }
@@ -195,6 +416,22 @@ function Gate() {
         <Route path="/reports" element={<Reports />} />
         <Route path="/tutor" element={<Tutor />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/istqb" element={<IstqbHome />} />
+        <Route path="/istqb/practice" element={<IstqbPractice />} />
+        <Route path="/istqb/exam" element={<IstqbExam />} />
+        <Route path="/istqb/result/:id" element={<IstqbResult />} />
+        <Route path="/istqb/learn" element={<IstqbLearn />} />
+        <Route path="/istqb/learn/:lo" element={<IstqbLesson />} />
+        <Route path="/istqb/glossary" element={<IstqbGlossary />} />
+        <Route path="/istqb/history" element={<IstqbHistory />} />
+        <Route path="/code" element={<CodeHome />} />
+        <Route path="/code/learn" element={<CodeLearn />} />
+        <Route path="/code/learn/:area" element={<CodeLesson />} />
+        <Route path="/code/practice" element={<CodePractice />} />
+        <Route path="/code/mock" element={<CodeMock />} />
+        <Route path="/code/mock/run" element={<CodeMock />} />
+        <Route path="/code/result/:key" element={<CodeResult />} />
+        <Route path="/code/history" element={<CodeHistory />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Shell>

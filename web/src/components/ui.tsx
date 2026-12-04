@@ -1,6 +1,7 @@
 // Thành phần UI nhỏ kiểu Fluent cho PWA
-import { Loader2 } from 'lucide-react'
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
+import { ChevronRight, Loader2, X } from 'lucide-react'
+import { useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 
 // Ghép class, bỏ giá trị falsy
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
@@ -70,7 +71,7 @@ export function Input({ label, className, ...rest }: InputHTMLAttributes<HTMLInp
       {label && <span className="mb-1.5 block text-[13px] text-muted">{label}</span>}
       <input
         className={cx(
-          'h-11 w-full rounded-md border border-line border-b-line-strong bg-surface-2 px-3 text-[15px] text-text outline-none placeholder:text-faint focus:border-b-accent focus:border-b-2',
+          'h-11 w-full rounded-md border border-line border-b-line-strong bg-surface-2 px-3 text-base text-text outline-none placeholder:text-faint focus:border-b-accent focus:border-b-2',
           className,
         )}
         {...rest}
@@ -80,17 +81,32 @@ export function Input({ label, className, ...rest }: InputHTMLAttributes<HTMLInp
 }
 
 // Thanh tiến độ, value từ 0 đến 1
-export function ProgressBar({ value, className }: { value: number; className?: string }) {
+export function ProgressBar({
+  value,
+  className,
+  tone = 'accent',
+  mark,
+}: {
+  value: number
+  className?: string
+  tone?: 'accent' | 'success' | 'warning' | 'danger'
+  /** Vạch mốc (0..1), ví dụ ngưỡng đạt. */
+  mark?: number
+}) {
   const pct = Math.round(Math.min(1, Math.max(0, value)) * 100)
+  const fill = { accent: 'bg-accent', success: 'bg-success', warning: 'bg-warning', danger: 'bg-danger' }[tone]
   return (
     <div
-      className={cx('h-1.5 w-full overflow-hidden rounded-full bg-surface-3', className)}
+      className={cx('relative h-1.5 w-full overflow-hidden rounded-full bg-surface-3', className)}
       role="progressbar"
       aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <div className="h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${pct}%` }} />
+      <div className={cx('h-full rounded-full transition-[width] duration-300', fill)} style={{ width: `${pct}%` }} />
+      {mark !== undefined && (
+        <div className="absolute inset-y-0 w-0.5 bg-text/70" style={{ left: `${Math.round(mark * 100)}%` }} />
+      )}
     </div>
   )
 }
@@ -114,7 +130,7 @@ export function Segmented<T extends string>({
           aria-selected={o.value === value}
           onClick={() => onChange(o.value)}
           className={cx(
-            'h-9 flex-1 rounded-[3px] text-sm transition-colors',
+            'h-9 min-w-0 flex-1 truncate rounded-[3px] px-1 text-sm transition-colors',
             o.value === value ? 'bg-surface font-semibold text-text shadow-card ring-1 ring-line-strong' : 'text-muted',
           )}
         >
@@ -214,6 +230,148 @@ export function BarChart({
             {i % showEvery === 0 || i === n - 1 ? d.label : ''}
           </span>
         ))}
+      </div>
+    </div>
+  )
+}
+
+// Nhãn nhỏ theo sắc thái
+export function Chip({
+  tone = 'neutral',
+  children,
+  className,
+}: {
+  tone?: 'neutral' | 'accent' | 'success' | 'warning' | 'danger'
+  children: ReactNode
+  className?: string
+}) {
+  const tones = {
+    neutral: 'bg-surface-3 text-muted',
+    accent: 'bg-accent/15 text-accent',
+    success: 'bg-success/15 text-success',
+    warning: 'bg-warning/15 text-warning',
+    danger: 'bg-danger/15 text-danger',
+  }
+  return (
+    <span
+      className={cx(
+        'inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-4',
+        tones[tone],
+        className,
+      )}
+    >
+      {children}
+    </span>
+  )
+}
+
+// Ô số liệu: giá trị lớn, nhãn nhỏ
+export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
+  return (
+    <div className="min-w-0 rounded-xl bg-surface-2 px-3 py-2.5">
+      <div className="truncate text-[11px] text-muted">{label}</div>
+      <div className="mt-0.5 truncate font-display text-xl font-semibold">{value}</div>
+      {hint && <div className="truncate text-[11px] text-faint">{hint}</div>}
+    </div>
+  )
+}
+
+// Công tắc bật/tắt có nhãn, vùng chạm cao 44px
+export function Toggle({
+  checked,
+  onChange,
+  label,
+  hint,
+}: {
+  checked: boolean
+  onChange: (v: boolean) => void
+  label: string
+  hint?: string
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="flex min-h-11 w-full items-center gap-3 text-left"
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm">{label}</span>
+        {hint && <span className="block text-xs text-faint">{hint}</span>}
+      </span>
+      <span
+        className={cx(
+          'relative h-6 w-10 shrink-0 rounded-full border transition-colors',
+          checked ? 'border-accent bg-accent' : 'border-line-strong bg-surface-3',
+        )}
+      >
+        <span
+          className={cx(
+            'absolute top-0.5 size-4 rounded-full transition-[left]',
+            checked ? 'left-[1.125rem] bg-accent-ink' : 'left-0.5 bg-muted',
+          )}
+        />
+      </span>
+    </button>
+  )
+}
+
+// Dòng danh sách bấm được (link), có mũi tên phải
+export function RowLink({
+  to,
+  children,
+  right,
+  className,
+}: {
+  to: string
+  children: ReactNode
+  right?: ReactNode
+  className?: string
+}) {
+  return (
+    <Link to={to} className={cx('flex min-h-12 items-center gap-3 px-4 py-2.5 active:bg-surface-2', className)}>
+      <div className="min-w-0 flex-1">{children}</div>
+      {right}
+      <ChevronRight className="size-4 shrink-0 text-faint" />
+    </Link>
+  )
+}
+
+// Bảng trượt từ dưới lên (chọn chế độ, xác nhận nộp bài, lưới câu hỏi)
+export function Sheet({
+  open,
+  onClose,
+  title,
+  children,
+}: {
+  open: boolean
+  onClose: () => void
+  title: string
+  children: ReactNode
+}) {
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+  if (!open) return null
+  return (
+    <div className="fixed inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label={title}>
+      <button aria-label="Đóng" className="absolute inset-0 bg-black/50" onClick={onClose} />
+      <div className="pb-safe relative mx-auto max-h-[85%] w-full max-w-xl overflow-y-auto rounded-t-2xl border-t border-line bg-layer shadow-card">
+        <div className="sticky top-0 z-10 flex items-center gap-2 bg-layer px-4 pb-2 pt-3">
+          <h2 className="flex-1 text-base font-semibold">{title}</h2>
+          <button
+            onClick={onClose}
+            aria-label="Đóng"
+            className="inline-flex size-9 items-center justify-center rounded-md text-muted active:bg-surface-2"
+          >
+            <X className="size-5" />
+          </button>
+        </div>
+        <div className="px-4 pb-4">{children}</div>
       </div>
     </div>
   )

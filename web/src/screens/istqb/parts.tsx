@@ -1,0 +1,332 @@
+// Phần dùng chung của các màn ISTQB: dữ liệu từ cache, bài đang làm, nhãn mức nắm vững, xem lại câu hỏi
+import { CheckCircle2, CircleDashed, Flag, XCircle } from 'lucide-react'
+import { useMemo, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { CHAPTER_TITLE, LESSONS, SYLLABUS } from '@modules/istqb/main/content'
+import { isCorrect, isSkipped, masteryByLo, MASTERY_BANDS, type MasteryBand } from '@modules/istqb/shared/analysis'
+import { MISCONCEPTION_VI } from '@modules/istqb/shared/report'
+import type { AttemptItem } from '@modules/istqb/shared/types'
+import { Markdown } from '../../components/Markdown'
+import { Chip, cx } from '../../components/ui'
+import { attemptsFromCache, questionsFromCache, submittedOf, type LocalAttempt } from '../../lib/istqb'
+import { kv, useApp } from '../../store'
+
+export { CHAPTER_TITLE, LESSONS, SYLLABUS }
+
+// Bài thi, câu hỏi và mức nắm vững tính từ cache đồng bộ
+export function useIstqb() {
+  const cache = useApp((s) => s.cache)
+  return useMemo(() => {
+    const attempts = attemptsFromCache(cache)
+    const done = submittedOf(attempts)
+    return {
+      attempts,
+      done,
+      questions: questionsFromCache(cache),
+      mastery: masteryByLo(done, SYLLABUS.los),
+    }
+  }, [cache])
+}
+
+// Bài đang làm trên điện thoại (chưa nộp): lưu trong máy, không đồng bộ
+const runKey = (userId: string) => `lq.istqb.run.${userId}`
+
+export function loadRun(userId: string | null): LocalAttempt | null {
+  if (!userId) return null
+  try {
+    const a = JSON.parse(kv.get(runKey(userId)) ?? 'null') as LocalAttempt | null
+    return a && a.status === 'in_progress' && Array.isArray(a.items) ? a : null
+  } catch {
+    return null
+  }
+}
+
+export function saveRun(userId: string, a: LocalAttempt) {
+  kv.set(runKey(userId), JSON.stringify(a))
+}
+
+export function clearRun(userId: string) {
+  kv.remove(runKey(userId))
+}
+
+// Tuỳ chọn luyện (thêm giờ, xem đáp án ngay) nhớ theo máy
+const PREF_KEY = 'lq.istqb.prefs'
+export interface IstqbPrefs {
+  nonNative: boolean
+  instant: boolean
+  size: number
+}
+export function loadPrefs(): IstqbPrefs {
+  try {
+    const p = JSON.parse(kv.get(PREF_KEY) ?? '{}') as Partial<IstqbPrefs>
+    return {
+      nonNative: !!p.nonNative,
+      instant: p.instant !== false,
+      size: [10, 20, 30, 40].includes(Number(p.size)) ? Number(p.size) : 20,
+    }
+  } catch {
+    return { nonNative: false, instant: true, size: 20 }
+  }
+}
+export const savePrefs = (p: IstqbPrefs) => kv.set(PREF_KEY, JSON.stringify(p))
+
+const BAND_TONE: Record<MasteryBand, 'danger' | 'warning' | 'accent' | 'success'> = {
+  critical: 'danger',
+  weak: 'danger',
+  basic: 'warning',
+  good: 'accent',
+  strong: 'success',
+  potential: 'success',
+}
+const BAND_SHORT: Record<MasteryBand, string> = {
+  critical: 'Lỗ hổng',
+  weak: 'Yếu',
+  basic: 'Cơ bản',
+  good: 'Khá',
+  strong: 'Vững',
+  potential: 'Rất vững',
+}
+export const bandLabel = (b: MasteryBand) => MASTERY_BANDS.find((x) => x.band === b)?.vi ?? b
+export const bandTone = (b: MasteryBand) => BAND_TONE[b]
+
+export function BandChip({ band }: { band: MasteryBand }) {
+  return (
+    <Chip tone={BAND_TONE[band]} className="font-medium">
+      {BAND_SHORT[band]}
+    </Chip>
+  )
+}
+
+// Tông màu theo phần trăm so với ngưỡng đạt 65%
+export const pctTone = (pct: number) =>
+  pct >= 75 ? 'success' : pct >= 65 ? 'accent' : pct >= 50 ? 'warning' : 'danger'
+
+export const fmtDate = (iso: string | null, lang: string) =>
+  iso ? new Date(iso).toLocaleString(lang === 'en' ? 'en-GB' : 'vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : ''
+
+export const minutesText = (sec: number) => `${Math.max(1, Math.round(sec / 60))} phút`
+
+// Phương án câu hỏi: chạm để chọn; khi đã chấm thì tô đúng/sai
+export function OptionButton({
+  k,
+  text,
+  selected,
+  multi,
+  state,
+  onClick,
+  disabled,
+}: {
+  k: string
+  text: string
+  selected: boolean
+  multi: boolean
+  /** Sau khi chấm: đúng, chọn sai, hoặc không liên quan. */
+  state?: 'correct' | 'wrong' | 'missed' | null
+  onClick?: () => void
+  disabled?: boolean
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={selected}
+      className={cx(
+        'flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left text-[15px] leading-snug transition-colors',
+        state === 'correct'
+          ? 'border-success/60 bg-success/10'
+          : state === 'wrong'
+            ? 'border-danger/60 bg-danger/10'
+            : state === 'missed'
+              ? 'border-success/60 border-dashed'
+              : selected
+                ? 'border-accent bg-accent/10'
+                : 'border-line bg-surface active:bg-surface-2',
+        disabled && !state && 'opacity-90',
+      )}
+    >
+      <span
+        className={cx(
+          'mt-px inline-flex size-6 shrink-0 items-center justify-center border text-xs font-semibold uppercase',
+          multi ? 'rounded-md' : 'rounded-full',
+          selected ? 'border-accent bg-accent text-accent-ink' : 'border-line-strong text-muted',
+        )}
+      >
+        {k}
+      </span>
+      <span className="min-w-0 flex-1 whitespace-pre-wrap">{text}</span>
+      {state === 'correct' && <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />}
+      {state === 'wrong' && <XCircle className="mt-0.5 size-5 shrink-0 text-danger" />}
+    </button>
+  )
+}
+
+// Trạng thái một phương án sau khi chấm
+export function optionState(it: Pick<AttemptItem, 'given' | 'correct'>, key: string) {
+  const picked = it.given.includes(key)
+  const right = it.correct.includes(key)
+  return right && picked ? 'correct' : picked ? 'wrong' : right ? 'missed' : null
+}
+
+// Giải thích tiếng Việt của câu: khái niệm, vì sao đúng, từng phương án, ví dụ
+export function Explanation({ it }: { it: AttemptItem }) {
+  const ex = it.explanation
+  if (!ex)
+    return (
+      <p className="text-sm text-muted">
+        Câu này chưa có giải thích. Đáp án đúng: {it.correct.join(', ').toUpperCase()}.
+      </p>
+    )
+  return (
+    <div className="space-y-2.5 text-sm leading-relaxed">
+      {ex.conceptVi && (
+        <p>
+          <span className="font-semibold">Khái niệm: </span>
+          {ex.conceptVi}
+        </p>
+      )}
+      {ex.explanationVi && <p>{ex.explanationVi}</p>}
+      {Object.keys(ex.optionsVi ?? {}).length > 0 && (
+        <ul className="space-y-1.5">
+          {it.options.map((o) =>
+            ex.optionsVi[o.key] ? (
+              <li key={o.key} className="flex gap-2">
+                <span
+                  className={cx(
+                    'mt-px inline-flex size-5 shrink-0 items-center justify-center rounded text-[11px] font-semibold uppercase',
+                    it.correct.includes(o.key) ? 'bg-success/20 text-success' : 'bg-surface-3 text-muted',
+                  )}
+                >
+                  {o.key}
+                </span>
+                <span className="min-w-0 text-muted">{ex.optionsVi[o.key]}</span>
+              </li>
+            ) : null,
+          )}
+        </ul>
+      )}
+      {ex.exampleVi && (
+        <p className="rounded-lg bg-surface-2 px-3 py-2 text-muted">
+          <span className="font-semibold text-text">Ví dụ: </span>
+          {ex.exampleVi}
+        </p>
+      )}
+    </div>
+  )
+}
+
+// Dòng thông tin câu: LO, cấp K, chương
+export function ItemMeta({ it, extra }: { it: Pick<AttemptItem, 'lo' | 'k' | 'chapter'>; extra?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <Chip tone="accent">{it.lo}</Chip>
+      <Chip>K{it.k}</Chip>
+      <Chip>Chương {it.chapter}</Chip>
+      {extra}
+    </div>
+  )
+}
+
+// Thẻ xem lại một câu đã nộp
+export function ReviewCard({ it, index }: { it: AttemptItem & { hidden?: boolean }; index: number }) {
+  const ok = isCorrect(it)
+  const skipped = isSkipped(it)
+  const tag = ok ? null : (it.given.map((g) => it.misconceptions[g]).find(Boolean) ?? null)
+  return (
+    <details className="group rounded-2xl border border-line bg-surface shadow-card" open={false}>
+      <summary className="flex cursor-pointer list-none items-start gap-3 p-3.5 [&::-webkit-details-marker]:hidden">
+        {ok ? (
+          <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />
+        ) : skipped ? (
+          <CircleDashed className="mt-0.5 size-5 shrink-0 text-warning" />
+        ) : (
+          <XCircle className="mt-0.5 size-5 shrink-0 text-danger" />
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="mb-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+            <span className="font-semibold text-text">Câu {index + 1}</span>
+            <span>· {it.lo}</span>
+            <span>· K{it.k}</span>
+            {it.marked && <Flag className="size-3.5 text-warning" />}
+          </div>
+          <p className="line-clamp-2 text-sm group-open:hidden">{it.stem.replace(/[|#*`]+/g, ' ')}</p>
+        </div>
+      </summary>
+      <div className="space-y-3 border-t border-line px-3.5 pb-3.5 pt-3">
+        {it.hidden ? (
+          <p className="text-sm text-muted">Nội dung câu này chỉ lưu trên máy đã nhập nó (đề mẫu chính thức).</p>
+        ) : (
+          <>
+            <Markdown text={it.stem} className="space-y-3 text-[15px] leading-relaxed" />
+            <div className="space-y-2">
+              {it.options.map((o) => (
+                <OptionButton
+                  key={o.key}
+                  k={o.key}
+                  text={o.text}
+                  selected={it.given.includes(o.key)}
+                  multi={it.select > 1}
+                  state={optionState(it, o.key)}
+                  disabled
+                />
+              ))}
+            </div>
+            {skipped && <p className="text-sm text-warning">Bạn bỏ trống câu này.</p>}
+            {tag && <Chip tone="danger">{MISCONCEPTION_VI[tag]}</Chip>}
+            <Explanation it={it} />
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-faint">
+              <span>
+                {it.syllabusRef ? `Syllabus ${it.syllabusRef} · ` : ''}
+                {it.timeSec > 0 ? `${it.timeSec} giây` : ''}
+                {it.changes > 0 ? ` · đổi đáp án ${it.changes} lần` : ''}
+              </span>
+              {LESSONS[it.lo] && (
+                <Link to={`/istqb/learn/${it.lo}`} className="font-semibold text-accent">
+                  Học lại {it.lo}
+                </Link>
+              )}
+            </div>
+            {it.originLabel && <p className="text-[11px] text-faint">{it.originLabel}</p>}
+          </>
+        )}
+      </div>
+    </details>
+  )
+}
+
+// Thanh phần trăm theo nhóm (chương, cấp K) với vạch ngưỡng đạt
+export function GroupBar({
+  label,
+  sub,
+  pct,
+  answered,
+}: {
+  label: ReactNode
+  sub?: string
+  pct: number
+  answered: number
+}) {
+  return (
+    <div className="py-2">
+      <div className="mb-1 flex items-baseline gap-2 text-sm">
+        <span className="min-w-0 flex-1 truncate">{label}</span>
+        <span className="shrink-0 font-mono text-muted">
+          {answered ? `${pct}%` : '–'}
+          {sub && <span className="ml-1 text-xs text-faint">{sub}</span>}
+        </span>
+      </div>
+      <div className="relative h-2 overflow-hidden rounded-full bg-surface-3">
+        {answered > 0 && (
+          <div
+            className={cx(
+              'h-full rounded-full',
+              { success: 'bg-success', accent: 'bg-accent', warning: 'bg-warning', danger: 'bg-danger' }[pctTone(pct)],
+            )}
+            style={{ width: `${pct}%` }}
+          />
+        )}
+        <div className="absolute inset-y-0 left-[65%] w-0.5 bg-text/60" />
+      </div>
+    </div>
+  )
+}
