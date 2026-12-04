@@ -14,6 +14,25 @@ export const FONT_SCALES = [
   { value: 1.3, label: 'Rất lớn' },
 ] as const
 
+/** Ngôn ngữ, giao diện, chế độ học: đi theo tài khoản như máy tính */
+export interface UiPrefs {
+  lang: 'vi' | 'en'
+  theme: 'dark' | 'light' | 'system'
+  mode: 'english' | 'istqb' | 'code'
+}
+
+// Đọc ui hợp lệ (từ account_prefs hoặc cấu hình máy tính), sai thì null
+export function parseUi(raw: unknown): UiPrefs | null {
+  if (!raw || typeof raw !== 'object') return null
+  const u = raw as Record<string, unknown>
+  const lang = u.lang ?? u.uiLanguage
+  const mode = u.mode ?? u.appMode
+  if (lang !== 'vi' && lang !== 'en') return null
+  if (u.theme !== 'dark' && u.theme !== 'light' && u.theme !== 'system') return null
+  if (mode !== 'english' && mode !== 'istqb' && mode !== 'code') return null
+  return { lang, theme: u.theme, mode }
+}
+
 export interface AccountPrefs {
   istqbLang: QuestionLang
   nonNative: boolean
@@ -27,6 +46,8 @@ export interface AccountPrefs {
   reminderTime: string | null
   /** Cỡ chữ toàn app */
   fontScale: number
+  /** null = tài khoản chưa lưu, dùng cài đặt trên máy */
+  ui: UiPrefs | null
   updatedAt: string | null
 }
 
@@ -39,6 +60,7 @@ export const DEFAULT_PREFS: AccountPrefs = {
   setup: { istqb: false, code: false },
   reminderTime: null,
   fontScale: 1,
+  ui: null,
   updatedAt: null,
 }
 
@@ -65,6 +87,7 @@ export function parsePrefs(raw: unknown): AccountPrefs {
     reminderTime:
       typeof p.reminderTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(p.reminderTime) ? p.reminderTime : null,
     fontScale: FONT_SCALES.some((f) => f.value === p.fontScale) ? Number(p.fontScale) : 1,
+    ui: parseUi(p.ui),
     updatedAt: typeof p.updatedAt === 'string' ? p.updatedAt : null,
   }
 }

@@ -39,6 +39,10 @@ jobs:
             mobile/package-lock.json
 
       - name: Build web
+        # Máy chủ Supabase gắn sẵn: người dùng chỉ cần đăng nhập
+        env:
+          VITE_CLOUD_URL: ${{ secrets.LQ_CLOUD_URL }}
+          VITE_CLOUD_ANON_KEY: ${{ secrets.LQ_CLOUD_ANON_KEY }}
         run: |
           npm ci --no-audit --no-fund --ignore-scripts
           npm run web:build

@@ -120,3 +120,21 @@ describe('desktop exam countdown', () => {
     expect(daysLeft('bad', now)).toBeNull()
   })
 })
+
+describe('language, theme and mode follow the account', () => {
+  it('reads phone prefs and the desktop account config, rejects junk', async () => {
+    const { parseUi, parsePrefs, prefsRows, accountPrefs, DEFAULT_PREFS } = await import('../../web/src/lib/prefs')
+    const { applyRows, emptyCache } = await import('../../web/src/lib/sync')
+    expect(parseUi({ uiLanguage: 'en', theme: 'light', appMode: 'istqb' })).toEqual({
+      lang: 'en',
+      theme: 'light',
+      mode: 'istqb',
+    })
+    expect(parseUi({ lang: 'fr', theme: 'light', mode: 'english' })).toBeNull()
+    expect(parseUi(null)).toBeNull()
+    expect(parsePrefs({}).ui).toBeNull()
+    const ui = { lang: 'vi', theme: 'system', mode: 'code' } as const
+    const cache = applyRows(emptyCache('u'), prefsRows(DEFAULT_PREFS, { ui }, new Date()))
+    expect(accountPrefs(cache).ui).toEqual(ui)
+  })
+})

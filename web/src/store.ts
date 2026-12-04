@@ -2,6 +2,7 @@
 import { create } from 'zustand'
 import type { Rating } from '@core/srs'
 import type { Lang } from './i18n'
+import { accountPrefs, parseUi, prefsRows } from './lib/prefs'
 import { reviewFromCache, type StudyCard } from './lib/review'
 import { browserKV, clearAllCaches, loadCache, saveCache } from './lib/storage'
 import { CloudError, SupabaseClient } from './lib/supabase'
@@ -24,7 +25,7 @@ export type Theme = 'dark' | 'light' | 'system'
 export type Mode = 'english' | 'istqb' | 'code'
 export type Phase = 'boot' | 'setup' | 'signedOut' | 'ready'
 
-export const APP_VERSION = '1.3.0'
+export const APP_VERSION = '1.4.0'
 
 export const kv = browserKV()
 export const client = new SupabaseClient({
@@ -98,6 +99,40 @@ interface AppState {
 
 let syncRunning: Promise<void> | null = null
 
+type Get = () => AppState
+type SetFn = (p: Partial<AppState>) => void
+
+// Lưu ngôn ngữ/giao diện/chế độ vào hồ sơ tài khoản (khi đã đăng nhập)
+function saveUiToAccount(get: Get) {
+  const { cache, userId, lang, theme, mode } = get()
+  if (!cache || !userId) return
+  const cur = accountPrefs(cache)
+  if (cur.ui && cur.ui.lang === lang && cur.ui.theme === theme && cur.ui.mode === mode) return
+  get().commit(prefsRows(cur, { ui: { lang, theme, mode } }, new Date()))
+}
+
+// Sau đồng bộ: dùng cài đặt của tài khoản; tài khoản chưa có thì lấy từ cấu hình máy tính, không có nữa thì lưu cài đặt máy này
+async function adoptAccountUi(get: Get, set: SetFn) {
+  let ui = accountPrefs(get().cache).ui
+  if (!ui) {
+    try {
+      const rows = await client.json<{ settings: unknown }[]>(
+        '/rest/v1/sync_rows?select=settings:data->settings&tbl=eq.account_config&row_key=eq.singleton&limit=1',
+      )
+      ui = parseUi(rows?.[0]?.settings)
+    } catch {
+      ui = null
+    }
+    if (!ui) return saveUiToAccount(get)
+  }
+  const { lang, theme, mode } = get()
+  if (ui.lang !== lang || ui.theme !== theme || ui.mode !== mode) {
+    set({ lang: ui.lang, theme: ui.theme, mode: ui.mode })
+    savePrefs(ui)
+  }
+  if (!accountPrefs(get().cache).ui) saveUiToAccount(get)
+}
+
 const uuid = () => crypto.randomUUID()
 
 // Store chính của app
@@ -115,14 +150,17 @@ export const useApp = create<AppState>((set, get) => ({
   setLang(lang) {
     set({ lang })
     savePrefs({ lang, theme: get().theme, mode: get().mode })
+    saveUiToAccount(get)
   },
   setTheme(theme) {
     set({ theme })
     savePrefs({ lang: get().lang, theme, mode: get().mode })
+    saveUiToAccount(get)
   },
   setMode(mode) {
     set({ mode })
     savePrefs({ lang: get().lang, theme: get().theme, mode })
+    saveUiToAccount(get)
   },
 
   // Khởi động: xác định pha ban đầu
@@ -157,6 +195,7 @@ export const useApp = create<AppState>((set, get) => ({
         const merged = applyRows(cache, get().queue)
         set({ cache: merged })
         await saveCache(merged)
+        await adoptAccountUi(get, set)
       } catch (e) {
         handleError(e, set)
       } finally {
