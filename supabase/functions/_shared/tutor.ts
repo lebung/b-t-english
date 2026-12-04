@@ -24,8 +24,9 @@ export class TutorHttpError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    opts?: { cause?: string },
   ) {
-    super(message)
+    super(message, opts)
     this.name = 'TutorHttpError'
   }
 }
@@ -84,7 +85,7 @@ export async function tutorReply(
       usage: { used, limit: deps.quota.limit },
     }
   } catch (err) {
-    if (err instanceof AiError) throw new TutorHttpError(502, `ai_${err.code}`, err.userMessage)
+    if (err instanceof AiError) throw new TutorHttpError(502, `ai_${err.code}`, err.userMessage, { cause: err.message })
     throw err
   }
 }

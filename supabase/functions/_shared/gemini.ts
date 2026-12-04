@@ -3,7 +3,7 @@ import { toBase64 } from './format.ts'
 import type { FetchLike } from './rest.ts'
 
 const BASE = 'https://generativelanguage.googleapis.com/v1beta'
-export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash'
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite'
 
 export type AiErrorCode =
   'no_key' | 'invalid_key' | 'quota' | 'rate_limited' | 'safety_blocked' | 'bad_response' | 'network' | 'server'

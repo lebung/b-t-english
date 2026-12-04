@@ -141,7 +141,10 @@ export async function handleTutor(req: Request, env: ServerEnv, opts: HandlerOpt
     const body = parseTutorRequest(await req.json().catch(() => null))
     return json(await tutorReply({ ...s, now: opts.now }, user.id, body), 200, CORS_HEADERS)
   } catch (err) {
-    if (err instanceof TutorHttpError) return json({ error: err.code, message: err.message }, err.status, CORS_HEADERS)
+    if (err instanceof TutorHttpError) {
+      if (err.status >= 500) opts.log?.(`tutor ${err.code}: ${err.cause ?? ''}`.slice(0, 500))
+      return json({ error: err.code, message: err.message }, err.status, CORS_HEADERS)
+    }
     opts.log?.(`tutor failed: ${err instanceof Error ? err.message : String(err)}`.slice(0, 300))
     return json({ error: 'internal', message: 'Lỗi máy chủ, bạn thử lại sau nhé.' }, 500, CORS_HEADERS)
   }
