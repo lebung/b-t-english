@@ -10,6 +10,11 @@
 - **Ô giờ** (giờ nhắc học trong Cài đặt, lịch thông báo của Huấn luyện AI, giờ nhắc đọc sách) luôn dùng **24 giờ**, không còn SA/CH. Gõ được 7:30, 7h30 hoặc 730.
 - Thời gian ở kết quả IELTS, lịch sử thi thử IELTS, chứng chỉ lập trình và mục "Kiểm tra lần cuối" của bản cập nhật hiện theo ngôn ngữ của app thay vì kiểu Mỹ.
 
+| File                             | Kích thước       | SHA-256                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `BT-English-Setup-1.42.0.exe`    | 143 089 283 byte | `cc41418591e5838ff373973a8ff19a112fc594506c982b722df9dd0bf8d4fb5d` |
+| `BT-English-Portable-1.42.0.exe` | 126 183 561 byte | `69ead3584a5440792468d55561447ae0500d6ab8ab42ef5b0c0349fa9cb16ea7` |
+
 ## [1.41.0] – 2026-12-03
 
 ### Chế độ ISTQB được thiết kế lại
