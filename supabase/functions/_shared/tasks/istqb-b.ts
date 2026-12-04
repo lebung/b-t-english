@@ -12,6 +12,38 @@ const JSON_ONLY =
 export const FLATTERY =
   /(tuyệt vời|xuất sắc|hoàn hảo|rất giỏi|giỏi lắm|làm tốt lắm|(?<!không )chắc chắn (sẽ )?(đỗ|đậu|đạt)|(?<!không )đảm bảo (đỗ|đậu|đạt)|không thể trượt|guarantee|you will pass|excellent|amazing|perfect)/i
 
+// Văn phong đề thật và thuật ngữ tiếng Việt chính thức (bản sao của src/modules/istqb/shared/style.ts; Deno không import src/)
+export const EXAM_STYLE_RULES = [
+  'Write like the official ISTQB CTFL v4.0 sample exams:',
+  '- Stems such as "Which of the following …", "Which statement BEST describes …", "Which of the following is NOT …",',
+  '  "… is MOST likely …", "Based ONLY on the …". Qualifiers in capitals (NOT, LEAST, BEST, MOST, MAINLY, ONLY, TWO).',
+  '- All options similar in length, grammatical form and specificity. The correct option must NOT stand out as the',
+  '  longest, most detailed or most carefully hedged one; make distractors equally specific instead.',
+  '- Distractors: a true statement about a different concept, a reversed relationship, the right activity at the wrong',
+  '  level or phase, an over-generalisation. Never wrong only because of an absolute word (always/never/only).',
+  '- No "all/none of the above", no trick questions, options mostly 4–20 words.',
+].join('\n')
+export const VI_TERMS_RULE = [
+  'Vietnamese text uses the official Vietnamese CTFL v4.0.1 terms: the Vietnamese term first, the English term in',
+  'parentheses at most on first use – lỗi (defect), sự cố (failure), sai sót (error), gỡ lỗi (debugging), rà soát (review),',
+  'kiểm thử tĩnh/động, cơ sở kiểm thử (test basis), khía cạnh kiểm thử (test condition), hạng mục bao phủ (coverage item),',
+  'phân vùng tương đương, phân tích giá trị biên, kiểm thử dựa trên bảng quyết định, kiểm thử dựa vào chuyển đổi trạng',
+  'thái, bao phủ câu lệnh, độ bao phủ nhánh, kiểm thử xác nhận, kiểm thử hồi quy, tiêu chí bắt đầu/kết thúc, mức rủi ro.',
+  'Keep "test case", "tester", "user story", "checklist" in English. Never write "khiếm khuyết" or "thất bại" for',
+  'defect/failure.',
+].join('\n')
+export function lengthGiveaway(options: { key: string; text: string }[], answer: string[]): boolean {
+  if (answer.length !== 1 || options.length < 3) return false
+  const key = options.find((o) => o.key === answer[0])
+  if (!key) return false
+  const others = Math.max(...options.filter((o) => o !== key).map((o) => o.text.trim().length))
+  return key.text.trim().length > others * 1.3 && key.text.trim().length - others >= 15
+}
+export function lowercaseNegative(stem: string): boolean {
+  const ask = stem.split(/\n/).find((l) => /\?\s*$/.test(l.trim())) ?? stem
+  return /\bwhich\b[^?]*\b(not|least|except)\b[^?]*\?/i.test(ask) && !/\b(NOT|LEAST|EXCEPT)\b/.test(ask)
+}
+
 export const MISCONCEPTIONS = [
   'definition_confusion',
   'concept_confusion',
@@ -465,7 +497,9 @@ async function runReview(ai: AiModel, q: QuestionInput): Promise<ReviewOut> {
         'Then judge each of these 10 stages (ok=false with a short note in Vietnamese when there is a problem):',
         'lo_alignment (tests the stated LO), k_level (cognitive level matches the LO), syllabus_scope (answer follows',
         'from the syllabus, no outside knowledge), single_best_answer (exactly the stated number of correct options),',
-        'ambiguity, distractor_quality (plausible, no giveaways), terminology (ISTQB terms used correctly),',
+        'ambiguity, distractor_quality (plausible, no giveaways: the correct option must not be clearly the longest, most',
+        'detailed or only hedged one, and distractors must not be wrong only because of an absolute word), terminology',
+        '(ISTQB terms used correctly),',
         'language_clarity, negative_wording (NOT in capitals and justified, or no negative), scenario_completeness',
         '(scenario gives every fact needed).',
         'Finally estimate the difficulty for a typical CTFL candidate (easy | medium | hard) and give the reason in',
@@ -516,6 +550,7 @@ async function runAnnotate(ai: AiModel, q: QuestionInput, answer: string[]): Pro
         'Fields: conceptVi (the concept tested, one sentence), explanationVi (why the key is correct), optionsVi (EVERY',
         'option, starting with "Đúng:" or "Sai:" and the reason), misconceptions (every WRONG option → one of',
         `${MISCONCEPTIONS.join(', ')}), exampleVi (a short real-world example).`,
+        VI_TERMS_RULE,
         JSON_ONLY,
       ].join('\n'),
       messages: [{ role: 'user', content: [...questionLines(q), `Answer key: ${answer.join(', ')}`].join('\n') }],
@@ -645,13 +680,15 @@ const generateTask = task<
       {
         system: [
           'You write ORIGINAL practice questions for the ISTQB CTFL v4.0.1 exam. Never copy official sample exam questions,',
-          'books or exam dumps. Questions in English; explanations in Vietnamese keeping the English ISTQB terms in',
-          'parentheses. The correct answer must follow from the CTFL v4.0.1 syllabus wording.',
+          'books or exam dumps. Questions in English; explanations in Vietnamese. The correct answer must follow from the',
+          'CTFL v4.0.1 syllabus wording.',
           `Learning Objective ${input.lo.id} (K${input.lo.k}): ${input.lo.text}`,
           `Chapter: ${input.chapterTitle}. Keywords: ${input.keywords.join(', ')}`,
           'K1 = recall, K2 = understand (explain/compare/classify), K3 = apply the technique to a concrete scenario with',
           'computed, double-checked numbers. 4 options a–d with exactly one correct; "Select TWO options." only with 5',
           'options a–e and two correct. Plausible distractors from real misconceptions; no "all of the above".',
+          EXAM_STYLE_RULES,
+          VI_TERMS_RULE,
           'optionsVi: every option, starting with "Đúng:" or "Sai:" and the reason. misconceptions: every WRONG option →',
           `one of ${MISCONCEPTIONS.join(', ')}.`,
           `Write ${input.count} question(s), each testing a different aspect.`,
@@ -699,6 +736,12 @@ const generateTask = task<
             throw new InvalidOutput('Single-answer questions need 4 options.')
           if (answer.length === 2 && (keys.length !== 5 || !/select two/i.test(stem)))
             throw new InvalidOutput('Select TWO needs 5 options and says so.')
+          if (lengthGiveaway(options, answer))
+            throw new InvalidOutput(
+              'The correct option is much longer than every distractor (answer giveaway); balance option lengths.',
+            )
+          if (lowercaseNegative(stem))
+            throw new InvalidOutput('Write NOT/LEAST/EXCEPT in capitals in a negative question.')
           const optionsVi = recordOut(g.optionsVi, 500)
           checkOptionsVi(options, answer, optionsVi)
           const misconceptions = miscOut(g.misconceptions)

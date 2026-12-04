@@ -12,6 +12,7 @@ import {
   type LoChangeEvidence,
   type WeakLoEvidence,
 } from '../shared/report'
+import { EXAM_STYLE_RULES, lengthGiveaway, lowercaseNegative, VI_TERMS_RULE } from '../shared/style'
 import { MISCONCEPTIONS } from '../shared/types'
 
 const Key = z.string().regex(/^[a-e]$/)
@@ -152,7 +153,7 @@ export interface ReviewInput {
 // Prompt rà soát chất lượng: reviewer trả lời độc lập rồi so với đáp án
 export const istqbReviewPrompt = jsonPrompt<ReviewInput, ReviewOutput>({
   id: 'istqb.review',
-  version: 2,
+  version: 3,
   temperature: 0,
   maxOutputTokens: 2500,
   schema: ReviewSchema,
@@ -164,7 +165,9 @@ export const istqbReviewPrompt = jsonPrompt<ReviewInput, ReviewOutput>({
       'Then judge each of these 10 stages (ok=false with a short note in Vietnamese when there is a problem):',
       'lo_alignment (tests the stated LO), k_level (cognitive level matches the LO), syllabus_scope (answer follows',
       'from the syllabus, no outside knowledge), single_best_answer (exactly the stated number of correct options),',
-      'ambiguity, distractor_quality (plausible, no giveaways), terminology (ISTQB terms used correctly),',
+      'ambiguity, distractor_quality (plausible, no giveaways: the correct option must not be clearly the longest, most',
+      'detailed or only hedged one, and distractors must not be wrong only because of an absolute word), terminology',
+      '(ISTQB terms used correctly),',
       'language_clarity, negative_wording (NOT in capitals and justified, or no negative), scenario_completeness',
       '(scenario gives every fact needed).',
       'Finally estimate the difficulty for a typical CTFL candidate (easy | medium | hard) and give the reason in',
@@ -234,6 +237,7 @@ export const istqbAnnotatePrompt = jsonPrompt<AnnotateInput, AnnotationOutput>({
       'Fields: conceptVi (the concept tested, one sentence), explanationVi (why the key is correct), optionsVi (EVERY',
       'option, starting with "Đúng:" or "Sai:" and the reason), misconceptions (every WRONG option → one of',
       `${MISCONCEPTIONS.join(', ')}), exampleVi (a short real-world example).`,
+      VI_TERMS_RULE,
       JSON_ONLY,
     ].join('\n'),
     messages: [
@@ -318,20 +322,22 @@ const bullets = (xs: string[]) => xs.map((s) => `- ${s.slice(0, 200)}`).join('\n
 // Prompt sinh câu hỏi mới cho một LO
 export const istqbGeneratePrompt = jsonPrompt<GenerateInput, GeneratedOutput>({
   id: 'istqb.generate',
-  version: 2,
+  version: 3,
   temperature: 0.7,
   maxOutputTokens: 8000,
   schema: GeneratedSchema,
   build: (input) => ({
     system: [
       'You write ORIGINAL practice questions for the ISTQB CTFL v4.0.1 exam. Never copy official sample exam questions,',
-      'books or exam dumps. Questions in English; explanations in Vietnamese keeping the English ISTQB terms in',
-      'parentheses. The correct answer must follow from the CTFL v4.0.1 syllabus wording.',
+      'books or exam dumps. Questions in English; explanations in Vietnamese. The correct answer must follow from the',
+      'CTFL v4.0.1 syllabus wording.',
       `Learning Objective ${input.lo.id} (K${input.lo.k}): ${input.lo.text}`,
       `Chapter: ${input.chapterTitle}. Keywords: ${input.keywords.join(', ')}`,
       'K1 = recall, K2 = understand (explain/compare/classify), K3 = apply the technique to a concrete scenario with',
       'computed, double-checked numbers. 4 options a–d with exactly one correct; "Select TWO options." only with 5',
       'options a–e and two correct. Plausible distractors from real misconceptions; no "all of the above".',
+      EXAM_STYLE_RULES,
+      VI_TERMS_RULE,
       'optionsVi: every option, starting with "Đúng:" or "Sai:" and the reason. misconceptions: every WRONG option →',
       `one of ${MISCONCEPTIONS.join(', ')}.`,
       `Write ${input.count} question(s), each testing a different aspect.`,
@@ -370,6 +376,9 @@ export const istqbGeneratePrompt = jsonPrompt<GenerateInput, GeneratedOutput>({
       if (select === 1 && keys.length !== 4) return 'single-answer questions need 4 options'
       if (select === 2 && (keys.length !== 5 || !/select two/i.test(q.stem)))
         return 'Select TWO needs 5 options and says so'
+      if (lengthGiveaway(q.options, q.answer))
+        return 'the correct option is much longer than every distractor (answer giveaway); balance option lengths'
+      if (lowercaseNegative(q.stem)) return 'write NOT/LEAST/EXCEPT in capitals in a negative question'
       for (const k of keys) {
         const vi = q.optionsVi[k]
         if (!vi) return `option ${k} has no explanation`

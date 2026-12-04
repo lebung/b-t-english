@@ -764,8 +764,27 @@ export function assembleStandard(blueprint: BlueprintGroup[], bank: BankEntry[],
     if (chosen.length < g.questions) missing.push({ group: g.los, need: g.questions, have: chosen.length })
     picked.push(...chosen)
   }
-  return { questions: picked, missing }
+  // Đề thật xếp câu theo thứ tự giáo trình (chương 1 → 6), không theo nhóm K
+  return { questions: sortByLo(picked), missing }
 }
+
+// So sánh mã LO theo số (FL-1.4.10 sau FL-1.4.2)
+const loParts = (lo: string) => lo.replace(/^FL-/, '').split('.').map(Number)
+export function compareLo(a: string, b: string) {
+  const x = loParts(a)
+  const y = loParts(b)
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] ?? 0) - (y[i] ?? 0)
+    if (d) return d
+  }
+  return 0
+}
+// Sắp câu theo LO, giữ thứ tự cũ giữa các câu cùng LO
+export const sortByLo = <T extends { lo: string }>(qs: T[]) =>
+  qs
+    .map((q, i) => ({ q, i }))
+    .sort((a, b) => compareLo(a.q.lo, b.q.lo) || a.i - b.i)
+    .map((x) => x.q)
 
 export interface AdaptiveOptions {
   // Đồng hồ cho "thời gian từ lần luyện cuối" (mặc định là hiện tại)

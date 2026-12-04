@@ -229,7 +229,10 @@ export default function IstqbHomePage() {
             icon={Target}
             subtitle={`Mỗi đề chuẩn có ${minutes} phút`}
             actions={
-              <label className="flex items-center gap-2 text-sm text-muted">
+              <label
+                className="flex items-center gap-2 text-sm text-muted"
+                title={`Bật nếu bạn sẽ thi bằng tiếng Anh: ${data.exam.minutesNonNative} phút. Thi bằng tiếng Việt chỉ có ${data.exam.minutes} phút.`}
+              >
                 <Toggle checked={nonNative} onChange={setNonNative} label="Thêm 25% thời gian" />
                 Thêm 25% thời gian
               </label>

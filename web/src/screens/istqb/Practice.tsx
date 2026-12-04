@@ -211,7 +211,7 @@ export default function IstqbPractice() {
             setAcct({ nonNative: v })
           }}
           label="Thêm 25% thời gian"
-          hint={`Thí sinh thi bằng ngôn ngữ không phải tiếng mẹ đẻ: ${SYLLABUS.exam.minutesNonNative} thay vì ${SYLLABUS.exam.minutes} phút`}
+          hint={`Bật nếu bạn sẽ thi bằng tiếng Anh (không phải tiếng mẹ đẻ): ${SYLLABUS.exam.minutesNonNative} phút. Thi bằng tiếng Việt thì chỉ có ${SYLLABUS.exam.minutes} phút.`}
         />
         <div className="border-t border-line" />
         <Toggle

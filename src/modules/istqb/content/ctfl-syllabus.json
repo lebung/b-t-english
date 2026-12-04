@@ -852,8 +852,14 @@
     {
       "chapter": 5,
       "k": 2,
-      "los": ["FL-5.1.7", "FL-5.2.2", "FL-5.2.3", "FL-5.2.4"],
-      "questions": 2
+      "los": ["FL-5.1.7"],
+      "questions": 1
+    },
+    {
+      "chapter": 5,
+      "k": 2,
+      "los": ["FL-5.2.2", "FL-5.2.3", "FL-5.2.4"],
+      "questions": 1
     },
     {
       "chapter": 5,

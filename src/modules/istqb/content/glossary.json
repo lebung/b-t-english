@@ -17,12 +17,12 @@
       "seeAlso": [],
       "references": [],
       "termVi": "độ bao phủ",
-      "explainVi": "Độ bao phủ (coverage) cho biết bộ kiểm thử đã \"chạm\" tới bao nhiêu phần trăm các mục cần bao phủ (coverage item) như phân vùng, giá trị biên, câu lệnh hay nhánh. Nó là thước đo mức độ kỹ lưỡng của kiểm thử và thường được dùng làm tiêu chí kết thúc (exit criteria). Trong CTFL cần nhớ: độ bao phủ 100% không có nghĩa là phần mềm hết lỗi.",
+      "explainVi": "Độ bao phủ (coverage) cho biết bộ test case đã \"chạm\" tới bao nhiêu phần trăm các mục cần bao phủ (coverage item) như phân vùng, giá trị biên, câu lệnh hay nhánh. Nó là thước đo mức độ kỹ lưỡng của kiểm thử và thường được dùng làm tiêu chí kết thúc (exit criteria). Trong CTFL cần nhớ: độ bao phủ 100% không có nghĩa là phần mềm hết lỗi.",
       "exampleVi": "Form đăng ký có 4 phân vùng tuổi hợp lệ/không hợp lệ, bộ test mới thử 3 phân vùng thì độ bao phủ phân vùng là 75%.",
       "confusedWith": [
         {
           "slug": "coverage-item",
-          "noteVi": "Coverage item là từng mục cụ thể cần được thử, còn coverage là tỷ lệ phần trăm các mục đó đã được bộ test chạy qua."
+          "noteVi": "Hạng mục bao phủ là từng mục cụ thể cần được thử, còn độ bao phủ là tỷ lệ phần trăm các mục đó đã được bộ test chạy qua."
         }
       ]
     },
@@ -37,12 +37,12 @@
       "seeAlso": [],
       "references": [],
       "termVi": "gỡ lỗi",
-      "explainVi": "Gỡ lỗi (debugging) là việc tìm ra nguyên nhân của một thất bại (failure), phân tích và sửa nó trong mã hoặc sản phẩm. Đây là hoạt động phát triển, thường do lập trình viên làm, khác với kiểm thử (testing) vốn chỉ phát hiện thất bại hoặc khiếm khuyết. Sau khi gỡ lỗi xong, người kiểm thử thường làm kiểm thử xác nhận (confirmation testing).",
+      "explainVi": "Gỡ lỗi (debugging) là việc tìm ra nguyên nhân của một sự cố (failure), phân tích và sửa nó trong mã hoặc sản phẩm. Đây là hoạt động phát triển, thường do lập trình viên làm, khác với kiểm thử (testing) vốn chỉ phát hiện sự cố hoặc lỗi. Sau khi gỡ lỗi xong, người kiểm thử thường làm kiểm thử xác nhận (confirmation testing).",
       "exampleVi": "Tester báo nút \"Thanh toán\" bị treo; lập trình viên đặt breakpoint, thấy vòng lặp không thoát và sửa điều kiện dừng.",
       "confusedWith": [
         {
           "slug": "testing",
-          "noteVi": "Testing phát hiện thất bại hoặc khiếm khuyết, còn debugging tìm nguyên nhân và sửa nó."
+          "noteVi": "Kiểm thử phát hiện sự cố hoặc lỗi, còn gỡ lỗi tìm nguyên nhân và sửa nó."
         }
       ]
     },
@@ -56,17 +56,17 @@
       "synonyms": ["bug", "fault", "flaw"],
       "seeAlso": ["error", "failure"],
       "references": ["After ISO 24765"],
-      "termVi": "khiếm khuyết (lỗi, bug)",
-      "explainVi": "Khiếm khuyết (defect, còn gọi là bug hay fault) là chỗ sai nằm trong một sản phẩm công việc như mã nguồn, tài liệu yêu cầu hay thiết kế. Nó là hậu quả của một sai sót (error) do con người gây ra, và khi được thực thi có thể dẫn đến thất bại (failure). Đề thi CTFL rất hay hỏi chuỗi error → defect → failure.",
-      "exampleVi": "Trong mã tính phí vận chuyển, lập trình viên viết \"> 500000\" thay vì \">= 500000\"; dòng mã sai đó là một defect.",
+      "termVi": "lỗi",
+      "explainVi": "Lỗi (defect, còn gọi là bug hay fault) là chỗ sai nằm trong một sản phẩm công việc như mã nguồn, tài liệu yêu cầu hay thiết kế. Nó là hậu quả của một sai sót (error) do con người gây ra, và khi được thực thi có thể dẫn đến sự cố (failure). Đề thi CTFL rất hay hỏi chuỗi sai sót → lỗi → sự cố.",
+      "exampleVi": "Trong mã tính phí vận chuyển, lập trình viên viết \"> 500000\" thay vì \">= 500000\"; dòng mã sai đó là một lỗi.",
       "confusedWith": [
         {
           "slug": "error",
-          "noteVi": "Error là hành động sai của con người, còn defect là chỗ sai để lại trong sản phẩm."
+          "noteVi": "Sai sót là hành động sai của con người, còn lỗi là chỗ sai để lại trong sản phẩm."
         },
         {
           "slug": "failure",
-          "noteVi": "Defect nằm trong sản phẩm, còn failure là hiện tượng sai quan sát được khi chạy sản phẩm."
+          "noteVi": "Lỗi nằm trong sản phẩm, còn sự cố là hiện tượng sai quan sát được khi chạy sản phẩm."
         }
       ]
     },
@@ -80,17 +80,17 @@
       "synonyms": ["mistake"],
       "seeAlso": ["defect"],
       "references": ["ISO 24765"],
-      "termVi": "sai sót (lỗi của con người)",
-      "explainVi": "Sai sót (error, hay mistake) là hành động nhầm lẫn của con người, ví dụ hiểu sai yêu cầu hoặc gõ nhầm công thức. Sai sót tạo ra khiếm khuyết (defect) trong sản phẩm công việc. Áp lực thời gian, mệt mỏi, thiếu kinh nghiệm là những lý do thường gặp dẫn đến sai sót.",
+      "termVi": "sai sót",
+      "explainVi": "Sai sót (error, hay mistake) là hành động nhầm lẫn của con người, ví dụ hiểu sai yêu cầu hoặc gõ nhầm công thức. Sai sót tạo ra lỗi (defect) trong sản phẩm công việc. Áp lực thời gian, mệt mỏi, thiếu kinh nghiệm là những lý do thường gặp dẫn đến sai sót.",
       "exampleVi": "Chuyên viên phân tích hiểu nhầm \"giảm 10%\" thành \"giảm 10.000 đồng\" và ghi sai vào đặc tả.",
       "confusedWith": [
         {
           "slug": "defect",
-          "noteVi": "Error là việc con người làm sai, defect là kết quả sai nằm lại trong mã hoặc tài liệu."
+          "noteVi": "Sai sót là việc con người làm sai, lỗi là kết quả sai nằm lại trong mã hoặc tài liệu."
         },
         {
           "slug": "failure",
-          "noteVi": "Error xảy ra lúc làm ra sản phẩm, failure xảy ra lúc sản phẩm chạy."
+          "noteVi": "Sai sót xảy ra lúc làm ra sản phẩm, sự cố xảy ra lúc sản phẩm chạy."
         }
       ]
     },
@@ -104,17 +104,17 @@
       "synonyms": ["malfunction"],
       "seeAlso": ["defect"],
       "references": ["After ISO 24765"],
-      "termVi": "thất bại (sự cố khi chạy)",
-      "explainVi": "Thất bại (failure) là khi hệ thống đang chạy cho ra hành vi hoặc kết quả khác với mong đợi. Thất bại thường do khiếm khuyết (defect) gây ra, nhưng cũng có thể do điều kiện môi trường như bức xạ hay từ trường. Không phải defect nào cũng gây failure, vì đoạn mã lỗi có thể không bao giờ được thực thi.",
-      "exampleVi": "Khách đặt đơn đúng 500.000 đồng nhưng ứng dụng vẫn tính phí vận chuyển; người dùng thấy kết quả sai đó là một failure.",
+      "termVi": "sự cố",
+      "explainVi": "Sự cố (failure) là khi hệ thống đang chạy cho ra hành vi hoặc kết quả khác với mong đợi. Sự cố thường do lỗi (defect) gây ra, nhưng cũng có thể do điều kiện môi trường như bức xạ hay từ trường. Không phải lỗi nào cũng gây sự cố, vì đoạn mã lỗi có thể không bao giờ được thực thi.",
+      "exampleVi": "Khách đặt đơn đúng 500.000 đồng nhưng ứng dụng vẫn tính phí vận chuyển; người dùng thấy kết quả sai đó là một sự cố.",
       "confusedWith": [
         {
           "slug": "defect",
-          "noteVi": "Failure là triệu chứng nhìn thấy khi chạy, defect là nguyên nhân nằm trong sản phẩm."
+          "noteVi": "Sự cố là triệu chứng nhìn thấy khi chạy, lỗi là nguyên nhân nằm trong sản phẩm."
         },
         {
           "slug": "anomaly",
-          "noteVi": "Anomaly là bất kỳ điều gì khác mong đợi và chưa chắc là lỗi, còn failure là hệ thống thực sự không đáp ứng yêu cầu khi chạy."
+          "noteVi": "Bất thường là bất kỳ điều gì khác mong đợi và chưa chắc là lỗi, còn sự cố là hệ thống thực sự không đáp ứng yêu cầu khi chạy."
         }
       ]
     },
@@ -134,7 +134,7 @@
       "confusedWith": [
         {
           "slug": "quality-assurance",
-          "noteVi": "Quality là đặc tính của sản phẩm, còn quality assurance là các hoạt động tạo niềm tin rằng sản phẩm sẽ đạt chất lượng."
+          "noteVi": "Chất lượng (quality) là đặc tính của sản phẩm, còn đảm bảo chất lượng là các hoạt động tạo niềm tin rằng sản phẩm sẽ đạt chất lượng."
         }
       ]
     },
@@ -150,15 +150,15 @@
       "references": ["After ISO 24765"],
       "termVi": "đảm bảo chất lượng",
       "explainVi": "Đảm bảo chất lượng (quality assurance, QA) hướng vào quy trình: thiết lập và cải tiến cách làm việc để tạo niềm tin rằng sản phẩm sẽ đạt yêu cầu chất lượng. Nó mang tính phòng ngừa, áp dụng cho cả quá trình phát triển lẫn kiểm thử. CTFL phân biệt rõ QA (hướng quy trình, phòng ngừa) với kiểm thử (testing), vốn là một dạng kiểm soát chất lượng (quality control) hướng sản phẩm.",
-      "exampleVi": "Công ty quy định mọi pull request phải được review và qua phân tích tĩnh trước khi merge; đó là một biện pháp QA.",
+      "exampleVi": "Công ty quy định mọi pull request phải được rà soát và qua phân tích tĩnh trước khi merge; đó là một biện pháp QA.",
       "confusedWith": [
         {
           "slug": "testing",
-          "noteVi": "Testing tác động lên sản phẩm để tìm khiếm khuyết (kiểm soát chất lượng), còn QA tác động lên quy trình để phòng ngừa khiếm khuyết."
+          "noteVi": "Kiểm thử tác động lên sản phẩm để tìm lỗi (kiểm soát chất lượng), còn QA tác động lên quy trình để phòng ngừa lỗi."
         },
         {
           "slug": "quality",
-          "noteVi": "QA là hoạt động, còn quality là kết quả được đánh giá."
+          "noteVi": "QA là hoạt động, còn chất lượng là kết quả được đánh giá."
         }
       ]
     },
@@ -172,13 +172,13 @@
       "synonyms": [],
       "seeAlso": [],
       "references": ["CMMI"],
-      "termVi": "nguyên nhân gốc",
-      "explainVi": "Nguyên nhân gốc (root cause) là lý do sâu xa khiến một loại khiếm khuyết xuất hiện; loại bỏ nó sẽ làm giảm hoặc chấm dứt các khiếm khuyết cùng loại. Phân tích nguyên nhân gốc giúp cải tiến quy trình thay vì chỉ sửa từng lỗi riêng lẻ. Nó thường là một sai sót (error) hoặc điều kiện trong quy trình, không phải chính dòng mã sai.",
-      "exampleVi": "Nhiều lỗi làm tròn tiền tệ đều xuất phát từ việc đội không có quy tắc chung về số chữ số thập phân; thiếu quy tắc đó là root cause.",
+      "termVi": "nguyên nhân gốc rễ",
+      "explainVi": "Nguyên nhân gốc rễ (root cause) là lý do sâu xa khiến một loại lỗi xuất hiện; loại bỏ nó sẽ làm giảm hoặc chấm dứt các lỗi cùng loại. Phân tích nguyên nhân gốc rễ giúp cải tiến quy trình thay vì chỉ sửa từng lỗi riêng lẻ. Nó thường là một sai sót (error) hoặc điều kiện trong quy trình, không phải chính dòng mã sai.",
+      "exampleVi": "Nhiều lỗi làm tròn tiền tệ đều xuất phát từ việc đội không có quy tắc chung về số chữ số thập phân; thiếu quy tắc đó là nguyên nhân gốc rễ.",
       "confusedWith": [
         {
           "slug": "defect",
-          "noteVi": "Defect là chỗ sai cụ thể trong sản phẩm, còn root cause là lý do sâu xa khiến loại defect đó xuất hiện."
+          "noteVi": "Lỗi là chỗ sai cụ thể trong sản phẩm, còn nguyên nhân gốc rễ là lý do sâu xa khiến loại lỗi đó xuất hiện."
         }
       ]
     },
@@ -193,12 +193,12 @@
       "seeAlso": [],
       "references": [],
       "termVi": "phân tích kiểm thử",
-      "explainVi": "Phân tích kiểm thử (test analysis) trả lời câu hỏi \"kiểm thử cái gì\": đọc cơ sở kiểm thử (test basis), xác định các tính năng cần kiểm thử và rút ra điều kiện kiểm thử (test condition), đồng thời phát hiện khiếm khuyết trong chính tài liệu. Kết quả thường được ưu tiên theo rủi ro. Đây là hoạt động đứng trước thiết kế kiểm thử (test design) trong quy trình kiểm thử.",
+      "explainVi": "Phân tích kiểm thử (test analysis) trả lời câu hỏi \"kiểm thử cái gì\": đọc cơ sở kiểm thử (test basis), xác định các tính năng cần kiểm thử và rút ra khía cạnh kiểm thử (test condition), đồng thời phát hiện lỗi trong chính tài liệu. Kết quả thường được ưu tiên theo rủi ro. Đây là hoạt động đứng trước thiết kế kiểm thử (test design) trong quy trình kiểm thử.",
       "exampleVi": "Đọc user story \"đổi mật khẩu\", tester liệt kê các điều kiện cần thử: mật khẩu cũ sai, mật khẩu mới quá ngắn, hai lần nhập không khớp.",
       "confusedWith": [
         {
           "slug": "test-design",
-          "noteVi": "Test analysis xác định \"thử cái gì\" (test condition), còn test design xác định \"thử như thế nào\" (test case)."
+          "noteVi": "Phân tích kiểm thử xác định \"thử cái gì\" (test condition), còn thiết kế kiểm thử xác định \"thử như thế nào\" (test case)."
         }
       ]
     },
@@ -214,11 +214,11 @@
       "references": ["After TMap"],
       "termVi": "cơ sở kiểm thử",
       "explainVi": "Cơ sở kiểm thử (test basis) là mọi nguồn thông tin dùng để phân tích và thiết kế kiểm thử: yêu cầu, user story, thiết kế, mã nguồn, quy định pháp lý hoặc kiến thức nghiệp vụ. Từ đây tester suy ra cái gì cần kiểm thử và kết quả mong đợi. Phải phân biệt nó với đối tượng kiểm thử (test object), tức thứ thực sự được kiểm thử.",
-      "exampleVi": "Tài liệu đặc tả \"tính điểm thưởng thành viên\" là test basis; còn mô-đun tính điểm đã được lập trình là test object.",
+      "exampleVi": "Tài liệu đặc tả \"tính điểm thưởng thành viên\" là cơ sở kiểm thử; còn mô-đun tính điểm đã được lập trình là đối tượng kiểm thử.",
       "confusedWith": [
         {
           "slug": "test-object",
-          "noteVi": "Test basis là tài liệu/nguồn để suy ra test, còn test object là sản phẩm được đem ra kiểm thử."
+          "noteVi": "Cơ sở kiểm thử là tài liệu/nguồn để suy ra test, còn đối tượng kiểm thử là sản phẩm được đem ra kiểm thử."
         }
       ]
     },
@@ -232,17 +232,17 @@
       "synonyms": [],
       "seeAlso": ["test step"],
       "references": [],
-      "termVi": "ca kiểm thử",
-      "explainVi": "Ca kiểm thử (test case) là một bộ gồm điều kiện tiền đề, dữ liệu đầu vào, các bước (nếu cần), kết quả mong đợi và điều kiện sau khi chạy, được xây dựng từ điều kiện kiểm thử (test condition). Kết quả mong đợi là bắt buộc, nếu không sẽ không thể kết luận đạt hay không đạt. Nhiều test case có thể được sắp xếp thành một quy trình kiểm thử (test procedure).",
+      "termVi": "test case",
+      "explainVi": "Test case là một bộ gồm điều kiện tiền đề, dữ liệu đầu vào, các bước (nếu cần), kết quả mong đợi và điều kiện sau khi chạy, được xây dựng từ khía cạnh kiểm thử (test condition). Kết quả mong đợi là bắt buộc, nếu không sẽ không thể kết luận đạt hay không đạt. Nhiều test case có thể được sắp xếp thành một quy trình kiểm thử (test procedure).",
       "exampleVi": "Tiền đề: đã đăng nhập; nhập mã giảm giá \"SALE10\" cho đơn 200.000 đồng; kết quả mong đợi: tổng còn 180.000 đồng.",
       "confusedWith": [
         {
           "slug": "test-condition",
-          "noteVi": "Test condition chỉ nói khía cạnh cần thử, còn test case cụ thể hóa thành đầu vào, bước và kết quả mong đợi."
+          "noteVi": "Khía cạnh kiểm thử chỉ nói khía cạnh cần thử, còn test case cụ thể hóa thành đầu vào, bước và kết quả mong đợi."
         },
         {
           "slug": "test-procedure",
-          "noteVi": "Test case là một ca đơn lẻ, còn test procedure là chuỗi các test case theo thứ tự thực hiện kèm bước chuẩn bị và dọn dẹp."
+          "noteVi": "Test case là một trường hợp kiểm thử đơn lẻ, còn trình tự thực hiện kiểm thử là chuỗi các test case theo thứ tự thực hiện kèm bước chuẩn bị và dọn dẹp."
         }
       ]
     },
@@ -257,12 +257,12 @@
       "seeAlso": [],
       "references": [],
       "termVi": "hoàn tất kiểm thử",
-      "explainVi": "Hoàn tất kiểm thử (test completion) diễn ra ở các mốc như kết thúc sprint, phát hành hoặc kết thúc cấp kiểm thử: lưu trữ testware để tái sử dụng, dọn dẹp môi trường, đóng hoặc chuyển các khiếm khuyết còn mở và báo cáo kết quả cho các bên liên quan. Hoạt động này cũng rút ra bài học kinh nghiệm để cải tiến. Đầu ra chính là báo cáo hoàn tất kiểm thử (test completion report).",
+      "explainVi": "Hoàn tất kiểm thử (test completion) diễn ra ở các mốc như kết thúc sprint, phát hành hoặc kết thúc mức kiểm thử: lưu trữ sản phẩm kiểm thử để tái sử dụng, dọn dẹp môi trường, đóng hoặc chuyển các lỗi còn mở và báo cáo kết quả cho các bên liên quan. Hoạt động này cũng rút ra bài học kinh nghiệm để cải tiến. Đầu ra chính là báo cáo kết thúc kiểm thử (test completion report).",
       "exampleVi": "Cuối đợt phát hành 2.0, đội lưu bộ test tự động vào kho chung, xóa dữ liệu ảo trên máy chủ test và gửi báo cáo tổng kết cho quản lý.",
       "confusedWith": [
         {
           "slug": "test-completion-report",
-          "noteVi": "Test completion là hoạt động, còn test completion report là tài liệu được tạo ra trong hoạt động đó."
+          "noteVi": "Hoàn tất kiểm thử là hoạt động, còn báo cáo kết thúc kiểm thử là tài liệu được tạo ra trong hoạt động đó."
         }
       ]
     },
@@ -276,17 +276,17 @@
       "synonyms": ["test situation", "test requirement", "test idea"],
       "seeAlso": [],
       "references": ["After ISO 29119-1"],
-      "termVi": "điều kiện kiểm thử",
-      "explainVi": "Điều kiện kiểm thử (test condition) là một khía cạnh có thể kiểm thử được của hệ thống, ví dụ một chức năng, một quy tắc nghiệp vụ hay một đặc tính chất lượng. Nó là đầu ra của phân tích kiểm thử (test analysis) và là đầu vào để thiết kế test case. Trong các kỹ thuật kiểm thử, test condition có thể là phân vùng, giá trị biên hay chuyển trạng thái.",
-      "exampleVi": "\"Hệ thống từ chối mật khẩu ngắn hơn 8 ký tự\" là một test condition của tính năng đăng ký.",
+      "termVi": "khía cạnh kiểm thử",
+      "explainVi": "Khía cạnh kiểm thử (test condition) là một khía cạnh có thể kiểm thử được của hệ thống, ví dụ một chức năng, một quy tắc nghiệp vụ hay một đặc tính chất lượng. Nó là đầu ra của phân tích kiểm thử (test analysis) và là đầu vào để thiết kế test case. Trong các kỹ thuật kiểm thử, khía cạnh kiểm thử có thể là phân vùng, giá trị biên hay chuyển đổi trạng thái.",
+      "exampleVi": "\"Hệ thống từ chối mật khẩu ngắn hơn 8 ký tự\" là một khía cạnh kiểm thử của tính năng đăng ký.",
       "confusedWith": [
         {
           "slug": "test-case",
-          "noteVi": "Test condition là \"cái cần thử\", còn test case là cách thử cụ thể với dữ liệu và kết quả mong đợi."
+          "noteVi": "Khía cạnh kiểm thử là \"cái cần thử\", còn test case là cách thử cụ thể với dữ liệu và kết quả mong đợi."
         },
         {
           "slug": "coverage-item",
-          "noteVi": "Coverage item được suy ra từ test condition bằng một kỹ thuật kiểm thử và là đơn vị để đo độ bao phủ."
+          "noteVi": "Hạng mục bao phủ (coverage item) được suy ra từ khía cạnh kiểm thử bằng một kỹ thuật kiểm thử và là đơn vị để đo độ bao phủ."
         }
       ]
     },
@@ -306,7 +306,7 @@
       "confusedWith": [
         {
           "slug": "test-monitoring",
-          "noteVi": "Test monitoring thu thập thông tin và so với kế hoạch, còn test control dùng thông tin đó để ra hành động khắc phục."
+          "noteVi": "Giám sát kiểm thử thu thập thông tin và so với kế hoạch, còn kiểm soát kiểm thử dùng thông tin đó để ra hành động khắc phục."
         }
       ]
     },
@@ -336,16 +336,16 @@
       "seeAlso": [],
       "references": [],
       "termVi": "thiết kế kiểm thử",
-      "explainVi": "Thiết kế kiểm thử (test design) trả lời câu hỏi \"kiểm thử như thế nào\": biến điều kiện kiểm thử (test condition) thành test case, xác định coverage item, dữ liệu kiểm thử cần có và môi trường cần thiết. Các kỹ thuật kiểm thử (test technique) ở Chương 4 chủ yếu được dùng ở bước này.",
+      "explainVi": "Thiết kế kiểm thử (test design) trả lời câu hỏi \"kiểm thử như thế nào\": biến khía cạnh kiểm thử (test condition) thành test case, xác định hạng mục bao phủ (coverage item), dữ liệu kiểm thử cần có và môi trường cần thiết. Các kỹ thuật kiểm thử (test technique) ở Chương 4 chủ yếu được dùng ở bước này.",
       "exampleVi": "Từ điều kiện \"tuổi phải từ 18 đến 60\", tester dùng phân tích giá trị biên để tạo các test case với tuổi 17, 18, 60, 61.",
       "confusedWith": [
         {
           "slug": "test-analysis",
-          "noteVi": "Test analysis tìm ra cái cần kiểm thử, còn test design tạo test case để kiểm thử nó."
+          "noteVi": "Phân tích kiểm thử tìm ra cái cần kiểm thử, còn thiết kế kiểm thử tạo test case để kiểm thử nó."
         },
         {
           "slug": "test-implementation",
-          "noteVi": "Test design tạo test case, còn test implementation sắp xếp chúng thành test procedure, chuẩn bị dữ liệu và môi trường để chạy."
+          "noteVi": "Thiết kế kiểm thử tạo test case, còn triển khai kiểm thử sắp xếp chúng thành trình tự thực hiện kiểm thử (test procedure), chuẩn bị dữ liệu và môi trường để chạy."
         }
       ]
     },
@@ -360,12 +360,12 @@
       "seeAlso": [],
       "references": [],
       "termVi": "thực thi kiểm thử",
-      "explainVi": "Thực thi kiểm thử (test execution) là chạy test (thủ công hoặc tự động) trên đối tượng kiểm thử, ghi nhận kết quả thực tế, so sánh với kết quả mong đợi và báo cáo các bất thường (anomaly). Hoạt động này cũng bao gồm phân tích bất thường để tìm nguyên nhân có thể. Đây là thời điểm thất bại (failure) được quan sát.",
-      "exampleVi": "Tester chạy 40 test case của tính năng giỏ hàng, 37 đạt, 3 không đạt và ghi báo cáo khiếm khuyết cho 3 ca đó.",
+      "explainVi": "Thực thi kiểm thử (test execution) là chạy test (thủ công hoặc tự động) trên đối tượng kiểm thử, ghi nhận kết quả thực tế, so sánh với kết quả mong đợi và báo cáo các bất thường (anomaly). Hoạt động này cũng bao gồm phân tích bất thường để tìm nguyên nhân có thể. Đây là thời điểm sự cố (failure) được quan sát.",
+      "exampleVi": "Tester chạy 40 test case của tính năng giỏ hàng, 37 đạt, 3 không đạt và ghi báo cáo lỗi cho 3 test case đó.",
       "confusedWith": [
         {
           "slug": "test-implementation",
-          "noteVi": "Test implementation chuẩn bị mọi thứ để chạy test, còn test execution là thực sự chạy test."
+          "noteVi": "Triển khai kiểm thử chuẩn bị mọi thứ để chạy test, còn thực thi kiểm thử là thực sự chạy test."
         }
       ]
     },
@@ -380,16 +380,16 @@
       "seeAlso": [],
       "references": [],
       "termVi": "triển khai kiểm thử",
-      "explainVi": "Triển khai kiểm thử (test implementation) là chuẩn bị mọi thứ để có thể chạy test: viết test procedure, gom thành test suite, tạo dữ liệu kiểm thử, viết script tự động và dựng môi trường kiểm thử. Câu hỏi của bước này là \"đã có đủ mọi thứ để chạy test chưa\".",
+      "explainVi": "Triển khai kiểm thử (test implementation) là chuẩn bị mọi thứ để có thể chạy test: viết trình tự thực hiện kiểm thử (test procedure), gom thành bộ test case, tạo dữ liệu kiểm thử, viết script tự động và dựng môi trường kiểm thử. Câu hỏi của bước này là \"đã có đủ mọi thứ để chạy test chưa\".",
       "exampleVi": "Tester viết script Selenium cho luồng đăng nhập, nạp 50 tài khoản mẫu vào cơ sở dữ liệu và kiểm tra máy chủ staging đã sẵn sàng.",
       "confusedWith": [
         {
           "slug": "test-design",
-          "noteVi": "Test design tạo test case, còn test implementation biến chúng thành thứ chạy được."
+          "noteVi": "Thiết kế kiểm thử tạo test case, còn triển khai kiểm thử biến chúng thành thứ chạy được."
         },
         {
           "slug": "test-execution",
-          "noteVi": "Test implementation là chuẩn bị, test execution là chạy."
+          "noteVi": "Triển khai kiểm thử là chuẩn bị, thực thi kiểm thử là chạy."
         }
       ]
     },
@@ -409,11 +409,11 @@
       "confusedWith": [
         {
           "slug": "test-control",
-          "noteVi": "Test monitoring quan sát và báo cáo, test control ra quyết định điều chỉnh."
+          "noteVi": "Giám sát kiểm thử quan sát và báo cáo, kiểm soát kiểm thử ra quyết định điều chỉnh."
         },
         {
           "slug": "risk-monitoring",
-          "noteVi": "Test monitoring theo dõi tiến độ hoạt động kiểm thử, còn risk monitoring theo dõi tình trạng các rủi ro đã biết."
+          "noteVi": "Giám sát kiểm thử theo dõi tiến độ hoạt động kiểm thử, còn giám sát rủi ro theo dõi tình trạng các rủi ro đã biết."
         }
       ]
     },
@@ -428,12 +428,12 @@
       "seeAlso": ["test item"],
       "references": [],
       "termVi": "đối tượng kiểm thử",
-      "explainVi": "Đối tượng kiểm thử (test object) là sản phẩm công việc đang được kiểm thử: một thành phần, một hệ thống, một tài liệu yêu cầu hay một user story. Tùy cấp kiểm thử (test level) mà test object khác nhau, ví dụ một hàm ở kiểm thử thành phần hay toàn hệ thống ở kiểm thử hệ thống. Trong kiểm thử tĩnh, test object có thể chỉ là tài liệu.",
-      "exampleVi": "Khi review tài liệu đặc tả API thanh toán, chính tài liệu đó là test object.",
+      "explainVi": "Đối tượng kiểm thử (test object) là sản phẩm công việc đang được kiểm thử: một thành phần, một hệ thống, một tài liệu yêu cầu hay một user story. Tùy mức kiểm thử (test level) mà đối tượng kiểm thử khác nhau, ví dụ một hàm ở kiểm thử thành phần hay toàn hệ thống ở kiểm thử hệ thống. Trong kiểm thử tĩnh, đối tượng kiểm thử có thể chỉ là tài liệu.",
+      "exampleVi": "Khi rà soát tài liệu đặc tả API thanh toán, chính tài liệu đó là đối tượng kiểm thử.",
       "confusedWith": [
         {
           "slug": "test-basis",
-          "noteVi": "Test object là thứ được kiểm thử, test basis là nguồn để biết nó cần hoạt động thế nào."
+          "noteVi": "Đối tượng kiểm thử là thứ được kiểm thử, cơ sở kiểm thử là nguồn để biết nó cần hoạt động thế nào."
         }
       ]
     },
@@ -448,12 +448,12 @@
       "seeAlso": [],
       "references": [],
       "termVi": "mục tiêu kiểm thử",
-      "explainVi": "Mục tiêu kiểm thử (test objective) là lý do ta kiểm thử: ví dụ tìm khiếm khuyết, xác nhận yêu cầu được đáp ứng, giảm rủi ro, tạo niềm tin vào chất lượng hoặc tuân thủ quy định. Mục tiêu thay đổi theo ngữ cảnh, sản phẩm, cấp kiểm thử và rủi ro. Mục tiêu khác nhau dẫn tới cách kiểm thử khác nhau.",
+      "explainVi": "Mục tiêu kiểm thử (test objective) là lý do ta kiểm thử: ví dụ tìm lỗi, xác nhận yêu cầu được đáp ứng, giảm rủi ro, tạo niềm tin vào chất lượng hoặc tuân thủ quy định. Mục tiêu thay đổi theo ngữ cảnh, sản phẩm, mức kiểm thử và rủi ro. Mục tiêu khác nhau dẫn tới cách kiểm thử khác nhau.",
       "exampleVi": "Với ứng dụng y tế, một mục tiêu kiểm thử quan trọng là chứng minh tuân thủ quy định pháp lý về dữ liệu bệnh nhân.",
       "confusedWith": [
         {
           "slug": "test-condition",
-          "noteVi": "Test objective là lý do kiểm thử, còn test condition là một khía cạnh cụ thể của hệ thống cần được thử."
+          "noteVi": "Mục tiêu kiểm thử là lý do kiểm thử, còn khía cạnh kiểm thử (test condition) là một khía cạnh cụ thể của hệ thống cần được thử."
         }
       ]
     },
@@ -473,11 +473,11 @@
       "confusedWith": [
         {
           "slug": "test-plan",
-          "noteVi": "Test planning là hoạt động, test plan là tài liệu kết quả."
+          "noteVi": "Lập kế hoạch kiểm thử là hoạt động, kế hoạch kiểm thử là tài liệu kết quả."
         },
         {
           "slug": "test-strategy",
-          "noteVi": "Test strategy là hướng dẫn chung về cách kiểm thử, test planning áp dụng nó vào một dự án hay vòng lặp cụ thể."
+          "noteVi": "Chiến lược kiểm thử là hướng dẫn chung về cách kiểm thử, lập kế hoạch kiểm thử áp dụng nó vào một dự án hay vòng lặp cụ thể."
         }
       ]
     },
@@ -491,17 +491,17 @@
       "synonyms": [],
       "seeAlso": [],
       "references": ["After ISO 29119-1"],
-      "termVi": "quy trình thực hiện kiểm thử (test procedure)",
-      "explainVi": "Test procedure là một chuỗi test case được sắp theo thứ tự thực hiện, kèm các bước cần làm để thiết lập điều kiện tiền đề và các bước dọn dẹp sau khi chạy. Nó được tạo ra trong giai đoạn triển khai kiểm thử (test implementation). Đừng nhầm với \"quy trình kiểm thử\" (test process), vốn là toàn bộ chuỗi hoạt động kiểm thử.",
+      "termVi": "trình tự thực hiện kiểm thử",
+      "explainVi": "Trình tự thực hiện kiểm thử là một chuỗi test case được sắp theo thứ tự thực hiện, kèm các bước cần làm để thiết lập điều kiện tiền đề và các bước dọn dẹp sau khi chạy. Nó được tạo ra trong giai đoạn triển khai kiểm thử (test implementation). Đừng nhầm với \"quy trình kiểm thử\" (test process), vốn là toàn bộ chuỗi hoạt động kiểm thử.",
       "exampleVi": "Bước 1: tạo tài khoản mới; chạy lần lượt test case đăng nhập, thêm hàng, thanh toán; cuối cùng xóa đơn hàng thử.",
       "confusedWith": [
         {
           "slug": "test-case",
-          "noteVi": "Test procedure gồm nhiều test case theo thứ tự cùng thao tác chuẩn bị và dọn dẹp."
+          "noteVi": "Trình tự thực hiện kiểm thử gồm nhiều test case theo thứ tự cùng thao tác chuẩn bị và dọn dẹp."
         },
         {
           "slug": "test-process",
-          "noteVi": "Test procedure là kịch bản chạy test cụ thể, test process là toàn bộ các hoạt động từ lập kế hoạch đến hoàn tất kiểm thử."
+          "noteVi": "Trình tự thực hiện kiểm thử là kịch bản chạy test cụ thể, quy trình kiểm thử là toàn bộ các hoạt động từ lập kế hoạch đến hoàn tất kiểm thử."
         }
       ]
     },
@@ -517,15 +517,15 @@
       "references": ["After ISO 29119-1"],
       "termVi": "quy trình kiểm thử",
       "explainVi": "Quy trình kiểm thử (test process) là tập hợp các hoạt động kiểm thử nhằm đạt mục tiêu kiểm thử. Theo CTFL gồm: lập kế hoạch, giám sát và kiểm soát, phân tích, thiết kế, triển khai, thực thi và hoàn tất kiểm thử. Các hoạt động này có thể chồng lấn, lặp lại và được điều chỉnh theo ngữ cảnh, không bắt buộc tuần tự cứng nhắc.",
-      "exampleVi": "Trong một sprint hai tuần, đội vừa phân tích story mới vừa chạy test cho story đã xong; các hoạt động của test process diễn ra song song.",
+      "exampleVi": "Trong một sprint hai tuần, đội vừa phân tích story mới vừa chạy test cho story đã xong; các hoạt động của quy trình kiểm thử diễn ra song song.",
       "confusedWith": [
         {
           "slug": "test-procedure",
-          "noteVi": "Test process là chuỗi hoạt động kiểm thử tổng thể, test procedure là thứ tự chạy các test case cụ thể."
+          "noteVi": "Quy trình kiểm thử là chuỗi hoạt động kiểm thử tổng thể, trình tự thực hiện kiểm thử (test procedure) là thứ tự chạy các test case cụ thể."
         },
         {
           "slug": "test-level",
-          "noteVi": "Test level là một lần áp dụng cụ thể của test process cho một mức như thành phần hay hệ thống."
+          "noteVi": "Mức kiểm thử là một lần áp dụng cụ thể của quy trình kiểm thử cho một mức như thành phần hay hệ thống."
         }
       ]
     },
@@ -555,16 +555,16 @@
       "seeAlso": ["quality control"],
       "references": [],
       "termVi": "kiểm thử",
-      "explainVi": "Kiểm thử (testing) là quá trình đánh giá chất lượng của phần mềm và các sản phẩm công việc liên quan, nhằm phát hiện khiếm khuyết và cung cấp thông tin để ra quyết định. Kiểm thử gồm cả kiểm thử động (chạy phần mềm) và kiểm thử tĩnh (review, phân tích tĩnh). Kiểm thử bao gồm cả xác minh (verification) và thẩm định (validation).",
-      "exampleVi": "Review user story trước khi lập trình và chạy thử ứng dụng trên điện thoại đều là testing.",
+      "explainVi": "Kiểm thử (testing) là quá trình đánh giá chất lượng của phần mềm và các sản phẩm công việc liên quan, nhằm phát hiện lỗi và cung cấp thông tin để ra quyết định. Kiểm thử gồm cả kiểm thử động (chạy phần mềm) và kiểm thử tĩnh (review, phân tích tĩnh). Kiểm thử bao gồm cả xác minh (verification) và thẩm định (validation).",
+      "exampleVi": "Rà soát user story trước khi lập trình và chạy thử ứng dụng trên điện thoại đều là kiểm thử.",
       "confusedWith": [
         {
           "slug": "debugging",
-          "noteVi": "Testing tìm ra thất bại hoặc khiếm khuyết, debugging tìm nguyên nhân và sửa."
+          "noteVi": "Kiểm thử tìm ra sự cố hoặc lỗi, gỡ lỗi tìm nguyên nhân và sửa."
         },
         {
           "slug": "quality-assurance",
-          "noteVi": "Testing là kiểm soát chất lượng hướng sản phẩm, QA hướng tới quy trình."
+          "noteVi": "Kiểm thử là kiểm soát chất lượng hướng sản phẩm, QA hướng tới quy trình."
         }
       ]
     },
@@ -578,9 +578,9 @@
       "synonyms": [],
       "seeAlso": [],
       "references": ["After ISO 29119-1"],
-      "termVi": "sản phẩm kiểm thử (testware)",
-      "explainVi": "Testware là mọi sản phẩm công việc được tạo ra trong quy trình kiểm thử: kế hoạch, test condition, test case, script tự động, dữ liệu kiểm thử, báo cáo, nhật ký kiểm thử. Quản lý cấu hình testware giúp tái sử dụng và truy vết. Ở hoạt động hoàn tất kiểm thử, testware được lưu lại cho các lần sau.",
-      "exampleVi": "Thư mục chứa bộ test Playwright, file CSV dữ liệu mẫu và báo cáo kết quả của sprint vừa rồi đều là testware.",
+      "termVi": "sản phẩm kiểm thử",
+      "explainVi": "Sản phẩm kiểm thử là mọi sản phẩm công việc được tạo ra trong quy trình kiểm thử: kế hoạch, khía cạnh kiểm thử (test condition), test case, script tự động, dữ liệu kiểm thử, báo cáo, nhật ký kiểm thử. Quản lý cấu hình sản phẩm kiểm thử giúp tái sử dụng và truy vết. Ở hoạt động hoàn tất kiểm thử, sản phẩm kiểm thử được lưu lại cho các lần sau.",
+      "exampleVi": "Thư mục chứa bộ test Playwright, file CSV dữ liệu mẫu và báo cáo kết quả của sprint vừa rồi đều là sản phẩm kiểm thử.",
       "confusedWith": []
     },
     {
@@ -593,8 +593,8 @@
       "synonyms": [],
       "seeAlso": [],
       "references": ["IREB Glossary"],
-      "termVi": "truy vết",
-      "explainVi": "Truy vết (traceability) là khả năng liên kết rõ ràng giữa các sản phẩm công việc liên quan, ví dụ từ yêu cầu đến test condition, test case, kết quả và khiếm khuyết. Nó giúp đánh giá độ bao phủ, phân tích tác động khi có thay đổi và chứng minh với các bên liên quan rằng yêu cầu đã được kiểm thử. Truy vết tốt cũng giúp báo cáo dễ hiểu hơn.",
+      "termVi": "khả năng truy vết",
+      "explainVi": "Khả năng truy vết (traceability) là việc liên kết rõ ràng giữa các sản phẩm công việc liên quan, ví dụ từ yêu cầu đến khía cạnh kiểm thử (test condition), test case, kết quả và lỗi. Nó giúp đánh giá độ bao phủ, phân tích ảnh hưởng khi có thay đổi và chứng minh với các bên liên quan rằng yêu cầu đã được kiểm thử. Truy vết tốt cũng giúp báo cáo dễ hiểu hơn.",
       "exampleVi": "Khi yêu cầu \"giới hạn rút tiền 20 triệu/ngày\" thay đổi, ma trận truy vết cho biết ngay 6 test case cần cập nhật.",
       "confusedWith": []
     },
@@ -608,13 +608,13 @@
       "synonyms": [],
       "seeAlso": [],
       "references": [],
-      "termVi": "thẩm định (xác nhận đúng nhu cầu)",
+      "termVi": "thẩm định",
       "explainVi": "Thẩm định (validation) kiểm tra xem sản phẩm có đáp ứng đúng nhu cầu thực tế của người dùng và các bên liên quan trong môi trường sử dụng hay không. Câu hỏi đặc trưng: \"Chúng ta có làm ra đúng sản phẩm cần làm không?\". Một sản phẩm có thể đúng đặc tả nhưng vẫn không đạt thẩm định nếu đặc tả hiểu sai nhu cầu.",
       "exampleVi": "Ứng dụng đặt lịch khám đúng mọi đặc tả nhưng người cao tuổi không biết dùng; kiểm thử chấp nhận với bệnh nhân thật phát hiện điều này.",
       "confusedWith": [
         {
           "slug": "verification",
-          "noteVi": "Verification so với đặc tả (\"làm đúng cách không?\"), validation so với nhu cầu thực (\"làm đúng thứ cần làm không?\")."
+          "noteVi": "Xác minh so với đặc tả (\"làm đúng cách không?\"), thẩm định so với nhu cầu thực (\"làm đúng thứ cần làm không?\")."
         }
       ]
     },
@@ -628,13 +628,13 @@
       "synonyms": [],
       "seeAlso": [],
       "references": [],
-      "termVi": "xác minh (đúng đặc tả)",
-      "explainVi": "Xác minh (verification) kiểm tra xem sản phẩm công việc có đáp ứng đúng các yêu cầu, đặc tả đã định hay không. Câu hỏi đặc trưng: \"Chúng ta có làm sản phẩm đúng cách không?\". Review mã theo thiết kế hay chạy test theo đặc tả là các hoạt động xác minh.",
-      "exampleVi": "Đặc tả ghi mã OTP có 6 chữ số và hết hạn sau 5 phút; tester kiểm tra đúng hai điều đó là đang verification.",
+      "termVi": "xác minh",
+      "explainVi": "Xác minh (verification) kiểm tra xem sản phẩm công việc có đáp ứng đúng các yêu cầu, đặc tả đã định hay không. Câu hỏi đặc trưng: \"Chúng ta có làm sản phẩm đúng cách không?\". Rà soát mã theo thiết kế hay chạy test theo đặc tả là các hoạt động xác minh.",
+      "exampleVi": "Đặc tả ghi mã OTP có 6 chữ số và hết hạn sau 5 phút; tester kiểm tra đúng hai điều đó là đang xác minh.",
       "confusedWith": [
         {
           "slug": "validation",
-          "noteVi": "Verification so với đặc tả, validation so với nhu cầu thực của người dùng."
+          "noteVi": "Xác minh so với đặc tả, thẩm định so với nhu cầu thực của người dùng."
         }
       ]
     },
@@ -649,16 +649,16 @@
       "seeAlso": ["user acceptance testing"],
       "references": [],
       "termVi": "kiểm thử chấp nhận",
-      "explainVi": "Kiểm thử chấp nhận (acceptance testing) là cấp kiểm thử (test level) nhằm thẩm định hệ thống có sẵn sàng để triển khai và đáp ứng nhu cầu nghiệp vụ hay không, thường do khách hàng hoặc người dùng thực hiện. Các dạng chính: chấp nhận bởi người dùng (UAT), vận hành, hợp đồng và quy định, alpha và beta. Mục tiêu chính là tạo niềm tin và quyết định có chấp nhận hệ thống không, không phải tìm thật nhiều lỗi.",
+      "explainVi": "Kiểm thử chấp nhận (acceptance testing) là mức kiểm thử (test level) nhằm thẩm định hệ thống có sẵn sàng để triển khai và đáp ứng nhu cầu nghiệp vụ hay không, thường do khách hàng hoặc người dùng thực hiện. Các dạng chính: chấp nhận bởi người dùng (UAT), vận hành, hợp đồng và quy định, alpha và beta. Mục tiêu chính là tạo niềm tin và quyết định có chấp nhận hệ thống không, không phải tìm thật nhiều lỗi.",
       "exampleVi": "Trước khi ký nghiệm thu, nhân viên kế toán của khách hàng dùng thử phần mềm lương mới với dữ liệu tháng trước.",
       "confusedWith": [
         {
           "slug": "acceptance-criteria",
-          "noteVi": "Acceptance testing là một cấp kiểm thử, acceptance criteria là các điều kiện một user story hay sản phẩm phải thỏa mãn để được chấp nhận."
+          "noteVi": "Kiểm thử chấp nhận là một mức kiểm thử, tiêu chí chấp nhận là các điều kiện một user story hay sản phẩm phải thỏa mãn để được chấp nhận."
         },
         {
           "slug": "system-testing",
-          "noteVi": "System testing thường do đội test kiểm tra hệ thống theo đặc tả, acceptance testing do khách hàng/người dùng kiểm tra xem có dùng được cho nghiệp vụ không."
+          "noteVi": "Kiểm thử hệ thống thường do đội test kiểm tra hệ thống theo đặc tả, kiểm thử chấp nhận do khách hàng/người dùng kiểm tra xem có dùng được cho nghiệp vụ không."
         }
       ]
     },
@@ -673,7 +673,7 @@
       "seeAlso": [],
       "references": [],
       "termVi": "kiểm thử hộp đen",
-      "explainVi": "Kiểm thử hộp đen (black-box testing) dựa trên đặc tả và hành vi bên ngoài của hệ thống, không cần biết cấu trúc mã bên trong. Tester chỉ quan tâm đầu vào và đầu ra có đúng yêu cầu hay không. Cách tiếp cận này áp dụng được ở mọi cấp kiểm thử.",
+      "explainVi": "Kiểm thử hộp đen (black-box testing) dựa trên đặc tả và hành vi bên ngoài của hệ thống, không cần biết cấu trúc mã bên trong. Tester chỉ quan tâm đầu vào và đầu ra có đúng yêu cầu hay không. Cách tiếp cận này áp dụng được ở mọi mức kiểm thử.",
       "exampleVi": "Tester nhập số tiền chuyển khoản lớn hơn số dư và kiểm tra thông báo lỗi, mà không cần xem mã xử lý.",
       "confusedWith": [
         {
@@ -682,7 +682,7 @@
         },
         {
           "slug": "black-box-test-technique",
-          "noteVi": "Black-box testing là cách tiếp cận chung, black-box test technique là kỹ thuật cụ thể như phân vùng tương đương hay giá trị biên."
+          "noteVi": "Kiểm thử hộp đen là cách tiếp cận chung, kỹ thuật kiểm thử hộp đen là kỹ thuật cụ thể như phân vùng tương đương hay giá trị biên."
         }
       ]
     },
@@ -702,11 +702,11 @@
       "confusedWith": [
         {
           "slug": "system-integration-testing",
-          "noteVi": "Component integration testing kiểm tra các thành phần trong một hệ thống, system integration testing kiểm tra giao tiếp giữa các hệ thống khác nhau."
+          "noteVi": "Kiểm thử tích hợp thành phần kiểm tra các thành phần trong một hệ thống, kiểm thử tích hợp hệ thống kiểm tra giao tiếp giữa các hệ thống khác nhau."
         },
         {
           "slug": "component-testing",
-          "noteVi": "Component testing thử từng thành phần riêng lẻ, component integration testing thử chỗ chúng kết nối với nhau."
+          "noteVi": "Kiểm thử thành phần thử từng thành phần riêng lẻ, kiểm thử tích hợp thành phần thử chỗ chúng kết nối với nhau."
         }
       ]
     },
@@ -720,13 +720,13 @@
       "synonyms": ["module testing"],
       "seeAlso": [],
       "references": [],
-      "termVi": "kiểm thử thành phần (kiểm thử đơn vị)",
-      "explainVi": "Kiểm thử thành phần (component testing, hay unit testing) là cấp kiểm thử tập trung vào từng thành phần riêng lẻ, tách biệt khỏi phần còn lại của hệ thống. Thường do lập trình viên viết và chạy tự động, hay cần stub/driver hoặc framework kiểm thử đơn vị. Đây là tầng dưới cùng, nhiều test nhất của tháp kiểm thử (test pyramid).",
+      "termVi": "kiểm thử thành phần",
+      "explainVi": "Kiểm thử thành phần (component testing, hay unit testing) là mức kiểm thử tập trung vào từng thành phần riêng lẻ, tách biệt khỏi phần còn lại của hệ thống. Thường do lập trình viên viết và chạy tự động, hay cần stub/driver hoặc framework kiểm thử đơn vị. Đây là tầng dưới cùng, nhiều test nhất của tháp kiểm thử (test pyramid).",
       "exampleVi": "Lập trình viên viết test JUnit cho hàm tinhLaiKep() với nhiều mức lãi suất khác nhau.",
       "confusedWith": [
         {
           "slug": "component-integration-testing",
-          "noteVi": "Component testing thử một thành phần riêng, component integration testing thử sự tương tác giữa các thành phần."
+          "noteVi": "Kiểm thử thành phần thử một thành phần riêng, kiểm thử tích hợp thành phần thử sự tương tác giữa các thành phần."
         }
       ]
     },
@@ -740,13 +740,13 @@
       "synonyms": ["retesting"],
       "seeAlso": [],
       "references": [],
-      "termVi": "kiểm thử xác nhận (retest)",
-      "explainVi": "Kiểm thử xác nhận (confirmation testing) được thực hiện sau khi một khiếm khuyết đã được sửa, để xác nhận rằng thất bại cũ không còn xảy ra. Thường chạy lại chính các test đã fail trước đó. Nó chỉ kiểm tra chỗ đã sửa, không đảm bảo các phần khác không bị ảnh hưởng.",
+      "termVi": "kiểm thử xác nhận",
+      "explainVi": "Kiểm thử xác nhận (confirmation testing) được thực hiện sau khi một lỗi đã được sửa, để xác nhận rằng sự cố cũ không còn xảy ra. Thường chạy lại chính các test đã fail trước đó. Nó chỉ kiểm tra chỗ đã sửa, không đảm bảo các phần khác không bị ảnh hưởng.",
       "exampleVi": "Lỗi \"không áp được mã giảm giá\" đã được sửa; tester chạy lại đúng test case đó và thấy giảm giá đã được áp.",
       "confusedWith": [
         {
           "slug": "regression-testing",
-          "noteVi": "Confirmation testing kiểm tra lỗi đã sửa thật chưa, regression testing kiểm tra việc thay đổi có làm hỏng phần khác không."
+          "noteVi": "Kiểm thử xác nhận kiểm tra lỗi đã sửa thật chưa, kiểm thử hồi quy kiểm tra việc thay đổi có làm hỏng phần khác không."
         }
       ]
     },
@@ -761,16 +761,16 @@
       "seeAlso": [],
       "references": ["After ISO 24765"],
       "termVi": "kiểm thử chức năng",
-      "explainVi": "Kiểm thử chức năng (functional testing) là loại kiểm thử (test type) đánh giá hệ thống làm \"cái gì\": các chức năng có đầy đủ, đúng và phù hợp với mục đích sử dụng hay không. Nó có thể thực hiện ở mọi cấp kiểm thử. Phân biệt với kiểm thử phi chức năng, vốn đánh giá hệ thống hoạt động \"tốt như thế nào\".",
+      "explainVi": "Kiểm thử chức năng (functional testing) là loại kiểm thử (test type) đánh giá hệ thống làm \"cái gì\": các chức năng có đầy đủ, đúng và phù hợp với mục đích sử dụng hay không. Nó có thể thực hiện ở mọi mức kiểm thử. Phân biệt với kiểm thử phi chức năng, vốn đánh giá hệ thống hoạt động \"tốt như thế nào\".",
       "exampleVi": "Kiểm tra khi chuyển 1 triệu đồng thì tài khoản gửi bị trừ đúng 1 triệu và tài khoản nhận được cộng đúng 1 triệu.",
       "confusedWith": [
         {
           "slug": "non-functional-testing",
-          "noteVi": "Functional testing kiểm tra hệ thống làm gì, non-functional testing kiểm tra hệ thống làm tốt đến đâu (hiệu năng, bảo mật, khả năng dùng…)."
+          "noteVi": "Kiểm thử chức năng kiểm tra hệ thống làm gì, kiểm thử phi chức năng kiểm tra hệ thống làm tốt đến đâu (hiệu năng, bảo mật, khả năng dùng…)."
         },
         {
           "slug": "black-box-testing",
-          "noteVi": "Functional testing là loại kiểm thử theo mục tiêu, black-box là cách tiếp cận dựa trên đặc tả; kiểm thử chức năng thường dùng kỹ thuật hộp đen nhưng hai khái niệm không đồng nhất."
+          "noteVi": "Kiểm thử chức năng là loại kiểm thử theo mục tiêu, black-box là cách tiếp cận dựa trên đặc tả; kiểm thử chức năng thường dùng kỹ thuật hộp đen nhưng hai khái niệm không đồng nhất."
         }
       ]
     },
@@ -785,12 +785,12 @@
       "seeAlso": [],
       "references": [],
       "termVi": "kiểm thử tích hợp",
-      "explainVi": "Kiểm thử tích hợp (integration testing) là cấp kiểm thử tập trung vào tương tác và giao diện giữa các thành phần hoặc giữa các hệ thống. CTFL chia thành hai cấp: tích hợp thành phần (component integration) và tích hợp hệ thống (system integration). Lỗi điển hình là dữ liệu truyền sai định dạng, gọi API sai thứ tự hoặc hiểu khác nhau về giao diện.",
+      "explainVi": "Kiểm thử tích hợp (integration testing) là mức kiểm thử tập trung vào tương tác và giao diện giữa các thành phần hoặc giữa các hệ thống. CTFL chia thành hai cấp: tích hợp thành phần (component integration) và tích hợp hệ thống (system integration). Lỗi điển hình là dữ liệu truyền sai định dạng, gọi API sai thứ tự hoặc hiểu khác nhau về giao diện.",
       "exampleVi": "Kiểm tra màn hình đặt vé gửi đúng thông tin chuyến bay sang dịch vụ thanh toán và nhận lại mã giao dịch.",
       "confusedWith": [
         {
           "slug": "system-testing",
-          "noteVi": "Integration testing tập trung vào chỗ nối giữa các phần, system testing đánh giá toàn bộ hệ thống như một khối."
+          "noteVi": "Kiểm thử tích hợp tập trung vào chỗ nối giữa các phần, kiểm thử hệ thống đánh giá toàn bộ hệ thống như một khối."
         }
       ]
     },
@@ -805,12 +805,12 @@
       "seeAlso": [],
       "references": [],
       "termVi": "kiểm thử bảo trì",
-      "explainVi": "Kiểm thử bảo trì (maintenance testing) là kiểm thử một hệ thống đang vận hành khi nó hoặc môi trường của nó thay đổi: sửa lỗi, nâng cấp, chuyển nền tảng, hoặc ngừng sử dụng (cần kiểm thử việc lưu trữ, di chuyển dữ liệu). Phạm vi phụ thuộc vào rủi ro, quy mô thay đổi và kích thước hệ thống, thường dựa trên phân tích tác động (impact analysis). Nó bao gồm cả kiểm thử xác nhận và kiểm thử hồi quy.",
+      "explainVi": "Kiểm thử bảo trì (maintenance testing) là kiểm thử một hệ thống đang vận hành khi nó hoặc môi trường của nó thay đổi: sửa lỗi, nâng cấp, chuyển nền tảng, hoặc ngừng sử dụng (cần kiểm thử việc lưu trữ, di chuyển dữ liệu). Phạm vi phụ thuộc vào rủi ro, quy mô thay đổi và kích thước hệ thống, thường dựa trên phân tích ảnh hưởng (impact analysis). Nó bao gồm cả kiểm thử xác nhận và kiểm thử hồi quy.",
       "exampleVi": "Ngân hàng chuyển cơ sở dữ liệu lên nền tảng đám mây; đội test kiểm tra dữ liệu khách hàng được chuyển đầy đủ và các chức năng cũ vẫn chạy.",
       "confusedWith": [
         {
           "slug": "regression-testing",
-          "noteVi": "Regression testing là một phần của maintenance testing; maintenance testing là toàn bộ việc kiểm thử hệ thống đang vận hành khi có thay đổi."
+          "noteVi": "Kiểm thử hồi quy là một phần của kiểm thử bảo trì; kiểm thử bảo trì là toàn bộ việc kiểm thử hệ thống đang vận hành khi có thay đổi."
         }
       ]
     },
@@ -825,12 +825,12 @@
       "seeAlso": [],
       "references": [],
       "termVi": "kiểm thử phi chức năng",
-      "explainVi": "Kiểm thử phi chức năng (non-functional testing) đánh giá hệ thống hoạt động tốt đến đâu: hiệu năng, bảo mật, khả năng sử dụng, tương thích, độ tin cậy, khả năng bảo trì, tính di động… CTFL khuyến khích làm sớm, kể cả ở cấp thành phần, vì phát hiện muộn có thể đe dọa cả dự án. Nhiều loại cần môi trường kiểm thử đặc thù.",
+      "explainVi": "Kiểm thử phi chức năng (non-functional testing) đánh giá hệ thống hoạt động tốt đến đâu: hiệu năng, bảo mật, khả năng sử dụng, tương thích, độ tin cậy, khả năng bảo trì, tính di động… CTFL khuyến khích làm sớm, kể cả ở mức thành phần, vì phát hiện muộn có thể đe dọa cả dự án. Nhiều loại cần môi trường kiểm thử đặc thù.",
       "exampleVi": "Đo thời gian tải trang chủ khi có 5.000 người truy cập cùng lúc, yêu cầu dưới 2 giây.",
       "confusedWith": [
         {
           "slug": "functional-testing",
-          "noteVi": "Non-functional testing đánh giá chất lượng hoạt động, functional testing đánh giá chức năng có đúng không."
+          "noteVi": "Kiểm thử phi chức năng đánh giá chất lượng hoạt động, kiểm thử chức năng đánh giá chức năng có đúng không."
         }
       ]
     },
@@ -845,16 +845,16 @@
       "seeAlso": [],
       "references": [],
       "termVi": "kiểm thử hồi quy",
-      "explainVi": "Kiểm thử hồi quy (regression testing) kiểm tra xem một thay đổi (sửa lỗi, tính năng mới, đổi môi trường) có vô tình gây lỗi ở những phần không bị sửa hay không. Bộ test hồi quy chạy lặp lại nhiều lần nên rất phù hợp để tự động hóa, đặc biệt trong CI/CD. Phân tích tác động giúp chọn phạm vi hồi quy hợp lý.",
+      "explainVi": "Kiểm thử hồi quy (regression testing) kiểm tra xem một thay đổi (sửa lỗi, tính năng mới, đổi môi trường) có vô tình gây lỗi ở những phần không bị sửa hay không. Bộ test hồi quy chạy lặp lại nhiều lần nên rất phù hợp để tự động hóa, đặc biệt trong CI/CD. Phân tích ảnh hưởng giúp chọn phạm vi hồi quy hợp lý.",
       "exampleVi": "Sau khi sửa lỗi mã giảm giá, đội chạy lại toàn bộ bộ test thanh toán và phát hiện thanh toán bằng ví điện tử bị hỏng.",
       "confusedWith": [
         {
           "slug": "confirmation-testing",
-          "noteVi": "Regression testing tìm lỗi mới ở vùng không đổi, confirmation testing kiểm tra lỗi cũ đã được sửa chưa."
+          "noteVi": "Kiểm thử hồi quy tìm lỗi mới ở vùng không đổi, kiểm thử xác nhận kiểm tra lỗi cũ đã được sửa chưa."
         },
         {
           "slug": "maintenance-testing",
-          "noteVi": "Regression testing là một loại kiểm thử liên quan đến thay đổi, áp dụng cả khi phát triển; maintenance testing chỉ nói về hệ thống đã vận hành."
+          "noteVi": "Kiểm thử hồi quy là một loại kiểm thử liên quan đến thay đổi, áp dụng cả khi phát triển; kiểm thử bảo trì chỉ nói về hệ thống đã vận hành."
         }
       ]
     },
@@ -868,8 +868,8 @@
       "synonyms": [],
       "seeAlso": ["shift right"],
       "references": [],
-      "termVi": "dịch chuyển sang trái (kiểm thử sớm)",
-      "explainVi": "Shift left là cách tiếp cận đưa hoạt động kiểm thử và đảm bảo chất lượng lên sớm nhất có thể trong vòng đời phát triển, gắn với nguyên tắc kiểm thử sớm. Ví dụ: review đặc tả, viết test trước khi viết mã, dùng CI và phân tích tĩnh, làm kiểm thử phi chức năng từ cấp thành phần. Nó tốn thêm công sức lúc đầu nhưng giảm chi phí sửa lỗi về sau; không có nghĩa là bỏ qua kiểm thử ở giai đoạn muộn.",
+      "termVi": "shift left (kiểm thử sớm)",
+      "explainVi": "Shift left (kiểm thử sớm) là cách tiếp cận đưa hoạt động kiểm thử và đảm bảo chất lượng lên sớm nhất có thể trong vòng đời phát triển, gắn với nguyên tắc kiểm thử sớm. Ví dụ: rà soát đặc tả, viết test trước khi viết mã, dùng CI và phân tích tĩnh, làm kiểm thử phi chức năng từ mức thành phần. Nó tốn thêm công sức lúc đầu nhưng giảm chi phí sửa lỗi về sau; không có nghĩa là bỏ qua kiểm thử ở giai đoạn muộn.",
       "exampleVi": "Tester tham gia buổi viết user story và phát hiện quy tắc hoàn tiền mâu thuẫn trước khi có dòng mã nào.",
       "confusedWith": []
     },
@@ -889,11 +889,11 @@
       "confusedWith": [
         {
           "slug": "component-integration-testing",
-          "noteVi": "System integration testing kiểm tra giao tiếp giữa các hệ thống, component integration testing kiểm tra giữa các thành phần trong một hệ thống."
+          "noteVi": "Kiểm thử tích hợp hệ thống kiểm tra giao tiếp giữa các hệ thống, kiểm thử tích hợp thành phần kiểm tra giữa các thành phần trong một hệ thống."
         },
         {
           "slug": "system-testing",
-          "noteVi": "System testing đánh giá một hệ thống như một khối, system integration testing đánh giá chỗ hệ thống đó kết nối với hệ thống khác."
+          "noteVi": "Kiểm thử hệ thống đánh giá một hệ thống như một khối, kiểm thử tích hợp hệ thống đánh giá chỗ hệ thống đó kết nối với hệ thống khác."
         }
       ]
     },
@@ -908,16 +908,16 @@
       "seeAlso": [],
       "references": [],
       "termVi": "kiểm thử hệ thống",
-      "explainVi": "Kiểm thử hệ thống (system testing) là cấp kiểm thử đánh giá toàn bộ hệ thống đã tích hợp, gồm cả hành vi đầu-cuối, chức năng và phi chức năng, so với đặc tả. Thường do đội kiểm thử độc lập thực hiện trên môi trường gần với thực tế. Một số đặc tính như khả năng sử dụng chỉ đánh giá được đầy đủ ở cấp này.",
+      "explainVi": "Kiểm thử hệ thống (system testing) là mức kiểm thử đánh giá toàn bộ hệ thống đã tích hợp, gồm cả hành vi đầu-cuối, chức năng và phi chức năng, so với đặc tả. Thường do đội kiểm thử độc lập thực hiện trên môi trường gần với thực tế. Một số đặc tính như khả năng sử dụng chỉ đánh giá được đầy đủ ở cấp này.",
       "exampleVi": "Đội test chạy luồng hoàn chỉnh: đăng ký, tìm sản phẩm, đặt hàng, thanh toán và nhận email xác nhận trên môi trường staging.",
       "confusedWith": [
         {
           "slug": "acceptance-testing",
-          "noteVi": "System testing xác minh hệ thống đúng đặc tả, acceptance testing thẩm định hệ thống có đáp ứng nhu cầu và được chấp nhận không."
+          "noteVi": "Kiểm thử hệ thống xác minh hệ thống đúng đặc tả, kiểm thử chấp nhận thẩm định hệ thống có đáp ứng nhu cầu và được chấp nhận không."
         },
         {
           "slug": "system-integration-testing",
-          "noteVi": "System testing nhìn vào một hệ thống, system integration testing nhìn vào kết nối giữa các hệ thống."
+          "noteVi": "Kiểm thử hệ thống nhìn vào một hệ thống, kiểm thử tích hợp hệ thống nhìn vào kết nối giữa các hệ thống."
         }
       ]
     },
@@ -931,13 +931,13 @@
       "synonyms": ["test stage"],
       "seeAlso": [],
       "references": [],
-      "termVi": "cấp kiểm thử",
-      "explainVi": "Cấp kiểm thử (test level) là một nhóm hoạt động kiểm thử được tổ chức và quản lý cùng nhau, gắn với một giai đoạn phát triển: thành phần, tích hợp thành phần, hệ thống, tích hợp hệ thống, chấp nhận. Mỗi cấp có đối tượng, mục tiêu, cơ sở kiểm thử, loại lỗi và trách nhiệm riêng. Về bản chất, mỗi cấp là một lần áp dụng quy trình kiểm thử.",
-      "exampleVi": "Một dự án có thể có kiểm thử thành phần do lập trình viên làm và kiểm thử chấp nhận do khách hàng làm; đó là hai test level.",
+      "termVi": "mức kiểm thử",
+      "explainVi": "Mức kiểm thử (test level) là một nhóm hoạt động kiểm thử được tổ chức và quản lý cùng nhau, gắn với một giai đoạn phát triển: thành phần, tích hợp thành phần, hệ thống, tích hợp hệ thống, chấp nhận. Mỗi cấp có đối tượng, mục tiêu, cơ sở kiểm thử, loại lỗi và trách nhiệm riêng. Về bản chất, mỗi cấp là một lần áp dụng quy trình kiểm thử.",
+      "exampleVi": "Một dự án có thể có kiểm thử thành phần do lập trình viên làm và kiểm thử chấp nhận do khách hàng làm; đó là hai mức kiểm thử.",
       "confusedWith": [
         {
           "slug": "test-type",
-          "noteVi": "Test level trả lời \"kiểm thử ở mức nào\" (thành phần, hệ thống…), test type trả lời \"kiểm thử đặc tính gì\" (chức năng, hiệu năng…); mọi test type có thể làm ở mọi test level."
+          "noteVi": "Mức kiểm thử trả lời \"kiểm thử ở mức nào\" (thành phần, hệ thống…), loại kiểm thử trả lời \"kiểm thử đặc tính gì\" (chức năng, hiệu năng…); mọi loại kiểm thử có thể làm ở mọi mức kiểm thử."
         }
       ]
     },
@@ -952,12 +952,12 @@
       "seeAlso": [],
       "references": ["After TMap"],
       "termVi": "loại kiểm thử",
-      "explainVi": "Loại kiểm thử (test type) là nhóm hoạt động kiểm thử hướng tới một đặc tính cụ thể của hệ thống. CTFL nêu bốn loại: kiểm thử chức năng, phi chức năng, hộp đen và hộp trắng; ngoài ra có kiểm thử liên quan đến thay đổi (xác nhận, hồi quy). Mọi loại kiểm thử đều có thể áp dụng ở mọi cấp kiểm thử.",
-      "exampleVi": "Kiểm thử hiệu năng có thể làm ở cấp thành phần (đo tốc độ một hàm) lẫn cấp hệ thống (tải toàn bộ website).",
+      "explainVi": "Loại kiểm thử (test type) là nhóm hoạt động kiểm thử hướng tới một đặc tính cụ thể của hệ thống. CTFL nêu bốn loại: kiểm thử chức năng, phi chức năng, hộp đen và hộp trắng; ngoài ra có kiểm thử liên quan đến thay đổi (xác nhận, hồi quy). Mọi loại kiểm thử đều có thể áp dụng ở mọi mức kiểm thử.",
+      "exampleVi": "Kiểm thử hiệu năng có thể làm ở mức thành phần (đo tốc độ một hàm) lẫn mức hệ thống (tải toàn bộ website).",
       "confusedWith": [
         {
           "slug": "test-level",
-          "noteVi": "Test type theo đặc tính cần đánh giá, test level theo giai đoạn/mức tích hợp của hệ thống."
+          "noteVi": "Loại kiểm thử theo đặc tính cần đánh giá, mức kiểm thử theo giai đoạn/mức tích hợp của hệ thống."
         }
       ]
     },
@@ -980,7 +980,7 @@
       "seeAlso": [],
       "references": [],
       "termVi": "kiểm thử hộp trắng",
-      "explainVi": "Kiểm thử hộp trắng (white-box testing) thiết kế test dựa trên cấu trúc bên trong của hệ thống như mã nguồn, luồng điều khiển, kiến trúc hay luồng dữ liệu. Mục tiêu là bao phủ cấu trúc ở mức chấp nhận được, ví dụ mọi câu lệnh hoặc mọi nhánh. Nó có thể áp dụng ở mọi cấp kiểm thử, không chỉ cấp thành phần.",
+      "explainVi": "Kiểm thử hộp trắng (white-box testing) thiết kế test dựa trên cấu trúc bên trong của hệ thống như mã nguồn, luồng điều khiển, kiến trúc hay luồng dữ liệu. Mục tiêu là bao phủ cấu trúc ở mức chấp nhận được, ví dụ mọi câu lệnh hoặc mọi nhánh. Nó có thể áp dụng ở mọi mức kiểm thử, không chỉ mức thành phần.",
       "exampleVi": "Đọc mã hàm tính phí, thấy có ba nhánh if-else nên thiết kế test để đi qua cả ba nhánh.",
       "confusedWith": [
         {
@@ -989,7 +989,7 @@
         },
         {
           "slug": "white-box-test-technique",
-          "noteVi": "White-box testing là cách tiếp cận chung, white-box test technique là kỹ thuật cụ thể như kiểm thử câu lệnh hay nhánh."
+          "noteVi": "Kiểm thử hộp trắng là cách tiếp cận chung, kỹ thuật kiểm thử hộp trắng là kỹ thuật cụ thể như kiểm thử câu lệnh hay nhánh."
         }
       ]
     },
@@ -1004,16 +1004,16 @@
       "seeAlso": [],
       "references": ["After ISO 24765"],
       "termVi": "bất thường",
-      "explainVi": "Bất thường (anomaly) là bất kỳ điều gì khác với mong đợi, phát hiện được qua kiểm thử tĩnh hoặc động. Bất thường chưa chắc là khiếm khuyết: có thể do test case sai, dữ liệu sai, môi trường lỗi hoặc tester hiểu nhầm yêu cầu. Vì vậy cần phân tích trước khi kết luận và ghi báo cáo khiếm khuyết.",
+      "explainVi": "Bất thường (anomaly) là bất kỳ điều gì khác với mong đợi, phát hiện được qua kiểm thử tĩnh hoặc động. Bất thường chưa chắc là lỗi: có thể do test case sai, dữ liệu sai, môi trường lỗi hoặc tester hiểu nhầm yêu cầu. Vì vậy cần phân tích trước khi kết luận và ghi báo cáo lỗi.",
       "exampleVi": "Báo cáo hiển thị tổng doanh thu lệch 5%; sau khi kiểm tra hóa ra dữ liệu test bị nạp thiếu, không phải lỗi phần mềm.",
       "confusedWith": [
         {
           "slug": "defect",
-          "noteVi": "Anomaly là điều khác mong đợi cần điều tra, defect là khiếm khuyết đã được xác định nằm trong sản phẩm."
+          "noteVi": "Bất thường là điều khác mong đợi cần điều tra, lỗi là chỗ sai đã được xác định nằm trong sản phẩm."
         },
         {
           "slug": "failure",
-          "noteVi": "Failure là một trường hợp anomaly khi phần mềm thật sự chạy sai, nhưng anomaly còn gồm cả các báo động giả."
+          "noteVi": "Sự cố là một trường hợp bất thường khi phần mềm thật sự chạy sai, nhưng bất thường còn gồm cả các báo động giả."
         }
       ]
     },
@@ -1028,12 +1028,12 @@
       "seeAlso": ["static testing"],
       "references": ["After ISO 29119-1"],
       "termVi": "kiểm thử động",
-      "explainVi": "Kiểm thử động (dynamic testing) là kiểm thử bằng cách thực thi phần mềm và quan sát hành vi, kết quả. Nó phát hiện thất bại (failure), sau đó cần phân tích để tìm khiếm khuyết gây ra. Một số đặc tính như hiệu năng chỉ đánh giá được khi chạy chương trình.",
+      "explainVi": "Kiểm thử động (dynamic testing) là kiểm thử bằng cách thực thi phần mềm và quan sát hành vi, kết quả. Nó phát hiện sự cố (failure), sau đó cần phân tích để tìm lỗi gây ra. Một số đặc tính như hiệu năng chỉ đánh giá được khi chạy chương trình.",
       "exampleVi": "Chạy ứng dụng, nhập dữ liệu vào form đặt vé và kiểm tra vé được tạo đúng là kiểm thử động.",
       "confusedWith": [
         {
           "slug": "static-testing",
-          "noteVi": "Dynamic testing chạy phần mềm và phát hiện failure, static testing không chạy và tìm defect trực tiếp trong sản phẩm."
+          "noteVi": "Kiểm thử động chạy phần mềm và phát hiện sự cố, kiểm thử tĩnh không chạy và tìm lỗi trực tiếp trong sản phẩm."
         }
       ]
     },
@@ -1047,13 +1047,13 @@
       "synonyms": [],
       "seeAlso": [],
       "references": ["After ISO 20246"],
-      "termVi": "review chính thức",
-      "explainVi": "Review chính thức (formal review) tuân theo một quy trình được định nghĩa, có vai trò rõ ràng và tạo ra kết quả được ghi lại chính thức như danh sách vấn đề hay biên bản. Walkthrough, technical review và inspection đều là formal review với mức độ hình thức tăng dần. Mức độ hình thức được chọn theo mục tiêu, rủi ro và yêu cầu tuân thủ.",
-      "exampleVi": "Trước khi duyệt thiết kế cơ sở dữ liệu, nhóm tổ chức buổi review có người điều phối, thư ký ghi biên bản và danh sách lỗi được lưu vào hệ thống.",
+      "termVi": "rà soát chính thức",
+      "explainVi": "Rà soát chính thức (formal review) tuân theo một quy trình được định nghĩa, có vai trò rõ ràng và tạo ra kết quả được ghi lại chính thức như danh sách vấn đề hay biên bản. Rà soát có hướng dẫn (walkthrough), rà soát kỹ thuật và đánh giá chuyên sâu (inspection) đều là rà soát chính thức với mức độ hình thức tăng dần. Mức độ hình thức được chọn theo mục tiêu, rủi ro và yêu cầu tuân thủ.",
+      "exampleVi": "Trước khi duyệt thiết kế cơ sở dữ liệu, nhóm tổ chức buổi rà soát có điều phối viên, thư ký ghi biên bản và danh sách lỗi được lưu vào hệ thống.",
       "confusedWith": [
         {
           "slug": "informal-review",
-          "noteVi": "Formal review có quy trình xác định và đầu ra được ghi lại chính thức, informal review thì không."
+          "noteVi": "Rà soát chính thức có quy trình xác định và đầu ra được ghi lại chính thức, rà soát không chính thức thì không."
         }
       ]
     },
@@ -1067,17 +1067,17 @@
       "synonyms": [],
       "seeAlso": [],
       "references": [],
-      "termVi": "review không chính thức",
-      "explainVi": "Review không chính thức (informal review) không theo quy trình định sẵn và không bắt buộc có tài liệu đầu ra chính thức. Mục tiêu chính là phát hiện bất thường (anomaly) một cách nhanh, rẻ. Ví dụ: nhờ đồng nghiệp xem qua, lập trình theo cặp (pair programming).",
+      "termVi": "rà soát không chính thức",
+      "explainVi": "Rà soát không chính thức (informal review) không theo quy trình định sẵn và không bắt buộc có tài liệu đầu ra chính thức. Mục tiêu chính là phát hiện bất thường (anomaly) một cách nhanh, rẻ. Ví dụ: nhờ đồng nghiệp xem qua, lập trình theo cặp (pair programming).",
       "exampleVi": "Lập trình viên nhờ đồng nghiệp bên cạnh liếc qua đoạn mã xử lý ngày tháng trước khi commit.",
       "confusedWith": [
         {
           "slug": "formal-review",
-          "noteVi": "Informal review không có quy trình và biên bản chính thức, formal review thì có."
+          "noteVi": "Rà soát không chính thức không có quy trình và biên bản chính thức, rà soát chính thức thì có."
         },
         {
           "slug": "walkthrough",
-          "noteVi": "Walkthrough do tác giả dẫn dắt theo quy trình và vẫn được xếp vào review chính thức, còn informal review thì không có quy trình."
+          "noteVi": "Rà soát có hướng dẫn (walkthrough) do tác giả dẫn dắt theo quy trình và vẫn được xếp vào rà soát chính thức, còn rà soát không chính thức thì không có quy trình."
         }
       ]
     },
@@ -1091,17 +1091,17 @@
       "synonyms": [],
       "seeAlso": ["peer review"],
       "references": ["After ISO 20246"],
-      "termVi": "thanh tra (inspection)",
-      "explainVi": "Inspection là loại review chính thức nhất: tuân theo đầy đủ quy trình review chung, có vai trò xác định và thu thập số liệu (metrics). Mục tiêu chính là tìm tối đa bất thường, đồng thời dùng số liệu để cải tiến quy trình phát triển và quy trình review. Trong inspection, tác giả không được làm người dẫn dắt review hay thư ký.",
-      "exampleVi": "Với phần mềm điều khiển thiết bị y tế, đội tổ chức inspection đặc tả: mỗi người review trước theo checklist, họp có moderator, đếm số lỗi trên mỗi trang để cải tiến quy trình.",
+      "termVi": "đánh giá chuyên sâu",
+      "explainVi": "Đánh giá chuyên sâu là loại rà soát chính thức nhất: tuân theo đầy đủ quy trình rà soát chung, có vai trò xác định và thu thập số liệu (metrics). Mục tiêu chính là tìm tối đa bất thường, đồng thời dùng số liệu để cải tiến quy trình phát triển và quy trình rà soát. Trong đánh giá chuyên sâu, tác giả không được làm người dẫn dắt rà soát hay thư ký.",
+      "exampleVi": "Với phần mềm điều khiển thiết bị y tế, đội tổ chức đánh giá chuyên sâu đặc tả: mỗi người rà soát trước theo checklist, họp có điều phối viên, đếm số lỗi trên mỗi trang để cải tiến quy trình.",
       "confusedWith": [
         {
           "slug": "technical-review",
-          "noteVi": "Technical review hướng tới đồng thuận và ra quyết định kỹ thuật, inspection hướng tới tìm tối đa lỗi và thu thập số liệu."
+          "noteVi": "Rà soát kỹ thuật hướng tới đồng thuận và ra quyết định kỹ thuật, đánh giá chuyên sâu hướng tới tìm tối đa lỗi và thu thập số liệu."
         },
         {
           "slug": "walkthrough",
-          "noteVi": "Walkthrough do tác giả dẫn dắt, inspection thì tác giả không được dẫn dắt."
+          "noteVi": "Rà soát có hướng dẫn (walkthrough) do tác giả dẫn dắt, đánh giá chuyên sâu thì tác giả không được dẫn dắt."
         }
       ]
     },
@@ -1115,13 +1115,13 @@
       "synonyms": [],
       "seeAlso": ["static testing"],
       "references": [],
-      "termVi": "review (rà soát)",
-      "explainVi": "Review là một dạng kiểm thử tĩnh (static testing) trong đó con người đọc và đánh giá sản phẩm công việc hoặc quy trình. Review áp dụng được cho hầu hết sản phẩm: yêu cầu, user story, thiết kế, mã, kế hoạch test. Quy trình chung gồm lập kế hoạch, khởi động, review cá nhân, trao đổi và phân tích, sửa và báo cáo.",
+      "termVi": "rà soát",
+      "explainVi": "Rà soát là một dạng kiểm thử tĩnh (static testing) trong đó con người đọc và đánh giá sản phẩm công việc hoặc quy trình. Rà soát áp dụng được cho hầu hết sản phẩm: yêu cầu, user story, thiết kế, mã, kế hoạch test. Quy trình chung gồm lập kế hoạch, khởi tạo rà soát, rà soát cá nhân, trao đổi và phân tích, khắc phục và báo cáo.",
       "exampleVi": "Tester đọc user story \"đặt lại mật khẩu\" và phát hiện không nói rõ link hết hạn sau bao lâu.",
       "confusedWith": [
         {
           "slug": "static-analysis",
-          "noteVi": "Review do con người thực hiện, static analysis do công cụ thực hiện tự động."
+          "noteVi": "Rà soát do con người thực hiện, phân tích tĩnh do công cụ thực hiện tự động."
         }
       ]
     },
@@ -1141,11 +1141,11 @@
       "confusedWith": [
         {
           "slug": "review",
-          "noteVi": "Static analysis do công cụ làm tự động, review do con người đọc và đánh giá."
+          "noteVi": "Phân tích tĩnh do công cụ làm tự động, rà soát do con người đọc và đánh giá."
         },
         {
           "slug": "dynamic-testing",
-          "noteVi": "Static analysis không chạy mã, dynamic testing phải chạy mã."
+          "noteVi": "Phân tích tĩnh không chạy mã, kiểm thử động phải chạy mã."
         }
       ]
     },
@@ -1160,12 +1160,12 @@
       "seeAlso": ["dynamic testing", "static analysis", "review"],
       "references": [],
       "termVi": "kiểm thử tĩnh",
-      "explainVi": "Kiểm thử tĩnh (static testing) đánh giá sản phẩm mà không thực thi nó, gồm review thủ công và phân tích tĩnh bằng công cụ. Nó tìm khiếm khuyết trực tiếp, áp dụng được cả với tài liệu chưa có mã, và rất hiệu quả về chi phí vì phát hiện lỗi sớm. Một số lỗi như yêu cầu mâu thuẫn hay mã không thể bảo trì dễ tìm bằng kiểm thử tĩnh hơn động.",
-      "exampleVi": "Review đặc tả và phát hiện hai đoạn quy định mức phạt trễ hạn khác nhau, khi chưa có dòng mã nào.",
+      "explainVi": "Kiểm thử tĩnh (static testing) đánh giá sản phẩm mà không thực thi nó, gồm rà soát thủ công và phân tích tĩnh bằng công cụ. Nó tìm lỗi trực tiếp, áp dụng được cả với tài liệu chưa có mã, và rất hiệu quả về chi phí vì phát hiện lỗi sớm. Một số lỗi như yêu cầu mâu thuẫn hay mã không thể bảo trì dễ tìm bằng kiểm thử tĩnh hơn động.",
+      "exampleVi": "Rà soát đặc tả và phát hiện hai đoạn quy định mức phạt trễ hạn khác nhau, khi chưa có dòng mã nào.",
       "confusedWith": [
         {
           "slug": "dynamic-testing",
-          "noteVi": "Static testing không chạy phần mềm và tìm defect trực tiếp, dynamic testing chạy phần mềm và quan sát failure."
+          "noteVi": "Kiểm thử tĩnh không chạy phần mềm và tìm lỗi trực tiếp, kiểm thử động chạy phần mềm và quan sát sự cố."
         }
       ]
     },
@@ -1179,17 +1179,17 @@
       "synonyms": [],
       "seeAlso": ["peer review"],
       "references": ["After IEEE 1028"],
-      "termVi": "review kỹ thuật",
-      "explainVi": "Review kỹ thuật (technical review) là review chính thức do những người có chuyên môn kỹ thuật thực hiện, có người điều phối (moderator) dẫn dắt. Mục tiêu chính là đạt đồng thuận và ra quyết định về một vấn đề kỹ thuật, bên cạnh phát hiện bất thường và đánh giá chất lượng. Nó ít hình thức hơn inspection.",
-      "exampleVi": "Các kiến trúc sư họp review đề xuất chuyển từ REST sang gRPC để quyết định có áp dụng cho dự án hay không.",
+      "termVi": "rà soát kỹ thuật",
+      "explainVi": "Rà soát kỹ thuật (technical review) là rà soát chính thức do những người có chuyên môn kỹ thuật thực hiện, có điều phối viên (moderator) dẫn dắt. Mục tiêu chính là đạt đồng thuận và ra quyết định về một vấn đề kỹ thuật, bên cạnh phát hiện bất thường và đánh giá chất lượng. Nó ít hình thức hơn đánh giá chuyên sâu (inspection).",
+      "exampleVi": "Các kiến trúc sư họp rà soát đề xuất chuyển từ REST sang gRPC để quyết định có áp dụng cho dự án hay không.",
       "confusedWith": [
         {
           "slug": "inspection",
-          "noteVi": "Technical review nhằm đồng thuận và ra quyết định kỹ thuật, inspection nhằm tìm tối đa lỗi và có thu thập số liệu."
+          "noteVi": "Rà soát kỹ thuật nhằm đồng thuận và ra quyết định kỹ thuật, đánh giá chuyên sâu nhằm tìm tối đa lỗi và có thu thập số liệu."
         },
         {
           "slug": "walkthrough",
-          "noteVi": "Technical review do moderator dẫn dắt với người review có chuyên môn, walkthrough do chính tác giả dẫn dắt."
+          "noteVi": "Rà soát kỹ thuật do điều phối viên dẫn dắt với người rà soát có chuyên môn, rà soát có hướng dẫn (walkthrough) do chính tác giả dẫn dắt."
         }
       ]
     },
@@ -1203,17 +1203,17 @@
       "synonyms": ["structured walkthrough"],
       "seeAlso": ["peer review"],
       "references": ["After ISO 20246"],
-      "termVi": "walkthrough (duyệt qua)",
-      "explainVi": "Walkthrough là loại review chính thức do tác giả dẫn dắt: tác giả trình bày sản phẩm, người tham gia đặt câu hỏi và góp ý. Mục tiêu rộng: đánh giá chất lượng, đào tạo người tham gia, đạt đồng thuận, tạo ý tưởng mới và phát hiện bất thường. Người tham gia có thể review trước nhưng không bắt buộc.",
+      "termVi": "rà soát có hướng dẫn",
+      "explainVi": "Rà soát có hướng dẫn là loại rà soát chính thức do tác giả dẫn dắt: tác giả trình bày sản phẩm, người tham gia đặt câu hỏi và góp ý. Mục tiêu rộng: đánh giá chất lượng, đào tạo người tham gia, đạt đồng thuận, tạo ý tưởng mới và phát hiện bất thường. Người tham gia có thể rà soát trước nhưng không bắt buộc.",
       "exampleVi": "Business analyst trình bày luồng nghiệp vụ mới cho cả đội, mọi người hỏi và chỉ ra các trường hợp chưa được nêu.",
       "confusedWith": [
         {
           "slug": "inspection",
-          "noteVi": "Walkthrough do tác giả dẫn dắt và mục tiêu rộng, inspection không cho tác giả dẫn dắt và tập trung tìm tối đa lỗi."
+          "noteVi": "Rà soát có hướng dẫn do tác giả dẫn dắt và mục tiêu rộng, đánh giá chuyên sâu (inspection) không cho tác giả dẫn dắt và tập trung tìm tối đa lỗi."
         },
         {
           "slug": "informal-review",
-          "noteVi": "Walkthrough vẫn có quy trình và đầu ra được ghi lại, informal review thì không."
+          "noteVi": "Rà soát có hướng dẫn vẫn có quy trình và đầu ra được ghi lại, rà soát không chính thức thì không."
         }
       ]
     },
@@ -1233,11 +1233,11 @@
       "confusedWith": [
         {
           "slug": "exit-criteria",
-          "noteVi": "Acceptance criteria là điều kiện để một sản phẩm/story được chấp nhận, exit criteria là điều kiện để kết thúc một hoạt động như một cấp kiểm thử."
+          "noteVi": "Tiêu chí chấp nhận là điều kiện để một sản phẩm/story được chấp nhận, tiêu chí kết thúc là điều kiện để kết thúc một hoạt động như một mức kiểm thử."
         },
         {
           "slug": "acceptance-testing",
-          "noteVi": "Acceptance criteria là điều kiện, acceptance testing là cấp kiểm thử kiểm tra các điều kiện đó."
+          "noteVi": "Tiêu chí chấp nhận là điều kiện, kiểm thử chấp nhận là mức kiểm thử kiểm tra các điều kiện đó."
         }
       ]
     },
@@ -1257,11 +1257,11 @@
       "confusedWith": [
         {
           "slug": "acceptance-testing",
-          "noteVi": "ATDD là cách phát triển viết test chấp nhận trước khi lập trình, acceptance testing là cấp kiểm thử thường diễn ra khi hệ thống đã sẵn sàng."
+          "noteVi": "ATDD là cách phát triển viết test chấp nhận trước khi lập trình, kiểm thử chấp nhận là mức kiểm thử thường diễn ra khi hệ thống đã sẵn sàng."
         },
         {
           "slug": "collaboration-based-test-approach",
-          "noteVi": "Collaboration-based test approach là nhóm cách tiếp cận chung, ATDD là một kỹ thuật cụ thể trong nhóm đó."
+          "noteVi": "Phương pháp kiểm thử dựa trên sự cộng tác (collaboration-based test approach) là nhóm cách tiếp cận chung, ATDD là một kỹ thuật cụ thể trong nhóm đó."
         }
       ]
     },
@@ -1276,7 +1276,7 @@
       "seeAlso": [],
       "references": [],
       "termVi": "kỹ thuật kiểm thử hộp đen",
-      "explainVi": "Kỹ thuật kiểm thử hộp đen (black-box test technique) suy ra test từ đặc tả hành vi, không dựa vào cấu trúc bên trong, nên test vẫn dùng được khi cài đặt thay đổi mà hành vi không đổi. CTFL yêu cầu nắm bốn kỹ thuật: phân vùng tương đương, phân tích giá trị biên, bảng quyết định và chuyển trạng thái. Đây là phần có câu hỏi tính toán (K3) trong đề thi.",
+      "explainVi": "Kỹ thuật kiểm thử hộp đen (black-box test technique) suy ra test từ đặc tả hành vi, không dựa vào cấu trúc bên trong, nên test vẫn dùng được khi cài đặt thay đổi mà hành vi không đổi. CTFL yêu cầu nắm bốn kỹ thuật: phân vùng tương đương, phân tích giá trị biên, bảng quyết định và chuyển đổi trạng thái. Đây là phần có câu hỏi tính toán (K3) trong đề thi.",
       "exampleVi": "Dùng bảng quyết định để kiểm thử quy tắc giảm giá theo hạng thành viên và mã khuyến mãi, chỉ dựa trên tài liệu quy định.",
       "confusedWith": [
         {
@@ -1285,7 +1285,7 @@
         },
         {
           "slug": "black-box-testing",
-          "noteVi": "Black-box testing là cách tiếp cận chung, black-box test technique là kỹ thuật cụ thể để thiết kế test."
+          "noteVi": "Kiểm thử hộp đen là cách tiếp cận chung, kỹ thuật kiểm thử hộp đen là kỹ thuật cụ thể để thiết kế test."
         }
       ]
     },
@@ -1320,12 +1320,12 @@
       "seeAlso": [],
       "references": [],
       "termVi": "độ bao phủ nhánh",
-      "explainVi": "Độ bao phủ nhánh (branch coverage) là tỷ lệ phần trăm các nhánh trong luồng điều khiển (cả điều kiện và không điều kiện) đã được bộ test thực thi. Mỗi quyết định if cần cả nhánh đúng và nhánh sai. Đạt 100% branch coverage thì chắc chắn đạt 100% statement coverage, nhưng ngược lại thì không.",
+      "explainVi": "Độ bao phủ nhánh (branch coverage) là tỷ lệ phần trăm các nhánh trong luồng điều khiển (cả điều kiện và không điều kiện) đã được bộ test thực thi. Mỗi quyết định if cần cả nhánh đúng và nhánh sai. Đạt 100% độ bao phủ nhánh thì chắc chắn đạt 100% bao phủ câu lệnh, nhưng ngược lại thì không.",
       "exampleVi": "Hàm có một lệnh \"if (soDu < 0) canhBao()\" không có else: một test với số dư âm đã đủ 100% câu lệnh nhưng chỉ đạt 50% nhánh; cần thêm test với số dư dương.",
       "confusedWith": [
         {
           "slug": "statement-coverage",
-          "noteVi": "Statement coverage đo câu lệnh đã chạy, branch coverage đo nhánh đã đi; 100% nhánh bao hàm 100% câu lệnh, không ngược lại."
+          "noteVi": "Bao phủ câu lệnh đo câu lệnh đã chạy, độ bao phủ nhánh đo nhánh đã đi; 100% nhánh bao hàm 100% câu lệnh, không ngược lại."
         }
       ]
     },
@@ -1339,13 +1339,13 @@
       "synonyms": [],
       "seeAlso": [],
       "references": [],
-      "termVi": "kiểm thử dựa trên danh sách kiểm tra",
-      "explainVi": "Kiểm thử dựa trên checklist (checklist-based testing) là kỹ thuật dựa trên kinh nghiệm, trong đó tester thiết kế và chạy test để bao phủ các mục của một danh sách kiểm tra. Checklist được xây dựng từ kinh nghiệm, kiến thức về người dùng và các lỗi thường gặp, nên được cập nhật thường xuyên. Mục trong checklist nên là câu hỏi kiểm tra được, không quá chung chung.",
+      "termVi": "kiểm thử dựa trên checklist",
+      "explainVi": "Kiểm thử dựa trên checklist (checklist-based testing) là kỹ thuật dựa trên kinh nghiệm, trong đó tester thiết kế và chạy test để bao phủ các mục của một checklist. Checklist được xây dựng từ kinh nghiệm, kiến thức về người dùng và các lỗi thường gặp, nên được cập nhật thường xuyên. Mục trong checklist nên là câu hỏi kiểm tra được, không quá chung chung.",
       "exampleVi": "Dùng checklist khả năng truy cập: mọi ảnh có alt text không, có điều hướng được bằng bàn phím không, độ tương phản chữ đủ chưa.",
       "confusedWith": [
         {
           "slug": "exploratory-testing",
-          "noteVi": "Checklist-based testing đi theo danh sách mục định sẵn, exploratory testing tự do thiết kế test trong lúc khám phá."
+          "noteVi": "Kiểm thử dựa trên checklist đi theo danh sách mục định sẵn, kiểm thử khám phá tự do thiết kế test trong lúc khám phá."
         }
       ]
     },
@@ -1359,8 +1359,8 @@
       "synonyms": [],
       "seeAlso": [],
       "references": [],
-      "termVi": "cách tiếp cận kiểm thử dựa trên cộng tác",
-      "explainVi": "Cách tiếp cận dựa trên cộng tác (collaboration-based test approach) tập trung vào phòng tránh khiếm khuyết nhờ các bên liên quan cùng làm việc với nhau. Trong CTFL gồm: cùng viết user story, xác định tiêu chí chấp nhận và ATDD. Khác với các kỹ thuật khác vốn chủ yếu nhằm phát hiện lỗi, cách này nhằm ngăn lỗi xuất hiện.",
+      "termVi": "phương pháp kiểm thử dựa trên sự cộng tác",
+      "explainVi": "Phương pháp kiểm thử dựa trên sự cộng tác (collaboration-based test approach) tập trung vào phòng tránh lỗi nhờ các bên liên quan cùng làm việc với nhau. Trong CTFL gồm: cùng viết user story, xác định tiêu chí chấp nhận và ATDD. Khác với các kỹ thuật khác vốn chủ yếu nhằm phát hiện lỗi, cách này nhằm ngăn lỗi xuất hiện.",
       "exampleVi": "PO, dev và tester cùng ngồi viết user story theo mô hình 3C (Card, Conversation, Confirmation) để thống nhất hiểu biết trước khi làm.",
       "confusedWith": [
         {
@@ -1379,17 +1379,17 @@
       "synonyms": [],
       "seeAlso": ["coverage criteria"],
       "references": [],
-      "termVi": "mục bao phủ",
-      "explainVi": "Mục bao phủ (coverage item) là đơn vị được suy ra từ test condition khi áp dụng một kỹ thuật kiểm thử, dùng để đo độ bao phủ. Mỗi kỹ thuật có loại coverage item riêng: phân vùng (EP), giá trị biên (BVA), cột của bảng quyết định, chuyển trạng thái, câu lệnh, nhánh. Bài tập K3 thường hỏi số test case tối thiểu để bao phủ hết các mục.",
-      "exampleVi": "Với BVA 2 giá trị cho tuổi 18–60, các coverage item là 17, 18, 60 và 61.",
+      "termVi": "hạng mục bao phủ",
+      "explainVi": "Hạng mục bao phủ (coverage item) là đơn vị được suy ra từ khía cạnh kiểm thử (test condition) khi áp dụng một kỹ thuật kiểm thử, dùng để đo độ bao phủ. Mỗi kỹ thuật có loại hạng mục bao phủ riêng: phân vùng (EP), giá trị biên (BVA), cột của bảng quyết định, chuyển đổi trạng thái, câu lệnh, nhánh. Bài tập K3 thường hỏi số test case tối thiểu để bao phủ hết các mục.",
+      "exampleVi": "Với BVA 2 giá trị cho tuổi 18–60, các hạng mục bao phủ là 17, 18, 60 và 61.",
       "confusedWith": [
         {
           "slug": "coverage",
-          "noteVi": "Coverage item là từng mục cần thử, coverage là tỷ lệ phần trăm các mục đã được thử."
+          "noteVi": "Hạng mục bao phủ là từng mục cần thử, độ bao phủ là tỷ lệ phần trăm các mục đã được thử."
         },
         {
           "slug": "test-condition",
-          "noteVi": "Test condition là khía cạnh cần thử, coverage item là đơn vị đo được rút ra từ nó qua một kỹ thuật."
+          "noteVi": "Khía cạnh kiểm thử là khía cạnh cần thử, hạng mục bao phủ là đơn vị đo được rút ra từ nó qua một kỹ thuật."
         }
       ]
     },
@@ -1403,13 +1403,13 @@
       "synonyms": [],
       "seeAlso": [],
       "references": ["After ISO 29119-4"],
-      "termVi": "kiểm thử bảng quyết định",
-      "explainVi": "Kiểm thử bảng quyết định (decision table testing) dùng để kiểm thử các quy tắc nghiệp vụ phụ thuộc vào tổ hợp nhiều điều kiện. Bảng liệt kê điều kiện và hành động; mỗi cột là một quy tắc (tổ hợp điều kiện) và là một coverage item. Kỹ thuật giúp phát hiện tổ hợp bị bỏ sót hoặc mâu thuẫn trong yêu cầu; bảng có thể được rút gọn bằng cách gộp các cột.",
+      "termVi": "kiểm thử dựa trên bảng quyết định",
+      "explainVi": "Kiểm thử dựa trên bảng quyết định (decision table testing) dùng để kiểm thử các quy tắc nghiệp vụ phụ thuộc vào tổ hợp nhiều điều kiện. Bảng liệt kê điều kiện và hành động; mỗi cột là một quy tắc (tổ hợp điều kiện) và là một hạng mục bao phủ (coverage item). Kỹ thuật giúp phát hiện tổ hợp bị bỏ sót hoặc mâu thuẫn trong yêu cầu; bảng có thể được rút gọn bằng cách gộp các cột.",
       "exampleVi": "Duyệt khoản vay theo hai điều kiện: thu nhập đủ (Có/Không) và có nợ xấu (Có/Không), tạo 4 cột và 4 test case tương ứng.",
       "confusedWith": [
         {
           "slug": "state-transition-testing",
-          "noteVi": "Bảng quyết định xử lý tổ hợp điều kiện tại một thời điểm, chuyển trạng thái xử lý hành vi phụ thuộc trạng thái trước đó và chuỗi sự kiện."
+          "noteVi": "Bảng quyết định xử lý tổ hợp điều kiện tại một thời điểm, chuyển đổi trạng thái xử lý hành vi phụ thuộc trạng thái trước đó và chuỗi sự kiện."
         }
       ]
     },
@@ -1444,12 +1444,12 @@
       "seeAlso": [],
       "references": ["ISO 29119-1"],
       "termVi": "đoán lỗi",
-      "explainVi": "Đoán lỗi (error guessing) là kỹ thuật dựa trên kinh nghiệm: tester dự đoán các sai sót, khiếm khuyết và thất bại có thể xảy ra dựa trên hiểu biết về những lỗi đã gặp, cách ứng dụng từng hoạt động và kiểu sai lập trình viên hay mắc. Cách làm có hệ thống là lập danh sách lỗi có thể xảy ra rồi thiết kế test để tấn công chúng (fault attack).",
+      "explainVi": "Đoán lỗi (error guessing) là kỹ thuật dựa trên kinh nghiệm: tester dự đoán các sai sót, lỗi và sự cố có thể xảy ra dựa trên hiểu biết về những lỗi đã gặp, cách ứng dụng từng hoạt động và kiểu sai lập trình viên hay mắc. Cách làm có hệ thống là lập danh sách lỗi có thể xảy ra rồi thiết kế test để tấn công chúng (fault attack).",
       "exampleVi": "Tester biết các form trước hay vỡ khi nhập tên có dấu tiếng Việt hoặc emoji, nên thử ngay \"Nguyễn Thị Ánh 😊\".",
       "confusedWith": [
         {
           "slug": "exploratory-testing",
-          "noteVi": "Error guessing nhắm vào danh sách lỗi dự đoán, exploratory testing vừa học vừa thiết kế và chạy test trong lúc khám phá."
+          "noteVi": "Đoán lỗi nhắm vào danh sách lỗi dự đoán, kiểm thử khám phá vừa học vừa thiết kế và chạy test trong lúc khám phá."
         }
       ]
     },
@@ -1484,16 +1484,16 @@
       "seeAlso": ["test charter"],
       "references": ["After ISO 29119-1"],
       "termVi": "kiểm thử khám phá",
-      "explainVi": "Kiểm thử khám phá (exploratory testing) là việc vừa tìm hiểu hệ thống vừa thiết kế, chạy và đánh giá test cùng lúc. Thường tổ chức theo phiên (session-based) có giới hạn thời gian và một test charter định hướng mục tiêu. Hữu ích khi đặc tả ít hoặc thời gian gấp, và hiệu quả hơn khi tester có kinh nghiệm.",
+      "explainVi": "Kiểm thử khám phá (exploratory testing) là việc vừa tìm hiểu hệ thống vừa thiết kế, chạy và đánh giá test cùng lúc. Thường tổ chức theo phiên (session-based) có giới hạn thời gian và một thẻ kiểm thử định hướng mục tiêu. Hữu ích khi đặc tả ít hoặc thời gian gấp, và hiệu quả hơn khi tester có kinh nghiệm.",
       "exampleVi": "Charter: \"Khám phá tính năng tải ảnh đại diện với các định dạng và kích thước lạ trong 60 phút\"; tester ghi chú các vấn đề phát hiện.",
       "confusedWith": [
         {
           "slug": "error-guessing",
-          "noteVi": "Error guessing dựa trên danh sách lỗi dự đoán sẵn, exploratory testing thiết kế test linh hoạt dựa trên những gì vừa quan sát."
+          "noteVi": "Đoán lỗi dựa trên danh sách lỗi dự đoán sẵn, kiểm thử khám phá thiết kế test linh hoạt dựa trên những gì vừa quan sát."
         },
         {
           "slug": "checklist-based-testing",
-          "noteVi": "Checklist-based testing đi theo danh sách cố định, exploratory testing không có kịch bản trước."
+          "noteVi": "Kiểm thử dựa trên checklist đi theo danh sách cố định, kiểm thử khám phá không có kịch bản trước."
         }
       ]
     },
@@ -1507,13 +1507,13 @@
       "synonyms": ["finite state testing"],
       "seeAlso": [],
       "references": ["After ISO 29119-4"],
-      "termVi": "kiểm thử chuyển trạng thái",
-      "explainVi": "Kiểm thử chuyển trạng thái (state transition testing) dựa trên sơ đồ hoặc bảng trạng thái mô tả hệ thống phản ứng với sự kiện thế nào tùy theo trạng thái hiện tại. CTFL có các tiêu chí bao phủ: mọi trạng thái, mọi chuyển trạng thái hợp lệ (0-switch) và mọi chuyển trạng thái kể cả không hợp lệ. Bảng trạng thái giúp thấy rõ các chuyển không hợp lệ.",
+      "termVi": "kiểm thử dựa vào chuyển đổi trạng thái",
+      "explainVi": "Kiểm thử dựa vào chuyển đổi trạng thái (state transition testing) dựa trên sơ đồ hoặc bảng trạng thái mô tả hệ thống phản ứng với sự kiện thế nào tùy theo trạng thái hiện tại. CTFL có các tiêu chí bao phủ: mọi trạng thái, mọi chuyển đổi trạng thái hợp lệ (0-switch) và mọi chuyển đổi trạng thái kể cả không hợp lệ. Bảng trạng thái giúp thấy rõ các chuyển không hợp lệ.",
       "exampleVi": "Đơn hàng đi từ Mới → Đã thanh toán → Đang giao → Đã giao; thử cả chuyển không hợp lệ như hủy đơn khi đã giao.",
       "confusedWith": [
         {
           "slug": "decision-table-testing",
-          "noteVi": "Chuyển trạng thái quan tâm lịch sử và chuỗi sự kiện, bảng quyết định quan tâm tổ hợp điều kiện tại một thời điểm."
+          "noteVi": "Chuyển đổi trạng thái quan tâm lịch sử và chuỗi sự kiện, bảng quyết định quan tâm tổ hợp điều kiện tại một thời điểm."
         }
       ]
     },
@@ -1527,13 +1527,13 @@
       "synonyms": [],
       "seeAlso": [],
       "references": [],
-      "termVi": "độ bao phủ câu lệnh",
+      "termVi": "bao phủ câu lệnh",
       "explainVi": "Độ bao phủ câu lệnh (statement coverage) là tỷ lệ phần trăm các câu lệnh thực thi được trong mã đã được bộ test chạy qua. Đạt 100% nghĩa là mọi câu lệnh đều chạy ít nhất một lần, nhưng chưa chắc mọi nhánh hay logic quyết định đều được thử. Đây là tiêu chí bao phủ hộp trắng yếu nhất trong CTFL.",
-      "exampleVi": "Hàm có 10 câu lệnh, bộ test chạy qua 8 câu thì statement coverage là 80%.",
+      "exampleVi": "Hàm có 10 câu lệnh, bộ test chạy qua 8 câu thì bao phủ câu lệnh là 80%.",
       "confusedWith": [
         {
           "slug": "branch-coverage",
-          "noteVi": "Statement coverage chỉ cần mỗi câu lệnh chạy một lần, branch coverage cần mọi hướng đi của từng quyết định."
+          "noteVi": "Bao phủ câu lệnh chỉ cần mỗi câu lệnh chạy một lần, độ bao phủ nhánh cần mọi hướng đi của từng quyết định."
         }
       ]
     },
@@ -1553,7 +1553,7 @@
       "confusedWith": [
         {
           "slug": "test-approach",
-          "noteVi": "Test technique là phương pháp thiết kế test cụ thể, test approach là cách thực hiện kiểm thử tổng thể trong một dự án."
+          "noteVi": "Kỹ thuật kiểm thử là phương pháp thiết kế test cụ thể, phương pháp tiếp cận kiểm thử là cách thực hiện kiểm thử tổng thể trong một dự án."
         }
       ]
     },
@@ -1569,7 +1569,7 @@
       "references": [],
       "termVi": "kỹ thuật kiểm thử hộp trắng",
       "explainVi": "Kỹ thuật kiểm thử hộp trắng (white-box test technique) thiết kế test dựa trên cấu trúc bên trong, chủ yếu là mã nguồn. CTFL đề cập kiểm thử câu lệnh (statement testing) và kiểm thử nhánh (branch testing). Giá trị lớn nhất là đo độ bao phủ khách quan; hạn chế là không phát hiện được chức năng bị thiếu so với yêu cầu.",
-      "exampleVi": "Dùng công cụ đo coverage, lập trình viên thấy nhánh xử lý \"thẻ hết hạn\" chưa được test nào chạy tới và viết thêm test.",
+      "exampleVi": "Dùng công cụ đo độ bao phủ, lập trình viên thấy nhánh xử lý \"thẻ hết hạn\" chưa được test nào chạy tới và viết thêm test.",
       "confusedWith": [
         {
           "slug": "black-box-test-technique",
@@ -1577,7 +1577,7 @@
         },
         {
           "slug": "white-box-testing",
-          "noteVi": "White-box testing là cách tiếp cận chung, white-box test technique là kỹ thuật cụ thể để thiết kế test."
+          "noteVi": "Kiểm thử hộp trắng là cách tiếp cận chung, kỹ thuật kiểm thử hộp trắng là kỹ thuật cụ thể để thiết kế test."
         }
       ]
     },
@@ -1591,17 +1591,17 @@
       "synonyms": [],
       "seeAlso": [],
       "references": [],
-      "termVi": "quản lý khiếm khuyết",
-      "explainVi": "Quản lý khiếm khuyết (defect management) là quy trình xử lý một khiếm khuyết từ lúc phát hiện đến khi đóng: ghi nhận, phân loại, phân tích, quyết định xử lý (sửa, hoãn hay giữ nguyên) và đóng. Quy trình này cần thống nhất trong tổ chức và áp dụng cho mọi bất thường, kể cả cái hóa ra là báo động giả. Nó giúp không lỗi nào bị bỏ quên và cung cấp số liệu cho quản lý.",
+      "termVi": "quản lý lỗi",
+      "explainVi": "Quản lý lỗi (defect management) là quy trình xử lý một lỗi từ lúc phát hiện đến khi đóng: ghi nhận, phân loại, phân tích, quyết định xử lý (sửa, hoãn hay giữ nguyên) và đóng. Quy trình này cần thống nhất trong tổ chức và áp dụng cho mọi bất thường, kể cả cái hóa ra là báo động giả. Nó giúp không lỗi nào bị bỏ quên và cung cấp số liệu cho quản lý.",
       "exampleVi": "Lỗi được ghi trên Jira với trạng thái Mới, trưởng nhóm phân loại mức nghiêm trọng Cao, dev sửa, tester xác nhận rồi chuyển sang Đã đóng.",
       "confusedWith": [
         {
           "slug": "defect-report",
-          "noteVi": "Defect management là toàn bộ quy trình xử lý, defect report là tài liệu ghi lại một khiếm khuyết cụ thể."
+          "noteVi": "Quản lý lỗi là toàn bộ quy trình xử lý, báo cáo lỗi là tài liệu ghi lại một lỗi cụ thể."
         },
         {
           "slug": "debugging",
-          "noteVi": "Debugging là việc dev tìm và sửa nguyên nhân, defect management là quy trình quản lý cả vòng đời của khiếm khuyết."
+          "noteVi": "Gỡ lỗi là việc dev tìm và sửa nguyên nhân, quản lý lỗi là quy trình quản lý cả vòng đời của lỗi."
         }
       ]
     },
@@ -1615,13 +1615,13 @@
       "synonyms": ["bug report"],
       "seeAlso": [],
       "references": [],
-      "termVi": "báo cáo khiếm khuyết",
-      "explainVi": "Báo cáo khiếm khuyết (defect report) ghi lại một bất thường để người khác hiểu, tái hiện và xử lý. Nội dung điển hình: mã định danh, tiêu đề, môi trường, các bước tái hiện, kết quả mong đợi và thực tế, mức độ nghiêm trọng, ưu tiên, trạng thái, bằng chứng như ảnh chụp hay log. Báo cáo tốt giúp sửa nhanh và cung cấp dữ liệu để cải tiến quy trình.",
+      "termVi": "báo cáo lỗi",
+      "explainVi": "Báo cáo lỗi (defect report) ghi lại một bất thường để người khác hiểu, tái hiện và xử lý. Nội dung điển hình: mã định danh, tiêu đề, môi trường, các bước tái hiện, kết quả mong đợi và thực tế, mức độ nghiêm trọng, ưu tiên, trạng thái, bằng chứng như ảnh chụp hay log. Báo cáo tốt giúp sửa nhanh và cung cấp dữ liệu để cải tiến quy trình.",
       "exampleVi": "Tiêu đề: \"Ứng dụng Android crash khi xoay màn hình ở bước thanh toán\"; kèm phiên bản 3.2.1, máy Samsung A54, 4 bước tái hiện và video.",
       "confusedWith": [
         {
           "slug": "test-progress-report",
-          "noteVi": "Defect report mô tả một khiếm khuyết, test progress report tổng hợp tình hình toàn bộ hoạt động kiểm thử."
+          "noteVi": "Báo cáo lỗi mô tả một lỗi, báo cáo tiến độ kiểm thử tổng hợp tình hình toàn bộ hoạt động kiểm thử."
         }
       ]
     },
@@ -1635,13 +1635,13 @@
       "synonyms": [],
       "seeAlso": ["exit criteria"],
       "references": ["Gilb and Graham"],
-      "termVi": "tiêu chí bắt đầu (tiêu chí đầu vào)",
-      "explainVi": "Tiêu chí bắt đầu (entry criteria) là các điều kiện phải được đáp ứng trước khi chính thức bắt đầu một hoạt động, ví dụ có đủ nguồn lực, testware, môi trường và đối tượng kiểm thử đạt mức chất lượng ban đầu. Bắt đầu khi chưa đủ điều kiện dễ khiến công việc khó khăn, tốn kém và rủi ro hơn. Trong Agile, định nghĩa sẵn sàng (Definition of Ready) đóng vai trò này.",
+      "termVi": "tiêu chí bắt đầu",
+      "explainVi": "Tiêu chí bắt đầu (entry criteria) là các điều kiện phải được đáp ứng trước khi chính thức bắt đầu một hoạt động, ví dụ có đủ nguồn lực, sản phẩm kiểm thử, môi trường và đối tượng kiểm thử đạt mức chất lượng ban đầu. Bắt đầu khi chưa đủ điều kiện dễ khiến công việc khó khăn, tốn kém và rủi ro hơn. Trong Agile, định nghĩa sẵn sàng (Definition of Ready) đóng vai trò này.",
       "exampleVi": "Chỉ bắt đầu kiểm thử hệ thống khi bản build qua smoke test và môi trường staging đã có dữ liệu mẫu.",
       "confusedWith": [
         {
           "slug": "exit-criteria",
-          "noteVi": "Entry criteria là điều kiện để bắt đầu, exit criteria là điều kiện để kết thúc một hoạt động."
+          "noteVi": "Tiêu chí bắt đầu là điều kiện để bắt đầu, tiêu chí kết thúc là điều kiện để kết thúc một hoạt động."
         }
       ]
     },
@@ -1655,17 +1655,17 @@
       "synonyms": ["test completion criteria", "completion criteria"],
       "seeAlso": ["entry criteria"],
       "references": ["After Gilb and Graham"],
-      "termVi": "tiêu chí kết thúc (tiêu chí đầu ra)",
+      "termVi": "tiêu chí kết thúc",
       "explainVi": "Tiêu chí kết thúc (exit criteria) là các điều kiện để được tuyên bố đã hoàn thành một hoạt động, ví dụ đạt độ bao phủ yêu cầu, số lỗi nghiêm trọng còn mở bằng 0, hoặc mọi test theo kế hoạch đã chạy. Hết thời gian hay hết ngân sách cũng có thể được chấp nhận làm tiêu chí kết thúc nếu các bên đồng ý. Trong Agile, định nghĩa hoàn thành (Definition of Done) đóng vai trò này.",
-      "exampleVi": "Kết thúc kiểm thử hệ thống khi 100% test ưu tiên cao đã chạy, branch coverage của mô-đun thanh toán đạt 80% và không còn lỗi mức nghiêm trọng.",
+      "exampleVi": "Kết thúc kiểm thử hệ thống khi 100% test ưu tiên cao đã chạy, độ bao phủ nhánh của mô-đun thanh toán đạt 80% và không còn lỗi mức nghiêm trọng.",
       "confusedWith": [
         {
           "slug": "entry-criteria",
-          "noteVi": "Exit criteria là điều kiện để kết thúc, entry criteria là điều kiện để bắt đầu."
+          "noteVi": "Tiêu chí kết thúc là điều kiện để kết thúc, tiêu chí bắt đầu là điều kiện để bắt đầu."
         },
         {
           "slug": "acceptance-criteria",
-          "noteVi": "Exit criteria áp dụng cho một hoạt động như một cấp kiểm thử, acceptance criteria áp dụng cho việc chấp nhận một sản phẩm hoặc user story."
+          "noteVi": "Tiêu chí kết thúc áp dụng cho một hoạt động như một mức kiểm thử, tiêu chí chấp nhận áp dụng cho việc chấp nhận một sản phẩm hoặc user story."
         }
       ]
     },
@@ -1680,12 +1680,12 @@
       "seeAlso": ["risk"],
       "references": [],
       "termVi": "rủi ro sản phẩm",
-      "explainVi": "Rủi ro sản phẩm (product risk) là rủi ro liên quan đến chất lượng của chính sản phẩm: chức năng sai hoặc thiếu, tính toán sai, hiệu năng kém, lỗ hổng bảo mật, trải nghiệm tệ. Hậu quả có thể là khách hàng không hài lòng, mất doanh thu, thiệt hại cho bên thứ ba hoặc phạt pháp lý. Kiểm thử dựa trên rủi ro chủ yếu nhắm vào loại rủi ro này.",
+      "explainVi": "Rủi ro sản phẩm (product risk) là rủi ro liên quan đến chất lượng của chính sản phẩm: chức năng sai hoặc thiếu, tính toán sai, hiệu năng kém, lỗ hổng bảo mật, trải nghiệm tệ. Hậu quả có thể là khách hàng không hài lòng, mất doanh thu, thiệt hại cho bên thứ ba hoặc phạt pháp lý. Kiểm thử dựa vào rủi ro chủ yếu nhắm vào loại rủi ro này.",
       "exampleVi": "Có khả năng ứng dụng tính sai lãi suất kỳ hạn 6 tháng, gây thiệt hại cho khách và ngân hàng.",
       "confusedWith": [
         {
           "slug": "project-risk",
-          "noteVi": "Product risk ảnh hưởng chất lượng sản phẩm, project risk ảnh hưởng tiến độ, chi phí, phạm vi của dự án."
+          "noteVi": "Rủi ro sản phẩm ảnh hưởng chất lượng sản phẩm, rủi ro dự án ảnh hưởng tiến độ, chi phí, phạm vi của dự án."
         }
       ]
     },
@@ -1705,7 +1705,7 @@
       "confusedWith": [
         {
           "slug": "product-risk",
-          "noteVi": "Project risk ảnh hưởng đến việc thực hiện dự án, product risk ảnh hưởng đến chất lượng sản phẩm."
+          "noteVi": "Rủi ro dự án ảnh hưởng đến việc thực hiện dự án, rủi ro sản phẩm ảnh hưởng đến chất lượng sản phẩm."
         }
       ]
     },
@@ -1720,12 +1720,12 @@
       "seeAlso": ["product risk", "project risk"],
       "references": [],
       "termVi": "rủi ro",
-      "explainVi": "Rủi ro (risk) là một sự kiện hoặc tình huống có thể xảy ra trong tương lai và gây hậu quả tiêu cực. Rủi ro có hai thuộc tính: khả năng xảy ra (likelihood) và tác động (impact), cùng quyết định mức độ rủi ro. CTFL chia thành rủi ro dự án và rủi ro sản phẩm.",
+      "explainVi": "Rủi ro (risk) là một sự kiện hoặc tình huống có thể xảy ra trong tương lai và gây hậu quả tiêu cực. Rủi ro có hai thuộc tính: khả năng xảy ra (likelihood) và mức độ ảnh hưởng (impact), cùng quyết định mức rủi ro. CTFL chia thành rủi ro dự án và rủi ro sản phẩm.",
       "exampleVi": "Có khả năng hệ thống bán vé bị quá tải trong ngày mở bán; đó là một rủi ro.",
       "confusedWith": [
         {
           "slug": "risk-level",
-          "noteVi": "Risk là bản thân sự kiện có thể xảy ra, risk level là thước đo mức độ của nó dựa trên khả năng và tác động."
+          "noteVi": "Rủi ro là bản thân sự kiện có thể xảy ra, mức rủi ro là thước đo mức độ của nó dựa trên khả năng xảy ra và mức độ ảnh hưởng."
         }
       ]
     },
@@ -1745,11 +1745,11 @@
       "confusedWith": [
         {
           "slug": "risk-assessment",
-          "noteVi": "Risk assessment chỉ là bước đánh giá, risk analysis gồm cả nhận diện lẫn đánh giá."
+          "noteVi": "Đánh giá rủi ro chỉ là bước đánh giá, phân tích rủi ro gồm cả nhận diện lẫn đánh giá."
         },
         {
           "slug": "risk-control",
-          "noteVi": "Risk analysis tìm và đánh giá rủi ro, risk control xử lý và theo dõi chúng."
+          "noteVi": "Phân tích rủi ro tìm và đánh giá rủi ro, kiểm soát rủi ro xử lý và theo dõi chúng."
         }
       ]
     },
@@ -1764,16 +1764,16 @@
       "seeAlso": [],
       "references": [],
       "termVi": "đánh giá rủi ro",
-      "explainVi": "Đánh giá rủi ro (risk assessment) là xem xét các rủi ro đã nhận diện: phân loại, xác định khả năng xảy ra và tác động, tính mức độ rủi ro, xếp ưu tiên và đề xuất cách xử lý. Có thể đánh giá định lượng (nhân khả năng với tác động) hoặc định tính (ma trận rủi ro). Đây là bước thứ hai trong phân tích rủi ro.",
+      "explainVi": "Đánh giá rủi ro (risk assessment) là xem xét các rủi ro đã nhận diện: phân loại, xác định khả năng xảy ra và mức độ ảnh hưởng, tính mức rủi ro, xếp ưu tiên và đề xuất cách xử lý. Có thể đánh giá định lượng (nhân khả năng với tác động) hoặc định tính (ma trận rủi ro). Đây là bước thứ hai trong phân tích rủi ro.",
       "exampleVi": "Dùng ma trận 3×3, rủi ro \"tính sai thuế\" được chấm khả năng Trung bình, tác động Cao nên xếp ưu tiên cao.",
       "confusedWith": [
         {
           "slug": "risk-identification",
-          "noteVi": "Risk identification tìm ra danh sách rủi ro, risk assessment đánh giá mức độ của từng rủi ro trong danh sách đó."
+          "noteVi": "Nhận diện rủi ro tìm ra danh sách rủi ro, đánh giá rủi ro đánh giá mức độ của từng rủi ro trong danh sách đó."
         },
         {
           "slug": "risk-analysis",
-          "noteVi": "Risk assessment là một bước bên trong risk analysis."
+          "noteVi": "Đánh giá rủi ro là một bước bên trong phân tích rủi ro."
         }
       ]
     },
@@ -1793,11 +1793,11 @@
       "confusedWith": [
         {
           "slug": "risk-analysis",
-          "noteVi": "Risk analysis tìm và đánh giá rủi ro, risk control xử lý và theo dõi rủi ro."
+          "noteVi": "Phân tích rủi ro tìm và đánh giá rủi ro, kiểm soát rủi ro xử lý và theo dõi rủi ro."
         },
         {
           "slug": "risk-mitigation",
-          "noteVi": "Risk mitigation là một phần của risk control, bên cạnh risk monitoring."
+          "noteVi": "Giảm thiểu rủi ro là một phần của kiểm soát rủi ro, bên cạnh giám sát rủi ro."
         }
       ]
     },
@@ -1817,7 +1817,7 @@
       "confusedWith": [
         {
           "slug": "risk-assessment",
-          "noteVi": "Risk identification là tìm ra rủi ro, risk assessment là đánh giá mức độ và ưu tiên của chúng."
+          "noteVi": "Nhận diện rủi ro là tìm ra rủi ro, đánh giá rủi ro là đánh giá mức độ và ưu tiên của chúng."
         }
       ]
     },
@@ -1831,13 +1831,13 @@
       "synonyms": ["risk exposure"],
       "seeAlso": [],
       "references": [],
-      "termVi": "mức độ rủi ro",
-      "explainVi": "Mức độ rủi ro (risk level) là thước đo độ nghiêm trọng của một rủi ro, được xác định từ khả năng xảy ra (risk likelihood) và tác động (risk impact). Mức độ càng cao thì càng cần ưu tiên xử lý và kiểm thử kỹ hơn. Có thể biểu diễn bằng số (khả năng × tác động) hoặc theo mức Thấp/Trung bình/Cao.",
+      "termVi": "mức rủi ro",
+      "explainVi": "Mức rủi ro (risk level) là thước đo mức độ nghiêm trọng của một rủi ro, được xác định từ khả năng xảy ra (risk likelihood) và mức độ ảnh hưởng (risk impact). Mức độ càng cao thì càng cần ưu tiên xử lý và kiểm thử kỹ hơn. Có thể biểu diễn bằng số (khả năng × tác động) hoặc theo mức Thấp/Trung bình/Cao.",
       "exampleVi": "Khả năng xảy ra 4/5 và tác động 5/5 cho ra mức rủi ro 20, cao nhất trong danh sách.",
       "confusedWith": [
         {
           "slug": "risk",
-          "noteVi": "Risk là sự kiện tiêu cực có thể xảy ra, risk level là con số hay mức đo độ nghiêm trọng của nó."
+          "noteVi": "Rủi ro là sự kiện tiêu cực có thể xảy ra, mức rủi ro là con số hay mức đo mức độ nghiêm trọng của nó."
         }
       ]
     },
@@ -1852,12 +1852,12 @@
       "seeAlso": [],
       "references": ["After ISO 24765"],
       "termVi": "quản lý rủi ro",
-      "explainVi": "Quản lý rủi ro (risk management) là toàn bộ quy trình xử lý rủi ro, gồm phân tích rủi ro (nhận diện, đánh giá) và kiểm soát rủi ro (giảm thiểu, giám sát). Nó giúp tăng khả năng đạt mục tiêu, nâng cao chất lượng sản phẩm và tạo niềm tin cho các bên liên quan. Trong kiểm thử, quản lý rủi ro là nền tảng của kiểm thử dựa trên rủi ro.",
+      "explainVi": "Quản lý rủi ro (risk management) là toàn bộ quy trình xử lý rủi ro, gồm phân tích rủi ro (nhận diện, đánh giá) và kiểm soát rủi ro (giảm thiểu, giám sát). Nó giúp tăng khả năng đạt mục tiêu, nâng cao chất lượng sản phẩm và tạo niềm tin cho các bên liên quan. Trong kiểm thử, quản lý rủi ro là nền tảng của kiểm thử dựa vào rủi ro.",
       "exampleVi": "Ở mỗi buổi lập kế hoạch sprint, đội cập nhật danh sách rủi ro, đánh giá lại và chọn biện pháp kiểm thử tương ứng.",
       "confusedWith": [
         {
           "slug": "risk-analysis",
-          "noteVi": "Risk analysis chỉ là phần tìm và đánh giá, risk management bao gồm cả risk analysis và risk control."
+          "noteVi": "Phân tích rủi ro chỉ là phần tìm và đánh giá, quản lý rủi ro bao gồm cả phân tích rủi ro và kiểm soát rủi ro."
         }
       ]
     },
@@ -1872,12 +1872,12 @@
       "seeAlso": [],
       "references": [],
       "termVi": "giảm thiểu rủi ro",
-      "explainVi": "Giảm thiểu rủi ro (risk mitigation) là quyết định và thực hiện các biện pháp để giảm rủi ro xuống, hoặc giữ ở, mức chấp nhận được. Với rủi ro sản phẩm, kiểm thử là cách giảm thiểu điển hình: chọn tester phù hợp, mức độc lập, loại review, kỹ thuật và độ bao phủ phù hợp. Các lựa chọn khác gồm chấp nhận rủi ro, chuyển giao rủi ro hoặc lập kế hoạch dự phòng.",
-      "exampleVi": "Vì rủi ro tính sai phí cao, đội áp dụng bảng quyết định đầy đủ và yêu cầu branch coverage 100% cho mô-đun tính phí.",
+      "explainVi": "Giảm thiểu rủi ro (risk mitigation) là quyết định và thực hiện các biện pháp để giảm rủi ro xuống, hoặc giữ ở, mức chấp nhận được. Với rủi ro sản phẩm, kiểm thử là cách giảm thiểu điển hình: chọn tester phù hợp, mức độc lập, loại rà soát, kỹ thuật và độ bao phủ phù hợp. Các lựa chọn khác gồm chấp nhận rủi ro, chuyển giao rủi ro hoặc lập kế hoạch dự phòng.",
+      "exampleVi": "Vì rủi ro tính sai phí cao, đội áp dụng bảng quyết định đầy đủ và yêu cầu độ bao phủ nhánh 100% cho mô-đun tính phí.",
       "confusedWith": [
         {
           "slug": "risk-monitoring",
-          "noteVi": "Risk mitigation là hành động giảm rủi ro, risk monitoring là theo dõi xem rủi ro và biện pháp đó đang ra sao."
+          "noteVi": "Giảm thiểu rủi ro là hành động giảm rủi ro, giám sát rủi ro là theo dõi xem rủi ro và biện pháp đó đang ra sao."
         }
       ]
     },
@@ -1897,11 +1897,11 @@
       "confusedWith": [
         {
           "slug": "risk-mitigation",
-          "noteVi": "Risk monitoring theo dõi rủi ro, risk mitigation hành động để giảm rủi ro."
+          "noteVi": "Giám sát rủi ro theo dõi rủi ro, giảm thiểu rủi ro hành động để giảm rủi ro."
         },
         {
           "slug": "test-monitoring",
-          "noteVi": "Risk monitoring theo dõi rủi ro, test monitoring theo dõi tiến độ kiểm thử."
+          "noteVi": "Giám sát rủi ro theo dõi rủi ro, giám sát kiểm thử theo dõi tiến độ kiểm thử."
         }
       ]
     },
@@ -1915,13 +1915,13 @@
       "synonyms": [],
       "seeAlso": [],
       "references": ["After ISO 29119-1"],
-      "termVi": "kiểm thử dựa trên rủi ro",
-      "explainVi": "Kiểm thử dựa trên rủi ro (risk-based testing) dùng loại và mức độ rủi ro để quyết định phạm vi, độ sâu, kỹ thuật, thứ tự ưu tiên và nguồn lực kiểm thử. Phần rủi ro cao được kiểm thử sớm và kỹ hơn, phần rủi ro thấp có thể kiểm thử nhẹ hơn. Cách này giúp dùng thời gian và nguồn lực hạn chế hiệu quả nhất.",
+      "termVi": "kiểm thử dựa vào rủi ro",
+      "explainVi": "Kiểm thử dựa vào rủi ro (risk-based testing) dùng loại và mức rủi ro để quyết định phạm vi, độ sâu, kỹ thuật, thứ tự ưu tiên và nguồn lực kiểm thử. Phần rủi ro cao được kiểm thử sớm và kỹ hơn, phần rủi ro thấp có thể kiểm thử nhẹ hơn. Cách này giúp dùng thời gian và nguồn lực hạn chế hiệu quả nhất.",
       "exampleVi": "Với ứng dụng bán hàng, chức năng thanh toán được test đầu tiên với nhiều kỹ thuật, còn trang \"Giới thiệu công ty\" chỉ được kiểm tra nhanh.",
       "confusedWith": [
         {
           "slug": "risk-management",
-          "noteVi": "Risk management là quy trình xử lý rủi ro nói chung, risk-based testing là cách tiếp cận kiểm thử sử dụng kết quả đó."
+          "noteVi": "Quản lý rủi ro là quy trình xử lý rủi ro nói chung, kiểm thử dựa vào rủi ro là phương pháp tiếp cận kiểm thử sử dụng kết quả đó."
         }
       ]
     },
@@ -1935,17 +1935,17 @@
       "synonyms": [],
       "seeAlso": ["test practice"],
       "references": [],
-      "termVi": "cách tiếp cận kiểm thử",
-      "explainVi": "Cách tiếp cận kiểm thử (test approach) mô tả cách thức thực hiện kiểm thử trong một dự án hoặc cấp kiểm thử cụ thể: cấp và loại kiểm thử nào, kỹ thuật nào, sản phẩm đầu ra, tiêu chí bắt đầu và kết thúc, mức độ độc lập, môi trường. Nó là một phần nội dung của kế hoạch kiểm thử. Chiến lược chung của tổ chức được cụ thể hóa thành cách tiếp cận cho từng dự án.",
+      "termVi": "phương pháp tiếp cận kiểm thử",
+      "explainVi": "Phương pháp tiếp cận kiểm thử (test approach) mô tả cách thức thực hiện kiểm thử trong một dự án hoặc mức kiểm thử cụ thể: cấp và loại kiểm thử nào, kỹ thuật nào, sản phẩm đầu ra, tiêu chí bắt đầu và kết thúc, mức độ độc lập, môi trường. Nó là một phần nội dung của kế hoạch kiểm thử. Chiến lược chung của tổ chức được cụ thể hóa thành cách tiếp cận cho từng dự án.",
       "exampleVi": "Dự án ứng dụng giao đồ ăn chọn cách tiếp cận: tự động hóa kiểm thử thành phần và API, kiểm thử khám phá cho giao diện, kiểm thử hiệu năng trước mỗi đợt khuyến mãi.",
       "confusedWith": [
         {
           "slug": "test-strategy",
-          "noteVi": "Test strategy là định hướng chung về cách kiểm thử, test approach là cách áp dụng cụ thể trong một dự án hay cấp kiểm thử."
+          "noteVi": "Chiến lược kiểm thử là định hướng chung về cách kiểm thử, phương pháp tiếp cận kiểm thử là cách áp dụng cụ thể trong một dự án hay mức kiểm thử."
         },
         {
           "slug": "test-technique",
-          "noteVi": "Test approach là cách thực hiện kiểm thử tổng thể, test technique là một phương pháp thiết kế test cụ thể."
+          "noteVi": "Phương pháp tiếp cận kiểm thử là cách thực hiện kiểm thử tổng thể, kỹ thuật kiểm thử là một phương pháp thiết kế test cụ thể."
         }
       ]
     },
@@ -1959,17 +1959,17 @@
       "synonyms": ["test summary report"],
       "seeAlso": [],
       "references": [],
-      "termVi": "báo cáo hoàn tất kiểm thử",
-      "explainVi": "Báo cáo hoàn tất kiểm thử (test completion report) được lập khi kết thúc một mốc như cấp kiểm thử, vòng lặp hay dự án. Nó tóm tắt kết quả, đánh giá chất lượng sản phẩm so với tiêu chí kết thúc, nêu sai lệch so với kế hoạch, khiếm khuyết và rủi ro còn lại, cùng bài học kinh nghiệm. Báo cáo giúp các bên liên quan quyết định phát hành.",
+      "termVi": "báo cáo kết thúc kiểm thử",
+      "explainVi": "Báo cáo kết thúc kiểm thử (test completion report) được lập khi kết thúc một mốc như mức kiểm thử, vòng lặp hay dự án. Nó tóm tắt kết quả, đánh giá chất lượng sản phẩm so với tiêu chí kết thúc, nêu sai lệch so với kế hoạch, lỗi và rủi ro còn lại, cùng bài học kinh nghiệm. Báo cáo giúp các bên liên quan quyết định phát hành.",
       "exampleVi": "Cuối giai đoạn kiểm thử hệ thống: 412/420 test đạt, 3 lỗi mức thấp còn mở được chấp nhận, đề xuất phát hành bản 2.0.",
       "confusedWith": [
         {
           "slug": "test-progress-report",
-          "noteVi": "Test progress report lập định kỳ trong lúc kiểm thử, test completion report lập một lần khi kết thúc một mốc."
+          "noteVi": "Báo cáo tiến độ kiểm thử lập định kỳ trong lúc kiểm thử, báo cáo kết thúc kiểm thử lập một lần khi kết thúc một mốc."
         },
         {
           "slug": "test-completion",
-          "noteVi": "Test completion report là tài liệu, test completion là hoạt động tạo ra nó."
+          "noteVi": "Báo cáo kết thúc kiểm thử là tài liệu, hoàn tất kiểm thử là hoạt động tạo ra nó."
         }
       ]
     },
@@ -1984,16 +1984,16 @@
       "seeAlso": ["master test plan", "level test plan", "test scope"],
       "references": ["After ISO 29119-1"],
       "termVi": "kế hoạch kiểm thử",
-      "explainVi": "Kế hoạch kiểm thử (test plan) là tài liệu mô tả mục tiêu kiểm thử, nguồn lực, lịch trình và cách thực hiện để đạt mục tiêu đó. Nội dung điển hình: ngữ cảnh và phạm vi, các bên liên quan, giao tiếp, rủi ro, cách tiếp cận kiểm thử, ngân sách và lịch trình. Viết kế hoạch buộc tester suy nghĩ trước về thách thức và rủi ro.",
+      "explainVi": "Kế hoạch kiểm thử (test plan) là tài liệu mô tả mục tiêu kiểm thử, nguồn lực, lịch trình và cách thực hiện để đạt mục tiêu đó. Nội dung điển hình: ngữ cảnh và phạm vi, các bên liên quan, giao tiếp, rủi ro, phương pháp tiếp cận kiểm thử, ngân sách và lịch trình. Viết kế hoạch buộc tester suy nghĩ trước về thách thức và rủi ro.",
       "exampleVi": "Kế hoạch kiểm thử cho bản phát hành tháng 6 ghi rõ phạm vi, 3 tester tham gia, tiêu chí kết thúc và lịch chạy hồi quy mỗi thứ Sáu.",
       "confusedWith": [
         {
           "slug": "test-strategy",
-          "noteVi": "Test plan dành cho một dự án hoặc cấp kiểm thử cụ thể, test strategy là cách kiểm thử chung ở mức tổ chức hay sản phẩm."
+          "noteVi": "Kế hoạch kiểm thử dành cho một dự án hoặc mức kiểm thử cụ thể, chiến lược kiểm thử là cách kiểm thử chung ở mức tổ chức hay sản phẩm."
         },
         {
           "slug": "test-planning",
-          "noteVi": "Test plan là tài liệu, test planning là hoạt động tạo và cập nhật nó."
+          "noteVi": "Kế hoạch kiểm thử là tài liệu, lập kế hoạch kiểm thử là hoạt động tạo và cập nhật nó."
         }
       ]
     },
@@ -2013,11 +2013,11 @@
       "confusedWith": [
         {
           "slug": "test-completion-report",
-          "noteVi": "Test progress report lập định kỳ khi đang kiểm thử, test completion report lập khi kết thúc."
+          "noteVi": "Báo cáo tiến độ kiểm thử lập định kỳ khi đang kiểm thử, báo cáo kết thúc kiểm thử lập khi kết thúc."
         },
         {
           "slug": "defect-report",
-          "noteVi": "Test progress report tổng hợp cả hoạt động kiểm thử, defect report chỉ mô tả một khiếm khuyết."
+          "noteVi": "Báo cáo tiến độ kiểm thử tổng hợp cả hoạt động kiểm thử, báo cáo lỗi chỉ mô tả một lỗi."
         }
       ]
     },
@@ -2037,7 +2037,7 @@
       "confusedWith": [
         {
           "slug": "testing-quadrants",
-          "noteVi": "Test pyramid nói về số lượng test theo từng tầng, testing quadrants phân loại test theo mục tiêu (hỗ trợ đội hay đánh giá sản phẩm, hướng công nghệ hay nghiệp vụ)."
+          "noteVi": "Tháp kiểm thử nói về số lượng test theo từng tầng, các góc phần tư kiểm thử phân loại test theo mục tiêu (hỗ trợ đội hay đánh giá sản phẩm, hướng công nghệ hay nghiệp vụ)."
         }
       ]
     },
@@ -2052,16 +2052,16 @@
       "seeAlso": [],
       "references": [],
       "termVi": "chiến lược kiểm thử",
-      "explainVi": "Chiến lược kiểm thử (test strategy) mô tả chung cách thực hiện kiểm thử để đạt mục tiêu trong một hoàn cảnh nhất định, thường ở mức tổ chức hoặc sản phẩm. Từ chiến lược, mỗi dự án chọn cách tiếp cận kiểm thử cụ thể. Ví dụ chiến lược: dựa trên rủi ro, dựa trên mô hình, dựa trên tiêu chuẩn tuân thủ.",
-      "exampleVi": "Công ty quy định mọi sản phẩm phải kiểm thử dựa trên rủi ro, tự động hóa hồi quy trong CI và review mọi yêu cầu trước khi lập trình.",
+      "explainVi": "Chiến lược kiểm thử (test strategy) mô tả chung cách thực hiện kiểm thử để đạt mục tiêu trong một hoàn cảnh nhất định, thường ở mức tổ chức hoặc sản phẩm. Từ chiến lược, mỗi dự án chọn phương pháp tiếp cận kiểm thử cụ thể. Ví dụ chiến lược: dựa vào rủi ro, dựa trên mô hình, dựa trên tiêu chuẩn tuân thủ.",
+      "exampleVi": "Công ty quy định mọi sản phẩm phải kiểm thử dựa vào rủi ro, tự động hóa hồi quy trong CI và rà soát mọi yêu cầu trước khi lập trình.",
       "confusedWith": [
         {
           "slug": "test-plan",
-          "noteVi": "Test strategy là định hướng chung, test plan là kế hoạch cụ thể cho một dự án hay cấp kiểm thử."
+          "noteVi": "Chiến lược kiểm thử là định hướng chung, kế hoạch kiểm thử là kế hoạch cụ thể cho một dự án hay mức kiểm thử."
         },
         {
           "slug": "test-approach",
-          "noteVi": "Test strategy mang tính tổng quát, test approach là cách áp dụng chiến lược trong một dự án cụ thể."
+          "noteVi": "Chiến lược kiểm thử mang tính tổng quát, phương pháp tiếp cận kiểm thử là cách áp dụng chiến lược trong một dự án cụ thể."
         }
       ]
     },
@@ -2075,13 +2075,13 @@
       "synonyms": [],
       "seeAlso": [],
       "references": [],
-      "termVi": "bốn góc phần tư kiểm thử",
+      "termVi": "các góc phần tư kiểm thử",
       "explainVi": "Bốn góc phần tư kiểm thử (testing quadrants) xếp các cấp và loại kiểm thử theo hai trục: hướng nghiệp vụ hay hướng công nghệ, và hỗ trợ đội phát triển hay đánh giá sản phẩm. Q1: test thành phần và tích hợp thành phần (tự động); Q2: test chức năng, user story (kiểm tra tiêu chí chấp nhận); Q3: khám phá, khả năng sử dụng, UAT (thường thủ công); Q4: smoke và phi chức năng trừ khả năng sử dụng (thường tự động). Mô hình giúp đảm bảo không bỏ sót loại test nào, đặc biệt trong Agile.",
       "exampleVi": "Đội nhận ra mình chỉ có unit test (Q1) và test chức năng (Q2), nên bổ sung kiểm thử hiệu năng (Q4) và phiên kiểm thử khám phá (Q3).",
       "confusedWith": [
         {
           "slug": "test-pyramid",
-          "noteVi": "Testing quadrants phân loại test theo mục tiêu, test pyramid nói về tỷ lệ số lượng test giữa các tầng."
+          "noteVi": "Các góc phần tư kiểm thử phân loại test theo mục tiêu, tháp kiểm thử nói về tỷ lệ số lượng test giữa các tầng."
         }
       ]
     },
@@ -2101,7 +2101,7 @@
       "confusedWith": [
         {
           "slug": "regression-testing",
-          "noteVi": "Regression testing là loại kiểm thử, test automation là cách thực hiện; hồi quy thường được tự động hóa nhưng hai khái niệm khác nhau."
+          "noteVi": "Kiểm thử hồi quy là loại kiểm thử, tự động hóa kiểm thử là cách thực hiện; hồi quy thường được tự động hóa nhưng hai khái niệm khác nhau."
         }
       ]
     }

@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import { BUNDLED, SYLLABUS } from '../../src/modules/istqb/main/content'
 import { similarity } from '../../src/modules/istqb/shared/analysis'
+import { BANK_VI } from '../../src/modules/istqb/shared/lang'
+import { lengthGiveaway, lowercaseNegative } from '../../src/modules/istqb/shared/style'
 import { MISCONCEPTIONS } from '../../src/modules/istqb/shared/types'
 
 describe('ISTQB bundled question bank', () => {
@@ -49,6 +51,47 @@ describe('ISTQB bundled question bank', () => {
     const single = BUNDLED.filter((q) => q.select === 1)
     for (const k of ['a', 'b', 'c', 'd'])
       expect(single.filter((q) => q.answer[0] === k).length, k).toBeGreaterThan(single.length * 0.15)
+  })
+
+  // Như đề thật: đáp án đúng không được lộ vì dài nhất (ngẫu nhiên là 25%)
+  it('does not give the answer away by option length', () => {
+    const single = BUNDLED.filter((q) => q.select === 1)
+    const longest = single.filter((q) => {
+      const len = (k: string) => q.options.find((o) => o.key === k)!.text.length
+      return q.options.every((o) => o.key === q.answer[0] || len(o.key) < len(q.answer[0]!))
+    })
+    expect(longest.length / single.length).toBeLessThanOrEqual(0.3)
+    // …nhưng cũng không được gần như không bao giờ dài nhất (mẹo "loại phương án dài nhất")
+    expect(longest.length / single.length).toBeGreaterThanOrEqual(0.1)
+    expect(single.filter((q) => lengthGiveaway(q.options, q.answer)).map((q) => q.id)).toEqual([])
+    // "Select TWO": hai đáp án đúng không phải luôn là hai phương án dài nhất
+    const two = BUNDLED.filter((q) => q.select === 2)
+    const twoTop = two.filter((q) => {
+      const sorted = [...q.options].sort((a, b) => b.text.length - a.text.length)
+      return sorted.slice(0, 2).every((o) => q.answer.includes(o.key))
+    })
+    expect(twoTop.length).toBeLessThanOrEqual(Math.ceil(two.length * 0.3))
+  })
+
+  it('writes negative questions with capitals, in English and Vietnamese', () => {
+    expect(BUNDLED.filter((q) => lowercaseNegative(q.stem)).map((q) => q.id)).toEqual([])
+    const viMissing = BUNDLED.filter((q) => /\b(NOT|LEAST|EXCEPT)\b/.test(q.stem))
+      .filter((q) => !/KHÔNG|NHẤT|NGOẠI TRỪ/.test(BANK_VI.items[q.id]!.stem))
+      .map((q) => q.id)
+    expect(viMissing).toEqual([])
+  })
+
+  it('uses the official Vietnamese CTFL terms (Vietnamese first, as in the Brightest syllabus and exam)', () => {
+    const bad =
+      /khiếm khuyết|thất bại \(failure\)|\b(defect|failure|review|debugging) \((lỗi|khiếm|thất|sự cố|rà soát|gỡ)/i
+    const hits = BUNDLED.filter((q) => {
+      const t = BANK_VI.items[q.id]!
+      const e = q.explanation!
+      return bad.test(
+        [t.stem, ...Object.values(t.options), e.conceptVi, e.explanationVi, ...Object.values(e.optionsVi)].join(' '),
+      )
+    }).map((q) => q.id)
+    expect(hits).toEqual([])
   })
 
   // So từng cặp câu: chạy riêng ~10 giây, chạy song song có thể quá 20 giây mặc định

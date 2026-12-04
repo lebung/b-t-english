@@ -6,6 +6,7 @@ import {
   bandOf,
   behaviourOf,
   bySection,
+  compareLo,
   comparability,
   confidenceOf,
   errorPatterns,
@@ -318,6 +319,26 @@ describe('exam assembly', () => {
     expect(questions.filter((x) => x.k === 3)).toHaveLength(8)
     expect(new Set(questions.map((x) => x.id)).size).toBe(40)
     expect(questions.filter((x) => x.id.endsWith('-1')).length).toBeLessThan(5)
+    // Như đề thật: câu theo thứ tự giáo trình
+    const order = questions.map((x) => x.lo)
+    expect(order).toEqual(order.slice().sort(compareLo))
+  })
+
+  it('follows the official group rules on every seed', () => {
+    const k3 = ['FL-4.2.1', 'FL-4.2.2', 'FL-4.2.3', 'FL-4.2.4', 'FL-4.5.3', 'FL-5.1.4', 'FL-5.1.5', 'FL-5.5.1']
+    const always = ['FL-1.3.1', 'FL-1.5.2', 'FL-2.1.2', 'FL-2.1.3', 'FL-4.1.1', 'FL-5.1.7', 'FL-5.4.1', 'FL-6.1.1']
+    for (let seed = 1; seed <= 60; seed++) {
+      const los = assembleStandard(syllabus.blueprint, bank, seeded(seed)).questions.map((x) => x.lo)
+      // Nhóm ít câu hơn LO: mỗi câu một LO khác nhau
+      for (const g of syllabus.blueprint) {
+        const inG = los.filter((lo) => g.los.includes(lo))
+        if (g.questions <= g.los.length) expect(new Set(inG).size).toBe(inG.length)
+      }
+      for (const lo of k3) expect(los.filter((x) => x === lo)).toHaveLength(1)
+      for (const lo of always) expect(los).toContain(lo)
+      // Chương 5 theo bảng v1.21: đúng một câu 5.2.2–5.2.4
+      expect(los.filter((x) => /^FL-5\.2\.[234]$/.test(x))).toHaveLength(1)
+    }
   })
 
   it('reports blueprint groups the bank cannot fill', () => {
