@@ -2,6 +2,16 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.44.0] – 2026-12-04
+
+### Xoá quá trình học, xoá tài khoản
+
+- **Xoá quá trình học của chế độ đang dùng** (Cài đặt → Dữ liệu): đưa chế độ Tiếng Anh, ISTQB hoặc Lập trình về con số 0. Chỉ chế độ đang mở bị xoá, các chế độ khác giữ nguyên. Xoá cả trên máy này, trên tài khoản online, và các máy khác cùng tài khoản tự xoá theo ở lượt đồng bộ sau.
+- **Xoá tài khoản** (Cài đặt → Tài khoản): xoá tài khoản đăng nhập, mọi dữ liệu trên máy chủ (đồng bộ, thiết bị, bản sao lưu đám mây, Telegram) và toàn bộ dữ liệu học trên máy này, rồi khởi động lại như mới cài. Chỉ giữ địa chỉ máy chủ và khoá AI.
+- Không có bản sao lưu nào được giữ lại. Mỗi lệnh xoá phải xác nhận 3 bước: đọc danh sách những gì sẽ mất, gõ đúng cụm chữ (`XOA DU LIEU` / `XOA TAI KHOAN`), rồi chờ 5 giây mới bấm được.
+- Mất mạng thì không xoá gì cả, tránh trường hợp máy về 0 mà tài khoản vẫn còn dữ liệu cũ.
+- Bản điện thoại 1.5.1 có cùng hai chức năng ở Cài đặt → Vùng nguy hiểm.
+
 ## [1.43.0] – 2026-12-04
 
 ### Chỉ cần đăng nhập, không phải cài lại
