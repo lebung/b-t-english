@@ -2,6 +2,18 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.45.0] – 2026-12-04
+
+### Đề ISTQB sát đề thi thật, tiếng Việt đúng thuật ngữ chính thức
+
+- **Không còn đoán được đáp án nhờ độ dài:** trước đây đáp án đúng là phương án dài nhất ở 57% số câu (đoán bừa chỉ 25%). Toàn bộ 642 câu luyện được viết lại để các phương án dài ngang nhau; giờ chỉ còn khoảng 19%, như đề thật. Phương án sai là những nhầm lẫn thường gặp theo đề cương, không còn phương án "cho có".
+- **Kiểm lại đáp án từng câu theo đề cương v4.0.1:** tính lại mọi câu K3 (phân vùng, giá trị biên, bảng quyết định, chuyển đổi trạng thái, độ bao phủ, ước lượng, ưu tiên). Sửa 11 câu có đề mơ hồ hoặc phương án sai cũng có thể đúng, bỏ một câu trùng.
+- **Tiếng Việt theo đề cương và đề mẫu tiếng Việt chính thức (Brightest):** thuật ngữ Việt đứng trước – lỗi (defect), sự cố (failure), sai sót (error), rà soát (review), khía cạnh kiểm thử (test condition)… – và câu hỏi viết như đề thi tiếng Việt thật: "Phát biểu nào sau đây mô tả TỐT NHẤT…", "…KHÔNG phải là…", "Chọn HAI đáp án.". Bảng thuật ngữ và bài học cũng dùng cùng thuật ngữ.
+- **Đề thi thử chuẩn đúng bảng phân bổ ISTQB v1.21:** chương 5 tách 5.1.7 thành một câu riêng; câu xếp theo thứ tự đề cương (chương 1 → 6) như đề thật.
+- **Câu AI tạo cũng theo văn phong đề thật:** câu có đáp án đúng dài hơn hẳn hoặc câu phủ định không viết hoa bị loại và tạo lại.
+- Thi bằng tiếng Việt có 60 phút, thi bằng tiếng Anh được 75 phút: app ghi rõ ở công tắc "Thêm 25% thời gian".
+- Bản điện thoại 1.5.2 có cùng ngân hàng câu và thay đổi trên.
+
 ## [1.44.0] – 2026-12-04
 
 ### Xoá quá trình học, xoá tài khoản
