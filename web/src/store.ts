@@ -30,6 +30,19 @@ export const client = new SupabaseClient({
   defaults: { url: import.meta.env.VITE_CLOUD_URL, anonKey: import.meta.env.VITE_CLOUD_ANON_KEY },
 })
 
+// Bản cài riêng (vd file .ipa cho máy mình) có thể kèm cloud-config.json cạnh index.html
+// để bỏ qua màn "Kết nối máy chủ". Bản công khai không có file này.
+async function loadBundledConfig(): Promise<void> {
+  try {
+    const res = await fetch('./cloud-config.json', { cache: 'no-store' })
+    if (!res.ok) return
+    const c = (await res.json()) as { url?: unknown; anonKey?: unknown }
+    if (typeof c.url === 'string' && typeof c.anonKey === 'string') client.configure(c.url, c.anonKey)
+  } catch {
+    // không có file hoặc sai định dạng: dùng màn thiết lập như cũ
+  }
+}
+
 const PREFS_KEY = 'lq.prefs'
 
 // Đọc ngôn ngữ và giao diện đã lưu, mặc định vi + tối
@@ -95,6 +108,7 @@ export const useApp = create<AppState>((set, get) => ({
 
   // Khởi động: xác định pha ban đầu
   async boot() {
+    if (!client.config()) await loadBundledConfig()
     await get().afterAuth()
   },
 

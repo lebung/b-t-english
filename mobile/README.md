@@ -25,4 +25,5 @@ python -I mobile/make_assets.py      # ở thư mục gốc: tạo lại icon v�
 
 - Project Xcode ở `ios/App/App.xcodeproj`. Plugin native được quản lý bằng Swift Package Manager (`ios/App/CapApp-SPM`), không dùng CocoaPods.
 - Muốn build và chạy trực tiếp từ Xcode cần máy Mac. Trên Windows chỉ cần chạy `cap sync`, phần build do GitHub Actions làm.
+- Bản cài riêng cho máy mình có thể thêm `cloud-config.json` (`{"url": "…", "anonKey": "…"}`) vào `Payload/App.app/public/` trong file `.ipa`. App sẽ tự kết nối máy chủ, bỏ qua màn "Kết nối máy chủ". File `.ipa` chưa ký nên sửa nội dung không ảnh hưởng gì: AltStore ký lại khi cài. Không đưa file này lên repo hay release công khai.
 - Trong app, trang chạy ở `capacitor://localhost`. Bản web nhận ra địa chỉ này để bỏ service worker và gợi ý "Thêm vào màn hình chính".
