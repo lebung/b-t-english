@@ -2,6 +2,13 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.42.1] – 2026-12-04
+
+### AI ISTQB trả lời lại bình thường
+
+- **Gia sư ISTQB** không còn bỏ câu trả lời của AI chỉ vì nhắc tới thuật ngữ (như defect, regression testing) không nằm trong tài liệu kèm theo; thuật ngữ đó chỉ bị bỏ khỏi danh sách trích dẫn.
+- **Giải thích câu, đánh giá, sinh đề, phản biện** không còn báo "AI trả về dữ liệu không đúng định dạng": app gửi kèm khuôn dữ liệu để Gemini trả đúng dạng ngay từ đầu.
+
 ## [1.42.0] – 2026-12-04
 
 ### Ngày và giờ hiện đúng kiểu Việt Nam
