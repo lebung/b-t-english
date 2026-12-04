@@ -85,7 +85,10 @@ export function Settings() {
         <p className="text-xs text-faint">{t('settings.privacy')}</p>
       </Card>
 
-      <p className="mt-4 px-1 text-xs text-faint">{t('settings.install')}</p>
+      {/* Trong app iOS thì đã cài rồi, không cần gợi ý thêm vào màn hình chính */}
+      {window.location.protocol !== 'capacitor:' && (
+        <p className="mt-4 px-1 text-xs text-faint">{t('settings.install')}</p>
+      )}
       <p className="mt-1 px-1 text-xs text-faint">{t('settings.version', { v: APP_VERSION })}</p>
     </div>
   )

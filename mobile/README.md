@@ -1,0 +1,28 @@
+# B&T English cho iOS (Capacitor)
+
+Vỏ iOS bọc bản web PWA (`web/`) bằng [Capacitor](https://capacitorjs.com/) 8. App chạy cùng mã với bản web: ôn thẻ, thống kê, gia sư, đọc và ghi dữ liệu đồng bộ trên Supabase. Không cần tài khoản Apple Developer trả phí.
+
+## Lấy file cài
+
+Mỗi lần `web/`, `mobile/`, `src/core/` hoặc `src/shared/` thay đổi trên `main`, workflow **iOS IPA** (`.github/workflows/ios.yml`) build trên máy macOS của GitHub. Có thể bấm chạy tay ở tab Actions. Workflow tạo file `BT-English-iOS.ipa` **chưa ký** và đăng ở release [`ios-latest`](https://github.com/lebung/b-t-english/releases/tag/ios-latest).
+
+## Cài lên iPhone bằng AltStore (Apple ID miễn phí)
+
+1. Trên Windows cài iTunes và iCloud bản tải từ Apple, rồi cài AltServer từ altstore.io và chạy bằng quyền admin.
+2. Trong AltServer chọn **Install AltStore** và đăng nhập Apple ID. Trên iPhone vào **Cài đặt → Cài đặt chung → Quản lý VPN & Thiết bị** để tin cậy Apple ID. Với iOS 16 trở lên, bật **Chế độ nhà phát triển**.
+3. Mở `BT-English-iOS.ipa` trên iPhone: tải từ release bằng Safari rồi **Chia sẻ → AltStore**, hoặc trong AltStore bấm **+** ở tab My Apps.
+4. Apple ID miễn phí ký app có hạn **7 ngày**. AltStore tự gia hạn khi iPhone và máy chạy AltServer cùng mạng Wi-Fi. Có thể bấm **Refresh All** để gia hạn ngay. Gia hạn hay cài bản mới đè lên đều giữ dữ liệu trong app.
+
+Sideloadly cũng cài được file `.ipa` này. Cắm iPhone vào máy tính, chọn file và Apple ID, bấm Start.
+
+## Phát triển
+
+```bash
+npm run web:build                    # ở thư mục gốc: build web/dist
+cd mobile && npm install && npx cap sync ios   # chép web/dist vào project Xcode
+python -I mobile/make_assets.py      # ở thư mục gốc: tạo lại icon và màn hình chờ từ build/icon.png
+```
+
+- Project Xcode ở `ios/App/App.xcodeproj`. Plugin native được quản lý bằng Swift Package Manager (`ios/App/CapApp-SPM`), không dùng CocoaPods.
+- Muốn build và chạy trực tiếp từ Xcode cần máy Mac. Trên Windows chỉ cần chạy `cap sync`, phần build do GitHub Actions làm.
+- Trong app, trang chạy ở `capacitor://localhost`. Bản web nhận ra địa chỉ này để bỏ service worker và gợi ý "Thêm vào màn hình chính".

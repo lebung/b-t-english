@@ -1,0 +1,88 @@
+# Build bản iOS (Capacitor bọc web/dist) thành file .ipa chưa ký để cài bằng AltStore/Sideloadly.
+# File .ipa được đăng ở release "ios-latest" của repo này.
+name: iOS IPA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'mobile/**'
+      - 'src/core/**'
+      - 'src/shared/**'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-ipa
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.14.0'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
+
+      - name: Build web
+        run: |
+          npm ci --no-audit --no-fund --ignore-scripts
+          npm run web:build
+
+      - name: Sync Capacitor
+        working-directory: mobile
+        run: |
+          npm ci --no-audit --no-fund
+          npx cap sync ios
+
+      - name: Build app (unsigned)
+        working-directory: mobile/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -n 40
+          test -d build/Build/Products/Release-iphoneos/App.app
+
+      - name: Package IPA
+        working-directory: mobile/ios/App
+        run: |
+          rm -rf Payload && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry ../../../BT-English-iOS.ipa Payload
+          ls -l ../../../BT-English-iOS.ipa
+          shasum -a 256 ../../../BT-English-iOS.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BT-English-iOS
+          path: BT-English-iOS.ipa
+          retention-days: 14
+
+      - name: Publish to release ios-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Bản iOS chưa ký, build từ ${GITHUB_SHA::7} (lần chạy ${{ github.run_number }}). Cài bằng AltStore hoặc Sideloadly với Apple ID của bạn."
+          if gh release view ios-latest >/dev/null 2>&1; then
+            gh release upload ios-latest BT-English-iOS.ipa --clobber
+            gh release edit ios-latest --notes "$notes"
+          else
+            gh release create ios-latest BT-English-iOS.ipa --prerelease --title "B&T English iOS (bản cài thử)" --notes "$notes" --target "$GITHUB_SHA"
+          fi

@@ -16,6 +16,9 @@ export default tseslint.config(
       'coverage/**',
       'scripts/**',
       'web/dist/**',
+      // Vỏ iOS: node_modules riêng và bản web chép vào project Xcode
+      'mobile/node_modules/**',
+      'mobile/ios/**',
       // Entry Deno của Edge Function; phần logic ở _shared vẫn được lint
       'supabase/functions/*/index.ts',
     ],

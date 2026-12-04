@@ -1,0 +1,10 @@
+{
+  "appId": "com.lebung.btenglish",
+  "appName": "B&T English",
+  "webDir": "../web/dist",
+  "backgroundColor": "#202020",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#202020"
+  }
+}

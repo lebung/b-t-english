@@ -9,8 +9,9 @@ createRoot(document.getElementById('root') as HTMLElement).render(
   </StrictMode>,
 )
 
-// Đăng ký service worker offline (chỉ bản production)
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+// Đăng ký service worker offline (chỉ bản production trên web; app iOS đã chứa sẵn file nên không cần)
+const inNativeApp = window.location.protocol === 'capacitor:'
+if (import.meta.env.PROD && !inNativeApp && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('./sw.js', { scope: './' })

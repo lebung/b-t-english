@@ -8,3 +8,6 @@ package-lock.json
 src/content/packs/**/*.json
 supabase/.temp
 scripts/data/
+mobile/node_modules
+mobile/ios
+mobile/package-lock.json
