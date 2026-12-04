@@ -5,6 +5,7 @@ import { FONT_SCALES } from '../lib/prefs'
 import { applyReminder, notificationPlugin, type ReminderResult } from '../lib/reminder'
 import { usePrefs } from '../usePrefs'
 import { errorKey, useT } from '../i18n'
+import { ADD_SOURCE_URL, isNativeApp } from '../lib/update'
 import { APP_VERSION, client, useApp, type Theme } from '../store'
 
 // Cài đặt: ngôn ngữ, giao diện, đồng bộ, đăng xuất
@@ -138,6 +139,15 @@ export function Settings() {
         <p className="mt-4 px-1 text-xs text-faint">{t('settings.install')}</p>
       )}
       <p className="mt-1 px-1 text-xs text-faint">{t('settings.version', { v: APP_VERSION })}</p>
+      {isNativeApp() && (
+        <p className="mt-1 px-1 text-xs text-muted">
+          Cập nhật app: bấm{' '}
+          <a href={ADD_SOURCE_URL} className="font-semibold text-accent underline">
+            thêm nguồn B&amp;T vào AltStore
+          </a>{' '}
+          (một lần). Sau đó khi có bản mới, tab Updates của AltStore có nút Update.
+        </p>
+      )}
     </div>
   )
 }

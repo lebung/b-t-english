@@ -29,6 +29,7 @@ import { cx, Sheet } from './components/ui'
 import { useT, type MsgKey } from './i18n'
 import { localDay, studyDays } from './lib/daily'
 import { reminderDue } from './lib/reminder'
+import { ADD_SOURCE_URL, isNativeApp, latestIosVersion, newerThan } from './lib/update'
 import type { PushRow } from './lib/sync'
 import { usePrefs } from './usePrefs'
 import { Login } from './screens/Login'
@@ -39,7 +40,7 @@ import { Setup } from './screens/Setup'
 import { Stats } from './screens/Stats'
 import { Today } from './screens/Today'
 import { Tutor } from './screens/Tutor'
-import { client, useApp, type Mode } from './store'
+import { APP_VERSION, client, useApp, type Mode } from './store'
 
 // Màn ISTQB và Code tải khi cần (đề, bài học khá nặng)
 const IstqbHome = lazy(() => import('./screens/istqb/Home'))
@@ -286,6 +287,14 @@ function Shell({ children }: { children: ReactNode }) {
   const [prefs] = usePrefs()
   const cache = useApp((s) => s.cache)
   const [hideNudge, setHideNudge] = useState(false)
+  const [newVersion, setNewVersion] = useState<string | null>(null)
+  // App iOS: kiểm tra bản mới mỗi lần mở
+  useEffect(() => {
+    if (!isNativeApp()) return
+    void latestIosVersion().then((v) => {
+      if (v && newerThan(v, APP_VERSION)) setNewVersion(v)
+    })
+  }, [])
   const nudge = !hideNudge && reminderDue(prefs.reminderTime, studyDays(cache).has(localDay(new Date())), new Date())
 
   // Cỡ chữ theo tài khoản: mọi kích thước rem trong app co giãn theo
@@ -370,6 +379,21 @@ function Shell({ children }: { children: ReactNode }) {
             </div>
           }
         >
+          {newVersion && !detail?.focus && (
+            <div className="mb-3 flex items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-sm">
+              <span className="flex-1">Có bản {newVersion} mới. Mở AltStore, tab Updates, bấm Update.</span>
+              <a href={ADD_SOURCE_URL} className="min-h-9 content-center px-2 text-xs font-semibold text-accent">
+                Mở AltStore
+              </a>
+              <button
+                type="button"
+                className="min-h-9 px-2 text-xs font-semibold text-muted"
+                onClick={() => setNewVersion(null)}
+              >
+                Để sau
+              </button>
+            </div>
+          )}
           {nudge && !detail?.focus && (
             <div className="mb-3 flex items-center gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-sm">
               <span className="flex-1">
