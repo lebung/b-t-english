@@ -128,7 +128,7 @@ export function runTutor(ai: AiModel, input: TutorInput): Promise<TutorOutput> {
     ai,
     {
       temperature: 0.6,
-      maxOutputTokens: 1800,
+      maxOutputTokens: 4096,
       system: tutorSystem(input),
       messages: [...input.history, { role: 'user', content: input.message.slice(0, 3000) }],
       ...(input.image ? { image: input.image } : {}),

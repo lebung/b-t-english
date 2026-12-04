@@ -143,7 +143,9 @@ export function parseJsonText(text: string): unknown {
     .replace(/^```(?:json)?\s*/i, '')
     .replace(/\s*```$/, '')
   try {
-    return JSON.parse(clean)
+    const v = JSON.parse(clean)
+    // Gemini đôi khi bọc đối tượng trong mảng một phần tử
+    return Array.isArray(v) && v.length === 1 && isObj(v[0]) ? v[0] : v
   } catch {
     const start = clean.indexOf('{')
     const end = clean.lastIndexOf('}')
@@ -164,7 +166,25 @@ export async function generateJson<T>(
   input: Omit<GenerateInput, 'json'>,
   validate: (raw: unknown) => T,
 ): Promise<T> {
-  const first = await ai.generate({ ...input, json: true })
+  let first: string
+  try {
+    first = await ai.generate({ ...input, json: true })
+  } catch (err) {
+    // JSON bị cắt ở giới hạn token: hỏi lại một lần, dặn trả lời ngắn hơn
+    if (!(err instanceof AiError) || err.code !== 'bad_response' || !/MAX_TOKENS/.test(err.message)) throw err
+    const short = await ai.generate({
+      ...input,
+      json: true,
+      system: `${input.system}
+Keep the whole answer short (under 250 words) so the JSON is complete.`,
+    })
+    try {
+      return validate(parseJsonText(short))
+    } catch (err2) {
+      if (err2 instanceof InvalidOutput) throw new AiError('bad_response', err2.message)
+      throw err2
+    }
+  }
   try {
     return validate(parseJsonText(first))
   } catch (err) {
