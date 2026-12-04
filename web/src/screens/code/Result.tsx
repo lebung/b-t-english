@@ -6,6 +6,7 @@ import { CERT_AREAS, CERT_EXAM } from '@modules/code/shared/cert'
 import { Button, Card, Empty, ProgressBar, SectionTitle, Segmented, Stat, cx } from '../../components/ui'
 import { BY_ID, sameIdx } from '../../lib/cert'
 import { clock } from '../../lib/istqb'
+import { CertAiHelp } from './CertAiHelp'
 import { CertQuestionView, useCert } from './parts'
 
 export default function CodeResult() {
@@ -116,8 +117,9 @@ export default function CodeResult() {
                 <p className="line-clamp-2 text-sm group-open:hidden">{q.question}</p>
               </div>
             </summary>
-            <div className="border-t border-line px-3.5 pb-3.5 pt-3">
+            <div className="space-y-3 border-t border-line px-3.5 pb-3.5 pt-3">
               <CertQuestionView q={q} given={given} checked />
+              {!ok && <CertAiHelp q={q} given={given} />}
             </div>
           </details>
         ))}

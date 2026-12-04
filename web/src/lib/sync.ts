@@ -21,6 +21,32 @@ export const PULL_TABLES = [
   'istqb_term_answers',
   // Hồ sơ học riêng của tài khoản (chỉ bản web/điện thoại dùng)
   'account_prefs',
+  // Đủ các mảng học như máy tính: lộ trình, kỹ năng, bài viết/nói/nghe/đọc, truyện, gia sư, coach
+  'skill_levels',
+  'learning_goals',
+  'assessments',
+  'assessment_answers',
+  'roadmaps',
+  'roadmap_weeks',
+  'writing_submissions',
+  'speaking_sessions',
+  'listening_history',
+  'reading_history',
+  'reading_highlights',
+  'stories',
+  'story_progress',
+  'favorites',
+  'bookmarks',
+  'learner_mistakes',
+  'tutor_conversations',
+  'tutor_messages',
+  'coach_sessions',
+  'coach_views',
+  'coach_qa',
+  // ISTQB: báo cáo, câu kiểm tra lại, gia sư
+  'istqb_reports',
+  'istqb_check_answers',
+  'istqb_tutor_messages',
 ] as const
 export type PullTable = (typeof PULL_TABLES)[number]
 

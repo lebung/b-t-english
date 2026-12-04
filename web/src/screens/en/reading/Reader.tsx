@@ -1,0 +1,350 @@
+// Trình đọc một bài (ReaderPage của desktop): đọc có đồng hồ, chạm từ để tra, tô sáng/ghi chú/giải thích câu,
+// đánh dấu đoạn, đọc to, từ vựng của bài, câu hỏi đọc hiểu → kết quả (WPM, XP), kể lại bằng AI
+import { BookMarked, Clock, Highlighter, Star } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import type { GlossaryEntry, ReadingPassage } from '@shared/content'
+import { usePageTitle } from '../../../components/Page'
+import { Button, Card, Chip, cx, Empty, Notice, ProgressBar, SectionTitle, Spinner } from '../../../components/ui'
+import { useStopSpeechOnLeave } from '../../../lib/media'
+import {
+  allPassages,
+  bookmarkRows,
+  bookmarks,
+  CATEGORY_LABEL,
+  completeRows,
+  formatClock,
+  highlightsOf,
+  isFavorite,
+  readingLevel,
+  splitParagraphs,
+  targetWpm,
+  toggleFavoriteRow,
+  type CompleteResult,
+} from '../../../lib/en-core/reading'
+import { useApp } from '../../../store'
+import { BottomBar, HelpButton } from '../vocab/parts'
+import { WordSheet, type WordTarget } from '../vocab/WordSheet'
+import { QuizList, RetellPanel } from './Extras'
+import { useAiPassages } from './hooks'
+import {
+  ReadAlongBar,
+  ReaderSettingsButton,
+  ReaderText,
+  scrollToParagraph,
+  SentenceSheet,
+  useReadAlong,
+  useReaderPrefs,
+  useReadingTimer,
+  type Tap,
+} from './Text'
+
+type Phase = 'read' | 'quiz' | 'result'
+
+export default function ReadingReader() {
+  const { id = '' } = useParams()
+  const navigate = useNavigate()
+  const [ai] = useAiPassages()
+  const loaded = useMemo(() => (ai ? allPassages(ai).find((l) => l.passage.id === id) : undefined), [ai, id])
+  const passage = loaded?.passage
+  const [phase, setPhase] = useState<Phase>('read')
+  usePageTitle(passage?.title ?? 'Bài đọc', { back: '/reading', focus: !!passage })
+  useStopSpeechOnLeave()
+
+  if (!ai)
+    return (
+      <Card className="flex items-center gap-3">
+        <Spinner /> <span className="text-sm text-muted">Đang mở bài…</span>
+      </Card>
+    )
+  if (!passage)
+    return (
+      <Empty action={<Button onClick={() => navigate('/reading')}>Về thư viện</Button>}>
+        Không tìm thấy bài đọc này. Bài AI chỉ có trên máy đã tạo ra nó.
+      </Empty>
+    )
+  return <PassageReader key={passage.id} passage={passage} phase={phase} setPhase={setPhase} />
+}
+
+function PassageReader({
+  passage,
+  phase,
+  setPhase,
+}: {
+  passage: ReadingPassage
+  phase: Phase
+  setPhase: (p: Phase) => void
+}) {
+  const navigate = useNavigate()
+  const cache = useApp((s) => s.cache)
+  const paragraphs = useMemo(() => splitParagraphs(passage.body), [passage.body])
+  const highlights = useMemo(() => highlightsOf(cache, passage.id), [cache, passage.id])
+  const mark = useMemo(() => bookmarks(cache, passage.id)[0] ?? null, [cache, passage.id])
+  const fav = isFavorite(cache, passage.id)
+  const level = readingLevel(cache).cefr
+  const { prefs, update } = useReaderPrefs()
+  const [showSummary, setShowSummary] = useState(prefs.showSummary)
+  const [hlMode, setHlMode] = useState(false)
+  const [word, setWord] = useState<WordTarget | null>(null)
+  const [sentence, setSentence] = useState<Extract<Tap, { kind: 'sentence' | 'highlight' }> | null>(null)
+  const [answers, setAnswers] = useState<number[]>(() => passage.questions.map(() => -1))
+  const [result, setResult] = useState<CompleteResult | null>(null)
+  const seconds = useReadingTimer(phase === 'read')
+  const ra = useReadAlong(paragraphs)
+  const textRef = useRef<HTMLDivElement>(null)
+  const target = targetWpm(passage.cefr)
+
+  const onTap = (t: Tap) => {
+    if (t.kind === 'word') {
+      const g = passage.glossary.find((e) => e.word.toLowerCase() === t.word.toLowerCase())
+      setWord({
+        word: t.word,
+        context: t.sentence,
+        sourceModule: 'reading',
+        sourceRef: passage.id,
+        ...(g ? { entry: g } : {}),
+      })
+    } else setSentence(t)
+  }
+  const bookmark = (para: number) => useApp.getState().commit(bookmarkRows(cache, passage, para, new Date()))
+  const toggleFav = () => useApp.getState().commit([toggleFavoriteRow(cache, passage.id, passage.title, new Date())])
+
+  const submit = () => {
+    ra.stop()
+    const res = completeRows(cache, passage, seconds, answers, new Date())
+    useApp.getState().commit(res.rows)
+    setResult(res)
+    setPhase('result')
+    textRef.current?.closest('main')?.scrollTo({ top: 0 })
+  }
+
+  if (phase === 'quiz')
+    return (
+      <div className="space-y-3">
+        <Notice tone="info">
+          Trả lời {passage.questions.length} câu hỏi. Đồng hồ đã dừng ở {formatClock(seconds)}.
+        </Notice>
+        <QuizList
+          questions={passage.questions}
+          answers={answers}
+          setAnswer={(i, v) => setAnswers((a) => a.map((x, k) => (k === i ? v : x)))}
+          checked={null}
+        />
+        <BottomBar>
+          <div className="grid grid-cols-[auto_1fr] gap-2">
+            <Button size="lg" onClick={() => setPhase('read')}>
+              Đọc lại
+            </Button>
+            <Button variant="primary" size="lg" onClick={submit} disabled={answers.some((a) => a < 0)}>
+              Nộp bài ({answers.filter((a) => a >= 0).length}/{answers.length})
+            </Button>
+          </div>
+        </BottomBar>
+      </div>
+    )
+
+  if (phase === 'result' && result)
+    return (
+      <div className="space-y-3" ref={textRef}>
+        <Card className="text-center">
+          <div className="text-sm text-muted">Kết quả</div>
+          <div className="font-display text-3xl font-semibold">
+            {result.count}/{result.total}
+          </div>
+          <div className="mt-2 grid grid-cols-3 gap-2 text-left">
+            <Mini label="Thời gian" value={formatClock(result.seconds)} />
+            <Mini label="Tốc độ" value={`${result.wpm} từ/ph`} />
+            <Mini label="Mục tiêu" value={`${target} từ/ph`} />
+          </div>
+          <ProgressBar value={Math.min(1, result.wpm / (target * 1.5))} mark={1 / 1.5} className="mt-3" />
+          <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+            {result.xp > 0 && <Chip tone="accent">+{result.xp} XP</Chip>}
+            <Chip>
+              Đọc {result.skill.cefr} · {Math.round(result.skill.score)}/100
+            </Chip>
+          </div>
+        </Card>
+        <SectionTitle>Đáp án</SectionTitle>
+        <QuizList
+          questions={passage.questions}
+          answers={answers}
+          setAnswer={() => undefined}
+          checked={result.correct}
+        />
+        <RetellPanel title={passage.title} body={passage.body} cefr={passage.cefr} />
+        <BottomBar>
+          <div className="grid grid-cols-2 gap-2">
+            <Button size="lg" onClick={() => navigate('/reading')}>
+              Thư viện
+            </Button>
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={() => {
+                setAnswers(passage.questions.map(() => -1))
+                setResult(null)
+                setPhase('read')
+              }}
+            >
+              Đọc lại bài
+            </Button>
+          </div>
+        </BottomBar>
+      </div>
+    )
+
+  return (
+    <div className="space-y-3" ref={textRef}>
+      <div className="flex items-center gap-1.5">
+        <Chip tone="accent">{passage.cefr}</Chip>
+        <Chip>{CATEGORY_LABEL[passage.category]}</Chip>
+        <span className="ml-1 flex items-center gap-1 text-xs text-muted">
+          <Clock className="size-3.5" /> {formatClock(seconds)}
+        </span>
+        <span className="flex-1" />
+        <button
+          type="button"
+          aria-label={fav ? 'Bỏ yêu thích' : 'Yêu thích'}
+          onClick={toggleFav}
+          className="inline-flex size-11 items-center justify-center rounded-md active:bg-surface-2"
+        >
+          <Star className={fav ? 'size-5 fill-warning text-warning' : 'size-5 text-muted'} />
+        </button>
+        <ReaderSettingsButton prefs={prefs} update={update} withSummary />
+      </div>
+
+      {showSummary ? (
+        <Card className="text-sm text-muted">
+          <b className="text-text">Tóm tắt:</b> {passage.summaryVi}
+        </Card>
+      ) : (
+        <button type="button" className="min-h-11 px-1 text-sm text-accent" onClick={() => setShowSummary(true)}>
+          Xem tóm tắt tiếng Việt
+        </button>
+      )}
+
+      {mark && (
+        <button
+          type="button"
+          onClick={() => scrollToParagraph(textRef.current, Number(mark.position.slice(1)) || 0)}
+          className="flex min-h-11 items-center gap-2 px-1 text-sm text-accent"
+        >
+          <BookMarked className="size-4" /> Tới đoạn đã đánh dấu
+        </button>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant={hlMode ? 'primary' : 'secondary'}
+          icon={<Highlighter className="size-4" />}
+          onClick={() => setHlMode((v) => !v)}
+          aria-pressed={hlMode}
+        >
+          {hlMode ? 'Đang tô sáng' : 'Tô sáng'}
+        </Button>
+        <ReadAlongBar ra={ra} from={0} />
+        <HelpButton title="Cách đọc trên điện thoại">
+          <p>Chạm một từ để xem nghĩa, nghe phát âm và lưu vào kho từ.</p>
+          <p>
+            Bật <b>Tô sáng</b> rồi chạm một câu để tô màu, ghi chú, nhờ AI giải thích câu hoặc đánh dấu đoạn để đọc
+            tiếp.
+          </p>
+          <p>Đồng hồ chỉ chạy khi màn hình đang mở; tốc độ đọc tính khi bạn nộp bài.</p>
+        </HelpButton>
+      </div>
+
+      <ReaderText
+        paragraphs={paragraphs}
+        highlights={highlights}
+        highlightMode={hlMode}
+        prefs={prefs}
+        activePara={ra.current}
+        onTap={onTap}
+      />
+
+      {passage.glossary.length > 0 && (
+        <Glossary
+          list={passage.glossary}
+          onPick={(g) => setWord({ word: g.word, entry: g, sourceModule: 'reading', sourceRef: passage.id })}
+        />
+      )}
+
+      {highlights.length > 0 && (
+        <Card>
+          <div className="mb-2 text-sm font-semibold">Ghi chú và tô sáng ({highlights.length})</div>
+          <ul className="space-y-2">
+            {highlights.map((h) => (
+              <li key={h.key}>
+                <button
+                  type="button"
+                  onClick={() => setSentence({ kind: 'highlight', highlight: h, para: 0 })}
+                  className="w-full text-left"
+                >
+                  <span className={cx('text-sm', h.note ? '' : 'text-muted')}>“{h.text}”</span>
+                  {h.note && <span className="block text-xs text-accent">{h.note}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      <BottomBar>
+        <Button
+          variant="primary"
+          size="lg"
+          className="w-full"
+          onClick={() => {
+            ra.stop()
+            setPhase('quiz')
+            textRef.current?.closest('main')?.scrollTo({ top: 0 })
+          }}
+        >
+          Đọc xong – làm {passage.questions.length} câu hỏi
+        </Button>
+      </BottomBar>
+
+      <WordSheet target={word} level={level} onClose={() => setWord(null)} />
+      <SentenceSheet
+        tap={sentence}
+        passageId={passage.id}
+        context={passage.body.slice(0, 3000)}
+        level={level}
+        onClose={() => setSentence(null)}
+        onBookmark={bookmark}
+      />
+    </div>
+  )
+}
+
+function Glossary({ list, onPick }: { list: GlossaryEntry[]; onPick: (g: GlossaryEntry) => void }) {
+  return (
+    <Card>
+      <div className="mb-1 text-sm font-semibold">Từ vựng của bài</div>
+      <ul className="divide-y divide-line">
+        {list.map((g) => (
+          <li key={g.word}>
+            <button
+              type="button"
+              onClick={() => onPick(g)}
+              className="flex min-h-12 w-full items-center gap-2 py-1.5 text-left"
+            >
+              <span className="font-medium">{g.word}</span>
+              <span className="min-w-0 flex-1 truncate text-sm text-muted">{g.meaningVi}</span>
+              {g.cefr && <Chip>{g.cefr}</Chip>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
+function Mini({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl bg-surface-2 px-2 py-2">
+      <div className="text-[0.6875rem] text-faint">{label}</div>
+      <div className="truncate text-sm font-semibold">{value}</div>
+    </div>
+  )
+}

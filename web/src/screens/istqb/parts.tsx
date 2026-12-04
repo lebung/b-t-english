@@ -1,5 +1,14 @@
 // Phần dùng chung của các màn ISTQB: dữ liệu từ cache, bài đang làm, nhãn mức nắm vững, xem lại câu hỏi
-import { CheckCircle2, CircleDashed, Flag, Languages, MessageSquareWarning, XCircle } from 'lucide-react'
+import {
+  BookA,
+  CheckCircle2,
+  CircleDashed,
+  Flag,
+  GraduationCap,
+  Languages,
+  MessageSquareWarning,
+  XCircle,
+} from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CHAPTER_TITLE, LESSONS, SYLLABUS } from '@modules/istqb/main/content'
@@ -18,23 +27,125 @@ import {
   type LocalAttempt,
   type TranslationIssue,
 } from '../../lib/istqb'
-import { kv, useApp } from '../../store'
+import { askAi } from '../../lib/ai'
+import { bankVersions, latestQuestions } from '../../lib/istqb-practice/bank'
+import { usePrivateData } from '../../lib/istqb-practice/local'
+import { allMessages, type TutorMsg } from '../../lib/istqb-practice/tutor'
+import type { Ask } from '../../lib/istqb-practice/types'
+import { client, kv, useApp } from '../../store'
 
 export { CHAPTER_TITLE, LESSONS, SYLLABUS }
 
-// Bài thi, câu hỏi và mức nắm vững tính từ cache đồng bộ
+// Bài thi, câu hỏi và mức nắm vững tính từ cache đồng bộ (cộng câu nhập riêng và bản đầy đủ của bài có câu đó trên máy)
 export function useIstqb() {
   const cache = useApp((s) => s.cache)
+  const priv = usePrivateData()
   return useMemo(() => {
-    const attempts = attemptsFromCache(cache)
+    const full = new Map(priv.attempts.map((a) => [a.id, a]))
+    const attempts = attemptsFromCache(cache).map((a) => full.get(a.id) ?? a)
     const done = submittedOf(attempts)
     return {
       attempts,
       done,
-      questions: questionsFromCache(cache),
+      questions: questionsFromCache(cache, priv),
       mastery: masteryByLo(done, SYLLABUS.los),
     }
-  }, [cache])
+  }, [cache, priv])
+}
+
+// Ngân hàng đầy đủ (mọi phiên bản, ghi chú, rà soát) và hội thoại gia sư, gồm phần riêng trên máy
+export function usePracticeData() {
+  const cache = useApp((s) => s.cache)
+  const priv = usePrivateData()
+  return useMemo(() => {
+    const versions = bankVersions(cache, priv)
+    return {
+      versions,
+      latest: latestQuestions(versions),
+      messages: allMessages(
+        cache,
+        priv.tutor.map((r) => ({ key: r.row_key, data: r.data })),
+      ),
+    }
+  }, [cache, priv])
+}
+
+// Có bài đang làm dở trên máy này: đáp án các bài cũ và ngân hàng tạm ẩn (như desktop)
+export function useRunning() {
+  const userId = useApp((s) => s.userId)
+  return useMemo(() => loadRun(userId), [userId])
+}
+
+// Hàm gọi AI của máy chủ cho thư viện luyện tập
+export const ask: Ask = (kind, input, schema) => askAi(client, kind, input, schema)
+export const newRowKey = () => `web:${crypto.randomUUID()}`
+export const uuid = () => crypto.randomUUID()
+export const now = () => new Date()
+
+// Câu trả lời của gia sư kèm nguồn (như desktop TutorAnswer)
+export function TutorAnswer({ m }: { m: TutorMsg }) {
+  return (
+    <div
+      className="space-y-3 rounded-2xl border border-line bg-surface p-3.5 shadow-card"
+      data-testid="istqb-tutor-answer"
+    >
+      <Markdown text={m.text} className="space-y-2 text-[0.9375rem] leading-relaxed" />
+      {m.followUp && (
+        <p className="rounded-lg bg-accent/10 p-3 text-sm" data-testid="istqb-tutor-followup">
+          <b>Tự kiểm tra:</b> {m.followUp.replace(/^Tự kiểm tra:\s*/i, '')}
+        </p>
+      )}
+      {(m.refs.length > 0 || m.terms.length > 0) && (
+        <div className="flex flex-wrap gap-1.5 border-t border-line pt-2">
+          {m.refs.map((lo) => (
+            <Link
+              key={lo}
+              to={`/istqb/learn/${lo}`}
+              className="inline-flex min-h-8 items-center gap-1 rounded-md border border-line px-2 text-xs active:bg-surface-2"
+            >
+              <GraduationCap className="size-3.5" /> {lo}
+            </Link>
+          ))}
+          {m.terms.map((t) => (
+            <span
+              key={t}
+              lang="en"
+              className="inline-flex min-h-8 items-center gap-1 rounded-md border border-line px-2 text-xs"
+            >
+              <BookA className="size-3.5" /> {t}
+            </span>
+          ))}
+        </div>
+      )}
+      <p className="text-[0.6875rem] text-faint">
+        {m.source === 'ai'
+          ? `AI (${m.provider ?? 'gemini'}/${m.model ?? ''}) dựa trên syllabus, bài học và Glossary`
+          : 'Trả lời từ tài liệu có sẵn (chưa dùng AI)'}
+      </p>
+    </div>
+  )
+}
+
+// Lời người học trong hội thoại
+export function LearnerBubble({ text }: { text: string }) {
+  return (
+    <div className="flex justify-end">
+      <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-accent px-3.5 py-2 text-[0.9375rem] text-accent-ink">
+        {text}
+      </p>
+    </div>
+  )
+}
+
+// Danh sách tin nhắn của một hội thoại
+export function ChatMessages({ messages }: { messages: TutorMsg[] }) {
+  return (
+    <div className="space-y-3">
+      {messages.map((m) =>
+        m.role === 'user' ? <LearnerBubble key={m.key} text={m.text} /> : <TutorAnswer key={m.key} m={m} />,
+      )}
+    </div>
+  )
 }
 
 // Bài đang làm trên điện thoại (chưa nộp): lưu trong máy, không đồng bộ
@@ -362,16 +473,28 @@ export function ReviewCard({
   it,
   index,
   lang = 'vi',
+  badges,
+  extra,
+  defaultOpen = false,
 }: {
   it: AttemptItem & { hidden?: boolean }
   index: number
   lang?: QuestionLang
+  /** Nhãn thêm ở dòng tiêu đề (ví dụ câu đang bị gắn cờ). */
+  badges?: ReactNode
+  /** Phần thêm cuối thẻ (giải thích AI, hỏi gia sư…). */
+  extra?: ReactNode
+  defaultOpen?: boolean
 }) {
   const ok = isCorrect(it)
   const skipped = isSkipped(it)
   const tag = ok ? null : (it.given.map((g) => it.misconceptions[g]).find(Boolean) ?? null)
   return (
-    <details className="group rounded-2xl border border-line bg-surface shadow-card" open={false}>
+    <details
+      className="group rounded-2xl border border-line bg-surface shadow-card"
+      open={defaultOpen || undefined}
+      data-testid={`istqb-review-${index}`}
+    >
       <summary className="flex cursor-pointer list-none items-start gap-3 p-3.5 [&::-webkit-details-marker]:hidden">
         {ok ? (
           <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />
@@ -386,6 +509,7 @@ export function ReviewCard({
             <span>· {it.lo}</span>
             <span>· K{it.k}</span>
             {it.marked && <Flag className="size-3.5 text-warning" />}
+            {badges}
           </div>
           <p className="line-clamp-2 text-sm group-open:hidden">{it.stem.replace(/[|#*`]+/g, ' ')}</p>
         </div>
@@ -423,6 +547,7 @@ export function ReviewCard({
                 {it.syllabusRef ? `Syllabus ${it.syllabusRef} · ` : ''}
                 {it.timeSec > 0 ? `${it.timeSec} giây` : ''}
                 {it.changes > 0 ? ` · đổi đáp án ${it.changes} lần` : ''}
+                {it.seenBefore > 0 ? ` · đã gặp ${it.seenBefore} lần trước` : ''}
               </span>
               {LESSONS[it.lo] && (
                 <Link to={`/istqb/learn/${it.lo}`} className="font-semibold text-accent">
@@ -431,6 +556,7 @@ export function ReviewCard({
               )}
             </div>
             {it.originLabel && <p className="text-[0.6875rem] text-faint">{it.originLabel}</p>}
+            {extra}
           </>
         )}
       </div>

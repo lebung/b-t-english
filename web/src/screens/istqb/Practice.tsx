@@ -4,10 +4,26 @@ import { useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Button, Card, Notice, Segmented, Sheet, Toggle } from '../../components/ui'
 import { QUESTION_LANGS, type QuestionLang } from '@modules/istqb/shared/lang'
-import { startAttempt, StartError, type StartMode } from '../../lib/istqb'
+import { LO_BY_ID } from '@modules/istqb/main/content'
+import { aiErrorText } from '../../lib/ai'
+import { questionsFromCache, startAttempt, StartError, weakLos, type StartMode } from '../../lib/istqb'
+import { bankVersions, prepareDiagnostic } from '../../lib/istqb-practice/bank'
+import { applyWrites, privateData } from '../../lib/istqb-practice/local'
 import { useApp } from '../../store'
 import { usePrefs } from '../../usePrefs'
-import { clearRun, loadPrefs, loadRun, saveRun, savePrefs, SYLLABUS, useIstqb } from './parts'
+import {
+  ask,
+  clearRun,
+  loadPrefs,
+  loadRun,
+  newRowKey,
+  now,
+  saveRun,
+  savePrefs,
+  SYLLABUS,
+  useIstqb,
+  uuid,
+} from './parts'
 
 function ModeCard({
   icon,
@@ -42,13 +58,21 @@ export default function IstqbPractice() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const focusLo = params.get('lo')
+  // Chẩn đoán trên các LO chọn sẵn (từ trang kết quả, bài học, dashboard): ?diag=FL-1.1.1,FL-4.2.2
+  const diagLos = (params.get('diag') ?? '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter((lo) => LO_BY_ID.has(lo))
+    .slice(0, 8)
   const userId = useApp((s) => s.userId)
   const { attempts, done, questions } = useIstqb()
+  const questionsList = questions
   const [prefs, setPrefs] = useState(loadPrefs)
   const [acct, setAcct] = usePrefs()
   // Thêm giờ và ngôn ngữ đề theo tài khoản; máy chưa có hồ sơ thì dùng lựa chọn cũ trên máy
   const nonNative = acct.updatedAt ? acct.nonNative : prefs.nonNative
   const [busy, setBusy] = useState<string | null>(null)
+  const [busyText, setBusyText] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [run, setRun] = useState(() => loadRun(userId))
   const [confirmDiscard, setConfirmDiscard] = useState(false)
@@ -63,7 +87,27 @@ export default function IstqbPractice() {
     if (!userId || run) return
     setBusy(mode + (focusLos ? 'focus' : '') + (lang === 'en' && acct.istqbLang !== 'en' ? 'en' : ''))
     setErr(null)
+    let notes: string[] = []
+    let questions = questionsList
     try {
+      // Chẩn đoán trung thực chỉ dùng câu chưa làm: thiếu thì AI tạo thêm (như desktop prepareDiagnostic)
+      if (mode === 'diagnostic') {
+        const focus = (focusLos?.length ? focusLos : weakLos(done)).filter((lo) => LO_BY_ID.has(lo)).slice(0, 8)
+        if (focus.length) {
+          setBusyText('Đang kiểm tra câu mới cho các LO…')
+          const prep = await prepareDiagnostic(
+            ask,
+            { focusLos: focus, versions: bankVersions(useApp.getState().cache, privateData()), done },
+            now,
+            newRowKey,
+            uuid,
+          )
+          applyWrites(prep.writes)
+          notes = [...prep.notes, ...(prep.aiError ? [aiErrorText(prep.aiError)] : [])]
+          questions = questionsFromCache(useApp.getState().cache, privateData())
+          focusLos = focus
+        }
+      }
       const a = await startAttempt({
         mode,
         nonNative,
@@ -79,9 +123,10 @@ export default function IstqbPractice() {
       saveRun(userId, { ...a, resumedAt: new Date().toISOString() })
       navigate('/istqb/exam')
     } catch (e) {
-      setErr(e instanceof StartError ? e.message : 'Không dựng được đề. Thử lại.')
+      setErr([e instanceof StartError ? e.message : 'Không dựng được đề. Thử lại.', ...notes].join(' '))
     } finally {
       setBusy(null)
+      setBusyText(null)
     }
   }
 
@@ -122,6 +167,27 @@ export default function IstqbPractice() {
           >
             Luyện {focusLo}
           </Button>
+        </ModeCard>
+      )}
+
+      {diagLos.length > 0 && !run && (
+        <ModeCard
+          primary
+          icon={<Stethoscope className="size-5" />}
+          title="Chẩn đoán các LO đã chọn"
+          body={`${diagLos.join(', ')} – chỉ dùng câu bạn chưa từng làm. Thiếu câu mới thì AI tạo thêm (qua kiểm tra chất lượng) trước khi bắt đầu.`}
+        >
+          <Button
+            variant="primary"
+            className="w-full"
+            loading={busy === 'diagnosticfocus'}
+            disabled={!!busy}
+            onClick={() => void start('diagnostic', diagLos)}
+            data-testid="istqb-start-diag"
+          >
+            Bắt đầu chẩn đoán
+          </Button>
+          {busy === 'diagnosticfocus' && busyText && <p className="text-xs text-accent">{busyText}</p>}
         </ModeCard>
       )}
 
@@ -222,15 +288,16 @@ export default function IstqbPractice() {
         >
           Làm bài chẩn đoán
         </Button>
+        {busy === 'diagnostic' && busyText && <p className="text-xs text-accent">{busyText}</p>}
         {done.length === 0 && <p className="text-xs text-faint">Cần nộp ít nhất một bài trước.</p>}
       </ModeCard>
 
       <Card className="flex items-start gap-3 bg-surface-2 shadow-none">
         <FileText className="mt-0.5 size-5 shrink-0 text-faint" />
         <p className="text-xs text-muted">
-          Đề mẫu chính thức ISTQB và câu nhập từ ảnh chỉ lưu trên máy tính đã nhập (không đồng bộ), nên chỉ làm được
-          trên máy tính. Ngân hàng câu luyện: {questions.filter((q) => q.status === 'approved' && !q.official).length}{' '}
-          câu đã duyệt.
+          Đề mẫu chính thức ISTQB và câu nhập trên máy tính chỉ lưu trên máy đã nhập (không đồng bộ), nên chế độ "Đề
+          mẫu" chỉ làm được trên máy tính. Câu bạn nhập trên điện thoại này được dùng trong bài luyện ở đây. Ngân hàng
+          câu luyện: {questions.filter((q) => q.status === 'approved' && !q.official).length} câu đã duyệt.
         </p>
       </Card>
 

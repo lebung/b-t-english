@@ -1,5 +1,6 @@
-// Thuật ngữ ISTQB: tra cứu (định nghĩa gốc tiếng Anh + giải thích tiếng Việt) và luyện thuật ngữ như desktop
-import { BookA, CheckCircle2, RotateCcw, Search, XCircle } from 'lucide-react'
+// Thuật ngữ ISTQB (desktop GlossaryPage): số liệu thuật ngữ (kể cả đang sai), tra cứu có lọc "chỉ thuật ngữ đang sai",
+// định nghĩa gốc tiếng Anh kèm nguồn và liên kết TBoK, giải thích tiếng Việt, và luyện thuật ngữ
+import { BookA, CheckCircle2, ExternalLink, RotateCcw, Search, XCircle } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { CONFIDENCE_VI } from '@modules/istqb/shared/analysis'
 import type { GlossaryEntry } from '@modules/istqb/shared/types'
@@ -18,6 +19,9 @@ import { useApp } from '../../store'
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd')
 
 const CHAPTERS = [1, 2, 3, 4, 5, 6]
+
+// ISTQB Testing Body of Knowledge: tìm thuật ngữ trong các giáo trình chính thức (trang web của ISTQB)
+export const tbokUrl = (q: string) => `https://tbok.istqb.org/search?q=${encodeURIComponent(q).replace(/%20/g, '+')}`
 
 // Nội dung đầy đủ của một thuật ngữ
 function TermBody({ t, onOpen }: { t: GlossaryEntry; onOpen: (slug: string) => void }) {
@@ -52,6 +56,20 @@ function TermBody({ t, onOpen }: { t: GlossaryEntry; onOpen: (slug: string) => v
           {t.seeAlso.length > 0 && `Xem thêm: ${t.seeAlso.map((s) => TERM_BY_SLUG.get(s)?.name ?? s).join(', ')}.`}
         </p>
       )}
+      {t.references.length > 0 && (
+        <p className="text-xs text-faint" data-testid="istqb-term-references">
+          Nguồn định nghĩa: {t.references.join('; ')}.
+        </p>
+      )}
+      <a
+        href={tbokUrl(t.name)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-sm font-semibold text-accent active:bg-surface-2"
+        data-testid="istqb-term-tbok"
+      >
+        <ExternalLink className="size-4" /> Tra trong TBoK (trang ISTQB)
+      </a>
       <p className="text-[0.6875rem] text-faint">
         Chương {t.chapters.join(', ')} · ISTQB Glossary v{t.version}
       </p>
@@ -62,12 +80,15 @@ function TermBody({ t, onOpen }: { t: GlossaryEntry; onOpen: (slug: string) => v
 function Lookup() {
   const cache = useApp((s) => s.cache)
   const stats = useMemo(() => termStats(cache), [cache])
+  const weakest = useMemo(() => terminologyAccuracy(stats).weakest, [stats])
   const [q, setQ] = useState('')
   const [chapter, setChapter] = useState<number | null>(null)
+  const [onlyWrong, setOnlyWrong] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
   const query = norm(q.trim())
   const list = GLOSSARY.terms
     .filter((t) => !chapter || t.chapters.includes(chapter))
+    .filter((t) => !onlyWrong || !!stats.get(t.slug)?.lastWrong)
     .filter(
       (t) =>
         !query ||
@@ -78,6 +99,7 @@ function Lookup() {
   const openTerm = (slug: string) => {
     setQ('')
     setChapter(null)
+    setOnlyWrong(false)
     setOpen(slug)
     requestAnimationFrame(() => document.getElementById(`term-${slug}`)?.scrollIntoView({ block: 'start' }))
   }
@@ -108,8 +130,48 @@ function Lookup() {
           </button>
         ))}
       </div>
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={onlyWrong}
+          onClick={() => setOnlyWrong((v) => !v)}
+          className={cx(
+            'inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-sm',
+            onlyWrong ? 'border-danger/60 bg-danger/10 font-semibold text-danger' : 'border-line text-muted',
+          )}
+          data-testid="istqb-only-wrong"
+        >
+          <XCircle className="size-4" /> Chỉ thuật ngữ đang sai
+        </button>
+        <span className="text-xs text-faint">{list.length} thuật ngữ</span>
+      </div>
+      {weakest.length > 0 && !onlyWrong && !query && (
+        <div>
+          <div className="mb-1.5 px-1 text-xs font-semibold text-muted">Thuật ngữ hay sai</div>
+          <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
+            {weakest.map((w) => (
+              <button
+                key={w.slug}
+                type="button"
+                onClick={() => openTerm(w.slug)}
+                className="min-h-11 shrink-0 rounded-lg border border-line px-3 text-sm active:bg-surface-2"
+              >
+                {w.name}{' '}
+                <span className="text-danger">
+                  {w.wrong}/{w.answered} sai
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {list.length === 0 ? (
-        <Empty>Không có thuật ngữ nào khớp.</Empty>
+        <Empty>
+          {onlyWrong
+            ? 'Không có thuật ngữ nào đang sai (sai ở lần luyện gần nhất). Luyện thêm để kiểm tra lại nhé.'
+            : 'Không có thuật ngữ nào khớp.'}
+        </Empty>
       ) : (
         <Card className="divide-y divide-line p-0">
           {list.map((t) => {
@@ -147,9 +209,10 @@ function Lookup() {
           })}
         </Card>
       )}
-      <p className="px-1 text-[0.6875rem] text-faint">
-        Định nghĩa tiếng Anh giữ nguyên từ {GLOSSARY.source} (v{GLOSSARY.glossaryVersion}, {GLOSSARY.licence}). Phần
-        tiếng Việt, ví dụ và cặp dễ nhầm do B&T biên soạn.
+      <p className="px-1 text-[0.6875rem] text-faint" data-testid="istqb-glossary-attribution">
+        Định nghĩa tiếng Anh: ISTQB® Glossary v{GLOSSARY.glossaryVersion} ({GLOSSARY.source}), © ISTQB, cấp phép{' '}
+        {GLOSSARY.licence} ({GLOSSARY.licenceUrl}); lấy ngày {GLOSSARY.retrieved}, không chỉnh sửa. Giải thích, ví dụ và
+        ghi chú tiếng Việt do B&T English soạn, không phải nội dung của ISTQB.
       </p>
     </div>
   )
@@ -176,14 +239,6 @@ function Quiz() {
   if (!qs)
     return (
       <div className="space-y-3">
-        <Card>
-          <div className="grid grid-cols-3 gap-2">
-            <Stat label="Đã trả lời" value={acc.answered} />
-            <Stat label="Chính xác" value={acc.pct === null ? '–' : `${acc.pct}%`} />
-            <Stat label="Thuật ngữ" value={`${acc.termsPractised}/${GLOSSARY.terms.length}`} />
-          </div>
-          <p className="mt-2 text-xs text-muted">Độ tin cậy: {CONFIDENCE_VI[acc.confidence]}</p>
-        </Card>
         <Card>
           <h3 className="font-semibold">Luyện 10 thuật ngữ</h3>
           <p className="mt-0.5 text-sm text-muted">
@@ -320,10 +375,31 @@ function Quiz() {
   )
 }
 
+// Số liệu thuật ngữ: độ chính xác, số câu đã luyện, số thuật ngữ đã luyện, số thuật ngữ đang sai
+function Numbers() {
+  const cache = useApp((s) => s.cache)
+  const stats = useMemo(() => termStats(cache), [cache])
+  const acc = useMemo(() => terminologyAccuracy(stats), [stats])
+  const wrongNow = [...stats.values()].filter((s) => s.lastWrong).length
+  return (
+    <div className="grid grid-cols-2 gap-2" data-testid="istqb-terminology">
+      <Stat label="Độ chính xác" value={acc.pct === null ? '–' : `${acc.pct}%`} hint={CONFIDENCE_VI[acc.confidence]} />
+      <Stat label="Câu đã luyện" value={acc.answered} hint={`đúng ${acc.correct}`} />
+      <Stat label="Thuật ngữ đã luyện" value={`${acc.termsPractised}/${GLOSSARY.terms.length}`} />
+      <Stat
+        label="Đang sai"
+        value={<span className={cx(wrongNow > 0 && 'text-danger')}>{wrongNow}</span>}
+        hint="sai ở lần gần nhất"
+      />
+    </div>
+  )
+}
+
 export default function IstqbGlossary() {
   const [tab, setTab] = useState<'lookup' | 'quiz'>('lookup')
   return (
     <div className="space-y-3">
+      <Numbers />
       <Segmented
         value={tab}
         onChange={setTab}

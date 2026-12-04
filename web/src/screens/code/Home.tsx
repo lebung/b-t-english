@@ -1,5 +1,5 @@
 // Tổng quan luyện thi Java 1Z0-830: thông tin kỳ thi, bước tiếp theo, tiến độ từng mảng, thi thử gần nhất
-import { ArrowRight, Award, BookOpen, ExternalLink, Laptop, Target, Timer } from 'lucide-react'
+import { ArrowRight, Award, BookOpen, ExternalLink, Laptop, Map as MapIcon, Target, Timer } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CERT_EXAM, certNextStep } from '@modules/code/shared/cert'
@@ -85,6 +85,27 @@ export default function CodeHome() {
         </button>
       )}
 
+      <div className="grid grid-cols-2 gap-2">
+        <Link
+          to="/code/mock"
+          className="flex min-h-11 flex-col gap-1 rounded-2xl border border-line bg-surface p-3 shadow-card active:bg-surface-2"
+        >
+          <Timer className="size-5 text-accent" />
+          <span className="text-sm font-semibold">{running ? 'Làm tiếp thi thử' : 'Thi thử'}</span>
+          <span className="text-[0.6875rem] text-muted">
+            {CERT_EXAM.questions} câu · {CERT_EXAM.minutes} phút
+          </span>
+        </Link>
+        <Link
+          to="/code/course"
+          className="flex min-h-11 flex-col gap-1 rounded-2xl border border-line bg-surface p-3 shadow-card active:bg-surface-2"
+        >
+          <MapIcon className="size-5 text-accent" />
+          <span className="text-sm font-semibold">Khoá Java</span>
+          <span className="text-[0.6875rem] text-muted">Exercism · từ cơ bản</span>
+        </Link>
+      </div>
+
       <div className="grid grid-cols-3 gap-2">
         <Stat label="Bài đã học" value={`${read}/${areas.length}`} />
         <Stat label="Câu từng đúng" value={`${state.everCorrect.size}/${BANK.questions.length}`} />
@@ -140,8 +161,8 @@ export default function CodeHome() {
       <Card className="flex items-start gap-3 bg-surface-2 shadow-none">
         <Laptop className="mt-0.5 size-5 shrink-0 text-faint" />
         <p className="text-xs text-muted">
-          Khoá học và bài tập viết code (chạy Java, chấm bằng JUnit) và gia sư AI giải thích câu hỏi có trên ứng dụng
-          máy tính. Tiến độ luyện thi ở đây đồng bộ hai chiều với máy tính. {BANK.source}
+          Chạy Java và chấm bài bằng JUnit chỉ có trên ứng dụng máy tính; trên điện thoại bạn đọc khoá Java, luyện xếp
+          dòng, tìm lỗi và hỏi gia sư AI. Tiến độ ở đây đồng bộ hai chiều với máy tính. {BANK.source}
         </p>
       </Card>
     </div>

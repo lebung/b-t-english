@@ -1,23 +1,52 @@
-// Tổng quan ISTQB: mức sẵn sàng, điểm đề chuẩn, tiến độ theo chương và cấp K, LO yếu nhất
+// Tổng quan ISTQB (desktop HomePage): mức sẵn sàng, điểm đề chuẩn và xu hướng, hoạt động gần đây, chương nên ưu tiên,
+// tiến độ theo chương và cấp K, LO yếu nhất, ngân hàng câu hỏi, lối vào Phân tích, Báo cáo, Gia sư, Ngân hàng câu
 import {
   AlertTriangle,
   ArrowRight,
+  BarChart3,
+  CalendarClock,
   CircleHelp,
   ClipboardList,
+  Database,
+  FileSearch,
+  Flag,
   Lightbulb,
+  MessageCircleQuestion,
   PlayCircle,
   ShieldCheck,
   Target,
+  type LucideIcon,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { breakdown, CONFIDENCE_VI, historyStats, readinessOf, READINESS_VI } from '@modules/istqb/shared/analysis'
 import { scoreTrendOf, SCORE_TREND_VI } from '@modules/istqb/shared/report'
 import { TodayCard, type NextStep } from '../../components/Goal'
-import { BarChart, Button, Card, Chip, Empty, SectionTitle, Sheet, Stat, cx } from '../../components/ui'
+import { Button, Card, Chip, Empty, SectionTitle, Sheet, Stat, cx } from '../../components/ui'
 import { istqbAnsweredByDay } from '../../lib/daily'
+import { MODE_VI } from '../../lib/istqb'
+import { dateVi, Delta, PASS_PCT, softTone, toneOf, TrendChart, TrendLegend } from '../../lib/istqb-analysis/kit'
+import { homeOverview } from '../../lib/istqb-analysis/views'
 import { useApp } from '../../store'
 import { BandChip, CHAPTER_TITLE, GroupBar, LESSONS, loadRun, SYLLABUS, useIstqb } from './parts'
+
+// Lối vào một phần của mode ISTQB
+function EntryCard({ to, icon: Icon, title, body }: { to: string; icon: LucideIcon; title: string; body: string }) {
+  return (
+    <Link
+      to={to}
+      className="flex min-h-[5.5rem] flex-col gap-1 rounded-2xl border border-line bg-surface p-3 shadow-card active:bg-surface-2"
+    >
+      <span className="flex items-center gap-2">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
+          <Icon className="size-4" />
+        </span>
+        <span className="min-w-0 text-sm font-semibold leading-tight">{title}</span>
+      </span>
+      <span className="line-clamp-2 text-xs text-muted">{body}</span>
+    </Link>
+  )
+}
 
 const LEVEL_TONE = {
   not_ready: 'danger',
@@ -31,7 +60,7 @@ export default function IstqbHome() {
   const userId = useApp((s) => s.userId)
   const cache = useApp((s) => s.cache)
   const [help, setHelp] = useState(false)
-  const { done, mastery } = useIstqb()
+  const { done, mastery, questions } = useIstqb()
   const run = loadRun(userId)
   const data = useMemo(() => {
     const readiness = readinessOf(done, SYLLABUS.los, SYLLABUS.exam.passPercent)
@@ -44,6 +73,17 @@ export default function IstqbHome() {
       .slice(0, 5)
     return { readiness, stats, chapters, kLevels, std, weakest, trend: scoreTrendOf(stats) }
   }, [done, mastery])
+  const ov = useMemo(() => homeOverview(done, questions), [done, questions])
+  const points = ov.recent
+    .slice()
+    .reverse()
+    .map((a) => ({
+      id: a.id,
+      pct: a.pct,
+      standard: a.mode === 'standard',
+      passed: a.passed,
+      title: `${MODE_VI[a.mode as keyof typeof MODE_VI] ?? a.mode} · ${a.score}/${a.max} (${a.pct}%) · ${dateVi(a.submittedAt)}`,
+    }))
   const { readiness, stats } = data
   const byDay = useMemo(() => istqbAnsweredByDay(cache), [cache])
   // Việc nên làm tiếp, theo dữ liệu riêng của người học
@@ -161,6 +201,13 @@ export default function IstqbHome() {
         </Button>
       </div>
 
+      <div className="grid grid-cols-2 gap-2" data-testid="istqb-entries">
+        <EntryCard to="/istqb/dashboard" icon={BarChart3} title="Phân tích năng lực" body="Lỗ hổng, xu hướng, LO" />
+        <EntryCard to="/istqb/reports" icon={FileSearch} title="Báo cáo đánh giá" body="Báo cáo có bằng chứng" />
+        <EntryCard to="/istqb/tutor" icon={MessageCircleQuestion} title="Gia sư AI" body="Hỏi về syllabus, câu hỏi" />
+        <EntryCard to="/istqb/bank" icon={Database} title="Ngân hàng câu hỏi" body="Xem, duyệt câu luyện tập" />
+      </div>
+
       <SectionTitle>Đề thi thử chuẩn</SectionTitle>
       {stats.standardAttempts === 0 ? (
         <Empty icon={<ClipboardList className="size-8" />}>
@@ -185,30 +232,112 @@ export default function IstqbHome() {
             />
           </div>
           <p className="mt-2 text-xs text-muted">{SCORE_TREND_VI[data.trend]}</p>
-          <div className="mt-3">
-            <BarChart
-              data={data.std.slice(-12).map((a, i, arr) => ({
-                label: `#${data.std.length - arr.length + i + 1}`,
-                value: Math.round((a.score / Math.max(1, a.maxScore)) * 100),
-                highlight: a.passed,
-              }))}
-              format={(v) => `${v}%`}
-              height={110}
-            />
-          </div>
+          {ov.latestStd && (
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm" data-testid="istqb-latest-std">
+              <span className={cx('font-semibold', ov.latestStd.passed ? 'text-success' : 'text-danger')}>
+                {ov.latestStd.passed
+                  ? 'Đề gần nhất: đạt ngưỡng'
+                  : `Đề gần nhất: còn thiếu ${Math.max(0, SYLLABUS.exam.passScore - ov.latestStd.score)} câu để đạt`}
+              </span>
+              {ov.prevStd && <Delta value={ov.latestStd.pct - ov.prevStd.pct} unit=" điểm % so với đề trước" />}
+            </div>
+          )}
         </Card>
       )}
 
-      <SectionTitle>Tiến độ theo chương</SectionTitle>
-      <Card className="py-2">
+      {points.length > 1 && (
+        <>
+          <SectionTitle>{points.length} bài gần nhất</SectionTitle>
+          <Card data-testid="istqb-home-trend">
+            <p className="text-xs text-muted">
+              Chạm một điểm để mở bài. Đường nối các đề chuẩn; vạch vàng là ngưỡng đạt.
+            </p>
+            <TrendChart points={points} height={130} onOpen={(id) => navigate(`/istqb/result/${id}`)} />
+            <TrendLegend />
+          </Card>
+        </>
+      )}
+
+      <SectionTitle
+        action={
+          <Link to="/istqb/history" className="inline-flex min-h-9 items-center text-xs font-semibold text-accent">
+            Xem tất cả
+          </Link>
+        }
+      >
+        Hoạt động gần đây
+      </SectionTitle>
+      {ov.recent.length === 0 ? (
+        <Empty icon={<CalendarClock className="size-8" />}>
+          Chưa có bài nào. Bắt đầu bằng một đề thi thử để có điểm xuất phát.
+        </Empty>
+      ) : (
+        <Card className="divide-y divide-line p-0" data-testid="istqb-recent">
+          {ov.recent.slice(0, 5).map((a, i) => {
+            const prev = ov.recent.slice(i + 1).find((x) => x.mode === a.mode)
+            return (
+              <Link
+                key={a.id}
+                to={`/istqb/result/${a.id}`}
+                className="flex min-h-14 items-center gap-3 px-4 py-2.5 active:bg-surface-2"
+              >
+                <span
+                  className={cx(
+                    'flex size-10 shrink-0 items-center justify-center rounded-lg font-display text-sm font-semibold tabular-nums',
+                    softTone(toneOf(a.pct)),
+                  )}
+                >
+                  {a.pct}%
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">
+                    {MODE_VI[a.mode as keyof typeof MODE_VI] ?? a.mode}
+                  </span>
+                  <span className="block text-xs text-faint">
+                    {a.score}/{a.max} · {dateVi(a.submittedAt)}
+                  </span>
+                </span>
+                {prev && <Delta value={a.pct - prev.pct} />}
+              </Link>
+            )
+          })}
+        </Card>
+      )}
+
+      <SectionTitle
+        action={
+          <Link to="/istqb/learn" className="inline-flex min-h-9 items-center text-xs font-semibold text-accent">
+            Lộ trình học
+          </Link>
+        }
+      >
+        Tiến độ theo chương
+      </SectionTitle>
+      {ov.priority.length > 0 && (
+        <p className="mb-2 flex gap-2 rounded-xl bg-warning/10 px-3 py-2 text-sm" data-testid="istqb-priority">
+          <Flag className="mt-0.5 size-4 shrink-0 text-warning" />
+          <span>Nên ưu tiên ôn: {ov.priority.map((c) => `Chương ${c.n} (${c.pct}%)`).join(', ')}.</span>
+        </p>
+      )}
+      <Card className="py-1">
         {data.chapters.map((c) => (
-          <GroupBar
+          <Link
             key={c.key}
-            label={`${c.key}. ${CHAPTER_TITLE.get(Number(c.key)) ?? ''}`}
-            pct={c.pct}
-            answered={c.answered}
-            sub={c.answered ? `${c.correct}/${c.answered}` : undefined}
-          />
+            to={`/istqb/learn?chapter=${c.key}`}
+            className="-mx-2 block rounded-lg px-2 active:bg-surface-2"
+            aria-label={`Mở bài học chương ${c.key}`}
+          >
+            <GroupBar
+              label={`${c.key}. ${CHAPTER_TITLE.get(Number(c.key)) ?? ''}`}
+              pct={c.pct}
+              answered={c.answered}
+              sub={
+                c.answered
+                  ? `${c.correct}/${c.answered}`
+                  : `${ov.chapters.find((x) => String(x.n) === c.key)?.los ?? 0} LO`
+              }
+            />
+          </Link>
         ))}
         <p className="pb-1 pt-1 text-[0.6875rem] text-faint">
           Vạch dọc là ngưỡng đạt 65%. Mọi bài đã nộp, câu bỏ trống tính sai.
@@ -261,6 +390,34 @@ export default function IstqbHome() {
           ))}
         </Card>
       )}
+
+      <SectionTitle
+        action={
+          <Link to="/istqb/bank" className="inline-flex min-h-9 items-center text-xs font-semibold text-accent">
+            {ov.bank.pendingReview + ov.bank.flagged > 0 ? 'Duyệt câu hỏi' : 'Mở ngân hàng'}
+          </Link>
+        }
+      >
+        Ngân hàng câu hỏi
+      </SectionTitle>
+      <Card data-testid="istqb-bank-stats">
+        <div className="grid grid-cols-2 gap-2">
+          <Stat label="Câu luyện tập đã duyệt" value={ov.bank.practice} />
+          <Stat label="Câu đề mẫu đã nhập" value={ov.bank.official} />
+          <Stat label="Chờ duyệt" value={ov.bank.pendingReview} />
+          <Stat
+            label="Bị gắn cờ"
+            value={<span className={cx(ov.bank.flagged > 0 && 'text-warning')}>{ov.bank.flagged}</span>}
+          />
+        </div>
+        {ov.standardMissing > 0 && (
+          <p className="mt-2 text-xs text-warning">Ngân hàng câu hỏi chưa đủ để ghép đề chuẩn 40 câu.</p>
+        )}
+        <p className="mt-2 text-[0.6875rem] text-faint">
+          Câu đề mẫu chính thức chỉ lưu trên máy đã nhập, không đồng bộ. Câu luyện tập do B&T biên soạn, không phải câu
+          hỏi chính thức của ISTQB. Ngưỡng đạt {PASS_PCT}%.
+        </p>
+      </Card>
 
       <Sheet open={help} onClose={() => setHelp(false)} title="Các chỉ số nghĩa là gì?">
         <div className="space-y-3 text-sm">

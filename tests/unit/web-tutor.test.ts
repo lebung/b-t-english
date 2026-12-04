@@ -58,7 +58,7 @@ describe('web tutor', () => {
       usage: { used: 3, limit: 50 },
     })
     expect(res.corrections).toEqual([
-      { original: 'He go', corrected: 'He goes', explanation: 'Ngôi thứ ba số ít thêm -s' },
+      { original: 'He go', corrected: 'He goes', explanation: 'Ngôi thứ ba số ít thêm -s', category: 'grammar' },
     ])
     expect(res.newWords).toEqual([
       { word: 'thrive', ipa: 'θraɪv', meaning: 'phát triển mạnh', example: 'Plants thrive here.' },
@@ -66,7 +66,12 @@ describe('web tutor', () => {
   })
 
   it('accepts a reply without extras and rejects a missing reply', () => {
-    expect(parseTutorResponse({ reply: 'Hi' })).toEqual({ reply: 'Hi', corrections: [], newWords: [] })
+    expect(parseTutorResponse({ reply: 'Hi' })).toEqual({
+      reply: 'Hi',
+      corrections: [],
+      newWords: [],
+      pronunciationTips: [],
+    })
     expect(() => parseTutorResponse({ corrections: [] })).toThrow(CloudError)
   })
 

@@ -12,6 +12,8 @@ import {
   type CertMockCard,
   type CertQuestion,
 } from '@modules/code/shared/cert'
+import { z } from 'zod'
+import { askAi, type Invoker } from './ai'
 import type { PushRow, SyncCache } from './sync'
 
 export const CERT_MODULE = 'code-cert'
@@ -314,3 +316,32 @@ export function submitMockRows(
 }
 
 export const letter = (i: number) => String.fromCharCode(65 + i)
+
+// Gia sư AI giải thích câu đã làm sai ('code.certExplain', như desktop CertService.explain)
+export const CertExplanationSchema = z.object({ explanationVi: z.string().min(1), hint: z.string().min(1) })
+export type CertExplanation = z.infer<typeof CertExplanationSchema>
+
+export interface CertExplainInput {
+  objective: string
+  question: string
+  code: string | null
+  options: string[]
+  given: string
+  explanation: string
+}
+
+// Đầu vào có cấu trúc: lựa chọn "A. nội dung", đáp án đúng đánh dấu "(đúng)"
+export function certExplainInput(q: CertQuestion, given: number[]): CertExplainInput {
+  const picked = [...new Set(given)].filter((i) => i >= 0 && i < q.options.length).sort((a, b) => a - b)
+  return {
+    objective: q.objective,
+    question: q.question,
+    code: q.code ?? null,
+    options: q.options.map((o, i) => `${letter(i)}. ${o.text}${q.answers.includes(i) ? ' (đúng)' : ''}`),
+    given: picked.length ? picked.map(letter).join(', ') : '(không chọn)',
+    explanation: q.explanation,
+  }
+}
+
+export const askCertTutor = (client: Invoker, q: CertQuestion, given: number[]) =>
+  askAi(client, 'code.certExplain', certExplainInput(q, given), CertExplanationSchema)

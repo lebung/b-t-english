@@ -1,0 +1,256 @@
+// Khóa học Sprigo A1 → C2 (CoursePage của desktop): cấp độ, unit, bài, kiểm tra vượt bài và cuối cấp
+import { CheckCircle2, ChevronRight, Circle, Search, ShieldCheck, Sparkles, Trophy } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { CEFR_LEVELS, type Cefr } from '@shared/content'
+import { usePageTitle } from '../../../components/Page'
+import { Button, Card, Chip, cx, Empty, ProgressBar, Spinner } from '../../../components/ui'
+import { loadSyllabus } from '../../../lib/en-path/journeyContent'
+import { COURSE_ATTRIBUTION, courseOverview, type CourseLessonStatus } from '../../../lib/en-path/journeyCore'
+import { useApp } from '../../../store'
+import { CEFR_INFO, HelpButton, useLoad } from './parts'
+
+type Filter = 'all' | 'todo' | 'done'
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: 'all', label: 'Tất cả' },
+  { value: 'todo', label: 'Chưa học' },
+  { value: 'done', label: 'Đã xong' },
+]
+
+function LessonIcon({ status }: { status: CourseLessonStatus }) {
+  if (status === 'done') return <CheckCircle2 className="size-5 shrink-0 text-success" aria-label="Đã học" />
+  if (status === 'tested-out') return <ShieldCheck className="size-5 shrink-0 text-info" aria-label="Đã vượt" />
+  if (status === 'placed') return <Sparkles className="size-5 shrink-0 text-info" aria-label="Đã biết (xếp lớp)" />
+  return <Circle className="size-5 shrink-0 text-faint" aria-label="Chưa học" />
+}
+
+export default function Course() {
+  usePageTitle('Khóa học', { back: '/journey' })
+  const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const cache = useApp((s) => s.cache)
+  const content = useLoad(loadSyllabus)
+  const [q, setQ] = useState('')
+  const [filter, setFilter] = useState<Filter>('all')
+  const course = useMemo(
+    () => (content.data ? courseOverview(cache, content.data.syllabus) : null),
+    [cache, content.data],
+  )
+
+  if (content.error)
+    return (
+      <Card>
+        <p className="text-sm text-muted">{content.error}</p>
+        <Button className="mt-3" onClick={content.reload}>
+          Thử lại
+        </Button>
+      </Card>
+    )
+  if (!course || !content.data)
+    return (
+      <div className="flex justify-center py-10">
+        <Spinner />
+      </div>
+    )
+
+  const levelParam = params.get('level')
+  const selected: Cefr =
+    levelParam && (CEFR_LEVELS as readonly string[]).includes(levelParam)
+      ? (levelParam as Cefr)
+      : course.recommendedLevel
+  const level = course.levels.find((l) => l.cefr === selected) ?? course.levels[0]
+  if (!level) return <Empty>Khóa học trống. Hãy cập nhật ứng dụng.</Empty>
+  const info = CEFR_INFO[level.cefr]
+  const next = level.units.flatMap((u) => u.lessons).find((l) => !l.completed)
+  const needle = q.trim().toLowerCase()
+  const units = level.units
+    .map((u) => ({
+      ...u,
+      shown: u.lessons.filter(
+        (l) =>
+          (filter === 'all' || (filter === 'done' ? l.completed : !l.completed)) &&
+          (!needle || l.title.toLowerCase().includes(needle) || u.title.toLowerCase().includes(needle)),
+      ),
+    }))
+    .filter((u) => u.shown.length)
+
+  return (
+    <div>
+      <Card className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="font-semibold">Giáo trình A1 → C2</div>
+          <p className="text-xs text-muted">Đánh dấu bài khi bạn đã nắm vững.</p>
+        </div>
+        <div className="text-right">
+          <div className="font-mono text-lg font-semibold">
+            {course.completed}/{course.total}
+          </div>
+          <div className="text-[0.6875rem] text-faint">bài đã học</div>
+        </div>
+        <HelpButton title="Khóa học hoạt động thế nào?">
+          <p>Mỗi cấp CEFR gồm nhiều unit, mỗi unit có vài bài với mẫu câu, từ vựng và hoạt động luyện tập.</p>
+          <p>
+            Biết rồi thì “Kiểm tra vượt bài”: đạt từ 80% thì cả unit được tính là đã học. Bài kiểm tra cuối cấp đạt thì
+            cả cấp xong và từ vựng, ngữ pháp của bạn lên cấp kế.
+          </p>
+          <p>Bài thấp hơn trình độ xếp lớp được đánh dấu “đã biết”.</p>
+        </HelpButton>
+      </Card>
+
+      <div className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1" role="tablist" aria-label="Cấp độ">
+        {course.levels.map((l) => (
+          <button
+            key={l.cefr}
+            type="button"
+            role="tab"
+            aria-selected={l.cefr === level.cefr}
+            onClick={() => setParams({ level: l.cefr }, { replace: true })}
+            className={cx(
+              'flex h-11 shrink-0 items-center gap-1.5 rounded-md border px-3.5 font-mono text-sm',
+              l.cefr === level.cefr
+                ? 'border-accent bg-accent/10 font-semibold text-text'
+                : 'border-line bg-surface text-muted',
+            )}
+          >
+            {l.cefr}
+            {l.cefr === course.recommendedLevel && (
+              <span className="size-1.5 rounded-full bg-accent" aria-label="trình độ của bạn" />
+            )}
+            {l.completed === l.total && l.total > 0 && <CheckCircle2 className="size-3.5 text-success" />}
+          </button>
+        ))}
+      </div>
+
+      <Card className="mt-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-display text-lg font-semibold">{level.title}</span>
+          {level.cefr === course.recommendedLevel && <Chip tone="accent">trình độ của bạn</Chip>}
+          {level.placed && (
+            <Chip tone="success">
+              <Sparkles className="size-3" /> đã biết qua bài xếp lớp
+            </Chip>
+          )}
+        </div>
+        <p className="mt-2 text-sm text-muted">{level.canDo ?? info.can}</p>
+        {level.canDo && <p className="mt-1 text-xs text-faint">{info.can}</p>}
+        <div className="mt-3 flex justify-between text-xs text-muted">
+          <span>Tiến độ</span>
+          <span className="font-mono">
+            {level.completed}/{level.total}
+          </span>
+        </div>
+        <ProgressBar className="mt-1" value={level.total ? level.completed / level.total : 0} />
+        <div className="mt-3 grid gap-2">
+          {next && (
+            <Button variant="primary" onClick={() => navigate(`/journey/course/${next.id}`)}>
+              {level.completed ? 'Học tiếp' : 'Bắt đầu cấp độ'} <ChevronRight className="size-4" />
+            </Button>
+          )}
+          {level.completed < level.total && (
+            <Button icon={<Trophy className="size-4" />} onClick={() => navigate(`/journey/test?level=${level.cefr}`)}>
+              Kiểm tra cuối cấp{level.checkpoint ? `: ${level.checkpoint}` : ''}
+            </Button>
+          )}
+        </div>
+      </Card>
+
+      <div className="mt-3 flex h-11 items-center gap-2 rounded-md border border-line bg-surface-2 px-3">
+        <Search className="size-4 shrink-0 text-faint" />
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={`Tìm bài trong ${level.cefr}…`}
+          aria-label="Tìm bài"
+          className="h-full min-w-0 flex-1 bg-transparent text-base text-text outline-none placeholder:text-faint"
+        />
+      </div>
+      <div className="mt-2 flex gap-1.5">
+        {FILTERS.map((f) => (
+          <button
+            key={f.value}
+            type="button"
+            aria-pressed={filter === f.value}
+            onClick={() => setFilter(f.value)}
+            className={cx(
+              'h-9 rounded-full border px-3 text-sm',
+              filter === f.value ? 'border-accent bg-accent/10 font-semibold' : 'border-line text-muted',
+            )}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-3 space-y-3">
+        {units.length === 0 ? (
+          <Empty>Không có bài nào khớp. Hãy đổi từ khóa hoặc chọn “Tất cả”.</Empty>
+        ) : (
+          units.map((u) => {
+            const complete = u.completed === u.total
+            return (
+              <Card key={u.id} className={cx('p-0', complete && 'border-success/30')}>
+                <div className="flex items-start gap-3 px-4 pt-3">
+                  <div
+                    className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-xl"
+                    aria-hidden
+                  >
+                    {u.icon ?? '📘'}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[0.6875rem] text-faint">Unit {u.order}</div>
+                    <div className="font-semibold">{u.title}</div>
+                    {u.description && <div className="text-xs text-muted">{u.description}</div>}
+                  </div>
+                  <div className="font-mono text-xs text-muted">
+                    {Math.round((u.completed / Math.max(1, u.total)) * 100)}%
+                  </div>
+                </div>
+                <div className="px-4">
+                  <ProgressBar
+                    className="mt-2"
+                    value={u.total ? u.completed / u.total : 0}
+                    tone={complete ? 'success' : 'accent'}
+                  />
+                </div>
+                <ul className="mt-1">
+                  {u.shown.map((l) => (
+                    <li key={l.id}>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/journey/course/${l.id}`)}
+                        className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left active:bg-surface-2"
+                      >
+                        <LessonIcon status={l.status} />
+                        <span className={cx('min-w-0 flex-1 text-[0.9375rem]', l.completed && 'text-muted')}>
+                          {l.title}
+                        </span>
+                        <ChevronRight className="size-4 shrink-0 text-faint" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {u.testable && (
+                  <div className="border-t border-line px-2 py-1">
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-start"
+                      icon={<ShieldCheck className="size-4" />}
+                      onClick={() => navigate(`/journey/test?unit=${encodeURIComponent(u.id)}`)}
+                    >
+                      Đã biết rồi? Kiểm tra vượt bài
+                    </Button>
+                  </div>
+                )}
+              </Card>
+            )
+          })
+        )}
+      </div>
+
+      <p className="mt-6 text-center text-xs text-faint">
+        {COURSE_ATTRIBUTION} · <span className="font-mono">{content.data.meta.source.replace(/^https?:\/\//, '')}</span>
+      </p>
+    </div>
+  )
+}

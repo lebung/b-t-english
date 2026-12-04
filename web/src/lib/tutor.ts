@@ -15,6 +15,10 @@ export interface Correction {
   original: string
   corrected: string
   explanation: string
+  /** Loại lỗi như desktop (grammar, vocabulary, word-choice…), có khi server trả. */
+  category?: string
+  /** Tên quy tắc ngắn (tiếng Anh) để gom lỗi lặp lại. */
+  pattern?: string
 }
 
 export interface NewWord {
@@ -38,11 +42,15 @@ const CorrectionSchema = z.union([
       explanation: s.optional(),
       explanationVi: s.optional(),
       note: s.optional(),
+      category: s.optional(),
+      pattern: s.optional(),
     })
     .transform((o): Correction => ({
       original: o.original || o.wrong || '',
       corrected: o.corrected || o.correction || o.fix || '',
       explanation: o.explanationVi || o.explanation || o.note || '',
+      ...(o.category ? { category: o.category.replace(/_/g, '-') } : {}),
+      ...(o.pattern ? { pattern: o.pattern } : {}),
     })),
 ])
 
@@ -81,12 +89,20 @@ export const TutorResponseSchema = z.object({
   reply: z.string().min(1),
   corrections: listOf(CorrectionSchema).optional().default([]),
   newWords: listOf(NewWordSchema).optional().default([]),
+  /** Mẹo phát âm (server trả pronunciationTips). */
+  pronunciationTips: z
+    .preprocess(
+      (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.trim()) : []),
+      z.array(z.string()),
+    )
+    .optional()
+    .default([]),
 })
 export type TutorResponse = z.output<typeof TutorResponseSchema>
 
 // Các lượt gần nhất gửi làm ngữ cảnh (function cũng tự giới hạn)
 export function historyForRequest(
-  messages: ChatMessage[],
+  messages: Pick<ChatMessage, 'role' | 'content'>[],
   max = 12,
 ): { role: 'user' | 'assistant'; content: string }[] {
   return messages.slice(-max).map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }))
@@ -120,11 +136,17 @@ export interface Invoker {
   invoke<T>(name: string, body: unknown): Promise<T>
 }
 
-// Gửi tin nhắn kèm lịch sử cho gia sư
-export async function askTutor(client: Invoker, message: string, history: ChatMessage[]): Promise<TutorResponse> {
+// Gửi tin nhắn kèm lịch sử cho gia sư; style là chế độ gia sư của hội thoại (server hiện chưa dùng)
+export async function askTutor(
+  client: Invoker,
+  message: string,
+  history: Pick<ChatMessage, 'role' | 'content'>[],
+  opts: { style?: string } = {},
+): Promise<TutorResponse> {
   const raw = await client.invoke<unknown>('tutor', {
     message: message.slice(0, 2000),
     history: historyForRequest(history),
+    ...(opts.style ? { style: opts.style } : {}),
   })
   return parseTutorResponse(raw)
 }

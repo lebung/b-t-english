@@ -16,22 +16,24 @@ import {
   Languages,
   Layers,
   LayoutDashboard,
+  Map as MapIcon,
   Loader2,
   RefreshCw,
   Settings as SettingsIcon,
-  Sparkles,
   Target,
-  Timer,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { HashRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { usePage } from './components/Page'
 import { cx, Sheet } from './components/ui'
 import { useT, type MsgKey } from './i18n'
 import { localDay, studyDays } from './lib/daily'
+import { CoachHabitTracker } from './lib/en-path/coachTracker'
 import { reminderDue } from './lib/reminder'
 import { ADD_SOURCE_URL, isNativeApp, latestIosVersion, newerThan } from './lib/update'
 import type { PushRow } from './lib/sync'
 import { usePrefs } from './usePrefs'
+import { LearnHub } from './screens/LearnHub'
 import { Login } from './screens/Login'
 import { Reports } from './screens/Reports'
 import { Review } from './screens/Review'
@@ -58,6 +60,28 @@ const CodePractice = lazy(() => import('./screens/code/Practice'))
 const CodeMock = lazy(() => import('./screens/code/Mock'))
 const CodeResult = lazy(() => import('./screens/code/Result'))
 const CodeHistory = lazy(() => import('./screens/code/History'))
+const CodeCourse = lazy(() => import('./screens/code/course'))
+const IstqbDashboard = lazy(() => import('./screens/istqb/Dashboard'))
+const IstqbReports = lazy(() => import('./screens/istqb/Reports'))
+const IstqbTutor = lazy(() => import('./screens/istqb/Tutor'))
+const IstqbBank = lazy(() => import('./screens/istqb/Bank'))
+
+// Các mảng học tiếng Anh: mỗi mảng một thư mục, tự khai báo route con
+const EN_MODULES = {
+  vocab: lazy(() => import('./screens/en/vocab')),
+  grammar: lazy(() => import('./screens/en/grammar')),
+  reading: lazy(() => import('./screens/en/reading')),
+  listening: lazy(() => import('./screens/en/listening')),
+  voa: lazy(() => import('./screens/en/voa')),
+  stories: lazy(() => import('./screens/en/stories')),
+  speaking: lazy(() => import('./screens/en/speaking')),
+  writing: lazy(() => import('./screens/en/writing')),
+  ielts: lazy(() => import('./screens/en/ielts')),
+  journey: lazy(() => import('./screens/en/journey')),
+  adventure: lazy(() => import('./screens/en/adventure')),
+  coach: lazy(() => import('./screens/en/coach')),
+} as const
+const EN_PREFIXES = Object.keys(EN_MODULES).map((k) => `/${k}`)
 
 interface Tab {
   to: string
@@ -69,17 +93,22 @@ interface Tab {
 
 const icon = (C: typeof Home) => <C className="size-[22px]" />
 
-// Thanh tab dưới của từng chế độ học (tiếng Anh giữ nguyên 5 tab cũ)
+// Thanh tab dưới của từng chế độ học; tab Học của tiếng Anh mở danh sách mọi mảng như máy tính
 const TABS: Record<Mode, Tab[]> = {
   english: [
     { to: '/', key: 'tab.today', icon: icon(Home) },
+    { to: '/learn', key: 'tab.study', icon: icon(GraduationCap), also: [...EN_PREFIXES, '/reports'] },
     { to: '/review', key: 'tab.review', icon: icon(Layers) },
-    { to: '/stats', key: 'tab.stats', icon: icon(BarChart3) },
-    { to: '/reports', key: 'tab.reports', icon: icon(Sparkles) },
     { to: '/tutor', key: 'tab.tutor', icon: icon(Bot) },
+    { to: '/stats', key: 'tab.stats', icon: icon(BarChart3) },
   ],
   istqb: [
-    { to: '/istqb', key: 'tab.overview', icon: icon(LayoutDashboard) },
+    {
+      to: '/istqb',
+      key: 'tab.overview',
+      icon: icon(LayoutDashboard),
+      also: ['/istqb/dashboard', '/istqb/reports', '/istqb/tutor', '/istqb/bank'],
+    },
     { to: '/istqb/practice', key: 'tab.practice', icon: icon(Target), also: ['/istqb/exam'] },
     { to: '/istqb/learn', key: 'tab.learn', icon: icon(BookOpen) },
     { to: '/istqb/glossary', key: 'tab.glossary', icon: icon(BookA) },
@@ -87,9 +116,9 @@ const TABS: Record<Mode, Tab[]> = {
   ],
   code: [
     { to: '/code', key: 'tab.overview', icon: icon(LayoutDashboard) },
+    { to: '/code/course', key: 'tab.course', icon: icon(MapIcon) },
     { to: '/code/learn', key: 'tab.learn', icon: icon(BookOpen) },
-    { to: '/code/practice', key: 'tab.drill', icon: icon(Target) },
-    { to: '/code/mock', key: 'tab.mock', icon: icon(Timer) },
+    { to: '/code/practice', key: 'tab.drill', icon: icon(Target), also: ['/code/mock'] },
     { to: '/code/history', key: 'tab.history', icon: icon(History), also: ['/code/result'] },
   ],
 }
@@ -180,7 +209,8 @@ function pendingActions(queue: PushRow[]): number {
       r.tbl === 'istqb_term_answers' ||
       (r.tbl === 'lesson_attempts' && r.data.module !== 'istqb'),
   ).length
-  return n || queue.length
+  // Số liệu thói quen (coach_*) ghi ngầm, không tính là việc chờ gửi
+  return n || queue.filter((r) => !r.tbl.startsWith('coach_')).length
 }
 
 // Nhãn trạng thái đồng bộ ở thanh trên; bấm để sync ngay
@@ -321,10 +351,18 @@ function Shell({ children }: { children: ReactNode }) {
     mainRef.current?.scrollTo({ top: 0 })
   }, [path])
 
-  const detail = DETAIL.find((d) => path.startsWith(d.prefix))
+  const page = usePage()
+  const found = DETAIL.find((d) => path.startsWith(d.prefix))
+  // Màn tự đặt tiêu đề (usePageTitle) được coi như trang chi tiết: có nút quay lại, có thể ẩn thanh tab
+  const detail =
+    found ??
+    (page.title
+      ? { prefix: path, key: 'appName' as MsgKey, back: page.back ?? MODE_HOME[mode], focus: page.focus }
+      : undefined)
   const tabs = TABS[mode]
-  const title: MsgKey =
-    detail?.key ?? tabs.find((x) => tabActive(x, path))?.key ?? (path === '/settings' ? 'tab.settings' : 'appName')
+  const titleKey: MsgKey =
+    found?.key ?? tabs.find((x) => tabActive(x, path))?.key ?? (path === '/settings' ? 'tab.settings' : 'appName')
+  const titleText = found ? t(found.key) : (page.title ?? t(titleKey))
   const ModeIcon = MODE_ICON[mode]
   const back = () => (window.history.length > 1 ? navigate(-1) : navigate(detail?.back ?? MODE_HOME[mode]))
   return (
@@ -353,7 +391,7 @@ function Shell({ children }: { children: ReactNode }) {
               {t(`mode.${mode}`)}
               <ChevronDown className="size-3.5" />
             </span>
-            <h1 className="w-full truncate text-[1.0625rem] font-semibold leading-6">{t(title)}</h1>
+            <h1 className="w-full truncate text-[1.0625rem] font-semibold leading-6">{titleText}</h1>
           </button>
           <SyncBadge />
           <Link
@@ -461,6 +499,10 @@ function Gate() {
     <Shell>
       <Routes>
         <Route path="/" element={<Today />} />
+        <Route path="/learn" element={<LearnHub />} />
+        {Object.entries(EN_MODULES).map(([k, C]) => (
+          <Route key={k} path={`/${k}/*`} element={<C />} />
+        ))}
         <Route path="/review" element={<Review />} />
         <Route path="/stats" element={<Stats />} />
         <Route path="/reports" element={<Reports />} />
@@ -474,6 +516,10 @@ function Gate() {
         <Route path="/istqb/learn/:lo" element={<IstqbLesson />} />
         <Route path="/istqb/glossary" element={<IstqbGlossary />} />
         <Route path="/istqb/history" element={<IstqbHistory />} />
+        <Route path="/istqb/dashboard" element={<IstqbDashboard />} />
+        <Route path="/istqb/reports/*" element={<IstqbReports />} />
+        <Route path="/istqb/tutor" element={<IstqbTutor />} />
+        <Route path="/istqb/bank" element={<IstqbBank />} />
         <Route path="/code" element={<CodeHome />} />
         <Route path="/code/learn" element={<CodeLearn />} />
         <Route path="/code/learn/:area" element={<CodeLesson />} />
@@ -482,6 +528,7 @@ function Gate() {
         <Route path="/code/mock/run" element={<CodeMock />} />
         <Route path="/code/result/:key" element={<CodeResult />} />
         <Route path="/code/history" element={<CodeHistory />} />
+        <Route path="/code/course/*" element={<CodeCourse />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Shell>
@@ -497,6 +544,7 @@ export function App() {
   }, [])
   return (
     <HashRouter>
+      <CoachHabitTracker />
       <Gate />
     </HashRouter>
   )

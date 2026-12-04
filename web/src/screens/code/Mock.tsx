@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Flag, Grid3x3, Send, Timer, Trash2 } from 'l
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { CERT_AREAS, CERT_EXAM } from '@modules/code/shared/cert'
+import { usePageTitle } from '../../components/Page'
 import { Button, Card, Empty, ProgressBar, Sheet, cx } from '../../components/ui'
 import { BY_ID, pickMock, submitMockRows } from '../../lib/cert'
 import { clock } from '../../lib/istqb'
@@ -14,6 +15,7 @@ function Start() {
   const userId = useApp((s) => s.userId)
   const [run, setRun] = useState(() => loadMock(userId))
   const [confirm, setConfirm] = useState(false)
+  usePageTitle('Thi thử', { back: '/code/practice' })
   const begin = () => {
     if (!userId) return
     const qs = pickMock()

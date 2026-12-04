@@ -13,6 +13,7 @@ import {
   parseSyncRows,
   pullChanges,
   pullPath,
+  LEGACY_PULL_TABLES,
   PULL_TABLES,
   rawRow,
   ReviewScheduleSchema,
@@ -224,9 +225,7 @@ describe('web sync – cache', () => {
     expect(paths[0]).toContain('seq=gt.10')
     expect(paths[1]).toContain('seq=gt.12')
     expect(paths[0]).toContain('order=seq.asc')
-    expect(paths[0]).toContain(
-      'tbl=in.(vocabulary,review_schedules,review_logs,activity_log,xp_events,lessons,coach_reports,user_profile,lesson_attempts,istqb_attempts,istqb_questions,istqb_question_events,istqb_term_answers,account_prefs)',
-    )
+    expect(paths[0]).toContain(`tbl=in.(${PULL_TABLES.join(',')})`)
   })
 
   it('backfills tables added after the cache was created, without moving the shared cursor', async () => {
@@ -250,9 +249,7 @@ describe('web sync – cache', () => {
     const { tables: _t, ...legacy } = { ...emptyCache('u'), cursor: 20 }
     const { cache, pulled } = await pullChanges(client, legacy, { pageSize: 50 })
     expect(paths[0]).toContain('seq=gt.0')
-    expect(paths[0]).toContain(
-      'tbl=in.(lesson_attempts,istqb_attempts,istqb_questions,istqb_question_events,istqb_term_answers,account_prefs)',
-    )
+    expect(paths[0]).toContain(`tbl=in.(${PULL_TABLES.slice(LEGACY_PULL_TABLES.length).join(',')})`)
     expect(paths[1]).toContain('seq=gt.20')
     expect(pulled).toBe(3)
     expect(cache.cursor).toBe(21)
@@ -276,10 +273,14 @@ describe('web sync – cache', () => {
         throw new Error('unused')
       },
     }
-    const v110 = { ...emptyCache('u'), cursor: 40, tables: PULL_TABLES.filter((t) => t !== 'account_prefs') }
+    const v110 = {
+      ...emptyCache('u'),
+      cursor: 40,
+      tables: PULL_TABLES.slice(0, PULL_TABLES.indexOf('account_prefs')),
+    }
     const { cache } = await pullChanges(client, v110, { pageSize: 50 })
     expect(paths[0]).toContain('seq=gt.0')
-    expect(paths[0]).toContain('tbl=in.(account_prefs)')
+    expect(paths[0]).toContain(`tbl=in.(${PULL_TABLES.slice(PULL_TABLES.indexOf('account_prefs')).join(',')})`)
     expect(paths[1]).toContain('seq=gt.40')
     expect(cache.cursor).toBe(40)
     expect(cache.tables).toEqual([...PULL_TABLES])

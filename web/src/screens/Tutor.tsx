@@ -1,8 +1,42 @@
-import { Send, Trash2 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import { Button, cx, Notice } from '../components/ui'
+import {
+  ArrowRight,
+  BookmarkCheck,
+  BookmarkPlus,
+  ChevronDown,
+  MessageSquarePlus,
+  Mic,
+  Pencil,
+  Repeat,
+  Search,
+  Send,
+  Sparkles,
+  Square,
+  Trash2,
+  Volume2,
+} from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Markdown } from '../components/Markdown'
+import { Button, Chip, cx, Input, Notice, Sheet, Spinner } from '../components/ui'
 import { useT, type MsgKey } from '../i18n'
-import { askTutor, loadChat, saveChat, tutorErrorKind, type ChatMessage, type TutorErrorKind } from '../lib/tutor'
+import { aiErrorText, transcribe } from '../lib/ai'
+import {
+  conversations,
+  deleteConversationRows,
+  deleteMistakeRows,
+  hasWord,
+  importLocalChat,
+  messagesByConversation,
+  mistakes as mistakesOf,
+  newConversationRows,
+  saveWordRows,
+  sendRows,
+  updateConversationRow,
+  type TutorConv,
+  type TutorMsg,
+} from '../lib/en-path/tutor'
+import { CATEGORY_LABEL, DEFAULT_MODE, MODES, TUTOR_STYLES, type TutorStyle } from '../lib/en-path/tutorModes'
+import { canSpeak, speak, stopSpeaking, useRecorder, useStopSpeechOnLeave } from '../lib/media'
+import { askTutor, chatKey, loadChat, tutorErrorKind, type NewWord, type TutorErrorKind } from '../lib/tutor'
 import { client, kv, useApp } from '../store'
 
 const ERROR_KEY: Record<TutorErrorKind, MsgKey> = {
@@ -14,50 +48,147 @@ const ERROR_KEY: Record<TutorErrorKind, MsgKey> = {
   other: 'tutor.failed',
 }
 
-// Bong bóng chat kèm sửa lỗi và từ mới
-function Bubble({ m }: { m: ChatMessage }) {
+const activeKey = (userId: string) => `lq.tutor.active.${userId}`
+
+// Ngày giờ ngắn kiểu Việt Nam
+function when(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const now = new Date()
+  return d.toDateString() === now.toDateString()
+    ? d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+    : d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })
+}
+
+// Tin của người học, kèm các lỗi gia sư đã sửa
+function UserBubble({ m, pending }: { m: Pick<TutorMsg, 'content' | 'corrections'>; pending?: boolean }) {
   const t = useT()
-  const mine = m.role === 'user'
   return (
-    <div className={cx('flex', mine ? 'justify-end' : 'justify-start')}>
+    <div className="flex flex-col items-end">
       <div
         className={cx(
-          'max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[0.9375rem] whitespace-pre-wrap',
-          mine ? 'bg-accent text-accent-ink' : 'border border-line bg-surface',
+          'max-w-[85%] whitespace-pre-wrap rounded-2xl bg-accent px-3.5 py-2.5 text-[0.9375rem] text-accent-ink',
+          pending && 'opacity-70',
         )}
       >
         {m.content}
-        {!!m.corrections?.length && (
+      </div>
+      {m.corrections.length > 0 && (
+        <div className="mt-1.5 w-[85%] rounded-xl border border-warning/40 bg-warning/10 px-3 py-2">
+          <div className="mb-1 text-xs font-semibold text-muted">{t('tutor.corrections')}</div>
+          <ul className="space-y-1.5 text-sm">
+            {m.corrections.map((c, i) => (
+              <li key={i}>
+                {c.original && <span className="text-danger line-through">{c.original}</span>}
+                {c.original && ' → '}
+                <span className="text-success">{c.corrected}</span>
+                {c.category && (
+                  <Chip className="ml-1.5 align-middle">{CATEGORY_LABEL[c.category]?.vi ?? c.category}</Chip>
+                )}
+                {c.explanation && <div className="text-xs text-faint">{c.explanation}</div>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Từ mới gia sư gợi ý, lưu được vào sổ từ (có lịch ôn)
+function NewWords({ words, sourceRef }: { words: NewWord[]; sourceRef: string }) {
+  const t = useT()
+  const cache = useApp((s) => s.cache)
+  const save = (list: NewWord[]) => {
+    const now = new Date()
+    const rows = list.flatMap((w) => saveWordRows(useApp.getState().cache, w, sourceRef, now))
+    useApp.getState().commit(rows)
+  }
+  const unsaved = words.filter((w) => !hasWord(cache, w.word))
+  return (
+    <div className="mt-2 border-t border-line pt-2">
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-muted">{t('tutor.newWords')}</span>
+        {unsaved.length > 1 && (
+          <button
+            type="button"
+            onClick={() => save(unsaved)}
+            className="min-h-9 px-1 text-xs font-semibold text-accent"
+          >
+            Lưu tất cả
+          </button>
+        )}
+      </div>
+      <ul className="space-y-1">
+        {words.map((w) => {
+          const saved = hasWord(cache, w.word)
+          return (
+            <li key={w.word} className="flex items-start gap-1">
+              <button
+                type="button"
+                disabled={saved}
+                onClick={() => save([w])}
+                aria-label={saved ? 'Đã lưu vào sổ từ' : `Lưu "${w.word}" vào sổ từ`}
+                className={cx(
+                  'inline-flex size-9 shrink-0 items-center justify-center rounded-md active:bg-surface-2',
+                  saved ? 'text-success' : 'text-accent',
+                )}
+              >
+                {saved ? <BookmarkCheck className="size-4" /> : <BookmarkPlus className="size-4" />}
+              </button>
+              <div className="min-w-0 pt-1.5 text-sm">
+                <b>{w.word}</b>
+                {w.ipa && <span className="text-faint"> /{w.ipa.replace(/^\/|\/$/g, '')}/</span>}
+                {w.meaning && <span className="text-muted"> – {w.meaning}</span>}
+                {w.example && <div className="text-xs italic text-faint">{w.example}</div>}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+// Tin của gia sư: nội dung, mẹo phát âm, từ mới, nút đọc to
+function TutorBubble({ m, sourceRef }: { m: TutorMsg; sourceRef: string }) {
+  const [speaking, setSpeaking] = useState(false)
+  return (
+    <div className="flex justify-start">
+      <div className="max-w-[90%] rounded-2xl border border-line bg-surface px-3.5 py-2.5 text-[0.9375rem]">
+        <Markdown text={m.content} />
+        {m.tips.length > 0 && (
           <div className="mt-2 border-t border-line pt-2">
-            <div className="mb-1 text-xs font-semibold text-muted">{t('tutor.corrections')}</div>
-            <ul className="space-y-1.5 text-sm">
-              {m.corrections.map((c, i) => (
-                <li key={i}>
-                  {c.original && <span className="text-danger line-through">{c.original}</span>}
-                  {c.original && ' → '}
-                  <span className="text-success">{c.corrected}</span>
-                  {c.explanation && <div className="text-xs text-faint">{c.explanation}</div>}
-                </li>
+            <div className="mb-1 text-xs font-semibold text-muted">Mẹo phát âm</div>
+            <ul className="list-disc space-y-0.5 pl-5 text-sm">
+              {m.tips.map((x) => (
+                <li key={x}>{x}</li>
               ))}
             </ul>
           </div>
         )}
-        {!!m.newWords?.length && (
-          <div className="mt-2 border-t border-line pt-2">
-            <div className="mb-1 text-xs font-semibold text-muted">{t('tutor.newWords')}</div>
-            <div className="flex flex-wrap gap-1.5">
-              {m.newWords.map((w) => (
-                <span
-                  key={w.word}
-                  className="rounded-md bg-surface-3 px-2 py-0.5 text-sm"
-                  title={w.example || undefined}
-                >
-                  <b>{w.word}</b>
-                  {w.ipa && <span className="text-faint"> /{w.ipa.replace(/^\/|\/$/g, '')}/</span>}
-                  {w.meaning && <span className="text-muted"> – {w.meaning}</span>}
-                </span>
-              ))}
-            </div>
+        {m.newWords.length > 0 && <NewWords words={m.newWords} sourceRef={sourceRef} />}
+        {canSpeak() && (
+          <div className="-mb-1 mt-1 flex justify-end">
+            <button
+              type="button"
+              aria-label={speaking ? 'Dừng đọc' : 'Đọc to'}
+              onClick={() => {
+                if (speaking) {
+                  stopSpeaking()
+                  setSpeaking(false)
+                  return
+                }
+                setSpeaking(true)
+                speak(m.content.replace(/[*_`#>]/g, ''), { onEnd: () => setSpeaking(false) })
+              }}
+              className={cx(
+                'inline-flex size-9 items-center justify-center rounded-md active:bg-surface-2',
+                speaking ? 'text-accent' : 'text-faint',
+              )}
+            >
+              {speaking ? <Square className="size-4" /> : <Volume2 className="size-4" />}
+            </button>
           </div>
         )}
       </div>
@@ -65,71 +196,424 @@ function Bubble({ m }: { m: ChatMessage }) {
   )
 }
 
-// Màn chat với gia sư AI
+// Chọn chế độ gia sư
+function ModeList({ value, onPick }: { value: TutorStyle; onPick: (m: TutorStyle) => void }) {
+  return (
+    <div className="space-y-2">
+      {TUTOR_STYLES.map((m) => (
+        <button
+          key={m}
+          type="button"
+          onClick={() => onPick(m)}
+          className={cx(
+            'w-full rounded-xl border p-3 text-left active:bg-surface-2',
+            m === value ? 'border-accent bg-accent/10' : 'border-line bg-surface',
+          )}
+        >
+          <div className="font-semibold">{MODES[m].vi}</div>
+          <div className="text-xs text-muted">{MODES[m].descVi}</div>
+          <div className="mt-0.5 text-[0.6875rem] text-faint">Hợp với: {MODES[m].bestFor.vi}</div>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// Danh sách hội thoại: tìm, mở, đổi tên, xoá
+function ConversationSheet({
+  open,
+  onClose,
+  activeKey: current,
+  onOpen,
+  onNew,
+}: {
+  open: boolean
+  onClose: () => void
+  activeKey: string | null
+  onOpen: (key: string) => void
+  onNew: () => void
+}) {
+  const cache = useApp((s) => s.cache)
+  const [query, setQuery] = useState('')
+  const [renaming, setRenaming] = useState<TutorConv | null>(null)
+  const [title, setTitle] = useState('')
+  const [deleting, setDeleting] = useState<TutorConv | null>(null)
+  const list = useMemo(() => conversations(cache, query), [cache, query])
+
+  if (renaming)
+    return (
+      <Sheet open={open} onClose={() => setRenaming(null)} title="Đổi tên cuộc trò chuyện">
+        <form
+          className="space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (!title.trim()) return
+            useApp.getState().commit(updateConversationRow(cache, renaming.key, { title }, new Date()))
+            setRenaming(null)
+          }}
+        >
+          <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} autoFocus />
+          <div className="flex gap-2">
+            <Button type="button" className="flex-1" onClick={() => setRenaming(null)}>
+              Huỷ
+            </Button>
+            <Button type="submit" variant="primary" className="flex-1" disabled={!title.trim()}>
+              Lưu
+            </Button>
+          </div>
+        </form>
+      </Sheet>
+    )
+
+  if (deleting)
+    return (
+      <Sheet open={open} onClose={() => setDeleting(null)} title="Xoá cuộc trò chuyện?">
+        <p className="text-sm text-muted">
+          Xoá “{deleting.title}” cùng {deleting.messageCount} tin nhắn trên mọi thiết bị (cả máy tính). Không hoàn tác
+          được.
+        </p>
+        <div className="mt-4 flex gap-2">
+          <Button className="flex-1" onClick={() => setDeleting(null)}>
+            Huỷ
+          </Button>
+          <Button
+            variant="danger"
+            className="flex-1"
+            onClick={() => {
+              useApp.getState().commit(deleteConversationRows(cache, deleting.key, new Date()))
+              setDeleting(null)
+            }}
+          >
+            Xoá
+          </Button>
+        </div>
+      </Sheet>
+    )
+
+  return (
+    <Sheet open={open} onClose={onClose} title="Các cuộc trò chuyện">
+      <Button
+        variant="primary"
+        className="mb-3 w-full"
+        icon={<MessageSquarePlus className="size-4" />}
+        onClick={() => {
+          onNew()
+          onClose()
+        }}
+      >
+        Cuộc trò chuyện mới
+      </Button>
+      <label className="relative mb-3 block">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Tìm theo tên hoặc nội dung"
+          className="h-11 w-full rounded-md border border-line bg-surface-2 pl-9 pr-3 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
+        />
+      </label>
+      {list.length === 0 ? (
+        <p className="py-6 text-center text-sm text-muted">
+          {query ? 'Không có cuộc trò chuyện nào khớp.' : 'Chưa có cuộc trò chuyện nào. Bắt đầu một cuộc mới nhé!'}
+        </p>
+      ) : (
+        <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+          {list.map((c) => (
+            <li key={c.key} className={cx('flex items-center', c.key === current && 'bg-accent/10')}>
+              <button
+                type="button"
+                onClick={() => {
+                  onOpen(c.key)
+                  onClose()
+                }}
+                className="min-h-14 min-w-0 flex-1 px-3 py-2 text-left active:bg-surface-2"
+              >
+                <div className="flex items-baseline gap-2">
+                  <span className="min-w-0 flex-1 truncate font-semibold">{c.title}</span>
+                  <span className="shrink-0 font-mono text-[0.6875rem] text-faint">{when(c.updatedAt)}</span>
+                </div>
+                <div className="truncate text-xs text-muted">
+                  {MODES[c.mode].vi} · {c.messageCount} tin{c.lastMessage ? ` · ${c.lastMessage}` : ''}
+                </div>
+              </button>
+              <button
+                type="button"
+                aria-label={`Đổi tên ${c.title}`}
+                onClick={() => {
+                  setTitle(c.title)
+                  setRenaming(c)
+                }}
+                className="inline-flex size-11 shrink-0 items-center justify-center text-muted active:bg-surface-2"
+              >
+                <Pencil className="size-4" />
+              </button>
+              <button
+                type="button"
+                aria-label={`Xoá ${c.title}`}
+                onClick={() => setDeleting(c)}
+                className="inline-flex size-11 shrink-0 items-center justify-center text-muted active:bg-surface-2"
+              >
+                <Trash2 className="size-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Sheet>
+  )
+}
+
+// Bộ nhớ lỗi hay gặp (dùng chung với máy tính), có xoá
+function MistakesSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const cache = useApp((s) => s.cache)
+  const items = useMemo(() => mistakesOf(cache).slice(0, 50), [cache])
+  return (
+    <Sheet open={open} onClose={onClose} title="Lỗi hay lặp lại của tôi">
+      {items.length === 0 ? (
+        <p className="py-6 text-center text-sm text-muted">
+          Chưa có lỗi lặp lại. Khi gia sư sửa lỗi, lỗi sẽ được ghi nhớ ở đây để mọi bài học AI giúp bạn khắc phục.
+        </p>
+      ) : (
+        <ul className="space-y-2">
+          {items.map((m) => (
+            <li key={m.key} className="flex items-start gap-3 rounded-xl border border-line bg-surface-2 p-3">
+              <div
+                className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-warning/15 text-sm font-bold text-warning"
+                aria-label={`Gặp ${m.count} lần`}
+              >
+                ×{m.count}
+              </div>
+              <div className="min-w-0 flex-1 text-sm">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Chip>{CATEGORY_LABEL[m.category]?.vi ?? m.category}</Chip>
+                  <span className="font-medium">{m.pattern}</span>
+                </div>
+                {(m.example || m.correction) && (
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-muted">
+                    {m.example && <span className="text-danger line-through">{m.example}</span>}
+                    {m.example && m.correction && <ArrowRight className="size-3.5" />}
+                    {m.correction && <span className="text-success">{m.correction}</span>}
+                  </div>
+                )}
+                {m.lastSeenAt && <div className="mt-1 text-xs text-faint">Gặp lần cuối {when(m.lastSeenAt)}</div>}
+              </div>
+              <button
+                type="button"
+                aria-label="Xoá lỗi này"
+                onClick={() => useApp.getState().commit(deleteMistakeRows(cache, m.key, new Date()))}
+                className="-mr-2 -mt-2 inline-flex size-11 shrink-0 items-center justify-center text-muted active:bg-surface-3"
+              >
+                <Trash2 className="size-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Sheet>
+  )
+}
+
+// Màn chat với gia sư AI: nhiều cuộc trò chuyện đồng bộ với máy tính
 export function Tutor() {
   const t = useT()
   const userId = useApp((s) => s.userId) ?? ''
   const online = useApp((s) => s.online)
-  const [messages, setMessages] = useState<ChatMessage[]>(() => loadChat(kv, userId))
+  const cache = useApp((s) => s.cache)
+  const [active, setActiveState] = useState<string | null>(() => kv.get(activeKey(userId)))
+  const [draftMode, setDraftMode] = useState<TutorStyle>(DEFAULT_MODE)
   const [text, setText] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [viaVoice, setViaVoice] = useState(false)
+  const [pending, setPending] = useState<string | null>(null)
   const [error, setError] = useState<TutorErrorKind | null>(null)
   const [detail, setDetail] = useState('')
+  const [voiceError, setVoiceError] = useState('')
+  const [transcribing, setTranscribing] = useState(false)
+  const [sheet, setSheet] = useState<'list' | 'mode' | 'mistakes' | null>(null)
   const endRef = useRef<HTMLDivElement>(null)
+  const recorder = useRecorder(60_000)
+  useStopSpeechOnLeave()
+
+  const setActive = (key: string | null) => {
+    setActiveState(key)
+    if (key) kv.set(activeKey(userId), key)
+    else kv.remove(activeKey(userId))
+  }
+
+  // Chat cũ chỉ lưu trên máy: chuyển một lần thành cuộc trò chuyện đồng bộ
+  useEffect(() => {
+    if (!cache || !userId) return
+    const old = loadChat(kv, userId)
+    if (!old.length) return
+    const res = importLocalChat(old, new Date())
+    kv.remove(chatKey(userId))
+    if (!res) return
+    useApp.getState().commit(res.rows)
+    setActive(res.key)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [!!cache, userId])
+
+  const convs = useMemo(() => conversations(cache), [cache])
+  const conv = convs.find((c) => c.key === active) ?? null
+  const messages = useMemo(() => (conv ? (messagesByConversation(cache).get(conv.key) ?? []) : []), [cache, conv])
+  const mode = conv?.mode ?? draftMode
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'end' })
-  }, [messages, busy])
+  }, [messages.length, pending, conv?.key])
 
-  // Cập nhật và lưu lịch sử chat
-  const update = (next: ChatMessage[]) => {
-    setMessages(next)
-    saveChat(kv, userId, next)
-  }
-
-  // Gửi tin nhắn cho gia sư và thêm phản hồi
-  const send = async () => {
-    const message = text.trim()
-    if (!message || busy) return
-    const history = messages
-    const withMine = [...history, { role: 'user' as const, content: message, at: new Date().toISOString() }]
-    update(withMine)
+  // Gửi tin: gọi gia sư trước, xong mới ghi cả lượt (lỗi không để lại lượt dở)
+  const send = async (raw?: string) => {
+    const message = (raw ?? text).trim()
+    if (!message || pending) return
+    const voice = viaVoice
+    setPending(message)
     setText('')
-    setBusy(true)
+    setViaVoice(false)
     setError(null)
     try {
-      const res = await askTutor(client, message, history)
-      update([
-        ...withMine,
-        {
-          role: 'assistant',
-          content: res.reply,
-          corrections: res.corrections,
-          newWords: res.newWords,
-          at: new Date().toISOString(),
-        },
-      ])
+      const reply = await askTutor(client, message, messages, { style: mode })
+      const now = new Date()
+      let key = conv?.key ?? null
+      if (!key) {
+        const created = newConversationRows(mode, now)
+        key = created.key
+        useApp.getState().commit(created.rows)
+      }
+      useApp
+        .getState()
+        .commit(sendRows(useApp.getState().cache, { conversationKey: key, message, reply, viaVoice: voice }, now))
+      setActive(key)
     } catch (e) {
       setError(tutorErrorKind(e))
       setDetail(e instanceof Error ? e.message : '')
+      setText(message)
+      setViaVoice(voice)
     } finally {
-      setBusy(false)
+      setPending(null)
     }
   }
 
+  // Bấm mic: bắt đầu ghi; bấm lần nữa: dừng, chuyển thành chữ và thêm vào ô nhập
+  const toggleMic = async () => {
+    setVoiceError('')
+    if (!recorder.recording) {
+      const ok = await recorder.start()
+      if (!ok) setVoiceError('Không dùng được micro. Hãy cho phép ứng dụng dùng micro trong Cài đặt của máy.')
+      return
+    }
+    const rec = await recorder.stop()
+    if (!rec) return
+    setTranscribing(true)
+    try {
+      const said = await transcribe(client, rec.blob)
+      if (said) {
+        setText((prev) => (prev ? `${prev} ${said}` : said))
+        setViaVoice(true)
+      } else setVoiceError('Không nghe rõ, bạn thử nói lại nhé.')
+    } catch (e) {
+      setVoiceError(aiErrorText(e))
+    } finally {
+      setTranscribing(false)
+    }
+  }
+
+  const changeMode = (m: TutorStyle) => {
+    if (conv) useApp.getState().commit(updateConversationRow(cache, conv.key, { mode: m }, new Date()))
+    else setDraftMode(m)
+    setSheet(null)
+  }
+
+  const startNew = () => {
+    setActive(null)
+    setText('')
+    setError(null)
+  }
+
+  const info = MODES[mode]
+  const sourceRef = conv ? `tutor:${conv.key}` : 'tutor'
+
   return (
     <div className="flex min-h-full flex-col">
-      <div className="flex-1 space-y-3">
-        <Bubble m={{ role: 'assistant', content: t('tutor.hello'), at: '' }} />
-        {messages.map((m, i) => (
-          <Bubble key={`${m.at}-${i}`} m={m} />
-        ))}
-        {busy && (
-          <div className="flex gap-1 px-2 py-1" aria-label="…">
-            <span className="size-2 animate-bounce rounded-full bg-faint" />
-            <span className="size-2 animate-bounce rounded-full bg-faint [animation-delay:120ms]" />
-            <span className="size-2 animate-bounce rounded-full bg-faint [animation-delay:240ms]" />
+      <div className="-mx-4 -mt-3 mb-3 flex items-center gap-1 border-b border-line bg-bg px-2 py-1">
+        <button
+          type="button"
+          onClick={() => setSheet('list')}
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-1 rounded-md px-2 text-left active:bg-surface-2"
+          aria-label="Các cuộc trò chuyện"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">{conv ? conv.title : 'Cuộc trò chuyện mới'}</span>
+            <span className="block truncate text-xs text-muted">
+              {convs.length} cuộc trò chuyện · đồng bộ với máy tính
+            </span>
+          </span>
+          <ChevronDown className="size-4 shrink-0 text-faint" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setSheet('mistakes')}
+          aria-label="Lỗi của tôi"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted active:bg-surface-2"
+        >
+          <Repeat className="size-5" />
+        </button>
+        <button
+          type="button"
+          onClick={startNew}
+          aria-label="Cuộc trò chuyện mới"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted active:bg-surface-2"
+        >
+          <MessageSquarePlus className="size-5" />
+        </button>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setSheet('mode')}
+        className="mb-3 flex min-h-11 items-center gap-2 self-start rounded-full border border-line bg-surface px-3 text-sm active:bg-surface-2"
+      >
+        <Sparkles className="size-4 text-accent" />
+        {info.vi}
+        <ChevronDown className="size-4 text-faint" />
+      </button>
+
+      <div className="flex-1 space-y-3" aria-live="polite">
+        {!messages.length && !pending && (
+          <div className="py-2 text-center">
+            <p className="text-sm text-muted">{info.descVi}</p>
+            <p className="mt-1 text-xs text-faint">Bấm một câu để bắt đầu, hoặc tự viết bên dưới.</p>
+            <div className="mt-3 grid gap-2">
+              {info.starters.map((s) => (
+                <button
+                  key={s.text}
+                  type="button"
+                  disabled={!online}
+                  onClick={() => void send(s.text)}
+                  className="rounded-xl border border-line bg-surface px-3 py-2.5 text-left text-sm active:bg-surface-2 disabled:opacity-60"
+                >
+                  <div className="font-medium">{s.text}</div>
+                  <div className="text-xs text-faint">{s.vi}</div>
+                </button>
+              ))}
+            </div>
           </div>
+        )}
+        {messages.map((m) =>
+          m.role === 'user' ? (
+            <UserBubble key={m.key} m={m} />
+          ) : (
+            <TutorBubble key={m.key} m={m} sourceRef={sourceRef} />
+          ),
+        )}
+        {pending && (
+          <>
+            <UserBubble m={{ content: pending, corrections: [] }} pending />
+            <div className="flex gap-1 px-2 py-1" aria-label="Gia sư đang trả lời">
+              <span className="size-2 animate-bounce rounded-full bg-faint" />
+              <span className="size-2 animate-bounce rounded-full bg-faint [animation-delay:120ms]" />
+              <span className="size-2 animate-bounce rounded-full bg-faint [animation-delay:240ms]" />
+            </div>
+          </>
         )}
         {error && (
           <Notice tone={error === 'not_deployed' || error === 'no_ai' ? 'info' : 'warning'}>
@@ -143,48 +627,96 @@ export function Tutor() {
         <div ref={endRef} />
       </div>
 
-      <form
-        className="sticky bottom-0 mt-3 flex items-end gap-2 bg-bg pt-1"
-        onSubmit={(e) => {
-          e.preventDefault()
-          void send()
-        }}
-      >
-        {messages.length > 0 && (
+      <div className="sticky bottom-0 mt-3 bg-bg pb-2 pt-1">
+        {(recorder.recording || transcribing || voiceError) && (
+          <div className="mb-2 flex items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm">
+            {transcribing ? (
+              <>
+                <Spinner /> Đang chuyển giọng nói thành chữ…
+              </>
+            ) : recorder.recording ? (
+              <>
+                <span className="size-2.5 animate-pulse rounded-full bg-danger" />
+                Đang ghi âm {Math.floor(recorder.elapsed / 1000)}s · bấm ô vuông để dừng
+              </>
+            ) : (
+              <span className="text-warning">{voiceError}</span>
+            )}
+          </div>
+        )}
+        {viaVoice && !recorder.recording && (
+          <div className="mb-1 px-1 text-xs text-faint">Từ giọng nói – kiểm tra trước khi gửi.</div>
+        )}
+        <form
+          className="flex items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void send()
+          }}
+        >
           <button
             type="button"
-            onClick={() => update([])}
-            aria-label={t('tutor.clear')}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted active:bg-surface-2"
+            onClick={() => void toggleMic()}
+            disabled={transcribing || !!pending || recorder.state === 'unsupported'}
+            aria-label={recorder.recording ? 'Dừng ghi âm' : 'Nói tin nhắn'}
+            className={cx(
+              'inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-line active:bg-surface-2 disabled:opacity-50',
+              recorder.recording ? 'bg-danger/15 text-danger' : 'bg-surface-2 text-muted',
+            )}
           >
-            <Trash2 className="size-5" />
+            {recorder.recording ? <Square className="size-4" /> : <Mic className="size-5" />}
           </button>
+          <textarea
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value)
+              if (!e.target.value) setViaVoice(false)
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault()
+                void send()
+              }
+            }}
+            rows={1}
+            maxLength={2000}
+            placeholder={t('tutor.placeholder')}
+            className="max-h-32 min-h-11 flex-1 resize-none rounded-md border border-line border-b-line-strong bg-surface-2 px-3 py-2.5 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            className="w-11 shrink-0 px-0"
+            loading={!!pending}
+            disabled={!text.trim() || !online}
+            aria-label={t('tutor.send')}
+          >
+            {!pending && <Send className="size-4" />}
+          </Button>
+        </form>
+        {text.length > 1500 && (
+          <div className="mt-1 px-1 text-right font-mono text-[0.6875rem] text-faint">{text.length}/2000</div>
         )}
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault()
-              void send()
-            }
-          }}
-          rows={1}
-          maxLength={2000}
-          placeholder={t('tutor.placeholder')}
-          className="max-h-32 min-h-11 flex-1 resize-none rounded-md border border-line border-b-line-strong bg-surface-2 px-3 py-2.5 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
-        />
-        <Button
-          type="submit"
-          variant="primary"
-          className="w-11 shrink-0 px-0"
-          loading={busy}
-          disabled={!text.trim() || !online}
-          aria-label={t('tutor.send')}
-        >
-          {!busy && <Send className="size-4" />}
-        </Button>
-      </form>
+      </div>
+
+      <ConversationSheet
+        open={sheet === 'list'}
+        onClose={() => setSheet(null)}
+        activeKey={conv?.key ?? null}
+        onOpen={(k) => {
+          setActive(k)
+          setError(null)
+        }}
+        onNew={startNew}
+      />
+      <Sheet open={sheet === 'mode'} onClose={() => setSheet(null)} title="Chế độ gia sư">
+        <ModeList value={mode} onPick={changeMode} />
+        <p className="mt-3 px-1 text-xs text-faint">
+          Chế độ được lưu cùng cuộc trò chuyện và đồng bộ với máy tính. Gia sư trên điện thoại hiện trả lời theo phong
+          cách chung; chế độ có hiệu lực đầy đủ khi chat trên máy tính.
+        </p>
+      </Sheet>
+      <MistakesSheet open={sheet === 'mistakes'} onClose={() => setSheet(null)} />
     </div>
   )
 }

@@ -17,6 +17,8 @@ export default defineConfig({
       '@shared': resolve(repo, 'src/shared'),
       // Nội dung và logic thuần của mode ISTQB, Code (dùng chung với desktop)
       '@modules': resolve(repo, 'src/modules'),
+      // Nội dung tiếng Anh đóng gói sẵn (ngữ pháp, bài đọc, bài nghe, truyện, gói từ…)
+      '@content': resolve(repo, 'src/content'),
       '@web': resolve(__dirname, 'src'),
     },
   },

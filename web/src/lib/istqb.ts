@@ -94,23 +94,55 @@ interface EventRow {
   created_at: string
 }
 
-// Ngân hàng câu hỏi: câu đóng gói + câu desktop tạo (đã đồng bộ), trạng thái theo sự kiện mới nhất, bản mới nhất mỗi câu
-export function questionsFromCache(cache: SyncCache | null): Question[] {
+// Câu nhập riêng (ảnh, văn bản, đề mẫu): nội dung chỉ lưu trên máy đã nhập
+export const PRIVATE_SOURCES = ['image-import', 'sample-import']
+export const HIDDEN_TEXT = 'Nội dung câu này chỉ lưu trên máy đã nhập nó.'
+const privateItem = (it: Pick<AttemptItem, 'official' | 'source'>) => it.official || PRIVATE_SOURCES.includes(it.source)
+
+// Bản bài thi đẩy lên tài khoản: che đề và phương án của câu nhập riêng (như desktop redactAttempt)
+export function redactAttempt(a: AttemptRecord): AttemptRecord {
+  if (!a.items.some(privateItem)) return a
+  return {
+    ...a,
+    items: a.items.map((it) =>
+      privateItem(it)
+        ? ({
+            ...it,
+            stem: HIDDEN_TEXT,
+            options: it.options.map((o) => ({ key: o.key, text: '…' })),
+            misconceptions: {},
+            explanation: null,
+            hidden: true,
+          } as AttemptItem)
+        : it,
+    ),
+  }
+}
+
+// Ngân hàng câu hỏi: câu đóng gói + câu desktop tạo (đã đồng bộ) + câu nhập riêng trên máy (nếu có),
+// trạng thái theo sự kiện mới nhất, bản mới nhất mỗi câu
+export function questionsFromCache(
+  cache: SyncCache | null,
+  local: { questions: Question[]; events: EventRow[] } = { questions: [], events: [] },
+): Question[] {
   const synced: Question[] = []
   for (const r of Object.values(cache?.rows.istqb_questions ?? {})) {
     if (r.deleted) continue
     const q = parse<Question | null>(r.data.data, null)
     if (q && typeof q.id === 'string' && Array.isArray(q.options) && !q.private && !q.official) synced.push(q)
   }
-  const events = Object.values(cache?.rows.istqb_question_events ?? {})
-    .filter((r) => !r.deleted)
-    .map((r) => r.data as unknown as EventRow)
+  const events = [
+    ...Object.values(cache?.rows.istqb_question_events ?? {})
+      .filter((r) => !r.deleted)
+      .map((r) => r.data as unknown as EventRow),
+    ...local.events,
+  ]
     .filter((e) => typeof e.qid === 'string' && typeof e.status === 'string')
     .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))
   const status = new Map<string, QuestionStatus>()
   for (const e of events) status.set(qkey(e.qid, Number(e.qversion)), e.status)
   const latest = new Map<string, Question>()
-  for (const q of [...BUNDLED, ...synced]) {
+  for (const q of [...BUNDLED, ...synced, ...local.questions]) {
     const v = { ...q, status: status.get(qkey(q.id, q.version)) ?? q.status }
     const cur = latest.get(q.id)
     if (!cur || v.version > cur.version) latest.set(q.id, v)
@@ -212,9 +244,8 @@ export async function startAttempt(input: StartInput): Promise<LocalAttempt> {
       break
     }
     case 'diagnostic': {
-      focusLos = weakLos(done)
-        .filter((lo) => LO_BY_ID.has(lo))
-        .slice(0, 8)
+      // LO chọn sẵn (từ trang kết quả, bài học, dashboard) hoặc các LO yếu nhất
+      focusLos = (input.focusLos?.length ? input.focusLos : weakLos(done)).filter((lo) => LO_BY_ID.has(lo)).slice(0, 8)
       if (!focusLos.length)
         throw new StartError('no_focus', 'Chưa có Learning Objective yếu nào để chẩn đoán – hãy làm một đề trước.')
       const unseen = practice.filter((b) => b.exposure === 0 && focusLos.includes(b.q.lo))
@@ -230,7 +261,7 @@ export async function startAttempt(input: StartInput): Promise<LocalAttempt> {
       if (picked.length < 3)
         throw new StartError(
           'no_unseen',
-          'Không đủ câu mới (chưa từng làm) cho các LO yếu. Trên máy tính, AI có thể tạo thêm câu trong mục Ngân hàng câu hỏi.',
+          'Không đủ câu hỏi mới (chưa từng làm) cho các LO này, và AI chưa tạo được câu mới qua kiểm tra chất lượng. Thử lại sau hoặc tạo câu trong mục Ngân hàng câu hỏi.',
         )
       picked = shuffle(picked, rng)
       title = `Bài chẩn đoán: ${focusLos.join(', ')} (chỉ câu mới)`
@@ -376,7 +407,7 @@ export function submitAttempt(
           score,
           max_score: max,
           passed: record.passed ? 1 : 0,
-          data: JSON.stringify(record),
+          data: JSON.stringify(redactAttempt(record)),
         },
         submittedAt,
       ),

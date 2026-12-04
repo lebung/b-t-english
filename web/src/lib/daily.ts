@@ -1,5 +1,5 @@
 // Động lực học hằng ngày theo từng tài khoản: số câu đã luyện hôm nay, chuỗi ngày học liên tiếp
-import { attemptsFromCache, submittedOf } from './istqb'
+// Không import lib/istqb ở đây: file này nằm trong gói khởi động (App), còn lib/istqb kéo theo cả ngân hàng câu ISTQB
 import type { SyncCache } from './sync'
 
 // Ngày theo lịch máy (yyyy-mm-dd) của một mốc thời gian
@@ -12,12 +12,32 @@ const dayOf = (iso: unknown): string | null => {
   return Number.isNaN(d.getTime()) ? null : localDay(d)
 }
 
+interface AttemptLite {
+  status?: unknown
+  submittedAt?: unknown
+  items?: { given?: unknown[] }[]
+}
+
+// Bài thi ISTQB trong cột data (chuỗi JSON hoặc đã parse), chỉ các trường cần đếm
+function attemptOf(v: unknown): AttemptLite | null {
+  try {
+    const a: unknown = typeof v === 'string' ? JSON.parse(v) : v
+    return a && typeof a === 'object' ? (a as AttemptLite) : null
+  } catch {
+    return null
+  }
+}
+
 // Số câu ISTQB đã làm theo ngày: câu có trả lời trong bài đã nộp + câu luyện thuật ngữ
 export function istqbAnsweredByDay(cache: SyncCache | null): Map<string, number> {
   const out = new Map<string, number>()
   const add = (day: string | null, n: number) => day && n > 0 && out.set(day, (out.get(day) ?? 0) + n)
-  for (const a of submittedOf(attemptsFromCache(cache)))
-    add(dayOf(a.submittedAt), a.items.filter((it) => it.given.length > 0).length)
+  for (const r of Object.values(cache?.rows.istqb_attempts ?? {})) {
+    if (r.deleted) continue
+    const a = attemptOf(r.data.data)
+    if (!a || a.status !== 'submitted' || !Array.isArray(a.items)) continue
+    add(dayOf(a.submittedAt), a.items.filter((it) => Array.isArray(it?.given) && it.given.length > 0).length)
+  }
   for (const r of Object.values(cache?.rows.istqb_term_answers ?? {})) if (!r.deleted) add(dayOf(r.data.created_at), 1)
   return out
 }

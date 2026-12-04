@@ -9,6 +9,7 @@
       "@shared/*": ["src/shared/*"],
       "@core/*": ["src/core/*"],
       "@modules/*": ["src/modules/*"],
+      "@content/*": ["src/content/*"],
       "@web/*": ["web/src/*"]
     }
   },
@@ -19,8 +20,21 @@
     "../src/modules/istqb/shared/**/*",
     "../src/modules/istqb/main/content.ts",
     "../src/modules/istqb/content/*.json",
-    "../src/modules/code/shared/cert.ts",
-    "../src/modules/code/content/java-cert.json",
+    "../src/modules/*/shared/**/*",
+    "../src/modules/code/main/content.ts",
+    "../src/modules/code/content/*.json",
+    "../src/content/**/*.json",
+    "../src/modules/*/contract.ts",
+    "../src/modules/*/types.ts",
+    "../src/modules/coach/main/advice.ts",
+    "../src/modules/coach/main/analytics.ts",
+    "../src/modules/coach/main/scheduler.ts",
+    "../src/modules/coach/renderer/meta.ts",
+    "../src/modules/journey/main/logic.ts",
+    "../src/modules/journey/main/unitTest.ts",
+    "../src/modules/reading/main/lib.ts",
+    "../src/modules/reading/main/bookWords.ts",
+    "../src/modules/vocabulary/renderer/lib/practice.ts",
     "../tests/unit/web-*.test.ts"
   ]
 }

@@ -1,13 +1,14 @@
 // Luyện câu hỏi Java theo mảng: chọn mảng và số câu, chấm ngay từng câu kèm giải thích (ghi vào tiến độ chung)
-import { RotateCcw, Target, Trophy } from 'lucide-react'
+import { ChevronRight, RotateCcw, Target, Timer, Trophy } from 'lucide-react'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { CERT_AREAS, type CertAreaId } from '@modules/code/shared/cert'
+import { Link, useSearchParams } from 'react-router-dom'
+import { CERT_AREAS, CERT_EXAM, type CertAreaId } from '@modules/code/shared/cert'
 import type { CertQuestion } from '@modules/code/shared/cert'
 import { Button, Card, ProgressBar, Segmented } from '../../components/ui'
-import { checkRows, pickPractice } from '../../lib/cert'
+import { checkRows, pickPractice, sameIdx } from '../../lib/cert'
+import { CertAiHelp } from './CertAiHelp'
 import { useApp } from '../../store'
-import { CertQuestionView, toggleGiven, useCert } from './parts'
+import { CertQuestionView, loadMock, toggleGiven, useCert } from './parts'
 
 interface Round {
   qs: CertQuestion[]
@@ -18,10 +19,31 @@ interface Round {
   xp: number
 }
 
+// Lối vào thi thử (không còn là tab riêng)
+function MockEntry({ running, last }: { running: boolean; last: number | null }) {
+  return (
+    <Link
+      to="/code/mock"
+      className="flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 p-4 active:bg-accent/15"
+    >
+      <Timer className="size-6 shrink-0 text-accent" />
+      <div className="min-w-0 flex-1">
+        <div className="text-sm font-semibold">{running ? 'Làm tiếp bài thi thử' : `Thi thử ${CERT_EXAM.code}`}</div>
+        <div className="text-xs text-muted">
+          {CERT_EXAM.questions} câu · {CERT_EXAM.minutes} phút · đạt từ {CERT_EXAM.passPercent}%
+          {last !== null ? ` · lần trước ${last}%` : ''}
+        </div>
+      </div>
+      <ChevronRight className="size-5 shrink-0 text-accent" />
+    </Link>
+  )
+}
+
 export default function CodePractice() {
   const [params] = useSearchParams()
   const commit = useApp((s) => s.commit)
-  const { state, areas } = useCert()
+  const userId = useApp((s) => s.userId)
+  const { state, areas, mocks } = useCert()
   const [area, setArea] = useState<CertAreaId | ''>(() => {
     const a = params.get('area')
     return CERT_AREAS.some((x) => x.id === a) ? (a as CertAreaId) : ''
@@ -42,6 +64,7 @@ export default function CodePractice() {
   if (!round)
     return (
       <div className="space-y-3">
+        <MockEntry running={!!loadMock(userId)} last={mocks[0]?.percent ?? null} />
         <Card>
           <h3 className="font-semibold">Chọn mảng</h3>
           <p className="mt-0.5 text-sm text-muted">
@@ -134,6 +157,7 @@ export default function CodePractice() {
         checked={round.checked}
         onToggle={(i) => setRound({ ...round, given: toggleGiven(q, round.given, i) })}
       />
+      {round.checked && !sameIdx(round.given, q.answers) && <CertAiHelp key={q.id} q={q} given={round.given} />}
       <div className="sticky -bottom-8 -mx-4 bg-bg/95 px-4 py-2 backdrop-blur">
         {round.checked ? (
           <Button

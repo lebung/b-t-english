@@ -1,11 +1,12 @@
 // Làm bài ISTQB trên điện thoại: đồng hồ, đánh dấu, lưới câu, vuốt chuyển câu; luyện có thể xem đáp án ngay
-import { ChevronLeft, ChevronRight, Flag, Grid3x3, Send, Timer } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CornerDownRight, Flag, Grid3x3, Send, Timer } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isCorrect } from '@modules/istqb/shared/analysis'
 import { QUESTION_LANGS, type QuestionLang } from '@modules/istqb/shared/lang'
 import { Button, Card, Chip, Empty, ProgressBar, Segmented, Sheet, cx } from '../../components/ui'
-import { answerItem, clock, submitAttempt, type LocalAttempt } from '../../lib/istqb'
+import { answerItem, clock, PRIVATE_SOURCES, submitAttempt, type LocalAttempt } from '../../lib/istqb'
+import { savePrivateAttempt } from '../../lib/istqb-practice/local'
 import { useApp } from '../../store'
 import {
   clearRun,
@@ -19,6 +20,37 @@ import {
 } from './parts'
 
 type Run = LocalAttempt & { revealed?: number[] }
+
+// Số câu dạng chip chạm được để nhảy tới câu đó
+function NumberChips({
+  list,
+  tone,
+  onPick,
+}: {
+  list: number[]
+  tone: 'danger' | 'warning'
+  onPick: (i: number) => void
+}) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {list.map((i) => (
+        <button
+          key={i}
+          type="button"
+          onClick={() => onPick(i)}
+          className={cx(
+            'h-10 min-w-10 rounded-lg border px-2 text-sm font-semibold tabular-nums',
+            tone === 'danger'
+              ? 'border-danger/40 bg-danger/10 text-danger'
+              : 'border-warning/40 bg-warning/10 text-warning',
+          )}
+        >
+          {i + 1}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 export default function IstqbExam() {
   const navigate = useNavigate()
@@ -82,6 +114,8 @@ export default function IstqbExam() {
     if (!cur || !userId || submitting.current) return
     submitting.current = true
     const { record, rows } = submitAttempt(cur, elapsed(), new Date(), () => crypto.randomUUID())
+    // Bài có câu nhập riêng: bản đồng bộ đã che nội dung các câu đó, bản đầy đủ giữ trên máy
+    if (record.items.some((it) => it.official || PRIVATE_SOURCES.includes(it.source))) savePrivateAttempt(record)
     commit(rows)
     clearRun(userId)
     navigate(`/istqb/result/${record.id}`, { replace: true })
@@ -134,6 +168,10 @@ export default function IstqbExam() {
   const total = a.items.length
   const answered = a.items.filter((x) => x.given.length).length
   const marked = a.items.filter((x) => x.marked).length
+  // Như desktop: câu chỉ tính đã trả lời khi chọn đủ số phương án
+  const unanswered = a.items.map((x, i) => (x.given.length === x.select ? -1 : i)).filter((i) => i >= 0)
+  const markedList = a.items.map((x, i) => (x.marked ? i : -1)).filter((i) => i >= 0)
+  const nextOpen = unanswered.find((i) => i > index) ?? unanswered[0]
   const revealed = !!a.instant && (a.revealed ?? []).includes(index)
   const sec = elapsed()
   const remaining = a.config.minutes * 60 - sec
@@ -276,6 +314,15 @@ export default function IstqbExam() {
             <Explanation it={it} />
           </Card>
         )}
+        {it.given.length === it.select && nextOpen !== undefined && nextOpen !== index + 1 && nextOpen !== index && (
+          <button
+            type="button"
+            onClick={() => go(nextOpen)}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-sm font-semibold text-accent active:bg-surface-2"
+          >
+            <CornerDownRight className="size-4" /> Tới câu chưa trả lời ({nextOpen + 1})
+          </button>
+        )}
         <p className="text-[0.6875rem] text-faint">{it.originLabel}</p>
       </div>
 
@@ -329,6 +376,20 @@ export default function IstqbExam() {
             </button>
           ))}
         </div>
+        {nextOpen !== undefined && nextOpen !== index && (
+          <Button
+            variant="ghost"
+            className="mt-3 w-full"
+            icon={<CornerDownRight className="size-4" />}
+            onClick={() => {
+              go(nextOpen)
+              setGrid(false)
+            }}
+            data-testid="istqb-next-unanswered"
+          >
+            Tới câu chưa trả lời ({nextOpen + 1})
+          </Button>
+        )}
         <div className="mt-4">
           <div className="mb-1.5 text-xs font-semibold text-muted">Ngôn ngữ đề</div>
           <Segmented
@@ -351,15 +412,69 @@ export default function IstqbExam() {
       </Sheet>
 
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Nộp bài?">
-        <div className="space-y-1 text-sm text-muted">
+        <div className="space-y-3 text-sm text-muted">
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-lg bg-surface-2 p-2">
+              <div className="font-display text-xl font-semibold text-text tabular-nums">
+                {total - unanswered.length}
+              </div>
+              <div className="text-xs">đã trả lời</div>
+            </div>
+            <div className={cx('rounded-lg p-2', unanswered.length ? 'bg-danger/10' : 'bg-surface-2')}>
+              <div
+                className={cx(
+                  'font-display text-xl font-semibold tabular-nums',
+                  unanswered.length ? 'text-danger' : 'text-text',
+                )}
+              >
+                {unanswered.length}
+              </div>
+              <div className="text-xs">chưa trả lời</div>
+            </div>
+            <div className={cx('rounded-lg p-2', markedList.length ? 'bg-warning/10' : 'bg-surface-2')}>
+              <div
+                className={cx(
+                  'font-display text-xl font-semibold tabular-nums',
+                  markedList.length ? 'text-warning' : 'text-text',
+                )}
+              >
+                {markedList.length}
+              </div>
+              <div className="text-xs">đánh dấu</div>
+            </div>
+          </div>
+          {unanswered.length > 0 ? (
+            <div className="space-y-1.5" data-testid="istqb-submit-unanswered">
+              <p className="text-warning">Câu chưa trả lời (tính là sai) – chạm để quay lại:</p>
+              <NumberChips
+                list={unanswered}
+                tone="danger"
+                onPick={(i) => {
+                  setConfirm(false)
+                  go(i)
+                }}
+              />
+            </div>
+          ) : (
+            <p>Bạn đã trả lời hết các câu.</p>
+          )}
+          {markedList.length > 0 && (
+            <div className="space-y-1.5" data-testid="istqb-submit-marked">
+              <p>Câu đang đánh dấu xem lại:</p>
+              <NumberChips
+                list={markedList}
+                tone="warning"
+                onPick={(i) => {
+                  setConfirm(false)
+                  go(i)
+                }}
+              />
+            </div>
+          )}
           <p>
-            Đã trả lời {answered}/{total} câu.
-            {total - answered > 0 && (
-              <span className="text-warning"> Còn {total - answered} câu bỏ trống (tính là sai).</span>
-            )}
+            Sau khi nộp không sửa được nữa. Kết quả đồng bộ sang máy tính.
+            {!a.instant && ` Còn ${clock(remaining)}.`}
           </p>
-          {marked > 0 && <p>{marked} câu đang đánh dấu xem lại.</p>}
-          <p>Sau khi nộp không sửa được nữa. Kết quả đồng bộ sang máy tính.</p>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button onClick={() => setConfirm(false)}>Làm tiếp</Button>

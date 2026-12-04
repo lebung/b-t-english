@@ -1,0 +1,178 @@
+// Chi tiết một từ (WordDetail của desktop): nghĩa, ví dụ, lịch ôn, yêu thích, sửa, xoá
+import { Pencil, Star, Trash2 } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { usePageTitle } from '../../../components/Page'
+import { Button, Card, Chip, Empty, Notice, Sheet } from '../../../components/ui'
+import { deleteWordRows, getItem, SOURCE_LABEL, STATE_LABEL, updateWordRows } from '../../../lib/en-core/vocab'
+import { useApp } from '../../../store'
+import { dueText, HelpButton, shortDate, SpeakButton } from './parts'
+
+export default function WordPage() {
+  const { key = '' } = useParams()
+  const navigate = useNavigate()
+  const cache = useApp((s) => s.cache)
+  const now = useMemo(() => new Date(), [cache]) // eslint-disable-line react-hooks/exhaustive-deps
+  const item = useMemo(() => getItem(cache, key, now), [cache, key, now])
+  usePageTitle(item?.word ?? 'Từ vựng', { back: '/vocab' })
+  const [confirm, setConfirm] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  if (!item)
+    return (
+      <Empty action={<Button onClick={() => navigate('/vocab')}>Về kho từ</Button>}>
+        Không tìm thấy từ này (có thể đã bị xoá trên máy khác).
+      </Empty>
+    )
+
+  const toggleFavorite = () => {
+    try {
+      useApp.getState().commit(updateWordRows(cache, item.key, { isFavorite: !item.isFavorite }, new Date()))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Không lưu được.')
+    }
+  }
+  const remove = () => {
+    useApp.getState().commit(deleteWordRows(cache, item.key, new Date()))
+    navigate('/vocab', { replace: true })
+  }
+  const r = item.review
+  const lists: [string, string[]][] = [
+    ['Cụm từ hay đi kèm', item.collocations],
+    ['Thành ngữ', item.idioms],
+    ['Cụm động từ', item.phrasalVerbs],
+  ]
+
+  return (
+    <div className="space-y-3">
+      <Card>
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <h1 className="break-words font-display text-2xl font-semibold">{item.word}</h1>
+            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-muted">
+              {item.ipa && <span>{item.ipa}</span>}
+              {item.pos && <span className="italic">{item.pos}</span>}
+              {item.cefr && <Chip tone="accent">{item.cefr}</Chip>}
+              {item.topic && <Chip>{item.topic}</Chip>}
+            </div>
+          </div>
+          <SpeakButton text={item.word} />
+          <button
+            type="button"
+            aria-label={item.isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}
+            onClick={toggleFavorite}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-md active:bg-surface-2"
+          >
+            <Star className={item.isFavorite ? 'size-5 fill-warning text-warning' : 'size-5 text-muted'} />
+          </button>
+        </div>
+        {item.meaningVi && <p className="mt-3 text-base">{item.meaningVi}</p>}
+        {item.meaningEn && <p className="mt-1 text-sm text-muted">{item.meaningEn}</p>}
+      </Card>
+
+      {error && <Notice tone="danger">{error}</Notice>}
+
+      {item.examples.length > 0 && (
+        <Card>
+          <div className="mb-2 text-sm font-semibold">Ví dụ</div>
+          <ul className="space-y-2">
+            {item.examples.map((ex) => (
+              <li key={ex} className="flex items-start gap-1">
+                <span className="flex-1 pt-2.5 text-sm leading-relaxed">{ex}</span>
+                <SpeakButton text={ex.split(' — ')[0] ?? ex} label="Nghe câu ví dụ" />
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {item.context && (
+        <Card>
+          <div className="mb-1 text-sm font-semibold">Ngữ cảnh gặp từ</div>
+          <p className="text-sm italic text-muted">“{item.context}”</p>
+        </Card>
+      )}
+
+      {lists.some(([, l]) => l.length) && (
+        <Card className="space-y-2">
+          {lists
+            .filter(([, l]) => l.length)
+            .map(([label, l]) => (
+              <div key={label}>
+                <div className="text-xs text-faint">{label}</div>
+                <div className="mt-1 flex flex-wrap gap-1.5">
+                  {l.map((x) => (
+                    <Chip key={x}>{x}</Chip>
+                  ))}
+                </div>
+              </div>
+            ))}
+        </Card>
+      )}
+
+      {item.notes && (
+        <Card>
+          <div className="mb-1 text-sm font-semibold">Ghi chú</div>
+          <p className="whitespace-pre-wrap text-sm">{item.notes}</p>
+        </Card>
+      )}
+
+      <Card>
+        <div className="flex items-center">
+          <div className="flex-1 text-sm font-semibold">Trí nhớ</div>
+          <HelpButton title="Các chỉ số trí nhớ">
+            <p>
+              <b>Độ bền</b>: số ngày ước tính trước khi khả năng nhớ giảm xuống 90%. <b>Độ khó</b>: 1 (dễ) đến 10 (khó).
+            </p>
+            <p>
+              <b>Khả năng nhớ</b>: xác suất bạn còn nhớ từ này lúc này. <b>Quên</b>: số lần bấm “Quên” khi đã thuộc.
+            </p>
+          </HelpButton>
+        </div>
+        <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
+          <Info label="Trạng thái" value={STATE_LABEL[r.state]} />
+          <Info label="Lịch ôn" value={dueText(r.dueAt, now)} />
+          <Info label="Khả năng nhớ" value={r.reps ? `${Math.round(r.retrievability * 100)}%` : '—'} />
+          <Info label="Độ bền" value={r.stability ? `${Math.round(r.stability * 10) / 10} ngày` : '—'} />
+          <Info label="Độ khó" value={r.difficulty ? String(Math.round(r.difficulty * 10) / 10) : '—'} />
+          <Info label="Số lần ôn / quên" value={`${r.reps} / ${r.lapses}`} />
+          <Info label="Lần ôn gần nhất" value={shortDate(r.lastReviewAt)} />
+          <Info label="Nguồn" value={SOURCE_LABEL[item.sourceModule] ?? item.sourceModule ?? '—'} />
+        </div>
+        <div className="mt-1 text-xs text-faint">Thêm ngày {shortDate(item.createdAt)}</div>
+      </Card>
+
+      <div className="grid grid-cols-2 gap-2">
+        <Link to={`/vocab/edit/${encodeURIComponent(item.key)}`}>
+          <Button className="w-full" icon={<Pencil className="size-4" />}>
+            Sửa
+          </Button>
+        </Link>
+        <Button variant="danger" icon={<Trash2 className="size-4" />} onClick={() => setConfirm(true)}>
+          Xoá
+        </Button>
+      </div>
+
+      <Sheet open={confirm} onClose={() => setConfirm(false)} title="Xoá từ này?">
+        <p className="text-sm text-muted">
+          “{item.word}” và lịch ôn của nó sẽ bị xoá khỏi kho từ trên mọi máy (cả máy tính sau khi đồng bộ).
+        </p>
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <Button onClick={() => setConfirm(false)}>Huỷ</Button>
+          <Button variant="danger" onClick={remove}>
+            Xoá từ
+          </Button>
+        </div>
+      </Sheet>
+    </div>
+  )
+}
+
+function Info({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0">
+      <div className="text-[0.6875rem] text-faint">{label}</div>
+      <div className="truncate">{value}</div>
+    </div>
+  )
+}

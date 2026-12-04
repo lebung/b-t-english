@@ -2,15 +2,17 @@
 
 Vỏ iOS bọc bản web PWA (`web/`) bằng [Capacitor](https://capacitorjs.com/) 8. App chạy cùng mã với bản web, đọc và ghi dữ liệu đồng bộ trên Supabase. Không cần tài khoản Apple Developer trả phí.
 
-Bấm tên chế độ trên thanh tiêu đề để đổi chế độ học, như trên máy tính:
+Bấm tên chế độ trên thanh tiêu đề để đổi chế độ học. Từ bản 1.5.0 điện thoại có đủ các mảng học như máy tính:
 
-- **Tiếng Anh**: Hôm nay, Ôn thẻ, Thống kê, Báo cáo AI, Gia sư.
-- **ISTQB**: Tổng quan (mức sẵn sàng, điểm đề chuẩn, tiến độ theo chương và cấp K, LO cần ôn), Luyện thi (đề chuẩn 40 câu, luyện thích ứng, chẩn đoán, luyện riêng một LO), Bài học theo LO, Thuật ngữ (tra cứu và luyện), Lịch sử kèm xem lại từng câu.
-- **Lập trình**: luyện thi Java SE 21 (1Z0-830) gồm 11 bài học, luyện theo mảng, thi thử 50 câu, lịch sử.
+- **Tiếng Anh**: Hôm nay (kèm bước tiếp theo của lộ trình), tab **Học** gồm Lộ trình & khoá A1–C2 (bài xếp lớp, kế hoạch 12 tuần), Phiêu lưu (bản đồ, nhiệm vụ, thành tích, thống kê chi tiết), Từ vựng (kho từ, tra từ, gói CEFR, luyện tập), Ngữ pháp, Đọc (bài theo trình độ, nhập sách EPUB/TXT), Nghe (ý chính, chép chính tả, nói đuổi), Nói (luyện nói, lộ trình phát âm, nhập vai), Viết (AI chấm, tự sửa), VOA Let's Learn English (video), Truyện tương tác, IELTS (4 kỹ năng, thi thử đủ bài), Thói quen học (AI Coach) và Báo cáo AI; Ôn thẻ; Gia sư (cuộc trò chuyện đồng bộ với máy tính, nói bằng giọng); Thống kê.
+- **ISTQB**: Tổng quan, Phân tích năng lực, Báo cáo đánh giá, Gia sư ISTQB, Ngân hàng câu hỏi (duyệt, sửa đáp án, AI tạo câu, nhập từ chữ hoặc ảnh chụp), Luyện thi (đề chuẩn 40 câu, thích ứng, chẩn đoán theo LO đã chọn), Kết quả có AI giải thích sâu và câu kiểm chứng, Bài học theo LO, Thuật ngữ, Lịch sử có lọc và so sánh các bài.
+- **Lập trình**: Khoá Java (bản đồ bài, bài xếp lớp sắp xếp dòng code, bài học, nhiệm vụ, gợi ý, lời giải, luyện sắp xếp dòng và tìm lỗi, hỏi gia sư AI) và luyện thi Java SE 21 (1Z0-830): 11 bài học, luyện theo mảng, thi thử 50 câu, AI giải thích câu sai, lịch sử.
 
-Đề ISTQB học và thi được bằng tiếng Việt, song ngữ hoặc tiếng Anh như thi thật (bản dịch không chính thức của B&T, nút xem bản gốc). Lần đầu vào ISTQB hoặc Lập trình, app hỏi ngày thi và số câu mỗi ngày (lưu theo tài khoản) rồi hiện thẻ Hôm nay: tiến độ so với mục tiêu, chuỗi ngày học, đếm ngược ngày thi và việc nên làm tiếp. Phản biện trải nghiệm và kế hoạch test: `docs/MOBILE_UX_REVIEW.md`.
+Các việc AI trên điện thoại (chấm viết, nói, IELTS, giải thích, tạo bài, chuyển giọng nói thành chữ…) chạy qua Edge Function `ai` (`supabase/functions/ai`, mỗi nhóm việc ở `supabase/functions/_shared/tasks/`), dùng khoá Gemini và hạn mức ngày của máy chủ như gia sư. Server tự dựng prompt từ dữ liệu có cấu trúc, không nhận prompt thô từ app.
 
-Bài làm trên điện thoại được ghi đúng định dạng của bản máy tính (`istqb_attempts`, `lesson_attempts`, `istqb_term_answers`, `activity_log`), nên hai bên thấy chung tiến độ. Đề mẫu chính thức ISTQB, câu nhập từ ảnh và bài tập viết code chạy Java chỉ có trên máy tính.
+Đề ISTQB học và thi được bằng tiếng Việt, song ngữ hoặc tiếng Anh như thi thật (bản dịch không chính thức của B&T, nút xem bản gốc). Lần đầu vào ISTQB hoặc Lập trình, app hỏi ngày thi và số câu mỗi ngày (lưu theo tài khoản) rồi hiện thẻ Hôm nay. Phản biện trải nghiệm và kế hoạch test: `docs/MOBILE_UX_REVIEW.md`.
+
+Bài làm trên điện thoại được ghi đúng định dạng của bản máy tính (cùng bảng và cột), nên hai bên thấy chung tiến độ. Chỉ máy tính mới có: chạy và chấm code Java bằng JUnit, đề mẫu chính thức ISTQB, LanguageTool (điện thoại dùng bảng tự kiểm tra), nhắc đọc qua Windows/Telegram. Sách nhập và câu ISTQB nhập trên điện thoại chỉ lưu trên máy đó, như trên máy tính.
 
 ## Lấy file cài
 

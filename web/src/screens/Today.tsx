@@ -1,8 +1,9 @@
-import { CheckCircle2, Circle, Flame, Layers, MinusCircle, Trophy } from 'lucide-react'
-import { useMemo } from 'react'
+import { ArrowRight, CheckCircle2, Circle, Compass, Flame, Layers, MinusCircle, Trophy } from 'lucide-react'
+import { useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Card, cx, Notice, ProgressBar, SectionTitle, Spinner } from '../components/ui'
 import { errorKey, useT } from '../i18n'
+import { autoCompleteRows, nextStep } from '../lib/en-path/journey'
 import { buildDeck, countDue } from '../lib/review'
 import { overview } from '../lib/stats'
 import { useApp } from '../store'
@@ -27,11 +28,20 @@ export function Today() {
   const lang = useApp((s) => s.lang)
   const error = useApp((s) => s.error)
   const syncing = useApp((s) => s.syncing)
+  const commit = useApp((s) => s.commit)
   const data = useMemo(() => {
     if (!cache) return null
     const now = new Date()
-    return { ov: overview(cache, now), due: countDue(buildDeck(cache, now), now) }
+    const due = countDue(buildDeck(cache, now), now)
+    return { ov: overview(cache, now), due, step: nextStep(cache, now) }
   }, [cache])
+
+  // Mục kế hoạch đã làm ở mảng khác hôm nay: tự đánh dấu xong (như desktop)
+  useEffect(() => {
+    if (!data) return
+    const rows = autoCompleteRows(useApp.getState().cache, new Date(), data.due)
+    if (rows.length) commit(rows)
+  }, [data, commit])
 
   if (!data)
     return (
@@ -39,7 +49,7 @@ export function Today() {
         <Spinner />
       </div>
     )
-  const { ov, due } = data
+  const { ov, due, step } = data
   const name = ov.profile?.display_name ? `, ${ov.profile.display_name}` : ''
   const empty = !cache?.lastPullAt && syncing
 
@@ -92,6 +102,22 @@ export function Today() {
         <ProgressBar className="mt-2" value={ov.todayMinutes / Math.max(1, ov.dailyGoal)} />
       </Card>
 
+      <button
+        type="button"
+        onClick={() => navigate(step.route)}
+        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-accent/30 bg-accent/5 p-4 text-left shadow-card active:bg-accent/10"
+      >
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+          {step.kind === 'done' ? <Trophy className="size-5" /> : <Compass className="size-5" />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[0.8125rem] text-muted">Bước tiếp theo</span>
+          <span className="block truncate font-semibold">{step.title}</span>
+          <span className="block text-xs text-faint">{step.body}</span>
+        </span>
+        <ArrowRight className="size-5 shrink-0 text-accent" />
+      </button>
+
       <Card className="mt-3 flex items-center gap-3">
         <div className="flex size-11 items-center justify-center rounded-xl bg-accent/15 text-accent">
           <Layers className="size-5" />
@@ -105,7 +131,19 @@ export function Today() {
         </Button>
       </Card>
 
-      <SectionTitle>{t('today.lessons')}</SectionTitle>
+      <SectionTitle
+        action={
+          <button
+            type="button"
+            onClick={() => navigate('/journey')}
+            className="-my-2 inline-flex min-h-11 items-center px-1 text-[0.8125rem] font-semibold text-accent"
+          >
+            Lộ trình
+          </button>
+        }
+      >
+        {t('today.lessons')}
+      </SectionTitle>
       {ov.lessons.length === 0 ? (
         <Card>
           <p className="text-sm text-muted">{t('today.noLessons')}</p>

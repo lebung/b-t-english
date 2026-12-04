@@ -1,8 +1,11 @@
 // Hồ sơ học riêng của từng tài khoản (ngôn ngữ đề ISTQB, ngày thi, mục tiêu mỗi ngày),
 // lưu thành một dòng đồng bộ nên mọi điện thoại đăng nhập cùng tài khoản thấy như nhau.
 // Bản máy tính bỏ qua bảng này (không có trong danh sách bảng đồng bộ của desktop).
-import { isQuestionLang, type QuestionLang } from '@modules/istqb/shared/lang'
+// Chỉ import kiểu: shared/lang kéo theo bản dịch ngân hàng câu ISTQB (nặng) vào gói khởi động
+import type { QuestionLang } from '@modules/istqb/shared/lang'
 import type { PushRow, SyncCache } from './sync'
+
+const isQuestionLang = (v: unknown): v is QuestionLang => v === 'vi' || v === 'en' || v === 'bi'
 
 export const PREFS_TABLE = 'account_prefs'
 export const PREFS_KEY = 'singleton'
