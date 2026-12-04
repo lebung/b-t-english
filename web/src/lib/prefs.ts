@@ -7,6 +7,12 @@ import type { PushRow, SyncCache } from './sync'
 export const PREFS_TABLE = 'account_prefs'
 export const PREFS_KEY = 'singleton'
 export const DAILY_CHOICES = [5, 10, 20, 40] as const
+export const FONT_SCALES = [
+  { value: 0.9, label: 'Nhỏ' },
+  { value: 1, label: 'Vừa' },
+  { value: 1.15, label: 'Lớn' },
+  { value: 1.3, label: 'Rất lớn' },
+] as const
 
 export interface AccountPrefs {
   istqbLang: QuestionLang
@@ -17,6 +23,10 @@ export interface AccountPrefs {
   dailyQuestions: number
   /** Đã qua bước thiết lập ban đầu của từng chế độ */
   setup: { istqb: boolean; code: boolean }
+  /** Giờ nhắc học mỗi ngày (HH:MM), null = tắt */
+  reminderTime: string | null
+  /** Cỡ chữ toàn app */
+  fontScale: number
   updatedAt: string | null
 }
 
@@ -27,6 +37,8 @@ export const DEFAULT_PREFS: AccountPrefs = {
   certExamDate: null,
   dailyQuestions: 10,
   setup: { istqb: false, code: false },
+  reminderTime: null,
+  fontScale: 1,
   updatedAt: null,
 }
 
@@ -50,6 +62,9 @@ export function parsePrefs(raw: unknown): AccountPrefs {
     certExamDate: isDate(p.certExamDate) ? p.certExamDate : null,
     dailyQuestions: Number.isInteger(daily) && daily >= 1 && daily <= 200 ? daily : DEFAULT_PREFS.dailyQuestions,
     setup: { istqb: setup.istqb === true, code: setup.code === true },
+    reminderTime:
+      typeof p.reminderTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(p.reminderTime) ? p.reminderTime : null,
+    fontScale: FONT_SCALES.some((f) => f.value === p.fontScale) ? Number(p.fontScale) : 1,
     updatedAt: typeof p.updatedAt === 'string' ? p.updatedAt : null,
   }
 }

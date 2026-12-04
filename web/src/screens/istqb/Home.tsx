@@ -141,7 +141,7 @@ export default function IstqbHome() {
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[11px] text-faint">
+        <p className="mt-3 text-[0.6875rem] text-faint">
           Ước lượng từ các đề chuẩn gần nhất, không phải lời hứa đỗ. Câu luyện của B&T không phải câu chính thức của
           ISTQB.
         </p>
@@ -210,7 +210,7 @@ export default function IstqbHome() {
             sub={c.answered ? `${c.correct}/${c.answered}` : undefined}
           />
         ))}
-        <p className="pb-1 pt-1 text-[11px] text-faint">
+        <p className="pb-1 pt-1 text-[0.6875rem] text-faint">
           Vạch dọc là ngưỡng đạt 65%. Mọi bài đã nộp, câu bỏ trống tính sai.
         </p>
       </Card>

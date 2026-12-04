@@ -1,4 +1,5 @@
 // Trung tâm học ISTQB: tiến độ, điểm gần nhất, mức sẵn sàng, chương cần ưu tiên, các kiểu luyện và hoạt động gần đây
+import { TodayStrip } from '../components/TodayStrip'
 import {
   BookCheck,
   CalendarClock,
@@ -140,6 +141,8 @@ export default function IstqbHomePage() {
           </Fact>
         </div>
       </header>
+
+      <TodayStrip />
 
       {data.inProgress && (
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-accent/50 bg-accent/10 p-4">

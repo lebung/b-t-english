@@ -54,9 +54,9 @@ export default function IstqbLesson() {
       ) : (
         <>
           <Card className="border-accent/30 bg-accent/5">
-            <p className="text-[15px] leading-relaxed">{lesson.summaryVi}</p>
+            <p className="text-[0.9375rem] leading-relaxed">{lesson.summaryVi}</p>
           </Card>
-          <Markdown text={lesson.bodyVi} className="space-y-3 text-[15px]" />
+          <Markdown text={lesson.bodyVi} className="space-y-3 text-[0.9375rem]" />
           {lesson.trapsVi.length > 0 && (
             <>
               <SectionTitle>
@@ -95,7 +95,7 @@ export default function IstqbLesson() {
               </div>
             </>
           )}
-          <p className="text-[11px] text-faint">
+          <p className="text-[0.6875rem] text-faint">
             Syllabus mục {lesson.syllabusRef}. {LESSON_ORIGIN[lesson.origin]}.
           </p>
         </>

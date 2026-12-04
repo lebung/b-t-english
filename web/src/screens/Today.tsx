@@ -50,7 +50,7 @@ export function Today() {
           <Notice tone="warning">{t(errorKey(error))}</Notice>
         </div>
       )}
-      <p className="mb-3 px-1 text-[15px] text-muted">{t('today.hello', { name })}</p>
+      <p className="mb-3 px-1 text-[0.9375rem] text-muted">{t('today.hello', { name })}</p>
       {empty && (
         <div className="mb-3 flex justify-center">
           <Spinner />
@@ -59,7 +59,7 @@ export function Today() {
 
       <div className="grid grid-cols-2 gap-3">
         <Card>
-          <div className="flex items-center gap-2 text-[13px] text-muted">
+          <div className="flex items-center gap-2 text-[0.8125rem] text-muted">
             <Flame className={cx('size-4', ov.streak.activeToday ? 'text-warning' : 'text-faint')} />
             {t('today.streak')}
           </div>
@@ -67,13 +67,13 @@ export function Today() {
           <div className="mt-1 text-xs text-faint">{ov.streak.activeToday ? t('today.done') : t('today.pending')}</div>
         </Card>
         <Card>
-          <div className="flex items-center gap-2 text-[13px] text-muted">
+          <div className="flex items-center gap-2 text-[0.8125rem] text-muted">
             <Trophy className="size-4 text-accent" />
             {t('today.level', { n: ov.level })}
           </div>
           <div className="mt-1 truncate text-lg font-semibold">{ov.levelTitle}</div>
           <ProgressBar className="mt-2" value={ov.xpIntoLevel / ov.xpForNextLevel} />
-          <div className="mt-1 font-mono text-[11px] text-faint">
+          <div className="mt-1 font-mono text-[0.6875rem] text-faint">
             {t('today.xpToNext', { a: ov.xpIntoLevel, b: ov.xpForNextLevel })}
           </div>
         </Card>
@@ -81,7 +81,7 @@ export function Today() {
 
       <Card className="mt-3">
         <div className="flex items-baseline justify-between">
-          <span className="text-[13px] text-muted">{t('today.minutes')}</span>
+          <span className="text-[0.8125rem] text-muted">{t('today.minutes')}</span>
           <span className="text-xs text-faint">{t('today.goal', { n: ov.dailyGoal })}</span>
         </div>
         <div className="mt-1 flex items-baseline gap-2">
@@ -97,7 +97,7 @@ export function Today() {
           <Layers className="size-5" />
         </div>
         <div className="flex-1">
-          <div className="text-[13px] text-muted">{t('today.due')}</div>
+          <div className="text-[0.8125rem] text-muted">{t('today.due')}</div>
           <div className="font-mono text-2xl font-semibold">{due}</div>
         </div>
         <Button variant={due > 0 ? 'primary' : 'secondary'} onClick={() => navigate('/review')} disabled={due === 0}>
@@ -122,7 +122,9 @@ export function Today() {
                 <Circle className="mt-0.5 size-5 shrink-0 text-faint" aria-label={t('lesson.todo')} />
               )}
               <div className="min-w-0 flex-1">
-                <div className={cx('text-[15px]', l.status !== 'todo' && 'text-muted line-through decoration-faint')}>
+                <div
+                  className={cx('text-[0.9375rem]', l.status !== 'todo' && 'text-muted line-through decoration-faint')}
+                >
                   {l.title}
                 </div>
                 {l.description && <div className="mt-0.5 line-clamp-2 text-xs text-faint">{l.description}</div>}

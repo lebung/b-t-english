@@ -48,7 +48,7 @@ export default function CodeLesson() {
         <h2 className="mt-2 font-display text-2xl font-semibold leading-tight">{content.lesson.title}</h2>
         <p className="text-sm italic text-muted">{content.lesson.titleEn}</p>
       </div>
-      <Markdown text={content.lesson.md} className="space-y-3 text-[15px]" />
+      <Markdown text={content.lesson.md} className="space-y-3 text-[0.9375rem]" />
       <Card className="space-y-2">
         {!read && (
           <Button variant="success" className="w-full" icon={<CheckCircle2 className="size-4" />} onClick={markRead}>

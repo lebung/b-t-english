@@ -180,7 +180,7 @@ export function Review() {
                 )}
               >
                 <span className="text-sm font-semibold">{t(key)}</span>
-                <span className="font-mono text-[11px] text-faint">{labels?.[r]}</span>
+                <span className="font-mono text-[0.6875rem] text-faint">{labels?.[r]}</span>
               </button>
             ))}
           </div>

@@ -1,4 +1,5 @@
 // Kết quả bài đã nộp: vòng điểm, đúng/sai/bỏ trống, chương, cấp K, hành vi, kiến thức cần cải thiện và xem lại từng câu
+import { compareWithPrevious } from '../../shared/compare'
 import {
   AlarmClock,
   BookOpen,
@@ -256,6 +257,7 @@ export default function IstqbResultPage() {
   const [err, setErr] = useState<string | null>(null)
   const [batch, setBatch] = useState<{ done: number; total: number } | null>(null)
   const [refreshKey, setRefreshKey] = useState(0)
+  const hist = useApi('istqb:history', {}, [id])
 
   if (error && error.code === 'exam_running')
     return (
@@ -348,6 +350,22 @@ export default function IstqbResultPage() {
               <span className="text-xs text-muted">Nộp lúc {dateVi(s.submittedAt)}</span>
             </div>
             <h1 className="font-display text-2xl font-semibold">{data.title}</h1>
+            {(() => {
+              const cmp = hist.data
+                ? compareWithPrevious({ ...s, id, mode: data.mode, submittedAt: s.submittedAt }, hist.data)
+                : null
+              return cmp ? (
+                <p
+                  className={cx(
+                    'text-sm font-medium',
+                    cmp.tone === 'up' ? 'text-success' : cmp.tone === 'down' ? 'text-warning' : 'text-muted',
+                  )}
+                  data-testid="istqb-compare"
+                >
+                  {cmp.text}
+                </p>
+              ) : null
+            })()}
             <p className="text-sm text-muted">
               {s.passed
                 ? `Vượt ngưỡng đạt (${data.passScore}/${s.max}) ${-missing} câu.`

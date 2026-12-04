@@ -130,7 +130,7 @@ export default function CodeHome() {
               tone={a.accuracy === null ? 'accent' : a.accuracy >= CERT_EXAM.passPercent / 100 ? 'success' : 'warning'}
               className="mt-2"
             />
-            <div className="mt-1 text-[11px] text-faint">
+            <div className="mt-1 text-[0.6875rem] text-faint">
               {a.answered}/{a.questions} câu · {a.titleEn}
             </div>
           </Link>

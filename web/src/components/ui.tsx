@@ -14,7 +14,11 @@ const VARIANTS: Record<Variant, string> = {
   danger: 'bg-danger/15 text-danger border border-danger/30 active:bg-danger/25',
   success: 'bg-success/15 text-success border border-success/30 active:bg-success/25',
 }
-const SIZES = { sm: 'h-9 px-3 text-sm gap-1.5', md: 'h-11 px-4 text-[15px] gap-2', lg: 'h-12 px-5 text-base gap-2' }
+const SIZES = {
+  sm: 'h-9 px-3 text-sm gap-1.5',
+  md: 'h-11 px-4 text-[0.9375rem] gap-2',
+  lg: 'h-12 px-5 text-base gap-2',
+}
 
 // Nút theo biến thể và cỡ, có trạng thái loading
 export function Button({
@@ -58,7 +62,7 @@ export function Card({ className, children }: { className?: string; children: Re
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-2 mt-5 flex items-center justify-between px-1">
-      <h2 className="text-[13px] font-semibold text-muted">{children}</h2>
+      <h2 className="text-[0.8125rem] font-semibold text-muted">{children}</h2>
       {action}
     </div>
   )
@@ -68,7 +72,7 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
 export function Input({ label, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label?: string }) {
   return (
     <label className="block">
-      {label && <span className="mb-1.5 block text-[13px] text-muted">{label}</span>}
+      {label && <span className="mb-1.5 block text-[0.8125rem] text-muted">{label}</span>}
       <input
         className={cx(
           'h-11 w-full rounded-md border border-line border-b-line-strong bg-surface-2 px-3 text-base text-text outline-none placeholder:text-faint focus:border-b-accent focus:border-b-2',
@@ -185,7 +189,7 @@ export function BarChart({
   const colW = 10
   return (
     <div>
-      <div className="mb-1 flex justify-end text-[11px] text-faint">
+      <div className="mb-1 flex justify-end text-[0.6875rem] text-faint">
         <span className="font-mono">max {format(max)}</span>
       </div>
       <svg
@@ -222,7 +226,7 @@ export function BarChart({
         })}
       </svg>
       <div
-        className="mt-1 grid text-center text-[10px] text-faint"
+        className="mt-1 grid text-center text-[0.625rem] text-faint"
         style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
       >
         {data.map((d, i) => (
@@ -255,7 +259,7 @@ export function Chip({
   return (
     <span
       className={cx(
-        'inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-4',
+        'inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[0.6875rem] font-semibold leading-4',
         tones[tone],
         className,
       )}
@@ -269,9 +273,9 @@ export function Chip({
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
     <div className="min-w-0 rounded-xl bg-surface-2 px-3 py-2.5">
-      <div className="truncate text-[11px] text-muted">{label}</div>
+      <div className="truncate text-[0.6875rem] text-muted">{label}</div>
       <div className="mt-0.5 truncate font-display text-xl font-semibold">{value}</div>
-      {hint && <div className="truncate text-[11px] text-faint">{hint}</div>}
+      {hint && <div className="truncate text-[0.6875rem] text-faint">{hint}</div>}
     </div>
   )
 }

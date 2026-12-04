@@ -52,7 +52,7 @@ function TermBody({ t, onOpen }: { t: GlossaryEntry; onOpen: (slug: string) => v
           {t.seeAlso.length > 0 && `Xem thêm: ${t.seeAlso.map((s) => TERM_BY_SLUG.get(s)?.name ?? s).join(', ')}.`}
         </p>
       )}
-      <p className="text-[11px] text-faint">
+      <p className="text-[0.6875rem] text-faint">
         Chương {t.chapters.join(', ')} · ISTQB Glossary v{t.version}
       </p>
     </div>
@@ -123,7 +123,7 @@ function Lookup() {
                   aria-expanded={isOpen}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="text-[15px] font-semibold">
+                    <div className="text-[0.9375rem] font-semibold">
                       {t.name}
                       {t.abbreviation && (
                         <span className="ml-1.5 text-xs font-normal text-faint">({t.abbreviation})</span>
@@ -147,7 +147,7 @@ function Lookup() {
           })}
         </Card>
       )}
-      <p className="px-1 text-[11px] text-faint">
+      <p className="px-1 text-[0.6875rem] text-faint">
         Định nghĩa tiếng Anh giữ nguyên từ {GLOSSARY.source} (v{GLOSSARY.glossaryVersion}, {GLOSSARY.licence}). Phần
         tiếng Việt, ví dụ và cặp dễ nhầm do B&T biên soạn.
       </p>

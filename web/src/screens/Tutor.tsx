@@ -22,7 +22,7 @@ function Bubble({ m }: { m: ChatMessage }) {
     <div className={cx('flex', mine ? 'justify-end' : 'justify-start')}>
       <div
         className={cx(
-          'max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[15px] whitespace-pre-wrap',
+          'max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[0.9375rem] whitespace-pre-wrap',
           mine ? 'bg-accent text-accent-ink' : 'border border-line bg-surface',
         )}
       >

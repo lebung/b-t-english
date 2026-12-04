@@ -437,3 +437,35 @@ export const MODE_VI: Record<ExamMode, string> = {
   diagnostic: 'Chẩn đoán',
   sample: 'Đề mẫu chính thức',
 }
+
+// Người học báo một câu dịch chưa ổn: ghi một dòng đồng bộ để người duyệt nội dung xem lại
+// (lọc sync_rows theo tbl = 'istqb_translation_reports'). Bản máy tính bỏ qua bảng này.
+export const TRANSLATION_REPORTS = 'istqb_translation_reports'
+export const TRANSLATION_ISSUES = [
+  { value: 'meaning', label: 'Sai hoặc lệch nghĩa' },
+  { value: 'hint', label: 'Lộ hoặc gợi ý đáp án' },
+  { value: 'unclear', label: 'Khó hiểu, đọc gượng' },
+  { value: 'term', label: 'Dịch sai thuật ngữ' },
+] as const
+export type TranslationIssue = (typeof TRANSLATION_ISSUES)[number]['value']
+
+export function translationReportRow(
+  input: { qid: string; hash: string; issue: TranslationIssue; note: string },
+  now: Date,
+  uuid: () => string,
+): PushRow {
+  const at = now.toISOString()
+  return {
+    tbl: TRANSLATION_REPORTS,
+    row_key: `web:${uuid()}`,
+    data: {
+      qid: input.qid,
+      hash: input.hash,
+      issue: input.issue,
+      note: input.note.trim().slice(0, 500),
+      created_at: at,
+    },
+    deleted: false,
+    client_updated_at: at,
+  }
+}

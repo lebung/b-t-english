@@ -67,7 +67,7 @@ export default function IstqbLearn() {
           </details>
         )
       })}
-      <p className="px-1 text-[11px] text-faint">
+      <p className="px-1 text-[0.6875rem] text-faint">
         Giáo trình: {SYLLABUS.source.name} {SYLLABUS.source.version}. {SYLLABUS.source.copyright}
       </p>
     </div>

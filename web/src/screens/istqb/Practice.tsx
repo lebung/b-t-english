@@ -127,7 +127,7 @@ export default function IstqbPractice() {
 
       <Card className="py-1">
         <div className="py-3">
-          <div className="text-[15px] font-medium">Ngôn ngữ đề</div>
+          <div className="text-[0.9375rem] font-medium">Ngôn ngữ đề</div>
           <p className="mb-2 text-xs text-muted">
             {QUESTION_LANGS.find((l) => l.value === acct.istqbLang)?.hint}. Đổi được ngay trong lúc làm bài.
           </p>

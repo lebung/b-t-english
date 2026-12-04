@@ -77,9 +77,9 @@ export function Stats() {
             className={`rounded-2xl border bg-surface p-3 text-left shadow-card ${metric === m.key ? 'border-accent' : 'border-line'}`}
             aria-pressed={metric === m.key}
           >
-            <div className="text-[13px] text-muted">{m.label}</div>
+            <div className="text-[0.8125rem] text-muted">{m.label}</div>
             <div className="mt-0.5 font-mono text-2xl font-semibold">{data.current[m.key]}</div>
-            <div className="font-mono text-[11px] text-faint">Σ {data.total[m.key]}</div>
+            <div className="font-mono text-[0.6875rem] text-faint">Σ {data.total[m.key]}</div>
           </button>
         ))}
       </div>

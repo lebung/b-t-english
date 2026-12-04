@@ -276,7 +276,7 @@ export default function IstqbExam() {
             <Explanation it={it} />
           </Card>
         )}
-        <p className="text-[11px] text-faint">{it.originLabel}</p>
+        <p className="text-[0.6875rem] text-faint">{it.originLabel}</p>
       </div>
 
       <div className="sticky bottom-0 -mx-4 mt-4 grid grid-cols-[auto_1fr_auto] items-center gap-2 border-t border-line bg-layer px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">

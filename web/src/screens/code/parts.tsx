@@ -44,7 +44,7 @@ export function CertQuestionView({
         <Chip>{DIFF_VI[q.difficulty]}</Chip>
         {multi && <Chip tone="warning">Chọn {q.answers.length}</Chip>}
       </div>
-      <p className="whitespace-pre-wrap text-[16px] leading-relaxed">{q.question}</p>
+      <p className="whitespace-pre-wrap text-base leading-relaxed">{q.question}</p>
       {q.code && <CodeBlock code={q.code} />}
       <div className="space-y-2">
         {q.options.map((o, i) => {
@@ -59,7 +59,7 @@ export function CertQuestionView({
               onClick={() => onToggle?.(i)}
               aria-pressed={picked}
               className={cx(
-                'flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left text-[15px] leading-snug',
+                'flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left text-[0.9375rem] leading-snug',
                 state === 'correct'
                   ? 'border-success/60 bg-success/10'
                   : state === 'wrong'
@@ -80,7 +80,7 @@ export function CertQuestionView({
               >
                 {letter(i)}
               </span>
-              <span className="min-w-0 flex-1 whitespace-pre-wrap break-words font-code text-[14px]">{o.text}</span>
+              <span className="min-w-0 flex-1 whitespace-pre-wrap break-words font-code text-sm">{o.text}</span>
               {state === 'correct' && <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />}
               {state === 'wrong' && <XCircle className="mt-0.5 size-5 shrink-0 text-danger" />}
             </button>

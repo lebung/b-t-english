@@ -13,10 +13,10 @@ Phạm vi: bản web PWA trong `web/` (cũng là app iOS bọc bằng Capacitor 
 | 4   | Thuật ngữ khó hiểu: mức sẵn sàng, độ tin cậy, LO, K-level, mức nắm vững | `istqb/Home.tsx`                         | Người mới nhìn biểu đồ không hiểu, mất niềm tin vào con số                | Nút “?” mở bảng giải thích ngắn                                                                               | Nhỏ      | **Đã làm** |
 | 5   | Không có động lực quay lại mỗi ngày ở ISTQB/Java                        | Home các chế độ                          | Không thấy tiến bộ trong ngày, không có chuỗi ngày                        | Tiến độ hôm nay so với mục tiêu, chuỗi ngày học (lửa), nhắc giữ chuỗi, gợi ý nhịp theo số ngày còn lại        | Vừa      | **Đã làm** |
 | 6   | Lựa chọn luyện (thêm giờ) chỉ nhớ theo máy                              | `istqb/parts.tsx`                        | Đổi điện thoại/đăng nhập máy khác phải chọn lại                           | Chuyển sang hồ sơ tài khoản `account_prefs` (đồng bộ)                                                         | Nhỏ      | **Đã làm** |
-| 7   | Không có thông báo nhắc học                                             | app iOS                                  | Người học quên, chuỗi đứt                                                 | Local notification qua Capacitor theo giờ người học chọn                                                      | Vừa      | Để sau     |
-| 8   | Chưa có cỡ chữ riêng trong app                                          | toàn app                                 | Người lớn tuổi đọc đề dài mỏi mắt                                         | Thang chữ 90–130% lưu theo tài khoản                                                                          | Nhỏ      | Để sau     |
-| 9   | Kết quả bài thi chưa so với lần trước                                   | `istqb/Result.tsx`                       | Thiếu cảm giác tiến bộ                                                    | Dòng “+x% so với đề chuẩn trước”                                                                              | Nhỏ      | Để sau     |
-| 10  | Bản dịch chưa có người duyệt chuyên môn                                 | `bank-vi.json`                           | Có thể có câu dịch gượng                                                  | Nút “Báo dịch chưa ổn” trong đề, ghi `istqb_question_events`                                                  | Vừa      | Để sau     |
+| 7   | Không có thông báo nhắc học                                             | app iOS                                  | Người học quên, chuỗi đứt                                                 | Thông báo cục bộ trên iPhone theo giờ chọn trong Cài đặt; trình duyệt hiện dải nhắc khi quá giờ mà chưa học   | Vừa      | **Đã làm** |
+| 8   | Chưa có cỡ chữ riêng trong app                                          | toàn app                                 | Người lớn tuổi đọc đề dài mỏi mắt                                         | Cỡ chữ Nhỏ / Vừa / Lớn / Rất lớn theo tài khoản; chữ trong đề đổi từ px sang rem để co giãn                   | Nhỏ      | **Đã làm** |
+| 9   | Kết quả bài thi chưa so với lần trước                                   | `istqb/Result.tsx`                       | Thiếu cảm giác tiến bộ                                                    | Dòng tăng/giảm so với bài cùng loại trước, trên điện thoại và máy tính                                        | Nhỏ      | **Đã làm** |
+| 10  | Bản dịch chưa có người duyệt chuyên môn                                 | `bank-vi.json`                           | Có thể có câu dịch gượng                                                  | Nút “Báo dịch chưa ổn” (4 loại lỗi + ghi chú), ghi bảng đồng bộ `istqb_translation_reports`                   | Vừa      | **Đã làm** |
 
 Những điểm đã ổn (giữ nguyên): tab Tiếng Anh, chế độ làm bài toàn màn hình, vuốt chuyển câu, thanh dưới tránh vùng an toàn, ô nhập 16px chống zoom.
 
@@ -72,3 +72,9 @@ Những điểm đã ổn (giữ nguyên): tab Tiếng Anh, chế độ làm bà
 7. Java: thẻ thiết lập riêng, đếm câu luyện/thi thử.
 8. Đăng xuất và đăng nhập tài khoản khác: hồ sơ, bài dở không lẫn.
 9. Máy tính: màn thi ISTQB có thanh Việt / Song ngữ / Anh, xem lại kết quả cũng vậy; trang ngân hàng câu vẫn hiện bản gốc.
+
+## 5. Máy tính
+
+- Trang chủ ISTQB có dải Hôm nay: số câu đã làm hôm nay so với mục tiêu, ngày thi và đếm ngược, chọn ngôn ngữ đề (lưu trên máy).
+- Màn làm bài và kết quả: chọn Việt / Song ngữ / Anh, xem bản gốc; kết quả có dòng so với bài cùng loại trước.
+- Test: `tests/unit/web-extras.test.ts` (so điểm, nhắc học, cỡ chữ, báo lỗi dịch, đếm ngày).

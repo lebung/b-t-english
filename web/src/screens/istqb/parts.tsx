@@ -1,15 +1,23 @@
 // Phần dùng chung của các màn ISTQB: dữ liệu từ cache, bài đang làm, nhãn mức nắm vững, xem lại câu hỏi
-import { CheckCircle2, CircleDashed, Flag, Languages, XCircle } from 'lucide-react'
+import { CheckCircle2, CircleDashed, Flag, Languages, MessageSquareWarning, XCircle } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CHAPTER_TITLE, LESSONS, SYLLABUS } from '@modules/istqb/main/content'
 import { isCorrect, isSkipped, masteryByLo, MASTERY_BANDS, type MasteryBand } from '@modules/istqb/shared/analysis'
 import { MISCONCEPTION_VI } from '@modules/istqb/shared/report'
-import { localize, type QuestionLang } from '@modules/istqb/shared/lang'
+import { localize, sourceHash, type QuestionLang } from '@modules/istqb/shared/lang'
 import type { AttemptItem, QuestionOption } from '@modules/istqb/shared/types'
 import { Markdown } from '../../components/Markdown'
-import { Chip, cx } from '../../components/ui'
-import { attemptsFromCache, questionsFromCache, submittedOf, type LocalAttempt } from '../../lib/istqb'
+import { Button, Chip, Input, Sheet, cx } from '../../components/ui'
+import {
+  attemptsFromCache,
+  questionsFromCache,
+  submittedOf,
+  TRANSLATION_ISSUES,
+  translationReportRow,
+  type LocalAttempt,
+  type TranslationIssue,
+} from '../../lib/istqb'
 import { kv, useApp } from '../../store'
 
 export { CHAPTER_TITLE, LESSONS, SYLLABUS }
@@ -133,7 +141,7 @@ export function OptionButton({
       disabled={disabled}
       aria-pressed={selected}
       className={cx(
-        'flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left text-[15px] leading-snug transition-colors',
+        'flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left text-[0.9375rem] leading-snug transition-colors',
         state === 'correct'
           ? 'border-success/60 bg-success/10'
           : state === 'wrong'
@@ -194,7 +202,7 @@ export function Explanation({ it }: { it: AttemptItem }) {
               <li key={o.key} className="flex gap-2">
                 <span
                   className={cx(
-                    'mt-px inline-flex size-5 shrink-0 items-center justify-center rounded text-[11px] font-semibold uppercase',
+                    'mt-px inline-flex size-5 shrink-0 items-center justify-center rounded text-[0.6875rem] font-semibold uppercase',
                     it.correct.includes(o.key) ? 'bg-success/20 text-success' : 'bg-surface-3 text-muted',
                   )}
                 >
@@ -252,18 +260,21 @@ export function LocalizedQuestion({
         </p>
       )}
       <div data-testid="istqb-stem" lang={loc.translated ? 'vi' : 'en'}>
-        <Markdown text={loc.stem} className={textClass ?? 'space-y-3 text-[16px] leading-relaxed'} />
+        <Markdown text={loc.stem} className={textClass ?? 'space-y-3 text-base leading-relaxed'} />
       </div>
       {canToggle && (
-        <button
-          type="button"
-          onClick={() => setOriginal((v) => !v)}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-1 text-xs font-semibold text-accent active:bg-surface-2"
-          data-testid="istqb-toggle-original"
-        >
-          <Languages className="size-4" />
-          {original ? 'Xem bản tiếng Việt' : 'Xem bản gốc tiếng Anh'}
-        </button>
+        <div className="flex flex-wrap items-center justify-between gap-x-2">
+          <button
+            type="button"
+            onClick={() => setOriginal((v) => !v)}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-1 text-xs font-semibold text-accent active:bg-surface-2"
+            data-testid="istqb-toggle-original"
+          >
+            <Languages className="size-4" />
+            {original ? 'Xem bản tiếng Việt' : 'Xem bản gốc tiếng Anh'}
+          </button>
+          <ReportTranslation qid={it.qid} hash={sourceHash(it.stem, it.options)} />
+        </div>
       )}
       {lang === 'bi' && loc.translated && !original && (
         <details className="rounded-lg border border-line px-3 py-2 text-sm text-muted">
@@ -281,6 +292,67 @@ export function LocalizedQuestion({
         </details>
       )}
       {renderOptions(loc.options)}
+    </>
+  )
+}
+
+// Báo bản dịch chưa ổn: chọn lỗi, ghi chú ngắn, gửi qua đồng bộ
+function ReportTranslation({ qid, hash }: { qid: string; hash: string }) {
+  const commit = useApp((s) => s.commit)
+  const [open, setOpen] = useState(false)
+  const [issue, setIssue] = useState<TranslationIssue>('meaning')
+  const [note, setNote] = useState('')
+  const [sent, setSent] = useState(false)
+  if (sent) return <span className="text-xs text-success">Đã gửi báo lỗi dịch, cảm ơn bạn!</span>
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="inline-flex min-h-9 items-center gap-1 rounded-md px-1 text-xs text-faint active:bg-surface-2"
+        data-testid="istqb-report-translation"
+      >
+        <MessageSquareWarning className="size-4" /> Báo dịch chưa ổn
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Bản dịch câu này chưa ổn?">
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-2">
+            {TRANSLATION_ISSUES.map((x) => (
+              <button
+                key={x.value}
+                type="button"
+                onClick={() => setIssue(x.value)}
+                aria-pressed={issue === x.value}
+                className={cx(
+                  'min-h-11 rounded-lg border px-2 text-sm',
+                  issue === x.value ? 'border-accent bg-accent/10 font-semibold' : 'border-line',
+                )}
+              >
+                {x.label}
+              </button>
+            ))}
+          </div>
+          <Input
+            label="Ghi chú (không bắt buộc)"
+            value={note}
+            maxLength={500}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="Ví dụ: nên dịch là…"
+          />
+          <Button
+            variant="primary"
+            className="w-full"
+            onClick={() => {
+              commit([translationReportRow({ qid, hash, issue, note }, new Date(), () => crypto.randomUUID())])
+              setSent(true)
+              setOpen(false)
+            }}
+          >
+            Gửi
+          </Button>
+          <p className="text-xs text-faint">Báo lỗi chỉ gửi mã câu và nội dung bạn ghi, không kèm đáp án bạn chọn.</p>
+        </div>
+      </Sheet>
     </>
   )
 }
@@ -326,7 +398,7 @@ export function ReviewCard({
             <LocalizedQuestion
               it={it}
               lang={lang}
-              textClass="space-y-3 text-[15px] leading-relaxed"
+              textClass="space-y-3 text-[0.9375rem] leading-relaxed"
               renderOptions={(options) => (
                 <div className="space-y-2">
                   {options.map((o) => (
@@ -358,7 +430,7 @@ export function ReviewCard({
                 </Link>
               )}
             </div>
-            {it.originLabel && <p className="text-[11px] text-faint">{it.originLabel}</p>}
+            {it.originLabel && <p className="text-[0.6875rem] text-faint">{it.originLabel}</p>}
           </>
         )}
       </div>

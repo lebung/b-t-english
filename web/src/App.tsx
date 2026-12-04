@@ -27,7 +27,10 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'rea
 import { HashRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { cx, Sheet } from './components/ui'
 import { useT, type MsgKey } from './i18n'
+import { localDay, studyDays } from './lib/daily'
+import { reminderDue } from './lib/reminder'
 import type { PushRow } from './lib/sync'
+import { usePrefs } from './usePrefs'
 import { Login } from './screens/Login'
 import { Reports } from './screens/Reports'
 import { Review } from './screens/Review'
@@ -280,6 +283,15 @@ function Shell({ children }: { children: ReactNode }) {
   const setMode = useApp((s) => s.setMode)
   const [picker, setPicker] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
+  const [prefs] = usePrefs()
+  const cache = useApp((s) => s.cache)
+  const [hideNudge, setHideNudge] = useState(false)
+  const nudge = !hideNudge && reminderDue(prefs.reminderTime, studyDays(cache).has(localDay(new Date())), new Date())
+
+  // Cỡ chữ theo tài khoản: mọi kích thước rem trong app co giãn theo
+  useEffect(() => {
+    document.documentElement.style.fontSize = prefs.fontScale === 1 ? '' : `${prefs.fontScale * 100}%`
+  }, [prefs.fontScale])
 
   // Mở app ở trang chủ của chế độ đã chọn; đi tới trang của chế độ khác thì đổi chế độ
   const first = useRef(true)
@@ -332,7 +344,7 @@ function Shell({ children }: { children: ReactNode }) {
               {t(`mode.${mode}`)}
               <ChevronDown className="size-3.5" />
             </span>
-            <h1 className="w-full truncate text-[17px] font-semibold leading-6">{t(title)}</h1>
+            <h1 className="w-full truncate text-[1.0625rem] font-semibold leading-6">{t(title)}</h1>
           </button>
           <SyncBadge />
           <Link
@@ -358,6 +370,20 @@ function Shell({ children }: { children: ReactNode }) {
             </div>
           }
         >
+          {nudge && !detail?.focus && (
+            <div className="mb-3 flex items-center gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-sm">
+              <span className="flex-1">
+                Đã tới giờ học ({prefs.reminderTime}) mà hôm nay bạn chưa học. Vài câu thôi!
+              </span>
+              <button
+                type="button"
+                className="min-h-9 px-2 text-xs font-semibold text-muted"
+                onClick={() => setHideNudge(true)}
+              >
+                Để sau
+              </button>
+            </div>
+          )}
           {children}
         </Suspense>
       </main>

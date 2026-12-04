@@ -6,6 +6,7 @@ import { behaviourOf, breakdown, isCorrect, isSkipped } from '@modules/istqb/sha
 import { Button, Card, Chip, Empty, SectionTitle, Segmented, Stat, cx } from '../../components/ui'
 import { clock, MODE_VI } from '../../lib/istqb'
 import { useApp } from '../../store'
+import { compareWithPrevious } from '@modules/istqb/shared/compare'
 import { usePrefs } from '../../usePrefs'
 import { CHAPTER_TITLE, fmtDate, GroupBar, ReviewCard, useIstqb } from './parts'
 
@@ -17,6 +18,12 @@ export default function IstqbResult() {
   const lang = useApp((s) => s.lang)
   const { attempts } = useIstqb()
   const a = attempts.find((x) => x.id === id)
+  const cmp = a
+    ? compareWithPrevious(
+        a,
+        attempts.filter((x) => x.status === 'submitted'),
+      )
+    : null
   const [filter, setFilter] = useState<Filter>('all')
   const data = useMemo(() => (a ? { ...breakdown([a]), behaviour: behaviourOf(a) } : null), [a])
 
@@ -68,6 +75,21 @@ export default function IstqbResult() {
             </div>
           </div>
         </div>
+        {cmp && (
+          <p
+            className={cx(
+              'mt-2 flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium',
+              cmp.tone === 'up'
+                ? 'bg-success/10 text-success'
+                : cmp.tone === 'down'
+                  ? 'bg-warning/10 text-warning'
+                  : 'bg-surface-2 text-muted',
+            )}
+            data-testid="istqb-compare"
+          >
+            {cmp.text}
+          </p>
+        )}
         <p className="mt-2 text-sm text-muted">{a.config.title}</p>
         <div className="mt-1 flex flex-wrap gap-1.5">
           <Chip tone="accent">{MODE_VI[a.mode]}</Chip>

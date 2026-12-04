@@ -54,7 +54,7 @@ export default function CodeHistory() {
             />
           </div>
         ))}
-        <p className="text-[11px] text-faint">
+        <p className="text-[0.6875rem] text-faint">
           Tỷ lệ đúng tính theo lần trả lời gần nhất của mỗi câu; vạch dọc là mức đạt 68%.
         </p>
       </Card>
