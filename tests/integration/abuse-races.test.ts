@@ -158,7 +158,9 @@ describe('concurrent double clicks (Promise.all)', () => {
     const pushesBefore = server.pushes.length
     const res = await burst(app, 5, 'sync:now', undefined)
     expect(res.every((r) => r.ok)).toBe(true)
-    expect(server.pushes.length - pushesBefore).toBe(1)
+    // Không tính dòng cấu hình tài khoản (đẩy riêng ở cuối lượt)
+    const dataPushes = server.pushes.slice(pushesBefore).filter((p) => p.rows.some((r) => r.tbl !== 'account_config'))
+    expect(dataPushes).toHaveLength(1)
     await burst(app, 3, 'cloud:createBackup', undefined)
     expect([...server.objects.keys()].filter((k) => k.startsWith('backups/'))).toHaveLength(1)
   })

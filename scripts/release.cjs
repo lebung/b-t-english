@@ -42,6 +42,25 @@ const notes = changelog
   .trim()
 fs.writeFileSync(path.join(root, 'build', 'release-notes.md'), `${notes}\n`)
 
+// Máy chủ Supabase gắn sẵn: từ LQ_CLOUD_URL/LQ_CLOUD_ANON_KEY hoặc file LQ_CLOUD_CONFIG; người cài chỉ cần đăng nhập
+{
+  let cloud = null
+  if (process.env.LQ_CLOUD_URL && process.env.LQ_CLOUD_ANON_KEY)
+    cloud = { url: process.env.LQ_CLOUD_URL, anonKey: process.env.LQ_CLOUD_ANON_KEY }
+  else if (process.env.LQ_CLOUD_CONFIG && fs.existsSync(process.env.LQ_CLOUD_CONFIG))
+    cloud = JSON.parse(fs.readFileSync(process.env.LQ_CLOUD_CONFIG, 'utf8'))
+  const dir = path.join(root, 'build', 'cloud')
+  fs.mkdirSync(dir, { recursive: true })
+  const file = path.join(dir, 'cloud-config.json')
+  if (cloud?.url && cloud?.anonKey) {
+    fs.writeFileSync(file, JSON.stringify({ url: cloud.url, anonKey: cloud.anonKey }))
+    console.log('> Gắn sẵn máy chủ Supabase vào bản cài')
+  } else {
+    fs.rmSync(file, { force: true })
+    console.warn('! Không có LQ_CLOUD_URL/LQ_CLOUD_ANON_KEY: người dùng sẽ phải tự nhập máy chủ Supabase.\n')
+  }
+}
+
 const dirty = spawnSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }).stdout.trim()
 if (dirty) console.warn('! Có thay đổi chưa commit – bản phát hành sẽ gồm cả các thay đổi này.\n')
 

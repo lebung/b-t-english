@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { Kernel } from '../../src/main/kernel'
 import { ISTQB_HIDDEN_TEXT, SYNC_TABLE_MAP, SYNC_TABLES, NEVER_SYNCED } from '../../src/main/kernel/cloud/syncTables'
 import { PUSH_BATCH, PUSH_MAX_CHARS } from '../../src/main/kernel/cloud/sync'
+import { CONFIG_KEY, CONFIG_TABLE } from '../../src/main/kernel/cloud/configSync'
 import { GlossaryService } from '../../src/modules/istqb/main/glossary'
 import { IstqbService } from '../../src/modules/istqb/main/service'
 import { V5_SYNC_TABLES_FROZEN } from '../../src/main/db/migrations/v5_sync_outbox'
@@ -635,14 +636,52 @@ describe('sync – two devices', () => {
     A.k.settings.setFlag('somethingNew', 'x')
     await A.call('ai:updateConfig', { tutorStyle: 'friendly' })
     await A.sync()
-    const dump = JSON.stringify([...server.rows.values()]) + JSON.stringify(server.pushes)
+    // Khoá và cài đặt chỉ nằm trong dòng cấu hình của tài khoản; mọi dòng dữ liệu khác không chứa chúng
+    const all = [...server.rows.values()]
+    const data = all.filter((r) => r.tbl !== CONFIG_TABLE)
+    const dump =
+      JSON.stringify(data) + JSON.stringify(server.pushes.map((p) => p.rows.filter((r) => r.tbl !== CONFIG_TABLE)))
     expect(dump).not.toContain(GEMINI_KEY)
     expect(dump).not.toContain(BOT_TOKEN)
-    expect(dump).not.toContain('secret chat')
-    for (const s of server.sessions) expect(dump).not.toContain(s.refresh)
-    const tables = new Set([...server.rows.values()].map((r) => r.tbl))
+    expect(JSON.stringify(all)).not.toContain('secret chat')
+    for (const s of server.sessions) expect(JSON.stringify(all)).not.toContain(s.refresh)
+    const tables = new Set(data.map((r) => r.tbl))
     for (const t of tables) expect(SYNC_TABLE_MAP.has(t), t).toBe(true)
     for (const t of NEVER_SYNCED) expect(tables.has(t), t).toBe(false)
+    const cfg = all.filter((r) => r.tbl === CONFIG_TABLE)
+    expect(cfg.map((r) => r.row_key)).toEqual([CONFIG_KEY])
+  })
+
+  it('carries settings and AI keys to another PC on sign-in, then keeps them in step', async () => {
+    const server = new FakeCloud()
+    const A = await device(server)
+    await A.call('ai:setKey', { provider: 'gemini', key: GEMINI_KEY })
+    await A.call('ai:updateConfig', { tutorStyle: 'strict', geminiModel: 'gemini-3.5-flash-lite' })
+    A.k.keys.set('telegram', BOT_TOKEN)
+    await A.call('settings:update', { theme: 'light', dailyGoalXp: 120 })
+    await A.sync()
+
+    // Máy mới: chỉ đăng nhập là có lại khoá, model, giao diện
+    const B = await device(server)
+    expect(B.k.keys.get('gemini')).toBeNull()
+    await B.sync()
+    expect(B.k.keys.get('gemini')).toBe(GEMINI_KEY)
+    expect(B.k.keys.get('telegram')).toBe(BOT_TOKEN)
+    expect(B.k.settings.get()).toMatchObject({ theme: 'light', dailyGoalXp: 120 })
+    const ai = B.k.db.get<{ tutor_style: string; gemini_model: string }>('SELECT * FROM ai_settings WHERE id = 1')
+    expect(ai).toMatchObject({ tutor_style: 'strict', gemini_model: 'gemini-3.5-flash-lite' })
+    expect(B.k.cloud.status().signedIn).toBe(true)
+
+    // Đổi trên máy B thì máy A nhận ở lượt đồng bộ sau
+    await tick(10)
+    await B.call('settings:update', { theme: 'dark' })
+    await B.sync()
+    await A.sync()
+    expect(A.k.settings.get().theme).toBe('dark')
+    // Không đổi gì thì không đẩy lại
+    const before = server.pushes.length
+    await A.sync()
+    expect(server.pushes.filter((p, i) => i >= before && p.rows.some((r) => r.tbl === CONFIG_TABLE))).toHaveLength(0)
   })
 
   it('pushes in batches of at most 500 rows and pulls in pages', async () => {

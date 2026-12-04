@@ -15,6 +15,11 @@ files:
   - '!**/node_modules/zod/src/**'
   - '!**/node_modules/*/README.md'
 extraResources:
+  # Máy chủ Supabase gắn sẵn (scripts/release.cjs tạo, không commit)
+  - from: build/cloud
+    to: .
+    filter:
+      - cloud-config.json
   - from: node_modules/sql.js/dist/sql-wasm.wasm
     to: sql-wasm/sql-wasm.wasm
   - from: THIRD_PARTY_NOTICES.md

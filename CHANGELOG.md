@@ -2,6 +2,14 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.43.0] – 2026-12-04
+
+### Chỉ cần đăng nhập, không phải cài lại
+
+- **Máy chủ gắn sẵn:** bản cài đã có sẵn máy chủ đồng bộ, không phải nhập Project URL hay anon key nữa. Vào Cài đặt → Tài khoản, nhập e-mail và mã là xong.
+- **Cấu hình đi theo tài khoản:** API key Gemini/OpenAI, model và kiểu gia sư AI, token bot Telegram, giao diện (sáng/tối, màu, ngôn ngữ), mục tiêu XP, giọng đọc được lưu vào tài khoản. Đăng nhập máy khác là mọi thứ được thiết lập như máy cũ. Đổi ở máy nào thì các máy khác nhận ở lượt đồng bộ sau.
+- Khoá được lưu trong dòng cấu hình riêng của tài khoản, chỉ chính bạn đọc được (Row Level Security); không nằm trong dữ liệu học, không gửi cho ai khác.
+
 ## [1.42.1] – 2026-12-04
 
 ### AI ISTQB trả lời lại bình thường

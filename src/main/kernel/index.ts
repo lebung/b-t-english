@@ -6,6 +6,7 @@ import { runMigrations, runModuleMigrations, type Migration } from '../db/migrat
 import { AiGateway } from './ai/gateway'
 import { CloudBackupService } from './cloud/backup'
 import { CloudClient } from './cloud/client'
+import { ConfigSync } from './cloud/configSync'
 import { SyncEngine, type JoinOutcome } from './cloud/sync'
 import { ContentRegistry } from './content/registry'
 import { DataService } from './data/dataService'
@@ -145,6 +146,19 @@ export async function createKernel(opts: CreateKernelOptions): Promise<Kernel> {
     log,
     onPulled: (what, join) => onPulled(what, join),
     backupLocal: () => data.createBackup('before-join').name,
+    afterSync: () => config.sync(),
+  })
+  const config: ConfigSync = new ConfigSync({
+    db,
+    keys,
+    settings,
+    cloud,
+    getState: (k) => sync.getState(k),
+    setState: (k, v) => sync.setState(k, v),
+    deviceId: () => cloud.deviceId(),
+    now,
+    ensureAi: () => ai.getConfig(),
+    onApplied: () => onPulled('pull'),
   })
   const cloudBackups = new CloudBackupService({
     db,

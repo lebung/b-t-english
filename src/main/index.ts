@@ -323,7 +323,7 @@ async function bootstrap() {
     mockAi: isE2E,
     log: logger,
     moduleMigrations,
-    cloudDefaults: { url: process.env.LQ_CLOUD_URL, anonKey: process.env.LQ_CLOUD_ANON_KEY },
+    cloudDefaults: builtInCloud(),
   })
   const k = kernel
   k.push = (event, payload) => push(mainWindow?.webContents, event, payload)
@@ -446,3 +446,19 @@ app.on('before-quit', (event) => {
     logger?.error(`flush on quit failed: ${String(err)}`)
   }
 })
+
+// Máy chủ Supabase gắn sẵn: file cloud-config.json trong resources của bản cài (tạo lúc phát hành), hoặc biến môi trường
+function builtInCloud(): { url?: string; anonKey?: string } {
+  if (process.env.LQ_CLOUD_URL && process.env.LQ_CLOUD_ANON_KEY)
+    return { url: process.env.LQ_CLOUD_URL, anonKey: process.env.LQ_CLOUD_ANON_KEY }
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(process.resourcesPath, 'cloud-config.json'), 'utf8')) as {
+      url?: unknown
+      anonKey?: unknown
+    }
+    if (typeof raw.url === 'string' && typeof raw.anonKey === 'string') return { url: raw.url, anonKey: raw.anonKey }
+  } catch {
+    // Không có file: người dùng tự nhập máy chủ như trước
+  }
+  return {}
+}

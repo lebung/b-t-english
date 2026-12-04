@@ -129,6 +129,8 @@ const Bytes = z.instanceof(Uint8Array).refine((b) => b.byteLength <= 25 * 1024 *
 // Trạng thái tài khoản online
 export interface CloudStatusView {
   configured: boolean
+  /** Máy chủ gắn sẵn trong bản cài: không cần nhập URL/khoá. */
+  builtIn?: boolean
   url: string | null
   signedIn: boolean
   email: string | null

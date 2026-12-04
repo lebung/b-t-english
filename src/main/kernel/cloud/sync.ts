@@ -78,6 +78,8 @@ export interface SyncEngineDeps {
   onPulled?: (what?: 'pull' | 'join', join?: JoinOutcome) => void
   /** Sao lưu CSDL máy này trước khi thay bằng dữ liệu tài khoản; trả tên file. */
   backupLocal?: () => string | null
+  /** Chạy cuối mỗi lượt đồng bộ (cấu hình theo tài khoản); lỗi chỉ ghi log. */
+  afterSync?: () => Promise<unknown>
 }
 
 /** Kết quả lần đầu gắn máy với tài khoản. */
@@ -917,6 +919,7 @@ export class SyncEngine {
         ;({ pulled, applied } = await this.pull())
         applied += caught
       }
+      await this.deps.afterSync?.().catch((err: unknown) => this.deps.log.warn(`config sync failed: ${String(err)}`))
       this.setState('last_sync_at', this.deps.now().toISOString())
       this.setState('last_pushed', pushed)
       this.setState('last_pulled', pulled)

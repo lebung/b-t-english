@@ -19,6 +19,7 @@ export interface CloudSession {
 
 export interface CloudStatus {
   configured: boolean
+  builtIn: boolean
   url: string | null
   signedIn: boolean
   email: string | null
@@ -148,6 +149,8 @@ export class CloudClient {
     const s = this.session()
     return {
       configured: !!cfg,
+      builtIn:
+        !!(this.deps.defaults?.url && this.deps.defaults?.anonKey) && !this.deps.settings.getFlag(CLOUD_FLAGS.url),
       url: cfg?.url ?? null,
       signedIn: !!s,
       email: s?.user.email ?? null,
