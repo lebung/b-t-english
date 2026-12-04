@@ -162,10 +162,11 @@ export const istqbTutorPrompt = jsonPrompt<TutorInput, TutorOutput>({
     ],
   }),
   check: (input, out) => {
+    // Mã LO / thuật ngữ ngoài tài liệu: bỏ khỏi danh sách trích dẫn thay vì vứt cả câu trả lời
     const los = new Set(input.los.map((l) => l.id))
-    for (const r of out.refs) if (!los.has(r)) return `cites ${r}, which is not in the material`
     const terms = new Set(input.terms.map((t) => t.name.toLowerCase()))
-    for (const t of out.terms) if (!terms.has(t.toLowerCase())) return `uses term ${t}, which is not in the material`
+    out.refs = out.refs.filter((r) => los.has(r))
+    out.terms = out.terms.filter((t) => terms.has(t.toLowerCase()))
     if (FLATTERY.test(out.answerVi)) return 'praise or a promised result'
     if (input.reviewed && !input.reviewed.correct.every((c) => out.answerVi.toLowerCase().includes(c)))
       return 'the answer must name the key of the reviewed question'

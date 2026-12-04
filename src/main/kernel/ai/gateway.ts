@@ -1,4 +1,5 @@
 // Cổng AI: chọn nhà cung cấp, chèn ngữ cảnh, kiểm tra JSON bằng zod, ánh xạ lỗi
+import { z } from 'zod'
 import type { Cefr } from '@shared/content'
 import type {
   AiConfigView,
@@ -237,6 +238,7 @@ export class AiGateway {
       }
       // JSON không hợp lệ: tối đa 2 lượt, lượt sau gửi lại lỗi để AI tự sửa
       let messages = built.messages
+      const schema = jsonSchemaOf(spec.schema)
       for (let attempt = 0; attempt < 2; attempt++) {
         const res = await provider.generate({
           system: built.system,
@@ -244,6 +246,7 @@ export class AiGateway {
           audio: built.audio,
           image: built.image,
           json: true,
+          schema,
           temperature: spec.temperature ?? 0.4,
           maxOutputTokens: spec.maxOutputTokens,
           signal: opts.signal,
@@ -363,4 +366,15 @@ const MOCK_PNG = new Uint8Array(
 export function toAiError(err: unknown): AiError {
   if (err instanceof AiError) return err
   return new AiError('bad_response', err instanceof Error ? err.message : String(err))
+}
+
+// Đổi schema zod sang JSON Schema để gửi cho vendor; không đổi được thì bỏ qua
+export function jsonSchemaOf(schema: z.ZodType): Record<string, unknown> | undefined {
+  try {
+    const js = z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }) as Record<string, unknown>
+    delete js.$schema
+    return JSON.stringify(js).length <= 20_000 ? js : undefined
+  } catch {
+    return undefined
+  }
 }

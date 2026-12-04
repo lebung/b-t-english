@@ -86,19 +86,24 @@ export class GeminiProvider implements AiProvider {
       }
       return { role: m.role === 'assistant' ? 'model' : 'user', parts }
     })
-    const data = await this.call(
-      this.model,
-      {
-        systemInstruction: { parts: [{ text: req.system }] },
-        contents,
-        generationConfig: {
-          temperature: req.temperature ?? 0.7,
-          ...outputConfigFor(this.model, req.maxOutputTokens ?? 4096),
-          ...(req.json ? { responseMimeType: 'application/json' } : {}),
-        },
+    const body = (schema?: Record<string, unknown>) => ({
+      systemInstruction: { parts: [{ text: req.system }] },
+      contents,
+      generationConfig: {
+        temperature: req.temperature ?? 0.7,
+        ...outputConfigFor(this.model, req.maxOutputTokens ?? 4096),
+        ...(req.json ? { responseMimeType: 'application/json' } : {}),
+        ...(req.json && schema ? { responseJsonSchema: schema } : {}),
       },
-      req.signal,
-    )
+    })
+    let data: Awaited<ReturnType<typeof this.call>>
+    try {
+      data = await this.call(this.model, body(req.schema), req.signal)
+    } catch (err) {
+      // Gemini không nhận schema này (400) thì gửi lại như cũ, chỉ dặn trả JSON
+      if (!req.schema || !(err instanceof AiError) || err.code !== 'bad_response') throw err
+      data = await this.call(this.model, body(), req.signal)
+    }
     // Ghép các phần text của câu trả lời
     const text = (data.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('')
     if (!text.trim()) throw new AiError('bad_response', 'Gemini returned an empty answer')

@@ -61,6 +61,8 @@ export interface GenerateRequest {
   messages: ChatMessage[]
   /** Bật chế độ trả JSON của vendor. */
   json?: boolean
+  /** JSON Schema của kết quả mong muốn; vendor hỗ trợ thì ép đúng dạng. */
+  schema?: Record<string, unknown>
   temperature?: number
   maxOutputTokens?: number
   /** Âm thanh đính kèm cho model đa phương thức (WAV/MP3). */
