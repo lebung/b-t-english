@@ -9,6 +9,7 @@ Chạy: python scripts/ios_publish.py [--copy D:\\altstore-setup\\BT-English-iOS
 
 import json
 import os
+import plistlib
 import re
 import shutil
 import sys
@@ -108,13 +109,16 @@ def main() -> None:
         out = tmp / IPA_NAME
         out.write_bytes(ipa)
         with zipfile.ZipFile(out) as z:
-            plist = z.read('Payload/App.app/Info.plist')
-        if version.encode() not in plist:
+            info = plistlib.loads(z.read('Payload/App.app/Info.plist'))
+        if info.get('CFBundleShortVersionString') != version:
             fail(f'IPA trên CI không phải bản {version}: đợi CI build xong commit mới nhất rồi chạy lại.')
+        # AltStore so buildVersion của nguồn với CFBundleVersion trong IPA (CI đặt bằng số lần chạy):
+        # lệch nhau thì AltStore báo "does not match" và không cài
+        build = str(info.get('CFBundleVersion') or version)
         with zipfile.ZipFile(out, 'a', zipfile.ZIP_DEFLATED) as z:
             z.writestr('Payload/App.app/public/cloud-config.json', json.dumps(cloud_config()))
         size = out.stat().st_size
-        print(f'> Gắn sẵn máy chủ, bản {version} ({size} byte)')
+        print(f'> Gắn sẵn máy chủ, bản {version} build {build} ({size} byte)')
 
         source = {
             'name': 'B&T English',
@@ -133,7 +137,7 @@ def main() -> None:
                     'versions': [
                         {
                             'version': version,
-                            'buildVersion': version,
+                            'buildVersion': build,
                             'date': date.today().isoformat(),
                             'downloadURL': f'{DL}/{IPA_NAME}',
                             'size': size,
