@@ -401,7 +401,7 @@ export const kernelContract = {
   ),
   'cloud:sendCode': channel<null>()(z.object({ email: z.email().max(200) })),
   'cloud:verifyCode': channel<CloudStatusView>()(
-    z.object({ email: z.email().max(200), code: z.string().regex(/^[0-9]{6,8}$/) }),
+    z.object({ email: z.email().max(200), code: z.string().regex(/^[0-9]{6,10}$/) }),
   ),
   'cloud:signOut': channel<CloudStatusView>()(NoInput),
   // Xoá mọi dòng, thiết bị và bản sao lưu của tài khoản trên server rồi đăng xuất

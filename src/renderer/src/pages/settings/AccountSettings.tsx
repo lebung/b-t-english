@@ -267,8 +267,8 @@ function SignInCard({ status, onChange }: { status: CloudStatusView; onChange: (
       <SectionTitle icon={<Mail />}>{L('Sign in with your e-mail', 'Đăng nhập bằng email')}</SectionTitle>
       <p className="mt-1 text-sm text-muted">
         {L(
-          'We e-mail you a 6-digit code – no password needed. The same e-mail signs you in on the phone app.',
-          'Bạn sẽ nhận một mã 6 số qua email, không cần mật khẩu. Dùng cùng email này để đăng nhập trên app điện thoại.',
+          'We e-mail you a sign-in code – no password needed. The same e-mail signs you in on the phone app.',
+          'Bạn sẽ nhận một mã số qua email, không cần mật khẩu. Dùng cùng email này để đăng nhập trên app điện thoại.',
         )}
       </p>
       <p className="mt-1 text-sm text-muted" data-testid="account-join-note">
@@ -309,11 +309,11 @@ function SignInCard({ status, onChange }: { status: CloudStatusView; onChange: (
         {sent && (
           <div className="flex flex-wrap items-end gap-2">
             <div className="w-48">
-              <Field label={L('6-digit code', 'Mã 6 số')}>
+              <Field label={L('Code from the e-mail', 'Mã trong email')}>
                 <Input
-                  className="w-48 text-center font-mono tracking-[0.3em]"
+                  className="w-48 text-center font-mono tracking-[0.2em]"
                   inputMode="numeric"
-                  maxLength={8}
+                  maxLength={10}
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
                   placeholder="000000"

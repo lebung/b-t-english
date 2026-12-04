@@ -271,7 +271,7 @@ export class SupabaseClient {
     return this.json<T>(`/functions/v1/${encodeURIComponent(name)}`, { method: 'POST', body: JSON.stringify(body) })
   }
 
-  // Gửi mã một lần 6 số qua email
+  // Gửi mã một lần qua email (6–10 số, tùy cài đặt OTP của dự án Supabase)
   async sendCode(email: string): Promise<void> {
     const clean = email.trim().toLowerCase()
     if (!isValidEmail(clean)) throw new CloudError('invalid_email', 'Email không hợp lệ.')
@@ -286,7 +286,7 @@ export class SupabaseClient {
   // Đổi mã email lấy phiên đăng nhập
   async verifyCode(email: string, code: string): Promise<Session> {
     const token = code.replace(/\s+/g, '')
-    if (!/^\d{6}$/.test(token)) throw new CloudError('invalid_code', 'Mã gồm 6 chữ số.')
+    if (!/^\d{6,10}$/.test(token)) throw new CloudError('invalid_code', 'Mã gồm 6–10 chữ số.')
     const res = await this.raw('/auth/v1/verify', {
       method: 'POST',
       auth: 'anon',

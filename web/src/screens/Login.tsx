@@ -7,7 +7,7 @@ import { AuthLayout } from './AuthLayout'
 
 const LAST_EMAIL = 'lq.lastEmail'
 
-// Đăng nhập: email rồi mã 6 số (cùng tài khoản với desktop)
+// Đăng nhập: email rồi mã số trong email (cùng tài khoản với desktop)
 export function Login() {
   const t = useT()
   const afterAuth = useApp((s) => s.afterAuth)
@@ -87,16 +87,16 @@ export function Login() {
           <Input
             label={t('login.code')}
             value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 10))}
             inputMode="numeric"
             autoComplete="one-time-code"
-            maxLength={6}
-            className="text-center font-mono text-2xl tracking-[0.5em]"
+            maxLength={10}
+            className="text-center font-mono text-2xl tracking-[0.3em]"
             autoFocus
             required
           />
           {error && <Notice tone="danger">{t(errorKey(error))}</Notice>}
-          <Button type="submit" variant="primary" className="w-full" loading={busy} disabled={code.length !== 6}>
+          <Button type="submit" variant="primary" className="w-full" loading={busy} disabled={code.length < 6}>
             {t('login.verify')}
           </Button>
           <div className="flex justify-between">

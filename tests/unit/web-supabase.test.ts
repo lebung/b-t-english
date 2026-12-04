@@ -128,6 +128,15 @@ describe('web supabase auth', () => {
     expect(changes).toBe(1)
   })
 
+  it('accepts the 8-digit codes a Supabase project can be set to send', async () => {
+    const { impl, calls } = fakeFetch(() => json(tokenBody('eight')))
+    const client = new SupabaseClient({ storage: memoryKV(), fetchImpl: impl, defaults: { url: URL_, anonKey: KEY } })
+    await client.verifyCode('learner@example.com', '1234 5678')
+    expect(calls[0]?.body).toMatchObject({ token: '12345678' })
+    await expect(client.verifyCode('a@b.co', '12345678901')).rejects.toMatchObject({ code: 'invalid_code' })
+    expect(calls).toHaveLength(1)
+  })
+
   it('maps a rejected code to invalid_code and checks the format locally', async () => {
     const { impl, calls } = fakeFetch(() => json({ msg: 'Token has expired or is invalid' }, 403))
     const client = new SupabaseClient({ storage: memoryKV(), fetchImpl: impl, defaults: { url: URL_, anonKey: KEY } })
