@@ -3,7 +3,7 @@ import { ArrowLeft, Award, Clock, FileCheck2, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Badge, Button, Card, ErrorState, LoadingBlock, ProgressBar, cx } from '@/components/ui'
-import { useL } from '@/i18n'
+import { useFormat, useL } from '@/i18n'
 import { useApi } from '@/lib/api'
 import { CERT_EXAM } from '../../shared/cert'
 import { CertAiHelp } from '../components/CertAiHelp'
@@ -15,6 +15,7 @@ const mins = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 export default function CertResultPage() {
   const { id = '0' } = useParams()
   const L = useL()
+  const fmt = useFormat()
   const navigate = useNavigate()
   const { data, error, loading, reload } = useApi('code:certMockResult', { attemptId: Number(id) }, [id])
   const [onlyWrong, setOnlyWrong] = useState(true)
@@ -48,7 +49,7 @@ export default function CertResultPage() {
             <span className="flex items-center gap-1">
               <Clock className="size-3.5" /> {mins(data.seconds)}
             </span>
-            <span>{new Date(data.createdAt).toLocaleString()}</span>
+            <span>{fmt.dateTime(data.createdAt)}</span>
           </div>
         </div>
         <Button variant="primary" icon={<FileCheck2 className="size-4" />} onClick={() => navigate('/code/cert/mock')}>

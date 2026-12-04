@@ -3,7 +3,7 @@ import { Award, ClipboardList, GraduationCap, Info, Play, Target } from 'lucide-
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Badge, Button, Card, cx, ErrorState, LoadingBlock, PageHeader, Section, Select, Tabs } from '@/components/ui'
-import { useL } from '@/i18n'
+import { useFormat, useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
 import type { IeltsFormat, IeltsOverview, IeltsSkill } from '../../contract'
@@ -242,6 +242,7 @@ function Practice({ o }: { o: IeltsOverview }) {
 // Lịch sử làm bài
 function History({ o }: { o: IeltsOverview }) {
   const L = useL()
+  const fmt = useFormat()
   const navigate = useNavigate()
   if (!o.attempts.length && !o.results.length) return null
   return (
@@ -251,7 +252,7 @@ function History({ o }: { o: IeltsOverview }) {
           {[...o.results].reverse().map((r) => (
             <Card key={r.mockId} className="flex items-center justify-between gap-3 p-3 text-sm">
               <span className="font-medium">
-                {L(`Mock ${r.n ?? '?'}`, `Đề ${r.n ?? '?'}`)} · {new Date(r.finishedAt).toLocaleDateString()}
+                {L(`Mock ${r.n ?? '?'}`, `Đề ${r.n ?? '?'}`)} · {fmt.date(r.finishedAt, { dateStyle: 'short' })}
               </span>
               <span className="flex gap-1">
                 {SKILLS.map((s) => (
@@ -282,7 +283,9 @@ function History({ o }: { o: IeltsOverview }) {
                 </span>
               )}
               <Badge tone={bandTone(a.band, o.target)}>{fmtBand(a.band)}</Badge>
-              <span className="w-20 text-right text-xs text-faint">{new Date(a.createdAt).toLocaleDateString()}</span>
+              <span className="w-20 text-right text-xs text-faint">
+                {fmt.date(a.createdAt, { dateStyle: 'short' })}
+              </span>
             </button>
           )
         })}

@@ -14,7 +14,18 @@ import {
 } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Badge, Button, cx, EmptyState, ErrorState, Input, LoadingBlock, PageHeader, Select } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  cx,
+  DateInput,
+  EmptyState,
+  ErrorState,
+  Input,
+  LoadingBlock,
+  PageHeader,
+  Select,
+} from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { ExamMode } from '../../shared/types'
 import type { AttemptSummary } from '../../shared/analysis'
@@ -315,11 +326,11 @@ export default function IstqbHistoryPage() {
         </Select>
         <label className="flex flex-col gap-1 text-xs text-muted">
           Từ ngày
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="Từ ngày" />
+          <DateInput value={from} onChange={setFrom} max={to || undefined} aria-label="Từ ngày" className="w-40" />
         </label>
         <label className="flex flex-col gap-1 text-xs text-muted">
           Đến ngày
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label="Đến ngày" />
+          <DateInput value={to} onChange={setTo} min={from || undefined} aria-label="Đến ngày" className="w-40" />
         </label>
         <label className="flex flex-col gap-1 text-xs text-muted">
           Điểm từ (%)

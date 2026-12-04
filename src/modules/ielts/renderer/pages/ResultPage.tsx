@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Quote, XCircle } from 'lucide-reac
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Badge, Button, Card, cx, ErrorState, LoadingBlock, PageHeader, Section, Tabs } from '@/components/ui'
-import { useL } from '@/i18n'
+import { useFormat, useL } from '@/i18n'
 import { useApi } from '@/lib/api'
 import type { CriterionResult, ReviewItem, SectionResult } from '../../contract'
 import { fmtBand, parseRunId, SKILL_META } from '../lib'
@@ -26,6 +26,7 @@ export default function ResultPage() {
 // Nội dung kết quả
 function Result({ r }: { r: SectionResult }) {
   const L = useL()
+  const fmt = useFormat()
   const navigate = useNavigate()
   const run = parseRunId(r.mockId)
   const M = SKILL_META[r.skill]
@@ -42,7 +43,7 @@ function Result({ r }: { r: SectionResult }) {
       </Button>
       <PageHeader
         title={r.title}
-        subtitle={`${L(M.en, M.vi)} · ${new Date(r.createdAt).toLocaleString()}`}
+        subtitle={`${L(M.en, M.vi)} · ${fmt.dateTime(r.createdAt)}`}
         icon={<M.icon />}
         actions={
           run && (

@@ -2,7 +2,7 @@
 import { Bell, Monitor, Send } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Badge, Button, Card, ErrorState, Input, LoadingBlock, Select, Toggle } from '@/components/ui'
+import { Badge, Button, Card, ErrorState, LoadingBlock, Select, TimeInput, Toggle } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, useAction, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -147,13 +147,12 @@ export function ScheduleTab() {
                     ))}
                   </Select>
                 )}
-                <Input
-                  type="time"
-                  className="w-32"
+                <TimeInput
+                  className="w-24"
                   aria-label={L('Time', 'Giờ')}
                   value={cfg.time}
                   data-testid={`coach-time-${kind}`}
-                  onChange={(e) => /^\d{2}:\d{2}$/.test(e.target.value) && void update(kind, { time: e.target.value })}
+                  onChange={(t) => void update(kind, { time: t })}
                 />
                 <div className="flex gap-2">
                   <ChannelChip

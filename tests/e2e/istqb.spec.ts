@@ -99,6 +99,22 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page.getByRole('checkbox', { name: 'Chọn để so sánh' })).toHaveCount(0)
   await page.getByTestId('istqb-history-filter').getByLabel('Điểm từ').fill('')
   await expect(page.getByRole('checkbox', { name: 'Chọn để so sánh' })).toHaveCount(1)
+  // Ô ngày gõ theo ngày/tháng/năm, không theo kiểu Mỹ của Windows
+  const until = page.getByTestId('istqb-history-filter').getByLabel('Đến ngày')
+  await until.fill('1/2/2020')
+  await until.press('Tab')
+  await expect(until).toHaveValue('01/02/2020')
+  await expect(page.getByRole('checkbox', { name: 'Chọn để so sánh' })).toHaveCount(0)
+  await until.fill('31/02/2020')
+  await until.press('Tab')
+  await expect(until).toHaveAttribute('aria-invalid', 'true')
+  await page.getByTestId('istqb-history-filter').getByRole('button', { name: 'Bỏ lọc' }).click()
+  await expect(until).toHaveValue('')
+  const d = new Date()
+  const today = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
+  await page.getByTestId('istqb-history-filter').getByLabel('Từ ngày').fill(today)
+  await expect(page.getByRole('checkbox', { name: 'Chọn để so sánh' })).toHaveCount(1)
+  await page.getByTestId('istqb-history-filter').getByRole('button', { name: 'Bỏ lọc' }).click()
 
   // Chẩn đoán từ trang kết quả: câu chưa gặp theo LO làm sai, rồi huỷ
   await page

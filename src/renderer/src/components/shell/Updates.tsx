@@ -2,7 +2,7 @@
 import { AlertTriangle, Download, RefreshCw, Rocket, Sparkles, X } from 'lucide-react'
 import { useState } from 'react'
 import type { UpdateStatus } from '@shared/types'
-import { useL } from '../../i18n'
+import { useFormat, useL } from '../../i18n'
 import { api } from '../../lib/api'
 import { useApp } from '../../lib/store'
 import { useUpdates } from '../../lib/updates'
@@ -166,6 +166,7 @@ const EMPTY: UpdateStatus = {
 // Settings → About: phiên bản, kiểm tra thủ công, nút cập nhật, công tắc tự cập nhật
 export function UpdateCard() {
   const L = useL()
+  const fmt = useFormat()
   const status = useUpdates((s) => s.status)
   const actionError = useUpdates((s) => s.actionError)
   const check = useUpdates((s) => s.check)
@@ -198,7 +199,7 @@ export function UpdateCard() {
           {actionError && <p className="mt-1 text-sm text-warning">{actionError}</p>}
           {s.lastCheckedAt && (
             <p className="mt-1 text-xs text-faint">
-              {L('Last checked', 'Kiểm tra lần cuối')}: {new Date(s.lastCheckedAt).toLocaleString()}
+              {L('Last checked', 'Kiểm tra lần cuối')}: {fmt.dateTime(s.lastCheckedAt)}
             </p>
           )}
         </div>

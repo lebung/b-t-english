@@ -25,6 +25,7 @@ export function useFormat() {
     date: (iso: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }) =>
       new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).toLocaleDateString(locale, opts),
     time: (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+    dateTime: (iso: string) => new Date(iso).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' }),
     relative(iso: string) {
       const diff = (Date.now() - new Date(iso).getTime()) / 1000
       const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })

@@ -2,7 +2,7 @@ import { Bell, Lock, Moon, Palette, Volume2 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { ACCENT_UNLOCKS } from '@core/game'
 import type { AppSettings } from '@shared/types'
-import { Button, Card, cx, Field, Input, Select, Toggle } from '../../components/ui'
+import { Button, Card, cx, Field, Select, TimeInput, Toggle } from '../../components/ui'
 import { useL } from '../../i18n'
 import { api, toApiError } from '../../lib/api'
 import { speak, systemVoices } from '../../lib/audio'
@@ -232,11 +232,10 @@ export function GeneralSettings() {
         </Row>
         <Row title={L('Reminder time', 'Giờ nhắc')}>
           <div className="flex gap-2">
-            <Input
-              type="time"
+            <TimeInput
               value={settings.reminderTime}
-              onChange={(e) => e.target.value && set('reminderTime', e.target.value)}
-              className="w-32"
+              onChange={(t) => set('reminderTime', t)}
+              className="w-24"
               aria-label={L('Reminder time', 'Giờ nhắc')}
             />
             <Button

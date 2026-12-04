@@ -1,10 +1,11 @@
 // Thành phần thiết kế nền tảng: module ghép từ đây để app nhất quán và đổi theme/accent áp dụng khắp nơi
 import { AnimatePresence, motion } from 'framer-motion'
-import { AlertTriangle, Loader2, Settings2, X } from 'lucide-react'
+import { AlertTriangle, CalendarDays, Loader2, Settings2, X } from 'lucide-react'
 import {
   forwardRef,
   useEffect,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
@@ -15,6 +16,7 @@ import { useNavigate } from 'react-router-dom'
 import type { Cefr } from '@shared/content'
 import { useL } from '../../i18n'
 import type { ApiError } from '../../lib/api'
+import { dmyToIso, isoToDmy, parseHm } from '../../lib/dateText'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -424,6 +426,157 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
 ) {
   return <input ref={ref} className={cx(FIELD, fieldWidth(className), 'h-10', className)} {...rest} />
 })
+
+// Ô giờ 24h (ô time gốc theo ngôn ngữ Windows, máy tiếng Anh hiện SA/CH). Giá trị vào/ra là HH:mm.
+export function TimeInput({
+  value,
+  onChange,
+  className,
+  ...rest
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type'> & {
+  value: string
+  onChange: (hhmm: string) => void
+}) {
+  const L = useL()
+  const [text, setText] = useState(value)
+  const [bad, setBad] = useState(false)
+  useEffect(() => {
+    setText(value)
+    setBad(false)
+  }, [value])
+  // Gõ đủ giờ và hai số phút thì áp dụng ngay; còn lại đợi rời ô
+  const type = (t: string) => {
+    setText(t)
+    const hm = parseHm(t)
+    if (hm && /\d{2}$/.test(t.trim()) && /\D|^\d{3,4}$/.test(t.trim())) {
+      setBad(false)
+      if (hm !== value) onChange(hm)
+    }
+  }
+  const commit = () => {
+    const hm = parseHm(text)
+    if (!hm) return setBad(true)
+    setBad(false)
+    setText(hm)
+    if (hm !== value) onChange(hm)
+  }
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      autoComplete="off"
+      placeholder="HH:mm"
+      aria-invalid={bad || undefined}
+      title={bad ? L('Enter a 24-hour time, e.g. 21:00', 'Nhập giờ dạng 24 giờ, ví dụ 21:00') : undefined}
+      {...rest}
+      value={text}
+      onChange={(e) => type(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') commit()
+      }}
+      className={cx(FIELD, fieldWidth(className), 'h-10 tabular-nums', bad && 'border-danger', className)}
+    />
+  )
+}
+
+// Ô ngày luôn hiện ngày/tháng/năm (ô date gốc theo ngôn ngữ Windows, máy tiếng Anh hiện mm/dd/yyyy).
+// Giá trị vào/ra vẫn là yyyy-mm-dd; nút lịch mở bộ chọn ngày gốc.
+export function DateInput({
+  value,
+  onChange,
+  className,
+  min,
+  max,
+  disabled,
+  id,
+  'aria-label': ariaLabel,
+}: {
+  value: string
+  onChange: (iso: string) => void
+  className?: string
+  min?: string
+  max?: string
+  disabled?: boolean
+  id?: string
+  'aria-label'?: string
+}) {
+  const L = useL()
+  const [text, setText] = useState(() => isoToDmy(value))
+  const [bad, setBad] = useState(false)
+  const native = useRef<HTMLInputElement>(null)
+  // Giá trị đổi từ ngoài (bỏ lọc, bộ chọn lịch) thì hiện lại
+  useEffect(() => {
+    setText(isoToDmy(value))
+    setBad(false)
+  }, [value])
+  const inRange = (iso: string) => !iso || ((!min || iso >= min) && (!max || iso <= max))
+  // Gõ xong ngày đủ 4 số năm thì áp dụng ngay; còn lại đợi rời ô
+  const type = (t: string) => {
+    setText(t)
+    const iso = dmyToIso(t)
+    if (iso !== null && (iso === '' || /\d{4}\s*$/.test(t)) && inRange(iso)) {
+      setBad(false)
+      if (iso !== value) onChange(iso)
+    }
+  }
+  const commit = () => {
+    const iso = dmyToIso(text)
+    if (iso === null || !inRange(iso)) return setBad(true)
+    setBad(false)
+    setText(isoToDmy(iso))
+    if (iso !== value) onChange(iso)
+  }
+  const pick = () => {
+    try {
+      native.current?.showPicker()
+    } catch {
+      native.current?.focus()
+    }
+  }
+  return (
+    <span className={cx('relative inline-block', fieldWidth(className), className)}>
+      <input
+        id={id}
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        placeholder={L('dd/mm/yyyy', 'ngày/tháng/năm')}
+        aria-label={ariaLabel}
+        aria-invalid={bad || undefined}
+        title={bad ? L('Enter a date as dd/mm/yyyy', 'Nhập ngày dạng ngày/tháng/năm, ví dụ 04/12/2026') : undefined}
+        disabled={disabled}
+        value={text}
+        onChange={(e) => type(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') commit()
+        }}
+        className={cx(FIELD, 'h-10 w-full pr-10 tabular-nums', bad && 'border-danger')}
+      />
+      <IconButton
+        type="button"
+        label={L('Pick a date', 'Chọn ngày trên lịch')}
+        disabled={disabled}
+        onClick={pick}
+        className="absolute top-0.5 right-0.5"
+      >
+        <CalendarDays className="size-4" />
+      </IconButton>
+      <input
+        ref={native}
+        type="date"
+        tabIndex={-1}
+        aria-hidden="true"
+        min={min}
+        max={max}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="pointer-events-none absolute bottom-0 left-0 h-px w-full opacity-0"
+      />
+    </span>
+  )
+}
 
 // Ô nhập nhiều dòng
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea(

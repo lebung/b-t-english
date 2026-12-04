@@ -13,13 +13,14 @@ import {
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Badge, Button, Card, ErrorState, LoadingBlock, PageHeader, ProgressBar, cx } from '@/components/ui'
-import { useL } from '@/i18n'
+import { useFormat, useL } from '@/i18n'
 import { api, useApi } from '@/lib/api'
 import { certNextStep } from '../../shared/cert'
 
 // Trang chủ luyện thi chứng chỉ Java
 export default function CertPage() {
   const L = useL()
+  const fmt = useFormat()
   const navigate = useNavigate()
   const { data, error, loading, reload } = useApi('code:certOverview', undefined, [])
 
@@ -235,7 +236,7 @@ export default function CertPage() {
                 <span className="text-muted">
                   {m.correct}/{m.total}
                 </span>
-                <span className="ml-auto text-xs text-faint">{new Date(m.createdAt).toLocaleString()}</span>
+                <span className="ml-auto text-xs text-faint">{fmt.dateTime(m.createdAt)}</span>
               </button>
             ))}
           </Card>

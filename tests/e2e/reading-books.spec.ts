@@ -280,6 +280,16 @@ test('your books: import a .txt book, read a chapter for XP, continue, delete', 
   await expect(page.getByTestId('book-reminder-time')).toBeDisabled()
   await page.getByRole('switch', { name: /Nhắc khi chuỗi|Remind me when/ }).click()
   await expect(page.getByTestId('book-reminder-time')).toBeEnabled()
+  // Giờ nhắc gõ kiểu 24 giờ, kể cả "7h30"; giờ sai bị đánh dấu, giờ cũ giữ nguyên
+  await page.getByTestId('book-reminder-time').fill('20h30')
+  await page.getByTestId('book-reminder-time').press('Tab')
+  await expect(page.getByTestId('book-reminder-time')).toHaveValue('20:30')
+  await page.getByTestId('book-reminder-time').fill('25:00')
+  await page.getByTestId('book-reminder-time').press('Tab')
+  await expect(page.getByTestId('book-reminder-time')).toHaveAttribute('aria-invalid', 'true')
+  await page.getByTestId('book-reminder-time').fill('21:00')
+  await page.getByTestId('book-reminder-time').press('Tab')
+  await expect(page.getByTestId('book-reminder-time')).toHaveValue('21:00')
   // Mục tiêu hôm nay (mặc định 15 phút); mục tiêu một chương/ngày đã đạt
   await expect(page.getByTestId('book-goal-progress')).toContainText(/15 (phút|min)/)
   await expect(page.getByTestId('book-weekly').getByRole('switch')).toHaveAttribute('aria-checked', 'true')

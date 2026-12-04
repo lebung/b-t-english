@@ -8,6 +8,7 @@ import {
   Button,
   Card,
   ConfirmDialog,
+  DateInput,
   ErrorState,
   Field,
   IconButton,
@@ -269,10 +270,9 @@ export function GoalsPanel() {
                 </Select>
               </Field>
               <Field label={L('Deadline (optional)', 'Hạn (tùy chọn)')}>
-                <Input
-                  type="date"
+                <DateInput
                   value={editing.targetDate ?? ''}
-                  onChange={(e) => setEditing({ ...editing, targetDate: e.target.value || null })}
+                  onChange={(iso) => setEditing({ ...editing, targetDate: iso || null })}
                 />
               </Field>
               <Field

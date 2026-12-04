@@ -27,6 +27,7 @@ import {
   ProgressBar,
   ProgressRing,
   Section,
+  TimeInput,
   Toggle,
 } from '@/components/ui'
 import { useFormat, useL } from '@/i18n'
@@ -293,14 +294,11 @@ function StreakReminder() {
     <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted" data-testid="book-reminder">
       <BellRing className="size-3.5" />
       <span>{L('Remind me at', 'Nhắc lúc')}</span>
-      <Input
-        type="time"
+      <TimeInput
         value={r.time}
         disabled={!r.enabled || saving}
-        onChange={(e) => {
-          if (/^([01]\d|2[0-3]):[0-5]\d$/.test(e.target.value)) void save({ enabled: true, time: e.target.value })
-        }}
-        className="!h-7 w-32 px-1.5 text-xs"
+        onChange={(t) => void save({ enabled: true, time: t })}
+        className="!h-7 w-16 px-1.5 text-xs"
         aria-label={L('Reminder time', 'Giờ nhắc')}
         data-testid="book-reminder-time"
       />

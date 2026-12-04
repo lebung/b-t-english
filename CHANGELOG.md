@@ -2,6 +2,14 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.42.0] – 2026-12-04
+
+### Ngày và giờ hiện đúng kiểu Việt Nam
+
+- **Ô ngày** (lọc theo ngày ở Lịch sử và Phân tích ISTQB, hạn của mục tiêu) luôn hiện **ngày/tháng/năm**. Trước đây ô ngày theo ngôn ngữ Windows nên máy cài tiếng Anh hiện mm/dd/yyyy. Gõ được nhiều kiểu (4/12/2026, 04-12-26, 04122026) hoặc bấm nút lịch để chọn. Ngày không có thật như 31/02 bị đánh dấu đỏ, bộ lọc giữ nguyên.
+- **Ô giờ** (giờ nhắc học trong Cài đặt, lịch thông báo của Huấn luyện AI, giờ nhắc đọc sách) luôn dùng **24 giờ**, không còn SA/CH. Gõ được 7:30, 7h30 hoặc 730.
+- Thời gian ở kết quả IELTS, lịch sử thi thử IELTS, chứng chỉ lập trình và mục "Kiểm tra lần cuối" của bản cập nhật hiện theo ngôn ngữ của app thay vì kiểu Mỹ.
+
 ## [1.41.0] – 2026-12-03
 
 ### Chế độ ISTQB được thiết kế lại
