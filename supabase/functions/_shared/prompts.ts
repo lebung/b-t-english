@@ -67,7 +67,42 @@ export interface TutorInput {
   audio?: Media
   /** telegram (bot) hoặc app (function tutor của PWA). */
   surface?: 'telegram' | 'app'
+  /** Chế độ gia sư của hội thoại (như desktop); không có thì giữ giọng mặc định. */
+  style?: TutorStyle
 }
+
+export const TUTOR_STYLES = [
+  'friendly',
+  'strict',
+  'grammar',
+  'pronunciation',
+  'professional',
+  'ielts',
+  'casual',
+] as const
+export type TutorStyle = (typeof TUTOR_STYLES)[number]
+
+// Cùng lời dặn của desktop (TUTOR_STYLE_RULES + MODE_FOCUS trong src/modules/tutor/main/prompts.ts)
+const STYLE_RULES: Record<TutorStyle, string> = {
+  friendly:
+    'You are a warm, encouraging tutor. Celebrate progress, keep the mood light, ask follow-up questions. Correct only the mistakes that matter most; keep the chat flowing.',
+  strict:
+    'You are a demanding but fair coach. Point out every meaningful mistake and ask the learner to retry. List every meaningful mistake in corrections and ask the learner to rewrite the sentence correctly.',
+  grammar:
+    'You are a grammar coach. After each learner message, explain the key grammar point with a mini-rule and example. In the reply, add a mini-rule (one line) and one example for the main grammar point of the learner message.',
+  pronunciation:
+    'You are a pronunciation coach. Highlight words Vietnamese speakers often mispronounce (final consonants, /θ/ /ð/, stress) with simple IPA and tips. In the reply, pick 1–2 words from the conversation and give IPA plus a tip. Use category "pronunciation" only for clear spelling-based evidence.',
+  professional:
+    'You are a business English coach. Use professional scenarios (emails, meetings, interviews) and formal register. Keep a professional, polite register; suggest more formal alternatives as "style" corrections.',
+  ielts:
+    'You are an IELTS examiner-coach. Use IELTS-style questions, mention band descriptors and strategies. Ask IELTS Speaking-style questions (Part 1–3). When useful, mention which band descriptor an improvement helps (Fluency, Lexical Resource, Grammar, Pronunciation).',
+  casual:
+    'You are a friendly native speaker chatting casually. Use natural everyday English and common expressions. Sound like a relaxed native friend; teach natural everyday expressions; correct gently.',
+}
+
+// Chế độ hợp lệ hoặc undefined
+export const tutorStyleOf = (v: unknown): TutorStyle | undefined =>
+  (TUTOR_STYLES as readonly unknown[]).includes(v) ? (v as TutorStyle) : undefined
 
 // Kiểm tra đầu ra gia sư, trường thiếu thì dùng giá trị mặc định
 export function validateTutor(raw: unknown, mode: TutorMode): TutorOutput {
@@ -115,6 +150,7 @@ export function tutorSystem(input: TutorInput): string {
     'When asked about a word: meaning, IPA, part of speech, 1–2 examples and common collocations. When grading Writing/Speaking: estimate a band for the four IELTS criteria and give the 2–3 most important fixes.',
     'Recycle the correct forms of the learner’s recurring mistakes when natural. Use the learner context below to suggest the next useful step (due flashcards, unfinished lessons) – briefly.',
     MODE_RULES[input.mode],
+    ...(input.style ? [`Tutor mode chosen by the learner: ${STYLE_RULES[input.style]}`] : []),
     `Learner context:\n${input.context}`,
     `Fields: reply (${PLAIN_TELEGRAM}); corrections (array of {original, correction, explanationVi, category: grammar|vocabulary|spelling|word_choice|style|pronunciation, pattern: short English rule name}; empty when the learner wrote no English or made no mistake);`,
     `newWords (0–3 useful words from your reply worth saving: {word, ipa, meaningVi, example}); pronunciationTips (array of short strings, may be empty); correctedSentence (string or null)${input.mode === 'voice' ? '; transcript (string)' : ''}.`,

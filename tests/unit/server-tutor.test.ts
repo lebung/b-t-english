@@ -103,3 +103,17 @@ describe('tutor function', () => {
     expect(res.status).toBe(503)
   })
 })
+
+describe('tutor style', () => {
+  it('keeps a known tutor mode and drops unknown ones', () => {
+    expect(parseTutorRequest({ message: 'hi', style: 'ielts' }).style).toBe('ielts')
+    expect(parseTutorRequest({ message: 'hi', style: 'pirate' })).not.toHaveProperty('style')
+  })
+
+  it('adds the chosen mode to the system prompt like the desktop', async () => {
+    const { ai, call } = setup()
+    ai.push({ reply: 'Ok', corrections: [], newWords: [] })
+    expect((await call({ message: 'Hello', style: 'strict' })).status).toBe(200)
+    expect(ai.inputs[0]!.system).toContain('demanding but fair coach')
+  })
+})

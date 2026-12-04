@@ -2,13 +2,14 @@
 import { dateKeyIn } from './dates.ts'
 import { AiError, type AiModel, type ChatMessage } from './gemini.ts'
 import { learnerContext, learnerLine, loadLearner } from './learner.ts'
-import { runTutor, type Correction, type NewWord } from './prompts.ts'
+import { runTutor, tutorStyleOf, type Correction, type NewWord, type TutorStyle } from './prompts.ts'
 import { DailyLimitError, type AiQuota } from './quota.ts'
 import type { SupabaseRest } from './rest.ts'
 
 export interface TutorRequest {
   message: string
   history: ChatMessage[]
+  style?: TutorStyle
 }
 
 export interface TutorResponse {
@@ -33,7 +34,7 @@ export class TutorHttpError extends Error {
 
 // Kiểm tra yêu cầu, chỉ giữ 20 lượt hợp lệ gần nhất và bắt đầu từ lượt người dùng
 export function parseTutorRequest(body: unknown): TutorRequest {
-  const b = (body && typeof body === 'object' ? body : {}) as { message?: unknown; history?: unknown }
+  const b = (body && typeof body === 'object' ? body : {}) as { message?: unknown; history?: unknown; style?: unknown }
   const message = typeof b.message === 'string' ? b.message.trim() : ''
   if (!message) throw new TutorHttpError(400, 'bad_request', 'Thiếu nội dung tin nhắn.')
   if (message.length > 3000) throw new TutorHttpError(400, 'bad_request', 'Tin nhắn quá dài (tối đa 3000 ký tự).')
@@ -48,7 +49,8 @@ export function parseTutorRequest(body: unknown): TutorRequest {
     .slice(-20)
     .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }))
   while (history.length && history[0]?.role !== 'user') history.shift()
-  return { message, history }
+  const style = tutorStyleOf(b.style)
+  return style ? { message, history, style } : { message, history }
 }
 
 // Trả lời một tin nhắn: trừ hạn mức rồi gọi AI với ngữ cảnh người học
@@ -77,6 +79,7 @@ export async function tutorReply(
       learnerLine: learnerLine(data),
       mode: 'text',
       surface: 'app',
+      style: req.style,
     })
     return {
       reply: out.reply,

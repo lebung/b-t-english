@@ -136,7 +136,7 @@ export interface Invoker {
   invoke<T>(name: string, body: unknown): Promise<T>
 }
 
-// Gửi tin nhắn kèm lịch sử cho gia sư; style là chế độ gia sư của hội thoại (server hiện chưa dùng)
+// Gửi tin nhắn kèm lịch sử cho gia sư; style là chế độ gia sư của hội thoại (server dùng như desktop)
 export async function askTutor(
   client: Invoker,
   message: string,

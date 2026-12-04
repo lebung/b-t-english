@@ -35,6 +35,12 @@
     "../src/modules/reading/main/lib.ts",
     "../src/modules/reading/main/bookWords.ts",
     "../src/modules/vocabulary/renderer/lib/practice.ts",
+    "../src/modules/writing/main/diff.ts",
+    "../src/modules/writing/main/feedback.ts",
+    "../src/modules/speaking/main/metrics.ts",
+    "../src/modules/speaking/main/theory.ts",
+    "../src/modules/speaking/main/pronunciation.ts",
+    "../src/modules/listening/main/dictation.ts",
     "../tests/unit/web-*.test.ts"
   ]
 }
