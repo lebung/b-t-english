@@ -3,8 +3,10 @@ import { ClipboardList, FileText, PlayCircle, Stethoscope, Target, Trash2 } from
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Button, Card, Notice, Segmented, Sheet, Toggle } from '../../components/ui'
+import { QUESTION_LANGS, type QuestionLang } from '@modules/istqb/shared/lang'
 import { startAttempt, StartError, type StartMode } from '../../lib/istqb'
 import { useApp } from '../../store'
+import { usePrefs } from '../../usePrefs'
 import { clearRun, loadPrefs, loadRun, saveRun, savePrefs, SYLLABUS, useIstqb } from './parts'
 
 function ModeCard({
@@ -43,6 +45,9 @@ export default function IstqbPractice() {
   const userId = useApp((s) => s.userId)
   const { attempts, done, questions } = useIstqb()
   const [prefs, setPrefs] = useState(loadPrefs)
+  const [acct, setAcct] = usePrefs()
+  // Thêm giờ và ngôn ngữ đề theo tài khoản; máy chưa có hồ sơ thì dùng lựa chọn cũ trên máy
+  const nonNative = acct.updatedAt ? acct.nonNative : prefs.nonNative
   const [busy, setBusy] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [run, setRun] = useState(() => loadRun(userId))
@@ -52,16 +57,16 @@ export default function IstqbPractice() {
     setPrefs(next)
     savePrefs(next)
   }
-  const minutes = prefs.nonNative ? SYLLABUS.exam.minutesNonNative : SYLLABUS.exam.minutes
+  const minutes = nonNative ? SYLLABUS.exam.minutesNonNative : SYLLABUS.exam.minutes
 
-  const start = async (mode: StartMode, focusLos?: string[]) => {
+  const start = async (mode: StartMode, focusLos?: string[], lang: QuestionLang = acct.istqbLang) => {
     if (!userId || run) return
-    setBusy(mode + (focusLos ? 'focus' : ''))
+    setBusy(mode + (focusLos ? 'focus' : '') + (lang === 'en' && acct.istqbLang !== 'en' ? 'en' : ''))
     setErr(null)
     try {
       const a = await startAttempt({
         mode,
-        nonNative: prefs.nonNative,
+        nonNative,
         size: focusLos ? Math.min(prefs.size, 10) : prefs.size,
         attempts,
         questions,
@@ -69,6 +74,7 @@ export default function IstqbPractice() {
         uuid: () => crypto.randomUUID(),
         instant: prefs.instant,
         focusLos,
+        lang,
       })
       saveRun(userId, { ...a, resumedAt: new Date().toISOString() })
       navigate('/istqb/exam')
@@ -120,9 +126,24 @@ export default function IstqbPractice() {
       )}
 
       <Card className="py-1">
+        <div className="py-3">
+          <div className="text-[15px] font-medium">Ngôn ngữ đề</div>
+          <p className="mb-2 text-xs text-muted">
+            {QUESTION_LANGS.find((l) => l.value === acct.istqbLang)?.hint}. Đổi được ngay trong lúc làm bài.
+          </p>
+          <Segmented
+            value={acct.istqbLang}
+            options={QUESTION_LANGS.map((l) => ({ value: l.value, label: l.label }))}
+            onChange={(v) => setAcct({ istqbLang: v })}
+          />
+        </div>
+        <div className="border-t border-line" />
         <Toggle
-          checked={prefs.nonNative}
-          onChange={(v) => update({ nonNative: v })}
+          checked={nonNative}
+          onChange={(v) => {
+            update({ nonNative: v })
+            setAcct({ nonNative: v })
+          }}
           label="Thêm 25% thời gian"
           hint={`Thí sinh thi bằng ngôn ngữ không phải tiếng mẹ đẻ: ${SYLLABUS.exam.minutesNonNative} thay vì ${SYLLABUS.exam.minutes} phút`}
         />
@@ -153,6 +174,18 @@ export default function IstqbPractice() {
         >
           Thi thử 40 câu
         </Button>
+        {acct.istqbLang !== 'en' && (
+          <Button
+            variant="ghost"
+            className="w-full"
+            loading={busy === 'standarden'}
+            disabled={!!run}
+            onClick={() => void start('standard', undefined, 'en')}
+            data-testid="istqb-start-standard-en"
+          >
+            Thi như thật bằng tiếng Anh
+          </Button>
+        )}
       </ModeCard>
 
       <ModeCard

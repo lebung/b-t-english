@@ -225,7 +225,7 @@ describe('web sync – cache', () => {
     expect(paths[1]).toContain('seq=gt.12')
     expect(paths[0]).toContain('order=seq.asc')
     expect(paths[0]).toContain(
-      'tbl=in.(vocabulary,review_schedules,review_logs,activity_log,xp_events,lessons,coach_reports,user_profile,lesson_attempts,istqb_attempts,istqb_questions,istqb_question_events,istqb_term_answers)',
+      'tbl=in.(vocabulary,review_schedules,review_logs,activity_log,xp_events,lessons,coach_reports,user_profile,lesson_attempts,istqb_attempts,istqb_questions,istqb_question_events,istqb_term_answers,account_prefs)',
     )
   })
 
@@ -251,7 +251,7 @@ describe('web sync – cache', () => {
     const { cache, pulled } = await pullChanges(client, legacy, { pageSize: 50 })
     expect(paths[0]).toContain('seq=gt.0')
     expect(paths[0]).toContain(
-      'tbl=in.(lesson_attempts,istqb_attempts,istqb_questions,istqb_question_events,istqb_term_answers)',
+      'tbl=in.(lesson_attempts,istqb_attempts,istqb_questions,istqb_question_events,istqb_term_answers,account_prefs)',
     )
     expect(paths[1]).toContain('seq=gt.20')
     expect(pulled).toBe(3)
@@ -263,6 +263,26 @@ describe('web sync – cache', () => {
     await pullChanges(client, cache, { pageSize: 50 })
     expect(paths).toHaveLength(1)
     expect(paths[0]).toContain('seq=gt.21')
+  })
+
+  it('backfills only the per-account prefs table for a cache made by app 1.1.0', async () => {
+    const paths: string[] = []
+    const client: RestClient = {
+      json: async <T>(path: string) => {
+        paths.push(path)
+        return [] as T
+      },
+      rpc: async () => {
+        throw new Error('unused')
+      },
+    }
+    const v110 = { ...emptyCache('u'), cursor: 40, tables: PULL_TABLES.filter((t) => t !== 'account_prefs') }
+    const { cache } = await pullChanges(client, v110, { pageSize: 50 })
+    expect(paths[0]).toContain('seq=gt.0')
+    expect(paths[0]).toContain('tbl=in.(account_prefs)')
+    expect(paths[1]).toContain('seq=gt.40')
+    expect(cache.cursor).toBe(40)
+    expect(cache.tables).toEqual([...PULL_TABLES])
   })
 
   it('builds the pull path with a sane cursor', () => {

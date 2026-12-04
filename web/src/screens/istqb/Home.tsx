@@ -1,10 +1,21 @@
 // Tổng quan ISTQB: mức sẵn sàng, điểm đề chuẩn, tiến độ theo chương và cấp K, LO yếu nhất
-import { AlertTriangle, ArrowRight, ClipboardList, Lightbulb, PlayCircle, ShieldCheck } from 'lucide-react'
-import { useMemo } from 'react'
+import {
+  AlertTriangle,
+  ArrowRight,
+  CircleHelp,
+  ClipboardList,
+  Lightbulb,
+  PlayCircle,
+  ShieldCheck,
+  Target,
+} from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { breakdown, CONFIDENCE_VI, historyStats, readinessOf, READINESS_VI } from '@modules/istqb/shared/analysis'
 import { scoreTrendOf, SCORE_TREND_VI } from '@modules/istqb/shared/report'
-import { BarChart, Button, Card, Chip, Empty, SectionTitle, Stat, cx } from '../../components/ui'
+import { TodayCard, type NextStep } from '../../components/Goal'
+import { BarChart, Button, Card, Chip, Empty, SectionTitle, Sheet, Stat, cx } from '../../components/ui'
+import { istqbAnsweredByDay } from '../../lib/daily'
 import { useApp } from '../../store'
 import { BandChip, CHAPTER_TITLE, GroupBar, LESSONS, loadRun, SYLLABUS, useIstqb } from './parts'
 
@@ -18,6 +29,8 @@ const LEVEL_TONE = {
 export default function IstqbHome() {
   const navigate = useNavigate()
   const userId = useApp((s) => s.userId)
+  const cache = useApp((s) => s.cache)
+  const [help, setHelp] = useState(false)
   const { done, mastery } = useIstqb()
   const run = loadRun(userId)
   const data = useMemo(() => {
@@ -32,6 +45,31 @@ export default function IstqbHome() {
     return { readiness, stats, chapters, kLevels, std, weakest, trend: scoreTrendOf(stats) }
   }, [done, mastery])
   const { readiness, stats } = data
+  const byDay = useMemo(() => istqbAnsweredByDay(cache), [cache])
+  // Việc nên làm tiếp, theo dữ liệu riêng của người học
+  const weakLo = data.weakest.find((m) => m.pct < SYLLABUS.exam.passPercent)
+  const next: NextStep | null = run
+    ? null
+    : stats.standardAttempts === 0
+      ? {
+          label: 'Làm đề thi thử chuẩn đầu tiên',
+          hint: 'Để biết bạn đang ở đâu so với mức đạt 65%',
+          icon: <ClipboardList className="size-5" />,
+          onClick: () => navigate('/istqb/practice'),
+        }
+      : weakLo
+        ? {
+            label: `Luyện LO yếu nhất: ${weakLo.lo}`,
+            hint: `${LESSONS[weakLo.lo]?.titleVi ?? ''} · đang đúng ${weakLo.correct}/${weakLo.answered}`,
+            icon: <Target className="size-5" />,
+            onClick: () => navigate(`/istqb/practice?lo=${encodeURIComponent(weakLo.lo)}`),
+          }
+        : {
+            label: 'Luyện thích ứng hôm nay',
+            hint: 'App chọn câu theo điểm yếu và câu bạn chưa gặp',
+            icon: <Target className="size-5" />,
+            onClick: () => navigate('/istqb/practice'),
+          }
 
   return (
     <div className="space-y-3">
@@ -48,10 +86,20 @@ export default function IstqbHome() {
         </Card>
       )}
 
+      <TodayCard mode="istqb" answeredByDay={byDay} next={next} />
+
       <Card>
         <div className="mb-2 flex items-center gap-2">
           <ShieldCheck className="size-5 text-accent" />
           <h2 className="flex-1 font-semibold">Mức sẵn sàng thi CTFL</h2>
+          <button
+            type="button"
+            onClick={() => setHelp(true)}
+            aria-label="Giải thích các chỉ số"
+            className="inline-flex size-8 items-center justify-center rounded-md text-muted active:bg-surface-2"
+          >
+            <CircleHelp className="size-5" />
+          </button>
           <Chip>{CONFIDENCE_VI[readiness.confidence]}</Chip>
         </div>
         <div
@@ -213,6 +261,31 @@ export default function IstqbHome() {
           ))}
         </Card>
       )}
+
+      <Sheet open={help} onClose={() => setHelp(false)} title="Các chỉ số nghĩa là gì?">
+        <div className="space-y-3 text-sm">
+          <p>
+            <b>Mức sẵn sàng</b> ước lượng từ các đề chuẩn 40 câu gần nhất: bạn cần đạt từ {SYLLABUS.exam.passScore}/40 (
+            {SYLLABUS.exam.passPercent}%) để đỗ. Bài luyện thích ứng không tính vì câu được chọn lệch về điểm yếu.
+          </p>
+          <p>
+            <b>Độ tin cậy</b> cho biết ước lượng chắc tới đâu: càng nhiều đề chuẩn, càng phủ nhiều LO thì càng tin cậy.
+          </p>
+          <p>
+            <b>LO (Learning Objective)</b> là một mục tiêu học trong giáo trình, ví dụ FL-4.2.1. Đề thi thật rải câu
+            theo LO.
+          </p>
+          <p>
+            <b>Cấp K</b>: K1 là nhớ định nghĩa, K2 là hiểu và giải thích, K3 là áp dụng vào tình huống (thường là câu
+            bài tập kỹ thuật kiểm thử).
+          </p>
+          <p>
+            <b>Mức nắm vững của LO</b> (yếu, cơ bản, khá, vững…) tính từ các câu của LO đó bạn đã làm, câu gần đây có
+            trọng số cao hơn.
+          </p>
+          <p className="text-xs text-muted">Vạch dọc trên các thanh tiến độ là ngưỡng đạt 65%.</p>
+        </div>
+      </Sheet>
     </div>
   )
 }

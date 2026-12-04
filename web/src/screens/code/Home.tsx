@@ -1,7 +1,10 @@
 // Tổng quan luyện thi Java 1Z0-830: thông tin kỳ thi, bước tiếp theo, tiến độ từng mảng, thi thử gần nhất
 import { ArrowRight, Award, BookOpen, ExternalLink, Laptop, Target, Timer } from 'lucide-react'
+import { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CERT_EXAM, certNextStep } from '@modules/code/shared/cert'
+import { TodayCard } from '../../components/Goal'
+import { certAnsweredByDay } from '../../lib/daily'
 import { Button, Card, Chip, ProgressBar, SectionTitle, Stat } from '../../components/ui'
 import { BANK } from '../../lib/cert'
 import { useApp } from '../../store'
@@ -16,6 +19,8 @@ export default function CodeHome() {
   const read = areas.filter((a) => a.lessonRead).length
   const answered = areas.reduce((s, a) => s + a.answered, 0)
   const last = mocks[0]
+  const cache = useApp((s) => s.cache)
+  const byDay = useMemo(() => certAnsweredByDay(cache), [cache])
 
   const stepText =
     step.kind === 'lesson'
@@ -34,6 +39,7 @@ export default function CodeHome() {
 
   return (
     <div className="space-y-3">
+      <TodayCard mode="code" answeredByDay={byDay} next={null} />
       <Card>
         <div className="flex items-start gap-3">
           <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">

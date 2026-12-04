@@ -1,9 +1,13 @@
 // Thành phần dùng chung của các trang ISTQB: nhãn mức nắm vững, mức sẵn sàng, thân câu hỏi
+import { Languages } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { Badge, cx } from '@/components/ui'
 import { api } from '@/lib/api'
 import { Markdown } from '../../../code/renderer/components/Markdown'
 import type { Confidence, MasteryBand, Readiness } from '../../shared/analysis'
+import { localize, QUESTION_LANGS } from '../../shared/lang'
 import type { QuestionOption } from '../../shared/types'
+import { useQuestionLang } from '../lang'
 
 // Nhãn và màu cho từng mức nắm vững
 export const BAND: Record<MasteryBand, { vi: string; tone: 'danger' | 'warning' | 'info' | 'accent' | 'success' }> = {
@@ -93,7 +97,10 @@ export function QuestionBody({
   correct,
   disabled,
   size = 'md',
+  translatable,
 }: {
+  // Hiện theo ngôn ngữ đề người học chọn (đề thi, xem lại); trang quản lý ngân hàng câu luôn hiện bản gốc
+  translatable?: boolean
   stem: string
   options: QuestionOption[]
   select: number
@@ -106,9 +113,72 @@ export function QuestionBody({
   size?: 'md' | 'lg'
 }) {
   const lg = size === 'lg'
+  const [lang, setLang] = useQuestionLang()
+  const [original, setOriginal] = useState(false)
+  const loc = useMemo(
+    () => localize({ stem, options }, translatable && !original ? lang : 'en'),
+    [stem, options, translatable, original, lang],
+  )
+  const shown = translatable ? loc.options : options
   return (
     <div className={lg ? 'space-y-5' : 'space-y-3'}>
-      <Markdown text={stem} className={lg ? 'text-base leading-7' : 'text-[15px] leading-relaxed'} />
+      {translatable && (
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="inline-flex rounded-md border border-line p-0.5" role="tablist" aria-label="Ngôn ngữ đề">
+            {QUESTION_LANGS.map((l) => (
+              <button
+                key={l.value}
+                type="button"
+                role="tab"
+                aria-selected={lang === l.value}
+                title={l.hint}
+                onClick={() => {
+                  setOriginal(false)
+                  setLang(l.value)
+                }}
+                className={cx(
+                  'rounded px-2 py-1',
+                  lang === l.value ? 'bg-surface-2 font-semibold text-text' : 'text-muted hover:text-text',
+                )}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+          {lang !== 'en' && (loc.translated || original) && (
+            <button
+              type="button"
+              onClick={() => setOriginal((v) => !v)}
+              className="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
+            >
+              <Languages className="size-3.5" />
+              {original ? 'Xem bản tiếng Việt' : 'Xem bản gốc tiếng Anh'}
+            </button>
+          )}
+          {lang !== 'en' && loc.missing && !original && (
+            <span className="text-muted">Câu này chưa có bản dịch, đang hiện bản gốc tiếng Anh.</span>
+          )}
+        </div>
+      )}
+      <Markdown
+        text={translatable ? loc.stem : stem}
+        className={lg ? 'text-base leading-7' : 'text-[15px] leading-relaxed'}
+      />
+      {translatable && lang === 'bi' && loc.translated && !original && (
+        <details className="rounded-lg border border-line px-3 py-2 text-sm text-muted">
+          <summary className="cursor-pointer text-xs font-semibold">Đối chiếu song ngữ</summary>
+          <div lang="en" className="mt-2 space-y-2">
+            <Markdown text={stem} className="text-sm" />
+            <ul className="space-y-1">
+              {options.map((o) => (
+                <li key={o.key}>
+                  <b className="uppercase">{o.key}.</b> {o.text}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
+      )}
       {select > 1 && (
         <p className="inline-flex items-center gap-2 rounded-md bg-warning/15 px-2 py-1 text-xs font-semibold text-warning">
           Chọn {select} phương án
@@ -120,7 +190,7 @@ export function QuestionBody({
         </p>
       )}
       <div className={lg ? 'space-y-2.5' : 'space-y-2'} role={select > 1 ? 'group' : 'radiogroup'}>
-        {options.map((o) => {
+        {shown.map((o) => {
           const on = selected.includes(o.key)
           const isKey = correct?.includes(o.key)
           const state = correct ? (isKey ? 'key' : on ? 'wrong' : 'idle') : on ? 'on' : 'idle'

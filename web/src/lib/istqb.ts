@@ -1,5 +1,6 @@
 // Mode ISTQB trên điện thoại: đọc bài thi đã đồng bộ, dựng đề và chấm giống hệt desktop (src/modules/istqb/main/service.ts)
 // Bài đã nộp được đẩy lên dưới dạng dòng istqb_attempts cùng định dạng, nên desktop thấy như bài làm trên máy
+import type { QuestionLang } from '@modules/istqb/shared/lang'
 import { localDateKey } from '@core/dates'
 import { BUNDLED, LO_BY_ID, SYLLABUS } from '@modules/istqb/main/content'
 import {
@@ -141,6 +142,8 @@ export interface StartInput {
   rng?: () => number
   /** Luyện có xem đáp án ngay sau từng câu (chỉ luyện thích ứng và chẩn đoán). */
   instant?: boolean
+  /** Ngôn ngữ hiển thị đề lúc làm (chỉ lưu trên máy, không ảnh hưởng chấm điểm) */
+  lang?: QuestionLang
   /** LO cần dồn vào (luyện thích ứng từ trang bài học). */
   focusLos?: string[]
 }
@@ -165,7 +168,7 @@ export async function examIdOf(items: Pick<AttemptItem, 'qid' | 'qversion'>[]): 
 }
 
 // Bài thi đang làm trên điện thoại có thêm cờ luyện xem đáp án ngay (không lưu vào bài đã nộp)
-export type LocalAttempt = AttemptRecord & { instant?: boolean; resumedAt?: string }
+export type LocalAttempt = AttemptRecord & { instant?: boolean; resumedAt?: string; lang?: QuestionLang }
 
 // Dựng đề theo chế độ, giống desktop IstqbService.start
 export async function startAttempt(input: StartInput): Promise<LocalAttempt> {
@@ -285,6 +288,7 @@ export async function startAttempt(input: StartInput): Promise<LocalAttempt> {
     passed: false,
     items,
     instant: input.mode !== 'standard' && !!input.instant,
+    lang: input.lang ?? 'vi',
   }
 }
 
@@ -337,7 +341,7 @@ export function submitAttempt(
   now: Date,
   uuid: () => string,
 ): { record: AttemptRecord; rows: PushRow[] } {
-  const { instant: _instant, resumedAt: _resumed, ...base } = a
+  const { instant: _instant, resumedAt: _resumed, lang: _lang, ...base } = a
   const { score, max } = scoreItems(base.items)
   const submittedAt = now.toISOString()
   const record: AttemptRecord = {

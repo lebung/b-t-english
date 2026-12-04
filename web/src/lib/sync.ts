@@ -19,6 +19,8 @@ export const PULL_TABLES = [
   'istqb_questions',
   'istqb_question_events',
   'istqb_term_answers',
+  // Hồ sơ học riêng của tài khoản (chỉ bản web/điện thoại dùng)
+  'account_prefs',
 ] as const
 export type PullTable = (typeof PULL_TABLES)[number]
 

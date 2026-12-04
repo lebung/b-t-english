@@ -1,0 +1,88 @@
+// Hồ sơ học riêng của từng tài khoản (ngôn ngữ đề ISTQB, ngày thi, mục tiêu mỗi ngày),
+// lưu thành một dòng đồng bộ nên mọi điện thoại đăng nhập cùng tài khoản thấy như nhau.
+// Bản máy tính bỏ qua bảng này (không có trong danh sách bảng đồng bộ của desktop).
+import { isQuestionLang, type QuestionLang } from '@modules/istqb/shared/lang'
+import type { PushRow, SyncCache } from './sync'
+
+export const PREFS_TABLE = 'account_prefs'
+export const PREFS_KEY = 'singleton'
+export const DAILY_CHOICES = [5, 10, 20, 40] as const
+
+export interface AccountPrefs {
+  istqbLang: QuestionLang
+  nonNative: boolean
+  istqbExamDate: string | null
+  certExamDate: string | null
+  /** Số câu luyện mỗi ngày (ISTQB + Java) */
+  dailyQuestions: number
+  /** Đã qua bước thiết lập ban đầu của từng chế độ */
+  setup: { istqb: boolean; code: boolean }
+  updatedAt: string | null
+}
+
+export const DEFAULT_PREFS: AccountPrefs = {
+  istqbLang: 'vi',
+  nonNative: true,
+  istqbExamDate: null,
+  certExamDate: null,
+  dailyQuestions: 10,
+  setup: { istqb: false, code: false },
+  updatedAt: null,
+}
+
+const isDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
+
+// Đọc hồ sơ từ cache; dữ liệu hỏng hoặc thiếu thì dùng mặc định từng trường
+export function parsePrefs(raw: unknown): AccountPrefs {
+  let p: Record<string, unknown> = {}
+  try {
+    p = (typeof raw === 'string' ? JSON.parse(raw) : raw) as Record<string, unknown>
+  } catch {
+    p = {}
+  }
+  if (!p || typeof p !== 'object') p = {}
+  const setup = (p.setup ?? {}) as Record<string, unknown>
+  const daily = Number(p.dailyQuestions)
+  return {
+    istqbLang: isQuestionLang(p.istqbLang) ? p.istqbLang : DEFAULT_PREFS.istqbLang,
+    nonNative: typeof p.nonNative === 'boolean' ? p.nonNative : DEFAULT_PREFS.nonNative,
+    istqbExamDate: isDate(p.istqbExamDate) ? p.istqbExamDate : null,
+    certExamDate: isDate(p.certExamDate) ? p.certExamDate : null,
+    dailyQuestions: Number.isInteger(daily) && daily >= 1 && daily <= 200 ? daily : DEFAULT_PREFS.dailyQuestions,
+    setup: { istqb: setup.istqb === true, code: setup.code === true },
+    updatedAt: typeof p.updatedAt === 'string' ? p.updatedAt : null,
+  }
+}
+
+export function accountPrefs(cache: SyncCache | null): AccountPrefs {
+  const r = cache?.rows[PREFS_TABLE]?.[PREFS_KEY]
+  if (!r || r.deleted) return { ...DEFAULT_PREFS, setup: { ...DEFAULT_PREFS.setup } }
+  return parsePrefs(r.data.json)
+}
+
+export function prefsRows(cur: AccountPrefs, patch: Partial<AccountPrefs>, now: Date): PushRow[] {
+  const next: AccountPrefs = {
+    ...cur,
+    ...patch,
+    setup: { ...cur.setup, ...(patch.setup ?? {}) },
+    updatedAt: now.toISOString(),
+  }
+  return [
+    {
+      tbl: PREFS_TABLE,
+      row_key: PREFS_KEY,
+      data: { json: JSON.stringify(next), updated_at: next.updatedAt },
+      deleted: false,
+      client_updated_at: next.updatedAt!,
+    },
+  ]
+}
+
+// Số ngày tới ngày thi (theo lịch máy), âm nếu đã qua
+export function daysUntil(date: string | null, now: Date): number | null {
+  if (!date) return null
+  const [y, m, d] = date.split('-').map(Number)
+  const target = Date.UTC(y!, m! - 1, d!)
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.round((target - today) / 86_400_000)
+}

@@ -8,6 +8,8 @@ Bấm tên chế độ trên thanh tiêu đề để đổi chế độ học, n
 - **ISTQB**: Tổng quan (mức sẵn sàng, điểm đề chuẩn, tiến độ theo chương và cấp K, LO cần ôn), Luyện thi (đề chuẩn 40 câu, luyện thích ứng, chẩn đoán, luyện riêng một LO), Bài học theo LO, Thuật ngữ (tra cứu và luyện), Lịch sử kèm xem lại từng câu.
 - **Lập trình**: luyện thi Java SE 21 (1Z0-830) gồm 11 bài học, luyện theo mảng, thi thử 50 câu, lịch sử.
 
+Đề ISTQB học và thi được bằng tiếng Việt, song ngữ hoặc tiếng Anh như thi thật (bản dịch không chính thức của B&T, nút xem bản gốc). Lần đầu vào ISTQB hoặc Lập trình, app hỏi ngày thi và số câu mỗi ngày (lưu theo tài khoản) rồi hiện thẻ Hôm nay: tiến độ so với mục tiêu, chuỗi ngày học, đếm ngược ngày thi và việc nên làm tiếp. Phản biện trải nghiệm và kế hoạch test: `docs/MOBILE_UX_REVIEW.md`.
+
 Bài làm trên điện thoại được ghi đúng định dạng của bản máy tính (`istqb_attempts`, `lesson_attempts`, `istqb_term_answers`, `activity_log`), nên hai bên thấy chung tiến độ. Đề mẫu chính thức ISTQB, câu nhập từ ảnh và bài tập viết code chạy Java chỉ có trên máy tính.
 
 ## Lấy file cài

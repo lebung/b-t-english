@@ -6,11 +6,13 @@ import { behaviourOf, breakdown, isCorrect, isSkipped } from '@modules/istqb/sha
 import { Button, Card, Chip, Empty, SectionTitle, Segmented, Stat, cx } from '../../components/ui'
 import { clock, MODE_VI } from '../../lib/istqb'
 import { useApp } from '../../store'
+import { usePrefs } from '../../usePrefs'
 import { CHAPTER_TITLE, fmtDate, GroupBar, ReviewCard, useIstqb } from './parts'
 
 type Filter = 'all' | 'wrong' | 'skipped' | 'marked'
 
 export default function IstqbResult() {
+  const [acct] = usePrefs()
   const { id } = useParams()
   const lang = useApp((s) => s.lang)
   const { attempts } = useIstqb()
@@ -130,7 +132,7 @@ export default function IstqbResult() {
         {items.length === 0 ? (
           <Empty>Không có câu nào trong mục này.</Empty>
         ) : (
-          items.map(({ it, i }) => <ReviewCard key={i} it={it} index={i} />)
+          items.map(({ it, i }) => <ReviewCard key={i} it={it} index={i} lang={acct.istqbLang} />)
         )}
       </div>
       <Link to="/istqb/practice" className="block">

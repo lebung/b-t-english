@@ -1,11 +1,12 @@
 // Phần dùng chung của các màn ISTQB: dữ liệu từ cache, bài đang làm, nhãn mức nắm vững, xem lại câu hỏi
-import { CheckCircle2, CircleDashed, Flag, XCircle } from 'lucide-react'
-import { useMemo, type ReactNode } from 'react'
+import { CheckCircle2, CircleDashed, Flag, Languages, XCircle } from 'lucide-react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CHAPTER_TITLE, LESSONS, SYLLABUS } from '@modules/istqb/main/content'
 import { isCorrect, isSkipped, masteryByLo, MASTERY_BANDS, type MasteryBand } from '@modules/istqb/shared/analysis'
 import { MISCONCEPTION_VI } from '@modules/istqb/shared/report'
-import type { AttemptItem } from '@modules/istqb/shared/types'
+import { localize, type QuestionLang } from '@modules/istqb/shared/lang'
+import type { AttemptItem, QuestionOption } from '@modules/istqb/shared/types'
 import { Markdown } from '../../components/Markdown'
 import { Chip, cx } from '../../components/ui'
 import { attemptsFromCache, questionsFromCache, submittedOf, type LocalAttempt } from '../../lib/istqb'
@@ -227,8 +228,73 @@ export function ItemMeta({ it, extra }: { it: Pick<AttemptItem, 'lo' | 'k' | 'ch
   )
 }
 
+// Đề và phương án theo ngôn ngữ người học chọn; luôn có nút đối chiếu bản gốc tiếng Anh.
+// Câu chưa có bản dịch hiện bản gốc và ghi rõ, không dịch máy.
+export function LocalizedQuestion({
+  it,
+  lang,
+  textClass,
+  renderOptions,
+}: {
+  it: Pick<AttemptItem, 'qid' | 'stem' | 'options'>
+  lang: QuestionLang
+  textClass?: string
+  renderOptions: (options: QuestionOption[]) => ReactNode
+}) {
+  const [original, setOriginal] = useState(false)
+  const loc = useMemo(() => localize(it, original ? 'en' : lang), [it, lang, original])
+  const canToggle = lang !== 'en' && (loc.translated || original)
+  return (
+    <>
+      {lang !== 'en' && loc.missing && !original && (
+        <p className="rounded-lg bg-surface-2 px-3 py-2 text-xs text-muted" data-testid="istqb-untranslated">
+          Câu này chưa có bản dịch tiếng Việt, đang hiện bản gốc tiếng Anh. Lời giải vẫn bằng tiếng Việt.
+        </p>
+      )}
+      <div data-testid="istqb-stem" lang={loc.translated ? 'vi' : 'en'}>
+        <Markdown text={loc.stem} className={textClass ?? 'space-y-3 text-[16px] leading-relaxed'} />
+      </div>
+      {canToggle && (
+        <button
+          type="button"
+          onClick={() => setOriginal((v) => !v)}
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-1 text-xs font-semibold text-accent active:bg-surface-2"
+          data-testid="istqb-toggle-original"
+        >
+          <Languages className="size-4" />
+          {original ? 'Xem bản tiếng Việt' : 'Xem bản gốc tiếng Anh'}
+        </button>
+      )}
+      {lang === 'bi' && loc.translated && !original && (
+        <details className="rounded-lg border border-line px-3 py-2 text-sm text-muted">
+          <summary className="cursor-pointer text-xs font-semibold">Đối chiếu song ngữ</summary>
+          <div lang="en" className="mt-2 space-y-2">
+            <Markdown text={loc.original.stem} className="space-y-2 text-sm" />
+            <ul className="space-y-1">
+              {loc.original.options.map((o) => (
+                <li key={o.key}>
+                  <b className="uppercase">{o.key}.</b> {o.text}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
+      )}
+      {renderOptions(loc.options)}
+    </>
+  )
+}
+
 // Thẻ xem lại một câu đã nộp
-export function ReviewCard({ it, index }: { it: AttemptItem & { hidden?: boolean }; index: number }) {
+export function ReviewCard({
+  it,
+  index,
+  lang = 'vi',
+}: {
+  it: AttemptItem & { hidden?: boolean }
+  index: number
+  lang?: QuestionLang
+}) {
   const ok = isCorrect(it)
   const skipped = isSkipped(it)
   const tag = ok ? null : (it.given.map((g) => it.misconceptions[g]).find(Boolean) ?? null)
@@ -257,20 +323,26 @@ export function ReviewCard({ it, index }: { it: AttemptItem & { hidden?: boolean
           <p className="text-sm text-muted">Nội dung câu này chỉ lưu trên máy đã nhập nó (đề mẫu chính thức).</p>
         ) : (
           <>
-            <Markdown text={it.stem} className="space-y-3 text-[15px] leading-relaxed" />
-            <div className="space-y-2">
-              {it.options.map((o) => (
-                <OptionButton
-                  key={o.key}
-                  k={o.key}
-                  text={o.text}
-                  selected={it.given.includes(o.key)}
-                  multi={it.select > 1}
-                  state={optionState(it, o.key)}
-                  disabled
-                />
-              ))}
-            </div>
+            <LocalizedQuestion
+              it={it}
+              lang={lang}
+              textClass="space-y-3 text-[15px] leading-relaxed"
+              renderOptions={(options) => (
+                <div className="space-y-2">
+                  {options.map((o) => (
+                    <OptionButton
+                      key={o.key}
+                      k={o.key}
+                      text={o.text}
+                      selected={it.given.includes(o.key)}
+                      multi={it.select > 1}
+                      state={optionState(it, o.key)}
+                      disabled
+                    />
+                  ))}
+                </div>
+              )}
+            />
             {skipped && <p className="text-sm text-warning">Bạn bỏ trống câu này.</p>}
             {tag && <Chip tone="danger">{MISCONCEPTION_VI[tag]}</Chip>}
             <Explanation it={it} />

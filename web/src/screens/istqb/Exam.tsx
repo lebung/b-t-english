@@ -3,11 +3,20 @@ import { ChevronLeft, ChevronRight, Flag, Grid3x3, Send, Timer } from 'lucide-re
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isCorrect } from '@modules/istqb/shared/analysis'
-import { Markdown } from '../../components/Markdown'
-import { Button, Card, Chip, Empty, ProgressBar, Sheet, cx } from '../../components/ui'
+import { QUESTION_LANGS, type QuestionLang } from '@modules/istqb/shared/lang'
+import { Button, Card, Chip, Empty, ProgressBar, Segmented, Sheet, cx } from '../../components/ui'
 import { answerItem, clock, submitAttempt, type LocalAttempt } from '../../lib/istqb'
 import { useApp } from '../../store'
-import { clearRun, Explanation, ItemMeta, loadRun, OptionButton, optionState, saveRun } from './parts'
+import {
+  clearRun,
+  Explanation,
+  ItemMeta,
+  loadRun,
+  LocalizedQuestion,
+  OptionButton,
+  optionState,
+  saveRun,
+} from './parts'
 
 type Run = LocalAttempt & { revealed?: number[] }
 
@@ -225,23 +234,27 @@ export default function IstqbExam() {
             ) : null
           }
         />
-        <div data-testid="istqb-stem">
-          <Markdown text={it.stem} className="space-y-3 text-[16px] leading-relaxed" />
-        </div>
-        <div className="space-y-2">
-          {it.options.map((o) => (
-            <OptionButton
-              key={o.key}
-              k={o.key}
-              text={o.text}
-              multi={multi}
-              selected={it.given.includes(o.key)}
-              state={revealed ? optionState(it, o.key) : null}
-              disabled={revealed}
-              onClick={() => choose(o.key)}
-            />
-          ))}
-        </div>
+        <LocalizedQuestion
+          key={`${it.qid}:${a.lang ?? 'vi'}`}
+          it={it}
+          lang={a.lang ?? 'vi'}
+          renderOptions={(options) => (
+            <div className="space-y-2">
+              {options.map((o) => (
+                <OptionButton
+                  key={o.key}
+                  k={o.key}
+                  text={o.text}
+                  multi={multi}
+                  selected={it.given.includes(o.key)}
+                  state={revealed ? optionState(it, o.key) : null}
+                  disabled={revealed}
+                  onClick={() => choose(o.key)}
+                />
+              ))}
+            </div>
+          )}
+        />
         {a.instant && !revealed && (
           <Button
             variant="primary"
@@ -315,6 +328,14 @@ export default function IstqbExam() {
               {x.marked && <Flag className="absolute right-1 top-1 size-3 text-warning" />}
             </button>
           ))}
+        </div>
+        <div className="mt-4">
+          <div className="mb-1.5 text-xs font-semibold text-muted">Ngôn ngữ đề</div>
+          <Segmented
+            value={a.lang ?? 'vi'}
+            options={QUESTION_LANGS.map((l) => ({ value: l.value, label: l.label }))}
+            onChange={(v) => persist({ ...a, lang: v as QuestionLang })}
+          />
         </div>
         <Button
           variant="primary"

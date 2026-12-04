@@ -245,6 +245,7 @@ export default function IstqbExamPage() {
             <span className={cx('ml-auto text-xs', q.official ? 'text-info' : 'text-faint')}>{q.originLabel}</span>
           </div>
           <QuestionBody
+            translatable
             stem={q.stem}
             options={q.options}
             select={q.select}

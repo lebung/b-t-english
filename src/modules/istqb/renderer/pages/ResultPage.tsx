@@ -92,7 +92,14 @@ function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: st
         </span>{' '}
         · {it.originLabel}
       </p>
-      <QuestionBody stem={it.stem} options={it.options} select={it.select} selected={it.given} correct={it.correct} />
+      <QuestionBody
+        translatable
+        stem={it.stem}
+        options={it.options}
+        select={it.select}
+        selected={it.given}
+        correct={it.correct}
+      />
       {it.explanation && (
         <div className="space-y-2 rounded-xl bg-surface-2 p-4 text-sm">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">
