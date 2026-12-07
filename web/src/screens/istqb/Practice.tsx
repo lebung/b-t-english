@@ -83,11 +83,25 @@ export default function IstqbPractice() {
   }
   // Ngôn ngữ thi chọn trước khi làm; trong bài không đổi, không có bản dịch. Tiếng Việt không cộng thêm giờ
   const examLang: 'vi' | 'en' = acct.istqbLang === 'en' ? 'en' : 'vi'
+  // Các bộ đề mẫu chính thức đã có (đồng bộ từ máy tính)
+  const sampleSets = Object.entries(
+    questions
+      .filter((q) => q.official && q.status === 'approved')
+      .reduce<Record<string, { count: number; vi: boolean }>>((m, q) => {
+        const p = q.provenance as { sampleSet?: string; lang?: string }
+        if (!p.sampleSet) return m
+        const cur = m[p.sampleSet] ?? { count: 0, vi: true }
+        m[p.sampleSet] = { count: cur.count + 1, vi: cur.vi && p.lang === 'vi' }
+        return m
+      }, {}),
+  )
+    .map(([set, v]) => ({ set, ...v }))
+    .sort((a, b) => a.set.localeCompare(b.set))
   const minutes = examLang === 'en' && nonNative ? SYLLABUS.exam.minutesNonNative : SYLLABUS.exam.minutes
 
-  const start = async (mode: StartMode, focusLos?: string[]) => {
+  const start = async (mode: StartMode, focusLos?: string[], sampleSet?: string) => {
     if (!userId || run) return
-    setBusy(mode + (focusLos ? 'focus' : ''))
+    setBusy(mode + (focusLos ? 'focus' : '') + (sampleSet ?? ''))
     setErr(null)
     let notes: string[] = []
     let questions = questionsList
@@ -121,6 +135,7 @@ export default function IstqbPractice() {
         instant: prefs.instant,
         focusLos,
         lang: examLang,
+        sampleSet,
         ...(examLang === 'vi' ? { examLang: 'vi' as const } : {}),
       })
       saveRun(userId, { ...a, resumedAt: new Date().toISOString() })
@@ -293,14 +308,32 @@ export default function IstqbPractice() {
         {done.length === 0 && <p className="text-xs text-faint">Cần nộp ít nhất một bài trước.</p>}
       </ModeCard>
 
-      <Card className="flex items-start gap-3 bg-surface-2 shadow-none">
-        <FileText className="mt-0.5 size-5 shrink-0 text-faint" />
-        <p className="text-xs text-muted">
-          Đề mẫu chính thức ISTQB và câu nhập trên máy tính chỉ lưu trên máy đã nhập (không đồng bộ), nên chế độ "Đề
-          mẫu" chỉ làm được trên máy tính. Câu bạn nhập trên điện thoại này được dùng trong bài luyện ở đây. Ngân hàng
-          câu luyện: {questions.filter((q) => q.status === 'approved' && !q.official).length} câu đã duyệt.
+      <ModeCard
+        icon={<FileText className="size-5" />}
+        title="Đề mẫu chính thức ISTQB"
+        body={
+          sampleSets.length
+            ? 'Đề mẫu chính thức đã nhập trên máy tính, đồng bộ qua tài khoản của bạn. Làm như thi thật, chấm khi nộp.'
+            : 'Chưa có đề mẫu nào trên tài khoản. Đề mẫu nhập trên máy tính sẽ tự đồng bộ sang đây.'
+        }
+      >
+        {sampleSets.map((s) => (
+          <Button
+            key={s.set}
+            className="w-full"
+            loading={busy === 'sample' + s.set}
+            disabled={!!run}
+            onClick={() => void start('sample', undefined, s.set)}
+            data-testid={`istqb-start-sample-${s.set}`}
+          >
+            Đề mẫu {s.set}
+            {s.vi ? ' (tiếng Việt)' : ''} · {s.count} câu
+          </Button>
+        ))}
+        <p className="text-xs text-faint">
+          Ngân hàng câu luyện: {questions.filter((q) => q.status === 'approved' && !q.official).length} câu đã duyệt.
         </p>
-      </Card>
+      </ModeCard>
 
       <Sheet open={confirmDiscard} onClose={() => setConfirmDiscard(false)} title="Huỷ bài đang làm?">
         <p className="text-sm text-muted">Bài chưa nộp sẽ bị xoá và không tính vào kết quả.</p>

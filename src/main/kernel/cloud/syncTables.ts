@@ -39,32 +39,8 @@ export interface SyncTableSpec {
   redact?: (data: Record<string, unknown>) => Record<string, unknown>
 }
 
-// Câu ISTQB nhập từ đề mẫu chính thức hoặc tài liệu của người học: chỉ lưu trên máy đã nhập
-const ISTQB_PRIVATE_SOURCES = "('sample-import', 'image-import')"
-const privateId = (col: string) => `(${col} LIKE 'sample-%' OR ${col} LIKE 'img-%')`
-export const ISTQB_HIDDEN_TEXT = 'Nội dung câu này chỉ lưu trên máy đã nhập nó.'
-
-// Bài thi có câu nhập riêng vẫn đồng bộ điểm và LO, nhưng bỏ đề và phương án của các câu đó
-function redactAttempt(data: Record<string, unknown>): Record<string, unknown> {
-  let a: { items?: Record<string, unknown>[] }
-  try {
-    a = JSON.parse(String(data.data)) as typeof a
-  } catch {
-    return data
-  }
-  const items = (a.items ?? []).map((it) =>
-    it.official || it.source === 'sample-import' || it.source === 'image-import'
-      ? {
-          ...it,
-          stem: ISTQB_HIDDEN_TEXT,
-          options: ((it.options as { key: string }[]) ?? []).map((o) => ({ key: o.key, text: '…' })),
-          misconceptions: {},
-          hidden: true,
-        }
-      : it,
-  )
-  return { ...data, data: JSON.stringify({ ...a, items }) }
-}
+// Câu ISTQB nhập riêng (đề mẫu chính thức, tài liệu của người học) cũng đồng bộ: dữ liệu trên tài khoản
+// chỉ chủ tài khoản đọc được (RLS theo user_id), để dùng được ở mọi máy và điện thoại của người học
 
 // Mốc rất cũ cho dòng placeholder, để dữ liệu thật từ máy khác luôn thắng
 const EPOCH = "'1970-01-01T00:00:00.000Z'"
@@ -173,7 +149,6 @@ export const SYNC_TABLES: SyncTableSpec[] = [
     key: "$.id || '#' || $.version",
     frozen: '1',
     since: '1.34.0',
-    local: `r.source IN ${ISTQB_PRIVATE_SOURCES} OR json_extract(r.data, '$.private') = 1`,
   },
   {
     tbl: 'istqb_question_events',
@@ -182,7 +157,6 @@ export const SYNC_TABLES: SyncTableSpec[] = [
     autoId: true,
     frozen: '1',
     since: '1.34.0',
-    local: privateId('r.qid'),
   },
   {
     tbl: 'istqb_attempts',
@@ -193,9 +167,6 @@ export const SYNC_TABLES: SyncTableSpec[] = [
     ts: 'COALESCE($.submitted_at, $.started_at)',
     frozen: "$.status = 'submitted'",
     since: '1.34.0',
-    local: `EXISTS (SELECT 1 FROM json_each(r.data, '$.items') i WHERE json_extract(i.value, '$.official') = 1
-      OR json_extract(i.value, '$.source') IN ${ISTQB_PRIVATE_SOURCES})`,
-    redact: redactAttempt,
   },
   {
     tbl: 'istqb_reports',
@@ -205,8 +176,6 @@ export const SYNC_TABLES: SyncTableSpec[] = [
     key: "$.kind || ':' || $.subject || ':' || $.version",
     frozen: '1',
     since: '1.34.0',
-    // Giải thích AI của một câu nhập riêng có thể trích đề
-    local: `r.kind = 'explanation' AND EXISTS (SELECT 1 FROM json_each(r.question_ids) q WHERE ${privateId('q.value')})`,
   },
   {
     tbl: 'istqb_check_answers',
@@ -224,9 +193,6 @@ export const SYNC_TABLES: SyncTableSpec[] = [
     pk: 'id',
     autoId: true,
     since: '1.34.0',
-    // Hội thoại hỏi thêm hoặc phản biện về một câu nhập riêng có thể trích đề
-    local: `EXISTS (SELECT 1 FROM istqb_tutor_messages m WHERE m.thread = r.thread
-      AND ${privateId("json_extract(m.context, '$.questionId')")})`,
   },
 ]
 

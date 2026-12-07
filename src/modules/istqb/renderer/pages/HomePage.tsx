@@ -356,7 +356,7 @@ export default function IstqbHomePage() {
                 body={
                   data.sampleSets.length
                     ? `Đã nhập: ${data.sampleSets.map((s) => `đề ${s.set} (${s.questions} câu)`).join(', ')}. Chỉ lưu trên máy này.`
-                    : 'Nhập từ ảnh hoặc văn bản đề mẫu trên máy bạn (không đóng gói, không đồng bộ).'
+                    : 'Nhập từ ảnh hoặc văn bản đề mẫu (không đóng gói trong app; đồng bộ qua tài khoản của bạn).'
                 }
               >
                 {data.sampleSets.map((s) => (

@@ -426,7 +426,7 @@ export default function IstqbHome() {
           <p className="mt-2 text-xs text-warning">Ngân hàng câu hỏi chưa đủ để ghép đề chuẩn 40 câu.</p>
         )}
         <p className="mt-2 text-[0.6875rem] text-faint">
-          Câu đề mẫu chính thức chỉ lưu trên máy đã nhập, không đồng bộ. Câu luyện tập do B&T biên soạn, không phải câu
+          Câu đề mẫu chính thức nhập trên máy tính, đồng bộ qua tài khoản của bạn. Câu luyện tập do B&T biên soạn, không phải câu
           hỏi chính thức của ISTQB. Ngưỡng đạt {PASS_PCT}%.
         </p>
       </Card>

@@ -726,7 +726,7 @@ export default function IstqbBankPage() {
             <details className="text-xs text-faint">
               <summary className="cursor-pointer">Cách AI xử lý câu nhập</summary>
               <p className="mt-1">
-                Câu nhập vào chỉ lưu trên máy này. Ảnh có đáp án (ví dụ trang đáp án, phương án được đánh dấu): dùng
+                Câu nhập vào được đồng bộ lên tài khoản của bạn (chỉ bạn xem được). Ảnh có đáp án (ví dụ trang đáp án, phương án được đánh dấu): dùng
                 đúng đáp án đó và AI viết giải thích. Không có đáp án: AI tự giải, một lượt AI khác giải lại độc lập để
                 đối chiếu, đáp án được gắn nhãn "Đáp án do AI giải". Mỗi câu có mục hỏi thêm và phản biện đáp án. Câu đề
                 mẫu được gắn nhãn chính thức và chỉ dùng trong chế độ "Đề mẫu".

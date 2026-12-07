@@ -501,7 +501,7 @@ describe('web ISTQB result: deep explanation, check answers, diagnostics', () =>
     expect(diag.items.every((it) => it.lo === lo && it.qid.startsWith('gen-'))).toBe(true)
   })
 
-  it('hides imported questions in the synced attempt but keeps the full local copy', async () => {
+  it('syncs imported questions in full to the learner own account', async () => {
     const imported: Question = {
       ...aiQuestion(),
       id: 'img-12345678',
@@ -531,8 +531,8 @@ describe('web ISTQB result: deep explanation, check answers, diagnostics', () =>
     const { record, rows } = submitAttempt(withImported, 30, new Date('2026-12-04T08:02:00Z'), seq('r'))
     expect(record.items[0]!.stem).toBe('SECRET')
     const synced = JSON.parse(String(rows[0]!.data.data)) as AttemptRecord
-    expect(synced.items[0]!.stem).not.toContain('SECRET')
-    expect((synced.items[0] as { hidden?: boolean }).hidden).toBe(true)
+    expect(synced.items[0]!.stem).toBe('SECRET')
+    expect((synced.items[0] as { hidden?: boolean }).hidden).toBeUndefined()
     expect(synced.items[1]!.stem).toBe(record.items[1]!.stem)
   })
 })

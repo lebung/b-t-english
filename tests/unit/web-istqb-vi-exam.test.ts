@@ -87,3 +87,41 @@ describe('Ngôn ngữ thi chọn trước cho mọi loại bài', () => {
     expect(modeLabel(a)).toBe('Luyện thích ứng')
   })
 })
+
+describe('Đề mẫu chính thức đồng bộ sang điện thoại', () => {
+  it('câu đề mẫu trên tài khoản dựng được đề mẫu, không lọt vào đề luyện', async () => {
+    const official = (n: number) => ({
+      ...questionsFromCache(null)[0]!,
+      id: `sample-A-${n}-vi`,
+      version: 1,
+      source: 'sample-import',
+      official: true,
+      private: true,
+      status: 'approved' as const,
+      provenance: { sampleSet: 'A', number: n, lang: 'vi' },
+      stem: `Câu mẫu ${n}`,
+    })
+    const cache = {
+      rows: {
+        istqb_questions: Object.fromEntries(
+          [2, 1].map((n) => [`k${n}`, { deleted: false, data: { data: JSON.stringify(official(n)) } }]),
+        ),
+      },
+    } as unknown as Parameters<typeof questionsFromCache>[0]
+    const questions = questionsFromCache(cache)
+    const a = await startAttempt({
+      mode: 'sample',
+      sampleSet: 'A',
+      nonNative: true,
+      attempts: [],
+      questions,
+      now: new Date('2026-12-07T08:00:00Z'),
+      uuid,
+    })
+    expect(a.items.map((it) => it.stem)).toEqual(['Câu mẫu 1', 'Câu mẫu 2'])
+    expect(a.config.examLang).toBe('vi')
+    expect(a.config.title).toContain('tiếng Việt')
+    const std = await exam('vi')
+    expect(std.items.some((it) => it.official)).toBe(false)
+  })
+})

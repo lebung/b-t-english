@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Kernel } from '../../src/main/kernel'
-import { ISTQB_HIDDEN_TEXT, SYNC_TABLE_MAP, SYNC_TABLES, NEVER_SYNCED } from '../../src/main/kernel/cloud/syncTables'
+import { SYNC_TABLE_MAP, SYNC_TABLES, NEVER_SYNCED } from '../../src/main/kernel/cloud/syncTables'
 import { PUSH_BATCH, PUSH_MAX_CHARS } from '../../src/main/kernel/cloud/sync'
 import { CONFIG_KEY, CONFIG_TABLE } from '../../src/main/kernel/cloud/configSync'
 import { GlossaryService } from '../../src/modules/istqb/main/glossary'
@@ -1057,7 +1057,7 @@ describe('sync – ISTQB progress', () => {
     await B.sync()
     expect(B.k.db.value('SELECT COUNT(*) FROM istqb_tutor_messages')).toBe(7)
   })
-  it('imported and official sample questions stay on the PC that imported them; their exams sync without the text', async () => {
+  it('imported and official sample questions sync to the learner own account and reach their other devices', async () => {
     const server = new FakeCloud()
     const A = await device(server)
     const now = new Date().toISOString()
@@ -1095,23 +1095,18 @@ describe('sync – ISTQB progress', () => {
     await A.sync()
 
     const rows = server.userRows(server.userId(EMAIL))
-    expect(rows.some((r) => r.tbl === 'istqb_questions')).toBe(false)
-    expect(rows.some((r) => r.tbl === 'istqb_question_events')).toBe(false)
-    expect(JSON.stringify(rows)).not.toContain('Secret stem')
-    expect(JSON.stringify(rows)).not.toMatch(/Secret (question chat|answer)/)
-    expect(rows.filter((r) => r.tbl === 'istqb_tutor_messages')).toHaveLength(1)
+    expect(rows.some((r) => r.tbl === 'istqb_questions')).toBe(true)
+    expect(rows.some((r) => r.tbl === 'istqb_question_events')).toBe(true)
+    expect(rows.filter((r) => r.tbl === 'istqb_tutor_messages')).toHaveLength(3)
 
+    // Máy khác của cùng tài khoản nhận đủ câu nhập riêng, hội thoại và bài thi nguyên văn
     const B = await device(server)
     await B.sync()
-    const synced = JSON.parse(B.k.db.value<string>('SELECT data FROM istqb_attempts WHERE id = ?', [exam.attemptId])!)
-    const original = JSON.parse(full)
-    expect(synced.items[0]).toMatchObject({ stem: ISTQB_HIDDEN_TEXT, hidden: true, given: original.items[0].given })
-    expect(synced.items[1]).toEqual(original.items[1])
-    expect(B.k.db.value('SELECT score FROM istqb_attempts')).toBe(
-      A.k.db.value('SELECT score FROM istqb_attempts WHERE id = ?', [exam.attemptId]),
-    )
+    expect(B.k.db.value("SELECT COUNT(*) FROM istqb_questions WHERE id = 'img-1234abcd'")).toBe(1)
+    expect(B.k.db.value("SELECT COUNT(*) FROM istqb_tutor_messages WHERE thread = 't-private'")).toBe(2)
+    expect(B.k.db.value<string>('SELECT data FROM istqb_attempts WHERE id = ?', [exam.attemptId])).toBe(full)
 
-    // Máy đã nhập vẫn giữ đầy đủ, kể cả khi đồng bộ lại hay đăng nhập lại (thay bằng dữ liệu tài khoản)
+    // Máy đã nhập vẫn giữ đầy đủ khi đồng bộ lại hay đăng nhập lại
     await A.sync()
     expect(A.k.db.value('SELECT data FROM istqb_attempts WHERE id = ?', [exam.attemptId])).toBe(full)
     A.k.db.run('DELETE FROM sync_state WHERE key = ?', ['active'])

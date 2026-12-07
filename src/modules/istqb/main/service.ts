@@ -98,6 +98,7 @@ import {
   mockAssessment,
   type AssessInput,
 } from './prompts'
+import { markPack, packQuestions, pendingPacks } from './packs'
 import { questionThread, type ReviewedQuestion } from './tutor'
 
 export const ISTQB_MODULE = 'istqb'
@@ -506,7 +507,21 @@ export class IstqbService {
       .map((q) => ({ q, exposure: exposure.get(q.id) ?? 0 }))
     const rng = seeded(Math.floor(this.rng() * 2 ** 31))
     // Ngôn ngữ thi chọn trước (đề mẫu chính thức luôn là bản gốc); thi tiếng Việt không cộng thêm giờ
-    const examLang = input.mode !== 'sample' && input.examLang === 'vi' ? ('vi' as const) : undefined
+    // Đề mẫu chính thức: theo ngôn ngữ của bản đã nhập (bản tiếng Việt: 60 phút, không cộng giờ)
+    const sampleVi =
+      input.mode === 'sample' &&
+      approved.some((q) => q.official && (q.provenance as { sampleSet?: string }).sampleSet === input.sampleSet) &&
+      approved
+        .filter((q) => q.official && (q.provenance as { sampleSet?: string }).sampleSet === input.sampleSet)
+        .every((q) => (q.provenance as { lang?: string }).lang === 'vi')
+    const examLang =
+      input.mode === 'sample'
+        ? sampleVi
+          ? ('vi' as const)
+          : undefined
+        : input.examLang === 'vi'
+          ? ('vi' as const)
+          : undefined
     const nonNative = examLang ? false : input.nonNative
     let picked: Question[]
     let title: string
@@ -592,11 +607,11 @@ export class IstqbService {
               Number((b.provenance as { number?: number }).number ?? 0),
           )
         if (!picked.length) throw new UserError('no_sample', 'Chưa nhập câu hỏi nào của đề mẫu này.')
-        title = `Đề mẫu chính thức ISTQB ${set} (${picked.length} câu, nhập trên máy này)`
+        title = `Đề mẫu chính thức ISTQB ${set}${sampleVi ? ' tiếng Việt' : ''} (${picked.length} câu)`
         template = `sample-${set}`
         minutes =
           picked.length === 40
-            ? input.nonNative
+            ? nonNative
               ? SYLLABUS.exam.minutesNonNative
               : SYLLABUS.exam.minutes
             : minutesFor(
@@ -695,7 +710,7 @@ export class IstqbService {
       k: it.k,
       official: it.official,
       originLabel: it.official
-        ? 'Câu hỏi chính thức ISTQB (đề mẫu, chỉ lưu trên máy này)'
+        ? 'Câu hỏi chính thức ISTQB (đề mẫu đã nhập)'
         : 'Câu luyện tập – không phải câu hỏi chính thức của ISTQB',
       given: it.given,
       marked: it.marked,
@@ -1769,6 +1784,40 @@ export class IstqbService {
   }
 
   // Nhập câu từ ảnh chụp hoặc văn bản dán; đáp án in sẵn được giữ, AI không tự bịa
+  // Nhập các gói đề mẫu đặt trong thư mục dữ liệu (lúc khởi động); câu đã có thì bỏ qua
+  importPacks(): { added: number; skipped: number; failed: string[] } {
+    let added = 0
+    let skipped = 0
+    const failed: string[] = []
+    for (const { file, pack, error } of pendingPacks(this.k.paths.userData)) {
+      if (!pack) {
+        failed.push(`${file}: ${error}`)
+        markPack(file, false)
+        continue
+      }
+      try {
+        const qs = packQuestions(pack, this.k.now().toISOString(), SYL_VERSION)
+        const have = new Set(this.allVersions().map((q) => q.id))
+        this.k.db.transaction(() => {
+          for (const q of qs) {
+            if (have.has(q.id)) skipped++
+            else {
+              this.insertQuestion(q)
+              added++
+            }
+          }
+        })
+        markPack(file, true)
+      } catch (e) {
+        failed.push(`${file}: ${String(e).slice(0, 200)}`)
+        markPack(file, false)
+      }
+    }
+    if (added || failed.length)
+      this.k.log.info(`istqb: packs added ${added}, skipped ${skipped}, failed ${failed.length} ${failed.join('; ')}`)
+    return { added, skipped, failed }
+  }
+
   async importQuestions(input: {
     text?: string
     image?: { base64: string; mimeType: string }

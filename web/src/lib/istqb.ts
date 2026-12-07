@@ -119,7 +119,7 @@ export function redactAttempt(a: AttemptRecord): AttemptRecord {
   }
 }
 
-// Ngân hàng câu hỏi: câu đóng gói + câu desktop tạo (đã đồng bộ) + câu nhập riêng trên máy (nếu có),
+// Ngân hàng câu hỏi: câu đóng gói + câu đã đồng bộ (cả đề mẫu chính thức đã nhập) + câu nhập riêng trên máy,
 // trạng thái theo sự kiện mới nhất, bản mới nhất mỗi câu
 export function questionsFromCache(
   cache: SyncCache | null,
@@ -129,7 +129,7 @@ export function questionsFromCache(
   for (const r of Object.values(cache?.rows.istqb_questions ?? {})) {
     if (r.deleted) continue
     const q = parse<Question | null>(r.data.data, null)
-    if (q && typeof q.id === 'string' && Array.isArray(q.options) && !q.private && !q.official) synced.push(q)
+    if (q && typeof q.id === 'string' && Array.isArray(q.options)) synced.push(q)
   }
   const events = [
     ...Object.values(cache?.rows.istqb_question_events ?? {})
@@ -161,7 +161,7 @@ export function weakLos(done: AttemptRecord[]): string[] {
     .map((m) => m.lo)
 }
 
-export type StartMode = Extract<ExamMode, 'standard' | 'adaptive' | 'diagnostic'>
+export type StartMode = Extract<ExamMode, 'standard' | 'adaptive' | 'diagnostic' | 'sample'>
 
 export interface StartInput {
   mode: StartMode
@@ -180,6 +180,8 @@ export interface StartInput {
   focusLos?: string[]
   /** Đề thi thử tiếng Việt: chỉ hiện tiếng Việt, 60 phút (chỉ đề chuẩn) */
   examLang?: 'vi'
+  /** Bộ đề mẫu chính thức (chế độ sample) */
+  sampleSet?: string
 }
 
 export class StartError extends Error {
@@ -213,7 +215,31 @@ export async function startAttempt(input: StartInput): Promise<LocalAttempt> {
     .map((q) => ({ q, exposure: exposure.get(q.id) ?? 0 }))
   const rng = seeded(Math.floor((input.rng ?? Math.random)() * 2 ** 31))
   // Ngôn ngữ thi chọn trước (đề mẫu chính thức luôn là bản gốc); thi tiếng Việt không cộng thêm giờ
-  const examLang = input.examLang === 'vi' ? ('vi' as const) : undefined
+  // Đề mẫu chính thức theo ngôn ngữ của bản đã nhập (bản tiếng Việt: 60 phút, không cộng giờ)
+  const sampleQs =
+    input.mode === 'sample'
+      ? input.questions
+          .filter(
+            (q) =>
+              q.official &&
+              q.status === 'approved' &&
+              (q.provenance as { sampleSet?: string }).sampleSet === input.sampleSet,
+          )
+          .sort(
+            (a, b) =>
+              Number((a.provenance as { number?: number }).number ?? 0) -
+              Number((b.provenance as { number?: number }).number ?? 0),
+          )
+      : []
+  const sampleVi = sampleQs.length > 0 && sampleQs.every((q) => (q.provenance as { lang?: string }).lang === 'vi')
+  const examLang =
+    input.mode === 'sample'
+      ? sampleVi
+        ? ('vi' as const)
+        : undefined
+      : input.examLang === 'vi'
+        ? ('vi' as const)
+        : undefined
   const nonNative = examLang ? false : input.nonNative
   let picked: Question[]
   let title: string
@@ -282,6 +308,23 @@ export async function startAttempt(input: StartInput): Promise<LocalAttempt> {
       passScore = Math.ceil(picked.length * 0.65)
       break
     }
+    case 'sample': {
+      if (!sampleQs.length) throw new StartError('no_sample', 'Chưa có câu nào của đề mẫu này trên tài khoản.')
+      picked = sampleQs
+      title = `Đề mẫu chính thức ISTQB ${input.sampleSet}${sampleVi ? ' tiếng Việt' : ''} (${picked.length} câu)`
+      template = `sample-${input.sampleSet}`
+      minutes =
+        picked.length === 40
+          ? nonNative
+            ? SYLLABUS.exam.minutesNonNative
+            : SYLLABUS.exam.minutes
+          : minutesFor(
+              picked.map((q) => q.k),
+              nonNative,
+            )
+      passScore = picked.length === 40 ? SYLLABUS.exam.passScore : Math.ceil(picked.length * 0.65)
+      break
+    }
   }
   if (!picked.length) throw new StartError('empty', 'Không có câu hỏi phù hợp.')
   const now = input.now.toISOString()
@@ -335,7 +378,7 @@ export async function startAttempt(input: StartInput): Promise<LocalAttempt> {
     maxScore: items.length,
     passed: false,
     items,
-    instant: input.mode !== 'standard' && !!input.instant,
+    instant: (input.mode === 'adaptive' || input.mode === 'diagnostic') && !!input.instant,
     lang: examLang ?? input.lang ?? 'vi',
   }
 }
@@ -424,7 +467,7 @@ export function submitAttempt(
           score,
           max_score: max,
           passed: record.passed ? 1 : 0,
-          data: JSON.stringify(redactAttempt(record)),
+          data: JSON.stringify(record),
         },
         submittedAt,
       ),
