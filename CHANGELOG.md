@@ -2,6 +2,14 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.45.1] – 2026-12-07
+
+### Đề ISTQB thêm câu phủ định, ghi "Chọn MỘT đáp án." như đề thật
+
+- **36 câu phủ định mới** ("…KHÔNG phải là…", "…ÍT phù hợp NHẤT…") ở 36 LO của cả 6 chương, có bản tiếng Việt theo thuật ngữ chính thức. Đề thật có 2–4 câu kiểu này trên 40 câu; trước đây ngân hàng chỉ có 13 câu (2%) nên đề luyện hiếm khi gặp, giờ là 49 câu (7%).
+- **Dòng hướng dẫn dưới mỗi câu** như đề thật: "Chọn MỘT đáp án." / "Chọn HAI đáp án." khi xem tiếng Việt, "Select ONE option." / "Select TWO options." khi xem tiếng Anh.
+- Bản điện thoại 1.5.3 có cùng thay đổi.
+
 ## [1.45.0] – 2026-12-04
 
 ### Đề ISTQB sát đề thi thật, tiếng Việt đúng thuật ngữ chính thức
