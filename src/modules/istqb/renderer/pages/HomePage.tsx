@@ -33,12 +33,14 @@ function ModeCard({
   title,
   body,
   children,
+  note,
   primary,
 }: {
   icon: LucideIcon
   title: string
   body: ReactNode
   children: ReactNode
+  note?: ReactNode
   primary?: boolean
 }) {
   return (
@@ -60,6 +62,8 @@ function ModeCard({
         <span className="font-semibold">{title}</span>
       </div>
       <p className="mt-2 flex-1 text-sm text-muted">{body}</p>
+      {/* Ghi chú nằm trên hàng nút để nút của các thẻ cùng hàng luôn thẳng nhau */}
+      {note && <div className="mt-2 text-xs">{note}</div>}
       <div className="mt-3 flex flex-wrap items-center gap-2">{children}</div>
     </div>
   )
@@ -269,7 +273,7 @@ export default function IstqbHomePage() {
                       aria-checked={examLang === v}
                       onClick={() => setExamLang(v)}
                       className={cx(
-                        'rounded px-3 py-1',
+                        'whitespace-nowrap rounded px-3 py-1',
                         examLang === v ? 'bg-accent text-white font-semibold' : 'text-muted hover:text-text',
                       )}
                     >
@@ -295,6 +299,11 @@ export default function IstqbHomePage() {
                 icon={ClipboardList}
                 title="Đề thi thử chuẩn"
                 body={`40 câu theo đúng phân bổ chương và cấp K của ISTQB, ${examLang === 'vi' ? 'toàn bộ bằng tiếng Việt' : 'nguyên bản tiếng Anh'}, ${minutes} phút. Ưu tiên câu bạn chưa gặp. Dùng để đo mức sẵn sàng.`}
+                note={
+                  data.standardMissing.length > 0 && (
+                    <span className="text-warning">Ngân hàng câu hỏi chưa đủ cho đề chuẩn.</span>
+                  )
+                }
               >
                 <Button
                   variant="primary"
@@ -305,9 +314,6 @@ export default function IstqbHomePage() {
                 >
                   Thi thử 40 câu
                 </Button>
-                {data.standardMissing.length > 0 && (
-                  <span className="text-xs text-warning">Ngân hàng câu hỏi chưa đủ cho đề chuẩn.</span>
-                )}
               </ModeCard>
               <ModeCard
                 icon={Target}
@@ -339,6 +345,7 @@ export default function IstqbHomePage() {
                 icon={Stethoscope}
                 title="Chẩn đoán điểm yếu"
                 body="Chỉ dùng câu bạn chưa từng làm, cho các LO yếu nhất – kiểm chứng bạn đã thật sự hiểu hay chỉ nhớ câu."
+                note={data.attempts === 0 && <span className="text-faint">Cần nộp ít nhất một bài trước.</span>}
               >
                 <Button
                   loading={busy === 'diagnostic'}
@@ -348,7 +355,6 @@ export default function IstqbHomePage() {
                 >
                   Làm bài chẩn đoán
                 </Button>
-                {data.attempts === 0 && <span className="text-xs text-faint">Cần nộp ít nhất một bài trước.</span>}
               </ModeCard>
               <ModeCard
                 icon={FileText}
@@ -362,7 +368,6 @@ export default function IstqbHomePage() {
                 {data.sampleSets.map((s) => (
                   <Button
                     key={s.set}
-                    size="sm"
                     loading={busy === `sample${s.set}`}
                     disabled={running}
                     onClick={() => void start('sample', { sampleSet: s.set })}
@@ -370,7 +375,7 @@ export default function IstqbHomePage() {
                     Đề {s.set}
                   </Button>
                 ))}
-                <Button size="sm" variant="ghost" onClick={() => navigate('/istqb/bank')}>
+                <Button variant="ghost" onClick={() => navigate('/istqb/bank')}>
                   Nhập câu hỏi
                 </Button>
               </ModeCard>
@@ -387,7 +392,7 @@ export default function IstqbHomePage() {
             icon={Layers}
             subtitle="Tỉ lệ đúng trên mọi bài đã nộp; vạch dọc là ngưỡng đạt 65%. Chương yếu nhất ở trên."
             actions={
-              <Button size="sm" variant="ghost" onClick={() => navigate('/istqb/learn')}>
+              <Button size="sm" variant="ghost" className="whitespace-nowrap" onClick={() => navigate('/istqb/learn')}>
                 Lộ trình học <ChevronRight className="size-4" />
               </Button>
             }

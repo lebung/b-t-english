@@ -47,7 +47,7 @@ export function TodayStrip() {
 
   return (
     <section
-      className="grid gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card md:grid-cols-3"
+      className="grid gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto]"
       data-testid="istqb-today"
     >
       <div>
@@ -65,7 +65,7 @@ export function TodayStrip() {
             style={{ width: `${pct}%` }}
           />
         </div>
-        <label className="mt-2 flex items-center gap-2 text-xs text-muted">
+        <label className="mt-2 flex items-center gap-2 whitespace-nowrap text-xs text-muted">
           Mục tiêu
           <select
             value={goal}
@@ -115,7 +115,7 @@ export function TodayStrip() {
           className="mt-2 rounded-md border border-line bg-surface px-2 py-1 text-sm"
         />
       </div>
-      <div>
+      <div className="sm:col-span-2 lg:col-span-1">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-faint">
           <Languages className="size-4" /> Ngôn ngữ đề
         </div>
@@ -128,7 +128,7 @@ export function TodayStrip() {
               aria-selected={lang === l.value}
               onClick={() => setLang(l.value)}
               className={cx(
-                'rounded px-2.5 py-1 text-sm',
+                'whitespace-nowrap rounded px-2.5 py-1 text-sm',
                 lang === l.value ? 'bg-surface-2 font-semibold text-text' : 'text-muted hover:text-text',
               )}
             >
