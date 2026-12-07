@@ -49,6 +49,7 @@ export const istqbContract = {
       size: z.number().int().min(5).max(40).optional(),
       focusLos: z.array(Lo).max(10).optional(),
       sampleSet: SampleSet.optional(),
+      examLang: z.literal('vi').optional(),
     }),
   ),
   'istqb:exam': channel<ExamView>()(z.object({ attemptId: Id })),

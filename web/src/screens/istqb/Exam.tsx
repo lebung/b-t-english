@@ -165,6 +165,7 @@ export default function IstqbExam() {
     )
 
   const it = a.items[index]!
+  const viExam = a.config.examLang === 'vi'
   const total = a.items.length
   const answered = a.items.filter((x) => x.given.length).length
   const marked = a.items.filter((x) => x.marked).length
@@ -273,10 +274,11 @@ export default function IstqbExam() {
           }
         />
         <LocalizedQuestion
-          key={`${it.qid}:${a.lang ?? 'vi'}`}
+          key={`${it.qid}:${viExam ? 'vi' : (a.lang ?? 'vi')}`}
           it={it}
           select={it.select}
-          lang={a.lang ?? 'vi'}
+          lang={viExam ? 'vi' : (a.lang ?? 'vi')}
+          locked={viExam}
           renderOptions={(options) => (
             <div className="space-y-2">
               {options.map((o) => (
@@ -391,14 +393,20 @@ export default function IstqbExam() {
             Tới câu chưa trả lời ({nextOpen + 1})
           </Button>
         )}
-        <div className="mt-4">
-          <div className="mb-1.5 text-xs font-semibold text-muted">Ngôn ngữ đề</div>
-          <Segmented
-            value={a.lang ?? 'vi'}
-            options={QUESTION_LANGS.map((l) => ({ value: l.value, label: l.label }))}
-            onChange={(v) => persist({ ...a, lang: v as QuestionLang })}
-          />
-        </div>
+        {viExam ? (
+          <p className="mt-4 text-xs text-muted" data-testid="istqb-vi-exam-note">
+            Đề thi tiếng Việt: chỉ hiện bản tiếng Việt như phòng thi, không xem được bản gốc tiếng Anh.
+          </p>
+        ) : (
+          <div className="mt-4">
+            <div className="mb-1.5 text-xs font-semibold text-muted">Ngôn ngữ đề</div>
+            <Segmented
+              value={a.lang ?? 'vi'}
+              options={QUESTION_LANGS.map((l) => ({ value: l.value, label: l.label }))}
+              onChange={(v) => persist({ ...a, lang: v as QuestionLang })}
+            />
+          </div>
+        )}
         <Button
           variant="primary"
           className="mt-4 w-full"

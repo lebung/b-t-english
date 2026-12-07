@@ -32,7 +32,7 @@ import { Button, Card, Chip, Empty, Notice, SectionTitle, Segmented, Stat, cx } 
 import { aiErrorText } from '../../lib/ai'
 import { newReportHref, reportHref } from '../../lib/istqb-analysis/reports'
 import { diagnoseHref } from '../../lib/istqb-analysis/views'
-import { clock, MODE_VI } from '../../lib/istqb'
+import { clock, modeLabel } from '../../lib/istqb'
 import {
   checkAnswerRow,
   explainedItems,
@@ -395,7 +395,7 @@ export default function IstqbResult() {
             ' Bài này không theo phân bổ đề thi thật nên điểm không dùng để dự đoán kết quả thi.'}
         </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          <Chip tone="accent">{MODE_VI[a.mode]}</Chip>
+          <Chip tone="accent">{modeLabel(a)}</Chip>
           <Chip>{fmtDate(a.submittedAt, lang)}</Chip>
           {a.config.nonNative && <Chip>+25% thời gian</Chip>}
         </div>

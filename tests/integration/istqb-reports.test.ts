@@ -16,10 +16,12 @@ import type { ExamView } from '../../src/modules/istqb/shared/types'
 import type { AssessmentReport } from '../../src/modules/istqb/shared/views'
 import { makeKernel } from '../helpers/kernel'
 
-const KEY = new Map(BUNDLED.map((q) => [q.stem, q.answer]))
+// Hai ngân hàng có vài câu trùng đề nhưng khác phương án: khoá theo đề và phương án
+const qkeyOf = (q: { stem: string; options: { key: string; text: string }[] }) => q.stem + JSON.stringify(q.options)
+const KEY = new Map(BUNDLED.map((q) => [qkeyOf(q), q.answer]))
 // Chọn các đáp án sai của một câu theo khoá
 const wrong = (v: ExamView['questions'][number]) => {
-  const key = KEY.get(v.stem)!
+  const key = KEY.get(qkeyOf(v))!
   return v.options
     .filter((o) => !key.includes(o.key))
     .slice(0, v.select)
@@ -48,7 +50,7 @@ function takeExam(svc: IstqbService, tick: (s: number) => void, view: ExamView, 
     svc.answer({
       attemptId: view.attemptId,
       index: i,
-      given: i < correct ? KEY.get(q.stem)! : wrong(q),
+      given: i < correct ? KEY.get(qkeyOf(q))! : wrong(q),
       marked: false,
       timeSec: Math.min(sec, 90),
       elapsedSec: elapsed,

@@ -9,6 +9,7 @@ import {
   Database,
   FileText,
   Flag,
+  Languages,
   Layers,
   PlayCircle,
   Stethoscope,
@@ -21,7 +22,8 @@ import { useNavigate } from 'react-router-dom'
 import { Button, cx, ErrorState, LoadingBlock, ProgressBar, Select, Toggle } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { ExamMode } from '../../shared/types'
-import { CONFIDENCE, dateVi, MODE_VI, READINESS } from '../components/common'
+import { langSplitText } from '../../shared/analysis'
+import { CONFIDENCE, dateVi, modeLabel, READINESS } from '../components/common'
 import { Delta, Fact, Meter, Panel, PASS_PCT, ScoreRing, toneOf, toneText, TrendChart } from '../components/kit'
 import { ReadinessCard } from '../components/ReadinessCard'
 import { nonNativePref, setNonNativePref, startDiagnostic } from '../diagnostic'
@@ -78,8 +80,8 @@ export default function IstqbHomePage() {
   const [err, setErr] = useState<string | null>(null)
 
   // Tạo bài thi theo chế độ rồi chuyển sang làm bài
-  const start = async (mode: ExamMode, extra: { size?: number; sampleSet?: string } = {}) => {
-    setBusy(mode + (extra.sampleSet ?? ''))
+  const start = async (mode: ExamMode, extra: { size?: number; sampleSet?: string; examLang?: 'vi' } = {}) => {
+    setBusy(mode + (extra.sampleSet ?? '') + (extra.examLang ?? ''))
     setErr(null)
     try {
       const id =
@@ -110,7 +112,7 @@ export default function IstqbHomePage() {
       pct: a.pct,
       standard: a.mode === 'standard',
       passed: a.passed,
-      title: `${MODE_VI[a.mode] ?? a.mode} · ${a.score}/${a.max} (${a.pct}%) · ${dateVi(a.submittedAt)}`,
+      title: `${modeLabel(a)} · ${a.score}/${a.max} (${a.pct}%) · ${dateVi(a.submittedAt)}`,
     }))
   // Chương yếu nhất có dữ liệu lên đầu, chương chưa làm cuối
   const chapters = data.chapters.slice().sort((a, b) => (a.stat?.pct ?? 101) - (b.stat?.pct ?? 101) || a.n - b.n)
@@ -195,6 +197,11 @@ export default function IstqbHomePage() {
                     </span>
                     {latest && prevStd && <Delta value={latest.pct - prevStd.pct} unit=" điểm %" />}
                   </div>
+                  {langSplitText(data.langSplit) && (
+                    <p className="mt-1 text-xs text-muted" data-testid="istqb-lang-split">
+                      {langSplitText(data.langSplit)}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <div className="mb-1 flex justify-between text-xs text-muted">
@@ -257,6 +264,20 @@ export default function IstqbHomePage() {
                 {data.standardMissing.length > 0 && (
                   <span className="text-xs text-warning">Ngân hàng câu hỏi chưa đủ cho đề chuẩn.</span>
                 )}
+              </ModeCard>
+              <ModeCard
+                icon={Languages}
+                title="Đề thi thử tiếng Việt"
+                body={`Như kỳ thi CTFL bản tiếng Việt: 40 câu cùng phân bổ đề chuẩn, chỉ hiện tiếng Việt (không xem được bản gốc), ${data.exam.minutes} phút, không cộng thêm giờ. Điểm tách riêng để so với thi bằng tiếng Anh.`}
+              >
+                <Button
+                  loading={busy === 'standardvi'}
+                  disabled={running || data.standardMissing.length > 0}
+                  onClick={() => void start('standard', { examLang: 'vi' })}
+                  data-testid="istqb-start-standard-vi"
+                >
+                  Thi bằng tiếng Việt
+                </Button>
               </ModeCard>
               <ModeCard
                 icon={Target}
@@ -406,7 +427,7 @@ export default function IstqbHomePage() {
                           {a.pct}%
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium">{MODE_VI[a.mode] ?? a.mode}</span>
+                          <span className="block truncate text-sm font-medium">{modeLabel(a)}</span>
                           <span className="block text-xs text-faint">
                             {a.score}/{a.max} · {dateVi(a.submittedAt)}
                           </span>

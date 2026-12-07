@@ -1,6 +1,6 @@
 // Mode ISTQB trên điện thoại: đọc bài thi đã đồng bộ, dựng đề và chấm giống hệt desktop (src/modules/istqb/main/service.ts)
 // Bài đã nộp được đẩy lên dưới dạng dòng istqb_attempts cùng định dạng, nên desktop thấy như bài làm trên máy
-import type { QuestionLang } from '@modules/istqb/shared/lang'
+import { type QuestionLang, translatedOnly, VI_EXAM_TITLE } from '@modules/istqb/shared/lang'
 import { localDateKey } from '@core/dates'
 import { BUNDLED, LO_BY_ID, SYLLABUS } from '@modules/istqb/main/content'
 import {
@@ -178,6 +178,8 @@ export interface StartInput {
   lang?: QuestionLang
   /** LO cần dồn vào (luyện thích ứng từ trang bài học). */
   focusLos?: string[]
+  /** Đề thi thử tiếng Việt: chỉ hiện tiếng Việt, 60 phút (chỉ đề chuẩn) */
+  examLang?: 'vi'
 }
 
 export class StartError extends Error {
@@ -218,12 +220,16 @@ export async function startAttempt(input: StartInput): Promise<LocalAttempt> {
   let passScore: number
   switch (input.mode) {
     case 'standard': {
-      const res = assembleStandard(SYLLABUS.blueprint, practice, rng)
+      // Thi bằng tiếng Việt: ưu tiên câu có bản dịch; nhóm nào thiếu thì ghép từ cả ngân hàng
+      const vi = input.examLang === 'vi'
+      let res = assembleStandard(SYLLABUS.blueprint, vi ? translatedOnly(practice) : practice, rng)
+      if (vi && res.missing.length) res = assembleStandard(SYLLABUS.blueprint, practice, rng)
       if (res.missing.length) throw new StartError('bank_incomplete', 'Ngân hàng câu hỏi chưa đủ để ghép đề chuẩn.')
       picked = res.questions
-      title = 'Đề thi thử chuẩn CTFL v4.0.1 (40 câu)'
+      title = vi ? VI_EXAM_TITLE : 'Đề thi thử chuẩn CTFL v4.0.1 (40 câu)'
       template = STANDARD_TEMPLATE
-      minutes = input.nonNative ? SYLLABUS.exam.minutesNonNative : SYLLABUS.exam.minutes
+      // Kỳ thi bản tiếng Việt là tiếng mẹ đẻ: không được thêm 25% thời gian
+      minutes = !vi && input.nonNative ? SYLLABUS.exam.minutesNonNative : SYLLABUS.exam.minutes
       passScore = SYLLABUS.exam.passScore
       break
     }
@@ -275,6 +281,7 @@ export async function startAttempt(input: StartInput): Promise<LocalAttempt> {
     }
   }
   if (!picked.length) throw new StartError('empty', 'Không có câu hỏi phù hợp.')
+  const examLang = input.mode === 'standard' && input.examLang === 'vi' ? ('vi' as const) : undefined
   const now = input.now.toISOString()
   const items: AttemptItem[] = picked.map((q) => ({
     qid: q.id,
@@ -309,7 +316,15 @@ export async function startAttempt(input: StartInput): Promise<LocalAttempt> {
     templateVersion: template,
     syllabusVersion: SYL_VERSION,
     scoringVersion: SCORING_VERSION,
-    config: { questions: items.length, minutes, passScore, nonNative: input.nonNative, focusLos, title },
+    config: {
+      questions: items.length,
+      minutes,
+      passScore,
+      nonNative: examLang ? false : input.nonNative,
+      focusLos,
+      title,
+      ...(examLang ? { examLang } : {}),
+    },
     status: 'in_progress',
     startedAt: now,
     submittedAt: null,
@@ -319,7 +334,7 @@ export async function startAttempt(input: StartInput): Promise<LocalAttempt> {
     passed: false,
     items,
     instant: input.mode !== 'standard' && !!input.instant,
-    lang: input.lang ?? 'vi',
+    lang: examLang ?? input.lang ?? 'vi',
   }
 }
 
@@ -468,6 +483,9 @@ export const MODE_VI: Record<ExamMode, string> = {
   diagnostic: 'Chẩn đoán',
   sample: 'Đề mẫu chính thức',
 }
+// Tên loại bài, tách đề thi tiếng Việt khỏi đề chuẩn
+export const modeLabel = (a: { mode: string; examLang?: string; config?: { examLang?: string } }) =>
+  (a.examLang ?? a.config?.examLang) === 'vi' ? 'Đề tiếng Việt' : (MODE_VI[a.mode as ExamMode] ?? a.mode)
 
 // Người học báo một câu dịch chưa ổn: ghi một dòng đồng bộ để người duyệt nội dung xem lại
 // (lọc sync_rows theo tbl = 'istqb_translation_reports'). Bản máy tính bỏ qua bảng này.

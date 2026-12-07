@@ -19,12 +19,20 @@ import {
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { breakdown, CONFIDENCE_VI, historyStats, readinessOf, READINESS_VI } from '@modules/istqb/shared/analysis'
+import {
+  breakdown,
+  CONFIDENCE_VI,
+  historyStats,
+  langSplit,
+  langSplitText,
+  readinessOf,
+  READINESS_VI,
+} from '@modules/istqb/shared/analysis'
 import { scoreTrendOf, SCORE_TREND_VI } from '@modules/istqb/shared/report'
 import { TodayCard, type NextStep } from '../../components/Goal'
 import { Button, Card, Chip, Empty, SectionTitle, Sheet, Stat, cx } from '../../components/ui'
 import { istqbAnsweredByDay } from '../../lib/daily'
-import { MODE_VI } from '../../lib/istqb'
+import { modeLabel } from '../../lib/istqb'
 import { dateVi, Delta, PASS_PCT, softTone, toneOf, TrendChart, TrendLegend } from '../../lib/istqb-analysis/kit'
 import { homeOverview } from '../../lib/istqb-analysis/views'
 import { useApp } from '../../store'
@@ -71,7 +79,8 @@ export default function IstqbHome() {
       .filter((m) => m.answered > 0)
       .sort((a, b) => a.pct - b.pct || b.answered - a.answered)
       .slice(0, 5)
-    return { readiness, stats, chapters, kLevels, std, weakest, trend: scoreTrendOf(stats) }
+    const split = langSplitText(langSplit(done))
+    return { readiness, stats, chapters, kLevels, std, weakest, split, trend: scoreTrendOf(stats) }
   }, [done, mastery])
   const ov = useMemo(() => homeOverview(done, questions), [done, questions])
   const points = ov.recent
@@ -82,7 +91,7 @@ export default function IstqbHome() {
       pct: a.pct,
       standard: a.mode === 'standard',
       passed: a.passed,
-      title: `${MODE_VI[a.mode as keyof typeof MODE_VI] ?? a.mode} · ${a.score}/${a.max} (${a.pct}%) · ${dateVi(a.submittedAt)}`,
+      title: `${modeLabel(a)} · ${a.score}/${a.max} (${a.pct}%) · ${dateVi(a.submittedAt)}`,
     }))
   const { readiness, stats } = data
   const byDay = useMemo(() => istqbAnsweredByDay(cache), [cache])
@@ -242,6 +251,11 @@ export default function IstqbHome() {
               {ov.prevStd && <Delta value={ov.latestStd.pct - ov.prevStd.pct} unit=" điểm % so với đề trước" />}
             </div>
           )}
+          {data.split && (
+            <p className="mt-2 text-xs text-muted" data-testid="istqb-lang-split">
+              {data.split}
+            </p>
+          )}
         </Card>
       )}
 
@@ -291,7 +305,7 @@ export default function IstqbHome() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">
-                    {MODE_VI[a.mode as keyof typeof MODE_VI] ?? a.mode}
+                    {modeLabel(a)}
                   </span>
                   <span className="block text-xs text-faint">
                     {a.score}/{a.max} · {dateVi(a.submittedAt)}

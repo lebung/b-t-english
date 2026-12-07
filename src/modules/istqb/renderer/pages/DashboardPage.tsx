@@ -28,6 +28,7 @@ import {
   dateVi,
   mmss,
   MODE_VI,
+  modeLabel,
   PATTERN_VI,
   pct,
   STRENGTH_VI,
@@ -119,7 +120,7 @@ export default function IstqbDashboardPage() {
     pct: a.pct,
     standard: a.mode === 'standard',
     passed: a.passed,
-    title: `${MODE_VI[a.mode] ?? a.mode} · ${a.score}/${a.max} (${a.pct}%) · ${dateVi(a.submittedAt)}`,
+    title: `${modeLabel(a)} · ${a.score}/${a.max} (${a.pct}%) · ${dateVi(a.submittedAt)}`,
   }))
 
   return (
@@ -558,7 +559,7 @@ export default function IstqbDashboardPage() {
               {recent.map((a) => (
                 <tr key={a.id} className="border-t border-line">
                   <td className="px-1 py-1.5 text-xs whitespace-nowrap">{dateVi(a.submittedAt)}</td>
-                  <td className="px-1 text-xs whitespace-nowrap text-muted">{MODE_VI[a.mode]}</td>
+                  <td className="px-1 text-xs whitespace-nowrap text-muted">{modeLabel(a)}</td>
                   <td className="px-1 font-semibold tabular-nums">{a.pct}%</td>
                   {['1', '2', '3', '4', '5', '6', 'K1', 'K2', 'K3'].map((k) => {
                     const v = (k.startsWith('K') ? a.kLevels[k] : a.chapters[k]) ?? null

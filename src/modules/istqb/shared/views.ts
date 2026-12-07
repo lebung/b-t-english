@@ -8,6 +8,7 @@ import type {
   ErrorPattern,
   GroupStat,
   HistoryStats,
+  LangSplit,
   LoChange,
   LoMastery,
   MasteryBand,
@@ -50,6 +51,7 @@ export interface IstqbOverview {
   recent: AttemptSummary[]
   readiness: ReadinessResult
   attempts: number
+  langSplit: LangSplit
 }
 
 export interface StartExamInput {
@@ -58,6 +60,8 @@ export interface StartExamInput {
   size?: number
   focusLos?: string[]
   sampleSet?: string
+  // Chỉ với đề chuẩn: thi bằng tiếng Việt
+  examLang?: 'vi'
 }
 
 export interface ReviewItem {

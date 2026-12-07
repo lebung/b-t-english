@@ -21,7 +21,7 @@ import type { AttemptSummary } from '@modules/istqb/shared/analysis'
 import type { ExamMode } from '@modules/istqb/shared/types'
 import type { ComparisonView, HistoryFilter } from '@modules/istqb/shared/views'
 import { Button, Card, Chip, Empty, Input, Sheet, cx } from '../../components/ui'
-import { MODE_VI } from '../../lib/istqb'
+import { MODE_VI, modeLabel } from '../../lib/istqb'
 import {
   Callout,
   ChangeBar,
@@ -56,7 +56,6 @@ const TREND_VI = {
   insufficient: 'Chưa đủ dữ liệu',
 }
 const PSTATUS_VI = { resolved: 'Đã hết', persistent: 'Còn lặp lại', new: 'Mới xuất hiện', improving: 'Giảm dần' }
-const modeVi = (m: string) => MODE_VI[m as ExamMode] ?? m
 
 // Số phần trăm từ ô nhập (rỗng = không lọc)
 const numOf = (v: string) => (v.trim() === '' ? undefined : Math.max(0, Math.min(100, Math.round(Number(v)) || 0)))
@@ -140,7 +139,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
       <Panel
         title="Thay đổi nổi bật"
         icon={Layers}
-        subtitle={`${modeVi(first.mode)} ${dateVi(first.submittedAt)} → ${modeVi(lastA.mode)} ${dateVi(lastA.submittedAt)} · thanh mờ là bài đầu`}
+        subtitle={`${modeLabel(first)} ${dateVi(first.submittedAt)} → ${modeLabel(lastA)} ${dateVi(lastA.submittedAt)} · thanh mờ là bài đầu`}
       >
         <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="font-display text-2xl font-semibold tabular-nums">
@@ -251,7 +250,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
               {cmp.attempts.map((a) => (
                 <tr key={a.id} className="border-t border-line tabular-nums">
                   <td className="sticky left-0 bg-surface py-1.5 pr-2 text-xs whitespace-nowrap">
-                    {modeVi(a.mode)}
+                    {modeLabel(a)}
                     <span className="block text-faint">{dateVi(a.submittedAt)}</span>
                   </td>
                   <td className="px-1.5">{a.pct}%</td>
@@ -286,7 +285,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
             return (
               <div key={a.id} className="rounded-xl bg-surface-2 p-3 text-sm">
                 <div className="mb-1.5 font-semibold">
-                  {modeVi(a.mode)} · {dateVi(a.submittedAt)}
+                  {modeLabel(a)} · {dateVi(a.submittedAt)}
                 </div>
                 <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
                   <div>
@@ -535,7 +534,7 @@ export default function IstqbHistory() {
                           {a.score}/{a.max}
                         </span>
                         <Chip tone={a.passed ? 'success' : 'danger'}>{a.passed ? 'Đạt' : 'Chưa đạt'}</Chip>
-                        <Chip tone="accent">{modeVi(a.mode)}</Chip>
+                        <Chip tone="accent">{modeLabel(a)}</Chip>
                       </span>
                       <span className="mt-0.5 block text-xs tabular-nums text-muted">
                         đúng {a.correct} · sai {a.wrong} · bỏ {a.skipped} · {mmss(a.durationSec)}

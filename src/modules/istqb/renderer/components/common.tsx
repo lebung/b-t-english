@@ -52,6 +52,9 @@ export const MODE_VI: Record<string, string> = {
   diagnostic: 'Chẩn đoán',
   sample: 'Đề mẫu chính thức',
 }
+// Tên loại bài, tách đề thi tiếng Việt khỏi đề chuẩn
+export const modeLabel = (a: { mode: string; examLang?: string }) =>
+  a.examLang === 'vi' ? 'Đề tiếng Việt' : (MODE_VI[a.mode] ?? a.mode)
 
 // Tên tiếng Việt của các mẫu lỗi
 export const PATTERN_VI: Record<string, string> = {
@@ -99,7 +102,10 @@ export function QuestionBody({
   disabled,
   size = 'md',
   translatable,
+  lockVi,
 }: {
+  // Đề thi tiếng Việt: luôn hiện tiếng Việt, không đổi ngôn ngữ, không xem bản gốc
+  lockVi?: boolean
   // Hiện theo ngôn ngữ đề người học chọn (đề thi, xem lại); trang quản lý ngân hàng câu luôn hiện bản gốc
   translatable?: boolean
   stem: string
@@ -114,8 +120,10 @@ export function QuestionBody({
   size?: 'md' | 'lg'
 }) {
   const lg = size === 'lg'
-  const [lang, setLang] = useQuestionLang()
-  const [original, setOriginal] = useState(false)
+  const [prefLang, setLang] = useQuestionLang()
+  const lang = lockVi ? 'vi' : prefLang
+  const [openOriginal, setOriginal] = useState(false)
+  const original = !lockVi && openOriginal
   const loc = useMemo(
     () => localize({ stem, options }, translatable && !original ? lang : 'en'),
     [stem, options, translatable, original, lang],
@@ -123,7 +131,7 @@ export function QuestionBody({
   const shown = translatable ? loc.options : options
   return (
     <div className={lg ? 'space-y-5' : 'space-y-3'}>
-      {translatable && (
+      {translatable && !lockVi && (
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <div className="inline-flex rounded-md border border-line p-0.5" role="tablist" aria-label="Ngôn ngữ đề">
             {QUESTION_LANGS.map((l) => (

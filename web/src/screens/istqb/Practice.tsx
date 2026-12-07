@@ -1,5 +1,5 @@
 // Chọn loại bài: đề thi thử chuẩn 40 câu, luyện thích ứng, chẩn đoán điểm yếu (như desktop)
-import { ClipboardList, FileText, PlayCircle, Stethoscope, Target, Trash2 } from 'lucide-react'
+import { ClipboardList, FileText, Languages, PlayCircle, Stethoscope, Target, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Button, Card, Notice, Segmented, Sheet, Toggle } from '../../components/ui'
@@ -83,9 +83,16 @@ export default function IstqbPractice() {
   }
   const minutes = nonNative ? SYLLABUS.exam.minutesNonNative : SYLLABUS.exam.minutes
 
-  const start = async (mode: StartMode, focusLos?: string[], lang: QuestionLang = acct.istqbLang) => {
+  const start = async (
+    mode: StartMode,
+    focusLos?: string[],
+    lang: QuestionLang = acct.istqbLang,
+    examLang?: 'vi',
+  ) => {
     if (!userId || run) return
-    setBusy(mode + (focusLos ? 'focus' : '') + (lang === 'en' && acct.istqbLang !== 'en' ? 'en' : ''))
+    setBusy(
+      examLang ? 'standardvi' : mode + (focusLos ? 'focus' : '') + (lang === 'en' && acct.istqbLang !== 'en' ? 'en' : ''),
+    )
     setErr(null)
     let notes: string[] = []
     let questions = questionsList
@@ -119,6 +126,7 @@ export default function IstqbPractice() {
         instant: prefs.instant,
         focusLos,
         lang,
+        examLang,
       })
       saveRun(userId, { ...a, resumedAt: new Date().toISOString() })
       navigate('/istqb/exam')
@@ -252,6 +260,22 @@ export default function IstqbPractice() {
             Thi như thật bằng tiếng Anh
           </Button>
         )}
+      </ModeCard>
+
+      <ModeCard
+        icon={<Languages className="size-5" />}
+        title="Đề thi thử tiếng Việt"
+        body={`Như kỳ thi CTFL bản tiếng Việt: 40 câu cùng phân bổ đề chuẩn, chỉ hiện tiếng Việt (không xem được bản gốc), ${SYLLABUS.exam.minutes} phút, không cộng thêm giờ. Điểm tách riêng để so với thi bằng tiếng Anh.`}
+      >
+        <Button
+          className="w-full"
+          loading={busy === 'standardvi'}
+          disabled={!!run}
+          onClick={() => void start('standard', undefined, 'vi', 'vi')}
+          data-testid="istqb-start-standard-vi"
+        >
+          Thi bằng tiếng Việt
+        </Button>
       </ModeCard>
 
       <ModeCard

@@ -356,9 +356,12 @@ export function LocalizedQuestion({
   textClass,
   renderOptions,
   select,
+  locked,
 }: {
   it: Pick<AttemptItem, 'qid' | 'stem' | 'options'>
   lang: QuestionLang
+  // Đề thi tiếng Việt: không cho xem bản gốc tiếng Anh
+  locked?: boolean
   textClass?: string
   // Có số đáp án cần chọn: hiện dòng hướng dẫn như đề thật
   select?: number
@@ -366,7 +369,7 @@ export function LocalizedQuestion({
 }) {
   const [original, setOriginal] = useState(false)
   const loc = useMemo(() => localize(it, original ? 'en' : lang), [it, lang, original])
-  const canToggle = lang !== 'en' && (loc.translated || original)
+  const canToggle = !locked && lang !== 'en' && (loc.translated || original)
   return (
     <>
       {lang !== 'en' && loc.missing && !original && (

@@ -404,6 +404,8 @@ export interface AttemptSummary {
   avgTimeSec: number
   chapters: Record<string, number | null>
   kLevels: Record<string, number | null>
+  // Đề thi thử tiếng Việt
+  examLang?: 'vi'
 }
 
 // Tóm tắt một bài đã nộp
@@ -425,6 +427,48 @@ export function summarize(a: AttemptRecord): AttemptSummary {
     avgTimeSec: b.avgTimeSec,
     chapters: Object.fromEntries(chapters.map((c) => [c.key, c.answered ? c.pct : null])),
     kLevels: Object.fromEntries(kLevels.map((k) => [k.key, k.answered ? k.pct : null])),
+    ...(a.config.examLang === 'vi' ? { examLang: 'vi' as const } : {}),
+  }
+}
+
+// Điểm đề chuẩn tách theo ngôn ngữ thi, để so thi bằng tiếng Việt với tiếng Anh
+export interface LangStat {
+  attempts: number
+  avgPct: number | null
+  bestPct: number | null
+  latestPct: number | null
+  passed: number
+}
+export interface LangSplit {
+  vi: LangStat
+  en: LangStat
+}
+// Một dòng so điểm thi bằng tiếng Việt với đề chuẩn còn lại (chưa thi tiếng Việt thì không hiện)
+export function langSplitText(split: LangSplit): string | null {
+  const { vi, en } = split
+  if (!vi.attempts) return null
+  const part = (name: string, s: LangStat) =>
+    s.attempts ? `${name}: trung bình ${s.avgPct}%, cao nhất ${s.bestPct}% (${s.attempts} đề, đạt ${s.passed})` : `${name}: chưa có bài`
+  return `${part('Thi tiếng Việt', vi)} · ${part('Đề chuẩn còn lại', en)}`
+}
+
+export function langSplit(attempts: AttemptRecord[]): LangSplit {
+  const std = attempts
+    .filter((a) => a.mode === 'standard' && a.status === 'submitted' && a.maxScore > 0)
+    .sort((a, b) => (a.submittedAt ?? '').localeCompare(b.submittedAt ?? ''))
+  const stat = (list: AttemptRecord[]): LangStat => {
+    const pcts = list.map((a) => Math.round((a.score / a.maxScore) * 100))
+    return {
+      attempts: list.length,
+      avgPct: pcts.length ? Math.round(pcts.reduce((x, y) => x + y, 0) / pcts.length) : null,
+      bestPct: pcts.length ? Math.max(...pcts) : null,
+      latestPct: pcts.length ? pcts[pcts.length - 1]! : null,
+      passed: list.filter((a) => a.passed).length,
+    }
+  }
+  return {
+    vi: stat(std.filter((a) => a.config.examLang === 'vi')),
+    en: stat(std.filter((a) => a.config.examLang !== 'vi')),
   }
 }
 

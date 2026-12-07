@@ -189,6 +189,8 @@ export interface AttemptConfig {
   nonNative: boolean
   focusLos: string[]
   title: string
+  // Đề thi thử tiếng Việt: chỉ hiện tiếng Việt, khoá 60 phút như kỳ thi bản tiếng Việt
+  examLang?: 'vi'
 }
 
 export interface AttemptRecord {
@@ -234,6 +236,7 @@ export interface ExamView {
   elapsedSec: number
   passScore: number
   questions: ExamQuestionView[]
+  examLang?: 'vi'
 }
 
 // Một thuật ngữ ISTQB Glossary (định nghĩa Anh giữ nguyên, CC BY 4.0) kèm giải thích của B&T

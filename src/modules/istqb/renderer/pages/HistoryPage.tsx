@@ -30,7 +30,7 @@ import { api, toApiError, useApi } from '@/lib/api'
 import type { ExamMode } from '../../shared/types'
 import type { AttemptSummary } from '../../shared/analysis'
 import type { ComparisonView } from '../../shared/views'
-import { CHAPTER_VI, dateVi, mmss, MODE_VI, PATTERN_VI, pct } from '../components/common'
+import { CHAPTER_VI, dateVi, mmss, MODE_VI, modeLabel, PATTERN_VI, pct } from '../components/common'
 import { Callout, Delta, Panel, PASS_PCT, softTone, toneOf } from '../components/kit'
 
 const TREND_VI = {
@@ -82,7 +82,7 @@ function BehaviourTable({ cmp }: { cmp: ComparisonView }) {
               return (
                 <tr key={a.id} className="border-t border-line">
                   <td className="px-1 py-1.5 whitespace-nowrap">
-                    {MODE_VI[a.mode]} · {dateVi(a.submittedAt)}
+                    {modeLabel(a)} · {dateVi(a.submittedAt)}
                   </td>
                   <td className="px-1 tabular-nums">{mmss(a.durationSec)}</td>
                   <td className="px-1 tabular-nums">{b.avgTimeSec}s</td>
@@ -432,7 +432,7 @@ export default function IstqbHistoryPage() {
                         {a.score}/{a.max} ({a.pct}%)
                       </button>
                       <Badge tone={a.passed ? 'success' : 'danger'}>{a.passed ? 'Đạt' : 'Chưa đạt'}</Badge>
-                      <Badge>{MODE_VI[a.mode]}</Badge>
+                      <Badge>{modeLabel(a)}</Badge>
                     </div>
                     <div className="mt-0.5 text-xs text-muted tabular-nums">
                       đúng {a.correct} · sai {a.wrong} · bỏ {a.skipped} · {mmss(a.durationSec)}
@@ -512,7 +512,7 @@ export default function IstqbHistoryPage() {
             <Panel
               title="Thay đổi nổi bật (bài đầu → bài cuối)"
               icon={Layers}
-              subtitle={`${MODE_VI[first.mode]} ${dateVi(first.submittedAt)} → ${MODE_VI[lastA.mode]} ${dateVi(lastA.submittedAt)} · thanh mờ là bài đầu`}
+              subtitle={`${modeLabel(first)} ${dateVi(first.submittedAt)} → ${modeLabel(lastA)} ${dateVi(lastA.submittedAt)} · thanh mờ là bài đầu`}
             >
               <div className="mb-4 flex flex-wrap items-center gap-4">
                 <span className="font-display text-3xl font-semibold tabular-nums">
@@ -633,7 +633,7 @@ export default function IstqbHistoryPage() {
                   {cmp.attempts.map((a) => (
                     <tr key={a.id} className="border-t border-line tabular-nums">
                       <td className="px-1 py-1.5 whitespace-nowrap">
-                        {MODE_VI[a.mode]} · {dateVi(a.submittedAt)}
+                        {modeLabel(a)} · {dateVi(a.submittedAt)}
                       </td>
                       <td className="px-1">{a.pct}%</td>
                       <td className="px-1">

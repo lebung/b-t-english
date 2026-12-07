@@ -8,7 +8,9 @@ import { losFor, termsIn, TutorService } from '../../src/modules/istqb/main/tuto
 import type { ExamView } from '../../src/modules/istqb/shared/types'
 import { makeKernel } from '../helpers/kernel'
 
-const KEY = new Map(BUNDLED.map((q) => [q.stem, q.answer]))
+// Hai ngân hàng có vài câu trùng đề nhưng khác phương án: khoá theo đề và phương án
+const qkeyOf = (q: { stem: string; options: { key: string; text: string }[] }) => q.stem + JSON.stringify(q.options)
+const KEY = new Map(BUNDLED.map((q) => [qkeyOf(q), q.answer]))
 
 // Dựng dịch vụ ISTQB với đồng hồ chỉnh được và seed xác định
 async function setup(start = '2026-12-02T08:00:00Z') {
@@ -28,7 +30,7 @@ function take(svc: IstqbService, tick: (s: number) => void, view: ExamView, corr
   view.questions.forEach((q, i) => {
     tick(30)
     elapsed += 30
-    const key = KEY.get(q.stem) ?? ['a']
+    const key = KEY.get(qkeyOf(q)) ?? ['a']
     const wrong = q.options.map((o) => o.key).filter((k) => !key.includes(k))
     const given = i < correct ? key : i % 7 === 0 ? [] : wrong.slice(0, q.select)
     svc.answer({ attemptId: view.attemptId, index: i, given, marked: false, timeSec: 30, elapsedSec: elapsed })

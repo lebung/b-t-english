@@ -30,7 +30,7 @@ import type { DashboardFilter } from '@modules/istqb/shared/views'
 import { usePageTitle } from '../../components/Page'
 import { Button, Chip, Empty, Sheet, cx } from '../../components/ui'
 import { terminologyAccuracy, termStats } from '../../lib/glossary'
-import { MODE_VI } from '../../lib/istqb'
+import { MODE_VI, modeLabel } from '../../lib/istqb'
 import {
   ChoiceChips,
   DateField,
@@ -295,7 +295,7 @@ export default function IstqbDashboard() {
     pct: a.pct,
     standard: a.mode === 'standard',
     passed: a.passed,
-    title: `${MODE_VI[a.mode as ExamMode] ?? a.mode} · ${a.score}/${a.max} (${a.pct}%) · ${dateVi(a.submittedAt)}`,
+    title: `${modeLabel(a)} · ${a.score}/${a.max} (${a.pct}%) · ${dateVi(a.submittedAt)}`,
   }))
   const filterText = [
     mode ? MODE_VI[mode] : '',
@@ -718,7 +718,7 @@ export default function IstqbDashboard() {
                       {dayVi(a.submittedAt)}
                     </button>
                   </td>
-                  <td className="px-1 text-xs whitespace-nowrap text-muted">{MODE_VI[a.mode as ExamMode] ?? a.mode}</td>
+                  <td className="px-1 text-xs whitespace-nowrap text-muted">{modeLabel(a)}</td>
                   <td className="px-1 font-semibold tabular-nums">{a.pct}%</td>
                   {['1', '2', '3', '4', '5', '6', 'K1', 'K2', 'K3'].map((k) => {
                     const v = (k.startsWith('K') ? a.kLevels[k] : a.chapters[k]) ?? null

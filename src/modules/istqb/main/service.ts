@@ -31,6 +31,7 @@ import {
   seeded,
   shuffle,
   similarity,
+  langSplit,
   summarize,
   type AttemptSummary,
   type BankEntry,
@@ -81,6 +82,7 @@ import type {
   ReviewItem,
   StartExamInput,
 } from '../shared/views'
+import { translatedOnly, VI_EXAM_TITLE } from '../shared/lang'
 import { BUNDLED, CHAPTER_TITLE, LESSON_ORIGIN, LESSONS, LO_BY_ID, SYLLABUS } from './content'
 import { GLOSSARY, terminologyAccuracy } from './glossary'
 import {
@@ -487,6 +489,7 @@ export class IstqbService {
       recent: done.slice(-5).reverse().map(summarize),
       readiness: readinessOf(done, SYLLABUS.los, SYLLABUS.exam.passPercent),
       attempts: done.length,
+      langSplit: langSplit(done),
     }
   }
 
@@ -510,16 +513,20 @@ export class IstqbService {
     let passScore: number
     switch (input.mode) {
       case 'standard': {
-        const res = assembleStandard(SYLLABUS.blueprint, practice, rng)
+        // Thi bằng tiếng Việt: ưu tiên câu có bản dịch; nhóm nào thiếu thì ghép từ cả ngân hàng
+        const vi = input.examLang === 'vi'
+        let res = assembleStandard(SYLLABUS.blueprint, vi ? translatedOnly(practice) : practice, rng)
+        if (vi && res.missing.length) res = assembleStandard(SYLLABUS.blueprint, practice, rng)
         if (res.missing.length)
           throw new UserError(
             'bank_incomplete',
             `Ngân hàng câu hỏi chưa đủ để ghép đề chuẩn (thiếu câu cho ${res.missing.map((m) => m.group.join('/')).join('; ')}).`,
           )
         picked = res.questions
-        title = 'Đề thi thử chuẩn CTFL v4.0.1 (40 câu)'
+        title = vi ? VI_EXAM_TITLE : 'Đề thi thử chuẩn CTFL v4.0.1 (40 câu)'
         template = STANDARD_TEMPLATE
-        minutes = input.nonNative ? SYLLABUS.exam.minutesNonNative : SYLLABUS.exam.minutes
+        // Kỳ thi bản tiếng Việt là tiếng mẹ đẻ: không được thêm 25% thời gian
+        minutes = !vi && input.nonNative ? SYLLABUS.exam.minutesNonNative : SYLLABUS.exam.minutes
         passScore = SYLLABUS.exam.passScore
         break
       }
@@ -599,6 +606,7 @@ export class IstqbService {
       default:
         throw new UserError('bad_mode', 'Loại bài không hợp lệ.')
     }
+    const examLang = input.mode === 'standard' && input.examLang === 'vi' ? ('vi' as const) : undefined
     const now = this.k.now().toISOString()
     const items: AttemptItem[] = picked.map((q) => ({
       qid: q.id,
@@ -637,7 +645,15 @@ export class IstqbService {
       templateVersion: template,
       syllabusVersion: SYL_VERSION,
       scoringVersion: SCORING_VERSION,
-      config: { questions: items.length, minutes, passScore, nonNative: input.nonNative, focusLos, title },
+      config: {
+        questions: items.length,
+        minutes,
+        passScore,
+        nonNative: examLang ? false : input.nonNative,
+        focusLos,
+        title,
+        ...(examLang ? { examLang } : {}),
+      },
       status: 'in_progress',
       startedAt: now,
       submittedAt: null,
@@ -692,6 +708,7 @@ export class IstqbService {
       elapsedSec: a.durationSec,
       passScore: a.config.passScore,
       questions,
+      ...(a.config.examLang ? { examLang: a.config.examLang } : {}),
     }
   }
 

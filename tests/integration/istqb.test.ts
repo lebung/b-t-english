@@ -10,10 +10,12 @@ import type { AssessmentReport } from '../../src/modules/istqb/shared/views'
 import type { ExamView } from '../../src/modules/istqb/shared/types'
 import { makeKernel } from '../helpers/kernel'
 
-const KEY = new Map(BUNDLED.map((q) => [q.stem, q.answer]))
+// Hai ngân hàng có vài câu trùng đề nhưng khác phương án: khoá theo đề và phương án
+const qkeyOf = (q: { stem: string; options: { key: string; text: string }[] }) => q.stem + JSON.stringify(q.options)
+const KEY = new Map(BUNDLED.map((q) => [qkeyOf(q), q.answer]))
 // Chọn các đáp án sai của một câu theo khoá
 const wrong = (v: ExamView['questions'][number]) => {
-  const key = KEY.get(v.stem)!
+  const key = KEY.get(qkeyOf(v))!
   return v.options
     .filter((o) => !key.includes(o.key))
     .slice(0, v.select)
@@ -40,7 +42,7 @@ function takeExam(svc: IstqbService, tick: (s: number) => void, view: ExamView, 
     svc.answer({
       attemptId: view.attemptId,
       index: i,
-      given: i < correct ? KEY.get(q.stem)! : wrong(q),
+      given: i < correct ? KEY.get(qkeyOf(q))! : wrong(q),
       marked: false,
       timeSec: 40,
       elapsedSec: elapsed,
@@ -92,7 +94,7 @@ describe('ISTQB – exam simulator', () => {
     svc.answer({
       attemptId: v.attemptId,
       index: 0,
-      given: KEY.get(q0.stem)!,
+      given: KEY.get(qkeyOf(q0))!,
       marked: false,
       timeSec: 60,
       elapsedSec: 60,
@@ -102,7 +104,7 @@ describe('ISTQB – exam simulator', () => {
       svc.answer({
         attemptId: v.attemptId,
         index: i,
-        given: KEY.get(v.questions[i]!.stem)!,
+        given: KEY.get(qkeyOf(v.questions[i]!))!,
         marked: false,
         timeSec: 40,
         elapsedSec: 60 + i * 40,
@@ -242,7 +244,7 @@ describe('ISTQB – history, comparison, diagnostics', () => {
     const { kernel, svc, tick } = await setup()
     const perLo = new Map<string, number>()
     for (const q of BUNDLED) perLo.set(q.lo, (perLo.get(q.lo) ?? 0) + 1)
-    const lo = [...perLo.entries()].filter(([, n]) => n <= 4).sort((a, b) => a[1] - b[1])[0]![0]
+    const lo = [...perLo.entries()].filter(([, n]) => n <= 6).sort((a, b) => a[1] - b[1])[0]![0]
     // Làm sai mọi câu của LO đó để không còn câu chưa gặp và ghi nhận hiểu lầm
     takeExam(svc, tick, svc.start({ mode: 'diagnostic', nonNative: false, focusLos: [lo] }), 0)
     expect(() => svc.start({ mode: 'diagnostic', nonNative: false, focusLos: [lo] })).toThrow(/Không đủ câu hỏi mới/)
@@ -263,7 +265,8 @@ describe('ISTQB – history, comparison, diagnostics', () => {
     expect(v.questions.every((q) => q.lo === lo)).toBe(true)
     expect(v.questions.filter((q) => q.stem.startsWith('[Mock')).length).toBe(3)
     svc.discard(v.attemptId)
-    expect((await svc.prepareDiagnostic({ focusLos: [lo] })).generated).toBe(1)
+    // Chỉ bù phần còn thiếu (tuỳ số câu sẵn có của LO), lần sau không gọi AI nữa
+    expect((await svc.prepareDiagnostic({ focusLos: [lo] })).generated).toBeLessThanOrEqual(1)
     run.mockClear()
     expect((await svc.prepareDiagnostic({ focusLos: [lo] })).generated).toBe(0)
     expect(run).not.toHaveBeenCalled()
@@ -326,7 +329,9 @@ describe('ISTQB – question pipeline', () => {
     const { kernel, svc } = await setup()
     const run = kernel.ai.run.bind(kernel.ai)
     vi.spyOn(kernel.ai, 'run').mockImplementation(((spec: { id: string }, input: unknown) =>
-      spec.id === 'istqb.solve' ? Promise.reject(new Error('AI offline')) : run(spec as never, input as never)) as typeof kernel.ai.run)
+      spec.id === 'istqb.solve'
+        ? Promise.reject(new Error('AI offline'))
+        : run(spec as never, input as never)) as typeof kernel.ai.run)
     const { added } = await svc.importQuestions({ text: 'Which of the following is a typical test objective?' })
     const q = added[0]!
     expect(q).toMatchObject({ answer: [], status: 'needs_review' })

@@ -246,6 +246,7 @@ export default function IstqbExamPage() {
           </div>
           <QuestionBody
             translatable
+            lockVi={exam.examLang === 'vi'}
             stem={q.stem}
             options={q.options}
             select={q.select}

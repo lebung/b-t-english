@@ -94,3 +94,14 @@ export function coverage(qs: { qid?: string; id?: string; stem: string; options:
   const done = qs.filter((q) => translationOf(q, bank)).length
   return { done, total: qs.length, pct: qs.length ? Math.round((done / qs.length) * 100) : 0 }
 }
+
+// Đề thi thử tiếng Việt (mô phỏng kỳ thi CTFL bản tiếng Việt: cùng đề, dịch 1:1, 60 phút)
+export const VI_EXAM_TITLE = 'Đề thi thử tiếng Việt CTFL v4.0.1 (40 câu, 60 phút)'
+
+// Chỉ giữ câu có bản dịch tiếng Việt còn hiệu lực, để cả đề hiện tiếng Việt
+export function translatedOnly<T extends { q: { id: string; stem: string; options: QuestionOption[] } }>(
+  entries: T[],
+  bank: BankVi = BANK_VI,
+): T[] {
+  return entries.filter((e) => translationOf(e.q, bank))
+}
