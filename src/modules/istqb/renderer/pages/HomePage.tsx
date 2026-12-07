@@ -355,7 +355,7 @@ export default function IstqbHomePage() {
                 title="Đề mẫu chính thức ISTQB"
                 body={
                   data.sampleSets.length
-                    ? `Đã nhập: ${data.sampleSets.map((s) => `đề ${s.set} (${s.questions} câu)`).join(', ')}. Chỉ lưu trên máy này.`
+                    ? `Đã nhập: ${data.sampleSets.map((s) => `đề ${s.set} (${s.questions} câu)`).join(', ')}. Đồng bộ qua tài khoản của bạn.`
                     : 'Nhập từ ảnh hoặc văn bản đề mẫu (không đóng gói trong app; đồng bộ qua tài khoản của bạn).'
                 }
               >
