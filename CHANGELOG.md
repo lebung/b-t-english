@@ -2,6 +2,14 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.45.2] – 2026-12-07
+
+### Đề thi thử ISTQB bằng tiếng Việt
+
+- **Chế độ mới "Đề thi thử tiếng Việt"** mô phỏng kỳ thi CTFL bản tiếng Việt: 40 câu cùng phân bổ đề chuẩn, chỉ chọn câu đã có bản tiếng Việt và chỉ hiện tiếng Việt (không đổi ngôn ngữ, không xem được bản gốc tiếng Anh trong lúc làm), khoá đúng 60 phút, không cộng 25% thời gian như khi thi bằng tiếng Anh.
+- **Điểm tách riêng:** trang ISTQB hiện điểm trung bình, cao nhất và số đề đạt của bài thi tiếng Việt cạnh các đề chuẩn còn lại để so hai cách thi; lịch sử ghi rõ "Đề tiếng Việt". Bài thi tiếng Việt vẫn tính vào mức sẵn sàng như đề chuẩn.
+- Bản điện thoại 1.5.5 có cùng thay đổi.
+
 ## [1.45.1] – 2026-12-07
 
 ### Đề ISTQB thêm câu phủ định, ghi "Chọn MỘT đáp án." như đề thật
