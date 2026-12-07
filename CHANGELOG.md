@@ -2,6 +2,16 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.45.4] – 2026-12-07
+
+### Đề mẫu chính thức đồng bộ qua tài khoản, làm được trên điện thoại
+
+- **Câu đề mẫu chính thức và câu bạn nhập riêng giờ được đồng bộ lên tài khoản của bạn** (chỉ chủ tài khoản đọc được), nên máy tính ở nhà và điện thoại đều có. Trước đây chúng chỉ nằm trên máy đã nhập.
+- **Điện thoại có chế độ "Đề mẫu chính thức ISTQB"**: làm đề mẫu đã nhập trên máy tính, như thi thật, chấm khi nộp.
+- **Đề mẫu bản tiếng Việt** hiện nguyên văn tiếng Việt, khoá 60 phút như kỳ thi bản tiếng Việt.
+- Máy tính tự nhập **gói đề mẫu soạn sẵn** (nguyên văn + đáp án chính thức) đặt trong thư mục dữ liệu của app khi khởi động. Nội dung đề mẫu không đóng gói trong app.
+- Bản điện thoại 1.5.7 có cùng thay đổi.
+
 ## [1.45.3] – 2026-12-07
 
 ### Chọn ngôn ngữ thi trước khi làm bài, trong bài không còn phần dịch
