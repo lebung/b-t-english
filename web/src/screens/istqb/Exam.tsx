@@ -275,6 +275,7 @@ export default function IstqbExam() {
         <LocalizedQuestion
           key={`${it.qid}:${a.lang ?? 'vi'}`}
           it={it}
+          select={it.select}
           lang={a.lang ?? 'vi'}
           renderOptions={(options) => (
             <div className="space-y-2">

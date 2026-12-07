@@ -15,6 +15,7 @@ import { CHAPTER_TITLE, LESSONS, SYLLABUS } from '@modules/istqb/main/content'
 import { isCorrect, isSkipped, masteryByLo, MASTERY_BANDS, type MasteryBand } from '@modules/istqb/shared/analysis'
 import { MISCONCEPTION_VI } from '@modules/istqb/shared/report'
 import { localize, sourceHash, type QuestionLang } from '@modules/istqb/shared/lang'
+import { selectInstruction } from '@modules/istqb/shared/style'
 import type { AttemptItem, QuestionOption } from '@modules/istqb/shared/types'
 import { Markdown } from '../../components/Markdown'
 import { Button, Chip, Input, Sheet, cx } from '../../components/ui'
@@ -354,10 +355,13 @@ export function LocalizedQuestion({
   lang,
   textClass,
   renderOptions,
+  select,
 }: {
   it: Pick<AttemptItem, 'qid' | 'stem' | 'options'>
   lang: QuestionLang
   textClass?: string
+  // Có số đáp án cần chọn: hiện dòng hướng dẫn như đề thật
+  select?: number
   renderOptions: (options: QuestionOption[]) => ReactNode
 }) {
   const [original, setOriginal] = useState(false)
@@ -372,6 +376,11 @@ export function LocalizedQuestion({
       )}
       <div data-testid="istqb-stem" lang={loc.translated ? 'vi' : 'en'}>
         <Markdown text={loc.stem} className={textClass ?? 'space-y-3 text-base leading-relaxed'} />
+        {select !== undefined && selectInstruction(loc.stem, select, loc.translated) && (
+          <p className="mt-2 text-sm font-semibold text-muted" data-testid="istqb-select-hint">
+            {selectInstruction(loc.stem, select, loc.translated)}
+          </p>
+        )}
       </div>
       {canToggle && (
         <div className="flex flex-wrap items-center justify-between gap-x-2">

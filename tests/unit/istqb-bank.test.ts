@@ -48,6 +48,9 @@ describe('ISTQB bundled question bank', () => {
     const neg = BUNDLED.filter((q) => /\bNOT\b/.test(q.stem)).length
     expect(two).toBeLessThanOrEqual(Math.ceil(BUNDLED.length / 8))
     expect(neg).toBeLessThanOrEqual(Math.ceil(BUNDLED.length / 10))
+    // Đề thật có 2–4 câu phủ định trên 40 câu: ngân hàng cần đủ để đề luyện có tỷ lệ tương tự
+    const negOrLeast = BUNDLED.filter((q) => /\b(NOT|LEAST)\b/.test(q.stem)).length
+    expect(negOrLeast / BUNDLED.length).toBeGreaterThanOrEqual(0.05)
     const single = BUNDLED.filter((q) => q.select === 1)
     for (const k of ['a', 'b', 'c', 'd'])
       expect(single.filter((q) => q.answer[0] === k).length, k).toBeGreaterThan(single.length * 0.15)

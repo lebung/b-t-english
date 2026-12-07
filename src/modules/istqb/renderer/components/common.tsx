@@ -6,6 +6,7 @@ import { api } from '@/lib/api'
 import { Markdown } from '../../../code/renderer/components/Markdown'
 import type { Confidence, MasteryBand, Readiness } from '../../shared/analysis'
 import { localize, QUESTION_LANGS } from '../../shared/lang'
+import { selectInstruction } from '../../shared/style'
 import type { QuestionOption } from '../../shared/types'
 import { useQuestionLang } from '../lang'
 
@@ -164,6 +165,15 @@ export function QuestionBody({
         text={translatable ? loc.stem : stem}
         className={lg ? 'text-base leading-7' : 'text-[15px] leading-relaxed'}
       />
+      {(() => {
+        // Dòng hướng dẫn như đề thật: "Chọn MỘT đáp án." / "Select ONE option."
+        const hint = selectInstruction(
+          translatable ? loc.stem : stem,
+          select,
+          Boolean(translatable && loc.translated && !original),
+        )
+        return hint ? <p className="text-sm font-semibold text-muted">{hint}</p> : null
+      })()}
       {translatable && lang === 'bi' && loc.translated && !original && (
         <details className="rounded-lg border border-line px-3 py-2 text-sm text-muted">
           <summary className="cursor-pointer text-xs font-semibold">Đối chiếu song ngữ</summary>

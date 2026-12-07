@@ -301,6 +301,48 @@
       "exampleVi": "Chị Hà phát hiện mã giảm giá 10% bị tính thành 1%; sau khi lập trình viên sửa, chính chị Hà chạy lại test đó để xác nhận."
     },
     {
+      "id": "bt-FL-1.1.2-n1",
+      "lo": "FL-1.1.2",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which statement about testing and debugging is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Debugging finds, analyzes and removes the causes of failures triggered by dynamic testing"
+        },
+        {
+          "key": "b",
+          "text": "When static testing finds a defect, debugging starts by reproducing and diagnosing it"
+        },
+        {
+          "key": "c",
+          "text": "Confirmation testing is preferably done by the same person who performed the initial test"
+        },
+        {
+          "key": "d",
+          "text": "Regression testing checks whether a fix causes failures in other parts of the test object"
+        }
+      ],
+      "answer": ["b"],
+      "syllabusRef": "1.1.2",
+      "conceptVi": "Kiểm thử và gỡ lỗi là hai hoạt động riêng biệt; quy trình gỡ lỗi khác nhau khi lỗi được phát hiện bằng kiểm thử động hay kiểm thử tĩnh (mục 1.1.2).",
+      "explanationVi": "Mục 1.1.2: khi kiểm thử động phát hiện sự cố, gỡ lỗi gồm tái hiện sự cố, chẩn đoán (tìm lỗi) và sửa lỗi; sau đó là kiểm thử xác nhận (tốt nhất do người kiểm thử ban đầu thực hiện) và có thể kiểm thử hồi quy. Khi kiểm thử tĩnh phát hiện lỗi, không cần tái hiện hay chẩn đoán vì lỗi đã được tìm thấy trực tiếp. Phương án b vì vậy KHÔNG đúng.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 1.1.2 (gỡ lỗi sau khi kiểm thử động phát hiện sự cố), nên không phải đáp án.",
+        "b": "Đúng: đây là phát biểu KHÔNG đúng, vì kiểm thử tĩnh phát hiện lỗi trực tiếp và không gây ra sự cố, nên không cần tái hiện hay chẩn đoán; gỡ lỗi chỉ cần loại bỏ lỗi (mục 1.1.2).",
+        "c": "Sai: phát biểu này đúng theo mục 1.1.2, nên không phải đáp án.",
+        "d": "Sai: phát biểu này đúng theo mục 1.1.2, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Trong buổi rà soát, người rà soát chỉ ra một điều kiện sai trong mã nguồn; lập trình viên sửa ngay mà không phải chạy chương trình để tái hiện sự cố."
+    },
+    {
       "id": "bt-FL-1.2.1-01",
       "lo": "FL-1.2.1",
       "k": 2,
@@ -469,6 +511,48 @@
       "exampleVi": "Tester tìm thấy lỗi làm tròn tiền lãi; lập trình viên sửa lỗi đó, nhờ vậy chất lượng phần mềm tăng lên."
     },
     {
+      "id": "bt-FL-1.2.1-n1",
+      "lo": "FL-1.2.1",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which of the following is NOT described in the syllabus as a way in which testing contributes to success?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Detecting defects cost-effectively, so that their removal indirectly improves quality"
+        },
+        {
+          "key": "b",
+          "text": "Directly evaluating the quality of the test object to support the release decision"
+        },
+        {
+          "key": "c",
+          "text": "Representing users indirectly when involving real users would be too costly"
+        },
+        {
+          "key": "d",
+          "text": "Removing defects from the test object itself, so that testing directly raises quality"
+        }
+      ],
+      "answer": ["d"],
+      "syllabusRef": "1.2.1",
+      "conceptVi": "Các đóng góp của kiểm thử vào thành công: phát hiện lỗi hiệu quả về chi phí, đánh giá trực tiếp chất lượng, đại diện gián tiếp cho người dùng, đáp ứng yêu cầu hợp đồng/pháp lý (mục 1.2.1).",
+      "explanationVi": "Mục 1.2.1: kiểm thử phát hiện lỗi một cách hiệu quả về chi phí; lỗi sau đó được loại bỏ bằng gỡ lỗi (không phải hoạt động kiểm thử), nên kiểm thử chỉ gián tiếp nâng cao chất lượng. Kiểm thử cũng đánh giá trực tiếp chất lượng để hỗ trợ các quyết định như phát hành, và đại diện gián tiếp cho người dùng. Phương án d gán việc loại bỏ lỗi cho kiểm thử nên KHÔNG đúng.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 1.2.1, nên không phải đáp án.",
+        "b": "Sai: phát biểu này đúng theo mục 1.2.1, nên không phải đáp án.",
+        "c": "Sai: phát biểu này đúng theo mục 1.2.1, nên không phải đáp án.",
+        "d": "Đúng: đây là phát biểu KHÔNG đúng, vì loại bỏ lỗi là việc của gỡ lỗi – một hoạt động không phải kiểm thử; kiểm thử chỉ gián tiếp góp phần nâng cao chất lượng (mục 1.2.1)."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "b": "negative_keyword_missed",
+        "c": "negative_keyword_missed"
+      },
+      "exampleVi": "Tester báo cáo lỗi tính phí vận chuyển; chính lập trình viên sửa mã nguồn, còn kết quả kiểm thử giúp Product Owner quyết định có phát hành hay không."
+    },
+    {
       "id": "bt-FL-1.2.2-01",
       "lo": "FL-1.2.2",
       "k": 1,
@@ -593,6 +677,48 @@
         "d": "concept_confusion"
       },
       "exampleVi": "Nhóm QA thấy 60% lỗi đến từ yêu cầu mơ hồ nên đề xuất bổ sung bước rà soát yêu cầu vào quy trình."
+    },
+    {
+      "id": "bt-FL-1.2.2-n1",
+      "lo": "FL-1.2.2",
+      "k": 1,
+      "select": 1,
+      "difficulty": "easy",
+      "stem": "Which statement about testing and quality assurance (QA) is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "QA is a product-oriented, corrective approach that focuses on finding defects"
+        },
+        {
+          "key": "b",
+          "text": "Testing is a major form of quality control, as are simulation and prototyping"
+        },
+        {
+          "key": "c",
+          "text": "QA applies to both the development process and the test process"
+        },
+        {
+          "key": "d",
+          "text": "In QA, test results give feedback on how well the processes are performing"
+        }
+      ],
+      "answer": ["a"],
+      "syllabusRef": "1.2.2",
+      "conceptVi": "Phân biệt kiểm thử (hướng sản phẩm, khắc phục, một hình thức kiểm soát chất lượng) với QA (hướng quy trình, phòng ngừa) (mục 1.2.2).",
+      "explanationVi": "Mục 1.2.2: kiểm thử là cách tiếp cận hướng sản phẩm, mang tính khắc phục và là hình thức kiểm soát chất lượng quan trọng, bên cạnh phương pháp chính thức, mô phỏng và tạo mẫu. QA hướng quy trình, mang tính phòng ngừa, áp dụng cho cả quy trình phát triển và kiểm thử, và là trách nhiệm của mọi người. Phương án a gán đặc điểm của kiểm thử cho QA nên KHÔNG đúng.",
+      "optionsVi": {
+        "a": "Đúng: đây là phát biểu KHÔNG đúng, vì QA là cách tiếp cận hướng quy trình và mang tính phòng ngừa; hướng sản phẩm và khắc phục là đặc điểm của kiểm thử (mục 1.2.2).",
+        "b": "Sai: phát biểu này đúng theo mục 1.2.2, nên không phải đáp án.",
+        "c": "Sai: phát biểu này đúng theo mục 1.2.2, nên không phải đáp án.",
+        "d": "Sai: phát biểu này đúng theo mục 1.2.2, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "b": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Nhóm QA cải tiến quy trình rà soát mã nguồn dựa trên số liệu lỗi; còn tester chạy test case để tìm lỗi trong bản build cụ thể."
     },
     {
       "id": "bt-FL-1.2.3-01",
@@ -761,6 +887,48 @@
         "d": "logic_error"
       },
       "exampleVi": "Máy chụp cộng hưởng từ đặt gần thiết bị khác có thể bị nhiễu điện từ làm hỏng dữ liệu trong bộ nhớ, dù phần mềm không có lỗi."
+    },
+    {
+      "id": "bt-FL-1.2.3-n1",
+      "lo": "FL-1.2.3",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which statement about errors, defects, failures and root causes is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "An undetected defect in a requirements specification can lead to defects in later work products"
+        },
+        {
+          "key": "b",
+          "text": "Some defects in code will only cause a failure in specific circumstances, and some never will"
+        },
+        {
+          "key": "c",
+          "text": "Every failure can be traced back to a defect that a human error introduced into the software"
+        },
+        {
+          "key": "d",
+          "text": "Addressing a root cause is believed to prevent similar defects or reduce how often they occur"
+        }
+      ],
+      "answer": ["c"],
+      "syllabusRef": "1.2.3",
+      "conceptVi": "Chuỗi sai sót → lỗi → sự cố, và sự cố còn có thể do điều kiện môi trường; vai trò của nguyên nhân gốc rễ (mục 1.2.3).",
+      "explanationVi": "Mục 1.2.3: con người mắc sai sót, tạo ra lỗi, lỗi có thể dẫn đến sự cố. Lỗi ở sản phẩm công việc sớm thường dẫn đến lỗi ở sản phẩm sau; có lỗi chỉ gây sự cố trong điều kiện cụ thể, có lỗi không bao giờ gây sự cố. Tuy nhiên, sai sót và lỗi không phải nguyên nhân duy nhất: điều kiện môi trường cũng có thể gây sự cố. Vì vậy phương án c KHÔNG đúng.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 1.2.3, nên không phải đáp án.",
+        "b": "Sai: phát biểu này đúng theo mục 1.2.3, nên không phải đáp án.",
+        "c": "Đúng: đây là phát biểu KHÔNG đúng, vì sai sót và lỗi không phải nguyên nhân duy nhất gây sự cố; sự cố cũng có thể do điều kiện môi trường như bức xạ hoặc trường điện từ (mục 1.2.3).",
+        "d": "Sai: phát biểu này đúng theo mục 1.2.3, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "b": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Một thiết bị đo đặt cạnh máy biến áp công suất lớn bị treo do nhiễu điện từ, dù mã nguồn của nó không có lỗi."
     },
     {
       "id": "bt-FL-1.3.1-01",
@@ -978,6 +1146,48 @@
       "exampleVi": "Thay vì thử mọi số tiền vay từ 1 triệu đến 5 tỷ, nhóm dùng phân vùng tương đương và giá trị biên để chọn vài giá trị đại diện."
     },
     {
+      "id": "bt-FL-1.3.1-n1",
+      "lo": "FL-1.3.1",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which statement is NOT consistent with the testing principles?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Predicted and observed defect clusters are an important input for risk-based testing"
+        },
+        {
+          "key": "b",
+          "text": "Because tests wear out, repeating unchanged tests has no value in automated regression testing"
+        },
+        {
+          "key": "c",
+          "text": "Test techniques, test case prioritization and risk-based testing help focus the test effort"
+        },
+        {
+          "key": "d",
+          "text": "Testing all specified requirements and fixing all defects may still not meet users' needs"
+        }
+      ],
+      "answer": ["b"],
+      "syllabusRef": "1.3",
+      "conceptVi": "Bảy nguyên tắc kiểm thử, đặc biệt là ngoại lệ của nguyên tắc \"test case bị lỗi thời\" (mục 1.3).",
+      "explanationVi": "Mục 1.3: nguyên tắc 5 nói rằng nếu lặp lại cùng một bộ test case nhiều lần, chúng ngày càng kém hiệu quả trong việc tìm lỗi mới, nên cần sửa đổi hoặc viết thêm; tuy nhiên, trong một số trường hợp như kiểm thử hồi quy tự động, lặp lại cùng test case vẫn có lợi. Các phương án a, c, d lần lượt đúng với nguyên tắc 4, 2 và 7. Phương án b KHÔNG đúng.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo nguyên tắc 4 \"Lỗi tập trung theo cụm\" (mục 1.3), nên không phải đáp án.",
+        "b": "Đúng: đây là phát biểu KHÔNG đúng, vì theo nguyên tắc 5 (mục 1.3), trong một số trường hợp, như kiểm thử hồi quy tự động, việc lặp lại cùng các test case vẫn mang lại kết quả có lợi.",
+        "c": "Sai: phát biểu này đúng theo nguyên tắc 2 \"Kiểm thử toàn bộ là không thể\" (mục 1.3), nên không phải đáp án.",
+        "d": "Sai: phát biểu này đúng theo nguyên tắc 7 \"Ngụy biện về việc không có lỗi\" (mục 1.3), nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Bộ kiểm thử hồi quy tự động chạy lại y nguyên mỗi đêm vẫn có ích vì nó cho biết thay đổi mới có làm hỏng chức năng cũ hay không."
+    },
+    {
       "id": "bt-FL-1.4.1-01",
       "lo": "FL-1.4.1",
       "k": 2,
@@ -1188,6 +1398,48 @@
       "exampleVi": "Khía cạnh kiểm thử 'giảm giá cho khách VIP' (phân tích) được thiết kế thành test case cụ thể: khách VIP mua đơn 2 triệu, mong đợi giảm 10% (thiết kế)."
     },
     {
+      "id": "bt-FL-1.4.1-n1",
+      "lo": "FL-1.4.1",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which of the following tasks is NOT performed as part of test completion?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Prioritizing test procedures and arranging them in a test execution schedule"
+        },
+        {
+          "key": "b",
+          "text": "Creating change requests or product backlog items for unresolved defects"
+        },
+        {
+          "key": "c",
+          "text": "Identifying useful testware and archiving it or handing it over to other teams"
+        },
+        {
+          "key": "d",
+          "text": "Analyzing the test activities to find lessons learned and future improvements"
+        }
+      ],
+      "answer": ["a"],
+      "syllabusRef": "1.4.1",
+      "conceptVi": "Các công việc của hoàn tất kiểm thử so với triển khai kiểm thử (mục 1.4.1).",
+      "explanationVi": "Mục 1.4.1: hoàn tất kiểm thử thường diễn ra tại các mốc dự án; gồm tạo yêu cầu thay đổi hoặc hạng mục product backlog cho lỗi chưa giải quyết, lưu trữ hoặc bàn giao sản phẩm kiểm thử hữu ích, đưa môi trường kiểm thử về trạng thái đã thỏa thuận, phân tích hoạt động kiểm thử để rút kinh nghiệm và lập báo cáo kết thúc kiểm thử. Ưu tiên hóa và sắp xếp trình tự thực hiện kiểm thử vào lịch thực thi thuộc triển khai kiểm thử.",
+      "optionsVi": {
+        "a": "Đúng: đây là công việc KHÔNG thuộc hoàn tất kiểm thử, vì ưu tiên hóa và sắp xếp trình tự thực hiện kiểm thử vào lịch thực thi thuộc triển khai kiểm thử (mục 1.4.1).",
+        "b": "Sai: phát biểu này đúng theo mục 1.4.1 (hoàn tất kiểm thử), nên không phải đáp án.",
+        "c": "Sai: phát biểu này đúng theo mục 1.4.1 (hoàn tất kiểm thử), nên không phải đáp án.",
+        "d": "Sai: phát biểu này đúng theo mục 1.4.1 (hoàn tất kiểm thử), nên không phải đáp án."
+      },
+      "misconceptions": {
+        "b": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "concept_confusion"
+      },
+      "exampleVi": "Cuối bản phát hành, nhóm lưu bộ test case tự động vào kho chung, ghi lỗi tồn đọng vào backlog và tổ chức buổi retrospective."
+    },
+    {
       "id": "bt-FL-1.4.2-01",
       "lo": "FL-1.4.2",
       "k": 2,
@@ -1359,6 +1611,48 @@
         "e": "concept_confusion"
       },
       "exampleVi": "Dự án hàng không yêu cầu test case viết rất chi tiết từng bước, trong khi startup chỉ dùng các thẻ kiểm thử (test charter) ngắn gọn."
+    },
+    {
+      "id": "bt-FL-1.4.2-n1",
+      "lo": "FL-1.4.2",
+      "k": 2,
+      "select": 1,
+      "difficulty": "hard",
+      "stem": "Which pairing of a contextual factor and the category it belongs to in the syllabus is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Willingness to cooperate – stakeholders"
+        },
+        {
+          "key": "b",
+          "text": "Specific legal regulations – business domain"
+        },
+        {
+          "key": "c",
+          "text": "Product architecture – technical factors"
+        },
+        {
+          "key": "d",
+          "text": "Existing policies – project constraints"
+        }
+      ],
+      "answer": ["d"],
+      "syllabusRef": "1.4.2",
+      "conceptVi": "Các nhóm yếu tố bối cảnh ảnh hưởng đến cách thực hiện kiểm thử (mục 1.4.2).",
+      "explanationVi": "Mục 1.4.2 liệt kê các nhóm yếu tố bối cảnh: các bên liên quan (nhu cầu, kỳ vọng, sẵn sàng hợp tác…), thành viên nhóm, lĩnh vực nghiệp vụ (mức độ quan trọng, rủi ro, quy định pháp lý…), yếu tố kỹ thuật (loại phần mềm, kiến trúc, công nghệ…), ràng buộc dự án (phạm vi, thời gian, ngân sách, nguồn lực), yếu tố tổ chức (cơ cấu, chính sách hiện có, thực hành đang dùng), SDLC và công cụ. Phương án d ghép sai nhóm.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 1.4.2, nên không phải đáp án.",
+        "b": "Sai: phát biểu này đúng theo mục 1.4.2, nên không phải đáp án.",
+        "c": "Sai: phát biểu này đúng theo mục 1.4.2, nên không phải đáp án.",
+        "d": "Đúng: đây là cặp ghép KHÔNG đúng, vì các chính sách hiện có thuộc nhóm yếu tố tổ chức; ràng buộc của dự án gồm phạm vi, thời gian, ngân sách và nguồn lực (mục 1.4.2)."
+      },
+      "misconceptions": {
+        "a": "concept_confusion",
+        "b": "concept_confusion",
+        "c": "concept_confusion"
+      },
+      "exampleVi": "Ngân hàng có chính sách bắt buộc lưu trữ toàn bộ bằng chứng kiểm thử: đây là yếu tố tổ chức, còn hạn chót phát hành trong 6 tuần là ràng buộc dự án."
     },
     {
       "id": "bt-FL-1.4.3-01",
@@ -1697,6 +1991,48 @@
       "exampleVi": "Giám đốc nghiệp vụ không hiểu '850/900 test đạt' nhưng hiểu ngay '3 quy định chống rửa tiền chưa được kiểm thử xong'."
     },
     {
+      "id": "bt-FL-1.4.4-n1",
+      "lo": "FL-1.4.4",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which of the following is LEAST likely to be a benefit of good traceability between the test basis and the testware?",
+      "options": [
+        {
+          "key": "a",
+          "text": "It makes it possible to determine the impact of changes"
+        },
+        {
+          "key": "b",
+          "text": "It facilitates audits and helps meet IT governance criteria"
+        },
+        {
+          "key": "c",
+          "text": "It removes the need for measurable coverage criteria"
+        },
+        {
+          "key": "d",
+          "text": "It shows the status of test basis elements in test reports"
+        }
+      ],
+      "answer": ["c"],
+      "syllabusRef": "1.4.4",
+      "conceptVi": "Lợi ích của khả năng truy vết giữa cơ sở kiểm thử và sản phẩm kiểm thử (mục 1.4.4).",
+      "explanationVi": "Mục 1.4.4: truy vết chính xác hỗ trợ đánh giá độ bao phủ, vì vậy rất hữu ích nếu có tiêu chí bao phủ đo lường được trong cơ sở kiểm thử. Ngoài ra, truy vết tốt giúp xác định ảnh hưởng của thay đổi, hỗ trợ kiểm toán, đáp ứng tiêu chí quản trị CNTT, và làm báo cáo tiến độ, báo cáo kết thúc kiểm thử dễ hiểu hơn nhờ thể hiện trạng thái các phần tử cơ sở kiểm thử. Truy vết không thay thế tiêu chí bao phủ.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 1.4.4, nên không phải đáp án.",
+        "b": "Sai: phát biểu này đúng theo mục 1.4.4, nên không phải đáp án.",
+        "c": "Đúng: đây là phương án ÍT có khả năng NHẤT, vì truy vết chính xác hỗ trợ đánh giá độ bao phủ, nên đề cương cho rằng rất hữu ích khi định nghĩa các tiêu chí bao phủ đo lường được trong cơ sở kiểm thử (mục 1.4.4).",
+        "d": "Sai: phát biểu này đúng theo mục 1.4.4, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "b": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Báo cáo tiến độ cho thấy yêu cầu REQ-12 có 3 test case đạt, 1 test case không đạt; nhờ truy vết, quản lý biết ngay yêu cầu nào chưa được bao phủ đủ."
+    },
+    {
       "id": "bt-FL-1.4.5-01",
       "lo": "FL-1.4.5",
       "k": 2,
@@ -2031,6 +2367,48 @@
         "d": "scenario_misread"
       },
       "exampleVi": "Tester nhận ra ngày trên hóa đơn hiển thị theo định dạng MM/DD thay vì DD/MM chỉ ở những ngày lớn hơn 12."
+    },
+    {
+      "id": "bt-FL-1.5.1-n1",
+      "lo": "FL-1.5.1",
+      "k": 2,
+      "select": 1,
+      "difficulty": "hard",
+      "stem": "Which pairing of a generic skill and the reason the syllabus gives for its relevance to testers is LEAST accurate?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Curiosity and thoroughness – to report and discuss defects with authors"
+        },
+        {
+          "key": "b",
+          "text": "Technical knowledge – to increase efficiency, e.g., by using suitable tools"
+        },
+        {
+          "key": "c",
+          "text": "Domain knowledge – to understand and communicate with end users"
+        },
+        {
+          "key": "d",
+          "text": "Testing knowledge – to increase effectiveness, e.g., by using test techniques"
+        }
+      ],
+      "answer": ["a"],
+      "syllabusRef": "1.5.1",
+      "conceptVi": "Các kỹ năng chung cần thiết cho tester và mục đích của từng kỹ năng (mục 1.5.1).",
+      "explanationVi": "Mục 1.5.1: kiến thức kiểm thử và tư duy phân tích, phản biện, sáng tạo giúp tăng hiệu quả kiểm thử; kiến thức kỹ thuật giúp tăng năng suất (ví dụ dùng công cụ phù hợp); kiến thức lĩnh vực nghiệp vụ giúp hiểu và giao tiếp với người dùng cuối; sự tỉ mỉ, tò mò, chú ý chi tiết giúp phát hiện lỗi khó tìm; kỹ năng giao tiếp, lắng nghe chủ động, làm việc nhóm giúp báo cáo và thảo luận về lỗi. Phương án a ghép sai.",
+      "optionsVi": {
+        "a": "Đúng: đây là cặp ghép ÍT chính xác NHẤT, vì sự tỉ mỉ, tò mò giúp phát hiện lỗi, đặc biệt là lỗi khó tìm; báo cáo và thảo luận về lỗi là mục đích của kỹ năng giao tiếp tốt, lắng nghe chủ động (mục 1.5.1).",
+        "b": "Sai: phát biểu này đúng theo mục 1.5.1, nên không phải đáp án.",
+        "c": "Sai: phát biểu này đúng theo mục 1.5.1, nên không phải đáp án.",
+        "d": "Sai: phát biểu này đúng theo mục 1.5.1, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "b": "concept_confusion",
+        "c": "concept_confusion",
+        "d": "concept_confusion"
+      },
+      "exampleVi": "Tester tỉ mỉ phát hiện số tiền lệch 1 đồng trong hàng nghìn hóa đơn; sau đó, nhờ kỹ năng giao tiếp, cô trình bày lỗi này với lập trình viên một cách xây dựng."
     },
     {
       "id": "bt-FL-1.5.2-01",
@@ -2710,6 +3088,48 @@
       "exampleVi": "Business analyst vừa chia sẻ bản nháp user story, tester đọc ngay và hỏi lại về tiêu chí chấp nhận còn thiếu."
     },
     {
+      "id": "bt-FL-2.1.2-n1",
+      "lo": "FL-2.1.2",
+      "k": 1,
+      "select": 1,
+      "difficulty": "easy",
+      "stem": "Which of the following is NOT a good testing practice that applies to all software development lifecycles?",
+      "options": [
+        {
+          "key": "a",
+          "text": "For every development activity, there is a corresponding test activity"
+        },
+        {
+          "key": "b",
+          "text": "Different test levels have specific and different test objectives"
+        },
+        {
+          "key": "c",
+          "text": "Test analysis and design start only after the matching development phase ends"
+        },
+        {
+          "key": "d",
+          "text": "Testers review work products as soon as drafts of them are available"
+        }
+      ],
+      "answer": ["c"],
+      "syllabusRef": "2.1.2",
+      "conceptVi": "Các thực hành kiểm thử tốt, độc lập với mô hình SDLC (mục 2.1.2).",
+      "explanationVi": "Mục 2.1.2 nêu bốn thực hành tốt: mỗi hoạt động phát triển có một hoạt động kiểm thử tương ứng; các mức kiểm thử có mục tiêu cụ thể và khác nhau; phân tích và thiết kế kiểm thử cho một mức bắt đầu trong giai đoạn phát triển tương ứng; tester tham gia rà soát sản phẩm công việc ngay khi có bản nháp. Phương án c đặt thời điểm sai (sau khi kết thúc) nên KHÔNG đúng.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 2.1.2, nên không phải đáp án.",
+        "b": "Sai: phát biểu này đúng theo mục 2.1.2, nên không phải đáp án.",
+        "c": "Đúng: đây là phát biểu KHÔNG đúng, vì phân tích và thiết kế kiểm thử cho một mức kiểm thử bắt đầu ngay trong giai đoạn phát triển tương ứng, để tuân thủ nguyên tắc kiểm thử sớm (mục 2.1.2).",
+        "d": "Sai: phát biểu này đúng theo mục 2.1.2, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "b": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Ngay khi kiến trúc hệ thống đang được thiết kế, tester đã bắt đầu phân tích để xác định khía cạnh kiểm thử cho kiểm thử tích hợp."
+    },
+    {
       "id": "bt-FL-2.1.3-01",
       "lo": "FL-2.1.3",
       "k": 1,
@@ -2881,6 +3301,48 @@
         "e": "concept_confusion"
       },
       "exampleVi": "Các test case thành phần viết theo TDD từ năm trước vẫn chạy trong quy trình CI, giúp phát hiện ngay khi lần tái cấu trúc mới làm hỏng hàm cũ."
+    },
+    {
+      "id": "bt-FL-2.1.3-n1",
+      "lo": "FL-2.1.3",
+      "k": 1,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which statement about TDD, ATDD and BDD is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "In TDD, tests are written first, then the code, and then both are refactored"
+        },
+        {
+          "key": "b",
+          "text": "In ATDD, tests are derived from acceptance criteria during system design"
+        },
+        {
+          "key": "c",
+          "text": "In BDD, Given/When/Then test cases should be translated into executable tests"
+        },
+        {
+          "key": "d",
+          "text": "They suit sequential models, since the tests are fixed before any code is written"
+        }
+      ],
+      "answer": ["d"],
+      "syllabusRef": "2.1.3",
+      "conceptVi": "Đặc điểm chung và riêng của các phương pháp phát triển hướng kiểm thử TDD, ATDD, BDD (mục 2.1.3).",
+      "explanationVi": "Mục 2.1.3: TDD, ATDD và BDD dùng test case để định hướng phát triển, áp dụng nguyên tắc kiểm thử sớm, theo shift left và hỗ trợ mô hình phát triển lặp. TDD: viết test trước, viết mã để thỏa test, rồi tái cấu trúc. ATDD: xây dựng test từ tiêu chí chấp nhận trong quá trình thiết kế hệ thống. BDD: test case bằng ngôn ngữ tự nhiên (Given/When/Then) cần được chuyển tự động thành test thực thi được. Phương án d KHÔNG đúng.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 2.1.3, nên không phải đáp án.",
+        "b": "Sai: phát biểu này đúng theo mục 2.1.3, nên không phải đáp án.",
+        "c": "Sai: phát biểu này đúng theo mục 2.1.3, nên không phải đáp án.",
+        "d": "Đúng: đây là phát biểu KHÔNG đúng, vì TDD, ATDD và BDD hỗ trợ mô hình phát triển lặp; test case được định nghĩa trước để định hướng việc phát triển, không phải để cố định theo mô hình tuần tự (mục 2.1.3)."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "b": "negative_keyword_missed",
+        "c": "negative_keyword_missed"
+      },
+      "exampleVi": "Trong mỗi sprint hai tuần, nhóm viết kịch bản Given/When/Then cho từng user story trước khi lập trình, rồi tự động hóa chúng."
     },
     {
       "id": "bt-FL-2.1.4-01",
@@ -3518,6 +3980,48 @@
       "exampleVi": "Ba sprint liền nhóm đều than môi trường kiểm thử chậm nhưng không ai được giao xử lý, nên vấn đề vẫn còn nguyên."
     },
     {
+      "id": "bt-FL-2.1.6-n1",
+      "lo": "FL-2.1.6",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which of the following is LEAST likely to be a typical benefit of retrospectives for testing?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Higher test efficiency from implementing suggested process improvements"
+        },
+        {
+          "key": "b",
+          "text": "An agreed list of open defects that must be fixed before the next release"
+        },
+        {
+          "key": "c",
+          "text": "Better cooperation between development and testing, reviewed regularly"
+        },
+        {
+          "key": "d",
+          "text": "Better quality of the test basis, as gaps in the requirements are addressed"
+        }
+      ],
+      "answer": ["b"],
+      "syllabusRef": "2.1.6",
+      "conceptVi": "Retrospective như một cơ chế cải tiến quy trình và các lợi ích điển hình cho kiểm thử (mục 2.1.6).",
+      "explanationVi": "Mục 2.1.6: các lợi ích điển hình của retrospective cho kiểm thử gồm: tăng hiệu lực/hiệu quả kiểm thử, nâng cao chất lượng sản phẩm kiểm thử, gắn kết và học hỏi trong nhóm, nâng cao chất lượng cơ sở kiểm thử, và hợp tác tốt hơn giữa phát triển và kiểm thử. Retrospective tập trung vào cải tiến quy trình, không phải để chốt danh sách lỗi cần sửa.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 2.1.6, nên không phải đáp án.",
+        "b": "Đúng: đây là phương án ÍT có khả năng NHẤT, vì retrospective thảo luận điều gì đã thành công, điều gì cần cải thiện và cách áp dụng cải tiến; quyết định lỗi nào phải sửa thuộc quản lý lỗi, không phải lợi ích điển hình của retrospective (mục 2.1.6).",
+        "c": "Sai: phát biểu này đúng theo mục 2.1.6, nên không phải đáp án.",
+        "d": "Sai: phát biểu này đúng theo mục 2.1.6, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Trong retrospective, nhóm nhận ra việc chuẩn bị dữ liệu kiểm thử thủ công mất hai ngày mỗi sprint và thống nhất dùng script tạo dữ liệu từ sprint sau."
+    },
+    {
       "id": "bt-FL-2.2.1-01",
       "lo": "FL-2.2.1",
       "k": 2,
@@ -3936,6 +4440,48 @@
         "d": "concept_confusion"
       },
       "exampleVi": "Ở mức thành phần, lập trình viên vừa dùng phân vùng tương đương (hộp đen) vừa đo độ bao phủ nhánh (hộp trắng) cho cùng một hàm."
+    },
+    {
+      "id": "bt-FL-2.2.2-n1",
+      "lo": "FL-2.2.2",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which statement about test types is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Many non-functional tests reuse functional tests and check a non-functional constraint"
+        },
+        {
+          "key": "b",
+          "text": "White-box testing applies only at component level, as it needs access to the source code"
+        },
+        {
+          "key": "c",
+          "text": "Black-box testing derives tests from documentation unrelated to the internal structure"
+        },
+        {
+          "key": "d",
+          "text": "Non-functional testing sometimes needs a very specific environment, e.g., a usability lab"
+        }
+      ],
+      "answer": ["b"],
+      "syllabusRef": "2.2.2",
+      "conceptVi": "Bốn loại kiểm thử (chức năng, phi chức năng, hộp đen, hộp trắng) và việc áp dụng ở mọi mức kiểm thử (mục 2.2.2).",
+      "explanationVi": "Mục 2.2.2: kiểm thử hộp trắng dựa trên cấu trúc, xây dựng test case từ việc triển khai hoặc cấu trúc bên trong của hệ thống (mã nguồn, kiến trúc, luồng công việc, luồng dữ liệu). Cả bốn loại kiểm thử đều có thể áp dụng ở mọi mức kiểm thử, dù trọng tâm khác nhau. Các phương án a, c, d đều đúng theo mục này.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 2.2.2, nên không phải đáp án.",
+        "b": "Đúng: đây là phát biểu KHÔNG đúng, vì cả bốn loại kiểm thử đều áp dụng được ở mọi mức kiểm thử; kiểm thử hộp trắng có thể dựa trên kiến trúc, luồng công việc và luồng dữ liệu, không chỉ mã nguồn (mục 2.2.2).",
+        "c": "Sai: phát biểu này đúng theo mục 2.2.2, nên không phải đáp án.",
+        "d": "Sai: phát biểu này đúng theo mục 2.2.2, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Ở mức kiểm thử hệ thống, tester thiết kế test case để bao phủ mọi luồng dữ liệu giữa các dịch vụ trong sơ đồ kiến trúc – đây vẫn là kiểm thử hộp trắng."
     },
     {
       "id": "bt-FL-2.2.3-01",
@@ -4363,6 +4909,48 @@
       "exampleVi": "Phân tích cho thấy thay đổi công thức lãi ảnh hưởng 14 báo cáo và 3 hệ thống đối tác, nên ban quản lý quyết định lùi thay đổi sang quý sau."
     },
     {
+      "id": "bt-FL-2.3.1-n1",
+      "lo": "FL-2.3.1",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which statement about maintenance testing is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "A platform migration needs tests of the new environment only, not of the changed software"
+        },
+        {
+          "key": "b",
+          "text": "Impact analysis may be done before a change, to help decide whether to make the change"
+        },
+        {
+          "key": "c",
+          "text": "Testing a change includes checking for regressions in parts of the system left unchanged"
+        },
+        {
+          "key": "d",
+          "text": "Retiring a system may require testing data archiving, and later restore and retrieval"
+        }
+      ],
+      "answer": ["a"],
+      "syllabusRef": "2.3",
+      "conceptVi": "Các yếu tố kích hoạt kiểm thử bảo trì và nội dung kiểm thử tương ứng (mục 2.3).",
+      "explanationVi": "Mục 2.3: phân tích ảnh hưởng có thể được thực hiện trước khi thay đổi; kiểm thử thay đổi gồm đánh giá việc triển khai thay đổi và kiểm tra hồi quy ở phần không đổi. Với nâng cấp hoặc chuyển đổi môi trường vận hành, có thể cần kiểm thử môi trường mới cũng như phần mềm đã thay đổi, hoặc kiểm thử chuyển đổi dữ liệu. Khi ngừng sử dụng hệ thống, có thể cần kiểm thử lưu trữ dữ liệu và việc khôi phục, truy xuất. Phương án a KHÔNG đúng.",
+      "optionsVi": {
+        "a": "Đúng: đây là phát biểu KHÔNG đúng, vì việc nâng cấp hoặc chuyển đổi môi trường vận hành có thể yêu cầu kiểm thử cả môi trường mới lẫn phần mềm đã thay đổi, hoặc kiểm thử chuyển đổi dữ liệu (mục 2.3).",
+        "b": "Sai: phát biểu này đúng theo mục 2.3, nên không phải đáp án.",
+        "c": "Sai: phát biểu này đúng theo mục 2.3, nên không phải đáp án.",
+        "d": "Sai: phát biểu này đúng theo mục 2.3, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "b": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Khi chuyển cổng thông tin khách hàng lên nền tảng đám mây, nhóm vừa kiểm thử cấu hình môi trường mới vừa kiểm thử lại các chức năng đã chỉnh sửa để tương thích."
+    },
+    {
       "id": "bt-FL-3.1.1-01",
       "lo": "FL-3.1.1",
       "k": 1,
@@ -4657,6 +5245,48 @@
       "exampleVi": "Khi rà soát yêu cầu, thủ thư chỉ ra hệ thống thiếu chức năng gia hạn sách trực tuyến – điều mà nhóm phân tích đã bỏ sót."
     },
     {
+      "id": "bt-FL-3.1.2-n1",
+      "lo": "FL-3.1.2",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which statement about the value of static testing is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "It can identify defects that dynamic testing cannot detect, such as unreachable code"
+        },
+        {
+          "key": "b",
+          "text": "It lets stakeholders check that the documented requirements describe their actual needs"
+        },
+        {
+          "key": "c",
+          "text": "Reviews usually raise overall project costs, as their effort is rarely recovered"
+        },
+        {
+          "key": "d",
+          "text": "Static analysis can detect certain code defects more efficiently than dynamic testing"
+        }
+      ],
+      "answer": ["c"],
+      "syllabusRef": "3.1.2",
+      "conceptVi": "Giá trị của kiểm thử tĩnh: phát hiện lỗi sớm, phát hiện lỗi mà kiểm thử động không thấy, giảm tổng chi phí (mục 3.1.2).",
+      "explanationVi": "Mục 3.1.2: kiểm thử tĩnh phát hiện lỗi từ sớm và tìm được lỗi kiểm thử động không phát hiện được (mã không thể tới được, mẫu thiết kế không đúng, lỗi trong sản phẩm không thực thi được); giúp các bên liên quan xác nhận yêu cầu phản ánh đúng nhu cầu; rà soát tuy tốn kém nhưng tổng chi phí dự án thường thấp hơn nhiều; phân tích tĩnh phát hiện một số lỗi mã nguồn hiệu quả hơn. Phương án c KHÔNG đúng.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 3.1.2, nên không phải đáp án.",
+        "b": "Sai: phát biểu này đúng theo mục 3.1.2, nên không phải đáp án.",
+        "c": "Đúng: đây là phát biểu KHÔNG đúng, vì dù rà soát có thể tốn kém khi triển khai, tổng chi phí dự án thường thấp hơn nhiều so với khi không rà soát, do ít phải tốn công sửa lỗi ở giai đoạn sau (mục 3.1.2).",
+        "d": "Sai: phát biểu này đúng theo mục 3.1.2, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "b": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Nhóm dành một buổi rà soát đặc tả và phát hiện mâu thuẫn về quy tắc tính lãi, tránh được hàng tuần sửa mã và kiểm thử lại sau này."
+    },
+    {
       "id": "bt-FL-3.1.3-01",
       "lo": "FL-3.1.3",
       "k": 2,
@@ -4830,6 +5460,48 @@
       "exampleVi": "Công cụ phân tích tĩnh phát hiện lỗi trong nhánh xử lý khi năm là 2100 – nhánh mà các test case động không bao giờ chạy tới."
     },
     {
+      "id": "bt-FL-3.1.3-n1",
+      "lo": "FL-3.1.3",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which of the following defects is LEAST likely to be easier or cheaper to find through static testing than through dynamic testing?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Parameters listed in the wrong order in an interface specification"
+        },
+        {
+          "key": "b",
+          "text": "No test case exists for one acceptance criterion of a user story"
+        },
+        {
+          "key": "c",
+          "text": "A poorly modularized design that makes several components depend on each other"
+        },
+        {
+          "key": "d",
+          "text": "Response times exceeding the limit when 1,000 users log in at the same time"
+        }
+      ],
+      "answer": ["d"],
+      "syllabusRef": "3.1.3",
+      "conceptVi": "Các loại lỗi dễ hoặc rẻ hơn khi phát hiện bằng kiểm thử tĩnh, và đặc tính chất lượng cần thực thi mã nguồn (mục 3.1.3).",
+      "explanationVi": "Mục 3.1.3: các lỗi thường dễ/rẻ hơn khi phát hiện bằng kiểm thử tĩnh gồm lỗi trong yêu cầu, lỗi thiết kế (ví dụ phân chia mô-đun kém), một số lỗi lập trình, sai lệch tiêu chuẩn, đặc tả giao diện không chính xác (sai số lượng, kiểu, thứ tự tham số), một số lỗ hổng bảo mật, thiếu sót về độ bao phủ cơ sở kiểm thử. Hiệu năng phụ thuộc vào việc thực thi mã nguồn nên được đo bằng kiểm thử động.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 3.1.3 (đặc tả giao diện không chính xác), nên không phải đáp án.",
+        "b": "Sai: phát biểu này đúng theo mục 3.1.3 (thiếu sót về độ bao phủ cơ sở kiểm thử), nên không phải đáp án.",
+        "c": "Sai: phát biểu này đúng theo mục 3.1.3 (lỗi thiết kế), nên không phải đáp án.",
+        "d": "Đúng: đây là lỗi ÍT có khả năng NHẤT, vì thời gian phản hồi thuộc hiệu năng – đặc tính chất lượng phụ thuộc vào việc thực thi mã nguồn, nên được đo bằng kiểm thử động (mục 3.1.3)."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "b": "negative_keyword_missed",
+        "c": "negative_keyword_missed"
+      },
+      "exampleVi": "Khi rà soát đặc tả API, người rà soát thấy hàm nhận (ngày, mã khách hàng) nhưng bên gọi gửi (mã khách hàng, ngày) – phát hiện mà không cần chạy chương trình."
+    },
+    {
       "id": "bt-FL-3.2.1-01",
       "lo": "FL-3.2.1",
       "k": 1,
@@ -4954,6 +5626,48 @@
         "c": "logic_error"
       },
       "exampleVi": "Nhờ phản hồi hằng tuần của bộ phận bán hàng, nhóm ưu tiên làm chức năng xuất báo giá trước chức năng đổi màu giao diện."
+    },
+    {
+      "id": "bt-FL-3.2.1-n1",
+      "lo": "FL-3.2.1",
+      "k": 1,
+      "select": 1,
+      "difficulty": "easy",
+      "stem": "Which of the following is NOT a benefit of early and frequent stakeholder feedback?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Freezing requirements early so that later changes are avoided"
+        },
+        {
+          "key": "b",
+          "text": "Communicating potential quality problems early to the team"
+        },
+        {
+          "key": "c",
+          "text": "Preventing misunderstandings about the requirements"
+        },
+        {
+          "key": "d",
+          "text": "Focusing on the features that deliver the most value to stakeholders"
+        }
+      ],
+      "answer": ["a"],
+      "syllabusRef": "3.2.1",
+      "conceptVi": "Lợi ích của phản hồi sớm và thường xuyên từ các bên liên quan (mục 3.2.1).",
+      "explanationVi": "Mục 3.2.1: phản hồi sớm và thường xuyên cho phép truyền đạt sớm các vấn đề tiềm ẩn về chất lượng, ngăn ngừa hiểu lầm về yêu cầu, đảm bảo thay đổi yêu cầu được hiểu và thực hiện sớm hơn, giúp nhóm phát triển tập trung vào tính năng mang lại giá trị cao nhất và có tác động tích cực nhất tới rủi ro. Phản hồi không nhằm cố định yêu cầu.",
+      "optionsVi": {
+        "a": "Đúng: đây là phương án KHÔNG phải lợi ích, vì phản hồi thường xuyên giúp các thay đổi yêu cầu được hiểu và thực hiện sớm hơn, chứ không nhằm cố định yêu cầu để tránh thay đổi (mục 3.2.1).",
+        "b": "Sai: phát biểu này đúng theo mục 3.2.1, nên không phải đáp án.",
+        "c": "Sai: phát biểu này đúng theo mục 3.2.1, nên không phải đáp án.",
+        "d": "Sai: phát biểu này đúng theo mục 3.2.1, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "b": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Sau mỗi sprint, Product Owner xem bản demo và đề nghị đổi thứ tự các bước thanh toán; nhóm điều chỉnh ngay trong sprint kế tiếp thay vì phát hiện khi đã phát hành."
     },
     {
       "id": "bt-FL-3.2.2-01",
@@ -5549,6 +6263,48 @@
       "exampleVi": "Trước khi áp dụng đánh giá chuyên sâu, công ty tổ chức khóa học nửa ngày về vai trò thư ký, điều phối viên và người rà soát, và ban giám đốc dành thời gian chính thức cho rà soát trong kế hoạch."
     },
     {
+      "id": "bt-FL-3.2.5-n1",
+      "lo": "FL-3.2.5",
+      "k": 1,
+      "select": 1,
+      "difficulty": "easy",
+      "stem": "Which of the following is NOT a success factor for reviews?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Defining clear objectives and measurable exit criteria"
+        },
+        {
+          "key": "b",
+          "text": "Choosing the most formal review type for every work product"
+        },
+        {
+          "key": "c",
+          "text": "Providing adequate time for participants to prepare for the review"
+        },
+        {
+          "key": "d",
+          "text": "Training all participants so that they know their roles"
+        }
+      ],
+      "answer": ["b"],
+      "syllabusRef": "3.2.5",
+      "conceptVi": "Các yếu tố thành công của hoạt động rà soát (mục 3.2.5).",
+      "explanationVi": "Mục 3.2.5 liệt kê các yếu tố thành công: mục tiêu và tiêu chí kết thúc rõ ràng, đo lường được; chọn loại rà soát phù hợp; rà soát theo từng phần nhỏ; phản hồi cho các bên liên quan và tác giả; đủ thời gian chuẩn bị; sự hỗ trợ của quản lý; đưa rà soát vào văn hóa tổ chức; đào tạo đầy đủ; điều phối cuộc họp. Phương án b mâu thuẫn với yếu tố chọn loại rà soát phù hợp.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 3.2.5, nên không phải đáp án.",
+        "b": "Đúng: đây là phương án KHÔNG phải yếu tố thành công, vì đề cương yêu cầu chọn loại rà soát phù hợp với mục tiêu, loại sản phẩm công việc, người tham gia, nhu cầu và bối cảnh dự án, chứ không phải luôn chọn loại chính thức nhất (mục 3.2.5).",
+        "c": "Sai: phát biểu này đúng theo mục 3.2.5, nên không phải đáp án.",
+        "d": "Sai: phát biểu này đúng theo mục 3.2.5, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Với một user story nhỏ, nhóm chỉ cần rà soát không chính thức; còn với đặc tả phần mềm thiết bị y tế, nhóm chọn đánh giá chuyên sâu (inspection)."
+    },
+    {
       "id": "bt-FL-4.1.1-01",
       "lo": "FL-4.1.1",
       "k": 2,
@@ -5715,6 +6471,48 @@
         "d": "logic_error"
       },
       "exampleVi": "Dù đã bao phủ đủ phân vùng và nhánh, tester giàu kinh nghiệm vẫn thử dán chuỗi có emoji vào ô tên và phát hiện lỗi lưu dữ liệu mà các kỹ thuật kia bỏ sót."
+    },
+    {
+      "id": "bt-FL-4.1.1-n1",
+      "lo": "FL-4.1.1",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which of the following statements about the categories of test techniques is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Black-box test cases remain useful if the implementation changes but the required behavior does not"
+        },
+        {
+          "key": "b",
+          "text": "White-box test cases can only be created after the design or implementation of the test object exists"
+        },
+        {
+          "key": "c",
+          "text": "Experience-based techniques can detect defects that black-box and white-box techniques may miss"
+        },
+        {
+          "key": "d",
+          "text": "The effectiveness of experience-based techniques depends only slightly on the skills of the tester"
+        }
+      ],
+      "answer": ["d"],
+      "syllabusRef": "4.1.1",
+      "conceptVi": "Đặc điểm của ba nhóm kỹ thuật kiểm thử: hộp đen, hộp trắng và dựa trên kinh nghiệm (mục 4.1).",
+      "explanationVi": "Mục 4.1: test case hộp đen độc lập với cách phần mềm được lập trình; test case hộp trắng chỉ tạo được khi đã có thiết kế hoặc mã nguồn; kỹ thuật dựa trên kinh nghiệm bổ trợ cho hai nhóm kia và hiệu quả của chúng phụ thuộc RẤT LỚN vào kỹ năng và kinh nghiệm của tester. Vì vậy phát biểu d là phát biểu KHÔNG đúng.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 4.1 (test case hộp đen độc lập với cách lập trình), nên không phải đáp án.",
+        "b": "Sai: phát biểu này đúng theo mục 4.1 (test case hộp trắng phụ thuộc vào thiết kế phần mềm), nên không phải đáp án.",
+        "c": "Sai: phát biểu này đúng theo mục 4.1 (kỹ thuật dựa trên kinh nghiệm mang tính bổ trợ), nên không phải đáp án.",
+        "d": "Đúng: đây là phát biểu KHÔNG đúng, vì mục 4.1 nêu hiệu quả của kỹ thuật dựa trên kinh nghiệm phụ thuộc rất lớn vào kỹ năng và kinh nghiệm của tester."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "b": "negative_keyword_missed",
+        "c": "negative_keyword_missed"
+      },
+      "exampleVi": "Cùng một buổi đoán lỗi, tester có 10 năm kinh nghiệm về hệ thống thanh toán tìm ra nhiều lỗi hơn hẳn một tester mới vào nghề."
     },
     {
       "id": "bt-FL-4.2.1-01",
@@ -7249,6 +8047,48 @@
       "exampleVi": "Chỉ kiểm thử đơn 150 EUR có giảm giá; chưa ai kiểm tra đơn 80 EUR có bị trừ giảm giá nhầm hay không."
     },
     {
+      "id": "bt-FL-4.3.1-n1",
+      "lo": "FL-4.3.1",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "A test suite achieves 100% statement coverage of a component. Which of the following conclusions is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "All decision logic has been tested, since every decision outcome was exercised"
+        },
+        {
+          "key": "b",
+          "text": "Every executable statement in the component has been executed at least once"
+        },
+        {
+          "key": "c",
+          "text": "Any executed statement containing a defect had a chance to cause a failure"
+        },
+        {
+          "key": "d",
+          "text": "Defects that depend on particular data values, such as division by zero, may remain"
+        }
+      ],
+      "answer": ["a"],
+      "syllabusRef": "4.3.1",
+      "conceptVi": "Ý nghĩa và giới hạn của 100% độ bao phủ câu lệnh (mục 4.3.1).",
+      "explanationVi": "Mục 4.3.1: 100% bao phủ câu lệnh đảm bảo mọi câu lệnh có thể thực thi đã chạy ít nhất một lần, nên câu lệnh có lỗi có thể gây sự cố. Tuy nhiên nó không phát hiện được mọi lỗi (ví dụ lỗi phụ thuộc dữ liệu như chia cho 0) và KHÔNG đảm bảo toàn bộ lôgic quyết định đã được kiểm thử, vì có thể chưa thực thi hết các nhánh.",
+      "optionsVi": {
+        "a": "Đúng: đây là kết luận KHÔNG đúng, vì theo mục 4.3.1, 100% bao phủ câu lệnh không đảm bảo mọi nhánh (mọi kết quả quyết định) đã được thực thi.",
+        "b": "Sai: kết luận này đúng theo mục 4.3.1, nên không phải đáp án.",
+        "c": "Sai: kết luận này đúng theo mục 4.3.1 (câu lệnh lỗi được thực thi có thể gây sự cố), nên không phải đáp án.",
+        "d": "Sai: kết luận này đúng theo mục 4.3.1 (ví dụ lỗi chia cho 0), nên không phải đáp án."
+      },
+      "misconceptions": {
+        "b": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Câu lệnh \"if (x > 0) y = 1\" chỉ cần một test với x = 5 là đạt 100% bao phủ câu lệnh, nhưng kết quả sai của quyết định (x ≤ 0) chưa hề được kiểm thử."
+    },
+    {
       "id": "bt-FL-4.3.2-01",
       "lo": "FL-4.3.2",
       "k": 2,
@@ -7420,6 +8260,48 @@
         "d": "logic_error"
       },
       "exampleVi": "Test case 1 dùng voucher với 1 kiện hàng, test case 2 không dùng voucher với 3 kiện: phủ đủ nhánh nhưng chưa thử voucher kết hợp nhiều kiện hàng."
+    },
+    {
+      "id": "bt-FL-4.3.2-n1",
+      "lo": "FL-4.3.2",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which of the following statements about branch testing and branch coverage is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "An unconditional branch is a transfer of control between statements executed in sequence"
+        },
+        {
+          "key": "b",
+          "text": "Any set of test cases achieving 100% statement coverage also achieves 100% branch coverage"
+        },
+        {
+          "key": "c",
+          "text": "The decision to exit or to continue a loop corresponds to conditional branches"
+        },
+        {
+          "key": "d",
+          "text": "Exercising every branch may still miss defects that need a specific path through the code"
+        }
+      ],
+      "answer": ["b"],
+      "syllabusRef": "4.3.2",
+      "conceptVi": "Nhánh, độ bao phủ nhánh và quan hệ với độ bao phủ câu lệnh (mục 4.3.2).",
+      "explanationVi": "Mục 4.3.2: nhánh có thể vô điều kiện (mã chạy tuần tự) hoặc có điều kiện (kết quả của if, switch/case, quyết định thoát/tiếp tục vòng lặp). Thực thi mọi nhánh vẫn có thể bỏ sót lỗi chỉ xảy ra theo một luồng cụ thể. Quan hệ bao hàm chỉ theo một chiều: 100% bao phủ nhánh kéo theo 100% bao phủ câu lệnh, nhưng ngược lại thì không.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 4.3.2, nên không phải đáp án.",
+        "b": "Đúng: đây là phát biểu KHÔNG đúng, vì mục 4.3.2 nêu 100% bao phủ nhánh kéo theo 100% bao phủ câu lệnh, còn chiều ngược lại thì không chắc.",
+        "c": "Sai: phát biểu này đúng theo mục 4.3.2 (vòng lặp do, while, for tạo nhánh có điều kiện), nên không phải đáp án.",
+        "d": "Sai: phát biểu này đúng theo mục 4.3.2, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Đoạn mã \"if (vip) giam = 10\" đạt 100% bao phủ câu lệnh chỉ với vip = true, nhưng nhánh vip = false chưa được thực thi nên bao phủ nhánh chỉ đạt 50%."
     },
     {
       "id": "bt-FL-4.3.3-01",
@@ -7758,6 +8640,48 @@
       "exampleVi": "Biết nhóm phát triển hay quên kiểm tra null, tester gửi request API thiếu trường bắt buộc ở mọi endpoint."
     },
     {
+      "id": "bt-FL-4.4.1-n1",
+      "lo": "FL-4.4.1",
+      "k": 2,
+      "select": 1,
+      "difficulty": "hard",
+      "stem": "A tester is preparing a fault attack on a new invoicing component. Which source is LEAST suitable for building the list of possible errors, defects and failures?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Defect and failure data recorded for earlier releases of the invoicing system"
+        },
+        {
+          "key": "b",
+          "text": "Failures that have occurred in similar invoicing applications of other vendors"
+        },
+        {
+          "key": "c",
+          "text": "The business rules in the specification, with one test planned per stated rule"
+        },
+        {
+          "key": "d",
+          "text": "Typical mistakes developers make, such as using a wrong operator in a calculation"
+        }
+      ],
+      "answer": ["c"],
+      "syllabusRef": "4.4.1",
+      "conceptVi": "Đoán lỗi và tấn công lỗi (fault attack): danh sách sai sót, lỗi, sự cố được xây dựng từ đâu (mục 4.4.1).",
+      "explanationVi": "Mục 4.4.1: danh sách cho fault attack được xây dựng dựa trên kinh nghiệm, dữ liệu lỗi và sự cố hiện có, hoặc kiến thức chung về lý do phần mềm bị lỗi; đoán lỗi dựa vào cách hệ thống hoạt động trước đây, các sai sót lập trình viên hay mắc và sự cố ở ứng dụng tương tự. Lập một test case cho mỗi quy tắc nghiệp vụ trong đặc tả là cách làm của kỹ thuật hộp đen dựa trên đặc tả, không phải nguồn để dự đoán sai sót, lỗi và sự cố.",
+      "optionsVi": {
+        "a": "Sai: dữ liệu lỗi và sự cố hiện có là nguồn được nêu trong mục 4.4.1, nên không phải đáp án.",
+        "b": "Sai: sự cố ở ứng dụng tương tự là nguồn được nêu trong mục 4.4.1, nên không phải đáp án.",
+        "c": "Đúng: đây là nguồn ÍT phù hợp NHẤT, vì dẫn xuất test từ quy tắc trong đặc tả là kỹ thuật hộp đen, không dựa trên kinh nghiệm về sai sót, lỗi và sự cố như mục 4.4.1 mô tả.",
+        "d": "Sai: các loại sai sót lập trình viên hay mắc phải là nguồn được nêu trong mục 4.4.1, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "b": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Tester lấy danh sách 30 lỗi hay gặp về làm tròn tiền và thuế từ cơ sở dữ liệu lỗi của 3 phiên bản trước, rồi thiết kế test case để \"tấn công\" từng loại."
+    },
+    {
       "id": "bt-FL-4.4.2-01",
       "lo": "FL-4.4.2",
       "k": 2,
@@ -7931,6 +8855,48 @@
       "exampleVi": "Trong phiên khám phá form đăng ký, tester chợt áp dụng phân vùng tương đương cho trường ngày sinh để chọn nhanh vài giá trị đại diện."
     },
     {
+      "id": "bt-FL-4.4.2-n1",
+      "lo": "FL-4.4.2",
+      "k": 2,
+      "select": 1,
+      "difficulty": "easy",
+      "stem": "Which of the following statements about session-based exploratory testing is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "The session is time-boxed and the tester uses a test charter containing test objectives"
+        },
+        {
+          "key": "b",
+          "text": "The session is usually followed by a debriefing with stakeholders interested in the results"
+        },
+        {
+          "key": "c",
+          "text": "Coverage items are identified and exercised during the test session itself"
+        },
+        {
+          "key": "d",
+          "text": "Test cases are fully designed and reviewed before the session to make it repeatable"
+        }
+      ],
+      "answer": ["d"],
+      "syllabusRef": "4.4.2",
+      "conceptVi": "Kiểm thử khám phá theo phiên: thời gian giới hạn, thẻ kiểm thử, buổi tổng kết (mục 4.4.2).",
+      "explanationVi": "Mục 4.4.2: trong kiểm thử khám phá, thiết kế, thực thi và đánh giá kết quả diễn ra đồng thời. Với cách theo phiên, phiên có thời gian giới hạn, tester dùng thẻ kiểm thử (test charter) chứa mục tiêu kiểm thử, các hạng mục bao phủ được xác định và thực thi trong phiên, và sau phiên thường có buổi tổng kết. Thiết kế và rà soát đầy đủ test case trước phiên là trái với bản chất kiểm thử khám phá.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 4.4.2, nên không phải đáp án.",
+        "b": "Sai: phát biểu này đúng theo mục 4.4.2 (buổi tổng kết sau phiên), nên không phải đáp án.",
+        "c": "Sai: phát biểu này đúng theo mục 4.4.2, nên không phải đáp án.",
+        "d": "Đúng: đây là phát biểu KHÔNG đúng, vì trong kiểm thử khám phá, việc thiết kế test case diễn ra đồng thời với thực thi và đánh giá kết quả, không làm sẵn trước phiên (mục 4.4.2)."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "b": "negative_keyword_missed",
+        "c": "negative_keyword_missed"
+      },
+      "exampleVi": "Tester có phiên 60 phút với thẻ kiểm thử \"Khám phá bộ lọc tìm kiếm để tìm lỗi sắp xếp kết quả\", ghi chép vào phiếu ghi phiên, sau đó trao đổi kết quả với Product Owner."
+    },
+    {
       "id": "bt-FL-4.4.3-01",
       "lo": "FL-4.4.3",
       "k": 2,
@@ -8097,6 +9063,48 @@
         "d": "definition_confusion"
       },
       "exampleVi": "Checklist khả năng sử dụng: 'Người dùng có luôn biết mình đang ở bước nào của quy trình đặt hàng không?'."
+    },
+    {
+      "id": "bt-FL-4.4.3-n1",
+      "lo": "FL-4.4.3",
+      "k": 2,
+      "select": 1,
+      "difficulty": "easy",
+      "stem": "Which of the following statements about checklist-based testing is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Once items have proven useful they stay effective, so the checklist seldom needs updating"
+        },
+        {
+          "key": "b",
+          "text": "Checklists can support functional testing as well as non-functional testing, such as usability"
+        },
+        {
+          "key": "c",
+          "text": "Without detailed test cases, a checklist can provide guidance and some consistency"
+        },
+        {
+          "key": "d",
+          "text": "High-level items lead to some variation in testing, giving more coverage but less repeatability"
+        }
+      ],
+      "answer": ["a"],
+      "syllabusRef": "4.4.3",
+      "conceptVi": "Đặc điểm và việc duy trì checklist trong kiểm thử dựa trên checklist (mục 4.4.3).",
+      "explanationVi": "Mục 4.4.3: checklist hỗ trợ cả kiểm thử chức năng và phi chức năng; khi không có test case chi tiết, nó đem lại hướng dẫn và mức nhất quán nhất định; do ở mức khái quát nên độ bao phủ có thể cao hơn nhưng tính lặp lại thấp hơn. Một số mục sẽ kém hiệu quả dần vì lập trình viên học cách tránh sai sót cũ, nên checklist cần được cập nhật thường xuyên dựa trên phân tích lỗi.",
+      "optionsVi": {
+        "a": "Đúng: đây là phát biểu KHÔNG đúng, vì theo mục 4.4.3 các mục có thể kém hiệu quả dần theo thời gian và checklist cần cập nhật thường xuyên dựa trên phân tích lỗi.",
+        "b": "Sai: phát biểu này đúng theo mục 4.4.3, nên không phải đáp án.",
+        "c": "Sai: phát biểu này đúng theo mục 4.4.3, nên không phải đáp án.",
+        "d": "Sai: phát biểu này đúng theo mục 4.4.3, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "b": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Mục \"kiểm tra ô ngày tháng nhận ngày 29/02\" từng tìm được nhiều lỗi, nhưng sau khi lập trình viên dùng thư viện ngày chuẩn thì không còn phát hiện gì; nhóm thay nó bằng mục mới từ các lỗi nghiêm trọng gần đây."
     },
     {
       "id": "bt-FL-4.5.1-01",
@@ -8267,6 +9275,48 @@
       "exampleVi": "Buổi làm việc chung giữa Product Owner, lập trình viên và tester vẽ sơ đồ tư duy cho tính năng 'đổi điểm thưởng' trước khi tách thành các user story."
     },
     {
+      "id": "bt-FL-4.5.1-n1",
+      "lo": "FL-4.5.1",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which of the following statements about collaborative user story writing is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "The Conversation explains how the software will be used and can be documented or verbal"
+        },
+        {
+          "key": "b",
+          "text": "The Card holds the acceptance criteria that confirm when the story is complete"
+        },
+        {
+          "key": "c",
+          "text": "Collaboration gives a shared vision from the business, development and testing perspectives"
+        },
+        {
+          "key": "d",
+          "text": "If testers do not know how to test a story, the story may lack clarity or value to them"
+        }
+      ],
+      "answer": ["b"],
+      "syllabusRef": "4.5.1",
+      "conceptVi": "Nguyên tắc 3C của user story và việc viết user story theo phương pháp cộng tác (mục 4.5.1).",
+      "explanationVi": "Mục 4.5.1: 3C gồm Card (phương tiện mô tả user story, ví dụ thẻ giấy hoặc một mục trên bảng điện tử), Conversation (giải thích cách phần mềm được sử dụng, ghi lại hoặc bằng lời) và Confirmation (tiêu chí chấp nhận). Tiêu chí chấp nhận thuộc về Confirmation, không phải Card.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 4.5.1, nên không phải đáp án.",
+        "b": "Đúng: đây là phát biểu KHÔNG đúng, vì tiêu chí chấp nhận là Confirmation (xác nhận); Card chỉ là phương tiện mô tả user story (mục 4.5.1).",
+        "c": "Sai: phát biểu này đúng theo mục 4.5.1, nên không phải đáp án.",
+        "d": "Sai: phát biểu này đúng theo mục 4.5.1 (liên quan đến tiêu chí Testable của INVEST), nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Trên bảng Jira, \"Card\" là ô mô tả \"Là thủ thư, tôi muốn gia hạn mượn sách…\"; các tiêu chí chấp nhận nằm ở phần Confirmation bên dưới."
+    },
+    {
       "id": "bt-FL-4.5.2-01",
       "lo": "FL-4.5.2",
       "k": 2,
@@ -8433,6 +9483,48 @@
         "d": "concept_confusion"
       },
       "exampleVi": "Nhóm dùng mẫu 'Khi... / Hệ thống phải... / Ngoại lệ...' riêng của mình; vẫn hợp lệ nếu mọi người hiểu theo cùng một nghĩa."
+    },
+    {
+      "id": "bt-FL-4.5.2-n1",
+      "lo": "FL-4.5.2",
+      "k": 2,
+      "select": 1,
+      "difficulty": "easy",
+      "stem": "Acceptance criteria are written for the story 'As a librarian, I want to renew a loan, so that readers can keep books longer'. Which of the following is NOT a purpose of these acceptance criteria?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Defining the scope of the loan renewal story"
+        },
+        {
+          "key": "b",
+          "text": "Describing positive and negative renewal scenarios"
+        },
+        {
+          "key": "c",
+          "text": "Prescribing the internal design of the renewal code"
+        },
+        {
+          "key": "d",
+          "text": "Supporting accurate planning and estimation of the story"
+        }
+      ],
+      "answer": ["c"],
+      "syllabusRef": "4.5.2",
+      "conceptVi": "Mục đích sử dụng tiêu chí chấp nhận của user story (mục 4.5.2).",
+      "explanationVi": "Mục 4.5.2: tiêu chí chấp nhận được dùng để xác định phạm vi user story, đạt sự thống nhất giữa các bên liên quan, mô tả kịch bản hợp lệ và không hợp lệ, làm cơ sở cho kiểm thử chấp nhận user story và giúp lập kế hoạch, ước lượng chính xác. Chúng mô tả điều kiện cần đáp ứng để được chấp nhận, không quy định thiết kế bên trong của mã.",
+      "optionsVi": {
+        "a": "Sai: xác định phạm vi user story là mục đích được nêu trong mục 4.5.2, nên không phải đáp án.",
+        "b": "Sai: mô tả kịch bản hợp lệ và không hợp lệ là mục đích được nêu trong mục 4.5.2, nên không phải đáp án.",
+        "c": "Đúng: đây KHÔNG phải mục đích của tiêu chí chấp nhận; theo mục 4.5.2 chúng là điều kiện để các bên liên quan chấp nhận, không phải đặc tả thiết kế bên trong.",
+        "d": "Sai: giúp lập kế hoạch và ước lượng chính xác là mục đích được nêu trong mục 4.5.2, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "b": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Tiêu chí: \"Given bạn đọc có lượt mượn chưa quá hạn, When thủ thư gia hạn, Then hạn trả lùi thêm 14 ngày\" và \"Không cho gia hạn nếu sách đã có người đặt trước\"."
     },
     {
       "id": "bt-FL-4.5.3-01",
@@ -8939,6 +10031,48 @@
       "exampleVi": "Kế hoạch kiểm thử ghi: 'Dự án không có nhóm kiểm thử độc lập do thời gian chỉ 3 tuần; thay bằng kiểm thử chéo giữa các lập trình viên và rà soát bổ sung.'"
     },
     {
+      "id": "bt-FL-5.1.1-n1",
+      "lo": "FL-5.1.1",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "A test manager is reviewing the draft test plan for a mobile banking release. Which of the following items is LEAST likely to belong in this test plan?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Assumptions and constraints of the test project"
+        },
+        {
+          "key": "b",
+          "text": "The stakeholders' roles, responsibilities and training needs"
+        },
+        {
+          "key": "c",
+          "text": "Test levels, exit criteria and test data requirements"
+        },
+        {
+          "key": "d",
+          "text": "The test results and defects found in each test cycle"
+        }
+      ],
+      "answer": ["d"],
+      "syllabusRef": "5.1.1",
+      "conceptVi": "Nội dung điển hình của kế hoạch kiểm thử (mục 5.1.1).",
+      "explanationVi": "Mục 5.1.1: nội dung điển hình của kế hoạch kiểm thử gồm bối cảnh kiểm thử, giả định và ràng buộc, các bên liên quan (vai trò, trách nhiệm, nhu cầu tuyển dụng và đào tạo), truyền thông, danh sách rủi ro, phương pháp tiếp cận kiểm thử (mức kiểm thử, tiêu chí bắt đầu/kết thúc, yêu cầu dữ liệu kiểm thử…), ngân sách và lịch làm việc. Kết quả kiểm thử và lỗi theo từng chu kỳ là thông tin thu được khi thực thi, được đưa vào báo cáo kiểm thử (mục 5.3.2), không phải kế hoạch.",
+      "optionsVi": {
+        "a": "Sai: giả định và ràng buộc là nội dung điển hình của kế hoạch kiểm thử (mục 5.1.1), nên không phải đáp án.",
+        "b": "Sai: thông tin về các bên liên quan là nội dung điển hình của kế hoạch kiểm thử (mục 5.1.1), nên không phải đáp án.",
+        "c": "Sai: đây là một phần của phương pháp tiếp cận kiểm thử trong kế hoạch kiểm thử (mục 5.1.1), nên không phải đáp án.",
+        "d": "Đúng: đây là nội dung ÍT có khả năng NHẤT, vì kết quả kiểm thử và lỗi theo chu kỳ chỉ có khi thực thi và thuộc báo cáo kiểm thử (mục 5.3.2)."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "b": "negative_keyword_missed",
+        "c": "negative_keyword_missed"
+      },
+      "exampleVi": "Kế hoạch kiểm thử ghi \"Kiểm thử trên 5 thiết bị Android và 3 thiết bị iOS; tiêu chí kết thúc: không còn lỗi mức nghiêm trọng cao\"; còn \"Chu kỳ 2: 12 lỗi, 3 lỗi nghiêm trọng\" nằm trong báo cáo tiến độ."
+    },
+    {
       "id": "bt-FL-5.1.2-01",
       "lo": "FL-5.1.2",
       "k": 1,
@@ -9068,6 +10202,48 @@
         "e": "wording_misread"
       },
       "exampleVi": "Khi lập kế hoạch bản phát hành 6 tháng, tester ước lượng story 'Thanh toán QR' cần khoảng 8 ngày công kiểm thử và chỉ ra rủi ro tích hợp với ngân hàng."
+    },
+    {
+      "id": "bt-FL-5.1.2-n1",
+      "lo": "FL-5.1.2",
+      "k": 1,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which of the following is NOT a typical contribution of testers to iteration planning?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Determining the test approach and planning the testing for the whole release"
+        },
+        {
+          "key": "b",
+          "text": "Breaking down user stories into tasks, particularly testing tasks"
+        },
+        {
+          "key": "c",
+          "text": "Estimating the test effort for all testing tasks of the iteration"
+        },
+        {
+          "key": "d",
+          "text": "Performing a detailed risk analysis of the selected user stories"
+        }
+      ],
+      "answer": ["a"],
+      "syllabusRef": "5.1.2",
+      "conceptVi": "Đóng góp của tester khi lập kế hoạch release so với lập kế hoạch iteration (mục 5.1.2).",
+      "explanationVi": "Mục 5.1.2: khi lập kế hoạch iteration, tester phân tích chi tiết rủi ro của user story, xác định khả năng kiểm thử, phân tách user story thành nhiệm vụ (đặc biệt là nhiệm vụ kiểm thử), ước lượng công sức cho mọi nhiệm vụ kiểm thử, xác định và tinh chỉnh các khía cạnh chức năng và phi chức năng. Xác định phương pháp tiếp cận kiểm thử và lập kế hoạch kiểm thử cho release là đóng góp khi lập kế hoạch release.",
+      "optionsVi": {
+        "a": "Đúng: đây KHÔNG phải đóng góp khi lập kế hoạch iteration; mục 5.1.2 xếp hoạt động này vào lập kế hoạch release.",
+        "b": "Sai: đây là đóng góp của tester khi lập kế hoạch iteration (mục 5.1.2), nên không phải đáp án.",
+        "c": "Sai: đây là đóng góp của tester khi lập kế hoạch iteration (mục 5.1.2), nên không phải đáp án.",
+        "d": "Sai: đây là đóng góp của tester khi lập kế hoạch iteration (mục 5.1.2), nên không phải đáp án."
+      },
+      "misconceptions": {
+        "b": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Trong buổi lập kế hoạch sprint, tester tách story \"Đổi mật khẩu\" thành các nhiệm vụ: viết test API, kiểm thử trên di động, cập nhật bộ test hồi quy, và ước lượng từng nhiệm vụ."
     },
     {
       "id": "bt-FL-5.1.3-01",
@@ -9236,6 +10412,48 @@
         "c": "definition_confusion"
       },
       "exampleVi": "Story 'Đặt vé nhóm' bị trả lại backlog vì chưa có dữ liệu kiểm thử cho nhóm 10 người, tức chưa đạt Định nghĩa Sẵn sàng."
+    },
+    {
+      "id": "bt-FL-5.1.3-n1",
+      "lo": "FL-5.1.3",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which of the following statements about entry criteria and exit criteria is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Running out of time or budget can be a valid exit criterion if stakeholders accept the risk"
+        },
+        {
+          "key": "b",
+          "text": "They are defined once for the whole project and are identical for every test level"
+        },
+        {
+          "key": "c",
+          "text": "Starting an activity without meeting its entry criteria can make it more costly and risky"
+        },
+        {
+          "key": "d",
+          "text": "In Agile development, exit criteria are often called the Definition of Done"
+        }
+      ],
+      "answer": ["b"],
+      "syllabusRef": "5.1.3",
+      "conceptVi": "Tiêu chí bắt đầu và tiêu chí kết thúc (mục 5.1.3).",
+      "explanationVi": "Mục 5.1.3: tiêu chí bắt đầu và tiêu chí kết thúc nên được xác định cho từng mức kiểm thử và khác nhau tùy theo mục tiêu kiểm thử. Thiếu tiêu chí bắt đầu khiến hoạt động khó khăn, tốn kém và rủi ro hơn; hết thời gian hoặc ngân sách có thể là tiêu chí kết thúc hợp lệ nếu các bên liên quan chấp nhận rủi ro; trong Agile, tiêu chí kết thúc thường được gọi là Definition of Done.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 5.1.3, nên không phải đáp án.",
+        "b": "Đúng: đây là phát biểu KHÔNG đúng, vì theo mục 5.1.3 tiêu chí bắt đầu và kết thúc được xác định cho từng mức kiểm thử và khác nhau tùy mục tiêu kiểm thử.",
+        "c": "Sai: phát biểu này đúng theo mục 5.1.3, nên không phải đáp án.",
+        "d": "Sai: phát biểu này đúng theo mục 5.1.3, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Kiểm thử thành phần kết thúc khi đạt 90% bao phủ nhánh, còn kiểm thử hệ thống kết thúc khi mọi yêu cầu ưu tiên cao đã được kiểm thử và không còn lỗi nghiêm trọng mở."
     },
     {
       "id": "bt-FL-5.1.4-01",
@@ -10120,6 +11338,48 @@
       "exampleVi": "Khi vẽ 4 góc phần tư lên bảng, nhóm phát hiện mình chưa có kiểm thử hiệu năng (Q4) nào cho bản phát hành."
     },
     {
+      "id": "bt-FL-5.1.7-n1",
+      "lo": "FL-5.1.7",
+      "k": 2,
+      "select": 1,
+      "difficulty": "hard",
+      "stem": "Which of the following placements of tests in the testing quadrants is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Component and component integration tests are in Q1 (technology facing, supporting the team)"
+        },
+        {
+          "key": "b",
+          "text": "Functional tests, user story tests and API testing are in Q2 (business facing, supporting the team)"
+        },
+        {
+          "key": "c",
+          "text": "Usability tests and performance tests are in Q4 (technology facing, critiquing the product)"
+        },
+        {
+          "key": "d",
+          "text": "Exploratory testing and user acceptance testing are in Q3 (business facing, critiquing the product)"
+        }
+      ],
+      "answer": ["c"],
+      "syllabusRef": "5.1.7",
+      "conceptVi": "Nội dung bốn góc phần tư kiểm thử (testing quadrants) (mục 5.1.7).",
+      "explanationVi": "Mục 5.1.7: Q1 gồm kiểm thử thành phần và tích hợp thành phần; Q2 gồm kiểm thử chức năng, examples, kiểm thử dựa vào user story, nguyên mẫu trải nghiệm người dùng, kiểm thử API, mô phỏng; Q3 gồm kiểm thử khám phá, kiểm thử khả dụng và UAT; Q4 gồm smoke test và kiểm thử phi chức năng NGOẠI TRỪ kiểm thử khả dụng. Vì vậy kiểm thử hiệu năng thuộc Q4 nhưng kiểm thử khả dụng thuộc Q3.",
+      "optionsVi": {
+        "a": "Sai: cách xếp này đúng theo mục 5.1.7, nên không phải đáp án.",
+        "b": "Sai: cách xếp này đúng theo mục 5.1.7, nên không phải đáp án.",
+        "c": "Đúng: đây là cách xếp KHÔNG đúng, vì kiểm thử khả dụng thuộc Q3; Q4 gồm kiểm thử phi chức năng ngoại trừ kiểm thử khả dụng (mục 5.1.7).",
+        "d": "Sai: cách xếp này đúng theo mục 5.1.7, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "b": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Nhóm cho người dùng thật thử giao diện đặt vé và quan sát họ thao tác (Q3), trong khi bài kiểm thử tải 10.000 người dùng chạy tự động hằng đêm (Q4)."
+    },
+    {
       "id": "bt-FL-5.2.1-01",
       "lo": "FL-5.2.1",
       "k": 1,
@@ -10244,6 +11504,48 @@
         "d": "concept_confusion"
       },
       "exampleVi": "Nhóm ước tính khả năng máy chủ thanh toán bị quá tải trong đợt khuyến mãi là 0,3."
+    },
+    {
+      "id": "bt-FL-5.2.1-n1",
+      "lo": "FL-5.2.1",
+      "k": 1,
+      "select": 1,
+      "difficulty": "easy",
+      "stem": "Which of the following statements about risk is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "A risk is a potential event or situation whose occurrence causes an adverse effect"
+        },
+        {
+          "key": "b",
+          "text": "Risk likelihood is a probability of occurrence greater than zero and less than one"
+        },
+        {
+          "key": "c",
+          "text": "Risk likelihood and risk impact are the two factors that express the risk level"
+        },
+        {
+          "key": "d",
+          "text": "The lower the risk level, the more important it is to deal with the risk first"
+        }
+      ],
+      "answer": ["d"],
+      "syllabusRef": "5.2.1",
+      "conceptVi": "Định nghĩa rủi ro, khả năng xảy ra, mức độ ảnh hưởng và mức rủi ro (mục 5.2.1).",
+      "explanationVi": "Mục 5.2.1: rủi ro là sự kiện, mối nguy, mối đe dọa hoặc tình huống tiềm ẩn gây tác động bất lợi khi xảy ra. Rủi ro được đặc trưng bởi khả năng xảy ra (xác suất lớn hơn 0 và nhỏ hơn 1) và mức độ ảnh hưởng; hai yếu tố này thể hiện mức rủi ro. Mức rủi ro càng CAO thì việc xử lý càng quan trọng, nên phát biểu d đảo ngược quan hệ này.",
+      "optionsVi": {
+        "a": "Sai: phát biểu này đúng theo mục 5.2.1, nên không phải đáp án.",
+        "b": "Sai: phát biểu này đúng theo mục 5.2.1, nên không phải đáp án.",
+        "c": "Sai: phát biểu này đúng theo mục 5.2.1, nên không phải đáp án.",
+        "d": "Đúng: đây là phát biểu KHÔNG đúng, vì theo mục 5.2.1 mức rủi ro càng cao thì việc xử lý rủi ro càng quan trọng."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "b": "negative_keyword_missed",
+        "c": "negative_keyword_missed"
+      },
+      "exampleVi": "Rủi ro \"tính sai lãi suất khoản vay\" (khả năng xảy ra trung bình, ảnh hưởng rất cao) được xử lý trước rủi ro \"lệch màu nút trên trang quản trị\" (khả năng thấp, ảnh hưởng thấp)."
     },
     {
       "id": "bt-FL-5.2.2-01",
@@ -10419,6 +11721,48 @@
       "exampleVi": "Nhà cung cấp API bản đồ phá sản khiến dự án phải lùi ngày phát hành 1 tháng và tăng ngân sách."
     },
     {
+      "id": "bt-FL-5.2.2-n1",
+      "lo": "FL-5.2.2",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "A team is developing an online ticketing system. Which of the following is NOT a project risk?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Response times become unacceptable when many users buy tickets at the same moment"
+        },
+        {
+          "key": "b",
+          "text": "The payment service vendor goes bankrupt before the integration is finished"
+        },
+        {
+          "key": "c",
+          "text": "The two testers lack the skills needed to use the new load testing tool"
+        },
+        {
+          "key": "d",
+          "text": "The scope keeps growing because new ticket types are added every week"
+        }
+      ],
+      "answer": ["a"],
+      "syllabusRef": "5.2.2",
+      "conceptVi": "Phân biệt rủi ro dự án và rủi ro sản phẩm (mục 5.2.2).",
+      "explanationVi": "Mục 5.2.2: rủi ro dự án liên quan đến quản lý và kiểm soát dự án, gồm vấn đề tổ chức, con người (ví dụ thiếu kỹ năng), kỹ thuật (ví dụ phạm vi mở rộng ngoài tầm kiểm soát) và nhà cung cấp (ví dụ bên thứ ba phá sản). Rủi ro sản phẩm liên quan đến đặc tính chất lượng của sản phẩm, ví dụ thời gian phản hồi không phù hợp.",
+      "optionsVi": {
+        "a": "Đúng: đây KHÔNG phải rủi ro dự án mà là rủi ro sản phẩm (thời gian phản hồi không phù hợp, mục 5.2.2).",
+        "b": "Sai: đây là rủi ro dự án thuộc vấn đề nhà cung cấp (mục 5.2.2), nên không phải đáp án.",
+        "c": "Sai: đây là rủi ro dự án thuộc vấn đề con người (mục 5.2.2), nên không phải đáp án.",
+        "d": "Sai: đây là rủi ro dự án thuộc vấn đề kỹ thuật, phạm vi mở rộng ngoài tầm kiểm soát (mục 5.2.2), nên không phải đáp án."
+      },
+      "misconceptions": {
+        "b": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Rủi ro \"trang thanh toán trả về lỗi khi có 5.000 người cùng mua\" ảnh hưởng chất lượng sản phẩm; còn \"trễ hạn vì thiếu tester\" ảnh hưởng tiến độ dự án."
+    },
+    {
       "id": "bt-FL-5.2.3-01",
       "lo": "FL-5.2.3",
       "k": 2,
@@ -10585,6 +11929,48 @@
         "c": "concept_confusion"
       },
       "exampleVi": "Rủi ro 'mất dữ liệu đơn hàng' được đánh giá khả năng Medium, tác động High; tra ma trận cho mức rủi ro High."
+    },
+    {
+      "id": "bt-FL-5.2.3-n1",
+      "lo": "FL-5.2.3",
+      "k": 2,
+      "select": 1,
+      "difficulty": "hard",
+      "stem": "For which of the following purposes are the results of product risk analysis LEAST likely to be used?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Determining the particular test levels and proposing the test types"
+        },
+        {
+          "key": "b",
+          "text": "Identifying the root causes of the failures observed during testing"
+        },
+        {
+          "key": "c",
+          "text": "Determining the test techniques and the coverage to be achieved"
+        },
+        {
+          "key": "d",
+          "text": "Prioritizing testing to find the critical defects as early as possible"
+        }
+      ],
+      "answer": ["b"],
+      "syllabusRef": "5.2.3",
+      "conceptVi": "Cách sử dụng kết quả phân tích rủi ro sản phẩm (mục 5.2.3).",
+      "explanationVi": "Mục 5.2.3: kết quả phân tích rủi ro sản phẩm được dùng để xác định phạm vi kiểm thử, các mức kiểm thử và loại kiểm thử, kỹ thuật kiểm thử và độ bao phủ, ước lượng công sức kiểm thử, ưu tiên kiểm thử để tìm lỗi nghiêm trọng sớm nhất và xem có thể dùng hoạt động khác ngoài kiểm thử để giảm rủi ro. Phân tích rủi ro diễn ra trước khi kiểm thử để định hướng kiểm thử; tìm nguyên nhân gốc rễ của sự cố đã xảy ra là việc của phân tích lỗi/gỡ lỗi.",
+      "optionsVi": {
+        "a": "Sai: đây là cách sử dụng kết quả phân tích rủi ro sản phẩm được nêu trong mục 5.2.3, nên không phải đáp án.",
+        "b": "Đúng: đây là mục đích ÍT có khả năng NHẤT; mục 5.2.3 không liệt kê việc tìm nguyên nhân gốc rễ của sự cố, vốn thuộc phân tích lỗi sau khi sự cố xảy ra.",
+        "c": "Sai: đây là cách sử dụng kết quả phân tích rủi ro sản phẩm được nêu trong mục 5.2.3, nên không phải đáp án.",
+        "d": "Sai: đây là cách sử dụng kết quả phân tích rủi ro sản phẩm được nêu trong mục 5.2.3, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Phân tích rủi ro cho thấy mô-đun tính lương có rủi ro cao, nên nhóm chọn phân tích giá trị biên với độ bao phủ cao và kiểm thử mô-đun này đầu tiên."
     },
     {
       "id": "bt-FL-5.2.4-01",
@@ -11054,6 +12440,48 @@
       "exampleVi": "Tester cập nhật tiến độ cho nhóm qua tin nhắn mỗi ngày, nhưng báo cáo hoàn thành gửi ban giám đốc theo mẫu chuẩn của công ty."
     },
     {
+      "id": "bt-FL-5.3.2-n1",
+      "lo": "FL-5.3.2",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "A test lead is preparing the test completion report at the end of system testing. Which of the following is LEAST likely to be included in it?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Deviations from the test plan, such as differences in schedule and effort"
+        },
+        {
+          "key": "b",
+          "text": "Unmitigated risks and the defects that have not been fixed"
+        },
+        {
+          "key": "c",
+          "text": "The testing activities planned for the next reporting period"
+        },
+        {
+          "key": "d",
+          "text": "Lessons learned that are relevant to future testing activities"
+        }
+      ],
+      "answer": ["c"],
+      "syllabusRef": "5.3.2",
+      "conceptVi": "Nội dung của báo cáo kết thúc kiểm thử so với báo cáo tiến độ kiểm thử (mục 5.3.2).",
+      "explanationVi": "Mục 5.3.2: báo cáo kết thúc kiểm thử thường gồm tóm tắt quá trình kiểm thử, đánh giá kiểm thử và chất lượng sản phẩm so với kế hoạch, sai lệch so với kế hoạch, trở ngại và cách khắc phục tạm thời, chỉ số kiểm thử, rủi ro chưa giảm thiểu và lỗi chưa sửa, bài học kinh nghiệm. \"Các hoạt động kiểm thử được lên kế hoạch cho giai đoạn tiếp theo\" là nội dung của báo cáo tiến độ kiểm thử định kỳ.",
+      "optionsVi": {
+        "a": "Sai: sai lệch so với kế hoạch là nội dung của báo cáo kết thúc kiểm thử (mục 5.3.2), nên không phải đáp án.",
+        "b": "Sai: rủi ro chưa giảm thiểu và lỗi chưa sửa là nội dung của báo cáo kết thúc kiểm thử (mục 5.3.2), nên không phải đáp án.",
+        "c": "Đúng: đây là nội dung ÍT có khả năng NHẤT, vì hoạt động cho giai đoạn tiếp theo thuộc báo cáo tiến độ kiểm thử, không thuộc báo cáo kết thúc kiểm thử (mục 5.3.2).",
+        "d": "Sai: bài học kinh nghiệm là nội dung của báo cáo kết thúc kiểm thử (mục 5.3.2), nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "b": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Báo cáo tuần ghi \"Tuần tới: kiểm thử mô-đun báo cáo thuế\"; còn báo cáo kết thúc ghi \"Còn 2 lỗi mức thấp chưa sửa; bài học: cần môi trường kiểm thử sớm hơn 1 tuần\"."
+    },
+    {
       "id": "bt-FL-5.3.3-01",
       "lo": "FL-5.3.3",
       "k": 2,
@@ -11220,6 +12648,48 @@
         "c": "scenario_misread"
       },
       "exampleVi": "Dự án thiết bị y tế phải dùng báo cáo chính thức có chữ ký do yêu cầu của cơ quan quản lý."
+    },
+    {
+      "id": "bt-FL-5.3.3-n1",
+      "lo": "FL-5.3.3",
+      "k": 2,
+      "select": 1,
+      "difficulty": "medium",
+      "stem": "Which of the following statements about communicating the status of testing is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Verbal communication is unsuitable for test status because it leaves no written record"
+        },
+        {
+          "key": "b",
+          "text": "Distributed teams may need more formal communication, as face-to-face talk is not always possible"
+        },
+        {
+          "key": "c",
+          "text": "Different stakeholders want different information, so the communication should be tailored"
+        },
+        {
+          "key": "d",
+          "text": "A self-organizing team may decide for itself the best means of communicating test status"
+        }
+      ],
+      "answer": ["a"],
+      "syllabusRef": "5.3.3",
+      "conceptVi": "Các phương thức truyền đạt trạng thái kiểm thử (mục 5.3.3).",
+      "explanationVi": "Mục 5.3.3: phương thức truyền đạt phụ thuộc vào mối quan tâm của quản lý, chiến lược kiểm thử, tiêu chuẩn quy định hoặc chính nhóm tự quản lý. Các lựa chọn gồm giao tiếp bằng lời nói, bảng điều khiển, kênh điện tử, tài liệu trực tuyến và báo cáo kiểm thử chính thức. Nhóm phân tán có thể cần hình thức chính thức hơn, và nội dung cần điều chỉnh theo từng bên liên quan. Giao tiếp bằng lời nói là một lựa chọn hợp lệ được nêu đầu tiên.",
+      "optionsVi": {
+        "a": "Đúng: đây là phát biểu KHÔNG đúng, vì mục 5.3.3 liệt kê giao tiếp bằng lời nói với thành viên nhóm và các bên liên quan là một lựa chọn hợp lệ.",
+        "b": "Sai: phát biểu này đúng theo mục 5.3.3, nên không phải đáp án.",
+        "c": "Sai: phát biểu này đúng theo mục 5.3.3, nên không phải đáp án.",
+        "d": "Sai: phát biểu này đúng theo mục 5.3.3 (tham chiếu mục 1.5.2), nên không phải đáp án."
+      },
+      "misconceptions": {
+        "b": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Nhóm ngồi cùng phòng cập nhật trạng thái kiểm thử bằng lời trong daily stand-up và trên biểu đồ burn-down, còn nhà tài trợ nhận báo cáo chính thức cuối mỗi release."
     },
     {
       "id": "bt-FL-5.4.1-01",
@@ -11897,6 +13367,48 @@
         "d": "scenario_misread"
       },
       "exampleVi": "Trên công cụ quản lý kiểm thử, test manager mở yêu cầu REQ-12 và thấy ngay 6 test case liên quan, 2 lỗi đang mở và tỷ lệ kiểm thử đã đạt."
+    },
+    {
+      "id": "bt-FL-6.1.1-n1",
+      "lo": "FL-6.1.1",
+      "k": 2,
+      "select": 1,
+      "difficulty": "easy",
+      "stem": "Which of the following descriptions of the support given by test tools is NOT correct?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Static testing tools assist the tester in performing reviews and static analysis"
+        },
+        {
+          "key": "b",
+          "text": "Collaboration tools automate the software build process and the CI/CD pipeline"
+        },
+        {
+          "key": "c",
+          "text": "Test design and implementation tools help generate test cases, test data and test procedures"
+        },
+        {
+          "key": "d",
+          "text": "Non-functional testing tools allow tests that are difficult or impossible to perform manually"
+        }
+      ],
+      "answer": ["b"],
+      "syllabusRef": "6.1",
+      "conceptVi": "Các nhóm công cụ hỗ trợ kiểm thử và vai trò của chúng (mục 6.1).",
+      "explanationVi": "Mục 6.1: công cụ kiểm thử tĩnh hỗ trợ rà soát và phân tích tĩnh; công cụ thiết kế và triển khai kiểm thử hỗ trợ tạo test case, dữ liệu kiểm thử và trình tự thực hiện kiểm thử; công cụ kiểm thử phi chức năng cho phép thực hiện kiểm thử khó hoặc không thể làm thủ công. Tự động hóa build và CI/CD là vai trò của công cụ DevOps; công cụ cộng tác hỗ trợ giao tiếp giữa các bên liên quan.",
+      "optionsVi": {
+        "a": "Sai: mô tả này đúng theo mục 6.1, nên không phải đáp án.",
+        "b": "Đúng: đây là mô tả KHÔNG đúng, vì tự động hóa build và CI/CD là vai trò của công cụ DevOps; công cụ cộng tác hỗ trợ giao tiếp (mục 6.1).",
+        "c": "Sai: mô tả này đúng theo mục 6.1, nên không phải đáp án.",
+        "d": "Sai: mô tả này đúng theo mục 6.1, nên không phải đáp án."
+      },
+      "misconceptions": {
+        "a": "negative_keyword_missed",
+        "c": "negative_keyword_missed",
+        "d": "negative_keyword_missed"
+      },
+      "exampleVi": "Jenkins hoặc GitHub Actions (công cụ DevOps) tự build và chạy test mỗi lần commit; còn Slack hoặc Confluence (công cụ cộng tác) giúp nhóm trao đổi kết quả."
     },
     {
       "id": "bt-FL-6.2.1-01",

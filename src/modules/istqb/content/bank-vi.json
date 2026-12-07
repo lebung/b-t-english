@@ -6456,6 +6456,366 @@
         "d": "Công cụ kiểm thử phi chức năng",
         "e": "Công cụ quản lý kiểm thử"
       }
+    },
+    "bt-FL-1.1.2-n1": {
+      "hash": "2d24641c",
+      "stem": "Phát biểu nào sau đây KHÔNG đúng về kiểm thử và gỡ lỗi?",
+      "options": {
+        "a": "Gỡ lỗi tìm, phân tích và loại bỏ nguyên nhân của các sự cố do kiểm thử động phát hiện",
+        "b": "Khi kiểm thử tĩnh phát hiện một lỗi, việc gỡ lỗi bắt đầu bằng tái hiện và chẩn đoán lỗi đó",
+        "c": "Kiểm thử xác nhận tốt nhất nên do chính người đã thực hiện lần kiểm thử ban đầu thực hiện",
+        "d": "Kiểm thử hồi quy kiểm tra xem việc sửa lỗi có gây sự cố ở phần khác của đối tượng kiểm thử không"
+      }
+    },
+    "bt-FL-1.2.1-n1": {
+      "hash": "940f2eb3",
+      "stem": "Phương án nào sau đây KHÔNG được đề cương mô tả là một cách kiểm thử đóng góp vào thành công?",
+      "options": {
+        "a": "Phát hiện lỗi một cách hiệu quả về chi phí, để việc loại bỏ lỗi gián tiếp nâng cao chất lượng",
+        "b": "Đánh giá trực tiếp chất lượng của đối tượng kiểm thử để hỗ trợ quyết định phát hành",
+        "c": "Đại diện gián tiếp cho người dùng khi việc mời người dùng thật tham gia quá tốn kém",
+        "d": "Tự loại bỏ lỗi khỏi đối tượng kiểm thử, nhờ đó kiểm thử trực tiếp nâng cao chất lượng"
+      }
+    },
+    "bt-FL-1.2.2-n1": {
+      "hash": "ab400cef",
+      "stem": "Phát biểu nào sau đây KHÔNG đúng về kiểm thử và đảm bảo chất lượng (QA)?",
+      "options": {
+        "a": "QA là cách tiếp cận hướng sản phẩm, mang tính khắc phục, tập trung vào tìm lỗi",
+        "b": "Kiểm thử là một hình thức kiểm soát chất lượng quan trọng, cũng như mô phỏng và tạo mẫu",
+        "c": "QA áp dụng cho cả quy trình phát triển và quy trình kiểm thử",
+        "d": "Với QA, kết quả kiểm thử cung cấp phản hồi về mức độ hiệu quả của các quy trình"
+      }
+    },
+    "bt-FL-1.2.3-n1": {
+      "hash": "2680e7d4",
+      "stem": "Phát biểu nào sau đây KHÔNG đúng về sai sót, lỗi, sự cố và nguyên nhân gốc rễ?",
+      "options": {
+        "a": "Một lỗi chưa được phát hiện trong đặc tả yêu cầu có thể dẫn đến lỗi trong các sản phẩm công việc sau",
+        "b": "Một số lỗi trong mã nguồn chỉ gây sự cố trong điều kiện cụ thể, và có lỗi không bao giờ gây sự cố",
+        "c": "Mọi sự cố đều có thể truy ngược về một lỗi do sai sót của con người tạo ra trong phần mềm",
+        "d": "Xử lý nguyên nhân gốc rễ được cho là giúp ngăn ngừa lỗi tương tự hoặc giảm tần suất xảy ra"
+      }
+    },
+    "bt-FL-1.3.1-n1": {
+      "hash": "693f9d43",
+      "stem": "Phát biểu nào sau đây KHÔNG phù hợp với các nguyên tắc kiểm thử?",
+      "options": {
+        "a": "Các cụm lỗi dự đoán và quan sát được là đầu vào quan trọng cho kiểm thử dựa vào rủi ro",
+        "b": "Vì test case bị lỗi thời, việc lặp lại test case không đổi không có giá trị trong kiểm thử hồi quy tự động",
+        "c": "Kỹ thuật kiểm thử, ưu tiên hóa test case và kiểm thử dựa vào rủi ro giúp tập trung nỗ lực kiểm thử",
+        "d": "Kiểm thử mọi yêu cầu đã đặc tả và sửa mọi lỗi vẫn có thể không đáp ứng nhu cầu người dùng"
+      }
+    },
+    "bt-FL-1.4.1-n1": {
+      "hash": "8f0504ea",
+      "stem": "Công việc nào sau đây KHÔNG được thực hiện trong hoạt động hoàn tất kiểm thử?",
+      "options": {
+        "a": "Ưu tiên hóa trình tự thực hiện kiểm thử và sắp xếp vào lịch thực thi kiểm thử",
+        "b": "Tạo yêu cầu thay đổi hoặc hạng mục product backlog cho các lỗi chưa được giải quyết",
+        "c": "Xác định sản phẩm kiểm thử hữu ích để lưu trữ hoặc bàn giao cho các nhóm khác",
+        "d": "Phân tích các hoạt động kiểm thử để rút ra bài học kinh nghiệm và điểm cần cải tiến"
+      }
+    },
+    "bt-FL-1.4.2-n1": {
+      "hash": "37e6f0c9",
+      "stem": "Cặp ghép nào sau đây giữa một yếu tố bối cảnh và nhóm yếu tố tương ứng trong đề cương là KHÔNG đúng?",
+      "options": {
+        "a": "Mức độ sẵn sàng hợp tác – các bên liên quan",
+        "b": "Các quy định pháp lý cụ thể – lĩnh vực nghiệp vụ",
+        "c": "Kiến trúc sản phẩm – các yếu tố kỹ thuật",
+        "d": "Các chính sách hiện có – ràng buộc của dự án"
+      }
+    },
+    "bt-FL-1.4.4-n1": {
+      "hash": "2f7e6f89",
+      "stem": "Phương án nào sau đây ÍT có khả năng NHẤT là lợi ích của khả năng truy vết tốt giữa cơ sở kiểm thử và sản phẩm kiểm thử?",
+      "options": {
+        "a": "Giúp xác định được ảnh hưởng của các thay đổi",
+        "b": "Hỗ trợ việc kiểm toán và đáp ứng tiêu chí quản trị CNTT",
+        "c": "Không còn cần các tiêu chí bao phủ có thể đo lường được",
+        "d": "Thể hiện trạng thái các phần tử cơ sở kiểm thử trong báo cáo"
+      }
+    },
+    "bt-FL-1.5.1-n1": {
+      "hash": "6b6dbc25",
+      "stem": "Cặp ghép nào sau đây giữa một kỹ năng chung và lý do đề cương nêu về tầm quan trọng của nó với tester là ÍT chính xác NHẤT?",
+      "options": {
+        "a": "Tính tò mò và tỉ mỉ – để báo cáo và thảo luận về lỗi với tác giả",
+        "b": "Kiến thức kỹ thuật – để tăng hiệu quả, ví dụ dùng công cụ phù hợp",
+        "c": "Kiến thức lĩnh vực nghiệp vụ – để hiểu và giao tiếp với người dùng cuối",
+        "d": "Kiến thức kiểm thử – để tăng hiệu quả, ví dụ dùng kỹ thuật kiểm thử"
+      }
+    },
+    "bt-FL-2.1.2-n1": {
+      "hash": "cf7e6238",
+      "stem": "Phương án nào sau đây KHÔNG phải là thực hành kiểm thử tốt áp dụng cho mọi vòng đời phát triển phần mềm?",
+      "options": {
+        "a": "Mỗi hoạt động phát triển đều có một hoạt động kiểm thử tương ứng",
+        "b": "Các mức kiểm thử khác nhau có mục tiêu kiểm thử cụ thể và khác nhau",
+        "c": "Phân tích và thiết kế kiểm thử chỉ bắt đầu sau khi giai đoạn phát triển tương ứng kết thúc",
+        "d": "Tester rà soát các sản phẩm công việc ngay khi có bản nháp đầu tiên của chúng"
+      }
+    },
+    "bt-FL-2.1.3-n1": {
+      "hash": "17690368",
+      "stem": "Phát biểu nào sau đây KHÔNG đúng về TDD, ATDD và BDD?",
+      "options": {
+        "a": "Trong TDD, viết test case trước, sau đó viết mã nguồn, rồi tái cấu trúc cả hai",
+        "b": "Trong ATDD, test case được xây dựng từ tiêu chí chấp nhận khi thiết kế hệ thống",
+        "c": "Trong BDD, test case dạng Given/When/Then cần được chuyển thành test case thực thi được",
+        "d": "Chúng phù hợp với mô hình tuần tự, vì test case được cố định trước khi viết mã nguồn"
+      }
+    },
+    "bt-FL-2.1.6-n1": {
+      "hash": "dcdd51d0",
+      "stem": "Phương án nào sau đây ÍT có khả năng NHẤT là lợi ích điển hình của retrospective đối với kiểm thử?",
+      "options": {
+        "a": "Tăng hiệu quả kiểm thử nhờ áp dụng các đề xuất cải tiến quy trình",
+        "b": "Một danh sách thống nhất các lỗi tồn đọng phải sửa trước bản phát hành sau",
+        "c": "Cải thiện sự hợp tác giữa phát triển và kiểm thử, được xem xét thường xuyên",
+        "d": "Nâng cao chất lượng cơ sở kiểm thử, khi thiếu sót trong yêu cầu được xử lý"
+      }
+    },
+    "bt-FL-2.2.2-n1": {
+      "hash": "cb98a937",
+      "stem": "Phát biểu nào sau đây KHÔNG đúng về các loại kiểm thử?",
+      "options": {
+        "a": "Nhiều test case phi chức năng dùng lại test case chức năng và kiểm tra thêm một ràng buộc phi chức năng",
+        "b": "Kiểm thử hộp trắng chỉ áp dụng ở mức kiểm thử thành phần, vì cần truy cập mã nguồn",
+        "c": "Kiểm thử hộp đen xây dựng test case từ tài liệu không liên quan đến cấu trúc bên trong",
+        "d": "Kiểm thử phi chức năng đôi khi cần môi trường rất đặc thù, ví dụ phòng thử nghiệm khả năng sử dụng"
+      }
+    },
+    "bt-FL-2.3.1-n1": {
+      "hash": "980c2ffb",
+      "stem": "Phát biểu nào sau đây KHÔNG đúng về kiểm thử bảo trì?",
+      "options": {
+        "a": "Khi chuyển đổi nền tảng, chỉ cần kiểm thử môi trường mới, không cần kiểm thử phần mềm đã thay đổi",
+        "b": "Có thể phân tích ảnh hưởng trước khi thay đổi, để hỗ trợ quyết định có nên thay đổi hay không",
+        "c": "Kiểm thử một thay đổi bao gồm kiểm tra lỗi hồi quy ở các phần không thay đổi của hệ thống",
+        "d": "Khi ngừng sử dụng hệ thống, có thể cần kiểm thử lưu trữ dữ liệu, và việc khôi phục, truy xuất sau đó"
+      }
+    },
+    "bt-FL-3.1.2-n1": {
+      "hash": "b498e6e3",
+      "stem": "Phát biểu nào sau đây KHÔNG đúng về giá trị của kiểm thử tĩnh?",
+      "options": {
+        "a": "Có thể phát hiện lỗi mà kiểm thử động không phát hiện được, ví dụ mã nguồn không thể tới được",
+        "b": "Giúp các bên liên quan kiểm tra rằng yêu cầu đã viết mô tả đúng nhu cầu thực tế của họ",
+        "c": "Rà soát thường làm tăng tổng chi phí dự án, vì công sức bỏ ra hiếm khi được bù lại về sau",
+        "d": "Phân tích tĩnh có thể phát hiện một số lỗi mã nguồn hiệu quả hơn so với kiểm thử động"
+      }
+    },
+    "bt-FL-3.1.3-n1": {
+      "hash": "6ed8ba67",
+      "stem": "Lỗi nào sau đây ÍT có khả năng NHẤT được phát hiện dễ hơn hoặc rẻ hơn bằng kiểm thử tĩnh so với kiểm thử động?",
+      "options": {
+        "a": "Thứ tự tham số bị sai trong một đặc tả giao diện",
+        "b": "Không có test case nào cho một tiêu chí chấp nhận của user story",
+        "c": "Thiết kế phân chia mô-đun kém khiến nhiều thành phần phụ thuộc lẫn nhau",
+        "d": "Thời gian phản hồi vượt giới hạn khi 1.000 người dùng đăng nhập cùng lúc"
+      }
+    },
+    "bt-FL-3.2.1-n1": {
+      "hash": "021a46dd",
+      "stem": "Phương án nào sau đây KHÔNG phải là lợi ích của phản hồi sớm và thường xuyên từ các bên liên quan?",
+      "options": {
+        "a": "Cố định yêu cầu từ sớm để tránh các thay đổi về sau",
+        "b": "Truyền đạt sớm các vấn đề tiềm ẩn về chất lượng",
+        "c": "Ngăn ngừa hiểu lầm về các yêu cầu",
+        "d": "Tập trung vào các tính năng mang lại giá trị cao nhất"
+      }
+    },
+    "bt-FL-3.2.5-n1": {
+      "hash": "9a98c7c7",
+      "stem": "Phương án nào sau đây KHÔNG phải là yếu tố thành công của hoạt động rà soát?",
+      "options": {
+        "a": "Xác định mục tiêu và tiêu chí kết thúc rõ ràng, có thể đo lường được",
+        "b": "Luôn chọn loại rà soát chính thức nhất cho mọi sản phẩm công việc",
+        "c": "Sắp xếp đủ thời gian để người tham gia chuẩn bị",
+        "d": "Đào tạo mọi người tham gia để họ hiểu rõ vai trò của mình"
+      }
+    },
+    "bt-FL-4.1.1-n1": {
+      "hash": "35d17cf8",
+      "stem": "Phát biểu nào sau đây KHÔNG đúng về các nhóm kỹ thuật kiểm thử?",
+      "options": {
+        "a": "Test case hộp đen vẫn còn giá trị sử dụng nếu cách lập trình thay đổi nhưng hành vi yêu cầu giữ nguyên",
+        "b": "Test case hộp trắng chỉ có thể được tạo sau khi đã có thiết kế hoặc mã nguồn của đối tượng kiểm thử",
+        "c": "Kỹ thuật dựa trên kinh nghiệm có thể phát hiện những lỗi mà kỹ thuật hộp đen và hộp trắng bỏ sót",
+        "d": "Hiệu quả của kỹ thuật dựa trên kinh nghiệm chỉ phụ thuộc rất ít vào kỹ năng của tester"
+      }
+    },
+    "bt-FL-4.3.1-n1": {
+      "hash": "1afbe285",
+      "stem": "Một bộ test case đạt 100% độ bao phủ câu lệnh của một thành phần. Kết luận nào sau đây KHÔNG đúng?",
+      "options": {
+        "a": "Toàn bộ lôgic quyết định đã được kiểm thử, vì mọi kết quả của các quyết định đều đã được thực thi",
+        "b": "Mọi câu lệnh có thể thực thi trong thành phần đã được chạy qua ít nhất một lần",
+        "c": "Mọi câu lệnh có lỗi đã được thực thi đều có cơ hội gây ra sự cố",
+        "d": "Các lỗi phụ thuộc vào giá trị dữ liệu cụ thể, như lỗi chia cho 0, vẫn có thể còn sót lại"
+      }
+    },
+    "bt-FL-4.3.2-n1": {
+      "hash": "58d7ba90",
+      "stem": "Phát biểu nào sau đây KHÔNG đúng về kiểm thử nhánh và độ bao phủ nhánh?",
+      "options": {
+        "a": "Nhánh vô điều kiện là sự chuyển luồng điều khiển giữa các câu lệnh chạy tuần tự",
+        "b": "Mọi tập test case đạt 100% độ bao phủ câu lệnh cũng sẽ đạt 100% độ bao phủ nhánh",
+        "c": "Quyết định kết thúc hay tiếp tục một vòng lặp tương ứng với các nhánh có điều kiện",
+        "d": "Thực thi mọi nhánh vẫn có thể bỏ sót lỗi chỉ xảy ra khi chạy theo một luồng cụ thể"
+      }
+    },
+    "bt-FL-4.4.1-n1": {
+      "hash": "f7860814",
+      "stem": "Một tester chuẩn bị thực hiện tấn công lỗi (fault attack) cho một thành phần lập hóa đơn mới. Nguồn nào sau đây ÍT phù hợp NHẤT để xây dựng danh sách các sai sót, lỗi và sự cố có thể xảy ra?",
+      "options": {
+        "a": "Dữ liệu về lỗi và sự cố đã ghi nhận ở các bản phát hành trước của hệ thống hóa đơn",
+        "b": "Các sự cố đã xảy ra trong những ứng dụng lập hóa đơn tương tự của nhà cung cấp khác",
+        "c": "Các quy tắc nghiệp vụ trong đặc tả, mỗi quy tắc được lập kế hoạch một test case",
+        "d": "Những sai sót lập trình viên hay mắc phải, như dùng sai toán tử trong một phép tính"
+      }
+    },
+    "bt-FL-4.4.2-n1": {
+      "hash": "9d411cf2",
+      "stem": "Phát biểu nào sau đây KHÔNG đúng về kiểm thử khám phá theo phiên (session-based)?",
+      "options": {
+        "a": "Phiên kiểm thử có thời gian giới hạn và tester dùng thẻ kiểm thử chứa các mục tiêu kiểm thử",
+        "b": "Phiên kiểm thử thường được theo sau bởi buổi tổng kết với các bên quan tâm đến kết quả",
+        "c": "Các hạng mục bao phủ được xác định và thực thi ngay trong suốt phiên kiểm thử",
+        "d": "Test case được thiết kế đầy đủ và rà soát trước phiên để phiên có thể lặp lại được"
+      }
+    },
+    "bt-FL-4.4.3-n1": {
+      "hash": "073e5bfa",
+      "stem": "Phát biểu nào sau đây KHÔNG đúng về kiểm thử dựa trên checklist?",
+      "options": {
+        "a": "Các mục đã chứng tỏ hữu ích sẽ luôn giữ được hiệu quả, nên checklist hiếm khi cần cập nhật",
+        "b": "Checklist có thể hỗ trợ cả kiểm thử chức năng lẫn kiểm thử phi chức năng, ví dụ tính khả dụng",
+        "c": "Khi không có test case chi tiết, checklist có thể đưa ra hướng dẫn và một mức nhất quán nhất định",
+        "d": "Các mục ở mức khái quát khiến việc kiểm thử có khác biệt, độ bao phủ cao hơn nhưng khó lặp lại hơn"
+      }
+    },
+    "bt-FL-4.5.1-n1": {
+      "hash": "6c65c07b",
+      "stem": "Phát biểu nào sau đây KHÔNG đúng về việc viết user story theo phương pháp cộng tác?",
+      "options": {
+        "a": "Conversation (thảo luận) giải thích cách phần mềm sẽ được sử dụng, có thể ghi lại hoặc trao đổi bằng lời",
+        "b": "Card (thẻ) chứa các tiêu chí chấp nhận dùng để xác nhận khi nào user story hoàn thành",
+        "c": "Sự cộng tác tạo tầm nhìn chung từ ba góc nhìn: nghiệp vụ, phát triển và kiểm thử",
+        "d": "Nếu tester không biết cách kiểm thử một user story, story đó có thể chưa đủ rõ ràng hoặc chưa có giá trị với họ"
+      }
+    },
+    "bt-FL-4.5.2-n1": {
+      "hash": "47a485dc",
+      "stem": "Tiêu chí chấp nhận được viết cho user story \"Là thủ thư, tôi muốn gia hạn lượt mượn, để bạn đọc có thể giữ sách lâu hơn\". Phương án nào sau đây KHÔNG phải là mục đích của các tiêu chí chấp nhận này?",
+      "options": {
+        "a": "Xác định phạm vi của user story gia hạn mượn",
+        "b": "Mô tả các kịch bản gia hạn hợp lệ và không hợp lệ",
+        "c": "Quy định thiết kế bên trong của mã gia hạn mượn",
+        "d": "Giúp lập kế hoạch và ước lượng story chính xác"
+      }
+    },
+    "bt-FL-5.1.1-n1": {
+      "hash": "84bf808a",
+      "stem": "Một quản lý kiểm thử đang rà soát bản nháp kế hoạch kiểm thử cho một bản phát hành ứng dụng ngân hàng di động. Nội dung nào sau đây ÍT có khả năng thuộc về kế hoạch kiểm thử này NHẤT?",
+      "options": {
+        "a": "Các giả định và ràng buộc của dự án kiểm thử",
+        "b": "Vai trò, trách nhiệm và nhu cầu đào tạo của các bên liên quan",
+        "c": "Mức kiểm thử, tiêu chí kết thúc và yêu cầu dữ liệu kiểm thử",
+        "d": "Kết quả kiểm thử và các lỗi tìm thấy trong mỗi chu kỳ kiểm thử"
+      }
+    },
+    "bt-FL-5.1.2-n1": {
+      "hash": "fb9faeae",
+      "stem": "Phương án nào sau đây KHÔNG phải là đóng góp điển hình của tester khi lập kế hoạch cho iteration?",
+      "options": {
+        "a": "Xác định phương pháp tiếp cận kiểm thử và lập kế hoạch kiểm thử cho cả release",
+        "b": "Phân tách user story thành các nhiệm vụ, đặc biệt là các nhiệm vụ kiểm thử",
+        "c": "Ước lượng công sức kiểm thử cho mọi nhiệm vụ kiểm thử của iteration",
+        "d": "Phân tích chi tiết rủi ro của các user story đã được chọn"
+      }
+    },
+    "bt-FL-5.1.3-n1": {
+      "hash": "2a3d2603",
+      "stem": "Phát biểu nào sau đây KHÔNG đúng về tiêu chí bắt đầu và tiêu chí kết thúc?",
+      "options": {
+        "a": "Hết thời gian hoặc ngân sách có thể là tiêu chí kết thúc hợp lệ nếu các bên liên quan chấp nhận rủi ro",
+        "b": "Chúng được xác định một lần cho toàn bộ dự án và giống hệt nhau ở mọi mức kiểm thử",
+        "c": "Bắt đầu một hoạt động khi chưa đáp ứng tiêu chí bắt đầu có thể làm nó tốn kém và rủi ro hơn",
+        "d": "Trong phát triển phần mềm Agile, tiêu chí kết thúc thường được gọi là Định nghĩa Hoàn thành (DoD)"
+      }
+    },
+    "bt-FL-5.1.7-n1": {
+      "hash": "5e314b03",
+      "stem": "Cách xếp test nào sau đây vào các góc phần tư kiểm thử là KHÔNG đúng?",
+      "options": {
+        "a": "Kiểm thử thành phần và kiểm thử tích hợp thành phần thuộc Q1 (hướng công nghệ, hỗ trợ nhóm)",
+        "b": "Kiểm thử chức năng, kiểm thử dựa vào user story và kiểm thử API thuộc Q2 (hướng nghiệp vụ, hỗ trợ nhóm)",
+        "c": "Kiểm thử khả dụng và kiểm thử hiệu năng thuộc Q4 (hướng công nghệ, đánh giá sản phẩm)",
+        "d": "Kiểm thử khám phá và kiểm thử chấp nhận người dùng (UAT) thuộc Q3 (hướng nghiệp vụ, đánh giá sản phẩm)"
+      }
+    },
+    "bt-FL-5.2.1-n1": {
+      "hash": "04d16540",
+      "stem": "Phát biểu nào sau đây KHÔNG đúng về rủi ro?",
+      "options": {
+        "a": "Rủi ro là một sự kiện hoặc tình huống tiềm ẩn mà khi xảy ra sẽ gây ra tác động bất lợi",
+        "b": "Khả năng xảy ra rủi ro là xác suất xảy ra, lớn hơn 0 và nhỏ hơn 1",
+        "c": "Khả năng xảy ra và mức độ ảnh hưởng là hai yếu tố thể hiện mức rủi ro",
+        "d": "Mức rủi ro càng thấp thì việc ưu tiên xử lý rủi ro đó trước càng quan trọng"
+      }
+    },
+    "bt-FL-5.2.2-n1": {
+      "hash": "f10d9841",
+      "stem": "Một nhóm đang phát triển hệ thống bán vé trực tuyến. Phương án nào sau đây KHÔNG phải là rủi ro dự án?",
+      "options": {
+        "a": "Thời gian phản hồi không chấp nhận được khi nhiều người dùng mua vé cùng lúc",
+        "b": "Nhà cung cấp dịch vụ thanh toán bị phá sản trước khi việc tích hợp hoàn tất",
+        "c": "Hai tester thiếu kỹ năng cần thiết để sử dụng công cụ kiểm thử tải mới",
+        "d": "Phạm vi công việc liên tục mở rộng do mỗi tuần lại thêm loại vé mới"
+      }
+    },
+    "bt-FL-5.2.3-n1": {
+      "hash": "aba19f33",
+      "stem": "Kết quả phân tích rủi ro sản phẩm ÍT có khả năng được dùng NHẤT cho mục đích nào sau đây?",
+      "options": {
+        "a": "Xác định các mức kiểm thử cụ thể và đề xuất các loại kiểm thử",
+        "b": "Xác định nguyên nhân gốc rễ của các sự cố quan sát được khi kiểm thử",
+        "c": "Xác định các kỹ thuật kiểm thử và mức độ bao phủ cần đạt được",
+        "d": "Ưu tiên hoạt động kiểm thử để phát hiện lỗi nghiêm trọng sớm nhất"
+      }
+    },
+    "bt-FL-5.3.2-n1": {
+      "hash": "53d2a3c6",
+      "stem": "Một trưởng nhóm kiểm thử đang chuẩn bị báo cáo kết thúc kiểm thử khi kiểm thử hệ thống hoàn tất. Nội dung nào sau đây ÍT có khả năng được đưa vào báo cáo NHẤT?",
+      "options": {
+        "a": "Các sai lệch so với kế hoạch kiểm thử, như khác biệt về lịch trình và công sức",
+        "b": "Các rủi ro chưa được giảm thiểu và các lỗi chưa được sửa",
+        "c": "Các hoạt động kiểm thử được lên kế hoạch cho giai đoạn báo cáo tiếp theo",
+        "d": "Các bài học kinh nghiệm hữu ích cho các hoạt động kiểm thử sau này"
+      }
+    },
+    "bt-FL-5.3.3-n1": {
+      "hash": "2f9f8c0f",
+      "stem": "Phát biểu nào sau đây KHÔNG đúng về việc truyền đạt trạng thái kiểm thử?",
+      "options": {
+        "a": "Giao tiếp bằng lời nói không phù hợp để truyền đạt trạng thái kiểm thử vì không để lại bản ghi",
+        "b": "Nhóm phân tán có thể cần hình thức trao đổi chính thức hơn vì không phải lúc nào cũng gặp trực tiếp được",
+        "c": "Các bên liên quan quan tâm đến thông tin khác nhau nên việc truyền đạt cần được điều chỉnh phù hợp",
+        "d": "Nhóm tự quản lý có thể tự quyết định phương thức tốt nhất để truyền đạt trạng thái kiểm thử"
+      }
+    },
+    "bt-FL-6.1.1-n1": {
+      "hash": "a65b56b9",
+      "stem": "Mô tả nào sau đây về sự hỗ trợ của công cụ kiểm thử là KHÔNG đúng?",
+      "options": {
+        "a": "Công cụ kiểm thử tĩnh hỗ trợ tester thực hiện rà soát và phân tích tĩnh",
+        "b": "Công cụ cộng tác tự động hóa quá trình build phần mềm và quy trình CI/CD",
+        "c": "Công cụ thiết kế và triển khai kiểm thử hỗ trợ tạo test case, dữ liệu kiểm thử và trình tự thực hiện kiểm thử",
+        "d": "Công cụ kiểm thử phi chức năng cho phép thực hiện các kiểm thử khó hoặc không thể làm thủ công"
+      }
     }
   }
 }

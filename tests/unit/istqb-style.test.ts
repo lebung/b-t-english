@@ -5,6 +5,7 @@ import {
   EXAM_STYLE_RULES,
   lengthGiveaway,
   lowercaseNegative,
+  selectInstruction,
   VI_TERMS_RULE,
 } from '../../src/modules/istqb/shared/style'
 
@@ -36,6 +37,14 @@ describe('ISTQB exam style checks', () => {
     expect(lowercaseNegative('Which of the following is NOT a benefit of static testing?')).toBe(false)
     expect(lowercaseNegative('Which test technique is LEAST suitable here?')).toBe(false)
     expect(lowercaseNegative('A tester did not attend. Which review type is MOST likely used?')).toBe(false)
+  })
+
+  it('adds the real-exam instruction line unless the stem already has one', () => {
+    expect(selectInstruction('Which is a test objective?', 1, false)).toBe('Select ONE option.')
+    expect(selectInstruction('Mục tiêu nào?', 1, true)).toBe('Chọn MỘT đáp án.')
+    expect(selectInstruction('Which TWO are true?', 2, true)).toBe('Chọn HAI đáp án.')
+    expect(selectInstruction('Which TWO are true?\nSelect TWO options.', 2, false)).toBeNull()
+    expect(selectInstruction('HAI phát biểu nào đúng?\nChọn HAI đáp án.', 2, true)).toBeNull()
   })
 
   it('keeps the server copy identical to the desktop rules', () => {

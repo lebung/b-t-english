@@ -38,3 +38,12 @@ export function lowercaseNegative(stem: string): boolean {
   const ask = stem.split(/\n/).find((l) => /\?\s*$/.test(l.trim())) ?? stem
   return /\bwhich\b[^?]*\b(not|least|except)\b[^?]*\?/i.test(ask) && !/\b(NOT|LEAST|EXCEPT)\b/.test(ask)
 }
+
+// Dòng hướng dẫn dưới đề như đề thật ("Select ONE option." / "Chọn MỘT đáp án."); bỏ qua nếu đề đã ghi sẵn
+const COUNT_EN = ['', 'ONE', 'TWO', 'THREE']
+const COUNT_VI = ['', 'MỘT', 'HAI', 'BA']
+export function selectInstruction(stem: string, select: number, vietnamese: boolean): string | null {
+  if (/select\s+(one|two|three)\s+options?|chọn\s+(một|hai|ba)\s+(đáp án|phương án)/i.test(stem)) return null
+  const n = Math.min(Math.max(select, 1), 3)
+  return vietnamese ? `Chọn ${COUNT_VI[n]} đáp án.` : `Select ${COUNT_EN[n]} option${n > 1 ? 's' : ''}.`
+}
