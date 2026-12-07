@@ -1,6 +1,12 @@
 // Báo bản iOS mới: so phiên bản và đọc tên release
 import { describe, expect, it } from 'vitest'
-import { ADD_SOURCE_URL, latestIosVersion, newerThan, versionOfRelease } from '../../web/src/lib/update'
+import {
+  ADD_SOURCE_URL,
+  ALTSTORE_SOURCE_URL,
+  latestIosVersion,
+  newerThan,
+  versionOfRelease,
+} from '../../web/src/lib/update'
 
 describe('iOS update check', () => {
   it('compares versions numerically', () => {
@@ -20,6 +26,7 @@ describe('iOS update check', () => {
       throw new Error('offline')
     }) as unknown as typeof fetch
     expect(await latestIosVersion(down)).toBeNull()
-    expect(ADD_SOURCE_URL).toMatch(/^altstore:\/\/source\?url=https%3A/)
+    expect(ADD_SOURCE_URL).toMatch(/^sidestore:\/\/source\?url=https%3A/)
+    expect(ALTSTORE_SOURCE_URL).toMatch(/^altstore:\/\/source\?url=https%3A/)
   })
 })

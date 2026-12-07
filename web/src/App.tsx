@@ -30,7 +30,7 @@ import { useT, type MsgKey } from './i18n'
 import { localDay, studyDays } from './lib/daily'
 import { CoachHabitTracker } from './lib/en-path/coachTracker'
 import { reminderDue } from './lib/reminder'
-import { ADD_SOURCE_URL, isNativeApp, latestIosVersion, newerThan } from './lib/update'
+import { OPEN_SIDESTORE_URL, isNativeApp, latestIosVersion, newerThan } from './lib/update'
 import type { PushRow } from './lib/sync'
 import { usePrefs } from './usePrefs'
 import { LearnHub } from './screens/LearnHub'
@@ -419,9 +419,11 @@ function Shell({ children }: { children: ReactNode }) {
         >
           {newVersion && !detail?.focus && (
             <div className="mb-3 flex items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-sm">
-              <span className="flex-1">Có bản {newVersion} mới. Mở AltStore, tab Updates, bấm Update.</span>
-              <a href={ADD_SOURCE_URL} className="min-h-9 content-center px-2 text-xs font-semibold text-accent">
-                Mở AltStore
+              <span className="flex-1">
+                Có bản {newVersion} mới. Bật LocalDevVPN, mở SideStore, tab Updates, bấm Update.
+              </span>
+              <a href={OPEN_SIDESTORE_URL} className="min-h-9 content-center px-2 text-xs font-semibold text-accent">
+                Mở SideStore
               </a>
               <button
                 type="button"

@@ -3,8 +3,10 @@
 export const RELEASES_REPO = 'lebung/b-t-english-releases'
 export const IOS_TAG = 'ios'
 export const SOURCE_URL = `https://github.com/${RELEASES_REPO}/releases/download/${IOS_TAG}/altstore.json`
-// Mở AltStore và thêm nguồn (một lần); sau đó tab Updates của AltStore có nút Update
-export const ADD_SOURCE_URL = `altstore://source?url=${encodeURIComponent(SOURCE_URL)}`
+// Mở SideStore và thêm nguồn (một lần); sau đó tab Updates của SideStore có nút Update. AltStore dùng link riêng.
+export const ADD_SOURCE_URL = `sidestore://source?url=${encodeURIComponent(SOURCE_URL)}`
+export const ALTSTORE_SOURCE_URL = `altstore://source?url=${encodeURIComponent(SOURCE_URL)}`
+export const OPEN_SIDESTORE_URL = 'sidestore://'
 
 // So phiên bản dạng 1.4.0; số thiếu coi là 0
 export function newerThan(a: string, b: string): boolean {
