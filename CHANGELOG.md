@@ -2,6 +2,14 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.45.5] – 2026-12-07
+
+### Sửa giao diện trang chủ ISTQB bị lệch
+
+- Nút của các thẻ trong "Luyện tập" (Chẩn đoán điểm yếu, Đề mẫu chính thức) giờ thẳng hàng với nhau; dòng ghi chú chuyển lên trên hàng nút.
+- Ô chọn "Ngôn ngữ đề" không còn ngắt chữ ("Tiếng / Việt") hay tràn ra ngoài khung khi cửa sổ hẹp; "Mục tiêu" và "Lộ trình học" không còn xuống dòng.
+- Nút "Đề B/C/D" cùng cỡ với các nút khác; thẻ đề mẫu ghi đúng là đồng bộ qua tài khoản.
+
 ## [1.45.4] – 2026-12-07
 
 ### Đề mẫu chính thức đồng bộ qua tài khoản, làm được trên điện thoại
