@@ -212,6 +212,9 @@ export async function startAttempt(input: StartInput): Promise<LocalAttempt> {
     .filter((q) => q.status === 'approved' && !q.official)
     .map((q) => ({ q, exposure: exposure.get(q.id) ?? 0 }))
   const rng = seeded(Math.floor((input.rng ?? Math.random)() * 2 ** 31))
+  // Ngôn ngữ thi chọn trước (đề mẫu chính thức luôn là bản gốc); thi tiếng Việt không cộng thêm giờ
+  const examLang = input.examLang === 'vi' ? ('vi' as const) : undefined
+  const nonNative = examLang ? false : input.nonNative
   let picked: Question[]
   let title: string
   let template: string
@@ -221,7 +224,7 @@ export async function startAttempt(input: StartInput): Promise<LocalAttempt> {
   switch (input.mode) {
     case 'standard': {
       // Thi bằng tiếng Việt: ưu tiên câu có bản dịch; nhóm nào thiếu thì ghép từ cả ngân hàng
-      const vi = input.examLang === 'vi'
+      const vi = examLang === 'vi'
       let res = assembleStandard(SYLLABUS.blueprint, vi ? translatedOnly(practice) : practice, rng)
       if (vi && res.missing.length) res = assembleStandard(SYLLABUS.blueprint, practice, rng)
       if (res.missing.length) throw new StartError('bank_incomplete', 'Ngân hàng câu hỏi chưa đủ để ghép đề chuẩn.')
@@ -229,7 +232,7 @@ export async function startAttempt(input: StartInput): Promise<LocalAttempt> {
       title = vi ? VI_EXAM_TITLE : 'Đề thi thử chuẩn CTFL v4.0.1 (40 câu)'
       template = STANDARD_TEMPLATE
       // Kỳ thi bản tiếng Việt là tiếng mẹ đẻ: không được thêm 25% thời gian
-      minutes = !vi && input.nonNative ? SYLLABUS.exam.minutesNonNative : SYLLABUS.exam.minutes
+      minutes = nonNative ? SYLLABUS.exam.minutesNonNative : SYLLABUS.exam.minutes
       passScore = SYLLABUS.exam.passScore
       break
     }
@@ -244,7 +247,7 @@ export async function startAttempt(input: StartInput): Promise<LocalAttempt> {
       template = 'adaptive-1'
       minutes = minutesFor(
         picked.map((q) => q.k),
-        input.nonNative,
+        nonNative,
       )
       passScore = Math.ceil(picked.length * 0.65)
       break
@@ -274,14 +277,13 @@ export async function startAttempt(input: StartInput): Promise<LocalAttempt> {
       template = 'diagnostic-1'
       minutes = minutesFor(
         picked.map((q) => q.k),
-        input.nonNative,
+        nonNative,
       )
       passScore = Math.ceil(picked.length * 0.65)
       break
     }
   }
   if (!picked.length) throw new StartError('empty', 'Không có câu hỏi phù hợp.')
-  const examLang = input.mode === 'standard' && input.examLang === 'vi' ? ('vi' as const) : undefined
   const now = input.now.toISOString()
   const items: AttemptItem[] = picked.map((q) => ({
     qid: q.id,
@@ -485,7 +487,9 @@ export const MODE_VI: Record<ExamMode, string> = {
 }
 // Tên loại bài, tách đề thi tiếng Việt khỏi đề chuẩn
 export const modeLabel = (a: { mode: string; examLang?: string; config?: { examLang?: string } }) =>
-  (a.examLang ?? a.config?.examLang) === 'vi' ? 'Đề tiếng Việt' : (MODE_VI[a.mode as ExamMode] ?? a.mode)
+  a.mode === 'standard' && (a.examLang ?? a.config?.examLang) === 'vi'
+    ? 'Đề tiếng Việt'
+    : (MODE_VI[a.mode as ExamMode] ?? a.mode)
 
 // Người học báo một câu dịch chưa ổn: ghi một dòng đồng bộ để người duyệt nội dung xem lại
 // (lọc sync_rows theo tbl = 'istqb_translation_reports'). Bản máy tính bỏ qua bảng này.

@@ -19,11 +19,34 @@ export function setNonNativePref(on: boolean) {
   }
 }
 
+const EXAM_LANG_KEY = 'istqb.examLang'
+// Ngôn ngữ thi chọn trước khi làm bài (mặc định tiếng Việt); trong bài không đổi, không có bản dịch
+export function examLangPref(): 'vi' | 'en' {
+  try {
+    return localStorage.getItem(EXAM_LANG_KEY) === 'en' ? 'en' : 'vi'
+  } catch {
+    return 'vi'
+  }
+}
+export function setExamLangPref(lang: 'vi' | 'en') {
+  try {
+    localStorage.setItem(EXAM_LANG_KEY, lang)
+  } catch {
+    // storage không khả dụng: lựa chọn chỉ áp dụng cho trang này
+  }
+}
+
 // Chuẩn bị câu chưa làm rồi tạo bài chẩn đoán, trả về id bài
 export async function startDiagnostic(focusLos: string[], nonNative: boolean): Promise<string> {
   const prep = await api('istqb:prepareDiagnostic', { focusLos })
   try {
-    const v = await api('istqb:start', { mode: 'diagnostic', nonNative, focusLos: prep.focusLos })
+    const vi = examLangPref() === 'vi'
+    const v = await api('istqb:start', {
+      mode: 'diagnostic',
+      nonNative: !vi && nonNative,
+      focusLos: prep.focusLos,
+      ...(vi ? { examLang: 'vi' as const } : {}),
+    })
     return v.attemptId
   } catch (e) {
     // Nêu lý do thiếu câu mới (AI không có, câu bị rà soát giữ lại)

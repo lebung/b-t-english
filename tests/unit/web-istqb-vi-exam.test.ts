@@ -67,3 +67,23 @@ describe('Đề thi thử tiếng Việt', () => {
     expect(langSplitText(langSplit([en]))).toBeNull()
   })
 })
+
+describe('Ngôn ngữ thi chọn trước cho mọi loại bài', () => {
+  it('luyện thích ứng bằng tiếng Việt không cộng giờ, không đổi tên loại bài', async () => {
+    const a = await startAttempt({
+      mode: 'adaptive',
+      size: 10,
+      nonNative: true,
+      attempts: [],
+      questions: questionsFromCache(null),
+      now: new Date('2026-12-07T08:00:00Z'),
+      uuid,
+      rng: () => 0.42,
+      examLang: 'vi',
+    })
+    expect(a.config.examLang).toBe('vi')
+    expect(a.config.nonNative).toBe(false)
+    expect(a.lang).toBe('vi')
+    expect(modeLabel(a)).toBe('Luyện thích ứng')
+  })
+})

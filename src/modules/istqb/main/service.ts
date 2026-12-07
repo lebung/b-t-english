@@ -505,6 +505,9 @@ export class IstqbService {
       .filter((q) => !q.official)
       .map((q) => ({ q, exposure: exposure.get(q.id) ?? 0 }))
     const rng = seeded(Math.floor(this.rng() * 2 ** 31))
+    // Ngôn ngữ thi chọn trước (đề mẫu chính thức luôn là bản gốc); thi tiếng Việt không cộng thêm giờ
+    const examLang = input.mode !== 'sample' && input.examLang === 'vi' ? ('vi' as const) : undefined
+    const nonNative = examLang ? false : input.nonNative
     let picked: Question[]
     let title: string
     let template: string
@@ -514,7 +517,7 @@ export class IstqbService {
     switch (input.mode) {
       case 'standard': {
         // Thi bằng tiếng Việt: ưu tiên câu có bản dịch; nhóm nào thiếu thì ghép từ cả ngân hàng
-        const vi = input.examLang === 'vi'
+        const vi = examLang === 'vi'
         let res = assembleStandard(SYLLABUS.blueprint, vi ? translatedOnly(practice) : practice, rng)
         if (vi && res.missing.length) res = assembleStandard(SYLLABUS.blueprint, practice, rng)
         if (res.missing.length)
@@ -526,7 +529,7 @@ export class IstqbService {
         title = vi ? VI_EXAM_TITLE : 'Đề thi thử chuẩn CTFL v4.0.1 (40 câu)'
         template = STANDARD_TEMPLATE
         // Kỳ thi bản tiếng Việt là tiếng mẹ đẻ: không được thêm 25% thời gian
-        minutes = !vi && input.nonNative ? SYLLABUS.exam.minutesNonNative : SYLLABUS.exam.minutes
+        minutes = nonNative ? SYLLABUS.exam.minutesNonNative : SYLLABUS.exam.minutes
         passScore = SYLLABUS.exam.passScore
         break
       }
@@ -541,7 +544,7 @@ export class IstqbService {
         focusLos = input.focusLos ?? []
         minutes = minutesFor(
           picked.map((q) => q.k),
-          input.nonNative,
+          nonNative,
         )
         passScore = Math.ceil(picked.length * 0.65)
         break
@@ -574,7 +577,7 @@ export class IstqbService {
         template = 'diagnostic-1'
         minutes = minutesFor(
           picked.map((q) => q.k),
-          input.nonNative,
+          nonNative,
         )
         passScore = Math.ceil(picked.length * 0.65)
         break
@@ -598,7 +601,7 @@ export class IstqbService {
               : SYLLABUS.exam.minutes
             : minutesFor(
                 picked.map((q) => q.k),
-                input.nonNative,
+                nonNative,
               )
         passScore = picked.length === 40 ? SYLLABUS.exam.passScore : Math.ceil(picked.length * 0.65)
         break
@@ -606,7 +609,6 @@ export class IstqbService {
       default:
         throw new UserError('bad_mode', 'Loại bài không hợp lệ.')
     }
-    const examLang = input.mode === 'standard' && input.examLang === 'vi' ? ('vi' as const) : undefined
     const now = this.k.now().toISOString()
     const items: AttemptItem[] = picked.map((q) => ({
       qid: q.id,

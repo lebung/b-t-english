@@ -360,7 +360,7 @@ export function LocalizedQuestion({
 }: {
   it: Pick<AttemptItem, 'qid' | 'stem' | 'options'>
   lang: QuestionLang
-  // Đề thi tiếng Việt: không cho xem bản gốc tiếng Anh
+  // Trong bài thi: ngôn ngữ cố định, không xem bản dịch hay bản gốc
   locked?: boolean
   textClass?: string
   // Có số đáp án cần chọn: hiện dòng hướng dẫn như đề thật
@@ -372,7 +372,7 @@ export function LocalizedQuestion({
   const canToggle = !locked && lang !== 'en' && (loc.translated || original)
   return (
     <>
-      {lang !== 'en' && loc.missing && !original && (
+      {!locked && lang !== 'en' && loc.missing && !original && (
         <p className="rounded-lg bg-surface-2 px-3 py-2 text-xs text-muted" data-testid="istqb-untranslated">
           Câu này chưa có bản dịch tiếng Việt, đang hiện bản gốc tiếng Anh. Lời giải vẫn bằng tiếng Việt.
         </p>

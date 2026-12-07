@@ -3,8 +3,8 @@ import { ChevronLeft, ChevronRight, CornerDownRight, Flag, Grid3x3, Send, Timer 
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isCorrect } from '@modules/istqb/shared/analysis'
-import { QUESTION_LANGS, type QuestionLang } from '@modules/istqb/shared/lang'
-import { Button, Card, Chip, Empty, ProgressBar, Segmented, Sheet, cx } from '../../components/ui'
+import type { QuestionLang } from '@modules/istqb/shared/lang'
+import { Button, Card, Chip, Empty, ProgressBar, Sheet, cx } from '../../components/ui'
 import { answerItem, clock, PRIVATE_SOURCES, submitAttempt, type LocalAttempt } from '../../lib/istqb'
 import { savePrivateAttempt } from '../../lib/istqb-practice/local'
 import { useApp } from '../../store'
@@ -165,7 +165,8 @@ export default function IstqbExam() {
     )
 
   const it = a.items[index]!
-  const viExam = a.config.examLang === 'vi'
+  // Ngôn ngữ đã chọn trước khi thi; trong bài không đổi, không có bản dịch
+  const examLang: QuestionLang = a.config.examLang === 'vi' || a.lang === 'vi' || a.lang === 'bi' ? 'vi' : 'en'
   const total = a.items.length
   const answered = a.items.filter((x) => x.given.length).length
   const marked = a.items.filter((x) => x.marked).length
@@ -274,11 +275,11 @@ export default function IstqbExam() {
           }
         />
         <LocalizedQuestion
-          key={`${it.qid}:${viExam ? 'vi' : (a.lang ?? 'vi')}`}
+          key={`${it.qid}:${examLang}`}
           it={it}
           select={it.select}
-          lang={viExam ? 'vi' : (a.lang ?? 'vi')}
-          locked={viExam}
+          lang={examLang}
+          locked
           renderOptions={(options) => (
             <div className="space-y-2">
               {options.map((o) => (
@@ -392,20 +393,6 @@ export default function IstqbExam() {
           >
             Tới câu chưa trả lời ({nextOpen + 1})
           </Button>
-        )}
-        {viExam ? (
-          <p className="mt-4 text-xs text-muted" data-testid="istqb-vi-exam-note">
-            Đề thi tiếng Việt: chỉ hiện bản tiếng Việt như phòng thi, không xem được bản gốc tiếng Anh.
-          </p>
-        ) : (
-          <div className="mt-4">
-            <div className="mb-1.5 text-xs font-semibold text-muted">Ngôn ngữ đề</div>
-            <Segmented
-              value={a.lang ?? 'vi'}
-              options={QUESTION_LANGS.map((l) => ({ value: l.value, label: l.label }))}
-              onChange={(v) => persist({ ...a, lang: v as QuestionLang })}
-            />
-          </div>
         )}
         <Button
           variant="primary"

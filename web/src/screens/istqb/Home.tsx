@@ -304,9 +304,7 @@ export default function IstqbHome() {
                   {a.pct}%
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">
-                    {modeLabel(a)}
-                  </span>
+                  <span className="block truncate text-sm font-medium">{modeLabel(a)}</span>
                   <span className="block text-xs text-faint">
                     {a.score}/{a.max} · {dateVi(a.submittedAt)}
                   </span>

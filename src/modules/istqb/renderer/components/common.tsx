@@ -54,7 +54,7 @@ export const MODE_VI: Record<string, string> = {
 }
 // Tên loại bài, tách đề thi tiếng Việt khỏi đề chuẩn
 export const modeLabel = (a: { mode: string; examLang?: string }) =>
-  a.examLang === 'vi' ? 'Đề tiếng Việt' : (MODE_VI[a.mode] ?? a.mode)
+  a.mode === 'standard' && a.examLang === 'vi' ? 'Đề tiếng Việt' : (MODE_VI[a.mode] ?? a.mode)
 
 // Tên tiếng Việt của các mẫu lỗi
 export const PATTERN_VI: Record<string, string> = {
@@ -102,10 +102,10 @@ export function QuestionBody({
   disabled,
   size = 'md',
   translatable,
-  lockVi,
+  fixedLang,
 }: {
-  // Đề thi tiếng Việt: luôn hiện tiếng Việt, không đổi ngôn ngữ, không xem bản gốc
-  lockVi?: boolean
+  // Trong bài thi: ngôn ngữ đã chọn trước khi làm, không đổi, không xem bản dịch hay bản gốc
+  fixedLang?: 'vi' | 'en'
   // Hiện theo ngôn ngữ đề người học chọn (đề thi, xem lại); trang quản lý ngân hàng câu luôn hiện bản gốc
   translatable?: boolean
   stem: string
@@ -121,9 +121,9 @@ export function QuestionBody({
 }) {
   const lg = size === 'lg'
   const [prefLang, setLang] = useQuestionLang()
-  const lang = lockVi ? 'vi' : prefLang
+  const lang = fixedLang ?? prefLang
   const [openOriginal, setOriginal] = useState(false)
-  const original = !lockVi && openOriginal
+  const original = !fixedLang && openOriginal
   const loc = useMemo(
     () => localize({ stem, options }, translatable && !original ? lang : 'en'),
     [stem, options, translatable, original, lang],
@@ -131,7 +131,7 @@ export function QuestionBody({
   const shown = translatable ? loc.options : options
   return (
     <div className={lg ? 'space-y-5' : 'space-y-3'}>
-      {translatable && !lockVi && (
+      {translatable && !fixedLang && (
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <div className="inline-flex rounded-md border border-line p-0.5" role="tablist" aria-label="Ngôn ngữ đề">
             {QUESTION_LANGS.map((l) => (
@@ -182,7 +182,7 @@ export function QuestionBody({
         )
         return hint ? <p className="text-sm font-semibold text-muted">{hint}</p> : null
       })()}
-      {translatable && lang === 'bi' && loc.translated && !original && (
+      {translatable && !fixedLang && lang === 'bi' && loc.translated && !original && (
         <details className="rounded-lg border border-line px-3 py-2 text-sm text-muted">
           <summary className="cursor-pointer text-xs font-semibold">Đối chiếu song ngữ</summary>
           <div lang="en" className="mt-2 space-y-2">

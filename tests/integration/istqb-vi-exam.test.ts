@@ -46,3 +46,11 @@ describe('ISTQB – đề thi thử tiếng Việt', () => {
     expect(plain.minutes).toBe(SYLLABUS.exam.minutesNonNative)
   })
 })
+
+describe('ISTQB – ngôn ngữ thi chọn trước', () => {
+  it('luyện thích ứng cũng làm bằng tiếng Việt đã chọn', async () => {
+    const svc = await setup()
+    const v = svc.start({ mode: 'adaptive', nonNative: true, size: 10, examLang: 'vi' })
+    expect(v.examLang).toBe('vi')
+  })
+})

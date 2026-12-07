@@ -9,7 +9,6 @@ import {
   Database,
   FileText,
   Flag,
-  Languages,
   Layers,
   PlayCircle,
   Stethoscope,
@@ -26,7 +25,7 @@ import { langSplitText } from '../../shared/analysis'
 import { CONFIDENCE, dateVi, modeLabel, READINESS } from '../components/common'
 import { Delta, Fact, Meter, Panel, PASS_PCT, ScoreRing, toneOf, toneText, TrendChart } from '../components/kit'
 import { ReadinessCard } from '../components/ReadinessCard'
-import { nonNativePref, setNonNativePref, startDiagnostic } from '../diagnostic'
+import { examLangPref, nonNativePref, setExamLangPref, setNonNativePref, startDiagnostic } from '../diagnostic'
 
 // Thẻ một kiểu luyện tập; thẻ chính được nhấn mạnh
 function ModeCard({
@@ -75,19 +74,33 @@ export default function IstqbHomePage() {
     setNonNativeState(on)
     setNonNativePref(on)
   }
+  // Ngôn ngữ thi chọn trước; tiếng Việt thì không cộng thêm giờ
+  const [examLang, setExamLangState] = useState(examLangPref)
+  const setExamLang = (l: 'vi' | 'en') => {
+    setExamLangState(l)
+    setExamLangPref(l)
+  }
   const [busy, setBusy] = useState<string | null>(null)
   const [size, setSize] = useState(20)
   const [err, setErr] = useState<string | null>(null)
 
   // Tạo bài thi theo chế độ rồi chuyển sang làm bài
-  const start = async (mode: ExamMode, extra: { size?: number; sampleSet?: string; examLang?: 'vi' } = {}) => {
-    setBusy(mode + (extra.sampleSet ?? '') + (extra.examLang ?? ''))
+  const start = async (mode: ExamMode, extra: { size?: number; sampleSet?: string } = {}) => {
+    setBusy(mode + (extra.sampleSet ?? ''))
     setErr(null)
     try {
+      const vi = examLang === 'vi' && mode !== 'sample'
       const id =
         mode === 'diagnostic'
           ? await startDiagnostic([], nonNative)
-          : (await api('istqb:start', { mode, nonNative, ...extra })).attemptId
+          : (
+              await api('istqb:start', {
+                mode,
+                nonNative: !vi && nonNative,
+                ...extra,
+                ...(vi ? { examLang: 'vi' as const } : {}),
+              })
+            ).attemptId
       navigate(`/istqb/exam/${id}`)
     } catch (e) {
       setErr(toApiError(e).message)
@@ -117,7 +130,7 @@ export default function IstqbHomePage() {
   // Chương yếu nhất có dữ liệu lên đầu, chương chưa làm cuối
   const chapters = data.chapters.slice().sort((a, b) => (a.stat?.pct ?? 101) - (b.stat?.pct ?? 101) || a.n - b.n)
   const priority = chapters.filter((c) => c.stat && c.stat.pct < PASS_PCT).slice(0, 2)
-  const minutes = nonNative ? data.exam.minutesNonNative : data.exam.minutes
+  const minutes = examLang === 'en' && nonNative ? data.exam.minutesNonNative : data.exam.minutes
 
   return (
     <div className="mx-auto max-w-6xl space-y-6" data-testid="page-istqb">
@@ -234,15 +247,46 @@ export default function IstqbHomePage() {
           <Panel
             title="Luyện tập"
             icon={Target}
-            subtitle={`Mỗi đề chuẩn có ${minutes} phút`}
+            subtitle={`Thi bằng ${examLang === 'vi' ? 'tiếng Việt' : 'tiếng Anh'} · mỗi đề chuẩn có ${minutes} phút`}
             actions={
-              <label
-                className="flex items-center gap-2 text-sm text-muted"
-                title={`Bật nếu bạn sẽ thi bằng tiếng Anh: ${data.exam.minutesNonNative} phút. Thi bằng tiếng Việt chỉ có ${data.exam.minutes} phút.`}
-              >
-                <Toggle checked={nonNative} onChange={setNonNative} label="Thêm 25% thời gian" />
-                Thêm 25% thời gian
-              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                <div
+                  className="inline-flex rounded-md border border-line p-0.5 text-sm"
+                  role="radiogroup"
+                  aria-label="Ngôn ngữ thi"
+                  data-testid="istqb-exam-lang"
+                >
+                  {(
+                    [
+                      ['vi', 'Tiếng Việt'],
+                      ['en', 'Tiếng Anh'],
+                    ] as const
+                  ).map(([v, label]) => (
+                    <button
+                      key={v}
+                      type="button"
+                      role="radio"
+                      aria-checked={examLang === v}
+                      onClick={() => setExamLang(v)}
+                      className={cx(
+                        'rounded px-3 py-1',
+                        examLang === v ? 'bg-accent text-white font-semibold' : 'text-muted hover:text-text',
+                      )}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {examLang === 'en' && (
+                  <label
+                    className="flex items-center gap-2 text-sm text-muted"
+                    title={`Thi bằng tiếng Anh khi không phải tiếng mẹ đẻ: ${data.exam.minutesNonNative} phút thay vì ${data.exam.minutes}.`}
+                  >
+                    <Toggle checked={nonNative} onChange={setNonNative} label="Thêm 25% thời gian" />
+                    Thêm 25% thời gian
+                  </label>
+                )}
+              </div>
             }
           >
             <div className="grid gap-3 sm:grid-cols-2">
@@ -250,7 +294,7 @@ export default function IstqbHomePage() {
                 primary
                 icon={ClipboardList}
                 title="Đề thi thử chuẩn"
-                body="40 câu theo đúng phân bổ chương và cấp K của ISTQB, ưu tiên câu bạn chưa gặp. Dùng để đo mức sẵn sàng."
+                body={`40 câu theo đúng phân bổ chương và cấp K của ISTQB, ${examLang === 'vi' ? 'toàn bộ bằng tiếng Việt' : 'nguyên bản tiếng Anh'}, ${minutes} phút. Ưu tiên câu bạn chưa gặp. Dùng để đo mức sẵn sàng.`}
               >
                 <Button
                   variant="primary"
@@ -264,20 +308,6 @@ export default function IstqbHomePage() {
                 {data.standardMissing.length > 0 && (
                   <span className="text-xs text-warning">Ngân hàng câu hỏi chưa đủ cho đề chuẩn.</span>
                 )}
-              </ModeCard>
-              <ModeCard
-                icon={Languages}
-                title="Đề thi thử tiếng Việt"
-                body={`Như kỳ thi CTFL bản tiếng Việt: 40 câu cùng phân bổ đề chuẩn, chỉ hiện tiếng Việt (không xem được bản gốc), ${data.exam.minutes} phút, không cộng thêm giờ. Điểm tách riêng để so với thi bằng tiếng Anh.`}
-              >
-                <Button
-                  loading={busy === 'standardvi'}
-                  disabled={running || data.standardMissing.length > 0}
-                  onClick={() => void start('standard', { examLang: 'vi' })}
-                  data-testid="istqb-start-standard-vi"
-                >
-                  Thi bằng tiếng Việt
-                </Button>
               </ModeCard>
               <ModeCard
                 icon={Target}

@@ -1,9 +1,9 @@
 // Chọn loại bài: đề thi thử chuẩn 40 câu, luyện thích ứng, chẩn đoán điểm yếu (như desktop)
-import { ClipboardList, FileText, Languages, PlayCircle, Stethoscope, Target, Trash2 } from 'lucide-react'
+import { ClipboardList, FileText, PlayCircle, Stethoscope, Target, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Button, Card, Notice, Segmented, Sheet, Toggle } from '../../components/ui'
-import { QUESTION_LANGS, type QuestionLang } from '@modules/istqb/shared/lang'
+import type { QuestionLang } from '@modules/istqb/shared/lang'
 import { LO_BY_ID } from '@modules/istqb/main/content'
 import { aiErrorText } from '../../lib/ai'
 import { questionsFromCache, startAttempt, StartError, weakLos, type StartMode } from '../../lib/istqb'
@@ -81,18 +81,13 @@ export default function IstqbPractice() {
     setPrefs(next)
     savePrefs(next)
   }
-  const minutes = nonNative ? SYLLABUS.exam.minutesNonNative : SYLLABUS.exam.minutes
+  // Ngôn ngữ thi chọn trước khi làm; trong bài không đổi, không có bản dịch. Tiếng Việt không cộng thêm giờ
+  const examLang: 'vi' | 'en' = acct.istqbLang === 'en' ? 'en' : 'vi'
+  const minutes = examLang === 'en' && nonNative ? SYLLABUS.exam.minutesNonNative : SYLLABUS.exam.minutes
 
-  const start = async (
-    mode: StartMode,
-    focusLos?: string[],
-    lang: QuestionLang = acct.istqbLang,
-    examLang?: 'vi',
-  ) => {
+  const start = async (mode: StartMode, focusLos?: string[]) => {
     if (!userId || run) return
-    setBusy(
-      examLang ? 'standardvi' : mode + (focusLos ? 'focus' : '') + (lang === 'en' && acct.istqbLang !== 'en' ? 'en' : ''),
-    )
+    setBusy(mode + (focusLos ? 'focus' : ''))
     setErr(null)
     let notes: string[] = []
     let questions = questionsList
@@ -125,8 +120,8 @@ export default function IstqbPractice() {
         uuid: () => crypto.randomUUID(),
         instant: prefs.instant,
         focusLos,
-        lang,
-        examLang,
+        lang: examLang,
+        ...(examLang === 'vi' ? { examLang: 'vi' as const } : {}),
       })
       saveRun(userId, { ...a, resumedAt: new Date().toISOString() })
       navigate('/istqb/exam')
@@ -201,26 +196,36 @@ export default function IstqbPractice() {
 
       <Card className="py-1">
         <div className="py-3">
-          <div className="text-[0.9375rem] font-medium">Ngôn ngữ đề</div>
+          <div className="text-[0.9375rem] font-medium">Ngôn ngữ thi</div>
           <p className="mb-2 text-xs text-muted">
-            {QUESTION_LANGS.find((l) => l.value === acct.istqbLang)?.hint}. Đổi được ngay trong lúc làm bài.
+            {examLang === 'vi'
+              ? `Đề toàn bộ bằng tiếng Việt như kỳ thi bản tiếng Việt, ${SYLLABUS.exam.minutes} phút.`
+              : 'Đề nguyên bản tiếng Anh như kỳ thi bản tiếng Anh.'}{' '}
+            Trong bài thi không đổi ngôn ngữ, không có bản dịch.
           </p>
           <Segmented
-            value={acct.istqbLang}
-            options={QUESTION_LANGS.map((l) => ({ value: l.value, label: l.label }))}
-            onChange={(v) => setAcct({ istqbLang: v })}
+            value={examLang}
+            options={[
+              { value: 'vi', label: 'Tiếng Việt' },
+              { value: 'en', label: 'Tiếng Anh' },
+            ]}
+            onChange={(v) => setAcct({ istqbLang: v as QuestionLang })}
           />
         </div>
-        <div className="border-t border-line" />
-        <Toggle
-          checked={nonNative}
-          onChange={(v) => {
-            update({ nonNative: v })
-            setAcct({ nonNative: v })
-          }}
-          label="Thêm 25% thời gian"
-          hint={`Bật nếu bạn sẽ thi bằng tiếng Anh (không phải tiếng mẹ đẻ): ${SYLLABUS.exam.minutesNonNative} phút. Thi bằng tiếng Việt thì chỉ có ${SYLLABUS.exam.minutes} phút.`}
-        />
+        {examLang === 'en' && (
+          <>
+            <div className="border-t border-line" />
+            <Toggle
+              checked={nonNative}
+              onChange={(v) => {
+                update({ nonNative: v })
+                setAcct({ nonNative: v })
+              }}
+              label="Thêm 25% thời gian"
+              hint={`Thi bằng tiếng Anh khi không phải tiếng mẹ đẻ: ${SYLLABUS.exam.minutesNonNative} phút thay vì ${SYLLABUS.exam.minutes}.`}
+            />
+          </>
+        )}
         <div className="border-t border-line" />
         <Toggle
           checked={prefs.instant}
@@ -236,7 +241,7 @@ export default function IstqbPractice() {
         primary
         icon={<ClipboardList className="size-5" />}
         title="Đề thi thử chuẩn"
-        body={`40 câu theo đúng phân bổ chương và cấp K của ISTQB, ${minutes} phút, đạt từ ${SYLLABUS.exam.passScore}/40. Ưu tiên câu bạn chưa gặp. Dùng để đo mức sẵn sàng.`}
+        body={`40 câu theo đúng phân bổ chương và cấp K của ISTQB, ${examLang === 'vi' ? 'toàn bộ bằng tiếng Việt' : 'nguyên bản tiếng Anh'}, ${minutes} phút, đạt từ ${SYLLABUS.exam.passScore}/40. Ưu tiên câu bạn chưa gặp. Dùng để đo mức sẵn sàng.`}
       >
         <Button
           variant="primary"
@@ -247,34 +252,6 @@ export default function IstqbPractice() {
           data-testid="istqb-start-standard"
         >
           Thi thử 40 câu
-        </Button>
-        {acct.istqbLang !== 'en' && (
-          <Button
-            variant="ghost"
-            className="w-full"
-            loading={busy === 'standarden'}
-            disabled={!!run}
-            onClick={() => void start('standard', undefined, 'en')}
-            data-testid="istqb-start-standard-en"
-          >
-            Thi như thật bằng tiếng Anh
-          </Button>
-        )}
-      </ModeCard>
-
-      <ModeCard
-        icon={<Languages className="size-5" />}
-        title="Đề thi thử tiếng Việt"
-        body={`Như kỳ thi CTFL bản tiếng Việt: 40 câu cùng phân bổ đề chuẩn, chỉ hiện tiếng Việt (không xem được bản gốc), ${SYLLABUS.exam.minutes} phút, không cộng thêm giờ. Điểm tách riêng để so với thi bằng tiếng Anh.`}
-      >
-        <Button
-          className="w-full"
-          loading={busy === 'standardvi'}
-          disabled={!!run}
-          onClick={() => void start('standard', undefined, 'vi', 'vi')}
-          data-testid="istqb-start-standard-vi"
-        >
-          Thi bằng tiếng Việt
         </Button>
       </ModeCard>
 
