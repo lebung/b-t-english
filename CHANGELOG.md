@@ -2,6 +2,15 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.45.3] – 2026-12-07
+
+### Chọn ngôn ngữ thi trước khi làm bài, trong bài không còn phần dịch
+
+- Ở mục **Luyện tập** chọn **Tiếng Việt** hoặc **Tiếng Anh** trước khi thi. Chọn tiếng Việt thì đề toàn bộ bằng tiếng Việt, 60 phút; chọn tiếng Anh thì đề nguyên bản tiếng Anh và có thể bật thêm 25% thời gian. Áp dụng cho đề chuẩn, luyện thích ứng và chẩn đoán (đề mẫu chính thức giữ bản gốc).
+- **Trong bài thi** không còn nút đổi ngôn ngữ, "Xem bản gốc tiếng Anh" hay khung song ngữ – làm bài như phòng thi thật. Phần xem lại sau khi nộp vẫn đối chiếu được hai thứ tiếng.
+- Bỏ thẻ "Đề thi thử tiếng Việt" riêng: đề chuẩn chọn tiếng Việt chính là đề thi tiếng Việt, điểm vẫn tách riêng với thi tiếng Anh.
+- Bản điện thoại 1.5.6 có cùng thay đổi.
+
 ## [1.45.2] – 2026-12-07
 
 ### Đề thi thử ISTQB bằng tiếng Việt
