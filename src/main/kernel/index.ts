@@ -52,6 +52,8 @@ export interface Kernel {
   log: KernelLog
   paths: KernelPaths
   now: () => Date
+  /** rng có seed chỉ khi chạy test chụp ảnh (LQ_E2E_SEED); thiếu thì service dùng Math.random */
+  rng?: () => number
   /** HTTP client tải module (test truyền bản giả để không chạm mạng). */
   fetch: typeof fetch
   /** Đẩy sự kiện tới renderer (no-op trong test trừ khi thay). */
@@ -76,6 +78,8 @@ export interface CreateKernelOptions {
   mockAi?: boolean
   log?: KernelLog
   now?: () => Date
+  /** rng có seed cho test chụp ảnh (xem e2eSeam.ts) */
+  rng?: () => number
   fetchImpl?: typeof fetch
   content?: ContentRegistry
   /** Máy chủ mặc định của tài khoản online lúc build (LQ_CLOUD_URL / LQ_CLOUD_ANON_KEY). */
@@ -183,6 +187,7 @@ export async function createKernel(opts: CreateKernelOptions): Promise<Kernel> {
     log,
     paths: opts.paths,
     now,
+    rng: opts.rng,
     fetch: opts.fetchImpl ?? ((...args: Parameters<typeof fetch>) => globalThis.fetch(...args)),
     push: () => undefined,
     notify: () => undefined,

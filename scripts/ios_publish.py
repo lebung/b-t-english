@@ -5,8 +5,13 @@ Lấy IPA mới nhất do CI build (release ios-latest của repo mã nguồn), 
 
 Cần: GH_TOKEN, và LQ_CLOUD_CONFIG (đường dẫn file JSON {url, anonKey}) hoặc LQ_CLOUD_URL + LQ_CLOUD_ANON_KEY.
 Chạy: python scripts/ios_publish.py [--copy D:\\altstore-setup\\BT-English-iOS-rieng.ipa]
+     [--notes "Ghi chú tiếng Việt" | --notes-file ghi-chu.txt] [--dry-run [--current altstore.json]]
+Ghi chú phát hành vào phần thân release "ios" và localizedDescription của bản mới trong altstore.json.
+--dry-run: không cần GH_TOKEN, không gọi mạng; in altstore.json dự kiến (so với --current nếu có).
 """
 
+import argparse
+import difflib
 import json
 import os
 import plistlib
@@ -35,8 +40,6 @@ def fail(msg: str) -> None:
 
 
 TOKEN = os.environ.get('GH_TOKEN', '').strip()
-if not TOKEN:
-    fail('Chưa có GH_TOKEN.')
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -90,12 +93,109 @@ def cloud_config() -> dict:
     return {'url': c['url'], 'anonKey': c['anonKey']}
 
 
+def read_notes(args) -> str:
+    # Ghi chú phát hành; rỗng nghĩa là giữ cách cũ
+    if args.notes_file:
+        p = Path(args.notes_file)
+        if not p.exists():
+            fail(f'Không thấy file ghi chú: {p}')
+        return p.read_text(encoding='utf-8-sig').strip()
+    return (args.notes or '').strip()
+
+
+def build_source(version: str, build: str, size: int, notes: str) -> dict:
+    entry = {
+        'version': version,
+        'buildVersion': build,
+        'date': date.today().isoformat(),
+        'downloadURL': f'{DL}/{IPA_NAME}',
+        'size': size,
+        'minOSVersion': '15.0',
+    }
+    if notes:
+        entry['localizedDescription'] = notes
+    return {
+        'name': 'B&T English',
+        'identifier': f'{BUNDLE_ID}.source',
+        'subtitle': 'Học tiếng Anh, ISTQB, Java SE 21',
+        'iconURL': f'{DL}/icon.png',
+        'apps': [
+            {
+                'name': 'B&T English',
+                'bundleIdentifier': BUNDLE_ID,
+                'developerName': 'B&T',
+                'subtitle': 'Học tiếng Anh, ISTQB, Java SE 21',
+                'localizedDescription': 'Ôn từ vựng, luyện ISTQB bằng tiếng Việt, gia sư AI. Đồng bộ với bản máy tính.',
+                'iconURL': f'{DL}/icon.png',
+                'tintColor': '7C5CFF',
+                'versions': [entry],
+                'appPermissions': {'entitlements': [], 'privacy': {}},
+            }
+        ],
+        'news': [],
+    }
+
+
+def release_meta(version: str, notes: str) -> dict:
+    body = f'Bản iOS {version} cho AltStore. Thêm nguồn: {DL}/altstore.json'
+    return {
+        'name': f'iOS {version}',
+        'body': f'{notes}\n\n{body}' if notes else body,
+        'prerelease': True,
+    }
+
+
+def dump(source: dict) -> str:
+    return json.dumps(source, ensure_ascii=False, indent=2)
+
+
+def dry_run(version: str, notes: str, current: str | None) -> None:
+    # Chỉ in, không tải IPA, không đăng; build và size là giá trị giữ chỗ
+    planned = dump(build_source(version, '<build từ IPA>', 0, notes))
+    meta = release_meta(version, notes)
+    print(f'> [dry-run] Release {RELEASES_REPO}@{TAG}: {meta["name"]}')
+    print('--- body ---')
+    print(meta['body'])
+    print('--- altstore.json ---')
+    if current:
+        if not Path(current).exists():
+            fail(f'Không thấy file altstore.json để so: {current}')
+        old = Path(current).read_text(encoding='utf-8-sig')
+        diff = difflib.unified_diff(
+            old.splitlines(), planned.splitlines(), fromfile=current, tofile='altstore.json (dự kiến)', lineterm=''
+        )
+        print('\n'.join(diff) or '(không khác)')
+    else:
+        print(planned)
+    print('\n(dry-run: không tải, không đăng gì)')
+
+
 def main() -> None:
+    ap = argparse.ArgumentParser(description='Phát hành bản iOS qua AltStore')
+    ap.add_argument('--copy', metavar='PATH', help='chép IPA đã gắn máy chủ sang đường dẫn này')
+    g = ap.add_mutually_exclusive_group()
+    g.add_argument('--notes', help='ghi chú phát hành (tiếng Việt)')
+    g.add_argument('--notes-file', metavar='PATH', help='file UTF-8 chứa ghi chú phát hành')
+    ap.add_argument('--dry-run', action='store_true', help='chỉ in release và altstore.json dự kiến')
+    ap.add_argument('--current', metavar='PATH', help='altstore.json hiện có để so khi --dry-run')
+    args = ap.parse_args()
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+    except (AttributeError, ValueError):
+        pass
+    notes = read_notes(args)
+
     store = (ROOT / 'web' / 'src' / 'store.ts').read_text(encoding='utf-8')
     m = re.search(r"APP_VERSION = '([\d.]+)'", store)
     if not m:
         fail('Không đọc được APP_VERSION trong web/src/store.ts')
     version = m.group(1)
+
+    if args.dry_run:
+        dry_run(version, notes, args.current)
+        return
+    if not TOKEN:
+        fail('Chưa có GH_TOKEN.')
 
     src = gh('GET', f'/repos/{SOURCE_REPO}/releases/tags/ios-latest')
     asset = next((a for a in (src or {}).get('assets', []) if a['name'].endswith('.ipa')), None)
@@ -120,44 +220,12 @@ def main() -> None:
         size = out.stat().st_size
         print(f'> Gắn sẵn máy chủ, bản {version} build {build} ({size} byte)')
 
-        source = {
-            'name': 'B&T English',
-            'identifier': f'{BUNDLE_ID}.source',
-            'subtitle': 'Học tiếng Anh, ISTQB, Java SE 21',
-            'iconURL': f'{DL}/icon.png',
-            'apps': [
-                {
-                    'name': 'B&T English',
-                    'bundleIdentifier': BUNDLE_ID,
-                    'developerName': 'B&T',
-                    'subtitle': 'Học tiếng Anh, ISTQB, Java SE 21',
-                    'localizedDescription': 'Ôn từ vựng, luyện ISTQB bằng tiếng Việt, gia sư AI. Đồng bộ với bản máy tính.',
-                    'iconURL': f'{DL}/icon.png',
-                    'tintColor': '7C5CFF',
-                    'versions': [
-                        {
-                            'version': version,
-                            'buildVersion': build,
-                            'date': date.today().isoformat(),
-                            'downloadURL': f'{DL}/{IPA_NAME}',
-                            'size': size,
-                            'minOSVersion': '15.0',
-                        }
-                    ],
-                    'appPermissions': {'entitlements': [], 'privacy': {}},
-                }
-            ],
-            'news': [],
-        }
-        (tmp / 'altstore.json').write_text(json.dumps(source, ensure_ascii=False, indent=2), encoding='utf-8')
+        source = build_source(version, build, size, notes)
+        (tmp / 'altstore.json').write_text(dump(source), encoding='utf-8')
         shutil.copy(ROOT / 'build' / 'icon.png', tmp / 'icon.png')
 
         rel = gh('GET', f'/repos/{RELEASES_REPO}/releases/tags/{TAG}')
-        meta = {
-            'name': f'iOS {version}',
-            'body': f'Bản iOS {version} cho AltStore. Thêm nguồn: {DL}/altstore.json',
-            'prerelease': True,
-        }
+        meta = release_meta(version, notes)
         if rel:
             rel = gh('PATCH', f'/repos/{RELEASES_REPO}/releases/{rel["id"]}', meta)
         else:
@@ -170,9 +238,9 @@ def main() -> None:
             gh('POST', f'{upload}?name={name}', (tmp / name).read_bytes(), {'content-type': ctype})
             print(f'  ↑ {name}')
 
-        if len(sys.argv) > 2 and sys.argv[1] == '--copy':
-            shutil.copy(out, sys.argv[2])
-            print(f'> Đã chép sang {sys.argv[2]}')
+        if args.copy:
+            shutil.copy(out, args.copy)
+            print(f'> Đã chép sang {args.copy}')
         print(f'\n✓ Đã phát hành iOS {version}. Nguồn AltStore: {DL}/altstore.json')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

@@ -1,0 +1,124 @@
+# Tiến độ nâng cấp UX/UI
+
+## Quyết định của người dùng
+- Ngày 09/12/2026 người dùng bấm "Bắt đầu GĐ0" ở câu hỏi "Bắt đầu Giai đoạn 0 với câu trả lời Q1–Q5 theo đề xuất?". Vì vậy cả năm câu theo đề xuất trong PLAN.md mục 0.
+- Q1 (thứ tự giai đoạn): theo đề xuất – ISTQB là GĐ2, ngay sau nền móng.
+- Q2 (thanh bên Tiếng Anh): theo đề xuất – 15 xuống 12 mục.
+- Q3 (khung trang đầu và thanh tab): theo đề xuất – bảng "hiện tại → đề xuất" ở PLAN mục 0.
+- Q4 (tên gọi): theo đề xuất – bảng 4.7.
+- Q5 (ngày thi CTFL): app máy tính chưa lưu ngày thi (khóa localStorage `lq.istqb.examDate` không có trong `%APPDATA%\Lingua Quest\Local Storage`, đọc ngày 09/12/2026). Chưa có khoảng chặn phát hành. Đọc lại trước mỗi lần phát hành có đổi màn thi hay điều hướng ISTQB. Bản điện thoại chưa đọc được (dữ liệu nằm trên iPhone).
+
+## Đang làm
+- Giai đoạn / phần: GĐ0 – lưới an toàn và thước đo
+- GĐ0 xong: đã duyệt độc lập, sửa P1, commit (xem nhật ký). Lát cắt tiếp theo: GĐ1.
+
+## File đang sửa chưa commit
+- `docs/ux-upgrade/**` – tài liệu kế hoạch, commit cùng GĐ0 (chặng 3 sửa PROGRESS.md và cột "Hiện tại" ở PLAN §1)
+- `package.json` (4 lệnh ui:shots, ui:shots:phone, ui:metrics, test:phone), `tsconfig.e2e.json`, `tsconfig.node.json` – GĐ0
+- 0.1: `src/main/e2eSeam.ts`, `src/main/index.ts`, `src/main/kernel/index.ts`, `src/modules/istqb/main/index.ts`, `src/modules/code/main/index.ts`, `tests/unit/e2e-seam.test.ts`, `tests/visual/*`, `playwright.visual.config.ts`, `scripts/ui-probe.cjs`, `scripts/ui-shots-desktop.cjs`
+- 0.3/0.4: `scripts/ui_sheet.py`, `scripts/ui_census.py`, `scripts/ui_contrast.py`, `scripts/ui_names_scan.py`, `scripts/ui_allowlist.json`, `scripts/ui-metrics.cjs`
+- 0.2/0.8/0.9: `scripts/web-test-server.cjs`, `scripts/phone-fake-cloud.cjs`, `scripts/phone-fixture.cjs`, `scripts/ui-shots-phone.cjs`, `playwright.phone.config.ts`, `tests/phone/*`
+- 0.5: `scripts/ui_metrics_baseline.json` (mới); sửa ở chặng 3: `tests/visual/desktop.spec.ts`, `tests/visual/shots.ts`, `scripts/ui-probe.cjs`, `scripts/ui-metrics.cjs`, `scripts/phone-fixture.cjs`
+- `tests/e2e/routes.spec.ts` – sửa test cũ (xem nhật ký 0.5)
+- 0.6/0.10: `docs/MODULE_GUIDE.md`, `scripts/ios_publish.py`
+- `docs/screenshots/*.png` do `npm run test:e2e` chụp lại; để nguyên, phiên chính quyết định có commit hay không
+- (file khác trong `git status`: `src/modules/istqb/main/migrations.ts`, `src/modules/istqb/renderer/components/TutorAnswer.tsx`, `tests/integration/istqb-bank.test.ts`, `IELTS_Tracker.xlsx`, `telegram/`, `tools/` là của phiên khác, không đụng)
+
+## Ảnh của giai đoạn
+- Mốc GĐ0 (đủ ảnh, phần cắt, `index.md`, `manifest.json`, tấm tổng hợp): `%LOCALAPPDATA%\bt-ui-baseline\gd0\desktop\` (780 ảnh, 970 file, 101 MB) và `%LOCALAPPDATA%\bt-ui-baseline\gd0\phone\` (788 ảnh, 1.075 file, 145 MB). Chụp ngày 09/12/2026, `UI_SHOTS_FULL=1`, HEAD `bfe9fcc` + thay đổi GĐ0 chưa commit; app máy tính 1.45.5, app điện thoại 1.5.7.
+- Bản trong repo: `test-results/ui-shots/baseline/<desktop|phone>` và bản chép ở `test-results/ui-shots/current/<desktop|phone>` (để `npm run ui:metrics` đọc).
+- Trình duyệt: máy tính Electron 44.10.2 (Chromium 152.0.7977.169); điện thoại Edge 158.0.4370.61 (channel msedge). `--compare` từ chối so hai bộ khác phiên bản: đổi Electron hay Edge thì chụp lại mốc gần nhất trước khi so.
+- Các lượt chụp kiểm độ ổn định (`det-a-*`, `det-b-*`) và ảnh thử (`dev-phone`, `dev-desktop`, `trial3`) đã xóa.
+- Ảnh rà soát gốc: `%LOCALAPPDATA%\bt-ui-baseline\audit-2026-12-08\`
+
+### Độ ổn định và thời gian (bộ chuẩn)
+- Máy tính: 533 ảnh, 119 tên màn (112 màn + trạng thái). Lần 1 (có build) 465 s, lần 2 (`--no-build`) 423 s. So hai lần: 0 màn đổi ở ngưỡng 0,1%. Ở ngưỡng 0: 23 ảnh lệch dưới 0,02% (khử răng cưa chữ; trang kết quả đề mẫu ghi "Thời gian làm 0:13/0:14" vì thời gian làm câu tính theo giờ thật khi harness làm bài).
+- Điện thoại: 484 ảnh, 138 tên. Lần 1 (có build) 468 s, lần 2 395 s. So hai lần: 1 ảnh đổi (`english__voa-lesson__light`, 0,13%: ô audio gốc lúc "0:00", lúc "0:00 / 0:00") → đã che `audio`; lượt mốc so với lần 2: 0 đổi.
+- Bộ mở rộng (mốc): máy tính 631 s (780 ảnh), điện thoại 680 s (788 ảnh).
+- Nguyên nhân lệch đã sửa ở chặng 3: Math.random của renderer máy tính chưa có seed (thứ tự câu Nghe đổi) → seed theo tên màn; vị trí cuộn còn giữ từ màn trước (Lịch sử ISTQB) → đưa `#main-scroll` về đầu khi mở route; thư mục dữ liệu tạm có tên ngẫu nhiên hiện ở trang Chẩn đoán → tên cố định `lq-vis-shots` trong thư mục tạm; video và audio gốc đang tải → che `video`, `audio`; thanh cuộn Monaco và ô "Mở ứng dụng" của Huấn luyện AI (đếm phút mở app thật) → che.
+
+### Đối chiếu tên màn với đợt rà soát
+- Máy tính: 81/81 tên của `desktop/` có trong mốc, trừ 5 tên đổi: `english__onboarding-0..4` → `onboarding__step-0-welcome`, `step-1-name`, `step-2-level`, `step-3-goals`, `step-4-interests` (mốc có thêm `step-5-schedule`, `step-6-ai`, `step-7-placement`). `desktop-extra/`: 10/10.
+- Điện thoại: 73/73 tên của `phone/`, 8/8 của `phone-extra/`. `istqb__home-with-data` chụp cả dưới tên `istqb__home-after-exams`.
+- Năm trạng thái ISTQB có tên cố định (`home-empty`, `home-running`, `home-after-exams`, `result-locked`, `result-ok`) có ở cả hai nền tảng. Trang chủ Tiếng Anh không bị chuyển chế độ (xem `english__dashboard__dark-1280x800.png`).
+- Ảnh mặc định của điện thoại không có dải lỗi đồng bộ hay dấu ⚠ (xem `english__today__dark-390x844.png`, `istqb__home__dark-390x844.png`); biến thể `__offline`, `__sync-error`, `__pending`, `__loading` có cho Hôm nay, Cài đặt và trang chủ ISTQB.
+- Màn bỏ qua có lý do: máy tính `shared__error-boundary` (chưa có route chỉ cho test làm trang ném lỗi khi render; không thêm ở GĐ0). Điện thoại: `shared__startup-error` (không có màn riêng, lỗi đồng bộ đã chụp `__sync-error`), `shared__error-boundary` (như trên), `shared__data-recovery` (chỉ có ở máy tính), `shared__update-banner` (chỉ hiện trong app iOS), `english__tutor-chat` (cần AI máy chủ).
+- `findings.json`: 309 đường dẫn ảnh đầy đủ và 23 đường dẫn viết tắt (`… và _p3.png`, `__light-390.png`) đều mở được ở gốc bằng chứng; thiếu 0.
+
+## Số đo
+Đo ngày 09/12/2026 trên mốc GĐ0 bằng `npm run ui:metrics` (số đếm chỉ cho giảm ghi ở `scripts/ui_metrics_baseline.json`, 30 số; `--check` đạt). "Kiểm tay" là kết quả xem ảnh mốc.
+
+| Chỉ tiêu | Mốc (GĐ0) | Hiện tại | Mục tiêu |
+| --- | --- | --- | --- |
+| Trang đầu có đúng một nút chính trong màn đầu | 1/6 (máy tính 0/3: Tiếng Anh 2, ISTQB 3, Lập trình 4 nút ở 1024×680; điện thoại 1/3: ISTQB 2, Lập trình 0) | như mốc | 6/6 ở 1024×680, 390×844, 320×568 |
+| Thư viện: thẻ đầu trong màn đầu | probe 16/16 mỗi nền tảng (đang lấy ô số liệu); kiểm tay: Từ vựng 1024 chưa đạt, Đọc điện thoại bài đầu danh sách y≈708/844 | như mốc | mọi thư viện ở 1024×680 và 390×844 |
+| Màn làm bài ở chế độ tập trung | máy tính 0 (khung 0,24/0,30/0,15); điện thoại chỉ ẩn thanh tab (khung 0,07–0,20) | như mốc | ISTQB, IELTS, OCP hai nền tảng; Java trên máy tính |
+| Thanh bên Tiếng Anh vừa 1024×680 | không (tràn ở 100/100 màn) | như mốc | có, không cuộn |
+| Chữ phụ đạt 4,5:1 | 44/195 cặp chưa đạt | như mốc | 0 |
+| Viền control đạt 3:1 | 12/12 chưa đạt (1,20–1,24) | như mốc | 0 |
+| Chữ nhỏ hơn 12px đang hiển thị | máy tính 2.790 phần tử / 216 của 232 ảnh; điện thoại 2.579 / 135 của 138 (+510 nhãn thanh tab được phép) | như mốc | 0, trừ nhãn thanh tab điện thoại |
+| Cỡ chữ tùy ý trong mã | máy tính 71; điện thoại 181 (thô 182); dưới 12px 53/87 | như mốc | 0 ngoài danh sách |
+| Cỡ Tailwind mặc định chưa có vai trò | máy tính 1.395; điện thoại 1.326 | như mốc | 0 |
+| Vùng bấm điện thoại < 44px | 675 control trên 94/138 ảnh (chưa có tổng số control) | như mốc | 0 với nút chính; < 5% tổng |
+| Thanh nút đáy tự dựng | máy tính 2; điện thoại 18 (kiểm tay: nút "Đánh dấu đã học xong" lơ lửng trên thanh tab) | như mốc | 0, chỉ `ActionBar` |
+| Kính mờ | máy tính 3; điện thoại 11 | như mốc | 0 |
+| Card mang class p-/py-/bg-/border- | máy tính 81; điện thoại 101 | như mốc | 0 từ cuối GĐ1 |
+| window.scrollTo điện thoại | 6 | như mốc | 0 từ cuối GĐ1 |
+| Tên bo góc cũ | máy tính 435; điện thoại 393 | như mốc | 0 |
+| Nút tự dựng | máy tính 134; điện thoại 188 | như mốc | không tăng; cuối GĐ6 có lý do |
+| Thẻ tự dựng | máy tính 148; điện thoại 109 | như mốc | không tăng; cuối GĐ6 có lý do |
+| Mã màu hex (ngoài danh sách) | máy tính 13 (thô 402); điện thoại 16 (thô 302); text-white 25/7; bg-white 8/3 | như mốc | 0 ngoài danh sách |
+| Màn lỗi tự dựng | máy tính 32; điện thoại 25 | như mốc | 0 |
+| Trạng thái rỗng có bước đi tiếp (kiểm tay) | mẫu 4/4 đạt (Lịch sử luyện nói, trang ISTQB trống, hai nền tảng); chưa kiểm hết | như mốc | 100% khi nền tảng làm được việc |
+| Trạng thái lỗi điện thoại | ErrorState 0 chỗ, 25 chỗ tự viết; kiểm tay: dải "Máy chủ đang lỗi. Thử lại sau." không có nút thử lại | như mốc | mọi màn tải dữ liệu dùng component chung |
+| Một khái niệm một tên | 162 chỗ ngoài danh sách (72 file) | như mốc | 0 |
+| Tràn ngang | máy tính 0/598 ảnh; điện thoại 0/552 | như mốc | 0, thêm route ISTQB, điện thoại 390 và 320 |
+| Truy cập | `routes.spec.ts` xanh, chưa có route ISTQB; điện thoại chưa quét | như mốc | 0 lỗi ở mọi route, hai nền tảng |
+
+### Kiểm tay (19 ảnh mốc đã mở)
+- Một nút chính: Tổng quan Tiếng Anh có "Bắt đầu" (xếp lớp) và "Ôn ngay"; trang ISTQB máy tính có "Làm tiếp", nút ngôn ngữ đang chọn và các nút thẻ; Lập trình máy tính có 4 nút màu nhấn trong màn đầu ("Bắt đầu: Nấu món Lasagna", "Làm bài xếp lớp", "Cài Java"…); Lập trình điện thoại không có nút chính (thẻ "Nên làm tiếp" là liên kết). Khớp số probe.
+- Thư viện: probe nhận ô số liệu là thẻ đầu nên báo đạt; nhìn ảnh thì Từ vựng 1024×680 chưa thấy danh sách từ, Đọc điện thoại thấy thẻ gợi ý ở y≈345 nhưng bài đầu của danh sách ở y≈708. Cần sửa probe nhận "thẻ bài" ở GĐ1 (xem Đề xuất).
+- Màn làm bài: máy tính giữ thanh bên và thanh trên (ISTQB 1024×680); điện thoại giữ header đầy đủ, chỉ thay thanh tab bằng hàng nút.
+- Trạng thái rỗng: Lịch sử luyện nói có nút/liên kết "Bắt đầu luyện nói" ở cả hai nền tảng; trang ISTQB trống có "Làm đề thi thử chuẩn đầu tiên" (điện thoại) và thẻ luyện tập (máy tính).
+- Lỗi điện thoại: dải cảnh báo vàng chỉ có lời, không có nút thử lại; header đổi thành "⚠ Lỗi đồng bộ".
+
+## Nhật ký
+| Ngày | Việc | Đã làm | Commit | Phát hiện (đã sửa / bỏ qua + lý do) | Ảnh |
+| --- | --- | --- | --- | --- | --- |
+| 09/12/2026 | 0.7 | Tạo PROGRESS.md, ghi Q1–Q5, đọc ngày thi | chờ | – | – |
+| 09/12/2026 | 0.1 | Harness chụp máy tính `npm run ui:shots` (`tests/visual/*`, `playwright.visual.config.ts`, móc `LQ_E2E_SEED`/`LQ_E2E_NOW` ở `src/main/e2eSeam.ts`); chặng 3 thêm seed Math.random renderer theo tên màn, cuộn về đầu, thư mục dữ liệu tên cố định | chờ | – | mốc gd0\desktop |
+| 09/12/2026 | 0.2 | Harness chụp điện thoại `npm run ui:shots:phone` (build riêng `.web-dist`, cổng trống, máy chủ giả, biến thể đồng bộ) | chờ | – | mốc gd0\phone |
+| 09/12/2026 | 0.3 | `scripts/ui_sheet.py` (cắt ảnh, index.md, tấm tổng hợp, `--compare` bỏ vùng che) | chờ | – | – |
+| 09/12/2026 | 0.4 | `ui_census.py`, `ui_contrast.py`, `ui_names_scan.py`, `ui_allowlist.json`, `ui-metrics.cjs`, `ui-probe.cjs`; chặng 3: probe điện thoại tính khung app theo `<main>`, đếm riêng nhãn thanh tab dưới 12px, che thêm `video`, `audio`, thanh cuộn Monaco, ô "Mở ứng dụng" | chờ | – | – |
+| 09/12/2026 | 0.5 | Hai lượt chụp ổn định mỗi nền tảng (0 màn đổi), mốc `UI_SHOTS_FULL=1` chép sang `%LOCALAPPDATA%\bt-ui-baseline\gd0\`, `ui_metrics_baseline.json`, cột "Hiện tại" PLAN §1. Sửa `tests/e2e/routes.spec.ts`: công tắc "Thêm 25% thời gian" trên trang chủ ISTQB chỉ hiện khi chọn thi tiếng Anh (ô chọn ngôn ngữ thi từ 800ba8c/eaaef69), test bấm "Tiếng Anh" rồi trả về "Tiếng Việt". Dữ liệu mẫu điện thoại thêm kế hoạch hôm nay (trước đó ảnh Hôm nay ghi "chưa có bài trong kế hoạch") | chờ | test e2e `routes.spec.ts:147` hỏng từ commit eaaef69 (công tắc 25% chuyển vào sau ô chọn ngôn ngữ), không phải lỗi app | mốc gd0 |
+| 09/12/2026 | 0.6 | `docs/MODULE_GUIDE.md` §4 theo luật PLAN mục 3, 4 | chờ | – | – |
+| 09/12/2026 | 0.8 | `npm run test:phone` (`playwright.phone.config.ts`, `tests/phone/*`): 4 test xanh | chờ | – | – |
+| 09/12/2026 | 0.9 | Dữ liệu "đang ôn" ISTQB, gói đề mẫu giả, dữ liệu Tiếng Anh và Code, 8 bước onboarding, trạng thái `__loading`/`__notfound`/`__focus`, sách EPUB, hộp thoại màn thi | chờ | màn bỏ qua; điểm 4 đề là 55/63/65/70% (máy tính) và 55/62,5/65/70% (điện thoại), không phải 55/62/66/70 như PLAN: 62% không đạt được với 40 câu, đề 3 ra đúng ngưỡng đạt 65%: xem "Đối chiếu tên màn" | mốc gd0 |
+| 09/12/2026 | 0.10 | `scripts/ios_publish.py --notes/--notes-file/--dry-run` ghi ghi chú vào release `ios` và `localizedDescription` | chờ | – | – |
+| 09/12/2026 | cổng | typecheck xanh; lint xanh; vitest 1156 đạt, 1 đỏ (`tests/integration/abuse-data.test.ts` giới hạn 300 ms: `search:query` 306 ms khi cả bộ chạy song song; chạy riêng file 34/34 xanh, 52 ms); e2e 66/66; test:phone 4/4; `ui:metrics --check` đạt | – | test hiệu năng phụ thuộc tải máy, không do GĐ0 | – |
+| 09/12/2026 | duyệt | Sửa sau duyệt độc lập: `ui-metrics --write-baseline` giữ min(cũ, mới) từng số (thêm `--reset-baseline` để ghi đè), `--check` báo lỗi khi số trong mốc bị thiếu; harness máy tính xóa `LQ_CLOUD_URL`/`LQ_CLOUD_ANON_KEY` trước khi mở app; chính tả xóa/khóa trong chú thích. Chạy lại: vitest 1157 đạt, typecheck xanh, `ui:metrics --check` đạt | chờ | – | – |
+
+## Duyệt độc lập
+- 09/12/2026 (GĐ0): 0 P0, 2 P1 (vitest chưa xanh; `--write-baseline` có thể nâng mốc) – đã sửa, vitest chạy lại xanh 1157. P2 đã sửa: chú thích điểm đề, biến cloud, chính tả, ghi lệch so với PLAN. P2 để lại: xem "Đề xuất ngoài phạm vi".
+
+## Phát hành đang dở
+- Không có (GĐ0 không phát hành).
+
+## Phát hành
+
+## Quyết định thiết kế
+- 09/12/2026 (0.5): số ở PLAN §1 đổi nhiều so với đợt rà soát vì cách đo mới. Chữ dưới 12px tăng từ 548 lên 2.790 (máy tính) vì quét cả `document.body` (thanh bên, thanh trên: "Ctrl K", tên nhóm thanh bên, phụ đề logo 11px lặp ở mọi trang), đo hai cỡ 1280 và 1024 và nhiều màn hơn (232 ảnh so với 73). Điện thoại 1.452 → 2.579 (không tính 510 nhãn thanh tab) vì có dữ liệu mẫu và đủ màn. Vùng bấm 302 → 675 vì trạng thái đã đồng bộ, có dữ liệu. Card mang class 48 → 81 (máy tính) vì `ui_census.py` đếm mọi class `p-`/`py-`/`bg-`/`border-`. Thẻ tự dựng 118 → 148 vì đếm theo tập class. Contrast 44/195 vì danh sách cặp đúng mục 4.1 (cả huy hiệu, nền nhấn nhạt, theme trình đọc).
+- 09/12/2026 (0.2): đồng hồ điện thoại không dùng `page.clock` như PLAN ghi mà thay `Date` bằng lớp đóng băng 07/12/2026 09:00 giờ VN trong máy chủ giả (`scripts/phone-fake-cloud.cjs`), cùng lý do như máy tính: `page.clock` làm đứng hiệu ứng hộp thoại.
+- 09/12/2026 (0.5): ngưỡng `--compare` 0,1% điểm ảnh. Lệch dưới ngưỡng còn lại là khử răng cưa chữ và thời gian làm câu của đề mẫu (đo theo giờ thật); không che thêm.
+
+## Đề xuất ngoài phạm vi
+- `layoutProbe.firstCard` nhận ô số liệu (`StatTile`) là thẻ đầu, nên dòng "Thư viện" luôn đạt. Ở GĐ1 (khi Card có `data-*`) cho probe nhận thẻ bài của danh sách.
+- Harness chưa đếm tổng số control trên điện thoại nên chưa tính được tỉ lệ vùng bấm nhỏ (mục tiêu < 5%). Thêm `smallTargets.total` vào probe.
+- Ghi chú dưới bảng PLAN §1 ("Số hiện tại của điện thoại đo trên trạng thái lỗi đồng bộ…") đã cũ sau 0.5; chỉ sửa cột "Hiện tại" theo phạm vi chặng 3.
+
+- Thời gian làm câu của đề mẫu ("0:13/0:14") còn theo giờ thật: đóng băng `now` của main khi `takeIstqb` hoặc che ô đó.
+- Chạy một phần (`UI_SHOTS_ONLY`) xóa sạch thư mục ra: cho `ui:metrics` cảnh báo/`--check` từ chối khi `manifest.env.UI_SHOTS_ONLY` có giá trị.
+- Test ISTQB điện thoại nạp sẵn lượt 5 câu vào localStorage: ở GĐ2 thêm bước bắt đầu luyện từ `/istqb/practice`.
+- `tests/visual/ipc.ts` đọc `ipcMain._invokeHandlers` (trường nội bộ Electron): báo lỗi rõ khi hỏng, kiểm lại khi nâng Electron.
+
+## Câu hỏi chờ người dùng

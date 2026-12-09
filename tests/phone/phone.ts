@@ -1,0 +1,92 @@
+// Fixture cho test điện thoại: máy chủ giả + dữ liệu mẫu (scripts/phone-*.cjs), giờ cố định, ghi lỗi trang
+import { createRequire } from 'node:module'
+import path from 'node:path'
+import { test as base, expect, type BrowserContext, type Page } from '@playwright/test'
+
+interface PushRow {
+  tbl: string
+  row_key: string
+  data: Record<string, unknown>
+  client_updated_at: string
+}
+interface Fixture {
+  userId: string
+  running: unknown
+  practice5: { items: { select: number }[] } | null
+  datasets: Record<'fresh' | 'empty' | 'main' | 'sample' | 'sampleDone', PushRow[]>
+}
+interface Cloud {
+  userId: string
+  state: string
+  rows: Map<string, PushRow>
+  pushes: number
+  release(): void
+}
+interface FakeCloudLib {
+  FakeCloud: new (o: { userId: string; rows: PushRow[]; look?: unknown }) => Cloud
+  attachFakeCloud(ctx: BrowserContext, o: { cloud: Cloud; local?: Record<string, string> }): Promise<void>
+  stabilize(ctx: BrowserContext, o: { now: number }): Promise<void>
+}
+
+const ROOT = path.resolve(__dirname, '../..')
+const load = createRequire(__filename)
+const cloudLib = load(path.join(ROOT, 'scripts/phone-fake-cloud.cjs')) as FakeCloudLib
+const fixtureLib = load(path.join(ROOT, 'scripts/phone-fixture.cjs')) as {
+  buildFixture(o: { now: number }): Promise<Fixture>
+}
+
+// Giờ giả lập trùng bộ chụp ảnh (09:00 giờ Việt Nam)
+export const NOW = Date.parse('2026-12-07T02:00:00.000Z')
+
+let fixturePromise: Promise<Fixture> | null = null
+export const fixture = () => (fixturePromise ??= fixtureLib.buildFixture({ now: NOW }))
+
+export interface Phone {
+  page: Page
+  cloud: Cloud
+  fx: Fixture
+  errors: string[]
+  /** Mở app ở route (hash), chờ đồng bộ đầu xong. */
+  open(route: string, o?: { local?: Record<string, string>; dataset?: keyof Fixture['datasets'] }): Promise<void>
+  go(route: string): Promise<void>
+}
+
+export const test = base.extend<{ phone: Phone }>({
+  phone: async ({ context, page }, use) => {
+    const fx = await fixture()
+    const url = process.env.LQ_PHONE_URL
+    if (!url) throw new Error('Thiếu LQ_PHONE_URL (chạy bằng npm run test:phone)')
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(String(e)))
+    const held: { cloud: Cloud | null } = { cloud: null }
+    const phone: Phone = {
+      page,
+      fx,
+      errors,
+      get cloud() {
+        if (!held.cloud) throw new Error('chưa open()')
+        return held.cloud
+      },
+      async open(route, o = {}) {
+        const cloud = new cloudLib.FakeCloud({
+          userId: fx.userId,
+          rows: fx.datasets[o.dataset ?? 'main'],
+          look: { ui: { lang: 'vi', theme: 'dark' }, fontScale: 1 },
+        })
+        await cloudLib.attachFakeCloud(context, { cloud, local: o.local })
+        held.cloud = cloud
+        await cloudLib.stabilize(context, { now: NOW })
+        await page.goto(`${url}#${route}`)
+        await expect(page.getByTestId('mode-switch')).toBeVisible()
+        await expect(page.getByText('Đã đồng bộ')).toBeVisible()
+      },
+      async go(route) {
+        await page.evaluate((r) => (window.location.hash = `#${r}`), route)
+      },
+    }
+    await use(phone)
+    held.cloud?.release()
+  },
+})
+
+export { expect }

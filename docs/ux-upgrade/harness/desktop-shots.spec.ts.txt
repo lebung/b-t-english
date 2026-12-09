@@ -1,0 +1,373 @@
+// TẠM: chụp toàn bộ màn hình app (3 chế độ, sáng/tối, 2 cỡ cửa sổ) để rà soát UX/UI. Xoá sau khi dùng.
+import fs from 'node:fs'
+import path from 'node:path'
+import { test, type Page } from '@playwright/test'
+import { dismissRewards, launchApp, type LaunchedApp } from './fixtures'
+
+const OUT = path.join(process.env.LQ_AUDIT_OUT as string, 'desktop')
+type Mode = 'english' | 'code' | 'istqb' | 'shared'
+interface R {
+  route: string
+  name: string
+  mode: Mode
+}
+interface Entry extends R {
+  file: string | null
+  theme: string
+  size: string
+  note?: string
+  stats?: unknown
+}
+const manifest: Entry[] = []
+const seeds: Record<string, unknown> = {}
+let lq: LaunchedApp
+
+test.describe.configure({ mode: 'serial' })
+
+// Gọi IPC thô (window.lq.invoke trả {ok,data})
+const inv = (page: Page, channel: string, payload?: unknown) =>
+  page.evaluate(
+    async ([c, p]) => {
+      const r = await (window as any).lq.invoke(c, p)
+      if (!r?.ok) throw new Error(`${c}: ${JSON.stringify(r?.error)}`)
+      return r.data
+    },
+    [channel, payload] as const,
+  ) as Promise<any>
+
+// Chờ màn hình đứng yên (tối đa ~2 giây)
+async function settle(page: Page) {
+  let prev = await page.screenshot()
+  for (let i = 0; i < 8; i++) {
+    await page.waitForTimeout(250)
+    const next = await page.screenshot()
+    if (next.equals(prev)) return
+    prev = next
+  }
+}
+
+async function go(page: Page, route: string) {
+  await page.evaluate((r) => (window.location.hash = `#${r}`), route)
+  await page.waitForTimeout(650)
+  await dismissRewards(page)
+}
+
+// Số đo trang: tràn ngang, chiều cao cuộn, cỡ chữ đang dùng, tiêu đề, nút nhỏ
+const pageStats = (page: Page) =>
+  page.evaluate(() => {
+    const main = document.getElementById('main-scroll')
+    const root = main ?? document.body
+    const sizes: Record<string, number> = {}
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    let n: Node | null
+    while ((n = walker.nextNode())) {
+      if (!n.textContent?.trim()) continue
+      const el = n.parentElement
+      if (!el || el.offsetParent === null) continue
+      const cs = getComputedStyle(el)
+      const k = `${cs.fontSize}/${cs.fontWeight}`
+      sizes[k] = (sizes[k] ?? 0) + 1
+    }
+    const vis = (e: Element) => (e as HTMLElement).offsetParent !== null
+    const heads = [...root.querySelectorAll('h1,h2,h3')]
+      .filter(vis)
+      .map((h) => `${h.tagName}:${(h.textContent ?? '').trim().slice(0, 60)}`)
+      .slice(0, 30)
+    const controls = [
+      ...root.querySelectorAll('button,a[href],input,select,textarea,[role=switch],[role=tab]'),
+    ].filter(vis)
+    const small = controls
+      .map((b) => ({ b, r: b.getBoundingClientRect() }))
+      .filter(({ r }) => r.height < 28 || r.width < 28)
+      .map(
+        ({ b, r }) =>
+          `${Math.round(r.width)}x${Math.round(r.height)} ${(b.getAttribute('aria-label') ?? b.textContent ?? '').trim().slice(0, 30)}`,
+      )
+      .slice(0, 15)
+    return {
+      hash: location.hash,
+      overflowX: main ? main.scrollWidth - main.clientWidth : 0,
+      scrollH: main?.scrollHeight ?? 0,
+      clientH: main?.clientHeight ?? 0,
+      fontSizes: sizes,
+      headings: heads,
+      controls: controls.length,
+      smallControls: small,
+    }
+  })
+
+async function snap(page: Page, r: R, theme: string, size: string, withStats = false) {
+  const file = `${r.mode}__${r.name}__${theme}-${size}.png`
+  try {
+    await settle(page)
+    const stats = withStats ? await pageStats(page) : undefined
+    await page.screenshot({ path: path.join(OUT, file) })
+    manifest.push({ ...r, file, theme, size, stats })
+  } catch (err) {
+    manifest.push({ ...r, file: null, theme, size, note: String(err).slice(0, 300) })
+  }
+}
+
+const save = () =>
+  fs.writeFileSync(
+    path.join(OUT, 'manifest.json'),
+    JSON.stringify({ seeds, consoleErrors: lq?.consoleErrors ?? [], shots: manifest }, null, 1),
+  )
+
+const ROUTES: R[] = [
+  // Tiếng Anh
+  { route: '/', name: 'dashboard', mode: 'english' },
+  { route: '/journey', name: 'journey', mode: 'english' },
+  { route: '/journey/course', name: 'course', mode: 'english' },
+  { route: '/journey/course/a1-greetings', name: 'course-lesson', mode: 'english' },
+  { route: '/assessment', name: 'assessment', mode: 'english' },
+  { route: '/listening', name: 'listening', mode: 'english' },
+  { route: '/listening/ls-a1-directions', name: 'listening-player', mode: 'english' },
+  { route: '/speaking', name: 'speaking', mode: 'english' },
+  { route: '/speaking/practice/sp-shadow-greetings', name: 'speaking-practice', mode: 'english' },
+  { route: '/speaking/pronunciation', name: 'speaking-pron-path', mode: 'english' },
+  { route: '/speaking/pronunciation/m1-theory', name: 'speaking-pron-lesson', mode: 'english' },
+  { route: '/speaking/history', name: 'speaking-history', mode: 'english' },
+  { route: '/reading', name: 'reading', mode: 'english' },
+  { route: '/reading/rd-a1-new-neighbour', name: 'reading-reader', mode: 'english' },
+  { route: '/writing', name: 'writing', mode: 'english' },
+  { route: '/writing/history', name: 'writing-history', mode: 'english' },
+  { route: '/grammar', name: 'grammar', mode: 'english' },
+  { route: '/grammar/gr-to-be', name: 'grammar-topic', mode: 'english' },
+  { route: '/vocabulary', name: 'vocabulary', mode: 'english' },
+  { route: '/vocabulary/levels', name: 'vocabulary-levels', mode: 'english' },
+  { route: '/vocabulary/practice', name: 'vocabulary-practice', mode: 'english' },
+  { route: '/vocabulary/dictionary', name: 'vocabulary-dictionary', mode: 'english' },
+  { route: '/vocabulary/review', name: 'vocabulary-review', mode: 'english' },
+  { route: '/cinema', name: 'cinema', mode: 'english' },
+  { route: '/cinema/the-lost-key', name: 'cinema-player', mode: 'english' },
+  { route: '/voa', name: 'voa', mode: 'english' },
+  { route: '/voa/voa-l1-01', name: 'voa-lesson', mode: 'english' },
+  { route: '/tutor', name: 'tutor', mode: 'english' },
+  { route: '/ielts', name: 'ielts', mode: 'english' },
+  { route: '/ielts/mock/1', name: 'ielts-mock', mode: 'english' },
+  { route: '/ielts/test/listening/lt_test_1', name: 'ielts-listening', mode: 'english' },
+  { route: '/ielts/test/reading/rt_academic_1', name: 'ielts-reading', mode: 'english' },
+  { route: '/ielts/test/writing/wp_core_ac1_bar_transport_modes', name: 'ielts-writing', mode: 'english' },
+  { route: '/ielts/test/speaking/set_festival_celebration_801', name: 'ielts-speaking', mode: 'english' },
+  { route: '/game', name: 'game', mode: 'english' },
+  { route: '/stats', name: 'stats', mode: 'english' },
+  { route: '/coach', name: 'coach', mode: 'english' },
+  { route: '/coach/reports', name: 'coach-reports', mode: 'english' },
+  { route: '/coach/schedule', name: 'coach-schedule', mode: 'english' },
+  { route: '/coach/ask', name: 'coach-ask', mode: 'english' },
+  // Dùng chung
+  { route: '/library', name: 'library', mode: 'shared' },
+  { route: '/settings/general', name: 'settings-general', mode: 'shared' },
+  { route: '/settings/ai', name: 'settings-ai', mode: 'shared' },
+  { route: '/settings/data', name: 'settings-data', mode: 'shared' },
+  { route: '/settings/account', name: 'settings-account', mode: 'shared' },
+  { route: '/settings/telegram', name: 'settings-telegram', mode: 'shared' },
+  { route: '/settings/about', name: 'settings-about', mode: 'shared' },
+  { route: '/khong-co-trang-nay', name: 'not-found', mode: 'shared' },
+  // Lập trình
+  { route: '/code', name: 'home', mode: 'code' },
+  { route: '/code/placement', name: 'placement', mode: 'code' },
+  { route: '/code/lasagna', name: 'exercise', mode: 'code' },
+  { route: '/code/cert', name: 'cert', mode: 'code' },
+  { route: '/code/cert/learn/values', name: 'cert-lesson', mode: 'code' },
+  { route: '/code/cert/practice/values', name: 'cert-practice', mode: 'code' },
+  { route: '/code/cert/mock', name: 'cert-mock', mode: 'code' },
+  // ISTQB
+  { route: '/istqb', name: 'home', mode: 'istqb' },
+  { route: '/istqb/dashboard', name: 'dashboard', mode: 'istqb' },
+  { route: '/istqb/history', name: 'history', mode: 'istqb' },
+  { route: '/istqb/reports', name: 'reports', mode: 'istqb' },
+  { route: '/istqb/bank', name: 'bank', mode: 'istqb' },
+  { route: '/istqb/learn', name: 'learn', mode: 'istqb' },
+  { route: '/istqb/learn/FL-1.1.1', name: 'lesson', mode: 'istqb' },
+  { route: '/istqb/glossary', name: 'glossary', mode: 'istqb' },
+  { route: '/istqb/tutor', name: 'tutor', mode: 'istqb' },
+]
+
+test('audit screenshots', async () => {
+  test.setTimeout(50 * 60_000)
+  fs.mkdirSync(OUT, { recursive: true })
+  lq = await launchApp()
+  const { page } = lq
+  try {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await inv(page, 'settings:update', { theme: 'dark', uiLanguage: 'vi' })
+    await page.reload()
+    await page.waitForTimeout(800)
+
+    // 1) Onboarding: từng bước, trước khi hoàn tất
+    try {
+      const ob: R = { route: '/onboarding', name: 'onboarding-0', mode: 'english' }
+      await snap(page, ob, 'dark', '1280', true)
+      const start = page.getByTestId('onboarding-start')
+      if (await start.isVisible().catch(() => false)) await start.click()
+      for (let i = 1; i <= 9; i++) {
+        await page.waitForTimeout(500)
+        const name = page.getByTestId('onboarding-name')
+        if (await name.isVisible().catch(() => false)) await name.fill('Minh')
+        await snap(page, { ...ob, name: `onboarding-${i}` }, 'dark', '1280', true)
+        const next = page.getByTestId('onboarding-next')
+        if (!(await next.isVisible().catch(() => false)) || !(await next.isEnabled().catch(() => false))) break
+        await next.click()
+      }
+    } catch (err) {
+      seeds.onboardingError = String(err).slice(0, 300)
+    }
+
+    await inv(page, 'learner:updateProfile', {
+      displayName: 'Minh',
+      interests: ['travel'],
+      purposes: ['ielts'],
+      onboardingCompleted: true,
+    })
+    await inv(page, 'journey:placementSkip')
+    await page.reload()
+    await page.waitForSelector('#main-scroll')
+
+    // 2) Dữ liệu mẫu để trang không trống: từ vựng, gia sư, bài viết, bài thi ISTQB
+    const seed = async (key: string, fn: () => Promise<unknown>) => {
+      try {
+        seeds[key] = await fn()
+      } catch (err) {
+        seeds[`${key}Error`] = String(err).slice(0, 300)
+      }
+    }
+    await seed('vocab', () => inv(page, 'vocab:addLevelWords', { cefr: 'A1', count: 12 }).then((r) => r.added))
+    await seed('tutor', async () => {
+      const c = await inv(page, 'tutor:create', { mode: 'friendly' })
+      await inv(page, 'tutor:send', {
+        conversationId: c.id,
+        text: 'Can you help me practise ordering food at a restaurant? I always forget what to say.',
+      })
+      return c.id
+    })
+    await seed('writing', async () => {
+      const r = await inv(page, 'writing:submit', {
+        promptId: 'wp-sentence-about-me',
+        taskType: 'sentence',
+        promptText: 'Five Sentences About Me',
+        text: 'My name is Minh. I am live in Da Nang with my family. I like travel and learn English every day. My job is tester in a software company. I want to speaking English good for my work.',
+        minutes: 6,
+        analyze: true,
+      })
+      return r.view?.submission?.id ?? null
+    })
+    await seed('istqbResult', async () => {
+      const exam = await inv(page, 'istqb:start', { mode: 'adaptive', size: 10, nonNative: false })
+      for (let i = 0; i < exam.questions.length; i++) {
+        const q = exam.questions[i]
+        await inv(page, 'istqb:answer', {
+          attemptId: exam.attemptId,
+          index: i,
+          given: [q.options[i % q.options.length].key],
+          marked: i === 2,
+          timeSec: 25,
+          elapsedSec: 25 * (i + 1),
+        })
+      }
+      await inv(page, 'istqb:submit', { attemptId: exam.attemptId, elapsedSec: 260 })
+      return exam.attemptId
+    })
+    await seed('istqbExam', async () => {
+      const exam = await inv(page, 'istqb:start', { mode: 'standard', nonNative: false })
+      for (let i = 0; i < 3; i++) {
+        const q = exam.questions[i]
+        await inv(page, 'istqb:answer', {
+          attemptId: exam.attemptId,
+          index: i,
+          given: [q.options[0].key],
+          marked: i === 1,
+          timeSec: 30,
+          elapsedSec: 30 * (i + 1),
+        })
+      }
+      return exam.attemptId
+    })
+    const extra: R[] = []
+    if (seeds.tutor) extra.push({ route: `/tutor/${seeds.tutor}`, name: 'tutor-chat', mode: 'english' })
+    if (seeds.writing) extra.push({ route: `/writing/result/${seeds.writing}`, name: 'writing-result', mode: 'english' })
+    if (seeds.istqbExam) extra.push({ route: `/istqb/exam/${seeds.istqbExam}`, name: 'exam', mode: 'istqb' })
+    if (seeds.istqbResult) extra.push({ route: `/istqb/result/${seeds.istqbResult}`, name: 'result', mode: 'istqb' })
+    const all = [...ROUTES, ...extra]
+    save()
+
+    // 3) Lượt A: tối, 1280×800 (phần nhìn thấy đầu tiên) + ảnh cao toàn trang nếu trang cuộn
+    for (const r of all) {
+      await go(page, r.route)
+      await snap(page, r, 'dark', '1280', true)
+      const h = await page.evaluate(() => {
+        const m = document.getElementById('main-scroll')
+        return m && m.scrollHeight > m.clientHeight + 60 ? m.scrollHeight : 0
+      })
+      if (h) {
+        await page.setViewportSize({ width: 1280, height: Math.min(h + 140, 3400) })
+        await page.waitForTimeout(350)
+        await snap(page, r, 'dark', '1280-tall')
+        await page.setViewportSize({ width: 1280, height: 800 })
+        await page.waitForTimeout(200)
+      }
+      save()
+    }
+
+    // 4) Lớp phủ và trạng thái đặc biệt (tối, 1280×800)
+    const ov = (name: string): R => ({ route: 'overlay', name, mode: 'shared' })
+    try {
+      await go(page, '/')
+      await page.keyboard.press('Control+K')
+      await page.waitForTimeout(400)
+      await snap(page, ov('command-palette'), 'dark', '1280')
+      await page.keyboard.type('travel')
+      await page.waitForTimeout(600)
+      await snap(page, ov('command-palette-query'), 'dark', '1280')
+      await page.keyboard.press('Escape')
+      await page.keyboard.press('F1')
+      await page.waitForTimeout(400)
+      await snap(page, ov('shortcuts'), 'dark', '1280')
+      await page.keyboard.press('Escape')
+      await page.getByTestId('mode-switcher').click()
+      await page.waitForTimeout(300)
+      await snap(page, ov('mode-switcher'), 'dark', '1280')
+      await page.keyboard.press('Escape')
+      await go(page, '/vocabulary/review')
+      await page.keyboard.press('Space')
+      await page.waitForTimeout(500)
+      await snap(page, ov('vocab-review-flipped'), 'dark', '1280')
+      // Sidebar thu thành thanh biểu tượng dưới 900 CSS px
+      await page.setViewportSize({ width: 880, height: 680 })
+      for (const route of ['/', '/istqb', '/code']) {
+        await go(page, route)
+        await snap(page, ov(`narrow-880${route === '/' ? '-english' : route.replace('/', '-')}`), 'dark', '880')
+      }
+      await page.setViewportSize({ width: 1280, height: 800 })
+    } catch (err) {
+      seeds.overlayError = String(err).slice(0, 300)
+      await page.keyboard.press('Escape').catch(() => undefined)
+      await page.setViewportSize({ width: 1280, height: 800 })
+    }
+    save()
+
+    // 5) Lượt B: sáng, 1280×800
+    await inv(page, 'settings:update', { theme: 'light' })
+    await page.reload()
+    await page.waitForSelector('#main-scroll')
+    for (const r of all) {
+      await go(page, r.route)
+      await snap(page, r, 'light', '1280')
+    }
+    save()
+
+    // 6) Lượt C: tối, cửa sổ nhỏ nhất 1024×680
+    await inv(page, 'settings:update', { theme: 'dark' })
+    await page.reload()
+    await page.waitForSelector('#main-scroll')
+    await page.setViewportSize({ width: 1024, height: 680 })
+    for (const r of all) {
+      await go(page, r.route)
+      await snap(page, r, 'dark', '1024', true)
+    }
+  } finally {
+    save()
+    await lq.close().catch(() => undefined)
+  }
+})

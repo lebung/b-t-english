@@ -11,14 +11,14 @@ export const istqbMain: ModuleMain = {
   migrations: ISTQB_MIGRATIONS,
   // Đăng ký IPC handler của mode ISTQB lên router
   register(router, kernel) {
-    const svc = new IstqbService(kernel)
+    const svc = new IstqbService(kernel, kernel.rng)
     // Gói đề mẫu người học đặt vào thư mục dữ liệu
     try {
       svc.importPacks()
     } catch (e) {
       kernel.log.warn(`istqb: import packs failed: ${String(e)}`)
     }
-    const gloss = new GlossaryService(kernel)
+    const gloss = new GlossaryService(kernel, kernel.rng)
     const tutor = new TutorService(
       kernel,
       (attemptId, index) => svc.reviewedQuestion(attemptId, index),

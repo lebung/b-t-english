@@ -26,7 +26,11 @@
     "web:preview": "vite preview --config web/vite.config.ts",
     "dist": "electron-vite build && electron-builder --win --x64 --publish never",
     "dist:dir": "electron-vite build && electron-builder --win --x64 --dir --publish never",
-    "release": "node scripts/release.cjs"
+    "release": "node scripts/release.cjs",
+    "ui:shots": "node scripts/ui-shots-desktop.cjs",
+    "ui:shots:phone": "node scripts/ui-shots-phone.cjs",
+    "ui:metrics": "node scripts/ui-metrics.cjs",
+    "test:phone": "playwright test -c playwright.phone.config.ts"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",

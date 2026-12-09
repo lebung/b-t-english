@@ -144,6 +144,8 @@ test('at 1024×680 skill cards, stat tiles and switches keep their labels, badge
   for (const mode of ['english', 'istqb'] as const) {
     await switchMode(page, mode)
     if (mode === 'english') await page.evaluate(() => (window.location.hash = '#/settings/general'))
+    // Trang chủ ISTQB: công tắc "Thêm 25% thời gian" chỉ hiện khi chọn thi tiếng Anh (ô chọn ngôn ngữ thi)
+    if (mode === 'istqb') await page.getByTestId('istqb-exam-lang').getByRole('radio', { name: 'Tiếng Anh' }).click()
     await expect(page.getByRole('switch').first()).toBeVisible()
     const narrow = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('[role="switch"]')]
@@ -151,6 +153,8 @@ test('at 1024×680 skill cards, stat tiles and switches keep their labels, badge
         .map((s) => `${s.getAttribute('aria-label') ?? ''} ${s.clientWidth}px`),
     )
     expect(narrow, `${mode}: switches shrunk below their 44px track`).toEqual([])
+    // Trả ngôn ngữ thi về mặc định (lựa chọn được lưu lại)
+    if (mode === 'istqb') await page.getByTestId('istqb-exam-lang').getByRole('radio', { name: 'Tiếng Việt' }).click()
   }
   await englishMode(page)
   await page.evaluate(() => window.lq.invoke('settings:update', { uiLanguage: 'vi' }))

@@ -1,0 +1,161 @@
+// Lượt bổ sung bản điện thoại: làm và nộp một bài ISTQB để chụp kết quả, lịch sử, phân tích khi có dữ liệu; các bảng trượt (sheet).
+// Dùng: node phone_capture2.cjs <thư mục ra>
+const fs = require('fs')
+const path = require('path')
+const { chromium } = require('D:/LinguaQuest/node_modules/playwright')
+
+const BASE = 'http://localhost:5180/'
+const OUT = process.argv[2]
+const W = 390
+const H = 844
+const CFG = JSON.stringify({ url: 'https://preview.invalid', anonKey: 'preview-only' })
+const SESS = JSON.stringify({
+  accessToken: 'preview',
+  refreshToken: 'preview',
+  expiresAt: 4102444800000,
+  user: { id: '00000000-0000-4000-8000-000000000002', email: 'preview@example.test' },
+})
+const manifest = []
+const notes = {}
+const save = () => fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify({ notes, shots: manifest }, null, 1))
+
+async function settle(page) {
+  let prev = await page.screenshot()
+  for (let i = 0; i < 8; i++) {
+    await page.waitForTimeout(250)
+    const next = await page.screenshot()
+    if (next.equals(prev)) return
+    prev = next
+  }
+}
+const go = async (page, route) => {
+  await page.evaluate((r) => (window.location.hash = `#${r}`), route)
+  await page.waitForTimeout(800)
+}
+async function snap(page, mode, name, route, theme, size) {
+  const file = `${mode}__${name}__${theme}-${size}.png`
+  try {
+    await settle(page)
+    const stats = await page.evaluate(() => {
+      const main = document.querySelector('main')
+      return { hash: location.hash, scrollH: main ? main.scrollHeight : 0, clientH: main ? main.clientHeight : 0 }
+    })
+    await page.screenshot({ path: path.join(OUT, file) })
+    manifest.push({ mode, name, route, theme, size, file, stats })
+  } catch (err) {
+    manifest.push({ mode, name, route, theme, size, file: null, note: String(err).slice(0, 300) })
+  }
+}
+async function snapBoth(page, mode, name, route, theme) {
+  await snap(page, mode, name, route, theme, '390')
+  if (theme !== 'dark') return
+  const h = await page.evaluate(() => {
+    const m = document.querySelector('main')
+    return m && m.scrollHeight > m.clientHeight + 60 ? m.scrollHeight : 0
+  })
+  if (h) {
+    await page.setViewportSize({ width: W, height: Math.min(h + 220, 7000) })
+    await page.waitForTimeout(350)
+    await snap(page, mode, name, route, theme, '390-tall')
+    await page.setViewportSize({ width: W, height: H })
+    await page.waitForTimeout(150)
+  }
+}
+
+;(async () => {
+  fs.mkdirSync(OUT, { recursive: true })
+  const browser = await chromium.launch({ channel: 'msedge' })
+  try {
+    const ctx = await browser.newContext({
+      viewport: { width: W, height: H },
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true,
+      locale: 'vi-VN',
+      colorScheme: 'dark',
+      serviceWorkers: 'block',
+    })
+    await ctx.route('**/*', (route) => {
+      const u = new URL(route.request().url())
+      if (u.hostname === 'localhost' || u.hostname === '127.0.0.1') return route.continue()
+      return route.abort()
+    })
+    await ctx.addInitScript(
+      ([cfg, sess]) => {
+        localStorage.setItem('lq.cloud.config', cfg)
+        localStorage.setItem('lq.cloud.session', sess)
+        if (!localStorage.getItem('lq.prefs'))
+          localStorage.setItem('lq.prefs', JSON.stringify({ lang: 'vi', theme: 'dark', mode: 'istqb' }))
+      },
+      [CFG, SESS],
+    )
+    const page = await ctx.newPage()
+    await page.goto(BASE)
+    await page.waitForTimeout(2000)
+
+    try {
+      await go(page, '/istqb/practice')
+      await page.getByTestId('istqb-start-adaptive').click()
+      await page.waitForTimeout(1500)
+      // Trả lời 4 câu đầu: chọn phương án đầu tiên, kiểm tra, sang câu sau
+      for (let i = 0; i < 4; i++) {
+        const options = page.locator('main button').filter({ hasText: /^[A-E]\s*\S/ })
+        const n = await options.count()
+        notes[`q${i + 1}Options`] = n
+        if (n) await options.nth(i % Math.max(1, n)).click()
+        await page.waitForTimeout(300)
+        const check = page.getByRole('button', { name: 'Kiểm tra' })
+        if (await check.isEnabled().catch(() => false)) {
+          await check.click()
+          await page.waitForTimeout(700)
+          if (i === 0) await snapBoth(page, 'istqb', 'exam-instant-feedback', '/istqb/exam', 'dark')
+        }
+        await page.getByRole('button', { name: 'Câu sau' }).click()
+        await page.waitForTimeout(400)
+      }
+      await page.getByRole('button', { name: 'Danh sách câu' }).click()
+      await page.waitForTimeout(500)
+      await snap(page, 'istqb', 'exam-grid-sheet', '/istqb/exam', 'dark', '390')
+      await page.getByRole('button', { name: 'Nộp bài' }).first().click()
+      await page.waitForTimeout(600)
+      await snap(page, 'istqb', 'exam-submit-confirm', '/istqb/exam', 'dark', '390')
+      await page.getByTestId('istqb-submit').click()
+      await page.waitForTimeout(1800)
+      notes.resultHash = await page.evaluate(() => location.hash)
+    } catch (e) {
+      notes.flowError = String(e).slice(0, 400)
+    }
+    save()
+
+    const resultRoute = (notes.resultHash || '').replace(/^#/, '') || '/istqb/history'
+    const targets = [
+      ['result-ok', resultRoute],
+      ['home-with-data', '/istqb'],
+      ['history-with-data', '/istqb/history'],
+      ['dashboard-with-data', '/istqb/dashboard'],
+      ['bank-unlocked', '/istqb/bank'],
+      ['practice-idle', '/istqb/practice'],
+    ]
+    for (const [name, route] of targets) {
+      await go(page, route)
+      await snapBoth(page, 'istqb', name, route, 'dark')
+      save()
+    }
+    await page.evaluate(() => localStorage.setItem('lq.prefs', JSON.stringify({ lang: 'vi', theme: 'light', mode: 'istqb' })))
+    await page.reload()
+    await page.waitForTimeout(1500)
+    for (const [name, route] of targets.slice(0, 4)) {
+      await go(page, route)
+      await snap(page, 'istqb', name, route, 'light', '390')
+    }
+    await ctx.close()
+  } finally {
+    save()
+    await browser.close()
+  }
+  console.log(`done: ${manifest.filter((m) => m.file).length} shots, ${manifest.filter((m) => !m.file).length} failed`, JSON.stringify(notes))
+})().catch((e) => {
+  save()
+  console.error('FATAL', e)
+  process.exit(1)
+})

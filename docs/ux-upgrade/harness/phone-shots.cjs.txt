@@ -1,0 +1,333 @@
+// Chụp màn hình bản điện thoại (PWA) đang chạy ở localhost:5180 với phiên giả, chặn mọi kết nối ra ngoài máy.
+// Dùng: node phone_capture.cjs <thư mục ra>
+const fs = require('fs')
+const path = require('path')
+const { chromium } = require('D:/LinguaQuest/node_modules/playwright')
+
+const BASE = 'http://localhost:5180/'
+const OUT = process.argv[2]
+const W = 390
+const H = 844
+// Giá trị giả chỉ để app vào được màn hình chính; không phải khoá hay tài khoản thật
+const CFG = JSON.stringify({ url: 'https://preview.invalid', anonKey: 'preview-only' })
+const SESS = JSON.stringify({
+  accessToken: 'preview',
+  refreshToken: 'preview',
+  expiresAt: 4102444800000,
+  user: { id: '00000000-0000-4000-8000-000000000001', email: 'preview@example.test' },
+})
+
+const manifest = []
+const notes = {}
+const save = () => fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify({ notes, shots: manifest }, null, 1))
+
+const ROUTES = [
+  // Tiếng Anh
+  ['english', 'today', '/'],
+  ['english', 'learn-hub', '/learn'],
+  ['english', 'review', '/review'],
+  ['english', 'tutor', '/tutor'],
+  ['english', 'stats', '/stats'],
+  ['english', 'reports', '/reports'],
+  ['shared', 'settings', '/settings'],
+  ['english', 'journey', '/journey'],
+  ['english', 'journey-onboarding', '/journey/onboarding'],
+  ['english', 'journey-assessment', '/journey/assessment'],
+  ['english', 'journey-roadmap', '/journey/roadmap'],
+  ['english', 'journey-course', '/journey/course'],
+  ['english', 'journey-lesson', '/journey/course/a1-greetings'],
+  ['english', 'journey-unit-test', '/journey/test'],
+  ['english', 'vocab', '/vocab'],
+  ['english', 'vocab-add', '/vocab/add'],
+  ['english', 'vocab-levels', '/vocab/levels'],
+  ['english', 'vocab-practice', '/vocab/practice'],
+  ['english', 'vocab-dictionary', '/vocab/dictionary'],
+  ['english', 'grammar', '/grammar'],
+  ['english', 'grammar-topic', '/grammar/gr-to-be'],
+  ['english', 'reading', '/reading'],
+  ['english', 'reading-reader', '/reading/rd-a1-new-neighbour'],
+  ['english', 'listening', '/listening'],
+  ['english', 'listening-track', '/listening/ls-a1-directions'],
+  ['english', 'voa', '/voa'],
+  ['english', 'voa-lesson', '/voa/voa-l1-01'],
+  ['english', 'stories', '/stories'],
+  ['english', 'stories-player', '/stories/the-lost-key'],
+  ['english', 'speaking', '/speaking'],
+  ['english', 'speaking-practice', '/speaking/practice/sp-shadow-greetings'],
+  ['english', 'speaking-pron-path', '/speaking/pronunciation'],
+  ['english', 'speaking-pron-lesson', '/speaking/pronunciation/m1-theory'],
+  ['english', 'speaking-history', '/speaking/history'],
+  ['english', 'writing', '/writing'],
+  ['english', 'writing-editor', '/writing/write'],
+  ['english', 'writing-history', '/writing/history'],
+  ['english', 'ielts', '/ielts'],
+  ['english', 'ielts-mock', '/ielts/mock/1'],
+  ['english', 'ielts-listening', '/ielts/test/listening/lt_test_1'],
+  ['english', 'ielts-reading', '/ielts/test/reading/rt_academic_1'],
+  ['english', 'ielts-writing', '/ielts/test/writing/wp_core_ac1_bar_transport_modes'],
+  ['english', 'ielts-speaking', '/ielts/test/speaking/set_festival_celebration_801'],
+  ['english', 'ielts-history', '/ielts/history'],
+  ['english', 'adventure', '/adventure'],
+  ['english', 'adventure-stats', '/adventure/stats'],
+  ['english', 'coach', '/coach'],
+  ['english', 'coach-reports', '/coach/reports'],
+  ['english', 'coach-ask', '/coach/ask'],
+  ['english', 'coach-schedule', '/coach/schedule'],
+  // ISTQB
+  ['istqb', 'home', '/istqb'],
+  ['istqb', 'practice', '/istqb/practice'],
+  ['istqb', 'exam', '/istqb/exam'],
+  ['istqb', 'learn', '/istqb/learn'],
+  ['istqb', 'lesson', '/istqb/learn/FL-1.1.1'],
+  ['istqb', 'glossary', '/istqb/glossary'],
+  ['istqb', 'history', '/istqb/history'],
+  ['istqb', 'dashboard', '/istqb/dashboard'],
+  ['istqb', 'reports', '/istqb/reports'],
+  ['istqb', 'tutor', '/istqb/tutor'],
+  ['istqb', 'bank', '/istqb/bank'],
+  // Lập trình
+  ['code', 'home', '/code'],
+  ['code', 'course', '/code/course'],
+  ['code', 'course-placement', '/code/course/placement'],
+  ['code', 'course-exercise', '/code/course/ex/lasagna'],
+  ['code', 'learn', '/code/learn'],
+  ['code', 'lesson', '/code/learn/values'],
+  ['code', 'practice', '/code/practice'],
+  ['code', 'mock', '/code/mock'],
+  ['code', 'history', '/code/history'],
+]
+
+async function settle(page) {
+  let prev = await page.screenshot()
+  for (let i = 0; i < 8; i++) {
+    await page.waitForTimeout(250)
+    const next = await page.screenshot()
+    if (next.equals(prev)) return
+    prev = next
+  }
+}
+
+const go = async (page, route) => {
+  await page.evaluate((r) => (window.location.hash = `#${r}`), route)
+  await page.waitForTimeout(700)
+}
+
+// Số đo trang: tràn ngang, chiều cao cuộn, cỡ chữ, tiêu đề, vùng chạm nhỏ hơn 44px
+const pageStats = (page) =>
+  page.evaluate(() => {
+    const main = document.querySelector('main')
+    const root = document.body
+    const sizes = {}
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    let n
+    while ((n = walker.nextNode())) {
+      if (!n.textContent || !n.textContent.trim()) continue
+      const el = n.parentElement
+      if (!el || el.offsetParent === null) continue
+      const cs = getComputedStyle(el)
+      const k = `${cs.fontSize}/${cs.fontWeight}`
+      sizes[k] = (sizes[k] || 0) + 1
+    }
+    const vis = (e) => e.offsetParent !== null
+    const heads = [...root.querySelectorAll('h1,h2,h3')]
+      .filter(vis)
+      .map((h) => `${h.tagName}:${(h.textContent || '').trim().slice(0, 60)}`)
+      .slice(0, 30)
+    const controls = [...root.querySelectorAll('button,a[href],input,select,textarea,[role=switch],[role=tab]')].filter(vis)
+    const small = controls
+      .map((b) => ({ b, r: b.getBoundingClientRect() }))
+      .filter(({ r }) => r.height < 44 || r.width < 44)
+      .map(
+        ({ b, r }) =>
+          `${Math.round(r.width)}x${Math.round(r.height)} ${(b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 30)}`,
+      )
+    return {
+      hash: location.hash,
+      overflowX: main ? main.scrollWidth - main.clientWidth : 0,
+      scrollH: main ? main.scrollHeight : 0,
+      clientH: main ? main.clientHeight : 0,
+      fontSizes: sizes,
+      headings: heads,
+      controls: controls.length,
+      under44: small.length,
+      under44Examples: small.slice(0, 12),
+    }
+  })
+
+async function snap(page, mode, name, route, theme, size, withStats) {
+  const file = `${mode}__${name}__${theme}-${size}.png`
+  try {
+    await settle(page)
+    const stats = withStats ? await pageStats(page) : undefined
+    await page.screenshot({ path: path.join(OUT, file) })
+    manifest.push({ mode, name, route, theme, size, file, stats })
+  } catch (err) {
+    manifest.push({ mode, name, route, theme, size, file: null, note: String(err).slice(0, 300) })
+  }
+}
+
+async function newContext(browser, { session, theme }) {
+  const ctx = await browser.newContext({
+    viewport: { width: W, height: H },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    locale: 'vi-VN',
+    colorScheme: theme === 'light' ? 'light' : 'dark',
+    serviceWorkers: 'block',
+  })
+  // Không có gì rời khỏi máy: chỉ cho phép localhost
+  await ctx.route('**/*', (route) => {
+    const u = new URL(route.request().url())
+    if (u.hostname === 'localhost' || u.hostname === '127.0.0.1') return route.continue()
+    return route.abort()
+  })
+  await ctx.addInitScript(
+    ([cfg, sess, withSession, th]) => {
+      if (cfg) localStorage.setItem('lq.cloud.config', cfg)
+      if (withSession) localStorage.setItem('lq.cloud.session', sess)
+      if (!localStorage.getItem('lq.prefs'))
+        localStorage.setItem('lq.prefs', JSON.stringify({ lang: 'vi', theme: th, mode: 'english' }))
+    },
+    [CFG, SESS, !!session, theme],
+  )
+  return ctx
+}
+
+;(async () => {
+  fs.mkdirSync(OUT, { recursive: true })
+  let browser
+  try {
+    browser = await chromium.launch()
+    notes.browser = 'playwright chromium'
+  } catch (e) {
+    browser = await chromium.launch({ channel: 'msedge' })
+    notes.browser = 'msedge'
+  }
+  try {
+    // 1) Màn đăng nhập (đã có cấu hình, chưa có phiên)
+    {
+      const ctx = await newContext(browser, { session: false, theme: 'dark' })
+      const page = await ctx.newPage()
+      await page.goto(BASE)
+      await page.waitForTimeout(1500)
+      await snap(page, 'shared', 'login', '(signedOut)', 'dark', '390', true)
+      await ctx.close()
+    }
+
+    // 2) Phiên giả: quét mọi màn, tối
+    const ctx = await newContext(browser, { session: true, theme: 'dark' })
+    const page = await ctx.newPage()
+    const errors = []
+    page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)))
+    await page.goto(BASE)
+    await page.waitForTimeout(2000)
+    notes.afterBoot = await page.evaluate(() => ({ hash: location.hash, text: document.body.innerText.slice(0, 200) }))
+
+    // Tạo một bài ISTQB đã nộp (có kết quả, lịch sử) rồi một bài đang làm dở
+    try {
+      await go(page, '/istqb/practice')
+      await page.getByTestId('istqb-start-adaptive').click()
+      await page.waitForTimeout(1500)
+      notes.examHash = await page.evaluate(() => location.hash)
+      await snap(page, 'istqb', 'exam-adaptive-q1', '/istqb/exam', 'dark', '390', true)
+      // Chọn phương án đầu của câu 1 để thấy trạng thái đã chọn / lời giải
+      const opt = page.locator('main button').filter({ hasText: /^\s*A[\s.)]/ }).first()
+      if (await opt.isVisible().catch(() => false)) {
+        await opt.click()
+        await page.waitForTimeout(600)
+        await snap(page, 'istqb', 'exam-adaptive-answered', '/istqb/exam', 'dark', '390')
+      }
+      const submitOpen = page.getByRole('button', { name: /Nộp bài/ }).first()
+      if (await submitOpen.isVisible().catch(() => false)) {
+        await submitOpen.click()
+        await page.waitForTimeout(600)
+        await snap(page, 'istqb', 'exam-submit-sheet', '/istqb/exam', 'dark', '390')
+        const submit = page.getByTestId('istqb-submit')
+        if (await submit.isVisible().catch(() => false)) {
+          await submit.click()
+          await page.waitForTimeout(1500)
+          notes.resultHash = await page.evaluate(() => location.hash)
+          await snap(page, 'istqb', 'result', notes.resultHash, 'dark', '390', true)
+          const h = await page.evaluate(() => {
+            const m = document.querySelector('main')
+            return m && m.scrollHeight > m.clientHeight + 60 ? m.scrollHeight : 0
+          })
+          if (h) {
+            await page.setViewportSize({ width: W, height: Math.min(h + 220, 5000) })
+            await page.waitForTimeout(350)
+            await snap(page, 'istqb', 'result', notes.resultHash, 'dark', '390-tall')
+            await page.setViewportSize({ width: W, height: H })
+          }
+        }
+      }
+      await go(page, '/istqb/practice')
+      const std = page.getByTestId('istqb-start-standard')
+      if (await std.isVisible().catch(() => false)) {
+        await std.click()
+        await page.waitForTimeout(1500)
+      }
+    } catch (e) {
+      notes.examFlowError = String(e).slice(0, 300)
+    }
+    save()
+
+    for (const [mode, name, route] of ROUTES) {
+      await go(page, route)
+      await snap(page, mode, name, route, 'dark', '390', true)
+      const h = await page.evaluate(() => {
+        const m = document.querySelector('main')
+        return m && m.scrollHeight > m.clientHeight + 60 ? m.scrollHeight : 0
+      })
+      if (h) {
+        await page.setViewportSize({ width: W, height: Math.min(h + 220, 5000) })
+        await page.waitForTimeout(350)
+        await snap(page, mode, name, route, 'dark', '390-tall')
+        await page.setViewportSize({ width: W, height: H })
+        await page.waitForTimeout(150)
+      }
+      save()
+    }
+
+    // Lớp phủ: bảng chọn chế độ
+    try {
+      await go(page, '/')
+      await page.getByTestId('mode-switch').click()
+      await page.waitForTimeout(500)
+      await snap(page, 'shared', 'mode-sheet', 'overlay', 'dark', '390')
+      await page.keyboard.press('Escape')
+    } catch (e) {
+      notes.modeSheetError = String(e).slice(0, 200)
+    }
+
+    // Màn hẹp nhất còn hỗ trợ (iPhone SE 320×568) cho vài trang chính
+    await page.setViewportSize({ width: 320, height: 568 })
+    for (const [mode, name, route] of ROUTES.filter(([, n]) =>
+      ['today', 'learn-hub', 'home', 'practice', 'exam', 'settings', 'review'].includes(n),
+    )) {
+      await go(page, route)
+      await snap(page, mode, name, route, 'dark', '320', true)
+    }
+    await page.setViewportSize({ width: W, height: H })
+    save()
+
+    // 3) Sáng: đổi giao diện trong cùng phiên (giữ dữ liệu bài thi đã tạo)
+    await page.evaluate(() => localStorage.setItem('lq.prefs', JSON.stringify({ lang: 'vi', theme: 'light', mode: 'english' })))
+    await page.reload()
+    await page.waitForTimeout(1500)
+    for (const [mode, name, route] of ROUTES) {
+      await go(page, route)
+      await snap(page, mode, name, route, 'light', '390')
+    }
+    notes.pageErrors = errors
+    await ctx.close()
+  } finally {
+    save()
+    await browser.close()
+  }
+  console.log(`done: ${manifest.filter((m) => m.file).length} shots, ${manifest.filter((m) => !m.file).length} failed`)
+})().catch((e) => {
+  save()
+  console.error('FATAL', e)
+  process.exit(1)
+})

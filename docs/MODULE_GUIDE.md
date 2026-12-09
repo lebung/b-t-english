@@ -130,11 +130,18 @@ export const feedbackPrompt = jsonPrompt<Input, Output>({
   - Router dạng hash (`useNavigate`, `useParams`, `useSearchParams`).
   - Mỗi trang có `data-testid="page-<module>"` ở phần tử gốc. Nút quan trọng có `data-testid` rõ nghĩa.
 - **Thiết kế:**
-  - Giao diện tối cao cấp, dùng token sẵn có (`bg-surface`, `text-muted`, `border-line`, `text-accent`, `bg-accent-gradient`, `font-display`).
-  - Không hard-code màu, trừ hình minh họa.
-  - Animation dùng framer-motion và phải nhẹ.
+  - Fluent 2 phẳng, sáng và tối đều làm thật. Giá trị cụ thể ở `docs/ux-upgrade/PLAN.md` mục 3 và 4.
+  - Chỉ dùng token trong hai file `src/renderer/src/styles.css` và `web/src/styles.css` (`bg-surface`, `text-muted`, `border-line`, `text-accent`…). Không hard-code màu, trừ hình minh họa.
+  - Màu nhấn từng chế độ lấy từ một nguồn: `src/shared/modeAccents.ts` (tạo ở việc 1.1; trước đó là `modeHome.look`).
+  - Bo góc hai vai trò: control 4px, thẻ và hộp thoại 8px; `rounded-full` chỉ cho avatar, chấm, chip viên thuốc, nút tròn.
+  - Cỡ chữ theo thang đặt tên theo vai trò (`text-caption`, `text-body`…), không dùng cỡ tùy ý như `text-[11px]`.
+  - Không gradient, kính mờ (`backdrop-blur`) hay glow; bóng chỉ `--shadow` và `--shadow-flyout`.
+  - Dùng component chung (`@/components/ui`, kit của module) trước; thiếu biến thể thì thêm vào component chung, không tự dựng trong màn. Đầu trang dùng `PageHeader`.
+  - Mỗi màn đúng một nút chính; các hành động khác là nút phụ hoặc liên kết.
+  - Điện thoại: vùng bấm ít nhất 44px mỗi chiều, hành động chính ở nửa dưới màn.
+  - Chuyển động nhẹ, chỉ để đáp lại thao tác (150–250ms), tôn trọng chế độ giảm chuyển động.
   - Icon dùng `lucide-react`.
-  - Luôn có trạng thái loading, empty và error.
+  - Luôn có trạng thái loading, empty và error, mỗi trạng thái nói người dùng làm gì tiếp.
 - **Không cài thêm dependency.** Biểu đồ và minh họa tự vẽ bằng SVG.
 
 **Phân chia route** (không dùng route của module khác):

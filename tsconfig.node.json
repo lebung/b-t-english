@@ -27,5 +27,5 @@
     "tests/**/*",
     "supabase/functions/_shared/**/*.ts"
   ],
-  "exclude": ["tests/renderer/**/*", "tests/e2e/**/*", "tests/unit/web-*.test.ts"]
+  "exclude": ["tests/renderer/**/*", "tests/e2e/**/*", "tests/visual/**/*", "tests/phone/**/*", "tests/unit/web-*.test.ts"]
 }

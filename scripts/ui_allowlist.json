@@ -1,0 +1,95 @@
+{
+  "_doc": "Danh sách cho phép cho ui_census.py và ui_names_scan.py (PLAN việc 0.4 và 1.8). Mỗi mục: file (glob, ** = nhiều thư mục), counter (tên bộ đếm, danh sách, hoặc *), reason. Tùy chọn: match (regex trên mẫu bắt được, với names là tên cấm), limit (số chỗ tối đa được miễn trong mỗi file).",
+  "entries": [
+    {
+      "file": "src/modules/*/renderer/index.tsx",
+      "counter": "hex",
+      "reason": "Màu nhấn và màu logo trong modeHome.look; bỏ khi chuyển sang src/shared/modeAccents.ts (việc 1.1)"
+    },
+    {
+      "file": "src/shared/modeAccents.ts",
+      "counter": "hex",
+      "reason": "Nguồn duy nhất của màu nhấn từng chế độ (PLAN 4.1)"
+    },
+    {
+      "file": "src/modules/grammar/renderer/components/art.tsx",
+      "counter": "hex",
+      "reason": "Hình minh họa Vương quốc ngữ pháp"
+    },
+    {
+      "file": "src/modules/game/renderer/components/Landmarks.tsx",
+      "counter": "hex",
+      "reason": "Hình minh họa các mốc trò chơi"
+    },
+    {
+      "file": "src/modules/game/renderer/components/AchievementsGrid.tsx",
+      "counter": "hex",
+      "reason": "Màu huy hiệu thành tích (hình minh họa)"
+    },
+    {
+      "file": "src/modules/game/renderer/lib/meta.ts",
+      "counter": "hex",
+      "reason": "Màu của cấp và thành tích trò chơi (hình minh họa)"
+    },
+    {
+      "file": "src/modules/cinema/**",
+      "counter": "hex",
+      "reason": "Truyện tương tác: phông nền và màu thể loại là hình minh họa"
+    },
+    {
+      "file": "web/src/screens/en/stories/**",
+      "counter": "hex",
+      "reason": "Truyện tương tác trên điện thoại: phông nền và màu thể loại là hình minh họa"
+    },
+    { "file": "src/renderer/src/components/shell/BrandMark.tsx", "counter": "hex", "reason": "Logo B&T English" },
+    {
+      "file": "src/renderer/src/components/shell/RewardCelebration.tsx",
+      "counter": "hex",
+      "reason": "Pháo hoa ăn mừng (hình minh họa)"
+    },
+    {
+      "file": "src/modules/code/renderer/components/JavaCode.tsx",
+      "counter": "hex",
+      "reason": "Bảng màu tô cú pháp Java"
+    },
+    {
+      "file": "src/renderer/src/pages/settings/GeneralSettings.tsx",
+      "counter": "hex",
+      "reason": "Ô chọn màu nhấn hiện đúng màu của từng lựa chọn"
+    },
+    {
+      "file": "src/modules/reading/renderer/components/ReaderSettings.tsx",
+      "counter": "hex",
+      "reason": "Ba theme trình đọc là bộ token cục bộ (PLAN 4.1), ui_contrast.py kiểm riêng"
+    },
+    {
+      "file": "web/src/App.tsx",
+      "counter": ["arbText", "arbTextUnder12"],
+      "match": "h-\\[58px\\].*text-\\[11px\\]",
+      "limit": 1,
+      "reason": "Nhãn thanh tab dưới của điện thoại 11px theo chuẩn iOS (ngoại lệ duy nhất ở PLAN §1)"
+    },
+    {
+      "file": "**/ExamKit/**",
+      "counter": ["rawButton", "rawCard"],
+      "reason": "Component bên trong ExamKit (ô câu, lưới câu) là phần dựng của bộ dùng chung"
+    },
+    {
+      "file": "**/exam-kit/**",
+      "counter": ["rawButton", "rawCard"],
+      "reason": "Component bên trong ExamKit (ô câu, lưới câu) là phần dựng của bộ dùng chung"
+    },
+    {
+      "file": "src/modules/coach/renderer/pages/CoachPage.tsx",
+      "counter": "names",
+      "match": "^Tổng quan$",
+      "reason": "Tab con \"Tổng quan thói quen\" trong Huấn luyện AI, không phải tên trang đầu (PLAN 4.7: tab con được dùng)"
+    },
+    {
+      "file": "src/modules/game/renderer/pages/StatsPage.tsx",
+      "counter": "names",
+      "match": "^(Tổng quan|Overview)$",
+      "reason": "Tiêu đề mục con trong trang Tiến độ, không phải tên trang đầu (PLAN 4.7: mục con được dùng)"
+    }
+  ]
+}

@@ -28,6 +28,7 @@ import { registerKernelHandlers, type HostBridge } from './ipc/kernelHandlers'
 import { importLegacyTelegramConfig } from './kernel/telegram/legacy'
 import { startCloudServices } from './kernel/cloud/background'
 import { UpdateService, type UpdaterLike } from './update/updateService'
+import { readE2eSeam } from './e2eSeam'
 
 // Chế độ dev: chỉ khi chạy từ mã nguồn và có URL renderer
 const isDev = !app.isPackaged && !!process.env.ELECTRON_RENDERER_URL
@@ -321,6 +322,8 @@ async function bootstrap() {
     },
     cipher: safeStorage,
     mockAi: isE2E,
+    // Test chụp ảnh: seed và giờ cố định (chỉ khi LQ_E2E=1 và chưa đóng gói)
+    ...readE2eSeam(process.env, isE2E),
     log: logger,
     moduleMigrations,
     cloudDefaults: builtInCloud(),

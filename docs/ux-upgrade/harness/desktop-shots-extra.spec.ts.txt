@@ -1,0 +1,229 @@
+// TẠM (lượt bổ sung): trạng thái sau khi nộp bài ISTQB, bài học khóa học đúng id, hộp thoại, hiệu ứng thưởng. Xoá sau khi dùng.
+import fs from 'node:fs'
+import path from 'node:path'
+import { test, type Page } from '@playwright/test'
+import { dismissRewards, launchApp, type LaunchedApp } from './fixtures'
+
+const OUT = path.join(process.env.LQ_AUDIT_OUT as string, 'desktop-extra')
+interface Entry {
+  route: string
+  name: string
+  mode: string
+  file: string | null
+  theme: string
+  size: string
+  note?: string
+  stats?: unknown
+}
+const manifest: Entry[] = []
+const seeds: Record<string, unknown> = {}
+let lq: LaunchedApp
+
+const inv = (page: Page, channel: string, payload?: unknown) =>
+  page.evaluate(
+    async ([c, p]) => {
+      const r = await (window as any).lq.invoke(c, p)
+      if (!r?.ok) throw new Error(`${c}: ${JSON.stringify(r?.error)}`)
+      return r.data
+    },
+    [channel, payload] as const,
+  ) as Promise<any>
+
+async function settle(page: Page) {
+  let prev = await page.screenshot()
+  for (let i = 0; i < 8; i++) {
+    await page.waitForTimeout(250)
+    const next = await page.screenshot()
+    if (next.equals(prev)) return
+    prev = next
+  }
+}
+
+async function go(page: Page, route: string, dismiss = true) {
+  await page.evaluate((r) => (window.location.hash = `#${r}`), route)
+  await page.waitForTimeout(650)
+  if (dismiss) await dismissRewards(page)
+}
+
+async function snap(page: Page, mode: string, name: string, route: string, theme: string, size: string) {
+  const file = `${mode}__${name}__${theme}-${size}.png`
+  try {
+    await settle(page)
+    const stats = await page.evaluate(() => {
+      const main = document.getElementById('main-scroll')
+      return {
+        hash: location.hash,
+        overflowX: main ? main.scrollWidth - main.clientWidth : 0,
+        scrollH: main?.scrollHeight ?? 0,
+        clientH: main?.clientHeight ?? 0,
+      }
+    })
+    await page.screenshot({ path: path.join(OUT, file) })
+    manifest.push({ mode, name, route, file, theme, size, stats })
+  } catch (err) {
+    manifest.push({ mode, name, route, file: null, theme, size, note: String(err).slice(0, 300) })
+  }
+}
+
+// Phần đầu trang + toàn trang (nếu cuộn)
+async function snapBoth(page: Page, mode: string, name: string, route: string, theme = 'dark') {
+  await snap(page, mode, name, route, theme, '1280')
+  const h = await page.evaluate(() => {
+    const m = document.getElementById('main-scroll')
+    return m && m.scrollHeight > m.clientHeight + 60 ? m.scrollHeight : 0
+  })
+  if (h && theme === 'dark') {
+    await page.setViewportSize({ width: 1280, height: Math.min(h + 140, 6000) })
+    await page.waitForTimeout(350)
+    await snap(page, mode, name, route, theme, '1280-tall')
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.waitForTimeout(200)
+  }
+}
+
+const save = () =>
+  fs.writeFileSync(
+    path.join(OUT, 'manifest.json'),
+    JSON.stringify({ seeds, consoleErrors: lq?.consoleErrors ?? [], shots: manifest }, null, 1),
+  )
+
+async function takeExam(page: Page, size: number, pick: (i: number, n: number) => number) {
+  const exam = await inv(page, 'istqb:start', { mode: 'adaptive', size, nonNative: false })
+  for (let i = 0; i < exam.questions.length; i++) {
+    const q = exam.questions[i]
+    await inv(page, 'istqb:answer', {
+      attemptId: exam.attemptId,
+      index: i,
+      given: [q.options[pick(i, q.options.length)].key],
+      marked: i === 2,
+      timeSec: 25,
+      elapsedSec: 25 * (i + 1),
+    })
+  }
+  await inv(page, 'istqb:submit', { attemptId: exam.attemptId, elapsedSec: 25 * exam.questions.length })
+  return exam.attemptId as string
+}
+
+test('audit screenshots (extra states)', async () => {
+  test.setTimeout(20 * 60_000)
+  fs.mkdirSync(OUT, { recursive: true })
+  lq = await launchApp()
+  const { page } = lq
+  try {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await inv(page, 'settings:update', { theme: 'dark', uiLanguage: 'vi' })
+    await inv(page, 'learner:updateProfile', {
+      displayName: 'Minh',
+      interests: ['travel'],
+      purposes: ['ielts'],
+      onboardingCompleted: true,
+    })
+    await inv(page, 'journey:placementSkip')
+    await page.reload()
+    await page.waitForSelector('#main-scroll')
+
+    // Bài học khóa học với id đúng
+    try {
+      const course = await inv(page, 'journey:course')
+      const find = (v: any, depth = 0): string | null => {
+        if (!v || typeof v !== 'object' || depth > 8) return null
+        if (Array.isArray(v)) {
+          for (const x of v) {
+            const r = find(x, depth + 1)
+            if (r) return r
+          }
+          return null
+        }
+        if (Array.isArray(v.lessons) && v.lessons[0]?.id) return String(v.lessons[0].id)
+        for (const k of Object.keys(v)) {
+          const r = find(v[k], depth + 1)
+          if (r) return r
+        }
+        return null
+      }
+      seeds.lessonId = find(course)
+      if (seeds.lessonId) {
+        await go(page, `/journey/course/${seeds.lessonId}`)
+        await snapBoth(page, 'english', 'course-lesson-ok', `/journey/course/${seeds.lessonId}`)
+      }
+    } catch (err) {
+      seeds.lessonError = String(err).slice(0, 300)
+    }
+
+    // Hộp thoại (Modal) và thông báo: thêm từ ở trang Từ vựng
+    try {
+      await go(page, '/vocabulary')
+      const add = page.getByRole('button', { name: /Thêm từ/ }).first()
+      if (await add.isVisible().catch(() => false)) {
+        await add.click()
+        await page.waitForTimeout(500)
+        await snap(page, 'shared', 'modal-add-word', 'overlay', 'dark', '1280')
+        await page.keyboard.press('Escape')
+      }
+    } catch (err) {
+      seeds.modalError = String(err).slice(0, 300)
+    }
+
+    // ISTQB: hai bài đã nộp (để có so sánh), không còn bài dở
+    await go(page, '/istqb')
+    try {
+      seeds.attempt1 = await takeExam(page, 10, (i, n) => i % n)
+      // Hiệu ứng nhận thưởng ngay sau khi nộp (nếu có)
+      await page.waitForTimeout(900)
+      const reward = page.getByTestId('reward-continue')
+      if (await reward.isVisible().catch(() => false)) await snap(page, 'shared', 'reward-celebration', 'overlay', 'dark', '1280')
+      await dismissRewards(page)
+      seeds.attempt2 = await takeExam(page, 10, () => 0)
+      await page.waitForTimeout(600)
+      await dismissRewards(page)
+    } catch (err) {
+      seeds.examError = String(err).slice(0, 300)
+    }
+    const istqb: [string, string][] = [
+      ['home-after-exams', '/istqb'],
+      ['result-ok', `/istqb/result/${seeds.attempt2}`],
+      ['history-with-data', '/istqb/history'],
+      ['dashboard-with-data', '/istqb/dashboard'],
+      ['bank-unlocked', '/istqb/bank'],
+      ['reports', '/istqb/reports'],
+    ]
+    for (const [name, route] of istqb) {
+      await go(page, route)
+      await snapBoth(page, 'istqb', name, route)
+      save()
+    }
+    // Kết quả: mở giải thích một câu (nếu có nút)
+    try {
+      await go(page, `/istqb/result/${seeds.attempt2}`)
+      const explain = page.getByRole('button', { name: /Giải thích|Xem lời giải|Vì sao/ }).first()
+      if (await explain.isVisible().catch(() => false)) {
+        await explain.click()
+        await page.waitForTimeout(900)
+        await snap(page, 'istqb', 'result-explain-open', `/istqb/result/${seeds.attempt2}`, 'dark', '1280')
+      }
+    } catch (err) {
+      seeds.explainError = String(err).slice(0, 200)
+    }
+
+    // Trang chủ tiếng Anh ở giao diện sáng và cửa sổ nhỏ nhất (lượt chính bị chuyển sang ISTQB)
+    await inv(page, 'settings:update', { appMode: 'english' })
+    await page.reload()
+    await page.waitForSelector('#main-scroll')
+    await page.setViewportSize({ width: 1024, height: 680 })
+    await go(page, '/')
+    await snap(page, 'english', 'dashboard', '/', 'dark', '1024')
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await inv(page, 'settings:update', { theme: 'light' })
+    await page.reload()
+    await page.waitForSelector('#main-scroll')
+    await go(page, '/')
+    await snap(page, 'english', 'dashboard', '/', 'light', '1280')
+    for (const [name, route] of istqb.slice(0, 4)) {
+      await go(page, route)
+      await snap(page, 'istqb', name, route, 'light', '1280')
+    }
+  } finally {
+    save()
+    await lq.close().catch(() => undefined)
+  }
+})
