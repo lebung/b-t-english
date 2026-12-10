@@ -1,11 +1,11 @@
 // Trình phát truyện tương tác trên điện thoại: sân khấu SVG, lời thoại gõ chữ + giọng đọc, phụ đề,
 // câu hỏi, lựa chọn, kết thúc; tiến độ lưu vào story_progress sau mỗi cảnh như desktop
 import {
+  Captions,
+  CaptionsOff,
   ChevronRight,
-  Quote,
   RefreshCw,
   RotateCcw,
-  Route as RouteIcon,
   Sparkles,
   Trophy,
   Volume2,
@@ -38,6 +38,8 @@ import { genreMeta } from './genre'
 
 type Subs = 'en' | 'both' | 'off'
 type Panel = 'script' | 'phrases' | 'path'
+
+const SUBS_LABEL: Record<Subs, string> = { en: 'Tiếng Anh', both: 'Anh + Việt', off: 'Tắt' }
 
 const QUALITY = {
   great: { tone: 'success', label: 'Lựa chọn tuyệt vời!' },
@@ -110,6 +112,8 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
   const [syncError, setSyncError] = useState<string | null>(null)
   const [confirmRestart, setConfirmRestart] = useState(false)
   const [panel, setPanel] = useState<Panel>('script')
+  const [notesOpen, setNotesOpen] = useState(false)
+  const [subsOpen, setSubsOpen] = useState(false)
   const [subs, setSubs] = usePref<Subs>('lq.cinema.subs', 'both')
   const [voice, setVoice] = usePref<boolean>('lq.cinema.voice', true)
   const synced = useRef(0)
@@ -196,7 +200,9 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
   const presentIds = [...new Set(scene.lines.map((l) => l.characterId).filter((c) => c !== 'narrator'))]
   const chosen = state.choiceIndex !== null ? scene.choice?.options[state.choiceIndex] : undefined
   const ended = state.phase === 'ending'
-  const revealedCount = state.lineIndex + (subs === 'off' && !ended ? 0 : 1)
+  // Câu đang hiện ở thẻ thoại không lặp lại trong Lời thoại đã qua (p-en-b-11)
+  const lineOnCard = !!line && !ended && state.phase === 'lines'
+  const passedCount = Math.min(scene.lines.length, state.lineIndex + (lineOnCard ? 0 : 1))
   const expressions = useMemo(
     () => collectedExpressions(story, state.path, state.lineIndex),
     [story, state.path, state.lineIndex],
@@ -218,6 +224,9 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
         >
           {voice ? <Volume2 className="size-5" /> : <VolumeX className="size-5" />}
         </IconBtn>
+        <IconBtn label={`Phụ đề: ${SUBS_LABEL[subs]}`} active={subs !== 'off'} onClick={() => setSubsOpen(true)}>
+          {subs === 'off' ? <CaptionsOff className="size-5" /> : <Captions className="size-5" />}
+        </IconBtn>
         <FavoriteButton kind="story" refId={story.id} title={story.title} />
         <IconBtn
           label="Xem từ đầu"
@@ -226,15 +235,6 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
           <RotateCcw className="size-5" />
         </IconBtn>
       </div>
-      <Segmented
-        value={subs}
-        onChange={setSubs}
-        options={[
-          { value: 'en', label: 'Phụ đề EN' },
-          { value: 'both', label: 'EN + VI' },
-          { value: 'off', label: 'Tắt phụ đề' },
-        ]}
-      />
 
       {syncError && (
         <Notice tone="danger">
@@ -423,111 +423,137 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
         </Card>
       )}
 
-      <Segmented
-        value={panel}
-        onChange={setPanel}
-        options={[
-          { value: 'script', label: 'Lời thoại' },
-          { value: 'phrases', label: `Cụm từ (${expressions.length})` },
-          { value: 'path', label: 'Hành trình' },
-        ]}
-      />
+      {/* Ghi chú cảnh: ba lối vào nhỏ mở một Sheet, để sân khấu, câu thoại và nút Câu tiếp chiếm trọn màn đầu */}
+      <div className="flex justify-between gap-1" data-testid="cinema-notes">
+        {(
+          [
+            ['script', 'Lời thoại'],
+            ['phrases', `Cụm từ (${expressions.length})`],
+            ['path', 'Hành trình'],
+          ] as const
+        ).map(([value, label]) => (
+          <Button
+            key={value}
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setPanel(value)
+              setNotesOpen(true)
+            }}
+          >
+            {label}
+          </Button>
+        ))}
+      </div>
 
-      {panel === 'script' && (
-        <Card padding="sm" className="space-y-2">
-          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-muted">
-            <Quote className="size-4" /> Lời thoại cảnh này
-          </h3>
-          {scene.lines.slice(0, Math.max(0, revealedCount)).map((l, i) => {
-            const c = l.characterId !== 'narrator' ? characters.get(l.characterId) : undefined
-            return (
-              <div
-                key={i}
-                className={cx(
-                  'flex items-start gap-1 rounded-control',
-                  i === state.lineIndex && !ended && 'bg-surface-2 px-1.5',
-                )}
-              >
-                <div className="min-w-0 flex-1 py-1.5">
-                  <div className="text-caption font-bold" style={{ color: c?.color }}>
-                    {c?.name ?? 'Người dẫn chuyện'}
-                  </div>
-                  <p className={cx('text-body', !c && 'italic text-muted')}>{l.text}</p>
-                  {subs !== 'en' && <p className="text-caption text-faint">{l.translationVi}</p>}
-                </div>
-                <SpeakButton text={l.text} />
-              </div>
-            )
-          })}
-          {revealedCount === 0 && <p className="text-sm text-faint">Lời thoại hiện ở đây sau khi bạn nghe.</p>}
-        </Card>
-      )}
+      <Sheet open={notesOpen} onClose={() => setNotesOpen(false)} title="Ghi chú cảnh">
+        <div className="space-y-3">
+          <Segmented
+            value={panel}
+            onChange={setPanel}
+            options={[
+              { value: 'script', label: 'Lời thoại' },
+              { value: 'phrases', label: `Cụm từ (${expressions.length})` },
+              { value: 'path', label: 'Hành trình' },
+            ]}
+          />
 
-      {panel === 'phrases' && (
-        <Card padding="sm" className="space-y-2">
-          {expressions.length === 0 ? (
-            <p className="text-sm text-faint">Các cụm từ hữu ích trong truyện sẽ được gom ở đây khi bạn xem.</p>
-          ) : (
-            expressions.map((e) => (
-              <div key={e.phrase} className="rounded-card border border-line bg-surface-2 p-2.5">
-                <div className="flex items-start gap-1">
-                  <div className="min-w-0 flex-1">
-                    <div className="font-semibold">{e.phrase}</div>
-                    <div className="text-sm text-accent">{e.meaningVi}</div>
+          {panel === 'script' && (
+            <div className="space-y-2">
+              {scene.lines.slice(0, Math.max(0, passedCount)).map((l, i) => {
+                const c = l.characterId !== 'narrator' ? characters.get(l.characterId) : undefined
+                return (
+                  <div key={i} className="flex items-start gap-1">
+                    <div className="min-w-0 flex-1 py-1.5">
+                      <div className="text-caption font-bold" style={{ color: c?.color }}>
+                        {c?.name ?? 'Người dẫn chuyện'}
+                      </div>
+                      <p className={cx('text-body', !c && 'italic text-muted')}>{l.text}</p>
+                      {subs !== 'en' && <p className="text-caption text-faint">{l.translationVi}</p>}
+                    </div>
+                    <SpeakButton text={l.text} />
                   </div>
-                  <SpeakButton text={e.phrase} />
-                  <SaveWordButton
-                    seed={{
-                      word: e.phrase.slice(0, 80),
-                      meaningVi: e.meaningVi,
-                      meaningEn: e.explanation,
-                      examples: [e.line],
-                      context: e.line,
-                      topic: 'cinema',
-                      sourceModule: 'cinema',
-                      sourceRef: story.id,
-                    }}
-                  />
-                </div>
-                <p className="mt-1 text-caption text-muted">{e.explanation}</p>
-              </div>
-            ))
+                )
+              })}
+              {passedCount === 0 && <p className="text-sm text-muted">Các câu đã qua của cảnh này hiện ở đây.</p>}
+            </div>
           )}
-        </Card>
-      )}
 
-      {panel === 'path' && (
-        <Card padding="sm">
-          <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-muted">
-            <RouteIcon className="size-4" /> Hành trình của bạn
-          </h3>
-          <ol className="relative space-y-2 border-l border-line pl-4">
-            {state.path.map((sid, i) => {
-              const s = sceneById(story, sid)
-              const current = i === state.path.length - 1
-              const choice = progress.choices.find((c) => c.sceneId === sid)
-              return (
-                <li key={`${sid}-${i}`} className="relative text-sm">
-                  <span
-                    className={cx(
-                      'absolute -left-[1.3rem] top-1.5 size-2.5 rounded-full',
-                      current ? 'bg-accent' : 'bg-line-strong',
-                    )}
-                  />
-                  <span className={current ? 'font-semibold' : 'text-muted'}>
-                    {i + 1}. {s?.title ?? sid}
-                  </span>
-                  {choice && (
-                    <Chip tone={QUALITY[choice.quality].tone} className="ml-2">
-                      {QUALITY[choice.quality].label}
-                    </Chip>
-                  )}
-                </li>
-              )
-            })}
-          </ol>
-        </Card>
-      )}
+          {panel === 'phrases' && (
+            <div className="space-y-2">
+              {expressions.length === 0 ? (
+                <p className="text-sm text-muted">Các cụm từ hữu ích trong truyện sẽ được gom ở đây khi bạn xem.</p>
+              ) : (
+                expressions.map((e) => (
+                  <div key={e.phrase} className="rounded-card border border-line bg-surface-2 p-2.5">
+                    <div className="flex items-start gap-1">
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold">{e.phrase}</div>
+                        <div className="text-sm text-accent">{e.meaningVi}</div>
+                      </div>
+                      <SpeakButton text={e.phrase} />
+                      <SaveWordButton
+                        seed={{
+                          word: e.phrase.slice(0, 80),
+                          meaningVi: e.meaningVi,
+                          meaningEn: e.explanation,
+                          examples: [e.line],
+                          context: e.line,
+                          topic: 'cinema',
+                          sourceModule: 'cinema',
+                          sourceRef: story.id,
+                        }}
+                      />
+                    </div>
+                    <p className="mt-1 text-caption text-muted">{e.explanation}</p>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {panel === 'path' && (
+            <div>
+              <ol className="relative space-y-2 border-l border-line pl-4">
+                {state.path.map((sid, i) => {
+                  const s = sceneById(story, sid)
+                  const current = i === state.path.length - 1
+                  const choice = progress.choices.find((c) => c.sceneId === sid)
+                  return (
+                    <li key={`${sid}-${i}`} className="relative text-sm">
+                      <span
+                        className={cx(
+                          'absolute -left-[1.3rem] top-1.5 size-2.5 rounded-full',
+                          current ? 'bg-accent' : 'bg-line-strong',
+                        )}
+                      />
+                      <span className={current ? 'font-semibold' : 'text-muted'}>
+                        {i + 1}. {s?.title ?? sid}
+                      </span>
+                      {choice && (
+                        <Chip tone={QUALITY[choice.quality].tone} className="ml-2">
+                          {QUALITY[choice.quality].label}
+                        </Chip>
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            </div>
+          )}
+        </div>
+      </Sheet>
+
+      <Sheet open={subsOpen} onClose={() => setSubsOpen(false)} title="Phụ đề">
+        <Segmented
+          value={subs}
+          onChange={(v) => {
+            setSubs(v)
+            setSubsOpen(false)
+          }}
+          options={(['en', 'both', 'off'] as const).map((v) => ({ value: v, label: SUBS_LABEL[v] }))}
+        />
+      </Sheet>
 
       {/* Thanh hành động chính */}
       {!ended && state.phase !== 'choice' && (

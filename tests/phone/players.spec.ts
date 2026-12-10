@@ -51,3 +51,21 @@ test('Bài VOA: mất mạng chỉ một câu báo, không còn trình phát m�
   await expect(page.getByRole('link', { name: /Bài gốc trên VOA/ })).toHaveCount(1)
   await page.context().setOffline(false)
 })
+
+test('Truyện tương tác: phụ đề là một nút mở Sheet, câu thoại đang hiện không lặp ở Lời thoại', async ({ phone }) => {
+  const { page } = phone
+  await phone.open('/stories/the-lost-key')
+  await expect(page.getByTestId('cinema-stage')).toBeVisible()
+  // Chỉ một bộ chọn kiểu Segmented trong màn (không còn hai hàng Phụ đề / Lời thoại)
+  await expect(page.locator('main [role="radiogroup"], main [role="tablist"]')).toHaveCount(0)
+  await page.getByRole('button', { name: /^Phụ đề:/ }).click()
+  await page.getByRole('dialog').getByText('Tiếng Anh', { exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Phụ đề: Tiếng Anh' })).toBeVisible()
+  // Nút Câu tiếp trong màn đầu, ngay dưới khung cảnh và thẻ thoại
+  const next = await page.getByTestId('cinema-next').boundingBox()
+  expect(next && next.y + next.height).toBeLessThan(844)
+  // Câu đầu đang hiện ở thẻ thoại: Lời thoại đã qua còn 0 câu
+  await page.getByRole('button', { name: 'Lời thoại', exact: true }).click()
+  await expect(page.getByRole('dialog')).toContainText('Các câu đã qua của cảnh này hiện ở đây.')
+  expect(phone.errors).toEqual([])
+})
