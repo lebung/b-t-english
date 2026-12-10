@@ -37,3 +37,17 @@ test('Phòng nghe: trình phát là dock ở đáy màn, nút ≥ 48px, tốc đ
   expect(dockBox && bar && dockBox.y + dockBox.height).toBeLessThanOrEqual((bar?.y ?? 0) + 1)
   expect(phone.errors).toEqual([])
 })
+
+test('Bài VOA: mất mạng chỉ một câu báo, không còn trình phát mặc định của trình duyệt', async ({ phone }) => {
+  const { page } = phone
+  await phone.open('/voa/voa-l1-01')
+  await expect(page.locator('main audio[controls]')).toHaveCount(0)
+  await page.context().setOffline(true)
+  const note = page.getByTestId('voa-offline')
+  await expect(note).toContainText('Bài này cần mạng để xem và nghe')
+  await expect(page.getByTestId('voa-video')).toHaveCount(0)
+  await expect(page.getByTestId('voa-audio')).toHaveCount(0)
+  // Đường dẫn bài gốc chỉ còn ở chú thích cuối trang
+  await expect(page.getByRole('link', { name: /Bài gốc trên VOA/ })).toHaveCount(1)
+  await page.context().setOffline(false)
+})

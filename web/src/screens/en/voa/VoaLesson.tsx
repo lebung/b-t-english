@@ -1,4 +1,5 @@
-// Một bài VOA trên điện thoại: video phát ngay trong trang (playsInline), âm thanh dự phòng, lời thoại,
+// Một bài VOA trên điện thoại: video phát ngay trong trang (playsInline), nút Chỉ nghe âm thanh kiểu app,
+// mất mạng thì một câu báo thay cho cả hai, lời thoại,
 // từ mới lưu vào kho, nút hoàn thành ở thanh dưới
 import {
   ArrowLeft,
@@ -7,14 +8,17 @@ import {
   CheckCircle2,
   ExternalLink,
   Headphones,
+  Pause,
   RotateCcw,
   WifiOff,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useOnline } from '@shared/useOnline'
 import { useNavigate, useParams } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
-import { ActionBar, Button, Card, Chip, NotFoundState, Notice, Segmented, Toggle } from '../../../components/ui'
+import { ActionBar, Button, Card, Chip, NotFoundState, Notice, ProgressBar, Segmented, Toggle } from '../../../components/ui'
 import { hasWord } from '../../../lib/en-media/common'
+import { formatDuration } from '../../../lib/en-media/common'
 import { SpeakButton } from '../../../lib/en-media/parts'
 import {
   voaCompleteRows,
@@ -53,6 +57,8 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
   const started = useRef(Date.now())
   const video = hq && lesson.media.videoHq ? lesson.media.videoHq : lesson.media.video
   const savedCount = voaSavedCount(cache, lesson)
+  const online = useOnline()
+  const mediaUnavailable = !online || mediaError || (!video && !lesson.media.audio)
 
   useEffect(() => {
     started.current = Date.now()
@@ -85,30 +91,35 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
         )}
       </div>
 
-      <Card padding="none" className="overflow-hidden">
-        {video && !mediaError ? (
-          <video
-            key={video.url}
-            src={video.url}
-            controls
-            playsInline
-            preload="metadata"
-            className="aspect-video w-full bg-black"
-            onError={() => setMediaError(true)}
-            data-testid="voa-video"
-          />
-        ) : (
-          <div className="flex aspect-video flex-col items-center justify-center gap-2 bg-surface-2 p-4 text-center text-sm text-muted">
-            <WifiOff className="size-7" />
-            Không phát được video (cần mạng). Bạn vẫn nghe được âm thanh và đọc lời thoại bên dưới.
+      {/* Mất mạng hoặc media lỗi: một câu báo duy nhất thay cho video và trình phát (p-en-a-12) */}
+      {mediaUnavailable ? (
+        <Card padding="sm" className="space-y-2" data-testid="voa-offline">
+          <div className="flex items-start gap-2 text-sm">
+            <WifiOff className="mt-0.5 size-5 shrink-0 text-muted" />
+            <p>Bài này cần mạng để xem và nghe. Bạn vẫn đọc được lời thoại và học từ mới bên dưới.</p>
+          </div>
+          {online && (
             <Button size="sm" icon={<RotateCcw className="size-4" />} onClick={() => setMediaError(false)}>
               Thử lại
             </Button>
-          </div>
-        )}
-        <div className="flex flex-wrap items-center gap-x-3 border-t border-line px-3 text-caption text-muted">
+          )}
+        </Card>
+      ) : (
+        <Card padding="none" className="overflow-hidden">
+          {video && (
+            <video
+              key={video.url}
+              src={video.url}
+              controls
+              playsInline
+              preload="metadata"
+              className="aspect-video w-full bg-black"
+              onError={() => setMediaError(true)}
+              data-testid="voa-video"
+            />
+          )}
           {lesson.media.videoHq && (
-            <div className="min-w-0 flex-1">
+            <div className="border-t border-line px-3">
               <Toggle
                 checked={hq}
                 onChange={setHq}
@@ -117,23 +128,9 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
               />
             </div>
           )}
-          <a
-            href={lesson.url}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 items-center gap-1 text-accent"
-          >
-            Bài gốc trên VOA <ExternalLink className="size-3" />
-          </a>
-        </div>
-      </Card>
-
-      {lesson.media.audio && (
-        <Card padding="sm" tone={mediaError ? 'accent' : null} className="space-y-2">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <Headphones className="size-4 text-accent" /> Nghe đoạn hội thoại
-          </div>
-          <audio src={lesson.media.audio.url} controls preload="none" className="w-full" />
+          {lesson.media.audio && (
+            <AudioOnly url={lesson.media.audio.url} />
+          )}
         </Card>
       )}
 
@@ -234,8 +231,16 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
           </Button>
         )}
       </div>
-      <p className="px-1 text-caption text-faint">
-        Video và âm thanh phát trực tiếp từ VOA (public domain), cần kết nối mạng.
+      <p className="px-1 text-caption text-muted">
+        Video và âm thanh phát trực tiếp từ VOA (public domain), cần mạng.{' '}
+        <a
+          href={lesson.url}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex min-h-11 items-center gap-1 text-accent"
+        >
+          Bài gốc trên VOA <ExternalLink className="size-3" />
+        </a>
       </p>
 
       <ActionBar className="block">
@@ -267,6 +272,58 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
           </Button>
         )}
       </ActionBar>
+    </div>
+  )
+}
+
+// Chỉ nghe âm thanh: một nút phát/dừng kiểu app thay thanh <audio> mặc định của trình duyệt (PLAN UX 4.6)
+function AudioOnly({ url }: { url: string }) {
+  const ref = useRef<HTMLAudioElement>(null)
+  const [playing, setPlaying] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const onError = () => {
+    setPlaying(false)
+    setFailed(true)
+  }
+  const [time, setTime] = useState({ at: 0, total: 0 })
+  const toggle = () => {
+    const el = ref.current
+    if (!el) return
+    if (el.paused) void el.play().catch(onError)
+    else el.pause()
+  }
+  return (
+    <div className="flex items-center gap-3 border-t border-line px-3 py-2" data-testid="voa-audio">
+      {failed ? (
+        <p className="min-h-11 flex-1 py-2.5 text-sm text-muted">Không phát được âm thanh lúc này.</p>
+      ) : (
+        <Button
+          icon={playing ? <Pause className="size-4" /> : <Headphones className="size-4" />}
+          onClick={toggle}
+          aria-pressed={playing}
+        >
+          {playing ? 'Tạm dừng' : 'Chỉ nghe âm thanh'}
+        </Button>
+      )}
+      {time.total > 0 && (
+        <div className="min-w-0 flex-1 space-y-1">
+          <ProgressBar value={time.at / time.total} />
+          <p className="text-right font-mono text-caption tabular-nums text-muted">
+            {formatDuration(time.at)} / {formatDuration(time.total)}
+          </p>
+        </div>
+      )}
+      <audio
+        ref={ref}
+        src={url}
+        preload="none"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        onError={onError}
+        onLoadedMetadata={(e) => setTime({ at: 0, total: e.currentTarget.duration || 0 })}
+        onTimeUpdate={(e) => setTime({ at: e.currentTarget.currentTime, total: e.currentTarget.duration || 0 })}
+      />
     </div>
   )
 }
