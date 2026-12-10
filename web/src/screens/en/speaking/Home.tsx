@@ -19,7 +19,7 @@ import {
   type PromptKind,
 } from '../../../lib/en-produce/speaking'
 import { useApp } from '../../../store'
-import { usePrompts } from './actions'
+import { needsAi, usePrompts } from './actions'
 import { AiNote } from './parts'
 
 type Filter = 'all' | PromptKind
@@ -178,9 +178,6 @@ function Home() {
     </div>
   )
 }
-
-// Đề nhập vai và tình huống thực tế có sẵn cần AI trả lời
-const needsAi = (p: PromptItem) => p.source === 'builtin' && (p.kind === 'roleplay' || p.kind === 'real-world')
 
 // Dòng phụ của một đề: dạng bài · thời lượng · số câu/lượt (· cần mạng)
 const promptMeta = (p: PromptItem) =>

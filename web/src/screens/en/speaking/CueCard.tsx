@@ -1,13 +1,15 @@
-// Cue card / IELTS / thử thách: thời gian chuẩn bị, nói có giờ tự dừng, rồi số đo và nhận xét AI tự động
-import { Hourglass, Mic, NotebookPen, RotateCcw, Square } from 'lucide-react'
+// Cue card / IELTS / thử thách: thời gian chuẩn bị, nói có giờ tự dừng, rồi màn hoàn thành chung (PLAN UX 4.8) kèm
+// số đo và nhận xét AI tự động. Nút dừng là nút ghi âm dùng chung (Dừng · m:ss), một câu báo micro.
+import { Hourglass, Mic, NotebookPen } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { MicNotice, RecordAction, TakePlayback } from '../../../components/Record'
 import { Button, Card, Notice, Spinner, cx } from '../../../components/ui'
 import { formatClock, processRecording } from '../../../lib/en-produce/audio'
 import { prepSeconds, type PromptItem, type SessionView } from '../../../lib/en-produce/speaking'
 import { stopSpeaking, useRecorder, type Recording } from '../../../lib/media'
 import { client } from '../../../store'
 import { commitSession } from './actions'
-import { AiNote, BottomBar, FeedbackPanel, MetricsPanel, Ring } from './parts'
+import { AiNote, BottomBar, FeedbackPanel, MetricsPanel, Ring, SessionSummary } from './parts'
 
 type Phase = 'ready' | 'prep' | 'speaking' | 'processing' | 'done'
 
@@ -88,6 +90,23 @@ export default function CueCard({ prompt }: { prompt: PromptItem }) {
 
   const speakingLeft = Math.max(0, prompt.durationSec - rec.elapsed / 1000)
 
+  if (phase === 'done' && session)
+    return (
+      <SessionSummary
+        prompt={prompt}
+        unit="turn"
+        items={[{ label: prompt.title, score: session.measured.wordAccuracy }]}
+        xp={xp}
+        onRetry={reset}
+      >
+        {error && <Notice tone="warning">{error}</Notice>}
+        <MetricsPanel measured={session.measured} transcript={session.transcript || null} />
+        <TakePlayback url={recUrl} />
+        <FeedbackPanel key={session.key} session={session} prompt={prompt} auto />
+        <AiNote />
+      </SessionSummary>
+    )
+
   return (
     <div className="space-y-3">
       <Card>
@@ -109,13 +128,7 @@ export default function CueCard({ prompt }: { prompt: PromptItem }) {
         </p>
       </Card>
 
-      {(rec.state === 'denied' || rec.state === 'unsupported') && (
-        <Notice tone="warning">
-          {rec.state === 'denied'
-            ? 'Ứng dụng chưa được phép dùng micro. Vào Cài đặt của máy → ứng dụng này → bật Micro rồi thử lại.'
-            : 'Máy hoặc trình duyệt này không ghi âm được.'}
-        </Notice>
-      )}
+      <MicNotice state={rec.state === 'denied' || rec.state === 'unsupported' ? rec.state : null} />
 
       {phase === 'prep' && (
         <Card className="space-y-3">
@@ -164,14 +177,6 @@ export default function CueCard({ prompt }: { prompt: PromptItem }) {
 
       {error && <Notice tone="warning">{error}</Notice>}
 
-      {phase === 'done' && session && (
-        <div className="space-y-3">
-          {xp > 0 && <p className="text-sm font-semibold text-accent">+{xp} XP</p>}
-          {recUrl && <audio controls src={recUrl} className="w-full" />}
-          <MetricsPanel measured={session.measured} transcript={session.transcript || null} />
-          <FeedbackPanel key={session.key} session={session} prompt={prompt} auto />
-        </div>
-      )}
       <AiNote />
 
       <BottomBar>
@@ -197,26 +202,13 @@ export default function CueCard({ prompt }: { prompt: PromptItem }) {
             Sẵn sàng – nói ngay
           </Button>
         )}
-        {phase === 'speaking' && (
-          <Button
-            variant="danger"
+        {(phase === 'speaking' || phase === 'processing') && (
+          <RecordAction
             className="w-full"
-            icon={<Square className="size-4" />}
-            disabled={!rec.recording}
+            phase={phase === 'processing' ? 'processing' : rec.recording ? 'recording' : 'processing'}
+            elapsedSec={rec.elapsed / 1000}
             onClick={() => void stopNow()}
-          >
-            Dừng
-          </Button>
-        )}
-        {phase === 'processing' && (
-          <Button className="w-full" disabled loading>
-            Đang xử lý
-          </Button>
-        )}
-        {phase === 'done' && (
-          <Button className="w-full" icon={<RotateCcw className="size-4" />} onClick={reset}>
-            Làm lại
-          </Button>
+          />
         )}
       </BottomBar>
     </div>

@@ -4,6 +4,7 @@ import { CheckCircle2, Mic, Play, Square, ThumbsUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { ListeningTrack } from '@shared/content'
 import { ActionBar, Button, Card, Chip, Notice, Toggle, cx } from '../../../components/ui'
+import { MicNotice } from '../../../components/Record'
 import { aiErrorText, transcribe } from '../../../lib/ai'
 import {
   SHADOW_PASS,
@@ -238,11 +239,7 @@ export function ShadowStage({
           </div>
         )}
         {sttError && <Notice tone="warning">{sttError} Bạn có thể nghe lại bản ghi và tự so với câu mẫu.</Notice>}
-        {recorder.state === 'denied' && (
-          <Notice tone="warning">
-            Chưa có quyền dùng micro. Hãy cho phép micro trong Cài đặt của máy rồi thử lại.
-          </Notice>
-        )}
+        {recorder.state === 'denied' && <MicNotice state="denied" />}
         {recorder.state === 'unsupported' && (
           <Notice tone="warning">Máy này không ghi âm được. Hãy nghe và nói theo, rồi tự đánh giá.</Notice>
         )}

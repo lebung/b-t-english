@@ -1,15 +1,18 @@
-// Kịch bản Cadence: nghe câu của coach, trả lời bằng giọng nói hoặc gõ, so với câu mẫu (như desktop ScenarioPractice)
-import { ArrowRight, CheckCircle2, Eye, Flag, Lightbulb, Volume2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+// Kịch bản Cadence: nghe câu của coach, trả lời bằng giọng nói hoặc gõ, so với câu mẫu (như desktop ScenarioPractice).
+// PLAN UX 4.8: nút ghi âm trong thanh đáy cạnh nút chuyển lượt; "Xem kết quả" tự lưu buổi luyện (không còn nút
+// "Lưu buổi luyện" – rời trang không mất) rồi hiện màn hoàn thành chung.
+import { ArrowRight, Eye, Lightbulb, Volume2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { compareWords } from '@core/text'
-import { Button, Card, Chip, Notice, ProgressBar, Spinner, cx } from '../../../components/ui'
+import { MicNotice, RecordAction, RecordStatus, TakePlayback, useRecordControl } from '../../../components/Record'
+import { Button, Card, Chip, Notice, ProgressBar } from '../../../components/ui'
 import { processRecording, sumAnalyses, type RecordingAnalysis } from '../../../lib/en-produce/audio'
 import type { ScenarioInfo } from '../../../lib/en-produce/speaking-core'
 import type { PromptItem, SessionView } from '../../../lib/en-produce/speaking'
 import { speak, stopSpeaking, type Recording } from '../../../lib/media'
 import { client } from '../../../store'
 import { commitSession } from './actions'
-import { AiNote, BottomBar, FeedbackPanel, MetricsPanel, RecordButton, Ring } from './parts'
+import { AiNote, BottomBar, FeedbackPanel, MetricsPanel, Ring, SessionSummary } from './parts'
 
 interface TurnResult {
   answer: string
@@ -31,7 +34,6 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
   const [xp, setXp] = useState(0)
   const turn = scenario.turns[idx]
   const res = results[idx]
-  const pass = scenario.passScore / 100
 
   // Mỗi lượt mới: coach nói câu của mình
   useEffect(() => {
@@ -68,10 +70,10 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
   }
 
   const done = Object.keys(results).length
-  const avg = done ? Object.values(results).reduce((s, r) => s + r.score, 0) / done : 0
   const finished = idx >= scenario.turns.length
 
-  // Lưu buổi luyện kịch bản
+  // Lưu buổi luyện kịch bản (tự chạy một lần khi tới màn kết quả)
+  const saved = useRef(false)
   const finish = () => {
     const answered = scenario.turns.map((_, i) => results[i]).filter((r): r is TurnResult => !!r)
     const r = commitSession({
@@ -91,6 +93,48 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
     setSession(r.session)
     setXp(r.xp)
   }
+  const finishRef = useRef(finish)
+  finishRef.current = finish
+  useEffect(() => {
+    if (finished && done > 0 && !saved.current) {
+      saved.current = true
+      finishRef.current()
+    }
+  }, [finished, done])
+
+  const rec = useRecordControl({ maxSeconds: 45, busy, onRecorded: (r) => void onRecorded(r) })
+
+  const restart = () => {
+    saved.current = false
+    setIdx(0)
+    setResults({})
+    setAnalyses([])
+    setSession(null)
+    setXp(0)
+    setDraft('')
+    setShowModel(false)
+    setPendingUrl(null)
+    setError(null)
+  }
+
+  if (finished)
+    return (
+      <SessionSummary
+        prompt={prompt}
+        unit="turn"
+        items={scenario.turns.map((t, i) => ({ label: t.expectedResponse, score: results[i]?.score }))}
+        xp={xp}
+        onRetry={restart}
+      >
+        {session && (
+          <div className="space-y-3">
+            <MetricsPanel measured={session.measured} transcript={null} />
+            <FeedbackPanel session={session} prompt={prompt} />
+          </div>
+        )}
+        <AiNote />
+      </SessionSummary>
+    )
 
   return (
     <div className="space-y-3">
@@ -132,12 +176,12 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
             </p>
           </div>
 
-          <RecordButton key={idx} maxSeconds={45} disabled={busy} onRecorded={(r) => void onRecorded(r)} />
-          {busy && (
-            <p className="flex items-center justify-center gap-2 text-sm text-muted">
-              <Spinner /> Đang chuyển thành chữ…
-            </p>
-          )}
+          <RecordStatus
+            phase={rec.phase}
+            elapsedSec={rec.elapsedSec}
+            maxSeconds={45}
+            action={res ? 'Ghi lại' : undefined}
+          />
           <form
             className="flex gap-2"
             onSubmit={(e) => {
@@ -157,7 +201,6 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
               Kiểm tra
             </Button>
           </form>
-          {pendingUrl && !res && !busy && <audio controls src={pendingUrl} className="w-full" />}
 
           {res && (
             <div className="flex items-center gap-3 rounded-card bg-surface-2 p-3">
@@ -175,7 +218,7 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
               </div>
             </div>
           )}
-          {res?.url && <audio controls src={res.url} className="w-full" />}
+          {res && <TakePlayback url={res.url} model={turn.expectedResponse} />}
 
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="ghost" size="sm" icon={<Eye className="size-4" />} onClick={() => setShowModel((v) => !v)}>
@@ -197,63 +240,30 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
         </Card>
       )}
 
+      <MicNotice state={rec.blocked} />
       {error && <Notice tone="warning">{error}</Notice>}
-
-      {finished && !session && (
-        <Card className="flex items-center gap-4">
-          <Ring value={avg} size={72}>
-            {Math.round(avg * 100)}%
-          </Ring>
-          <div className="flex-1">
-            <div className={cx('font-semibold', avg >= pass ? 'text-success' : 'text-warning')}>
-              {avg >= pass ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="size-5" /> Đạt kịch bản!
-                </span>
-              ) : (
-                'Luyện thêm chút nữa – sắp đạt rồi'
-              )}
-            </div>
-            <p className="text-sm text-muted">
-              Đã trả lời {done}/{scenario.turns.length} lượt
-            </p>
-          </div>
-        </Card>
-      )}
-
-      {session && (
-        <div className="space-y-3">
-          {xp > 0 && <p className="text-sm font-semibold text-accent">+{xp} XP</p>}
-          <MetricsPanel measured={session.measured} transcript={null} />
-          <FeedbackPanel session={session} prompt={prompt} />
-        </div>
-      )}
       <AiNote />
 
-      {!session && (
-        <BottomBar>
-          {finished ? (
-            <Button
-              variant="primary"
-              className="w-full"
-              icon={<Flag className="size-4" />}
-              disabled={done === 0}
-              onClick={finish}
-            >
-              Lưu buổi luyện
-            </Button>
-          ) : (
-            <Button
-              variant={res ? 'primary' : 'secondary'}
-              className="w-full"
-              icon={<ArrowRight className="size-4" />}
-              onClick={next}
-            >
-              {idx < scenario.turns.length - 1 ? (res ? 'Lượt tiếp' : 'Bỏ qua lượt này') : 'Xem kết quả'}
-            </Button>
-          )}
-        </BottomBar>
-      )}
+      <BottomBar>
+        <RecordAction
+          className="flex-1"
+          phase={rec.phase}
+          elapsedSec={rec.elapsedSec}
+          blocked={rec.blocked}
+          again={!!res}
+          primary={!res}
+          onClick={rec.toggle}
+        />
+        <Button
+          variant={res ? 'primary' : 'ghost'}
+          className="flex-1"
+          icon={<ArrowRight className="size-4" />}
+          disabled={rec.phase !== 'idle'}
+          onClick={next}
+        >
+          {idx < scenario.turns.length - 1 ? (res ? 'Lượt tiếp' : 'Bỏ qua lượt') : 'Xem kết quả'}
+        </Button>
+      </BottomBar>
     </div>
   )
 }

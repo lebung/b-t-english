@@ -1,3 +1,4 @@
+import { MIC_TEXT } from '@shared/speakingRoom'
 import {
   ArrowRight,
   BookmarkCheck,
@@ -498,7 +499,7 @@ export function Tutor() {
     setVoiceError('')
     if (!recorder.recording) {
       const ok = await recorder.start()
-      if (!ok) setVoiceError('Không dùng được micro. Hãy cho phép ứng dụng dùng micro trong Cài đặt của máy.')
+      if (!ok) setVoiceError(MIC_TEXT.vi.denied)
       return
     }
     const rec = await recorder.stop()

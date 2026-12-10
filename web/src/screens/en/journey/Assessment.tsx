@@ -32,6 +32,7 @@ import {
   SectionTitle,
   Spinner,
 } from '../../../components/ui'
+import { MicNotice } from '../../../components/Record'
 import { aiErrorText, transcribe } from '../../../lib/ai'
 import { aiSpeakingPlacement, aiWritingPlacement, type LearnerBrief } from '../../../lib/en-path/journeyAi'
 import { assessmentHistory, overallCefrOf, profileOf, SKILL_VI } from '../../../lib/en-path/journey'
@@ -617,9 +618,7 @@ function SpeakingTask({
           </div>
         ) : recorder.state === 'denied' ? (
           <div className="mt-4">
-            <Notice tone="warning">
-              Chưa có quyền dùng micro. Hãy cho phép micro trong Cài đặt của máy rồi thử lại.
-            </Notice>
+            <MicNotice state="denied" />
           </div>
         ) : null}
         {online && recorder.state !== 'unsupported' && (

@@ -1,4 +1,5 @@
-// Nhập vai với AI: nhân vật nói (giọng máy), học viên trả lời bằng giọng nói hoặc gõ; cuối buổi có số đo và nhận xét
+// Nhập vai với AI: nhân vật nói (giọng máy), học viên trả lời bằng giọng nói hoặc gõ; cuối buổi là màn hoàn thành
+// chung (PLAN UX 4.8) kèm số đo, nhận xét và lại cuộc hội thoại để xem lại.
 import { Bot, Flag, Lightbulb, Send, User, Volume2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button, Card, Notice, Spinner, cx } from '../../../components/ui'
@@ -13,7 +14,8 @@ import {
 import { speak, stopSpeaking, useStopSpeechOnLeave, type Recording } from '../../../lib/media'
 import { client } from '../../../store'
 import { commitSession } from './actions'
-import { AiNote, BottomBar, FeedbackPanel, MetricsPanel, RecordButton } from './parts'
+import { MicNotice, RecordAction, useRecordControl } from '../../../components/Record'
+import { AiNote, BottomBar, FeedbackPanel, MetricsPanel, SessionSummary } from './parts'
 
 interface Msg {
   role: 'user' | 'assistant'
@@ -127,94 +129,121 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
   }
 
   const userTurns = messages.filter((m) => m.role === 'user').length
+  const rec = useRecordControl({ maxSeconds: 60, busy: transcribing, onRecorded: (r) => void onRecorded(r) })
+
+  const restart = () => {
+    stopSpeaking()
+    setStarted(false)
+    setMessages([{ role: 'assistant', content: opening }])
+    setDraft('')
+    setHint('')
+    setError(null)
+    setAnalyses([])
+    setEnded(false)
+    setSession(null)
+    setXp(0)
+    setElapsed(0)
+  }
+
+  const chat = (
+    <Card padding="none">
+      <div className="flex items-center justify-between border-b border-line px-4 py-2.5 text-sm">
+        <span className="flex min-w-0 items-center gap-2 text-muted">
+          <Bot className="size-4 shrink-0 text-accent" />
+          <span className="truncate">{prompt.aiRole ?? 'Người đối thoại'}</span>
+        </span>
+        <span className="shrink-0 font-mono text-muted tabular-nums">
+          {formatClock(elapsed)} / {formatClock(prompt.durationSec)}
+        </span>
+      </div>
+      <div className="space-y-3 p-4">
+        {!started ? (
+          <div className="flex flex-col items-center gap-3 py-6 text-center">
+            <p className="text-sm text-muted">{prompt.instructionsVi}</p>
+            <Button variant="primary" size="lg" onClick={start}>
+              Bắt đầu hội thoại
+            </Button>
+            <p className="text-caption text-faint">Mỗi lượt trả lời của nhân vật dùng một lượt AI.</p>
+          </div>
+        ) : (
+          messages.map((m, i) => (
+            <div key={i} className={cx('flex gap-2', m.role === 'user' && 'flex-row-reverse')}>
+              <div
+                className={cx(
+                  'mt-1 flex size-7 shrink-0 items-center justify-center rounded-full',
+                  m.role === 'user' ? 'bg-accent/20 text-accent' : 'bg-surface-3 text-muted',
+                )}
+              >
+                {m.role === 'user' ? <User className="size-4" /> : <Bot className="size-4" />}
+              </div>
+              <div className="max-w-[85%] space-y-1.5">
+                <div
+                  className={cx(
+                    'rounded-card px-3 py-2 leading-relaxed',
+                    m.role === 'user' ? 'bg-accent/15' : 'bg-surface-2',
+                  )}
+                >
+                  {m.content}
+                  {m.role === 'assistant' && (
+                    <button
+                      onClick={() => speak(m.content)}
+                      className="-my-3 ml-1 inline-flex size-11 items-center justify-center align-middle text-faint"
+                      aria-label="Nghe lại"
+                    >
+                      <Volume2 className="size-4" />
+                    </button>
+                  )}
+                </div>
+                {m.correction && (
+                  <div className="rounded-card border border-warning/30 bg-warning/10 px-3 py-2 text-sm">
+                    <span className="text-danger line-through">{m.correction.original}</span> →{' '}
+                    <span className="font-medium text-success">{m.correction.better}</span>
+                    <p className="text-caption text-muted">{m.correction.explanationVi}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+        {thinking && (
+          <div className="flex items-center gap-2 text-sm text-muted">
+            <Spinner /> Đang trả lời…
+          </div>
+        )}
+        {transcribing && (
+          <div className="flex items-center gap-2 text-sm text-muted">
+            <Spinner /> Đang chuyển giọng nói thành chữ…
+          </div>
+        )}
+        <div ref={endRef} />
+      </div>
+    </Card>
+  )
+
+  if (session)
+    return (
+      <SessionSummary
+        prompt={prompt}
+        unit="turn"
+        items={messages.filter((m) => m.role === 'user').map((m) => ({ label: m.content, score: null }))}
+        xp={xp}
+        onRetry={restart}
+      >
+        <MetricsPanel measured={session.measured} transcript={null} />
+        <FeedbackPanel session={session} prompt={prompt} />
+        {chat}
+        <AiNote />
+      </SessionSummary>
+    )
 
   return (
     <div className="space-y-3">
-      <Card padding="none">
-        <div className="flex items-center justify-between border-b border-line px-4 py-2.5 text-sm">
-          <span className="flex min-w-0 items-center gap-2 text-muted">
-            <Bot className="size-4 shrink-0 text-accent" />
-            <span className="truncate">{prompt.aiRole ?? 'Người đối thoại'}</span>
-          </span>
-          <span className="shrink-0 font-mono text-muted tabular-nums">
-            {formatClock(elapsed)} / {formatClock(prompt.durationSec)}
-          </span>
-        </div>
-        <div className="space-y-3 p-4">
-          {!started ? (
-            <div className="flex flex-col items-center gap-3 py-6 text-center">
-              <p className="text-sm text-muted">{prompt.instructionsVi}</p>
-              <Button variant="primary" size="lg" onClick={start}>
-                Bắt đầu hội thoại
-              </Button>
-              <p className="text-caption text-faint">Mỗi lượt trả lời của nhân vật dùng một lượt AI.</p>
-            </div>
-          ) : (
-            messages.map((m, i) => (
-              <div key={i} className={cx('flex gap-2', m.role === 'user' && 'flex-row-reverse')}>
-                <div
-                  className={cx(
-                    'mt-1 flex size-7 shrink-0 items-center justify-center rounded-full',
-                    m.role === 'user' ? 'bg-accent/20 text-accent' : 'bg-surface-3 text-muted',
-                  )}
-                >
-                  {m.role === 'user' ? <User className="size-4" /> : <Bot className="size-4" />}
-                </div>
-                <div className="max-w-[85%] space-y-1.5">
-                  <div
-                    className={cx(
-                      'rounded-card px-3 py-2 leading-relaxed',
-                      m.role === 'user' ? 'bg-accent/15' : 'bg-surface-2',
-                    )}
-                  >
-                    {m.content}
-                    {m.role === 'assistant' && (
-                      <button
-                        onClick={() => speak(m.content)}
-                        className="-my-3 ml-1 inline-flex size-11 items-center justify-center align-middle text-faint"
-                        aria-label="Nghe lại"
-                      >
-                        <Volume2 className="size-4" />
-                      </button>
-                    )}
-                  </div>
-                  {m.correction && (
-                    <div className="rounded-card border border-warning/30 bg-warning/10 px-3 py-2 text-sm">
-                      <span className="text-danger line-through">{m.correction.original}</span> →{' '}
-                      <span className="font-medium text-success">{m.correction.better}</span>
-                      <p className="text-caption text-muted">{m.correction.explanationVi}</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))
-          )}
-          {thinking && (
-            <div className="flex items-center gap-2 text-sm text-muted">
-              <Spinner /> Đang trả lời…
-            </div>
-          )}
-          {transcribing && (
-            <div className="flex items-center gap-2 text-sm text-muted">
-              <Spinner /> Đang chuyển giọng nói thành chữ…
-            </div>
-          )}
-          <div ref={endRef} />
-        </div>
-      </Card>
-
+      {chat}
+      <MicNotice state={rec.blocked} />
       {error && <Notice tone="warning">{error}</Notice>}
-
-      {session && (
-        <div className="space-y-3">
-          {xp > 0 && <p className="text-sm font-semibold text-accent">+{xp} XP</p>}
-          <MetricsPanel measured={session.measured} transcript={null} />
-          <FeedbackPanel session={session} prompt={prompt} />
-        </div>
-      )}
       <AiNote />
 
-      {started && !session && (
+      {started && (
         <BottomBar>
           <div className="w-full space-y-2">
             {hint && !ended && (
@@ -231,12 +260,14 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
                   void send(draft)
                 }}
               >
-                <RecordButton
+                <RecordAction
                   compact
-                  maxSeconds={60}
-                  disabled={thinking || transcribing}
-                  onRecorded={(r) => void onRecorded(r)}
-                  label="Trả lời bằng giọng nói"
+                  phase={rec.phase}
+                  elapsedSec={rec.elapsedSec}
+                  blocked={rec.blocked}
+                  disabled={thinking}
+                  idleLabel="Trả lời bằng giọng nói"
+                  onClick={rec.toggle}
                 />
                 <input
                   value={draft}

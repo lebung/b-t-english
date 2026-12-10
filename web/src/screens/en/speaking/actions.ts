@@ -4,6 +4,7 @@ import {
   buildSubmit,
   promptItems,
   sessionsOf,
+  type PromptItem,
   type SubmitInput,
   type SubmitResult,
 } from '../../../lib/en-produce/speaking'
@@ -28,3 +29,6 @@ export function useSessions() {
   const cache = useApp((s) => s.cache)
   return useMemo(() => sessionsOf(cache), [cache])
 }
+
+// Đề nhập vai và tình huống thực tế có sẵn cần AI trả lời (không gợi ý khi ngoại tuyến)
+export const needsAi = (p: PromptItem) => p.source === 'builtin' && (p.kind === 'roleplay' || p.kind === 'real-world')

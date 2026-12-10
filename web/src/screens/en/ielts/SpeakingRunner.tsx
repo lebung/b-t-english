@@ -1,9 +1,10 @@
 // Phần Speaking: giám khảo (giọng máy) hỏi Part 1, thẻ gợi ý Part 2 có 1 phút chuẩn bị, thảo luận Part 3;
 // mỗi câu ghi âm → đo quãng nghỉ (Web Audio) + chuyển thành chữ, cuối bài AI chấm band
-import { Mic, RotateCcw, Send, SkipForward, Square, Volume2 } from 'lucide-react'
+import { Mic, Send, SkipForward, Volume2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp, client } from '../../../store'
 import { needsNetwork, useOnline } from '@shared/useOnline'
+import { MicNotice, RecordAction, RecordStatus } from '../../../components/Record'
 import { Button, Card, Chip, Notice, ProgressBar } from '../../../components/ui'
 import { canRecord, speak, stopSpeaking, useRecorder } from '../../../lib/media'
 import { formatClock, processRecording } from '../../../lib/en-produce/audio'
@@ -152,19 +153,14 @@ export function SpeakingRunner({
               )}
             </div>
           )}
-          {rec.state === 'denied' && (
-            <Notice tone="danger">
-              Ứng dụng chưa được dùng micro. Mở Cài đặt của máy → cho phép micro rồi thử lại.
-            </Notice>
-          )}
+          <MicNotice state={rec.state === 'denied' ? 'denied' : null} />
           {error && <Notice tone="danger">{error} Bạn có thể ghi lại câu này hoặc bỏ qua.</Notice>}
-          <div className="text-center text-caption text-muted">
-            {busy
-              ? 'Đang chuyển giọng nói thành chữ…'
-              : rec.recording
-                ? `Đang ghi ${formatClock(rec.elapsed / 1000)} / ${formatClock(step.maxSeconds)}`
-                : `Tối đa ${step.maxSeconds} giây cho câu này.`}
-          </div>
+          <RecordStatus
+            phase={rec.recording ? 'recording' : busy ? 'processing' : 'idle'}
+            elapsedSec={rec.elapsed / 1000}
+            maxSeconds={step.maxSeconds}
+            action={error ? 'Ghi lại' : 'Trả lời'}
+          />
         </Card>
       ) : (
         <Card className="space-y-3 text-center">
@@ -209,14 +205,13 @@ export function SpeakingRunner({
             {net.disabled ? `Chấm band · ${net.title}` : 'Chấm band'}
           </Button>
         ) : rec.recording ? (
-          <Button
-            variant="danger"
+          <RecordAction
             className="ml-auto"
-            icon={<Square className="size-4" />}
+            phase="recording"
+            elapsedSec={rec.elapsed / 1000}
+            stopLabel="Dừng & lưu"
             onClick={() => void finish()}
-          >
-            Dừng & lưu
-          </Button>
+          />
         ) : (
           <>
             <Button
@@ -229,14 +224,12 @@ export function SpeakingRunner({
             >
               Bỏ qua
             </Button>
-            <Button
-              variant="primary"
-              icon={error ? <RotateCcw className="size-4" /> : <Mic className="size-4" />}
-              loading={busy}
+            <RecordAction
+              phase={busy ? 'processing' : 'idle'}
+              again={!!error}
+              idleLabel={error ? undefined : 'Trả lời'}
               onClick={() => void begin()}
-            >
-              {error ? 'Ghi lại' : 'Trả lời'}
-            </Button>
+            />
           </>
         )}
       </BottomBar>

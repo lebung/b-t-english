@@ -1,17 +1,25 @@
-// Nói đuổi và nghe-nhắc lại: nghe câu mẫu, ghi âm, xem số đo và nhận xét AI (như desktop SentencePractice)
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Turtle, Volume2 } from 'lucide-react'
+// Nói đuổi và nghe-nhắc lại: nghe câu mẫu, ghi âm, xem kết quả và nhận xét AI (như desktop SentencePractice).
+// PLAN UX 4.8: nút ghi âm nằm trong thanh đáy cạnh nút chuyển câu (vị trí cố định); kết quả chính (% khớp, từ thiếu)
+// đứng ngay sau thẻ câu, số đo thu gọn; câu cuối có "Hoàn thành" → màn hoàn thành chung.
+import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Turtle, Volume2 } from 'lucide-react'
 import { useState } from 'react'
-import { Button, Card, Notice, Spinner, cx } from '../../../components/ui'
+import { SPEAKING_TEXT } from '@shared/speakingRoom'
+import { MicNotice, RecordAction, RecordStatus, TakePlayback, useRecordControl } from '../../../components/Record'
+import { Button, Card, Notice, cx } from '../../../components/ui'
 import { processRecording } from '../../../lib/en-produce/audio'
 import type { PromptItem, SessionView } from '../../../lib/en-produce/speaking'
 import { speak, useStopSpeechOnLeave, type Recording } from '../../../lib/media'
-import { client } from '../../../store'
+import { client, useApp } from '../../../store'
 import { commitSession } from './actions'
-import { AiNote, BottomBar, FeedbackPanel, MetricsPanel, RecordButton } from './parts'
+import { AiNote, BottomBar, FeedbackPanel, MetricsPanel, SessionSummary } from './parts'
+
+const MAX_SECONDS = 30
 
 export default function Sentence({ prompt }: { prompt: PromptItem }) {
   useStopSpeechOnLeave()
+  const lang = useApp((s) => s.lang)
   const isRepeat = prompt.kind === 'repeat'
+  const total = prompt.sentences.length
   const [idx, setIdx] = useState(0)
   const [showText, setShowText] = useState(!isRepeat)
   const [busy, setBusy] = useState(false)
@@ -19,8 +27,11 @@ export default function Sentence({ prompt }: { prompt: PromptItem }) {
   const [session, setSession] = useState<SessionView | null>(null)
   const [xp, setXp] = useState(0)
   const [recUrl, setRecUrl] = useState<string | null>(null)
-  const [best, setBest] = useState<Record<number, number>>({})
+  // Điểm tốt nhất của mỗi câu đã nói (null = đã nói nhưng chưa chấm được)
+  const [best, setBest] = useState<Record<number, number | null>>({})
+  const [finished, setFinished] = useState(false)
   const sentence = prompt.sentences[idx] ?? ''
+  const last = idx >= total - 1
 
   // Chuyển sang câu khác
   const go = (i: number) => {
@@ -48,11 +59,40 @@ export default function Sentence({ prompt }: { prompt: PromptItem }) {
       title: prompt.title,
     })
     setSession(res.session)
-    setXp(res.xp)
-    if (res.score !== null) setBest((b) => ({ ...b, [idx]: Math.max(b[idx] ?? 0, res.score ?? 0) }))
+    setXp((x) => x + res.xp)
+    const at = idx
+    setBest((b) => ({
+      ...b,
+      [at]: res.score === null ? (b[at] ?? null) : Math.max(b[at] ?? 0, res.score),
+    }))
     setShowText(true)
     setBusy(false)
   }
+
+  const rec = useRecordControl({ maxSeconds: MAX_SECONDS, busy, onRecorded: (r) => void onRecorded(r) })
+
+  const restart = () => {
+    setFinished(false)
+    setBest({})
+    setXp(0)
+    go(0)
+  }
+
+  if (finished)
+    return (
+      <SessionSummary
+        prompt={prompt}
+        items={prompt.sentences.map((s, i) => ({ label: s, score: i in best ? best[i] : undefined }))}
+        xp={xp}
+        onRetryWeak={(i) => {
+          setFinished(false)
+          go(i)
+        }}
+        onRetry={restart}
+      />
+    )
+
+  const said = Object.keys(best).length
 
   return (
     <div className="space-y-3">
@@ -64,14 +104,15 @@ export default function Sentence({ prompt }: { prompt: PromptItem }) {
             className="flex h-11 items-center"
             aria-label={`Câu ${i + 1}`}
             aria-selected={i === idx}
+            role="tab"
           >
             <span
               className={cx(
                 'block h-2 w-7 rounded-full',
                 i === idx
                   ? 'bg-accent'
-                  : best[i] !== undefined
-                    ? (best[i] ?? 0) >= 0.8
+                  : i in best
+                    ? (best[i] ?? 1) >= 0.8
                       ? 'bg-success'
                       : 'bg-warning'
                     : 'bg-surface-3',
@@ -83,7 +124,7 @@ export default function Sentence({ prompt }: { prompt: PromptItem }) {
 
       <Card className="text-center">
         <div className="text-caption font-semibold text-muted">
-          Câu {idx + 1}/{prompt.sentences.length}
+          Câu {idx + 1}/{total}
         </div>
         <p
           className={cx(
@@ -113,30 +154,23 @@ export default function Sentence({ prompt }: { prompt: PromptItem }) {
         <p className="mt-2 text-sm text-muted">
           {isRepeat ? 'Nghe rồi nhắc lại theo trí nhớ, không nhìn chữ.' : 'Nghe rồi nói theo cùng tốc độ và nhịp điệu.'}
         </p>
-        <div className="mt-4">
-          <RecordButton key={idx} maxSeconds={30} disabled={busy} onRecorded={(r) => void onRecorded(r)} />
+        <div className="mt-3">
+          <RecordStatus
+            phase={rec.phase}
+            elapsedSec={rec.elapsedSec}
+            maxSeconds={MAX_SECONDS}
+            action={session ? 'Ghi lại' : undefined}
+          />
         </div>
-        {busy && (
-          <div className="mt-3 flex items-center justify-center gap-2 text-sm text-muted">
-            <Spinner /> Đang đo và chuyển thành chữ…
-          </div>
-        )}
       </Card>
 
+      <MicNotice state={rec.blocked} />
       {error && <Notice tone="warning">{error}</Notice>}
 
       {session && (
         <div className="space-y-3">
-          {xp > 0 && <p className="text-sm font-semibold text-accent">+{xp} XP</p>}
-          {recUrl && (
-            <div className="flex items-center gap-2 rounded-card border border-line bg-surface p-2">
-              <audio controls src={recUrl} className="h-10 min-w-0 flex-1" />
-              <Button size="sm" variant="ghost" icon={<Volume2 className="size-4" />} onClick={() => speak(sentence)}>
-                Mẫu
-              </Button>
-            </div>
-          )}
           <MetricsPanel measured={session.measured} transcript={session.transcript || null} />
+          <TakePlayback url={recUrl} model={sentence} />
           <FeedbackPanel key={session.key} session={session} prompt={prompt} />
         </div>
       )}
@@ -145,21 +179,43 @@ export default function Sentence({ prompt }: { prompt: PromptItem }) {
       <BottomBar>
         <Button
           variant="ghost"
+          className="w-11 px-0"
           icon={<ArrowLeft className="size-4" />}
-          disabled={idx === 0}
+          aria-label="Câu trước"
+          disabled={idx === 0 || rec.phase !== 'idle'}
           onClick={() => go(idx - 1)}
-        >
-          Trước
-        </Button>
-        <Button
-          variant={session ? 'primary' : 'secondary'}
+        />
+        <RecordAction
           className="flex-1"
-          icon={<ArrowRight className="size-4" />}
-          disabled={idx >= prompt.sentences.length - 1}
-          onClick={() => go(idx + 1)}
-        >
-          Câu tiếp
-        </Button>
+          phase={rec.phase}
+          elapsedSec={rec.elapsedSec}
+          blocked={rec.blocked}
+          again={!!session}
+          primary={!session}
+          onClick={rec.toggle}
+        />
+        {last ? (
+          <Button
+            variant={session ? 'primary' : 'secondary'}
+            className="flex-1"
+            icon={<Check className="size-4" />}
+            disabled={said === 0 || rec.phase !== 'idle'}
+            onClick={() => setFinished(true)}
+            data-testid="speaking-finish"
+          >
+            {SPEAKING_TEXT[lang].finish}
+          </Button>
+        ) : (
+          <Button
+            variant={session ? 'primary' : 'secondary'}
+            className="flex-1"
+            icon={<ArrowRight className="size-4" />}
+            disabled={rec.phase !== 'idle'}
+            onClick={() => go(idx + 1)}
+          >
+            Câu tiếp
+          </Button>
+        )}
       </BottomBar>
     </div>
   )

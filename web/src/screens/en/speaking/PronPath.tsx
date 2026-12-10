@@ -3,8 +3,9 @@ import type { PhonemeEntry } from '@shared/packs'
 import { BookOpen, CheckCircle2, Dumbbell, GraduationCap, Play } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { ContinueCard } from '../../../components/Library'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, cx, ErrorState, ProgressBar, SectionTitle, Segmented } from '../../../components/ui'
+import { Card, Chip, cx, ErrorState, ProgressBar, SectionTitle, Segmented } from '../../../components/ui'
 import { pronOverview, pronPack } from '../../../lib/en-produce/speaking'
 import type { PronLessonSummary } from '../../../lib/en-produce/speaking-core'
 import { useApp } from '../../../store'
@@ -54,14 +55,21 @@ export default function PronPath() {
         </span>
       </div>
       {next && (
-        <Button
-          variant="primary"
-          className="w-full"
+        <ContinueCard
+          label={doneCount ? 'Học tiếp' : 'Bắt đầu lộ trình'}
+          title={next.title}
+          meta={
+            next.type === 'theory'
+              ? 'Lý thuyết'
+              : next.type === 'practice'
+                ? `Luyện · ${next.wordCount} từ`
+                : 'Kiểm tra'
+          }
+          action={doneCount ? 'Học tiếp' : 'Bắt đầu học'}
           icon={<Play className="size-4" />}
-          onClick={() => navigate(`/speaking/pronunciation/${next.id}`)}
-        >
-          <span className="truncate">Học tiếp: {next.title}</span>
-        </Button>
+          onAction={() => navigate(`/speaking/pronunciation/${next.id}`)}
+          testId="pron-continue"
+        />
       )}
       <Segmented
         value={tab}
@@ -145,7 +153,7 @@ function LessonTile({ l, highlight }: { l: PronLessonSummary; highlight: boolean
     >
       <Icon className={cx('size-4 shrink-0', l.completed ? 'text-success' : 'text-muted')} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-medium">{l.title}</div>
+        <div className="line-clamp-2 text-sm font-medium [overflow-wrap:anywhere]">{l.title}</div>
         <div className="text-caption text-faint">
           {l.type === 'theory' ? 'Lý thuyết' : l.type === 'practice' ? `Luyện · ${l.wordCount} từ` : 'Kiểm tra'}
         </div>

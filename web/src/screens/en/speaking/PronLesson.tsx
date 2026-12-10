@@ -13,23 +13,13 @@ import {
   ThumbsUp,
   Turtle,
   Volume2,
-  XCircle,
 } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { shuffled } from '@core/shuffle'
 import { usePageTitle } from '../../../components/Page'
-import {
-  Button,
-  Card,
-  Chip,
-  cx,
-  NotFoundState,
-  Notice,
-  ProgressBar,
-  SectionTitle,
-  Spinner,
-} from '../../../components/ui'
+import { MicNotice, RecordAction, RecordStatus, TakePlayback, useRecordControl } from '../../../components/Record'
+import { Button, Card, Chip, cx, NotFoundState, Notice, ProgressBar, SectionTitle } from '../../../components/ui'
 import { askAi, aiErrorText } from '../../../lib/ai'
 import { processRecording } from '../../../lib/en-produce/audio'
 import {
@@ -44,7 +34,7 @@ import {
 } from '../../../lib/en-produce/speaking'
 import { speak, useStopSpeechOnLeave, type Recording } from '../../../lib/media'
 import { client, useApp } from '../../../store'
-import { AiNote, BottomBar, RecordButton, Ring } from './parts'
+import { AiNote, BottomBar, Ring } from './parts'
 import { AlignmentView, CadenceAttribution, PhonemeSheet, TheoryView } from './pron-parts'
 
 const TYPE_META = {
@@ -179,9 +169,10 @@ function TheoryLesson({ view }: { view: PronLessonDetail }) {
               <button
                 key={w}
                 onClick={() => speak(w)}
-                className="inline-flex min-h-11 items-center gap-1 rounded-control border border-line px-2.5 text-sm"
+                aria-label={`Nghe: ${w}`}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-line px-3 text-body active:border-accent active:bg-surface-2"
               >
-                <Volume2 className="size-3.5 text-faint" />
+                <Volume2 className="size-4 text-accent" />
                 {w}
               </button>
             ))}
@@ -238,6 +229,9 @@ function WordDrill({ view: lessonView }: { view: PronLessonDetail }) {
   const started = useRef(Date.now())
   const word = view.words[idx]
   const res = results[idx]
+  // Nút ghi âm dùng chung trong thanh đáy (PLAN UX 4.8); bản ghi đi qua ref vì onRecorded khai báo sau
+  const onRec = useRef<(r: Recording) => void>(() => undefined)
+  const rec = useRecordControl({ maxSeconds: 8, busy, onRecorded: (r) => onRec.current(r) })
 
   if (view.words.length === 0)
     return (
@@ -277,6 +271,8 @@ function WordDrill({ view: lessonView }: { view: PronLessonDetail }) {
       setBusy(false)
     }
   }
+
+  onRec.current = (r) => void onRecorded(r)
 
   const selfRate = (score: number) => setResults((r) => ({ ...r, [idx]: { score, method: 'self' } }))
 
@@ -408,21 +404,21 @@ function WordDrill({ view: lessonView }: { view: PronLessonDetail }) {
             </Button>
           </div>
         )}
-        <div className="mt-4">
-          <RecordButton key={idx} maxSeconds={8} disabled={busy} onRecorded={(r) => void onRecorded(r)} />
+        <div className="mt-3">
+          <RecordStatus
+            phase={rec.phase}
+            elapsedSec={rec.elapsedSec}
+            maxSeconds={8}
+            action={recUrl ? 'Ghi lại' : undefined}
+          />
         </div>
-        {busy && (
-          <p className="mt-3 flex items-center justify-center gap-2 text-sm text-muted">
-            <Spinner /> Đang ước lượng âm bạn phát ra…
-          </p>
-        )}
       </Card>
 
+      <MicNotice state={rec.blocked} />
       {error && <Notice tone="warning">{error}</Notice>}
 
       {recUrl && (
         <Card className="space-y-3">
-          <audio controls src={recUrl} className="w-full" />
           {res?.estimate ? (
             <div className="space-y-2">
               <div className="flex items-center gap-2">
@@ -481,6 +477,7 @@ function WordDrill({ view: lessonView }: { view: PronLessonDetail }) {
               </div>
             )
           )}
+          <TakePlayback url={recUrl} model={showModel ? word.word : null} />
         </Card>
       )}
 
@@ -507,18 +504,30 @@ function WordDrill({ view: lessonView }: { view: PronLessonDetail }) {
       <AiNote />
 
       <BottomBar>
-        <span className="w-6 shrink-0">
-          {res ? (
-            res.score >= view.passScore ? (
-              <CheckCircle2 className="size-5 text-success" />
-            ) : (
-              <XCircle className="size-5 text-warning" />
-            )
-          ) : null}
-        </span>
-        {!res && (
+        <RecordAction
+          className="flex-1"
+          phase={rec.phase}
+          elapsedSec={rec.elapsedSec}
+          blocked={rec.blocked}
+          again={!!recUrl}
+          primary={!res}
+          onClick={rec.toggle}
+        />
+        {res ? (
+          <Button
+            variant="primary"
+            className="flex-1"
+            icon={res.score >= view.passScore ? <CheckCircle2 className="size-4" /> : <ArrowRight className="size-4" />}
+            disabled={rec.phase !== 'idle'}
+            onClick={next}
+          >
+            {idx < view.words.length - 1 ? 'Từ tiếp' : 'Hoàn thành'}
+          </Button>
+        ) : (
           <Button
             variant="ghost"
+            className="flex-1"
+            disabled={rec.phase !== 'idle'}
             onClick={() => {
               selfRate(0)
               next()
@@ -527,15 +536,6 @@ function WordDrill({ view: lessonView }: { view: PronLessonDetail }) {
             Bỏ qua
           </Button>
         )}
-        <Button
-          variant={res ? 'primary' : 'secondary'}
-          className="flex-1"
-          icon={<ArrowRight className="size-4" />}
-          disabled={!res}
-          onClick={next}
-        >
-          {idx < view.words.length - 1 ? 'Từ tiếp' : 'Hoàn thành'}
-        </Button>
       </BottomBar>
     </div>
   )

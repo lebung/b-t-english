@@ -1,20 +1,34 @@
-// Thành phần dùng chung của Phòng nói: nút ghi âm, số đo, nhận xét AI, vòng điểm
-import { Activity, Clock, Gauge, Mic, MicOff, PauseCircle, Sparkles, Square, Volume2, Wand2 } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+// Thành phần dùng chung của Phòng nói: kết quả một lượt ghi, số đo (thu gọn), nhận xét AI, vòng điểm, màn hoàn thành
+// chung (PLAN UX 4.8). Nút ghi âm và câu báo micro ở components/Record.tsx (dùng chung với IELTS Nói).
+import { Activity, ChevronDown, Clock, Gauge, Mic, PauseCircle, Sparkles, Volume2, Wand2 } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { pickLibraryItems } from '@shared/library'
+import {
+  SPEAKING_TEXT,
+  speakingNextStep,
+  speakingSummary,
+  type SpeakingNextKind,
+  type SpokenItem,
+} from '@shared/speakingRoom'
 import type { SpeakingMeasured } from '@shared/types'
+import { NextStepCard, StatStrip } from '../../../components/NextStep'
 import {
   ActionBar,
   Button,
+  Card,
   Chip,
   cx,
+  ListCard,
   NeedsNetworkNotice,
   Notice,
   ProgressBar,
+  SectionTitle,
   Sheet,
   Stat,
 } from '../../../components/ui'
 import { askAi, aiErrorText } from '../../../lib/ai'
-import { formatClock } from '../../../lib/en-produce/audio'
+import { skillLevel } from '../../../lib/en-produce/learner'
 import {
   feedbackInput,
   feedbackRows,
@@ -22,8 +36,9 @@ import {
   type PromptItem,
   type SessionView,
 } from '../../../lib/en-produce/speaking'
-import { speak, stopSpeaking, useRecorder, type Recording } from '../../../lib/media'
+import { speak } from '../../../lib/media'
 import { client, useApp } from '../../../store'
+import { needsAi, usePrompts } from './actions'
 
 // Vòng tiến độ SVG (value 0..1)
 export function Ring({ value, size = 64, children }: { value: number; size?: number; children?: ReactNode }) {
@@ -70,117 +85,6 @@ export function SpeakButton({ text, rate, label }: { text: string; rate?: number
   )
 }
 
-const MIC_TEXT = {
-  denied: 'Ứng dụng chưa được phép dùng micro. Vào Cài đặt của máy → ứng dụng này → bật Micro rồi thử lại.',
-  unsupported: 'Máy hoặc trình duyệt này không ghi âm được. Bạn vẫn có thể gõ câu trả lời ở các bài hội thoại.',
-}
-
-// Nút ghi âm lớn: bấm để ghi, bấm lần nữa để dừng; tự dừng ở maxSeconds
-export function RecordButton({
-  maxSeconds,
-  disabled,
-  onRecorded,
-  label = 'Bấm để ghi âm',
-  compact = false,
-}: {
-  maxSeconds: number
-  disabled?: boolean
-  onRecorded: (rec: Recording) => void
-  label?: string
-  /** Nút tròn 44px không kèm chữ (thanh nhập của hội thoại). */
-  compact?: boolean
-}) {
-  const rec = useRecorder((maxSeconds + 5) * 1000)
-  const stopping = useRef(false)
-  const done = useRef(onRecorded)
-  useEffect(() => {
-    done.current = onRecorded
-  }, [onRecorded])
-
-  const recStop = rec.stop
-  const stop = useCallback(async () => {
-    if (stopping.current) return
-    stopping.current = true
-    const r = await recStop()
-    stopping.current = false
-    if (r) done.current(r)
-  }, [recStop])
-
-  // Hết giờ thì tự dừng (bộ ghi chỉ trả bản ghi khi gọi stop)
-  useEffect(() => {
-    if (rec.recording && rec.elapsed >= maxSeconds * 1000) void stop()
-  }, [rec.recording, rec.elapsed, maxSeconds, stop])
-
-  const toggle = () => {
-    if (rec.recording) void stop()
-    else {
-      stopSpeaking()
-      void rec.start()
-    }
-  }
-
-  const blocked = rec.state === 'denied' || rec.state === 'unsupported'
-  if (compact)
-    return (
-      <button
-        type="button"
-        onClick={toggle}
-        disabled={(disabled && !rec.recording) || rec.state === 'unsupported'}
-        aria-label={rec.recording ? 'Dừng ghi âm' : blocked ? MIC_TEXT[rec.state as keyof typeof MIC_TEXT] : label}
-        title={blocked ? MIC_TEXT[rec.state as keyof typeof MIC_TEXT] : undefined}
-        className={cx(
-          'relative flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full px-3 active:scale-95 disabled:opacity-40',
-          rec.recording ? 'bg-danger text-bg' : 'bg-accent text-accent-ink',
-        )}
-      >
-        {rec.recording ? (
-          <>
-            <Square className="size-4" />
-            <span className="font-mono text-caption">{formatClock(rec.elapsed / 1000)}</span>
-          </>
-        ) : blocked ? (
-          <MicOff className="size-5" />
-        ) : (
-          <Mic className="size-5" />
-        )}
-      </button>
-    )
-
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <button
-        type="button"
-        onClick={toggle}
-        disabled={(disabled && !rec.recording) || rec.state === 'unsupported'}
-        aria-label={rec.recording ? 'Dừng ghi âm' : label}
-        className={cx(
-          'relative flex size-20 items-center justify-center rounded-full shadow-card transition-transform active:scale-95 disabled:opacity-40',
-          rec.recording ? 'bg-danger text-bg' : 'bg-accent text-accent-ink',
-        )}
-      >
-        {rec.recording && <span className="absolute inset-0 animate-ping rounded-full bg-danger/30" />}
-        {rec.recording ? (
-          <Square className="relative size-7" />
-        ) : rec.state === 'unsupported' || rec.state === 'denied' ? (
-          <MicOff className="size-8" />
-        ) : (
-          <Mic className="size-8" />
-        )}
-      </button>
-      <span className="text-sm text-muted tabular-nums">
-        {rec.recording
-          ? `Đang ghi ${formatClock(rec.elapsed / 1000)} / ${formatClock(maxSeconds)} – bấm để dừng`
-          : label}
-      </span>
-      {blocked && (
-        <div className="w-full">
-          <Notice tone="warning">{MIC_TEXT[rec.state as keyof typeof MIC_TEXT]}</Notice>
-        </div>
-      )}
-    </div>
-  )
-}
-
 // Ghi chú AI máy chủ (một lần mỗi màn)
 export function AiNote() {
   const [open, setOpen] = useState(false)
@@ -215,45 +119,14 @@ export function AiNote() {
   )
 }
 
-// Bảng số đo khách quan của phiên
+// Kết quả một lượt ghi (PLAN UX 4.8, d-en-productive-10): kết quả chính đứng trước – vòng % khớp và chip từ
+// thiếu/thừa, chữ nhận dạng – còn bốn số đo (thời lượng, thời gian có tiếng, tốc độ, ngắt quãng) gộp vào mục thu gọn
+// "Chi tiết số đo" ở sau.
 export function MetricsPanel({ measured, transcript }: { measured: SpeakingMeasured; transcript: string | null }) {
+  const [open, setOpen] = useState(false)
+  const lang = useApp((s) => s.lang)
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2 text-caption font-semibold text-muted">
-        <Activity className="size-4" /> Đo từ bản ghi âm
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <Stat
-          label="Thời lượng"
-          value={
-            <span className="inline-flex items-center gap-1">
-              <Clock className="size-4 text-faint" />
-              {measured.durationSec}s
-            </span>
-          }
-        />
-        <Stat label="Thời gian có tiếng" value={`${measured.speakingSec}s`} />
-        <Stat
-          label="Tốc độ nói"
-          value={
-            <span className="inline-flex items-center gap-1">
-              <Gauge className="size-4 text-faint" />
-              {measured.wordsPerMinute ?? '—'}
-            </span>
-          }
-          hint={measured.wordsPerMinute !== null ? 'từ/phút (tự nhiên ≈ 120–160)' : 'cần chữ nhận dạng'}
-        />
-        <Stat
-          label="Ngắt quãng"
-          value={
-            <span className="inline-flex items-center gap-1">
-              <PauseCircle className="size-4 text-faint" />
-              {measured.pauseCount}
-            </span>
-          }
-          hint={`dài nhất ${measured.longestPauseSec}s`}
-        />
-      </div>
+    <div className="space-y-3" data-testid="take-result">
       {measured.wordAccuracy !== null && (
         <div className="flex items-center gap-3 rounded-card bg-surface-2 p-3">
           <Ring value={measured.wordAccuracy}>{Math.round(measured.wordAccuracy * 100)}%</Ring>
@@ -291,6 +164,56 @@ export function MetricsPanel({ measured, transcript }: { measured: SpeakingMeasu
           <p className="mt-1 italic">“{transcript}”</p>
         </div>
       )}
+      <div>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="w-full justify-between"
+          icon={<Activity className="size-4" />}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+          data-testid="metrics-toggle"
+        >
+          <span className="flex-1 text-left">
+            {SPEAKING_TEXT[lang].metrics} · {measured.durationSec}s
+          </span>
+          <ChevronDown className={cx('size-4 transition-transform', open && 'rotate-180')} />
+        </Button>
+        {open && (
+          <div className="mt-2 grid grid-cols-2 gap-2" data-testid="metrics-details">
+            <Stat
+              label="Thời lượng"
+              value={
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="size-4 text-muted" />
+                  {measured.durationSec}s
+                </span>
+              }
+            />
+            <Stat label="Thời gian có tiếng" value={`${measured.speakingSec}s`} />
+            <Stat
+              label="Tốc độ nói"
+              value={
+                <span className="inline-flex items-center gap-1">
+                  <Gauge className="size-4 text-muted" />
+                  {measured.wordsPerMinute ?? '—'}
+                </span>
+              }
+              hint={measured.wordsPerMinute !== null ? 'từ/phút (tự nhiên ≈ 120–160)' : 'cần chữ nhận dạng'}
+            />
+            <Stat
+              label="Ngắt quãng"
+              value={
+                <span className="inline-flex items-center gap-1">
+                  <PauseCircle className="size-4 text-muted" />
+                  {measured.pauseCount}
+                </span>
+              }
+              hint={`dài nhất ${measured.longestPauseSec}s`}
+            />
+          </div>
+        )}
+      </div>
     </div>
   )
 }
@@ -380,9 +303,6 @@ export function FeedbackPanel({
       <div className="flex flex-wrap items-center gap-2">
         <Sparkles className="size-4 text-accent" />
         <span className="text-caption font-semibold text-muted">Nhận xét của huấn luyện viên (AI ước lượng)</span>
-        <span className="ml-auto flex items-center gap-1.5 text-sm text-muted">
-          Trình độ <Chip tone="accent">{fb.cefrEstimate}</Chip>
-        </span>
       </div>
       <ScoreRow label="Phát âm" score={fb.pronunciation.score}>
         {fb.pronunciation.notes.map((n, i) => (
@@ -419,6 +339,9 @@ export function FeedbackPanel({
         </div>
       )}
       <p className="text-sm text-muted italic">{fb.encouragement}</p>
+      <p className="text-caption text-muted">
+        Trình độ ước lượng: {fb.cefrEstimate} · thang điểm /10 ở trên là điểm chính
+      </p>
     </div>
   )
 }
@@ -426,4 +349,102 @@ export function FeedbackPanel({
 // Thanh hành động của màn (ActionBar của thư viện)
 export function BottomBar({ children }: { children: ReactNode }) {
   return <ActionBar>{children}</ActionBar>
+}
+
+// Bài nói tiếp theo hợp trình độ (cùng luật với thẻ gợi ý của trang Phòng nói), bỏ đề đang làm
+export function useNextPrompt(current: PromptItem): PromptItem | null {
+  const cache = useApp((s) => s.cache)
+  const prompts = usePrompts()
+  const level = skillLevel(cache, 'speaking').cefr
+  return useMemo(() => {
+    const pool = prompts.filter((p) => p.id !== current.id && !needsAi(p))
+    const pick = pickLibraryItems(pool, level, (p) => ({ cefr: p.cefr, inProgress: false, done: p.attempts > 0 }))
+    return pick.items[0] ?? null
+  }, [prompts, level, current.id])
+}
+
+/**
+ * Màn hoàn thành chung cho mọi dạng luyện nói (PLAN UX 4.8, d-en-productive-04): số câu đã nói, điểm khớp trung bình,
+ * câu cần luyện lại, XP, và NextStepCard (một nút chính: luyện lại câu yếu / bài tiếp theo / về Phòng nói).
+ */
+export function SessionSummary({
+  prompt,
+  items,
+  xp,
+  unit = 'sentence',
+  onRetryWeak,
+  onRetry,
+  children,
+}: {
+  prompt: PromptItem
+  items: SpokenItem[]
+  xp: number
+  unit?: 'sentence' | 'turn'
+  /** Luyện lại từ câu yếu nhất (chỉ số câu). Không có thì "Luyện lại câu yếu" làm lại cả bài. */
+  onRetryWeak?: (index: number) => void
+  onRetry: () => void
+  /** Kết quả chi tiết (số đo, nhận xét AI) đặt sau thẻ bước tiếp theo. */
+  children?: ReactNode
+}) {
+  const lang = useApp((s) => s.lang)
+  const t = SPEAKING_TEXT[lang]
+  const navigate = useNavigate()
+  const next = useNextPrompt(prompt)
+  const sum = speakingSummary(items, xp)
+  const plan = speakingNextStep(sum, next?.title ?? null, lang)
+  const act = (k: SpeakingNextKind) => {
+    if (k === 'retry-weak' && sum.weak[0]) {
+      if (onRetryWeak) onRetryWeak(sum.weak[0].index)
+      else onRetry()
+    } else if (k === 'next-prompt' && next) navigate(`/speaking/practice/${next.id}`)
+    else if (k === 'retry') onRetry()
+    else navigate('/speaking')
+  }
+  return (
+    <div className="space-y-3" data-testid="speaking-summary">
+      <Card>
+        <h2 className="text-body font-semibold">{t.summaryTitle}</h2>
+        <p className="mt-0.5 text-sm text-muted">{prompt.title}</p>
+        <StatStrip
+          className="mt-3"
+          testId="speaking-summary-stats"
+          items={[
+            { label: t.statCount, value: `${sum.done}/${sum.total}` },
+            {
+              label: t.statScore,
+              value: sum.avg === null ? '–' : `${Math.round(sum.avg * 100)}%`,
+              tone: sum.avg === null ? undefined : sum.avg >= 0.8 ? 'success' : 'warning',
+            },
+            { label: t.statWeak, value: sum.weak.length, tone: sum.weak.length ? 'warning' : undefined },
+            { label: t.statXp, value: `+${sum.xp}`, tone: 'accent' },
+          ]}
+        />
+        {sum.done > 0 && sum.avg === null && <p className="mt-2 text-caption text-muted">{t.noScoreNote}</p>}
+        {sum.avg !== null && sum.weak.length === 0 && <p className="mt-2 text-sm text-success">{t.allGood}</p>}
+      </Card>
+      <NextStepCard
+        plan={plan}
+        onAction={act}
+        icon={plan.kind === 'next-prompt' ? <Mic className="size-5" /> : undefined}
+        testId="speaking-summary-next"
+      />
+      {sum.weak.length > 0 && (
+        <>
+          <SectionTitle>{t.weakTitle}</SectionTitle>
+          <ListCard>
+            {sum.weak.map((w) => (
+              <div key={w.index} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+                <span className="w-14 shrink-0 text-caption text-muted tabular-nums">
+                  {unit === 'turn' ? 'Lượt' : 'Câu'} {w.index + 1}
+                </span>
+                <span className="min-w-0 flex-1 line-clamp-2">{w.label}</span>
+                <Chip tone="warning">{Math.round(w.score * 100)}%</Chip>
+              </div>
+            ))}
+          </ListCard>
+        </>
+      )}
+      {children}
+    </div>
+  )
 }
