@@ -241,7 +241,6 @@ export default function Lesson() {
         action={
           d.vocabulary.length > 0 ? (
             <Button
-              size="sm"
               variant={allSaved ? 'ghost' : 'primary'}
               icon={<BookmarkPlus className="size-4" />}
               disabled={allSaved}

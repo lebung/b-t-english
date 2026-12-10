@@ -12,6 +12,10 @@ const ALLOWED = new Set([
   'Segoe UI Bold',
   'Segoe UI Emoji',
   'Segoe UI Symbol',
+  // Font code hệ thống Windows 11 cho pre/code (--default-mono-font-family, UX GĐ1a 1.2)
+  'Cascadia Mono',
+  'Cascadia Code',
+  'Consolas',
 ])
 
 const ROUTES = [

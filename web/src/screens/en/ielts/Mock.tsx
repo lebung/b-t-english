@@ -103,7 +103,6 @@ function Mock({ pack, n }: { pack: IeltsPack; n: number }) {
               </button>
             ) : (
               <Button
-                size="sm"
                 variant={s === next ? 'primary' : 'secondary'}
                 icon={<Play className="size-4" />}
                 onClick={() => start(s)}

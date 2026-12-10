@@ -260,7 +260,6 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
             <div className="flex items-center justify-between gap-2">
               <span className="text-caption text-muted">Đã nói {userTurns} lượt</span>
               <Button
-                size="sm"
                 variant={ended ? 'primary' : 'secondary'}
                 icon={<Flag className="size-4" />}
                 disabled={userTurns === 0}
