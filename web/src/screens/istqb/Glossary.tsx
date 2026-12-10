@@ -1,6 +1,6 @@
 // Thuật ngữ ISTQB (desktop GlossaryPage): số liệu thuật ngữ (kể cả đang sai), tra cứu có lọc "chỉ thuật ngữ đang sai",
 // định nghĩa gốc tiếng Anh kèm nguồn và liên kết TBoK, giải thích tiếng Việt, và luyện thuật ngữ
-import { BookA, CheckCircle2, ExternalLink, RotateCcw, Search, XCircle } from 'lucide-react'
+import { ArrowUp, BookA, CheckCircle2, ChevronDown, ExternalLink, RotateCcw, Search, XCircle } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { CONFIDENCE_VI } from '@modules/istqb/shared/analysis'
 import type { GlossaryEntry } from '@modules/istqb/shared/types'
@@ -27,6 +27,7 @@ import {
   termStats,
   type TermQuestion,
 } from '../../lib/glossary'
+import { scrollMainToTop } from '../../lib/scroll'
 import { useApp } from '../../store'
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd')
@@ -41,7 +42,12 @@ function TermBody({ t, onOpen }: { t: GlossaryEntry; onOpen: (slug: string) => v
   return (
     <div className="space-y-2.5 text-sm leading-relaxed">
       <blockquote className="border-l-4 border-accent/50 pl-3 italic">{t.definition}</blockquote>
-      {t.explainVi && <p>{t.explainVi}</p>}
+      {t.explainVi && (
+        <div>
+          <div className="text-caption font-semibold text-muted">Giải thích tiếng Việt</div>
+          <p>{t.explainVi}</p>
+        </div>
+      )}
       {t.exampleVi && (
         <p className="rounded-control bg-surface-2 px-3 py-2 text-muted">
           <span className="font-semibold text-text">Ví dụ: </span>
@@ -118,16 +124,19 @@ function Lookup() {
   }
   return (
     <div className="space-y-3">
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
-        <Input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Tìm thuật ngữ Anh hoặc Việt"
-          className="pl-9"
-          type="search"
-          aria-label="Tìm thuật ngữ"
-        />
+      {/* Ô tìm dính đầu vùng cuộn: giữa danh sách 97 thuật ngữ vẫn tra từ khác ngay (PLAN UX 2.9) */}
+      <div className="sticky top-0 z-[5] -mx-4 bg-bg px-4 py-2" data-testid="istqb-glossary-search">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Tìm thuật ngữ Anh hoặc Việt"
+            className="pl-9"
+            type="search"
+            aria-label="Tìm thuật ngữ"
+          />
+        </div>
       </div>
       <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
         {[null, ...CHAPTERS].map((c) => (
@@ -211,6 +220,11 @@ function Lookup() {
                       {s.correct}/{s.answered}
                     </Chip>
                   )}
+                  {/* Dấu mở rộng: bấm dòng để xem định nghĩa và giải thích tiếng Việt */}
+                  <ChevronDown
+                    className={cx('size-5 shrink-0 text-faint transition-transform', isOpen && 'rotate-180')}
+                    aria-hidden
+                  />
                 </button>
                 {isOpen && (
                   <div className="px-4 pb-4">
@@ -221,6 +235,16 @@ function Lookup() {
             )
           })}
         </ListCard>
+      )}
+      {list.length > 12 && (
+        <Button
+          className="w-full"
+          icon={<ArrowUp className="size-4" />}
+          onClick={() => scrollMainToTop({ smooth: true })}
+          data-testid="istqb-glossary-top"
+        >
+          Lên đầu
+        </Button>
       )}
       <p className="px-1 text-caption text-faint" data-testid="istqb-glossary-attribution">
         Định nghĩa tiếng Anh: ISTQB® Glossary v{GLOSSARY.glossaryVersion} ({GLOSSARY.source}), © ISTQB, cấp phép{' '}
@@ -394,6 +418,8 @@ function Numbers() {
   const stats = useMemo(() => termStats(cache), [cache])
   const acc = useMemo(() => terminologyAccuracy(stats), [stats])
   const wrongNow = [...stats.values()].filter((s) => s.lastWrong).length
+  // Chưa luyện thuật ngữ nào: không bày 4 ô số 0 và gạch ngang trên đầu trang
+  if (acc.answered === 0) return null
   return (
     <div className="grid grid-cols-2 gap-2" data-testid="istqb-terminology">
       <Stat label="Độ chính xác" value={acc.pct === null ? '–' : `${acc.pct}%`} hint={CONFIDENCE_VI[acc.confidence]} />

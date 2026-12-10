@@ -1,9 +1,20 @@
 // Lộ trình học ISTQB (desktop LearnPage): vòng "đã nắm", lọc theo trạng thái học và chương, tìm kiếm,
 // bài học theo chương và Learning Objective kèm trạng thái và mức nắm vững của từng LO
-import { CheckCircle2, Circle, CircleDot, GraduationCap, RotateCcw, Search, type LucideIcon } from 'lucide-react'
+import {
+  BookOpenText,
+  CheckCircle2,
+  ChevronDown,
+  Circle,
+  CircleDot,
+  GraduationCap,
+  RotateCcw,
+  Search,
+  type LucideIcon,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { chapterLabel, kLabel } from '@shared/istqbLabels'
+import { latestResume, parseSpots, readingStoreKey, resumeText, studyTimeText } from '@shared/reading'
 import { Card, Chip, Input, ListCard, RowLink, cx } from '../../components/ui'
 import { Help, ScoreRing, softTone, StackBar, toneText, type Tone } from '../../lib/istqb-analysis/kit'
 import {
@@ -14,6 +25,7 @@ import {
   type LearnStatus,
 } from '../../lib/istqb-analysis/views'
 import { BandChip, LESSONS, SYLLABUS, useIstqb } from './parts'
+import { kv, useApp } from '../../store'
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd')
 
@@ -33,6 +45,9 @@ const CHAPTERS = [1, 2, 3, 4, 5, 6]
 
 export default function IstqbLearn() {
   const { mastery } = useIstqb()
+  const userId = useApp((s) => s.userId)
+  // Bài đọc dở gần nhất trên máy này (ReadingLayout nhớ chỗ đọc, PLAN UX 2.9)
+  const resume = useMemo(() => latestResume(parseSpots(kv.get(readingStoreKey(userId))), 'istqb-lesson'), [userId])
   const [params, setParams] = useSearchParams()
   const chapterParam = Number(params.get('chapter'))
   const chapter = chapterParam >= 1 && chapterParam <= 6 ? chapterParam : 0
@@ -79,6 +94,20 @@ export default function IstqbLearn() {
 
   return (
     <div className="space-y-3" data-testid="page-istqb-learn">
+      {resume && LESSONS[resume.id] && (
+        <ListCard>
+          <RowLink to={`/istqb/learn/${resume.id}`}>
+            <div className="flex items-start gap-2.5" data-testid="istqb-learn-resume">
+              <BookOpenText className="mt-0.5 size-5 shrink-0 text-accent" />
+              <div className="min-w-0 flex-1">
+                <div className="text-caption font-semibold text-accent">Đọc tiếp</div>
+                <div className="text-sm font-semibold">{LESSONS[resume.id]!.titleVi}</div>
+                <div className="text-caption text-muted">{resumeText(resume.spot)}</div>
+              </div>
+            </div>
+          </RowLink>
+        </ListCard>
+      )}
       <Card data-testid="istqb-learn-overview">
         <div className="flex items-center gap-4">
           <ScoreRing
@@ -140,16 +169,19 @@ export default function IstqbLearn() {
         </div>
       </Card>
 
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
-        <Input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Tìm LO, chủ đề (vd: boundary, rủi ro)…"
-          className="pl-9"
-          type="search"
-          aria-label="Tìm bài học"
-        />
+      {/* Ô tìm dính đầu vùng cuộn: đang ở giữa danh sách vẫn tìm được ngay (PLAN UX 2.9) */}
+      <div className="sticky top-0 z-[5] -mx-4 bg-bg px-4 py-2" data-testid="istqb-learn-search">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Tìm LO, chủ đề (vd: boundary, rủi ro)…"
+            className="pl-9"
+            type="search"
+            aria-label="Tìm bài học"
+          />
+        </div>
       </div>
       <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1" role="group" aria-label="Chương">
         {[0, ...CHAPTERS].map((c) => (
@@ -190,11 +222,17 @@ export default function IstqbLearn() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold">{chapterLabel(c.n, 'name')}</span>
-                <span className="block text-caption tabular-nums text-faint">
-                  {all.length} LO · đã nắm {cc.mastered} · cần ôn {cc.review} · chưa bắt đầu {cc.new} · {c.minutes} phút
+                <span className="block text-caption tabular-nums text-muted">
+                  Đã nắm {cc.mastered}/{all.length}
+                  {cc.review > 0 && <span className="text-danger"> · cần ôn {cc.review}</span>}
+                  {studyTimeText(c.minutes) && ` · ${studyTimeText(c.minutes)}`}
                 </span>
               </span>
-              <StackBar parts={parts(all)} className="w-14 shrink-0" />
+              {cc.new < all.length && <StackBar parts={parts(all)} className="w-12 shrink-0" />}
+              <ChevronDown
+                className="size-5 shrink-0 text-faint transition-transform group-open:rotate-180"
+                aria-hidden
+              />
             </summary>
             <ListCard className="mb-3">
               {list.map(({ lo, m, status }) => {
@@ -218,7 +256,8 @@ export default function IstqbLearn() {
                         <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                           <span className="text-caption tabular-nums text-muted">{lo.id}</span>
                           <Chip>{kLabel(lo.k)}</Chip>
-                          {m ? <BandChip band={m.shownBand} /> : <Chip>{LEARN_STATUS_VI.new.vi}</Chip>}
+                          {/* Chưa bắt đầu: biểu tượng vòng tròn bên trái đã nói, không lặp chip */}
+                          {m && <BandChip band={m.shownBand} />}
                         </div>
                         {lesson?.summaryVi && (
                           <div className="line-clamp-2 text-caption text-muted">{lesson.summaryVi}</div>

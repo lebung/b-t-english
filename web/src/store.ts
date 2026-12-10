@@ -1,6 +1,7 @@
 // Trạng thái app (zustand): pha đăng nhập, cache dòng đã sync, hàng đợi offline, tuỳ chọn UI
 import { create } from 'zustand'
 import type { Rating } from '@core/srs'
+import { readingStoreKey } from '@shared/reading'
 import type { Lang } from './i18n'
 import { accountPrefs, parseUi, prefsRows } from './lib/prefs'
 import { resetModeOnServer, runKeys, withoutMode } from './lib/reset'
@@ -267,6 +268,8 @@ export const useApp = create<AppState>((set, get) => ({
       kv.remove(`lq.tutor.${userId}`)
       kv.remove(`lq.istqb.run.${userId}`)
       kv.remove(`lq.cert.run.${userId}`)
+      // Chỗ đọc của bài đọc dài (ReadingLayout, PLAN UX 2.9) chỉ nằm trên máy
+      kv.remove(readingStoreKey(userId))
     }
     set({ phase: client.config() ? 'signedOut' : 'setup', userId: null, email: null, cache: null, queue: [] })
   },
@@ -293,7 +296,11 @@ export const useApp = create<AppState>((set, get) => ({
     await client.invoke('account', { action: 'delete' })
     // Tài khoản đã mất: xoá sạch mọi thứ trên máy, kể cả hàng đợi chưa gửi
     saveQueue(kv, userId, [])
-    for (const k of [deviceKey(userId), ...(['english', 'istqb', 'code'] as const).flatMap((m) => runKeys(m, userId))])
+    for (const k of [
+      deviceKey(userId),
+      readingStoreKey(userId),
+      ...(['english', 'istqb', 'code'] as const).flatMap((m) => runKeys(m, userId)),
+    ])
       kv.remove(k)
     await client.signOut().catch(() => undefined)
     await clearAllCaches()
