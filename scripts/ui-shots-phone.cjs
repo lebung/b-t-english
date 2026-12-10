@@ -582,6 +582,9 @@ async function run(sh) {
       },
       { mode: 'istqb', screen: 'history-with-data', route: '/istqb/history' },
       { mode: 'istqb', screen: 'dashboard-with-data', route: '/istqb/dashboard' },
+      // Phân tích chia 3 tab (PLAN UX 2.7): hai tab sau
+      { mode: 'istqb', screen: 'dashboard-chapters', route: '/istqb/dashboard?tab=chapters' },
+      { mode: 'istqb', screen: 'dashboard-gaps', route: '/istqb/dashboard?tab=gaps' },
       { mode: 'istqb', screen: 'bank-unlocked', route: '/istqb/bank' },
       { mode: 'istqb', screen: 'practice-idle', route: '/istqb/practice' },
       ...(fx.meta.istqbReport

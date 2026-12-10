@@ -4,9 +4,9 @@ import {
   ArrowLeft,
   Check,
   CheckCircle2,
+  ChevronRight,
   ClipboardList,
   FileSearch,
-  Filter,
   GitCompare,
   Layers,
   Repeat2,
@@ -21,8 +21,11 @@ import type { AttemptSummary } from '@modules/istqb/shared/analysis'
 import type { ExamMode } from '@modules/istqb/shared/types'
 import type { ComparisonView, HistoryFilter } from '@modules/istqb/shared/views'
 import { chapterLabel, kLabel } from '@shared/istqbLabels'
+import { HISTORY_DELTA_TITLE, HISTORY_FIRST } from '@shared/istqbProgress'
 import { isGradedMode, outcomeOf } from '@shared/istqbResult'
-import { ActionBar, Button, Card, Chip, Empty, Input, Sheet, cx } from '../../components/ui'
+import { FilterBar } from '../../components/FilterBar'
+import { ActionBar, Button, Card, Chip, Empty, Input, cx } from '../../components/ui'
+import { scrollMainToTop } from '../../lib/scroll'
 import { MODE_VI, modeLabel } from '../../lib/istqb'
 import {
   Callout,
@@ -47,7 +50,7 @@ import {
   historyOf,
   MODE_OPTIONS,
 } from '../../lib/istqb-analysis/views'
-import { fmtDate, useIstqb } from './parts'
+import { fmtDate, useIstqb, useRunning } from './parts'
 import { useApp } from '../../store'
 
 const TREND_VI = {
@@ -376,6 +379,7 @@ export default function IstqbHistory() {
   const lang = useApp((s) => s.lang)
   const navigate = useNavigate()
   const { attempts } = useIstqb()
+  const running = useRunning()
   const [mode, setMode] = useState<ExamMode | ''>('')
   const [passed, setPassed] = useState<'' | 'yes' | 'no'>('')
   const [chapter, setChapter] = useState(0)
@@ -383,7 +387,6 @@ export default function IstqbHistory() {
   const [to, setTo] = useState('')
   const [minPct, setMinPct] = useState('')
   const [maxPct, setMaxPct] = useState('')
-  const [filterOpen, setFilterOpen] = useState(false)
   const [picked, setPicked] = useState<string[]>([])
   const [cmpIds, setCmpIds] = useState<string[] | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -417,7 +420,7 @@ export default function IstqbHistory() {
       compareAttempts(attempts, ids)
       setPicked(ids)
       setCmpIds(ids)
-      document.querySelector('main')?.scrollTo({ top: 0 })
+      scrollMainToTop()
     } catch (e) {
       setErr(e instanceof CompareError ? e.message : String(e))
     }
@@ -447,26 +450,83 @@ export default function IstqbHistory() {
 
   return (
     <div className="space-y-3 pb-4" data-testid="page-istqb-history">
-      <div className="flex items-center gap-2">
-        <Button
-          icon={<Filter className="size-4" />}
-          onClick={() => setFilterOpen(true)}
-          className="min-w-0 flex-1 justify-start"
-          data-testid="istqb-history-filter"
+      {/* Chưa có bài nào thì không hiện hàng lọc và nút so sánh (p-istqb-15) */}
+      {total > 0 && (
+        <FilterBar
+          title="Lọc lịch sử"
+          summary={filterText}
+          active={filtered}
+          onClear={reset}
+          resultText={`Xem ${list.length} bài`}
+          testId="istqb-history-filter"
         >
-          <span className="truncate">{filtered ? filterText : 'Lọc: mọi bài'}</span>
+          <FilterChips<ExamMode | ''>
+            label="Loại bài"
+            value={mode}
+            onChange={setMode}
+            options={[{ value: '', label: 'Mọi loại bài' }, ...MODE_OPTIONS]}
+          />
+          <FilterChips<'' | 'yes' | 'no'>
+            label="Kết quả"
+            value={passed}
+            onChange={setPassed}
+            options={[
+              { value: '', label: 'Đạt và chưa đạt' },
+              { value: 'yes', label: 'Đạt' },
+              { value: 'no', label: 'Chưa đạt' },
+            ]}
+          />
+          <FilterChips<number>
+            label="Có câu thuộc chương"
+            value={chapter}
+            onChange={setChapter}
+            options={[
+              { value: 0, label: 'Mọi chương' },
+              ...[1, 2, 3, 4, 5, 6].map((c) => ({ value: c, label: chapterLabel(c, 'code') })),
+            ]}
+          />
+          <div className="flex gap-2">
+            <DateField label="Từ ngày" value={from} onChange={setFrom} max={to || undefined} />
+            <DateField label="Đến ngày" value={to} onChange={setTo} min={from || undefined} />
+          </div>
+          <div className="flex gap-2">
+            <div className="flex-1">
+              <Input
+                label="Điểm từ (%)"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={100}
+                placeholder="0"
+                value={minPct}
+                onChange={(e) => setMinPct(e.target.value)}
+              />
+            </div>
+            <div className="flex-1">
+              <Input
+                label="Đến (%)"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={100}
+                placeholder="100"
+                value={maxPct}
+                onChange={(e) => setMaxPct(e.target.value)}
+              />
+            </div>
+          </div>
+        </FilterBar>
+      )}
+      {pair && (
+        <Button
+          className="w-full"
+          icon={<GitCompare className="size-4" />}
+          onClick={() => compare(pair)}
+          data-testid="istqb-first-vs-latest"
+        >
+          So sánh lần đầu với lần gần nhất
         </Button>
-        {filtered && <Button variant="ghost" aria-label="Bỏ lọc" icon={<X className="size-4" />} onClick={reset} />}
-      </div>
-      <Button
-        className="w-full"
-        icon={<GitCompare className="size-4" />}
-        disabled={!pair}
-        onClick={() => pair && compare(pair)}
-        data-testid="istqb-first-vs-latest"
-      >
-        So sánh lần đầu với lần gần nhất
-      </Button>
+      )}
       {err && <p className="text-sm text-danger">{err}</p>}
 
       {list.length === 0 ? (
@@ -475,6 +535,10 @@ export default function IstqbHistory() {
           action={
             filtered ? (
               <Button onClick={reset}>Bỏ lọc</Button>
+            ) : running ? (
+              <Button variant="primary" onClick={() => navigate('/istqb/exam')}>
+                Làm tiếp bài đang dở
+              </Button>
             ) : (
               <Button variant="primary" onClick={() => navigate('/istqb/practice')}>
                 Làm bài đầu tiên
@@ -492,7 +556,7 @@ export default function IstqbHistory() {
         <Card padding="none" className="overflow-hidden">
           <div className="flex items-center justify-between border-b border-line px-4 py-2 text-caption text-muted">
             <span>{list.length} bài · mới nhất ở trên</span>
-            <span>Δ so với bài trước cùng loại</span>
+            <span>{HISTORY_DELTA_TITLE}</span>
           </div>
           <ul className="divide-y divide-line">
             {list.map((a, idx) => {
@@ -520,7 +584,8 @@ export default function IstqbHistory() {
                   <button
                     type="button"
                     onClick={() => navigate(`/istqb/result/${a.id}`)}
-                    className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pr-3 text-left active:bg-surface-2"
+                    className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pr-2 text-left active:bg-surface-2"
+                    data-testid="istqb-history-row"
                   >
                     <span
                       className={cx(
@@ -544,13 +609,14 @@ export default function IstqbHistory() {
                       <span className="mt-0.5 block text-caption tabular-nums text-muted">
                         đúng {a.correct} · sai {a.wrong} · bỏ {a.skipped} · {mmss(a.durationSec)}
                       </span>
-                      <span className="block text-caption text-faint">{fmtDate(a.submittedAt, lang)}</span>
+                      <span className="block text-caption text-muted">{fmtDate(a.submittedAt, lang)}</span>
                     </span>
                     {d === null ? (
-                      <span className="shrink-0 text-caption text-faint">lần đầu</span>
+                      <span className="shrink-0 text-caption text-muted">{HISTORY_FIRST}</span>
                     ) : (
                       <Delta value={d} unit="%" />
                     )}
+                    <ChevronRight className="size-4 shrink-0 text-muted max-[359px]:hidden" aria-hidden />
                   </button>
                 </li>
               )
@@ -581,70 +647,6 @@ export default function IstqbHistory() {
           </div>
         </ActionBar>
       )}
-
-      <Sheet open={filterOpen} onClose={() => setFilterOpen(false)} title="Lọc lịch sử">
-        <div className="space-y-4">
-          <FilterChips<ExamMode | ''>
-            label="Loại bài"
-            value={mode}
-            onChange={setMode}
-            options={[{ value: '', label: 'Mọi loại' }, ...MODE_OPTIONS]}
-          />
-          <FilterChips<'' | 'yes' | 'no'>
-            label="Kết quả"
-            value={passed}
-            onChange={setPassed}
-            options={[
-              { value: '', label: 'Đạt và chưa đạt' },
-              { value: 'yes', label: 'Đạt' },
-              { value: 'no', label: 'Chưa đạt' },
-            ]}
-          />
-          <FilterChips<number>
-            label="Có câu thuộc chương"
-            value={chapter}
-            onChange={setChapter}
-            options={[
-              { value: 0, label: 'Mọi chương' },
-              ...[1, 2, 3, 4, 5, 6].map((c) => ({ value: c, label: `C${c}` })),
-            ]}
-          />
-          <div className="flex gap-2">
-            <DateField label="Từ ngày" value={from} onChange={setFrom} max={to || undefined} />
-            <DateField label="Đến ngày" value={to} onChange={setTo} min={from || undefined} />
-          </div>
-          <div className="flex gap-2">
-            <div className="flex-1">
-              <Input
-                label="Điểm từ (%)"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={100}
-                value={minPct}
-                onChange={(e) => setMinPct(e.target.value)}
-              />
-            </div>
-            <div className="flex-1">
-              <Input
-                label="đến (%)"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={100}
-                value={maxPct}
-                onChange={(e) => setMaxPct(e.target.value)}
-              />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <Button onClick={reset}>Bỏ lọc</Button>
-            <Button variant="primary" onClick={() => setFilterOpen(false)}>
-              Xem {list.length} bài
-            </Button>
-          </div>
-        </div>
-      </Sheet>
     </div>
   )
 }

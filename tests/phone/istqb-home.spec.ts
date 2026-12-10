@@ -35,10 +35,11 @@ test('ISTQB trang chủ: màn đầu 390×844 có Việc tiếp theo, hàng tr�
   await expect(page.getByText('Theo cấp độ câu hỏi (K1–K3)')).toHaveCount(0)
   await expect(page.getByTestId('istqb-bank-stats')).toHaveCount(0)
   await expect(page.getByTestId('istqb-recent')).toBeVisible()
-  // Dòng Yếu nhất mở Phân tích
+  // Dòng Yếu nhất mở Phân tích ở tab Theo chương/LO (PLAN UX 2.7: Phân tích chia 3 tab)
   await weakest.click()
-  await expect(page).toHaveURL(/#\/istqb\/dashboard$/)
+  await expect(page).toHaveURL(/#\/istqb\/dashboard\?tab=chapters$/)
   await expect(page.getByTestId('page-istqb-dashboard')).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Theo chương/LO' })).toHaveAttribute('aria-selected', 'true')
   expect(phone.errors).toEqual([])
 })
 

@@ -707,6 +707,40 @@ export function HScroll({ children, className, label }: { children: ReactNode; c
   )
 }
 
+// Mục lục nhảy phần (PLAN 2.7): hàng chip cuộn ngang, chạm một chip thì cuộn <main> tới khối có id đó.
+// Khối đích nên có scroll-margin đủ cho phần dính ở đầu trang (Panel có id tự thêm).
+export function JumpNav({
+  items,
+  label = 'Nhảy tới phần',
+}: {
+  items: readonly { id: string; label: string }[]
+  label?: string
+}) {
+  const fade = useEdgeFade(null)
+  return (
+    <nav
+      ref={fade.ref}
+      style={fade.style}
+      aria-label={label}
+      className="no-scrollbar -mx-4 overflow-x-auto px-4"
+      data-testid="jump-nav"
+    >
+      <div className="flex min-w-max gap-1.5 py-1">
+        {items.map((it) => (
+          <button
+            key={it.id}
+            type="button"
+            onClick={() => document.getElementById(it.id)?.scrollIntoView({ block: 'start', behavior: 'smooth' })}
+            className="min-h-11 shrink-0 whitespace-nowrap rounded-full border border-line px-3.5 text-sm text-muted active:bg-surface-2 active:text-text"
+          >
+            {it.label}
+          </button>
+        ))}
+      </div>
+    </nav>
+  )
+}
+
 // Hàng cuộn ngang còn mục khuất thì mép mờ dần (như TabList máy tính); mục đang chọn luôn vào tầm nhìn
 const EDGE_FADE = 24
 function useEdgeFade(value: unknown) {

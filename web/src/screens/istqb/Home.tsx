@@ -39,7 +39,7 @@ import { ReadinessDetail, ReadinessItem } from './readiness'
 
 // Lối vào các phần của chế độ ISTQB (một cột, tên không bị bẻ giữa cụm từ)
 const ENTRIES: { to: string; icon: LucideIcon; title: string; body: string }[] = [
-  { to: '/istqb/dashboard', icon: BarChart3, title: 'Phân tích năng lực', body: 'Theo chương, cấp độ câu hỏi và LO' },
+  { to: '/istqb/dashboard', icon: BarChart3, title: 'Phân tích năng lực', body: 'Tổng quan, theo chương/LO, lỗ hổng' },
   { to: '/istqb/reports', icon: FileSearch, title: 'Báo cáo đánh giá', body: 'Báo cáo có bằng chứng' },
   {
     to: '/istqb/tutor',
@@ -122,7 +122,7 @@ export default function IstqbHome() {
 
       {weakest && (
         <Link
-          to="/istqb/dashboard"
+          to="/istqb/dashboard?tab=chapters"
           className="flex min-h-12 items-center gap-3 rounded-card border border-line bg-surface px-3 py-2 shadow-card active:bg-surface-2"
           data-testid="istqb-weakest"
         >

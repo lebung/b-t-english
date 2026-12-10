@@ -58,6 +58,7 @@ export function Panel({
   children,
   className,
   testId,
+  id,
 }: {
   title: ReactNode
   icon?: LucideIcon
@@ -68,10 +69,13 @@ export function Panel({
   children: ReactNode
   className?: string
   testId?: string
+  /** Đích của mục lục nhảy phần (JumpNav); chừa chỗ cho phần dính ở đầu trang */
+  id?: string
 }) {
   return (
     <section
-      className={cn('rounded-card border border-line bg-surface p-4 shadow-card', className)}
+      id={id}
+      className={cn('rounded-card border border-line bg-surface p-4 shadow-card', id && 'scroll-mt-28', className)}
       data-testid={testId}
     >
       <header className="mb-3 flex items-start gap-2.5">

@@ -65,6 +65,7 @@ import {
 } from './parts'
 import { StatStrip } from '../../components/NextStep'
 import { homeOverview } from '../../lib/istqb-analysis/views'
+import { firstTabWithData } from '@shared/istqbProgress'
 import { PASS_PCT } from '../../lib/istqb-analysis/kit'
 
 const STATUSES: QuestionStatus[] = ['needs_review', 'flagged', 'approved', 'rejected']
@@ -789,7 +790,8 @@ export default function IstqbBank() {
   const { latest } = usePracticeData()
   const running = useRunning()
   const hidden = !!running
-  const [status, setStatus] = useState<QuestionStatus>('needs_review')
+  // Chưa chọn tab thì mở tab đầu tiên có câu (Chờ duyệt 0 → Đã duyệt), PLAN UX 2.7
+  const [picked, setStatus] = useState<QuestionStatus | null>(null)
   const [chapter, setChapter] = useState(0)
   const [query, setQuery] = useState('')
   const [limit, setLimit] = useState(PAGE)
@@ -803,6 +805,7 @@ export default function IstqbBank() {
     for (const q of latest) c[q.status]++
     return c
   }, [latest])
+  const status = picked ?? firstTabWithData(STATUSES, counts)
   const shown = useMemo(() => {
     const term = query.trim().toLowerCase()
     return latest
@@ -814,6 +817,8 @@ export default function IstqbBank() {
       )
       .sort(bankOrder)
   }, [latest, status, touched, chapter, query])
+  // Tab khác có câu, để trạng thái trống có lối đi tiếp
+  const other = STATUSES.find((s) => s !== status && counts[s] > 0)
   const pickTab = (s: QuestionStatus) => {
     setStatus(s)
     setLimit(PAGE)
@@ -942,7 +947,28 @@ export default function IstqbBank() {
       </p>
 
       {shown.length === 0 ? (
-        <Empty>
+        <Empty
+          action={
+            query.trim() || chapter ? (
+              <Button
+                onClick={() => {
+                  setQuery('')
+                  setChapter(0)
+                }}
+              >
+                Bỏ lọc
+              </Button>
+            ) : other ? (
+              <Button onClick={() => pickTab(other)}>
+                Xem {counts[other]} câu {STATUS_VI[other].toLowerCase()}
+              </Button>
+            ) : (
+              <Button icon={<ImagePlus className="size-4" />} onClick={() => setSheet('import')}>
+                Nhập câu hỏi
+              </Button>
+            )
+          }
+        >
           {query.trim() || chapter
             ? 'Không có câu khớp bộ lọc.'
             : status === 'needs_review'

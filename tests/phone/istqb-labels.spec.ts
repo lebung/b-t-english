@@ -12,10 +12,12 @@ test('ISTQB: tên chương tiếng Việt ở Bài học, bài học một LO v�
   await expect(page.getByText('Chương 1 · Cơ bản về kiểm thử')).toBeVisible()
   await expect(page.getByText('K1 · Nhớ')).toBeVisible()
 
-  await phone.open('/istqb/dashboard')
+  // Phân tích chia 3 tab (PLAN 2.7): chương và bảng LO ở tab Theo chương/LO; bảng LO mặc định ẩn LO chưa làm
+  await phone.open('/istqb/dashboard?tab=chapters')
   await expect(page.getByText('Chương 4 · Phân tích và thiết kế kiểm thử').first()).toBeVisible()
   await expect(page.getByText('Test Analysis and Design')).toHaveCount(0)
   // Bảng LO: tên tiếng Việt là chính, câu LO tiếng Anh không còn là dòng chính
+  await page.getByTestId('istqb-lo-unattempted').click()
   const table = page.getByTestId('istqb-lo-table')
   await expect(table.getByText('Mục tiêu điển hình của kiểm thử')).toBeVisible()
   await expect(table.getByText('Identify typical test objectives')).toHaveCount(0)
