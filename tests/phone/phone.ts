@@ -47,7 +47,10 @@ export interface Phone {
   fx: Fixture
   errors: string[]
   /** Mở app ở route (hash), chờ đồng bộ đầu xong. */
-  open(route: string, o?: { local?: Record<string, string>; dataset?: keyof Fixture['datasets'] }): Promise<void>
+  open(
+    route: string,
+    o?: { local?: Record<string, string>; dataset?: keyof Fixture['datasets']; fontScale?: number },
+  ): Promise<void>
   go(route: string): Promise<void>
 }
 
@@ -71,14 +74,15 @@ export const test = base.extend<{ phone: Phone }>({
         const cloud = new cloudLib.FakeCloud({
           userId: fx.userId,
           rows: fx.datasets[o.dataset ?? 'main'],
-          look: { ui: { lang: 'vi', theme: 'dark' }, fontScale: 1 },
+          look: { ui: { lang: 'vi', theme: 'dark' }, fontScale: o.fontScale ?? 1 },
         })
         await cloudLib.attachFakeCloud(context, { cloud, local: o.local })
         held.cloud = cloud
         await cloudLib.stabilize(context, { now: NOW })
         await page.goto(`${url}#${route}`)
         await expect(page.getByTestId('mode-switch')).toBeVisible()
-        await expect(page.getByText('Đã đồng bộ')).toBeVisible()
+        // Dưới 360px chữ "Đã đồng bộ" ẩn (chỉ còn biểu tượng) nên chờ phần tử có mặt
+        await expect(page.getByText('Đã đồng bộ')).toBeAttached()
       },
       async go(route) {
         await page.evaluate((r) => (window.location.hash = `#${r}`), route)

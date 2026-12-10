@@ -26,8 +26,9 @@ const MASKS = [
   '[aria-label="Time remaining"]',
   '[aria-label="Time elapsed"]',
 ]
-// Màn chụp thêm ở cỡ chữ 0,9 và 1,3 (bộ mở rộng)
-const FONT_SCREENS = /^(english__today|english__learn-hub|istqb__home|code__home|istqb__exam|english__review|shared__settings)$/
+// Màn chụp thêm ở cỡ chữ 0,9 và 1,3 (bộ mở rộng); ba màn có ActionBar để kiểm tiêu chí GĐ1b (thanh vẫn thấy ở "Rất lớn")
+const FONT_SCREENS =
+  /^(english__today|english__learn-hub|istqb__home|code__home|istqb__exam|english__review|shared__settings|english__vocab-levels|english__grammar-topic|english__speaking-pron-lesson)$/
 
 const args = process.argv.slice(2)
 const env = process.env

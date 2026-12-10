@@ -235,7 +235,7 @@ function SyncBadge() {
     <button
       onClick={() => void sync()}
       aria-label={t('settings.syncNow')}
-      className="inline-flex h-11 shrink-0 items-center gap-1 rounded-control px-2 text-caption text-muted active:bg-surface-2"
+      className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-control px-2 text-caption text-muted active:bg-surface-2"
     >
       {syncing ? (
         <Loader2 className="size-3.5 animate-spin" />
@@ -482,7 +482,7 @@ function Shell({ children }: { children: ReactNode }) {
                 >
                   <span
                     className={cx(
-                      'inline-flex h-7 w-14 items-center justify-center rounded-full transition-colors',
+                      'inline-flex h-7 w-14 max-w-full items-center justify-center rounded-full transition-colors',
                       active && 'bg-accent/15',
                     )}
                   >

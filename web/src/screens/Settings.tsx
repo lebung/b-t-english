@@ -112,7 +112,7 @@ export function Settings() {
           {queue > 0 && <div>{t('settings.pending', { n: queue })}</div>}
         </div>
         {error && <Notice tone="warning">{t(errorKey(error))}</Notice>}
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             className="flex-1"
             icon={<RefreshCw className="size-4" />}

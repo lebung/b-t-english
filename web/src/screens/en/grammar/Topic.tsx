@@ -170,7 +170,7 @@ export default function GrammarTopic() {
       {attempts.length > 0 && (
         <>
           <SectionTitle>Lịch sử luyện tập</SectionTitle>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex w-full flex-wrap gap-2">
             {attempts.map((a) => (
               <div key={a.createdAt} className="rounded-card border border-line bg-surface px-3 py-2 text-sm">
                 <span className="font-semibold">{Math.round((a.score ?? 0) * 100)}%</span>
@@ -189,9 +189,11 @@ export default function GrammarTopic() {
         mạng; bài có sẵn luyện được cả khi offline.
       </p>
       <BottomBar>
-        <div className="grid grid-cols-[auto_1fr] gap-2">
+        {/* Hai nút một hàng; cỡ chữ lớn không đủ chỗ thì nút chính xuống hàng riêng (không tràn ngang) */}
+        <div className="flex w-full flex-wrap gap-2">
           <Button
             size="lg"
+            className="grow"
             icon={<WandSparkles className="size-4" />}
             loading={aiLoading}
             onClick={() => void generate()}
@@ -201,6 +203,7 @@ export default function GrammarTopic() {
           <Button
             variant="primary"
             size="lg"
+            className="grow-[3]"
             icon={<Swords className="size-4" />}
             onClick={() => start(topic.exercises)}
           >

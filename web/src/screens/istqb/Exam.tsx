@@ -255,7 +255,7 @@ export default function IstqbExam() {
               setGrid(true)
             }}
             aria-label="Danh sách câu"
-            className="inline-flex size-11 items-center justify-center rounded-control text-muted active:bg-surface-2"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
           >
             <Grid3x3 className="size-5" />
           </button>
