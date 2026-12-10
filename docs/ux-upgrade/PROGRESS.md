@@ -10,8 +10,8 @@
 
 ## Đang làm
 - Giai đoạn / phần: GĐ1a – tương phản, bo góc, màu chế độ, thang chữ, nút, hàng rào chỉ cho giảm, biểu đồ IELTS (PLAN 1.1 → 1.2 → 1.8 → 1.3)
-- Đã xong: A §6 bước 1–3 (định hướng, ảnh "trước", kế hoạch lát bên dưới). Chưa sửa mã nguồn.
-- Lát tiếp theo: 1.1a (token màu và tương phản).
+- Đã xong: A §6 bước 1–3; lát 1.1 (1.1a 6b0d44e, 1.1b bb750b7, 1.1c 6b9d2af + 42932cc), đã chụp bộ chuẩn hai nền tảng sau 1.1 (`gd1a-work/s11`).
+- Lát tiếp theo: 1.2 (thang chữ, chữ code, nút).
 - GĐ0 xong: đã duyệt độc lập, sửa P1, commit ee95b74, 006ea39.
 
 ### Kế hoạch GĐ1a
@@ -66,6 +66,8 @@ Thứ tự theo PROMPT B1. Sau 1.1 và sau 1.2: chụp bộ chuẩn hai nền t�
 - Ảnh rà soát gốc: `%LOCALAPPDATA%\bt-ui-baseline\audit-2026-12-08\`
 - **GĐ1a "trước"** (bộ chuẩn, mốc so sánh của GĐ1a): `test-results/ui-shots/gd1a-before/desktop` (533 ảnh, 63 ảnh dài đã cắt, 8 tấm tổng hợp, 1 màn bỏ qua, 83 MB, chụp 392 s) và `test-results/ui-shots/gd1a-before/phone` (484 ảnh, 70 ảnh dài đã cắt, 10 tấm tổng hợp, 5 màn bỏ qua, 115 MB, chụp 390 s). Chụp ngày 10/12/2026 trên HEAD `006ea39`, cùng Electron 44.10.2 và Edge như mốc GĐ0. `--compare` với `test-results/ui-shots/baseline/<nền tảng>`: 0 ảnh đổi (533 và 484 giữ nguyên; phần khác danh sách là bộ mở rộng chỉ có ở mốc). Giữ tới hết GĐ1a.
 
+- **Sau lát 1.1** (bộ chuẩn, mốc so sánh cho 1.2): `test-results/ui-shots/gd1a-work/s11/desktop` (533 ảnh, 404 s) và `test-results/ui-shots/gd1a-work/s11/phone` (484 ảnh). `--compare` với `gd1a-before`: máy tính 220 đổi / 313 giữ nguyên, điện thoại 349 đổi / 135 giữ nguyên (báo cáo `gd1a-work/s11/cmp-<nền tảng>/compare.md`). Ảnh chụp một phần của từng lát: `gd1a-work/s11a`, `gd1a-work/s11b` (xóa khi xong GĐ1a).
+
 ### Độ ổn định và thời gian (bộ chuẩn)
 - Máy tính: 533 ảnh, 119 tên màn (112 màn + trạng thái). Lần 1 (có build) 465 s, lần 2 (`--no-build`) 423 s. So hai lần: 0 màn đổi ở ngưỡng 0,1%. Ở ngưỡng 0: 23 ảnh lệch dưới 0,02% (khử răng cưa chữ; trang kết quả đề mẫu ghi "Thời gian làm 0:13/0:14" vì thời gian làm câu tính theo giờ thật khi harness làm bài).
 - Điện thoại: 484 ảnh, 138 tên. Lần 1 (có build) 468 s, lần 2 395 s. So hai lần: 1 ảnh đổi (`english__voa-lesson__light`, 0,13%: ô audio gốc lúc "0:00", lúc "0:00 / 0:00") → đã che `audio`; lượt mốc so với lần 2: 0 đổi.
@@ -89,8 +91,8 @@ Thứ tự theo PROMPT B1. Sau 1.1 và sau 1.2: chụp bộ chuẩn hai nền t�
 | Thư viện: thẻ đầu trong màn đầu | probe 16/16 mỗi nền tảng (đang lấy ô số liệu); kiểm tay: Từ vựng 1024 chưa đạt, Đọc điện thoại bài đầu danh sách y≈708/844 | như mốc | mọi thư viện ở 1024×680 và 390×844 |
 | Màn làm bài ở chế độ tập trung | máy tính 0 (khung 0,24/0,30/0,15); điện thoại chỉ ẩn thanh tab (khung 0,07–0,20) | như mốc | ISTQB, IELTS, OCP hai nền tảng; Java trên máy tính |
 | Thanh bên Tiếng Anh vừa 1024×680 | không (tràn ở 100/100 màn) | như mốc | có, không cuộn |
-| Chữ phụ đạt 4,5:1 | 44/195 cặp chưa đạt | như mốc | 0 |
-| Viền control đạt 3:1 | 12/12 chưa đạt (1,20–1,24) | như mốc | 0 |
+| Chữ phụ đạt 4,5:1 | 44/195 cặp chưa đạt | 0/195 (sau 1.1, `ui_contrast.py`) | 0 |
+| Viền control đạt 3:1 | 12/12 chưa đạt (1,20–1,24) | 0/12 (3,32–5,42, `--line-control`) | 0 |
 | Chữ nhỏ hơn 12px đang hiển thị | máy tính 2.790 phần tử / 216 của 232 ảnh; điện thoại 2.579 / 135 của 138 (+510 nhãn thanh tab được phép) | như mốc | 0, trừ nhãn thanh tab điện thoại |
 | Cỡ chữ tùy ý trong mã | máy tính 71; điện thoại 181 (thô 182); dưới 12px 53/87 | như mốc | 0 ngoài danh sách |
 | Cỡ Tailwind mặc định chưa có vai trò | máy tính 1.395; điện thoại 1.326 | như mốc | 0 |
@@ -99,10 +101,10 @@ Thứ tự theo PROMPT B1. Sau 1.1 và sau 1.2: chụp bộ chuẩn hai nền t�
 | Kính mờ | máy tính 3; điện thoại 11 | như mốc | 0 |
 | Card mang class p-/py-/bg-/border- | máy tính 81; điện thoại 101 | như mốc | 0 từ cuối GĐ1 |
 | window.scrollTo điện thoại | 6 | như mốc | 0 từ cuối GĐ1 |
-| Tên bo góc cũ | máy tính 435; điện thoại 393 | như mốc | 0 |
+| Tên bo góc cũ | máy tính 435; điện thoại 393 | máy tính 4 (cả 4 trong `TutorAnswer.tsx` của phiên khác); điện thoại 0 | 0 |
 | Nút tự dựng | máy tính 134; điện thoại 188 | như mốc | không tăng; cuối GĐ6 có lý do |
 | Thẻ tự dựng | máy tính 148; điện thoại 109 | như mốc | không tăng; cuối GĐ6 có lý do |
-| Mã màu hex (ngoài danh sách) | máy tính 13 (thô 402); điện thoại 16 (thô 302); text-white 25/7; bg-white 8/3 | như mốc | 0 ngoài danh sách |
+| Mã màu hex (ngoài danh sách) | máy tính 13 (thô 402); điện thoại 16 (thô 302); text-white 25/7; bg-white 8/3 | máy tính 13 (thô 398); điện thoại 16 (thô 302); text-white 22/5 (không còn chỗ nào trên nền nhấn; còn lại là chữ trên video/ảnh truyện và ô màu nhấn bị khóa); bg-white 7/3 | 0 ngoài danh sách |
 | Màn lỗi tự dựng | máy tính 32; điện thoại 25 | như mốc | 0 |
 | Trạng thái rỗng có bước đi tiếp (kiểm tay) | mẫu 4/4 đạt (Lịch sử luyện nói, trang ISTQB trống, hai nền tảng); chưa kiểm hết | như mốc | 100% khi nền tảng làm được việc |
 | Trạng thái lỗi điện thoại | ErrorState 0 chỗ, 25 chỗ tự viết; kiểm tay: dải "Máy chủ đang lỗi. Thử lại sau." không có nút thử lại | như mốc | mọi màn tải dữ liệu dùng component chung |
@@ -132,7 +134,10 @@ Thứ tự theo PROMPT B1. Sau 1.1 và sau 1.2: chụp bộ chuẩn hai nền t�
 | 09/12/2026 | 0.10 | `scripts/ios_publish.py --notes/--notes-file/--dry-run` ghi ghi chú vào release `ios` và `localizedDescription` | ee95b74 | – | – |
 | 09/12/2026 | cổng | typecheck xanh; lint xanh; vitest 1156 đạt, 1 đỏ (`tests/integration/abuse-data.test.ts` giới hạn 300 ms: `search:query` 306 ms khi cả bộ chạy song song; chạy riêng file 34/34 xanh, 52 ms); e2e 66/66; test:phone 4/4; `ui:metrics --check` đạt | – | test hiệu năng phụ thuộc tải máy, không do GĐ0 | – |
 | 09/12/2026 | duyệt | Sửa sau duyệt độc lập: `ui-metrics --write-baseline` giữ min(cũ, mới) từng số (thêm `--reset-baseline` để ghi đè), `--check` báo lỗi khi số trong mốc bị thiếu; harness máy tính xóa `LQ_CLOUD_URL`/`LQ_CLOUD_ANON_KEY` trước khi mở app; chính tả xóa/khóa trong chú thích. Chạy lại: vitest 1157 đạt, typecheck xanh, `ui:metrics --check` đạt | ee95b74 | – | – |
-| 10/12/2026 | GĐ1a bước 1–3 | Định hướng; chụp "trước" bộ chuẩn hai nền tảng vào `gd1a-before`, so với mốc GĐ0 (0 đổi); lọc `findings.json` theo việc 1.1/1.2/1.3/1.8; ghi kế hoạch lát GĐ1a ở "Đang làm". Không đổi mã nguồn | (commit này) | thêm vào kế hoạch 1.1c: `tests/visual/desktop.spec.ts:257` cũng chọn theo class bo góc (`.rounded-xl.bg-surface-2`), PLAN chỉ ghi `routes.spec.ts:118` | gd1a-before |
+| 10/12/2026 | GĐ1a bước 1–3 | Định hướng; chụp "trước" bộ chuẩn hai nền tảng vào `gd1a-before`, so với mốc GĐ0 (0 đổi); lọc `findings.json` theo việc 1.1/1.2/1.3/1.8; ghi kế hoạch lát GĐ1a ở "Đang làm". Không đổi mã nguồn | c901cc3 | thêm vào kế hoạch 1.1c: `tests/visual/desktop.spec.ts:257` cũng chọn theo class bo góc (`.rounded-xl.bg-surface-2`), PLAN chỉ ghi `routes.spec.ts:118` | gd1a-before |
+| 10/12/2026 | 1.1a | Token theo bảng 4.1 ở hai file CSS (`--faint` sáng #6b6b6b / tối #a8a8a8, success/warning/danger sáng, CEFR A1/A2, ember sáng #a33f08), `--line-control` (viền dưới ô nhập, công tắc tắt, ô đang chọn của Segmented), `--disabled` (chữ nút vô hiệu), lớp `.on-media` cho nhãn trên ảnh (CEFR trên bìa phim, nhãn truyện điện thoại); `--faint` ba theme trình đọc; `text-white` → `text-accent-ink` ở nút ghi âm, lưới số câu IELTS, chọn ngôn ngữ thi ISTQB; ô số liệu `Stat` điện thoại có viền (thẻ sáng không chìm). Chụp một phần `gd1a-work/s11a` | 6b0d44e | d-cross-08, p-cross-06, d-shell-ds-05, d-en-home-10, d-istqb-22, d-en-receptive-07, p-code-18, p-shell-core-10, p-istqb-16, p-cross-17, d-en-productive-07, d-cross-17 (phần nền nhấn; text-white trên video để 1.8 đưa vào danh sách cho phép). d-code-08 (màu tô cú pháp Java) để 1.2 cùng font code | gd1a-work/s11a |
+| 10/12/2026 | 1.1b | `src/shared/modeAccents.ts`; manifest ISTQB, Lập trình import từ đây; điện thoại luật `:root[data-mode]`, `dataset.mode` đặt trong cùng hiệu ứng với theme (`[theme, mode]`); Tiếng Anh điện thoại giữ xanh. `ui_contrast.py`: 0/195, 0/12 | bb750b7 | p-code-15, p-cross-10, p-istqb-22 | gd1a-work/s11b |
+| 10/12/2026 | 1.1c | Commit riêng trước: test chọn ô số liệu Từ vựng (`stat-tile`, `vocab-forecast`) và khung giải thích ISTQB (`istqb-explanation`) bằng `data-testid`; công tắc máy tính viền bằng ring (viền thật làm rãnh còn 42px, test `routes.spec.ts:110` bắt được). Sau đó token `--radius-control`/`--radius-card`, đổi tên 431 + 393 chỗ bằng script (xl: có đệm ≥ p-3 → card; nút, ô nhập, ô biểu tượng ≤ 48px → control; 10 chỗ chỉnh tay). typecheck, lint, vitest 1157 xanh, `ui:metrics --check` đạt; bộ chuẩn hai nền tảng `gd1a-work/s11` | 6b9d2af, 42932cc | d-shell-ds-15. Màn `istqb__result-explain-open` máy tính giờ cuộn đúng tới khung giải thích (selector cũ khớp nhầm khối khác ở giao diện sáng). `firstCard.y` điện thoại đổi ở nhiều màn vì `Stat` có viền nên probe nhận là thẻ – không phải lệch bố cục | gd1a-work/s11 |
 
 ## Duyệt độc lập
 - 09/12/2026 (GĐ0): 0 P0, 2 P1 (vitest chưa xanh; `--write-baseline` có thể nâng mốc) – đã sửa, vitest chạy lại xanh 1157. P2 đã sửa: chú thích điểm đề, biến cloud, chính tả, ghi lệch so với PLAN. P2 để lại: xem "Đề xuất ngoài phạm vi".
@@ -146,6 +151,11 @@ Thứ tự theo PROMPT B1. Sau 1.1 và sau 1.2: chụp bộ chuẩn hai nền t�
 - 09/12/2026 (0.5): số ở PLAN §1 đổi nhiều so với đợt rà soát vì cách đo mới. Chữ dưới 12px tăng từ 548 lên 2.790 (máy tính) vì quét cả `document.body` (thanh bên, thanh trên: "Ctrl K", tên nhóm thanh bên, phụ đề logo 11px lặp ở mọi trang), đo hai cỡ 1280 và 1024 và nhiều màn hơn (232 ảnh so với 73). Điện thoại 1.452 → 2.579 (không tính 510 nhãn thanh tab) vì có dữ liệu mẫu và đủ màn. Vùng bấm 302 → 675 vì trạng thái đã đồng bộ, có dữ liệu. Card mang class 48 → 81 (máy tính) vì `ui_census.py` đếm mọi class `p-`/`py-`/`bg-`/`border-`. Thẻ tự dựng 118 → 148 vì đếm theo tập class. Contrast 44/195 vì danh sách cặp đúng mục 4.1 (cả huy hiệu, nền nhấn nhạt, theme trình đọc).
 - 09/12/2026 (0.2): đồng hồ điện thoại không dùng `page.clock` như PLAN ghi mà thay `Date` bằng lớp đóng băng 07/12/2026 09:00 giờ VN trong máy chủ giả (`scripts/phone-fake-cloud.cjs`), cùng lý do như máy tính: `page.clock` làm đứng hiệu ứng hộp thoại.
 - 09/12/2026 (0.5): ngưỡng `--compare` 0,1% điểm ảnh. Lệch dưới ngưỡng còn lại là khử răng cưa chữ và thời gian làm câu của đề mẫu (đo theo giờ thật); không che thêm.
+- 10/12/2026 (1.1b): màu nhấn ISTQB tối đổi #A9A3FF → #B0ABFF: chữ tím trên nền tím 15% đặt trên `surface-2` chỉ đạt 4,33:1 (cặp bắt buộc ở PLAN 4.1); #B0ABFF đạt 4,60. Lập trình sáng #086B41 như bảng.
+- 10/12/2026 (1.1a): `--faint` theme trình đọc "night" dùng #858a9e thay #80859a của bảng (#80859a chỉ đạt 4,497 trên `surface-3`).
+- 10/12/2026 (1.1a): nút ghi âm khi đang ghi dùng chữ `text-bg` trên `bg-danger` (không có token "chữ trên nền đỏ"): tối là chữ tối trên đỏ hồng, sáng là chữ sáng trên đỏ đậm, cả hai ≥ 4,5:1.
+- 10/12/2026 (1.1a): nút vô hiệu đổi chữ `text-faint` → `text-disabled` ngay ở 1.1 (vì `faint` đậm lên làm nút khóa trông như dùng được); bỏ nền đặc của nút vô hiệu để lát 1.2.
+- 10/12/2026 (1.1c): ô biểu tượng vuông 36–44px (`size-9`…`size-11`) dùng `rounded-control` (4px); thẻ đáp án/lựa chọn dạng nút (có đệm ≥ p-3, viền) dùng `rounded-card`. Ô lịch nhiệt trên điện thoại (`coach/parts.tsx`, 2px) dùng `rounded-xs` của Tailwind: là dấu biểu đồ, không phải control hay thẻ. `--radius-xl` giữ 6px (vai trò lẫn), không còn chỗ nào dùng.
 
 ## Đề xuất ngoài phạm vi
 - `layoutProbe.firstCard` nhận ô số liệu (`StatTile`) là thẻ đầu, nên dòng "Thư viện" luôn đạt. Ở GĐ1 (khi Card có `data-*`) cho probe nhận thẻ bài của danh sách.
@@ -155,6 +165,8 @@ Thứ tự theo PROMPT B1. Sau 1.1 và sau 1.2: chụp bộ chuẩn hai nền t�
 - Thời gian làm câu của đề mẫu ("0:13/0:14") còn theo giờ thật: đóng băng `now` của main khi `takeIstqb` hoặc che ô đó.
 - Chạy một phần (`UI_SHOTS_ONLY`) xóa sạch thư mục ra: cho `ui:metrics` cảnh báo/`--check` từ chối khi `manifest.env.UI_SHOTS_ONLY` có giá trị.
 - Test ISTQB điện thoại nạp sẵn lượt 5 câu vào localStorage: ở GĐ2 thêm bước bắt đầu luyện từ `/istqb/practice`.
+- `TutorAnswer.tsx` (phiên khác đang sửa) còn 4 tên bo góc cũ: đổi sang `rounded-control`/`rounded-card` khi phiên kia commit xong (trước khi 1.8 chặn cứng số này).
+- Chụp một phần (`UI_SHOTS_ONLY`) cho dữ liệu khác bộ đủ ở vài màn (Tổng quan Tiếng Anh: kế hoạch hôm nay, thẻ "Tạo lộ trình"), vì trạng thái phụ thuộc màn chụp trước: chỉ dùng để xem màn của lát, so đủ bằng bộ chuẩn.
 - `tests/visual/ipc.ts` đọc `ipcMain._invokeHandlers` (trường nội bộ Electron): báo lỗi rõ khi hỏng, kiểm lại khi nâng Electron.
 
 ## Câu hỏi chờ người dùng
