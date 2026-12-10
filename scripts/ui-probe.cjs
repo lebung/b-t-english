@@ -42,8 +42,12 @@ function probe() {
     return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }
   }
   const label = (el) =>
-    ((el.getAttribute && el.getAttribute('aria-label')) || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40)
-  const cls = (el) => (typeof el.className === 'string' ? el.className : (el.getAttribute && el.getAttribute('class')) || '')
+    ((el.getAttribute && el.getAttribute('aria-label')) || el.textContent || '')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .slice(0, 40)
+  const cls = (el) =>
+    typeof el.className === 'string' ? el.className : (el.getAttribute && el.getAttribute('class')) || ''
 
   // Nút chính: data-variant=primary nếu app đã có, không thì nhận theo class
   const variantPrimary = [...document.querySelectorAll('[data-variant="primary"]')]
@@ -85,7 +89,9 @@ function probe() {
   const frame = main || document.querySelector('main')
   if (frame) {
     const r = frame.getBoundingClientRect()
-    const inner = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0))
+    const inner =
+      Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0)) *
+      Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0))
     chromeRatio = Math.round((1 - inner / (vw * vh)) * 1000) / 1000
   }
 
@@ -97,8 +103,10 @@ function probe() {
     if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1 && visible(el)) nestedScrollers++
   }
 
-  // Nút gãy dòng: chữ trong nút nằm trên hơn một dòng
+  // Nút gãy dòng: chữ trong nút nằm trên hơn một dòng. wrappedLibButtons chỉ đếm nút của thư viện (Button render
+  // data-variant từ việc 1.2), vì wrappedButtons tính cả thẻ bấm được có tiêu đề và mô tả.
   let wrappedButtons = 0
+  let wrappedLibButtons = 0
   for (const el of document.querySelectorAll('button, [role="button"], a[href]')) {
     if (!visible(el) || !(el.textContent || '').trim()) continue
     const range = document.createRange()
@@ -110,8 +118,10 @@ function probe() {
       range.selectNodeContents(n)
       for (const r of range.getClientRects()) if (r.width > 1) tops.add(Math.round(r.top / 4))
     }
+    if (tops.size > 1 && el.hasAttribute('data-variant')) wrappedLibButtons++
     if (tops.size > 1 && el.tagName !== 'A') wrappedButtons++
-    else if (tops.size > 1 && /(^|\s)(inline-flex|flex)(\s|$)/.test(cls(el)) && el.getBoundingClientRect().height < 64) wrappedButtons++
+    else if (tops.size > 1 && /(^|\s)(inline-flex|flex)(\s|$)/.test(cls(el)) && el.getBoundingClientRect().height < 64)
+      wrappedButtons++
   }
 
   // Số hàng của mỗi thanh tab
@@ -135,7 +145,9 @@ function probe() {
     const key = `${parents.get(t.parentElement)}:${Math.round(r.top / 4)}`
     rows.set(key, [...(rows.get(key) || []), r.height])
   }
-  for (const hs of rows.values()) if (hs.length > 1) statTileHeightDelta = Math.max(statTileHeightDelta, Math.round(Math.max(...hs) - Math.min(...hs)))
+  for (const hs of rows.values())
+    if (hs.length > 1)
+      statTileHeightDelta = Math.max(statTileHeightDelta, Math.round(Math.max(...hs) - Math.min(...hs)))
 
   // Lề trái tiêu đề trang so với cột nội dung: khối rộng (>=200px) ngoài cùng bên trái nằm dưới tiêu đề
   // (không có thì mép vùng nội dung)
@@ -206,13 +218,16 @@ function probe() {
     chromeRatio,
     nestedScrollers,
     wrappedButtons,
+    wrappedLibButtons,
     tabRows,
     statTileHeightDelta,
     titleLeftOffset,
     smallText: { count: small.length, tabBar: tabBarSmall, samples: small.slice(0, 12) },
     smallTargets: {
       count: targets.length,
-      samples: targets.slice(0, 12).map(({ el, r }) => ({ label: label(el), w: Math.round(r.width), h: Math.round(r.height) })),
+      samples: targets
+        .slice(0, 12)
+        .map(({ el, r }) => ({ label: label(el), w: Math.round(r.width), h: Math.round(r.height) })),
     },
     hOverflow,
     fontSizes,

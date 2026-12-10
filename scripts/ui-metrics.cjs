@@ -194,6 +194,15 @@ function harness(plat, man) {
       total: tg.length,
     }
   }
+  // Nút của thư viện gãy dòng (probe từ việc 1.8; bộ ảnh cũ chưa có số này)
+  const wl = uniqueShots(man, (s) => typeof s.probe.wrappedLibButtons === 'number')
+  out.wrappedLib = wl.length
+    ? {
+        count: wl.reduce((n, s) => n + s.probe.wrappedLibButtons, 0),
+        shots: wl.filter((s) => s.probe.wrappedLibButtons > 0).map((s) => `${s.mode}/${screenOf(s)}@${s.size}`),
+        total: wl.length,
+      }
+    : null
   const hv = uniqueShots(man, () => true)
   out.hOverflow = {
     shots: hv.filter((s) => s.probe.hOverflow).map((s) => `${s.mode}/${screenOf(s)}@${s.size}`),
@@ -241,6 +250,7 @@ function collect(args) {
     report[`shots.${plat}.smallTextElements`] = h.smallText.elements
     report[`shots.${plat}.smallTextPages`] = h.smallText.pages
     report[`shots.${plat}.hOverflow`] = h.hOverflow.shots.length
+    if (h.wrappedLib) report[`shots.${plat}.wrappedLibButtons`] = h.wrappedLib.count
     if (h.sidebar) report[`shots.${plat}.sidebarOverflow`] = h.sidebar.overflow.length
     if (h.smallTargets) report[`shots.${plat}.smallTargets`] = h.smallTargets.controls
   }
@@ -362,6 +372,20 @@ function rows(d) {
       (h) => `${h.smallTargets.controls} control trên ${h.smallTargets.pages}/${h.smallTargets.total} trang`,
     ),
     '0 với nút chính; < 5% tổng',
+  ])
+  r.push([
+    'Nút của thư viện gãy dòng (data-variant)',
+    ['desktop', 'phone']
+      .map((p) =>
+        shot(p, (h) =>
+          h.wrappedLib
+            ? `${PV[p]} ${h.wrappedLib.count} nút trên ${h.wrappedLib.shots.length}/${h.wrappedLib.total} ảnh` +
+              (h.wrappedLib.shots.length ? ` (${h.wrappedLib.shots.slice(0, 6).join(', ')})` : '')
+            : `${PV[p]} bộ ảnh chưa có số này`,
+        ),
+      )
+      .join(' · '),
+    '0',
   ])
   r.push(['Thanh nút đáy tự dựng', both('bottomBar'), '0'])
   r.push(['Kính mờ (backdrop-blur)', both('backdropBlur'), '0'])
