@@ -20,7 +20,17 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { NAMES } from '@shared/names'
 import { useOnline } from '@shared/useOnline'
 import { READING_TEXT, ReadingLayout } from '@/components/learning'
-import { Badge, Button, cx, EmptyState, ErrorState, LoadingBlock, PageHeader } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  cx,
+  EmptyState,
+  ErrorState,
+  isNotFound,
+  LoadingBlock,
+  NotFoundState,
+  PageHeader,
+} from '@/components/ui'
 import { toApiError, useApi } from '@/lib/api'
 import { Markdown } from '../../../code/renderer/components/Markdown'
 import type { GlossaryEntry } from '../../shared/types'
@@ -135,7 +145,12 @@ export default function IstqbLessonPage() {
   const titles = useLoTitles()
   const inLesson = useMemo(() => (data ? termsInLesson(data.terms, data.lesson) : new Set<string>()), [data])
 
-  if (error) return <ErrorState error={error} onRetry={() => void reload()} />
+  if (error)
+    return isNotFound(error) ? (
+      <NotFoundState to="/istqb/learn" title="Không tìm thấy bài học" />
+    ) : (
+      <ErrorState error={error} onRetry={() => void reload()} />
+    )
   if (!data) return <LoadingBlock rows={6} />
 
   // Bắt đầu tự kiểm tra (chẩn đoán) trên LO này; ngoại tuyến thì chỉ dùng câu chưa làm có sẵn (PLAN 2.6)
@@ -288,7 +303,11 @@ export default function IstqbLessonPage() {
         testId="istqb-reading"
       >
         {!l ? (
-          <EmptyState title="Chưa có bài học cho LO này" body="Hãy đọc mục tương ứng trong syllabus chính thức." />
+          <EmptyState
+            title="Chưa có bài học cho LO này"
+            body="Hãy đọc mục tương ứng trong syllabus chính thức."
+            action={<Button onClick={() => navigate('/istqb/learn')}>Về danh sách bài học</Button>}
+          />
         ) : (
           <>
             {l.summaryVi && (

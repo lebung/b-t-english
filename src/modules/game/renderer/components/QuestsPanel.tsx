@@ -8,6 +8,7 @@ import { Badge, Button, cx, EmptyState, ErrorState, LoadingBlock, ProgressBar } 
 import { useFormat, useL, useTx } from '@/i18n'
 import type { ApiError } from '@/lib/api'
 import { questDisplay, questFraction } from '../lib/meta'
+import { FirstStudyButton } from '@/components/learning'
 
 // Một nhiệm vụ
 function QuestRow({ quest, index }: { quest: Quest; index: number }) {
@@ -122,6 +123,7 @@ export function QuestsPanel({
         icon={<ScrollText />}
         title={L('No quests yet', 'Chưa có nhiệm vụ')}
         body={L('Quests appear after your first study session.', 'Nhiệm vụ sẽ xuất hiện sau buổi học đầu tiên.')}
+        action={<FirstStudyButton />}
       />
     )
   return (

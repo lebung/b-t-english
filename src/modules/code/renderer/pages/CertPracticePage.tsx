@@ -46,6 +46,11 @@ export default function CertPracticePage() {
       <EmptyState
         title={L('No questions yet', 'Chưa có câu hỏi')}
         body={L('This area has no questions yet.', 'Chủ đề này chưa có câu hỏi.')}
+        action={
+          <Button variant="primary" onClick={() => navigate('/code/cert')}>
+            {L('Back to the list', 'Về danh sách')}
+          </Button>
+        }
       />
     )
 

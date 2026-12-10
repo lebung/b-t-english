@@ -22,10 +22,10 @@ import {
   Timer,
   Zap,
 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { needsNetwork, useOnline } from '@shared/useOnline'
-import { Badge, Button, ErrorState, FilterChips, LoadingBlock, cx } from '@/components/ui'
+import { Badge, Button, ErrorState, FilterChips, LoadingBlock, NetLabel, cx } from '@/components/ui'
 import { REVIEW_TEXT, ReviewNavigator, type ReviewState } from '@/components/learning'
 import { api, toApiError, useApi } from '@/lib/api'
 import { localize } from '../../shared/lang'
@@ -50,17 +50,6 @@ import { useLoTitles } from '../loTitles'
 type Lang = 'vi' | 'en'
 const stateOf = (it: ReviewItem): ReviewState => (it.ok ? 'correct' : it.skipped ? 'skipped' : 'wrong')
 const keysText = (ks: string[]) => ks.map((k) => k.toUpperCase()).join(', ')
-
-// Nhãn nút cần mạng: mất mạng thì thêm "· Cần mạng" ngay trên nút (nút bị khóa, title ghi lý do)
-function NetLabel({ online, children }: { online: boolean; children: ReactNode }) {
-  if (online) return <>{children}</>
-  return (
-    <>
-      {children}
-      <span className="text-caption font-normal">· {needsNetwork(false).title}</span>
-    </>
-  )
-}
 
 // Thẻ xem lại một câu: một hàng gập sẵn (số câu, đúng/sai, dòng đầu của đề, lựa chọn), bấm để mở đề và giải thích
 function ItemCard({
@@ -463,7 +452,7 @@ export default function IstqbResultPage() {
   })
 
   if (error && error.code === 'exam_running') return <LockedResult />
-  if (error) return <ErrorState error={error} onRetry={() => void reload()} />
+  if (error) return <ErrorState backTo="/istqb/history" error={error} onRetry={() => void reload()} />
   if (!data) return <LoadingBlock rows={4} />
   const s = data.summary
   const b = data.behaviour

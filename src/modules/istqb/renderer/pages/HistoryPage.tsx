@@ -25,8 +25,10 @@ import {
   FilterBar,
   Input,
   LoadingBlock,
+  NetLabel,
   PageHeader,
   Select,
+  useNet,
 } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { ExamMode } from '../../shared/types'
@@ -218,6 +220,7 @@ export default function IstqbHistoryPage() {
   const [picked, setPicked] = useState<string[]>([])
   const [cmp, setCmp] = useState<ComparisonView | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  const net = useNet()
   const [err, setErr] = useState<string | null>(null)
   const filtered = !!(mode || passed || chapter || from || to || minPct || maxPct)
   // Bài đang dở: nút ở trạng thái trống là "Làm tiếp", không dẫn tới trang có nút bắt đầu bị chặn
@@ -513,7 +516,7 @@ export default function IstqbHistoryPage() {
           </div>
         </div>
       )}
-      {err && <p className="text-body text-danger">{err}</p>}
+      {err && <ErrorState compact error={err} />}
 
       {cmp && (
         <section id="istqb-compare-section" className="scroll-mt-4 space-y-4" data-testid="istqb-comparison">
@@ -524,8 +527,10 @@ export default function IstqbHistoryPage() {
               icon={<FileSearch className="size-4" />}
               loading={busy === 'report'}
               onClick={() => void report()}
+              disabled={net.disabled}
+              title={net.title}
             >
-              Báo cáo so sánh
+              <NetLabel online={net.online}>Báo cáo so sánh</NetLabel>
             </Button>
           </div>
 

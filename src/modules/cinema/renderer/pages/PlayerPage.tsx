@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion'
 import {
   ChevronRight,
   Clapperboard,
-  Film,
   Keyboard,
   Quote,
   RotateCcw,
@@ -33,7 +32,7 @@ import {
   Card,
   CefrBadge,
   ConfirmDialog,
-  EmptyState,
+  NotFoundState,
   ErrorState,
   IconButton,
   Kbd,
@@ -86,7 +85,6 @@ function usePref<T extends string | boolean>(key: string, initial: T): [T, (v: T
 export default function PlayerPage() {
   const { id = '' } = useParams()
   const L = useL()
-  const navigate = useNavigate()
   const detail = useApi('cinema:story', { id }, [id])
   const [progress, setProgress] = useState<StoryProgress | null>(null)
   const [startError, setStartError] = useState<ApiError | null>(null)
@@ -111,11 +109,7 @@ export default function PlayerPage() {
       <BackLink to="/cinema" label={L('Interactive stories', 'Truyện tương tác')} className="mb-2" />
       {error ? (
         error.code === 'not_found' ? (
-          <EmptyState
-            icon={<Film />}
-            title={L('Story not found', 'Không tìm thấy truyện')}
-            action={<Button onClick={() => navigate('/cinema')}>{L('Back to the library', 'Về thư viện')}</Button>}
-          />
+          <NotFoundState to="/cinema" title={L('Story not found', 'Không tìm thấy truyện')} />
         ) : (
           <ErrorState error={error} onRetry={() => void detail.reload()} />
         )

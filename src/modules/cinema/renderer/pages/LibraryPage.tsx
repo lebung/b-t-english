@@ -19,11 +19,14 @@ import {
   Input,
   LoadingBlock,
   Modal,
+  NetLabel,
+  OfflineNote,
   PageHeader,
   ProgressBar,
   Section,
   SegmentedControl,
   Select,
+  useNet,
 } from '@/components/ui'
 import { useL, useTx } from '@/i18n'
 import { api, toApiError, useApi, type ApiError } from '@/lib/api'
@@ -39,6 +42,7 @@ const ENDING_TONE = { good: 'success', neutral: 'warning', bad: 'danger' } as co
 // Thư viện truyện: lọc, yêu thích, tạo truyện
 export default function LibraryPage() {
   const L = useL()
+  const net = useNet()
   const navigate = useSafeNavigate()
   const { data, error, loading, reload } = useApi('cinema:list', undefined, [])
   const [filter, setFilter] = useState<Filter>('all')
@@ -88,12 +92,14 @@ export default function LibraryPage() {
         )}
         actions={
           <Button
-            variant="primary"
+            variant={net.online ? 'primary' : 'secondary'}
             icon={<WandSparkles className="size-4" />}
             onClick={() => setCreating(true)}
+            disabled={net.disabled}
+            title={net.title}
             data-testid="cinema-create"
           >
-            {L('Create a story with AI', 'Tạo truyện bằng AI')}
+            <NetLabel online={net.online}>{L('Create a story with AI', 'Tạo truyện bằng AI')}</NetLabel>
           </Button>
         }
       />
@@ -193,8 +199,12 @@ export default function LibraryPage() {
               }
               action={
                 filter === 'ai' ? (
-                  <Button onClick={() => setCreating(true)}>{L('Create a story', 'Tạo truyện')}</Button>
-                ) : undefined
+                  <Button onClick={() => setCreating(true)} disabled={net.disabled} title={net.title}>
+                    <NetLabel online={net.online}>{L('Create a story', 'Tạo truyện')}</NetLabel>
+                  </Button>
+                ) : (
+                  <Button onClick={() => setFilter('all')}>{L('Show all stories', 'Xem mọi truyện')}</Button>
+                )
               }
             />
           ) : (
@@ -341,6 +351,7 @@ function CreateStoryModal({
   onCreated: (id: string) => void
 }) {
   const L = useL()
+  const net = useNet()
   const overall = useApp((s) => s.profile?.overallCefr) ?? 'A2'
   const [genre, setGenre] = useState<Genre>('social')
   const [cefr, setCefr] = useState<Cefr>(overall)
@@ -377,6 +388,8 @@ function CreateStoryModal({
             variant="primary"
             loading={pending}
             onClick={create}
+            disabled={net.disabled}
+            title={net.title}
             icon={<WandSparkles className="size-4" />}
             data-testid="cinema-generate"
           >
@@ -386,6 +399,12 @@ function CreateStoryModal({
       }
     >
       <div className="space-y-4">
+        <OfflineNote>
+          {L(
+            'Writing a new story needs the internet. The 7 bundled stories still work offline.',
+            'Tạo truyện mới cần mạng. 7 truyện có sẵn vẫn xem được khi ngoại tuyến.',
+          )}
+        </OfflineNote>
         {!aiAvailable && (
           <p className="rounded-card border border-warning/30 bg-warning/10 p-3 text-body">
             {L(

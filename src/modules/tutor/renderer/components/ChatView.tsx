@@ -14,9 +14,12 @@ import {
   IconButton,
   LoadingBlock,
   Modal,
+  NetLabel,
+  OfflineNote,
   Select,
   Spinner,
   Textarea,
+  useNet,
 } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, ApiError, toApiError, useApi } from '@/lib/api'
@@ -35,6 +38,7 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
   const tx = useTx()
   const navigate = useNavigate()
   const location = useLocation()
+  const net = useNet()
   const thread = useApi('tutor:get', { id }, [id])
   const [text, setText] = useState(() => (location.state as { draft?: string } | null)?.draft ?? '')
   const [viaVoice, setViaVoice] = useState(false)
@@ -61,7 +65,7 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
   // Gửi tin của học viên
   const send = async (raw?: string) => {
     const message = (raw ?? text).trim()
-    if (!message || pending) return
+    if (!message || pending || net.disabled) return
     setPending(message)
     setSendError(null)
     setText('')
@@ -178,7 +182,7 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
               {mode.starters.map((s) => (
                 <button
                   key={s.text}
-                  onClick={() => (noKey ? setText(s.text) : void send(s.text))}
+                  onClick={() => (noKey || net.disabled ? setText(s.text) : void send(s.text))}
                   className="rounded-card border border-line bg-surface-2 px-4 py-2.5 text-left text-body transition hover:border-accent"
                   data-testid="tutor-starter"
                 >
@@ -217,6 +221,14 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
       </div>
 
       <div className="border-t border-line p-4">
+        {!noKey && (
+          <OfflineNote className="mb-3">
+            {L(
+              'The tutor needs the internet to answer. Your draft stays here and past conversations stay readable.',
+              'Gia sư cần mạng để trả lời. Câu bạn đang viết vẫn giữ ở đây, các cuộc hội thoại cũ vẫn xem được.',
+            )}
+          </OfflineNote>
+        )}
         {noKey && (
           <div className="mb-3">
             <ErrorState
@@ -274,7 +286,7 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
           <IconButton
             label={L('Voice input', 'Nhập bằng giọng nói')}
             onClick={() => setShowMic((v) => !v)}
-            disabled={noKey}
+            disabled={noKey || net.disabled}
             className={cx('size-10', showMic && 'bg-surface-2 text-accent')}
           >
             <Mic className="size-5" />
@@ -299,12 +311,13 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
           <Button
             variant="primary"
             onClick={() => void send()}
-            disabled={!text.trim() || noKey}
+            disabled={!text.trim() || noKey || net.disabled}
+            title={net.title}
             loading={!!pending}
             icon={<Send className="size-4" />}
             data-testid="tutor-send"
           >
-            {L('Send', 'Gửi')}
+            <NetLabel online={net.online}>{L('Send', 'Gửi')}</NetLabel>
           </Button>
         </div>
         <CharCount value={text} max={2000} className="mt-1" data-testid="tutor-char-count" />

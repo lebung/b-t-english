@@ -84,7 +84,7 @@ export default function BookChapterPage() {
     return (
       <div data-testid="page-reading-chapter" className="max-w-page-reading space-y-4">
         <BackLink to="/reading" label={L('Library', 'Thư viện')} />
-        <ErrorState error={view.error} onRetry={view.reload} />
+        <ErrorState backTo="/reading" error={view.error} onRetry={view.reload} />
       </div>
     )
   if (!view.data || view.data.book.id !== id || view.data.chapter.idx !== idx)

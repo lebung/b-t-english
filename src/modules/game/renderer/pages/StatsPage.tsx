@@ -15,7 +15,17 @@ import {
 import { useMemo, useState, type ReactNode } from 'react'
 import { addDays, localDateKey } from '@core/dates'
 import { SKILLS, type StatsOverview } from '@shared/types'
-import { Card, ErrorState, PageHeader, Section, SegmentedControl, Skeleton, StatTile } from '@/components/ui'
+import { FirstStudyButton } from '@/components/learning'
+import {
+  Card,
+  EmptyState,
+  ErrorState,
+  PageHeader,
+  Section,
+  SegmentedControl,
+  Skeleton,
+  StatTile,
+} from '@/components/ui'
 import { SectionTabs } from '@/components/shell/SectionTabs'
 import { useFormat, useL, useTx } from '@/i18n'
 import { useApi } from '@/lib/api'
@@ -212,7 +222,20 @@ export default function StatsPage() {
         ) : (
           <>
             <Section title={L('All-time totals', 'Từ trước tới nay')}>
-              <Kpis stats={s} />
+              {s.totals.xp === 0 && s.totals.minutes === 0 && s.totals.activeDays === 0 ? (
+                // Lần đầu (PLAN UX 3.7): một câu giải thích và một hành động thay cho mười ô số 0
+                <EmptyState
+                  icon={<BarChart3 />}
+                  title={L('No numbers yet', 'Chưa có số liệu')}
+                  body={L(
+                    'Time, XP, words and skills fill in here as you study. Five minutes is enough to start.',
+                    'Thời gian, XP, số từ và kỹ năng sẽ hiện ở đây khi bạn học. Chỉ cần 5 phút để bắt đầu.',
+                  )}
+                  action={<FirstStudyButton />}
+                />
+              ) : (
+                <Kpis stats={s} />
+              )}
             </Section>
 
             <Section

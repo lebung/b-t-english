@@ -1,8 +1,8 @@
 // Trang chủ đề ngữ pháp: giải thích, mẫu câu, ví dụ có audio, lỗi thường gặp, drill
 import { motion } from 'framer-motion'
-import { ArrowRight, BookOpen, Castle, Languages, ListChecks, Swords, TriangleAlert, WandSparkles } from 'lucide-react'
+import { ArrowRight, BookOpen, Languages, ListChecks, Swords, TriangleAlert, WandSparkles } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { optionOrder, shuffled } from '@core/shuffle'
 import { AiBadge, SpeakButton } from '@/components/learning'
 import {
@@ -10,7 +10,7 @@ import {
   Button,
   Card,
   CefrBadge,
-  EmptyState,
+  NotFoundState,
   ErrorState,
   LoadingBlock,
   PageHeader,
@@ -31,7 +31,6 @@ export default function TopicPage() {
   const { id = '' } = useParams()
   const L = useL()
   const fmt = useFormat()
-  const navigate = useNavigate()
   const { data, error, loading, reload } = useApi('grammar:topic', { id }, [id])
   const [mode, setMode] = useState<Mode>('learn')
   const [drill, setDrill] = useState<{ key: number; exercises: GrammarExercise[]; ai: boolean } | null>(null)
@@ -79,11 +78,7 @@ export default function TopicPage() {
     return (
       <div data-testid="page-grammar">
         {error?.code === 'not_found' ? (
-          <EmptyState
-            icon={<Castle />}
-            title={L('Topic not found', 'Không tìm thấy chủ điểm')}
-            action={<Button onClick={() => navigate('/grammar')}>{L('Back to the kingdom', 'Về vương quốc')}</Button>}
-          />
+          <NotFoundState to="/grammar" title={L('Topic not found', 'Không tìm thấy chủ điểm')} />
         ) : (
           <ErrorState error={error ?? L('Could not load this topic.', 'Không tải được chủ điểm.')} onRetry={reload} />
         )}

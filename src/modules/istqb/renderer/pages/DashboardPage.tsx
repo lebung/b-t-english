@@ -30,9 +30,11 @@ import {
   ErrorState,
   FilterBar,
   LoadingBlock,
+  NetLabel,
   PageHeader,
   Select,
   TabList,
+  useNet,
 } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { ExamMode } from '../../shared/types'
@@ -110,6 +112,7 @@ export default function IstqbDashboardPage() {
   const [busy, setBusy] = useState<Busy>(null)
   const [err, setErr] = useState<string | null>(null)
   const guard = useExamStart()
+  const net = useNet()
 
   if (error) return <ErrorState error={error} onRetry={() => void reload()} />
   if (!data) return <LoadingBlock rows={5} />
@@ -164,17 +167,21 @@ export default function IstqbDashboardPage() {
                 icon={<FileSearch className="size-4" />}
                 loading={busy === 'gaps'}
                 onClick={() => void report('gaps')}
+                disabled={net.disabled}
+                title={net.title}
                 data-testid="istqb-report-gaps"
               >
-                Báo cáo lỗ hổng kiến thức
+                <NetLabel online={net.online}>Báo cáo lỗ hổng kiến thức</NetLabel>
               </Button>
               <Button
                 size="sm"
                 icon={<FileSearch className="size-4" />}
                 loading={busy === 'readiness'}
                 onClick={() => void report('readiness')}
+                disabled={net.disabled}
+                title={net.title}
               >
-                Báo cáo mức sẵn sàng
+                <NetLabel online={net.online}>Báo cáo mức sẵn sàng</NetLabel>
               </Button>
               <Button size="sm" variant="ghost" onClick={() => navigate('/istqb/reports')}>
                 Các báo cáo đã lưu
@@ -183,7 +190,7 @@ export default function IstqbDashboardPage() {
           )
         }
       />
-      {err && <p className="text-body text-danger">{err}</p>}
+      {err && <ErrorState compact error={err} />}
 
       {empty ? (
         <EmptyState

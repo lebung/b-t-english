@@ -57,14 +57,21 @@ export function ChartTooltip({ x, y, width, children }: { x: number; y: number; 
 }
 
 // Khung trạng thái rỗng của biểu đồ
+// Biểu đồ chưa có dữ liệu (PLAN UX 3.7): giữ đường nền của trục để thấy chỗ số liệu sẽ hiện, kèm một câu giải thích
 export function ChartEmpty({ text, height }: { text: ReactNode; height: number }) {
   return (
     <div
-      className="flex flex-col items-center justify-center gap-2 rounded-card border border-dashed border-line text-center text-body text-muted"
+      className="relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-card border border-dashed border-line text-center text-body text-muted"
       style={{ height }}
+      data-testid="chart-empty"
     >
-      <BarChart3 className="size-6 text-faint" aria-hidden />
-      <span className="max-w-xs px-4">{text}</span>
+      <div className="pointer-events-none absolute inset-x-4 inset-y-6 flex flex-col justify-between" aria-hidden>
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className={i === 3 ? 'border-t border-line-strong' : 'border-t border-dashed border-line'} />
+        ))}
+      </div>
+      <BarChart3 className="relative size-6 text-faint" aria-hidden />
+      <span className="relative max-w-xs rounded-control bg-surface px-4">{text}</span>
     </div>
   )
 }

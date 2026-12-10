@@ -406,7 +406,20 @@ export default function IstqbGlossaryPage() {
       </div>
 
       {terms.length === 0 ? (
-        <EmptyState title="Không có thuật ngữ nào khớp" />
+        <EmptyState
+          title="Không có thuật ngữ nào khớp"
+          action={
+            <Button
+              onClick={() => {
+                setQ('')
+                setChapter(0)
+                setOnlyWeak(false)
+              }}
+            >
+              Xóa bộ lọc
+            </Button>
+          }
+        />
       ) : (
         <div className="space-y-3">
           {terms.map((t) => (

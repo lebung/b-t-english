@@ -12,6 +12,7 @@ import {
   IconButton,
   Input,
   Modal,
+  OfflineNote,
   PageHeader,
   Section,
   Skeleton,
@@ -322,6 +323,14 @@ function TutorHome({
           'Chọn phong cách gia sư. Mỗi tin nhắn đều được trả lời tự nhiên, sửa lỗi kèm giải thích tiếng Việt và gợi ý từ mới.',
         )}
       />
+      {!noKey && (
+        <OfflineNote className="mb-6">
+          {L(
+            'The tutor needs the internet to answer. You can still read past conversations.',
+            'Gia sư cần mạng để trả lời. Bạn vẫn xem lại được các cuộc hội thoại cũ.',
+          )}
+        </OfflineNote>
+      )}
       {noKey && (
         <div className="mb-6">
           <ErrorState

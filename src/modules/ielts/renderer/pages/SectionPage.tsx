@@ -1,7 +1,7 @@
 // Làm một phần thi (riêng hoặc trong mock ?mock=<id>), nộp lên main chấm rồi mở kết quả
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { BackLink, ErrorState, LoadingBlock } from '@/components/ui'
+import { BackLink, ErrorState, LoadingBlock, OfflineNote } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, useApi, type ApiError } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -57,7 +57,7 @@ export default function SectionPage() {
     return (
       <div data-testid="page-ielts-test">
         {header}
-        <ErrorState error={view.error} onRetry={view.reload} />
+        <ErrorState backTo="/ielts" error={view.error} onRetry={view.reload} />
       </div>
     )
   const v = view.data
@@ -75,6 +75,22 @@ export default function SectionPage() {
         <div className="mb-3">
           <ErrorState error={error} />
         </div>
+      )}
+      {v.skill === 'writing' && (
+        <OfflineNote className="mb-3">
+          {L(
+            'You can keep writing – your draft is saved on this computer. Banding by AI needs the internet.',
+            'Bạn vẫn viết được – bài nháp được lưu trên máy. Chấm band bằng AI cần mạng.',
+          )}
+        </OfflineNote>
+      )}
+      {v.skill === 'speaking' && (
+        <OfflineNote className="mb-3">
+          {L(
+            'Transcribing your answers and banding need the internet. Try this part when you are back online.',
+            'Chép lời câu trả lời và chấm band cần mạng. Hãy làm phần này khi có mạng.',
+          )}
+        </OfflineNote>
       )}
       {v.skill === 'listening' || v.skill === 'reading' ? (
         <ObjectiveRunner

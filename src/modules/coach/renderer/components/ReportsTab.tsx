@@ -65,8 +65,8 @@ export function ReportsTab() {
           icon={<FileText />}
           title={L('No reports yet', 'Chưa có báo cáo')}
           body={L(
-            'Reports are created automatically on schedule, or create one now.',
-            'Báo cáo được tạo tự động theo lịch, hoặc bạn có thể tạo ngay bây giờ.',
+            'Reports are created automatically on schedule, or press “New week report” above.',
+            'Báo cáo được tạo tự động theo lịch, hoặc bấm “Báo cáo tuần mới” ở trên để tạo ngay.',
           )}
         />
       ) : (

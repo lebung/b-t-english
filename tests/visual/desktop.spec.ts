@@ -125,6 +125,41 @@ const modeGroup = (entry: string, screens: Screen[]): Group => ({
   screens,
 })
 
+// Giả lập mất mạng cho một màn (PLAN 2.6, 3.7). Phiên CDP giữ mở tới goOnline: tách phiên thì Chromium bỏ giả lập
+let offlineCdp: CDPSession | null = null
+const goOffline = async (page: Page) => {
+  offlineCdp = await page.context().newCDPSession(page)
+  await offlineCdp.send('Network.emulateNetworkConditions', {
+    offline: true,
+    latency: 0,
+    downloadThroughput: -1,
+    uploadThroughput: -1,
+  })
+  await page.waitForFunction(() => !navigator.onLine)
+}
+const goOnline = async (page: Page) => {
+  await offlineCdp?.send('Network.emulateNetworkConditions', {
+    offline: false,
+    latency: 0,
+    downloadThroughput: -1,
+    uploadThroughput: -1,
+  })
+  await offlineCdp?.detach()
+  offlineCdp = null
+  await page.waitForFunction(() => navigator.onLine)
+}
+/** Màn chụp khi mất mạng (trạng thái __offline): hộp "Ngoại tuyến" và nút AI ghi "Cần mạng" (PLAN 3.7) */
+const offlineScreen = (screen: Omit<Screen, 'act' | 'after'>, act?: (page: Page) => Promise<void>): Screen => ({
+  noTall: true,
+  ...screen,
+  state: 'offline',
+  act: async (page) => {
+    await goOffline(page)
+    await act?.(page)
+  },
+  after: goOnline,
+})
+
 test('desktop screenshots', async () => {
   test.setTimeout(40 * 60_000)
   const started = Date.now()
@@ -198,7 +233,17 @@ test('desktop screenshots', async () => {
           ? [{ mode: 'onboarding' as const, screen: 'first-lesson', route: `/journey/course/${lessonId}` }]
           : []),
       ]),
-      modeGroup('/istqb', [{ mode: 'istqb', screen: 'home-empty', route: '/istqb', frame: true }]),
+      modeGroup('/istqb', [
+        { mode: 'istqb', screen: 'home-empty', route: '/istqb', frame: true },
+        { mode: 'istqb', screen: 'reports', state: 'empty', route: '/istqb/reports', noTall: true },
+      ]),
+      // Lần đầu mở trang số liệu và trang trống (PLAN 3.7): một câu giải thích và một hành động
+      modeGroup('/journey', [
+        { mode: 'english', screen: 'stats', state: 'first-run', route: '/stats' },
+        { mode: 'english', screen: 'coach', state: 'first-run', route: '/coach', noTall: true },
+        { mode: 'shared', screen: 'library', state: 'empty', route: '/library', noTall: true },
+        { mode: 'shared', screen: 'vocab-review', state: 'empty', route: '/vocabulary/review', noTall: true },
+      ]),
     ])
     await seedStandardExam(lq.page, seed, STANDARD_TARGETS[0]!)
     await seedPractice(lq.page, seed, 10, 5)
@@ -243,7 +288,6 @@ test('desktop screenshots', async () => {
     const lastExam = seed.exams.at(-1)
     const firstPractice = seed.practice[0]
 
-    let offlineCdp: CDPSession | null = null
     // Nhóm A: ISTQB "đang ôn", chưa có bài dở (đáp án mở)
     await sh.shootGroups([
       modeGroup('/istqb', [
@@ -298,29 +342,11 @@ test('desktop screenshots', async () => {
           route: `/istqb/result/${lastExam}`,
           noTall: true,
           act: async (page) => {
-            // Phiên CDP giữ mở tới after: tách phiên thì Chromium bỏ giả lập mất mạng
-            offlineCdp = await page.context().newCDPSession(page)
-            await offlineCdp.send('Network.emulateNetworkConditions', {
-              offline: true,
-              latency: 0,
-              downloadThroughput: -1,
-              uploadThroughput: -1,
-            })
-            await page.waitForFunction(() => !navigator.onLine)
+            await goOffline(page)
             await page.getByTestId('istqb-review-wrong').click()
             await waitIpcIdle(sh.lq.app)
           },
-          after: async (page) => {
-            await offlineCdp?.send('Network.emulateNetworkConditions', {
-              offline: false,
-              latency: 0,
-              downloadThroughput: -1,
-              uploadThroughput: -1,
-            })
-            await offlineCdp?.detach()
-            offlineCdp = null
-            await page.waitForFunction(() => navigator.onLine)
-          },
+          after: goOnline,
         },
         {
           mode: 'istqb',
@@ -401,6 +427,14 @@ test('desktop screenshots', async () => {
         ? [{ mode: 'english' as const, screen: 'coach-report-detail', route: `/coach/reports/${ids.coachReport}` }]
         : []),
       { mode: 'english', screen: 'course-lesson', state: 'notfound', route: '/journey/course/khong-co' },
+      // Việc cần AI khi mất mạng (PLAN 3.7): hộp Ngoại tuyến, nút khóa ghi "Cần mạng"
+      ...(ids.tutor ? [offlineScreen({ mode: 'english', screen: 'tutor-chat', route: `/tutor/${ids.tutor}` })] : []),
+      offlineScreen({ mode: 'english', screen: 'cinema', route: '/cinema' }),
+      offlineScreen({
+        mode: 'english',
+        screen: 'ielts-writing',
+        route: '/ielts/test/writing/wp_core_ac1_bar_transport_modes',
+      }),
       // Biểu đồ đề Writing Task 1 cuộn vào giữa khung đề (P0 d-en-productive-01: kiểm chữ trục ở 1024 và 1280)
       {
         mode: 'english',
@@ -523,31 +557,29 @@ test('desktop screenshots', async () => {
           ['failed', { pending: 1, lastError: 'Máy chủ đang lỗi. Thử lại sau.' }],
           ['offline', { pending: 3, lastError: 'Không kết nối được máy chủ. Kiểm tra Internet.' }],
         ] as const
-      ).map(
-        ([state, patch]): Screen => ({
-          mode: 'shared',
-          screen: 'topbar-sync',
-          state,
-          route: '/',
-          noTall: true,
-          act: async (page) => {
-            await setIpc(sh.lq.app, 'patch', 'sync:status', {
-              signedIn: true,
-              running: false,
-              lastSyncAt: new Date(BASE - 40 * 60_000).toISOString(),
-              ...patch,
-            })
-            await page.evaluate(() => window.dispatchEvent(new Event('focus')))
-            await page.getByTestId('sync-button').click({ timeout: 5000 })
-            await page.waitForTimeout(250)
-          },
-          after: async (page) => {
-            await page.keyboard.press('Escape')
-            await setIpc(sh.lq.app, 'patch', 'sync:status', null)
-            await page.evaluate(() => window.dispatchEvent(new Event('focus')))
-          },
-        }),
-      ),
+      ).map(([state, patch]): Screen => ({
+        mode: 'shared',
+        screen: 'topbar-sync',
+        state,
+        route: '/',
+        noTall: true,
+        act: async (page) => {
+          await setIpc(sh.lq.app, 'patch', 'sync:status', {
+            signedIn: true,
+            running: false,
+            lastSyncAt: new Date(BASE - 40 * 60_000).toISOString(),
+            ...patch,
+          })
+          await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+          await page.getByTestId('sync-button').click({ timeout: 5000 })
+          await page.waitForTimeout(250)
+        },
+        after: async (page) => {
+          await page.keyboard.press('Escape')
+          await setIpc(sh.lq.app, 'patch', 'sync:status', null)
+          await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+        },
+      })),
       { mode: 'shared', screen: 'narrow-880-english', route: '/', at: { w: 880, h: 680 } },
       // Dải icon dưới 900px mở lại đủ nhãn bằng nút ☰ (PLAN 3.2, d-shell-ds-19)
       {
@@ -587,6 +619,7 @@ test('desktop screenshots', async () => {
     const exam = `/istqb/exam/${running.attemptId}`
     const istqb: Screen[] = [
       ...ROUTES.istqb,
+      offlineScreen({ mode: 'istqb', screen: 'tutor', route: '/istqb/tutor' }),
       { mode: 'istqb', screen: 'home-running', route: '/istqb' },
       { mode: 'istqb', screen: 'result-locked', route: `/istqb/result/${lastExam}` },
       { mode: 'istqb', screen: 'exam', route: exam },

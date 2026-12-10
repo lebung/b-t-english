@@ -22,6 +22,7 @@ import { Button, EmptyState, ErrorState, LoadingBlock } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, toApiError, type ApiError } from '@/lib/api'
 import { actionLabel, groupByDay } from '../../lib/meta'
+import { FirstStudyButton } from '@/components/learning'
 
 const PAGE = 20
 
@@ -101,6 +102,7 @@ export function ActivityFeed({ reloadKey }: { reloadKey: number }) {
           'Your lessons, reviews and practice sessions will show up here.',
           'Bài học, lượt ôn tập và buổi luyện tập của bạn sẽ hiện ở đây.',
         )}
+        action={<FirstStudyButton variant="secondary" />}
       />
     )
 

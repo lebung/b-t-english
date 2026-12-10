@@ -4,7 +4,18 @@ import { Activity, Clock, Gauge, MessageSquareQuote, PauseCircle, Sparkles, Wand
 import { useState } from 'react'
 import type { SpeakingMeasured, SpeakingSession } from '@shared/types'
 import { AiBadge, SpeakButton } from '@/components/learning'
-import { Badge, Button, CefrBadge, ErrorState, ProgressBar, ProgressRing, StatTile, cx } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  CefrBadge,
+  ErrorState,
+  NetLabel,
+  ProgressBar,
+  ProgressRing,
+  StatTile,
+  cx,
+  useNet,
+} from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, useAction } from '@/lib/api'
 import { noKeyError } from '../lib/shared'
@@ -126,6 +137,7 @@ export function FeedbackPanel({
   onUpdated?: (s: SpeakingSession) => void
 }) {
   const L = useL()
+  const net = useNet()
   const [current, setCurrent] = useState(session)
   const req = useAction(() => api('speaking:feedback', { sessionId: session.id }))
   const fb = current.feedback
@@ -156,9 +168,11 @@ export function FeedbackPanel({
               icon={<Wand2 className="size-4" />}
               loading={req.pending}
               onClick={() => void ask()}
+              disabled={net.disabled}
+              title={net.title}
               data-testid="speaking-get-feedback"
             >
-              {L('AI feedback', 'Nhận xét bằng AI')}
+              <NetLabel online={net.online}>{L('AI feedback', 'Nhận xét bằng AI')}</NetLabel>
             </Button>
           </div>
         ) : (

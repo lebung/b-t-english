@@ -2,7 +2,7 @@
 import { Mic, Send, SkipForward, Volume2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { RecordButton } from '@/components/learning'
-import { Badge, Button, Card, ErrorState } from '@/components/ui'
+import { Badge, Button, Card, ErrorState, NetLabel, useNet } from '@/components/ui'
 import { useL } from '@/i18n'
 import { toApiError, type ApiError } from '@/lib/api'
 import { speak, stopSpeaking, transcribe, type Recording } from '@/lib/audio'
@@ -56,6 +56,7 @@ export function SpeakingRunner({
   onSubmit: (answers: SpokenAnswer[], seconds: number) => void
 }) {
   const L = useL()
+  const net = useNet()
   const steps = useMemo(() => buildSteps(view), [view])
   const [i, setI] = useState(0)
   const [answers, setAnswers] = useState<SpokenAnswer[]>([])
@@ -193,11 +194,12 @@ export function SpeakingRunner({
             variant="primary"
             icon={<Send className="size-4" />}
             loading={submitting}
-            disabled={!answers.length}
+            disabled={!answers.length || net.disabled}
+            title={net.title}
             data-testid="ielts-submit"
             onClick={() => onSubmit(answers, elapsed)}
           >
-            {L('Get my band', 'Chấm band')}
+            <NetLabel online={net.online}>{L('Get my band', 'Chấm band')}</NetLabel>
           </Button>
         </Card>
       )}

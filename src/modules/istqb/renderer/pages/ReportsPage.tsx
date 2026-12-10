@@ -15,7 +15,18 @@ import {
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Badge, Button, Card, cx, EmptyState, ErrorState, LoadingBlock, PageHeader } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  cx,
+  EmptyState,
+  ErrorState,
+  isNotFound,
+  LoadingBlock,
+  NotFoundState,
+  PageHeader,
+} from '@/components/ui'
 import { useApi } from '@/lib/api'
 import type { Readiness } from '../../shared/analysis'
 import {
@@ -582,8 +593,13 @@ function KindIcon({ kind, className }: { kind: string; className?: string }) {
 
 // Chi tiết một báo cáo
 function ReportDetail({ id }: { id: number }) {
-  const { data, error } = useApi('istqb:reportGet', { id }, [id])
-  if (error) return <ErrorState error={error} />
+  const { data, error, reload } = useApi('istqb:reportGet', { id }, [id])
+  if (error)
+    return isNotFound(error) ? (
+      <NotFoundState to="/istqb/reports" title="Không tìm thấy báo cáo" />
+    ) : (
+      <ErrorState error={error} onRetry={reload} />
+    )
   if (!data) return <LoadingBlock />
   return (
     <div className="space-y-5" data-testid="istqb-report-detail">
@@ -622,9 +638,11 @@ export default function IstqbReportsPage() {
             title="Báo cáo đánh giá"
             subtitle="Phân tích năng lực có bằng chứng từ kết quả thật. Mỗi lần tạo lại là một phiên bản mới; phiên bản cũ được giữ nguyên."
             actions={
-              <Button size="sm" onClick={() => navigate('/istqb/dashboard')}>
-                Tạo báo cáo ở trang Phân tích
-              </Button>
+              data?.length ? (
+                <Button size="sm" onClick={() => navigate('/istqb/dashboard')}>
+                  Tạo báo cáo ở trang Phân tích
+                </Button>
+              ) : undefined
             }
           />
           {error && <ErrorState error={error} />}
@@ -633,6 +651,11 @@ export default function IstqbReportsPage() {
               icon={<FileSearch />}
               title="Chưa có báo cáo"
               body="Tạo báo cáo từ trang kết quả bài thi, trang Lịch sử (so sánh) hoặc trang Phân tích."
+              action={
+                <Button variant="primary" onClick={() => navigate('/istqb/dashboard')}>
+                  Mở trang Phân tích
+                </Button>
+              }
             />
           )}
           <div className="space-y-2">

@@ -24,7 +24,7 @@ import {
   Badge,
   Button,
   Card,
-  EmptyState,
+  NotFoundState,
   ErrorState,
   LoadingBlock,
   PageHeader,
@@ -63,7 +63,7 @@ export default function PronLessonPage() {
         <LoadingBlock rows={4} />
       ) : error ? (
         error.code === 'not_found' ? (
-          <EmptyState title={L('Lesson not found', 'Không tìm thấy bài học')} body={error.message} />
+          <NotFoundState to="/speaking/pronunciation" title={L('Lesson not found', 'Không tìm thấy bài học')} />
         ) : (
           <ErrorState error={error} onRetry={reload} />
         )
@@ -270,7 +270,14 @@ function WordDrill({
   const word = view.words[idx]
   const res = results[idx]
 
-  if (view.words.length === 0) return <EmptyState title={L('No words in this lesson', 'Bài này chưa có từ')} />
+  if (view.words.length === 0)
+    return (
+      <NotFoundState
+        to="/speaking/pronunciation"
+        title={L('No words in this lesson', 'Bài này chưa có từ')}
+        body={L('Pick another lesson from the path.', 'Chọn bài khác trong lộ trình phát âm.')}
+      />
+    )
 
   // Nhận bản ghi và xin AI ước lượng âm vị
   const onRecorded = async (rec: Recording) => {

@@ -34,6 +34,7 @@ import { buildHeatmapWeeks } from '../../../game/renderer/charts/heatmapData'
 import type { CoachOverview, CoachPeriod } from '../../types'
 import { hourLabel, moduleLabel, PERIOD_LABELS, SKILL_LABELS, WEEKDAYS_MON_FIRST } from '../meta'
 import { DeltaText, RecommendationList, SourceBadge } from './shared'
+import { FirstStudyButton } from '@/components/learning'
 
 const HEATMAP_WEEKS = 17
 
@@ -106,81 +107,87 @@ function OverviewBody({ data, offset, onReload }: { data: CoachOverview; offset:
 
   return (
     <>
-      <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="coach-kpis">
-        <StatTile
-          icon={<Clock />}
-          label={L('Studied', 'Thời gian học')}
-          value={<span data-testid="coach-kpi-minutes">{min(s.studyMinutes)}</span>}
-          sub={<DeltaText delta={d?.studyMinutes} />}
-        />
-        <StatTile
-          icon={<CalendarCheck />}
-          label={L('Active days', 'Ngày có học')}
-          value={`${s.activeDays}/${s.elapsedDays}`}
-          sub={<DeltaText delta={d?.activeDays} />}
-        />
-        <StatTile
-          icon={<Timer />}
-          label={L('Study sessions', 'Buổi học')}
-          value={s.studySessions.count}
-          sub={L(
-            `median ${fmt.number(s.studySessions.medianMinutes)} min`,
-            `trung vị ${fmt.number(s.studySessions.medianMinutes)} phút`,
-          )}
-        />
-        <StatTile
-          icon={<MonitorSmartphone />}
-          label={L('App open (active)', 'Mở ứng dụng')}
-          value={min(s.appMinutes)}
-          sub={L(`${s.appSessions.count} sessions`, `${s.appSessions.count} phiên`)}
-        />
-        <StatTile
-          icon={<Gauge />}
-          label={L('Consistency', 'Độ đều đặn')}
-          value={`${s.consistency}/100`}
-          sub={<DeltaText delta={d?.consistency} />}
-        />
-        <StatTile
-          icon={<Target />}
-          label={L('Accuracy', 'Độ chính xác')}
-          value={s.avgScore === null ? '—' : `${Math.round(s.avgScore * 100)}%`}
-          sub={
-            d && s.avgScore !== null ? (
-              <DeltaText delta={d.avgScore} unit=" pt" />
-            ) : (
-              L('no scored activity', 'chưa có bài chấm điểm')
-            )
-          }
-        />
-        <StatTile
-          icon={<Layers />}
-          label={L('Words saved / reviews', 'Từ mới / lượt ôn')}
-          value={`${s.wordsSaved} / ${s.reviews}`}
-          sub={L(`${s.reviewBacklog} cards due`, `${s.reviewBacklog} thẻ cần ôn`)}
-        />
-        <StatTile
-          icon={<CalendarCheck />}
-          label={L('Plan completed', 'Hoàn thành kế hoạch')}
-          value={s.plan.rate === null ? '—' : `${Math.round(s.plan.rate * 100)}%`}
-          sub={L(
-            `${s.plan.done}/${s.plan.total} lessons · streak ${s.streak.current}`,
-            `${s.plan.done}/${s.plan.total} bài · chuỗi ${s.streak.current} ngày`,
-          )}
-        />
-      </div>
+      {/* Kỳ chưa có dữ liệu (PLAN UX 3.7): một câu giải thích và một hành động thay cho tám ô số 0 */}
+      {empty ? (
+        <div className="mb-8">
+          <EmptyState
+            icon={<Sparkles />}
+            title={L('No habit data for this period yet', 'Chưa có dữ liệu thói quen trong kỳ này')}
+            body={L(
+              'Study a little and come back – the coach records when and how you learn automatically.',
+              'Hãy học một chút rồi quay lại – Huấn luyện AI tự ghi lại bạn học lúc nào và học gì.',
+            )}
+            action={<FirstStudyButton />}
+          />
+        </div>
+      ) : (
+        <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="coach-kpis">
+          <StatTile
+            icon={<Clock />}
+            label={L('Studied', 'Thời gian học')}
+            value={<span data-testid="coach-kpi-minutes">{min(s.studyMinutes)}</span>}
+            sub={<DeltaText delta={d?.studyMinutes} />}
+          />
+          <StatTile
+            icon={<CalendarCheck />}
+            label={L('Active days', 'Ngày có học')}
+            value={`${s.activeDays}/${s.elapsedDays}`}
+            sub={<DeltaText delta={d?.activeDays} />}
+          />
+          <StatTile
+            icon={<Timer />}
+            label={L('Study sessions', 'Buổi học')}
+            value={s.studySessions.count}
+            sub={L(
+              `median ${fmt.number(s.studySessions.medianMinutes)} min`,
+              `trung vị ${fmt.number(s.studySessions.medianMinutes)} phút`,
+            )}
+          />
+          <StatTile
+            icon={<MonitorSmartphone />}
+            label={L('App open (active)', 'Mở ứng dụng')}
+            value={min(s.appMinutes)}
+            sub={L(`${s.appSessions.count} sessions`, `${s.appSessions.count} phiên`)}
+          />
+          <StatTile
+            icon={<Gauge />}
+            label={L('Consistency', 'Độ đều đặn')}
+            value={`${s.consistency}/100`}
+            sub={<DeltaText delta={d?.consistency} />}
+          />
+          <StatTile
+            icon={<Target />}
+            label={L('Accuracy', 'Độ chính xác')}
+            value={s.avgScore === null ? '—' : `${Math.round(s.avgScore * 100)}%`}
+            sub={
+              d && s.avgScore !== null ? (
+                <DeltaText delta={d.avgScore} unit=" pt" />
+              ) : (
+                L('no scored activity', 'chưa có bài chấm điểm')
+              )
+            }
+          />
+          <StatTile
+            icon={<Layers />}
+            label={L('Words saved / reviews', 'Từ mới / lượt ôn')}
+            value={`${s.wordsSaved} / ${s.reviews}`}
+            sub={L(`${s.reviewBacklog} cards due`, `${s.reviewBacklog} thẻ cần ôn`)}
+          />
+          <StatTile
+            icon={<CalendarCheck />}
+            label={L('Plan completed', 'Hoàn thành kế hoạch')}
+            value={s.plan.rate === null ? '—' : `${Math.round(s.plan.rate * 100)}%`}
+            sub={L(
+              `${s.plan.done}/${s.plan.total} lessons · streak ${s.streak.current}`,
+              `${s.plan.done}/${s.plan.total} bài · chuỗi ${s.streak.current} ngày`,
+            )}
+          />
+        </div>
+      )}
 
       <InsightCard data={data} offset={offset} onChanged={onReload} />
 
-      {empty ? (
-        <EmptyState
-          icon={<Sparkles />}
-          title={L('No habit data for this period yet', 'Chưa có dữ liệu thói quen trong kỳ này')}
-          body={L(
-            'Study a little and come back – the coach records when and how you learn automatically.',
-            'Hãy học một chút rồi quay lại – Huấn luyện AI tự ghi lại bạn học lúc nào và học gì.',
-          )}
-        />
-      ) : (
+      {!empty && (
         <>
           {s.anomalies.length > 0 && (
             <Section title={L('Things to watch', 'Điểm cần chú ý')}>

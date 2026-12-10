@@ -533,7 +533,14 @@ function BackupsCard() {
         ) : backups.error ? (
           <ErrorState error={backups.error} compact onRetry={backups.reload} />
         ) : !backups.data?.length ? (
-          <EmptyState icon={<History />} title={L('No cloud backups yet', 'Chưa có bản sao lưu cloud')} />
+          <EmptyState
+            icon={<History />}
+            title={L('No cloud backups yet', 'Chưa có bản sao lưu cloud')}
+            body={L(
+              'Press “Back up to cloud” above to make the first one.',
+              'Bấm “Sao lưu lên cloud” ở trên để tạo bản đầu tiên.',
+            )}
+          />
         ) : (
           <ul className="divide-y divide-line rounded-control border border-line" data-testid="cloud-backup-list">
             {backups.data.map((b) => (

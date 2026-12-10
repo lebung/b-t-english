@@ -1,6 +1,6 @@
 // Ôn thẻ FSRS: thẻ đến hạn, lật bằng Space, chấm 1–4, đo thời gian, tổng kết phiên
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, BookOpen, CalendarDays, Clock, PartyPopper, RotateCcw, Volume2 } from 'lucide-react'
+import { ArrowLeft, BookOpen, CalendarDays, Clock, PartyPopper, Plus, RotateCcw, Volume2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { DueCard } from '@shared/types'
@@ -406,12 +406,24 @@ function NothingDue() {
             )
       }
       action={
-        <div className="flex gap-2">
-          <Button onClick={() => navigate('/vocabulary/practice')}>{L('Practice anyway', 'Vẫn luyện tập')}</Button>
-          <Button variant="ghost" onClick={() => navigate('/vocabulary')}>
-            {L('Word bank', 'Kho từ')}
-          </Button>
-        </div>
+        stats.data && stats.data.total === 0 ? (
+          // Chưa có thẻ nào (PLAN UX 3.7): thêm từ đầu tiên hoặc chọn gói từ theo trình độ
+          <div className="flex flex-wrap justify-center gap-2" data-testid="review-empty-actions">
+            <Button variant="primary" icon={<Plus className="size-4" />} onClick={() => navigate('/vocabulary?add=1')}>
+              {L('Add your first word', 'Thêm từ đầu tiên')}
+            </Button>
+            <Button onClick={() => navigate('/vocabulary/levels')}>
+              {L('Pick a word pack by level', 'Chọn gói từ theo trình độ')}
+            </Button>
+          </div>
+        ) : (
+          <div className="flex gap-2">
+            <Button onClick={() => navigate('/vocabulary/practice')}>{L('Practice anyway', 'Vẫn luyện tập')}</Button>
+            <Button variant="ghost" onClick={() => navigate('/vocabulary')}>
+              {L('Word bank', 'Kho từ')}
+            </Button>
+          </div>
+        )
       }
     />
   )

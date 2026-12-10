@@ -55,6 +55,7 @@ export default function KingdomPage() {
           icon={<Castle />}
           title={L('No grammar topics yet', 'Chưa có chủ điểm ngữ pháp')}
           body={L('The bundled content could not be loaded.', 'Không tải được nội dung có sẵn.')}
+          action={<Button onClick={() => void reload()}>{L('Try again', 'Thử lại')}</Button>}
         />
       ) : (
         <>

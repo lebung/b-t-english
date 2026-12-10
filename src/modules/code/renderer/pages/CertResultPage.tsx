@@ -20,7 +20,7 @@ export default function CertResultPage() {
   const { data, error, loading, reload } = useApi('code:certMockResult', { attemptId: Number(id) }, [id])
   const [onlyWrong, setOnlyWrong] = useState(true)
 
-  if (error) return <ErrorState error={error} onRetry={reload} />
+  if (error) return <ErrorState backTo="/code/cert" error={error} onRetry={reload} />
   if (loading || !data) return <LoadingBlock rows={6} />
 
   const review = onlyWrong ? data.review.filter((q) => !q.correct) : data.review

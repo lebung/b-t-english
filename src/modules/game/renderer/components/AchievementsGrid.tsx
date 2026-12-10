@@ -3,11 +3,12 @@ import { motion } from 'framer-motion'
 import { Lock, Trophy } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { Achievement } from '@shared/types'
-import { EmptyState, ErrorState, FilterChips, LoadingBlock, cx } from '@/components/ui'
+import { Button, EmptyState, ErrorState, FilterChips, LoadingBlock, cx } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import type { ApiError } from '@/lib/api'
 import { resolveAchievementIcon } from '../lib/achievementIcons'
 import { filterAchievements, sortAchievements, type AchievementFilter } from '../lib/meta'
+import { FirstStudyButton } from '@/components/learning'
 
 // Màu theo bậc: màu huy chương là màu minh hoạ
 const TIERS: Record<Achievement['tier'], { label: { en: string; vi: string }; ring: string; text: string }> = {
@@ -155,6 +156,13 @@ export function AchievementsGrid({
                   'Hoàn thành bài học, lưu từ hoặc giữ chuỗi ngày học để nhận huy hiệu đầu tiên.',
                 )
               : L('You have collected every badge. Legendary!', 'Bạn đã sưu tầm mọi huy hiệu. Thật huyền thoại!')
+          }
+          action={
+            filter === 'locked' && sorted.length > 0 ? (
+              <Button onClick={() => setFilter('all')}>{L('Show all badges', 'Xem mọi huy hiệu')}</Button>
+            ) : (
+              <FirstStudyButton />
+            )
           }
         />
       ) : (

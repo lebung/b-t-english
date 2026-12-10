@@ -26,7 +26,7 @@ export default function VoaLessonPage() {
     setMediaError(false)
   }, [id])
 
-  if (error) return <ErrorState error={error} onRetry={reload} />
+  if (error) return <ErrorState backTo="/voa" error={error} onRetry={reload} />
   if (loading || !data) return <LoadingBlock rows={6} />
   const video = hq && data.videoHq ? data.videoHq : data.video
 

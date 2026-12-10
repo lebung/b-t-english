@@ -1,7 +1,8 @@
 // Widget học dùng chung: nút TTS, tra từ khi bấm, lưu từ, ghi âm, quiz, nhãn AI ước lượng
 import { AnimatePresence, motion } from 'framer-motion'
-import { BookmarkPlus, Check, Heart, Loader2, Mic, Sparkles, Square, Volume2, X } from 'lucide-react'
+import { BookmarkPlus, Check, Heart, Loader2, Mic, Play, Sparkles, Square, Volume2, X } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { optionOrder } from '@core/shuffle'
 import type { Question } from '@shared/content'
 import type { DictionaryResult, ModuleId } from '@shared/types'
@@ -10,6 +11,22 @@ import { api, toApiError } from '../../lib/api'
 import { speak, stopSpeaking, useRecorder, type Accent, type Recording } from '../../lib/audio'
 import { useApp } from '../../lib/store'
 import { Badge, Button, cx, IconButton, Spinner } from '../ui'
+
+// Hành động của trang số liệu khi chưa có dữ liệu (PLAN UX 3.7): mở Hôm nay, nơi có bài nên học trước
+export function FirstStudyButton({ variant = 'primary' }: { variant?: 'primary' | 'secondary' }) {
+  const L = useL()
+  const navigate = useNavigate()
+  return (
+    <Button
+      variant={variant}
+      icon={<Play className="size-4" />}
+      onClick={() => navigate('/')}
+      data-testid="first-study"
+    >
+      {L('Study your first 5 minutes', 'Học 5 phút đầu tiên')}
+    </Button>
+  )
+}
 
 // Nút đọc văn bản bằng TTS
 export function SpeakButton({

@@ -25,10 +25,11 @@ import {
   Button,
   Card,
   CefrBadge,
-  EmptyState,
   ErrorState,
   LoadingBlock,
+  NotFoundState,
   Section,
+  isNotFound,
   cx,
 } from '@/components/ui'
 import { useL } from '@/i18n'
@@ -153,10 +154,16 @@ export default function CourseLessonPage() {
       />
       {lesson.loading && !d ? (
         <LoadingBlock rows={5} />
-      ) : lesson.error ? (
+      ) : lesson.error && !isNotFound(lesson.error) ? (
         <ErrorState error={lesson.error} onRetry={lesson.reload} />
       ) : !d ? (
-        <EmptyState title={L('Lesson not found', 'Không tìm thấy bài học')} />
+        <NotFoundState
+          to="/journey/course"
+          body={L(
+            'This lesson is no longer in the course – the link may be out of date.',
+            'Bài này không còn trong giáo trình – liên kết có thể đã cũ.',
+          )}
+        />
       ) : (
         <motion.div
           key={d.id}

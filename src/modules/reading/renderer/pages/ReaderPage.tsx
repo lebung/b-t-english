@@ -47,7 +47,7 @@ export default function ReaderPage() {
     return (
       <div data-testid="page-reading" className="max-w-page-reading space-y-4">
         <BackLink to="/reading" label={L('Library', 'Thư viện')} />
-        <ErrorState error={view.error} onRetry={view.reload} />
+        <ErrorState backTo="/reading" error={view.error} onRetry={view.reload} />
       </div>
     )
   if (!view.data || view.data.passage.id !== id)

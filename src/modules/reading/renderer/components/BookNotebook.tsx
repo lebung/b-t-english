@@ -211,6 +211,16 @@ export function BookSearchPanel({ bookId }: { bookId: string }) {
         <EmptyState
           icon={<SearchX className="size-6" />}
           title={L(`No "${data.query}" in this book`, `Không thấy "${data.query}" trong sách`)}
+          action={
+            <Button
+              onClick={() => {
+                setText('')
+                setQ('')
+              }}
+            >
+              {L('Clear search', 'Xóa tìm kiếm')}
+            </Button>
+          }
         />
       )}
       {data && data.total > 0 && (

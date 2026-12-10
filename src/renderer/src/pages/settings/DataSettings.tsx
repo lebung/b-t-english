@@ -78,7 +78,14 @@ export function DataSettings() {
           ) : error ? (
             <ErrorState error={error} onRetry={reload} />
           ) : !backups?.length ? (
-            <EmptyState icon={<History />} title={L('No backups yet', 'Chưa có bản sao lưu')} />
+            <EmptyState
+              icon={<History />}
+              title={L('No backups yet', 'Chưa có bản sao lưu')}
+              body={L(
+                'Press “Back up now” above to make the first one.',
+                'Bấm “Sao lưu ngay” ở trên để tạo bản đầu tiên.',
+              )}
+            />
           ) : (
             <ul className="divide-y divide-line rounded-card border border-line" data-testid="backup-list">
               {backups.map((b) => (

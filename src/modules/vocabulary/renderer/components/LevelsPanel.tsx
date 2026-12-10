@@ -121,7 +121,19 @@ export function LevelsPanel({ onAdded }: { onAdded: () => void }) {
       ) : !page.data ? (
         <LoadingBlock rows={5} />
       ) : page.data.items.length === 0 ? (
-        <EmptyState title={L('No words match', 'Không có từ phù hợp')} />
+        <EmptyState
+          title={L('No words match', 'Không có từ phù hợp')}
+          action={
+            <Button
+              onClick={() => {
+                setQuery('')
+                setUnsavedOnly(false)
+              }}
+            >
+              {L('Clear search', 'Xóa tìm kiếm')}
+            </Button>
+          }
+        />
       ) : (
         <>
           <div className="text-caption text-muted">

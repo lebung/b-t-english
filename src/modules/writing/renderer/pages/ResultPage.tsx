@@ -22,7 +22,8 @@ import {
   Button,
   Card,
   CefrBadge,
-  EmptyState,
+  NotFoundState,
+  isNotFound,
   ErrorState,
   LoadingBlock,
   PageHeader,
@@ -57,10 +58,10 @@ export default function ResultPage() {
     return (
       <div data-testid="page-writing" className="max-w-page-reading space-y-4">
         <BackLink to="/writing" label={L('Writing', 'Viết')} />
-        {q.error ? (
+        {q.error && !isNotFound(q.error) ? (
           <ErrorState error={q.error} onRetry={q.reload} />
         ) : (
-          <EmptyState title={L('Submission not found', 'Không tìm thấy bài viết')} />
+          <NotFoundState to="/writing/history" title={L('Submission not found', 'Không tìm thấy bài viết')} />
         )}
       </div>
     )

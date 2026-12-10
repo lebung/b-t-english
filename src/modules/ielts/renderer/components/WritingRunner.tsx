@@ -1,7 +1,7 @@
 // Phần Writing: Task 1 và Task 2 cạnh trình soạn, đếm từ, lưu nháp, tự nộp khi hết giờ
 import { Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Badge, Button, Card, ConfirmDialog, TabList, Textarea } from '@/components/ui'
+import { Badge, Button, Card, ConfirmDialog, NetLabel, TabList, Textarea, useNet } from '@/components/ui'
 import { useL } from '@/i18n'
 import type { SectionView, WritingTaskView } from '../../contract'
 import { useExamClock } from '../lib'
@@ -41,6 +41,7 @@ export function WritingRunner({
   onSubmit: (texts: Record<string, string>, seconds: number) => void
 }) {
   const L = useL()
+  const net = useNet()
   const [texts, setTexts] = useState<Record<string, string>>(() => loadDraft(view))
   const [tab, setTab] = useState(view.tasks[0]!.id)
   const [confirm, setConfirm] = useState(false)
@@ -66,10 +67,12 @@ export function WritingRunner({
           size="sm"
           icon={<Send className="size-4" />}
           loading={submitting}
+          disabled={net.disabled}
+          title={net.title}
           data-testid="ielts-submit"
           onClick={() => setConfirm(true)}
         >
-          {L('Submit for banding', 'Nộp để chấm band')}
+          <NetLabel online={net.online}>{L('Submit for banding', 'Nộp để chấm band')}</NetLabel>
         </Button>
       </ExamBar>
       {view.tasks.length > 1 && (

@@ -42,9 +42,16 @@ export default function VocabularyPage() {
   const stats = useApi('vocab:stats', undefined, [version])
   const [detail, setDetail] = useState<VocabItem | null>(null)
   const [editing, setEditing] = useState<VocabItem | null>(null)
-  const [adding, setAdding] = useState(false)
+  // ?add=1 (từ màn Ôn thẻ trống) mở sẵn hộp Thêm từ
+  const [adding, setAdding] = useState(() => params.get('add') === '1')
 
   const bump = () => setVersion((v) => v + 1)
+  const dropAddParam = () => {
+    if (!params.has('add')) return
+    const next = new URLSearchParams(params)
+    next.delete('add')
+    setParams(next, { replace: true })
+  }
 
   // ?word=<id> thì mở chi tiết từ đó
   useEffect(() => {
@@ -161,9 +168,11 @@ export default function VocabularyPage() {
         onClose={() => {
           setAdding(false)
           setEditing(null)
+          dropAddParam()
         }}
         onSaved={(v) => {
           if (editing) setDetail(v)
+          dropAddParam()
           setAdding(false)
           setEditing(null)
           bump()

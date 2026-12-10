@@ -2,7 +2,8 @@
 import { GraduationCap } from 'lucide-react'
 import { CEFR_LEVELS } from '@shared/content'
 import { SKILLS, type SkillLevel } from '@shared/types'
-import { CefrBadge, EmptyState, ProgressBar } from '@/components/ui'
+import { useNavigate } from 'react-router-dom'
+import { Button, CefrBadge, EmptyState, ProgressBar } from '@/components/ui'
 import { useL, useTx } from '@/i18n'
 import { RadarChart } from '../../charts'
 import { cefrFraction, cefrRingFraction, SKILL_LABELS } from '../../lib/meta'
@@ -11,6 +12,7 @@ import { cefrFraction, cefrRingFraction, SKILL_LABELS } from '../../lib/meta'
 export function SkillLevelsPanel({ levels }: { levels: SkillLevel[] }) {
   const L = useL()
   const tx = useTx()
+  const navigate = useNavigate()
   if (!levels.length)
     return (
       <EmptyState
@@ -20,6 +22,11 @@ export function SkillLevelsPanel({ levels }: { levels: SkillLevel[] }) {
           'Take the placement assessment to see your level in each skill.',
           'Làm bài đánh giá đầu vào để xem trình độ từng kỹ năng.',
         )}
+        action={
+          <Button variant="primary" onClick={() => navigate('/assessment')}>
+            {L('Take the placement test', 'Làm bài đánh giá đầu vào')}
+          </Button>
+        }
       />
     )
   const ordered = SKILLS.map((s) => levels.find((l) => l.skill === s)).filter((l): l is SkillLevel => !!l)

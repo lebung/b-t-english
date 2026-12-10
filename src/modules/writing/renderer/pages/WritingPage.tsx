@@ -13,6 +13,7 @@ import {
   ErrorState,
   Input,
   LoadingBlock,
+  NotFoundState,
   PageHeader,
   Section,
   Select,
@@ -30,7 +31,6 @@ export default function WritingPage() {
   const free = params.get('free') === '1'
   const catalog = useApi('writing:catalog', undefined)
   const L = useL()
-  const navigate = useNavigate()
 
   if (promptId || free) {
     if (catalog.error)
@@ -49,11 +49,7 @@ export default function WritingPage() {
     if (promptId && !prompt)
       return (
         <div data-testid="page-writing" className="max-w-page-reading">
-          <EmptyState
-            icon={<PenLine />}
-            title={L('Prompt not found', 'Không tìm thấy đề bài')}
-            action={<Button onClick={() => navigate('/writing')}>{L('All prompts', 'Tất cả đề bài')}</Button>}
-          />
+          <NotFoundState to="/writing" title={L('Prompt not found', 'Không tìm thấy đề bài')} />
         </div>
       )
     return (
@@ -212,6 +208,17 @@ function Picker({ catalog }: { catalog: Query<WritingCatalog> }) {
                 icon={<PenLine />}
                 title={L('No prompts match', 'Không có đề phù hợp')}
                 body={L('Try another filter or write freely.', 'Thử bộ lọc khác hoặc viết tự do.')}
+                action={
+                  <Button
+                    onClick={() => {
+                      setType('all')
+                      setLevel('all')
+                      setQuery('')
+                    }}
+                  >
+                    {L('Clear filters', 'Xóa bộ lọc')}
+                  </Button>
+                }
               />
             ) : (
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" data-testid="writing-prompts">

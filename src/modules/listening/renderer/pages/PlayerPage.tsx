@@ -6,10 +6,9 @@ import { AiBadge, FavoriteButton } from '@/components/learning'
 import {
   BackLink,
   Badge,
-  Button,
   CefrBadge,
   ConfirmDialog,
-  EmptyState,
+  NotFoundState,
   ErrorState,
   IconButton,
   LoadingBlock,
@@ -34,7 +33,6 @@ type Stage = 'gist' | 'dictation' | 'shadow'
 export default function PlayerPage() {
   const L = useL()
   const { id = '' } = useParams()
-  const navigate = useNavigate()
   const { data, error, loading, reload, setData } = useApi('listening:get', { id }, [id])
 
   return (
@@ -44,12 +42,7 @@ export default function PlayerPage() {
         <LoadingBlock rows={5} />
       ) : error ? (
         error.code === 'not_found' ? (
-          <EmptyState
-            icon={<Ear />}
-            title={L('Track not found', 'Không tìm thấy bài nghe')}
-            body={error.message}
-            action={<Button onClick={() => navigate('/listening')}>{L('Back to library', 'Về thư viện')}</Button>}
-          />
+          <NotFoundState to="/listening" title={L('Track not found', 'Không tìm thấy bài nghe')} />
         ) : (
           <ErrorState error={error} onRetry={reload} />
         )

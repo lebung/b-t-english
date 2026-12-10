@@ -264,7 +264,7 @@ export default function ExercisePage() {
     [],
   )
 
-  if (error) return <ErrorState error={error} onRetry={reload} />
+  if (error) return <ErrorState backTo="/code" error={error} onRetry={reload} />
   if (loading || !data || !files) return <LoadingBlock rows={6} />
 
   const change = (next: TrackFile[]) => {

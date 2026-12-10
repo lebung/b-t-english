@@ -1,6 +1,6 @@
 // Thành phần thiết kế nền tảng: module ghép từ đây để app nhất quán và đổi theme/accent áp dụng khắp nơi
 import { AnimatePresence, motion } from 'framer-motion'
-import { AlertTriangle, ArrowLeft, CalendarDays, Loader2, Settings2, X } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, CalendarDays, Loader2, SearchX, Settings2, X } from 'lucide-react'
 import {
   forwardRef,
   useEffect,
@@ -447,18 +447,61 @@ export function EmptyState({
   )
 }
 
+/** Lỗi API là "không tìm thấy" (bài đã xóa, liên kết cũ): không hiện "Thử lại" vì thử lại không giúp gì. */
+export const isNotFound = (err: unknown): boolean =>
+  !!err && typeof err === 'object' && 'code' in err && (err as { code?: unknown }).code === 'not_found'
+
+// Bài không tồn tại (PLAN UX 3.7, d-en-home-22): "Không tìm thấy bài" và nút "Về danh sách", không có "Thử lại"
+export function NotFoundState({
+  to,
+  title,
+  body,
+  backLabel,
+}: {
+  /** Trang danh sách để quay về */
+  to: string
+  title?: ReactNode
+  body?: ReactNode
+  backLabel?: ReactNode
+}) {
+  const L = useL()
+  const navigate = useNavigate()
+  return (
+    <div data-testid="not-found-state">
+      <EmptyState
+        icon={<SearchX />}
+        title={title ?? L('Not found', 'Không tìm thấy bài')}
+        body={
+          body ?? L('It may have been removed or the link is out of date.', 'Có thể bài đã bị xóa hoặc liên kết đã cũ.')
+        }
+        action={
+          <Button variant="primary" icon={<ArrowLeft className="size-4" />} onClick={() => navigate(to)}>
+            {backLabel ?? L('Back to the list', 'Về danh sách')}
+          </Button>
+        }
+      />
+    </div>
+  )
+}
+
 // Hiện lỗi API; lỗi cấu hình AI có lối tắt tới AI Settings
 export function ErrorState({
   error,
   onRetry,
   compact,
+  backTo,
 }: {
   error: ApiError | Error | string
   onRetry?: () => void
   compact?: boolean
+  /** Trang danh sách: lỗi "không tìm thấy" thì hiện NotFoundState với nút Về danh sách thay cho Thử lại */
+  backTo?: string
 }) {
   const L = useL()
   const navigate = useNavigate()
+  if (backTo && isNotFound(error)) return <NotFoundState to={backTo} />
+  // Thử lại không giúp gì với bài không tồn tại
+  const retry = isNotFound(error) ? undefined : onRetry
   const message = typeof error === 'string' ? error : error.message
   if (typeof error === 'object' && 'code' in error && (error as ApiError).code === 'db_closed')
     return (
@@ -480,7 +523,7 @@ export function ErrorState({
       <AlertTriangle className="mt-0.5 size-5 shrink-0 text-danger" />
       <div className="flex-1">
         <p className="text-text">{message}</p>
-        {(needsAi || needsAccount || onRetry) && (
+        {(needsAi || needsAccount || retry) && (
           <div className="mt-2 flex gap-2">
             {needsAi && (
               <Button
@@ -502,8 +545,8 @@ export function ErrorState({
                 {L('Open account settings', 'Mở Cài đặt tài khoản')}
               </Button>
             )}
-            {onRetry && (
-              <Button size="sm" variant="ghost" onClick={onRetry}>
+            {retry && (
+              <Button size="sm" variant="ghost" onClick={retry}>
                 {L('Try again', 'Thử lại')}
               </Button>
             )}
@@ -1010,3 +1053,4 @@ export {
 } from './blocks'
 // Biểu đồ SVG: trục, nhãn, màu dữ liệu (ChartAxis)
 export { ChartText, ChartXLabels, ChartYAxis, chartColor, useElementWidth, type ChartTone } from './chart'
+export { NetLabel, OfflineNote, useNet } from './net'

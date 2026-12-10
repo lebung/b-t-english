@@ -83,6 +83,14 @@ export function LibraryPage() {
               'Tap the heart on any lesson, story or track.',
               'Nhấn biểu tượng trái tim trên bài học, truyện hay bài nghe bất kỳ.',
             )}
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button variant="primary" onClick={() => navigate('/listening')}>
+                  {L('Find a track', 'Tìm bài nghe')}
+                </Button>
+                <Button onClick={() => navigate('/reading')}>{L('Find a passage', 'Tìm bài đọc')}</Button>
+              </div>
+            }
           />
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
@@ -128,6 +136,14 @@ export function LibraryPage() {
             'Bookmark a passage or scene to continue later.',
             'Đánh dấu một đoạn đọc hoặc cảnh truyện để học tiếp sau.',
           )}
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button variant="primary" onClick={() => navigate('/reading')}>
+                {L('Find a passage', 'Tìm bài đọc')}
+              </Button>
+              <Button onClick={() => navigate('/cinema')}>{L('Interactive stories', 'Truyện tương tác')}</Button>
+            </div>
+          }
         />
       ) : (
         <div className="space-y-3">

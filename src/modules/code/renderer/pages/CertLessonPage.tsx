@@ -29,7 +29,7 @@ export default function CertLessonPage() {
     top.current?.scrollIntoView({ block: 'start' })
   }, [area])
 
-  if (error) return <ErrorState error={error} onRetry={reload} />
+  if (error) return <ErrorState backTo="/code/cert" error={error} onRetry={reload} />
   if (loading || !data) return <LoadingBlock rows={8} />
 
   const done = data.read || read

@@ -17,7 +17,7 @@ export default function MockPage() {
   const q = useApi('ielts:overview', undefined, [])
   const [runId, setRunId] = useState<string | null>(null)
   const [confirm, setConfirm] = useState(false)
-  if (q.error) return <ErrorState error={q.error} onRetry={q.reload} />
+  if (q.error) return <ErrorState backTo="/ielts" error={q.error} onRetry={q.reload} />
   const o = q.data
   if (!o)
     return (

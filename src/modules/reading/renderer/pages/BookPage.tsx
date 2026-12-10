@@ -36,7 +36,7 @@ export default function BookPage() {
     return (
       <div data-testid="page-reading-book" className="max-w-page-reading space-y-4">
         {back}
-        <ErrorState error={view.error} onRetry={view.reload} />
+        <ErrorState backTo="/reading" error={view.error} onRetry={view.reload} />
       </div>
     )
   if (!view.data || view.data.book.id !== id)

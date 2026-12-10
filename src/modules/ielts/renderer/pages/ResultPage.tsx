@@ -13,7 +13,7 @@ export default function ResultPage() {
   const { attemptId = '0' } = useParams()
   const id = Number(attemptId)
   const q = useApi('ielts:result', id > 0 ? { attemptId: id } : null, [id])
-  if (q.error) return <ErrorState error={q.error} onRetry={q.reload} />
+  if (q.error) return <ErrorState backTo="/ielts" error={q.error} onRetry={q.reload} />
   if (!q.data || q.data.attemptId !== id)
     return (
       <div data-testid="page-ielts-result">

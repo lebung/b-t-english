@@ -140,7 +140,11 @@ function Home() {
         ) : error ? (
           <ErrorState error={error} onRetry={reload} />
         ) : shown.length === 0 ? (
-          <EmptyState icon={<Mic />} title={L('Nothing here yet', 'Chưa có bài nào')} />
+          <EmptyState
+            icon={<Mic />}
+            title={L('Nothing here yet', 'Chưa có bài nào')}
+            action={<Button onClick={() => setFilter('all')}>{L('Show all', 'Xem tất cả')}</Button>}
+          />
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {shown.map((p, i) => (

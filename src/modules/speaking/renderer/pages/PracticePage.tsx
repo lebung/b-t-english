@@ -1,7 +1,16 @@
 // Một đề nói: chọn giao diện luyện theo loại và liệt kê phiên gần đây
-import { Mic } from 'lucide-react'
 import { useParams } from 'react-router-dom'
-import { BackLink, Badge, CefrBadge, EmptyState, ErrorState, LoadingBlock, PageHeader, Section } from '@/components/ui'
+import {
+  BackLink,
+  Badge,
+  CefrBadge,
+  NotFoundState,
+  ErrorState,
+  LoadingBlock,
+  OfflineNote,
+  PageHeader,
+  Section,
+} from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { useApi } from '@/lib/api'
 import { CueCardPractice } from '../components/CueCardPractice'
@@ -34,7 +43,7 @@ export default function PracticePage() {
       <div data-testid="page-speaking">
         {back}
         {error?.code === 'not_found' ? (
-          <EmptyState icon={<Mic />} title={L('Practice not found', 'Không tìm thấy bài luyện')} body={error.message} />
+          <NotFoundState to="/speaking" title={L('Practice not found', 'Không tìm thấy bài luyện')} />
         ) : (
           <ErrorState error={error ?? L('Not found', 'Không tìm thấy')} onRetry={reload} />
         )}
@@ -63,6 +72,14 @@ export default function PracticePage() {
         title={prompt.title}
         subtitle={prompt.scenario?.summary ?? prompt.instructionsVi}
       />
+      {ai.ready && (
+        <OfflineNote className="mb-5">
+          {L(
+            'Recording, playback and timing still work. Transcription and AI feedback need the internet.',
+            'Ghi âm, nghe lại và đo thời lượng vẫn dùng được. Chép lời và nhận xét bằng AI cần mạng.',
+          )}
+        </OfflineNote>
+      )}
 
       {prompt.scenario ? (
         <ScenarioPractice

@@ -3,7 +3,17 @@ import { NAMES } from '@shared/names'
 import { History, Lightbulb, MessageCircleQuestion, Plus, Send, Target } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Button, cx, EmptyState, PageHeader, Textarea } from '@/components/ui'
+import {
+  Button,
+  cx,
+  EmptyState,
+  ErrorState,
+  NetLabel,
+  OfflineNote,
+  PageHeader,
+  Textarea,
+  useNet,
+} from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { TutorThreadView } from '../../shared/tutor'
 import { dateVi } from '../components/common'
@@ -32,6 +42,7 @@ export default function IstqbTutorPage() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const bottom = useRef<HTMLDivElement>(null)
+  const net = useNet()
 
   useEffect(() => {
     if (!threadId) return setView(null)
@@ -51,6 +62,8 @@ export default function IstqbTutorPage() {
   // Gửi câu hỏi cho gia sư
   const send = async (q: string) => {
     if (!q.trim() || busy) return
+    // Ngoại tuyến: giữ câu hỏi trong ô, nút Hỏi đã khóa và ghi "Cần mạng"
+    if (net.disabled) return setText(q)
     setBusy(true)
     setErr(null)
     try {
@@ -95,6 +108,9 @@ export default function IstqbTutorPage() {
       />
       <div className="grid gap-6 lg:grid-cols-[1fr_15rem]">
         <div className="min-w-0 space-y-4">
+          <OfflineNote>
+            Gia sư cần mạng để trả lời. Câu hỏi bạn gõ vẫn giữ trong ô, các cuộc trò chuyện trước vẫn xem được.
+          </OfflineNote>
           {context && (
             <p
               className="flex items-center gap-2 rounded-card border border-accent/40 bg-accent/10 px-3 py-2 text-body text-muted"
@@ -137,7 +153,7 @@ export default function IstqbTutorPage() {
             ),
           )}
           <div ref={bottom} />
-          {err && <p className="text-body text-danger">{err}</p>}
+          {err && <ErrorState compact error={err} />}
           <form
             className="sticky bottom-0 -mx-1 flex items-end gap-2 rounded-card border border-line bg-layer p-2"
             onSubmit={(e) => {
@@ -166,10 +182,11 @@ export default function IstqbTutorPage() {
               variant="primary"
               icon={<Send className="size-4" />}
               loading={busy}
-              disabled={!text.trim()}
+              disabled={!text.trim() || net.disabled}
+              title={net.title}
               data-testid="istqb-tutor-send"
             >
-              Hỏi
+              <NetLabel online={net.online}>Hỏi</NetLabel>
             </Button>
           </form>
         </div>
