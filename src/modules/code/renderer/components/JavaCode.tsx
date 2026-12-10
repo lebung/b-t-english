@@ -34,7 +34,7 @@ export function tokenize(src: string): Token[] {
 }
 
 const TONE: Record<Token['t'], string> = {
-  kw: 'text-[#c678dd] dark:text-[#d19bff]',
+  kw: 'text-[#8b2fc9] dark:text-[#d19bff]',
   type: 'text-[#0e7490] dark:text-[#5ccfe6]',
   str: 'text-[#15803d] dark:text-[#98c379]',
   num: 'text-[#b45309] dark:text-[#f0a35e]',
@@ -59,7 +59,7 @@ export function Highlighted({ code }: { code: string }) {
   )
 }
 
-const BOX = 'rounded-card border border-line bg-surface-2/70 font-code text-[13px] leading-6'
+const BOX = 'rounded-card border border-line bg-surface-2/70 font-code text-footnote leading-6'
 
 // Chương trình chỉ đọc có số dòng; marks tô sáng các dòng (vd lỗi biên dịch)
 export function CodeBlock({

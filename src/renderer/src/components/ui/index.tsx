@@ -21,14 +21,19 @@ import { dmyToIso, isoToDmy, parseHm } from '../../lib/dateText'
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success'
+// Disabled look per variant (PLAN 4.5): only filled buttons keep a neutral fill; ghost and secondary go flat so a
+// locked secondary never reads as a primary.
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-accent text-accent-ink font-semibold hover:opacity-90 active:opacity-80',
-  secondary: 'bg-surface-2 text-text border border-line hover:border-line-strong hover:bg-surface-3',
-  ghost: 'text-muted hover:text-text hover:bg-surface-2',
-  danger: 'bg-danger/15 text-danger border border-danger/30 hover:bg-danger/25',
-  success: 'bg-success/15 text-success border border-success/30 hover:bg-success/25',
+  primary: 'bg-accent text-accent-ink font-semibold hover:opacity-90 active:opacity-80 disabled:bg-surface-3',
+  secondary:
+    'bg-surface-2 text-text border border-line hover:border-line-strong hover:bg-surface-3 disabled:bg-transparent disabled:border-line',
+  ghost: 'text-muted hover:text-text hover:bg-surface-2 disabled:bg-transparent',
+  danger:
+    'bg-danger/15 text-danger border border-danger/30 hover:bg-danger/25 disabled:bg-surface-3 disabled:border-transparent',
+  success:
+    'bg-success/15 text-success border border-success/30 hover:bg-success/25 disabled:bg-surface-3 disabled:border-transparent',
 }
-const SIZES = { sm: 'h-8 px-3 text-sm gap-1.5', md: 'h-10 px-4 text-sm gap-2', lg: 'h-12 px-6 text-base gap-2' }
+const SIZES = { sm: 'h-8 px-3 text-body gap-1.5', md: 'h-10 px-4 text-body gap-2', lg: 'h-12 px-6 text-body-lg gap-2' }
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant
@@ -47,11 +52,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       disabled={disabled || loading}
       className={cx(
-        'inline-flex items-center justify-center rounded-control transition-colors duration-100 select-none disabled:pointer-events-none disabled:border-transparent disabled:bg-surface-3 disabled:text-disabled',
+        // shrink-0 + nowrap: a button in a flex row keeps its label on one line ("Tra từ", "Hỏi AI")
+        'inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-control transition-colors duration-100 select-none disabled:pointer-events-none disabled:text-disabled',
         VARIANTS[variant],
         SIZES[size],
         className,
       )}
+      data-variant={variant}
       {...rest}
     >
       {loading ? <Loader2 className="size-4 animate-spin" /> : icon}
@@ -72,7 +79,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cx(
-        'inline-flex size-9 items-center justify-center rounded-control text-muted transition-colors hover:bg-surface-2 hover:text-text disabled:opacity-40',
+        'inline-flex size-9 shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-surface-2 hover:text-text disabled:opacity-40',
         className,
       )}
       {...rest}
@@ -133,7 +140,7 @@ export function PageHeader({
         )}
         <div>
           <h1 className="font-display text-3xl font-semibold tracking-tight">{title}</h1>
-          {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
+          {subtitle && <p className="mt-1 text-body text-muted">{subtitle}</p>}
         </div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -156,7 +163,7 @@ export function Section({
   return (
     <section className={cx('mb-8', className)}>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-muted">{title}</h2>
+        <h2 className="text-body font-semibold text-muted">{title}</h2>
         {actions}
       </div>
       {children}
@@ -185,7 +192,7 @@ export function Badge({
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1 rounded-control px-2 py-0.5 text-xs font-medium',
+        'inline-flex items-center gap-1 rounded-control px-2 py-0.5 text-caption font-medium',
         BADGE_TONES[tone],
         className,
       )}
@@ -200,7 +207,7 @@ export function CefrBadge({ level, className }: { level: Cefr; className?: strin
   return (
     <span
       className={cx(
-        'inline-flex items-center rounded-control px-1.5 py-px text-xs font-semibold tabular-nums',
+        'inline-flex items-center rounded-control px-1.5 py-px text-caption font-semibold tabular-nums',
         `cefr-${level}`,
         className,
       )}
@@ -277,7 +284,7 @@ export function ProgressRing({
           transition={{ duration: 0.8, ease: 'easeOut' }}
         />
       </svg>
-      <div className="absolute inset-0 flex items-center justify-center text-sm font-bold">{children}</div>
+      <div className="absolute inset-0 flex items-center justify-center text-body font-bold">{children}</div>
     </div>
   )
 }
@@ -296,12 +303,12 @@ export function StatTile({
 }) {
   return (
     <div className="rounded-card border border-line bg-surface p-4" data-testid="stat-tile">
-      <div className="flex items-center gap-2 text-xs font-semibold text-muted [&>svg]:size-4 [&>svg]:shrink-0">
+      <div className="flex items-center gap-2 text-caption font-semibold text-muted [&>svg]:size-4 [&>svg]:shrink-0">
         {icon}
         <span className="min-w-0">{label}</span>
       </div>
       <div className="mt-2 font-display text-2xl font-semibold">{value}</div>
-      {sub && <div className="mt-0.5 text-xs text-faint">{sub}</div>}
+      {sub && <div className="mt-0.5 text-caption text-faint">{sub}</div>}
     </div>
   )
 }
@@ -341,7 +348,7 @@ export function EmptyState({
     <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-line px-6 py-12 text-center">
       {icon && <div className="mb-3 text-faint [&>svg]:size-10">{icon}</div>}
       <div className="font-display text-lg font-semibold">{title}</div>
-      {body && <p className="mt-1 max-w-md text-sm text-muted">{body}</p>}
+      {body && <p className="mt-1 max-w-md text-body text-muted">{body}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   )
@@ -362,7 +369,7 @@ export function ErrorState({
   const message = typeof error === 'string' ? error : error.message
   if (typeof error === 'object' && 'code' in error && (error as ApiError).code === 'db_closed')
     return (
-      <div role="status" className="flex items-center gap-3 rounded-card border border-line bg-surface-2 p-4 text-sm">
+      <div role="status" className="flex items-center gap-3 rounded-card border border-line bg-surface-2 p-4 text-body">
         <Spinner />
         {L('Restarting B&T English…', 'Đang khởi động lại B&T English…')}
       </div>
@@ -373,7 +380,7 @@ export function ErrorState({
     <div
       role="alert"
       className={cx(
-        'flex items-start gap-3 rounded-card border border-danger/30 bg-danger/10 text-sm',
+        'flex items-start gap-3 rounded-card border border-danger/30 bg-danger/10 text-body',
         compact ? 'p-3' : 'p-4',
       )}
     >
@@ -415,7 +422,7 @@ export function ErrorState({
 }
 
 const FIELD =
-  'rounded-control border border-line border-b-line-control bg-surface-2 px-3 text-sm text-text placeholder:text-faint focus:border-b-2 focus:border-b-accent focus:outline-none'
+  'rounded-control border border-line border-b-line-control bg-surface-2 px-3 text-body text-text placeholder:text-faint focus:border-b-2 focus:border-b-accent focus:outline-none'
 // Field rộng toàn dòng trừ khi caller tự đặt độ rộng (w-28, w-auto…)
 const fieldWidth = (className?: string) => (className && /(^|\s)w-/.test(className) ? '' : 'w-full')
 
@@ -605,9 +612,9 @@ export function Select({ className, children, ...rest }: SelectHTMLAttributes<HT
 export function Field({ label, hint, children }: { label: ReactNode; hint?: ReactNode; children: ReactNode }) {
   return (
     <label className="block space-y-1.5">
-      <span className="text-sm font-medium">{label}</span>
+      <span className="text-body font-medium">{label}</span>
       {children}
-      {hint && <span className="block text-xs text-faint">{hint}</span>}
+      {hint && <span className="block text-caption text-faint">{hint}</span>}
     </label>
   )
 }
@@ -690,7 +697,7 @@ export function Tabs<T extends string>({
           tabIndex={value === it.value ? 0 : -1}
           onClick={() => onChange(it.value)}
           className={cx(
-            'relative rounded-control px-3 py-1.5 text-sm font-medium transition-colors',
+            'relative rounded-control px-3 py-1.5 text-body font-medium transition-colors',
             value === it.value ? 'text-text' : 'text-muted hover:text-text',
           )}
         >
@@ -703,7 +710,7 @@ export function Tabs<T extends string>({
           <span className="relative flex items-center gap-1.5">
             {it.label}
             {it.count !== undefined && (
-              <span className="rounded-full bg-surface-2 px-1.5 text-xs text-muted">{it.count}</span>
+              <span className="rounded-full bg-surface-2 px-1.5 text-caption text-muted">{it.count}</span>
             )}
           </span>
         </button>
@@ -715,7 +722,7 @@ export function Tabs<T extends string>({
 // Hiển thị phím tắt
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="rounded-control border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted">
+    <kbd className="rounded-control border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-caption text-muted">
       {children}
     </kbd>
   )
@@ -761,7 +768,7 @@ export function CharCount({
   return (
     <span
       className={cx(
-        'block text-right text-xs tabular-nums',
+        'block text-right text-caption tabular-nums',
         value.length >= max ? 'text-warning' : 'text-faint',
         className,
       )}
@@ -813,7 +820,7 @@ export function Modal({
             exit={{ y: 16, scale: 0.98 }}
           >
             <div className="mb-4 flex items-start justify-between gap-4">
-              <h2 className="font-display text-xl font-semibold">{title}</h2>
+              <h2 className="font-display text-subtitle font-semibold">{title}</h2>
               <IconButton label={L('Close', 'Đóng')} onClick={onClose}>
                 <X className="size-5" />
               </IconButton>
@@ -862,7 +869,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      <div className="text-sm text-muted">{body}</div>
+      <div className="text-body text-muted">{body}</div>
     </Modal>
   )
 }

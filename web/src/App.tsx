@@ -226,7 +226,7 @@ function SyncBadge() {
   const sync = useApp((s) => s.sync)
   if (!online)
     return (
-      <span className="inline-flex shrink-0 items-center gap-1 rounded-control bg-warning/15 px-2 py-1 text-xs text-warning">
+      <span className="inline-flex shrink-0 items-center gap-1 rounded-control bg-warning/15 px-2 py-1 text-caption text-warning">
         <CloudOff className="size-3.5" /> {t('sync.offline')}
         {pending > 0 && ` · ${pending}`}
       </span>
@@ -235,7 +235,7 @@ function SyncBadge() {
     <button
       onClick={() => void sync()}
       aria-label={t('settings.syncNow')}
-      className="inline-flex h-11 shrink-0 items-center gap-1 rounded-control px-2 text-xs text-muted active:bg-surface-2"
+      className="inline-flex h-11 shrink-0 items-center gap-1 rounded-control px-2 text-caption text-muted active:bg-surface-2"
     >
       {syncing ? (
         <Loader2 className="size-3.5 animate-spin" />
@@ -293,14 +293,14 @@ function ModeSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{t(`mode.${m}`)}</span>
-                <span className="block text-xs text-muted">{t(`mode.${m}.desc`)}</span>
+                <span className="block text-caption text-muted">{t(`mode.${m}.desc`)}</span>
               </span>
               {active && <Check className="size-5 shrink-0 text-accent" />}
             </button>
           )
         })}
       </div>
-      <p className="mt-3 flex items-start gap-2 px-1 text-xs text-faint">
+      <p className="mt-3 flex items-start gap-2 px-1 text-caption text-faint">
         <GraduationCap className="mt-px size-4 shrink-0" /> {t('mode.desktopOnly')}
       </p>
     </Sheet>
@@ -389,12 +389,12 @@ function Shell({ children }: { children: ReactNode }) {
             aria-label={`${t('mode.switch')}: ${t(`mode.${mode}`)}`}
             data-testid="mode-switch"
           >
-            <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-accent">
+            <span className="flex items-center gap-1 text-caption font-semibold uppercase tracking-wide text-accent">
               <ModeIcon className="size-3.5" />
               {t(`mode.${mode}`)}
               <ChevronDown className="size-3.5" />
             </span>
-            <h1 className="w-full truncate text-[1.0625rem] font-semibold leading-6">{titleText}</h1>
+            <h1 className="w-full truncate text-body-lg font-semibold leading-6">{titleText}</h1>
           </button>
           <SyncBadge />
           <Link
@@ -425,12 +425,15 @@ function Shell({ children }: { children: ReactNode }) {
               <span className="flex-1">
                 Có bản {newVersion} mới. Bật LocalDevVPN, mở SideStore, tab Updates, bấm Update.
               </span>
-              <a href={OPEN_SIDESTORE_URL} className="min-h-9 content-center px-2 text-xs font-semibold text-accent">
+              <a
+                href={OPEN_SIDESTORE_URL}
+                className="min-h-9 content-center px-2 text-caption font-semibold text-accent"
+              >
                 Mở SideStore
               </a>
               <button
                 type="button"
-                className="min-h-9 px-2 text-xs font-semibold text-muted"
+                className="min-h-9 px-2 text-caption font-semibold text-muted"
                 onClick={() => setNewVersion(null)}
               >
                 Để sau
@@ -444,7 +447,7 @@ function Shell({ children }: { children: ReactNode }) {
               </span>
               <button
                 type="button"
-                className="min-h-9 px-2 text-xs font-semibold text-muted"
+                className="min-h-9 px-2 text-caption font-semibold text-muted"
                 onClick={() => setHideNudge(true)}
               >
                 Để sau
@@ -465,7 +468,7 @@ function Shell({ children }: { children: ReactNode }) {
                   to={tab.to}
                   aria-current={active ? 'page' : undefined}
                   className={cx(
-                    'flex h-[58px] flex-col items-center justify-center gap-0.5 text-[11px]',
+                    'flex h-[58px] flex-col items-center justify-center gap-0.5 text-tab',
                     active ? 'font-semibold text-accent' : 'text-muted',
                   )}
                 >

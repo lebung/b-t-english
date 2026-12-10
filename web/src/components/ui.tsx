@@ -14,9 +14,10 @@ const VARIANTS: Record<Variant, string> = {
   danger: 'bg-danger/15 text-danger border border-danger/30 active:bg-danger/25',
   success: 'bg-success/15 text-success border border-success/30 active:bg-success/25',
 }
+// sm chỉ gọn chiều ngang và chữ; vẫn cao 44px để đủ vùng chạm (PLAN 4.5). Nút chính không dùng sm.
 const SIZES = {
-  sm: 'h-9 px-3 text-sm gap-1.5',
-  md: 'h-11 px-4 text-[0.9375rem] gap-2',
+  sm: 'min-h-11 px-3 text-sm gap-1.5',
+  md: 'h-11 px-4 text-body gap-2',
   lg: 'h-12 px-5 text-base gap-2',
 }
 
@@ -45,6 +46,7 @@ export function Button({
         SIZES[size],
         className,
       )}
+      data-variant={variant}
       {...rest}
     >
       {loading ? <Loader2 className="size-4 animate-spin" /> : icon}
@@ -62,7 +64,7 @@ export function Card({ className, children }: { className?: string; children: Re
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-2 mt-5 flex items-center justify-between px-1">
-      <h2 className="text-[0.8125rem] font-semibold text-muted">{children}</h2>
+      <h2 className="text-footnote font-semibold text-muted">{children}</h2>
       {action}
     </div>
   )
@@ -72,10 +74,10 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
 export function Input({ label, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label?: string }) {
   return (
     <label className="block">
-      {label && <span className="mb-1.5 block text-[0.8125rem] text-muted">{label}</span>}
+      {label && <span className="mb-1.5 block text-footnote text-muted">{label}</span>}
       <input
         className={cx(
-          'h-11 w-full rounded-control border border-line border-b-line-control bg-surface-2 px-3 text-base text-text outline-none placeholder:text-faint focus:border-b-accent focus:border-b-2',
+          'h-11 w-full rounded-control border border-line border-b-line-control bg-surface-2 px-3 text-body-lg text-text outline-none placeholder:text-faint focus:border-b-accent focus:border-b-2',
           className,
         )}
         {...rest}
@@ -134,9 +136,11 @@ export function Segmented<T extends string>({
           aria-selected={o.value === value}
           onClick={() => onChange(o.value)}
           className={cx(
-            'h-9 min-w-0 flex-1 truncate rounded-control px-1 text-sm transition-colors',
+            'min-h-11 min-w-0 flex-1 truncate rounded-control px-1 text-sm transition-colors',
             // Ô đang chọn: nền surface đặc, chữ nhấn (PLAN 4.1), viền control đạt 3:1
-            o.value === value ? 'bg-surface font-semibold text-accent shadow-card ring-1 ring-line-control' : 'text-muted',
+            o.value === value
+              ? 'bg-surface font-semibold text-accent shadow-card ring-1 ring-line-control'
+              : 'text-muted',
           )}
         >
           {o.label}
@@ -190,7 +194,7 @@ export function BarChart({
   const colW = 10
   return (
     <div>
-      <div className="mb-1 flex justify-end text-[0.6875rem] text-faint">
+      <div className="mb-1 flex justify-end text-caption text-faint">
         <span className="font-mono">max {format(max)}</span>
       </div>
       <svg
@@ -227,7 +231,7 @@ export function BarChart({
         })}
       </svg>
       <div
-        className="mt-1 grid text-center text-[0.625rem] text-faint"
+        className="mt-1 grid text-center text-caption text-faint"
         style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
       >
         {data.map((d, i) => (
@@ -260,7 +264,7 @@ export function Chip({
   return (
     <span
       className={cx(
-        'inline-flex shrink-0 items-center gap-1 rounded-control px-1.5 py-0.5 text-[0.6875rem] font-semibold leading-4',
+        'inline-flex shrink-0 items-center gap-1 rounded-control px-1.5 py-0.5 text-caption font-semibold leading-4',
         tones[tone],
         className,
       )}
@@ -274,9 +278,9 @@ export function Chip({
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
     <div className="min-w-0 rounded-card border border-line bg-surface-2 px-3 py-2.5">
-      <div className="truncate text-[0.6875rem] text-muted">{label}</div>
-      <div className="mt-0.5 truncate font-display text-xl font-semibold">{value}</div>
-      {hint && <div className="truncate text-[0.6875rem] text-faint">{hint}</div>}
+      <div className="truncate text-caption text-muted">{label}</div>
+      <div className="mt-0.5 truncate font-display text-subtitle font-semibold">{value}</div>
+      {hint && <div className="truncate text-caption text-faint">{hint}</div>}
     </div>
   )
 }
@@ -303,7 +307,7 @@ export function Toggle({
     >
       <span className="min-w-0 flex-1">
         <span className="block text-sm">{label}</span>
-        {hint && <span className="block text-xs text-faint">{hint}</span>}
+        {hint && <span className="block text-caption text-faint">{hint}</span>}
       </span>
       <span
         className={cx(
@@ -371,7 +375,7 @@ export function Sheet({
           <button
             onClick={onClose}
             aria-label="Đóng"
-            className="inline-flex size-9 items-center justify-center rounded-control text-muted active:bg-surface-2"
+            className="inline-flex size-11 items-center justify-center rounded-control text-muted active:bg-surface-2"
           >
             <X className="size-5" />
           </button>
