@@ -6,12 +6,13 @@ import { OptionList } from '@/components/learning'
 import { api } from '@/lib/api'
 import { Markdown } from '../../../code/renderer/components/Markdown'
 import type { Confidence, MasteryBand } from '../../shared/analysis'
-import { localize } from '../../shared/lang'
+import { localize, sourceHash } from '../../shared/lang'
 import { selectInstruction } from '../../shared/style'
 import type { QuestionOption } from '../../shared/types'
 import { useExamLang } from '../lang'
 import { chapterLabel, loLabel } from '../labels'
 import { useLoTitles } from '../loTitles'
+import { ReportTranslation } from './ReportTranslation'
 
 // Nhãn và màu cho từng mức nắm vững
 export const BAND: Record<MasteryBand, { vi: string; tone: 'danger' | 'warning' | 'info' | 'accent' | 'success' }> = {
@@ -92,7 +93,10 @@ export function QuestionBody({
   translatable,
   fixedLang,
   reviewLang,
+  qid,
 }: {
+  // Mã câu: ngoài bài thi, câu đang hiện bản dịch có nút "Báo dịch chưa ổn" cạnh "Xem bản gốc tiếng Anh"
+  qid?: string
   // Xem lại một bài đã nộp: hiện theo ngôn ngữ của chính bài đó, vẫn có "Xem bản gốc tiếng Anh" (PLAN 2.6)
   reviewLang?: 'vi' | 'en'
   // Trong bài thi: ngôn ngữ đã chọn trước khi làm, không đổi, không xem bản dịch hay bản gốc
@@ -135,6 +139,7 @@ export function QuestionBody({
               {original ? 'Xem bản tiếng Việt' : 'Xem bản gốc tiếng Anh'}
             </button>
           )}
+          {qid && (loc.translated || original) && <ReportTranslation qid={qid} hash={sourceHash(stem, options)} />}
           {loc.missing && !original && (
             <span className="text-muted">Câu này chưa có bản dịch, đang hiện bản gốc tiếng Anh.</span>
           )}

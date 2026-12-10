@@ -132,6 +132,15 @@ export const istqbContract = {
       reason: z.string().trim().min(5).max(1500),
     }),
   ),
+  // Báo bản dịch một câu chưa ổn: xếp một dòng vào hàng đợi đồng bộ (như app điện thoại), không đổi schema
+  'istqb:reportTranslation': channel<{ queued: true }>()(
+    z.object({
+      qid: QId,
+      hash: z.string().regex(/^[0-9a-f]{8}$/),
+      issue: z.enum(['meaning', 'hint', 'unclear', 'term']),
+      note: z.string().max(500).default(''),
+    }),
+  ),
   'istqb:tutorThread': channel<TutorThreadView>()(z.object({ thread: Id })),
   'istqb:tutorThreads': channel<TutorThreadItem[]>()(NoInput),
   // Trả lời câu kiểm tra của giải thích AI (lưu làm bằng chứng)

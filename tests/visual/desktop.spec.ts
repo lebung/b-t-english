@@ -777,6 +777,41 @@ test('desktop screenshots', async () => {
     } catch (err) {
       sh.skip('istqb__sample-*', `sample pack: ${String(err)}`)
     }
+    // Đề tiếng Việt đã nộp (sau các màn khác để không đổi chúng): câu sai đầu tiên có "Báo dịch chưa ổn" cạnh
+    // "Xem bản gốc tiếng Anh"; bấm mở hộp chọn loại lỗi
+    try {
+      const vi = await takeIstqb(lq.page, { mode: 'standard', examLang: 'vi' }, { target: 26 })
+      await sh.shootGroups([
+        modeGroup('/istqb', [
+          {
+            mode: 'istqb',
+            screen: 'result-vi',
+            route: `/istqb/result/${vi.attemptId}`,
+            noTall: true,
+            act: async (page) => {
+              await page.getByTestId('istqb-review-wrong').click()
+            },
+          },
+          {
+            mode: 'istqb',
+            screen: 'result-vi',
+            state: 'report-translation',
+            route: `/istqb/result/${vi.attemptId}`,
+            noTall: true,
+            act: async (page) => {
+              await page.getByTestId('istqb-review-wrong').click()
+              await page.getByTestId('istqb-report-translation').first().click()
+              await page.waitForTimeout(350)
+            },
+            after: async (page) => {
+              await page.keyboard.press('Escape')
+            },
+          },
+        ]),
+      ])
+    } catch (err) {
+      sh.skip('istqb__result-vi*', `vi exam: ${String(err)}`)
+    }
   } finally {
     sh.meta.seconds = Math.round((Date.now() - started) / 1000)
     sh.meta.shotCount = sh.count()

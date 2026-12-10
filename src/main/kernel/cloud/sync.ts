@@ -21,6 +21,13 @@ const REKEY_MARKER = 'sync-rekey.flag'
 const DATED_TABLES = new Set(['activity_log', 'xp_events'])
 // Giới hạn kích thước JSON mỗi lô đẩy (bài thi ISTQB mang cả đề nên có thể lớn)
 export const PUSH_MAX_CHARS = 1_000_000
+/**
+ * Bảng chỉ đẩy lên, máy tính không lưu bảng cục bộ: dòng nằm sẵn trong outbox (local_id = row_key, nat_key = JSON
+ * của data), dựng lại nguyên văn lúc đẩy, không kéo về. Không đổi schema. Join và thay dữ liệu tài khoản giữ lại
+ * các dòng này vì chúng không có bản cục bộ để xếp hàng lại.
+ */
+export const PUSH_ONLY_TABLES = new Set(['istqb_translation_reports'])
+const PUSH_ONLY_SQL = [...PUSH_ONLY_TABLES].map((t) => `'${t}'`).join(', ')
 
 export interface SyncRowOut {
   tbl: string
@@ -106,6 +113,17 @@ const time = (iso: string | null | undefined) => {
   return Number.isFinite(t) ? t : 0
 }
 
+// Dữ liệu của dòng chỉ-đẩy lưu dạng JSON trong outbox; hỏng thì bỏ dòng
+function parseData(json: string | null): Record<string, unknown> | null {
+  if (!json) return null
+  try {
+    const v: unknown = JSON.parse(json)
+    return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null
+  } catch {
+    return null
+  }
+}
+
 // Bộ máy đồng bộ: đẩy thay đổi từ outbox, kéo dòng mới từ server và áp dụng
 export class SyncEngine {
   /** Phiên bản báo lên bảng devices (IPC đặt từ host). */
@@ -157,6 +175,17 @@ export class SyncEngine {
     } catch {
       return 'Windows PC'
     }
+  }
+
+  /** Xếp một dòng chỉ-đẩy (PUSH_ONLY_TABLES) vào outbox; lượt đồng bộ sau đẩy lên như mọi dòng khác. */
+  enqueuePushOnly(row: SyncRowOut): void {
+    if (!PUSH_ONLY_TABLES.has(row.tbl)) throw new Error(`not a push-only table: ${row.tbl}`)
+    this.db.run('INSERT INTO sync_outbox(tbl, local_id, nat_key, changed_at) VALUES (?, ?, ?, ?)', [
+      row.tbl,
+      row.row_key,
+      JSON.stringify(row.data),
+      row.client_updated_at,
+    ])
   }
 
   // Đếm dòng riêng biệt trong outbox (gộp theo bảng + khoá)
@@ -331,7 +360,7 @@ export class SyncEngine {
     this.db.transaction(() => {
       // Giữ cờ đến khi pull đầu xong để join bị ngắt vẫn ưu tiên dữ liệu tài khoản
       this.setState('joining', '1')
-      this.db.run('DELETE FROM sync_outbox')
+      this.db.run(`DELETE FROM sync_outbox WHERE tbl NOT IN (${PUSH_ONLY_SQL})`)
       for (const s of this.specs()) {
         this.db.run(
           `INSERT INTO sync_outbox(tbl, local_id, nat_key, changed_at)
@@ -482,6 +511,18 @@ export class SyncEngine {
     }
     for (const g of groups) {
       if (since && time(g.ts) < since) continue
+      if (PUSH_ONLY_TABLES.has(g.tbl)) {
+        const data = parseData(g.nat_key)
+        if (data)
+          add({
+            tbl: g.tbl,
+            row_key: g.local_id,
+            data,
+            deleted: false,
+            client_updated_at: time(g.ts) ? new Date(time(g.ts)).toISOString() : EPOCH,
+          })
+        continue
+      }
       const spec = SYNC_TABLE_MAP.get(g.tbl)
       if (!spec || !this.tableExists(spec.tbl)) continue
       // Postgres từ chối cả lô nếu một mốc sai, nên không parse được thì coi là rất cũ
@@ -726,7 +767,7 @@ export class SyncEngine {
       for (const g of guards) this.db.exec(`DROP TRIGGER IF EXISTS ${g.name}`)
       this.setState('suppress', '1')
       try {
-        this.db.run('DELETE FROM sync_outbox')
+        this.db.run(`DELETE FROM sync_outbox WHERE tbl NOT IN (${PUSH_ONLY_SQL})`)
         this.db.run('DELETE FROM sync_map')
         // Hồ sơ giữ lại để placeholder của tài khoản không xoá tên và mục tiêu đang có
         // Dòng chỉ lưu trên máy (câu nhập riêng...) không có trên tài khoản nên được giữ lại

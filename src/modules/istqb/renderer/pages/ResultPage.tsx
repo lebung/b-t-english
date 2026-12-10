@@ -170,6 +170,7 @@ function ItemCard({
           <QuestionBody
             translatable
             reviewLang={lang}
+            qid={it.qid}
             stem={it.stem}
             options={it.options}
             select={it.select}

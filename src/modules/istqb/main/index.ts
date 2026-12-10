@@ -4,6 +4,7 @@ import { GlossaryService } from './glossary'
 import { ISTQB_MIGRATIONS } from './migrations'
 import { istqbSearchSources } from './search'
 import { IstqbService } from './service'
+import { translationReportRow } from './translationReport'
 import { TutorService } from './tutor'
 
 // Module main của mode ISTQB
@@ -55,6 +56,10 @@ export const istqbMain: ModuleMain = {
     router.handle('istqb:tutorAsk', (input) => tutor.ask(input))
     router.handle('istqb:tutorThread', ({ thread }) => tutor.thread(thread))
     router.handle('istqb:tutorThreads', () => tutor.threads())
+    router.handle('istqb:reportTranslation', (input) => {
+      kernel.sync.enqueuePushOnly(translationReportRow(input, kernel.now(), () => crypto.randomUUID()))
+      return { queued: true as const }
+    })
     router.handle('istqb:checkAnswer', (input) => svc.checkAnswer(input))
     // Phản biện đáp án, ghi vào hội thoại của câu để hỏi tiếp
     router.handle('istqb:dispute', async (input) => {
