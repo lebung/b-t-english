@@ -1,11 +1,11 @@
 // Kịch bản Cadence: nghe câu của coach, trả lời, so với câu mẫu (gõ được khi offline)
 import { motion } from 'framer-motion'
-import { ArrowRight, CheckCircle2, Eye, Flag, Lightbulb, Volume2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ArrowRight, Eye, Lightbulb, Volume2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import type { SpeakingSession } from '@shared/types'
 import { compareWords } from '@core/text'
-import { RecordButton } from '@/components/learning'
-import { Badge, Button, Card, ErrorState, Input, ProgressBar, ProgressRing, Spinner, cx } from '@/components/ui'
+import { PlayRecordingButton, RecordButton } from '@/components/learning'
+import { Badge, Button, Card, ErrorState, Input, ProgressBar, ProgressRing, Spinner } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, type ApiError } from '@/lib/api'
 import { speak, stopSpeaking, type Recording } from '@/lib/audio'
@@ -13,6 +13,7 @@ import { useApp } from '@/lib/store'
 import type { RecordingAnalysis, ScenarioInfo, SpeakingPromptView } from '../../contract'
 import { analysisOf, sumAnalyses, transcribeSafe } from '../lib/shared'
 import { FeedbackPanel, MetricsPanel } from './Panels'
+import { SessionSummary } from './SessionSummary'
 
 interface TurnResult {
   answer: string
@@ -44,6 +45,8 @@ export function ScenarioPractice({
   const [pendingUrl, setPendingUrl] = useState<string | null>(null)
   const [session, setSession] = useState<SpeakingSession | null>(null)
   const [saving, setSaving] = useState(false)
+  const [xp, setXp] = useState(0)
+  const saveTried = useRef(false)
   const turn = scenario.turns[idx]
   const res = results[idx]
   const pass = scenario.passScore / 100
@@ -106,6 +109,7 @@ export function ScenarioPractice({
           : { durationSec: 0, speakingSec: 0, pauseCount: 0, longestPauseSec: 0 },
       })
       setSession(r.session)
+      setXp((x) => x + r.reward.xpGained)
       onSaved()
       void useApp.getState().refreshGame()
     } catch (err) {
@@ -113,6 +117,35 @@ export function ScenarioPractice({
     } finally {
       setSaving(false)
     }
+  }
+
+  // Lượt yếu: chưa trả lời hoặc dưới mức đạt
+  const weak = scenario.turns.map((_, i) => i).filter((i) => !results[i] || (results[i]?.score ?? 0) < pass)
+
+  // Hết lượt thì tự lưu một lần (rời trang không còn mất buổi luyện vì quên bấm lưu)
+  useEffect(() => {
+    if (finished && !session && !saving && !saveTried.current && done > 0) {
+      saveTried.current = true
+      void finish()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished, session, saving, done])
+
+  // Luyện lại một lượt: buổi sau khi xong lại được lưu thành một lượt mới
+  const retry = (i: number) => {
+    setSession(null)
+    saveTried.current = false
+    setIdx(i)
+    setDraft('')
+    setShowModel(false)
+    setPendingUrl(null)
+    setError(null)
+  }
+  const restart = () => {
+    setResults({})
+    setAnalyses([])
+    setXp(0)
+    retry(0)
   }
 
   return (
@@ -195,7 +228,7 @@ export function ScenarioPractice({
                 <Spinner className="size-4" /> {L('Transcribing…', 'Đang chuyển thành chữ…')}
               </p>
             )}
-            {pendingUrl && !res && !busy && <audio controls src={pendingUrl} className="w-full" />}
+            {pendingUrl && !res && !busy && <PlayRecordingButton url={pendingUrl} size="sm" />}
 
             {res && (
               <div className="flex flex-wrap items-center gap-4 rounded-card border border-line bg-surface-2 p-3">
@@ -216,7 +249,7 @@ export function ScenarioPractice({
                     )}
                   </p>
                 </div>
-                {res.url && <audio controls src={res.url} className="h-9" />}
+                {res.url && <PlayRecordingButton url={res.url} size="sm" />}
               </div>
             )}
 
@@ -254,48 +287,44 @@ export function ScenarioPractice({
         </motion.div>
       )}
 
-      {error && <ErrorState error={error} compact />}
-
-      {finished && !session && (
-        <Card className="flex flex-wrap items-center gap-5">
-          <ProgressRing value={avg} size={76}>
-            {Math.round(avg * 100)}%
-          </ProgressRing>
-          <div className="flex-1">
-            <div className={cx('font-display text-lg font-semibold', avg >= pass ? 'text-success' : 'text-warning')}>
-              {avg >= pass ? (
-                <span className="inline-flex items-center gap-2">
-                  <CheckCircle2 className="size-5" /> {L('Scenario passed!', 'Đạt kịch bản!')}
-                </span>
-              ) : (
-                L('Keep practising – almost there', 'Luyện thêm chút nữa – sắp đạt rồi')
-              )}
-            </div>
-            <p className="text-body text-muted">
-              {L(
-                `${done} of ${scenario.turns.length} turns answered`,
-                `Đã trả lời ${done}/${scenario.turns.length} lượt`,
-              )}
-            </p>
-          </div>
-          <Button
-            variant="primary"
-            icon={<Flag className="size-4" />}
-            loading={saving}
-            disabled={done === 0}
-            onClick={() => void finish()}
-            data-testid="scenario-finish"
-          >
-            {L('Save session', 'Lưu buổi luyện')}
-          </Button>
-        </Card>
+      {error && (
+        <ErrorState
+          error={error}
+          compact
+          onRetry={finished && !session && done > 0 ? () => void finish() : undefined}
+        />
       )}
 
-      {session && (
-        <div className="space-y-4">
-          <MetricsPanel measured={session.measured} transcript={null} aiReady={aiReady} />
-          <FeedbackPanel session={session} aiReady={aiReady} />
-        </div>
+      {finished && saving && (
+        <p className="flex items-center gap-2 text-body text-muted">
+          <Spinner className="size-4" /> {L('Saving your session…', 'Đang lưu buổi luyện…')}
+        </p>
+      )}
+
+      {/* Xong lượt cuối: tự lưu buổi luyện (không còn nút "Lưu buổi luyện"), rồi màn tổng kết chung */}
+      {finished && !saving && (session || done === 0 || error) && (
+        <SessionSummary
+          promptId={prompt.id}
+          unit="turn"
+          total={scenario.turns.length}
+          spoken={done}
+          score={done ? avg : null}
+          pass={pass}
+          xp={xp}
+          aiReady={aiReady}
+          items={weak.map((i) => ({
+            key: String(i),
+            text: scenario.turns[i]?.expectedResponse ?? '',
+            score: results[i]?.score ?? null,
+            missed: !results[i],
+            onRetry: () => retry(i),
+          }))}
+          onRetryWeak={weak.length ? () => retry(weak[0] ?? 0) : undefined}
+          onRestart={restart}
+        >
+          {session && <MetricsPanel measured={session.measured} transcript={null} aiReady={aiReady} />}
+          {session && <FeedbackPanel session={session} aiReady={aiReady} />}
+        </SessionSummary>
       )}
     </div>
   )

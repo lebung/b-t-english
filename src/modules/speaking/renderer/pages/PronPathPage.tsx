@@ -176,7 +176,9 @@ function LessonTile({ l, highlight, onOpen }: { l: PronLessonSummary; highlight:
     >
       <Icon className={cx('size-4 shrink-0', l.completed ? 'text-success' : 'text-muted')} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-body font-medium">{l.title}</div>
+        <div className="line-clamp-2 text-body font-medium" title={l.title}>
+          {l.title}
+        </div>
         <div className="text-caption text-faint">
           {l.type === 'theory'
             ? L('Theory', 'Lý thuyết')

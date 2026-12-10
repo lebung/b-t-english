@@ -2,7 +2,7 @@
 // xong hết thì tự đánh dấu bài đã học và hiện "Bước tiếp theo". Bước dựng ở ../lessonSteps (dữ liệu sẵn có).
 import { Check, RotateCcw } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { NextStepCard, OptionList, RecordButton, SpeakButton } from '@/components/learning'
+import { NextStepCard, OptionList, PlayRecordingButton, RecordButton, SpeakButton } from '@/components/learning'
 import { Button, Card, ProgressBar, cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import {
@@ -235,7 +235,7 @@ function SpeakStep({ lines, onDone }: { lines: string[]; onDone: () => void }) {
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <SpeakButton key={i} text={line} size="sm" label={L('Hear the model', 'Nghe mẫu')} />
-            {mine && <audio controls src={mine} className="h-9" aria-label={L('Your recording', 'Giọng bạn')} />}
+            {mine && <PlayRecordingButton url={mine} size="sm" testId="course-speak-mine" />}
           </div>
           <p className="mt-3 text-body text-muted">
             {L(

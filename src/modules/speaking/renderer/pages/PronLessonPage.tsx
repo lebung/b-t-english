@@ -18,7 +18,7 @@ import {
 import { useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { shuffled } from '@core/shuffle'
-import { AiBadge, RecordButton } from '@/components/learning'
+import { AiBadge, PlayRecordingButton, RecordButton, SpeakChip } from '@/components/learning'
 import {
   BackLink,
   Badge,
@@ -218,15 +218,10 @@ function TheoryLesson({ view, onDone }: { view: PronLessonView; onDone: () => vo
                 {p.viNote}
               </p>
             )}
-            <div className="mt-2 flex flex-wrap gap-1">
+            {/* Chip từ ví dụ (PLAN UX 4.8): cao 32px, chữ 14px, biểu tượng loa – bấm để nghe */}
+            <div className="mt-3 flex flex-wrap gap-2">
               {p.exampleWords.slice(0, 5).map((w) => (
-                <button
-                  key={w}
-                  onClick={() => void speak(w)}
-                  className="rounded-control border border-line px-2 py-0.5 text-caption hover:border-accent"
-                >
-                  {w}
-                </button>
+                <SpeakChip key={w} text={w} />
               ))}
             </div>
           </Card>
@@ -473,7 +468,7 @@ function WordDrill({
 
       {recUrl && (
         <Card className="space-y-4">
-          <audio controls src={recUrl} className="w-full" />
+          <PlayRecordingButton url={recUrl} size="sm" />
           {res?.estimate ? (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-3">

@@ -4,7 +4,14 @@ import { CheckCircle2, Languages, Mic, Play, ThumbsUp } from 'lucide-react'
 import { useState } from 'react'
 import type { ListeningTrack } from '@shared/content'
 import { compareWords } from '@core/text'
-import { AiBadge, InteractiveText, RecordButton, SaveWordButton, SpeakButton } from '@/components/learning'
+import {
+  AiBadge,
+  InteractiveText,
+  PlayRecordingButton,
+  RecordButton,
+  SaveWordButton,
+  SpeakButton,
+} from '@/components/learning'
 import { Badge, Button, Card, ErrorState, Section, Toggle, cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import { ApiError, api, toApiError, useAction, useApi } from '@/lib/api'
@@ -230,7 +237,7 @@ export function ShadowStage({
           <AnimatePresence>
             {current && (
               <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-4 space-y-3">
-                <audio controls src={current.url} className="w-full" />
+                <PlayRecordingButton url={current.url} size="sm" />
                 {current.score !== null ? (
                   <div className="rounded-card border border-line bg-surface-2 p-3 text-body">
                     <div className="flex items-center justify-between">

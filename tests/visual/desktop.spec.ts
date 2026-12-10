@@ -470,6 +470,36 @@ test('desktop screenshots', async () => {
           await page.getByTestId('practice-session').waitFor()
         },
       },
+      // Phòng nói (PLAN 4.8): sau khi ghi một câu (kết quả chính trước, số đo gập), và màn tổng kết chung
+      {
+        mode: 'english',
+        screen: 'speaking-practice',
+        state: 'result',
+        route: '/speaking/practice/sp-shadow-greetings',
+        act: async (page) => {
+          await page.getByRole('button', { name: /Bắt đầu ghi âm|Start recording/ }).click()
+          await page.waitForTimeout(1500)
+          await page.getByRole('button', { name: /Dừng ghi âm|Stop recording/ }).click()
+          await page.getByTestId('speaking-result-main').waitFor({ timeout: 15_000 })
+          await dismissRewards(page)
+        },
+      },
+      {
+        mode: 'english',
+        screen: 'speaking-practice',
+        state: 'summary',
+        route: '/speaking/practice/sp-shadow-greetings',
+        act: async (page) => {
+          await page.getByRole('button', { name: /Bắt đầu ghi âm|Start recording/ }).click()
+          await page.waitForTimeout(1500)
+          await page.getByRole('button', { name: /Dừng ghi âm|Stop recording/ }).click()
+          await page.getByTestId('speaking-result-main').waitFor({ timeout: 15_000 })
+          await dismissRewards(page)
+          await page.getByTestId('speaking-steps').locator('button').last().click()
+          await page.getByTestId('speaking-finish').click()
+          await page.getByTestId('speaking-summary').waitFor()
+        },
+      },
       // Việc cần AI khi mất mạng (PLAN 3.7): hộp Ngoại tuyến, nút khóa ghi "Cần mạng"
       ...(ids.tutor ? [offlineScreen({ mode: 'english', screen: 'tutor-chat', route: `/tutor/${ids.tutor}` })] : []),
       offlineScreen({ mode: 'english', screen: 'cinema', route: '/cinema' }),

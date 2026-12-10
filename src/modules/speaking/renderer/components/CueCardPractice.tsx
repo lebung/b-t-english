@@ -11,6 +11,7 @@ import { useApp } from '@/lib/store'
 import type { SpeakingPromptView } from '../../contract'
 import { analysisOf, formatClock, transcribeSafe } from '../lib/shared'
 import { FeedbackPanel, MetricsPanel } from './Panels'
+import { SessionSummary } from './SessionSummary'
 
 type Phase = 'ready' | 'prep' | 'speaking' | 'processing' | 'done'
 
@@ -38,6 +39,7 @@ export function CueCardPractice({
   const [error, setError] = useState<ApiError | null>(null)
   const [session, setSession] = useState<SpeakingSession | null>(null)
   const [recUrl, setRecUrl] = useState<string | null>(null)
+  const [xp, setXp] = useState(0)
   const autoFeedback = useRef(false)
 
   // Đếm ngược thời gian chuẩn bị
@@ -91,6 +93,7 @@ export function CueCardPractice({
         analysis: analysisOf(r),
       })
       setSession(res.session)
+      setXp(res.reward.xpGained)
       setPhase('done')
       onSaved()
       void useApp.getState().refreshGame()
@@ -245,15 +248,35 @@ export function CueCardPractice({
 
       {error && <ErrorState error={error} compact />}
 
+      {phase === 'done' && !session && (
+        <Button variant="secondary" icon={<RotateCcw className="size-4" />} onClick={reset}>
+          {L('Try again', 'Làm lại')}
+        </Button>
+      )}
+
+      {/* Màn tổng kết chung (PLAN UX 4.8): một bài nói, nhận xét AI có điểm /10, bước tiếp theo */}
       {phase === 'done' && session && (
-        <div className="space-y-4">
-          {recUrl && <audio controls src={recUrl} className="w-full" />}
-          <MetricsPanel measured={session.measured} transcript={session.transcript || null} aiReady={aiReady} />
+        <SessionSummary
+          promptId={prompt.id}
+          unit="answer"
+          total={1}
+          spoken={1}
+          score={null}
+          xp={xp}
+          aiReady={aiReady}
+          items={[]}
+          onRestart={reset}
+        >
+          <Card>
+            <MetricsPanel
+              measured={session.measured}
+              transcript={session.transcript || null}
+              aiReady={aiReady}
+              recordingUrl={recUrl}
+            />
+          </Card>
           <FeedbackPanel key={`${session.id}-${session.feedback ? 1 : 0}`} session={session} aiReady={aiReady} />
-          <Button variant="secondary" icon={<RotateCcw className="size-4" />} onClick={reset}>
-            {L('Try again', 'Làm lại')}
-          </Button>
-        </div>
+        </SessionSummary>
       )}
     </div>
   )

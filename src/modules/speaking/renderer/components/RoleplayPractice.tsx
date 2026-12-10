@@ -12,6 +12,7 @@ import { useApp } from '@/lib/store'
 import type { RecordingAnalysis, RoleplayReply, SpeakingPromptView } from '../../contract'
 import { analysisOf, formatClock, noKeyError, sumAnalyses, transcribeSafe } from '../lib/shared'
 import { FeedbackPanel, MetricsPanel } from './Panels'
+import { SessionSummary } from './SessionSummary'
 
 interface Msg {
   role: 'user' | 'assistant'
@@ -43,6 +44,7 @@ export function RoleplayPractice({
   const [session, setSession] = useState<SpeakingSession | null>(null)
   const [saving, setSaving] = useState(false)
   const [elapsed, setElapsed] = useState(0)
+  const [xp, setXp] = useState(0)
   const endRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -130,6 +132,7 @@ export function RoleplayPractice({
           : { durationSec: Math.min(3600, elapsed), speakingSec: 0, pauseCount: 0, longestPauseSec: 0 },
       })
       setSession(res.session)
+      setXp(res.reward.xpGained)
       onSaved()
       void useApp.getState().refreshGame()
     } catch (err) {
@@ -140,6 +143,21 @@ export function RoleplayPractice({
   }
 
   const userTurns = messages.filter((m) => m.role === 'user').length
+
+  // Hội thoại mới từ đầu
+  const restart = () => {
+    stopSpeaking()
+    setMessages([{ role: 'assistant', content: opening }])
+    setDraft('')
+    setHint('')
+    setAnalyses([])
+    setEnded(false)
+    setSession(null)
+    setElapsed(0)
+    setXp(0)
+    setError(null)
+    setStarted(false)
+  }
 
   return (
     <div className="space-y-4">
@@ -283,11 +301,26 @@ export function RoleplayPractice({
         </div>
       )}
 
+      {/* Màn tổng kết chung (PLAN UX 4.8): số lượt đã nói, câu được sửa là câu cần nói lại, bước tiếp theo */}
       {session && (
-        <div className="space-y-4">
+        <SessionSummary
+          promptId={prompt.id}
+          unit="turn"
+          total={userTurns}
+          spoken={userTurns}
+          score={null}
+          xp={xp}
+          aiReady={aiReady}
+          items={messages.flatMap((m, i) =>
+            m.role === 'user' && m.correction
+              ? [{ key: String(i), text: m.correction.original, score: null, note: `→ ${m.correction.better}` }]
+              : [],
+          )}
+          onRestart={restart}
+        >
           <MetricsPanel measured={session.measured} transcript={null} aiReady={aiReady} />
           <FeedbackPanel session={session} aiReady={aiReady} />
-        </div>
+        </SessionSummary>
       )}
     </div>
   )

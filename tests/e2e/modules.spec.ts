@@ -159,7 +159,11 @@ test('English: word lists by CEFR level fill the word bank; a course unit can be
   await expect(firstB1).toContainText(/đã có|in bank/)
   await firstB1.getByTestId('vocab-level-open').click()
   await expect(page.getByTestId('vocab-detail')).toBeVisible()
-  await page.getByRole('dialog').getByRole('button', { name: /Đóng|Close/ }).first().click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Đóng|Close/ })
+    .first()
+    .click()
   await expect(page.getByTestId('vocab-detail')).toHaveCount(0)
 
   // Đang luyện thì ẩn tiêu đề trang và dải tóm tắt; thoát thì hiện lại
@@ -298,6 +302,59 @@ test('Listening Lab: dictation checks a typed line leniently', async () => {
   await page.getByTestId('dictation-input').fill('hello')
   await page.getByTestId('dictation-check').click()
   await expect(page.getByTestId('listening-diff')).toBeVisible()
+  await expectNoSeriousErrors(lq.consoleErrors)
+})
+
+test('Speaking Studio: result first, fixed sentence buttons, a shared summary with the next step; pron chips speak', async () => {
+  const { page } = lq
+  await go(page, '/speaking/practice/sp-shadow-greetings')
+  await expect(page.getByTestId('speaking-target')).toBeVisible()
+  const steps = page.getByTestId('speaking-steps').locator('button')
+  const total = await steps.count()
+  expect(total).toBeGreaterThan(1)
+  // Vạch tiến độ đủ lớn để bấm (ít nhất 32px) và có số câu
+  expect((await steps.first().boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(31)
+  await expect(steps.first()).toHaveText('1')
+  await expect(page.getByTestId('speaking-tries')).toContainText('0/3')
+  const next = page.getByTestId('speaking-next-sentence')
+  const before = await next.boundingBox()
+
+  // Ghi một câu bằng micro giả: kết quả chính đứng trước, số đo phụ nằm trong "Chi tiết số đo"
+  await page.getByRole('button', { name: /Bắt đầu ghi âm|Start recording/ }).click()
+  await page.waitForTimeout(1500)
+  await page.getByRole('button', { name: /Dừng ghi âm|Stop recording/ }).click()
+  await expect(page.getByTestId('speaking-result-main')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByTestId('speaking-tries')).toContainText('1/3')
+  await expect(page.getByTestId('play-recording')).toBeVisible()
+  await expect(page.locator('[data-testid="speaking-metrics"] audio')).toHaveCount(0)
+  await expect(page.getByTestId('speaking-metrics-toggle')).toBeVisible()
+  // Nút chuyển câu không bị kết quả đẩy đi
+  const after = await next.boundingBox()
+  expect(Math.abs((after?.y ?? 0) - (before?.y ?? 0))).toBeLessThan(2)
+
+  // Câu cuối: nút chính là Hoàn thành, mở màn tổng kết chung kèm bước tiếp theo
+  await steps.nth(total - 1).click()
+  await expect(page.getByTestId('speaking-next-sentence')).toHaveCount(0)
+  await page.getByTestId('speaking-finish').click()
+  await expect(page.getByTestId('speaking-summary')).toBeVisible()
+  await expect(page.getByTestId('speaking-summary-stats')).toContainText(`1/${total}`)
+  await expect(page.getByTestId('speaking-summary-weak').locator('li')).toHaveCount(total - 1)
+  await expect(page.getByTestId('speaking-next')).toBeVisible()
+  // Luyện lại câu yếu đưa về câu chưa nói đầu tiên
+  await page.getByTestId('speaking-retry-weak').click()
+  await expect(page.getByTestId('speaking-target')).toBeVisible()
+  await expect(steps.nth(1)).toHaveAttribute('aria-current', 'step')
+
+  // Bài phát âm: chip từ ví dụ có loa, cao 32px; lộ trình không cắt tên bài
+  await go(page, '/speaking/pronunciation/m1-theory')
+  const chip = page.getByTestId('speak-chip').first()
+  await expect(chip).toBeVisible()
+  expect((await chip.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(31)
+  await expect(chip.locator('svg')).toHaveCount(1)
+  await go(page, '/speaking/pronunciation')
+  const tile = page.locator('[data-testid^="pron-lesson-"]').first()
+  await expect(tile).toBeVisible()
+  await expect(tile.locator('.truncate')).toHaveCount(0)
   await expectNoSeriousErrors(lq.consoleErrors)
 })
 
