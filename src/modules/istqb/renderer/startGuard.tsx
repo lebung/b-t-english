@@ -4,7 +4,7 @@
 import { RUNNING_ATTEMPT, runningAttemptText } from '@shared/focusExit'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Modal } from '@/components/ui'
+import { Button, ErrorState, Modal } from '@/components/ui'
 import { api, toApiError } from '@/lib/api'
 
 /** Lời chung hai nền tảng (`src/shared/focusExit.ts`, RUNNING_ATTEMPT). */
@@ -106,7 +106,11 @@ export function useExamStart() {
       <p className="text-body text-muted" data-testid="istqb-inprogress-dialog">
         {pending && IN_PROGRESS_TEXT.body(pending.running.title)}
       </p>
-      {err && <p className="mt-2 text-body text-danger">{err}</p>}
+      {err && (
+        <div className="mt-2">
+          <ErrorState compact error={err} />
+        </div>
+      )}
     </Modal>
   )
 

@@ -684,7 +684,8 @@ export default function IstqbDashboard() {
             id="an-per-attempt"
             subtitle="10 bài gần nhất · xanh đạt ngưỡng, vàng sát ngưỡng, đỏ dưới 50%, ô xám trống là chưa có dữ liệu · vuốt ngang để xem hết"
           >
-            <div className="-mx-4 overflow-x-auto px-4">
+            {/* relative: chữ sr-only (position: absolute) của ô trống nằm trong vùng cuộn, không kéo rộng cả trang */}
+            <div className="relative -mx-4 overflow-x-auto px-4">
               <table className="w-max min-w-full text-sm" data-testid="istqb-chapter-trend">
                 <thead className="text-left text-caption text-muted">
                   <tr>

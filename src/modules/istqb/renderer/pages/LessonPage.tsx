@@ -224,9 +224,13 @@ export default function IstqbLessonPage() {
 
   const action = (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <p className="min-w-48 flex-1 text-body text-muted">
-        {err ? <span className="text-danger">{err}</span> : LESSON_TEXT.practiceWhy}
-      </p>
+      {err ? (
+        <div className="min-w-48 flex-1">
+          <ErrorState compact error={err} />
+        </div>
+      ) : (
+        <p className="min-w-48 flex-1 text-body text-muted">{LESSON_TEXT.practiceWhy}</p>
+      )}
       <Button
         variant="primary"
         icon={<Dumbbell className="size-4" />}

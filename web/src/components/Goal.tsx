@@ -115,7 +115,7 @@ export function TodayCard({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2" data-testid={`setup-${mode}`}>
           <Target className="size-5 shrink-0 text-accent" />
           <div className="min-w-32 flex-1">
-            <div className="text-sm font-semibold">Thiết lập lộ trình · 30 giây</div>
+            <div className="text-body font-semibold">Thiết lập lộ trình · 30 giây</div>
             <div className="text-caption text-muted">Ngày thi và số câu mỗi ngày để app gợi ý đúng nhịp.</div>
           </div>
           <Button size="sm" className="ml-auto" onClick={() => setSetupOpen(true)} data-testid={`setup-open-${mode}`}>
@@ -124,7 +124,7 @@ export function TodayCard({
         </div>
         <Sheet open={setupOpen} onClose={() => setSetupOpen(false)} title="Thiết lập lộ trình">
           <div data-testid={`setup-sheet-${mode}`}>
-            <p className="mb-3 text-sm text-muted">Thiết lập được lưu theo tài khoản và đổi lại được bất cứ lúc nào.</p>
+            <p className="mb-3 text-body text-muted">Thiết lập được lưu theo tài khoản và đổi lại được bất cứ lúc nào.</p>
             <SetupForm
               mode={mode}
               prefs={prefs}
@@ -269,7 +269,7 @@ export function GoalStatusRow({
     <Card padding="sm">
       <div data-testid={setup ? `today-${mode}` : `setup-${mode}`}>
         {setup ? (
-          <div className="flex flex-wrap items-center gap-x-3 text-sm">
+          <div className="flex flex-wrap items-center gap-x-3 text-body">
             <span className={cx(item, exam.soon && 'font-semibold text-warning')} data-testid={`status-date-${mode}`}>
               {exam.text}
             </span>
@@ -291,7 +291,7 @@ export function GoalStatusRow({
             )}
           </div>
         ) : (
-          <div className="text-sm">
+          <div className="text-body">
             <div className="font-semibold">Thiết lập lộ trình · 30 giây</div>
             <div className="text-caption text-muted">Ngày thi và số câu mỗi ngày để app gợi ý đúng nhịp.</div>
           </div>
@@ -313,7 +313,7 @@ export function GoalStatusRow({
       <Sheet open={edit} onClose={() => setEdit(false)} title={setup ? 'Mục tiêu của bạn' : 'Thiết lập lộ trình'}>
         <div data-testid={setup ? `status-sheet-${mode}` : `setup-sheet-${mode}`}>
           {!setup && (
-            <p className="mb-3 text-sm text-muted">Thiết lập được lưu theo tài khoản và đổi lại được bất cứ lúc nào.</p>
+            <p className="mb-3 text-body text-muted">Thiết lập được lưu theo tài khoản và đổi lại được bất cứ lúc nào.</p>
           )}
           <SetupForm
             mode={mode}

@@ -35,7 +35,7 @@ export function NextStepCard<K extends string>({
       <h2 className="mt-1 text-body font-semibold [overflow-wrap:anywhere]" data-testid={`${testId}-title`}>
         {plan.title}
       </h2>
-      <p className="mt-0.5 text-sm text-muted" data-testid={`${testId}-detail`}>
+      <p className="mt-0.5 text-body text-muted" data-testid={`${testId}-detail`}>
         {plan.detail}
       </p>
       <Button
@@ -55,7 +55,7 @@ export function NextStepCard<K extends string>({
               key={l.kind + l.label}
               type="button"
               onClick={() => onAction(l.kind)}
-              className="inline-flex min-h-11 items-center gap-0.5 rounded-control px-2 text-sm font-medium text-accent active:bg-surface-2"
+              className="inline-flex min-h-11 items-center gap-0.5 rounded-control px-2 text-body font-medium text-accent active:bg-surface-2"
             >
               {l.label}
               <ChevronRight className="size-4" />

@@ -91,7 +91,7 @@ function TocList({
             onClick={() => onPick(i)}
             aria-current={i === current ? 'location' : undefined}
             className={cx(
-              'flex min-h-11 w-full items-center gap-2 rounded-control px-2 text-left text-sm active:bg-surface-2',
+              'flex min-h-11 w-full items-center gap-2 rounded-control px-2 text-left text-body active:bg-surface-2',
               s.level > 2 && 'pl-6',
               i === current ? 'bg-accent/10 font-semibold text-accent' : 'text-text',
             )}
@@ -119,7 +119,7 @@ export function ReadingHeading({
   level?: number
 }) {
   return (
-    <div role="heading" aria-level={level} className="mt-5 flex items-center gap-1.5 text-base font-semibold">
+    <div role="heading" aria-level={level} className="mt-5 flex items-center gap-1.5 text-body-lg font-semibold">
       {icon}
       <span>{children}</span>
     </div>
@@ -240,7 +240,7 @@ export function ReadingLayout({ docId, header, children, footer, action }: Readi
 
       {resume && (
         <Card padding="sm" tone="outline" className="flex items-center gap-2" data-testid="reading-resume">
-          <p className="min-w-0 flex-1 text-sm">{resumeText(resume, resumeTitle)}</p>
+          <p className="min-w-0 flex-1 text-body">{resumeText(resume, resumeTitle)}</p>
           <Button size="sm" onClick={() => (resumeTitle ? goTo(resume.section) : setResume(null))}>
             {READING_TEXT.resumeFrom}
           </Button>
@@ -250,7 +250,7 @@ export function ReadingLayout({ docId, header, children, footer, action }: Readi
 
       {hasToc && (
         <details className="group rounded-card border border-line bg-surface" data-testid="reading-toc">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-body font-semibold [&::-webkit-details-marker]:hidden">
             <List className="size-4 shrink-0 text-accent" />
             <span className="flex-1">
               {READING_TEXT.toc} · {sections.filter((s) => s.level === 2).length} mục

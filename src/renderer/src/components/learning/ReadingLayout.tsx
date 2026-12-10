@@ -305,7 +305,7 @@ export function ReadingLayout({
         {action && (
           <div
             className={cx(
-              'sticky bottom-0 z-20 mt-6 -mx-1 border-t border-line bg-layer/95 px-1 py-3 backdrop-blur transition-opacity',
+              'sticky bottom-0 z-20 mt-6 -mx-1 border-t border-line bg-layer px-1 py-3 transition-opacity',
               endVisible && 'pointer-events-none opacity-0',
             )}
             inert={endVisible}

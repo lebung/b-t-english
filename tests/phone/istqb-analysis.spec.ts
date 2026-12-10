@@ -96,6 +96,8 @@ test('Phân tích ở 320: không tràn ngang ở cả ba tab', async ({ phone }
   for (const t of ['', '?tab=chapters', '?tab=gaps']) {
     await phone.go(`/istqb/dashboard${t}`)
     await expect(page.getByTestId('page-istqb-dashboard')).toBeVisible()
+    // Đo sau khi dữ liệu đã dựng: bảng "qua từng bài" (ô trống có chữ sr-only) từng kéo rộng cả trang
+    if (t === '?tab=chapters') await expect(page.getByTestId('istqb-chapter-trend')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   }
   expect(phone.errors).toEqual([])

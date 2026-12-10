@@ -96,6 +96,30 @@
       "reason": "Component bên trong ExamKit (ô câu, lưới câu) là phần dựng của bộ dùng chung"
     },
     {
+      "file": "src/renderer/src/components/learning/FocusLayout.tsx",
+      "counter": "bottomBar",
+      "limit": 1,
+      "reason": "Thanh đáy của chế độ tập trung là component dùng chung (bản máy tính của ActionBar, PLAN 2.1), không phải thanh tự dựng trong một màn"
+    },
+    {
+      "file": "src/renderer/src/components/learning/ReadingLayout.tsx",
+      "counter": "bottomBar",
+      "limit": 1,
+      "reason": "Thanh \"Luyện phần này\" dính đáy là phần của ReadingLayout dùng chung (PLAN 2.9)"
+    },
+    {
+      "file": "web/src/components/NextStep.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung StatStrip của thư viện điện thoại (PLAN 2.2), không phải thẻ tự dựng trong một màn"
+    },
+    {
+      "file": "web/src/components/Reading.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khối gập của ReadingLayout dùng chung trên điện thoại (PLAN 2.9)"
+    },
+    {
       "file": "src/modules/coach/renderer/pages/CoachPage.tsx",
       "counter": "names",
       "match": "^Tổng quan$",
