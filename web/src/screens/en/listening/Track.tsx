@@ -19,7 +19,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import type { ListeningTrack } from '@shared/content'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, Sheet, cx } from '../../../components/ui'
+import { Button, Card, Chip, cx, NotFoundState, Sheet } from '../../../components/ui'
 import { favoriteRefs, formatDuration, pct } from '../../../lib/en-media/common'
 import {
   ACCENT_LABEL,
@@ -49,9 +49,11 @@ export default function TrackPage() {
   usePageTitle(found?.track.title ?? 'Bài nghe', { focus: !!found, back: '/listening' })
   if (!found)
     return (
-      <Empty icon={<Ear className="size-8" />}>
-        Không tìm thấy bài nghe này. Bài do AI tạo chỉ có trên máy đã tạo ra nó.
-      </Empty>
+      <NotFoundState
+        message="Bài nghe do AI tạo chỉ có trên máy đã tạo ra nó."
+        backTo="/listening"
+        backLabel="Về Phòng nghe"
+      />
     )
   return <TrackView key={found.track.id} stored={found} onDeleted={setAi} />
 }

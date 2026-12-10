@@ -31,11 +31,11 @@ import {
   Chip,
   cx,
   Empty,
+  LoadingState,
   ProgressBar,
   SectionTitle,
   Segmented,
   Sheet,
-  Spinner,
 } from '../../../components/ui'
 import {
   achievementsOf,
@@ -762,12 +762,7 @@ export default function GamePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [templates])
 
-  if (!data)
-    return (
-      <div className="flex justify-center py-10">
-        <Spinner />
-      </div>
-    )
+  if (!data) return <LoadingState />
   const regions = normalizeRegions(data.game.regions)
   return (
     <div className="pb-4">

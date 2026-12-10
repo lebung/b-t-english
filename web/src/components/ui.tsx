@@ -1,5 +1,5 @@
 // Thành phần UI nhỏ kiểu Fluent cho PWA
-import { AlertTriangle, ChevronRight, CloudOff, Loader2, RefreshCw, X } from 'lucide-react'
+import { AlertTriangle, ChevronRight, CloudOff, Loader2, RefreshCw, SearchX, X } from 'lucide-react'
 import {
   useEffect,
   useRef,
@@ -37,6 +37,15 @@ const SIZES = {
 }
 
 // Nút theo biến thể và cỡ, có trạng thái loading
+/** Class của Button cho liên kết trông như nút (Link dẫn tới trang khác trong trạng thái rỗng, không tìm thấy). */
+export function buttonClass(variant: Variant = 'secondary', size: keyof typeof SIZES = 'md'): string {
+  return cn(
+    'inline-flex items-center justify-center whitespace-nowrap rounded-control [&>svg]:shrink-0 transition-colors duration-100 select-none',
+    VARIANTS[variant],
+    SIZES[size],
+  )
+}
+
 export function Button({
   variant = 'secondary',
   size = 'md',
@@ -332,6 +341,39 @@ export function ErrorState({
   )
 }
 
+// Không tìm thấy (bài, kết quả, đề, từ…): nói rõ và đưa về danh sách, không có nút Thử lại vì thử lại
+// cũng không ra (PLAN 3.7). Cùng một hình cho mọi màn: biểu tượng, tiêu đề ngắn, một câu lý do, nút quay về.
+export function NotFoundState({
+  title = 'Không tìm thấy bài',
+  message,
+  backTo,
+  backLabel = 'Về danh sách',
+  secondary,
+}: {
+  title?: ReactNode
+  message?: ReactNode
+  /** Trang danh sách để quay về. */
+  backTo: string
+  backLabel?: string
+  secondary?: ReactNode
+}) {
+  return (
+    <Card padding="lg" className="flex flex-col items-center gap-3 text-center" data-state="not-found">
+      <div className="text-muted">
+        <SearchX className="size-8" />
+      </div>
+      <h2 className="text-body-lg font-semibold">{title}</h2>
+      {message && <p className="max-w-xs text-sm text-muted">{message}</p>}
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <Link to={backTo} className={buttonClass()}>
+          {backLabel}
+        </Link>
+        {secondary}
+      </div>
+    </Card>
+  )
+}
+
 // Trạng thái đang tải: khung xương theo hình nội dung (thẻ có tiêu đề và vài dòng)
 export function LoadingState({
   cards = 2,
@@ -368,6 +410,23 @@ export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warning' 
     danger: 'border-danger/40 bg-danger/10 text-text',
   }
   return <div className={cn('rounded-card border px-3 py-2.5 text-sm', tones[tone])}>{children}</div>
+}
+
+// Việc cần AI báo trước khi ngoại tuyến (PLAN 3.7): một dải trung tính đầu màn, chỉ hiện khi mất mạng.
+// children nói việc gì cần mạng và phần nào vẫn được giữ; nút AI dùng needsNetwork() để khóa và ghi "Cần mạng".
+export function NeedsNetworkNotice({ children }: { children: ReactNode }) {
+  const online = useOnline()
+  if (online) return null
+  return (
+    <div
+      className="flex items-start gap-2 rounded-card border border-line bg-surface-2 px-3 py-2.5 text-sm"
+      role="status"
+      data-testid="needs-network"
+    >
+      <CloudOff className="mt-0.5 size-4 shrink-0 text-muted" />
+      <span>{children}</span>
+    </div>
+  )
 }
 
 // Vòng quay chờ

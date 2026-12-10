@@ -72,7 +72,7 @@ export function DeltaText({ delta, unit = '' }: { delta: Delta | undefined; unit
       {up ? '+' : ''}
       {Math.round(delta.change * 10) / 10}
       {unit}
-      {delta.pct !== null && delta.change !== 0 && ` (${up ? '+' : ''}${delta.pct}%)`}
+      {delta.pct !== null && delta.change !== 0 && ` (${up ? '+' : ''}${delta.pct}%)`} so với kỳ trước
     </span>
   )
 }

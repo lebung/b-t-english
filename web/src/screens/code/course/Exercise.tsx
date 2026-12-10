@@ -22,7 +22,7 @@ import { Link, useParams } from 'react-router-dom'
 import type { TrackFile } from '@modules/code/shared/track'
 import { Markdown } from '../../../components/Markdown'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, Notice, Segmented, Sheet, cx } from '../../../components/ui'
+import { Button, Card, Chip, cx, NotFoundState, Notice, Segmented, Sheet } from '../../../components/ui'
 import { aiErrorText } from '../../../lib/ai'
 import { baseName, exerciseView, splitTasks, type PhoneExercise } from '../../../lib/course/state'
 import {
@@ -35,6 +35,7 @@ import {
   type CodeExplanation,
 } from '../../../lib/course/tutor'
 import { client, kv, useApp } from '../../../store'
+import { needsNetwork, useOnline } from '@shared/useOnline'
 import { Drill } from './Drill'
 import { DifficultyMeter, NumberedCode, useCourse } from './parts'
 
@@ -160,6 +161,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
   const [question, setQuestion] = useState('')
   const [ai, setAi] = useState<CodeExplanation | null>(null)
   const [aiLoading, setAiLoading] = useState(false)
+  const net = needsNetwork(useOnline())
   const [aiErr, setAiErr] = useState<string | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const latest = useRef(files)
@@ -289,7 +291,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
           onChange={(e) => setQuestion(e.target.value)}
           rows={3}
           maxLength={2000}
-          placeholder="Bạn vướng ở đâu? Có thể dán thông báo lỗi từ máy tính. Để trống: nhờ nhận xét bản nháp."
+          placeholder="Bạn vướng ở đâu? Có thể dán thông báo lỗi khi chạy code. Để trống: nhờ nhận xét bản nháp."
           className="block w-full resize-y rounded-control border border-line bg-surface-2 px-3 py-2 text-base outline-none placeholder:text-faint focus:border-accent"
         />
         <Button
@@ -297,10 +299,13 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
           className="w-full"
           icon={<Bot className="size-4" />}
           loading={aiLoading}
+          disabled={net.disabled}
+          title={net.title}
           onClick={() => void ask()}
         >
           Hỏi gia sư AI
         </Button>
+        {net.note && <p className="text-center text-caption text-muted">{net.note}</p>}
         {aiErr && <Notice tone="danger">{aiErr}</Notice>}
         {ai && (
           <div className="space-y-1.5 rounded-card border border-accent/30 bg-accent/5 p-3 text-sm">
@@ -368,18 +373,7 @@ export default function Exercise() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug])
 
-  if (!view)
-    return (
-      <Empty
-        action={
-          <Link to="/code/course" className="font-semibold text-accent">
-            Về bản đồ Khóa Java
-          </Link>
-        }
-      >
-        Không tìm thấy bài này.
-      </Empty>
-    )
+  if (!view) return <NotFoundState backTo="/code/course" backLabel="Về Khóa Java" />
 
   const tabs: { value: Tab; label: string }[] =
     view.kind === 'practice'

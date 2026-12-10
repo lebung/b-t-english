@@ -1,5 +1,6 @@
 import { CheckCircle2, Layers, Volume2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { formatIntervalVi, type Rating } from '@core/srs'
 import { ActionBar, Button, Card, Empty, Notice, ProgressBar, cx } from '../components/ui'
 import { useT, type MsgKey } from '../i18n'
@@ -32,6 +33,7 @@ function speak(text: string) {
 // Màn ôn thẻ: lật thẻ rồi chấm 4 mức
 export function Review() {
   const t = useT()
+  const navigate = useNavigate()
   const lang = useApp((s) => s.lang)
   const cache = useApp((s) => s.cache)
   const review = useApp((s) => s.review)
@@ -90,24 +92,40 @@ export function Review() {
                 <Button variant="primary" onClick={restart}>
                   {t('review.more')}
                 </Button>
-              ) : undefined
+              ) : (
+                <Button onClick={() => navigate('/vocab')}>{t('review.openVocab')}</Button>
+              )
             }
           >
             {t('review.doneSession', { n: done })}
           </Empty>
+        ) : deck.length === 0 ? (
+          <Empty
+            icon={<Layers className="size-10" />}
+            title={t('review.emptyNoWordsTitle')}
+            description={t('review.emptyNoWords')}
+            primary={
+              <Button variant="primary" onClick={() => navigate('/vocab/add')}>
+                {t('review.addFirst')}
+              </Button>
+            }
+            secondary={<Button onClick={() => navigate('/vocab/levels')}>{t('review.pickPack')}</Button>}
+          />
         ) : (
           <Empty
             icon={<Layers className="size-10" />}
-            action={
+            title={t('review.emptyTitle')}
+            description={t('review.empty')}
+            primary={
               moreDue ? (
                 <Button variant="primary" onClick={restart}>
                   {t('review.more')}
                 </Button>
-              ) : undefined
+              ) : (
+                <Button onClick={() => navigate('/vocab')}>{t('review.openVocab')}</Button>
+              )
             }
-          >
-            {deck.length === 0 ? t('review.emptyNoWords') : t('review.empty')}
-          </Empty>
+          />
         )}
         {queued}
       </div>

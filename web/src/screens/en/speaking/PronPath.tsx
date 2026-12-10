@@ -4,7 +4,7 @@ import { BookOpen, CheckCircle2, Dumbbell, GraduationCap, Play } from 'lucide-re
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, ProgressBar, SectionTitle, Segmented, cx } from '../../../components/ui'
+import { Button, Card, Chip, cx, ErrorState, ProgressBar, SectionTitle, Segmented } from '../../../components/ui'
 import { pronOverview, pronPack } from '../../../lib/en-produce/speaking'
 import type { PronLessonSummary } from '../../../lib/en-produce/speaking-core'
 import { useApp } from '../../../store'
@@ -29,7 +29,16 @@ export default function PronPath() {
     return [...map.entries()]
   }, [data])
 
-  if (!data) return <Empty>Gói nội dung phát âm bị lỗi hoặc thiếu. Hãy cập nhật ứng dụng.</Empty>
+  if (!data)
+    return (
+      <ErrorState
+        title="Không mở được lộ trình phát âm"
+        message="Gói nội dung phát âm bị lỗi hoặc thiếu. Mở lại ứng dụng để tải bản mới."
+        offline={false}
+        onRetry={() => window.location.reload()}
+        retryLabel="Mở lại"
+      />
+    )
 
   const all = data.modules.flatMap((m) => m.lessons)
   const doneCount = all.filter((l) => l.completed).length

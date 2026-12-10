@@ -206,7 +206,10 @@ function Runner() {
             }
           />
         ) : (
-          <Empty>Câu hỏi này không còn trong ngân hàng.</Empty>
+          <Empty
+            title="Câu này không còn trong ngân hàng"
+            description="Câu đã được bỏ khỏi bộ đề. Chuyển sang câu khác."
+          />
         )}
       </div>
 

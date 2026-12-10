@@ -28,7 +28,7 @@ import { OptionList } from '../../components/ExamKit'
 import { Markdown } from '../../components/Markdown'
 import { usePageTitle } from '../../components/Page'
 import { ReadingHeading, ReadingLayout } from '../../components/Reading'
-import { Button, Card, Chip, Empty, ProgressBar, Sheet } from '../../components/ui'
+import { Button, Card, Chip, Empty, NotFoundState, ProgressBar, Sheet } from '../../components/ui'
 import { GLOSSARY } from '../../lib/glossary'
 import { usePrefs } from '../../usePrefs'
 import { bandLabel, BandChip, LESSONS, LocalizedQuestion, SYLLABUS, useIstqb, useRunning } from './parts'
@@ -249,7 +249,7 @@ export default function IstqbLesson() {
   const selfCheck = useMemo(() => pickSelfCheck(pool, lo), [pool, lo])
   const i = SYLLABUS.los.findIndex((x) => x.id === lo)
   const info = SYLLABUS.los[i]
-  if (!info) return <Empty>Không có mục tiêu học (LO) này.</Empty>
+  if (!info) return <NotFoundState backTo="/istqb/learn" backLabel="Về danh sách bài học" />
   const m = mastery.find((x) => x.lo === lo)
   const prev = SYLLABUS.los[i - 1]
   const next = SYLLABUS.los[i + 1]
@@ -349,7 +349,15 @@ export default function IstqbLesson() {
       action={{ icon: <Target className="size-4" />, onClick: practice }}
     >
       {!lesson ? (
-        <Empty>Bài học cho LO này chưa có.</Empty>
+        <Empty
+          title="Bài học cho LO này chưa có"
+          description="Bạn vẫn luyện được câu hỏi của LO này."
+          primary={
+            <Button variant="primary" onClick={practice}>
+              Luyện LO này
+            </Button>
+          }
+        />
       ) : (
         <>
           <Card tone="accent">

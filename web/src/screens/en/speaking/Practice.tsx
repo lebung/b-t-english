@@ -1,8 +1,7 @@
 // Một đề nói: chọn màn luyện theo loại (như desktop PracticePage) và liệt kê các lượt gần đây
-import { Mic } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
-import { Chip, Empty, ListCard, SectionTitle } from '../../../components/ui'
+import { Chip, ListCard, NotFoundState, SectionTitle } from '../../../components/ui'
 import { KIND_LABEL, kindOf } from '../../../lib/en-produce/speaking'
 import { usePrompts, useSessions } from './actions'
 import CueCard from './CueCard'
@@ -18,19 +17,7 @@ export default function Practice() {
     .filter((s) => s.promptId === id)
     .slice(0, 10)
 
-  if (!prompt)
-    return (
-      <Empty
-        icon={<Mic className="size-8" />}
-        action={
-          <Link to="/speaking" className="text-sm text-accent underline">
-            Về Phòng nói
-          </Link>
-        }
-      >
-        Không tìm thấy bài luyện này.
-      </Empty>
-    )
+  if (!prompt) return <NotFoundState backTo="/speaking" backLabel="Về Phòng nói" />
 
   return (
     <div className="space-y-3 pb-4">

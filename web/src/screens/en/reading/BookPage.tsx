@@ -9,15 +9,17 @@ import {
   Button,
   Card,
   Chip,
+  cx,
   Empty,
   Input,
   ListCard,
+  LoadingState,
+  NotFoundState,
   Notice,
   ProgressBar,
   Segmented,
   Sheet,
   Spinner,
-  cx,
 } from '../../../components/ui'
 import {
   bookDb,
@@ -57,17 +59,15 @@ export default function BookPage() {
   const summary = useMemo(() => (data ? summarizeBook(data.book, data.chapters) : null), [data])
   const wordsDue = useMemo(() => bookWordsDue(cache, id, new Date()), [cache, id])
 
-  if (data === undefined)
-    return (
-      <Card className="flex items-center gap-3">
-        <Spinner /> <span className="text-sm text-muted">Đang mở sách…</span>
-      </Card>
-    )
+  if (data === undefined) return <LoadingState cards={1} label="Đang mở sách" />
   if (!data || !summary)
     return (
-      <Empty action={<Button onClick={() => navigate('/reading?tab=books')}>Về sách của tôi</Button>}>
-        Không tìm thấy sách này trên máy. Sách nhập trên máy tính hoặc máy khác không tự có ở đây.
-      </Empty>
+      <NotFoundState
+        title="Không tìm thấy sách"
+        message="Sách nhập trên máy khác không tự có ở đây; hãy nhập lại tệp EPUB hoặc TXT trên điện thoại này."
+        backTo="/reading?tab=books"
+        backLabel="Về sách của tôi"
+      />
     )
 
   const { book, chapters } = data

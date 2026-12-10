@@ -3,7 +3,7 @@ import { ChevronDown, Mic, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
-import { Chip, Empty, Stat, cx } from '../../../components/ui'
+import { buttonClass, Chip, cx, Empty, Stat } from '../../../components/ui'
 import { historySummary, MODE_LABEL, type PromptItem, type SessionView } from '../../../lib/en-produce/speaking'
 import { usePrompts, useSessions } from './actions'
 import { FeedbackPanel, MetricsPanel } from './parts'
@@ -45,13 +45,13 @@ export default function History() {
       <Empty
         icon={<Mic className="size-8" />}
         action={
-          <Link to="/speaking" className="text-sm text-accent underline">
+          <Link to="/speaking" className={buttonClass('primary')}>
             Bắt đầu luyện nói
           </Link>
         }
       >
-        Chưa có lượt luyện nói nào. Chọn một bài ở Phòng nói, ghi âm và lượt đó sẽ hiện ở đây (cả lượt làm trên máy
-        tính).
+        Chưa có lượt luyện nói nào. Chọn một bài ở Phòng nói, ghi âm và lượt đó sẽ hiện ở đây (cả lượt làm trên thiết bị
+        khác).
       </Empty>
     )
 

@@ -2,7 +2,6 @@
 // câu hỏi, lựa chọn, kết thúc; tiến độ lưu vào story_progress sau mỗi cảnh như desktop
 import {
   ChevronRight,
-  Film,
   Quote,
   RefreshCw,
   RotateCcw,
@@ -17,7 +16,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { permutation } from '@core/shuffle'
 import type { CinemaStory, Scene } from '@shared/content'
 import { usePageTitle } from '../../../components/Page'
-import { ActionBar, Button, Card, Chip, Empty, Notice, Segmented, Sheet, cx } from '../../../components/ui'
+import { ActionBar, Button, Card, Chip, cx, NotFoundState, Notice, Segmented, Sheet } from '../../../components/ui'
 import { FavoriteButton, IconBtn, QuizQuestion, SaveWordButton, SpeakButton } from '../../../lib/en-media/parts'
 import {
   advanceStory,
@@ -82,9 +81,12 @@ export default function StoryPlayer() {
   usePageTitle(found?.story.title ?? 'Truyện tương tác', { focus: !!found, back: '/stories' })
   if (!found)
     return (
-      <Empty icon={<Film className="size-8" />}>
-        Không tìm thấy truyện này. Có thể truyện AI đã bị xóa hoặc chưa đồng bộ về máy.
-      </Empty>
+      <NotFoundState
+        title="Không tìm thấy truyện"
+        message="Có thể truyện AI đã bị xóa hoặc chưa đồng bộ về máy này."
+        backTo="/stories"
+        backLabel="Về Truyện tương tác"
+      />
     )
   return <Player key={found.story.id} story={found.story} source={found.source} />
 }

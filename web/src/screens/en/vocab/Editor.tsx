@@ -5,7 +5,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
 import { splitList } from '@modules/vocabulary/renderer/lib/practice'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Input, Notice } from '../../../components/ui'
+import { Button, Card, Input, NotFoundState, Notice } from '../../../components/ui'
 import { aiErrorText } from '../../../lib/ai'
 import { lookupWord } from '../../../lib/en-core/ai'
 import { applyRows } from '../../../lib/sync'
@@ -185,7 +185,15 @@ export default function WordEditor() {
     }
   }
 
-  if (key && !editing) return <Notice tone="warning">Không tìm thấy từ này (có thể đã bị xóa).</Notice>
+  if (key && !editing)
+    return (
+      <NotFoundState
+        title="Không tìm thấy từ"
+        message="Có thể từ đã bị xóa trên máy khác."
+        backTo="/vocab"
+        backLabel="Về kho từ"
+      />
+    )
 
   return (
     <div className="space-y-3">

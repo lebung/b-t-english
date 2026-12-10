@@ -529,6 +529,14 @@ async function run(sh) {
       { mode: 'onboarding', screen: 'journey-after', route: '/journey' },
       { mode: 'onboarding', screen: 'first-lesson', route: `/journey/course/${LESSON_ID}` },
       { mode: 'istqb', screen: 'home-empty', route: '/istqb' },
+      // Trạng thái rỗng và lần đầu của trang số liệu (PLAN UX 3.7)
+      { mode: 'english', screen: 'today', state: 'empty', route: '/' },
+      { mode: 'english', screen: 'review', state: 'empty', route: '/review' },
+      { mode: 'english', screen: 'stats', state: 'first-run', route: '/stats' },
+      { mode: 'english', screen: 'coach', state: 'first-run', route: '/coach' },
+      { mode: 'english', screen: 'ielts', state: 'first-run', route: '/ielts' },
+      { mode: 'english', screen: 'ielts-history', state: 'empty', route: '/ielts/history' },
+      { mode: 'code', screen: 'history', state: 'empty', route: '/code/history' },
     ])
     // 3) Chưa đăng nhập: màn đăng nhập và bước nhập mã; chưa có máy chủ: màn Setup
     await sh.group(pass, { dataset: 'fresh', signedIn: false }, [
@@ -675,6 +683,21 @@ async function run(sh) {
       },
       { mode: 'istqb', screen: 'result', state: 'notfound', route: '/istqb/result/0' },
       {
+        mode: 'istqb',
+        screen: 'tutor',
+        state: 'offline',
+        route: '/istqb/tutor',
+        noTall: true,
+        act: async (_page, s) => {
+          await s.ctx.setOffline(true)
+          await sleep(300)
+        },
+        after: async (_page, s) => {
+          await s.ctx.setOffline(false)
+          await s.idle()
+        },
+      },
+      {
         mode: 'shared',
         screen: 'mode-sheet',
         route: '/',
@@ -705,6 +728,27 @@ async function run(sh) {
     const englishExtra = [
       { mode: 'english', screen: 'today', state: 'focus', route: '/', keepFocus: true, noTall: true, act: press(['Tab', 'Tab', 'Tab', 'Tab']) },
       { mode: 'english', screen: 'journey-lesson', state: 'notfound', route: '/journey/course/khong-co' },
+      { mode: 'english', screen: 'journey-unit-test', state: 'notfound', route: '/journey/test' },
+      // Việc cần AI báo trước khi ngoại tuyến (PLAN UX 3.7): mở trang khi có mạng rồi mới tắt mạng
+      ...[
+        ['stories', '/stories'],
+        ['ielts-writing', '/ielts/test/writing/wp_core_ac1_bar_transport_modes'],
+        ['speaking-practice', '/speaking/practice/sp-shadow-greetings'],
+      ].map(([screen, route]) => ({
+        mode: 'english',
+        screen,
+        state: 'offline',
+        route,
+        noTall: true,
+        act: async (_page, s) => {
+          await s.ctx.setOffline(true)
+          await sleep(300)
+        },
+        after: async (_page, s) => {
+          await s.ctx.setOffline(false)
+          await s.idle()
+        },
+      })),
       // Biểu đồ đề Writing Task 1 cuộn vào giữa màn (P0 d-en-productive-01: kiểm chữ trục ở 390 và 320)
       {
         mode: 'english',

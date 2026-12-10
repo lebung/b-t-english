@@ -39,11 +39,13 @@ import {
   SourceChip,
 } from './parts'
 import { NAMES } from '@shared/names'
+import { nextStep } from '../../../lib/en-path/journey'
 
 const WD = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
 
 export default function Overview() {
   usePageTitle(NAMES.english.coach.vi, { back: '/learn' })
+  const navigate = useNavigate()
   const cache = useApp((s) => s.cache)
   const [period, setPeriod] = useState<CoachPeriod>('week')
   const [offset, setOffset] = useState(0)
@@ -54,11 +56,20 @@ export default function Overview() {
     const sig = coachSignals(cache, now)
     const stats = habitStats(sig, period, offset, today)
     const end = stats.to < today ? stats.to : today
-    return { stats, today, end, heat: heatmapDays(cache, addDays(end, -7 * 17), end), goal: sig.profile.dailyMinutes }
+    return {
+      stats,
+      today,
+      end,
+      heat: heatmapDays(cache, addDays(end, -7 * 17), end),
+      goal: sig.profile.dailyMinutes,
+      next: nextStep(cache, now),
+    }
   }, [cache, period, offset])
   const s = data.stats
   const d = s.deltas
   const empty = s.activeDays === 0 && s.appMinutes < 1
+  // Kỳ hiện tại chưa có gì: một câu giải thích và một hành động thay cho 8 ô số 0 (PLAN 3.7)
+  const firstRun = empty && offset === 0
 
   return (
     <div>
@@ -92,59 +103,79 @@ export default function Overview() {
         </button>
       </div>
 
-      <div className="mt-1 grid grid-cols-2 gap-2">
-        <Stat
-          label="Thời gian học"
-          value={`${Math.round(s.studyMinutes)} phút`}
-          hint={<DeltaText delta={d?.studyMinutes} />}
-        />
-        <Stat
-          label="Ngày có học"
-          value={`${s.activeDays}/${s.elapsedDays}`}
-          hint={<DeltaText delta={d?.activeDays} />}
-        />
-        <Stat
-          label="Buổi học"
-          value={s.studySessions.count}
-          hint={`trung vị ${Math.round(s.studySessions.medianMinutes)} phút`}
-        />
-        <Stat label="Mở ứng dụng" value={`${Math.round(s.appMinutes)} phút`} hint={`${s.appSessions.count} phiên`} />
-        <Stat label="Độ đều đặn" value={`${s.consistency}/100`} hint={<DeltaText delta={d?.consistency} />} />
-        <Stat
-          label="Độ chính xác"
-          value={s.avgScore === null ? '—' : `${Math.round(s.avgScore * 100)}%`}
-          hint={s.avgScore === null ? 'chưa có bài chấm điểm' : <DeltaText delta={d?.avgScore} unit=" đ" />}
-        />
-        <Stat
-          label="Từ mới / lượt ôn"
-          value={`${s.wordsSaved} / ${s.reviews}`}
-          hint={`${s.reviewBacklog} thẻ cần ôn`}
-        />
-        <Stat
-          label="Hoàn thành kế hoạch"
-          value={s.plan.rate === null ? '—' : `${Math.round(s.plan.rate * 100)}%`}
-          hint={`${s.plan.done}/${s.plan.total} bài · chuỗi ${s.streak.current} ngày`}
-        />
-      </div>
-      <button
-        type="button"
-        onClick={() => setHelp(true)}
-        className="mt-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-caption text-muted"
-      >
-        <CircleHelp className="size-4" /> Các con số này nghĩa là gì?
-      </button>
-
-      <Insight period={period} offset={offset} stats={s} />
-
-      {empty ? (
-        <div className="mt-4">
-          <Empty icon={<Sparkles className="size-10" />}>
-            Chưa có dữ liệu thói quen trong kỳ này. Hãy học một chút rồi quay lại – Huấn luyện AI tự ghi lại bạn học lúc
-            nào và học gì.
-          </Empty>
+      {firstRun ? (
+        <div className="mt-2">
+          <Empty
+            icon={<Sparkles className="size-10" />}
+            title="Chưa có số liệu kỳ này"
+            description="Huấn luyện AI tự ghi lại bạn học lúc nào và học gì. Học 5 phút rồi quay lại để xem thói quen của bạn."
+            primary={
+              <Button variant="primary" onClick={() => navigate(data.next.route)}>
+                Học 5 phút đầu tiên
+              </Button>
+            }
+          />
         </div>
       ) : (
-        <Charts s={s} />
+        <>
+          <div className="mt-1 grid grid-cols-2 gap-2">
+            <Stat
+              label="Thời gian học"
+              value={`${Math.round(s.studyMinutes)} phút`}
+              hint={<DeltaText delta={d?.studyMinutes} />}
+            />
+            <Stat
+              label="Ngày có học"
+              value={`${s.activeDays}/${s.elapsedDays}`}
+              hint={<DeltaText delta={d?.activeDays} />}
+            />
+            <Stat
+              label="Buổi học"
+              value={s.studySessions.count}
+              hint={`trung vị ${Math.round(s.studySessions.medianMinutes)} phút`}
+            />
+            <Stat
+              label="Mở ứng dụng"
+              value={`${Math.round(s.appMinutes)} phút`}
+              hint={`${s.appSessions.count} phiên`}
+            />
+            <Stat label="Độ đều đặn" value={`${s.consistency}/100`} hint={<DeltaText delta={d?.consistency} />} />
+            <Stat
+              label="Độ chính xác"
+              value={s.avgScore === null ? '—' : `${Math.round(s.avgScore * 100)}%`}
+              hint={s.avgScore === null ? 'chưa có bài chấm điểm' : <DeltaText delta={d?.avgScore} unit=" đ" />}
+            />
+            <Stat
+              label="Từ mới / lượt ôn"
+              value={`${s.wordsSaved} / ${s.reviews}`}
+              hint={`${s.reviewBacklog} thẻ cần ôn`}
+            />
+            <Stat
+              label="Hoàn thành kế hoạch"
+              value={s.plan.rate === null ? '—' : `${Math.round(s.plan.rate * 100)}%`}
+              hint={`${s.plan.done}/${s.plan.total} bài · chuỗi ${s.streak.current} ngày`}
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setHelp(true)}
+            className="mt-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-caption text-muted"
+          >
+            <CircleHelp className="size-4" /> Các con số này nghĩa là gì?
+          </button>
+
+          <Insight period={period} offset={offset} stats={s} />
+
+          {empty ? (
+            <div className="mt-4">
+              <Empty icon={<Sparkles className="size-10" />}>
+                Kỳ này chưa có dữ liệu thói quen. Chọn kỳ khác bằng mũi tên ở trên.
+              </Empty>
+            </div>
+          ) : (
+            <Charts s={s} />
+          )}
+        </>
       )}
 
       <SectionTitle>Lịch đều đặn (17 tuần)</SectionTitle>

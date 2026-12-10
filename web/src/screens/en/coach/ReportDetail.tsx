@@ -5,7 +5,7 @@ import { Link, useParams } from 'react-router-dom'
 import { localDateKey } from '@core/dates'
 import type { PlanModule } from '@modules/coach/types'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, Notice, SectionTitle, Stat } from '../../../components/ui'
+import { Button, Card, Chip, NotFoundState, Notice, SectionTitle, Stat } from '../../../components/ui'
 import { applyPlanRows, coachReportList, type PlanCandidate } from '../../../lib/en-path/coach'
 import { useApp } from '../../../store'
 import { DeltaText, PERIOD_VI, RecommendationList, SourceChip } from './parts'
@@ -59,15 +59,12 @@ export default function ReportDetail() {
 
   if (!report)
     return (
-      <Empty
-        action={
-          <Link to="/coach/reports" className="tap-target text-sm font-semibold text-accent">
-            Tất cả báo cáo
-          </Link>
-        }
-      >
-        Không tìm thấy báo cáo này (có thể đã bị thay bằng báo cáo mới của cùng kỳ).
-      </Empty>
+      <NotFoundState
+        title="Không tìm thấy báo cáo"
+        message="Có thể báo cáo đã được thay bằng báo cáo mới của cùng kỳ."
+        backTo="/coach/reports"
+        backLabel="Tất cả báo cáo"
+      />
     )
   const a = report.advice
   const s = report.stats

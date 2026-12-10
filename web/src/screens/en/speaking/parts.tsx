@@ -2,7 +2,17 @@
 import { Activity, Clock, Gauge, Mic, MicOff, PauseCircle, Sparkles, Square, Volume2, Wand2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { SpeakingMeasured } from '@shared/types'
-import { ActionBar, Button, Chip, Notice, ProgressBar, Sheet, Stat, cx } from '../../../components/ui'
+import {
+  ActionBar,
+  Button,
+  Chip,
+  cx,
+  NeedsNetworkNotice,
+  Notice,
+  ProgressBar,
+  Sheet,
+  Stat,
+} from '../../../components/ui'
 import { askAi, aiErrorText } from '../../../lib/ai'
 import { formatClock } from '../../../lib/en-produce/audio'
 import {
@@ -176,6 +186,10 @@ export function AiNote() {
   const [open, setOpen] = useState(false)
   return (
     <>
+      <NeedsNetworkNotice>
+        Đang ngoại tuyến · Chuyển giọng nói thành chữ và nhận xét cần mạng. Bài vẫn được lưu với thời lượng và quãng
+        nghỉ đo trên máy.
+      </NeedsNetworkNotice>
       <button
         type="button"
         onClick={() => setOpen(true)}

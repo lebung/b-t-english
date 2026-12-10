@@ -49,30 +49,53 @@ export default function IeltsHome() {
   const state = usePack()
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-3 gap-2">
-        <Stat label="Mục tiêu" value={fmtBand(target)} hint={<Target className="inline size-3" />} />
-        <Stat
-          label="Band ước tính"
-          value={
-            <span className={cx(o.estimate !== null && target !== null && o.estimate >= target && 'text-success')}>
-              {fmtBand(o.estimate)}
-            </span>
-          }
-          hint={<Award className="inline size-3" />}
-        />
-        <button
-          onClick={() => setGuide(true)}
-          className="flex flex-col items-center justify-center rounded-card bg-surface-2 px-2 text-caption text-muted active:bg-surface-3"
-        >
-          <HelpCircle className="mb-1 size-5" />
-          Cách tính band
-        </button>
-        {SKILLS.map((s) => (
-          <Stat key={s} label={SKILL_META[s].vi} value={fmtBand(o.latest[s])} />
-        ))}
-      </div>
-      {o.estimate === null && (
-        <p className="px-1 text-caption text-muted">Làm đủ 4 kỹ năng để có band tổng ước tính.</p>
+      {o.attempts.length === 0 ? (
+        // Lần đầu: một câu giải thích thay cho 7 ô "–" (PLAN 3.7)
+        <Card className="space-y-2" data-testid="ielts-first-run">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="text-body-lg font-semibold">Chưa có band nào</h2>
+            <span className="text-caption text-muted">Mục tiêu {fmtBand(target)}</span>
+          </div>
+          <p className="text-sm text-muted">
+            Bắt đầu bằng một phần Nghe hoặc Đọc ở dưới: chấm ngay trên máy và cho band đầu tiên. Làm đủ 4 kỹ năng để có
+            band tổng ước tính.
+          </p>
+          <button
+            type="button"
+            onClick={() => setGuide(true)}
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent"
+          >
+            <HelpCircle className="size-4" /> Cách tính band
+          </button>
+        </Card>
+      ) : (
+        <>
+          <div className="grid grid-cols-3 gap-2">
+            <Stat label="Mục tiêu" value={fmtBand(target)} hint={<Target className="inline size-3" />} />
+            <Stat
+              label="Band ước tính"
+              value={
+                <span className={cx(o.estimate !== null && target !== null && o.estimate >= target && 'text-success')}>
+                  {fmtBand(o.estimate)}
+                </span>
+              }
+              hint={<Award className="inline size-3" />}
+            />
+            <button
+              onClick={() => setGuide(true)}
+              className="flex flex-col items-center justify-center rounded-card bg-surface-2 px-2 text-caption text-muted active:bg-surface-3"
+            >
+              <HelpCircle className="mb-1 size-5" />
+              Cách tính band
+            </button>
+            {SKILLS.map((s) => (
+              <Stat key={s} label={SKILL_META[s].vi} value={fmtBand(o.latest[s])} />
+            ))}
+          </div>
+          {o.estimate === null && (
+            <p className="px-1 text-caption text-muted">Làm đủ 4 kỹ năng để có band tổng ước tính.</p>
+          )}
+        </>
       )}
       <Segmented
         value={format}

@@ -16,7 +16,17 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import type { WritingFeedback } from '@shared/types'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, cx, Empty, Notice, ProgressBar, SectionTitle, Segmented } from '../../../components/ui'
+import {
+  Button,
+  Card,
+  Chip,
+  cx,
+  NotFoundState,
+  Notice,
+  ProgressBar,
+  SectionTitle,
+  Segmented,
+} from '../../../components/ui'
 import { aiErrorText } from '../../../lib/ai'
 import { hasWord, saveWordsRows } from '../../../lib/en-media/common'
 import { buildView, submissionTitle, type Submission, type SubmissionView } from '../../../lib/en-produce/writing'
@@ -53,9 +63,12 @@ export default function ResultScreen() {
   }, [cache, key])
   if (!s)
     return (
-      <Empty icon={<PenLine className="size-8" />}>
-        Không tìm thấy bài viết này. Có thể bài đã bị xóa hoặc chưa đồng bộ về máy.
-      </Empty>
+      <NotFoundState
+        title="Không tìm thấy bài viết"
+        message="Có thể bài đã bị xóa hoặc chưa đồng bộ về máy này."
+        backTo="/writing/history"
+        backLabel="Về lịch sử bài viết"
+      />
     )
   return <Result key={key} s={s} nav={nav} />
 }

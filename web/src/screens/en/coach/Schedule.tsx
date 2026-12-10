@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SCHEDULE_META, WEEKDAYS_SUN_FIRST } from '@modules/coach/renderer/meta'
 import { usePageTitle } from '../../../components/Page'
-import { Card, Chip, Notice, Spinner } from '../../../components/ui'
+import { Card, Chip, LoadingState, Notice } from '../../../components/ui'
 import {
   defaultSchedules,
   nextRuns,
@@ -85,9 +85,7 @@ export default function Schedule() {
         </span>
       </Notice>
       {!st ? (
-        <div className="flex justify-center py-10">
-          <Spinner />
-        </div>
+        <LoadingState />
       ) : (
         <>
           <Card className="mt-3">

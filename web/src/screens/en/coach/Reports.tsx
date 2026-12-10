@@ -8,6 +8,7 @@ import { coachReportList, type CoachPeriod } from '../../../lib/en-path/coach'
 import { useApp } from '../../../store'
 import { CoachTabs, createReport, PERIOD_VI, PERIODS, reportPath, SourceChip } from './parts'
 import { NAMES } from '@shared/names'
+import { useOnline } from '@shared/useOnline'
 
 type Filter = 'all' | CoachPeriod
 
@@ -22,6 +23,7 @@ const when = (iso: string) => {
 export function ReportsList({ tabs = true }: { tabs?: boolean }) {
   const navigate = useNavigate()
   const cache = useApp((s) => s.cache)
+  const online = useOnline()
   const [filter, setFilter] = useState<Filter>('all')
   const [busy, setBusy] = useState<CoachPeriod | null>(null)
   const [warning, setWarning] = useState<string | null>(null)
@@ -64,7 +66,9 @@ export function ReportsList({ tabs = true }: { tabs?: boolean }) {
         ))}
       </div>
       <p className="mt-1 px-1 text-caption text-faint">
-        Tạo báo cáo mới cho ngày, tuần hoặc tháng này (dùng 1 lượt AI).
+        {online
+          ? 'Tạo báo cáo mới cho ngày, tuần hoặc tháng này (dùng 1 lượt AI).'
+          : 'Đang ngoại tuyến: báo cáo mới được tạo theo quy tắc trên máy này, không dùng AI.'}
       </p>
       {warning && (
         <div className="mt-3">
@@ -74,8 +78,7 @@ export function ReportsList({ tabs = true }: { tabs?: boolean }) {
       <div className="mt-3 space-y-2">
         {list.length === 0 ? (
           <Empty icon={<FileText className="size-10" />}>
-            Chưa có báo cáo. Báo cáo được tạo tự động theo lịch trên máy tính hoặc bot, hoặc bạn bấm nút ở trên để tạo
-            ngay.
+            Chưa có báo cáo. Bấm “+ Tuần” ở trên để AI tổng kết tuần này: bạn học gì, lúc nào và nên làm gì tiếp.
           </Empty>
         ) : (
           list.map((r) => (

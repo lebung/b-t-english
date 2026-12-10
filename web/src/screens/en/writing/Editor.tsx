@@ -6,7 +6,18 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { WRITING_TASK_TYPES, type WritingPrompt } from '@shared/content'
 import { textMetrics } from '@core/text'
 import { usePageTitle } from '../../../components/Page'
-import { ActionBar, Button, Card, Chip, Empty, Notice, ProgressBar, Sheet, Toggle, cx } from '../../../components/ui'
+import {
+  ActionBar,
+  Button,
+  Card,
+  Chip,
+  cx,
+  NotFoundState,
+  Notice,
+  ProgressBar,
+  Sheet,
+  Toggle,
+} from '../../../components/ui'
 import { aiErrorText } from '../../../lib/ai'
 import {
   draftKey,
@@ -53,9 +64,10 @@ export default function EditorScreen() {
   const promptId = params.get('prompt')
   const prompt = promptById(promptId)
   const userId = useApp((s) => s.userId)
-  usePageTitle(prompt ? prompt.title : 'Viết tự do', { focus: true, back: '/writing' })
-  if (promptId && !prompt)
-    return <Empty icon={<Send className="size-8" />}>Không tìm thấy đề bài này. Quay lại để chọn đề khác.</Empty>
+  const missing = !!promptId && !prompt
+  // Chỉ vào chế độ tập trung khi thật sự đang viết; đề không có thì giữ thanh tab (PLAN 3.7)
+  usePageTitle(prompt ? prompt.title : 'Viết tự do', { focus: !missing, back: '/writing' })
+  if (missing) return <NotFoundState title="Không tìm thấy đề bài" backTo="/writing" backLabel="Về Xưởng viết" />
   return <Editor key={`${userId}:${promptId ?? 'free'}`} prompt={prompt} userId={userId} />
 }
 

@@ -1,7 +1,7 @@
 // Phần dùng chung của màn IELTS: nạp gói đề lười, nhãn kỹ năng, đồng hồ thi, thanh dưới cố định
 import { BookOpen, Clock, Headphones, Mic, PenLine, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { ActionBar, Button, Card, cx, Spinner } from '../../../components/ui'
+import { ActionBar, cx, ErrorState, LoadingState } from '../../../components/ui'
 import { examClock, loadPack, type IeltsPack, type IeltsSkill } from '../../../lib/en-produce/ielts'
 
 export const SKILL_META: Record<IeltsSkill, { icon: LucideIcon; en: string; vi: string; minutes: number }> = {
@@ -40,17 +40,14 @@ export function PackGate({
   if (state.pack) return <>{children(state.pack)}</>
   if (state.error)
     return (
-      <Card className="space-y-3 text-center">
-        <p className="text-sm text-muted">Không nạp được bộ đề IELTS. Kiểm tra bộ nhớ máy rồi thử lại.</p>
-        <Button onClick={state.retry}>Thử lại</Button>
-      </Card>
+      <ErrorState
+        title="Không mở được bộ đề IELTS"
+        message="Kiểm tra bộ nhớ máy rồi bấm Thử lại."
+        onRetry={state.retry}
+        offline={false}
+      />
     )
-  return (
-    <div className="flex flex-col items-center gap-2 py-16 text-sm text-muted">
-      <Spinner />
-      Đang mở bộ đề IELTS…
-    </div>
-  )
+  return <LoadingState cards={2} label="Đang mở bộ đề IELTS" />
 }
 
 // Đồng hồ thi: chỉ chạy khi màn hình đang mở; báo hết giờ một lần

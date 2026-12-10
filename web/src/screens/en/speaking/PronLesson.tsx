@@ -19,7 +19,17 @@ import { useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { shuffled } from '@core/shuffle'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, Notice, ProgressBar, SectionTitle, Spinner, cx } from '../../../components/ui'
+import {
+  Button,
+  Card,
+  Chip,
+  cx,
+  NotFoundState,
+  Notice,
+  ProgressBar,
+  SectionTitle,
+  Spinner,
+} from '../../../components/ui'
 import { askAi, aiErrorText } from '../../../lib/ai'
 import { processRecording } from '../../../lib/en-produce/audio'
 import {
@@ -67,10 +77,10 @@ export default function PronLesson() {
     return pack ? pronLesson(pack, cache, lessonId) : null
   }, [cache, lessonId])
   usePageTitle(view?.lesson.title ?? 'Bài phát âm', {
-    focus: view?.lesson.type !== 'theory',
+    focus: !!view && view.lesson.type !== 'theory',
     back: '/speaking/pronunciation',
   })
-  if (!view) return <Empty>Không tìm thấy bài phát âm này.</Empty>
+  if (!view) return <NotFoundState backTo="/speaking/pronunciation" backLabel="Về lộ trình phát âm" />
   return <Lesson key={view.lesson.id} view={view} />
 }
 
@@ -229,7 +239,15 @@ function WordDrill({ view: lessonView }: { view: PronLessonDetail }) {
   const word = view.words[idx]
   const res = results[idx]
 
-  if (view.words.length === 0) return <Empty>Bài này chưa có từ.</Empty>
+  if (view.words.length === 0)
+    return (
+      <NotFoundState
+        title="Bài này chưa có từ"
+        message="Chọn bài khác trong lộ trình phát âm."
+        backTo="/speaking/pronunciation"
+        backLabel="Về lộ trình phát âm"
+      />
+    )
 
   // Nhận bản ghi: chuyển thành chữ rồi xin AI ước lượng âm vị
   const onRecorded = async (rec: Recording) => {

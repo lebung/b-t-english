@@ -28,7 +28,7 @@ import { NextStepCard, StatStrip } from '../../components/NextStep'
 import { istqbNextStep, paceHint, type IstqbNextKind } from '@shared/nextStep'
 import { daysUntil } from '../../lib/prefs'
 import { usePrefs } from '../../usePrefs'
-import { Empty, ListCard, RowLink, SectionTitle, Sheet, cx } from '../../components/ui'
+import { buttonClass, cx, Empty, ListCard, RowLink, SectionTitle, Sheet } from '../../components/ui'
 import { istqbAnsweredByDay } from '../../lib/daily'
 import { modeLabel } from '../../lib/istqb'
 import { dateVi, Delta, softTone, toneOf } from '../../lib/istqb-analysis/kit'
@@ -174,7 +174,14 @@ export default function IstqbHome() {
         Hoạt động gần đây
       </SectionTitle>
       {ov.recent.length === 0 ? (
-        <Empty icon={<CalendarClock className="size-8" />}>
+        <Empty
+          icon={<CalendarClock className="size-8" />}
+          primary={
+            <Link to="/istqb/practice" className={buttonClass('primary')}>
+              Làm bài đầu tiên
+            </Link>
+          }
+        >
           Chưa có bài nào. Bắt đầu bằng một đề thi thử để có điểm xuất phát.
         </Empty>
       ) : (

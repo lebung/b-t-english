@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { usePageTitle } from '../../components/Page'
 import { NAMES } from '@shared/names'
-import { ActionBar, Button, Card, Empty, Notice, Sheet, cx } from '../../components/ui'
+import { ActionBar, Button, Card, cx, NeedsNetworkNotice, NotFoundState, Notice, Sheet } from '../../components/ui'
 import { aiErrorText } from '../../lib/ai'
 import { latestQuestions } from '../../lib/istqb-practice/bank'
 import { applyWrites } from '../../lib/istqb-practice/local'
@@ -163,6 +163,9 @@ export default function IstqbTutor() {
           </p>
         )}
         {reviewed.error && <Notice tone="warning">{reviewed.error}</Notice>}
+        <NeedsNetworkNotice>
+          Đang ngoại tuyến · Gia sư AI cần mạng. Câu trả lời sẽ được ghép từ syllabus và bài học có sẵn trên máy.
+        </NeedsNetworkNotice>
 
         {!threadId && !pending && (
           <div className="space-y-2">
@@ -185,7 +188,12 @@ export default function IstqbTutor() {
         )}
 
         {threadId && view.length === 0 && !pending && (
-          <Empty>Không tìm thấy cuộc trò chuyện này (có thể chưa đồng bộ xong).</Empty>
+          <NotFoundState
+            title="Không tìm thấy cuộc trò chuyện"
+            message="Có thể cuộc trò chuyện chưa đồng bộ về máy này."
+            backTo="/istqb/tutor"
+            backLabel="Về Gia sư"
+          />
         )}
         <ChatMessages messages={view} />
         {pending && (
@@ -240,7 +248,9 @@ export default function IstqbTutor() {
 
       <Sheet open={historyOpen} onClose={() => setHistoryOpen(false)} title="Cuộc trò chuyện trước">
         {threads.length === 0 ? (
-          <p className="py-4 text-sm text-muted">Chưa có. Câu hỏi của bạn sẽ được lưu ở đây và có trên máy tính.</p>
+          <p className="py-4 text-sm text-muted">
+            Chưa có. Câu hỏi của bạn được lưu ở đây và đồng bộ sang mọi thiết bị.
+          </p>
         ) : (
           <div className="space-y-2">
             {threads.map((t) => (

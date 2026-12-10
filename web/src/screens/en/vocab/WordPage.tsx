@@ -3,7 +3,7 @@ import { Pencil, Star, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, Notice, Sheet } from '../../../components/ui'
+import { Button, Card, Chip, NotFoundState, Notice, Sheet } from '../../../components/ui'
 import { deleteWordRows, getItem, SOURCE_LABEL, STATE_LABEL, updateWordRows } from '../../../lib/en-core/vocab'
 import { useApp } from '../../../store'
 import { dueText, HelpButton, shortDate, SpeakButton } from './parts'
@@ -20,9 +20,12 @@ export default function WordPage() {
 
   if (!item)
     return (
-      <Empty action={<Button onClick={() => navigate('/vocab')}>Về kho từ</Button>}>
-        Không tìm thấy từ này (có thể đã bị xóa trên máy khác).
-      </Empty>
+      <NotFoundState
+        title="Không tìm thấy từ"
+        message="Có thể từ đã bị xóa trên máy khác."
+        backTo="/vocab"
+        backLabel="Về kho từ"
+      />
     )
 
   const toggleFavorite = () => {

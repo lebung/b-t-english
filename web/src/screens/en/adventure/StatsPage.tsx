@@ -36,7 +36,7 @@ import {
   ProgressBar,
   SectionTitle,
   Segmented,
-  Spinner,
+  LoadingState,
   Stat,
 } from '../../../components/ui'
 import {
@@ -61,6 +61,7 @@ import {
   SKILL_LABELS,
   toPercentSeries,
 } from '../../../lib/en-path/adventure-meta'
+import { nextStep } from '../../../lib/en-path/journey'
 import { useApp } from '../../../store'
 import { HBarChart, Heatmap, LineChart, RadarChart } from './charts'
 
@@ -124,17 +125,15 @@ export default function StatsPage({ period }: { period?: ReactNode }) {
       goal,
       goals: goalsOf(cache),
       feed: recentActivity(acts, 500),
+      next: nextStep(cache, now),
     }
   }, [cache])
 
-  if (!data)
-    return (
-      <div className="flex justify-center py-10">
-        <Spinner />
-      </div>
-    )
+  if (!data) return <LoadingState cards={3} />
   const s = data.stats
   const t = s.totals
+  // Lần đầu (chưa có hoạt động nào): một câu giải thích và một hành động thay cho 10 ô số 0 (PLAN 3.7)
+  const firstRun = t.xp === 0 && t.minutes === 0 && data.feed.length === 0
   const days = range === '7' ? s.last7 : s.last30
   const periodMinutes = days.reduce((a, d) => a + d.minutes, 0)
   const periodXp = days.reduce((a, d) => a + d.xp, 0)
@@ -165,52 +164,70 @@ export default function StatsPage({ period }: { period?: ReactNode }) {
       >
         Tổng quan
       </SectionTitle>
-      <div className="grid grid-cols-2 gap-2">
-        <Stat
-          label="Tổng XP"
-          value={
-            <span className="inline-flex items-center gap-1">
-              <Sparkles className="size-4 text-accent" />
-              {fmt(t.xp)}
-            </span>
-          }
-          hint={`+${fmt(s.today.xp)} hôm nay`}
-        />
-        <Stat
-          label="Thời gian học"
-          value={
-            <span className="inline-flex items-center gap-1">
-              <Clock className="size-4 text-accent" />
-              {hours >= 1 ? `${fmt(hours, 1)} giờ` : `${fmt(t.minutes)} phút`}
-            </span>
-          }
-          hint={`${fmt(s.today.minutes, 1)} phút hôm nay`}
-        />
-        <Stat
-          label="Ngày đã học"
-          value={
-            <span className="inline-flex items-center gap-1">
-              <CalendarCheck className="size-4 text-accent" />
-              {fmt(t.activeDays)}
-            </span>
-          }
-        />
-        <Stat label="Từ đã lưu" value={fmt(t.words)} />
-        <Stat
-          label="Lượt ôn"
-          value={
-            <span className="inline-flex items-center gap-1">
-              <Layers className="size-4 text-accent" />
-              {fmt(t.reviews)}
-            </span>
-          }
-        />
-        <Stat label="Bài nghe" value={fmt(t.listening)} />
-        <Stat label="Bài đọc" value={fmt(t.reading)} />
-        <Stat label="Bài viết" value={fmt(t.writing)} />
-        <Stat label="Luyện nói" value={`${fmt(t.speakingMinutes)} phút`} />
-        <Stat label="Truyện tương tác" value={fmt(t.cinemaScenes)} hint={`${fmt(t.storiesCompleted)} truyện đã xong`} />
-      </div>
+      {firstRun ? (
+        <Card className="flex flex-col items-start gap-3" data-testid="stats-first-run">
+          <div>
+            <h2 className="text-body-lg font-semibold">Chưa có số liệu</h2>
+            <p className="mt-1 text-sm text-muted">
+              Học 5 phút để thấy cột đầu tiên. Thời gian, XP và kỹ năng được ghi tự động, gộp từ mọi thiết bị.
+            </p>
+          </div>
+          <Button variant="primary" onClick={() => navigate(data.next.route)}>
+            Học 5 phút đầu tiên
+          </Button>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-2 gap-2">
+          <Stat
+            label="Tổng XP"
+            value={
+              <span className="inline-flex items-center gap-1">
+                <Sparkles className="size-4 text-accent" />
+                {fmt(t.xp)}
+              </span>
+            }
+            hint={`+${fmt(s.today.xp)} hôm nay`}
+          />
+          <Stat
+            label="Thời gian học"
+            value={
+              <span className="inline-flex items-center gap-1">
+                <Clock className="size-4 text-accent" />
+                {hours >= 1 ? `${fmt(hours, 1)} giờ` : `${fmt(t.minutes)} phút`}
+              </span>
+            }
+            hint={`${fmt(s.today.minutes, 1)} phút hôm nay`}
+          />
+          <Stat
+            label="Ngày đã học"
+            value={
+              <span className="inline-flex items-center gap-1">
+                <CalendarCheck className="size-4 text-accent" />
+                {fmt(t.activeDays)}
+              </span>
+            }
+          />
+          <Stat label="Từ đã lưu" value={fmt(t.words)} />
+          <Stat
+            label="Lượt ôn"
+            value={
+              <span className="inline-flex items-center gap-1">
+                <Layers className="size-4 text-accent" />
+                {fmt(t.reviews)}
+              </span>
+            }
+          />
+          <Stat label="Bài nghe" value={fmt(t.listening)} />
+          <Stat label="Bài đọc" value={fmt(t.reading)} />
+          <Stat label="Bài viết" value={fmt(t.writing)} />
+          <Stat label="Luyện nói" value={`${fmt(t.speakingMinutes)} phút`} />
+          <Stat
+            label="Truyện tương tác"
+            value={fmt(t.cinemaScenes)}
+            hint={`${fmt(t.storiesCompleted)} truyện đã xong`}
+          />
+        </div>
+      )}
 
       <SectionTitle>Hoạt động</SectionTitle>
       <Segmented
@@ -288,50 +305,55 @@ export default function StatsPage({ period }: { period?: ReactNode }) {
           </ul>
         </Card>
       )}
-      <ChartCard title="Thời gian theo kỹ năng" subtitle={`Tổng ${fmt(skillTotal)} phút`}>
-        <HBarChart
-          data={SKILLS.map((k) => ({
-            key: k,
-            label: SKILL_LABELS[k],
-            value: s.skillMinutes[k] ?? 0,
-            sub: skillTotal > 0 ? `${fmt(((s.skillMinutes[k] ?? 0) / skillTotal) * 100)}%` : undefined,
-          })).sort((a, b) => b.value - a.value)}
-          format={(v) => `${fmt(v)} phút`}
-          empty="Học bất kỳ kỹ năng nào để xem thời gian của bạn phân bổ ra sao."
-        />
-      </ChartCard>
+      {/* Lần đầu các biểu đồ xu hướng đều trống: ẩn, thẻ đầu trang đã nói cần làm gì */}
+      {!firstRun && (
+        <>
+          <ChartCard title="Thời gian theo kỹ năng" subtitle={`Tổng ${fmt(skillTotal)} phút`}>
+            <HBarChart
+              data={SKILLS.map((k) => ({
+                key: k,
+                label: SKILL_LABELS[k],
+                value: s.skillMinutes[k] ?? 0,
+                sub: skillTotal > 0 ? `${fmt(((s.skillMinutes[k] ?? 0) / skillTotal) * 100)}%` : undefined,
+              })).sort((a, b) => b.value - a.value)}
+              format={(v) => `${fmt(v)} phút`}
+              empty="Học bất kỳ kỹ năng nào để xem thời gian của bạn phân bổ ra sao."
+            />
+          </ChartCard>
 
-      <SectionTitle>Xu hướng kết quả</SectionTitle>
-      <ChartCard title="Tốc độ đọc" subtitle="từ / phút">
-        <LineChart
-          title="Tốc độ đọc theo thời gian"
-          data={s.readingWpm.map((p, i) => ({ key: `${p.date}-${i}`, label: dm(p.date), value: p.wpm }))}
-          format={(v) => `${fmt(v)}`}
-          empty="Đọc xong một bài để bắt đầu biểu đồ này."
-        />
-      </ChartCard>
-      <ChartCard title="Độ chính xác khi nghe" subtitle="%">
-        <LineChart
-          title="Độ chính xác khi nghe theo thời gian"
-          domain={[0, 100]}
-          data={s.listeningAccuracy.map((p, i) => ({
-            key: `${p.date}-${i}`,
-            label: dm(p.date),
-            value: accuracy[i] ?? 0,
-          }))}
-          format={(v) => `${fmt(v)}%`}
-          empty="Hoàn thành một bài nghe để bắt đầu biểu đồ này."
-        />
-      </ChartCard>
-      <ChartCard title="Điểm bài viết" subtitle="AI ước lượng, 0–10">
-        <LineChart
-          title="Điểm bài viết theo thời gian"
-          domain={[0, 10]}
-          data={s.writingScores.map((p, i) => ({ key: `${p.date}-${i}`, label: dm(p.date), value: p.score }))}
-          format={(v) => fmt(v, 1)}
-          empty="Nộp bài viết có nhận xét để bắt đầu biểu đồ này."
-        />
-      </ChartCard>
+          <SectionTitle>Xu hướng kết quả</SectionTitle>
+          <ChartCard title="Tốc độ đọc" subtitle="từ / phút">
+            <LineChart
+              title="Tốc độ đọc theo thời gian"
+              data={s.readingWpm.map((p, i) => ({ key: `${p.date}-${i}`, label: dm(p.date), value: p.wpm }))}
+              format={(v) => `${fmt(v)}`}
+              empty="Đọc xong một bài để bắt đầu biểu đồ này."
+            />
+          </ChartCard>
+          <ChartCard title="Độ chính xác khi nghe" subtitle="%">
+            <LineChart
+              title="Độ chính xác khi nghe theo thời gian"
+              domain={[0, 100]}
+              data={s.listeningAccuracy.map((p, i) => ({
+                key: `${p.date}-${i}`,
+                label: dm(p.date),
+                value: accuracy[i] ?? 0,
+              }))}
+              format={(v) => `${fmt(v)}%`}
+              empty="Hoàn thành một bài nghe để bắt đầu biểu đồ này."
+            />
+          </ChartCard>
+          <ChartCard title="Điểm bài viết" subtitle="AI ước lượng, 0–10">
+            <LineChart
+              title="Điểm bài viết theo thời gian"
+              domain={[0, 10]}
+              data={s.writingScores.map((p, i) => ({ key: `${p.date}-${i}`, label: dm(p.date), value: p.score }))}
+              format={(v) => fmt(v, 1)}
+              empty="Nộp bài viết có nhận xét để bắt đầu biểu đồ này."
+            />
+          </ChartCard>
+        </>
+      )}
 
       <SectionTitle>Thói quen</SectionTitle>
       <Card>
@@ -352,12 +374,12 @@ export default function StatsPage({ period }: { period?: ReactNode }) {
         <Empty
           icon={<Flag className="size-8" />}
           action={
-            <Button variant="secondary" onClick={() => navigate('/journey')}>
-              Mở Lộ trình
+            <Button variant="secondary" onClick={() => navigate('/journey/roadmap')}>
+              Đặt mục tiêu
             </Button>
           }
         >
-          Chưa có mục tiêu. Đặt mục tiêu trong Lộ trình để theo dõi tại đây.
+          Chưa có mục tiêu. Đặt mục tiêu trong Kế hoạch 12 tuần để theo dõi tại đây.
         </Empty>
       ) : (
         <ul className="space-y-2">
@@ -403,10 +425,8 @@ export default function StatsPage({ period }: { period?: ReactNode }) {
         </ul>
       )}
 
-      <SectionTitle>Hoạt động gần đây</SectionTitle>
-      {groups.length === 0 ? (
-        <Empty icon={<Sparkles className="size-8" />}>Chưa có hoạt động nào. Học một bài bất kỳ để bắt đầu.</Empty>
-      ) : (
+      {groups.length > 0 && <SectionTitle>Hoạt động gần đây</SectionTitle>}
+      {groups.length === 0 ? null : (
         <div className="space-y-3">
           {groups.map((g) => (
             <div key={g.day}>

@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, cx, Empty, ProgressBar, Spinner } from '../../../components/ui'
+import { Button, Card, Chip, cx, Empty, ErrorState, LoadingState, ProgressBar } from '../../../components/ui'
 import { loadSyllabus } from '../../../lib/en-path/journeyContent'
 import { COURSE_ATTRIBUTION, courseOverview, type CourseLessonStatus } from '../../../lib/en-path/journeyCore'
 import { useApp } from '../../../store'
@@ -40,19 +40,13 @@ export default function Course() {
 
   if (content.error)
     return (
-      <Card>
-        <p className="text-sm text-muted">{content.error}</p>
-        <Button className="mt-3" onClick={content.reload}>
-          Thử lại
-        </Button>
-      </Card>
+      <ErrorState
+        title="Không tải được nội dung"
+        message="Nội dung chưa tải xong. Bấm Thử lại; nếu vẫn lỗi, mở lại ứng dụng."
+        onRetry={content.reload}
+      />
     )
-  if (!course || !content.data)
-    return (
-      <div className="flex justify-center py-10">
-        <Spinner />
-      </div>
-    )
+  if (!course || !content.data) return <LoadingState />
 
   const levelParam = params.get('level')
   const selected: Cefr =
@@ -60,7 +54,16 @@ export default function Course() {
       ? (levelParam as Cefr)
       : course.recommendedLevel
   const level = course.levels.find((l) => l.cefr === selected) ?? course.levels[0]
-  if (!level) return <Empty>Giáo trình trống. Hãy cập nhật ứng dụng.</Empty>
+  if (!level)
+    return (
+      <ErrorState
+        title="Giáo trình trống"
+        message="Nội dung giáo trình chưa tải đủ. Mở lại ứng dụng để tải bản mới."
+        offline={false}
+        onRetry={() => window.location.reload()}
+        retryLabel="Mở lại"
+      />
+    )
   const info = CEFR_INFO[level.cefr]
   const next = level.units.flatMap((u) => u.lessons).find((l) => !l.completed)
   const needle = q.trim().toLowerCase()

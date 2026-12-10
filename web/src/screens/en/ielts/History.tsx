@@ -1,7 +1,9 @@
 // Toàn bộ lịch sử IELTS: lọc theo kỹ năng, các lượt thi thử đủ 4 phần và từng lần làm
+import { GraduationCap } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
-import { Card, Chip, Empty, SectionTitle, Segmented } from '../../../components/ui'
+import { buttonClass, Card, Chip, Empty, SectionTitle, Segmented } from '../../../components/ui'
 import { attemptsOf, bandTone, fmtBand, overviewOf, SKILLS, type IeltsSkill } from '../../../lib/en-produce/ielts'
 import { targetIelts } from '../../../lib/en-produce/learner'
 import { useApp } from '../../../store'
@@ -15,7 +17,19 @@ export default function IeltsHistory() {
   const target = targetIelts(cache)
   const [skill, setSkill] = useState<IeltsSkill | 'all'>('all')
   const list = skill === 'all' ? o.attempts : o.attempts.filter((a) => a.skill === skill)
-  if (!o.attempts.length) return <Empty>Chưa có bài IELTS nào. Làm một phần hoặc một đề thi thử để xem lịch sử.</Empty>
+  if (!o.attempts.length)
+    return (
+      <Empty
+        icon={<GraduationCap className="size-8" />}
+        primary={
+          <Link to="/ielts" className={buttonClass('primary')}>
+            Làm bài IELTS đầu tiên
+          </Link>
+        }
+      >
+        Chưa có bài IELTS nào. Làm một phần hoặc một đề thi thử để xem lịch sử.
+      </Empty>
+    )
   return (
     <div className="space-y-3">
       {o.results.length > 0 && (

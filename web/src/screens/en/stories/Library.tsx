@@ -7,6 +7,7 @@ import { CEFR_LEVELS, CinemaStorySchema, STORY_GENRES, type Cefr } from '@shared
 import { usePageTitle } from '../../../components/Page'
 import { Button, Card, Chip, Empty, Input, Notice, ProgressBar, Segmented, Sheet, cx } from '../../../components/ui'
 import { aiErrorText, askAi } from '../../../lib/ai'
+import { needsNetwork, useOnline } from '@shared/useOnline'
 import { skillLevel } from '../../../lib/en-media/common'
 import { FavoriteButton, IconBtn } from '../../../lib/en-media/parts'
 import {
@@ -40,6 +41,8 @@ const SELECT =
   'h-11 w-full rounded-control border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-accent'
 
 export default function StoryLibrary() {
+  // Tạo truyện cần AI: ngoại tuyến thì khóa nút và ghi lý do (PLAN 3.7)
+  const net = needsNetwork(useOnline())
   usePageTitle('Truyện tương tác', { back: '/learn' })
   const navigate = useNavigate()
   const cache = useApp((s) => s.cache)
@@ -78,10 +81,13 @@ export default function StoryLibrary() {
           className="mt-3 w-full"
           icon={<WandSparkles className="size-4" />}
           onClick={() => setCreating(true)}
+          disabled={net.disabled}
+          title={net.title}
           data-testid="cinema-create"
         >
           Tạo truyện mới bằng AI
         </Button>
+        {net.note && <p className="mt-1 text-center text-caption text-muted">{net.note}</p>}
       </Card>
 
       {continuing.length > 0 && filter === 'all' && (
@@ -163,8 +169,8 @@ export default function StoryLibrary() {
           icon={<Film className="size-8" />}
           action={
             filter === 'ai' ? (
-              <Button variant="primary" onClick={() => setCreating(true)}>
-                Tạo truyện
+              <Button variant="primary" onClick={() => setCreating(true)} disabled={net.disabled} title={net.title}>
+                {net.disabled ? net.title : 'Tạo truyện'}
               </Button>
             ) : undefined
           }

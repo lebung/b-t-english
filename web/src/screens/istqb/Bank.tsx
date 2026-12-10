@@ -64,6 +64,7 @@ import {
   uuid,
 } from './parts'
 import { NAMES } from '@shared/names'
+import { needsNetwork, useOnline } from '@shared/useOnline'
 import { StatStrip } from '../../components/NextStep'
 import { homeOverview } from '../../lib/istqb-analysis/views'
 import { firstTabWithData } from '@shared/istqbProgress'
@@ -797,6 +798,8 @@ export default function IstqbBank() {
   const [query, setQuery] = useState('')
   const [limit, setLimit] = useState(PAGE)
   const [sheet, setSheet] = useState<'import' | 'generate' | null>(null)
+  // Tạo câu bằng AI cần mạng: ngoại tuyến thì khóa nút và ghi lý do (PLAN 3.7)
+  const net = needsNetwork(useOnline())
   const [last, setLast] = useState<AddResult | null>(null)
   // Câu vừa thao tác vẫn hiện tại chỗ (để đọc kết quả) cho tới khi đổi tab
   const [touched, setTouched] = useState<Set<string>>(new Set())
@@ -858,10 +861,17 @@ export default function IstqbBank() {
         <Button icon={<ImagePlus className="size-4" />} onClick={() => setSheet('import')} className="min-h-12">
           Nhập câu hỏi
         </Button>
-        <Button icon={<Sparkles className="size-4" />} onClick={() => setSheet('generate')} className="min-h-12">
+        <Button
+          icon={<Sparkles className="size-4" />}
+          onClick={() => setSheet('generate')}
+          className="min-h-12"
+          disabled={net.disabled}
+          title={net.title}
+        >
           Tạo bằng AI
         </Button>
       </div>
+      {net.note && <p className="-mt-1 px-1 text-right text-caption text-muted">{net.note}</p>}
 
       {last && (
         <Card tone={last.added.some((q) => q.status !== 'approved') ? 'warning' : 'success'}>

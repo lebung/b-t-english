@@ -15,7 +15,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { bookPassageId, type BookWord } from '@modules/reading/contract'
 import type { Question } from '@shared/content'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, Notice, SectionTitle, Spinner } from '../../../components/ui'
+import { Button, Card, Chip, LoadingState, NotFoundState, Notice, SectionTitle, Spinner } from '../../../components/ui'
 import { aiErrorText } from '../../../lib/ai'
 import { chapterQuizAi } from '../../../lib/en-core/ai'
 import {
@@ -62,7 +62,6 @@ interface Loaded {
 export default function ChapterPage() {
   const { id = '', idx: idxParam = '0' } = useParams()
   const idx = Math.max(0, Math.trunc(Number(idxParam)) || 0)
-  const navigate = useNavigate()
   const [data, setData] = useState<Loaded | null | undefined>(undefined)
   usePageTitle(data ? data.chapter.title : 'Chương sách', {
     back: `/reading/book/${encodeURIComponent(id)}`,
@@ -89,18 +88,9 @@ export default function ChapterPage() {
     }
   }, [id, idx])
 
-  if (data === undefined)
-    return (
-      <Card className="flex items-center gap-3">
-        <Spinner /> <span className="text-sm text-muted">Đang mở chương…</span>
-      </Card>
-    )
+  if (data === undefined) return <LoadingState cards={1} label="Đang mở chương" />
   if (!data)
-    return (
-      <Empty action={<Button onClick={() => navigate('/reading?tab=books')}>Về sách của tôi</Button>}>
-        Không tìm thấy chương này trên máy.
-      </Empty>
-    )
+    return <NotFoundState title="Không tìm thấy chương" backTo="/reading?tab=books" backLabel="Về sách của tôi" />
   return <ChapterReader key={`${id}:${idx}`} data={data} setData={setData} />
 }
 

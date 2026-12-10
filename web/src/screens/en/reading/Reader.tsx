@@ -5,7 +5,17 @@ import { useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import type { GlossaryEntry, ReadingPassage } from '@shared/content'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, cx, Empty, Notice, ProgressBar, SectionTitle, Spinner } from '../../../components/ui'
+import {
+  Button,
+  Card,
+  Chip,
+  cx,
+  LoadingState,
+  NotFoundState,
+  Notice,
+  ProgressBar,
+  SectionTitle,
+} from '../../../components/ui'
 import { useStopSpeechOnLeave } from '../../../lib/media'
 import {
   allPassages,
@@ -43,7 +53,6 @@ type Phase = 'read' | 'quiz' | 'result'
 
 export default function ReadingReader() {
   const { id = '' } = useParams()
-  const navigate = useNavigate()
   const [ai] = useAiPassages()
   const loaded = useMemo(() => (ai ? allPassages(ai).find((l) => l.passage.id === id) : undefined), [ai, id])
   const passage = loaded?.passage
@@ -51,17 +60,14 @@ export default function ReadingReader() {
   usePageTitle(passage?.title ?? 'Bài đọc', { back: '/reading', focus: !!passage })
   useStopSpeechOnLeave()
 
-  if (!ai)
-    return (
-      <Card className="flex items-center gap-3">
-        <Spinner /> <span className="text-sm text-muted">Đang mở bài…</span>
-      </Card>
-    )
+  if (!ai) return <LoadingState cards={1} label="Đang mở bài" />
   if (!passage)
     return (
-      <Empty action={<Button onClick={() => navigate('/reading')}>Về thư viện</Button>}>
-        Không tìm thấy bài đọc này. Bài AI chỉ có trên máy đã tạo ra nó.
-      </Empty>
+      <NotFoundState
+        message="Bài đọc do AI tạo chỉ có trên máy đã tạo ra nó."
+        backTo="/reading"
+        backLabel="Về Phiêu lưu đọc"
+      />
     )
   return <PassageReader key={passage.id} passage={passage} phase={phase} setPhase={setPhase} />
 }

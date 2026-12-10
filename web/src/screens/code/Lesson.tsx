@@ -4,7 +4,7 @@ import { useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CERT_AREAS, type CertAreaId } from '@modules/code/shared/cert'
 import { Markdown } from '../../components/Markdown'
-import { Button, Card, Chip, Empty } from '../../components/ui'
+import { Button, Card, Chip, NotFoundState } from '../../components/ui'
 import { BANK, CERT_XP, markReadRows } from '../../lib/cert'
 import { useApp } from '../../store'
 import { useCert } from './parts'
@@ -18,7 +18,7 @@ export default function CodeLesson() {
   const i = CERT_AREAS.findIndex((a) => a.id === area)
   const meta = CERT_AREAS[i]
   const content = BANK.areas.find((a) => a.id === area)
-  if (!meta || !content) return <Empty>Không có bài học này.</Empty>
+  if (!meta || !content) return <NotFoundState backTo="/code/learn" backLabel="Về Bài OCP" />
   const read = state.read.has(meta.id)
   const prev = CERT_AREAS[i - 1]
   const next = CERT_AREAS[i + 1]

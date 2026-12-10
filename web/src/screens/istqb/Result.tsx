@@ -41,7 +41,18 @@ import { runningAttemptText } from '@shared/focusExit'
 import { ReviewGrid } from '../../components/ExamKit'
 import { usePageTitle } from '../../components/Page'
 import { Callout } from '../../components/panels'
-import { Button, Card, Chip, Empty, Notice, SectionTitle, Segmented, Stat, cx } from '../../components/ui'
+import {
+  Button,
+  Card,
+  Chip,
+  cx,
+  Empty,
+  NotFoundState,
+  Notice,
+  SectionTitle,
+  Segmented,
+  Stat,
+} from '../../components/ui'
 import { aiErrorText } from '../../lib/ai'
 import { newReportHref, reportHref } from '../../lib/istqb-analysis/reports'
 import { diagnoseHref } from '../../lib/istqb-analysis/views'
@@ -314,17 +325,24 @@ export default function IstqbResult() {
 
   if (!a || !data)
     return (
-      <Empty
-        action={
-          <Link to="/istqb/history" className="font-semibold text-accent">
-            Về lịch sử
-          </Link>
-        }
-      >
-        Không tìm thấy bài này (có thể chưa đồng bộ xong).
-      </Empty>
+      <NotFoundState
+        message="Có thể bài chưa đồng bộ về máy này. Khi có mạng, bài sẽ tự hiện trong lịch sử."
+        backTo="/istqb/history"
+        backLabel="Về lịch sử"
+      />
     )
-  if (a.status !== 'submitted') return <Empty>Bài này chưa nộp.</Empty>
+  if (a.status !== 'submitted')
+    return (
+      <Empty
+        title="Bài này chưa nộp"
+        description="Kết quả chỉ có sau khi nộp bài."
+        primary={
+          <Button variant="primary" onClick={() => navigate('/istqb/exam')}>
+            Làm tiếp bài đang dở
+          </Button>
+        }
+      />
+    )
 
   const b = data.behaviour
   const outcome = outcomeOf(a)

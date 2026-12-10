@@ -3,7 +3,7 @@ import { ArrowRight, CheckCircle2, Quote, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, cx, Empty, SectionTitle, Segmented } from '../../../components/ui'
+import { Button, Card, Chip, cx, NotFoundState, SectionTitle, Segmented } from '../../../components/ui'
 import {
   fmtBand,
   parseRunId,
@@ -21,7 +21,15 @@ export default function ResultPage() {
   const cache = useApp((s) => s.cache)
   const r = resultOf(cache, key)
   usePageTitle(r ? `Kết quả ${SKILL_META[r.skill].vi}` : 'Kết quả IELTS', { back: '/ielts' })
-  if (!r) return <Empty>Không tìm thấy kết quả này. Có thể nó chưa đồng bộ về máy – kéo để làm mới rồi thử lại.</Empty>
+  if (!r)
+    return (
+      <NotFoundState
+        title="Không tìm thấy kết quả"
+        message="Có thể kết quả chưa đồng bộ về máy này. Khi có mạng, kết quả sẽ tự hiện trong lịch sử."
+        backTo="/ielts/history"
+        backLabel="Về lịch sử IELTS"
+      />
+    )
   return <Result r={r} />
 }
 

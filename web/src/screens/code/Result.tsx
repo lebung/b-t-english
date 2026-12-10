@@ -3,7 +3,7 @@ import { CheckCircle2, CircleDashed, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CERT_AREAS, CERT_EXAM } from '@modules/code/shared/cert'
-import { Button, Card, Empty, ProgressBar, SectionTitle, Segmented, Stat, cx } from '../../components/ui'
+import { Button, Card, cx, Empty, NotFoundState, ProgressBar, SectionTitle, Segmented, Stat } from '../../components/ui'
 import { BY_ID, sameIdx } from '../../lib/cert'
 import { clock } from '../../lib/istqb'
 import { CertAiHelp } from './CertAiHelp'
@@ -16,15 +16,12 @@ export default function CodeResult() {
   const r = rows.find((x) => x.key === key && x.content_ref.startsWith('mock:'))
   if (!r)
     return (
-      <Empty
-        action={
-          <Link to="/code/history" className="font-semibold text-accent">
-            Về lịch sử
-          </Link>
-        }
-      >
-        Không tìm thấy bài thi này (có thể chưa đồng bộ xong).
-      </Empty>
+      <NotFoundState
+        title="Không tìm thấy bài thi"
+        message="Có thể bài chưa đồng bộ về máy này. Khi có mạng, bài sẽ tự hiện trong lịch sử."
+        backTo="/code/history"
+        backLabel="Về lịch sử"
+      />
     )
   const d = r.details as {
     ids?: string[]

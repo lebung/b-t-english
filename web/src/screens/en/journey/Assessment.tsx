@@ -19,7 +19,19 @@ import { useNavigate } from 'react-router-dom'
 import type { SkillResult } from '@shared/types'
 import { textMetrics } from '@core/text'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, ListCard, Notice, ProgressBar, SectionTitle, Spinner, cx } from '../../../components/ui'
+import {
+  Button,
+  Card,
+  Chip,
+  cx,
+  ErrorState,
+  ListCard,
+  LoadingState,
+  Notice,
+  ProgressBar,
+  SectionTitle,
+  Spinner,
+} from '../../../components/ui'
 import { aiErrorText, transcribe } from '../../../lib/ai'
 import { aiSpeakingPlacement, aiWritingPlacement, type LearnerBrief } from '../../../lib/en-path/journeyAi'
 import { assessmentHistory, overallCefrOf, profileOf, SKILL_VI } from '../../../lib/en-path/journey'
@@ -137,19 +149,13 @@ export default function Assessment() {
 
   if (bank.error)
     return (
-      <Card>
-        <p className="text-sm text-muted">{bank.error}</p>
-        <Button className="mt-3" onClick={bank.reload}>
-          Thử lại
-        </Button>
-      </Card>
+      <ErrorState
+        title="Không tải được nội dung"
+        message="Nội dung chưa tải xong. Bấm Thử lại; nếu vẫn lỗi, mở lại ứng dụng."
+        onRetry={bank.reload}
+      />
     )
-  if (!bank.data)
-    return (
-      <div className="flex justify-center py-10">
-        <Spinner />
-      </div>
-    )
+  if (!bank.data) return <LoadingState />
 
   return (
     <div>
@@ -167,11 +173,7 @@ export default function Assessment() {
         />
       )}
       {phase === 'test' && session?.current && <TestView session={session} onAnswer={answer} />}
-      {phase === 'test' && session && !session.current && (
-        <div className="flex justify-center py-10">
-          <Spinner />
-        </div>
-      )}
+      {phase === 'test' && session && !session.current && <LoadingState />}
       {phase === 'writing' && session && (
         <WritingTask
           session={session}

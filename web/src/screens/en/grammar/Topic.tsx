@@ -1,11 +1,11 @@
 // Một chủ điểm ngữ pháp (TopicPage của desktop): học (giải thích, cấu trúc, ví dụ, lỗi thường gặp) rồi luyện
 import { ArrowRight, Crown, Swords, TriangleAlert, WandSparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { shuffle } from '@modules/vocabulary/renderer/lib/practice'
 import { NAMES } from '@shared/names'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, ListCard, Notice, ProgressBar, SectionTitle } from '../../../components/ui'
+import { Button, Card, Chip, ListCard, NotFoundState, Notice, ProgressBar, SectionTitle } from '../../../components/ui'
 import { aiErrorText } from '../../../lib/ai'
 import { grammarExercisesAi } from '../../../lib/en-core/ai'
 import { skillLevel } from '../../../lib/en-core/common'
@@ -31,7 +31,6 @@ interface DrillState {
 
 export default function GrammarTopic() {
   const { id = '' } = useParams()
-  const navigate = useNavigate()
   const cache = useApp((s) => s.cache)
   const topic = topicById(id)
   const cards = useMemo(() => topicCards(cache), [cache])
@@ -55,11 +54,7 @@ export default function GrammarTopic() {
   })
 
   if (!topic || !card)
-    return (
-      <Empty action={<Button onClick={() => navigate('/grammar')}>Về vương quốc</Button>}>
-        Không tìm thấy chủ điểm này.
-      </Empty>
-    )
+    return <NotFoundState title="Không tìm thấy chủ điểm" backTo="/grammar" backLabel="Về Ngữ pháp" />
 
   const start = (exercises: GrammarExercise[], ai = false) =>
     setDrill({ key: Date.now(), exercises: ai ? exercises : shuffle(exercises), ai })

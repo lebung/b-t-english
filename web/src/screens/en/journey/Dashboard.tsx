@@ -24,10 +24,10 @@ import {
   Chip,
   Empty,
   ListCard,
+  LoadingState,
   Notice,
   ProgressBar,
   SectionTitle,
-  Spinner,
 } from '../../../components/ui'
 import { activityRows as actRows, dailyMinutesOf, questsOf, statsOf, xpRows } from '../../../lib/en-path/adventure'
 import { phoneRoute } from '../../../lib/en-path/adventure-meta'
@@ -127,12 +127,7 @@ export default function Dashboard() {
     if (rows.length) commit(rows)
   }, [data, commit])
 
-  if (!data)
-    return (
-      <div className="flex justify-center py-10">
-        <Spinner />
-      </div>
-    )
+  if (!data) return <LoadingState />
 
   const setStatus = (key: string, status: PlanStatus) => {
     const { rows } = planStatusRows(useApp.getState().cache, key, status, new Date())
@@ -263,9 +258,7 @@ export default function Dashboard() {
           </Button>
         </Card>
       ) : synced && (!library.data || !course.data) ? (
-        <div className="flex justify-center py-6">
-          <Spinner />
-        </div>
+        <LoadingState />
       ) : (
         <Empty
           icon={<Sparkles className="size-8" />}

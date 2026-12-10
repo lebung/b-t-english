@@ -4,7 +4,17 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, ListCard, Notice, ProgressBar, Spinner, cx } from '../../../components/ui'
+import {
+  Button,
+  Card,
+  cx,
+  ErrorState,
+  ListCard,
+  LoadingState,
+  NotFoundState,
+  Notice,
+  ProgressBar,
+} from '../../../components/ui'
 import { loadAssessmentItems, loadCefrWords, loadSyllabus } from '../../../lib/en-path/journeyContent'
 import {
   JourneyError,
@@ -31,18 +41,25 @@ export default function UnitTest() {
   const levelParam = params.get('level')
   const cefr = levelParam && (CEFR_LEVELS as readonly string[]).includes(levelParam) ? (levelParam as Cefr) : null
   const [test, setTest] = useState<UnitTestView | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  // Lỗi khi dựng đề: 'missing' là không có bài (không thử lại được), 'load' là lỗi tải (thử lại được)
+  const [error, setError] = useState<{ kind: 'missing' | 'load'; text: string } | null>(null)
+  const [submitError, setSubmitError] = useState<string | null>(null)
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<string, number>>({})
   const [result, setResult] = useState<UnitTestResult | null>(null)
   const [syllabus, setSyllabus] = useState<Awaited<ReturnType<typeof loadAll>>['syllabus'] | null>(null)
   const [nonce, setNonce] = useState(0)
-  usePageTitle(cefr ? 'Kiểm tra cuối cấp' : 'Kiểm tra vượt bài', { focus: !result, back: '/journey/course' })
+  // Chỉ tập trung khi đã có đề và đang làm; lỗi hay kết quả thì giữ thanh tab (PLAN 3.7)
+  usePageTitle(cefr ? 'Kiểm tra cuối cấp' : 'Kiểm tra vượt bài', {
+    focus: !!test && !result && !error,
+    back: '/journey/course',
+  })
 
   // Dựng bài một lần (số lần thử chốt lúc mở, nộp xong cache đổi cũng không đổi đề)
   useEffect(() => {
     let alive = true
     setError(null)
+    setSubmitError(null)
     setTest(null)
     setResult(null)
     setAnswers({})
@@ -52,29 +69,41 @@ export default function UnitTest() {
         if (!alive) return
         const cache = useApp.getState().cache
         setSyllabus(s)
-        if (cefr) setTest(levelTestOf(cache, s, cefr, content))
-        else if (unitId) setTest(unitTestOf(cache, s, unitId, content))
-        else setError('Không tìm thấy bài kiểm tra này. Quay lại giáo trình và chọn lại chương.')
+        try {
+          if (cefr) setTest(levelTestOf(cache, s, cefr, content))
+          else if (unitId) setTest(unitTestOf(cache, s, unitId, content))
+          else setError({ kind: 'missing', text: 'Quay lại giáo trình và chọn lại chương.' })
+        } catch (e) {
+          if (e instanceof JourneyError) setError({ kind: 'missing', text: e.message })
+          else throw e
+        }
       })
-      .catch((e: unknown) => alive && setError(e instanceof Error ? e.message : 'Không tải được bài kiểm tra.'))
+      .catch((e: unknown) => {
+        if (alive) setError({ kind: 'load', text: e instanceof Error ? e.message : 'Không tải được bài kiểm tra.' })
+      })
     return () => {
       alive = false
     }
   }, [unitId, cefr, nonce])
 
+  if (error?.kind === 'missing')
+    return (
+      <NotFoundState
+        title="Không mở được bài kiểm tra này"
+        message={error.text}
+        backTo="/journey/course"
+        backLabel="Về giáo trình"
+      />
+    )
   if (error)
     return (
-      <div className="space-y-3">
-        <Notice tone="danger">{error}</Notice>
-        <Button onClick={() => navigate('/journey/course')}>Về giáo trình</Button>
-      </div>
+      <ErrorState
+        title="Không tải được bài kiểm tra"
+        message="Nội dung giáo trình chưa tải xong. Bấm Thử lại; nếu vẫn lỗi, mở lại ứng dụng."
+        onRetry={() => setNonce((x) => x + 1)}
+      />
     )
-  if (!test || !syllabus)
-    return (
-      <div className="flex justify-center py-10">
-        <Spinner />
-      </div>
-    )
+  if (!test || !syllabus) return <LoadingState cards={1} lines={4} />
 
   const submit = () => {
     try {
@@ -83,7 +112,7 @@ export default function UnitTest() {
       setResult(out.result)
       scrollMainToTop()
     } catch (e) {
-      setError(e instanceof JourneyError ? e.message : 'Không nộp được bài.')
+      setSubmitError(e instanceof JourneyError ? e.message : 'Không nộp được bài. Bấm Nộp bài lần nữa.')
     }
   }
 
@@ -176,6 +205,11 @@ export default function UnitTest() {
         </div>
       </Card>
       <p className="mt-2 px-1 text-caption text-faint">Cần đúng {Math.round(test.passScore * 100)}% để vượt qua.</p>
+      {submitError && (
+        <div className="mt-3" role="alert">
+          <Notice tone="danger">{submitError}</Notice>
+        </div>
+      )}
       <StickyBar>
         <Button
           size="lg"

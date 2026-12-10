@@ -29,7 +29,18 @@ import {
 import type { AssessmentReport, ExplanationReport, ImprovementItem, ReportKind } from '@modules/istqb/shared/views'
 import { chapterLabel, ISTQB_TERMS, kLabel, READINESS_SCALE, sectionLabel } from '@shared/istqbLabels'
 import { usePageTitle } from '../../components/Page'
-import { ActionBar, Button, Card, Chip, Empty, Notice, Segmented, cx } from '../../components/ui'
+import {
+  ActionBar,
+  Button,
+  Card,
+  Chip,
+  cx,
+  Empty,
+  NeedsNetworkNotice,
+  NotFoundState,
+  Notice,
+  Segmented,
+} from '../../components/ui'
 import { aiErrorText } from '../../lib/ai'
 import { terminologyAccuracy, termStats } from '../../lib/glossary'
 import { MODE_VI } from '../../lib/istqb'
@@ -619,19 +630,18 @@ function useReports() {
 function ReportDetail() {
   const { key = '' } = useParams()
   const location = useLocation()
-  const navigate = useNavigate()
   const reports = useReports()
   const r = reports.find((x) => x.key === key)
   usePageTitle(r ? KIND_VI[r.kind] : 'Báo cáo', { back: '/istqb/reports' })
   const fallback = (location.state as { fallback?: string } | null)?.fallback ?? null
   if (!r)
     return (
-      <Empty
-        icon={<FileSearch className="size-8" />}
-        action={<Button onClick={() => navigate('/istqb/reports')}>Về danh sách báo cáo</Button>}
-      >
-        Không tìm thấy báo cáo này. Có thể máy chưa đồng bộ xong – đợi một lát khi có mạng rồi thử lại.
-      </Empty>
+      <NotFoundState
+        title="Không tìm thấy báo cáo"
+        message="Có thể báo cáo chưa đồng bộ về máy này. Khi có mạng, báo cáo sẽ tự hiện trong danh sách."
+        backTo="/istqb/reports"
+        backLabel="Về danh sách báo cáo"
+      />
     )
   return (
     <div className="space-y-3 pb-4" data-testid="istqb-report-detail">
@@ -761,6 +771,9 @@ function NewReport() {
         </p>
       </Card>
       {problem && <Notice tone="warning">{problem}</Notice>}
+      <NeedsNetworkNotice>
+        Đang ngoại tuyến · Báo cáo sẽ được diễn giải theo quy tắc trên máy, không dùng AI. Số liệu vẫn như nhau.
+      </NeedsNetworkNotice>
       {err && <Notice tone="danger">{err}</Notice>}
       <ActionBar className="block">
         <Button
@@ -835,7 +848,10 @@ function ReportListBody() {
         ))}
       </div>
       {list.length === 0 ? (
-        <Empty icon={<FileSearch className="size-8" />}>
+        <Empty
+          icon={<FileSearch className="size-8" />}
+          primary={reports.length ? <Button onClick={() => setFilter('all')}>Xem tất cả báo cáo</Button> : undefined}
+        >
           {reports.length
             ? 'Không có báo cáo loại này.'
             : 'Chưa có báo cáo. Tạo báo cáo lỗ hổng hoặc mức sẵn sàng ở trên, báo cáo một bài từ trang kết quả, hoặc so sánh nhiều bài ở Lịch sử.'}

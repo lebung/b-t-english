@@ -1,11 +1,21 @@
-import { ArrowRight, CalendarRange, CheckCircle2, Circle, Compass, Flame, Layers, MinusCircle, Trophy } from 'lucide-react'
+import {
+  ArrowRight,
+  CalendarRange,
+  CheckCircle2,
+  Circle,
+  Compass,
+  Flame,
+  Layers,
+  MinusCircle,
+  Trophy,
+} from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { localDateKey } from '@core/dates'
 import { levelTitleBi } from '@core/game'
 import { displayPlanDescription, displayPlanTitle } from '@core/roadmap'
 import { NAMES } from '@shared/names'
-import { Button, Card, ListCard, ProgressBar, RowLink, SectionTitle, Spinner, cx } from '../components/ui'
+import { Button, Card, cx, ListCard, LoadingState, ProgressBar, RowLink, SectionTitle, Spinner } from '../components/ui'
 import { useT } from '../i18n'
 import { autoCompleteRows, nextStep, roadmapBrief } from '../lib/en-path/journey'
 import { buildDeck, countDue } from '../lib/review'
@@ -50,12 +60,7 @@ export function Today() {
     if (rows.length) commit(rows)
   }, [data, commit])
 
-  if (!data)
-    return (
-      <div className="flex justify-center py-10">
-        <Spinner />
-      </div>
-    )
+  if (!data) return <LoadingState />
   const { ov, due, step, plan } = data
   const name = ov.profile?.display_name ? `, ${ov.profile.display_name}` : ''
   const empty = !cache?.lastPullAt && syncing
@@ -151,8 +156,15 @@ export function Today() {
         {t('today.lessons')}
       </SectionTitle>
       {ov.lessons.length === 0 ? (
-        <Card>
-          <p className="text-sm text-muted">{t('today.noLessons')}</p>
+        <Card className="flex flex-col items-start gap-3">
+          <p className="text-sm text-muted">
+            {t(step.kind === 'onboarding' ? 'today.noLessonsSetup' : 'today.noLessons')}
+          </p>
+          {step.kind === 'onboarding' ? (
+            <Button onClick={() => navigate('/journey/onboarding')}>{t('today.setupPlan')}</Button>
+          ) : (
+            <Button onClick={() => navigate('/journey')}>{t('today.openJourney')}</Button>
+          )}
         </Card>
       ) : (
         <ListCard>

@@ -19,7 +19,19 @@ import {
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
-import { ActionBar, Button, Card, Chip, ListCard, Notice, SectionTitle, Spinner, cx } from '../../../components/ui'
+import {
+  ActionBar,
+  Button,
+  Card,
+  Chip,
+  cx,
+  ErrorState,
+  ListCard,
+  LoadingState,
+  NotFoundState,
+  Notice,
+  SectionTitle,
+} from '../../../components/ui'
 import { loadLibrary, loadSyllabus } from '../../../lib/en-path/journeyContent'
 import {
   COURSE_ATTRIBUTION,
@@ -118,21 +130,23 @@ export default function Lesson() {
     back: d ? `/journey/course?level=${d.cefr}` : '/journey/course',
   })
 
-  if (content.error || detail.error)
+  if (content.error)
     return (
-      <Card>
-        <p className="text-sm text-muted">{content.error ?? detail.error}</p>
-        <Button className="mt-3" onClick={() => (content.error ? content.reload() : navigate('/journey/course'))}>
-          {content.error ? 'Thử lại' : 'Về giáo trình'}
-        </Button>
-      </Card>
+      <ErrorState
+        title="Không tải được bài học"
+        message="Nội dung giáo trình chưa tải xong. Bấm Thử lại; nếu vẫn lỗi, mở lại ứng dụng."
+        onRetry={content.reload}
+      />
     )
-  if (!d || !content.data)
+  if (detail.error)
     return (
-      <div className="flex justify-center py-10">
-        <Spinner />
-      </div>
+      <NotFoundState
+        message="Bài này không còn trong giáo trình. Chọn bài khác trong danh sách."
+        backTo="/journey/course"
+        backLabel="Về giáo trình"
+      />
     )
+  if (!d || !content.data) return <LoadingState cards={2} />
 
   const { syllabus, library } = content.data
   const setCompleted = (completed: boolean) => {

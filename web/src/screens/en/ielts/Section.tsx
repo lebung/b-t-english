@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Empty, Notice } from '../../../components/ui'
+import { NeedsNetworkNotice, NotFoundState, Notice } from '../../../components/ui'
 import { aiErrorText, askAi } from '../../../lib/ai'
 import {
   gradeObjective,
@@ -126,7 +126,9 @@ function Runner({
   const draftId = makeDraftId(skill, typeof view === 'string' ? id : view.id, mockId)
 
   if (typeof view === 'string')
-    return <Empty action={<Button onClick={() => navigate('/ielts')}>Về trang IELTS</Button>}>{view}</Empty>
+    return (
+      <NotFoundState title="Không mở được phần thi này" message={view} backTo="/ielts" backLabel="Về Thi thử IELTS" />
+    )
 
   // Lưu kết quả và mở trang kết quả
   const save = (draft: Draft, seconds: number, score: number) => {
@@ -149,10 +151,20 @@ function Runner({
     }
   }
 
-  const banner = error && (
-    <div className="mb-3">
-      <Notice tone="danger">{error} Bài làm vẫn được giữ trên máy – bấm nộp lại khi sẵn sàng.</Notice>
-    </div>
+  // Viết và Nói chấm bằng AI: báo trước khi ngoại tuyến, không đợi tới lúc nộp (PLAN 3.7)
+  const banner = (
+    <>
+      <div className="mb-3 empty:hidden">
+        <NeedsNetworkNotice>
+          Đang ngoại tuyến · AI chấm bài cần mạng. Bài làm được lưu trên máy; khi có mạng hãy bấm nộp để chấm.
+        </NeedsNetworkNotice>
+      </div>
+      {error && (
+        <div className="mb-3">
+          <Notice tone="danger">{error} Bài làm vẫn được giữ trên máy – bấm nộp lại khi sẵn sàng.</Notice>
+        </div>
+      )}
+    </>
   )
 
   if (view.skill === 'listening' || view.skill === 'reading')

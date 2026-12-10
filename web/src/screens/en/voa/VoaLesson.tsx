@@ -13,7 +13,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
-import { ActionBar, Button, Card, Chip, Empty, Notice, Segmented, Toggle } from '../../../components/ui'
+import { ActionBar, Button, Card, Chip, NotFoundState, Notice, Segmented, Toggle } from '../../../components/ui'
 import { hasWord } from '../../../lib/en-media/common'
 import { SpeakButton } from '../../../lib/en-media/parts'
 import {
@@ -32,7 +32,7 @@ export default function VoaLessonPage() {
   const { id = '' } = useParams()
   const lesson = voaLesson(id)
   usePageTitle(lesson ? `Bài ${lesson.n} · ${lesson.title}` : 'VOA', { back: '/voa' })
-  if (!lesson) return <Empty>Không tìm thấy bài học VOA này. Quay lại danh sách để chọn bài khác.</Empty>
+  if (!lesson) return <NotFoundState backTo="/voa" backLabel="Về Khóa video VOA" />
   return <LessonView key={lesson.id} lesson={lesson} />
 }
 
