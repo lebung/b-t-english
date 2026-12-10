@@ -1,39 +1,15 @@
 // Dải “Hôm nay” trên máy tính: ngày thi, mục tiêu câu mỗi ngày, số câu đã làm hôm nay.
 // Ngôn ngữ đề thi chọn ở khối Luyện tập (ExamLangPicker, PLAN 2.4).
-// Lưu trên máy (bản máy tính một người dùng); bản điện thoại lưu theo tài khoản.
+// Lưu trên máy qua plan.ts (bản máy tính một người dùng); bản điện thoại lưu theo tài khoản.
 import { CalendarDays, Target } from 'lucide-react'
-import { useState } from 'react'
 import { cx } from '@/components/ui'
 import { useApi } from '@/lib/api'
 import type { AttemptSummary } from '../../shared/analysis'
 import { daysLeft, localDay } from '../../shared/days'
-
-const DATE_KEY = 'lq.istqb.examDate'
-const GOAL_KEY = 'lq.istqb.dailyGoal'
-const GOALS = [5, 10, 20, 40]
-
-const read = (k: string) => {
-  try {
-    return localStorage.getItem(k)
-  } catch {
-    return null
-  }
-}
-const write = (k: string, v: string | null) => {
-  try {
-    if (v) localStorage.setItem(k, v)
-    else localStorage.removeItem(k)
-  } catch {
-    // Không lưu được thì chỉ dùng trong phiên này
-  }
-}
+import { DAILY_GOALS, useIstqbPlan } from '../plan'
 
 export function TodayStrip() {
-  const [date, setDate] = useState(() => read(DATE_KEY) ?? '')
-  const [goal, setGoal] = useState(() => {
-    const n = Number(read(GOAL_KEY))
-    return GOALS.includes(n) ? n : 10
-  })
+  const [{ examDate: date, dailyGoal: goal }, setPlan] = useIstqbPlan()
   const { data } = useApi('istqb:history', {}, [])
   const now = new Date()
   const today = localDay(now)
@@ -67,13 +43,10 @@ export function TodayStrip() {
           Mục tiêu
           <select
             value={goal}
-            onChange={(e) => {
-              setGoal(Number(e.target.value))
-              write(GOAL_KEY, e.target.value)
-            }}
+            onChange={(e) => setPlan({ dailyGoal: Number(e.target.value) })}
             className="rounded-control border border-line bg-surface px-1.5 py-0.5 text-caption text-text"
           >
-            {GOALS.map((g) => (
+            {DAILY_GOALS.map((g) => (
               <option key={g} value={g}>
                 {g} câu/ngày
               </option>
@@ -105,10 +78,7 @@ export function TodayStrip() {
           type="date"
           value={date}
           min={today}
-          onChange={(e) => {
-            setDate(e.target.value)
-            write(DATE_KEY, e.target.value || null)
-          }}
+          onChange={(e) => setPlan({ examDate: e.target.value })}
           aria-label="Ngày thi dự kiến"
           className="mt-2 rounded-control border border-line bg-surface px-2 py-1 text-body"
         />

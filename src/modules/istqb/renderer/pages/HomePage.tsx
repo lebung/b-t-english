@@ -10,7 +10,6 @@ import {
   FileText,
   Flag,
   Layers,
-  PlayCircle,
   Stethoscope,
   Target,
   TrendingUp,
@@ -18,7 +17,8 @@ import {
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, cx, ErrorState, LoadingBlock, ProgressBar, Select } from '@/components/ui'
+import { NextStepCard } from '@/components/learning'
+import { Button, cx, ErrorState, LoadingBlock, ProgressBar, Select, Skeleton } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { ExamMode } from '../../shared/types'
 import { langSplitText } from '../../shared/analysis'
@@ -30,6 +30,10 @@ import { nonNativePref, setNonNativePref, startDiagnostic } from '../diagnostic'
 import { ExamLangPicker } from '../components/ExamLangPicker'
 import { useExamLang } from '../lang'
 import { useExamStart } from '../startGuard'
+import { daysLeft } from '../../shared/days'
+import { useLoTitles } from '../loTitles'
+import { istqbNextStep, type IstqbNextAction } from '../nextStep'
+import { useIstqbPlan } from '../plan'
 
 // Thẻ một kiểu luyện tập; thẻ chính được nhấn mạnh
 function ModeCard({
@@ -88,10 +92,20 @@ export default function IstqbHomePage() {
   const [size, setSize] = useState(20)
   const [err, setErr] = useState<string | null>(null)
   const guard = useExamStart()
+  const [plan] = useIstqbPlan()
+  const titles = useLoTitles()
+  // Dữ liệu cho khối Việc tiếp theo (PLAN 2.2): mức nắm từng LO và tiến độ bài dở (chỉ đọc)
+  const dash = useApi('istqb:dashboard', {}, [])
+  const runningId = data?.inProgress?.attemptId ?? null
+  const running = useApi('istqb:exam', runningId ? { attemptId: runningId } : null, [runningId])
 
   // Tạo bài thi theo chế độ rồi chuyển sang làm bài; đang có bài dở thì hỏi Làm tiếp / Hủy bài cũ (PLAN 2.5)
-  const start = async (mode: ExamMode, extra: { size?: number; sampleSet?: string } = {}) => {
-    setBusy(mode + (extra.sampleSet ?? ''))
+  const start = async (
+    mode: ExamMode,
+    extra: { size?: number; sampleSet?: string; focusLos?: string[] } = {},
+    key = mode + (extra.sampleSet ?? ''),
+  ) => {
+    setBusy(key)
     setErr(null)
     try {
       const vi = examLang === 'vi' && mode !== 'sample'
@@ -138,6 +152,33 @@ export default function IstqbHomePage() {
   const priority = chapters.filter((c) => c.stat && c.stat.pct < PASS_PCT).slice(0, 2)
   const minutes = examLang === 'en' && nonNative ? data.exam.minutesNonNative : data.exam.minutes
 
+  // Việc tiếp theo: bài dở → đề chuẩn đầu tiên → LO yếu nhất → luyện thích ứng; chờ đủ dữ liệu để thẻ không nhảy
+  const ex = running.data && running.data.attemptId === runningId ? running.data : null
+  const nextReady = runningId
+    ? Boolean(ex || running.error)
+    : r.standardAttempts === 0 || Boolean(dash.data || dash.error)
+  const next = istqbNextStep({
+    inProgress: data.inProgress && { ...data.inProgress, examLang: ex?.examLang },
+    progress: ex && {
+      answered: ex.questions.filter((q) => q.given.length > 0).length,
+      total: ex.questions.length,
+      secondsLeft: ex.minutes * 60 - ex.elapsedSec,
+    },
+    standardAttempts: r.standardAttempts,
+    los: dash.data?.los ?? [],
+    loTitle: (lo) => titles.get(lo),
+    passPct: PASS_PCT,
+    standardMinutes: minutes,
+    daysLeft: daysLeft(plan.examDate || null, new Date()),
+  })
+  const run = (a: IstqbNextAction) => {
+    if (a.type === 'resume') navigate(`/istqb/exam/${a.attemptId}`)
+    else if (a.type === 'lesson') navigate(`/istqb/learn/${a.lo}`)
+    else if (a.type === 'standard') void start('standard', {}, 'next')
+    else void start('adaptive', { size: a.size, ...(a.lo ? { focusLos: [a.lo] } : {}) }, 'next')
+  }
+  const blocked = next.action.type === 'standard' && data.standardMissing.length > 0
+
   return (
     <div className="space-y-6" data-testid="page-istqb">
       {guard.dialog}
@@ -164,28 +205,33 @@ export default function IstqbHomePage() {
         </div>
       </header>
 
-      <TodayStrip />
-
-      {data.inProgress && (
-        <div className="flex flex-wrap items-center gap-3 rounded-card border border-accent/50 bg-accent/10 p-4">
-          <span className="flex size-10 items-center justify-center rounded-control bg-accent text-accent-ink">
-            <PlayCircle className="size-5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="font-semibold">Bài đang làm dở: {data.inProgress.title}</div>
-            <div className="text-caption text-muted">
-              Bắt đầu {dateVi(data.inProgress.startedAt)} · đáp án đã lưu, đồng hồ chạy tiếp khi bạn quay lại
-            </div>
-          </div>
-          <Button
-            variant="primary"
-            onClick={() => navigate(`/istqb/exam/${data.inProgress!.attemptId}`)}
-            data-testid="istqb-resume"
-          >
-            Làm tiếp
-          </Button>
-        </div>
+      {nextReady ? (
+        <NextStepCard
+          kind={next.kind}
+          title={next.title}
+          why={next.why}
+          duration={next.duration}
+          note={next.note}
+          testId="istqb-next-step"
+          action={{
+            label: next.actionLabel,
+            onClick: () => run(next.action),
+            loading: busy === 'next',
+            disabled: blocked,
+            disabledReason: blocked ? 'Ngân hàng câu hỏi chưa đủ cho đề chuẩn.' : undefined,
+            testId: next.action.type === 'resume' ? 'istqb-resume' : 'istqb-next-step-action',
+          }}
+          links={next.links.map((l) => ({
+            label: l.label,
+            onClick: () => run(l.action),
+            disabled: busy !== null || (l.action.type === 'standard' && data.standardMissing.length > 0),
+          }))}
+        />
+      ) : (
+        <Skeleton className="h-24 rounded-card" />
       )}
+
+      <TodayStrip />
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-6">
@@ -273,8 +319,8 @@ export default function IstqbHomePage() {
                   )
                 }
               >
+                {/* Nút chính duy nhất của màn là thẻ Việc tiếp theo (PLAN 2.2); nút trong thẻ luyện là nút phụ */}
                 <Button
-                  variant="primary"
                   loading={busy === 'standard'}
                   disabled={data.standardMissing.length > 0}
                   onClick={() => void start('standard')}

@@ -115,7 +115,9 @@ export const feedbackPrompt = jsonPrompt<Input, Output>({
   - `SpeakButton`, `AiBadge`;
   - `SaveWordButton`;
   - `InteractiveText` (bấm vào từ để tra và lưu), `WordPopover`;
-  - `FavoriteButton`, `RecordButton`, `QuizQuestion`.
+  - `FavoriteButton`, `RecordButton`, `QuizQuestion`;
+  - `NextStepCard`, `pickNextStep`, `StatStrip` (khối Việc tiếp theo và dải số liệu, PLAN UX 2.2);
+  - `FocusLayout`, `ExamKit` (chế độ tập trung và màn làm bài, PLAN UX 2.1, 2.5).
 - **Âm thanh:** `@/lib/audio` gồm:
   - `speak(text, { accent, rate, gender })` và `speakSequence(lines)`;
   - `stopSpeaking()`;
@@ -137,12 +139,15 @@ export const feedbackPrompt = jsonPrompt<Input, Output>({
   - Cỡ chữ theo thang đặt tên theo vai trò (`text-caption`, `text-body`…), không dùng cỡ tùy ý như `text-[11px]`.
   - Không gradient, kính mờ (`backdrop-blur`) hay glow; bóng chỉ `--shadow` và `--shadow-flyout`.
   - Dùng component chung (`@/components/ui`, kit của module) trước; thiếu biến thể thì thêm vào component chung, không tự dựng trong màn. Đầu trang dùng `PageHeader`.
-  - Mỗi màn đúng một nút chính (luật PLAN UX 2.2); các hành động khác là nút phụ hoặc liên kết:
-    - nút "Tạo … bằng AI" luôn là nút phụ;
+  - Mỗi màn đúng một nút chính; các hành động khác là nút phụ hoặc liên kết.
+  - **Việc tiếp theo và luật một nút chính** (PLAN UX 2.2, cả hai nền tảng):
+    - mỗi màn một nút `primary`; trang chủ mỗi chế độ đặt nút đó trong `NextStepCard` (máy tính: `@/components/learning`; điện thoại: `web/src/components/NextStep.tsx`), ngay dưới đầu trang;
+    - `NextStepCard` nói một câu việc gì, vì sao, mất bao lâu; một nút chính; tối đa hai gợi ý phụ dạng liên kết;
+    - thứ tự ưu tiên của việc (`pickNextStep`): bài dở ("Làm tiếp") → việc của kế hoạch hôm nay → thiết lập (thiết lập là dải gọn với nút phụ, không giành nút chính). Có bài dở thì chính thẻ này hiện "Làm tiếp", không có thẻ "Làm tiếp" riêng;
+    - nút "Tạo … bằng AI" luôn là nút phụ, kể cả khi trang chưa có nội dung;
     - ở 1024×680 (máy tính) và 390×844 (điện thoại) việc chính nằm trong màn đầu, không cần cuộn;
-    - trang đầu của một chế độ mở bằng khối "Việc tiếp theo" (`NextStepCard`): một câu nói việc gì, vì sao, mất bao lâu; một nút chính; tối đa hai liên kết phụ. Có bài dở thì chính thẻ này hiện "Làm tiếp", không có thẻ "Làm tiếp" riêng. Thứ tự ưu tiên: bài dở → việc của kế hoạch hôm nay → thiết lập (thiết lập là dải gọn với nút phụ, không giành nút chính);
-    - luật chọn việc và lời nằm ở `src/shared/nextStep.ts` (ISTQB: `istqbNextStep`), chung hai nền tảng; ánh xạ việc sang đường dẫn làm ở tầng giao diện;
-    - số liệu trên trang làm việc là một hàng 3–4 con số (`StatStrip`), không phải lưới ô số đứng trước việc cần làm.
+    - số liệu dùng `StatStrip` (một dòng 3–4 con số) đặt sau việc cần làm, không dùng lưới ô số ở trang làm việc; số chi tiết để ở trang Phân tích hoặc Thống kê;
+    - luật chọn việc của từng chế độ là hàm thuần, có unit test; không đổi logic phân tích hay chọn câu. ISTQB: điện thoại dùng `istqbNextStep` trong `src/shared/nextStep.ts` (lời chung, kiểu `NextStepPlan`), máy tính dùng `src/modules/istqb/renderer/nextStep.ts` cùng lời; ánh xạ việc sang đường dẫn làm ở tầng giao diện.
   - Điện thoại: vùng bấm ít nhất 44px mỗi chiều, hành động chính ở nửa dưới màn.
   - Chuyển động nhẹ, chỉ để đáp lại thao tác (150–250ms), tôn trọng chế độ giảm chuyển động.
   - Icon dùng `lucide-react`.

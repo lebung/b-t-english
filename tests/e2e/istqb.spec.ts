@@ -50,6 +50,12 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page.getByTestId('istqb-readiness')).toContainText('Chưa đủ dữ liệu – cần 1 đề chuẩn')
   await expect(page.getByTestId('istqb-readiness')).not.toContainText('Chưa sẵn sàng')
   await expect(page.getByTestId('istqb-level')).toContainText('Chưa đủ dữ liệu')
+  // Việc tiếp theo (PLAN 2.2): chưa có đề chuẩn → đề thi thử chuẩn đầu tiên; cả trang chỉ một nút chính
+  const nextStep = page.getByTestId('istqb-next-step')
+  await expect(nextStep).toHaveAttribute('data-kind', 'plan')
+  await expect(page.getByTestId('istqb-next-step-text')).toHaveText('Làm đề thi thử chuẩn đầu tiên (60 phút)')
+  await expect(nextStep.getByRole('button', { name: 'Luyện thích ứng 10 câu' })).toBeVisible()
+  await expect(page.getByTestId('page-istqb').locator('[data-variant="primary"]')).toHaveCount(1)
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb.png' })
   // Một bộ chọn "Ngôn ngữ đề thi" (PLAN 2.4): hai lựa chọn, không Song ngữ; +25% chỉ khi Tiếng Anh; nhớ qua reload
   const langPicker = page.getByTestId('istqb-exam-lang')
@@ -424,6 +430,10 @@ test('ISTQB: chế độ tập trung, Ctrl+R, thoát giữa chừng rồi làm t
   await dialog.getByTestId('focus-exit-save').click()
   await expect(page.getByTestId('page-istqb')).toBeVisible()
   await expect(page.getByTestId('mode-switcher')).toBeVisible()
+  // Bài dở: chính thẻ Việc tiếp theo là "Làm tiếp", ghi tiến độ thay cho tên bài (PLAN 2.2)
+  await expect(page.getByTestId('istqb-next-step')).toHaveAttribute('data-kind', 'resume')
+  await expect(page.getByTestId('istqb-next-step-text')).toHaveText(/^Đề thi thử .+ · đã làm 2\/40 · còn \d+ phút$/)
+  await expect(page.getByTestId('page-istqb').locator('[data-variant="primary"]')).toHaveCount(1)
   await page.getByTestId('istqb-resume').click()
   await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
   expect(page.url()).toBe(examUrl)
