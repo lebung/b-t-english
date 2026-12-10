@@ -24,7 +24,9 @@ export function WeeklyChart({ days, goal }: { days: DailyStat[]; goal: number })
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
         <div className="font-display text-2xl font-semibold tabular-nums">
           {fmt.number(total)}{' '}
-          <span className="text-body font-normal text-muted">{L('min this week', 'phút tuần này')}</span>
+          <span className="text-body font-normal text-muted">
+            {L('min in the last 7 days', 'phút trong 7 ngày qua')}
+          </span>
         </div>
         <div className="text-caption text-faint">
           {L(`${hit}/7 days on the ${goal}-min goal`, `${hit}/7 ngày đạt mục tiêu ${goal}p`)}

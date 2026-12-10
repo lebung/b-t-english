@@ -1,4 +1,5 @@
-// Trang Thống kê: KPI, biểu đồ, cấp độ kỹ năng, bản đồ nhiệt, mục tiêu, hoạt động
+// Trang Thống kê: mọi con số và biểu đồ (KPI, hoạt động, thời gian theo kỹ năng, xu hướng, lịch học, hoạt động gần đây).
+// Trình độ kỹ năng và mục tiêu ở Hành trình, nhận định ở Huấn luyện AI (PLAN 4.3)
 import {
   BarChart3,
   BookOpen,
@@ -13,10 +14,12 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { addDays, localDateKey } from '@core/dates'
 import { SKILLS, type StatsOverview } from '@shared/types'
 import { FirstStudyButton } from '@/components/learning'
 import {
+  Button,
   Card,
   EmptyState,
   ErrorState,
@@ -34,8 +37,6 @@ import { BarChart, HBarChart, Heatmap, LineChart } from '../charts'
 import { buildHeatmapWeeks, heatmapRange, heatmapSummary } from '../charts/heatmapData'
 import { toPercentSeries } from '../charts/scale'
 import { ActivityFeed } from '../components/stats/ActivityFeed'
-import { GoalsPanel } from '../components/stats/GoalsPanel'
-import { SkillLevelsPanel } from '../components/stats/SkillLevelsPanel'
 import { SKILL_LABELS } from '../lib/meta'
 
 type Range = '7' | '30'
@@ -179,6 +180,7 @@ export default function StatsPage() {
   const L = useL()
   const tx = useTx()
   const fmt = useFormat()
+  const navigate = useNavigate()
   const [range, setRange] = useState<Range>('7')
   const xpTick = useApp((s) => s.game?.totalXp ?? 0)
   const dailyMinutes = useApp((s) => s.profile?.dailyMinutes ?? 0)
@@ -294,9 +296,16 @@ export default function StatsPage() {
               </div>
             </Section>
 
-            <Section title={L('Skills', 'Kỹ năng')}>
+            <Section
+              title={L('Skills', 'Kỹ năng')}
+              actions={
+                // Trình độ từng kỹ năng chỉ có ở Hành trình (PLAN 4.3: một trang một vai)
+                <Button size="sm" variant="ghost" onClick={() => navigate('/journey')} data-testid="stats-open-levels">
+                  {L('Skill levels in Journey', 'Trình độ từng kỹ năng ở Hành trình')}
+                </Button>
+              }
+            >
               <div className="space-y-4">
-                <SkillLevelsPanel levels={s.skillLevels} />
                 <ChartCard
                   title={L('Time per skill', 'Thời gian theo kỹ năng')}
                   subtitle={L(`${fmt.number(skillTotal)} min in total`, `Tổng ${fmt.number(skillTotal)} phút`)}
@@ -379,10 +388,6 @@ export default function StatsPage() {
 
         <Section title={L('Habits', 'Thói quen')}>
           <HeatmapCard reloadKey={xpTick} />
-        </Section>
-
-        <Section title={L('Goals', 'Mục tiêu')}>
-          <GoalsPanel reloadKey={xpTick} />
         </Section>
 
         <Section title={L('Recent activity', 'Hoạt động gần đây')}>

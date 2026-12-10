@@ -426,6 +426,8 @@ test('Speaking Studio: result first, fixed sentence buttons, a shared summary wi
   expect(Math.abs((after?.y ?? 0) - (before?.y ?? 0))).toBeLessThan(2)
 
   // Câu cuối: nút chính là Hoàn thành, mở màn tổng kết chung kèm bước tiếp theo
+  // (bản ghi có thể cho đủ XP lên cấp: đóng hộp thưởng trước, tùy thứ tự test trước đó)
+  await dismissRewards(page)
   await steps.nth(total - 1).click()
   await expect(page.getByTestId('speaking-next-sentence')).toHaveCount(0)
   await page.getByTestId('speaking-finish').click()
@@ -533,6 +535,44 @@ test('IELTS mock tests: a Reading section is marked with a band and an answer re
   await dismissRewards(page)
   await expect(page.getByTestId('page-ielts-result')).toBeVisible()
   await expect(page.getByTestId('ielts-criteria').first()).toBeVisible()
+  await expectNoSeriousErrors(lq.consoleErrors)
+})
+
+test('Progress pages: one role each – Stats has the numbers, the coach no KPI tiles, Adventure compact badges', async () => {
+  const { page, app } = lq
+  await setWindowSize(app, 1280, 800)
+  // Thống kê: không lặp lưới trình độ kỹ năng và mục tiêu của Hành trình, có lối sang Hành trình
+  await go(page, '/stats')
+  await expect(page.getByTestId('page-stats')).toBeVisible()
+  await expect(page.getByTestId('stats-open-levels')).toBeVisible()
+  await expect(page.getByTestId('skill-levels')).toHaveCount(0)
+  await expect(page.getByTestId('goals')).toHaveCount(0)
+  // Huấn luyện AI: một dòng số thay cho tám ô, không có lịch học lặp lại Thống kê
+  await go(page, '/coach')
+  await expect(page.getByTestId('coach-overview')).toBeVisible()
+  await expect(page.getByTestId('coach-strip')).toBeVisible()
+  await expect(page.getByTestId('coach-overview').getByTestId('stat-tile')).toHaveCount(0)
+  await expect(page.getByTestId('coach-kpis')).toHaveCount(0)
+  await expect(page.getByTestId('coach-overview').getByText(/Lịch đều đặn|Consistency calendar/)).toHaveCount(0)
+  // Báo cáo: một hàng lọc, tạo báo cáo là nút phụ mở hộp chọn kỳ
+  await go(page, '/coach/reports')
+  await expect(page.getByTestId('coach-reports')).toBeVisible()
+  await expect(page.locator('[data-testid="coach-reports"] [data-variant="primary"]:visible')).toHaveCount(0)
+  await page.getByTestId('coach-generate-open').click()
+  await expect(page.getByRole('dialog').getByTestId('coach-generate-week')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  // Phiêu lưu: luật khiên một dòng, huy hiệu chưa mở là ô nhỏ, thành tích nói tính bằng phút/giờ
+  await go(page, '/game')
+  await expect(page.getByTestId('achievements')).toBeVisible()
+  await expect(page.getByTestId('game-shield-info')).toHaveAttribute('title', /.{20,}/)
+  const shieldH = await page.getByTestId('game-shield').evaluate((el) => el.getBoundingClientRect().height)
+  expect(shieldH).toBeLessThan(40)
+  await expect(page.getByTestId('achievements-locked')).toBeVisible()
+  const text = (await page.getByTestId('achievements').textContent()) ?? ''
+  expect(text).not.toMatch(/\/300\b|\/7[.,]200/)
+  const tile = page.getByTestId('achievements-locked').locator('li').first()
+  expect(await tile.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(110)
   await expectNoSeriousErrors(lq.consoleErrors)
 })
 

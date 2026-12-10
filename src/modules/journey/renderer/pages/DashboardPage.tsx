@@ -415,8 +415,12 @@ export default function DashboardPage() {
             )}
           </Card>
 
-          <Card>
-            <div className="mb-2 text-body font-semibold text-muted">{L('This week', 'Tuần này')}</div>
+          {/* Nhãn thời gian đúng với dữ liệu (7 ngày gần nhất); số chi tiết ở Tiến độ › Thống kê (PLAN 4.3) */}
+          <Card interactive onClick={() => navigate('/stats')} data-testid="dashboard-last7">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <h2 className="text-body font-semibold text-muted">{L('Last 7 days', '7 ngày qua')}</h2>
+              <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
+            </div>
             {stats.data ? (
               <WeeklyChart days={stats.data.last7} goal={profile?.dailyMinutes ?? 20} />
             ) : stats.error ? (
