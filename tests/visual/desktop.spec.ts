@@ -458,6 +458,18 @@ test('desktop screenshots', async () => {
         ? [{ mode: 'english' as const, screen: 'coach-report-detail', route: `/coach/reports/${ids.coachReport}` }]
         : []),
       { mode: 'english', screen: 'course-lesson', state: 'notfound', route: '/journey/course/khong-co' },
+      // Từ vựng đang luyện (PLAN 4.7): ẩn tiêu đề trang và dải tóm tắt, bài tập lên đầu
+      {
+        mode: 'english',
+        screen: 'vocabulary-practice',
+        state: 'session',
+        route: '/vocabulary/practice',
+        noTall: true,
+        act: async (page) => {
+          await page.getByTestId('practice-meaning').click()
+          await page.getByTestId('practice-session').waitFor()
+        },
+      },
       // Việc cần AI khi mất mạng (PLAN 3.7): hộp Ngoại tuyến, nút khóa ghi "Cần mạng"
       ...(ids.tutor ? [offlineScreen({ mode: 'english', screen: 'tutor-chat', route: `/tutor/${ids.tutor}` })] : []),
       offlineScreen({ mode: 'english', screen: 'cinema', route: '/cinema' }),

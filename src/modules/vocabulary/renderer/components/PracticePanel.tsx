@@ -111,7 +111,14 @@ function buildRounds(mode: Mode, items: VocabItem[], pool: WordLike[]): Round[] 
 }
 
 // Chọn chế độ luyện và bắt đầu
-export function PracticePanel({ onGoToBank }: { onGoToBank: () => void }) {
+export function PracticePanel({
+  onGoToBank,
+  onSessionChange,
+}: {
+  onGoToBank: () => void
+  /** Báo trang khi phiên luyện bắt đầu hoặc kết thúc (trang ẩn tiêu đề và khối tóm tắt khi đang luyện, PLAN 4.7) */
+  onSessionChange?: (running: boolean) => void
+}) {
   const L = useL()
   const bank = useApi('vocab:list', { limit: 500, sort: 'recent' })
   const [extras, setExtras] = useState<WordLike[]>([])
@@ -131,6 +138,13 @@ export function PracticePanel({ onGoToBank }: { onGoToBank: () => void }) {
       alive = false
     }
   }, [])
+
+  const running = !!mode && rounds.length > 0
+  useEffect(() => {
+    onSessionChange?.(running)
+  }, [running, onSessionChange])
+  // Rời tab giữa phiên thì trang hiện lại tiêu đề
+  useEffect(() => () => onSessionChange?.(false), [onSessionChange])
 
   const items = useMemo(() => bank.data?.items ?? [], [bank.data])
   const pool = useMemo<WordLike[]>(() => [...items, ...extras], [items, extras])
@@ -195,7 +209,7 @@ export function PracticePanel({ onGoToBank }: { onGoToBank: () => void }) {
           <button
             key={m.id}
             onClick={() => start(m.id)}
-            className="group flex items-start gap-4 rounded-card border border-line bg-surface p-5 text-left transition hover:-translate-y-0.5 hover:border-accent"
+            className="group flex items-start gap-4 rounded-card border border-line bg-surface p-5 text-left transition-colors hover:border-accent"
             data-testid={`practice-${m.id}`}
           >
             <div className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent/15 text-accent">
@@ -298,7 +312,7 @@ function Session({ rounds, onExit, onAgain }: { rounds: Round[]; onExit: () => v
     <div className="mx-auto max-w-2xl" data-testid="practice-session">
       <div className="mb-4 flex items-center gap-3">
         <Button size="sm" variant="ghost" onClick={onExit}>
-          {L('Quit', 'Thóat')}
+          {L('Quit', 'Thoát')}
         </Button>
         <ProgressBar value={index} max={rounds.length} className="flex-1" />
         <span className="text-body text-muted tabular-nums">
@@ -309,7 +323,12 @@ function Session({ rounds, onExit, onAgain }: { rounds: Round[]; onExit: () => v
         key={index}
         initial={{ opacity: 0, x: 12 }}
         animate={{ opacity: 1, x: 0 }}
-        className="rounded-card border border-line bg-surface p-6"
+        // Câu trắc nghiệm (QuizQuestion) đã có khung thẻ riêng: không lồng thẻ trong thẻ
+        className={
+          round.mode === 'meaning' || round.mode === 'listening'
+            ? undefined
+            : 'rounded-card border border-line bg-surface p-6'
+        }
       >
         {round.mode === 'spelling' && <SpellingRound item={round.item} onResult={record} answered={answered} />}
         {round.mode === 'cloze' && (

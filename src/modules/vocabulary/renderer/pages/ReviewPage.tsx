@@ -316,7 +316,7 @@ function RatingButtons({
           data-testid={`review-rate-${r.value}`}
         >
           <span className="font-semibold">{tx(r.label)}</span>
-          <span className="text-caption opacity-80">{formatIntervalLabel(card.preview[r.value], lang)}</span>
+          <span className="text-caption">{formatIntervalLabel(card.preview[r.value], lang)}</span>
           <span className="mt-1">
             <Kbd>{r.key}</Kbd>
           </span>

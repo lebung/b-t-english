@@ -1,7 +1,10 @@
 // Từ vựng theo cấp CEFR (CEFR-J/Octanove, NGSL, nghĩa Wiktionary, ví dụ Tatoeba); thêm từ vào sổ
+// Mỗi dòng lưu được từng từ và bấm để mở: từ đã có mở chi tiết từ, từ chưa có mở Từ điển (PLAN 4.7)
 import { BookmarkPlus, CheckCircle2, Search } from 'lucide-react'
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { Cefr } from '@shared/content'
+import type { LevelWord, VocabItem } from '@shared/types'
 import { CEFR_LEVELS } from '@shared/content'
 import {
   Badge,
@@ -9,6 +12,7 @@ import {
   CefrBadge,
   EmptyState,
   ErrorState,
+  IconButton,
   Input,
   LoadingBlock,
   ProgressBar,
@@ -19,12 +23,17 @@ import { SpeakButton } from '@/components/learning'
 import { useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
+import { levelWordToSave, pickLevelExample } from '../lib/levelWords'
 
 const PAGE = 30
 
 // Duyệt từ theo cấp CEFR và thêm vào sổ
-export function LevelsPanel({ onAdded }: { onAdded: () => void }) {
+export function LevelsPanel({ onAdded, onOpen }: { onAdded: () => void; onOpen: (item: VocabItem) => void }) {
   const L = useL()
+  const navigate = useNavigate()
+  // Từ đang lưu lẻ và từ vừa lưu (hiện "đã có" ngay, trước khi danh sách tải lại)
+  const [savingWord, setSavingWord] = useState<string | null>(null)
+  const [justSaved, setJustSaved] = useState<Set<string>>(() => new Set())
   const [cefr, setCefr] = useState<Cefr>('A1')
   const [query, setQuery] = useState('')
   const [unsavedOnly, setUnsavedOnly] = useState(false)
@@ -57,6 +66,45 @@ export function LevelsPanel({ onAdded }: { onAdded: () => void }) {
     } finally {
       setAdding(false)
     }
+  }
+
+  // Lưu đúng một từ đang thấy
+  const saveOne = async (w: LevelWord) => {
+    setSavingWord(w.word)
+    try {
+      const res = await api('vocab:save', levelWordToSave(w))
+      setJustSaved((prev) => new Set(prev).add(w.word))
+      useApp.getState().toast({
+        kind: 'success',
+        title: res.created
+          ? L(`Saved “${w.word}”`, `Đã lưu “${w.word}”`)
+          : L(`“${w.word}” is already in your word bank`, `“${w.word}” đã có trong kho từ`),
+      })
+      void useApp.getState().refreshGame()
+      onAdded()
+      void page.reload()
+    } catch (e) {
+      useApp.getState().toast({ kind: 'error', title: toApiError(e).message })
+    } finally {
+      setSavingWord(null)
+    }
+  }
+
+  // Mở một từ: đã có trong kho thì mở chi tiết từ, chưa có thì tra ở Từ điển
+  const openWord = async (w: LevelWord, saved: boolean) => {
+    if (saved) {
+      try {
+        const res = await api('vocab:list', { query: w.word, limit: 500 })
+        const item = res.items.find((x) => x.word.trim().toLowerCase() === w.word.trim().toLowerCase())
+        if (item) {
+          onOpen(item)
+          return
+        }
+      } catch {
+        // không đọc được kho thì tra từ điển như từ chưa có
+      }
+    }
+    navigate(`/vocabulary/dictionary?lookup=${encodeURIComponent(w.word)}`)
   }
 
   const levels = page.data?.levels
@@ -106,7 +154,6 @@ export function LevelsPanel({ onAdded }: { onAdded: () => void }) {
           {L('Only new words', 'Chỉ từ chưa có')}
         </label>
         <Button
-          variant="primary"
           icon={<BookmarkPlus className="size-4" />}
           loading={adding}
           onClick={() => void add(20)}
@@ -140,31 +187,57 @@ export function LevelsPanel({ onAdded }: { onAdded: () => void }) {
             {L(`${page.data.total} words, most frequent first`, `${page.data.total} từ, từ thông dụng nhất đứng trước`)}
           </div>
           <ul className="grid gap-2 lg:grid-cols-2">
-            {page.data.items.map((w) => (
-              <li
-                key={w.word}
-                className={cx('rounded-card border p-3', w.saved ? 'border-success/30 bg-success/5' : 'border-line')}
-                data-testid="vocab-level-word"
-              >
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold">{w.word}</span>
-                  {w.ipa && <span className="font-mono text-caption text-muted">{w.ipa}</span>}
-                  <SpeakButton text={w.word} />
-                  <span className="text-caption text-faint">{w.pos.join(', ')}</span>
-                  {w.saved && (
-                    <Badge tone="success" className="ml-auto">
-                      <CheckCircle2 className="size-3" /> {L('in bank', 'đã có')}
-                    </Badge>
+            {page.data.items.map((w) => {
+              const saved = w.saved || justSaved.has(w.word)
+              const ex = pickLevelExample(w.examples)
+              return (
+                <li
+                  key={w.word}
+                  className={cx(
+                    'flex items-start gap-1 rounded-card border p-1.5',
+                    saved ? 'border-success/30 bg-success/5' : 'border-line',
                   )}
-                </div>
-                <div className="mt-1 text-body">{w.meaningsVi.join('; ')}</div>
-                {w.examples[0] && (
-                  <div className="mt-1.5 text-caption text-muted" title={`Tatoeba ${w.examples[0].source}`}>
-                    <span className="italic">{w.examples[0].en}</span> — {w.examples[0].vi}
+                  data-testid="vocab-level-word"
+                >
+                  <button
+                    type="button"
+                    onClick={() => void openWord(w, saved)}
+                    className="min-w-0 flex-1 rounded-control p-1.5 text-left transition-colors hover:bg-surface-2"
+                    data-testid="vocab-level-open"
+                    title={saved ? L('Open word', 'Mở từ') : L('Look up in the dictionary', 'Tra trong Từ điển')}
+                  >
+                    <span className="flex flex-wrap items-baseline gap-x-2">
+                      <span className="font-display text-lg font-semibold">{w.word}</span>
+                      {w.ipa && <span className="font-mono text-caption text-muted">{w.ipa}</span>}
+                      <span className="text-caption text-faint">{w.pos.join(', ')}</span>
+                    </span>
+                    <span className="mt-0.5 block text-body">{w.meaningsVi.join('; ')}</span>
+                    {ex && (
+                      <span className="mt-1 block text-caption text-muted" title={`Tatoeba ${ex.source}`}>
+                        <span className="italic">{ex.en}</span> — {ex.vi}
+                      </span>
+                    )}
+                  </button>
+                  <div className="flex shrink-0 items-center gap-0.5 pt-1">
+                    <SpeakButton text={w.word} />
+                    {saved ? (
+                      <Badge tone="success" className="mx-1">
+                        <CheckCircle2 className="size-3" /> {L('in bank', 'đã có')}
+                      </Badge>
+                    ) : (
+                      <IconButton
+                        label={L(`Save “${w.word}” to word bank`, `Lưu “${w.word}” vào kho từ`)}
+                        onClick={() => void saveOne(w)}
+                        disabled={savingWord !== null}
+                        data-testid="vocab-level-save"
+                      >
+                        <BookmarkPlus className="size-4" />
+                      </IconButton>
+                    )}
                   </div>
-                )}
-              </li>
-            ))}
+                </li>
+              )
+            })}
           </ul>
           {page.data.total > page.data.items.length && (
             <div className="text-center">

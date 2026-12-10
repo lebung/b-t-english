@@ -150,6 +150,27 @@ test('English: word lists by CEFR level fill the word bank; a course unit can be
       .filter({ hasText: /đã có|in bank/ })
       .first(),
   ).toBeVisible()
+  // PLAN 4.7: lưu đúng một từ trên dòng, từ đã có mở chi tiết từ; dải tóm tắt một dòng thay khối số liệu
+  await expect(page.getByTestId('vocab-stats')).toHaveCount(0)
+  await expect(page.getByTestId('vocab-summary')).toBeVisible()
+  await page.getByTestId('vocab-level-B1').click()
+  const firstB1 = page.getByTestId('vocab-level-word').first()
+  await firstB1.getByTestId('vocab-level-save').click()
+  await expect(firstB1).toContainText(/đã có|in bank/)
+  await firstB1.getByTestId('vocab-level-open').click()
+  await expect(page.getByTestId('vocab-detail')).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: /Đóng|Close/ }).first().click()
+  await expect(page.getByTestId('vocab-detail')).toHaveCount(0)
+
+  // Đang luyện thì ẩn tiêu đề trang và dải tóm tắt; thoát thì hiện lại
+  await go(page, '/vocabulary/practice')
+  await expect(page.getByRole('heading', { level: 1, name: /Từ vựng|Vocabulary/ })).toBeVisible()
+  await page.getByTestId('practice-meaning').click()
+  await expect(page.getByTestId('practice-session')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /Từ vựng|Vocabulary/ })).toHaveCount(0)
+  await expect(page.getByTestId('vocab-summary')).toHaveCount(0)
+  await page.getByRole('button', { name: /Thoát|Quit/ }).click()
+  await expect(page.getByTestId('vocab-summary')).toBeVisible()
 
   await go(page, '/journey/course')
   await expect(page.locator('[data-testid^="course-checkpoint-"]').first()).toBeVisible()
