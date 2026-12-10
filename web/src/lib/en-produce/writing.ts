@@ -413,9 +413,9 @@ export function liveChecklist(
   )
 }
 
-// Tiêu đề hiển thị của bài nộp
+// Tiêu đề hiển thị của bài nộp (viết tự do: tên tiếng Việt như máy tính; chỉ hiển thị, nhật ký hoạt động giữ nguyên)
 export const submissionTitle = (s: Submission, prompt: WritingPrompt | null) =>
-  prompt?.title ?? (s.promptText ? s.promptText.slice(0, 60) : 'Free writing')
+  prompt?.title ?? (s.promptText ? s.promptText.slice(0, 60) : 'Viết tự do')
 
 // Thống kê lịch sử
 export function historyStats(subs: Submission[]) {

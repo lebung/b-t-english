@@ -1,23 +1,13 @@
 // Trình soạn viết: đếm từ theo mục tiêu, đồng hồ (bấm giờ kiểu IELTS), tự lưu nháp theo tài khoản, số đo trực tiếp,
 // danh sách tự kiểm tra offline (thay LanguageTool), nộp lưu offline hoặc nộp để AI nhận xét
-import { ChevronDown, ChevronUp, Hourglass, Lightbulb, ListChecks, Save, Send, Timer } from 'lucide-react'
+import { ChevronDown, ChevronUp, Lightbulb, ListChecks, Send } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { WRITING_TASK_TYPES, type WritingPrompt } from '@shared/content'
 import { textMetrics } from '@core/text'
 import { usePageTitle } from '../../../components/Page'
-import {
-  ActionBar,
-  Button,
-  Card,
-  Chip,
-  cx,
-  NotFoundState,
-  Notice,
-  ProgressBar,
-  Sheet,
-  Toggle,
-} from '../../../components/ui'
+import { WritingStrip } from '../../../components/WritingStrip'
+import { ActionBar, Button, Card, Chip, cx, NotFoundState, Notice, Sheet, Toggle } from '../../../components/ui'
 import { aiErrorText } from '../../../lib/ai'
 import {
   draftKey,
@@ -29,7 +19,7 @@ import {
 } from '../../../lib/en-produce/writing'
 import { useApp } from '../../../store'
 import { promptById, submitWriting } from './data'
-import { CefrChip, Checklist, formatClock, MetricsPanel, OfflineCheckHelp, TASK_META, TEXTAREA_CLS } from './shared'
+import { CefrChip, Checklist, MetricsPanel, OfflineCheckHelp, TASK_META, TEXTAREA_CLS } from './shared'
 
 // Đọc nháp đã lưu, storage lỗi thì coi như không có
 function readDraft(key: string): Draft | null {
@@ -78,7 +68,8 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
   const [text, setText] = useState(initial?.text ?? '')
   const [topic, setTopic] = useState(initial?.topic ?? '')
   const [taskType, setTaskType] = useState<TaskType>(prompt?.taskType ?? initial?.taskType ?? 'free')
-  const [savedAt, setSavedAt] = useState<string | null>(initial?.savedAt ?? null)
+  // Chữ đã ghi vào nháp lần gần nhất: khác chữ đang gõ thì dải đếm báo "Đang lưu…"
+  const [savedText, setSavedText] = useState<string | null>(initial?.text ?? null)
   const [showTask, setShowTask] = useState(true)
   const [showVi, setShowVi] = useState(true)
   const [showHints, setShowHints] = useState(false)
@@ -98,7 +89,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
     const t = window.setTimeout(() => {
       const now = new Date().toISOString()
       writeDraft(key, { text, topic, taskType, savedAt: now })
-      if (text.trim()) setSavedAt(now)
+      setSavedText(text)
     }, 800)
     return () => window.clearTimeout(t)
   }, [key, text, topic, taskType])
@@ -135,11 +126,19 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
     }
   }
 
-  const wordTone = words < minWords || words > maxWords ? 'warning' : 'success'
-  const savedTime = savedAt ? new Date(savedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : ''
+  const save = !text.trim() ? 'idle' : savedText === text ? 'saved' : 'saving'
 
   return (
     <div className="space-y-3">
+      {/* Số từ, thời gian và trạng thái lưu dính ở đầu màn: bàn phím iPhone không che (p-en-b-06) */}
+      <WritingStrip
+        words={words}
+        minWords={minWords}
+        maxWords={maxWords}
+        remainingSec={remaining}
+        elapsedSec={elapsed}
+        save={save}
+      />
       <Card>
         <div className="flex flex-wrap items-center gap-2 text-caption text-muted">
           <Chip tone="accent">
@@ -281,31 +280,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
         </ul>
       </Card>
 
-      <ActionBar className="block space-y-2">
-        <div className="flex items-center justify-between gap-2 text-caption tabular-nums text-muted">
-          <span>
-            {words} / {minWords}–{maxWords} từ
-          </span>
-          <span className="flex items-center gap-1 truncate">
-            <Save className="size-3" />
-            {savedAt && text.trim() ? `Đã lưu nháp ${savedTime}` : 'Tự lưu nháp'}
-          </span>
-          <span
-            className={cx(
-              'flex items-center gap-1 font-medium',
-              remaining !== null && remaining <= 300 && 'text-warning',
-              remaining !== null && remaining <= 0 && 'text-danger',
-            )}
-          >
-            {remaining !== null ? <Hourglass className="size-3" /> : <Timer className="size-3" />}
-            {remaining !== null ? (remaining > 0 ? formatClock(remaining) : 'Hết giờ') : formatClock(elapsed)}
-          </span>
-        </div>
-        <ProgressBar value={Math.min(words, maxWords) / maxWords} tone={wordTone} mark={minWords / maxWords} />
-        {words > 0 && words < minWords && (
-          <p className="text-caption text-warning">Viết thêm ít nhất {minWords - words} từ.</p>
-        )}
-        {words > maxWords && <p className="text-caption text-warning">Vượt giới hạn số từ – hãy viết gọn hơn.</p>}
+      <ActionBar className="block">
         <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2">
           <Button
             disabled={words < 1 || pending !== null}

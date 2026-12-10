@@ -14,6 +14,8 @@ interface Fixture {
   running: unknown
   practice5: { items: { select: number }[] } | null
   datasets: Record<'fresh' | 'empty' | 'main' | 'sample' | 'sampleDone', PushRow[]>
+  /** Khóa vài bản ghi mẫu (bài viết có kết quả, bài IELTS…) */
+  meta: { writing?: string; ielts?: string }
 }
 interface Cloud {
   userId: string

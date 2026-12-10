@@ -3,7 +3,7 @@
 import {
   BookmarkPlus,
   CheckCircle2,
-  GraduationCap,
+  ChevronRight,
   History,
   ListChecks,
   PenLine,
@@ -12,9 +12,11 @@ import {
   Sparkles,
   Trophy,
 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import type { WritingFeedback } from '@shared/types'
+import { useOnline } from '@shared/useOnline'
+import { rewriteLabel, writingLevelLine, WRITING_TEXT } from '@shared/writingStudio'
 import { usePageTitle } from '../../../components/Page'
 import {
   Button,
@@ -28,6 +30,7 @@ import {
   Segmented,
 } from '../../../components/ui'
 import { aiErrorText } from '../../../lib/ai'
+import { matchTopic } from '../../../lib/en-core/grammar'
 import { hasWord, saveWordsRows } from '../../../lib/en-media/common'
 import { buildView, submissionTitle, type Submission, type SubmissionView } from '../../../lib/en-produce/writing'
 import { useApp } from '../../../store'
@@ -81,6 +84,15 @@ function Result({ s, nav }: { s: Submission; nav: NavState }) {
   const meta = taskMeta(s.taskType)
   const [aiError, setAiError] = useState<string | null>(nav.aiError ?? null)
   const [analyzing, setAnalyzing] = useState(false)
+  // Ô sửa của Vòng 2: nút chính ở thẻ điểm cuộn tới và đặt con trỏ vào đây
+  const fixRef = useRef<HTMLTextAreaElement | null>(null)
+  const goFix = () => {
+    const el = fixRef.current
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el.focus({ preventScroll: true })
+  }
+  const selfCorrect = <SelfCorrect s={s} view={view} fixRef={fixRef} />
 
   // Xin (lại) phản hồi AI cho bài đã lưu
   const analyze = async () => {
@@ -124,13 +136,12 @@ function Result({ s, nav }: { s: Submission; nav: NavState }) {
         </Notice>
       )}
 
+      {/* Vòng 2 nằm ngay sau danh sách lỗi (bản AI) hoặc danh sách tự kiểm tra (bản trong máy) – d-en-productive-03 */}
       {fb ? (
-        <FeedbackView s={s} view={view} fb={fb} />
+        <FeedbackView s={s} view={view} fb={fb} onFix={goFix} selfCorrect={selfCorrect} />
       ) : (
-        <OfflineView s={s} view={view} onAnalyze={analyze} analyzing={analyzing} />
+        <OfflineView s={s} view={view} onAnalyze={analyze} analyzing={analyzing} selfCorrect={selfCorrect} />
       )}
-
-      <SelfCorrect s={s} view={view} />
 
       <div className="grid grid-cols-2 gap-2">
         <Button icon={<History className="size-4" />} onClick={() => navigate('/writing/history')}>
@@ -142,7 +153,7 @@ function Result({ s, nav }: { s: Submission; nav: NavState }) {
             navigate(prompt ? `/writing/write?prompt=${encodeURIComponent(prompt.id)}` : '/writing/write?free=1')
           }
         >
-          Viết bài mới
+          {rewriteLabel(!!prompt)}
         </Button>
       </div>
     </div>
@@ -155,14 +166,32 @@ function OfflineView({
   view,
   onAnalyze,
   analyzing,
+  selfCorrect,
 }: {
   s: Submission
   view: SubmissionView
   onAnalyze: () => Promise<void>
   analyzing: boolean
+  selfCorrect: ReactNode
 }) {
+  const online = useOnline()
   return (
     <>
+      {/* Việc chính của bài chưa chấm: xin AI nhận xét (ngoại tuyến thì khóa, ghi Cần mạng) */}
+      <Card className="space-y-3" data-testid="writing-analyze">
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <Sparkles className="size-4 text-accent" /> Muốn nhận xét chi tiết?
+        </p>
+        <Button
+          variant="primary"
+          className="w-full"
+          loading={analyzing}
+          disabled={!online}
+          onClick={() => void onAnalyze()}
+        >
+          {online ? 'Nhận xét bằng AI' : 'Nhận xét bằng AI · Cần mạng'}
+        </Button>
+      </Card>
       <Card>
         <div className="mb-2 flex items-center justify-between gap-2">
           <h2 className="font-semibold">Kiểm tra trong máy</h2>
@@ -177,21 +206,17 @@ function OfflineView({
         </p>
         <Checklist items={view.checklist} />
       </Card>
-      <Card>
-        <h2 className="mb-2 text-sm font-semibold text-muted">Bài của bạn</h2>
-        <p className="whitespace-pre-wrap break-words leading-loose">{s.originalText}</p>
-      </Card>
-      <Card>
-        <MetricsPanel metrics={s.metrics} />
-      </Card>
-      <Card className="space-y-3">
-        <p className="flex items-center gap-2 text-sm font-medium">
-          <Sparkles className="size-4 text-accent" /> Muốn nhận xét chi tiết?
-        </p>
-        <Button variant="primary" className="w-full" loading={analyzing} onClick={() => void onAnalyze()}>
-          Nhận xét bằng AI
-        </Button>
-      </Card>
+      {selfCorrect}
+      <details className="rounded-card border border-line bg-surface p-4">
+        <summary className="cursor-pointer text-sm font-semibold text-muted">Bài gốc</summary>
+        <p className="mt-3 whitespace-pre-wrap break-words leading-loose">{s.originalText}</p>
+      </details>
+      <details className="rounded-card border border-line bg-surface p-4">
+        <summary className="cursor-pointer text-sm font-semibold text-muted">Số đo bài viết</summary>
+        <div className="mt-3">
+          <MetricsPanel metrics={s.metrics} />
+        </div>
+      </details>
     </>
   )
 }
@@ -199,13 +224,28 @@ function OfflineView({
 type Tab = 'diff' | 'marked' | 'corrected' | 'original'
 
 // Phản hồi AI: điểm, diff, lỗi bấm được, từ vựng
-function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb: WritingFeedback }) {
+function FeedbackView({
+  s,
+  view,
+  fb,
+  onFix,
+  selfCorrect,
+}: {
+  s: Submission
+  view: SubmissionView
+  fb: WritingFeedback
+  onFix: () => void
+  selfCorrect: ReactNode
+}) {
   const cache = useApp((st) => st.cache)
   const [tab, setTab] = useState<Tab>('diff')
   const [selected, setSelected] = useState<number | null>(null)
   const errorRefs = useRef<(HTMLLIElement | null)[]>([])
   const [savedMsg, setSavedMsg] = useState<string | null>(null)
   const score = view.score ?? 0
+  const levelLine = writingLevelLine(fb.cefrEstimate, fb.ieltsBandEstimate, s.taskType)
+  // Chủ điểm "Nên ôn tiếp" khớp được bài ngữ pháp thì thành liên kết
+  const topics = useMemo(() => fb.studyTopics.map((t) => ({ label: t, topic: matchTopic(t) })), [fb.studyTopics])
 
   useEffect(() => {
     if (selected !== null) errorRefs.current[selected]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
@@ -233,24 +273,22 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
 
   return (
     <>
-      <Card>
+      {/* Một thang chính /10; CEFR (và band nếu là đề IELTS) chỉ là dòng phụ "Tương đương" (d-en-productive-03) */}
+      <Card data-testid="writing-score">
         <div className="flex items-center gap-4">
           <div className="flex size-20 shrink-0 flex-col items-center justify-center rounded-full border-4 border-accent/60">
             <span className="text-title font-semibold tabular-nums">{score}</span>
-            <span className="text-caption text-muted">/ 10</span>
+            <span className="text-caption text-muted">{WRITING_TEXT.vi.scoreOf}</span>
           </div>
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-1.5">
               <Chip tone="accent">
                 <Sparkles className="size-3" /> AI
               </Chip>
-              <span className="flex items-center gap-1 text-caption text-muted">
-                CEFR <CefrChip level={fb.cefrEstimate} />
-              </span>
-              {fb.ieltsBandEstimate !== null && (
-                <Chip tone="success">
-                  <GraduationCap className="size-3" /> IELTS ≈ {fb.ieltsBandEstimate.toFixed(1)}
-                </Chip>
+              {levelLine && (
+                <span className="text-caption text-muted" data-testid="writing-level">
+                  {levelLine}
+                </span>
               )}
             </div>
             <p className="text-sm leading-relaxed">{fb.overallComment}</p>
@@ -270,6 +308,15 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
             </div>
           ))}
         </div>
+        <Button
+          variant="primary"
+          className="mt-4 w-full"
+          icon={<PenLine className="size-4" />}
+          onClick={onFix}
+          data-testid="writing-fix"
+        >
+          {WRITING_TEXT.vi.selfCorrect}
+        </Button>
       </Card>
 
       <Card>
@@ -354,6 +401,8 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
         </ul>
       )}
 
+      {selfCorrect}
+
       {fb.naturalAlternatives.length > 0 && (
         <>
           <SectionTitle>Diễn đạt tự nhiên hơn</SectionTitle>
@@ -416,20 +465,31 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
 
       {fb.studyTopics.length > 0 && (
         <>
-          <SectionTitle>Nên ôn tiếp</SectionTitle>
-          <div className="flex flex-wrap gap-2 px-1">
-            {fb.studyTopics.map((t) => (
-              <Chip key={t} tone="accent" className="px-2.5 py-1 text-caption">
-                {t}
-              </Chip>
-            ))}
+          <SectionTitle>{WRITING_TEXT.vi.studyNext}</SectionTitle>
+          <div className="flex flex-wrap gap-2 px-1" data-testid="writing-study">
+            {topics.map(({ label, topic }) =>
+              topic ? (
+                <Link
+                  key={label}
+                  to={`/grammar/topic/${topic.id}`}
+                  className="inline-flex min-h-11 items-center gap-1 rounded-control border border-line bg-surface px-3 text-footnote font-medium text-accent active:bg-surface-2"
+                >
+                  {label}
+                  <ChevronRight className="size-4" />
+                </Link>
+              ) : (
+                <Chip key={label} tone="neutral" className="px-2.5 py-1 text-caption">
+                  {label}
+                </Chip>
+              ),
+            )}
           </div>
         </>
       )}
 
       <details className="mt-3 rounded-card border border-line bg-surface p-4">
         <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-muted">
-          <ListChecks className="size-4" /> Danh sách tự kiểm tra offline
+          <ListChecks className="size-4" /> Danh sách tự kiểm tra trong máy
         </summary>
         <div className="mt-3">
           <Checklist items={view.checklist} />
@@ -457,7 +517,15 @@ interface RecheckState {
 }
 
 // Vòng 2: tự sửa bài
-function SelfCorrect({ s, view }: { s: Submission; view: SubmissionView }) {
+function SelfCorrect({
+  s,
+  view,
+  fixRef,
+}: {
+  s: Submission
+  view: SubmissionView
+  fixRef: RefObject<HTMLTextAreaElement | null>
+}) {
   const fb = s.feedback
   const base = s.selfCorrectedText ?? s.originalText
   const [text, setText] = useState(base)
@@ -479,9 +547,9 @@ function SelfCorrect({ s, view }: { s: Submission; view: SubmissionView }) {
   }
 
   return (
-    <Card className="space-y-3">
+    <Card className="space-y-3" data-testid="writing-self-correct">
       <div>
-        <h2 className="font-semibold">Vòng 2: tự sửa bài</h2>
+        <h2 className="font-semibold">{WRITING_TEXT.vi.selfCorrectTitle}</h2>
         <p className="text-sm text-muted">
           {fb
             ? 'Tự sửa lỗi mà không chép bản sửa – đây là cách nhanh nhất để không lặp lại lỗi.'
@@ -489,6 +557,7 @@ function SelfCorrect({ s, view }: { s: Submission; view: SubmissionView }) {
         </p>
       </div>
       <textarea
+        ref={fixRef}
         value={text}
         onChange={(e) => setText(e.target.value)}
         maxLength={12000}
@@ -505,8 +574,9 @@ function SelfCorrect({ s, view }: { s: Submission; view: SubmissionView }) {
           <Button variant="ghost" icon={<RotateCcw className="size-4" />} onClick={() => setText(s.originalText)}>
             Đặt lại
           </Button>
+          {/* Thành nút chính khi đã có chỗ sửa; trước đó nút chính là "Tự sửa bài" ở thẻ điểm */}
           <Button
-            variant="primary"
+            variant={changed ? 'primary' : 'secondary'}
             icon={<Send className="size-4" />}
             loading={pending}
             disabled={!text.trim() || !changed}
