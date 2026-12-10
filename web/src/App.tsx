@@ -148,15 +148,18 @@ const DETAIL: { prefix: string; key: MsgKey; back: string; focus?: boolean }[] =
   { prefix: '/code/result/', key: 'title.result', back: '/code/history' },
 ]
 
-// Áp giao diện sáng/tối và ngôn ngữ lên tài liệu
+// Áp giao diện sáng/tối, màu chế độ (luật :root[data-mode] trong styles.css) và ngôn ngữ lên tài liệu
 function useThemeAndLang() {
   const theme = useApp((s) => s.theme)
+  const mode = useApp((s) => s.mode)
   const lang = useApp((s) => s.lang)
   useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: light)')
     const apply = () => {
       const resolved = theme === 'system' ? (media.matches ? 'light' : 'dark') : theme
       document.documentElement.dataset.theme = resolved
+      // Cùng hiệu ứng với theme để đổi sáng/tối không giữ màu nhấn cũ; Tiếng Anh giữ màu xanh mặc định
+      document.documentElement.dataset.mode = mode
       document
         .querySelector('meta[name="theme-color"]')
         ?.setAttribute('content', resolved === 'light' ? '#f3f3f3' : '#202020')
@@ -164,7 +167,7 @@ function useThemeAndLang() {
     apply()
     media.addEventListener('change', apply)
     return () => media.removeEventListener('change', apply)
-  }, [theme])
+  }, [theme, mode])
   useEffect(() => {
     document.documentElement.lang = lang
   }, [lang])

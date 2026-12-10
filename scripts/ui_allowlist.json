@@ -4,7 +4,7 @@
     {
       "file": "src/modules/*/renderer/index.tsx",
       "counter": "hex",
-      "reason": "Màu nhấn và màu logo trong modeHome.look; bỏ khi chuyển sang src/shared/modeAccents.ts (việc 1.1)"
+      "reason": "Màu logo (brand) trong modeHome.look; màu nhấn đã chuyển sang src/shared/modeAccents.ts (việc 1.1)"
     },
     {
       "file": "src/shared/modeAccents.ts",

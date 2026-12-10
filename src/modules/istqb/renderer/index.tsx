@@ -10,6 +10,7 @@ import {
   MessageCircleQuestion,
 } from 'lucide-react'
 import { lazy } from 'react'
+import { MODE_ACCENTS } from '@shared/modeAccents'
 import type { ModuleRenderer } from '../../types.renderer'
 import { IstqbBadge } from './components/IstqbBadge'
 
@@ -120,7 +121,7 @@ export const istqbRenderer: ModuleRenderer = {
       desc: { en: 'Software testing exam prep', vi: 'Luyện thi kiểm thử phần mềm' },
       tag: { en: 'Software testing exam', vi: 'Luyện thi kiểm thử' },
       icon: BookCheck,
-      accent: { dark: '#A9A3FF', light: '#4B40B8' },
+      accent: MODE_ACCENTS.istqb,
       brand: { bg: '#4B3FB8', mark: '#FFC857', marks: [{ d: 'M60 200 L88 222 L150 182', width: 16 }] },
       displayFont: "Bahnschrift, 'Segoe UI Variable Display', 'Segoe UI', sans-serif",
     },

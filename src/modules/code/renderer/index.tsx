@@ -1,6 +1,7 @@
 // Phía renderer của mode Code: route, mục sidebar riêng và cấp độ riêng
 import { Award, Code2, Compass, Map as MapIcon } from 'lucide-react'
 import { lazy } from 'react'
+import { MODE_ACCENTS } from '@shared/modeAccents'
 import type { ModuleRenderer } from '../../types.renderer'
 import { CodeLevel } from './components/CodeLevel'
 
@@ -64,7 +65,7 @@ export const codeRenderer: ModuleRenderer = {
       desc: { en: 'Exercises, roadmap and certificates', vi: 'Bài tập, lộ trình và chứng chỉ' },
       tag: { en: 'Exercises and certificates', vi: 'Bài tập và chứng chỉ' },
       icon: Code2,
-      accent: { dark: '#5BD6A0', light: '#0B7A4B' },
+      accent: MODE_ACCENTS.code,
       brand: {
         bg: '#0E7A4E',
         mark: '#8AF0BD',

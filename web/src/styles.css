@@ -50,6 +50,25 @@
   color-scheme: light;
 }
 
+/* Màu nhấn từng chế độ: giá trị từ src/shared/modeAccents.ts (tests/unit/ui-tokens.test.ts so khớp).
+   Tiếng Anh dùng màu xanh mặc định ở trên. */
+:root[data-mode='istqb'] {
+  --accent: #b0abff;
+  --accent-ink: #000000;
+}
+:root[data-mode='code'] {
+  --accent: #5bd6a0;
+  --accent-ink: #000000;
+}
+:root[data-theme='light'][data-mode='istqb'] {
+  --accent: #4b40b8;
+  --accent-ink: #ffffff;
+}
+:root[data-theme='light'][data-mode='code'] {
+  --accent: #086b41;
+  --accent-ink: #ffffff;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-layer: var(--layer);
