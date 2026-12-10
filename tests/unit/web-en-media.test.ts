@@ -147,7 +147,8 @@ describe('common rows', () => {
     ])
     const rows = skillProgressRows(cache, 'listening', 2, NOW)
     expect(rows[0]!.data).toMatchObject({ cefr: 'B1', score: 1, source: 'progress', estimated: 1 })
-    expect(skillLevel(emptyCache('u'), 'listening').cefr).toBe('A2')
+    // Một nguồn trình độ với Lộ trình (PLAN UX 4.3, p-en-a-13): chưa có dữ liệu thì theo mức tự đánh giá, mặc định A1
+    expect(skillLevel(emptyCache('u'), 'listening').cefr).toBe('A1')
   })
 })
 

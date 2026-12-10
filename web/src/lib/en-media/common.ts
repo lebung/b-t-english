@@ -1,12 +1,12 @@
 // Phần dùng chung của VOA, truyện tương tác và phòng nghe trên điện thoại: ghi nhận hoạt động như progress.record,
 // lưu từ vào kho (vocabulary + review_schedules như vocabHub), yêu thích (favorites), tiến độ kỹ năng (skill_levels)
-import { SELF_LEVEL_TO_CEFR } from '@core/cefr'
 import { xpForActivity } from '@core/game'
 import { newCard } from '@core/srs'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
 import type { ActivityType, Skill } from '@shared/types'
 import { activityRows, jsonCol, newKey } from '../progress'
 import { rawRow, type PushRow, type SyncCache } from '../sync'
+import { skillLevel } from '../en-core/common'
 
 // Mốc client_updated_at luôn mới hơn bản đang có (LWW giữ bản mới hơn)
 export function stampAfter(now: Date, previous?: string | null): string {
@@ -63,17 +63,8 @@ export function recordRows(ev: LearningEvent, now: Date, uuid: () => string = ne
   return { rows, xp }
 }
 
-const isCefr = (v: unknown): v is Cefr => typeof v === 'string' && (CEFR_LEVELS as readonly string[]).includes(v)
-
-// Trình độ một kỹ năng: skill_levels, không có thì mức tự đánh giá trong hồ sơ (như learner.skillLevels)
-export function skillLevel(cache: SyncCache | null, skill: Skill): { cefr: Cefr; score: number } {
-  const row = cache ? rawRow(cache, 'skill_levels', skill) : null
-  if (row && isCefr(row.cefr)) return { cefr: row.cefr, score: Number(row.score) || 0 }
-  const profile = cache ? rawRow(cache, 'user_profile', 'singleton') : null
-  const self = String(profile?.self_reported_level ?? '') as keyof typeof SELF_LEVEL_TO_CEFR
-  const overall = profile?.overall_cefr
-  return { cefr: SELF_LEVEL_TO_CEFR[self] ?? (isCefr(overall) ? overall : 'A2'), score: 0 }
-}
+// Trình độ một kỹ năng: một nguồn chung với Lộ trình và các phòng khác (en-core/common, PLAN UX 4.3)
+export { skillLevel }
 
 // Như learner.addSkillProgress: cộng điểm trong bậc, đủ 100 thì lên bậc kế
 export function skillProgressRows(cache: SyncCache | null, skill: Skill, delta: number, now: Date): PushRow[] {

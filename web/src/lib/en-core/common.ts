@@ -95,10 +95,12 @@ export interface SkillLevelView {
   score: number
 }
 
-// Trình độ một kỹ năng; chưa có thì lấy theo mức tự đánh giá như desktop
+// Trình độ một kỹ năng – nguồn duy nhất của điện thoại (PLAN UX 4.3, p-en-a-13; en-media và en-produce dùng lại hàm
+// này). Quy tắc như LearnerService.skillLevels của desktop: dòng skill_levels, chưa có thì theo mức tự đánh giá
+// (chưa có mức tự đánh giá thì như desktop coi là beginner → A1). Điểm kẹp 0..100.
 export function skillLevel(cache: SyncCache | null, skill: Skill): SkillLevelView {
   const row = rowAt(cache, 'skill_levels', skill)?.data
-  if (row && isCefr(row.cefr)) return { skill, cefr: row.cefr, score: n(row.score) }
+  if (row && isCefr(row.cefr)) return { skill, cefr: row.cefr, score: Math.min(100, Math.max(0, n(row.score))) }
   const self = s(rowAt(cache, 'user_profile', 'singleton')?.data.self_reported_level)
   const fallback = (SELF_LEVEL_TO_CEFR as Record<string, Cefr>)[self] ?? 'A1'
   return { skill, cefr: fallback, score: 0 }

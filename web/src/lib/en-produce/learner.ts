@@ -2,6 +2,7 @@
 // cộng tiến độ kỹ năng như desktop (learner.addSkillProgress) và bộ nhớ lỗi (learner_mistakes)
 import { rowOf } from '../progress'
 import { rawRow, type PushRow, type SyncCache } from '../sync'
+import { skillLevel } from '../en-core/common'
 
 export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const
 export type Cefr = (typeof CEFR_LEVELS)[number]
@@ -23,15 +24,8 @@ export function overallCefr(cache: SyncCache | null): Cefr {
   return asCefr(p?.overall_cefr) ?? SELF_LEVEL[String(p?.self_reported_level ?? '')] ?? 'B1'
 }
 
-// Trình độ và điểm 0..100 của một kỹ năng
-export function skillLevel(cache: SyncCache | null, skill: Skill): { cefr: Cefr; score: number } {
-  const r = cache ? rawRow(cache, 'skill_levels', skill) : null
-  const cefr = asCefr(r?.cefr)
-  const score = Number(r?.score)
-  return cefr
-    ? { cefr, score: Number.isFinite(score) ? Math.min(100, Math.max(0, score)) : 0 }
-    : { cefr: overallCefr(cache), score: 0 }
-}
+// Trình độ và điểm 0..100 của một kỹ năng: một nguồn chung (en-core/common, PLAN UX 4.3)
+export { skillLevel }
 
 // Cộng tiến độ kỹ năng: đủ 100 điểm thì lên một bậc CEFR (như desktop)
 export function skillProgressRow(cache: SyncCache | null, skill: Skill, delta: number, now: Date): PushRow {
