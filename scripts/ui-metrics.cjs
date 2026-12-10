@@ -1,6 +1,7 @@
 // npm run ui:metrics – in các dòng ở PLAN §1 đo được bằng công cụ (docs/ux-upgrade/PLAN.md, việc 0.4 và 1.8).
 // Nguồn: ui_contrast.py, ui_census.py, ui_names_scan.py (--json) và manifest.json của lần chụp mới nhất.
-// Cờ: --json, --write-baseline (ghi scripts/ui_metrics_baseline.json), --check (thoát 1 khi số đếm chỉ cho giảm vượt mốc),
+// Cờ: --json, --write-baseline (ghi scripts/ui_metrics_baseline.json), --check (thoát 1 khi số đếm chỉ cho giảm vượt mốc
+//     hoặc số chặn cứng của HARD_ZERO khác 0),
 //     --desktop <thư mục ảnh>, --phone <thư mục ảnh>. Dòng "kiểm tay" không in (ghi ở PROGRESS.md).
 'use strict'
 const { spawnSync } = require('node:child_process')
@@ -11,6 +12,29 @@ const ROOT = path.resolve(__dirname, '..')
 const BASELINE = path.join(__dirname, 'ui_metrics_baseline.json')
 const NO_SHOTS = 'chưa có ảnh'
 const PV = { desktop: 'máy tính', phone: 'điện thoại' }
+
+// Chặn cứng (PLAN việc 1.8): số đếm phải bằng 0 kể từ phần đã làm xong việc đó, dù mốc ghi gì.
+// Mỗi phần phát hành đổi HARD_PHASE sang phần vừa xong; số của phần sau chỉ chạy theo mốc (không vượt).
+// Nút và thẻ tự dựng (rawButton, rawCard) không bao giờ chặn cứng: chỉ không được tăng (ExamKit được miễn).
+const PHASES = ['GĐ1a', 'GĐ1b', 'GĐ1c', 'GĐ2', 'GĐ3', 'GĐ4', 'GĐ5', 'GĐ6']
+const HARD_PHASE = 'GĐ1a'
+const HARD_ZERO = {
+  'census.desktop.arbTextUnder12': 'GĐ1a',
+  'census.phone.arbTextUnder12': 'GĐ1a',
+  'contrast.textFails': 'GĐ1a',
+  'contrast.controlBorderFails': 'GĐ1a',
+  'census.desktop.textWhiteOnAccent': 'GĐ1a',
+  'census.phone.textWhiteOnAccent': 'GĐ1a',
+  'census.phone.cardOverride': 'GĐ1b',
+  'census.phone.bottomBar': 'GĐ1b',
+  'census.phone.backdropBlur': 'GĐ1b',
+  'census.desktop.cardOverride': 'GĐ1c',
+  'census.desktop.backdropBlur': 'GĐ1c',
+  'census.phone.scrollTo': 'GĐ1c',
+  'census.desktop.hex': 'GĐ6',
+  'census.phone.hex': 'GĐ6',
+}
+const hardActive = (k) => k in HARD_ZERO && PHASES.indexOf(HARD_ZERO[k]) <= PHASES.indexOf(HARD_PHASE)
 
 function parseArgs(argv) {
   const a = { json: false, writeBaseline: false, resetBaseline: false, check: false, desktop: null, phone: null }
@@ -23,7 +47,9 @@ function parseArgs(argv) {
     else if (v === '--desktop') a.desktop = argv[++i]
     else if (v === '--phone') a.phone = argv[++i]
     else if (v === '-h' || v === '--help') {
-      console.log('node scripts/ui-metrics.cjs [--json] [--write-baseline] [--reset-baseline] [--check] [--desktop <dir>] [--phone <dir>]')
+      console.log(
+        'node scripts/ui-metrics.cjs [--json] [--write-baseline] [--reset-baseline] [--check] [--desktop <dir>] [--phone <dir>]',
+      )
       process.exit(0)
     } else {
       console.error(`Cờ không rõ: ${v}`)
@@ -353,7 +379,7 @@ function rows(d) {
     both('hex') +
       (c.error
         ? ''
-        : ` · text-white ${c.desktop.counters.textWhite.outside}/${c.phone.counters.textWhite.outside} · bg-white ${c.desktop.counters.bgWhite.outside}/${c.phone.counters.bgWhite.outside}`),
+        : ` · text-white ${c.desktop.counters.textWhite.outside}/${c.phone.counters.textWhite.outside} (trên nền nhấn ${c.desktop.counters.textWhiteOnAccent.outside}/${c.phone.counters.textWhiteOnAccent.outside}) · bg-white ${c.desktop.counters.bgWhite.outside}/${c.phone.counters.bgWhite.outside}`),
     '0 ngoài danh sách',
   ])
   r.push(['Màn lỗi tự dựng', both('errorScreen'), '0'])
@@ -401,8 +427,13 @@ function main() {
     base = JSON.parse(fs.readFileSync(BASELINE, 'utf8'))
     for (const [k, v] of Object.entries(d.ratchet)) {
       const b = base.ratchet && base.ratchet[k]
-      if (typeof b === 'number' && v > b) failed.push({ key: k, baseline: b, now: v })
+      if (hardActive(k) && v > 0) failed.push({ key: k, baseline: 0, now: v, hard: HARD_ZERO[k] })
+      else if (typeof b === 'number' && v > b) failed.push({ key: k, baseline: b, now: v })
     }
+    // Số chặn cứng phải có trong lượt đo (python lỗi hay bộ đếm bị đổi tên cũng là lỗi)
+    for (const k of Object.keys(HARD_ZERO))
+      if (hardActive(k) && !(k in d.ratchet) && !(k in (base.ratchet || {})))
+        failed.push({ key: k, baseline: 0, now: 'thiếu', hard: HARD_ZERO[k] })
     // Số đếm có trong mốc mà lượt này không đo được cũng là lỗi
     for (const k of Object.keys(base.ratchet || {}))
       if (!(k in d.ratchet)) failed.push({ key: k, baseline: base.ratchet[k], now: 'thiếu' })
@@ -420,8 +451,7 @@ function main() {
     if (!args.resetBaseline && fs.existsSync(BASELINE)) {
       const old = JSON.parse(fs.readFileSync(BASELINE, 'utf8')).ratchet || {}
       const merged = { ...old }
-      for (const [k, v] of Object.entries(d.ratchet))
-        merged[k] = typeof old[k] === 'number' ? Math.min(old[k], v) : v
+      for (const [k, v] of Object.entries(d.ratchet)) merged[k] = typeof old[k] === 'number' ? Math.min(old[k], v) : v
       out.ratchet = merged
     }
     fs.writeFileSync(BASELINE, JSON.stringify(out, null, 1) + '\n')
@@ -433,6 +463,9 @@ function main() {
           rows: table.map(([label, now, target]) => ({ label, now, target })),
           ratchet: d.ratchet,
           report: d.report,
+          hardZero: Object.fromEntries(
+            Object.entries(HARD_ZERO).map(([k, from]) => [k, { from, active: hardActive(k), now: d.ratchet[k] }]),
+          ),
           failed,
         },
         null,
@@ -446,11 +479,20 @@ function main() {
     console.log('\n(Truy cập: đo bằng routes.spec.ts và tests/phone. Dòng "kiểm tay" ghi ở PROGRESS.md.)')
     if (args.writeBaseline)
       console.log(`Đã ghi mốc ${path.relative(ROOT, BASELINE)} (${Object.keys(d.ratchet).length} số đếm).`)
+    const active = Object.keys(HARD_ZERO).filter(hardActive)
+    console.log(
+      `\nChặn cứng bằng 0 (tới ${HARD_PHASE}): ` +
+        active.map((k) => `${k} = ${k in d.ratchet ? d.ratchet[k] : '?'}`).join(', '),
+    )
     if (args.check) {
       if (failed.length) {
         console.log(`\nVƯỢT MỐC (${failed.length}):`)
-        for (const f of failed) console.log(`  ${f.key}: ${f.baseline} → ${f.now}`)
-      } else console.log(`\nKiểm mốc: không số đếm nào vượt (${Object.keys(base.ratchet || {}).length} số).`)
+        for (const f of failed)
+          console.log(`  ${f.key}: ${f.hard ? `phải bằng 0 từ ${f.hard}` : f.baseline} → ${f.now}`)
+      } else
+        console.log(
+          `\nKiểm mốc: không số đếm nào vượt (${Object.keys(base.ratchet || {}).length} số, ${active.length} số chặn cứng bằng 0).`,
+        )
     }
   }
   const pyErr = ['contrast', 'census', 'names'].filter((k) => d[k].error)

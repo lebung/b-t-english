@@ -63,11 +63,27 @@
       "reason": "Ba theme trình đọc là bộ token cục bộ (PLAN 4.1), ui_contrast.py kiểm riêng"
     },
     {
-      "file": "web/src/App.tsx",
-      "counter": ["arbText", "arbTextUnder12"],
-      "match": "h-\\[58px\\].*text-\\[11px\\]",
+      "file": "src/modules/cinema/**",
+      "counter": "textWhite",
+      "reason": "Chữ, icon trên khung phim, ảnh bìa và lớp nền đen 55–70% (kiểu \"trên ảnh\" cố định ở PLAN 4.1), không phải trên nền màu nhấn"
+    },
+    {
+      "file": "web/src/screens/en/stories/**",
+      "counter": "textWhite",
+      "reason": "Chữ, icon trên ảnh truyện và lớp nền đen 60–70% (kiểu \"trên ảnh\" cố định ở PLAN 4.1), không phải trên nền màu nhấn"
+    },
+    {
+      "file": "src/renderer/src/pages/settings/GeneralSettings.tsx",
+      "counter": "textWhite",
+      "match": "text-white",
       "limit": 1,
-      "reason": "Nhãn thanh tab dưới của điện thoại 11px theo chuẩn iOS (ngoại lệ duy nhất ở PLAN §1)"
+      "reason": "Icon khóa trên ô màu nhấn chưa mở (ô hiện đúng màu của lựa chọn, mờ 30%), không phải chữ"
+    },
+    {
+      "file": "src/modules/game/renderer/components/RewardsPanel.tsx",
+      "counter": "textWhite",
+      "limit": 1,
+      "reason": "Icon khóa trên lớp đen 35% phủ ô xem trước theme chưa mở, không phải chữ"
     },
     {
       "file": "**/ExamKit/**",

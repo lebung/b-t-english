@@ -23,6 +23,7 @@ COUNTERS = {
     "scrollTo": "window.scrollTo",
     "hex": "mã màu hex",
     "textWhite": "text-white",
+    "textWhiteOnAccent": "text-white trên nền màu nhấn (bg-accent, var(--accent)) – dùng text-accent-ink",
     "bgWhite": "bg-white",
     "rawButton": "<button> thô",
     "rawCard": "thẻ tự dựng (theo tập class)",
@@ -47,6 +48,8 @@ RE_RADIUS = re.compile(
 )
 RE_HEX = re.compile(r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b")
 RE_TEXT_WHITE = re.compile(r"(?<![\w-])(?:[\w\[\]&-]+:)*text-white(?![\w-])")
+# Nền màu nhấn trong cùng thẻ JSX (hoặc cùng dòng khi không nằm trong thẻ): bg-accent, bg-accent/15, var(--accent)
+RE_ACCENT_BG = re.compile(r"(?<![\w-])(?:[\w\[\]&-]+:)*!?bg-accent(?:/\d+)?(?![\w-])|var\(--(?:color-)?accent\)")
 RE_BG_WHITE = re.compile(r"(?<![\w-])(?:[\w\[\]&-]+:)*bg-white(?![\w-])")
 RE_BUTTON = re.compile(r"<button\b")
 RE_BLUR = re.compile(r"backdrop-blur")
@@ -157,6 +160,23 @@ def jsx_tag(s, start):
     return s[start:]
 
 
+def enclosing_tag(s, pos):
+    """Thẻ JSX mở chứa vị trí `pos` (gồm cả className={cx(…)} nhiều dòng); không có thì trả dòng chứa nó."""
+    i = pos
+    for _ in range(40):
+        i = s.rfind("<", 0, i)
+        if i < 0:
+            break
+        if i + 1 < len(s) and s[i + 1].isalpha():
+            tag = jsx_tag(s, i)
+            if i + len(tag) > pos:
+                return tag
+            break
+    ls = s.rfind("\n", 0, pos) + 1
+    le = s.find("\n", pos)
+    return s[ls : le if le >= 0 else len(s)]
+
+
 # Component dùng chung hợp lệ cho nhánh lỗi: ErrorState (màn), Notice (dòng báo trong form), Button
 ERR_OK = ("ErrorState", "Notice", "Button")
 
@@ -219,6 +239,9 @@ def scan_file(s, rel, plat):
         add("hex", m.start(), m.group(0))
     for m in RE_TEXT_WHITE.finditer(s):
         add("textWhite", m.start(), m.group(0))
+        scope = enclosing_tag(s, m.start())
+        if RE_ACCENT_BG.search(scope):
+            add("textWhiteOnAccent", m.start(), " ".join(scope.split())[:120])
     for m in RE_BG_WHITE.finditer(s):
         add("bgWhite", m.start(), m.group(0))
     for m in RE_BUTTON.finditer(s):
