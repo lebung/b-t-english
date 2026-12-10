@@ -1,8 +1,10 @@
-// Làm bài thi: đếm ngược, đi lại tự do, đánh dấu xem lại, lưu từng đáp án ngay. Không hoạt ảnh để giữ tập trung
-import { ArrowLeft, ArrowRight, Clock, Flag, Send, Trash2 } from 'lucide-react'
+// Làm bài thi ở chế độ tập trung (PLAN 2.1): đếm ngược, đi lại tự do, đánh dấu xem lại, lưu từng đáp án ngay.
+// Không hoạt ảnh để giữ tập trung. Thoát qua hộp thoại (Tiếp tục · Lưu và thoát · Hủy bài này)
+import { ArrowLeft, ArrowRight, Clock, Flag, Send } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Badge, Button, ConfirmDialog, cx, ErrorState, Kbd, LoadingBlock } from '@/components/ui'
+import { FocusLayout } from '@/components/learning'
 import { api, toApiError } from '@/lib/api'
 import type { ExamView } from '../../shared/types'
 import { QuestionBody } from '../components/common'
@@ -24,7 +26,7 @@ export default function IstqbExamPage() {
   const [marked, setMarked] = useState<boolean[]>([])
   const [i, setI] = useState(0)
   const [now, setNow] = useState(Date.now())
-  const [confirm, setConfirm] = useState<'submit' | 'discard' | null>(null)
+  const [confirm, setConfirm] = useState<'submit' | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const base = useRef({ elapsed: 0, at: Date.now() })
@@ -102,6 +104,19 @@ export default function IstqbExamPage() {
     }
   }, [exam, navigate])
 
+  // Hủy bài (từ hộp thoại Thoát): xóa lượt chưa nộp rồi về trang chủ ISTQB
+  const discard = useCallback(async () => {
+    if (!exam) return
+    submitted.current = true
+    try {
+      await api('istqb:discard', { attemptId: exam.attemptId })
+      navigate('/istqb', { replace: true })
+    } catch (e) {
+      submitted.current = false
+      setErr(toApiError(e).message)
+    }
+  }, [exam, navigate])
+
   useEffect(() => {
     if (exam && left === 0) void submit()
   }, [exam, left, submit])
@@ -167,8 +182,13 @@ export default function IstqbExamPage() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  if (loadErr) return <ErrorState error={loadErr} />
-  if (!exam || !q) return <LoadingBlock rows={4} />
+  // Đang tải hoặc lỗi: khung tập trung vẫn có nút Thoát (chưa có gì để lưu nên đi luôn)
+  if (loadErr || !exam || !q)
+    return (
+      <FocusLayout title="Bài thi" exit={{ to: '/istqb', confirm: false }} testId="page-istqb-exam-loading">
+        {loadErr ? <ErrorState error={loadErr} /> : <LoadingBlock rows={4} />}
+      </FocusLayout>
+    )
   const total = exam.questions.length
   const isDone = (j: number) => (given[j]?.length ?? 0) === exam.questions[j]!.select
   const answered = exam.questions.filter((_, j) => isDone(j)).length
@@ -176,14 +196,16 @@ export default function IstqbExamPage() {
   const markedList = marked.map((m, j) => (m ? j : -1)).filter((j) => j >= 0)
   const low = left < 300
   const nextOpen = unanswered.find((j) => j > i) ?? unanswered[0]
+  const last = i >= total - 1
 
   return (
-    <div data-testid="page-istqb-exam">
-      <div className="sticky top-0 z-20 -mx-3 -mt-3 mb-5 border-b border-line bg-layer px-3 pt-3 pb-3">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <h1 className="min-w-0 flex-1 truncate font-display text-lg font-semibold" title={exam.title}>
-            {exam.title}
-          </h1>
+    <FocusLayout
+      testId="page-istqb-exam"
+      title={exam.title}
+      scrollKey={i}
+      progress={{ value: answered / total, label: 'Số câu đã trả lời', now: answered, max: total }}
+      status={
+        <>
           <span
             className={cx(
               'flex items-center gap-1.5 rounded-full px-3 py-1 font-code text-body font-semibold tabular-nums',
@@ -195,92 +217,42 @@ export default function IstqbExamPage() {
           >
             <Clock className="size-4" /> {fmt(left)}
           </span>
-          <Button size="sm" variant="ghost" icon={<Trash2 className="size-4" />} onClick={() => setConfirm('discard')}>
-            Hủy bài
+          <span className="text-body text-muted tabular-nums max-[700px]:hidden" data-testid="istqb-answered">
+            <b className="text-text">{answered}</b>/{total} đã trả lời
+          </span>
+        </>
+      }
+      action={
+        <Button
+          icon={<Send className="size-4" />}
+          loading={busy}
+          onClick={() => setConfirm('submit')}
+          data-testid="istqb-submit"
+        >
+          Nộp bài
+        </Button>
+      }
+      exit={{
+        to: '/istqb',
+        onSave: () => save(i, sel, marked[i] ?? false),
+        onDiscard: discard,
+      }}
+      footer={
+        <>
+          <Button icon={<ArrowLeft className="size-4" />} disabled={i === 0} onClick={() => go(i - 1)}>
+            Câu trước
           </Button>
           <Button
-            variant="primary"
-            icon={<Send className="size-4" />}
-            loading={busy}
-            onClick={() => setConfirm('submit')}
-            data-testid="istqb-submit"
+            variant="ghost"
+            className={cx(marked[i] && 'bg-warning/15 text-warning hover:bg-warning/25 hover:text-warning')}
+            icon={<Flag className="size-4" />}
+            onClick={toggleMark}
+            aria-pressed={!!marked[i]}
+            data-testid="istqb-mark"
           >
-            Nộp bài
+            {marked[i] ? 'Đã đánh dấu' : 'Đánh dấu xem lại'}
           </Button>
-        </div>
-        <div className="mt-2.5 flex items-center gap-3 text-caption text-muted">
-          <div
-            className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3"
-            role="progressbar"
-            aria-label="Số câu đã trả lời"
-            aria-valuenow={answered}
-            aria-valuemin={0}
-            aria-valuemax={total}
-          >
-            <div className="h-full rounded-full bg-accent" style={{ width: `${(answered / total) * 100}%` }} />
-          </div>
-          <span className="shrink-0 tabular-nums">
-            <b className="text-text">{answered}</b>/{total} đã trả lời · đạt từ {exam.passScore} câu
-          </span>
-        </div>
-      </div>
-
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
-        <section
-          className="min-w-0 rounded-card border border-line bg-surface p-6 shadow-card"
-          aria-label={`Câu ${i + 1}`}
-        >
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <span className="font-display text-subtitle font-semibold tabular-nums">
-              Câu {i + 1}
-              <span className="text-body-lg font-normal text-faint">/{total}</span>
-            </span>
-            <Badge tone="info">K{q.k}</Badge>
-            <Badge>{q.lo}</Badge>
-            {marked[i] && (
-              <Badge tone="warning">
-                <Flag className="size-3.5" /> Đang đánh dấu
-              </Badge>
-            )}
-            <span className={cx('ml-auto text-caption', q.official ? 'text-info' : 'text-faint')}>{q.originLabel}</span>
-          </div>
-          <QuestionBody
-            translatable
-            fixedLang={exam.examLang ?? 'en'}
-            stem={q.stem}
-            options={q.options}
-            select={q.select}
-            selected={sel}
-            onToggle={toggle}
-            size="lg"
-          />
-          <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-            <Button size="sm" icon={<ArrowLeft className="size-4" />} disabled={i === 0} onClick={() => go(i - 1)}>
-              Câu trước
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              className={cx(marked[i] && 'bg-warning/15 text-warning hover:bg-warning/25 hover:text-warning')}
-              icon={<Flag className="size-4" />}
-              onClick={toggleMark}
-              aria-pressed={!!marked[i]}
-              data-testid="istqb-mark"
-            >
-              {marked[i] ? 'Đã đánh dấu' : 'Đánh dấu xem lại'}
-            </Button>
-            <Button
-              size="sm"
-              variant="primary"
-              className="ml-auto"
-              disabled={i >= total - 1}
-              onClick={() => go(i + 1)}
-              data-testid="istqb-next"
-            >
-              Câu sau <ArrowRight className="size-4" />
-            </Button>
-          </div>
-          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-faint">
+          <p className="mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-caption text-muted max-[1100px]:hidden">
             <span>
               <Kbd>A</Kbd>–<Kbd>{(q.options[q.options.length - 1]?.key ?? 'd').toUpperCase()}</Kbd> chọn
             </span>
@@ -292,14 +264,31 @@ export default function IstqbExamPage() {
             </span>
             <span>Đáp án được lưu ngay khi chọn.</span>
           </p>
-        </section>
-
-        <aside className="rounded-card border border-line bg-surface p-4 shadow-card lg:sticky lg:top-28">
+          {last ? (
+            <Button
+              variant="primary"
+              className="ml-auto"
+              icon={<Send className="size-4" />}
+              loading={busy}
+              onClick={() => setConfirm('submit')}
+              data-testid="istqb-submit-last"
+            >
+              Nộp bài
+            </Button>
+          ) : (
+            <Button variant="primary" className="ml-auto" onClick={() => go(i + 1)} data-testid="istqb-next">
+              Câu sau <ArrowRight className="size-4" />
+            </Button>
+          )}
+        </>
+      }
+      aside={
+        <div className="rounded-card border border-line bg-surface p-4 shadow-card">
           <div className="mb-3 flex items-baseline justify-between">
             <span className="text-body font-semibold">Danh sách câu</span>
-            <span className="text-caption text-muted tabular-nums">còn {total - answered} câu</span>
+            <span className="text-caption text-muted tabular-nums">đạt từ {exam.passScore} câu</span>
           </div>
-          <div className="grid grid-cols-5 gap-1.5" data-testid="istqb-navigator">
+          <div className="grid grid-cols-5 gap-x-1.5 gap-y-1" data-testid="istqb-navigator">
             {exam.questions.map((x, j) => (
               <button
                 key={j}
@@ -339,8 +328,38 @@ export default function IstqbExamPage() {
               Tới câu chưa trả lời ({nextOpen + 1})
             </Button>
           )}
-        </aside>
-      </div>
+        </div>
+      }
+    >
+      <section
+        className="min-w-0 rounded-card border border-line bg-surface p-6 shadow-card"
+        aria-label={`Câu ${i + 1}`}
+      >
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <span className="font-display text-subtitle font-semibold tabular-nums">
+            Câu {i + 1}
+            <span className="text-body-lg font-normal text-faint">/{total}</span>
+          </span>
+          <Badge tone="info">K{q.k}</Badge>
+          <Badge>{q.lo}</Badge>
+          {marked[i] && (
+            <Badge tone="warning">
+              <Flag className="size-3.5" /> Đang đánh dấu
+            </Badge>
+          )}
+          <span className={cx('ml-auto text-caption', q.official ? 'text-info' : 'text-faint')}>{q.originLabel}</span>
+        </div>
+        <QuestionBody
+          translatable
+          fixedLang={exam.examLang ?? 'en'}
+          stem={q.stem}
+          options={q.options}
+          select={q.select}
+          selected={sel}
+          onToggle={toggle}
+          size="lg"
+        />
+      </section>
       {err && <p className="mt-3 text-body text-danger">{err}</p>}
 
       <ConfirmDialog
@@ -397,24 +416,6 @@ export default function IstqbExamPage() {
         }}
         onCancel={() => setConfirm(null)}
       />
-      <ConfirmDialog
-        open={confirm === 'discard'}
-        title="Hủy bài đang làm?"
-        body="Bài chưa nộp sẽ bị xóa và không được tính vào lịch sử."
-        confirmLabel="Hủy bài"
-        danger
-        onConfirm={() => {
-          setConfirm(null)
-          submitted.current = true
-          void api('istqb:discard', { attemptId: exam.attemptId })
-            .then(() => navigate('/istqb', { replace: true }))
-            .catch((e) => {
-              submitted.current = false
-              setErr(toApiError(e).message)
-            })
-        }}
-        onCancel={() => setConfirm(null)}
-      />
-    </div>
+    </FocusLayout>
   )
 }

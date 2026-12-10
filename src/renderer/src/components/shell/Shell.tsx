@@ -7,6 +7,7 @@ import { MODULES_RENDERER } from '@modules/registry.renderer'
 import type { ModuleNavItem } from '@modules/types.renderer'
 import type { AppMode } from '@shared/types'
 import { useL, useTx } from '../../i18n'
+import { isGuardedShortcut, requestFocusExit } from '../../lib/focusExit'
 import { useApp } from '../../lib/store'
 import { DEFAULT_MODE, MODES, modeEntry } from '../../lib/modes'
 import { cx, Kbd, Modal, ProgressBar, useEscapeLayer } from '../ui'
@@ -324,9 +325,19 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
   )
 }
 
+/**
+ * Bố cục của Shell:
+ * - `app`: thanh bên, thanh trên, cột trang;
+ * - `bare`: chỉ nội dung (onboarding);
+ * - `focus`: chế độ tập trung (PLAN 2.1) – không thanh bên, thanh trên, ô tìm, chuỗi ngày; trang tự dựng khung bằng
+ *   `FocusLayout`. Phím tắt toàn cục không rời trang ngay mà đi qua hộp thoại Thoát của trang.
+ */
+export type ShellLayout = 'app' | 'bare' | 'focus'
+
 // Khung app gồm sidebar, thanh trên, nội dung và phím tắt
-export function Shell({ children, bare }: { children: ReactNode; bare?: boolean }) {
+export function Shell({ children, layout = 'app' }: { children: ReactNode; layout?: ShellLayout }) {
   const L = useL()
+  const bare = layout !== 'app'
   const navigate = useNavigate()
   const nav = useNav()
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -337,6 +348,28 @@ export function Shell({ children, bare }: { children: ReactNode; bare?: boolean 
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement
       const typing = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable
+      // Chế độ tập trung: Ctrl+K, Ctrl+,, Ctrl+R, Ctrl+1–9 hỏi qua hộp thoại Thoát rồi mới đi (F1 vẫn mở bảng phím tắt)
+      if (layout === 'focus' && isGuardedShortcut(e)) {
+        e.preventDefault()
+        if (e.repeat) return
+        const k = e.key.toLowerCase()
+        const item = /^[1-9]$/.test(k) ? nav[Number(k) - 1] : undefined
+        requestFocusExit(
+          k === 'k'
+            ? {
+                then: () => {
+                  setShortcutsOpen(false)
+                  setPaletteOpen(true)
+                },
+              }
+            : k === ','
+              ? { to: '/settings' }
+              : k === 'r'
+                ? { to: '/vocabulary/review' }
+                : { to: item?.path },
+        )
+        return
+      }
       // Bảng lệnh và bảng phím tắt thay thế nhau, không chồng
       if (e.ctrlKey && e.key.toLowerCase() === 'k') {
         e.preventDefault()
@@ -362,10 +395,10 @@ export function Shell({ children, bare }: { children: ReactNode; bare?: boolean 
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [navigate, nav, bare])
+  }, [navigate, nav, bare, layout])
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-full" data-shell-layout={layout}>
       {!bare && <Sidebar />}
       <div className="flex min-w-0 flex-1 flex-col">
         {!bare && <TopBar onSearch={() => setPaletteOpen(true)} onShortcuts={() => setShortcutsOpen(true)} />}
@@ -377,7 +410,7 @@ export function Shell({ children, bare }: { children: ReactNode; bare?: boolean 
         >
           <AnimatePresence mode="wait">
             <motion.div
-              key={bare ? 'bare' : 'app'}
+              key={layout}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               className={bare ? 'h-full' : cx(PAGE_COLUMN, 'py-8 max-[900px]:py-5')}

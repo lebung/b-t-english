@@ -102,8 +102,14 @@ const press = (keys: string[]) => async (page: Page) => {
 
 // Đóng hộp thoại xác nhận bằng nút Hủy (Escape không phải lúc nào cũng tới hộp thoại)
 const cancelDialog = async (page: Page) => {
-  const cancel = page.getByRole('button', { name: /^(Hủy|Quay lại)$/ })
-  if (await cancel.isVisible().catch(() => false)) await cancel.click({ timeout: 5000 })
+  // Hộp thoại Thoát có hai bước (Hủy bài này → Quay lại → Tiếp tục làm bài): bấm tới khi đóng hẳn
+  for (let n = 0; n < 3; n++) {
+    const cancel = page.getByRole('button', { name: /^(Hủy|Quay lại|Tiếp tục làm bài)$/ })
+    if (!(await cancel.isVisible().catch(() => false))) break
+    // Hộp thoại đang mờ dần vẫn "visible": bấm hụt thì bỏ qua, vòng sau kiểm lại
+    await cancel.click({ timeout: 2000 }).catch(() => undefined)
+    await page.waitForTimeout(450)
+  }
   await page.waitForTimeout(300)
 }
 
@@ -440,6 +446,19 @@ test('desktop screenshots', async () => {
         },
         after: cancelDialog,
       },
+      // Hộp thoại Thoát của chế độ tập trung (PLAN 2.1) và bước hỏi lại khi chọn "Hủy bài này"
+      {
+        mode: 'istqb',
+        screen: 'exam-exit',
+        route: exam,
+        noTall: true,
+        act: async (page) => {
+          await cancelDialog(page)
+          await page.getByTestId('focus-exit').click({ timeout: 5000 })
+          await page.waitForTimeout(350)
+        },
+        after: cancelDialog,
+      },
       {
         mode: 'istqb',
         screen: 'exam-discard-confirm',
@@ -447,7 +466,8 @@ test('desktop screenshots', async () => {
         noTall: true,
         act: async (page) => {
           await cancelDialog(page)
-          await page.getByRole('button', { name: 'Hủy bài', exact: true }).first().click({ timeout: 5000 })
+          await page.getByTestId('focus-exit').click({ timeout: 5000 })
+          await page.getByTestId('focus-exit-discard').click({ timeout: 5000 })
           await page.waitForTimeout(350)
         },
         after: cancelDialog,

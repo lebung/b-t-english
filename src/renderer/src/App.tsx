@@ -1,12 +1,12 @@
 // Gốc ứng dụng: khởi tạo state, áp theme, cổng onboarding, dựng shell với route module
 import { MotionConfig } from 'framer-motion'
 import { Suspense, useEffect, useState } from 'react'
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { matchPath, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { MODULES_RENDERER } from '@modules/registry.renderer'
 import { applyModeTheme, modeEntry } from './lib/modes'
 import type { Reward } from '@shared/types'
 import { ErrorBoundary } from './components/shell/ErrorBoundary'
-import { modeHomePath, modeOfPath, Shell } from './components/shell/Shell'
+import { modeHomePath, modeOfPath, Shell, type ShellLayout } from './components/shell/Shell'
 import { Button, Modal, Spinner } from './components/ui'
 import { useL } from './i18n'
 import { api, toApiError } from './lib/api'
@@ -138,6 +138,14 @@ function DataRecoveryNotice() {
 }
 
 const moduleRoutes = MODULES_RENDERER.flatMap((m) => m.routes.map((r) => ({ ...r, moduleId: m.id })))
+// Trang khai báo bố cục tập trung (PLAN 2.1)
+const focusPaths = moduleRoutes.filter((r) => r.layout === 'focus').map((r) => r.path)
+
+// Bố cục Shell của một đường dẫn
+function shellLayoutOf(pathname: string): ShellLayout {
+  if (pathname.startsWith('/onboarding')) return 'bare'
+  return focusPaths.some((p) => matchPath(p, pathname)) ? 'focus' : 'app'
+}
 const moduleBackgrounds = MODULES_RENDERER.flatMap((m) =>
   m.Background ? [{ id: m.id, Background: m.Background }] : [],
 )
@@ -201,7 +209,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>
       <ErrorBoundary>
-        <Shell bare={location.pathname.startsWith('/onboarding')}>
+        <Shell layout={shellLayoutOf(location.pathname)}>
           <DataRecoveryNotice />
           {moduleBackgrounds.map(({ id, Background }) => (
             <Background key={id} />

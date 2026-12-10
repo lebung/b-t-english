@@ -31,7 +31,7 @@ export const istqbRenderer: ModuleRenderer = {
   id: 'istqb',
   routes: [
     { path: '/istqb', Component: HomePage },
-    { path: '/istqb/exam/:id', Component: ExamPage },
+    { path: '/istqb/exam/:id', Component: ExamPage, layout: 'focus' },
     { path: '/istqb/result/:id', Component: ResultPage },
     { path: '/istqb/history', Component: HistoryPage },
     { path: '/istqb/dashboard', Component: DashboardPage },

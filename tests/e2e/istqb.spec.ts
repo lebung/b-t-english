@@ -125,8 +125,10 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await page.getByTestId('istqb-diagnose').click()
   await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
   await expect(page.getByText(/Bài chẩn đoán: FL-/)).toBeVisible()
-  await page.getByRole('button', { name: 'Hủy bài' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Hủy bài' }).click()
+  // Hủy bài nằm trong hộp thoại Thoát (PLAN 2.1), hỏi lại một lần
+  await page.getByTestId('focus-exit').click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Hủy bài này' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Hủy bài', exact: true }).click()
   await expect(page.getByTestId('page-istqb')).toBeVisible()
 
   // Ngân hàng: nhập câu hỏi từ văn bản dán (AI giả lập)
@@ -266,9 +268,79 @@ test('ISTQB: phím tắt màn thi (b, số, mũi tên, f)', async () => {
   await page.keyboard.press('ArrowLeft')
   await expect(nav.first()).toHaveAttribute('aria-current', 'step')
 
+  // Dọn: hủy bài qua hộp thoại Thoát
+  await page.getByTestId('focus-exit').click()
+  await page.getByTestId('focus-exit-discard').click()
+  await page.getByTestId('focus-exit-discard-confirm').click()
+  await expect(page.getByTestId('page-istqb')).toBeVisible()
+  await switchMode(page, 'english')
+  await expectNoSeriousErrors(lq.consoleErrors)
+})
+
+// Chế độ tập trung (PLAN 2.1): không thanh bên, ô tìm; phím tắt toàn cục đi qua hộp thoại Thoát;
+// Lưu và thoát rồi Làm tiếp giữ đáp án; câu cuối "Câu sau" thành "Nộp bài"
+test('ISTQB: chế độ tập trung, Ctrl+R, thoát giữa chừng rồi làm tiếp, câu cuối là Nộp bài', async () => {
+  const { page } = lq
+  await switchMode(page, 'istqb')
+  await dismissRewards(page)
+  await page.getByTestId('istqb-start-standard').click()
+  await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
+  await expect(page.locator('[data-shell-layout="focus"]')).toBeVisible()
+  await expect(page.getByTestId('mode-switcher')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Tìm kiếm' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Hủy bài' })).toHaveCount(0)
+  const examUrl = page.url()
+
+  // Ctrl+R (ôn thẻ) khi đang thi: hiện hộp thoại Thoát, không rời màn thi; focus ở nút mặc định
+  await page.getByTestId('istqb-option-a').click()
+  await page.keyboard.press('Control+r')
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('Bài đã được lưu. Bạn muốn làm gì?')
+  await expect(dialog.getByTestId('focus-exit-save')).toBeFocused()
+  expect(page.url()).toBe(examUrl)
+  await dialog.getByTestId('focus-exit-resume').click()
+  await expect(dialog).toHaveCount(0)
+  expect(page.url()).toBe(examUrl)
+  // Các phím tắt khác cũng bị giữ lại; Esc đóng hộp thoại và ở lại màn thi
+  for (const key of ['Control+k', 'Control+,', 'Control+2']) {
+    await page.keyboard.press(key)
+    await expect(dialog).toContainText('Bài đã được lưu')
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    expect(page.url()).toBe(examUrl)
+  }
+
+  // Lưu và thoát: về trang chủ ISTQB, Làm tiếp mở lại đúng bài với đáp án đã chọn
+  await page.getByTestId('istqb-next').click()
+  await page.getByTestId('istqb-option-b').click()
+  await page.getByTestId('focus-exit').click()
+  await dialog.getByTestId('focus-exit-save').click()
+  await expect(page.getByTestId('page-istqb')).toBeVisible()
+  await expect(page.getByTestId('mode-switcher')).toBeVisible()
+  await page.getByTestId('istqb-resume').click()
+  await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
+  expect(page.url()).toBe(examUrl)
+  const nav = page.getByTestId('istqb-navigator').getByRole('button')
+  await expect(nav.nth(0)).toHaveAccessibleName(/đã trả lời/)
+  await expect(nav.nth(1)).toHaveAccessibleName(/đã trả lời/)
+
+  // Sang câu mới thì vùng cuộn về đầu; câu cuối: "Câu sau" thành "Nộp bài" (nút chính duy nhất)
+  await nav.nth(38).click()
+  await page.evaluate(() => document.getElementById('main-scroll')?.scrollTo({ top: 400 }))
+  await page.getByTestId('istqb-next').click()
+  await expect(nav.nth(39)).toHaveAttribute('aria-current', 'step')
+  await expect.poll(() => page.evaluate(() => document.getElementById('main-scroll')?.scrollTop ?? -1)).toBe(0)
+  await expect(page.getByTestId('istqb-next')).toHaveCount(0)
+  await expect(page.getByTestId('istqb-submit-last')).toHaveText('Nộp bài')
+  await expect(page.locator('#main-scroll [data-variant="primary"]')).toHaveCount(1)
+  await page.getByTestId('istqb-submit-last').click()
+  await expect(dialog).toContainText('Nộp bài thi?')
+  await dialog.getByRole('button', { name: 'Quay lại' }).click()
+
   // Dọn: hủy bài
-  await page.getByRole('button', { name: 'Hủy bài' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Hủy bài' }).click()
+  await page.getByTestId('focus-exit').click()
+  await page.getByTestId('focus-exit-discard').click()
+  await page.getByTestId('focus-exit-discard-confirm').click()
   await expect(page.getByTestId('page-istqb')).toBeVisible()
   await switchMode(page, 'english')
   await expectNoSeriousErrors(lq.consoleErrors)

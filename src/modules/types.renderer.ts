@@ -7,6 +7,8 @@ export interface ModuleRoute {
   /** Đường dẫn router, vd '/listening/:trackId' */
   path: string
   Component: LazyExoticComponent<ComponentType> | ComponentType
+  /** Bố cục của Shell cho trang này. `focus`: chế độ tập trung (PLAN 2.1), trang dựng khung bằng `FocusLayout` */
+  layout?: 'focus'
 }
 
 export interface ModuleNavItem {
