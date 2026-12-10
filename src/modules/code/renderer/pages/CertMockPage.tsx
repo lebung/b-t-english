@@ -145,7 +145,6 @@ export default function CertMockPage() {
       <div className="max-w-page-reading space-y-4" data-testid="page-code-cert-mock">
         <PageHeader
           size="detail"
-          className="mb-0"
           back={{ to: '/code/cert', label: L('Certification', 'Chứng chỉ') }}
           title={`${L('Mock exam', 'Thi thử')} ${CERT_EXAM.code}`}
         />

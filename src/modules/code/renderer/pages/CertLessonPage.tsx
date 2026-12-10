@@ -58,7 +58,6 @@ export default function CertLessonPage() {
     <div className="max-w-page-reading space-y-4" data-testid="page-code-cert-lesson" ref={top}>
       <PageHeader
         size="detail"
-        className="mb-0"
         back={{ to: '/code/cert', label: L('Certification', 'Chứng chỉ') }}
         title={data.title}
         subtitle={data.titleEn}

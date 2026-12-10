@@ -83,7 +83,6 @@ export default function CertPracticePage() {
     <div className="max-w-page-reading space-y-4" data-testid="page-code-cert-practice">
       <PageHeader
         size="detail"
-        className="mb-0"
         back={{ to: '/code/cert', label: L('Certification', 'Chứng chỉ') }}
         title={title}
         actions={

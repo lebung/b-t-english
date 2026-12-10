@@ -167,7 +167,7 @@ function TheoryLesson({ view, onDone }: { view: PronLessonView; onDone: () => vo
   })
   const [done, setDone] = useState<PronCompleteResult | undefined>()
   return (
-    <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+    <div className="grid items-start gap-5 lg:grid-cols-[1.6fr_1fr]">
       <Card>
         <TheoryView blocks={view.theory} />
         <div className="mt-6 flex flex-wrap items-center gap-3">

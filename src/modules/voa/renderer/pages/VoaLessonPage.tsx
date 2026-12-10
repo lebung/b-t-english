@@ -60,7 +60,6 @@ export default function VoaLessonPage() {
     <div className="space-y-4" data-testid="page-voa">
       <PageHeader
         size="detail"
-        className="mb-0"
         back={{ to: '/voa', label: L('All lessons', 'Tất cả bài') }}
         meta={
           <>

@@ -101,7 +101,6 @@ function Result({
   return (
     <div data-testid="page-writing" className="space-y-6">
       <PageHeader
-        className="mb-0"
         back={{ to: '/writing', label: L('Writing Workshop', 'Xưởng viết') }}
         meta={
           <>
@@ -179,7 +178,7 @@ function OfflineView({
 }) {
   const L = useL()
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]" data-testid="writing-offline">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]" data-testid="writing-offline">
       <div className="space-y-5">
         <Card>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -305,7 +304,7 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
         </div>
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Card className="min-w-0">
           <TabList
             value={tab}
