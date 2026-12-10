@@ -27,6 +27,7 @@ import { ObjectiveRunner } from './ObjectiveRunner'
 import { PackGate, SKILL_META, usePack } from './shared'
 import { SpeakingRunner } from './SpeakingRunner'
 import { WritingRunner } from './WritingRunner'
+import { scrollMainToTop } from '../../../lib/scroll'
 
 const SKILL_SET = new Set<IeltsSkill>(['listening', 'reading', 'writing', 'speaking'])
 
@@ -144,7 +145,7 @@ function Runner({
     } catch (e) {
       setError(aiErrorText(e))
       setSubmitting(false)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      scrollMainToTop({ smooth: true })
     }
   }
 

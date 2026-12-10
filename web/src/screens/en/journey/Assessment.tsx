@@ -46,6 +46,7 @@ import { canSpeak, speak, stopSpeaking, useRecorder } from '../../../lib/media'
 import type { SyncCache } from '../../../lib/sync'
 import { client, useApp } from '../../../store'
 import { CEFR_INFO, CefrChip, HelpButton, shortDate, SKILL_ICON, StickyBar, useLoad } from './parts'
+import { scrollMainToTop } from '../../../lib/scroll'
 
 type Phase = 'intro' | 'test' | 'writing' | 'speaking' | 'result'
 const MAX_PLAYS = 3
@@ -123,7 +124,7 @@ export default function Assessment() {
       if (out.rows.length) commit(out.rows)
       setResult(out.result)
       setPhase('result')
-      window.scrollTo({ top: 0 })
+      scrollMainToTop()
     } catch (e) {
       setError(errText(e))
     }
@@ -178,7 +179,7 @@ export default function Assessment() {
           onSave={saveEstimate}
           onNext={() => {
             setPhase('speaking')
-            window.scrollTo({ top: 0 })
+            scrollMainToTop()
           }}
         />
       )}
@@ -313,6 +314,8 @@ function TestView({ session, onAnswer }: { session: AssessmentSession; onAnswer:
     setSelected(null)
     setPlays(0)
     setPlaying(false)
+    // Câu mới thay tại chỗ: đưa màn về đầu để thấy đoạn đọc hay câu hỏi từ đầu
+    scrollMainToTop()
   }, [id])
   if (!item) return null
   const isListening = item.skill === 'listening'

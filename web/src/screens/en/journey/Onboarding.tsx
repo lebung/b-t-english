@@ -11,6 +11,7 @@ import { profileOf, profileRow, type ProfilePatch } from '../../../lib/en-path/j
 import { skipPlacementRows } from '../../../lib/en-path/journeyCore'
 import { useApp } from '../../../store'
 import { ChoiceCard, StickyBar, THEMES } from './parts'
+import { scrollMainToTop } from '../../../lib/scroll'
 
 const STEPS = ['welcome', 'name', 'level', 'goals', 'interests', 'schedule', 'ai', 'placement'] as const
 type Step = (typeof STEPS)[number]
@@ -126,7 +127,7 @@ export default function Onboarding() {
           : true
   const go = (delta: number) => {
     setStep((s) => Math.max(0, Math.min(STEPS.length - 1, s + delta)))
-    window.scrollTo({ top: 0 })
+    scrollMainToTop()
   }
 
   const finish = (takeTest: boolean) => {

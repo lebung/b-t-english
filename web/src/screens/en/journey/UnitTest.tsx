@@ -16,6 +16,7 @@ import {
 } from '../../../lib/en-path/journeyCore'
 import { useApp } from '../../../store'
 import { StickyBar } from './parts'
+import { scrollMainToTop } from '../../../lib/scroll'
 
 const loadAll = async () => {
   const [course, cefr, items] = await Promise.all([loadSyllabus(), loadCefrWords(), loadAssessmentItems()])
@@ -80,7 +81,7 @@ export default function UnitTest() {
       const out = submitTestRows(useApp.getState().cache, syllabus, test, answers, new Date())
       commit(out.rows)
       setResult(out.result)
-      window.scrollTo({ top: 0 })
+      scrollMainToTop()
     } catch (e) {
       setError(e instanceof JourneyError ? e.message : 'Không nộp được bài.')
     }

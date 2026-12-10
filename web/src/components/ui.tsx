@@ -10,6 +10,7 @@ import {
   type ReactNode,
   type TouchEvent,
 } from 'react'
+import { useOnline } from '@shared/useOnline'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { cn } from './cn'
@@ -290,11 +291,12 @@ export function ErrorState({
   title?: ReactNode
   message?: ReactNode
   onRetry?: () => void
-  /** Mặc định đọc navigator.onLine. */
+  /** Mặc định theo useOnline(). */
   offline?: boolean
   retryLabel?: string
 }) {
-  const off = offline ?? (typeof navigator !== 'undefined' && navigator.onLine === false)
+  const online = useOnline()
+  const off = offline ?? !online
   return (
     <Card padding="lg" className="flex flex-col items-center gap-3 text-center" role="alert">
       <div className={off ? 'text-muted' : 'text-warning'}>

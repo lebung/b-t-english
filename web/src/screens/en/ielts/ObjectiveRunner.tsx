@@ -9,6 +9,7 @@ import { loadDraft, saveDraft } from '../../../lib/en-produce/ielts-local'
 import { speakSequence } from '../../../lib/en-produce/ielts-speech'
 import { AnswerGrid, QuestionGroupView, type Answers } from './Questions'
 import { BottomBar, TimeLeft, useExamTimer } from './shared'
+import { scrollMainToTop } from '../../../lib/scroll'
 
 type Objective = Extract<SectionView, { skill: 'listening' | 'reading' }>
 
@@ -101,7 +102,7 @@ export function ObjectiveRunner({
           onClick={() => {
             setPage(page + 1)
             setTab('text')
-            window.scrollTo({ top: 0 })
+            scrollMainToTop()
           }}
         >
           {view.skill === 'listening' ? `Sang Part ${page + 2} →` : 'Bài đọc tiếp →'}
