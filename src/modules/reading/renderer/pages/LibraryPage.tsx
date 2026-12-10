@@ -1,26 +1,21 @@
-// Thư viện Reading Adventure: gợi ý, sách riêng, bộ lọc, lịch sử, bài AI
-import { motion } from 'framer-motion'
-import {
-  BookMarked,
-  BookOpen,
-  CheckCircle2,
-  Clock,
-  Gauge,
-  Library,
-  Search,
-  Sparkles,
-  Target,
-  Trash2,
-} from 'lucide-react'
+// Thư viện Reading Adventure (PLAN UX 4.5): Đọc tiếp / Gợi ý theo trình độ đọc → số liệu một dòng → sách riêng →
+// bộ lọc → danh sách (trình độ của người học lên trước) → lịch sử
+import { BookOpen, Clock, Play, Search, Sparkles, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CEFR_LEVELS, type Cefr, type ReadingPassage } from '@shared/content'
-import { AiBadge, FavoriteButton } from '@/components/learning'
 import {
-  Badge,
+  AiBadge,
+  ContinueCard,
+  FavoriteButton,
+  LibraryCard,
+  LibraryHeader,
+  aboveLevel,
+  continueLabel,
+} from '@/components/learning'
+import {
   Button,
   Card,
-  CefrBadge,
   ConfirmDialog,
   EmptyState,
   ErrorState,
@@ -29,18 +24,23 @@ import {
   IconButton,
   Input,
   LoadingBlock,
-  PageHeader,
   Section,
   Select,
-  StatTile,
 } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
-import { useApp } from '@/lib/store'
+import { useApp, useLang } from '@/lib/store'
 import type { PassageSummary } from '../../contract'
 import { BooksSection } from '../components/BooksSection'
 import { GenerateModal } from '../components/GenerateModal'
 import { CATEGORIES, CATEGORY_META, CategoryCover, formatClock, Sparkline } from '../components/shared'
+
+const RANK: readonly Cefr[] = CEFR_LEVELS
+// Khoảng cách tới trình độ người học: đúng cấp trước, rồi cao hơn một bậc, thấp hơn một bậc… (như luật gợi ý)
+const levelDistance = (c: Cefr, level: Cefr) => {
+  const d = RANK.indexOf(c) - RANK.indexOf(level)
+  return d >= 0 ? d * 2 - (d > 0 ? 1 : 0) : -d * 2
+}
 
 type StatusFilter = 'all' | 'unread' | 'read' | 'favorites' | 'ai'
 
@@ -50,6 +50,7 @@ export default function LibraryPage() {
   const tx = useTx()
   const fmt = useFormat()
   const navigate = useNavigate()
+  const lang = useLang()
   const toast = useApp((s) => s.toast)
   const lib = useApi('reading:library', undefined)
   const history = useApi('reading:history', { limit: 30 })
@@ -68,7 +69,7 @@ export default function LibraryPage() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return passages.filter((p) => {
+    const list = passages.filter((p) => {
       if (level !== 'all' && p.cefr !== level) return false
       if (category !== 'all' && p.category !== category) return false
       if (status === 'unread' && p.readCount > 0) return false
@@ -78,7 +79,14 @@ export default function LibraryPage() {
       if (q && !`${p.title} ${p.topicTags.join(' ')} ${p.summaryVi}`.toLowerCase().includes(q)) return false
       return true
     })
-  }, [passages, level, category, status, query, favSet])
+    // Mọi cấp: bài đúng trình độ đọc lên trước (d-en-receptive-20), giữ thứ tự gốc trong cùng một cấp
+    const mine = lib.data?.readingLevel
+    if (level !== 'all' || !mine) return list
+    return list
+      .map((p, i) => ({ p, i, d: levelDistance(p.cefr, mine) }))
+      .sort((x, y) => x.d - y.d || x.i - y.i)
+      .map((x) => x.p)
+  }, [passages, level, category, status, query, favSet, lib.data?.readingLevel])
 
   const continueList = useMemo(() => {
     const seen = new Set<string>()
@@ -107,24 +115,70 @@ export default function LibraryPage() {
   const recommended = (data?.recommended ?? []).map((id) => byId.get(id)).filter((p): p is PassageSummary => !!p)
   const wpmSeries = [...(history.data ?? [])].reverse().map((h) => h.wpm)
 
+  // Thẻ đầu: bài đang đọc dở (đánh dấu chỗ đọc) trước, không có thì bài gợi ý hợp trình độ đọc
+  const continuing = continueList.map((b) => byId.get(b.ref)).filter((p): p is PassageSummary => !!p)
+  const mode = continuing.length ? 'continue' : recommended.length ? 'suggest' : 'none'
+  const [first, ...rest] = mode === 'continue' ? continuing : recommended
+  const passageMeta = (p: PassageSummary) =>
+    `${p.cefr} · ${tx(CATEGORY_META[p.category])} · ${L(`${p.minutes} min`, `${p.minutes} phút`)}`
+
   return (
     <div data-testid="page-reading">
-      <PageHeader
-        icon={<BookOpen />}
-        title={L('Reading', 'Đọc')}
-        subtitle={L(
-          'Reading Adventure · Read original stories and articles, tap any word to look it up, then test your understanding.',
-          'Phiêu lưu đọc · Đọc truyện và bài viết gốc, bấm vào từ bất kỳ để tra nghĩa, rồi kiểm tra mức hiểu bài.',
-        )}
-        actions={
-          <Button
-            variant="primary"
-            icon={<Sparkles className="size-4" />}
-            onClick={() => setGenOpen(true)}
-            data-testid="reading-generate"
-          >
-            {L('New passage with AI', 'Tạo bài bằng AI')}
-          </Button>
+      <LibraryHeader
+        header={{
+          icon: <BookOpen />,
+          title: L('Reading', 'Đọc'),
+          subtitle: L(
+            'Reading Adventure · Read original stories and articles, tap any word to look it up, then test your understanding.',
+            'Phiêu lưu đọc · Đọc truyện và bài viết gốc, bấm vào từ bất kỳ để tra nghĩa, rồi kiểm tra mức hiểu bài.',
+          ),
+          actions: (
+            <Button
+              icon={<Sparkles className="size-4" />}
+              onClick={() => setGenOpen(true)}
+              data-testid="reading-generate"
+            >
+              {L('New passage with AI', 'Tạo bài bằng AI')}
+            </Button>
+          ),
+        }}
+        continueCard={
+          data &&
+          first && (
+            <ContinueCard
+              label={continueLabel(mode, data.readingLevel, lang)}
+              title={first.title}
+              meta={passageMeta(first)}
+              action={mode === 'continue' ? L('Keep reading', 'Đọc tiếp') : L('Read this', 'Đọc bài này')}
+              icon={<Play className="size-4" />}
+              onAction={() => navigate(`/reading/${first.id}`)}
+              more={rest.slice(0, 2).map((p) => ({
+                key: p.id,
+                title: p.title,
+                meta: passageMeta(p),
+                onOpen: () => navigate(`/reading/${p.id}`),
+              }))}
+              testId="reading-recommended"
+            />
+          )
+        }
+        stats={
+          data
+            ? [
+                { label: L('Reading level', 'Trình độ đọc'), value: data.readingLevel },
+                { label: L('Completed', 'Đã đọc'), value: fmt.number(data.stats.completed) },
+                {
+                  label: L('Average speed', 'Tốc độ TB'),
+                  value: data.stats.averageWpm
+                    ? L(`${data.stats.averageWpm} wpm`, `${data.stats.averageWpm} từ/phút`)
+                    : '—',
+                },
+                {
+                  label: L('Quiz accuracy', 'Độ chính xác'),
+                  value: data.stats.averageScore !== null ? `${Math.round(data.stats.averageScore * 100)}%` : '—',
+                },
+              ]
+            : undefined
         }
       />
 
@@ -132,74 +186,6 @@ export default function LibraryPage() {
         <LoadingBlock rows={4} />
       ) : (
         <>
-          <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-            <StatTile
-              icon={<Target />}
-              label={L('Reading level', 'Trình độ đọc')}
-              value={<CefrBadge level={data.readingLevel} className="text-body-lg" />}
-            />
-            <StatTile
-              icon={<CheckCircle2 />}
-              label={L('Completed', 'Đã đọc')}
-              value={fmt.number(data.stats.completed)}
-            />
-            <StatTile
-              icon={<Gauge />}
-              label={L('Average speed', 'Tốc độ TB')}
-              value={data.stats.averageWpm ? `${data.stats.averageWpm} wpm` : '—'}
-              sub={L('words per minute', 'từ mỗi phút')}
-            />
-            <StatTile
-              icon={<Library />}
-              label={L('Quiz accuracy', 'Độ chính xác')}
-              value={data.stats.averageScore !== null ? `${Math.round(data.stats.averageScore * 100)}%` : '—'}
-            />
-          </div>
-
-          {continueList.length > 0 && (
-            <Section title={L('Continue reading', 'Đọc tiếp')}>
-              <div className="flex flex-wrap gap-2">
-                {continueList.map((b) => (
-                  <Button
-                    key={b.id}
-                    variant="secondary"
-                    icon={<BookMarked className="size-4 text-accent" />}
-                    onClick={() => navigate(`/reading/${b.ref}`)}
-                  >
-                    {byId.get(b.ref)?.title ?? b.title}
-                  </Button>
-                ))}
-              </div>
-            </Section>
-          )}
-
-          {recommended.length > 0 && (
-            <Section title={L(`Recommended for you · ${data.readingLevel}`, `Gợi ý cho bạn · ${data.readingLevel}`)}>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-testid="reading-recommended">
-                {recommended.map((p, i) => (
-                  <motion.div
-                    key={p.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.04 }}
-                  >
-                    <Card interactive onClick={() => navigate(`/reading/${p.id}`)} className="h-full" padding="sm">
-                      <CategoryCover category={p.category} className="mb-3 h-20" />
-                      <div className="mb-1 flex items-center gap-2 text-caption text-muted">
-                        <CefrBadge level={p.cefr} /> {tx(CATEGORY_META[p.category])}
-                      </div>
-                      <h3 className="font-display text-lg leading-snug font-semibold">{p.title}</h3>
-                      <p className="mt-1 flex items-center gap-1 text-caption text-faint">
-                        <Clock className="size-3" /> {L(`${p.minutes} min`, `${p.minutes} phút`)} · {p.words}{' '}
-                        {L('words', 'từ')}
-                      </p>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
-            </Section>
-          )}
-
           <BooksSection />
 
           <Section title={L('Library', 'Thư viện')}>
@@ -276,45 +262,51 @@ export default function LibraryPage() {
             ) : (
               <div className="grid gap-3 md:grid-cols-2" data-testid="reading-list">
                 {filtered.map((p) => (
-                  <Card
+                  <LibraryCard
                     key={p.id}
-                    interactive
-                    onClick={() => navigate(`/reading/${p.id}`)}
-                    className="flex gap-4"
-                    padding="sm"
-                    data-testid={`reading-item-${p.id}`}
-                  >
-                    <CategoryCover category={p.category} className="size-16 shrink-0" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-display text-lg leading-snug font-semibold">{p.title}</h3>
-                        <div className="-mt-1 -mr-1 flex shrink-0" onClick={(e) => e.stopPropagation()}>
-                          <FavoriteButton kind="reading" refId={p.id} title={p.title} />
-                          {p.source === 'ai' && (
-                            <IconButton label={L('Delete passage', 'Xóa bài đọc')} onClick={() => setToDelete(p)}>
-                              <Trash2 className="size-4" />
-                            </IconButton>
-                          )}
-                        </div>
-                      </div>
-                      <p className="mt-0.5 line-clamp-2 text-body text-muted">{p.summaryVi}</p>
-                      <div className="mt-2 flex flex-wrap items-center gap-2 text-caption text-faint">
-                        <CefrBadge level={p.cefr} />
-                        <span>{tx(CATEGORY_META[p.category])}</span>
-                        <span>·</span>
-                        <span>
-                          {L(`${p.minutes} min`, `${p.minutes} phút`)} · {p.words} {L('words', 'từ')}
-                        </span>
+                    testId={`reading-item-${p.id}`}
+                    title={p.title}
+                    cefr={p.cefr}
+                    above={aboveLevel(p.cefr, data.readingLevel)}
+                    kind={
+                      <>
+                        {tx(CATEGORY_META[p.category])}
                         {p.source === 'ai' && <AiBadge estimated={false} />}
-                        {p.readCount > 0 && (
-                          <Badge tone="success">
-                            <CheckCircle2 className="size-3" />
-                            {p.bestScore !== null ? `${Math.round(p.bestScore * 100)}%` : L('Read', 'Đã đọc')}
-                          </Badge>
+                      </>
+                    }
+                    leading={<CategoryCover category={p.category} className="size-16" />}
+                    description={p.summaryVi}
+                    meta={
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="size-3.5" />
+                        {L(`${p.minutes} min`, `${p.minutes} phút`)} · {p.words} {L('words', 'từ')}
+                      </span>
+                    }
+                    status={
+                      p.readCount > 0
+                        ? {
+                            label:
+                              p.bestScore !== null
+                                ? L(
+                                    `Best ${Math.round(p.bestScore * 100)}%`,
+                                    `Tốt nhất ${Math.round(p.bestScore * 100)}%`,
+                                  )
+                                : L('Read', 'Đã đọc'),
+                          }
+                        : null
+                    }
+                    trailing={
+                      <>
+                        <FavoriteButton kind="reading" refId={p.id} title={p.title} />
+                        {p.source === 'ai' && (
+                          <IconButton label={L('Delete passage', 'Xóa bài đọc')} onClick={() => setToDelete(p)}>
+                            <Trash2 className="size-4" />
+                          </IconButton>
                         )}
-                      </div>
-                    </div>
-                  </Card>
+                      </>
+                    }
+                    onOpen={() => navigate(`/reading/${p.id}`)}
+                  />
                 ))}
               </div>
             )}

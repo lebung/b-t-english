@@ -563,3 +563,16 @@ export {
   shouldOfferResume,
   type ReadingPos,
 } from './reading'
+
+// Thư viện các phòng kỹ năng (PLAN UX 4.5): đầu trang, thẻ Làm tiếp / Gợi ý, thẻ bài luyện chung, luật chọn bài
+export { ContinueCard, LibraryCard, LibraryHeader, type CardStatus, type ContinueMore } from './Library'
+export {
+  aboveLevel,
+  continueLabel,
+  filterLabel,
+  LIBRARY_TEXT,
+  pickLibraryItems,
+  topicLabel,
+  type LibraryEntry,
+  type LibraryPick,
+} from './libraryPick'

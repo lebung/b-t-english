@@ -1,19 +1,24 @@
-// Thư viện phim tương tác: poster, tiến độ, yêu thích, tạo truyện AI
-import { motion } from 'framer-motion'
-import { Clapperboard, Film, Play, RotateCcw, Trash2, WandSparkles } from 'lucide-react'
+// Thư viện truyện tương tác (PLAN UX 4.5): Xem tiếp / Gợi ý theo trình độ → bộ lọc → truyện dạng hàng gọn
+import { Film, Play, Trash2, WandSparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSafeNavigate } from '@/lib/navigation'
 import { CEFR_LEVELS, STORY_GENRES, type Cefr } from '@shared/content'
-import { AiBadge, FavoriteButton } from '@/components/learning'
 import {
-  Badge,
+  AiBadge,
+  ContinueCard,
+  FavoriteButton,
+  LibraryCard,
+  LibraryHeader,
+  aboveLevel,
+  continueLabel,
+  pickLibraryItems,
+} from '@/components/learning'
+import {
   Button,
-  CefrBadge,
   ConfirmDialog,
   EmptyState,
   ErrorState,
   Field,
-  FilterBar,
   FilterChips,
   IconButton,
   Input,
@@ -21,16 +26,13 @@ import {
   Modal,
   NetLabel,
   OfflineNote,
-  PageHeader,
-  ProgressBar,
-  Section,
   SegmentedControl,
   Select,
   useNet,
 } from '@/components/ui'
 import { useL, useTx } from '@/i18n'
 import { api, toApiError, useApi, type ApiError } from '@/lib/api'
-import { useApp } from '@/lib/store'
+import { useApp, useLang } from '@/lib/store'
 import type { CinemaLibrary } from '../../contract'
 import { genreMeta, GENRES, Poster, type Genre } from '../components/genre'
 
@@ -44,7 +46,11 @@ export default function LibraryPage() {
   const L = useL()
   const net = useNet()
   const navigate = useSafeNavigate()
+  const tx = useTx()
+  const lang = useLang()
   const { data, error, loading, reload } = useApi('cinema:list', undefined, [])
+  const skills = useApi('learner:skills', undefined, [])
+  const myLevel: Cefr = skills.data?.find((s) => s.skill === 'listening')?.cefr ?? 'A1'
   const [filter, setFilter] = useState<Filter>('all')
   const [genre, setGenre] = useState<Genre | ''>('')
   const [level, setLevel] = useState<Cefr | ''>('')
@@ -64,9 +70,21 @@ export default function LibraryPage() {
       return true
     })
   }, [data, filter, genre, level])
-  const continuing = (data?.stories ?? []).filter(
-    (s) => s.progress && !s.progress.completedAt && s.progress.path.length > 1,
+  // Thẻ đầu: truyện đang xem dở trước, không có thì truyện chưa xem hợp trình độ nghe
+  const pick = useMemo(
+    () =>
+      pickLibraryItems(data?.stories ?? [], myLevel, (s) => ({
+        cefr: s.cefr,
+        inProgress: !!s.progress && !s.progress.completedAt && s.progress.path.length > 1,
+        done: !!s.progress,
+      })),
+    [data, myLevel],
   )
+  const [first, ...rest] = pick.items
+  const storyMeta = (s: Item) =>
+    pick.mode === 'continue'
+      ? `${s.cefr} · ${L(`scene ${s.progress?.path.length ?? 1} of ${s.sceneCount}`, `cảnh ${s.progress?.path.length ?? 1}/${s.sceneCount}`)}`
+      : `${s.cefr} · ${tx(genreMeta(s.genre))} · ${L(`${s.sceneCount} scenes`, `${s.sceneCount} cảnh`)}`
 
   const remove = async () => {
     if (!deleting) return
@@ -83,24 +101,106 @@ export default function LibraryPage() {
 
   return (
     <div data-testid="page-cinema">
-      <PageHeader
-        icon={<Clapperboard />}
-        title={L('Interactive stories', 'Truyện tương tác')}
-        subtitle={L(
-          'Illustrated, voiced stories: listen, choose what to say, and change the ending.',
-          'Truyện có hình và tiếng: nghe, chọn câu nói và thay đổi cái kết.',
-        )}
-        actions={
-          <Button
-            variant={net.online ? 'primary' : 'secondary'}
-            icon={<WandSparkles className="size-4" />}
-            onClick={() => setCreating(true)}
-            disabled={net.disabled}
-            title={net.title}
-            data-testid="cinema-create"
-          >
-            <NetLabel online={net.online}>{L('Create a story with AI', 'Tạo truyện bằng AI')}</NetLabel>
-          </Button>
+      <LibraryHeader
+        header={{
+          icon: <Film />,
+          title: L('Interactive stories', 'Truyện tương tác'),
+          subtitle: L(
+            'Illustrated, voiced stories: listen, choose what to say, and change the ending.',
+            'Truyện có hình và tiếng: nghe, chọn câu nói và thay đổi cái kết.',
+          ),
+          actions: (
+            <Button
+              icon={<WandSparkles className="size-4" />}
+              onClick={() => setCreating(true)}
+              disabled={net.disabled}
+              title={net.title}
+              data-testid="cinema-create"
+            >
+              <NetLabel online={net.online}>{L('Create a story with AI', 'Tạo truyện bằng AI')}</NetLabel>
+            </Button>
+          ),
+        }}
+        continueCard={
+          first && (
+            <ContinueCard
+              label={
+                pick.mode === 'continue' ? L('Continue watching', 'Xem tiếp') : continueLabel(pick.mode, myLevel, lang)
+              }
+              title={first.title}
+              meta={storyMeta(first)}
+              action={
+                pick.mode === 'continue'
+                  ? L(
+                      `Continue · scene ${first.progress?.path.length ?? 1}`,
+                      `Xem tiếp · cảnh ${first.progress?.path.length ?? 1}`,
+                    )
+                  : L('Watch this story', 'Xem truyện này')
+              }
+              icon={<Play className="size-4" />}
+              onAction={() => navigate(`/cinema/${first.id}`)}
+              more={rest.map((s) => ({
+                key: s.id,
+                title: s.title,
+                meta: storyMeta(s),
+                onOpen: () => navigate(`/cinema/${s.id}`),
+              }))}
+              testId="cinema-continue"
+            />
+          )
+        }
+        listTitle={data && !error ? L('All stories', 'Tất cả truyện') : undefined}
+        filter={
+          data && !error
+            ? {
+                chips: (
+                  <FilterChips<Filter>
+                    value={filter}
+                    onChange={(f) => {
+                      setFilter(f)
+                      if (f === 'favorites') void reload()
+                    }}
+                    items={[
+                      { value: 'all', label: L('All', 'Tất cả'), count: data.stories.length },
+                      { value: 'progress', label: L('In progress', 'Đang xem') },
+                      { value: 'completed', label: L('Finished', 'Đã xem hết') },
+                      { value: 'favorites', label: L('Favourites', 'Yêu thích') },
+                      { value: 'ai', label: 'AI' },
+                    ]}
+                  />
+                ),
+                selects: [
+                  <Select
+                    key="s0"
+                    value={genre}
+                    onChange={(e) => setGenre(e.target.value as Genre | '')}
+                    className="w-auto min-w-44"
+                    aria-label={L('Genre', 'Thể loại')}
+                  >
+                    <option value="">{L('All genres', 'Mọi thể loại')}</option>
+                    {STORY_GENRES.map((g) => (
+                      <option key={g} value={g}>
+                        {L(GENRES[g].en, GENRES[g].vi)}
+                      </option>
+                    ))}
+                  </Select>,
+                  <Select
+                    key="s1"
+                    value={level}
+                    onChange={(e) => setLevel(e.target.value as Cefr | '')}
+                    className="w-auto min-w-28"
+                    aria-label={L('Level', 'Trình độ')}
+                  >
+                    <option value="">{L('All levels', 'Mọi trình độ')}</option>
+                    {CEFR_LEVELS.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </Select>,
+                ],
+              }
+            : undefined
         }
       />
 
@@ -110,84 +210,6 @@ export default function LibraryPage() {
         <ErrorState error={error} onRetry={reload} />
       ) : (
         <>
-          {continuing.length > 0 && filter === 'all' && (
-            <Section title={L('Continue watching', 'Xem tiếp')}>
-              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                {continuing.slice(0, 3).map((s) => (
-                  <button
-                    key={s.id}
-                    onClick={() => navigate(`/cinema/${s.id}`)}
-                    className="group flex items-center gap-3 rounded-card border border-line bg-surface p-2 text-left transition hover:border-line-strong"
-                  >
-                    <Poster
-                      title=""
-                      genre={s.genre}
-                      backdrop={s.startBackdrop}
-                      mood={s.startMood}
-                      className="h-16 w-28 shrink-0 rounded-card"
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">{s.title}</span>
-                      <span className="text-caption text-muted">
-                        {L(`Scene ${s.progress?.path.length ?? 1}`, `Cảnh ${s.progress?.path.length ?? 1}`)}
-                      </span>
-                    </span>
-                    <Play className="mr-2 size-5 text-accent transition group-hover:scale-110" />
-                  </button>
-                ))}
-              </div>
-            </Section>
-          )}
-
-          <FilterBar
-            chips={
-              <FilterChips<Filter>
-                value={filter}
-                onChange={(f) => {
-                  setFilter(f)
-                  if (f === 'favorites') void reload()
-                }}
-                items={[
-                  { value: 'all', label: L('All', 'Tất cả'), count: data?.stories.length },
-                  { value: 'progress', label: L('In progress', 'Đang xem') },
-                  { value: 'completed', label: L('Finished', 'Đã xem hết') },
-                  { value: 'favorites', label: L('Favourites', 'Yêu thích') },
-                  { value: 'ai', label: 'AI' },
-                ]}
-              />
-            }
-            selects={[
-              <Select
-                key="s0"
-                value={genre}
-                onChange={(e) => setGenre(e.target.value as Genre | '')}
-                className="w-auto min-w-44"
-                aria-label={L('Genre', 'Thể loại')}
-              >
-                <option value="">{L('All genres', 'Mọi thể loại')}</option>
-                {STORY_GENRES.map((g) => (
-                  <option key={g} value={g}>
-                    {L(GENRES[g].en, GENRES[g].vi)}
-                  </option>
-                ))}
-              </Select>,
-              <Select
-                key="s1"
-                value={level}
-                onChange={(e) => setLevel(e.target.value as Cefr | '')}
-                className="w-auto min-w-28"
-                aria-label={L('Level', 'Trình độ')}
-              >
-                <option value="">{L('All levels', 'Mọi trình độ')}</option>
-                {CEFR_LEVELS.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </Select>,
-            ]}
-          />
-
           {stories.length === 0 ? (
             <EmptyState
               icon={<Film />}
@@ -208,12 +230,12 @@ export default function LibraryPage() {
               }
             />
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {stories.map((s, i) => (
+            <div className="grid gap-3 md:grid-cols-2">
+              {stories.map((s) => (
                 <StoryCard
                   key={s.id}
                   story={s}
-                  index={i}
+                  above={aboveLevel(s.cefr, myLevel)}
                   onOpen={() => navigate(`/cinema/${s.id}`)}
                   onDelete={() => setDeleting(s)}
                 />
@@ -245,15 +267,16 @@ export default function LibraryPage() {
   )
 }
 
-// Thẻ truyện: poster, tiến độ, thao tác
+// Một truyện dạng hàng gọn (d-en-receptive-08/p-en-b-16): ảnh nhỏ bên trái thay poster cao, thể loại · số cảnh,
+// trạng thái chỉ khi đã xem (cảnh đang xem hoặc kiểu kết)
 function StoryCard({
   story,
-  index,
+  above,
   onOpen,
   onDelete,
 }: {
   story: Item
-  index: number
+  above: boolean
   onOpen: () => void
   onDelete: () => void
 }) {
@@ -263,78 +286,55 @@ function StoryCard({
   const p = story.progress
   const done = !!p?.completedAt
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index, 8) * 0.04 }}
-    >
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={onOpen}
-        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())}
-        data-testid={`cinema-story-${story.id}`}
-        className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card transition hover:-translate-y-1 hover:border-line-strong"
-      >
+    <LibraryCard
+      testId={`cinema-story-${story.id}`}
+      title={story.title}
+      cefr={story.cefr}
+      above={above}
+      kind={
+        <>
+          {tx(g)}
+          {story.source === 'ai' && <AiBadge estimated={false} />}
+        </>
+      }
+      leading={
         <Poster
-          title={story.title}
+          title=""
           genre={story.genre}
           backdrop={story.startBackdrop}
           mood={story.startMood}
-          className="aspect-[16/10]"
-        >
-          <div className="absolute top-3 right-3 flex items-center gap-1.5">
-            {story.source === 'ai' && <AiBadge estimated={false} />}
-            <CefrBadge level={story.cefr} className="on-media" />
-          </div>
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
-            <span className="flex size-14 items-center justify-center rounded-full bg-white/90 text-black shadow-xl">
-              {done ? <RotateCcw className="size-6" /> : <Play className="ml-1 size-6" />}
-            </span>
-          </div>
-        </Poster>
-        <div className="flex flex-1 flex-col p-4">
-          <div className="mb-1 flex items-center gap-2 text-caption text-muted">
-            <span className="font-semibold" style={{ color: g.from }}>
-              {tx(g)}
-            </span>
-            <span>·</span>
-            <span>{L(`${story.sceneCount} scenes`, `${story.sceneCount} cảnh`)}</span>
-            <span className="ml-auto flex" onClick={(e) => e.stopPropagation()}>
-              <FavoriteButton kind="story" refId={story.id} title={story.title} />
-              {story.source === 'ai' && (
-                <IconButton label={L('Delete', 'Xóa')} onClick={onDelete}>
-                  <Trash2 className="size-4" />
-                </IconButton>
-              )}
-            </span>
-          </div>
-          <p className="line-clamp-3 text-body text-muted">{L(story.synopsisEn, story.synopsisVi)}</p>
-          <div className="mt-auto pt-3">
-            {done && p?.endingType ? (
-              <Badge tone={ENDING_TONE[p.endingType]}>
-                {p.endingType === 'good'
+          className="h-16 w-24 rounded-control"
+        />
+      }
+      description={L(story.synopsisEn, story.synopsisVi)}
+      meta={L(`${story.sceneCount} scenes`, `${story.sceneCount} cảnh`)}
+      status={
+        done && p?.endingType
+          ? {
+              tone: ENDING_TONE[p.endingType],
+              label:
+                p.endingType === 'good'
                   ? L('Good ending', 'Kết có hậu')
                   : p.endingType === 'neutral'
                     ? L('Neutral ending', 'Kết bình thường')
-                    : L('Bad ending', 'Kết chưa vui')}
-              </Badge>
-            ) : p ? (
-              <div className="flex items-center gap-2 text-caption text-muted">
-                <ProgressBar
-                  value={Math.min(p.path.length, story.sceneCount)}
-                  max={Math.max(4, Math.round(story.sceneCount * 0.6))}
-                  className="flex-1"
-                />
-                {L(`Scene ${p.path.length}`, `Cảnh ${p.path.length}`)}
-              </div>
-            ) : (
-              <span className="text-caption text-faint">{L('Not started', 'Chưa xem')}</span>
-            )}
-          </div>
-        </div>
-      </div>
-    </motion.div>
+                    : L('Bad ending', 'Kết chưa vui'),
+            }
+          : p
+            ? { tone: 'accent', label: L(`Scene ${p.path.length}`, `Đang xem · cảnh ${p.path.length}`) }
+            : null
+      }
+      trailing={
+        <>
+          <FavoriteButton kind="story" refId={story.id} title={story.title} />
+          {story.source === 'ai' && (
+            <IconButton label={L('Delete', 'Xóa')} onClick={onDelete}>
+              <Trash2 className="size-4" />
+            </IconButton>
+          )}
+        </>
+      }
+      onOpen={onOpen}
+    />
   )
 }
 

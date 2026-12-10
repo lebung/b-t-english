@@ -66,9 +66,12 @@ export function Poster({
       >
         <Icon className="size-5" />
       </div>
-      <div className="absolute inset-x-0 bottom-0 bg-black/65 px-4 py-3">
-        <div className="font-display text-subtitle leading-tight font-semibold text-white">{title}</div>
-      </div>
+      {/* Ảnh nhỏ không tên (hàng thư viện) thì bỏ dải tên */}
+      {title && (
+        <div className="absolute inset-x-0 bottom-0 bg-black/65 px-4 py-3">
+          <div className="font-display text-subtitle leading-tight font-semibold text-white">{title}</div>
+        </div>
+      )}
       {children}
     </div>
   )
