@@ -1,4 +1,4 @@
-// Trang một bài nghe: thanh phát, ba chặng luyện (ý chính → chép chính tả/điền từ → nói đuổi), lịch sử
+// Trang một bài nghe: trình phát dock dính đáy, ba chặng luyện (ý chính → chép chính tả/điền từ → nói đuổi), lịch sử
 import {
   Check,
   Clock,
@@ -11,7 +11,6 @@ import {
   Play,
   Repeat,
   RotateCcw,
-  SkipBack,
   SkipForward,
   Trash2,
 } from 'lucide-react'
@@ -19,7 +18,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import type { ListeningTrack } from '@shared/content'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, cx, NotFoundState, Sheet } from '../../../components/ui'
+import { ActionBar, Button, Card, Chip, cx, NotFoundState, Sheet } from '../../../components/ui'
+import { nextSpeed, playerLineLabel, speedLabel } from '@shared/player'
 import { favoriteRefs, formatDuration, pct } from '../../../lib/en-media/common'
 import {
   ACCENT_LABEL,
@@ -37,7 +37,7 @@ import { useStopSpeechOnLeave } from '../../../lib/media'
 import { kv, useApp } from '../../../store'
 import { DictationStage } from './Dictation'
 import { GistStage } from './Gist'
-import { SPEED_MAX, SPEED_MIN, useAiTracks, useTrackPlayer, type TrackPlayer } from './hooks'
+import { useAiTracks, useTrackPlayer, type TrackPlayer } from './hooks'
 import { ShadowStage } from './Shadow'
 
 type Stage = 'gist' | 'dictation' | 'shadow'
@@ -68,6 +68,8 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
   const player = useTrackPlayer(track)
   const [stage, setStage] = useState<Stage>(() => firstStage(summary.modesDone))
   const [confirmDelete, setConfirmDelete] = useState(false)
+  // Câu mà chặng Chép / Nói đuổi đang làm: dock phát đúng câu đó
+  const [line, setLine] = useState<number | null>(null)
 
   useEffect(() => player.stop, [stage, player.stop])
 
@@ -105,10 +107,6 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
         )}
       </div>
 
-      <div className="sticky top-0 z-20 -mx-4 bg-bg px-4 py-1">
-        <PlayerBar track={track} player={player} />
-      </div>
-
       <div className="grid grid-cols-3 gap-1 rounded-control border border-line bg-surface-2 p-0.5" role="tablist">
         {(
           [
@@ -135,8 +133,12 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
       </div>
 
       {stage === 'gist' && <GistStage track={track} player={player} onNext={() => setStage('dictation')} />}
-      {stage === 'dictation' && <DictationStage track={track} player={player} onNext={() => setStage('shadow')} />}
-      {stage === 'shadow' && <ShadowStage track={track} player={player} />}
+      {stage === 'dictation' && (
+        <DictationStage track={track} player={player} onNext={() => setStage('shadow')} onLine={setLine} />
+      )}
+      {stage === 'shadow' && <ShadowStage track={track} player={player} onLine={setLine} />}
+
+      <PlayerDock track={track} player={player} line={stage === 'gist' ? null : line} />
 
       {history.length > 0 && (
         <Card padding="sm">
@@ -178,70 +180,80 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
   )
 }
 
-// Thanh điều khiển phát: câu trước/sau, phát cả bài/dừng, nghe lại câu, lặp câu, tốc độ
-function PlayerBar({ track, player }: { track: ListeningTrack; player: TrackPlayer }) {
-  const cur = player.current ?? 0
+// Trình phát dạng dock dính đáy (PLAN UX 4.6, p-en-a-04): nằm ngay trên ActionBar của chặng, trong tầm ngón cái.
+// Tự do (chặng Ý chính): tốc độ · nghe lại câu · phát/dừng cả bài · câu sau · lặp câu.
+// Gắn vào một câu (chặng Chép, Nói đuổi): nút giữa phát/dừng đúng câu đang làm, không nhảy câu.
+function PlayerDock({ track, player, line }: { track: ListeningTrack; player: TrackPlayer; line: number | null }) {
+  const cur = line ?? player.current ?? 0
   const total = track.lines.length
   const speaker = track.speakers.find((s) => s.id === track.lines[cur]?.speaker)
+  const playingHere = player.playing && (line === null || player.current === line)
+  const toggle = () => {
+    if (playingHere) return player.stop()
+    if (line !== null) return void player.playLine(line)
+    player.playAll(player.current !== null && player.current < total - 1 ? player.current : 0)
+  }
+  const playLabel = playingHere ? 'Dừng' : line !== null ? `Nghe câu ${line + 1}` : 'Phát cả bài'
   return (
-    <div className="rounded-card border border-line bg-surface-2 px-2 py-1" data-testid="listening-player">
-      <div className="flex items-center">
-        <IconBtn label="Câu trước" onClick={() => void player.playLine(Math.max(0, cur - 1))} disabled={cur === 0}>
-          <SkipBack className="size-5" />
-        </IconBtn>
-        <button
-          type="button"
-          onClick={() =>
-            player.playing
-              ? player.stop()
-              : player.playAll(player.current !== null && player.current < total - 1 ? player.current : 0)
-          }
-          aria-label={player.playing ? 'Dừng' : 'Phát cả bài'}
-          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink active:opacity-80"
-          data-testid="listening-play-all"
-        >
-          {player.playing ? <Pause className="size-5" /> : <Play className="ml-0.5 size-5" />}
-        </button>
-        <IconBtn
-          label="Câu sau"
-          onClick={() => void player.playLine(Math.min(total - 1, cur + 1))}
-          disabled={cur >= total - 1}
-        >
-          <SkipForward className="size-5" />
-        </IconBtn>
-        <IconBtn label="Nghe lại câu" onClick={() => void player.playLine(cur)}>
-          <RotateCcw className="size-5" />
-        </IconBtn>
-        <IconBtn
-          label={player.loop ? 'Lặp câu: bật' : 'Lặp câu: tắt'}
-          active={player.loop}
-          className={player.loop ? 'bg-accent/15' : undefined}
-          onClick={() => player.setLoop(!player.loop)}
-        >
-          <Repeat className="size-5" />
-        </IconBtn>
-        <div className="min-w-0 flex-1 text-right text-caption tabular-nums text-muted">
-          Câu {player.current === null ? '–' : cur + 1}/{total}
-          {speaker && player.current !== null && track.speakers.length > 1 && (
-            <span className="block truncate text-faint">{speaker.name}</span>
+    <ActionBar className="order-first block py-1.5">
+      <div data-testid="listening-player">
+        {line === null && (
+          <p className="truncate text-center text-caption tabular-nums text-muted" data-testid="listening-position">
+            {playerLineLabel(player.current, total)}
+            {speaker && player.current !== null && track.speakers.length > 1 && ` · ${speaker.name}`}
+          </p>
+        )}
+        <div className="flex items-center justify-between gap-1">
+          <Button
+            size="lg"
+            className="min-w-16 px-2 font-mono text-sm tabular-nums"
+            icon={<Gauge className="size-4 text-muted" />}
+            onClick={() => player.setSpeed(nextSpeed(player.speed))}
+            aria-label={`Tốc độ ${speedLabel(player.speed)}, bấm để đổi`}
+            data-testid="listening-speed"
+          >
+            {speedLabel(player.speed)}
+          </Button>
+          {line === null ? (
+            <IconBtn size="lg" label="Nghe lại câu" onClick={() => void player.playLine(cur)} disabled={player.current === null}>
+              <RotateCcw className="size-5" />
+            </IconBtn>
+          ) : (
+            <span className="size-12 shrink-0" />
           )}
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={playLabel}
+            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink active:opacity-80"
+            data-testid="listening-play-all"
+          >
+            {playingHere ? <Pause className="size-6" /> : <Play className="ml-0.5 size-6" />}
+          </button>
+          {line === null ? (
+            <IconBtn
+              size="lg"
+              label="Câu sau"
+              onClick={() => void player.playLine(Math.min(total - 1, player.current === null ? 0 : cur + 1))}
+              disabled={player.current !== null && cur >= total - 1}
+            >
+              <SkipForward className="size-5" />
+            </IconBtn>
+          ) : (
+            <span className="size-12 shrink-0" />
+          )}
+          <IconBtn
+            size="lg"
+            label="Lặp câu"
+            pressed={player.loop}
+            active={player.loop}
+            className={player.loop ? 'bg-accent/15' : undefined}
+            onClick={() => player.setLoop(!player.loop)}
+          >
+            <Repeat className="size-5" />
+          </IconBtn>
         </div>
       </div>
-      <label className="flex min-h-11 items-center gap-2 px-1 text-sm text-muted">
-        <Gauge className="size-4 shrink-0" />
-        <span className="sr-only">Tốc độ</span>
-        <input
-          type="range"
-          min={SPEED_MIN}
-          max={SPEED_MAX}
-          step={0.05}
-          value={player.speed}
-          onChange={(e) => player.setSpeed(Number(e.target.value))}
-          className="min-w-0 flex-1 accent-[var(--accent)]"
-          aria-label="Tốc độ đọc"
-        />
-        <span className="w-12 text-right font-mono text-caption tabular-nums">{player.speed.toFixed(2)}×</span>
-      </label>
-    </div>
+    </ActionBar>
   )
 }

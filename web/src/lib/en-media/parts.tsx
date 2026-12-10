@@ -8,7 +8,7 @@ import { useApp } from '../../store'
 import { canSpeak, speak } from '../media'
 import { hasWord, isFavorite, saveWordsRows, toggleFavoriteRows, type WordSeed } from './common'
 
-// Nút tròn 44px chỉ có icon
+// Nút tròn chỉ có icon: 44px; lg 48px (dock trình phát, PLAN UX 4.6)
 export function IconBtn({
   label,
   onClick,
@@ -16,6 +16,8 @@ export function IconBtn({
   active,
   className,
   disabled,
+  size = 'md',
+  pressed,
 }: {
   label: string
   onClick: () => void
@@ -23,11 +25,15 @@ export function IconBtn({
   active?: boolean
   className?: string
   disabled?: boolean
+  size?: 'md' | 'lg'
+  /** Nút bật/tắt (aria-pressed). */
+  pressed?: boolean
 }) {
   return (
     <button
       type="button"
       aria-label={label}
+      aria-pressed={pressed}
       title={label}
       disabled={disabled}
       onClick={(e) => {
@@ -35,7 +41,8 @@ export function IconBtn({
         onClick()
       }}
       className={cx(
-        'inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors active:bg-surface-2 disabled:opacity-40',
+        'inline-flex shrink-0 items-center justify-center rounded-full transition-colors active:bg-surface-2 disabled:opacity-40',
+        size === 'lg' ? 'size-12' : 'size-11',
         active ? 'text-accent' : 'text-muted',
         className,
       )}

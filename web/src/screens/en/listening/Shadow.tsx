@@ -1,7 +1,7 @@
 // Chặng 3 – Nói đuổi & ôn: lời thoại có dịch, chọn câu, nghe rồi ghi âm giọng mình; máy chủ chuyển giọng nói thành chữ
 // và chấm tỉ lệ từ khớp như desktop (đạt từ 70%); không chấm được thì tự so với câu mẫu
 import { CheckCircle2, Mic, Play, Square, ThumbsUp } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ListeningTrack } from '@shared/content'
 import { ActionBar, Button, Card, Chip, Notice, Toggle, cx } from '../../../components/ui'
 import { aiErrorText, transcribe } from '../../../lib/ai'
@@ -20,7 +20,16 @@ import { client, useApp } from '../../../store'
 import { useStopwatch, type TrackPlayer } from './hooks'
 import { StageResult } from './StageResult'
 
-export function ShadowStage({ track, player }: { track: ListeningTrack; player: TrackPlayer }) {
+export function ShadowStage({
+  track,
+  player,
+  onLine,
+}: {
+  track: ListeningTrack
+  player: TrackPlayer
+  /** Báo câu đang chọn cho trình phát ở đáy màn (null khi đã xong chặng). */
+  onLine: (index: number | null) => void
+}) {
   const [showVi, setShowVi] = useState(true)
   const [active, setActive] = useState(0)
   const [scores, setScores] = useState<Record<number, ShadowScore>>({})
@@ -31,6 +40,7 @@ export function ShadowStage({ track, player }: { track: ListeningTrack; player: 
   const watch = useStopwatch()
   const activeLine = track.lines[active]
   const current = scores[active]
+  useEffect(() => onLine(result ? null : active), [onLine, result, active])
   const passedCount = track.lines.filter((_, i) => shadowPassed(scores[i])).length
 
   const record = async () => {
@@ -236,10 +246,8 @@ export function ShadowStage({ track, player }: { track: ListeningTrack; player: 
         {recorder.state === 'unsupported' && (
           <Notice tone="warning">Máy này không ghi âm được. Hãy nghe và nói theo, rồi tự đánh giá.</Notice>
         )}
-        <div className="mb-2 grid grid-cols-[auto_1fr_auto] gap-2">
-          <Button icon={<Play className="size-4" />} onClick={() => void player.playLine(active)} aria-label="Nghe câu">
-            Nghe
-          </Button>
+        {/* Nghe câu bằng trình phát ngay trên thanh này (dock gắn vào câu đang chọn) */}
+        <div className="mb-2 grid grid-cols-[1fr_auto] gap-2">
           <Button
             variant={recorder.recording ? 'danger' : 'primary'}
             disabled={busy || recorder.state === 'unsupported'}

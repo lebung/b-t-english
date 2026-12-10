@@ -57,7 +57,7 @@ export function GistStage({
       <Card padding="sm">
         <p className="mb-2 flex gap-2 text-sm text-muted">
           <EyeOff className="mt-0.5 size-4 shrink-0" />
-          Văn bản được ẩn. Bấm nút phát để nghe cả bài (hai lần nếu cần) rồi trả lời. Bấm số câu để nghe lại câu đó.
+          Văn bản được ẩn. Bấm nút phát ở đáy màn để nghe cả bài (hai lần nếu cần) rồi trả lời. Bấm số câu để nghe lại câu đó.
         </p>
         <div className="flex flex-wrap gap-1.5">
           {track.lines.map((l, i) => {

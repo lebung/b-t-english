@@ -1,5 +1,5 @@
-// Chặng 2 – Chép chính tả: nghe từng câu rồi gõ lại cả câu, hoặc điền từ vào chỗ trống (dễ hơn); chấm dễ tính như desktop
-import { CheckCircle2, Eye, Play, RotateCcw, SkipForward, Turtle } from 'lucide-react'
+// Chặng 2 – Chép chính tả: nghe từng câu (bằng trình phát ở đáy màn) rồi gõ lại cả câu, hoặc điền từ vào chỗ trống (dễ hơn); chấm dễ tính như desktop
+import { CheckCircle2, Eye, RotateCcw, SkipForward } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ListeningTrack } from '@shared/content'
 import { ActionBar, Button, Card, Chip, ProgressBar, Segmented, cx } from '../../../components/ui'
@@ -29,10 +29,13 @@ export function DictationStage({
   track,
   player,
   onNext,
+  onLine,
 }: {
   track: ListeningTrack
   player: TrackPlayer
   onNext: () => void
+  /** Báo câu đang làm cho trình phát ở đáy màn (null khi đã xong chặng). */
+  onLine: (index: number | null) => void
 }) {
   const gaps = useMemo(() => track.lines.map((l, i) => buildGaps(l.text, lineSeed(track.id, i))), [track])
   const [variant, setVariant] = useState<Variant>('dictation')
@@ -66,6 +69,8 @@ export function DictationStage({
     resetLine()
     watch.reset()
   }
+
+  useEffect(() => onLine(result ? null : idx), [onLine, result, idx])
 
   const patch = (i: number, p: Partial<LineState>) => setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...p } : l)))
 
@@ -165,27 +170,11 @@ export function DictationStage({
       </div>
 
       <Card padding="sm" className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="primary"
-            icon={<Play className="size-4" />}
-            onClick={() => void player.playLine(idx)}
-            data-testid="dictation-play-line"
-          >
-            Nghe câu
-          </Button>
-          <Button
-            size="sm"
-            icon={<Turtle className="size-4" />}
-            onClick={() => {
-              player.setSpeed(Math.max(0.6, player.speed - 0.2))
-              void player.playLine(idx)
-            }}
-          >
-            Chậm hơn
-          </Button>
+        {/* Nghe câu và đổi tốc độ bằng trình phát ở đáy màn (dock gắn vào câu này), không lặp nút trong thẻ */}
+        <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
+          <span className="min-w-0 flex-1">Bấm nút phát ở đáy màn để nghe câu {idx + 1}, rồi gõ lại.</span>
           {speaker && track.speakers.length > 1 && <Chip>{speaker.name}</Chip>}
-          {state.attempts > 0 && <span className="text-caption text-faint">Lần thử: {state.attempts}</span>}
+          {state.attempts > 0 && <span className="text-caption">Lần thử: {state.attempts}</span>}
         </div>
 
         {variant === 'dictation' ? (

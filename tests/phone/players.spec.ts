@@ -1,0 +1,39 @@
+// Trình phát và trình đọc (PLAN UX 4.6; p-en-a-04, p-en-a-12, p-en-b-11, p-en-a-20): trình phát bài nghe là dock
+// dính đáy trong tầm ngón cái, tốc độ là nút xoay vòng, chặng Chép không có bộ nút phát thứ hai.
+import { expect, test } from './phone'
+
+test('Phòng nghe: trình phát là dock ở đáy màn, nút ≥ 48px, tốc độ xoay vòng', async ({ phone }) => {
+  const { page } = phone
+  await phone.open('/listening/ls-a1-directions')
+  const dock = page.getByTestId('listening-player')
+  await expect(dock).toBeVisible()
+  await expect(dock).toContainText('Chưa phát · ')
+  const box = await dock.boundingBox()
+  expect(box && box.y).toBeGreaterThan(844 - 160)
+  for (const name of ['Nghe lại câu', 'Phát cả bài', 'Câu sau', 'Lặp câu']) {
+    const b = await dock.getByRole('button', { name }).boundingBox()
+    expect(b && b.height).toBeGreaterThanOrEqual(48)
+  }
+  // Không còn thanh trượt tốc độ cao 16px
+  await expect(page.getByRole('slider')).toHaveCount(0)
+  const speed = page.getByTestId('listening-speed')
+  await expect(speed).toHaveText('1×')
+  await speed.click()
+  await expect(speed).toHaveText('0.85×')
+  // Tab chặng cao 44px
+  const tab = await page.getByRole('tab', { name: /Chép/ }).boundingBox()
+  expect(tab && tab.height).toBeGreaterThanOrEqual(44)
+
+  // Chặng Chép: dock gắn vào câu đang làm, trong thẻ không còn "Nghe câu" / "Chậm hơn"
+  await page.getByRole('tab', { name: /Chép/ }).click()
+  await expect(page.getByTestId('listening-dictation')).toBeVisible()
+  await expect(page.getByTestId('dictation-play-line')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Chậm hơn' })).toHaveCount(0)
+  await expect(dock.getByRole('button', { name: 'Nghe câu 1' })).toBeVisible()
+  await expect(dock.getByRole('button', { name: 'Câu sau' })).toHaveCount(0)
+  // Dock nằm trên thanh hành động của chặng
+  const bar = await page.getByTestId('dictation-check').boundingBox()
+  const dockBox = await dock.boundingBox()
+  expect(dockBox && bar && dockBox.y + dockBox.height).toBeLessThanOrEqual((bar?.y ?? 0) + 1)
+  expect(phone.errors).toEqual([])
+})

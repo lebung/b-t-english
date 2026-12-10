@@ -466,8 +466,12 @@ function Shell({ children }: { children: ReactNode }) {
           {children}
         </Suspense>
       </main>
-      {/* Chỗ của ActionBar: sát thanh tab, không hở khe; ở chế độ tập trung thì sát đáy và thêm đệm vùng an toàn */}
-      <div ref={slotRef} className={cx(bars > 0 && 'bg-layer', bars > 0 && detail?.focus && 'pb-safe')} />
+      {/* Chỗ của ActionBar: sát thanh tab, không hở khe; ở chế độ tập trung thì sát đáy và thêm đệm vùng an toàn.
+          Cột flex để thanh có order-first (dock trình phát) luôn nằm trên thanh hành động của chặng. */}
+      <div
+        ref={slotRef}
+        className={cx('flex flex-col', bars > 0 && 'bg-layer', bars > 0 && detail?.focus && 'pb-safe')}
+      />
       {!detail?.focus && (
         <nav className="pb-safe border-t border-line bg-layer" aria-label="Main">
           <div className="grid grid-cols-5">
