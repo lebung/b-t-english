@@ -1,13 +1,14 @@
 // Chọn loại bài: đề thi thử chuẩn 40 câu, luyện thích ứng, chẩn đoán điểm yếu (như desktop).
 // PLAN UX 2.5: các bài thi đứng trước khối cài đặt; có bài dở thì nút bắt đầu không bị tắt mà hỏi
 // "Làm tiếp bài cũ" hay "Hủy bài cũ và bắt đầu đề này".
-import { ClipboardList, FileText, PlayCircle, Stethoscope, Target, Trash2 } from 'lucide-react'
+import { ClipboardList, Database, FileText, PlayCircle, Stethoscope, Target, Trash2 } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ExamLangPicker } from '../../components/ExamLang'
-import { Button, Card, ConfirmDialog, Notice, Segmented, Sheet, Toggle } from '../../components/ui'
+import { Button, Card, ConfirmDialog, ListCard, Notice, RowLink, Segmented, Sheet, Toggle } from '../../components/ui'
 import { useFocusExitText } from '../../components/Focus'
 import { readExamLang } from '@shared/istqbExamLang'
+import { NAMES } from '@shared/names'
 import { runningAttemptText } from '@shared/focusExit'
 import { RESULT_TEXT, unseenLeftText } from '@shared/istqbResult'
 import { useOnline } from '@shared/useOnline'
@@ -342,10 +343,24 @@ export default function IstqbPractice() {
             {s.vi ? ' (tiếng Việt)' : ''} · {s.count} câu
           </Button>
         ))}
-        <p className="text-caption text-muted">
-          Ngân hàng câu luyện: {questions.filter((q) => q.status === 'approved' && !q.official).length} câu đã duyệt.
-        </p>
       </ModeCard>
+
+      {/* Ngân hàng câu hỏi nằm dưới tab Luyện thi (PLAN UX Q3, 3.6) */}
+      <ListCard data-testid="istqb-practice-bank">
+        <RowLink
+          to="/istqb/bank"
+          right={
+            <span className="shrink-0 text-caption text-muted">
+              {questions.filter((q) => q.status === 'approved' && !q.official).length} câu đã duyệt
+            </span>
+          }
+        >
+          <span className="flex items-center gap-3">
+            <Database className="size-5 shrink-0 text-accent" />
+            <span className="font-semibold">{NAMES.istqb.bank.vi}</span>
+          </span>
+        </RowLink>
+      </ListCard>
 
       <Card padding="rows">
         <ExamLangPicker

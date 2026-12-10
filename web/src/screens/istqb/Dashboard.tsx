@@ -53,7 +53,6 @@ import {
 import { needsNetwork, useOnline } from '@shared/useOnline'
 import type { ExamMode } from '@modules/istqb/shared/types'
 import type { DashboardFilter } from '@modules/istqb/shared/views'
-import { usePageTitle } from '../../components/Page'
 import { FilterBar } from '../../components/FilterBar'
 import { ActionBar, Button, Chip, Empty, JumpNav, SubTabs, cx } from '../../components/ui'
 import { terminologyAccuracy, termStats } from '../../lib/glossary'
@@ -81,8 +80,7 @@ import { newReportHref } from '../../lib/istqb-analysis/reports'
 import { dashboardOf, diagnoseHref, MODE_OPTIONS, togglePick } from '../../lib/istqb-analysis/views'
 import { scrollMainToTop } from '../../lib/scroll'
 import { useApp } from '../../store'
-import { BandChip, loName, useIstqb, useRunning } from './parts'
-import { NAMES } from '@shared/names'
+import { BandChip, IstqbProgressTabs, loName, useIstqb, useRunning } from './parts'
 
 const TREND_VI = {
   improved: { vi: 'Tiến bộ', tone: 'success' },
@@ -294,8 +292,17 @@ function Big({ value }: { value: string | number | null }) {
 }
 const secOr = (n: number | null | undefined) => (n === null || n === undefined ? 'chưa có' : `${n}s`)
 
+// Phân tích là trang con của tab Tiến độ (PLAN UX 3.6): không còn nút quay lại, hàng trang con ở đầu
 export default function IstqbDashboard() {
-  usePageTitle(NAMES.istqb.analytics.vi, { back: '/istqb' })
+  return (
+    <>
+      <IstqbProgressTabs />
+      <DashboardBody />
+    </>
+  )
+}
+
+function DashboardBody() {
   const navigate = useNavigate()
   const cache = useApp((s) => s.cache)
   const { attempts, done } = useIstqb()

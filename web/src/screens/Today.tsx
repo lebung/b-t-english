@@ -1,12 +1,13 @@
-import { ArrowRight, CheckCircle2, Circle, Compass, Flame, Layers, MinusCircle, Trophy } from 'lucide-react'
+import { ArrowRight, CalendarRange, CheckCircle2, Circle, Compass, Flame, Layers, MinusCircle, Trophy } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { localDateKey } from '@core/dates'
 import { levelTitleBi } from '@core/game'
 import { displayPlanDescription, displayPlanTitle } from '@core/roadmap'
 import { NAMES } from '@shared/names'
-import { Button, Card, ListCard, Notice, ProgressBar, SectionTitle, Spinner, cx } from '../components/ui'
+import { Button, Card, ListCard, Notice, ProgressBar, RowLink, SectionTitle, Spinner, cx } from '../components/ui'
 import { errorKey, useT } from '../i18n'
-import { autoCompleteRows, nextStep } from '../lib/en-path/journey'
+import { autoCompleteRows, nextStep, roadmapBrief } from '../lib/en-path/journey'
 import { buildDeck, countDue } from '../lib/review'
 import { overview } from '../lib/stats'
 import { useApp } from '../store'
@@ -40,7 +41,7 @@ export function Today() {
     if (!cache) return null
     const now = new Date()
     const due = countDue(buildDeck(cache, now), now)
-    return { ov: overview(cache, now), due, step: nextStep(cache, now) }
+    return { ov: overview(cache, now), due, step: nextStep(cache, now), plan: roadmapBrief(cache, localDateKey(now)) }
   }, [cache])
 
   // Mục kế hoạch đã làm ở mảng khác hôm nay: tự đánh dấu xong (như desktop)
@@ -56,7 +57,7 @@ export function Today() {
         <Spinner />
       </div>
     )
-  const { ov, due, step } = data
+  const { ov, due, step, plan } = data
   const name = ov.profile?.display_name ? `, ${ov.profile.display_name}` : ''
   const empty = !cache?.lastPullAt && syncing
 
@@ -188,6 +189,25 @@ export function Today() {
           ))}
         </ListCard>
       )}
+
+      {/* Lối vào Kế hoạch 12 tuần (PLAN UX 3.6), cùng chỗ với Hành trình */}
+      <ListCard className="mt-3" data-testid="today-plan12w">
+        <RowLink
+          to="/journey/roadmap"
+          right={
+            <span className="shrink-0 text-caption text-muted">
+              {plan?.totalWeeks
+                ? t('today.planWeek', { n: Math.min(plan.currentWeek, plan.totalWeeks), total: plan.totalWeeks })
+                : t('today.planNone')}
+            </span>
+          }
+        >
+          <span className="flex items-center gap-3">
+            <CalendarRange className="size-5 shrink-0 text-accent" />
+            <span className="font-semibold">{NAMES.english.plan12w[lang]}</span>
+          </span>
+        </RowLink>
+      </ListCard>
     </div>
   )
 }

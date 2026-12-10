@@ -1,4 +1,4 @@
-// Trang Thống kê của Phiêu lưu (desktop StatsPage): KPI, biểu đồ ngày, kỹ năng, xu hướng, lịch học, mục tiêu, hoạt động
+// Tab Tiến độ (Thống kê chi tiết, desktop StatsPage): KPI, biểu đồ ngày, kỹ năng, xu hướng, lịch học, mục tiêu, hoạt động
 import {
   BookOpen,
   CalendarCheck,
@@ -26,7 +26,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { localDateKey } from '@core/dates'
 import { CEFR_LEVELS } from '@shared/content'
 import { SKILLS } from '@shared/types'
-import { usePageTitle } from '../../../components/Page'
 import {
   BarChart,
   Button,
@@ -102,8 +101,9 @@ function ChartCard({ title, subtitle, children }: { title: string; subtitle?: Re
   )
 }
 
-export default function StatsPage() {
-  usePageTitle('Thống kê chi tiết', { back: '/adventure' })
+// Nội dung tab Tiến độ của Tiếng Anh (PLAN UX 3.6): /stats mở trang này, /adventure/stats chuyển về /stats.
+// period: khối số liệu theo ngày, tuần, tháng của trang Thống kê cũ, đặt cuối phần Hoạt động.
+export default function StatsPage({ period }: { period?: ReactNode }) {
   const navigate = useNavigate()
   const cache = useApp((s) => s.cache)
   const [range, setRange] = useState<'7' | '30'>('7')
@@ -238,6 +238,7 @@ export default function StatsPage() {
           showEvery={range === '7' ? 1 : 5}
         />
       </ChartCard>
+      {period}
 
       <SectionTitle>Kỹ năng</SectionTitle>
       {s.skillLevels.length === 0 ? (

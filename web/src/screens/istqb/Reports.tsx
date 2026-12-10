@@ -56,8 +56,7 @@ import {
   type StoredReport,
 } from '../../lib/istqb-analysis/reports'
 import { client, useApp } from '../../store'
-import { loName, OptionButton, useIstqb } from './parts'
-import { NAMES } from '@shared/names'
+import { IstqbProgressTabs, loName, OptionButton, useIstqb } from './parts'
 
 const KIND_ICON: Record<string, LucideIcon> = {
   attempt: ClipboardList,
@@ -783,8 +782,17 @@ function NewReport() {
 
 type ListFilter = 'all' | ReportKind
 
+// Danh sách báo cáo là trang con của tab Tiến độ (PLAN UX 3.6): không còn nút quay lại
 function ReportList() {
-  usePageTitle(NAMES.istqb.reports.vi, { back: '/istqb' })
+  return (
+    <>
+      <IstqbProgressTabs />
+      <ReportListBody />
+    </>
+  )
+}
+
+function ReportListBody() {
   const navigate = useNavigate()
   const reports = useReports()
   const [filter, setFilter] = useState<ListFilter>('all')

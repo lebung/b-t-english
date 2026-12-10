@@ -31,6 +31,7 @@ import type {
   ScheduleMap,
 } from '@modules/coach/types'
 import { buildDeck, countDue } from '../review'
+import { phoneRoute as toPhoneRoute } from '../routes'
 import { newKey, rowOf } from '../progress'
 import type { PushRow, SyncCache } from '../sync'
 
@@ -596,14 +597,7 @@ export function applyPlanRows(
 
 // Route desktop (lời khuyên, kế hoạch) → màn tương ứng trên điện thoại
 export function phoneRoute(route: string): string {
-  const r = sanitizeRoute(route)
-  const map: Record<string, string> = {
-    '/vocabulary': '/vocab',
-    '/vocabulary/review': '/review',
-    '/cinema': '/stories',
-    '/coach/schedule': '/coach/schedule',
-  }
-  return map[r] ?? r
+  return toPhoneRoute(sanitizeRoute(route))
 }
 
 // ---------- Lịch thông báo (chỉ xem) ----------

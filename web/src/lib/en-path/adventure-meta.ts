@@ -19,14 +19,8 @@ export interface Point {
   y: number
 }
 
-// Đường desktop → đường trên điện thoại (các mảng học có tên khác)
-export function phoneRoute(route: string): string {
-  if (route === '/vocabulary/review') return '/review'
-  if (route.startsWith('/vocabulary')) return '/vocab'
-  if (route.startsWith('/cinema')) return '/stories'
-  if (route.startsWith('/game')) return '/adventure'
-  return route || '/'
-}
+// Đường desktop → đường trên điện thoại (các mảng học có tên khác): một bảng chung ở lib/routes
+export { phoneRoute } from '../routes'
 
 export interface RegionMeta {
   key: RegionKey

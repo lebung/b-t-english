@@ -63,6 +63,7 @@ import {
   useRunning,
   uuid,
 } from './parts'
+import { NAMES } from '@shared/names'
 import { StatStrip } from '../../components/NextStep'
 import { homeOverview } from '../../lib/istqb-analysis/views'
 import { firstTabWithData } from '@shared/istqbProgress'
@@ -786,7 +787,7 @@ function GenerateSheet({
 }
 
 export default function IstqbBank() {
-  usePageTitle('Ngân hàng câu hỏi', { back: '/istqb' })
+  usePageTitle(NAMES.istqb.bank.vi, { back: '/istqb/practice' })
   const { latest } = usePracticeData()
   const running = useRunning()
   const hidden = !!running

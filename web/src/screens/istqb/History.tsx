@@ -50,7 +50,7 @@ import {
   historyOf,
   MODE_OPTIONS,
 } from '../../lib/istqb-analysis/views'
-import { fmtDate, useIstqb, useRunning } from './parts'
+import { fmtDate, IstqbProgressTabs, useIstqb, useRunning } from './parts'
 import { useApp } from '../../store'
 
 const TREND_VI = {
@@ -375,7 +375,17 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
   )
 }
 
+// Lịch sử là trang đầu của tab Tiến độ (PLAN UX 3.6), hàng trang con Lịch sử · Phân tích · Báo cáo ở đầu
 export default function IstqbHistory() {
+  return (
+    <>
+      <IstqbProgressTabs />
+      <HistoryBody />
+    </>
+  )
+}
+
+function HistoryBody() {
   const lang = useApp((s) => s.lang)
   const navigate = useNavigate()
   const { attempts } = useIstqb()

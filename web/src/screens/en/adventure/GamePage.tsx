@@ -22,6 +22,7 @@ import { addDays, localDateKey } from '@core/dates'
 import { levelTitleBi, type GeneratedQuest } from '@core/game'
 import type { Achievement, GameState, Quest, RegionKey, RegionProgress } from '@shared/types'
 import { estimateTextWidth } from '@shared/chartAxis'
+import { NAMES } from '@shared/names'
 import { chartFontPx, useElementWidth } from '../../../components/chart'
 import { usePageTitle } from '../../../components/Page'
 import {
@@ -777,8 +778,8 @@ export default function GamePage() {
 
       <SectionTitle
         action={
-          <Link to="/adventure/stats" className="inline-flex min-h-11 items-center gap-1 px-1 text-sm text-accent">
-            <BarChart3 className="size-4" /> Thống kê
+          <Link to="/stats" className="inline-flex min-h-11 items-center gap-1 px-1 text-sm text-accent">
+            <BarChart3 className="size-4" /> {NAMES.english.progress.vi}
           </Link>
         }
       >

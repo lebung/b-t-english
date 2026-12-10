@@ -11,11 +11,9 @@ import {
   CloudOff,
   Code2,
   GraduationCap,
-  History,
   Home,
   Languages,
   Layers,
-  LayoutDashboard,
   Map as MapIcon,
   Loader2,
   RefreshCw,
@@ -31,12 +29,12 @@ import { useT, type MsgKey } from './i18n'
 import { localDay, studyDays } from './lib/daily'
 import { CoachHabitTracker } from './lib/en-path/coachTracker'
 import { reminderDue } from './lib/reminder'
+import { PHONE_REDIRECTS } from './lib/routes'
 import { OPEN_SIDESTORE_URL, isNativeApp, latestIosVersion, newerThan } from './lib/update'
 import type { PushRow } from './lib/sync'
 import { usePrefs } from './usePrefs'
 import { LearnHub } from './screens/LearnHub'
 import { Login } from './screens/Login'
-import { Reports } from './screens/Reports'
 import { Review } from './screens/Review'
 import { Settings } from './screens/Settings'
 import { Setup } from './screens/Setup'
@@ -94,33 +92,37 @@ interface Tab {
 
 const icon = (C: typeof Home) => <C className="size-[22px]" />
 
-// Thanh tab dưới của từng chế độ học; tab Học của tiếng Anh mở danh sách mọi mảng như máy tính
+// Thanh tab dưới của từng chế độ học, cùng một khung cho ba chế độ (PLAN UX Q3, 3.6): tab 1 luôn là
+// "Hôm nay", tab 5 luôn là "Tiến độ". Tab Học của tiếng Anh mở danh sách mọi mảng như máy tính.
 const TABS: Record<Mode, Tab[]> = {
   english: [
     { to: '/', key: 'tab.today', icon: icon(Home) },
-    { to: '/learn', key: 'tab.study', icon: icon(GraduationCap), also: [...EN_PREFIXES, '/reports'] },
+    { to: '/learn', key: 'tab.study', icon: icon(GraduationCap), also: EN_PREFIXES },
     { to: '/review', key: 'tab.review', icon: icon(Layers) },
     { to: '/tutor', key: 'tab.tutor', icon: icon(Bot) },
-    { to: '/stats', key: 'tab.stats', icon: icon(BarChart3) },
+    // Nội dung Thống kê chi tiết; /adventure/stats chuyển về đây
+    { to: '/stats', key: 'tab.progress', icon: icon(BarChart3) },
   ],
   istqb: [
-    {
-      to: '/istqb',
-      key: 'tab.overview',
-      icon: icon(LayoutDashboard),
-      also: ['/istqb/dashboard', '/istqb/reports', '/istqb/tutor', '/istqb/bank'],
-    },
-    { to: '/istqb/practice', key: 'tab.practice', icon: icon(Target), also: ['/istqb/exam'] },
+    // Gia sư mở từ câu hỏi và bài học, vẫn thuộc tab Hôm nay
+    { to: '/istqb', key: 'tab.today', icon: icon(Home), also: ['/istqb/tutor'] },
+    { to: '/istqb/practice', key: 'tab.practice', icon: icon(Target), also: ['/istqb/exam', '/istqb/bank'] },
     { to: '/istqb/learn', key: 'tab.learn', icon: icon(BookOpen) },
     { to: '/istqb/glossary', key: 'tab.glossary', icon: icon(BookA) },
-    { to: '/istqb/history', key: 'tab.history', icon: icon(History), also: ['/istqb/result'] },
+    // Tiến độ: tab con Lịch sử · Phân tích · Báo cáo, cả kết quả bài làm
+    {
+      to: '/istqb/history',
+      key: 'tab.progress',
+      icon: icon(BarChart3),
+      also: ['/istqb/result', '/istqb/dashboard', '/istqb/reports'],
+    },
   ],
   code: [
-    { to: '/code', key: 'tab.overview', icon: icon(LayoutDashboard) },
+    { to: '/code', key: 'tab.today', icon: icon(Home) },
     { to: '/code/course', key: 'tab.course', icon: icon(MapIcon) },
-    { to: '/code/learn', key: 'tab.learn', icon: icon(BookOpen) },
+    { to: '/code/learn', key: 'tab.ocpLessons', icon: icon(BookOpen) },
     { to: '/code/practice', key: 'tab.drill', icon: icon(Target), also: ['/code/mock'] },
-    { to: '/code/history', key: 'tab.history', icon: icon(History), also: ['/code/result'] },
+    { to: '/code/history', key: 'tab.progress', icon: icon(BarChart3), also: ['/code/result'] },
   ],
 }
 
@@ -514,7 +516,7 @@ function Shell({ children }: { children: ReactNode }) {
                   >
                     {tab.icon}
                   </span>
-                  {/* Đệm 3px cố định (không theo cỡ chữ) để "Tổng quan" đủ chữ ở "Rất lớn" */}
+                  {/* Đệm 3px cố định (không theo cỡ chữ) để nhãn dài nhất ("Thuật ngữ", "Luyện tập") đủ chữ ở "Rất lớn" */}
                   <span className="max-w-full truncate px-[3px]">{t(tab.key)}</span>
                 </Link>
               )
@@ -548,7 +550,10 @@ function Gate() {
         ))}
         <Route path="/review" element={<Review />} />
         <Route path="/stats" element={<Stats />} />
-        <Route path="/reports" element={<Reports />} />
+        {/* Trang đã gộp: đường cũ vẫn mở đúng trang mới (PLAN UX 3.6) */}
+        {Object.entries(PHONE_REDIRECTS).map(([from, to]) => (
+          <Route key={from} path={from} element={<Navigate to={to} replace />} />
+        ))}
         <Route path="/tutor" element={<Tutor />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/istqb" element={<IstqbHome />} />

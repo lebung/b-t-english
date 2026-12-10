@@ -12,7 +12,7 @@ import {
 } from 'react'
 import { useOnline } from '@shared/useOnline'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { cn } from './cn'
 import { useActionSlot } from './Page'
 
@@ -824,6 +824,43 @@ export function SubTabs<T extends string>({
         })}
       </div>
     </div>
+  )
+}
+
+// Trang con cùng một tab (PLAN UX 3.6, ví dụ Tiến độ ISTQB: Lịch sử · Phân tích · Báo cáo): hàng liên kết dạng
+// phân đoạn, mỗi trang con có đường dẫn riêng; đổi trang con thay mục lịch sử để nút quay lại ra khỏi tab.
+export function LinkTabs({
+  label,
+  items,
+  testId,
+}: {
+  label: string
+  items: { to: string; label: string; end?: boolean }[]
+  testId?: string
+}) {
+  return (
+    <nav
+      aria-label={label}
+      data-testid={testId}
+      className="mb-3 flex rounded-control border border-line bg-surface-2 p-0.5"
+    >
+      {items.map((it) => (
+        <NavLink
+          key={it.to}
+          to={it.to}
+          end={it.end}
+          replace
+          className={({ isActive }) =>
+            cx(
+              'flex min-h-11 min-w-0 flex-1 items-center justify-center truncate rounded-control px-1 text-sm transition-colors',
+              isActive ? 'bg-surface font-semibold text-accent shadow-card ring-1 ring-line-control' : 'text-muted',
+            )
+          }
+        >
+          {it.label}
+        </NavLink>
+      ))}
+    </nav>
   )
 }
 

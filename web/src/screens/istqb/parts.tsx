@@ -16,13 +16,14 @@ import { isCorrect, isSkipped, masteryByLo, MASTERY_BANDS, type MasteryBand } fr
 import { MISCONCEPTION_VI } from '@modules/istqb/shared/report'
 import { localize, sourceHash } from '@modules/istqb/shared/lang'
 import type { ExamLang } from '@shared/istqbExamLang'
+import { NAMES } from '@shared/names'
 import { plainText } from '@shared/istqbResult'
 import { selectInstruction } from '@modules/istqb/shared/style'
 import { chapterLabel, kLabel, loLabel, type LoLabel } from '@shared/istqbLabels'
 import type { AttemptItem, QuestionOption } from '@modules/istqb/shared/types'
 import { OptionButton, optionState } from '../../components/ExamKit'
 import { Markdown } from '../../components/Markdown'
-import { Button, Chip, Input, Sheet, cx } from '../../components/ui'
+import { Button, Chip, Input, LinkTabs, Sheet, cx } from '../../components/ui'
 import {
   attemptsFromCache,
   questionsFromCache,
@@ -556,5 +557,21 @@ export function GroupBar({
         <div className="absolute inset-y-0 left-[65%] w-0.5 bg-text/60" />
       </div>
     </div>
+  )
+}
+
+// Tab Tiến độ (PLAN UX Q3, 3.6): ba trang con có đường dẫn riêng, giữ /istqb/history, /istqb/dashboard, /istqb/reports
+export function IstqbProgressTabs() {
+  const I = NAMES.istqb
+  return (
+    <LinkTabs
+      label={I.progress.vi}
+      testId="istqb-progress-tabs"
+      items={[
+        { to: '/istqb/history', label: I.history.vi, end: true },
+        { to: '/istqb/dashboard', label: I.analytics.vi, end: true },
+        { to: '/istqb/reports', label: I.reports.vi, end: true },
+      ]}
+    />
   )
 }

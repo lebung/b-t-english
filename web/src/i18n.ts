@@ -1,4 +1,5 @@
 // Chuỗi giao diện: tiếng Việt là mặc định, tiếng Anh để chuyển đổi
+import { NAMES } from '@shared/names'
 import { useApp } from './store'
 
 export type Lang = 'vi' | 'en'
@@ -7,8 +8,7 @@ const VI = {
   appName: 'B&T English',
   'tab.today': 'Hôm nay',
   'tab.review': 'Ôn thẻ',
-  'tab.stats': 'Thống kê',
-  'tab.reports': 'Báo cáo',
+  'tab.progress': NAMES.english.progress.vi,
   'tab.tutor': 'Gia sư',
   'tab.settings': 'Cài đặt',
 
@@ -21,13 +21,12 @@ const VI = {
   'mode.switch': 'Chọn chế độ học',
   'mode.desktopOnly':
     'Chạy và chấm code Java tự động chỉ có trên máy tính; điện thoại học bài, xem lời giải và luyện sắp xếp dòng code.',
-  'tab.overview': 'Tổng quan',
   'tab.practice': 'Luyện thi',
   'tab.learn': 'Bài học',
   'tab.study': 'Học',
-  'tab.course': 'Khóa Java',
+  'tab.course': NAMES.code.course.vi,
+  'tab.ocpLessons': NAMES.code.lessons.vi,
   'tab.glossary': 'Thuật ngữ',
-  'tab.history': 'Lịch sử',
   'tab.drill': 'Luyện tập',
   'tab.mock': 'Thi thử',
   'title.exam': 'Làm bài',
@@ -70,6 +69,8 @@ const VI = {
   'today.lessons': 'Bài học hôm nay',
   'today.noLessons': 'Hôm nay chưa có bài trong kế hoạch. Mở Hành trình để tạo kế hoạch hôm nay.',
   'today.min': '{n} phút',
+  'today.planWeek': 'Tuần {n}/{total}',
+  'today.planNone': 'Chưa tạo',
   'lesson.done': 'Xong',
   'lesson.skipped': 'Bỏ qua',
   'lesson.todo': 'Chưa học',
@@ -102,6 +103,7 @@ const VI = {
   'stats.last8w': '8 tuần gần nhất',
   'stats.last6m': '6 tháng gần nhất',
   'stats.empty': 'Chưa có dữ liệu hoạt động.',
+  'stats.byPeriod': 'Theo ngày, tuần, tháng',
 
   'reports.title': 'Báo cáo Huấn luyện AI',
   'reports.empty': 'Chưa có báo cáo. Tạo báo cáo trong Huấn luyện AI.',
@@ -175,8 +177,7 @@ const EN: Record<MsgKey, string> = {
   appName: 'B&T English',
   'tab.today': 'Today',
   'tab.review': 'Review',
-  'tab.stats': 'Stats',
-  'tab.reports': 'Reports',
+  'tab.progress': NAMES.english.progress.en,
   'tab.tutor': 'Tutor',
   'tab.settings': 'Settings',
 
@@ -189,13 +190,12 @@ const EN: Record<MsgKey, string> = {
   'mode.switch': 'Choose a learning mode',
   'mode.desktopOnly':
     'Running and auto-grading Java code is desktop-only; on the phone you read lessons, view solutions and practise ordering code lines.',
-  'tab.overview': 'Overview',
   'tab.practice': 'Practice',
   'tab.learn': 'Lessons',
   'tab.study': 'Learn',
-  'tab.course': 'Java course',
+  'tab.course': NAMES.code.course.en,
+  'tab.ocpLessons': NAMES.code.lessons.en,
   'tab.glossary': 'Glossary',
-  'tab.history': 'History',
   'tab.drill': 'Practice',
   'tab.mock': 'Mock exam',
   'title.exam': 'Exam',
@@ -238,6 +238,8 @@ const EN: Record<MsgKey, string> = {
   'today.lessons': "Today's lessons",
   'today.noLessons': "No lessons planned for today. Open Journey to create today's plan.",
   'today.min': '{n} min',
+  'today.planWeek': 'Week {n}/{total}',
+  'today.planNone': 'Not created',
   'lesson.done': 'Done',
   'lesson.skipped': 'Skipped',
   'lesson.todo': 'To do',
@@ -270,6 +272,7 @@ const EN: Record<MsgKey, string> = {
   'stats.last8w': 'Last 8 weeks',
   'stats.last6m': 'Last 6 months',
   'stats.empty': 'No activity yet.',
+  'stats.byPeriod': 'By day, week, month',
 
   'reports.title': 'AI coach reports',
   'reports.empty': 'No reports yet. Create one in AI coach.',

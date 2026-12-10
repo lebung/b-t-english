@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { lazy, useMemo, useState } from 'react'
 import { localDateKey, parseDateKey, weekStart } from '@core/dates'
-import { BarChart, Card, Empty, Segmented, SectionTitle } from '../components/ui'
+import { BarChart, Card, Segmented, SectionTitle } from '../components/ui'
 import { useT } from '../i18n'
 import { activities, dailySeries, monthlySeries, sumBuckets, weeklySeries, type Bucket } from '../lib/stats'
 import { useApp } from '../store'
@@ -18,8 +18,17 @@ function label(range: Range, key: string, lang: 'vi' | 'en'): string {
   return `${d.getDate()}/${d.getMonth() + 1}`
 }
 
-// Thống kê theo ngày/tuần/tháng cho từng chỉ số
+// Thống kê chi tiết tải khi mở tab (biểu đồ, lịch học, kỹ năng)
+const StatsDetail = lazy(() => import('./en/adventure/StatsPage'))
+
+// Tab Tiến độ của Tiếng Anh (PLAN UX Q3, 3.6): một trang thay hai trang Thống kê và Thống kê chi tiết.
+// Số liệu theo ngày, tuần, tháng của trang Thống kê cũ (từ, lượt ôn, XP) nằm cuối phần Hoạt động.
 export function Stats() {
+  return <StatsDetail period={<PeriodStats />} />
+}
+
+// Thống kê theo ngày/tuần/tháng cho từng chỉ số
+function PeriodStats() {
   const t = useT()
   const cache = useApp((s) => s.cache)
   const lang = useApp((s) => s.lang)
@@ -46,8 +55,8 @@ export function Stats() {
     }
   }, [cache, range])
 
-  if (!data) return null
-  if (!data.any) return <Empty>{t('stats.empty')}</Empty>
+  // Chưa có hoạt động: phần trên của trang đã có lời mời học, không lặp lại ở đây
+  if (!data || !data.any) return null
 
   const metrics: { key: Metric; label: string }[] = [
     { key: 'minutes', label: t('stats.minutes') },
@@ -58,7 +67,8 @@ export function Stats() {
   const rangeTitle = range === 'day' ? t('stats.last14') : range === 'week' ? t('stats.last8w') : t('stats.last6m')
 
   return (
-    <div>
+    <div data-testid="stats-period">
+      <SectionTitle>{t('stats.byPeriod')}</SectionTitle>
       <Segmented
         value={range}
         onChange={setRange}
