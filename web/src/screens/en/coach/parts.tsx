@@ -49,7 +49,7 @@ export function CoachTabs() {
           replace
           className={({ isActive }) =>
             cx(
-              'inline-flex h-9 shrink-0 items-center rounded-full border px-3.5 text-sm',
+              'inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 text-sm',
               isActive ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line bg-surface text-muted',
             )
           }

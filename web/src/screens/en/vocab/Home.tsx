@@ -4,7 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
 import { usePageTitle } from '../../../components/Page'
-import { BarChart, Button, Card, Empty, Input, Stat } from '../../../components/ui'
+import { BarChart, Button, Card, Empty, Input, ListCard, Stat } from '../../../components/ui'
 import {
   filterVocab,
   SOURCE_LABEL,
@@ -229,11 +229,11 @@ export default function VocabHome() {
           {list.length === 0 ? (
             <Empty>Không có từ nào khớp bộ lọc. Thử bỏ bớt điều kiện lọc.</Empty>
           ) : (
-            <Card className="divide-y divide-line overflow-hidden p-0">
+            <ListCard>
               {list.slice(0, limit).map((v) => (
                 <WordRow key={v.key} item={v} now={now} />
               ))}
-            </Card>
+            </ListCard>
           )}
           {list.length > limit && (
             <Button className="w-full" onClick={() => setLimit((l) => l + PAGE)}>

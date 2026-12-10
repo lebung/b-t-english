@@ -13,7 +13,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, Notice, Segmented, Toggle, cx } from '../../../components/ui'
+import { Button, Card, Chip, Empty, Notice, Segmented, Toggle } from '../../../components/ui'
 import { hasWord } from '../../../lib/en-media/common'
 import { SpeakButton } from '../../../lib/en-media/parts'
 import {
@@ -85,7 +85,7 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
         )}
       </div>
 
-      <Card className="overflow-hidden p-0">
+      <Card padding="none" className="overflow-hidden">
         {video && !mediaError ? (
           <video
             key={video.url}
@@ -129,7 +129,7 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
       </Card>
 
       {lesson.media.audio && (
-        <Card className={cx('space-y-2 p-3', mediaError && 'border-accent/50')}>
+        <Card padding="sm" tone={mediaError ? 'accent' : null} className="space-y-2">
           <div className="flex items-center gap-2 text-sm font-medium">
             <Headphones className="size-4 text-accent" /> Nghe đoạn hội thoại
           </div>
@@ -196,7 +196,7 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
       {tab === 'more' && (
         <div className="space-y-3">
           {(lesson.media.extra ?? []).map((x) => (
-            <Card key={x.url} className="overflow-hidden p-0">
+            <Card key={x.url} padding="none" className="overflow-hidden">
               <div className="px-3 py-2 text-sm font-medium">{x.title}</div>
               <video src={x.url} controls playsInline preload="none" className="aspect-video w-full bg-black" />
             </Card>

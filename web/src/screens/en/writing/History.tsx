@@ -115,7 +115,7 @@ export default function HistoryScreen() {
             aria-pressed={f.value === filter}
             onClick={() => setFilter(f.value)}
             className={cx(
-              'h-9 shrink-0 rounded-full border px-3 text-sm',
+              'min-h-11 shrink-0 rounded-full border px-3 text-sm',
               f.value === filter ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
             )}
           >
@@ -133,7 +133,7 @@ export default function HistoryScreen() {
             const score = scoreOf(s)
             return (
               <li key={s.key}>
-                <Card className="flex items-center gap-3 p-3">
+                <Card padding="sm" className="flex items-center gap-3">
                   <Link
                     to={`/writing/result/${encodeURIComponent(s.key)}`}
                     className="flex min-w-0 flex-1 items-center gap-3"

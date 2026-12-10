@@ -17,7 +17,18 @@ import { useNavigate } from 'react-router-dom'
 import { localDateKey } from '@core/dates'
 import type { GeneratedQuest } from '@core/game'
 import { usePageTitle } from '../../../components/Page'
-import { BarChart, Button, Card, Chip, Empty, Notice, ProgressBar, SectionTitle, Spinner } from '../../../components/ui'
+import {
+  BarChart,
+  Button,
+  Card,
+  Chip,
+  Empty,
+  ListCard,
+  Notice,
+  ProgressBar,
+  SectionTitle,
+  Spinner,
+} from '../../../components/ui'
 import { activityRows as actRows, dailyMinutesOf, questsOf, statsOf, xpRows } from '../../../lib/en-path/adventure'
 import { phoneRoute } from '../../../lib/en-path/adventure-meta'
 import {
@@ -166,7 +177,7 @@ export default function Dashboard() {
       {(!data.lastAssessment || !data.roadmap) && (
         <div className="mt-3 space-y-2">
           {!data.lastAssessment && (
-            <Card className="flex items-center gap-3 border-accent/30 bg-accent/5">
+            <Card tone="accent" className="flex items-center gap-3">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
                 <Compass className="size-5" />
               </span>
@@ -341,7 +352,7 @@ export default function Dashboard() {
         </span>
       </SectionTitle>
       {data.quests.length ? (
-        <Card className="divide-y divide-line p-0">
+        <ListCard>
           {data.quests.map((q) => {
             const complete = q.completedAt !== null
             return (
@@ -366,7 +377,7 @@ export default function Dashboard() {
               </button>
             )
           })}
-        </Card>
+        </ListCard>
       ) : (
         <Card>
           <p className="text-sm text-faint">Hôm nay chưa có nhiệm vụ.</p>

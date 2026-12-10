@@ -4,7 +4,19 @@ import { BookA, CheckCircle2, ExternalLink, RotateCcw, Search, XCircle } from 'l
 import { useMemo, useState } from 'react'
 import { CONFIDENCE_VI } from '@modules/istqb/shared/analysis'
 import type { GlossaryEntry } from '@modules/istqb/shared/types'
-import { Button, Card, Chip, Empty, Input, ProgressBar, SectionTitle, Segmented, Stat, cx } from '../../components/ui'
+import {
+  Button,
+  Card,
+  Chip,
+  Empty,
+  Input,
+  ListCard,
+  ProgressBar,
+  SectionTitle,
+  Segmented,
+  Stat,
+  cx,
+} from '../../components/ui'
 import {
   buildTermQuiz,
   GLOSSARY,
@@ -122,7 +134,7 @@ function Lookup() {
             key={c ?? 0}
             onClick={() => setChapter(c)}
             className={cx(
-              'h-9 shrink-0 rounded-full border px-3.5 text-sm',
+              'min-h-11 shrink-0 rounded-full border px-3.5 text-sm',
               chapter === c ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
             )}
           >
@@ -173,7 +185,7 @@ function Lookup() {
             : 'Không có thuật ngữ nào khớp.'}
         </Empty>
       ) : (
-        <Card className="divide-y divide-line p-0">
+        <ListCard>
           {list.map((t) => {
             const s = stats.get(t.slug)
             const isOpen = open === t.slug
@@ -207,7 +219,7 @@ function Lookup() {
               </div>
             )
           })}
-        </Card>
+        </ListCard>
       )}
       <p className="px-1 text-caption text-faint" data-testid="istqb-glossary-attribution">
         Định nghĩa tiếng Anh: ISTQB® Glossary v{GLOSSARY.glossaryVersion} ({GLOSSARY.source}), © ISTQB, cấp phép{' '}
@@ -262,7 +274,7 @@ function Quiz() {
         {acc.weakest.length > 0 && (
           <>
             <SectionTitle>Hay sai nhất</SectionTitle>
-            <Card className="divide-y divide-line p-0">
+            <ListCard>
               {acc.weakest.map((w) => (
                 <div key={w.slug} className="flex items-center gap-3 px-4 py-2.5 text-sm">
                   <span className="min-w-0 flex-1 truncate">{w.name}</span>
@@ -271,7 +283,7 @@ function Quiz() {
                   </span>
                 </div>
               ))}
-            </Card>
+            </ListCard>
           </>
         )}
       </div>
@@ -279,7 +291,7 @@ function Quiz() {
 
   if (i >= qs.length)
     return (
-      <Card className="flex flex-col items-center gap-3 py-8 text-center">
+      <Card padding="lg" className="flex flex-col items-center gap-3 text-center">
         <BookA className="size-10 text-accent" />
         <div className="font-display text-3xl font-semibold">
           {score}/{qs.length}

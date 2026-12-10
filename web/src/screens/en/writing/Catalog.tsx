@@ -150,7 +150,7 @@ function FilterRow<T extends string>({
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={cx(
-            'h-9 shrink-0 rounded-full border px-3 text-sm',
+            'min-h-11 shrink-0 rounded-full border px-3 text-sm',
             o.value === value ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
           )}
         >
@@ -167,7 +167,7 @@ function PromptCard({ p, featured }: { p: WritingPromptInfo; featured?: boolean 
   const Icon = meta.icon
   return (
     <Link to={`/writing/write?prompt=${encodeURIComponent(p.id)}`} className="block">
-      <Card className={cx('active:bg-surface-2', featured && 'border-accent/40')}>
+      <Card tone={featured ? 'accent' : null} className="active:bg-surface-2">
         <div className="mb-1.5 flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-caption font-semibold text-muted">
             <span className="flex size-7 items-center justify-center rounded-control bg-accent/15 text-accent">

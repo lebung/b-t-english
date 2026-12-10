@@ -186,7 +186,7 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
                 <span className="text-success">{turn.expectedResponse}</span>
                 <button
                   onClick={() => speak(turn.expectedResponse)}
-                  className="inline-flex size-9 items-center justify-center text-faint"
+                  className="inline-flex size-11 items-center justify-center text-faint"
                   aria-label="Nghe câu mẫu"
                 >
                   <Volume2 className="size-4" />

@@ -802,7 +802,7 @@ export default function IstqbBank() {
   return (
     <div className="space-y-3" data-testid="istqb-bank">
       {hidden && (
-        <Card className="border-warning/40 bg-warning/10">
+        <Card tone="warning">
           <div className="flex items-start gap-3">
             <EyeOff className="mt-0.5 size-5 shrink-0 text-warning" />
             <div className="min-w-0 flex-1 text-sm">
@@ -831,7 +831,7 @@ export default function IstqbBank() {
       </div>
 
       {last && (
-        <Card className={last.added.some((q) => q.status !== 'approved') ? 'border-warning/40' : 'border-success/40'}>
+        <Card tone={last.added.some((q) => q.status !== 'approved') ? 'warning' : 'success'}>
           <div className="flex items-start gap-2">
             <ClipboardCheck className="mt-0.5 size-5 shrink-0 text-accent" />
             <div className="min-w-0 flex-1 space-y-1 text-sm" data-testid="istqb-import-result">
@@ -900,7 +900,7 @@ export default function IstqbBank() {
               setLimit(PAGE)
             }}
             className={cx(
-              'h-9 shrink-0 rounded-full border px-3 text-sm',
+              'min-h-11 shrink-0 rounded-full border px-3 text-sm',
               chapter === c ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
             )}
           >

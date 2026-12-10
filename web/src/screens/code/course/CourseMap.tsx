@@ -140,7 +140,7 @@ function PracticeList({ items }: { items: PracticeCard[] }) {
               }}
               aria-pressed={band === v}
               className={cx(
-                'h-9 shrink-0 rounded-full border px-3 text-sm',
+                'min-h-11 shrink-0 rounded-full border px-3 text-sm',
                 band === v ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
               )}
             >
@@ -229,7 +229,7 @@ export default function CourseMap() {
   return (
     <div className="space-y-3">
       {!overview.placementDone && (
-        <Card className="border-accent/40 bg-accent/5">
+        <Card tone="accent">
           <div className="flex items-start gap-3">
             <Compass className="mt-0.5 size-7 shrink-0 text-accent" />
             <div className="min-w-0 flex-1">
@@ -274,7 +274,7 @@ export default function CourseMap() {
               <button
                 onClick={() => setHelp(true)}
                 aria-label="Cách tính cấp độ"
-                className="-my-2 inline-flex size-9 items-center justify-center rounded-control text-faint active:bg-surface-2"
+                className="-my-3 inline-flex size-11 items-center justify-center rounded-control text-faint active:bg-surface-2"
               >
                 <HelpCircle className="size-4" />
               </button>
@@ -306,7 +306,7 @@ export default function CourseMap() {
         )}
       </Card>
 
-      <Card className="flex items-start gap-3 bg-surface-2 shadow-none">
+      <Card tone="subtle" className="flex items-start gap-3">
         <Laptop className="mt-0.5 size-5 shrink-0 text-faint" />
         <p className="text-caption text-muted">
           Trên điện thoại: đọc bài, xem nhiệm vụ và gợi ý, luyện xếp dòng và tìm lỗi, viết nháp, hỏi gia sư AI. Chạy
@@ -332,7 +332,7 @@ export default function CourseMap() {
 
       <PracticeList items={overview.practice} />
 
-      <Card className="border-warning/40 bg-warning/5">
+      <Card tone="warning">
         <div className="flex items-start gap-3">
           <Award className="mt-0.5 size-7 shrink-0 text-warning" />
           <div className="min-w-0 flex-1">

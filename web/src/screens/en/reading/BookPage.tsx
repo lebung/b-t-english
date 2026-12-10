@@ -9,14 +9,15 @@ import {
   Button,
   Card,
   Chip,
-  cx,
   Empty,
   Input,
+  ListCard,
   Notice,
   ProgressBar,
   Segmented,
   Sheet,
   Spinner,
+  cx,
 } from '../../../components/ui'
 import {
   bookDb,
@@ -124,7 +125,7 @@ export default function BookPage() {
       />
 
       {tab === 'toc' && (
-        <Card className="divide-y divide-line p-0">
+        <ListCard>
           {chapters.map((c) => (
             <Link
               key={c.idx}
@@ -152,7 +153,7 @@ export default function BookPage() {
               </span>
             </Link>
           ))}
-        </Card>
+        </ListCard>
       )}
 
       {tab === 'notes' &&
@@ -341,7 +342,7 @@ function BookSearch({
               {result.total} kết quả trong {result.chapters} chương
               {result.total > result.hits.length ? ` (hiện ${result.hits.length} đầu tiên)` : ''}
             </div>
-            <Card className="divide-y divide-line p-0">
+            <ListCard>
               {result.hits.map((h, i) => (
                 <Link
                   key={`${h.idx}-${h.para}-${i}`}
@@ -358,7 +359,7 @@ function BookSearch({
                   </div>
                 </Link>
               ))}
-            </Card>
+            </ListCard>
           </>
         ))}
     </div>

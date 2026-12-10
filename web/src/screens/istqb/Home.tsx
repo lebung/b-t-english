@@ -30,7 +30,7 @@ import {
 } from '@modules/istqb/shared/analysis'
 import { scoreTrendOf, SCORE_TREND_VI } from '@modules/istqb/shared/report'
 import { TodayCard, type NextStep } from '../../components/Goal'
-import { Button, Card, Chip, Empty, SectionTitle, Sheet, Stat, cx } from '../../components/ui'
+import { Button, Card, Chip, Empty, ListCard, SectionTitle, Sheet, Stat, cx } from '../../components/ui'
 import { istqbAnsweredByDay } from '../../lib/daily'
 import { modeLabel } from '../../lib/istqb'
 import { dateVi, Delta, PASS_PCT, softTone, toneOf, TrendChart, TrendLegend } from '../../lib/istqb-analysis/kit'
@@ -123,7 +123,7 @@ export default function IstqbHome() {
   return (
     <div className="space-y-3">
       {run && (
-        <Card className="flex items-center gap-3 border-accent/40 bg-accent/10">
+        <Card tone="accent" className="flex items-center gap-3">
           <PlayCircle className="size-6 shrink-0 text-accent" />
           <div className="min-w-0 flex-1">
             <div className="text-sm font-semibold">Bài đang làm dở</div>
@@ -145,7 +145,7 @@ export default function IstqbHome() {
             type="button"
             onClick={() => setHelp(true)}
             aria-label="Giải thích các chỉ số"
-            className="inline-flex size-8 items-center justify-center rounded-control text-muted active:bg-surface-2"
+            className="inline-flex size-11 items-center justify-center rounded-control text-muted active:bg-surface-2"
           >
             <CircleHelp className="size-5" />
           </button>
@@ -274,7 +274,7 @@ export default function IstqbHome() {
 
       <SectionTitle
         action={
-          <Link to="/istqb/history" className="inline-flex min-h-9 items-center text-caption font-semibold text-accent">
+          <Link to="/istqb/history" className="tap-target text-caption font-semibold text-accent">
             Xem tất cả
           </Link>
         }
@@ -286,7 +286,7 @@ export default function IstqbHome() {
           Chưa có bài nào. Bắt đầu bằng một đề thi thử để có điểm xuất phát.
         </Empty>
       ) : (
-        <Card className="divide-y divide-line p-0" data-testid="istqb-recent">
+        <ListCard data-testid="istqb-recent">
           {ov.recent.slice(0, 5).map((a, i) => {
             const prev = ov.recent.slice(i + 1).find((x) => x.mode === a.mode)
             return (
@@ -313,12 +313,12 @@ export default function IstqbHome() {
               </Link>
             )
           })}
-        </Card>
+        </ListCard>
       )}
 
       <SectionTitle
         action={
-          <Link to="/istqb/learn" className="inline-flex min-h-9 items-center text-caption font-semibold text-accent">
+          <Link to="/istqb/learn" className="tap-target text-caption font-semibold text-accent">
             Lộ trình học
           </Link>
         }
@@ -331,7 +331,7 @@ export default function IstqbHome() {
           <span>Nên ưu tiên ôn: {ov.priority.map((c) => `Chương ${c.n} (${c.pct}%)`).join(', ')}.</span>
         </p>
       )}
-      <Card className="py-1">
+      <Card padding="rows">
         {data.chapters.map((c) => (
           <Link
             key={c.key}
@@ -357,7 +357,7 @@ export default function IstqbHome() {
       </Card>
 
       <SectionTitle>Theo cấp nhận thức (K-level)</SectionTitle>
-      <Card className="py-2">
+      <Card padding="rows">
         {data.kLevels.map((k) => (
           <GroupBar
             key={k.key}
@@ -371,7 +371,7 @@ export default function IstqbHome() {
 
       <SectionTitle
         action={
-          <Link to="/istqb/learn" className="text-caption font-semibold text-accent">
+          <Link to="/istqb/learn" className="tap-target text-caption font-semibold text-accent">
             Tất cả LO
           </Link>
         }
@@ -381,7 +381,7 @@ export default function IstqbHome() {
       {data.weakest.length === 0 ? (
         <Empty>Làm vài bài để thấy LO nào cần ôn.</Empty>
       ) : (
-        <Card className="divide-y divide-line p-0">
+        <ListCard>
           {data.weakest.map((m) => (
             <Link
               key={m.lo}
@@ -400,12 +400,12 @@ export default function IstqbHome() {
               <ArrowRight className="size-4 shrink-0 text-faint" />
             </Link>
           ))}
-        </Card>
+        </ListCard>
       )}
 
       <SectionTitle
         action={
-          <Link to="/istqb/bank" className="inline-flex min-h-9 items-center text-caption font-semibold text-accent">
+          <Link to="/istqb/bank" className="tap-target text-caption font-semibold text-accent">
             {ov.bank.pendingReview + ov.bank.flagged > 0 ? 'Duyệt câu hỏi' : 'Mở ngân hàng'}
           </Link>
         }

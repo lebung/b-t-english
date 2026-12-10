@@ -164,7 +164,7 @@ export function DictationStage({
         </span>
       </div>
 
-      <Card className="space-y-3 p-3">
+      <Card padding="sm" className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="primary"

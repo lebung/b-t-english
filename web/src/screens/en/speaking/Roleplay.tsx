@@ -130,7 +130,7 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
 
   return (
     <div className="space-y-3">
-      <Card className="p-0">
+      <Card padding="none">
         <div className="flex items-center justify-between border-b border-line px-4 py-2.5 text-sm">
           <span className="flex min-w-0 items-center gap-2 text-muted">
             <Bot className="size-4 shrink-0 text-accent" />
@@ -171,7 +171,7 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
                     {m.role === 'assistant' && (
                       <button
                         onClick={() => speak(m.content)}
-                        className="-my-2 ml-1 inline-flex size-9 items-center justify-center align-middle text-faint"
+                        className="-my-3 ml-1 inline-flex size-11 items-center justify-center align-middle text-faint"
                         aria-label="Nghe lại"
                       >
                         <Volume2 className="size-4" />

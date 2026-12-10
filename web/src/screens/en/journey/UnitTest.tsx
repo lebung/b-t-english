@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, cx, Notice, ProgressBar, Spinner } from '../../../components/ui'
+import { Button, Card, ListCard, Notice, ProgressBar, Spinner, cx } from '../../../components/ui'
 import { loadAssessmentItems, loadCefrWords, loadSyllabus } from '../../../lib/en-path/journeyContent'
 import {
   JourneyError,
@@ -109,7 +109,7 @@ export default function UnitTest() {
               : `Cần đạt ${Math.round(test.passScore * 100)}%. Hãy học unit này rồi thử lại (mỗi lần là bộ câu hỏi mới).`}
           </p>
         </Card>
-        <Card className="mt-3 divide-y divide-line p-0">
+        <ListCard className="mt-3">
           {test.questions.map((x) => {
             const r = result.results.find((y) => y.id === x.id)
             return (
@@ -126,7 +126,7 @@ export default function UnitTest() {
               </div>
             )
           })}
-        </Card>
+        </ListCard>
         <div className="mt-4 grid gap-2">
           <Button size="lg" variant="primary" onClick={() => navigate('/journey/course', { replace: true })}>
             Về khóa học

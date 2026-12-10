@@ -78,7 +78,7 @@ export default function History() {
             key={m}
             onClick={() => setMode(m)}
             className={cx(
-              'h-9 shrink-0 rounded-full border px-3 text-sm',
+              'min-h-11 shrink-0 rounded-full border px-3 text-sm',
               m === mode ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
             )}
           >

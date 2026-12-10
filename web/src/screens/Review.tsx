@@ -138,7 +138,7 @@ export function Review() {
             <button
               onClick={() => speak(v.word)}
               aria-label="Play"
-              className="inline-flex size-8 items-center justify-center rounded-control text-muted active:bg-surface-2"
+              className="inline-flex size-11 items-center justify-center rounded-control text-muted active:bg-surface-2"
             >
               <Volume2 className="size-4" />
             </button>

@@ -295,7 +295,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
 
       {/* Lời thoại hiện tại */}
       {line && !ended && state.phase !== 'choice' && state.phase !== 'quiz' && (
-        <Card className="p-3">
+        <Card padding="sm">
           <div className="flex items-center gap-2">
             <span className="min-w-0 flex-1 truncate text-sm font-bold" style={{ color: speaker?.color }}>
               {speaker ? speaker.name : <span className="font-normal italic text-muted">Người dẫn chuyện</span>}
@@ -327,7 +327,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
 
       {/* Lựa chọn câu nói */}
       {state.phase === 'choice' && scene.choice && (
-        <Card className="space-y-2 p-3">
+        <Card padding="sm" className="space-y-2">
           <p className="font-display text-lg font-semibold">{scene.choice.prompt}</p>
           {choiceOrder.map((optionIndex, i) => {
             const o = scene.choice?.options[optionIndex]
@@ -354,7 +354,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
 
       {/* Nhận xét lựa chọn */}
       {state.phase === 'feedback' && chosen && (
-        <Card className="p-3">
+        <Card padding="sm">
           <Chip tone={QUALITY[chosen.quality].tone}>{QUALITY[chosen.quality].label}</Chip>
           <p className="mt-2 text-sm">“{chosen.text}”</p>
           <p className="mt-1 text-sm text-muted">{chosen.feedbackVi}</p>
@@ -432,7 +432,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
       />
 
       {panel === 'script' && (
-        <Card className="space-y-2 p-3">
+        <Card padding="sm" className="space-y-2">
           <h3 className="flex items-center gap-1.5 text-sm font-semibold text-muted">
             <Quote className="size-4" /> Lời thoại cảnh này
           </h3>
@@ -462,7 +462,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
       )}
 
       {panel === 'phrases' && (
-        <Card className="space-y-2 p-3">
+        <Card padding="sm" className="space-y-2">
           {expressions.length === 0 ? (
             <p className="text-sm text-faint">Các cụm từ hữu ích trong truyện sẽ được gom ở đây khi bạn xem.</p>
           ) : (
@@ -495,7 +495,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
       )}
 
       {panel === 'path' && (
-        <Card className="p-3">
+        <Card padding="sm">
           <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-muted">
             <RouteIcon className="size-4" /> Hành trình của bạn
           </h3>

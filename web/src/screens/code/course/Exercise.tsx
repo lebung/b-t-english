@@ -57,7 +57,7 @@ function TaskList({ view, english }: { view: PhoneExercise; english: boolean }) 
         const passed = view.passedTasks.includes(t.id)
         const hint = docs.hints.tasks[String(t.id)]
         return (
-          <Card key={t.id} className={cx('p-3.5', passed && 'border-success/40 bg-success/5')}>
+          <Card key={t.id} padding="sm" tone={passed ? 'success' : null}>
             <div className="mb-2 flex items-start gap-2 font-semibold">
               {passed ? (
                 <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-label="Đã đạt trên máy tính" />
@@ -109,7 +109,7 @@ function PracticeBrief({ view, english }: { view: PhoneExercise; english: boolea
   return (
     <div className="space-y-3">
       <Markdown text={(english ? view.docsEn : view.docs).instructions} className="space-y-3 text-body" />
-      <Card className={cx('flex items-center gap-2 p-3.5 font-semibold', passed && 'border-success/40 bg-success/5')}>
+      <Card padding="sm" tone={passed ? 'success' : null} className="flex items-center gap-2 font-semibold">
         {passed ? (
           <CheckCircle2 className="size-5 shrink-0 text-success" />
         ) : (
@@ -230,7 +230,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
                 key={f.path}
                 onClick={() => setActive(i)}
                 className={cx(
-                  'h-9 shrink-0 rounded-full border px-3 font-code text-caption',
+                  'min-h-11 shrink-0 rounded-full border px-3 font-code text-caption',
                   i === active ? 'border-accent bg-accent/15 text-accent' : 'border-line text-muted',
                 )}
               >
@@ -397,7 +397,7 @@ export default function Exercise() {
 
   return (
     <div className="space-y-3 pb-4">
-      <Card className="p-3.5">
+      <Card padding="sm">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <div className="text-caption text-muted">{view.nameEn}</div>

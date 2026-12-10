@@ -110,7 +110,7 @@ export default function Ask() {
               type="button"
               disabled={busy}
               onClick={() => void submit(s)}
-              className="min-h-9 rounded-full border border-line bg-surface-2 px-3 py-1.5 text-left text-caption text-muted active:bg-surface-3"
+              className="min-h-11 rounded-full border border-line bg-surface-2 px-3 py-1.5 text-left text-caption text-muted active:bg-surface-3"
             >
               {s}
             </button>
@@ -131,7 +131,7 @@ export default function Ask() {
           </Empty>
         ) : (
           history.map((h) => (
-            <Card key={h.key} className="p-3.5">
+            <Card key={h.key} padding="sm">
               <div className="font-semibold">{h.question}</div>
               <div className="mt-1 flex items-center gap-2 text-caption text-faint">
                 <SourceChip source={h.source} />

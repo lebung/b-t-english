@@ -427,13 +427,13 @@ function Shell({ children }: { children: ReactNode }) {
               </span>
               <a
                 href={OPEN_SIDESTORE_URL}
-                className="min-h-9 content-center px-2 text-caption font-semibold text-accent"
+                className="min-h-11 content-center px-2 text-caption font-semibold text-accent"
               >
                 Mở SideStore
               </a>
               <button
                 type="button"
-                className="min-h-9 px-2 text-caption font-semibold text-muted"
+                className="min-h-11 px-2 text-caption font-semibold text-muted"
                 onClick={() => setNewVersion(null)}
               >
                 Để sau
@@ -447,7 +447,7 @@ function Shell({ children }: { children: ReactNode }) {
               </span>
               <button
                 type="button"
-                className="min-h-9 px-2 text-caption font-semibold text-muted"
+                className="min-h-11 px-2 text-caption font-semibold text-muted"
                 onClick={() => setHideNudge(true)}
               >
                 Để sau

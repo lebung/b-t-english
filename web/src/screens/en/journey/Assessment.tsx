@@ -19,7 +19,7 @@ import { useNavigate } from 'react-router-dom'
 import type { SkillResult } from '@shared/types'
 import { textMetrics } from '@core/text'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, cx, Notice, ProgressBar, SectionTitle, Spinner } from '../../../components/ui'
+import { Button, Card, Chip, ListCard, Notice, ProgressBar, SectionTitle, Spinner, cx } from '../../../components/ui'
 import { aiErrorText, transcribe } from '../../../lib/ai'
 import { aiSpeakingPlacement, aiWritingPlacement, type LearnerBrief } from '../../../lib/en-path/journeyAi'
 import { assessmentHistory, overallCefrOf, profileOf, SKILL_VI } from '../../../lib/en-path/journey'
@@ -273,14 +273,14 @@ function Intro({
       {history.length > 1 && (
         <>
           <SectionTitle>Các lần trước</SectionTitle>
-          <Card className="divide-y divide-line p-0">
+          <ListCard>
             {history.slice(0, 10).map((h) => (
               <div key={h.key} className="flex min-h-11 items-center justify-between px-4 py-2 text-sm">
                 <span className="text-muted">{shortDate(h.completedAt)}</span>
                 <span className="font-mono font-semibold">{h.overall}</span>
               </div>
             ))}
-          </Card>
+          </ListCard>
         </>
       )}
       <StickyBar>
@@ -697,7 +697,7 @@ function ResultView({
         {result.skills.map((s) => {
           const Icon = SKILL_ICON[s.skill]
           return (
-            <Card key={s.skill} className="p-3">
+            <Card key={s.skill} padding="sm">
               <div className="flex items-center gap-2">
                 <Icon className="size-4 text-accent" />
                 <span className="flex-1 font-medium">{SKILL_VI[s.skill]}</span>

@@ -93,7 +93,7 @@ export function ShadowStage({ track, player }: { track: ListeningTrack; player: 
 
   return (
     <div className="space-y-3" data-testid="listening-shadow">
-      <Card className="p-3">
+      <Card padding="sm">
         <p className="text-sm text-muted">Chọn một câu, nghe, rồi bấm ghi âm và nói theo cùng tốc độ.</p>
         <Toggle checked={showVi} onChange={setShowVi} label="Hiện bản dịch tiếng Việt" />
       </Card>
@@ -159,7 +159,7 @@ export function ShadowStage({ track, player }: { track: ListeningTrack; player: 
         })}
       </div>
 
-      <Card className="space-y-2 p-3">
+      <Card padding="sm" className="space-y-2">
         <h3 className="text-sm font-semibold text-muted">Từ vựng chính</h3>
         {track.keyVocabulary.map((v) => (
           <div key={v.word} className="flex items-start gap-1 border-b border-line pb-2 last:border-0 last:pb-0">
@@ -200,7 +200,7 @@ export function ShadowStage({ track, player }: { track: ListeningTrack; player: 
         </div>
         {current && (
           <div className="space-y-1.5">
-            <audio controls src={current.url} className="h-9 w-full" />
+            <audio controls src={current.url} className="min-h-11 w-full" />
             {busy ? (
               <p className="text-sm text-muted">Đang chấm…</p>
             ) : current.score !== null ? (

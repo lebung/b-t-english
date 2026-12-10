@@ -1,7 +1,7 @@
 // Lịch sử luyện thi Java: các bài thi thử (mọi máy) và kết quả luyện theo mảng
 import { Timer } from 'lucide-react'
 import { CERT_EXAM } from '@modules/code/shared/cert'
-import { Card, Chip, Empty, ProgressBar, RowLink, SectionTitle } from '../../components/ui'
+import { Card, Chip, Empty, ListCard, ProgressBar, RowLink, SectionTitle } from '../../components/ui'
 import { clock } from '../../lib/istqb'
 import { useCert } from './parts'
 
@@ -16,7 +16,7 @@ export default function CodeHistory() {
           Chưa có bài thi thử nào. Bài làm trên máy tính cũng hiện ở đây.
         </Empty>
       ) : (
-        <Card className="divide-y divide-line p-0">
+        <ListCard>
           {mocks.map((m) => (
             <RowLink
               key={m.key}
@@ -32,7 +32,7 @@ export default function CodeHistory() {
               </div>
             </RowLink>
           ))}
-        </Card>
+        </ListCard>
       )}
 
       <SectionTitle action={<span className="text-caption text-faint">{practiced} lượt trả lời</span>}>

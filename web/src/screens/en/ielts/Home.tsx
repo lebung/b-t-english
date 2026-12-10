@@ -3,7 +3,19 @@ import { Award, HelpCircle, Play, Search, Shuffle, Target } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, cx, Notice, RowLink, SectionTitle, Segmented, Sheet, Stat } from '../../../components/ui'
+import {
+  Button,
+  Card,
+  Chip,
+  ListCard,
+  Notice,
+  RowLink,
+  SectionTitle,
+  Segmented,
+  Sheet,
+  Stat,
+  cx,
+} from '../../../components/ui'
 import {
   attemptsOf,
   bandTone,
@@ -107,7 +119,7 @@ function Mocks({
   return (
     <div>
       <SectionTitle>Đề thi thử đầy đủ · {format === 'academic' ? 'Học thuật' : 'Tổng quát'}</SectionTitle>
-      <Card className="divide-y divide-line p-0">
+      <ListCard>
         {cards.map((m) => (
           <RowLink
             key={m.n}
@@ -120,7 +132,7 @@ function Mocks({
             <div className="truncate text-caption text-muted">4 kỹ năng · khoảng 2 giờ 45 phút · {m.reading}</div>
           </RowLink>
         ))}
-      </Card>
+      </ListCard>
     </div>
   )
 }
@@ -209,7 +221,7 @@ function Practice({ pack, format, o }: { pack: IeltsPack; format: IeltsFormat; o
                 />
               </label>
             )}
-            <Card className="divide-y divide-line p-0">
+            <ListCard>
               {shown.slice(0, 60).map((t) => (
                 <RowLink
                   key={t.id}
@@ -220,7 +232,7 @@ function Practice({ pack, format, o }: { pack: IeltsPack; format: IeltsFormat; o
                 </RowLink>
               ))}
               {!shown.length && <p className="p-4 text-sm text-muted">Không có đề nào khớp “{q}”.</p>}
-            </Card>
+            </ListCard>
             {shown.length > 60 && (
               <p className="mt-1 px-1 text-caption text-faint">Hiện 60/{shown.length} đề – gõ để tìm thêm.</p>
             )}
@@ -275,7 +287,7 @@ function History({ o, target }: { o: Overview; target: number | null }) {
 // Danh sách các lần làm
 export function AttemptList({ attempts, target }: { attempts: Overview['attempts']; target: number | null }) {
   return (
-    <Card className="divide-y divide-line p-0">
+    <ListCard>
       {attempts.map((a) => {
         const M = SKILL_META[a.skill]
         return (
@@ -296,7 +308,7 @@ export function AttemptList({ attempts, target }: { attempts: Overview['attempts
           </RowLink>
         )
       })}
-    </Card>
+    </ListCard>
   )
 }
 

@@ -51,7 +51,7 @@ export default function Placement() {
 
   if (result)
     return (
-      <Card className="flex flex-col items-center gap-2 py-8 text-center">
+      <Card padding="lg" className="flex flex-col items-center gap-2 text-center">
         <CheckCircle2 className="size-10 text-success" />
         <div className="font-display text-subtitle font-semibold">Đã xếp lớp xong!</div>
         <p className="text-sm text-muted">

@@ -19,7 +19,7 @@ import {
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, cx, Notice, SectionTitle, Spinner } from '../../../components/ui'
+import { Button, Card, Chip, ListCard, Notice, SectionTitle, Spinner, cx } from '../../../components/ui'
 import { loadLibrary, loadSyllabus } from '../../../lib/en-path/journeyContent'
 import {
   COURSE_ATTRIBUTION,
@@ -254,7 +254,7 @@ export default function Lesson() {
         Từ vựng
       </SectionTitle>
       {d.vocabulary.length ? (
-        <Card className="divide-y divide-line p-0">
+        <ListCard>
           {d.vocabulary.map((w) => (
             <div key={w.word} className="flex min-h-12 items-center gap-2 py-1.5 pl-1 pr-3">
               {tts ? (
@@ -279,7 +279,7 @@ export default function Lesson() {
               {w.saved && <Layers className="size-4 shrink-0 text-success" aria-label="Đã có trong kho từ" />}
             </div>
           ))}
-        </Card>
+        </ListCard>
       ) : (
         <Card>
           <p className="text-sm text-faint">Bài này không có danh sách từ.</p>

@@ -102,7 +102,7 @@ export function TutorAnswer({ m }: { m: TutorMsg }) {
             <Link
               key={lo}
               to={`/istqb/learn/${lo}`}
-              className="inline-flex min-h-8 items-center gap-1 rounded-control border border-line px-2 text-caption active:bg-surface-2"
+              className="inline-flex min-h-11 items-center gap-1 rounded-control border border-line px-2 text-caption active:bg-surface-2"
             >
               <GraduationCap className="size-3.5" /> {lo}
             </Link>
@@ -111,7 +111,7 @@ export function TutorAnswer({ m }: { m: TutorMsg }) {
             <span
               key={t}
               lang="en"
-              className="inline-flex min-h-8 items-center gap-1 rounded-control border border-line px-2 text-caption"
+              className="inline-flex min-h-11 items-center gap-1 rounded-control border border-line px-2 text-caption"
             >
               <BookA className="size-3.5" /> {t}
             </span>
@@ -390,7 +390,7 @@ export function LocalizedQuestion({
           <button
             type="button"
             onClick={() => setOriginal((v) => !v)}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-control px-1 text-caption font-semibold text-accent active:bg-surface-2"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-caption font-semibold text-accent active:bg-surface-2"
             data-testid="istqb-toggle-original"
           >
             <Languages className="size-4" />
@@ -432,7 +432,7 @@ function ReportTranslation({ qid, hash }: { qid: string; hash: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-9 items-center gap-1 rounded-control px-1 text-caption text-faint active:bg-surface-2"
+        className="inline-flex min-h-11 items-center gap-1 rounded-control px-1 text-caption text-faint active:bg-surface-2"
         data-testid="istqb-report-translation"
       >
         <MessageSquareWarning className="size-4" /> Báo dịch chưa ổn

@@ -33,6 +33,7 @@ import {
   Card,
   Chip,
   Empty,
+  ListCard,
   ProgressBar,
   SectionTitle,
   Segmented,
@@ -411,7 +412,7 @@ export default function StatsPage() {
               <div className="mb-1 px-1 text-caption font-semibold text-muted">
                 {g.day === today ? 'Hôm nay' : `${weekday(g.day)}, ${dm(g.day)}`}
               </div>
-              <Card className="divide-y divide-line p-0">
+              <ListCard>
                 {g.items.map((a) => {
                   const Icon = ACTION_ICONS[a.action] ?? Sparkles
                   return (
@@ -430,7 +431,7 @@ export default function StatsPage() {
                     </div>
                   )
                 })}
-              </Card>
+              </ListCard>
             </div>
           ))}
           {data.feed.length > shown && (

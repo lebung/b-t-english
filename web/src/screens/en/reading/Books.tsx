@@ -10,6 +10,7 @@ import {
   Card,
   Chip,
   Empty,
+  ListCard,
   Notice,
   ProgressBar,
   Segmented,
@@ -167,7 +168,7 @@ export function BooksTab() {
           chuỗi ngày đọc.
         </Empty>
       ) : (
-        <Card className="divide-y divide-line p-0">
+        <ListCard>
           {books.map((b) => (
             <Link
               key={b.id}
@@ -191,7 +192,7 @@ export function BooksTab() {
               </div>
             </Link>
           ))}
-        </Card>
+        </ListCard>
       )}
 
       <GoalSheet

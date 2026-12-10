@@ -165,7 +165,7 @@ export function Drill({ slug, name, exemplar }: { slug: string; name: string; ex
 
   if (i >= items.length)
     return (
-      <Card className="flex flex-col items-center gap-3 py-8 text-center">
+      <Card padding="lg" className="flex flex-col items-center gap-3 text-center">
         <Trophy className="size-10 text-accent" />
         <div className="font-display text-3xl font-semibold">
           {correct}/{items.length}

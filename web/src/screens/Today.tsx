@@ -1,7 +1,7 @@
 import { ArrowRight, CheckCircle2, Circle, Compass, Flame, Layers, MinusCircle, Trophy } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Card, cx, Notice, ProgressBar, SectionTitle, Spinner } from '../components/ui'
+import { Button, Card, ListCard, Notice, ProgressBar, SectionTitle, Spinner, cx } from '../components/ui'
 import { errorKey, useT } from '../i18n'
 import { autoCompleteRows, nextStep } from '../lib/en-path/journey'
 import { buildDeck, countDue } from '../lib/review'
@@ -151,7 +151,7 @@ export function Today() {
           <p className="text-sm text-muted">{t('today.noLessons')}</p>
         </Card>
       ) : (
-        <Card className="divide-y divide-line p-0">
+        <ListCard>
           {ov.lessons.map((l) => (
             <div key={`${l.id}-${l.position}-${l.title}`} className="flex items-start gap-3 px-4 py-3">
               {l.status === 'done' ? (
@@ -173,7 +173,7 @@ export function Today() {
               </div>
             </div>
           ))}
-        </Card>
+        </ListCard>
       )}
     </div>
   )

@@ -4,7 +4,19 @@ import { BookmarkPlus, CheckCircle2, Plus, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, cx, Empty, Input, Notice, ProgressBar, Spinner, Toggle } from '../../../components/ui'
+import {
+  Button,
+  Card,
+  Chip,
+  Empty,
+  Input,
+  ListCard,
+  Notice,
+  ProgressBar,
+  Spinner,
+  Toggle,
+  cx,
+} from '../../../components/ui'
 import { loadCefrPack, type CefrPack } from '../../../lib/en-core/cefr'
 import { skillLevel } from '../../../lib/en-core/common'
 import { importManyRows, levelPackInputs, levelWords, saveWordRows, savedKeys } from '../../../lib/en-core/vocab'
@@ -137,7 +149,7 @@ export default function VocabLevels() {
       ) : (
         <>
           <div className="px-1 text-caption text-faint">{page.total} từ, từ thông dụng nhất đứng trước</div>
-          <Card className="divide-y divide-line p-0">
+          <ListCard>
             {page.items.map((w) => (
               <div key={w.word} className="flex items-start gap-2 px-4 py-2.5">
                 <div className="min-w-0 flex-1">
@@ -170,7 +182,7 @@ export default function VocabLevels() {
                 )}
               </div>
             ))}
-          </Card>
+          </ListCard>
           {page.total > page.items.length && (
             <Button className="w-full" onClick={() => setLimit((l) => l + PAGE)}>
               Xem thêm

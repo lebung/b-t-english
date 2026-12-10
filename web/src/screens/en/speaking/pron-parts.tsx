@@ -196,7 +196,7 @@ export function CadenceAttribution({ attribution }: { attribution: PackAttributi
   return (
     <div className="mt-6 rounded-card border border-line bg-surface-2 px-3 py-2 text-caption text-faint">
       <span>Nội dung phát âm chuyển thể từ Cadence (MIT).</span>{' '}
-      <button className="min-h-9 underline" onClick={() => setOpen((v) => !v)}>
+      <button className="min-h-11 underline" onClick={() => setOpen((v) => !v)}>
         {open ? 'Ẩn chi tiết' : 'Chi tiết'}
       </button>
       {open && (

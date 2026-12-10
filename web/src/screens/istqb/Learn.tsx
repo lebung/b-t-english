@@ -3,7 +3,7 @@
 import { CheckCircle2, Circle, CircleDot, GraduationCap, RotateCcw, Search, type LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Card, Chip, Input, RowLink, cx } from '../../components/ui'
+import { Card, Chip, Input, ListCard, RowLink, cx } from '../../components/ui'
 import { Help, ScoreRing, softTone, StackBar, toneText, type Tone } from '../../lib/istqb-analysis/kit'
 import {
   countByStatus,
@@ -195,7 +195,7 @@ export default function IstqbLearn() {
               </span>
               <StackBar parts={parts(all)} className="w-14 shrink-0" />
             </summary>
-            <Card className="mb-3 divide-y divide-line p-0">
+            <ListCard className="mb-3">
               {list.map(({ lo, m, status }) => {
                 const lesson = LESSONS[lo.id]
                 const Icon = STATUS_ICON[status]
@@ -231,7 +231,7 @@ export default function IstqbLearn() {
                   </RowLink>
                 )
               })}
-            </Card>
+            </ListCard>
           </details>
         )
       })}

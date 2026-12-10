@@ -255,7 +255,7 @@ export default function IstqbExam() {
               setGrid(true)
             }}
             aria-label="Danh sách câu"
-            className="inline-flex size-10 items-center justify-center rounded-control text-muted active:bg-surface-2"
+            className="inline-flex size-11 items-center justify-center rounded-control text-muted active:bg-surface-2"
           >
             <Grid3x3 className="size-5" />
           </button>
@@ -311,7 +311,7 @@ export default function IstqbExam() {
           </Button>
         )}
         {revealed && (
-          <Card className={isCorrect(it) ? 'border-success/40' : 'border-danger/40'}>
+          <Card tone={isCorrect(it) ? 'success' : 'danger'}>
             <p className={cx('mb-2 font-semibold', isCorrect(it) ? 'text-success' : 'text-danger')}>
               {isCorrect(it) ? 'Chính xác!' : `Chưa đúng – đáp án: ${it.correct.join(', ').toUpperCase()}`}
             </p>

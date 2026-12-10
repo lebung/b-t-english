@@ -139,7 +139,7 @@ export function TodayCard({
 
   if (!prefs.setup[mode])
     return (
-      <Card className="border-accent/40">
+      <Card tone="accent">
         <div data-testid={`setup-${mode}`}>
           <div className="mb-1 flex items-center gap-2">
             <Target className="size-5 text-accent" />
@@ -152,7 +152,7 @@ export function TodayCard({
           <SetupForm mode={mode} prefs={prefs} onSave={update} saveLabel="Bắt đầu" />
           <button
             type="button"
-            className="mt-2 min-h-10 w-full text-caption text-faint"
+            className="mt-2 min-h-11 w-full text-caption text-faint"
             onClick={() => update({ setup: { ...prefs.setup, [mode]: true } })}
           >
             Bỏ qua, để sau
@@ -186,7 +186,7 @@ export function TodayCard({
             type="button"
             aria-label="Đổi mục tiêu và ngày thi"
             onClick={() => setEdit(true)}
-            className="inline-flex size-9 items-center justify-center rounded-control text-muted active:bg-surface-2"
+            className="inline-flex size-11 items-center justify-center rounded-control text-muted active:bg-surface-2"
           >
             <Settings2 className="size-5" />
           </button>

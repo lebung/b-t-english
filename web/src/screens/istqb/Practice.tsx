@@ -39,7 +39,7 @@ function ModeCard({
   primary?: boolean
 }) {
   return (
-    <Card className={primary ? 'border-accent/40' : undefined}>
+    <Card tone={primary ? 'accent' : null}>
       <div className="flex items-start gap-3">
         <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
           {icon}
@@ -151,7 +151,7 @@ export default function IstqbPractice() {
   return (
     <div className="space-y-3">
       {run && (
-        <Card className="border-accent/40 bg-accent/10">
+        <Card tone="accent">
           <div className="flex items-start gap-3">
             <PlayCircle className="mt-0.5 size-6 shrink-0 text-accent" />
             <div className="min-w-0 flex-1">
@@ -209,7 +209,7 @@ export default function IstqbPractice() {
         </ModeCard>
       )}
 
-      <Card className="py-1">
+      <Card padding="rows">
         <div className="py-3">
           <div className="text-body font-medium">Ngôn ngữ thi</div>
           <p className="mb-2 text-caption text-muted">

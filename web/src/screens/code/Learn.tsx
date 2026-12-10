@@ -1,6 +1,6 @@
 // Danh sách bài học luyện thi Java theo mảng (thứ tự học)
 import { CheckCircle2, Circle } from 'lucide-react'
-import { Card, RowLink } from '../../components/ui'
+import { ListCard, RowLink } from '../../components/ui'
 import { useCert } from './parts'
 
 export default function CodeLearn() {
@@ -10,7 +10,7 @@ export default function CodeLearn() {
       <p className="px-1 text-sm text-muted">
         11 bài theo các mảng của đề 1Z0-830. Đọc xong một bài được 20 XP lập trình, sau đó luyện câu hỏi của mảng đó.
       </p>
-      <Card className="divide-y divide-line p-0">
+      <ListCard>
         {areas.map((a, i) => (
           <RowLink
             key={a.id}
@@ -30,7 +30,7 @@ export default function CodeLearn() {
             </div>
           </RowLink>
         ))}
-      </Card>
+      </ListCard>
     </div>
   )
 }

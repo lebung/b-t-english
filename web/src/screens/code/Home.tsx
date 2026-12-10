@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { CERT_EXAM, certNextStep } from '@modules/code/shared/cert'
 import { TodayCard } from '../../components/Goal'
 import { certAnsweredByDay } from '../../lib/daily'
-import { Button, Card, Chip, ProgressBar, SectionTitle, Stat } from '../../components/ui'
+import { Button, Card, Chip, ListCard, ProgressBar, SectionTitle, Stat } from '../../components/ui'
 import { BANK } from '../../lib/cert'
 import { useApp } from '../../store'
 import { loadMock, useCert } from './parts'
@@ -64,7 +64,7 @@ export default function CodeHome() {
       </Card>
 
       {running ? (
-        <Card className="flex items-center gap-3 border-accent/40 bg-accent/10">
+        <Card tone="accent" className="flex items-center gap-3">
           <Timer className="size-6 shrink-0 text-accent" />
           <div className="min-w-0 flex-1 text-sm font-semibold">Bạn đang làm dở một đề thi thử</div>
           <Button variant="primary" onClick={() => navigate('/code/mock')}>
@@ -114,7 +114,7 @@ export default function CodeHome() {
 
       {last && (
         <Link to={`/code/result/${encodeURIComponent(last.key)}`} className="block">
-          <Card className="flex items-center gap-3 py-3 active:bg-surface-2">
+          <Card padding="sm" className="flex items-center gap-3 active:bg-surface-2">
             <Timer className="size-5 shrink-0 text-muted" />
             <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold">Thi thử gần nhất</div>
@@ -136,7 +136,7 @@ export default function CodeHome() {
       >
         Các mảng kiến thức
       </SectionTitle>
-      <Card className="divide-y divide-line p-0">
+      <ListCard>
         {areas.map((a) => (
           <Link key={a.id} to={`/code/learn/${a.id}`} className="block px-4 py-3 active:bg-surface-2">
             <div className="flex items-center gap-2">
@@ -156,9 +156,9 @@ export default function CodeHome() {
             </div>
           </Link>
         ))}
-      </Card>
+      </ListCard>
 
-      <Card className="flex items-start gap-3 bg-surface-2 shadow-none">
+      <Card tone="subtle" className="flex items-start gap-3">
         <Laptop className="mt-0.5 size-5 shrink-0 text-faint" />
         <p className="text-caption text-muted">
           Chạy Java và chấm bài bằng JUnit chỉ có trên ứng dụng máy tính; trên điện thoại bạn đọc khoá Java, luyện xếp

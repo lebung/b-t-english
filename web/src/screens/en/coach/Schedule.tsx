@@ -122,7 +122,7 @@ export default function Schedule() {
                     ? `Ngày ${cfg.dayOfMonth ?? 1} · ${cfg.time}`
                     : `Hằng ngày · ${cfg.time}`
               return (
-                <Card key={kind} className="p-3.5">
+                <Card key={kind} padding="sm">
                   <div className="flex items-center gap-2">
                     <Bell className="size-4 shrink-0 text-faint" />
                     <span className="flex-1 font-semibold">{meta.title.vi}</span>

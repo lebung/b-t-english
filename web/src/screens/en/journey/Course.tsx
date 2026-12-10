@@ -173,7 +173,7 @@ export default function Course() {
             aria-pressed={filter === f.value}
             onClick={() => setFilter(f.value)}
             className={cx(
-              'h-9 rounded-full border px-3 text-sm',
+              'min-h-11 rounded-full border px-3 text-sm',
               filter === f.value ? 'border-accent bg-accent/10 font-semibold' : 'border-line text-muted',
             )}
           >
@@ -189,7 +189,7 @@ export default function Course() {
           units.map((u) => {
             const complete = u.completed === u.total
             return (
-              <Card key={u.id} className={cx('p-0', complete && 'border-success/30')}>
+              <Card key={u.id} padding="none" tone={complete ? 'success' : null}>
                 <div className="flex items-start gap-3 px-4 pt-3">
                   <div
                     className="flex size-11 shrink-0 items-center justify-center rounded-control bg-surface-2 text-subtitle font-normal"

@@ -3,7 +3,7 @@ import { CheckCircle2, ExternalLink, Play, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, Input, ProgressBar, Segmented, cx } from '../../../components/ui'
+import { Button, Card, Chip, Empty, Input, ListCard, ProgressBar, Segmented, cx } from '../../../components/ui'
 import { VOA_CREDIT, VOA_SOURCE, voaOverview } from '../../../lib/en-media/voa'
 import { useApp } from '../../../store'
 
@@ -90,7 +90,7 @@ export default function VoaList() {
             type="button"
             onClick={() => setFilter(v)}
             className={cx(
-              'min-h-9 rounded-full border px-3 text-sm',
+              'min-h-11 rounded-full border px-3 text-sm',
               filter === v ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
             )}
           >
@@ -102,7 +102,7 @@ export default function VoaList() {
       {lessons.length === 0 ? (
         <Empty>Không có bài nào khớp. Thử bỏ bộ lọc hoặc đổi từ khoá tìm kiếm.</Empty>
       ) : (
-        <Card className="divide-y divide-line p-0">
+        <ListCard>
           {lessons.map((l) => (
             <Link
               key={l.id}
@@ -125,7 +125,7 @@ export default function VoaList() {
               {l.done && <CheckCircle2 className="size-5 shrink-0 text-success" aria-label="Đã học" />}
             </Link>
           ))}
-        </Card>
+        </ListCard>
       )}
 
       <p className="flex flex-wrap items-center gap-1 px-1 text-caption text-faint">
@@ -134,7 +134,7 @@ export default function VoaList() {
           href={VOA_SOURCE}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-9 items-center gap-1 text-accent"
+          className="inline-flex min-h-11 items-center gap-1 text-accent"
         >
           learningenglish.voanews.com <ExternalLink className="size-3" />
         </a>

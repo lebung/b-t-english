@@ -572,7 +572,7 @@ function QuestGroup({ title, icon, quests, note }: { title: string; icon: ReactN
           {title}
         </span>
       </SectionTitle>
-      <Card className="p-0">
+      <Card padding="none">
         <ul className="divide-y divide-line">
           {quests.map((q) => (
             <QuestRow key={`${q.period}-${q.key}`} quest={q} />
@@ -697,7 +697,7 @@ function Rewards({ level }: { level: number }) {
   return (
     <>
       <SectionTitle>Phần thưởng · màu giao diện</SectionTitle>
-      <Card className="p-0">
+      <Card padding="none">
         <ul className="divide-y divide-line">
           {accentThemes().map((t) => {
             const open = level >= t.level

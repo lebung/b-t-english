@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { shuffle } from '@modules/vocabulary/renderer/lib/practice'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, Notice, ProgressBar, SectionTitle } from '../../../components/ui'
+import { Button, Card, Chip, Empty, ListCard, Notice, ProgressBar, SectionTitle } from '../../../components/ui'
 import { aiErrorText } from '../../../lib/ai'
 import { grammarExercisesAi } from '../../../lib/en-core/ai'
 import { skillLevel } from '../../../lib/en-core/common'
@@ -136,7 +136,7 @@ export default function GrammarTopic() {
       </div>
 
       <SectionTitle>Ví dụ</SectionTitle>
-      <Card className="divide-y divide-line p-0">
+      <ListCard>
         {topic.examples.map((ex) => (
           <div key={ex.en} className="flex items-start gap-1 px-3 py-2">
             <SpeakButton text={ex.en} label="Nghe câu ví dụ" />
@@ -146,12 +146,12 @@ export default function GrammarTopic() {
             </div>
           </div>
         ))}
-      </Card>
+      </ListCard>
 
       <SectionTitle>Lỗi thường gặp</SectionTitle>
       <div className="space-y-2">
         {topic.commonMistakes.map((m) => (
-          <Card key={m.wrong} className="p-3">
+          <Card key={m.wrong} padding="sm">
             <div className="flex items-start gap-2">
               <TriangleAlert className="mt-0.5 size-4 shrink-0 text-danger" />
               <div className="min-w-0 flex-1">

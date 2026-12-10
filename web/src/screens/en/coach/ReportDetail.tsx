@@ -61,7 +61,7 @@ export default function ReportDetail() {
     return (
       <Empty
         action={
-          <Link to="/coach/reports" className="text-sm font-semibold text-accent">
+          <Link to="/coach/reports" className="tap-target text-sm font-semibold text-accent">
             Tất cả báo cáo
           </Link>
         }
@@ -189,7 +189,7 @@ export default function ReportDetail() {
       </SectionTitle>
       <div className="space-y-2">
         {a.nextPeriodPlan.map((d) => (
-          <Card key={d.day} className="p-3.5">
+          <Card key={d.day} padding="sm">
             <div className="flex items-baseline justify-between gap-2">
               <span className="font-semibold first-letter:uppercase">{dayLabel(d.day)}</span>
               {d.minutes > 0 && <span className="shrink-0 font-mono text-caption text-faint">{d.minutes} phút</span>}

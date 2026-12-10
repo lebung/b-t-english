@@ -2,7 +2,7 @@
 import { Mic } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
-import { Card, Chip, Empty, SectionTitle } from '../../../components/ui'
+import { Chip, Empty, ListCard, SectionTitle } from '../../../components/ui'
 import { KIND_LABEL, kindOf } from '../../../lib/en-produce/speaking'
 import { usePrompts, useSessions } from './actions'
 import CueCard from './CueCard'
@@ -57,14 +57,14 @@ export default function Practice() {
         <>
           <SectionTitle
             action={
-              <Link to="/speaking/history" className="text-caption text-accent">
+              <Link to="/speaking/history" className="tap-target text-caption text-accent">
                 Tất cả
               </Link>
             }
           >
             Các lượt gần đây
           </SectionTitle>
-          <Card className="divide-y divide-line p-0">
+          <ListCard>
             {recent.map((s) => (
               <div key={s.key} className="flex items-center gap-3 px-4 py-2.5 text-sm">
                 <span className="w-20 shrink-0 text-caption text-muted">
@@ -81,7 +81,7 @@ export default function Practice() {
                 </span>
               </div>
             ))}
-          </Card>
+          </ListCard>
         </>
       )}
     </div>

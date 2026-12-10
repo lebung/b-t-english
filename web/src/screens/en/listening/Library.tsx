@@ -107,7 +107,7 @@ export default function ListeningLibrary() {
             type="button"
             onClick={() => setStatus(v)}
             className={cx(
-              'min-h-9 shrink-0 rounded-full border px-3 text-sm',
+              'min-h-11 shrink-0 rounded-full border px-3 text-sm',
               status === v ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
             )}
           >
@@ -294,7 +294,7 @@ function GenerateSheet({
               type="button"
               onClick={() => setTopic(t)}
               className={cx(
-                'min-h-9 rounded-full border px-3 text-sm',
+                'min-h-11 rounded-full border px-3 text-sm',
                 topic === t ? 'border-accent bg-accent/15 text-accent' : 'border-line text-muted',
               )}
             >

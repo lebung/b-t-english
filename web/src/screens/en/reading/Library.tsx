@@ -11,6 +11,7 @@ import {
   Chip,
   Empty,
   Input,
+  ListCard,
   Notice,
   Segmented,
   Sheet,
@@ -225,7 +226,7 @@ function Passages() {
           Không có bài phù hợp. Bỏ bớt bộ lọc hoặc tạo bài mới bằng AI.
         </Empty>
       ) : (
-        <Card className="divide-y divide-line p-0">
+        <ListCard>
           {filtered.slice(0, limit).map((p) => (
             <div key={p.id} className="flex items-center">
               <button
@@ -258,7 +259,7 @@ function Passages() {
               )}
             </div>
           ))}
-        </Card>
+        </ListCard>
       )}
       {filtered.length > limit && (
         <Button className="w-full" onClick={() => setLimit((l) => l + PAGE)}>
@@ -418,7 +419,7 @@ function GenerateSheet({
               key={t}
               type="button"
               onClick={() => setTopic(t)}
-              className="h-9 rounded-full bg-surface-2 px-3 text-sm text-muted"
+              className="min-h-11 rounded-full bg-surface-2 px-3 text-sm text-muted"
             >
               {t}
             </button>

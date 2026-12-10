@@ -113,7 +113,7 @@ function NewWords({ words, sourceRef }: { words: NewWord[]; sourceRef: string })
           <button
             type="button"
             onClick={() => save(unsaved)}
-            className="min-h-9 px-1 text-caption font-semibold text-accent"
+            className="min-h-11 px-1 text-caption font-semibold text-accent"
           >
             Lưu tất cả
           </button>
@@ -183,7 +183,7 @@ function TutorBubble({ m, sourceRef }: { m: TutorMsg; sourceRef: string }) {
                 speak(m.content.replace(/[*_`#>]/g, ''), { onEnd: () => setSpeaking(false) })
               }}
               className={cx(
-                'inline-flex size-9 items-center justify-center rounded-control active:bg-surface-2',
+                'inline-flex size-11 items-center justify-center rounded-control active:bg-surface-2',
                 speaking ? 'text-accent' : 'text-faint',
               )}
             >

@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, Input } from '../../../components/ui'
+import { Button, Chip, Empty, Input, ListCard } from '../../../components/ui'
 import { skillLevel } from '../../../lib/en-core/common'
 import { savedKeys, searchDictionary, wordKey } from '../../../lib/en-core/vocab'
 import { useApp } from '../../../store'
@@ -85,7 +85,7 @@ export default function VocabDictionary() {
       ) : (
         <>
           <div className="px-1 text-caption text-faint">{result.total} mục trong từ điển offline</div>
-          <Card className="divide-y divide-line p-0">
+          <ListCard>
             {result.items.map((e) => (
               <button
                 key={e.word}
@@ -104,7 +104,7 @@ export default function VocabDictionary() {
                 {saved.has(wordKey(e.word)) && <Chip tone="success">đã có</Chip>}
               </button>
             ))}
-          </Card>
+          </ListCard>
           {result.total > result.items.length && (
             <Button className="w-full" onClick={() => setLimit((l) => l + PAGE)}>
               Xem thêm

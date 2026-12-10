@@ -51,7 +51,7 @@ export default function CodeResult() {
 
   return (
     <div className="space-y-3">
-      <Card className={passed ? 'border-success/40' : 'border-danger/40'}>
+      <Card tone={passed ? 'success' : 'danger'}>
         <div className="flex items-center gap-3">
           {passed ? <CheckCircle2 className="size-10 text-success" /> : <XCircle className="size-10 text-danger" />}
           <div>

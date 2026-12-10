@@ -144,7 +144,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
             <button
               type="button"
               onClick={() => setShowTask((v) => !v)}
-              className="ml-auto inline-flex h-9 items-center gap-1 rounded-control px-2 text-muted active:bg-surface-2"
+              className="ml-auto inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-muted active:bg-surface-2"
               aria-expanded={showTask}
             >
               {showTask ? 'Thu gọn' : 'Xem đề'}
@@ -212,7 +212,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
       </Card>
 
       {limit && (
-        <Card className="py-1">
+        <Card padding="rows">
           <Toggle
             checked={timed}
             onChange={setTimed}

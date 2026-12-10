@@ -32,7 +32,7 @@ import { Button, Chip, Empty, Sheet, cx } from '../../components/ui'
 import { terminologyAccuracy, termStats } from '../../lib/glossary'
 import { MODE_VI, modeLabel } from '../../lib/istqb'
 import {
-  ChoiceChips,
+  FilterChips,
   DateField,
   dateVi,
   dayVi,
@@ -196,7 +196,7 @@ export function ReadinessPanel({ r }: { r: ReadinessResult }) {
                   key={lo}
                   type="button"
                   onClick={() => navigate(`/istqb/learn/${lo}`)}
-                  className="min-h-9 rounded-control border border-danger/40 px-2.5 text-caption tabular-nums text-danger active:bg-danger/10"
+                  className="min-h-11 rounded-control border border-danger/40 px-2.5 text-caption tabular-nums text-danger active:bg-danger/10"
                 >
                   {lo}
                 </button>
@@ -223,7 +223,7 @@ export function ReadinessPanel({ r }: { r: ReadinessResult }) {
           </div>
         )}
         <details className="rounded-control border border-line px-3 py-2">
-          <summary className="flex min-h-9 cursor-pointer items-center gap-1.5 text-caption font-semibold text-muted">
+          <summary className="flex min-h-11 cursor-pointer items-center gap-1.5 text-caption font-semibold text-muted">
             <ScrollText className="size-3.5" /> Bằng chứng ({r.evidence.length})
           </summary>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
@@ -713,7 +713,7 @@ export default function IstqbDashboard() {
                     <button
                       type="button"
                       onClick={() => navigate(`/istqb/result/${a.id}`)}
-                      className="min-h-9 font-semibold text-accent"
+                      className="min-h-11 font-semibold text-accent"
                     >
                       {dayVi(a.submittedAt)}
                     </button>
@@ -889,13 +889,13 @@ export default function IstqbDashboard() {
 
       <Sheet open={filterOpen} onClose={() => setFilterOpen(false)} title="Lọc dữ liệu phân tích">
         <div className="space-y-4">
-          <ChoiceChips<ExamMode | ''>
+          <FilterChips<ExamMode | ''>
             label="Kiểu bài"
             value={mode}
             onChange={setMode}
             options={[{ value: '', label: 'Mọi kiểu' }, ...MODE_OPTIONS]}
           />
-          <ChoiceChips<number>
+          <FilterChips<number>
             label="Số bài"
             value={last}
             onChange={setLast}

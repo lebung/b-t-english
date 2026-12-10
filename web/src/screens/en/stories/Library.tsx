@@ -121,7 +121,7 @@ export default function StoryLibrary() {
             type="button"
             onClick={() => setFilter(v)}
             className={cx(
-              'min-h-9 shrink-0 rounded-full border px-3 text-sm',
+              'min-h-11 shrink-0 rounded-full border px-3 text-sm',
               filter === v ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
             )}
           >

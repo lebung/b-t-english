@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, Input, ProgressBar, Stat } from '../../../components/ui'
+import { Button, Card, Chip, Empty, Input, ListCard, ProgressBar, Stat } from '../../../components/ui'
 import { MASTERY_THRESHOLD, overview, type TopicCard } from '../../../lib/en-core/grammar'
 import { useApp } from '../../../store'
 import { ChipRow, FilterChip, HelpButton } from '../vocab/parts'
@@ -64,7 +64,7 @@ export default function GrammarKingdom() {
 
       {rec && (
         <Link to={`/grammar/topic/${rec.topicId}`} className="block">
-          <Card className="border-accent/40 bg-accent/5">
+          <Card tone="accent">
             <div className="text-caption font-semibold text-accent">Nên học tiếp</div>
             <div className="mt-1 flex items-center gap-2">
               <span className="min-w-0 flex-1 truncate font-semibold">{rec.title}</span>
@@ -163,11 +163,11 @@ export default function GrammarKingdom() {
               </span>
               {c.aboveLevel && <Chip tone="warning">trên trình độ</Chip>}
             </div>
-            <Card className="divide-y divide-line p-0">
+            <ListCard>
               {c.list.map((t) => (
                 <TopicRow key={t.id} t={t} />
               ))}
-            </Card>
+            </ListCard>
           </section>
         ))
       )}

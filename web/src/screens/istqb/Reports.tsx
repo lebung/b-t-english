@@ -218,7 +218,7 @@ function ChangeColumn({
   improved?: boolean
 }) {
   return (
-    <Card className="space-y-2 p-3 text-sm">
+    <Card padding="sm" className="space-y-2 text-sm">
       <div className="flex items-center gap-2 font-semibold">
         <Chip tone={tone}>{items.length}</Chip> {title}
       </div>
@@ -274,7 +274,7 @@ const deltaCell = (n: number | null) =>
 function ComparisonNumbers({ ce }: { ce: ComparisonEvidence }) {
   return (
     <div className="space-y-2">
-      <Card className="p-3">
+      <Card padding="sm">
         <div className="mb-2 text-sm font-semibold">Chương và cấp K (bài đầu → bài cuối)</div>
         <table className="w-full text-sm tabular-nums">
           <thead className="text-left text-caption text-muted">
@@ -300,7 +300,7 @@ function ComparisonNumbers({ ce }: { ce: ComparisonEvidence }) {
           </tbody>
         </table>
       </Card>
-      <Card className="p-3">
+      <Card padding="sm">
         <div className="mb-2 text-sm font-semibold">Hành vi làm bài</div>
         <div className="-mx-3 overflow-x-auto px-3">
           <table className="w-max min-w-full text-sm tabular-nums">
@@ -370,7 +370,7 @@ function Comparison({ d, ce }: { d: AssessmentReport; ce: ComparisonEvidence | n
       <p className="text-muted">{empty}</p>
     )
   const box = (title: ReactNode, body: ReactNode) => (
-    <Card className="space-y-2 p-3 text-sm">
+    <Card padding="sm" className="space-y-2 text-sm">
       <div className="font-semibold">{title}</div>
       {body}
     </Card>
@@ -378,7 +378,7 @@ function Comparison({ d, ce }: { d: AssessmentReport; ce: ComparisonEvidence | n
   return (
     <Panel title="Phân tích so sánh" icon={GitCompare} tone="info">
       <div className="space-y-2" data-testid="istqb-report-comparison">
-        <Card className="space-y-2 p-3 text-sm">
+        <Card padding="sm" className="space-y-2 text-sm">
           <div className="flex flex-wrap gap-1.5">
             <Chip tone={VERDICT_TONE[c.verdict]}>{VERDICT_VI[c.verdict]}</Chip>
             {ce && !ce.comparable && <Chip tone="warning">Không so sánh trực tiếp được</Chip>}
@@ -398,10 +398,10 @@ function Comparison({ d, ce }: { d: AssessmentReport; ce: ComparisonEvidence | n
         {box('Lỗi lặp lại', loList(c.repeatedMistakes, 'Không có LO nào sai ở cả hai bài.'))}
         {box('Kiến thức mới đạt được', loList(c.newKnowledge, 'Không có LO nào trước sai nay đúng.'))}
         {box('Điểm yếu chưa giải quyết', loList(c.unresolved, 'Không có.'))}
-        <Card className="p-3 text-sm">
+        <Card padding="sm" className="text-sm">
           <Field label="Dấu hiệu nhớ câu">{c.memorisationVi}</Field>
         </Card>
-        <Card className="p-3 text-sm">
+        <Card padding="sm" className="text-sm">
           <Field label="Ảnh hưởng của áp lực thời gian">{c.timePressureVi}</Field>
         </Card>
       </div>

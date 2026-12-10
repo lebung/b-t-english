@@ -25,7 +25,7 @@ import { MODE_VI, modeLabel } from '../../lib/istqb'
 import {
   Callout,
   ChangeBar,
-  ChoiceChips,
+  FilterChips,
   DateField,
   dateVi,
   Delta,
@@ -487,7 +487,7 @@ export default function IstqbHistory() {
               : 'Chưa có bài nào. Bài làm trên máy tính hiện ở đây sau khi đồng bộ.'}
         </Empty>
       ) : (
-        <Card className="overflow-hidden p-0">
+        <Card padding="none" className="overflow-hidden">
           <div className="flex items-center justify-between border-b border-line px-4 py-2 text-caption text-muted">
             <span>{list.length} bài · mới nhất ở trên</span>
             <span>Δ so với bài trước cùng loại</span>
@@ -579,13 +579,13 @@ export default function IstqbHistory() {
 
       <Sheet open={filterOpen} onClose={() => setFilterOpen(false)} title="Lọc lịch sử">
         <div className="space-y-4">
-          <ChoiceChips<ExamMode | ''>
+          <FilterChips<ExamMode | ''>
             label="Loại bài"
             value={mode}
             onChange={setMode}
             options={[{ value: '', label: 'Mọi loại' }, ...MODE_OPTIONS]}
           />
-          <ChoiceChips<'' | 'yes' | 'no'>
+          <FilterChips<'' | 'yes' | 'no'>
             label="Kết quả"
             value={passed}
             onChange={setPassed}
@@ -595,7 +595,7 @@ export default function IstqbHistory() {
               { value: 'no', label: 'Chưa đạt' },
             ]}
           />
-          <ChoiceChips<number>
+          <FilterChips<number>
             label="Có câu thuộc chương"
             value={chapter}
             onChange={setChapter}

@@ -1,9 +1,21 @@
 // Thành phần UI nhỏ kiểu Fluent cho PWA
-import { ChevronRight, Loader2, X } from 'lucide-react'
-import { useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
+import { AlertTriangle, ChevronRight, CloudOff, Loader2, RefreshCw, X } from 'lucide-react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type HTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type TouchEvent,
+} from 'react'
 import { Link } from 'react-router-dom'
+import { cn } from './cn'
 
-// Ghép class, bỏ giá trị falsy
+export { cn }
+
+// Ghép class, bỏ giá trị falsy (không gộp; component thư viện dùng cn để class ghi đè có tác dụng)
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success'
@@ -40,7 +52,7 @@ export function Button({
   return (
     <button
       disabled={disabled || loading}
-      className={cx(
+      className={cn(
         'inline-flex items-center justify-center whitespace-nowrap rounded-control transition-colors duration-100 select-none disabled:border-transparent disabled:bg-surface-3 disabled:text-disabled',
         VARIANTS[variant],
         SIZES[size],
@@ -55,18 +67,97 @@ export function Button({
   )
 }
 
-// Thẻ nội dung
-export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx('rounded-card border border-line bg-surface p-4 shadow-card', className)}>{children}</div>
+// Đệm trong thẻ (PLAN 4.3: 16px; thẻ gọn 12px). rows: danh sách hàng tự có đệm dọc; lg: thẻ trống, thẻ giữa màn
+const CARD_PADDING = {
+  none: 'p-0',
+  sm: 'p-3',
+  md: 'p-4',
+  rows: 'px-4 py-1',
+  lg: 'px-4 py-8',
+} as const
+// Sắc thái thẻ: viền màu và nền nhạt; subtle là thẻ phụ nền surface-2, không bóng
+const CARD_TONE = {
+  accent: 'border-accent/40 bg-accent/5',
+  success: 'border-success/40 bg-success/5',
+  warning: 'border-warning/40 bg-warning/5',
+  danger: 'border-danger/40 bg-danger/5',
+  subtle: 'bg-surface-2 shadow-none',
+} as const
+export type CardPadding = keyof typeof CARD_PADDING
+export type CardTone = keyof typeof CARD_TONE
+
+// Thẻ nội dung. Đệm và màu qua prop (padding, tone), không qua className
+export function Card({
+  padding = 'md',
+  tone,
+  className,
+  children,
+  ...rest
+}: HTMLAttributes<HTMLDivElement> & { padding?: CardPadding; tone?: CardTone | null; children: ReactNode }) {
+  return (
+    <div
+      className={cn(
+        'rounded-card border border-line bg-surface shadow-card',
+        CARD_PADDING[padding],
+        tone && CARD_TONE[tone],
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </div>
+  )
 }
 
-// Tiêu đề phần, có thể kèm nút hành động
+// Thẻ danh sách: hàng chạm mép, đường kẻ giữa các hàng (hàng tự có đệm, ví dụ RowLink)
+export function ListCard({
+  className,
+  children,
+  ...rest
+}: HTMLAttributes<HTMLDivElement> & { tone?: CardTone | null; children: ReactNode }) {
+  return (
+    <Card padding="none" className={cn('divide-y divide-line overflow-hidden', className)} {...rest}>
+      {children}
+    </Card>
+  )
+}
+
+// Tiêu đề phần, có thể kèm nút hành động; thẳng mép thẻ, cách khối trên 24px (PLAN 4.3)
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-2 mt-5 flex items-center justify-between px-1">
+    <div className="mb-2 mt-6 flex min-h-6 items-center justify-between gap-2">
       <h2 className="text-footnote font-semibold text-muted">{children}</h2>
       {action}
     </div>
+  )
+}
+
+// Nút chỉ có biểu tượng: vùng chạm 44px, bắt buộc có aria-label
+export function IconButton({
+  label,
+  icon,
+  tone = 'muted',
+  className,
+  ...rest
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label'> & {
+  label: string
+  icon: ReactNode
+  tone?: 'muted' | 'accent' | 'danger'
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      className={cn(
+        'inline-flex size-11 shrink-0 items-center justify-center rounded-control transition-colors active:bg-surface-2 disabled:text-disabled',
+        tone === 'accent' ? 'text-accent' : tone === 'danger' ? 'text-danger' : 'text-muted',
+        className,
+      )}
+      {...rest}
+    >
+      {icon}
+    </button>
   )
 }
 
@@ -150,14 +241,106 @@ export function Segmented<T extends string>({
   )
 }
 
-// Trạng thái trống
-export function Empty({ icon, children, action }: { icon?: ReactNode; children: ReactNode; action?: ReactNode }) {
+// Trạng thái trống: giải thích và một hành động chính nếu làm được (PLAN 4.6 mục 7).
+// Dạng cũ { icon, children, action } vẫn dùng được; dạng mới { icon, title, description, primary, secondary }
+export function Empty({
+  icon,
+  title,
+  description,
+  children,
+  primary,
+  secondary,
+  action,
+}: {
+  icon?: ReactNode
+  title?: ReactNode
+  description?: ReactNode
+  children?: ReactNode
+  primary?: ReactNode
+  secondary?: ReactNode
+  /** Tên cũ của primary. */
+  action?: ReactNode
+}) {
+  const main = primary ?? action
   return (
-    <Card className="flex flex-col items-center gap-3 py-10 text-center">
-      {icon && <div className="text-faint">{icon}</div>}
-      <p className="max-w-xs text-sm text-muted">{children}</p>
-      {action}
+    <Card padding="lg" className="flex flex-col items-center gap-3 text-center">
+      {icon && <div className="text-muted">{icon}</div>}
+      {title && <h2 className="text-body-lg font-semibold">{title}</h2>}
+      {(description ?? children) && <p className="max-w-xs text-sm text-muted">{description ?? children}</p>}
+      {(main || secondary) && (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {main}
+          {secondary}
+        </div>
+      )}
     </Card>
+  )
+}
+
+// Trạng thái lỗi: nói chuyện gì xảy ra và có nút Thử lại; mất mạng thì nói riêng
+export function ErrorState({
+  title,
+  message,
+  onRetry,
+  offline,
+  retryLabel = 'Thử lại',
+}: {
+  title?: ReactNode
+  message?: ReactNode
+  onRetry?: () => void
+  /** Mặc định đọc navigator.onLine. */
+  offline?: boolean
+  retryLabel?: string
+}) {
+  const off = offline ?? (typeof navigator !== 'undefined' && navigator.onLine === false)
+  return (
+    <Card padding="lg" className="flex flex-col items-center gap-3 text-center" role="alert">
+      <div className={off ? 'text-muted' : 'text-warning'}>
+        {off ? <CloudOff className="size-8" /> : <AlertTriangle className="size-8" />}
+      </div>
+      <h2 className="text-body-lg font-semibold">
+        {title ?? (off ? 'Bạn đang ngoại tuyến' : 'Không tải được dữ liệu')}
+      </h2>
+      <p className="max-w-xs text-sm text-muted">
+        {message ??
+          (off
+            ? 'Kết nối mạng rồi bấm Thử lại. Phần đã học vẫn được lưu trên máy.'
+            : 'Có lỗi khi tải. Bấm Thử lại; nếu vẫn lỗi, thử lại sau ít phút.')}
+      </p>
+      {onRetry && (
+        <Button icon={<RefreshCw className="size-4" />} onClick={onRetry}>
+          {retryLabel}
+        </Button>
+      )}
+    </Card>
+  )
+}
+
+// Trạng thái đang tải: khung xương theo hình nội dung (thẻ có tiêu đề và vài dòng)
+export function LoadingState({
+  cards = 2,
+  lines = 3,
+  label = 'Đang tải',
+}: {
+  cards?: number
+  lines?: number
+  label?: string
+}) {
+  return (
+    <div className="space-y-3" role="status" aria-live="polite" aria-label={label}>
+      {Array.from({ length: cards }, (_, i) => (
+        <Card key={i} className="space-y-3" aria-hidden>
+          <div className="h-4 w-1/2 animate-pulse rounded-control bg-surface-3" />
+          {Array.from({ length: lines }, (_, j) => (
+            <div
+              key={j}
+              className="h-3 animate-pulse rounded-control bg-surface-3"
+              style={{ width: `${90 - ((i + j) % 3) * 15}%` }}
+            />
+          ))}
+        </Card>
+      ))}
+    </div>
   )
 }
 
@@ -168,7 +351,7 @@ export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warning' 
     warning: 'border-warning/40 bg-warning/10 text-text',
     danger: 'border-danger/40 bg-danger/10 text-text',
   }
-  return <div className={cx('rounded-card border px-3 py-2.5 text-sm', tones[tone])}>{children}</div>
+  return <div className={cn('rounded-card border px-3 py-2.5 text-sm', tones[tone])}>{children}</div>
 }
 
 // Vòng quay chờ
@@ -276,7 +459,7 @@ export function Chip({
   }
   return (
     <span
-      className={cx(
+      className={cn(
         'inline-flex shrink-0 items-center gap-1 rounded-control px-1.5 py-0.5 text-caption font-semibold leading-4',
         tones[tone],
         className,
@@ -352,7 +535,7 @@ export function RowLink({
   className?: string
 }) {
   return (
-    <Link to={to} className={cx('flex min-h-12 items-center gap-3 px-4 py-2.5 active:bg-surface-2', className)}>
+    <Link to={to} className={cn('flex min-h-12 items-center gap-3 px-4 py-2.5 active:bg-surface-2', className)}>
       <div className="min-w-0 flex-1">{children}</div>
       {right}
       <ChevronRight className="size-4 shrink-0 text-faint" />
@@ -360,7 +543,8 @@ export function RowLink({
   )
 }
 
-// Bảng trượt từ dưới lên (chọn chế độ, xác nhận nộp bài, lưới câu hỏi)
+// Bảng trượt từ dưới lên (chọn chế độ, xác nhận nộp bài, lưới câu hỏi).
+// Tay nắm, vuốt xuống để đóng, nút đóng 44px, mở và đóng trượt ngắn (tắt khi giảm chuyển động)
 export function Sheet({
   open,
   onClose,
@@ -372,28 +556,135 @@ export function Sheet({
   title: string
   children: ReactNode
 }) {
+  const [shown, setShown] = useState(open)
+  const [leaving, setLeaving] = useState(false)
+  const [drag, setDrag] = useState(0)
+  const start = useRef<number | null>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (open) {
+      setShown(true)
+      setLeaving(false)
+      setDrag(0)
+    } else if (shown) {
+      // Đóng từ bên ngoài: trượt xuống rồi mới gỡ
+      setLeaving(true)
+      const t = window.setTimeout(() => {
+        setShown(false)
+        setLeaving(false)
+        setDrag(0)
+      }, 140)
+      return () => window.clearTimeout(t)
+    }
+    return undefined
+  }, [open, shown])
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
-  if (!open) return null
+  if (!shown) return null
+  // Vuốt bắt đầu ở tay nắm hoặc đầu bảng; nội dung đang cuộn giữa chừng thì không kéo bảng
+  const onTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    if ((panel.current?.scrollTop ?? 0) > 0) return
+    start.current = e.touches[0]!.clientY
+  }
+  const onTouchMove = (e: TouchEvent<HTMLDivElement>) => {
+    if (start.current === null) return
+    setDrag(Math.max(0, e.touches[0]!.clientY - start.current))
+  }
+  const onTouchEnd = () => {
+    if (start.current === null) return
+    start.current = null
+    if (drag > 80) onClose()
+    else setDrag(0)
+  }
   return (
     <div className="fixed inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label={title}>
-      <button aria-label="Đóng" className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="pb-safe relative mx-auto max-h-[85%] w-full max-w-xl overflow-y-auto rounded-t-card border-t border-line bg-layer shadow-card">
-        <div className="sticky top-0 z-10 flex items-center gap-2 bg-layer px-4 pb-2 pt-3">
-          <h2 className="flex-1 text-base font-semibold">{title}</h2>
-          <button
-            onClick={onClose}
-            aria-label="Đóng"
-            className="inline-flex size-11 items-center justify-center rounded-control text-muted active:bg-surface-2"
-          >
-            <X className="size-5" />
-          </button>
+      <button
+        aria-label="Đóng"
+        className={cx('absolute inset-0 bg-black/50', leaving ? 'sheet-fade-out' : 'sheet-fade-in')}
+        onClick={onClose}
+      />
+      <div
+        ref={panel}
+        className={cx(
+          'pb-safe relative mx-auto max-h-[85%] w-full max-w-xl overflow-y-auto rounded-t-card border-t border-line bg-layer shadow-card',
+          leaving ? 'sheet-out' : 'sheet-in',
+        )}
+        style={drag ? { transform: `translateY(${drag}px)` } : undefined}
+        data-testid="sheet"
+      >
+        <div
+          className="sticky top-0 z-10 bg-layer"
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+          onTouchCancel={onTouchEnd}
+        >
+          <div className="flex justify-center pt-2" aria-hidden>
+            <span className="h-1 w-10 rounded-full bg-line-strong" />
+          </div>
+          <div className="flex items-center gap-2 pb-1 pl-4 pr-1">
+            <h2 className="flex-1 text-body-lg font-semibold">{title}</h2>
+            <IconButton label="Đóng" icon={<X className="size-5" />} onClick={onClose} />
+          </div>
         </div>
         <div className="px-4 pb-4">{children}</div>
+      </div>
+    </div>
+  )
+}
+
+// Hàng cuộn ngang chạm mép màn (chip, thẻ nhỏ): không xuống hai hàng, lề 16px như trang
+export function HScroll({ children, className, label }: { children: ReactNode; className?: string; label?: string }) {
+  return (
+    <div
+      className={cn('no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1', className)}
+      role={label ? 'group' : undefined}
+      aria-label={label}
+    >
+      {children}
+    </div>
+  )
+}
+
+// Tab trang con: gạch chân kiểu Fluent, một hàng, chật thì cuộn ngang; vùng chạm 44px
+export function SubTabs<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T
+  options: { value: T; label: string; count?: number }[]
+  onChange: (v: T) => void
+  label?: string
+}) {
+  return (
+    <div className="no-scrollbar -mx-4 overflow-x-auto border-b border-line px-4" role="tablist" aria-label={label}>
+      <div className="flex min-w-max gap-1">
+        {options.map((o) => {
+          const active = o.value === value
+          return (
+            <button
+              key={o.value}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => onChange(o.value)}
+              className={cx(
+                'relative inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap px-3 text-sm transition-colors',
+                active ? 'font-semibold text-text' : 'text-muted active:text-text',
+              )}
+            >
+              {o.label}
+              {o.count !== undefined && <span className="text-caption tabular-nums text-muted">{o.count}</span>}
+              {active && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-accent" aria-hidden />}
+            </button>
+          )
+        })}
       </div>
     </div>
   )

@@ -70,7 +70,7 @@ export function Settings() {
       <p className="mt-1 text-caption text-faint">Lưu theo tài khoản, áp dụng cho mọi máy bạn đăng nhập.</p>
 
       <SectionTitle>Nhắc học mỗi ngày</SectionTitle>
-      <Card className="py-1">
+      <Card padding="rows">
         <Toggle
           checked={!!prefs.reminderTime}
           onChange={(on) => saveReminder(on ? (prefs.reminderTime ?? '20:00') : null)}

@@ -13,7 +13,7 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { LO_BY_ID } from '@modules/istqb/main/content'
 import {
@@ -28,6 +28,7 @@ import { compareWithPrevious } from '@modules/istqb/shared/compare'
 import type { AttemptItem, AttemptRecord } from '@modules/istqb/shared/types'
 import type { ExplanationReport } from '@modules/istqb/shared/views'
 import { usePageTitle } from '../../components/Page'
+import { Callout } from '../../components/panels'
 import { Button, Card, Chip, Empty, Notice, SectionTitle, Segmented, Stat, cx } from '../../components/ui'
 import { aiErrorText } from '../../lib/ai'
 import { newReportHref, reportHref } from '../../lib/istqb-analysis/reports'
@@ -63,20 +64,6 @@ const pctText = (n: number | null | undefined) => (n === null || n === undefined
 const loText = (lo: string) => LO_BY_ID.get(lo)?.text ?? ''
 
 // Ô nhắc về hành vi làm bài
-function Callout({ tone, icon, children }: { tone: 'warning' | 'neutral'; icon: ReactNode; children: ReactNode }) {
-  return (
-    <p
-      className={cx(
-        'flex items-start gap-2 rounded-control px-3 py-2 text-sm',
-        tone === 'warning' ? 'bg-warning/10 text-warning' : 'bg-surface-2 text-muted',
-      )}
-    >
-      <span className="mt-0.5 shrink-0">{icon}</span>
-      <span className="min-w-0">{children}</span>
-    </p>
-  )
-}
-
 // Câu kiểm chứng mới của phần giải thích AI: trả lời một lần, lưu làm bằng chứng
 function VerifyQuestion({
   reportKey,
@@ -354,7 +341,7 @@ export default function IstqbResult() {
 
   return (
     <div className="space-y-3">
-      <Card className={a.passed ? 'border-success/40' : 'border-danger/40'}>
+      <Card tone={a.passed ? 'success' : 'danger'}>
         <div className="flex items-center gap-3">
           {a.passed ? (
             <CheckCircle2 className="size-10 shrink-0 text-success" />
@@ -441,23 +428,23 @@ export default function IstqbResult() {
 
       <SectionTitle>Hành vi làm bài</SectionTitle>
       <div className="space-y-2">
-        <Callout tone={lateDrop ? 'warning' : 'neutral'} icon={<AlarmClock className="size-4" />}>
+        <Callout tone={lateDrop ? 'warning' : 'neutral'} icon={AlarmClock}>
           Cuối giờ (15% thời gian cuối): {b.pressure.lateAnswered} câu, đúng {pctText(b.pressure.lateCorrectPct)} so với{' '}
           {pctText(b.pressure.earlyCorrectPct)} trước đó.
           {lateDrop && ' Độ chính xác giảm rõ khi gần hết giờ – hãy chia thời gian đều hơn.'}
         </Callout>
         {b.changedCorrectToWrong > 0 && (
-          <Callout tone="warning" icon={<Repeat className="size-4" />}>
+          <Callout tone="warning" icon={Repeat}>
             Có {b.changedCorrectToWrong} câu bạn đổi từ đúng sang sai – giữ lựa chọn đầu khi chưa có lý do rõ.
           </Callout>
         )}
         {b.fastWrong > 0 && (
-          <Callout tone="warning" icon={<Zap className="size-4" />}>
+          <Callout tone="warning" icon={Zap}>
             {b.fastWrong} câu K2/K3 trả lời sai dưới 20 giây (có thể đoán).
           </Callout>
         )}
         {data.memory.repeated > 0 && (
-          <Callout tone={data.memory.possibleMemorisation ? 'warning' : 'neutral'} icon={<Repeat className="size-4" />}>
+          <Callout tone={data.memory.possibleMemorisation ? 'warning' : 'neutral'} icon={Repeat}>
             Câu đã gặp: đúng {pctText(data.memory.repeatPct)}; câu mới: đúng {pctText(data.memory.newPct)}.
             {data.memory.possibleMemorisation && ' Có dấu hiệu nhớ đáp án hơn là hiểu.'}
           </Callout>
@@ -465,7 +452,7 @@ export default function IstqbResult() {
       </div>
 
       <SectionTitle>Theo chương</SectionTitle>
-      <Card className="py-2">
+      <Card padding="rows">
         {data.chapters
           .filter((c) => c.answered > 0)
           .map((c) => (
@@ -479,7 +466,7 @@ export default function IstqbResult() {
           ))}
       </Card>
       <SectionTitle>Theo cấp K</SectionTitle>
-      <Card className="py-2">
+      <Card padding="rows">
         {data.kLevels
           .filter((k) => k.answered > 0)
           .map((k) => (
@@ -491,7 +478,7 @@ export default function IstqbResult() {
       {data.weakLos.length > 0 && (
         <>
           <SectionTitle>Kiến thức cần cải thiện</SectionTitle>
-          <Card className="py-1">
+          <Card padding="rows">
             <p className="py-2 text-caption text-muted" data-testid="istqb-weak-los">
               {data.weakLos.length} Learning Objective làm sai trong bài này · {CONFIDENCE_VI.low}: một bài chưa đủ để
               kết luận
@@ -521,7 +508,7 @@ export default function IstqbResult() {
 
       <SectionTitle>Xem lại từng câu</SectionTitle>
       {running ? (
-        <Card className="border-warning/40 bg-warning/10">
+        <Card tone="warning">
           <p className="text-sm font-semibold">Đang có bài thi chưa nộp</p>
           <p className="mt-1 text-sm text-muted">
             Đáp án và giải thích của các bài cũ tạm ẩn để bằng chứng "câu chưa gặp" luôn trung thực. Nộp hoặc hủy bài đó

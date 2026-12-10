@@ -22,7 +22,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Cefr } from '@shared/content'
 import type { Skill, SkillLevel } from '@shared/types'
-import { Card, Chip, cx, ProgressBar, Sheet } from '../../../components/ui'
+import { Chip, ListCard, ProgressBar, Sheet, cx } from '../../../components/ui'
 import { MODULE_VI, SKILL_VI, type PlanItem, type PlanStatus } from '../../../lib/en-path/journey'
 
 // Tải một bộ nội dung lười (journeyContent); lỗi thì cho thử lại
@@ -196,7 +196,7 @@ export function PlanList({
 }) {
   const navigate = useNavigate()
   return (
-    <Card className="divide-y divide-line p-0">
+    <ListCard>
       {lessons.map((l) => {
         const busy = pending === l.key
         return (
@@ -263,7 +263,7 @@ export function PlanList({
           </div>
         )
       })}
-    </Card>
+    </ListCard>
   )
 }
 

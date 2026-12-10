@@ -137,7 +137,7 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
       {stage === 'shadow' && <ShadowStage track={track} player={player} />}
 
       {history.length > 0 && (
-        <Card className="p-3">
+        <Card padding="sm">
           <h3 className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-muted">
             <History className="size-4" /> Lịch sử luyện
           </h3>
@@ -225,7 +225,7 @@ function PlayerBar({ track, player }: { track: ListeningTrack; player: TrackPlay
           )}
         </div>
       </div>
-      <label className="flex min-h-9 items-center gap-2 px-1 text-sm text-muted">
+      <label className="flex min-h-11 items-center gap-2 px-1 text-sm text-muted">
         <Gauge className="size-4 shrink-0" />
         <span className="sr-only">Tốc độ</span>
         <input

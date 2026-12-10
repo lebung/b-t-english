@@ -57,7 +57,7 @@ export default function IstqbLesson() {
         <p className="mt-1 text-sm italic text-muted">{info.text}</p>
       </div>
 
-      <Card className="space-y-2 py-3">
+      <Card padding="sm" className="space-y-2">
         {m && m.answered > 0 ? (
           <>
             <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
@@ -106,7 +106,7 @@ export default function IstqbLesson() {
         <Empty>Bài học cho LO này chưa có.</Empty>
       ) : (
         <>
-          <Card className="border-accent/30 bg-accent/5">
+          <Card tone="accent">
             <p className="text-body leading-relaxed">{lesson.summaryVi}</p>
           </Card>
           <Markdown text={lesson.bodyVi} className="space-y-3 text-body" />
@@ -136,7 +136,7 @@ export default function IstqbLesson() {
               </SectionTitle>
               <div className="space-y-2">
                 {lesson.confuseVi.map((c) => (
-                  <Card key={c.a + c.b} className="py-3">
+                  <Card key={c.a + c.b} padding="sm">
                     <div className="flex flex-wrap items-center gap-1.5 text-sm font-semibold">
                       <span>{c.a}</span>
                       <span className="text-faint">↔</span>
@@ -158,7 +158,7 @@ export default function IstqbLesson() {
         <>
           <SectionTitle
             action={
-              <Link to="/istqb/glossary" className="text-caption font-semibold text-accent">
+              <Link to="/istqb/glossary" className="tap-target text-caption font-semibold text-accent">
                 Mở bảng thuật ngữ
               </Link>
             }
@@ -173,7 +173,7 @@ export default function IstqbLesson() {
                 key={t.slug}
                 type="button"
                 onClick={() => setTerm(t)}
-                className="min-h-9 rounded-control border border-line bg-surface px-2 py-1 text-left text-caption active:bg-surface-2"
+                className="min-h-11 rounded-control border border-line bg-surface px-2 py-1 text-left text-caption active:bg-surface-2"
               >
                 <span lang="en">{t.name}</span> <span className="text-faint">· {t.termVi}</span>
               </button>

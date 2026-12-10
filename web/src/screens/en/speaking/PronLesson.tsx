@@ -98,7 +98,7 @@ function Lesson({ view }: { view: PronLessonDetail }) {
             <button
               key={p.symbol}
               onClick={() => setPhoneme(p)}
-              className="min-h-9 rounded-control bg-accent/10 px-2.5 font-mono text-accent"
+              className="min-h-11 rounded-control bg-accent/10 px-2.5 font-mono text-accent"
               aria-label={`Âm /${p.symbol}/: ${p.label}`}
             >
               /{p.symbol}/
@@ -169,7 +169,7 @@ function TheoryLesson({ view }: { view: PronLessonDetail }) {
               <button
                 key={w}
                 onClick={() => speak(w)}
-                className="inline-flex min-h-9 items-center gap-1 rounded-control border border-line px-2.5 text-sm"
+                className="inline-flex min-h-11 items-center gap-1 rounded-control border border-line px-2.5 text-sm"
               >
                 <Volume2 className="size-3.5 text-faint" />
                 {w}

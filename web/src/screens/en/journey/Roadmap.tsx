@@ -24,14 +24,15 @@ import {
   Button,
   Card,
   Chip,
-  cx,
   Empty,
   Input,
+  ListCard,
   Notice,
   ProgressBar,
   SectionTitle,
   Sheet,
   Stat,
+  cx,
 } from '../../../components/ui'
 import { aiErrorText } from '../../../lib/ai'
 import { aiRoadmap } from '../../../lib/en-path/journeyAi'
@@ -129,7 +130,7 @@ export default function Roadmap() {
 
       <div className="mt-3">
         {generating || params.get('generate') === '1' ? (
-          <Card className="flex flex-col items-center gap-3 py-12 text-center">
+          <Card padding="lg" className="flex flex-col items-center gap-3 text-center">
             <Compass className="size-10 animate-spin text-accent [animation-duration:6s]" />
             <div className="font-display text-lg font-semibold">Đang thiết kế lộ trình của bạn…</div>
             <p className="max-w-sm text-sm text-muted">
@@ -366,7 +367,7 @@ function WeekTimeline({ data }: { data: RoadmapView }) {
           <Notice>Đã hết lộ trình – hãy tạo lộ trình mới!</Notice>
         </div>
       )}
-      <Card className="divide-y divide-line p-0">
+      <ListCard>
         {data.weeks.map((w) => {
           const done = w.status === 'done'
           const current = w.status === 'current'
@@ -425,7 +426,7 @@ function WeekTimeline({ data }: { data: RoadmapView }) {
             </div>
           )
         })}
-      </Card>
+      </ListCard>
     </>
   )
 }
@@ -524,7 +525,7 @@ function GoalsPanel() {
           bạn.
         </Empty>
       ) : (
-        <Card className="divide-y divide-line p-0">
+        <ListCard>
           {goals.map((g) => {
             const done = g.status === 'done'
             const pct = g.targetValue > 0 ? Math.min(1, g.currentValue / g.targetValue) : done ? 1 : 0
@@ -582,7 +583,7 @@ function GoalsPanel() {
               </div>
             )
           })}
-        </Card>
+        </ListCard>
       )}
 
       <Sheet open={!!editing} onClose={() => setEditing(null)} title={editing?.key ? 'Sửa mục tiêu' : 'Mục tiêu mới'}>
