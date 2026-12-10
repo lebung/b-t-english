@@ -61,10 +61,13 @@ function probe() {
   ).filter(visible)
   const firstPrimary = primaries.length ? box(primaries[0]) : null
 
-  // Thẻ: bo góc + viền + nền surface/layer, đủ lớn
+  // Thẻ: Card thư viện (data-card), hoặc bo góc + viền + nền surface/layer; đủ lớn
   const cards = [...root.querySelectorAll('div, section, article, a, button')].filter((el) => {
     const c = cls(el)
-    if (!/rounded-/.test(c) || !/(^|\s)border(\s|$|-line)/.test(c) || !/(bg-surface|bg-layer)/.test(c)) return false
+    // Card của thư viện có data-card (kể cả thẻ có tone, nền không còn là surface); còn lại nhận theo tập class
+    const lib = el.hasAttribute('data-card')
+    if (!lib && (!/rounded-/.test(c) || !/(^|\s)border(\s|$|-line)/.test(c) || !/(bg-surface|bg-layer)/.test(c)))
+      return false
     if (!visible(el)) return false
     const r = el.getBoundingClientRect()
     return r.width * r.height >= 4000

@@ -105,6 +105,7 @@ export function Card({
         tone && CARD_TONE[tone],
         className,
       )}
+      data-card={tone ?? ''}
       {...rest}
     >
       {children}

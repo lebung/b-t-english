@@ -145,7 +145,7 @@ export default function IstqbHome() {
             type="button"
             onClick={() => setHelp(true)}
             aria-label="Giải thích các chỉ số"
-            className="inline-flex size-11 items-center justify-center rounded-control text-muted active:bg-surface-2"
+            className="-m-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
           >
             <CircleHelp className="size-5" />
           </button>
