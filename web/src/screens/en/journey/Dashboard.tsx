@@ -1,12 +1,17 @@
 // Hành trình (DashboardPage của desktop). Vai của trang (PLAN UX 4.3): kế hoạch dài hạn, giáo trình và lưới kỹ năng
 // (nơi duy nhất). Kế hoạch hôm nay chỉ còn một hàng dẫn về Hôm nay; ôn thẻ, nhiệm vụ và biểu đồ phút học không lặp ở đây.
+// Lần đầu (PLAN UX 4.4, p-en-a-07): một thẻ "Bắt đầu" ba bước có dấu tích (Bài xếp lớp → Kế hoạch 12 tuần → Bài học
+// đầu tiên) với một nút chính; khối trống không hiện; dải đồng bộ phân biệt ngoại tuyến.
 import {
   ArrowRight,
   BarChart3,
-  Compass,
+  CheckCircle2,
+  Circle,
+  CircleDashed,
   GraduationCap,
   History,
   Lightbulb,
+  Loader2,
   Map as MapIcon,
   Swords,
 } from 'lucide-react'
@@ -18,6 +23,7 @@ import {
   Button,
   Card,
   Chip,
+  cx,
   ErrorState,
   ListCard,
   LoadingState,
@@ -26,6 +32,7 @@ import {
   RowLink,
   SectionTitle,
 } from '../../../components/ui'
+import { NextStepCard } from '../../../components/NextStep'
 import {
   assessmentHistory,
   autoCompleteRows,
@@ -38,13 +45,15 @@ import {
   tipForDate,
 } from '../../../lib/en-path/journey'
 import { loadLibrary, loadSyllabus } from '../../../lib/en-path/journeyContent'
-import { createPlanRows } from '../../../lib/en-path/journeyCore'
+import { completedMap, createPlanRows, nextLessons } from '../../../lib/en-path/journeyCore'
+import { generateRoadmap, useRoadmapPending } from '../../../lib/en-path/firstRun'
 import { buildDeck, countDue } from '../../../lib/review'
 import { useApp } from '../../../store'
 import { CefrChip, ModuleIcon, moduleLabel, shortDate, SkillGrid, useLoad } from './parts'
 import { NAMES } from '@shared/names'
 import { displayRoadmapText } from '@core/roadmap'
 import { PROGRESS_ROLE_TEXT } from '@shared/progressRoles'
+import { firstRunPlan, ONBOARDING_TEXT, type FirstRunKind, type FirstRunStep } from '@shared/onboarding'
 
 export default function Dashboard() {
   usePageTitle(NAMES.english.journey.vi, { back: '/' })
@@ -52,6 +61,8 @@ export default function Dashboard() {
   const cache = useApp((s) => s.cache)
   const commit = useApp((s) => s.commit)
   const syncing = useApp((s) => s.syncing)
+  const online = useApp((s) => s.online)
+  const roadmapPending = useRoadmapPending()
   const library = useLoad(loadLibrary)
   const course = useLoad(loadSyllabus)
   const tried = useRef<string | null>(null)
@@ -72,8 +83,13 @@ export default function Dashboard() {
       cont: continueItem(cache),
       roadmap: roadmapBrief(cache, date),
       lastAssessment: assessmentHistory(cache)[0] ?? null,
+      lessonDone: completedMap(cache).size > 0,
     }
   }, [cache])
+  const nextLesson = useMemo(
+    () => (course.data ? (nextLessons(cache, course.data.syllabus, 1)[0] ?? null) : null),
+    [cache, course.data],
+  )
 
   // Tạo kế hoạch hôm nay khi đã đồng bộ ít nhất một lần (tránh trùng với máy tính)
   const synced = !!cache?.lastPullAt
@@ -104,6 +120,23 @@ export default function Dashboard() {
   const allDone = plan.doneCount > 0 && plan.doneCount === active.length
   const tip = tipForDate(today)
   const T = PROGRESS_ROLE_TEXT.vi
+  const firstRun = firstRunPlan({
+    assessed: !!data.lastAssessment,
+    placementSkipped: !data.lastAssessment && !!profile.onboardingCompletedAt,
+    hasRoadmap: !!data.roadmap,
+    roadmapPending,
+    lessonDone: data.lessonDone,
+    nextLesson,
+  })
+  const onFirstRun = (kind: FirstRunKind) => {
+    if (kind === 'placement') navigate('/journey/assessment')
+    else if (kind === 'course') navigate('/journey/course')
+    else if (kind === 'lesson') navigate(nextLesson ? `/journey/course/${nextLesson.id}` : '/journey/course')
+    else {
+      void generateRoadmap(true).catch((e: unknown) => console.warn('[journey] roadmap', e))
+      navigate('/journey/roadmap')
+    }
+  }
 
   return (
     <div>
@@ -135,41 +168,25 @@ export default function Dashboard() {
         <div className="mt-3">
           {/* Chỉ nói "đang đồng bộ" khi đang chạy thật; mất mạng hay lỗi đã có dải báo của khung app (PLAN UX 3.5) */}
           <Notice>
-            {syncing
-              ? 'Đang đồng bộ lần đầu. Kế hoạch hôm nay sẽ được tạo sau khi đồng bộ xong.'
-              : 'Kế hoạch hôm nay sẽ được tạo sau lần đồng bộ đầu tiên.'}
+            {!online
+              ? 'Đang ngoại tuyến: kế hoạch hôm nay sẽ được tạo khi có mạng. Trong lúc chờ, bạn vẫn học được bài trong giáo trình.'
+              : syncing
+                ? 'Đang đồng bộ lần đầu. Kế hoạch hôm nay sẽ được tạo sau khi đồng bộ xong.'
+                : 'Kế hoạch hôm nay sẽ được tạo sau lần đồng bộ đầu tiên.'}
           </Notice>
         </div>
       )}
 
-      {(!data.lastAssessment || !data.roadmap) && (
-        <div className="mt-3 space-y-2">
-          {!data.lastAssessment && (
-            <Card tone="accent" className="flex items-center gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
-                <Compass className="size-5" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="font-semibold">Làm bài xếp lớp</div>
-                <p className="text-caption text-muted">Khoảng 15 phút, xếp trình độ từng kỹ năng.</p>
-              </div>
-              <Button variant="primary" onClick={() => navigate('/journey/assessment')}>
-                Làm
-              </Button>
-            </Card>
-          )}
-          {!data.roadmap && (
-            <Card className="flex items-center gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-surface-2 text-accent">
-                <MapIcon className="size-5" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="font-semibold">Tạo kế hoạch 12 tuần</div>
-                <p className="text-caption text-muted">Theo mục tiêu và sở thích của bạn.</p>
-              </div>
-              <Button onClick={() => navigate('/journey/roadmap?generate=1')}>Tạo</Button>
-            </Card>
-          )}
+      {firstRun.next && (
+        <div className="mt-3">
+          <NextStepCard
+            plan={firstRun.next}
+            heading={ONBOARDING_TEXT.vi.startCard}
+            onAction={onFirstRun}
+            testId="journey-start"
+          >
+            <FirstRunSteps steps={firstRun.steps} />
+          </NextStepCard>
         </div>
       )}
 
@@ -223,34 +240,39 @@ export default function Dashboard() {
         </div>
       ) : null}
 
-      <Card className="mt-3 flex items-center gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
-          <GraduationCap className="size-5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="font-semibold">Giáo trình A1 → C2</div>
-          <p className="text-caption text-muted">Đủ các chương, kiểm tra vượt bài và cuối trình độ.</p>
-        </div>
-        <Button onClick={() => navigate('/journey/course')}>Mở</Button>
-      </Card>
+      {!firstRun.next && (
+        <Card className="mt-3 flex items-center gap-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
+            <GraduationCap className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="font-semibold">Giáo trình A1 → C2</div>
+            <p className="text-caption text-muted">Đủ các chương, kiểm tra vượt bài và cuối trình độ.</p>
+          </div>
+          <Button onClick={() => navigate('/journey/course')}>Mở</Button>
+        </Card>
+      )}
 
+      {/* Chưa xếp lớp thì thẻ Bắt đầu đã mời; ở đây chỉ còn "Kiểm tra lại" sau lần đầu */}
       <SectionTitle
         action={
-          <Button size="sm" variant="ghost" onClick={() => navigate('/journey/assessment')}>
-            {data.lastAssessment ? 'Kiểm tra lại' : 'Làm bài xếp lớp'}
-          </Button>
+          firstRun.next && !data.lastAssessment ? undefined : (
+            <Button size="sm" variant="ghost" onClick={() => navigate('/journey/assessment')}>
+              {data.lastAssessment ? 'Kiểm tra lại' : 'Làm bài xếp lớp'}
+            </Button>
+          )
         }
       >
         Kỹ năng của bạn
       </SectionTitle>
-      <SkillGrid skills={data.skills} />
+      <SkillGrid skills={data.skills} linked />
 
       <div className="mt-3 grid gap-3">
-        <Card>
-          <div className="mb-2 flex items-center gap-2 text-footnote font-semibold text-muted">
-            <History className="size-4" /> Tiếp tục từ lần trước
-          </div>
-          {data.cont ? (
+        {data.cont && (
+          <Card>
+            <div className="mb-2 flex items-center gap-2 text-footnote font-semibold text-muted">
+              <History className="size-4" /> Tiếp tục từ lần trước
+            </div>
             <button
               type="button"
               onClick={() => data.cont && navigate(data.cont.route)}
@@ -265,10 +287,8 @@ export default function Dashboard() {
               </span>
               <ArrowRight className="size-4 text-faint" />
             </button>
-          ) : (
-            <p className="text-sm text-faint">Bài học gần đây của bạn sẽ hiện ở đây.</p>
-          )}
-        </Card>
+          </Card>
+        )}
         <Card>
           <div className="mb-2 flex items-center gap-2 text-footnote font-semibold text-muted">
             <Lightbulb className="size-4 text-warning" /> Mẹo hôm nay
@@ -291,5 +311,37 @@ export default function Dashboard() {
         </RowLink>
       </ListCard>
     </div>
+  )
+}
+
+const STEP_ICON = {
+  done: <CheckCircle2 className="size-4 text-success" />,
+  skipped: <CircleDashed className="size-4 text-muted" />,
+  pending: <Loader2 className="size-4 animate-spin text-accent" />,
+  todo: <Circle className="size-4 text-faint" />,
+}
+
+// Ba bước của người mới, có dấu tích; bước đang chờ nút chính in đậm
+function FirstRunSteps({ steps }: { steps: FirstRunStep[] }) {
+  const current = steps.find((s) => s.state === 'todo')?.kind
+  return (
+    <ol className="mt-3 space-y-1.5" data-testid="journey-start-steps">
+      {steps.map((s, i) => (
+        <li
+          key={s.kind}
+          className="flex items-center gap-2 text-sm"
+          data-testid={`journey-start-${s.kind}`}
+          data-state={s.state}
+        >
+          {STEP_ICON[s.state]}
+          <span
+            className={cx('min-w-0 flex-1', s.state === 'done' && 'text-muted', s.kind === current && 'font-semibold')}
+          >
+            {i + 1}. {s.label}
+            {s.note && <span className="font-normal text-muted"> · {s.note}</span>}
+          </span>
+        </li>
+      ))}
+    </ol>
   )
 }

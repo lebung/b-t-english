@@ -153,6 +153,9 @@ const VI = {
   'settings.group.about': 'Thông tin',
   'settings.signOut.title': 'Đăng xuất khỏi điện thoại này?',
   'settings.modeHint': 'Thanh tab và trang Hôm nay đổi theo chế độ. Tiến độ của mỗi chế độ được giữ riêng.',
+  'settings.ai.title': 'AI trên điện thoại',
+  'settings.ai.body':
+    'Không cần tự nhập khóa: máy chủ của bạn đã có sẵn AI để chấm bài viết và bài nói, soạn kế hoạch 12 tuần và trò chuyện với gia sư. Mỗi tài khoản có 100 lượt AI mỗi ngày. Mất mạng hoặc hết lượt thì ứng dụng dùng bản không cần mạng (ước lượng thô, kế hoạch theo quy tắc).',
   'settings.fontSize': 'Cỡ chữ',
   'settings.fontSize.hint': 'Lưu theo tài khoản, áp dụng cho mọi máy bạn đăng nhập.',
   'settings.remind': 'Nhắc học mỗi ngày',
@@ -337,6 +340,9 @@ const EN: Record<MsgKey, string> = {
   'settings.group.about': 'About',
   'settings.signOut.title': 'Sign out of this phone?',
   'settings.modeHint': 'The tab bar and Today page follow the mode. Each mode keeps its own progress.',
+  'settings.ai.title': 'AI on the phone',
+  'settings.ai.body':
+    'No key needed: your server already has AI to grade writing and speaking, write the 12-week plan and chat with the tutor. Each account has 100 AI uses a day. Offline or out of uses, the app falls back to the offline version (rough estimates, rule-based plan).',
   'settings.fontSize': 'Text size',
   'settings.fontSize.hint': 'Saved to your account and used on every device you sign in to.',
   'settings.remind': 'Daily study reminder',

@@ -1,20 +1,30 @@
-// Thiết lập hồ sơ học (OnboardingPage của desktop): tên, trình độ tự khai, mục đích, sở thích, thời gian, xếp lớp
-import { ArrowLeft, ArrowRight, Bot, Compass, SkipForward, Sparkles } from 'lucide-react'
+// Thiết lập hồ sơ học (OnboardingPage của desktop), 6 bước (PLAN UX 4.4): Chào mừng → Tên và trình độ → Mục tiêu →
+// Sở thích → Lịch học → Bài xếp lớp. Thông tin AI ở Cài đặt, không còn là một bước. Xong thì vào bài xếp lớp hoặc
+// thẳng bài học đầu tiên (kế hoạch 12 tuần soạn nền), không dừng ở trang kế hoạch.
+import { ArrowLeft, ArrowRight, Compass, SkipForward, Sparkles } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Cefr } from '@shared/content'
 import type { LearningStyle, SelfLevel } from '@shared/types'
 import { SELF_LEVEL_TO_CEFR } from '@core/cefr'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, cx, Input } from '../../../components/ui'
+import { Button, cx, Input } from '../../../components/ui'
 import { profileOf, profileRow, type ProfilePatch } from '../../../lib/en-path/journey'
 import { skipPlacementRows } from '../../../lib/en-path/journeyCore'
+import { ensureRoadmapInBackground, firstLessonRoute } from '../../../lib/en-path/firstRun'
+import {
+  onboardingBlockReason,
+  onboardingCounter,
+  onboardingStepIndex,
+  ONBOARDING_STEPS,
+  type OnboardingStep,
+} from '@shared/onboarding'
 import { useApp } from '../../../store'
 import { ChoiceCard, StickyBar, THEMES } from './parts'
 import { scrollMainToTop } from '../../../lib/scroll'
 
-const STEPS = ['welcome', 'name', 'level', 'goals', 'interests', 'schedule', 'ai', 'placement'] as const
-type Step = (typeof STEPS)[number]
+const STEPS = ONBOARDING_STEPS
+type Step = OnboardingStep
 const STORAGE_KEY = 'lq.journey.onboarding'
 
 const LEVELS: { key: SelfLevel; cefr: Cefr; label: string; desc: string }[] = [
@@ -74,10 +84,13 @@ interface Draft {
   learningStyle: LearningStyle
 }
 
+// Bản nháp lưu tên bước (bản 8 bước cũ lưu số thứ tự: đổi sang bước mới tương ứng)
 function readSaved(): { step: number; draft: Draft } | null {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY)
-    return raw ? (JSON.parse(raw) as { step: number; draft: Draft }) : null
+    if (!raw) return null
+    const v = JSON.parse(raw) as { step?: unknown; draft?: Draft }
+    return v.draft ? { step: onboardingStepIndex(v.step), draft: v.draft } : null
   } catch {
     return null
   }
@@ -104,33 +117,30 @@ export default function Onboarding() {
     }
   })
   const current: Step = STEPS[step] ?? 'welcome'
+  const [finishing, setFinishing] = useState(false)
   usePageTitle(`Thiết lập · ${step + 1}/${STEPS.length}`, { focus: true, back: '/journey' })
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ step, draft }))
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ step: current, draft }))
     } catch {
       // bỏ qua: cửa sổ riêng tư
     }
-  }, [step, draft])
+  }, [current, draft])
 
   const patch = (p: Partial<Draft>) => setDraft((d) => ({ ...d, ...p }))
   const toggle = (key: 'purposes' | 'interests', value: string) =>
     setDraft((d) => ({ ...d, [key]: d[key].includes(value) ? d[key].filter((x) => x !== value) : [...d[key], value] }))
-  const canNext =
-    current === 'name'
-      ? draft.displayName.trim().length > 0
-      : current === 'goals'
-        ? draft.purposes.length > 0
-        : current === 'interests'
-          ? draft.interests.length > 0
-          : true
+  const blocked = onboardingBlockReason(current, draft)
+  const canNext = blocked === null
   const go = (delta: number) => {
     setStep((s) => Math.max(0, Math.min(STEPS.length - 1, s + delta)))
     scrollMainToTop()
   }
 
-  const finish = (takeTest: boolean) => {
+  const finish = async (takeTest: boolean) => {
+    if (finishing) return
+    setFinishing(true)
     const p: ProfilePatch = {
       displayName: draft.displayName.trim().slice(0, 60),
       selfReportedLevel: draft.selfReportedLevel,
@@ -150,17 +160,28 @@ export default function Onboarding() {
     } catch {
       // bỏ qua
     }
-    navigate(takeTest ? '/journey/assessment' : '/journey/roadmap?generate=1', { replace: true })
+    if (takeTest) {
+      navigate('/journey/assessment', { replace: true })
+      return
+    }
+    // Để sau: kế hoạch 12 tuần soạn nền, người học vào thẳng bài học đầu tiên ở trình độ tự khai
+    ensureRoadmapInBackground()
+    navigate(await firstLessonRoute(), { replace: true })
   }
 
   const selfCefr = SELF_LEVEL_TO_CEFR[draft.selfReportedLevel]
 
   return (
     <div>
-      <div className="mb-4 flex gap-1" aria-label={`Bước ${step + 1}/${STEPS.length}`}>
-        {STEPS.map((s, i) => (
-          <span key={s} className={cx('h-1.5 flex-1 rounded-full', i <= step ? 'bg-accent' : 'bg-surface-3')} />
-        ))}
+      <div className="mb-4 flex items-center gap-3">
+        <div className="flex flex-1 gap-1" aria-hidden>
+          {STEPS.map((s, i) => (
+            <span key={s} className={cx('h-1.5 flex-1 rounded-full', i <= step ? 'bg-accent' : 'bg-surface-3')} />
+          ))}
+        </div>
+        <span className="shrink-0 text-caption text-muted" data-testid="onboarding-counter">
+          {onboardingCounter(step)}
+        </span>
       </div>
 
       {current === 'welcome' && (
@@ -172,28 +193,26 @@ export default function Onboarding() {
             Hành trình tiếng Anh <span className="text-accent">bắt đầu từ đây</span>
           </h1>
           <p className="mx-auto mt-3 max-w-sm text-body text-muted">
-            Trả lời vài câu hỏi ngắn (khoảng 2 phút). Ứng dụng sẽ dựng kế hoạch hằng ngày và kế hoạch 12 tuần hợp với
-            bạn. Hồ sơ được đồng bộ với máy tính.
+            Sáu bước ngắn, khoảng 2 phút. Ứng dụng dựng kế hoạch hằng ngày và kế hoạch 12 tuần hợp với bạn, rồi đưa bạn
+            vào bài học đầu tiên. Hồ sơ được đồng bộ với máy tính.
           </p>
         </div>
       )}
 
-      {current === 'name' && (
-        <Frame title="Chúng mình nên gọi bạn là gì?" subtitle="Chỉ hiển thị trong ứng dụng.">
+      {current === 'profile' && (
+        <Frame title="Chúng mình nên gọi bạn là gì?" subtitle="Tên chỉ hiển thị trong ứng dụng.">
           <Input
-            autoFocus
+            autoFocus={!draft.displayName}
             value={draft.displayName}
             maxLength={60}
             placeholder="Tên hoặc biệt danh của bạn"
+            aria-label="Tên hoặc biệt danh"
             onChange={(e) => patch({ displayName: e.target.value })}
-            onKeyDown={(e) => e.key === 'Enter' && canNext && go(1)}
+            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
           />
-        </Frame>
-      )}
-
-      {current === 'level' && (
-        <Frame title="Tiếng Anh của bạn hiện tại thế nào?" subtitle="Bài xếp lớp sau đó sẽ đo chính xác hơn.">
-          <div className="space-y-2">
+          <h2 className="mt-6 text-body font-semibold">Tiếng Anh của bạn hiện tại thế nào?</h2>
+          <p className="mt-0.5 text-sm text-muted">Bài xếp lớp ở bước cuối sẽ đo chính xác hơn.</p>
+          <div className="mt-3 space-y-2">
             {LEVELS.map((l) => (
               <ChoiceCard
                 key={l.key}
@@ -212,7 +231,7 @@ export default function Onboarding() {
       )}
 
       {current === 'goals' && (
-        <Frame title="Bạn học tiếng Anh để làm gì?" subtitle="Chọn tất cả lựa chọn phù hợp.">
+        <Frame title="Bạn học tiếng Anh để làm gì?" subtitle="Chọn ít nhất một mục đích, chọn bao nhiêu cũng được.">
           <div className="grid grid-cols-2 gap-2">
             {PURPOSES.map((p) => (
               <ChoiceCard
@@ -259,7 +278,10 @@ export default function Onboarding() {
       )}
 
       {current === 'interests' && (
-        <Frame title="Bạn thích chủ đề nào?" subtitle="Bài đọc, câu chuyện và ví dụ sẽ xoay quanh các chủ đề này.">
+        <Frame
+          title="Bạn thích chủ đề nào?"
+          subtitle="Chọn ít nhất một chủ đề. Bài đọc, câu chuyện và ví dụ sẽ xoay quanh các chủ đề này."
+        >
           <div className="grid grid-cols-2 gap-2">
             {THEMES.map((t) => (
               <ChoiceCard
@@ -313,37 +335,21 @@ export default function Onboarding() {
         </Frame>
       )}
 
-      {current === 'ai' && (
-        <Frame title="AI trên điện thoại" subtitle="Không cần tự nhập khóa: máy chủ của bạn đã có sẵn AI.">
-          <Card>
-            <div className="flex items-center gap-2 font-semibold">
-              <Bot className="size-5 text-accent" /> Khi có mạng
-            </div>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
-              <li>Chấm bài viết và bài nói khi xếp lớp</li>
-              <li>Kế hoạch 12 tuần do AI cá nhân hóa</li>
-              <li>Gia sư AI trò chuyện cùng bạn</li>
-            </ul>
-            <p className="mt-3 text-caption text-faint">
-              Mỗi tài khoản có 100 lượt AI mỗi ngày. Mất mạng hoặc hết lượt thì ứng dụng dùng bản không cần mạng (ước
-              lượng thô, kế hoạch theo quy tắc).
-            </p>
-          </Card>
-        </Frame>
-      )}
-
       {current === 'placement' && (
         <Frame title="Bước cuối: xác định trình độ" subtitle="Bài xếp lớp thích ứng giúp kế hoạch chính xác hơn nhiều.">
           <div className="space-y-3">
             <button
               type="button"
-              onClick={() => finish(true)}
+              disabled={finishing}
+              data-testid="onboarding-take-test"
+              onClick={() => void finish(true)}
               className="w-full rounded-card border border-accent/40 bg-accent/10 p-4 text-left active:bg-accent/15"
             >
               <Compass className="mb-2 size-7 text-accent" />
               <div className="font-display text-lg font-semibold">Làm bài kiểm tra xếp lớp</div>
               <p className="mt-1 text-sm text-muted">
-                Khoảng 15 phút: từ vựng, ngữ pháp, đọc, nghe, cùng phần viết và nói (tùy chọn).
+                Khoảng 15 phút: từ vựng, ngữ pháp, đọc, nghe, cùng phần viết và nói (tùy chọn). Làm xong là vào bài học
+                đầu tiên.
               </p>
               <div className="mt-3 flex items-center gap-1 text-sm font-semibold text-accent">
                 Làm ngay <ArrowRight className="size-4" />
@@ -351,23 +357,35 @@ export default function Onboarding() {
             </button>
             <button
               type="button"
-              onClick={() => finish(false)}
+              disabled={finishing}
+              data-testid="onboarding-later"
+              onClick={() => void finish(false)}
               className="w-full rounded-card border border-line bg-surface p-4 text-left active:bg-surface-2"
             >
               <SkipForward className="mb-2 size-7 text-muted" />
               <div className="font-display text-lg font-semibold">Để sau</div>
               <p className="mt-1 text-sm text-muted">
-                Mọi kỹ năng sẽ bắt đầu ở {selfCefr} (theo bạn tự đánh giá). Bạn có thể làm bài kiểm tra bất cứ lúc nào
-                trong mục Hành trình.
+                Mọi kỹ năng bắt đầu ở {selfCefr} (theo bạn tự đánh giá) và bạn vào thẳng bài học đầu tiên. Bài xếp lớp
+                làm lúc nào cũng được trong Hành trình.
               </p>
               <div className="mt-3 flex items-center gap-1 text-sm font-semibold text-muted">
-                Đến Hành trình <ArrowRight className="size-4" />
+                Học bài đầu tiên <ArrowRight className="size-4" />
               </div>
             </button>
           </div>
         </Frame>
       )}
 
+      {blocked && (
+        <p
+          className="mt-4 text-center text-footnote text-muted"
+          role="status"
+          id="onboarding-blocked"
+          data-testid="onboarding-blocked"
+        >
+          {blocked}
+        </p>
+      )}
       <StickyBar>
         {current !== 'welcome' && (
           <Button size="lg" variant="ghost" icon={<ArrowLeft className="size-4" />} onClick={() => go(-1)}>
@@ -375,7 +393,16 @@ export default function Onboarding() {
           </Button>
         )}
         {current !== 'placement' && (
-          <Button size="lg" variant="primary" className="flex-1" disabled={!canNext} onClick={() => go(1)}>
+          <Button
+            size="lg"
+            variant="primary"
+            className="flex-1"
+            disabled={!canNext}
+            title={blocked ?? undefined}
+            aria-describedby={blocked ? 'onboarding-blocked' : undefined}
+            data-testid="onboarding-next"
+            onClick={() => go(1)}
+          >
             {current === 'welcome' ? 'Bắt đầu' : 'Tiếp'} <ArrowRight className="size-4" />
           </Button>
         )}

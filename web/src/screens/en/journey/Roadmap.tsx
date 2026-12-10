@@ -36,7 +36,7 @@ import {
   cx,
 } from '../../../components/ui'
 import { aiErrorText } from '../../../lib/ai'
-import { aiRoadmap } from '../../../lib/en-path/journeyAi'
+import { generateRoadmap, useRoadmapPending } from '../../../lib/en-path/firstRun'
 import {
   goalDeleteRow,
   goalRow,
@@ -47,17 +47,8 @@ import {
   type GoalView,
 } from '../../../lib/en-path/journey'
 import { loadLibrary } from '../../../lib/en-path/journeyContent'
-import {
-  buildRoadmap,
-  roadmapInput,
-  roadmapNotesRow,
-  roadmapRows,
-  roadmapView,
-  weekStatusRow,
-  type RoadmapAiOutput,
-  type RoadmapView,
-} from '../../../lib/en-path/journeyCore'
-import { client, useApp } from '../../../store'
+import { roadmapNotesRow, roadmapView, weekStatusRow, type RoadmapView } from '../../../lib/en-path/journeyCore'
+import { useApp } from '../../../store'
 import { HelpButton, shortDate, SkillGrid, themeLabel, useLoad } from './parts'
 import { NAMES } from '@shared/names'
 
@@ -68,7 +59,6 @@ export default function Roadmap() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const cache = useApp((s) => s.cache)
-  const commit = useApp((s) => s.commit)
   const library = useLoad(loadLibrary)
   const [generating, setGenerating] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
@@ -77,21 +67,18 @@ export default function Roadmap() {
   const data = useMemo(() => roadmapView(cache, today), [cache, today])
   const skills = useMemo(() => skillLevelsOf(cache), [cache])
 
+  const pending = useRoadmapPending()
   const generate = async (useAi: boolean) => {
     if (!library.data) return
     setGenerating(true)
     setNotice(null)
-    const input = roadmapInput(useApp.getState().cache, library.data.grammar)
-    let ai: RoadmapAiOutput | null = null
-    if (useAi)
-      try {
-        ai = await aiRoadmap(client, input)
-      } catch (e) {
-        setNotice(`Đã tạo kế hoạch không cần mạng. ${aiErrorText(e)}`)
-      }
-    const built = buildRoadmap(input, ai)
-    commit(roadmapRows(useApp.getState().cache, built, new Date()).rows)
-    setGenerating(false)
+    try {
+      setNotice(await generateRoadmap(useAi))
+    } catch (e) {
+      setNotice(aiErrorText(e))
+    } finally {
+      setGenerating(false)
+    }
   }
 
   // ?generate=1 (từ onboarding / bài xếp lớp): tự tạo bằng AI một lần
@@ -131,7 +118,7 @@ export default function Roadmap() {
       )}
 
       <div className="mt-3">
-        {generating || params.get('generate') === '1' ? (
+        {generating || pending || params.get('generate') === '1' ? (
           <Card padding="lg" className="flex flex-col items-center gap-3 text-center">
             <Compass className="size-10 animate-spin text-accent [animation-duration:6s]" />
             <div className="font-display text-lg font-semibold">Đang soạn kế hoạch 12 tuần của bạn…</div>

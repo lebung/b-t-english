@@ -189,7 +189,12 @@ class PhoneShooter {
   }
 
   skip(screen, reason) {
-    this.skipped.push({ screen, reason: String(reason).replace(/\[\d+m/g, '').slice(0, 1000) })
+    this.skipped.push({
+      screen,
+      reason: String(reason)
+        .replace(/\[\d+m/g, '')
+        .slice(0, 1000),
+    })
   }
 
   // Các lượt (giao diện, ngôn ngữ, cỡ chữ); mỗi lượt một context cho từng bộ dữ liệu
@@ -325,9 +330,7 @@ class PhoneShooter {
   }
 
   async probe() {
-    return this.page
-      .evaluate(`(${probeLib.PROBE_SOURCE})()`)
-      .catch((e) => ({ error: String(e).slice(0, 200) }))
+    return this.page.evaluate(`(${probeLib.PROBE_SOURCE})()`).catch((e) => ({ error: String(e).slice(0, 200) }))
   }
 
   async maskRects() {
@@ -441,7 +444,8 @@ class PhoneShooter {
       browser: this.browserInfo,
       deviceScaleFactor: DSF,
       viewportSet: this.variants.map(
-        (v) => `${v.theme}-${v.lang}-${v.w}x${v.h}${v.tall ? '-tall' : ''}${v.fontScale !== 1 ? `-fs${v.fontScale}` : ''}`,
+        (v) =>
+          `${v.theme}-${v.lang}-${v.w}x${v.h}${v.tall ? '-tall' : ''}${v.fontScale !== 1 ? `-fs${v.fontScale}` : ''}`,
       ),
       env: {
         UI_SHOTS_ONLY: env.UI_SHOTS_ONLY ?? null,
@@ -469,7 +473,10 @@ function appInfo() {
   let sha = 'unknown'
   try {
     sha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim()
-    const dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { cwd: ROOT, encoding: 'utf8' })
+    const dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    })
     if (dirty.trim()) sha += '-dirty'
   } catch {
     // không có git
@@ -491,14 +498,15 @@ async function run(sh) {
   const running = fx.running ? { [runKey]: JSON.stringify(fx.running) } : {}
   const firstWord = fx.datasets.main.find((r) => r.tbl === 'vocabulary')?.row_key
   const enc = encodeURIComponent
-  const steps = ['welcome', 'name', 'level', 'goals', 'interests', 'schedule', 'ai', 'placement']
+  // 6 bước (PLAN UX 4.4): tên và trình độ cùng một bước, không còn bước AI
+  const steps = ['welcome', 'profile', 'goals', 'interests', 'schedule', 'placement']
   const draft = (i) => ({
     displayName: i >= 1 ? 'Minh' : '',
-    selfReportedLevel: i >= 2 ? 'elementary' : 'beginner',
-    purposes: i >= 3 ? ['ielts', 'work'] : ['ielts'],
+    selfReportedLevel: i >= 1 ? 'elementary' : 'beginner',
+    purposes: i >= 2 ? ['ielts', 'work'] : ['ielts'],
     targetCefr: 'B2',
     targetIelts: 6.5,
-    interests: i >= 4 ? ['travel', 'technology'] : [],
+    interests: i >= 3 ? ['travel', 'technology'] : [],
     dailyMinutes: 20,
     learningStyle: 'mixed',
   })
@@ -507,7 +515,7 @@ async function run(sh) {
 
   for (const pass of sh.passes()) {
     const t = Date.now()
-    // 1) Tài khoản mới: 8 bước onboarding (điền sẵn tên, trình độ, mục đích, sở thích qua bản nháp của app)
+    // 1) Tài khoản mới: 6 bước onboarding (điền sẵn tên, trình độ, mục đích, sở thích qua bản nháp của app)
     await sh.group(
       pass,
       { dataset: 'fresh', route: '/learn' },
@@ -517,7 +525,7 @@ async function run(sh) {
         act: async (page, s) => {
           await page.evaluate(
             ([k, v]) => sessionStorage.setItem(k, v),
-            ['lq.journey.onboarding', JSON.stringify({ step: i, draft: draft(i) })],
+            ['lq.journey.onboarding', JSON.stringify({ step: steps[i], draft: draft(i) })],
           )
           await s.go('/learn')
           await s.go('/journey/onboarding')
@@ -553,7 +561,9 @@ async function run(sh) {
         },
       },
     ])
-    await sh.group(pass, { dataset: 'fresh', signedIn: false, configured: false }, [{ mode: 'shared', screen: 'setup' }])
+    await sh.group(pass, { dataset: 'fresh', signedIn: false, configured: false }, [
+      { mode: 'shared', screen: 'setup' },
+    ])
 
     // 4) Bộ "đang ôn", chưa có bài dở: các trạng thái ISTQB có dữ liệu, báo cáo, rồi luyện thích ứng câu 1
     const exams = fx.meta.istqb.exams
@@ -726,7 +736,15 @@ async function run(sh) {
       },
     ]
     const englishExtra = [
-      { mode: 'english', screen: 'today', state: 'focus', route: '/', keepFocus: true, noTall: true, act: press(['Tab', 'Tab', 'Tab', 'Tab']) },
+      {
+        mode: 'english',
+        screen: 'today',
+        state: 'focus',
+        route: '/',
+        keepFocus: true,
+        noTall: true,
+        act: press(['Tab', 'Tab', 'Tab', 'Tab']),
+      },
       { mode: 'english', screen: 'journey-lesson', state: 'notfound', route: '/journey/course/khong-co' },
       // Đăng xuất có hộp xác nhận (PLAN UX 3.8): nói việc chưa gửi, bài thi dở, cần mạng để đăng nhập lại
       {
@@ -779,7 +797,9 @@ async function run(sh) {
             .catch(() => undefined)
         },
       },
-      ...(fx.meta.ielts ? [{ mode: 'english', screen: 'ielts-result', route: `/ielts/result/${enc(fx.meta.ielts)}` }] : []),
+      ...(fx.meta.ielts
+        ? [{ mode: 'english', screen: 'ielts-result', route: `/ielts/result/${enc(fx.meta.ielts)}` }]
+        : []),
       ...(fx.meta.writing
         ? [{ mode: 'english', screen: 'writing-result', route: `/writing/result/${enc(fx.meta.writing)}` }]
         : []),
@@ -829,7 +849,10 @@ async function run(sh) {
         act: async (page) => {
           await page.getByRole('button', { name: 'Danh sách câu' }).click({ timeout: 5000 })
           await sleep(250)
-          await page.getByRole('dialog').getByRole('button', { name: /Nộp bài/ }).click({ timeout: 5000 })
+          await page
+            .getByRole('dialog')
+            .getByRole('button', { name: /Nộp bài/ })
+            .click({ timeout: 5000 })
           await sleep(300)
         },
         after: backdrop,
@@ -958,10 +981,19 @@ async function run(sh) {
 
   // Màn không dựng được trên điện thoại
   const noRoute = [
-    ['shared__startup-error', 'bản điện thoại không có màn lỗi khởi động riêng (lỗi đồng bộ hiện ở dải cảnh báo, đã chụp __sync-error)'],
-    ['shared__error-boundary', 'chưa có route chỉ-cho-test làm trang ném lỗi khi render; không thêm route vào web/ ở GĐ0'],
+    [
+      'shared__startup-error',
+      'bản điện thoại không có màn lỗi khởi động riêng (lỗi đồng bộ hiện ở dải cảnh báo, đã chụp __sync-error)',
+    ],
+    [
+      'shared__error-boundary',
+      'chưa có route chỉ-cho-test làm trang ném lỗi khi render; không thêm route vào web/ ở GĐ0',
+    ],
     ['shared__data-recovery', 'DataRecoveryNotice chỉ có ở bản máy tính (SQLite); điện thoại không có'],
-    ['shared__update-banner', 'banner bản mới chỉ hiện trong app iOS (isNativeApp) sau khi hỏi máy chủ phát hành; trình duyệt không dựng được'],
+    [
+      'shared__update-banner',
+      'banner bản mới chỉ hiện trong app iOS (isNativeApp) sau khi hỏi máy chủ phát hành; trình duyệt không dựng được',
+    ],
     ['english__tutor-chat', 'gia sư trên điện thoại cần AI máy chủ; máy chủ giả không gọi AI'],
   ]
   for (const [s, why] of noRoute) if (!ONLY || ONLY.test(s)) sh.skip(s, why)
@@ -1016,7 +1048,9 @@ async function main() {
     sh.browserInfo = { name: 'msedge', version: browser.version() }
     const t = Date.now()
     await run(sh)
-    console.warn(`[ui:shots:phone] chụp: ${secs(Date.now() - t)}, ${sh.shots.length} ảnh, ${sh.skipped.length} bỏ qua → ${OUT}`)
+    console.warn(
+      `[ui:shots:phone] chụp: ${secs(Date.now() - t)}, ${sh.shots.length} ảnh, ${sh.skipped.length} bỏ qua → ${OUT}`,
+    )
   } catch (e) {
     console.error(e)
     code = 1

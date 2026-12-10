@@ -35,12 +35,15 @@ import {
 import { MicNotice } from '../../../components/Record'
 import { aiErrorText, transcribe } from '../../../lib/ai'
 import { aiSpeakingPlacement, aiWritingPlacement, type LearnerBrief } from '../../../lib/en-path/journeyAi'
-import { assessmentHistory, overallCefrOf, profileOf, SKILL_VI } from '../../../lib/en-path/journey'
+import { assessmentHistory, overallCefrOf, profileOf, roadmapBrief, SKILL_VI } from '../../../lib/en-path/journey'
+import { ensureRoadmapInBackground, firstLessonRoute } from '../../../lib/en-path/firstRun'
+import { localDateKey } from '@core/dates'
 import { loadAssessmentBank } from '../../../lib/en-path/journeyContent'
 import {
   answerRows,
   answersOf,
   assessmentRec,
+  completedMap,
   finishAssessmentRows,
   heuristicSpeaking,
   heuristicWriting,
@@ -192,8 +195,17 @@ export default function Assessment() {
       {phase === 'result' && result && (
         <ResultView
           result={result}
-          onRoadmap={() => navigate('/journey/roadmap?generate=1')}
-          onHome={() => navigate('/journey')}
+          firstLesson={completedMap(cache).size === 0}
+          hasRoadmap={!!roadmapBrief(cache, localDateKey())}
+          onLesson={() => {
+            // Xếp lớp xong thì học ngay (PLAN UX 4.4): kế hoạch 12 tuần soạn nền nếu chưa có
+            ensureRoadmapInBackground()
+            void firstLessonRoute().then((to) => navigate(to))
+          }}
+          onRoadmap={(regenerate) => {
+            if (!regenerate) ensureRoadmapInBackground()
+            navigate(regenerate ? '/journey/roadmap?generate=1' : '/journey/roadmap')
+          }}
           onRetake={() => begin(false)}
         />
       )}
@@ -677,13 +689,19 @@ function MethodLabel({ s }: { s: SkillResult }) {
 
 function ResultView({
   result,
+  firstLesson,
+  hasRoadmap,
+  onLesson,
   onRoadmap,
-  onHome,
   onRetake,
 }: {
   result: AssessmentResultView
-  onRoadmap: () => void
-  onHome: () => void
+  /** Chưa học bài giáo trình nào: nút chính là "Học bài đầu tiên". */
+  firstLesson: boolean
+  /** Đã có kế hoạch 12 tuần: nút phụ soạn lại theo kết quả mới. */
+  hasRoadmap: boolean
+  onLesson: () => void
+  onRoadmap: (regenerate: boolean) => void
   onRetake: () => void
 }) {
   const info = CEFR_INFO[result.overall]
@@ -721,11 +739,11 @@ function ResultView({
         luyện tập.
       </p>
       <div className="mt-4 grid gap-2">
-        <Button size="lg" variant="primary" onClick={onRoadmap}>
-          Tạo kế hoạch 12 tuần
+        <Button size="lg" variant="primary" onClick={onLesson} data-testid="assessment-lesson">
+          {firstLesson ? 'Học bài đầu tiên' : 'Học bài tiếp theo'}
         </Button>
-        <Button size="lg" onClick={onHome}>
-          Về Hành trình
+        <Button size="lg" onClick={() => onRoadmap(hasRoadmap)} data-testid="assessment-roadmap">
+          {hasRoadmap ? 'Soạn lại kế hoạch 12 tuần' : 'Xem kế hoạch 12 tuần'}
         </Button>
         <Button size="lg" variant="ghost" onClick={onRetake}>
           Làm lại

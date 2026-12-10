@@ -1,4 +1,4 @@
-import { Bell, LogOut } from 'lucide-react'
+import { Bell, Bot, LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { NAMES } from '@shared/names'
 import { useOnline } from '@shared/useOnline'
@@ -114,6 +114,13 @@ export function Settings() {
           ]}
         />
         <p className="mt-2 text-caption text-faint">{t('settings.modeHint')}</p>
+      </Card>
+      {/* Thông tin AI (trước là một bước của onboarding, PLAN UX 4.4) */}
+      <Card className="mt-2" data-testid="settings-ai">
+        <div className="flex items-center gap-2 text-sm font-semibold">
+          <Bot className="size-4 text-accent" /> {t('settings.ai.title')}
+        </div>
+        <p className="mt-1 text-caption text-muted">{t('settings.ai.body')}</p>
       </Card>
 
       <SectionTitle>{t('settings.group.display')}</SectionTitle>

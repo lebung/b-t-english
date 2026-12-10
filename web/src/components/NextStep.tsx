@@ -16,6 +16,8 @@ export function NextStepCard<K extends string>({
   onAction,
   icon,
   note,
+  heading,
+  children,
   testId = 'next-step',
 }: {
   plan: NextStepPlan<K>
@@ -25,19 +27,24 @@ export function NextStepCard<K extends string>({
   icon?: ReactNode
   /** Dòng phụ dưới nút, ví dụ "Còn 30 ngày · …". */
   note?: ReactNode
+  /** Tiêu đề khối thay cho "Việc tiếp theo" (ví dụ "Bắt đầu" của người mới). */
+  heading?: string
+  /** Khối phụ giữa câu mô tả và nút chính (ví dụ danh sách bước có dấu tích). */
+  children?: ReactNode
   testId?: string
 }) {
   const lang = useApp((s) => s.lang)
   const links = plan.links.slice(0, NEXT_STEP_MAX_LINKS)
   return (
     <Card tone="accent" data-testid={testId} data-next={plan.kind}>
-      <div className="text-footnote font-semibold text-accent">{nextStepTitle(lang)}</div>
+      <div className="text-footnote font-semibold text-accent">{heading ?? nextStepTitle(lang)}</div>
       <h2 className="mt-1 text-body font-semibold [overflow-wrap:anywhere]" data-testid={`${testId}-title`}>
         {plan.title}
       </h2>
       <p className="mt-0.5 text-body text-muted" data-testid={`${testId}-detail`}>
         {plan.detail}
       </p>
+      {children}
       <Button
         variant="primary"
         size="lg"

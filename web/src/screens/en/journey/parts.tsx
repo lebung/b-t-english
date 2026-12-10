@@ -178,13 +178,24 @@ export function HelpButton({ title, children }: { title: string; children: React
 }
 
 // Lưới trình độ 6 kỹ năng (SkillGrid của desktop)
-export function SkillGrid({ skills }: { skills: SkillLevel[] }) {
+// Trang của từng kỹ năng (lưới kỹ năng ở Hành trình bấm được, PLAN UX 4.4 / p-en-a-07)
+export const SKILL_ROUTE: Record<Skill, string> = {
+  vocabulary: '/vocab',
+  grammar: '/grammar',
+  reading: '/reading',
+  listening: '/listening',
+  writing: '/writing',
+  speaking: '/speaking',
+}
+
+export function SkillGrid({ skills, linked = false }: { skills: SkillLevel[]; linked?: boolean }) {
+  const navigate = useNavigate()
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="grid grid-cols-2 gap-2" data-testid="skill-grid">
       {skills.map((s) => {
         const Icon = SKILL_ICON[s.skill]
-        return (
-          <div key={s.skill} className="rounded-card border border-line bg-surface p-3">
+        const body = (
+          <>
             <div className="flex items-center gap-2">
               <Icon className="size-4 text-accent" />
               <span className="min-w-0 flex-1 truncate text-sm font-medium">{SKILL_VI[s.skill]}</span>
@@ -195,6 +206,21 @@ export function SkillGrid({ skills }: { skills: SkillLevel[] }) {
               {s.estimated ? 'ước lượng' : s.source === 'assessment' ? 'theo bài kiểm tra' : 'theo tiến độ'} ·{' '}
               {Math.round(s.score)}%
             </div>
+          </>
+        )
+        return linked ? (
+          <button
+            key={s.skill}
+            type="button"
+            onClick={() => navigate(SKILL_ROUTE[s.skill])}
+            aria-label={`${SKILL_VI[s.skill]} ${s.cefr}, mở trang ${SKILL_VI[s.skill]}`}
+            className="rounded-card border border-line bg-surface p-3 text-left active:bg-surface-2"
+          >
+            {body}
+          </button>
+        ) : (
+          <div key={s.skill} className="rounded-card border border-line bg-surface p-3">
+            {body}
           </div>
         )
       })}
