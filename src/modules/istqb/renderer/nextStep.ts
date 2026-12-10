@@ -121,8 +121,9 @@ export function istqbNextStep(i: IstqbNextInput): IstqbNextStep {
       : weak
         ? {
             kind: 'plan',
-            title: `Luyện LO yếu nhất: ${weak.lo} · đang đúng ${weak.correct}/${weak.answered}`,
-            why: i.loTitle?.(weak.lo) ?? 'Mục tiêu học có tỉ lệ đúng thấp nhất',
+            // Tên tiếng Việt trước, mã LO là phụ (PLAN 2.8) – cùng cách viết với bản điện thoại (src/shared/nextStep.ts)
+            title: `Luyện LO yếu nhất: ${i.loTitle?.(weak.lo) ?? weak.lo}`,
+            why: `${weak.lo} · đang đúng ${weak.correct}/${weak.answered}`,
             duration: `${WEAK_LO_SIZE} câu · khoảng ${practiceMinutes(WEAK_LO_SIZE)} phút`,
             actionLabel: `Luyện ${WEAK_LO_SIZE} câu`,
             action: { type: 'adaptive', size: WEAK_LO_SIZE, lo: weak.lo },

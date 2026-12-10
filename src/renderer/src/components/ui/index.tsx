@@ -203,9 +203,10 @@ export function PageHeader({
   return (
     <header className={cm('@container mb-6', className)}>
       {back && <BackLink to={back.to} label={back.label} onClick={back.onClick} className="mb-2" />}
-      {/* Tiêu đề giữ ít nhất 20rem: khối nút dài hơn chỗ còn lại thì xuống hàng dưới tiêu đề, không bóp tiêu đề */}
+      {/* Tiêu đề giữ ít nhất 23rem (đủ "Chứng chỉ Java (OCP)" kèm biểu tượng một dòng): khối nút vừa chỗ còn lại thì nằm
+          cùng hàng bên phải (Từ vựng 1024), dài hơn thì xuống hàng dưới tiêu đề, không bóp tiêu đề */}
       <div className="flex flex-col gap-3 @min-[720px]:flex-row @min-[720px]:flex-wrap @min-[720px]:items-start @min-[720px]:justify-between @min-[720px]:gap-4">
-        <div className="flex min-w-0 flex-1 items-start gap-4 @min-[720px]:basis-[28rem]">
+        <div className="flex min-w-0 flex-1 items-start gap-4 @min-[720px]:basis-[23rem]">
           {icon && (
             <div className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent/15 text-accent [&>svg]:size-6">
               {icon}
@@ -214,7 +215,7 @@ export function PageHeader({
           <div className="min-w-0 flex-1">
             {meta && <div className="mb-1 flex flex-wrap items-center gap-2 text-caption text-muted">{meta}</div>}
             <h1
-              className={cx('font-display', size === 'page' ? 'text-title' : 'text-subtitle')}
+              className={cx('font-display text-balance', size === 'page' ? 'text-title' : 'text-subtitle')}
               data-testid={titleTestId}
               title={titleAttr}
             >
@@ -921,7 +922,8 @@ export function Modal({
                 <X className="size-5" />
               </IconButton>
             </div>
-            <div className={'min-h-0 flex-1 overflow-y-auto px-6 pb-6'} data-modal-body="">
+            {/* Có chân hộp thoại thì đệm đáy nhỏ hơn: chân đã có viền và đệm riêng, thân đỡ phải cuộn */}
+            <div className={cx('min-h-0 flex-1 overflow-y-auto px-6', footer ? 'pb-4' : 'pb-6')} data-modal-body="">
               {children}
             </div>
             {footer && (

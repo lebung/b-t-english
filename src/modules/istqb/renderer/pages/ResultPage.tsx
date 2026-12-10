@@ -285,7 +285,7 @@ function ItemCard({
               icon={<GraduationCap className="size-4" />}
               onClick={() => navigate(`/istqb/learn/${it.lo}`)}
             >
-              Bài học {it.lo}
+              Học lại {it.lo}
             </Button>
           </footer>
           {err && <p className="text-body text-danger">{err}</p>}
@@ -799,7 +799,7 @@ export default function IstqbResultPage() {
                     icon={<GraduationCap className="size-4" />}
                     onClick={() => navigate(`/istqb/learn/${weakest.lo}`)}
                   >
-                    Bài học {weakest.lo}
+                    Học lại {weakest.lo}
                   </Button>
                 )}
                 <Button variant="ghost" icon={<House className="size-4" />} onClick={() => navigate('/istqb')}>

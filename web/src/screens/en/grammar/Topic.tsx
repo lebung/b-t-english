@@ -190,7 +190,7 @@ export default function GrammarTopic() {
       </p>
       <BottomBar>
         {/* Hai nút luôn một hàng, nút chính bên phải. Khung hẹp hơn 22rem (320, hoặc cỡ chữ lớn) thì
-            "6 câu AI" chỉ còn biểu tượng (nhãn vẫn đọc được bằng trình đọc màn hình) */}
+            "6 câu AI" rút thành "AI" (title không hiện trên màn cảm ứng; trình đọc màn hình vẫn đọc nhãn đủ) */}
         <div className="@container w-full">
           <div className="flex gap-2">
             <Button
@@ -202,6 +202,9 @@ export default function GrammarTopic() {
               onClick={() => void generate()}
             >
               <span className="@max-[22rem]:sr-only">6 câu AI</span>
+              <span aria-hidden className="hidden @max-[22rem]:inline">
+                AI
+              </span>
             </Button>
             <Button
               variant="primary"

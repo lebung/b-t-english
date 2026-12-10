@@ -52,6 +52,7 @@ import { Meter, Panel, PASS_PCT, Swatch, TrendChart } from '../components/kit'
 import { ReadinessCard } from '../components/ReadinessCard'
 import { nonNativePref, startDiagnostic } from '../diagnostic'
 import { useExamStart } from '../startGuard'
+import { sectionLabel } from '@shared/istqbLabels'
 import { chapterLabel, kLabel, recentStandardRange } from '../labels'
 import { useLoTitles } from '../loTitles'
 
@@ -446,9 +447,11 @@ function LoTab({ data, busy, diagnose }: { data: DashboardView; busy: Busy; diag
         <Panel title="Theo chương và cấp K" icon={Layers}>
           <div className="space-y-0.5">
             {data.chapters.map((c) => (
+              // Tên chương tiếng Việt ở dòng dưới (PLAN 2.8): cột nhãn hẹp ở 1024 không cắt tên thành "Chương 2 Kiểm thử tr…"
               <Meter
                 key={c.key}
                 label={chapterLabel(c.key, 'short')}
+                hint={chapterLabel(c.key, 'name')}
                 title={chapterLabel(c.key)}
                 value={c.answered ? c.pct : null}
                 detail={c.answered ? `${c.correct}/${c.answered}` : undefined}
@@ -747,8 +750,9 @@ function LoTab({ data, busy, diagnose }: { data: DashboardView; busy: Busy; diag
                 .map((t) => (
                   <tr key={t.key} className="border-t border-line">
                     <td className="px-1 py-1.5 font-mono text-caption">{t.key}</td>
-                    <td className="px-1" lang="en">
-                      {t.title} <span className="text-caption text-muted">· {t.los.length} LO</span>
+                    <td className="px-1" title={t.title} lang={sectionLabel(t.key) === t.key ? 'en' : undefined}>
+                      {sectionLabel(t.key) === t.key ? t.title : sectionLabel(t.key, 'name')}{' '}
+                      <span className="text-caption text-muted">· {t.los.length} LO</span>
                     </td>
                     <td className="px-1 whitespace-nowrap tabular-nums">
                       {t.answered ? (

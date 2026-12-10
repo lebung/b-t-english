@@ -20,7 +20,7 @@ import {
 import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { DIFFICULTY_VI, QUALITY_STAGE_VI, type QuestionStatus } from '@modules/istqb/shared/types'
-import { ISTQB_TERMS } from '@shared/istqbLabels'
+import { ISTQB_TERMS, kLabel } from '@shared/istqbLabels'
 import { Markdown } from '../../components/Markdown'
 import { usePageTitle } from '../../components/Page'
 import { Button, Card, Chip, Empty, Input, Notice, Segmented, Sheet, SubTabs, cx } from '../../components/ui'
@@ -320,7 +320,7 @@ function QuestionCard({ q, hidden, onTouched }: { q: Versioned; hidden: boolean;
             <Chip tone={STATUS_TONE[q.status]}>{STATUS_VI[q.status]}</Chip>
             {aiOnly && !hidden && <Chip tone="warning">AI duyệt – chưa có người kiểm</Chip>}
             <Chip tone="accent">
-              {q.lo} · K{q.k}
+              {q.lo} · {kLabel(q.k)}
             </Chip>
             {priv && (
               <Chip>

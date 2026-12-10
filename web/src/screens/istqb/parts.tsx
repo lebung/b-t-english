@@ -18,7 +18,7 @@ import { localize, sourceHash } from '@modules/istqb/shared/lang'
 import type { ExamLang } from '@shared/istqbExamLang'
 import { plainText } from '@shared/istqbResult'
 import { selectInstruction } from '@modules/istqb/shared/style'
-import { loLabel, type LoLabel } from '@shared/istqbLabels'
+import { chapterLabel, kLabel, loLabel, type LoLabel } from '@shared/istqbLabels'
 import type { AttemptItem, QuestionOption } from '@modules/istqb/shared/types'
 import { OptionButton, optionState } from '../../components/ExamKit'
 import { Markdown } from '../../components/Markdown'
@@ -285,13 +285,13 @@ export function Explanation({ it }: { it: AttemptItem }) {
   )
 }
 
-// Dòng thông tin câu: LO, cấp K, chương
+// Dòng thông tin câu: LO, cấp K kèm nghĩa, chương kèm tên (cùng cách viết với Bài học và Phân tích, PLAN 2.8)
 export function ItemMeta({ it, extra }: { it: Pick<AttemptItem, 'lo' | 'k' | 'chapter'>; extra?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <Chip tone="accent">{it.lo}</Chip>
-      <Chip>K{it.k}</Chip>
-      <Chip>Chương {it.chapter}</Chip>
+      <Chip>{kLabel(it.k)}</Chip>
+      <Chip className="min-w-0 shrink">{chapterLabel(it.chapter)}</Chip>
       {extra}
     </div>
   )
@@ -459,7 +459,7 @@ export function ReviewCard({
           <div className="mb-1 flex flex-wrap items-center gap-1.5 text-caption text-muted">
             <span className="font-semibold text-text">Câu {index + 1}</span>
             <span>· {it.lo}</span>
-            <span>· K{it.k}</span>
+            <span>· {kLabel(it.k)}</span>
             {it.marked && <Flag className="size-3.5 text-warning" />}
             {badges}
           </div>

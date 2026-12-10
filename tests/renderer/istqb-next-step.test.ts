@@ -79,8 +79,8 @@ describe('istqbNextStep', () => {
       loTitle: (lo) => (lo === 'FL-3.1.1' ? 'Kiểm thử tĩnh' : undefined),
     })
     // Bằng tỉ lệ thì LO nhiều câu hơn đứng trước; LO chưa làm không tính
-    expect(s.title).toBe('Luyện LO yếu nhất: FL-3.1.1 · đang đúng 2/8')
-    expect(s.why).toBe('Kiểm thử tĩnh')
+    expect(s.title).toBe('Luyện LO yếu nhất: Kiểm thử tĩnh')
+    expect(s.why).toBe('FL-3.1.1 · đang đúng 2/8')
     expect(s.action).toEqual({ type: 'adaptive', size: 10, lo: 'FL-3.1.1' })
     expect(s.links.map((l) => l.action.type)).toEqual(['lesson', 'standard'])
   })

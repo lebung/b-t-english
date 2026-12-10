@@ -82,7 +82,7 @@ const CARD_PADDING = {
 const CARD_TONE = {
   accent: 'border-accent/40 bg-accent/5',
   // Chỉ viền nhấn, nền thường: thẻ nổi bật trong danh sách mà không giống thông báo
-  outline: 'border-accent/40',
+  outline: 'border-accent/70',
   success: 'border-success/40 bg-success/5',
   warning: 'border-warning/40 bg-warning/5',
   danger: 'border-danger/40 bg-danger/5',

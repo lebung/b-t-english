@@ -801,7 +801,7 @@ export default function IstqbBankPage() {
               <Select value={lo} onChange={(e) => setLo(e.target.value)}>
                 {LOS.map((l) => (
                   <option key={l.id} value={l.id}>
-                    {l.id} (K{l.k}) {l.text.slice(0, 70)}
+                    {l.id} · {kLabel(l.k)} · {l.text.slice(0, 70)}
                   </option>
                 ))}
               </Select>

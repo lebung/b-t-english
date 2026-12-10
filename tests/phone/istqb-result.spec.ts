@@ -50,6 +50,8 @@ test('kết quả đề chuẩn: nút chính mở câu sai đầu tiên, lưới
   const summaries = await page.locator('[data-testid^="istqb-review-"] summary p.line-clamp-2').allTextContents()
   expect(summaries.length).toBe(exam.items.length)
   for (const s of summaries) expect(s).not.toMatch(/\||---/)
+  // Cấp K kèm nghĩa như Bài học và Phân tích (PLAN 2.8): "K2 · Hiểu", không còn "K2" trơn
+  await expect(card.locator('summary')).toContainText(/K[1-3] · (Nhớ|Hiểu|Áp dụng)/)
   expect(phone.errors).toEqual([])
 })
 
