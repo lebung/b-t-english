@@ -1,57 +1,76 @@
-import {
-  ArrowRight,
-  CalendarRange,
-  CheckCircle2,
-  Circle,
-  Compass,
-  Flame,
-  Layers,
-  MinusCircle,
-  Trophy,
-} from 'lucide-react'
+// Trang Hôm nay của Tiếng Anh (PLAN UX 4.2). Màn đầu: Việc tiếp theo (một nút chính; có bài dở thì chính thẻ này
+// hiện "Làm tiếp") · Kế hoạch hôm nay ngay dưới (Đã xong x/y, thời lượng, nút bỏ qua; mỗi hàng bấm mở bài).
+// Bên dưới: dải số liệu một hàng (chuỗi ngày, phút, XP, cấp) và lối vào Kế hoạch 12 tuần.
+// Ôn thẻ chỉ nhắc một lần: là một hàng của kế hoạch, hoặc là việc chính, hoặc là liên kết phụ của thẻ.
+import { CalendarRange, ClipboardList, Compass, Layers, PlayCircle, Sparkles, Trophy } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { localDateKey } from '@core/dates'
 import { levelTitleBi } from '@core/game'
-import { displayPlanDescription, displayPlanTitle } from '@core/roadmap'
+import { displayPlanTitle } from '@core/roadmap'
+import { courseProgressKey, parseLessonProgress, resumeLesson } from '@shared/courseLesson'
+import { englishNextStep, type EnglishNextKind } from '@shared/englishNext'
 import { NAMES } from '@shared/names'
-import { Button, Card, cx, ListCard, LoadingState, ProgressBar, RowLink, SectionTitle, Spinner } from '../components/ui'
+import { NextStepCard, StatStrip } from '../components/NextStep'
+import { ListCard, LoadingState, ProgressBar, RowLink, SectionTitle, Spinner } from '../components/ui'
 import { useT } from '../i18n'
-import { autoCompleteRows, nextStep, roadmapBrief } from '../lib/en-path/journey'
+import {
+  assessmentHistory,
+  autoCompleteRows,
+  courseCompletedIds,
+  nextStep,
+  openAssessmentBrief,
+  phonePlanRoute,
+  planItems,
+  planStatusRows,
+  roadmapBrief,
+  summarizePlan,
+  type PlanStatus,
+} from '../lib/en-path/journey'
 import { buildDeck, countDue } from '../lib/review'
 import { overview } from '../lib/stats'
-import { useApp } from '../store'
+import { kv, useApp } from '../store'
+import { moduleLabelIn, PlanList } from './en/journey/parts'
 
-// Nhãn mảng của mục kế hoạch (bảng 4.7); mảng lạ giữ nguyên khóa
-const E = NAMES.english
-const MODULE_NAME: Record<string, { vi: string; en: string }> = {
-  vocabulary: E.vocabulary,
-  listening: E.listening,
-  speaking: E.speaking,
-  reading: E.reading,
-  writing: E.writing,
-  grammar: E.grammar,
-  cinema: { vi: 'Truyện', en: 'Stories' },
-  story: { vi: 'Truyện', en: 'Stories' },
-  tutor: E.tutor,
-  journey: E.course,
-  voa: { vi: 'VOA', en: 'VOA' },
+// Hàng ôn thẻ của kế hoạch (tiêu đề nguồn "Review N due words", xem autoCompleteRows)
+const isReviewRow = (l: { module: string; title: string }) => l.module === 'vocabulary' && /review/i.test(l.title)
+
+const NEXT_ICON: Record<EnglishNextKind, typeof Compass> = {
+  'resume-lesson': PlayCircle,
+  'resume-assessment': PlayCircle,
+  onboarding: Compass,
+  plan: PlayCircle,
+  review: Layers,
+  'plan-done': Sparkles,
+  assessment: ClipboardList,
+  'create-plan': CalendarRange,
 }
 
-// Màn hôm nay: chuỗi ngày, XP, thẻ đến hạn, bài học
 export function Today() {
   const t = useT()
   const navigate = useNavigate()
   const cache = useApp((s) => s.cache)
   const lang = useApp((s) => s.lang)
+  const userId = useApp((s) => s.userId)
   const syncing = useApp((s) => s.syncing)
   const commit = useApp((s) => s.commit)
   const data = useMemo(() => {
     if (!cache) return null
     const now = new Date()
+    const date = localDateKey(now)
     const due = countDue(buildDeck(cache, now), now)
-    return { ov: overview(cache, now), due, step: nextStep(cache, now), plan: roadmapBrief(cache, localDateKey(now)) }
-  }, [cache])
+    const completed = courseCompletedIds(cache)
+    return {
+      ov: overview(cache, now),
+      due,
+      step: nextStep(cache, now),
+      plan: summarizePlan(date, planItems(cache, date)),
+      roadmap: roadmapBrief(cache, date),
+      lesson: resumeLesson(parseLessonProgress(kv.get(courseProgressKey(userId))), (id) => completed.has(id), now),
+      assessment: openAssessmentBrief(cache),
+      placed: assessmentHistory(cache).length > 0,
+    }
+  }, [cache, userId])
 
   // Mục kế hoạch đã làm ở mảng khác hôm nay: tự đánh dấu xong (như desktop)
   useEffect(() => {
@@ -61,86 +80,60 @@ export function Today() {
   }, [data, commit])
 
   if (!data) return <LoadingState />
-  const { ov, due, step, plan } = data
-  const name = ov.profile?.display_name ? `, ${ov.profile.display_name}` : ''
+  const { ov, due, step, plan, roadmap, lesson, assessment, placed } = data
   const empty = !cache?.lastPullAt && syncing
+  const active = plan.lessons.filter((l) => l.status !== 'skipped')
+  const todo = plan.lessons.find((l) => l.status === 'todo') ?? null
+  const allDone = active.length > 0 && plan.doneCount === active.length
+
+  const next = englishNextStep(
+    {
+      lesson,
+      assessment,
+      needsSetup: step.kind === 'onboarding',
+      todo: todo
+        ? {
+            title: displayPlanTitle(todo.title, lang),
+            area: moduleLabelIn(todo.module, lang),
+            minutes: todo.estimatedMinutes,
+          }
+        : null,
+      plan: { total: active.length, done: plan.doneCount },
+      hasAssessment: placed,
+      due,
+      reviewInPlan: plan.lessons.some((l) => l.status === 'todo' && isReviewRow(l)),
+    },
+    lang,
+  )
+  // Ánh xạ việc sang đường dẫn ở tầng giao diện
+  const go = (kind: EnglishNextKind) => {
+    const route: Record<EnglishNextKind, string> = {
+      'resume-lesson': lesson ? phonePlanRoute('journey', lesson.id) : '/journey/course',
+      'resume-assessment': '/journey/assessment',
+      onboarding: '/journey/onboarding',
+      plan: todo?.route ?? '/journey',
+      review: '/review',
+      'plan-done': '/learn',
+      assessment: '/journey/assessment',
+      'create-plan': '/journey',
+    }
+    navigate(route[kind])
+  }
+  const setStatus = (key: string, status: PlanStatus) => {
+    const { rows } = planStatusRows(useApp.getState().cache, key, status, new Date())
+    if (rows.length) commit(rows)
+  }
+  const Icon = NEXT_ICON[next.kind]
 
   return (
     <div>
-      <p className="mb-3 px-1 text-body text-muted">{t('today.hello', { name })}</p>
       {empty && (
         <div className="mb-3 flex justify-center">
           <Spinner />
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        <Card>
-          <div className="flex items-center gap-2 text-footnote text-muted">
-            <Flame className={cx('size-4', ov.streak.activeToday ? 'text-warning' : 'text-faint')} />
-            {t('today.streak')}
-          </div>
-          <div className="mt-1 font-mono text-title font-semibold">{t('today.days', { n: ov.streak.current })}</div>
-          <div className="mt-1 text-caption text-faint">
-            {ov.streak.activeToday ? t('today.done') : t('today.pending')}
-          </div>
-        </Card>
-        <Card>
-          <div className="flex items-center gap-2 text-footnote text-muted">
-            <Trophy className="size-4 text-accent" />
-            {t('today.level', { n: ov.level })}
-          </div>
-          <div className="mt-1 truncate text-lg font-semibold">{levelTitleBi(ov.levelTitle)[lang]}</div>
-          <ProgressBar className="mt-2" value={ov.xpIntoLevel / ov.xpForNextLevel} />
-          <div className="mt-1 font-mono text-caption text-faint">
-            {t('today.xpToNext', { a: ov.xpIntoLevel, b: ov.xpForNextLevel })}
-          </div>
-        </Card>
-      </div>
-
-      <Card className="mt-3">
-        <div className="flex items-baseline justify-between">
-          <span className="text-footnote text-muted">{t('today.minutes')}</span>
-          <span className="text-caption text-faint">{t('today.goal', { n: ov.dailyGoal })}</span>
-        </div>
-        <div className="mt-1 flex items-baseline gap-2">
-          <span className="font-mono text-title font-semibold">{ov.todayMinutes}</span>
-          <span className="text-sm text-faint">/ {ov.dailyGoal}</span>
-          <span className="ml-auto font-mono text-sm text-accent">+{ov.todayXp} XP</span>
-        </div>
-        <ProgressBar className="mt-2" value={ov.todayMinutes / Math.max(1, ov.dailyGoal)} />
-      </Card>
-
-      <button
-        type="button"
-        onClick={() => navigate(step.route)}
-        className="mt-3 flex w-full items-center gap-3 rounded-card border border-accent/30 bg-accent/5 p-4 text-left shadow-card active:bg-accent/10"
-      >
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
-          {step.kind === 'done' ? <Trophy className="size-5" /> : <Compass className="size-5" />}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-footnote text-muted">{t('today.next')}</span>
-          <span className="block truncate font-semibold">
-            {step.kind === 'plan' ? displayPlanTitle(step.title, lang) : step.title}
-          </span>
-          <span className="block text-caption text-faint">{step.body}</span>
-        </span>
-        <ArrowRight className="size-5 shrink-0 text-accent" />
-      </button>
-
-      <Card className="mt-3 flex items-center gap-3">
-        <div className="flex size-11 items-center justify-center rounded-control bg-accent/15 text-accent">
-          <Layers className="size-5" />
-        </div>
-        <div className="flex-1">
-          <div className="text-footnote text-muted">{t('today.due')}</div>
-          <div className="font-mono text-title font-semibold">{due}</div>
-        </div>
-        <Button variant={due > 0 ? 'primary' : 'secondary'} onClick={() => navigate('/review')} disabled={due === 0}>
-          {t('today.reviewNow')}
-        </Button>
-      </Card>
+      <NextStepCard plan={next} onAction={go} icon={<Icon className="size-5" />} testId="today-next" />
 
       <SectionTitle
         action={
@@ -153,48 +146,56 @@ export function Today() {
           </button>
         }
       >
-        {t('today.lessons')}
+        {t('today.plan')}
       </SectionTitle>
-      {ov.lessons.length === 0 ? (
-        <Card className="flex flex-col items-start gap-3">
-          <p className="text-sm text-muted">
-            {t(step.kind === 'onboarding' ? 'today.noLessonsSetup' : 'today.noLessons')}
-          </p>
-          {step.kind === 'onboarding' ? (
-            <Button onClick={() => navigate('/journey/onboarding')}>{t('today.setupPlan')}</Button>
-          ) : (
-            <Button onClick={() => navigate('/journey')}>{t('today.openJourney')}</Button>
-          )}
-        </Card>
-      ) : (
-        <ListCard>
-          {ov.lessons.map((l) => (
-            <div key={`${l.id}-${l.position}-${l.title}`} className="flex items-start gap-3 px-4 py-3">
-              {l.status === 'done' ? (
-                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-label={t('lesson.done')} />
-              ) : l.status === 'skipped' ? (
-                <MinusCircle className="mt-0.5 size-5 shrink-0 text-faint" aria-label={t('lesson.skipped')} />
-              ) : (
-                <Circle className="mt-0.5 size-5 shrink-0 text-faint" aria-label={t('lesson.todo')} />
-              )}
-              <div className="min-w-0 flex-1">
-                <div className={cx('text-body', l.status !== 'todo' && 'text-muted line-through decoration-faint')}>
-                  {displayPlanTitle(l.title, lang)}
-                </div>
-                {l.description && (
-                  <div className="mt-0.5 line-clamp-2 text-caption text-faint">
-                    {displayPlanDescription(l.description, lang)}
-                  </div>
-                )}
-              </div>
-              <div className="shrink-0 text-right text-caption text-faint">
-                <div>{MODULE_NAME[l.module]?.[lang] ?? l.module}</div>
-                <div className="font-mono">{t('today.min', { n: l.estimated_minutes })}</div>
-              </div>
+      {plan.lessons.length ? (
+        <div data-testid="today-plan">
+          <div className="mb-2 px-1">
+            <div className="flex items-baseline justify-between text-caption text-muted">
+              <span data-testid="today-plan-count">{t('today.planDone', { a: plan.doneCount, b: active.length })}</span>
+              <span>{t('today.about', { n: plan.totalMinutes })}</span>
             </div>
-          ))}
-        </ListCard>
+            <ProgressBar
+              className="mt-1.5"
+              value={active.length ? plan.doneCount / active.length : 0}
+              tone={allDone ? 'success' : 'accent'}
+            />
+          </div>
+          <PlanList
+            lessons={plan.lessons}
+            pending={null}
+            onStatus={setStatus}
+            lang={lang}
+            current={next.kind === 'plan' ? todo?.key : null}
+            nextLabel={t('today.nextTag')}
+          />
+          {allDone && (
+            <p className="mt-2 flex items-center gap-2 px-1 text-body text-success">
+              <Trophy className="size-4 shrink-0" />
+              {t('today.allDone')}
+            </p>
+          )}
+        </div>
+      ) : (
+        <p className="px-1 text-body text-muted" data-testid="today-plan-empty">
+          {t('today.noPlan')}
+        </p>
       )}
+
+      <StatStrip
+        className="mt-6"
+        testId="today-stats"
+        items={[
+          {
+            label: t('today.streak'),
+            value: ov.streak.current,
+            tone: ov.streak.activeToday ? 'warning' : undefined,
+          },
+          { label: t('today.minutes'), value: `${ov.todayMinutes}/${ov.dailyGoal}` },
+          { label: t('today.xp'), value: `+${ov.todayXp}`, tone: 'accent' },
+          { label: levelTitleBi(ov.levelTitle)[lang], value: t('today.level', { n: ov.level }) },
+        ]}
+      />
 
       {/* Lối vào Kế hoạch 12 tuần (PLAN UX 3.6), cùng chỗ với Hành trình */}
       <ListCard className="mt-3" data-testid="today-plan12w">
@@ -202,8 +203,11 @@ export function Today() {
           to="/journey/roadmap"
           right={
             <span className="shrink-0 text-caption text-muted">
-              {plan?.totalWeeks
-                ? t('today.planWeek', { n: Math.min(plan.currentWeek, plan.totalWeeks), total: plan.totalWeeks })
+              {roadmap?.totalWeeks
+                ? t('today.planWeek', {
+                    n: Math.min(roadmap.currentWeek, roadmap.totalWeeks),
+                    total: roadmap.totalWeeks,
+                  })
                 : t('today.planNone')}
             </span>
           }

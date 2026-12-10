@@ -24,6 +24,7 @@ import type { Cefr } from '@shared/content'
 import type { Skill, SkillLevel } from '@shared/types'
 import { ActionBar, Chip, ListCard, ProgressBar, Sheet, cx } from '../../../components/ui'
 import { displayPlanTitle } from '@core/roadmap'
+import { NAMES, type Lang } from '@shared/names'
 import { MODULE_VI, SKILL_VI, type PlanItem, type PlanStatus } from '../../../lib/en-path/journey'
 
 // Tải một bộ nội dung lười (journeyContent); lỗi thì cho thử lại
@@ -71,6 +72,22 @@ const MODULE_ICON: Record<string, LucideIcon> = {
 }
 
 export const moduleLabel = (m: string) => MODULE_VI[m] ?? MODULE_VI.journey ?? m
+
+// Tên mảng theo ngôn ngữ giao diện (bảng tên 4.7); tiếng Việt giữ đúng moduleLabel
+const MODULE_EN: Record<string, string> = {
+  vocabulary: NAMES.english.vocabulary.en,
+  listening: NAMES.english.listening.en,
+  speaking: NAMES.english.speaking.en,
+  reading: NAMES.english.reading.en,
+  writing: NAMES.english.writing.en,
+  grammar: NAMES.english.grammar.en,
+  cinema: 'Stories',
+  story: 'Stories',
+  tutor: NAMES.english.tutor.en,
+  journey: NAMES.english.course.en,
+  voa: 'VOA',
+}
+export const moduleLabelIn = (m: string, lang: Lang) => (lang === 'en' ? (MODULE_EN[m] ?? m) : moduleLabel(m))
 
 // Ô icon theo module
 export function ModuleIcon({ module, className }: { module: string; className?: string }) {
@@ -190,10 +207,17 @@ export function PlanList({
   lessons,
   pending,
   onStatus,
+  lang = 'vi',
+  current,
+  nextLabel = 'Tiếp theo',
 }: {
   lessons: PlanItem[]
   pending: string | null
   onStatus: (key: string, status: PlanStatus) => void
+  lang?: Lang
+  /** Khóa của mục đang nằm ở thẻ Việc tiếp theo: hàng đó ghi thêm "Tiếp theo". */
+  current?: string | null
+  nextLabel?: string
 }) {
   const navigate = useNavigate()
   return (
@@ -230,11 +254,12 @@ export function PlanList({
                     l.status !== 'todo' && 'text-muted line-through decoration-faint',
                   )}
                 >
-                  {displayPlanTitle(l.title)}
+                  {displayPlanTitle(l.title, lang)}
                 </span>
-                <span className="block truncate text-caption text-faint">
-                  {moduleLabel(l.module)} · {l.estimatedMinutes} phút
-                  {l.autoDone ? ' · tự ghi nhận' : ''}
+                <span className="block text-caption text-muted">
+                  {current === l.key && <span className="font-semibold text-accent">{nextLabel} · </span>}
+                  {moduleLabelIn(l.module, lang)} · {l.estimatedMinutes} {lang === 'en' ? 'min' : 'phút'}
+                  {l.autoDone ? (lang === 'en' ? ' · auto-logged' : ' · tự ghi nhận') : ''}
                 </span>
               </span>
             </button>

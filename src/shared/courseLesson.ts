@@ -408,6 +408,9 @@ export interface LessonProgress {
   answered: number
   done: LessonStepKind[]
   at: string
+  /** Tên bài và số bước, ghi kèm để trang Hôm nay hiện "Làm tiếp" mà không phải tải giáo trình (tùy chọn). */
+  title?: string
+  total?: number
 }
 export type LessonProgressMap = Record<string, LessonProgress>
 
@@ -443,9 +446,41 @@ export function parseLessonProgress(raw: string | null | undefined): LessonProgr
         ? (r.done.filter((k) => KINDS.includes(k as LessonStepKind)) as LessonStepKind[])
         : [],
       at: typeof r.at === 'string' ? r.at : '',
+      ...(typeof r.title === 'string' && r.title ? { title: r.title.slice(0, 120) } : {}),
+      ...(nat(r.total) > 0 ? { total: nat(r.total) } : {}),
     }
   }
   return out
+}
+
+/** Số ngày một bài dở còn được mời "Làm tiếp" ở trang Hôm nay. */
+export const LESSON_RESUME_DAYS = 14
+
+/**
+ * Bài giáo trình đang dở mới nhất để trang Hôm nay mời "Làm tiếp": đã làm ít nhất một câu hay một bước,
+ * chưa đánh dấu đã học (ở bất kỳ máy nào), có tên bài, và dừng trong LESSON_RESUME_DAYS ngày qua.
+ */
+export function resumeLesson(
+  map: LessonProgressMap,
+  completed: (id: string) => boolean,
+  now: Date,
+): { id: string; title: string; stepsDone: number; stepsTotal: number | null } | null {
+  const since = now.getTime() - LESSON_RESUME_DAYS * 86_400_000
+  const best = Object.entries(map)
+    .filter(([id, p]) => {
+      const t = Date.parse(p.at)
+      return (
+        !!p.title &&
+        (p.answered > 0 || p.done.length > 0 || p.step > 0) &&
+        !completed(id) &&
+        t >= since &&
+        t <= now.getTime() + 60_000
+      )
+    })
+    .sort((a, b) => b[1].at.localeCompare(a[1].at))[0]
+  if (!best) return null
+  const [id, p] = best
+  return { id, title: p.title!, stepsDone: p.done.length, stepsTotal: p.total ?? null }
 }
 
 /** Ghi tiến độ một bài (null = xóa), giữ tối đa LESSON_PROGRESS_MAX bài mới nhất. */

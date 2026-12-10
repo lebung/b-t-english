@@ -229,8 +229,10 @@ export default function Lesson() {
   const { syllabus, library } = content.data
   const saved = progress && progress.id === d.id ? progress.p : readProgress(userId, d.id)
   const setSaved = (p: LessonProgress | null) => {
-    writeProgress(userId, d.id, p)
-    setProgress({ id: d.id, p })
+    // Ghi kèm tên bài và số bước để trang Hôm nay mời "Làm tiếp" (PLAN UX 4.2)
+    const next = p && { ...p, title: d.title, total: steps.length }
+    writeProgress(userId, d.id, next)
+    setProgress({ id: d.id, p: next })
   }
   const done = finished && finished.id === d.id ? finished : null
 

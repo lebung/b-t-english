@@ -597,6 +597,27 @@ export function roadmapBrief(cache: SyncCache | null, today: string): RoadmapBri
   }
 }
 
+// ===== Bài dở cho "Làm tiếp" ở Today (PLAN UX 4.2) =====
+
+// Bài giáo trình đã đánh dấu học xong (ở bất kỳ máy nào)
+export function courseCompletedIds(cache: SyncCache | null): Set<string> {
+  return new Set(
+    liveRows(cache, 'lesson_attempts')
+      .filter((r) => r.data.module === 'journey' && r.data.content_ref != null)
+      .map((r) => s(r.data.content_ref)),
+  )
+}
+
+// Bài xếp lớp đã bắt đầu mà chưa nộp (mới nhất), kèm số câu đã trả lời; chưa trả lời câu nào thì coi như chưa dở
+export function openAssessmentBrief(cache: SyncCache | null): { key: string; answered: number } | null {
+  const open = liveRows(cache, 'assessments')
+    .filter((r) => !r.data.completed_at)
+    .sort((a, b) => s(b.data.started_at).localeCompare(s(a.data.started_at)))[0]
+  if (!open) return null
+  const answered = liveRows(cache, 'assessment_answers').filter((r) => r.data.assessment_key === open.key).length
+  return answered > 0 ? { key: open.key, answered } : null
+}
+
 // ===== Bước tiếp theo cho Today =====
 
 export interface NextStep {
