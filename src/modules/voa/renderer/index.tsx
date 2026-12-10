@@ -16,7 +16,7 @@ export const voaRenderer: ModuleRenderer = {
   nav: [
     {
       path: '/voa',
-      label: { en: 'Video course A1–A2', vi: 'Khóa video A1–A2' },
+      label: { en: 'VOA video course', vi: 'Khóa video VOA' },
       icon: Clapperboard,
       group: 'skills',
       order: 9,

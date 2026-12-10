@@ -81,7 +81,7 @@ export function DictionaryPanel({ initialWord, onSaved }: { initialWord?: string
             </div>
           ) : hits === null ? (
             <p className="p-4 text-body text-muted">
-              {L('Type to search the offline dictionary.', 'Gõ để tra từ điển offline.')}
+              {L('Type to search the offline dictionary.', 'Gõ để tra từ điển trên máy.')}
             </p>
           ) : (
             <ul className="space-y-0.5 pt-1">
@@ -230,7 +230,7 @@ function Entry({ word, onSaved }: { word: string; onSaved: () => void }) {
                 ) : (
                   <Badge tone="neutral">
                     {result.source === 'offline'
-                      ? L('Offline dictionary', 'Từ điển offline')
+                      ? L('Offline dictionary', 'Từ điển trên máy')
                       : L('From a lesson', 'Từ bài học')}
                   </Badge>
                 )}
@@ -265,7 +265,7 @@ function Entry({ word, onSaved }: { word: string; onSaved: () => void }) {
       ) : (
         <EmptyState
           icon={<BookOpen />}
-          title={L(`“${word}” is not in the offline dictionary`, `“${word}” chưa có trong từ điển offline`)}
+          title={L(`“${word}” is not in the offline dictionary`, `“${word}” chưa có trong từ điển trên máy`)}
           body={L(
             'Ask AI for a learner-friendly explanation, then save it.',
             'Hỏi AI để có giải thích dễ hiểu, rồi lưu lại.',

@@ -2,6 +2,7 @@
 // sàng, Sửa) → Luyện tập (bốn kiểu đề, bắt đầu bằng một cú bấm) → một dòng "Yếu nhất…". Hoạt động gần đây ở dưới.
 // Số liệu chi tiết (điểm qua các bài, theo chương, cấp K, LO cần ôn) ở trang Phân tích; số liệu duyệt câu ở trang
 // Ngân hàng câu hỏi.
+import { NAMES } from '@shared/names'
 import {
   BookCheck,
   CalendarClock,
@@ -174,8 +175,8 @@ export default function IstqbHomePage() {
       {/* Số câu, ngưỡng đạt, thời gian gộp vào dòng phụ thay ba chip để màn đầu còn chỗ cho việc chính */}
       <PageHeader
         icon={<BookCheck />}
-        title="ISTQB CTFL v4.0.1"
-        subtitle={`Syllabus ${data.syllabus.version} (${data.syllabus.date}) · ${data.exam.questions} câu · đạt từ ${data.exam.passScore}/${data.exam.questions} (${PASS_PCT}%) · ${data.exam.minutes} phút, ${data.exam.minutesNonNative} phút nếu không phải tiếng mẹ đẻ`}
+        title={NAMES.istqb.today.vi}
+        subtitle={`ISTQB CTFL v${data.syllabus.version} · ${data.exam.questions} câu · đạt từ ${data.exam.passScore}/${data.exam.questions} (${PASS_PCT}%) · ${data.exam.minutes} phút, ${data.exam.minutesNonNative} phút nếu không phải tiếng mẹ đẻ`}
       />
 
       {nextReady ? (

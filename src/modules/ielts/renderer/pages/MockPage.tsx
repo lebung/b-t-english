@@ -98,7 +98,7 @@ export default function MockPage() {
                 </div>
                 <div className="text-caption text-muted">
                   {needsAi(s)
-                    ? L('Needs an AI key for banding.', 'Cần khoá AI để chấm band.')
+                    ? L('Needs an AI key for banding.', 'Cần khóa AI để chấm band.')
                     : L(`${M.minutes} minutes`, `${M.minutes} phút`)}
                 </div>
               </div>

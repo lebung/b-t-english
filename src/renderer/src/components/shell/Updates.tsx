@@ -249,7 +249,7 @@ export function UpdateCard() {
             <div className="mt-0.5 text-caption text-muted">
               {L(
                 'Checks every few hours and downloads new versions in the background; they install when you click Restart or quit the app.',
-                'Kiểm tra vài giờ một lần và tải bản mới ở chế độ nền; bản mới được cài khi bạn bấm Khởi động lại hoặc thoát ứng dụng.',
+                'Kiểm tra vài giờ một lần và tải bản mới ở chế độ nền; bản mới được cài khi bạn bấm Khởi động lại hoặc thóat ứng dụng.',
               )}
             </div>
           </div>

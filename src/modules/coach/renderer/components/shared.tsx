@@ -30,7 +30,7 @@ export function SourceBadge({ source }: { source: 'ai' | 'offline' }) {
       {L('AI analysis', 'AI phân tích')}
     </Badge>
   ) : (
-    <Badge tone="neutral">{L('Rule-based (offline)', 'Theo quy tắc (offline)')}</Badge>
+    <Badge tone="neutral">{L('Rule-based (offline)', 'Theo quy tắc (không cần AI)')}</Badge>
   )
 }
 

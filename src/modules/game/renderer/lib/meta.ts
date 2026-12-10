@@ -23,7 +23,7 @@ export function levelTitleBi(title: string): Bi {
   return { en: title, vi: LEVEL_TITLE_VI[title] ?? title }
 }
 
-// Một màu nhấn mở khoá theo cấp
+// Một màu nhấn mở khóa theo cấp
 export interface AccentTheme {
   key: string
   level: number
@@ -51,7 +51,7 @@ export function accentThemes(): AccentTheme[] {
   })
 }
 
-// Màu nhấn kế tiếp sẽ mở khoá, null nếu đã mở hết
+// Màu nhấn kế tiếp sẽ mở khóa, null nếu đã mở hết
 export function nextAccentUnlock(level: number): AccentTheme | null {
   return accentThemes().find((a) => a.level > level) ?? null
 }
@@ -82,7 +82,7 @@ export function questDisplay(q: Pick<Quest, 'metric' | 'progress' | 'target'>): 
 
 export type AchievementFilter = 'all' | 'unlocked' | 'locked'
 
-// Đã mở khoá trước (mới nhất trước), rồi đến chưa mở theo độ gần
+// Đã mở khóa trước (mới nhất trước), rồi đến chưa mở theo độ gần
 export function sortAchievements(list: Achievement[]): Achievement[] {
   return [...list].sort((a, b) => {
     if (!!a.unlockedAt !== !!b.unlockedAt) return a.unlockedAt ? -1 : 1
@@ -114,7 +114,7 @@ export const SKILL_LABELS: Record<Skill, Bi> = {
   speaking: { en: 'Speaking', vi: 'Nói' },
 }
 
-// Nhãn cho activity_log; hành động lạ dùng khoá gốc
+// Nhãn cho activity_log; hành động lạ hiện "Hoạt động" (không hiện khóa nội bộ như istqb_exam, PLAN 3.1)
 export const ACTION_LABELS: Record<string, Bi> = {
   word_saved: { en: 'Saved a word', vi: 'Lưu từ mới' },
   review_done: { en: 'Flashcard review', vi: 'Ôn thẻ từ' },
@@ -124,15 +124,21 @@ export const ACTION_LABELS: Record<string, Bi> = {
   reading_done: { en: 'Reading', vi: 'Luyện đọc' },
   writing_submitted: { en: 'Writing submitted', vi: 'Nộp bài viết' },
   grammar_done: { en: 'Grammar drill', vi: 'Thử thách ngữ pháp' },
-  cinema_scene: { en: 'Cinema scene', vi: 'Cảnh phim' },
-  story_completed: { en: 'Story finished', vi: 'Xem hết phim' },
+  cinema_scene: { en: 'Story scene', vi: 'Cảnh truyện' },
+  story_completed: { en: 'Story finished', vi: 'Xong một truyện' },
   tutor_message: { en: 'Tutor chat', vi: 'Trò chuyện gia sư' },
   assessment_done: { en: 'Assessment', vi: 'Bài đánh giá' },
+  writing_done: { en: 'Writing', vi: 'Luyện viết' },
+  istqb_exam: { en: 'ISTQB exam', vi: 'Bài thi ISTQB' },
+  code_exercise: { en: 'Java exercise', vi: 'Bài tập Java' },
+  code_cert: { en: 'OCP practice', vi: 'Luyện OCP' },
 }
+
+const UNKNOWN_ACTION: Bi = { en: 'Activity', vi: 'Hoạt động' }
 
 // Nhãn song ngữ của hành động
 export function actionLabel(action: string): Bi {
-  return Object.hasOwn(ACTION_LABELS, action) ? (ACTION_LABELS[action] as Bi) : { en: action, vi: action }
+  return Object.hasOwn(ACTION_LABELS, action) ? (ACTION_LABELS[action] as Bi) : UNKNOWN_ACTION
 }
 
 export const GOAL_METRIC_LABELS: Record<string, Bi> = {

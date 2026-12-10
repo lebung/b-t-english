@@ -1,4 +1,4 @@
-// Màu nhấn mở khoá theo cấp độ
+// Màu nhấn mở khóa theo cấp độ
 import { Check, Lock, Palette } from 'lucide-react'
 import type { GameState } from '@shared/types'
 import { Button, cx } from '@/components/ui'

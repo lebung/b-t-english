@@ -11,5 +11,5 @@ export const tutorRenderer: ModuleRenderer = {
     { path: '/tutor', Component: TutorPage },
     { path: '/tutor/:id', Component: TutorPage },
   ],
-  nav: [{ path: '/tutor', label: { en: 'AI Tutor', vi: 'Gia sư AI' }, icon: MessagesSquare, group: 'play', order: 22 }],
+  nav: [{ path: '/tutor', label: { en: 'AI tutor', vi: 'Gia sư AI' }, icon: MessagesSquare, group: 'play', order: 22 }],
 }

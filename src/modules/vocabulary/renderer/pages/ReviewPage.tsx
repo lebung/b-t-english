@@ -21,7 +21,8 @@ import {
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { speak, stopSpeaking } from '@/lib/audio'
-import { useApp } from '@/lib/store'
+import { formatIntervalLabel } from '@/lib/displayText'
+import { useApp, useLang } from '@/lib/store'
 import { RATINGS, readPref, SOURCE_LABEL, writePref } from '../lib/labels'
 import { Highlight } from '../components/bits'
 
@@ -300,6 +301,7 @@ function RatingButtons({
   onRate: (r: 1 | 2 | 3 | 4) => void
 }) {
   const tx = useTx()
+  const lang = useLang()
   return (
     <div className="grid grid-cols-4 gap-2" data-testid="review-ratings">
       {RATINGS.map((r) => (
@@ -314,7 +316,7 @@ function RatingButtons({
           data-testid={`review-rate-${r.value}`}
         >
           <span className="font-semibold">{tx(r.label)}</span>
-          <span className="text-caption opacity-80">{card.preview[r.value]}</span>
+          <span className="text-caption opacity-80">{formatIntervalLabel(card.preview[r.value], lang)}</span>
           <span className="mt-1">
             <Kbd>{r.key}</Kbd>
           </span>
@@ -371,7 +373,7 @@ function Summary({ results, onMore }: { results: Rated[]; onMore: () => void }) 
       )}
       <div className="mt-6 flex justify-center gap-2">
         <Button variant="primary" icon={<RotateCcw className="size-4" />} onClick={onMore}>
-          {L('Check for more cards', 'Tìm thêm thẻ đến hạn')}
+          {L('Check for more cards', 'Tìm thêm thẻ cần ôn')}
         </Button>
         <Button onClick={() => navigate('/vocabulary/practice')}>{L('Practice modes', 'Luyện tập thêm')}</Button>
       </div>
@@ -389,7 +391,7 @@ function NothingDue() {
   return (
     <EmptyState
       icon={<CalendarDays />}
-      title={L('No cards due right now', 'Hiện chưa có thẻ nào đến hạn')}
+      title={L('No cards due right now', 'Hiện chưa có thẻ nào cần ôn')}
       body={
         stats.data?.total
           ? next

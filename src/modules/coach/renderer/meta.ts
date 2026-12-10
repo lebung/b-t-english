@@ -55,7 +55,7 @@ export const SKILL_LABELS: Record<Skill, B> = {
 }
 
 export const MODULE_LABELS: Record<string, B> = {
-  dashboard: { en: 'Dashboard', vi: 'Tổng quan' },
+  dashboard: { en: 'Today', vi: 'Hôm nay' },
   journey: { en: 'Journey', vi: 'Hành trình' },
   listening: { en: 'Listening', vi: 'Nghe' },
   speaking: { en: 'Speaking', vi: 'Nói' },
@@ -63,17 +63,23 @@ export const MODULE_LABELS: Record<string, B> = {
   writing: { en: 'Writing', vi: 'Viết' },
   grammar: { en: 'Grammar', vi: 'Ngữ pháp' },
   vocabulary: { en: 'Vocabulary', vi: 'Từ vựng' },
-  cinema: { en: 'Cinema', vi: 'Rạp phim' },
+  cinema: { en: 'Interactive stories', vi: 'Truyện tương tác' },
+  voa: { en: 'VOA video course', vi: 'Khóa video VOA' },
+  ielts: { en: 'IELTS', vi: 'IELTS' },
+  istqb: { en: 'ISTQB', vi: 'ISTQB' },
+  code: { en: 'Coding', vi: 'Lập trình' },
   tutor: { en: 'AI tutor', vi: 'Gia sư AI' },
   game: { en: 'Adventure & stats', vi: 'Phiêu lưu & thống kê' },
-  coach: { en: 'AI Coach', vi: 'Huấn luyện AI' },
+  coach: { en: 'AI coach', vi: 'Huấn luyện AI' },
   settings: { en: 'Settings', vi: 'Cài đặt' },
   library: { en: 'Library', vi: 'Thư viện' },
   other: { en: 'Other', vi: 'Khác' },
 }
 
 // Nhãn song ngữ của module
-export const moduleLabel = (m: string): B => MODULE_LABELS[m] ?? { en: m, vi: m }
+// Module lạ hiện "Khác", không hiện khóa nội bộ (PLAN 3.1)
+export const moduleLabel = (m: string): B =>
+  Object.hasOwn(MODULE_LABELS, m) ? (MODULE_LABELS[m] as B) : (MODULE_LABELS.other as B)
 
 export const WEEKDAYS_MON_FIRST: B[] = [
   { en: 'Mon', vi: 'T2' },

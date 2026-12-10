@@ -1,5 +1,5 @@
 // Làm bài thi ở chế độ tập trung (PLAN 2.1): đếm ngược, đi lại tự do, đánh dấu xem lại, lưu từng đáp án ngay.
-// Không hoạt ảnh để giữ tập trung. Thoát qua hộp thoại (Tiếp tục · Lưu và thoát · Hủy bài này)
+// Không hoạt ảnh để giữ tập trung. Thóat qua hộp thoại (Tiếp tục · Lưu và thóat · Hủy bài này)
 import { Flag, Send } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -110,7 +110,7 @@ export default function IstqbExamPage() {
     }
   }, [exam, navigate])
 
-  // Hủy bài (từ hộp thoại Thoát): xóa lượt chưa nộp rồi về trang chủ ISTQB
+  // Hủy bài (từ hộp thoại Thóat): xóa lượt chưa nộp rồi về trang chủ ISTQB
   const discard = useCallback(async () => {
     if (!exam) return
     submitted.current = true
@@ -158,7 +158,7 @@ export default function IstqbExamPage() {
     onMark: toggleMark,
   })
 
-  // Đang tải hoặc lỗi: khung tập trung vẫn có nút Thoát (chưa có gì để lưu nên đi luôn)
+  // Đang tải hoặc lỗi: khung tập trung vẫn có nút Thóat (chưa có gì để lưu nên đi luôn)
   if (loadErr || !exam || !q)
     return (
       <FocusLayout title="Bài thi" exit={{ to: '/istqb', confirm: false }} testId="page-istqb-exam-loading">

@@ -45,7 +45,7 @@ export default function CoursePage() {
       <PageHeader
         back={{ to: '/journey', label: L('Journey', 'Hành trình') }}
         icon={<GraduationCap />}
-        title={L('Course path', 'Lộ trình khóa học')}
+        title={L('Course', 'Giáo trình')}
         subtitle={L(
           'A complete A1 → C2 syllabus. Tick lessons as you master them.',
           'Giáo trình đầy đủ từ A1 đến C2. Đánh dấu bài khi bạn đã nắm vững.',

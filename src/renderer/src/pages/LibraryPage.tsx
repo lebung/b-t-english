@@ -33,7 +33,7 @@ export function routeFor(kind: string, ref: string): string {
 const KIND_LABEL: Record<string, { en: string; vi: string }> = {
   reading: { en: 'Reading', vi: 'Bài đọc' },
   listening: { en: 'Listening', vi: 'Bài nghe' },
-  story: { en: 'Cinema', vi: 'Phim' },
+  story: { en: 'Interactive story', vi: 'Truyện tương tác' },
   grammar: { en: 'Grammar', vi: 'Ngữ pháp' },
   'writing-prompt': { en: 'Writing', vi: 'Bài viết' },
   'speaking-prompt': { en: 'Speaking', vi: 'Bài nói' },
@@ -55,8 +55,11 @@ export function LibraryPage() {
     <div data-testid="page-library">
       <PageHeader
         icon={<Heart />}
-        title={L('Favorites & bookmarks', 'Yêu thích & đánh dấu')}
-        subtitle={L('Everything you saved to come back to.', 'Mọi thứ bạn đã lưu để quay lại.')}
+        title={L('Favorites', 'Yêu thích')}
+        subtitle={L(
+          'Everything you saved or bookmarked to come back to.',
+          'Mọi thứ bạn đã lưu hoặc đánh dấu để quay lại.',
+        )}
       />
       <TabList
         value={tab}
@@ -78,7 +81,7 @@ export function LibraryPage() {
             title={L('No favorites yet', 'Chưa có mục yêu thích')}
             body={L(
               'Tap the heart on any lesson, story or track.',
-              'Nhấn biểu tượng trái tim trên bài học, phim hay bài nghe bất kỳ.',
+              'Nhấn biểu tượng trái tim trên bài học, truyện hay bài nghe bất kỳ.',
             )}
           />
         ) : (
@@ -123,7 +126,7 @@ export function LibraryPage() {
           title={L('No bookmarks yet', 'Chưa có đánh dấu')}
           body={L(
             'Bookmark a passage or scene to continue later.',
-            'Đánh dấu một đoạn đọc hoặc cảnh phim để học tiếp sau.',
+            'Đánh dấu một đoạn đọc hoặc cảnh truyện để học tiếp sau.',
           )}
         />
       ) : (

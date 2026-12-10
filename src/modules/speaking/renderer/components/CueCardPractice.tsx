@@ -178,7 +178,7 @@ export function CueCardPractice({
           <label className="block">
             <span className="mb-1.5 flex items-center gap-2 text-body font-medium">
               <NotebookPen className="size-4" />
-              {L('Notes (keywords only, not full sentences)', 'Ghi chú (chỉ từ khoá, không viết cả câu)')}
+              {L('Notes (keywords only, not full sentences)', 'Ghi chú (chỉ từ khóa, không viết cả câu)')}
             </span>
             <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-36" />
           </label>

@@ -1,4 +1,5 @@
 // Gia sư ISTQB: hỏi về khái niệm, LO hoặc câu thi đã xem lại
+import { NAMES } from '@shared/names'
 import { History, Lightbulb, MessageCircleQuestion, Plus, Send, Target } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -84,7 +85,7 @@ export default function IstqbTutorPage() {
     <div data-testid="page-istqb-tutor">
       <PageHeader
         icon={<MessageCircleQuestion />}
-        title="Gia sư ISTQB"
+        title={NAMES.istqb.tutor.vi}
         subtitle="Hỏi về khái niệm, mục tiêu học (LO) hoặc một câu đã làm. Câu trả lời dựa trên syllabus CTFL v4.0.1, bài học tiếng Việt và ISTQB Glossary, có ghi nguồn."
         actions={
           <Button variant="ghost" icon={<Plus className="size-4" />} onClick={newThread}>

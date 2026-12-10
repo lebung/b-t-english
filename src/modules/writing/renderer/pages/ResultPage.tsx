@@ -182,7 +182,7 @@ function OfflineView({
       <div className="space-y-5">
         <Card>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-subtitle font-semibold">{L('Offline check', 'Kiểm tra offline')}</h2>
+            <h2 className="font-display text-subtitle font-semibold">{L('Offline check', 'Kiểm tra trên máy')}</h2>
             <Badge>{L('rough estimate', 'ước lượng thô')}</Badge>
           </div>
           <p className="mb-4 text-body text-muted">

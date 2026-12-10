@@ -1,6 +1,6 @@
 // Bắt đầu một bài ISTQB khi có thể đang có bài dở (PLAN 2.5, d-istqb-12): nút bắt đầu không bị làm mờ; bấm mà còn
 // bài chưa nộp thì hỏi "Làm tiếp bài cũ" (mặc định) hoặc "Hủy bài cũ và bắt đầu đề này". Không đổi cách lưu bài:
-// main vẫn chỉ cho một bài dở, hủy bài cũ dùng đúng istqb:discard như hộp thoại Thoát.
+// main vẫn chỉ cho một bài dở, hủy bài cũ dùng đúng istqb:discard như hộp thoại Thóat.
 import { RUNNING_ATTEMPT, runningAttemptText } from '@shared/focusExit'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'

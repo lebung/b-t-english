@@ -1,4 +1,5 @@
 // Trang chủ lập trình: track Exercism Java dạng bản đồ bài tập khái niệm theo tầng
+import { NAMES } from '@shared/names'
 import { motion } from 'framer-motion'
 import { Award, CheckCircle2, Coffee, Compass, ExternalLink, Lock, Play, Sparkles } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -84,10 +85,10 @@ export default function CoursePage() {
     <div className="space-y-5" data-testid="page-code">
       <PageHeader
         icon={<Coffee />}
-        title={L('Learn Java', 'Lập trình Java')}
+        title={L(NAMES.common.today.en, NAMES.common.today.vi)}
         subtitle={L(
-          'The Exercism Java track: short lessons, real exercises checked by tests.',
-          'Giáo trình Exercism Java: bài ngắn, bài tập thật được chấm bằng test.',
+          'Java course (Exercism track): short lessons, real exercises checked by tests.',
+          'Khóa Java (giáo trình Exercism): bài ngắn, bài tập thật được chấm bằng test.',
         )}
         actions={
           data.next ? (

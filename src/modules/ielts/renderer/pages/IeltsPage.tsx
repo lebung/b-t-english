@@ -51,7 +51,7 @@ export default function IeltsPage() {
           <Info className="mt-0.5 size-4 shrink-0 text-warning" />
           {L(
             'Listening and Reading are marked offline. Writing and Speaking are banded by AI – add a key in Settings → AI.',
-            'Nghe và Đọc được chấm offline. Viết và Nói cần AI để chấm band – thêm khoá trong Cài đặt → AI.',
+            'Nghe và Đọc được chấm ngay trên máy. Viết và Nói cần AI để chấm band – thêm khóa trong Cài đặt → AI.',
           )}
         </Card>
       )}

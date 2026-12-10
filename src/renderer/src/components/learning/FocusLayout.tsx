@@ -1,5 +1,5 @@
 // Chế độ tập trung (PLAN 2.1): khung màn làm bài khi Shell ở bố cục `focus` (không thanh bên, thanh trên, ô tìm).
-// Thanh trên mảnh: Thoát · tên bài · trạng thái (đồng hồ, tiến độ) · một nút phụ. Thân câu hỏi bên trái, cột phụ
+// Thanh trên mảnh: Thóat · tên bài · trạng thái (đồng hồ, tiến độ) · một nút phụ. Thân câu hỏi bên trái, cột phụ
 // (lưới câu) bên phải từ 1024px. Hàng nút dính đáy nên Trước/Sau luôn thấy mà không cần cuộn.
 // Dùng chung cho ISTQB (GĐ2), IELTS và bài tập Java (GĐ5).
 import { FOCUS_EXIT } from '@shared/focusExit'
@@ -10,9 +10,9 @@ import { requestFocusExit, setFocusExitHandler, type FocusExitRequest } from '..
 import { scrollMainToTop } from '../../lib/scroll'
 import { Button, ConfirmDialog, cx, Modal } from '../ui'
 
-/** Lời hộp thoại Thoát, giống nhau trên hai nền tảng (PLAN 2.1): lấy từ `src/shared/focusExit.ts`. */
+/** Lời hộp thoại Thóat, giống nhau trên hai nền tảng (PLAN 2.1): lấy từ `src/shared/focusExit.ts`. */
 export const FOCUS_EXIT_TEXT = {
-  exit: 'Thoát',
+  exit: 'Thóat',
   title: FOCUS_EXIT.message.vi,
   body: 'Lần sau mở lại, bạn làm tiếp đúng câu đang dừng. Đồng hồ dừng cho tới khi bạn quay lại.',
   resume: FOCUS_EXIT.continue.vi,
@@ -24,9 +24,9 @@ export const FOCUS_EXIT_TEXT = {
 } as const
 
 export interface FocusExitOptions {
-  /** Trang về khi "Lưu và thoát" */
+  /** Trang về khi "Lưu và thóat" */
   to: string
-  /** false: chưa có gì để lưu (đang tải, lỗi) nên Thoát đi luôn, không hỏi */
+  /** false: chưa có gì để lưu (đang tải, lỗi) nên Thóat đi luôn, không hỏi */
   confirm?: boolean
   /** Lưu phần đang làm trước khi rời */
   onSave?: () => Promise<unknown> | void
@@ -34,7 +34,7 @@ export interface FocusExitOptions {
   onDiscard?: () => Promise<unknown> | void
 }
 
-// Hộp thoại Thoát: Tiếp tục làm bài · Lưu và thoát (mặc định, nhận focus) · Hủy bài này (nguy hiểm). "Hủy bài này"
+// Hộp thoại Thóat: Tiếp tục làm bài · Lưu và thóat (mặc định, nhận focus) · Hủy bài này (nguy hiểm). "Hủy bài này"
 // mở ConfirmDialog (PLAN 2.5): "Tiếp tục làm bài" (nút an toàn, nhận focus) · "Xóa bài làm" (nguy hiểm)
 export function FocusExitDialog({
   open,
@@ -157,7 +157,7 @@ export function FocusLayout({
     leaveRef.current = leave
   })
 
-  // Nhận phím tắt toàn cục của Shell: hỏi qua hộp thoại Thoát (hoặc đi luôn khi chưa có gì để lưu)
+  // Nhận phím tắt toàn cục của Shell: hỏi qua hộp thoại Thóat (hoặc đi luôn khi chưa có gì để lưu)
   useEffect(
     () =>
       setFocusExitHandler((req) => {

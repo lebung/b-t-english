@@ -132,7 +132,7 @@ function Picker({ catalog }: { catalog: Query<WritingCatalog> }) {
                 <Sparkles className="mr-1 inline size-4 text-info" />
                 {L(
                   'AI feedback needs a Gemini or OpenAI key. Without it you still get offline metrics, a level estimate (rough) and a checklist.',
-                  'Nhận xét bằng AI cần API key Gemini hoặc OpenAI. Không có key, bạn vẫn nhận số liệu offline, cấp độ ước lượng thô và danh sách tự kiểm tra.',
+                  'Nhận xét bằng AI cần API key Gemini hoặc OpenAI. Không có key, bạn vẫn nhận số liệu tính trên máy, cấp độ ước lượng thô và danh sách tự kiểm tra.',
                 )}
               </p>
               <Button

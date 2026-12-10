@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, ChevronsUpDown, Flame, Heart, Keyboard, Search, Settings, Star } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { levelTitleBi } from '@modules/game/renderer/lib/meta'
 import { MODULES_RENDERER } from '@modules/registry.renderer'
 import type { ModuleNavItem } from '@modules/types.renderer'
 import type { AppMode } from '@shared/types'
@@ -30,7 +31,7 @@ export const SHORTCUTS: { keys: string[]; en: string; vi: string }[] = [
   { keys: ['Ctrl', 'K'], en: 'Search everything', vi: 'Tìm kiếm mọi thứ' },
   { keys: ['Ctrl', '1…9'], en: 'Jump to a section', vi: 'Chuyển nhanh giữa các mục' },
   { keys: ['Ctrl', ','], en: 'Settings', vi: 'Cài đặt' },
-  { keys: ['Ctrl', 'R'], en: 'Review due flashcards', vi: 'Ôn thẻ đến hạn' },
+  { keys: ['Ctrl', 'R'], en: 'Review cards due', vi: 'Ôn thẻ cần ôn' },
   { keys: ['F1'], en: 'Keyboard shortcuts', vi: 'Phím tắt' },
   { keys: ['Space'], en: 'Flip flashcard (in review)', vi: 'Lật thẻ (khi ôn)' },
   { keys: ['1', '2', '3', '4'], en: 'Rate card: Again / Hard / Good / Easy', vi: 'Chấm thẻ: Lại / Khó / Tốt / Dễ' },
@@ -256,6 +257,7 @@ function Sidebar() {
 // Thanh trên: tìm kiếm, streak, XP
 function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: () => void }) {
   const L = useL()
+  const tx = useTx()
   const game = useApp((s) => s.game)
   const navigate = useNavigate()
   const mode = useAppMode()
@@ -313,7 +315,7 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
                 </div>
                 <div className="min-w-0 flex-1 max-[700px]:hidden">
                   <div className="flex items-center justify-between text-caption">
-                    <span className="truncate font-semibold">{game.levelTitle}</span>
+                    <span className="truncate font-semibold">{tx(levelTitleBi(game.levelTitle))}</span>
                     <span className="flex items-center gap-0.5 text-muted">
                       <Star className="size-3" />
                       {game.todayXp}
@@ -335,7 +337,7 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
  * - `app`: thanh bên, thanh trên, cột trang;
  * - `bare`: chỉ nội dung (onboarding);
  * - `focus`: chế độ tập trung (PLAN 2.1) – không thanh bên, thanh trên, ô tìm, chuỗi ngày; trang tự dựng khung bằng
- *   `FocusLayout`. Phím tắt toàn cục không rời trang ngay mà đi qua hộp thoại Thoát của trang.
+ *   `FocusLayout`. Phím tắt toàn cục không rời trang ngay mà đi qua hộp thoại Thóat của trang.
  */
 export type ShellLayout = 'app' | 'bare' | 'focus'
 
@@ -353,7 +355,7 @@ export function Shell({ children, layout = 'app' }: { children: ReactNode; layou
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement
       const typing = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable
-      // Chế độ tập trung: Ctrl+K, Ctrl+,, Ctrl+R, Ctrl+1–9 hỏi qua hộp thoại Thoát rồi mới đi (F1 vẫn mở bảng phím tắt)
+      // Chế độ tập trung: Ctrl+K, Ctrl+,, Ctrl+R, Ctrl+1–9 hỏi qua hộp thoại Thóat rồi mới đi (F1 vẫn mở bảng phím tắt)
       if (layout === 'focus' && isGuardedShortcut(e)) {
         e.preventDefault()
         if (e.repeat) return

@@ -234,7 +234,7 @@ export default function TopicPage() {
             <p className="mt-2 text-right text-caption text-faint">
               {L(
                 'AI exercises and explanations need an API key; the drill works offline.',
-                'Bài tập AI và giải thích lỗi cần API key; phần luyện tập vẫn chạy offline.',
+                'Bài tập AI và giải thích lỗi cần API key; phần luyện tập vẫn chạy, không cần mạng.',
               )}
             </p>
           )}

@@ -94,7 +94,7 @@ export function GenerateTrackModal({
                 code: 'ai_no_key',
                 message: L(
                   'Creating tracks needs an AI key. All built-in tracks work offline.',
-                  'Tạo bài cần API key. Các bài có sẵn vẫn dùng được offline.',
+                  'Tạo bài cần API key. Các bài có sẵn vẫn dùng được, không cần mạng.',
                 ),
                 hint: 'ai-settings',
               })

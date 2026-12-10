@@ -1,4 +1,5 @@
 // Phía renderer của mode Code: route, mục sidebar riêng và cấp độ riêng
+import { NAMES } from '@shared/names'
 import { Award, Code2, Compass, Map as MapIcon } from 'lucide-react'
 import { lazy } from 'react'
 import { MODE_ACCENTS } from '@shared/modeAccents'
@@ -30,7 +31,7 @@ export const codeRenderer: ModuleRenderer = {
   nav: [
     {
       path: '/code',
-      label: { en: 'Java course', vi: 'Lộ trình Java' },
+      label: NAMES.common.today,
       icon: MapIcon,
       group: 'home',
       order: 1,
@@ -62,7 +63,7 @@ export const codeRenderer: ModuleRenderer = {
       order: 1,
       name: { en: 'Programming', vi: 'Lập trình' },
       word: 'Code',
-      desc: { en: 'Exercises, roadmap and certificates', vi: 'Bài tập, lộ trình và chứng chỉ' },
+      desc: { en: 'Java course, exercises and OCP certification', vi: 'Khóa Java, bài tập và chứng chỉ OCP' },
       tag: { en: 'Exercises and certificates', vi: 'Bài tập và chứng chỉ' },
       icon: Code2,
       accent: MODE_ACCENTS.code,

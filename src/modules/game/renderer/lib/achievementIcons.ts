@@ -62,7 +62,7 @@ export const ACHIEVEMENT_ICONS: Record<string, LucideIcon> = {
 
 export const FALLBACK_ACHIEVEMENT_ICON: LucideIcon = Award
 
-// Chuẩn hoá tên về PascalCase của lucide
+// Chuẩn hóa tên về PascalCase của lucide
 export function normalizeIconName(name: string): string {
   return name
     .trim()

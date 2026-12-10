@@ -260,7 +260,7 @@ export function WordPopover({
         </span>
       ) : (
         <span className="block mt-3 text-body text-muted">
-          {L('Not in the offline dictionary.', 'Chưa có trong từ điển offline.')}
+          {L('Not in the offline dictionary.', 'Chưa có trong từ điển trên máy.')}
         </span>
       )}
       {error && <span className="block mt-2 text-caption text-danger">{error}</span>}
@@ -508,7 +508,7 @@ export function QuizQuestion({
   )
 }
 
-// Chế độ tập trung (PLAN 2.1): khung màn làm bài và hộp thoại Thoát
+// Chế độ tập trung (PLAN 2.1): khung màn làm bài và hộp thoại Thóat
 export { FOCUS_EXIT_TEXT, FocusExitDialog, FocusLayout, type FocusExitOptions } from './FocusLayout'
 
 // Bộ dựng màn làm bài (PLAN 2.5): thanh trạng thái, lưới câu, phương án, hàng nút đáy, phím tắt; lưới xem lại (2.6)

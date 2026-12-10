@@ -4,6 +4,8 @@ import { Check, ChevronRight, Clock, RotateCcw, SkipForward } from 'lucide-react
 import { useNavigate } from 'react-router-dom'
 import { Badge, IconButton, cx } from '@/components/ui'
 import { useL, useTx } from '@/i18n'
+import { displayPlanTitle } from '@/lib/displayText'
+import { useLang } from '@/lib/store'
 import type { PlanLessonView } from '../../contract'
 import { moduleMeta } from '../shared'
 
@@ -19,6 +21,7 @@ export function PlanList({
 }) {
   const L = useL()
   const tx = useTx()
+  const lang = useLang()
   const navigate = useNavigate()
   return (
     <ol className="space-y-2" data-testid="journey-plan">
@@ -74,7 +77,7 @@ export function PlanList({
                       (done || skipped) && 'line-through decoration-faint',
                     )}
                   >
-                    {l.title}
+                    {displayPlanTitle(l.title, lang)}
                   </span>
                   <span className="mt-0.5 flex items-center gap-2 text-caption text-muted">
                     <span>{tx(meta.label)}</span>

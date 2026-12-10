@@ -211,14 +211,14 @@ export function WordEditor({
               {lookup.result === null &&
                 L(
                   'Not in the offline dictionary – fill in the details yourself or ask AI.',
-                  'Không có trong từ điển offline – tự điền hoặc hỏi AI.',
+                  'Không có trong từ điển trên máy – tự điền hoặc hỏi AI.',
                 )}
               {lookup.result && (
                 <span className="flex items-center gap-2">
                   {lookup.result.source === 'ai' ? (
                     <AiBadge estimated={false} />
                   ) : (
-                    L('Filled from the offline dictionary.', 'Đã điền từ từ điển offline.')
+                    L('Filled from the offline dictionary.', 'Đã điền từ từ điển trên máy.')
                   )}
                   {lookup.result.saved && (
                     <span className="text-warning">{L('Already in your word bank.', 'Đã có trong kho từ.')}</span>

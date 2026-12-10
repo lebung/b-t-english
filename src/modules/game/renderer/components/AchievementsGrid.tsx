@@ -1,4 +1,4 @@
-// Huy hiệu thành tựu theo bậc màu, tiến độ và ngày mở khoá
+// Huy hiệu thành tựu theo bậc màu, tiến độ và ngày mở khóa
 import { motion } from 'framer-motion'
 import { Lock, Trophy } from 'lucide-react'
 import { useMemo, useState } from 'react'

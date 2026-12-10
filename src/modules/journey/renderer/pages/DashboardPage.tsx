@@ -33,6 +33,7 @@ import {
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
+import { levelTitleBi } from '@modules/game/renderer/lib/meta'
 import type { DashboardData } from '../../contract'
 import { PlanList } from '../components/PlanList'
 import { SkillGrid } from '../components/SkillGrid'
@@ -146,7 +147,9 @@ export default function DashboardPage() {
                 <span className="font-display text-lg">{game?.level ?? 1}</span>
               </ProgressRing>
               <div>
-                <div className="text-body font-semibold">{game?.levelTitle ?? L('Explorer', 'Nhà thám hiểm')}</div>
+                <div className="text-body font-semibold">
+                  {game ? tx(levelTitleBi(game.levelTitle)) : L('Explorer', 'Nhà thám hiểm')}
+                </div>
                 <div className="text-caption text-muted tabular-nums">
                   {game ? `${fmt.number(game.xpIntoLevel)} / ${fmt.number(game.xpForNextLevel)} XP` : '…'}
                 </div>
@@ -189,7 +192,7 @@ export default function DashboardPage() {
                 <Map className="size-6" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="font-semibold">{L('Build your roadmap', 'Tạo lộ trình của bạn')}</div>
+                <div className="font-semibold">{L('Build your 12-week plan', 'Tạo kế hoạch 12 tuần')}</div>
                 <p className="text-body text-muted">
                   {L(
                     '12 weeks planned around your goals and interests.',
@@ -256,8 +259,10 @@ export default function DashboardPage() {
               <EmptyState
                 icon={<Sparkles />}
                 title={L('Nothing planned yet', 'Chưa có bài nào')}
-                body={L('Explore the course to pick something you enjoy.', 'Hãy mở khóa học để chọn bài bạn thích.')}
-                action={<Button onClick={() => navigate('/journey/course')}>{L('Open course', 'Mở khóa học')}</Button>}
+                body={L('Explore the course to pick something you enjoy.', 'Hãy mở giáo trình để chọn bài bạn thích.')}
+                action={
+                  <Button onClick={() => navigate('/journey/course')}>{L('Open course', 'Mở giáo trình')}</Button>
+                }
               />
             )}
           </Card>
@@ -410,7 +415,7 @@ export default function DashboardPage() {
           {dash.data?.roadmap && (
             <Card interactive onClick={() => navigate('/journey')}>
               <div className="mb-1 flex items-center gap-2 text-body font-semibold text-muted">
-                <Map className="size-4" /> {L('Roadmap', 'Lộ trình')}
+                <Map className="size-4" /> {L('12-week plan', 'Kế hoạch 12 tuần')}
               </div>
               <div className="font-semibold">{dash.data.roadmap.headline}</div>
               <ProgressBar

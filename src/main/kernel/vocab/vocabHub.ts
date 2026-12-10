@@ -109,7 +109,7 @@ const memoryOf = (r: { stability: number; last_review_at: string | null }): Card
   scheduledDays: 0,
 })
 // Lỗi chuẩn khi không thấy từ
-const notFound = () => new UserError('not_found', 'Không tìm thấy từ này trong kho từ (có thể đã bị xoá).')
+const notFound = () => new UserError('not_found', 'Không tìm thấy từ này trong kho từ (có thể đã bị xóa).')
 // Escape ký tự đại diện của LIKE để tìm "50%" hay "a_b" khớp đúng nghĩa đen (dùng với ESCAPE)
 export const likeEscape = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`)
 // Khoá chuẩn hoá của từ để nhận ra trùng lặp

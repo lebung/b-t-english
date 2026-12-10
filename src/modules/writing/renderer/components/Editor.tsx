@@ -290,7 +290,7 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
                 onClick={() => void submit.run(false)}
                 data-testid="writing-submit-offline"
               >
-                {L('Save & check offline', 'Lưu & kiểm tra offline')}
+                {L('Save & check offline', 'Lưu và kiểm tra trên máy')}
               </Button>
               <Button
                 variant="primary"
@@ -313,7 +313,7 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
                   hint: 'ai-settings',
                   message: L(
                     'AI feedback needs an API key. You can still save and get offline checks.',
-                    'Cần API key để AI nhận xét. Bạn vẫn có thể lưu và kiểm tra offline.',
+                    'Cần API key để AI nhận xét. Bạn vẫn có thể lưu và kiểm tra trên máy.',
                   ),
                 })
               }

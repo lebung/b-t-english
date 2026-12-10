@@ -78,7 +78,7 @@ function ForecastChart({ forecast }: { forecast: VocabStats['forecast'] }) {
             viewBox={`0 0 ${W} ${H}`}
             className="block"
             role="img"
-            aria-label={L('Reviews due per day for the next 14 days', 'Số thẻ đến hạn mỗi ngày trong 14 ngày tới')}
+            aria-label={L('Cards due per day for the next 14 days', 'Số thẻ cần ôn mỗi ngày trong 14 ngày tới')}
           >
             {bars.map((b, i) => {
               const x = i * (bw + gap)

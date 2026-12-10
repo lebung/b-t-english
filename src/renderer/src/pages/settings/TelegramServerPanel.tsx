@@ -11,7 +11,7 @@ import { useApp } from '../../lib/store'
 
 const SERVER_COMMANDS: [string, string, string][] = [
   ['today', 'Today’s plan, due cards and streak', 'Kế hoạch hôm nay, thẻ cần ôn, chuỗi ngày'],
-  ['review', 'Review due flashcards (FSRS)', 'Ôn thẻ từ đến hạn (FSRS)'],
+  ['review', 'Review due flashcards (FSRS)', 'Ôn thẻ cần ôn (FSRS)'],
   ['word', 'Word of the day', 'Từ vựng của ngày'],
   ['quiz', 'Quick question on your weakest point', 'Câu hỏi nhanh về điểm yếu'],
   ['report', 'Habit report: day | week | month', 'Báo cáo: ngay | tuan | thang'],

@@ -316,7 +316,7 @@ function TutorHome({
   return (
     <div className="min-h-0 flex-1 overflow-y-auto pr-1">
       <PageHeader
-        title={L('Chat with your AI tutor', 'Trò chuyện với gia sư AI')}
+        title={L('AI tutor', 'Gia sư AI')}
         subtitle={L(
           'Choose a tutor style. Every message gets a natural reply, corrections with Vietnamese explanations and useful new words.',
           'Chọn phong cách gia sư. Mỗi tin nhắn đều được trả lời tự nhiên, sửa lỗi kèm giải thích tiếng Việt và gợi ý từ mới.',

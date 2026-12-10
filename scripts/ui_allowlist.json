@@ -130,6 +130,24 @@
       "counter": "names",
       "match": "^(Tổng quan|Overview)$",
       "reason": "Tiêu đề mục con trong trang Tiến độ, không phải tên trang đầu (PLAN 4.7: mục con được dùng)"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/DashboardPage.tsx",
+      "counter": "names",
+      "match": "^Tổng quan$",
+      "reason": "Tab con \"Tổng quan\" của trang Phân tích ISTQB (PLAN 2.7), không phải tên trang đầu (PLAN 4.7: tab con được dùng)"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/HomePage.tsx",
+      "counter": "names",
+      "match": "^Thi thử$",
+      "reason": "Nút \"Thi thử 40 câu\" bắt đầu đề thi thử chuẩn, không phải tên trang /istqb (đã là \"Hôm nay\")"
+    },
+    {
+      "file": "src/modules/code/renderer/pages/ExercisePage.tsx",
+      "counter": "names",
+      "match": "^Bài học$",
+      "reason": "Tab \"Bài học\" trong một bài tập Java (phần lý thuyết của bài), không phải tab Bài OCP /code/learn"
     }
   ]
 }

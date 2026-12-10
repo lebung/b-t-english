@@ -1,4 +1,5 @@
 // Mọi bài đã nộp (bất biến), có bộ lọc; chọn từ hai bài để so sánh và thấy rõ phần thay đổi
+import { NAMES } from '@shared/names'
 import {
   CheckCircle2,
   ChevronRight,
@@ -276,7 +277,7 @@ export default function IstqbHistoryPage() {
     <div className="space-y-6" data-testid="page-istqb-history">
       <PageHeader
         icon={<History />}
-        title="Lịch sử bài thi"
+        title={NAMES.istqb.history.vi}
         subtitle="Bài đã nộp được lưu nguyên trạng, không sửa hay xóa được. Chọn từ 2 bài để so sánh."
         actions={
           (data?.length ?? 0) >= 2 && (

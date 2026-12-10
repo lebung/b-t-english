@@ -162,7 +162,7 @@ export function GeneralSettings() {
           title={L('Voice engine', 'Bộ đọc')}
           desc={L(
             'Windows voices work offline. OpenAI / Gemini voices sound more natural and need an API key.',
-            'Giọng Windows chạy offline. Giọng OpenAI / Gemini tự nhiên hơn và cần API key.',
+            'Giọng Windows chạy trên máy, không cần mạng. Giọng OpenAI / Gemini tự nhiên hơn và cần API key.',
           )}
         >
           <Select
@@ -171,7 +171,7 @@ export function GeneralSettings() {
             className="w-48"
             aria-label={L('Voice engine', 'Bộ đọc')}
           >
-            <option value="system">{L('Windows voices (offline)', 'Giọng Windows (offline)')}</option>
+            <option value="system">{L('Windows voices (offline)', 'Giọng Windows (trên máy)')}</option>
             <option value="openai">OpenAI TTS</option>
             <option value="gemini">Gemini TTS</option>
           </Select>
@@ -194,7 +194,7 @@ export function GeneralSettings() {
               className="w-64"
               aria-label={L('Preferred Windows voice', 'Giọng Windows ưu tiên')}
             >
-              <option value="">{L('Automatic (fast offline voice)', 'Tự động (giọng offline, phát ngay)')}</option>
+              <option value="">{L('Automatic (fast offline voice)', 'Tự động (giọng trên máy, phát ngay)')}</option>
               {voices.map((v) => (
                 <option key={v.voiceURI} value={v.voiceURI}>
                   {v.name} ({v.lang})

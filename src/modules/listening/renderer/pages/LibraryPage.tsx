@@ -191,7 +191,7 @@ export default function LibraryPage() {
                   variant="secondary"
                   onClick={() => (setStatus('all'), setCefr(''), setTopic(''), setAccent(''), setQuery(''))}
                 >
-                  {L('Clear filters', 'Xoá bộ lọc')}
+                  {L('Clear filters', 'Xóa bộ lọc')}
                 </Button>
               }
             />

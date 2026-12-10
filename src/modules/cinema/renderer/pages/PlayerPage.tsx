@@ -108,12 +108,12 @@ export default function PlayerPage() {
   const error = detail.error ?? startError
   return (
     <div data-testid="page-cinema">
-      <BackLink to="/cinema" label={L('Cinema library', 'Thư viện phim')} className="mb-2" />
+      <BackLink to="/cinema" label={L('Interactive stories', 'Truyện tương tác')} className="mb-2" />
       {error ? (
         error.code === 'not_found' ? (
           <EmptyState
             icon={<Film />}
-            title={L('Film not found', 'Không tìm thấy phim')}
+            title={L('Story not found', 'Không tìm thấy truyện')}
             action={<Button onClick={() => navigate('/cinema')}>{L('Back to the library', 'Về thư viện')}</Button>}
           />
         ) : (
@@ -529,7 +529,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
             >
               <div className="max-w-2xl">
                 <div className="font-display text-4xl font-semibold tracking-[0.2em] md:text-5xl">
-                  {L('THE END', 'HẾT PHIM')}
+                  {L('THE END', 'HẾT TRUYỆN')}
                 </div>
                 <div
                   className="mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-body font-bold text-black"
@@ -575,7 +575,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
                       : L('Try for a better ending', 'Thử tìm kết tốt hơn')}
                   </Button>
                   <Button variant="secondary" onClick={() => navigate('/cinema')}>
-                    {L('More films', 'Phim khác')}
+                    {L('More stories', 'Truyện khác')}
                   </Button>
                 </div>
               </div>
@@ -596,7 +596,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
         <div ref={quizRef} className="mt-5" data-testid="cinema-quiz">
           <Card>
             <h3 className="mb-3 text-body font-semibold text-muted">
-              {L('Did you follow the scene?', 'Bạn có theo kịp cảnh phim?')}
+              {L('Did you follow the scene?', 'Bạn có theo kịp cảnh truyện?')}
             </h3>
             <div className="space-y-3">
               {quizOrder.map((qi, shown) => {
@@ -679,7 +679,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
               <p className="text-body text-faint">
                 {L(
                   'Useful phrases from the film will collect here.',
-                  'Các cụm từ hữu ích trong phim sẽ được gom ở đây.',
+                  'Các cụm từ hữu ích trong truyện sẽ được gom ở đây.',
                 )}
               </p>
             ) : (

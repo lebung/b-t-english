@@ -103,7 +103,7 @@ export function AskTab() {
             title={L('No questions yet', 'Chưa có câu hỏi')}
             body={L(
               'The AI answers using your real study data from the coach.',
-              'AI trả lời dựa trên dữ liệu học thật của bạn mà AI Coach ghi lại.',
+              'AI trả lời dựa trên dữ liệu học thật của bạn mà Huấn luyện AI ghi lại.',
             )}
           />
         ) : (

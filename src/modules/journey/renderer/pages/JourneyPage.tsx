@@ -60,7 +60,11 @@ export default function JourneyPage() {
       const r = await api('journey:roadmapGenerate', { useAi })
       roadmap.setData(r)
       if (r.fallbackReason)
-        toast({ kind: 'info', title: L('Offline roadmap created', 'Đã tạo lộ trình offline'), body: r.fallbackReason })
+        toast({
+          kind: 'info',
+          title: L('12-week plan created offline', 'Đã tạo kế hoạch 12 tuần (ngoại tuyến)'),
+          body: r.fallbackReason,
+        })
     } catch (err) {
       setGenError(toApiError(err))
     } finally {
@@ -82,10 +86,10 @@ export default function JourneyPage() {
     <div data-testid="page-journey">
       <PageHeader
         icon={<Map />}
-        title={L('Your journey', 'Hành trình của bạn')}
+        title={L('Journey', 'Hành trình')}
         subtitle={L(
-          'Roadmap, weekly plan, course path and goals in one place.',
-          'Lộ trình, kế hoạch tuần, khóa học và mục tiêu ở cùng một nơi.',
+          '12-week plan, weekly plan, course and goals in one place.',
+          'Kế hoạch 12 tuần, kế hoạch tuần, giáo trình và mục tiêu ở cùng một nơi.',
         )}
         actions={
           <>
@@ -94,7 +98,7 @@ export default function JourneyPage() {
               onClick={() => navigate('/journey/course')}
               data-testid="journey-open-course"
             >
-              {L('Course path', 'Lộ trình khóa học')}
+              {L('Course', 'Giáo trình')}
             </Button>
             <Button variant="ghost" icon={<Compass className="size-4" />} onClick={() => navigate('/assessment')}>
               {L('Placement test', 'Kiểm tra trình độ')}
@@ -116,7 +120,7 @@ export default function JourneyPage() {
               <Compass className="size-12 text-accent" />
             </motion.div>
             <div className="font-display text-subtitle font-semibold">
-              {L('Designing your roadmap…', 'Đang thiết kế lộ trình của bạn…')}
+              {L('Designing your 12-week plan…', 'Đang thiết kế kế hoạch 12 tuần…')}
             </div>
             <p className="max-w-md text-body text-muted">
               {L(
@@ -133,10 +137,10 @@ export default function JourneyPage() {
       ) : !data ? (
         <EmptyState
           icon={<Map />}
-          title={L('No roadmap yet', 'Chưa có lộ trình')}
+          title={L('No 12-week plan yet', 'Chưa có kế hoạch 12 tuần')}
           body={L(
             'Create a 12-week plan based on your levels, goals and interests. With an AI key it is written by AI; offline it uses proven rules.',
-            'Tạo kế hoạch 12 tuần dựa trên trình độ, mục tiêu và sở thích. Có khóa AI thì AI sẽ soạn; offline sẽ dùng bộ quy tắc đã kiểm chứng.',
+            'Tạo kế hoạch 12 tuần dựa trên trình độ, mục tiêu và sở thích. Có khóa AI thì AI sẽ soạn; không có thì dùng bộ quy tắc đã kiểm chứng.',
           )}
           action={
             <div className="flex flex-wrap justify-center gap-2">
@@ -146,10 +150,10 @@ export default function JourneyPage() {
                 onClick={() => void generate(true)}
                 data-testid="roadmap-generate"
               >
-                {L('Create my roadmap', 'Tạo lộ trình')}
+                {L('Create my 12-week plan', 'Tạo kế hoạch 12 tuần')}
               </Button>
               <Button icon={<WifiOff className="size-4" />} onClick={() => void generate(false)}>
-                {L('Offline version', 'Bản offline')}
+                {L('Offline version', 'Bản theo quy tắc')}
               </Button>
             </div>
           }
@@ -205,7 +209,7 @@ function RoadmapContent({
                   <AiBadge estimated={false} />
                 ) : (
                   <Badge tone="neutral">
-                    <WifiOff className="size-3" /> {L('Offline plan', 'Kế hoạch offline')}
+                    <WifiOff className="size-3" /> {L('Offline plan', 'Kế hoạch theo quy tắc')}
                   </Badge>
                 )}
                 <span className="text-caption text-faint">
@@ -334,7 +338,7 @@ function RoadmapContent({
         <GoalList title={L('Long-term goals', 'Mục tiêu dài hạn')} items={s.longTermGoals} />
       </div>
 
-      <Section title={L('12-week timeline', 'Lộ trình 12 tuần')}>
+      <Section title={L('12-week plan', 'Kế hoạch 12 tuần')}>
         <WeekTimeline key={data.id} data={data} onChange={onChange} />
       </Section>
 
@@ -443,7 +447,7 @@ function WeekTimeline({ data, onChange }: { data: RoadmapView; onChange: (r: Roa
           `Đã hoàn thành ${doneCount}/${data.weeks.length} tuần`,
         )}
         {data.currentWeek > data.weeks.length &&
-          ` · ${L('Roadmap finished – time to regenerate!', 'Đã hết lộ trình – hãy tạo lộ trình mới!')}`}
+          ` · ${L('12-week plan finished – time to make a new one!', 'Đã hết kế hoạch 12 tuần – hãy tạo kế hoạch mới!')}`}
       </div>
       <ol className="relative space-y-2 before:absolute before:top-4 before:bottom-4 before:left-[19px] before:w-px before:bg-line">
         {data.weeks.map((w) => {

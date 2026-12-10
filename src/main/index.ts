@@ -285,8 +285,8 @@ function createTray() {
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: vi ? 'Mở B&T English' : 'Open B&T English', click: () => showWindow() },
-      { label: vi ? 'Ôn thẻ từ' : 'Review flashcards', click: () => showWindow('/vocabulary/review') },
-      { label: vi ? 'Huấn luyện AI' : 'AI Coach', click: () => showWindow('/coach') },
+      { label: vi ? 'Ôn thẻ' : 'Review cards', click: () => showWindow('/vocabulary/review') },
+      { label: vi ? 'Huấn luyện AI' : 'AI coach', click: () => showWindow('/coach') },
       { type: 'separator' },
       {
         label: vi ? 'Thoát hẳn' : 'Quit',

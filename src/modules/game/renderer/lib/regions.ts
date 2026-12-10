@@ -138,7 +138,7 @@ export function stageName(stage: number): Bi {
   return STAGE_NAMES[Math.max(0, Math.min(STAGE_NAMES.length - 1, Math.floor(stage)))] as Bi
 }
 
-// Metadata của vùng theo khoá
+// Metadata của vùng theo khóa
 export function regionMeta(key: RegionKey): RegionMeta {
   return (REGION_LAYOUT.find((r) => r.key === key) ?? REGION_LAYOUT[0]) as RegionMeta
 }
@@ -160,7 +160,7 @@ export function xpToNextStage(r: Pick<RegionProgress, 'stageXp' | 'nextStageXp'>
   return Math.max(0, r.nextStageXp - r.stageXp)
 }
 
-// Màu tô địa danh theo giai đoạn: dùng biến theme, giai đoạn 5 màu vàng, vùng khoá màu xám
+// Màu tô địa danh theo giai đoạn: dùng biến theme, giai đoạn 5 màu vàng, vùng khóa màu xám
 export function stageColor(stage: number, unlocked = true): string {
   if (!unlocked) return 'var(--surface-3)'
   const s = Math.max(0, Math.min(MAX_STAGE, Math.floor(stage)))

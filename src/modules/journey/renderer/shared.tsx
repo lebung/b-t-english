@@ -60,22 +60,22 @@ export const MODULE_META: Record<string, { label: Bi; icon: LucideIcon; tone: st
     tone: 'text-rose-700 dark:text-rose-400 bg-rose-500/12',
   },
   cinema: {
-    label: { en: 'Cinema', vi: 'Điện ảnh' },
+    label: { en: 'Interactive stories', vi: 'Truyện tương tác' },
     icon: Clapperboard,
     tone: 'text-fuchsia-700 dark:text-fuchsia-400 bg-fuchsia-500/12',
   },
   voa: {
-    label: { en: 'Video lesson', vi: 'Video bài học' },
+    label: { en: 'VOA video course', vi: 'Khóa video VOA' },
     icon: Clapperboard,
     tone: 'text-red-700 dark:text-red-400 bg-red-500/12',
   },
   tutor: {
-    label: { en: 'AI Tutor', vi: 'Gia sư AI' },
+    label: { en: 'AI tutor', vi: 'Gia sư AI' },
     icon: MessageCircle,
     tone: 'text-indigo-700 dark:text-indigo-400 bg-indigo-500/12',
   },
   journey: {
-    label: { en: 'Course', vi: 'Khóa học' },
+    label: { en: 'Course', vi: 'Giáo trình' },
     icon: GraduationCap,
     tone: 'text-teal-700 dark:text-teal-400 bg-teal-500/12',
   },

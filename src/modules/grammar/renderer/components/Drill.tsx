@@ -347,7 +347,7 @@ function Feedback({
   )
 }
 
-// "Giải thích lỗi": hỏi gia sư AI vì sao sai (cần khoá AI)
+// "Giải thích lỗi": hỏi gia sư AI vì sao sai (cần khóa AI)
 export function ExplainMistake({
   topicId,
   answer,

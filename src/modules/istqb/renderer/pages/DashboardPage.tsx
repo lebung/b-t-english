@@ -3,6 +3,7 @@
 // - Theo chương và LO: chương và cấp K, xu hướng LO, bảng LO (mặc định ẩn LO chưa làm), chương qua từng bài, mục syllabus;
 // - Lỗ hổng: lỗ hổng nghiêm trọng (nút chính Chẩn đoán), kiểu lỗi lặp lại, hành vi làm bài.
 // Tab nằm trên đường dẫn (?tab=lo, ?tab=gaps) để quay lại đúng chỗ. Mỗi tab tối đa một nút chính.
+import { NAMES } from '@shared/names'
 import {
   Activity,
   AlertOctagon,
@@ -153,7 +154,7 @@ export default function IstqbDashboardPage() {
       {guard.dialog}
       <PageHeader
         icon={<BarChart3 />}
-        title="Phân tích năng lực"
+        title={NAMES.istqb.analytics.vi}
         subtitle="Điểm mạnh, điểm yếu và xu hướng từ chính các bài bạn đã làm. Mức hiểu là chỉ số học tập nội bộ, không phải điểm chính thức của ISTQB."
         actions={
           !empty && (

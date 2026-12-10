@@ -77,8 +77,10 @@ describe('game meta helpers', () => {
 
   it('labels activity actions with a safe fallback', () => {
     expect(actionLabel('reading_done').vi).toBe('Luyện đọc')
-    expect(actionLabel('something_new')).toEqual({ en: 'something_new', vi: 'something_new' })
-    expect(actionLabel('constructor')).toEqual({ en: 'constructor', vi: 'constructor' })
+    // Không hiện khóa nội bộ ra giao diện (PLAN 3.1, d-en-home-13)
+    expect(actionLabel('istqb_exam').vi).toBe('Bài thi ISTQB')
+    expect(actionLabel('something_new')).toEqual({ en: 'Activity', vi: 'Hoạt động' })
+    expect(actionLabel('constructor')).toEqual({ en: 'Activity', vi: 'Hoạt động' })
   })
 
   it('groups activity by day preserving order', () => {

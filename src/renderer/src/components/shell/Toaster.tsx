@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { AlertCircle, CheckCircle2, Info, Star, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { useL } from '../../i18n'
 import { useApp } from '../../lib/store'
 
 const ICON = { success: CheckCircle2, error: AlertCircle, info: Info, xp: Star }
@@ -11,6 +12,7 @@ export function Toaster() {
   const toasts = useApp((s) => s.toasts)
   const dismiss = useApp((s) => s.dismissToast)
   const navigate = useNavigate()
+  const L = useL()
   return (
     <div className="pointer-events-none fixed right-6 bottom-6 z-[60] flex w-80 flex-col gap-2" aria-live="polite">
       <AnimatePresence>
@@ -38,7 +40,11 @@ export function Toaster() {
                   </button>
                 )}
               </div>
-              <button onClick={() => dismiss(t.id)} className="text-faint hover:text-text" aria-label="Close">
+              <button
+                onClick={() => dismiss(t.id)}
+                className="text-faint hover:text-text"
+                aria-label={L('Close', 'Đóng')}
+              >
                 <X className="size-4" />
               </button>
             </motion.div>

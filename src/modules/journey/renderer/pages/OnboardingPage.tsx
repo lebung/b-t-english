@@ -1,17 +1,6 @@
 // Chào mừng: hồ sơ, mục tiêu, sở thích, lịch học, AI, xếp trình độ
 import { AnimatePresence, motion } from 'framer-motion'
-import {
-  ArrowLeft,
-  ArrowRight,
-  Bot,
-  Check,
-  Compass,
-  KeyRound,
-  Rocket,
-  SkipForward,
-  Sparkles,
-  WifiOff,
-} from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bot, Check, Compass, KeyRound, Rocket, SkipForward, WifiOff } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Cefr } from '@shared/content'
@@ -20,6 +9,7 @@ import { Badge, Button, CefrBadge, CharCount, ChoiceCard, ErrorState, Input, Sel
 import { useL, useTx } from '@/i18n'
 import { api, toApiError, useApi, type ApiError } from '@/lib/api'
 import { useApp } from '@/lib/store'
+import { BrandMark } from '@/components/shell/BrandMark'
 import { THEMES, session, type Bi } from '../shared'
 
 interface Draft {
@@ -212,11 +202,10 @@ export default function OnboardingPage() {
     <div data-testid="page-journey" className="relative flex h-full flex-col overflow-hidden">
       <header className="relative flex items-center justify-between px-8 pt-6">
         <div className="flex items-center gap-2.5">
-          <div className="flex size-9 items-center justify-center rounded-control bg-accent text-accent-ink">
-            <Sparkles className="size-5" />
-          </div>
-          <span className="font-display text-lg font-semibold">
-            Lingua <span className="text-accent">Quest</span>
+          {/* Cùng logo và tên như khung app (PLAN 3.1, d-en-home-08) */}
+          <BrandMark className="size-9 shrink-0" mode="english" />
+          <span className="text-lg font-semibold">
+            B&amp;T <span className="font-display text-accent">English</span>
           </span>
         </div>
         <div
@@ -263,7 +252,7 @@ export default function OnboardingPage() {
                 <p className="mx-auto mt-4 max-w-lg text-muted">
                   {L(
                     'From your very first word to IELTS 6.5 (B2). Answer a few questions and we will build a plan that fits you – it takes about 2 minutes.',
-                    'Từ những từ đầu tiên đến IELTS 6.5 (B2). Trả lời vài câu hỏi để chúng mình thiết kế lộ trình phù hợp với bạn – chỉ mất khoảng 2 phút.',
+                    'Từ những từ đầu tiên đến IELTS 6.5 (B2). Trả lời vài câu hỏi để chúng mình thiết kế kế hoạch học phù hợp với bạn – chỉ mất khoảng 2 phút.',
                   )}
                 </p>
                 <Button
@@ -461,7 +450,7 @@ export default function OnboardingPage() {
                 title={L('Supercharge with AI (optional)', 'Tăng sức mạnh với AI (tùy chọn)')}
                 subtitle={L(
                   'B&T English works fully offline. An AI key unlocks extra features.',
-                  'B&T English dùng được hoàn toàn offline. Thêm khóa AI để mở khóa tính năng nâng cao.',
+                  'B&T English dùng được đầy đủ, không cần mạng. Thêm khóa AI để mở khóa tính năng nâng cao.',
                 )}
               >
                 <div className="grid gap-3 md:grid-cols-2">
@@ -473,7 +462,7 @@ export default function OnboardingPage() {
                       {[
                         L('Detailed writing & speaking feedback', 'Chấm bài viết và bài nói chi tiết'),
                         L('A personal AI tutor to chat with', 'Gia sư AI trò chuyện cùng bạn'),
-                        L('Roadmap personalised by AI', 'Lộ trình do AI cá nhân hóa'),
+                        L('12-week plan personalised by AI', 'Kế hoạch 12 tuần do AI cá nhân hóa'),
                         L('Natural voices and speech recognition', 'Giọng đọc tự nhiên và nhận dạng giọng nói'),
                       ].map((t) => (
                         <li key={t} className="flex gap-2">
@@ -516,7 +505,7 @@ export default function OnboardingPage() {
                     data-testid="onboarding-skip-ai"
                   >
                     <WifiOff className="size-4" />{' '}
-                    {L('Skip – use offline mode for now', 'Bỏ qua – dùng chế độ offline trước')}
+                    {L('Skip – use offline mode for now', 'Bỏ qua – dùng không cần AI trước')}
                   </button>
                 )}
               </StepFrame>
@@ -527,7 +516,7 @@ export default function OnboardingPage() {
                 title={L('Last step: find your level', 'Bước cuối: xác định trình độ')}
                 subtitle={L(
                   'An adaptive test makes your plan much more accurate.',
-                  'Bài kiểm tra thích ứng giúp lộ trình chính xác hơn nhiều.',
+                  'Bài kiểm tra thích ứng giúp kế hoạch học chính xác hơn nhiều.',
                 )}
               >
                 <div className="grid gap-3 md:grid-cols-2">
@@ -567,7 +556,7 @@ export default function OnboardingPage() {
                       )}
                     </p>
                     <div className="mt-4 flex items-center gap-1 text-body font-semibold text-muted">
-                      {saving === 'skip' ? L('Saving…', 'Đang lưu…') : L('Go to my roadmap', 'Đến lộ trình của tôi')}{' '}
+                      {saving === 'skip' ? L('Saving…', 'Đang lưu…') : L('Go to my plan', 'Đến kế hoạch của tôi')}{' '}
                       <ArrowRight className="size-4 transition group-hover:translate-x-1" />
                     </div>
                   </button>

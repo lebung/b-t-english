@@ -1,4 +1,5 @@
 // Phía renderer của module journey: route và mục điều hướng
+import { NAMES } from '@shared/names'
 import { BookA, LayoutDashboard, Map } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
@@ -22,7 +23,7 @@ export const journeyRenderer: ModuleRenderer = {
     { path: '/journey/course/:lessonId', Component: CourseLessonPage },
   ],
   nav: [
-    { path: '/', label: { en: 'Dashboard', vi: 'Tổng quan' }, icon: LayoutDashboard, group: 'home', order: 0 },
+    { path: '/', label: NAMES.common.today, icon: LayoutDashboard, group: 'home', order: 0 },
     { path: '/journey', label: { en: 'Journey', vi: 'Hành trình' }, icon: Map, group: 'home', order: 1 },
   ],
   modeHome: {

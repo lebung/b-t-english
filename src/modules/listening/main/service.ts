@@ -330,7 +330,7 @@ export class ListeningService {
   deleteGenerated(id: string): null {
     const n = this.k.db.run("DELETE FROM generated_content WHERE id = ? AND kind = 'listening'", [id]).changes
     if (!n)
-      throw new UserError('not_found', 'Chỉ xoá được bài nghe do AI tạo. / Only AI-generated tracks can be deleted.')
+      throw new UserError('not_found', 'Chỉ xóa được bài nghe do AI tạo. / Only AI-generated tracks can be deleted.')
     return null
   }
 }

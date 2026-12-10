@@ -116,7 +116,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                     setActive((a) => Math.max(0, a - 1))
                   } else if (e.key === 'Enter') go(results[active])
                 }}
-                placeholder={L('Search lessons, stories, words, settings…', 'Tìm bài học, phim, từ vựng, cài đặt…')}
+                placeholder={L('Search lessons, stories, words, settings…', 'Tìm bài học, truyện, từ vựng, cài đặt…')}
                 className="h-14 flex-1 bg-transparent text-body-lg outline-none placeholder:text-faint"
               />
               <Kbd>Esc</Kbd>

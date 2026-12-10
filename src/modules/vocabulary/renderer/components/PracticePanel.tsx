@@ -298,7 +298,7 @@ function Session({ rounds, onExit, onAgain }: { rounds: Round[]; onExit: () => v
     <div className="mx-auto max-w-2xl" data-testid="practice-session">
       <div className="mb-4 flex items-center gap-3">
         <Button size="sm" variant="ghost" onClick={onExit}>
-          {L('Quit', 'Thoát')}
+          {L('Quit', 'Thóat')}
         </Button>
         <ProgressBar value={index} max={rounds.length} className="flex-1" />
         <span className="text-body text-muted tabular-nums">

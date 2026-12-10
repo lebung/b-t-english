@@ -59,7 +59,7 @@ export default function CertPage() {
     <div className="space-y-5" data-testid="page-code-cert">
       <PageHeader
         icon={<Award />}
-        title={L('Java certification (OCP)', 'Chứng chỉ Java (OCP)')}
+        title={L('OCP certification', 'Chứng chỉ OCP')}
         subtitle={`${data.exam.code} – ${data.exam.name}`}
         actions={
           <div className="flex flex-wrap gap-2">
@@ -132,7 +132,7 @@ export default function CertPage() {
           <div className="mt-3 space-y-3 text-body">
             <div>
               <div className="flex justify-between text-caption text-muted">
-                <span>{L('Lessons read', 'Bài học đã đọc')}</span>
+                <span>{L('OCP lessons read', 'Bài OCP đã đọc')}</span>
                 <span>
                   {read}/{data.areas.length}
                 </span>
@@ -195,7 +195,7 @@ export default function CertPage() {
                   onClick={() => navigate(`/code/cert/learn/${a.id}`)}
                   data-testid={`cert-lesson-${a.id}`}
                 >
-                  {L('Lesson', 'Bài học')}
+                  {L('Read lesson', 'Đọc bài')}
                 </Button>
                 <Button
                   size="sm"

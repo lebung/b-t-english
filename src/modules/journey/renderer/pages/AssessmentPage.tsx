@@ -244,7 +244,7 @@ function Intro({
             <Sparkles className="mt-0.5 size-4 shrink-0" />
             {L(
               "Don't guess wildly – an honest answer gives you a plan that fits.",
-              'Đừng đoán bừa – trả lời trung thực giúp lộ trình phù hợp hơn.',
+              'Đừng đoán bừa – trả lời trung thực giúp kế hoạch học phù hợp hơn.',
             )}
           </li>
         </ul>
@@ -565,7 +565,7 @@ function WritingTask({
           <span>
             {session.aiAvailable
               ? L('Graded by AI (estimate)', 'AI chấm (ước lượng)')
-              : L('Offline: rough estimate from text features', 'Offline: ước lượng thô theo đặc điểm văn bản')}
+              : L('Offline: rough estimate from text features', 'Ngoại tuyến: ước lượng thô theo đặc điểm văn bản')}
           </span>
         </div>
         {session.writing && <EstimateCard est={session.writing} />}
@@ -824,7 +824,7 @@ function ResultView({
           onClick={onRoadmap}
           data-testid="assessment-to-roadmap"
         >
-          {L('Build my roadmap', 'Tạo lộ trình của tôi')}
+          {L('Build my 12-week plan', 'Tạo kế hoạch 12 tuần')}
         </Button>
         <Button size="lg" onClick={onHome}>
           {L('Go to dashboard', 'Về trang tổng quan')}

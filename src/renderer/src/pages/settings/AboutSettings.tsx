@@ -121,7 +121,7 @@ export function AboutSettings() {
         <p className="mt-2 text-body text-muted">
           {L(
             'All lessons, stories, dialogues and the dictionary are original content written for B&T English. Open-source parts are credited below.',
-            'Toàn bộ bài học, phim tương tác, hội thoại và từ điển là nội dung gốc viết riêng cho B&T English. Các phần mã nguồn mở được ghi công bên dưới.',
+            'Toàn bộ bài học, truyện tương tác, hội thoại và từ điển là nội dung gốc viết riêng cho B&T English. Các phần mã nguồn mở được ghi công bên dưới.',
           )}
         </p>
         <ul className="mt-3 space-y-1 text-body text-muted">

@@ -72,7 +72,7 @@ export function GrammarPanel({ text, onChange }: { text: string; onChange: (t: s
         <SpellCheck2 className="size-5 text-accent" />
         <div className="min-w-0 flex-1">
           <div className="font-medium">
-            {L('Grammar & spelling check (offline)', 'Kiểm tra ngữ pháp & chính tả (offline)')}
+            {L('Grammar & spelling check (offline)', 'Kiểm tra ngữ pháp và chính tả (trên máy)')}
           </div>
           <div className="text-caption text-muted">
             LanguageTool {st.version} ·{' '}

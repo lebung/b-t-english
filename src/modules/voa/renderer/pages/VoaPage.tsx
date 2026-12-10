@@ -32,10 +32,10 @@ export default function VoaPage() {
     <div className="space-y-5" data-testid="page-voa">
       <PageHeader
         icon={<Clapperboard />}
-        title={L("Video course: Let's Learn English", "Khóa video: Let's Learn English")}
+        title={L('VOA video course', 'Khóa video VOA')}
         subtitle={L(
-          'Short video episodes for beginners (A1–A2): watch, read the conversation, learn the key words.',
-          'Phim ngắn cho người mới bắt đầu (A1–A2): xem video, đọc lời thoại, học từ mới.',
+          "Let's Learn English – short video episodes for beginners (A1–A2): watch, read the conversation, learn the key words.",
+          "Let's Learn English – video ngắn cho người mới bắt đầu (A1–A2): xem video, đọc lời thoại, học từ mới.",
         )}
         actions={
           data.next ? (

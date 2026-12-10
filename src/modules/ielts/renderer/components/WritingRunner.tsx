@@ -21,7 +21,7 @@ function loadDraft(v: Writing): Record<string, string> {
   }
 }
 
-// Xoá bản nháp đã lưu
+// Xóa bản nháp đã lưu
 export function clearWritingDraft(v: Writing) {
   try {
     localStorage.removeItem(draftKey(v))

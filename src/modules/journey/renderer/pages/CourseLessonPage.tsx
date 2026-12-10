@@ -148,7 +148,7 @@ export default function CourseLessonPage() {
     <div data-testid="page-journey" className="max-w-page-reading">
       <BackLink
         to={d ? `/journey/course?level=${d.cefr}` : '/journey/course'}
-        label={L('Course path', 'Lộ trình khóa học')}
+        label={L('Course', 'Giáo trình')}
         className="mb-2"
       />
       {lesson.loading && !d ? (

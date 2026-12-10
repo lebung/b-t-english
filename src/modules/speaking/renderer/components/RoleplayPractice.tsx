@@ -63,7 +63,7 @@ export function RoleplayPractice({
         error={noKeyError(
           L(
             'AI role-plays need a Gemini or OpenAI key so the character can answer you. Without a key, try the scripted scenarios (marked “Scripted scenario”) – they work offline.',
-            'Nhập vai với AI cần key Gemini hoặc OpenAI để nhân vật trả lời bạn. Không có key, hãy thử các “Kịch bản hội thoại” – dùng được offline.',
+            'Nhập vai với AI cần key Gemini hoặc OpenAI để nhân vật trả lời bạn. Không có key, hãy thử các “Kịch bản hội thoại” – dùng được không cần mạng.',
           ),
         )}
       />

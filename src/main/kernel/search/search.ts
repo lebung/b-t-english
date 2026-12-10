@@ -5,7 +5,13 @@ import type { ContentRegistry } from '../content/registry'
 
 // Các trang trong app tìm được bằng Ctrl+K
 export const PAGES: { id: string; title: string; titleVi: string; route: string; keywords: string }[] = [
-  { id: 'dashboard', title: 'Dashboard', titleVi: 'Trang chủ', route: '/', keywords: 'home today plan' },
+  {
+    id: 'dashboard',
+    title: 'Today',
+    titleVi: 'Hôm nay',
+    route: '/',
+    keywords: 'home dashboard plan trang chủ tổng quan',
+  },
   {
     id: 'journey',
     title: 'Journey',
@@ -42,7 +48,13 @@ export const PAGES: { id: string; title: string; titleVi: string; route: string;
     route: '/grammar',
     keywords: 'ngữ pháp tense',
   },
-  { id: 'cinema', title: 'Cinema Mode', titleVi: 'Rạp phim', route: '/cinema', keywords: 'phim story interactive' },
+  {
+    id: 'cinema',
+    title: 'Interactive stories',
+    titleVi: 'Truyện tương tác',
+    route: '/cinema',
+    keywords: 'phim rạp phim cinema story',
+  },
   {
     id: 'vocabulary',
     title: 'Vocabulary',
@@ -50,21 +62,21 @@ export const PAGES: { id: string; title: string; titleVi: string; route: string;
     route: '/vocabulary',
     keywords: 'từ vựng flashcard ôn tập',
   },
-  { id: 'tutor', title: 'AI Tutor', titleVi: 'Gia sư AI', route: '/tutor', keywords: 'chat gia sư hỏi' },
+  { id: 'tutor', title: 'AI tutor', titleVi: 'Gia sư AI', route: '/tutor', keywords: 'chat gia sư hỏi' },
   {
     id: 'game',
-    title: 'Adventure Map',
-    titleVi: 'Bản đồ phiêu lưu',
+    title: 'Adventure',
+    titleVi: 'Phiêu lưu',
     route: '/game',
-    keywords: 'map quest achievement xp level',
+    keywords: 'map quest achievement xp level bản đồ',
   },
   { id: 'stats', title: 'Statistics', titleVi: 'Thống kê', route: '/stats', keywords: 'thống kê biểu đồ progress' },
   {
     id: 'library',
-    title: 'Favorites & Bookmarks',
-    titleVi: 'Yêu thích & đánh dấu',
+    title: 'Favorites',
+    titleVi: 'Yêu thích',
     route: '/library',
-    keywords: 'yêu thích bookmark',
+    keywords: 'yêu thích bookmark đánh dấu',
   },
   {
     id: 'settings',

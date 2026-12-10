@@ -156,7 +156,7 @@ function OverviewBody({ data, offset, onReload }: { data: CoachOverview; offset:
           icon={<Layers />}
           label={L('Words saved / reviews', 'Từ mới / lượt ôn')}
           value={`${s.wordsSaved} / ${s.reviews}`}
-          sub={L(`${s.reviewBacklog} cards due`, `${s.reviewBacklog} thẻ đến hạn`)}
+          sub={L(`${s.reviewBacklog} cards due`, `${s.reviewBacklog} thẻ cần ôn`)}
         />
         <StatTile
           icon={<CalendarCheck />}
@@ -177,7 +177,7 @@ function OverviewBody({ data, offset, onReload }: { data: CoachOverview; offset:
           title={L('No habit data for this period yet', 'Chưa có dữ liệu thói quen trong kỳ này')}
           body={L(
             'Study a little and come back – the coach records when and how you learn automatically.',
-            'Hãy học một chút rồi quay lại – AI Coach tự ghi lại bạn học lúc nào và học gì.',
+            'Hãy học một chút rồi quay lại – Huấn luyện AI tự ghi lại bạn học lúc nào và học gì.',
           )}
         />
       ) : (
@@ -338,7 +338,7 @@ function InsightCard({ data, offset, onChanged }: { data: CoachOverview; offset:
               ? report.data
                 ? L('Re-analyse with AI', 'AI phân tích lại')
                 : L('Analyse with AI', 'Phân tích bằng AI')
-              : L('Analyse (offline)', 'Phân tích (offline)')}
+              : L('Analyse (offline)', 'Phân tích (theo quy tắc)')}
           </Button>
         </div>
       </div>
@@ -347,7 +347,7 @@ function InsightCard({ data, offset, onChanged }: { data: CoachOverview; offset:
         <p className="mb-3 text-caption text-faint">
           {L(
             'No AI key configured – advice is rule-based. Add a key in AI Settings for personalised analysis.',
-            'Chưa có API key AI – lời khuyên đang theo quy tắc. Thêm key trong Cài đặt AI để được phân tích cá nhân hoá.',
+            'Chưa có API key AI – lời khuyên đang theo quy tắc. Thêm key trong Cài đặt AI để được phân tích cá nhân hóa.',
           )}{' '}
           <button className="text-accent underline" onClick={() => navigate('/settings/ai')}>
             {L('AI Settings', 'Cài đặt AI')}

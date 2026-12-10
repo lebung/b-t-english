@@ -14,6 +14,12 @@ export const cinemaRenderer: ModuleRenderer = {
     { path: '/cinema/:id', Component: PlayerPage },
   ],
   nav: [
-    { path: '/cinema', label: { en: 'Cinema Mode', vi: 'Rạp phim' }, icon: Clapperboard, group: 'play', order: 21 },
+    {
+      path: '/cinema',
+      label: { en: 'Interactive stories', vi: 'Truyện tương tác' },
+      icon: Clapperboard,
+      group: 'play',
+      order: 21,
+    },
   ],
 }

@@ -31,10 +31,10 @@ export function GoalsPanel({ reloadKey }: { reloadKey: number }) {
       <EmptyState
         icon={<Target />}
         title={L('No goals yet', 'Chưa có mục tiêu')}
-        body={L('Set a goal in your Journey to track it here.', 'Đặt mục tiêu trong Lộ trình để theo dõi tại đây.')}
+        body={L('Set a goal in your Journey to track it here.', 'Đặt mục tiêu trong Hành trình để theo dõi tại đây.')}
         action={
           <Button size="sm" variant="secondary" onClick={() => navigate('/journey')}>
-            {L('Open Journey', 'Mở Lộ trình')}
+            {L('Open Journey', 'Mở Hành trình')}
           </Button>
         }
       />

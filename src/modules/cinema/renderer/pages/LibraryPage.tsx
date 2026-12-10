@@ -68,7 +68,7 @@ export default function LibraryPage() {
     if (!deleting) return
     try {
       await api('cinema:deleteStory', { id: deleting.id })
-      toast({ kind: 'success', title: L('Story deleted', 'Đã xóa phim') })
+      toast({ kind: 'success', title: L('Story deleted', 'Đã xóa truyện') })
       void reload()
     } catch (err) {
       toast({ kind: 'error', title: toApiError(err).message })
@@ -81,10 +81,10 @@ export default function LibraryPage() {
     <div data-testid="page-cinema">
       <PageHeader
         icon={<Clapperboard />}
-        title={L('Cinema Mode', 'Rạp phim')}
+        title={L('Interactive stories', 'Truyện tương tác')}
         subtitle={L(
-          'Interactive mini-films: listen, choose what to say, and change the ending.',
-          'Phim tương tác: nghe, chọn câu nói và thay đổi cái kết.',
+          'Illustrated, voiced stories: listen, choose what to say, and change the ending.',
+          'Truyện có hình và tiếng: nghe, chọn câu nói và thay đổi cái kết.',
         )}
         actions={
           <Button
@@ -93,7 +93,7 @@ export default function LibraryPage() {
             onClick={() => setCreating(true)}
             data-testid="cinema-create"
           >
-            {L('Create a story with AI', 'Tạo phim bằng AI')}
+            {L('Create a story with AI', 'Tạo truyện bằng AI')}
           </Button>
         }
       />
@@ -185,15 +185,15 @@ export default function LibraryPage() {
           {stories.length === 0 ? (
             <EmptyState
               icon={<Film />}
-              title={L('No films here yet', 'Chưa có phim nào ở đây')}
+              title={L('No stories here yet', 'Chưa có truyện nào ở đây')}
               body={
                 filter === 'ai'
-                  ? L('Create your own original story with AI.', 'Hãy tạo một bộ phim của riêng bạn bằng AI.')
+                  ? L('Create your own original story with AI.', 'Hãy tạo một truyện của riêng bạn bằng AI.')
                   : L('Try another filter.', 'Thử bộ lọc khác.')
               }
               action={
                 filter === 'ai' ? (
-                  <Button onClick={() => setCreating(true)}>{L('Create a story', 'Tạo phim')}</Button>
+                  <Button onClick={() => setCreating(true)}>{L('Create a story', 'Tạo truyện')}</Button>
                 ) : undefined
               }
             />
@@ -221,7 +221,7 @@ export default function LibraryPage() {
       />
       <ConfirmDialog
         open={!!deleting}
-        title={L('Delete this AI story?', 'Xóa phim AI này?')}
+        title={L('Delete this AI story?', 'Xóa truyện AI này?')}
         body={L(
           `“${deleting?.title ?? ''}” and its progress will be removed.`,
           `“${deleting?.title ?? ''}” và tiến độ xem sẽ bị xóa.`,
@@ -367,7 +367,7 @@ function CreateStoryModal({
     <Modal
       open={open}
       onClose={() => !pending && onClose()}
-      title={L('Create an original story', 'Tạo một bộ phim mới')}
+      title={L('Create an original story', 'Tạo một truyện mới')}
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={pending}>
@@ -380,7 +380,7 @@ function CreateStoryModal({
             icon={<WandSparkles className="size-4" />}
             data-testid="cinema-generate"
           >
-            {pending ? L('Writing your film…', 'Đang viết kịch bản…') : L('Create', 'Tạo phim')}
+            {pending ? L('Writing your story…', 'Đang viết kịch bản…') : L('Create', 'Tạo truyện')}
           </Button>
         </>
       }
@@ -390,7 +390,7 @@ function CreateStoryModal({
           <p className="rounded-card border border-warning/30 bg-warning/10 p-3 text-body">
             {L(
               'This feature needs an AI key (Gemini or OpenAI). The 7 bundled films work offline.',
-              'Tính năng này cần API key (Gemini hoặc OpenAI). 7 phim có sẵn vẫn xem được offline.',
+              'Tính năng này cần API key (Gemini hoặc OpenAI). 7 truyện có sẵn vẫn xem được, không cần mạng.',
             )}
           </p>
         )}
@@ -433,7 +433,7 @@ function CreateStoryModal({
         <p className="text-caption text-faint">
           {L(
             'Stories are original and checked automatically: every path must reach an ending.',
-            'Phim do AI viết mới hoàn toàn và được kiểm tra tự động: mọi nhánh đều phải dẫn tới một cái kết.',
+            'Truyện do AI viết mới hoàn toàn và được kiểm tra tự động: mọi nhánh đều phải dẫn tới một cái kết.',
           )}
         </p>
         {error && <ErrorState error={error} />}

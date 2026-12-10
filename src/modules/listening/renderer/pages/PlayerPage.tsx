@@ -101,7 +101,7 @@ function TrackView({ detail, onSaved }: { detail: TrackDetail; onSaved: () => vo
     setConfirmDelete(false)
     try {
       await api('listening:deleteGenerated', { id: track.id })
-      toast({ kind: 'success', title: L('Track deleted', 'Đã xoá bài nghe') })
+      toast({ kind: 'success', title: L('Track deleted', 'Đã xóa bài nghe') })
       navigate('/listening')
     } catch (err) {
       toast({ kind: 'error', title: err instanceof Error ? err.message : String(err) })
@@ -137,7 +137,7 @@ function TrackView({ detail, onSaved }: { detail: TrackDetail; onSaved: () => vo
               <FavoriteButton kind="listening" refId={track.id} title={track.title} />
               {summary.source === 'ai' && (
                 <IconButton
-                  label={L('Delete this AI track', 'Xoá bài do AI tạo')}
+                  label={L('Delete this AI track', 'Xóa bài do AI tạo')}
                   onClick={() => setConfirmDelete(true)}
                 >
                   <Trash2 className="size-4" />
@@ -233,12 +233,12 @@ function TrackView({ detail, onSaved }: { detail: TrackDetail; onSaved: () => vo
 
       <ConfirmDialog
         open={confirmDelete}
-        title={L('Delete this track?', 'Xoá bài nghe này?')}
+        title={L('Delete this track?', 'Xóa bài nghe này?')}
         body={L(
           'The AI-generated script will be removed. Your attempt history is kept.',
-          'Kịch bản do AI tạo sẽ bị xoá. Lịch sử luyện tập vẫn được giữ.',
+          'Kịch bản do AI tạo sẽ bị xóa. Lịch sử luyện tập vẫn được giữ.',
         )}
-        confirmLabel={L('Delete', 'Xoá')}
+        confirmLabel={L('Delete', 'Xóa')}
         danger
         onConfirm={() => void remove()}
         onCancel={() => setConfirmDelete(false)}
