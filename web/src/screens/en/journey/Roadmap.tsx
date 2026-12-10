@@ -1,4 +1,4 @@
-// Hành trình (JourneyPage của desktop): lộ trình 12 tuần AI/offline, dự báo, thói quen, ghi chú, kỹ năng, mục tiêu
+// Kế hoạch 12 tuần (phần kế hoạch của JourneyPage desktop): AI/ngoại tuyến, dự báo, thói quen, ghi chú, kỹ năng, mục tiêu
 import {
   CheckCircle2,
   ChevronDown,
@@ -58,11 +58,12 @@ import {
 } from '../../../lib/en-path/journeyCore'
 import { client, useApp } from '../../../store'
 import { HelpButton, shortDate, SkillGrid, themeLabel, useLoad } from './parts'
+import { NAMES } from '@shared/names'
 
 const ROUTINE_VI: Record<string, string> = { ...SKILL_VI, cinema: 'Truyện', review: 'Ôn tập' }
 
 export default function Roadmap() {
-  usePageTitle('Lộ trình 12 tuần', { back: '/journey' })
+  usePageTitle(NAMES.english.plan12w.vi, { back: '/journey' })
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const cache = useApp((s) => s.cache)
@@ -85,7 +86,7 @@ export default function Roadmap() {
       try {
         ai = await aiRoadmap(client, input)
       } catch (e) {
-        setNotice(`Đã tạo lộ trình offline. ${aiErrorText(e)}`)
+        setNotice(`Đã tạo kế hoạch không cần mạng. ${aiErrorText(e)}`)
       }
     const built = buildRoadmap(input, ai)
     commit(roadmapRows(useApp.getState().cache, built, new Date()).rows)
@@ -105,10 +106,10 @@ export default function Roadmap() {
     <div>
       <div className="grid grid-cols-2 gap-2">
         <Button icon={<GraduationCap className="size-4" />} onClick={() => navigate('/journey/course')}>
-          Khóa học
+          Giáo trình
         </Button>
         <Button icon={<Compass className="size-4" />} onClick={() => navigate('/journey/assessment')}>
-          Kiểm tra trình độ
+          Bài xếp lớp
         </Button>
       </div>
 
@@ -132,7 +133,7 @@ export default function Roadmap() {
         {generating || params.get('generate') === '1' ? (
           <Card padding="lg" className="flex flex-col items-center gap-3 text-center">
             <Compass className="size-10 animate-spin text-accent [animation-duration:6s]" />
-            <div className="font-display text-lg font-semibold">Đang thiết kế lộ trình của bạn…</div>
+            <div className="font-display text-lg font-semibold">Đang soạn kế hoạch 12 tuần của bạn…</div>
             <p className="max-w-sm text-sm text-muted">
               Đang xem trình độ, mục tiêu và sở thích của bạn để lên kế hoạch 12 tuần tới.
             </p>
@@ -148,20 +149,20 @@ export default function Roadmap() {
                   disabled={!library.data}
                   onClick={() => void generate(true)}
                 >
-                  Tạo lộ trình
+                  Tạo kế hoạch
                 </Button>
                 <Button
                   icon={<WifiOff className="size-4" />}
                   disabled={!library.data}
                   onClick={() => void generate(false)}
                 >
-                  Bản offline
+                  Tạo không cần mạng
                 </Button>
               </div>
             }
           >
-            Chưa có lộ trình. Tạo kế hoạch 12 tuần dựa trên trình độ, mục tiêu và sở thích: có mạng thì AI soạn, offline
-            thì dùng bộ quy tắc đã kiểm chứng.
+            Chưa có kế hoạch 12 tuần. Tạo kế hoạch dựa trên trình độ, mục tiêu và sở thích: có mạng thì AI soạn, ngoại
+            tuyến thì dùng bộ quy tắc đã kiểm chứng.
           </Empty>
         ) : (
           <RoadmapContent data={data} canRegenerate={!!library.data} onRegenerate={(ai) => void generate(ai)} />
@@ -198,16 +199,18 @@ function RoadmapContent({
                 <Chip tone="accent">AI soạn</Chip>
               ) : (
                 <Chip>
-                  <WifiOff className="size-3" /> Kế hoạch offline
+                  <WifiOff className="size-3" /> Soạn theo quy tắc
                 </Chip>
               )}
               <span>Bắt đầu {shortDate(data.startDate)}</span>
             </div>
-            <h1 className="mt-2 font-display text-lg font-semibold leading-snug">{s.headline || 'Lộ trình 12 tuần'}</h1>
+            <h1 className="mt-2 font-display text-lg font-semibold leading-snug">
+              {s.headline || NAMES.english.plan12w.vi}
+            </h1>
           </div>
           <button
             type="button"
-            aria-label="Tạo lại lộ trình"
+            aria-label="Tạo lại kế hoạch"
             disabled={!canRegenerate}
             onClick={() => setConfirm(true)}
             className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2 disabled:opacity-40"
@@ -287,7 +290,7 @@ function RoadmapContent({
 
       <SectionTitle
         action={
-          <HelpButton title="Lộ trình 12 tuần">
+          <HelpButton title={NAMES.english.plan12w.vi}>
             <p>
               Mỗi tuần có chủ đề, kỹ năng trọng tâm và các mục tiêu cụ thể. Kế hoạch hằng ngày ưu tiên kỹ năng của tuần
               hiện tại.
@@ -299,14 +302,14 @@ function RoadmapContent({
           </HelpButton>
         }
       >
-        Lộ trình 12 tuần
+        Các tuần
       </SectionTitle>
       <WeekTimeline data={data} />
 
-      <Sheet open={confirm} onClose={() => setConfirm(false)} title="Tạo lại lộ trình?">
+      <Sheet open={confirm} onClose={() => setConfirm(false)} title="Tạo lại kế hoạch 12 tuần?">
         <div className="space-y-3 px-4 pb-4">
           <p className="text-sm text-muted">
-            Lộ trình mới thay cho lộ trình hiện tại (ghi chú của bạn được giữ lại). Lộ trình cũ vẫn được lưu trên máy
+            Kế hoạch mới thay cho kế hoạch hiện tại (ghi chú của bạn được giữ lại). Kế hoạch cũ vẫn được lưu trên máy
             tính.
           </p>
           <Button
@@ -328,7 +331,7 @@ function RoadmapContent({
               onRegenerate(false)
             }}
           >
-            Tạo lại bản offline
+            Tạo lại không cần mạng
           </Button>
         </div>
       </Sheet>
@@ -364,7 +367,7 @@ function WeekTimeline({ data }: { data: RoadmapView }) {
     <>
       {data.currentWeek > data.weeks.length && (
         <div className="mb-2">
-          <Notice>Đã hết lộ trình – hãy tạo lộ trình mới!</Notice>
+          <Notice>Đã hết kế hoạch 12 tuần – hãy tạo kế hoạch mới!</Notice>
         </div>
       )}
       <ListCard>
@@ -450,7 +453,7 @@ function NotesCard({ data }: { data: RoadmapView }) {
         }}
         rows={3}
         maxLength={5000}
-        placeholder="Ghi lại điều bạn muốn nhớ về lộ trình…"
+        placeholder="Ghi lại điều bạn muốn nhớ về kế hoạch…"
         className="w-full rounded-control border border-line bg-surface-2 p-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
       />
       <div className="mt-2 flex items-center justify-end gap-3">

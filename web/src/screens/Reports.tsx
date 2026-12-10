@@ -1,6 +1,7 @@
 // Báo cáo huấn luyện viên: dùng lại danh sách báo cáo của AI Coach (tạo báo cáo, chi tiết, áp dụng kế hoạch)
 import { Compass } from 'lucide-react'
 import { lazy } from 'react'
+import { NAMES } from '@shared/names'
 import { usePageTitle } from '../components/Page'
 import { RowLink } from '../components/ui'
 
@@ -8,7 +9,7 @@ import { RowLink } from '../components/ui'
 const ReportsList = lazy(() => import('./en/coach/Reports').then((m) => ({ default: m.ReportsList })))
 
 export function Reports() {
-  usePageTitle('Báo cáo', { back: '/learn' })
+  usePageTitle(NAMES.english.coachReports.vi, { back: '/learn' })
   return (
     <div>
       <div className="mb-3 overflow-hidden rounded-card border border-line bg-surface shadow-card">
@@ -18,8 +19,8 @@ export function Reports() {
               <Compass className="size-5" />
             </span>
             <span className="min-w-0">
-              <span className="block font-semibold">AI Coach</span>
-              <span className="block text-caption text-muted">Thói quen học, hỏi AI, lịch thông báo</span>
+              <span className="block font-semibold">{NAMES.english.coach.vi}</span>
+              <span className="block text-caption text-muted">Thói quen học, hỏi AI, lịch nhắc</span>
             </span>
           </span>
         </RowLink>

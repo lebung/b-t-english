@@ -1,4 +1,4 @@
-// VOA "Let's Learn English" trên điện thoại: như VoaService của desktop (danh sách bài, hoàn thành, từ khoá)
+// VOA "Let's Learn English" trên điện thoại: như VoaService của desktop (danh sách bài, hoàn thành, từ khóa)
 // File nội dung ~400 KB: chỉ các màn VOA (tải lười) import file này
 import lessonsJson from '@content/packs/voa-lle/lessons.json'
 import type { Cefr } from '@shared/content'
@@ -75,7 +75,7 @@ export function voaNeighbours(id: string, lessons: VoaLesson[] = VOA_LESSONS) {
   return { prev: i > 0 ? (lessons[i - 1] ?? null) : null, next: i >= 0 ? (lessons[i + 1] ?? null) : null }
 }
 
-// Từ khoá của bài thành từ lưu vào kho, kèm dòng thoại chứa từ (như bankWords của desktop)
+// Từ khóa của bài thành từ lưu vào kho, kèm dòng thoại chứa từ (như bankWords của desktop)
 export function voaWordSeeds(l: VoaLesson): WordSeed[] {
   return l.keyWords.map((w) => {
     const re = new RegExp(`\\b${w.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i')
@@ -94,16 +94,16 @@ export function voaWordSeeds(l: VoaLesson): WordSeed[] {
   })
 }
 
-// Số từ khoá đã có trong kho
+// Số từ khóa đã có trong kho
 export const voaSavedCount = (cache: SyncCache | null, l: VoaLesson) =>
   l.keyWords.filter((w) => hasWord(cache, w.word)).length
 
-// Lưu tất cả từ khoá vào kho (không XP)
+// Lưu tất cả từ khóa vào kho (không XP)
 export function voaSaveWordsRows(cache: SyncCache | null, l: VoaLesson, now: Date) {
   return saveWordsRows(cache, voaWordSeeds(l), now, 'import')
 }
 
-// Hoàn thành bài: lesson_attempts, từ khoá vào kho, listening_done (XP nghe một lần); null nếu đã học
+// Hoàn thành bài: lesson_attempts, từ khóa vào kho, listening_done (XP nghe một lần); null nếu đã học
 export function voaCompleteRows(
   cache: SyncCache | null,
   l: VoaLesson,

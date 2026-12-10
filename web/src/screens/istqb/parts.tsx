@@ -178,7 +178,7 @@ export function clearRun(userId: string) {
   kv.remove(runKey(userId))
 }
 
-// Tuỳ chọn luyện (thêm giờ, xem đáp án ngay) nhớ theo máy
+// Tùy chọn luyện (thêm giờ, xem đáp án ngay) nhớ theo máy
 const PREF_KEY = 'lq.istqb.prefs'
 export interface IstqbPrefs {
   nonNative: boolean

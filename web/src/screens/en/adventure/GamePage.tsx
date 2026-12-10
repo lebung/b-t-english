@@ -19,7 +19,7 @@ import {
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { addDays, localDateKey } from '@core/dates'
-import type { GeneratedQuest } from '@core/game'
+import { levelTitleBi, type GeneratedQuest } from '@core/game'
 import type { Achievement, GameState, Quest, RegionKey, RegionProgress } from '@shared/types'
 import { estimateTextWidth } from '@shared/chartAxis'
 import { chartFontPx, useElementWidth } from '../../../components/chart'
@@ -50,7 +50,6 @@ import {
   accentThemes,
   arcPath,
   filterAchievements,
-  LEVEL_TITLE_VI,
   MAP_SIZE,
   MASTERY_REQUIRED_STAGE,
   MAX_STAGE,
@@ -136,9 +135,7 @@ function Hero({ game, todayMinutes, dailyGoal }: { game: GameState; todayMinutes
         <LevelCrest level={game.level} />
         <div className="min-w-0 flex-1">
           <div className="text-caption font-semibold text-muted">Cấp {game.level}</div>
-          <div className="truncate text-subtitle font-semibold text-accent">
-            {LEVEL_TITLE_VI[game.levelTitle] ?? game.levelTitle}
-          </div>
+          <div className="truncate text-subtitle font-semibold text-accent">{levelTitleBi(game.levelTitle).vi}</div>
           <ProgressBar className="mt-2" value={game.xpIntoLevel / Math.max(1, game.xpForNextLevel)} />
           <div className="mt-1 flex justify-between gap-2 font-mono text-caption text-faint">
             <span>

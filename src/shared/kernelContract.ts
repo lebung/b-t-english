@@ -43,7 +43,7 @@ const Provider = z.enum(USER_PROVIDERS)
 const Id = z.object({ id: z.number().int().positive() })
 const shortText = (max: number) => z.string().max(max)
 
-// Schema cập nhật hồ sơ (mọi trường đều tuỳ chọn)
+// Schema cập nhật hồ sơ (mọi trường đều tùy chọn)
 export const ProfilePatchSchema = z.object({
   displayName: shortText(60).optional(),
   selfReportedLevel: z.enum(['beginner', 'elementary', 'intermediate', 'upper', 'advanced']).optional(),
@@ -129,7 +129,7 @@ const Bytes = z.instanceof(Uint8Array).refine((b) => b.byteLength <= 25 * 1024 *
 // Trạng thái tài khoản online
 export interface CloudStatusView {
   configured: boolean
-  /** Máy chủ gắn sẵn trong bản cài: không cần nhập URL/khoá. */
+  /** Máy chủ gắn sẵn trong bản cài: không cần nhập URL/khóa. */
   builtIn?: boolean
   url: string | null
   signedIn: boolean
@@ -360,7 +360,7 @@ export const kernelContract = {
 
   // Bot Telegram
   'telegram:status': channel<TelegramStatus>()(NoInput),
-  // Kiểm tra token với Telegram (getMe) rồi mới lưu dạng mã hoá
+  // Kiểm tra token với Telegram (getMe) rồi mới lưu dạng mã hóa
   'telegram:setToken': channel<TelegramStatus>()(z.object({ token: z.string().trim().min(10).max(200) })),
   'telegram:removeToken': channel<TelegramStatus>()(NoInput),
   'telegram:unlink': channel<TelegramStatus>()(NoInput),
@@ -406,9 +406,9 @@ export const kernelContract = {
     z.object({ email: z.email().max(200), code: z.string().regex(/^[0-9]{6,10}$/) }),
   ),
   'cloud:signOut': channel<CloudStatusView>()(NoInput),
-  // Xoá mọi dòng, thiết bị và bản sao lưu của tài khoản trên server rồi đăng xuất
+  // Xóa mọi dòng, thiết bị và bản sao lưu của tài khoản trên server rồi đăng xuất
   'cloud:deleteMyData': channel<CloudStatusView>()(NoInput),
-  // Xoá tài khoản: server xoá dữ liệu và tài khoản đăng nhập, máy này xoá sạch rồi khởi động lại
+  // Xóa tài khoản: server xóa dữ liệu và tài khoản đăng nhập, máy này xóa sạch rồi khởi động lại
   'cloud:deleteAccount': channel<null>()(NoInput),
   'cloud:devices': channel<CloudDeviceView[]>()(NoInput),
   'cloud:backups': channel<CloudBackupView[]>()(NoInput),
@@ -434,7 +434,7 @@ export const kernelContract = {
   'data:exportJson': channel<{ file: string } | null>()(NoInput),
   'data:exportVocabCsv': channel<{ file: string } | null>()(NoInput),
   'data:importVocab': channel<{ added: number; merged: number; skipped: number } | null>()(NoInput),
-  // Xoá quá trình học của một chế độ, trên máy và trên tài khoản online (không sao lưu)
+  // Xóa quá trình học của một chế độ, trên máy và trên tài khoản online (không sao lưu)
   'data:resetMode': channel<{ mode: AppMode; cloud: boolean; localRows: number }>()(
     z.object({ mode: z.enum(APP_MODES) }),
   ),

@@ -398,7 +398,7 @@ export const favoriteRefs = (cache: SyncCache | null) =>
       .map(([, d]) => s(d.ref)),
   )
 
-// Bật/tắt yêu thích (bảng favorites, khoá kind:ref)
+// Bật/tắt yêu thích (bảng favorites, khóa kind:ref)
 export function toggleFavoriteRow(cache: SyncCache | null, ref: string, title: string, now: Date): PushRow {
   const key = favoriteKey(ref)
   if (rowAt(cache, 'favorites', key)) return updateRow(cache, 'favorites', key, {}, now, true)

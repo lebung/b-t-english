@@ -1,4 +1,4 @@
-// Danh sách bài VOA: Level 1 (A1) và Level 2 (A2), bài đã học có dấu, nút học tiếp
+// Danh sách bài VOA: Cấp 1 (A1) và Cấp 2 (A2), bài đã học có dấu, nút học tiếp
 import { CheckCircle2, ExternalLink, Play, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -6,11 +6,12 @@ import { usePageTitle } from '../../../components/Page'
 import { Button, Card, Chip, Empty, Input, ListCard, ProgressBar, Segmented, cx } from '../../../components/ui'
 import { VOA_CREDIT, VOA_SOURCE, voaOverview } from '../../../lib/en-media/voa'
 import { useApp } from '../../../store'
+import { NAMES } from '@shared/names'
 
 type Filter = 'all' | 'todo' | 'done'
 
 export default function VoaList() {
-  usePageTitle("VOA Let's Learn English", { back: '/learn' })
+  usePageTitle(NAMES.english.voa.vi, { back: '/learn' })
   const navigate = useNavigate()
   const cache = useApp((s) => s.cache)
   const data = useMemo(() => voaOverview(cache), [cache])
@@ -57,7 +58,7 @@ export default function VoaList() {
         onChange={setLevel}
         options={data.levels.map((l) => ({
           value: String(l.level) as '1' | '2',
-          label: `Level ${l.level} · ${l.cefr} (${l.done}/${l.lessons.length})`,
+          label: `Cấp ${l.level} · ${l.cefr} (${l.done}/${l.lessons.length})`,
         }))}
       />
       <div className="flex items-center gap-3 px-1">
@@ -100,7 +101,7 @@ export default function VoaList() {
       </div>
 
       {lessons.length === 0 ? (
-        <Empty>Không có bài nào khớp. Thử bỏ bộ lọc hoặc đổi từ khoá tìm kiếm.</Empty>
+        <Empty>Không có bài nào khớp. Thử bỏ bộ lọc hoặc đổi từ khóa tìm kiếm.</Empty>
       ) : (
         <ListCard>
           {lessons.map((l) => (

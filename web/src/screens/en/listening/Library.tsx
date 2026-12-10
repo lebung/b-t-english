@@ -130,9 +130,9 @@ export default function ListeningLibrary() {
           value={cefr}
           onChange={(e) => setCefr(e.target.value as Cefr | '')}
           className={SELECT}
-          aria-label="CEFR"
+          aria-label="Trình độ"
         >
-          <option value="">CEFR</option>
+          <option value="">Mọi trình độ</option>
           {CEFR_LEVELS.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -162,7 +162,7 @@ export default function ListeningLibrary() {
           icon={<Headphones className="size-8" />}
           action={
             <Button variant="secondary" onClick={clear}>
-              Xoá bộ lọc
+              Xóa bộ lọc
             </Button>
           }
         >

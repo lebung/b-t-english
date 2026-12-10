@@ -128,7 +128,7 @@ export function stageName(stage: number): string {
   return STAGE_NAMES[Math.max(0, Math.min(STAGE_NAMES.length - 1, Math.floor(stage)))] as string
 }
 
-// Metadata của vùng theo khoá
+// Metadata của vùng theo khóa
 export function regionMeta(key: RegionKey): RegionMeta {
   return (REGION_LAYOUT.find((r) => r.key === key) ?? REGION_LAYOUT[0]) as RegionMeta
 }
@@ -145,7 +145,7 @@ export function xpToNextStage(r: Pick<RegionProgress, 'stageXp' | 'nextStageXp'>
   return Math.max(0, r.nextStageXp - r.stageXp)
 }
 
-// Màu tô địa danh theo giai đoạn (biến theme), giai đoạn 5 màu vàng, vùng khoá màu xám
+// Màu tô địa danh theo giai đoạn (biến theme), giai đoạn 5 màu vàng, vùng khóa màu xám
 export function stageColor(stage: number, unlocked = true): string {
   if (!unlocked) return 'var(--surface-3)'
   const s = Math.max(0, Math.min(MAX_STAGE, Math.floor(stage)))
@@ -302,19 +302,7 @@ export const TIER_LABEL: Record<Achievement['tier'], string> = {
   legend: 'Huyền thoại',
 }
 
-// Danh hiệu cấp độ tiếng Việt
-export const LEVEL_TITLE_VI: Record<string, string> = {
-  Wanderer: 'Lữ khách',
-  Explorer: 'Nhà thám hiểm',
-  Pathfinder: 'Người mở lối',
-  Adventurer: 'Nhà phiêu lưu',
-  Voyager: 'Hành giả viễn du',
-  Ranger: 'Kiểm lâm',
-  Sage: 'Hiền giả',
-  Legend: 'Huyền thoại',
-}
-
-// Màu nhấn mở khoá theo cấp (phần thưởng), tên tiếng Việt
+// Màu nhấn mở khóa theo cấp (phần thưởng), tên tiếng Việt
 const ACCENT_NAME: Record<string, string> = {
   aurora: 'Xanh Windows',
   ember: 'Than hồng',
@@ -380,15 +368,18 @@ export const ACTION_LABELS: Record<string, string> = {
   reading_done: 'Luyện đọc',
   writing_submitted: 'Nộp bài viết',
   grammar_done: 'Thử thách ngữ pháp',
-  cinema_scene: 'Cảnh phim',
-  story_completed: 'Xem hết phim',
+  cinema_scene: 'Cảnh truyện tương tác',
+  story_completed: 'Xong một truyện tương tác',
   tutor_message: 'Trò chuyện gia sư',
-  assessment_done: 'Bài đánh giá',
+  assessment_done: 'Bài xếp lớp',
+  istqb_exam: 'Làm đề ISTQB',
+  code_drill: 'Luyện Java',
+  code_cert: 'Luyện thi OCP',
 }
 
-// Nhãn của hành động; hành động lạ dùng khoá gốc
+// Nhãn của hành động; hành động lạ ghi "Hoạt động khác" (không hiện khóa nội bộ)
 export const actionLabel = (action: string): string =>
-  Object.hasOwn(ACTION_LABELS, action) ? (ACTION_LABELS[action] as string) : action
+  Object.hasOwn(ACTION_LABELS, action) ? (ACTION_LABELS[action] as string) : 'Hoạt động khác'
 
 export const GOAL_METRIC_LABELS: Record<string, string> = {
   minutes: 'phút',

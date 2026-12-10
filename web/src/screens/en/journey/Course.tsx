@@ -1,4 +1,4 @@
-// Khóa học Sprigo A1 → C2 (CoursePage của desktop): cấp độ, unit, bài, kiểm tra vượt bài và cuối cấp
+// Giáo trình Sprigo A1 → C2 (CoursePage của desktop): cấp độ, unit, bài, kiểm tra vượt bài và cuối cấp
 import { CheckCircle2, ChevronRight, Circle, Search, ShieldCheck, Sparkles, Trophy } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -9,6 +9,7 @@ import { loadSyllabus } from '../../../lib/en-path/journeyContent'
 import { COURSE_ATTRIBUTION, courseOverview, type CourseLessonStatus } from '../../../lib/en-path/journeyCore'
 import { useApp } from '../../../store'
 import { CEFR_INFO, HelpButton, useLoad } from './parts'
+import { NAMES } from '@shared/names'
 
 type Filter = 'all' | 'todo' | 'done'
 const FILTERS: { value: Filter; label: string }[] = [
@@ -25,7 +26,7 @@ function LessonIcon({ status }: { status: CourseLessonStatus }) {
 }
 
 export default function Course() {
-  usePageTitle('Khóa học', { back: '/journey' })
+  usePageTitle(NAMES.english.course.vi, { back: '/journey' })
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const cache = useApp((s) => s.cache)
@@ -59,7 +60,7 @@ export default function Course() {
       ? (levelParam as Cefr)
       : course.recommendedLevel
   const level = course.levels.find((l) => l.cefr === selected) ?? course.levels[0]
-  if (!level) return <Empty>Khóa học trống. Hãy cập nhật ứng dụng.</Empty>
+  if (!level) return <Empty>Giáo trình trống. Hãy cập nhật ứng dụng.</Empty>
   const info = CEFR_INFO[level.cefr]
   const next = level.units.flatMap((u) => u.lessons).find((l) => !l.completed)
   const needle = q.trim().toLowerCase()
@@ -87,11 +88,11 @@ export default function Course() {
           </div>
           <div className="text-caption text-faint">bài đã học</div>
         </div>
-        <HelpButton title="Khóa học hoạt động thế nào?">
-          <p>Mỗi cấp CEFR gồm nhiều unit, mỗi unit có vài bài với mẫu câu, từ vựng và hoạt động luyện tập.</p>
+        <HelpButton title="Giáo trình hoạt động thế nào?">
+          <p>Mỗi trình độ CEFR gồm nhiều chương, mỗi chương có vài bài với mẫu câu, từ vựng và hoạt động luyện tập.</p>
           <p>
-            Biết rồi thì “Kiểm tra vượt bài”: đạt từ 80% thì cả unit được tính là đã học. Bài kiểm tra cuối cấp đạt thì
-            cả cấp xong và từ vựng, ngữ pháp của bạn lên cấp kế.
+            Biết rồi thì “Kiểm tra vượt bài”: đạt từ 80% thì cả chương được tính là đã học. Bài kiểm tra cuối cấp đạt
+            thì cả cấp xong và từ vựng, ngữ pháp của bạn lên cấp kế.
           </p>
           <p>Bài thấp hơn trình độ xếp lớp được đánh dấu “đã biết”.</p>
         </HelpButton>
@@ -198,7 +199,7 @@ export default function Course() {
                     {u.icon ?? '📘'}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-caption text-faint">Unit {u.order}</div>
+                    <div className="text-caption text-faint">Chương {u.order}</div>
                     <div className="font-semibold">{u.title}</div>
                     {u.description && <div className="text-caption text-muted">{u.description}</div>}
                   </div>

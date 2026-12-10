@@ -1,4 +1,4 @@
-// Từ vựng trên điện thoại: kho từ, chi tiết/sửa/xoá, thêm từ, từ theo cấp, luyện tập, từ điển (ôn thẻ ở /review)
+// Từ vựng trên điện thoại: kho từ, chi tiết/sửa/xóa, thêm từ, từ theo cấp, luyện tập, từ điển (ôn thẻ ở /review)
 import { Route, Routes } from 'react-router-dom'
 import VocabDictionary from './Dictionary'
 import WordEditor from './Editor'

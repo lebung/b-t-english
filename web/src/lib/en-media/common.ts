@@ -250,7 +250,7 @@ export function saveWordsRows(
   return { rows, added, merged, xp }
 }
 
-// ——— Yêu thích (favorites: khoá kind:ref) ———
+// ——— Yêu thích (favorites: khóa kind:ref) ———
 export const favoriteKey = (kind: string, ref: string) => `${kind}:${ref}`
 
 export const isFavorite = (cache: SyncCache | null, kind: string, ref: string): boolean =>

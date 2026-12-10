@@ -1,5 +1,5 @@
 // Báo cáo đánh giá ISTQB trên điện thoại: đọc bảng istqb_reports đã đồng bộ, tạo báo cáo mới (AI máy chủ, lỗi thì
-// dùng lời theo luật như desktop) và ghi dòng đúng định dạng cột desktop. Khoá tự nhiên kind:subject:version.
+// dùng lời theo luật như desktop) và ghi dòng đúng định dạng cột desktop. Khóa tự nhiên kind:subject:version.
 import { z } from 'zod'
 import { SYLLABUS } from '@modules/istqb/main/content'
 import { CRITERIA_VERSION, SCORING_VERSION } from '@modules/istqb/shared/analysis'
@@ -24,7 +24,7 @@ export const KIND_VI: Record<ReportKind, string> = {
   explanation: 'Giải thích câu hỏi',
 }
 
-// Một báo cáo đã lưu (desktop hay điện thoại), khoá là row_key đồng bộ
+// Một báo cáo đã lưu (desktop hay điện thoại), khóa là row_key đồng bộ
 export interface StoredReport {
   key: string
   kind: ReportKind
@@ -47,7 +47,7 @@ export interface StoredReport {
 
 const KINDS: ReportKind[] = ['attempt', 'comparison', 'gaps', 'readiness', 'explanation']
 
-// Khoá tự nhiên của một báo cáo, giống desktop syncTables
+// Khóa tự nhiên của một báo cáo, giống desktop syncTables
 export const reportKey = (kind: string, subject: string, version: number) => `${kind}:${subject}:${version}`
 
 // Đọc mọi báo cáo từ cache, mới nhất trước

@@ -39,8 +39,13 @@ import { ReadinessDetail, ReadinessItem } from './readiness'
 
 // Lối vào các phần của chế độ ISTQB (một cột, tên không bị bẻ giữa cụm từ)
 const ENTRIES: { to: string; icon: LucideIcon; title: string; body: string }[] = [
-  { to: '/istqb/dashboard', icon: BarChart3, title: 'Phân tích năng lực', body: 'Tổng quan, theo chương/LO, lỗ hổng' },
-  { to: '/istqb/reports', icon: FileSearch, title: 'Báo cáo đánh giá', body: 'Báo cáo có bằng chứng' },
+  {
+    to: '/istqb/dashboard',
+    icon: BarChart3,
+    title: NAMES.istqb.analytics.vi,
+    body: 'Mức sẵn sàng, theo chương/LO, lỗ hổng',
+  },
+  { to: '/istqb/reports', icon: FileSearch, title: NAMES.istqb.reports.vi, body: 'Báo cáo đánh giá có bằng chứng' },
   {
     to: '/istqb/tutor',
     icon: MessageCircleQuestion,

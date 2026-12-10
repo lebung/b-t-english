@@ -1,4 +1,4 @@
-// Lịch sử bài viết: thống kê, xu hướng điểm AI, tìm kiếm + lọc, mở kết quả, xoá bài
+// Lịch sử bài viết: thống kê, xu hướng điểm AI, tìm kiếm + lọc, mở kết quả, xóa bài
 import { PenLine, Search, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -125,7 +125,7 @@ export default function HistoryScreen() {
       </div>
 
       {list.length === 0 ? (
-        <Empty>Không có bài nào khớp. Thử từ khoá hoặc bộ lọc khác.</Empty>
+        <Empty>Không có bài nào khớp. Thử từ khóa hoặc bộ lọc khác.</Empty>
       ) : (
         <ul className="space-y-2">
           {list.map((s) => {
@@ -164,7 +164,7 @@ export default function HistoryScreen() {
                   </Link>
                   <button
                     type="button"
-                    aria-label="Xoá bài viết"
+                    aria-label="Xóa bài viết"
                     onClick={() => setToDelete(s)}
                     className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
                   >
@@ -177,14 +177,14 @@ export default function HistoryScreen() {
         </ul>
       )}
 
-      <Sheet open={toDelete !== null} onClose={() => setToDelete(null)} title="Xoá bài viết này?">
+      <Sheet open={toDelete !== null} onClose={() => setToDelete(null)} title="Xóa bài viết này?">
         <p className="text-sm text-muted">
-          Bài viết và nhận xét sẽ bị xoá trên mọi thiết bị đã đồng bộ. XP đã nhận vẫn được giữ.
+          Bài viết và nhận xét sẽ bị xóa trên mọi thiết bị đã đồng bộ. XP đã nhận vẫn được giữ.
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button onClick={() => setToDelete(null)}>Huỷ</Button>
           <Button variant="danger" onClick={() => toDelete && remove(toDelete)}>
-            Xoá
+            Xóa
           </Button>
         </div>
       </Sheet>

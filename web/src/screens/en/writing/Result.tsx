@@ -54,7 +54,7 @@ export default function ResultScreen() {
   if (!s)
     return (
       <Empty icon={<PenLine className="size-8" />}>
-        Không tìm thấy bài viết này. Có thể bài đã bị xoá hoặc chưa đồng bộ về máy.
+        Không tìm thấy bài viết này. Có thể bài đã bị xóa hoặc chưa đồng bộ về máy.
       </Empty>
     )
   return <Result key={key} s={s} nav={nav} />
@@ -152,7 +152,7 @@ function OfflineView({
     <>
       <Card>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <h2 className="font-semibold">Kiểm tra offline</h2>
+          <h2 className="font-semibold">Kiểm tra trong máy</h2>
           <span className="flex items-center">
             <Chip>ước lượng thô</Chip>
             <OfflineCheckHelp />

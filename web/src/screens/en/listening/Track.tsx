@@ -97,7 +97,7 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
         </div>
         <FavoriteButton kind="listening" refId={track.id} title={track.title} />
         {stored.source === 'ai' && (
-          <IconBtn label="Xoá bài do AI tạo" onClick={() => setConfirmDelete(true)}>
+          <IconBtn label="Xóa bài do AI tạo" onClick={() => setConfirmDelete(true)}>
             <Trash2 className="size-5" />
           </IconBtn>
         )}
@@ -163,12 +163,12 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
         </Card>
       )}
 
-      <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Xoá bài nghe này?">
-        <p className="text-sm text-muted">Kịch bản do AI tạo sẽ bị xoá khỏi máy này. Lịch sử luyện tập vẫn được giữ.</p>
+      <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Xóa bài nghe này?">
+        <p className="text-sm text-muted">Kịch bản do AI tạo sẽ bị xóa khỏi máy này. Lịch sử luyện tập vẫn được giữ.</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button onClick={() => setConfirmDelete(false)}>Huỷ</Button>
           <Button variant="danger" icon={<Trash2 className="size-4" />} onClick={remove}>
-            Xoá
+            Xóa
           </Button>
         </div>
       </Sheet>

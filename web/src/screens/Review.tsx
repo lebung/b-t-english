@@ -1,6 +1,6 @@
 import { CheckCircle2, Layers, Volume2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Rating } from '@core/srs'
+import { formatIntervalVi, type Rating } from '@core/srs'
 import { ActionBar, Button, Card, Empty, Notice, ProgressBar, cx } from '../components/ui'
 import { useT, type MsgKey } from '../i18n'
 import { buildDeck, previewLabels, selectDue, type StudyCard } from '../lib/review'
@@ -32,6 +32,7 @@ function speak(text: string) {
 // Màn ôn thẻ: lật thẻ rồi chấm 4 mức
 export function Review() {
   const t = useT()
+  const lang = useApp((s) => s.lang)
   const cache = useApp((s) => s.cache)
   const review = useApp((s) => s.review)
   const pending = useApp((s) => s.queue.filter((r) => r.tbl === 'review_logs').length)
@@ -137,7 +138,7 @@ export function Review() {
             {v.pos && <span className="text-sm text-faint italic">{v.pos}</span>}
             <button
               onClick={() => speak(v.word)}
-              aria-label="Play"
+              aria-label={t('review.speak')}
               className="inline-flex size-11 items-center justify-center rounded-control text-muted active:bg-surface-2"
             >
               <Volume2 className="size-4" />
@@ -180,7 +181,9 @@ export function Review() {
                 )}
               >
                 <span className="text-sm font-semibold">{t(key)}</span>
-                <span className="font-mono text-caption text-faint">{labels?.[r]}</span>
+                <span className="font-mono text-caption text-faint">
+                  {labels ? formatIntervalVi(labels[r], lang) : null}
+                </span>
               </button>
             ))}
           </div>

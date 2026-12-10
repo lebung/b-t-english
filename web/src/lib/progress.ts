@@ -1,5 +1,5 @@
 // Dựng các dòng tiến độ giống desktop ghi (progress.record): activity_log + xp_events, lesson_attempts
-// Khoá dòng tạo trên điện thoại là 'web:<uuid>' (bảng loại device), desktop nhập như dòng của máy khác
+// Khóa dòng tạo trên điện thoại là 'web:<uuid>' (bảng loại device), desktop nhập như dòng của máy khác
 import { localDateKey } from '@core/dates'
 import type { PushRow } from './sync'
 

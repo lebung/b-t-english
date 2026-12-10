@@ -61,7 +61,7 @@ export const CATEGORY_LABELS: Record<
 // Nhãn CEFR nhỏ
 export const CefrChip = ({ level }: { level: string }) => <Chip tone="accent">{level}</Chip>
 
-// Diff mức từ: phần xoá gạch ngang, phần chèn tô sáng
+// Diff mức từ: phần xóa gạch ngang, phần chèn tô sáng
 export function DiffView({ ops, className }: { ops: DiffOp[]; className?: string }) {
   return (
     <div className={cx('whitespace-pre-wrap break-words leading-loose', className)}>

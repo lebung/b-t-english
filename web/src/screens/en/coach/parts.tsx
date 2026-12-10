@@ -1,4 +1,4 @@
-// Thành phần dùng chung của các màn AI Coach trên điện thoại
+// Thành phần dùng chung của các màn Huấn luyện AI trên điện thoại
 import { ArrowRight, Sparkles } from 'lucide-react'
 import { useMemo } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
@@ -22,6 +22,7 @@ import {
   type CoachPeriod,
 } from '../../../lib/en-path/coach'
 import { client, useApp } from '../../../store'
+import { NAMES } from '@shared/names'
 
 export const PERIODS: { value: CoachPeriod; label: string }[] = [
   { value: 'day', label: 'Ngày' },
@@ -31,16 +32,16 @@ export const PERIODS: { value: CoachPeriod; label: string }[] = [
 export const PERIOD_VI: Record<CoachPeriod, string> = { day: 'Ngày', week: 'Tuần', month: 'Tháng' }
 
 const TABS = [
-  { to: '/coach', label: 'Tổng quan', end: true },
-  { to: '/coach/reports', label: 'Báo cáo', end: false },
+  { to: '/coach', label: NAMES.english.coachHabits.vi, end: true },
+  { to: '/coach/reports', label: NAMES.english.coachReports.vi, end: false },
   { to: '/coach/ask', label: 'Hỏi AI', end: false },
-  { to: '/coach/schedule', label: 'Lịch', end: false },
+  { to: '/coach/schedule', label: NAMES.english.coachSchedule.vi, end: false },
 ]
 
-// Thanh chuyển giữa các phần của AI Coach (cuộn ngang nếu chật)
+// Thanh chuyển giữa các phần của Huấn luyện AI (cuộn ngang nếu chật)
 export function CoachTabs() {
   return (
-    <nav className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="AI Coach">
+    <nav className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={NAMES.english.coach.vi}>
       {TABS.map((t) => (
         <NavLink
           key={t.to}

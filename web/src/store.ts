@@ -1,4 +1,4 @@
-// Trạng thái app (zustand): pha đăng nhập, cache dòng đã sync, hàng đợi offline, tuỳ chọn UI
+// Trạng thái app (zustand): pha đăng nhập, cache dòng đã sync, hàng đợi offline, tùy chọn UI
 import { create } from 'zustand'
 import type { Rating } from '@core/srs'
 import { readingStoreKey } from '@shared/reading'
@@ -96,9 +96,9 @@ interface AppState {
   /** Ghi các dòng đã dựng sẵn (bài ISTQB, luyện Java): cập nhật cache, xếp hàng đợi, đẩy nếu online. */
   commit(rows: PushRow[]): void
   signOut(): Promise<void>
-  /** Xoá quá trình học của một chế độ: máy chủ trước (lỗi thì không xoá gì), rồi điện thoại. */
+  /** Xóa quá trình học của một chế độ: máy chủ trước (lỗi thì không xóa gì), rồi điện thoại. */
   resetMode(mode: Mode): Promise<void>
-  /** Xoá tài khoản online và mọi dữ liệu trên điện thoại. */
+  /** Xóa tài khoản online và mọi dữ liệu trên điện thoại. */
   deleteAccount(): Promise<void>
   setOnline(online: boolean): void
 }
@@ -257,7 +257,7 @@ export const useApp = create<AppState>((set, get) => ({
         .catch((e: unknown) => handleError(e, set))
   },
 
-  // Đăng xuất và xoá cache cục bộ
+  // Đăng xuất và xóa cache cục bộ
   async signOut() {
     const { userId } = get()
     await client.signOut()
@@ -277,7 +277,7 @@ export const useApp = create<AppState>((set, get) => ({
   async resetMode(mode) {
     const { userId } = get()
     if (!userId) throw new CloudError('not_signed_in', 'Bạn chưa đăng nhập.')
-    if (!get().online) throw new CloudError('network', 'Cần có mạng để xoá cả trên tài khoản.')
+    if (!get().online) throw new CloudError('network', 'Cần có mạng để xóa cả trên tài khoản.')
     // Chờ lượt đồng bộ đang chạy xong để nó không ghi lại dữ liệu cũ
     if (syncRunning) await syncRunning.catch(() => undefined)
     await resetModeOnServer(client, mode, new Date())
@@ -292,9 +292,9 @@ export const useApp = create<AppState>((set, get) => ({
   async deleteAccount() {
     const { userId } = get()
     if (!userId) throw new CloudError('not_signed_in', 'Bạn chưa đăng nhập.')
-    if (!get().online) throw new CloudError('network', 'Cần có mạng để xoá tài khoản.')
+    if (!get().online) throw new CloudError('network', 'Cần có mạng để xóa tài khoản.')
     await client.invoke('account', { action: 'delete' })
-    // Tài khoản đã mất: xoá sạch mọi thứ trên máy, kể cả hàng đợi chưa gửi
+    // Tài khoản đã mất: xóa sạch mọi thứ trên máy, kể cả hàng đợi chưa gửi
     saveQueue(kv, userId, [])
     for (const k of [
       deviceKey(userId),

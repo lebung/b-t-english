@@ -82,6 +82,7 @@ import { dashboardOf, diagnoseHref, MODE_OPTIONS, togglePick } from '../../lib/i
 import { scrollMainToTop } from '../../lib/scroll'
 import { useApp } from '../../store'
 import { BandChip, loName, useIstqb, useRunning } from './parts'
+import { NAMES } from '@shared/names'
 
 const TREND_VI = {
   improved: { vi: 'Tiến bộ', tone: 'success' },
@@ -294,7 +295,7 @@ function Big({ value }: { value: string | number | null }) {
 const secOr = (n: number | null | undefined) => (n === null || n === undefined ? 'chưa có' : `${n}s`)
 
 export default function IstqbDashboard() {
-  usePageTitle('Phân tích năng lực', { back: '/istqb' })
+  usePageTitle(NAMES.istqb.analytics.vi, { back: '/istqb' })
   const navigate = useNavigate()
   const cache = useApp((s) => s.cache)
   const { attempts, done } = useIstqb()

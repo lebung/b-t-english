@@ -71,7 +71,7 @@ export interface PushRow {
   client_updated_at: string
 }
 
-// Các helper zod: chuẩn hoá giá trị lỏng thành kiểu chặt
+// Các helper zod: chuẩn hóa giá trị lỏng thành kiểu chặt
 // Parse chuỗi JSON, lỗi trả undefined
 const parseJson = (v: unknown): unknown => {
   if (typeof v !== 'string') return v
@@ -267,7 +267,7 @@ export function emptyCache(userId: string): SyncCache {
   return { userId, cursor: 0, lastPullAt: null, rows: {}, tables: [...PULL_TABLES] }
 }
 
-// Áp dòng vào cache theo LWW như server; dòng xoá bị gỡ, chỉ dòng kéo về mới đẩy con trỏ
+// Áp dòng vào cache theo LWW như server; dòng xóa bị gỡ, chỉ dòng kéo về mới đẩy con trỏ
 export function applyRows(cache: SyncCache, rows: (SyncRow | PushRow)[], opts: { pulled?: boolean } = {}): SyncCache {
   const next: SyncCache = { ...cache, rows: { ...cache.rows } }
   const copied = new Set<string>()
@@ -287,7 +287,7 @@ export function applyRows(cache: SyncCache, rows: (SyncRow | PushRow)[], opts: {
   return next
 }
 
-// Các dòng hợp lệ chưa xoá của một bảng, dạng { key, row }
+// Các dòng hợp lệ chưa xóa của một bảng, dạng { key, row }
 export function tableRows<T>(cache: SyncCache, tbl: string, schema: z.ZodType<T>): { key: string; row: T }[] {
   const out: { key: string; row: T }[] = []
   for (const [key, r] of Object.entries(cache.rows[tbl] ?? {})) {
@@ -384,7 +384,7 @@ export function loadQueue(kv: KV, userId: string): PushRow[] {
   }
 }
 
-// Lưu hàng đợi; rỗng thì xoá khoá
+// Lưu hàng đợi; rỗng thì xóa khóa
 export function saveQueue(kv: KV, userId: string, queue: PushRow[]): void {
   if (queue.length) kv.set(queueKey(userId), JSON.stringify(queue))
   else kv.remove(queueKey(userId))
@@ -394,7 +394,7 @@ export interface FlushResult {
   sent: number
   remaining: PushRow[]
   error: CloudError | null
-  /** Server từ chối device id (dòng đã xoá): nơi gọi nên quên id này. */
+  /** Server từ chối device id (dòng đã xóa): nơi gọi nên quên id này. */
   deviceRejected: boolean
 }
 
@@ -429,7 +429,7 @@ export async function flushQueue(
       await client.rpc<number>('sync_push', { rows: batch, device: dev })
     } catch (e) {
       const err = e instanceof CloudError ? e : new CloudError('network', String(e))
-      // devices.id là khoá ngoại: dòng thiết bị đã xoá không được chặn hàng đợi mãi
+      // devices.id là khóa ngoại: dòng thiết bị đã xóa không được chặn hàng đợi mãi
       if (dev && err.code === 'bad_request' && /foreign key|devices/i.test(err.message)) {
         dev = null
         deviceRejected = true

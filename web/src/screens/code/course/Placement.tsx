@@ -76,7 +76,7 @@ export default function Placement() {
         <Card className="space-y-3">
           <Compass className="size-8 text-accent" />
           <p className="text-body leading-relaxed">
-            Mỗi câu là một phương thức trong khoá học với các dòng bị xáo trộn. Hãy xếp lại cho đúng – hoặc chọn "Tôi
+            Mỗi câu là một phương thức trong khóa học với các dòng bị xáo trộn. Hãy xếp lại cho đúng – hoặc chọn "Tôi
             chưa học phần này". Không áp lực: trả lời sai chỉ có nghĩa là bạn sẽ học phần đó.
           </p>
           <p className="text-sm text-muted">

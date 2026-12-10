@@ -1,4 +1,4 @@
-// Một bài của khoá Java trên điện thoại: bài học, nhiệm vụ + gợi ý (EN/VI), luyện xếp dòng/tìm lỗi,
+// Một bài của khóa Java trên điện thoại: bài học, nhiệm vụ + gợi ý (EN/VI), luyện xếp dòng/tìm lỗi,
 // code khởi đầu, lời giải mẫu, bản nháp và gia sư AI. Chạy JUnit để hoàn thành bài chỉ có trên máy tính
 import {
   ArrowRight,
@@ -342,7 +342,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
 
       <ErrorReference open={refs} onClose={() => setRefs(false)} />
       <Sheet open={confirmReset} onClose={() => setConfirmReset(false)} title="Làm lại từ đầu?">
-        <p className="text-sm text-muted">Bản nháp trên máy này bị xoá và thay bằng code khởi đầu.</p>
+        <p className="text-sm text-muted">Bản nháp trên máy này bị xóa và thay bằng code khởi đầu.</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button onClick={() => setConfirmReset(false)}>Giữ lại</Button>
           <Button variant="danger" onClick={reset}>
@@ -373,7 +373,7 @@ export default function Exercise() {
       <Empty
         action={
           <Link to="/code/course" className="font-semibold text-accent">
-            Về bản đồ khoá học
+            Về bản đồ Khóa Java
           </Link>
         }
       >

@@ -1,4 +1,4 @@
-// Chi tiết một từ (WordDetail của desktop): nghĩa, ví dụ, lịch ôn, yêu thích, sửa, xoá
+// Chi tiết một từ (WordDetail của desktop): nghĩa, ví dụ, lịch ôn, yêu thích, sửa, xóa
 import { Pencil, Star, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -21,7 +21,7 @@ export default function WordPage() {
   if (!item)
     return (
       <Empty action={<Button onClick={() => navigate('/vocab')}>Về kho từ</Button>}>
-        Không tìm thấy từ này (có thể đã bị xoá trên máy khác).
+        Không tìm thấy từ này (có thể đã bị xóa trên máy khác).
       </Empty>
     )
 
@@ -149,18 +149,18 @@ export default function WordPage() {
           </Button>
         </Link>
         <Button variant="danger" icon={<Trash2 className="size-4" />} onClick={() => setConfirm(true)}>
-          Xoá
+          Xóa
         </Button>
       </div>
 
-      <Sheet open={confirm} onClose={() => setConfirm(false)} title="Xoá từ này?">
+      <Sheet open={confirm} onClose={() => setConfirm(false)} title="Xóa từ này?">
         <p className="text-sm text-muted">
-          “{item.word}” và lịch ôn của nó sẽ bị xoá khỏi kho từ trên mọi máy (cả máy tính sau khi đồng bộ).
+          “{item.word}” và lịch ôn của nó sẽ bị xóa khỏi kho từ trên mọi máy (cả máy tính sau khi đồng bộ).
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button onClick={() => setConfirm(false)}>Huỷ</Button>
           <Button variant="danger" onClick={remove}>
-            Xoá từ
+            Xóa từ
           </Button>
         </div>
       </Sheet>

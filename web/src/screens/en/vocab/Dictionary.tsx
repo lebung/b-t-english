@@ -1,4 +1,4 @@
-// Từ điển (DictionaryPanel của desktop): duyệt từ điển offline, tra từ bất kỳ (offline → gói CEFR → AI), lưu
+// Từ điển (DictionaryPanel của desktop): duyệt từ điển trong máy, tra từ bất kỳ (offline → gói CEFR → AI), lưu
 import { BookA, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -79,12 +79,12 @@ export default function VocabDictionary() {
       {result.items.length === 0 ? (
         <Empty icon={<BookA className="size-8" />}>
           {term
-            ? 'Từ điển offline không có từ khớp. Bấm “Tra” để tìm trong gói từ CEFR hoặc hỏi AI.'
-            : 'Từ điển offline trống.'}
+            ? 'Từ điển trong máy không có từ khớp. Bấm “Tra” để tìm trong gói từ CEFR hoặc hỏi AI.'
+            : 'Từ điển trong máy trống.'}
         </Empty>
       ) : (
         <>
-          <div className="px-1 text-caption text-faint">{result.total} mục trong từ điển offline</div>
+          <div className="px-1 text-caption text-faint">{result.total} mục trong từ điển trong máy</div>
           <ListCard>
             {result.items.map((e) => (
               <button

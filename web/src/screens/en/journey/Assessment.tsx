@@ -511,7 +511,7 @@ function WritingTask({
           <span>
             {m.words} từ · {m.sentences} câu
           </span>
-          <span>{online ? 'AI chấm (ước lượng)' : 'Offline: ước lượng thô'}</span>
+          <span>{online ? 'AI chấm (ước lượng)' : 'Ngoại tuyến: ước lượng thô'}</span>
         </div>
         {session.writing && <EstimateCard est={session.writing} />}
         {error && (
@@ -721,10 +721,10 @@ function ResultView({
       </p>
       <div className="mt-4 grid gap-2">
         <Button size="lg" variant="primary" onClick={onRoadmap}>
-          Tạo lộ trình của tôi
+          Tạo kế hoạch 12 tuần
         </Button>
         <Button size="lg" onClick={onHome}>
-          Về trang lộ trình
+          Về Hành trình
         </Button>
         <Button size="lg" variant="ghost" onClick={onRetake}>
           Làm lại

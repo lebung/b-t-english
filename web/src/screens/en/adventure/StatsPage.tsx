@@ -209,7 +209,7 @@ export default function StatsPage() {
         <Stat label="Bài đọc" value={fmt(t.reading)} />
         <Stat label="Bài viết" value={fmt(t.writing)} />
         <Stat label="Luyện nói" value={`${fmt(t.speakingMinutes)} phút`} />
-        <Stat label="Phim / truyện" value={fmt(t.cinemaScenes)} hint={`${fmt(t.storiesCompleted)} phim đã xem hết`} />
+        <Stat label="Truyện tương tác" value={fmt(t.cinemaScenes)} hint={`${fmt(t.storiesCompleted)} truyện đã xong`} />
       </div>
 
       <SectionTitle>Hoạt động</SectionTitle>

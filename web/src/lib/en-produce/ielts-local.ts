@@ -52,7 +52,7 @@ export interface SectionDraft {
   step?: number
 }
 
-// Khoá nháp: phần thi + id đề + lượt mock
+// Khóa nháp: phần thi + id đề + lượt mock
 export const draftId = (skill: string, id: string, mock: string | null) => `${skill}:${id}:${mock ?? 'solo'}`
 
 export function loadDraft(user: string | null, id: string): SectionDraft {

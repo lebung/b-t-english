@@ -186,7 +186,7 @@ export default function GrammarTopic() {
       {aiError && <Notice tone="danger">{aiError}</Notice>}
       <p className="px-1 text-caption text-faint">
         {topic.exercises.length} bài tập · đạt {Math.round(MASTERY_THRESHOLD * 100)}% để thành thạo. Bài tập AI cần
-        mạng; bài có sẵn luyện được cả khi offline.
+        mạng; bài có sẵn luyện được cả khi ngoại tuyến.
       </p>
       <BottomBar>
         {/* Hai nút luôn một hàng, nút chính bên phải. Khung hẹp hơn 22rem (320, hoặc cỡ chữ lớn) thì

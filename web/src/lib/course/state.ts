@@ -1,4 +1,4 @@
-// Khoá Java trên điện thoại: tiến độ đọc từ lesson_attempts giống desktop (src/modules/code/main/service.ts)
+// Khóa Java trên điện thoại: tiến độ đọc từ lesson_attempts giống desktop (src/modules/code/main/service.ts)
 // Hoàn thành bài (chạy JUnit) chỉ có trên máy tính; điện thoại đọc chung các dòng đó và ghi kết quả xếp lớp
 import { levelFromXp } from '@core/game'
 import {
@@ -193,7 +193,7 @@ export interface PhoneExercise {
   blurb: string
   difficulty: number | null
   concepts: { slug: string; name: string }[]
-  /** Khái niệm tiên quyết chưa nắm (bài đang khoá). */
+  /** Khái niệm tiên quyết chưa nắm (bài đang khóa). */
   missing: { slug: string; name: string }[]
   status: 'done' | 'known' | 'open' | 'locked'
   docs: TrackDocs

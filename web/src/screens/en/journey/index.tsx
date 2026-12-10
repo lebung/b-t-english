@@ -1,4 +1,4 @@
-// Lộ trình học trên điện thoại: tổng quan, thiết lập, xếp lớp, lộ trình 12 tuần, khóa học Sprigo
+// Hành trình trên điện thoại: trang Hành trình, thiết lập, xếp lớp, kế hoạch 12 tuần, giáo trình Sprigo
 import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 

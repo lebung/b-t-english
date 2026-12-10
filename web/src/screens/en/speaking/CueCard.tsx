@@ -124,12 +124,12 @@ export default function CueCard({ prompt }: { prompt: PromptItem }) {
               <span className="font-mono text-subtitle font-normal">{left}</span>
             </Ring>
             <div className="flex-1 text-sm text-muted">
-              Chuẩn bị. Ghi vài từ khoá ra giấy hoặc vào ô dưới – không viết cả câu.
+              Chuẩn bị. Ghi vài từ khóa ra giấy hoặc vào ô dưới – không viết cả câu.
             </div>
           </div>
           <label className="block">
             <span className="mb-1.5 flex items-center gap-2 text-sm font-medium">
-              <NotebookPen className="size-4" /> Ghi chú (chỉ từ khoá)
+              <NotebookPen className="size-4" /> Ghi chú (chỉ từ khóa)
             </span>
             <textarea
               value={notes}

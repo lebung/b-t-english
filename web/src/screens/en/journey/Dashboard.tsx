@@ -1,4 +1,4 @@
-// Tổng quan lộ trình (DashboardPage của desktop): kế hoạch hôm nay, kỹ năng, tiếp tục học, nhiệm vụ, tuần này
+// Hành trình (DashboardPage của desktop): kế hoạch hôm nay, kỹ năng, tiếp tục học, nhiệm vụ, tuần này
 import {
   ArrowRight,
   CalendarCheck2,
@@ -49,6 +49,7 @@ import { createPlanRows } from '../../../lib/en-path/journeyCore'
 import { buildDeck, countDue } from '../../../lib/review'
 import { kv, useApp } from '../../../store'
 import { CefrChip, HelpButton, ModuleIcon, moduleLabel, PlanList, shortDate, SkillGrid, useLoad } from './parts'
+import { NAMES } from '@shared/names'
 
 const WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
 
@@ -66,7 +67,7 @@ function pinnedDaily(userId: string | null, today: string): GeneratedQuest[] | n
 }
 
 export default function Dashboard() {
-  usePageTitle('Lộ trình học', { back: '/' })
+  usePageTitle(NAMES.english.journey.vi, { back: '/' })
   const navigate = useNavigate()
   const cache = useApp((s) => s.cache)
   const userId = useApp((s) => s.userId)
@@ -182,8 +183,8 @@ export default function Dashboard() {
                 <Compass className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
-                <div className="font-semibold">Xác định trình độ thật</div>
-                <p className="text-caption text-muted">Bài kiểm tra thích ứng ~15 phút xếp lớp từng kỹ năng.</p>
+                <div className="font-semibold">Làm bài xếp lớp</div>
+                <p className="text-caption text-muted">Khoảng 15 phút, xếp trình độ từng kỹ năng.</p>
               </div>
               <Button variant="primary" onClick={() => navigate('/journey/assessment')}>
                 Làm
@@ -196,7 +197,7 @@ export default function Dashboard() {
                 <MapIcon className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
-                <div className="font-semibold">Tạo lộ trình 12 tuần</div>
+                <div className="font-semibold">Tạo kế hoạch 12 tuần</div>
                 <p className="text-caption text-muted">Theo mục tiêu và sở thích của bạn.</p>
               </div>
               <Button onClick={() => navigate('/journey/roadmap?generate=1')}>Tạo</Button>
@@ -262,9 +263,9 @@ export default function Dashboard() {
       ) : (
         <Empty
           icon={<Sparkles className="size-8" />}
-          action={<Button onClick={() => navigate('/journey/course')}>Mở khóa học</Button>}
+          action={<Button onClick={() => navigate('/journey/course')}>Vào giáo trình</Button>}
         >
-          Chưa có bài nào hôm nay. Hãy mở khóa học để chọn bài bạn thích.
+          Chưa có bài nào hôm nay. Vào giáo trình để chọn bài bạn thích.
         </Empty>
       )}
 
@@ -273,8 +274,8 @@ export default function Dashboard() {
           <GraduationCap className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="font-semibold">Khóa học A1 → C2</div>
-          <p className="text-caption text-muted">Giáo trình đầy đủ theo unit, kiểm tra vượt bài và cuối cấp.</p>
+          <div className="font-semibold">Giáo trình A1 → C2</div>
+          <p className="text-caption text-muted">Đủ các chương, kiểm tra vượt bài và cuối trình độ.</p>
         </div>
         <Button onClick={() => navigate('/journey/course')}>Mở</Button>
       </Card>
@@ -404,9 +405,9 @@ export default function Dashboard() {
           className="mt-3 block w-full rounded-card border border-line bg-surface p-4 text-left shadow-card active:bg-surface-2"
         >
           <div className="mb-1 flex items-center gap-2 text-footnote font-semibold text-muted">
-            <MapIcon className="size-4" /> Lộ trình
+            <MapIcon className="size-4" /> {NAMES.english.plan12w.vi}
           </div>
-          <div className="font-semibold">{data.roadmap.headline || 'Lộ trình 12 tuần'}</div>
+          <div className="font-semibold">{data.roadmap.headline || NAMES.english.plan12w.vi}</div>
           <ProgressBar
             className="mt-3"
             value={

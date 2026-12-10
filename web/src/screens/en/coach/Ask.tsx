@@ -126,8 +126,8 @@ export default function Ask() {
       <div className="mt-4 space-y-2">
         {history.length === 0 ? (
           <Empty icon={<MessageCircleQuestion className="size-10" />}>
-            Chưa có câu hỏi. AI trả lời dựa trên dữ liệu học thật của bạn mà AI Coach ghi lại (trên cả máy tính và điện
-            thoại).
+            Chưa có câu hỏi. AI trả lời dựa trên dữ liệu học thật của bạn mà Huấn luyện AI ghi lại (trên cả máy tính và
+            điện thoại).
           </Empty>
         ) : (
           history.map((h) => (

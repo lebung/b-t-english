@@ -1,4 +1,4 @@
-// Thẻ “Hôm nay” cá nhân hoá theo tài khoản: đếm ngược ngày thi, mục tiêu câu mỗi ngày, chuỗi ngày học,
+// Thẻ “Hôm nay” cá nhân hóa theo tài khoản: đếm ngược ngày thi, mục tiêu câu mỗi ngày, chuỗi ngày học,
 // và một việc nên làm ngay. Lần đầu vào chế độ thì hiện bước thiết lập ngắn thay vì thẻ trống.
 import { CalendarDays, Flame, Settings2, Target } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
@@ -90,7 +90,7 @@ export function TodayCard({
 }: {
   mode: GoalMode
   answeredByDay: Map<string, number>
-  /** Việc nên làm ngay, đã cá nhân hoá theo dữ liệu của người học */
+  /** Việc nên làm ngay, đã cá nhân hóa theo dữ liệu của người học */
   next: NextStep | null
   /**
    * Trang đã có NextStepCard (PLAN UX 2.2): thẻ chỉ còn số liệu (không nút chính, nhịp học nằm ở NextStepCard);
@@ -124,7 +124,9 @@ export function TodayCard({
         </div>
         <Sheet open={setupOpen} onClose={() => setSetupOpen(false)} title="Thiết lập lộ trình">
           <div data-testid={`setup-sheet-${mode}`}>
-            <p className="mb-3 text-body text-muted">Thiết lập được lưu theo tài khoản và đổi lại được bất cứ lúc nào.</p>
+            <p className="mb-3 text-body text-muted">
+              Thiết lập được lưu theo tài khoản và đổi lại được bất cứ lúc nào.
+            </p>
             <SetupForm
               mode={mode}
               prefs={prefs}
@@ -313,7 +315,9 @@ export function GoalStatusRow({
       <Sheet open={edit} onClose={() => setEdit(false)} title={setup ? 'Mục tiêu của bạn' : 'Thiết lập lộ trình'}>
         <div data-testid={setup ? `status-sheet-${mode}` : `setup-sheet-${mode}`}>
           {!setup && (
-            <p className="mb-3 text-body text-muted">Thiết lập được lưu theo tài khoản và đổi lại được bất cứ lúc nào.</p>
+            <p className="mb-3 text-body text-muted">
+              Thiết lập được lưu theo tài khoản và đổi lại được bất cứ lúc nào.
+            </p>
           )}
           <SetupForm
             mode={mode}

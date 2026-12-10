@@ -1,5 +1,5 @@
 // Client Supabase REST tối giản cho PWA (không dùng SDK), tương ứng kernel/cloud/client.ts
-// Phiên nằm trong localStorage (không có kho khoá OS): app không nạp script bên thứ ba, đăng xuất thu hồi token
+// Phiên nằm trong localStorage (không có kho khóa OS): app không nạp script bên thứ ba, đăng xuất thu hồi token
 // Đăng xuất dùng scope=local để không đăng xuất cả desktop; storage/fetch/đồng hồ đều tiêm được để test
 
 export interface KV {
@@ -58,7 +58,7 @@ export function memoryKV(seed: Record<string, string> = {}): KV {
   }
 }
 
-// Kiểm tra và chuẩn hoá URL server + anon key; sai thì ném CloudError invalid_config
+// Kiểm tra và chuẩn hóa URL server + anon key; sai thì ném CloudError invalid_config
 export function normalizeConfig(url: string, anonKey: string): CloudConfig {
   let u: URL
   try {
@@ -164,7 +164,7 @@ export class SupabaseClient {
     return !!(this.deps.defaults?.url && this.deps.defaults.anonKey)
   }
 
-  // Lưu cấu hình server; đổi server thì xoá phiên
+  // Lưu cấu hình server; đổi server thì xóa phiên
   configure(url: string, anonKey: string): CloudConfig {
     const cfg = normalizeConfig(url, anonKey)
     if (this.config()?.url !== cfg.url) this.deps.storage.remove(STORAGE_KEYS.session)
@@ -173,7 +173,7 @@ export class SupabaseClient {
     return cfg
   }
 
-  // Xoá cấu hình và phiên
+  // Xóa cấu hình và phiên
   clearConfig(): void {
     this.deps.storage.remove(STORAGE_KEYS.config)
     this.deps.storage.remove(STORAGE_KEYS.session)
@@ -205,7 +205,7 @@ export class SupabaseClient {
     this.emit()
   }
 
-  // Xoá phiên và báo listener
+  // Xóa phiên và báo listener
   private clearSession() {
     this.deps.storage.remove(STORAGE_KEYS.session)
     this.emit()
@@ -342,7 +342,7 @@ export class SupabaseClient {
       try {
         await this.raw('/auth/v1/logout?scope=local', { method: 'POST' })
       } catch {
-        // bỏ qua: offline vẫn xoá phiên cục bộ
+        // bỏ qua: offline vẫn xóa phiên cục bộ
       }
     }
     this.clearSession()

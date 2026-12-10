@@ -1,4 +1,4 @@
-// Thêm/sửa từ (WordEditor của desktop): tra từ điển offline hoặc AI để điền sẵn, rồi tự chỉnh
+// Thêm/sửa từ (WordEditor của desktop): tra từ điển trong máy hoặc AI để điền sẵn, rồi tự chỉnh
 import { Search, Sparkles } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -127,8 +127,8 @@ export default function WordEditor() {
         const hit = lookupOffline(word, pack)
         if (hit) {
           fill(hit.entry)
-          setMessage({ tone: 'info', text: 'Đã điền từ từ điển offline. Bạn có thể sửa lại.' })
-        } else setMessage({ tone: 'warning', text: 'Từ điển offline không có từ này. Thử tra bằng AI.' })
+          setMessage({ tone: 'info', text: 'Đã điền từ từ điển trong máy. Bạn có thể sửa lại.' })
+        } else setMessage({ tone: 'warning', text: 'Từ điển trong máy không có từ này. Thử tra bằng AI.' })
       } else {
         const info = await lookupWord(client, word, level, d.context)
         fill(aiEntry(info))
@@ -185,7 +185,7 @@ export default function WordEditor() {
     }
   }
 
-  if (key && !editing) return <Notice tone="warning">Không tìm thấy từ này (có thể đã bị xoá).</Notice>
+  if (key && !editing) return <Notice tone="warning">Không tìm thấy từ này (có thể đã bị xóa).</Notice>
 
   return (
     <div className="space-y-3">

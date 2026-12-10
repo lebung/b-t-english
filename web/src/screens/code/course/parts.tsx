@@ -1,4 +1,4 @@
-// Phần dùng chung của khoá Java trên điện thoại: tiến độ từ cache, khối mã có số dòng, bảng xếp dòng (Parsons)
+// Phần dùng chung của khóa Java trên điện thoại: tiến độ từ cache, khối mã có số dòng, bảng xếp dòng (Parsons)
 import { HelpCircle, Undo2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button, cx } from '../../../components/ui'
@@ -6,7 +6,7 @@ import { courseOverview, courseState } from '../../../lib/course/state'
 import { shuffleLines } from '../../../lib/course/drill'
 import { useApp } from '../../../store'
 
-// Tiến độ khoá học (mọi máy) từ cache đồng bộ
+// Tiến độ khóa học (mọi máy) từ cache đồng bộ
 export function useCourse() {
   const cache = useApp((s) => s.cache)
   return useMemo(() => {

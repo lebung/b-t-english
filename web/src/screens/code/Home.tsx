@@ -101,7 +101,7 @@ export default function CodeHome() {
           className="flex min-h-11 flex-col gap-1 rounded-card border border-line bg-surface p-3 shadow-card active:bg-surface-2"
         >
           <MapIcon className="size-5 text-accent" />
-          <span className="text-sm font-semibold">Khoá Java</span>
+          <span className="text-sm font-semibold">Khóa Java</span>
           <span className="text-caption text-muted">Exercism · từ cơ bản</span>
         </Link>
       </div>
@@ -161,7 +161,7 @@ export default function CodeHome() {
       <Card tone="subtle" className="flex items-start gap-3">
         <Laptop className="mt-0.5 size-5 shrink-0 text-faint" />
         <p className="text-caption text-muted">
-          Chạy Java và chấm bài bằng JUnit chỉ có trên ứng dụng máy tính; trên điện thoại bạn đọc khoá Java, luyện xếp
+          Chạy Java và chấm bài bằng JUnit chỉ có trên ứng dụng máy tính; trên điện thoại bạn đọc khóa Java, luyện xếp
           dòng, tìm lỗi và hỏi gia sư AI. Tiến độ ở đây đồng bộ hai chiều với máy tính. {BANK.source}
         </p>
       </Card>

@@ -8,7 +8,7 @@ const VI = {
   'tab.today': 'Hôm nay',
   'tab.review': 'Ôn thẻ',
   'tab.stats': 'Thống kê',
-  'tab.reports': 'Báo cáo AI',
+  'tab.reports': 'Báo cáo',
   'tab.tutor': 'Gia sư',
   'tab.settings': 'Cài đặt',
 
@@ -25,7 +25,7 @@ const VI = {
   'tab.practice': 'Luyện thi',
   'tab.learn': 'Bài học',
   'tab.study': 'Học',
-  'tab.course': 'Khoá Java',
+  'tab.course': 'Khóa Java',
   'tab.glossary': 'Thuật ngữ',
   'tab.history': 'Lịch sử',
   'tab.drill': 'Luyện tập',
@@ -52,6 +52,7 @@ const VI = {
   'login.sent': 'Đã gửi mã tới {email}. Kiểm tra cả thư mục Spam.',
   'login.server': 'Máy chủ: {url}',
   'login.changeServer': 'Đổi máy chủ',
+  'login.tagline': 'Tiếng Anh · ISTQB · Lập trình',
 
   'today.hello': 'Xin chào{name}!',
   'today.streak': 'Chuỗi ngày học',
@@ -63,10 +64,11 @@ const VI = {
   'today.xpToNext': '{a}/{b} XP tới cấp sau',
   'today.minutes': 'Phút hôm nay',
   'today.goal': 'Mục tiêu {n} phút',
-  'today.due': 'Thẻ đến hạn',
+  'today.due': 'Thẻ cần ôn',
   'today.reviewNow': 'Ôn ngay',
+  'today.next': 'Bước tiếp theo',
   'today.lessons': 'Bài học hôm nay',
-  'today.noLessons': 'Hôm nay chưa có bài trong kế hoạch. Mở ứng dụng trên máy tính để tạo lộ trình.',
+  'today.noLessons': 'Hôm nay chưa có bài trong kế hoạch. Mở Hành trình để tạo kế hoạch hôm nay.',
   'today.min': '{n} phút',
   'lesson.done': 'Xong',
   'lesson.skipped': 'Bỏ qua',
@@ -79,12 +81,13 @@ const VI = {
   'review.hard': 'Khó',
   'review.good': 'Nhớ',
   'review.easy': 'Dễ',
-  'review.empty': 'Không có thẻ nào đến hạn. Giỏi lắm!',
+  'review.empty': 'Không còn thẻ cần ôn. Giỏi lắm!',
   'review.emptyNoWords': 'Chưa có từ vựng nào được đồng bộ. Lưu từ trên máy tính rồi bấm Đồng bộ.',
   'review.doneSession': 'Xong {n} thẻ trong lượt này.',
   'review.more': 'Ôn tiếp',
   'review.new': 'Mới',
   'review.examples': 'Ví dụ',
+  'review.speak': 'Đọc to',
   'review.queued': '{n} lượt ôn đang chờ gửi lên máy chủ',
 
   'stats.title': 'Thống kê',
@@ -101,7 +104,7 @@ const VI = {
   'stats.empty': 'Chưa có dữ liệu hoạt động.',
 
   'reports.title': 'Báo cáo Huấn luyện AI',
-  'reports.empty': 'Chưa có báo cáo. Tạo báo cáo trong mục Huấn luyện AI trên máy tính, rồi đồng bộ.',
+  'reports.empty': 'Chưa có báo cáo. Tạo báo cáo trong Huấn luyện AI.',
   'reports.recommendations': 'Khuyến nghị',
   'reports.plan': 'Kế hoạch',
   'reports.strengths': 'Điểm mạnh',
@@ -123,7 +126,7 @@ const VI = {
   'tutor.notDeployed': 'Máy chủ chưa triển khai function "tutor". Chạy `supabase functions deploy tutor` rồi thử lại.',
   'tutor.noAi': 'Máy chủ chưa bật AI (thiếu secret GEMINI_API_KEY).',
   'tutor.quota': 'Đã hết lượt hỏi gia sư hôm nay. Thử lại vào ngày mai.',
-  'tutor.offline': 'Bạn đang offline. Gia sư cần kết nối Internet.',
+  'tutor.offline': 'Bạn đang ngoại tuyến. Gia sư AI cần kết nối Internet.',
   'tutor.failed': 'Gia sư đang gặp lỗi. Thử lại sau.',
 
   'settings.title': 'Cài đặt',
@@ -138,14 +141,14 @@ const VI = {
   'settings.syncNow': 'Đồng bộ ngay',
   'settings.lastSync': 'Lần đồng bộ cuối: {t}',
   'settings.never': 'chưa có',
-  'settings.pending': 'Đang chờ gửi: {n} dòng',
+  'settings.pending': 'Đang chờ gửi: {n} thay đổi',
   'settings.privacy':
-    'Phiên đăng nhập được lưu trong bộ nhớ của trình duyệt này (localStorage). Đừng dùng trên máy dùng chung; bấm Đăng xuất để xóa phiên và dữ liệu đã tải về.',
+    'Phiên đăng nhập được lưu trên trình duyệt này. Đừng dùng trên máy dùng chung; bấm Đăng xuất để xóa phiên và dữ liệu đã tải về.',
   'settings.install': 'Cài lên màn hình chính: mở menu trình duyệt → "Thêm vào màn hình chính".',
   'settings.version': 'Phiên bản {v}',
 
   'sync.syncing': 'Đang đồng bộ…',
-  'sync.offline': 'Offline',
+  'sync.offline': 'Ngoại tuyến',
   'sync.pending': '{n} chờ gửi',
   'sync.ok': 'Đã đồng bộ',
   'sync.error': 'Lỗi đồng bộ',
@@ -173,7 +176,7 @@ const EN: Record<MsgKey, string> = {
   'tab.today': 'Today',
   'tab.review': 'Review',
   'tab.stats': 'Stats',
-  'tab.reports': 'AI reports',
+  'tab.reports': 'Reports',
   'tab.tutor': 'Tutor',
   'tab.settings': 'Settings',
 
@@ -217,6 +220,7 @@ const EN: Record<MsgKey, string> = {
   'login.sent': 'Code sent to {email}. Check your spam folder too.',
   'login.server': 'Server: {url}',
   'login.changeServer': 'Change server',
+  'login.tagline': 'English · ISTQB · Coding',
 
   'today.hello': 'Hello{name}!',
   'today.streak': 'Day streak',
@@ -230,8 +234,9 @@ const EN: Record<MsgKey, string> = {
   'today.goal': 'Goal {n} min',
   'today.due': 'Cards due',
   'today.reviewNow': 'Review now',
+  'today.next': 'Next step',
   'today.lessons': "Today's lessons",
-  'today.noLessons': 'No lessons planned for today. Open the desktop app to create a roadmap.',
+  'today.noLessons': "No lessons planned for today. Open Journey to create today's plan.",
   'today.min': '{n} min',
   'lesson.done': 'Done',
   'lesson.skipped': 'Skipped',
@@ -250,6 +255,7 @@ const EN: Record<MsgKey, string> = {
   'review.more': 'Keep going',
   'review.new': 'New',
   'review.examples': 'Examples',
+  'review.speak': 'Read aloud',
   'review.queued': '{n} reviews waiting to be uploaded',
 
   'stats.title': 'Statistics',
@@ -266,7 +272,7 @@ const EN: Record<MsgKey, string> = {
   'stats.empty': 'No activity yet.',
 
   'reports.title': 'AI coach reports',
-  'reports.empty': 'No reports yet. Create one in AI Coach on the desktop, then sync.',
+  'reports.empty': 'No reports yet. Create one in AI coach.',
   'reports.recommendations': 'Recommendations',
   'reports.plan': 'Plan',
   'reports.strengths': 'Strengths',
@@ -303,9 +309,9 @@ const EN: Record<MsgKey, string> = {
   'settings.syncNow': 'Sync now',
   'settings.lastSync': 'Last sync: {t}',
   'settings.never': 'never',
-  'settings.pending': 'Waiting to upload: {n} rows',
+  'settings.pending': 'Waiting to upload: {n} changes',
   'settings.privacy':
-    'Your session is stored in this browser (localStorage). Avoid shared devices; Sign out removes the session and downloaded data.',
+    'Your session is stored in this browser. Avoid shared devices; Sign out removes the session and downloaded data.',
   'settings.install': 'Install: open the browser menu → "Add to Home screen".',
   'settings.version': 'Version {v}',
 
@@ -333,7 +339,7 @@ const EN: Record<MsgKey, string> = {
 
 const DICTS: Record<Lang, Record<MsgKey, string>> = { vi: VI, en: EN }
 
-// Dịch khoá sang ngôn ngữ đã chọn, thay các biến {name}
+// Dịch khóa sang ngôn ngữ đã chọn, thay các biến {name}
 export function translate(lang: Lang, key: MsgKey, vars: Record<string, string | number> = {}): string {
   const text = DICTS[lang][key] ?? VI[key]
   return text.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''))
@@ -345,7 +351,7 @@ export function useT() {
   return (key: MsgKey, vars?: Record<string, string | number>) => translate(lang, key, vars)
 }
 
-// Đổi mã lỗi thành khoá chuỗi hiển thị
+// Đổi mã lỗi thành khóa chuỗi hiển thị
 export function errorKey(code: string | null | undefined): MsgKey {
   const k = `err.${code ?? 'server'}` as MsgKey
   return k in VI ? k : 'err.server'

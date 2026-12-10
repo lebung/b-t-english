@@ -123,7 +123,7 @@ export default function Lesson() {
       <Card>
         <p className="text-sm text-muted">{content.error ?? detail.error}</p>
         <Button className="mt-3" onClick={() => (content.error ? content.reload() : navigate('/journey/course'))}>
-          {content.error ? 'Thử lại' : 'Về khóa học'}
+          {content.error ? 'Thử lại' : 'Về giáo trình'}
         </Button>
       </Card>
     )

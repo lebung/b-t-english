@@ -1,4 +1,4 @@
-// Truyện tương tác (Rạp phim của desktop) trên điện thoại: thư viện và trình phát theo cảnh
+// Truyện tương tác (trang /cinema của desktop) trên điện thoại: thư viện và trình phát theo cảnh
 import { Route, Routes } from 'react-router-dom'
 import StoryLibrary from './Library'
 import StoryPlayer from './Player'

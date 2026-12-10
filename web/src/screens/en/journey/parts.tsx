@@ -23,6 +23,7 @@ import { useNavigate } from 'react-router-dom'
 import type { Cefr } from '@shared/content'
 import type { Skill, SkillLevel } from '@shared/types'
 import { ActionBar, Chip, ListCard, ProgressBar, Sheet, cx } from '../../../components/ui'
+import { displayPlanTitle } from '@core/roadmap'
 import { MODULE_VI, SKILL_VI, type PlanItem, type PlanStatus } from '../../../lib/en-path/journey'
 
 // Tải một bộ nội dung lười (journeyContent); lỗi thì cho thử lại
@@ -112,7 +113,7 @@ export const CEFR_INFO: Record<Cefr, { name: string; can: string; ielts: string 
   C2: { name: 'Thành thạo', can: 'Hiểu gần như mọi thứ và diễn đạt ý tưởng chính xác, tinh tế.', ielts: '8.5+' },
 }
 
-// Chủ đề yêu thích (khoá như desktop)
+// Chủ đề yêu thích (khóa như desktop)
 export const THEMES: { key: string; label: string; emoji: string }[] = [
   { key: 'travel', label: 'Du lịch', emoji: '✈️' },
   { key: 'technology', label: 'Công nghệ', emoji: '💻' },
@@ -229,7 +230,7 @@ export function PlanList({
                     l.status !== 'todo' && 'text-muted line-through decoration-faint',
                   )}
                 >
-                  {l.title}
+                  {displayPlanTitle(l.title)}
                 </span>
                 <span className="block truncate text-caption text-faint">
                   {moduleLabel(l.module)} · {l.estimatedMinutes} phút

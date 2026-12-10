@@ -1,4 +1,4 @@
-// Chat gia sư AI qua Edge Function tutor (khoá Gemini và hạn mức nằm ở server)
+// Chat gia sư AI qua Edge Function tutor (khóa Gemini và hạn mức nằm ở server)
 // Hợp đồng phản hồi theo supabase/functions/_shared/tutor.ts; dạng khác vẫn được chấp nhận
 import { z } from 'zod'
 import { CloudError, type KV } from './supabase'

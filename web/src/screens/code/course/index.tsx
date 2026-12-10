@@ -1,4 +1,4 @@
-// Khoá Java (Exercism) trên điện thoại: bản đồ bài, xếp lớp, từng bài – route con dưới /code/course
+// Khóa Java (Exercism) trên điện thoại: bản đồ bài, xếp lớp, từng bài – route con dưới /code/course
 import { Route, Routes } from 'react-router-dom'
 import CourseMap from './CourseMap'
 import Exercise from './Exercise'

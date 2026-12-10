@@ -24,7 +24,7 @@ const n = (v: unknown, fallback = 0): number => {
 const isCefr = (v: unknown): v is Cefr => typeof v === 'string' && (CEFR_LEVELS as readonly string[]).includes(v)
 const cefrOr = (v: unknown, fallback: Cefr): Cefr => (isCefr(v) ? v : fallback)
 
-// Các dòng chưa xoá của một bảng
+// Các dòng chưa xóa của một bảng
 export function liveRows(cache: SyncCache | null, tbl: string): { key: string; data: Data }[] {
   const out: { key: string; data: Data }[] = []
   for (const [key, r] of Object.entries(cache?.rows[tbl] ?? {})) if (!r.deleted) out.push({ key, data: r.data })
@@ -120,7 +120,7 @@ export function profileRow(cache: SyncCache | null, patch: ProfilePatch, now: Da
   )
 }
 
-// ===== Trình độ kỹ năng (skill_levels, khoá = tên kỹ năng) =====
+// ===== Trình độ kỹ năng (skill_levels, khóa = tên kỹ năng) =====
 
 // Trình độ mọi kỹ năng; kỹ năng chưa có dữ liệu lấy theo mức tự đánh giá (như desktop)
 export function skillLevelsOf(cache: SyncCache | null): SkillLevel[] {
@@ -195,7 +195,7 @@ export function skillProgressRows(cache: SyncCache | null, skill: Skill, delta: 
   )
 }
 
-// ===== Mục tiêu học (learning_goals, khoá thiết bị) =====
+// ===== Mục tiêu học (learning_goals, khóa thiết bị) =====
 
 export interface GoalView extends Omit<LearningGoal, 'id'> {
   key: string
@@ -349,7 +349,7 @@ export function phonePlanRoute(module: string, contentRef: string | null, title 
   return desktop
 }
 
-// ===== Kế hoạch hôm nay (lessons, khoá tự nhiên date:module:ref|title) =====
+// ===== Kế hoạch hôm nay (lessons, khóa tự nhiên date:module:ref|title) =====
 
 export type PlanStatus = 'todo' | 'done' | 'skipped'
 
@@ -616,7 +616,7 @@ export function nextStep(cache: SyncCache | null, now: Date): NextStep {
   if (!profile.onboardingCompletedAt && !plan.length && !assessmentHistory(cache).length)
     return {
       kind: 'onboarding',
-      title: 'Thiết lập lộ trình học',
+      title: 'Thiết lập kế hoạch học',
       body: 'Trả lời vài câu (2 phút) để có kế hoạch hằng ngày hợp với bạn.',
       route: '/journey/onboarding',
     }
@@ -638,14 +638,14 @@ export function nextStep(cache: SyncCache | null, now: Date): NextStep {
   if (!assessmentHistory(cache).length)
     return {
       kind: 'assessment',
-      title: 'Xác định trình độ thật của bạn',
+      title: 'Làm bài xếp lớp',
       body: 'Bài kiểm tra thích ứng khoảng 15 phút xếp lớp từng kỹ năng.',
       route: '/journey/assessment',
     }
   return {
     kind: 'create-plan',
     title: 'Mở kế hoạch hôm nay',
-    body: 'Chọn bài theo trình độ và lộ trình của bạn.',
+    body: 'Chọn bài theo trình độ và kế hoạch 12 tuần của bạn.',
     route: '/journey',
   }
 }
@@ -669,8 +669,8 @@ export const MODULE_VI: Record<string, string> = {
   writing: 'Viết',
   speaking: 'Nói',
   cinema: 'Truyện',
-  voa: 'Video bài học',
+  voa: 'Khóa video VOA',
   tutor: 'Gia sư AI',
-  journey: 'Khóa học',
+  journey: 'Giáo trình',
   review: 'Ôn tập',
 }

@@ -128,7 +128,7 @@ export function WordSheet({ target, level, onClose }: { target: WordTarget | nul
       )}
       {(state === 'missing' || state === 'ai') && !entry && (
         <div className="space-y-3">
-          <p className="text-sm text-muted">Từ điển offline chưa có “{word}”. Hỏi AI để tra nghĩa theo ngữ cảnh.</p>
+          <p className="text-sm text-muted">Từ điển trong máy chưa có “{word}”. Hỏi AI để tra nghĩa theo ngữ cảnh.</p>
           <Button
             variant="primary"
             className="w-full"

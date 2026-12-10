@@ -57,6 +57,7 @@ import {
 } from '../../lib/istqb-analysis/reports'
 import { client, useApp } from '../../store'
 import { loName, OptionButton, useIstqb } from './parts'
+import { NAMES } from '@shared/names'
 
 const KIND_ICON: Record<string, LucideIcon> = {
   attempt: ClipboardList,
@@ -783,7 +784,7 @@ function NewReport() {
 type ListFilter = 'all' | ReportKind
 
 function ReportList() {
-  usePageTitle('Báo cáo đánh giá', { back: '/istqb' })
+  usePageTitle(NAMES.istqb.reports.vi, { back: '/istqb' })
   const navigate = useNavigate()
   const reports = useReports()
   const [filter, setFilter] = useState<ListFilter>('all')

@@ -1,4 +1,4 @@
-// VOA "Let's Learn English" trên điện thoại: danh sách bài theo Level, trang bài có video, lời thoại, từ mới
+// VOA "Let's Learn English" trên điện thoại: danh sách bài theo cấp, trang bài có video, lời thoại, từ mới
 import { Route, Routes } from 'react-router-dom'
 import VoaLessonPage from './VoaLesson'
 import VoaList from './VoaList'

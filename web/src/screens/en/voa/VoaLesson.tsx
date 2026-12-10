@@ -76,7 +76,7 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
       <div className="flex flex-wrap items-center gap-2 text-caption text-muted">
         <Chip tone="accent">{lesson.cefr}</Chip>
         <span>
-          Level {lesson.level} · Bài {lesson.n}
+          Cấp {lesson.level} · Bài {lesson.n}
         </span>
         {done && (
           <Chip tone="success">

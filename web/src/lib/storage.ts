@@ -83,7 +83,7 @@ export async function saveCache(cache: SyncCache): Promise<void> {
   })
 }
 
-// Xoá mọi bản sao dữ liệu sync trên máy (khi đăng xuất)
+// Xóa mọi bản sao dữ liệu sync trên máy (khi đăng xuất)
 export async function clearAllCaches(): Promise<void> {
   memory.clear()
   const d = await db()

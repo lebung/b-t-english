@@ -561,7 +561,7 @@ export function saveRows(
   return { key: attempt.row_key, result, rows: [attempt, ...activity] }
 }
 
-/** Lần làm đã lưu (thẻ lịch sử, id là khoá dòng). */
+/** Lần làm đã lưu (thẻ lịch sử, id là khóa dòng). */
 export interface Attempt extends Omit<AttemptCard, 'id'> {
   key: string
 }
@@ -598,7 +598,7 @@ export function attemptsOf(cache: SyncCache | null): Attempt[] {
   return out.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.key.localeCompare(b.key))
 }
 
-// Kết quả đã lưu theo khoá dòng
+// Kết quả đã lưu theo khóa dòng
 export function resultOf(cache: SyncCache | null, key: string): SectionResult | null {
   const row = cache?.rows.lesson_attempts?.[key]
   if (!row || row.deleted || row.data.module !== IELTS_MODULE) return null

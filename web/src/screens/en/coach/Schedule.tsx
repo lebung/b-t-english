@@ -1,4 +1,4 @@
-// Lịch thông báo của AI Coach (ScheduleTab của desktop), chỉ xem trên điện thoại
+// Lịch nhắc của Huấn luyện AI (ScheduleTab của desktop), chỉ xem trên điện thoại
 // Lịch do máy tính đẩy lên máy chủ (notification_schedules); bot Telegram gửi theo lịch này
 import { Bell, Info, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -15,6 +15,7 @@ import {
 } from '../../../lib/en-path/coach'
 import { client, useApp } from '../../../store'
 import { CoachTabs } from './parts'
+import { NAMES } from '@shared/names'
 
 interface State {
   schedules: ScheduleMap
@@ -33,7 +34,7 @@ const fmt = (iso: string) =>
   })
 
 export default function Schedule() {
-  usePageTitle('Lịch thông báo', { back: '/coach' })
+  usePageTitle(NAMES.english.coachSchedule.vi, { back: '/coach' })
   const online = useApp((s) => s.online)
   const [st, setSt] = useState<State | null>(null)
   const [failed, setFailed] = useState(false)
@@ -74,8 +75,8 @@ export default function Schedule() {
         <span className="flex items-start gap-2">
           <Info className="mt-0.5 size-4 shrink-0 text-accent" />
           <span>
-            Lịch gửi bản tin sáng, nhắc học buổi tối và báo cáo được đặt trên <b>máy tính</b> (AI Coach → Lịch thông
-            báo) hoặc qua <b>bot Telegram</b>. Ở đây chỉ xem. Muốn điện thoại tự nhắc học, đặt giờ nhắc trong{' '}
+            Lịch gửi bản tin sáng, nhắc học buổi tối và báo cáo được đặt trên <b>máy tính</b> (Huấn luyện AI → Lịch
+            nhắc) hoặc qua <b>bot Telegram</b>. Ở đây chỉ xem. Muốn điện thoại tự nhắc học, đặt giờ nhắc trong{' '}
             <Link to="/settings" className="font-semibold text-accent">
               Cài đặt
             </Link>
@@ -100,7 +101,7 @@ export default function Schedule() {
             </div>
             {failed && (
               <p className="mt-2 text-caption text-warning">
-                Không đọc được lịch từ máy chủ{online ? '' : ' (đang offline)'} – đang hiện lịch mặc định.
+                Không đọc được lịch từ máy chủ{online ? '' : ' (đang ngoại tuyến)'} – đang hiện lịch mặc định.
               </p>
             )}
             {!failed && !st.pushed && (

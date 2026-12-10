@@ -1,4 +1,4 @@
-// Kho từ trên điện thoại, cùng quy tắc VocabHub của desktop: khoá word_key, lưu trùng thì gộp, lịch FSRS đi kèm
+// Kho từ trên điện thoại, cùng quy tắc VocabHub của desktop: khóa word_key, lưu trùng thì gộp, lịch FSRS đi kèm
 // Dòng ghi ra khớp cột SQLite của vocabulary và review_schedules (natural key = word_key)
 import { addDays, localDateKey } from '@core/dates'
 import { FsrsScheduler, newCard, type CardMemory, type CardState } from '@core/srs'
@@ -379,7 +379,7 @@ export interface WordPatch {
 // Sửa các trường được gửi, giữ nguyên trường còn lại (VocabHub.update)
 export function updateWordRows(cache: SyncCache | null, key: string, patch: WordPatch, now: Date): PushRow[] {
   const cur = rowAt(cache, 'vocabulary', key)
-  if (!cur) throw new Error('Không tìm thấy từ này trong kho từ (có thể đã bị xoá).')
+  if (!cur) throw new Error('Không tìm thấy từ này trong kho từ (có thể đã bị xóa).')
   const p: Record<string, unknown> = { updated_at: now.toISOString() }
   if (patch.ipa !== undefined) p.ipa = patch.ipa
   if (patch.pos !== undefined) p.pos = patch.pos
@@ -397,7 +397,7 @@ export function updateWordRows(cache: SyncCache | null, key: string, patch: Word
   return [updateRow(cache, 'vocabulary', key, p, now)]
 }
 
-// Xoá từ: dòng xoá mềm cho vocabulary và lịch ôn (desktop xoá theo khoá)
+// Xóa từ: dòng xóa mềm cho vocabulary và lịch ôn (desktop xóa theo khóa)
 export function deleteWordRows(cache: SyncCache | null, key: string, now: Date): PushRow[] {
   const rows = [updateRow(cache, 'vocabulary', key, {}, now, true)]
   if (rowAt(cache, 'review_schedules', key)) rows.push(updateRow(cache, 'review_schedules', key, {}, now, true))

@@ -1,5 +1,5 @@
-// Phạm vi "Xoá quá trình học" theo chế độ: bảng nào xoá hết, bảng dùng chung xoá theo cột module
-// Dùng chung cho desktop (SQLite), PWA (bộ nhớ đệm sync_rows) và lệnh xoá trên máy chủ (sync_rows)
+// Phạm vi "Xóa quá trình học" theo chế độ: bảng nào xóa hết, bảng dùng chung xóa theo cột module
+// Dùng chung cho desktop (SQLite), PWA (bộ nhớ đệm sync_rows) và lệnh xóa trên máy chủ (sync_rows)
 import type { AppMode } from './types'
 
 // Module của các chế độ không phải tiếng Anh, ghi trong activity_log / lesson_attempts / coach_views
@@ -9,10 +9,10 @@ export const MODE_MODULES: Record<Exclude<AppMode, 'english'>, string[]> = {
 }
 const OTHER_MODULES = Object.values(MODE_MODULES).flat()
 
-// Bảng dùng chung mọi chế độ: chỉ xoá dòng có module thuộc chế độ đang xoá
+// Bảng dùng chung mọi chế độ: chỉ xóa dòng có module thuộc chế độ đang xóa
 export const SHARED_MODULE_TABLES = ['activity_log', 'lesson_attempts', 'coach_views'] as const
 
-// Bảng chỉ thuộc một chế độ: xoá toàn bộ (cả bảng không đồng bộ)
+// Bảng chỉ thuộc một chế độ: xóa toàn bộ (cả bảng không đồng bộ)
 export const MODE_TABLES: Record<AppMode, string[]> = {
   english: [
     'skill_levels',
@@ -66,7 +66,7 @@ export function moduleInMode(mode: AppMode, module: unknown): boolean {
   return mode === 'english' ? !OTHER_MODULES.includes(m) : MODE_MODULES[mode].includes(m)
 }
 
-// Mọi bảng mà việc xoá một chế độ chạm tới
+// Mọi bảng mà việc xóa một chế độ chạm tới
 export const resetTables = (mode: AppMode): string[] => [...MODE_TABLES[mode], ...SHARED_MODULE_TABLES]
 
 // Bộ lọc PostgREST trên sync_rows cho các dòng của chế độ: mỗi phần tử là tham số của một lệnh PATCH riêng

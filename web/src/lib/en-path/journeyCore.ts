@@ -234,7 +234,7 @@ function answered(bank: AssessmentItem[], rows: AnswerRec[], skill: ObjectiveSki
     })
 }
 
-// Hạt giống: desktop dùng id cục bộ, điện thoại dùng khoá đồng bộ (cùng lần làm thì cùng thứ tự)
+// Hạt giống: desktop dùng id cục bộ, điện thoại dùng khóa đồng bộ (cùng lần làm thì cùng thứ tự)
 const seedOf = (rec: AssessmentRec) => `assessment:${rec.id ?? rec.key}:${rec.startedAt}`
 
 export function tasksOf(rec: AssessmentRec): { writing: Bi; speaking: Bi } {
@@ -414,7 +414,7 @@ export function aiEstimate(
   }
 }
 
-// Lưu bài viết/nói đã ước lượng; thay dòng cũ cùng item (giữ khoá để không trùng UNIQUE ở desktop)
+// Lưu bài viết/nói đã ước lượng; thay dòng cũ cùng item (giữ khóa để không trùng UNIQUE ở desktop)
 export function productiveRow(
   rec: AssessmentRec,
   rows: AnswerRec[],
@@ -973,7 +973,7 @@ function flatOf(syllabus: SyllabusPack): Located[] {
 
 export function locate(syllabus: SyllabusPack, id: string): Located {
   const found = flatOf(syllabus).find((f) => f.lesson.id === id)
-  if (!found) throw new JourneyError('Không tìm thấy bài học này trong khóa học.')
+  if (!found) throw new JourneyError('Không tìm thấy bài học này trong giáo trình.')
   return found
 }
 

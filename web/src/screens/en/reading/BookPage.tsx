@@ -1,4 +1,4 @@
-// Một cuốn sách (BookPage + BookNotebook của desktop): mục lục và tiến độ, sổ tay (xuất .md), tìm trong sách, xoá
+// Một cuốn sách (BookPage + BookNotebook của desktop): mục lục và tiến độ, sổ tay (xuất .md), tìm trong sách, xóa
 import { BookOpenCheck, Check, Copy, Search, Share2, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -109,7 +109,7 @@ export default function BookPage() {
         )}
         {wordsDue > 0 && (
           <Link to="/review" className="mt-2 flex min-h-11 items-center text-sm text-accent">
-            {wordsDue} từ lưu từ sách này đang đến hạn ôn →
+            {wordsDue} từ lưu từ sách này cần ôn →
           </Link>
         )}
       </Card>
@@ -166,16 +166,16 @@ export default function BookPage() {
         icon={<Trash2 className="size-4" />}
         onClick={() => setConfirm(true)}
       >
-        Xoá sách khỏi máy
+        Xóa sách khỏi máy
       </Button>
-      <Sheet open={confirm} onClose={() => setConfirm(false)} title="Xoá sách này?">
+      <Sheet open={confirm} onClose={() => setConfirm(false)} title="Xóa sách này?">
         <p className="text-sm text-muted">
-          Sách, tiến độ chương và các đoạn tô sáng trong sách sẽ bị xoá. Từ đã lưu vào kho từ và XP vẫn được giữ.
+          Sách, tiến độ chương và các đoạn tô sáng trong sách sẽ bị xóa. Từ đã lưu vào kho từ và XP vẫn được giữ.
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button onClick={() => setConfirm(false)}>Huỷ</Button>
           <Button variant="danger" onClick={() => void remove()}>
-            Xoá sách
+            Xóa sách
           </Button>
         </div>
       </Sheet>
@@ -276,7 +276,7 @@ function Notebook({
         <Card>
           <div className="mb-2 text-sm font-semibold">
             Từ đã lưu ({nb.words.length})
-            {nb.wordsDue > 0 && <span className="text-danger"> · {nb.wordsDue} đến hạn</span>}
+            {nb.wordsDue > 0 && <span className="text-danger"> · {nb.wordsDue} cần ôn</span>}
           </div>
           <ul className="divide-y divide-line">
             {nb.words.map((w) => (

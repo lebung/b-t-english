@@ -61,7 +61,7 @@ function Start() {
         </Button>
       )}
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Huỷ bài thi thử?">
-        <p className="text-sm text-muted">Bài chưa nộp sẽ bị xoá và không tính vào kết quả.</p>
+        <p className="text-sm text-muted">Bài chưa nộp sẽ bị xóa và không tính vào kết quả.</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button onClick={() => setConfirm(false)}>Giữ lại</Button>
           <Button

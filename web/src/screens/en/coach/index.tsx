@@ -1,4 +1,4 @@
-// AI Coach trên điện thoại: thói quen học, báo cáo AI, hỏi đáp, lịch thông báo (như trang Coach của desktop)
+// Huấn luyện AI trên điện thoại: thói quen học, báo cáo AI, hỏi đáp, lịch thông báo (như trang Coach của desktop)
 import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 

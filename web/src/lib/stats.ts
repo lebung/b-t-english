@@ -64,7 +64,7 @@ export function dailySeries(activities: Activity[], today: string, days: number)
   return [...map.values()].map(round1)
 }
 
-// Mỗi tuần một nhóm (khoá = thứ Hai), kết thúc ở tuần này
+// Mỗi tuần một nhóm (khóa = thứ Hai), kết thúc ở tuần này
 export function weeklySeries(activities: Activity[], today: string, weeks: number): Bucket[] {
   const current = weekStart(today)
   const map = new Map<string, Bucket>()
@@ -81,7 +81,7 @@ export function weeklySeries(activities: Activity[], today: string, weeks: numbe
 
 const monthKey = (dateKey: string) => dateKey.slice(0, 7)
 
-// Mỗi tháng một nhóm (khoá = YYYY-MM), kết thúc ở tháng này
+// Mỗi tháng một nhóm (khóa = YYYY-MM), kết thúc ở tháng này
 export function monthlySeries(activities: Activity[], today: string, months: number): Bucket[] {
   const d = parseDateKey(today)
   const map = new Map<string, Bucket>()

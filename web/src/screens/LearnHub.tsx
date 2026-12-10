@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { useMemo, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { NAMES } from '@shared/names'
 import { SectionTitle } from '../components/ui'
 import { localDateKey } from '@core/dates'
 import { useApp } from '../store'
@@ -32,21 +33,22 @@ interface Item {
 }
 
 const ic = (C: typeof BookA) => <C className="size-5" />
+const E = NAMES.english
 
 const GROUPS: { title: string; items: Item[] }[] = [
   {
-    title: 'Lộ trình',
+    title: 'Kế hoạch học',
     items: [
       {
         to: '/journey',
-        title: 'Lộ trình & khoá học',
-        desc: 'Kiểm tra trình độ, kế hoạch tuần, khoá A1–C2',
+        title: E.journey.vi,
+        desc: 'Bài xếp lớp, kế hoạch 12 tuần, giáo trình A1–C2',
         icon: ic(Compass),
         modules: ['journey', 'assessment', 'course'],
       },
       {
         to: '/adventure',
-        title: 'Phiêu lưu',
+        title: E.adventure.vi,
         desc: 'Bản đồ, nhiệm vụ ngày, thành tích',
         icon: ic(Trophy),
         modules: [],
@@ -58,14 +60,14 @@ const GROUPS: { title: string; items: Item[] }[] = [
     items: [
       {
         to: '/vocab',
-        title: 'Từ vựng',
+        title: E.vocabulary.vi,
         desc: 'Kho từ, tra từ, gói từ theo CEFR, luyện tập',
         icon: ic(BookA),
         modules: ['vocabulary'],
       },
       {
         to: '/grammar',
-        title: 'Ngữ pháp',
+        title: E.grammar.vi,
         desc: '20 chủ điểm, giải thích và bài luyện',
         icon: ic(Spline),
         modules: ['grammar'],
@@ -77,20 +79,32 @@ const GROUPS: { title: string; items: Item[] }[] = [
     items: [
       {
         to: '/reading',
-        title: 'Đọc',
+        title: E.reading.vi,
         desc: 'Bài đọc theo trình độ, sách của bạn',
         icon: ic(BookOpen),
         modules: ['reading'],
       },
       {
         to: '/listening',
-        title: 'Nghe',
+        title: E.listening.vi,
         desc: 'Nghe ý chính, chép chính tả, nói đuổi',
         icon: ic(Headphones),
         modules: ['listening'],
       },
-      { to: '/speaking', title: 'Nói', desc: 'Luyện nói, phát âm, nhập vai', icon: ic(Mic), modules: ['speaking'] },
-      { to: '/writing', title: 'Viết', desc: 'Viết bài, AI chấm và sửa', icon: ic(PenLine), modules: ['writing'] },
+      {
+        to: '/speaking',
+        title: E.speaking.vi,
+        desc: 'Luyện nói, phát âm, nhập vai',
+        icon: ic(Mic),
+        modules: ['speaking'],
+      },
+      {
+        to: '/writing',
+        title: E.writing.vi,
+        desc: 'Viết bài, AI chấm và sửa',
+        icon: ic(PenLine),
+        modules: ['writing'],
+      },
     ],
   },
   {
@@ -98,14 +112,14 @@ const GROUPS: { title: string; items: Item[] }[] = [
     items: [
       {
         to: '/voa',
-        title: "VOA Let's Learn English",
+        title: E.voa.vi,
         desc: '81 bài có video và lời thoại',
         icon: ic(Radio),
         modules: ['voa'],
       },
       {
         to: '/stories',
-        title: 'Truyện tương tác',
+        title: E.stories.vi,
         desc: 'Chọn hướng đi, nghe và đọc theo cảnh',
         icon: ic(Clapperboard),
         modules: ['cinema'],
@@ -117,19 +131,25 @@ const GROUPS: { title: string; items: Item[] }[] = [
     items: [
       {
         to: '/ielts',
-        title: 'IELTS',
+        title: E.ielts.vi,
         desc: 'Đề Listening, Reading, Writing, Speaking',
         icon: ic(MapIcon),
         modules: ['ielts'],
       },
       {
         to: '/coach',
-        title: 'Thói quen học',
-        desc: 'Thời gian học, nhịp học, hỏi coach',
+        title: E.coach.vi,
+        desc: 'Thói quen học, hỏi AI, lịch nhắc',
         icon: ic(HeartPulse),
         modules: ['coach'],
       },
-      { to: '/reports', title: 'Báo cáo AI', desc: 'Báo cáo ngày, tuần, tháng', icon: ic(Sparkles), modules: [] },
+      {
+        to: '/reports',
+        title: E.coachReports.vi,
+        desc: 'Báo cáo ngày, tuần, tháng của Huấn luyện AI',
+        icon: ic(Sparkles),
+        modules: [],
+      },
     ],
   },
 ]

@@ -4,7 +4,7 @@ import type { BookGoal } from '@modules/reading/contract'
 import { bookDb, type BookRecord, type ChapterRecord } from '../../../lib/en-core/books'
 import type { StoredPassage } from '../../../lib/en-core/reading'
 
-// Đổi khi kho sách thay đổi ở màn khác (nhập/xoá/hoàn thành chương)
+// Đổi khi kho sách thay đổi ở màn khác (nhập/xóa/hoàn thành chương)
 let version = 0
 const listeners = new Set<() => void>()
 export function bumpBooks() {

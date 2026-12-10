@@ -219,7 +219,7 @@ function ModeList({ value, onPick }: { value: TutorStyle; onPick: (m: TutorStyle
   )
 }
 
-// Danh sách hội thoại: tìm, mở, đổi tên, xoá
+// Danh sách hội thoại: tìm, mở, đổi tên, xóa
 function ConversationSheet({
   open,
   onClose,
@@ -267,9 +267,9 @@ function ConversationSheet({
 
   if (deleting)
     return (
-      <Sheet open={open} onClose={() => setDeleting(null)} title="Xoá cuộc trò chuyện?">
+      <Sheet open={open} onClose={() => setDeleting(null)} title="Xóa cuộc trò chuyện?">
         <p className="text-sm text-muted">
-          Xoá “{deleting.title}” cùng {deleting.messageCount} tin nhắn trên mọi thiết bị (cả máy tính). Không hoàn tác
+          Xóa “{deleting.title}” cùng {deleting.messageCount} tin nhắn trên mọi thiết bị (cả máy tính). Không hoàn tác
           được.
         </p>
         <div className="mt-4 flex gap-2">
@@ -284,7 +284,7 @@ function ConversationSheet({
               setDeleting(null)
             }}
           >
-            Xoá
+            Xóa
           </Button>
         </div>
       </Sheet>
@@ -349,7 +349,7 @@ function ConversationSheet({
               </button>
               <button
                 type="button"
-                aria-label={`Xoá ${c.title}`}
+                aria-label={`Xóa ${c.title}`}
                 onClick={() => setDeleting(c)}
                 className="inline-flex size-11 shrink-0 items-center justify-center text-muted active:bg-surface-2"
               >
@@ -363,7 +363,7 @@ function ConversationSheet({
   )
 }
 
-// Bộ nhớ lỗi hay gặp (dùng chung với máy tính), có xoá
+// Bộ nhớ lỗi hay gặp (dùng chung với máy tính), có xóa
 function MistakesSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const cache = useApp((s) => s.cache)
   const items = useMemo(() => mistakesOf(cache).slice(0, 50), [cache])
@@ -399,7 +399,7 @@ function MistakesSheet({ open, onClose }: { open: boolean; onClose: () => void }
               </div>
               <button
                 type="button"
-                aria-label="Xoá lỗi này"
+                aria-label="Xóa lỗi này"
                 onClick={() => useApp.getState().commit(deleteMistakeRows(cache, m.key, new Date()))}
                 className="-mr-2 -mt-2 inline-flex size-11 shrink-0 items-center justify-center text-muted active:bg-surface-3"
               >

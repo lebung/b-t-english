@@ -1,4 +1,4 @@
-// Luật game hoá: XP, cấp, streak, vùng bản đồ, nhiệm vụ, thành tích
+// Luật game hóa: XP, cấp, streak, vùng bản đồ, nhiệm vụ, thành tích
 import type { ActivityType, QuestMetric, RegionKey, RegionProgress, Skill, StreakInfo } from '@shared/types'
 import { addDays, diffDays, hashString, seededRandom } from './dates'
 

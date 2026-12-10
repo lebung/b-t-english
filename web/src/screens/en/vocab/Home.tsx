@@ -91,7 +91,7 @@ export default function VocabHome() {
         </div>
         <Link to="/review" className="mt-3 block">
           <Button variant="primary" size="lg" className="w-full" icon={<Layers className="size-5" />}>
-            {stats.dueNow ? `Ôn ${stats.dueNow} thẻ đến hạn` : 'Mở phần ôn thẻ'}
+            {stats.dueNow ? `Ôn ${stats.dueNow} thẻ cần ôn` : 'Mở phần ôn thẻ'}
           </Button>
         </Link>
       </Card>
@@ -126,7 +126,7 @@ export default function VocabHome() {
         <NavTile to="/vocab/add" icon={<Plus className="size-5" />} title="Thêm từ" hint="Tra từ điển, tự nhập" />
         <NavTile to="/vocab/levels" icon={<ListChecks className="size-5" />} title="Từ theo cấp" hint="Gói A1 → C2" />
         <NavTile to="/vocab/practice" icon={<Puzzle className="size-5" />} title="Luyện tập" hint="4 kiểu bài nhanh" />
-        <NavTile to="/vocab/dictionary" icon={<BookA className="size-5" />} title="Từ điển" hint="Tra offline + AI" />
+        <NavTile to="/vocab/dictionary" icon={<BookA className="size-5" />} title="Từ điển" hint="Tra trong máy + AI" />
       </div>
 
       <h2 className="px-1 pt-2 text-footnote font-semibold text-muted">Kho từ của bạn</h2>

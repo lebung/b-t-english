@@ -75,7 +75,7 @@ export function SaveWordButton({ seed, className }: { seed: WordSeed; className?
   )
 }
 
-// Nút yêu thích (bảng favorites, khoá kind:ref)
+// Nút yêu thích (bảng favorites, khóa kind:ref)
 export function FavoriteButton({ kind, refId, title }: { kind: string; refId: string; title: string }) {
   const cache = useApp((s) => s.cache)
   const fav = isFavorite(cache, kind, refId)

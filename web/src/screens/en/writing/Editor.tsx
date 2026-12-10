@@ -247,7 +247,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
           disabled={words < 1}
           onClick={() => setCheckOpen(true)}
         >
-          Tự kiểm tra offline
+          Tự kiểm tra trong máy
         </Button>
         <OfflineCheckHelp />
       </div>
@@ -300,7 +300,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
             loading={pending === 'offline'}
             onClick={() => void submit(false)}
           >
-            Lưu offline
+            Lưu, chưa chấm
           </Button>
           <Button
             variant="primary"
@@ -317,7 +317,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
         </div>
       </ActionBar>
 
-      <Sheet open={checkOpen} onClose={() => setCheckOpen(false)} title="Tự kiểm tra offline">
+      <Sheet open={checkOpen} onClose={() => setCheckOpen(false)} title="Tự kiểm tra trong máy">
         <div className="space-y-3">
           <Notice>
             Điện thoại không chạy được LanguageTool (cần Java như trên máy tính), nên đây là danh sách kiểm tra tự động,

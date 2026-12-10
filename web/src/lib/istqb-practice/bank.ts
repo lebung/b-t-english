@@ -1,5 +1,5 @@
 // Ngân hàng câu hỏi ISTQB trên điện thoại, cùng quy tắc với desktop IstqbService:
-// phiên bản câu bất biến (sửa đáp án = phiên bản mới, khoá id#version), trạng thái theo sự kiện chỉ thêm,
+// phiên bản câu bất biến (sửa đáp án = phiên bản mới, khóa id#version), trạng thái theo sự kiện chỉ thêm,
 // rà soát chất lượng 10 bước + đáp án + trùng lặp + độ khó, câu nhập riêng chỉ lưu trên máy
 import { CHAPTER_TITLE, BUNDLED, LO_BY_ID, SYLLABUS } from '@modules/istqb/main/content'
 import { isCorrect, isSkipped, masteryByLo, sameSet, similarity } from '@modules/istqb/shared/analysis'

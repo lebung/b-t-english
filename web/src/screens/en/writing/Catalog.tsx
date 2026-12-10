@@ -61,7 +61,7 @@ export default function Catalog() {
             <Sparkles className="mt-0.5 size-4 shrink-0 text-accent" />
             <span>
               AI nhận xét cần mạng và dùng một lượt AI mỗi bài. Không có mạng bạn vẫn lưu bài và nhận danh sách tự kiểm
-              tra offline (thay cho LanguageTool của máy tính).
+              tra ngay trong máy (thay cho LanguageTool của máy tính).
             </span>
           </span>
         </Notice>

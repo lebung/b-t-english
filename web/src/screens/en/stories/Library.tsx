@@ -1,4 +1,4 @@
-// Thư viện truyện tương tác: xem tiếp, lọc, yêu thích, xoá truyện AI, tạo truyện bằng AI
+// Thư viện truyện tương tác: xem tiếp, lọc, yêu thích, xóa truyện AI, tạo truyện bằng AI
 import { Film, Play, RotateCcw, Trash2, WandSparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -72,7 +72,7 @@ export default function StoryLibrary() {
     <div className="space-y-3">
       <Card>
         <p className="text-sm text-muted">
-          Phim ngắn tương tác: nghe lời thoại, trả lời câu hỏi, chọn câu nói của bạn và thay đổi cái kết.
+          Truyện tương tác: nghe lời thoại, trả lời câu hỏi, chọn câu nói của bạn và thay đổi cái kết.
         </p>
         <Button
           className="mt-3 w-full"
@@ -193,12 +193,12 @@ export default function StoryLibrary() {
         onClose={() => setCreating(false)}
         onCreated={(id) => navigate(`/stories/${id}`)}
       />
-      <Sheet open={!!deleting} onClose={() => setDeleting(null)} title="Xoá truyện AI này?">
-        <p className="text-sm text-muted">“{deleting?.story.title}” và tiến độ xem sẽ bị xoá trên mọi thiết bị.</p>
+      <Sheet open={!!deleting} onClose={() => setDeleting(null)} title="Xóa truyện AI này?">
+        <p className="text-sm text-muted">“{deleting?.story.title}” và tiến độ xem sẽ bị xóa trên mọi thiết bị.</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button onClick={() => setDeleting(null)}>Huỷ</Button>
           <Button variant="danger" icon={<Trash2 className="size-4" />} onClick={remove}>
-            Xoá
+            Xóa
           </Button>
         </div>
       </Sheet>
@@ -206,7 +206,7 @@ export default function StoryLibrary() {
   )
 }
 
-// Thẻ truyện: poster, thể loại, tiến độ, yêu thích, xoá (truyện AI)
+// Thẻ truyện: poster, thể loại, tiến độ, yêu thích, xóa (truyện AI)
 function StoryCard({ item, onOpen, onDelete }: { item: LibraryItem; onOpen: () => void; onDelete: () => void }) {
   const { story, progress: p, source } = item
   const g = genreMeta(story.genre)
@@ -244,7 +244,7 @@ function StoryCard({ item, onOpen, onDelete }: { item: LibraryItem; onOpen: () =
           <span className="ml-auto flex">
             <FavoriteButton kind="story" refId={story.id} title={story.title} />
             {source === 'ai' && (
-              <IconBtn label="Xoá truyện" onClick={onDelete}>
+              <IconBtn label="Xóa truyện" onClick={onDelete}>
                 <Trash2 className="size-5" />
               </IconBtn>
             )}

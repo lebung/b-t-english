@@ -52,7 +52,7 @@ const ENDING = {
   bad: { label: 'Kết chưa vui', tone: 'danger' },
 } as const
 
-// Tuỳ chọn trình phát lưu theo máy
+// Tùy chọn trình phát lưu theo máy
 function usePref<T extends string | boolean>(key: string, initial: T): [T, (v: T) => void] {
   const [value, setValue] = useState<T>(() => {
     try {
@@ -83,7 +83,7 @@ export default function StoryPlayer() {
   if (!found)
     return (
       <Empty icon={<Film className="size-8" />}>
-        Không tìm thấy truyện này. Có thể truyện AI đã bị xoá hoặc chưa đồng bộ về máy.
+        Không tìm thấy truyện này. Có thể truyện AI đã bị xóa hoặc chưa đồng bộ về máy.
       </Empty>
     )
   return <Player key={found.story.id} story={found.story} source={found.source} />
@@ -288,7 +288,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
         )}
         {ended && scene.ending && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 text-white">
-            <div className="font-display text-3xl font-semibold tracking-[0.2em]">HẾT PHIM</div>
+            <div className="font-display text-title font-semibold">Hết truyện</div>
           </div>
         )}
       </button>
@@ -364,7 +364,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
       {/* Câu hỏi hiểu cảnh */}
       {state.phase === 'quiz' && scene.quiz && (
         <div ref={quizRef} className="scroll-mt-3 space-y-2" data-testid="cinema-quiz">
-          <h3 className="px-1 text-sm font-semibold text-muted">Bạn có theo kịp cảnh phim?</h3>
+          <h3 className="px-1 text-sm font-semibold text-muted">Bạn có theo kịp cảnh này?</h3>
           {quizOrder.map((qi, shown) => {
             const q = scene.quiz?.[qi]
             if (!q) return null
@@ -448,7 +448,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
               >
                 <div className="min-w-0 flex-1 py-1.5">
                   <div className="text-caption font-bold" style={{ color: c?.color }}>
-                    {c?.name ?? 'Dẫn truyện'}
+                    {c?.name ?? 'Người dẫn chuyện'}
                   </div>
                   <p className={cx('text-body', !c && 'italic text-muted')}>{l.text}</p>
                   {subs !== 'en' && <p className="text-caption text-faint">{l.translationVi}</p>}

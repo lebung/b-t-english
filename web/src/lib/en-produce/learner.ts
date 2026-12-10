@@ -66,7 +66,7 @@ export interface MistakeInput {
   correction?: string
 }
 
-// Khoá tự nhiên của lỗi như desktop: "category:pattern" viết thường
+// Khóa tự nhiên của lỗi như desktop: "category:pattern" viết thường
 export const mistakeKey = (category: string, pattern: string) =>
   `${category}:${pattern}`.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 200)
 

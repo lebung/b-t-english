@@ -155,7 +155,7 @@ export function updateConversationRow(
   return [rowOf('tutor_conversations', key, data, now)]
 }
 
-// Xoá hội thoại cùng mọi tin nhắn của nó
+// Xóa hội thoại cùng mọi tin nhắn của nó
 export function deleteConversationRows(cache: SyncCache | null, key: string, now: Date): PushRow[] {
   const cur = cache?.rows.tutor_conversations?.[key]
   const rows: PushRow[] = []
@@ -167,7 +167,7 @@ export function deleteConversationRows(cache: SyncCache | null, key: string, now
   return rows
 }
 
-// Khoá lỗi như desktop (learner.recordMistake)
+// Khóa lỗi như desktop (learner.recordMistake)
 export const mistakeKey = (category: string, pattern: string) =>
   `${category}:${pattern}`.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 200)
 
@@ -202,7 +202,7 @@ export function cleanCorrections(raw: Correction[]): (Correction & { category: s
   return out
 }
 
-// Ghi nhận một lỗi: tăng số lần nếu đã có (khoá tự nhiên pattern_key)
+// Ghi nhận một lỗi: tăng số lần nếu đã có (khóa tự nhiên pattern_key)
 function mistakeRow(cache: SyncCache | null, c: Correction & { category: string; pattern: string }, now: Date) {
   const key = mistakeKey(c.category, c.pattern)
   const cur = cache?.rows.learner_mistakes?.[key]
@@ -322,7 +322,7 @@ export function mistakes(cache: SyncCache | null): Mistake[] {
     .sort((a, b) => b.count - a.count || b.lastSeenAt.localeCompare(a.lastSeenAt))
 }
 
-// Xoá một lỗi khỏi bộ nhớ lỗi
+// Xóa một lỗi khỏi bộ nhớ lỗi
 export function deleteMistakeRows(cache: SyncCache | null, key: string, now: Date): PushRow[] {
   const cur = cache?.rows.learner_mistakes?.[key]
   return cur && !cur.deleted ? [rowOf('learner_mistakes', key, cur.data, now, true)] : []
@@ -369,7 +369,7 @@ export function importLocalChat(
   return { key, rows }
 }
 
-// Khoá từ vựng như desktop (vocabHub.wordKey)
+// Khóa từ vựng như desktop (vocabHub.wordKey)
 export const wordKey = (w: string) => w.trim().toLowerCase().replace(/\s+/g, ' ')
 
 // Lưu từ mới vào sổ từ: dòng vocabulary + lịch ôn mới + XP word_saved; từ đã có thì bỏ qua

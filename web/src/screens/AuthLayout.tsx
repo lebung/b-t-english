@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
+import { useT } from '../i18n'
 import { useApp } from '../store'
 
 // Khung thẻ giữa màn hình cho thiết lập và đăng nhập, kèm nút đổi ngôn ngữ
 export function AuthLayout({ title, desc, children }: { title: string; desc: string; children: ReactNode }) {
+  const t = useT()
   const lang = useApp((s) => s.lang)
   const setLang = useApp((s) => s.setLang)
   return (
@@ -10,8 +12,8 @@ export function AuthLayout({ title, desc, children }: { title: string; desc: str
       <div className="mb-6 flex items-center gap-3">
         <img src="./icons/icon-192.png" alt="" className="size-12 rounded-control" />
         <div className="flex-1">
-          <div className="text-lg font-semibold">B&T English</div>
-          <div className="text-caption text-faint">Online · IELTS 6.5</div>
+          <div className="text-lg font-semibold">{t('appName')}</div>
+          <div className="text-caption text-muted">{t('login.tagline')}</div>
         </div>
         <button
           onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}

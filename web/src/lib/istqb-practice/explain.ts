@@ -1,5 +1,5 @@
 // Giải thích sâu (AI) cho câu đã nộp và câu kiểm chứng mới, lưu như desktop:
-// báo cáo kind 'explanation' ở bảng istqb_reports (khoá kind:subject:version), câu trả lời kiểm chứng ở istqb_check_answers
+// báo cáo kind 'explanation' ở bảng istqb_reports (khóa kind:subject:version), câu trả lời kiểm chứng ở istqb_check_answers
 import { CRITERIA_VERSION, isCorrect, SCORING_VERSION } from '@modules/istqb/shared/analysis'
 import type { AttemptItem, AttemptRecord } from '@modules/istqb/shared/types'
 import type { ExplanationReport } from '@modules/istqb/shared/views'
@@ -25,7 +25,7 @@ export interface StoredReport {
   data: unknown
 }
 
-// Mọi báo cáo đã đồng bộ (khoá kind:subject:version)
+// Mọi báo cáo đã đồng bộ (khóa kind:subject:version)
 export function reportsFromCache(cache: SyncCache | null): StoredReport[] {
   const out: StoredReport[] = []
   for (const [key, r] of Object.entries(cache?.rows[REPORTS_TABLE] ?? {})) {

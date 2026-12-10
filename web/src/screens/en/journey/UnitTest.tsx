@@ -54,7 +54,7 @@ export default function UnitTest() {
         setSyllabus(s)
         if (cefr) setTest(levelTestOf(cache, s, cefr, content))
         else if (unitId) setTest(unitTestOf(cache, s, unitId, content))
-        else setError('Thiếu unit hoặc cấp cần kiểm tra.')
+        else setError('Không tìm thấy bài kiểm tra này. Quay lại giáo trình và chọn lại chương.')
       })
       .catch((e: unknown) => alive && setError(e instanceof Error ? e.message : 'Không tải được bài kiểm tra.'))
     return () => {
@@ -66,7 +66,7 @@ export default function UnitTest() {
     return (
       <div className="space-y-3">
         <Notice tone="danger">{error}</Notice>
-        <Button onClick={() => navigate('/journey/course')}>Về khóa học</Button>
+        <Button onClick={() => navigate('/journey/course')}>Về giáo trình</Button>
       </div>
     )
   if (!test || !syllabus)
@@ -107,7 +107,7 @@ export default function UnitTest() {
               ? cefr
                 ? `Đã qua cấp: ${result.markedLessons} bài được đánh dấu "đã vượt", trình độ từ vựng và ngữ pháp được nâng lên cấp tiếp theo.`
                 : `${result.markedLessons} bài đã được đánh dấu "đã vượt" – bạn có thể bỏ qua.`
-              : `Cần đạt ${Math.round(test.passScore * 100)}%. Hãy học unit này rồi thử lại (mỗi lần là bộ câu hỏi mới).`}
+              : `Cần đạt ${Math.round(test.passScore * 100)}%. Hãy học chương này rồi thử lại (mỗi lần là bộ câu hỏi mới).`}
           </p>
         </Card>
         <ListCard className="mt-3">
@@ -130,7 +130,7 @@ export default function UnitTest() {
         </ListCard>
         <div className="mt-4 grid gap-2">
           <Button size="lg" variant="primary" onClick={() => navigate('/journey/course', { replace: true })}>
-            Về khóa học
+            Về giáo trình
           </Button>
           {!result.passed && (
             <Button size="lg" onClick={() => setNonce((x) => x + 1)}>

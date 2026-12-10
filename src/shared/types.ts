@@ -191,7 +191,7 @@ export interface Roadmap {
 export interface PlanLesson {
   id: number
   date: string
-  /** Module luyện tập, hoặc khoá học (journey) và khoá video VOA (voa) */
+  /** Module luyện tập, hoặc khóa học (journey) và khóa video VOA (voa) */
   module: ModuleId | 'journey' | 'voa'
   title: string
   description: string
@@ -292,7 +292,7 @@ export interface RegionProgress {
   unlocked: boolean
 }
 
-// Khoá các vùng trên bản đồ trò chơi
+// Khóa các vùng trên bản đồ trò chơi
 export const REGION_KEYS = [
   'vocabulary-forest',
   'grammar-kingdom',
@@ -304,7 +304,7 @@ export const REGION_KEYS = [
 ] as const
 export type RegionKey = (typeof REGION_KEYS)[number]
 
-// Trạng thái trò chơi hoá
+// Trạng thái trò chơi hóa
 export interface GameState {
   totalXp: number
   level: number
@@ -583,7 +583,7 @@ export interface UpdateStatus {
   installWhenReady: boolean
 }
 
-// Trạng thái khoá của một nhà cung cấp AI
+// Trạng thái khóa của một nhà cung cấp AI
 export interface ProviderStatus {
   hasKey: boolean
   /** Vd "••••3xQz" */
@@ -591,7 +591,7 @@ export interface ProviderStatus {
   model: string
 }
 
-// Cấu hình AI gửi cho renderer (không chứa khoá thật)
+// Cấu hình AI gửi cho renderer (không chứa khóa thật)
 export interface AiConfigView {
   defaultProvider: UserProviderId | null
   activeProvider: ProviderId | null

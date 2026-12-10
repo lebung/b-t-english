@@ -38,7 +38,7 @@ export type { CoachAdvice, CoachPeriod, HabitStats, ScheduleKind, ScheduleMap }
 
 type Raw = Record<string, unknown>
 
-// Các dòng chưa xoá của một bảng (dữ liệu thô)
+// Các dòng chưa xóa của một bảng (dữ liệu thô)
 function rows(cache: SyncCache | null, tbl: string): { key: string; data: Raw }[] {
   const out: { key: string; data: Raw }[] = []
   for (const [key, r] of Object.entries(cache?.rows[tbl] ?? {})) if (!r.deleted) out.push({ key, data: r.data })
@@ -313,7 +313,7 @@ export function adviceRequest(st: HabitStats, ctx: AdviceContext, sig: CoachSign
   }
 }
 
-// Chuẩn hoá lời khuyên AI như desktop: route hợp lệ, kế hoạch đúng ngày; thiếu thì lấy bản offline
+// Chuẩn hóa lời khuyên AI như desktop: route hợp lệ, kế hoạch đúng ngày; thiếu thì lấy bản offline
 export function mergeAdvice(ai: CoachAdvice, ctx: AdviceContext, offline: CoachAdvice): CoachAdvice {
   const seen = new Set<string>()
   const plan = ai.nextPeriodPlan
@@ -408,7 +408,7 @@ export function coachReportList(cache: SyncCache | null): CoachReportView[] {
 
 export const reportKey = (period: CoachPeriod, periodKey: string) => `${period}:${periodKey}`
 
-// Dòng coach_reports (khoá tự nhiên period:period_key) như desktop lưu
+// Dòng coach_reports (khóa tự nhiên period:period_key) như desktop lưu
 export function reportRow(
   stats: HabitStats,
   advice: CoachAdvice,

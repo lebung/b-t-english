@@ -279,7 +279,7 @@ export function saveStoryRows(cache: SyncCache | null, story: CinemaStory, now: 
   ]
 }
 
-// Xoá truyện AI cùng tiến độ và yêu thích (như deleteStory)
+// Xóa truyện AI cùng tiến độ và yêu thích (như deleteStory)
 export function deleteStoryRows(cache: SyncCache | null, id: string, now: Date): PushRow[] {
   const rows: PushRow[] = []
   for (const [tbl, key] of [

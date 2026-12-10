@@ -1,4 +1,4 @@
-// Bản đồ khoá Java: cấp độ/XP, xếp lớp, các bài khái niệm theo tầng, bài luyện thêm, lối sang luyện thi chứng chỉ
+// Bản đồ khóa Java: cấp độ/XP, xếp lớp, các bài khái niệm theo tầng, bài luyện thêm, lối sang luyện thi chứng chỉ
 import {
   Award,
   CheckCircle2,
@@ -27,7 +27,7 @@ const TONE: Record<ExerciseCard['status'], string> = {
   locked: 'border-line bg-surface opacity-70',
 }
 
-// Một ô bài trên bản đồ (bài khoá vẫn mở để đọc trước)
+// Một ô bài trên bản đồ (bài khóa vẫn mở để đọc trước)
 function Node({ e }: { e: ExerciseCard }) {
   return (
     <Link
@@ -166,7 +166,7 @@ function PracticeList({ items }: { items: PracticeCard[] }) {
           {needle
             ? 'Không có bài nào khớp. Thử từ khác hoặc chọn "Tất cả".'
             : show === 'open'
-              ? 'Chưa có bài nào mở ở mức này – học thêm các bài trên bản đồ (hoặc làm bài xếp lớp) để mở khoá.'
+              ? 'Chưa có bài nào mở ở mức này – học thêm các bài trên bản đồ (hoặc làm bài xếp lớp) để mở khóa.'
               : 'Chưa có bài nào.'}
         </p>
       ) : (
@@ -355,7 +355,7 @@ export default function CourseMap() {
 
       <Card className="text-caption text-muted">
         <Chip className="mr-1.5">{overview.source.license}</Chip>
-        Nội dung khoá học: {overview.source.name} – {overview.source.copyright}. Bản dịch tiếng Việt: B&T English.{' '}
+        Nội dung khóa học: {overview.source.name} – {overview.source.copyright}. Bản dịch tiếng Việt: B&T English.{' '}
         <a
           href={overview.source.repo}
           target="_blank"
@@ -368,7 +368,7 @@ export default function CourseMap() {
 
       <Sheet open={help} onClose={() => setHelp(false)} title="Cấp độ lập trình">
         <div className="space-y-2 text-sm text-muted">
-          <p>XP lập trình tính chung cho khoá Java và luyện thi chứng chỉ, ở mọi máy.</p>
+          <p>XP lập trình tính chung cho khóa Java và luyện thi chứng chỉ, ở mọi máy.</p>
           <p>
             Hoàn thành một bài khái niệm (mọi test đạt trên máy tính): 15 XP mỗi nhiệm vụ + 25 XP thưởng. Bài luyện
             thêm: 10 + 5 × độ khó.

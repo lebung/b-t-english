@@ -7,6 +7,7 @@ import { Button, Chip, Empty, Notice, Segmented } from '../../../components/ui'
 import { coachReportList, type CoachPeriod } from '../../../lib/en-path/coach'
 import { useApp } from '../../../store'
 import { CoachTabs, createReport, PERIOD_VI, PERIODS, reportPath, SourceChip } from './parts'
+import { NAMES } from '@shared/names'
 
 type Filter = 'all' | CoachPeriod
 
@@ -115,6 +116,6 @@ export function ReportsList({ tabs = true }: { tabs?: boolean }) {
 }
 
 export default function ReportsPage() {
-  usePageTitle('Báo cáo AI Coach', { back: '/coach' })
+  usePageTitle(`${NAMES.english.coachReports.vi} · ${NAMES.english.coach.vi}`, { back: '/coach' })
   return <ReportsList />
 }

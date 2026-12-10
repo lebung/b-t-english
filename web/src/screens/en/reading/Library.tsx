@@ -250,7 +250,7 @@ function Passages() {
               {p.source === 'ai' && (
                 <button
                   type="button"
-                  aria-label="Xoá bài đọc AI"
+                  aria-label="Xóa bài đọc AI"
                   onClick={() => setToDelete(p)}
                   className="inline-flex size-11 shrink-0 items-center justify-center text-muted active:bg-surface-2"
                 >
@@ -316,14 +316,14 @@ function Passages() {
           navigate(`/reading/${id}`)
         }}
       />
-      <Sheet open={!!toDelete} onClose={() => setToDelete(null)} title="Xoá bài đọc AI này?">
+      <Sheet open={!!toDelete} onClose={() => setToDelete(null)} title="Xóa bài đọc AI này?">
         <p className="text-sm text-muted">
-          “{toDelete?.title}” sẽ bị xoá khỏi máy này. Lịch sử đọc của bài vẫn được giữ.
+          “{toDelete?.title}” sẽ bị xóa khỏi máy này. Lịch sử đọc của bài vẫn được giữ.
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button onClick={() => setToDelete(null)}>Huỷ</Button>
           <Button variant="danger" onClick={() => toDelete && void remove(toDelete)}>
-            Xoá
+            Xóa
           </Button>
         </div>
       </Sheet>

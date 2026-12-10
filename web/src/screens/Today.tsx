@@ -1,6 +1,9 @@
 import { ArrowRight, CheckCircle2, Circle, Compass, Flame, Layers, MinusCircle, Trophy } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { levelTitleBi } from '@core/game'
+import { displayPlanDescription, displayPlanTitle } from '@core/roadmap'
+import { NAMES } from '@shared/names'
 import { Button, Card, ListCard, Notice, ProgressBar, SectionTitle, Spinner, cx } from '../components/ui'
 import { errorKey, useT } from '../i18n'
 import { autoCompleteRows, nextStep } from '../lib/en-path/journey'
@@ -8,16 +11,20 @@ import { buildDeck, countDue } from '../lib/review'
 import { overview } from '../lib/stats'
 import { useApp } from '../store'
 
-const MODULE_VI: Record<string, string> = {
-  vocabulary: 'Từ vựng',
-  listening: 'Nghe',
-  speaking: 'Nói',
-  reading: 'Đọc',
-  writing: 'Viết',
-  grammar: 'Ngữ pháp',
-  cinema: 'Phim',
-  tutor: 'Gia sư',
-  story: 'Truyện',
+// Nhãn mảng của mục kế hoạch (bảng 4.7); mảng lạ giữ nguyên khóa
+const E = NAMES.english
+const MODULE_NAME: Record<string, { vi: string; en: string }> = {
+  vocabulary: E.vocabulary,
+  listening: E.listening,
+  speaking: E.speaking,
+  reading: E.reading,
+  writing: E.writing,
+  grammar: E.grammar,
+  cinema: { vi: 'Truyện', en: 'Stories' },
+  story: { vi: 'Truyện', en: 'Stories' },
+  tutor: E.tutor,
+  journey: E.course,
+  voa: { vi: 'VOA', en: 'VOA' },
 }
 
 // Màn hôm nay: chuỗi ngày, XP, thẻ đến hạn, bài học
@@ -83,7 +90,7 @@ export function Today() {
             <Trophy className="size-4 text-accent" />
             {t('today.level', { n: ov.level })}
           </div>
-          <div className="mt-1 truncate text-lg font-semibold">{ov.levelTitle}</div>
+          <div className="mt-1 truncate text-lg font-semibold">{levelTitleBi(ov.levelTitle)[lang]}</div>
           <ProgressBar className="mt-2" value={ov.xpIntoLevel / ov.xpForNextLevel} />
           <div className="mt-1 font-mono text-caption text-faint">
             {t('today.xpToNext', { a: ov.xpIntoLevel, b: ov.xpForNextLevel })}
@@ -113,8 +120,10 @@ export function Today() {
           {step.kind === 'done' ? <Trophy className="size-5" /> : <Compass className="size-5" />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-footnote text-muted">Bước tiếp theo</span>
-          <span className="block truncate font-semibold">{step.title}</span>
+          <span className="block text-footnote text-muted">{t('today.next')}</span>
+          <span className="block truncate font-semibold">
+            {step.kind === 'plan' ? displayPlanTitle(step.title, lang) : step.title}
+          </span>
           <span className="block text-caption text-faint">{step.body}</span>
         </span>
         <ArrowRight className="size-5 shrink-0 text-accent" />
@@ -140,7 +149,7 @@ export function Today() {
             onClick={() => navigate('/journey')}
             className="-my-2 inline-flex min-h-11 items-center px-1 text-footnote font-semibold text-accent"
           >
-            Lộ trình
+            {NAMES.english.journey[lang]}
           </button>
         }
       >
@@ -163,12 +172,16 @@ export function Today() {
               )}
               <div className="min-w-0 flex-1">
                 <div className={cx('text-body', l.status !== 'todo' && 'text-muted line-through decoration-faint')}>
-                  {l.title}
+                  {displayPlanTitle(l.title, lang)}
                 </div>
-                {l.description && <div className="mt-0.5 line-clamp-2 text-caption text-faint">{l.description}</div>}
+                {l.description && (
+                  <div className="mt-0.5 line-clamp-2 text-caption text-faint">
+                    {displayPlanDescription(l.description, lang)}
+                  </div>
+                )}
               </div>
               <div className="shrink-0 text-right text-caption text-faint">
-                <div>{lang === 'vi' ? (MODULE_VI[l.module] ?? l.module) : l.module}</div>
+                <div>{MODULE_NAME[l.module]?.[lang] ?? l.module}</div>
                 <div className="font-mono">{t('today.min', { n: l.estimated_minutes })}</div>
               </div>
             </div>

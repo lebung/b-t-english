@@ -425,7 +425,7 @@ const row = (tbl: string, row_key: string, data: Record<string, unknown>, at: st
   client_updated_at: at,
 })
 
-// Nộp bài: chấm điểm, khoá bài và tạo các dòng đồng bộ (bài thi, tóm tắt, nhật ký hoạt động)
+// Nộp bài: chấm điểm, khóa bài và tạo các dòng đồng bộ (bài thi, tóm tắt, nhật ký hoạt động)
 export function submitAttempt(
   a: LocalAttempt,
   elapsedSec: number,

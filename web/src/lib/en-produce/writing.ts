@@ -127,7 +127,7 @@ export function recommend(prompts: WritingPromptInfo[], level: Cefr): string[] {
     .map((x) => x.id)
 }
 
-// Lọc đề theo dạng, cấp, từ khoá
+// Lọc đề theo dạng, cấp, từ khóa
 export function filterPrompts(
   prompts: WritingPromptInfo[],
   f: { type: TaskType | 'all'; level: Cefr | 'all'; query: string },
@@ -369,7 +369,7 @@ export function selfCorrectRows(
   return { rows, fixed, remaining, revised }
 }
 
-// Dòng xoá bài nộp
+// Dòng xóa bài nộp
 export const deleteRow = (cache: SyncCache | null, s: Submission, now: Date): PushRow =>
   updateRow(cache, s.key, s.raw, now, true)
 

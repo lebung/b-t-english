@@ -109,7 +109,7 @@ export default function ReportDetail() {
         {a.summary && <p className="mt-1.5 text-sm text-muted">{a.summary}</p>}
         {report.fallbackReason && (
           <p className="mt-3 rounded-control border border-line bg-surface-2 p-2.5 text-caption text-muted">
-            Lời khuyên offline: {report.fallbackReason}
+            Lời khuyên theo quy tắc: {report.fallbackReason}
           </p>
         )}
       </Card>

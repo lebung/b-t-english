@@ -172,7 +172,7 @@ export default function Onboarding() {
             Hành trình tiếng Anh <span className="text-accent">bắt đầu từ đây</span>
           </h1>
           <p className="mx-auto mt-3 max-w-sm text-body text-muted">
-            Trả lời vài câu hỏi ngắn (khoảng 2 phút). Ứng dụng sẽ dựng kế hoạch hằng ngày và lộ trình 12 tuần hợp với
+            Trả lời vài câu hỏi ngắn (khoảng 2 phút). Ứng dụng sẽ dựng kế hoạch hằng ngày và kế hoạch 12 tuần hợp với
             bạn. Hồ sơ được đồng bộ với máy tính.
           </p>
         </div>
@@ -321,22 +321,19 @@ export default function Onboarding() {
             </div>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
               <li>Chấm bài viết và bài nói khi xếp lớp</li>
-              <li>Lộ trình 12 tuần do AI cá nhân hóa</li>
+              <li>Kế hoạch 12 tuần do AI cá nhân hóa</li>
               <li>Gia sư AI trò chuyện cùng bạn</li>
             </ul>
             <p className="mt-3 text-caption text-faint">
-              Mỗi tài khoản có 100 lượt AI mỗi ngày. Mất mạng hoặc hết lượt thì ứng dụng dùng bản offline (ước lượng
-              thô, lộ trình theo quy tắc).
+              Mỗi tài khoản có 100 lượt AI mỗi ngày. Mất mạng hoặc hết lượt thì ứng dụng dùng bản không cần mạng (ước
+              lượng thô, kế hoạch theo quy tắc).
             </p>
           </Card>
         </Frame>
       )}
 
       {current === 'placement' && (
-        <Frame
-          title="Bước cuối: xác định trình độ"
-          subtitle="Bài kiểm tra thích ứng giúp lộ trình chính xác hơn nhiều."
-        >
+        <Frame title="Bước cuối: xác định trình độ" subtitle="Bài xếp lớp thích ứng giúp kế hoạch chính xác hơn nhiều.">
           <div className="space-y-3">
             <button
               type="button"
@@ -361,10 +358,10 @@ export default function Onboarding() {
               <div className="font-display text-lg font-semibold">Để sau</div>
               <p className="mt-1 text-sm text-muted">
                 Mọi kỹ năng sẽ bắt đầu ở {selfCefr} (theo bạn tự đánh giá). Bạn có thể làm bài kiểm tra bất cứ lúc nào
-                trong mục Lộ trình.
+                trong mục Hành trình.
               </p>
               <div className="mt-3 flex items-center gap-1 text-sm font-semibold text-muted">
-                Đến lộ trình của tôi <ArrowRight className="size-4" />
+                Đến Hành trình <ArrowRight className="size-4" />
               </div>
             </button>
           </div>

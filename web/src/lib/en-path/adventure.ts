@@ -67,7 +67,7 @@ const dayOf = (data: Record<string, unknown>): string | null => {
   return Number.isFinite(t) ? localDateKey(new Date(t)) : null
 }
 
-// Các dòng chưa xoá của một bảng
+// Các dòng chưa xóa của một bảng
 function live(cache: SyncCache | null, tbl: string): [string, Record<string, unknown>][] {
   return Object.entries(cache?.rows[tbl] ?? {})
     .filter(([, r]) => !r.deleted)
@@ -118,7 +118,7 @@ export function xpRows(cache: SyncCache | null): XpRow[] {
 const isCefr = (v: unknown): v is Cefr => typeof v === 'string' && (CEFR_LEVELS as readonly string[]).includes(v)
 const isSkill = (v: unknown): v is Skill => typeof v === 'string' && (SKILLS as readonly string[]).includes(v)
 
-// Trình độ từng kỹ năng (skill_levels, khoá = tên kỹ năng)
+// Trình độ từng kỹ năng (skill_levels, khóa = tên kỹ năng)
 export function skillLevelsOf(cache: SyncCache | null): SkillLevel[] {
   const out: SkillLevel[] = []
   for (const [key, d] of live(cache, 'skill_levels')) {

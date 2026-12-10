@@ -60,7 +60,7 @@ const ICONS: Record<string, LucideIcon> = {
   Zap,
 }
 
-// Chuẩn hoá tên về PascalCase rồi tra icon
+// Chuẩn hóa tên về PascalCase rồi tra icon
 export function resolveAchievementIcon(name: string | null | undefined): LucideIcon {
   if (!name) return Award
   const pascal = name

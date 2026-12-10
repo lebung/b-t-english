@@ -38,11 +38,12 @@ import {
   reportPath,
   SourceChip,
 } from './parts'
+import { NAMES } from '@shared/names'
 
 const WD = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
 
 export default function Overview() {
-  usePageTitle('AI Coach', { back: '/learn' })
+  usePageTitle(NAMES.english.coach.vi, { back: '/learn' })
   const cache = useApp((s) => s.cache)
   const [period, setPeriod] = useState<CoachPeriod>('week')
   const [offset, setOffset] = useState(0)
@@ -117,7 +118,7 @@ export default function Overview() {
         <Stat
           label="Từ mới / lượt ôn"
           value={`${s.wordsSaved} / ${s.reviews}`}
-          hint={`${s.reviewBacklog} thẻ đến hạn`}
+          hint={`${s.reviewBacklog} thẻ cần ôn`}
         />
         <Stat
           label="Hoàn thành kế hoạch"
@@ -138,8 +139,8 @@ export default function Overview() {
       {empty ? (
         <div className="mt-4">
           <Empty icon={<Sparkles className="size-10" />}>
-            Chưa có dữ liệu thói quen trong kỳ này. Hãy học một chút rồi quay lại – AI Coach tự ghi lại bạn học lúc nào
-            và học gì.
+            Chưa có dữ liệu thói quen trong kỳ này. Hãy học một chút rồi quay lại – Huấn luyện AI tự ghi lại bạn học lúc
+            nào và học gì.
           </Empty>
         </div>
       ) : (
@@ -184,6 +185,23 @@ export default function Overview() {
       </Sheet>
     </div>
   )
+}
+
+// Tên phần trong biểu đồ thời gian theo bảng 4.7; phần ngoài bảng của coach không hiện khóa nội bộ
+const MODULE_VI_EXTRA: Record<string, string> = {
+  cinema: NAMES.english.stories.vi,
+  coach: NAMES.english.coach.vi,
+  game: NAMES.english.adventure.vi,
+  dashboard: NAMES.english.today.vi,
+  istqb: NAMES.mode.istqb.vi,
+  code: NAMES.mode.code.vi,
+  voa: NAMES.english.voa.vi,
+  ielts: NAMES.english.ielts.vi,
+}
+function coachModuleVi(m: string): string {
+  if (MODULE_VI_EXTRA[m]) return MODULE_VI_EXTRA[m]
+  const vi = moduleLabel(m).vi
+  return vi === m ? 'Khác' : vi
 }
 
 // Nhận định AI mới nhất của kỳ, nút tạo/phân tích lại
@@ -241,7 +259,7 @@ function Insight({ period, offset, stats }: { period: CoachPeriod; offset: numbe
       )}
       <div className="mt-3 flex gap-2">
         <Button variant="primary" className="flex-1" loading={busy} onClick={() => void generate()}>
-          {online ? (report ? 'AI phân tích lại' : 'Phân tích bằng AI') : 'Phân tích (offline)'}
+          {online ? (report ? 'AI phân tích lại' : 'Phân tích bằng AI') : 'Phân tích theo quy tắc'}
         </Button>
         {report && (
           <Button variant="secondary" onClick={() => navigate(reportPath(report.key))}>
@@ -302,7 +320,7 @@ function Charts({ s }: { s: HabitStats }) {
         <HBars
           data={s.moduleMix.slice(0, 8).map((m) => ({
             key: m.module,
-            label: moduleLabel(m.module).vi,
+            label: coachModuleVi(m.module),
             value: Math.max(m.studyMinutes, m.appMinutes),
             sub: `${Math.round(m.studyMinutes)} phút học · ${Math.round(m.appMinutes)} phút mở`,
           }))}

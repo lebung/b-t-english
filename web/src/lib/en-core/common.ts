@@ -1,5 +1,5 @@
 // Phần dùng chung của nhóm en-core (từ vựng, ngữ pháp, đọc): đọc cache, dựng dòng tiến độ như desktop
-// activity_log giữ số phút lẻ (desktop ghi 0.3 phút cho một từ lưu), skill_levels và learner_mistakes theo khoá tự nhiên
+// activity_log giữ số phút lẻ (desktop ghi 0.3 phút cho một từ lưu), skill_levels và learner_mistakes theo khóa tự nhiên
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
 import type { ActivityType } from '@shared/types'
 import { SELF_LEVEL_TO_CEFR } from '@core/cefr'
@@ -10,7 +10,7 @@ import type { PushRow, SyncCache } from '../sync'
 
 export type Skill = 'vocabulary' | 'grammar' | 'reading' | 'listening' | 'writing' | 'speaking'
 
-// Các dòng chưa xoá của một bảng, dạng [khoá, dữ liệu thô]
+// Các dòng chưa xóa của một bảng, dạng [khóa, dữ liệu thô]
 export function rowsOf(cache: SyncCache | null, tbl: string): [string, Record<string, unknown>][] {
   const out: [string, Record<string, unknown>][] = []
   for (const [key, r] of Object.entries(cache?.rows[tbl] ?? {})) if (!r.deleted) out.push([key, r.data])
