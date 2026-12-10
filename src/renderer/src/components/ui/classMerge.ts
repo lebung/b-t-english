@@ -122,7 +122,7 @@ export function classGroup(cls: string): string | null {
   if (POSITION.has(c)) return 'position'
   if (c === 'truncate') return 'text-overflow'
   if (c === 'border') return 'border-w'
-  if (c === 'rounded') return 'rounded'
+  if (/^rounded$/.test(c)) return 'radius'
   if (c === 'shadow') return 'shadow'
   if (c === 'grow' || c === 'shrink') return c
   // Đệm và lề: nhóm theo cạnh; quan hệ bao trùm (p ⊃ px ⊃ pl) xử lý ở COVERS
@@ -147,7 +147,7 @@ export function classGroup(cls: string): string | null {
     if (/^[xytrblse](?:-|$)/.test(rest)) return null
     return 'border-color'
   }
-  if (head === 'rounded') return /^(?:t|r|b|l|s|e|tl|tr|bl|br|ss|se|es|ee)(?:-|$)/.test(rest) ? null : 'rounded'
+  if (/^rounded$/.test(head)) return /^(?:t|r|b|l|s|e|tl|tr|bl|br|ss|se|es|ee)(?:-|$)/.test(rest) ? null : 'radius'
   if (head === 'shadow') return SHADOW_SIZE.test(rest) ? 'shadow' : 'shadow-color'
   if (head === 'font') return FONT_WEIGHT.has(rest) ? 'font-weight' : 'font-family'
   if (head === 'ring') return /^(?:\d+|inset)$/.test(rest) ? 'ring-w' : 'ring-color'
