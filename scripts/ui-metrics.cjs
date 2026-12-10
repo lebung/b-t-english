@@ -17,7 +17,7 @@ const PV = { desktop: 'máy tính', phone: 'điện thoại' }
 // Mỗi phần phát hành đổi HARD_PHASE sang phần vừa xong; số của phần sau chỉ chạy theo mốc (không vượt).
 // Nút và thẻ tự dựng (rawButton, rawCard) không bao giờ chặn cứng: chỉ không được tăng (ExamKit được miễn).
 const PHASES = ['GĐ1a', 'GĐ1b', 'GĐ1c', 'GĐ2', 'GĐ3', 'GĐ4', 'GĐ5', 'GĐ6']
-const HARD_PHASE = 'GĐ2'
+const HARD_PHASE = 'GĐ3'
 const HARD_ZERO = {
   'census.desktop.arbTextUnder12': 'GĐ1a',
   'census.phone.arbTextUnder12': 'GĐ1a',

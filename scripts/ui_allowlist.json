@@ -41,7 +41,11 @@
       "counter": "hex",
       "reason": "Truyện tương tác trên điện thoại: phông nền và màu thể loại là hình minh họa"
     },
-    { "file": "src/renderer/src/components/shell/BrandMark.tsx", "counter": "hex", "reason": "Logo B&T English" },
+    {
+      "file": "src/renderer/src/components/shell/BrandMark.tsx",
+      "counter": "hex",
+      "reason": "Logo B&T English"
+    },
     {
       "file": "src/renderer/src/components/shell/RewardCelebration.tsx",
       "counter": "hex",
@@ -154,6 +158,36 @@
       "counter": "names",
       "match": "^Bài học$",
       "reason": "Tab \"Bài học\" trong một bài tập Java (phần lý thuyết của bài), không phải tab Bài OCP /code/learn"
+    },
+    {
+      "file": "src/shared/istqbProgress.ts",
+      "counter": "names",
+      "match": "^Tổng quan$",
+      "reason": "Tab con \"Tổng quan\" của trang Phân tích ISTQB điện thoại (PLAN 2.7, nguồn tên tab dùng chung), không phải tên trang đầu (PLAN 4.7: tab con được dùng)"
+    },
+    {
+      "file": "src/shared/names.ts",
+      "counter": "names",
+      "match": "^(Tổng quan|Overview)$",
+      "reason": "Tên mục 4.1 của đề cương ISTQB CTFL (\"Tổng quan kỹ thuật kiểm thử\" / \"Test Techniques Overview\"), nội dung đề cương, không phải tên trang đầu"
+    },
+    {
+      "file": "web/src/screens/code/course/Exercise.tsx",
+      "counter": "names",
+      "match": "^Bài học$",
+      "reason": "Tab \"Bài học\" trong một bài tập Java điện thoại (phần lý thuyết của bài, như máy tính ExercisePage), không phải tab Bài OCP /code/learn"
+    },
+    {
+      "file": "web/src/screens/en/adventure/StatsPage.tsx",
+      "counter": "names",
+      "match": "^Tổng quan$",
+      "reason": "Tiêu đề khối \"Tổng quan\" trong trang Tiến độ Tiếng Anh điện thoại (như tab con Tổng quan của Tiến độ máy tính), không phải tên trang đầu (PLAN 4.7)"
+    },
+    {
+      "file": "web/src/screens/istqb/Practice.tsx",
+      "counter": "names",
+      "match": "^Thi thử$",
+      "reason": "Nút \"Thi thử 40 câu\" bắt đầu đề thi thử chuẩn ở Luyện thi điện thoại (như máy tính HomePage), không phải tên trang /istqb (đã là \"Hôm nay\")"
     }
   ]
 }
