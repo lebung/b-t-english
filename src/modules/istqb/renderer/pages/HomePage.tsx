@@ -29,6 +29,7 @@ import { chapterLabel, recentStandardRange } from '../labels'
 import { nonNativePref, setNonNativePref, startDiagnostic } from '../diagnostic'
 import { ExamLangPicker } from '../components/ExamLangPicker'
 import { useExamLang } from '../lang'
+import { useExamStart } from '../startGuard'
 
 // Thẻ một kiểu luyện tập; thẻ chính được nhấn mạnh
 function ModeCard({
@@ -86,25 +87,28 @@ export default function IstqbHomePage() {
   const [busy, setBusy] = useState<string | null>(null)
   const [size, setSize] = useState(20)
   const [err, setErr] = useState<string | null>(null)
+  const guard = useExamStart()
 
-  // Tạo bài thi theo chế độ rồi chuyển sang làm bài
+  // Tạo bài thi theo chế độ rồi chuyển sang làm bài; đang có bài dở thì hỏi Làm tiếp / Hủy bài cũ (PLAN 2.5)
   const start = async (mode: ExamMode, extra: { size?: number; sampleSet?: string } = {}) => {
     setBusy(mode + (extra.sampleSet ?? ''))
     setErr(null)
     try {
       const vi = examLang === 'vi' && mode !== 'sample'
-      const id =
-        mode === 'diagnostic'
-          ? await startDiagnostic([], nonNative)
-          : (
-              await api('istqb:start', {
-                mode,
-                nonNative: !vi && nonNative,
-                ...extra,
-                ...(vi ? { examLang: 'vi' as const } : {}),
-              })
-            ).attemptId
-      navigate(`/istqb/exam/${id}`)
+      await guard.start(
+        async () =>
+          mode === 'diagnostic'
+            ? startDiagnostic([], nonNative)
+            : (
+                await api('istqb:start', {
+                  mode,
+                  nonNative: !vi && nonNative,
+                  ...extra,
+                  ...(vi ? { examLang: 'vi' as const } : {}),
+                })
+              ).attemptId,
+        data?.inProgress ?? null,
+      )
     } catch (e) {
       setErr(toApiError(e).message)
     } finally {
@@ -115,7 +119,6 @@ export default function IstqbHomePage() {
   if (error) return <ErrorState error={error} onRetry={() => void reload()} />
   if (!data) return <LoadingBlock rows={4} />
   const r = data.readiness
-  const running = !!data.inProgress
   // Bài mới nhất trước; đề chuẩn dùng cho vòng điểm và đường xu hướng
   const std = data.recent.filter((a) => a.mode === 'standard')
   const latest = std[0] ?? null
@@ -137,6 +140,7 @@ export default function IstqbHomePage() {
 
   return (
     <div className="space-y-6" data-testid="page-istqb">
+      {guard.dialog}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="flex size-12 items-center justify-center rounded-card bg-accent/15 text-accent">
@@ -272,7 +276,7 @@ export default function IstqbHomePage() {
                 <Button
                   variant="primary"
                   loading={busy === 'standard'}
-                  disabled={running || data.standardMissing.length > 0}
+                  disabled={data.standardMissing.length > 0}
                   onClick={() => void start('standard')}
                   data-testid="istqb-start-standard"
                 >
@@ -298,7 +302,6 @@ export default function IstqbHomePage() {
                 </Select>
                 <Button
                   loading={busy === 'adaptive'}
-                  disabled={running}
                   onClick={() => void start('adaptive', { size })}
                   data-testid="istqb-start-adaptive"
                 >
@@ -309,11 +312,11 @@ export default function IstqbHomePage() {
                 icon={Stethoscope}
                 title="Chẩn đoán điểm yếu"
                 body="Chỉ dùng câu bạn chưa từng làm, cho các LO yếu nhất – kiểm chứng bạn đã thật sự hiểu hay chỉ nhớ câu."
-                note={data.attempts === 0 && <span className="text-faint">Cần nộp ít nhất một bài trước.</span>}
+                note={data.attempts === 0 && <span className="text-muted">Cần nộp ít nhất một bài trước.</span>}
               >
                 <Button
                   loading={busy === 'diagnostic'}
-                  disabled={running || data.attempts === 0}
+                  disabled={data.attempts === 0}
                   onClick={() => void start('diagnostic')}
                   data-testid="istqb-start-diagnostic"
                 >
@@ -333,8 +336,8 @@ export default function IstqbHomePage() {
                   <Button
                     key={s.set}
                     loading={busy === `sample${s.set}`}
-                    disabled={running}
                     onClick={() => void start('sample', { sampleSet: s.set })}
+                    data-testid={`istqb-start-sample-${s.set}`}
                   >
                     Đề {s.set}
                   </Button>

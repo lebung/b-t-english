@@ -2,10 +2,12 @@ import { Bell, Lock, Moon, Palette, Volume2 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { ACCENT_UNLOCKS } from '@core/game'
 import type { AppSettings } from '@shared/types'
+import { ReadSizePicker } from '../../components/learning'
 import { Button, Card, cx, Field, Select, TimeInput, Toggle } from '../../components/ui'
 import { useL } from '../../i18n'
 import { api, toApiError } from '../../lib/api'
 import { speak, systemVoices } from '../../lib/audio'
+import { READ_SIZE_LABEL } from '../../lib/readSize'
 import { useApp } from '../../lib/store'
 
 const ACCENT_SWATCH: Record<string, string> = {
@@ -89,6 +91,15 @@ export function GeneralSettings() {
             <option value="light">{L('Light', 'Sáng')}</option>
             <option value="system">{L('Follow Windows', 'Theo Windows')}</option>
           </Select>
+        </Row>
+        <Row
+          title={L('Exam and reading text size', READ_SIZE_LABEL)}
+          desc={L(
+            'Questions, options and lessons. Can also be changed during an exam.',
+            'Đề, phương án và bài học. Đổi được cả trong lúc làm bài.',
+          )}
+        >
+          <ReadSizePicker />
         </Row>
         <Row
           title={L('Accent colour', 'Màu nhấn')}

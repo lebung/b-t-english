@@ -149,7 +149,7 @@ describe('token dùng chung giữa máy tính và điện thoại', () => {
 })
 
 // ---------- thang chữ (PLAN 4.2) ----------
-/** Tính cỡ chữ ra px: hỗ trợ Npx, Nrem, Nvw (khổ thiết kế 390px), số trần (dòng cao, nhân với cỡ chữ), calc(a / b), max(a, b), min(a, b). */
+/** Tính cỡ chữ ra px: hỗ trợ Npx, Nrem, Nvw (khổ thiết kế 390px), số trần (dòng cao, nhân với cỡ chữ), calc(a / b), max(a, b), min(a, b), var(--x, mặc định). */
 function px(expr: string, rootPx: number): number {
   const e = expr.trim()
   let m = /^(-?[\d.]+)px$/.exec(e)
@@ -158,6 +158,9 @@ function px(expr: string, rootPx: number): number {
   if (m) return Number(m[1]) * rootPx
   m = /^(-?[\d.]+)vw$/.exec(e)
   if (m) return (Number(m[1]) * 390) / 100
+  // Biến có giá trị dự phòng (cỡ đề người học chọn, PLAN 2.5): tính theo giá trị mặc định
+  m = /^var\(--[\w-]+,\s*(.*)\)$/.exec(e)
+  if (m?.[1] !== undefined) return px(m[1], rootPx)
   m = /^(max|min|calc)\((.*)\)$/.exec(e)
   if (m?.[2] !== undefined) {
     if (m[1] === 'calc') {

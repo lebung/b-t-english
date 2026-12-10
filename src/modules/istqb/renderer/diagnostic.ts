@@ -40,6 +40,8 @@ export async function startDiagnostic(focusLos: string[], nonNative: boolean): P
   } catch (e) {
     // Nêu lý do thiếu câu mới (AI không có, câu bị rà soát giữ lại)
     const err = toApiError(e)
+    // Đang có bài dở: để nơi gọi hỏi Làm tiếp / Hủy bài cũ (PLAN 2.5)
+    if (err.code === 'in_progress') throw e
     throw new Error([err.message, ...prep.notes].join(' '))
   }
 }

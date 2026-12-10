@@ -10,6 +10,7 @@ import {
   fmtClock as fmt,
   FocusLayout,
   QuestionNavigator,
+  ReadSizePicker,
   useExamKeys,
 } from '@/components/learning'
 import { api, toApiError } from '@/lib/api'
@@ -170,6 +171,8 @@ export default function IstqbExamPage() {
   const unanswered = exam.questions.map((_, j) => j).filter((j) => !isDone(j))
   const markedList = marked.map((m, j) => (m ? j : -1)).filter((j) => j >= 0)
   const last = i >= total - 1
+  // Đề chuẩn và đề mẫu giống đề thật: không lộ cấp K, LO hay chương trong lúc làm (hiện lại ở trang kết quả)
+  const blind = exam.mode === 'standard' || exam.mode === 'sample'
 
   return (
     <FocusLayout
@@ -223,6 +226,15 @@ export default function IstqbExamPage() {
           onGo={go}
           meta={`đạt từ ${exam.passScore} câu`}
           testIdPrefix="istqb"
+          footer={
+            <div className="mt-4 space-y-3 border-t border-line pt-3">
+              <ReadSizePicker compact />
+              {/* Nguồn câu (miễn trừ, bản quyền) một dòng ở đây thay vì lặp trên đầu từng câu */}
+              <p className="text-caption text-muted" data-testid="istqb-exam-origin">
+                {q.originLabel}
+              </p>
+            </div>
+          }
         />
       }
     >
@@ -235,14 +247,13 @@ export default function IstqbExamPage() {
             Câu {i + 1}
             <span className="text-body-lg font-normal text-faint">/{total}</span>
           </span>
-          <Badge tone="info">{kLabel(q.k)}</Badge>
-          <Badge>{q.lo}</Badge>
+          {!blind && <Badge tone="info">{kLabel(q.k)}</Badge>}
+          {!blind && <Badge>{q.lo}</Badge>}
           {marked[i] && (
             <Badge tone="warning">
               <Flag className="size-3.5" /> Đang đánh dấu
             </Badge>
           )}
-          <span className={cx('ml-auto text-caption', q.official ? 'text-info' : 'text-faint')}>{q.originLabel}</span>
         </div>
         <QuestionBody
           translatable

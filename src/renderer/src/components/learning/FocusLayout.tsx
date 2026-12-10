@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { requestFocusExit, setFocusExitHandler, type FocusExitRequest } from '../../lib/focusExit'
 import { scrollMainToTop } from '../../lib/scroll'
-import { Button, cx, Modal } from '../ui'
+import { Button, ConfirmDialog, cx, Modal } from '../ui'
 
 /** Lời hộp thoại Thoát, giống nhau trên hai nền tảng (PLAN 2.1). */
 export const FOCUS_EXIT_TEXT = {
@@ -19,8 +19,7 @@ export const FOCUS_EXIT_TEXT = {
   discard: 'Hủy bài này',
   discardTitle: 'Hủy bài đang làm?',
   discardBody: 'Bài chưa nộp sẽ bị xóa và không được tính vào lịch sử.',
-  discardConfirm: 'Hủy bài',
-  back: 'Quay lại',
+  discardConfirm: 'Xóa bài làm',
 } as const
 
 export interface FocusExitOptions {
@@ -34,7 +33,8 @@ export interface FocusExitOptions {
   onDiscard?: () => Promise<unknown> | void
 }
 
-// Hộp thoại Thoát: Tiếp tục làm bài · Lưu và thoát (mặc định, nhận focus) · Hủy bài này (nguy hiểm, hỏi lại)
+// Hộp thoại Thoát: Tiếp tục làm bài · Lưu và thoát (mặc định, nhận focus) · Hủy bài này (nguy hiểm). "Hủy bài này"
+// mở ConfirmDialog (PLAN 2.5): "Tiếp tục làm bài" (nút an toàn, nhận focus) · "Xóa bài làm" (nguy hiểm)
 export function FocusExitDialog({
   open,
   canDiscard,
@@ -51,31 +51,16 @@ export function FocusExitDialog({
   onDiscard: () => void
 }) {
   const [stage, setStage] = useState<'menu' | 'discard'>('menu')
-  const safe = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (!open) setStage('menu')
   }, [open])
-  // Đổi bước trong cùng hộp thoại thì focus về nút an toàn của bước đó
-  useEffect(() => {
-    if (open && stage === 'discard') safe.current?.focus()
-  }, [open, stage])
-  const discarding = stage === 'discard'
   return (
-    <Modal
-      open={open}
-      onClose={discarding ? () => setStage('menu') : onResume}
-      title={discarding ? FOCUS_EXIT_TEXT.discardTitle : FOCUS_EXIT_TEXT.title}
-      footer={
-        discarding ? (
-          <>
-            <Button ref={safe} variant="ghost" onClick={() => setStage('menu')}>
-              {FOCUS_EXIT_TEXT.back}
-            </Button>
-            <Button variant="danger" loading={busy} onClick={onDiscard} data-testid="focus-exit-discard-confirm">
-              {FOCUS_EXIT_TEXT.discardConfirm}
-            </Button>
-          </>
-        ) : (
+    <>
+      <Modal
+        open={open && stage === 'menu'}
+        onClose={onResume}
+        title={FOCUS_EXIT_TEXT.title}
+        footer={
           <>
             {canDiscard && (
               <Button
@@ -100,13 +85,25 @@ export function FocusExitDialog({
               {FOCUS_EXIT_TEXT.saveExit}
             </Button>
           </>
-        )
-      }
-    >
-      <p className="text-body text-muted" data-testid="focus-exit-dialog">
-        {discarding ? FOCUS_EXIT_TEXT.discardBody : FOCUS_EXIT_TEXT.body}
-      </p>
-    </Modal>
+        }
+      >
+        <p className="text-body text-muted" data-testid="focus-exit-dialog">
+          {FOCUS_EXIT_TEXT.body}
+        </p>
+      </Modal>
+      <ConfirmDialog
+        open={open && stage === 'discard'}
+        title={FOCUS_EXIT_TEXT.discardTitle}
+        body={FOCUS_EXIT_TEXT.discardBody}
+        cancelLabel={FOCUS_EXIT_TEXT.resume}
+        confirmLabel={FOCUS_EXIT_TEXT.discardConfirm}
+        danger
+        loading={busy}
+        confirmTestId="focus-exit-discard-confirm"
+        onConfirm={onDiscard}
+        onCancel={onResume}
+      />
+    </>
   )
 }
 

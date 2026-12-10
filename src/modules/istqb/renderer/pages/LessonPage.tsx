@@ -19,6 +19,7 @@ import { Markdown } from '../../../code/renderer/components/Markdown'
 import { BandBadge, CONFIDENCE, openTbok } from '../components/common'
 import { BackLink, Callout, learnStatusOf, Meter, Panel, StatusPill } from '../components/kit'
 import { nonNativePref, startDiagnostic } from '../diagnostic'
+import { useExamStart } from '../startGuard'
 import { chapterLabel, kLabel } from '../labels'
 
 // Trang một bài học theo LO
@@ -28,6 +29,7 @@ export default function IstqbLessonPage() {
   const { data, error, reload } = useApi('istqb:lesson', { lo }, [lo])
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
+  const guard = useExamStart()
 
   if (error) return <ErrorState error={error} onRetry={() => void reload()} />
   if (!data) return <LoadingBlock rows={6} />
@@ -37,7 +39,7 @@ export default function IstqbLessonPage() {
     setBusy(true)
     setErr(null)
     try {
-      navigate(`/istqb/exam/${await startDiagnostic([data.lo], nonNativePref())}`)
+      await guard.start(() => startDiagnostic([data.lo], nonNativePref()))
     } catch (e) {
       setErr(toApiError(e).message)
     } finally {
@@ -48,6 +50,7 @@ export default function IstqbLessonPage() {
   const m = data.mastery
   return (
     <div className="max-w-page-reading space-y-6" data-testid="page-istqb-lesson">
+      {guard.dialog}
       <div>
         <BackLink to={`/istqb/learn?chapter=${data.chapter}`} label="Lộ trình học" className="mb-2" />
         <PageHeader

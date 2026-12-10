@@ -1,6 +1,15 @@
 // Chế độ ISTQB qua UI thật: đề thi thử, báo cáo, ngân hàng câu hỏi, thuật ngữ, bài học, gia sư
 import { expect, test } from '@playwright/test'
-import { dismissRewards, expectNoSeriousErrors, launchApp, switchMode, type LaunchedApp } from './fixtures'
+import { writeFakeSamplePack } from '../visual/fixtureData'
+import {
+  dismissRewards,
+  expectNoSeriousErrors,
+  launchApp,
+  removeDataDir,
+  switchMode,
+  tempDataDir,
+  type LaunchedApp,
+} from './fixtures'
 
 let lq: LaunchedApp
 test.describe.configure({ mode: 'serial' })
@@ -150,10 +159,10 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await page.getByTestId('istqb-diagnose').click()
   await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
   await expect(page.getByText(/Bài chẩn đoán: FL-/)).toBeVisible()
-  // Hủy bài nằm trong hộp thoại Thoát (PLAN 2.1), hỏi lại một lần
+  // Hủy bài nằm trong hộp thoại Thoát (PLAN 2.1), hỏi lại bằng ConfirmDialog 'Tiếp tục làm bài' · 'Xóa bài làm' (PLAN 2.5)
   await page.getByTestId('focus-exit').click()
   await page.getByRole('dialog').getByRole('button', { name: 'Hủy bài này' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Hủy bài', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Xóa bài làm' }).click()
   await expect(page.getByTestId('page-istqb')).toBeVisible()
 
   // Ngân hàng: nhập câu hỏi từ văn bản dán (AI giả lập)
@@ -419,4 +428,136 @@ test('ISTQB: chế độ tập trung, Ctrl+R, thoát giữa chừng rồi làm t
   await expect(page.getByTestId('page-istqb')).toBeVisible()
   await switchMode(page, 'english')
   await expectNoSeriousErrors(lq.consoleErrors)
+})
+
+// Màn làm bài (PLAN 2.5): đề chuẩn không lộ cấp K, LO; cỡ chữ đề Vừa/Lớn/Rất lớn; có bài dở thì nút bắt đầu không mờ
+// mà hỏi Làm tiếp / Hủy bài cũ; kết quả tạm ẩn có lối làm tiếp; hộp thoại hủy bài "Tiếp tục làm bài" · "Xóa bài làm"
+test('ISTQB: màn làm bài – ẩn K/LO ở đề chuẩn, cỡ chữ đề, bài dở hỏi Làm tiếp hoặc Hủy bài cũ', async () => {
+  const { page } = lq
+  await switchMode(page, 'istqb')
+  await dismissRewards(page)
+  await page.getByTestId('istqb-start-standard').click()
+  await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
+  const examUrl = page.url()
+  const card = page.getByRole('region', { name: 'Câu 1' })
+  await expect(card).toBeVisible()
+  await expect(card).not.toContainText(/K[1-3] · /)
+  await expect(card).not.toContainText(/FL-\d/)
+  await expect(card).not.toContainText('không phải câu hỏi chính thức')
+  await expect(page.getByTestId('istqb-exam-origin')).not.toBeEmpty()
+
+  // Cỡ chữ đề: Rất lớn làm phương án 20px, không đổi cỡ gốc html; nhớ qua reload; về Vừa
+  const option = page.getByTestId('istqb-option-a')
+  const fontPx = () => option.evaluate((el) => getComputedStyle(el).fontSize)
+  await expect.poll(fontPx).toBe('16px')
+  await page.getByTestId('read-size-xl').click()
+  await expect(page.locator('body')).toHaveAttribute('data-read-size', 'xl')
+  await expect.poll(fontPx).toBe('20px')
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('16px')
+  await page.reload()
+  await expect(page.getByTestId('read-size-xl')).toHaveAttribute('aria-selected', 'true')
+  await expect.poll(fontPx).toBe('20px')
+  await page.getByTestId('read-size-md').click()
+  await expect.poll(fontPx).toBe('16px')
+
+  // Lưu và thoát; nút bắt đầu khác không bị mờ, bấm thì hỏi; "Làm tiếp bài cũ" mở lại đúng bài
+  await page.getByTestId('istqb-option-a').click()
+  await page.getByTestId('focus-exit').click()
+  await page.getByTestId('focus-exit-save').click()
+  await expect(page.getByTestId('page-istqb')).toBeVisible()
+  await expect(page.getByTestId('istqb-start-adaptive')).toBeEnabled()
+  await expect(page.getByTestId('istqb-start-standard')).toBeEnabled()
+  await page.getByTestId('istqb-start-adaptive').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('Bạn đang có bài chưa nộp')
+  await expect(dialog.getByTestId('istqb-inprogress-resume')).toBeFocused()
+  await dialog.getByTestId('istqb-inprogress-resume').click()
+  await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
+  expect(page.url()).toBe(examUrl)
+
+  // Kết quả bài cũ đang bị ẩn: có nút làm tiếp bài dở
+  await page.getByTestId('focus-exit').click()
+  await page.getByTestId('focus-exit-save').click()
+  await expect(page.getByTestId('page-istqb')).toBeVisible()
+  const lastId = await page.evaluate(async () => {
+    const r = (await window.lq.invoke('istqb:history', {})) as unknown as { data: { id: string }[] }
+    return r.data[0]!.id
+  })
+  await page.evaluate((id) => (window.location.hash = `#/istqb/result/${id}`), lastId)
+  await expect(page.getByTestId('istqb-result-hidden')).toContainText('Kết quả tạm ẩn')
+  await page.getByTestId('istqb-result-resume').click()
+  await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
+  expect(page.url()).toBe(examUrl)
+
+  // "Hủy bài cũ và bắt đầu đề này": bài cũ bị xóa, mở bài luyện thích ứng mới (bài luyện vẫn hiện cấp K)
+  await page.getByTestId('focus-exit').click()
+  await page.getByTestId('focus-exit-save').click()
+  await page.getByTestId('istqb-start-adaptive').click()
+  await dialog.getByTestId('istqb-inprogress-replace').click()
+  await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
+  expect(page.url()).not.toBe(examUrl)
+  await expect(page.getByRole('region', { name: 'Câu 1' })).toContainText(/K[1-3] · /)
+  const overview = await page.evaluate(() => window.lq.invoke('istqb:overview', undefined))
+  expect((overview as unknown as { data: { inProgress: { mode: string } } }).data.inProgress.mode).toBe('adaptive')
+
+  // Hộp thoại hủy bài: "Tiếp tục làm bài" (nhận focus) ở lại màn thi; "Xóa bài làm" xóa bài
+  await page.getByTestId('focus-exit').click()
+  await page.getByTestId('focus-exit-discard').click()
+  const discardDialog = page.getByRole('dialog', { name: 'Hủy bài đang làm?' })
+  await expect(discardDialog).toBeVisible()
+  await expect(discardDialog.getByRole('button', { name: 'Tiếp tục làm bài' })).toBeFocused()
+  await discardDialog.getByRole('button', { name: 'Tiếp tục làm bài' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
+  await page.getByTestId('focus-exit').click()
+  await page.getByTestId('focus-exit-discard').click()
+  await expect(page.getByTestId('focus-exit-discard-confirm')).toHaveText('Xóa bài làm')
+  await page.getByTestId('focus-exit-discard-confirm').click()
+  await expect(page.getByTestId('page-istqb')).toBeVisible()
+  await switchMode(page, 'english')
+  await expectNoSeriousErrors(lq.consoleErrors)
+})
+
+// Đề mẫu bằng gói đề giả của harness (PLAN 0.9, 2.5): không đề thật; bắt đầu từ trang chủ, ẩn cấp K và LO, nộp bài
+test('ISTQB: bắt đầu đề mẫu từ gói đề giả', async () => {
+  const dir = tempDataDir()
+  writeFakeSamplePack(dir)
+  const app = await launchApp(dir)
+  try {
+    const { page } = app
+    const res = await page.evaluate(async () => [
+      await window.lq.invoke('learner:updateProfile', {
+        displayName: 'Huy',
+        interests: ['movies'],
+        purposes: ['ielts'],
+        onboardingCompleted: true,
+      }),
+      await window.lq.invoke('journey:placementSkip'),
+    ])
+    expect(res.map((r) => r.ok)).toEqual([true, true])
+    await page.reload()
+    await page.waitForSelector('#main-scroll')
+    await page.evaluate(() => (window.location.hash = '#/'))
+    await switchMode(page, 'istqb')
+    await dismissRewards(page)
+    await page.getByTestId('istqb-start-sample-A').click()
+    await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
+    const card = page.getByRole('region', { name: 'Câu 1' })
+    await expect(card).toContainText('Câu một?')
+    await expect(card).not.toContainText(/K[1-3] · /)
+    await expect(card).not.toContainText(/FL-\d/)
+    await expect(page.getByTestId('istqb-exam-origin')).toContainText('ISTQB')
+    await page.getByTestId('istqb-option-c').click()
+    await page.getByTestId('istqb-next').click()
+    await page.getByTestId('istqb-option-a').click()
+    await page.getByTestId('istqb-option-e').click()
+    await page.getByTestId('istqb-submit-last').click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click()
+    await expect(page.getByTestId('page-istqb-result')).toBeVisible()
+    await expect(page.getByTestId('istqb-score')).toHaveText('2/2')
+    await expectNoSeriousErrors(app.consoleErrors)
+  } finally {
+    await app.close()
+    await removeDataDir(dir)
+  }
 })

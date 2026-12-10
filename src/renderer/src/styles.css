@@ -165,8 +165,9 @@
   --text-body--line-height: calc(20 / 14);
   --text-body-lg: 1rem;
   --text-body-lg--line-height: 1.5;
-  /* Exam questions and lessons: 16 px with a 1.75 line for Vietnamese diacritics */
-  --text-body-read: 1rem;
+  /* Exam questions and lessons: 16 px with a 1.75 line for Vietnamese diacritics. The learner can enlarge it
+     (PLAN 2.5: Vừa 16 / Lớn 18 / Rất lớn 20 px) through body[data-read-size]; the root size never changes. */
+  --text-body-read: var(--read-size, 1rem);
   --text-body-read--line-height: 1.75;
   --text-subtitle: 1.25rem;
   --text-subtitle--line-height: 1.4;
@@ -212,6 +213,12 @@
     /* Learner-entered text (a 70-letter "word", a pasted URL, a name without spaces) wraps instead of
        pushing the page sideways. */
     overflow-wrap: break-word;
+  }
+  body[data-read-size='lg'] {
+    --read-size: 1.125rem;
+  }
+  body[data-read-size='xl'] {
+    --read-size: 1.25rem;
   }
   h1,
   h2,

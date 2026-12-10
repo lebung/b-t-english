@@ -942,6 +942,8 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel,
   danger,
+  loading,
+  confirmTestId,
   onConfirm,
   onCancel,
 }: {
@@ -951,6 +953,9 @@ export function ConfirmDialog({
   confirmLabel: string
   cancelLabel?: string
   danger?: boolean
+  /** Nút xác nhận đang chạy */
+  loading?: boolean
+  confirmTestId?: string
   onConfirm: () => void
   onCancel: () => void
 }) {
@@ -965,7 +970,12 @@ export function ConfirmDialog({
           <Button variant="ghost" onClick={onCancel} data-autofocus="">
             {cancelLabel ?? L('Go back', 'Quay lại')}
           </Button>
-          <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm}>
+          <Button
+            variant={danger ? 'danger' : 'primary'}
+            loading={loading}
+            onClick={onConfirm}
+            data-testid={confirmTestId}
+          >
             {confirmLabel}
           </Button>
         </>

@@ -34,6 +34,7 @@ import {
 } from '../components/common'
 import { BackLink, Callout, Meter, Panel, ScoreRing, StackBar, toneOf, toneText } from '../components/kit'
 import { startDiagnostic } from '../diagnostic'
+import { useExamStart } from '../startGuard'
 import { chapterLabel, kLabel } from '../labels'
 import { useLoTitles } from '../loTitles'
 
@@ -260,6 +261,33 @@ function VerifyQuestion({
   )
 }
 
+// Kết quả bị ẩn khi đang có bài dở (main giấu đáp án tới lúc nộp): có lối làm tiếp ngay (PLAN 2.5, d-istqb-12)
+function LockedResult() {
+  const navigate = useNavigate()
+  const { data } = useApi('istqb:overview', undefined, [])
+  const running = data?.inProgress ?? null
+  return (
+    <Panel title="Kết quả tạm ẩn" icon={AlarmClock} tone="warning" testId="istqb-result-hidden">
+      <p className="text-body text-muted">
+        {running
+          ? `Bạn đang làm dở “${running.title}”. Đáp án của mọi bài được ẩn tới khi bạn nộp bài đó, để bài đang làm không bị lộ đáp án.`
+          : 'Đáp án được ẩn khi đang có bài làm dở, tới khi bạn nộp bài đó.'}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button
+          variant="primary"
+          disabled={!running}
+          onClick={() => running && navigate(`/istqb/exam/${running.attemptId}`)}
+          data-testid="istqb-result-resume"
+        >
+          Làm tiếp bài đang dở
+        </Button>
+        <Button onClick={() => navigate('/istqb/history')}>Về Lịch sử</Button>
+      </div>
+    </Panel>
+  )
+}
+
 // Trang kết quả bài đã nộp
 export default function IstqbResultPage() {
   const { id = '' } = useParams()
@@ -272,16 +300,9 @@ export default function IstqbResultPage() {
   const [batch, setBatch] = useState<{ done: number; total: number } | null>(null)
   const [refreshKey, setRefreshKey] = useState(0)
   const hist = useApi('istqb:history', {}, [id])
+  const guard = useExamStart()
 
-  if (error && error.code === 'exam_running')
-    return (
-      <Panel title="Đang có bài thi chưa nộp" icon={AlarmClock} tone="warning" testId="istqb-result-hidden">
-        <p className="text-body text-muted">{error.message}</p>
-        <Button variant="primary" size="sm" className="mt-3" onClick={() => navigate('/istqb')}>
-          Về trang ISTQB
-        </Button>
-      </Panel>
-    )
+  if (error && error.code === 'exam_running') return <LockedResult />
   if (error) return <ErrorState error={error} onRetry={() => void reload()} />
   if (!data) return <LoadingBlock rows={4} />
   const s = data.summary
@@ -330,11 +351,12 @@ export default function IstqbResultPage() {
     setBusy('diag')
     setErr(null)
     try {
-      const id = await startDiagnostic(
-        data.weakLos.slice(0, 5).map((w) => w.lo),
-        data.nonNative,
+      await guard.start(() =>
+        startDiagnostic(
+          data.weakLos.slice(0, 5).map((w) => w.lo),
+          data.nonNative,
+        ),
       )
-      navigate(`/istqb/exam/${id}`)
     } catch (e) {
       setErr(toApiError(e).message)
     } finally {
@@ -344,6 +366,7 @@ export default function IstqbResultPage() {
 
   return (
     <div className="space-y-6" data-testid="page-istqb-result">
+      {guard.dialog}
       <BackLink to="/istqb/history" label="Lịch sử bài thi" className="mb-2" />
 
       <section className="rounded-card border border-line bg-surface p-6 shadow-card">

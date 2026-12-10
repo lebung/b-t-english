@@ -519,6 +519,7 @@ export {
   fmtClock,
   OptionList,
   QuestionNavigator,
+  ReadSizePicker,
   useExamKeys,
   type ExamKeyHandlers,
   type NavigatorItem,

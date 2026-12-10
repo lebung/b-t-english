@@ -489,6 +489,21 @@ test('desktop screenshots', async () => {
         },
         after: cancelDialog,
       },
+      // Cỡ chữ đề "Rất lớn" (PLAN 2.5); chụp xong trả về "Vừa"
+      {
+        mode: 'istqb',
+        screen: 'exam',
+        state: 'read-xl',
+        route: exam,
+        act: async (page) => {
+          await page.getByTestId('read-size-xl').click({ timeout: 5000 })
+          await page.mouse.move(1, 1)
+          await page.waitForTimeout(200)
+        },
+        after: async (page) => {
+          await page.getByTestId('read-size-md').click({ timeout: 5000 })
+        },
+      },
       {
         mode: 'istqb',
         screen: 'exam',

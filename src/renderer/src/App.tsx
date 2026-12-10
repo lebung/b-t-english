@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { matchPath, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { MODULES_RENDERER } from '@modules/registry.renderer'
 import { applyModeTheme, modeEntry } from './lib/modes'
+import { applyReadSize, readReadSize } from './lib/readSize'
 import type { Reward } from '@shared/types'
 import { ErrorBoundary } from './components/shell/ErrorBoundary'
 import { modeHomePath, modeOfPath, Shell, type ShellLayout } from './components/shell/Shell'
@@ -20,6 +21,8 @@ import { SettingsPage } from './pages/settings/SettingsPage'
 function useThemeSync() {
   const settings = useApp((s) => s.settings)
   const game = useApp((s) => s.game)
+  // Cỡ chữ đề thi và bài đọc lưu ở máy (PLAN 2.5)
+  useEffect(() => applyReadSize(readReadSize()), [])
   // Áp theme khi cài đặt đã nạp
   useEffect(() => {
     if (!settings) return

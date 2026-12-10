@@ -1,10 +1,11 @@
 // Bộ dựng màn làm bài dùng chung (PLAN 2.5): ExamHeader (đồng hồ, số câu đã trả lời), QuestionNavigator (lưới câu,
 // chú thích ba trạng thái, "Tới câu chưa trả lời"), OptionList (các phương án A–E), ExamNavBar (hàng nút đáy) và
-// useExamKeys (A–E hoặc 1–9 chọn, ←/→ đổi câu, F đánh dấu). Đặt trong FocusLayout. ISTQB dùng ở GĐ2; OCP, IELTS ở GĐ5.
+// useExamKeys (A–E hoặc 1–9 chọn, ←/→ đổi câu, F đánh dấu), ReadSizePicker (cỡ chữ đề). Đặt trong FocusLayout. ISTQB dùng ở GĐ2; OCP, IELTS ở GĐ5.
 // Mã kiểm thử theo tiền tố (`testIdPrefix`), ISTQB giữ "istqb-…" như trước khi tách.
 import { ArrowLeft, ArrowRight, Clock, Flag, Send } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
-import { Button, cx, Kbd } from '../ui'
+import { READ_SIZE_LABEL, READ_SIZES, useReadSize } from '../../lib/readSize'
+import { Button, cx, Kbd, SegmentedControl } from '../ui'
 
 /** Chữ dùng chung của màn làm bài. */
 export const EXAM_TEXT = {
@@ -165,7 +166,7 @@ export function OptionList({
   /** Có thì đang xem lại: đánh dấu đáp án đúng và lựa chọn sai */
   correct?: string[]
   disabled?: boolean
-  /** lg: màn làm bài, chữ to hơn */
+  /** lg: màn làm bài, chữ theo cỡ đề người học chọn (text-body-read) */
   size?: 'md' | 'lg'
   testIdPrefix?: string
 }) {
@@ -186,7 +187,7 @@ export function OptionList({
             data-testid={`${testIdPrefix}-option-${o.key}`}
             className={cx(
               'flex w-full items-start gap-3 rounded-card border text-left transition-colors',
-              lg ? 'px-4 py-3 text-body-lg leading-6' : 'px-3 py-2.5 text-body',
+              lg ? 'px-4 py-3 text-body-read leading-normal' : 'px-3 py-2.5 text-body',
               state === 'key'
                 ? 'border-success/60 bg-success/10'
                 : state === 'wrong'
@@ -199,6 +200,7 @@ export function OptionList({
             <span
               className={cx(
                 'flex size-6 shrink-0 items-center justify-center border text-caption font-bold uppercase',
+                lg && 'mt-px',
                 select > 1 ? 'rounded-control' : 'rounded-full',
                 state === 'key'
                   ? 'border-success bg-success text-accent-ink'
@@ -345,4 +347,20 @@ export function useExamKeys(h: ExamKeyHandlers) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+}
+
+// Chọn cỡ chữ đề (Vừa / Lớn / Rất lớn); cùng giá trị với Cài đặt › Giao diện, đổi là áp ngay
+export function ReadSizePicker({ compact, className }: { compact?: boolean; className?: string }) {
+  const [size, setSize] = useReadSize()
+  return (
+    <div className={cx(compact ? 'space-y-1.5' : undefined, className)}>
+      {compact && <div className="text-caption font-semibold text-muted">Cỡ chữ đề</div>}
+      <SegmentedControl
+        label={READ_SIZE_LABEL}
+        value={size}
+        onChange={setSize}
+        items={READ_SIZES.map((s) => ({ value: s.value, label: s.label, testId: `read-size-${s.value}` }))}
+      />
+    </div>
+  )
 }

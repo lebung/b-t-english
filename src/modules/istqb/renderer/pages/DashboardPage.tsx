@@ -35,6 +35,7 @@ import {
 import { Kpi, Meter, Panel, PASS_PCT, Swatch, TrendChart } from '../components/kit'
 import { ReadinessCard } from '../components/ReadinessCard'
 import { nonNativePref, startDiagnostic } from '../diagnostic'
+import { useExamStart } from '../startGuard'
 import { chapterLabel, kLabel, recentStandardRange } from '../labels'
 import { useLoTitles } from '../loTitles'
 
@@ -75,6 +76,7 @@ export default function IstqbDashboardPage() {
   const [chapter, setChapter] = useState(0)
   const [busy, setBusy] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
+  const guard = useExamStart()
   const [pick, setPick] = useState<string[]>([])
 
   if (error) return <ErrorState error={error} onRetry={() => void reload()} />
@@ -98,7 +100,7 @@ export default function IstqbDashboardPage() {
     setBusy(key)
     setErr(null)
     try {
-      navigate(`/istqb/exam/${await startDiagnostic(los, nonNativePref())}`)
+      await guard.start(() => startDiagnostic(los, nonNativePref()))
     } catch (e) {
       setErr(toApiError(e).message)
     } finally {
@@ -127,6 +129,7 @@ export default function IstqbDashboardPage() {
 
   return (
     <div className="space-y-6" data-testid="page-istqb-dashboard">
+      {guard.dialog}
       <PageHeader
         icon={<BarChart3 />}
         title="Phân tích năng lực"
