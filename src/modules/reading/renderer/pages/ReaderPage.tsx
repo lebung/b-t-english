@@ -9,6 +9,7 @@ import {
   AiBadge,
   FavoriteButton,
   InteractiveText,
+  NextStepCard,
   QuizQuestion,
   SpeakButton,
   type WordSeed,
@@ -29,7 +30,14 @@ import { useL, useTx } from '@/i18n'
 import { api, toApiError, useAction, useApi } from '@/lib/api'
 import { stopSpeaking } from '@/lib/audio'
 import { useApp } from '@/lib/store'
-import type { HighlightColor, PassageView, ReadingHighlight, ReadingResult, SentenceExplanation } from '../../contract'
+import type {
+  HighlightColor,
+  PassageSummary,
+  PassageView,
+  ReadingHighlight,
+  ReadingResult,
+  SentenceExplanation,
+} from '../../contract'
 import { ExplainModal, GlossaryPanel, NotesPanel, RetellPanel } from '../components/Panels'
 import { READER_THEMES, ReaderSettingsBar, useReaderPrefs } from '../components/ReaderSettings'
 import { HIGHLIGHT_CLASS, SelectionMenu, type TextSelection } from '../components/SelectionMenu'
@@ -207,6 +215,21 @@ function Reader({ view }: { view: PassageView }) {
   // quiz cuối bài
   const [answers, setAnswers] = useState<(number | null)[]>(() => passage.questions.map(() => null))
   const [result, setResult] = useState<ReadingResult | null>(null)
+  // Bài đọc tiếp cho "Bước tiếp theo" (PLAN UX 4.5): bài gợi ý hợp trình độ khác bài này, chỉ tải khi đã có kết quả
+  const [nextPassage, setNextPassage] = useState<PassageSummary | null>(null)
+  useEffect(() => {
+    if (!result) return
+    let live = true
+    api('reading:library', undefined)
+      .then((lib) => {
+        const id = lib.recommended.find((x) => x !== passage.id)
+        if (live) setNextPassage(lib.passages.find((p) => p.id === id) ?? null)
+      })
+      .catch(() => undefined)
+    return () => {
+      live = false
+    }
+  }, [result, passage.id])
   const complete = useAction(() =>
     api('reading:complete', {
       id: passage.id,
@@ -486,12 +509,40 @@ function Reader({ view }: { view: PassageView }) {
                     )}
                   />
                 </div>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <Button variant="secondary" onClick={() => navigate('/reading')}>
-                    {L('Choose another passage', 'Chọn bài khác')}
-                  </Button>
-                </div>
               </Card>
+              {/* Bước tiếp theo: một nút chính sang bài gợi ý kế (cùng trình độ), thư viện là liên kết phụ */}
+              <div className="mt-4">
+                <NextStepCard
+                  kind="plan"
+                  eyebrow={L('Next step', 'Bước tiếp theo')}
+                  title={
+                    nextPassage
+                      ? L(`Read next: ${nextPassage.title}`, `Đọc bài tiếp: ${nextPassage.title}`)
+                      : L('Pick your next passage', 'Chọn bài đọc tiếp theo')
+                  }
+                  why={
+                    nextPassage
+                      ? `${nextPassage.cefr} · ${tx(CATEGORY_META[nextPassage.category])}`
+                      : L('Your reading level and history are saved.', 'Trình độ và lịch sử đọc đã được lưu.')
+                  }
+                  duration={nextPassage ? L(`${nextPassage.minutes} min`, `${nextPassage.minutes} phút`) : undefined}
+                  action={
+                    nextPassage
+                      ? {
+                          label: L('Read next', 'Đọc bài tiếp'),
+                          onClick: () => navigate(`/reading/${nextPassage.id}`),
+                          testId: 'reading-next',
+                        }
+                      : { label: L('Back to the library', 'Về thư viện'), onClick: () => navigate('/reading') }
+                  }
+                  links={
+                    nextPassage
+                      ? [{ label: L('Back to the library', 'Về thư viện'), onClick: () => navigate('/reading') }]
+                      : []
+                  }
+                  testId="reading-next-step"
+                />
+              </div>
             </motion.div>
           )}
 

@@ -1,8 +1,9 @@
-// Một bài VOA: video, âm thanh hội thoại, transcript, từ khóa, hoàn thành
-import { ArrowLeft, ArrowRight, BookmarkPlus, CheckCircle2, ExternalLink, Headphones, WifiOff } from 'lucide-react'
+// Một bài VOA: video, âm thanh hội thoại, transcript, từ khóa. Cuối bài (PLAN UX 4.5, d-en-receptive-13): chưa học thì
+// "Hoàn thành bài" là nút chính ở cuối trang (không ở đầu trang); học xong thì "Bước tiếp theo" sang bài sau
+import { BookmarkPlus, CheckCircle2, ExternalLink, Headphones, WifiOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { InteractiveText, SpeakButton } from '@/components/learning'
+import { InteractiveText, NextStepCard, SpeakButton, type NextStepLink } from '@/components/learning'
 import { Badge, Button, Card, CefrBadge, ErrorState, LoadingBlock, PageHeader, Toggle, cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
@@ -68,17 +69,11 @@ export default function VoaLessonPage() {
         }
         title={data.title}
         actions={
-          <>
-            {data.done ? (
-              <Badge tone="success">
-                <CheckCircle2 className="size-3.5" /> {L('Done', 'Đã học')}
-              </Badge>
-            ) : (
-              <Button variant="primary" loading={busy} onClick={() => void complete()} data-testid="voa-complete">
-                {L('Mark as learned', 'Hoàn thành bài')}
-              </Button>
-            )}
-          </>
+          data.done && (
+            <Badge tone="success">
+              <CheckCircle2 className="size-3.5" /> {L('Done', 'Đã học')}
+            </Badge>
+          )
         }
       />
 
@@ -201,24 +196,62 @@ export default function VoaLessonPage() {
         </Card>
       </div>
 
-      <div className="flex justify-between gap-3">
-        {data.prev ? (
-          <Button
-            variant="ghost"
-            icon={<ArrowLeft className="size-4" />}
-            onClick={() => navigate(`/voa/${data.prev?.id}`)}
-          >
-            {data.prev.title}
-          </Button>
-        ) : (
-          <span />
-        )}
-        {data.next && (
-          <Button onClick={() => navigate(`/voa/${data.next?.id}`)} data-testid="voa-next">
-            {data.next.title} <ArrowRight className="size-4" />
-          </Button>
-        )}
-      </div>
+      {/* Cuối bài: một nút chính – chưa học thì Hoàn thành bài, học xong thì sang bài sau */}
+      {data.done ? (
+        <NextStepCard
+          kind="plan"
+          eyebrow={L('Next step', 'Bước tiếp theo')}
+          title={
+            data.next
+              ? L(`Next lesson: ${data.next.title}`, `Bài tiếp theo: ${data.next.title}`)
+              : L('You have finished the last lesson of this level', 'Bạn đã học xong bài cuối của cấp này')
+          }
+          why={L('This lesson is done.', 'Bạn đã học xong bài này.')}
+          action={
+            data.next
+              ? {
+                  label: L('Go to the next lesson', 'Sang bài tiếp'),
+                  onClick: () => navigate(`/voa/${data.next?.id}`),
+                  testId: 'voa-next',
+                }
+              : { label: L('All lessons', 'Tất cả bài'), onClick: () => navigate('/voa') }
+          }
+          links={
+            [
+              ...(data.next ? [{ label: L('All lessons', 'Tất cả bài'), onClick: () => navigate('/voa') }] : []),
+              ...(data.prev
+                ? [{ label: L('Previous lesson', 'Bài trước'), onClick: () => navigate(`/voa/${data.prev?.id}`) }]
+                : []),
+            ] satisfies NextStepLink[]
+          }
+          testId="voa-next-step"
+        />
+      ) : (
+        <NextStepCard
+          kind="plan"
+          eyebrow={L('End of lesson', 'Cuối bài')}
+          title={L('Watched the video and read the conversation?', 'Đã xem video và đọc lời thoại?')}
+          why={L('Mark the lesson as learned to keep your progress.', 'Đánh dấu bài đã học để giữ tiến độ khóa video.')}
+          action={{
+            label: L('Mark as learned', 'Hoàn thành bài'),
+            onClick: () => void complete(),
+            loading: busy,
+            testId: 'voa-complete',
+          }}
+          links={
+            data.next
+              ? [
+                  {
+                    label: L(`Skip to: ${data.next.title}`, `Bài sau: ${data.next.title}`),
+                    onClick: () => navigate(`/voa/${data.next?.id}`),
+                    testId: 'voa-next',
+                  },
+                ]
+              : []
+          }
+          testId="voa-next-step"
+        />
+      )}
       <p className="text-caption text-faint">{data.credit}</p>
     </div>
   )
