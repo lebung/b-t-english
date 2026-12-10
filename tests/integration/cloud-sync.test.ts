@@ -216,6 +216,26 @@ describe('sync – two devices', () => {
     expect(A.k.vocab.dueCount()).toBe(B.k.vocab.dueCount())
   })
 
+  it('counts pending work as learner actions, not rows (same unit "việc" as the phone app)', async () => {
+    const server = new FakeCloud()
+    const A = await device(server)
+    save(A.k, 'steady')
+    save(A.k, 'brisk')
+    await A.sync()
+    // Chỉ lưu từ: không có lượt ôn/bài thi nào, đếm các dòng trừ số liệu thói quen
+    save(A.k, 'calm')
+    expect(A.k.sync.status().pending).toBeGreaterThan(0)
+    await A.sync()
+    // Hai lượt ôn ghi nhiều dòng (lịch ôn, nhật ký, XP, hoạt động) nhưng là 2 việc
+    A.k.vocab.review(idOf(A.k, 'steady'), 3, 3000)
+    A.k.vocab.review(idOf(A.k, 'brisk'), 4, 2000)
+    expect(A.k.sync.pendingCount()).toBeGreaterThan(2)
+    expect(A.k.sync.status().pending).toBe(2)
+    expect(A.k.sync.pendingActions()).toBe(2)
+    await A.sync()
+    expect(A.k.sync.status().pending).toBe(0)
+  })
+
   it('append-only logs merge without duplicates and daily_stats are recomputed on both devices', async () => {
     const server = new FakeCloud()
     const A = await device(server)

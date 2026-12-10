@@ -169,7 +169,31 @@ export class SyncEngine {
     )
   }
 
-  // Trạng thái tổng hợp để hiển thị trong Cài đặt
+  /**
+   * Số việc chờ gửi để hiện cho người học (PLAN UX 3.4, cùng cách đếm với app điện thoại): một lượt ôn, một bài
+   * thi, một câu luyện ISTQB, một lượt làm bài, không phải số dòng. Không có việc nào như vậy thì đếm các dòng
+   * khác trừ số liệu thói quen (coach_*) ghi ngầm. Chỉ đọc outbox; không đổi cách đồng bộ.
+   */
+  pendingActions(): number {
+    const actions = Number(
+      this.db.value(
+        `SELECT COUNT(*) FROM (SELECT 1 FROM sync_outbox o
+         WHERE o.tbl IN ('review_logs', 'istqb_attempts', 'istqb_term_answers')
+            OR (o.tbl = 'lesson_attempts' AND COALESCE((SELECT a.module FROM lesson_attempts a
+                  WHERE a.id = CAST(o.local_id AS INTEGER)), '') <> 'istqb')
+         GROUP BY o.tbl, CASE WHEN o.nat_key IS NULL THEN '#' || o.local_id ELSE o.nat_key END)`,
+      ) ?? 0,
+    )
+    if (actions) return actions
+    return Number(
+      this.db.value(
+        `SELECT COUNT(*) FROM (SELECT 1 FROM sync_outbox WHERE substr(tbl, 1, 6) <> 'coach_'
+         GROUP BY tbl, CASE WHEN nat_key IS NULL THEN '#' || local_id ELSE nat_key END)`,
+      ) ?? 0,
+    )
+  }
+
+  // Trạng thái tổng hợp để hiển thị trong Cài đặt và thanh trên
   status(): SyncStatus {
     return {
       ...this.settings(),
@@ -178,7 +202,7 @@ export class SyncEngine {
       running: this.running !== null,
       lastSyncAt: this.getState('last_sync_at'),
       lastError: this.getState('last_error'),
-      pending: this.pendingCount(),
+      pending: this.pendingActions(),
       lastPushed: Number(this.getState('last_pushed') ?? 0),
       lastPulled: Number(this.getState('last_pulled') ?? 0),
       lastCloudBackupAt: this.getState('last_cloud_backup_at'),

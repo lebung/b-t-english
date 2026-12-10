@@ -114,6 +114,12 @@
       "reason": "Khung StatStrip của thư viện điện thoại (PLAN 2.2), không phải thẻ tự dựng trong một màn"
     },
     {
+      "file": "src/renderer/src/components/shell/SyncIndicator.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Bảng nổi Đồng bộ mở từ biểu tượng trên thanh trên máy tính (PLAN 3.4), cùng kiểu bảng nổi chọn chế độ; không phải thẻ trong một màn"
+    },
+    {
       "file": "web/src/components/Reading.tsx",
       "counter": "rawCard",
       "limit": 1,

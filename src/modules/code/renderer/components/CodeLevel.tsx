@@ -1,8 +1,8 @@
-// Cấp độ và XP lập trình trên thanh trên
+// Tiến độ khóa Java trên thanh trên
 import { Code2 } from 'lucide-react'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ProgressBar } from '@/components/ui'
+import { TopBarIndicator } from '@/components/shell/TopBarIndicator'
 import { useL } from '@/i18n'
 import { useApi } from '@/lib/api'
 
@@ -11,7 +11,7 @@ const EVENT = 'code-progress'
 // Báo thanh trên tải lại cấp lập trình (sau khi hoàn thành hoặc xếp lớp)
 export const notifyCodeProgress = () => window.dispatchEvent(new Event(EVENT))
 
-// Huy hiệu cấp lập trình trên thanh trên
+// Tiến độ khóa Java trên thanh trên (PLAN UX 3.4): chỉ một chỉ báo, cấp và XP đã có ở Hôm nay
 export function CodeLevel() {
   const L = useL()
   const navigate = useNavigate()
@@ -22,27 +22,19 @@ export function CodeLevel() {
     return () => window.removeEventListener(EVENT, on)
   }, [reload])
   if (!data) return null
+  const done = data.done + data.known
   return (
-    <button
+    <TopBarIndicator
+      icon={<Code2 />}
+      iconClass="bg-info/15 text-info"
+      label={L('Java course', 'Khóa Java')}
+      value={L(`${done}/${data.total} done`, `${done}/${data.total} bài`)}
+      title={L(
+        `Java course: ${done} of ${data.total} lessons done`,
+        `Khóa Java: đã xong ${done}/${data.total} bài`,
+      )}
       onClick={() => navigate('/code')}
-      className="flex w-44 shrink-0 items-center gap-2.5 text-left max-[700px]:w-auto"
-      title={`${data.xpIntoLevel}/${data.xpForNextLevel} XP`}
-      data-testid="code-level"
-    >
-      <div className="flex size-9 items-center justify-center rounded-control bg-info/15 text-body font-bold text-info">
-        {data.level}
-      </div>
-      <div className="min-w-0 flex-1 max-[700px]:hidden">
-        <div className="flex items-center justify-between text-caption">
-          <span className="flex items-center gap-1 truncate font-semibold">
-            <Code2 className="size-3.5" /> Java
-          </span>
-          <span className="text-muted">
-            {data.done + data.known}/{data.total} {L('done', 'bài')}
-          </span>
-        </div>
-        <ProgressBar value={data.xpIntoLevel} max={data.xpForNextLevel} className="mt-1 h-1.5" />
-      </div>
-    </button>
+      testId="code-level"
+    />
   )
 }

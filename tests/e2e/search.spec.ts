@@ -1,6 +1,7 @@
 // Ctrl+K và khung theo chế độ (PLAN 3.3): kết quả của chế độ đang dùng trước, nhóm "Chế độ khác" có nhãn chế độ,
 // ô trống có Mở gần đây và lệnh nhanh, đổi chế độ vì mở trang thì có thông báo; Ctrl+R, F1, Yêu thích theo chế độ
 import { expect, test, type Page } from '@playwright/test'
+import { instrumentIpc, setIpc } from '../visual/ipc'
 import { dismissRewards, expectNoSeriousErrors, launchApp, switchMode, type LaunchedApp } from './fixtures'
 
 let lq: LaunchedApp
@@ -85,8 +86,10 @@ test('ISTQB: Ctrl+R stays in ISTQB, F1 lists exam keys, Favorites is not in the 
   await expect(dialog).not.toContainText('Lật thẻ')
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('sidebar').getByRole('link', { name: 'Yêu thích' })).toHaveCount(0)
-  // Chuỗi ngày trên thanh trên không còn là nút dẫn sang Phiêu lưu của Tiếng Anh
-  await expect(page.getByTestId('topbar-streak')).toBeVisible()
+  // Thanh trên ISTQB chỉ có mức sẵn sàng, không có chuỗi ngày dẫn sang Phiêu lưu của Tiếng Anh (PLAN 3.4, sửa có chủ
+  // đích: trước đây kiểm chuỗi ngày không bấm được)
+  await expect(page.getByTestId('topbar-streak')).toHaveCount(0)
+  await expect(page.getByTestId('istqb-level')).toBeVisible()
 })
 
 test('opening an English result from ISTQB switches mode and says so', async () => {
@@ -121,5 +124,55 @@ test('a link into another mode (not the mode switcher) announces the switch', as
   await expect(palette(page).getByTestId('palette-group-current')).toContainText('Chủ đề OCP')
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/#\/code\/(cert\/learn\/streams|[a-z-]+)$/)
+  await expectNoSeriousErrors(lq.consoleErrors)
+})
+
+// Thanh trên (PLAN 3.4, d-shell-ds-09, d-shell-ds-17): một chỉ báo nhỏ của chế độ, không lặp cấp/XP của Hôm nay;
+// biểu tượng đồng bộ chỉ khi đã đăng nhập, cùng câu với app điện thoại
+test('top bar: one small mode indicator, sync icon only when signed in, same sync sentences as the phone', async () => {
+  const { page, app } = lq
+  await go(page, '/')
+  await switchMode(page, 'english')
+  const header = page.locator('header').first()
+  await expect(page.getByTestId('topbar-streak')).toHaveAttribute('aria-label', /^Chuỗi ngày: \d+ ngày$/)
+  await expect(header.getByText('XP')).toHaveCount(0)
+  await expect(header.getByRole('button', { name: 'Phím tắt (F1)' })).toBeVisible()
+  // Chưa đăng nhập tài khoản: không có biểu tượng đồng bộ
+  await expect(page.getByTestId('sync-button')).toHaveCount(0)
+
+  // Giả trạng thái tài khoản (ghép trường vào sync:status, chỉ trong test)
+  await instrumentIpc(app)
+  const fake = async (patch: object | null) => {
+    await setIpc(app, 'patch', 'sync:status', patch)
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  }
+  await fake({ signedIn: true, running: false, lastError: null, pending: 2, lastSyncAt: new Date().toISOString() })
+  const btn = page.getByTestId('sync-button')
+  await expect(btn).toHaveAttribute('data-sync', 'pending')
+  await btn.click()
+  const pop = page.getByTestId('sync-popover')
+  await expect(pop).toContainText('Đã lưu trên máy · 2 việc chờ gửi')
+  await expect(pop.getByRole('button', { name: 'Đồng bộ ngay' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(pop).toHaveCount(0)
+  // Lỗi mạng là ngoại tuyến (trung tính), lỗi máy chủ là "Chưa gửi được" có nút Thử lại
+  await fake({ signedIn: true, lastError: 'Không kết nối được máy chủ. Kiểm tra Internet.', pending: 3 })
+  await expect(btn).toHaveAttribute('data-sync', 'offline')
+  await fake({ signedIn: true, lastError: 'Máy chủ đang lỗi. Thử lại sau.', pending: 1 })
+  await expect(btn).toHaveAttribute('data-sync', 'failed')
+  await btn.click()
+  await expect(pop).toContainText('Chưa gửi được')
+  await expect(pop.getByRole('button', { name: 'Thử lại' })).toBeVisible()
+  // Cài đặt tài khoản dùng cùng câu
+  await pop.getByRole('button', { name: 'Cài đặt tài khoản' }).click()
+  await expect(page).toHaveURL(/#\/settings\/account$/)
+  await fake(null)
+  await expect(page.getByTestId('sync-button')).toHaveCount(0)
+
+  // Lập trình: chỉ tiến độ khóa Java, không chuỗi ngày
+  await switchMode(page, 'code')
+  await expect(page.getByTestId('code-level')).toHaveAttribute('aria-label', /^Khóa Java: \d+\/\d+ bài$/)
+  await expect(page.getByTestId('topbar-streak')).toHaveCount(0)
+  await switchMode(page, 'english')
   await expectNoSeriousErrors(lq.consoleErrors)
 })

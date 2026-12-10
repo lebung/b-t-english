@@ -515,6 +515,39 @@ test('desktop screenshots', async () => {
           await page.keyboard.press('Tab')
         },
       },
+      // Biểu tượng đồng bộ trên thanh trên (PLAN 3.4, d-shell-ds-17): giả trạng thái tài khoản bằng cách ghép trường
+      // vào sync:status (chỉ trong lượt chụp), bấm biểu tượng để mở bảng Đồng bộ
+      ...(
+        [
+          ['pending', { pending: 2, lastError: null }],
+          ['failed', { pending: 1, lastError: 'Máy chủ đang lỗi. Thử lại sau.' }],
+          ['offline', { pending: 3, lastError: 'Không kết nối được máy chủ. Kiểm tra Internet.' }],
+        ] as const
+      ).map(
+        ([state, patch]): Screen => ({
+          mode: 'shared',
+          screen: 'topbar-sync',
+          state,
+          route: '/',
+          noTall: true,
+          act: async (page) => {
+            await setIpc(sh.lq.app, 'patch', 'sync:status', {
+              signedIn: true,
+              running: false,
+              lastSyncAt: new Date(BASE - 40 * 60_000).toISOString(),
+              ...patch,
+            })
+            await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+            await page.getByTestId('sync-button').click({ timeout: 5000 })
+            await page.waitForTimeout(250)
+          },
+          after: async (page) => {
+            await page.keyboard.press('Escape')
+            await setIpc(sh.lq.app, 'patch', 'sync:status', null)
+            await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+          },
+        }),
+      ),
       { mode: 'shared', screen: 'narrow-880-english', route: '/', at: { w: 880, h: 680 } },
       // Dải icon dưới 900px mở lại đủ nhãn bằng nút ☰ (PLAN 3.2, d-shell-ds-19)
       {

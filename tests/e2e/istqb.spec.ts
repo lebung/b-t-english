@@ -401,7 +401,12 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page.getByTestId('istqb-readiness-line')).toContainText(
     /Sẵn sàng: (Chưa sẵn sàng|Sát ngưỡng|Gần đạt|Có thể đạt) · (đề chuẩn gần nhất|\d đề gần nhất) \d+/,
   )
-  await expect(page.getByTestId('istqb-level')).toContainText('Sẵn sàng:')
+  // Thanh trên chỉ còn một chỉ báo của chế độ: nhãn 'Sẵn sàng thi' + mức (PLAN 3.4, sửa có chủ đích từ 'Sẵn sàng:')
+  await expect(page.getByTestId('istqb-level')).toHaveAttribute(
+    'aria-label',
+    /^Sẵn sàng thi: (Chưa sẵn sàng|Sát ngưỡng|Gần đạt|Có thể đạt)$/,
+  )
+  await expect(page.getByTestId('topbar-streak')).toHaveCount(0)
   await expect(page.getByTestId('istqb-trend')).toContainText('65%')
   await page.getByTestId('istqb-dashboard-tab-gaps').click()
   await expect(page.getByTestId('istqb-behaviour')).toContainText('Bỏ trống')

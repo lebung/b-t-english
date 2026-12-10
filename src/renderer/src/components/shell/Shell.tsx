@@ -10,11 +10,9 @@ import {
   PanelLeftClose,
   Search,
   Settings,
-  Star,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { levelTitleBi } from '@modules/game/renderer/lib/meta'
 import { MODULES_RENDERER } from '@modules/registry.renderer'
 import type { ModuleNavItem } from '@modules/types.renderer'
 import type { AppMode } from '@shared/types'
@@ -23,8 +21,10 @@ import { isGuardedShortcut, requestFocusExit } from '../../lib/focusExit'
 import { useApp } from '../../lib/store'
 import { DEFAULT_MODE, MODES, modeEntry, shortcutsFor } from '../../lib/modes'
 import { activeNavPath } from '../../lib/navSections'
-import { cx, IconButton, Kbd, Modal, ProgressBar, useEscapeLayer } from '../ui'
+import { cx, IconButton, Kbd, Modal, useEscapeLayer } from '../ui'
 import { BrandMark } from './BrandMark'
+import { SyncIndicator } from './SyncIndicator'
+import { TopBarIndicator } from './TopBarIndicator'
 import { CommandPalette } from './CommandPalette'
 import { RewardCelebration } from './RewardCelebration'
 import { Toaster } from './Toaster'
@@ -355,67 +355,40 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
           </span>
         </button>
         <div className="flex-1" />
-        <button
-          onClick={onShortcuts}
-          className="text-faint hover:text-text"
-          aria-label={L('Keyboard shortcuts', 'Phím tắt')}
-          title={L('Keyboard shortcuts (F1)', 'Phím tắt (F1)')}
-        >
+        {/* Thanh trên chỉ giữ (PLAN UX 3.4): trạng thái đồng bộ (khi đã đăng nhập), phím tắt và một chỉ báo nhỏ của
+            chế độ (Tiếng Anh chuỗi ngày, ISTQB mức sẵn sàng, Lập trình tiến độ khóa). Cấp, XP và mục tiêu ngày đã ở
+            Hôm nay nên không lặp lại ở đây. */}
+        <SyncIndicator />
+        <IconButton label={L('Keyboard shortcuts (F1)', 'Phím tắt (F1)')} onClick={onShortcuts}>
           <Keyboard className="size-5" />
-        </button>
-        {game && (
-          <>
-            {/* Chuỗi ngày: chỉ Tiếng Anh mở Phiêu lưu; chế độ khác chỉ hiện số, không kéo sang Tiếng Anh (PLAN 3.3) */}
-            {mode === DEFAULT_MODE ? (
-              <button
-                onClick={() => navigate('/game')}
-                title={L(`${game.streak.current}-day streak`, `Chuỗi ${game.streak.current} ngày`)}
-                className={cx(
-                  'flex items-center gap-1.5 rounded-control px-2.5 py-1.5 text-body font-bold',
-                  game.streak.activeToday ? 'text-warning' : 'text-faint',
-                )}
-              >
-                <Flame className={cx('size-5', game.streak.activeToday && 'fill-warning/30')} />
-                {game.streak.current}
-              </button>
-            ) : (
-              <span
-                title={L(`${game.streak.current}-day streak`, `Chuỗi ${game.streak.current} ngày`)}
-                aria-label={L(`${game.streak.current}-day streak`, `Chuỗi ${game.streak.current} ngày`)}
-                data-testid="topbar-streak"
-                className={cx(
-                  'flex items-center gap-1.5 px-2.5 py-1.5 text-body font-bold',
-                  game.streak.activeToday ? 'text-warning' : 'text-faint',
-                )}
-              >
-                <Flame className={cx('size-5', game.streak.activeToday && 'fill-warning/30')} />
-                {game.streak.current}
-              </span>
-            )}
-            {ModeLevel ? (
-              <ModeLevel />
-            ) : (
-              <button
-                onClick={() => navigate('/game')}
-                className="flex w-44 shrink-0 items-center gap-2.5 text-left max-[700px]:w-auto"
-                title={`${game.xpIntoLevel}/${game.xpForNextLevel} XP`}
-              >
-                <div className="flex size-9 items-center justify-center rounded-control bg-accent/15 text-body font-bold text-accent">
-                  {game.level}
-                </div>
-                <div className="min-w-0 flex-1 max-[700px]:hidden">
-                  <div className="flex items-center justify-between text-caption">
-                    <span className="truncate font-semibold">{tx(levelTitleBi(game.levelTitle))}</span>
-                    <span className="flex items-center gap-0.5 text-muted">
-                      <Star className="size-3" />
-                      {game.todayXp}
-                    </span>
-                  </div>
-                  <ProgressBar value={game.xpIntoLevel} max={game.xpForNextLevel} className="mt-1 h-1.5" />
-                </div>
-              </button>
-            )}
-          </>
+        </IconButton>
+        {ModeLevel ? (
+          <ModeLevel />
+        ) : (
+          game && (
+            <TopBarIndicator
+              icon={<Flame className={cx(game.streak.activeToday && 'fill-warning/30')} />}
+              iconClass={game.streak.activeToday ? 'bg-warning/15 text-warning' : 'bg-surface-2 text-faint'}
+              label={L('Streak', 'Chuỗi ngày')}
+              value={L(
+                `${game.streak.current} ${game.streak.current === 1 ? 'day' : 'days'}`,
+                `${game.streak.current} ngày`,
+              )}
+              title={
+                game.streak.activeToday
+                  ? L(
+                      `${game.streak.current}-day streak · studied today`,
+                      `Chuỗi ${game.streak.current} ngày · hôm nay đã học`,
+                    )
+                  : L(
+                      `${game.streak.current}-day streak · study today to keep it`,
+                      `Chuỗi ${game.streak.current} ngày · học hôm nay để giữ chuỗi`,
+                    )
+              }
+              onClick={mode === DEFAULT_MODE ? () => navigate('/game') : undefined}
+              testId="topbar-streak"
+            />
+          )
         )}
       </div>
     </header>

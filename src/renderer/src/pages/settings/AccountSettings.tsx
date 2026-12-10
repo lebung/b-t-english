@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import type { CloudBackupView, CloudStatusView, SyncStatusView } from '@shared/kernelContract'
+import { useOnline } from '@shared/useOnline'
 import {
   Badge,
   Button,
@@ -28,7 +29,8 @@ import {
 } from '../../components/ui'
 import { useFormat, useL } from '../../i18n'
 import { api, toApiError, useApi } from '../../lib/api'
-import { useApp } from '../../lib/store'
+import { useApp, useLang } from '../../lib/store'
+import { statusHeadline, syncStatusOf } from '../../lib/syncStatus'
 import { DeleteAccountButton } from './ResetCards'
 
 const size = (b: number) =>
@@ -356,6 +358,8 @@ function SyncCard() {
   const sync = useApi('sync:status', undefined)
   const [busy, setBusy] = useState(false)
   const s = sync.data
+  const lang = useLang()
+  const st = syncStatusOf(s && busy ? { ...s, running: true } : s, useOnline(), lang)
 
   // Đồng bộ ngay
   const syncNow = async () => {
@@ -410,14 +414,9 @@ function SyncCard() {
           <dl className="mt-4 grid gap-3 text-body sm:grid-cols-3" data-testid="sync-status">
             <div className="rounded-control border border-line bg-surface-2 p-3">
               <dt className="text-caption text-faint">{L('Status', 'Trạng thái')}</dt>
-              <dd className="mt-0.5 font-medium">
-                {s.running
-                  ? L('Syncing…', 'Đang đồng bộ…')
-                  : s.lastError
-                    ? L('Error', 'Lỗi')
-                    : s.lastSyncAt
-                      ? L('Up to date', 'Đã cập nhật')
-                      : L('Not synced yet', 'Chưa đồng bộ lần nào')}
+              {/* Cùng câu với biểu tượng đồng bộ trên thanh trên và app điện thoại (PLAN UX 3.4) */}
+              <dd className="mt-0.5 font-medium" data-testid="sync-state" data-sync={st?.kind}>
+                {st ? statusHeadline(st) : '—'}
               </dd>
             </div>
             <div className="rounded-control border border-line bg-surface-2 p-3">
@@ -427,13 +426,14 @@ function SyncCard() {
               </dd>
             </div>
             <div className="rounded-control border border-line bg-surface-2 p-3">
-              <dt className="text-caption text-faint">{L('Waiting to upload', 'Thay đổi chờ gửi')}</dt>
+              <dt className="text-caption text-faint">{L('Waiting to upload', 'Việc chờ gửi')}</dt>
               <dd className="mt-0.5 font-medium" data-testid="sync-pending">
-                {f.number(s.pending)}
+                {L(`${f.number(s.pending)} ${s.pending === 1 ? 'item' : 'items'}`, `${f.number(s.pending)} việc`)}
               </dd>
             </div>
           </dl>
-          {s.lastError && (
+          {/* Lỗi mạng là ngoại tuyến (trung tính, đã nói ở Trạng thái); chỉ lỗi khác mới hiện hộp lỗi */}
+          {s.lastError && st?.kind === 'failed' && (
             <div className="mt-3" data-testid="sync-error">
               <ErrorState error={s.lastError} compact />
             </div>
