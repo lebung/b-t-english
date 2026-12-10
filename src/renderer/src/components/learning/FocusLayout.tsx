@@ -2,6 +2,7 @@
 // Thanh trên mảnh: Thoát · tên bài · trạng thái (đồng hồ, tiến độ) · một nút phụ. Thân câu hỏi bên trái, cột phụ
 // (lưới câu) bên phải từ 1024px. Hàng nút dính đáy nên Trước/Sau luôn thấy mà không cần cuộn.
 // Dùng chung cho ISTQB (GĐ2), IELTS và bài tập Java (GĐ5).
+import { FOCUS_EXIT } from '@shared/focusExit'
 import { LogOut } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -9,17 +10,17 @@ import { requestFocusExit, setFocusExitHandler, type FocusExitRequest } from '..
 import { scrollMainToTop } from '../../lib/scroll'
 import { Button, ConfirmDialog, cx, Modal } from '../ui'
 
-/** Lời hộp thoại Thoát, giống nhau trên hai nền tảng (PLAN 2.1). */
+/** Lời hộp thoại Thoát, giống nhau trên hai nền tảng (PLAN 2.1): lấy từ `src/shared/focusExit.ts`. */
 export const FOCUS_EXIT_TEXT = {
   exit: 'Thoát',
-  title: 'Bài đã được lưu. Bạn muốn làm gì?',
+  title: FOCUS_EXIT.message.vi,
   body: 'Lần sau mở lại, bạn làm tiếp đúng câu đang dừng. Đồng hồ dừng cho tới khi bạn quay lại.',
-  resume: 'Tiếp tục làm bài',
-  saveExit: 'Lưu và thoát',
-  discard: 'Hủy bài này',
-  discardTitle: 'Hủy bài đang làm?',
-  discardBody: 'Bài chưa nộp sẽ bị xóa và không được tính vào lịch sử.',
-  discardConfirm: 'Xóa bài làm',
+  resume: FOCUS_EXIT.continue.vi,
+  saveExit: FOCUS_EXIT.saveExit.vi,
+  discard: FOCUS_EXIT.discard.vi,
+  discardTitle: FOCUS_EXIT.discardTitle.vi,
+  discardBody: FOCUS_EXIT.discardMessage.vi,
+  discardConfirm: FOCUS_EXIT.discardConfirm.vi,
 } as const
 
 export interface FocusExitOptions {

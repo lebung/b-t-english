@@ -1,17 +1,18 @@
 // Bắt đầu một bài ISTQB khi có thể đang có bài dở (PLAN 2.5, d-istqb-12): nút bắt đầu không bị làm mờ; bấm mà còn
 // bài chưa nộp thì hỏi "Làm tiếp bài cũ" (mặc định) hoặc "Hủy bài cũ và bắt đầu đề này". Không đổi cách lưu bài:
 // main vẫn chỉ cho một bài dở, hủy bài cũ dùng đúng istqb:discard như hộp thoại Thoát.
+import { RUNNING_ATTEMPT, runningAttemptText } from '@shared/focusExit'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Modal } from '@/components/ui'
 import { api, toApiError } from '@/lib/api'
 
+/** Lời chung hai nền tảng (`src/shared/focusExit.ts`, RUNNING_ATTEMPT). */
 export const IN_PROGRESS_TEXT = {
-  title: 'Bạn đang có bài chưa nộp',
-  body: (title: string) =>
-    `“${title}” còn đang làm dở. Mỗi lúc chỉ làm một bài: làm tiếp bài đó, hoặc hủy nó (bài chưa nộp không vào lịch sử) để bắt đầu bài mới.`,
-  resume: 'Làm tiếp bài cũ',
-  replace: 'Hủy bài cũ và bắt đầu đề này',
+  title: RUNNING_ATTEMPT.title.vi,
+  body: (title: string) => runningAttemptText('vi', title).message,
+  resume: RUNNING_ATTEMPT.resume.vi,
+  replace: RUNNING_ATTEMPT.replace.vi,
 } as const
 
 interface Running {

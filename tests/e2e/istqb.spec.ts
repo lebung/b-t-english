@@ -644,7 +644,7 @@ test('ISTQB: màn làm bài – ẩn K/LO ở đề chuẩn, cỡ chữ đề, b
   // Hộp thoại hủy bài: "Tiếp tục làm bài" (nhận focus) ở lại màn thi; "Xóa bài làm" xóa bài
   await page.getByTestId('focus-exit').click()
   await page.getByTestId('focus-exit-discard').click()
-  const discardDialog = page.getByRole('dialog', { name: 'Hủy bài đang làm?' })
+  const discardDialog = page.getByRole('dialog', { name: 'Hủy bài này?' })
   await expect(discardDialog).toBeVisible()
   await expect(discardDialog.getByRole('button', { name: 'Tiếp tục làm bài' })).toBeFocused()
   await discardDialog.getByRole('button', { name: 'Tiếp tục làm bài' }).click()

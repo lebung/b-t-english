@@ -2,20 +2,19 @@
 // Là ngôn ngữ của phiên làm bài (chọn trước khi bắt đầu) và cũng là ngôn ngữ hiện câu khi xem lại kết quả.
 // Hai giá trị: Tiếng Việt / Tiếng Anh. Giá trị `bi` (Song ngữ) cũ khi đọc coi là tiếng Việt, không ghi lại.
 // Mọi màn đang mở cập nhật cùng lúc qua sự kiện cửa sổ.
+import { EXAM_LANG_OPTIONS, EXAM_LANG_TITLE, type ExamLang } from '@shared/istqbExamLang'
 import { useEffect, useState } from 'react'
 
-export type ExamLang = 'vi' | 'en'
+// Kiểu, tên bộ chọn và hai lựa chọn dùng chung với điện thoại (src/shared/istqbExamLang.ts)
+export type { ExamLang }
 
 export const EXAM_LANG_KEY = 'istqb.examLang'
 // Khóa cũ của hàng chọn ngôn ngữ trong thẻ câu ('vi' | 'en' | 'bi'): chỉ đọc khi chưa có khóa mới
 export const LEGACY_QUESTION_LANG_KEY = 'lq.istqb.questionLang'
 const EVENT = 'lq-istqb-exam-lang'
 
-export const EXAM_LANG_LABEL = 'Ngôn ngữ đề thi'
-export const EXAM_LANGS: { value: ExamLang; label: string }[] = [
-  { value: 'vi', label: 'Tiếng Việt' },
-  { value: 'en', label: 'Tiếng Anh' },
-]
+export const EXAM_LANG_LABEL = EXAM_LANG_TITLE
+export const EXAM_LANGS = EXAM_LANG_OPTIONS
 
 // Đọc giá trị đã lưu: chỉ 'en' là tiếng Anh; 'vi', 'bi' và giá trị lạ là tiếng Việt (mặc định).
 // Chưa có khóa mới thì theo khóa cũ, cùng quy tắc.
