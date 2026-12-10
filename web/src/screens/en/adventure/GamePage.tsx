@@ -2,7 +2,6 @@
 import {
   ArrowRight,
   BarChart3,
-  CalendarCheck,
   CalendarRange,
   CheckCircle2,
   CircleHelp,
@@ -16,13 +15,14 @@ import {
   Sun,
   Trophy,
 } from 'lucide-react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { addDays, localDateKey } from '@core/dates'
 import { levelTitleBi, type GeneratedQuest } from '@core/game'
 import type { Achievement, GameState, Quest, RegionKey, RegionProgress } from '@shared/types'
 import { estimateTextWidth } from '@shared/chartAxis'
 import { NAMES } from '@shared/names'
+import { achievementProgressText, featuredAchievements, PROGRESS_ROLE_TEXT } from '@shared/progressRoles'
 import { chartFontPx, useElementWidth } from '../../../components/chart'
 import { usePageTitle } from '../../../components/Page'
 import {
@@ -54,7 +54,6 @@ import {
   MAP_SIZE,
   MASTERY_REQUIRED_STAGE,
   MAX_STAGE,
-  nextAccentUnlock,
   normalizeRegions,
   questDisplay,
   questFraction,
@@ -126,7 +125,7 @@ function LevelCrest({ level }: { level: number }) {
 // Thẻ nhân vật: cấp, XP, streak, hôm nay
 function Hero({ game, todayMinutes, dailyGoal }: { game: GameState; todayMinutes: number; dailyGoal: number }) {
   const [help, setHelp] = useState(false)
-  const nextAccent = nextAccentUnlock(game.level)
+  const T = PROGRESS_ROLE_TEXT.vi
   const recharge = restDayRechargeDate(game.streak.restDaysUsedRecently)
   const yesterday = addDays(localDateKey(), -1)
   const covering = !game.streak.activeToday && game.streak.restDaysUsedRecently.includes(yesterday)
@@ -146,20 +145,6 @@ function Hero({ game, todayMinutes, dailyGoal }: { game: GameState; todayMinutes
           </div>
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap gap-1.5 text-caption">
-        <Chip tone="accent">
-          <Sparkles className="size-3" /> {fmt(game.totalXp)} tổng XP
-        </Chip>
-        <Chip>
-          <CalendarCheck className="size-3" /> {fmt(game.totalActiveDays)} ngày đã học
-        </Chip>
-        {nextAccent && (
-          <Chip tone="warning">
-            <Trophy className="size-3" /> Cấp {nextAccent.level}: màu {nextAccent.name}
-          </Chip>
-        )}
-      </div>
-
       <div className="mt-3 grid grid-cols-2 gap-2">
         <div className="rounded-card bg-surface-2 p-3">
           <div className="flex items-center gap-1.5 text-caption text-muted">
@@ -185,26 +170,35 @@ function Hero({ game, todayMinutes, dailyGoal }: { game: GameState; todayMinutes
         </div>
       </div>
 
+      {/* Khiên ngày nghỉ: một dòng trạng thái, lời giải thích trong Sheet (d-en-home-15) */}
       <button
         type="button"
         onClick={() => setHelp(true)}
-        className="mt-2 flex min-h-11 w-full items-start gap-2 rounded-card bg-surface-2 px-3 py-2 text-left text-caption text-muted active:bg-surface-3"
+        data-testid="adventure-shield"
+        className="mt-1 flex min-h-11 w-full items-center gap-2 rounded-control px-1 text-left text-caption text-muted active:bg-surface-2"
       >
         {game.streak.restDayAvailable ? (
-          <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" />
+          <ShieldCheck className="size-4 shrink-0 text-success" />
         ) : (
-          <ShieldOff className="mt-0.5 size-4 shrink-0 text-warning" />
+          <ShieldOff className="size-4 shrink-0 text-warning" />
         )}
-        <span className="flex-1">
+        <span className="min-w-0 flex-1 truncate">
           {game.streak.restDayAvailable
-            ? 'Khiên ngày nghỉ sẵn sàng: lỡ một ngày, chuỗi vẫn được giữ.'
+            ? T.shieldReady
             : covering
-              ? 'Khiên ngày nghỉ đang che cho hôm qua. Học hôm nay để giữ chuỗi nhé.'
-              : `Khiên đã dùng, hồi lại vào ${recharge ? shortDate(recharge) : '—'}.`}
+              ? T.shieldCovering
+              : T.shieldUsed(recharge ? shortDate(recharge) : '—')}
         </span>
-        <CircleHelp className="mt-0.5 size-4 shrink-0 text-faint" />
+        <CircleHelp className="size-4 shrink-0 text-faint" />
       </button>
       <Sheet open={help} onClose={() => setHelp(false)} title="Khiên ngày nghỉ là gì?">
+        <p className="mb-2 text-sm font-semibold">
+          {game.streak.restDayAvailable
+            ? 'Khiên đang sẵn sàng: lỡ một ngày, chuỗi vẫn được giữ.'
+            : covering
+              ? 'Khiên đang che cho hôm qua. Học hôm nay để giữ chuỗi nhé.'
+              : `Khiên đã dùng, hồi lại vào ${recharge ? shortDate(recharge) : '—'}.`}
+        </p>
         <p className="text-sm leading-relaxed text-muted">
           Lỡ một ngày, chuỗi ngày học vẫn được giữ (mỗi 7 ngày dùng một lần). Nghỉ hai ngày liền thì chuỗi kết thúc –
           tổng số ngày đã học không bao giờ bị trừ.
@@ -332,7 +326,11 @@ function RegionNode({
           fontSize={fp * u}
           style={{ fill: region.unlocked ? 'var(--muted)' : 'var(--faint)' }}
         >
-          {region.unlocked ? `${stageName(region.stage)} · ${fmt(region.xp)} XP` : 'Đang khóa'}
+          {region.unlocked
+            ? region.xp > 0
+              ? `${stageName(region.stage)} · ${fmt(region.xp)} XP`
+              : stageName(region.stage)
+            : 'Đang khóa'}
         </text>
       </g>
     </g>
@@ -437,74 +435,123 @@ function RegionDetail({
   )
 }
 
-// Bản đồ dọc: con đường dích dắc qua bảy vùng, chạm vùng để xem chi tiết
+// Vùng nên luyện tiếp: một nút chính của trang (PLAN UX 4.3: đứng trước nhiệm vụ và bản đồ)
+function RecommendCard({ regions }: { regions: RegionProgress[] }) {
+  const navigate = useNavigate()
+  const rec = regions.find((r) => r.key === recommendedRegion(regions))
+  if (!rec) return null
+  return (
+    <Card className="mt-3 flex items-center gap-3" data-testid="adventure-recommend">
+      <div className="min-w-0 flex-1">
+        <div className="text-caption text-muted">Nên luyện tiếp</div>
+        <div className="truncate font-semibold">{regionMeta(rec.key).name}</div>
+        <div className="text-caption text-faint">
+          {rec.stage >= MAX_STAGE ? 'Đã chinh phục' : `Còn ${fmt(xpToNextStage(rec))} XP để lên cấp`}
+        </div>
+      </div>
+      <Button variant="primary" onClick={() => navigate(regionMeta(rec.key).route)}>
+        Luyện
+      </Button>
+    </Card>
+  )
+}
+
+// Chiều cao khung bản đồ khi thu gọn (khoảng hai vùng); mở ra xem cả bảy vùng
+const MAP_COLLAPSED_REM = 20
+
+// Bản đồ dọc: con đường dích dắc qua bảy vùng, chạm vùng để xem chi tiết.
+// Mặc định thu gọn quanh vùng nên luyện (p-en-b-17); nút "Xem toàn bộ bản đồ" mở hết.
 function AdventureMap({ regions }: { regions: RegionProgress[] }) {
   const recommended = useMemo(() => recommendedRegion(regions), [regions])
   const [open, setOpen] = useState<RegionKey | null>(null)
+  const [full, setFull] = useState(false)
   const segments = useMemo(() => trailSegments(regions), [regions])
-  const rec = regions.find((r) => r.key === recommended)
   const shown = regions.find((r) => r.key === open)
-  const navigate = useNavigate()
+  const T = PROGRESS_ROLE_TEXT.vi
   const { ref: mapRef, width: mapWidth } = useElementWidth<HTMLDivElement>(MAP_SIZE.width)
   const u = Math.max(1, MAP_SIZE.width / Math.max(1, mapWidth))
   // Bảng tên cao lên theo cỡ chữ thật: nới khung bản đồ phía dưới để bảng tên vùng cuối không bị cắt
   const fp = chartFontPx()
   const mapH = Math.max(MAP_SIZE.height, ...REGION_LAYOUT.map((m) => m.y + REGION_RADIUS + 10 + (fp * 2 + 12) * u + 6))
+  const frameRef = useRef<HTMLDivElement>(null)
+  // Thu gọn: cuộn khung để vùng nên luyện nằm giữa
+  useEffect(() => {
+    const el = frameRef.current
+    const meta = REGION_LAYOUT.find((m) => m.key === recommended)
+    if (!el || !meta) return
+    if (full) {
+      el.scrollTop = 0
+      return
+    }
+    const scale = mapWidth / MAP_SIZE.width
+    el.scrollTop = Math.max(0, meta.y * scale - el.clientHeight / 2)
+  }, [full, recommended, mapWidth])
   return (
     <>
-      {rec && (
-        <Card className="mb-3 flex items-center gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="text-caption text-muted">Nên luyện tiếp</div>
-            <div className="truncate font-semibold">{regionMeta(rec.key).name}</div>
-            <div className="text-caption text-faint">
-              {rec.stage >= MAX_STAGE ? 'Đã chinh phục' : `Còn ${fmt(xpToNextStage(rec))} XP để lên cấp`}
-            </div>
-          </div>
-          <Button variant="primary" onClick={() => navigate(regionMeta(rec.key).route)}>
-            Luyện
-          </Button>
-        </Card>
-      )}
-      <div ref={mapRef} className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
-        <svg
-          viewBox={`0 0 ${MAP_SIZE.width} ${mapH}`}
-          className="block h-auto w-full select-none"
-          role="group"
-          aria-label="Bản đồ phiêu lưu với bảy vùng đất"
-        >
-          <defs>
-            <pattern id="lq-map-grid" width="30" height="30" patternUnits="userSpaceOnUse">
-              <path d="M30 0 H0 V30" fill="none" strokeWidth={1} style={{ stroke: 'var(--line)' }} />
-            </pattern>
-          </defs>
-          <rect width={MAP_SIZE.width} height={mapH} fill="url(#lq-map-grid)" opacity={0.5} />
-          <ellipse cx={110} cy={500} rx={120} ry={80} style={{ fill: 'var(--info)' }} opacity={0.1} />
-          <g fill="none" strokeLinecap="round">
-            {segments.map((s) => (
-              <path key={`${s.from}-b`} d={s.d} strokeWidth={9} opacity={0.7} style={{ stroke: 'var(--surface-3)' }} />
-            ))}
-            {segments.map((s) => (
-              <path
-                key={`${s.from}-d`}
-                d={s.d}
-                strokeWidth={3}
-                strokeDasharray={s.active ? undefined : '2 9'}
-                style={{ stroke: s.active ? 'var(--accent)' : 'var(--faint)' }}
-              />
-            ))}
-          </g>
-          {REGION_LAYOUT.map((m) => {
-            const r = regions.find((x) => x.key === m.key)
-            return r ? (
-              <RegionNode key={m.key} region={r} selected={open === m.key} onSelect={() => setOpen(m.key)} u={u} />
-            ) : null
-          })}
-        </svg>
+      <div
+        ref={frameRef}
+        data-testid="adventure-map"
+        data-collapsed={!full}
+        className="overflow-hidden rounded-card border border-line bg-surface shadow-card"
+        style={full ? undefined : { maxHeight: `${MAP_COLLAPSED_REM}rem` }}
+      >
+        <div ref={mapRef}>
+          <svg
+            viewBox={`0 0 ${MAP_SIZE.width} ${mapH}`}
+            className="block h-auto w-full select-none"
+            role="group"
+            aria-label="Bản đồ phiêu lưu với bảy vùng đất"
+          >
+            <defs>
+              <pattern id="lq-map-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                <path d="M30 0 H0 V30" fill="none" strokeWidth={1} style={{ stroke: 'var(--line)' }} />
+              </pattern>
+            </defs>
+            <rect width={MAP_SIZE.width} height={mapH} fill="url(#lq-map-grid)" opacity={0.5} />
+            <ellipse cx={110} cy={500} rx={120} ry={80} style={{ fill: 'var(--info)' }} opacity={0.1} />
+            <g fill="none" strokeLinecap="round">
+              {segments.map((s) => (
+                <path
+                  key={`${s.from}-b`}
+                  d={s.d}
+                  strokeWidth={9}
+                  opacity={0.7}
+                  style={{ stroke: 'var(--surface-3)' }}
+                />
+              ))}
+              {segments.map((s) => (
+                <path
+                  key={`${s.from}-d`}
+                  d={s.d}
+                  strokeWidth={3}
+                  strokeDasharray={s.active ? undefined : '2 9'}
+                  style={{ stroke: s.active ? 'var(--accent)' : 'var(--faint)' }}
+                />
+              ))}
+            </g>
+            {REGION_LAYOUT.map((m) => {
+              const r = regions.find((x) => x.key === m.key)
+              return r ? (
+                <RegionNode key={m.key} region={r} selected={open === m.key} onSelect={() => setOpen(m.key)} u={u} />
+              ) : null
+            })}
+          </svg>
+        </div>
       </div>
-      <p className="mt-1.5 px-1 text-caption text-faint">
-        Chạm một vùng để xem chi tiết. XP mỗi kỹ năng nâng cấp vùng đó.
-      </p>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2">
+        <p className="min-w-0 flex-1 px-1 text-caption text-faint">
+          Chạm một vùng để xem chi tiết. XP mỗi kỹ năng nâng cấp vùng đó.
+        </p>
+        <Button
+          size="sm"
+          variant="ghost"
+          aria-expanded={full}
+          data-testid="adventure-map-toggle"
+          onClick={() => setFull((v) => !v)}
+        >
+          {full ? T.hideMap : T.showMap}
+        </Button>
+      </div>
       <Sheet open={!!shown} onClose={() => setOpen(null)} title={shown ? regionMeta(shown.key).name : ''}>
         {shown && <RegionDetail region={shown} regions={regions} recommended={recommended} onPick={setOpen} />}
       </Sheet>
@@ -589,43 +636,51 @@ const TIER_TONE: Record<Achievement['tier'], string> = {
   legend: 'var(--accent)',
 }
 
-// Lưới thành tích có bộ lọc
+// Thành tích (d-en-home-17, p-en-b-17): mặc định 6 huy hiệu (đã đạt trước, rồi sắp đạt); "Xem tất cả" mở cả lưới
+// kèm bộ lọc. Huy hiệu chưa đạt viền xám, chỉ tô màu bậc khi đã đạt; số đếm theo đúng đơn vị (d-en-home-16).
+const FEATURED = 6
 function Achievements({ list }: { list: Achievement[] }) {
   const [filter, setFilter] = useState<AchievementFilter>('all')
+  const [all, setAll] = useState(false)
   const [open, setOpen] = useState<Achievement | null>(null)
   const sorted = useMemo(() => sortAchievements(list), [list])
-  const shown = filterAchievements(sorted, filter)
+  const featured = useMemo(() => featuredAchievements(sorted, FEATURED), [sorted])
+  const shown = all ? filterAchievements(sorted, filter) : featured
   const unlocked = sorted.filter((a) => a.unlockedAt !== null).length
+  const T = PROGRESS_ROLE_TEXT.vi
   return (
     <>
       <SectionTitle
         action={
           <span className="text-caption text-faint">
-            {unlocked}/{sorted.length}
+            Đã đạt {unlocked}/{sorted.length}
           </span>
         }
       >
         Thành tích
       </SectionTitle>
-      <Segmented
-        value={filter}
-        onChange={setFilter}
-        options={[
-          { value: 'all', label: `Tất cả` },
-          { value: 'unlocked', label: `Đã mở (${unlocked})` },
-          { value: 'locked', label: `Chưa mở (${sorted.length - unlocked})` },
-        ]}
-      />
-      {shown.length === 0 ? (
-        <div className="mt-3">
-          <Empty icon={<Trophy className="size-8" />}>
-            {filter === 'locked'
-              ? 'Bạn đã sưu tầm mọi huy hiệu. Thật huyền thoại!'
-              : 'Hoàn thành bài học, lưu từ hoặc giữ chuỗi ngày học để nhận huy hiệu đầu tiên.'}
-          </Empty>
+      {all && (
+        <div className="mb-3">
+          <Segmented
+            value={filter}
+            onChange={setFilter}
+            label="Lọc thành tích"
+            options={[
+              { value: 'all', label: `Tất cả` },
+              { value: 'unlocked', label: `Đã đạt (${unlocked})` },
+              { value: 'locked', label: `Chưa đạt (${sorted.length - unlocked})` },
+            ]}
+          />
         </div>
+      )}
+      {shown.length === 0 ? (
+        <Empty icon={<Trophy className="size-8" />}>
+          {filter === 'locked'
+            ? 'Bạn đã sưu tầm mọi huy hiệu. Thật huyền thoại!'
+            : 'Hoàn thành bài học, lưu từ hoặc giữ chuỗi ngày học để nhận huy hiệu đầu tiên.'}
+        </Empty>
       ) : (
-        <ul className="mt-3 grid grid-cols-3 gap-2">
+        <ul className="grid grid-cols-3 gap-2" data-testid="adventure-achievements">
           {shown.map((a) => {
             const Icon = resolveAchievementIcon(a.icon)
             const done = a.unlockedAt !== null
@@ -634,23 +689,34 @@ function Achievements({ list }: { list: Achievement[] }) {
                 <button
                   type="button"
                   onClick={() => setOpen(a)}
+                  data-done={done}
+                  aria-label={`${a.titleVi} – ${done ? 'đã đạt' : `chưa đạt, ${achievementProgressText(a)}`}`}
                   className={cx(
                     'flex h-full min-h-28 w-full flex-col items-center rounded-card border p-2 text-center active:bg-surface-2',
-                    done ? 'border-line-strong bg-surface' : 'border-line bg-surface',
+                    done ? 'border-line-strong bg-surface' : 'border-dashed border-line bg-transparent',
                   )}
                 >
                   <span
-                    className={cx(
-                      'flex size-12 items-center justify-center rounded-full p-[3px]',
-                      !done && 'opacity-40',
-                    )}
-                    style={{ background: TIER_TONE[a.tier] }}
+                    className="flex size-12 items-center justify-center rounded-full p-[3px]"
+                    style={{ background: done ? TIER_TONE[a.tier] : 'var(--line-strong)' }}
                   >
-                    <span className="flex size-full items-center justify-center rounded-full bg-surface">
+                    <span
+                      className={cx(
+                        'flex size-full items-center justify-center rounded-full',
+                        done ? 'bg-surface' : 'bg-surface-2',
+                      )}
+                    >
                       <Icon className="size-5" style={{ color: done ? TIER_TONE[a.tier] : 'var(--faint)' }} />
                     </span>
                   </span>
-                  <span className="mt-1.5 line-clamp-2 text-caption font-semibold leading-tight">{a.titleVi}</span>
+                  <span
+                    className={cx(
+                      'mt-1.5 line-clamp-2 text-caption leading-tight',
+                      done ? 'font-semibold' : 'text-muted',
+                    )}
+                  >
+                    {a.titleVi}
+                  </span>
                   {!done && (
                     <span className="mt-auto w-full pt-1.5">
                       <ProgressBar value={a.progress} />
@@ -662,13 +728,27 @@ function Achievements({ list }: { list: Achievement[] }) {
           })}
         </ul>
       )}
+      {sorted.length > FEATURED && (
+        <Button
+          variant="ghost"
+          className="mt-2 w-full"
+          aria-expanded={all}
+          data-testid="adventure-achievements-all"
+          onClick={() => {
+            setAll((v) => !v)
+            setFilter('all')
+          }}
+        >
+          {all ? T.collapse : T.seeAll(sorted.length)}
+        </Button>
+      )}
       <Sheet open={!!open} onClose={() => setOpen(null)} title={open?.titleVi ?? ''}>
         {open && (
           <div>
             <p className="text-sm text-muted">{open.descriptionVi}</p>
             <div className="mt-3 flex items-center gap-2 text-sm">
               <Chip tone={open.unlockedAt !== null ? 'success' : 'neutral'}>
-                {open.unlockedAt !== null ? 'Đã mở khóa' : 'Chưa mở khóa'}
+                {open.unlockedAt !== null ? 'Đã đạt' : 'Chưa đạt'}
               </Chip>
               <span className="text-caption text-faint">Bậc {TIER_LABEL[open.tier]}</span>
               {open.unlockedAt ? (
@@ -680,8 +760,8 @@ function Achievements({ list }: { list: Achievement[] }) {
               value={open.progress}
               tone={open.unlockedAt !== null ? 'success' : 'accent'}
             />
-            <div className="mt-1 font-mono text-caption text-muted">
-              {fmt(Math.min(open.current, open.target))}/{fmt(open.target)}
+            <div className="mt-1 font-mono text-caption text-muted" data-testid="achievement-progress">
+              {achievementProgressText(open)}
             </div>
           </div>
         )}
@@ -770,17 +850,7 @@ export default function GamePage() {
         Mỗi bài học đưa bạn đi tiếp trên bản đồ – từ những từ đầu tiên tới B2 / IELTS 6.5.
       </p>
       <Hero game={data.game} todayMinutes={data.todayMinutes} dailyGoal={data.dailyMinutes} />
-
-      <SectionTitle
-        action={
-          <Link to="/stats" className="inline-flex min-h-11 items-center gap-1 px-1 text-sm text-accent">
-            <BarChart3 className="size-4" /> {NAMES.english.progress.vi}
-          </Link>
-        }
-      >
-        Bản đồ phiêu lưu
-      </SectionTitle>
-      <AdventureMap regions={regions} />
+      <RecommendCard regions={regions} />
 
       <QuestGroup
         title="Nhiệm vụ ngày"
@@ -794,6 +864,17 @@ export default function GamePage() {
         quests={data.quests.weekly}
         note="Nhiệm vụ tuần làm mới vào thứ Hai. Thưởng XP nhiệm vụ được cộng trên bản máy tính."
       />
+
+      <SectionTitle
+        action={
+          <Link to="/stats" className="inline-flex min-h-11 items-center gap-1 px-1 text-sm text-accent">
+            <BarChart3 className="size-4" /> {NAMES.english.progress.vi}
+          </Link>
+        }
+      >
+        Bản đồ phiêu lưu
+      </SectionTitle>
+      <AdventureMap regions={regions} />
 
       <Achievements list={data.achievements} />
       <Rewards level={data.game.level} />

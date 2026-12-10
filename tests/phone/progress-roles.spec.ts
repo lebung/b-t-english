@@ -48,3 +48,33 @@ test('Báo cáo: một nút phụ Tạo báo cáo mở Sheet chọn kỳ, không
   await expect(sheet).toContainText('lượt AI')
   expect(phone.errors).toEqual([])
 })
+
+test('Phiêu lưu: nên luyện và nhiệm vụ trước bản đồ thu gọn; 6 huy hiệu, chưa đạt viền xám; số nói theo phút', async ({
+  phone,
+}) => {
+  const { page } = phone
+  await phone.open('/adventure')
+  const rec = await page.getByTestId('adventure-recommend').boundingBox()
+  const quests = await page.getByText('Nhiệm vụ ngày').boundingBox()
+  const map = page.getByTestId('adventure-map')
+  const mapBox = await map.boundingBox()
+  expect(rec!.y).toBeLessThan(quests!.y)
+  expect(quests!.y).toBeLessThan(mapBox!.y)
+  // Khiên ngày nghỉ là một dòng trạng thái
+  await expect(page.getByTestId('adventure-shield')).toContainText('Khiên ngày nghỉ:')
+  // Bản đồ thu gọn, mở được cả bảy vùng
+  await expect(map).toHaveAttribute('data-collapsed', 'true')
+  expect(mapBox!.height).toBeLessThan(340)
+  await page.getByTestId('adventure-map-toggle').click()
+  await expect(map).toHaveAttribute('data-collapsed', 'false')
+  // Thành tích: 6 huy hiệu, đã đạt đứng trước; Xem tất cả mở cả lưới
+  const grid = page.getByTestId('adventure-achievements')
+  await expect(grid.getByRole('button')).toHaveCount(6)
+  await expect(grid.getByRole('button').first()).toHaveAttribute('data-done', 'true')
+  await page.getByTestId('adventure-achievements-all').click()
+  expect(await grid.getByRole('button').count()).toBeGreaterThan(6)
+  // Thành tích nói đếm giây hiện theo phút/giờ
+  await grid.getByRole('button', { name: /Mở khóa giọng nói/ }).click()
+  await expect(page.getByTestId('achievement-progress')).toHaveText(/\/5 phút$/)
+  expect(phone.errors).toEqual([])
+})
