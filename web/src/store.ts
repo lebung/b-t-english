@@ -26,7 +26,7 @@ export type Theme = 'dark' | 'light' | 'system'
 export type Mode = 'english' | 'istqb' | 'code'
 export type Phase = 'boot' | 'setup' | 'signedOut' | 'ready'
 
-export const APP_VERSION = '1.5.7'
+export const APP_VERSION = '1.6.0'
 
 export const kv = browserKV()
 export const client = new SupabaseClient({

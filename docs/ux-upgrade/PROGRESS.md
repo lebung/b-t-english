@@ -165,7 +165,7 @@ Hàng rào (việc 1.8, từ 70d738f): `npm run ui:metrics -- --check` báo lỗ
   - Chụp lại một phần: `gd1a-work/rv/desktop` (105 ảnh: code__*, english__stats/coach/ielts-writing/writing*/game/dashboard) và `gd1a-work/rv/phone` (179 ảnh: code__*, english__stats/coach/reading/vocab/journey-lesson/adventure-stats/today, istqb__result/sample-result/dashboard/glossary/lesson). Đã mở: code__cert-practice light 1024, english__stats dark 1280 p2, english__stats light 390, code__mock-run dark 320, istqb__result-ok dark 320, istqb__glossary dark 320, code__mock-result dark 320, istqb__dashboard dark 320. Không P0/P1 nào còn mở.
 
 ## Phát hành đang dở
-- Không có (GĐ0 không phát hành).
+- 10/12/2026 GĐ1a: máy tính 1.45.5 → 1.46.0, điện thoại 1.5.7 → 1.6.0 (đã kiểm bản mới nhất trên `lebung/b-t-english-releases`: v1.45.5, `altstore.json` 1.5.7; không có ngày thi CTFL nên Q5 không chặn). Bước: commit tăng phiên bản + CHANGELOG, push → khối 1 (worktree `D:/lq-rel-1.46.0`) → khối 2 (chờ CI iOS của HEAD) → ghi "Phát hành", dọn dẹp.
 
 ## Phát hành
 

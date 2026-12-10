@@ -2,6 +2,21 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.46.0] – 2026-12-10
+
+### Giao diện đồng bộ hơn: màu, chữ, nút và biểu đồ dễ đọc
+
+Không có nút hay màn nào đổi chỗ. Những gì bạn sẽ thấy khác:
+
+- **Chữ dễ đọc hơn ở giao diện sáng**: chữ phụ, chữ trạng thái (đúng, sai, cảnh báo), nhãn trình độ A1/A2 và viền ô nhập, công tắc đậm hơn; thẻ ở giao diện sáng luôn có viền nên không chìm vào nền.
+- **Màu theo chế độ**: ISTQB tím, Lập trình xanh lá ở cả máy tính và điện thoại; Tiếng Anh giữ màu bạn chọn.
+- **Góc bo thống nhất**: nút, ô nhập bo nhỏ; thẻ, hộp thoại bo lớn hơn, giống nhau ở mọi màn.
+- **Cỡ chữ theo một thang chung**: không còn chữ dưới 12px; mã nguồn (Java, ví dụ code) dùng font đơn cách thật.
+- **Nút không còn gãy dòng hay bị bóp**; nút bị khóa nhìn rõ là đang khóa. Trên điện thoại mọi nút, ô chọn và nút đóng có vùng chạm đủ lớn; mỗi màn chỉ còn một nút chính (ví dụ "Lưu tất cả" trong bài Hành trình thành nút phụ).
+- **Biểu đồ**: biểu đồ đề IELTS Writing Task 1 ghi đúng số trên trục (trước đây trục lệch với số liệu đề). Biểu đồ Thống kê, Huấn luyện, Kỹ năng, lịch học, dự báo ôn từ, xu hướng điểm Viết và Phiêu lưu có chữ 12px rõ ràng, nhãn ngày không bị cắt hay dính nhau, điểm duy nhất cũng ghi giá trị.
+- **Mã Java chỉ đọc** (luyện chứng chỉ, thi thử, bài học) xuống dòng thay vì bị cắt mất cuối dòng.
+- Bản điện thoại 1.6.0 có cùng thay đổi.
+
 ## [1.45.5] – 2026-12-07
 
 ### Sửa giao diện trang chủ ISTQB bị lệch
