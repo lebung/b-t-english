@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, CornerDownRight, Flag, Send, Timer } from 'l
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isCorrect } from '@modules/istqb/shared/analysis'
-import type { QuestionLang } from '@modules/istqb/shared/lang'
+import { readExamLang, type ExamLang } from '@shared/istqbExamLang'
 import { canGoBack, ExitDialog, FocusLayout } from '../../components/Focus'
 import { ActionBar, Button, Card, Chip, Empty, Sheet, cx } from '../../components/ui'
 import { answerItem, clock, modeLabel, PRIVATE_SOURCES, submitAttempt, type LocalAttempt } from '../../lib/istqb'
@@ -183,7 +183,8 @@ export default function IstqbExam() {
 
   const it = a.items[index]!
   // Ngôn ngữ đã chọn trước khi thi; trong bài không đổi, không có bản dịch
-  const examLang: QuestionLang = a.config.examLang === 'vi' || a.lang === 'vi' || a.lang === 'bi' ? 'vi' : 'en'
+  // Bài cũ không ghi ngôn ngữ là tiếng Anh; 'bi' cũ đọc như 'vi' (PLAN 2.4)
+  const examLang: ExamLang = a.config.examLang === 'vi' ? 'vi' : readExamLang(a.lang, 'en')
   const total = a.items.length
   const answered = a.items.filter((x) => x.given.length).length
   const marked = a.items.filter((x) => x.marked).length

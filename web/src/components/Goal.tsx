@@ -2,12 +2,11 @@
 // và một việc nên làm ngay. Lần đầu vào chế độ thì hiện bước thiết lập ngắn thay vì thẻ trống.
 import { CalendarDays, Flame, Settings2, Target } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
-import { QUESTION_LANGS } from '@modules/istqb/shared/lang'
 import { localDay, streakOf, studyDays } from '../lib/daily'
 import { DAILY_CHOICES, daysUntil, type AccountPrefs } from '../lib/prefs'
 import { useApp } from '../store'
 import { usePrefs } from '../usePrefs'
-import { Button, Card, Input, ProgressBar, Segmented, Sheet, Toggle, cx } from './ui'
+import { Button, Card, Input, ProgressBar, Segmented, Sheet, cx } from './ui'
 
 export type GoalMode = 'istqb' | 'code'
 
@@ -48,8 +47,6 @@ export function SetupForm({
 }) {
   const [date, setDate] = useState(prefs[dateKey(mode)] ?? '')
   const [daily, setDaily] = useState(String(prefs.dailyQuestions))
-  const [lang, setLang] = useState(prefs.istqbLang)
-  const [nonNative, setNonNative] = useState(prefs.nonNative)
   const choices: number[] = DAILY_CHOICES.includes(prefs.dailyQuestions as (typeof DAILY_CHOICES)[number])
     ? [...DAILY_CHOICES]
     : [...DAILY_CHOICES, prefs.dailyQuestions].sort((a, b) => a - b)
@@ -73,23 +70,8 @@ export function SetupForm({
         <p className="mt-1 text-caption text-faint">5 câu mất khoảng 5 phút. Đặt vừa sức để giữ được chuỗi ngày học.</p>
       </div>
       {mode === 'istqb' && (
-        <>
-          <div>
-            <div className="mb-1.5 text-sm font-medium">Ngôn ngữ đề</div>
-            <Segmented
-              value={lang}
-              options={QUESTION_LANGS.map((l) => ({ value: l.value, label: l.label }))}
-              onChange={setLang}
-            />
-            <p className="mt-1 text-caption text-faint">{QUESTION_LANGS.find((l) => l.value === lang)?.hint}</p>
-          </div>
-          <Toggle
-            checked={nonNative}
-            onChange={setNonNative}
-            label="Sẽ thi bằng tiếng Anh (không phải tiếng mẹ đẻ)"
-            hint="ISTQB cho thêm 25% thời gian: 75 thay vì 60 phút"
-          />
-        </>
+        // Ngôn ngữ đề thi chỉ chọn một nơi: trang Luyện thi, ngay trước khi bắt đầu bài (PLAN 2.4)
+        <p className="text-caption text-muted">Ngôn ngữ đề thi chọn ở trang Luyện thi, ngay trước khi bắt đầu bài.</p>
       )}
       <Button
         variant="primary"
@@ -98,7 +80,6 @@ export function SetupForm({
           onSave({
             [dateKey(mode)]: date || null,
             dailyQuestions: Number(daily),
-            ...(mode === 'istqb' ? { istqbLang: lang, nonNative } : {}),
             setup: { ...prefs.setup, [mode]: true },
           })
         }

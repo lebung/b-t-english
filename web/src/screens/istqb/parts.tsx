@@ -14,7 +14,8 @@ import { Link } from 'react-router-dom'
 import { LESSONS, SYLLABUS } from '@modules/istqb/main/content'
 import { isCorrect, isSkipped, masteryByLo, MASTERY_BANDS, type MasteryBand } from '@modules/istqb/shared/analysis'
 import { MISCONCEPTION_VI } from '@modules/istqb/shared/report'
-import { localize, sourceHash, type QuestionLang } from '@modules/istqb/shared/lang'
+import { localize, sourceHash } from '@modules/istqb/shared/lang'
+import type { ExamLang } from '@shared/istqbExamLang'
 import { selectInstruction } from '@modules/istqb/shared/style'
 import { loLabel, type LoLabel } from '@shared/istqbLabels'
 import type { AttemptItem, QuestionOption } from '@modules/istqb/shared/types'
@@ -353,7 +354,7 @@ export function ItemMeta({ it, extra }: { it: Pick<AttemptItem, 'lo' | 'k' | 'ch
   )
 }
 
-// Đề và phương án theo ngôn ngữ người học chọn; luôn có nút đối chiếu bản gốc tiếng Anh.
+// Đề và phương án theo ngôn ngữ đề thi; ngoài bài thi (xem lại) có nút xem bản gốc tiếng Anh và báo dịch chưa ổn.
 // Câu chưa có bản dịch hiện bản gốc và ghi rõ, không dịch máy.
 export function LocalizedQuestion({
   it,
@@ -364,7 +365,8 @@ export function LocalizedQuestion({
   locked,
 }: {
   it: Pick<AttemptItem, 'qid' | 'stem' | 'options'>
-  lang: QuestionLang
+  // Tiếng Việt hoặc tiếng Anh; không còn Song ngữ (PLAN 2.4), 'bi' cũ được đọc thành 'vi' trước khi tới đây
+  lang: ExamLang
   // Trong bài thi: ngôn ngữ cố định, không xem bản dịch hay bản gốc
   locked?: boolean
   textClass?: string
@@ -403,21 +405,6 @@ export function LocalizedQuestion({
           </button>
           <ReportTranslation qid={it.qid} hash={sourceHash(it.stem, it.options)} />
         </div>
-      )}
-      {lang === 'bi' && loc.translated && !original && (
-        <details className="rounded-control border border-line px-3 py-2 text-sm text-muted">
-          <summary className="cursor-pointer text-caption font-semibold">Đối chiếu song ngữ</summary>
-          <div lang="en" className="mt-2 space-y-2">
-            <Markdown text={loc.original.stem} className="space-y-2 text-sm" />
-            <ul className="space-y-1">
-              {loc.original.options.map((o) => (
-                <li key={o.key}>
-                  <b className="uppercase">{o.key}.</b> {o.text}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </details>
       )}
       {renderOptions(loc.options)}
     </>
@@ -498,7 +485,7 @@ export function ReviewCard({
 }: {
   it: AttemptItem & { hidden?: boolean }
   index: number
-  lang?: QuestionLang
+  lang?: ExamLang
   /** Nhãn thêm ở dòng tiêu đề (ví dụ câu đang bị gắn cờ). */
   badges?: ReactNode
   /** Phần thêm cuối thẻ (giải thích AI, hỏi gia sư…). */

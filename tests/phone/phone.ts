@@ -20,6 +20,8 @@ interface Cloud {
   state: string
   rows: Map<string, PushRow>
   pushes: number
+  /** Ghi một dòng như máy khác vừa đẩy lên (lần đồng bộ sau của app sẽ kéo về) */
+  write(r: PushRow): void
   release(): void
 }
 interface FakeCloudLib {
@@ -49,9 +51,25 @@ export interface Phone {
   /** Mở app ở route (hash), chờ đồng bộ đầu xong. */
   open(
     route: string,
-    o?: { local?: Record<string, string>; dataset?: keyof Fixture['datasets']; fontScale?: number },
+    o?: {
+      local?: Record<string, string>
+      dataset?: keyof Fixture['datasets']
+      fontScale?: number
+      /** Ghi đè vài trường hồ sơ tài khoản (account_prefs) của bộ dữ liệu, ví dụ istqbLang 'bi' của bản cũ */
+      prefs?: Record<string, unknown>
+    },
   ): Promise<void>
   go(route: string): Promise<void>
+}
+
+// Dòng account_prefs của bộ dữ liệu với vài trường ghi đè (không có thì giữ nguyên bộ dữ liệu)
+function withPrefs(rows: PushRow[], prefs?: Record<string, unknown>): PushRow[] {
+  if (!prefs) return rows
+  return rows.map((r) =>
+    r.tbl === 'account_prefs'
+      ? { ...r, data: { ...r.data, json: JSON.stringify({ ...JSON.parse(String(r.data.json)), ...prefs }) } }
+      : r,
+  )
 }
 
 export const test = base.extend<{ phone: Phone }>({
@@ -73,7 +91,7 @@ export const test = base.extend<{ phone: Phone }>({
       async open(route, o = {}) {
         const cloud = new cloudLib.FakeCloud({
           userId: fx.userId,
-          rows: fx.datasets[o.dataset ?? 'main'],
+          rows: withPrefs(fx.datasets[o.dataset ?? 'main'], o.prefs),
           look: { ui: { lang: 'vi', theme: 'dark' }, fontScale: o.fontScale ?? 1 },
         })
         await cloudLib.attachFakeCloud(context, { cloud, local: o.local })

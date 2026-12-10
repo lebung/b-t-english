@@ -219,18 +219,27 @@ export function Segmented<T extends string>({
   value,
   options,
   onChange,
+  label,
 }: {
   value: T
-  options: { value: T; label: string }[]
+  options: readonly { value: T; label: string }[]
   onChange: (v: T) => void
+  /** Có tên thì là nhóm chọn một (radiogroup, aria-checked) như SegmentedControl máy tính; không có thì giữ dạng tab cũ */
+  label?: string
 }) {
+  const radio = label !== undefined
   return (
-    <div className="flex rounded-control border border-line bg-surface-2 p-0.5" role="tablist">
+    <div
+      className="flex rounded-control border border-line bg-surface-2 p-0.5"
+      role={radio ? 'radiogroup' : 'tablist'}
+      aria-label={label}
+    >
       {options.map((o) => (
         <button
           key={o.value}
-          role="tab"
-          aria-selected={o.value === value}
+          type="button"
+          role={radio ? 'radio' : 'tab'}
+          {...(radio ? { 'aria-checked': o.value === value } : { 'aria-selected': o.value === value })}
           onClick={() => onChange(o.value)}
           className={cx(
             'min-h-11 min-w-0 flex-1 truncate rounded-control px-1 text-sm transition-colors',

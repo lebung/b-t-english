@@ -2,8 +2,9 @@
 import { ClipboardList, FileText, PlayCircle, Stethoscope, Target, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { ExamLangPicker } from '../../components/ExamLang'
 import { Button, Card, Notice, Segmented, Sheet, Toggle } from '../../components/ui'
-import type { QuestionLang } from '@modules/istqb/shared/lang'
+import { readExamLang } from '@shared/istqbExamLang'
 import { LO_BY_ID } from '@modules/istqb/main/content'
 import { aiErrorText } from '../../lib/ai'
 import { questionsFromCache, startAttempt, StartError, weakLos, type StartMode } from '../../lib/istqb'
@@ -81,8 +82,9 @@ export default function IstqbPractice() {
     setPrefs(next)
     savePrefs(next)
   }
-  // Ngôn ngữ thi chọn trước khi làm; trong bài không đổi, không có bản dịch. Tiếng Việt không cộng thêm giờ
-  const examLang: 'vi' | 'en' = acct.istqbLang === 'en' ? 'en' : 'vi'
+  // Ngôn ngữ đề thi chọn trước khi làm; trong bài không đổi, không có bản dịch. Tiếng Việt không cộng thêm giờ.
+  // 'bi' (Song ngữ của bản cũ) đọc như 'vi', không ghi lại hồ sơ (PLAN 2.4)
+  const examLang = readExamLang(acct.istqbLang)
   // Các bộ đề mẫu chính thức đã có (đồng bộ từ máy tính)
   const sampleSets = Object.entries(
     questions
@@ -210,37 +212,17 @@ export default function IstqbPractice() {
       )}
 
       <Card padding="rows">
-        <div className="py-3">
-          <div className="text-body font-medium">Ngôn ngữ thi</div>
-          <p className="mb-2 text-caption text-muted">
-            {examLang === 'vi'
-              ? `Đề toàn bộ bằng tiếng Việt như kỳ thi bản tiếng Việt, ${SYLLABUS.exam.minutes} phút.`
-              : 'Đề nguyên bản tiếng Anh như kỳ thi bản tiếng Anh.'}{' '}
-            Trong bài thi không đổi ngôn ngữ, không có bản dịch.
-          </p>
-          <Segmented
-            value={examLang}
-            options={[
-              { value: 'vi', label: 'Tiếng Việt' },
-              { value: 'en', label: 'Tiếng Anh' },
-            ]}
-            onChange={(v) => setAcct({ istqbLang: v as QuestionLang })}
-          />
-        </div>
-        {examLang === 'en' && (
-          <>
-            <div className="border-t border-line" />
-            <Toggle
-              checked={nonNative}
-              onChange={(v) => {
-                update({ nonNative: v })
-                setAcct({ nonNative: v })
-              }}
-              label="Thêm 25% thời gian"
-              hint={`Thi bằng tiếng Anh khi không phải tiếng mẹ đẻ: ${SYLLABUS.exam.minutesNonNative} phút thay vì ${SYLLABUS.exam.minutes}.`}
-            />
-          </>
-        )}
+        <ExamLangPicker
+          value={examLang}
+          onChange={(v) => setAcct({ istqbLang: v })}
+          extraTime={nonNative}
+          onExtraTime={(v) => {
+            update({ nonNative: v })
+            setAcct({ nonNative: v })
+          }}
+          minutes={SYLLABUS.exam.minutes}
+          minutesNonNative={SYLLABUS.exam.minutesNonNative}
+        />
         <div className="border-t border-line" />
         <Toggle
           checked={prefs.instant}

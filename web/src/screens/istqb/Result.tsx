@@ -28,6 +28,7 @@ import { compareWithPrevious } from '@modules/istqb/shared/compare'
 import type { AttemptItem, AttemptRecord } from '@modules/istqb/shared/types'
 import type { ExplanationReport } from '@modules/istqb/shared/views'
 import { chapterLabel, ISTQB_TERMS, kLabel } from '@shared/istqbLabels'
+import { readExamLang } from '@shared/istqbExamLang'
 import { usePageTitle } from '../../components/Page'
 import { Callout } from '../../components/panels'
 import { Button, Card, Chip, Empty, Notice, SectionTitle, Segmented, Stat, cx } from '../../components/ui'
@@ -569,7 +570,7 @@ export default function IstqbResult() {
                   key={i}
                   it={it}
                   index={i}
-                  lang={acct.istqbLang}
+                  lang={readExamLang(acct.istqbLang)}
                   badges={
                     flagged.has(it.qid) ? (
                       <Chip tone="warning">
