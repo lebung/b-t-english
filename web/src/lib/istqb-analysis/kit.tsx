@@ -62,14 +62,6 @@ export const MODE_SHORT: Record<string, string> = {
   diagnostic: 'Chẩn đoán',
   sample: 'Đề mẫu',
 }
-export const CHAPTER_VI: Record<number, string> = {
-  1: 'Cơ bản về kiểm thử',
-  2: 'Kiểm thử trong vòng đời phát triển phần mềm',
-  3: 'Kiểm thử tĩnh',
-  4: 'Phân tích và thiết kế kiểm thử',
-  5: 'Quản lý các hoạt động kiểm thử',
-  6: 'Công cụ kiểm thử',
-}
 
 // Chip chênh lệch: mũi tên lên/xuống, màu theo tốt/xấu
 export function Delta({
@@ -262,7 +254,7 @@ export function ChangeBar({
   return (
     <div className="py-1.5">
       <div className="mb-1 flex items-center gap-2 text-sm">
-        <span className="min-w-0 flex-1 truncate">{label}</span>
+        <span className="min-w-0 flex-1 text-pretty">{label}</span>
         <span className="text-caption tabular-nums text-faint">{pct(before)}</span>
         <span className="text-caption text-faint">→</span>
         <span className="text-caption font-semibold tabular-nums">{pct(after)}</span>

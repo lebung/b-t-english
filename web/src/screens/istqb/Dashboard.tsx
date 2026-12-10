@@ -24,7 +24,16 @@ import {
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CONFIDENCE_VI, READINESS_VI, type Readiness, type ReadinessResult } from '@modules/istqb/shared/analysis'
+import { CONFIDENCE_VI, type Readiness, type ReadinessResult } from '@modules/istqb/shared/analysis'
+import {
+  chapterLabel,
+  ISTQB_TERMS,
+  kLabel,
+  READINESS_ORDER,
+  READINESS_SCALE,
+  readinessStatus,
+  sectionLabel,
+} from '@shared/istqbLabels'
 import type { ExamMode } from '@modules/istqb/shared/types'
 import type { DashboardFilter } from '@modules/istqb/shared/views'
 import { usePageTitle } from '../../components/Page'
@@ -54,7 +63,7 @@ import {
 import { newReportHref } from '../../lib/istqb-analysis/reports'
 import { dashboardOf, diagnoseHref, MODE_OPTIONS, togglePick } from '../../lib/istqb-analysis/views'
 import { useApp } from '../../store'
-import { BandChip, CHAPTER_TITLE, useIstqb } from './parts'
+import { BandChip, loName, useIstqb } from './parts'
 
 const TREND_VI = {
   improved: { vi: 'Tiến bộ', tone: 'success' },
@@ -71,13 +80,7 @@ const READY_TONE: Record<Readiness, Tone> = {
   approaching: 'info',
   likely_ready: 'success',
 }
-const SCALE: Readiness[] = ['not_ready', 'borderline', 'approaching', 'likely_ready']
-const SCALE_SHORT: Record<Readiness, string> = {
-  not_ready: 'Chưa',
-  borderline: 'Sát ngưỡng',
-  approaching: 'Gần',
-  likely_ready: 'Có khả năng',
-}
+const SCALE = READINESS_ORDER
 const FILL: Record<Readiness, string> = {
   not_ready: 'bg-danger',
   borderline: 'bg-warning',
@@ -121,19 +124,21 @@ function Kpi({
 // Thẻ mức sẵn sàng (desktop ReadinessCard): thang 4 mức, việc nên làm, LO cần ôn gấp, rủi ro, bằng chứng
 export function ReadinessPanel({ r }: { r: ReadinessResult }) {
   const navigate = useNavigate()
-  const at = SCALE.indexOf(r.level)
+  const status = readinessStatus(r)
+  // Chưa có đề chuẩn: thang không tô màu nào, nhãn xám trung tính (PLAN 2.8)
+  const at = status.insufficient ? -1 : SCALE.indexOf(r.level)
   return (
     <Panel
       title="Mức sẵn sàng thi"
       icon={Gauge}
-      tone={READY_TONE[r.level]}
+      tone={status.insufficient ? 'neutral' : READY_TONE[r.level]}
       subtitle="Từ 3 đề chuẩn gần nhất"
       testId="istqb-readiness"
       help={
         <>
           <p>
-            Mức sẵn sàng ước lượng từ các đề chuẩn 40 câu gần nhất, theo thang 4 mức: chưa sẵn sàng, sát ngưỡng, đang
-            tiến gần, có khả năng sẵn sàng. Ngưỡng đạt là 26/40 (65%).
+            Mức sẵn sàng ước lượng từ các đề chuẩn 40 câu gần nhất, theo thang 4 mức:{' '}
+            {SCALE.map((s) => READINESS_SCALE[s]).join(' · ')}. Ngưỡng đạt là 26/40 (65%). Không phải lời hứa đỗ.
           </p>
           <p>
             Độ tin cậy cho biết ước lượng chắc tới đâu: càng nhiều đề chuẩn và càng phủ nhiều LO thì càng tin cậy. Mức
@@ -155,26 +160,32 @@ export function ReadinessPanel({ r }: { r: ReadinessResult }) {
                 key={s}
                 className={cx(i === at && 'font-semibold text-text', i > 0 && 'text-center', i === 3 && 'text-right')}
               >
-                {SCALE_SHORT[s]}
+                {READINESS_SCALE[s]}
               </span>
             ))}
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Chip
-            tone={
-              ({ danger: 'danger', warning: 'warning', info: 'accent', success: 'success' } as const)[
-                READY_TONE[r.level] as 'danger' | 'warning' | 'info' | 'success'
-              ]
-            }
-          >
-            {READINESS_VI[r.level]}
-          </Chip>
-          <Chip>{CONFIDENCE_VI[r.confidence]}</Chip>
-          <Chip tone={r.coverage.answered < r.coverage.total * 0.8 ? 'warning' : 'neutral'}>
-            Phủ {r.coverage.answered}/{r.coverage.total} LO
-          </Chip>
-        </div>
+        {status.insufficient ? (
+          <p className="text-sm text-muted" data-testid="istqb-readiness-level">
+            {status.label}
+          </p>
+        ) : (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Chip
+              tone={
+                ({ danger: 'danger', warning: 'warning', info: 'accent', success: 'success' } as const)[
+                  READY_TONE[r.level] as 'danger' | 'warning' | 'info' | 'success'
+                ]
+              }
+            >
+              {status.label}
+            </Chip>
+            <Chip>{CONFIDENCE_VI[r.confidence]}</Chip>
+            <Chip tone={r.coverage.answered < r.coverage.total * 0.8 ? 'warning' : 'neutral'}>
+              Phủ {r.coverage.answered}/{r.coverage.total} LO
+            </Chip>
+          </div>
+        )}
         {r.actions.length > 0 && (
           <div className="rounded-card bg-accent/10 p-3">
             <p className="flex items-center gap-1.5 text-caption font-semibold text-accent">
@@ -189,7 +200,7 @@ export function ReadinessPanel({ r }: { r: ReadinessResult }) {
         )}
         {r.criticalLos.length > 0 && (
           <div>
-            <p className="text-caption font-semibold text-muted">LO cần ôn gấp</p>
+            <p className="text-caption font-semibold text-muted">Mục tiêu học (LO) cần ôn gấp</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {r.criticalLos.slice(0, 12).map((lo) => (
                 <button
@@ -207,7 +218,7 @@ export function ReadinessPanel({ r }: { r: ReadinessResult }) {
             </div>
           </div>
         )}
-        {r.risks.length > 0 && (
+        {!status.insufficient && r.risks.length > 0 && (
           <div>
             <p className="flex items-center gap-1.5 text-caption font-semibold text-muted">
               <AlertTriangle className="size-3.5 text-warning" /> Rủi ro còn lại
@@ -410,14 +421,14 @@ export default function IstqbDashboard() {
       <ReadinessPanel r={data.readiness} />
 
       <Panel
-        title="Theo chương và cấp K"
+        title="Theo chương và cấp độ câu hỏi"
         icon={Layers}
         help={
           <>
-            <p>Tỉ lệ đúng theo 6 chương của syllabus và theo cấp nhận thức. Vạch dọc là ngưỡng đạt 65%.</p>
+            <p>Tỉ lệ đúng theo 6 chương của giáo trình và theo cấp độ câu hỏi. Vạch dọc là ngưỡng đạt 65%.</p>
             <p>
-              K1 là nhớ định nghĩa, K2 là hiểu và giải thích, K3 là áp dụng vào tình huống (thường là câu bài tập kỹ
-              thuật kiểm thử). Câu bỏ trống tính sai.
+              {ISTQB_TERMS.kLevel}: K1 · Nhớ là nhớ định nghĩa, K2 · Hiểu là hiểu và giải thích, K3 · Áp dụng là áp
+              dụng vào tình huống (thường là câu bài tập kỹ thuật kiểm thử). Câu bỏ trống tính sai.
             </p>
           </>
         }
@@ -425,7 +436,7 @@ export default function IstqbDashboard() {
         {data.chapters.map((c) => (
           <Meter
             key={c.key}
-            label={`${c.key}. ${CHAPTER_TITLE.get(Number(c.key)) ?? ''}`}
+            label={chapterLabel(c.key)}
             value={c.answered ? c.pct : null}
             detail={c.answered ? `${c.correct}/${c.answered}` : undefined}
           />
@@ -434,7 +445,7 @@ export default function IstqbDashboard() {
         {data.kLevels.map((k) => (
           <Meter
             key={k.key}
-            label={k.key}
+            label={kLabel(k.key)}
             value={k.answered ? k.pct : null}
             detail={k.answered ? `${k.correct}/${k.answered}` : undefined}
             hint={k.answered ? CONFIDENCE_VI[k.confidence] : undefined}
@@ -627,7 +638,7 @@ export default function IstqbDashboard() {
       </Panel>
 
       <Panel
-        title="Xu hướng theo Learning Objective"
+        title="Xu hướng theo mục tiêu học (LO)"
         icon={GitCompareArrows}
         subtitle="3 bài gần nhất so với các bài trước"
         testId="istqb-lo-trend"
@@ -661,7 +672,8 @@ export default function IstqbDashboard() {
                       onClick={() => navigate(`/istqb/learn/${c.lo}`)}
                       className="flex min-h-11 w-full flex-wrap items-baseline gap-x-2 rounded-control px-1 py-1 text-left active:bg-surface-2"
                     >
-                      <span className="font-semibold tabular-nums">{c.lo}</span>
+                      <span className="basis-full font-semibold">{loName(c.lo).title}</span>
+                      <span className="text-caption tabular-nums text-muted">{c.lo}</span>
                       <span className="text-caption tabular-nums">
                         {c.before.answered ? `${c.before.correct}/${c.before.answered}` : '–'} →{' '}
                         {`${c.after.correct}/${c.after.answered}`}
@@ -675,9 +687,6 @@ export default function IstqbDashboard() {
                             : 'chưa kiểm chứng – có thể do nhớ câu'}
                         </span>
                       )}
-                      <span className="basis-full truncate text-caption text-muted" lang="en">
-                        {c.text}
-                      </span>
                     </button>
                   </li>
                 ))}
@@ -688,7 +697,7 @@ export default function IstqbDashboard() {
       </Panel>
 
       <Panel
-        title="Chương và cấp K qua từng bài"
+        title="Chương và cấp độ câu hỏi qua từng bài"
         icon={Table2}
         subtitle="10 bài gần nhất · xanh đạt ngưỡng, vàng sát ngưỡng, đỏ dưới 50% · vuốt ngang để xem hết"
       >
@@ -768,8 +777,8 @@ export default function IstqbDashboard() {
               <li key={t.key} className="flex items-start gap-3 px-1 py-2">
                 <span className="w-9 shrink-0 pt-0.5 font-mono text-caption text-muted">{t.key}</span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm" lang="en">
-                    {t.title} <span className="text-caption text-faint">· {t.los.length} LO</span>
+                  <div className="text-sm">
+                    {sectionLabel(t.key, 'name')} <span className="text-caption text-faint">· {t.los.length} LO</span>
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-caption text-muted">
                     {t.answered ? <BandChip band={t.shownBand} /> : <span className="text-faint">Chưa làm</span>}
@@ -799,7 +808,7 @@ export default function IstqbDashboard() {
       </Panel>
 
       <Panel
-        title="Theo Learning Objective"
+        title="Theo mục tiêu học (LO)"
         icon={ListTree}
         subtitle="Chạm ô vuông để chọn tối đa 8 LO, rồi làm bài chẩn đoán bằng câu chưa gặp"
         help={
@@ -844,18 +853,16 @@ export default function IstqbDashboard() {
                   onClick={() => navigate(`/istqb/learn/${l.lo}`)}
                   className="min-w-0 flex-1 rounded-control py-2 pr-1 text-left active:bg-surface-2"
                 >
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-sm font-semibold tabular-nums">{l.lo}</span>
-                    <span className="text-caption text-muted">K{l.k}</span>
+                  <p className="line-clamp-2 text-sm font-semibold">{loName(l.lo).title}</p>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                    <span className="text-caption tabular-nums text-muted">{l.lo}</span>
+                    <span className="text-caption text-muted">{kLabel(l.k)}</span>
                     {l.answered ? (
                       <BandChip band={l.shownBand} />
                     ) : (
                       <span className="text-caption text-faint">Chưa làm</span>
                     )}
                   </div>
-                  <p className="mt-0.5 line-clamp-2 text-caption text-muted" lang="en">
-                    {l.text}
-                  </p>
                   <div className="mt-0.5 flex flex-wrap gap-x-3 text-caption tabular-nums text-faint">
                     <span>Đúng {l.answered ? `${l.correct}/${l.answered}` : '–'}</span>
                     <span>Câu mới {l.unseenAnswered ? `${l.unseenCorrect}/${l.unseenAnswered}` : '–'}</span>

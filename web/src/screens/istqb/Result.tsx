@@ -27,6 +27,7 @@ import {
 import { compareWithPrevious } from '@modules/istqb/shared/compare'
 import type { AttemptItem, AttemptRecord } from '@modules/istqb/shared/types'
 import type { ExplanationReport } from '@modules/istqb/shared/views'
+import { chapterLabel, ISTQB_TERMS, kLabel } from '@shared/istqbLabels'
 import { usePageTitle } from '../../components/Page'
 import { Callout } from '../../components/panels'
 import { Button, Card, Chip, Empty, Notice, SectionTitle, Segmented, Stat, cx } from '../../components/ui'
@@ -47,9 +48,9 @@ import { useApp } from '../../store'
 import { usePrefs } from '../../usePrefs'
 import {
   ask,
-  CHAPTER_TITLE,
   fmtDate,
   GroupBar,
+  loName,
   newRowKey,
   now,
   OptionButton,
@@ -458,21 +459,27 @@ export default function IstqbResult() {
           .map((c) => (
             <GroupBar
               key={c.key}
-              label={`${c.key}. ${CHAPTER_TITLE.get(Number(c.key)) ?? ''}`}
+              label={chapterLabel(c.key)}
               pct={c.pct}
               answered={c.answered}
               sub={`${c.correct}/${c.answered}`}
             />
           ))}
       </Card>
-      <SectionTitle>Theo cấp K</SectionTitle>
+      <SectionTitle>Theo cấp độ câu hỏi</SectionTitle>
       <Card padding="rows">
         {data.kLevels
           .filter((k) => k.answered > 0)
           .map((k) => (
-            <GroupBar key={k.key} label={k.key} pct={k.pct} answered={k.answered} sub={`${k.correct}/${k.answered}`} />
+            <GroupBar
+              key={k.key}
+              label={kLabel(k.key)}
+              pct={k.pct}
+              answered={k.answered}
+              sub={`${k.correct}/${k.answered}`}
+            />
           ))}
-        <p className="pb-1 pt-1 text-caption text-faint">K1 nhớ · K2 hiểu · K3 áp dụng · vạch dọc là ngưỡng đạt 65%</p>
+        <p className="pb-1 pt-1 text-caption text-faint">Vạch dọc là ngưỡng đạt 65%</p>
       </Card>
 
       {data.weakLos.length > 0 && (
@@ -480,7 +487,7 @@ export default function IstqbResult() {
           <SectionTitle>Kiến thức cần cải thiện</SectionTitle>
           <Card padding="rows">
             <p className="py-2 text-caption text-muted" data-testid="istqb-weak-los">
-              {data.weakLos.length} Learning Objective làm sai trong bài này · {CONFIDENCE_VI.low}: một bài chưa đủ để
+              {data.weakLos.length} {ISTQB_TERMS.lo} làm sai trong bài này · {CONFIDENCE_VI.low}: một bài chưa đủ để
               kết luận
             </p>
             <ul className="-mx-2 divide-y divide-line">
@@ -490,9 +497,10 @@ export default function IstqbResult() {
                     to={`/istqb/learn/${w.lo}`}
                     className="flex min-h-12 items-center gap-3 rounded-control px-2 py-2 text-sm active:bg-surface-2"
                   >
-                    <span className="w-16 shrink-0 font-semibold tabular-nums">{w.lo}</span>
-                    <span className="min-w-0 flex-1 truncate text-muted" lang="en">
-                      {w.text}
+                    {/* Tên tiếng Việt là chính, mã LO là phụ (PLAN 2.8) */}
+                    <span className="min-w-0 flex-1">
+                      <span className="line-clamp-2">{loName(w.lo).title}</span>
+                      <span className="block text-caption tabular-nums text-muted">{w.lo}</span>
                     </span>
                     <span className="shrink-0 text-caption text-danger tabular-nums">
                       {w.correct}/{w.answered}

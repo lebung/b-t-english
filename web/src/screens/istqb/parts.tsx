@@ -11,11 +11,12 @@ import {
 } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { CHAPTER_TITLE, LESSONS, SYLLABUS } from '@modules/istqb/main/content'
+import { LESSONS, SYLLABUS } from '@modules/istqb/main/content'
 import { isCorrect, isSkipped, masteryByLo, MASTERY_BANDS, type MasteryBand } from '@modules/istqb/shared/analysis'
 import { MISCONCEPTION_VI } from '@modules/istqb/shared/report'
 import { localize, sourceHash, type QuestionLang } from '@modules/istqb/shared/lang'
 import { selectInstruction } from '@modules/istqb/shared/style'
+import { loLabel, type LoLabel } from '@shared/istqbLabels'
 import type { AttemptItem, QuestionOption } from '@modules/istqb/shared/types'
 import { Markdown } from '../../components/Markdown'
 import { Button, Chip, Input, Sheet, cx } from '../../components/ui'
@@ -35,7 +36,11 @@ import { allMessages, type TutorMsg } from '../../lib/istqb-practice/tutor'
 import type { Ask } from '../../lib/istqb-practice/types'
 import { client, kv, useApp } from '../../store'
 
-export { CHAPTER_TITLE, LESSONS, SYLLABUS }
+export { LESSONS, SYLLABUS }
+
+const LO_INFO = new Map(SYLLABUS.los.map((l) => [l.id, l]))
+/** Nhãn một LO trên điện thoại (PLAN 2.8): tên tiếng Việt của bài học là chính, mã LO và cấp K là phụ. */
+export const loName = (id: string): LoLabel => loLabel(LO_INFO.get(id) ?? { id }, LESSONS[id]?.titleVi)
 
 // Bài thi, câu hỏi và mức nắm vững tính từ cache đồng bộ (cộng câu nhập riêng và bản đầy đủ của bài có câu đó trên máy)
 export function useIstqb() {
@@ -593,7 +598,8 @@ export function GroupBar({
   return (
     <div className="py-2">
       <div className="mb-1 flex items-baseline gap-2 text-sm">
-        <span className="min-w-0 flex-1 truncate">{label}</span>
+        {/* Tên chương dài xuống dòng, không bị cắt giữa chừng */}
+        <span className="min-w-0 flex-1 text-pretty">{label}</span>
         <span className="shrink-0 font-mono text-muted">
           {answered ? `${pct}%` : '–'}
           {sub && <span className="ml-1 text-caption text-faint">{sub}</span>}

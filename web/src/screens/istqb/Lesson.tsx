@@ -15,6 +15,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { LESSON_ORIGIN } from '@modules/istqb/main/content'
 import { CONFIDENCE_VI } from '@modules/istqb/shared/analysis'
 import type { GlossaryEntry } from '@modules/istqb/shared/types'
+import { chapterLabel, kLabel } from '@shared/istqbLabels'
 import { Markdown } from '../../components/Markdown'
 import { usePageTitle } from '../../components/Page'
 import { Button, Card, Chip, Empty, ProgressBar, SectionTitle, Sheet } from '../../components/ui'
@@ -35,11 +36,10 @@ export default function IstqbLesson() {
   const i = SYLLABUS.los.findIndex((x) => x.id === lo)
   const info = SYLLABUS.los[i]
   const lesson = LESSONS[lo]
-  if (!info) return <Empty>Không có Learning Objective này.</Empty>
+  if (!info) return <Empty>Không có mục tiêu học (LO) này.</Empty>
   const m = mastery.find((x) => x.lo === lo)
   const prev = SYLLABUS.los[i - 1]
   const next = SYLLABUS.los[i + 1]
-  const chapter = SYLLABUS.chapters.find((c) => c.n === info.chapter)
   const practiceQuestions = questions.filter((q) => q.lo === lo && q.status === 'approved' && !q.official).length
 
   return (
@@ -47,11 +47,8 @@ export default function IstqbLesson() {
       <div>
         <div className="flex flex-wrap items-center gap-1.5">
           <Chip tone="accent">{info.id}</Chip>
-          <Chip>K{info.k}</Chip>
-          <Chip>
-            Chương {info.chapter}
-            {chapter ? ` · ${chapter.title}` : ''}
-          </Chip>
+          <Chip>{kLabel(info.k)}</Chip>
+          <Chip>{chapterLabel(info.chapter)}</Chip>
         </div>
         <h2 className="mt-2 font-display text-title font-semibold leading-tight">{lesson?.titleVi ?? info.text}</h2>
         <p className="mt-1 text-sm italic text-muted">{info.text}</p>

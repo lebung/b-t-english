@@ -20,9 +20,10 @@ import {
 import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { DIFFICULTY_VI, QUALITY_STAGE_VI, type QuestionStatus } from '@modules/istqb/shared/types'
+import { ISTQB_TERMS } from '@shared/istqbLabels'
 import { Markdown } from '../../components/Markdown'
 import { usePageTitle } from '../../components/Page'
-import { Button, Card, Chip, Empty, Input, Notice, Segmented, Sheet, cx } from '../../components/ui'
+import { Button, Card, Chip, Empty, Input, Notice, Segmented, Sheet, SubTabs, cx } from '../../components/ui'
 import { aiErrorText } from '../../lib/ai'
 import {
   aiOnlyOf,
@@ -54,6 +55,7 @@ import {
   fmtDate,
   newRowKey,
   now,
+  loName,
   OptionButton,
   SYLLABUS,
   usePracticeData,
@@ -62,12 +64,6 @@ import {
 } from './parts'
 
 const STATUSES: QuestionStatus[] = ['needs_review', 'flagged', 'approved', 'rejected']
-const STATUS_SHORT: Record<QuestionStatus, string> = {
-  needs_review: 'Chờ',
-  flagged: 'Cờ',
-  approved: 'Duyệt',
-  rejected: 'Loại',
-}
 const STATUS_TONE = { needs_review: 'warning', flagged: 'danger', approved: 'success', rejected: 'neutral' } as const
 const PAGE = 20
 
@@ -717,7 +713,7 @@ function GenerateSheet({
     <Sheet open={open} onClose={() => !busy && onClose()} title="Tạo câu luyện tập bằng AI">
       <div className="space-y-3">
         <label className="block">
-          <span className="mb-1.5 block text-footnote text-muted">Learning Objective</span>
+          <span className="mb-1.5 block text-footnote text-muted">{ISTQB_TERMS.loTitle}</span>
           <select
             value={lo}
             onChange={(e) => setLo(e.target.value)}
@@ -725,7 +721,7 @@ function GenerateSheet({
           >
             {SYLLABUS.los.map((l) => (
               <option key={l.id} value={l.id}>
-                {l.id} (K{l.k}) {l.text.slice(0, 60)}
+                {l.id} · {loName(l.id).title.slice(0, 60)}
               </option>
             ))}
           </select>
@@ -871,10 +867,12 @@ export default function IstqbBank() {
         </Card>
       )}
 
-      <Segmented<QuestionStatus>
+      {/* Tên trạng thái đầy đủ (PLAN 2.8): "Loại" cụt đọc như "loại câu"; hàng tab chật thì cuộn ngang */}
+      <SubTabs<QuestionStatus>
         value={status}
         onChange={pickTab}
-        options={STATUSES.map((s) => ({ value: s, label: `${STATUS_SHORT[s]} ${counts[s]}` }))}
+        label="Trạng thái câu hỏi"
+        options={STATUSES.map((s) => ({ value: s, label: ISTQB_TERMS.bankStatus[s], count: counts[s] }))}
       />
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" />

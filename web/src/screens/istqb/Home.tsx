@@ -26,8 +26,9 @@ import {
   langSplit,
   langSplitText,
   readinessOf,
-  READINESS_VI,
 } from '@modules/istqb/shared/analysis'
+import { chapterLabel, ISTQB_TERMS, kLabel, readinessStatus } from '@shared/istqbLabels'
+import { NAMES } from '@shared/names'
 import { scoreTrendOf, SCORE_TREND_VI } from '@modules/istqb/shared/report'
 import { TodayCard, type NextStep } from '../../components/Goal'
 import { Button, Card, Chip, Empty, ListCard, SectionTitle, Sheet, Stat, cx } from '../../components/ui'
@@ -36,7 +37,7 @@ import { modeLabel } from '../../lib/istqb'
 import { dateVi, Delta, PASS_PCT, softTone, toneOf, TrendChart, TrendLegend } from '../../lib/istqb-analysis/kit'
 import { homeOverview } from '../../lib/istqb-analysis/views'
 import { useApp } from '../../store'
-import { BandChip, CHAPTER_TITLE, GroupBar, LESSONS, loadRun, SYLLABUS, useIstqb } from './parts'
+import { BandChip, GroupBar, loadRun, loName, SYLLABUS, useIstqb } from './parts'
 
 // Lối vào một phần của mode ISTQB
 function EntryCard({ to, icon: Icon, title, body }: { to: string; icon: LucideIcon; title: string; body: string }) {
@@ -94,6 +95,7 @@ export default function IstqbHome() {
       title: `${modeLabel(a)} · ${a.score}/${a.max} (${a.pct}%) · ${dateVi(a.submittedAt)}`,
     }))
   const { readiness, stats } = data
+  const status = readinessStatus(readiness)
   const byDay = useMemo(() => istqbAnsweredByDay(cache), [cache])
   // Việc nên làm tiếp, theo dữ liệu riêng của người học
   const weakLo = data.weakest.find((m) => m.pct < SYLLABUS.exam.passPercent)
@@ -108,8 +110,9 @@ export default function IstqbHome() {
         }
       : weakLo
         ? {
-            label: `Luyện LO yếu nhất: ${weakLo.lo}`,
-            hint: `${LESSONS[weakLo.lo]?.titleVi ?? ''} · đang đúng ${weakLo.correct}/${weakLo.answered}`,
+            // Tên LO tiếng Việt dài nên nằm ở dòng gợi ý, nhãn nút giữ ngắn
+            label: 'Luyện LO yếu nhất',
+            hint: `${loName(weakLo.lo).title} (${weakLo.lo}) · đang đúng ${weakLo.correct}/${weakLo.answered}`,
             icon: <Target className="size-5" />,
             onClick: () => navigate(`/istqb/practice?lo=${encodeURIComponent(weakLo.lo)}`),
           }
@@ -150,28 +153,31 @@ export default function IstqbHome() {
           >
             <CircleHelp className="size-5" />
           </button>
-          <Chip>{CONFIDENCE_VI[readiness.confidence]}</Chip>
+          {!status.insufficient && <Chip>{CONFIDENCE_VI[readiness.confidence]}</Chip>}
         </div>
+        {/* Chưa có đề chuẩn: chữ xám trung tính, không gắn "Chưa sẵn sàng" màu đỏ (PLAN 2.8) */}
         <div
           className={cx(
             'rounded-card px-3 py-2.5 font-display text-lg font-semibold',
-            {
-              danger: 'bg-danger/10 text-danger',
-              warning: 'bg-warning/10 text-warning',
-              accent: 'bg-accent/10 text-accent',
-              success: 'bg-success/10 text-success',
-            }[LEVEL_TONE[readiness.level]],
+            status.insufficient
+              ? 'bg-surface-2 text-muted'
+              : {
+                  danger: 'bg-danger/10 text-danger',
+                  warning: 'bg-warning/10 text-warning',
+                  accent: 'bg-accent/10 text-accent',
+                  success: 'bg-success/10 text-success',
+                }[LEVEL_TONE[readiness.level]],
           )}
           data-testid="istqb-readiness"
         >
-          {READINESS_VI[readiness.level]}
+          {status.label}
         </div>
         <ul className="mt-3 space-y-1 text-sm text-muted">
-          {readiness.evidence.map((e) => (
+          {(status.insufficient ? [] : readiness.evidence).map((e) => (
             <li key={e}>• {e}</li>
           ))}
         </ul>
-        {readiness.risks.length > 0 && (
+        {!status.insufficient && readiness.risks.length > 0 && (
           <details className="mt-3 rounded-card bg-surface-2 px-3 py-2">
             <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
               <AlertTriangle className="size-4 text-warning" /> Rủi ro ({readiness.risks.length})
@@ -214,7 +220,12 @@ export default function IstqbHome() {
       <div className="grid grid-cols-2 gap-2" data-testid="istqb-entries">
         <EntryCard to="/istqb/dashboard" icon={BarChart3} title="Phân tích năng lực" body="Lỗ hổng, xu hướng, LO" />
         <EntryCard to="/istqb/reports" icon={FileSearch} title="Báo cáo đánh giá" body="Báo cáo có bằng chứng" />
-        <EntryCard to="/istqb/tutor" icon={MessageCircleQuestion} title="Gia sư AI" body="Hỏi về syllabus, câu hỏi" />
+        <EntryCard
+          to="/istqb/tutor"
+          icon={MessageCircleQuestion}
+          title={NAMES.istqb.tutor.vi}
+          body="Hỏi về giáo trình, câu đã làm"
+        />
         <EntryCard to="/istqb/bank" icon={Database} title="Ngân hàng câu hỏi" body="Xem, duyệt câu luyện tập" />
       </div>
 
@@ -320,7 +331,7 @@ export default function IstqbHome() {
       <SectionTitle
         action={
           <Link to="/istqb/learn" className="tap-target text-caption font-semibold text-accent">
-            Lộ trình học
+            {NAMES.istqb.lessons.vi}
           </Link>
         }
       >
@@ -329,7 +340,7 @@ export default function IstqbHome() {
       {ov.priority.length > 0 && (
         <p className="mb-2 flex gap-2 rounded-card bg-warning/10 px-3 py-2 text-sm" data-testid="istqb-priority">
           <Flag className="mt-0.5 size-4 shrink-0 text-warning" />
-          <span>Nên ưu tiên ôn: {ov.priority.map((c) => `Chương ${c.n} (${c.pct}%)`).join(', ')}.</span>
+          <span>Nên ưu tiên ôn: {ov.priority.map((c) => `${chapterLabel(c.n)} (${c.pct}%)`).join(', ')}.</span>
         </p>
       )}
       <Card padding="rows">
@@ -341,7 +352,7 @@ export default function IstqbHome() {
             aria-label={`Mở bài học chương ${c.key}`}
           >
             <GroupBar
-              label={`${c.key}. ${CHAPTER_TITLE.get(Number(c.key)) ?? ''}`}
+              label={chapterLabel(c.key)}
               pct={c.pct}
               answered={c.answered}
               sub={
@@ -357,12 +368,12 @@ export default function IstqbHome() {
         </p>
       </Card>
 
-      <SectionTitle>Theo cấp nhận thức (K-level)</SectionTitle>
+      <SectionTitle>Theo cấp độ câu hỏi (K1–K3)</SectionTitle>
       <Card padding="rows">
         {data.kLevels.map((k) => (
           <GroupBar
             key={k.key}
-            label={k.key === 'K1' ? 'K1 – nhớ' : k.key === 'K2' ? 'K2 – hiểu' : 'K3 – áp dụng'}
+            label={kLabel(k.key)}
             pct={k.pct}
             answered={k.answered}
             sub={k.answered ? `${k.correct}/${k.answered}` : undefined}
@@ -373,14 +384,14 @@ export default function IstqbHome() {
       <SectionTitle
         action={
           <Link to="/istqb/learn" className="tap-target text-caption font-semibold text-accent">
-            Tất cả LO
+            Tất cả
           </Link>
         }
       >
-        LO cần ôn · {readiness.coverage.answered}/{readiness.coverage.total} LO có dữ liệu
+        Mục tiêu học cần ôn · {readiness.coverage.answered}/{readiness.coverage.total} có dữ liệu
       </SectionTitle>
       {data.weakest.length === 0 ? (
-        <Empty>Làm vài bài để thấy LO nào cần ôn.</Empty>
+        <Empty>Làm vài bài để thấy {ISTQB_TERMS.lo} nào cần ôn.</Empty>
       ) : (
         <ListCard>
           {data.weakest.map((m) => (
@@ -390,10 +401,10 @@ export default function IstqbHome() {
               className="flex items-center gap-3 px-4 py-3 active:bg-surface-2"
             >
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 text-sm font-semibold">
-                  {m.lo} <BandChip band={m.shownBand} />
+                <div className="line-clamp-2 text-sm font-semibold">{loName(m.lo).title}</div>
+                <div className="mt-0.5 flex items-center gap-2 text-caption text-muted">
+                  <span className="font-mono">{m.lo}</span> <BandChip band={m.shownBand} />
                 </div>
-                <div className="truncate text-caption text-muted">{LESSONS[m.lo]?.titleVi ?? ''}</div>
               </div>
               <span className="shrink-0 font-mono text-sm text-muted">
                 {m.correct}/{m.answered}
@@ -435,19 +446,19 @@ export default function IstqbHome() {
       <Sheet open={help} onClose={() => setHelp(false)} title="Các chỉ số nghĩa là gì?">
         <div className="space-y-3 text-sm">
           <p>
-            <b>Mức sẵn sàng</b> ước lượng từ các đề chuẩn 40 câu gần nhất: bạn cần đạt từ {SYLLABUS.exam.passScore}/40 (
+            <b>Mức sẵn sàng</b> (Chưa sẵn sàng · Sát ngưỡng · Gần đạt · Có thể đạt) ước lượng từ các đề chuẩn 40 câu gần nhất: bạn cần đạt từ {SYLLABUS.exam.passScore}/40 (
             {SYLLABUS.exam.passPercent}%) để đỗ. Bài luyện thích ứng không tính vì câu được chọn lệch về điểm yếu.
           </p>
           <p>
             <b>Độ tin cậy</b> cho biết ước lượng chắc tới đâu: càng nhiều đề chuẩn, càng phủ nhiều LO thì càng tin cậy.
           </p>
           <p>
-            <b>LO (Learning Objective)</b> là một mục tiêu học trong giáo trình, ví dụ FL-4.2.1. Đề thi thật rải câu
-            theo LO.
+            <b>{ISTQB_TERMS.loTitle}</b> (Learning Objective) là một mục tiêu trong giáo trình, ví dụ FL-4.2.1. Đề thi
+            thật rải câu theo LO.
           </p>
           <p>
-            <b>Cấp K</b>: K1 là nhớ định nghĩa, K2 là hiểu và giải thích, K3 là áp dụng vào tình huống (thường là câu
-            bài tập kỹ thuật kiểm thử).
+            <b>{ISTQB_TERMS.kLevel}</b>: K1 · Nhớ là nhớ định nghĩa, K2 · Hiểu là hiểu và giải thích, K3 · Áp dụng
+            là áp dụng vào tình huống (thường là câu bài tập kỹ thuật kiểm thử).
           </p>
           <p>
             <b>Mức nắm vững của LO</b> (yếu, cơ bản, khá, vững…) tính từ các câu của LO đó bạn đã làm, câu gần đây có

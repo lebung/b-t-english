@@ -657,7 +657,46 @@ export function HScroll({ children, className, label }: { children: ReactNode; c
   )
 }
 
-// Tab trang con: gạch chân kiểu Fluent, một hàng, chật thì cuộn ngang; vùng chạm 44px
+// Hàng cuộn ngang còn mục khuất thì mép mờ dần (như TabList máy tính); mục đang chọn luôn vào tầm nhìn
+const EDGE_FADE = 24
+function useEdgeFade(value: unknown) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [edge, setEdge] = useState({ l: false, r: false })
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const upd = () => {
+      const l = el.scrollLeft > 1
+      const r = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
+      setEdge((p) => (p.l === l && p.r === r ? p : { l, r }))
+    }
+    upd()
+    el.addEventListener('scroll', upd, { passive: true })
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(upd)
+    ro?.observe(el)
+    for (const c of Array.from(el.children)) ro?.observe(c)
+    return () => {
+      el.removeEventListener('scroll', upd)
+      ro?.disconnect()
+    }
+  }, [])
+  useEffect(() => {
+    const el = ref.current
+    const on = el?.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (!el || !on || el.scrollWidth <= el.clientWidth) return
+    const left = on.offsetLeft - el.offsetLeft
+    if (left < el.scrollLeft + EDGE_FADE) el.scrollLeft = Math.max(0, left - EDGE_FADE)
+    else if (left + on.offsetWidth > el.scrollLeft + el.clientWidth - EDGE_FADE)
+      el.scrollLeft = left + on.offsetWidth - el.clientWidth + EDGE_FADE
+  }, [value])
+  const mask =
+    edge.l || edge.r
+      ? `linear-gradient(to right, ${edge.l ? `transparent, black ${EDGE_FADE}px` : 'black'}, ${edge.r ? `black calc(100% - ${EDGE_FADE}px), transparent` : 'black'})`
+      : undefined
+  return { ref, style: mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined }
+}
+
+// Tab trang con: gạch chân kiểu Fluent, một hàng, chật thì cuộn ngang (mép mờ báo còn tab khuất); vùng chạm 44px
 export function SubTabs<T extends string>({
   value,
   options,
@@ -669,8 +708,15 @@ export function SubTabs<T extends string>({
   onChange: (v: T) => void
   label?: string
 }) {
+  const fade = useEdgeFade(value)
   return (
-    <div className="no-scrollbar -mx-4 overflow-x-auto border-b border-line px-4" role="tablist" aria-label={label}>
+    <div
+      ref={fade.ref}
+      style={fade.style}
+      className="no-scrollbar -mx-4 overflow-x-auto border-b border-line px-4"
+      role="tablist"
+      aria-label={label}
+    >
       <div className="flex min-w-max gap-1">
         {options.map((o) => {
           const active = o.value === value
@@ -687,7 +733,7 @@ export function SubTabs<T extends string>({
               )}
             >
               {o.label}
-              {o.count !== undefined && <span className="text-caption tabular-nums text-muted">{o.count}</span>}
+              {o.count !== undefined && <span className="tabular-nums font-normal text-muted">{o.count}</span>}
               {active && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-accent" aria-hidden />}
             </button>
           )

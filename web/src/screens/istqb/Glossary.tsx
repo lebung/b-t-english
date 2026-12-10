@@ -4,6 +4,7 @@ import { BookA, CheckCircle2, ExternalLink, RotateCcw, Search, XCircle } from 'l
 import { useMemo, useState } from 'react'
 import { CONFIDENCE_VI } from '@modules/istqb/shared/analysis'
 import type { GlossaryEntry } from '@modules/istqb/shared/types'
+import { chapterLabel } from '@shared/istqbLabels'
 import {
   Button,
   Card,
@@ -263,7 +264,7 @@ function Quiz() {
               onChange={setChapter}
               options={[
                 { value: '0', label: 'Tất cả' },
-                ...CHAPTERS.map((c) => ({ value: String(c), label: `C${c}` })),
+                ...CHAPTERS.map((c) => ({ value: String(c), label: chapterLabel(c, 'short') })),
               ]}
             />
             <Button variant="primary" className="w-full" onClick={start}>

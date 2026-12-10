@@ -3,6 +3,7 @@
 import { CheckCircle2, Circle, CircleDot, GraduationCap, RotateCcw, Search, type LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { chapterLabel, kLabel } from '@shared/istqbLabels'
 import { Card, Chip, Input, ListCard, RowLink, cx } from '../../components/ui'
 import { Help, ScoreRing, softTone, StackBar, toneText, type Tone } from '../../lib/istqb-analysis/kit'
 import {
@@ -188,7 +189,7 @@ export default function IstqbLearn() {
                 {c.n}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">{c.title}</span>
+                <span className="block text-sm font-semibold">{chapterLabel(c.n, 'name')}</span>
                 <span className="block text-caption tabular-nums text-faint">
                   {all.length} LO · đã nắm {cc.mastered} · cần ôn {cc.review} · chưa bắt đầu {cc.new} · {c.minutes} phút
                 </span>
@@ -212,12 +213,13 @@ export default function IstqbLearn() {
                         <Icon className="size-4" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-sm font-semibold">{lo.id}</span>
-                          <Chip>K{lo.k}</Chip>
+                        {/* Tên tiếng Việt là chính; mã LO và cấp K là phụ (PLAN 2.8) */}
+                        <div className="text-sm font-semibold">{lesson?.titleVi ?? lo.text}</div>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                          <span className="text-caption tabular-nums text-muted">{lo.id}</span>
+                          <Chip>{kLabel(lo.k)}</Chip>
                           {m ? <BandChip band={m.shownBand} /> : <Chip>{LEARN_STATUS_VI.new.vi}</Chip>}
                         </div>
-                        <div className="mt-0.5 text-sm">{lesson?.titleVi ?? lo.text}</div>
                         {lesson?.summaryVi && (
                           <div className="line-clamp-2 text-caption text-muted">{lesson.summaryVi}</div>
                         )}
@@ -239,8 +241,8 @@ export default function IstqbLearn() {
         <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-muted">
           <GraduationCap className="mx-auto mb-2 size-6 text-faint" />
           {only
-            ? `Không có LO nào ở trạng thái “${LEARN_STATUS_VI[only].vi}”${chapter ? ` trong chương ${chapter}` : ''}${query ? ' khớp từ khoá' : ''}.`
-            : 'Không có bài học nào khớp từ khoá.'}
+            ? `Không có LO nào ở trạng thái “${LEARN_STATUS_VI[only].vi}”${chapter ? ` trong chương ${chapter}` : ''}${query ? ' khớp từ khóa' : ''}.`
+            : 'Không có bài học nào khớp từ khóa.'}
         </p>
       )}
       <p className="px-1 text-caption text-faint">

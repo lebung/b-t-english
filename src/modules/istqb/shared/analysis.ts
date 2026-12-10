@@ -564,7 +564,7 @@ export function comparability(a: AttemptRecord, b: AttemptRecord): Comparability
   // Hai đề chuẩn cùng blueprint nên LO khác nhau trong một nhóm là bình thường
   const sameBlueprint = a.mode === 'standard' && b.mode === 'standard' && a.templateVersion === b.templateVersion
   if (!sameBlueprint && loOverlap < 0.6)
-    limitations.push(`Hai bài chỉ chung ${Math.round(loOverlap * 100)}% Learning Objective.`)
+    limitations.push(`Hai bài chỉ chung ${Math.round(loOverlap * 100)}% mục tiêu học (LO).`)
   const ka = [1, 2, 3].map((k) => a.items.filter((i) => i.k === k).length)
   const kb = [1, 2, 3].map((k) => b.items.filter((i) => i.k === k).length)
   if (ka.some((n, i) => Math.abs(n - kb[i]!) > Math.max(2, a.items.length * 0.1)))
@@ -712,7 +712,7 @@ export function readinessOf(attempts: AttemptRecord[], los: SyllabusLo[], passPc
       )
   // Độ phủ LO toàn lịch sử: điểm cao trên vài LO không nói gì về LO khác
   const coveredLos = mastery.filter((m) => m.answered > 0).length
-  evidence.push(`Đã có câu trả lời cho ${coveredLos}/${los.length} Learning Objective.`)
+  evidence.push(`Đã có câu trả lời cho ${coveredLos}/${los.length} mục tiêu học (LO).`)
   const lowCoverage = coveredLos < los.length * 0.8
   if (lowCoverage)
     risks.push(
@@ -732,7 +732,7 @@ export function readinessOf(attempts: AttemptRecord[], los: SyllabusLo[], passPc
   const timeouts = recent.map(behaviourOf).filter((b) => b.unanswered >= 2).length
   if (timeouts) risks.push(`${timeouts} bài bỏ trống từ 2 câu trở lên – cần luyện phân bổ thời gian.`)
   if (criticalLos.length)
-    risks.push(`${criticalLos.length} Learning Objective có lỗ hổng nghiêm trọng hoặc sai lặp lại.`)
+    risks.push(`${criticalLos.length} mục tiêu học (LO) có lỗ hổng nghiêm trọng hoặc sai lặp lại.`)
 
   let level: Readiness
   const freshOk = freshScore === null || freshScore >= passPct

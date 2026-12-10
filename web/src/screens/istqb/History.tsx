@@ -20,6 +20,7 @@ import { useNavigate } from 'react-router-dom'
 import type { AttemptSummary } from '@modules/istqb/shared/analysis'
 import type { ExamMode } from '@modules/istqb/shared/types'
 import type { ComparisonView, HistoryFilter } from '@modules/istqb/shared/views'
+import { chapterLabel, kLabel } from '@shared/istqbLabels'
 import { ActionBar, Button, Card, Chip, Empty, Input, Sheet, cx } from '../../components/ui'
 import { MODE_VI, modeLabel } from '../../lib/istqb'
 import {
@@ -145,7 +146,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
           <span className="font-display text-title font-semibold tabular-nums">
             <span className="text-faint">{first.pct}%</span> → {lastA.pct}%
           </span>
-          <Delta value={lastA.pct - first.pct} unit=" điểm %" className="text-sm" />
+          <Delta value={lastA.pct - first.pct} unit=" điểm phần trăm" className="text-sm" />
           <span className="basis-full text-sm text-muted">
             sai {first.wrong} → {lastA.wrong} · thời gian {mmss(first.durationSec)} → {mmss(lastA.durationSec)}
           </span>
@@ -153,14 +154,14 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
         {[1, 2, 3, 4, 5, 6].map((c) => (
           <ChangeBar
             key={c}
-            label={`Chương ${c}`}
+            label={chapterLabel(c)}
             before={first.chapters[String(c)]}
             after={lastA.chapters[String(c)]}
           />
         ))}
         <div className="my-2 border-t border-line" />
         {(['K1', 'K2', 'K3'] as const).map((k) => (
-          <ChangeBar key={k} label={k} before={first.kLevels[k]} after={lastA.kLevels[k]} />
+          <ChangeBar key={k} label={kLabel(k)} before={first.kLevels[k]} after={lastA.kLevels[k]} />
         ))}
       </Panel>
 
@@ -332,7 +333,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
         </div>
       </Panel>
 
-      <Panel title="Learning Objective (bài đầu → bài cuối)" icon={Layers} tone="neutral">
+      <Panel title="Mục tiêu học (LO), bài đầu → bài cuối" icon={Layers} tone="neutral">
         <div className="space-y-1 text-sm">
           {cmp.loChanges
             .filter((c) => c.trend !== 'insufficient' || c.after.answered)

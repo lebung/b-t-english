@@ -3,6 +3,7 @@ import { History, Lightbulb, Loader2, Plus, Send, Target } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { usePageTitle } from '../../components/Page'
+import { NAMES } from '@shared/names'
 import { ActionBar, Button, Card, Empty, Notice, Sheet, cx } from '../../components/ui'
 import { aiErrorText } from '../../lib/ai'
 import { latestQuestions } from '../../lib/istqb-practice/bank'
@@ -30,7 +31,7 @@ import {
 import { useApp } from '../../store'
 
 export default function IstqbTutor() {
-  usePageTitle('Gia sư ISTQB', { back: '/istqb' })
+  usePageTitle(NAMES.istqb.tutor.vi, { back: '/istqb' })
   const navigate = useNavigate()
   const lang = useApp((s) => s.lang)
   const [params, setParams] = useSearchParams()
@@ -166,7 +167,7 @@ export default function IstqbTutor() {
         {!threadId && !pending && (
           <div className="space-y-2">
             <p className="text-sm text-muted">
-              Hỏi về khái niệm, Learning Objective hoặc một câu đã làm. Câu trả lời dựa trên syllabus CTFL v4.0.1, bài
+              Hỏi về khái niệm, mục tiêu học (LO) hoặc một câu đã làm. Câu trả lời dựa trên syllabus CTFL v4.0.1, bài
               học tiếng Việt và ISTQB Glossary, có ghi nguồn. Chạm một câu gợi ý hoặc tự gõ câu hỏi ở ô dưới.
             </p>
             {(lo ? loSuggestions(lo) : SUGGESTIONS).map((s) => (

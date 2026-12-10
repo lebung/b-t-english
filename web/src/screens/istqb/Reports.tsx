@@ -27,6 +27,7 @@ import {
   type ScoreTrend,
 } from '@modules/istqb/shared/report'
 import type { AssessmentReport, ExplanationReport, ImprovementItem, ReportKind } from '@modules/istqb/shared/views'
+import { chapterLabel, ISTQB_TERMS, kLabel, READINESS_SCALE, sectionLabel } from '@shared/istqbLabels'
 import { usePageTitle } from '../../components/Page'
 import { ActionBar, Button, Card, Chip, Empty, Notice, Segmented, cx } from '../../components/ui'
 import { aiErrorText } from '../../lib/ai'
@@ -55,7 +56,7 @@ import {
   type StoredReport,
 } from '../../lib/istqb-analysis/reports'
 import { client, useApp } from '../../store'
-import { OptionButton, useIstqb } from './parts'
+import { loName, OptionButton, useIstqb } from './parts'
 
 const KIND_ICON: Record<string, LucideIcon> = {
   attempt: ClipboardList,
@@ -144,7 +145,7 @@ function Overall({ d }: { d: AssessmentReport }) {
       <div className="space-y-3">
         <div className="flex flex-wrap gap-1.5">
           <Chip>{CONF_VI[d.confidence] ?? d.confidence}</Chip>
-          {o?.readiness && <Chip tone={READY_CHIP[o.readiness]}>{READINESS_VI[o.readiness]}</Chip>}
+          {o?.readiness && <Chip tone={READY_CHIP[o.readiness]}>{READINESS_SCALE[o.readiness]}</Chip>}
           {o && <Chip tone={TREND_TONE[o.scoreTrend]}>Xu hướng điểm: {SCORE_TREND_VI[o.scoreTrend]}</Chip>}
         </div>
         <p className="whitespace-pre-line text-body leading-relaxed">{d.summaryVi}</p>
@@ -173,7 +174,7 @@ function Weaknesses({ d }: { d: AssessmentReport }) {
       title="Điểm yếu – lỗ hổng có bằng chứng"
       icon={ShieldAlert}
       tone="danger"
-      subtitle={`${d.weaknesses.length} Learning Objective, nặng nhất trước`}
+      subtitle={`${d.weaknesses.length} ${ISTQB_TERMS.lo}, nặng nhất trước`}
     >
       <div className="space-y-2" data-testid="istqb-report-weaknesses">
         {d.weaknesses.map((w) => (
@@ -182,12 +183,12 @@ function Weaknesses({ d }: { d: AssessmentReport }) {
             className={cx('space-y-1.5 rounded-card border border-l-4 border-line p-3 text-sm', SEV_BORDER[w.severity])}
           >
             <div className="flex flex-wrap items-center gap-1.5">
+              <span className="basis-full font-semibold">{loName(w.lo).title}</span>
               <Chip tone={SEV_TONE[w.severity]}>{w.lo}</Chip>
               <span className="text-caption text-muted">Mức độ: {SEV_VI[w.severity]}</span>
               {w.chapter !== undefined && (
                 <span className="text-caption text-muted">
-                  Chương {w.chapter}
-                  {w.section ? ` · Mục ${w.section}` : ''}
+                  {w.section ? `Mục ${sectionLabel(w.section)}` : chapterLabel(w.chapter)}
                 </span>
               )}
               {w.mistakes !== undefined && <Chip tone="danger">Sai {w.mistakes} câu</Chip>}
@@ -275,20 +276,20 @@ function ComparisonNumbers({ ce }: { ce: ComparisonEvidence }) {
   return (
     <div className="space-y-2">
       <Card padding="sm">
-        <div className="mb-2 text-sm font-semibold">Chương và cấp K (bài đầu → bài cuối)</div>
+        <div className="mb-2 text-sm font-semibold">Chương và cấp độ câu hỏi (bài đầu → bài cuối, điểm phần trăm)</div>
         <table className="w-full text-sm tabular-nums">
           <thead className="text-left text-caption text-muted">
             <tr>
               <th className="py-1 font-medium">Phần</th>
               <th className="font-medium">Đầu</th>
               <th className="font-medium">Cuối</th>
-              <th className="font-medium">Chênh (điểm %)</th>
+              <th className="font-medium">{ISTQB_TERMS.change}</th>
             </tr>
           </thead>
           <tbody>
             {[
-              ...ce.chapters.map((r) => ({ label: `Chương ${r.key}`, r })),
-              ...ce.kLevels.map((r) => ({ label: `Câu ${r.key}`, r })),
+              ...ce.chapters.map((r) => ({ label: chapterLabel(r.key, 'short'), r })),
+              ...ce.kLevels.map((r) => ({ label: kLabel(r.key), r })),
             ].map(({ label, r }) => (
               <tr key={label} className="border-t border-line">
                 <td className="py-1">{label}</td>

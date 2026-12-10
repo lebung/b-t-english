@@ -130,7 +130,7 @@ export function Meter({
   const body = (
     <>
       <span className="flex items-baseline gap-2 text-sm">
-        <span className="min-w-0 flex-1 truncate text-left">{label}</span>
+        <span className="min-w-0 flex-1 text-pretty text-left">{label}</span>
         <span className={cx('shrink-0 font-semibold tabular-nums', value === null ? 'text-faint' : TEXT[tone])}>
           {value === null ? '–' : `${value}%`}
         </span>

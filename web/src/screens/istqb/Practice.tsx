@@ -161,7 +161,7 @@ export default function IstqbPractice() {
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Button variant="ghost" icon={<Trash2 className="size-4" />} onClick={() => setConfirmDiscard(true)}>
-              Huỷ bài
+              Hủy bài
             </Button>
             <Button variant="primary" onClick={() => navigate('/istqb/exam')}>
               Làm tiếp
@@ -175,7 +175,7 @@ export default function IstqbPractice() {
           primary
           icon={<Target className="size-5" />}
           title={`Luyện riêng ${focusLo}`}
-          body="Bài luyện thích ứng chỉ gồm câu của Learning Objective này, ưu tiên câu chưa gặp."
+          body="Bài luyện thích ứng chỉ gồm câu của mục tiêu học (LO) này, ưu tiên câu chưa gặp."
         >
           <Button
             variant="primary"
@@ -335,8 +335,8 @@ export default function IstqbPractice() {
         </p>
       </ModeCard>
 
-      <Sheet open={confirmDiscard} onClose={() => setConfirmDiscard(false)} title="Huỷ bài đang làm?">
-        <p className="text-sm text-muted">Bài chưa nộp sẽ bị xoá và không tính vào kết quả.</p>
+      <Sheet open={confirmDiscard} onClose={() => setConfirmDiscard(false)} title="Hủy bài đang làm?">
+        <p className="text-sm text-muted">Bài chưa nộp sẽ bị xóa và không tính vào kết quả.</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button onClick={() => setConfirmDiscard(false)}>Giữ lại</Button>
           <Button
@@ -347,7 +347,7 @@ export default function IstqbPractice() {
               setConfirmDiscard(false)
             }}
           >
-            Huỷ bài
+            Hủy bài
           </Button>
         </div>
       </Sheet>
