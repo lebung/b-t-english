@@ -82,20 +82,28 @@ export function Review() {
 
   if (!card) {
     const moreDue = selectDue(deck, new Date(), 1).length > 0
+    // Không còn thẻ cần ôn: nút chính là "Học từ mới" (PLAN UX 4.7), kho từ là nút phụ
+    const learnNew = (
+      <Button variant="primary" onClick={() => navigate('/vocab/levels')}>
+        {t('review.learnNew')}
+      </Button>
+    )
+    const openVocab = <Button onClick={() => navigate('/vocab')}>{t('review.openVocab')}</Button>
     return (
       <div>
         {done > 0 ? (
           <Empty
             icon={<CheckCircle2 className="size-10 text-success" />}
-            action={
+            primary={
               moreDue ? (
                 <Button variant="primary" onClick={restart}>
                   {t('review.more')}
                 </Button>
               ) : (
-                <Button onClick={() => navigate('/vocab')}>{t('review.openVocab')}</Button>
+                learnNew
               )
             }
+            secondary={moreDue ? undefined : openVocab}
           >
             {t('review.doneSession', { n: done })}
           </Empty>
@@ -122,9 +130,10 @@ export function Review() {
                   {t('review.more')}
                 </Button>
               ) : (
-                <Button onClick={() => navigate('/vocab')}>{t('review.openVocab')}</Button>
+                learnNew
               )
             }
+            secondary={moreDue ? undefined : openVocab}
           />
         )}
         {queued}
@@ -199,9 +208,7 @@ export function Review() {
                 )}
               >
                 <span className="text-sm font-semibold">{t(key)}</span>
-                <span className="font-mono text-caption text-faint">
-                  {labels ? formatIntervalVi(labels[r], lang) : null}
-                </span>
+                <span className="text-caption text-muted">{labels ? formatIntervalVi(labels[r], lang) : null}</span>
               </button>
             ))}
           </div>

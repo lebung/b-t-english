@@ -1,11 +1,12 @@
 // Thêm/sửa từ (WordEditor của desktop): tra từ điển trong máy hoặc AI để điền sẵn, rồi tự chỉnh
-import { Search, Sparkles } from 'lucide-react'
+import { ChevronDown, Search, Sparkles } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
 import { splitList } from '@modules/vocabulary/renderer/lib/practice'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Input, NotFoundState, Notice } from '../../../components/ui'
+import { Button, Card, Input, NotFoundState, Notice, cx } from '../../../components/ui'
+import { useOnline } from '@shared/useOnline'
 import { aiErrorText } from '../../../lib/ai'
 import { lookupWord } from '../../../lib/en-core/ai'
 import { applyRows } from '../../../lib/sync'
@@ -78,6 +79,18 @@ export default function WordEditor() {
   const [busy, setBusy] = useState<'' | 'offline' | 'ai'>('')
   const [message, setMessage] = useState<{ tone: 'info' | 'warning' | 'danger'; text: string } | null>(null)
   const level = skillLevel(cache, 'vocabulary').cefr
+  const online = useOnline()
+  // Form gọn (p-en-a-09): chỉ ô bắt buộc; phần còn lại sau nút "Thêm chi tiết" (sửa từ có sẵn chi tiết thì mở sẵn)
+  const [more, setMore] = useState(false)
+  const filled = [
+    d.ipa && 'phiên âm',
+    d.pos && 'từ loại',
+    d.meaningEn && 'nghĩa tiếng Anh',
+    d.examples && 'ví dụ',
+    d.cefr && 'cấp độ',
+    d.topic && 'chủ đề',
+    (d.collocations || d.idioms || d.phrasalVerbs) && 'cụm từ',
+  ].filter((x): x is string => !!x)
 
   useEffect(() => {
     if (!editing || loaded) return
@@ -96,6 +109,7 @@ export default function WordEditor() {
       topic: editing.topic,
       notes: editing.notes,
     })
+    setMore(!editing.meaningVi.trim() || !!editing.examples.length || !!editing.notes)
     setLoaded(true)
   }, [editing, loaded])
 
@@ -127,8 +141,8 @@ export default function WordEditor() {
         const hit = lookupOffline(word, pack)
         if (hit) {
           fill(hit.entry)
-          setMessage({ tone: 'info', text: 'Đã điền từ từ điển trong máy. Bạn có thể sửa lại.' })
-        } else setMessage({ tone: 'warning', text: 'Từ điển trong máy không có từ này. Thử tra bằng AI.' })
+          setMessage({ tone: 'info', text: 'Đã điền từ từ điển trong máy. Xem và sửa ở Thêm chi tiết, rồi lưu.' })
+        } else setMessage({ tone: 'warning', text: 'Từ điển trong máy không có từ này. Bấm Hỏi AI, hoặc tự gõ nghĩa.' })
       } else {
         const info = await lookupWord(client, word, level, d.context)
         fill(aiEntry(info))
@@ -210,97 +224,162 @@ export default function WordEditor() {
         {exists && (
           <Notice tone="info">Từ này đã có trong kho. Lưu sẽ gộp thông tin mới vào từ cũ, lịch ôn giữ nguyên.</Notice>
         )}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="flex gap-2">
           <Button
+            className="flex-1"
             icon={<Search className="size-4" />}
             loading={busy === 'offline'}
             disabled={!d.word.trim() || !!busy}
             onClick={() => void lookup(false)}
           >
-            Tra offline
+            Tra từ
           </Button>
           <Button
+            variant="ghost"
             icon={<Sparkles className="size-4" />}
             loading={busy === 'ai'}
-            disabled={!d.word.trim() || !!busy}
+            disabled={!d.word.trim() || !!busy || !online}
             onClick={() => void lookup(true)}
           >
-            Tra bằng AI
+            {online ? 'Hỏi AI' : 'Hỏi AI · Cần mạng'}
           </Button>
         </div>
+        {!message && !editing && (
+          <p className="text-caption text-muted">
+            Gõ từ rồi bấm Tra từ: nghĩa, phiên âm và câu ví dụ được điền sẵn từ từ điển trong máy.
+          </p>
+        )}
         {message && <Notice tone={message.tone}>{message.text}</Notice>}
+        <Field label="Nghĩa tiếng Việt">
+          <textarea
+            rows={2}
+            className={AREA}
+            value={d.meaningVi}
+            placeholder="vd: truy cập; lối vào"
+            onChange={(e) => set('meaningVi', e.target.value)}
+          />
+        </Field>
       </Card>
 
-      <Card className="space-y-3">
-        <div className="grid grid-cols-2 gap-2">
-          <Input label="Phiên âm" value={d.ipa} onChange={(e) => set('ipa', e.target.value)} />
-          <Input label="Từ loại" value={d.pos} onChange={(e) => set('pos', e.target.value)} />
-        </div>
-        <Field label="Nghĩa tiếng Việt">
-          <textarea rows={2} className={AREA} value={d.meaningVi} onChange={(e) => set('meaningVi', e.target.value)} />
-        </Field>
-        <Field label="Nghĩa tiếng Anh">
-          <textarea rows={2} className={AREA} value={d.meaningEn} onChange={(e) => set('meaningEn', e.target.value)} />
-        </Field>
-        <Field label="Câu ví dụ (mỗi dòng một câu)">
-          <textarea rows={3} className={AREA} value={d.examples} onChange={(e) => set('examples', e.target.value)} />
-        </Field>
-        <Field label="Ngữ cảnh gặp từ">
-          <textarea rows={2} className={AREA} value={d.context} onChange={(e) => set('context', e.target.value)} />
-        </Field>
-        <Field label="Ghi chú">
-          <textarea rows={3} className={AREA} value={d.notes} onChange={(e) => set('notes', e.target.value)} />
-        </Field>
-        <div className="grid grid-cols-2 gap-2">
-          <Field label="Cấp độ">
-            <select className={SELECT} value={d.cefr} onChange={(e) => set('cefr', e.target.value as Cefr | '')}>
-              <option value="">Chưa rõ</option>
-              {CEFR_LEVELS.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Chủ đề">
-            <input
-              className={`${AREA} h-11`}
-              list="vocab-topics"
-              value={d.topic}
-              onChange={(e) => set('topic', e.target.value)}
+      <button
+        type="button"
+        aria-expanded={more}
+        aria-controls="vocab-editor-more"
+        data-testid="vocab-editor-more"
+        onClick={() => setMore((x) => !x)}
+        className="flex min-h-12 w-full items-center gap-2 rounded-card border border-line bg-surface px-4 py-2 text-left active:bg-surface-2"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold">{more ? 'Ẩn chi tiết' : 'Thêm chi tiết'}</span>
+          <span className="block text-caption text-muted [overflow-wrap:anywhere]">
+            {filled.length ? `Đã có: ${filled.join(', ')}` : 'Phiên âm, ví dụ, cấp độ, chủ đề…'}
+          </span>
+        </span>
+        <ChevronDown className={cx('size-5 shrink-0 text-muted transition-transform', more && 'rotate-180')} />
+      </button>
+
+      {more && (
+        <Card className="space-y-3" id="vocab-editor-more">
+          <div className="grid grid-cols-2 gap-2">
+            <Input
+              label="Phiên âm"
+              value={d.ipa}
+              placeholder="/ˈæk.ses/"
+              onChange={(e) => set('ipa', e.target.value)}
             />
-            <datalist id="vocab-topics">
-              {topics.map((t) => (
-                <option key={t} value={t} />
-              ))}
-            </datalist>
+            <Input
+              label="Từ loại"
+              value={d.pos}
+              placeholder="noun, verb"
+              onChange={(e) => set('pos', e.target.value)}
+            />
+          </div>
+          <Field label="Nghĩa tiếng Anh">
+            <textarea
+              rows={2}
+              className={AREA}
+              value={d.meaningEn}
+              placeholder="vd: the right to enter or use something"
+              onChange={(e) => set('meaningEn', e.target.value)}
+            />
           </Field>
-        </div>
-        <details className="rounded-control border border-line px-3">
-          <summary className="flex min-h-11 items-center text-sm text-muted">Cụm từ, thành ngữ, cụm động từ</summary>
-          <div className="space-y-3 pb-3">
-            <Field label="Cụm từ hay đi kèm (mỗi dòng hoặc dấu phẩy)">
-              <textarea
-                rows={2}
-                className={AREA}
-                value={d.collocations}
-                onChange={(e) => set('collocations', e.target.value)}
-              />
+          <Field label="Câu ví dụ (mỗi dòng một câu)">
+            <textarea
+              rows={3}
+              className={AREA}
+              value={d.examples}
+              placeholder="vd: Students have access to the library."
+              onChange={(e) => set('examples', e.target.value)}
+            />
+          </Field>
+          <Field label="Ngữ cảnh gặp từ">
+            <textarea
+              rows={2}
+              className={AREA}
+              value={d.context}
+              placeholder="Câu bạn gặp từ này"
+              onChange={(e) => set('context', e.target.value)}
+            />
+          </Field>
+          <Field label="Ghi chú">
+            <textarea rows={2} className={AREA} value={d.notes} onChange={(e) => set('notes', e.target.value)} />
+          </Field>
+          <div className="grid grid-cols-2 gap-2">
+            <Field label="Cấp độ">
+              <select className={SELECT} value={d.cefr} onChange={(e) => set('cefr', e.target.value as Cefr | '')}>
+                <option value="">Chưa rõ</option>
+                {CEFR_LEVELS.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
             </Field>
-            <Field label="Thành ngữ (mỗi dòng một câu)">
-              <textarea rows={2} className={AREA} value={d.idioms} onChange={(e) => set('idioms', e.target.value)} />
-            </Field>
-            <Field label="Cụm động từ">
-              <textarea
-                rows={2}
-                className={AREA}
-                value={d.phrasalVerbs}
-                onChange={(e) => set('phrasalVerbs', e.target.value)}
+            <Field label="Chủ đề">
+              <input
+                className={`${AREA} h-11`}
+                list="vocab-topics"
+                value={d.topic}
+                placeholder="vd: travel"
+                onChange={(e) => set('topic', e.target.value)}
               />
+              <datalist id="vocab-topics">
+                {topics.map((t) => (
+                  <option key={t} value={t} />
+                ))}
+              </datalist>
             </Field>
           </div>
-        </details>
-      </Card>
+          <details className="group rounded-control border border-line px-3">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+              <span className="flex-1">Cụm từ, thành ngữ, cụm động từ</span>
+              <ChevronDown className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="space-y-3 pb-3">
+              <Field label="Cụm từ hay đi kèm (mỗi dòng hoặc dấu phẩy)">
+                <textarea
+                  rows={2}
+                  className={AREA}
+                  value={d.collocations}
+                  placeholder="vd: easy access, gain access"
+                  onChange={(e) => set('collocations', e.target.value)}
+                />
+              </Field>
+              <Field label="Thành ngữ (mỗi dòng một câu)">
+                <textarea rows={2} className={AREA} value={d.idioms} onChange={(e) => set('idioms', e.target.value)} />
+              </Field>
+              <Field label="Cụm động từ">
+                <textarea
+                  rows={2}
+                  className={AREA}
+                  value={d.phrasalVerbs}
+                  onChange={(e) => set('phrasalVerbs', e.target.value)}
+                />
+              </Field>
+            </div>
+          </details>
+        </Card>
+      )}
 
       <BottomBar>
         <Button variant="primary" size="lg" className="w-full" onClick={save} disabled={!d.word.trim()}>

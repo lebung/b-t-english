@@ -2,6 +2,7 @@
 // Gói từ 1,5 MB chỉ tải khi mở màn này
 import { BookmarkPlus, CheckCircle2, Plus, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
 import { usePageTitle } from '../../../components/Page'
 import {
@@ -20,9 +21,17 @@ import {
 } from '../../../components/ui'
 import { loadCefrPack, type CefrPack } from '../../../lib/en-core/cefr'
 import { skillLevel } from '../../../lib/en-core/common'
-import { importManyRows, levelPackInputs, levelWords, saveWordRows, savedKeys } from '../../../lib/en-core/vocab'
+import {
+  importManyRows,
+  levelPackInputs,
+  levelWords,
+  saveWordRows,
+  savedKeys,
+  wordKey,
+} from '../../../lib/en-core/vocab'
 import { useApp } from '../../../store'
 import { BottomBar, SpeakButton } from './parts'
+import { WordSheet, type WordTarget } from './WordSheet'
 
 const PAGE = 40
 
@@ -36,6 +45,8 @@ export default function VocabLevels() {
   const [unsavedOnly, setUnsavedOnly] = useState(false)
   const [limit, setLimit] = useState(PAGE)
   const [message, setMessage] = useState<string | null>(null)
+  const [target, setTarget] = useState<WordTarget | null>(null)
+  const navigate = useNavigate()
 
   const load = () => {
     setLoadError(false)
@@ -84,6 +95,29 @@ export default function VocabLevels() {
       new Date(),
     )
     useApp.getState().commit(res.rows)
+  }
+
+  // Bấm một dòng: từ đã có mở trang từ, từ chưa có mở bảng tra (nghe, xem ví dụ, lưu)
+  const openWord = (word: string) => {
+    const key = wordKey(word)
+    if (saved.has(key)) return navigate(`/vocab/word/${encodeURIComponent(key)}`)
+    const w = pack?.lookup(word)
+    setTarget({
+      word,
+      sourceModule: 'dictionary',
+      entry: w
+        ? {
+            word: w.w,
+            ipa: w.ipa || '-',
+            pos: w.pos.join(', ') || '-',
+            meaningVi: w.vi.join('; '),
+            meaningEn: '',
+            example: (w.ex ?? []).map((e) => `${e.en} — ${e.vi}`)[0] ?? '',
+            cefr: w.cefr,
+            topic: `CEFR ${w.cefr}`,
+          }
+        : undefined,
+    })
   }
 
   if (loadError)
@@ -148,20 +182,25 @@ export default function VocabLevels() {
           <div className="px-1 text-caption text-faint">{page.total} từ, từ thông dụng nhất đứng trước</div>
           <ListCard>
             {page.items.map((w) => (
-              <div key={w.word} className="flex items-start gap-2 px-4 py-2.5">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-2">
-                    <span className="font-semibold">{w.word}</span>
+              <div key={w.word} className="flex items-start gap-1 py-1 pl-1 pr-2" data-testid="level-word">
+                <button
+                  type="button"
+                  onClick={() => openWord(w.word)}
+                  aria-label={`Xem từ ${w.word}`}
+                  className="min-w-0 flex-1 rounded-control px-3 py-1.5 text-left active:bg-surface-2"
+                >
+                  <span className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="font-display text-lg font-semibold">{w.word}</span>
                     {w.ipa && <span className="text-body text-muted">{w.ipa}</span>}
                     <span className="text-caption italic text-faint">{w.pos.join(', ')}</span>
-                  </div>
-                  <div className="text-body">{w.meaningsVi.join('; ')}</div>
+                  </span>
+                  <span className="block text-body text-muted">{w.meaningsVi.join('; ')}</span>
                   {w.examples[0] && (
-                    <div className="mt-1 text-body text-muted">
+                    <span className="mt-1 block text-caption text-faint">
                       <span className="italic">{w.examples[0].en}</span> — {w.examples[0].vi}
-                    </div>
+                    </span>
                   )}
-                </div>
+                </button>
                 <SpeakButton text={w.word} />
                 {w.saved ? (
                   <Chip tone="success" className="mt-3">
@@ -202,6 +241,7 @@ export default function VocabLevels() {
           Thêm 20 từ {cefr} tiếp theo
         </Button>
       </BottomBar>
+      <WordSheet target={target} level={cefr} onClose={() => setTarget(null)} />
     </div>
   )
 }

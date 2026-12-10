@@ -1,10 +1,12 @@
 // Kho từ (VocabularyPage + StatsHeader + WordBank của desktop): thống kê, dự báo ôn, tìm và lọc từ
 import { BookA, Layers, ListChecks, Plus, Puzzle, Search } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { vocabNextStep, type VocabNextKind } from '@shared/vocabHome'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
 import { usePageTitle } from '../../../components/Page'
-import { BarChart, Button, Card, Empty, Input, ListCard, Stat } from '../../../components/ui'
+import { NextStepCard, StatStrip } from '../../../components/NextStep'
+import { BarChart, Button, Card, Empty, Input, ListCard } from '../../../components/ui'
 import {
   filterVocab,
   SOURCE_LABEL,
@@ -13,6 +15,7 @@ import {
   vocabStats,
   type Sort,
   type StateFilter,
+  type VocabItem,
 } from '../../../lib/en-core/vocab'
 import { useApp } from '../../../store'
 import { ChipRow, FilterChip, HelpButton, WordRow } from './parts'
@@ -39,12 +42,35 @@ const SELECT =
 
 const PAGE = 50
 
+const NEXT_ROUTE: Record<VocabNextKind, string> = {
+  review: '/review',
+  learn: '/vocab/levels',
+  practice: '/vocab/practice',
+  add: '/vocab/add',
+}
+
+/** Mili giây tới thẻ gần nhất chưa đến hạn (dòng "Lần ôn kế sau …"); null khi không có. */
+function nextDueIn(items: VocabItem[], now: Date): number | null {
+  let best: number | null = null
+  for (const v of items) {
+    const ms = new Date(v.review.dueAt).getTime() - now.getTime()
+    if (Number.isFinite(ms) && ms > 0 && (best === null || ms < best)) best = ms
+  }
+  return best
+}
+
 export default function VocabHome() {
   usePageTitle('Từ vựng', { back: '/learn' })
   const cache = useApp((s) => s.cache)
   const now = useMemo(() => new Date(), [cache]) // eslint-disable-line react-hooks/exhaustive-deps
   const items = useMemo(() => vocabItems(cache, now), [cache, now])
   const stats = useMemo(() => vocabStats(cache, items, now), [cache, items, now])
+  const lang = useApp((s) => s.lang)
+  const navigate = useNavigate()
+  const plan = useMemo(
+    () => vocabNextStep({ ...stats, nextDueInMs: nextDueIn(items, now) }, lang),
+    [stats, items, now, lang],
+  )
   const topics = useMemo(() => topicsOf(items), [items])
   const sources = useMemo(() => [...new Set(items.map((v) => v.sourceModule).filter(Boolean))].sort(), [items])
   const [query, setQuery] = useState('')
@@ -69,57 +95,50 @@ export default function VocabHome() {
 
   return (
     <div className="space-y-3">
-      <Card>
-        <div className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">
-            <div className="text-sm text-muted">Cần ôn bây giờ</div>
-            <div className="font-display text-3xl font-semibold">{stats.dueNow}</div>
-            <div className="text-caption text-faint">
-              Hôm nay: {stats.dueToday} từ · đã ôn {stats.reviewsToday} lượt
-            </div>
-          </div>
-          <HelpButton title="Lịch ôn từ (SRS)">
-            <p>
-              Mỗi từ bạn lưu có một lịch ôn riêng (thuật toán FSRS, giống app trên máy tính). Ôn đúng lúc sắp quên giúp
-              nhớ lâu với ít lần ôn nhất.
-            </p>
-            <p>
-              <b>Tỉ lệ nhớ</b>: ước tính phần trăm từ bạn còn nhớ lúc này. <b>Nhớ lâu</b>: từ có độ bền trí nhớ từ 21
-              ngày trở lên. <b>Khó nhớ</b>: từ quên từ 2 lần hoặc độ khó cao.
-            </p>
-          </HelpButton>
-        </div>
-        <Link to="/review" className="mt-3 block">
-          <Button variant="primary" size="lg" className="w-full" icon={<Layers className="size-5" />}>
-            {stats.dueNow ? `Ôn ${stats.dueNow} thẻ cần ôn` : 'Mở phần ôn thẻ'}
-          </Button>
-        </Link>
-      </Card>
-
-      <div className="grid grid-cols-2 gap-2">
-        <Stat label="Tổng số từ" value={stats.total} />
-        <Stat
-          label="Tỉ lệ nhớ"
-          value={stats.total ? `${Math.round(stats.averageRetention * 100)}%` : '—'}
-          hint="Trung bình từ đã ôn"
-        />
-        <Stat label="Nhớ lâu" value={stats.mature} hint="≥ 21 ngày" />
-        <Stat label="Khó nhớ" value={stats.difficult} hint={`Đang học: ${stats.learning}`} />
-      </div>
+      <NextStepCard
+        plan={plan}
+        testId="vocab-next"
+        icon={plan.kind === 'review' ? <Layers className="size-5" /> : <ListChecks className="size-5" />}
+        onAction={(k) => navigate(NEXT_ROUTE[k])}
+      />
 
       {stats.total > 0 && (
-        <Card>
-          <div className="mb-1 text-sm font-semibold">Dự báo ôn 14 ngày</div>
-          <BarChart
-            height={90}
-            showEvery={3}
-            data={stats.forecast.map((f, i) => ({
-              label: i === 0 ? 'Nay' : f.date.slice(8),
-              value: f.count,
-              highlight: i === 0,
-            }))}
+        <>
+          <div className="flex items-center gap-1 px-1">
+            <h2 className="flex-1 text-footnote font-semibold text-muted">Số liệu kho từ</h2>
+            <HelpButton title="Lịch ôn từ (SRS)">
+              <p>
+                Mỗi từ bạn lưu có một lịch ôn riêng (thuật toán FSRS, giống app trên máy tính). Ôn đúng lúc sắp quên
+                giúp nhớ lâu với ít lần ôn nhất.
+              </p>
+              <p>
+                <b>Tỉ lệ nhớ</b>: ước tính phần trăm từ bạn còn nhớ lúc này. <b>Nhớ lâu</b>: từ có độ bền trí nhớ từ 21
+                ngày trở lên. <b>Khó nhớ</b>: từ quên từ 2 lần hoặc độ khó cao.
+              </p>
+            </HelpButton>
+          </div>
+          <StatStrip
+            testId="vocab-stats"
+            items={[
+              { label: 'Số từ', value: stats.total },
+              { label: 'Tỉ lệ nhớ', value: `${Math.round(stats.averageRetention * 100)}%` },
+              { label: 'Nhớ lâu', value: stats.mature, tone: stats.mature ? 'success' : undefined },
+              { label: 'Khó nhớ', value: stats.difficult, tone: stats.difficult ? 'warning' : undefined },
+            ]}
           />
-        </Card>
+          <Card>
+            <div className="mb-1 text-sm font-semibold">Dự báo ôn 14 ngày</div>
+            <BarChart
+              height={90}
+              showEvery={3}
+              data={stats.forecast.map((f, i) => ({
+                label: i === 0 ? 'Nay' : f.date.slice(8),
+                value: f.count,
+                highlight: i === 0,
+              }))}
+            />
+          </Card>
+        </>
       )}
 
       <div className="grid grid-cols-2 gap-2">
@@ -131,15 +150,8 @@ export default function VocabHome() {
 
       <h2 className="px-1 pt-2 text-footnote font-semibold text-muted">Kho từ của bạn</h2>
       {items.length === 0 ? (
-        <Empty
-          icon={<BookA className="size-8" />}
-          action={
-            <Link to="/vocab/levels">
-              <Button variant="primary">Thêm từ theo cấp độ</Button>
-            </Link>
-          }
-        >
-          Kho từ còn trống. Lưu từ khi đọc, nghe, tra từ điển, hoặc thêm cả gói từ theo trình độ để bắt đầu ôn.
+        <Empty icon={<BookA className="size-8" />}>
+          Từ bạn lưu khi đọc, nghe, tra từ điển hay học theo cấp độ sẽ hiện ở đây.
         </Empty>
       ) : (
         <>
