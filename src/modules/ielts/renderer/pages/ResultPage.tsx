@@ -59,21 +59,21 @@ function Result({ r }: { r: SectionResult }) {
       />
       <Card className="mb-6 flex flex-wrap items-center gap-6 p-5">
         <div>
-          <div className="text-xs text-muted">{L('Band', 'Band')}</div>
+          <div className="text-caption text-muted">{L('Band', 'Band')}</div>
           <div data-testid="ielts-band" className="font-display text-5xl font-semibold text-accent">
             {fmtBand(r.band)}
           </div>
         </div>
         {r.raw !== null && (
           <div>
-            <div className="text-xs text-muted">{L('Correct', 'Số câu đúng')}</div>
+            <div className="text-caption text-muted">{L('Correct', 'Số câu đúng')}</div>
             <div data-testid="ielts-raw" className="font-display text-3xl font-semibold">
               {r.raw}/{r.outOf}
             </div>
           </div>
         )}
         {r.reward && r.reward.xpGained > 0 && <Badge tone="success">+{r.reward.xpGained} XP</Badge>}
-        <p className="min-w-60 flex-1 text-sm text-muted">{r.note}</p>
+        <p className="min-w-60 flex-1 text-body text-muted">{r.note}</p>
       </Card>
       {r.review.length > 0 && <Review items={r.review} />}
       {r.writing?.map((t) => (
@@ -84,13 +84,13 @@ function Result({ r }: { r: SectionResult }) {
           <Criteria list={t.criteria} />
           <Feedback strengths={t.strengthsVi} improve={t.improveVi} />
           {t.upgrades.length > 0 && (
-            <Card className="mt-3 space-y-3 p-4 text-sm">
+            <Card className="mt-3 space-y-3 p-4 text-body">
               <div className="font-medium">{L('Sentence upgrades', 'Nâng cấp câu')}</div>
               {t.upgrades.map((u, i) => (
                 <div key={i} className="space-y-1 border-t border-line pt-2 first:border-0 first:pt-0">
                   <p className="text-danger line-through decoration-danger/40">{u.original}</p>
                   <p className="text-success">{u.better}</p>
-                  <p className="text-xs text-muted">{u.whyVi}</p>
+                  <p className="text-caption text-muted">{u.whyVi}</p>
                 </div>
               ))}
             </Card>
@@ -119,12 +119,12 @@ function Criteria({ list }: { list: CriterionResult[] }) {
       {list.map((c) => (
         <Card key={c.key} className="space-y-1 p-4">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">
+            <span className="text-body font-medium">
               {c.name} <span className="text-faint">({c.key})</span>
             </span>
             <Badge tone="accent">{fmtBand(c.band)}</Badge>
           </div>
-          <p className="text-sm text-muted">{c.commentVi}</p>
+          <p className="text-body text-muted">{c.commentVi}</p>
         </Card>
       ))}
     </div>
@@ -135,7 +135,7 @@ function Criteria({ list }: { list: CriterionResult[] }) {
 function Feedback({ strengths, improve }: { strengths: string; improve: string }) {
   const L = useL()
   return (
-    <div className="mt-3 grid gap-3 sm:grid-cols-2 text-sm">
+    <div className="mt-3 grid gap-3 sm:grid-cols-2 text-body">
       <Card className="p-4">
         <div className="mb-1 font-medium text-success">{L('Strengths', 'Điểm mạnh')}</div>
         <p className="whitespace-pre-line">{strengths}</p>
@@ -170,7 +170,7 @@ function Review({ items }: { items: ReviewItem[] }) {
     >
       <div className="space-y-2" data-testid="ielts-review">
         {shown.map((it) => (
-          <Card key={it.n} className="space-y-2 p-4 text-sm">
+          <Card key={it.n} className="space-y-2 p-4 text-body">
             <div className="flex flex-wrap items-center gap-2">
               {it.correct ? (
                 <CheckCircle2 className="size-4 text-success" />
@@ -194,7 +194,7 @@ function Review({ items }: { items: ReviewItem[] }) {
             </div>
             {it.explanation && <p className="text-muted">{it.explanation}</p>}
             {(it.evidence || it.where) && (
-              <blockquote className="flex gap-2 rounded-control bg-surface-2 p-2 text-xs">
+              <blockquote className="flex gap-2 rounded-control bg-surface-2 p-2 text-caption">
                 <Quote className="size-3.5 shrink-0 text-faint" />
                 <span>{it.evidence || it.where}</span>
               </blockquote>
@@ -202,7 +202,7 @@ function Review({ items }: { items: ReviewItem[] }) {
           </Card>
         ))}
         {!shown.length && (
-          <p className="text-sm text-muted">{L('No wrong answers – excellent!', 'Không sai câu nào – xuất sắc!')}</p>
+          <p className="text-body text-muted">{L('No wrong answers – excellent!', 'Không sai câu nào – xuất sắc!')}</p>
         )}
       </div>
     </Section>

@@ -90,8 +90,8 @@ export default function CertPracticePage() {
         >
           {L('Certification', 'Chứng chỉ')}
         </Button>
-        <h1 className="min-w-0 flex-1 truncate font-display text-xl font-semibold">{title}</h1>
-        <span className="text-sm text-muted">
+        <h1 className="min-w-0 flex-1 truncate font-display text-subtitle font-semibold">{title}</h1>
+        <span className="text-body text-muted">
           {score}/{results.length} {L('correct', 'đúng')}
         </span>
       </div>
@@ -103,7 +103,7 @@ export default function CertPracticePage() {
           <div className="font-display text-2xl font-semibold">
             {score}/{data.length}
           </div>
-          <p className="text-sm text-muted">
+          <p className="text-body text-muted">
             {score / data.length >= 0.68
               ? L('Above the pass mark – well done.', 'Trên mức đạt của kỳ thi – làm tốt lắm.')
               : L(
@@ -161,7 +161,7 @@ export default function CertPracticePage() {
               <CertAiHelp key={checked.id} id={checked.id} given={checked.given} />
             </div>
           )}
-          {checkError && <p className="mt-2 text-sm text-danger">{checkError}</p>}
+          {checkError && <p className="mt-2 text-body text-danger">{checkError}</p>}
         </Card>
       ) : null}
     </div>

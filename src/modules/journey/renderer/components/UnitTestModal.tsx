@@ -83,13 +83,13 @@ export function UnitTestModal({
             ) : (
               <XCircle className="mx-auto size-12 text-warning" />
             )}
-            <div className="font-display text-xl font-semibold" data-testid="unit-test-result">
+            <div className="font-display text-subtitle font-semibold" data-testid="unit-test-result">
               {result.passed ? L('You tested out!', 'Bạn đã vượt qua!') : L('Not yet', 'Chưa đạt')}{' '}
               <span className="tabular-nums">
                 {result.correct}/{result.total}
               </span>
             </div>
-            <p className="text-sm text-muted">
+            <p className="text-body text-muted">
               {result.passed
                 ? target?.kind === 'level'
                   ? L(
@@ -105,7 +105,7 @@ export function UnitTestModal({
                     `Cần đạt ${Math.round(test.passScore * 100)}%. Hãy học unit này rồi thử lại (mỗi lần là bộ câu hỏi mới).`,
                   )}
             </p>
-            <ul className="mx-auto max-w-md space-y-1 text-left text-sm">
+            <ul className="mx-auto max-w-md space-y-1 text-left text-body">
               {test.questions.map((x) => {
                 const r = result.results.find((y) => y.id === x.id)
                 return (
@@ -129,13 +129,13 @@ export function UnitTestModal({
           </motion.div>
         ) : q ? (
           <div className="space-y-4">
-            <div className="flex items-center gap-3 text-sm text-muted">
+            <div className="flex items-center gap-3 text-body text-muted">
               <span className="tabular-nums">
                 {index + 1}/{test.questions.length}
               </span>
               <ProgressBar value={index} max={test.questions.length} className="flex-1" />
             </div>
-            {q.passage && <p className="rounded-card bg-surface-2 p-3 text-sm leading-relaxed">{q.passage}</p>}
+            {q.passage && <p className="rounded-card bg-surface-2 p-3 text-body leading-relaxed">{q.passage}</p>}
             <p className="font-medium">{q.prompt}</p>
             <div className="grid gap-2">
               {q.options.map((o, i) => (
@@ -146,7 +146,7 @@ export function UnitTestModal({
                   data-testid={`unit-test-option-${i}`}
                   aria-pressed={answers[q.id] === i}
                   className={cx(
-                    'rounded-card border px-4 py-2.5 text-left text-sm transition',
+                    'rounded-card border px-4 py-2.5 text-left text-body transition',
                     answers[q.id] === i ? 'border-accent bg-accent/10' : 'border-line hover:border-line-strong',
                   )}
                 >

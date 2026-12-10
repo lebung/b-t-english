@@ -136,7 +136,7 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
         <Button variant="ghost" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/writing')}>
           {L('All prompts', 'Tất cả đề bài')}
         </Button>
-        <div className="flex items-center gap-2 text-sm">
+        <div className="flex items-center gap-2 text-body">
           {limit && (
             <label className="flex items-center gap-2 text-muted">
               <Hourglass className="size-4" />
@@ -165,7 +165,7 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-4">
           <Card>
-            <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-muted">
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-caption text-muted">
               <Badge tone="accent">
                 <meta.icon className="size-3" />
                 {tx(meta)}
@@ -183,7 +183,7 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
             {prompt ? (
               <>
                 <p className="mt-2 leading-relaxed">{prompt.instructions}</p>
-                {showVi && <p className="mt-1 text-sm text-muted">{prompt.instructionsVi}</p>}
+                {showVi && <p className="mt-1 text-body text-muted">{prompt.instructionsVi}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button size="sm" variant="ghost" onClick={() => setShowVi((v) => !v)}>
                     {showVi ? L('Hide Vietnamese', 'Ẩn tiếng Việt') : L('Show Vietnamese', 'Hiện tiếng Việt')}
@@ -201,7 +201,7 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
                   )}
                 </div>
                 {showHints && (
-                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted" data-testid="writing-hints">
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-body text-muted" data-testid="writing-hints">
                     {prompt.hints.map((h) => (
                       <li key={h}>{h}</li>
                     ))}
@@ -239,7 +239,7 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
               spellCheck={false}
               maxLength={MAX_CHARS}
               placeholder={L('Start writing in English…', 'Bắt đầu viết bằng tiếng Anh…')}
-              className="min-h-[360px] resize-y border-0 bg-transparent px-4 py-3 text-[17px] leading-8 focus:border-0"
+              className="min-h-[360px] resize-y border-0 bg-transparent px-4 py-3 text-body-lg leading-8 focus:border-0"
               data-testid="writing-editor"
               aria-label={L('Your text', 'Bài viết của bạn')}
             />
@@ -248,7 +248,7 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-56 flex-1">
               <div
-                className="mb-1 flex justify-between text-xs text-muted tabular-nums"
+                className="mb-1 flex justify-between text-caption text-muted tabular-nums"
                 data-testid="writing-wordcount"
               >
                 <span>
@@ -263,17 +263,17 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
               </div>
               <ProgressBar value={Math.min(words, maxWords)} max={maxWords} tone={wordTone} />
               {words > 0 && words < minWords && (
-                <p className="mt-1 text-xs text-warning">
+                <p className="mt-1 text-caption text-warning">
                   {L(`Write at least ${minWords - words} more words.`, `Viết thêm ít nhất ${minWords - words} từ.`)}
                 </p>
               )}
               {words > maxWords && (
-                <p className="mt-1 text-xs text-warning">
+                <p className="mt-1 text-caption text-warning">
                   {L('Over the word limit – try to be more concise.', 'Vượt giới hạn số từ – hãy viết gọn hơn.')}
                 </p>
               )}
               {text.length >= MAX_CHARS * 0.9 && (
-                <p className="mt-1 text-xs text-warning tabular-nums" data-testid="writing-char-limit">
+                <p className="mt-1 text-caption text-warning tabular-nums" data-testid="writing-char-limit">
                   {text.length >= MAX_CHARS
                     ? L(
                         `Character limit reached (${MAX_CHARS}). Extra text is not added.`,
@@ -327,11 +327,11 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
         <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
           <Card className="p-4">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-muted">{L('Live analysis', 'Phân tích trực tiếp')}</h2>
+              <h2 className="text-body font-semibold text-muted">{L('Live analysis', 'Phân tích trực tiếp')}</h2>
             </div>
             <MetricsPanel metrics={metrics} />
           </Card>
-          <Card className="p-4 text-sm text-muted">
+          <Card className="p-4 text-body text-muted">
             <p className="mb-2 flex items-center gap-2 font-medium text-text">
               {L('After you submit', 'Sau khi nộp bài')} <AiBadge />
             </p>

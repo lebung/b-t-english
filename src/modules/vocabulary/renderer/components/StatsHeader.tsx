@@ -63,7 +63,7 @@ function ForecastChart({ forecast }: { forecast: VocabStats['forecast'] }) {
   const total = days.reduce((s, d) => s + d.count, 0)
   return (
     <div className="rounded-card border border-line bg-surface p-4" data-testid="vocab-forecast">
-      <div className="mb-2 flex items-center justify-between text-xs font-semibold text-muted">
+      <div className="mb-2 flex items-center justify-between text-caption font-semibold text-muted">
         <span>{L('14-day forecast', 'Dự báo 14 ngày')}</span>
         <span className="font-normal normal-case">{L(`${total} reviews`, `${total} lượt ôn`)}</span>
       </div>
@@ -106,7 +106,7 @@ function ForecastChart({ forecast }: { forecast: VocabStats['forecast'] }) {
           })}
         </svg>
       ) : (
-        <p className="py-8 text-center text-sm text-muted">{L('No reviews scheduled.', 'Chưa có lịch ôn.')}</p>
+        <p className="py-8 text-center text-body text-muted">{L('No reviews scheduled.', 'Chưa có lịch ôn.')}</p>
       )}
     </div>
   )

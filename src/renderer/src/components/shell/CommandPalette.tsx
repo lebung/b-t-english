@@ -117,13 +117,13 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                   } else if (e.key === 'Enter') go(results[active])
                 }}
                 placeholder={L('Search lessons, stories, words, settings…', 'Tìm bài học, phim, từ vựng, cài đặt…')}
-                className="h-14 flex-1 bg-transparent text-base outline-none placeholder:text-faint"
+                className="h-14 flex-1 bg-transparent text-body-lg outline-none placeholder:text-faint"
               />
               <Kbd>Esc</Kbd>
             </div>
             <ul className="max-h-[50vh] overflow-y-auto p-2">
               {q.trim() && results.length === 0 && (
-                <li className="px-3 py-6 text-center text-sm text-muted">{L('No results', 'Không có kết quả')}</li>
+                <li className="px-3 py-6 text-center text-body text-muted">{L('No results', 'Không có kết quả')}</li>
               )}
               {results.map((r, i) => {
                 const Icon = ICONS[r.kind]
@@ -139,8 +139,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                     >
                       <Icon className="size-4 shrink-0 text-accent" />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">{r.title}</span>
-                        <span className="block truncate text-xs text-muted">{r.subtitle}</span>
+                        <span className="block truncate text-body font-medium">{r.title}</span>
+                        <span className="block truncate text-caption text-muted">{r.subtitle}</span>
                       </span>
                       {i === active && <CornerDownLeft className="size-4 text-faint" />}
                     </button>

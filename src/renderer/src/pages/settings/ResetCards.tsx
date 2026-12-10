@@ -75,7 +75,7 @@ export function DangerConfirm({
         </>
       }
     >
-      <div className="space-y-3 text-sm">
+      <div className="space-y-3 text-body">
         <p className="flex items-start gap-2 rounded-control border border-danger/40 bg-danger/10 p-3 font-medium text-danger">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           Không thể hoàn tác và không có bản sao lưu. Dữ liệu bị xoá trên máy này, trên tài khoản online và trên mọi máy
@@ -123,7 +123,7 @@ export function ResetProgressCard() {
         <Eraser className="size-4" />
         Xoá quá trình học – chế độ {label}
       </h3>
-      <p className="mt-1 text-sm text-muted">
+      <p className="mt-1 text-body text-muted">
         Đưa chế độ {label} về con số 0 trên máy này và trên tài khoản online (nếu đã đăng nhập). Các chế độ khác giữ
         nguyên. Muốn xoá chế độ khác thì chuyển sang chế độ đó trước.
       </p>

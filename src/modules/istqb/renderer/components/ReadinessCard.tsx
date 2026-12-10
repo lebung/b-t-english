@@ -41,7 +41,7 @@ export function ReadinessCard({ r, compact = false }: { r: ReadinessResult; comp
               <span key={s} className={cx('h-1.5 flex-1 rounded-full', i <= at ? FILL[r.level] : 'bg-surface-3')} />
             ))}
           </div>
-          <div className="mt-1 grid grid-cols-4 text-[11px] text-faint">
+          <div className="mt-1 grid grid-cols-4 text-caption text-faint">
             {SCALE.map((s, i) => (
               <span
                 key={s}
@@ -64,10 +64,10 @@ export function ReadinessCard({ r, compact = false }: { r: ReadinessResult; comp
 
         {r.actions?.length > 0 && (
           <div className="rounded-card bg-accent/10 p-3">
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-accent">
+            <p className="flex items-center gap-1.5 text-caption font-semibold text-accent">
               <ListChecks className="size-4" /> Nên làm tiếp
             </p>
-            <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-sm" data-testid="istqb-readiness-actions">
+            <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-body" data-testid="istqb-readiness-actions">
               {r.actions.map((a) => (
                 <li key={a}>{a}</li>
               ))}
@@ -77,21 +77,21 @@ export function ReadinessCard({ r, compact = false }: { r: ReadinessResult; comp
 
         {r.criticalLos.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-muted">LO cần ôn gấp</p>
+            <p className="text-caption font-semibold text-muted">LO cần ôn gấp</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5" data-testid="istqb-readiness-critical">
               {r.criticalLos.slice(0, losShown).map((lo) => (
                 <button
                   key={lo}
                   type="button"
                   onClick={() => navigate(`/istqb/learn/${lo}`)}
-                  className="rounded-control border border-danger/40 px-2 py-0.5 text-xs text-danger tabular-nums transition-colors hover:bg-danger/10"
+                  className="rounded-control border border-danger/40 px-2 py-0.5 text-caption text-danger tabular-nums transition-colors hover:bg-danger/10"
                   title="Mở bài học"
                 >
                   {lo}
                 </button>
               ))}
               {r.criticalLos.length > losShown && (
-                <span className="self-center text-xs text-faint">+{r.criticalLos.length - losShown} LO</span>
+                <span className="self-center text-caption text-faint">+{r.criticalLos.length - losShown} LO</span>
               )}
             </div>
           </div>
@@ -99,10 +99,10 @@ export function ReadinessCard({ r, compact = false }: { r: ReadinessResult; comp
 
         {r.risks.length > 0 && (
           <div>
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+            <p className="flex items-center gap-1.5 text-caption font-semibold text-muted">
               <AlertTriangle className="size-3.5 text-warning" /> Rủi ro còn lại
             </p>
-            <ul className="mt-1 space-y-1 text-sm">
+            <ul className="mt-1 space-y-1 text-body">
               {(compact ? r.risks.slice(0, 4) : r.risks).map((e) => (
                 <li key={e} className="flex gap-2">
                   <span className="mt-2 size-1.5 shrink-0 rounded-full bg-warning" />
@@ -110,24 +110,24 @@ export function ReadinessCard({ r, compact = false }: { r: ReadinessResult; comp
                 </li>
               ))}
               {compact && r.risks.length > 4 && (
-                <li className="text-xs text-faint">+{r.risks.length - 4} rủi ro khác – xem ở Phân tích</li>
+                <li className="text-caption text-faint">+{r.risks.length - 4} rủi ro khác – xem ở Phân tích</li>
               )}
             </ul>
           </div>
         )}
 
         <details className="group rounded-control border border-line px-3 py-2" open={!compact}>
-          <summary className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-muted">
+          <summary className="flex cursor-pointer items-center gap-1.5 text-caption font-semibold text-muted">
             <ScrollText className="size-3.5" /> Bằng chứng ({r.evidence.length})
           </summary>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-body text-muted">
             {r.evidence.map((e) => (
               <li key={e}>{e}</li>
             ))}
           </ul>
         </details>
 
-        <p className="text-xs text-faint">
+        <p className="text-caption text-faint">
           Đánh giá dựa trên các đề chuẩn đã làm trong app; không phải điểm thi chính thức và không đảm bảo kết quả thi.
         </p>
       </div>

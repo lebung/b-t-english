@@ -57,7 +57,7 @@ export function ReportDetail({ id }: { id: number }) {
         {L('All reports', 'Tất cả báo cáo')}
       </Button>
       <Card className="mt-3 mb-6">
-        <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-muted">
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-body text-muted">
           <Badge tone="accent">{tx(PERIOD_LABELS[r.period])}</Badge>
           <span>{tx(r.label)}</span>
           <SourceBadge source={r.source} />
@@ -68,7 +68,7 @@ export function ReportDetail({ id }: { id: number }) {
         </h2>
         <p className="mt-2 text-muted">{a.summary}</p>
         {r.fallbackReason && (
-          <p className="mt-3 rounded-control border border-line bg-layer p-3 text-xs text-muted">
+          <p className="mt-3 rounded-control border border-line bg-layer p-3 text-caption text-muted">
             {L('Offline advice: ', 'Lời khuyên offline: ')}
             {r.fallbackReason}
           </p>
@@ -104,7 +104,7 @@ export function ReportDetail({ id }: { id: number }) {
             <ThumbsUp className="size-4 text-success" />
             {L('Strengths', 'Điểm mạnh')}
           </h3>
-          <ul className="list-disc space-y-1 pl-5 text-sm">
+          <ul className="list-disc space-y-1 pl-5 text-body">
             {a.strengths.length ? a.strengths.map((x) => <li key={x}>{x}</li>) : <li>{L('—', '—')}</li>}
           </ul>
         </Card>
@@ -113,7 +113,7 @@ export function ReportDetail({ id }: { id: number }) {
             <TriangleAlert className="size-4 text-warning" />
             {L('Concerns', 'Cần chú ý')}
           </h3>
-          <ul className="list-disc space-y-1 pl-5 text-sm">
+          <ul className="list-disc space-y-1 pl-5 text-body">
             {a.concerns.length ? a.concerns.map((x) => <li key={x}>{x}</li>) : <li>—</li>}
           </ul>
         </Card>
@@ -171,10 +171,10 @@ export function ReportDetail({ id }: { id: number }) {
                 <span className="font-semibold">
                   {fmt.date(d.day, { weekday: 'long', day: 'numeric', month: 'short' })}
                 </span>
-                <span className="text-xs text-muted">{min(d.minutes)}</span>
+                <span className="text-caption text-muted">{min(d.minutes)}</span>
               </div>
-              <div className="mt-1 text-sm text-accent">{d.focus}</div>
-              <ul className="mt-2 list-disc space-y-0.5 pl-5 text-sm text-muted">
+              <div className="mt-1 text-body text-accent">{d.focus}</div>
+              <ul className="mt-2 list-disc space-y-0.5 pl-5 text-body text-muted">
                 {d.activities.map((x) => (
                   <li key={x}>{x}</li>
                 ))}
@@ -182,7 +182,7 @@ export function ReportDetail({ id }: { id: number }) {
             </Card>
           ))}
         </div>
-        <p className="mt-2 text-xs text-faint">
+        <p className="mt-2 text-caption text-faint">
           {L(
             '“Apply” adds these lessons to your daily plan (Journey) for each day.',
             '“Áp dụng” thêm các bài này vào kế hoạch hằng ngày (Hành trình) của từng ngày.',
@@ -196,14 +196,14 @@ export function ReportDetail({ id }: { id: number }) {
             <GraduationCap className="size-4 text-accent" />
             {L('IELTS outlook', 'Dự báo IELTS')}
           </h3>
-          <p className="text-sm text-muted">{a.ieltsOutlook}</p>
+          <p className="text-body text-muted">{a.ieltsOutlook}</p>
         </Card>
         <Card>
           <h3 className="mb-2 flex items-center gap-2 font-semibold">
             <Heart className="size-4 text-danger" />
             {L('Motivation', 'Động lực')}
           </h3>
-          <p className="text-sm text-muted">{a.motivation}</p>
+          <p className="text-body text-muted">{a.motivation}</p>
         </Card>
       </div>
     </div>

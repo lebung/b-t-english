@@ -114,10 +114,10 @@ export default function JourneyPage() {
           <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 6, ease: 'linear' }}>
             <Compass className="size-12 text-accent" />
           </motion.div>
-          <div className="font-display text-xl font-semibold">
+          <div className="font-display text-subtitle font-semibold">
             {L('Designing your roadmap…', 'Đang thiết kế lộ trình của bạn…')}
           </div>
-          <p className="max-w-md text-sm text-muted">
+          <p className="max-w-md text-body text-muted">
             {L(
               'Looking at your levels, goals and interests to plan the next 12 weeks.',
               'Đang xem trình độ, mục tiêu và sở thích của bạn để lên kế hoạch 12 tuần tới.',
@@ -206,7 +206,7 @@ function RoadmapContent({
                     <WifiOff className="size-3" /> {L('Offline plan', 'Kế hoạch offline')}
                   </Badge>
                 )}
-                <span className="text-xs text-faint">
+                <span className="text-caption text-faint">
                   {L('Started', 'Bắt đầu')}{' '}
                   {fmt.date(data.startDate, { day: 'numeric', month: 'short', year: 'numeric' })}
                 </span>
@@ -225,10 +225,10 @@ function RoadmapContent({
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-4">
-            <Stat label={L('Now', 'Hiện tại')} value={<CefrBadge level={p.currentCefr} className="text-base" />} />
+            <Stat label={L('Now', 'Hiện tại')} value={<CefrBadge level={p.currentCefr} className="text-body-lg" />} />
             <Stat
               label={L('Target', 'Mục tiêu')}
-              value={<CefrBadge level={p.targetCefr} className="text-base" />}
+              value={<CefrBadge level={p.targetCefr} className="text-body-lg" />}
               sub={profile?.targetIelts ? `IELTS ${profile.targetIelts.toFixed(1)}` : undefined}
             />
             <Stat
@@ -269,7 +269,7 @@ function RoadmapContent({
               </div>
               <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
                 {s.milestones.map((m) => (
-                  <div key={`${m.title}-${m.week}-l`} className="flex items-center gap-2 text-xs">
+                  <div key={`${m.title}-${m.week}-l`} className="flex items-center gap-2 text-caption">
                     <Flag className="size-3.5 text-accent" />
                     {m.cefr && <CefrBadge level={m.cefr} />}
                     <span className="text-muted">
@@ -280,7 +280,7 @@ function RoadmapContent({
               </div>
             </div>
           )}
-          <p className="mt-4 flex gap-2 text-xs text-faint">
+          <p className="mt-4 flex gap-2 text-caption text-faint">
             <AlertTriangle className="size-3.5 shrink-0" />
             {p.note ||
               L(
@@ -293,14 +293,14 @@ function RoadmapContent({
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card>
-          <div className="mb-3 text-sm font-semibold text-muted">{L('Priority skills', 'Kỹ năng ưu tiên')}</div>
+          <div className="mb-3 text-body font-semibold text-muted">{L('Priority skills', 'Kỹ năng ưu tiên')}</div>
           <div className="flex flex-wrap gap-2">
             {s.prioritySkills.map((sk) => {
               const meta = SKILL_META[sk]
               return (
                 <span
                   key={sk}
-                  className="flex items-center gap-1.5 rounded-card border border-accent/30 bg-accent/10 px-3 py-1.5 text-sm font-medium"
+                  className="flex items-center gap-1.5 rounded-card border border-accent/30 bg-accent/10 px-3 py-1.5 text-body font-medium"
                 >
                   <meta.icon className="size-4 text-accent" />
                   {tx(meta.label)}
@@ -310,7 +310,7 @@ function RoadmapContent({
           </div>
           {s.interestThemes.length > 0 && (
             <>
-              <div className="mt-5 mb-2 text-sm font-semibold text-muted">{L('Themes', 'Chủ đề')}</div>
+              <div className="mt-5 mb-2 text-body font-semibold text-muted">{L('Themes', 'Chủ đề')}</div>
               <div className="flex flex-wrap gap-1.5">
                 {s.interestThemes.map((t) => (
                   <Badge key={t}>{t}</Badge>
@@ -320,7 +320,7 @@ function RoadmapContent({
           )}
         </Card>
         <Card className="lg:col-span-2">
-          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted">
+          <div className="mb-3 flex items-center gap-2 text-body font-semibold text-muted">
             <Clock className="size-4" /> {L('Daily routine', 'Thói quen mỗi ngày')}
           </div>
           <RoutineBar routine={s.dailyRoutine} />
@@ -345,9 +345,9 @@ function RoadmapContent({
 function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: string }) {
   return (
     <div className="rounded-card border border-line bg-surface-2/60 p-3">
-      <div className="text-[11px] text-muted">{label}</div>
-      <div className="mt-1 font-display text-xl font-semibold">{value}</div>
-      {sub && <div className="text-[11px] text-faint">{sub}</div>}
+      <div className="text-caption text-muted">{label}</div>
+      <div className="mt-1 font-display text-subtitle font-semibold">{value}</div>
+      {sub && <div className="text-caption text-faint">{sub}</div>}
     </div>
   )
 }
@@ -356,10 +356,10 @@ function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: st
 function GoalList({ title, items }: { title: string; items: string[] }) {
   return (
     <Card>
-      <div className="mb-3 text-sm font-semibold text-muted">{title}</div>
+      <div className="mb-3 text-body font-semibold text-muted">{title}</div>
       <ul className="space-y-2">
         {items.map((g) => (
-          <li key={g} className="flex gap-2 text-sm">
+          <li key={g} className="flex gap-2 text-body">
             <Check className="mt-0.5 size-4 shrink-0 text-accent" />
             {g}
           </li>
@@ -393,7 +393,7 @@ function RoutineBar({ routine }: { routine: RoadmapSummary['dailyRoutine'] }) {
         {routine.map((r, i) => {
           const meta = r.skill in SKILL_META ? SKILL_META[r.skill as keyof typeof SKILL_META] : moduleMeta(r.skill)
           return (
-            <li key={i} className="flex items-center gap-3 text-sm">
+            <li key={i} className="flex items-center gap-3 text-body">
               <span
                 className="size-2.5 shrink-0 rounded-full"
                 style={{ background: 'var(--accent)', opacity: OPACITY[i] ?? 0.2 }}
@@ -402,7 +402,7 @@ function RoutineBar({ routine }: { routine: RoadmapSummary['dailyRoutine'] }) {
               <span className="min-w-0 flex-1 truncate">
                 <span className="font-medium">{tx(meta.label)}</span> <span className="text-faint">· {r.activity}</span>
               </span>
-              <span className="text-xs text-muted tabular-nums">
+              <span className="text-caption text-muted tabular-nums">
                 {r.minutes} {L('min', 'phút')}
               </span>
             </li>
@@ -435,7 +435,7 @@ function WeekTimeline({ data, onChange }: { data: RoadmapView; onChange: (r: Roa
 
   return (
     <div>
-      <div className="mb-3 text-xs text-faint">
+      <div className="mb-3 text-caption text-faint">
         {L(
           `${doneCount} of ${data.weeks.length} weeks completed`,
           `Đã hoàn thành ${doneCount}/${data.weeks.length} tuần`,
@@ -470,7 +470,7 @@ function WeekTimeline({ data, onChange }: { data: RoadmapView; onChange: (r: Roa
                       : L('Mark week as done', 'Đánh dấu tuần đã xong')
                   }
                   className={cx(
-                    'relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border-2 font-display text-sm font-semibold transition',
+                    'relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border-2 font-display text-body font-semibold transition',
                     done
                       ? 'border-success bg-success text-bg'
                       : current
@@ -494,7 +494,7 @@ function WeekTimeline({ data, onChange }: { data: RoadmapView; onChange: (r: Roa
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs text-faint">
+                        <span className="text-caption text-faint">
                           {L('Week', 'Tuần')} {w.weekIndex}
                         </span>
                         {current && <Badge tone="accent">{L('this week', 'tuần này')}</Badge>}
@@ -528,7 +528,7 @@ function WeekTimeline({ data, onChange }: { data: RoadmapView; onChange: (r: Roa
                       >
                         <ul className="space-y-1.5 pt-3">
                           {w.objectives.map((o) => (
-                            <li key={o} className="flex gap-2 text-sm text-muted">
+                            <li key={o} className="flex gap-2 text-body text-muted">
                               <span className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
                               {o}
                             </li>
@@ -569,7 +569,7 @@ function NotesCard({ data, onChange }: { data: RoadmapView; onChange: (r: Roadma
   return (
     <Card>
       <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm font-semibold text-muted">
+        <div className="flex items-center gap-2 text-body font-semibold text-muted">
           <NotebookPen className="size-4" /> {L('My notes', 'Ghi chú của tôi')}
         </div>
         <Button

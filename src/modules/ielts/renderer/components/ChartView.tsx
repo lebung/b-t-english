@@ -26,7 +26,7 @@ const PAD = { l: 48, r: 12, t: 12, b: 64 }
 function Legend({ series }: { series: Series[] }) {
   if (series.length < 2) return null
   return (
-    <div className="mt-1 flex flex-wrap justify-center gap-3 text-xs">
+    <div className="mt-1 flex flex-wrap justify-center gap-3 text-caption">
       {series.map((s, i) => (
         <span key={s.name} className="inline-flex items-center gap-1">
           <span className="size-2.5 rounded-control" style={{ background: COLORS[i % COLORS.length] }} />
@@ -221,7 +221,7 @@ function Table({ s }: { s: Spec }) {
   const [head, ...rows] = s.rows ?? []
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-sm">
+      <table className="w-full border-collapse text-body">
         <thead>
           <tr>
             {head?.map((h, i) => (
@@ -250,7 +250,7 @@ function Table({ s }: { s: Spec }) {
 // Sơ đồ quy trình
 function Process({ s }: { s: Spec }) {
   return (
-    <ol className="mx-auto max-w-md space-y-1 text-sm">
+    <ol className="mx-auto max-w-md space-y-1 text-body">
       {s.steps?.map((st, i) => (
         <li key={st.id}>
           <div className="rounded-control border border-line bg-surface-2 px-3 py-2">
@@ -309,7 +309,7 @@ function Maps({ s }: { s: Spec }) {
               )
             })}
           </svg>
-          <figcaption className="mt-1 text-center text-xs font-medium">{snap.label}</figcaption>
+          <figcaption className="mt-1 text-center text-caption font-medium">{snap.label}</figcaption>
         </figure>
       ))}
     </div>
@@ -341,10 +341,10 @@ export function ChartView({ chart }: { chart: ChartSpec }) {
     )
   return (
     <figure className="space-y-1" data-testid="ielts-chart">
-      {s.title && <figcaption className="text-center text-sm font-semibold">{s.title}</figcaption>}
-      {s.unit && s.kind !== 'table' && <div className="text-center text-xs text-muted">{s.unit}</div>}
+      {s.title && <figcaption className="text-center text-body font-semibold">{s.title}</figcaption>}
+      {s.unit && s.kind !== 'table' && <div className="text-center text-caption text-muted">{s.unit}</div>}
       {body}
-      {s.notes && <p className="text-center text-xs text-muted">{s.notes}</p>}
+      {s.notes && <p className="text-center text-caption text-muted">{s.notes}</p>}
     </figure>
   )
 }

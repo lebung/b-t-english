@@ -91,7 +91,7 @@ export function WordDetail({
           </>
         }
       >
-        <div className="space-y-5 text-sm" data-testid="vocab-detail">
+        <div className="space-y-5 text-body" data-testid="vocab-detail">
           <div className="flex flex-wrap items-center gap-3">
             <SpeakButton text={item.word} size="sm" />
             {item.ipa && <span className="font-mono text-muted">{item.ipa}</span>}
@@ -102,12 +102,12 @@ export function WordDetail({
             {item.topic && <Badge tone="accent">{item.topic}</Badge>}
           </div>
           <div>
-            {item.meaningVi && <p className="text-base font-medium">{item.meaningVi}</p>}
+            {item.meaningVi && <p className="text-body-lg font-medium">{item.meaningVi}</p>}
             {item.meaningEn && <p className="mt-1 text-muted">{item.meaningEn}</p>}
           </div>
           {item.examples.length > 0 && (
             <div>
-              <h3 className="mb-1.5 text-xs font-semibold text-muted">{L('Examples', 'Ví dụ')}</h3>
+              <h3 className="mb-1.5 text-caption font-semibold text-muted">{L('Examples', 'Ví dụ')}</h3>
               <ul className="space-y-1.5">
                 {item.examples.map((e) => (
                   <li key={e} className="flex items-start gap-2">
@@ -120,7 +120,9 @@ export function WordDetail({
           )}
           {item.context && (
             <div>
-              <h3 className="mb-1.5 text-xs font-semibold text-muted">{L('Where you met it', 'Ngữ cảnh gặp từ')}</h3>
+              <h3 className="mb-1.5 text-caption font-semibold text-muted">
+                {L('Where you met it', 'Ngữ cảnh gặp từ')}
+              </h3>
               <p className="border-l-2 border-accent/50 pl-3 text-muted italic">
                 <Highlight text={item.context} word={item.word} />
               </p>
@@ -129,7 +131,7 @@ export function WordDetail({
           {(item.collocations.length > 0 || item.idioms.length > 0 || item.phrasalVerbs.length > 0) && (
             <div className="flex flex-wrap gap-1.5">
               {[...item.collocations, ...item.phrasalVerbs, ...item.idioms].map((c) => (
-                <span key={c} className="rounded-control border border-line bg-surface-2 px-2 py-1 text-xs">
+                <span key={c} className="rounded-control border border-line bg-surface-2 px-2 py-1 text-caption">
                   {c}
                 </span>
               ))}
@@ -152,7 +154,7 @@ export function WordDetail({
             />
             <Info label={L('Reviews / lapses', 'Lượt ôn / quên')} value={`${r.reps} / ${r.lapses}`} />
           </div>
-          <p className="text-xs text-faint">
+          <p className="text-caption text-faint">
             {L(`Saved ${fmt.relative(item.createdAt)}`, `Đã lưu ${fmt.relative(item.createdAt)}`)}
           </p>
         </div>
@@ -177,7 +179,7 @@ export function WordDetail({
 function Info({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
-      <div className="text-[11px] font-semibold text-faint">{label}</div>
+      <div className="text-caption font-semibold text-faint">{label}</div>
       <div className="mt-1">{value}</div>
     </div>
   )

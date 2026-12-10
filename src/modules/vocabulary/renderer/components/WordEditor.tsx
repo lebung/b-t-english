@@ -207,7 +207,7 @@ export function WordEditor({
                 </Button>
               </div>
             </Field>
-            <div className="mt-2 text-xs text-faint">
+            <div className="mt-2 text-caption text-faint">
               {lookup.result === null &&
                 L(
                   'Not in the offline dictionary – fill in the details yourself or ask AI.',
@@ -320,7 +320,7 @@ function ListLimit({ text, max, commas }: { text: string; max: number; commas?: 
   const n = splitList(text, commas).length
   if (n <= max) return null
   return (
-    <span className="block text-xs text-warning">
+    <span className="block text-caption text-warning">
       {L(`Only the first ${max} of ${n} are kept.`, `Chỉ giữ ${max} mục đầu (đang có ${n}).`)}
     </span>
   )

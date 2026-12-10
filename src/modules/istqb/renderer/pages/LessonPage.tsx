@@ -75,14 +75,14 @@ export default function IstqbLessonPage() {
             </>
           }
         />
-        {err && <p className="-mt-3 text-sm text-danger">{err}</p>}
+        {err && <p className="-mt-3 text-body text-danger">{err}</p>}
       </div>
 
       <Panel>
         <div className="flex flex-wrap items-center gap-2">
           <Badge>{data.lo}</Badge>
           <Badge tone="info">K{data.k}</Badge>
-          {l && <span className="text-xs text-faint">Syllabus mục {l.syllabusRef}</span>}
+          {l && <span className="text-caption text-faint">Syllabus mục {l.syllabusRef}</span>}
           <Button
             size="sm"
             variant="ghost"
@@ -95,29 +95,31 @@ export default function IstqbLessonPage() {
             Tra TBoK
           </Button>
         </div>
-        <p className="mt-2 text-sm" lang="en">
+        <p className="mt-2 text-body" lang="en">
           {data.loText}
         </p>
         <div className="mt-4 border-t border-line pt-3" data-testid="istqb-lesson-mastery">
           {m ? (
             <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2 text-sm">
+              <div className="flex flex-wrap items-center gap-2 text-body">
                 <StatusPill status={learnStatusOf(m.shownBand)} />
                 <BandBadge band={m.shownBand} />
                 <span className="text-muted">
                   {m.sessions} phiên · {CONFIDENCE[m.confidence]}
                 </span>
-                <span className="ml-auto text-xs text-faint">
+                <span className="ml-auto text-caption text-faint">
                   {data.practiceQuestions} câu luyện tập trong ngân hàng
                 </span>
               </div>
               <Meter label="Tỉ lệ đúng của bạn" value={m.pct} detail={`${m.correct}/${m.answered} câu`} />
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-2 text-sm">
+            <div className="flex flex-wrap items-center gap-2 text-body">
               <StatusPill status="new" />
               <span className="text-muted">Bạn chưa làm câu nào thuộc LO này.</span>
-              <span className="ml-auto text-xs text-faint">{data.practiceQuestions} câu luyện tập trong ngân hàng</span>
+              <span className="ml-auto text-caption text-faint">
+                {data.practiceQuestions} câu luyện tập trong ngân hàng
+              </span>
             </div>
           )}
         </div>
@@ -128,19 +130,19 @@ export default function IstqbLessonPage() {
       ) : (
         <>
           {l.summaryVi && (
-            <Callout tone="accent" icon={Lightbulb} title="Ý chính" className="text-[15px]">
+            <Callout tone="accent" icon={Lightbulb} title="Ý chính" className="text-body-lg">
               <p className="font-medium">{l.summaryVi}</p>
             </Callout>
           )}
           <Panel title="Bài học" icon={GraduationCap}>
-            <Markdown text={l.bodyVi} className="max-w-[72ch] text-[15px] leading-7" />
+            <Markdown text={l.bodyVi} className="max-w-[72ch] text-body-read" />
           </Panel>
           {l.trapsVi.length > 0 && (
             <Panel title="Bẫy thường gặp trong đề" icon={TriangleAlert} tone="warning">
-              <ul className="space-y-2 text-sm" data-testid="istqb-lesson-traps">
+              <ul className="space-y-2 text-body" data-testid="istqb-lesson-traps">
                 {l.trapsVi.map((t, i) => (
                   <li key={i} className="flex gap-2.5">
-                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-warning/15 text-[11px] font-bold text-warning">
+                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-warning/15 text-caption font-bold text-warning">
                       {i + 1}
                     </span>
                     <span>{t}</span>
@@ -153,7 +155,7 @@ export default function IstqbLessonPage() {
             <Panel title="Dễ nhầm" icon={Shuffle} tone="info">
               <div className="grid gap-3 md:grid-cols-2">
                 {l.confuseVi.map((c, i) => (
-                  <div key={i} className="rounded-card border border-line bg-surface-2/50 p-3 text-sm">
+                  <div key={i} className="rounded-card border border-line bg-surface-2/50 p-3 text-body">
                     <p className="flex flex-wrap items-center gap-1.5 font-semibold" lang="en">
                       <span className="rounded-control bg-surface-3 px-1.5">{c.a}</span>
                       <span className="text-faint">↔</span>
@@ -184,7 +186,7 @@ export default function IstqbLessonPage() {
               <span
                 key={t.slug}
                 title={t.definition}
-                className="rounded-control border border-line bg-surface-2/50 px-2 py-0.5 text-xs"
+                className="rounded-control border border-line bg-surface-2/50 px-2 py-0.5 text-caption"
               >
                 <span lang="en">{t.name}</span> <span className="text-faint">· {t.termVi}</span>
               </span>
@@ -193,7 +195,7 @@ export default function IstqbLessonPage() {
         </Panel>
       )}
 
-      {data.originLabel && <p className="text-xs text-faint">{data.originLabel}</p>}
+      {data.originLabel && <p className="text-caption text-faint">{data.originLabel}</p>}
 
       <nav className="grid grid-cols-2 gap-3" aria-label="Bài trước và bài sau">
         {data.prev ? (
@@ -204,7 +206,7 @@ export default function IstqbLessonPage() {
           >
             <ArrowLeft className="size-4 shrink-0 text-muted" />
             <span>
-              <span className="block text-xs text-muted">Bài trước</span>
+              <span className="block text-caption text-muted">Bài trước</span>
               <span className="font-semibold tabular-nums">{data.prev}</span>
             </span>
           </button>
@@ -219,7 +221,7 @@ export default function IstqbLessonPage() {
             className="flex items-center justify-end gap-3 rounded-card border border-line bg-surface p-4 text-right transition-colors hover:border-line-strong"
           >
             <span>
-              <span className="block text-xs text-muted">Bài tiếp theo</span>
+              <span className="block text-caption text-muted">Bài tiếp theo</span>
               <span className="font-semibold tabular-nums">{data.next}</span>
             </span>
             <ArrowRight className="size-4 shrink-0 text-muted" />

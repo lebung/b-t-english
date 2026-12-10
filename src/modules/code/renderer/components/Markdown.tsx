@@ -84,7 +84,7 @@ function Blocks({ blocks, refs }: { blocks: Block[]; refs: Map<string, string> }
             return <CodeBlock key={i} code={b.code} />
           case 'note':
             return (
-              <div key={i} className="flex gap-3 rounded-card border border-info/30 bg-info/10 p-4 text-sm">
+              <div key={i} className="flex gap-3 rounded-card border border-info/30 bg-info/10 p-4 text-body">
                 <Info className="mt-0.5 size-4 shrink-0 text-info" />
                 <div className="min-w-0 space-y-2">
                   <Markdown text={b.body} />
@@ -100,7 +100,7 @@ function Blocks({ blocks, refs }: { blocks: Block[]; refs: Map<string, string> }
           case 'table':
             return (
               <div key={i} className="overflow-x-auto">
-                <table className="w-full border-collapse text-sm">
+                <table className="w-full border-collapse text-body">
                   <thead>
                     <tr>
                       {b.head.map((c, j) => (

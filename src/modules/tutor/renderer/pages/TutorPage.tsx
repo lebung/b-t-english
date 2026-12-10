@@ -97,7 +97,7 @@ export default function TutorPage() {
           ) : list.error ? (
             <ErrorState compact error={list.error} onRetry={list.reload} />
           ) : !list.data?.length ? (
-            <p className="px-3 py-6 text-center text-sm text-muted">
+            <p className="px-3 py-6 text-center text-body text-muted">
               {debounced
                 ? L('No conversation matches.', 'Không có cuộc hội thoại phù hợp.')
                 : L('No conversations yet.', 'Chưa có cuộc hội thoại nào.')}
@@ -188,11 +188,11 @@ function ConversationItem({
       >
         <Icon className="mt-0.5 size-4 shrink-0 text-accent" />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-medium">{c.title}</div>
-          <div className="truncate text-xs text-faint">
+          <div className="truncate text-body font-medium">{c.title}</div>
+          <div className="truncate text-caption text-faint">
             {c.match || c.lastMessage || L('No messages yet', 'Chưa có tin nhắn')}
           </div>
-          <div className="text-[11px] text-faint">{fmt.relative(c.updatedAt)}</div>
+          <div className="text-caption text-faint">{fmt.relative(c.updatedAt)}</div>
         </div>
         <div className="flex opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
           <IconButton
@@ -318,7 +318,7 @@ function TutorHome({
         <h1 className="font-display text-3xl font-semibold tracking-tight">
           {L('Chat with your AI tutor', 'Trò chuyện với gia sư AI')}
         </h1>
-        <p className="mt-1 text-sm text-muted">
+        <p className="mt-1 text-body text-muted">
           {L(
             'Choose a tutor style. Every message gets a natural reply, corrections with Vietnamese explanations and useful new words.',
             'Chọn phong cách gia sư. Mỗi tin nhắn đều được trả lời tự nhiên, sửa lỗi kèm giải thích tiếng Việt và gợi ý từ mới.',
@@ -378,7 +378,7 @@ function TutorHome({
                 </div>
                 <div className="min-w-0">
                   <div className="font-semibold">{tx({ en: mi.en, vi: mi.vi })}</div>
-                  <div className="text-xs text-faint">{tx(mi.bestFor)}</div>
+                  <div className="text-caption text-faint">{tx(mi.bestFor)}</div>
                 </div>
                 {m === defaultMode && (
                   <Badge tone="accent" className="ml-auto">
@@ -386,7 +386,7 @@ function TutorHome({
                   </Badge>
                 )}
               </div>
-              <p className="mt-3 text-sm text-muted">{tx({ en: mi.descEn, vi: mi.descVi })}</p>
+              <p className="mt-3 text-body text-muted">{tx({ en: mi.descEn, vi: mi.descVi })}</p>
             </button>
           )
         })}
@@ -403,7 +403,7 @@ function TutorHome({
         >
           {L('Start a conversation', 'Bắt đầu trò chuyện')}
         </Button>
-        <span className="text-sm text-muted">{L('or try a starter:', 'hoặc thử câu mở đầu:')}</span>
+        <span className="text-body text-muted">{L('or try a starter:', 'hoặc thử câu mở đầu:')}</span>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {info.starters.map((s) => (
@@ -412,7 +412,7 @@ function TutorHome({
             title={s.vi}
             onClick={() => void start(s.text)}
             disabled={creating}
-            className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-sm transition hover:border-accent disabled:opacity-50"
+            className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-body transition hover:border-accent disabled:opacity-50"
           >
             {s.text}
           </button>
@@ -422,7 +422,7 @@ function TutorHome({
       <Section title={L('My recurring mistakes', 'Lỗi hay lặp lại của tôi')} className="mt-10">
         <MistakesPanel limit={20} compact />
       </Section>
-      <p className="text-xs text-faint">
+      <p className="text-caption text-faint">
         {L(
           'Tip: click any word in a tutor reply to look it up and save it to your word bank.',
           'Mẹo: bấm vào bất kỳ từ nào trong câu trả lời của gia sư để tra nghĩa và lưu vào kho từ.',

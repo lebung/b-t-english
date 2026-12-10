@@ -79,7 +79,7 @@ function Notebook({ nb, L, onChanged }: { nb: BookNotebook; L: ReturnType<typeof
   return (
     <div className="space-y-4" data-testid="book-notebook">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="mr-auto text-sm text-muted" data-testid="notebook-summary">
+        <p className="mr-auto text-body text-muted" data-testid="notebook-summary">
           {L(
             `${en(nb.notes.length, 'highlight or note', 'highlights and notes')} · ${en(nb.words.length, 'saved word')}`,
             `${nb.notes.length} đoạn tô sáng và ghi chú · ${nb.words.length} từ đã lưu`,
@@ -133,7 +133,7 @@ function Notebook({ nb, L, onChanged }: { nb: BookNotebook; L: ReturnType<typeof
               return (
                 <Fragment key={n.id}>
                   {head && (
-                    <p className="pt-2 text-xs font-semibold tracking-wide text-muted uppercase">
+                    <p className="pt-2 text-caption font-semibold tracking-wide text-muted uppercase">
                       {L(`Chapter ${n.idx + 1}`, `Chương ${n.idx + 1}`)} · {n.chapterTitle}
                     </p>
                   )}
@@ -154,12 +154,12 @@ function Notebook({ nb, L, onChanged }: { nb: BookNotebook; L: ReturnType<typeof
                 <div className="min-w-0 flex-1">
                   <p>
                     <span className="font-semibold">{w.word}</span>
-                    {w.ipa && <span className="ml-2 text-xs text-muted">{w.ipa}</span>}
-                    <span className="ml-2 text-sm">{w.meaningVi}</span>
+                    {w.ipa && <span className="ml-2 text-caption text-muted">{w.ipa}</span>}
+                    <span className="ml-2 text-body">{w.meaningVi}</span>
                   </p>
-                  {w.example && <p className="mt-0.5 line-clamp-2 text-xs text-muted italic">{w.example}</p>}
+                  {w.example && <p className="mt-0.5 line-clamp-2 text-caption text-muted italic">{w.example}</p>}
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-1 text-xs text-muted">
+                <div className="flex shrink-0 flex-col items-end gap-1 text-caption text-muted">
                   <Badge>{L(...STATE_LABEL[w.state])}</Badge>
                   <span>{L(`ch. ${w.idx + 1}`, `chương ${w.idx + 1}`)}</span>
                 </div>
@@ -215,7 +215,7 @@ export function BookSearchPanel({ bookId }: { bookId: string }) {
       )}
       {data && data.total > 0 && (
         <>
-          <p className="text-sm text-muted" data-testid="book-search-summary">
+          <p className="text-body text-muted" data-testid="book-search-summary">
             {L(
               `${en(data.total, 'match', 'matches')} in ${en(data.chapters, 'chapter')}`,
               `${data.total} chỗ ở ${data.chapters} chương`,
@@ -232,11 +232,11 @@ export function BookSearchPanel({ bookId }: { bookId: string }) {
                     onClick={() => navigate(chapterAt(bookId, h.idx, h.para))}
                     data-testid={`book-search-hit-${i}`}
                   >
-                    <span className="block text-xs text-muted">
+                    <span className="block text-caption text-muted">
                       {L(`Chapter ${h.idx + 1}`, `Chương ${h.idx + 1}`)} · {h.chapterTitle} ·{' '}
                       {L(`paragraph ${h.para + 1}`, `đoạn ${h.para + 1}`)}
                     </span>
-                    <span className="text-sm">
+                    <span className="text-body">
                       {h.before}
                       <mark className="rounded-control bg-amber-400/40 px-0.5 text-text">{h.match}</mark>
                       {h.after}
@@ -273,7 +273,10 @@ function NoteRow({ bookId, note, onChanged }: { bookId: string; note: BookNote; 
     }
   }
   return (
-    <div className="group flex gap-1 rounded-card transition hover:bg-surface-2" data-testid={`notebook-row-${note.id}`}>
+    <div
+      className="group flex gap-1 rounded-card transition hover:bg-surface-2"
+      data-testid={`notebook-row-${note.id}`}
+    >
       <button
         className="flex min-w-0 flex-1 gap-3 rounded-control p-2 text-left"
         onClick={() => navigate(chapterAt(bookId, note.idx, note.para))}
@@ -282,9 +285,9 @@ function NoteRow({ bookId, note, onChanged }: { bookId: string; note: BookNote; 
       >
         <span className={cx('mt-1 w-1 shrink-0 self-stretch rounded-full', HIGHLIGHT_DOT[note.color])} />
         <span className="min-w-0 flex-1 space-y-1">
-          <span className="line-clamp-4 block text-sm leading-relaxed">“{note.text}”</span>
+          <span className="line-clamp-4 block text-body leading-relaxed">“{note.text}”</span>
           {note.note.trim() && !editing && (
-            <span className="block rounded-control bg-surface-2 px-2 py-1 text-sm text-muted">
+            <span className="block rounded-control bg-surface-2 px-2 py-1 text-body text-muted">
               <NotebookPen className="mr-1 inline size-3.5" />
               {note.note}
             </span>

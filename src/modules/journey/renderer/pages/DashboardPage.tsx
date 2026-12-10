@@ -96,7 +96,7 @@ export default function DashboardPage() {
       >
         <div className="relative flex flex-wrap items-center justify-between gap-6">
           <div className="min-w-0">
-            <div className="text-sm text-muted">
+            <div className="text-body text-muted">
               {fmt.date(now.toISOString(), { weekday: 'long', day: 'numeric', month: 'long' })}
             </div>
             <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight md:text-4xl">
@@ -107,7 +107,7 @@ export default function DashboardPage() {
                 </>
               ) : null}
             </h1>
-            <p className="mt-2 max-w-xl text-sm text-muted">
+            <p className="mt-2 max-w-xl text-body text-muted">
               {game?.streak.activeToday
                 ? L(
                     'You have studied today. Keep the momentum going!',
@@ -124,7 +124,7 @@ export default function DashboardPage() {
                     )}
             </p>
             {profile?.overallCefr && (
-              <div className="mt-3 flex items-center gap-2 text-xs text-muted">
+              <div className="mt-3 flex items-center gap-2 text-caption text-muted">
                 <span>{L('Level now', 'Trình độ hiện tại')}</span>
                 <CefrBadge level={profile.overallCefr} />
                 <ArrowRight className="size-3" />
@@ -146,8 +146,8 @@ export default function DashboardPage() {
                 <span className="font-display text-lg">{game?.level ?? 1}</span>
               </ProgressRing>
               <div>
-                <div className="text-sm font-semibold">{game?.levelTitle ?? L('Explorer', 'Nhà thám hiểm')}</div>
-                <div className="text-xs text-muted tabular-nums">
+                <div className="text-body font-semibold">{game?.levelTitle ?? L('Explorer', 'Nhà thám hiểm')}</div>
+                <div className="text-caption text-muted tabular-nums">
                   {game ? `${fmt.number(game.xpIntoLevel)} / ${fmt.number(game.xpForNextLevel)} XP` : '…'}
                 </div>
               </div>
@@ -171,7 +171,7 @@ export default function DashboardPage() {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">{L('Find your real level', 'Xác định trình độ thật của bạn')}</div>
-                <p className="text-sm text-muted">
+                <p className="text-body text-muted">
                   {L(
                     'A 15-minute adaptive test sets every skill accurately.',
                     'Bài kiểm tra thích ứng 15 phút giúp xếp lớp chính xác từng kỹ năng.',
@@ -190,7 +190,7 @@ export default function DashboardPage() {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">{L('Build your roadmap', 'Tạo lộ trình của bạn')}</div>
-                <p className="text-sm text-muted">
+                <p className="text-body text-muted">
                   {L(
                     '12 weeks planned around your goals and interests.',
                     '12 tuần được thiết kế theo mục tiêu và sở thích của bạn.',
@@ -209,11 +209,11 @@ export default function DashboardPage() {
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <ProgressRing value={planPct} size={48} stroke={5}>
-                  <span className="text-xs">{Math.round(planPct * 100)}%</span>
+                  <span className="text-caption">{Math.round(planPct * 100)}%</span>
                 </ProgressRing>
                 <div>
-                  <h2 className="font-display text-xl font-semibold">{L("Today's plan", 'Kế hoạch hôm nay')}</h2>
-                  <p className="text-xs text-muted">
+                  <h2 className="font-display text-subtitle font-semibold">{L("Today's plan", 'Kế hoạch hôm nay')}</h2>
+                  <p className="text-caption text-muted">
                     {plan
                       ? L(
                           `${plan.doneCount}/${activeLessons.length} done · about ${plan.totalMinutes} min`,
@@ -242,7 +242,7 @@ export default function DashboardPage() {
                   <motion.div
                     initial={{ opacity: 0, scale: 0.97 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="mt-4 flex items-center gap-3 rounded-card border border-success/30 bg-success/10 p-3 text-sm"
+                    className="mt-4 flex items-center gap-3 rounded-card border border-success/30 bg-success/10 p-3 text-body"
                   >
                     <Trophy className="size-5 text-success" />
                     {L(
@@ -287,7 +287,7 @@ export default function DashboardPage() {
 
           <div className="grid gap-4 md:grid-cols-2">
             <Card>
-              <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted">
+              <div className="mb-3 flex items-center gap-2 text-body font-semibold text-muted">
                 <History className="size-4" /> {L('Continue where you left off', 'Tiếp tục từ lần trước')}
               </div>
               {dash.data?.continue ? (
@@ -300,31 +300,33 @@ export default function DashboardPage() {
                     const meta = moduleMeta(dash.data.continue.module)
                     const Icon = meta.icon
                     return (
-                      <span className={`flex size-11 shrink-0 items-center justify-center rounded-control ${meta.tone}`}>
+                      <span
+                        className={`flex size-11 shrink-0 items-center justify-center rounded-control ${meta.tone}`}
+                      >
                         <Icon className="size-5" />
                       </span>
                     )
                   })()}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{dash.data.continue.title}</span>
-                    <span className="text-xs text-faint">
+                    <span className="text-caption text-faint">
                       {tx(moduleMeta(dash.data.continue.module).label)} · {fmt.relative(dash.data.continue.at)}
                     </span>
                   </span>
                   <ArrowRight className="size-4 text-faint transition group-hover:translate-x-0.5 group-hover:text-text" />
                 </button>
               ) : (
-                <p className="text-sm text-faint">
+                <p className="text-body text-faint">
                   {L('Your recent lessons will appear here.', 'Bài học gần đây của bạn sẽ hiện ở đây.')}
                 </p>
               )}
             </Card>
             <Card className="relative overflow-hidden">
-              <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted">
+              <div className="mb-3 flex items-center gap-2 text-body font-semibold text-muted">
                 <Lightbulb className="size-4 text-warning" /> {L('Tip of the day', 'Mẹo hôm nay')}
               </div>
               {dash.data ? (
-                <p className="text-sm leading-relaxed">{tx(dash.data.tip)}</p>
+                <p className="text-body leading-relaxed">{tx(dash.data.tip)}</p>
               ) : (
                 <Skeleton className="h-12" />
               )}
@@ -340,7 +342,7 @@ export default function DashboardPage() {
               </div>
               <div className="flex-1">
                 <div className="font-display text-2xl font-semibold tabular-nums">{dueCards}</div>
-                <div className="text-xs text-muted">{L('flashcards due', 'thẻ cần ôn')}</div>
+                <div className="text-caption text-muted">{L('flashcards due', 'thẻ cần ôn')}</div>
               </div>
               <Button
                 variant={dueCards > 0 ? 'primary' : 'secondary'}
@@ -354,7 +356,7 @@ export default function DashboardPage() {
 
           <Card>
             <div className="mb-3 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm font-semibold text-muted">
+              <div className="flex items-center gap-2 text-body font-semibold text-muted">
                 <Target className="size-4" /> {L('Daily quests', 'Nhiệm vụ hằng ngày')}
               </div>
             </div>
@@ -366,7 +368,7 @@ export default function DashboardPage() {
                     return (
                       <li key={q.id}>
                         <button className="w-full text-left" onClick={() => navigate(q.route || '/')}>
-                          <div className="flex items-center justify-between gap-2 text-sm">
+                          <div className="flex items-center justify-between gap-2 text-body">
                             <span className={complete ? 'text-muted line-through' : ''}>{L(q.title, q.titleVi)}</span>
                             <Badge tone={complete ? 'success' : 'accent'}>+{q.xpReward} XP</Badge>
                           </div>
@@ -376,7 +378,7 @@ export default function DashboardPage() {
                             className="mt-1.5 h-1.5"
                             tone={complete ? 'success' : 'accent'}
                           />
-                          <div className="mt-1 text-[11px] text-faint tabular-nums">
+                          <div className="mt-1 text-caption text-faint tabular-nums">
                             {q.progress}/{q.target}
                           </div>
                         </button>
@@ -385,7 +387,7 @@ export default function DashboardPage() {
                   })}
                 </ul>
               ) : (
-                <p className="text-sm text-faint">{L('No quests today.', 'Hôm nay chưa có nhiệm vụ.')}</p>
+                <p className="text-body text-faint">{L('No quests today.', 'Hôm nay chưa có nhiệm vụ.')}</p>
               )
             ) : quests.error ? (
               <ErrorState error={quests.error} onRetry={quests.reload} compact />
@@ -395,7 +397,7 @@ export default function DashboardPage() {
           </Card>
 
           <Card>
-            <div className="mb-2 text-sm font-semibold text-muted">{L('This week', 'Tuần này')}</div>
+            <div className="mb-2 text-body font-semibold text-muted">{L('This week', 'Tuần này')}</div>
             {stats.data ? (
               <WeeklyChart days={stats.data.last7} goal={profile?.dailyMinutes ?? 20} />
             ) : stats.error ? (
@@ -407,7 +409,7 @@ export default function DashboardPage() {
 
           {dash.data?.roadmap && (
             <Card interactive onClick={() => navigate('/journey')}>
-              <div className="mb-1 flex items-center gap-2 text-sm font-semibold text-muted">
+              <div className="mb-1 flex items-center gap-2 text-body font-semibold text-muted">
                 <Map className="size-4" /> {L('Roadmap', 'Lộ trình')}
               </div>
               <div className="font-semibold">{dash.data.roadmap.headline}</div>
@@ -416,7 +418,7 @@ export default function DashboardPage() {
                 max={dash.data.roadmap.totalWeeks}
                 className="mt-3"
               />
-              <div className="mt-1.5 text-xs text-faint">
+              <div className="mt-1.5 text-caption text-faint">
                 {L(
                   `Week ${dash.data.roadmap.currentWeek} of ${dash.data.roadmap.totalWeeks}`,
                   `Tuần ${dash.data.roadmap.currentWeek}/${dash.data.roadmap.totalWeeks}`,
@@ -438,7 +440,7 @@ function HeroStat({ icon, value, label }: { icon: ReactNode; value: string; labe
         {icon}
         <span className="font-display text-2xl font-semibold tabular-nums">{value}</span>
       </div>
-      <div className="text-[11px] text-muted">{label}</div>
+      <div className="text-caption text-muted">{label}</div>
     </div>
   )
 }

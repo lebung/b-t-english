@@ -88,13 +88,13 @@ export function WritingRunner({
         <Card className="flex flex-col gap-2 p-4">
           <Textarea
             data-testid={`ielts-essay-${task.task}`}
-            className="min-h-[55vh] w-full flex-1 font-serif text-base"
+            className="min-h-[55vh] w-full flex-1 font-serif text-body-lg"
             spellCheck={false}
             value={texts[task.id] ?? ''}
             onChange={(e) => setTexts((x) => ({ ...x, [task.id]: e.target.value }))}
             placeholder={L('Write your answer here…', 'Viết bài của bạn ở đây…')}
           />
-          <div className="flex items-center justify-between text-xs text-muted">
+          <div className="flex items-center justify-between text-caption text-muted">
             <span>{L(`Suggested time: ${task.minutes} min`, `Thời gian gợi ý: ${task.minutes} phút`)}</span>
             <Badge tone={words(texts[task.id] ?? '') >= task.minWords ? 'success' : 'warning'}>
               {words(texts[task.id] ?? '')} / {task.minWords} {L('words', 'từ')}
@@ -131,7 +131,7 @@ export function WritingRunner({
 function TaskPrompt({ task }: { task: WritingTaskView }) {
   return (
     <Card className="space-y-4 p-5 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto" data-testid="ielts-task-prompt">
-      <div className="text-xs font-semibold uppercase tracking-wide text-muted">
+      <div className="text-caption font-semibold uppercase tracking-wide text-muted">
         {task.task === 'task2' ? 'Writing Task 2' : 'Writing Task 1'}
       </div>
       <p className="whitespace-pre-line leading-relaxed">{task.prompt}</p>

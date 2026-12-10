@@ -29,7 +29,7 @@ export function StageResult({
   const L = useL()
   if (pending)
     return (
-      <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-5 text-sm text-muted">
+      <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-5 text-body text-muted">
         <Spinner /> {L('Saving your result…', 'Đang lưu kết quả…')}
       </div>
     )
@@ -48,7 +48,7 @@ export function StageResult({
       </ProgressRing>
       <div className="flex-1">
         <div className="font-display text-lg font-semibold">{title}</div>
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           {L(
             `${result.attempt.correct} of ${result.attempt.total} correct`,
             `Đúng ${result.attempt.correct}/${result.attempt.total}`,
@@ -56,7 +56,7 @@ export function StageResult({
           · {L(`${result.minutes} min`, `${result.minutes} phút`)}
         </p>
         {result.reward.xpGained > 0 && (
-          <p className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-accent">
+          <p className="mt-1 inline-flex items-center gap-1 text-body font-semibold text-accent">
             <Zap className="size-4" />+{result.reward.xpGained} XP
           </p>
         )}

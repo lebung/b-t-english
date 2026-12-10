@@ -40,7 +40,7 @@ export function DataSettings() {
           <Archive className="size-4 text-accent" />
           {L('Backups', 'Sao lưu')}
         </h3>
-        <p className="mt-1 text-sm text-muted">
+        <p className="mt-1 text-body text-muted">
           {L(
             'B&T English saves an automatic backup once a day (last 10 kept). API keys are never included.',
             'B&T English tự sao lưu mỗi ngày một lần (giữ 10 bản gần nhất). API key không bao giờ nằm trong bản sao lưu.',
@@ -82,10 +82,10 @@ export function DataSettings() {
           ) : (
             <ul className="divide-y divide-line rounded-card border border-line" data-testid="backup-list">
               {backups.map((b) => (
-                <li key={b.file} className="flex items-center gap-3 px-4 py-3 text-sm">
+                <li key={b.file} className="flex items-center gap-3 px-4 py-3 text-body">
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{b.name}</div>
-                    <div className="text-xs text-muted">
+                    <div className="text-caption text-muted">
                       {f.date(b.createdAt, {
                         day: 'numeric',
                         month: 'short',
@@ -164,7 +164,7 @@ export function DataSettings() {
             {L('Import words (CSV / JSON)', 'Nhập từ vựng (CSV / JSON)')}
           </Button>
         </div>
-        <p className="mt-3 text-xs text-faint">
+        <p className="mt-3 text-caption text-faint">
           {L(
             'CSV columns: word, meaning_vi, meaning_en, example (header row optional). Existing words are merged, never duplicated.',
             'Cột CSV: word, meaning_vi, meaning_en, example (dòng tiêu đề không bắt buộc). Từ đã có sẽ được gộp, không bị trùng.',

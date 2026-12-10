@@ -47,12 +47,12 @@ export function MistakesPanel({ limit = 50, compact }: { limit?: number; compact
       {items.map((m) => (
         <li key={m.id} className="group flex items-start gap-3 rounded-card border border-line bg-surface-2 p-3">
           <div
-            className="flex size-8 shrink-0 items-center justify-center rounded-control bg-warning/15 text-sm font-bold text-warning"
+            className="flex size-8 shrink-0 items-center justify-center rounded-control bg-warning/15 text-body font-bold text-warning"
             title={L('Times seen', 'Số lần gặp')}
           >
             ×{m.count}
           </div>
-          <div className="min-w-0 flex-1 text-sm">
+          <div className="min-w-0 flex-1 text-body">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="neutral">{CATEGORY_LABEL[m.category] ? tx(CATEGORY_LABEL[m.category]!) : m.category}</Badge>
               <span className="font-medium">{m.pattern}</span>
@@ -65,7 +65,7 @@ export function MistakesPanel({ limit = 50, compact }: { limit?: number; compact
               </div>
             )}
             {!compact && (
-              <div className="mt-1 text-xs text-faint">
+              <div className="mt-1 text-caption text-faint">
                 {L('Last seen', 'Gặp lần cuối')} {fmt.relative(m.lastSeenAt)}
               </div>
             )}

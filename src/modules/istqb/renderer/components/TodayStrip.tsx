@@ -51,13 +51,13 @@ export function TodayStrip() {
       data-testid="istqb-today"
     >
       <div>
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-faint">
+        <div className="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-faint">
           <Target className="size-4" /> Hôm nay
         </div>
         <div className="mt-1 flex items-baseline gap-1.5">
           <span className="font-display text-2xl font-semibold tabular-nums">{done}</span>
-          <span className="text-sm text-muted">/ {goal} câu</span>
-          {done >= goal && <span className="text-sm font-semibold text-success">· Đạt mục tiêu!</span>}
+          <span className="text-body text-muted">/ {goal} câu</span>
+          {done >= goal && <span className="text-body font-semibold text-success">· Đạt mục tiêu!</span>}
         </div>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2">
           <div
@@ -65,7 +65,7 @@ export function TodayStrip() {
             style={{ width: `${pct}%` }}
           />
         </div>
-        <label className="mt-2 flex items-center gap-2 whitespace-nowrap text-xs text-muted">
+        <label className="mt-2 flex items-center gap-2 whitespace-nowrap text-caption text-muted">
           Mục tiêu
           <select
             value={goal}
@@ -73,7 +73,7 @@ export function TodayStrip() {
               setGoal(Number(e.target.value))
               write(GOAL_KEY, e.target.value)
             }}
-            className="rounded-control border border-line bg-surface px-1.5 py-0.5 text-xs text-text"
+            className="rounded-control border border-line bg-surface px-1.5 py-0.5 text-caption text-text"
           >
             {GOALS.map((g) => (
               <option key={g} value={g}>
@@ -84,7 +84,7 @@ export function TodayStrip() {
         </label>
       </div>
       <div>
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-faint">
+        <div className="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-faint">
           <CalendarDays className="size-4" /> Ngày thi
         </div>
         <div
@@ -112,11 +112,11 @@ export function TodayStrip() {
             write(DATE_KEY, e.target.value || null)
           }}
           aria-label="Ngày thi dự kiến"
-          className="mt-2 rounded-control border border-line bg-surface px-2 py-1 text-sm"
+          className="mt-2 rounded-control border border-line bg-surface px-2 py-1 text-body"
         />
       </div>
       <div className="sm:col-span-2 lg:col-span-1">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-faint">
+        <div className="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-faint">
           <Languages className="size-4" /> Ngôn ngữ đề
         </div>
         <div className="mt-2 inline-flex rounded-control border border-line p-0.5" role="tablist">
@@ -128,7 +128,7 @@ export function TodayStrip() {
               aria-selected={lang === l.value}
               onClick={() => setLang(l.value)}
               className={cx(
-                'whitespace-nowrap rounded-control px-2.5 py-1 text-sm',
+                'whitespace-nowrap rounded-control px-2.5 py-1 text-body',
                 lang === l.value ? 'bg-surface-2 font-semibold text-text' : 'text-muted hover:text-text',
               )}
             >
@@ -136,7 +136,7 @@ export function TodayStrip() {
             </button>
           ))}
         </div>
-        <p className="mt-1 text-xs text-muted">{QUESTION_LANGS.find((l) => l.value === lang)?.hint}</p>
+        <p className="mt-1 text-caption text-muted">{QUESTION_LANGS.find((l) => l.value === lang)?.hint}</p>
       </div>
     </section>
   )

@@ -79,7 +79,7 @@ export function AskTab() {
             <button
               key={s.en}
               type="button"
-              className="rounded-full border border-line bg-surface-2 px-3 py-1 text-xs text-muted hover:text-text"
+              className="rounded-full border border-line bg-surface-2 px-3 py-1 text-caption text-muted hover:text-text"
               onClick={() => void submit(tx(s))}
             >
               {tx(s)}
@@ -111,12 +111,12 @@ export function AskTab() {
             <Card key={h.id} className="!p-4">
               <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold">{h.question}</span>
-                <span className="flex items-center gap-2 text-xs text-faint">
+                <span className="flex items-center gap-2 text-caption text-faint">
                   <SourceBadge source={h.source} />
                   {fmt.relative(h.createdAt)}
                 </span>
               </div>
-              <p className="text-sm whitespace-pre-line text-muted">{h.answer}</p>
+              <p className="text-body whitespace-pre-line text-muted">{h.answer}</p>
               {h.source === 'offline' && (
                 <Badge tone="neutral" className="mt-2">
                   {L('Rough rule-based answer', 'Trả lời thô theo quy tắc')}

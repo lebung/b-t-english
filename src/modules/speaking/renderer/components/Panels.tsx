@@ -22,7 +22,7 @@ export function MetricsPanel({
   const L = useL()
   return (
     <div className="space-y-3" data-testid="speaking-metrics">
-      <div className="flex items-center gap-2 text-xs font-semibold text-muted">
+      <div className="flex items-center gap-2 text-caption font-semibold text-muted">
         <Activity className="size-4" />
         {L('Measured from your recording', 'Đo từ bản ghi âm')}
       </div>
@@ -51,7 +51,7 @@ export function MetricsPanel({
           <ProgressRing value={measured.wordAccuracy} size={64}>
             {Math.round(measured.wordAccuracy * 100)}%
           </ProgressRing>
-          <div className="min-w-0 flex-1 space-y-1.5 text-sm">
+          <div className="min-w-0 flex-1 space-y-1.5 text-body">
             <div className="font-semibold">{L('Words matched with the target', 'Số từ khớp với câu mẫu')}</div>
             {measured.missingWords.length > 0 && (
               <div className="flex flex-wrap items-center gap-1">
@@ -80,8 +80,8 @@ export function MetricsPanel({
         </div>
       )}
       {transcript ? (
-        <div className="rounded-card border border-line bg-surface-2 p-3 text-sm">
-          <span className="text-xs font-semibold text-muted">{L('Recognised', 'Nhận dạng được')}</span>
+        <div className="rounded-card border border-line bg-surface-2 p-3 text-body">
+          <span className="text-caption font-semibold text-muted">{L('Recognised', 'Nhận dạng được')}</span>
           <p className="mt-1 italic">“{transcript}”</p>
         </div>
       ) : (
@@ -105,12 +105,12 @@ export function MetricsPanel({
 function ScoreRow({ label, score, children }: { label: string; score: number; children?: React.ReactNode }) {
   return (
     <div className="rounded-card border border-line bg-surface p-4">
-      <div className="mb-2 flex items-center justify-between text-sm">
+      <div className="mb-2 flex items-center justify-between text-body">
         <span className="font-semibold">{label}</span>
         <span className="font-mono tabular-nums">{score.toFixed(score % 1 ? 1 : 0)}/10</span>
       </div>
       <ProgressBar value={score} max={10} tone={score >= 7 ? 'success' : score >= 5 ? 'accent' : 'warning'} />
-      {children && <div className="mt-2 space-y-1 text-sm text-muted">{children}</div>}
+      {children && <div className="mt-2 space-y-1 text-body text-muted">{children}</div>}
     </div>
   )
 }
@@ -145,7 +145,7 @@ export function FeedbackPanel({
       <div className="rounded-card border border-dashed border-line p-4">
         {aiReady ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-muted">
+            <p className="text-body text-muted">
               {L(
                 'Get pronunciation, fluency, grammar and vocabulary feedback.',
                 'Nhận xét phát âm, độ trôi chảy, ngữ pháp và từ vựng.',
@@ -187,9 +187,11 @@ export function FeedbackPanel({
     >
       <div className="flex flex-wrap items-center gap-2">
         <Sparkles className="size-4 text-accent" />
-        <span className="text-xs font-semibold text-muted">{L('Coach feedback', 'Nhận xét của huấn luyện viên')}</span>
+        <span className="text-caption font-semibold text-muted">
+          {L('Coach feedback', 'Nhận xét của huấn luyện viên')}
+        </span>
         <AiBadge />
-        <span className="ml-auto flex items-center gap-1.5 text-sm text-muted">
+        <span className="ml-auto flex items-center gap-1.5 text-body text-muted">
           {L('Estimated level', 'Trình độ ước lượng')} <CefrBadge level={fb.cefrEstimate} />
         </span>
       </div>
@@ -212,7 +214,7 @@ export function FeedbackPanel({
             <div key={i} className="rounded-control bg-surface-2 p-2">
               <span className="text-danger line-through">{c.original}</span> →{' '}
               <span className="font-medium text-success">{c.better}</span>
-              <p className="text-xs">{c.explanationVi}</p>
+              <p className="text-caption">{c.explanationVi}</p>
             </div>
           ))}
         </ScoreRow>
@@ -225,7 +227,7 @@ export function FeedbackPanel({
       {fb.naturalVersion && (
         <div className="rounded-card border border-accent/30 bg-accent/5 p-4">
           <div className="mb-1 flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-sm font-semibold">
+            <span className="flex items-center gap-2 text-body font-semibold">
               <MessageSquareQuote className="size-4 text-accent" />
               {L('A more natural way to say it', 'Cách nói tự nhiên hơn')}
             </span>
@@ -234,7 +236,7 @@ export function FeedbackPanel({
           <p className="leading-relaxed">{fb.naturalVersion}</p>
         </div>
       )}
-      <p className={cx('text-sm text-muted italic')}>{fb.encouragement}</p>
+      <p className={cx('text-body text-muted italic')}>{fb.encouragement}</p>
     </motion.div>
   )
 }

@@ -21,7 +21,7 @@ function ReleaseNotes({ status, open, onClose }: { status: UpdateStatus; open: b
       wide
     >
       <pre
-        className="max-h-[55vh] overflow-auto font-sans text-sm leading-relaxed whitespace-pre-wrap text-muted"
+        className="max-h-[55vh] overflow-auto font-sans text-body leading-relaxed whitespace-pre-wrap text-muted"
         data-testid="update-notes"
       >
         {status.notes || L('No release notes.', 'Bản này không kèm ghi chú.')}
@@ -107,7 +107,7 @@ export function UpdateBanner() {
 
   return (
     <div
-      className="flex flex-wrap items-center gap-3 border-b border-line bg-accent/10 px-5 py-2.5 text-sm"
+      className="flex flex-wrap items-center gap-3 border-b border-line bg-accent/10 px-5 py-2.5 text-body"
       role="status"
       data-testid="update-banner"
     >
@@ -187,18 +187,18 @@ export function UpdateCard() {
             <Rocket className="size-4 text-accent" />
             {L('App updates', 'Cập nhật ứng dụng')}
           </h3>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-body text-muted">
             {L('Current version', 'Phiên bản hiện tại')}: <span className="font-mono">{s.currentVersion}</span>
           </p>
           <p
-            className={`mt-1 text-sm ${s.state === 'error' ? 'text-warning' : hasUpdate ? 'text-accent' : 'text-muted'}`}
+            className={`mt-1 text-body ${s.state === 'error' ? 'text-warning' : hasUpdate ? 'text-accent' : 'text-muted'}`}
             data-testid="update-status"
           >
             {text}
           </p>
-          {actionError && <p className="mt-1 text-sm text-warning">{actionError}</p>}
+          {actionError && <p className="mt-1 text-body text-warning">{actionError}</p>}
           {s.lastCheckedAt && (
-            <p className="mt-1 text-xs text-faint">
+            <p className="mt-1 text-caption text-faint">
               {L('Last checked', 'Kiểm tra lần cuối')}: {fmt.dateTime(s.lastCheckedAt)}
             </p>
           )}
@@ -245,8 +245,8 @@ export function UpdateCard() {
       {supported && settings && (
         <div className="mt-4 flex items-center justify-between gap-6 border-t border-line pt-4">
           <div>
-            <div className="text-sm font-medium">{L('Update automatically', 'Tự động cập nhật')}</div>
-            <div className="mt-0.5 text-xs text-muted">
+            <div className="text-body font-medium">{L('Update automatically', 'Tự động cập nhật')}</div>
+            <div className="mt-0.5 text-caption text-muted">
               {L(
                 'Checks every few hours and downloads new versions in the background; they install when you click Restart or quit the app.',
                 'Kiểm tra vài giờ một lần và tải bản mới ở chế độ nền; bản mới được cài khi bạn bấm Khởi động lại hoặc thoát ứng dụng.',

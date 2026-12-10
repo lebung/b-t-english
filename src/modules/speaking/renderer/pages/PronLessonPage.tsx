@@ -93,7 +93,7 @@ function Lesson({ view, aiReady, onDone }: { view: PronLessonView; aiReady: bool
     <>
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="mb-1 flex items-center gap-2 text-xs font-semibold text-muted">
+          <div className="mb-1 flex items-center gap-2 text-caption font-semibold text-muted">
             <Icon className="size-4" />
             {L(`Module ${view.module.order} · ${meta.en}`, `Chặng ${view.module.order} · ${meta.vi}`)}
             {view.lesson.completed && (
@@ -103,7 +103,7 @@ function Lesson({ view, aiReady, onDone }: { view: PronLessonView; aiReady: bool
             )}
           </div>
           <h1 className="font-display text-3xl font-semibold tracking-tight">{view.lesson.title}</h1>
-          <p className="mt-1 text-sm text-muted">{view.module.title}</p>
+          <p className="mt-1 text-body text-muted">{view.module.title}</p>
         </div>
         <div className="flex flex-wrap gap-1">
           {view.focusPhonemes.map((p) => (
@@ -174,7 +174,7 @@ function TheoryLesson({ view, onDone }: { view: PronLessonView; onDone: () => vo
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {done ? (
             <>
-              <span className="inline-flex items-center gap-2 text-sm font-semibold text-success">
+              <span className="inline-flex items-center gap-2 text-body font-semibold text-success">
                 <CheckCircle2 className="size-4" /> {L('Marked as read', 'Đã đánh dấu đã học')}
                 {done.reward.xpGained > 0 && <span className="text-accent">+{done.reward.xpGained} XP</span>}
               </span>
@@ -211,10 +211,10 @@ function TheoryLesson({ view, onDone }: { view: PronLessonView; onDone: () => vo
           <Card key={p.symbol} className="p-4">
             <div className="flex items-baseline justify-between">
               <span className="font-mono text-2xl text-accent">/{p.symbol}/</span>
-              <span className="text-sm text-muted">{p.label}</span>
+              <span className="text-body text-muted">{p.label}</span>
             </div>
             {p.viNote && (
-              <p className="mt-2 flex gap-1.5 text-sm">
+              <p className="mt-2 flex gap-1.5 text-body">
                 <Lightbulb className="mt-0.5 size-4 shrink-0 text-warning" />
                 {p.viNote}
               </p>
@@ -224,7 +224,7 @@ function TheoryLesson({ view, onDone }: { view: PronLessonView; onDone: () => vo
                 <button
                   key={w}
                   onClick={() => void speak(w)}
-                  className="rounded-control border border-line px-2 py-0.5 text-xs hover:border-accent"
+                  className="rounded-control border border-line px-2 py-0.5 text-caption hover:border-accent"
                 >
                   {w}
                 </button>
@@ -349,7 +349,7 @@ function WordDrill({
           {Math.round(avg * 100)}%
         </ProgressRing>
         <div className="flex-1">
-          <div className="font-display text-xl font-semibold">
+          <div className="font-display text-subtitle font-semibold">
             {complete
               ? complete.passed
                 ? isExam
@@ -361,7 +361,7 @@ function WordDrill({
                   )
               : L('Drill finished', 'Đã luyện xong')}
           </div>
-          <p className="text-sm text-muted">
+          <p className="text-body text-muted">
             {scored.some((r) => r.method === 'ai')
               ? L('Scores are AI estimates from speech recognition.', 'Điểm do AI ước lượng từ nhận dạng giọng nói.')
               : L('Self-assessed (rough estimate).', 'Tự đánh giá (ước lượng thô).')}
@@ -407,12 +407,12 @@ function WordDrill({
     <div className="space-y-4">
       <div className="flex items-center gap-3">
         <ProgressBar value={Object.keys(results).length} max={view.words.length} className="flex-1" />
-        <span className="text-sm text-muted tabular-nums">
+        <span className="text-body text-muted tabular-nums">
           {idx + 1}/{view.words.length}
         </span>
       </div>
       {isExam && (
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           {L(
             'Exam: read the word aloud first – the model audio unlocks after your attempt.',
             'Kiểm tra: đọc to từ trước – âm mẫu mở sau khi bạn nói.',
@@ -428,13 +428,16 @@ function WordDrill({
           <div className="mt-2 font-mono text-lg text-muted">
             /
             {word.phonemes.map((p, i) => (
-              <span key={i} className={cx(p === word.focusPhoneme && 'rounded-control bg-accent/15 px-0.5 text-accent')}>
+              <span
+                key={i}
+                className={cx(p === word.focusPhoneme && 'rounded-control bg-accent/15 px-0.5 text-accent')}
+              >
                 {p}
               </span>
             ))}
             /
           </div>
-          {word.cue && <p className="mx-auto mt-2 max-w-md text-sm text-muted">{word.cue}</p>}
+          {word.cue && <p className="mx-auto mt-2 max-w-md text-body text-muted">{word.cue}</p>}
           {showModel && (
             <div className="mt-4 flex justify-center gap-2">
               <Button variant="secondary" icon={<Volume2 className="size-4" />} onClick={() => void speak(word.word)}>
@@ -453,7 +456,7 @@ function WordDrill({
             <RecordButton key={idx} maxSeconds={8} disabled={busy} onRecorded={(r) => void onRecorded(r)} />
           </div>
           {busy && (
-            <p className="mt-3 flex items-center justify-center gap-2 text-sm text-muted">
+            <p className="mt-3 flex items-center justify-center gap-2 text-body text-muted">
               <Spinner className="size-4" /> {L('Estimating your sounds…', 'Đang ước lượng âm bạn phát ra…')}
             </p>
           )}
@@ -468,21 +471,21 @@ function WordDrill({
           {res?.estimate ? (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-sm font-semibold">
+                <span className="text-body font-semibold">
                   {L('Sounds we think you made', 'Âm mà AI nghĩ bạn đã phát ra')}
                 </span>
                 <AiBadge />
-                <span className="ml-auto font-mono text-sm">{Math.round(res.estimate.score * 100)}%</span>
+                <span className="ml-auto font-mono text-body">{Math.round(res.estimate.score * 100)}%</span>
               </div>
               <AlignmentView alignment={res.estimate.alignment} />
-              <p className="text-sm text-muted">
+              <p className="text-body text-muted">
                 {L('Recognised as', 'Nhận dạng là')}: “{res.estimate.transcript || '…'}” · /{res.estimate.heardIpa}/
                 {res.estimate.confidence === 'low' && (
                   <span className="ml-1 text-faint">({L('low confidence', 'độ tin cậy thấp')})</span>
                 )}
               </p>
               {res.estimate.tipVi && (
-                <p className="flex gap-1.5 text-sm">
+                <p className="flex gap-1.5 text-body">
                   <Lightbulb className="mt-0.5 size-4 shrink-0 text-warning" />
                   {res.estimate.tipVi}
                 </p>
@@ -531,7 +534,7 @@ function WordDrill({
                 </div>
               )}
               {res && (
-                <p className="text-sm text-muted">
+                <p className="text-body text-muted">
                   {L('Self-assessed (rough estimate).', 'Tự đánh giá (ước lượng thô).')}
                 </p>
               )}
@@ -541,7 +544,7 @@ function WordDrill({
       )}
 
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs text-faint">
+        <span className="text-caption text-faint">
           {res ? (
             res.score >= view.passScore ? (
               <CheckCircle2 className="inline size-4 text-success" />
@@ -573,7 +576,7 @@ function WordDrill({
             <span
               key={w.word}
               className={cx(
-                'rounded-control border px-2.5 py-1 text-sm',
+                'rounded-control border px-2.5 py-1 text-body',
                 i === idx
                   ? 'border-accent text-accent'
                   : results[i]

@@ -65,7 +65,7 @@ export function BackLink({ to, label }: { to: string; label: string }) {
     <button
       type="button"
       onClick={() => navigate(to)}
-      className="mb-3 inline-flex items-center gap-1.5 rounded-control px-1.5 py-1 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-text"
+      className="mb-3 inline-flex items-center gap-1.5 rounded-control px-1.5 py-1 text-body text-muted transition-colors hover:bg-surface-2 hover:text-text"
     >
       <ArrowLeft className="size-4" /> {label}
     </button>
@@ -106,8 +106,8 @@ export function Panel({
               </span>
             )}
             <div className="min-w-0 flex-1">
-              {title && <h2 className="font-display text-base leading-tight font-semibold">{title}</h2>}
-              {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
+              {title && <h2 className="font-display text-body-lg leading-tight font-semibold">{title}</h2>}
+              {subtitle && <p className="mt-0.5 text-caption text-muted">{subtitle}</p>}
             </div>
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -142,7 +142,7 @@ export function Meter({
   const tone = toneOf(value)
   const body = (
     <>
-      <span className="min-w-0 truncate text-left text-sm">{label}</span>
+      <span className="min-w-0 truncate text-left text-body">{label}</span>
       <span className="relative h-2 rounded-full bg-surface-3" aria-hidden>
         {value !== null && (
           <span
@@ -155,12 +155,12 @@ export function Meter({
         )}
       </span>
       <span className="flex min-w-[4.5rem] items-baseline justify-end gap-1.5 text-right tabular-nums">
-        <span className={cx('text-sm font-semibold', value === null ? 'text-faint' : TEXT[tone])}>
+        <span className={cx('text-body font-semibold', value === null ? 'text-faint' : TEXT[tone])}>
           {value === null ? '–' : `${value}%`}
         </span>
-        {detail && <span className="text-xs text-faint">{detail}</span>}
+        {detail && <span className="text-caption text-faint">{detail}</span>}
       </span>
-      {hint && <span className="col-span-3 -mt-1 text-xs text-muted">{hint}</span>}
+      {hint && <span className="col-span-3 -mt-1 text-caption text-muted">{hint}</span>}
     </>
   )
   const cls = cx(
@@ -255,7 +255,7 @@ export function Delta({
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-0.5 rounded-control px-1.5 py-0.5 text-xs font-semibold tabular-nums',
+        'inline-flex items-center gap-0.5 rounded-control px-1.5 py-0.5 text-caption font-semibold tabular-nums',
         SOFT[tone],
         className,
       )}
@@ -307,7 +307,7 @@ export function TrendChart({
         >
           <span
             className={cx(
-              'absolute -top-2 -left-9 w-8 text-right text-[11px] tabular-nums',
+              'absolute -top-2 -left-9 w-8 text-right text-caption tabular-nums',
               g === PASS_PCT ? 'font-semibold text-warning' : 'text-faint',
             )}
           >
@@ -348,7 +348,7 @@ export function TrendChart({
                 : 'border-faint bg-surface',
             )}
           />
-          <span className="pointer-events-none absolute -top-3.5 left-1/2 -translate-x-1/2 text-[11px] font-semibold text-muted tabular-nums group-hover:text-text">
+          <span className="pointer-events-none absolute -top-3.5 left-1/2 -translate-x-1/2 text-caption font-semibold text-muted tabular-nums group-hover:text-text">
             {p.pct}
           </span>
         </button>
@@ -381,7 +381,7 @@ export function StatusPill({ status, className }: { status: LearnStatus; classNa
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1 rounded-control px-1.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center gap-1 rounded-control px-1.5 py-0.5 text-caption font-medium',
         SOFT[s.tone],
         className,
       )}
@@ -441,7 +441,7 @@ export function Callout({
   }
   return (
     <div
-      className={cx('flex gap-3 rounded-card border bg-surface-2 p-3 text-sm', border[tone], className)}
+      className={cx('flex gap-3 rounded-card border bg-surface-2 p-3 text-body', border[tone], className)}
       data-testid={testId}
     >
       {Icon && <Icon className={cx('mt-0.5 size-4 shrink-0', TEXT[tone])} />}
@@ -471,7 +471,7 @@ export function Kpi({
 }) {
   return (
     <div className="min-w-0 rounded-card border border-line bg-surface p-4">
-      <div className="flex items-center gap-2 text-xs font-semibold text-muted">
+      <div className="flex items-center gap-2 text-caption font-semibold text-muted">
         <span className={cx('flex size-7 shrink-0 items-center justify-center rounded-control', SOFT[tone])}>
           <Icon className="size-4" />
         </span>
@@ -481,7 +481,7 @@ export function Kpi({
         <span className="font-display text-2xl font-semibold tabular-nums">{value}</span>
         {delta}
       </div>
-      {sub && <div className="mt-0.5 text-xs text-faint">{sub}</div>}
+      {sub && <div className="mt-0.5 text-caption text-faint">{sub}</div>}
     </div>
   )
 }
@@ -489,7 +489,7 @@ export function Kpi({
 // Chip thông tin ngắn có biểu tượng (số câu, thời gian, ngưỡng đạt)
 export function Fact({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface-2 px-2.5 py-1 text-xs text-muted">
+    <span className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface-2 px-2.5 py-1 text-caption text-muted">
       <Icon className="size-3.5 shrink-0" /> {children}
     </span>
   )
@@ -498,7 +498,7 @@ export function Fact({ icon: Icon, children }: { icon: LucideIcon; children: Rea
 // Ô vuông màu nhỏ dùng trong chú thích biểu đồ
 export function Swatch({ tone, label, hollow }: { tone: Tone; label: string; hollow?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+    <span className="inline-flex items-center gap-1.5 text-caption text-muted">
       <span className={cx('size-2.5 rounded-full', hollow ? 'border-2 border-faint' : BG[tone])} /> {label}
     </span>
   )

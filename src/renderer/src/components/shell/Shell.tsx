@@ -125,7 +125,7 @@ function ModeSwitcher() {
             <span className="font-[Segoe_UI_Variable_Display,Segoe_UI,sans-serif]">B&amp;T</span>{' '}
             <span className="font-display text-accent">{current.word}</span>
           </span>
-          <span className="block truncate text-[11px] text-faint">{tx(current.tag)}</span>
+          <span className="block truncate text-caption text-faint">{tx(current.tag)}</span>
         </span>
         <ChevronsUpDown className="size-4 shrink-0 text-faint max-[900px]:hidden" />
       </button>
@@ -136,7 +136,7 @@ function ModeSwitcher() {
           onKeyDown={onMenuKey}
           className="absolute top-full left-0 z-50 mt-1 w-72 rounded-card border border-line bg-surface p-1.5 shadow-[var(--shadow-flyout)]"
         >
-          <div className="px-2.5 pt-1 pb-1.5 text-[11px] font-semibold text-faint">
+          <div className="px-2.5 pt-1 pb-1.5 text-caption font-semibold text-faint">
             {L('Learning mode', 'Chế độ học')}
           </div>
           {MODES.map((m) => {
@@ -157,11 +157,11 @@ function ModeSwitcher() {
               >
                 <BrandMark className="size-9 shrink-0" mode={m.id} />
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1.5 text-sm font-semibold">
+                  <span className="flex items-center gap-1.5 text-body font-semibold">
                     <ModeIcon className="size-3.5" style={{ color: `var(--mode-${m.id})` }} />
                     {tx(m.look.name)}
                   </span>
-                  <span className="block truncate text-xs text-muted">{tx(m.look.desc)}</span>
+                  <span className="block truncate text-caption text-muted">{tx(m.look.desc)}</span>
                 </span>
                 {on && <Check className="size-4 shrink-0 text-accent" />}
               </button>
@@ -188,7 +188,7 @@ function Sidebar() {
   const linkCls = ({ isActive }: { isActive: boolean }) =>
     cx(
       // Windows 11 NavigationView: nền nhẹ cho mục chọn và vạch nhấn ngắn bên trái
-      'group relative flex items-center gap-3 rounded-control px-3 py-[7px] text-sm text-text transition-colors max-[900px]:justify-center max-[900px]:px-0',
+      'group relative flex items-center gap-3 rounded-control px-3 py-[7px] text-body text-text transition-colors max-[900px]:justify-center max-[900px]:px-0',
       isActive
         ? 'bg-surface-2 font-semibold before:absolute before:top-1/2 before:left-0 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-accent'
         : 'hover:bg-surface-2',
@@ -202,7 +202,7 @@ function Sidebar() {
           items.length ? (
             <div key={g}>
               {GROUP_LABEL[g].en && (
-                <div className="mb-1 px-3 text-[11px] font-semibold text-faint max-[900px]:sr-only">
+                <div className="mb-1 px-3 text-caption font-semibold text-faint max-[900px]:sr-only">
                   {tx(GROUP_LABEL[g])}
                 </div>
               )}
@@ -218,7 +218,7 @@ function Sidebar() {
                     <n.icon className="size-[18px] shrink-0" />
                     <span className="flex-1 truncate max-[900px]:sr-only">{tx(n.label)}</span>
                     {n.badge === 'dueCards' && dueCards > 0 && (
-                      <span className="rounded-full bg-accent px-1.5 text-[11px] font-bold text-accent-ink max-[900px]:absolute max-[900px]:top-0 max-[900px]:right-0">
+                      <span className="rounded-full bg-accent px-1.5 text-caption font-bold text-accent-ink max-[900px]:absolute max-[900px]:top-0 max-[900px]:right-0">
                         {dueCards > 99 ? '99+' : dueCards}
                       </span>
                     )}
@@ -255,7 +255,7 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
       <button
         onClick={onSearch}
         aria-label={L('Search', 'Tìm kiếm')}
-        className="flex h-10 w-full max-w-md min-w-10 items-center gap-2 rounded-control border border-line bg-surface-2 px-3 text-sm text-faint transition hover:border-line-strong"
+        className="flex h-10 w-full max-w-md min-w-10 items-center gap-2 rounded-control border border-line bg-surface-2 px-3 text-body text-faint transition hover:border-line-strong"
       >
         <Search className="size-4 shrink-0" />
         <span className="min-w-0 flex-1 truncate text-left">
@@ -280,7 +280,7 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
             onClick={() => navigate('/game')}
             title={L(`${game.streak.current}-day streak`, `Chuỗi ${game.streak.current} ngày`)}
             className={cx(
-              'flex items-center gap-1.5 rounded-control px-2.5 py-1.5 text-sm font-bold',
+              'flex items-center gap-1.5 rounded-control px-2.5 py-1.5 text-body font-bold',
               game.streak.activeToday ? 'text-warning' : 'text-faint',
             )}
           >
@@ -295,11 +295,11 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
               className="flex w-44 shrink-0 items-center gap-2.5 text-left max-[700px]:w-auto"
               title={`${game.xpIntoLevel}/${game.xpForNextLevel} XP`}
             >
-              <div className="flex size-9 items-center justify-center rounded-control bg-accent/15 text-sm font-bold text-accent">
+              <div className="flex size-9 items-center justify-center rounded-control bg-accent/15 text-body font-bold text-accent">
                 {game.level}
               </div>
               <div className="min-w-0 flex-1 max-[700px]:hidden">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-caption">
                   <span className="truncate font-semibold">{game.levelTitle}</span>
                   <span className="flex items-center gap-0.5 text-muted">
                     <Star className="size-3" />
@@ -383,7 +383,7 @@ export function Shell({ children, bare }: { children: ReactNode; bare?: boolean 
       <Modal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} title={L('Keyboard shortcuts', 'Phím tắt')}>
         <ul className="space-y-2">
           {SHORTCUTS.map((s) => (
-            <li key={s.en} className="flex items-center justify-between gap-4 text-sm">
+            <li key={s.en} className="flex items-center justify-between gap-4 text-body">
               <span className="text-muted">{L(s.en, s.vi)}</span>
               <span className="flex gap-1">
                 {s.keys.map((k) => (

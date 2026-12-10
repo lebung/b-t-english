@@ -111,7 +111,7 @@ export default function LibraryPage() {
             <StatTile
               icon={<Sparkles />}
               label={L('Your listening level', 'Trình độ nghe')}
-              value={level ? <CefrBadge level={level} className="text-base" /> : '—'}
+              value={level ? <CefrBadge level={level} className="text-body-lg" /> : '—'}
               sub={recommended ? L(`Try: ${recommended.title}`, `Gợi ý: ${recommended.title}`) : undefined}
             />
           </div>
@@ -244,8 +244,8 @@ function TrackCard({ track: t, index, onOpen }: { track: TrackSummary; index: nu
           <FavoriteButton kind="listening" refId={t.id} title={t.title} />
         </div>
         <h3 className="font-display text-lg leading-snug font-semibold">{t.title}</h3>
-        <p className="mt-1 mb-4 text-sm text-muted capitalize">{t.topic}</p>
-        <div className="mt-3 flex items-center gap-3 text-xs text-faint">
+        <p className="mt-1 mb-4 text-body text-muted capitalize">{t.topic}</p>
+        <div className="mt-3 flex items-center gap-3 text-caption text-faint">
           <span className="inline-flex items-center gap-1">
             <Clock className="size-3.5" />~{formatDuration(t.estSeconds)}
           </span>
@@ -260,7 +260,7 @@ function TrackCard({ track: t, index, onOpen }: { track: TrackSummary; index: nu
                 <span
                   key={m}
                   className={cx(
-                    'rounded-full px-2 py-0.5 text-[11px] font-semibold',
+                    'rounded-full px-2 py-0.5 text-caption font-semibold',
                     doneMode ? 'bg-success/15 text-success' : 'bg-surface-3 text-faint',
                   )}
                 >
@@ -270,7 +270,7 @@ function TrackCard({ track: t, index, onOpen }: { track: TrackSummary; index: nu
             })}
           </div>
           <span
-            className={cx('text-sm font-semibold tabular-nums', t.bestAccuracy === null ? 'text-faint' : 'text-text')}
+            className={cx('text-body font-semibold tabular-nums', t.bestAccuracy === null ? 'text-faint' : 'text-text')}
           >
             {pct(t.bestAccuracy)}
           </span>

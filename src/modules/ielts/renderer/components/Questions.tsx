@@ -40,7 +40,7 @@ function GapInput({
         onChange={(e) => onChange(n, e.target.value)}
         data-testid={`ielts-answer-${n}`}
         aria-label={`Question ${n}`}
-        className="mx-1 rounded-control border border-line bg-surface px-1.5 py-0.5 text-sm"
+        className="mx-1 rounded-control border border-line bg-surface px-1.5 py-0.5 text-body"
       >
         <option value="">{n} …</option>
         {options.map((o) => (
@@ -52,7 +52,7 @@ function GapInput({
     )
   return (
     <span className="mx-1 inline-flex items-center gap-1 align-baseline">
-      <span className="rounded-control bg-accent/15 px-1 text-xs font-semibold text-accent">{n}</span>
+      <span className="rounded-control bg-accent/15 px-1 text-caption font-semibold text-accent">{n}</span>
       <input
         value={value}
         disabled={disabled}
@@ -62,7 +62,7 @@ function GapInput({
         onChange={(e) => onChange(n, e.target.value)}
         data-testid={`ielts-answer-${n}`}
         aria-label={`Question ${n}`}
-        className="w-36 rounded-control border border-line bg-surface px-2 py-0.5 text-sm focus:border-accent focus:outline-none"
+        className="w-36 rounded-control border border-line bg-surface px-2 py-0.5 text-body focus:border-accent focus:outline-none"
       />
     </span>
   )
@@ -141,7 +141,7 @@ function PipeTable(props: {
   }
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-sm">
+      <table className="w-full border-collapse text-body">
         <thead>
           <tr>
             {head?.map((h, i) => (
@@ -170,7 +170,7 @@ function PipeTable(props: {
 // Khung lựa chọn chung của nhóm
 function OptionBox({ options, title }: { options: IeltsOption[]; title?: string }) {
   return (
-    <div className="rounded-control border border-line bg-surface-2 p-3 text-sm">
+    <div className="rounded-control border border-line bg-surface-2 p-3 text-body">
       {title && <div className="mb-1 font-semibold">{title}</div>}
       <ul className="grid gap-1 sm:grid-cols-2">
         {options.map((o) => (
@@ -210,7 +210,7 @@ function Choice({
           onClick={() => onChange(q.n, value === o.key ? '' : o.key)}
           data-testid={`ielts-answer-${q.n}-${o.key.replace(/\s+/g, '-')}`}
           className={cx(
-            'rounded-control border px-2.5 py-1 text-left text-sm transition',
+            'rounded-control border px-2.5 py-1 text-left text-body transition',
             value === o.key ? 'border-accent bg-accent/15 font-medium' : 'border-line hover:border-accent/60',
           )}
         >
@@ -258,7 +258,7 @@ export function QuestionGroupView({
       <Template text={t} numbers={[]} answers={answers} onChange={onChange} options={optsForGaps} disabled={disabled} />
     )
     body = (
-      <div className="space-y-2 rounded-control border border-line p-3 text-sm leading-relaxed">
+      <div className="space-y-2 rounded-control border border-line p-3 text-body leading-relaxed">
         {L0.title && <div className="font-semibold">{L0.title}</div>}
         {L0.lines?.map((l, i) => (
           <p key={i}>{tmpl(l)}</p>
@@ -316,7 +316,7 @@ export function QuestionGroupView({
               // SVG lấy từ bộ CC0 đóng gói, không phải input người dùng
               dangerouslySetInnerHTML={{ __html: L0.svg }}
             />
-            {L0.title && <figcaption className="mt-1 text-center text-xs text-muted">{L0.title}</figcaption>}
+            {L0.title && <figcaption className="mt-1 text-center text-caption text-muted">{L0.title}</figcaption>}
           </figure>
         )}
         {choiceOpts && !fixed && <OptionBox options={choiceOpts} />}
@@ -325,7 +325,7 @@ export function QuestionGroupView({
           const value = answers[String(q.n)] ?? ''
           const hasGap = GAP.test(q.prompt)
           return (
-            <div key={q.n} className="text-sm leading-relaxed" data-testid={`ielts-q-${q.n}`}>
+            <div key={q.n} className="text-body leading-relaxed" data-testid={`ielts-q-${q.n}`}>
               {own || fixed ? (
                 <>
                   <p className="mb-1.5">
@@ -388,13 +388,13 @@ export function QuestionGroupView({
 
   return (
     <section className="space-y-2" data-testid={`ielts-group-${group.type}`}>
-      <div className="text-sm">
+      <div className="text-body">
         <div className="font-semibold">
           {L('Questions', 'Câu')} {range}
         </div>
         {group.instructions && <p className="text-muted">{group.instructions}</p>}
         {limitText(group.wordLimit, vi) && (
-          <p className="text-xs font-medium text-warning">{limitText(group.wordLimit, vi)}</p>
+          <p className="text-caption font-medium text-warning">{limitText(group.wordLimit, vi)}</p>
         )}
       </div>
       {body}
@@ -420,7 +420,7 @@ export function AnswerGrid({
           type="button"
           onClick={() => onJump?.(n)}
           className={cx(
-            'size-7 rounded-control text-xs font-medium',
+            'size-7 rounded-control text-caption font-medium',
             answers[String(n)]?.trim() ? 'bg-accent text-accent-ink' : 'bg-surface-3 text-muted',
           )}
         >

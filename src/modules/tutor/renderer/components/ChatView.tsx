@@ -146,7 +146,7 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
         </div>
         <div className="min-w-0 flex-1">
           <div className="truncate font-display text-lg font-semibold">{conv.title}</div>
-          <div className="text-xs text-muted">{tx({ en: mode.en, vi: mode.vi })}</div>
+          <div className="text-caption text-muted">{tx({ en: mode.en, vi: mode.vi })}</div>
         </div>
         <Select
           aria-label={L('Tutor mode', 'Chế độ gia sư')}
@@ -173,17 +173,17 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
             <div className="font-display text-lg font-semibold">
               {L('Say hello to your tutor', 'Chào gia sư của bạn')}
             </div>
-            <p className="mt-1 text-sm text-muted">{tx({ en: mode.descEn, vi: mode.descVi })}</p>
+            <p className="mt-1 text-body text-muted">{tx({ en: mode.descEn, vi: mode.descVi })}</p>
             <div className="mt-5 grid gap-2">
               {mode.starters.map((s) => (
                 <button
                   key={s.text}
                   onClick={() => (noKey ? setText(s.text) : void send(s.text))}
-                  className="rounded-card border border-line bg-surface-2 px-4 py-2.5 text-left text-sm transition hover:border-accent"
+                  className="rounded-card border border-line bg-surface-2 px-4 py-2.5 text-left text-body transition hover:border-accent"
                   data-testid="tutor-starter"
                 >
                   <div className="font-medium">{s.text}</div>
-                  <div className="text-xs text-faint">{s.vi}</div>
+                  <div className="text-caption text-faint">{s.vi}</div>
                 </button>
               ))}
             </div>
@@ -249,7 +249,7 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
             >
               <div className="relative flex items-center justify-center rounded-card border border-line bg-surface-2 py-4">
                 {transcribing ? (
-                  <div className="flex items-center gap-2 text-sm text-muted">
+                  <div className="flex items-center gap-2 text-body text-muted">
                     <Spinner /> {L('Transcribing…', 'Đang chuyển giọng nói thành chữ…')}
                   </div>
                 ) : (
@@ -309,7 +309,7 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
         </div>
         <CharCount value={text} max={2000} className="mt-1" data-testid="tutor-char-count" />
         {viaVoice && (
-          <div className="mt-1.5 text-xs text-faint">
+          <div className="mt-1.5 text-caption text-faint">
             {L('From voice input – check it before sending.', 'Từ giọng nói – kiểm tra trước khi gửi.')}
           </div>
         )}
@@ -339,14 +339,14 @@ function UserBubble({ m, pending }: { m: TutorChatMessage; pending?: boolean }) 
     >
       <div
         className={cx(
-          'max-w-[78%] rounded-card rounded-br-control bg-accent/15 px-4 py-2.5 text-sm whitespace-pre-wrap',
+          'max-w-[78%] rounded-card rounded-br-control bg-accent/15 px-4 py-2.5 text-body whitespace-pre-wrap',
           pending && 'opacity-60',
         )}
       >
         {m.content}
       </div>
       {m.corrections.length > 0 && <Corrections items={m.corrections} />}
-      {!pending && <div className="mt-1 text-[11px] text-faint">{fmt.time(m.createdAt)}</div>}
+      {!pending && <div className="mt-1 text-caption text-faint">{fmt.time(m.createdAt)}</div>}
     </motion.div>
   )
 }
@@ -357,10 +357,10 @@ function Corrections({ items }: { items: TutorCorrection[] }) {
   const tx = useTx()
   return (
     <div
-      className="mt-1.5 w-full max-w-[78%] space-y-1.5 rounded-card border border-warning/25 bg-warning/5 p-3 text-sm"
+      className="mt-1.5 w-full max-w-[78%] space-y-1.5 rounded-card border border-warning/25 bg-warning/5 p-3 text-body"
       data-testid="tutor-corrections"
     >
-      <div className="flex items-center gap-1.5 text-xs font-semibold text-warning">
+      <div className="flex items-center gap-1.5 text-caption font-semibold text-warning">
         <Lightbulb className="size-3.5" />
         {L(`${items.length} correction${items.length > 1 ? 's' : ''}`, `${items.length} chỗ cần sửa`)}
       </div>
@@ -374,7 +374,7 @@ function Corrections({ items }: { items: TutorCorrection[] }) {
               {CATEGORY_LABEL[c.category] ? tx(CATEGORY_LABEL[c.category]!) : c.category}
             </Badge>
           </div>
-          {c.explanationVi && <p className="mt-0.5 text-xs text-muted">{c.explanationVi}</p>}
+          {c.explanationVi && <p className="mt-0.5 text-caption text-muted">{c.explanationVi}</p>}
         </div>
       ))}
     </div>
@@ -401,19 +401,19 @@ function TutorBubble({
       className="flex flex-col items-start"
       data-testid="tutor-msg-assistant"
     >
-      <div className="max-w-[85%] rounded-card rounded-bl-control border border-line bg-surface-2 px-4 py-3 text-sm">
+      <div className="max-w-[85%] rounded-card rounded-bl-control border border-line bg-surface-2 px-4 py-3 text-body">
         <RichText text={m.content} interactive sourceRef={`tutor:${conversationId}`} />
         {m.followUpQuestion && (
           <button
             onClick={onAnswer}
-            className="mt-3 block w-full rounded-control bg-accent/10 px-3 py-2 text-left text-sm text-accent transition hover:bg-accent/15"
+            className="mt-3 block w-full rounded-control bg-accent/10 px-3 py-2 text-left text-body text-accent transition hover:bg-accent/15"
           >
             {m.followUpQuestion}
           </button>
         )}
         {m.newWords.length > 0 && <NewWords words={m.newWords} conversationId={conversationId} />}
       </div>
-      <div className="mt-1 flex items-center gap-1 text-[11px] text-faint">
+      <div className="mt-1 flex items-center gap-1 text-caption text-faint">
         <SpeakButton text={speakText} label={L('Read aloud', 'Đọc to')} />
         <AiBadge estimated={false} />
         <span>{fmt.time(m.createdAt)}</span>
@@ -451,7 +451,7 @@ function NewWords({ words, conversationId }: { words: TutorNewWord[]; conversati
   return (
     <div className="mt-3 border-t border-line pt-3" data-testid="tutor-new-words">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-muted">{L('New words', 'Từ mới')}</span>
+        <span className="text-caption font-semibold text-muted">{L('New words', 'Từ mới')}</span>
         {words.length > 1 && (
           <Button
             size="sm"
@@ -476,7 +476,7 @@ function NewWords({ words, conversationId }: { words: TutorNewWord[]; conversati
             />
             <div className="min-w-0 pt-1.5">
               <span className="font-semibold">{w.word}</span> <span className="text-muted">– {w.meaningVi}</span>
-              {w.example && <div className="text-xs text-faint italic">{w.example}</div>}
+              {w.example && <div className="text-caption text-faint italic">{w.example}</div>}
             </div>
           </li>
         ))}
@@ -504,7 +504,7 @@ function TypingIndicator() {
           />
         ))}
       </div>
-      <span className="text-xs text-faint">{L('Tutor is typing…', 'Gia sư đang trả lời…')}</span>
+      <span className="text-caption text-faint">{L('Tutor is typing…', 'Gia sư đang trả lời…')}</span>
     </div>
   )
 }

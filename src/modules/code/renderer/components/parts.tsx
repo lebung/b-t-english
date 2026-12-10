@@ -69,13 +69,13 @@ export function RuntimeCard({
     switch (status.state) {
       case 'checking':
         return (
-          <div className="flex items-center gap-2 text-sm text-muted">
+          <div className="flex items-center gap-2 text-body text-muted">
             <Loader2 className="size-4 animate-spin" /> {L('Looking for Java…', 'Đang tìm Java trên máy…')}
           </div>
         )
       case 'ready':
         return (
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex items-center gap-2 text-body">
             <CheckCircle2 className="size-4 text-success" />
             {status.source === 'system'
               ? L(`Java ${status.version} found on this PC`, `Dùng Java ${status.version} có sẵn trên máy`)
@@ -85,7 +85,7 @@ export function RuntimeCard({
       case 'installing':
         return (
           <div className="space-y-2">
-            <div className="text-sm">
+            <div className="text-body">
               {status.phase === 'download'
                 ? L(
                     `Downloading Java… ${status.percent ?? 0}% of ${mb(status.downloadBytes)}`,
@@ -102,7 +102,7 @@ export function RuntimeCard({
       case 'error':
         return (
           <div className="space-y-3">
-            <p className="text-sm text-muted">
+            <p className="text-body text-muted">
               {status.error ??
                 L(
                   `To run programs, B&T English needs Java (OpenJDK 21 from Adoptium, about ${mb(status.downloadBytes)}, downloaded once). Exercises that do not run code work without it.`,

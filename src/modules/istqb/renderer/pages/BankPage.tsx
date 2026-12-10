@@ -137,7 +137,7 @@ function QuestionDiscussion({
   }
   return (
     <details className="rounded-control border border-line p-3" onToggle={(e) => e.currentTarget.open && void load()}>
-      <summary className="cursor-pointer text-sm font-medium" data-testid="istqb-bank-discuss">
+      <summary className="cursor-pointer text-body font-medium" data-testid="istqb-bank-discuss">
         Hỏi thêm hoặc phản biện đáp án
       </summary>
       <div className="mt-3 space-y-3">
@@ -180,18 +180,18 @@ function QuestionDiscussion({
           )}
         </div>
         {q.answer.length > 0 && !differs && (
-          <p className="text-xs text-muted">
+          <p className="text-caption text-muted">
             Để phản biện: bấm chọn phương án bạn cho là đúng ở phần câu hỏi, viết lý do rồi bấm "Phản biện". AI xét
             trung lập theo syllabus. Đáp án do AI giải hoặc bạn chọn sẽ được đổi nếu AI đồng ý; đáp án in trong nguồn
             không tự đổi mà chỉ gắn cờ để bạn đối chiếu.
           </p>
         )}
         {outcome && (
-          <p className="text-sm text-accent" data-testid="istqb-bank-dispute-outcome">
+          <p className="text-body text-accent" data-testid="istqb-bank-dispute-outcome">
             {outcome}
           </p>
         )}
-        {err && <p className="text-sm text-danger">{err}</p>}
+        {err && <p className="text-body text-danger">{err}</p>}
       </div>
     </details>
   )
@@ -247,7 +247,7 @@ function QuestionCard({
   const failed = q.review?.stages.filter((s) => !s.ok) ?? []
   return (
     <Card className="space-y-3" data-testid={`istqb-bank-${q.id}`}>
-      <div className="flex flex-wrap items-center gap-2 text-xs">
+      <div className="flex flex-wrap items-center gap-2 text-caption">
         <Badge tone={STATUS_TONE[q.status]}>{STATUS_VI[q.status]}</Badge>
         {q.aiOnly && (
           <Badge tone="warning" className="font-semibold">
@@ -270,7 +270,7 @@ function QuestionCard({
           {q.id} v{q.version} · {dateVi(q.createdAt)}
         </span>
       </div>
-      <p className="text-xs text-faint">{q.originLabel}</p>
+      <p className="text-caption text-faint">{q.originLabel}</p>
       <QuestionBody
         stem={q.stem}
         options={q.options}
@@ -287,20 +287,20 @@ function QuestionCard({
         }
       />
       {editable && (
-        <p className="text-xs text-muted">
+        <p className="text-caption text-muted">
           Bấm vào phương án để chọn đáp án đúng
           {q.select > 1 ? ` (câu này cần chọn đúng ${q.select} phương án)` : ''}. Đổi đáp án sẽ tạo phiên bản mới, phiên
           bản cũ vẫn được giữ.
         </p>
       )}
       {keyIncomplete && (
-        <p className="text-xs text-warning">
+        <p className="text-caption text-warning">
           Đã chọn {key.length}/{q.select} phương án.
         </p>
       )}
-      {q.note && <p className="text-sm text-warning">{q.note}</p>}
+      {q.note && <p className="text-body text-warning">{q.note}</p>}
       {q.review && (
-        <details className="text-xs text-muted">
+        <details className="text-caption text-muted">
           <summary>
             Kiểm tra chất lượng ({q.review.provider}/{q.review.model}): {q.review.stages.length - failed.length}/
             {q.review.stages.length} bước đạt
@@ -323,7 +323,7 @@ function QuestionCard({
         </details>
       )}
       {q.explanation && (
-        <details className="text-xs text-muted">
+        <details className="text-caption text-muted">
           <summary>Giải thích{q.explanation.writtenBy ? ` – ${q.explanation.writtenBy}` : ''}</summary>
           <div className="mt-1 space-y-1">
             <p>{q.explanation.conceptVi}</p>
@@ -340,11 +340,13 @@ function QuestionCard({
       )}
       {!q.keysHidden && <QuestionDiscussion q={q} selected={key} onQuestion={onReplace} />}
       {q.keysHidden ? (
-        <p className="text-xs text-muted">Đáp án, giải thích và kết quả kiểm tra tạm ẩn cho tới khi bạn nộp bài thi.</p>
+        <p className="text-caption text-muted">
+          Đáp án, giải thích và kết quả kiểm tra tạm ẩn cho tới khi bạn nộp bài thi.
+        </p>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
           <Input
-            className="h-8 max-w-xs text-xs"
+            className="h-8 max-w-xs text-caption"
             placeholder="Ghi chú (tùy chọn)"
             value={note}
             onChange={(e) => setNote(e.target.value)}
@@ -388,7 +390,7 @@ function QuestionCard({
           </Button>
         </div>
       )}
-      {err && <p className="text-sm text-danger">{err}</p>}
+      {err && <p className="text-body text-danger">{err}</p>}
     </Card>
   )
 }
@@ -408,7 +410,7 @@ const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 function ImportSteps({ at }: { at: number }) {
   const steps = ['Tải ảnh, dán văn bản', 'AI Vision đọc, tách câu', 'Kiểm tra, sửa đáp án', 'Duyệt, dùng trong đề']
   return (
-    <ol className="flex flex-wrap gap-1.5 text-xs" aria-label="Quy trình nhập câu hỏi">
+    <ol className="flex flex-wrap gap-1.5 text-caption" aria-label="Quy trình nhập câu hỏi">
       {steps.map((s, i) => (
         <li
           key={s}
@@ -423,7 +425,7 @@ function ImportSteps({ at }: { at: number }) {
         >
           <span
             className={cx(
-              'flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold',
+              'flex size-5 shrink-0 items-center justify-center rounded-full text-caption font-bold',
               i < at ? 'bg-success text-accent-ink' : i === at ? 'bg-accent text-accent-ink' : 'bg-surface-3',
             )}
           >
@@ -592,13 +594,15 @@ export default function IstqbBankPage() {
                 addFiles(e.dataTransfer.files)
               }}
               className={cx(
-                'flex cursor-pointer flex-col items-center justify-center gap-1 rounded-card border-2 border-dashed px-4 py-5 text-center text-sm transition-colors',
+                'flex cursor-pointer flex-col items-center justify-center gap-1 rounded-card border-2 border-dashed px-4 py-5 text-center text-body transition-colors',
                 drag ? 'border-accent bg-accent/10' : 'border-line hover:border-line-strong hover:bg-surface-2/50',
               )}
             >
               <Upload className="size-6 text-muted" />
               <span className="font-medium">Kéo thả ảnh vào đây hoặc bấm để chọn</span>
-              <span className="text-xs text-faint">PNG, JPEG, WebP · tối đa 8 MB mỗi ảnh · chọn được nhiều ảnh</span>
+              <span className="text-caption text-faint">
+                PNG, JPEG, WebP · tối đa 8 MB mỗi ảnh · chọn được nhiều ảnh
+              </span>
               <input
                 type="file"
                 multiple
@@ -614,7 +618,7 @@ export default function IstqbBankPage() {
             </label>
             {(files.length > 0 || queue.length > 0) && (
               <ul
-                className="divide-y divide-line rounded-card border border-line text-sm"
+                className="divide-y divide-line rounded-card border border-line text-body"
                 data-testid="istqb-import-queue"
               >
                 {(queue.length ? queue : files.map((f) => ({ name: f.name, status: 'waiting' as const }))).map(
@@ -630,7 +634,7 @@ export default function IstqbBankPage() {
                         <ImageIcon className="size-4 shrink-0 text-muted" />
                       )}
                       <span className="min-w-0 flex-1 truncate">{it.name}</span>
-                      <span className="shrink-0 text-xs text-muted">
+                      <span className="shrink-0 text-caption text-muted">
                         {it.status === 'running' ? (
                           'AI Vision đang đọc…'
                         ) : it.status === 'done' ? (
@@ -686,11 +690,11 @@ export default function IstqbBankPage() {
                   e.target.value = ''
                 }}
               />
-              <span className="text-xs text-faint">
+              <span className="text-caption text-faint">
                 PDF hay Word: chụp ảnh trang hoặc sao chép nội dung rồi dán vào ô trên.
               </span>
             </div>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-body">
               <input
                 type="checkbox"
                 className="size-4"
@@ -719,17 +723,19 @@ export default function IstqbBankPage() {
                   />
                 </Field>
                 {files.length > 1 && (
-                  <span className="pb-2 text-xs text-faint">Ảnh sau đánh số tiếp theo số câu đã nhận ở ảnh trước.</span>
+                  <span className="pb-2 text-caption text-faint">
+                    Ảnh sau đánh số tiếp theo số câu đã nhận ở ảnh trước.
+                  </span>
                 )}
               </div>
             )}
-            <details className="text-xs text-faint">
+            <details className="text-caption text-faint">
               <summary className="cursor-pointer">Cách AI xử lý câu nhập</summary>
               <p className="mt-1">
-                Câu nhập vào được đồng bộ lên tài khoản của bạn (chỉ bạn xem được). Ảnh có đáp án (ví dụ trang đáp án, phương án được đánh dấu): dùng
-                đúng đáp án đó và AI viết giải thích. Không có đáp án: AI tự giải, một lượt AI khác giải lại độc lập để
-                đối chiếu, đáp án được gắn nhãn "Đáp án do AI giải". Mỗi câu có mục hỏi thêm và phản biện đáp án. Câu đề
-                mẫu được gắn nhãn chính thức và chỉ dùng trong chế độ "Đề mẫu".
+                Câu nhập vào được đồng bộ lên tài khoản của bạn (chỉ bạn xem được). Ảnh có đáp án (ví dụ trang đáp án,
+                phương án được đánh dấu): dùng đúng đáp án đó và AI viết giải thích. Không có đáp án: AI tự giải, một
+                lượt AI khác giải lại độc lập để đối chiếu, đáp án được gắn nhãn "Đáp án do AI giải". Mỗi câu có mục hỏi
+                thêm và phản biện đáp án. Câu đề mẫu được gắn nhãn chính thức và chỉ dùng trong chế độ "Đề mẫu".
               </p>
             </details>
             <Button
@@ -761,7 +767,7 @@ export default function IstqbBankPage() {
                 ))}
               </Select>
             </Field>
-            <p className="text-xs text-faint">
+            <p className="text-caption text-faint">
               Câu do AI tạo luôn mang nhãn "không phải câu hỏi chính thức". Câu chỉ được dùng khi AI kiểm tra độc lập ra
               cùng đáp án và đạt mọi bước kiểm tra; nếu không, câu nằm trong hàng chờ duyệt. Câu chỉ được AI duyệt mang
               nhãn "AI duyệt – chưa có người kiểm" cho tới khi bạn xác nhận.
@@ -777,7 +783,7 @@ export default function IstqbBankPage() {
           </div>
         </Panel>
       </div>
-      {err && <p className="text-sm text-danger">{err}</p>}
+      {err && <p className="text-body text-danger">{err}</p>}
       {last && (
         <Callout
           tone={last.added.some((q) => q.status !== 'approved') ? 'warning' : 'success'}
@@ -855,7 +861,7 @@ export default function IstqbBankPage() {
             ))}
           </Select>
           {data && (
-            <span className="text-xs text-faint">
+            <span className="text-caption text-faint">
               {shown.length}/{data.length} câu
             </span>
           )}

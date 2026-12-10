@@ -39,7 +39,7 @@ export function TheoryView({ blocks }: { blocks: TheoryBlock[] }) {
     <div className="space-y-3 leading-relaxed text-muted" data-testid="pron-theory">
       {blocks.map((b, i) =>
         b.type === 'heading' ? (
-          <h3 key={i} className="font-display text-xl font-semibold text-text">
+          <h3 key={i} className="font-display text-subtitle font-semibold text-text">
             <Runs runs={b.runs} />
           </h3>
         ) : b.type === 'paragraph' ? (
@@ -89,14 +89,14 @@ export function AlignmentView({ alignment }: { alignment: PhonemeAlignment }) {
                     : L(`Extra /${o.actual}/`, `Thừa /${o.actual}/`)
             }
           >
-            <span className={cx('text-base', o.op === 'delete' && 'line-through')}>{o.expected ?? '+'}</span>
-            <span className="text-[11px] opacity-80">
+            <span className={cx('text-body-lg', o.op === 'delete' && 'line-through')}>{o.expected ?? '+'}</span>
+            <span className="text-caption opacity-80">
               {o.op === 'match' ? <Check className="mx-auto size-3" /> : o.op === 'delete' ? '–' : o.actual}
             </span>
           </div>
         ))}
       </div>
-      <div className="flex flex-wrap gap-3 text-xs text-faint">
+      <div className="flex flex-wrap gap-3 text-caption text-faint">
         <span className="text-success">■ {L('match', 'đúng')}</span>
         <span className="text-warning">■ {L('substituted', 'bị thay')}</span>
         <span className="text-danger">■ {L('missing', 'thiếu')}</span>
@@ -114,8 +114,8 @@ export function PhonemeCard({ p, onOpen }: { p: PhonemeEntry; onOpen: () => void
       className="flex flex-col items-start rounded-card border border-line bg-surface p-4 text-left transition hover:-translate-y-0.5 hover:border-line-strong"
     >
       <span className="font-mono text-3xl text-accent">/{p.symbol}/</span>
-      <span className="mt-1 text-sm font-semibold">{p.label}</span>
-      <span className="mt-0.5 line-clamp-1 text-xs text-muted">{p.exampleWords.slice(0, 3).join(' · ')}</span>
+      <span className="mt-1 text-body font-semibold">{p.label}</span>
+      <span className="mt-0.5 line-clamp-1 text-caption text-muted">{p.exampleWords.slice(0, 3).join(' · ')}</span>
     </button>
   )
 }
@@ -139,7 +139,7 @@ export function PhonemeModal({ p, onClose }: { p: PhonemeEntry | null; onClose: 
       }
     >
       {p && (
-        <div className="space-y-4 text-sm">
+        <div className="space-y-4 text-body">
           <div className="flex flex-wrap gap-1.5">
             {p.difficulty && (
               <Badge
@@ -206,7 +206,7 @@ export function PhonemeModal({ p, onClose }: { p: PhonemeEntry | null; onClose: 
               </ul>
             </div>
           )}
-          {p.dialectNote && <p className="text-xs text-faint">{p.dialectNote}</p>}
+          {p.dialectNote && <p className="text-caption text-faint">{p.dialectNote}</p>}
         </div>
       )}
     </Modal>
@@ -219,7 +219,7 @@ export function CadenceAttribution({ attribution }: { attribution: PackAttributi
   const [open, setOpen] = useState(false)
   return (
     <div
-      className="mt-8 rounded-card border border-line bg-surface-2 px-4 py-3 text-xs text-faint"
+      className="mt-8 rounded-card border border-line bg-surface-2 px-4 py-3 text-caption text-faint"
       data-testid="cadence-attribution"
     >
       <span>

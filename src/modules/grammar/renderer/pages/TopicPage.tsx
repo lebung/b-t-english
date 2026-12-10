@@ -104,7 +104,7 @@ export default function TopicPage() {
     <div data-testid="page-grammar">
       <button
         onClick={() => navigate('/grammar')}
-        className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted transition hover:text-text"
+        className="mb-4 inline-flex items-center gap-1.5 text-body text-muted transition hover:text-text"
       >
         <ArrowLeft className="size-4" /> {L('Grammar Kingdom', 'Vương quốc ngữ pháp')}
       </button>
@@ -125,7 +125,7 @@ export default function TopicPage() {
             )}
           </div>
           <h1 className="font-display text-3xl font-semibold tracking-tight">{topic.title}</h1>
-          <p className="mt-1 text-sm text-muted">{topic.summaryEn}</p>
+          <p className="mt-1 text-body text-muted">{topic.summaryEn}</p>
         </div>
         <Tabs<Mode>
           value={mode}
@@ -148,17 +148,17 @@ export default function TopicPage() {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
             <Card>
-              <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted">
+              <div className="mb-2 flex items-center gap-2 text-caption font-semibold text-muted">
                 <Languages className="size-4" /> {L('Explanation (Vietnamese)', 'Giải thích')}
               </div>
               <p className="leading-relaxed whitespace-pre-line">{topic.explanationVi}</p>
-              <div className="mt-4 rounded-card border border-line bg-surface-2 p-3 text-sm">
+              <div className="mt-4 rounded-card border border-line bg-surface-2 p-3 text-body">
                 <span className="mr-1 font-semibold text-accent">EN</span>
                 <span className="text-muted">{topic.summaryEn}</span>
               </div>
             </Card>
             <Card>
-              <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-muted">
+              <div className="mb-3 flex items-center gap-2 text-caption font-semibold text-muted">
                 <ListChecks className="size-4" /> {L('Patterns', 'Cấu trúc')}
               </div>
               <div className="space-y-2">
@@ -168,7 +168,7 @@ export default function TopicPage() {
                     initial={{ opacity: 0, x: 8 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.04 }}
-                    className="rounded-card border border-accent/25 bg-accent/10 px-3 py-2 font-mono text-sm"
+                    className="rounded-card border border-accent/25 bg-accent/10 px-3 py-2 font-mono text-body"
                   >
                     {p}
                   </motion.div>
@@ -184,7 +184,7 @@ export default function TopicPage() {
                   <SpeakButton text={ex.en} />
                   <div>
                     <p className="font-medium">{ex.en}</p>
-                    <p className="text-sm text-muted">{ex.vi}</p>
+                    <p className="text-body text-muted">{ex.vi}</p>
                   </div>
                 </div>
               ))}
@@ -202,7 +202,7 @@ export default function TopicPage() {
                     <span className="font-semibold text-success">{m.right}</span>
                     <SpeakButton text={m.right} />
                   </div>
-                  <p className="mt-1 pl-6 text-sm text-muted">{m.why}</p>
+                  <p className="mt-1 pl-6 text-body text-muted">{m.why}</p>
                 </div>
               ))}
             </div>
@@ -214,7 +214,7 @@ export default function TopicPage() {
               <div className="font-display text-lg font-semibold">
                 {L('Ready to defend the castle?', 'Sẵn sàng giữ lâu đài?')}
               </div>
-              <p className="text-sm text-muted">
+              <p className="text-body text-muted">
                 {L(
                   `${topic.exercises.length} exercises · 80% to master this topic`,
                   `${topic.exercises.length} bài tập · đạt 80% để thành thạo`,
@@ -242,7 +242,7 @@ export default function TopicPage() {
             </Button>
           </Card>
           {!data.aiAvailable && (
-            <p className="mt-2 text-right text-xs text-faint">
+            <p className="mt-2 text-right text-caption text-faint">
               {L(
                 'AI exercises and explanations need an API key; the drill works offline.',
                 'Bài tập AI và giải thích lỗi cần API key; phần luyện tập vẫn chạy offline.',
@@ -259,7 +259,7 @@ export default function TopicPage() {
             <Section title={L('Your attempts', 'Lịch sử luyện tập')} className="mt-8">
               <div className="flex flex-wrap gap-2">
                 {data.attempts.map((a) => (
-                  <div key={a.createdAt} className="rounded-card border border-line bg-surface px-3 py-2 text-sm">
+                  <div key={a.createdAt} className="rounded-card border border-line bg-surface px-3 py-2 text-body">
                     <span className="font-semibold tabular-nums">{Math.round(a.score * 100)}%</span>
                     <span className="ml-2 text-muted">
                       {a.correct}/{a.total} · {fmt.date(a.createdAt)}
@@ -273,7 +273,7 @@ export default function TopicPage() {
       ) : drill ? (
         <>
           {drill.ai && (
-            <div className="mx-auto mb-3 flex max-w-2xl items-center gap-2 text-xs text-muted">
+            <div className="mx-auto mb-3 flex max-w-2xl items-center gap-2 text-caption text-muted">
               <AiBadge estimated={false} />{' '}
               {L(
                 `Extra AI exercises for your level (${data.learnerLevel})`,

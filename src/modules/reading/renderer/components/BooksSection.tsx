@@ -124,7 +124,7 @@ export function BooksSection() {
       }
     >
       {list.length === 0 ? (
-        <Card className="flex flex-wrap items-center gap-3 p-4 text-sm text-muted" data-testid="books-empty">
+        <Card className="flex flex-wrap items-center gap-3 p-4 text-body text-muted" data-testid="books-empty">
           <BookText className="size-5 shrink-0 text-accent" />
           <span className="min-w-0 flex-1">
             {L(
@@ -150,7 +150,7 @@ export function BooksSection() {
                     <h3 className="truncate font-display text-lg leading-snug font-semibold" title={b.title}>
                       {b.title}
                     </h3>
-                    {b.author && <p className="truncate text-xs text-muted">{b.author}</p>}
+                    {b.author && <p className="truncate text-caption text-muted">{b.author}</p>}
                   </div>
                   <IconButton
                     label={L('Delete book', 'Xóa sách')}
@@ -164,7 +164,7 @@ export function BooksSection() {
                     <Trash2 className="size-4" />
                   </IconButton>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+                <div className="flex flex-wrap items-center gap-2 text-caption text-muted">
                   <CefrBadge level={b.cefr} />
                   <Badge>{b.format.toUpperCase()}</Badge>
                   <span>
@@ -176,7 +176,7 @@ export function BooksSection() {
                   max={b.chapters}
                   tone={b.chaptersDone === b.chapters ? 'success' : 'accent'}
                 />
-                <p className="text-xs text-faint tabular-nums">
+                <p className="text-caption text-faint tabular-nums">
                   {L(`${b.chaptersDone}/${b.chapters} chapters read`, `Đã đọc ${b.chaptersDone}/${b.chapters} chương`)}
                   {b.lastOpenedAt ? ` · ${fmt.relative(b.lastOpenedAt)}` : ''}
                 </p>
@@ -258,12 +258,12 @@ function BookStatsStrip({ stats, onChange }: { stats: BookStats; onChange: () =>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {tiles.map((t) => (
           <div key={t.testid} className="rounded-card border border-line bg-surface-2 px-3 py-2" data-testid={t.testid}>
-            <div className="flex items-center gap-1.5 text-xs text-muted">
+            <div className="flex items-center gap-1.5 text-caption text-muted">
               <t.icon className="size-3.5" />
               {t.label}
             </div>
             <div className="mt-0.5 font-display text-lg font-semibold tabular-nums">{t.value}</div>
-            {t.sub && <div className="text-[11px] text-faint">{t.sub}</div>}
+            {t.sub && <div className="text-caption text-faint">{t.sub}</div>}
           </div>
         ))}
       </div>
@@ -291,14 +291,14 @@ function StreakReminder() {
     }
   }
   return (
-    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted" data-testid="book-reminder">
+    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-caption text-muted" data-testid="book-reminder">
       <BellRing className="size-3.5" />
       <span>{L('Remind me at', 'Nhắc lúc')}</span>
       <TimeInput
         value={r.time}
         disabled={!r.enabled || saving}
         onChange={(t) => void save({ enabled: true, time: t })}
-        className="!h-7 w-16 px-1.5 text-xs"
+        className="!h-7 w-16 px-1.5 text-caption"
         aria-label={L('Reminder time', 'Giờ nhắc')}
         data-testid="book-reminder-time"
       />
@@ -350,7 +350,7 @@ function DailyGoal({ stats, onChange }: { stats: BookStats; onChange: () => void
       <ProgressRing value={done / Math.max(1, goal.value)} size={48} stroke={5}>
         {stats.goalMet ? <CheckCircle2 className="size-5 text-success" /> : <Target className="size-5 text-muted" />}
       </ProgressRing>
-      <div className="min-w-0 text-xs">
+      <div className="min-w-0 text-caption">
         <div className="text-muted">{L('Today’s goal', 'Mục tiêu hôm nay')}</div>
         <div className="font-display text-lg font-semibold tabular-nums" data-testid="book-goal-progress">
           {done}/{unit(goal.value)}
@@ -367,7 +367,7 @@ function DailyGoal({ stats, onChange }: { stats: BookStats; onChange: () => void
               onKeyDown={(e) => {
                 if (e.key === 'Enter') void save(goal.kind, Number((e.target as HTMLInputElement).value))
               }}
-              className="!h-7 w-16 px-1.5 text-xs"
+              className="!h-7 w-16 px-1.5 text-caption"
               aria-label={L('Daily goal', 'Mục tiêu mỗi ngày')}
               data-testid="book-goal-value"
             />
@@ -377,7 +377,7 @@ function DailyGoal({ stats, onChange }: { stats: BookStats; onChange: () => void
                 const kind = e.target.value as BookGoal['kind']
                 void save(kind, kind === 'minutes' ? 15 : 1)
               }}
-              className="h-7 rounded-control border border-line bg-surface px-1 text-xs"
+              className="h-7 rounded-control border border-line bg-surface px-1 text-caption"
               aria-label={L('Goal type', 'Loại mục tiêu')}
               data-testid="book-goal-kind"
             >
@@ -413,14 +413,14 @@ function ReadingDays({ stats, onChange }: { stats: BookStats; onChange: () => vo
   return (
     <div className="flex flex-wrap items-end gap-x-6 gap-y-2 rounded-card border border-line bg-surface-2 px-3 py-2">
       <div className="min-w-36" data-testid="book-stats-streak">
-        <div className="flex items-center gap-1.5 text-xs text-muted">
+        <div className="flex items-center gap-1.5 text-caption text-muted">
           <Flame className={stats.readToday ? 'size-3.5 text-warning' : 'size-3.5 text-faint'} />
           {L('Reading streak', 'Chuỗi ngày đọc')}
         </div>
         <div className="mt-0.5 font-display text-lg font-semibold tabular-nums">
           {L(`${stats.streak} ${stats.streak === 1 ? 'day' : 'days'}`, `${stats.streak} ngày`)}
         </div>
-        <div className="text-[11px] text-faint">
+        <div className="text-caption text-faint">
           {stats.readToday
             ? L('You read today. Nice!', 'Hôm nay bạn đã đọc. Tốt lắm!')
             : stats.streak > 0
@@ -431,7 +431,7 @@ function ReadingDays({ stats, onChange }: { stats: BookStats; onChange: () => vo
       </div>
       <DailyGoal stats={stats} onChange={onChange} />
       <div className="min-w-0 flex-1">
-        <div className="mb-1 text-xs text-muted">{L('Last 14 days', '14 ngày qua')}</div>
+        <div className="mb-1 text-caption text-muted">{L('Last 14 days', '14 ngày qua')}</div>
         <div
           className="flex h-12 items-end gap-1"
           role="img"

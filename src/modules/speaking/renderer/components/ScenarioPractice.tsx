@@ -118,7 +118,7 @@ export function ScenarioPractice({
   return (
     <div className="space-y-4">
       <Card>
-        <p className="text-sm leading-relaxed">{scenario.scenario}</p>
+        <p className="text-body leading-relaxed">{scenario.scenario}</p>
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <Badge tone="accent">{scenario.level}</Badge>
           <Badge tone="neutral">{scenario.topic}</Badge>
@@ -127,13 +127,13 @@ export function ScenarioPractice({
               {f}
             </Badge>
           ))}
-          <span className="ml-auto text-xs text-muted">
+          <span className="ml-auto text-caption text-muted">
             {L(`Pass mark ${scenario.passScore}%`, `Đạt từ ${scenario.passScore}%`)}
           </span>
         </div>
         <div className="mt-4 flex items-center gap-3">
           <ProgressBar value={Math.min(idx, scenario.turns.length)} max={scenario.turns.length} className="flex-1" />
-          <span className="text-sm text-muted tabular-nums">
+          <span className="text-body text-muted tabular-nums">
             {Math.min(idx + 1, scenario.turns.length)}/{scenario.turns.length}
           </span>
         </div>
@@ -157,7 +157,7 @@ export function ScenarioPractice({
                 {turn.coachMessage}
               </div>
             </div>
-            <div className="rounded-card border border-line p-3 text-sm">
+            <div className="rounded-card border border-line p-3 text-body">
               <div className="font-semibold">{turn.userPrompt}</div>
               <p className="mt-1 flex items-start gap-1.5 text-muted">
                 <Lightbulb className="mt-0.5 size-4 shrink-0 text-warning" />
@@ -191,7 +191,7 @@ export function ScenarioPractice({
               </form>
             </div>
             {busy && (
-              <p className="flex items-center gap-2 text-sm text-muted">
+              <p className="flex items-center gap-2 text-body text-muted">
                 <Spinner className="size-4" /> {L('Transcribing…', 'Đang chuyển thành chữ…')}
               </p>
             )}
@@ -202,14 +202,14 @@ export function ScenarioPractice({
                 <ProgressRing value={res.score} size={56}>
                   {Math.round(res.score * 100)}
                 </ProgressRing>
-                <div className="min-w-0 flex-1 text-sm">
+                <div className="min-w-0 flex-1 text-body">
                   <p className="italic">“{res.answer}”</p>
                   {res.missing.length > 0 && (
-                    <p className="mt-1 text-xs text-warning">
+                    <p className="mt-1 text-caption text-warning">
                       {L('Model words you did not use:', 'Từ trong câu mẫu bạn chưa dùng:')} {res.missing.join(', ')}
                     </p>
                   )}
-                  <p className="mt-1 text-xs text-faint">
+                  <p className="mt-1 text-caption text-faint">
                     {L(
                       'Rough estimate: word overlap with the model answer.',
                       'Ước lượng thô: mức trùng từ với câu mẫu.',
@@ -230,7 +230,7 @@ export function ScenarioPractice({
                 {showModel ? L('Hide model answer', 'Ẩn câu mẫu') : L('Show model answer', 'Xem câu mẫu')}
               </Button>
               {showModel && (
-                <span className="flex items-center gap-1 text-sm">
+                <span className="flex items-center gap-1 text-body">
                   <span className="text-success">{turn.expectedResponse}</span>
                   <button
                     onClick={() => void speak(turn.expectedResponse)}
@@ -271,7 +271,7 @@ export function ScenarioPractice({
                 L('Keep practising – almost there', 'Luyện thêm chút nữa – sắp đạt rồi')
               )}
             </div>
-            <p className="text-sm text-muted">
+            <p className="text-body text-muted">
               {L(
                 `${done} of ${scenario.turns.length} turns answered`,
                 `Đã trả lời ${done}/${scenario.turns.length} lượt`,

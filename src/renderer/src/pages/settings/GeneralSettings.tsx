@@ -21,8 +21,8 @@ function Row({ title, desc, children }: { title: ReactNode; desc?: ReactNode; ch
   return (
     <div className="flex items-center justify-between gap-6 border-b border-line py-4 last:border-0">
       <div>
-        <div className="text-sm font-medium">{title}</div>
-        {desc && <div className="mt-0.5 text-xs text-muted">{desc}</div>}
+        <div className="text-body font-medium">{title}</div>
+        {desc && <div className="mt-0.5 text-caption text-muted">{desc}</div>}
       </div>
       <div className="shrink-0">{children}</div>
     </div>

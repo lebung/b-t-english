@@ -70,7 +70,7 @@ export function GenerateModal({
       }
     >
       <div className="space-y-4">
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           {L(
             'The AI writes an original passage with a quiz and glossary, checked so questions never give away the answer.',
             'AI viết một bài đọc mới kèm câu hỏi và từ vựng; câu hỏi được kiểm tra để không lộ đáp án.',

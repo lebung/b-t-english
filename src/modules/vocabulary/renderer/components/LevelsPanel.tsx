@@ -81,7 +81,9 @@ export function LevelsPanel({ onAdded }: { onAdded: () => void }) {
               )}
             >
               <CefrBadge level={lv} />
-              <div className="mt-1 text-xs text-muted tabular-nums">{info ? `${info.saved}/${info.total}` : '…'}</div>
+              <div className="mt-1 text-caption text-muted tabular-nums">
+                {info ? `${info.saved}/${info.total}` : '…'}
+              </div>
               {info && <ProgressBar value={info.saved} max={info.total || 1} className="mt-1 h-1" tone="success" />}
             </button>
           )
@@ -99,7 +101,7 @@ export function LevelsPanel({ onAdded }: { onAdded: () => void }) {
             aria-label={L('Search a word or meaning', 'Tìm từ hoặc nghĩa')}
           />
         </div>
-        <label className="flex items-center gap-2 text-sm text-muted">
+        <label className="flex items-center gap-2 text-body text-muted">
           <Toggle checked={unsavedOnly} onChange={setUnsavedOnly} label={L('Only new words', 'Chỉ từ chưa có')} />
           {L('Only new words', 'Chỉ từ chưa có')}
         </label>
@@ -122,7 +124,7 @@ export function LevelsPanel({ onAdded }: { onAdded: () => void }) {
         <EmptyState title={L('No words match', 'Không có từ phù hợp')} />
       ) : (
         <>
-          <div className="text-xs text-muted">
+          <div className="text-caption text-muted">
             {L(`${page.data.total} words, most frequent first`, `${page.data.total} từ, từ thông dụng nhất đứng trước`)}
           </div>
           <ul className="grid gap-2 lg:grid-cols-2">
@@ -134,18 +136,18 @@ export function LevelsPanel({ onAdded }: { onAdded: () => void }) {
               >
                 <div className="flex items-center gap-2">
                   <span className="font-semibold">{w.word}</span>
-                  {w.ipa && <span className="font-mono text-xs text-muted">{w.ipa}</span>}
+                  {w.ipa && <span className="font-mono text-caption text-muted">{w.ipa}</span>}
                   <SpeakButton text={w.word} />
-                  <span className="text-xs text-faint">{w.pos.join(', ')}</span>
+                  <span className="text-caption text-faint">{w.pos.join(', ')}</span>
                   {w.saved && (
                     <Badge tone="success" className="ml-auto">
                       <CheckCircle2 className="size-3" /> {L('in bank', 'đã có')}
                     </Badge>
                   )}
                 </div>
-                <div className="mt-1 text-sm">{w.meaningsVi.join('; ')}</div>
+                <div className="mt-1 text-body">{w.meaningsVi.join('; ')}</div>
                 {w.examples[0] && (
-                  <div className="mt-1.5 text-xs text-muted" title={`Tatoeba ${w.examples[0].source}`}>
+                  <div className="mt-1.5 text-caption text-muted" title={`Tatoeba ${w.examples[0].source}`}>
                     <span className="italic">{w.examples[0].en}</span> — {w.examples[0].vi}
                   </div>
                 )}
@@ -161,7 +163,7 @@ export function LevelsPanel({ onAdded }: { onAdded: () => void }) {
           )}
         </>
       )}
-      <p className="text-[11px] text-faint">
+      <p className="text-caption text-faint">
         {L('Sources', 'Nguồn')}: CEFR-J Wordlist 1.5 (Tono Lab, TUFS) · Octanove C1/C2 · NGSL 1.2 · Wiktionary tiếng
         Việt (kaikki.org) · Tatoeba (CC BY 2.0 FR). {L('License', 'Giấy phép')}: CC BY-SA 4.0.
       </p>

@@ -30,8 +30,8 @@ export function GlossaryPanel({ glossary, passageId }: { glossary: GlossaryEntry
         <li key={g.word} className="rounded-card border border-line bg-surface-2 p-3">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="font-display text-base font-semibold">{g.word}</div>
-              <div className="font-mono text-xs text-muted">
+              <div className="font-display text-body-lg font-semibold">{g.word}</div>
+              <div className="font-mono text-caption text-muted">
                 {g.ipa} · <span className="italic">{g.pos}</span>
               </div>
             </div>
@@ -53,8 +53,8 @@ export function GlossaryPanel({ glossary, passageId }: { glossary: GlossaryEntry
               />
             </div>
           </div>
-          <p className="mt-1 text-sm font-medium">{g.meaningVi}</p>
-          <p className="text-xs text-muted italic">{g.example}</p>
+          <p className="mt-1 text-body font-medium">{g.meaningVi}</p>
+          <p className="text-caption text-muted italic">{g.example}</p>
         </li>
       ))}
     </ul>
@@ -89,9 +89,11 @@ export function NotesPanel({
   return (
     <ul className="space-y-2" data-testid="reading-notes">
       {highlights.map((h) => (
-        <li key={h.id} className="rounded-card border border-line bg-surface-2 p-3 text-sm">
+        <li key={h.id} className="rounded-card border border-line bg-surface-2 p-3 text-body">
           <button className="block w-full text-left" onClick={() => onJump(h)}>
-            <span className={cx('rounded-control px-0.5 box-decoration-clone', HIGHLIGHT_CLASS[h.color])}>“{h.text}”</span>
+            <span className={cx('rounded-control px-0.5 box-decoration-clone', HIGHLIGHT_CLASS[h.color])}>
+              “{h.text}”
+            </span>
           </button>
           {editing === h.id ? (
             <div className="mt-2 space-y-2">
@@ -189,17 +191,17 @@ export function ExplainModal({
       ) : error ? (
         <ErrorState error={error} />
       ) : result ? (
-        <div className="space-y-4 text-sm" data-testid="reading-explanation">
-          <blockquote className="border-l-2 border-accent pl-3 font-display text-base italic">
+        <div className="space-y-4 text-body" data-testid="reading-explanation">
+          <blockquote className="border-l-2 border-accent pl-3 font-display text-body-lg italic">
             {result.sentence}
           </blockquote>
           <div>
-            <div className="mb-1 text-xs font-semibold text-muted">{L('Vietnamese', 'Tiếng Việt')}</div>
+            <div className="mb-1 text-caption font-semibold text-muted">{L('Vietnamese', 'Tiếng Việt')}</div>
             <p>{result.translationVi}</p>
           </div>
           {result.simplified && result.simplified !== result.sentence && (
             <div>
-              <div className="mb-1 text-xs font-semibold text-muted">
+              <div className="mb-1 text-caption font-semibold text-muted">
                 {L('In simpler English', 'Tiếng Anh đơn giản hơn')}
               </div>
               <p>{result.simplified}</p>
@@ -207,7 +209,7 @@ export function ExplainModal({
           )}
           {result.grammarPoints.length > 0 && (
             <div>
-              <div className="mb-1 text-xs font-semibold text-muted">{L('Grammar', 'Ngữ pháp')}</div>
+              <div className="mb-1 text-caption font-semibold text-muted">{L('Grammar', 'Ngữ pháp')}</div>
               <ul className="space-y-1.5">
                 {result.grammarPoints.map((g, i) => (
                   <li key={i}>
@@ -219,7 +221,7 @@ export function ExplainModal({
           )}
           {result.keyPhrases.length > 0 && (
             <div>
-              <div className="mb-1 text-xs font-semibold text-muted">{L('Useful phrases', 'Cụm từ hữu ích')}</div>
+              <div className="mb-1 text-caption font-semibold text-muted">{L('Useful phrases', 'Cụm từ hữu ích')}</div>
               <ul className="flex flex-wrap gap-2">
                 {result.keyPhrases.map((k, i) => (
                   <li key={i} className="rounded-control border border-line bg-surface-2 px-2 py-1">
@@ -250,8 +252,8 @@ export function RetellPanel({ passageId }: { passageId: string }) {
     <Card className="space-y-4" data-testid="reading-retell">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="font-display text-xl font-semibold">{L('Retell the passage', 'Kể lại bài đọc')}</h3>
-          <p className="text-sm text-muted">
+          <h3 className="font-display text-subtitle font-semibold">{L('Retell the passage', 'Kể lại bài đọc')}</h3>
+          <p className="text-body text-muted">
             {L(
               'Close the text in your mind and retell it in English, in your own words.',
               'Hãy kể lại nội dung bằng tiếng Anh theo cách của bạn.',
@@ -270,7 +272,7 @@ export function RetellPanel({ passageId }: { passageId: string }) {
             className="min-h-32"
           />
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-faint tabular-nums">
+            <span className="text-caption text-faint tabular-nums">
               {words} {L('words', 'từ')}
             </span>
             <Button
@@ -286,17 +288,17 @@ export function RetellPanel({ passageId }: { passageId: string }) {
           {retell.error && <ErrorState error={retell.error} compact />}
         </>
       ) : (
-        <div className="space-y-4 text-sm">
+        <div className="space-y-4 text-body">
           <div className="flex flex-wrap items-center gap-6">
             <div>
-              <div className="text-xs text-muted">{L('Score', 'Điểm')}</div>
+              <div className="text-caption text-muted">{L('Score', 'Điểm')}</div>
               <div className="font-display text-3xl font-semibold">
                 {result.score}
-                <span className="text-base text-muted">/10</span>
+                <span className="text-body-lg text-muted">/10</span>
               </div>
             </div>
             <div className="min-w-48 flex-1">
-              <div className="mb-1 text-xs text-muted">
+              <div className="mb-1 text-caption text-muted">
                 {L('Main points covered', 'Ý chính đã nêu')} · {Math.round(result.coverage * 100)}%
               </div>
               <ProgressBar value={result.coverage} tone="success" />
@@ -332,13 +334,13 @@ export function RetellPanel({ passageId }: { passageId: string }) {
                 <li key={i} className="rounded-control bg-surface-2 p-2">
                   <span className="text-danger line-through">{c.original}</span> →{' '}
                   <span className="font-medium text-success">{c.better}</span>
-                  <div className="text-xs text-muted">{c.explanationVi}</div>
+                  <div className="text-caption text-muted">{c.explanationVi}</div>
                 </li>
               ))}
             </ul>
           )}
           <div>
-            <div className="mb-1 text-xs font-semibold text-muted">{L('Model retelling', 'Bài kể mẫu')}</div>
+            <div className="mb-1 text-caption font-semibold text-muted">{L('Model retelling', 'Bài kể mẫu')}</div>
             <p className="rounded-card border border-line bg-surface-2 p-3 leading-relaxed">
               <InteractiveText text={result.improvedVersion} sourceModule="reading" sourceRef={passageId} />
             </p>

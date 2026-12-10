@@ -18,7 +18,7 @@ export function ExamBar({ title, left, children }: { title: ReactNode; left: num
       <span
         data-testid="ielts-timer"
         className={cx(
-          'flex items-center gap-1 font-mono text-sm tabular-nums',
+          'flex items-center gap-1 font-mono text-body tabular-nums',
           left < 300 ? 'text-danger' : 'text-muted',
         )}
       >
@@ -147,8 +147,8 @@ export function ObjectiveRunner({
 function Passage({ passage }: { passage: ReadingPassageView }) {
   return (
     <Card className="p-5 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto" data-testid="ielts-passage">
-      <h2 className="mb-1 font-display text-xl font-semibold">{passage.title}</h2>
-      <p className="mb-4 text-xs text-faint">{passage.words} words</p>
+      <h2 className="mb-1 font-display text-subtitle font-semibold">{passage.title}</h2>
+      <p className="mb-4 text-caption text-faint">{passage.words} words</p>
       {passage.texts.map((t) => (
         <div key={t.id} className="mb-4 space-y-3">
           {t.heading && <h3 className="font-semibold">{t.heading}</h3>}
@@ -215,9 +215,9 @@ function PartPlayer({ part, once }: { part: ListeningPartView; once: boolean }) 
           {state === 'done' ? L('Play again', 'Nghe lại') : L(`Play Part ${part.part}`, `Phát Part ${part.part}`)}
         </Button>
       )}
-      <div className="min-w-0 flex-1 text-sm">
+      <div className="min-w-0 flex-1 text-body">
         <div className="font-medium">{part.title}</div>
-        <div className="text-xs text-muted">
+        <div className="text-caption text-muted">
           {state === 'playing'
             ? L(
                 `Playing… line ${Math.max(1, line + 1)}/${part.lines.length}`,

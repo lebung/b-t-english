@@ -41,7 +41,7 @@ export function ScheduleTab() {
     <div data-testid="coach-schedule">
       <Card className="mb-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex items-center gap-3 text-body">
             <Send className="size-5 text-accent" />
             <span data-testid="coach-telegram-status">
               {st.telegramConnected
@@ -77,7 +77,7 @@ export function ScheduleTab() {
           </div>
         </div>
         {!st.notificationsEnabled && (
-          <p className="mt-3 text-xs text-warning">
+          <p className="mt-3 text-caption text-warning">
             {L(
               'Windows notifications are turned off in General settings – only Telegram messages will be sent.',
               'Thông báo Windows đang tắt trong Cài đặt chung – chỉ gửi tin nhắn Telegram.',
@@ -108,8 +108,8 @@ export function ScheduleTab() {
                     <Bell className="size-4 text-faint" />
                     {tx(meta.title)}
                   </div>
-                  <p className="text-sm text-muted">{tx(meta.body)}</p>
-                  <p className="mt-1 text-xs text-faint">
+                  <p className="text-body text-muted">{tx(meta.body)}</p>
+                  <p className="mt-1 text-caption text-faint">
                     {cfg.enabled && nextAt
                       ? L(
                           `Next: ${fmt.date(nextAt, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`,
@@ -175,7 +175,7 @@ export function ScheduleTab() {
           )
         })}
       </div>
-      <p className="mt-4 text-xs text-faint">
+      <p className="mt-4 text-caption text-faint">
         {L(
           'Missed while the app was closed? Each message is caught up once when the app starts again (same day / period) and never sent twice.',
           'Bỏ lỡ khi ứng dụng tắt? Mỗi tin được gửi bù một lần khi mở lại ứng dụng (trong cùng ngày / kỳ) và không bao giờ gửi trùng.',
@@ -209,8 +209,8 @@ function ChannelChip({
       onClick={onClick}
       className={
         active
-          ? 'inline-flex items-center gap-1.5 rounded-control border border-accent bg-accent/15 px-2.5 py-1 text-xs font-semibold text-accent'
-          : 'inline-flex items-center gap-1.5 rounded-control border border-line bg-surface-2 px-2.5 py-1 text-xs text-muted hover:text-text'
+          ? 'inline-flex items-center gap-1.5 rounded-control border border-accent bg-accent/15 px-2.5 py-1 text-caption font-semibold text-accent'
+          : 'inline-flex items-center gap-1.5 rounded-control border border-line bg-surface-2 px-2.5 py-1 text-caption text-muted hover:text-text'
       }
     >
       {icon}

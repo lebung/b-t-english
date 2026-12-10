@@ -186,7 +186,7 @@ export default function IstqbExamPage() {
           </h1>
           <span
             className={cx(
-              'flex items-center gap-1.5 rounded-full px-3 py-1 font-code text-sm font-semibold tabular-nums',
+              'flex items-center gap-1.5 rounded-full px-3 py-1 font-code text-body font-semibold tabular-nums',
               low ? 'bg-danger/15 text-danger' : 'bg-surface-3',
             )}
             data-testid="istqb-timer"
@@ -208,7 +208,7 @@ export default function IstqbExamPage() {
             Nộp bài
           </Button>
         </div>
-        <div className="mt-2.5 flex items-center gap-3 text-xs text-muted">
+        <div className="mt-2.5 flex items-center gap-3 text-caption text-muted">
           <div
             className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3"
             role="progressbar"
@@ -231,9 +231,9 @@ export default function IstqbExamPage() {
           aria-label={`Câu ${i + 1}`}
         >
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <span className="font-display text-xl font-semibold tabular-nums">
+            <span className="font-display text-subtitle font-semibold tabular-nums">
               Câu {i + 1}
-              <span className="text-base font-normal text-faint">/{total}</span>
+              <span className="text-body-lg font-normal text-faint">/{total}</span>
             </span>
             <Badge tone="info">K{q.k}</Badge>
             <Badge>{q.lo}</Badge>
@@ -242,7 +242,7 @@ export default function IstqbExamPage() {
                 <Flag className="size-3.5" /> Đang đánh dấu
               </Badge>
             )}
-            <span className={cx('ml-auto text-xs', q.official ? 'text-info' : 'text-faint')}>{q.originLabel}</span>
+            <span className={cx('ml-auto text-caption', q.official ? 'text-info' : 'text-faint')}>{q.originLabel}</span>
           </div>
           <QuestionBody
             translatable
@@ -280,7 +280,7 @@ export default function IstqbExamPage() {
               Câu sau <ArrowRight className="size-4" />
             </Button>
           </div>
-          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-faint">
+          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-faint">
             <span>
               <Kbd>A</Kbd>–<Kbd>{(q.options[q.options.length - 1]?.key ?? 'd').toUpperCase()}</Kbd> chọn
             </span>
@@ -296,8 +296,8 @@ export default function IstqbExamPage() {
 
         <aside className="rounded-card border border-line bg-surface p-4 shadow-card lg:sticky lg:top-28">
           <div className="mb-3 flex items-baseline justify-between">
-            <span className="text-sm font-semibold">Danh sách câu</span>
-            <span className="text-xs text-muted tabular-nums">còn {total - answered} câu</span>
+            <span className="text-body font-semibold">Danh sách câu</span>
+            <span className="text-caption text-muted tabular-nums">còn {total - answered} câu</span>
           </div>
           <div className="grid grid-cols-5 gap-1.5" data-testid="istqb-navigator">
             {exam.questions.map((x, j) => (
@@ -306,7 +306,7 @@ export default function IstqbExamPage() {
                 type="button"
                 onClick={() => go(j)}
                 className={cx(
-                  'relative h-9 rounded-control border text-xs font-semibold tabular-nums transition-colors',
+                  'relative h-9 rounded-control border text-caption font-semibold tabular-nums transition-colors',
                   j === i ? 'border-accent ring-2 ring-accent/40' : 'border-line hover:border-line-strong',
                   (given[j]?.length ?? 0) === x.select ? 'bg-accent/15 text-accent' : 'bg-surface text-muted',
                 )}
@@ -320,7 +320,7 @@ export default function IstqbExamPage() {
               </button>
             ))}
           </div>
-          <div className="mt-4 space-y-1.5 border-t border-line pt-3 text-xs text-muted">
+          <div className="mt-4 space-y-1.5 border-t border-line pt-3 text-caption text-muted">
             <div className="flex items-center gap-2">
               <span className="size-3 rounded-control border border-accent/40 bg-accent/15" /> Đã trả lời
               <span className="ml-auto tabular-nums">{answered}</span>
@@ -341,7 +341,7 @@ export default function IstqbExamPage() {
           )}
         </aside>
       </div>
-      {err && <p className="mt-3 text-sm text-danger">{err}</p>}
+      {err && <p className="mt-3 text-body text-danger">{err}</p>}
 
       <ConfirmDialog
         open={confirm === 'submit'}
@@ -350,30 +350,30 @@ export default function IstqbExamPage() {
           <div className="space-y-3">
             <div className="grid grid-cols-3 gap-2 text-center">
               <div className="rounded-control bg-surface-2 p-2">
-                <div className="font-display text-xl font-semibold text-text tabular-nums">{answered}</div>
-                <div className="text-xs">đã trả lời</div>
+                <div className="font-display text-subtitle font-semibold text-text tabular-nums">{answered}</div>
+                <div className="text-caption">đã trả lời</div>
               </div>
               <div className={cx('rounded-control p-2', unanswered.length ? 'bg-danger/10' : 'bg-surface-2')}>
                 <div
                   className={cx(
-                    'font-display text-xl font-semibold tabular-nums',
+                    'font-display text-subtitle font-semibold tabular-nums',
                     unanswered.length ? 'text-danger' : 'text-text',
                   )}
                 >
                   {unanswered.length}
                 </div>
-                <div className="text-xs">chưa trả lời</div>
+                <div className="text-caption">chưa trả lời</div>
               </div>
               <div className={cx('rounded-control p-2', markedList.length ? 'bg-warning/10' : 'bg-surface-2')}>
                 <div
                   className={cx(
-                    'font-display text-xl font-semibold tabular-nums',
+                    'font-display text-subtitle font-semibold tabular-nums',
                     markedList.length ? 'text-warning' : 'text-text',
                   )}
                 >
                   {markedList.length}
                 </div>
-                <div className="text-xs">đánh dấu</div>
+                <div className="text-caption">đánh dấu</div>
               </div>
             </div>
             {unanswered.length > 0 ? (

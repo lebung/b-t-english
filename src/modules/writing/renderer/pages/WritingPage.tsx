@@ -128,7 +128,7 @@ function Picker({ catalog }: { catalog: Query<WritingCatalog> }) {
         <>
           {!catalog.data.aiAvailable && (
             <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 border-info/30 bg-info/5 p-4">
-              <p className="max-w-2xl text-sm text-muted">
+              <p className="max-w-2xl text-body text-muted">
                 <Sparkles className="mr-1 inline size-4 text-info" />
                 {L(
                   'AI feedback needs a Gemini or OpenAI key. Without it you still get offline metrics, a level estimate (rough) and a checklist.',
@@ -241,7 +241,7 @@ function PromptCard({ p, onOpen, featured }: { p: WritingPromptInfo; onOpen: () 
       data-testid={`writing-prompt-${p.id}`}
     >
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="flex items-center gap-2 text-xs font-semibold text-muted">
+        <span className="flex items-center gap-2 text-caption font-semibold text-muted">
           <span className="flex size-7 items-center justify-center rounded-control bg-accent/15 text-accent">
             <Icon className="size-4" />
           </span>
@@ -250,8 +250,8 @@ function PromptCard({ p, onOpen, featured }: { p: WritingPromptInfo; onOpen: () 
         <CefrBadge level={p.cefr} />
       </div>
       <h3 className="font-display text-lg leading-snug font-semibold">{p.title}</h3>
-      <p className="mt-1 line-clamp-2 text-sm text-muted">{p.instructionsVi}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-faint">
+      <p className="mt-1 line-clamp-2 text-body text-muted">{p.instructionsVi}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-caption text-faint">
         <span>
           {p.minWords}–{p.maxWords} {L('words', 'từ')}
         </span>

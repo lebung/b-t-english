@@ -65,7 +65,7 @@ export function ChartTooltip({ x, y, width, children }: { x: number; y: number; 
   return (
     <div
       role="status"
-      className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-control border border-line-strong bg-surface-2/95 px-2.5 py-1.5 text-xs whitespace-nowrap shadow-card"
+      className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-control border border-line-strong bg-surface-2/95 px-2.5 py-1.5 text-caption whitespace-nowrap shadow-card"
       style={{ left, top: Math.max(0, y - 8) }}
     >
       {children}
@@ -77,7 +77,7 @@ export function ChartTooltip({ x, y, width, children }: { x: number; y: number; 
 export function ChartEmpty({ text, height }: { text: ReactNode; height: number }) {
   return (
     <div
-      className="flex flex-col items-center justify-center gap-2 rounded-card border border-dashed border-line text-center text-sm text-muted"
+      className="flex flex-col items-center justify-center gap-2 rounded-card border border-dashed border-line text-center text-body text-muted"
       style={{ height }}
     >
       <BarChart3 className="size-6 text-faint" aria-hidden />

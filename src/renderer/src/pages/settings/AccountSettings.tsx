@@ -67,7 +67,7 @@ export function AccountSettings() {
             <Badge>{L('Not set up', 'Chưa thiết lập')}</Badge>
           )}
         </div>
-        <p className="mt-1 text-sm text-muted">
+        <p className="mt-1 text-body text-muted">
           {L(
             'Optional. B&T English keeps working offline without an account. Signed in, your words, reviews and progress sync between your PCs, the Telegram bot and the phone app, and you can keep backups in the cloud. Your settings and AI keys follow your account: sign in on another PC and everything is set up as before.',
             'Không bắt buộc. Không có tài khoản, B&T English vẫn chạy offline đầy đủ. Khi đăng nhập, từ vựng, lượt ôn và tiến độ được đồng bộ giữa các máy, bot Telegram và app điện thoại, và bạn có thể sao lưu lên cloud. Cài đặt và API key AI đi theo tài khoản: đăng nhập máy khác là mọi thứ được thiết lập như cũ, không phải cài lại.',
@@ -119,7 +119,7 @@ function ServerCard({ status, onChange }: { status: CloudStatusView; onChange: (
     <Card data-testid="account-server">
       <SectionTitle icon={<Server />}>{L('Server (Supabase)', 'Máy chủ (Supabase)')}</SectionTitle>
       {!editing ? (
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-body">
           <span className="min-w-0 flex-1 truncate font-medium" data-testid="account-server-url">
             {status.url}
           </span>
@@ -129,7 +129,7 @@ function ServerCard({ status, onChange }: { status: CloudStatusView; onChange: (
         </div>
       ) : (
         <div className="mt-3 space-y-4">
-          <div className="rounded-control border border-line bg-surface-2 p-3 text-sm text-muted">
+          <div className="rounded-control border border-line bg-surface-2 p-3 text-body text-muted">
             <p>
               {L(
                 'Create a free project at supabase.com (region Singapore), run the SQL in supabase/migrations, then open Project Settings → API and copy:',
@@ -149,7 +149,7 @@ function ServerCard({ status, onChange }: { status: CloudStatusView; onChange: (
                 )}
               </li>
             </ul>
-            <p className="mt-1.5 text-xs text-faint">
+            <p className="mt-1.5 text-caption text-faint">
               {L(
                 'Never paste the service_role key – it is secret and only belongs in the server functions.',
                 'Đừng bao giờ dán khóa service_role – đó là khóa bí mật, chỉ dùng trong các function trên server.',
@@ -232,12 +232,12 @@ function SignInCard({ status, onChange }: { status: CloudStatusView; onChange: (
     return (
       <Card data-testid="account-signed-in">
         <SectionTitle icon={<Cloud />}>{L('Account', 'Tài khoản')}</SectionTitle>
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-body">
           <div className="min-w-0 flex-1">
             <div className="truncate font-medium" data-testid="account-email">
               {status.email}
             </div>
-            <div className="text-xs text-faint">
+            <div className="text-caption text-faint">
               {L('This PC is registered as a sync device.', 'Máy này đã được đăng ký là thiết bị đồng bộ.')}
             </div>
           </div>
@@ -266,13 +266,13 @@ function SignInCard({ status, onChange }: { status: CloudStatusView; onChange: (
   return (
     <Card data-testid="account-signin">
       <SectionTitle icon={<Mail />}>{L('Sign in with your e-mail', 'Đăng nhập bằng email')}</SectionTitle>
-      <p className="mt-1 text-sm text-muted">
+      <p className="mt-1 text-body text-muted">
         {L(
           'We e-mail you a sign-in code – no password needed. The same e-mail signs you in on the phone app.',
           'Bạn sẽ nhận một mã số qua email, không cần mật khẩu. Dùng cùng email này để đăng nhập trên app điện thoại.',
         )}
       </p>
-      <p className="mt-1 text-sm text-muted" data-testid="account-join-note">
+      <p className="mt-1 text-body text-muted" data-testid="account-join-note">
         {L(
           "If the account already has progress, this PC switches to the account's data; what you studied here is backed up first. A new account takes this PC's progress. ISTQB progress syncs too; imported questions stay on this PC.",
           'Nếu tài khoản đã có tiến độ học, máy này sẽ dùng dữ liệu của tài khoản; dữ liệu đang học trên máy được sao lưu trước. Tài khoản mới sẽ nhận tiến độ của máy này. Tiến độ ISTQB cũng được đồng bộ; câu bạn tự nhập chỉ lưu trên máy này.',
@@ -407,9 +407,9 @@ function SyncCard() {
         )
       ) : (
         <>
-          <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3" data-testid="sync-status">
+          <dl className="mt-4 grid gap-3 text-body sm:grid-cols-3" data-testid="sync-status">
             <div className="rounded-control border border-line bg-surface-2 p-3">
-              <dt className="text-xs text-faint">{L('Status', 'Trạng thái')}</dt>
+              <dt className="text-caption text-faint">{L('Status', 'Trạng thái')}</dt>
               <dd className="mt-0.5 font-medium">
                 {s.running
                   ? L('Syncing…', 'Đang đồng bộ…')
@@ -421,13 +421,13 @@ function SyncCard() {
               </dd>
             </div>
             <div className="rounded-control border border-line bg-surface-2 p-3">
-              <dt className="text-xs text-faint">{L('Last sync', 'Lần đồng bộ cuối')}</dt>
+              <dt className="text-caption text-faint">{L('Last sync', 'Lần đồng bộ cuối')}</dt>
               <dd className="mt-0.5 font-medium" data-testid="sync-last">
                 {s.lastSyncAt ? `${f.relative(s.lastSyncAt)} · ${f.time(s.lastSyncAt)}` : '—'}
               </dd>
             </div>
             <div className="rounded-control border border-line bg-surface-2 p-3">
-              <dt className="text-xs text-faint">{L('Waiting to upload', 'Thay đổi chờ gửi')}</dt>
+              <dt className="text-caption text-faint">{L('Waiting to upload', 'Thay đổi chờ gửi')}</dt>
               <dd className="mt-0.5 font-medium" data-testid="sync-pending">
                 {f.number(s.pending)}
               </dd>
@@ -439,10 +439,10 @@ function SyncCard() {
             </div>
           )}
           <div className="mt-4 space-y-3">
-            <label className="flex items-center justify-between gap-4 text-sm">
+            <label className="flex items-center justify-between gap-4 text-body">
               <span>
                 <span className="font-medium">{L('Sync automatically', 'Tự động đồng bộ')}</span>
-                <span className="block text-xs text-faint">
+                <span className="block text-caption text-faint">
                   {L(
                     'When the app starts, every 5 minutes and when it closes.',
                     'Khi mở app, mỗi 5 phút và khi đóng app.',
@@ -457,10 +457,10 @@ function SyncCard() {
                 />
               </span>
             </label>
-            <label className="flex items-center justify-between gap-4 text-sm">
+            <label className="flex items-center justify-between gap-4 text-body">
               <span>
                 <span className="font-medium">{L('Daily cloud backup', 'Sao lưu cloud hằng ngày')}</span>
-                <span className="block text-xs text-faint">
+                <span className="block text-caption text-faint">
                   {L('Keeps the last 20 backups in your account.', 'Giữ 20 bản sao lưu gần nhất trong tài khoản.')}
                 </span>
               </span>
@@ -521,7 +521,7 @@ function BackupsCard() {
           {L('Back up to cloud', 'Sao lưu lên cloud')}
         </Button>
       </div>
-      <p className="mt-1 text-sm text-muted">
+      <p className="mt-1 text-body text-muted">
         {L(
           'The same file as a local backup, stored privately in your account. API keys are never included.',
           'Cùng loại file với bản sao lưu trên máy, lưu riêng tư trong tài khoản của bạn. API key không bao giờ nằm trong đó.',
@@ -537,10 +537,10 @@ function BackupsCard() {
         ) : (
           <ul className="divide-y divide-line rounded-control border border-line" data-testid="cloud-backup-list">
             {backups.data.map((b) => (
-              <li key={b.name} className="flex items-center gap-3 px-4 py-3 text-sm">
+              <li key={b.name} className="flex items-center gap-3 px-4 py-3 text-body">
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium">{b.name}</div>
-                  <div className="text-xs text-muted">
+                  <div className="text-caption text-muted">
                     {b.createdAt
                       ? f.date(b.createdAt, {
                           day: 'numeric',
@@ -618,19 +618,19 @@ function DevicesCard() {
         ) : devices.error ? (
           <ErrorState error={devices.error} compact onRetry={devices.reload} />
         ) : !devices.data?.length ? (
-          <p className="text-sm text-muted">
+          <p className="text-body text-muted">
             {L('No device registered yet – press "Sync now".', 'Chưa có thiết bị nào – bấm "Đồng bộ ngay".')}
           </p>
         ) : (
           <ul className="divide-y divide-line rounded-control border border-line">
             {devices.data.map((d) => (
-              <li key={d.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+              <li key={d.id} className="flex items-center gap-3 px-4 py-2.5 text-body">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 truncate font-medium">
                     {d.name}
                     {d.current && <Badge tone="success">{L('This PC', 'Máy này')}</Badge>}
                   </div>
-                  <div className="text-xs text-faint">
+                  <div className="text-caption text-faint">
                     {d.platform}
                     {d.appVersion ? ` · v${d.appVersion}` : ''}
                     {d.lastSeenAt ? ` · ${f.relative(d.lastSeenAt)}` : ''}
@@ -654,7 +654,7 @@ function DangerCard({ onChange }: { onChange: (s: CloudStatusView) => void }) {
   return (
     <Card data-testid="account-danger">
       <SectionTitle icon={<ShieldAlert />}>{L('Privacy', 'Quyền riêng tư')}</SectionTitle>
-      <p className="mt-1 text-sm text-muted">
+      <p className="mt-1 text-body text-muted">
         {L(
           'Deletes everything stored for your account on the server: synced data, devices, cloud backups, Telegram link and bot history. The data on this PC is kept.',
           'Xóa mọi thứ lưu cho tài khoản của bạn trên server: dữ liệu đồng bộ, thiết bị, bản sao lưu cloud, liên kết Telegram và lịch sử bot. Dữ liệu trên máy này vẫn được giữ.',

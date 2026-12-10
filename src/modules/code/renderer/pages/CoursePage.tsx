@@ -38,7 +38,7 @@ function Node({ e, onOpen }: { e: ExerciseCard; onOpen: () => void }) {
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <div className="leading-snug font-semibold">{e.name}</div>
-          <div className="truncate text-xs text-muted">{e.nameEn}</div>
+          <div className="truncate text-caption text-muted">{e.nameEn}</div>
         </div>
         {e.status === 'done' ? (
           <CheckCircle2 className="size-5 shrink-0 text-success" />
@@ -52,12 +52,12 @@ function Node({ e, onOpen }: { e: ExerciseCard; onOpen: () => void }) {
       </div>
       <div className="flex flex-wrap gap-1">
         {e.concepts.map((c) => (
-          <span key={c.slug} className="rounded-control bg-surface-3 px-1.5 py-px text-[11px] text-muted">
+          <span key={c.slug} className="rounded-control bg-surface-3 px-1.5 py-px text-caption text-muted">
             {c.name}
           </span>
         ))}
       </div>
-      <div className="flex items-center gap-2 text-[11px] text-faint">
+      <div className="flex items-center gap-2 text-caption text-faint">
         <ProgressBar value={e.bestTasks} max={e.tasks || 1} className="h-1 flex-1" tone="success" />
         {e.bestTasks}/{e.tasks}
         {e.status === 'known' && <span className="text-info">{L('known', 'đã biết')}</span>}
@@ -108,7 +108,7 @@ export default function CoursePage() {
           <Compass className="size-8 shrink-0 text-info" />
           <div className="min-w-0 flex-1">
             <div className="font-semibold">{L('Already know some Java?', 'Bạn đã biết chút Java?')}</div>
-            <p className="text-sm text-muted">
+            <p className="text-body text-muted">
               {L(
                 'A short placement (about 5 minutes) marks what you already know, so you never redo it.',
                 'Làm bài xếp lớp ngắn (khoảng 5 phút) để đánh dấu phần đã biết – không phải học lại.',
@@ -133,31 +133,31 @@ export default function CoursePage() {
       <div className="grid gap-4 md:grid-cols-[1fr_1.2fr]">
         <Card>
           <div className="flex items-center gap-3">
-            <div className="flex size-12 items-center justify-center rounded-card bg-info/15 font-display text-xl font-bold text-info">
+            <div className="flex size-12 items-center justify-center rounded-card bg-info/15 font-display text-subtitle font-bold text-info">
               {p.level}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-sm text-muted">{L('Programming level', 'Cấp độ lập trình')}</div>
+              <div className="text-body text-muted">{L('Programming level', 'Cấp độ lập trình')}</div>
               <ProgressBar value={p.xpIntoLevel} max={p.xpForNextLevel} className="mt-1.5" />
-              <div className="mt-1 text-xs text-faint">
+              <div className="mt-1 text-caption text-faint">
                 {p.xpIntoLevel}/{p.xpForNextLevel} XP
               </div>
             </div>
           </div>
-          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-sm">
+          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-body">
             <div>
-              <div className="font-display text-xl font-semibold">{p.done}</div>
-              <div className="text-xs text-muted">{L('done', 'đã làm')}</div>
+              <div className="font-display text-subtitle font-semibold">{p.done}</div>
+              <div className="text-caption text-muted">{L('done', 'đã làm')}</div>
             </div>
             <div>
-              <div className="font-display text-xl font-semibold">{p.known}</div>
-              <div className="text-xs text-muted">{L('already known', 'đã biết sẵn')}</div>
+              <div className="font-display text-subtitle font-semibold">{p.known}</div>
+              <div className="text-caption text-muted">{L('already known', 'đã biết sẵn')}</div>
             </div>
             <div>
-              <div className="font-display text-xl font-semibold">
+              <div className="font-display text-subtitle font-semibold">
                 {p.mastered}/{p.concepts}
               </div>
-              <div className="text-xs text-muted">{L('concepts', 'khái niệm')}</div>
+              <div className="text-caption text-muted">{L('concepts', 'khái niệm')}</div>
             </div>
           </div>
         </Card>
@@ -168,7 +168,7 @@ export default function CoursePage() {
         .sort((a, b) => a[0] - b[0])
         .map(([depth, list]) => (
           <section key={depth}>
-            <div className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wide text-faint uppercase">
+            <div className="mb-2 flex items-center gap-2 text-caption font-semibold tracking-wide text-faint uppercase">
               <span className="flex size-6 items-center justify-center rounded-full bg-surface-3 text-text">
                 {depth + 1}
               </span>
@@ -188,7 +188,7 @@ export default function CoursePage() {
         <Award className="size-8 shrink-0 text-warning" />
         <div className="min-w-0 flex-1">
           <div className="font-semibold">{L('Aiming for a Java certificate?', 'Muốn lấy chứng chỉ Java?')}</div>
-          <p className="text-sm text-muted">
+          <p className="text-body text-muted">
             {L(
               'Prepare for Oracle 1Z0-830 (Java SE 21 Developer Professional): lessons for the 11 exam topics, 280 verified questions and timed mock exams.',
               'Luyện thi Oracle 1Z0-830 (Java SE 21 Developer Professional): bài học cho 11 chủ đề của đề thi, 280 câu hỏi đã kiểm chứng và thi thử có tính giờ.',
@@ -200,7 +200,7 @@ export default function CoursePage() {
         </Button>
       </Card>
 
-      <Card className="text-xs text-muted">
+      <Card className="text-caption text-muted">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="neutral">{data.source.license}</Badge>
           {L('Course content', 'Nội dung khóa học')}: {data.source.name} – {data.source.copyright}.{' '}

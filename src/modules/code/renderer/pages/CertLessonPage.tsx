@@ -67,7 +67,7 @@ export default function CertLessonPage() {
         </Button>
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-2xl font-semibold">{data.title}</h1>
-          <div className="text-xs text-muted">{data.titleEn}</div>
+          <div className="text-caption text-muted">{data.titleEn}</div>
         </div>
         {done && (
           <Badge tone="success">
@@ -92,7 +92,7 @@ export default function CertLessonPage() {
             {L('I have read this lesson', 'Tôi đã đọc xong bài này')}
           </Button>
         ) : (
-          <span className="text-sm text-success">{L('Lesson done.', 'Đã học xong bài này.')}</span>
+          <span className="text-body text-success">{L('Lesson done.', 'Đã học xong bài này.')}</span>
         )}
         <Button
           variant={done ? 'primary' : 'ghost'}
@@ -120,7 +120,7 @@ export default function CertLessonPage() {
             </Button>
           )}
         </div>
-        {saveError && <p className="w-full text-sm text-danger">{saveError}</p>}
+        {saveError && <p className="w-full text-body text-danger">{saveError}</p>}
       </Card>
     </div>
   )

@@ -125,7 +125,7 @@ function Result({
       </div>
 
       <header>
-        <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-muted">
+        <div className="mb-1 flex flex-wrap items-center gap-2 text-caption text-muted">
           <Badge tone="accent">
             <meta.icon className="size-3" />
             {tx(meta)}
@@ -187,10 +187,10 @@ function OfflineView({
       <div className="space-y-5">
         <Card>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-xl font-semibold">{L('Offline check', 'Kiểm tra offline')}</h2>
+            <h2 className="font-display text-subtitle font-semibold">{L('Offline check', 'Kiểm tra offline')}</h2>
             <Badge>{L('rough estimate', 'ước lượng thô')}</Badge>
           </div>
-          <p className="mb-4 text-sm text-muted">
+          <p className="mb-4 text-body text-muted">
             {L(
               'These checks are measured automatically without AI. They cannot find every grammar mistake – use the hints to review your text yourself.',
               'Các mục này được đo tự động, không dùng AI. Chúng không phát hiện hết lỗi ngữ pháp – hãy dùng gợi ý để tự rà soát bài.',
@@ -199,7 +199,7 @@ function OfflineView({
           <Checklist items={view.checklist} />
         </Card>
         <Card>
-          <h2 className="mb-2 text-sm font-semibold text-muted">{L('Your text', 'Bài của bạn')}</h2>
+          <h2 className="mb-2 text-body font-semibold text-muted">{L('Your text', 'Bài của bạn')}</h2>
           <p className="leading-loose whitespace-pre-wrap">{view.submission.originalText}</p>
         </Card>
       </div>
@@ -208,7 +208,7 @@ function OfflineView({
           <MetricsPanel metrics={view.submission.metrics} />
         </Card>
         <Card className="space-y-3 p-4">
-          <p className="flex items-center gap-2 text-sm font-medium">
+          <p className="flex items-center gap-2 text-body font-medium">
             <Sparkles className="size-4 text-info" /> {L('Want detailed feedback?', 'Muốn nhận xét chi tiết?')}
           </p>
           <Button
@@ -276,12 +276,12 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
           <ProgressRing value={score / 10} size={112} stroke={9}>
             <span className="font-display text-3xl">{score}</span>
           </ProgressRing>
-          <span className="text-xs text-muted">{L('Overall / 10', 'Tổng / 10')}</span>
+          <span className="text-caption text-muted">{L('Overall / 10', 'Tổng / 10')}</span>
         </div>
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <AiBadge />
-            <span className="flex items-center gap-1 text-sm text-muted">
+            <span className="flex items-center gap-1 text-body text-muted">
               CEFR <CefrBadge level={fb.cefrEstimate} />
             </span>
             {fb.ieltsBandEstimate !== null && (
@@ -294,7 +294,7 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
           <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2" data-testid="writing-scores">
             {(Object.keys(SCORE_LABELS) as (keyof WritingFeedback['scores'])[]).map((k) => (
               <div key={k}>
-                <div className="mb-0.5 flex justify-between text-xs">
+                <div className="mb-0.5 flex justify-between text-caption">
                   <span className="text-muted">{tx(SCORE_LABELS[k])}</span>
                   <span className="font-semibold tabular-nums">{fb.scores[k]}</span>
                 </div>
@@ -351,11 +351,11 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
 
         <div className="space-y-4">
           <Card className="p-4">
-            <h2 className="mb-3 text-sm font-semibold text-muted">
+            <h2 className="mb-3 text-body font-semibold text-muted">
               {L('Mistakes', 'Lỗi sai')} ({fb.errors.length})
             </h2>
             {fb.errors.length === 0 ? (
-              <p className="flex items-center gap-2 text-sm text-success">
+              <p className="flex items-center gap-2 text-body text-success">
                 <CheckCircle2 className="size-4" />{' '}
                 {L('No mistakes found – great job!', 'Không phát hiện lỗi – tuyệt vời!')}
               </p>
@@ -376,7 +376,7 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
                           setTab('marked')
                         }}
                         className={cx(
-                          'w-full rounded-card border p-3 text-left text-sm transition',
+                          'w-full rounded-card border p-3 text-left text-body transition',
                           selected === i
                             ? 'border-accent bg-accent/10'
                             : 'border-line bg-surface-2 hover:border-line-strong',
@@ -387,7 +387,7 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
                           <span className="text-danger line-through">{e.original}</span> →{' '}
                           <span className="font-medium text-success">{e.correction || '∅'}</span>
                         </div>
-                        <p className="mt-1 text-xs text-muted">{e.explanationVi}</p>
+                        <p className="mt-1 text-caption text-muted">{e.explanationVi}</p>
                       </button>
                     </li>
                   )
@@ -406,10 +406,10 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
           <Section title={L('Sound more natural', 'Diễn đạt tự nhiên hơn')} className="mb-0">
             <ul className="space-y-2">
               {fb.naturalAlternatives.map((a, i) => (
-                <li key={i} className="rounded-card border border-line bg-surface p-3 text-sm">
+                <li key={i} className="rounded-card border border-line bg-surface p-3 text-body">
                   <span className="text-muted">{a.original}</span> →{' '}
                   <span className="font-medium text-accent">{a.better}</span>
-                  <p className="mt-1 text-xs text-faint">{a.why}</p>
+                  <p className="mt-1 text-caption text-faint">{a.why}</p>
                 </li>
               ))}
             </ul>
@@ -437,12 +437,12 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
               {fb.newVocabulary.map((v) => (
                 <li
                   key={v.word}
-                  className="flex items-start justify-between gap-2 rounded-card border border-line bg-surface p-3 text-sm"
+                  className="flex items-start justify-between gap-2 rounded-card border border-line bg-surface p-3 text-body"
                 >
                   <div>
-                    <span className="font-display text-base font-semibold">{v.word}</span>{' '}
+                    <span className="font-display text-body-lg font-semibold">{v.word}</span>{' '}
                     <span className="text-muted">– {v.meaningVi}</span>
-                    {v.example && <p className="mt-0.5 text-xs text-faint italic">{v.example}</p>}
+                    {v.example && <p className="mt-0.5 text-caption text-faint italic">{v.example}</p>}
                   </div>
                   <SaveWordButton
                     compact
@@ -461,7 +461,7 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
         <Section title={L('Study next', 'Nên ôn tiếp')}>
           <div className="flex flex-wrap gap-2">
             {fb.studyTopics.map((t) => (
-              <Badge key={t} tone="info" className="px-3 py-1 text-sm">
+              <Badge key={t} tone="info" className="px-3 py-1 text-body">
                 {t}
               </Badge>
             ))}
@@ -470,7 +470,7 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
       )}
 
       <details className="rounded-card border border-line bg-surface p-4">
-        <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-muted">
+        <summary className="flex cursor-pointer items-center gap-2 text-body font-semibold text-muted">
           <ListChecks className="size-4" /> {L('Offline checklist', 'Danh sách tự kiểm tra')}
         </summary>
         <div className="mt-3">
@@ -505,8 +505,10 @@ function SelfCorrect({ view, setView }: { view: WritingSubmissionView; setView: 
     <Card className="space-y-4" data-testid="writing-selfcorrect">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-display text-xl font-semibold">{L('Round 2: fix it yourself', 'Vòng 2: tự sửa bài')}</h2>
-          <p className="text-sm text-muted">
+          <h2 className="font-display text-subtitle font-semibold">
+            {L('Round 2: fix it yourself', 'Vòng 2: tự sửa bài')}
+          </h2>
+          <p className="text-body text-muted">
             {fb
               ? L(
                   'Correct your mistakes without copying the corrected version – it is the fastest way to stop repeating them.',
@@ -524,13 +526,13 @@ function SelfCorrect({ view, setView }: { view: WritingSubmissionView; setView: 
         value={text}
         onChange={(e) => setText(e.target.value)}
         maxLength={12000}
-        className="min-h-40 text-[16px] leading-7"
+        className="min-h-40 text-body-read"
         data-testid="writing-selfcorrect-text"
         aria-label={L('Your revised text', 'Bài đã sửa')}
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
         {s.selfCorrectedText !== null && !changed ? (
-          <span className="text-sm text-success">{L('Revision saved', 'Đã lưu bản sửa')}</span>
+          <span className="text-body text-success">{L('Revision saved', 'Đã lưu bản sửa')}</span>
         ) : (
           <span />
         )}
@@ -559,7 +561,7 @@ function SelfCorrect({ view, setView }: { view: WritingSubmissionView; setView: 
           className="space-y-3 rounded-card border border-line bg-surface-2 p-4"
           data-testid="writing-recheck"
         >
-          <div className="flex items-center justify-between text-sm">
+          <div className="flex items-center justify-between text-body">
             <span>
               {L(
                 `Fixed ${fixes.fixed.length} of ${errors.length} mistakes`,
@@ -571,7 +573,7 @@ function SelfCorrect({ view, setView }: { view: WritingSubmissionView; setView: 
           </div>
           <ProgressBar value={pct} tone={pct >= 0.8 ? 'success' : 'accent'} />
           {fixes.remaining.length > 0 && (
-            <ul className="space-y-1 text-sm">
+            <ul className="space-y-1 text-body">
               {fixes.remaining.map((i) => {
                 const e = errors[i]
                 return e ? (
@@ -583,7 +585,7 @@ function SelfCorrect({ view, setView }: { view: WritingSubmissionView; setView: 
             </ul>
           )}
           {recheck?.ai && (
-            <div className="space-y-2 border-t border-line pt-3 text-sm">
+            <div className="space-y-2 border-t border-line pt-3 text-body">
               <div className="flex items-center gap-2">
                 <AiBadge /> <span className="font-semibold">{recheck.ai.score}/10</span>
               </div>
@@ -611,7 +613,7 @@ function SelfCorrect({ view, setView }: { view: WritingSubmissionView; setView: 
         </motion.div>
       )}
       {view.revisionDiff && (
-        <details className="rounded-card border border-line p-3 text-sm">
+        <details className="rounded-card border border-line p-3 text-body">
           <summary className="cursor-pointer text-muted">
             {L('Compare your revision with your first draft', 'So sánh bản sửa với bản đầu')}
           </summary>

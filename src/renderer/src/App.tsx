@@ -122,7 +122,7 @@ function DataRecoveryNotice() {
         </>
       }
     >
-      <p className="text-sm text-muted" data-testid="data-recovery">
+      <p className="text-body text-muted" data-testid="data-recovery">
         {recovery.kind === 'backup'
           ? L(
               'The data file was damaged, so B&T English opened the latest saved copy. The last few changes may be missing.',

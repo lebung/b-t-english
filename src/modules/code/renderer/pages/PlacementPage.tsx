@@ -28,7 +28,7 @@ function Parsons({ probe, onAnswer }: { probe: PlacementProbe; onAnswer: (ok: bo
   return (
     <div className="space-y-4">
       <CodeBlock code={`${probe.signature} {\n    …\n}`} />
-      <div className="text-sm text-muted">
+      <div className="text-body text-muted">
         {L(
           'Tap the lines in the order that makes the method body. Tap a placed line to take it back.',
           'Bấm các dòng theo đúng thứ tự để tạo thành thân phương thức. Bấm dòng đã xếp để trả lại.',
@@ -43,13 +43,13 @@ function Parsons({ probe, onAnswer }: { probe: PlacementProbe; onAnswer: (ok: bo
             key={p.i}
             type="button"
             onClick={() => setPlaced((x) => x.filter((y) => y.i !== p.i))}
-            className="block w-full rounded-control border border-line bg-surface-2 px-3 py-1.5 text-left font-code text-sm [overflow-wrap:anywhere] whitespace-pre-wrap"
+            className="block w-full rounded-control border border-line bg-surface-2 px-3 py-1.5 text-left font-code text-body [overflow-wrap:anywhere] whitespace-pre-wrap"
           >
             {p.l}
           </button>
         ))}
         {!placed.length && (
-          <div className="p-3 text-center text-sm text-faint">{L('Your answer', 'Câu trả lời của bạn')}</div>
+          <div className="p-3 text-center text-body text-faint">{L('Your answer', 'Câu trả lời của bạn')}</div>
         )}
       </div>
       <div className="space-y-1">
@@ -59,7 +59,7 @@ function Parsons({ probe, onAnswer }: { probe: PlacementProbe; onAnswer: (ok: bo
             type="button"
             data-testid="placement-line"
             onClick={() => setPlaced((x) => [...x, p])}
-            className="block w-full rounded-control border border-line bg-surface px-3 py-1.5 text-left font-code text-sm [overflow-wrap:anywhere] whitespace-pre-wrap hover:border-accent"
+            className="block w-full rounded-control border border-line bg-surface px-3 py-1.5 text-left font-code text-body [overflow-wrap:anywhere] whitespace-pre-wrap hover:border-accent"
           >
             {p.l.trim()}
           </button>
@@ -164,7 +164,9 @@ export default function PlacementPage() {
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           <Card className="text-center" data-testid="placement-result">
             <CheckCircle2 className="mx-auto size-10 text-success" />
-            <div className="mt-2 font-display text-xl font-semibold">{L('You are placed!', 'Đã xếp lớp xong!')}</div>
+            <div className="mt-2 font-display text-subtitle font-semibold">
+              {L('You are placed!', 'Đã xếp lớp xong!')}
+            </div>
             <p className="mt-1 text-muted">
               {result.skippedExercises
                 ? L(
@@ -192,7 +194,7 @@ export default function PlacementPage() {
               'Mỗi câu là một phương thức trong khóa học với các dòng bị xáo trộn. Hãy xếp lại cho đúng – hoặc chọn "chưa học phần này". Không áp lực: trả lời sai chỉ có nghĩa là bạn sẽ học phần đó.',
             )}
           </p>
-          <p className="text-sm text-muted">
+          <p className="text-body text-muted">
             {L(`At most ${MAX_QUESTIONS} questions.`, `Tối đa ${MAX_QUESTIONS} câu.`)}
           </p>
           <Button variant="primary" onClick={() => setStarted(true)} data-testid="placement-start">
@@ -201,13 +203,13 @@ export default function PlacementPage() {
         </Card>
       ) : current ? (
         <Card key={current.concept} className="space-y-4" data-testid="placement-question">
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex items-center gap-3 text-body">
             <span className="font-medium">
               {L('Question', 'Câu')} {asked + 1}
             </span>
             <ProgressBar value={settled} max={total || 1} className="flex-1" />
             {last !== null && (
-              <span className={cx('text-xs', last ? 'text-success' : 'text-muted')}>
+              <span className={cx('text-caption', last ? 'text-success' : 'text-muted')}>
                 {last ? L('Last one: right', 'Câu trước: đúng') : L('Last one: to learn', 'Câu trước: sẽ học')}
               </span>
             )}
@@ -220,7 +222,7 @@ export default function PlacementPage() {
       ) : (
         <Card className="space-y-3 text-center">
           <p>{L('That is all we need to know.', 'Vậy là đủ để xếp lớp.')}</p>
-          {saveError && <p className="text-sm text-danger">{saveError}</p>}
+          {saveError && <p className="text-body text-danger">{saveError}</p>}
           <Button variant="primary" loading={saving} onClick={() => void finish(state)} data-testid="placement-finish">
             {L('See the result', 'Xem kết quả')}
           </Button>

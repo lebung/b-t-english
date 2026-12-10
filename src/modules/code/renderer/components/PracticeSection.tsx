@@ -23,7 +23,7 @@ export function DifficultyMeter({ value, className }: { value: number; className
   const tone = value <= 3 ? 'bg-success' : value <= 6 ? 'bg-warning' : 'bg-danger'
   return (
     <span
-      className={cx('inline-flex items-center gap-1.5 text-[11px] text-muted', className)}
+      className={cx('inline-flex items-center gap-1.5 text-caption text-muted', className)}
       title={L(`Difficulty ${value}/10`, `Độ khó ${value}/10`)}
       data-testid="code-difficulty"
     >
@@ -58,11 +58,11 @@ export function PracticeSection({ items }: { items: PracticeCard[] }) {
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
             <Dumbbell className="size-5 text-accent" />
             {L('Practice exercises', 'Bài luyện thêm')}
-            <span className="text-sm font-normal text-muted">
+            <span className="text-body font-normal text-muted">
               {done}/{items.length}
             </span>
           </h2>
-          <p className="text-sm text-muted">
+          <p className="text-body text-muted">
             {L(
               'Real problems from the Exercism Java track. Each one opens once you know the concepts it needs.',
               'Bài toán thật từ Exercism Java. Mỗi bài mở khi bạn đã nắm các khái niệm nó cần.',
@@ -97,7 +97,7 @@ export function PracticeSection({ items }: { items: PracticeCard[] }) {
       </div>
 
       {list.length === 0 ? (
-        <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-muted">
+        <p className="rounded-card border border-dashed border-line p-6 text-center text-body text-muted">
           {show === 'open'
             ? L(
                 'Nothing open here yet – finish more lessons on the map above to unlock practice exercises.',
@@ -129,7 +129,7 @@ export function PracticeSection({ items }: { items: PracticeCard[] }) {
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">
                     <div className="leading-snug font-semibold">{p.name}</div>
-                    {p.name !== p.nameEn && <div className="truncate text-xs text-muted">{p.nameEn}</div>}
+                    {p.name !== p.nameEn && <div className="truncate text-caption text-muted">{p.nameEn}</div>}
                   </div>
                   {p.status === 'done' ? (
                     <CheckCircle2 className="size-4 shrink-0 text-success" />
@@ -139,11 +139,11 @@ export function PracticeSection({ items }: { items: PracticeCard[] }) {
                     <Play className="size-4 shrink-0 text-accent" />
                   )}
                 </div>
-                <p className="line-clamp-2 text-xs text-muted">{p.blurb}</p>
+                <p className="line-clamp-2 text-caption text-muted">{p.blurb}</p>
                 <div className="mt-auto flex flex-wrap items-center gap-1">
                   <DifficultyMeter value={p.difficulty} className="mr-1" />
                   {p.concepts.slice(0, 3).map((c) => (
-                    <span key={c.slug} className="rounded-control bg-surface-3 px-1.5 py-px text-[11px] text-muted">
+                    <span key={c.slug} className="rounded-control bg-surface-3 px-1.5 py-px text-caption text-muted">
                       {c.name}
                     </span>
                   ))}

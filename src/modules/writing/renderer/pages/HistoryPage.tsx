@@ -116,7 +116,7 @@ export default function HistoryPage() {
           <Section title={L('Score trend', 'Xu hướng điểm')}>
             <Card>
               {scored.length === 0 ? (
-                <p className="text-sm text-muted">
+                <p className="text-body text-muted">
                   {L('Scores appear after AI feedback.', 'Điểm sẽ hiện khi có nhận xét từ AI.')}
                 </p>
               ) : (
@@ -144,7 +144,7 @@ export default function HistoryPage() {
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="truncate font-medium">{h.title}</div>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-faint">
+                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-caption text-faint">
                           <span>{tx(meta)}</span>·
                           <span>{fmt.date(h.createdAt, { day: 'numeric', month: 'short', year: 'numeric' })}</span>·
                           <span>
@@ -153,11 +153,11 @@ export default function HistoryPage() {
                           {h.selfCorrected && <Badge tone="success">{L('Self-corrected', 'Đã tự sửa')}</Badge>}
                         </div>
                       </div>
-                      <div className="flex shrink-0 items-center gap-2 text-sm">
+                      <div className="flex shrink-0 items-center gap-2 text-body">
                         {h.score !== null ? (
                           <>
                             {h.cefr && <CefrBadge level={h.cefr} />}
-                            <span className="font-display text-xl font-semibold tabular-nums">{h.score}</span>
+                            <span className="font-display text-subtitle font-semibold tabular-nums">{h.score}</span>
                             <span className="text-faint">/10</span>
                           </>
                         ) : (

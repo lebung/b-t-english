@@ -63,7 +63,7 @@ export default function VoaLessonPage() {
           {L('All lessons', 'Tất cả bài')}
         </Button>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 text-xs text-muted">
+          <div className="flex items-center gap-2 text-caption text-muted">
             <CefrBadge level={data.cefr} /> Level {data.level} · {L('Lesson', 'Bài')} {data.n}
           </div>
           <h1 className="truncate font-display text-2xl font-semibold">{data.title}</h1>
@@ -93,7 +93,7 @@ export default function VoaLessonPage() {
                 data-testid="voa-video"
               />
             ) : (
-              <div className="flex aspect-video flex-col items-center justify-center gap-2 bg-surface-2 p-6 text-center text-sm text-muted">
+              <div className="flex aspect-video flex-col items-center justify-center gap-2 bg-surface-2 p-6 text-center text-body text-muted">
                 <WifiOff className="size-8" />
                 {L(
                   'The video streams from VOA and needs an Internet connection. The conversation below works offline.',
@@ -104,7 +104,7 @@ export default function VoaLessonPage() {
                 </Button>
               </div>
             )}
-            <div className="flex flex-wrap items-center gap-3 border-t border-line px-4 py-2 text-xs text-muted">
+            <div className="flex flex-wrap items-center gap-3 border-t border-line px-4 py-2 text-caption text-muted">
               {data.videoHq && (
                 <label className="flex items-center gap-2">
                   <Toggle checked={hq} onChange={setHq} label={L('Higher quality', 'Chất lượng cao hơn')} />
@@ -124,20 +124,25 @@ export default function VoaLessonPage() {
           {data.audio && (
             <Card className="flex items-center gap-3 p-3">
               <Headphones className="size-5 shrink-0 text-accent" />
-              <span className="text-sm font-medium">{L('Conversation audio', 'Nghe đoạn hội thoại')}</span>
+              <span className="text-body font-medium">{L('Conversation audio', 'Nghe đoạn hội thoại')}</span>
               <audio src={data.audio.url} controls preload="none" className="h-8 min-w-0 flex-1" />
             </Card>
           )}
           {data.extra.length > 0 && (
-            <details className="rounded-card border border-line p-3 text-sm">
+            <details className="rounded-card border border-line p-3 text-body">
               <summary className="cursor-pointer font-medium">
                 {L('More videos: speaking & pronunciation practice', 'Video thêm: luyện nói & phát âm')}
               </summary>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {data.extra.map((x) => (
                   <div key={x.url}>
-                    <div className="mb-1 text-xs text-muted">{x.title}</div>
-                    <video src={x.url} controls preload="none" className="aspect-video w-full rounded-control bg-black" />
+                    <div className="mb-1 text-caption text-muted">{x.title}</div>
+                    <video
+                      src={x.url}
+                      controls
+                      preload="none"
+                      className="aspect-video w-full rounded-control bg-black"
+                    />
                   </div>
                 ))}
               </div>
@@ -159,7 +164,10 @@ export default function VoaLessonPage() {
               {data.keyWords.map((w) => (
                 <li
                   key={w.word}
-                  className={cx('flex items-center gap-2 rounded-control px-2 py-1.5 text-sm', w.saved && 'bg-success/5')}
+                  className={cx(
+                    'flex items-center gap-2 rounded-control px-2 py-1.5 text-body',
+                    w.saved && 'bg-success/5',
+                  )}
                 >
                   <SpeakButton text={w.word} />
                   <span className="font-semibold">{w.word}</span>
@@ -168,7 +176,7 @@ export default function VoaLessonPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-[11px] text-faint">
+            <p className="mt-2 text-caption text-faint">
               {L(
                 'Meanings are the most common sense; click a word in the conversation for its meaning in context.',
                 'Nghĩa ở đây là nghĩa thông dụng; bấm vào từ trong lời thoại để xem nghĩa theo ngữ cảnh.',
@@ -208,7 +216,7 @@ export default function VoaLessonPage() {
           </Button>
         )}
       </div>
-      <p className="text-xs text-faint">{data.credit}</p>
+      <p className="text-caption text-faint">{data.credit}</p>
     </div>
   )
 }

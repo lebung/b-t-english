@@ -37,8 +37,8 @@ function ChartCard({ title, subtitle, children }: { title: string; subtitle?: Re
   return (
     <Card className="min-w-0">
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h3 className="font-display text-base font-semibold">{title}</h3>
-        {subtitle && <span className="text-xs text-muted">{subtitle}</span>}
+        <h3 className="font-display text-body-lg font-semibold">{title}</h3>
+        {subtitle && <span className="text-caption text-muted">{subtitle}</span>}
       </div>
       {children}
     </Card>
@@ -149,7 +149,7 @@ function HeatmapCard({ reloadKey }: { reloadKey: number }) {
             legend={{ less: L('Less', 'Ít'), more: L('More', 'Nhiều') }}
           />
           {summary.minutes === 0 && (
-            <p className="mt-2 text-xs text-muted">
+            <p className="mt-2 text-caption text-muted">
               {L(
                 'Your calendar fills up as you study – one square per day.',
                 'Lịch sẽ được tô màu khi bạn học – mỗi ô là một ngày.',
@@ -234,7 +234,7 @@ export default function StatsPage() {
                 />
               }
             >
-              <p className="-mt-1 mb-3 text-sm text-muted" data-testid="stats-period-summary">
+              <p className="-mt-1 mb-3 text-body text-muted" data-testid="stats-period-summary">
                 {L(
                   `${fmt.number(periodMinutes)} min · ${fmt.number(periodXp)} XP · ${activeInPeriod}/${days.length} active days · avg ${fmt.number(periodMinutes / Math.max(1, days.length), 1)} min/day`,
                   `${fmt.number(periodMinutes)} phút · ${fmt.number(periodXp)} XP · ${activeInPeriod}/${days.length} ngày có học · trung bình ${fmt.number(periodMinutes / Math.max(1, days.length), 1)} phút/ngày`,

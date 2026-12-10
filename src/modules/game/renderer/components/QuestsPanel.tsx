@@ -38,7 +38,7 @@ function QuestRow({ quest, index }: { quest: Quest; index: number }) {
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <span className={cx('text-sm font-medium', done && 'text-muted line-through decoration-success/50')}>
+          <span className={cx('text-body font-medium', done && 'text-muted line-through decoration-success/50')}>
             {tx({ en: quest.title, vi: quest.titleVi })}
           </span>
           <Badge tone={done ? 'success' : 'warning'} className="shrink-0">
@@ -47,14 +47,14 @@ function QuestRow({ quest, index }: { quest: Quest; index: number }) {
         </div>
         <div className="mt-2 flex items-center gap-3">
           <ProgressBar value={questFraction(quest)} tone={done ? 'success' : 'accent'} className="flex-1" />
-          <span className="shrink-0 text-xs text-muted tabular-nums">
+          <span className="shrink-0 text-caption text-muted tabular-nums">
             {fmt.number(Math.min(disp.value, disp.target))}/{fmt.number(disp.target)}
             {disp.unit ? ` ${tx(disp.unit)}` : ''}
           </span>
         </div>
       </div>
       {done ? (
-        <span className="hidden shrink-0 text-xs font-semibold text-success sm:block">{L('Done', 'Xong')}</span>
+        <span className="hidden shrink-0 text-caption font-semibold text-success sm:block">{L('Done', 'Xong')}</span>
       ) : (
         <Button
           size="sm"
@@ -83,12 +83,12 @@ function QuestColumn({ title, icon, quests, note }: { title: string; icon: React
           {icon}
           {title}
         </div>
-        <span className="text-xs text-muted">
+        <span className="text-caption text-muted">
           {doneCount}/{quests.length} {L('done', 'xong')}
         </span>
       </div>
       {quests.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted">{L('No quests right now.', 'Hiện chưa có nhiệm vụ.')}</p>
+        <p className="py-6 text-center text-body text-muted">{L('No quests right now.', 'Hiện chưa có nhiệm vụ.')}</p>
       ) : (
         <ul className="space-y-2.5">
           {quests.map((q, i) => (
@@ -96,7 +96,7 @@ function QuestColumn({ title, icon, quests, note }: { title: string; icon: React
           ))}
         </ul>
       )}
-      <p className="mt-3 text-xs text-faint">{note}</p>
+      <p className="mt-3 text-caption text-faint">{note}</p>
     </div>
   )
 }

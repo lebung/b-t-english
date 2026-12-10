@@ -130,7 +130,7 @@ function TrackView({ detail, onSaved }: { detail: TrackDetail; onSaved: () => vo
             {summary.source === 'ai' && <AiBadge estimated={false} />}
           </div>
           <h1 className="font-display text-3xl font-semibold tracking-tight">{track.title}</h1>
-          <p className="mt-1 text-sm text-muted capitalize">
+          <p className="mt-1 text-body text-muted capitalize">
             {track.topic} · {track.speakers.map((s) => s.name).join(', ')}
           </p>
         </div>
@@ -205,7 +205,7 @@ function TrackView({ detail, onSaved }: { detail: TrackDetail; onSaved: () => vo
           className="mt-10"
         >
           <div className="overflow-hidden rounded-card border border-line">
-            <table className="w-full text-sm">
+            <table className="w-full text-body">
               <tbody>
                 {history.map((h) => (
                   <tr key={h.id} className="border-b border-line last:border-0">
@@ -217,7 +217,7 @@ function TrackView({ detail, onSaved }: { detail: TrackDetail; onSaved: () => vo
                       {h.correct}/{h.total}
                     </td>
                     <td className="px-4 py-2 font-semibold tabular-nums">{pct(h.accuracy)}</td>
-                    <td className="px-4 py-2 text-right font-mono text-xs text-faint">{h.speed.toFixed(2)}×</td>
+                    <td className="px-4 py-2 text-right font-mono text-caption text-faint">{h.speed.toFixed(2)}×</td>
                   </tr>
                 ))}
               </tbody>

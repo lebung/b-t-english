@@ -231,9 +231,9 @@ export function WordPopover({
     >
       <span className="flex items-start justify-between gap-2">
         <span className="block">
-          <span className="block font-display text-xl font-semibold">{entry?.word ?? word}</span>
+          <span className="block font-display text-subtitle font-semibold">{entry?.word ?? word}</span>
           {entry?.ipa && (
-            <span className="block font-mono text-sm text-muted">
+            <span className="block font-mono text-body text-muted">
               {entry.ipa} {entry.pos && <span className="italic">· {entry.pos}</span>}
             </span>
           )}
@@ -250,7 +250,7 @@ export function WordPopover({
           <Spinner />
         </span>
       ) : entry ? (
-        <span className="block mt-3 space-y-2 text-sm">
+        <span className="block mt-3 space-y-2 text-body">
           {entry.meaningVi && <span className="block font-medium">{entry.meaningVi}</span>}
           {entry.meaningEn && <span className="block text-muted">{entry.meaningEn}</span>}
           {entry.example && (
@@ -259,11 +259,11 @@ export function WordPopover({
           {result?.source === 'ai' && <AiBadge estimated={false} />}
         </span>
       ) : (
-        <span className="block mt-3 text-sm text-muted">
+        <span className="block mt-3 text-body text-muted">
           {L('Not in the offline dictionary.', 'Chưa có trong từ điển offline.')}
         </span>
       )}
-      {error && <span className="block mt-2 text-xs text-danger">{error}</span>}
+      {error && <span className="block mt-2 text-caption text-danger">{error}</span>}
       <span className="mt-4 flex flex-wrap gap-2">
         <SaveWordButton
           seed={{ ...(entry ?? { word }), context: context ?? entry?.context }}
@@ -431,14 +431,14 @@ export function RecordButton({
           )}
         </span>
       </button>
-      <div className="text-xs text-muted tabular-nums">
+      <div className="text-caption text-muted tabular-nums">
         {recording
           ? `${Math.floor(rec.elapsed)}s / ${maxSeconds}s`
           : rec.state === 'processing'
             ? L('Processing…', 'Đang xử lý…')
             : (label ?? L('Tap to speak', 'Nhấn để nói'))}
       </div>
-      {rec.error && <p className="max-w-sm text-center text-xs text-danger">{rec.error}</p>}
+      {rec.error && <p className="max-w-sm text-center text-caption text-danger">{rec.error}</p>}
     </div>
   )
 }
@@ -483,7 +483,7 @@ export function QuizQuestion({
               disabled={done}
               onClick={() => onAnswer(i, isCorrect)}
               className={cx(
-                'rounded-card border px-3 py-2 text-left text-sm transition',
+                'rounded-card border px-3 py-2 text-left text-body transition',
                 !done && 'border-line hover:border-accent hover:bg-surface-3',
                 done && isCorrect && 'border-success/50 bg-success/10 text-success',
                 done && chosen && !isCorrect && 'border-danger/50 bg-danger/10 text-danger',
@@ -496,7 +496,7 @@ export function QuizQuestion({
         })}
       </div>
       {done && (
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-3 text-sm text-muted">
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-3 text-body text-muted">
           <span className={answered === q.answerIndex ? 'text-success' : 'text-danger'}>
             {answered === q.answerIndex ? L('Correct! ', 'Chính xác! ') : L('Not quite. ', 'Chưa đúng. ')}
           </span>

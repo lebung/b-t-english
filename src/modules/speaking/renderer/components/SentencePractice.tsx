@@ -94,7 +94,7 @@ export function SentencePractice({
       </div>
 
       <Card className="text-center">
-        <div className="text-xs font-semibold text-muted">
+        <div className="text-caption font-semibold text-muted">
           {L('Sentence', 'Câu')} {idx + 1}/{prompt.sentences.length}
         </div>
         <AnimatePresence mode="wait">
@@ -132,7 +132,7 @@ export function SentencePractice({
             </Button>
           )}
         </div>
-        <p className="mx-auto mt-3 max-w-xl text-sm text-muted">
+        <p className="mx-auto mt-3 max-w-xl text-body text-muted">
           {isRepeat
             ? L('Listen, then repeat from memory without reading.', 'Nghe rồi nhắc lại theo trí nhớ, không nhìn chữ.')
             : L(
@@ -144,7 +144,7 @@ export function SentencePractice({
           <RecordButton key={idx} maxSeconds={30} disabled={busy} onRecorded={(r) => void onRecorded(r)} />
         </div>
         {busy && (
-          <div className="mt-3 flex items-center justify-center gap-2 text-sm text-muted">
+          <div className="mt-3 flex items-center justify-center gap-2 text-body text-muted">
             <Spinner className="size-4" />
             {aiReady ? L('Transcribing and measuring…', 'Đang chuyển thành chữ và đo…') : L('Measuring…', 'Đang đo…')}
           </div>
@@ -157,7 +157,7 @@ export function SentencePractice({
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
           {recUrl && (
             <div className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-3">
-              <span className="text-sm text-muted">{L('Your recording', 'Bản ghi của bạn')}</span>
+              <span className="text-body text-muted">{L('Your recording', 'Bản ghi của bạn')}</span>
               <audio controls src={recUrl} className="h-9 flex-1" />
               <Button
                 size="sm"

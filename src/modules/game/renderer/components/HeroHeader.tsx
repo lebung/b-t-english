@@ -29,7 +29,7 @@ function LevelCrest({ level }: { level: number }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center pt-1">
-        <span className="text-[10px] font-semiboldst text-muted">Lv</span>
+        <span className="text-caption font-semiboldst text-muted">Lv</span>
         <span className="font-display text-3xl leading-none font-semibold">{level}</span>
       </div>
     </div>
@@ -60,7 +60,7 @@ export function HeroHeader({ game }: { game: GameState }) {
         <div className="flex items-center gap-5">
           <LevelCrest level={game.level} />
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-semiboldst text-muted">
+            <div className="text-caption font-semiboldst text-muted">
               {L('Level', 'Cấp')} {game.level}
             </div>
             <h2 className="font-display text-3xl font-semibold tracking-tight">
@@ -82,7 +82,7 @@ export function HeroHeader({ game }: { game: GameState }) {
                   transition={{ duration: 1, ease: 'easeOut' }}
                 />
               </div>
-              <div className="mt-1.5 flex flex-wrap justify-between gap-2 text-xs text-muted">
+              <div className="mt-1.5 flex flex-wrap justify-between gap-2 text-caption text-muted">
                 <span>
                   <span className="font-semibold text-text">{fmt.number(game.xpIntoLevel)}</span> /{' '}
                   {fmt.number(game.xpForNextLevel)} XP
@@ -93,7 +93,7 @@ export function HeroHeader({ game }: { game: GameState }) {
                 </span>
               </div>
             </div>
-            <div className="mt-4 flex flex-wrap gap-2 text-xs">
+            <div className="mt-4 flex flex-wrap gap-2 text-caption">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-muted">
                 <Sparkles className="size-3.5 text-accent" />
                 <span className="font-semibold text-text">{fmt.number(game.totalXp)}</span> {L('total XP', 'tổng XP')}
@@ -133,15 +133,15 @@ export function HeroHeader({ game }: { game: GameState }) {
               <div>
                 <div className="font-display text-2xl leading-none font-semibold">
                   {fmt.number(game.streak.current)}{' '}
-                  <span className="text-sm font-normal text-muted">{L('day streak', 'ngày liên tiếp')}</span>
+                  <span className="text-body font-normal text-muted">{L('day streak', 'ngày liên tiếp')}</span>
                 </div>
-                <div className="mt-1 text-xs text-faint">
+                <div className="mt-1 text-caption text-faint">
                   {L('Best', 'Kỷ lục')}: {fmt.number(game.streak.longest)} ·{' '}
                   {game.streak.activeToday ? L('done today', 'đã học hôm nay') : L('not yet today', 'hôm nay chưa học')}
                 </div>
               </div>
             </div>
-            <div className="mt-3 flex items-start gap-2 rounded-card bg-surface-3/60 p-2.5 text-xs leading-relaxed text-muted">
+            <div className="mt-3 flex items-start gap-2 rounded-card bg-surface-3/60 p-2.5 text-caption leading-relaxed text-muted">
               {game.streak.restDayAvailable ? (
                 <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" />
               ) : (
@@ -167,9 +167,9 @@ export function HeroHeader({ game }: { game: GameState }) {
           </div>
 
           <div className="rounded-card border border-line bg-surface-2/70 p-4">
-            <div className="text-xs font-semibold text-muted">{L('Today', 'Hôm nay')}</div>
+            <div className="text-caption font-semibold text-muted">{L('Today', 'Hôm nay')}</div>
             <div className="mt-1 font-display text-2xl font-semibold">
-              +{fmt.number(game.todayXp)} <span className="text-sm font-normal text-muted">XP</span>
+              +{fmt.number(game.todayXp)} <span className="text-body font-normal text-muted">XP</span>
             </div>
             {dailyGoal > 0 && (
               <>
@@ -181,7 +181,7 @@ export function HeroHeader({ game }: { game: GameState }) {
                     transition={{ duration: 0.8, ease: 'easeOut' }}
                   />
                 </div>
-                <div className="mt-1.5 text-xs text-faint">
+                <div className="mt-1.5 text-caption text-faint">
                   {goalPct >= 100
                     ? L('Daily goal reached – great work!', 'Đã đạt mục tiêu ngày – tuyệt vời!')
                     : L(`Daily goal: ${dailyGoal} XP`, `Mục tiêu ngày: ${dailyGoal} XP`)}

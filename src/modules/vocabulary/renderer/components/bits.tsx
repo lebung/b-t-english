@@ -21,7 +21,7 @@ export function StrengthMeter({ review, showLabel }: { review: VocabItem['review
           <span key={i} className={cx('h-1.5 w-3 rounded-full', i < filled ? STRENGTH_TONE[s] : 'bg-surface-3')} />
         ))}
       </div>
-      {showLabel && <span className="text-xs text-muted">{title}</span>}
+      {showLabel && <span className="text-caption text-muted">{title}</span>}
     </div>
   )
 }

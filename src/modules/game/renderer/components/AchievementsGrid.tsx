@@ -73,11 +73,11 @@ function AchievementBadge({ a, index }: { a: Achievement; index: number }) {
           </span>
         )}
       </div>
-      <div className="mt-3 text-sm leading-tight font-semibold">{tx({ en: a.title, vi: a.titleVi })}</div>
-      <div className="mt-1 text-xs leading-snug text-muted">{tx({ en: a.description, vi: a.descriptionVi })}</div>
+      <div className="mt-3 text-body leading-tight font-semibold">{tx({ en: a.title, vi: a.titleVi })}</div>
+      <div className="mt-1 text-caption leading-snug text-muted">{tx({ en: a.description, vi: a.descriptionVi })}</div>
       <div className="mt-auto w-full pt-3">
         {unlocked ? (
-          <div className="text-[11px] text-faint">
+          <div className="text-caption text-faint">
             <span className="font-semibold" style={{ color: tier.text }}>
               {tx(tier.label)}
             </span>{' '}
@@ -88,7 +88,7 @@ function AchievementBadge({ a, index }: { a: Achievement; index: number }) {
             <div className="h-1.5 overflow-hidden rounded-full bg-surface-3">
               <div className="h-full rounded-full bg-accent" style={{ width: `${Math.round(a.progress * 100)}%` }} />
             </div>
-            <div className="mt-1 text-[11px] text-faint tabular-nums">
+            <div className="mt-1 text-caption text-faint tabular-nums">
               {fmt.number(Math.min(a.current, a.target))}/{fmt.number(a.target)} · {tx(tier.label)}
             </div>
           </>
@@ -131,7 +131,7 @@ export function AchievementsGrid({
             { value: 'locked', label: L('Locked', 'Chưa mở'), count: sorted.length - unlockedCount },
           ]}
         />
-        <div className="flex items-center gap-3 text-xs text-muted">
+        <div className="flex items-center gap-3 text-caption text-muted">
           {(Object.keys(TIERS) as Achievement['tier'][]).map((t) => (
             <span key={t} className="inline-flex items-center gap-1.5">
               <span className="size-2.5 rounded-full" style={{ background: TIERS[t].ring }} />

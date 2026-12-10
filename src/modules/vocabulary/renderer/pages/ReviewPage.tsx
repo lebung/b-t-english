@@ -138,13 +138,13 @@ export default function ReviewPage() {
           {cards.length > 0 && !finished && (
             <div className="flex items-center gap-3">
               <ProgressBar value={index} max={cards.length} className="flex-1" />
-              <span className="text-sm text-muted tabular-nums" data-testid="review-progress">
+              <span className="text-body text-muted tabular-nums" data-testid="review-progress">
                 {index + 1}/{cards.length}
               </span>
             </div>
           )}
         </div>
-        <label className="flex items-center gap-2 text-sm text-muted">
+        <label className="flex items-center gap-2 text-body text-muted">
           <Volume2 className="size-4" />
           {L('Auto-speak', 'Tự đọc')}
           <Toggle
@@ -160,7 +160,7 @@ export default function ReviewPage() {
 
       {source && (
         <p
-          className="mb-4 flex items-center gap-2 rounded-card border border-accent/30 bg-accent/5 px-3 py-2 text-sm"
+          className="mb-4 flex items-center gap-2 rounded-card border border-accent/30 bg-accent/5 px-3 py-2 text-body"
           data-testid="review-source"
         >
           <BookOpen className="size-4 shrink-0 text-accent" />
@@ -192,7 +192,7 @@ export default function ReviewPage() {
                 <Button variant="primary" size="lg" onClick={() => setFlipped(true)} data-testid="review-flip">
                   {L('Show answer', 'Xem đáp án')}
                 </Button>
-                <span className="text-xs text-faint">
+                <span className="text-caption text-faint">
                   <Kbd>Space</Kbd> {L('to flip', 'để lật thẻ')}
                 </span>
               </div>
@@ -241,7 +241,7 @@ function Flashcard({ card, flipped, onFlip }: { card: DueCard; flipped: boolean;
         </div>
         <div className="mt-2 flex items-center gap-2 font-mono text-muted">
           {card.ipa}
-          {card.pos && <span className="font-sans text-sm italic">· {card.pos}</span>}
+          {card.pos && <span className="font-sans text-body italic">· {card.pos}</span>}
           <SpeakButton text={card.word} />
         </div>
       </div>
@@ -254,13 +254,13 @@ function Flashcard({ card, flipped, onFlip }: { card: DueCard; flipped: boolean;
             data-testid="review-back"
           >
             <div className="text-center">
-              {card.meaningVi && <p className="text-xl font-semibold">{card.meaningVi}</p>}
+              {card.meaningVi && <p className="text-subtitle font-semibold">{card.meaningVi}</p>}
               {card.meaningEn && <p className="mt-1 text-muted">{card.meaningEn}</p>}
             </div>
             {card.examples.length > 0 && (
               <ul className="space-y-1.5">
                 {card.examples.slice(0, 3).map((ex) => (
-                  <li key={ex} className="flex items-start gap-2 text-sm">
+                  <li key={ex} className="flex items-start gap-2 text-body">
                     <SpeakButton text={ex} />
                     <Highlight text={ex} word={card.word} className="pt-2" />
                   </li>
@@ -268,20 +268,20 @@ function Flashcard({ card, flipped, onFlip }: { card: DueCard; flipped: boolean;
               </ul>
             )}
             {card.context && !card.examples.includes(card.context) && (
-              <p className="border-l-2 border-accent/50 pl-3 text-sm text-muted italic">
+              <p className="border-l-2 border-accent/50 pl-3 text-body text-muted italic">
                 <Highlight text={card.context} word={card.word} />
               </p>
             )}
             {card.collocations.length > 0 && (
               <div className="flex flex-wrap justify-center gap-1.5">
                 {card.collocations.map((c) => (
-                  <span key={c} className="rounded-control border border-line bg-surface-2 px-2 py-1 text-xs">
+                  <span key={c} className="rounded-control border border-line bg-surface-2 px-2 py-1 text-caption">
                     {c}
                   </span>
                 ))}
               </div>
             )}
-            {card.notes && <p className="rounded-card bg-surface-2 p-3 text-sm text-muted">{card.notes}</p>}
+            {card.notes && <p className="rounded-card bg-surface-2 p-3 text-body text-muted">{card.notes}</p>}
           </motion.div>
         )}
       </AnimatePresence>
@@ -314,7 +314,7 @@ function RatingButtons({
           data-testid={`review-rate-${r.value}`}
         >
           <span className="font-semibold">{tx(r.label)}</span>
-          <span className="text-xs opacity-80">{card.preview[r.value]}</span>
+          <span className="text-caption opacity-80">{card.preview[r.value]}</span>
           <span className="mt-1">
             <Kbd>{r.key}</Kbd>
           </span>
@@ -342,7 +342,7 @@ function Summary({ results, onMore }: { results: Rated[]; onMore: () => void }) 
     >
       <PartyPopper className="mx-auto size-10 text-accent" />
       <h2 className="mt-3 font-display text-2xl font-semibold">{L('Session complete!', 'Hoàn thành phiên ôn!')}</h2>
-      <p className="mt-1 text-sm text-muted">
+      <p className="mt-1 text-body text-muted">
         {L('Your next reviews are scheduled automatically.', 'Lịch ôn tiếp theo đã được tự động sắp xếp.')}
       </p>
       <div className="mt-6 grid grid-cols-3 gap-3 text-left">
@@ -365,7 +365,7 @@ function Summary({ results, onMore }: { results: Rated[]; onMore: () => void }) 
         ))}
       </div>
       {again.length > 0 && (
-        <p className="mt-4 text-sm text-muted">
+        <p className="mt-4 text-body text-muted">
           {L('Coming back soon:', 'Sẽ gặp lại sớm:')} {again.map((r) => r.word).join(', ')}
         </p>
       )}

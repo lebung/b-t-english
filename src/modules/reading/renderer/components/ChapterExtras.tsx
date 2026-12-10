@@ -75,10 +75,10 @@ export function HardWordsPanel({
       )}
       <ul className="space-y-2" data-testid="chapter-hard-words">
         {words.map((w) => (
-          <li key={w.word} className="rounded-card border border-line bg-surface p-3 text-sm">
+          <li key={w.word} className="rounded-card border border-line bg-surface p-3 text-body">
             <div className="flex items-center gap-2">
               <span className="font-semibold">{w.word}</span>
-              {w.form !== w.word.toLowerCase() && <span className="text-xs text-faint">({w.form})</span>}
+              {w.form !== w.word.toLowerCase() && <span className="text-caption text-faint">({w.form})</span>}
               <CefrBadge level={w.cefr} />
               <span className="ml-auto flex items-center">
                 <SpeakButton text={w.word} />
@@ -98,10 +98,10 @@ export function HardWordsPanel({
                 )}
               </span>
             </div>
-            {w.ipa && <div className="text-xs text-faint">/{w.ipa.replace(/^\/|\/$/g, '')}/</div>}
+            {w.ipa && <div className="text-caption text-faint">/{w.ipa.replace(/^\/|\/$/g, '')}/</div>}
             <div className="mt-1 text-muted">{w.vi.join('; ')}</div>
             {w.count > 1 && (
-              <div className="mt-1 text-xs text-faint">
+              <div className="mt-1 text-caption text-faint">
                 {L(`${en(w.count, 'time')} in this chapter`, `${w.count} lần trong chương`)}
               </div>
             )}
@@ -147,10 +147,10 @@ export function ChapterQuizPanel({
     <Card className="space-y-4" data-testid="chapter-quiz">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="font-display text-xl font-semibold">
+          <h3 className="font-display text-subtitle font-semibold">
             {L('Check your understanding', 'Kiểm tra mức hiểu chương')}
           </h3>
-          <p className="text-sm text-muted">
+          <p className="text-body text-muted">
             {L(
               'A few questions on this chapter, written by AI from its text.',
               'Vài câu hỏi về chương này, do AI soạn từ chính nội dung chương.',
@@ -178,7 +178,7 @@ export function ChapterQuizPanel({
       ) : (
         <>
           {quiz.last && !result && (
-            <p className="text-sm text-muted">
+            <p className="text-body text-muted">
               {L(
                 `Last time: ${quiz.last.correct}/${quiz.last.total} correct.`,
                 `Lần trước: đúng ${quiz.last.correct}/${quiz.last.total} câu.`,
@@ -203,7 +203,7 @@ export function ChapterQuizPanel({
                 <Trophy className="size-5 text-warning" />
                 {L(`${result.score}/${result.total} correct`, `Đúng ${result.score}/${result.total} câu`)}
                 {result.skill && (
-                  <span className="text-xs font-normal text-muted">
+                  <span className="text-caption font-normal text-muted">
                     {L(
                       `Reading ${result.skill.cefr} · ${Math.round(result.skill.score)}%`,
                       `Kỹ năng đọc ${result.skill.cefr} · ${Math.round(result.skill.score)}%`,

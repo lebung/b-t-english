@@ -135,7 +135,7 @@ export default function LibraryPage() {
             <StatTile
               icon={<Target />}
               label={L('Reading level', 'Trình độ đọc')}
-              value={<CefrBadge level={data.readingLevel} className="text-base" />}
+              value={<CefrBadge level={data.readingLevel} className="text-body-lg" />}
             />
             <StatTile
               icon={<CheckCircle2 />}
@@ -184,11 +184,11 @@ export default function LibraryPage() {
                   >
                     <Card interactive onClick={() => navigate(`/reading/${p.id}`)} className="h-full p-4">
                       <CategoryCover category={p.category} className="mb-3 h-20" />
-                      <div className="mb-1 flex items-center gap-2 text-xs text-muted">
+                      <div className="mb-1 flex items-center gap-2 text-caption text-muted">
                         <CefrBadge level={p.cefr} /> {tx(CATEGORY_META[p.category])}
                       </div>
                       <h3 className="font-display text-lg leading-snug font-semibold">{p.title}</h3>
-                      <p className="mt-1 flex items-center gap-1 text-xs text-faint">
+                      <p className="mt-1 flex items-center gap-1 text-caption text-faint">
                         <Clock className="size-3" /> {L(`${p.minutes} min`, `${p.minutes} phút`)} · {p.words}{' '}
                         {L('words', 'từ')}
                       </p>
@@ -289,8 +289,8 @@ export default function LibraryPage() {
                           )}
                         </div>
                       </div>
-                      <p className="mt-0.5 line-clamp-2 text-sm text-muted">{p.summaryVi}</p>
-                      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-faint">
+                      <p className="mt-0.5 line-clamp-2 text-body text-muted">{p.summaryVi}</p>
+                      <div className="mt-2 flex flex-wrap items-center gap-2 text-caption text-faint">
                         <CefrBadge level={p.cefr} />
                         <span>{tx(CATEGORY_META[p.category])}</span>
                         <span>·</span>
@@ -329,14 +329,14 @@ export default function LibraryPage() {
             ) : (
               <Card className="p-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-sm text-muted">
+                  <span className="text-body text-muted">
                     {L('Reading speed trend (wpm)', 'Xu hướng tốc độ đọc (từ/phút)')}
                   </span>
                   <Sparkline values={wpmSeries} width={220} label={L('Reading speed trend', 'Xu hướng tốc độ đọc')} />
                 </div>
                 <ul className="divide-y divide-line">
                   {history.data.slice(0, 8).map((h) => (
-                    <li key={h.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                    <li key={h.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-body">
                       <button
                         className="font-medium hover:text-accent"
                         onClick={() => navigate(`/reading/${h.passageId}`)}

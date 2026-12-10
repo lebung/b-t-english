@@ -132,11 +132,11 @@ export function SpeakingRunner({
               {L('Repeat question', 'Nghe lại câu hỏi')}
             </Button>
           </div>
-          <p className="font-display text-xl" data-testid="ielts-speaking-question">
+          <p className="font-display text-subtitle font-normal" data-testid="ielts-speaking-question">
             {step.question}
           </p>
           {step.bullets && (
-            <div className="rounded-control border border-line bg-surface-2 p-4 text-sm">
+            <div className="rounded-control border border-line bg-surface-2 p-4 text-body">
               <div className="mb-1 font-medium">{L('You should say:', 'Bạn nên nói về:')}</div>
               <ul className="list-disc space-y-1 pl-5">
                 {step.bullets.map((b) => (
@@ -158,7 +158,7 @@ export function SpeakingRunner({
               onRecorded={(r) => void record(r)}
               label={L('Answer', 'Trả lời')}
             />
-            <span className="text-xs text-muted">
+            <span className="text-caption text-muted">
               {busy
                 ? L('Transcribing…', 'Đang chuyển giọng nói thành chữ…')
                 : L(
@@ -202,7 +202,7 @@ export function SpeakingRunner({
         </Card>
       )}
       {answers.length > 0 && (
-        <Card className="mt-4 space-y-2 p-4 text-sm">
+        <Card className="mt-4 space-y-2 p-4 text-body">
           {answers.map((a, k) => (
             <div key={k}>
               <span className="text-muted">

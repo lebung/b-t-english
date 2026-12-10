@@ -80,7 +80,7 @@ export function ReportsTab() {
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+                  <div className="flex flex-wrap items-center gap-2 text-caption text-muted">
                     <Badge tone="accent">{tx(PERIOD_LABELS[r.period])}</Badge>
                     <span>{tx(r.label)}</span>
                     <span>

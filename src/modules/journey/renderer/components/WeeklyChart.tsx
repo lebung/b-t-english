@@ -22,9 +22,9 @@ export function WeeklyChart({ days, goal }: { days: DailyStat[]; goal: number })
       <div className="mb-2 flex items-baseline justify-between">
         <div className="font-display text-2xl font-semibold tabular-nums">
           {fmt.number(total)}{' '}
-          <span className="text-sm font-normal text-muted">{L('min this week', 'phút tuần này')}</span>
+          <span className="text-body font-normal text-muted">{L('min this week', 'phút tuần này')}</span>
         </div>
-        <div className="text-xs text-faint">{L(`${hit}/7 days on goal`, `${hit}/7 ngày đạt mục tiêu`)}</div>
+        <div className="text-caption text-faint">{L(`${hit}/7 days on goal`, `${hit}/7 ngày đạt mục tiêu`)}</div>
       </div>
       <svg
         viewBox={`0 0 ${W} ${H}`}
@@ -41,7 +41,7 @@ export function WeeklyChart({ days, goal }: { days: DailyStat[]; goal: number })
           strokeDasharray="4 4"
           strokeWidth={1}
         />
-        <text x={W - pad.right} y={y(goal) - 4} textAnchor="end" className="fill-faint text-[9px]">
+        <text x={W - pad.right} y={y(goal) - 4} textAnchor="end" className="fill-faint text-caption">
           {L(`goal ${goal}m`, `mục tiêu ${goal}p`)}
         </text>
         {days.map((d, i) => {
@@ -66,7 +66,7 @@ export function WeeklyChart({ days, goal }: { days: DailyStat[]; goal: number })
                 x={x + barW / 2}
                 y={H - 6}
                 textAnchor="middle"
-                className={isToday ? 'fill-text text-[10px] font-bold' : 'fill-faint text-[10px]'}
+                className={isToday ? 'fill-text text-caption font-bold' : 'fill-faint text-caption'}
               >
                 {fmt.date(d.date, { weekday: 'narrow' })}
               </text>

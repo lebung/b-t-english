@@ -101,7 +101,7 @@ export default function MockPage() {
                 <div className="font-semibold">
                   {i + 1}. {L(M.en, M.vi)}
                 </div>
-                <div className="text-xs text-muted">
+                <div className="text-caption text-muted">
                   {needsAi(s)
                     ? L('Needs an AI key for banding.', 'Cần khoá AI để chấm band.')
                     : L(`${M.minutes} minutes`, `${M.minutes} phút`)}
@@ -131,7 +131,7 @@ export default function MockPage() {
           )
         })}
       </div>
-      <p className="mt-6 text-xs text-faint">
+      <p className="mt-6 text-caption text-faint">
         {L(
           'Tip: take the sections in order without a break for a realistic score. You can stop between sections and come back later.',
           'Mẹo: làm liền 4 phần theo thứ tự để có điểm sát thực tế. Bạn có thể dừng giữa các phần và quay lại sau.',

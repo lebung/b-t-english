@@ -89,7 +89,7 @@ export default function PronPathPage() {
             />
             <div className="flex min-w-60 flex-1 items-center gap-3">
               <ProgressBar value={doneCount} max={all.length} className="flex-1" />
-              <span className="text-sm text-muted tabular-nums">
+              <span className="text-body text-muted tabular-nums">
                 {doneCount}/{all.length}
               </span>
             </div>
@@ -116,15 +116,18 @@ export default function PronPathPage() {
                     <Card>
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                          <div className="text-xs font-semibold text-muted">
+                          <div className="text-caption font-semibold text-muted">
                             {L('Module', 'Chặng')} {m.order}
                           </div>
                           <h3 className="font-display text-lg font-semibold">{m.title}</h3>
-                          <p className="mt-0.5 text-sm text-muted">{m.description}</p>
+                          <p className="mt-0.5 text-body text-muted">{m.description}</p>
                         </div>
                         <div className="flex flex-wrap gap-1">
                           {m.focusSymbols.map((s) => (
-                            <span key={s} className="rounded-control bg-accent/10 px-2 py-0.5 font-mono text-sm text-accent">
+                            <span
+                              key={s}
+                              className="rounded-control bg-accent/10 px-2 py-0.5 font-mono text-body text-accent"
+                            >
                               /{s}/
                             </span>
                           ))}
@@ -181,8 +184,8 @@ function LessonTile({ l, highlight, onOpen }: { l: PronLessonSummary; highlight:
     >
       <Icon className={cx('size-4 shrink-0', l.completed ? 'text-success' : 'text-muted')} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-medium">{l.title}</div>
-        <div className="text-xs text-faint">
+        <div className="truncate text-body font-medium">{l.title}</div>
+        <div className="text-caption text-faint">
           {l.type === 'theory'
             ? L('Theory', 'Lý thuyết')
             : l.type === 'practice'

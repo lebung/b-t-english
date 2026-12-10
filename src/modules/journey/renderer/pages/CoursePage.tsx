@@ -53,7 +53,7 @@ export default function CoursePage() {
       <UnitTestModal target={testTarget} onClose={() => setTestTarget(null)} onPassed={() => void course.reload()} />
       <button
         onClick={() => navigate('/journey')}
-        className="mb-3 flex items-center gap-1 text-sm text-muted hover:text-text"
+        className="mb-3 flex items-center gap-1 text-body text-muted hover:text-text"
       >
         <ArrowLeft className="size-4" /> {L('Journey', 'Hành trình')}
       </button>
@@ -72,11 +72,11 @@ export default function CoursePage() {
                 size={44}
                 stroke={4}
               >
-                <span className="text-[11px]">
+                <span className="text-caption">
                   {course.data.total ? Math.round((course.data.completed / course.data.total) * 100) : 0}%
                 </span>
               </ProgressRing>
-              <div className="text-xs text-muted">
+              <div className="text-caption text-muted">
                 <div className="font-semibold text-text tabular-nums">
                   {course.data.completed}/{course.data.total}
                 </div>
@@ -117,7 +117,7 @@ export default function CoursePage() {
             onTestOut={(id) => setTestTarget({ kind: 'unit', id })}
             onCheckpoint={(cefr) => setTestTarget({ kind: 'level', cefr })}
           />
-          <p className="mt-8 text-center text-xs text-faint" data-testid="course-attribution">
+          <p className="mt-8 text-center text-caption text-faint" data-testid="course-attribution">
             {course.data.attribution} ·{' '}
             <span className="font-mono">{course.data.sourceUrl.replace(/^https?:\/\//, '')}</span>
           </p>
@@ -167,7 +167,7 @@ function LevelView({
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 max-w-2xl">
             <div className="flex items-center gap-2">
-              <CefrBadge level={level.cefr} className="text-sm" />
+              <CefrBadge level={level.cefr} className="text-body" />
               <span className="font-display text-2xl font-semibold">{level.title}</span>
               {recommended && <Badge tone="accent">{L('your level', 'trình độ của bạn')}</Badge>}
               {level.placed && (
@@ -176,10 +176,10 @@ function LevelView({
                 </Badge>
               )}
             </div>
-            <p className="mt-2 text-sm text-muted">{level.canDo ?? tx(info.can)}</p>
-            <p className="mt-1 text-xs text-faint">{tx(info.can)}</p>
+            <p className="mt-2 text-body text-muted">{level.canDo ?? tx(info.can)}</p>
+            <p className="mt-1 text-caption text-faint">{tx(info.can)}</p>
             {level.checkpoint && (
-              <div className="mt-3 flex items-center gap-2 text-xs text-muted">
+              <div className="mt-3 flex items-center gap-2 text-caption text-muted">
                 <Trophy className="size-3.5 text-warning" /> {L('Checkpoint', 'Bài kiểm tra cuối cấp')}:{' '}
                 {level.checkpoint}
               </div>
@@ -198,7 +198,7 @@ function LevelView({
             )}
           </div>
           <div className="w-full max-w-56">
-            <div className="mb-1 flex justify-between text-xs text-muted">
+            <div className="mb-1 flex justify-between text-caption text-muted">
               <span>{L('Progress', 'Tiến độ')}</span>
               <span className="tabular-nums">
                 {level.completed}/{level.total}
@@ -234,19 +234,19 @@ function LevelView({
               <Card className={cx('h-full p-4', complete && 'border-success/30')} data-testid={`course-unit-${u.id}`}>
                 <div className="flex items-start gap-3">
                   <div
-                    className="flex size-11 shrink-0 items-center justify-center rounded-control bg-surface-2 text-xl"
+                    className="flex size-11 shrink-0 items-center justify-center rounded-control bg-surface-2 text-subtitle font-normal"
                     aria-hidden
                   >
                     {u.icon ?? '📘'}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-[11px] text-faint">
+                    <div className="text-caption text-faint">
                       {L('Unit', 'Bài')} {u.order}
                     </div>
                     <div className="font-semibold">{u.title}</div>
-                    {u.description && <div className="text-xs text-muted">{u.description}</div>}
+                    {u.description && <div className="text-caption text-muted">{u.description}</div>}
                   </div>
-                  <div className="text-right text-xs text-muted tabular-nums">
+                  <div className="text-right text-caption text-muted tabular-nums">
                     {Math.round((u.completed / Math.max(1, u.total)) * 100)}%
                   </div>
                 </div>
@@ -261,7 +261,7 @@ function LevelView({
                     <li key={l.id}>
                       <button
                         onClick={() => onOpen(l.id)}
-                        className="group flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left text-sm transition hover:bg-surface-2"
+                        className="group flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left text-body transition hover:bg-surface-2"
                         data-testid={`course-lesson-${l.id}`}
                       >
                         <LessonIcon status={l.status} />

@@ -74,7 +74,7 @@ export function GrammarPanel({ text, onChange }: { text: string; onChange: (t: s
           <div className="font-medium">
             {L('Grammar & spelling check (offline)', 'Kiểm tra ngữ pháp & chính tả (offline)')}
           </div>
-          <div className="text-xs text-muted">
+          <div className="text-caption text-muted">
             LanguageTool {st.version} ·{' '}
             {L('runs on this PC, free, no AI key needed', 'chạy ngay trên máy, miễn phí, không cần API key')}
           </div>
@@ -91,7 +91,7 @@ export function GrammarPanel({ text, onChange }: { text: string; onChange: (t: s
             {stale ? L('Check again', 'Kiểm tra lại') : L('Check', 'Kiểm tra')}
           </Button>
         ) : st.state === 'installing' ? (
-          <span className="flex items-center gap-2 text-sm text-muted">
+          <span className="flex items-center gap-2 text-body text-muted">
             <Loader2 className="size-4 animate-spin" /> {st.percent ?? 0}%
           </span>
         ) : !res.javaReady ? (
@@ -118,25 +118,25 @@ export function GrammarPanel({ text, onChange }: { text: string; onChange: (t: s
         )}
       </div>
       {st.state === 'installing' && <ProgressBar value={st.percent ?? 0} max={100} className="mt-3" />}
-      {st.error && <p className="mt-2 text-sm text-warning">{st.error}</p>}
+      {st.error && <p className="mt-2 text-body text-warning">{st.error}</p>}
       {!res.javaReady && st.state !== 'installing' && (
-        <p className="mt-2 text-xs text-muted">
+        <p className="mt-2 text-caption text-muted">
           {L(
             'LanguageTool needs Java (the same runtime as the programming mode).',
             'LanguageTool cần Java (dùng chung với chế độ Lập trình).',
           )}
         </p>
       )}
-      {error && <p className="mt-2 text-sm text-warning">{error}</p>}
+      {error && <p className="mt-2 text-body text-warning">{error}</p>}
       {matches && (
         <div className="mt-3 space-y-2" data-testid="grammar-results">
           {matches.length === 0 ? (
-            <div className="flex items-center gap-2 text-sm text-success">
+            <div className="flex items-center gap-2 text-body text-success">
               <CheckCircle2 className="size-4" /> {L('No problems found.', 'Không thấy lỗi nào.')}
             </div>
           ) : (
             <>
-              <div className="text-xs text-muted">
+              <div className="text-caption text-muted">
                 {L(`${matches.length} possible problems`, `${matches.length} chỗ có thể sai`)}
                 {stale && L(' (the text changed – check again)', ' (bài đã đổi – hãy kiểm tra lại)')}
               </div>
@@ -147,11 +147,11 @@ export function GrammarPanel({ text, onChange }: { text: string; onChange: (t: s
                 return (
                   <div
                     key={`${m.offset}-${i}`}
-                    className={cx('rounded-card border p-3 text-sm', TONE[m.category] ?? 'border-line')}
+                    className={cx('rounded-card border p-3 text-body', TONE[m.category] ?? 'border-line')}
                   >
                     <div className="mb-1 flex items-center gap-2">
                       <Badge tone="neutral">{m.categoryVi}</Badge>
-                      <span className="text-xs text-muted">{m.shortMessage || m.ruleId}</span>
+                      <span className="text-caption text-muted">{m.shortMessage || m.ruleId}</span>
                       <button
                         type="button"
                         className="ml-auto text-faint hover:text-text"
@@ -175,7 +175,7 @@ export function GrammarPanel({ text, onChange }: { text: string; onChange: (t: s
                             key={r}
                             type="button"
                             onClick={() => apply(m, r)}
-                            className="rounded-full border border-success/50 bg-success/10 px-2.5 py-0.5 text-sm hover:bg-success/20"
+                            className="rounded-full border border-success/50 bg-success/10 px-2.5 py-0.5 text-body hover:bg-success/20"
                           >
                             {r}
                           </button>

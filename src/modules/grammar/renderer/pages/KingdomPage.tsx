@@ -40,7 +40,7 @@ export default function KingdomPage() {
         )}
         actions={
           data && (
-            <div className="flex items-center gap-2 text-sm text-muted">
+            <div className="flex items-center gap-2 text-body text-muted">
               {L('Your grammar level', 'Trình độ ngữ pháp')} <CefrBadge level={data.level} />
             </div>
           )
@@ -63,7 +63,7 @@ export default function KingdomPage() {
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
                 <Card className="relative h-full overflow-hidden">
                   <div className="relative flex h-full flex-col">
-                    <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-accent">
+                    <div className="mb-2 flex items-center gap-2 text-caption font-semibold text-accent">
                       {data.recommended.reason === 'mistakes' ? (
                         <Target className="size-4" />
                       ) : (
@@ -75,7 +75,9 @@ export default function KingdomPage() {
                       <h2 className="font-display text-2xl font-semibold">{data.recommended.title}</h2>
                       <CefrBadge level={data.recommended.cefr} />
                     </div>
-                    <p className="mt-2 text-sm text-muted">{L(data.recommended.reasonEn, data.recommended.reasonVi)}</p>
+                    <p className="mt-2 text-body text-muted">
+                      {L(data.recommended.reasonEn, data.recommended.reasonVi)}
+                    </p>
                     <div className="mt-auto pt-5">
                       <Button
                         variant="primary"
@@ -93,10 +95,10 @@ export default function KingdomPage() {
               <Card className="flex items-center gap-4">
                 <Crown className="size-10 text-warning" />
                 <div>
-                  <div className="font-display text-xl font-semibold">
+                  <div className="font-display text-subtitle font-semibold">
                     {L('The whole kingdom is yours!', 'Cả vương quốc đã là của bạn!')}
                   </div>
-                  <p className="text-sm text-muted">
+                  <p className="text-body text-muted">
                     {L(
                       'Every topic is mastered. Review any castle to stay sharp.',
                       'Bạn đã thành thạo mọi chủ điểm. Hãy ôn lại để giữ phong độ.',
@@ -119,7 +121,7 @@ export default function KingdomPage() {
                 sub={L(`${data.totals.exercises} exercises`, `${data.totals.exercises} bài tập`)}
               />
               <div className="col-span-2 rounded-card border border-line bg-surface p-4">
-                <div className="mb-2 flex items-center justify-between text-xs font-semibold text-muted">
+                <div className="mb-2 flex items-center justify-between text-caption font-semibold text-muted">
                   <span>{L('Kingdom conquered', 'Đã chinh phục')}</span>
                   <span className="tabular-nums">
                     {Math.round((data.totals.mastered / Math.max(1, data.totals.topics)) * 100)}%
@@ -138,7 +140,7 @@ export default function KingdomPage() {
                     key={m.pattern}
                     disabled={!m.topicId}
                     onClick={() => m.topicId && navigate(`/grammar/${m.topicId}`)}
-                    className="flex items-start gap-3 rounded-card border border-line bg-surface p-3 text-left text-sm transition enabled:hover:border-line-strong"
+                    className="flex items-start gap-3 rounded-card border border-line bg-surface p-3 text-left text-body transition enabled:hover:border-line-strong"
                   >
                     <Flame className="mt-0.5 size-4 shrink-0 text-danger" />
                     <span className="min-w-0 flex-1">
@@ -206,15 +208,15 @@ function CastleSection({
       </div>
       <Card className="p-4">
         <div className="mb-3 flex flex-wrap items-center gap-3">
-          <CefrBadge level={castle.cefr} className="text-sm" />
-          <h3 className="font-display text-xl font-semibold">{tx(castle.name)}</h3>
+          <CefrBadge level={castle.cefr} className="text-body" />
+          <h3 className="font-display text-subtitle font-semibold">{tx(castle.name)}</h3>
           {castle.aboveLevel && <Badge tone="warning">{L('Challenge', 'Thử thách')}</Badge>}
           {progress >= 1 && (
             <Badge tone="success">
               <Crown className="size-3" /> {L('Conquered', 'Đã chinh phục')}
             </Badge>
           )}
-          <span className="ml-auto text-sm text-muted tabular-nums">
+          <span className="ml-auto text-body text-muted tabular-nums">
             {castle.mastered}/{castle.topics.length} {L('mastered', 'thành thạo')}
           </span>
         </div>
@@ -251,11 +253,11 @@ function TopicTile({
       )}
     >
       <ProgressRing value={topic.mastery} size={44} stroke={4}>
-        <span className="text-[11px] tabular-nums">{Math.round(topic.mastery * 100)}</span>
+        <span className="text-caption tabular-nums">{Math.round(topic.mastery * 100)}</span>
       </ProgressRing>
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 text-sm font-medium">{topic.title}</span>
-        <span className="mt-1 flex items-center gap-2 text-xs text-muted">
+        <span className="line-clamp-2 text-body font-medium">{topic.title}</span>
+        <span className="mt-1 flex items-center gap-2 text-caption text-muted">
           <Stars mastery={topic.mastery} />
           {topic.mistakeCount > 0 && (
             <span className="inline-flex items-center gap-0.5 text-danger">

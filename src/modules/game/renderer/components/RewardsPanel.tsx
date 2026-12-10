@@ -40,8 +40,8 @@ export function RewardsPanel({ game }: { game: GameState }) {
             </div>
             <div className="mt-3 flex items-center justify-between gap-2">
               <div>
-                <div className="text-sm font-semibold">{tx(t.name)}</div>
-                <div className="text-xs text-faint">
+                <div className="text-body font-semibold">{tx(t.name)}</div>
+                <div className="text-caption text-faint">
                   {unlocked ? L('Unlocked', 'Đã mở khóa') : L(`Requires level ${t.level}`, `Cần cấp ${t.level}`)}
                 </div>
               </div>

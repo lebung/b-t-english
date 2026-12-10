@@ -219,13 +219,13 @@ function Intro({
             <div key={p.label} className="flex items-center gap-3 rounded-card border border-line bg-surface-2/60 p-3">
               <p.icon className="size-5 text-accent" />
               <div>
-                <div className="text-sm font-semibold">{p.label}</div>
-                <div className="text-xs text-faint">{p.sub}</div>
+                <div className="text-body font-semibold">{p.label}</div>
+                <div className="text-caption text-faint">{p.sub}</div>
               </div>
             </div>
           ))}
         </div>
-        <ul className="relative mt-5 space-y-1.5 text-sm text-muted">
+        <ul className="relative mt-5 space-y-1.5 text-body text-muted">
           <li className="flex gap-2">
             <Clock className="mt-0.5 size-4 shrink-0" />
             {L(
@@ -273,7 +273,7 @@ function Intro({
       ) : latest ? (
         <Card className="mt-6 flex items-center gap-4">
           <CheckCircle2 className="size-6 text-success" />
-          <div className="flex-1 text-sm">
+          <div className="flex-1 text-body">
             {L('Last test', 'Lần kiểm tra gần nhất')}:{' '}
             {fmt.date(latest.completedAt, { day: 'numeric', month: 'long', year: 'numeric' })} ·{' '}
             {L('overall', 'tổng thể')} <CefrBadge level={latest.overall} />
@@ -348,7 +348,7 @@ function TestView({
   return (
     <div data-testid="assessment-test">
       <div className="mb-6">
-        <div className="mb-3 flex items-center justify-between text-sm">
+        <div className="mb-3 flex items-center justify-between text-body">
           <div className="flex items-center gap-2 font-semibold">
             <meta.icon className="size-4 text-accent" />
             {tx(meta.label)}
@@ -356,7 +356,7 @@ function TestView({
               · {L('question', 'câu')} {item.index}/{item.total}
             </span>
           </div>
-          <span className="text-xs text-faint tabular-nums">{Math.round(pct * 100)}%</span>
+          <span className="text-caption text-faint tabular-nums">{Math.round(pct * 100)}%</span>
         </div>
         <div className="grid grid-cols-4 gap-1.5">
           {session.progress.map((p) => (
@@ -367,7 +367,7 @@ function TestView({
                 className="h-1.5"
                 tone={p.done ? 'success' : 'accent'}
               />
-              <div className={cx('mt-1 text-[11px]', p.skill === item.skill ? 'text-text' : 'text-faint')}>
+              <div className={cx('mt-1 text-caption', p.skill === item.skill ? 'text-text' : 'text-faint')}>
                 {tx(SKILL_META[p.skill].label)}
               </div>
             </div>
@@ -404,7 +404,7 @@ function TestView({
                     <Play className="ml-1 size-9" />
                   )}
                 </button>
-                <div className="text-sm text-muted">
+                <div className="text-body text-muted">
                   {plays === 0
                     ? L('Press play, then answer the question.', 'Nhấn phát, sau đó trả lời câu hỏi.')
                     : L(`Plays left: ${MAX_PLAYS - plays}`, `Còn ${MAX_PLAYS - plays} lần nghe`)}
@@ -412,7 +412,7 @@ function TestView({
               </div>
             )}
             {!isListening && item.passage && (
-              <div className="mb-5 rounded-card border border-line bg-surface-2/60 p-4 text-[15px] leading-relaxed whitespace-pre-line">
+              <div className="mb-5 rounded-card border border-line bg-surface-2/60 p-4 text-body-lg leading-relaxed whitespace-pre-line">
                 {item.passage}
               </div>
             )}
@@ -433,18 +433,18 @@ function TestView({
                 >
                   <span
                     className={cx(
-                      'flex size-7 shrink-0 items-center justify-center rounded-control text-xs font-bold',
+                      'flex size-7 shrink-0 items-center justify-center rounded-control text-caption font-bold',
                       selected === i ? 'bg-accent text-accent-ink' : 'bg-surface-3 text-muted',
                     )}
                   >
                     {i + 1}
                   </span>
-                  <span className="text-sm">{opt}</span>
+                  <span className="text-body">{opt}</span>
                 </button>
               ))}
             </div>
             <div className="mt-6 flex items-center justify-between">
-              <span className="text-xs text-faint">
+              <span className="text-caption text-faint">
                 {L('Keys 1–4 to choose, Enter to confirm', 'Phím 1–4 để chọn, Enter để xác nhận')}
               </span>
               <Button
@@ -476,12 +476,12 @@ function EstimateCard({ est }: { est: ProductiveEstimate }) {
       data-testid="productive-estimate"
     >
       <div className="flex items-center gap-2">
-        <CefrBadge level={est.cefr} className="text-sm" />
+        <CefrBadge level={est.cefr} className="text-body" />
         {est.method === 'ai' ? <AiBadge /> : <Badge tone="warning">{L('rough estimate', 'ước lượng thô')}</Badge>}
       </div>
-      <p className="mt-2 text-sm text-muted">{est.note}</p>
+      <p className="mt-2 text-body text-muted">{est.note}</p>
       {(est.strengths.length > 0 || est.improvements.length > 0) && (
-        <div className="mt-3 grid gap-3 text-sm md:grid-cols-2">
+        <div className="mt-3 grid gap-3 text-body md:grid-cols-2">
           {est.strengths.length > 0 && (
             <ul className="space-y-1">
               {est.strengths.map((s) => (
@@ -548,9 +548,9 @@ function WritingTask({
       />
       <Card className="p-6">
         <p className="font-semibold">{tx(session.tasks.writing)}</p>
-        <p className="mt-1 text-xs text-faint">{L(session.tasks.writing.vi, session.tasks.writing.en)}</p>
+        <p className="mt-1 text-caption text-faint">{L(session.tasks.writing.vi, session.tasks.writing.en)}</p>
         <Textarea
-          className="mt-4 min-h-40 text-[15px]"
+          className="mt-4 min-h-40 text-body-lg"
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={3000}
@@ -558,7 +558,7 @@ function WritingTask({
           placeholder={L('Write in English…', 'Viết bằng tiếng Anh…')}
           data-testid="assessment-writing-text"
         />
-        <div className="mt-2 flex items-center justify-between text-xs text-faint">
+        <div className="mt-2 flex items-center justify-between text-caption text-faint">
           <span className="tabular-nums">
             {words} {L('words', 'từ')} · {sentences} {L('sentences', 'câu')}
           </span>
@@ -665,7 +665,7 @@ function SpeakingTask({
       />
       <Card className="p-6">
         <p className="font-semibold">{tx(session.tasks.speaking)}</p>
-        <p className="mt-1 text-xs text-faint">{L(session.tasks.speaking.vi, session.tasks.speaking.en)}</p>
+        <p className="mt-1 text-caption text-faint">{L(session.tasks.speaking.vi, session.tasks.speaking.en)}</p>
         {session.aiAvailable ? (
           <div className="mt-6 flex flex-col items-center gap-3">
             <RecordButton
@@ -675,14 +675,14 @@ function SpeakingTask({
               label={L('Tap to answer', 'Nhấn để trả lời')}
             />
             {working && (
-              <div className="flex items-center gap-2 text-sm text-muted">
+              <div className="flex items-center gap-2 text-body text-muted">
                 <Spinner className="size-4" /> {L('Listening to your answer…', 'Đang phân tích câu trả lời…')}
               </div>
             )}
-            {transcript && <p className="max-w-xl text-center text-sm text-muted italic">“{transcript}”</p>}
+            {transcript && <p className="max-w-xl text-center text-body text-muted italic">“{transcript}”</p>}
           </div>
         ) : (
-          <div className="mt-5 rounded-card border border-line bg-surface-2/60 p-4 text-sm text-muted">
+          <div className="mt-5 rounded-card border border-line bg-surface-2/60 p-4 text-body text-muted">
             {L(
               'Speech recognition needs an AI key (Gemini or OpenAI). You can skip this part now and practise speaking later in the Speaking module.',
               'Nhận dạng giọng nói cần khóa AI (Gemini hoặc OpenAI). Bạn có thể bỏ qua phần này và luyện nói sau trong mục Nói.',
@@ -762,7 +762,7 @@ function ResultView({
         className="relative overflow-hidden rounded-card border border-line bg-surface p-8 text-center shadow-card"
       >
         <div className="relative">
-          <div className="text-sm text-muted">{L('Your overall level', 'Trình độ tổng thể của bạn')}</div>
+          <div className="text-body text-muted">{L('Your overall level', 'Trình độ tổng thể của bạn')}</div>
           <motion.div
             initial={{ scale: 0.5, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -773,8 +773,8 @@ function ResultView({
             {result.overall}
           </motion.div>
           <div className="mt-1 text-lg font-semibold">{tx(info.name)}</div>
-          <p className="mx-auto mt-2 max-w-lg text-sm text-muted">{tx(info.can)}</p>
-          <div className="mt-2 text-xs text-faint">≈ IELTS {info.ielts}</div>
+          <p className="mx-auto mt-2 max-w-lg text-body text-muted">{tx(info.can)}</p>
+          <div className="mt-2 text-caption text-faint">≈ IELTS {info.ielts}</div>
         </div>
       </motion.div>
 
@@ -791,7 +791,7 @@ function ResultView({
               <Card className="h-full p-4">
                 <div className="flex items-center gap-3">
                   <ProgressRing value={s.score / 100} size={52} stroke={5}>
-                    <span className="font-display text-sm">{s.cefr}</span>
+                    <span className="font-display text-body">{s.cefr}</span>
                   </ProgressRing>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 font-semibold">
@@ -803,14 +803,14 @@ function ResultView({
                     </div>
                   </div>
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-muted">{tx(CEFR_INFO[s.cefr].can)}</p>
-                {s.note && s.method !== 'adaptive-test' && <p className="mt-1.5 text-xs text-faint">{s.note}</p>}
+                <p className="mt-3 text-caption leading-relaxed text-muted">{tx(CEFR_INFO[s.cefr].can)}</p>
+                {s.note && s.method !== 'adaptive-test' && <p className="mt-1.5 text-caption text-faint">{s.note}</p>}
               </Card>
             </motion.div>
           )
         })}
       </div>
-      <p className="mt-4 text-center text-xs text-faint">
+      <p className="mt-4 text-center text-caption text-faint">
         {L(
           'Objective skills come from the adaptive test. Writing and speaking are estimates and will be refined as you practise.',
           'Các kỹ năng trắc nghiệm được đo bằng bài kiểm tra thích ứng. Viết và nói là ước lượng và sẽ được điều chỉnh khi bạn luyện tập.',

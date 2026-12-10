@@ -56,7 +56,7 @@ export default function BookPage() {
               {book.title}
             </h1>
             {book.author && <p className="mt-1 text-muted">{book.author}</p>}
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-caption text-muted">
               <CefrBadge level={book.cefr} />
               <span title={L('Estimated from sentence length and vocabulary', 'Ước tính theo độ dài câu và từ vựng')}>
                 {L('estimated level', 'trình độ ước tính')}
@@ -71,7 +71,7 @@ export default function BookPage() {
         </div>
         <div className="space-y-1">
           <ProgressBar value={book.chaptersDone} max={book.chapters} tone={finished ? 'success' : 'accent'} />
-          <p className="text-xs text-muted tabular-nums">
+          <p className="text-caption text-muted tabular-nums">
             {L(
               `${book.chaptersDone}/${book.chapters} chapters · ${fmt.number(book.wordsRead)} words read`,
               `${book.chaptersDone}/${book.chapters} chương · đã đọc ${fmt.number(book.wordsRead)} từ`,
@@ -79,7 +79,7 @@ export default function BookPage() {
           </p>
         </div>
         {book.truncated && (
-          <p className="flex items-center gap-2 rounded-card bg-warning/10 p-3 text-sm text-warning">
+          <p className="flex items-center gap-2 rounded-card bg-warning/10 p-3 text-body text-warning">
             <TriangleAlert className="size-4 shrink-0" />
             {L('This book is very long: only its first part was imported.', 'Sách rất dài nên chỉ phần đầu được nhập.')}
           </p>
@@ -140,7 +140,7 @@ export default function BookPage() {
                   <span className="min-w-0 flex-1 truncate font-medium">{c.title}</span>
                   {c.position !== null && !c.completedAt && (
                     <span
-                      className="flex shrink-0 items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-xs text-accent"
+                      className="flex shrink-0 items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-caption text-accent"
                       title={L(`You stopped at paragraph ${c.position + 1}`, `Bạn dừng ở đoạn ${c.position + 1}`)}
                       data-testid={`book-chapter-pos-${c.idx}`}
                     >
@@ -148,7 +148,7 @@ export default function BookPage() {
                       {L(`para ${c.position + 1}`, `đoạn ${c.position + 1}`)}
                     </span>
                   )}
-                  <span className="shrink-0 text-xs text-muted tabular-nums">
+                  <span className="shrink-0 text-caption text-muted tabular-nums">
                     {c.quizTotal ? `${L('quiz', 'câu hỏi')} ${c.quizCorrect}/${c.quizTotal} · ` : ''}
                     {c.wpm ? `${c.wpm} wpm · ` : ''}
                     {fmt.number(c.words)} {L('words', 'từ')}

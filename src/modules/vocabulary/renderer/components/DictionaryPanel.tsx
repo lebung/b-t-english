@@ -80,7 +80,7 @@ export function DictionaryPanel({ initialWord, onSaved }: { initialWord?: string
               <Spinner />
             </div>
           ) : hits === null ? (
-            <p className="p-4 text-sm text-muted">
+            <p className="p-4 text-body text-muted">
               {L('Type to search the offline dictionary.', 'Gõ để tra từ điển offline.')}
             </p>
           ) : (
@@ -89,7 +89,7 @@ export function DictionaryPanel({ initialWord, onSaved }: { initialWord?: string
                 <li>
                   <button
                     onClick={() => setSelected(q.trim())}
-                    className="w-full rounded-control px-3 py-2 text-left text-sm text-accent hover:bg-surface-2"
+                    className="w-full rounded-control px-3 py-2 text-left text-body text-accent hover:bg-surface-2"
                   >
                     {L(`Look up “${q.trim()}”`, `Tra “${q.trim()}”`)}
                   </button>
@@ -100,7 +100,7 @@ export function DictionaryPanel({ initialWord, onSaved }: { initialWord?: string
                   <button
                     onClick={() => setSelected(h.title)}
                     className={cx(
-                      'flex w-full items-baseline gap-2 rounded-control px-3 py-2 text-left text-sm hover:bg-surface-2',
+                      'flex w-full items-baseline gap-2 rounded-control px-3 py-2 text-left text-body hover:bg-surface-2',
                       selected?.toLowerCase() === h.title.toLowerCase() && 'bg-surface-3',
                     )}
                   >
@@ -113,7 +113,7 @@ export function DictionaryPanel({ initialWord, onSaved }: { initialWord?: string
                 </li>
               ))}
               {!hits.length && !searching && (
-                <li className="px-3 py-2 text-sm text-muted">
+                <li className="px-3 py-2 text-body text-muted">
                   {L('No dictionary matches.', 'Không tìm thấy trong từ điển.')}
                 </li>
               )}
@@ -253,7 +253,7 @@ function Entry({ word, onSaved }: { word: string; onSaved: () => void }) {
             {!!e.collocations?.length && (
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {e.collocations.map((c) => (
-                  <span key={c} className="rounded-control border border-line bg-surface-2 px-2 py-1 text-xs">
+                  <span key={c} className="rounded-control border border-line bg-surface-2 px-2 py-1 text-caption">
                     {c}
                   </span>
                 ))}

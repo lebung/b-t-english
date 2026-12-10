@@ -144,7 +144,7 @@ export function RoleplayPractice({
   return (
     <div className="space-y-4">
       <Card className="p-0">
-        <div className="flex items-center justify-between border-b border-line px-5 py-3 text-sm">
+        <div className="flex items-center justify-between border-b border-line px-5 py-3 text-body">
           <span className="flex items-center gap-2 text-muted">
             <Bot className="size-4 text-accent" />
             {prompt.aiRole ?? L('Conversation partner', 'Người đối thoại')}
@@ -157,7 +157,7 @@ export function RoleplayPractice({
         <div className="max-h-[52vh] min-h-64 space-y-3 overflow-y-auto p-5" data-testid="roleplay-chat">
           {!started ? (
             <div className="flex h-56 flex-col items-center justify-center gap-3 text-center">
-              <p className="max-w-md text-sm text-muted">{prompt.instructionsVi}</p>
+              <p className="max-w-md text-body text-muted">{prompt.instructionsVi}</p>
               <Button variant="primary" size="lg" onClick={start} data-testid="roleplay-start">
                 {L('Start the conversation', 'Bắt đầu hội thoại')}
               </Button>
@@ -198,17 +198,17 @@ export function RoleplayPractice({
                       )}
                     </div>
                     {m.correction && (
-                      <div className="rounded-card border border-warning/30 bg-warning/10 px-3 py-2 text-sm">
+                      <div className="rounded-card border border-warning/30 bg-warning/10 px-3 py-2 text-body">
                         <span className="text-danger line-through">{m.correction.original}</span> →{' '}
                         <span className="font-medium text-success">{m.correction.better}</span>
-                        <p className="text-xs text-muted">{m.correction.explanationVi}</p>
+                        <p className="text-caption text-muted">{m.correction.explanationVi}</p>
                       </div>
                     )}
                   </div>
                 </motion.div>
               ))}
               {thinking && (
-                <div className="flex items-center gap-2 text-sm text-muted">
+                <div className="flex items-center gap-2 text-body text-muted">
                   <Spinner className="size-4" /> {L('Thinking…', 'Đang trả lời…')}
                 </div>
               )}
@@ -219,7 +219,7 @@ export function RoleplayPractice({
         {started && !ended && (
           <div className="space-y-3 border-t border-line p-4">
             {hint && (
-              <p className="flex items-start gap-2 text-sm text-muted">
+              <p className="flex items-start gap-2 text-body text-muted">
                 <Lightbulb className="mt-0.5 size-4 shrink-0 text-warning" />
                 {hint}
               </p>
@@ -257,7 +257,7 @@ export function RoleplayPractice({
               </form>
             </div>
             {transcribing && (
-              <p className="flex items-center gap-2 text-xs text-muted">
+              <p className="flex items-center gap-2 text-caption text-muted">
                 <Mic className="size-3.5" /> {L('Transcribing…', 'Đang chuyển giọng nói thành chữ…')}
               </p>
             )}
@@ -269,7 +269,7 @@ export function RoleplayPractice({
 
       {started && !session && (
         <div className="flex items-center justify-between gap-3">
-          <span className="text-sm text-muted">{L(`${userTurns} turns spoken`, `Đã nói ${userTurns} lượt`)}</span>
+          <span className="text-body text-muted">{L(`${userTurns} turns spoken`, `Đã nói ${userTurns} lượt`)}</span>
           <Button
             variant={ended ? 'primary' : 'secondary'}
             icon={<Flag className="size-4" />}

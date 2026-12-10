@@ -132,7 +132,7 @@ export function QuestionBody({
   return (
     <div className={lg ? 'space-y-5' : 'space-y-3'}>
       {translatable && !fixedLang && (
-        <div className="flex flex-wrap items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-caption">
           <div className="inline-flex rounded-control border border-line p-0.5" role="tablist" aria-label="Ngôn ngữ đề">
             {QUESTION_LANGS.map((l) => (
               <button
@@ -171,7 +171,7 @@ export function QuestionBody({
       )}
       <Markdown
         text={translatable ? loc.stem : stem}
-        className={lg ? 'text-base leading-7' : 'text-[15px] leading-relaxed'}
+        className={lg ? 'text-body-read' : 'text-body-lg leading-relaxed'}
       />
       {(() => {
         // Dòng hướng dẫn như đề thật: "Chọn MỘT đáp án." / "Select ONE option."
@@ -180,13 +180,13 @@ export function QuestionBody({
           select,
           Boolean(translatable && loc.translated && !original),
         )
-        return hint ? <p className="text-sm font-semibold text-muted">{hint}</p> : null
+        return hint ? <p className="text-body font-semibold text-muted">{hint}</p> : null
       })()}
       {translatable && !fixedLang && lang === 'bi' && loc.translated && !original && (
-        <details className="rounded-control border border-line px-3 py-2 text-sm text-muted">
-          <summary className="cursor-pointer text-xs font-semibold">Đối chiếu song ngữ</summary>
+        <details className="rounded-control border border-line px-3 py-2 text-body text-muted">
+          <summary className="cursor-pointer text-caption font-semibold">Đối chiếu song ngữ</summary>
           <div lang="en" className="mt-2 space-y-2">
-            <Markdown text={stem} className="text-sm" />
+            <Markdown text={stem} className="text-body" />
             <ul className="space-y-1">
               {options.map((o) => (
                 <li key={o.key}>
@@ -198,7 +198,7 @@ export function QuestionBody({
         </details>
       )}
       {select > 1 && (
-        <p className="inline-flex items-center gap-2 rounded-control bg-warning/15 px-2 py-1 text-xs font-semibold text-warning">
+        <p className="inline-flex items-center gap-2 rounded-control bg-warning/15 px-2 py-1 text-caption font-semibold text-warning">
           Chọn {select} phương án
           {onToggle && !correct && (
             <span className="font-normal tabular-nums">
@@ -222,7 +222,7 @@ export function QuestionBody({
               data-testid={`istqb-option-${o.key}`}
               className={cx(
                 'flex w-full items-start gap-3 rounded-card border text-left transition-colors',
-                lg ? 'px-4 py-3 text-[15px] leading-6' : 'px-3 py-2.5 text-sm',
+                lg ? 'px-4 py-3 text-body-lg leading-6' : 'px-3 py-2.5 text-body',
                 state === 'key'
                   ? 'border-success/60 bg-success/10'
                   : state === 'wrong'
@@ -234,7 +234,7 @@ export function QuestionBody({
             >
               <span
                 className={cx(
-                  'flex size-6 shrink-0 items-center justify-center border text-xs font-bold uppercase',
+                  'flex size-6 shrink-0 items-center justify-center border text-caption font-bold uppercase',
                   select > 1 ? 'rounded-control' : 'rounded-full',
                   state === 'key'
                     ? 'border-success bg-success text-accent-ink'
@@ -249,11 +249,11 @@ export function QuestionBody({
               </span>
               <span className="min-w-0 flex-1 pt-px">{o.text}</span>
               {state === 'key' && (
-                <span className="shrink-0 text-xs font-semibold text-success">
+                <span className="shrink-0 text-caption font-semibold text-success">
                   {on ? 'Bạn chọn đúng' : 'Đáp án đúng'}
                 </span>
               )}
-              {state === 'wrong' && <span className="shrink-0 text-xs font-semibold text-danger">Bạn chọn</span>}
+              {state === 'wrong' && <span className="shrink-0 text-caption font-semibold text-danger">Bạn chọn</span>}
             </button>
           )
         })}

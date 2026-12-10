@@ -67,7 +67,7 @@ export function Poster({
         <Icon className="size-5" />
       </div>
       <div className="absolute inset-x-0 bottom-0 bg-black/65 px-4 py-3">
-        <div className="font-display text-xl leading-tight font-semibold text-white">{title}</div>
+        <div className="font-display text-subtitle leading-tight font-semibold text-white">{title}</div>
       </div>
       {children}
     </div>

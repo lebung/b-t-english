@@ -78,11 +78,11 @@ export function AboutSettings() {
             </Button>
           </div>
         </div>
-        <dl className="mt-4 grid grid-cols-[180px_1fr] gap-x-4 gap-y-2 text-sm">
+        <dl className="mt-4 grid grid-cols-[180px_1fr] gap-x-4 gap-y-2 text-body">
           {rows.map(([k, v]) => (
             <div key={k} className="contents">
               <dt className="text-muted">{k}</dt>
-              <dd className="font-mono text-xs break-all">{v}</dd>
+              <dd className="font-mono text-caption break-all">{v}</dd>
             </div>
           ))}
         </dl>
@@ -118,13 +118,13 @@ export function AboutSettings() {
 
       <Card>
         <h3 className="font-display text-lg font-semibold">B&T English {data.appVersion}</h3>
-        <p className="mt-2 text-sm text-muted">
+        <p className="mt-2 text-body text-muted">
           {L(
             'All lessons, stories, dialogues and the dictionary are original content written for B&T English. Open-source parts are credited below.',
             'Toàn bộ bài học, phim tương tác, hội thoại và từ điển là nội dung gốc viết riêng cho B&T English. Các phần mã nguồn mở được ghi công bên dưới.',
           )}
         </p>
-        <ul className="mt-3 space-y-1 text-sm text-muted">
+        <ul className="mt-3 space-y-1 text-body text-muted">
           <li>• Sprigo (MIT) — {L('course outline A1→C2', 'khung giáo trình A1→C2')}</li>
           <li>
             • Cadence (MIT) — {L('pronunciation path and phoneme alignment', 'lộ trình phát âm và căn chỉnh âm vị')}
@@ -134,7 +134,7 @@ export function AboutSettings() {
             • VocabReader (MIT) — {L('ideas for contextual review prompts', 'ý tưởng prompt ôn từ theo ngữ cảnh')}
           </li>
         </ul>
-        <p className="mt-2 text-xs text-faint">
+        <p className="mt-2 text-caption text-faint">
           {L(
             'Full license texts: THIRD_PARTY_NOTICES.md in the installation folder.',
             'Toàn văn giấy phép: THIRD_PARTY_NOTICES.md trong thư mục cài đặt.',
@@ -143,7 +143,7 @@ export function AboutSettings() {
       </Card>
 
       <Modal open={logs !== null} onClose={() => setLogs(null)} title={L('Application log', 'Nhật ký ứng dụng')} wide>
-        <pre className="max-h-[60vh] overflow-auto rounded-card bg-surface-2 p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-muted">
+        <pre className="max-h-[60vh] overflow-auto rounded-card bg-surface-2 p-3 font-mono text-caption leading-relaxed whitespace-pre-wrap text-muted">
           {logs || L('(empty)', '(trống)')}
         </pre>
       </Modal>

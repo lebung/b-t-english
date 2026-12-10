@@ -64,7 +64,7 @@ export function OverviewTab() {
           >
             <ChevronLeft className="size-4" />
           </IconButton>
-          <span className="min-w-40 text-center text-sm font-semibold" data-testid="coach-period-label">
+          <span className="min-w-40 text-center text-body font-semibold" data-testid="coach-period-label">
             {q.data ? tx(q.data.stats.label) : '…'}
           </span>
           <IconButton
@@ -188,7 +188,7 @@ function OverviewBody({ data, offset, onReload }: { data: CoachOverview; offset:
                 {s.anomalies.map((a) => (
                   <li
                     key={a.code}
-                    className="flex items-start gap-2 rounded-control border border-line bg-surface p-3 text-sm"
+                    className="flex items-start gap-2 rounded-control border border-line bg-surface p-3 text-body"
                   >
                     <AlertTriangle
                       className={
@@ -214,7 +214,7 @@ function OverviewBody({ data, offset, onReload }: { data: CoachOverview; offset:
                 highlightLast={false}
               />
               {s.preferredHours.length > 0 && (
-                <p className="mt-2 text-sm text-muted">
+                <p className="mt-2 text-body text-muted">
                   {L('Peak hours: ', 'Giờ học nhiều nhất: ')}
                   {s.preferredHours.map(hourLabel).join(', ')}
                 </p>
@@ -268,7 +268,7 @@ function OverviewBody({ data, offset, onReload }: { data: CoachOverview; offset:
                 emptyText={L('No data yet', 'Chưa có dữ liệu')}
               />
               {s.weakestSkills.length > 0 && (
-                <p className="mt-2 text-sm text-muted">
+                <p className="mt-2 text-body text-muted">
                   ⚑ {L('Weakest: ', 'Yếu nhất: ')}
                   {s.weakestSkills.map((k) => tx(SKILL_LABELS[k])).join(', ')} –{' '}
                   {L(
@@ -344,7 +344,7 @@ function InsightCard({ data, offset, onChanged }: { data: CoachOverview; offset:
       </div>
       {gen.error && <ErrorState error={gen.error} compact />}
       {!data.aiAvailable && (
-        <p className="mb-3 text-xs text-faint">
+        <p className="mb-3 text-caption text-faint">
           {L(
             'No AI key configured – advice is rule-based. Add a key in AI Settings for personalised analysis.',
             'Chưa có API key AI – lời khuyên đang theo quy tắc. Thêm key trong Cài đặt AI để được phân tích cá nhân hoá.',
@@ -361,7 +361,7 @@ function InsightCard({ data, offset, onChanged }: { data: CoachOverview; offset:
       ) : report.data ? (
         <div>
           <p className="font-display text-lg font-semibold">{report.data.advice.headline}</p>
-          <p className="mt-1 mb-4 text-sm text-muted">{report.data.advice.summary}</p>
+          <p className="mt-1 mb-4 text-body text-muted">{report.data.advice.summary}</p>
           <RecommendationList items={report.data.advice.recommendations.slice(0, 3)} />
           {report.data.advice.bestStudyTimes.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
@@ -375,7 +375,7 @@ function InsightCard({ data, offset, onChanged }: { data: CoachOverview; offset:
           )}
         </div>
       ) : (
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           {L(
             'No analysis for this period yet. Let the AI read your habits and suggest what to do next.',
             'Chưa có phân tích cho kỳ này. Hãy để AI đọc thói quen của bạn và gợi ý bước tiếp theo.',

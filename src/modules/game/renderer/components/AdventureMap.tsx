@@ -360,8 +360,8 @@ export function AdventureMap({ regions }: { regions: RegionProgress[] }) {
                 {region.unlocked ? <Icon className="size-6" /> : <Lock className="size-6" />}
               </div>
               <div className="min-w-0">
-                <h3 className="font-display text-xl leading-tight font-semibold">{tx(meta.name)}</h3>
-                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+                <h3 className="font-display text-subtitle leading-tight font-semibold">{tx(meta.name)}</h3>
+                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-caption text-muted">
                   <span>{tx(meta.skill)}</span>
                   {region.key === recommended && region.unlocked && !maxed && (
                     <Badge tone="accent">
@@ -372,11 +372,11 @@ export function AdventureMap({ regions }: { regions: RegionProgress[] }) {
               </div>
             </div>
 
-            <p className="mt-3 text-sm leading-relaxed text-muted">{tx(meta.lore)}</p>
+            <p className="mt-3 text-body leading-relaxed text-muted">{tx(meta.lore)}</p>
 
             {/* Chấm giai đoạn */}
             <div className="mt-4">
-              <div className="mb-1.5 flex items-center justify-between text-xs">
+              <div className="mb-1.5 flex items-center justify-between text-caption">
                 <span className="font-semibold text-text">
                   {region.unlocked ? tx(stageName(region.stage)) : L('Locked', 'Đang khóa')}
                 </span>
@@ -400,12 +400,12 @@ export function AdventureMap({ regions }: { regions: RegionProgress[] }) {
 
             {region.unlocked ? (
               <div className="mt-4 rounded-card bg-surface-2 p-3">
-                <div className="flex items-baseline justify-between text-sm">
+                <div className="flex items-baseline justify-between text-body">
                   <span className="text-muted">{L('Region XP', 'XP của vùng')}</span>
                   <span className="font-display text-lg font-semibold">{fmt.number(region.xp)}</span>
                 </div>
                 {maxed ? (
-                  <p className="mt-1 text-xs text-warning">
+                  <p className="mt-1 text-caption text-warning">
                     {L(
                       'Fully conquered – a legend of this land!',
                       'Đã chinh phục hoàn toàn – huyền thoại của vùng đất này!',
@@ -414,7 +414,7 @@ export function AdventureMap({ regions }: { regions: RegionProgress[] }) {
                 ) : (
                   <>
                     <ProgressBar value={region.stageXp} max={region.nextStageXp ?? 1} className="mt-2" />
-                    <p className="mt-1.5 text-xs text-muted">
+                    <p className="mt-1.5 text-caption text-muted">
                       {L(
                         `${fmt.number(xpToNextStage(region))} XP to ${nextName.en}`,
                         `Còn ${fmt.number(xpToNextStage(region))} XP để lên ${nextName.vi}`,
@@ -424,7 +424,7 @@ export function AdventureMap({ regions }: { regions: RegionProgress[] }) {
                 )}
               </div>
             ) : (
-              <div className="mt-4 rounded-card border border-dashed border-line p-3 text-xs text-muted">
+              <div className="mt-4 rounded-card border border-dashed border-line p-3 text-caption text-muted">
                 <p>
                   {L(
                     `Unlocks when every region reaches stage ${MASTERY_REQUIRED_STAGE} (${STAGE_NAMES[MASTERY_REQUIRED_STAGE]?.en}).`,

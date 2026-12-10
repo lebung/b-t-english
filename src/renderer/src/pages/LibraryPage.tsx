@@ -92,7 +92,7 @@ export function LibraryPage() {
                 <Heart className="size-4 shrink-0 fill-danger text-danger" />
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium">{fav.title}</div>
-                  <div className="text-xs text-muted">
+                  <div className="text-caption text-muted">
                     {kindLabel(fav.kind)} · {f.date(fav.createdAt)}
                   </div>
                 </div>
@@ -132,8 +132,8 @@ export function LibraryPage() {
               <Bookmark className="mt-0.5 size-4 shrink-0 text-accent" />
               <div className="min-w-0 flex-1">
                 <div className="font-medium">{b.title}</div>
-                {b.note && <p className="mt-1 text-sm text-muted">{b.note}</p>}
-                <div className="mt-1 text-xs text-faint">
+                {b.note && <p className="mt-1 text-body text-muted">{b.note}</p>}
+                <div className="mt-1 text-caption text-faint">
                   {kindLabel(b.kind)} · {f.date(b.createdAt)}
                 </div>
               </div>

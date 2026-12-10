@@ -47,8 +47,8 @@ export function RecommendationList({ items }: { items: CoachRecommendation[] }) 
         >
           <div className="min-w-0 flex-1">
             <div className="font-semibold">{r.title}</div>
-            <p className="mt-0.5 text-sm text-muted">{r.why}</p>
-            <p className="mt-1 text-sm">{r.action}</p>
+            <p className="mt-0.5 text-body text-muted">{r.why}</p>
+            <p className="mt-1 text-body">{r.action}</p>
           </div>
           <Button
             size="sm"

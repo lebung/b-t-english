@@ -68,7 +68,7 @@ export default function PracticePage() {
           {prompt.source === 'cadence' && <Badge tone="info">Cadence (MIT)</Badge>}
         </div>
         <h1 className="font-display text-3xl font-semibold tracking-tight">{prompt.title}</h1>
-        <p className="mt-1 max-w-3xl text-sm text-muted">{prompt.scenario?.summary ?? prompt.instructionsVi}</p>
+        <p className="mt-1 max-w-3xl text-body text-muted">{prompt.scenario?.summary ?? prompt.instructionsVi}</p>
       </header>
 
       {prompt.scenario ? (
@@ -90,7 +90,7 @@ export default function PracticePage() {
       {(history.data?.length ?? 0) > 0 && (
         <Section title={L('Recent sessions', 'Các lượt gần đây')} className="mt-10">
           <div className="overflow-hidden rounded-card border border-line">
-            <table className="w-full text-sm">
+            <table className="w-full text-body">
               <tbody>
                 {history.data?.map((s) => (
                   <tr key={s.id} className="border-b border-line last:border-0">

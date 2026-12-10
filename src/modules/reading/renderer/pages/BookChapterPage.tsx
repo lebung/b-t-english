@@ -277,7 +277,7 @@ function Chapter({ view }: { view: BookChapterView }) {
           >
             <ArrowLeft className="size-4" />
           </IconButton>
-          <span className="px-1 text-sm text-muted tabular-nums">
+          <span className="px-1 text-body text-muted tabular-nums">
             {chapter.idx + 1}/{book.chapters}
           </span>
           <IconButton
@@ -291,7 +291,7 @@ function Chapter({ view }: { view: BookChapterView }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div
-            className="flex items-center gap-1 rounded-card border border-line bg-surface-2 px-2 py-1 text-sm tabular-nums"
+            className="flex items-center gap-1 rounded-card border border-line bg-surface-2 px-2 py-1 text-body tabular-nums"
             data-testid="chapter-timer"
           >
             <Clock className="size-4 text-muted" />
@@ -319,7 +319,7 @@ function Chapter({ view }: { view: BookChapterView }) {
             onMouseUp={onMouseUp}
           >
             <header className="mx-auto mb-6 max-w-[68ch]">
-              <p className="mb-2 truncate text-xs text-muted">
+              <p className="mb-2 truncate text-caption text-muted">
                 {book.title}
                 {book.author ? ` · ${book.author}` : ''}
               </p>
@@ -334,7 +334,7 @@ function Chapter({ view }: { view: BookChapterView }) {
                   <CheckCircle2 className="mt-2 size-5 shrink-0 text-success" aria-label={L('Read', 'Đã đọc')} />
                 )}
               </div>
-              <p className="mt-1 text-xs text-faint">
+              <p className="mt-1 text-caption text-faint">
                 {chapter.words} {L('words', 'từ')} ·{' '}
                 {L(
                   `about ${Math.max(1, Math.round(chapter.words / 120))} min`,
@@ -362,7 +362,7 @@ function Chapter({ view }: { view: BookChapterView }) {
                 <select
                   aria-label={L('Reading speed', 'Tốc độ đọc')}
                   title={L('Reading speed', 'Tốc độ đọc')}
-                  className="h-8 rounded-control border border-line bg-surface-2 px-2 text-xs text-text"
+                  className="h-8 rounded-control border border-line bg-surface-2 px-2 text-caption text-text"
                   value={readAlong.rate}
                   onChange={(e) => readAlong.setRate(Number(e.target.value))}
                   data-testid="chapter-listen-rate"
@@ -374,7 +374,7 @@ function Chapter({ view }: { view: BookChapterView }) {
                   ))}
                 </select>
                 {readAlong.current !== null && (
-                  <span className="text-xs text-faint tabular-nums" data-testid="chapter-listen-pos">
+                  <span className="text-caption text-faint tabular-nums" data-testid="chapter-listen-pos">
                     {L(
                       `paragraph ${readAlong.current + 1}/${paragraphs.length}`,
                       `đoạn ${readAlong.current + 1}/${paragraphs.length}`,
@@ -384,7 +384,7 @@ function Chapter({ view }: { view: BookChapterView }) {
               </div>
               {resumeAt !== null && (
                 <div
-                  className="mt-3 flex flex-wrap items-center gap-2 rounded-card border border-accent/30 bg-accent/5 px-3 py-2 text-sm"
+                  className="mt-3 flex flex-wrap items-center gap-2 rounded-card border border-accent/30 bg-accent/5 px-3 py-2 text-body"
                   data-testid="chapter-resume-bar"
                 >
                   <Bookmark className="size-4 shrink-0 text-accent" />
@@ -477,7 +477,7 @@ function Chapter({ view }: { view: BookChapterView }) {
 
             {!result && (
               <div className="mx-auto mt-10 flex max-w-[68ch] flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
-                <p className="text-sm text-muted">
+                <p className="text-body text-muted">
                   {L(
                     'Tap a word to look it up; select a sentence to highlight it or ask AI to explain it.',
                     'Bấm vào từ để tra nghĩa; bôi đen câu để đánh dấu hoặc nhờ AI giải thích.',
@@ -502,7 +502,7 @@ function Chapter({ view }: { view: BookChapterView }) {
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} id="chapter-result">
               <Card className="space-y-4 border-accent/40" data-testid="chapter-result">
                 {result.tooFast ? (
-                  <p className="text-sm text-warning" data-testid="chapter-too-fast">
+                  <p className="text-body text-warning" data-testid="chapter-too-fast">
                     {L(
                       `${result.wpm} words per minute is faster than careful reading, so this chapter was not counted. Read it again at your own pace to earn XP.`,
                       `${result.wpm} từ/phút là nhanh hơn tốc độ đọc hiểu, nên chương này chưa được tính. Hãy đọc lại theo tốc độ của bạn để nhận XP.`,
@@ -530,7 +530,7 @@ function Chapter({ view }: { view: BookChapterView }) {
                 )}
                 <div className="space-y-1">
                   <ProgressBar value={done} max={book.chapters} tone={done === book.chapters ? 'success' : 'accent'} />
-                  <p className="text-xs text-muted tabular-nums">
+                  <p className="text-caption text-muted tabular-nums">
                     {done === book.chapters
                       ? L('You have finished the whole book. Well done!', 'Bạn đã đọc hết cả cuốn sách. Tuyệt vời!')
                       : L(`${done}/${book.chapters} chapters read`, `Đã đọc ${done}/${book.chapters} chương`)}
@@ -607,12 +607,12 @@ function Chapter({ view }: { view: BookChapterView }) {
 function Stat({ icon, label, value, sub }: { icon: ReactNode; label: string; value: string; sub?: string }) {
   return (
     <div>
-      <div className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+      <div className="flex items-center gap-1.5 text-caption font-semibold text-muted">
         {icon}
         {label}
       </div>
       <div className="mt-1 font-display text-2xl font-semibold">{value}</div>
-      {sub && <div className="text-xs text-faint">{sub}</div>}
+      {sub && <div className="text-caption text-faint">{sub}</div>}
     </div>
   )
 }

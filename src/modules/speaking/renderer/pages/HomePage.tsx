@@ -71,7 +71,7 @@ function Home() {
 
       {!ai.loading && !ai.ready && (
         <Card className="mb-6 flex flex-wrap items-center gap-3 border-warning/30 bg-warning/5">
-          <p className="flex-1 text-sm text-muted">
+          <p className="flex-1 text-body text-muted">
             {L(
               'No AI key yet: you can still record, play back and see measured timing and pauses, and practise scripted scenarios. Transcription, AI role-play and feedback need a Gemini or OpenAI key.',
               'Chưa có API key: bạn vẫn ghi âm, nghe lại, xem thời lượng và ngắt quãng, và luyện kịch bản hội thoại. Chuyển giọng nói thành chữ, nhập vai với AI và nhận xét cần key Gemini hoặc OpenAI.',
@@ -99,11 +99,13 @@ function Home() {
               <AudioLines className="size-7" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold text-accent">{L('Pronunciation Path', 'Lộ trình phát âm')}</div>
-              <div className="font-display text-xl font-semibold">
+              <div className="text-caption font-semibold text-accent">
+                {L('Pronunciation Path', 'Lộ trình phát âm')}
+              </div>
+              <div className="font-display text-subtitle font-semibold">
                 {L('10 modules · every English sound', '10 chặng · mọi âm tiếng Anh')}
               </div>
-              <p className="text-sm text-muted">
+              <p className="text-body text-muted">
                 {L(
                   'Short vowels, TH, V/W, R/L, final consonants, linking and schwa – with tips for Vietnamese speakers.',
                   'Nguyên âm ngắn, TH, V/W, R/L, phụ âm cuối, nối âm và âm schwa – kèm mẹo cho người Việt.',
@@ -114,7 +116,7 @@ function Home() {
               <div className="font-display text-2xl font-semibold tabular-nums">
                 {pronDone}/{pronLessons.length || '–'}
               </div>
-              <div className="text-xs text-muted">{L('lessons done', 'bài đã học')}</div>
+              <div className="text-caption text-muted">{L('lessons done', 'bài đã học')}</div>
             </div>
             <ArrowRight className="size-5 text-muted" />
           </div>
@@ -147,7 +149,7 @@ function Home() {
           </div>
         )}
         {filter === 'scenario' && (
-          <p className="mt-4 text-xs text-faint">
+          <p className="mt-4 text-caption text-faint">
             {L('Scripted scenarios adapted from Cadence (MIT).', 'Kịch bản hội thoại chuyển thể từ Cadence (MIT).')}
           </p>
         )}
@@ -179,8 +181,8 @@ function PromptCard({ p, index, onOpen }: { p: SpeakingPromptView; index: number
           {needsAi && <Badge tone="accent">AI</Badge>}
         </div>
         <h3 className="font-display text-lg leading-snug font-semibold">{p.title}</h3>
-        <p className="mt-1 mb-4 line-clamp-2 text-sm text-muted">{p.scenario?.summary ?? p.instructionsVi}</p>
-        <div className="mt-auto flex items-center justify-between border-t border-line pt-3 text-xs text-faint">
+        <p className="mt-1 mb-4 line-clamp-2 text-body text-muted">{p.scenario?.summary ?? p.instructionsVi}</p>
+        <div className="mt-auto flex items-center justify-between border-t border-line pt-3 text-caption text-faint">
           <span className="inline-flex items-center gap-1">
             <Clock className="size-3.5" />
             {formatClock(p.durationSec)}

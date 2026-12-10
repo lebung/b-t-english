@@ -112,13 +112,13 @@ export function ShadowStage({
     <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]" data-testid="listening-shadow">
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted">
+          <p className="text-body text-muted">
             {L(
               'Click any word to look it up and save it. Pick a line, listen, then say it at the same speed.',
               'Bấm vào từ để tra và lưu. Chọn một câu, nghe rồi nói theo cùng tốc độ.',
             )}
           </p>
-          <label className="flex items-center gap-2 text-sm text-muted">
+          <label className="flex items-center gap-2 text-body text-muted">
             <Languages className="size-4" />
             {L('Vietnamese', 'Tiếng Việt')}
             <Toggle
@@ -157,7 +157,7 @@ export function ShadowStage({
                 </button>
                 <div className="min-w-0 flex-1">
                   {track.speakers.length > 1 && sp && (
-                    <div className="text-xs font-semibold text-accent">{sp.name}</div>
+                    <div className="text-caption font-semibold text-accent">{sp.name}</div>
                   )}
                   <div className="leading-relaxed">
                     <InteractiveText
@@ -168,7 +168,7 @@ export function ShadowStage({
                       accent={track.accent}
                     />
                   </div>
-                  {showVi && <div className="mt-0.5 text-sm text-muted">{l.translationVi}</div>}
+                  {showVi && <div className="mt-0.5 text-body text-muted">{l.translationVi}</div>}
                 </div>
                 {sc && (
                   <div className="shrink-0 self-center">
@@ -194,7 +194,7 @@ export function ShadowStage({
       <div className="space-y-5">
         <Card className="xl:sticky xl:top-4">
           <div className="mb-2 flex items-center justify-between">
-            <div className="text-xs font-semibold text-muted">
+            <div className="text-caption font-semibold text-muted">
               {L('Shadow line', 'Nói đuổi câu')} {active + 1}/{track.lines.length}
             </div>
             {aiReady && <AiBadge />}
@@ -232,7 +232,7 @@ export function ShadowStage({
               <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-4 space-y-3">
                 <audio controls src={current.url} className="w-full" />
                 {current.score !== null ? (
-                  <div className="rounded-card border border-line bg-surface-2 p-3 text-sm">
+                  <div className="rounded-card border border-line bg-surface-2 p-3 text-body">
                     <div className="flex items-center justify-between">
                       <span className="text-muted">{L('Word match', 'Khớp từ')}</span>
                       <span className={cx('font-semibold', current.score >= PASS ? 'text-success' : 'text-warning')}>
@@ -241,7 +241,7 @@ export function ShadowStage({
                     </div>
                     <p className="mt-1 text-muted italic">“{current.transcript}”</p>
                     {current.missing.length > 0 && (
-                      <p className="mt-1 text-xs text-warning">
+                      <p className="mt-1 text-caption text-warning">
                         {L('Not recognised:', 'Chưa nhận ra:')} {current.missing.join(', ')}
                       </p>
                     )}
@@ -292,8 +292,8 @@ export function ShadowStage({
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <span className="font-semibold">{v.word}</span>{' '}
-                    <span className="font-mono text-xs text-muted">{v.ipa}</span>{' '}
-                    <span className="text-xs text-faint italic">{v.pos}</span>
+                    <span className="font-mono text-caption text-muted">{v.ipa}</span>{' '}
+                    <span className="text-caption text-faint italic">{v.pos}</span>
                   </div>
                   <div className="flex shrink-0 items-center">
                     <SpeakButton text={v.word} accent={track.accent} />
@@ -305,8 +305,8 @@ export function ShadowStage({
                     />
                   </div>
                 </div>
-                <p className="text-sm">{v.meaningVi}</p>
-                <p className="text-xs text-muted italic">{v.example}</p>
+                <p className="text-body">{v.meaningVi}</p>
+                <p className="text-caption text-muted italic">{v.example}</p>
               </div>
             ))}
           </div>
@@ -314,7 +314,7 @@ export function ShadowStage({
 
         <Card>
           <div className="flex items-center justify-between gap-3">
-            <div className="text-sm">
+            <div className="text-body">
               <div className="font-semibold">{L('Shadowed lines', 'Số câu đã nói đuổi')}</div>
               <div className="text-muted">
                 {passedCount}/{track.lines.length} · {L(`pass mark ${PASS * 100}%`, `đạt từ ${PASS * 100}%`)}

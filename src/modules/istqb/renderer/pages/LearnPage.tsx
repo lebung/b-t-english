@@ -76,14 +76,14 @@ export default function IstqbLearnPage() {
             stroke={9}
             threshold={null}
           >
-            <span className="font-display text-xl font-semibold tabular-nums">
+            <span className="font-display text-subtitle font-semibold tabular-nums">
               {mastered}
-              <span className="text-sm text-faint">/{withStatus.length}</span>
+              <span className="text-body text-faint">/{withStatus.length}</span>
             </span>
-            <span className="text-[10px] text-muted">đã nắm</span>
+            <span className="text-caption text-muted">đã nắm</span>
           </ScoreRing>
           <div className="min-w-[16rem] flex-1 space-y-3">
-            <p className="text-sm text-muted">
+            <p className="text-body text-muted">
               Đã bắt đầu <b className="text-text">{started}</b>/{withStatus.length} LO.{' '}
               {count('review') > 0
                 ? `${count('review')} LO cần ôn lại – nên học lại bài rồi làm câu chẩn đoán.`
@@ -104,7 +104,7 @@ export default function IstqbLearnPage() {
                     onClick={() => setOnly(on ? null : s)}
                     title={st.hint}
                     className={cx(
-                      'inline-flex items-center gap-1.5 rounded-control border px-2.5 py-1 text-xs transition-colors',
+                      'inline-flex items-center gap-1.5 rounded-control border px-2.5 py-1 text-caption transition-colors',
                       on ? 'border-accent bg-accent/10 text-text' : 'border-line text-muted hover:border-line-strong',
                     )}
                   >
@@ -147,7 +147,7 @@ export default function IstqbLearnPage() {
                   <h2 className="font-display text-lg font-semibold">
                     Chương {c} – {CHAPTER_VI[c]}
                   </h2>
-                  <p className="text-xs text-muted tabular-nums">
+                  <p className="text-caption text-muted tabular-nums">
                     {all.length} LO · đã nắm {done} · cần ôn {reviewN} · chưa bắt đầu {count('new', all)}
                   </p>
                 </div>
@@ -165,7 +165,10 @@ export default function IstqbLearnPage() {
                       className="group flex gap-3 rounded-card border border-line bg-surface p-4 text-left shadow-card transition-colors hover:border-line-strong"
                     >
                       <span
-                        className={cx('flex size-8 shrink-0 items-center justify-center rounded-control', softTone(st.tone))}
+                        className={cx(
+                          'flex size-8 shrink-0 items-center justify-center rounded-control',
+                          softTone(st.tone),
+                        )}
                       >
                         <st.icon className="size-4" />
                       </span>
@@ -176,9 +179,9 @@ export default function IstqbLearnPage() {
                           <StatusPill status={l.status} />
                         </span>
                         <span className="block font-semibold group-hover:text-accent">{l.titleVi}</span>
-                        {l.summaryVi && <span className="mt-1 line-clamp-2 text-sm text-muted">{l.summaryVi}</span>}
+                        {l.summaryVi && <span className="mt-1 line-clamp-2 text-body text-muted">{l.summaryVi}</span>}
                         {l.band && (
-                          <span className="mt-1 block text-xs text-faint">
+                          <span className="mt-1 block text-caption text-faint">
                             Mức hiểu: {BAND[l.band as MasteryBand]?.vi ?? l.band} · {l.answered} câu đã làm
                           </span>
                         )}
@@ -192,7 +195,7 @@ export default function IstqbLearnPage() {
         })}
       </ol>
       {only && chapters.every((c) => withStatus.filter((l) => l.chapter === c && l.status === only).length === 0) && (
-        <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-muted">
+        <p className="rounded-card border border-dashed border-line p-6 text-center text-body text-muted">
           <GraduationCap className="mx-auto mb-2 size-6 text-faint" />
           Không có LO nào ở trạng thái “{LEARN_STATUS[only].vi}”{chapter ? ` trong chương ${chapter}` : ''}.
         </p>

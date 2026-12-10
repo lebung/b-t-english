@@ -66,7 +66,7 @@ export function GistStage({
   return (
     <div className="space-y-5" data-testid="listening-gist">
       <div className="rounded-card border border-line bg-surface p-5">
-        <div className="mb-3 flex items-center gap-2 text-sm text-muted">
+        <div className="mb-3 flex items-center gap-2 text-body text-muted">
           <EyeOff className="size-4" />
           {L(
             'The text is hidden. Play the whole track (twice if you need), then answer. Tap a line to hear it again.',
@@ -81,7 +81,7 @@ export function GistStage({
                 key={i}
                 onClick={() => void player.playLine(i)}
                 className={cx(
-                  'rounded-control border px-2.5 py-1 text-xs transition',
+                  'rounded-control border px-2.5 py-1 text-caption transition',
                   player.current === i && player.playing
                     ? 'border-accent bg-accent/15 text-accent'
                     : 'border-line text-muted hover:border-line-strong hover:text-text',
@@ -107,7 +107,7 @@ export function GistStage({
         ))}
       </div>
 
-      <div className="text-sm text-muted">
+      <div className="text-body text-muted">
         {L(`Answered ${answered}/${track.questions.length}`, `Đã trả lời ${answered}/${track.questions.length}`)}
         {answered > 0 && ` · ${L(`${correct} correct`, `${correct} câu đúng`)}`}
       </div>

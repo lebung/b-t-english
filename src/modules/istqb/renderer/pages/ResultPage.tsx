@@ -65,8 +65,8 @@ function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: st
       )}
       data-testid={`istqb-review-${it.index}`}
     >
-      <header className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="font-display text-base font-semibold">Câu {it.index + 1}</span>
+      <header className="flex flex-wrap items-center gap-2 text-caption">
+        <span className="font-display text-body-lg font-semibold">Câu {it.index + 1}</span>
         <Badge tone={tone}>{it.ok ? 'Đúng' : it.skipped ? 'Bỏ trống' : 'Sai'}</Badge>
         <Badge tone="info">K{it.k}</Badge>
         <Badge>{it.lo}</Badge>
@@ -87,7 +87,7 @@ function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: st
           {it.seenBefore > 0 && <span>đã gặp {it.seenBefore} lần trước</span>}
         </span>
       </header>
-      <p className="-mt-2 text-xs text-faint">
+      <p className="-mt-2 text-caption text-faint">
         <span lang="en">
           {it.lo}: {it.loText}
         </span>{' '}
@@ -102,8 +102,8 @@ function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: st
         correct={it.correct}
       />
       {it.explanation && (
-        <div className="space-y-2 rounded-card bg-surface-2 p-4 text-sm" data-testid="istqb-explanation">
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+        <div className="space-y-2 rounded-card bg-surface-2 p-4 text-body" data-testid="istqb-explanation">
+          <p className="flex items-center gap-1.5 text-caption font-semibold text-muted">
             <BookOpen className="size-3.5" /> Giải thích
           </p>
           <p>
@@ -125,15 +125,15 @@ function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: st
           <p className="text-muted">
             <b>Ví dụ:</b> {it.explanation.exampleVi}
           </p>
-          {it.explanation.writtenBy && <p className="text-xs text-faint">{it.explanation.writtenBy}</p>}
+          {it.explanation.writtenBy && <p className="text-caption text-faint">{it.explanation.writtenBy}</p>}
         </div>
       )}
       {d && (
         <div
-          className="space-y-2 rounded-card border border-accent/40 bg-accent/[0.05] p-4 text-sm"
+          className="space-y-2 rounded-card border border-accent/40 bg-accent/[0.05] p-4 text-body"
           data-testid={`istqb-deep-${it.index}`}
         >
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-accent">
+          <p className="flex items-center gap-1.5 text-caption font-semibold text-accent">
             <Sparkles className="size-3.5" /> Giải thích sâu (AI, theo syllabus mục {d.syllabusRef || it.syllabusRef})
           </p>
           <p>
@@ -158,7 +158,7 @@ function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: st
             <b>Ví dụ thực tế:</b> {d.exampleVi}
           </p>
           <div className="rounded-control bg-surface p-3">
-            <div className="mb-2 text-xs font-semibold text-muted">
+            <div className="mb-2 text-caption font-semibold text-muted">
               Câu kiểm chứng mới (cùng khái niệm, tình huống khác)
             </div>
             <VerifyQuestion reportId={deep!.id} check={d.check} previous={it.check} />
@@ -194,7 +194,7 @@ function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: st
           Bài học {it.lo}
         </Button>
       </footer>
-      {err && <p className="text-sm text-danger">{err}</p>}
+      {err && <p className="text-body text-danger">{err}</p>}
     </article>
   )
 }
@@ -235,14 +235,17 @@ function VerifyQuestion({
         correct={res ? res.answer : undefined}
       />
       {res && (
-        <p className={res.correct ? 'text-sm text-success' : 'text-sm text-danger'} data-testid="istqb-check-result">
+        <p
+          className={res.correct ? 'text-body text-success' : 'text-body text-danger'}
+          data-testid="istqb-check-result"
+        >
           {res.correct
             ? 'Đúng – một dấu hiệu bạn hiểu khái niệm (đã lưu làm bằng chứng).'
             : 'Chưa đúng – khái niệm này cần học lại (đã lưu làm bằng chứng).'}{' '}
           <span className="text-text">{res.explanationVi}</span>
         </p>
       )}
-      {err && <p className="text-sm text-danger">{err}</p>}
+      {err && <p className="text-body text-danger">{err}</p>}
     </div>
   )
 }
@@ -262,7 +265,7 @@ export default function IstqbResultPage() {
   if (error && error.code === 'exam_running')
     return (
       <Panel title="Đang có bài thi chưa nộp" icon={AlarmClock} tone="warning" testId="istqb-result-hidden">
-        <p className="text-sm text-muted">{error.message}</p>
+        <p className="text-body text-muted">{error.message}</p>
         <Button variant="primary" size="sm" className="mt-3" onClick={() => navigate('/istqb')}>
           Về trang ISTQB
         </Button>
@@ -341,13 +344,13 @@ export default function IstqbResultPage() {
             >
               {s.score}/{s.max}
             </span>
-            <span className="text-xs text-muted tabular-nums">{s.pct}%</span>
+            <span className="text-caption text-muted tabular-nums">{s.pct}%</span>
           </ScoreRing>
           <div className="min-w-[16rem] flex-1 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={s.passed ? 'success' : 'danger'}>{s.passed ? 'Đạt' : 'Chưa đạt'}</Badge>
               <Badge>{MODE_VI[data.mode]}</Badge>
-              <span className="text-xs text-muted">Nộp lúc {dateVi(s.submittedAt)}</span>
+              <span className="text-caption text-muted">Nộp lúc {dateVi(s.submittedAt)}</span>
             </div>
             <h1 className="font-display text-2xl font-semibold">{data.title}</h1>
             {(() => {
@@ -357,7 +360,7 @@ export default function IstqbResultPage() {
               return cmp ? (
                 <p
                   className={cx(
-                    'text-sm font-medium',
+                    'text-body font-medium',
                     cmp.tone === 'up' ? 'text-success' : cmp.tone === 'down' ? 'text-warning' : 'text-muted',
                   )}
                   data-testid="istqb-compare"
@@ -366,7 +369,7 @@ export default function IstqbResultPage() {
                 </p>
               ) : null
             })()}
-            <p className="text-sm text-muted">
+            <p className="text-body text-muted">
               {s.passed
                 ? `Vượt ngưỡng đạt (${data.passScore}/${s.max}) ${-missing} câu.`
                 : `Cần ${data.passScore}/${s.max} câu để đạt – còn thiếu ${missing} câu.`}
@@ -382,7 +385,7 @@ export default function IstqbResultPage() {
                 ]}
                 className="h-2.5 w-full"
               />
-              <div className="mt-1.5 flex flex-wrap gap-x-4 text-xs text-muted tabular-nums">
+              <div className="mt-1.5 flex flex-wrap gap-x-4 text-caption text-muted tabular-nums">
                 <span>
                   <span className="mr-1 inline-block size-2 rounded-full bg-success" />
                   Đúng {s.correct}
@@ -398,33 +401,33 @@ export default function IstqbResultPage() {
               </div>
             </div>
           </div>
-          <dl className="grid min-w-[12rem] grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-1">
+          <dl className="grid min-w-[12rem] grid-cols-2 gap-x-6 gap-y-3 text-body sm:grid-cols-1">
             <div>
-              <dt className="flex items-center gap-1.5 text-xs text-muted">
+              <dt className="flex items-center gap-1.5 text-caption text-muted">
                 <Timer className="size-3.5" /> Thời gian làm
               </dt>
               <dd className="font-semibold tabular-nums">
-                {mmss(s.durationSec)} <span className="text-xs font-normal text-faint">/ {data.minutes} phút</span>
+                {mmss(s.durationSec)} <span className="text-caption font-normal text-faint">/ {data.minutes} phút</span>
               </dd>
             </div>
             <div>
-              <dt className="flex items-center gap-1.5 text-xs text-muted">
+              <dt className="flex items-center gap-1.5 text-caption text-muted">
                 <AlarmClock className="size-3.5" /> TB mỗi câu
               </dt>
               <dd className="font-semibold tabular-nums">
                 {s.avgTimeSec}s{' '}
-                <span className="text-xs font-normal text-faint">
+                <span className="text-caption font-normal text-faint">
                   đúng {b.avgTimeCorrectSec ?? '–'}s · sai {b.avgTimeWrongSec ?? '–'}s
                 </span>
               </dd>
             </div>
             <div>
-              <dt className="flex items-center gap-1.5 text-xs text-muted">
+              <dt className="flex items-center gap-1.5 text-caption text-muted">
                 <Repeat className="size-3.5" /> Đổi đáp án
               </dt>
               <dd className="font-semibold tabular-nums">
                 {b.changed}{' '}
-                <span className="text-xs font-normal text-faint">
+                <span className="text-caption font-normal text-faint">
                   đúng→sai {b.changedCorrectToWrong} · sai→đúng {b.changedWrongToCorrect}
                 </span>
               </dd>
@@ -451,11 +454,11 @@ export default function IstqbResultPage() {
               Chẩn đoán các LO sai (câu mới)
             </Button>
           )}
-          <span className="ml-auto text-xs text-faint">
+          <span className="ml-auto text-caption text-faint">
             syllabus {data.syllabusVersion} · cấu trúc {data.templateVersion} · chấm điểm {data.scoringVersion}
           </span>
         </div>
-        {err && <p className="mt-2 text-sm text-danger">{err}</p>}
+        {err && <p className="mt-2 text-body text-danger">{err}</p>}
       </section>
 
       <div className="grid gap-6 md:grid-cols-2">
@@ -516,14 +519,14 @@ export default function IstqbResultPage() {
                 <button
                   type="button"
                   onClick={() => navigate(`/istqb/learn/${w.lo}`)}
-                  className="flex w-full items-center gap-3 rounded-control px-2 py-2 text-left text-sm transition-colors hover:bg-surface-2"
+                  className="flex w-full items-center gap-3 rounded-control px-2 py-2 text-left text-body transition-colors hover:bg-surface-2"
                   title="Mở bài học của LO này"
                 >
                   <span className="w-20 shrink-0 font-semibold tabular-nums">{w.lo}</span>
                   <span className="min-w-0 flex-1 truncate text-muted" lang="en">
                     {w.text}
                   </span>
-                  <span className="shrink-0 text-xs text-danger tabular-nums">
+                  <span className="shrink-0 text-caption text-danger tabular-nums">
                     đúng {w.correct}/{w.answered}
                   </span>
                   <GraduationCap className="size-4 shrink-0 text-faint" />
@@ -562,7 +565,7 @@ export default function IstqbResultPage() {
         }
       >
         {items.length === 0 ? (
-          <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-muted">
+          <p className="rounded-card border border-dashed border-line p-6 text-center text-body text-muted">
             {filter === 'wrong' ? 'Không có câu sai hay bỏ trống – làm tốt lắm!' : 'Không có câu nào được đánh dấu.'}
           </p>
         ) : (

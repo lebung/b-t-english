@@ -81,7 +81,7 @@ export function GenerateTrackModal({
       }
     >
       <div className="space-y-4">
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           {L(
             'AI writes an original script with translation, questions and key vocabulary. It is checked automatically before it is saved.',
             'AI soạn một kịch bản mới kèm bản dịch, câu hỏi và từ vựng chính. Bài được kiểm tra tự động trước khi lưu.',
@@ -117,7 +117,7 @@ export function GenerateTrackModal({
               type="button"
               onClick={() => setTopic(t)}
               className={cx(
-                'rounded-full border px-2.5 py-1 text-xs transition',
+                'rounded-full border px-2.5 py-1 text-caption transition',
                 topic === t ? 'border-accent bg-accent/15 text-accent' : 'border-line text-muted hover:text-text',
               )}
             >

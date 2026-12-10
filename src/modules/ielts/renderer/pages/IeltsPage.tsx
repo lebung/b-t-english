@@ -35,7 +35,7 @@ export default function IeltsPage() {
       />
       <BandSummary o={o} />
       {!o.aiAvailable && (
-        <Card className="mb-6 flex items-start gap-3 border-warning/40 bg-warning/5 text-sm">
+        <Card className="mb-6 flex items-start gap-3 border-warning/40 bg-warning/5 text-body">
           <Info className="mt-0.5 size-4 shrink-0 text-warning" />
           {L(
             'Listening and Reading are marked offline. Writing and Speaking are banded by AI – add a key in Settings → AI.',
@@ -47,7 +47,7 @@ export default function IeltsPage() {
       <Practice o={o} />
       <History o={o} />
       <BandGuide />
-      <p className="mt-8 text-xs text-faint">{o.credit}</p>
+      <p className="mt-8 text-caption text-faint">{o.credit}</p>
     </div>
   )
 }
@@ -78,13 +78,13 @@ function BandSummary({ o }: { o: IeltsOverview }) {
   return (
     <div className="mb-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
       <Card className="flex flex-col gap-1 p-4">
-        <span className="flex items-center gap-1 text-xs text-muted">
+        <span className="flex items-center gap-1 text-caption text-muted">
           <Target className="size-3.5" /> {L('Target', 'Mục tiêu')}
         </span>
         <span className="font-display text-2xl font-semibold">{fmtBand(o.target)}</span>
       </Card>
       <Card className="flex flex-col gap-1 p-4">
-        <span className="flex items-center gap-1 text-xs text-muted">
+        <span className="flex items-center gap-1 text-caption text-muted">
           <Award className="size-3.5" /> {L('Estimated overall', 'Band ước tính')}
         </span>
         <span
@@ -101,7 +101,7 @@ function BandSummary({ o }: { o: IeltsOverview }) {
         const M = SKILL_META[s]
         return (
           <Card key={s} className="flex flex-col gap-1 p-4">
-            <span className="flex items-center gap-1 text-xs text-muted">
+            <span className="flex items-center gap-1 text-caption text-muted">
               <M.icon className="size-3.5" /> {L(M.en, M.vi)}
             </span>
             <span className="font-display text-2xl font-semibold">{fmtBand(o.latest[s])}</span>
@@ -138,7 +138,7 @@ function Mocks({ o }: { o: IeltsOverview }) {
                 <Badge tone={bandTone(m.lastOverall, o.target)}>{fmtBand(m.lastOverall)}</Badge>
               )}
             </div>
-            <span className="text-xs text-muted">
+            <span className="text-caption text-muted">
               {L('4 skills · about 2h 45m', '4 kỹ năng · khoảng 2 giờ 45 phút')}
             </span>
           </Card>
@@ -183,7 +183,7 @@ function Practice({ o }: { o: IeltsOverview }) {
     >
       {skill === 'writing' ? (
         <Card className="space-y-3 p-4">
-          <label className="block text-sm">
+          <label className="block text-body">
             <span className="mb-1 block text-muted">Task 1</span>
             <Select value={t1} onChange={(e) => setT1(e.target.value)} className="w-full">
               <option value="">{L('Random', 'Ngẫu nhiên')}</option>
@@ -194,7 +194,7 @@ function Practice({ o }: { o: IeltsOverview }) {
               ))}
             </Select>
           </label>
-          <label className="block text-sm">
+          <label className="block text-body">
             <span className="mb-1 block text-muted">Task 2</span>
             <Select value={t2} onChange={(e) => setT2(e.target.value)} className="w-full">
               <option value="">{L('Random', 'Ngẫu nhiên')}</option>
@@ -227,7 +227,7 @@ function Practice({ o }: { o: IeltsOverview }) {
               data-testid={`ielts-practice-${t.id}`}
               disabled={skill === 'speaking' && !o.aiAvailable}
               onClick={() => navigate(`/ielts/test/${skill}/${t.id}`)}
-              className="flex items-center justify-between gap-2 rounded-control border border-line bg-surface px-3 py-2 text-left text-sm hover:border-line-strong disabled:opacity-50"
+              className="flex items-center justify-between gap-2 rounded-control border border-line bg-surface px-3 py-2 text-left text-body hover:border-line-strong disabled:opacity-50"
             >
               <span className="line-clamp-1">{t.title}</span>
               {done.has(`${skill}:${t.id}`) && <Badge tone="success">{L('done', 'đã làm')}</Badge>}
@@ -250,7 +250,7 @@ function History({ o }: { o: IeltsOverview }) {
       {o.results.length > 0 && (
         <div className="mb-3 grid gap-2 sm:grid-cols-2">
           {[...o.results].reverse().map((r) => (
-            <Card key={r.mockId} className="flex items-center justify-between gap-3 p-3 text-sm">
+            <Card key={r.mockId} className="flex items-center justify-between gap-3 p-3 text-body">
               <span className="font-medium">
                 {L(`Mock ${r.n ?? '?'}`, `Đề ${r.n ?? '?'}`)} · {fmt.date(r.finishedAt, { dateStyle: 'short' })}
               </span>
@@ -273,17 +273,17 @@ function History({ o }: { o: IeltsOverview }) {
             <button
               key={a.id}
               onClick={() => navigate(`/ielts/result/${a.id}`)}
-              className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm hover:bg-surface-2"
+              className="flex w-full items-center gap-3 px-4 py-2 text-left text-body hover:bg-surface-2"
             >
               <M.icon className="size-4 text-muted" />
               <span className="line-clamp-1 flex-1">{a.title}</span>
               {a.raw !== null && (
-                <span className="text-xs text-muted">
+                <span className="text-caption text-muted">
                   {a.raw}/{a.outOf}
                 </span>
               )}
               <Badge tone={bandTone(a.band, o.target)}>{fmtBand(a.band)}</Badge>
-              <span className="w-20 text-right text-xs text-faint">
+              <span className="w-20 text-right text-caption text-faint">
                 {fmt.date(a.createdAt, { dateStyle: 'short' })}
               </span>
             </button>
@@ -320,7 +320,7 @@ function BandGuide() {
       }
     >
       {open && (
-        <Card className="space-y-3 p-4 text-sm">
+        <Card className="space-y-3 p-4 text-body">
           <p>
             Nghe và Đọc: 40 câu, mỗi câu 1 điểm, quy đổi số câu đúng sang band theo bảng (vd. Nghe 30/40 ≈ 7.0; Đọc Học
             thuật 27/40 ≈ 6.5). Viết: Task 2 nặng gấp đôi Task 1. Nói và Viết chấm theo 4 tiêu chí ngang nhau.
@@ -338,7 +338,7 @@ function BandGuide() {
               ))}
             </tbody>
           </table>
-          <p className="text-xs text-faint">
+          <p className="text-caption text-faint">
             Đây là tóm tắt của B&T English, không phải bảng mô tả band chính thức. Band của Viết/Nói do AI ước lượng.
           </p>
         </Card>

@@ -68,7 +68,10 @@ function Pattern({ text }: { text: string }) {
     <span>
       {parts.map((p, i) =>
         p.startsWith('{') && p.endsWith('}') ? (
-          <span key={i} className="mx-0.5 rounded-control bg-accent/15 px-1.5 py-0.5 font-mono text-xs text-accent">
+          <span
+            key={i}
+            className="mx-0.5 rounded-control bg-accent/15 px-1.5 py-0.5 font-mono text-caption text-accent"
+          >
             {p.slice(1, -1)}
           </span>
         ) : (
@@ -134,7 +137,7 @@ export default function CourseLessonPage() {
     <div data-testid="page-journey" className="mx-auto max-w-4xl">
       <button
         onClick={() => navigate(d ? `/journey/course?level=${d.cefr}` : '/journey/course')}
-        className="mb-3 flex items-center gap-1 text-sm text-muted hover:text-text"
+        className="mb-3 flex items-center gap-1 text-body text-muted hover:text-text"
       >
         <ArrowLeft className="size-4" /> {L('Course path', 'Lộ trình khóa học')}
       </button>
@@ -153,7 +156,7 @@ export default function CourseLessonPage() {
         >
           <Card className="relative overflow-hidden p-6">
             <div className="relative">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+              <div className="flex flex-wrap items-center gap-2 text-caption text-muted">
                 <CefrBadge level={d.cefr} />
                 <span>{d.levelTitle}</span>
                 <span>·</span>
@@ -170,7 +173,7 @@ export default function CourseLessonPage() {
               <div className="mt-5 flex flex-wrap gap-2">
                 {d.completed ? (
                   <>
-                    <Badge tone="success" className="h-10 px-4 text-sm">
+                    <Badge tone="success" className="h-10 px-4 text-body">
                       <CheckCircle2 className="size-4" /> {L('Completed', 'Đã hoàn thành')}
                     </Badge>
                     <Button
@@ -211,20 +214,20 @@ export default function CourseLessonPage() {
                 {d.grammar.length ? (
                   <ul className="space-y-2">
                     {d.grammar.map((g) => (
-                      <li key={g} className="flex items-start gap-2 text-sm">
+                      <li key={g} className="flex items-start gap-2 text-body">
                         <Puzzle className="mt-0.5 size-4 shrink-0 text-accent" />
                         <Pattern text={g} />
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-faint">
+                  <p className="text-body text-faint">
                     {L('This lesson focuses on vocabulary and phrases.', 'Bài này tập trung vào từ vựng và cụm từ.')}
                   </p>
                 )}
                 {d.relatedGrammar.length > 0 && (
                   <div className="mt-4 border-t border-line pt-3">
-                    <div className="mb-2 text-xs text-faint">
+                    <div className="mb-2 text-caption text-faint">
                       {L('Study it in Grammar Kingdom', 'Học kỹ hơn ở Vương quốc Ngữ pháp')}
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -248,13 +251,13 @@ export default function CourseLessonPage() {
               <Card className="h-full">
                 <ul className="space-y-2">
                   {d.activities.map((a, i) => (
-                    <li key={`${a.type}-${i}`} className="flex items-start gap-2 text-sm">
+                    <li key={`${a.type}-${i}`} className="flex items-start gap-2 text-body">
                       <ListChecks className="mt-0.5 size-4 shrink-0 text-muted" />
                       <span className="flex-1">
                         {L(ACTIVITY_LABELS[a.type]?.en ?? a.type, ACTIVITY_LABELS[a.type]?.vi ?? a.type)}
-                        {a.scenario && <span className="block text-xs text-faint">{a.scenario}</span>}
+                        {a.scenario && <span className="block text-caption text-faint">{a.scenario}</span>}
                       </span>
-                      <span className="text-xs text-faint tabular-nums">×{a.count}</span>
+                      <span className="text-caption text-faint tabular-nums">×{a.count}</span>
                     </li>
                   ))}
                 </ul>
@@ -312,9 +315,9 @@ export default function CourseLessonPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="font-semibold">{w.word}</span>
-                        {w.ipa && <span className="truncate font-mono text-xs text-faint">{w.ipa}</span>}
+                        {w.ipa && <span className="truncate font-mono text-caption text-faint">{w.ipa}</span>}
                       </div>
-                      {w.meaningVi && <div className="truncate text-xs text-muted">{w.meaningVi}</div>}
+                      {w.meaningVi && <div className="truncate text-caption text-muted">{w.meaningVi}</div>}
                     </div>
                     {w.saved && (
                       <Layers
@@ -326,7 +329,7 @@ export default function CourseLessonPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-faint">
+              <p className="text-body text-faint">
                 {L('No word list for this lesson.', 'Bài này không có danh sách từ.')}
               </p>
             )}
@@ -341,7 +344,7 @@ export default function CourseLessonPage() {
             >
               {L('Previous', 'Bài trước')}
             </Button>
-            <span className="text-xs text-faint">
+            <span className="text-caption text-faint">
               {L('Course outline adapted from Sprigo (MIT)', 'Đề cương khóa học phỏng theo Sprigo (MIT)')}
             </span>
             <Button

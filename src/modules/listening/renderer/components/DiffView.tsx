@@ -8,7 +8,7 @@ export function DiffView({ tokens, showExpected }: { tokens: DiffToken[]; showEx
   const L = useL()
   return (
     <div
-      className="flex flex-wrap items-baseline gap-x-1.5 gap-y-2 font-mono text-[15px] leading-relaxed"
+      className="flex flex-wrap items-baseline gap-x-1.5 gap-y-2 font-mono text-body-lg leading-relaxed"
       data-testid="listening-diff"
     >
       {tokens.map((t, i) => {
@@ -26,7 +26,7 @@ export function DiffView({ tokens, showExpected }: { tokens: DiffToken[]; showEx
               title={L(`Spelling: ${t.expected}`, `Chính tả: ${t.expected}`)}
             >
               {t.typed}
-              {showExpected && <span className="ml-1 text-xs text-muted">({t.expected})</span>}
+              {showExpected && <span className="ml-1 text-caption text-muted">({t.expected})</span>}
             </span>
           )
         if (t.status === 'extra')

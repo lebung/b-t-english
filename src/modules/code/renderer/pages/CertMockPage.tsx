@@ -155,7 +155,7 @@ export default function CertMockPage() {
           <h1 className="font-display text-2xl font-semibold">
             {L('Mock exam', 'Thi thử')} {CERT_EXAM.code}
           </h1>
-          <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
+          <ul className="list-disc space-y-1 pl-5 text-body text-muted">
             <li>
               {L(
                 `${CERT_EXAM.questions} questions from every topic area, ${CERT_EXAM.minutes} minutes.`,
@@ -182,9 +182,9 @@ export default function CertMockPage() {
               data-testid="cert-mock-saved"
             >
               <History className="size-5 shrink-0 text-warning" />
-              <div className="min-w-0 flex-1 text-sm">
+              <div className="min-w-0 flex-1 text-body">
                 <div className="font-semibold">{L('An exam in progress', 'Có bài thi đang làm dở')}</div>
-                <div className="text-xs text-muted">
+                <div className="text-caption text-muted">
                   {(() => {
                     const rest = Math.max(0, saved.mock.minutes * 60 - Math.floor((Date.now() - saved.started) / 1000))
                     const answered = saved.mock.questions.filter(
@@ -220,7 +220,7 @@ export default function CertMockPage() {
           <Button variant="primary" loading={busy} onClick={() => void start()} data-testid="cert-mock-begin">
             {L('Start the exam', 'Bắt đầu làm bài')}
           </Button>
-          {err && <p className="text-sm text-danger">{err}</p>}
+          {err && <p className="text-body text-danger">{err}</p>}
         </Card>
       </div>
     )
@@ -238,19 +238,19 @@ export default function CertMockPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-4" data-testid="page-code-cert-mock">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-xl font-semibold">
+        <h1 className="font-display text-subtitle font-semibold">
           {L('Mock exam', 'Thi thử')} {CERT_EXAM.code}
         </h1>
         <span
           className={cx(
-            'flex items-center gap-1.5 rounded-full px-3 py-1 font-code text-sm',
+            'flex items-center gap-1.5 rounded-full px-3 py-1 font-code text-body',
             left < 600 ? 'bg-danger/15 text-danger' : 'bg-surface-3',
           )}
           data-testid="cert-timer"
         >
           <Clock className="size-4" /> {fmt(left)}
         </span>
-        <span className="text-sm text-muted">
+        <span className="text-body text-muted">
           {done}/{mock.questions.length} {L('answered', 'đã trả lời')}
         </span>
         <Button
@@ -309,7 +309,7 @@ export default function CertMockPage() {
           )}
         </Card>
         <Card className="h-fit">
-          <div className="mb-2 text-xs font-semibold text-muted">{L('Questions', 'Danh sách câu')}</div>
+          <div className="mb-2 text-caption font-semibold text-muted">{L('Questions', 'Danh sách câu')}</div>
           <div className="grid grid-cols-5 gap-1.5" data-testid="cert-navigator">
             {mock.questions.map((x, j) => {
               const answered = (answers[x.id]?.length ?? 0) === x.choose
@@ -319,7 +319,7 @@ export default function CertMockPage() {
                   type="button"
                   onClick={() => setI(j)}
                   className={cx(
-                    'relative h-8 rounded-control border text-xs font-semibold',
+                    'relative h-8 rounded-control border text-caption font-semibold',
                     j === i ? 'border-accent ring-2 ring-accent/40' : 'border-line',
                     answered ? 'bg-accent/15 text-accent' : 'bg-surface',
                   )}
@@ -334,7 +334,7 @@ export default function CertMockPage() {
         </Card>
       </div>
 
-      {err && <p className="text-sm text-danger">{err}</p>}
+      {err && <p className="text-body text-danger">{err}</p>}
       <ConfirmDialog
         open={confirm}
         title={L('Hand in the exam?', 'Nộp bài thi?')}

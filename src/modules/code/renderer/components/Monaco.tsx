@@ -139,7 +139,7 @@ export default function MonacoEditor({
             onClick={() => setActive(f.path)}
             title={f.ro ? L('Comes with the exercise (read-only)', 'Đi kèm bài (chỉ đọc)') : f.path}
             className={cx(
-              'flex items-center gap-1.5 rounded-t-control px-3 py-1.5 font-code text-xs',
+              'flex items-center gap-1.5 rounded-t-control px-3 py-1.5 font-code text-caption',
               active === f.path ? 'bg-surface text-text' : 'text-muted hover:text-text',
             )}
           >

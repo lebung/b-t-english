@@ -184,7 +184,7 @@ export function PracticePanel({ onGoToBank }: { onGoToBank: () => void }) {
 
   return (
     <div data-testid="vocab-practice">
-      <p className="mb-4 text-sm text-muted">
+      <p className="mb-4 text-body text-muted">
         {L(
           'Quick drills on your saved words. Practice does not change your review schedule – use flashcard review for that.',
           'Luyện nhanh với từ đã lưu. Luyện tập không thay đổi lịch ôn – hãy dùng phần ôn thẻ cho việc đó.',
@@ -203,13 +203,13 @@ export function PracticePanel({ onGoToBank }: { onGoToBank: () => void }) {
             </div>
             <div className="flex-1">
               <div className="font-display text-lg font-semibold">{L(m.en, m.vi)}</div>
-              <p className="text-sm text-muted">{L(m.descEn, m.descVi)}</p>
+              <p className="text-body text-muted">{L(m.descEn, m.descVi)}</p>
             </div>
             <ArrowRight className="mt-1 size-5 text-faint transition group-hover:translate-x-0.5 group-hover:text-accent" />
           </button>
         ))}
       </div>
-      {message && <p className="mt-4 text-sm text-warning">{message}</p>}
+      {message && <p className="mt-4 text-body text-warning">{message}</p>}
     </div>
   )
 }
@@ -271,7 +271,9 @@ function Session({ rounds, onExit, onAgain }: { rounds: Round[]; onExit: () => v
         </div>
         {missed.length > 0 && (
           <div className="mt-5">
-            <div className="mb-2 text-xs font-semibold text-muted">{L('Words to look at again', 'Từ cần xem lại')}</div>
+            <div className="mb-2 text-caption font-semibold text-muted">
+              {L('Words to look at again', 'Từ cần xem lại')}
+            </div>
             <div className="flex flex-wrap justify-center gap-1.5">
               {missed.map((m, i) => (
                 <Badge key={`${m.word}-${i}`} tone="danger">
@@ -299,7 +301,7 @@ function Session({ rounds, onExit, onAgain }: { rounds: Round[]; onExit: () => v
           {L('Quit', 'Thoát')}
         </Button>
         <ProgressBar value={index} max={rounds.length} className="flex-1" />
-        <span className="text-sm text-muted tabular-nums">
+        <span className="text-body text-muted tabular-nums">
           {index + 1}/{rounds.length}
         </span>
       </div>
@@ -319,7 +321,7 @@ function Session({ rounds, onExit, onAgain }: { rounds: Round[]; onExit: () => v
         <div className="mt-4 flex justify-end">
           <Button variant="primary" icon={<ArrowRight className="size-4" />} onClick={next} data-testid="practice-next">
             {index + 1 >= rounds.length ? L('See results', 'Xem kết quả') : L('Next', 'Tiếp')}{' '}
-            <span className="text-xs opacity-70">(Enter)</span>
+            <span className="text-caption opacity-70">(Enter)</span>
           </Button>
         </div>
       )}
@@ -333,7 +335,7 @@ function Feedback({ grade, expected }: { grade: SpellingGrade; expected: string 
   return (
     <p
       className={cx(
-        'mt-3 text-sm font-medium',
+        'mt-3 text-body font-medium',
         grade === 'wrong' ? 'text-danger' : grade === 'close' ? 'text-warning' : 'text-success',
       )}
       role="status"
@@ -375,7 +377,7 @@ function SpellingRound({
   }
   return (
     <div className="text-center">
-      <div className="text-sm text-muted">{L('Listen and type the word', 'Nghe và gõ lại từ')}</div>
+      <div className="text-body text-muted">{L('Listen and type the word', 'Nghe và gõ lại từ')}</div>
       <button
         onClick={() => void speak(item.word)}
         className="mx-auto mt-4 flex size-20 items-center justify-center rounded-full bg-accent text-accent-ink shadow-card transition hover:brightness-110"
@@ -384,11 +386,11 @@ function SpellingRound({
         <Volume2 className="size-9" />
       </button>
       {item.meaningVi && (
-        <p className="mt-4 text-sm text-muted">
+        <p className="mt-4 text-body text-muted">
           {L('Meaning', 'Nghĩa')}: {item.meaningVi}
         </p>
       )}
-      <div className="mt-2 h-6 font-mono text-sm tracking-widest text-faint">{hint && letterHint(item.word)}</div>
+      <div className="mt-2 h-6 font-mono text-body tracking-widest text-faint">{hint && letterHint(item.word)}</div>
       <div className="mx-auto mt-2 flex max-w-sm gap-2">
         <Input
           ref={inputRef}
@@ -442,10 +444,10 @@ function ClozeRound({
   }
   return (
     <div>
-      <div className="text-sm text-muted">
+      <div className="text-body text-muted">
         {L('Fill the gap with the right word', 'Điền từ thích hợp vào chỗ trống')}
       </div>
-      <p className="mt-4 text-xl leading-relaxed">
+      <p className="mt-4 text-subtitle leading-relaxed font-normal">
         {cloze.before}
         <span
           className={cx(
@@ -457,7 +459,7 @@ function ClozeRound({
         </span>
         {cloze.after}
       </p>
-      <p className="mt-3 text-sm text-muted">
+      <p className="mt-3 text-body text-muted">
         {L('Hint', 'Gợi ý')}: {item.meaningVi || item.meaningEn} · {letterHint(cloze.answer).split(' ')[0]}…
       </p>
       <div className="mt-4 flex max-w-sm gap-2">

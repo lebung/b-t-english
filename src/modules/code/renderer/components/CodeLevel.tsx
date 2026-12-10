@@ -29,11 +29,11 @@ export function CodeLevel() {
       title={`${data.xpIntoLevel}/${data.xpForNextLevel} XP`}
       data-testid="code-level"
     >
-      <div className="flex size-9 items-center justify-center rounded-control bg-info/15 text-sm font-bold text-info">
+      <div className="flex size-9 items-center justify-center rounded-control bg-info/15 text-body font-bold text-info">
         {data.level}
       </div>
       <div className="min-w-0 flex-1 max-[700px]:hidden">
-        <div className="flex items-center justify-between text-xs">
+        <div className="flex items-center justify-between text-caption">
           <span className="flex items-center gap-1 truncate font-semibold">
             <Code2 className="size-3.5" /> Java
           </span>

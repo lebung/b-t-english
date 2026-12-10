@@ -29,14 +29,14 @@ export function SkillGrid({ skills, compact }: { skills: SkillLevel[]; compact?:
           return (
             <div key={s.skill} className="rounded-card border border-line bg-surface-2/60 p-3">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-2 text-sm font-medium">
+                <div className="flex min-w-0 items-center gap-2 text-body font-medium">
                   <Icon className="size-4 shrink-0 text-accent" />
                   <span className="truncate">{tx(meta.label)}</span>
                 </div>
                 <CefrBadge level={s.cefr} className="shrink-0" />
               </div>
               <ProgressBar value={s.score} max={100} className="mt-2.5 h-1.5" />
-              <div className="mt-1.5 flex justify-between text-[11px] text-faint">
+              <div className="mt-1.5 flex justify-between text-caption text-faint">
                 <span>{sourceLabel(s)}</span>
                 <span className="tabular-nums">{Math.round(s.score)}%</span>
               </div>

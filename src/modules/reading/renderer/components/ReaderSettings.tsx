@@ -116,7 +116,7 @@ export function ReaderSettingsBar({
       >
         <AArrowDown className="size-4" />
       </IconButton>
-      <span className="w-8 text-center text-xs text-muted tabular-nums">{prefs.fontSize}</span>
+      <span className="w-8 text-center text-caption text-muted tabular-nums">{prefs.fontSize}</span>
       <IconButton
         label={L('Larger text', 'Chữ lớn hơn')}
         onClick={() => update({ fontSize: Math.min(28, prefs.fontSize + 1) })}

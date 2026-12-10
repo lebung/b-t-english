@@ -26,12 +26,12 @@ export function Toaster() {
               className="pointer-events-auto flex items-start gap-3 rounded-card border border-line-strong bg-surface p-3.5 shadow-card"
             >
               <Icon className={`mt-0.5 size-5 shrink-0 ${TONE[t.kind]}`} />
-              <div className="min-w-0 flex-1 text-sm">
+              <div className="min-w-0 flex-1 text-body">
                 <p className="line-clamp-4 font-medium [overflow-wrap:anywhere]">{t.title}</p>
                 {t.body && <p className="mt-0.5 line-clamp-4 text-muted [overflow-wrap:anywhere]">{t.body}</p>}
                 {t.action && (
                   <button
-                    className="mt-1 text-xs font-semibold text-accent"
+                    className="mt-1 text-caption font-semibold text-accent"
                     onClick={() => (navigate(t.action?.route ?? '/'), dismiss(t.id))}
                   >
                     {t.action.label}

@@ -61,9 +61,9 @@ function ModeCard({
         </span>
         <span className="font-semibold">{title}</span>
       </div>
-      <p className="mt-2 flex-1 text-sm text-muted">{body}</p>
+      <p className="mt-2 flex-1 text-body text-muted">{body}</p>
       {/* Ghi chú nằm trên hàng nút để nút của các thẻ cùng hàng luôn thẳng nhau */}
-      {note && <div className="mt-2 text-xs">{note}</div>}
+      {note && <div className="mt-2 text-caption">{note}</div>}
       <div className="mt-3 flex flex-wrap items-center gap-2">{children}</div>
     </div>
   )
@@ -145,7 +145,7 @@ export default function IstqbHomePage() {
           </div>
           <div>
             <h1 className="font-display text-3xl font-semibold tracking-tight">ISTQB CTFL v4.0.1</h1>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-body text-muted">
               Trung tâm luyện thi theo syllabus {data.syllabus.version} ({data.syllabus.date})
             </p>
           </div>
@@ -170,7 +170,7 @@ export default function IstqbHomePage() {
           </span>
           <div className="min-w-0 flex-1">
             <div className="font-semibold">Bài đang làm dở: {data.inProgress.title}</div>
-            <div className="text-xs text-muted">
+            <div className="text-caption text-muted">
               Bắt đầu {dateVi(data.inProgress.startedAt)} · đáp án đã lưu, đồng hồ chạy tiếp khi bạn quay lại
             </div>
           </div>
@@ -197,13 +197,13 @@ export default function IstqbHomePage() {
                 <span className={cx('font-display text-3xl font-semibold tabular-nums', toneText(toneOf(latest?.pct)))}>
                   {latest ? `${latest.pct}%` : '–'}
                 </span>
-                <span className="text-[11px] text-muted">
+                <span className="text-caption text-muted">
                   {latest ? `${latest.score}/${latest.max} câu` : 'chưa thi'}
                 </span>
               </ScoreRing>
               <div className="min-w-[14rem] flex-1 space-y-3">
                 <div>
-                  <div className="text-xs font-semibold text-muted">Đề chuẩn gần nhất</div>
+                  <div className="text-caption font-semibold text-muted">Đề chuẩn gần nhất</div>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
                     <span className={cx('font-semibold', READINESS[r.level].tone === 'success' ? 'text-success' : '')}>
                       {latest
@@ -215,13 +215,13 @@ export default function IstqbHomePage() {
                     {latest && prevStd && <Delta value={latest.pct - prevStd.pct} unit=" điểm %" />}
                   </div>
                   {langSplitText(data.langSplit) && (
-                    <p className="mt-1 text-xs text-muted" data-testid="istqb-lang-split">
+                    <p className="mt-1 text-caption text-muted" data-testid="istqb-lang-split">
                       {langSplitText(data.langSplit)}
                     </p>
                   )}
                 </div>
                 <div>
-                  <div className="mb-1 flex justify-between text-xs text-muted">
+                  <div className="mb-1 flex justify-between text-caption text-muted">
                     <span>Learning Objective đã làm</span>
                     <span className="tabular-nums">
                       {r.coverage.answered}/{r.coverage.total}
@@ -229,7 +229,7 @@ export default function IstqbHomePage() {
                   </div>
                   <ProgressBar value={r.coverage.answered} max={r.coverage.total} />
                 </div>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted">
                   <span>
                     <b className="text-text tabular-nums">{data.attempts}</b> bài đã nộp
                   </span>
@@ -242,7 +242,7 @@ export default function IstqbHomePage() {
             </div>
             {trend.length > 1 && (
               <div className="mt-5 border-t border-line pt-4">
-                <div className="mb-3 text-xs font-semibold text-muted">{trend.length} bài gần nhất</div>
+                <div className="mb-3 text-caption font-semibold text-muted">{trend.length} bài gần nhất</div>
                 <TrendChart points={trend} height={110} onOpen={(id) => navigate(`/istqb/result/${id}`)} />
               </div>
             )}
@@ -255,7 +255,7 @@ export default function IstqbHomePage() {
             actions={
               <div className="flex flex-wrap items-center gap-3">
                 <div
-                  className="inline-flex rounded-control border border-line p-0.5 text-sm"
+                  className="inline-flex rounded-control border border-line p-0.5 text-body"
                   role="radiogroup"
                   aria-label="Ngôn ngữ thi"
                   data-testid="istqb-exam-lang"
@@ -283,7 +283,7 @@ export default function IstqbHomePage() {
                 </div>
                 {examLang === 'en' && (
                   <label
-                    className="flex items-center gap-2 text-sm text-muted"
+                    className="flex items-center gap-2 text-body text-muted"
                     title={`Thi bằng tiếng Anh khi không phải tiếng mẹ đẻ: ${data.exam.minutesNonNative} phút thay vì ${data.exam.minutes}.`}
                   >
                     <Toggle checked={nonNative} onChange={setNonNative} label="Thêm 25% thời gian" />
@@ -381,7 +381,7 @@ export default function IstqbHomePage() {
               </ModeCard>
             </div>
             {err && (
-              <p className="mt-3 text-sm text-danger" data-testid="istqb-error">
+              <p className="mt-3 text-body text-danger" data-testid="istqb-error">
                 {err}
               </p>
             )}
@@ -399,7 +399,7 @@ export default function IstqbHomePage() {
             testId="istqb-chapters"
           >
             {priority.length > 0 && (
-              <p className="mb-3 rounded-control bg-warning/10 px-3 py-2 text-sm">
+              <p className="mb-3 rounded-control bg-warning/10 px-3 py-2 text-body">
                 <Flag className="mr-1.5 inline size-4 text-warning" />
                 Nên ưu tiên ôn: {priority.map((c) => `Chương ${c.n} (${c.stat!.pct}%)`).join(', ')}.
               </p>
@@ -441,7 +441,7 @@ export default function IstqbHomePage() {
             }
           >
             {data.recent.length === 0 ? (
-              <p className="text-sm text-muted">Chưa có bài nào. Bắt đầu bằng một đề thi thử để có điểm xuất phát.</p>
+              <p className="text-body text-muted">Chưa có bài nào. Bắt đầu bằng một đề thi thử để có điểm xuất phát.</p>
             ) : (
               <ul className="-mx-2 space-y-0.5">
                 {data.recent.map((a, i) => {
@@ -455,15 +455,15 @@ export default function IstqbHomePage() {
                       >
                         <span
                           className={cx(
-                            'flex size-10 shrink-0 items-center justify-center rounded-control font-display text-sm font-semibold tabular-nums',
+                            'flex size-10 shrink-0 items-center justify-center rounded-control font-display text-body font-semibold tabular-nums',
                             a.passed ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger',
                           )}
                         >
                           {a.pct}%
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium">{modeLabel(a)}</span>
-                          <span className="block text-xs text-faint">
+                          <span className="block truncate text-body font-medium">{modeLabel(a)}</span>
+                          <span className="block text-caption text-faint">
                             {a.score}/{a.max} · {dateVi(a.submittedAt)}
                           </span>
                         </span>
@@ -477,23 +477,23 @@ export default function IstqbHomePage() {
           </Panel>
 
           <Panel title="Ngân hàng câu hỏi" icon={Database} tone="neutral">
-            <dl className="grid grid-cols-2 gap-3 text-sm">
+            <dl className="grid grid-cols-2 gap-3 text-body">
               <div>
-                <dt className="text-xs text-muted">Câu luyện tập đã duyệt</dt>
+                <dt className="text-caption text-muted">Câu luyện tập đã duyệt</dt>
                 <dd className="font-display text-lg font-semibold tabular-nums">
                   {data.bank.approved - data.bank.official}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-muted">Câu đề mẫu đã nhập</dt>
+                <dt className="text-caption text-muted">Câu đề mẫu đã nhập</dt>
                 <dd className="font-display text-lg font-semibold tabular-nums">{data.bank.official}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted">Chờ duyệt</dt>
+                <dt className="text-caption text-muted">Chờ duyệt</dt>
                 <dd className="font-display text-lg font-semibold tabular-nums">{data.bank.pendingReview}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted">Bị gắn cờ</dt>
+                <dt className="text-caption text-muted">Bị gắn cờ</dt>
                 <dd
                   className={cx(
                     'font-display text-lg font-semibold tabular-nums',
@@ -513,7 +513,7 @@ export default function IstqbHomePage() {
         </div>
       </div>
 
-      <p className="text-xs text-faint">
+      <p className="text-caption text-faint">
         Nội dung dựa trên ISTQB® CTFL Syllabus v{data.syllabus.version}. {data.syllabus.copyright} Câu hỏi luyện tập do
         B&T biên soạn, không phải câu hỏi chính thức của ISTQB.
       </p>

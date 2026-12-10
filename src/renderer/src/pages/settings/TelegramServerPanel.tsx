@@ -74,7 +74,7 @@ export function TelegramServerPanel() {
           <LogIn className="size-4 text-accent" />
           {L('Sign in to use the server bot', 'Cần đăng nhập để dùng bot trên server')}
         </h3>
-        <p className="mt-2 text-sm text-muted">
+        <p className="mt-2 text-body text-muted">
           {st.cloud.configured
             ? L(
                 'The server bot is linked to your online account. Sign in in Settings → Account, then come back here to link Telegram.',
@@ -162,7 +162,7 @@ export function TelegramServerPanel() {
             <Badge tone="warning">{L('Not linked', 'Chưa liên kết')}</Badge>
           )}
         </div>
-        <p className="mt-1 text-sm text-muted">
+        <p className="mt-1 text-body text-muted">
           {L(
             'The central B&T English bot runs on the server: it answers even when this computer is off, uses the server’s AI (daily limit) and reads your synced data. Reviews done on Telegram come back to the app at the next sync.',
             'Bot B&T English trung tâm chạy trên server: trả lời cả khi máy tính tắt, dùng AI của server (có hạn mức mỗi ngày) và đọc dữ liệu đã đồng bộ. Kết quả ôn trên Telegram về app ở lần đồng bộ sau.',
@@ -196,7 +196,7 @@ export function TelegramServerPanel() {
         <div className="mt-5 border-t border-line pt-4">
           {st.linked ? (
             <div className="space-y-3" data-testid="tg-server-linked">
-              <p className="flex items-center gap-2 text-sm text-success">
+              <p className="flex items-center gap-2 text-body text-success">
                 <CheckCircle2 className="size-4" />
                 {L('Linked', 'Đã liên kết')}
                 {st.link?.username ? ` @${st.link.username}` : ''}
@@ -224,7 +224,7 @@ export function TelegramServerPanel() {
             </div>
           ) : (
             <div className="space-y-3">
-              <ol className="list-decimal space-y-1 pl-5 text-sm text-muted">
+              <ol className="list-decimal space-y-1 pl-5 text-body text-muted">
                 <li>{L('Press “Create link code”.', 'Bấm “Tạo mã liên kết”.')}</li>
                 <li>
                   {L('Open ', 'Mở ')}
@@ -248,7 +248,7 @@ export function TelegramServerPanel() {
                   <div className="inline-flex items-center rounded-card border border-line bg-surface-2 px-6 py-3 font-mono text-4xl font-semibold tracking-[0.3em] text-text">
                     {code.code}
                   </div>
-                  <p className="text-sm">
+                  <p className="text-body">
                     {L('Send this to the bot: ', 'Gửi cho bot: ')}
                     <code className="rounded-control bg-surface-3 px-1">{code.startCommand}</code>{' '}
                     <button
@@ -268,7 +268,7 @@ export function TelegramServerPanel() {
                       {L('Open the bot with this code', 'Mở bot kèm mã này')}
                     </Button>
                   )}
-                  <p className="text-xs text-faint">
+                  <p className="text-caption text-faint">
                     {L('Valid until ', 'Hết hạn lúc ')}
                     {fmtTime(code.expiresAt)}
                     {L('. This page updates by itself once linked.', '. Trang này tự cập nhật khi liên kết xong.')}
@@ -285,7 +285,7 @@ export function TelegramServerPanel() {
           <CalendarClock className="size-4 text-accent" />
           {L('Reminders and reports from the server', 'Nhắc học và báo cáo từ server')}
         </h3>
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           {L(
             'The schedules of AI Coach → Schedule (morning brief, evening reminder, daily/weekly/monthly report) are sent to the server, which delivers them on Telegram. This computer keeps showing Windows notifications.',
             'Lịch trong AI Coach → Lịch nhắc (brief sáng, nhắc tối, báo cáo ngày/tuần/tháng) được gửi lên server để server nhắn qua Telegram. Máy tính này vẫn hiện thông báo Windows như cũ.',
@@ -300,7 +300,7 @@ export function TelegramServerPanel() {
           >
             {L('Sync schedules now', 'Đồng bộ lịch ngay')}
           </Button>
-          <span className="text-xs text-faint" data-testid="tg-server-pushed">
+          <span className="text-caption text-faint" data-testid="tg-server-pushed">
             {st.schedulesPushedAt
               ? `${L('Last sync', 'Lần cuối')}: ${fmtTime(st.schedulesPushedAt)}`
               : L('Not synced yet', 'Chưa đồng bộ')}
@@ -310,7 +310,7 @@ export function TelegramServerPanel() {
 
       <Card>
         <h3 className="mb-3 font-semibold">{L('Server bot commands', 'Lệnh của bot server')}</h3>
-        <ul className="grid gap-x-6 gap-y-1.5 text-sm md:grid-cols-2">
+        <ul className="grid gap-x-6 gap-y-1.5 text-body md:grid-cols-2">
           {SERVER_COMMANDS.map(([name, en, vi]) => (
             <li key={name} className="flex gap-2">
               <code className="shrink-0 text-accent">/{name}</code>
@@ -318,7 +318,7 @@ export function TelegramServerPanel() {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-faint">
+        <p className="mt-3 text-caption text-faint">
           {L(
             'Free text, photos and voice messages go to the AI tutor. Drawing pictures (/anh) is only available with the bot on this computer.',
             'Tin nhắn chữ, ảnh và tin thoại được gửi tới gia sư AI. Tạo ảnh (/anh) chỉ có khi bot chạy trên máy này.',

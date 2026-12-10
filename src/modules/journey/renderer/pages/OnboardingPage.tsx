@@ -314,11 +314,11 @@ export default function OnboardingPage() {
                       onClick={() => patch({ selfReportedLevel: lv.key })}
                       testId={`level-${lv.key}`}
                     >
-                      <CefrBadge level={lv.cefr} className="text-sm" />
+                      <CefrBadge level={lv.cefr} className="text-body" />
                       <div className="min-w-0 flex-1">
                         <div className="font-semibold">{tx(lv.label)}</div>
-                        <div className="text-sm text-muted">{lv.desc.vi}</div>
-                        <div className="text-xs text-faint">{lv.desc.en}</div>
+                        <div className="text-body text-muted">{lv.desc.vi}</div>
+                        <div className="text-caption text-faint">{lv.desc.en}</div>
                       </div>
                     </ChoiceCard>
                   ))}
@@ -339,14 +339,14 @@ export default function OnboardingPage() {
                       onClick={() => toggle('purposes', p.key)}
                       testId={`purpose-${p.key}`}
                     >
-                      <span className="text-xl">{p.emoji}</span>
-                      <span className="text-sm font-medium">{tx(p.label)}</span>
+                      <span className="text-subtitle font-normal">{p.emoji}</span>
+                      <span className="text-body font-medium">{tx(p.label)}</span>
                     </Chip>
                   ))}
                 </div>
                 <div className="mt-6 grid gap-4 rounded-card border border-line bg-surface p-4 md:grid-cols-2">
                   <label className="space-y-1.5">
-                    <span className="text-sm font-medium">{L('Target level', 'Trình độ mục tiêu')}</span>
+                    <span className="text-body font-medium">{L('Target level', 'Trình độ mục tiêu')}</span>
                     <Select
                       value={draft.targetCefr}
                       onChange={(e) => patch({ targetCefr: e.target.value as Cefr })}
@@ -361,7 +361,7 @@ export default function OnboardingPage() {
                     </Select>
                   </label>
                   <label className="space-y-1.5">
-                    <span className="text-sm font-medium">
+                    <span className="text-body font-medium">
                       {L('Target IELTS band (optional)', 'Band IELTS mục tiêu (tùy chọn)')}
                     </span>
                     <Select
@@ -398,7 +398,7 @@ export default function OnboardingPage() {
                       testId={`interest-${t.key}`}
                     >
                       <span>{t.emoji}</span>
-                      <span className="text-sm font-medium">{tx(t.label)}</span>
+                      <span className="text-body font-medium">{tx(t.label)}</span>
                     </Chip>
                   ))}
                 </div>
@@ -424,11 +424,11 @@ export default function OnboardingPage() {
                       )}
                     >
                       <div className="font-display text-2xl font-semibold">{m}</div>
-                      <div className="text-xs text-muted">{L('min', 'phút')}</div>
+                      <div className="text-caption text-muted">{L('min', 'phút')}</div>
                     </button>
                   ))}
                 </div>
-                <p className="mt-2 text-center text-xs text-faint">
+                <p className="mt-2 text-center text-caption text-faint">
                   {draft.dailyMinutes <= 10
                     ? L('Light: good for busy days.', 'Nhẹ nhàng: phù hợp ngày bận rộn.')
                     : draft.dailyMinutes <= 30
@@ -438,7 +438,7 @@ export default function OnboardingPage() {
                           'Tăng tốc: tiến bộ nhanh nhất tới mục tiêu.',
                         )}
                 </p>
-                <div className="mt-6 mb-2 text-sm font-medium">
+                <div className="mt-6 mb-2 text-body font-medium">
                   {L('How do you like to learn?', 'Bạn thích học theo cách nào?')}
                 </div>
                 <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
@@ -448,8 +448,8 @@ export default function OnboardingPage() {
                       selected={draft.learningStyle === s.key}
                       onClick={() => patch({ learningStyle: s.key })}
                     >
-                      <span className="text-sm font-semibold">{tx(s.label)}</span>
-                      <span className="text-[11px] text-faint">{tx(s.desc)}</span>
+                      <span className="text-body font-semibold">{tx(s.label)}</span>
+                      <span className="text-caption text-faint">{tx(s.desc)}</span>
                     </Chip>
                   ))}
                 </div>
@@ -469,7 +469,7 @@ export default function OnboardingPage() {
                     <div className="mb-2 flex items-center gap-2 font-semibold">
                       <Bot className="size-5 text-accent" /> {L('With AI', 'Khi có AI')}
                     </div>
-                    <ul className="space-y-1.5 text-sm text-muted">
+                    <ul className="space-y-1.5 text-body text-muted">
                       {[
                         L('Detailed writing & speaking feedback', 'Chấm bài viết và bài nói chi tiết'),
                         L('A personal AI tutor to chat with', 'Gia sư AI trò chuyện cùng bạn'),
@@ -487,7 +487,7 @@ export default function OnboardingPage() {
                     <div className="mb-2 flex items-center gap-2 font-semibold">
                       <KeyRound className="size-5 text-accent" /> {L('Your own key', 'Khóa của riêng bạn')}
                     </div>
-                    <p className="text-sm text-muted">
+                    <p className="text-body text-muted">
                       {L(
                         'Use a Google Gemini key (has a free tier) or an OpenAI key. The key is encrypted on this computer and only sent to that provider.',
                         'Dùng khóa Google Gemini (có gói miễn phí) hoặc khóa OpenAI. Khóa được mã hóa trên máy này và chỉ gửi tới nhà cung cấp đó.',
@@ -512,7 +512,7 @@ export default function OnboardingPage() {
                 {!aiReady && (
                   <button
                     onClick={() => go(1)}
-                    className="mx-auto mt-5 flex items-center gap-2 text-sm text-muted hover:text-text"
+                    className="mx-auto mt-5 flex items-center gap-2 text-body text-muted hover:text-text"
                     data-testid="onboarding-skip-ai"
                   >
                     <WifiOff className="size-4" />{' '}
@@ -538,16 +538,16 @@ export default function OnboardingPage() {
                     className="group rounded-card border border-accent/40 bg-accent/10 p-5 text-left transition hover:bg-accent/15 disabled:opacity-60"
                   >
                     <Compass className="mb-3 size-8 text-accent" />
-                    <div className="font-display text-xl font-semibold">
+                    <div className="font-display text-subtitle font-semibold">
                       {L('Take the placement test', 'Làm bài kiểm tra xếp lớp')}
                     </div>
-                    <p className="mt-1 text-sm text-muted">
+                    <p className="mt-1 text-body text-muted">
                       {L(
                         'About 15 minutes: vocabulary, grammar, reading, listening, plus optional writing and speaking.',
                         'Khoảng 15 phút: từ vựng, ngữ pháp, đọc, nghe, cùng phần viết và nói (tùy chọn).',
                       )}
                     </p>
-                    <div className="mt-4 flex items-center gap-1 text-sm font-semibold text-accent">
+                    <div className="mt-4 flex items-center gap-1 text-body font-semibold text-accent">
                       {saving === 'test' ? L('Saving…', 'Đang lưu…') : L('Start now', 'Làm ngay')}{' '}
                       <ArrowRight className="size-4 transition group-hover:translate-x-1" />
                     </div>
@@ -559,14 +559,14 @@ export default function OnboardingPage() {
                     className="group rounded-card border border-line bg-surface p-5 text-left transition hover:border-line-strong disabled:opacity-60"
                   >
                     <SkipForward className="mb-3 size-8 text-muted" />
-                    <div className="font-display text-xl font-semibold">{L('Skip for now', 'Để sau')}</div>
-                    <p className="mt-1 text-sm text-muted">
+                    <div className="font-display text-subtitle font-semibold">{L('Skip for now', 'Để sau')}</div>
+                    <p className="mt-1 text-body text-muted">
                       {L(
                         `We will start every skill at ${LEVELS.find((l) => l.key === draft.selfReportedLevel)?.cefr ?? 'A1'} (your own estimate). You can take the test anytime from Journey.`,
                         `Mọi kỹ năng sẽ bắt đầu ở ${LEVELS.find((l) => l.key === draft.selfReportedLevel)?.cefr ?? 'A1'} (theo bạn tự đánh giá). Bạn có thể làm bài kiểm tra bất cứ lúc nào trong mục Hành trình.`,
                       )}
                     </p>
-                    <div className="mt-4 flex items-center gap-1 text-sm font-semibold text-muted">
+                    <div className="mt-4 flex items-center gap-1 text-body font-semibold text-muted">
                       {saving === 'skip' ? L('Saving…', 'Đang lưu…') : L('Go to my roadmap', 'Đến lộ trình của tôi')}{' '}
                       <ArrowRight className="size-4 transition group-hover:translate-x-1" />
                     </div>
@@ -615,7 +615,7 @@ function StepFrame({ title, subtitle, children }: { title: string; subtitle?: st
   return (
     <div>
       <h2 className="text-center font-display text-3xl font-semibold tracking-tight">{title}</h2>
-      {subtitle && <p className="mt-2 mb-6 text-center text-sm text-muted">{subtitle}</p>}
+      {subtitle && <p className="mt-2 mb-6 text-center text-body text-muted">{subtitle}</p>}
       {!subtitle && <div className="mb-6" />}
       {children}
     </div>

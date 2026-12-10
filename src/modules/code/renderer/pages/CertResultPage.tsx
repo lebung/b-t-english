@@ -37,12 +37,12 @@ export default function CertResultPage() {
           <div className="font-display text-3xl font-semibold" data-testid="cert-result-percent">
             {data.percent}%
           </div>
-          <div className={cx('text-sm font-semibold', data.passed ? 'text-success' : 'text-warning')}>
+          <div className={cx('text-body font-semibold', data.passed ? 'text-success' : 'text-warning')}>
             {data.passed
               ? L(`Pass (${CERT_EXAM.passPercent}% needed)`, `Đạt (cần ${CERT_EXAM.passPercent}%)`)
               : L(`Not yet – ${CERT_EXAM.passPercent}% needed`, `Chưa đạt – cần ${CERT_EXAM.passPercent}%`)}
           </div>
-          <div className="mt-1 flex flex-wrap gap-3 text-xs text-muted">
+          <div className="mt-1 flex flex-wrap gap-3 text-caption text-muted">
             <span>
               {data.correct}/{data.total} {L('correct', 'câu đúng')}
             </span>
@@ -58,12 +58,12 @@ export default function CertResultPage() {
       </Card>
 
       <Card>
-        <div className="mb-3 text-sm font-semibold">{L('By topic area', 'Theo chủ đề')}</div>
+        <div className="mb-3 text-body font-semibold">{L('By topic area', 'Theo chủ đề')}</div>
         <div className="space-y-2">
           {data.byArea.map((a) => {
             const share = a.total ? a.correct / a.total : 0
             return (
-              <div key={a.id} className="grid grid-cols-[minmax(0,1fr)_120px_48px] items-center gap-3 text-sm">
+              <div key={a.id} className="grid grid-cols-[minmax(0,1fr)_120px_48px] items-center gap-3 text-body">
                 <button
                   type="button"
                   className="truncate text-left hover:text-accent"
@@ -77,7 +77,7 @@ export default function CertResultPage() {
                   className="h-1.5"
                   tone={share >= CERT_EXAM.passPercent / 100 ? 'success' : undefined}
                 />
-                <span className="text-right text-xs text-muted">
+                <span className="text-right text-caption text-muted">
                   {a.correct}/{a.total}
                 </span>
               </div>
@@ -87,7 +87,7 @@ export default function CertResultPage() {
       </Card>
 
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-sm font-semibold tracking-wide text-faint uppercase">{L('Review', 'Xem lại bài')}</h2>
+        <h2 className="text-body font-semibold tracking-wide text-faint uppercase">{L('Review', 'Xem lại bài')}</h2>
         <div className="ml-auto flex gap-1">
           <Button
             size="sm"
@@ -108,7 +108,7 @@ export default function CertResultPage() {
         </div>
       </div>
       {review.length === 0 ? (
-        <Card className="text-center text-sm text-muted">
+        <Card className="text-center text-body text-muted">
           {L('No missed questions – excellent!', 'Không sai câu nào – xuất sắc!')}
         </Card>
       ) : (

@@ -208,7 +208,7 @@ export function WordBank({
       )}
 
       {items.length > 0 && (
-        <div className="mt-4 flex items-center justify-between text-sm text-muted">
+        <div className="mt-4 flex items-center justify-between text-body text-muted">
           <span>{L(`Showing ${items.length} of ${total}`, `Hiển thị ${items.length} / ${total}`)}</span>
           {items.length < total && limit < 500 && (
             <Button size="sm" loading={list.loading} onClick={() => setLimit((l) => Math.min(500, l + PAGE))}>
@@ -246,7 +246,7 @@ function DueLabel({ v }: { v: VocabItem }) {
   return due ? (
     <Badge tone="warning">{L('Due', 'Đến hạn')}</Badge>
   ) : (
-    <span className="text-xs text-faint">{fmt.relative(v.review.dueAt).replace(/^-/, '')}</span>
+    <span className="text-caption text-faint">{fmt.relative(v.review.dueAt).replace(/^-/, '')}</span>
   )
 }
 
@@ -268,12 +268,12 @@ function WordTile({ v, onOpen, onFav }: { v: VocabItem; onOpen: () => void; onFa
             <span className="truncate font-display text-lg font-semibold">{v.word}</span>
             {v.cefr && <CefrBadge level={v.cefr} />}
           </div>
-          {v.ipa && <div className="font-mono text-xs text-muted">{v.ipa}</div>}
+          {v.ipa && <div className="font-mono text-caption text-muted">{v.ipa}</div>}
         </div>
         <SpeakButton text={v.word} />
         <FavButton v={v} onFav={onFav} />
       </div>
-      <p className="mt-2 line-clamp-2 flex-1 text-sm text-muted">{v.meaningVi || v.meaningEn || '—'}</p>
+      <p className="mt-2 line-clamp-2 flex-1 text-body text-muted">{v.meaningVi || v.meaningEn || '—'}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <StrengthMeter review={v.review} />
         <span className="flex-1" />
@@ -299,9 +299,9 @@ function WordRow({ v, onOpen, onFav }: { v: VocabItem; onOpen: () => void; onFav
       <SpeakButton text={v.word} />
       <div className="w-48 min-w-0">
         <div className="truncate font-semibold">{v.word}</div>
-        {v.ipa && <div className="truncate font-mono text-xs text-muted">{v.ipa}</div>}
+        {v.ipa && <div className="truncate font-mono text-caption text-muted">{v.ipa}</div>}
       </div>
-      <div className="min-w-0 flex-1 truncate text-sm text-muted">{v.meaningVi || v.meaningEn}</div>
+      <div className="min-w-0 flex-1 truncate text-body text-muted">{v.meaningVi || v.meaningEn}</div>
       {v.topic && <Badge tone="accent">{v.topic}</Badge>}
       <Badge tone="neutral">{tx(SOURCE_LABEL[v.sourceModule] ?? { en: v.sourceModule, vi: v.sourceModule })}</Badge>
       <StrengthMeter review={v.review} />

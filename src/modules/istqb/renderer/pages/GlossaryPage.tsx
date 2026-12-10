@@ -44,8 +44,8 @@ function TermCard({
         aria-expanded={open}
       >
         <span className="font-semibold">{t.name}</span>
-        {t.abbreviation && <span className="text-xs text-muted">({t.abbreviation})</span>}
-        <span className="text-sm text-muted">· {t.termVi}</span>
+        {t.abbreviation && <span className="text-caption text-muted">({t.abbreviation})</span>}
+        <span className="text-body text-muted">· {t.termVi}</span>
         <span className="ml-auto flex gap-1">
           {t.chapters.map((c) => (
             <Badge key={c}>Ch. {c}</Badge>
@@ -57,11 +57,11 @@ function TermCard({
           )}
         </span>
       </button>
-      <p className="mt-2 text-sm leading-relaxed" lang="en">
+      <p className="mt-2 text-body leading-relaxed" lang="en">
         {t.definition}
       </p>
       {open && (
-        <div className="mt-3 space-y-2 border-t border-line pt-3 text-sm">
+        <div className="mt-3 space-y-2 border-t border-line pt-3 text-body">
           <p>{t.explainVi}</p>
           <p className="text-muted">
             <span className="font-semibold text-ink">Ví dụ: </span>
@@ -69,7 +69,7 @@ function TermCard({
           </p>
           {t.confusedWith.length > 0 && (
             <div>
-              <p className="text-xs font-semibold text-warning">Dễ nhầm với</p>
+              <p className="text-caption font-semibold text-warning">Dễ nhầm với</p>
               <ul className="mt-1 space-y-1">
                 {t.confusedWith.map((c) => (
                   <li key={c.slug}>
@@ -80,7 +80,7 @@ function TermCard({
             </div>
           )}
           {(t.synonyms.length > 0 || t.references.length > 0) && (
-            <p className="text-xs text-faint">
+            <p className="text-caption text-faint">
               {t.synonyms.length > 0 && <>Đồng nghĩa: {t.synonyms.join(', ')}. </>}
               {t.references.length > 0 && <>Nguồn định nghĩa: {t.references.join('; ')}.</>}
             </p>
@@ -143,13 +143,13 @@ function Drill({ chapter, onDone }: { chapter: number; onDone: () => void }) {
     return (
       <Card className="mb-6 flex flex-wrap items-center gap-3">
         <Dumbbell className="size-5 text-accent" />
-        <p className="flex-1 text-sm">
+        <p className="flex-1 text-body">
           10 câu: đọc định nghĩa chọn thuật ngữ, hoặc ngược lại. Thuật ngữ bạn hay sai và chưa luyện được hỏi trước.
         </p>
         <Button variant="primary" loading={busy} onClick={() => void start()} data-testid="istqb-term-drill-start">
           Bắt đầu luyện
         </Button>
-        {err && <p className="w-full text-sm text-danger">{err}</p>}
+        {err && <p className="w-full text-body text-danger">{err}</p>}
       </Card>
     )
 
@@ -173,7 +173,7 @@ function Drill({ chapter, onDone }: { chapter: number; onDone: () => void }) {
 
   return (
     <Card className="mb-6" data-testid="istqb-term-drill">
-      <div className="mb-2 flex items-center justify-between text-xs text-muted">
+      <div className="mb-2 flex items-center justify-between text-caption text-muted">
         <span>
           Câu {i + 1}/{qs.length} ·{' '}
           {q.direction === 'def2term' ? 'Định nghĩa này là thuật ngữ nào?' : 'Định nghĩa nào đúng với thuật ngữ này?'}
@@ -183,7 +183,7 @@ function Drill({ chapter, onDone }: { chapter: number; onDone: () => void }) {
       <p
         className={cx(
           'mb-3',
-          q.direction === 'term2def' ? 'font-display text-xl font-semibold' : 'text-[15px] leading-relaxed',
+          q.direction === 'term2def' ? 'font-display text-subtitle font-semibold' : 'text-body-lg leading-relaxed',
         )}
         lang="en"
       >
@@ -202,7 +202,7 @@ function Drill({ chapter, onDone }: { chapter: number; onDone: () => void }) {
               lang="en"
               data-testid="istqb-term-option"
               className={cx(
-                'flex w-full items-start gap-2 rounded-card border px-3 py-2.5 text-left text-sm',
+                'flex w-full items-start gap-2 rounded-card border px-3 py-2.5 text-left text-body',
                 res
                   ? isKey
                     ? 'border-success/60 bg-success/10'
@@ -220,7 +220,7 @@ function Drill({ chapter, onDone }: { chapter: number; onDone: () => void }) {
         })}
       </div>
       {res && (
-        <div className="mt-3 space-y-2 rounded-card bg-surface-2 p-3 text-sm" data-testid="istqb-term-feedback">
+        <div className="mt-3 space-y-2 rounded-card bg-surface-2 p-3 text-body" data-testid="istqb-term-feedback">
           <p className={res.correct ? 'font-semibold text-success' : 'font-semibold text-danger'}>
             {res.correct ? 'Đúng' : 'Chưa đúng'} – {res.term.name} ({res.term.termVi})
           </p>
@@ -230,7 +230,7 @@ function Drill({ chapter, onDone }: { chapter: number; onDone: () => void }) {
           </Button>
         </div>
       )}
-      {err && <p className="mt-2 text-sm text-danger">{err}</p>}
+      {err && <p className="mt-2 text-body text-danger">{err}</p>}
     </Card>
   )
 }
@@ -309,7 +309,7 @@ export default function IstqbGlossaryPage() {
                 key={w.slug}
                 type="button"
                 onClick={() => (setQ(w.name), setOpen(w.slug))}
-                className="rounded-control border border-line px-2 py-1 text-sm hover:border-line-strong"
+                className="rounded-control border border-line px-2 py-1 text-body hover:border-line-strong"
               >
                 {w.name}{' '}
                 <span className="text-danger">
@@ -345,11 +345,11 @@ export default function IstqbGlossaryPage() {
             </option>
           ))}
         </Select>
-        <label className="flex items-center gap-1.5 text-sm text-muted">
+        <label className="flex items-center gap-1.5 text-body text-muted">
           <input type="checkbox" checked={onlyWeak} onChange={(e) => setOnlyWeak(e.target.checked)} />
           Chỉ thuật ngữ đang sai
         </label>
-        <span className="ml-auto text-xs text-faint">{terms.length} thuật ngữ</span>
+        <span className="ml-auto text-caption text-faint">{terms.length} thuật ngữ</span>
       </div>
 
       {terms.length === 0 ? (
@@ -368,7 +368,7 @@ export default function IstqbGlossaryPage() {
         </div>
       )}
 
-      <p className="mt-8 text-xs text-faint" data-testid="istqb-glossary-attribution">
+      <p className="mt-8 text-caption text-faint" data-testid="istqb-glossary-attribution">
         Định nghĩa tiếng Anh: ISTQB® Glossary v{data.glossaryVersion} ({data.source}), © ISTQB, cấp phép {data.licence}{' '}
         ({data.licenceUrl}); lấy ngày {data.retrieved}, không chỉnh sửa. Giải thích, ví dụ và ghi chú tiếng Việt do B&T
         English soạn, không phải nội dung của ISTQB.

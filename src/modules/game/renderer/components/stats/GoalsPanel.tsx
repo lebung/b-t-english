@@ -56,7 +56,7 @@ export function GoalsPanel({ reloadKey }: { reloadKey: number }) {
                 ) : (
                   <Flag className="mt-0.5 size-4 shrink-0 text-accent" />
                 )}
-                <span className="text-sm font-medium">{g.title}</span>
+                <span className="text-body font-medium">{g.title}</span>
               </div>
               <Badge tone={done ? 'success' : 'neutral'} className="shrink-0">
                 {tx(KIND_LABELS[g.kind])}
@@ -65,7 +65,7 @@ export function GoalsPanel({ reloadKey }: { reloadKey: number }) {
             {g.metric !== 'none' && g.targetValue > 0 && (
               <div className="mt-3">
                 <ProgressBar value={g.currentValue} max={g.targetValue} tone={done ? 'success' : 'accent'} />
-                <div className="mt-1.5 flex justify-between text-xs text-muted tabular-nums">
+                <div className="mt-1.5 flex justify-between text-caption text-muted tabular-nums">
                   <span>
                     {fmt.number(g.currentValue)} / {fmt.number(g.targetValue)} {unit ? tx(unit) : ''}
                   </span>
@@ -74,7 +74,7 @@ export function GoalsPanel({ reloadKey }: { reloadKey: number }) {
               </div>
             )}
             {g.targetDate && (
-              <div className={`mt-2 flex items-center gap-1.5 text-xs ${overdue ? 'text-warning' : 'text-faint'}`}>
+              <div className={`mt-2 flex items-center gap-1.5 text-caption ${overdue ? 'text-warning' : 'text-faint'}`}>
                 <CalendarClock className="size-3.5" />
                 {L('Target', 'Hạn')}: {fmt.date(g.targetDate, { day: 'numeric', month: 'short', year: 'numeric' })}
               </div>

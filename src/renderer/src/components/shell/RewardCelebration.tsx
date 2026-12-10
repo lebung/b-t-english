@@ -100,15 +100,15 @@ export function RewardCelebration() {
               )}
               {current.achievementsUnlocked.map((a) => (
                 <div key={a.key} className="mt-3">
-                  <div className="text-xs font-semibold text-warning">
+                  <div className="text-caption font-semibold text-warning">
                     {L('Achievement unlocked', 'Mở khóa thành tích')}
                   </div>
-                  <div className="font-display text-xl font-semibold">{lang === 'vi' ? a.titleVi : a.title}</div>
-                  <div className="text-sm text-muted">{lang === 'vi' ? a.descriptionVi : a.description}</div>
+                  <div className="font-display text-subtitle font-semibold">{lang === 'vi' ? a.titleVi : a.title}</div>
+                  <div className="text-body text-muted">{lang === 'vi' ? a.descriptionVi : a.description}</div>
                 </div>
               ))}
               {current.questsCompleted.map((q) => (
-                <div key={q.id} className="mt-3 text-sm">
+                <div key={q.id} className="mt-3 text-body">
                   <Check className="mr-1 inline size-4 text-success" /> {lang === 'vi' ? q.titleVi : q.title}{' '}
                   <span className="text-warning">+{q.xpReward} XP</span>
                 </div>
@@ -120,7 +120,7 @@ export function RewardCelebration() {
                 {L('Keep going', 'Tiếp tục')}
               </Button>
               {remaining > 0 && (
-                <div className="mt-3 flex items-center justify-between text-xs text-muted">
+                <div className="mt-3 flex items-center justify-between text-caption text-muted">
                   <span data-testid="reward-remaining">
                     {L(`${remaining} more waiting`, `Còn ${remaining} thành tích nữa`)}
                   </span>

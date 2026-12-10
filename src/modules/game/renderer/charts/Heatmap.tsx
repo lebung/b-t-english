@@ -102,7 +102,7 @@ export function Heatmap({ cols, title, description, weekdayLabels, monthLabel, t
           <div className="font-semibold text-text">{tip.body}</div>
         </ChartTooltip>
       )}
-      <div className="mt-2 flex items-center justify-end gap-1.5 text-[11px] text-faint" aria-hidden>
+      <div className="mt-2 flex items-center justify-end gap-1.5 text-caption text-faint" aria-hidden>
         <span>{legend.less}</span>
         {HEAT_FILLS.map((f) => (
           <span key={f} className="inline-block size-3 rounded-control" style={{ background: f }} />

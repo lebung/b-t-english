@@ -21,8 +21,8 @@ export function IstqbBadge() {
         <BookCheck className="size-5" />
       </div>
       <div className="min-w-0 flex-1 max-[700px]:hidden">
-        <div className="truncate text-xs font-semibold">ISTQB CTFL</div>
-        <div className="truncate text-xs text-muted">{READINESS[r.level].vi}</div>
+        <div className="truncate text-caption font-semibold">ISTQB CTFL</div>
+        <div className="truncate text-caption text-muted">{READINESS[r.level].vi}</div>
       </div>
     </button>
   )

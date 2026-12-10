@@ -66,7 +66,7 @@ export default function VoaPage() {
             <div className="min-w-0 flex-1">
               <ProgressBar value={lv.done} max={lv.lessons.length || 1} tone="success" />
             </div>
-            <span className="text-sm text-muted tabular-nums">
+            <span className="text-body text-muted tabular-nums">
               {lv.done}/{lv.lessons.length}
             </span>
           </Card>
@@ -87,7 +87,7 @@ export default function VoaPage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{l.title}</span>
-                  <span className="text-xs text-muted">
+                  <span className="text-caption text-muted">
                     {l.keyWords} {L('key words', 'từ mới')}
                   </span>
                 </span>
@@ -97,7 +97,7 @@ export default function VoaPage() {
           </div>
         </>
       )}
-      <p className="flex flex-wrap items-center gap-1 text-xs text-faint">
+      <p className="flex flex-wrap items-center gap-1 text-caption text-faint">
         <Badge tone="neutral">Public domain</Badge> {data.credit}
         <button
           type="button"

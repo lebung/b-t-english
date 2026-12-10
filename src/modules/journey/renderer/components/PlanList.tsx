@@ -70,13 +70,13 @@ export function PlanList({
                 <span className="min-w-0 flex-1">
                   <span
                     className={cx(
-                      'block truncate text-sm font-semibold',
+                      'block truncate text-body font-semibold',
                       (done || skipped) && 'line-through decoration-faint',
                     )}
                   >
                     {l.title}
                   </span>
-                  <span className="mt-0.5 flex items-center gap-2 text-xs text-muted">
+                  <span className="mt-0.5 flex items-center gap-2 text-caption text-muted">
                     <span>{tx(meta.label)}</span>
                     <span className="flex items-center gap-1 text-faint">
                       <Clock className="size-3" />

@@ -48,15 +48,15 @@ export function SkillLevelsPanel({ levels }: { levels: SkillLevel[] }) {
           const reached = idx >= target
           return (
             <li key={l.skill}>
-              <div className="mb-1 flex items-center justify-between gap-2 text-sm">
+              <div className="mb-1 flex items-center justify-between gap-2 text-body">
                 <span className="flex items-center gap-2 font-medium">
                   <CefrBadge level={l.cefr} />
                   {tx(SKILL_LABELS[l.skill])}
                   {l.estimated && (
-                    <span className="text-[11px] font-normal text-faint">{L('estimated', 'ước lượng')}</span>
+                    <span className="text-caption font-normal text-faint">{L('estimated', 'ước lượng')}</span>
                   )}
                 </span>
-                <span className="text-xs text-muted tabular-nums">
+                <span className="text-caption text-muted tabular-nums">
                   {reached
                     ? L('Target reached', 'Đạt mục tiêu')
                     : L(
@@ -69,7 +69,7 @@ export function SkillLevelsPanel({ levels }: { levels: SkillLevel[] }) {
             </li>
           )
         })}
-        <li className="pt-1 text-xs text-faint">
+        <li className="pt-1 text-caption text-faint">
           {L('Target: B2 in every skill ≈ IELTS 6.5.', 'Mục tiêu: B2 ở mọi kỹ năng ≈ IELTS 6.5.')}
         </li>
       </ul>

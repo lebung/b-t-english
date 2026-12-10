@@ -85,7 +85,7 @@ export default function CertPage() {
       <Card className="flex flex-wrap items-center gap-3 border-accent/40 bg-accent/5" data-testid="cert-next-step">
         <Target className="size-6 shrink-0 text-accent" />
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-semibold text-muted">{L('Next step', 'Nên làm tiếp')}</div>
+          <div className="text-caption font-semibold text-muted">{L('Next step', 'Nên làm tiếp')}</div>
           <div className="font-semibold">{stepText}</div>
         </div>
         <Button variant="primary" onClick={stepGo} data-testid="cert-next-step-go">
@@ -95,25 +95,25 @@ export default function CertPage() {
 
       <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
         <Card>
-          <div className="text-sm font-semibold">{L('About the exam', 'Về kỳ thi')}</div>
+          <div className="text-body font-semibold">{L('About the exam', 'Về kỳ thi')}</div>
           <div className="mt-3 grid grid-cols-3 gap-2 text-center">
             <div>
               <ListChecks className="mx-auto size-5 text-accent" />
-              <div className="mt-1 font-display text-xl font-semibold">{data.exam.questions}</div>
-              <div className="text-xs text-muted">{L('questions', 'câu trắc nghiệm')}</div>
+              <div className="mt-1 font-display text-subtitle font-semibold">{data.exam.questions}</div>
+              <div className="text-caption text-muted">{L('questions', 'câu trắc nghiệm')}</div>
             </div>
             <div>
               <Clock className="mx-auto size-5 text-accent" />
-              <div className="mt-1 font-display text-xl font-semibold">{data.exam.minutes}</div>
-              <div className="text-xs text-muted">{L('minutes', 'phút')}</div>
+              <div className="mt-1 font-display text-subtitle font-semibold">{data.exam.minutes}</div>
+              <div className="text-caption text-muted">{L('minutes', 'phút')}</div>
             </div>
             <div>
               <Award className="mx-auto size-5 text-accent" />
-              <div className="mt-1 font-display text-xl font-semibold">{data.exam.passPercent}%</div>
-              <div className="text-xs text-muted">{L('to pass', 'để đạt')}</div>
+              <div className="mt-1 font-display text-subtitle font-semibold">{data.exam.passPercent}%</div>
+              <div className="text-caption text-muted">{L('to pass', 'để đạt')}</div>
             </div>
           </div>
-          <p className="mt-3 text-xs text-muted">
+          <p className="mt-3 text-caption text-muted">
             {L(
               'Facts from the official exam page. Study each area below, practise until most answers are right, then sit a timed mock.',
               'Thông tin từ trang chính thức của kỳ thi. Học từng chủ đề bên dưới, luyện đến khi đúng phần lớn, rồi thi thử có tính giờ.',
@@ -128,10 +128,10 @@ export default function CertPage() {
           </p>
         </Card>
         <Card>
-          <div className="text-sm font-semibold">{L('Your progress', 'Tiến độ của bạn')}</div>
-          <div className="mt-3 space-y-3 text-sm">
+          <div className="text-body font-semibold">{L('Your progress', 'Tiến độ của bạn')}</div>
+          <div className="mt-3 space-y-3 text-body">
             <div>
-              <div className="flex justify-between text-xs text-muted">
+              <div className="flex justify-between text-caption text-muted">
                 <span>{L('Lessons read', 'Bài học đã đọc')}</span>
                 <span>
                   {read}/{data.areas.length}
@@ -140,7 +140,7 @@ export default function CertPage() {
               <ProgressBar value={read} max={data.areas.length} className="mt-1" />
             </div>
             <div>
-              <div className="flex justify-between text-xs text-muted">
+              <div className="flex justify-between text-caption text-muted">
                 <span>{L('Questions mastered', 'Câu đã làm đúng')}</span>
                 <span>
                   {data.mastered}/{data.totalQuestions}
@@ -148,7 +148,7 @@ export default function CertPage() {
               </div>
               <ProgressBar value={data.mastered} max={data.totalQuestions || 1} className="mt-1" tone="success" />
             </div>
-            <div className="text-xs text-muted">
+            <div className="text-caption text-muted">
               {L('Best mock exam', 'Thi thử tốt nhất')}:{' '}
               {best === null ? (
                 L('not taken yet', 'chưa thi')
@@ -163,23 +163,23 @@ export default function CertPage() {
       </div>
 
       <section>
-        <h2 className="mb-2 text-sm font-semibold tracking-wide text-faint uppercase">
+        <h2 className="mb-2 text-body font-semibold tracking-wide text-faint uppercase">
           {L('Exam topics', 'Các chủ đề của đề thi')}
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {data.areas.map((a, i) => (
             <Card key={a.id} className="flex flex-col gap-3" data-testid={`cert-area-${a.id}`}>
               <div className="flex items-start gap-3">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-3 text-sm font-semibold">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-3 text-body font-semibold">
                   {i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="leading-snug font-semibold">{a.title}</div>
-                  <div className="truncate text-xs text-muted">{a.titleEn}</div>
+                  <div className="truncate text-caption text-muted">{a.titleEn}</div>
                 </div>
                 {a.lessonRead && <CheckCircle2 className="size-5 shrink-0 text-success" />}
               </div>
-              <div className="flex items-center gap-2 text-xs text-muted">
+              <div className="flex items-center gap-2 text-caption text-muted">
                 <ProgressBar
                   value={a.correct}
                   max={a.questions || 1}
@@ -217,7 +217,7 @@ export default function CertPage() {
 
       {data.mocks.length > 0 && (
         <section>
-          <h2 className="mb-2 text-sm font-semibold tracking-wide text-faint uppercase">
+          <h2 className="mb-2 text-body font-semibold tracking-wide text-faint uppercase">
             {L('Mock exams', 'Các lần thi thử')}
           </h2>
           <Card className="divide-y divide-line p-0">
@@ -225,7 +225,7 @@ export default function CertPage() {
               <button
                 key={m.attemptId}
                 type="button"
-                className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm hover:bg-surface-2"
+                className="flex w-full items-center gap-3 px-4 py-3 text-left text-body hover:bg-surface-2"
                 onClick={() => navigate(`/code/cert/result/${m.attemptId}`)}
                 data-testid="cert-mock-row"
               >
@@ -236,14 +236,14 @@ export default function CertPage() {
                 <span className="text-muted">
                   {m.correct}/{m.total}
                 </span>
-                <span className="ml-auto text-xs text-faint">{fmt.dateTime(m.createdAt)}</span>
+                <span className="ml-auto text-caption text-faint">{fmt.dateTime(m.createdAt)}</span>
               </button>
             ))}
           </Card>
         </section>
       )}
 
-      <Card className="text-xs text-muted">{data.source}</Card>
+      <Card className="text-caption text-muted">{data.source}</Card>
     </div>
   )
 }

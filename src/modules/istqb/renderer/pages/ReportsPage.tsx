@@ -100,7 +100,7 @@ function Lines({ items, empty }: { items: string[]; empty: string }) {
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <div className="text-xs font-semibold text-muted">{label}</div>
+      <div className="text-caption font-semibold text-muted">{label}</div>
       <div>{children}</div>
     </div>
   )
@@ -117,9 +117,9 @@ function Overall({ d }: { d: AssessmentReport }) {
           {o?.readiness && <Badge tone={READINESS[o.readiness].tone}>{READINESS[o.readiness].vi}</Badge>}
           {o && <Badge tone={TREND_TONE[o.scoreTrend]}>Xu hướng điểm: {SCORE_TREND_VI[o.scoreTrend]}</Badge>}
         </div>
-        <p className="text-[15px] leading-7 whitespace-pre-line">{d.summaryVi}</p>
+        <p className="text-body-read whitespace-pre-line">{d.summaryVi}</p>
         {o && (
-          <div className="grid gap-3 text-sm md:grid-cols-2">
+          <div className="grid gap-3 text-body md:grid-cols-2">
             <div className="rounded-card bg-surface-2 p-3">
               <Field label="Xu hướng điểm (đề chuẩn 40 câu)">{o.scoreTrendVi}</Field>
             </div>
@@ -150,13 +150,16 @@ function Weaknesses({ d }: { d: AssessmentReport }) {
         {d.weaknesses.map((w) => (
           <div
             key={w.lo}
-            className={cx('space-y-1.5 rounded-card border border-l-4 border-line p-3 text-sm', SEV_BORDER[w.severity])}
+            className={cx(
+              'space-y-1.5 rounded-card border border-l-4 border-line p-3 text-body',
+              SEV_BORDER[w.severity],
+            )}
           >
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={SEV_TONE[w.severity]}>{w.lo}</Badge>
-              <span className="text-xs text-muted">Mức độ: {SEV_VI[w.severity]}</span>
+              <span className="text-caption text-muted">Mức độ: {SEV_VI[w.severity]}</span>
               {w.chapter !== undefined && (
-                <span className="text-xs text-muted">
+                <span className="text-caption text-muted">
                   Chương {w.chapter}
                   {w.section ? ` · Mục ${w.section}` : ''}
                 </span>
@@ -190,7 +193,7 @@ function ChangeColumn({
   improved?: boolean
 }) {
   return (
-    <Card className="space-y-2 text-sm">
+    <Card className="space-y-2 text-body">
       <div className="flex items-center gap-2 font-semibold">
         <Badge tone={tone}>{items.length}</Badge> {title}
       </div>
@@ -220,7 +223,7 @@ function Improvement({ d }: { d: AssessmentReport }) {
   return (
     <Panel title="Xu hướng tiến bộ" icon={TrendingUp} tone="info">
       <div className="space-y-3" data-testid="istqb-report-improvement">
-        <p className="text-sm">{m.summaryVi}</p>
+        <p className="text-body">{m.summaryVi}</p>
         {m.improved.length + m.unchanged.length + m.regressed.length > 0 && (
           <div className="grid gap-3 md:grid-cols-3">
             <ChangeColumn title={LO_TREND_VI.improved} items={m.improved} tone="success" improved />
@@ -248,9 +251,9 @@ function ComparisonNumbers({ ce }: { ce: ComparisonEvidence }) {
   return (
     <div className="grid gap-3 lg:grid-cols-2">
       <Card className="overflow-x-auto">
-        <div className="mb-2 text-sm font-semibold">Chương và cấp K (bài đầu → bài cuối)</div>
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs text-muted">
+        <div className="mb-2 text-body font-semibold">Chương và cấp K (bài đầu → bài cuối)</div>
+        <table className="w-full text-body">
+          <thead className="text-left text-caption text-muted">
             <tr>
               <th className="py-1">Phần</th>
               <th>Bài đầu</th>
@@ -274,9 +277,9 @@ function ComparisonNumbers({ ce }: { ce: ComparisonEvidence }) {
         </table>
       </Card>
       <Card className="overflow-x-auto">
-        <div className="mb-2 text-sm font-semibold">Hành vi làm bài</div>
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs text-muted">
+        <div className="mb-2 text-body font-semibold">Hành vi làm bài</div>
+        <table className="w-full text-body">
+          <thead className="text-left text-caption text-muted">
             <tr>
               <th className="py-1">Bài</th>
               <th>Điểm</th>
@@ -342,7 +345,7 @@ function Comparison({ d, ce }: { d: AssessmentReport; ce: ComparisonEvidence | n
   return (
     <Panel title="Phân tích so sánh" icon={GitCompare} tone="info">
       <div className="space-y-3" data-testid="istqb-report-comparison">
-        <Card className="space-y-2 text-sm">
+        <Card className="space-y-2 text-body">
           <div className="flex flex-wrap gap-2">
             <Badge tone={VERDICT_TONE[c.verdict]}>{VERDICT_VI[c.verdict]}</Badge>
             {ce && !ce.comparable && <Badge tone="warning">Không so sánh trực tiếp được</Badge>}
@@ -350,7 +353,7 @@ function Comparison({ d, ce }: { d: AssessmentReport; ce: ComparisonEvidence | n
           <p>{c.summaryVi}</p>
         </Card>
         {ce && <ComparisonNumbers ce={ce} />}
-        <div className="grid gap-3 text-sm md:grid-cols-3">
+        <div className="grid gap-3 text-body md:grid-cols-3">
           <Card className="space-y-2">
             <div className="font-semibold text-success">Tiến bộ thật</div>
             <Lines items={c.realImprovementVi} empty="Không có phần nào tăng rõ rệt." />
@@ -376,7 +379,7 @@ function Comparison({ d, ce }: { d: AssessmentReport; ce: ComparisonEvidence | n
             {loList(c.unresolved, 'Không có.')}
           </Card>
         </div>
-        <div className="grid gap-3 text-sm md:grid-cols-2">
+        <div className="grid gap-3 text-body md:grid-cols-2">
           <Card>
             <Field label="Dấu hiệu nhớ câu">{c.memorisationVi}</Field>
           </Card>
@@ -399,9 +402,9 @@ function StudyPlan({ d }: { d: AssessmentReport }) {
       >
         {d.recommendations.map((r, i) => (
           <li key={i} className="relative">
-            <div className="space-y-2 text-sm">
+            <div className="space-y-2 text-body">
               <div className="flex items-start gap-3">
-                <span className="relative flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-ink">
+                <span className="relative flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-caption font-bold text-accent-ink">
                   {i + 1}
                 </span>
                 <div className="space-y-2">
@@ -438,7 +441,7 @@ function Assessment({ d, evidence }: { d: AssessmentReport; evidence: Partial<As
       <Weaknesses d={d} />
       <Improvement d={d} />
       <Panel title="Điểm mạnh đã được kiểm chứng" icon={BadgeCheck} tone="success">
-        <div className="space-y-2 text-sm">
+        <div className="space-y-2 text-body">
           {d.strengths.length === 0 ? (
             <p className="text-muted">
               Chưa có LO nào đủ bằng chứng (nhiều phiên, câu mới, không sai lặp lại) để xác nhận là điểm mạnh.
@@ -455,7 +458,7 @@ function Assessment({ d, evidence }: { d: AssessmentReport; evidence: Partial<As
       </Panel>
       {d.patterns.length > 0 && (
         <Panel title="Lỗi thường lặp lại" icon={Repeat2} tone="warning">
-          <div className="space-y-2 text-sm">
+          <div className="space-y-2 text-body">
             {d.patterns.map((p) => (
               <div key={p.kind} className="flex flex-wrap gap-2">
                 <span className="font-semibold">{PATTERN_VI[p.kind] ?? p.kind}</span>
@@ -486,7 +489,7 @@ function VerificationQuestion({ check }: { check: ExplanationReport['check'] }) 
   const [shown, setShown] = useState(false)
   return (
     <Card className="space-y-3" data-testid="istqb-report-check">
-      <div className="text-sm font-semibold">Câu hỏi mới để kiểm chứng đã hiểu</div>
+      <div className="text-body font-semibold">Câu hỏi mới để kiểm chứng đã hiểu</div>
       <QuestionBody
         stem={check.stem}
         options={check.options}
@@ -497,7 +500,7 @@ function VerificationQuestion({ check }: { check: ExplanationReport['check'] }) 
         disabled={shown}
       />
       {shown ? (
-        <p className="text-sm">
+        <p className="text-body">
           <b>
             {picked.length && picked.every((k) => check.answer.includes(k)) ? 'Đúng.' : 'Chưa đúng.'} Đáp án:{' '}
             {check.answer.join(', ').toUpperCase()}.
@@ -517,7 +520,7 @@ function VerificationQuestion({ check }: { check: ExplanationReport['check'] }) 
 function Explanation({ d }: { d: ExplanationReport }) {
   return (
     <div className="space-y-4">
-      <Card className="space-y-2 text-sm">
+      <Card className="space-y-2 text-body">
         <p>
           <b>Khái niệm:</b> {d.conceptVi}
         </p>
@@ -546,7 +549,7 @@ function Explanation({ d }: { d: ExplanationReport }) {
 // Dấu vết kiểm toán của báo cáo
 function Audit({ r }: { r: ReportView }) {
   return (
-    <Card className="space-y-1 text-xs text-muted" data-testid="istqb-report-audit">
+    <Card className="space-y-1 text-caption text-muted" data-testid="istqb-report-audit">
       <div className="font-semibold text-text">Thông tin kiểm toán</div>
       <div>
         Báo cáo #{r.id} · phiên bản {r.version} của "{KIND_VI[r.kind]}" · tạo lúc {dateVi(r.createdAt)}
@@ -638,14 +641,14 @@ export default function IstqbReportsPage() {
                   <KindIcon kind={r.kind} className="size-5" />
                 </span>
                 <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <div className="flex flex-wrap items-center gap-2 text-body">
                     <span className="font-semibold">{KIND_VI[r.kind]}</span>
                     <Badge>v{r.version}</Badge>
-                    <span className="ml-auto text-xs text-muted">
+                    <span className="ml-auto text-caption text-muted">
                       {dateVi(r.createdAt)} · {r.provider === 'rules' ? 'theo quy tắc' : r.model}
                     </span>
                   </div>
-                  <p className="line-clamp-2 text-sm text-muted">{r.summary}</p>
+                  <p className="line-clamp-2 text-body text-muted">{r.summary}</p>
                 </div>
               </Card>
             ))}

@@ -29,8 +29,8 @@ export function CertAiHelp({ id, given }: { id: string; given: number[] }) {
 
   if (ai)
     return (
-      <div className="space-y-1 rounded-card border border-accent/30 bg-accent/5 p-3 text-sm" data-testid="cert-ai">
-        <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-accent">
+      <div className="space-y-1 rounded-card border border-accent/30 bg-accent/5 p-3 text-body" data-testid="cert-ai">
+        <div className="mb-1 flex items-center gap-1.5 text-caption font-semibold text-accent">
           <Bot className="size-4" /> {L('AI tutor', 'Gia sư AI')}
         </div>
         <Markdown text={ai.explanationVi} />
@@ -49,7 +49,7 @@ export function CertAiHelp({ id, given }: { id: string; given: number[] }) {
       >
         {L('Ask the AI tutor why', 'Hỏi gia sư AI vì sao sai')}
       </Button>
-      {err && <span className="text-xs text-danger">{err}</span>}
+      {err && <span className="text-caption text-danger">{err}</span>}
     </div>
   )
 }

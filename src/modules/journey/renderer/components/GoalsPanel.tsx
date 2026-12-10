@@ -153,8 +153,8 @@ export function GoalsPanel() {
                       <Check className="size-3.5" strokeWidth={3} />
                     </button>
                     <div className="min-w-0 flex-1">
-                      <div className={cx('text-sm font-semibold', done && 'text-muted line-through')}>{g.title}</div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-faint">
+                      <div className={cx('text-body font-semibold', done && 'text-muted line-through')}>{g.title}</div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-caption text-faint">
                         <Badge tone={g.kind === 'long' ? 'info' : g.kind === 'short' ? 'accent' : 'neutral'}>
                           {g.kind === 'short'
                             ? L('short-term', 'ngắn hạn')
@@ -177,7 +177,7 @@ export function GoalsPanel() {
                             className="h-1.5"
                             tone={done ? 'success' : 'accent'}
                           />
-                          <div className="mt-1 text-[11px] text-faint tabular-nums">
+                          <div className="mt-1 text-caption text-faint tabular-nums">
                             {fmt.number(Math.min(g.currentValue, g.targetValue))} / {fmt.number(g.targetValue)}{' '}
                             {metricLabel(g.metric)}
                           </div>
@@ -212,7 +212,7 @@ export function GoalsPanel() {
           </AnimatePresence>
         </ul>
       ) : (
-        <p className="rounded-card border border-dashed border-line p-4 text-center text-sm text-faint">
+        <p className="rounded-card border border-dashed border-line p-4 text-center text-body text-faint">
           {L(
             'Set a goal such as "Study 600 minutes this month" – progress updates automatically.',
             'Đặt một mục tiêu như "Học 600 phút trong tháng này" – tiến độ tự cập nhật.',

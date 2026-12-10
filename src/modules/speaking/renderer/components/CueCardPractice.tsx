@@ -125,19 +125,19 @@ export function CueCardPractice({
     <div className="space-y-4">
       <Card className="relative overflow-hidden">
         <div className="relative">
-          <div className="text-xs font-semibold text-muted">{L('Cue card', 'Thẻ đề')}</div>
-          <h2 className="mt-1 font-display text-xl font-semibold">{prompt.title}</h2>
+          <div className="text-caption font-semibold text-muted">{L('Cue card', 'Thẻ đề')}</div>
+          <h2 className="mt-1 font-display text-subtitle font-semibold">{prompt.title}</h2>
           {prompt.cueCard.length > 0 && (
             <ul className="mt-3 space-y-1.5">
               {prompt.cueCard.map((c, i) => (
-                <li key={i} className="flex gap-2 text-[15px]">
+                <li key={i} className="flex gap-2 text-body-lg">
                   <span className="text-accent">•</span>
                   {c}
                 </li>
               ))}
             </ul>
           )}
-          <p className="mt-3 text-sm text-muted">{prompt.instructionsVi}</p>
+          <p className="mt-3 text-body text-muted">{prompt.instructionsVi}</p>
         </div>
       </Card>
 
@@ -155,7 +155,7 @@ export function CueCardPractice({
           <Button variant="ghost" icon={<Mic className="size-4" />} onClick={() => void beginSpeaking()}>
             {L('Skip preparation', 'Bỏ qua chuẩn bị')}
           </Button>
-          <span className="text-sm text-muted">
+          <span className="text-body text-muted">
             {L(
               `Speaking time: up to ${formatClock(prompt.durationSec)}`,
               `Thời gian nói: tối đa ${formatClock(prompt.durationSec)}`,
@@ -170,13 +170,13 @@ export function CueCardPractice({
             <ProgressRing value={left / prepSeconds(prompt)} size={110} stroke={8}>
               <span className="font-mono text-2xl">{left}</span>
             </ProgressRing>
-            <span className="text-sm text-muted">{L('Preparation', 'Chuẩn bị')}</span>
+            <span className="text-body text-muted">{L('Preparation', 'Chuẩn bị')}</span>
             <Button variant="secondary" size="sm" onClick={() => setLeft(0)}>
               {L('Ready – start speaking', 'Sẵn sàng – nói ngay')}
             </Button>
           </div>
           <label className="block">
-            <span className="mb-1.5 flex items-center gap-2 text-sm font-medium">
+            <span className="mb-1.5 flex items-center gap-2 text-body font-medium">
               <NotebookPen className="size-4" />
               {L('Notes (keywords only, not full sentences)', 'Ghi chú (chỉ từ khoá, không viết cả câu)')}
             </span>
@@ -192,7 +192,7 @@ export function CueCardPractice({
           className="flex flex-wrap items-center gap-6 rounded-card border border-line bg-surface p-5"
         >
           <ProgressRing value={speakingLeft / prompt.durationSec} size={120} stroke={8}>
-            <span className="font-mono text-xl">{formatClock(speakingLeft)}</span>
+            <span className="font-mono text-subtitle font-normal">{formatClock(speakingLeft)}</span>
           </ProgressRing>
           <div className="flex-1 space-y-2">
             <div className="flex items-center gap-2 font-semibold">
@@ -214,8 +214,8 @@ export function CueCardPractice({
                 style={{ width: `${Math.min(100, rec.level * 160)}%` }}
               />
             </div>
-            {notes && <p className="text-sm whitespace-pre-wrap text-muted">{notes}</p>}
-            {rec.error && <p className="text-sm text-danger">{rec.error}</p>}
+            {notes && <p className="text-body whitespace-pre-wrap text-muted">{notes}</p>}
+            {rec.error && <p className="text-body text-danger">{rec.error}</p>}
           </div>
           <Button
             variant="danger"
@@ -235,7 +235,7 @@ export function CueCardPractice({
       )}
 
       {phase === 'processing' && (
-        <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-5 text-sm text-muted">
+        <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-5 text-body text-muted">
           <Spinner />{' '}
           {aiReady
             ? L('Transcribing and analysing…', 'Đang chuyển thành chữ và phân tích…')

@@ -112,7 +112,7 @@ export function ActivityFeed({ reloadKey }: { reloadKey: number }) {
       <div className="space-y-5">
         {groups.map((g) => (
           <div key={g.day}>
-            <div className="mb-2 text-xs font-semibold text-faint">
+            <div className="mb-2 text-caption font-semibold text-faint">
               {g.day === today
                 ? L('Today', 'Hôm nay')
                 : fmt.date(g.day, { weekday: 'long', day: 'numeric', month: 'short' })}
@@ -126,15 +126,15 @@ export function ActivityFeed({ reloadKey }: { reloadKey: number }) {
                       <Icon className="size-4" aria-hidden />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-medium">{it.title || tx(actionLabel(it.action))}</div>
-                      <div className="text-xs text-muted">
+                      <div className="truncate text-body font-medium">{it.title || tx(actionLabel(it.action))}</div>
+                      <div className="text-caption text-muted">
                         {tx(actionLabel(it.action))}
                         {it.minutes > 0 && ` · ${fmt.number(it.minutes, 1)} ${L('min', 'phút')}`}
                         {` · ${fmt.time(it.createdAt)}`}
                       </div>
                     </div>
                     {it.xp > 0 && (
-                      <span className="shrink-0 text-sm font-semibold text-warning">+{fmt.number(it.xp)} XP</span>
+                      <span className="shrink-0 text-body font-semibold text-warning">+{fmt.number(it.xp)} XP</span>
                     )}
                   </li>
                 )
@@ -159,7 +159,7 @@ export function ActivityFeed({ reloadKey }: { reloadKey: number }) {
             {L('Load more', 'Xem thêm')}
           </Button>
         ) : (
-          <span className="text-xs text-faint">{L("That's everything so far.", 'Đã hiển thị toàn bộ.')}</span>
+          <span className="text-caption text-faint">{L("That's everything so far.", 'Đã hiển thị toàn bộ.')}</span>
         )}
       </div>
     </div>

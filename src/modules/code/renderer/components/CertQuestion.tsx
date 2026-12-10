@@ -32,7 +32,7 @@ export function CertQuestionCard({
   }
   return (
     <div className="space-y-4" data-testid="cert-question" data-id={q.id}>
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+      <div className="flex flex-wrap items-center gap-2 text-caption text-muted">
         {number !== undefined && (
           <span className="rounded-full bg-surface-3 px-2 py-0.5 font-semibold text-text">
             {L('Question', 'Câu')} {number}
@@ -42,12 +42,12 @@ export function CertQuestionCard({
         <span>{q.objective}</span>
         <span className="text-faint">{'★'.repeat(q.difficulty)}</span>
       </div>
-      <div className="text-base leading-relaxed font-medium">
+      <div className="text-body-lg leading-relaxed font-medium">
         <RichText text={q.question} />
       </div>
       {q.code && <CodeBlock code={q.code} />}
       {multi && (
-        <p className="text-xs font-medium text-info">
+        <p className="text-caption font-medium text-info">
           {L(`Choose ${q.choose} answers.`, `Chọn ${q.choose} đáp án đúng.`)}
         </p>
       )}
@@ -80,7 +80,7 @@ export function CertQuestionCard({
               data-testid={`cert-option-${i}`}
               aria-pressed={picked}
               className={cx(
-                'flex w-full items-start gap-3 rounded-card border px-3 py-2.5 text-left text-sm transition',
+                'flex w-full items-start gap-3 rounded-card border px-3 py-2.5 text-left text-body transition',
                 reveal
                   ? right
                     ? 'border-success/60 bg-success/10'
@@ -101,7 +101,9 @@ export function CertQuestionCard({
                 />
                 {String.fromCharCode(65 + i)}.
               </span>
-              <span className={cx('min-w-0 flex-1 break-words', q.code && 'font-code text-[13px] whitespace-pre-wrap')}>
+              <span
+                className={cx('min-w-0 flex-1 break-words', q.code && 'font-code text-footnote whitespace-pre-wrap')}
+              >
                 {text}
               </span>
             </button>
@@ -111,7 +113,7 @@ export function CertQuestionCard({
       {reveal && (
         <div
           className={cx(
-            'rounded-card border p-3 text-sm leading-relaxed',
+            'rounded-card border p-3 text-body leading-relaxed',
             reveal.correct ? 'border-success/40 bg-success/5' : 'border-warning/40 bg-warning/5',
           )}
           data-testid="cert-explanation"

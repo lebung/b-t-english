@@ -253,7 +253,7 @@ function Reader({ view }: { view: PassageView }) {
         </Button>
         <div className="flex flex-wrap items-center gap-2">
           <div
-            className="flex items-center gap-1 rounded-card border border-line bg-surface-2 px-2 py-1 text-sm tabular-nums"
+            className="flex items-center gap-1 rounded-card border border-line bg-surface-2 px-2 py-1 text-body tabular-nums"
             data-testid="reading-timer"
           >
             <Clock className="size-4 text-muted" />
@@ -281,7 +281,7 @@ function Reader({ view }: { view: PassageView }) {
             onMouseUp={onMouseUp}
           >
             <header className="mx-auto mb-6 max-w-[68ch]">
-              <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted">
+              <div className="mb-3 flex flex-wrap items-center gap-2 text-caption text-muted">
                 <CefrBadge level={passage.cefr} />
                 <span>{tx(CATEGORY_META[passage.category])}</span>
                 <span>·</span>
@@ -316,7 +316,7 @@ function Reader({ view }: { view: PassageView }) {
                 <motion.p
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
-                  className="mt-3 rounded-card border border-line bg-surface-2 p-3 text-sm text-muted"
+                  className="mt-3 rounded-card border border-line bg-surface-2 p-3 text-body text-muted"
                   data-testid="reading-summary"
                 >
                   <span className="font-semibold text-text">{L('Summary: ', 'Tóm tắt: ')}</span>
@@ -325,7 +325,7 @@ function Reader({ view }: { view: PassageView }) {
               )}
               {bookmarkIdx >= 0 && bookmarkIdx < paragraphs.length && phase === 'reading' && (
                 <button
-                  className="mt-3 inline-flex items-center gap-1.5 text-sm text-accent hover:underline"
+                  className="mt-3 inline-flex items-center gap-1.5 text-body text-accent hover:underline"
                   onClick={() => jumpTo(bookmarkIdx)}
                 >
                   <BookmarkCheck className="size-4" />{' '}
@@ -394,7 +394,7 @@ function Reader({ view }: { view: PassageView }) {
 
             {phase === 'reading' && (
               <div className="mx-auto mt-10 flex max-w-[68ch] flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
-                <p className="text-sm text-muted">
+                <p className="text-body text-muted">
                   {L(
                     'Tip: select text to highlight, add a note or ask AI to explain it.',
                     'Mẹo: bôi đen câu để đánh dấu, ghi chú hoặc nhờ AI giải thích.',
@@ -419,7 +419,7 @@ function Reader({ view }: { view: PassageView }) {
                 <h2 className="font-display text-2xl font-semibold">
                   {L('Check your understanding', 'Kiểm tra mức hiểu bài')}
                 </h2>
-                <span className="text-sm text-muted tabular-nums">
+                <span className="text-body text-muted tabular-nums">
                   {answers.filter((a) => a !== null).length}/{passage.questions.length}
                 </span>
               </div>
@@ -524,8 +524,8 @@ function Reader({ view }: { view: PassageView }) {
             />
           )}
           {view.history.length > 0 && (
-            <Card className="p-4 text-sm">
-              <div className="mb-2 text-xs font-semibold text-muted">
+            <Card className="p-4 text-body">
+              <div className="mb-2 text-caption font-semibold text-muted">
                 {L('Your previous reads', 'Các lần đọc trước')}
               </div>
               <ul className="space-y-1 tabular-nums">
@@ -559,12 +559,12 @@ function Reader({ view }: { view: PassageView }) {
 function ResultStat({ icon, label, value, sub }: { icon: ReactNode; label: string; value: string; sub?: string }) {
   return (
     <div>
-      <div className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+      <div className="flex items-center gap-1.5 text-caption font-semibold text-muted">
         {icon}
         {label}
       </div>
       <div className="mt-1 font-display text-2xl font-semibold">{value}</div>
-      {sub && <div className="text-xs text-faint">{sub}</div>}
+      {sub && <div className="text-caption text-faint">{sub}</div>}
     </div>
   )
 }

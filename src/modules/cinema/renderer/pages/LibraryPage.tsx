@@ -120,7 +120,7 @@ export default function LibraryPage() {
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{s.title}</span>
-                      <span className="text-xs text-muted">
+                      <span className="text-caption text-muted">
                         {L(`Scene ${s.progress?.path.length ?? 1}`, `Cảnh ${s.progress?.path.length ?? 1}`)}
                       </span>
                     </span>
@@ -276,7 +276,7 @@ function StoryCard({
           </div>
         </Poster>
         <div className="flex flex-1 flex-col p-4">
-          <div className="mb-1 flex items-center gap-2 text-xs text-muted">
+          <div className="mb-1 flex items-center gap-2 text-caption text-muted">
             <span className="font-semibold" style={{ color: g.from }}>
               {tx(g)}
             </span>
@@ -291,7 +291,7 @@ function StoryCard({
               )}
             </span>
           </div>
-          <p className="line-clamp-3 text-sm text-muted">{L(story.synopsisEn, story.synopsisVi)}</p>
+          <p className="line-clamp-3 text-body text-muted">{L(story.synopsisEn, story.synopsisVi)}</p>
           <div className="mt-auto pt-3">
             {done && p?.endingType ? (
               <Badge tone={ENDING_TONE[p.endingType]}>
@@ -302,7 +302,7 @@ function StoryCard({
                     : L('Bad ending', 'Kết chưa vui')}
               </Badge>
             ) : p ? (
-              <div className="flex items-center gap-2 text-xs text-muted">
+              <div className="flex items-center gap-2 text-caption text-muted">
                 <ProgressBar
                   value={Math.min(p.path.length, story.sceneCount)}
                   max={Math.max(4, Math.round(story.sceneCount * 0.6))}
@@ -311,7 +311,7 @@ function StoryCard({
                 {L(`Scene ${p.path.length}`, `Cảnh ${p.path.length}`)}
               </div>
             ) : (
-              <span className="text-xs text-faint">{L('Not started', 'Chưa xem')}</span>
+              <span className="text-caption text-faint">{L('Not started', 'Chưa xem')}</span>
             )}
           </div>
         </div>
@@ -379,7 +379,7 @@ function CreateStoryModal({
     >
       <div className="space-y-4">
         {!aiAvailable && (
-          <p className="rounded-card border border-warning/30 bg-warning/10 p-3 text-sm">
+          <p className="rounded-card border border-warning/30 bg-warning/10 p-3 text-body">
             {L(
               'This feature needs an AI key (Gemini or OpenAI). The 7 bundled films work offline.',
               'Tính năng này cần API key (Gemini hoặc OpenAI). 7 phim có sẵn vẫn xem được offline.',
@@ -422,7 +422,7 @@ function CreateStoryModal({
         >
           <Input value={theme} maxLength={160} onChange={(e) => setTheme(e.target.value)} />
         </Field>
-        <p className="text-xs text-faint">
+        <p className="text-caption text-faint">
           {L(
             'Stories are original and checked automatically: every path must reach an ending.',
             'Phim do AI viết mới hoàn toàn và được kiểm tra tự động: mọi nhánh đều phải dẫn tới một cái kết.',

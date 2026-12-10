@@ -49,8 +49,8 @@ function BehaviourTable({ cmp }: { cmp: ComparisonView }) {
   return (
     <Panel title="Hành vi làm bài" icon={Table2} tone="info" testId="istqb-compare-behaviour">
       <div className="-mx-1 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs text-muted">
+        <table className="w-full text-body">
+          <thead className="text-left text-caption text-muted">
             <tr>
               <th className="px-1 py-1.5 font-medium">Bài</th>
               <th className="px-1 font-medium">Thời gian làm</th>
@@ -178,12 +178,12 @@ function ChangeBar({
   const d = before !== null && before !== undefined && after !== null && after !== undefined ? after - before : null
   return (
     <div className="grid grid-cols-[minmax(0,7rem)_minmax(4rem,1fr)_auto] items-center gap-3 py-1" title={title}>
-      <span className="truncate text-sm">{label}</span>
+      <span className="truncate text-body">{label}</span>
       <span className="space-y-1">
         {bar(before, true)}
         {bar(after, false)}
       </span>
-      <span className="flex w-36 items-center justify-end gap-2 text-xs tabular-nums">
+      <span className="flex w-36 items-center justify-end gap-2 text-caption tabular-nums">
         <span className="text-faint">{pct(before)}</span>→<span className="font-semibold">{pct(after)}</span>
         <Delta value={d} />
       </span>
@@ -285,7 +285,7 @@ export default function IstqbHistoryPage() {
         className="flex flex-wrap items-end gap-2 rounded-card border border-line bg-surface px-4 py-3"
         data-testid="istqb-history-filter"
       >
-        <span className="mr-1 flex h-10 items-center gap-1.5 text-sm font-semibold text-muted">
+        <span className="mr-1 flex h-10 items-center gap-1.5 text-body font-semibold text-muted">
           <Filter className="size-4" /> Lọc
         </span>
         <Select
@@ -324,15 +324,15 @@ export default function IstqbHistoryPage() {
             </option>
           ))}
         </Select>
-        <label className="flex flex-col gap-1 text-xs text-muted">
+        <label className="flex flex-col gap-1 text-caption text-muted">
           Từ ngày
           <DateInput value={from} onChange={setFrom} max={to || undefined} aria-label="Từ ngày" className="w-40" />
         </label>
-        <label className="flex flex-col gap-1 text-xs text-muted">
+        <label className="flex flex-col gap-1 text-caption text-muted">
           Đến ngày
           <DateInput value={to} onChange={setTo} min={from || undefined} aria-label="Đến ngày" className="w-40" />
         </label>
-        <label className="flex flex-col gap-1 text-xs text-muted">
+        <label className="flex flex-col gap-1 text-caption text-muted">
           Điểm từ (%)
           <Input
             type="number"
@@ -344,7 +344,7 @@ export default function IstqbHistoryPage() {
             aria-label="Điểm từ"
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs text-muted">
+        <label className="flex flex-col gap-1 text-caption text-muted">
           đến (%)
           <Input
             type="number"
@@ -394,7 +394,7 @@ export default function IstqbHistoryPage() {
         />
       ) : (
         <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
-          <div className="flex items-center justify-between border-b border-line px-4 py-2 text-xs text-muted">
+          <div className="flex items-center justify-between border-b border-line px-4 py-2 text-caption text-muted">
             <span>{data.length} bài · mới nhất ở trên</span>
             <span>Δ so với bài trước cùng loại</span>
           </div>
@@ -416,7 +416,7 @@ export default function IstqbHistoryPage() {
                   />
                   <span
                     className={cx(
-                      'flex size-11 shrink-0 items-center justify-center rounded-control font-display text-sm font-semibold tabular-nums',
+                      'flex size-11 shrink-0 items-center justify-center rounded-control font-display text-body font-semibold tabular-nums',
                       softTone(toneOf(a.pct)),
                     )}
                   >
@@ -434,16 +434,16 @@ export default function IstqbHistoryPage() {
                       <Badge tone={a.passed ? 'success' : 'danger'}>{a.passed ? 'Đạt' : 'Chưa đạt'}</Badge>
                       <Badge>{modeLabel(a)}</Badge>
                     </div>
-                    <div className="mt-0.5 text-xs text-muted tabular-nums">
+                    <div className="mt-0.5 text-caption text-muted tabular-nums">
                       đúng {a.correct} · sai {a.wrong} · bỏ {a.skipped} · {mmss(a.durationSec)}
                     </div>
                   </div>
                   {prev ? (
                     <Delta value={a.pct - prev.pct} unit=" điểm %" />
                   ) : (
-                    <span className="text-xs text-faint">lần đầu</span>
+                    <span className="text-caption text-faint">lần đầu</span>
                   )}
-                  <span className="w-28 text-right text-xs text-muted">{dateVi(a.submittedAt)}</span>
+                  <span className="w-28 text-right text-caption text-muted">{dateVi(a.submittedAt)}</span>
                 </li>
               )
             })}
@@ -454,7 +454,7 @@ export default function IstqbHistoryPage() {
       {picked.length >= 2 && (
         <div className="sticky bottom-4 z-10 flex justify-center">
           <div className="flex items-center gap-3 rounded-card border border-line bg-surface px-4 py-2 shadow-[var(--shadow-flyout)]">
-            <span className="text-sm">
+            <span className="text-body">
               Đã chọn <b>{picked.length}</b> bài
             </span>
             <Button size="sm" variant="ghost" icon={<X className="size-4" />} onClick={() => setPicked([])}>
@@ -472,12 +472,12 @@ export default function IstqbHistoryPage() {
           </div>
         </div>
       )}
-      {err && <p className="text-sm text-danger">{err}</p>}
+      {err && <p className="text-body text-danger">{err}</p>}
 
       {cmp && (
         <section id="istqb-compare-section" className="scroll-mt-4 space-y-4" data-testid="istqb-comparison">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-xl font-semibold">So sánh {cmp.attempts.length} bài</h2>
+            <h2 className="font-display text-subtitle font-semibold">So sánh {cmp.attempts.length} bài</h2>
             <Button
               size="sm"
               icon={<FileSearch className="size-4" />}
@@ -495,7 +495,7 @@ export default function IstqbHistoryPage() {
               icon={p.result.comparable ? CheckCircle2 : TriangleAlert}
               title={p.result.comparable ? 'Hai bài so sánh được trực tiếp' : 'Hạn chế khi so sánh'}
             >
-              <p className="text-xs text-muted">
+              <p className="text-caption text-muted">
                 Chung {Math.round(p.result.loOverlap * 100)}% LO · {p.result.sharedQuestions} câu lặp lại
               </p>
               {p.result.limitations.length > 0 && (
@@ -518,8 +518,8 @@ export default function IstqbHistoryPage() {
                 <span className="font-display text-3xl font-semibold tabular-nums">
                   <span className="text-faint">{first.pct}%</span> → {lastA.pct}%
                 </span>
-                <Delta value={lastA.pct - first.pct} unit=" điểm %" className="text-sm" />
-                <span className="text-sm text-muted">
+                <Delta value={lastA.pct - first.pct} unit=" điểm %" className="text-body" />
+                <span className="text-body text-muted">
                   sai {first.wrong} → {lastA.wrong} · thời gian {mmss(first.durationSec)} → {mmss(lastA.durationSec)}
                 </span>
               </div>
@@ -552,9 +552,9 @@ export default function IstqbHistoryPage() {
               subtitle="Kiểu lỗi giảm hoặc hết, LO trước sai nay đúng"
             >
               {fixed.length + loImproved.length === 0 && (
-                <p className="text-sm text-muted">Chưa có thay đổi tích cực rõ ràng.</p>
+                <p className="text-body text-muted">Chưa có thay đổi tích cực rõ ràng.</p>
               )}
-              <ul className="space-y-1.5 text-sm">
+              <ul className="space-y-1.5 text-body">
                 {fixed.map((p) => (
                   <li key={p.kind} className="flex gap-2">
                     <span className="flex-1">{PATTERN_VI[p.kind] ?? p.kind}</span>
@@ -577,9 +577,9 @@ export default function IstqbHistoryPage() {
             </Panel>
             <Panel title="Vẫn lặp lại hoặc mới xuất hiện" icon={Repeat2} tone="danger" subtitle="Cần tiếp tục ôn">
               {persisting.length + loWorse.length === 0 && (
-                <p className="text-sm text-muted">Không có lỗi nào lặp lại.</p>
+                <p className="text-body text-muted">Không có lỗi nào lặp lại.</p>
               )}
-              <ul className="space-y-1.5 text-sm">
+              <ul className="space-y-1.5 text-body">
                 {persisting.map((p) => (
                   <li key={p.kind} className="flex gap-2">
                     <span className="flex-1">{PATTERN_VI[p.kind] ?? p.kind}</span>
@@ -601,7 +601,7 @@ export default function IstqbHistoryPage() {
                     <span className="flex-1 text-muted tabular-nums">
                       {c.before.correct}/{c.before.answered} → {c.after.correct}/{c.after.answered}
                     </span>
-                    <span className="text-xs">{TREND_VI[c.trend]}</span>
+                    <span className="text-caption">{TREND_VI[c.trend]}</span>
                   </li>
                 ))}
               </ul>
@@ -610,8 +610,8 @@ export default function IstqbHistoryPage() {
 
           <Panel title="Bảng số liệu" icon={Table2}>
             <div className="-mx-1 overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="text-left text-xs text-muted">
+              <table className="w-full text-body">
+                <thead className="text-left text-caption text-muted">
                   <tr>
                     <th className="px-1 py-1.5 font-medium">Bài</th>
                     <th className="px-1 font-medium">Điểm</th>
@@ -661,7 +661,7 @@ export default function IstqbHistoryPage() {
           </Panel>
           <BehaviourTable cmp={cmp} />
           <Panel title="Learning Objective (bài đầu → bài cuối)" icon={Layers} tone="neutral">
-            <div className="grid gap-x-8 gap-y-1 text-sm md:grid-cols-2">
+            <div className="grid gap-x-8 gap-y-1 text-body md:grid-cols-2">
               {cmp.loChanges
                 .filter((c) => c.trend !== 'insufficient' || c.after.answered)
                 .map((c) => (

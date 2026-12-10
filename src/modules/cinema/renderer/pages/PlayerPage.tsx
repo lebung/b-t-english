@@ -110,7 +110,7 @@ export default function PlayerPage() {
     <div data-testid="page-cinema">
       <button
         onClick={() => navigate('/cinema')}
-        className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted transition hover:text-text"
+        className="mb-4 inline-flex items-center gap-1.5 text-body text-muted transition hover:text-text"
       >
         <ArrowLeft className="size-4" /> {L('Cinema library', 'Thư viện phim')}
       </button>
@@ -301,7 +301,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
     <div data-testid="cinema-player">
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 text-xs font-semibold" style={{ color: g.from }}>
+          <div className="flex items-center gap-2 text-caption font-semibold" style={{ color: g.from }}>
             <Clapperboard className="size-4" /> {L(g.en, g.vi)}
             <CefrBadge level={story.cefr} />
             {source === 'ai' && <AiBadge estimated={false} />}
@@ -360,7 +360,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
               <Backdrop backdrop={scene.backdrop} mood={scene.mood} still={reduceMotion} />
             </motion.div>
           </AnimatePresence>
-          <div className="absolute inset-x-0 top-0 flex h-[9%] items-center justify-between bg-black px-5 text-[11px] text-white/70">
+          <div className="absolute inset-x-0 top-0 flex h-[9%] items-center justify-between bg-black px-5 text-caption text-white/70">
             <span className="truncate">{scene.title}</span>
             <span>
               {L('Scene', 'Cảnh')} {state.path.length}
@@ -378,12 +378,12 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
               <motion.span
                 key={cid}
                 animate={{ scale: active ? 1.08 : 1, opacity: active || state.phase !== 'lines' ? 1 : 0.65 }}
-                className="flex items-center gap-1.5 rounded-full bg-black/55 py-1 pr-3 pl-1 text-xs font-semibold text-white"
+                className="flex items-center gap-1.5 rounded-full bg-black/55 py-1 pr-3 pl-1 text-caption font-semibold text-white"
                 style={{ boxShadow: active ? `0 0 0 2px ${c.color}` : undefined }}
                 title={c.role}
               >
                 <span
-                  className="flex size-6 items-center justify-center rounded-full text-[11px] font-bold text-black"
+                  className="flex size-6 items-center justify-center rounded-full text-caption font-bold text-black"
                   style={{ background: c.color }}
                 >
                   {c.name.slice(0, 1)}
@@ -403,7 +403,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
             data-testid="cinema-line"
           >
             <div
-              className="mb-1 flex items-center gap-2 text-sm font-bold"
+              className="mb-1 flex items-center gap-2 text-body font-bold"
               style={{ color: speaker?.color ?? '#cbd5e1' }}
             >
               {speaker ? speaker.name : <span className="italic">{L('Narrator', 'Người dẫn chuyện')}</span>}
@@ -412,12 +412,17 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
               </span>
             </div>
             {subs === 'off' ? (
-              <p className="text-base text-white/60 italic md:text-lg">
+              <p className="text-body-lg text-white/60 italic md:text-lg">
                 <Volume2 className="mr-1 inline size-4" />
                 {L('Subtitles off – listen carefully…', 'Đã tắt phụ đề – hãy nghe kỹ…')}
               </p>
             ) : (
-              <p className={cx('min-h-[1.75em] text-lg leading-snug md:text-xl', !speaker && 'text-white/85 italic')}>
+              <p
+                className={cx(
+                  'min-h-[1.75em] text-lg leading-snug font-normal md:text-subtitle',
+                  !speaker && 'text-white/85 italic',
+                )}
+              >
                 {typingDone ? (
                   <span onClick={(e) => e.stopPropagation()} className="cursor-text">
                     <InteractiveText
@@ -435,9 +440,9 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
                 )}
               </p>
             )}
-            {subs === 'both' && typingDone && <p className="mt-1 text-sm text-white/65">{line.translationVi}</p>}
+            {subs === 'both' && typingDone && <p className="mt-1 text-body text-white/65">{line.translationVi}</p>}
             {state.phase === 'lines' && (
-              <div className="mt-2 flex items-center justify-end gap-1.5 text-[11px] text-white/45">
+              <div className="mt-2 flex items-center justify-end gap-1.5 text-caption text-white/45">
                 <Kbd>Space</Kbd> {L('next', 'tiếp')}
                 <ChevronRight className="size-3.5 animate-pulse" />
               </div>
@@ -447,7 +452,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
 
         {state.phase === 'quiz' && (
           <div className="absolute inset-x-0 top-[12%] flex justify-center">
-            <span className="rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-accent-ink shadow-lg">
+            <span className="rounded-full bg-accent px-4 py-1.5 text-body font-semibold text-accent-ink shadow-lg">
               {L('Quick check – answer below ↓', 'Kiểm tra nhanh – trả lời bên dưới ↓')}
             </span>
           </div>
@@ -463,7 +468,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
               onClick={(e) => e.stopPropagation()}
               data-testid="cinema-choice"
             >
-              <p className="mb-1 text-center font-display text-xl font-semibold text-white md:text-2xl">
+              <p className="mb-1 text-center font-display text-subtitle font-semibold text-white md:text-2xl">
                 {scene.choice.prompt}
               </p>
               {choiceOrder.map((optionIndex, i) => {
@@ -482,7 +487,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
                       className="flex flex-1 items-center gap-3 rounded-card border border-white/20 bg-white/10 px-4 py-3 text-left text-white transition hover:border-white/50 hover:bg-white/20"
                       data-testid={`cinema-option-${i}`}
                     >
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-control bg-white/15 text-sm font-bold">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-control bg-white/15 text-body font-bold">
                         {i + 1}
                       </span>
                       <span className="flex-1">“{o.text}”</span>
@@ -508,10 +513,10 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
               <Badge tone={QUALITY[chosen.quality].tone}>
                 {L(QUALITY[chosen.quality].en, QUALITY[chosen.quality].vi)}
               </Badge>
-              <span className="truncate text-sm text-white/80">“{chosen.text}”</span>
+              <span className="truncate text-body text-white/80">“{chosen.text}”</span>
             </div>
-            <p className="mt-2 text-sm text-white/85">{chosen.feedbackVi}</p>
-            <div className="mt-2 flex items-center justify-end gap-1.5 text-[11px] text-white/50">
+            <p className="mt-2 text-body text-white/85">{chosen.feedbackVi}</p>
+            <div className="mt-2 flex items-center justify-end gap-1.5 text-caption text-white/50">
               <Kbd>Space</Kbd> {L('continue', 'tiếp tục')}
             </div>
           </motion.div>
@@ -532,14 +537,14 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
                   {L('THE END', 'HẾT PHIM')}
                 </div>
                 <div
-                  className="mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-bold text-black"
+                  className="mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-body font-bold text-black"
                   style={{ background: ENDING[scene.ending.type].color }}
                 >
                   <Trophy className="size-4" /> {L(ENDING[scene.ending.type].en, ENDING[scene.ending.type].vi)}
                 </div>
                 <p className="mt-4 text-lg">{scene.ending.summaryEn}</p>
-                <p className="mt-1 text-sm text-white/70">{scene.ending.summaryVi}</p>
-                <div className="mt-4 flex flex-wrap justify-center gap-4 text-sm text-white/80">
+                <p className="mt-1 text-body text-white/70">{scene.ending.summaryVi}</p>
+                <div className="mt-4 flex flex-wrap justify-center gap-4 text-body text-white/80">
                   {progress.quizTotal > 0 && (
                     <span>
                       {L('Quiz', 'Câu hỏi')}:{' '}
@@ -584,7 +589,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
         </AnimatePresence>
       </div>
 
-      <div className="mt-2 flex items-center gap-2 text-xs text-faint">
+      <div className="mt-2 flex items-center gap-2 text-caption text-faint">
         <Keyboard className="size-3.5" />{' '}
         {L(
           'Space / Enter: next line · 1–4: choose · click a word to look it up',
@@ -595,7 +600,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
       {state.phase === 'quiz' && scene.quiz && (
         <div ref={quizRef} className="mt-5" data-testid="cinema-quiz">
           <Card>
-            <h3 className="mb-3 text-sm font-semibold text-muted">
+            <h3 className="mb-3 text-body font-semibold text-muted">
               {L('Did you follow the scene?', 'Bạn có theo kịp cảnh phim?')}
             </h3>
             <div className="space-y-3">
@@ -630,7 +635,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         <Card>
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted">
+          <h3 className="mb-3 flex items-center gap-2 text-body font-semibold text-muted">
             <Quote className="size-4" /> {L('Scene script', 'Lời thoại cảnh này')}
           </h3>
           <div className="space-y-2.5" data-testid="cinema-transcript">
@@ -640,11 +645,11 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
                 <div
                   key={i}
                   className={cx(
-                    'flex gap-2 text-sm',
+                    'flex gap-2 text-body',
                     i === state.lineIndex && !ended && 'rounded-control bg-surface-2 p-1.5 -m-1.5',
                   )}
                 >
-                  <span className="w-20 shrink-0 truncate pt-0.5 text-xs font-bold" style={{ color: c?.color }}>
+                  <span className="w-20 shrink-0 truncate pt-0.5 text-caption font-bold" style={{ color: c?.color }}>
                     {c?.name ?? L('Narrator', 'Dẫn truyện')}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -656,14 +661,14 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
                         glossary={glossaryFor(l)}
                       />
                     </p>
-                    {subs !== 'en' && <p className="text-xs text-faint">{l.translationVi}</p>}
+                    {subs !== 'en' && <p className="text-caption text-faint">{l.translationVi}</p>}
                   </div>
                   <SpeakButton text={l.text} gender={c?.voiceGender} />
                 </div>
               )
             })}
             {revealedCount === 0 && (
-              <p className="text-sm text-faint">
+              <p className="text-body text-faint">
                 {L('Lines appear here after you hear them.', 'Lời thoại hiện ở đây sau khi bạn nghe.')}
               </p>
             )}
@@ -672,11 +677,11 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
 
         <div className="space-y-4">
           <Card>
-            <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted">
+            <h3 className="mb-3 flex items-center gap-2 text-body font-semibold text-muted">
               <Sparkles className="size-4" /> {L('Expressions', 'Cụm từ hay')}
             </h3>
             {expressions.length === 0 ? (
-              <p className="text-sm text-faint">
+              <p className="text-body text-faint">
                 {L(
                   'Useful phrases from the film will collect here.',
                   'Các cụm từ hữu ích trong phim sẽ được gom ở đây.',
@@ -689,7 +694,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="font-semibold">{e.phrase}</div>
-                        <div className="text-sm text-accent">{e.meaningVi}</div>
+                        <div className="text-body text-accent">{e.meaningVi}</div>
                       </div>
                       <div className="flex items-center">
                         <SpeakButton text={e.phrase} />
@@ -708,7 +713,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
                         />
                       </div>
                     </div>
-                    <p className="mt-1 text-xs text-muted">{e.explanation}</p>
+                    <p className="mt-1 text-caption text-muted">{e.explanation}</p>
                   </div>
                 ))}
               </div>
@@ -716,7 +721,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
           </Card>
 
           <Card>
-            <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted">
+            <h3 className="mb-3 flex items-center gap-2 text-body font-semibold text-muted">
               <Route className="size-4" /> {L('Your path', 'Hành trình của bạn')}
             </h3>
             <ol className="relative space-y-2 border-l border-line pl-4" data-testid="cinema-path">
@@ -725,7 +730,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
                 const current = i === state.path.length - 1
                 const choice = progress.choices.find((c) => c.sceneId === sid)
                 return (
-                  <li key={`${sid}-${i}`} className="relative text-sm">
+                  <li key={`${sid}-${i}`} className="relative text-body">
                     <span
                       className={cx(
                         'absolute top-1.5 -left-[21px] size-2.5 rounded-full',

@@ -165,7 +165,7 @@ export function Drill({
   return (
     <div className="mx-auto max-w-2xl" data-testid="grammar-drill">
       <div className="mb-4 flex items-center gap-3">
-        <span className="text-sm text-muted tabular-nums">
+        <span className="text-body text-muted tabular-nums">
           {index + 1}/{exercises.length}
         </span>
         <ProgressBar value={answers.length} max={exercises.length} className="flex-1" />
@@ -175,7 +175,7 @@ export function Drill({
             initial={{ scale: 0.6, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             className={cx(
-              'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-bold',
+              'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-body font-bold',
               streak >= 3 ? 'bg-warning/15 text-warning' : 'text-faint',
             )}
           >
@@ -195,7 +195,7 @@ export function Drill({
           transition={{ duration: 0.2 }}
         >
           <Card className="p-6">
-            <div className="mb-1 text-xs font-semibold text-muted">
+            <div className="mb-1 text-caption font-semibold text-muted">
               {ex.type === 'gap' ? L('Fill in the gap', 'Điền vào chỗ trống') : L('Choose the answer', 'Chọn đáp án')}
             </div>
             {ex.type === 'gap' ? (
@@ -284,7 +284,7 @@ export function Drill({
       </AnimatePresence>
 
       {current && (
-        <div className="mt-4 flex items-center justify-end gap-3 text-xs text-faint">
+        <div className="mt-4 flex items-center justify-end gap-3 text-caption text-faint">
           <span>
             <Kbd>Enter</Kbd> {L('to continue', 'để tiếp tục')}
           </span>
@@ -316,7 +316,7 @@ function Feedback({
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       className={cx(
-        'mt-5 rounded-card border p-4 text-sm',
+        'mt-5 rounded-card border p-4 text-body',
         answer.correct ? 'border-success/30 bg-success/10' : 'border-danger/30 bg-danger/10',
       )}
       data-testid="grammar-feedback"
@@ -375,9 +375,12 @@ export function ExplainMistake({
   }
   if (data)
     return (
-      <div className="mt-3 space-y-1.5 rounded-control border border-line bg-surface p-3" data-testid="grammar-explanation">
+      <div
+        className="mt-3 space-y-1.5 rounded-control border border-line bg-surface p-3"
+        data-testid="grammar-explanation"
+      >
         <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-xs text-accent">{data.rule}</span>
+          <span className="font-mono text-caption text-accent">{data.rule}</span>
           <AiBadge estimated={false} />
         </div>
         <p>{L(data.explanationEn, data.explanationVi)}</p>
@@ -402,7 +405,7 @@ export function ExplainMistake({
       >
         {L('Explain my mistake', 'Giải thích lỗi của tôi')}
       </Button>
-      {!aiAvailable && <span className="ml-2 text-xs text-faint">{L('Needs an AI key', 'Cần API key AI')}</span>}
+      {!aiAvailable && <span className="ml-2 text-caption text-faint">{L('Needs an AI key', 'Cần API key AI')}</span>}
       {error && (
         <div className="mt-2">
           <ErrorState error={error} compact />
@@ -468,7 +471,7 @@ function Summary({
             <ProgressRing value={score} size={88} stroke={7}>
               <span className="text-lg">{Math.round(score * 100)}%</span>
             </ProgressRing>
-            <div className="space-y-1 text-left text-sm">
+            <div className="space-y-1 text-left text-body">
               <div>
                 <strong className="tabular-nums">
                   {correct}/{answers.length}
@@ -489,7 +492,7 @@ function Summary({
               )}
             </div>
           </div>
-          {submitting && <p className="mt-3 text-sm text-muted">{L('Saving your result…', 'Đang lưu kết quả…')}</p>}
+          {submitting && <p className="mt-3 text-body text-muted">{L('Saving your result…', 'Đang lưu kết quả…')}</p>}
           {error && (
             <div className="mt-4 text-left">
               <ErrorState error={error} onRetry={onRetrySubmit} />
@@ -500,10 +503,10 @@ function Summary({
 
       {wrong.length > 0 && (
         <Card className="mt-4">
-          <h3 className="mb-3 text-sm font-semibold text-muted">{L('Review your mistakes', 'Xem lại lỗi sai')}</h3>
+          <h3 className="mb-3 text-body font-semibold text-muted">{L('Review your mistakes', 'Xem lại lỗi sai')}</h3>
           <div className="space-y-3">
             {wrong.map((a) => (
-              <div key={a.exercise.id} className="rounded-card border border-line bg-surface-2 p-3 text-sm">
+              <div key={a.exercise.id} className="rounded-card border border-line bg-surface-2 p-3 text-body">
                 <p className="font-medium">{a.exercise.prompt}</p>
                 <p className="mt-1">
                   <span className="text-danger line-through">{a.given || '—'}</span> →{' '}

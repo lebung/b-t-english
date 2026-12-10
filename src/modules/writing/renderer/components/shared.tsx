@@ -78,7 +78,11 @@ export function DiffView({ ops, className }: { ops: DiffOp[]; className?: string
             {op.text}
           </del>
         ) : (
-          <ins key={i} className="rounded-control bg-success/15 px-0.5 text-success no-underline" title={L('Add', 'Thêm')}>
+          <ins
+            key={i}
+            className="rounded-control bg-success/15 px-0.5 text-success no-underline"
+            title={L('Add', 'Thêm')}
+          >
             {op.text}
           </ins>
         ),
@@ -99,7 +103,7 @@ export function MetricsPanel({ metrics, compact }: { metrics: TextMetrics; compa
     [L('Linking words', 'Từ nối'), metrics.linkingWords],
   ]
   return (
-    <div className="space-y-2 text-sm" data-testid="writing-metrics">
+    <div className="space-y-2 text-body" data-testid="writing-metrics">
       <dl className={cx('grid gap-x-4 gap-y-1.5', compact ? 'grid-cols-2' : 'grid-cols-1')}>
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-2">
@@ -130,12 +134,12 @@ const STATUS_STYLE: Record<CheckItem['status'], { mark: ReactNode; cls: string }
 export function Checklist({ items }: { items: CheckItem[] }) {
   const L = useL()
   return (
-    <ul className="space-y-1.5 text-sm" data-testid="writing-checklist">
+    <ul className="space-y-1.5 text-body" data-testid="writing-checklist">
       {items.map((c) => (
         <li key={c.id} className="flex items-start gap-2">
           <span
             className={cx(
-              'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+              'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-caption font-bold',
               STATUS_STYLE[c.status].cls,
             )}
           >
@@ -144,7 +148,7 @@ export function Checklist({ items }: { items: CheckItem[] }) {
           <span className={c.status === 'manual' ? 'text-muted' : undefined}>
             {L(c.en, c.vi)}
             {c.status === 'manual' && (
-              <span className="ml-1 text-xs text-faint">({L('check yourself', 'tự kiểm tra')})</span>
+              <span className="ml-1 text-caption text-faint">({L('check yourself', 'tự kiểm tra')})</span>
             )}
           </span>
         </li>

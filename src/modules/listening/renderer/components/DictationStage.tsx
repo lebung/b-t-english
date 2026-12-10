@@ -226,7 +226,7 @@ export function DictationStage({
             { value: 'gap', label: L('Gap fill (easier)', 'Điền từ (dễ hơn)') },
           ]}
         />
-        <div className="flex items-center gap-2 text-xs text-faint">
+        <div className="flex items-center gap-2 text-caption text-faint">
           <Keyboard className="size-3.5" />
           <Kbd>Enter</Kbd> {L('check / next', 'kiểm tra / tiếp')} · <Kbd>Ctrl</Kbd>+<Kbd>Space</Kbd>{' '}
           {L('replay', 'nghe lại')}
@@ -235,7 +235,7 @@ export function DictationStage({
 
       <div className="flex items-center gap-3">
         <ProgressBar value={doneCount} max={track.lines.length} className="flex-1" />
-        <span className="text-sm text-muted tabular-nums">
+        <span className="text-body text-muted tabular-nums">
           {idx + 1}/{track.lines.length}
         </span>
       </div>
@@ -266,7 +266,7 @@ export function DictationStage({
           </Button>
           {speaker && track.speakers.length > 1 && <Badge tone="neutral">{speaker.name}</Badge>}
           {state.attempts > 0 && (
-            <span className="text-xs text-faint">
+            <span className="text-caption text-faint">
               {L(`Attempts: ${state.attempts}`, `Số lần thử: ${state.attempts}`)}
             </span>
           )}
@@ -288,7 +288,7 @@ export function DictationStage({
           />
         ) : (
           gap && (
-            <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-3 text-[17px] leading-relaxed">
+            <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-3 text-body-lg leading-relaxed">
               {gap.tokens.map((tok, ti) => {
                 const bi = gap.blanks.findIndex((b) => b.index === ti)
                 const blank = gap.blanks[bi]
@@ -342,7 +342,7 @@ export function DictationStage({
         {variant === 'dictation' && check && (
           <div className="mt-4 rounded-card border border-line bg-surface-2 p-4">
             <DiffView tokens={check.tokens} showExpected={state.done} />
-            <p className={cx('mt-3 text-sm', check.accepted ? 'text-success' : 'text-muted')}>
+            <p className={cx('mt-3 text-body', check.accepted ? 'text-success' : 'text-muted')}>
               {check.accepted
                 ? check.perfect
                   ? L('Perfect!', 'Hoàn hảo!')
@@ -359,7 +359,7 @@ export function DictationStage({
         )}
 
         {variant === 'gap' && gapResults && !state.done && (
-          <p className="mt-3 text-sm text-muted">
+          <p className="mt-3 text-body text-muted">
             {L(
               `${gapResults.filter((r) => r !== 'wrong').length}/${gapResults.length} blanks right – try the red ones again.`,
               `Đúng ${gapResults.filter((r) => r !== 'wrong').length}/${gapResults.length} ô – thử lại các ô màu đỏ.`,
@@ -373,7 +373,7 @@ export function DictationStage({
             animate={{ opacity: 1 }}
             className="mt-4 rounded-card border border-line p-4"
           >
-            <div className="flex items-center gap-2 text-sm font-medium">
+            <div className="flex items-center gap-2 text-body font-medium">
               {state.revealed ? (
                 <Eye className="size-4 text-warning" />
               ) : (
@@ -381,7 +381,7 @@ export function DictationStage({
               )}
               {line.text}
             </div>
-            <p className="mt-1 text-sm text-muted">{line.translationVi}</p>
+            <p className="mt-1 text-body text-muted">{line.translationVi}</p>
           </motion.div>
         )}
 

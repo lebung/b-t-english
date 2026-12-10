@@ -39,15 +39,15 @@ function Step({ n, title, done, children }: { n: number; title: ReactNode; done?
     <div className="flex gap-4 border-b border-line py-4 first:pt-0 last:border-0 last:pb-0">
       <div
         className={cx(
-          'flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
+          'flex size-7 shrink-0 items-center justify-center rounded-full text-body font-semibold',
           done ? 'bg-success/15 text-success' : 'bg-accent/15 text-accent',
         )}
       >
         {done ? <CheckCircle2 className="size-4" /> : n}
       </div>
       <div className="min-w-0 flex-1">
-        <h4 className="text-sm font-semibold">{title}</h4>
-        <div className="mt-1.5 text-sm text-muted">{children}</div>
+        <h4 className="text-body font-semibold">{title}</h4>
+        <div className="mt-1.5 text-body text-muted">{children}</div>
       </div>
     </div>
   )
@@ -154,11 +154,11 @@ export function TelegramSettings() {
                 active ? 'border-accent bg-accent/10' : 'border-line bg-surface-2 hover:border-line-strong',
               )}
             >
-              <div className="flex items-center gap-2 text-sm font-semibold">
+              <div className="flex items-center gap-2 text-body font-semibold">
                 <span className={cx(active ? 'text-accent' : 'text-muted')}>{m.icon}</span>
                 {m.title}
               </div>
-              <p className="mt-1 text-xs text-muted">{m.desc}</p>
+              <p className="mt-1 text-caption text-muted">{m.desc}</p>
             </button>
           )
         })}
@@ -282,14 +282,14 @@ export function TelegramSettings() {
               )}
               {st.hasToken && <Badge tone={polling.tone}>{L(polling.en, polling.vi)}</Badge>}
             </div>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-body text-muted">
               {L(
                 'Chat with your IELTS tutor, review flashcards, get the word of the day and quizzes right in Telegram. Everything you do there counts in your stats.',
                 'Trò chuyện với gia sư IELTS, ôn thẻ từ, nhận từ của ngày và quiz ngay trong Telegram. Mọi hoạt động đều được tính vào thống kê.',
               )}
             </p>
             {st.hasToken && (
-              <p className="mt-2 text-sm" data-testid="tg-bot-info">
+              <p className="mt-2 text-body" data-testid="tg-bot-info">
                 {st.botUsername ? (
                   <button
                     className="font-medium text-accent hover:underline"
@@ -313,7 +313,7 @@ export function TelegramSettings() {
           </div>
         )}
         {!st.encryptionAvailable && (
-          <p className="mt-3 flex items-center gap-2 text-xs text-warning">
+          <p className="mt-3 flex items-center gap-2 text-caption text-warning">
             <AlertTriangle className="size-3.5" />
             {L(
               'Windows encryption is unavailable: the token is kept for this session only.',
@@ -389,7 +389,7 @@ export function TelegramSettings() {
               {L('Verify & save', 'Xác minh & lưu')}
             </Button>
           </div>
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-faint">
+          <p className="mt-2 flex items-center gap-1.5 text-caption text-faint">
             <ShieldCheck className="size-3.5" />
             {L(
               'The token is checked with Telegram, then encrypted with Windows. Never share it – it controls your bot.',
@@ -460,7 +460,7 @@ export function TelegramSettings() {
               >
                 {st.pairingCode}
               </div>
-              <p className="text-xs text-faint">
+              <p className="text-caption text-faint">
                 {L('Or send ', 'Hoặc gửi ')}
                 <code className="rounded-control bg-surface-3 px-1">/start {st.pairingCode}</code>
                 {L(
@@ -478,7 +478,7 @@ export function TelegramSettings() {
           <ImageIcon className="size-4 text-accent" />
           {L('Pictures (/anh)', 'Tạo ảnh (/anh)')}
         </h3>
-        <p className="mb-4 text-sm text-muted">
+        <p className="mb-4 text-body text-muted">
           {L(
             'Send /anh <description> or write "vẽ …" to get an illustration for your vocabulary.',
             'Gõ /anh <mô tả> hoặc nhắn "vẽ …" để nhận ảnh minh họa cho từ vựng.',
@@ -499,7 +499,7 @@ export function TelegramSettings() {
                   active ? 'border-accent bg-accent/10' : 'border-line bg-surface-2 hover:border-line-strong',
                 )}
               >
-                <div className="flex items-center gap-2 text-sm font-semibold">
+                <div className="flex items-center gap-2 text-body font-semibold">
                   <span
                     className={cx(
                       'inline-block size-3.5 rounded-full border-2',
@@ -508,13 +508,13 @@ export function TelegramSettings() {
                   />
                   {p.title}
                 </div>
-                <p className="mt-1 text-xs text-muted">{p.desc}</p>
+                <p className="mt-1 text-caption text-muted">{p.desc}</p>
               </button>
             )
           })}
         </div>
         {st.imageProvider === 'pollinations' && (
-          <p className="mt-3 flex items-start gap-1.5 text-xs text-faint" data-testid="tg-privacy-note">
+          <p className="mt-3 flex items-start gap-1.5 text-caption text-faint" data-testid="tg-privacy-note">
             <ShieldCheck className="mt-0.5 size-3.5 shrink-0" />
             {L(
               'Privacy: only the English picture description is sent to pollinations.ai – never your messages or personal data. Do not put personal information in drawing requests.',
@@ -547,7 +547,7 @@ export function TelegramSettings() {
             <Power className="size-4 text-accent" />
             {L('Keep the bot available', 'Giữ bot luôn sẵn sàng')}
           </h3>
-          <p className="text-sm text-muted">
+          <p className="text-body text-muted">
             {L(
               'The bot only works while B&T English is running. Messages sent while the computer is off are answered when the app starts again.',
               'Bot chỉ hoạt động khi B&T English đang chạy. Tin nhắn gửi lúc máy tắt sẽ được trả lời khi app mở lại.',
@@ -555,10 +555,10 @@ export function TelegramSettings() {
           </p>
           <div className="mt-2 flex items-center justify-between gap-6 border-b border-line py-4">
             <div>
-              <div className="text-sm font-medium">
+              <div className="text-body font-medium">
                 {L('Keep running when the window is closed', 'Chạy ngầm khi đóng cửa sổ')}
               </div>
-              <div className="mt-0.5 text-xs text-muted">
+              <div className="mt-0.5 text-caption text-muted">
                 {L('B&T English stays in the system tray.', 'B&T English nằm ở khay hệ thống.')}
               </div>
             </div>
@@ -572,8 +572,8 @@ export function TelegramSettings() {
           </div>
           <div className="flex items-center justify-between gap-6 pt-4">
             <div>
-              <div className="text-sm font-medium">{L('Start with Windows', 'Khởi động cùng Windows')}</div>
-              <div className="mt-0.5 text-xs text-muted">
+              <div className="text-body font-medium">{L('Start with Windows', 'Khởi động cùng Windows')}</div>
+              <div className="mt-0.5 text-caption text-muted">
                 {L('Starts hidden in the tray when you sign in.', 'Tự chạy ẩn trong khay khi bạn đăng nhập Windows.')}
               </div>
             </div>
@@ -586,7 +586,7 @@ export function TelegramSettings() {
             </div>
           </div>
           {st.lastErrorCode === 'conflict' && (
-            <p className="mt-3 text-xs text-warning">
+            <p className="mt-3 text-caption text-warning">
               {L(
                 'If the old Python bot still runs from Task Scheduler ("IELTS Telegram chatbot"), disable that task – only one program can use a bot at a time.',
                 'Nếu bot Python cũ vẫn chạy bằng Task Scheduler ("IELTS Telegram chatbot"), hãy tắt tác vụ đó – mỗi bot chỉ một chương trình dùng được.',
@@ -598,7 +598,7 @@ export function TelegramSettings() {
 
       <Card>
         <h3 className="mb-3 font-semibold">{L('Bot commands', 'Lệnh của bot')}</h3>
-        <ul className="grid gap-x-6 gap-y-1.5 text-sm md:grid-cols-2" data-testid="tg-commands">
+        <ul className="grid gap-x-6 gap-y-1.5 text-body md:grid-cols-2" data-testid="tg-commands">
           {st.commands.map((c) => (
             <li key={c.name} className="flex gap-2">
               <code className="shrink-0 text-accent">/{c.name}</code>

@@ -147,7 +147,7 @@ function ProviderCard({
             )}
             {config.activeProvider === meta.id && <Badge tone="accent">{L('Active', 'Đang dùng')}</Badge>}
           </div>
-          <p className="mt-1 text-sm text-muted">{L(meta.blurb.en, meta.blurb.vi)}</p>
+          <p className="mt-1 text-body text-muted">{L(meta.blurb.en, meta.blurb.vi)}</p>
         </div>
         <Button
           size="sm"
@@ -247,14 +247,14 @@ function ProviderCard({
         </div>
       )}
       {testing && (
-        <p className="mt-3 flex items-center gap-2 text-sm text-muted">
+        <p className="mt-3 flex items-center gap-2 text-body text-muted">
           <Loader2 className="size-4 animate-spin" />
           {L('Contacting the provider…', 'Đang liên hệ nhà cung cấp…')}
         </p>
       )}
       {test && (
         <p
-          className={`mt-3 flex items-center gap-2 text-sm ${test.ok ? 'text-success' : 'text-danger'}`}
+          className={`mt-3 flex items-center gap-2 text-body ${test.ok ? 'text-success' : 'text-danger'}`}
           data-testid={`key-test-result-${meta.id}`}
         >
           {test.ok ? <CheckCircle2 className="size-4" /> : <XCircle className="size-4" />}
@@ -299,7 +299,7 @@ export function AiSettings() {
     <div className="space-y-6" data-testid="ai-settings">
       <Card className="flex items-start gap-3 border-success/25 bg-success/5">
         <ShieldCheck className="mt-0.5 size-5 shrink-0 text-success" />
-        <div className="text-sm">
+        <div className="text-body">
           <p className="font-medium">{L('Your keys stay on this computer', 'Key của bạn chỉ nằm trên máy này')}</p>
           <p className="mt-1 text-muted">
             {config.encryptionAvailable

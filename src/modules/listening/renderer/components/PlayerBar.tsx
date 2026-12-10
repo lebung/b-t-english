@@ -65,11 +65,11 @@ export function PlayerBar({
           <Repeat className="size-4" />
         </IconButton>
       </div>
-      <div className="min-w-24 text-sm text-muted tabular-nums">
+      <div className="min-w-24 text-body text-muted tabular-nums">
         {L('Line', 'Câu')} {player.current === null ? '–' : cur + 1}/{total}
         {speaker && player.current !== null && <span className="ml-2 text-faint">· {speaker.name}</span>}
       </div>
-      <label className="ml-auto flex items-center gap-2 text-sm text-muted">
+      <label className="ml-auto flex items-center gap-2 text-body text-muted">
         <Gauge className="size-4" />
         <span className="sr-only">{L('Speed', 'Tốc độ')}</span>
         <input
@@ -82,7 +82,7 @@ export function PlayerBar({
           className="w-28 accent-[var(--accent)]"
           aria-label={L('Speed', 'Tốc độ')}
         />
-        <span className="w-12 font-mono text-xs tabular-nums">{player.speed.toFixed(2)}×</span>
+        <span className="w-12 font-mono text-caption tabular-nums">{player.speed.toFixed(2)}×</span>
       </label>
     </div>
   )

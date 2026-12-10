@@ -69,9 +69,9 @@ function TaskList({ view, english, result }: { view: ExerciseView; english: bool
                 {t.id}. {english ? (view.docsEn && splitTitle(view.docsEn.instructions, t.id)) || t.title : t.title}
               </span>
             </div>
-            <Markdown text={tasks.get(t.id) ?? ''} className="space-y-2 text-sm" />
+            <Markdown text={tasks.get(t.id) ?? ''} className="space-y-2 text-body" />
             {r && !r.passed && r.tests.some((x) => !x.passed) && (
-              <ul className="mt-3 space-y-1 text-xs">
+              <ul className="mt-3 space-y-1 text-caption">
                 {r.tests
                   .filter((x) => !x.passed)
                   .slice(0, 4)
@@ -89,13 +89,15 @@ function TaskList({ view, english, result }: { view: ExerciseView; english: bool
               <div className="mt-3">
                 <button
                   type="button"
-                  className="flex items-center gap-1.5 text-xs font-medium text-accent"
+                  className="flex items-center gap-1.5 text-caption font-medium text-accent"
                   onClick={() => setOpen((o) => ({ ...o, [t.id]: !o[t.id] }))}
                 >
                   <Lightbulb className="size-3.5" />
                   {open[t.id] ? L('Hide hint', 'Ẩn gợi ý') : L('Show a hint', 'Xem gợi ý')}
                 </button>
-                {open[t.id] && <Markdown text={hint} className="mt-2 space-y-2 rounded-control bg-accent/5 p-3 text-sm" />}
+                {open[t.id] && (
+                  <Markdown text={hint} className="mt-2 space-y-2 rounded-control bg-accent/5 p-3 text-body" />
+                )}
               </div>
             )}
           </div>
@@ -105,13 +107,13 @@ function TaskList({ view, english, result }: { view: ExerciseView; english: bool
         <div>
           <button
             type="button"
-            className="flex items-center gap-1.5 text-sm font-medium text-accent"
+            className="flex items-center gap-1.5 text-body font-medium text-accent"
             onClick={() => setGeneralHint(!generalHint)}
           >
             <Lightbulb className="size-4" /> {L('General tips', 'Mẹo chung')}
           </button>
           {generalHint && (
-            <Markdown text={docs.hints.general} className="mt-2 space-y-2 rounded-control bg-accent/5 p-3 text-sm" />
+            <Markdown text={docs.hints.general} className="mt-2 space-y-2 rounded-control bg-accent/5 p-3 text-body" />
           )}
         </div>
       )}
@@ -144,13 +146,13 @@ function PracticeBrief({ view, english, result }: { view: ExerciseView; english:
           )}
           {L('Goal: make every test pass', 'Mục tiêu: vượt qua tất cả các test')}
           {tests.length > 0 && (
-            <span className="ml-auto text-sm font-normal text-muted">
+            <span className="ml-auto text-body font-normal text-muted">
               {passed}/{tests.length} test
             </span>
           )}
         </div>
         {!result && (
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-body text-muted">
             {L(
               'Write your solution in the editor, then press "Run the tests".',
               'Viết lời giải trong khung soạn thảo rồi bấm "Chạy kiểm tra".',
@@ -158,7 +160,7 @@ function PracticeBrief({ view, english, result }: { view: ExerciseView; english:
           </p>
         )}
         {tests.length > 0 && (
-          <ul className="mt-3 max-h-72 space-y-1 overflow-y-auto text-xs">
+          <ul className="mt-3 max-h-72 space-y-1 overflow-y-auto text-caption">
             {[...tests]
               .sort((a, b) => Number(a.passed) - Number(b.passed))
               .map((x, i) => (
@@ -191,11 +193,11 @@ function Completed({ view, result }: { view: ExerciseView; result: NonNullable<G
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <Card className="border-success/40 bg-success/5 text-center" data-testid="code-completed">
         <Trophy className="mx-auto size-10 text-warning" />
-        <div className="mt-2 font-display text-xl font-semibold">
+        <div className="mt-2 font-display text-subtitle font-semibold">
           {L('Exercise complete!', 'Hoàn thành bài!')} <span className="text-accent">+{result.xp} XP</span>
         </div>
         {view.concepts.length > 0 && (
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-body text-muted">
             {view.kind === 'practice' ? L('You practised', 'Bạn đã luyện') : L('You can now use', 'Bạn đã nắm được')}:{' '}
             {view.concepts.map((c) => c.name).join(', ')}
           </p>
@@ -326,7 +328,7 @@ export default function ExercisePage() {
         </Button>
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-display text-2xl font-semibold">{data.name}</h1>
-          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-caption text-muted">
             <span>{data.nameEn}</span>
             {data.concepts.map((c) => (
               <Badge key={c.slug} tone="accent">
@@ -336,12 +338,12 @@ export default function ExercisePage() {
           </div>
         </div>
         {data.kind === 'practice' && data.difficulty !== null ? (
-          <div className="flex items-center gap-2 text-sm text-muted">
+          <div className="flex items-center gap-2 text-body text-muted">
             <Badge tone="info">{L('Practice', 'Bài luyện')}</Badge>
             <DifficultyMeter value={data.difficulty} />
           </div>
         ) : (
-          <div className="text-sm text-muted">
+          <div className="text-body text-muted">
             <ListChecks className="mr-1 inline size-4" />
             {passedCount}/{data.tasks.length} {L('tasks', 'nhiệm vụ')}
           </div>
@@ -461,13 +463,13 @@ export default function ExercisePage() {
                 {L('Ask the AI tutor', 'Hỏi gia sư AI')}
               </Button>
             )}
-            <span className="ml-auto text-xs text-faint">Ctrl+Enter</span>
+            <span className="ml-auto text-caption text-faint">Ctrl+Enter</span>
           </div>
-          {gradeError && <div className="text-sm text-danger">{gradeError}</div>}
+          {gradeError && <div className="text-body text-danger">{gradeError}</div>}
           {result && (
             <div
               className={cx(
-                'rounded-card border p-4 text-sm',
+                'rounded-card border p-4 text-body',
                 result.allPassed ? 'border-success/40 bg-success/5' : 'border-warning/40 bg-warning/5',
               )}
               data-testid="code-grade"
@@ -479,11 +481,13 @@ export default function ExercisePage() {
                   </div>
                   {result.compileErrors.slice(0, 5).map((e, i) => (
                     <div key={i}>
-                      <div className="font-code text-xs">
+                      <div className="font-code text-caption">
                         {e.file.split('/').pop()}
                         {e.line ? `:${e.line}` : ''} – {e.message}
                       </div>
-                      {explainCompileError(e) && <div className="text-xs text-muted">💡 {explainCompileError(e)}</div>}
+                      {explainCompileError(e) && (
+                        <div className="text-caption text-muted">💡 {explainCompileError(e)}</div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -500,13 +504,13 @@ export default function ExercisePage() {
                     `${result.tasks.filter((t) => t.passed).length} of ${result.tasks.length} tasks pass`,
                     `${result.tasks.filter((t) => t.passed).length}/${result.tasks.length} nhiệm vụ đạt`,
                   )}
-                  <span className="ml-auto text-xs font-normal text-faint">{(result.ms / 1000).toFixed(1)}s</span>
+                  <span className="ml-auto text-caption font-normal text-faint">{(result.ms / 1000).toFixed(1)}s</span>
                 </div>
               )}
             </div>
           )}
           {ai && (
-            <div className="space-y-1 rounded-card border border-accent/30 bg-accent/5 p-4 text-sm">
+            <div className="space-y-1 rounded-card border border-accent/30 bg-accent/5 p-4 text-body">
               <Markdown text={ai.explanationVi} />
               <div className="font-medium text-accent">👉 {ai.hint}</div>
             </div>
