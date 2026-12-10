@@ -9,8 +9,42 @@
 - Q5 (ngày thi CTFL): app máy tính chưa lưu ngày thi (khóa localStorage `lq.istqb.examDate` không có trong `%APPDATA%\Lingua Quest\Local Storage`, đọc ngày 09/12/2026). Chưa có khoảng chặn phát hành. Đọc lại trước mỗi lần phát hành có đổi màn thi hay điều hướng ISTQB. Bản điện thoại chưa đọc được (dữ liệu nằm trên iPhone).
 
 ## Đang làm
-- Giai đoạn / phần: GĐ0 – lưới an toàn và thước đo
-- GĐ0 xong: đã duyệt độc lập, sửa P1, commit (xem nhật ký). Lát cắt tiếp theo: GĐ1.
+- Giai đoạn / phần: GĐ1a – tương phản, bo góc, màu chế độ, thang chữ, nút, hàng rào chỉ cho giảm, biểu đồ IELTS (PLAN 1.1 → 1.2 → 1.8 → 1.3)
+- Đã xong: A §6 bước 1–3 (định hướng, ảnh "trước", kế hoạch lát bên dưới). Chưa sửa mã nguồn.
+- Lát tiếp theo: 1.1a (token màu và tương phản).
+- GĐ0 xong: đã duyệt độc lập, sửa P1, commit ee95b74, 006ea39.
+
+### Kế hoạch GĐ1a
+Thứ tự theo PROMPT B1. Sau 1.1 và sau 1.2: chụp bộ chuẩn hai nền tảng, `--compare` với lần chụp đủ gần nhất (đầu tiên là `gd1a-before`), xem theo A §7 và danh sách "màn bắt buộc mở đủ cỡ" của B1 (điện thoại: english/vocab-levels, english/grammar-topic, english/speaking-pron-lesson, english/today, istqb/home, istqb/exam, code/learn, code/course-exercise; máy tính: english/ielts-writing, english/speaking, english/writing-result, english/vocabulary, english/game, istqb/dashboard ở 1024 và 1280, sáng và tối). Mỗi lát: typecheck, lint, test liên quan, chụp lại nhóm màn (`UI_SHOTS_ONLY`), commit, một dòng nhật ký.
+
+**Lát 1.1 – màu, tương phản, màu chế độ, bo góc**
+- 1.1a token màu. File: `src/renderer/src/styles.css`, `web/src/styles.css` (bảng 4.1: `--faint`, chữ trạng thái trên nền 15%, CEFR, ember chỉ máy tính, `--line-control`, `--disabled`, thẻ sáng luôn có viền, lớp nền sáng tách nhau); `--faint` của `READER_THEMES` (`src/modules/reading/renderer/components/ReaderSettings.tsx:21`); `text-white` trên nền nhấn → `text-accent-ink`: `src/modules/ielts/renderer/components/Questions.tsx:424`, `src/modules/istqb/renderer/pages/HomePage.tsx:277`, nút ghi âm `src/renderer/src/components/learning/index.tsx:413`; nhãn trên ảnh dùng kiểu "trên ảnh" cố định.
+- 1.1b màu chế độ. File: `src/shared/modeAccents.ts` (mới); `modeHome.look` ở `src/modules/{istqb,code,journey}/renderer/index.tsx` import từ đây; `web/src/styles.css` luật `:root[data-mode=…]`; `web/src/App.tsx` đặt `dataset.mode` trong cùng hiệu ứng với theme (Tiếng Anh điện thoại giữ xanh mặc định).
+- 1.1c bo góc. Trước tiên (commit riêng): `tests/e2e/routes.spec.ts:118` đổi `'[data-testid="vocab-stats"] .rounded-2xl'` sang `data-testid` (thêm `data-testid` cho ô số liệu trong `src/modules/vocabulary/renderer/components/StatsHeader.tsx`); `tests/visual/desktop.spec.ts:257` đang chọn `.rounded-xl.bg-surface-2` cũng đổi sang `data-testid`/role trước. Sau đó khai báo `--radius-control`, `--radius-card` ở hai file CSS, gán biến cũ theo vai trò, đổi tên class theo bảng 4.4 trong một commit (`rounded-xl` chia theo khung hay control), `ui_census.py` trước và sau trong cùng commit.
+- Phát hiện: d-cross-08, p-cross-06, d-shell-ds-05, d-en-home-10, d-istqb-22, d-code-08, d-en-receptive-07, p-code-18, p-shell-core-10, p-istqb-16, p-cross-17, d-en-productive-07, d-cross-17, p-cross-10, p-istqb-22, p-code-15, d-shell-ds-15.
+- Cách kiểm: `ui_contrast.py` mọi cặp ≥ 4,5:1, viền control ≥ 3:1, hai giao diện, hai nền tảng, ba màu chế độ; `ui_census.py` tên bo góc cũ về 0, `text-white` trên nền nhấn về 0; bộ chuẩn hai nền tảng + `--compare`; mở ảnh sáng: settings-general (công tắc tắt), journey, listening, istqb/home, code/course, result-ok 390.
+- Test sẽ phải sửa có chủ đích: `tests/e2e/routes.spec.ts:118` (selector bo góc → `data-testid`, làm trước khi đổi tên); `tests/visual/desktop.spec.ts:257` (cùng lý do). `docs/screenshots/` đổi.
+
+**Lát 1.2 – thang chữ, chữ code, nút**
+- File: hai `styles.css` (`@theme` vai trò `caption`, `footnote`, `body`, `body-lg`, `body-read` (máy tính), `subtitle`, `title`, `display` bằng rem; điện thoại `body { font-size: var(--text-body) }`, `caption` `max(12px, 0.75rem)`; `pre`/`code` qua `--default-mono-font-family`; không đổi `font-size` của `html`). Đổi cơ học bằng script, theo nhóm thư mục, mỗi nhóm một commit: mọi cỡ tùy ý → vai trò gần nhất; máy tính `text-xs`→`caption`, `text-sm`→`body`, `text-base`→`body-lg`, `text-xl`→`subtitle`; điện thoại `text-xs`→`caption`, `text-xl`→`subtitle`, `text-2xl`→`title`. Điện thoại: `web/src/App.tsx` (nhãn chế độ, nhãn thanh tab theo cỡ người học), `web/src/components/Markdown.tsx`, `web/src/lib/prefs.ts` (mức "Nhỏ" không đưa ô nhập dưới 16px), `web/src/screens/en/vocab/Levels.tsx` (câu ví dụ, phiên âm lên `body`). Font code: `src/modules/code/renderer/components/JavaCode.tsx`, `web/src/screens/code/parts.tsx`, `web/src/screens/code/course/parts.tsx`.
+- Nút: `src/renderer/src/components/ui/index.tsx` `Button` có `shrink-0 whitespace-nowrap`, ghost/secondary vô hiệu không nền đặc, `data-variant`; kiểm `WordEditor.tsx` ("Tra từ", "Hỏi AI") và `VoaLessonPage.tsx` (nút loa). `web/src/components/ui.tsx`: `sm` vẫn có vùng chạm ≥ 44px, nút chính không dùng `sm` (rà các chỗ `variant="primary" size="sm"`), `Segmented` `min-h-11`, `data-variant`.
+- Phát hiện: d-cross-07, d-shell-ds-03, p-cross-05, p-shell-core-09, d-code-01, p-code-01, p-cross-21, p-en-a-06, d-en-receptive-03, p-cross-04.
+- Cách kiểm: `ui_census.py` (cỡ tùy ý ngoài danh sách cho phép 0; cỡ Tailwind mặc định chưa có vai trò giảm), probe chữ < 12px = 0 (điện thoại trừ nhãn thanh tab), `layoutProbe` 0 nút gãy dòng, vùng chạm của `Segmented`; bộ chuẩn hai nền tảng + `--compare`; xem kỹ màn dày (bài học ISTQB, bài phát âm, Phòng nói, bảng Phân tích) ở 1024 và 320.
+- Test sẽ phải sửa có chủ đích: không dự kiến test đỏ; ảnh `docs/screenshots/` đổi.
+
+**Lát 1.8 – hàng rào chỉ cho giảm**
+- File: `tests/unit/ui-tokens.test.ts` (mới, chạy trong `npm test`): so màu, bo góc, bóng có ở cả hai file theo từng giao diện; danh sách token riêng (máy tính `--accent-2`, `--color-accent-2`, `--brand-bg`, `--brand-mark`, `--cefr-*`, `--chevron`, `--display-font`, `--radius-3xl`, `--shadow-flyout`, `data-accent`; điện thoại `--font-code`); bỏ qua font, riêng `--font-sans` điện thoại phải có `-apple-system`; vai trò cỡ chữ mỗi file so với cột của chính nó ở bảng 4.2; màu nhấn điện thoại khớp `src/shared/modeAccents.ts`. `scripts/ui-metrics.cjs`: chặn cứng bằng 0 từ GĐ1a cho cỡ chữ tùy ý dưới 12px, cặp màu dưới ngưỡng, `text-white` trên nền nhấn; mọi số khác không vượt mốc; số nút/thẻ tự dựng chỉ báo cáo (ExamKit miễn). `scripts/ui_allowlist.json` ghi từng file kèm lý do. `scripts/ui_metrics_baseline.json` hạ xuống số mới. Cột "chặn cứng từ" trong bảng Số đo.
+- Phát hiện: (không).
+- Cách kiểm: `npm test` (test mới xanh; thử làm sai một token cục bộ để thấy đỏ rồi trả lại), `npm run ui:metrics -- --check` đạt, thử đưa một `text-[11px]` tạm để thấy `--check` báo lỗi rồi bỏ.
+- Test sẽ phải sửa có chủ đích: không có (test mới).
+
+**Lát 1.3 – biểu đồ và SVG có chữ (có P0)**
+- File: `ChartAxis` (helper trục, chữ ≥ 12px theo cỡ hiển thị thật, màu `--muted`, không co giãn theo bề rộng) cho máy tính (`src/renderer/src/components/ui/`) và điện thoại (`web/src/components/`); **P0** `src/modules/ielts/renderer/components/ChartView.tsx`, `web/src/screens/en/ielts/ChartView.tsx` (nhãn trục đúng giá trị gốc, màu `--chart-1`… thay hex); `src/modules/game/renderer/charts/{BarChart,Heatmap,RadarChart}.tsx`; `src/modules/vocabulary/renderer/components/StatsHeader.tsx` (dự báo 14 ngày); `src/modules/writing/renderer/components/shared.tsx` (xu hướng một điểm); `src/modules/game/renderer/components/AdventureMap.tsx`; điện thoại `web/src/screens/en/adventure/charts.tsx`, `web/src/screens/en/coach/parts.tsx`, `BarChart` trong `web/src/components/ui.tsx`.
+- Phát hiện: d-en-productive-01 (P0), d-en-home-14, p-en-b-12, d-en-receptive-06, d-en-productive-17, d-en-home-11.
+- Cách kiểm: ảnh `english__ielts-writing` ở 1024 và 1280 (máy tính) và 390 (điện thoại), đối chiếu từng nhãn trục với số liệu gốc trong `src/content/packs/ielts-bandready/writing.json`; probe chữ < 12px; ảnh coach, stats, vocabulary 1024, writing-history, game, adventure-stats 390.
+- Test sẽ phải sửa có chủ đích: không dự kiến.
+
+**Sau 1.3:** cổng phát hành A §6.5 (cổng kiểm tra, bộ chuẩn hai nền tảng, `ui:metrics --check`, `--compare` với `gd1a-before`, bài luyện 5 câu Playwright, duyệt C), phát hành cả hai nền tảng.
 
 ## File đang sửa chưa commit
 - `docs/ux-upgrade/**` – tài liệu kế hoạch, commit cùng GĐ0 (chặng 3 sửa PROGRESS.md và cột "Hiện tại" ở PLAN §1)
@@ -30,6 +64,7 @@
 - Trình duyệt: máy tính Electron 44.10.2 (Chromium 152.0.7977.169); điện thoại Edge 158.0.4370.61 (channel msedge). `--compare` từ chối so hai bộ khác phiên bản: đổi Electron hay Edge thì chụp lại mốc gần nhất trước khi so.
 - Các lượt chụp kiểm độ ổn định (`det-a-*`, `det-b-*`) và ảnh thử (`dev-phone`, `dev-desktop`, `trial3`) đã xóa.
 - Ảnh rà soát gốc: `%LOCALAPPDATA%\bt-ui-baseline\audit-2026-12-08\`
+- **GĐ1a "trước"** (bộ chuẩn, mốc so sánh của GĐ1a): `test-results/ui-shots/gd1a-before/desktop` (533 ảnh, 63 ảnh dài đã cắt, 8 tấm tổng hợp, 1 màn bỏ qua, 83 MB, chụp 392 s) và `test-results/ui-shots/gd1a-before/phone` (484 ảnh, 70 ảnh dài đã cắt, 10 tấm tổng hợp, 5 màn bỏ qua, 115 MB, chụp 390 s). Chụp ngày 10/12/2026 trên HEAD `006ea39`, cùng Electron 44.10.2 và Edge như mốc GĐ0. `--compare` với `test-results/ui-shots/baseline/<nền tảng>`: 0 ảnh đổi (533 và 484 giữ nguyên; phần khác danh sách là bộ mở rộng chỉ có ở mốc). Giữ tới hết GĐ1a.
 
 ### Độ ổn định và thời gian (bộ chuẩn)
 - Máy tính: 533 ảnh, 119 tên màn (112 màn + trạng thái). Lần 1 (có build) 465 s, lần 2 (`--no-build`) 423 s. So hai lần: 0 màn đổi ở ngưỡng 0,1%. Ở ngưỡng 0: 23 ảnh lệch dưới 0,02% (khử răng cưa chữ; trang kết quả đề mẫu ghi "Thời gian làm 0:13/0:14" vì thời gian làm câu tính theo giờ thật khi harness làm bài).
@@ -97,6 +132,7 @@
 | 09/12/2026 | 0.10 | `scripts/ios_publish.py --notes/--notes-file/--dry-run` ghi ghi chú vào release `ios` và `localizedDescription` | ee95b74 | – | – |
 | 09/12/2026 | cổng | typecheck xanh; lint xanh; vitest 1156 đạt, 1 đỏ (`tests/integration/abuse-data.test.ts` giới hạn 300 ms: `search:query` 306 ms khi cả bộ chạy song song; chạy riêng file 34/34 xanh, 52 ms); e2e 66/66; test:phone 4/4; `ui:metrics --check` đạt | – | test hiệu năng phụ thuộc tải máy, không do GĐ0 | – |
 | 09/12/2026 | duyệt | Sửa sau duyệt độc lập: `ui-metrics --write-baseline` giữ min(cũ, mới) từng số (thêm `--reset-baseline` để ghi đè), `--check` báo lỗi khi số trong mốc bị thiếu; harness máy tính xóa `LQ_CLOUD_URL`/`LQ_CLOUD_ANON_KEY` trước khi mở app; chính tả xóa/khóa trong chú thích. Chạy lại: vitest 1157 đạt, typecheck xanh, `ui:metrics --check` đạt | ee95b74 | – | – |
+| 10/12/2026 | GĐ1a bước 1–3 | Định hướng; chụp "trước" bộ chuẩn hai nền tảng vào `gd1a-before`, so với mốc GĐ0 (0 đổi); lọc `findings.json` theo việc 1.1/1.2/1.3/1.8; ghi kế hoạch lát GĐ1a ở "Đang làm". Không đổi mã nguồn | (commit này) | thêm vào kế hoạch 1.1c: `tests/visual/desktop.spec.ts:257` cũng chọn theo class bo góc (`.rounded-xl.bg-surface-2`), PLAN chỉ ghi `routes.spec.ts:118` | gd1a-before |
 
 ## Duyệt độc lập
 - 09/12/2026 (GĐ0): 0 P0, 2 P1 (vitest chưa xanh; `--write-baseline` có thể nâng mốc) – đã sửa, vitest chạy lại xanh 1157. P2 đã sửa: chú thích điểm đề, biến cloud, chính tả, ghi lệch so với PLAN. P2 để lại: xem "Đề xuất ngoài phạm vi".
