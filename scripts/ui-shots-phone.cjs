@@ -728,6 +728,19 @@ async function run(sh) {
     const englishExtra = [
       { mode: 'english', screen: 'today', state: 'focus', route: '/', keepFocus: true, noTall: true, act: press(['Tab', 'Tab', 'Tab', 'Tab']) },
       { mode: 'english', screen: 'journey-lesson', state: 'notfound', route: '/journey/course/khong-co' },
+      // Đăng xuất có hộp xác nhận (PLAN UX 3.8): nói việc chưa gửi, bài thi dở, cần mạng để đăng nhập lại
+      {
+        mode: 'shared',
+        screen: 'settings',
+        state: 'signout-confirm',
+        route: '/settings',
+        noTall: true,
+        act: async (page) => {
+          await page.getByTestId('settings-sign-out').click({ timeout: 5000 })
+          await sleep(300)
+        },
+        after: backdrop,
+      },
       { mode: 'english', screen: 'journey-unit-test', state: 'notfound', route: '/journey/test' },
       // Việc cần AI báo trước khi ngoại tuyến (PLAN UX 3.7): mở trang khi có mạng rồi mới tắt mạng
       ...[

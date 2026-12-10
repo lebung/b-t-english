@@ -1,4 +1,5 @@
 import {
+  AlarmClock,
   BarChart3,
   BookA,
   BookOpen,
@@ -15,6 +16,7 @@ import {
   Map as MapIcon,
   Loader2,
   Settings as SettingsIcon,
+  Sparkles,
   Target,
 } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
@@ -22,13 +24,21 @@ import { HashRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } f
 import { useFocusSlot } from './components/Focus'
 import { SyncBanner, SyncButton, useSyncStatus } from './components/SyncStatus'
 import { useActionSlot, usePage } from './components/Page'
-import { cx, Sheet } from './components/ui'
+import { Banner, Button, buttonClass, cx, Sheet } from './components/ui'
 import { useT, type MsgKey } from './i18n'
 import { localDay, studyDays } from './lib/daily'
 import { CoachHabitTracker } from './lib/en-path/coachTracker'
+import { nextStep } from './lib/en-path/journey'
 import { reminderDue } from './lib/reminder'
 import { PHONE_REDIRECTS } from './lib/routes'
-import { OPEN_SIDESTORE_URL, isNativeApp, latestIosVersion, newerThan } from './lib/update'
+import {
+  OPEN_SIDESTORE_URL,
+  UPDATE_SEEN_KEY,
+  isNativeApp,
+  latestIosRelease,
+  shouldShowUpdate,
+  type IosRelease,
+} from './lib/update'
 import { usePrefs } from './usePrefs'
 import { LearnHub } from './screens/LearnHub'
 import { Login } from './screens/Login'
@@ -38,7 +48,7 @@ import { Setup } from './screens/Setup'
 import { Stats } from './screens/Stats'
 import { Today } from './screens/Today'
 import { Tutor } from './screens/Tutor'
-import { APP_VERSION, client, useApp, type Mode } from './store'
+import { APP_VERSION, client, kv, useApp, type Mode } from './store'
 
 // Màn ISTQB và Code tải khi cần (đề, bài học khá nặng)
 const IstqbHome = lazy(() => import('./screens/istqb/Home'))
@@ -124,6 +134,7 @@ const TABS: Record<Mode, Tab[]> = {
 }
 
 const MODE_HOME: Record<Mode, string> = { english: '/', istqb: '/istqb', code: '/code' }
+const NUDGE_SNOOZE_KEY = 'lq.nudge.snoozed'
 const MODE_ICON: Record<Mode, typeof Home> = { english: Languages, istqb: ClipboardCheck, code: Code2 }
 const MODES: Mode[] = ['english', 'istqb', 'code']
 
@@ -267,16 +278,31 @@ function Shell({ children }: { children: ReactNode }) {
   const mainRef = useRef<HTMLElement>(null)
   const [prefs] = usePrefs()
   const cache = useApp((s) => s.cache)
-  const [hideNudge, setHideNudge] = useState(false)
-  const [newVersion, setNewVersion] = useState<string | null>(null)
-  // App iOS: kiểm tra bản mới mỗi lần mở
+  const today = localDay(new Date())
+  // "Để sau" của dải nhắc học: ẩn tới hết hôm nay, nhớ trong máy (không đồng bộ)
+  const [snoozed, setSnoozed] = useState(() => kv.get(NUDGE_SNOOZE_KEY) === today)
+  const [update, setUpdate] = useState<IosRelease | null>(null)
+  // App iOS: kiểm tra bản mới mỗi lần mở; bản đã bấm "Để sau" thì không báo lại (một lần cho mỗi bản)
   useEffect(() => {
     if (!isNativeApp()) return
-    void latestIosVersion().then((v) => {
-      if (v && newerThan(v, APP_VERSION)) setNewVersion(v)
+    void latestIosRelease().then((r) => {
+      if (r && shouldShowUpdate(r.version, APP_VERSION, kv.get(UPDATE_SEEN_KEY))) setUpdate(r)
     })
   }, [])
-  const nudge = !hideNudge && reminderDue(prefs.reminderTime, studyDays(cache).has(localDay(new Date())), new Date())
+  const dismissUpdate = () => {
+    if (update) kv.set(UPDATE_SEEN_KEY, update.version)
+    setUpdate(null)
+  }
+  const nudge = !snoozed && reminderDue(prefs.reminderTime, studyDays(cache).has(today), new Date())
+  const snooze = () => {
+    kv.set(NUDGE_SNOOZE_KEY, today)
+    setSnoozed(true)
+  }
+  // "Học ngay": bước tiếp theo của Hôm nay (Tiếng Anh) hoặc trang Hôm nay của chế độ đang dùng
+  const studyNow = () => {
+    setSnoozed(true)
+    navigate(mode === 'english' ? nextStep(cache, new Date()).route : MODE_HOME[mode])
+  }
 
   // Cỡ chữ theo tài khoản: mọi kích thước rem trong app co giãn theo
   useEffect(() => {
@@ -337,11 +363,7 @@ function Shell({ children }: { children: ReactNode }) {
           <div ref={focusRef} className="min-h-12" />
         </header>
       ) : (
-        <header
-          className="pt-safe sticky top-0 z-10 bg-layer"
-          data-testid="app-header"
-          data-sync={sync.kind}
-        >
+        <header className="pt-safe sticky top-0 z-10 bg-layer" data-testid="app-header" data-sync={sync.kind}>
           {/* Một dòng: [Quay lại] [Tiêu đề] [chip chế độ ở trang đầu] … [đồng bộ] [Cài đặt] (PLAN UX 3.5) */}
           <div className="flex h-14 items-center gap-1 border-b border-line px-1">
             {detail || path === '/settings' ? (
@@ -402,39 +424,44 @@ function Shell({ children }: { children: ReactNode }) {
             </div>
           }
         >
-          {newVersion && !detail?.focus && (
-            <div className="mb-3 flex items-center gap-2 rounded-card border border-accent/40 bg-accent/10 px-3 py-2 text-sm">
-              <span className="flex-1">
-                Có bản {newVersion} mới. Bật LocalDevVPN, mở SideStore, tab Updates, bấm Update.
-              </span>
-              <a
-                href={OPEN_SIDESTORE_URL}
-                className="min-h-11 content-center px-2 text-caption font-semibold text-accent"
-              >
-                Mở SideStore
-              </a>
-              <button
-                type="button"
-                className="min-h-11 px-2 text-caption font-semibold text-muted"
-                onClick={() => setNewVersion(null)}
-              >
-                Để sau
-              </button>
-            </div>
+          {update && !detail?.focus && (
+            <Banner
+              icon={<Sparkles className="size-4 text-accent" />}
+              dismissLabel={t('banner.later')}
+              onDismiss={dismissUpdate}
+              testId="update-banner"
+              primary={
+                <a href={OPEN_SIDESTORE_URL} className={buttonClass('primary', 'sm')}>
+                  {t('update.open')}
+                </a>
+              }
+            >
+              <div className="font-semibold">{t('update.title', { v: update.version })}</div>
+              {update.notes.length > 0 && (
+                <ul className="mt-1 list-disc space-y-0.5 pl-4 text-muted">
+                  {update.notes.map((n, i) => (
+                    <li key={i}>{n}</li>
+                  ))}
+                </ul>
+              )}
+              <div className="mt-1 text-caption text-muted">{t('update.how')}</div>
+            </Banner>
           )}
           {nudge && !detail?.focus && (
-            <div className="mb-3 flex items-center gap-2 rounded-card border border-warning/40 bg-warning/10 px-3 py-2 text-sm">
-              <span className="flex-1">
-                Đã tới giờ học ({prefs.reminderTime}) mà hôm nay bạn chưa học. Vài câu thôi!
-              </span>
-              <button
-                type="button"
-                className="min-h-11 px-2 text-caption font-semibold text-muted"
-                onClick={() => setHideNudge(true)}
-              >
-                Để sau
-              </button>
-            </div>
+            <Banner
+              tone="warning"
+              icon={<AlarmClock className="size-4 text-warning" />}
+              dismissLabel={t('banner.later')}
+              onDismiss={snooze}
+              testId="study-nudge"
+              primary={
+                <Button variant="primary" size="sm" onClick={studyNow}>
+                  {t('nudge.go')}
+                </Button>
+              }
+            >
+              {t('nudge.text', { time: prefs.reminderTime ?? '' })}
+            </Banner>
           )}
           {children}
         </Suspense>

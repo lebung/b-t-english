@@ -429,6 +429,48 @@ export function NeedsNetworkNotice({ children }: { children: ReactNode }) {
   )
 }
 
+/**
+ * Dải báo đầu trang của khung app (nhắc học, bản mới; PLAN 3.8): biểu tượng, chữ, một nút chính và "Để sau".
+ * Nút cao 44px; khổ hẹp thì hai nút xuống hàng dưới chữ, không bóp chữ.
+ */
+export function Banner({
+  tone = 'accent',
+  icon,
+  children,
+  primary,
+  dismissLabel = 'Để sau',
+  onDismiss,
+  testId,
+}: {
+  tone?: 'accent' | 'warning'
+  icon?: ReactNode
+  children: ReactNode
+  primary?: ReactNode
+  dismissLabel?: string
+  onDismiss?: () => void
+  testId?: string
+}) {
+  const tones = { accent: 'border-accent/40 bg-accent/10', warning: 'border-warning/40 bg-warning/10' }
+  return (
+    <div className={cn('mb-3 rounded-card border px-3 py-2.5 text-sm', tones[tone])} role="status" data-testid={testId}>
+      <div className="flex items-start gap-2">
+        {icon && <span className="mt-0.5 shrink-0">{icon}</span>}
+        <div className="min-w-0 flex-1">{children}</div>
+      </div>
+      {(primary || onDismiss) && (
+        <div className="mt-2 flex flex-wrap justify-end gap-2">
+          {onDismiss && (
+            <Button variant="ghost" size="sm" onClick={onDismiss}>
+              {dismissLabel}
+            </Button>
+          )}
+          {primary}
+        </div>
+      )}
+    </div>
+  )
+}
+
 // Vòng quay chờ
 export function Spinner() {
   return <Loader2 className="size-5 animate-spin text-muted" />

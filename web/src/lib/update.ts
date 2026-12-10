@@ -26,15 +26,52 @@ export function versionOfRelease(r: unknown): string | null {
   return m ? m[1]! : null
 }
 
-export async function latestIosVersion(fetchImpl: typeof fetch = fetch): Promise<string | null> {
+/**
+ * Ghi chú phát hành trong thân release (scripts/ios_publish.py, PLAN UX 0.10): phần trước đoạn cuối
+ * "Bản iOS x cho AltStore…". Bỏ dòng trống, tiêu đề markdown và dấu gạch đầu dòng; tối đa `max` dòng.
+ */
+export function releaseNotes(r: unknown, max = 5): string[] {
+  const body = (r as { body?: unknown } | null)?.body
+  if (typeof body !== 'string') return []
+  const paras = body
+    .replace(/\r\n?/g, '\n')
+    .split(/\n\s*\n/)
+    .filter((p) => !/^\s*Bản iOS \S+ cho AltStore/.test(p))
+  return paras
+    .flatMap((p) => p.split('\n'))
+    .map((l) => l.replace(/^\s*(?:#+|[-*•]|\d+[.)])\s*/, '').trim())
+    .filter(Boolean)
+    .slice(0, max)
+}
+
+export interface IosRelease {
+  version: string
+  notes: string[]
+}
+
+// Bản mới nhất và ghi chú của nó; API GitHub cho phép gọi từ trình duyệt (CORS)
+export async function latestIosRelease(fetchImpl: typeof fetch = fetch): Promise<IosRelease | null> {
   try {
     const res = await fetchImpl(`https://api.github.com/repos/${RELEASES_REPO}/releases/tags/${IOS_TAG}`, {
       headers: { accept: 'application/vnd.github+json' },
     })
-    return res.ok ? versionOfRelease(await res.json()) : null
+    if (!res.ok) return null
+    const r: unknown = await res.json()
+    const version = versionOfRelease(r)
+    return version ? { version, notes: releaseNotes(r) } : null
   } catch {
     return null
   }
+}
+
+export async function latestIosVersion(fetchImpl: typeof fetch = fetch): Promise<string | null> {
+  return (await latestIosRelease(fetchImpl))?.version ?? null
+}
+
+// Banner bản mới: "Để sau" ghi nhớ theo bản, nên mỗi bản chỉ báo một lần (lưu trong máy, không đồng bộ)
+export const UPDATE_SEEN_KEY = 'lq.update.dismissed'
+export function shouldShowUpdate(latest: string | null, current: string, dismissed: string | null): boolean {
+  return !!latest && newerThan(latest, current) && dismissed !== latest
 }
 
 // Chỉ app iOS (Capacitor) mới cần dải này; trình duyệt luôn chạy bản mới nhất

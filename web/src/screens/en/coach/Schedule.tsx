@@ -1,6 +1,8 @@
-// Lịch nhắc của Huấn luyện AI (ScheduleTab của desktop), chỉ xem trên điện thoại
+// Lịch nhắc của Huấn luyện AI (ScheduleTab của desktop), chỉ xem trên điện thoại.
+// Trạng thái mỗi lịch là chữ trung tính, không phải chip trông như công tắc; kênh Telegram chưa kết nối
+// thì ghi rõ "chưa kết nối", không hiện như đang bật (PLAN UX 3.8, p-en-b-20)
 // Lịch do máy tính đẩy lên máy chủ (notification_schedules); bot Telegram gửi theo lịch này
-import { Bell, Info, Send } from 'lucide-react'
+import { AlertTriangle, Bell, Info, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SCHEDULE_META, WEEKDAYS_SUN_FIRST } from '@modules/coach/renderer/meta'
@@ -75,10 +77,9 @@ export default function Schedule() {
         <span className="flex items-start gap-2">
           <Info className="mt-0.5 size-4 shrink-0 text-accent" />
           <span>
-            Lịch gửi bản tin sáng, nhắc học buổi tối và báo cáo được đặt trên <b>máy tính</b> (Huấn luyện AI → Lịch
-            nhắc) hoặc qua <b>bot Telegram</b>. Ở đây chỉ xem. Muốn điện thoại tự nhắc học, đặt giờ nhắc trong{' '}
+            Chỉ xem: lịch đặt trên máy tính hoặc bot Telegram. Nhắc học trên điện thoại:{' '}
             <Link to="/settings" className="font-semibold text-accent">
-              Cài đặt
+              Cài đặt → Thông báo
             </Link>
             .
           </span>
@@ -125,14 +126,27 @@ export default function Schedule() {
                   <div className="flex items-center gap-2">
                     <Bell className="size-4 shrink-0 text-faint" />
                     <span className="flex-1 font-semibold">{meta.title.vi}</span>
-                    <Chip tone={cfg.enabled ? 'success' : 'neutral'}>{cfg.enabled ? 'Bật' : 'Tắt'}</Chip>
                   </div>
                   <p className="mt-1 text-sm text-muted">{meta.body.vi}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5 text-caption">
-                    <Chip>{when}</Chip>
-                    {cfg.channels.telegram && <Chip>Telegram</Chip>}
-                    {cfg.channels.app && <Chip>Thông báo máy tính</Chip>}
-                  </div>
+                  <p className="mt-2 text-caption text-muted" data-testid="schedule-state">
+                    <span className={cfg.enabled ? 'font-semibold text-text' : undefined}>
+                      {cfg.enabled ? 'Đang bật' : 'Đang tắt'}
+                    </span>{' '}
+                    · {when}
+                  </p>
+                  {(cfg.channels.telegram || cfg.channels.app) && (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-caption">
+                      {cfg.channels.telegram &&
+                        (st.telegram ? (
+                          <Chip>Telegram</Chip>
+                        ) : (
+                          <Chip className="border border-dashed border-line-strong bg-transparent font-normal">
+                            <AlertTriangle className="size-3" /> Telegram chưa kết nối
+                          </Chip>
+                        ))}
+                      {cfg.channels.app && <Chip>Thông báo máy tính</Chip>}
+                    </div>
+                  )}
                   {cfg.enabled && next && <p className="mt-1.5 text-caption text-faint">Lần tới: {fmt(next.at)}</p>}
                 </Card>
               )
