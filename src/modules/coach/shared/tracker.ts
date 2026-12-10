@@ -45,6 +45,12 @@ const KNOWN_MODULES = new Set([
   'coach',
   'settings',
   'library',
+  // Module có hoạt động riêng trong activity_log: lượt xem trang cùng tên để một dòng theo module có đủ phút học
+  // và phút mở app; 'istqb' và 'code' còn để "Xóa quá trình học" theo chế độ xóa đúng lượt xem (resetScope)
+  'voa',
+  'ielts',
+  'istqb',
+  'code',
 ])
 
 // Module (khu vực tính năng) của một hash route

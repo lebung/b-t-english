@@ -62,6 +62,34 @@ test('Grammar Kingdom: complete a drill and earn XP', async () => {
   expect(await totalXp(page)).toBeGreaterThan(before)
 })
 
+// PLAN 3.6: các trang cũ đã gộp vào một mục thanh bên (Q2) vẫn mở bằng đường dẫn cũ, mục gộp sáng và đúng tab
+test('Merged sidebar items: old paths open their page, light the merged item and select the right tab', async () => {
+  const { page } = lq
+  const cases = [
+    { route: '/journey', page: 'page-journey', item: 'Hành trình', tab: 'journey' },
+    { route: '/journey/course', page: 'page-journey', item: 'Hành trình', tab: 'course' },
+    { route: '/voa', page: 'page-voa', item: 'Hành trình', tab: 'voa' },
+    { route: '/stats', page: 'page-stats', item: 'Tiến độ', tab: 'stats' },
+    { route: '/game', page: 'page-game', item: 'Tiến độ', tab: 'game' },
+    { route: '/coach', page: 'page-coach', item: 'Tiến độ', tab: 'coach' },
+    { route: '/coach/schedule', page: 'page-coach', item: 'Tiến độ', tab: 'coach' },
+  ]
+  for (const c of cases) {
+    await go(page, c.route)
+    await expect(page.getByTestId(c.page).first(), c.route).toBeVisible()
+    const lit = page.getByTestId('sidebar').locator('[aria-current="page"]')
+    await expect(lit, c.route).toHaveCount(1)
+    await expect(lit, c.route).toContainText(c.item)
+    await expect(page.getByTestId(`section-tab-${c.tab}`), c.route).toHaveAttribute('aria-selected', 'true')
+  }
+  // Bấm tab mở trang cũ của tab đó
+  await go(page, '/stats')
+  await page.getByTestId('section-tab-coach').click()
+  await expect(page.getByTestId('page-coach').first()).toBeVisible()
+  expect(await page.evaluate(() => window.location.hash)).toBe('#/coach')
+  await expectNoSeriousErrors(lq.consoleErrors)
+})
+
 test('Programming mode: switch modes, take the placement, open an exercise with the editor', async () => {
   const { page } = lq
   await go(page, '/')

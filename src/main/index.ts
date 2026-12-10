@@ -29,6 +29,7 @@ import { importLegacyTelegramConfig } from './kernel/telegram/legacy'
 import { startCloudServices } from './kernel/cloud/background'
 import { UpdateService, type UpdaterLike } from './update/updateService'
 import { readE2eSeam } from './e2eSeam'
+import { TRAY_ROUTES, UPDATE_READY_ROUTE } from './appRoutes'
 
 // Chế độ dev: chỉ khi chạy từ mã nguồn và có URL renderer
 const isDev = !app.isPackaged && !!process.env.ELECTRON_RENDERER_URL
@@ -243,7 +244,7 @@ function createUpdateService(k: Kernel): UpdateService {
         vi
           ? `Bản ${version} đã tải xong. Mở ứng dụng và bấm "Cập nhật ngay" để cài.`
           : `Version ${version} is ready. Open the app and click "Update now" to install it.`,
-        '/settings/about',
+        UPDATE_READY_ROUTE,
       )
     },
     // Đẩy nốt dữ liệu đồng bộ rồi ghi DB trước khi cài bản mới
@@ -285,8 +286,8 @@ function createTray() {
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: vi ? 'Mở B&T English' : 'Open B&T English', click: () => showWindow() },
-      { label: vi ? 'Ôn thẻ' : 'Review cards', click: () => showWindow('/vocabulary/review') },
-      { label: vi ? 'Huấn luyện AI' : 'AI coach', click: () => showWindow('/coach') },
+      { label: vi ? 'Ôn thẻ' : 'Review cards', click: () => showWindow(TRAY_ROUTES.review) },
+      { label: vi ? 'Huấn luyện AI' : 'AI coach', click: () => showWindow(TRAY_ROUTES.coach) },
       { type: 'separator' },
       {
         label: vi ? 'Thoát hẳn' : 'Quit',
