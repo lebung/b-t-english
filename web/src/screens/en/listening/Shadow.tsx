@@ -3,6 +3,7 @@
 import { CheckCircle2, Mic, Play, Square, ThumbsUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { ListeningTrack } from '@shared/content'
+import { posLabel } from '@shared/roomText'
 import { ActionBar, Button, Card, Chip, Notice, Toggle, cx } from '../../../components/ui'
 import { MicNotice } from '../../../components/Record'
 import { aiErrorText, transcribe } from '../../../lib/ai'
@@ -177,7 +178,7 @@ export function ShadowStage({
             <div className="min-w-0 flex-1">
               <span className="font-semibold">{v.word}</span>{' '}
               <span className="font-mono text-caption text-muted">{v.ipa}</span>{' '}
-              <span className="text-caption italic text-faint">{v.pos}</span>
+              <span className="text-caption italic text-faint">{posLabel(v.pos)}</span>
               <p className="text-sm">{v.meaningVi}</p>
               <p className="text-caption italic text-muted">{v.example}</p>
             </div>

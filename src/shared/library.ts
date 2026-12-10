@@ -117,6 +117,27 @@ const TOPIC_VI: Record<string, string> = {
   identity: 'Bản sắc',
   ethics: 'Đạo đức',
   robots: 'Robot',
+  // Chủ đề kịch bản hội thoại (gói Cadence)
+  networking: 'Làm quen công việc',
+  'work updates': 'Cập nhật công việc',
+  appointments: 'Lịch hẹn',
+  'product review': 'Góp ý sản phẩm',
+  'project communication': 'Trao đổi dự án',
+  storytelling: 'Kể chuyện',
+  career: 'Nghề nghiệp',
+  negotiation: 'Thương lượng',
+  'client communication': 'Làm việc với khách hàng',
+  // Chủ đề từ điển có sẵn
+  describing: 'Miêu tả',
+  actions: 'Hành động',
+  academic: 'Học thuật',
+  people: 'Con người',
+  emotions: 'Cảm xúc',
+  time: 'Thời gian',
+  'daily-life': 'Đời sống hằng ngày',
+  society: 'Xã hội',
+  places: 'Địa điểm',
+  business: 'Kinh doanh',
 }
 
 /**

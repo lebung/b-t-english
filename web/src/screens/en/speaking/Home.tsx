@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
 import { aboveLevel, continueLabel, pickLibraryItems } from '@shared/library'
+import { speakingTitle } from '@shared/roomText'
 import { ContinueCard, LibraryHeader, LibraryRow } from '../../../components/Library'
 import { usePageTitle } from '../../../components/Page'
 import { FilterChips } from '../../../components/panels'
@@ -78,12 +79,12 @@ function Home() {
           first && (
             <ContinueCard
               label={continueLabel(pick.mode, level)}
-              title={first.title}
+              title={speakingTitle(first.title)}
               meta={promptMeta(first)}
               action="Bắt đầu luyện nói"
               icon={<Mic className="size-5" />}
               onAction={() => open(first.id)}
-              more={rest.map((p) => ({ key: p.id, title: p.title, meta: promptMeta(p), onOpen: () => open(p.id) }))}
+              more={rest.map((p) => ({ key: p.id, title: speakingTitle(p.title), meta: promptMeta(p), onOpen: () => open(p.id) }))}
               testId="speaking-next"
             />
           )
@@ -154,7 +155,7 @@ function Home() {
           {shown.map((p) => (
             <LibraryRow
               key={p.id}
-              title={p.title}
+              title={speakingTitle(p.title)}
               cefr={p.cefr}
               above={aboveLevel(p.cefr, level)}
               meta={promptMeta(p)}

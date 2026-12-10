@@ -2,6 +2,7 @@
 import { Pencil, Star, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { posLabel, wordTopic } from '@shared/roomText'
 import { usePageTitle } from '../../../components/Page'
 import { Button, Card, Chip, NotFoundState, Notice, Sheet } from '../../../components/ui'
 import { deleteWordRows, getItem, SOURCE_LABEL, STATE_LABEL, updateWordRows } from '../../../lib/en-core/vocab'
@@ -54,9 +55,9 @@ export default function WordPage() {
             <h1 className="break-words font-display text-title font-semibold">{item.word}</h1>
             <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-muted">
               {item.ipa && <span>{item.ipa}</span>}
-              {item.pos && <span className="italic">{item.pos}</span>}
+              {posLabel(item.pos) && <span className="italic">{posLabel(item.pos)}</span>}
               {item.cefr && <Chip tone="accent">{item.cefr}</Chip>}
-              {item.topic && <Chip>{item.topic}</Chip>}
+              {item.topic && <Chip>{wordTopic(item.topic)}</Chip>}
             </div>
           </div>
           <SpeakButton text={item.word} />

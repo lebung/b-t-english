@@ -151,9 +151,7 @@ export default function Sentence({ prompt }: { prompt: PromptItem }) {
             </Button>
           )}
         </div>
-        <p className="mt-2 text-sm text-muted">
-          {isRepeat ? 'Nghe rồi nhắc lại theo trí nhớ, không nhìn chữ.' : 'Nghe rồi nói theo cùng tốc độ và nhịp điệu.'}
-        </p>
+        {/* Hướng dẫn của bài đã ở đầu trang, không nhắc lại trong thẻ câu (PLAN UX 4.11) */}
         <div className="mt-3">
           <RecordStatus
             phase={rec.phase}

@@ -300,7 +300,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
         <Card padding="sm">
           <div className="flex items-center gap-2">
             <span className="min-w-0 flex-1 truncate text-sm font-bold" style={{ color: speaker?.color }}>
-              {speaker ? speaker.name : <span className="font-normal italic text-muted">Người dẫn chuyện</span>}
+              {speaker ? speaker.name : <span className="font-normal italic text-muted">Người dẫn truyện</span>}
             </span>
             <SpeakButton text={line.text} />
           </div>
@@ -466,7 +466,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
                   <div key={i} className="flex items-start gap-1">
                     <div className="min-w-0 flex-1 py-1.5">
                       <div className="text-caption font-bold" style={{ color: c?.color }}>
-                        {c?.name ?? 'Người dẫn chuyện'}
+                        {c?.name ?? 'Người dẫn truyện'}
                       </div>
                       <p className={cx('text-body', !c && 'italic text-muted')}>{l.text}</p>
                       {subs !== 'en' && <p className="text-caption text-faint">{l.translationVi}</p>}

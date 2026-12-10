@@ -144,7 +144,7 @@ export function DictationStage({
         title={variant === 'gap' ? 'Hoàn thành điền từ' : 'Hoàn thành chép chính tả'}
         onRetry={() => restart()}
         onNext={onNext}
-        nextLabel="Nói đuổi & ôn lại"
+        nextLabel="Sang chặng Nói đuổi"
       />
     )
   if (!line) return null

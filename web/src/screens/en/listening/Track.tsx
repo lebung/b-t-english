@@ -17,6 +17,7 @@ import {
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import type { ListeningTrack } from '@shared/content'
+import { topicLabel } from '@shared/library'
 import { usePageTitle } from '../../../components/Page'
 import { ActionBar, Button, Card, Chip, cx, NotFoundState, Sheet } from '../../../components/ui'
 import { nextSpeed, playerLineLabel, speedLabel } from '@shared/player'
@@ -95,8 +96,8 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
             </Chip>
             {stored.source === 'ai' && <Chip>AI</Chip>}
           </div>
-          <p className="mt-1 text-sm capitalize text-muted">
-            {track.topic} · {track.speakers.map((s) => s.name).join(', ')}
+          <p className="mt-1 text-sm text-muted">
+            {topicLabel(track.topic)} · {track.speakers.map((s) => s.name).join(', ')}
           </p>
         </div>
         <FavoriteButton kind="listening" refId={track.id} title={track.title} />

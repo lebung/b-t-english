@@ -1,6 +1,7 @@
 // Bảng tra một từ (dùng ở từ điển và khi chạm từ trong bài đọc): offline → gói CEFR → AI, nghe, lưu vào kho
 import { BookmarkPlus, CheckCircle2, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { posLabel } from '@shared/roomText'
 import { Link } from 'react-router-dom'
 import type { Cefr } from '@shared/content'
 import { Button, Chip, Notice, Sheet, Spinner } from '../../../components/ui'
@@ -109,7 +110,7 @@ export function WordSheet({ target, level, onClose }: { target: WordTarget | nul
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1 text-sm text-muted">
               {entry.ipa && entry.ipa !== '-' && <span className="mr-2">{entry.ipa}</span>}
-              {entry.pos && entry.pos !== '-' && <span className="mr-2 italic">{entry.pos}</span>}
+              {posLabel(entry.pos) && <span className="mr-2 italic">{posLabel(entry.pos)}</span>}
               {entry.cefr && <Chip tone="accent">{entry.cefr}</Chip>}
             </div>
             <SpeakButton text={entry.word} />

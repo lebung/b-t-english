@@ -4,6 +4,7 @@ import { BookmarkPlus, CheckCircle2, Plus, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
+import { posLabel } from '@shared/roomText'
 import { usePageTitle } from '../../../components/Page'
 import {
   Button,
@@ -192,7 +193,7 @@ export default function VocabLevels() {
                   <span className="flex flex-wrap items-baseline gap-x-2">
                     <span className="font-display text-lg font-semibold">{w.word}</span>
                     {w.ipa && <span className="text-body text-muted">{w.ipa}</span>}
-                    <span className="text-caption italic text-faint">{w.pos.join(', ')}</span>
+                    <span className="text-caption italic text-faint">{posLabel(w.pos)}</span>
                   </span>
                   <span className="block text-body text-muted">{w.meaningsVi.join('; ')}</span>
                   {w.examples[0] && (

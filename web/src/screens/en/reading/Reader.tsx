@@ -177,8 +177,8 @@ function PassageReader({
           </div>
           <div className="mt-2 grid grid-cols-3 gap-2 text-left">
             <Mini label="Thời gian" value={formatClock(result.seconds)} />
-            <Mini label="Tốc độ" value={`${result.wpm} từ/ph`} />
-            <Mini label="Mục tiêu" value={`${target} từ/ph`} />
+            <Mini label="Tốc độ" value={`${result.wpm} từ/phút`} />
+            <Mini label="Mục tiêu" value={`${target} từ/phút`} />
           </div>
           <ProgressBar value={Math.min(1, result.wpm / (target * 1.5))} mark={1 / 1.5} className="mt-3" />
           <div className="mt-3 flex flex-wrap justify-center gap-1.5">

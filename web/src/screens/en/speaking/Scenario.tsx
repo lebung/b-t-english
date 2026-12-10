@@ -4,6 +4,7 @@
 import { ArrowRight, Eye, Lightbulb, Volume2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { compareWords } from '@core/text'
+import { topicLabel } from '@shared/library'
 import { MicNotice, RecordAction, RecordStatus, TakePlayback, useRecordControl } from '../../../components/Record'
 import { Button, Card, Chip, Notice, ProgressBar } from '../../../components/ui'
 import { processRecording, sumAnalyses, type RecordingAnalysis } from '../../../lib/en-produce/audio'
@@ -141,8 +142,7 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
       <Card>
         <p className="text-sm leading-relaxed">{scenario.scenario}</p>
         <div className="mt-2 flex flex-wrap items-center gap-1">
-          <Chip tone="accent">{scenario.level}</Chip>
-          <Chip>{scenario.topic}</Chip>
+          <Chip>{topicLabel(scenario.topic)}</Chip>
           {scenario.focus.map((f) => (
             <Chip key={f}>{f}</Chip>
           ))}

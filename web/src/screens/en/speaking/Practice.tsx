@@ -1,5 +1,6 @@
 // Một đề nói: chọn màn luyện theo loại (như desktop PracticePage) và liệt kê các lượt gần đây
 import { Link, useParams } from 'react-router-dom'
+import { scenarioSummary, speakingTitle } from '@shared/roomText'
 import { usePageTitle } from '../../../components/Page'
 import { Chip, ListCard, NotFoundState, SectionTitle } from '../../../components/ui'
 import { KIND_LABEL, kindOf } from '../../../lib/en-produce/speaking'
@@ -12,7 +13,7 @@ import Sentence from './Sentence'
 export default function Practice() {
   const { id = '' } = useParams()
   const prompt = usePrompts().find((p) => p.id === id) ?? null
-  usePageTitle(prompt?.title ?? 'Luyện nói', { focus: true, back: '/speaking' })
+  usePageTitle(prompt ? speakingTitle(prompt.title) : 'Luyện nói', { focus: true, back: '/speaking' })
   const recent = useSessions()
     .filter((s) => s.promptId === id)
     .slice(0, 10)
@@ -25,9 +26,8 @@ export default function Practice() {
         <div className="mb-1 flex flex-wrap items-center gap-1">
           <Chip tone="accent">{prompt.cefr}</Chip>
           <Chip>{KIND_LABEL[kindOf(prompt)]}</Chip>
-          {prompt.source === 'cadence' && <Chip>Cadence (MIT)</Chip>}
         </div>
-        <p className="text-sm text-muted">{prompt.scenario?.summary ?? prompt.instructionsVi}</p>
+        <p className="text-sm text-muted">{prompt.scenario ? scenarioSummary(prompt.id, prompt.scenario.summary) : prompt.instructionsVi}</p>
       </header>
 
       {prompt.scenario ? (
@@ -70,6 +70,9 @@ export default function Practice() {
             ))}
           </ListCard>
         </>
+      )}
+      {prompt.source === 'cadence' && (
+        <p className="px-1 text-caption text-muted">Kịch bản hội thoại chuyển thể từ Cadence (MIT).</p>
       )}
     </div>
   )

@@ -1,5 +1,6 @@
 // Lộ trình phát âm (Cadence): 10 chặng lý thuyết/luyện/kiểm tra và bảng âm (như desktop PronPathPage)
 import type { PhonemeEntry } from '@shared/packs'
+import { pronLessonTitle, pronModuleText } from '@shared/roomText'
 import { BookOpen, CheckCircle2, Dumbbell, GraduationCap, Play } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -44,6 +45,7 @@ export default function PronPath() {
   const all = data.modules.flatMap((m) => m.lessons)
   const doneCount = all.filter((l) => l.completed).length
   const next = all.find((l) => l.id === data.nextLessonId)
+  const nextModule = data.modules.find((m) => m.lessons.some((l) => l.id === data.nextLessonId))
 
   return (
     <div className="space-y-3 pb-6">
@@ -57,14 +59,8 @@ export default function PronPath() {
       {next && (
         <ContinueCard
           label={doneCount ? 'Học tiếp' : 'Bắt đầu lộ trình'}
-          title={next.title}
-          meta={
-            next.type === 'theory'
-              ? 'Lý thuyết'
-              : next.type === 'practice'
-                ? `Luyện · ${next.wordCount} từ`
-                : 'Kiểm tra'
-          }
+          title={pronLessonTitle({ ...next, moduleId: nextModule?.id })}
+          meta={lessonMeta(next)}
           action={doneCount ? 'Học tiếp' : 'Bắt đầu học'}
           icon={<Play className="size-4" />}
           onAction={() => navigate(`/speaking/pronunciation/${next.id}`)}
@@ -84,6 +80,7 @@ export default function PronPath() {
         <div className="space-y-3">
           {data.modules.map((m) => {
             const complete = m.completedLessons === m.lessons.length
+            const text = pronModuleText(m)
             return (
               <Card key={m.id}>
                 <div className="flex items-start gap-2">
@@ -97,8 +94,8 @@ export default function PronPath() {
                     <div className="text-caption font-semibold text-muted">
                       Chặng {m.order} · {m.completedLessons}/{m.lessons.length}
                     </div>
-                    <h3 className="font-semibold">{m.title}</h3>
-                    <p className="text-sm text-muted">{m.description}</p>
+                    <h3 className="font-semibold">{text.title}</h3>
+                    <p className="text-sm text-muted">{text.description}</p>
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {m.focusSymbols.map((s) => (
                         <span
@@ -113,7 +110,7 @@ export default function PronPath() {
                 </div>
                 <div className="mt-3 space-y-1.5">
                   {m.lessons.map((l) => (
-                    <LessonTile key={l.id} l={l} highlight={l.id === data.nextLessonId} />
+                    <LessonTile key={l.id} l={l} moduleId={m.id} highlight={l.id === data.nextLessonId} />
                   ))}
                 </div>
               </Card>
@@ -140,8 +137,12 @@ export default function PronPath() {
   )
 }
 
+// Dòng phụ của một bài: tên bài đã nói "Luyện"/"Bài kiểm tra" nên không lặp lại loại bài
+const lessonMeta = (l: PronLessonSummary) =>
+  l.type === 'theory' ? 'Lý thuyết' : l.type === 'practice' ? `${l.wordCount} từ` : 'Tổng hợp cả chặng'
+
 // Một dòng bài trong chặng
-function LessonTile({ l, highlight }: { l: PronLessonSummary; highlight: boolean }) {
+function LessonTile({ l, moduleId, highlight }: { l: PronLessonSummary; moduleId: string; highlight: boolean }) {
   const Icon = LESSON_ICON[l.type]
   return (
     <Link
@@ -153,9 +154,9 @@ function LessonTile({ l, highlight }: { l: PronLessonSummary; highlight: boolean
     >
       <Icon className={cx('size-4 shrink-0', l.completed ? 'text-success' : 'text-muted')} />
       <div className="min-w-0 flex-1">
-        <div className="line-clamp-2 text-sm font-medium [overflow-wrap:anywhere]">{l.title}</div>
+        <div className="line-clamp-2 text-sm font-medium [overflow-wrap:anywhere]">{pronLessonTitle({ ...l, moduleId })}</div>
         <div className="text-caption text-faint">
-          {l.type === 'theory' ? 'Lý thuyết' : l.type === 'practice' ? `Luyện · ${l.wordCount} từ` : 'Kiểm tra'}
+          {lessonMeta(l)}
         </div>
       </div>
       {l.completed ? (

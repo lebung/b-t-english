@@ -2,6 +2,7 @@
 import { ChevronDown, Mic, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { speakingTitle } from '@shared/roomText'
 import { usePageTitle } from '../../../components/Page'
 import { buttonClass, Chip, cx, Empty, Stat } from '../../../components/ui'
 import { historySummary, MODE_LABEL, type PromptItem, type SessionView } from '../../../lib/en-produce/speaking'
@@ -127,7 +128,7 @@ function SessionCard({
             <Chip>{MODE_LABEL[s.mode] ?? s.mode}</Chip>
             {s.feedback && <Chip tone="accent">{s.feedback.cefrEstimate}</Chip>}
           </div>
-          <div className="mt-0.5 truncate text-sm font-medium">{prompt?.title ?? s.prompt.split('\n')[0]}</div>
+          <div className="mt-0.5 truncate text-sm font-medium">{prompt ? speakingTitle(prompt.title) : s.prompt.split('\n')[0]}</div>
           <div className="truncate text-sm text-muted">{s.transcript || '(chưa có chữ nhận dạng)'}</div>
         </div>
         <div className="shrink-0 text-right">

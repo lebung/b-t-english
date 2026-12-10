@@ -106,10 +106,10 @@ export default function VocabHome() {
         <>
           <div className="flex items-center gap-1 px-1">
             <h2 className="flex-1 text-footnote font-semibold text-muted">Số liệu kho từ</h2>
-            <HelpButton title="Lịch ôn từ (SRS)">
+            <HelpButton title="Lịch ôn từ">
               <p>
-                Mỗi từ bạn lưu có một lịch ôn riêng (thuật toán FSRS, giống app trên máy tính). Ôn đúng lúc sắp quên
-                giúp nhớ lâu với ít lần ôn nhất.
+                Từ đã lưu sẽ được hẹn ngày ôn đúng lúc bạn sắp quên, nên nhớ lâu với ít lần ôn nhất. Lịch ôn giống
+                hệt bản trên máy tính.
               </p>
               <p>
                 <b>Tỉ lệ nhớ</b>: ước tính phần trăm từ bạn còn nhớ lúc này. <b>Nhớ lâu</b>: từ có độ bền trí nhớ từ 21

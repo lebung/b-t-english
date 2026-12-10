@@ -146,7 +146,7 @@ export default function BookPage() {
                 </span>
                 <span className="block text-caption text-faint">
                   {c.words} từ
-                  {c.wpm ? ` · ${c.wpm} từ/ph` : ''}
+                  {c.wpm ? ` · ${c.wpm} từ/phút` : ''}
                   {c.quizTotal !== null ? ` · quiz ${c.quizCorrect}/${c.quizTotal}` : ''}
                   {c.position && !c.completedAt ? ' · đang đọc dở' : ''}
                 </span>

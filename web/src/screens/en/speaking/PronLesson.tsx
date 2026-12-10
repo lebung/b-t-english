@@ -1,5 +1,6 @@
 // Một bài của lộ trình phát âm: lý thuyết hoặc luyện từ / kiểm tra; lưu hoàn thành vào lesson_attempts
 import type { PhonemeEntry } from '@shared/packs'
+import { pronLessonTitle, pronModuleText } from '@shared/roomText'
 import {
   ArrowLeft,
   ArrowRight,
@@ -66,7 +67,7 @@ export default function PronLesson() {
     const pack = pronPack()
     return pack ? pronLesson(pack, cache, lessonId) : null
   }, [cache, lessonId])
-  usePageTitle(view?.lesson.title ?? 'Bài phát âm', {
+  usePageTitle(view ? pronLessonTitle({ ...view.lesson, moduleId: view.module.id }) : 'Bài phát âm', {
     focus: !!view && view.lesson.type !== 'theory',
     back: '/speaking/pronunciation',
   })
@@ -92,7 +93,7 @@ function Lesson({ view }: { view: PronLessonDetail }) {
             </Chip>
           )}
         </div>
-        <p className="text-sm text-muted">{view.module.title}</p>
+        <p className="text-sm text-muted">{pronModuleText({ ...view.module, description: '' }).title}</p>
         <div className="mt-2 flex flex-wrap gap-1">
           {view.focusPhonemes.map((p) => (
             <button

@@ -4,6 +4,7 @@ import { Activity, ChevronDown, Clock, Gauge, Mic, PauseCircle, Sparkles, Volume
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { pickLibraryItems } from '@shared/library'
+import { speakingTitle } from '@shared/roomText'
 import {
   SPEAKING_TEXT,
   speakingNextStep,
@@ -391,7 +392,7 @@ export function SessionSummary({
   const navigate = useNavigate()
   const next = useNextPrompt(prompt)
   const sum = speakingSummary(items, xp)
-  const plan = speakingNextStep(sum, next?.title ?? null, lang)
+  const plan = speakingNextStep(sum, next ? speakingTitle(next.title) : null, lang)
   const act = (k: SpeakingNextKind) => {
     if (k === 'retry-weak' && sum.weak[0]) {
       if (onRetryWeak) onRetryWeak(sum.weak[0].index)
@@ -404,7 +405,7 @@ export function SessionSummary({
     <div className="space-y-3" data-testid="speaking-summary">
       <Card>
         <h2 className="text-body font-semibold">{t.summaryTitle}</h2>
-        <p className="mt-0.5 text-sm text-muted">{prompt.title}</p>
+        <p className="mt-0.5 text-sm text-muted">{speakingTitle(prompt.title)}</p>
         <StatStrip
           className="mt-3"
           testId="speaking-summary-stats"

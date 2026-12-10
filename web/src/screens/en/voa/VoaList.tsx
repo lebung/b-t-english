@@ -4,8 +4,9 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ContinueCard, LibraryHeader } from '../../../components/Library'
 import { usePageTitle } from '../../../components/Page'
-import { Card, Chip, Empty, ListCard, Segmented, cx } from '../../../components/ui'
-import { VOA_CREDIT, VOA_SOURCE, voaOverview } from '../../../lib/en-media/voa'
+import { VOA_CREDIT_VI } from '@shared/roomText'
+import { Card, Empty, ListCard, Segmented, cx } from '../../../components/ui'
+import { VOA_SOURCE, voaOverview } from '../../../lib/en-media/voa'
 import { useApp } from '../../../store'
 import { NAMES } from '@shared/names'
 
@@ -100,7 +101,7 @@ export default function VoaList() {
       )}
 
       <p className="flex flex-wrap items-center gap-1 px-1 text-caption text-faint">
-        <Chip>Public domain</Chip> {VOA_CREDIT}
+        {VOA_CREDIT_VI}
         <a
           href={VOA_SOURCE}
           target="_blank"

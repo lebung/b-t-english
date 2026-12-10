@@ -2,6 +2,7 @@ import { CheckCircle2, Layers, Volume2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { formatIntervalVi, type Rating } from '@core/srs'
+import { posLabel, wordTopic } from '@shared/roomText'
 import { ActionBar, Button, Card, Empty, Notice, ProgressBar, cx } from '../components/ui'
 import { useT, type MsgKey } from '../i18n'
 import { buildDeck, previewLabels, selectDue, type StudyCard } from '../lib/review'
@@ -156,13 +157,13 @@ export function Review() {
             <span className="rounded-control bg-accent/15 px-1.5 py-0.5 text-accent">{t('review.new')}</span>
           )}
           {v.cefr && <span className="rounded-control bg-surface-3 px-1.5 py-0.5">{v.cefr}</span>}
-          {v.topic && <span className="truncate">{v.topic}</span>}
+          {v.topic && <span className="truncate">{wordTopic(v.topic)}</span>}
         </div>
         <div className="mt-6 flex flex-col items-center text-center">
           <div className="text-3xl font-semibold break-words">{v.word}</div>
           <div className="mt-1 flex items-center gap-2 text-muted">
             {v.ipa && <span>/{v.ipa.replace(/^\/|\/$/g, '')}/</span>}
-            {v.pos && <span className="text-sm text-faint italic">{v.pos}</span>}
+            {posLabel(v.pos) && <span className="text-sm text-faint italic">{posLabel(v.pos)}</span>}
             <button
               onClick={() => speak(v.word)}
               aria-label={t('review.speak')}

@@ -291,7 +291,7 @@ function Passages() {
             <>
               <div className="mb-1 flex items-center text-sm font-semibold">
                 <span className="flex-1">Tốc độ đọc (từ/phút)</span>
-                <HelpButton title="Từ mỗi phút (WPM)">
+                <HelpButton title="Tốc độ đọc">
                   <p>
                     Số từ bạn đọc được trong một phút. Người bản ngữ đọc khoảng 200–250 từ/phút; người học B1 thường
                     100–150. Đọc chậm mà hiểu đúng tốt hơn đọc nhanh mà sai.
@@ -311,7 +311,7 @@ function Passages() {
                 <Link to={`/reading/${h.passageId}`} className="flex min-h-11 items-center gap-2 py-1.5 text-sm">
                   <span className="min-w-0 flex-1 truncate">{byId.get(h.passageId)?.title ?? h.passageId}</span>
                   <span className="text-caption text-muted">
-                    {h.wpm} từ/ph · {h.quizCorrect}/{h.quizTotal} · {shortDate(h.createdAt)}
+                    {h.wpm} từ/phút · {h.quizCorrect}/{h.quizTotal} · {shortDate(h.createdAt)}
                   </span>
                 </Link>
               </li>

@@ -2,6 +2,7 @@
 // số đo và nhận xét AI tự động. Nút dừng là nút ghi âm dùng chung (Dừng · m:ss), một câu báo micro.
 import { Hourglass, Mic, NotebookPen } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { speakingTitle } from '@shared/roomText'
 import { MicNotice, RecordAction, TakePlayback } from '../../../components/Record'
 import { Button, Card, Notice, Spinner, cx } from '../../../components/ui'
 import { formatClock, processRecording } from '../../../lib/en-produce/audio'
@@ -121,7 +122,7 @@ export default function CueCard({ prompt }: { prompt: PromptItem }) {
             ))}
           </ul>
         ) : (
-          <p className="mt-1 font-semibold">{prompt.title}</p>
+          <p className="mt-1 font-semibold">{speakingTitle(prompt.title)}</p>
         )}
         <p className="mt-2 text-caption text-faint">
           Chuẩn bị {prep} giây · nói tối đa {formatClock(prompt.durationSec)}, hết giờ tự dừng.

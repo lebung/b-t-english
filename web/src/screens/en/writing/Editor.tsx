@@ -140,18 +140,17 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
         save={save}
       />
       <Card>
-        <div className="flex flex-wrap items-center gap-2 text-caption text-muted">
-          <Chip tone="accent">
-            <meta.icon className="size-3" />
-            {meta.vi}
-          </Chip>
-          {prompt && <CefrChip level={prompt.cefr} />}
-          {prompt && (
+        {/* Viết tự do: tiêu đề và ô Dạng bài đã nói loại bài, không lặp thêm hàng chip (PLAN UX 4.11) */}
+        {prompt && (
+          <div className="flex flex-wrap items-center gap-2 text-caption text-muted">
+            <Chip tone="accent">
+              <meta.icon className="size-3" />
+              {meta.vi}
+            </Chip>
+            <CefrChip level={prompt.cefr} />
             <span>
               {prompt.minWords}–{prompt.maxWords} từ
             </span>
-          )}
-          {prompt && (
             <button
               type="button"
               onClick={() => setShowTask((v) => !v)}
@@ -161,8 +160,8 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
               {showTask ? 'Thu gọn' : 'Xem đề'}
               {showTask ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
             </button>
-          )}
-        </div>
+          </div>
+        )}
         {prompt ? (
           showTask && (
             <>
@@ -193,7 +192,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
             </>
           )
         ) : (
-          <div className="mt-3 space-y-3">
+          <div className="space-y-3">
             <label className="block">
               <span className="mb-1.5 block text-footnote text-muted">Chủ đề hoặc tiêu đề (không bắt buộc)</span>
               <input
