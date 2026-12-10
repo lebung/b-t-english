@@ -1,5 +1,6 @@
 // Biểu đồ đường một chuỗi có vùng tô, trục đẹp và tooltip
 import { motion } from 'framer-motion'
+import { ChartText } from '@/components/ui'
 import { ChartEmpty, ChartTooltip, useActiveIndex, useChartIds, useElementWidth } from './common'
 import { closeArea, linearScale, linePath, niceTicks, shouldShowLabel, smoothPath, type Point } from './scale'
 
@@ -92,9 +93,9 @@ export function LineChart({
                     style={{ stroke: 'var(--line)' }}
                     strokeDasharray={t === d0 ? undefined : '3 4'}
                   />
-                  <text x={-8} dy="0.32em" textAnchor="end" fontSize={11} style={{ fill: 'var(--faint)' }}>
+                  <ChartText x={-8} dy="0.32em" textAnchor="end">
                     {(formatTick ?? formatValue)(t)}
-                  </text>
+                  </ChartText>
                 </g>
               ))}
               {target && target.value >= d0 && target.value <= d1 && (
@@ -106,16 +107,15 @@ export function LineChart({
                     strokeDasharray="6 4"
                     style={{ stroke: 'var(--warning)' }}
                   />
-                  <text
-                    x={innerW}
+                  <ChartText
+                    x={2}
                     y={-5}
-                    textAnchor="end"
-                    fontSize={10.5}
+                    tone="warning"
                     fontWeight={600}
-                    style={{ fill: 'var(--warning)' }}
+                    style={{ paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 4, strokeLinejoin: 'round' }}
                   >
                     {target.label}
-                  </text>
+                  </ChartText>
                 </g>
               )}
               {points.length > 1 && (
@@ -155,18 +155,17 @@ export function LineChart({
               )}
               {data.map((d, i) =>
                 shouldShowLabel(i, data.length, maxLabels) ? (
-                  <text
+                  <ChartText
                     key={d.key}
                     x={x(i)}
                     y={innerH + 17}
                     textAnchor={
                       data.length > 1 && i === 0 ? 'start' : data.length > 1 && i === data.length - 1 ? 'end' : 'middle'
                     }
-                    fontSize={11}
-                    style={{ fill: active === i ? 'var(--text)' : 'var(--faint)' }}
+                    tone={active === i ? 'text' : 'muted'}
                   >
                     {d.label}
-                  </text>
+                  </ChartText>
                 ) : null,
               )}
             </g>

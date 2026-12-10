@@ -1,5 +1,6 @@
 // Biểu đồ cột dọc có trục, đường mục tiêu và tooltip
 import { motion } from 'framer-motion'
+import { ChartText } from '@/components/ui'
 import { ChartEmpty, ChartTooltip, useActiveIndex, useChartIds, useElementWidth } from './common'
 import { bandScale, linearScale, niceTicks, shouldShowLabel } from './scale'
 
@@ -82,9 +83,9 @@ export function BarChart({
                     style={{ stroke: 'var(--line)' }}
                     strokeDasharray={t === 0 ? undefined : '3 4'}
                   />
-                  <text x={-8} dy="0.32em" textAnchor="end" fontSize={11} style={{ fill: 'var(--faint)' }}>
+                  <ChartText x={-8} dy="0.32em" textAnchor="end">
                     {(formatTick ?? formatValue)(t)}
-                  </text>
+                  </ChartText>
                 </g>
               ))}
               {data.map((d, i) => {
@@ -107,15 +108,14 @@ export function BarChart({
                       style={{ fill: 'var(--accent)' }}
                     />
                     {shouldShowLabel(i, data.length, maxLabels) && (
-                      <text
+                      <ChartText
                         x={band.center(i)}
                         y={innerH + 17}
                         textAnchor="middle"
-                        fontSize={11}
-                        style={{ fill: active === i || isLast ? 'var(--text)' : 'var(--faint)' }}
+                        tone={active === i || isLast ? 'text' : 'muted'}
                       >
                         {d.label}
-                      </text>
+                      </ChartText>
                     )}
                   </g>
                 )
@@ -129,16 +129,16 @@ export function BarChart({
                     strokeDasharray="6 4"
                     style={{ stroke: 'var(--warning)' }}
                   />
-                  <text
-                    x={innerW}
+                  {/* Nhãn mục tiêu ở đầu trái đường kẻ, có viền nền: không đè cột hôm nay (cột cuối) */}
+                  <ChartText
+                    x={2}
                     y={-5}
-                    textAnchor="end"
-                    fontSize={10.5}
+                    tone="warning"
                     fontWeight={600}
-                    style={{ fill: 'var(--warning)' }}
+                    style={{ paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 4, strokeLinejoin: 'round' }}
                   >
                     {goal.label}
-                  </text>
+                  </ChartText>
                 </g>
               )}
             </g>

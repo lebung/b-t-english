@@ -16,7 +16,8 @@ import {
 import { useMemo, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { RegionKey, RegionProgress } from '@shared/types'
-import { Badge, Button, cx, ProgressBar } from '@/components/ui'
+import { estimateTextWidth } from '@shared/chartAxis'
+import { Badge, Button, cx, ProgressBar, useElementWidth } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { arcPath } from '../charts/scale'
 import {
@@ -58,7 +59,7 @@ function recommendedRegion(regions: RegionProgress[]): RegionKey {
 }
 
 // Nền bản đồ: địa hình, núi, sao, la bàn
-function MapBackdrop() {
+function MapBackdrop({ u }: { u: number }) {
   const W = MAP_SIZE.width
   const H = MAP_SIZE.height
   return (
@@ -105,7 +106,7 @@ function MapBackdrop() {
         <path d="M0 -26 L6 0 L0 26 L-6 0 Z" style={{ fill: 'var(--muted)' }} opacity={0.6} />
         <path d="M-26 0 L0 -6 L26 0 L0 6 Z" style={{ fill: 'var(--muted)' }} opacity={0.35} />
         <path d="M0 -26 L6 0 L-6 0 Z" style={{ fill: 'var(--accent)' }} />
-        <text y={-36} textAnchor="middle" fontSize={13} fontWeight={700} style={{ fill: 'var(--muted)' }}>
+        <text y={-36} textAnchor="middle" fontSize={13 * u} fontWeight={700} style={{ fill: 'var(--muted)' }}>
           N
         </text>
       </g>
@@ -121,17 +122,36 @@ interface NodeProps {
   label: string
   stageLabel: string
   ariaLabel: string
+  // Số đơn vị bản đồ cho 1px màn hình (bản đồ co theo bề rộng): chữ nhân với u để luôn đủ cỡ thật
+  u: number
   onSelect: () => void
   onHover: (on: boolean) => void
 }
 
 // Một địa danh trên bản đồ
-function RegionNode({ region, index, selected, hovered, label, stageLabel, ariaLabel, onSelect, onHover }: NodeProps) {
+function RegionNode({
+  region,
+  index,
+  selected,
+  hovered,
+  label,
+  stageLabel,
+  ariaLabel,
+  u,
+  onSelect,
+  onHover,
+}: NodeProps) {
   const meta = regionMeta(region.key)
   const R = REGION_RADIUS
   const color = stageColor(region.stage, region.unlocked)
   const frac = region.unlocked ? stageFraction(region) : 0
   const maxed = region.stage >= MAX_STAGE
+  // Bảng tên: tên 14px, trạng thái 12px theo cỡ hiển thị thật (d-en-home-11)
+  const nameW = Math.max(estimateTextWidth(label, 14), estimateTextWidth(stageLabel, 12)) * 1.08 + 20
+  const plateW = Math.max(172, nameW * u)
+  const plateH = 40 * u
+  // Giữ bảng tên trong khung bản đồ (vùng sát mép trái/phải)
+  const shift = Math.max(0, 6 - (meta.x - plateW / 2)) + Math.min(0, MAP_SIZE.width - 6 - (meta.x + plateW / 2))
   const onKeyDown = (e: KeyboardEvent<SVGGElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
@@ -214,14 +234,14 @@ function RegionNode({ region, index, selected, hovered, label, stageLabel, ariaL
         {/* Huy hiệu giai đoạn */}
         <g transform={`translate(${-R * 0.7} ${R * 0.62})`}>
           <circle
-            r={13}
+            r={Math.max(13, 10 * u)}
             style={{ fill: maxed ? 'var(--warning)' : 'var(--surface-2)', stroke: color }}
             strokeWidth={2}
           />
           <text
             textAnchor="middle"
             dy="0.35em"
-            fontSize={13}
+            fontSize={Math.max(13, 12 * u)}
             fontWeight={700}
             style={{ fill: maxed ? 'var(--accent-ink)' : 'var(--text)' }}
           >
@@ -231,23 +251,31 @@ function RegionNode({ region, index, selected, hovered, label, stageLabel, ariaL
         {/* Bảng tên */}
         <g transform={`translate(0 ${R + 14})`}>
           <rect
-            x={-86}
+            x={shift - plateW / 2}
             y={0}
-            width={172}
-            height={42}
-            rx={12}
+            width={plateW}
+            height={plateH}
+            rx={8 * u}
             style={{
               fill: 'color-mix(in oklab, var(--surface) 88%, transparent)',
               stroke: selected ? 'var(--accent-2)' : 'var(--line-strong)',
             }}
           />
-          <text y={18} textAnchor="middle" fontSize={15} fontWeight={700} style={{ fill: 'var(--text)' }}>
+          <text
+            x={shift}
+            y={17 * u}
+            textAnchor="middle"
+            fontSize={14 * u}
+            fontWeight={700}
+            style={{ fill: 'var(--text)' }}
+          >
             {label}
           </text>
           <text
-            y={34}
+            x={shift}
+            y={33 * u}
             textAnchor="middle"
-            fontSize={12}
+            fontSize={12 * u}
             style={{ fill: region.unlocked ? 'var(--muted)' : 'var(--faint)' }}
           >
             {stageLabel}
@@ -275,17 +303,20 @@ export function AdventureMap({ regions }: { regions: RegionProgress[] }) {
   const Icon = LANDMARK_ICONS[meta.landmark]
   const maxed = region.stage >= MAX_STAGE
   const nextName = stageName(region.stage + 1)
+  // Bản đồ co theo bề rộng khung: u đơn vị bản đồ = 1px màn hình (không phóng chữ lên khi khung rộng hơn bản đồ)
+  const { ref: mapRef, width: mapWidth } = useElementWidth<HTMLDivElement>(MAP_SIZE.width)
+  const u = Math.max(1, MAP_SIZE.width / Math.max(1, mapWidth))
 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]" data-testid="adventure-map">
-      <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
+      <div ref={mapRef} className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
         <svg
           viewBox={`0 0 ${MAP_SIZE.width} ${MAP_SIZE.height}`}
           className="block h-auto w-full select-none"
           role="group"
           aria-label={L('Adventure map with seven regions', 'Bản đồ phiêu lưu với bảy vùng đất')}
         >
-          <MapBackdrop />
+          <MapBackdrop u={u} />
           {/* Con đường */}
           <g fill="none" strokeLinecap="round">
             {segments.map((s) => (
@@ -327,6 +358,7 @@ export function AdventureMap({ regions }: { regions: RegionProgress[] }) {
                 label={tx(m.name)}
                 stageLabel={stageLabel}
                 ariaLabel={`${tx(m.name)} – ${r.unlocked ? `${L('stage', 'cấp')} ${r.stage}/${MAX_STAGE}, ${tx(stageName(r.stage))}` : L('locked', 'đang khóa')}`}
+                u={u}
                 onSelect={() => setSelected(m.key)}
                 onHover={(on) => setHovered((h) => (on ? m.key : h === m.key ? null : h))}
               />

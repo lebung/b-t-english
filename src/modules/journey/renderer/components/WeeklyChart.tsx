@@ -1,34 +1,40 @@
 // Biểu đồ phút theo tuần (SVG tự vẽ)
 import { motion } from 'framer-motion'
 import type { DailyStat } from '@shared/types'
+import { ChartText, useElementWidth } from '@/components/ui'
 import { useFormat, useL } from '@/i18n'
 
 // Cột phút học 7 ngày
 export function WeeklyChart({ days, goal }: { days: DailyStat[]; goal: number }) {
   const L = useL()
   const fmt = useFormat()
-  const W = 280
-  const H = 120
-  const pad = { top: 14, bottom: 22, left: 4, right: 4 }
+  // Vẽ 1:1 theo bề rộng thật: chữ trục là caption 12px ở mọi cỡ cửa sổ
+  const { ref, width: W } = useElementWidth<HTMLDivElement>(280)
+  const H = 132
+  const pad = { top: 18, bottom: 24, left: 4, right: 4 }
   const max = Math.max(goal, ...days.map((d) => d.minutes), 10)
   const innerH = H - pad.top - pad.bottom
   const slot = (W - pad.left - pad.right) / Math.max(1, days.length)
-  const barW = Math.min(26, slot * 0.56)
+  const barW = Math.min(32, slot * 0.56)
   const y = (v: number) => pad.top + innerH - (v / max) * innerH
   const total = Math.round(days.reduce((n, d) => n + d.minutes, 0))
   const hit = days.filter((d) => d.minutes >= goal).length
   return (
-    <div>
-      <div className="mb-2 flex items-baseline justify-between">
+    <div ref={ref}>
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
         <div className="font-display text-2xl font-semibold tabular-nums">
           {fmt.number(total)}{' '}
           <span className="text-body font-normal text-muted">{L('min this week', 'phút tuần này')}</span>
         </div>
-        <div className="text-caption text-faint">{L(`${hit}/7 days on goal`, `${hit}/7 ngày đạt mục tiêu`)}</div>
+        <div className="text-caption text-faint">
+          {L(`${hit}/7 days on the ${goal}-min goal`, `${hit}/7 ngày đạt mục tiêu ${goal}p`)}
+        </div>
       </div>
       <svg
+        width={W}
+        height={H}
         viewBox={`0 0 ${W} ${H}`}
-        className="w-full"
+        className="block"
         role="img"
         aria-label={L('Minutes studied in the last 7 days', 'Số phút học 7 ngày qua')}
       >
@@ -40,10 +46,9 @@ export function WeeklyChart({ days, goal }: { days: DailyStat[]; goal: number })
           className="stroke-accent/50"
           strokeDasharray="4 4"
           strokeWidth={1}
-        />
-        <text x={W - pad.right} y={y(goal) - 4} textAnchor="end" className="fill-faint text-caption">
-          {L(`goal ${goal}m`, `mục tiêu ${goal}p`)}
-        </text>
+        >
+          <title>{L(`goal ${goal}m`, `mục tiêu ${goal}p`)}</title>
+        </line>
         {days.map((d, i) => {
           const x = pad.left + slot * i + (slot - barW) / 2
           const h = Math.max(2, (d.minutes / max) * innerH)
@@ -62,14 +67,15 @@ export function WeeklyChart({ days, goal }: { days: DailyStat[]; goal: number })
                 transition={{ duration: 0.6, delay: i * 0.04, ease: 'easeOut' }}
                 style={{ fill: reached ? 'var(--accent)' : 'color-mix(in oklab, var(--accent) 45%, transparent)' }}
               />
-              <text
+              <ChartText
                 x={x + barW / 2}
-                y={H - 6}
+                y={H - 7}
                 textAnchor="middle"
-                className={isToday ? 'fill-text text-caption font-bold' : 'fill-faint text-caption'}
+                tone={isToday ? 'text' : 'muted'}
+                className={isToday ? 'font-bold' : undefined}
               >
                 {fmt.date(d.date, { weekday: 'narrow' })}
-              </text>
+              </ChartText>
             </g>
           )
         })}

@@ -1,5 +1,6 @@
 // Biểu đồ radar: vòng cấp độ, vòng mục tiêu và hình dạng người học
 import { motion } from 'framer-motion'
+import { ChartText } from '@/components/ui'
 import { ChartTooltip, useActiveIndex, useChartIds, useElementWidth } from './common'
 import { polarPoint, radarPolygon } from './scale'
 
@@ -24,12 +25,13 @@ export interface RadarChartProps {
 export function RadarChart({ axes, rings, targetRing, targetLabel, title, size = 300 }: RadarChartProps) {
   const { titleId, descId } = useChartIds()
   const { ref, width } = useElementWidth<HTMLDivElement>(size)
-  const k = width / size
+  // Vẽ 1:1 theo bề rộng thật (tối đa size): chữ là cỡ hiển thị thật, không co theo khung
+  const box = Math.max(200, Math.min(width, size))
   const { active, setActive, focusProps } = useActiveIndex(axes.length)
   const pad = 46
-  const cx = size / 2
-  const cy = size / 2
-  const r = size / 2 - pad
+  const cx = box / 2
+  const cy = box / 2
+  const r = box / 2 - pad
   const n = axes.length
   const ringPolygon = (f: number) =>
     radarPolygon(
@@ -47,12 +49,16 @@ export function RadarChart({ axes, rings, targetRing, targetLabel, title, size =
   const activeAxis = active !== null ? axes[active] : undefined
   const activePoint =
     active !== null && activeAxis ? polarPoint(cx, cy, r * Math.max(0.02, activeAxis.value), active, n) : null
+  // Nhãn vòng nằm cạnh trục đầu (hướng lên): bỏ nhãn trùng điểm dữ liệu của trục đó, trừ vòng mục tiêu
+  const topPointY = axes[0] ? polarPoint(cx, cy, r * Math.max(0.02, axes[0].value), 0, n).y : null
 
   return (
     <div ref={ref} className="relative mx-auto w-full" style={{ maxWidth: size }}>
       <svg
-        viewBox={`0 0 ${size} ${size}`}
-        className="block h-auto w-full overflow-visible outline-none focus-visible:outline-2 focus-visible:outline-accent"
+        width={box}
+        height={box}
+        viewBox={`0 0 ${box} ${box}`}
+        className="mx-auto block overflow-visible outline-none focus-visible:outline-2 focus-visible:outline-accent"
         role="img"
         aria-labelledby={`${titleId} ${descId}`}
         {...focusProps}
@@ -70,15 +76,18 @@ export function RadarChart({ axes, rings, targetRing, targetLabel, title, size =
                 strokeDasharray={isTarget ? '5 4' : undefined}
                 style={{ stroke: isTarget ? 'var(--warning)' : 'var(--line)' }}
               />
-              <text
-                x={cx + 4}
-                y={cy - r * f + 3}
-                fontSize={9.5}
-                style={{ fill: isTarget ? 'var(--warning)' : 'var(--faint)' }}
-              >
-                {label}
-                {isTarget && targetLabel ? ` · ${targetLabel}` : ''}
-              </text>
+              {(isTarget || topPointY === null || Math.abs(cy - r * f - topPointY) >= 9) && (
+                <ChartText
+                  x={cx + 7}
+                  y={cy - r * f}
+                  dy="0.32em"
+                  tone={isTarget ? 'warning' : 'muted'}
+                  style={{ paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 3, strokeLinejoin: 'round' }}
+                >
+                  {label}
+                  {isTarget && targetLabel ? ` · ${targetLabel}` : ''}
+                </ChartText>
+              )}
             </g>
           )
         })}
@@ -89,17 +98,17 @@ export function RadarChart({ axes, rings, targetRing, targetLabel, title, size =
           return (
             <g key={a.key} onMouseEnter={() => setActive(i)}>
               <line x1={cx} y1={cy} x2={end.x} y2={end.y} style={{ stroke: 'var(--line)' }} />
-              <text
+              <ChartText
                 x={lab.x}
                 y={lab.y}
                 dy="0.32em"
                 textAnchor={anchor}
-                fontSize={12}
                 fontWeight={600}
-                style={{ fill: active === i ? 'var(--text)' : 'var(--muted)', cursor: 'default' }}
+                tone={active === i ? 'text' : 'muted'}
+                style={{ cursor: 'default' }}
               >
                 {a.label}
-              </text>
+              </ChartText>
             </g>
           )
         })}
@@ -129,7 +138,7 @@ export function RadarChart({ axes, rings, targetRing, targetLabel, title, size =
         })}
       </svg>
       {activeAxis && activePoint && (
-        <ChartTooltip x={activePoint.x * k} y={activePoint.y * k} width={width}>
+        <ChartTooltip x={activePoint.x + (width - box) / 2} y={activePoint.y} width={width}>
           <div className="text-muted">{activeAxis.label}</div>
           <div className="font-semibold text-text">{activeAxis.detail}</div>
         </ChartTooltip>
