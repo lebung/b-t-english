@@ -17,9 +17,11 @@
   --surface-3: #3a3a3a; /* pressed / selected fill, tracks */
   --line: rgb(255 255 255 / 0.07);
   --line-strong: rgb(255 255 255 / 0.14);
+  /* Fluent ControlStrongStroke: the only edge of inputs, switches, checkboxes and segmented controls (≥ 3:1). */
+  --line-control: rgb(255 255 255 / 0.54);
   --text: #ffffff;
   --muted: #c8c8c8; /* text secondary (≈ 78 %) */
-  --faint: #9a9a9a; /* text tertiary (≈ 54 %) */
+  --faint: #a8a8a8; /* text tertiary: ≥ 4,5:1 on every layer, surface-3 included */
   --success: #6ccb5f;
   --warning: #f2c94c;
   --danger: #ff99a4;
@@ -29,6 +31,8 @@
   --accent: #60cdff; /* Windows default accent (blue), "Accent Light 2" for dark theme */
   --accent-2: var(--accent);
   --accent-ink: #000000;
+  /* Disabled text and icons (Fluent ≈ 36 %); disabled controls carry no solid fill. */
+  --disabled: rgb(255 255 255 / 0.36);
   /* CEFR level colours (text); badges use a 16 % tint of the same colour as background. */
   --cefr-a1: #6ccb5f;
   --cefr-a2: #4fd6c8;
@@ -48,19 +52,21 @@
   --surface-3: #ececec;
   --line: rgb(0 0 0 / 0.08);
   --line-strong: rgb(0 0 0 / 0.16);
+  --line-control: rgb(0 0 0 / 0.45);
   --text: #1b1b1b;
   --muted: #5d5d5d;
-  --faint: #8a8a8a;
-  --success: #0f7b0f;
-  --warning: #9d5d00;
-  --danger: #c42b1c;
+  --faint: #6b6b6b;
+  --success: #0c6e0c;
+  --warning: #8f5400;
+  --danger: #b42619;
   --info: #005fb8;
   --shadow: 0 2px 4px rgb(0 0 0 / 0.04);
   --shadow-flyout: 0 8px 16px rgb(0 0 0 / 0.14);
   --accent: #005fb8; /* "Accent Dark 1" for light theme */
   --accent-ink: #ffffff;
-  --cefr-a1: #0f7b0f;
-  --cefr-a2: #00727a;
+  --disabled: rgb(0 0 0 / 0.36);
+  --cefr-a1: #0c6e0c;
+  --cefr-a2: #00686f;
   --cefr-b1: #005fb8;
   --cefr-b2: #4b40b8;
   --cefr-c1: #7a2e9c;
@@ -83,7 +89,7 @@
   --accent: #f3a6e8;
 }
 :root[data-theme='light'][data-accent='ember'] {
-  --accent: #b6470a;
+  --accent: #a33f08;
 }
 :root[data-theme='light'][data-accent='jade'] {
   --accent: #0e700e;
@@ -111,9 +117,11 @@
   --color-surface-3: var(--surface-3);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-line-control: var(--line-control);
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
+  --color-disabled: var(--disabled);
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
   --color-accent-ink: var(--accent-ink);
@@ -219,6 +227,11 @@
   }
   .font-mono {
     font-variant-numeric: tabular-nums;
+  }
+  /* Labels on photos, posters and video: one fixed look in both themes (black 60 %, white text). */
+  .on-media {
+    background: rgb(0 0 0 / 0.6);
+    color: #ffffff;
   }
   /* Program code (programming mode): a real monospace face, unlike .font-mono which stays on the UI font for IPA. */
   .font-code {

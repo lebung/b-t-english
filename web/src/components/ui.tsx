@@ -40,7 +40,7 @@ export function Button({
     <button
       disabled={disabled || loading}
       className={cx(
-        'inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors duration-100 select-none disabled:border-transparent disabled:bg-surface-3 disabled:text-faint',
+        'inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors duration-100 select-none disabled:border-transparent disabled:bg-surface-3 disabled:text-disabled',
         VARIANTS[variant],
         SIZES[size],
         className,
@@ -75,7 +75,7 @@ export function Input({ label, className, ...rest }: InputHTMLAttributes<HTMLInp
       {label && <span className="mb-1.5 block text-[0.8125rem] text-muted">{label}</span>}
       <input
         className={cx(
-          'h-11 w-full rounded-md border border-line border-b-line-strong bg-surface-2 px-3 text-base text-text outline-none placeholder:text-faint focus:border-b-accent focus:border-b-2',
+          'h-11 w-full rounded-md border border-line border-b-line-control bg-surface-2 px-3 text-base text-text outline-none placeholder:text-faint focus:border-b-accent focus:border-b-2',
           className,
         )}
         {...rest}
@@ -135,7 +135,8 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={cx(
             'h-9 min-w-0 flex-1 truncate rounded-[3px] px-1 text-sm transition-colors',
-            o.value === value ? 'bg-surface font-semibold text-text shadow-card ring-1 ring-line-strong' : 'text-muted',
+            // Ô đang chọn: nền surface đặc, chữ nhấn (PLAN 4.1), viền control đạt 3:1
+            o.value === value ? 'bg-surface font-semibold text-accent shadow-card ring-1 ring-line-control' : 'text-muted',
           )}
         >
           {o.label}
@@ -272,7 +273,7 @@ export function Chip({
 // Ô số liệu: giá trị lớn, nhãn nhỏ
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
-    <div className="min-w-0 rounded-xl bg-surface-2 px-3 py-2.5">
+    <div className="min-w-0 rounded-xl border border-line bg-surface-2 px-3 py-2.5">
       <div className="truncate text-[0.6875rem] text-muted">{label}</div>
       <div className="mt-0.5 truncate font-display text-xl font-semibold">{value}</div>
       {hint && <div className="truncate text-[0.6875rem] text-faint">{hint}</div>}
@@ -307,7 +308,7 @@ export function Toggle({
       <span
         className={cx(
           'relative h-6 w-10 shrink-0 rounded-full border transition-colors',
-          checked ? 'border-accent bg-accent' : 'border-line-strong bg-surface-3',
+          checked ? 'border-accent bg-accent' : 'border-line-control bg-transparent',
         )}
       >
         <span

@@ -47,7 +47,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       disabled={disabled || loading}
       className={cx(
-        'inline-flex items-center justify-center rounded-md transition-colors duration-100 select-none disabled:pointer-events-none disabled:border-transparent disabled:bg-surface-3 disabled:text-faint',
+        'inline-flex items-center justify-center rounded-md transition-colors duration-100 select-none disabled:pointer-events-none disabled:border-transparent disabled:bg-surface-3 disabled:text-disabled',
         VARIANTS[variant],
         SIZES[size],
         className,
@@ -415,7 +415,7 @@ export function ErrorState({
 }
 
 const FIELD =
-  'rounded-md border border-line border-b-line-strong bg-surface-2 px-3 text-sm text-text placeholder:text-faint focus:border-b-2 focus:border-b-accent focus:outline-none'
+  'rounded-md border border-line border-b-line-control bg-surface-2 px-3 text-sm text-text placeholder:text-faint focus:border-b-2 focus:border-b-accent focus:outline-none'
 // Field rộng toàn dòng trừ khi caller tự đặt độ rộng (w-28, w-auto…)
 const fieldWidth = (className?: string) => (className && /(^|\s)w-/.test(className) ? '' : 'w-full')
 
@@ -628,12 +628,16 @@ export function Toggle({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={cx('relative h-6 w-11 shrink-0 rounded-full transition', checked ? 'bg-accent' : 'bg-surface-3')}
+      className={cx(
+        'relative h-6 w-11 shrink-0 rounded-full border transition',
+        checked ? 'border-accent bg-accent' : 'border-line-control bg-transparent hover:bg-surface-2',
+      )}
     >
+      {/* Fluent: tắt là rãnh rỗng viền đậm, nút tròn màu chữ phụ; bật là nền nhấn, nút tròn màu chữ trên nền nhấn */}
       <span
         className={cx(
-          'absolute top-0.5 size-5 rounded-full bg-white shadow transition-all',
-          checked ? 'left-5.5' : 'left-0.5',
+          'absolute top-[3px] size-4 rounded-full transition-all',
+          checked ? 'left-[23px] bg-accent-ink' : 'left-[3px] bg-muted',
         )}
       />
     </button>

@@ -58,7 +58,7 @@ const EMPTY: Draft = {
 }
 
 const AREA =
-  'w-full rounded-md border border-line border-b-line-strong bg-surface-2 px-3 py-2 text-base text-text outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent'
+  'w-full rounded-md border border-line border-b-line-control bg-surface-2 px-3 py-2 text-base text-text outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent'
 const SELECT =
   'h-11 w-full min-w-0 rounded-md border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-accent'
 

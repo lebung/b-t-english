@@ -10,9 +10,11 @@
   --surface-3: #3a3a3a;
   --line: rgb(255 255 255 / 0.07);
   --line-strong: rgb(255 255 255 / 0.14);
+  /* Viền duy nhất của ô nhập, công tắc, ô chọn, segmented (≥ 3:1) */
+  --line-control: rgb(255 255 255 / 0.54);
   --text: #ffffff;
   --muted: #c8c8c8;
-  --faint: #9a9a9a;
+  --faint: #a8a8a8;
   --success: #6ccb5f;
   --warning: #f2c94c;
   --danger: #ff99a4;
@@ -20,6 +22,8 @@
   --shadow: 0 2px 4px rgb(0 0 0 / 0.26);
   --accent: #60cdff;
   --accent-ink: #000000;
+  /* Chữ và icon bị vô hiệu (≈ 36 %); control vô hiệu không có nền đặc */
+  --disabled: rgb(255 255 255 / 0.36);
   color-scheme: dark;
 }
 
@@ -31,16 +35,18 @@
   --surface-3: #ececec;
   --line: rgb(0 0 0 / 0.08);
   --line-strong: rgb(0 0 0 / 0.16);
+  --line-control: rgb(0 0 0 / 0.45);
   --text: #1b1b1b;
   --muted: #5d5d5d;
-  --faint: #8a8a8a;
-  --success: #0f7b0f;
-  --warning: #9d5d00;
-  --danger: #c42b1c;
+  --faint: #6b6b6b;
+  --success: #0c6e0c;
+  --warning: #8f5400;
+  --danger: #b42619;
   --info: #005fb8;
   --shadow: 0 2px 4px rgb(0 0 0 / 0.04);
   --accent: #005fb8;
   --accent-ink: #ffffff;
+  --disabled: rgb(0 0 0 / 0.36);
   color-scheme: light;
 }
 
@@ -52,9 +58,11 @@
   --color-surface-3: var(--surface-3);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-line-control: var(--line-control);
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
+  --color-disabled: var(--disabled);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-success: var(--success);
@@ -106,6 +114,12 @@
   .font-mono {
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* Nhãn đặt trên ảnh, bìa, video: một kiểu cố định ở cả hai giao diện (nền đen 60%, chữ trắng) */
+.on-media {
+  background: rgb(0 0 0 / 0.6);
+  color: #ffffff;
 }
 
 .pt-safe {

@@ -410,8 +410,9 @@ export function RecordButton({
         disabled={disabled || rec.state === 'processing' || rec.state === 'requesting'}
         aria-label={recording ? L('Stop recording', 'Dừng ghi âm') : (label ?? L('Start recording', 'Bắt đầu ghi âm'))}
         className={cx(
-          'relative flex size-20 items-center justify-center rounded-full text-white shadow-card transition disabled:opacity-50',
-          recording ? 'bg-danger' : 'bg-accent',
+          'relative flex size-20 items-center justify-center rounded-full shadow-card transition disabled:opacity-50',
+          // Icon trên nền nhấn dùng accent-ink; nền đỏ đang ghi dùng màu nền trang (tối trên đỏ hồng, sáng trên đỏ đậm)
+          recording ? 'bg-danger text-bg' : 'bg-accent text-accent-ink',
         )}
       >
         {recording && (

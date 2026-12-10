@@ -228,8 +228,8 @@ function StoryCard({ item, onOpen, onDelete }: { item: LibraryItem; onOpen: () =
           className="aspect-[16/9]"
         >
           <div className="absolute right-2 top-2 flex items-center gap-1.5">
-            {source === 'ai' && <span className="rounded-md bg-black/60 px-1.5 py-0.5 text-xs text-white">AI</span>}
-            <span className="rounded-md bg-black/60 px-1.5 py-0.5 text-xs font-semibold text-white">{story.cefr}</span>
+            {source === 'ai' && <span className="on-media rounded-md px-1.5 py-0.5 text-xs">AI</span>}
+            <span className="on-media rounded-md px-1.5 py-0.5 text-xs font-semibold">{story.cefr}</span>
           </div>
           <span className="absolute bottom-12 right-3 flex size-11 items-center justify-center rounded-full bg-white/90 text-black shadow-xl">
             {done ? <RotateCcw className="size-5" /> : <Play className="ml-0.5 size-5" />}

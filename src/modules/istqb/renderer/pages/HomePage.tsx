@@ -274,7 +274,7 @@ export default function IstqbHomePage() {
                       onClick={() => setExamLang(v)}
                       className={cx(
                         'whitespace-nowrap rounded px-3 py-1',
-                        examLang === v ? 'bg-accent text-white font-semibold' : 'text-muted hover:text-text',
+                        examLang === v ? 'bg-accent text-accent-ink font-semibold' : 'text-muted hover:text-text',
                       )}
                     >
                       {label}

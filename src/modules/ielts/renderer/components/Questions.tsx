@@ -421,7 +421,7 @@ export function AnswerGrid({
           onClick={() => onJump?.(n)}
           className={cx(
             'size-7 rounded text-xs font-medium',
-            answers[String(n)]?.trim() ? 'bg-accent text-white' : 'bg-surface-3 text-muted',
+            answers[String(n)]?.trim() ? 'bg-accent text-accent-ink' : 'bg-surface-3 text-muted',
           )}
         >
           {n}
