@@ -69,5 +69,12 @@ export const codeRenderer: ModuleRenderer = {
       },
       displayFont: "'Cascadia Code', 'Cascadia Mono', Consolas, 'Segoe UI Variable Display', monospace",
     },
+    // Khung theo chế độ (PLAN 3.3): không có thẻ ôn (Ctrl+R không kéo sang Tiếng Anh), chưa có Yêu thích
+    shell: {
+      search: { en: 'Search Java exercises, OCP topics, pages…', vi: 'Tìm bài tập Java, chủ đề OCP, trang…' },
+      shortcuts: [
+        { keys: ['Ctrl', 'Enter'], en: 'Run the tests (in an exercise)', vi: 'Chạy kiểm tra (trong bài tập)' },
+      ],
+    },
   },
 }

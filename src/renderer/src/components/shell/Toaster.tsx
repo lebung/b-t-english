@@ -44,6 +44,7 @@ export function Toaster() {
                 onClick={() => dismiss(t.id)}
                 className="text-faint hover:text-text"
                 aria-label={L('Close', 'Đóng')}
+                data-testid="toast-close"
               >
                 <X className="size-4" />
               </button>

@@ -4,6 +4,7 @@ import type { ModuleMain } from '../../types.main'
 import { CertService } from './cert'
 import { registerCertTelegram } from './certTelegram'
 import { CODE_MIGRATIONS } from './migrations'
+import { codeSearchSources } from './search'
 import { CodeService } from './service'
 
 const services = new WeakMap<Kernel, CodeService>()
@@ -31,6 +32,8 @@ export const codeMain: ModuleMain = {
   // Đăng ký IPC handler của mode Code lên router
   register(router, kernel) {
     const svc = codeServiceFor(kernel)
+    // Ctrl+K: bài tập Java và chủ đề OCP (PLAN 3.3)
+    for (const source of codeSearchSources()) kernel.search.addSource(source)
     router.handle('code:overview', () => svc.overview())
     router.handle('code:progress', () => svc.progress())
     router.handle('code:exercise', ({ slug }) => svc.exercise(slug))

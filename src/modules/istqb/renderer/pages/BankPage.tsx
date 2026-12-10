@@ -22,7 +22,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Badge,
   Button,
@@ -440,6 +440,9 @@ function ImportSteps({ at }: { at: number }) {
   )
 }
 
+// Các tab trạng thái của danh sách câu hỏi, theo thứ tự hiện
+const BANK_STATUSES = ['needs_review', 'flagged', 'approved', 'rejected'] as const
+
 // Tab mở sẵn: tab đầu tiên có câu; ngân hàng trống thì Chờ duyệt (nơi câu nhập mới hiện ra)
 function firstBankTab(bank: { pendingReview: number; flagged: number; approved: number }): QuestionStatus {
   return bank.pendingReview > 0
@@ -481,6 +484,18 @@ export default function IstqbBankPage() {
   const [last, setLast] = useState<ImportResult | null>(null)
   const [chapter, setChapter] = useState(0)
   const [query, setQuery] = useState('')
+  // ?status=…&q=… (kết quả Ctrl+K, PLAN 3.3): mở đúng tab trạng thái và lọc theo mã câu; chạy lại khi đổi câu
+  const [params] = useSearchParams()
+  const statusParam = params.get('status')
+  const queryParam = params.get('q')
+  useEffect(() => {
+    if (statusParam && (BANK_STATUSES as readonly string[]).includes(statusParam))
+      setStatus(statusParam as QuestionStatus)
+    if (queryParam) {
+      setQuery(queryParam)
+      setChapter(0)
+    }
+  }, [statusParam, queryParam])
   const textFile = useRef<HTMLInputElement>(null)
 
   // Thêm ảnh vào danh sách chờ nhập (bỏ file không phải ảnh, không trùng tên)
@@ -874,7 +889,7 @@ export default function IstqbBankPage() {
               setStatus(v)
               setLimit(30)
             }}
-            items={(['needs_review', 'flagged', 'approved', 'rejected'] as const).map((s) => ({
+            items={BANK_STATUSES.map((s) => ({
               value: s,
               label: STATUS_VI[s],
               ...(tabCount[s] !== undefined ? { count: tabCount[s] } : {}),

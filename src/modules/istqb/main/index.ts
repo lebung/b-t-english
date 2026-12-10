@@ -2,6 +2,7 @@
 import type { ModuleMain } from '../../types.main'
 import { GlossaryService } from './glossary'
 import { ISTQB_MIGRATIONS } from './migrations'
+import { istqbSearchSources } from './search'
 import { IstqbService } from './service'
 import { TutorService } from './tutor'
 
@@ -19,6 +20,8 @@ export const istqbMain: ModuleMain = {
       kernel.log.warn(`istqb: import packs failed: ${String(e)}`)
     }
     const gloss = new GlossaryService(kernel, kernel.rng)
+    // Ctrl+K: bài học LO, thuật ngữ, câu hỏi (PLAN 3.3)
+    for (const source of istqbSearchSources(svc)) kernel.search.addSource(source)
     const tutor = new TutorService(
       kernel,
       (attemptId, index) => svc.reviewedQuestion(attemptId, index),

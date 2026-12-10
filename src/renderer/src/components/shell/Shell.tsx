@@ -21,7 +21,7 @@ import type { AppMode } from '@shared/types'
 import { useL, useTx } from '../../i18n'
 import { isGuardedShortcut, requestFocusExit } from '../../lib/focusExit'
 import { useApp } from '../../lib/store'
-import { DEFAULT_MODE, MODES, modeEntry } from '../../lib/modes'
+import { DEFAULT_MODE, MODES, modeEntry, shortcutsFor } from '../../lib/modes'
 import { activeNavPath } from '../../lib/navSections'
 import { cx, IconButton, Kbd, Modal, ProgressBar, useEscapeLayer } from '../ui'
 import { BrandMark } from './BrandMark'
@@ -39,17 +39,6 @@ const GROUP_LABEL = {
   progress: { en: 'Progress', vi: 'Tiến độ' },
 }
 
-export const SHORTCUTS: { keys: string[]; en: string; vi: string }[] = [
-  { keys: ['Ctrl', 'K'], en: 'Search everything', vi: 'Tìm kiếm mọi thứ' },
-  { keys: ['Ctrl', '1…9'], en: 'Jump to a section', vi: 'Chuyển nhanh giữa các mục' },
-  { keys: ['Ctrl', ','], en: 'Settings', vi: 'Cài đặt' },
-  { keys: ['Ctrl', 'R'], en: 'Review cards due', vi: 'Ôn thẻ cần ôn' },
-  { keys: ['F1'], en: 'Keyboard shortcuts', vi: 'Phím tắt' },
-  { keys: ['Space'], en: 'Flip flashcard (in review)', vi: 'Lật thẻ (khi ôn)' },
-  { keys: ['1', '2', '3', '4'], en: 'Rate card: Again / Hard / Good / Easy', vi: 'Chấm thẻ: Lại / Khó / Tốt / Dễ' },
-  { keys: ['Esc'], en: 'Close dialogs', vi: 'Đóng hộp thoại' },
-]
-
 // Chế độ học hiện tại (mỗi chế độ do một module mang tới, có sidebar, trang chủ, giao diện riêng)
 export function useAppMode(): AppMode {
   return useApp((s) => modeEntry(s.settings?.appMode).id)
@@ -60,16 +49,8 @@ export function modeHomePath(mode: AppMode): string {
   return modeEntry(mode).path
 }
 
-// Chế độ của một trang: module chế độ → chế độ đó; module tính năng khác → English; trang chung → null
-export function modeOfPath(pathname: string): AppMode | null {
-  const seg = pathname.split('/')[1] ?? ''
-  if (!seg) return null
-  for (const m of MODULES_RENDERER) {
-    if (!m.routes.some((r) => r.path.split('/')[1] === seg)) continue
-    return m.modeHome?.mode ?? DEFAULT_MODE
-  }
-  return null
-}
+// Chế độ của một trang (chuyển sang lib/modes để bảng Ctrl+K dùng chung)
+export { modeOfPath } from '../../lib/modes'
 
 // Danh sách mục điều hướng của chế độ hiện tại
 function useNav(): ModuleNavItem[] {
@@ -201,6 +182,7 @@ function Sidebar() {
   const tx = useTx()
   const L = useL()
   const nav = useNav()
+  const mode = useAppMode()
   const dueCards = useApp((s) => s.dueCards)
   const { pathname } = useLocation()
   const navRef = useRef<HTMLElement>(null)
@@ -331,10 +313,13 @@ function Sidebar() {
           })}
         </nav>
         <div className="mt-3 space-y-0.5 border-t border-line pt-3">
-          <NavLink to="/library" className={({ isActive }) => linkCls(isActive)} title={L('Favorites', 'Yêu thích')}>
-            <Heart className="size-[18px] shrink-0" />
-            <span className={labelCls}>{L('Favorites', 'Yêu thích')}</span>
-          </NavLink>
+          {/* Yêu thích chỉ ở chế độ có nội dung lưu được (PLAN 3.3); ISTQB và Lập trình chưa có */}
+          {modeEntry(mode).shell.favorites && (
+            <NavLink to="/library" className={({ isActive }) => linkCls(isActive)} title={L('Favorites', 'Yêu thích')}>
+              <Heart className="size-[18px] shrink-0" />
+              <span className={labelCls}>{L('Favorites', 'Yêu thích')}</span>
+            </NavLink>
+          )}
           <NavLink to="/settings" className={({ isActive }) => linkCls(isActive)} title={L('Settings', 'Cài đặt')}>
             <Settings className="size-[18px] shrink-0" />
             <span className={labelCls}>{L('Settings', 'Cài đặt')}</span>
@@ -364,9 +349,7 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
           className="flex h-10 w-full max-w-md min-w-10 items-center gap-2 rounded-control border border-line bg-surface-2 px-3 text-body text-faint transition hover:border-line-strong"
         >
           <Search className="size-4 shrink-0" />
-          <span className="min-w-0 flex-1 truncate text-left">
-            {L('Search lessons, words, pages…', 'Tìm bài học, từ vựng, trang…')}
-          </span>
+          <span className="min-w-0 flex-1 truncate text-left">{tx(modeEntry(mode).shell.search)}</span>
           <span className="max-[700px]:hidden">
             <Kbd>Ctrl K</Kbd>
           </span>
@@ -382,17 +365,33 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
         </button>
         {game && (
           <>
-            <button
-              onClick={() => navigate('/game')}
-              title={L(`${game.streak.current}-day streak`, `Chuỗi ${game.streak.current} ngày`)}
-              className={cx(
-                'flex items-center gap-1.5 rounded-control px-2.5 py-1.5 text-body font-bold',
-                game.streak.activeToday ? 'text-warning' : 'text-faint',
-              )}
-            >
-              <Flame className={cx('size-5', game.streak.activeToday && 'fill-warning/30')} />
-              {game.streak.current}
-            </button>
+            {/* Chuỗi ngày: chỉ Tiếng Anh mở Phiêu lưu; chế độ khác chỉ hiện số, không kéo sang Tiếng Anh (PLAN 3.3) */}
+            {mode === DEFAULT_MODE ? (
+              <button
+                onClick={() => navigate('/game')}
+                title={L(`${game.streak.current}-day streak`, `Chuỗi ${game.streak.current} ngày`)}
+                className={cx(
+                  'flex items-center gap-1.5 rounded-control px-2.5 py-1.5 text-body font-bold',
+                  game.streak.activeToday ? 'text-warning' : 'text-faint',
+                )}
+              >
+                <Flame className={cx('size-5', game.streak.activeToday && 'fill-warning/30')} />
+                {game.streak.current}
+              </button>
+            ) : (
+              <span
+                title={L(`${game.streak.current}-day streak`, `Chuỗi ${game.streak.current} ngày`)}
+                aria-label={L(`${game.streak.current}-day streak`, `Chuỗi ${game.streak.current} ngày`)}
+                data-testid="topbar-streak"
+                className={cx(
+                  'flex items-center gap-1.5 px-2.5 py-1.5 text-body font-bold',
+                  game.streak.activeToday ? 'text-warning' : 'text-faint',
+                )}
+              >
+                <Flame className={cx('size-5', game.streak.activeToday && 'fill-warning/30')} />
+                {game.streak.current}
+              </span>
+            )}
             {ModeLevel ? (
               <ModeLevel />
             ) : (
@@ -438,6 +437,9 @@ export function Shell({ children, layout = 'app' }: { children: ReactNode; layou
   const bare = layout !== 'app'
   const navigate = useNavigate()
   const nav = useNav()
+  const mode = useAppMode()
+  // Ctrl+R mở trang ôn của chế độ; chế độ không có trang ôn thì phím không làm gì (không kéo sang Tiếng Anh)
+  const reviewPath = modeEntry(mode).shell.review?.path
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
 
@@ -452,6 +454,7 @@ export function Shell({ children, layout = 'app' }: { children: ReactNode; layou
         if (e.repeat) return
         const k = e.key.toLowerCase()
         const item = /^[1-9]$/.test(k) ? nav[Number(k) - 1] : undefined
+        if (k === 'r' && !reviewPath) return
         requestFocusExit(
           k === 'k'
             ? {
@@ -463,7 +466,7 @@ export function Shell({ children, layout = 'app' }: { children: ReactNode; layou
             : k === ','
               ? { to: '/settings' }
               : k === 'r'
-                ? { to: '/vocabulary/review' }
+                ? { to: reviewPath }
                 : { to: item?.path },
         )
         return
@@ -482,7 +485,7 @@ export function Shell({ children, layout = 'app' }: { children: ReactNode; layou
         navigate('/settings')
       } else if (e.ctrlKey && e.key.toLowerCase() === 'r' && !typing) {
         e.preventDefault()
-        navigate('/vocabulary/review')
+        if (reviewPath) navigate(reviewPath)
       } else if (e.ctrlKey && /^[1-9]$/.test(e.key) && !bare) {
         const item = nav[Number(e.key) - 1]
         if (item) {
@@ -493,7 +496,7 @@ export function Shell({ children, layout = 'app' }: { children: ReactNode; layou
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [navigate, nav, bare, layout])
+  }, [navigate, nav, bare, layout, reviewPath])
 
   return (
     <div className="flex h-full" data-shell-layout={layout}>
@@ -518,10 +521,17 @@ export function Shell({ children, layout = 'app' }: { children: ReactNode; layou
           </AnimatePresence>
         </main>
       </div>
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onShortcuts={() => {
+          setPaletteOpen(false)
+          setShortcutsOpen(true)
+        }}
+      />
       <Modal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} title={L('Keyboard shortcuts', 'Phím tắt')}>
         <ul className="space-y-2">
-          {SHORTCUTS.map((s) => (
+          {shortcutsFor(mode, nav.length).map((s) => (
             <li key={s.en} className="flex items-center justify-between gap-4 text-body">
               <span className="text-muted">{L(s.en, s.vi)}</span>
               <span className="flex gap-1">

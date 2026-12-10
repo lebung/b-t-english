@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { matchPath, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { MODULES_RENDERER } from '@modules/registry.renderer'
 import { applyModeTheme, modeEntry } from './lib/modes'
+import { announceModeSwitch } from './lib/modeSwitch'
 import { applyReadSize, readReadSize } from './lib/readSize'
 import type { Reward } from '@shared/types'
 import { ErrorBoundary } from './components/shell/ErrorBoundary'
@@ -168,9 +169,13 @@ export function App() {
   // Mở trang của chế độ khác thì đổi sidebar theo; chỉ khi đổi trang, không khi đổi chế độ
   const routeMode = modeOfPath(location.pathname)
   const settingsLoaded = useApp((s) => s.settings !== null)
+  // Đổi chế độ vì mở trang (thông báo, khay, liên kết, Ctrl+R cũ…) thì báo "Đã chuyển sang chế độ …" (PLAN 3.3)
   useEffect(() => {
     const current = useApp.getState().settings?.appMode
-    if (routeMode && current && routeMode !== current) void updateSettings({ appMode: routeMode })
+    if (routeMode && current && routeMode !== current) {
+      void updateSettings({ appMode: routeMode })
+      announceModeSwitch(routeMode)
+    }
   }, [routeMode, settingsLoaded, updateSettings])
   useThemeSync()
   usePushEvents()

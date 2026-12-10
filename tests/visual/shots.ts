@@ -194,6 +194,10 @@ export class Shooter {
       await waitIpcIdle(this.lq.app)
       await dismissRewards(this.page)
     }
+    // Đổi chế độ bằng đường dẫn hiện toast "Đã chuyển sang chế độ …" (PLAN 3.3): đóng để ảnh của màn ổn định
+    const toasts = await this.page.getByTestId('toast-close').all()
+    for (const close of toasts) await close.click().catch(() => undefined)
+    if (toasts.length) await this.page.waitForTimeout(300)
   }
 
   // Đóng hộp thoại/menu còn mở từ màn trước (Escape tối đa 3 lần)
@@ -321,11 +325,16 @@ export class Shooter {
     try {
       await this.closeOverlays()
       // Seed Math.random theo tên màn: không phụ thuộc các màn chụp trước
-      await this.page.evaluate((k) => (window as unknown as { __lqReseed?: (k: string) => void }).__lqReseed?.(k), shotName(s))
+      await this.page.evaluate(
+        (k) => (window as unknown as { __lqReseed?: (k: string) => void }).__lqReseed?.(k),
+        shotName(s),
+      )
       if (s.route) await this.go(s.route, !s.noIdle)
       // Vùng nội dung về đầu trang (trang mới có thể giữ vị trí cuộn của màn trước)
       if (s.route)
-        await this.page.evaluate(() => document.getElementById('main-scroll')?.scrollTo({ top: 0, behavior: 'instant' }))
+        await this.page.evaluate(() =>
+          document.getElementById('main-scroll')?.scrollTo({ top: 0, behavior: 'instant' }),
+        )
       if (s.act) await s.act(this.page)
     } catch (err) {
       // Ghi kèm lớp phủ đang che (nếu có) để dễ tìm nguyên nhân

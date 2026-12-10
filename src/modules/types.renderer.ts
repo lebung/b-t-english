@@ -45,6 +45,28 @@ export interface ModeLook {
   displayFont?: string
 }
 
+/** Một dòng của bảng phím tắt (F1) */
+export interface ShortcutRow {
+  keys: string[]
+  en: string
+  vi: string
+}
+
+/**
+ * Phần khung app của một chế độ (PLAN 3.3): ô tìm, Ctrl+R, phím tắt riêng và Yêu thích chạy theo chế độ, để không
+ * nút nào của khung kéo người học sang chế độ khác ngoài ý muốn.
+ */
+export interface ModeShell {
+  /** Chữ gợi ý của ô tìm kiếm (thanh trên và Ctrl+K) */
+  search: Text
+  /** Ctrl+R: trang ôn của chế độ. Không có thì Ctrl+R không làm gì (và không có trong bảng F1) */
+  review?: { path: string; label: Text }
+  /** Phím tắt riêng của chế độ, hiện trong bảng F1 sau các phím chung */
+  shortcuts?: ShortcutRow[]
+  /** Chế độ có nội dung lưu được vào Yêu thích: hiện mục Yêu thích ở chân thanh bên */
+  favorites?: boolean
+}
+
 export interface ModuleRenderer {
   id: string
   routes: ModuleRoute[]
@@ -52,5 +74,5 @@ export interface ModuleRenderer {
   /** Component vô hình mount một lần trong shell ở mọi trang */
   Background?: ComponentType
   /** Module mang một chế độ học: trang bắt đầu, giao diện và widget cấp độ tùy chọn ở thanh trên */
-  modeHome?: { mode: AppMode; path: string; TopBar?: ComponentType; look: ModeLook }
+  modeHome?: { mode: AppMode; path: string; TopBar?: ComponentType; look: ModeLook; shell: ModeShell }
 }

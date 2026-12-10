@@ -536,6 +536,20 @@ test('desktop screenshots', async () => {
       ...ROUTES.code,
       ...(ids.ocp ? [{ mode: 'code' as const, screen: 'cert-result', route: `/code/cert/result/${ids.ocp}` }] : []),
       { mode: 'shared', screen: 'narrow-880-code', route: '/code', at: { w: 880, h: 680 } },
+      // Ctrl+K theo chế độ (PLAN 3.3): kết quả Lập trình trước, nhóm "Chế độ khác" có nhãn chế độ
+      {
+        mode: 'code',
+        screen: 'command-palette-query',
+        route: '/code',
+        noTall: true,
+        act: async (page) => {
+          await page.keyboard.press('Control+K')
+          await page.waitForTimeout(200)
+          await page.keyboard.type('stream')
+          await waitIpcIdle(sh.lq.app)
+        },
+        after: press(['Escape']),
+      },
     ]
     const exam = `/istqb/exam/${running.attemptId}`
     const istqb: Screen[] = [
@@ -607,6 +621,36 @@ test('desktop screenshots', async () => {
       { mode: 'istqb', screen: 'result', state: 'notfound', route: '/istqb/result/0' },
       { mode: 'istqb', screen: 'result', route: `/istqb/result/${lastExam}` },
       { mode: 'shared', screen: 'narrow-880-istqb', route: '/istqb', at: { w: 880, h: 680 } },
+      // Ctrl+K, phím tắt F1 theo chế độ (PLAN 3.3): ô trống có lệnh nhanh; có chữ thì kết quả ISTQB trước
+      {
+        mode: 'istqb',
+        screen: 'command-palette',
+        route: '/istqb',
+        noTall: true,
+        act: press(['Control+K']),
+        after: press(['Escape']),
+      },
+      {
+        mode: 'istqb',
+        screen: 'command-palette-query',
+        route: '/istqb',
+        noTall: true,
+        act: async (page) => {
+          await page.keyboard.press('Control+K')
+          await page.waitForTimeout(200)
+          await page.keyboard.type('test')
+          await waitIpcIdle(sh.lq.app)
+        },
+        after: press(['Escape']),
+      },
+      {
+        mode: 'istqb',
+        screen: 'shortcuts',
+        route: '/istqb',
+        noTall: true,
+        act: press(['F1']),
+        after: press(['Escape']),
+      },
     ]
     await sh.shootGroups([
       modeGroup('/journey', english),

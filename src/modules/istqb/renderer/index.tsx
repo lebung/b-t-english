@@ -109,5 +109,19 @@ export const istqbRenderer: ModuleRenderer = {
       brand: { bg: '#4B3FB8', mark: '#FFC857', marks: [{ d: 'M60 200 L88 222 L150 182', width: 16 }] },
       displayFont: "Bahnschrift, 'Segoe UI Variable Display', 'Segoe UI', sans-serif",
     },
+    // Khung theo chế độ (PLAN 3.3): phím của màn thi và trang kết quả; không có thẻ ôn, chưa có Yêu thích
+    shell: {
+      search: { en: 'Search ISTQB lessons, terms, questions…', vi: 'Tìm bài học, thuật ngữ, câu hỏi ISTQB…' },
+      shortcuts: [
+        {
+          keys: ['A…D'],
+          en: 'Choose an option (in an exam; 1…9 also work)',
+          vi: 'Chọn phương án (khi làm bài; 1…9 cũng được)',
+        },
+        { keys: ['←', '→'], en: 'Previous / next question (in an exam)', vi: 'Câu trước / câu sau (khi làm bài)' },
+        { keys: ['F'], en: 'Flag the question (in an exam)', vi: 'Đánh dấu câu (khi làm bài)' },
+        { keys: ['J', 'K'], en: 'Next / previous question (in a result)', vi: 'Câu sau / câu trước (trang kết quả)' },
+      ],
+    },
   },
 }

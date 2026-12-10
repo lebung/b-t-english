@@ -522,10 +522,16 @@ test('ISTQB: chế độ tập trung, Ctrl+R, thoát giữa chừng rồi làm t
     const keys = first === 'a' ? ['a', 'b', 'c', 'd'] : ['b', 'c', 'd', 'a']
     for (const k of keys.slice(0, need)) await page.getByTestId(`istqb-option-${k}`).click()
   }
-  // Ctrl+R (ôn thẻ) khi đang thi: hiện hộp thoại Thoát, không rời màn thi; focus ở nút mặc định
+  // Ctrl+R là ôn thẻ của Tiếng Anh: ở ISTQB không làm gì, không hộp thoại, không rời màn thi (PLAN 3.3, sửa có chủ
+  // đích – trước đây Ctrl+R mở hộp thoại Thoát rồi kéo sang /vocabulary/review)
   await answer('a')
   await page.keyboard.press('Control+r')
   const dialog = page.getByRole('dialog')
+  await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
+  await expect(dialog).toHaveCount(0)
+  expect(page.url()).toBe(examUrl)
+  // Ctrl+, khi đang thi: hiện hộp thoại Thoát, không rời màn thi; focus ở nút mặc định
+  await page.keyboard.press('Control+,')
   await expect(dialog).toContainText('Bài đã được lưu. Bạn muốn làm gì?')
   await expect(dialog.getByTestId('focus-exit-save')).toBeFocused()
   expect(page.url()).toBe(examUrl)

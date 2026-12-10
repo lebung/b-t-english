@@ -249,6 +249,20 @@ export class IstqbService {
     return [...latest.values()]
   }
 
+  // Tìm câu hỏi cho Ctrl+K (PLAN 3.3): phiên bản mới nhất, khớp mã câu, LO hoặc đề; chỉ trả mã, LO, trạng thái
+  // và đề (không đáp án), tối đa `max` câu
+  searchQuestions(
+    match: (...fields: string[]) => boolean,
+    max: number,
+  ): { id: string; lo: string; status: QuestionStatus; stem: string }[] {
+    const out: { id: string; lo: string; status: QuestionStatus; stem: string }[] = []
+    for (const q of this.questions()) {
+      if (out.length >= max) break
+      if (match(q.id, q.lo, q.stem)) out.push({ id: q.id, lo: q.lo, status: q.status, stem: q.stem })
+    }
+    return out
+  }
+
   // Các câu mà câu mới có thể trùng: câu bị từ chối không chặn việc nhập lại
   private activeQuestions(): Versioned[] {
     return this.questions().filter((q) => q.status !== 'rejected')

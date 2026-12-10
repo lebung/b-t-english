@@ -47,5 +47,19 @@ export const journeyRenderer: ModuleRenderer = {
       icon: BookA,
       brand: { bg: '#005FB8', mark: '#60CDFF', marks: [{ d: 'M50 204 C100 218 160 216 206 188', width: 14 }] },
     },
+    // Khung theo chế độ (PLAN 3.3): Ctrl+R ôn thẻ, phím của màn ôn thẻ, Yêu thích chứa bài tiếng Anh
+    shell: {
+      search: { en: 'Search lessons, stories, words, pages…', vi: 'Tìm bài học, truyện, từ vựng, trang…' },
+      review: { path: '/vocabulary/review', label: { en: 'Review cards due', vi: 'Ôn thẻ cần ôn' } },
+      shortcuts: [
+        { keys: ['Space'], en: 'Flip flashcard (in review)', vi: 'Lật thẻ (khi ôn)' },
+        {
+          keys: ['1', '2', '3', '4'],
+          en: 'Rate card: Again / Hard / Good / Easy',
+          vi: 'Chấm thẻ: Lại / Khó / Tốt / Dễ',
+        },
+      ],
+      favorites: true,
+    },
   },
 }

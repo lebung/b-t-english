@@ -3,7 +3,8 @@
 // (ngôn ngữ đề là tiếng Việt thì hiện sẵn hai dòng đầu); hàng tìm và lọc dính mép trên; số liệu luyện một dòng
 // (StatStrip), chỉ hiện khi đã luyện.
 import { BookA, Check, ChevronDown, Dumbbell, ExternalLink, Search, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { NAMES } from '@shared/names'
 import { StatStrip } from '@/components/learning'
 import {
@@ -277,6 +278,17 @@ export default function IstqbGlossaryPage() {
   const [open, setOpen] = useState<string | null>(null)
   const [drill, setDrill] = useState(false)
   const byslug = useMemo(() => new Map((data?.terms ?? []).map((t) => [t.slug, t])), [data])
+  // ?term=<slug> (kết quả Ctrl+K, PLAN 3.3): lọc theo tên thuật ngữ và mở sẵn thẻ đó; chạy lại khi đổi thuật ngữ
+  const [params] = useSearchParams()
+  const termParam = params.get('term')
+  useEffect(() => {
+    const t = termParam ? byslug.get(termParam) : undefined
+    if (!t) return
+    setQ(t.name)
+    setChapter(0)
+    setOnlyWeak(false)
+    setOpen(t.slug)
+  }, [termParam, byslug])
   const preview = useMemo(() => getExamLang() === 'vi', [])
 
   if (error) return <ErrorState error={error} onRetry={() => void reload()} />
