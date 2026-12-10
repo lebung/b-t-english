@@ -228,3 +228,48 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await switchMode(page, 'english')
   await expectNoSeriousErrors(lq.consoleErrors)
 })
+
+// Phím tắt màn thi (PLAN 2.1): chữ và số chọn phương án, mũi tên đổi câu, F đánh dấu. Giữ xanh suốt GĐ2
+test('ISTQB: phím tắt màn thi (b, số, mũi tên, f)', async () => {
+  const { page } = lq
+  await switchMode(page, 'istqb')
+  await dismissRewards(page)
+  await page.getByTestId('istqb-start-standard').click()
+  await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
+  const nav = page.getByTestId('istqb-navigator').getByRole('button')
+  await expect(nav.first()).toHaveAttribute('aria-current', 'step')
+  // Bỏ focus khỏi nút vừa bấm để phím đi tới trang
+  await page.locator('body').click({ position: { x: 1, y: 1 } })
+
+  // b chọn phương án B, bấm lại thì bỏ chọn
+  await page.keyboard.press('b')
+  await expect(page.getByTestId('istqb-option-b')).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('b')
+  await expect(page.getByTestId('istqb-option-b')).toHaveAttribute('aria-pressed', 'false')
+  // Phím số chọn phương án theo thứ tự: 3 là phương án thứ ba
+  const third = page.locator('[data-testid^="istqb-option-"]').nth(2)
+  await page.keyboard.press('3')
+  await expect(third).toHaveAttribute('aria-pressed', 'true')
+  // f đánh dấu xem lại
+  await page.keyboard.press('f')
+  await expect(page.getByTestId('istqb-mark')).toHaveAttribute('aria-pressed', 'true')
+  await expect(nav.first()).toHaveAccessibleName(/đánh dấu xem lại/)
+  // Mũi tên phải sang câu 2, mũi tên trái về câu 1 (đáp án và dấu vẫn giữ)
+  await page.keyboard.press('ArrowRight')
+  await expect(nav.nth(1)).toHaveAttribute('aria-current', 'step')
+  await expect(page.getByTestId('istqb-mark')).toHaveAttribute('aria-pressed', 'false')
+  await page.keyboard.press('ArrowLeft')
+  await expect(nav.first()).toHaveAttribute('aria-current', 'step')
+  await expect(third).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByTestId('istqb-mark')).toHaveAttribute('aria-pressed', 'true')
+  // Ở câu 1, mũi tên trái không đi đâu
+  await page.keyboard.press('ArrowLeft')
+  await expect(nav.first()).toHaveAttribute('aria-current', 'step')
+
+  // Dọn: hủy bài
+  await page.getByRole('button', { name: 'Hủy bài' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Hủy bài' }).click()
+  await expect(page.getByTestId('page-istqb')).toBeVisible()
+  await switchMode(page, 'english')
+  await expectNoSeriousErrors(lq.consoleErrors)
+})
