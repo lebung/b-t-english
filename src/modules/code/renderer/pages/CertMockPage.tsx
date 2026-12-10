@@ -2,7 +2,7 @@
 import { ArrowLeft, ArrowRight, Clock, Flag, History, Send } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Card, ConfirmDialog, PageHeader, cx } from '@/components/ui'
+import { Button, Card, ConfirmDialog, PageHeader, cx, ErrorState } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -214,7 +214,7 @@ export default function CertMockPage() {
           <Button variant="primary" loading={busy} onClick={() => void start()} data-testid="cert-mock-begin">
             {L('Start the exam', 'Bắt đầu làm bài')}
           </Button>
-          {err && <p className="text-body text-danger">{err}</p>}
+          {err && <ErrorState compact error={err} />}
         </Card>
       </div>
     )
@@ -328,7 +328,7 @@ export default function CertMockPage() {
         </Card>
       </div>
 
-      {err && <p className="text-body text-danger">{err}</p>}
+      {err && <ErrorState compact error={err} />}
       <ConfirmDialog
         open={confirm}
         title={L('Hand in the exam?', 'Nộp bài thi?')}

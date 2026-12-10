@@ -15,7 +15,7 @@ export function StatsHeader({ stats }: { stats: VocabStats }) {
         <StatTile icon={<Layers />} label={L('Words', 'Số từ')} value={fmt.number(stats.total)} />
         <StatTile
           icon={<Target />}
-          label={L('Due now', 'Đến hạn')}
+          label={L('Due now', 'Cần ôn')}
           value={fmt.number(stats.dueNow)}
           sub={L(`${stats.dueToday} due today`, `${stats.dueToday} từ trong hôm nay`)}
         />

@@ -112,7 +112,7 @@ export const shortDate = (iso: string | null | undefined) => {
 // "còn x ngày" / "đến hạn"
 export function dueText(iso: string, now: Date): string {
   const ms = new Date(iso).getTime() - now.getTime()
-  if (!Number.isFinite(ms) || ms <= 0) return 'Đến hạn ôn'
+  if (!Number.isFinite(ms) || ms <= 0) return 'Cần ôn'
   const h = Math.round(ms / 3_600_000)
   if (h < 24) return `Ôn sau ${Math.max(1, h)} giờ`
   return `Ôn sau ${Math.round(h / 24)} ngày`

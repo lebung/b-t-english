@@ -275,9 +275,9 @@ export default function IstqbLessonPage() {
           </Button>
         </div>
         {err && (
-          <p className="mt-2 text-body text-danger" data-testid="istqb-lesson-error">
-            {err}
-          </p>
+          <div className="mt-2" data-testid="istqb-lesson-error">
+            <ErrorState compact error={err} />
+          </div>
         )}
       </Panel>
       {(data.prev || data.next) && (

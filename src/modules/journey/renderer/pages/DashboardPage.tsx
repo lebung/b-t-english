@@ -32,7 +32,8 @@ import {
 } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
-import { useApp } from '@/lib/store'
+import { useApp, useLang } from '@/lib/store'
+import { displayRoadmapText } from '@/lib/displayText'
 import { levelTitleBi } from '@modules/game/renderer/lib/meta'
 import type { DashboardData } from '../../contract'
 import { PlanList } from '../components/PlanList'
@@ -43,6 +44,7 @@ import { dayPartGreeting, moduleMeta } from '../shared'
 // Trang chủ: chào, kế hoạch, nhiệm vụ, thẻ đến hạn, kỹ năng
 export default function DashboardPage() {
   const L = useL()
+  const lang = useLang()
   const tx = useTx()
   const fmt = useFormat()
   const navigate = useNavigate()
@@ -417,7 +419,7 @@ export default function DashboardPage() {
               <div className="mb-1 flex items-center gap-2 text-body font-semibold text-muted">
                 <Map className="size-4" /> {L('12-week plan', 'Kế hoạch 12 tuần')}
               </div>
-              <div className="font-semibold">{dash.data.roadmap.headline}</div>
+              <div className="font-semibold">{displayRoadmapText(dash.data.roadmap.headline, lang)}</div>
               <ProgressBar
                 value={Math.min(dash.data.roadmap.currentWeek, dash.data.roadmap.totalWeeks)}
                 max={dash.data.roadmap.totalWeeks}

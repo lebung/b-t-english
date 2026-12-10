@@ -3,7 +3,7 @@ import { Bot } from 'lucide-react'
 import { useState } from 'react'
 import type { CertQuestion } from '@modules/code/shared/cert'
 import { Markdown } from '../../components/Markdown'
-import { Button } from '../../components/ui'
+import { Button, Notice } from '../../components/ui'
 import { aiErrorText } from '../../lib/ai'
 import { askCertTutor, type CertExplanation } from '../../lib/cert'
 import { client } from '../../store'
@@ -51,7 +51,7 @@ export function CertAiHelp({ q, given }: { q: CertQuestion; given: number[] }) {
         Hỏi gia sư AI vì sao sai
       </Button>
       {net.note && <p className="px-1 text-center text-caption text-muted">{net.note}</p>}
-      {err && <p className="px-1 text-caption text-danger">{err}</p>}
+      {err && <Notice tone="danger">{err}</Notice>}
     </div>
   )
 }

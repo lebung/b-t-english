@@ -2,6 +2,7 @@
 // hết giờ tự nộp; AI chấm lỗi thì bài vẫn còn để nộp lại
 import { ChevronDown, ChevronUp, Send } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { needsNetwork, useOnline } from '@shared/useOnline'
 import { Button, Card, Chip, Segmented, Sheet } from '../../../components/ui'
 import { countWords, type SectionView, type WritingTaskView } from '../../../lib/en-produce/ielts'
 import { loadDraft, saveDraft } from '../../../lib/en-produce/ielts-local'
@@ -30,6 +31,8 @@ export function WritingRunner({
   const [tab, setTab] = useState(view.tasks[0]!.id)
   const [showPrompt, setShowPrompt] = useState(true)
   const [confirm, setConfirm] = useState(false)
+  // AI chấm bài cần mạng: ngoại tuyến thì khóa nút nộp và ghi "Cần mạng" (PLAN 3.7); nháp vẫn tự lưu
+  const net = needsNetwork(useOnline())
   const textsRef = useRef(texts)
   textsRef.current = texts
   const timer = useExamTimer(view.minutes, initial.elapsed ?? 0, () =>
@@ -122,9 +125,11 @@ export function WritingRunner({
           className="ml-auto"
           icon={<Send className="size-4" />}
           loading={submitting}
+          disabled={net.disabled}
+          title={net.title}
           onClick={() => setConfirm(true)}
         >
-          Nộp để chấm band
+          {net.disabled ? `Nộp · ${net.title}` : 'Nộp để chấm band'}
         </Button>
       </BottomBar>
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Nộp bài viết?">
@@ -139,6 +144,7 @@ export function WritingRunner({
           <Button
             variant="primary"
             loading={submitting}
+            disabled={net.disabled}
             onClick={() => {
               setConfirm(false)
               onSubmit(textsRef.current, Math.round(timer.now()))

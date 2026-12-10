@@ -224,7 +224,7 @@ export default function PlacementPage() {
       ) : (
         <Card className="space-y-3 text-center">
           <p>{L('That is all we need to know.', 'Vậy là đủ để xếp lớp.')}</p>
-          {saveError && <p className="text-body text-danger">{saveError}</p>}
+          {saveError && <ErrorState compact error={saveError} />}
           <Button variant="primary" loading={saving} onClick={() => void finish(state)} data-testid="placement-finish">
             {L('See the result', 'Xem kết quả')}
           </Button>

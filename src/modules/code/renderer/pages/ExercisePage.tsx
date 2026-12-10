@@ -475,7 +475,7 @@ export default function ExercisePage() {
             )}
             <span className="ml-auto text-caption text-faint">Ctrl+Enter</span>
           </div>
-          {gradeError && <div className="text-body text-danger">{gradeError}</div>}
+          {gradeError && <ErrorState compact error={gradeError} />}
           {result && (
             <div
               className={cx(

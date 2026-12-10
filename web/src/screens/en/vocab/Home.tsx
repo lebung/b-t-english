@@ -19,7 +19,7 @@ import { ChipRow, FilterChip, HelpButton, WordRow } from './parts'
 
 const STATES: [StateFilter, string][] = [
   ['', 'Tất cả'],
-  ['due', 'Đến hạn'],
+  ['due', 'Cần ôn'],
   ['new', 'Mới'],
   ['learning', 'Đang học'],
   ['review', 'Ôn tập'],
@@ -72,7 +72,7 @@ export default function VocabHome() {
       <Card>
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <div className="text-sm text-muted">Đến hạn ôn bây giờ</div>
+            <div className="text-sm text-muted">Cần ôn bây giờ</div>
             <div className="font-display text-3xl font-semibold">{stats.dueNow}</div>
             <div className="text-caption text-faint">
               Hôm nay: {stats.dueToday} từ · đã ôn {stats.reviewsToday} lượt

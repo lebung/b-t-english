@@ -244,7 +244,7 @@ function DueLabel({ v }: { v: VocabItem }) {
   if (v.review.state === 'new') return <Badge tone="info">{L('New', 'Mới')}</Badge>
   const due = new Date(v.review.dueAt).getTime() <= Date.now()
   return due ? (
-    <Badge tone="warning">{L('Due', 'Đến hạn')}</Badge>
+    <Badge tone="warning">{L('Due', 'Cần ôn')}</Badge>
   ) : (
     <span className="text-caption text-faint">{fmt.relative(v.review.dueAt).replace(/^-/, '')}</span>
   )

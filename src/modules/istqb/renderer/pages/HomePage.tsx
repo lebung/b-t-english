@@ -324,9 +324,9 @@ export default function IstqbHomePage() {
           </div>
         )}
         {err && (
-          <p className="mt-3 text-body text-danger" data-testid="istqb-error">
-            {err}
-          </p>
+          <div className="mt-3" data-testid="istqb-error">
+            <ErrorState compact error={err} />
+          </div>
         )}
       </Panel>
 

@@ -1,7 +1,7 @@
 // Nút "Hỏi gia sư AI" dưới câu chứng chỉ làm sai: giải thích vì sao sai và quy tắc cần nhớ
 import { Bot } from 'lucide-react'
 import { useState } from 'react'
-import { Button } from '@/components/ui'
+import { Button, ErrorState } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError } from '@/lib/api'
 import type { CodeExplanation } from '../../shared/types'
@@ -49,7 +49,7 @@ export function CertAiHelp({ id, given }: { id: string; given: number[] }) {
       >
         {L('Ask the AI tutor why', 'Hỏi gia sư AI vì sao sai')}
       </Button>
-      {err && <span className="text-caption text-danger">{err}</span>}
+      {err && <ErrorState compact error={err} />}
     </div>
   )
 }

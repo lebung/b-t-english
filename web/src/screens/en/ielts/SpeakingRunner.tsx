@@ -3,6 +3,7 @@
 import { Mic, RotateCcw, Send, SkipForward, Square, Volume2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp, client } from '../../../store'
+import { needsNetwork, useOnline } from '@shared/useOnline'
 import { Button, Card, Chip, Notice, ProgressBar } from '../../../components/ui'
 import { canRecord, speak, stopSpeaking, useRecorder } from '../../../lib/media'
 import { formatClock, processRecording } from '../../../lib/en-produce/audio'
@@ -36,6 +37,8 @@ export function SpeakingRunner({
   const step = steps[i]
   const rec = useRecorder(((step?.maxSeconds ?? 60) + 5) * 1000)
   const finished = i >= steps.length
+  // AI chấm cần mạng: ngoại tuyến thì khóa nút chấm và ghi "Cần mạng" (PLAN 3.7); câu trả lời vẫn giữ trên máy
+  const net = needsNetwork(useOnline())
 
   // Lưu nháp để không mất câu đã nói nếu app bị đóng
   const timerRef = useRef(timer)
@@ -199,10 +202,11 @@ export function SpeakingRunner({
             className="ml-auto"
             icon={<Send className="size-4" />}
             loading={submitting}
-            disabled={!answers.length}
+            disabled={!answers.length || net.disabled}
+            title={net.title}
             onClick={() => onSubmit(answers, Math.round(timer.now()))}
           >
-            Chấm band
+            {net.disabled ? `Chấm band · ${net.title}` : 'Chấm band'}
           </Button>
         ) : rec.recording ? (
           <Button

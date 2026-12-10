@@ -266,7 +266,11 @@ export default function IstqbExamPage() {
           size="lg"
         />
       </section>
-      {err && <p className="mt-3 text-body text-danger">{err}</p>}
+      {err && (
+        <div className="mt-3">
+          <ErrorState compact error={err} />
+        </div>
+      )}
 
       <ConfirmDialog
         open={confirm === 'submit'}

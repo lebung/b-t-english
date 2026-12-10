@@ -89,10 +89,13 @@ function Kpis({ stats }: { stats: StatsOverview }) {
     },
     {
       id: 'cinema',
-      label: L('Cinema', 'Điện ảnh'),
+      label: L('Interactive stories', 'Truyện tương tác'),
       value: fmt.number(t.cinemaScenes),
       icon: <Clapperboard />,
-      sub: L(`${fmt.number(t.storiesCompleted)} stories finished`, `${fmt.number(t.storiesCompleted)} phim đã xem hết`),
+      sub: L(
+        `${fmt.number(t.storiesCompleted)} stories finished`,
+        `${fmt.number(t.storiesCompleted)} truyện đã chơi hết`,
+      ),
     },
   ]
   return (

@@ -78,7 +78,7 @@ export function SyncButton({ st }: { st: SyncStatus }) {
   const lang = useApp((s) => s.lang)
   const [open, setOpen] = useState(false)
   const online = useOnline()
-  // Chấm trung tính khi còn việc chờ gửi; lỗi đã có biểu tượng cảnh báo riêng
+  // Huy hiệu số việc chờ gửi (trung tính); lỗi đã có biểu tượng cảnh báo riêng
   const dot = st.kind === 'pending' || (st.kind === 'offline' && st.pending > 0)
   return (
     <>
@@ -91,11 +91,15 @@ export function SyncButton({ st }: { st: SyncStatus }) {
         icon={
           <>
             <StatusIcon st={st} />
+            {/* Số việc chờ gửi: cùng số với Cài đặt và bảng Đồng bộ (duyệt GĐ3, tiêu chí 3b "cùng câu, cùng số") */}
             {dot && (
               <span
                 aria-hidden
-                className="absolute right-2 top-2 size-2 rounded-full bg-accent ring-2 ring-layer"
-              />
+                data-testid="sync-pending-count"
+                className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-caption font-semibold leading-none text-accent-ink ring-2 ring-layer tabular-nums"
+              >
+                {st.pending > 9 ? '9+' : st.pending}
+              </span>
             )}
           </>
         }
@@ -103,9 +107,7 @@ export function SyncButton({ st }: { st: SyncStatus }) {
       <Sheet open={open} onClose={() => setOpen(false)} title={TITLE[lang]}>
         <SyncDetails st={st} />
         <SyncNowButton st={st} className="mt-4 w-full" />
-        {!online && (
-          <p className="mt-2 text-caption text-muted">{needsNetwork(false, lang).note}</p>
-        )}
+        {!online && <p className="mt-2 text-caption text-muted">{needsNetwork(false, lang).note}</p>}
       </Sheet>
     </>
   )
@@ -127,11 +129,7 @@ export function SyncBanner({ st }: { st: SyncStatus }) {
         failed ? 'bg-warning/10 text-text' : 'bg-surface text-muted',
       )}
     >
-      {failed ? (
-        <AlertTriangle className="size-4 shrink-0 text-warning" />
-      ) : (
-        <CloudOff className="size-4 shrink-0" />
-      )}
+      {failed ? <AlertTriangle className="size-4 shrink-0 text-warning" /> : <CloudOff className="size-4 shrink-0" />}
       <span className="min-w-0 flex-1 py-1.5">{failed ? st.text.split(' · ')[0] : st.text}</span>
       {failed && (
         <Button variant="ghost" size="sm" className="text-accent" onClick={() => void sync()}>

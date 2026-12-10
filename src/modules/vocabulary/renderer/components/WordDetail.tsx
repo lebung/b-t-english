@@ -148,7 +148,7 @@ export function WordDetail({
               label={L('Next review', 'Lần ôn tới')}
               value={
                 due.getTime() <= Date.now()
-                  ? L('Due now', 'Đến hạn')
+                  ? L('Due now', 'Cần ôn')
                   : fmt.date(r.dueAt, { day: 'numeric', month: 'short', year: 'numeric' })
               }
             />

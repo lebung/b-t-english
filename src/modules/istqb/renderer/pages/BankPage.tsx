@@ -194,7 +194,7 @@ function QuestionDiscussion({
             {outcome}
           </p>
         )}
-        {err && <p className="text-body text-danger">{err}</p>}
+        {err && <ErrorState compact error={err} />}
       </div>
     </details>
   )
@@ -394,7 +394,7 @@ function QuestionCard({
           </Button>
         </div>
       )}
-      {err && <p className="text-body text-danger">{err}</p>}
+      {err && <ErrorState compact error={err} />}
     </Card>
   )
 }
@@ -844,7 +844,7 @@ export default function IstqbBankPage() {
           </div>
         </Panel>
       </div>
-      {err && <p className="text-body text-danger">{err}</p>}
+      {err && <ErrorState compact error={err} />}
       {last && (
         <Callout
           tone={last.added.some((q) => q.status !== 'approved') ? 'warning' : 'success'}

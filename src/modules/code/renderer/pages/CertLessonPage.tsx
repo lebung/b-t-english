@@ -114,7 +114,11 @@ export default function CertLessonPage() {
             </Button>
           )}
         </div>
-        {saveError && <p className="w-full text-body text-danger">{saveError}</p>}
+        {saveError && (
+          <div className="w-full">
+            <ErrorState compact error={saveError} />
+          </div>
+        )}
       </Card>
     </div>
   )

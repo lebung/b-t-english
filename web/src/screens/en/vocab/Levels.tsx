@@ -9,6 +9,7 @@ import {
   Card,
   Chip,
   Empty,
+  ErrorState,
   Input,
   ListCard,
   Notice,
@@ -86,11 +87,7 @@ export default function VocabLevels() {
   }
 
   if (loadError)
-    return (
-      <Empty action={<Button onClick={load}>Thử lại</Button>}>
-        Không tải được gói từ theo cấp độ. Kiểm tra mạng rồi thử lại.
-      </Empty>
-    )
+    return <ErrorState message="Không tải được gói từ theo cấp độ. Kiểm tra mạng rồi bấm Thử lại." onRetry={load} />
   if (!page)
     return (
       <Card className="flex items-center gap-3">

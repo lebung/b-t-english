@@ -353,3 +353,84 @@ export function displayPlanDescription(description: string, lang: UiLang = 'vi')
   if (lang === 'en') return description
   return PLAN_DESC_VI[description] ?? description
 }
+
+// ===== Lộ trình 12 tuần: dịch lúc hiển thị (duyệt GĐ3, PLAN 4.7) =====
+// buildOfflineRoadmap sinh chuỗi tiếng Anh cố định; lộ trình đã lưu và đồng bộ giữ nguyên từng byte,
+// giao diện tiếng Việt dịch các mẫu do code sinh ra. Chuỗi lạ (AI viết) giữ nguyên.
+
+const THEME_VI: Record<string, string> = {
+  'Travel & adventure': 'Du lịch và khám phá',
+  'Technology & gadgets': 'Công nghệ và thiết bị',
+  'Work & business': 'Công việc và kinh doanh',
+  'Movies & stories': 'Phim và truyện',
+  'Music & culture': 'Âm nhạc và văn hóa',
+  'Food & cooking': 'Ẩm thực và nấu ăn',
+  'Science & nature': 'Khoa học và thiên nhiên',
+  'Sports & health': 'Thể thao và sức khỏe',
+  'Mind & psychology': 'Tâm lý học',
+  'Culture & society': 'Văn hóa và xã hội',
+  'IELTS topics': 'Chủ đề IELTS',
+  'Everyday life': 'Cuộc sống hằng ngày',
+}
+
+const SKILL_VI: Record<string, string> = {
+  vocabulary: 'từ vựng',
+  grammar: 'ngữ pháp',
+  reading: 'đọc',
+  listening: 'nghe',
+  writing: 'viết',
+  speaking: 'nói',
+}
+
+const ROADMAP_FIXED_VI: Record<string, string> = {
+  'Grammar Kingdom: review mistakes from your writing': 'Ngữ pháp: ôn lại lỗi trong bài viết của bạn',
+  'Play one Cinema Mode story to the end': 'Chơi hết một truyện tương tác',
+  'Read 2 stories or articles in Reading Adventure': 'Đọc 2 truyện hoặc bài báo ở mục Đọc',
+  'Be ready for IELTS Academic/General at your target band': 'Sẵn sàng thi IELTS Academic/General ở band mục tiêu',
+  'Hold a 10-minute natural conversation in English': 'Trò chuyện tự nhiên 10 phút bằng tiếng Anh',
+  'Estimate based on typical guided learning hours per CEFR level; self-study pace varies.':
+    'Ước tính theo số giờ học có hướng dẫn thường cần cho mỗi cấp CEFR; tốc độ tự học mỗi người một khác.',
+  'Flashcard review (FSRS)': 'Ôn thẻ (FSRS)',
+  'Cinema Mode scene or AI tutor chat': 'Một cảnh truyện tương tác hoặc trò chuyện với Gia sư AI',
+}
+
+const themeVi = (t: string): string => THEME_VI[t] ?? t
+const skillVi = (s: string): string => SKILL_VI[s] ?? s
+
+const ROADMAP_PATTERNS_VI: [RegExp, (m: RegExpExecArray) => string][] = [
+  [
+    /^From (\S+) to (\S+): (\d+) weeks at (\d+) min\/day( \(personalised\))?$/,
+    (m) => `Từ ${m[1]} lên ${m[2]}: ${m[3]} tuần, ${m[4]} phút mỗi ngày${m[5] ? ' (cá nhân hóa)' : ''}`,
+  ],
+  [/^Reach (\S+) across all six skills$/, (m) => `Đạt ${m[1]} ở cả sáu kỹ năng`],
+  [/^Reach (\S+)$/, (m) => `Đạt ${m[1]}`],
+  [/^Build a daily habit of (\d+) minutes$/, (m) => `Tạo thói quen học ${m[1]} phút mỗi ngày`],
+  [/^Raise (\w+) to the next level$/, (m) => `Nâng kỹ năng ${skillVi(m[1] as string)} lên cấp tiếp theo`],
+  [/^Save and review (\d+) words this month$/, (m) => `Lưu và ôn ${m[1]} từ trong tháng này`],
+  [
+    /^Collect and review (\d+) words around "(.*)"$/,
+    (m) => `Thu thập và ôn ${m[1]} từ về chủ đề "${themeVi(m[2] as string)}"`,
+  ],
+  [/^Grammar Kingdom: (.+)$/, (m) => `Ngữ pháp: ${m[1]}`],
+  [/^(\d+) Listening Lab sessions with dictation$/, (m) => `${m[1]} buổi Nghe có chép chính tả`],
+  [/^Speak for (\d+) minutes \(shadowing \+ role-play\)$/, (m) => `Nói ${m[1]} phút (nói đuổi và nhập vai)`],
+  [/^(\d+) Writing Workshop task about "(.*)"$/, (m) => `${m[1]} bài Viết về "${themeVi(m[2] as string)}"`],
+  [/^Focus on (\w+)$/, (m) => `Tập trung vào ${skillVi(m[1] as string)}`],
+  [/^Practice (\w+)$/, (m) => `Luyện ${skillVi(m[1] as string)}`],
+]
+
+/** Chuỗi của lộ trình 12 tuần (tiêu đề, mục tiêu, mốc, ghi chú, chủ đề tuần, việc tuần, thói quen) để hiển thị. */
+export function displayRoadmapText(text: string, lang: UiLang = 'vi'): string {
+  if (!text) return text
+  // Ghi chú song ngữ "English … / Tiếng Việt …" (main/roadmap.ts, journeyCore.ts): chỉ hiện phần đúng ngôn ngữ
+  const bi = / \/ (?=.*[ăâđêôơưàáạảãèéẹẻẽìíịỉĩòóọỏõùúụủũỳýỵỷỹ])/i.exec(text)
+  if (bi) return lang === 'vi' ? text.slice(bi.index + 3) : text.slice(0, bi.index)
+  if (lang === 'en') return text
+  const fixed = ROADMAP_FIXED_VI[text] ?? THEME_VI[text]
+  if (fixed) return fixed
+  for (const [re, fn] of ROADMAP_PATTERNS_VI) {
+    const m = re.exec(text)
+    if (m) return fn(m)
+  }
+  return text
+}

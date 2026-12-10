@@ -22,7 +22,7 @@ export const STATE_FILTERS: {
   label: Bi
 }[] = [
   { value: '', label: { en: 'All words', vi: 'Tất cả' } },
-  { value: 'due', label: { en: 'Due now', vi: 'Đến hạn' } },
+  { value: 'due', label: { en: 'Due now', vi: 'Cần ôn' } },
   { value: 'new', label: { en: 'New', vi: 'Mới' } },
   { value: 'learning', label: { en: 'Learning', vi: 'Đang học' } },
   { value: 'review', label: { en: 'Reviewing', vi: 'Đang ôn' } },

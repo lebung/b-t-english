@@ -24,7 +24,7 @@ import { chapterLabel, kLabel } from '@shared/istqbLabels'
 import { HISTORY_DELTA_TITLE, HISTORY_FIRST } from '@shared/istqbProgress'
 import { isGradedMode, outcomeOf } from '@shared/istqbResult'
 import { FilterBar } from '../../components/FilterBar'
-import { ActionBar, Button, Card, Chip, Empty, Input, cx } from '../../components/ui'
+import { ActionBar, Button, Card, Chip, Empty, Input, Notice, cx } from '../../components/ui'
 import { scrollMainToTop } from '../../lib/scroll'
 import { MODE_VI, modeLabel } from '../../lib/istqb'
 import {
@@ -537,7 +537,7 @@ function HistoryBody() {
           So sánh lần đầu với lần gần nhất
         </Button>
       )}
-      {err && <p className="text-sm text-danger">{err}</p>}
+      {err && <Notice tone="danger">{err}</Notice>}
 
       {list.length === 0 ? (
         <Empty

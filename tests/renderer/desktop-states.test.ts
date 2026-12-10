@@ -35,6 +35,16 @@ describe('bài không tồn tại', () => {
     // Lỗi khác vẫn có Thử lại
     expect(html(h(ErrorState, { error: failed, onRetry: retry, backTo: '/reading' }))).toContain('Thử lại')
   })
+
+  it('mã trong đường dẫn sai dạng (invalid_input) ở trang chi tiết: thành NotFoundState, không lộ tên khóa', () => {
+    const badId = new ApiError({ code: 'invalid_input', message: 'Dữ liệu không hợp lệ (attemptId: Invalid UUID).' })
+    const out = html(h(ErrorState, { error: badId, onRetry: () => undefined, backTo: '/istqb/history' }))
+    expect(out).toContain('not-found-state')
+    expect(out).not.toContain('attemptId')
+    expect(out).not.toContain('Thử lại')
+    // Không có backTo (form, hộp thoại) thì vẫn là lỗi thường
+    expect(html(h(ErrorState, { error: badId }))).toContain('attemptId')
+  })
 })
 
 describe('nút cần mạng', () => {

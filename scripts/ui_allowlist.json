@@ -188,6 +188,48 @@
       "counter": "names",
       "match": "^Thi thử$",
       "reason": "Nút \"Thi thử 40 câu\" bắt đầu đề thi thử chuẩn ở Luyện thi điện thoại (như máy tính HomePage), không phải tên trang /istqb (đã là \"Hôm nay\")"
+    },
+    {
+      "file": "src/renderer/src/App.tsx",
+      "counter": "errorScreen",
+      "match": "if\\(lỗi\\)",
+      "limit": 1,
+      "reason": "Màn khởi động lỗi trước khi có router và cài đặt (ErrorState cần useNavigate); có nút Thử lại riêng"
+    },
+    {
+      "file": "src/renderer/src/components/shell/Updates.tsx",
+      "counter": "errorScreen",
+      "match": "failed → <AlertTriangle>",
+      "limit": 1,
+      "reason": "Chỉ chọn biểu tượng cho dải cập nhật, không phải màn lỗi"
+    },
+    {
+      "file": "web/src/components/SyncStatus.tsx",
+      "counter": "errorScreen",
+      "match": "failed → <AlertTriangle>",
+      "limit": 1,
+      "reason": "Chỉ chọn biểu tượng cho dải đồng bộ (Chưa gửi được), không phải màn lỗi"
+    },
+    {
+      "file": "web/src/screens/en/ielts/SpeakingRunner.tsx",
+      "counter": "errorScreen",
+      "match": "error → <RotateCcw>",
+      "limit": 1,
+      "reason": "Biểu tượng của nút Ghi lại sau lỗi ghi âm, không phải màn lỗi"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/DashboardPage.tsx",
+      "counter": "errorScreen",
+      "match": "recurringError",
+      "limit": 1,
+      "reason": "Nhãn dữ liệu 'sai lặp lại qua nhiều bài' của LO (trường recurringError), không phải lỗi"
+    },
+    {
+      "file": "web/src/screens/istqb/Dashboard.tsx",
+      "counter": "errorScreen",
+      "match": "recurringError",
+      "limit": 1,
+      "reason": "Nhãn dữ liệu 'sai lặp lại qua nhiều phiên' của LO (trường recurringError), không phải lỗi"
     }
   ]
 }

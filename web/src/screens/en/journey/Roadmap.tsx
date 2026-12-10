@@ -19,6 +19,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { LearningGoal } from '@shared/types'
 import { localDateKey } from '@core/dates'
+import { displayRoadmapText as rt } from '@core/roadmap'
 import { usePageTitle } from '../../../components/Page'
 import {
   Button,
@@ -205,7 +206,7 @@ function RoadmapContent({
               <span>Bắt đầu {shortDate(data.startDate)}</span>
             </div>
             <h1 className="mt-2 font-display text-lg font-semibold leading-snug">
-              {s.headline || NAMES.english.plan12w.vi}
+              {rt(s.headline) || NAMES.english.plan12w.vi}
             </h1>
           </div>
           <button
@@ -224,13 +225,13 @@ function RoadmapContent({
           <Stat label="Số giờ cần" value={p.hoursNeeded} hint="giờ học có hướng dẫn" />
           <Stat label="Thời gian ước tính" value={p.estimatedWeeks ? `${p.estimatedWeeks} tuần` : 'Đã đạt!'} />
         </div>
-        {p.note && <p className="mt-2 text-caption leading-relaxed text-faint">{p.note}</p>}
+        {p.note && <p className="mt-2 text-caption leading-relaxed text-faint">{rt(p.note)}</p>}
         {s.milestones.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {s.milestones.map((m) => (
               <Chip key={`${m.title}-${m.week}`} tone={m.week <= data.currentWeek ? 'success' : 'neutral'}>
                 {m.cefr ? `${m.cefr} · ` : ''}
-                {m.title} · tuần {m.week}
+                {rt(m.title)} · tuần {m.week}
               </Chip>
             ))}
           </div>
@@ -252,7 +253,7 @@ function RoadmapContent({
               <div className="mb-2 mt-4 text-footnote font-semibold text-muted">Chủ đề</div>
               <div className="flex flex-wrap gap-1.5">
                 {s.interestThemes.map((t) => (
-                  <Chip key={t}>{themeLabel(t)}</Chip>
+                  <Chip key={t}>{rt(themeLabel(t))}</Chip>
                 ))}
               </div>
             </>
@@ -271,7 +272,7 @@ function RoadmapContent({
                 <span className="w-16 shrink-0 font-mono text-caption text-accent">{r.minutes} phút</span>
                 <span className="min-w-0 flex-1">
                   <span className="font-medium">{ROUTINE_VI[r.skill] ?? r.skill}</span>
-                  <span className="block text-caption text-muted">{r.activity}</span>
+                  <span className="block text-caption text-muted">{rt(r.activity)}</span>
                 </span>
               </li>
             ))}
@@ -348,7 +349,7 @@ function GoalList({ title, items }: { title: string; items: string[] }) {
         {items.map((g) => (
           <li key={g} className="flex items-start gap-2 text-sm">
             <Target className="mt-0.5 size-4 shrink-0 text-accent" />
-            {g}
+            {rt(g)}
           </li>
         ))}
       </ul>
@@ -403,7 +404,9 @@ function WeekTimeline({ data }: { data: RoadmapView }) {
                       {current && <Chip tone="accent">tuần này</Chip>}
                       {behind && <Chip tone="warning">cần bắt kịp</Chip>}
                     </span>
-                    <span className={cx('block truncate text-body font-medium', done && 'text-muted')}>{w.theme}</span>
+                    <span className={cx('block truncate text-body font-medium', done && 'text-muted')}>
+                      {rt(w.theme)}
+                    </span>
                   </span>
                   <ChevronDown
                     className={cx('size-4 shrink-0 text-faint transition-transform', expanded && 'rotate-180')}
@@ -421,7 +424,7 @@ function WeekTimeline({ data }: { data: RoadmapView }) {
                   </div>
                   <ul className="list-disc space-y-1 pl-4 text-sm text-muted">
                     {w.objectives.map((o) => (
-                      <li key={o}>{o}</li>
+                      <li key={o}>{rt(o)}</li>
                     ))}
                   </ul>
                 </div>

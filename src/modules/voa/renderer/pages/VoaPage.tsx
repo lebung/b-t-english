@@ -62,7 +62,7 @@ export default function VoaPage() {
         onChange={setLevel}
         items={data.levels.map((l) => ({
           value: String(l.level) as '1' | '2',
-          label: `Level ${l.level} · ${l.cefr}`,
+          label: `${L(`Level ${l.level}`, `Cấp ${l.level}`)} · ${l.cefr}`,
           count: l.lessons.length,
         }))}
       />

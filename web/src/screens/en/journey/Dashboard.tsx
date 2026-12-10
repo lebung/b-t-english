@@ -23,6 +23,7 @@ import {
   Card,
   Chip,
   Empty,
+  ErrorState,
   ListCard,
   LoadingState,
   Notice,
@@ -50,6 +51,7 @@ import { buildDeck, countDue } from '../../../lib/review'
 import { kv, useApp } from '../../../store'
 import { CefrChip, HelpButton, ModuleIcon, moduleLabel, PlanList, shortDate, SkillGrid, useLoad } from './parts'
 import { NAMES } from '@shared/names'
+import { displayRoadmapText } from '@core/roadmap'
 
 const WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
 
@@ -245,18 +247,13 @@ export default function Dashboard() {
           </p>
         </>
       ) : library.error || course.error ? (
-        <Card>
-          <p className="text-sm text-muted">{library.error ?? course.error}</p>
-          <Button
-            className="mt-3"
-            onClick={() => {
-              library.reload()
-              course.reload()
-            }}
-          >
-            Thử lại
-          </Button>
-        </Card>
+        <ErrorState
+          message={library.error ?? course.error}
+          onRetry={() => {
+            library.reload()
+            course.reload()
+          }}
+        />
       ) : synced && (!library.data || !course.data) ? (
         <LoadingState />
       ) : (
@@ -406,7 +403,7 @@ export default function Dashboard() {
           <div className="mb-1 flex items-center gap-2 text-footnote font-semibold text-muted">
             <MapIcon className="size-4" /> {NAMES.english.plan12w.vi}
           </div>
-          <div className="font-semibold">{data.roadmap.headline || NAMES.english.plan12w.vi}</div>
+          <div className="font-semibold">{displayRoadmapText(data.roadmap.headline) || NAMES.english.plan12w.vi}</div>
           <ProgressBar
             className="mt-3"
             value={

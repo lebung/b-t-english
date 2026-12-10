@@ -99,9 +99,11 @@ export default function Schedule() {
               </span>
             </div>
             {failed && (
-              <p className="mt-2 text-caption text-warning">
-                Không đọc được lịch từ máy chủ{online ? '' : ' (đang ngoại tuyến)'} – đang hiện lịch mặc định.
-              </p>
+              <div className="mt-2">
+                <Notice tone={online ? 'warning' : 'info'}>
+                  Không đọc được lịch từ máy chủ{online ? '' : ' (đang ngoại tuyến)'} – đang hiện lịch mặc định.
+                </Notice>
+              </div>
             )}
             {!failed && !st.pushed && (
               <p className="mt-2 text-caption text-faint">

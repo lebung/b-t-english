@@ -499,7 +499,10 @@ export function ErrorState({
 }) {
   const L = useL()
   const navigate = useNavigate()
-  if (backTo && isNotFound(error)) return <NotFoundState to={backTo} />
+  // Trang chi tiết mở theo mã trong đường dẫn: mã sai dạng (invalid_input, vd. "Invalid UUID") cũng là bài không tồn tại –
+  // không lộ tên khóa nội bộ, không "Thử lại" (duyệt GĐ3, istqb/result/notfound)
+  const badId = !!backTo && typeof error === 'object' && 'code' in error && (error as ApiError).code === 'invalid_input'
+  if (backTo && (isNotFound(error) || badId)) return <NotFoundState to={backTo} />
   // Thử lại không giúp gì với bài không tồn tại
   const retry = isNotFound(error) ? undefined : onRetry
   const message = typeof error === 'string' ? error : error.message

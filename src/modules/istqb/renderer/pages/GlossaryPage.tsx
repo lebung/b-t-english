@@ -183,7 +183,11 @@ function Drill({ chapter, onDone }: { chapter: number; onDone: () => void }) {
         <Button variant="primary" loading={busy} onClick={() => void start()} data-testid="istqb-term-drill-start">
           Bắt đầu luyện
         </Button>
-        {err && <p className="w-full text-body text-danger">{err}</p>}
+        {err && (
+          <div className="w-full">
+            <ErrorState compact error={err} />
+          </div>
+        )}
       </Card>
     )
 
@@ -264,7 +268,11 @@ function Drill({ chapter, onDone }: { chapter: number; onDone: () => void }) {
           </Button>
         </div>
       )}
-      {err && <p className="mt-2 text-body text-danger">{err}</p>}
+      {err && (
+        <div className="mt-2">
+          <ErrorState compact error={err} />
+        </div>
+      )}
     </Card>
   )
 }

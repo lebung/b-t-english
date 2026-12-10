@@ -178,7 +178,9 @@ def enclosing_tag(s, pos):
 
 
 # Component dùng chung hợp lệ cho nhánh lỗi: ErrorState (màn), Notice (dòng báo trong form), Button
-ERR_OK = ("ErrorState", "Notice", "Button")
+ERR_OK = ("ErrorState", "Notice", "NotFoundState", "Button")
+# Phần tử bọc (vd <div className="mt-3"> quanh <Notice>) cũng hợp lệ nếu bên trong có một trong các component này
+ERR_INNER = ("<ErrorState", "<Notice", "<NotFoundState")
 
 
 def uses_error_state(s, start, tag):
@@ -196,12 +198,12 @@ def uses_error_state(s, start, tag):
             depth -= 1
             i = m.end()
             if depth == 0:
-                return "<ErrorState" in s[start : m.start()]
+                return any(t in s[start : m.start()] for t in ERR_INNER)
         else:
             t = jsx_tag(s, m.start())
             depth += 0 if t.endswith("/>") else 1
             i = m.start() + len(t)
-    return "<ErrorState" in s[start : start + 2000]
+    return any(t in s[start : start + 2000] for t in ERR_INNER)
 
 
 RE_CARD_OVERRIDE_TOKEN = re.compile(r"(?:p|px|py|pt|pb|pl|pr|ps|pe)-|bg-|border(?:-|$)")
@@ -253,6 +255,12 @@ def scan_file(s, rel, plat):
     for m in RE_ERRSTATE.finditer(s):
         add("errorState", m.start(), "<ErrorState")
     for m in RE_ERR_COND.finditer(s):
+        # `!error && <LoadingBlock>` / `!mediaError ? <video>`: nhánh KHÔNG lỗi, không phải màn lỗi
+        k = m.start()
+        while k > 0 and (s[k - 1].isalnum() or s[k - 1] in "._?"):
+            k -= 1
+        if k > 0 and s[k - 1] == "!":
+            continue
         if m.group(2) not in ERR_OK and not uses_error_state(s, m.end(2) - len(m.group(2)) - 1, m.group(2)):
             add("errorScreen", m.start(), f"{m.group(1)} → <{m.group(2)}>")
     for m in RE_ERR_IF.finditer(s):

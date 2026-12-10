@@ -162,7 +162,11 @@ export default function CertPracticePage() {
               <CertAiHelp key={checked.id} id={checked.id} given={checked.given} />
             </div>
           )}
-          {checkError && <p className="mt-2 text-body text-danger">{checkError}</p>}
+          {checkError && (
+            <div className="mt-2">
+              <ErrorState compact error={checkError} />
+            </div>
+          )}
         </Card>
       ) : null}
     </div>

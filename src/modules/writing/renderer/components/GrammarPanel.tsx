@@ -1,7 +1,7 @@
 // Kiểm tra ngữ pháp/chính tả offline (LanguageTool) dưới trình soạn: cài một lần, kiểm, áp gợi ý
 import { CheckCircle2, Download, Loader2, SpellCheck2, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { Badge, Button, ProgressBar, cx } from '@/components/ui'
+import { Badge, Button, ProgressBar, cx, ErrorState } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError } from '@/lib/api'
 import type { GrammarCheckResult, GrammarMatch } from '../../contract'
@@ -118,7 +118,11 @@ export function GrammarPanel({ text, onChange }: { text: string; onChange: (t: s
         )}
       </div>
       {st.state === 'installing' && <ProgressBar value={st.percent ?? 0} max={100} className="mt-3" />}
-      {st.error && <p className="mt-2 text-body text-warning">{st.error}</p>}
+      {st.error && (
+        <div className="mt-2">
+          <ErrorState compact error={st.error} />
+        </div>
+      )}
       {!res.javaReady && st.state !== 'installing' && (
         <p className="mt-2 text-caption text-muted">
           {L(
@@ -127,7 +131,11 @@ export function GrammarPanel({ text, onChange }: { text: string; onChange: (t: s
           )}
         </p>
       )}
-      {error && <p className="mt-2 text-body text-warning">{error}</p>}
+      {error && (
+        <div className="mt-2">
+          <ErrorState compact error={error} />
+        </div>
+      )}
       {matches && (
         <div className="mt-3 space-y-2" data-testid="grammar-results">
           {matches.length === 0 ? (

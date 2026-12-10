@@ -233,7 +233,7 @@ function LevelView({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="text-caption text-faint">
-                      {L('Unit', 'Bài')} {u.order}
+                      {L('Unit', 'Chương')} {u.order}
                     </div>
                     <div className="font-semibold">{u.title}</div>
                     {u.description && <div className="text-caption text-muted">{u.description}</div>}

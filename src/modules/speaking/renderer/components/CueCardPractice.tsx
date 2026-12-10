@@ -215,7 +215,7 @@ export function CueCardPractice({
               />
             </div>
             {notes && <p className="text-body whitespace-pre-wrap text-muted">{notes}</p>}
-            {rec.error && <p className="text-body text-danger">{rec.error}</p>}
+            {rec.error && <ErrorState compact error={rec.error} />}
           </div>
           <Button
             variant="danger"

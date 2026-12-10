@@ -6,7 +6,7 @@ import { useFormat, useL } from '../../i18n'
 import { api } from '../../lib/api'
 import { useApp } from '../../lib/store'
 import { useUpdates } from '../../lib/updates'
-import { Button, IconButton, Modal, ProgressBar, SettingRow, SettingsCard, Toggle } from '../ui'
+import { Button, ErrorState, IconButton, Modal, ProgressBar, SettingRow, SettingsCard, Toggle } from '../ui'
 
 const RELEASES_URL = 'https://github.com/lebung/b-t-english-releases/releases/latest'
 
@@ -217,7 +217,7 @@ export function UpdateCard() {
       >
         {text}
       </p>
-      {actionError && <p className="mt-1 text-body text-warning">{actionError}</p>}
+      {actionError && <ErrorState compact error={actionError} />}
       {s.lastCheckedAt && (
         <p className="mt-1 text-caption text-muted">
           {L('Last checked', 'Kiểm tra lần cuối')}: {fmt.dateTime(s.lastCheckedAt)}

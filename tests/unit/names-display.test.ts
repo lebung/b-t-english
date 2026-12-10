@@ -3,7 +3,13 @@
 import { describe, expect, it } from 'vitest'
 import { NAMES } from '../../src/shared/names'
 import { LEVEL_TITLE_VI, levelTitle, levelTitleBi } from '../../src/core/game'
-import { buildDailyPlan, displayPlanDescription, displayPlanTitle } from '../../src/core/roadmap'
+import {
+  buildDailyPlan,
+  buildOfflineRoadmap,
+  displayPlanDescription,
+  displayPlanTitle,
+  displayRoadmapText,
+} from '../../src/core/roadmap'
 import { formatInterval, formatIntervalVi } from '../../src/core/srs'
 
 const MIN = 60_000
@@ -109,5 +115,56 @@ describe('displayPlanTitle / displayPlanDescription (src/core/roadmap)', () => {
     )
     expect(displayPlanDescription('AI Coach · Focus', 'en')).toBe('AI coach · Focus')
     expect(displayPlanDescription('Mô tả tự viết')).toBe('Mô tả tự viết')
+  })
+})
+
+describe('lộ trình 12 tuần dịch lúc hiển thị (duyệt GĐ3)', () => {
+  const r = buildOfflineRoadmap({
+    displayName: 'Lan',
+    dailyMinutes: 20,
+    targetCefr: 'B2',
+    interests: ['travel', 'movies'],
+    purposes: ['ielts'],
+    skills: [
+      { skill: 'vocabulary', cefr: 'A2', score: 40 },
+      { skill: 'speaking', cefr: 'A1', score: 10 },
+      { skill: 'listening', cefr: 'A2', score: 50 },
+    ],
+    grammarTopics: [{ id: 'g', title: 'Present simple', cefr: 'A1' }],
+  })
+  const s = r.summary
+  const all = [
+    s.headline,
+    `${s.headline} (personalised)`,
+    s.projection.note,
+    ...s.shortTermGoals,
+    ...s.longTermGoals,
+    ...s.milestones.map((m) => m.title),
+    ...s.dailyRoutine.map((d) => d.activity),
+    ...s.interestThemes,
+    ...r.weeks.flatMap((w) => [w.theme, ...w.objectives]),
+  ]
+
+  it('mọi chuỗi do buildOfflineRoadmap sinh ra đều có bản tiếng Việt, không còn tên tính năng cũ', () => {
+    for (const t of all) {
+      const vi = displayRoadmapText(t)
+      expect(vi, t).not.toBe(t)
+      expect(vi).not.toMatch(
+        /Grammar Kingdom|Listening Lab|Writing Workshop|Reading Adventure|Cinema|Reach |weeks|min\/day/,
+      )
+    }
+    expect(displayRoadmapText(s.headline)).toMatch(/^Từ A\d lên B2: \d+ tuần, 20 phút mỗi ngày$/)
+    expect(displayRoadmapText('Reach B1')).toBe('Đạt B1')
+    expect(displayRoadmapText('Grammar Kingdom: Present simple')).toBe('Ngữ pháp: Present simple')
+  })
+
+  it('bản tiếng Anh và chuỗi lạ (AI viết) giữ nguyên', () => {
+    expect(displayRoadmapText(s.headline, 'en')).toBe(s.headline)
+    expect(displayRoadmapText('Watch two short films a week')).toBe('Watch two short films a week')
+    expect(displayRoadmapText('')).toBe('')
+    // Ghi chú song ngữ: chỉ phần đúng ngôn ngữ
+    const bi = 'Estimate based on hours. / Ước tính theo số giờ học.'
+    expect(displayRoadmapText(bi)).toBe('Ước tính theo số giờ học.')
+    expect(displayRoadmapText(bi, 'en')).toBe('Estimate based on hours.')
   })
 })

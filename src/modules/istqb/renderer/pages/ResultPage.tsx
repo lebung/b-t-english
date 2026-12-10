@@ -278,7 +278,7 @@ function ItemCard({
               Học lại {it.lo}
             </Button>
           </footer>
-          {err && <p className="text-body text-danger">{err}</p>}
+          {err && <ErrorState compact error={err} />}
           <p className="text-caption text-faint">{it.originLabel}</p>
         </div>
       )}
@@ -332,7 +332,7 @@ function VerifyQuestion({
           <span className="text-text">{res.explanationVi}</span>
         </p>
       )}
-      {err && <p className="text-body text-danger">{err}</p>}
+      {err && <ErrorState compact error={err} />}
     </div>
   )
 }
@@ -689,7 +689,11 @@ export default function IstqbResultPage() {
             <NetLabel online={online}>Báo cáo đánh giá</NetLabel>
           </Button>
         </div>
-        {err && <p className="mt-2 text-body text-danger">{err}</p>}
+        {err && (
+          <div className="mt-2">
+            <ErrorState compact error={err} />
+          </div>
+        )}
       </section>
 
       <section aria-labelledby="istqb-review-title">

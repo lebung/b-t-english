@@ -36,11 +36,18 @@ import {
 import { SectionTabs } from '@/components/shell/SectionTabs'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, toApiError, useApi, type ApiError } from '@/lib/api'
-import { useApp } from '@/lib/store'
+import { useApp, useLang } from '@/lib/store'
+import { displayRoadmapText } from '@/lib/displayText'
 import type { RoadmapView } from '../../contract'
 import { GoalsPanel } from '../components/GoalsPanel'
 import { SkillGrid } from '../components/SkillGrid'
 import { SKILL_META, moduleMeta } from '../shared'
+
+// Chuỗi lộ trình do code sinh ra (tiếng Anh) dịch lúc hiển thị theo ngôn ngữ giao diện (PLAN 4.7)
+function useRt(): (t: string) => string {
+  const lang = useLang()
+  return (t) => displayRoadmapText(t, lang)
+}
 
 // Tải lộ trình; `?generate=1` tạo lộ trình mới một lần
 export default function JourneyPage() {
@@ -195,6 +202,7 @@ function RoadmapContent({
   const L = useL()
   const tx = useTx()
   const fmt = useFormat()
+  const rt = useRt()
   const s = data.summary
   const p = s.projection
   const profile = useApp((st) => st.profile)
@@ -219,7 +227,7 @@ function RoadmapContent({
                   {fmt.date(data.startDate, { day: 'numeric', month: 'short', year: 'numeric' })}
                 </span>
               </div>
-              <h2 className="font-display text-2xl font-semibold tracking-tight md:text-3xl">{s.headline}</h2>
+              <h2 className="font-display text-2xl font-semibold tracking-tight md:text-3xl">{rt(s.headline)}</h2>
             </div>
             <Button
               size="sm"
@@ -270,7 +278,7 @@ function RoadmapContent({
                   >
                     <div
                       className="size-4 rounded-full border-2 border-accent bg-surface"
-                      title={`${m.title} · ${L('week', 'tuần')} ${m.week}`}
+                      title={`${rt(m.title)} · ${L('week', 'tuần')} ${m.week}`}
                     />
                   </div>
                 ))}
@@ -281,7 +289,7 @@ function RoadmapContent({
                     <Flag className="size-3.5 text-accent" />
                     {m.cefr && <CefrBadge level={m.cefr} />}
                     <span className="text-muted">
-                      {m.title} · {L('week', 'tuần')} {m.week}
+                      {rt(m.title)} · {L('week', 'tuần')} {m.week}
                     </span>
                   </div>
                 ))}
@@ -290,7 +298,7 @@ function RoadmapContent({
           )}
           <p className="mt-4 flex gap-2 text-caption text-faint">
             <AlertTriangle className="size-3.5 shrink-0" />
-            {p.note ||
+            {(p.note && rt(p.note)) ||
               L(
                 'Estimate based on guided learning hours per CEFR level.',
                 'Ước tính theo số giờ học có hướng dẫn cho mỗi cấp CEFR.',
@@ -321,7 +329,7 @@ function RoadmapContent({
               <div className="mt-5 mb-2 text-body font-semibold text-muted">{L('Themes', 'Chủ đề')}</div>
               <div className="flex flex-wrap gap-1.5">
                 {s.interestThemes.map((t) => (
-                  <Badge key={t}>{t}</Badge>
+                  <Badge key={t}>{rt(t)}</Badge>
                 ))}
               </div>
             </>
@@ -362,6 +370,7 @@ function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: st
 
 // Danh sách mục tiêu
 function GoalList({ title, items }: { title: string; items: string[] }) {
+  const rt = useRt()
   return (
     <Card>
       <div className="mb-3 text-body font-semibold text-muted">{title}</div>
@@ -369,7 +378,7 @@ function GoalList({ title, items }: { title: string; items: string[] }) {
         {items.map((g) => (
           <li key={g} className="flex gap-2 text-body">
             <Check className="mt-0.5 size-4 shrink-0 text-accent" />
-            {g}
+            {rt(g)}
           </li>
         ))}
       </ul>
@@ -381,6 +390,7 @@ function GoalList({ title, items }: { title: string; items: string[] }) {
 function RoutineBar({ routine }: { routine: RoadmapSummary['dailyRoutine'] }) {
   const L = useL()
   const tx = useTx()
+  const rt = useRt()
   const total = routine.reduce((n, r) => n + r.minutes, 0) || 1
   const OPACITY = [1, 0.75, 0.55, 0.4, 0.3, 0.22]
   return (
@@ -408,7 +418,8 @@ function RoutineBar({ routine }: { routine: RoadmapSummary['dailyRoutine'] }) {
               />
               <meta.icon className="size-4 text-muted" />
               <span className="min-w-0 flex-1 truncate">
-                <span className="font-medium">{tx(meta.label)}</span> <span className="text-faint">· {r.activity}</span>
+                <span className="font-medium">{tx(meta.label)}</span>{' '}
+                <span className="text-faint">· {rt(r.activity)}</span>
               </span>
               <span className="text-caption text-muted tabular-nums">
                 {r.minutes} {L('min', 'phút')}
@@ -425,6 +436,7 @@ function RoutineBar({ routine }: { routine: RoadmapSummary['dailyRoutine'] }) {
 function WeekTimeline({ data, onChange }: { data: RoadmapView; onChange: (r: RoadmapView) => void }) {
   const L = useL()
   const tx = useTx()
+  const rt = useRt()
   const toast = useApp((s) => s.toast)
   const [open, setOpen] = useState<number | null>(() => data.weeks.find((w) => w.status === 'current')?.id ?? null)
   const [pending, setPending] = useState<number | null>(null)
@@ -508,7 +520,7 @@ function WeekTimeline({ data, onChange }: { data: RoadmapView; onChange: (r: Roa
                         {current && <Badge tone="accent">{L('this week', 'tuần này')}</Badge>}
                         {behind && <Badge tone="warning">{L('catch up', 'cần bắt kịp')}</Badge>}
                       </div>
-                      <div className="truncate font-semibold">{w.theme}</div>
+                      <div className="truncate font-semibold">{rt(w.theme)}</div>
                     </div>
                     <div className="hidden gap-1 sm:flex">
                       {w.focusSkills.map((sk) => {
@@ -538,7 +550,7 @@ function WeekTimeline({ data, onChange }: { data: RoadmapView; onChange: (r: Roa
                           {w.objectives.map((o) => (
                             <li key={o} className="flex gap-2 text-body text-muted">
                               <span className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
-                              {o}
+                              {rt(o)}
                             </li>
                           ))}
                         </ul>
