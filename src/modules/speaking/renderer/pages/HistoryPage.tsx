@@ -1,5 +1,5 @@
 // Lịch sử nói: các phiên đã lưu cùng số đo và phản hồi AI
-import { ArrowLeft, ChevronDown, History, Mic } from 'lucide-react'
+import { ChevronDown, History, Mic } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { SpeakingSession } from '@shared/types'
@@ -28,16 +28,11 @@ export default function HistoryPage() {
 
   return (
     <div data-testid="page-speaking">
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={<ArrowLeft className="size-4" />}
-        onClick={() => navigate('/speaking')}
-        className="mb-4"
-      >
-        {L('Speaking Studio', 'Phòng nói')}
-      </Button>
-      <PageHeader icon={<History />} title={L('Speaking history', 'Lịch sử luyện nói')} />
+      <PageHeader
+        back={{ to: '/speaking', label: L('Speaking Studio', 'Phòng nói') }}
+        icon={<History />}
+        title={L('Speaking history', 'Lịch sử luyện nói')}
+      />
       {loading && !data ? (
         <LoadingBlock rows={4} />
       ) : error ? (

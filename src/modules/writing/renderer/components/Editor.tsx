@@ -1,16 +1,16 @@
 // Trình soạn viết: đếm từ theo mục tiêu, số đo trực tiếp, tự lưu nháp, đồng hồ kiểu IELTS
-import { ArrowLeft, ChevronDown, ChevronUp, Hourglass, Lightbulb, Save, Send, Timer } from 'lucide-react'
+import { ChevronDown, ChevronUp, Hourglass, Lightbulb, Save, Send, Timer } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSafeNavigate } from '@/lib/navigation'
 import { WRITING_TASK_TYPES, type WritingPrompt } from '@shared/content'
 import { textMetrics } from '@core/text'
 import { AiBadge } from '@/components/learning'
 import {
+  BackLink,
   Badge,
   Button,
   Card,
   CefrBadge,
-  cx,
   ErrorState,
   Field,
   Input,
@@ -18,6 +18,7 @@ import {
   Select,
   Textarea,
   Toggle,
+  cx,
 } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, ApiError, useAction } from '@/lib/api'
@@ -133,9 +134,7 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button variant="ghost" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/writing')}>
-          {L('All prompts', 'Tất cả đề bài')}
-        </Button>
+        <BackLink to="/writing" label={L('All prompts', 'Tất cả đề bài')} />
         <div className="flex items-center gap-2 text-body">
           {limit && (
             <label className="flex items-center gap-2 text-muted">

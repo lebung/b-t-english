@@ -1,16 +1,6 @@
 // Trang chủ đề ngữ pháp: giải thích, mẫu câu, ví dụ có audio, lỗi thường gặp, drill
 import { motion } from 'framer-motion'
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Castle,
-  Languages,
-  ListChecks,
-  Swords,
-  TriangleAlert,
-  WandSparkles,
-} from 'lucide-react'
+import { ArrowRight, BookOpen, Castle, Languages, ListChecks, Swords, TriangleAlert, WandSparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { optionOrder, shuffled } from '@core/shuffle'
@@ -23,9 +13,10 @@ import {
   EmptyState,
   ErrorState,
   LoadingBlock,
+  PageHeader,
   ProgressRing,
   Section,
-  Tabs,
+  SegmentedControl,
 } from '@/components/ui'
 import { useFormat, useL } from '@/i18n'
 import { api, toApiError, useApi, type ApiError } from '@/lib/api'
@@ -102,19 +93,15 @@ export default function TopicPage() {
   const { topic } = data
   return (
     <div data-testid="page-grammar">
-      <button
-        onClick={() => navigate('/grammar')}
-        className="mb-4 inline-flex items-center gap-1.5 text-body text-muted transition hover:text-text"
-      >
-        <ArrowLeft className="size-4" /> {L('Grammar Kingdom', 'Vương quốc ngữ pháp')}
-      </button>
-
-      <header className="mb-6 flex flex-wrap items-center gap-5">
-        <ProgressRing value={data.mastery} size={72} stroke={6}>
-          {Math.round(data.mastery * 100)}%
-        </ProgressRing>
-        <div className="min-w-0 flex-1">
-          <div className="mb-1 flex flex-wrap items-center gap-2">
+      <PageHeader
+        back={{ to: '/grammar', label: L('Grammar Kingdom', 'Vương quốc ngữ pháp') }}
+        icon={
+          <ProgressRing value={data.mastery} size={48} stroke={5}>
+            <span className="text-caption">{Math.round(data.mastery * 100)}%</span>
+          </ProgressRing>
+        }
+        meta={
+          <>
             <CefrBadge level={topic.cefr} />
             <Stars mastery={data.mastery} />
             {data.status === 'mastered' && <Badge tone="success">{L('Mastered', 'Thành thạo')}</Badge>}
@@ -123,26 +110,28 @@ export default function TopicPage() {
                 {L(`${data.mistakeCount} recurring mistakes`, `${data.mistakeCount} lỗi lặp lại`)}
               </Badge>
             )}
-          </div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight">{topic.title}</h1>
-          <p className="mt-1 text-body text-muted">{topic.summaryEn}</p>
-        </div>
-        <Tabs<Mode>
-          value={mode}
-          onChange={(m) => {
-            if (m === 'practice' && !drill) startDrill(topic.exercises)
-            else setMode(m)
-          }}
-          items={[
-            { value: 'learn', label: L('Learn', 'Học') },
-            {
-              value: 'practice',
-              label: L('Drill', 'Luyện tập'),
-              count: drill?.exercises.length ?? topic.exercises.length,
-            },
-          ]}
-        />
-      </header>
+          </>
+        }
+        title={topic.title}
+        subtitle={topic.summaryEn}
+        actions={
+          <SegmentedControl<Mode>
+            value={mode}
+            onChange={(m) => {
+              if (m === 'practice' && !drill) startDrill(topic.exercises)
+              else setMode(m)
+            }}
+            items={[
+              { value: 'learn', label: L('Learn', 'Học') },
+              {
+                value: 'practice',
+                label: L('Drill', 'Luyện tập'),
+                count: drill?.exercises.length ?? topic.exercises.length,
+              },
+            ]}
+          />
+        }
+      />
 
       {mode === 'learn' ? (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>

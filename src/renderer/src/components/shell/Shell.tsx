@@ -151,7 +151,7 @@ function ModeSwitcher() {
                 onClick={() => choose(m.id)}
                 data-testid={`mode-${m.id}`}
                 className={cx(
-                  'flex w-full items-center gap-3 rounded-control px-2.5 py-2 text-left transition-colors outline-none hover:bg-surface-2 focus-visible:bg-surface-2',
+                  'focus-ring-inset flex w-full items-center gap-3 rounded-control px-2.5 py-2 text-left transition-colors hover:bg-surface-2 focus-visible:bg-surface-2',
                   on && 'bg-surface-2',
                 )}
               >
@@ -173,6 +173,10 @@ function ModeSwitcher() {
   )
 }
 
+// Cột trang (PLAN 4.3): rộng tối đa max-w-6xl, lề 24px ở cửa sổ 1024, 32px từ 1280; dưới 900px còn 16px.
+// Thanh trên dùng cùng cột để ô tìm kiếm thẳng mép tiêu đề trang.
+const PAGE_COLUMN = 'mx-auto w-full max-w-6xl px-6 min-[1280px]:px-8 max-[900px]:px-4'
+
 // Sidebar điều hướng
 function Sidebar() {
   const tx = useTx()
@@ -188,7 +192,7 @@ function Sidebar() {
   const linkCls = ({ isActive }: { isActive: boolean }) =>
     cx(
       // Windows 11 NavigationView: nền nhẹ cho mục chọn và vạch nhấn ngắn bên trái
-      'group relative flex items-center gap-3 rounded-control px-3 py-[7px] text-body text-text transition-colors max-[900px]:justify-center max-[900px]:px-0',
+      'group focus-ring-inset relative flex items-center gap-3 rounded-control px-3 py-[7px] text-body text-text transition-colors max-[900px]:justify-center max-[900px]:px-0',
       isActive
         ? 'bg-surface-2 font-semibold before:absolute before:top-1/2 before:left-0 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-accent'
         : 'hover:bg-surface-2',
@@ -251,67 +255,71 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
   const mode = useAppMode()
   const ModeLevel = modeEntry(mode).TopBar
   return (
-    <header className="flex h-14 shrink-0 items-center gap-4 px-6 max-[900px]:gap-2 max-[900px]:px-3">
-      <button
-        onClick={onSearch}
-        aria-label={L('Search', 'Tìm kiếm')}
-        className="flex h-10 w-full max-w-md min-w-10 items-center gap-2 rounded-control border border-line bg-surface-2 px-3 text-body text-faint transition hover:border-line-strong"
-      >
-        <Search className="size-4 shrink-0" />
-        <span className="min-w-0 flex-1 truncate text-left">
-          {L('Search lessons, words, pages…', 'Tìm bài học, từ vựng, trang…')}
-        </span>
-        <span className="max-[700px]:hidden">
-          <Kbd>Ctrl K</Kbd>
-        </span>
-      </button>
-      <div className="flex-1" />
-      <button
-        onClick={onShortcuts}
-        className="text-faint hover:text-text"
-        aria-label={L('Keyboard shortcuts', 'Phím tắt')}
-        title={L('Keyboard shortcuts (F1)', 'Phím tắt (F1)')}
-      >
-        <Keyboard className="size-5" />
-      </button>
-      {game && (
-        <>
-          <button
-            onClick={() => navigate('/game')}
-            title={L(`${game.streak.current}-day streak`, `Chuỗi ${game.streak.current} ngày`)}
-            className={cx(
-              'flex items-center gap-1.5 rounded-control px-2.5 py-1.5 text-body font-bold',
-              game.streak.activeToday ? 'text-warning' : 'text-faint',
-            )}
-          >
-            <Flame className={cx('size-5', game.streak.activeToday && 'fill-warning/30')} />
-            {game.streak.current}
-          </button>
-          {ModeLevel ? (
-            <ModeLevel />
-          ) : (
+    // Thanh trên thẳng lề với cột nội dung (d-shell-ds-16): cùng max-w-6xl và lề trang, cùng viền trái 1px và
+    // khe thanh cuộn như vùng cuộn chính
+    <header className="h-14 shrink-0 overflow-y-hidden border-l border-transparent [scrollbar-gutter:stable]">
+      <div className={cx(PAGE_COLUMN, 'flex h-full items-center gap-4 max-[900px]:gap-2')}>
+        <button
+          onClick={onSearch}
+          aria-label={L('Search', 'Tìm kiếm')}
+          className="flex h-10 w-full max-w-md min-w-10 items-center gap-2 rounded-control border border-line bg-surface-2 px-3 text-body text-faint transition hover:border-line-strong"
+        >
+          <Search className="size-4 shrink-0" />
+          <span className="min-w-0 flex-1 truncate text-left">
+            {L('Search lessons, words, pages…', 'Tìm bài học, từ vựng, trang…')}
+          </span>
+          <span className="max-[700px]:hidden">
+            <Kbd>Ctrl K</Kbd>
+          </span>
+        </button>
+        <div className="flex-1" />
+        <button
+          onClick={onShortcuts}
+          className="text-faint hover:text-text"
+          aria-label={L('Keyboard shortcuts', 'Phím tắt')}
+          title={L('Keyboard shortcuts (F1)', 'Phím tắt (F1)')}
+        >
+          <Keyboard className="size-5" />
+        </button>
+        {game && (
+          <>
             <button
               onClick={() => navigate('/game')}
-              className="flex w-44 shrink-0 items-center gap-2.5 text-left max-[700px]:w-auto"
-              title={`${game.xpIntoLevel}/${game.xpForNextLevel} XP`}
+              title={L(`${game.streak.current}-day streak`, `Chuỗi ${game.streak.current} ngày`)}
+              className={cx(
+                'flex items-center gap-1.5 rounded-control px-2.5 py-1.5 text-body font-bold',
+                game.streak.activeToday ? 'text-warning' : 'text-faint',
+              )}
             >
-              <div className="flex size-9 items-center justify-center rounded-control bg-accent/15 text-body font-bold text-accent">
-                {game.level}
-              </div>
-              <div className="min-w-0 flex-1 max-[700px]:hidden">
-                <div className="flex items-center justify-between text-caption">
-                  <span className="truncate font-semibold">{game.levelTitle}</span>
-                  <span className="flex items-center gap-0.5 text-muted">
-                    <Star className="size-3" />
-                    {game.todayXp}
-                  </span>
-                </div>
-                <ProgressBar value={game.xpIntoLevel} max={game.xpForNextLevel} className="mt-1 h-1.5" />
-              </div>
+              <Flame className={cx('size-5', game.streak.activeToday && 'fill-warning/30')} />
+              {game.streak.current}
             </button>
-          )}
-        </>
-      )}
+            {ModeLevel ? (
+              <ModeLevel />
+            ) : (
+              <button
+                onClick={() => navigate('/game')}
+                className="flex w-44 shrink-0 items-center gap-2.5 text-left max-[700px]:w-auto"
+                title={`${game.xpIntoLevel}/${game.xpForNextLevel} XP`}
+              >
+                <div className="flex size-9 items-center justify-center rounded-control bg-accent/15 text-body font-bold text-accent">
+                  {game.level}
+                </div>
+                <div className="min-w-0 flex-1 max-[700px]:hidden">
+                  <div className="flex items-center justify-between text-caption">
+                    <span className="truncate font-semibold">{game.levelTitle}</span>
+                    <span className="flex items-center gap-0.5 text-muted">
+                      <Star className="size-3" />
+                      {game.todayXp}
+                    </span>
+                  </div>
+                  <ProgressBar value={game.xpIntoLevel} max={game.xpForNextLevel} className="mt-1 h-1.5" />
+                </div>
+              </button>
+            )}
+          </>
+        )}
+      </div>
     </header>
   )
 }
@@ -372,7 +380,7 @@ export function Shell({ children, bare }: { children: ReactNode; bare?: boolean 
               key={bare ? 'bare' : 'app'}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className={bare ? 'h-full' : 'mx-auto max-w-6xl px-8 py-8 max-[900px]:px-4 max-[900px]:py-5'}
+              className={bare ? 'h-full' : cx(PAGE_COLUMN, 'py-8 max-[900px]:py-5')}
             >
               {children}
             </motion.div>

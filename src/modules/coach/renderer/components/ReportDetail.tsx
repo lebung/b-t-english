@@ -1,17 +1,7 @@
 // Chi tiết một báo cáo và kế hoạch có nút "Áp dụng"
-import {
-  ArrowLeft,
-  CalendarPlus,
-  CheckCircle2,
-  Clock,
-  GraduationCap,
-  Heart,
-  ThumbsUp,
-  TriangleAlert,
-} from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { CalendarPlus, CheckCircle2, Clock, GraduationCap, Heart, ThumbsUp, TriangleAlert } from 'lucide-react'
 import { localDateKey } from '@core/dates'
-import { Badge, Button, Card, ErrorState, LoadingBlock, Section, StatTile } from '@/components/ui'
+import { BackLink, Badge, Button, Card, ErrorState, LoadingBlock, Section, StatTile } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, useAction, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -24,7 +14,6 @@ export function ReportDetail({ id }: { id: number }) {
   const L = useL()
   const tx = useTx()
   const fmt = useFormat()
-  const navigate = useNavigate()
   const q = useApi('coach:report', { id }, [id])
   const apply = useAction(() => api('coach:applyPlan', { reportId: id }))
   const onApply = async () => {
@@ -48,14 +37,7 @@ export function ReportDetail({ id }: { id: number }) {
 
   return (
     <div data-testid="coach-report-detail">
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={<ArrowLeft className="size-4" />}
-        onClick={() => navigate('/coach/reports')}
-      >
-        {L('All reports', 'Tất cả báo cáo')}
-      </Button>
+      <BackLink to="/coach/reports" label={L('All reports', 'Tất cả báo cáo')} className="mb-2" />
       <Card className="mt-3 mb-6">
         <div className="mb-2 flex flex-wrap items-center gap-2 text-body text-muted">
           <Badge tone="accent">{tx(PERIOD_LABELS[r.period])}</Badge>

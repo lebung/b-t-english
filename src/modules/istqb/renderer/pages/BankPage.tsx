@@ -554,7 +554,7 @@ export default function IstqbBankPage() {
     : {}
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6" data-testid="page-istqb-bank">
+    <div className="space-y-6" data-testid="page-istqb-bank">
       <PageHeader
         icon={<Database />}
         title="Ngân hàng câu hỏi"

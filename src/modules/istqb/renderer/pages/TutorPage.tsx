@@ -81,7 +81,7 @@ export default function IstqbTutorPage() {
     attemptId && index !== undefined ? `câu ${index + 1} của bài thi bạn vừa xem lại` : lo ? `LO ${lo}` : null
 
   return (
-    <div className="mx-auto max-w-5xl" data-testid="page-istqb-tutor">
+    <div data-testid="page-istqb-tutor">
       <PageHeader
         icon={<MessageCircleQuestion />}
         title="Gia sư ISTQB"

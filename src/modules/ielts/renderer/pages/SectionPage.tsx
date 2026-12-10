@@ -1,8 +1,7 @@
 // Làm một phần thi (riêng hoặc trong mock ?mock=<id>), nộp lên main chấm rồi mở kết quả
-import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Button, ErrorState, LoadingBlock } from '@/components/ui'
+import { BackLink, ErrorState, LoadingBlock } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, useApi, type ApiError } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -48,9 +47,11 @@ export default function SectionPage() {
   }
 
   const header = (
-    <Button variant="ghost" size="sm" icon={<ArrowLeft className="size-4" />} onClick={back} className="mb-2">
-      {run ? L(`Mock test ${run.n}`, `Đề thi thử ${run.n}`) : L('IELTS', 'IELTS')}
-    </Button>
+    <BackLink
+      onClick={back}
+      label={run ? L(`Mock test ${run.n}`, `Đề thi thử ${run.n}`) : L('IELTS', 'IELTS')}
+      className="mb-2"
+    />
   )
   if (view.error)
     return (

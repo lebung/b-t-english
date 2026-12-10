@@ -1,7 +1,7 @@
 // Một đề nói: chọn giao diện luyện theo loại và liệt kê phiên gần đây
-import { ArrowLeft, Mic } from 'lucide-react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { Badge, Button, CefrBadge, EmptyState, ErrorState, LoadingBlock, Section } from '@/components/ui'
+import { Mic } from 'lucide-react'
+import { useParams } from 'react-router-dom'
+import { BackLink, Badge, CefrBadge, EmptyState, ErrorState, LoadingBlock, PageHeader, Section } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { useApi } from '@/lib/api'
 import { CueCardPractice } from '../components/CueCardPractice'
@@ -15,23 +15,12 @@ export default function PracticePage() {
   const L = useL()
   const tx = useTx()
   const fmt = useFormat()
-  const navigate = useNavigate()
   const { id = '' } = useParams()
   const ai = useAiReady()
   const { data: prompt, error, loading, reload } = useApi('speaking:prompt', { id }, [id])
   const history = useApi('speaking:history', { promptId: id, limit: 10 }, [id])
 
-  const back = (
-    <Button
-      variant="ghost"
-      size="sm"
-      icon={<ArrowLeft className="size-4" />}
-      onClick={() => navigate('/speaking')}
-      className="mb-4"
-    >
-      {L('Speaking Studio', 'Phòng nói')}
-    </Button>
-  )
+  const back = <BackLink to="/speaking" label={L('Speaking Studio', 'Phòng nói')} className="mb-4" />
 
   if ((loading && !prompt) || ai.loading)
     return (
@@ -58,18 +47,22 @@ export default function PracticePage() {
 
   return (
     <div data-testid="page-speaking">
-      {back}
-      <header className="mb-5">
-        <div className="mb-2 flex flex-wrap items-center gap-1.5">
-          <CefrBadge level={prompt.cefr} />
-          <Badge tone="neutral">
-            <Icon className="size-3" /> {tx(meta)}
-          </Badge>
-          {prompt.source === 'cadence' && <Badge tone="info">Cadence (MIT)</Badge>}
-        </div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">{prompt.title}</h1>
-        <p className="mt-1 max-w-3xl text-body text-muted">{prompt.scenario?.summary ?? prompt.instructionsVi}</p>
-      </header>
+      <PageHeader
+        size="detail"
+        className="mb-5"
+        back={{ to: '/speaking', label: L('Speaking Studio', 'Phòng nói') }}
+        meta={
+          <>
+            <CefrBadge level={prompt.cefr} />
+            <Badge tone="neutral">
+              <Icon className="size-3" /> {tx(meta)}
+            </Badge>
+            {prompt.source === 'cadence' && <Badge tone="info">Cadence (MIT)</Badge>}
+          </>
+        }
+        title={prompt.title}
+        subtitle={prompt.scenario?.summary ?? prompt.instructionsVi}
+      />
 
       {prompt.scenario ? (
         <ScenarioPractice

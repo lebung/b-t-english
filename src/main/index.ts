@@ -101,6 +101,8 @@ function createWindow() {
     height: 860,
     minWidth: 1024,
     minHeight: 680,
+    // Kích thước tính cho vùng nội dung (không gồm khung cửa sổ): nhỏ nhất đúng 1024×680 như harness và e2e đo
+    useContentSize: true,
     show: false,
     backgroundColor: '#202020',
     title: 'B&T English',

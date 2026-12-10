@@ -1,14 +1,16 @@
 // Thành phần thiết kế nền tảng: module ghép từ đây để app nhất quán và đổi theme/accent áp dụng khắp nơi
 import { AnimatePresence, motion } from 'framer-motion'
-import { AlertTriangle, CalendarDays, Loader2, Settings2, X } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, CalendarDays, Loader2, Settings2, X } from 'lucide-react'
 import {
   forwardRef,
   useEffect,
+  useId,
   useRef,
   useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
+  type RefObject,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react'
@@ -18,7 +20,10 @@ import { useL } from '../../i18n'
 import type { ApiError } from '../../lib/api'
 import { dmyToIso, isoToDmy, parseHm } from '../../lib/dateText'
 
-export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
+import { SegmentedControl } from './blocks'
+import { cm, cx } from './classMerge'
+
+export { cm, cx }
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success'
 // Disabled look per variant (PLAN 4.5): only filled buttons keep a neutral fill; ghost and secondary go flat so a
@@ -89,26 +94,48 @@ export function IconButton({
   )
 }
 
-// Thẻ nền cơ bản
+const CARD_PADDING = { none: 'p-0', sm: 'p-4', md: 'p-5', lg: 'p-6' }
+const CARD_TONES = {
+  accent: 'border-accent/30 bg-accent/5',
+  success: 'border-success/30 bg-success/5',
+  warning: 'border-warning/30 bg-warning/5',
+  danger: 'border-danger/30 bg-danger/5',
+  info: 'border-info/30 bg-info/5',
+}
+export type CardPadding = keyof typeof CARD_PADDING
+export type CardTone = keyof typeof CARD_TONES
+
+// Thẻ nền cơ bản. Đệm và sắc thái chỉ qua prop (padding, tone); className gộp bằng cm nên class đứng sau thắng.
+// Thẻ bấm được chỉ đổi nền và viền khi rê chuột, không nhô lên (PLAN 4.4).
 export function Card({
   className,
   children,
   interactive,
   onClick,
+  padding = 'md',
+  tone,
   ...rest
-}: { className?: string; children: ReactNode; interactive?: boolean; onClick?: () => void } & Record<
-  `data-${string}`,
-  string
->) {
+}: {
+  className?: string
+  children: ReactNode
+  interactive?: boolean
+  onClick?: () => void
+  padding?: CardPadding
+  tone?: CardTone
+} & Record<`data-${string}`, string>) {
+  const hover = interactive || onClick
   return (
     <div
       onClick={onClick}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onClick()) : undefined}
-      className={cx(
-        'rounded-card border border-line bg-surface p-5 shadow-card',
-        (interactive || onClick) && 'cursor-pointer transition hover:-translate-y-0.5 hover:border-line-strong',
+      className={cm(
+        'rounded-card border border-line bg-surface shadow-card',
+        CARD_PADDING[padding],
+        tone && CARD_TONES[tone],
+        hover && 'cursor-pointer transition-colors hover:border-line-strong',
+        hover && !tone && 'hover:bg-surface-2',
         className,
       )}
       {...rest}
@@ -118,32 +145,85 @@ export function Card({
   )
 }
 
-// Tiêu đề trang kèm hành động
+// Liên kết quay lại trang cha: mũi tên thẳng mép tiêu đề, nhãn là tên trang cha (PLAN 4.5)
+export function BackLink({
+  to,
+  label,
+  className,
+  onClick,
+}: {
+  to?: string | number
+  label: ReactNode
+  className?: string
+  onClick?: () => void
+}) {
+  const navigate = useNavigate()
+  return (
+    <button
+      type="button"
+      onClick={() => (onClick ? onClick() : typeof to === 'string' ? navigate(to) : navigate(to ?? -1))}
+      className={cx(
+        '-ml-1.5 inline-flex h-8 max-w-full items-center gap-1.5 rounded-control px-1.5 text-body text-muted transition-colors hover:bg-surface-2 hover:text-text',
+        className,
+      )}
+      data-testid="back-link"
+    >
+      <ArrowLeft className="size-4 shrink-0" />
+      <span className="truncate">{label}</span>
+    </button>
+  )
+}
+
+// Đầu trang chung (PLAN 4.3): quay lại → dòng meta → tiêu đề, một dòng mô tả → hành động bên phải.
+// size "page" (title) cho trang chính, "detail" (subtitle) cho trang chi tiết và trang làm bài. Khối nút không co,
+// căn trên, chỉ xếp xuống dưới tiêu đề khi vùng nội dung hẹp hơn 720px.
 export function PageHeader({
   title,
   subtitle,
   icon,
   actions,
+  back,
+  meta,
+  size = 'page',
+  className,
+  titleTestId,
+  titleAttr,
 }: {
   title: ReactNode
   subtitle?: ReactNode
   icon?: ReactNode
   actions?: ReactNode
+  back?: { to?: string | number; label: ReactNode; onClick?: () => void }
+  meta?: ReactNode
+  size?: 'page' | 'detail'
+  className?: string
+  titleTestId?: string
+  titleAttr?: string
 }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div className="flex items-center gap-4">
-        {icon && (
-          <div className="flex size-12 items-center justify-center rounded-card bg-accent/15 text-accent [&>svg]:size-6">
-            {icon}
+    <header className={cm('@container mb-6', className)}>
+      {back && <BackLink to={back.to} label={back.label} onClick={back.onClick} className="mb-2" />}
+      <div className="flex flex-col gap-3 @min-[720px]:flex-row @min-[720px]:items-start @min-[720px]:justify-between @min-[720px]:gap-4">
+        <div className="flex min-w-0 flex-1 items-center gap-4">
+          {icon && (
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent/15 text-accent [&>svg]:size-6">
+              {icon}
+            </div>
+          )}
+          <div className="min-w-0 flex-1">
+            {meta && <div className="mb-1 flex flex-wrap items-center gap-2 text-caption text-muted">{meta}</div>}
+            <h1
+              className={cx('font-display', size === 'page' ? 'text-title' : 'text-subtitle')}
+              data-testid={titleTestId}
+              title={titleAttr}
+            >
+              {title}
+            </h1>
+            {subtitle && <p className="mt-1 text-body text-muted">{subtitle}</p>}
           </div>
-        )}
-        <div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight">{title}</h1>
-          {subtitle && <p className="mt-1 text-body text-muted">{subtitle}</p>}
         </div>
+        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
   )
 }
@@ -163,7 +243,7 @@ export function Section({
   return (
     <section className={cx('mb-8', className)}>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-body font-semibold text-muted">{title}</h2>
+        <h2 className="text-body-lg font-semibold">{title}</h2>
         {actions}
       </div>
       {children}
@@ -243,9 +323,10 @@ export function ProgressBar({
           'h-full rounded-full',
           tone === 'accent' ? 'bg-accent' : tone === 'success' ? 'bg-success' : 'bg-warning',
         )}
-        initial={{ width: 0 }}
+        // Chỉ chạy hiệu ứng khi giá trị đổi, không chạy lại từ 0 mỗi lần mở trang (d-cross-19)
+        initial={false}
         animate={{ width: `${pct}%` }}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
+        transition={{ duration: 0.2, ease: 'easeOut' }}
       />
     </div>
   )
@@ -279,9 +360,9 @@ export function ProgressRing({
           className="fill-none"
           style={{ stroke: 'var(--accent)' }}
           strokeDasharray={c}
-          initial={{ strokeDashoffset: c }}
+          initial={false}
           animate={{ strokeDashoffset: c * (1 - pct) }}
-          transition={{ duration: 0.8, ease: 'easeOut' }}
+          transition={{ duration: 0.25, ease: 'easeOut' }}
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center text-body font-bold">{children}</div>
@@ -289,26 +370,36 @@ export function ProgressRing({
   )
 }
 
-// Ô thống kê
+// Ô thống kê: các ô cùng hàng cao bằng nhau (h-full), nhãn một dòng nên số luôn cùng đường cơ sở
 export function StatTile({
   label,
   value,
   sub,
   icon,
+  className,
+  ...rest
 }: {
   label: ReactNode
   value: ReactNode
   sub?: ReactNode
   icon?: ReactNode
-}) {
+  className?: string
+} & Record<`data-${string}`, string>) {
   return (
-    <div className="rounded-card border border-line bg-surface p-4" data-testid="stat-tile">
-      <div className="flex items-center gap-2 text-caption font-semibold text-muted [&>svg]:size-4 [&>svg]:shrink-0">
+    <div
+      className={cx('flex h-full min-w-0 flex-col rounded-card border border-line bg-surface p-4', className)}
+      data-testid="stat-tile"
+      {...rest}
+    >
+      <div
+        className="flex min-w-0 items-center gap-2 text-caption font-semibold text-muted [&>svg]:size-4 [&>svg]:shrink-0"
+        title={typeof label === 'string' ? label : undefined}
+      >
         {icon}
-        <span className="min-w-0">{label}</span>
+        <span className="min-w-0 truncate">{label}</span>
       </div>
-      <div className="mt-2 font-display text-2xl font-semibold">{value}</div>
-      {sub && <div className="mt-0.5 text-caption text-faint">{sub}</div>}
+      <div className="mt-2 font-display text-2xl font-semibold tabular-nums">{value}</div>
+      {sub && <div className="mt-0.5 text-caption text-muted">{sub}</div>}
     </div>
   )
 }
@@ -602,7 +693,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
 // Ô chọn
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cx(FIELD, fieldWidth(className), 'lq-select h-10', className)} {...rest}>
+    <select className={cx(FIELD, fieldWidth(className), 'lq-select h-10 pr-8', className)} {...rest}>
       {children}
     </select>
   )
@@ -652,72 +743,8 @@ export function Toggle({
   )
 }
 
-// Thanh tab
-export function Tabs<T extends string>({
-  value,
-  onChange,
-  items,
-  className,
-}: {
-  value: T
-  onChange: (v: T) => void
-  items: { value: T; label: ReactNode; count?: number }[]
-  className?: string
-}) {
-  return (
-    <div
-      role="tablist"
-      className={cx('inline-flex flex-wrap gap-1 rounded-control border border-line bg-surface p-1', className)}
-      onKeyDown={(e) => {
-        // Mũi tên, Home, End chuyển và chọn tab như thanh tab gốc
-        const i = items.findIndex((it) => it.value === value)
-        const to =
-          e.key === 'ArrowRight' || e.key === 'ArrowDown'
-            ? (i + 1) % items.length
-            : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
-              ? (i - 1 + items.length) % items.length
-              : e.key === 'Home'
-                ? 0
-                : e.key === 'End'
-                  ? items.length - 1
-                  : -1
-        const next = items[to]
-        if (to < 0 || !next || to === i) return
-        e.preventDefault()
-        onChange(next.value)
-        const tabs = e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')
-        tabs[to]?.focus()
-      }}
-    >
-      {items.map((it) => (
-        <button
-          key={it.value}
-          role="tab"
-          aria-selected={value === it.value}
-          tabIndex={value === it.value ? 0 : -1}
-          onClick={() => onChange(it.value)}
-          className={cx(
-            'relative rounded-control px-3 py-1.5 text-body font-medium transition-colors',
-            value === it.value ? 'text-text' : 'text-muted hover:text-text',
-          )}
-        >
-          {value === it.value && (
-            <motion.span
-              layoutId={`tab-${items.map((i) => i.value).join('')}`}
-              className="absolute inset-0 rounded-control bg-surface-3"
-            />
-          )}
-          <span className="relative flex items-center gap-1.5">
-            {it.label}
-            {it.count !== undefined && (
-              <span className="rounded-full bg-surface-2 px-1.5 text-caption text-muted">{it.count}</span>
-            )}
-          </span>
-        </button>
-      ))}
-    </div>
-  )
-}
+// Thanh tab cũ: nay là SegmentedControl (2–4 lựa chọn loại trừ). Trang con dùng TabList, bộ lọc dùng FilterChips.
+export const Tabs = SegmentedControl
 
 // Hiển thị phím tắt
 export function Kbd({ children }: { children: ReactNode }) {
@@ -780,7 +807,65 @@ export function CharCount({
   )
 }
 
-// Hộp thoại modal
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]'
+
+// Giữ focus trong hộp thoại: Tab/Shift+Tab xoay vòng, phần app phía sau `inert`, đóng thì trả focus về chỗ cũ
+function useFocusTrap(open: boolean, box: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    if (!open) return
+    const opener = document.activeElement as HTMLElement | null
+    // Phần app phía sau: mọi anh em của lớp phủ và của từng tổ tiên tới <body> thành inert
+    const blocked: HTMLElement[] = []
+    let node = box.current?.closest<HTMLElement>('[data-modal-layer]') ?? null
+    while (node && node !== document.body && node.parentElement) {
+      for (const el of Array.from(node.parentElement.children) as HTMLElement[])
+        if (el !== node && !el.inert && el.tagName !== 'SCRIPT') {
+          el.inert = true
+          blocked.push(el)
+        }
+      node = node.parentElement
+    }
+    const t = window.setTimeout(() => {
+      const el = box.current
+      if (!el || el.contains(document.activeElement)) return
+      const auto = el.querySelector<HTMLElement>('[autofocus], [data-autofocus]')
+      const first = el.querySelector<HTMLElement>(
+        '[data-modal-body] ' + FOCUSABLE.split(', ').join(', [data-modal-body] '),
+      )
+      ;(auto ?? first ?? el).focus()
+    }, 0)
+    const onKey = (e: KeyboardEvent) => {
+      const el = box.current
+      if (e.key !== 'Tab' || !el) return
+      const items = Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((n) => n.offsetParent !== null)
+      if (!items.length) {
+        e.preventDefault()
+        el.focus()
+        return
+      }
+      const first = items[0]!
+      const last = items[items.length - 1]!
+      const active = document.activeElement
+      if (e.shiftKey && (active === first || !el.contains(active))) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && (active === last || !el.contains(active))) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey, true)
+    return () => {
+      window.clearTimeout(t)
+      document.removeEventListener('keydown', onKey, true)
+      for (const el of blocked) el.inert = false
+      if (opener && document.contains(opener)) opener.focus()
+    }
+  }, [open, box])
+}
+
+// Hộp thoại modal: đầu (tiêu đề, nút Đóng) và hàng nút dính, thân cuộn riêng; giữ focus bên trong
 export function Modal({
   open,
   onClose,
@@ -798,6 +883,9 @@ export function Modal({
 }) {
   const L = useL()
   useEscapeLayer(open, onClose)
+  const box = useRef<HTMLDivElement>(null)
+  const titleId = useId()
+  useFocusTrap(open, box)
   return (
     <AnimatePresence>
       {open && (
@@ -807,26 +895,36 @@ export function Modal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+          data-modal-layer=""
         >
           <motion.div
+            ref={box}
             role="dialog"
             aria-modal="true"
+            aria-labelledby={titleId}
+            tabIndex={-1}
             className={cx(
-              'max-h-[85vh] w-full overflow-y-auto rounded-card border border-line bg-surface p-6 shadow-card',
+              'flex max-h-[85vh] w-full flex-col overflow-hidden rounded-card border border-line bg-surface shadow-flyout outline-none',
               wide ? 'max-w-3xl' : 'max-w-lg',
             )}
             initial={{ y: 16, scale: 0.98 }}
             animate={{ y: 0, scale: 1 }}
             exit={{ y: 16, scale: 0.98 }}
           >
-            <div className="mb-4 flex items-start justify-between gap-4">
-              <h2 className="font-display text-subtitle font-semibold">{title}</h2>
+            <div className="flex shrink-0 items-start justify-between gap-4 px-6 pt-6 pb-4">
+              <h2 id={titleId} className="font-display text-subtitle font-semibold">
+                {title}
+              </h2>
               <IconButton label={L('Close', 'Đóng')} onClick={onClose}>
                 <X className="size-5" />
               </IconButton>
             </div>
-            {children}
-            {footer && <div className="mt-6 flex justify-end gap-2">{footer}</div>}
+            <div className={cx('min-h-0 flex-1 overflow-y-auto px-6', !footer && 'pb-6')} data-modal-body="">
+              {children}
+            </div>
+            {footer && (
+              <div className="flex shrink-0 justify-end gap-2 border-t border-line bg-layer px-6 py-4">{footer}</div>
+            )}
           </motion.div>
         </motion.div>
       )}
@@ -834,12 +932,14 @@ export function Modal({
   )
 }
 
-// Hộp xác nhận cho thao tác phá hủy hoặc không hoàn tác
+// Hộp xác nhận cho thao tác phá hủy hoặc không hoàn tác. Nút hủy mặc định "Quay lại" (không trùng chữ với
+// thao tác "Hủy bài"); focus đầu vào nút an toàn.
 export function ConfirmDialog({
   open,
   title,
   body,
   confirmLabel,
+  cancelLabel,
   danger,
   onConfirm,
   onCancel,
@@ -848,6 +948,7 @@ export function ConfirmDialog({
   title: ReactNode
   body: ReactNode
   confirmLabel: string
+  cancelLabel?: string
   danger?: boolean
   onConfirm: () => void
   onCancel: () => void
@@ -860,8 +961,8 @@ export function ConfirmDialog({
       title={title}
       footer={
         <>
-          <Button variant="ghost" onClick={onCancel}>
-            {L('Cancel', 'Hủy')}
+          <Button variant="ghost" onClick={onCancel} data-autofocus="">
+            {cancelLabel ?? L('Go back', 'Quay lại')}
           </Button>
           <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm}>
             {confirmLabel}
@@ -874,5 +975,24 @@ export function ConfirmDialog({
   )
 }
 
+// Khối dùng chung: ba kiểu chọn, hàng lọc, Panel, Meter, ScoreRing, Callout, ChoiceCard
+export {
+  Callout,
+  ChoiceCard,
+  FilterBar,
+  FilterChips,
+  Meter,
+  Panel,
+  ScoreRing,
+  SegmentedControl,
+  TabList,
+  softTone,
+  toneBg,
+  toneForPct,
+  toneStroke,
+  toneText,
+  type ChoiceItem,
+  type Tone,
+} from './blocks'
 // Biểu đồ SVG: trục, nhãn, màu dữ liệu (ChartAxis)
 export { ChartText, ChartXLabels, ChartYAxis, chartColor, useElementWidth, type ChartTone } from './chart'

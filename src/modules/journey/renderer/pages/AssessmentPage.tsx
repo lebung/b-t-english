@@ -118,7 +118,7 @@ export default function AssessmentPage() {
     })
 
   return (
-    <div data-testid="page-journey" className="mx-auto max-w-4xl">
+    <div data-testid="page-journey" className="max-w-page-reading">
       {phase === 'intro' && (
         <Intro
           latest={latest.data ?? null}

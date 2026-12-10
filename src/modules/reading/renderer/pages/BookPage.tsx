@@ -1,7 +1,18 @@
 // Một cuốn sách: mục lục, sổ tay và tìm kiếm
-import { ArrowLeft, Bookmark, BookOpen, CheckCircle2, Circle, Layers, PlayCircle, TriangleAlert } from 'lucide-react'
+import { Bookmark, BookOpen, CheckCircle2, Circle, Layers, PlayCircle, TriangleAlert } from 'lucide-react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Badge, Button, Card, CefrBadge, cx, ErrorState, LoadingBlock, ProgressBar, Tabs } from '@/components/ui'
+import {
+  BackLink,
+  Badge,
+  Button,
+  Card,
+  CefrBadge,
+  ErrorState,
+  LoadingBlock,
+  ProgressBar,
+  Tabs,
+  cx,
+} from '@/components/ui'
 import { useFormat, useL } from '@/i18n'
 import { useApi } from '@/lib/api'
 import { BookNotebookPanel, BookSearchPanel, bookReviewRoute } from '../components/BookNotebook'
@@ -20,21 +31,17 @@ export default function BookPage() {
   const rawTab = params.get('tab')
   const tab: BookTab = isTab(rawTab) ? rawTab : 'toc'
   const setTab = (t: BookTab) => setParams(t === 'toc' ? {} : { tab: t }, { replace: true })
-  const back = (
-    <Button variant="ghost" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/reading')}>
-      {L('Library', 'Thư viện')}
-    </Button>
-  )
+  const back = <BackLink to="/reading" label={L('Library', 'Thư viện')} />
   if (view.error)
     return (
-      <div data-testid="page-reading-book" className="mx-auto max-w-3xl space-y-4">
+      <div data-testid="page-reading-book" className="max-w-page-reading space-y-4">
         {back}
         <ErrorState error={view.error} onRetry={view.reload} />
       </div>
     )
   if (!view.data || view.data.book.id !== id)
     return (
-      <div data-testid="page-reading-book" className="mx-auto max-w-3xl">
+      <div data-testid="page-reading-book" className="max-w-page-reading">
         <LoadingBlock rows={6} />
       </div>
     )
@@ -44,7 +51,7 @@ export default function BookPage() {
   const cont = Math.min(book.lastChapter, book.chapters - 1)
 
   return (
-    <div data-testid="page-reading-book" className="mx-auto max-w-3xl space-y-5">
+    <div data-testid="page-reading-book" className="max-w-page-reading space-y-5">
       {back}
       <Card className="space-y-4">
         <div className="flex items-start gap-4">

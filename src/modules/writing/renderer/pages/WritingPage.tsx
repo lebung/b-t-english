@@ -41,14 +41,14 @@ export default function WritingPage() {
       )
     if (!catalog.data)
       return (
-        <div data-testid="page-writing" className="mx-auto max-w-5xl">
+        <div data-testid="page-writing">
           <LoadingBlock rows={5} />
         </div>
       )
     const prompt = promptId ? (catalog.data.prompts.find((p) => p.id === promptId) ?? null) : null
     if (promptId && !prompt)
       return (
-        <div data-testid="page-writing" className="mx-auto max-w-3xl">
+        <div data-testid="page-writing" className="max-w-page-reading">
           <EmptyState
             icon={<PenLine />}
             title={L('Prompt not found', 'Không tìm thấy đề bài')}
@@ -57,7 +57,7 @@ export default function WritingPage() {
         </div>
       )
     return (
-      <div data-testid="page-writing" className="mx-auto max-w-6xl">
+      <div data-testid="page-writing">
         <Editor key={promptId ?? 'free'} prompt={prompt} aiAvailable={catalog.data.aiAvailable} />
       </div>
     )
@@ -90,7 +90,7 @@ function Picker({ catalog }: { catalog: Query<WritingCatalog> }) {
     .filter((p): p is WritingPromptInfo => !!p)
 
   return (
-    <div data-testid="page-writing" className="mx-auto max-w-6xl">
+    <div data-testid="page-writing">
       <PageHeader
         icon={<PenLine />}
         title={L('Writing Workshop', 'Xưởng viết')}

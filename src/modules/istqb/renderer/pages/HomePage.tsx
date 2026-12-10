@@ -137,7 +137,7 @@ export default function IstqbHomePage() {
   const minutes = examLang === 'en' && nonNative ? data.exam.minutesNonNative : data.exam.minutes
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6" data-testid="page-istqb">
+    <div className="space-y-6" data-testid="page-istqb">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="flex size-12 items-center justify-center rounded-card bg-accent/15 text-accent">

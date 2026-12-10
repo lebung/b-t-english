@@ -46,9 +46,9 @@ export default function IstqbLessonPage() {
   const l = data.lesson
   const m = data.mastery
   return (
-    <div className="mx-auto max-w-4xl space-y-6" data-testid="page-istqb-lesson">
+    <div className="max-w-page-reading space-y-6" data-testid="page-istqb-lesson">
       <div>
-        <BackLink to={`/istqb/learn?chapter=${data.chapter}`} label="Lộ trình học" />
+        <BackLink to={`/istqb/learn?chapter=${data.chapter}`} label="Lộ trình học" className="mb-2" />
         <PageHeader
           icon={<GraduationCap />}
           title={l?.titleVi ?? data.lo}

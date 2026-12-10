@@ -264,7 +264,7 @@ export default function IstqbHistoryPage() {
     ) ?? []
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6" data-testid="page-istqb-history">
+    <div className="space-y-6" data-testid="page-istqb-history">
       <PageHeader
         icon={<History />}
         title="Lịch sử bài thi"

@@ -1,15 +1,6 @@
 // Lộ trình khóa học A1 → C2: unit, bài và tiến độ
 import { motion } from 'framer-motion'
-import {
-  ArrowLeft,
-  CheckCircle2,
-  ChevronRight,
-  Circle,
-  GraduationCap,
-  ShieldCheck,
-  Sparkles,
-  Trophy,
-} from 'lucide-react'
+import { CheckCircle2, ChevronRight, Circle, GraduationCap, ShieldCheck, Sparkles, Trophy } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { Cefr } from '@shared/content'
@@ -51,13 +42,8 @@ export default function CoursePage() {
   return (
     <div data-testid="page-journey">
       <UnitTestModal target={testTarget} onClose={() => setTestTarget(null)} onPassed={() => void course.reload()} />
-      <button
-        onClick={() => navigate('/journey')}
-        className="mb-3 flex items-center gap-1 text-body text-muted hover:text-text"
-      >
-        <ArrowLeft className="size-4" /> {L('Journey', 'Hành trình')}
-      </button>
       <PageHeader
+        back={{ to: '/journey', label: L('Journey', 'Hành trình') }}
         icon={<GraduationCap />}
         title={L('Course path', 'Lộ trình khóa học')}
         subtitle={L(

@@ -36,7 +36,7 @@ export default function CoachPage() {
   const reportId = id && /^\d+$/.test(id) ? Number(id) : null
 
   return (
-    <div data-testid="page-coach" className="mx-auto max-w-6xl">
+    <div data-testid="page-coach">
       <PageHeader
         icon={<Compass />}
         title={L('AI Coach', 'Huấn luyện AI')}

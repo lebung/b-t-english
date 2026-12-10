@@ -151,7 +151,7 @@ export default function PlacementPage() {
   const total = data.graph.reduce((n, e) => n + e.concepts.length, 0)
 
   return (
-    <div className="mx-auto max-w-3xl" data-testid="page-code">
+    <div className="max-w-page-reading" data-testid="page-code">
       <PageHeader
         icon={<Compass />}
         title={L('Java placement', 'Xếp lớp Java')}

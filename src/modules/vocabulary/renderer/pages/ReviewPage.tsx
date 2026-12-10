@@ -124,7 +124,7 @@ export default function ReviewPage() {
   }
 
   return (
-    <div data-testid="page-vocabulary" data-view="review" className="mx-auto max-w-3xl">
+    <div data-testid="page-vocabulary" data-view="review" className="max-w-page-reading">
       <div className="mb-5 flex items-center gap-3">
         <Button
           size="sm"

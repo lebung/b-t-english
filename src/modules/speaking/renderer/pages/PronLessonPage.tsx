@@ -20,12 +20,14 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { shuffled } from '@core/shuffle'
 import { AiBadge, RecordButton } from '@/components/learning'
 import {
+  BackLink,
   Badge,
   Button,
   Card,
   EmptyState,
   ErrorState,
   LoadingBlock,
+  PageHeader,
   ProgressBar,
   ProgressRing,
   Section,
@@ -50,22 +52,13 @@ const TYPE_META = {
 // Nạp bài rồi hiện lý thuyết hoặc luyện từ
 export default function PronLessonPage() {
   const L = useL()
-  const navigate = useNavigate()
   const { lessonId = '' } = useParams()
   const { data, error, loading, reload } = useApi('speaking:pronLesson', { id: lessonId }, [lessonId])
   const ai = useAiReady()
 
   return (
     <div data-testid="page-speaking">
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={<ArrowLeft className="size-4" />}
-        onClick={() => navigate('/speaking/pronunciation')}
-        className="mb-4"
-      >
-        {L('Pronunciation Path', 'Lộ trình phát âm')}
-      </Button>
+      <BackLink to="/speaking/pronunciation" label={L('Pronunciation Path', 'Lộ trình phát âm')} className="mb-4" />
       {(loading && !data) || ai.loading ? (
         <LoadingBlock rows={4} />
       ) : error ? (
@@ -91,9 +84,10 @@ function Lesson({ view, aiReady, onDone }: { view: PronLessonView; aiReady: bool
 
   return (
     <>
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="mb-1 flex items-center gap-2 text-caption font-semibold text-muted">
+      <PageHeader
+        size="detail"
+        meta={
+          <>
             <Icon className="size-4" />
             {L(`Module ${view.module.order} · ${meta.en}`, `Chặng ${view.module.order} · ${meta.vi}`)}
             {view.lesson.completed && (
@@ -101,23 +95,28 @@ function Lesson({ view, aiReady, onDone }: { view: PronLessonView; aiReady: bool
                 <CheckCircle2 className="size-3" /> {L('Done', 'Đã xong')}
               </Badge>
             )}
-          </div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight">{view.lesson.title}</h1>
-          <p className="mt-1 text-body text-muted">{view.module.title}</p>
-        </div>
-        <div className="flex flex-wrap gap-1">
-          {view.focusPhonemes.map((p) => (
-            <button
-              key={p.symbol}
-              onClick={() => setPhoneme(p)}
-              className="rounded-control bg-accent/10 px-2.5 py-1 font-mono text-accent hover:bg-accent/20"
-              title={p.label}
-            >
-              /{p.symbol}/
-            </button>
-          ))}
-        </div>
-      </header>
+          </>
+        }
+        title={view.lesson.title}
+        subtitle={view.module.title}
+        actions={
+          <>
+            <div className="flex flex-wrap gap-1">
+              {view.focusPhonemes.map((p) => (
+                <button
+                  key={p.symbol}
+                  onClick={() => setPhoneme(p)}
+                  className="rounded-control bg-accent/10 px-2.5 py-1 font-mono text-accent hover:bg-accent/20"
+                  title={p.label}
+                >
+                  /{p.symbol}/
+                </button>
+              ))}
+            </div>
+          </>
+        }
+        className="mb-5"
+      />
 
       {view.lesson.type === 'theory' ? (
         <TheoryLesson view={view} onDone={onDone} />

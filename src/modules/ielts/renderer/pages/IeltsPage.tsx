@@ -23,7 +23,7 @@ export default function IeltsPage() {
       </div>
     )
   return (
-    <div data-testid="page-ielts" className="mx-auto max-w-5xl">
+    <div data-testid="page-ielts">
       <PageHeader
         title={L('IELTS mock tests', 'Thi thử IELTS')}
         subtitle={L(

@@ -605,8 +605,8 @@ export default function IstqbReportsPage() {
   const navigate = useNavigate()
   const { data, error } = useApi('istqb:reports', {}, [])
   return (
-    <div className="mx-auto max-w-5xl" data-testid="page-istqb-reports">
-      {id && <BackLink to="/istqb/reports" label="Các báo cáo" />}
+    <div data-testid="page-istqb-reports">
+      {id && <BackLink to="/istqb/reports" label="Các báo cáo" className="mb-2" />}
       {id ? (
         <ReportDetail id={Number(id)} />
       ) : (

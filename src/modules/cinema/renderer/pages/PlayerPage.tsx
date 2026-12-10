@@ -1,7 +1,6 @@
 // Trình phát: sân khấu, lời thoại gõ chữ + TTS, phụ đề, lựa chọn, quiz, kết thúc
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowLeft,
   ChevronRight,
   Clapperboard,
   Film,
@@ -28,6 +27,7 @@ import {
   SpeakButton,
 } from '@/components/learning'
 import {
+  BackLink,
   Badge,
   Button,
   Card,
@@ -108,12 +108,7 @@ export default function PlayerPage() {
   const error = detail.error ?? startError
   return (
     <div data-testid="page-cinema">
-      <button
-        onClick={() => navigate('/cinema')}
-        className="mb-4 inline-flex items-center gap-1.5 text-body text-muted transition hover:text-text"
-      >
-        <ArrowLeft className="size-4" /> {L('Cinema library', 'Thư viện phim')}
-      </button>
+      <BackLink to="/cinema" label={L('Cinema library', 'Thư viện phim')} className="mb-2" />
       {error ? (
         error.code === 'not_found' ? (
           <EmptyState

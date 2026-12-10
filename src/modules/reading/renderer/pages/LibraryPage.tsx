@@ -107,7 +107,7 @@ export default function LibraryPage() {
   const wpmSeries = [...(history.data ?? [])].reverse().map((h) => h.wpm)
 
   return (
-    <div data-testid="page-reading" className="mx-auto max-w-6xl">
+    <div data-testid="page-reading">
       <PageHeader
         icon={<BookOpen />}
         title={L('Reading Adventure', 'Phiêu lưu đọc')}

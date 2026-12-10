@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, BookmarkPlus, CheckCircle2, ExternalLink, Headph
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { InteractiveText, SpeakButton } from '@/components/learning'
-import { Badge, Button, Card, CefrBadge, ErrorState, LoadingBlock, Toggle, cx } from '@/components/ui'
+import { Badge, Button, Card, CefrBadge, ErrorState, LoadingBlock, PageHeader, Toggle, cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -57,27 +57,31 @@ export default function VoaLessonPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4" data-testid="page-voa">
-      <div className="flex flex-wrap items-center gap-3">
-        <Button variant="ghost" size="sm" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/voa')}>
-          {L('All lessons', 'Tất cả bài')}
-        </Button>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 text-caption text-muted">
-            <CefrBadge level={data.cefr} /> Level {data.level} · {L('Lesson', 'Bài')} {data.n}
-          </div>
-          <h1 className="truncate font-display text-2xl font-semibold">{data.title}</h1>
-        </div>
-        {data.done ? (
-          <Badge tone="success">
-            <CheckCircle2 className="size-3.5" /> {L('Done', 'Đã học')}
-          </Badge>
-        ) : (
-          <Button variant="primary" loading={busy} onClick={() => void complete()} data-testid="voa-complete">
-            {L('Mark as learned', 'Hoàn thành bài')}
-          </Button>
-        )}
-      </div>
+    <div className="space-y-4" data-testid="page-voa">
+      <PageHeader
+        size="detail"
+        className="mb-0"
+        back={{ to: '/voa', label: L('All lessons', 'Tất cả bài') }}
+        meta={
+          <>
+            <CefrBadge level={data.cefr} /> {L('Level', 'Cấp')} {data.level} · {L('Lesson', 'Bài')} {data.n}
+          </>
+        }
+        title={data.title}
+        actions={
+          <>
+            {data.done ? (
+              <Badge tone="success">
+                <CheckCircle2 className="size-3.5" /> {L('Done', 'Đã học')}
+              </Badge>
+            ) : (
+              <Button variant="primary" loading={busy} onClick={() => void complete()} data-testid="voa-complete">
+                {L('Mark as learned', 'Hoàn thành bài')}
+              </Button>
+            )}
+          </>
+        }
+      />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <div className="space-y-3">

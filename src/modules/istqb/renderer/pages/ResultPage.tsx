@@ -332,8 +332,8 @@ export default function IstqbResultPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6" data-testid="page-istqb-result">
-      <BackLink to="/istqb/history" label="Lịch sử bài thi" />
+    <div className="space-y-6" data-testid="page-istqb-result">
+      <BackLink to="/istqb/history" label="Lịch sử bài thi" className="mb-2" />
 
       <section className="rounded-card border border-line bg-surface p-6 shadow-card">
         <div className="flex flex-wrap items-center gap-6">

@@ -2,7 +2,7 @@
 import { ArrowLeft, ArrowRight, CheckCircle2, Dumbbell } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Badge, Button, Card, ErrorState, LoadingBlock } from '@/components/ui'
+import { Badge, Button, Card, ErrorState, LoadingBlock, PageHeader } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -55,26 +55,21 @@ export default function CertLessonPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4" data-testid="page-code-cert-lesson" ref={top}>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={<ArrowLeft className="size-4" />}
-          onClick={() => navigate('/code/cert')}
-        >
-          {L('Certification', 'Chứng chỉ')}
-        </Button>
-        <div className="min-w-0 flex-1">
-          <h1 className="font-display text-2xl font-semibold">{data.title}</h1>
-          <div className="text-caption text-muted">{data.titleEn}</div>
-        </div>
-        {done && (
-          <Badge tone="success">
-            <CheckCircle2 className="size-3.5" /> {L('Read', 'Đã đọc')}
-          </Badge>
-        )}
-      </div>
+    <div className="max-w-page-reading space-y-4" data-testid="page-code-cert-lesson" ref={top}>
+      <PageHeader
+        size="detail"
+        className="mb-0"
+        back={{ to: '/code/cert', label: L('Certification', 'Chứng chỉ') }}
+        title={data.title}
+        subtitle={data.titleEn}
+        actions={
+          done && (
+            <Badge tone="success">
+              <CheckCircle2 className="size-3.5" /> {L('Read', 'Đã đọc')}
+            </Badge>
+          )
+        }
+      />
 
       <Card>
         <Markdown text={data.md} className="space-y-3" />

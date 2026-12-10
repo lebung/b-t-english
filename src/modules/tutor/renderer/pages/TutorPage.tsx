@@ -7,14 +7,15 @@ import {
   Badge,
   Button,
   ConfirmDialog,
-  cx,
   ErrorState,
   Field,
   IconButton,
   Input,
   Modal,
+  PageHeader,
   Section,
   Skeleton,
+  cx,
 } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, ApiError, toApiError, useApi } from '@/lib/api'
@@ -314,17 +315,13 @@ function TutorHome({
   const info = MODES[mode]
   return (
     <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-      <div className="mb-6">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">
-          {L('Chat with your AI tutor', 'Trò chuyện với gia sư AI')}
-        </h1>
-        <p className="mt-1 text-body text-muted">
-          {L(
-            'Choose a tutor style. Every message gets a natural reply, corrections with Vietnamese explanations and useful new words.',
-            'Chọn phong cách gia sư. Mỗi tin nhắn đều được trả lời tự nhiên, sửa lỗi kèm giải thích tiếng Việt và gợi ý từ mới.',
-          )}
-        </p>
-      </div>
+      <PageHeader
+        title={L('Chat with your AI tutor', 'Trò chuyện với gia sư AI')}
+        subtitle={L(
+          'Choose a tutor style. Every message gets a natural reply, corrections with Vietnamese explanations and useful new words.',
+          'Chọn phong cách gia sư. Mỗi tin nhắn đều được trả lời tự nhiên, sửa lỗi kèm giải thích tiếng Việt và gợi ý từ mới.',
+        )}
+      />
       {noKey && (
         <div className="mb-6">
           <ErrorState

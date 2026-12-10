@@ -59,7 +59,7 @@ export default function HistoryPage() {
   }
 
   return (
-    <div data-testid="page-writing" className="mx-auto max-w-5xl">
+    <div data-testid="page-writing">
       <Button
         variant="ghost"
         className="mb-3"

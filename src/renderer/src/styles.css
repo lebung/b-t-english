@@ -189,6 +189,11 @@
   --radius-xl: 6px; /* mixed role (frame or control): no longer used, kept so a leftover never falls back to 12 px */
   --radius-2xl: var(--radius-card);
   --radius-3xl: var(--radius-card);
+  /* Page widths (PLAN 4.3): wide is the Shell column (max-w-6xl); page-reading is the narrow page for lessons,
+     practice and task screens, left-aligned so the page header keeps the same left edge; reading caps running text
+     at about 73 Vietnamese characters at 16 px. */
+  --container-page-reading: 48rem;
+  --container-reading: 33rem;
 }
 
 @layer base {
@@ -222,6 +227,12 @@
     outline-offset: 1px;
     border-radius: 4px;
   }
+  /* The main scroll area and the sidebar keep their scrollbar gutter so the right edge never jumps between a page
+     that scrolls and one that does not (d-cross-20). */
+  #main-scroll,
+  aside nav {
+    scrollbar-gutter: stable;
+  }
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--surface-3) transparent;
@@ -235,6 +246,15 @@
 }
 
 @layer components {
+  /* Focus ring drawn inside the element: never clipped by an overflow container (sidebar, mode menu, palette). */
+  .focus-ring-inset:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: -2px;
+  }
+  /* Horizontal scroller without a visible scrollbar (TabList, chip rows). */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
   /* Fluent ComboBox look: own chevron, no native arrow, room so labels never touch the icon. */
   .lq-select {
     appearance: none;

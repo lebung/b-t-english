@@ -1,18 +1,6 @@
 // Trình đọc bài: tra từ, highlight, nghe, bấm giờ → WPM, quiz, giải thích, kể lại
 import { motion } from 'framer-motion'
-import {
-  ArrowLeft,
-  Bookmark,
-  BookmarkCheck,
-  CheckCircle2,
-  Clock,
-  Flag,
-  Gauge,
-  Languages,
-  Pause,
-  Play,
-  Trophy,
-} from 'lucide-react'
+import { Bookmark, BookmarkCheck, CheckCircle2, Clock, Flag, Gauge, Languages, Pause, Play, Trophy } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { permutation } from '@core/shuffle'
@@ -25,7 +13,18 @@ import {
   SpeakButton,
   type WordSeed,
 } from '@/components/learning'
-import { Badge, Button, Card, CefrBadge, cx, ErrorState, IconButton, LoadingBlock, Tabs } from '@/components/ui'
+import {
+  BackLink,
+  Badge,
+  Button,
+  Card,
+  CefrBadge,
+  ErrorState,
+  IconButton,
+  LoadingBlock,
+  Tabs,
+  cx,
+} from '@/components/ui'
 import { useL, useTx } from '@/i18n'
 import { api, toApiError, useAction, useApi } from '@/lib/api'
 import { stopSpeaking } from '@/lib/audio'
@@ -43,20 +42,17 @@ const LEVEL_WPM = { A1: 70, A2: 90, B1: 120, B2: 150, C1: 180, C2: 210 } as cons
 export default function ReaderPage() {
   const { id = '' } = useParams()
   const L = useL()
-  const navigate = useNavigate()
   const view = useApi('reading:get', { id }, [id])
   if (view.error)
     return (
-      <div data-testid="page-reading" className="mx-auto max-w-3xl space-y-4">
-        <Button variant="ghost" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/reading')}>
-          {L('Library', 'Thư viện')}
-        </Button>
+      <div data-testid="page-reading" className="max-w-page-reading space-y-4">
+        <BackLink to="/reading" label={L('Library', 'Thư viện')} />
         <ErrorState error={view.error} onRetry={view.reload} />
       </div>
     )
   if (!view.data || view.data.passage.id !== id)
     return (
-      <div data-testid="page-reading" className="mx-auto max-w-3xl">
+      <div data-testid="page-reading" className="max-w-page-reading">
         <LoadingBlock rows={6} />
       </div>
     )
@@ -246,11 +242,9 @@ function Reader({ view }: { view: PassageView }) {
   const correctCount = answers.filter((a, i) => a === passage.questions[i]?.answerIndex).length
 
   return (
-    <div data-testid="page-reading" className="mx-auto max-w-6xl">
+    <div data-testid="page-reading">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <Button variant="ghost" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/reading')}>
-          {L('Library', 'Thư viện')}
-        </Button>
+        <BackLink to="/reading" label={L('Library', 'Thư viện')} />
         <div className="flex flex-wrap items-center gap-2">
           <div
             className="flex items-center gap-1 rounded-card border border-line bg-surface-2 px-2 py-1 text-body tabular-nums"

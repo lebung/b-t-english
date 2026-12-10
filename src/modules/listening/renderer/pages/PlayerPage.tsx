@@ -1,9 +1,10 @@
 // Trang track: trình phát và ba stage luyện (gist → dictation → shadow)
-import { ArrowLeft, Check, Clock, Ear, History, Mic, PenLine, Trash2 } from 'lucide-react'
+import { Check, Clock, Ear, History, Mic, PenLine, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AiBadge, FavoriteButton } from '@/components/learning'
 import {
+  BackLink,
   Badge,
   Button,
   CefrBadge,
@@ -12,6 +13,7 @@ import {
   ErrorState,
   IconButton,
   LoadingBlock,
+  PageHeader,
   Section,
   Tabs,
 } from '@/components/ui'
@@ -37,15 +39,7 @@ export default function PlayerPage() {
 
   return (
     <div data-testid="page-listening">
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={<ArrowLeft className="size-4" />}
-        onClick={() => navigate('/listening')}
-        className="mb-4"
-      >
-        {L('All tracks', 'Tất cả bài nghe')}
-      </Button>
+      <BackLink to="/listening" label={L('All tracks', 'Tất cả bài nghe')} className="mb-4" />
       {loading && !data ? (
         <LoadingBlock rows={5} />
       ) : error ? (
@@ -116,9 +110,10 @@ function TrackView({ detail, onSaved }: { detail: TrackDetail; onSaved: () => vo
 
   return (
     <>
-      <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="mb-2 flex flex-wrap items-center gap-1.5">
+      <PageHeader
+        size="detail"
+        meta={
+          <>
             <CefrBadge level={track.cefr} />
             <Badge tone="neutral">{tx(ACCENT_LABEL[track.accent])}</Badge>
             <Badge tone="neutral">
@@ -128,21 +123,31 @@ function TrackView({ detail, onSaved }: { detail: TrackDetail; onSaved: () => vo
               <Clock className="size-3" />~{formatDuration(summary.estSeconds)}
             </Badge>
             {summary.source === 'ai' && <AiBadge estimated={false} />}
-          </div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight">{track.title}</h1>
-          <p className="mt-1 text-body text-muted capitalize">
+          </>
+        }
+        title={track.title}
+        subtitle={
+          <>
             {track.topic} · {track.speakers.map((s) => s.name).join(', ')}
-          </p>
-        </div>
-        <div className="flex items-center gap-1">
-          <FavoriteButton kind="listening" refId={track.id} title={track.title} />
-          {summary.source === 'ai' && (
-            <IconButton label={L('Delete this AI track', 'Xoá bài do AI tạo')} onClick={() => setConfirmDelete(true)}>
-              <Trash2 className="size-4" />
-            </IconButton>
-          )}
-        </div>
-      </header>
+          </>
+        }
+        actions={
+          <>
+            <div className="flex items-center gap-1">
+              <FavoriteButton kind="listening" refId={track.id} title={track.title} />
+              {summary.source === 'ai' && (
+                <IconButton
+                  label={L('Delete this AI track', 'Xoá bài do AI tạo')}
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  <Trash2 className="size-4" />
+                </IconButton>
+              )}
+            </div>
+          </>
+        }
+        className="mb-5"
+      />
 
       <div className="sticky top-0 z-20 -mx-1 mb-5 bg-bg px-1 py-2">
         <PlayerBar track={track} player={player} />

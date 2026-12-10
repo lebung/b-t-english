@@ -1,7 +1,6 @@
 // Kết quả bài viết: phản hồi AI hoặc ước lượng offline, và vòng hai tự sửa rồi nộp lại
 import { motion } from 'framer-motion'
 import {
-  ArrowLeft,
   BookmarkPlus,
   CheckCircle2,
   GraduationCap,
@@ -18,19 +17,21 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import type { WritingFeedback } from '@shared/types'
 import { AiBadge, SaveWordButton } from '@/components/learning'
 import {
+  BackLink,
   Badge,
   Button,
   Card,
   CefrBadge,
-  cx,
   EmptyState,
   ErrorState,
   LoadingBlock,
+  PageHeader,
   ProgressBar,
   ProgressRing,
   Section,
   Tabs,
   Textarea,
+  cx,
 } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, ApiError, toApiError, useAction, useApi } from '@/lib/api'
@@ -48,17 +49,14 @@ export default function ResultPage() {
   const { id = '' } = useParams()
   const numericId = Number(id)
   const L = useL()
-  const navigate = useNavigate()
   const location = useLocation()
   const navState = (location.state ?? {}) as NavState
   const q = useApi('writing:get', Number.isInteger(numericId) && numericId > 0 ? { id: numericId } : null, [numericId])
 
   if (!Number.isInteger(numericId) || numericId <= 0 || q.error)
     return (
-      <div data-testid="page-writing" className="mx-auto max-w-3xl space-y-4">
-        <Button variant="ghost" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/writing')}>
-          {L('Writing Workshop', 'Xưởng viết')}
-        </Button>
+      <div data-testid="page-writing" className="max-w-page-reading space-y-4">
+        <BackLink to="/writing" label={L('Writing Workshop', 'Xưởng viết')} />
         {q.error ? (
           <ErrorState error={q.error} onRetry={q.reload} />
         ) : (
@@ -68,7 +66,7 @@ export default function ResultPage() {
     )
   if (!q.data)
     return (
-      <div data-testid="page-writing" className="mx-auto max-w-5xl">
+      <div data-testid="page-writing">
         <LoadingBlock rows={6} />
       </div>
     )
@@ -101,55 +99,53 @@ function Result({
   }
 
   return (
-    <div data-testid="page-writing" className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button variant="ghost" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/writing')}>
-          {L('Writing Workshop', 'Xưởng viết')}
-        </Button>
-        <div className="flex gap-2">
-          <Button
-            variant="secondary"
-            icon={<History className="size-4" />}
-            onClick={() => navigate('/writing/history')}
-          >
-            {L('History', 'Lịch sử')}
-          </Button>
-          <Button
-            variant="secondary"
-            icon={<PenLine className="size-4" />}
-            onClick={() => navigate(prompt ? `/writing?prompt=${encodeURIComponent(prompt.id)}` : '/writing?free=1')}
-          >
-            {L('Write again', 'Viết bài mới')}
-          </Button>
-        </div>
-      </div>
-
-      <header>
-        <div className="mb-1 flex flex-wrap items-center gap-2 text-caption text-muted">
-          <Badge tone="accent">
-            <meta.icon className="size-3" />
-            {tx(meta)}
-          </Badge>
-          {prompt && <CefrBadge level={prompt.cefr} />}
-          <span>
-            {fmt.date(s.createdAt, {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
-            })}
-          </span>
-          {navState.xp ? (
-            <Badge tone="warning">
-              <Trophy className="size-3" />+{navState.xp} XP
+    <div data-testid="page-writing" className="space-y-6">
+      <PageHeader
+        className="mb-0"
+        back={{ to: '/writing', label: L('Writing Workshop', 'Xưởng viết') }}
+        meta={
+          <>
+            <Badge tone="accent">
+              <meta.icon className="size-3" />
+              {tx(meta)}
             </Badge>
-          ) : null}
-        </div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">
-          {prompt?.title ?? (s.promptText || L('Free writing', 'Viết tự do'))}
-        </h1>
-      </header>
+            {prompt && <CefrBadge level={prompt.cefr} />}
+            <span>
+              {fmt.date(s.createdAt, {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </span>
+            {navState.xp ? (
+              <Badge tone="warning">
+                <Trophy className="size-3" />+{navState.xp} XP
+              </Badge>
+            ) : null}
+          </>
+        }
+        title={prompt?.title ?? (s.promptText || L('Free writing', 'Viết tự do'))}
+        actions={
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              icon={<History className="size-4" />}
+              onClick={() => navigate('/writing/history')}
+            >
+              {L('History', 'Lịch sử')}
+            </Button>
+            <Button
+              variant="secondary"
+              icon={<PenLine className="size-4" />}
+              onClick={() => navigate(prompt ? `/writing?prompt=${encodeURIComponent(prompt.id)}` : '/writing?free=1')}
+            >
+              {L('Write again', 'Viết bài mới')}
+            </Button>
+          </div>
+        }
+      />
 
       {aiFailure && !fb && (
         <ErrorState

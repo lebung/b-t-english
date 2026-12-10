@@ -81,7 +81,7 @@ export default function CoursePage() {
   const p = data.progress
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5" data-testid="page-code">
+    <div className="space-y-5" data-testid="page-code">
       <PageHeader
         icon={<Coffee />}
         title={L('Learn Java', 'Lập trình Java')}

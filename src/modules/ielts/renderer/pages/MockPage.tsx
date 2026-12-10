@@ -1,8 +1,8 @@
 // Một đề thi thử đủ: bốn phần theo thứ tự, cùng id lượt; có thể tạm dừng hoặc làm lại
-import { ArrowLeft, CheckCircle2, Play, RotateCcw } from 'lucide-react'
+import { CheckCircle2, Play, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Badge, Button, Card, ConfirmDialog, ErrorState, LoadingBlock, PageHeader } from '@/components/ui'
+import { BackLink, Badge, Button, Card, ConfirmDialog, ErrorState, LoadingBlock, PageHeader } from '@/components/ui'
 import { useL } from '@/i18n'
 import { useApi } from '@/lib/api'
 import type { IeltsSkill } from '../../contract'
@@ -29,9 +29,7 @@ export default function MockPage() {
   if (!mock)
     return (
       <div data-testid="page-ielts-mock">
-        <Button variant="ghost" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/ielts')}>
-          IELTS
-        </Button>
+        <BackLink to="/ielts" label="IELTS" />
         <p className="mt-4 text-muted">{L('This mock test does not exist.', 'Không có đề thi thử này.')}</p>
       </div>
     )
@@ -51,17 +49,9 @@ export default function MockPage() {
   }
 
   return (
-    <div data-testid="page-ielts-mock" className="mx-auto max-w-3xl">
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={<ArrowLeft className="size-4" />}
-        onClick={() => navigate('/ielts')}
-        className="mb-2"
-      >
-        IELTS
-      </Button>
+    <div data-testid="page-ielts-mock" className="max-w-page-reading">
       <PageHeader
+        back={{ to: '/ielts', label: 'IELTS' }}
         title={L(`Mock test ${n}`, `Đề thi thử ${n}`)}
         subtitle={
           o.format === 'academic'

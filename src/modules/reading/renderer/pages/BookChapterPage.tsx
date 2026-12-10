@@ -17,7 +17,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { InteractiveText, SpeakButton, type WordSeed } from '@/components/learning'
-import { Button, Card, cx, ErrorState, IconButton, LoadingBlock, ProgressBar, Tabs } from '@/components/ui'
+import { BackLink, Button, Card, ErrorState, IconButton, LoadingBlock, ProgressBar, Tabs, cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, useAction, useApi } from '@/lib/api'
 import { stopSpeaking } from '@/lib/audio'
@@ -72,16 +72,14 @@ export default function BookChapterPage() {
 
   if (view.error)
     return (
-      <div data-testid="page-reading-chapter" className="mx-auto max-w-3xl space-y-4">
-        <Button variant="ghost" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/reading')}>
-          {L('Library', 'Thư viện')}
-        </Button>
+      <div data-testid="page-reading-chapter" className="max-w-page-reading space-y-4">
+        <BackLink to="/reading" label={L('Library', 'Thư viện')} />
         <ErrorState error={view.error} onRetry={view.reload} />
       </div>
     )
   if (!view.data || view.data.book.id !== id || view.data.chapter.idx !== idx)
     return (
-      <div data-testid="page-reading-chapter" className="mx-auto max-w-3xl">
+      <div data-testid="page-reading-chapter" className="max-w-page-reading">
         <LoadingBlock rows={8} />
       </div>
     )
@@ -263,7 +261,7 @@ function Chapter({ view }: { view: BookChapterView }) {
   const done = result?.book.chaptersDone ?? book.chaptersDone
 
   return (
-    <div data-testid="page-reading-chapter" className="mx-auto max-w-6xl">
+    <div data-testid="page-reading-chapter">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1">
           <Button variant="ghost" icon={<List className="size-4" />} onClick={() => navigate(bookUrl)}>

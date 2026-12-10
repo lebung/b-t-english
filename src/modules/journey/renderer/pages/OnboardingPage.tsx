@@ -16,7 +16,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Cefr } from '@shared/content'
 import type { LearningStyle, SelfLevel } from '@shared/types'
-import { Badge, Button, CefrBadge, CharCount, ErrorState, Input, Select, cx } from '@/components/ui'
+import { Badge, Button, CefrBadge, CharCount, ChoiceCard, ErrorState, Input, Select, cx } from '@/components/ui'
 import { useL, useTx } from '@/i18n'
 import { api, toApiError, useApi, type ApiError } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -619,43 +619,6 @@ function StepFrame({ title, subtitle, children }: { title: string; subtitle?: st
       {!subtitle && <div className="mb-6" />}
       {children}
     </div>
-  )
-}
-
-// Thẻ lựa chọn một đáp án
-function ChoiceCard({
-  selected,
-  onClick,
-  children,
-  testId,
-}: {
-  selected: boolean
-  onClick: () => void
-  children: ReactNode
-  testId?: string
-}) {
-  return (
-    <button
-      onClick={onClick}
-      aria-pressed={selected}
-      data-testid={testId}
-      className={cx(
-        'flex w-full items-center gap-4 rounded-card border p-4 text-left transition',
-        selected
-          ? 'border-accent bg-accent/10 shadow-[0_0_0_1px_var(--accent)]'
-          : 'border-line bg-surface hover:border-line-strong',
-      )}
-    >
-      {children}
-      <span
-        className={cx(
-          'flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition',
-          selected ? 'border-accent bg-accent text-accent-ink' : 'border-line-strong',
-        )}
-      >
-        {selected && <Check className="size-3.5" strokeWidth={3} />}
-      </span>
-    </button>
   )
 }
 

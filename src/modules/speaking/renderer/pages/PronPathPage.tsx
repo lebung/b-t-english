@@ -1,6 +1,6 @@
 // Lộ trình phát âm (Cadence): 10 module lý thuyết/luyện/thi và danh mục âm vị
 import { motion } from 'framer-motion'
-import { ArrowLeft, AudioLines, BookOpen, CheckCircle2, Dumbbell, GraduationCap, Play } from 'lucide-react'
+import { AudioLines, BookOpen, CheckCircle2, Dumbbell, GraduationCap, Play } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { PhonemeEntry } from '@shared/packs'
@@ -43,16 +43,8 @@ export default function PronPathPage() {
 
   return (
     <div data-testid="page-speaking">
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={<ArrowLeft className="size-4" />}
-        onClick={() => navigate('/speaking')}
-        className="mb-4"
-      >
-        {L('Speaking Studio', 'Phòng nói')}
-      </Button>
       <PageHeader
+        back={{ to: '/speaking', label: L('Speaking Studio', 'Phòng nói') }}
         icon={<AudioLines />}
         title={L('Pronunciation Path', 'Lộ trình phát âm')}
         subtitle={L(

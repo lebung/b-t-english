@@ -56,7 +56,7 @@ export default function CertPage() {
     )
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5" data-testid="page-code-cert">
+    <div className="space-y-5" data-testid="page-code-cert">
       <PageHeader
         icon={<Award />}
         title={L('Java certification (OCP)', 'Chứng chỉ Java (OCP)')}

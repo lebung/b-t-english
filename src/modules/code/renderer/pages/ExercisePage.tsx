@@ -1,7 +1,6 @@
 // Một bài của track: bài học, task có gợi ý, trình soạn Monaco và kết quả JUnit theo task
 import { motion } from 'framer-motion'
 import {
-  ArrowLeft,
   ArrowRight,
   BookOpen,
   Bot,
@@ -17,7 +16,7 @@ import {
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Badge, Button, Card, ErrorState, LoadingBlock, Spinner, Tabs, cx } from '@/components/ui'
+import { Badge, Button, Card, ErrorState, LoadingBlock, PageHeader, Spinner, Tabs, cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -224,7 +223,6 @@ function Completed({ view, result }: { view: ExerciseView; result: NonNullable<G
 export default function ExercisePage() {
   const { slug = '' } = useParams()
   const L = useL()
-  const navigate = useNavigate()
   const pushReward = useApp((s) => s.pushReward)
   const { data, error, loading, reload } = useApi('code:exercise', { slug }, [slug])
   const rt = useJavaRuntime()
@@ -321,34 +319,36 @@ export default function ExercisePage() {
   const marks = result?.compileErrors ?? []
 
   return (
-    <div className="mx-auto max-w-6xl" data-testid="page-code">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <Button variant="ghost" size="sm" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/code')}>
-          {L('Map', 'Bản đồ')}
-        </Button>
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-2xl font-semibold">{data.name}</h1>
-          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-caption text-muted">
+    <div data-testid="page-code">
+      <PageHeader
+        size="detail"
+        className="mb-4"
+        back={{ to: '/code', label: L('Map', 'Bản đồ') }}
+        meta={
+          <>
             <span>{data.nameEn}</span>
             {data.concepts.map((c) => (
               <Badge key={c.slug} tone="accent">
                 {c.name}
               </Badge>
             ))}
-          </div>
-        </div>
-        {data.kind === 'practice' && data.difficulty !== null ? (
-          <div className="flex items-center gap-2 text-body text-muted">
-            <Badge tone="info">{L('Practice', 'Bài luyện')}</Badge>
-            <DifficultyMeter value={data.difficulty} />
-          </div>
-        ) : (
-          <div className="text-body text-muted">
-            <ListChecks className="mr-1 inline size-4" />
-            {passedCount}/{data.tasks.length} {L('tasks', 'nhiệm vụ')}
-          </div>
-        )}
-      </div>
+          </>
+        }
+        title={data.name}
+        actions={
+          data.kind === 'practice' && data.difficulty !== null ? (
+            <div className="flex items-center gap-2 text-body text-muted">
+              <Badge tone="info">{L('Practice', 'Bài luyện')}</Badge>
+              <DifficultyMeter value={data.difficulty} />
+            </div>
+          ) : (
+            <div className="text-body text-muted">
+              <ListChecks className="mr-1 inline size-4" />
+              {passedCount}/{data.tasks.length} {L('tasks', 'nhiệm vụ')}
+            </div>
+          )
+        }
+      />
 
       {result?.completed && (
         <div className="mb-4">

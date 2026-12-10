@@ -1,8 +1,8 @@
 // Kết quả một bài thi thử: đạt/trượt, điểm theo mảng và xem lại từng câu
-import { ArrowLeft, Award, Clock, FileCheck2, XCircle } from 'lucide-react'
+import { Award, Clock, FileCheck2, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Badge, Button, Card, ErrorState, LoadingBlock, ProgressBar, cx } from '@/components/ui'
+import { BackLink, Badge, Button, Card, ErrorState, LoadingBlock, ProgressBar, cx } from '@/components/ui'
 import { useFormat, useL } from '@/i18n'
 import { useApi } from '@/lib/api'
 import { CERT_EXAM } from '../../shared/cert'
@@ -26,10 +26,8 @@ export default function CertResultPage() {
   const review = onlyWrong ? data.review.filter((q) => !q.correct) : data.review
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4" data-testid="page-code-cert-result">
-      <Button variant="ghost" size="sm" icon={<ArrowLeft className="size-4" />} onClick={() => navigate('/code/cert')}>
-        {L('Certification', 'Chứng chỉ')}
-      </Button>
+    <div className="space-y-4" data-testid="page-code-cert-result">
+      <BackLink to="/code/cert" label={L('Certification', 'Chứng chỉ')} className="mb-2" />
 
       <Card className="flex flex-wrap items-center gap-5">
         {data.passed ? <Award className="size-12 text-success" /> : <XCircle className="size-12 text-warning" />}

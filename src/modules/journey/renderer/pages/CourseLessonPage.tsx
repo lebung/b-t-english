@@ -19,7 +19,18 @@ import {
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { SpeakButton } from '@/components/learning'
-import { Badge, Button, Card, CefrBadge, EmptyState, ErrorState, LoadingBlock, Section, cx } from '@/components/ui'
+import {
+  BackLink,
+  Badge,
+  Button,
+  Card,
+  CefrBadge,
+  EmptyState,
+  ErrorState,
+  LoadingBlock,
+  Section,
+  cx,
+} from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -134,13 +145,12 @@ export default function CourseLessonPage() {
 
   const d = lesson.data
   return (
-    <div data-testid="page-journey" className="mx-auto max-w-4xl">
-      <button
-        onClick={() => navigate(d ? `/journey/course?level=${d.cefr}` : '/journey/course')}
-        className="mb-3 flex items-center gap-1 text-body text-muted hover:text-text"
-      >
-        <ArrowLeft className="size-4" /> {L('Course path', 'Lộ trình khóa học')}
-      </button>
+    <div data-testid="page-journey" className="max-w-page-reading">
+      <BackLink
+        to={d ? `/journey/course?level=${d.cefr}` : '/journey/course'}
+        label={L('Course path', 'Lộ trình khóa học')}
+        className="mb-2"
+      />
       {lesson.loading && !d ? (
         <LoadingBlock rows={5} />
       ) : lesson.error ? (

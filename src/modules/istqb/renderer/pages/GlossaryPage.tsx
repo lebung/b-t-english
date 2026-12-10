@@ -259,7 +259,7 @@ export default function IstqbGlossaryPage() {
   const a = data.accuracy
 
   return (
-    <div className="mx-auto max-w-5xl" data-testid="page-istqb-glossary">
+    <div data-testid="page-istqb-glossary">
       <PageHeader
         icon={<BookA />}
         title="Thuật ngữ ISTQB"

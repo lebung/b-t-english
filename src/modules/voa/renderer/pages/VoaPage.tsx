@@ -29,7 +29,7 @@ export default function VoaPage() {
   const lv = data.levels.find((l) => String(l.level) === level) ?? data.levels[0]
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5" data-testid="page-voa">
+    <div className="space-y-5" data-testid="page-voa">
       <PageHeader
         icon={<Clapperboard />}
         title={L("Video course: Let's Learn English", "Khóa video: Let's Learn English")}

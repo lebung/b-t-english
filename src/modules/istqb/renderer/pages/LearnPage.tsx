@@ -46,7 +46,7 @@ export default function IstqbLearnPage() {
   const started = withStatus.length - count('new')
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6" data-testid="page-istqb-learn">
+    <div className="space-y-6" data-testid="page-istqb-learn">
       <PageHeader
         icon={<Route />}
         title="Lộ trình học"

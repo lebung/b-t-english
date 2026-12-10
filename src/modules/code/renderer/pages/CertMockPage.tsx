@@ -2,7 +2,7 @@
 import { ArrowLeft, ArrowRight, Clock, Flag, History, Send } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Card, ConfirmDialog, cx } from '@/components/ui'
+import { Button, Card, ConfirmDialog, PageHeader, cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -142,19 +142,14 @@ export default function CertMockPage() {
 
   if (!mock)
     return (
-      <div className="mx-auto max-w-2xl space-y-4" data-testid="page-code-cert-mock">
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={<ArrowLeft className="size-4" />}
-          onClick={() => navigate('/code/cert')}
-        >
-          {L('Certification', 'Chứng chỉ')}
-        </Button>
+      <div className="max-w-page-reading space-y-4" data-testid="page-code-cert-mock">
+        <PageHeader
+          size="detail"
+          className="mb-0"
+          back={{ to: '/code/cert', label: L('Certification', 'Chứng chỉ') }}
+          title={`${L('Mock exam', 'Thi thử')} ${CERT_EXAM.code}`}
+        />
         <Card className="space-y-3">
-          <h1 className="font-display text-2xl font-semibold">
-            {L('Mock exam', 'Thi thử')} {CERT_EXAM.code}
-          </h1>
           <ul className="list-disc space-y-1 pl-5 text-body text-muted">
             <li>
               {L(
@@ -236,7 +231,7 @@ export default function CertMockPage() {
     })
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4" data-testid="page-code-cert-mock">
+    <div className="space-y-4" data-testid="page-code-cert-mock">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="font-display text-subtitle font-semibold">
           {L('Mock exam', 'Thi thử')} {CERT_EXAM.code}

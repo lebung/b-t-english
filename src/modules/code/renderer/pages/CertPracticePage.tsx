@@ -1,8 +1,8 @@
 // Luyện chứng chỉ: 10 câu của một mảng (hoặc trộn), kiểm tra từng câu và xem giải thích ngay
-import { ArrowLeft, ArrowRight, RotateCcw, Trophy } from 'lucide-react'
+import { ArrowRight, RotateCcw, Trophy } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Button, Card, EmptyState, ErrorState, LoadingBlock, ProgressBar } from '@/components/ui'
+import { Button, Card, EmptyState, ErrorState, LoadingBlock, PageHeader, ProgressBar } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -80,21 +80,18 @@ export default function CertPracticePage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4" data-testid="page-code-cert-practice">
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={<ArrowLeft className="size-4" />}
-          onClick={() => navigate('/code/cert')}
-        >
-          {L('Certification', 'Chứng chỉ')}
-        </Button>
-        <h1 className="min-w-0 flex-1 truncate font-display text-subtitle font-semibold">{title}</h1>
-        <span className="text-body text-muted">
-          {score}/{results.length} {L('correct', 'đúng')}
-        </span>
-      </div>
+    <div className="max-w-page-reading space-y-4" data-testid="page-code-cert-practice">
+      <PageHeader
+        size="detail"
+        className="mb-0"
+        back={{ to: '/code/cert', label: L('Certification', 'Chứng chỉ') }}
+        title={title}
+        actions={
+          <span className="text-body text-muted">
+            {score}/{results.length} {L('correct', 'đúng')}
+          </span>
+        }
+      />
       <ProgressBar value={Math.min(i + (checked ? 1 : 0), data.length)} max={data.length} />
 
       {finished ? (

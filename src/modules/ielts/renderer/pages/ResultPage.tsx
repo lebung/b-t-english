@@ -1,5 +1,5 @@
 // Kết quả một phần: band, từng câu có đáp án và giải thích, phản hồi bốn tiêu chí
-import { ArrowLeft, ArrowRight, CheckCircle2, Quote, XCircle } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Quote, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Badge, Button, Card, cx, ErrorState, LoadingBlock, PageHeader, Section, Tabs } from '@/components/ui'
@@ -31,17 +31,9 @@ function Result({ r }: { r: SectionResult }) {
   const run = parseRunId(r.mockId)
   const M = SKILL_META[r.skill]
   return (
-    <div data-testid="page-ielts-result" className="mx-auto max-w-4xl">
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={<ArrowLeft className="size-4" />}
-        onClick={() => navigate('/ielts')}
-        className="mb-2"
-      >
-        IELTS
-      </Button>
+    <div data-testid="page-ielts-result">
       <PageHeader
+        back={{ to: '/ielts', label: 'IELTS' }}
         title={r.title}
         subtitle={`${L(M.en, M.vi)} · ${fmt.dateTime(r.createdAt)}`}
         icon={<M.icon />}

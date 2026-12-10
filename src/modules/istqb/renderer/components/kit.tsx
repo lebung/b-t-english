@@ -2,7 +2,6 @@
 // vòng điểm, biểu đồ xu hướng, chip chênh lệch, trạng thái lộ trình học, hộp nhắc
 import {
   ArrowDownRight,
-  ArrowLeft,
   ArrowUpRight,
   CheckCircle2,
   Circle,
@@ -12,8 +11,10 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { cx } from '@/components/ui'
+
+// BackLink, Panel, Meter, ScoreRing, Callout đã lên thư viện chung (PLAN 1.5); ngưỡng mặc định 65% = PASS_PCT
+export { BackLink, Callout, Meter, Panel, ScoreRing } from '@/components/ui'
 import type { MasteryBand } from '../../shared/analysis'
 
 // Ngưỡng đạt của đề thi CTFL (26/40)
@@ -44,197 +45,11 @@ const SOFT: Record<Tone, string> = {
   accent: 'bg-accent/15 text-accent',
   neutral: 'bg-surface-3 text-muted',
 }
-const STROKE: Record<Tone, string> = {
-  success: 'var(--success)',
-  warning: 'var(--warning)',
-  danger: 'var(--danger)',
-  info: 'var(--info)',
-  accent: 'var(--accent)',
-  neutral: 'var(--faint)',
-}
 
 // Sắc thái theo tỉ lệ đúng: đạt ngưỡng xanh, sát ngưỡng vàng, thấp đỏ
 export const toneOf = (pct: number | null | undefined): Tone =>
   pct === null || pct === undefined ? 'neutral' : pct >= PASS_PCT ? 'success' : pct >= 50 ? 'warning' : 'danger'
 export const toneText = (t: Tone) => TEXT[t]
-
-// Liên kết quay lại trang cha, cùng một kiểu ở mọi trang chi tiết
-export function BackLink({ to, label }: { to: string; label: string }) {
-  const navigate = useNavigate()
-  return (
-    <button
-      type="button"
-      onClick={() => navigate(to)}
-      className="mb-3 inline-flex items-center gap-1.5 rounded-control px-1.5 py-1 text-body text-muted transition-colors hover:bg-surface-2 hover:text-text"
-    >
-      <ArrowLeft className="size-4" /> {label}
-    </button>
-  )
-}
-
-// Thẻ có tiêu đề, biểu tượng và hành động: khung chung của mọi khối nội dung
-export function Panel({
-  title,
-  icon: Icon,
-  tone = 'accent',
-  actions,
-  subtitle,
-  children,
-  className,
-  testId,
-}: {
-  title?: ReactNode
-  icon?: LucideIcon
-  tone?: Tone
-  actions?: ReactNode
-  subtitle?: ReactNode
-  children: ReactNode
-  className?: string
-  testId?: string
-}) {
-  return (
-    <section
-      className={cx('rounded-card border border-line bg-surface p-5 shadow-card', className)}
-      data-testid={testId}
-    >
-      {(title || actions) && (
-        <header className="mb-4 flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            {Icon && (
-              <span className={cx('flex size-9 shrink-0 items-center justify-center rounded-control', SOFT[tone])}>
-                <Icon className="size-[18px]" />
-              </span>
-            )}
-            <div className="min-w-0 flex-1">
-              {title && <h2 className="font-display text-body-lg leading-tight font-semibold">{title}</h2>}
-              {subtitle && <p className="mt-0.5 text-caption text-muted">{subtitle}</p>}
-            </div>
-          </div>
-          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-        </header>
-      )}
-      {children}
-    </section>
-  )
-}
-
-// Thanh mức đúng của một nhóm (chương, cấp K, LO) có vạch ngưỡng đạt
-export function Meter({
-  label,
-  value,
-  detail,
-  hint,
-  threshold = PASS_PCT,
-  onClick,
-  title,
-  wide,
-}: {
-  label: ReactNode
-  value: number | null
-  detail?: ReactNode
-  hint?: ReactNode
-  threshold?: number | null
-  onClick?: () => void
-  title?: string
-  // Nhãn dài (tên chương): cột nhãn rộng hơn
-  wide?: boolean
-}) {
-  const tone = toneOf(value)
-  const body = (
-    <>
-      <span className="min-w-0 truncate text-left text-body">{label}</span>
-      <span className="relative h-2 rounded-full bg-surface-3" aria-hidden>
-        {value !== null && (
-          <span
-            className={cx('absolute inset-y-0 left-0 rounded-full transition-[width] duration-500', BG[tone])}
-            style={{ width: `${Math.max(2, Math.min(100, value))}%` }}
-          />
-        )}
-        {threshold !== null && (
-          <span className="absolute -inset-y-1 w-px bg-text/50" style={{ left: `${threshold}%` }} />
-        )}
-      </span>
-      <span className="flex min-w-[4.5rem] items-baseline justify-end gap-1.5 text-right tabular-nums">
-        <span className={cx('text-body font-semibold', value === null ? 'text-faint' : TEXT[tone])}>
-          {value === null ? '–' : `${value}%`}
-        </span>
-        {detail && <span className="text-caption text-faint">{detail}</span>}
-      </span>
-      {hint && <span className="col-span-3 -mt-1 text-caption text-muted">{hint}</span>}
-    </>
-  )
-  const cls = cx(
-    'grid w-full items-center gap-x-3 gap-y-1 rounded-control px-2 py-1.5',
-    wide ? 'grid-cols-[minmax(0,17rem)_minmax(3rem,1fr)_auto]' : 'grid-cols-[minmax(0,10rem)_minmax(3rem,1fr)_auto]',
-  )
-  return onClick ? (
-    <button type="button" onClick={onClick} title={title} className={cx(cls, 'transition-colors hover:bg-surface-2')}>
-      {body}
-    </button>
-  ) : (
-    <div className={cls} title={title}>
-      {body}
-    </div>
-  )
-}
-
-// Vòng điểm có vạch ngưỡng đạt; số lớn ở giữa
-export function ScoreRing({
-  pct,
-  size = 132,
-  stroke = 11,
-  children,
-  threshold = PASS_PCT,
-}: {
-  pct: number | null
-  size?: number
-  stroke?: number
-  children?: ReactNode
-  threshold?: number | null
-}) {
-  const r = (size - stroke) / 2
-  const c = 2 * Math.PI * r
-  const v = Math.max(0, Math.min(100, pct ?? 0)) / 100
-  const tone = toneOf(pct)
-  // Vạch ngưỡng: góc tính từ đỉnh, theo chiều kim đồng hồ
-  const a = ((threshold ?? 0) / 100) * 2 * Math.PI - Math.PI / 2
-  const inner = r - stroke / 2 - 2
-  const outer = r + stroke / 2 + 2
-  return (
-    <div className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
-      <svg width={size} height={size} aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={r} strokeWidth={stroke} className="fill-none stroke-surface-3" />
-        {pct !== null && (
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            strokeWidth={stroke}
-            strokeLinecap="round"
-            fill="none"
-            stroke={STROKE[tone]}
-            strokeDasharray={c}
-            strokeDashoffset={c * (1 - v)}
-            transform={`rotate(-90 ${size / 2} ${size / 2})`}
-            style={{ transition: 'stroke-dashoffset 600ms ease-out' }}
-          />
-        )}
-        {threshold !== null && (
-          <line
-            x1={size / 2 + inner * Math.cos(a)}
-            y1={size / 2 + inner * Math.sin(a)}
-            x2={size / 2 + outer * Math.cos(a)}
-            y2={size / 2 + outer * Math.sin(a)}
-            stroke="var(--text)"
-            strokeOpacity={0.6}
-            strokeWidth={2}
-          />
-        )}
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children}</div>
-    </div>
-  )
-}
 
 // Chip chênh lệch: mũi tên lên/xuống, màu theo tốt/xấu
 export function Delta({
@@ -411,44 +226,6 @@ export function StackBar({
         .map((p) => (
           <span key={p.label} className={BG[p.tone]} style={{ width: `${(p.value / total) * 100}%` }} />
         ))}
-    </div>
-  )
-}
-
-// Hộp nhắc có sắc thái: lưu ý, cảnh báo, gợi ý
-export function Callout({
-  tone = 'info',
-  icon: Icon,
-  title,
-  children,
-  className,
-  testId,
-}: {
-  tone?: Tone
-  icon?: LucideIcon
-  title?: ReactNode
-  children?: ReactNode
-  className?: string
-  testId?: string
-}) {
-  const border: Record<Tone, string> = {
-    success: 'border-success/40',
-    warning: 'border-warning/40',
-    danger: 'border-danger/40',
-    info: 'border-info/40',
-    accent: 'border-accent/40',
-    neutral: 'border-line',
-  }
-  return (
-    <div
-      className={cx('flex gap-3 rounded-card border bg-surface-2 p-3 text-body', border[tone], className)}
-      data-testid={testId}
-    >
-      {Icon && <Icon className={cx('mt-0.5 size-4 shrink-0', TEXT[tone])} />}
-      <div className="min-w-0 flex-1 space-y-1">
-        {title && <div className="font-semibold">{title}</div>}
-        {children}
-      </div>
     </div>
   )
 }

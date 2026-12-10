@@ -124,7 +124,7 @@ export default function IstqbDashboardPage() {
   }))
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6" data-testid="page-istqb-dashboard">
+    <div className="space-y-6" data-testid="page-istqb-dashboard">
       <PageHeader
         icon={<BarChart3 />}
         title="Phân tích năng lực"
