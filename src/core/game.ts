@@ -64,6 +64,23 @@ export function levelTitle(level: number): string {
   return title
 }
 
+// Tên tiếng Việt của danh hiệu cấp (levelTitle giữ tiếng Anh vì được lưu và đồng bộ; dịch lúc hiển thị)
+export const LEVEL_TITLE_VI: Readonly<Record<string, string>> = {
+  Wanderer: 'Lữ khách',
+  Explorer: 'Nhà thám hiểm',
+  Pathfinder: 'Người mở lối',
+  Adventurer: 'Nhà phiêu lưu',
+  Voyager: 'Hành giả viễn du',
+  Ranger: 'Kiểm lâm',
+  Sage: 'Hiền giả',
+  Legend: 'Huyền thoại',
+}
+
+// Danh hiệu cấp ở hai ngôn ngữ giao diện; danh hiệu lạ giữ nguyên
+export function levelTitleBi(title: string): { en: string; vi: string } {
+  return { en: title, vi: LEVEL_TITLE_VI[title] ?? title }
+}
+
 // Màu nhấn mở khóa theo cấp (phần thưởng nhìn thấy được)
 export const ACCENT_UNLOCKS: { key: string; level: number }[] = [
   { key: 'aurora', level: 1 },

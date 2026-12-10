@@ -1,6 +1,9 @@
 // Bảng tên gọi dùng chung cho máy tính và điện thoại (PLAN 4.7). Mỗi tên dạng { vi, en }.
-// Khung dựng ở việc 1.9: chỉ có tên các chế độ, tên các trang ISTQB (để GĐ2 dùng) và vài tên chung;
-// việc 3.1 điền phần còn lại. Nhãn điều hướng, tiêu đề trang và i18n lấy tên từ đây.
+// Khung dựng ở việc 1.9, điền đủ ở việc 3.1. Nhãn điều hướng, tiêu đề trang, Learn hub và i18n của hai bản
+// lấy tên từ đây; nhãn điều hướng trùng tiêu đề trang, tên máy tính trùng tên điện thoại.
+// Chuỗi sinh ở src/core, main hay web/src/lib mà được lưu hoặc so bằng regex thì giữ nguyên ở nguồn và
+// dịch lúc hiển thị: displayPlanTitle/displayPlanDescription (@core/roadmap), formatIntervalVi (@core/srs),
+// levelTitleBi (@core/game).
 
 export type Lang = 'vi' | 'en'
 
@@ -44,12 +47,96 @@ export const NAMES = {
     /** Tab 5 điện thoại (Lịch sử + Phân tích + Báo cáo) */
     progress: n('Tiến độ', 'Progress'),
   },
+  /** Chế độ Tiếng Anh (bảng 4.7, phần Tiếng Anh). */
+  english: {
+    /** Trang đầu `/` */
+    today: n('Hôm nay', 'Today'),
+    /** Trang `/journey` */
+    journey: n('Hành trình', 'Journey'),
+    /** Kế hoạch dài hạn (roadmap, `/journey/roadmap`) */
+    plan12w: n('Kế hoạch 12 tuần', '12-week plan'),
+    /** Giáo trình A1–C2 (`/journey/course`) */
+    course: n('Giáo trình', 'Course'),
+    /** Đơn vị của giáo trình */
+    unit: n('Chương', 'Unit'),
+    lesson: n('Bài', 'Lesson'),
+    /** Trình độ ngôn ngữ A1–C2 */
+    cefrLevel: n('Trình độ', 'Level'),
+    /** Cấp trò chơi */
+    rank: n('Cấp', 'Rank'),
+    /** Thẻ cần ôn hôm nay */
+    cardsDue: n('thẻ cần ôn', 'cards due'),
+    /** Ôn thẻ (tab điện thoại `/review`, trang ôn `/vocabulary/review`) */
+    review: n('Ôn thẻ', 'Review'),
+    /** Phiêu lưu (`/game`, điện thoại `/adventure`) */
+    adventure: n('Phiêu lưu', 'Adventure'),
+    /** Rạp phim / Truyện (`/cinema`, `/stories`) */
+    stories: n('Truyện tương tác', 'Interactive stories'),
+    /** Coach (`/coach`) */
+    coach: n('Huấn luyện AI', 'AI coach'),
+    /** Trang con của Huấn luyện AI */
+    coachHabits: n('Thói quen học', 'Study habits'),
+    coachReports: n('Báo cáo', 'Reports'),
+    coachSchedule: n('Lịch nhắc', 'Reminders'),
+    /** Tutor (`/tutor`) */
+    tutor: n('Gia sư AI', 'AI tutor'),
+    /** Kỹ năng (nhãn điều hướng) */
+    listening: n('Nghe', 'Listening'),
+    speaking: n('Nói', 'Speaking'),
+    reading: n('Đọc', 'Reading'),
+    writing: n('Viết', 'Writing'),
+    grammar: n('Ngữ pháp', 'Grammar'),
+    vocabulary: n('Từ vựng', 'Vocabulary'),
+    /** VOA (`/voa`) */
+    voa: n('Khóa video VOA', 'VOA video course'),
+    /** IELTS (`/ielts`) */
+    ielts: n('Thi thử IELTS', 'IELTS mock tests'),
+    /** Bài xếp lớp (`/assessment`, `/journey/assessment`) */
+    placement: n('Bài xếp lớp', 'Placement test'),
+    /** Trang tiến độ (tab 5 điện thoại, mục Q2 máy tính) */
+    progress: n('Tiến độ', 'Progress'),
+  },
+  /** Phụ đề trang của các kỹ năng Tiếng Anh (tên ẩn dụ, không làm nhãn điều hướng). */
+  englishSubtitle: {
+    listening: n('Phòng nghe', 'Listening room'),
+    speaking: n('Phòng nói', 'Speaking room'),
+    reading: n('Phiêu lưu đọc', 'Reading adventure'),
+    writing: n('Xưởng viết', 'Writing workshop'),
+    grammar: n('Vương quốc ngữ pháp', 'Grammar kingdom'),
+  },
+  /** Chế độ Lập trình (bảng 4.7, phần Lập trình). */
+  code: {
+    /** Trang `/code` */
+    today: n('Hôm nay', 'Today'),
+    /** Khóa học Java (bản đồ bài tập, `/code/course`) */
+    course: n('Khóa Java', 'Java course'),
+    /** Bài học OCP (tab điện thoại `/code/learn`) */
+    lessons: n('Bài OCP', 'OCP lessons'),
+    /** Luyện tập (tab điện thoại `/code/practice`) */
+    practice: n('Luyện tập', 'Practice'),
+    /** Trang `/code/cert` */
+    cert: n('Chứng chỉ OCP', 'OCP certification'),
+    /** Bài xếp lớp */
+    placement: n('Xếp lớp', 'Placement'),
+    /** Thi thử OCP */
+    mock: n('Thi thử', 'Mock exam'),
+    /** Tab 5 điện thoại (Lịch sử) */
+    progress: n('Tiến độ', 'Progress'),
+    history: n('Lịch sử', 'History'),
+  },
   /** Tên chung mọi chế độ. */
   common: {
     today: n('Hôm nay', 'Today'),
     offline: n('Ngoại tuyến', 'Offline'),
     needsNetwork: n('Cần mạng', 'Needs internet'),
     brand: n('B&T English', 'B&T English'),
+    /** Đi tiếp một bài học */
+    continueLesson: n('Học tiếp', 'Continue'),
+    /** Đi tiếp bài thi, bài tập dở */
+    continueTask: n('Làm tiếp', 'Continue'),
+    settings: n('Cài đặt', 'Settings'),
+    /** Nút đổi chế độ */
+    modeSwitch: n('Chọn chế độ học', 'Choose a learning mode'),
   },
 } as const satisfies Record<string, Record<string, Name>>
 

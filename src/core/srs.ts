@@ -149,3 +149,21 @@ export function formatInterval(ms: number): string {
   if (months < 12) return `${months}mo`
   return `${(days / 365).toFixed(1)}y`
 }
+
+// Mã khoảng ôn của formatInterval ("1m", "2h", "3d", "4mo", "1.2y") ra chữ hiển thị (PLAN 4.7):
+// "1 phút", "8 ngày" / "1 min", "8 days". Mã giữ nguyên ở nguồn (test và nút ôn so mã); mã lạ trả lại như cũ.
+const INTERVAL_UNIT: Record<string, { vi: string; en: [string, string] }> = {
+  m: { vi: 'phút', en: ['min', 'min'] },
+  h: { vi: 'giờ', en: ['hour', 'hours'] },
+  d: { vi: 'ngày', en: ['day', 'days'] },
+  mo: { vi: 'tháng', en: ['month', 'months'] },
+  y: { vi: 'năm', en: ['year', 'years'] },
+}
+export function formatIntervalVi(code: string, lang: 'vi' | 'en' = 'vi'): string {
+  const m = /^(\d+(?:\.\d+)?)(mo|m|h|d|y)$/.exec(code.trim())
+  if (!m) return code
+  const value = m[1] as string
+  const unit = INTERVAL_UNIT[m[2] as string] as { vi: string; en: [string, string] }
+  if (lang === 'vi') return `${value.replace('.', ',')} ${unit.vi}`
+  return `${value} ${Number(value) === 1 ? unit.en[0] : unit.en[1]}`
+}

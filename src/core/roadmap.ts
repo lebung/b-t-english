@@ -294,3 +294,62 @@ function describe(module: ModuleId): string {
       return ''
   }
 }
+
+// ===== Dịch lúc hiển thị (PLAN 4.7) =====
+// Tiêu đề và mô tả của kế hoạch ngày được lưu, đồng bộ và so bằng regex (/review/i chọn mục ôn thẻ,
+// khóa tự nhiên date:module:ref|title), nên nguồn giữ nguyên từng byte; giao diện hai bản gọi hai hàm dưới.
+
+type UiLang = 'vi' | 'en'
+
+const PLAN_TITLE_FIXED: Record<string, { vi: string; en: string }> = {
+  'Collect 10 new words': { vi: 'Thu thập 10 từ mới', en: 'Collect 10 new words' },
+  'Review due flashcards': { vi: 'Ôn các thẻ cần ôn', en: 'Review the cards due' },
+  'Conversation practice with the AI tutor': {
+    vi: 'Luyện hội thoại với Gia sư AI',
+    en: 'Conversation practice with the AI tutor',
+  },
+}
+
+const PLAN_MODULE_TITLE: Record<string, { vi: string; en: string }> = {
+  vocabulary: { vi: 'Từ vựng', en: 'Vocabulary' },
+  listening: { vi: 'Nghe', en: 'Listening' },
+  speaking: { vi: 'Nói', en: 'Speaking' },
+  reading: { vi: 'Đọc', en: 'Reading' },
+  writing: { vi: 'Viết', en: 'Writing' },
+  grammar: { vi: 'Ngữ pháp', en: 'Grammar' },
+  cinema: { vi: 'Truyện tương tác', en: 'Interactive stories' },
+  tutor: { vi: 'Gia sư AI', en: 'AI tutor' },
+}
+
+// Tiêu đề mục kế hoạch để hiển thị: chuỗi do code sinh ra thì dịch, tên bài (nội dung học) giữ nguyên
+export function displayPlanTitle(title: string, lang: UiLang = 'vi'): string {
+  const review = /^Review (\d+) due words$/.exec(title)
+  if (review) return lang === 'vi' ? `Ôn ${review[1]} thẻ cần ôn` : `Review ${review[1]} cards due`
+  const fixed = PLAN_TITLE_FIXED[title]
+  if (fixed) return fixed[lang]
+  // Coach không tìm được bài thì lấy tên module làm tiêu đề
+  const mod = PLAN_MODULE_TITLE[title]
+  if (mod) return mod[lang]
+  return title
+}
+
+const PLAN_DESC_VI: Record<string, string> = {
+  'Spaced repetition keeps words in long-term memory.': 'Ôn cách quãng giúp nhớ từ lâu dài.',
+  'Listen sentence by sentence, then try dictation.': 'Nghe từng câu rồi chép chính tả.',
+  'Read, tap unknown words, answer the questions.': 'Đọc, chạm từ chưa biết, trả lời câu hỏi.',
+  'Write, self-correct, then compare with the AI feedback.': 'Viết, tự sửa rồi so với nhận xét của AI.',
+  'Shadow, repeat or role-play out loud.': 'Nói đuổi, nhắc lại hoặc nhập vai thành tiếng.',
+  'Learn the pattern and clear the drill.': 'Học cấu trúc rồi làm hết bài luyện.',
+  'Play the next scenes of an interactive story.': 'Chơi tiếp các cảnh của một truyện tương tác.',
+  'Grow your word collection.': 'Làm giàu kho từ của bạn.',
+  'Next lesson of your course path.': 'Bài tiếp theo trong giáo trình.',
+  'Watch the episode, read the conversation, learn the key words.': 'Xem video, đọc hội thoại, học từ khóa.',
+}
+
+// Mô tả mục kế hoạch để hiển thị; "AI Coach · <trọng tâm> · …" (coach ghi) đổi tên tính năng theo bảng 4.7
+export function displayPlanDescription(description: string, lang: UiLang = 'vi'): string {
+  if (description.startsWith('AI Coach · '))
+    return `${lang === 'vi' ? 'Huấn luyện AI' : 'AI coach'} · ${description.slice('AI Coach · '.length)}`
+  if (lang === 'en') return description
+  return PLAN_DESC_VI[description] ?? description
+}
