@@ -1,6 +1,6 @@
 // Một hội thoại tutor: bong bóng tin, sửa lỗi nội dòng, từ mới, TTS, nhập giọng nói
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, BookmarkPlus, Lightbulb, Mic, Repeat, Send, Sparkles, X } from 'lucide-react'
+import { ArrowRight, BookmarkPlus, Lightbulb, ListChecks, Mic, PanelLeftOpen, Send, Sparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { TutorStyle } from '@shared/types'
@@ -33,7 +33,18 @@ import { MODE_ICONS } from './modeIcons'
 import { RichText } from './RichText'
 
 // Khung chat của một hội thoại
-export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean; onChanged: () => void }) {
+export function ChatView({
+  id,
+  noKey,
+  onChanged,
+  onOpenList,
+}: {
+  id: number
+  noKey: boolean
+  onChanged: () => void
+  /** Mở ngăn kéo danh sách hội thoại (cửa sổ hẹp, khi cột danh sách bị ẩn) */
+  onOpenList: () => void
+}) {
   const L = useL()
   const tx = useTx()
   const navigate = useNavigate()
@@ -49,6 +60,7 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
   const [mistakesOpen, setMistakesOpen] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const autoSent = useRef(false)
 
   const conv = thread.data?.conversation
   const messages = useMemo(() => thread.data?.messages ?? [], [thread.data])
@@ -87,6 +99,17 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
       setPending(null)
     }
   }
+
+  // Câu đầu tiên gõ ở màn bắt đầu: gửi luôn một lần khi hội thoại đã tải xong, rồi xóa trạng thái điều hướng
+  // để tải lại trang không gửi lặp
+  useEffect(() => {
+    const st = location.state as { draft?: string; autoSend?: boolean } | null
+    if (autoSent.current || !st?.autoSend || !st.draft || !thread.data || noKey || net.disabled) return
+    autoSent.current = true
+    navigate(location.pathname, { replace: true, state: null })
+    void send(st.draft)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [thread.data, noKey, net.disabled])
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -144,19 +167,30 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
 
   return (
     <div className="flex h-full min-h-0 flex-col rounded-card border border-line bg-surface" data-testid="tutor-chat">
-      <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
-          <ModeIcon className="size-5" />
+      {/* Đầu khung chat giữ một dòng: tiêu đề co giãn, bộ chọn phong cách và "Lỗi của tôi" không xuống dòng */}
+      <div className="flex items-center gap-3 border-b border-line px-5 py-3" data-testid="tutor-chat-header">
+        <IconButton
+          label={L('Conversations', 'Danh sách hội thoại')}
+          className="size-10 shrink-0 xl:hidden"
+          onClick={onOpenList}
+          data-testid="tutor-open-list"
+        >
+          <PanelLeftOpen className="size-5" />
+        </IconButton>
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-control bg-surface-3 text-muted">
+          <ModeIcon className="size-5" aria-hidden />
         </div>
-        <div className="min-w-48 flex-1 basis-48">
-          <div className="truncate font-display text-lg font-semibold">{conv.title}</div>
+        <div className="min-w-0 flex-1">
+          <div className="truncate font-display text-lg font-semibold" title={conv.title}>
+            {conv.title}
+          </div>
           <div className="truncate text-caption text-muted">{tx({ en: mode.en, vi: mode.vi })}</div>
         </div>
         <Select
           aria-label={L('Tutor mode', 'Chế độ gia sư')}
           value={conv.mode}
           onChange={(e) => void changeMode(e.target.value as TutorStyle)}
-          className="h-9 w-48"
+          className="h-9 w-44 shrink-0"
           data-testid="tutor-mode-select"
         >
           {MODE_LIST.map((m) => (
@@ -165,7 +199,14 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
             </option>
           ))}
         </Select>
-        <Button size="sm" variant="ghost" icon={<Repeat className="size-4" />} onClick={() => setMistakesOpen(true)}>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="shrink-0 whitespace-nowrap"
+          icon={<ListChecks className="size-4" />}
+          onClick={() => setMistakesOpen(true)}
+          data-testid="tutor-mistakes"
+        >
           {L('My mistakes', 'Lỗi của tôi')}
         </Button>
       </div>
@@ -305,7 +346,7 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
               'Write in English… (Enter to send, Shift+Enter for a new line)',
               'Viết bằng tiếng Anh… (Enter để gửi, Shift+Enter xuống dòng)',
             )}
-            className="max-h-40 min-h-10 flex-1 resize-none"
+            className="max-h-40 min-h-10! flex-1 resize-none field-sizing-content"
             data-testid="tutor-input"
           />
           <Button
@@ -352,14 +393,14 @@ function UserBubble({ m, pending }: { m: TutorChatMessage; pending?: boolean }) 
     >
       <div
         className={cx(
-          'max-w-[78%] rounded-card rounded-br-control bg-accent/15 px-4 py-2.5 text-body whitespace-pre-wrap',
+          'max-w-[78%] rounded-card rounded-br-control bg-accent/15 px-4 py-2.5 text-body-lg leading-relaxed whitespace-pre-wrap',
           pending && 'opacity-60',
         )}
       >
         {m.content}
       </div>
       {m.corrections.length > 0 && <Corrections items={m.corrections} />}
-      {!pending && <div className="mt-1 text-caption text-faint">{fmt.time(m.createdAt)}</div>}
+      {!pending && <div className="mt-1 text-caption text-muted">{fmt.time(m.createdAt)}</div>}
     </motion.div>
   )
 }
@@ -414,7 +455,7 @@ function TutorBubble({
       className="flex flex-col items-start"
       data-testid="tutor-msg-assistant"
     >
-      <div className="max-w-[85%] rounded-card rounded-bl-control border border-line bg-surface-2 px-4 py-3 text-body">
+      <div className="max-w-[85%] rounded-card rounded-bl-control border border-line bg-surface-2 px-4 py-3 text-body-lg leading-relaxed">
         <RichText text={m.content} interactive sourceRef={`tutor:${conversationId}`} />
         {m.followUpQuestion && (
           <button
@@ -426,7 +467,7 @@ function TutorBubble({
         )}
         {m.newWords.length > 0 && <NewWords words={m.newWords} conversationId={conversationId} />}
       </div>
-      <div className="mt-1 flex items-center gap-1 text-caption text-faint">
+      <div className="mt-1 flex items-center gap-1 text-caption text-muted">
         <SpeakButton text={speakText} label={L('Read aloud', 'Đọc to')} />
         <AiBadge estimated={false} />
         <span>{fmt.time(m.createdAt)}</span>

@@ -278,6 +278,64 @@ test('AI Tutor: start a conversation and receive a reply with corrections', asyn
   await expect(page.getByTestId('tutor-msg-assistant').last()).toBeVisible()
 })
 
+test('AI Tutor: start row on top, compact style list, first sentence sent at once, list in a drawer at 1024', async () => {
+  const { page, app } = lq
+  await go(page, '/tutor')
+  // Hàng hành động ở đầu màn: thấy ngay nút "Bắt đầu trò chuyện" (PLAN 4.10, d-en-productive-05)
+  await expect(page.getByTestId('tutor-start')).toBeInViewport()
+  await expect(page.getByTestId('tutor-first-message')).toBeFocused()
+  await expect(page.locator('[data-testid="tutor-home"] [data-variant="primary"]')).toHaveCount(1)
+  // Phong cách: danh sách gọn, mỗi kiểu một dòng, đã chọn sẵn một kiểu
+  await expect(page.locator('[data-testid="tutor-home"] [role="radio"][aria-checked="true"]')).toHaveCount(1)
+  const grammar = page.getByTestId('tutor-mode-grammar')
+  expect((await grammar.boundingBox())!.height).toBeLessThan(80)
+  await grammar.click()
+  await expect(grammar).toHaveAttribute('aria-checked', 'true')
+  // "Lỗi hay lặp lại của tôi" mở hộp thoại
+  await page.getByTestId('tutor-mistakes').click()
+  await expect(page.getByRole('dialog')).toContainText('Lỗi hay lặp lại của tôi')
+  await page.keyboard.press('Escape')
+  // Câu đầu tiên gõ ở màn bắt đầu được gửi luôn, đúng một lần
+  await page.getByTestId('tutor-first-message').fill('I am agree with you about the weather.')
+  await page.getByTestId('tutor-start').click()
+  await expect(page.getByTestId('tutor-msg-assistant').last()).toBeVisible()
+  await expect(page.getByTestId('tutor-msg-user')).toHaveCount(1)
+  await expect(page.getByTestId('tutor-mode-select')).toHaveValue('grammar')
+  const chatRoute = new URL(page.url()).hash.slice(1)
+  // Chữ tin nhắn đủ lớn để đọc (16px)
+  const size = await page
+    .getByTestId('tutor-msg-user')
+    .first()
+    .locator('div')
+    .first()
+    .evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+  expect(size).toBeGreaterThanOrEqual(16)
+  // "Mới" đưa về màn bắt đầu, con trỏ ở ô câu đầu tiên
+  await page.getByTestId('tutor-new').click()
+  await expect(page.getByTestId('tutor-home')).toBeVisible()
+  await expect(page.getByTestId('tutor-first-message')).toBeFocused()
+
+  await setWindowSize(app, 1024, 680)
+  try {
+    await go(page, chatRoute)
+    await expect(page.getByTestId('tutor-chat')).toBeVisible()
+    // Cửa sổ hẹp: cột danh sách ẩn, đầu khung chat giữ một dòng (d-en-productive-11)
+    await expect(page.getByTestId('tutor-new')).toBeHidden()
+    const header = (await page.getByTestId('tutor-chat-header').boundingBox())!
+    expect(header.height).toBeLessThan(80)
+    await expect(page.getByTestId('tutor-mistakes')).toBeVisible()
+    await page.getByTestId('tutor-open-list').click()
+    const drawer = page.getByTestId('tutor-list-drawer')
+    await expect(drawer.getByTestId('tutor-conversation').first()).toBeVisible()
+    await drawer.getByTestId('tutor-conversation').first().click()
+    await expect(drawer).toHaveCount(0)
+  } finally {
+    await setWindowSize(app, 1360, 860)
+  }
+  await expect(page.getByTestId('tutor-new')).toBeVisible()
+  await expect(page.getByTestId('tutor-open-list')).toBeHidden()
+})
+
 test('Writing Workshop: free writing gets AI feedback with scores', async () => {
   const { page } = lq
   await go(page, '/writing?free=1')
