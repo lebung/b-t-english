@@ -78,3 +78,25 @@ test('Phiêu lưu: nên luyện và nhiệm vụ trước bản đồ thu gọn;
   await expect(page.getByTestId('achievement-progress')).toHaveText(/\/5 phút$/)
   expect(phone.errors).toEqual([])
 })
+
+test('Hành trình: kế hoạch dài hạn, giáo trình và lưới kỹ năng; việc hôm nay chỉ một hàng, không lặp ôn thẻ, nhiệm vụ, biểu đồ', async ({
+  phone,
+}) => {
+  const { page } = phone
+  await phone.open('/journey')
+  await expect(page.getByTestId('journey-roadmap')).toBeVisible()
+  await expect(page.getByText('Kỹ năng của bạn')).toBeVisible()
+  await expect(page.getByTestId('journey-today')).toHaveText('Kế hoạch hôm nay · Đã xong 0/3')
+  await expect(page.getByText('Nhiệm vụ hằng ngày')).toHaveCount(0)
+  await expect(page.getByText('thẻ cần ôn', { exact: true })).toHaveCount(0)
+  await expect(page.getByText(/Tuần này \(phút học\)/)).toHaveCount(0)
+  await page.getByTestId('journey-today').click()
+  await expect(page).toHaveURL(/#\/$/)
+  // Tiến độ: biểu đồ kỹ năng còn, lưới trình độ từng kỹ năng chỉ ở Hành trình; nhãn khoảng thời gian rõ ràng
+  await phone.go('/stats')
+  await expect(page.getByText(/^7 ngày qua:/)).toBeVisible()
+  await expect(page.getByText(/% tới B1/)).toHaveCount(0)
+  await page.getByTestId('stats-see-skills').click()
+  await expect(page).toHaveURL(/#\/journey$/)
+  expect(phone.errors).toEqual([])
+})

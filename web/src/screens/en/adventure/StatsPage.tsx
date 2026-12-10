@@ -1,5 +1,6 @@
 // Tab Tiến độ (Thống kê chi tiết, desktop StatsPage): KPI, biểu đồ ngày, kỹ năng, xu hướng, lịch học, mục tiêu, hoạt động
 import {
+  ArrowRight,
   BookOpen,
   CalendarCheck,
   CalendarClock,
@@ -26,6 +27,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { localDateKey } from '@core/dates'
 import { CEFR_LEVELS } from '@shared/content'
 import { SKILLS } from '@shared/types'
+import { lastDaysLabel, PROGRESS_ROLE_TEXT } from '@shared/progressRoles'
 import {
   BarChart,
   Button,
@@ -239,8 +241,8 @@ export default function StatsPage({ period }: { period?: ReactNode }) {
         ]}
       />
       <p className="mt-2 px-1 text-caption text-muted">
-        {fmt(periodMinutes, 1)} phút · {fmt(periodXp)} XP · {activeInPeriod}/{days.length} ngày có học · trung bình{' '}
-        {fmt(periodMinutes / Math.max(1, days.length), 1)} phút/ngày
+        {lastDaysLabel(days.length)}: {fmt(periodMinutes, 1)} phút · {fmt(periodXp)} XP · {activeInPeriod}/{days.length}{' '}
+        ngày có học · trung bình {fmt(periodMinutes / Math.max(1, days.length), 1)} phút/ngày
       </p>
       <ChartCard title="Số phút mỗi ngày" subtitle={`Mục tiêu ${data.goal} phút`}>
         <BarChart
@@ -281,28 +283,15 @@ export default function StatsPage({ period }: { period?: ReactNode }) {
               value: cefrFraction(l.cefr, l.score),
             }))}
           />
-          <ul className="mt-2 space-y-3">
-            {s.skillLevels.map((l) => {
-              const idx = CEFR_LEVELS.indexOf(l.cefr)
-              const reached = idx >= target
-              return (
-                <li key={l.skill}>
-                  <div className="mb-1 flex items-center justify-between gap-2 text-sm">
-                    <span className="flex items-center gap-2">
-                      <Chip tone="accent">{l.cefr}</Chip>
-                      {SKILL_LABELS[l.skill]}
-                      {l.estimated && <span className="text-caption text-faint">ước lượng</span>}
-                    </span>
-                    <span className="font-mono text-caption text-muted">
-                      {reached ? 'Đạt mục tiêu' : `${Math.round(l.score)}% tới ${CEFR_LEVELS[idx + 1] ?? 'C2'}`}
-                    </span>
-                  </div>
-                  <ProgressBar value={l.score / 100} tone={reached ? 'success' : 'accent'} />
-                </li>
-              )
-            })}
-            <li className="text-caption text-faint">Mục tiêu: B2 ở mọi kỹ năng ≈ IELTS 6.5 (vòng nét đứt).</li>
-          </ul>
+          <p className="mt-2 text-caption text-faint">Mục tiêu: B2 ở mọi kỹ năng ≈ IELTS 6.5 (vòng nét đứt).</p>
+          {/* Lưới trình độ từng kỹ năng chỉ ở Hành trình (PLAN UX 4.3) */}
+          <Link
+            to="/journey"
+            data-testid="stats-see-skills"
+            className="-mx-1 mt-1 flex min-h-11 items-center gap-1.5 px-1 text-sm font-semibold text-accent"
+          >
+            {PROGRESS_ROLE_TEXT.vi.seeSkills} <ArrowRight className="size-4" />
+          </Link>
         </Card>
       )}
       {/* Lần đầu các biểu đồ xu hướng đều trống: ẩn, thẻ đầu trang đã nói cần làm gì */}
