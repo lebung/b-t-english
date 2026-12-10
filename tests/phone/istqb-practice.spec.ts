@@ -18,8 +18,8 @@ test('ISTQB: luyện 5 câu, nộp bài, kết quả có 5 câu', async ({ phone
     const next = page.getByRole('button', { name: 'Câu sau' })
     if (i < 4) await next.click()
   }
-  // Câu cuối: nút Nộp mở sheet xác nhận, rồi nộp
-  await page.getByRole('button', { name: 'Nộp', exact: true }).click()
+  // Câu cuối: nút "Nộp bài" ở thanh đáy mở sheet xác nhận, rồi nộp
+  await page.getByTestId('action-bar').getByRole('button', { name: 'Nộp bài' }).click()
   const sheet = page.getByRole('dialog', { name: 'Nộp bài?' })
   await expect(sheet).toBeVisible()
   await expect(sheet).toContainText('5')

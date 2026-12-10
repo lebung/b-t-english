@@ -1,7 +1,7 @@
 // Làm bài ISTQB trên điện thoại: đồng hồ, đánh dấu, lưới câu, vuốt chuyển câu; luyện có thể xem đáp án ngay.
 // Chế độ tập trung (PLAN UX 2.1): header thu gọn "lùi · tên bài · đồng hồ", lùi mở hộp thoại Thoát;
 // số câu "5/40" chỉ ở thanh đáy, bấm mở lưới câu.
-import { ChevronLeft, ChevronRight, CornerDownRight, Flag, Send, Timer } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ChevronsRight, CornerDownRight, Flag, Send, Timer } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isCorrect } from '@modules/istqb/shared/analysis'
@@ -166,6 +166,15 @@ export default function IstqbExam() {
     else scrollMainToTop()
   }, [index])
 
+  // Luyện xem đáp án ngay: vừa bấm "Kiểm tra" thì cuộn tới thẻ kết quả (PLAN 2.5)
+  const resultRef = useRef<HTMLDivElement>(null)
+  const toResult = useRef(false)
+  useEffect(() => {
+    if (!toResult.current || !resultRef.current) return
+    toResult.current = false
+    resultRef.current.scrollIntoView({ block: 'nearest' })
+  })
+
   if (!a)
     return (
       <FocusLayout title="Làm bài" back="/istqb/practice">
@@ -196,6 +205,11 @@ export default function IstqbExam() {
   const sec = elapsed()
   const remaining = a.config.minutes * 60 - sec
   const multi = it.select > 1
+  const last = index === total - 1
+  // Đề chuẩn và đề mẫu: làm như thi thật, chấm khi nộp
+  const formal = a.mode === 'standard' || a.mode === 'sample'
+  // Luyện xem đáp án ngay, câu này chưa kiểm tra
+  const checking = !!a.instant && !revealed
 
   const go = (i: number) => {
     if (i < 0 || i >= total || i === index) return
@@ -232,7 +246,11 @@ export default function IstqbExam() {
       revealed: a.revealed,
     })
 
-  const reveal = () => persist({ ...a, revealed: [...(a.revealed ?? []), index] })
+  const check = () => {
+    flush()
+    toResult.current = true
+    persist({ ...a, revealed: [...(a.revealed ?? []), index] })
+  }
 
   // Hộp thoại Thoát: lưu rồi rời màn (bài giữ nguyên để làm tiếp), hoặc xóa bài
   const saveAndExit = () => {
@@ -289,16 +307,25 @@ export default function IstqbExam() {
     >
       <div className="flex min-h-full flex-col" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} data-exam-body>
         <div className="flex-1 space-y-3">
-          <ItemMeta
-            it={it}
-            extra={
-              multi ? (
+          {/* Đề chuẩn và đề mẫu làm như thi thật: không hiện LO, cấp K, chương (gợi ý đáp án), chỉ "Chọn N" */}
+          {formal ? (
+            multi && (
+              <div className="flex">
                 <Chip tone="warning">Chọn {it.select}</Chip>
-              ) : it.seenBefore > 0 ? (
-                <Chip>Đã gặp {it.seenBefore} lần</Chip>
-              ) : null
-            }
-          />
+              </div>
+            )
+          ) : (
+            <ItemMeta
+              it={it}
+              extra={
+                multi ? (
+                  <Chip tone="warning">Chọn {it.select}</Chip>
+                ) : it.seenBefore > 0 ? (
+                  <Chip>Đã gặp {it.seenBefore} lần</Chip>
+                ) : null
+              }
+            />
+          )}
           <LocalizedQuestion
             key={`${it.qid}:${examLang}`}
             it={it}
@@ -322,26 +349,15 @@ export default function IstqbExam() {
               </div>
             )}
           />
-          {a.instant && !revealed && (
-            <Button
-              variant="primary"
-              className="w-full"
-              disabled={it.given.length !== it.select}
-              onClick={() => {
-                flush()
-                reveal()
-              }}
-            >
-              Kiểm tra
-            </Button>
-          )}
           {revealed && (
-            <Card tone={isCorrect(it) ? 'success' : 'danger'}>
-              <p className={cx('mb-2 font-semibold', isCorrect(it) ? 'text-success' : 'text-danger')}>
-                {isCorrect(it) ? 'Chính xác!' : `Chưa đúng – đáp án: ${it.correct.join(', ').toUpperCase()}`}
-              </p>
-              <Explanation it={it} />
-            </Card>
+            <div ref={resultRef} className="scroll-mb-4" data-testid="exam-instant-result">
+              <Card tone={isCorrect(it) ? 'success' : 'danger'}>
+                <p className={cx('mb-2 font-semibold', isCorrect(it) ? 'text-success' : 'text-danger')}>
+                  {isCorrect(it) ? 'Chính xác!' : `Chưa đúng – đáp án: ${it.correct.join(', ').toUpperCase()}`}
+                </p>
+                <Explanation it={it} />
+              </Card>
+            </div>
           )}
           {it.given.length === it.select && nextOpen !== undefined && nextOpen !== index + 1 && nextOpen !== index && (
             <button
@@ -352,11 +368,22 @@ export default function IstqbExam() {
               <CornerDownRight className="size-4" /> Tới câu chưa trả lời ({nextOpen + 1})
             </button>
           )}
-          <p className="text-caption text-faint">{it.originLabel}</p>
+          {!formal && <p className="text-caption text-muted">{it.originLabel}</p>}
         </div>
 
-        <ActionBar className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto]">
-          <Button aria-label="Câu trước" className="w-12 px-0" disabled={index === 0} onClick={() => go(index - 1)}>
+        {/* Thanh đáy (PLAN 2.5): Trước · Đánh dấu · "x/y" · nút chính. Luyện xem đáp án ngay: nút chính "Kiểm tra"
+            rồi "Câu tiếp", sang câu khi chưa kiểm tra là nút phụ "Bỏ qua". Câu cuối: nút chính là "Nộp bài". */}
+        <ActionBar
+          className={cx(
+            'grid gap-1.5 min-[360px]:gap-2',
+            checking && !last
+              ? 'grid-cols-[auto_auto_auto_auto_minmax(0,1fr)]'
+              : a.instant
+                ? 'grid-cols-[auto_auto_auto_minmax(0,1fr)]'
+                : 'grid-cols-[auto_minmax(0,1fr)_auto_auto]',
+          )}
+        >
+          <Button aria-label="Câu trước" className="w-11 px-0" disabled={index === 0} onClick={() => go(index - 1)}>
             <ChevronLeft className="size-5" />
           </Button>
           <Button
@@ -364,14 +391,19 @@ export default function IstqbExam() {
             icon={<Flag className="size-4" />}
             onClick={toggleMark}
             aria-pressed={it.marked}
-            className={cx('min-w-0 px-3', it.marked && '!border-warning/40 !bg-warning/15 !text-warning')}
+            className={cx(
+              a.instant ? 'w-11 px-0' : 'min-w-0 px-3',
+              it.marked && '!border-warning/40 !bg-warning/15 !text-warning',
+            )}
           >
-            {/* Dưới 360px chỉ còn biểu tượng (chữ vẫn đọc được bằng trình đọc màn hình), để câu cuối có chỗ cho "Nộp" */}
-            <span className="truncate max-[359px]:sr-only">{it.marked ? 'Đã đánh dấu' : 'Đánh dấu'}</span>
+            {/* Dưới 360px (và khi luyện xem đáp án ngay) chỉ còn biểu tượng; chữ vẫn đọc được bằng trình đọc màn hình */}
+            <span className={cx('truncate', a.instant ? 'sr-only' : 'max-[359px]:sr-only')}>
+              {it.marked ? 'Đã đánh dấu' : 'Đánh dấu'}
+            </span>
           </Button>
           <Button
             aria-label={`Câu ${index + 1}/${total}, mở danh sách câu`}
-            className="min-w-12 px-2 tabular-nums"
+            className="min-w-11 px-2 tabular-nums"
             onClick={() => {
               flush()
               setGrid(true)
@@ -380,20 +412,53 @@ export default function IstqbExam() {
           >
             {index + 1}/{total}
           </Button>
-          {index < total - 1 ? (
-            <Button aria-label="Câu sau" variant="primary" className="w-12 px-0" onClick={() => go(index + 1)}>
-              <ChevronRight className="size-5" />
+          {checking && !last && (
+            <Button
+              variant="ghost"
+              className="min-w-11 px-2"
+              onClick={() => go(index + 1)}
+              aria-label="Bỏ qua"
+              data-testid="exam-skip"
+            >
+              <span className="max-[359px]:sr-only" aria-hidden>
+                Bỏ qua
+              </span>
+              <ChevronsRight className="size-5 min-[360px]:hidden" />
             </Button>
+          )}
+          {checking ? (
+            <Button
+              variant="primary"
+              className="min-w-0 px-3"
+              disabled={it.given.length !== it.select}
+              onClick={check}
+              data-testid="exam-check"
+            >
+              Kiểm tra
+            </Button>
+          ) : !last ? (
+            a.instant ? (
+              <Button variant="primary" className="min-w-0 px-3" onClick={() => go(index + 1)} data-testid="exam-next">
+                Câu tiếp
+                <ChevronRight className="size-5" />
+              </Button>
+            ) : (
+              <Button aria-label="Câu sau" variant="primary" className="w-12 px-0" onClick={() => go(index + 1)}>
+                <ChevronRight className="size-5" />
+              </Button>
+            )
           ) : (
             <Button
               variant="primary"
+              className="min-w-0 px-3"
               icon={<Send className="size-4" />}
               onClick={() => {
                 flush()
                 setConfirm(true)
               }}
+              data-testid="exam-finish"
             >
-              Nộp
+              Nộp bài
             </Button>
           )}
         </ActionBar>
@@ -403,6 +468,21 @@ export default function IstqbExam() {
           onClose={() => setGrid(false)}
           title={`${answered}/${total} câu đã làm · ${marked} đánh dấu`}
         >
+          {/* Chú thích 3 trạng thái của ô câu (PLAN 2.5) */}
+          <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted" data-testid="exam-grid-legend">
+            <li className="inline-flex items-center gap-1.5">
+              <span className="size-4 rounded-control border border-line bg-accent/15" aria-hidden />
+              Đã trả lời
+            </li>
+            <li className="inline-flex items-center gap-1.5">
+              <span className="size-4 rounded-control border border-line bg-surface" aria-hidden />
+              Chưa trả lời
+            </li>
+            <li className="inline-flex items-center gap-1.5">
+              <Flag className="size-4 text-warning" aria-hidden />
+              Đánh dấu
+            </li>
+          </ul>
           <div className="grid grid-cols-6 gap-2">
             {a.items.map((x, i) => (
               <button
