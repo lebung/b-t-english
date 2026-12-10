@@ -8,7 +8,5 @@ const SpeakingApp = lazy(() => import('./SpeakingApp'))
 export const speakingRenderer: ModuleRenderer = {
   id: 'speaking',
   routes: [{ path: '/speaking/*', Component: SpeakingApp }],
-  nav: [
-    { path: '/speaking', label: { en: 'Speaking Studio', vi: 'Phòng nói' }, icon: Mic, group: 'skills', order: 11 },
-  ],
+  nav: [{ path: '/speaking', label: { en: 'Speaking', vi: 'Nói' }, icon: Mic, group: 'skills', order: 11 }],
 }

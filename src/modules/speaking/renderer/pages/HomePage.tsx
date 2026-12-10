@@ -53,10 +53,10 @@ function Home() {
     <div data-testid="page-speaking">
       <PageHeader
         icon={<Mic />}
-        title={L('Speaking Studio', 'Phòng nói')}
+        title={L('Speaking', 'Nói')}
         subtitle={L(
-          'Shadow native sentences, hold real conversations and train every English sound.',
-          'Nói đuổi câu mẫu, hội thoại thực tế và luyện từng âm tiếng Anh.',
+          'Speaking Studio · Shadow native sentences, hold real conversations and train every English sound.',
+          'Phòng nói · Nói đuổi câu mẫu, hội thoại thực tế và luyện từng âm tiếng Anh.',
         )}
         actions={
           <Button

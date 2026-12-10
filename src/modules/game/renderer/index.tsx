@@ -1,6 +1,7 @@
-// Renderer của module game: Phiêu lưu (/game) và Thống kê (/stats)
-import { BarChart3, Swords } from 'lucide-react'
+// Renderer của module game: Tiến độ (/stats) và Phiêu lưu (/game)
+import { BarChart3 } from 'lucide-react'
 import { lazy } from 'react'
+import { sectionActiveFor } from '@/lib/navSections'
 import type { ModuleRenderer } from '../../types.renderer'
 
 const GamePage = lazy(() => import('./pages/GamePage'))
@@ -12,8 +13,15 @@ export const gameRenderer: ModuleRenderer = {
     { path: '/game', Component: GamePage },
     { path: '/stats', Component: StatsPage },
   ],
+  // Mục gộp "Tiến độ" (Q2): tab Tổng quan (/stats) · Phiêu lưu (/game) · Huấn luyện AI (/coach), đường dẫn giữ nguyên
   nav: [
-    { path: '/game', label: { en: 'Adventure', vi: 'Phiêu lưu' }, icon: Swords, group: 'progress', order: 30 },
-    { path: '/stats', label: { en: 'Statistics', vi: 'Thống kê' }, icon: BarChart3, group: 'progress', order: 31 },
+    {
+      path: '/stats',
+      label: { en: 'Progress', vi: 'Tiến độ' },
+      icon: BarChart3,
+      group: 'progress',
+      order: 30,
+      activeFor: sectionActiveFor('progress', '/stats'),
+    },
   ],
 }

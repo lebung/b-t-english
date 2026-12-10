@@ -20,7 +20,7 @@ export const readingRenderer: ModuleRenderer = {
   nav: [
     {
       path: '/reading',
-      label: { en: 'Reading Adventure', vi: 'Phiêu lưu đọc' },
+      label: { en: 'Reading', vi: 'Đọc' },
       icon: BookOpen,
       group: 'skills',
       order: 12,

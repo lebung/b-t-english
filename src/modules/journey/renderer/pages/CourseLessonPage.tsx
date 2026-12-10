@@ -61,14 +61,14 @@ function practiceLinks(types: string[]) {
   const set = new Set(types)
   const links: { route: string; icon: typeof Ear; en: string; vi: string }[] = []
   if ([...set].some((t) => t.startsWith('listen')))
-    links.push({ route: '/listening', icon: Ear, en: 'Listening Lab', vi: 'Phòng nghe' })
+    links.push({ route: '/listening', icon: Ear, en: 'Listening', vi: 'Nghe' })
   if (set.has('speak')) links.push({ route: '/speaking', icon: Mic, en: 'Speaking practice', vi: 'Luyện nói' })
   if (set.has('dialogue') || set.has('roleplay') || set.has('video_call'))
     links.push({ route: '/tutor', icon: MessageCircle, en: 'Role-play with AI Tutor', vi: 'Nhập vai với gia sư AI' })
   if (set.has('story'))
-    links.push({ route: '/cinema', icon: Clapperboard, en: 'Cinema stories', vi: 'Truyện điện ảnh' })
+    links.push({ route: '/cinema', icon: Clapperboard, en: 'Interactive stories', vi: 'Truyện tương tác' })
   if (set.has('translate') || set.has('sentence_complete') || set.has('error_correct'))
-    links.push({ route: '/writing', icon: PenLine, en: 'Writing workshop', vi: 'Xưởng viết' })
+    links.push({ route: '/writing', icon: PenLine, en: 'Writing', vi: 'Viết' })
   return links
 }
 
@@ -238,7 +238,7 @@ export default function CourseLessonPage() {
                 {d.relatedGrammar.length > 0 && (
                   <div className="mt-4 border-t border-line pt-3">
                     <div className="mb-2 text-caption text-faint">
-                      {L('Study it in Grammar Kingdom', 'Học kỹ hơn ở Vương quốc Ngữ pháp')}
+                      {L('Study it in Grammar', 'Học kỹ hơn ở Ngữ pháp')}
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {d.relatedGrammar.map((g) => (

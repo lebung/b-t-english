@@ -15,7 +15,7 @@ export const grammarRenderer: ModuleRenderer = {
   nav: [
     {
       path: '/grammar',
-      label: { en: 'Grammar Kingdom', vi: 'Vương quốc ngữ pháp' },
+      label: { en: 'Grammar', vi: 'Ngữ pháp' },
       icon: Shield,
       group: 'skills',
       order: 14,

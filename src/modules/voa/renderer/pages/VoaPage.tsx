@@ -14,6 +14,7 @@ import {
   TabList,
   cx,
 } from '@/components/ui'
+import { SectionTabs } from '@/components/shell/SectionTabs'
 import { useL } from '@/i18n'
 import { api, useApi } from '@/lib/api'
 
@@ -24,12 +25,18 @@ export default function VoaPage() {
   const { data, error, loading, reload } = useApi('voa:overview', undefined, [])
   const [level, setLevel] = useState<'1' | '2'>('1')
 
-  if (error) return <ErrorState error={error} onRetry={reload} />
-  if (loading || !data) return <LoadingBlock rows={6} />
+  if (error || loading || !data)
+    return (
+      <div data-testid="page-voa">
+        <SectionTabs section="journey" />
+        {error ? <ErrorState error={error} onRetry={reload} /> : <LoadingBlock rows={6} />}
+      </div>
+    )
   const lv = data.levels.find((l) => String(l.level) === level) ?? data.levels[0]
 
   return (
     <div className="space-y-5" data-testid="page-voa">
+      <SectionTabs section="journey" />
       <PageHeader
         icon={<Clapperboard />}
         title={L('VOA video course', 'Khóa video VOA')}

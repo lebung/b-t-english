@@ -33,6 +33,7 @@ import {
   Textarea,
   cx,
 } from '@/components/ui'
+import { SectionTabs } from '@/components/shell/SectionTabs'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, toApiError, useApi, type ApiError } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -84,6 +85,7 @@ export default function JourneyPage() {
 
   return (
     <div data-testid="page-journey">
+      <SectionTabs section="journey" />
       <PageHeader
         icon={<Map />}
         title={L('Journey', 'Hành trình')}

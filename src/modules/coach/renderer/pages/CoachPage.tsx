@@ -2,6 +2,7 @@
 import { Compass } from 'lucide-react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { PageHeader, TabList } from '@/components/ui'
+import { SectionTabs } from '@/components/shell/SectionTabs'
 import { useL } from '@/i18n'
 import { AskTab } from '../components/AskTab'
 import { OverviewTab } from '../components/OverviewTab'
@@ -37,6 +38,7 @@ export default function CoachPage() {
 
   return (
     <div data-testid="page-coach">
+      <SectionTabs section="progress" />
       <PageHeader
         icon={<Compass />}
         title={L('AI Coach', 'Huấn luyện AI')}

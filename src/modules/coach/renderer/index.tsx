@@ -1,5 +1,4 @@
 // Phía renderer của module coach
-import { Compass } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
 import { HabitTrackerMount } from './HabitTrackerMount'
@@ -15,8 +14,7 @@ export const coachRenderer: ModuleRenderer = {
     { path: '/coach/schedule', Component: CoachPage },
     { path: '/coach/ask', Component: CoachPage },
   ],
-  nav: [
-    { path: '/coach', label: { en: 'AI Coach', vi: 'Huấn luyện AI' }, icon: Compass, group: 'progress', order: 29 },
-  ],
+  // Không có mục riêng trên thanh bên: Huấn luyện AI là một tab của mục Tiến độ (Q2)
+  nav: [],
   Background: HabitTrackerMount,
 }

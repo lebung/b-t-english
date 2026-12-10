@@ -15,7 +15,7 @@ export const listeningRenderer: ModuleRenderer = {
   nav: [
     {
       path: '/listening',
-      label: { en: 'Listening Lab', vi: 'Phòng nghe' },
+      label: { en: 'Listening', vi: 'Nghe' },
       icon: Headphones,
       group: 'skills',
       order: 10,

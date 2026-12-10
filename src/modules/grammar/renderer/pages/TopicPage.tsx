@@ -94,7 +94,7 @@ export default function TopicPage() {
   return (
     <div data-testid="page-grammar">
       <PageHeader
-        back={{ to: '/grammar', label: L('Grammar Kingdom', 'Vương quốc ngữ pháp') }}
+        back={{ to: '/grammar', label: L('Grammar', 'Ngữ pháp') }}
         icon={
           <ProgressRing value={data.mastery} size={48} stroke={5}>
             <span className="text-caption">{Math.round(data.mastery * 100)}%</span>

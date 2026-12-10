@@ -93,10 +93,10 @@ function Picker({ catalog }: { catalog: Query<WritingCatalog> }) {
     <div data-testid="page-writing">
       <PageHeader
         icon={<PenLine />}
-        title={L('Writing Workshop', 'Xưởng viết')}
+        title={L('Writing', 'Viết')}
         subtitle={L(
-          'Write, get detailed feedback, fix your own mistakes and watch your scores grow.',
-          'Viết bài, nhận nhận xét chi tiết, tự sửa lỗi và theo dõi điểm số tiến bộ.',
+          'Writing Workshop · Write, get detailed feedback, fix your own mistakes and watch your scores grow.',
+          'Xưởng viết · Viết bài, nhận nhận xét chi tiết, tự sửa lỗi và theo dõi điểm số tiến bộ.',
         )}
         actions={
           <>

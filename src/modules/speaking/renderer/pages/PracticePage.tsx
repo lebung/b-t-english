@@ -20,7 +20,7 @@ export default function PracticePage() {
   const { data: prompt, error, loading, reload } = useApi('speaking:prompt', { id }, [id])
   const history = useApi('speaking:history', { promptId: id, limit: 10 }, [id])
 
-  const back = <BackLink to="/speaking" label={L('Speaking Studio', 'Phòng nói')} className="mb-4" />
+  const back = <BackLink to="/speaking" label={L('Speaking', 'Nói')} className="mb-4" />
 
   if ((loading && !prompt) || ai.loading)
     return (
@@ -50,7 +50,7 @@ export default function PracticePage() {
       <PageHeader
         size="detail"
         className="mb-5"
-        back={{ to: '/speaking', label: L('Speaking Studio', 'Phòng nói') }}
+        back={{ to: '/speaking', label: L('Speaking', 'Nói') }}
         meta={
           <>
             <CefrBadge level={prompt.cefr} />

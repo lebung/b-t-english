@@ -33,10 +33,10 @@ export default function KingdomPage() {
     <div data-testid="page-grammar">
       <PageHeader
         icon={<Shield />}
-        title={L('Grammar Kingdom', 'Vương quốc ngữ pháp')}
+        title={L('Grammar', 'Ngữ pháp')}
         subtitle={L(
-          'Conquer each castle – from your first sentences to IELTS-ready structures.',
-          'Chinh phục từng lâu đài – từ những câu đầu tiên đến cấu trúc sẵn sàng cho IELTS.',
+          'Grammar Kingdom · Conquer each castle – from your first sentences to IELTS-ready structures.',
+          'Vương quốc ngữ pháp · Chinh phục từng lâu đài – từ những câu đầu tiên đến cấu trúc sẵn sàng cho IELTS.',
         )}
         actions={
           data && (

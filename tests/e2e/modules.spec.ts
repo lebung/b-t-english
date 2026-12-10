@@ -68,7 +68,8 @@ test('Programming mode: switch modes, take the placement, open an exercise with 
   await switchMode(page, 'code')
   await expect(page).toHaveURL(/#\/code$/)
   await expect(page.getByTestId('code-level')).toBeVisible()
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(3)
+  // Thanh bên Lập trình: Hôm nay · Chứng chỉ OCP; "Xếp lớp" thành nút trong Hôm nay (PLAN 3.2)
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(2)
 
   // E2E không dùng JDK trên máy: app đề nghị cài một lần
   await expect(page.getByTestId('code-install-java')).toBeVisible()

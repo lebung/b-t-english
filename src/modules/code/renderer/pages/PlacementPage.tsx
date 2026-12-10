@@ -1,4 +1,5 @@
 // Xếp lớp Java thích ứng: câu Parsons dựng từ lời giải mẫu, mỗi đáp án chốt nhiều khái niệm
+import { NAMES } from '@shared/names'
 import { motion } from 'framer-motion'
 import { ArrowRight, CheckCircle2, Compass, HelpCircle, Undo2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -153,6 +154,7 @@ export default function PlacementPage() {
   return (
     <div className="max-w-page-reading" data-testid="page-code">
       <PageHeader
+        back={{ to: '/code', label: L(NAMES.common.today.en, NAMES.common.today.vi) }}
         icon={<Compass />}
         title={L('Java placement', 'Xếp lớp Java')}
         subtitle={L(

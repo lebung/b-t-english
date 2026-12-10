@@ -91,16 +91,29 @@ export default function CoursePage() {
           'Khóa Java (giáo trình Exercism): bài ngắn, bài tập thật được chấm bằng test.',
         )}
         actions={
-          data.next ? (
-            <Button
-              variant="primary"
-              icon={<Play className="size-4" />}
-              onClick={() => navigate(`/code/${data.next?.slug}`)}
-              data-testid="code-continue"
-            >
-              {p.done ? L('Continue', 'Học tiếp') : L('Start', 'Bắt đầu')}: {data.next.name}
-            </Button>
-          ) : undefined
+          <>
+            {/* "Xếp lớp" không còn ở thanh bên (PLAN 3.2): trước khi xếp lớp là thẻ mời bên dưới, sau đó là nút làm lại */}
+            {data.placementDone && (
+              <Button
+                variant="ghost"
+                icon={<Compass className="size-4" />}
+                onClick={() => navigate('/code/placement')}
+                data-testid="code-redo-placement"
+              >
+                {L('Placement', 'Xếp lớp')}
+              </Button>
+            )}
+            {data.next && (
+              <Button
+                variant="primary"
+                icon={<Play className="size-4" />}
+                onClick={() => navigate(`/code/${data.next?.slug}`)}
+                data-testid="code-continue"
+              >
+                {p.done ? L('Continue', 'Học tiếp') : L('Start', 'Bắt đầu')}: {data.next.name}
+              </Button>
+            )}
+          </>
         }
       />
 

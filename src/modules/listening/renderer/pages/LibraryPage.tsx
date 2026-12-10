@@ -70,10 +70,10 @@ export default function LibraryPage() {
     <div data-testid="page-listening">
       <PageHeader
         icon={<Headphones />}
-        title={L('Listening Lab', 'Phòng nghe')}
+        title={L('Listening', 'Nghe')}
         subtitle={L(
-          'Listen for the gist, write what you hear, then shadow every line – three stages per track.',
-          'Nghe ý chính, chép lại những gì nghe được, rồi nói đuổi từng câu – ba chặng cho mỗi bài.',
+          'Listening Lab · Listen for the gist, write what you hear, then shadow every line – three stages per track.',
+          'Phòng nghe · Nghe ý chính, chép lại những gì nghe được, rồi nói đuổi từng câu – ba chặng cho mỗi bài.',
         )}
         actions={
           <Button

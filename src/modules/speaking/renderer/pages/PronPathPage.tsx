@@ -44,7 +44,7 @@ export default function PronPathPage() {
   return (
     <div data-testid="page-speaking">
       <PageHeader
-        back={{ to: '/speaking', label: L('Speaking Studio', 'Phòng nói') }}
+        back={{ to: '/speaking', label: L('Speaking', 'Nói') }}
         icon={<AudioLines />}
         title={L('Pronunciation Path', 'Lộ trình phát âm')}
         subtitle={L(

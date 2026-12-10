@@ -1,6 +1,6 @@
 // Phía renderer của mode Code: route, mục sidebar riêng và cấp độ riêng
 import { NAMES } from '@shared/names'
-import { Award, Code2, Compass, Map as MapIcon } from 'lucide-react'
+import { Award, Code2, Map as MapIcon } from 'lucide-react'
 import { lazy } from 'react'
 import { MODE_ACCENTS } from '@shared/modeAccents'
 import type { ModuleRenderer } from '../../types.renderer'
@@ -35,14 +35,6 @@ export const codeRenderer: ModuleRenderer = {
       icon: MapIcon,
       group: 'home',
       order: 1,
-      mode: 'code',
-    },
-    {
-      path: '/code/placement',
-      label: { en: 'Placement', vi: 'Xếp lớp' },
-      icon: Compass,
-      group: 'progress',
-      order: 2,
       mode: 'code',
     },
     {

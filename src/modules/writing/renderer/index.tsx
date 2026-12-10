@@ -17,7 +17,7 @@ export const writingRenderer: ModuleRenderer = {
   nav: [
     {
       path: '/writing',
-      label: { en: 'Writing Workshop', vi: 'Xưởng viết' },
+      label: { en: 'Writing', vi: 'Viết' },
       icon: PenLine,
       group: 'skills',
       order: 13,

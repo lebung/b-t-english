@@ -126,10 +126,10 @@
       "reason": "Tab con \"Tổng quan thói quen\" trong Huấn luyện AI, không phải tên trang đầu (PLAN 4.7: tab con được dùng)"
     },
     {
-      "file": "src/modules/game/renderer/pages/StatsPage.tsx",
+      "file": "src/renderer/src/lib/navSections.ts",
       "counter": "names",
       "match": "^(Tổng quan|Overview)$",
-      "reason": "Tiêu đề mục con trong trang Tiến độ, không phải tên trang đầu (PLAN 4.7: mục con được dùng)"
+      "reason": "Tab con \"Tổng quan\" của mục Tiến độ Tiếng Anh máy tính (PLAN 3.2, Q2), không phải tên trang đầu (PLAN 4.7: tab con được dùng)"
     },
     {
       "file": "src/modules/istqb/renderer/pages/DashboardPage.tsx",

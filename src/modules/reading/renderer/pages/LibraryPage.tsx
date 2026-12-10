@@ -111,10 +111,10 @@ export default function LibraryPage() {
     <div data-testid="page-reading">
       <PageHeader
         icon={<BookOpen />}
-        title={L('Reading Adventure', 'Phiêu lưu đọc')}
+        title={L('Reading', 'Đọc')}
         subtitle={L(
-          'Read original stories and articles, tap any word to look it up, then test your understanding.',
-          'Đọc truyện và bài viết gốc, bấm vào từ bất kỳ để tra nghĩa, rồi kiểm tra mức hiểu bài.',
+          'Reading Adventure · Read original stories and articles, tap any word to look it up, then test your understanding.',
+          'Phiêu lưu đọc · Đọc truyện và bài viết gốc, bấm vào từ bất kỳ để tra nghĩa, rồi kiểm tra mức hiểu bài.',
         )}
         actions={
           <Button

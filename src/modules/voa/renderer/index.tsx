@@ -1,5 +1,4 @@
 // Phía renderer của VOA: khóa video A1–A2
-import { Clapperboard } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
 
@@ -13,13 +12,6 @@ export const voaRenderer: ModuleRenderer = {
     { path: '/voa', Component: VoaPage },
     { path: '/voa/:id', Component: VoaLessonPage },
   ],
-  nav: [
-    {
-      path: '/voa',
-      label: { en: 'VOA video course', vi: 'Khóa video VOA' },
-      icon: Clapperboard,
-      group: 'skills',
-      order: 9,
-    },
-  ],
+  // Không có mục riêng trên thanh bên: Khóa video VOA là một tab của mục Hành trình (Q2)
+  nav: [],
 }

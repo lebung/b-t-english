@@ -1,8 +1,8 @@
 // Trang Phiêu lưu: banner, bản đồ, nhiệm vụ, thành tựu, phần thưởng
-import { BarChart3, Swords } from 'lucide-react'
+import { Swords } from 'lucide-react'
 import { useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Button, ErrorState, PageHeader, Section, Skeleton } from '@/components/ui'
+import { ErrorState, PageHeader, Section, Skeleton } from '@/components/ui'
+import { SectionTabs } from '@/components/shell/SectionTabs'
 import { useL } from '@/i18n'
 import { useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -16,7 +16,6 @@ import { normalizeRegions } from '../lib/regions'
 // Trang Phiêu lưu
 export default function GamePage() {
   const L = useL()
-  const navigate = useNavigate()
   // Tóm tắt game của store đổi sau mỗi lần thưởng: tải lại khi XP đổi
   const xpTick = useApp((s) => s.game?.totalXp ?? 0)
   const game = useApi('progress:game', undefined, [xpTick])
@@ -27,6 +26,7 @@ export default function GamePage() {
   return (
     <>
       <div data-testid="page-game">
+        <SectionTabs section="progress" />
         <PageHeader
           icon={<Swords />}
           title={L('Adventure', 'Phiêu lưu')}
@@ -34,16 +34,6 @@ export default function GamePage() {
             'Every lesson moves you across the map – from your first words to B2 / IELTS 6.5.',
             'Mỗi bài học đưa bạn đi tiếp trên bản đồ – từ những từ đầu tiên tới B2 / IELTS 6.5.',
           )}
-          actions={
-            <Button
-              variant="secondary"
-              icon={<BarChart3 className="size-4" />}
-              onClick={() => navigate('/stats')}
-              data-testid="open-stats"
-            >
-              {L('Statistics', 'Thống kê')}
-            </Button>
-          }
         />
 
         {game.error && !game.data ? (

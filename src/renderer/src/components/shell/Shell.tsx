@@ -1,8 +1,19 @@
 // Khung app: sidebar từ manifest module, thanh trên (tìm kiếm, streak, XP), toast, chúc mừng, phím tắt
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, ChevronsUpDown, Flame, Heart, Keyboard, Search, Settings, Star } from 'lucide-react'
+import {
+  Check,
+  ChevronsUpDown,
+  Flame,
+  Heart,
+  Keyboard,
+  Menu,
+  PanelLeftClose,
+  Search,
+  Settings,
+  Star,
+} from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { levelTitleBi } from '@modules/game/renderer/lib/meta'
 import { MODULES_RENDERER } from '@modules/registry.renderer'
 import type { ModuleNavItem } from '@modules/types.renderer'
@@ -11,7 +22,8 @@ import { useL, useTx } from '../../i18n'
 import { isGuardedShortcut, requestFocusExit } from '../../lib/focusExit'
 import { useApp } from '../../lib/store'
 import { DEFAULT_MODE, MODES, modeEntry } from '../../lib/modes'
-import { cx, Kbd, Modal, ProgressBar, useEscapeLayer } from '../ui'
+import { activeNavPath } from '../../lib/navSections'
+import { cx, IconButton, Kbd, Modal, ProgressBar, useEscapeLayer } from '../ui'
 import { BrandMark } from './BrandMark'
 import { CommandPalette } from './CommandPalette'
 import { RewardCelebration } from './RewardCelebration'
@@ -72,7 +84,7 @@ function useNav(): ModuleNavItem[] {
 }
 
 // Thương hiệu kiêm nút đổi chế độ: hiện chế độ hiện tại, bấm mở menu các chế độ
-function ModeSwitcher() {
+function ModeSwitcher({ compact = true }: { compact?: boolean }) {
   const tx = useTx()
   const L = useL()
   const mode = useAppMode()
@@ -107,7 +119,7 @@ function ModeSwitcher() {
     items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus()
   }
   return (
-    <div ref={box} className="relative mb-4">
+    <div ref={box} className="relative mb-3">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -118,12 +130,13 @@ function ModeSwitcher() {
         data-testid="mode-switcher"
         data-mode={mode}
         className={cx(
-          'flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left transition-colors hover:bg-surface-2 max-[900px]:justify-center max-[900px]:px-0',
+          'flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left transition-colors hover:bg-surface-2',
+          compact && 'max-[900px]:justify-center max-[900px]:px-0',
           open && 'bg-surface-2',
         )}
       >
         <BrandMark className="size-8 shrink-0" mode={mode} />
-        <span className="min-w-0 flex-1 max-[900px]:hidden">
+        <span className={cx('min-w-0 flex-1', compact && 'max-[900px]:hidden')}>
           {/* B&T cố định (luôn Segoe UI); từ chế độ dùng font heading của chế độ */}
           <span className="block truncate text-lg leading-tight font-semibold">
             <span className="font-[Segoe_UI_Variable_Display,Segoe_UI,sans-serif]">B&amp;T</span>{' '}
@@ -131,7 +144,7 @@ function ModeSwitcher() {
           </span>
           <span className="block truncate text-caption text-faint">{tx(current.tag)}</span>
         </span>
-        <ChevronsUpDown className="size-4 shrink-0 text-faint max-[900px]:hidden" />
+        <ChevronsUpDown className={cx('size-4 shrink-0 text-faint', compact && 'max-[900px]:hidden')} />
       </button>
       {open && (
         <div
@@ -181,76 +194,154 @@ function ModeSwitcher() {
 // Thanh trên dùng cùng cột để ô tìm kiếm thẳng mép tiêu đề trang.
 const PAGE_COLUMN = 'mx-auto w-full max-w-6xl px-6 min-[1280px]:px-8 max-[900px]:px-4'
 
-// Sidebar điều hướng
+// Sidebar điều hướng (PLAN 3.2): hàng cao 32px, nhóm sát nhau để thanh bên Tiếng Anh vừa 1024×680 không cuộn;
+// mục sáng theo tiền tố dài nhất (trang con sáng mục cha) và luôn được cuộn vào tầm nhìn.
+// Dưới 900px thanh bên thành dải icon; nút ☰ ở đầu mở lại đủ nhãn dạng lớp phủ.
 function Sidebar() {
   const tx = useTx()
   const L = useL()
   const nav = useNav()
-  const mode = useAppMode()
   const dueCards = useApp((s) => s.dueCards)
   const { pathname } = useLocation()
+  const navRef = useRef<HTMLElement>(null)
+  const [expanded, setExpanded] = useState(false)
+  const active = activeNavPath(nav, pathname)
   const groups = (['home', 'learn', 'practice', 'skills', 'play', 'progress'] as const).map((g) => ({
     g,
     items: nav.filter((n) => n.group === g),
   }))
-  // Mục sáng thêm ở trang con khai trong activeFor (trang thi, trang kết quả)
-  const activeFor = (n: ModuleNavItem) => !!n.activeFor?.some((p) => pathname === p || pathname.startsWith(`${p}/`))
-  // Class của một mục điều hướng
-  const linkCls = ({ isActive }: { isActive: boolean }) =>
+  // Đổi trang thì đóng lớp phủ của dải icon
+  useEffect(() => setExpanded(false), [pathname])
+  useEscapeLayer(expanded, () => setExpanded(false))
+  // Mục đang sáng luôn nằm trong tầm nhìn của thanh bên (khi thanh bên còn phải cuộn: cửa sổ thấp, dải icon)
+  useEffect(() => {
+    navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+  }, [active, expanded])
+  // Class của một mục điều hướng; dải icon (dưới 900px, chưa mở) chỉ hiện icon
+  const linkCls = (isActive: boolean) =>
     cx(
       // Windows 11 NavigationView: nền nhẹ cho mục chọn và vạch nhấn ngắn bên trái
-      'group focus-ring-inset relative flex items-center gap-3 rounded-control px-3 py-[7px] text-body text-text transition-colors max-[900px]:justify-center max-[900px]:px-0',
+      'group focus-ring-inset relative flex h-8 items-center gap-3 rounded-control px-3 text-body text-text transition-colors',
+      !expanded && 'max-[900px]:justify-center max-[900px]:px-0',
       isActive
         ? 'bg-surface-2 font-semibold before:absolute before:top-1/2 before:left-0 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-accent'
         : 'hover:bg-surface-2',
     )
+  const labelCls = cx('flex-1 truncate', !expanded && 'max-[900px]:sr-only')
   return (
-    // Dưới 900 CSS px (cửa sổ phóng to) sidebar thành thanh icon để nội dung còn chỗ
-    <aside className="flex w-60 shrink-0 flex-col px-3 py-4 max-[900px]:w-16 max-[900px]:px-2">
-      <ModeSwitcher />
-      <nav className="flex-1 space-y-5 overflow-y-auto" aria-label="Main">
-        {groups.map(({ g, items }) =>
-          items.length ? (
-            <div key={g}>
-              {GROUP_LABEL[g].en && (
-                <div className="mb-1 px-3 text-caption font-semibold text-faint max-[900px]:sr-only">
-                  {tx(GROUP_LABEL[g])}
-                </div>
-              )}
-              <div className="space-y-0.5">
-                {items.map((n) => (
-                  <NavLink
-                    key={n.path}
-                    to={n.path}
-                    end={n.path === '/' || n.path === modeHomePath(mode)}
-                    className={({ isActive }) => linkCls({ isActive: isActive || activeFor(n) })}
-                    title={tx(n.label)}
-                  >
-                    <n.icon className="size-[18px] shrink-0" />
-                    <span className="flex-1 truncate max-[900px]:sr-only">{tx(n.label)}</span>
-                    {n.badge === 'dueCards' && dueCards > 0 && (
-                      <span className="rounded-full bg-accent px-1.5 text-caption font-bold text-accent-ink max-[900px]:absolute max-[900px]:top-0 max-[900px]:right-0">
-                        {dueCards > 99 ? '99+' : dueCards}
-                      </span>
-                    )}
-                  </NavLink>
-                ))}
-              </div>
-            </div>
-          ) : null,
+    <>
+      {expanded && (
+        // Lớp mờ sau thanh bên mở rộng (chỉ dưới 900px): bấm ra ngoài để đóng
+        <div className="fixed inset-0 z-30 bg-black/30 min-[901px]:hidden" onClick={() => setExpanded(false)} />
+      )}
+      {/* Giữ chỗ của dải icon khi thanh bên mở thành lớp phủ, để nội dung không nhảy */}
+      <div className={cx('hidden w-16 shrink-0', expanded && 'max-[900px]:block')} />
+      <aside
+        className={cx(
+          'flex w-60 shrink-0 flex-col px-3 py-4',
+          expanded
+            ? 'max-[900px]:fixed max-[900px]:w-64 max-[900px]:inset-y-0 max-[900px]:left-0 max-[900px]:z-40 max-[900px]:border-r max-[900px]:border-line max-[900px]:bg-layer max-[900px]:shadow-[var(--shadow-flyout)]'
+            : 'max-[900px]:w-16 max-[900px]:px-2',
         )}
-      </nav>
-      <div className="mt-4 space-y-0.5 border-t border-line pt-3">
-        <NavLink to="/library" className={linkCls} title={L('Favorites', 'Yêu thích')}>
-          <Heart className="size-[18px] shrink-0" />
-          <span className="truncate max-[900px]:sr-only">{L('Favorites', 'Yêu thích')}</span>
-        </NavLink>
-        <NavLink to="/settings" className={linkCls} title={L('Settings', 'Cài đặt')}>
-          <Settings className="size-[18px] shrink-0" />
-          <span className="truncate max-[900px]:sr-only">{L('Settings', 'Cài đặt')}</span>
-        </NavLink>
-      </div>
-    </aside>
+        data-testid="sidebar"
+        data-expanded={expanded || undefined}
+      >
+        {/* Mở rộng: nút thu gọn nằm cùng hàng với nút đổi chế độ để danh sách không phải cuộn */}
+        <div className={cx(expanded && 'max-[900px]:flex max-[900px]:items-start max-[900px]:gap-1')}>
+          <div className="min-w-0 flex-1">
+            <ModeSwitcher compact={!expanded} />
+          </div>
+          {/* Nút ☰ chỉ có dưới 900px: mở dải icon thành thanh bên đủ nhãn (lớp phủ), bấm lần nữa để thu gọn */}
+          <div className={cx('hidden max-[900px]:flex', expanded ? 'mt-1' : 'mb-2 justify-center')}>
+            <IconButton
+              type="button"
+              onClick={() => setExpanded((e) => !e)}
+              aria-expanded={expanded}
+              label={
+                expanded ? L('Collapse navigation', 'Thu gọn thanh bên') : L('Expand navigation', 'Mở rộng thanh bên')
+              }
+              className="focus-ring-inset"
+              data-testid="sidebar-expand"
+            >
+              {expanded ? <PanelLeftClose className="size-[18px]" /> : <Menu className="size-[18px]" />}
+            </IconButton>
+          </div>
+        </div>
+        <nav
+          ref={navRef}
+          // Dải icon hẹp: thanh cuộn ẩn (chiếm chỗ của icon); mục đang sáng vẫn tự cuộn vào tầm nhìn
+          className={cx('flex-1 space-y-3 overflow-y-auto', !expanded && 'max-[900px]:[scrollbar-width:none]')}
+          aria-label="Main"
+        >
+          {groups.map(({ g, items }) => {
+            if (!items.length) return null
+            // Nhóm chỉ có một mục trùng tên nhóm (Tiếng Anh: "Tiến độ") thì bỏ tiêu đề nhóm
+            const heading = GROUP_LABEL[g].en && !(items.length === 1 && items[0]!.label.en === GROUP_LABEL[g].en)
+            return (
+              <div
+                key={g}
+                className={cx(
+                  !heading &&
+                    g !== 'home' &&
+                    !expanded &&
+                    'max-[900px]:border-t max-[900px]:border-line max-[900px]:pt-3',
+                )}
+              >
+                {heading ? (
+                  <div
+                    className={cx(
+                      'mb-0.5 px-3 text-caption font-semibold text-faint',
+                      // Dải icon: nhãn nhóm thành vạch mảnh để vẫn thấy ranh giới nhóm
+                      !expanded &&
+                        'max-[900px]:mx-2 max-[900px]:mb-2 max-[900px]:h-px max-[900px]:overflow-hidden max-[900px]:bg-line max-[900px]:px-0 max-[900px]:text-transparent',
+                    )}
+                  >
+                    {tx(GROUP_LABEL[g])}
+                  </div>
+                ) : null}
+                <div className="space-y-0.5">
+                  {items.map((n) => {
+                    const on = n.path === active
+                    return (
+                      <Link
+                        key={n.path}
+                        to={n.path}
+                        aria-current={on ? 'page' : undefined}
+                        className={linkCls(on)}
+                        title={tx(n.label)}
+                      >
+                        <n.icon className="size-[18px] shrink-0" />
+                        <span className={labelCls}>{tx(n.label)}</span>
+                        {n.badge === 'dueCards' && dueCards > 0 && (
+                          <span
+                            className={cx(
+                              'rounded-full bg-accent px-1.5 text-caption font-bold text-accent-ink',
+                              !expanded && 'max-[900px]:absolute max-[900px]:top-0 max-[900px]:right-0',
+                            )}
+                          >
+                            {dueCards > 99 ? '99+' : dueCards}
+                          </span>
+                        )}
+                      </Link>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })}
+        </nav>
+        <div className="mt-3 space-y-0.5 border-t border-line pt-3">
+          <NavLink to="/library" className={({ isActive }) => linkCls(isActive)} title={L('Favorites', 'Yêu thích')}>
+            <Heart className="size-[18px] shrink-0" />
+            <span className={labelCls}>{L('Favorites', 'Yêu thích')}</span>
+          </NavLink>
+          <NavLink to="/settings" className={({ isActive }) => linkCls(isActive)} title={L('Settings', 'Cài đặt')}>
+            <Settings className="size-[18px] shrink-0" />
+            <span className={labelCls}>{L('Settings', 'Cài đặt')}</span>
+          </NavLink>
+        </div>
+      </aside>
+    </>
   )
 }
 

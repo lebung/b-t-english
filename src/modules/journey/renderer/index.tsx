@@ -2,6 +2,7 @@
 import { NAMES } from '@shared/names'
 import { BookA, LayoutDashboard, Map } from 'lucide-react'
 import { lazy } from 'react'
+import { sectionActiveFor } from '@/lib/navSections'
 import type { ModuleRenderer } from '../../types.renderer'
 
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
@@ -24,7 +25,15 @@ export const journeyRenderer: ModuleRenderer = {
   ],
   nav: [
     { path: '/', label: NAMES.common.today, icon: LayoutDashboard, group: 'home', order: 0 },
-    { path: '/journey', label: { en: 'Journey', vi: 'Hành trình' }, icon: Map, group: 'home', order: 1 },
+    // Mục gộp (Q2): Hành trình · Giáo trình · Khóa video VOA là tab của mục này, đường dẫn /voa giữ nguyên
+    {
+      path: '/journey',
+      label: { en: 'Journey', vi: 'Hành trình' },
+      icon: Map,
+      group: 'home',
+      order: 1,
+      activeFor: sectionActiveFor('journey', '/journey'),
+    },
   ],
   modeHome: {
     mode: 'english',

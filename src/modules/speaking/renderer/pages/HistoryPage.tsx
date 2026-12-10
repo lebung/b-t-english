@@ -29,7 +29,7 @@ export default function HistoryPage() {
   return (
     <div data-testid="page-speaking">
       <PageHeader
-        back={{ to: '/speaking', label: L('Speaking Studio', 'Phòng nói') }}
+        back={{ to: '/speaking', label: L('Speaking', 'Nói') }}
         icon={<History />}
         title={L('Speaking history', 'Lịch sử luyện nói')}
       />

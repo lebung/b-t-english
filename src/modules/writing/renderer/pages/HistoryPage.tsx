@@ -1,5 +1,5 @@
 // Lịch sử viết: mọi bài nộp với điểm và biểu đồ xu hướng điểm AI
-import { ArrowLeft, FileText, GraduationCap, PenLine, Sigma, Trash2, TrendingUp } from 'lucide-react'
+import { FileText, GraduationCap, PenLine, Sigma, Trash2, TrendingUp } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AiBadge } from '@/components/learning'
@@ -60,15 +60,8 @@ export default function HistoryPage() {
 
   return (
     <div data-testid="page-writing">
-      <Button
-        variant="ghost"
-        className="mb-3"
-        icon={<ArrowLeft className="size-4" />}
-        onClick={() => navigate('/writing')}
-      >
-        {L('Writing Workshop', 'Xưởng viết')}
-      </Button>
       <PageHeader
+        back={{ to: '/writing', label: L('Writing', 'Viết') }}
         icon={<FileText />}
         title={L('Writing history', 'Lịch sử bài viết')}
         subtitle={L(

@@ -11,13 +11,12 @@ import {
   Leaf,
   Mic,
   Sparkles,
-  Swords,
 } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { addDays, localDateKey } from '@core/dates'
 import { SKILLS, type StatsOverview } from '@shared/types'
-import { Button, Card, ErrorState, PageHeader, Section, SegmentedControl, Skeleton, StatTile } from '@/components/ui'
+import { Card, ErrorState, PageHeader, Section, SegmentedControl, Skeleton, StatTile } from '@/components/ui'
+import { SectionTabs } from '@/components/shell/SectionTabs'
 import { useFormat, useL, useTx } from '@/i18n'
 import { useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -167,7 +166,6 @@ export default function StatsPage() {
   const L = useL()
   const tx = useTx()
   const fmt = useFormat()
-  const navigate = useNavigate()
   const [range, setRange] = useState<Range>('7')
   const xpTick = useApp((s) => s.game?.totalXp ?? 0)
   const dailyMinutes = useApp((s) => s.profile?.dailyMinutes ?? 0)
@@ -190,18 +188,14 @@ export default function StatsPage() {
   return (
     <>
       <div data-testid="page-stats">
+        <SectionTabs section="progress" />
         <PageHeader
           icon={<BarChart3 />}
-          title={L('Statistics', 'Thống kê')}
+          title={L('Progress', 'Tiến độ')}
           subtitle={L(
             'How your English is growing – time, XP, skills and habits.',
             'Tiếng Anh của bạn tiến bộ ra sao – thời gian, XP, kỹ năng và thói quen.',
           )}
-          actions={
-            <Button variant="secondary" icon={<Swords className="size-4" />} onClick={() => navigate('/game')}>
-              {L('Adventure', 'Phiêu lưu')}
-            </Button>
-          }
         />
 
         {stats.error && !s ? (
@@ -217,7 +211,7 @@ export default function StatsPage() {
           </div>
         ) : (
           <>
-            <Section title={L('Overview', 'Tổng quan')}>
+            <Section title={L('All-time totals', 'Từ trước tới nay')}>
               <Kpis stats={s} />
             </Section>
 

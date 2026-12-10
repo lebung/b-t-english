@@ -56,7 +56,7 @@ export default function ResultPage() {
   if (!Number.isInteger(numericId) || numericId <= 0 || q.error)
     return (
       <div data-testid="page-writing" className="max-w-page-reading space-y-4">
-        <BackLink to="/writing" label={L('Writing Workshop', 'Xưởng viết')} />
+        <BackLink to="/writing" label={L('Writing', 'Viết')} />
         {q.error ? (
           <ErrorState error={q.error} onRetry={q.reload} />
         ) : (
@@ -101,7 +101,7 @@ function Result({
   return (
     <div data-testid="page-writing" className="space-y-6">
       <PageHeader
-        back={{ to: '/writing', label: L('Writing Workshop', 'Xưởng viết') }}
+        back={{ to: '/writing', label: L('Writing', 'Viết') }}
         meta={
           <>
             <Badge tone="accent">

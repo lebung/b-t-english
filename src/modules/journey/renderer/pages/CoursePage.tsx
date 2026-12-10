@@ -18,6 +18,7 @@ import {
   TabList,
   cx,
 } from '@/components/ui'
+import { SectionTabs } from '@/components/shell/SectionTabs'
 import { useL, useTx } from '@/i18n'
 import { useApi } from '@/lib/api'
 import type { CourseLessonStatus, CourseLevelView } from '../../contract'
@@ -42,8 +43,8 @@ export default function CoursePage() {
   return (
     <div data-testid="page-journey">
       <UnitTestModal target={testTarget} onClose={() => setTestTarget(null)} onPassed={() => void course.reload()} />
+      <SectionTabs section="journey" />
       <PageHeader
-        back={{ to: '/journey', label: L('Journey', 'Hành trình') }}
         icon={<GraduationCap />}
         title={L('Course', 'Giáo trình')}
         subtitle={L(

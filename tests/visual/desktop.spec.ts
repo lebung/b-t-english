@@ -354,7 +354,10 @@ test('desktop screenshots', async () => {
           route: '/istqb/history',
           noTall: true,
           act: async (page) => {
-            await page.getByTestId('istqb-history-filter').getByRole('button', { name: /Bộ lọc/ }).click()
+            await page
+              .getByTestId('istqb-history-filter')
+              .getByRole('button', { name: /Bộ lọc/ })
+              .click()
             await page.waitForTimeout(200)
           },
         },
@@ -513,6 +516,21 @@ test('desktop screenshots', async () => {
         },
       },
       { mode: 'shared', screen: 'narrow-880-english', route: '/', at: { w: 880, h: 680 } },
+      // Dải icon dưới 900px mở lại đủ nhãn bằng nút ☰ (PLAN 3.2, d-shell-ds-19)
+      {
+        mode: 'shared',
+        screen: 'narrow-880-english-expanded',
+        route: '/stats',
+        at: { w: 880, h: 680 },
+        noTall: true,
+        act: async (page) => {
+          await page.getByTestId('sidebar-expand').click({ timeout: 5000 })
+          await page.waitForTimeout(200)
+        },
+        after: async (page) => {
+          await page.keyboard.press('Escape')
+        },
+      },
     ]
     const code: Screen[] = [
       ...ROUTES.code,
