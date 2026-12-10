@@ -1,7 +1,9 @@
-// Tổng quan Grammar Kingdom: lâu đài, độ thành thạo, chủ đề gợi ý, lỗi lặp lại
+// Tổng quan Grammar Kingdom theo khuôn thư viện (PLAN UX 4.5): Gợi ý tiếp theo → số liệu một dòng →
+// lỗi lặp lại → con đường vương quốc
 import { motion } from 'framer-motion'
-import { ArrowRight, Castle, Check, Crown, Flame, Shield, Sparkles, Swords, Target } from 'lucide-react'
+import { ArrowRight, Castle, Check, Crown, Flame, Swords, Shield } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { ContinueCard, LibraryHeader } from '@/components/learning'
 import {
   Badge,
   Button,
@@ -10,11 +12,8 @@ import {
   EmptyState,
   ErrorState,
   LoadingBlock,
-  PageHeader,
-  ProgressBar,
   ProgressRing,
   Section,
-  StatTile,
   cx,
 } from '@/components/ui'
 import { useL, useTx } from '@/i18n'
@@ -31,19 +30,64 @@ export default function KingdomPage() {
 
   return (
     <div data-testid="page-grammar">
-      <PageHeader
-        icon={<Shield />}
-        title={L('Grammar', 'Ngữ pháp')}
-        subtitle={L(
-          'Grammar Kingdom · Conquer each castle – from your first sentences to IELTS-ready structures.',
-          'Vương quốc ngữ pháp · Chinh phục từng lâu đài – từ những câu đầu tiên đến cấu trúc sẵn sàng cho IELTS.',
-        )}
-        actions={
-          data && (
-            <div className="flex items-center gap-2 text-body text-muted">
-              {L('Your grammar level', 'Trình độ ngữ pháp')} <CefrBadge level={data.level} />
-            </div>
-          )
+      <LibraryHeader
+        header={{
+          icon: <Shield />,
+          title: L('Grammar', 'Ngữ pháp'),
+          subtitle: L(
+            'Grammar Kingdom · Conquer each castle – from your first sentences to IELTS-ready structures.',
+            'Vương quốc ngữ pháp · Chinh phục từng lâu đài – từ những câu đầu tiên đến cấu trúc sẵn sàng cho IELTS.',
+          ),
+        }}
+        continueCard={
+          data &&
+          data.castles.length > 0 &&
+          (data.recommended ? (
+            <ContinueCard
+              label={L('Recommended next', 'Gợi ý tiếp theo')}
+              title={
+                <span className="inline-flex flex-wrap items-center gap-2">
+                  {data.recommended.title} <CefrBadge level={data.recommended.cefr} />
+                </span>
+              }
+              meta={L(data.recommended.reasonEn, data.recommended.reasonVi)}
+              action={L('Enter the castle', 'Vào lâu đài')}
+              icon={<Swords className="size-4" />}
+              onAction={() => navigate(`/grammar/${data.recommended?.topicId}`)}
+              testId="grammar-next"
+              actionTestId="grammar-recommended"
+            />
+          ) : (
+            <Card tone="success" padding="sm" className="flex items-center gap-4">
+              <Crown className="size-8 shrink-0 text-warning" />
+              <div>
+                <div className="font-semibold">{L('The whole kingdom is yours!', 'Cả vương quốc đã là của bạn!')}</div>
+                <p className="text-body text-muted">
+                  {L(
+                    'Every topic is mastered. Review any castle to stay sharp.',
+                    'Bạn đã thành thạo mọi chủ điểm. Hãy ôn lại để giữ phong độ.',
+                  )}
+                </p>
+              </div>
+            </Card>
+          ))
+        }
+        stats={
+          data && data.castles.length > 0
+            ? [
+                { label: L('Grammar level', 'Trình độ ngữ pháp'), value: data.level },
+                {
+                  label: L('Mastered', 'Thành thạo'),
+                  value: `${data.totals.mastered}/${data.totals.topics}`,
+                  sub: L('topics ≥ 80%', 'chủ điểm ≥ 80%'),
+                },
+                { label: L('Drills', 'Lượt luyện'), value: data.totals.attempts },
+                {
+                  label: L('Kingdom conquered', 'Đã chinh phục'),
+                  value: `${Math.round((data.totals.mastered / Math.max(1, data.totals.topics)) * 100)}%`,
+                },
+              ]
+            : undefined
         }
       />
       {loading && !data ? (
@@ -59,80 +103,6 @@ export default function KingdomPage() {
         />
       ) : (
         <>
-          <div className="mb-8 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-            {data.recommended ? (
-              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-                <Card className="relative h-full overflow-hidden">
-                  <div className="relative flex h-full flex-col">
-                    <div className="mb-2 flex items-center gap-2 text-caption font-semibold text-accent">
-                      {data.recommended.reason === 'mistakes' ? (
-                        <Target className="size-4" />
-                      ) : (
-                        <Sparkles className="size-4" />
-                      )}
-                      {L('Recommended next', 'Gợi ý tiếp theo')}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <h2 className="font-display text-2xl font-semibold">{data.recommended.title}</h2>
-                      <CefrBadge level={data.recommended.cefr} />
-                    </div>
-                    <p className="mt-2 text-body text-muted">
-                      {L(data.recommended.reasonEn, data.recommended.reasonVi)}
-                    </p>
-                    <div className="mt-auto pt-5">
-                      <Button
-                        variant="primary"
-                        icon={<Swords className="size-4" />}
-                        onClick={() => navigate(`/grammar/${data.recommended?.topicId}`)}
-                        data-testid="grammar-recommended"
-                      >
-                        {L('Enter the castle', 'Vào lâu đài')}
-                      </Button>
-                    </div>
-                  </div>
-                </Card>
-              </motion.div>
-            ) : (
-              <Card className="flex items-center gap-4">
-                <Crown className="size-10 text-warning" />
-                <div>
-                  <div className="font-display text-subtitle font-semibold">
-                    {L('The whole kingdom is yours!', 'Cả vương quốc đã là của bạn!')}
-                  </div>
-                  <p className="text-body text-muted">
-                    {L(
-                      'Every topic is mastered. Review any castle to stay sharp.',
-                      'Bạn đã thành thạo mọi chủ điểm. Hãy ôn lại để giữ phong độ.',
-                    )}
-                  </p>
-                </div>
-              </Card>
-            )}
-            <div className="grid grid-cols-2 gap-3">
-              <StatTile
-                icon={<Crown />}
-                label={L('Mastered', 'Thành thạo')}
-                value={`${data.totals.mastered}/${data.totals.topics}`}
-                sub={L('topics ≥ 80%', 'chủ điểm ≥ 80%')}
-              />
-              <StatTile
-                icon={<Swords />}
-                label={L('Drills', 'Lượt luyện')}
-                value={data.totals.attempts}
-                sub={L(`${data.totals.exercises} exercises`, `${data.totals.exercises} bài tập`)}
-              />
-              <div className="col-span-2 rounded-card border border-line bg-surface p-4">
-                <div className="mb-2 flex items-center justify-between text-caption font-semibold text-muted">
-                  <span>{L('Kingdom conquered', 'Đã chinh phục')}</span>
-                  <span className="tabular-nums">
-                    {Math.round((data.totals.mastered / Math.max(1, data.totals.topics)) * 100)}%
-                  </span>
-                </div>
-                <ProgressBar value={data.totals.mastered} max={data.totals.topics} />
-              </div>
-            </div>
-          </div>
-
           {data.recurringMistakes.length > 0 && (
             <Section title={L('Your recurring mistakes', 'Lỗi bạn hay lặp lại')}>
               <div className="grid gap-2 md:grid-cols-2">
@@ -241,16 +211,14 @@ function TopicTile({
   recommended: boolean
   onOpen: () => void
 }) {
-  const L = useL()
   return (
     <button
       onClick={onOpen}
       data-testid={`grammar-topic-${topic.id}`}
       className={cx(
-        'group flex items-center gap-3 rounded-card border bg-surface-2 p-3 text-left transition hover:-translate-y-0.5 hover:border-line-strong',
-        recommended
-          ? 'border-accent/60 shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_18%,transparent)]'
-          : 'border-line',
+        // Thẻ chỉ đổi viền khi rê chuột, không nhô lên; chủ điểm được gợi ý có nền nhấn nhạt (không phát sáng)
+        'group flex items-center gap-3 rounded-card border p-3 text-left transition-colors hover:border-line-strong',
+        recommended ? 'border-accent/50 bg-accent/10' : 'border-line bg-surface-2',
       )}
     >
       <ProgressRing value={topic.mastery} size={44} stroke={4}>
@@ -266,10 +234,9 @@ function TopicTile({
               {topic.mistakeCount}
             </span>
           )}
-          {topic.status === 'new' && <span>{L('New', 'Mới')}</span>}
         </span>
       </span>
-      <ArrowRight className="size-4 text-faint transition group-hover:translate-x-0.5 group-hover:text-accent" />
+      <ArrowRight className="size-4 text-muted transition-colors group-hover:text-accent" />
     </button>
   )
 }

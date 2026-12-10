@@ -1,4 +1,5 @@
-// Lộ trình khóa học A1 → C2: unit, bài và tiến độ
+// Giáo trình A1 → C2: unit, bài và tiến độ. Khuôn thư viện (PLAN UX 4.5): Làm tiếp (bài có bước dở trên máy) hoặc
+// bài tiếp theo của cấp → số liệu một dòng → cấp → chương và bài
 import { motion } from 'framer-motion'
 import {
   CheckCircle2,
@@ -10,28 +11,19 @@ import {
   Sparkles,
   Trophy,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { Cefr } from '@shared/content'
 import { CEFR_LEVELS } from '@shared/content'
-import {
-  Badge,
-  Button,
-  Card,
-  CefrBadge,
-  ErrorState,
-  LoadingBlock,
-  PageHeader,
-  ProgressBar,
-  ProgressRing,
-  TabList,
-  cx,
-} from '@/components/ui'
+import { ContinueCard, LibraryHeader } from '@/components/learning'
+import { Badge, Button, Card, CefrBadge, ErrorState, LoadingBlock, ProgressBar, TabList, cx } from '@/components/ui'
 import { SectionTabs } from '@/components/shell/SectionTabs'
 import { useL, useTx } from '@/i18n'
 import { useApi } from '@/lib/api'
 import type { CourseLessonStatus, CourseLevelView } from '../../contract'
 import { UnitTestModal, type TestTarget } from '../components/UnitTestModal'
+import { listLessonSteps, type LessonStepsState } from '../lessonSteps'
+import { latestPartialLesson } from '../todayStep'
 import { CEFR_INFO } from '../shared'
 
 // Giáo trình theo cấp
@@ -48,38 +40,82 @@ export default function CoursePage() {
     return course.data?.recommendedLevel ?? null
   }, [levelParam, course.data?.recommendedLevel])
   const level = course.data?.levels.find((l) => l.cefr === selected) ?? course.data?.levels[0]
+  // Bài có bước dở trên máy (cùng nguồn với trang Hôm nay); đọc một lần khi mở trang
+  const [partial, setPartial] = useState<{ id: string; state: LessonStepsState } | null>(null)
+  useEffect(() => setPartial(latestPartialLesson(listLessonSteps())), [])
+
+  const lessons = course.data?.levels.flatMap((lv) =>
+    lv.units.flatMap((u) => u.lessons.map((l) => ({ ...l, cefr: lv.cefr, unit: u }))),
+  )
+  const resume = partial ? lessons?.find((l) => l.id === partial.id && !l.completed) : undefined
+  const levelLessons = level?.units.flatMap((u) => u.lessons.map((l) => ({ ...l, unit: u })))
+  const next = levelLessons?.find((l) => !l.completed)
+
+  const continueCard =
+    course.data && level ? (
+      resume && partial ? (
+        <ContinueCard
+          label={L('Continue', 'Làm tiếp')}
+          title={resume.title}
+          meta={L(
+            `${resume.cefr} · Unit ${resume.unit.order} · ${partial.state.done.length} steps done`,
+            `${resume.cefr} · Chương ${resume.unit.order} · đã xong ${partial.state.done.length} bước`,
+          )}
+          action={L('Continue this lesson', 'Học tiếp bài này')}
+          icon={<PlayCircle className="size-4" />}
+          onAction={() => navigate(`/journey/course/${resume.id}`)}
+          testId="course-resume"
+          actionTestId="course-continue"
+        />
+      ) : next ? (
+        <ContinueCard
+          label={
+            level.completed
+              ? L(`Continue · ${level.cefr}`, `Học tiếp · ${level.cefr}`)
+              : L(`Start · ${level.cefr}`, `Bắt đầu · ${level.cefr}`)
+          }
+          title={next.title}
+          meta={L(`Unit ${next.unit.order} · ${next.unit.title}`, `Chương ${next.unit.order} · ${next.unit.title}`)}
+          action={level.completed ? L('Continue', 'Học tiếp') : L('Start level', 'Bắt đầu cấp độ')}
+          icon={<PlayCircle className="size-4" />}
+          onAction={() => navigate(`/journey/course/${next.id}`)}
+          testId="course-next"
+          actionTestId="course-continue"
+        />
+      ) : (
+        <Card tone="success" padding="sm">
+          <p className="text-body font-semibold text-success">
+            {L(`You have finished level ${level.cefr}.`, `Bạn đã học xong cấp ${level.cefr}.`)}
+          </p>
+        </Card>
+      )
+    ) : undefined
 
   return (
     <div data-testid="page-journey">
       <UnitTestModal target={testTarget} onClose={() => setTestTarget(null)} onPassed={() => void course.reload()} />
-      <SectionTabs section="journey" />
-      <PageHeader
-        icon={<GraduationCap />}
-        title={L('Course', 'Giáo trình')}
-        subtitle={L(
-          'A complete A1 → C2 syllabus. Each lesson is a short session: words, listening, speaking and a quick check.',
-          'Giáo trình đầy đủ từ A1 đến C2. Mỗi bài là một phiên ngắn: học từ, nghe, nói và câu hỏi nhanh.',
-        )}
-        actions={
-          course.data && (
-            <div className="flex items-center gap-3 rounded-card border border-line bg-surface px-4 py-2">
-              <ProgressRing
-                value={course.data.total ? course.data.completed / course.data.total : 0}
-                size={44}
-                stroke={4}
-              >
-                <span className="text-caption">
-                  {course.data.total ? Math.round((course.data.completed / course.data.total) * 100) : 0}%
-                </span>
-              </ProgressRing>
-              <div className="text-caption text-muted">
-                <div className="font-semibold text-text tabular-nums">
-                  {course.data.completed}/{course.data.total}
-                </div>
-                {L('lessons done', 'bài đã học')}
-              </div>
-            </div>
-          )
+      <LibraryHeader
+        top={<SectionTabs section="journey" />}
+        header={{
+          icon: <GraduationCap />,
+          title: L('Course', 'Giáo trình'),
+          subtitle: L(
+            'A complete A1 → C2 syllabus. Each lesson is a short session: words, listening, speaking and a quick check.',
+            'Giáo trình đầy đủ từ A1 đến C2. Mỗi bài là một phiên ngắn: học từ, nghe, nói và câu hỏi nhanh.',
+          ),
+        }}
+        continueCard={continueCard}
+        stats={
+          course.data
+            ? [
+                { label: L('Your level', 'Trình độ của bạn'), value: course.data.recommendedLevel },
+                {
+                  label: L('Whole course', 'Cả giáo trình'),
+                  value: `${course.data.completed}/${course.data.total}`,
+                  sub: L('lessons done', 'bài đã học'),
+                },
+              ]
+            : undefined
         }
       />
 
@@ -108,6 +144,7 @@ export default function CoursePage() {
           />
           <LevelView
             level={level}
+            nextId={next?.id}
             recommended={level.cefr === course.data.recommendedLevel}
             onOpen={(id) => navigate(`/journey/course/${id}`)}
             onTestOut={(id) => setTestTarget({ kind: 'unit', id })}
@@ -141,12 +178,15 @@ function LessonIcon({ status }: { status: CourseLessonStatus }) {
 // Các unit và bài của một cấp
 function LevelView({
   level,
+  nextId,
   recommended,
   onOpen,
   onTestOut,
   onCheckpoint,
 }: {
   level: CourseLevelView
+  /** Bài tiếp theo của cấp (nút chính ở thẻ Làm tiếp phía trên) */
+  nextId?: string
   recommended: boolean
   onOpen: (lessonId: string) => void
   onTestOut: (unitId: string) => void
@@ -155,12 +195,10 @@ function LevelView({
   const L = useL()
   const tx = useTx()
   const info = CEFR_INFO[level.cefr]
-  // bài chưa xong đầu tiên là chỗ "tiếp tục" trỏ tới
-  const next = level.units.flatMap((u) => u.lessons).find((l) => !l.completed)
   return (
     <motion.div key={level.cefr} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
-      {/* Đầu cấp (PLAN 4.1, d-en-home-19): tên cấp trên cùng; dưới là mô tả (trái) và tiến độ + nút chính (phải).
-          Vùng hẹp thì khối tiến độ lên trước mô tả để nút chính không rơi xuống dưới nút phụ. */}
+      {/* Đầu cấp (PLAN 4.1, d-en-home-19): tên cấp trên cùng; dưới là mô tả (trái) và tiến độ (phải). Nút chính "Học tiếp"
+          nằm ở thẻ Làm tiếp đầu trang (PLAN 4.5); vùng hẹp thì khối tiến độ lên trước mô tả. */}
       <Card className="@container mb-6" padding="lg">
         <div className="flex flex-wrap items-center gap-2">
           <CefrBadge level={level.cefr} className="text-body" />
@@ -198,18 +236,6 @@ function LevelView({
               </span>
             </div>
             <ProgressBar value={level.completed} max={level.total} />
-            {next && (
-              <Button
-                variant="primary"
-                className="mt-3 w-full"
-                onClick={() => onOpen(next.id)}
-                title={next.title}
-                data-testid="course-continue"
-              >
-                {level.completed ? L('Continue', 'Học tiếp') : L('Start level', 'Bắt đầu cấp độ')}{' '}
-                <ChevronRight className="size-4" />
-              </Button>
-            )}
           </div>
         </div>
       </Card>
@@ -257,7 +283,7 @@ function LevelView({
                 <ul className="mt-3 space-y-0.5">
                   {u.lessons.map((l) => {
                     // Bài tiếp theo của cấp: nền nhấn nhạt, biểu tượng phát và nhãn "Tiếp theo" (d-en-home-19)
-                    const isNext = next?.id === l.id
+                    const isNext = nextId === l.id
                     return (
                       <li key={l.id}>
                         <button
