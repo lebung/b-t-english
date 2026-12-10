@@ -287,7 +287,7 @@ export default function IstqbExam() {
         setExit(true)
       }}
     >
-      <div className="flex min-h-full flex-col" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div className="flex min-h-full flex-col" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} data-exam-body>
         <div className="flex-1 space-y-3">
           <ItemMeta
             it={it}
