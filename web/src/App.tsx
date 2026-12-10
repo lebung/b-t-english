@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { HashRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { useFocusSlot } from './components/Focus'
 import { useActionSlot, usePage } from './components/Page'
 import { cx, Sheet } from './components/ui'
 import { useT, type MsgKey } from './i18n'
@@ -138,9 +139,10 @@ const tabActive = (tab: Tab, path: string) => {
   return [...(home ? [] : [tab.to]), ...(tab.also ?? [])].some((p) => path === p || path.startsWith(`${p}/`))
 }
 
-// Trang chi tiết: tiêu đề riêng và nút quay lại; trang làm bài ẩn thanh tab để tập trung
-const DETAIL: { prefix: string; key: MsgKey; back: string; focus?: boolean }[] = [
-  { prefix: '/istqb/exam', key: 'title.exam', back: '/istqb/practice', focus: true },
+// Trang chi tiết: tiêu đề riêng và nút quay lại; trang làm bài ẩn thanh tab để tập trung.
+// compact: header thu gọn của FocusLayout (PLAN UX 2.1) ngay từ khung đầu, không nháy thanh trên thường.
+const DETAIL: { prefix: string; key: MsgKey; back: string; focus?: boolean; compact?: boolean }[] = [
+  { prefix: '/istqb/exam', key: 'title.exam', back: '/istqb/practice', focus: true, compact: true },
   { prefix: '/istqb/result/', key: 'title.result', back: '/istqb/history' },
   { prefix: '/istqb/learn/', key: 'title.lesson', back: '/istqb/learn' },
   { prefix: '/code/learn/', key: 'title.lesson', back: '/code/learn' },
@@ -214,6 +216,15 @@ function pendingActions(queue: PushRow[]): number {
   ).length
   // Số liệu thói quen (coach_*) ghi ngầm, không tính là việc chờ gửi
   return n || queue.filter((r) => !r.tbl.startsWith('coach_')).length
+}
+
+// Trạng thái đồng bộ gọn: header tập trung không có nhãn đồng bộ nhưng vẫn ghi data-sync (test chờ đồng bộ xong)
+function useSyncState(): 'offline' | 'syncing' | 'pending' | 'error' | 'ok' {
+  const syncing = useApp((s) => s.syncing)
+  const online = useApp((s) => s.online)
+  const pending = useApp((s) => pendingActions(s.queue))
+  const error = useApp((s) => s.error)
+  return !online ? 'offline' : syncing ? 'syncing' : pending > 0 ? 'pending' : error ? 'error' : 'ok'
 }
 
 // Nhãn trạng thái đồng bộ ở thanh trên; bấm để sync ngay
@@ -358,6 +369,10 @@ function Shell({ children }: { children: ReactNode }) {
   // ActionBar của trang gắn vào đây (portal); có thanh thì <main> bỏ đệm đáy lớn
   const bars = useActionSlot((x) => x.count)
   const slotRef = useCallback((el: HTMLDivElement | null) => useActionSlot.setState({ el }), [])
+  // Header tập trung (FocusLayout gắn vào đây): lùi · tên bài · đồng hồ; ẩn đổi chế độ, đồng bộ, Cài đặt
+  const focusCount = useFocusSlot((x) => x.count)
+  const focusRef = useCallback((el: HTMLDivElement | null) => useFocusSlot.setState({ el }), [])
+  const syncState = useSyncState()
   const found = DETAIL.find((d) => path.startsWith(d.prefix))
   // Màn tự đặt tiêu đề (usePageTitle) được coi như trang chi tiết: có nút quay lại, có thể ẩn thanh tab
   const detail =
@@ -371,47 +386,58 @@ function Shell({ children }: { children: ReactNode }) {
   const titleText = found ? t(found.key) : (page.title ?? t(titleKey))
   const ModeIcon = MODE_ICON[mode]
   const back = () => (window.history.length > 1 ? navigate(-1) : navigate(detail?.back ?? MODE_HOME[mode]))
+  const compact = focusCount > 0 || !!found?.compact
   return (
     <div className="mx-auto flex h-full max-w-xl flex-col bg-bg">
-      <header className="pt-safe sticky top-0 z-10 border-b border-line bg-layer">
-        <div className="flex h-14 items-center gap-0.5 pl-1 pr-1">
-          {detail || path === '/settings' ? (
-            <button
-              onClick={back}
-              aria-label={t('common.back')}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
-            >
-              <ChevronLeft className="size-6" />
-            </button>
-          ) : (
-            <span className="w-2 shrink-0" />
-          )}
-          <button
-            onClick={() => setPicker(true)}
-            className="flex min-w-0 flex-1 flex-col items-start rounded-control px-1.5 py-1 text-left active:bg-surface-2"
-            aria-label={`${t('mode.switch')}: ${t(`mode.${mode}`)}`}
-            data-testid="mode-switch"
-          >
-            <span className="flex items-center gap-1 text-caption font-semibold uppercase tracking-wide text-accent">
-              <ModeIcon className="size-3.5" />
-              {t(`mode.${mode}`)}
-              <ChevronDown className="size-3.5" />
-            </span>
-            <h1 className="w-full truncate text-body-lg font-semibold leading-6">{titleText}</h1>
-          </button>
-          <SyncBadge />
-          <Link
-            to="/settings"
-            aria-label={t('tab.settings')}
-            className={cx(
-              'inline-flex size-11 shrink-0 items-center justify-center rounded-control active:bg-surface-2',
-              path === '/settings' ? 'text-accent' : 'text-muted',
+      {compact ? (
+        <header
+          className="pt-safe sticky top-0 z-10 border-b border-line bg-layer"
+          data-testid="focus-header"
+          data-sync={syncState}
+        >
+          <div ref={focusRef} className="min-h-12" />
+        </header>
+      ) : (
+        <header className="pt-safe sticky top-0 z-10 border-b border-line bg-layer">
+          <div className="flex h-14 items-center gap-0.5 pl-1 pr-1">
+            {detail || path === '/settings' ? (
+              <button
+                onClick={back}
+                aria-label={t('common.back')}
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
+              >
+                <ChevronLeft className="size-6" />
+              </button>
+            ) : (
+              <span className="w-2 shrink-0" />
             )}
-          >
-            <SettingsIcon className="size-5" />
-          </Link>
-        </div>
-      </header>
+            <button
+              onClick={() => setPicker(true)}
+              className="flex min-w-0 flex-1 flex-col items-start rounded-control px-1.5 py-1 text-left active:bg-surface-2"
+              aria-label={`${t('mode.switch')}: ${t(`mode.${mode}`)}`}
+              data-testid="mode-switch"
+            >
+              <span className="flex items-center gap-1 text-caption font-semibold uppercase tracking-wide text-accent">
+                <ModeIcon className="size-3.5" />
+                {t(`mode.${mode}`)}
+                <ChevronDown className="size-3.5" />
+              </span>
+              <h1 className="w-full truncate text-body-lg font-semibold leading-6">{titleText}</h1>
+            </button>
+            <SyncBadge />
+            <Link
+              to="/settings"
+              aria-label={t('tab.settings')}
+              className={cx(
+                'inline-flex size-11 shrink-0 items-center justify-center rounded-control active:bg-surface-2',
+                path === '/settings' ? 'text-accent' : 'text-muted',
+              )}
+            >
+              <SettingsIcon className="size-5" />
+            </Link>
+          </div>
+        </header>
+      )}
       <main
         ref={mainRef}
         className={cx(

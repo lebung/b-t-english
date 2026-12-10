@@ -616,6 +616,18 @@ async function run(sh) {
         after: backdrop,
       },
       {
+        // Chế độ tập trung (PLAN UX 2.1): nút lùi ở header thu gọn mở hộp thoại Thoát
+        mode: 'istqb',
+        screen: 'exam-exit-dialog',
+        route: '/istqb/exam',
+        noTall: true,
+        act: async (page) => {
+          await page.getByTestId('focus-exit').click({ timeout: 5000 })
+          await sleep(300)
+        },
+        after: backdrop,
+      },
+      {
         mode: 'istqb',
         screen: 'practice-discard-confirm',
         route: '/istqb/practice',

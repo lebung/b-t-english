@@ -8,7 +8,8 @@ test('ISTQB: luyện 5 câu, nộp bài, kết quả có 5 câu', async ({ phone
   await phone.open('/istqb/exam', { local: { [`lq.istqb.run.${fx.userId}`]: JSON.stringify(fx.practice5) } })
   const items = fx.practice5?.items ?? []
   for (let i = 0; i < 5; i++) {
-    await expect(page.getByText(`Câu ${i + 1}/5`)).toBeVisible()
+    // Số câu chỉ nằm ở thanh đáy (PLAN UX 2.1), là nút mở lưới câu
+    await expect(page.getByTestId('exam-counter')).toHaveText(`${i + 1}/5`)
     const options = page.locator('main button[aria-pressed]')
     // Chọn đủ số đáp án câu yêu cầu (câu chọn nhiều có select > 1)
     const need = items[i]!.select
@@ -24,6 +25,8 @@ test('ISTQB: luyện 5 câu, nộp bài, kết quả có 5 câu', async ({ phone
   await expect(sheet).toContainText('5')
   await page.getByTestId('istqb-submit').click()
   await expect(page).toHaveURL(/#\/istqb\/result\//)
+  // Bài đã nộp không còn là bài đang làm trên máy
+  expect(await page.evaluate((k) => localStorage.getItem(k), `lq.istqb.run.${fx.userId}`)).toBeNull()
   await expect(page.getByText('Tất cả 5')).toBeVisible()
   // Bài đã nộp được đẩy lên tài khoản (máy chủ giả) với đủ 5 câu đã trả lời
   await expect

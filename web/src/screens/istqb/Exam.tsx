@@ -1,11 +1,15 @@
-// Làm bài ISTQB trên điện thoại: đồng hồ, đánh dấu, lưới câu, vuốt chuyển câu; luyện có thể xem đáp án ngay
-import { ChevronLeft, ChevronRight, CornerDownRight, Flag, Grid3x3, Send, Timer } from 'lucide-react'
+// Làm bài ISTQB trên điện thoại: đồng hồ, đánh dấu, lưới câu, vuốt chuyển câu; luyện có thể xem đáp án ngay.
+// Chế độ tập trung (PLAN UX 2.1): header thu gọn "lùi · tên bài · đồng hồ", lùi mở hộp thoại Thoát;
+// số câu "5/40" chỉ ở thanh đáy, bấm mở lưới câu.
+import { ChevronLeft, ChevronRight, CornerDownRight, Flag, Send, Timer } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isCorrect } from '@modules/istqb/shared/analysis'
 import type { QuestionLang } from '@modules/istqb/shared/lang'
-import { ActionBar, Button, Card, Chip, Empty, ProgressBar, Sheet, cx } from '../../components/ui'
-import { answerItem, clock, PRIVATE_SOURCES, submitAttempt, type LocalAttempt } from '../../lib/istqb'
+import { canGoBack, ExitDialog, FocusLayout } from '../../components/Focus'
+import { ActionBar, Button, Card, Chip, Empty, Sheet, cx } from '../../components/ui'
+import { answerItem, clock, modeLabel, PRIVATE_SOURCES, submitAttempt, type LocalAttempt } from '../../lib/istqb'
+import { scrollMainToTop } from '../../lib/scroll'
 import { savePrivateAttempt } from '../../lib/istqb-practice/local'
 import { useApp } from '../../store'
 import {
@@ -65,11 +69,14 @@ export default function IstqbExam() {
   const [, setTick] = useState(0)
   const [grid, setGrid] = useState(false)
   const [confirm, setConfirm] = useState(false)
+  const [exit, setExit] = useState(false)
   // Thời gian đã làm trước phiên này và mốc bắt đầu phiên (dừng khi app chạy nền)
   const base = useRef(a?.durationSec ?? 0)
   const since = useRef(Date.now())
   const qSince = useRef(Date.now())
   const submitting = useRef(false)
+  // Bài đã nộp hoặc đã hủy: không ghi lại bản đang làm (lần lưu khi rời trang chạy sau đó)
+  const ended = useRef(false)
   const touch = useRef<{ x: number; y: number } | null>(null)
   const aRef = useRef(a)
   aRef.current = a
@@ -79,7 +86,7 @@ export default function IstqbExam() {
 
   const persist = useCallback(
     (next: Run) => {
-      if (!userId) return
+      if (!userId || ended.current) return
       setA(next)
       saveRun(userId, next)
     },
@@ -117,6 +124,7 @@ export default function IstqbExam() {
     // Bài có câu nhập riêng: bản đồng bộ đã che nội dung các câu đó, bản đầy đủ giữ trên máy
     if (record.items.some((it) => it.official || PRIVATE_SOURCES.includes(it.source))) savePrivateAttempt(record)
     commit(rows)
+    ended.current = true
     clearRun(userId)
     navigate(`/istqb/result/${record.id}`, { replace: true })
   }, [commit, navigate, userId])
@@ -151,17 +159,26 @@ export default function IstqbExam() {
   // Rời trang: lưu lại
   useEffect(() => () => flush(), [flush])
 
+  // Sang câu mới thì bắt đầu ở đầu câu (vùng cuộn là <main> của khung app)
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) first.current = false
+    else scrollMainToTop()
+  }, [index])
+
   if (!a)
     return (
-      <Empty
-        action={
-          <Link to="/istqb/practice" className="font-semibold text-accent">
-            Chọn bài để làm
-          </Link>
-        }
-      >
-        Không có bài nào đang làm.
-      </Empty>
+      <FocusLayout title="Làm bài" back="/istqb/practice">
+        <Empty
+          action={
+            <Link to="/istqb/practice" className="font-semibold text-accent">
+              Chọn bài để làm
+            </Link>
+          }
+        >
+          Không có bài nào đang làm.
+        </Empty>
+      </FocusLayout>
     )
 
   const it = a.items[index]!
@@ -216,6 +233,21 @@ export default function IstqbExam() {
 
   const reveal = () => persist({ ...a, revealed: [...(a.revealed ?? []), index] })
 
+  // Hộp thoại Thoát: lưu rồi rời màn (bài giữ nguyên để làm tiếp), hoặc xóa bài
+  const saveAndExit = () => {
+    setExit(false)
+    flush()
+    if (canGoBack()) navigate(-1)
+    else navigate('/istqb/practice', { replace: true })
+  }
+  const discard = () => {
+    if (!userId) return
+    setExit(false)
+    ended.current = true
+    clearRun(userId)
+    navigate('/istqb/practice', { replace: true })
+  }
+
   // Vuốt ngang để chuyển câu
   const onTouchStart = (e: TouchEvent) => {
     const t = e.touches[0]
@@ -230,261 +262,267 @@ export default function IstqbExam() {
     if (Math.abs(dx) > 70 && Math.abs(t.clientY - s.y) < 50) go(index + (dx < 0 ? 1 : -1))
   }
 
+  const timer = (
+    <span
+      className={cx(
+        'inline-flex shrink-0 items-center gap-1 rounded-control px-2 py-1 font-mono text-sm tabular-nums',
+        !a.instant && remaining < 300 ? 'bg-danger/15 text-danger' : 'bg-surface-2 text-text',
+      )}
+      aria-label={a.instant ? 'Thời gian đã làm' : 'Thời gian còn lại'}
+      data-testid="exam-timer"
+    >
+      <Timer className="size-4" />
+      {a.instant ? clock(sec) : clock(remaining)}
+    </span>
+  )
+
   return (
-    <div className="flex min-h-full flex-col" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      <div className="sticky -top-3 z-[5] -mx-4 -mt-3 border-b border-line bg-bg px-4 pb-2 pt-2.5">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold">
-            Câu {index + 1}/{total}
-          </span>
-          <span className="text-caption text-muted">· đã làm {answered}</span>
-          <span className="flex-1" />
-          <span
-            className={cx(
-              'inline-flex items-center gap-1 rounded-control px-2 py-1 font-mono text-sm',
-              !a.instant && remaining < 300 ? 'bg-danger/15 text-danger' : 'bg-surface-2 text-text',
+    <FocusLayout
+      title={modeLabel(a)}
+      meta={timer}
+      progress={answered / total}
+      onExit={() => {
+        flush()
+        setExit(true)
+      }}
+    >
+      <div className="flex min-h-full flex-col" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        <div className="flex-1 space-y-3">
+          <ItemMeta
+            it={it}
+            extra={
+              multi ? (
+                <Chip tone="warning">Chọn {it.select}</Chip>
+              ) : it.seenBefore > 0 ? (
+                <Chip>Đã gặp {it.seenBefore} lần</Chip>
+              ) : null
+            }
+          />
+          <LocalizedQuestion
+            key={`${it.qid}:${examLang}`}
+            it={it}
+            select={it.select}
+            lang={examLang}
+            locked
+            renderOptions={(options) => (
+              <div className="space-y-2">
+                {options.map((o) => (
+                  <OptionButton
+                    key={o.key}
+                    k={o.key}
+                    text={o.text}
+                    multi={multi}
+                    selected={it.given.includes(o.key)}
+                    state={revealed ? optionState(it, o.key) : null}
+                    disabled={revealed}
+                    onClick={() => choose(o.key)}
+                  />
+                ))}
+              </div>
             )}
-            aria-label={a.instant ? 'Thời gian đã làm' : 'Thời gian còn lại'}
+          />
+          {a.instant && !revealed && (
+            <Button
+              variant="primary"
+              className="w-full"
+              disabled={it.given.length !== it.select}
+              onClick={() => {
+                flush()
+                reveal()
+              }}
+            >
+              Kiểm tra
+            </Button>
+          )}
+          {revealed && (
+            <Card tone={isCorrect(it) ? 'success' : 'danger'}>
+              <p className={cx('mb-2 font-semibold', isCorrect(it) ? 'text-success' : 'text-danger')}>
+                {isCorrect(it) ? 'Chính xác!' : `Chưa đúng – đáp án: ${it.correct.join(', ').toUpperCase()}`}
+              </p>
+              <Explanation it={it} />
+            </Card>
+          )}
+          {it.given.length === it.select && nextOpen !== undefined && nextOpen !== index + 1 && nextOpen !== index && (
+            <button
+              type="button"
+              onClick={() => go(nextOpen)}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-sm font-semibold text-accent active:bg-surface-2"
+            >
+              <CornerDownRight className="size-4" /> Tới câu chưa trả lời ({nextOpen + 1})
+            </button>
+          )}
+          <p className="text-caption text-faint">{it.originLabel}</p>
+        </div>
+
+        <ActionBar className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto]">
+          <Button aria-label="Câu trước" className="w-12 px-0" disabled={index === 0} onClick={() => go(index - 1)}>
+            <ChevronLeft className="size-5" />
+          </Button>
+          <Button
+            variant={it.marked ? 'success' : 'ghost'}
+            icon={<Flag className="size-4" />}
+            onClick={toggleMark}
+            aria-pressed={it.marked}
+            className={cx('min-w-0 px-3', it.marked && '!border-warning/40 !bg-warning/15 !text-warning')}
           >
-            <Timer className="size-4" />
-            {a.instant ? clock(sec) : clock(remaining)}
-          </span>
-          <button
+            {/* Dưới 360px chỉ còn biểu tượng (chữ vẫn đọc được bằng trình đọc màn hình), để câu cuối có chỗ cho "Nộp" */}
+            <span className="truncate max-[359px]:sr-only">{it.marked ? 'Đã đánh dấu' : 'Đánh dấu'}</span>
+          </Button>
+          <Button
+            aria-label={`Câu ${index + 1}/${total}, mở danh sách câu`}
+            className="min-w-12 px-2 tabular-nums"
             onClick={() => {
               flush()
               setGrid(true)
             }}
-            aria-label="Danh sách câu"
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
+            data-testid="exam-counter"
           >
-            <Grid3x3 className="size-5" />
-          </button>
-        </div>
-        <ProgressBar value={answered / total} className="mt-2" />
-      </div>
-
-      <div className="flex-1 space-y-3 pt-3">
-        <ItemMeta
-          it={it}
-          extra={
-            multi ? (
-              <Chip tone="warning">Chọn {it.select}</Chip>
-            ) : it.seenBefore > 0 ? (
-              <Chip>Đã gặp {it.seenBefore} lần</Chip>
-            ) : null
-          }
-        />
-        <LocalizedQuestion
-          key={`${it.qid}:${examLang}`}
-          it={it}
-          select={it.select}
-          lang={examLang}
-          locked
-          renderOptions={(options) => (
-            <div className="space-y-2">
-              {options.map((o) => (
-                <OptionButton
-                  key={o.key}
-                  k={o.key}
-                  text={o.text}
-                  multi={multi}
-                  selected={it.given.includes(o.key)}
-                  state={revealed ? optionState(it, o.key) : null}
-                  disabled={revealed}
-                  onClick={() => choose(o.key)}
-                />
-              ))}
-            </div>
-          )}
-        />
-        {a.instant && !revealed && (
-          <Button
-            variant="primary"
-            className="w-full"
-            disabled={it.given.length !== it.select}
-            onClick={() => {
-              flush()
-              reveal()
-            }}
-          >
-            Kiểm tra
+            {index + 1}/{total}
           </Button>
-        )}
-        {revealed && (
-          <Card tone={isCorrect(it) ? 'success' : 'danger'}>
-            <p className={cx('mb-2 font-semibold', isCorrect(it) ? 'text-success' : 'text-danger')}>
-              {isCorrect(it) ? 'Chính xác!' : `Chưa đúng – đáp án: ${it.correct.join(', ').toUpperCase()}`}
-            </p>
-            <Explanation it={it} />
-          </Card>
-        )}
-        {it.given.length === it.select && nextOpen !== undefined && nextOpen !== index + 1 && nextOpen !== index && (
-          <button
-            type="button"
-            onClick={() => go(nextOpen)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-sm font-semibold text-accent active:bg-surface-2"
-          >
-            <CornerDownRight className="size-4" /> Tới câu chưa trả lời ({nextOpen + 1})
-          </button>
-        )}
-        <p className="text-caption text-faint">{it.originLabel}</p>
-      </div>
-
-      <ActionBar className="grid grid-cols-[auto_minmax(0,1fr)_auto]">
-        <Button aria-label="Câu trước" className="w-12 px-0" disabled={index === 0} onClick={() => go(index - 1)}>
-          <ChevronLeft className="size-5" />
-        </Button>
-        <Button
-          variant={it.marked ? 'success' : 'ghost'}
-          icon={<Flag className="size-4" />}
-          onClick={toggleMark}
-          className={cx('min-w-0', it.marked && '!border-warning/40 !bg-warning/15 !text-warning')}
-        >
-          {it.marked ? (
-            'Đã đánh dấu'
+          {index < total - 1 ? (
+            <Button aria-label="Câu sau" variant="primary" className="w-12 px-0" onClick={() => go(index + 1)}>
+              <ChevronRight className="size-5" />
+            </Button>
           ) : (
-            <>
-              Đánh dấu<span className="max-[359px]:hidden"> xem lại</span>
-            </>
+            <Button
+              variant="primary"
+              icon={<Send className="size-4" />}
+              onClick={() => {
+                flush()
+                setConfirm(true)
+              }}
+            >
+              Nộp
+            </Button>
           )}
-        </Button>
-        {index < total - 1 ? (
-          <Button aria-label="Câu sau" variant="primary" className="w-12 px-0" onClick={() => go(index + 1)}>
-            <ChevronRight className="size-5" />
-          </Button>
-        ) : (
+        </ActionBar>
+
+        <Sheet
+          open={grid}
+          onClose={() => setGrid(false)}
+          title={`${answered}/${total} câu đã làm · ${marked} đánh dấu`}
+        >
+          <div className="grid grid-cols-6 gap-2">
+            {a.items.map((x, i) => (
+              <button
+                key={i}
+                onClick={() => {
+                  go(i)
+                  setGrid(false)
+                }}
+                className={cx(
+                  'relative h-11 rounded-control border text-sm font-semibold',
+                  i === index ? 'border-accent ring-2 ring-accent/40' : 'border-line',
+                  x.given.length ? 'bg-accent/15 text-accent' : 'bg-surface text-muted',
+                )}
+              >
+                {i + 1}
+                {x.marked && <Flag className="absolute right-1 top-1 size-3 text-warning" />}
+              </button>
+            ))}
+          </div>
+          {nextOpen !== undefined && nextOpen !== index && (
+            <Button
+              variant="ghost"
+              className="mt-3 w-full"
+              icon={<CornerDownRight className="size-4" />}
+              onClick={() => {
+                go(nextOpen)
+                setGrid(false)
+              }}
+              data-testid="istqb-next-unanswered"
+            >
+              Tới câu chưa trả lời ({nextOpen + 1})
+            </Button>
+          )}
           <Button
             variant="primary"
+            className="mt-4 w-full"
             icon={<Send className="size-4" />}
             onClick={() => {
-              flush()
+              setGrid(false)
               setConfirm(true)
             }}
           >
-            Nộp
-          </Button>
-        )}
-      </ActionBar>
-
-      <Sheet open={grid} onClose={() => setGrid(false)} title={`${answered}/${total} câu đã làm · ${marked} đánh dấu`}>
-        <div className="grid grid-cols-6 gap-2">
-          {a.items.map((x, i) => (
-            <button
-              key={i}
-              onClick={() => {
-                go(i)
-                setGrid(false)
-              }}
-              className={cx(
-                'relative h-11 rounded-control border text-sm font-semibold',
-                i === index ? 'border-accent ring-2 ring-accent/40' : 'border-line',
-                x.given.length ? 'bg-accent/15 text-accent' : 'bg-surface text-muted',
-              )}
-            >
-              {i + 1}
-              {x.marked && <Flag className="absolute right-1 top-1 size-3 text-warning" />}
-            </button>
-          ))}
-        </div>
-        {nextOpen !== undefined && nextOpen !== index && (
-          <Button
-            variant="ghost"
-            className="mt-3 w-full"
-            icon={<CornerDownRight className="size-4" />}
-            onClick={() => {
-              go(nextOpen)
-              setGrid(false)
-            }}
-            data-testid="istqb-next-unanswered"
-          >
-            Tới câu chưa trả lời ({nextOpen + 1})
-          </Button>
-        )}
-        <Button
-          variant="primary"
-          className="mt-4 w-full"
-          icon={<Send className="size-4" />}
-          onClick={() => {
-            setGrid(false)
-            setConfirm(true)
-          }}
-        >
-          Nộp bài
-        </Button>
-      </Sheet>
-
-      <Sheet open={confirm} onClose={() => setConfirm(false)} title="Nộp bài?">
-        <div className="space-y-3 text-sm text-muted">
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-control bg-surface-2 p-2">
-              <div className="font-display text-subtitle font-semibold text-text tabular-nums">
-                {total - unanswered.length}
-              </div>
-              <div className="text-caption">đã trả lời</div>
-            </div>
-            <div className={cx('rounded-control p-2', unanswered.length ? 'bg-danger/10' : 'bg-surface-2')}>
-              <div
-                className={cx(
-                  'font-display text-subtitle font-semibold tabular-nums',
-                  unanswered.length ? 'text-danger' : 'text-text',
-                )}
-              >
-                {unanswered.length}
-              </div>
-              <div className="text-caption">chưa trả lời</div>
-            </div>
-            <div className={cx('rounded-control p-2', markedList.length ? 'bg-warning/10' : 'bg-surface-2')}>
-              <div
-                className={cx(
-                  'font-display text-subtitle font-semibold tabular-nums',
-                  markedList.length ? 'text-warning' : 'text-text',
-                )}
-              >
-                {markedList.length}
-              </div>
-              <div className="text-caption">đánh dấu</div>
-            </div>
-          </div>
-          {unanswered.length > 0 ? (
-            <div className="space-y-1.5" data-testid="istqb-submit-unanswered">
-              <p className="text-warning">Câu chưa trả lời (tính là sai) – chạm để quay lại:</p>
-              <NumberChips
-                list={unanswered}
-                tone="danger"
-                onPick={(i) => {
-                  setConfirm(false)
-                  go(i)
-                }}
-              />
-            </div>
-          ) : (
-            <p>Bạn đã trả lời hết các câu.</p>
-          )}
-          {markedList.length > 0 && (
-            <div className="space-y-1.5" data-testid="istqb-submit-marked">
-              <p>Câu đang đánh dấu xem lại:</p>
-              <NumberChips
-                list={markedList}
-                tone="warning"
-                onPick={(i) => {
-                  setConfirm(false)
-                  go(i)
-                }}
-              />
-            </div>
-          )}
-          <p>
-            Sau khi nộp không sửa được nữa. Kết quả đồng bộ sang máy tính.
-            {!a.instant && ` Còn ${clock(remaining)}.`}
-          </p>
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button onClick={() => setConfirm(false)}>Làm tiếp</Button>
-          <Button variant="primary" onClick={submit} data-testid="istqb-submit">
             Nộp bài
           </Button>
-        </div>
-      </Sheet>
-    </div>
+        </Sheet>
+
+        <Sheet open={confirm} onClose={() => setConfirm(false)} title="Nộp bài?">
+          <div className="space-y-3 text-sm text-muted">
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-control bg-surface-2 p-2">
+                <div className="font-display text-subtitle font-semibold text-text tabular-nums">
+                  {total - unanswered.length}
+                </div>
+                <div className="text-caption">đã trả lời</div>
+              </div>
+              <div className={cx('rounded-control p-2', unanswered.length ? 'bg-danger/10' : 'bg-surface-2')}>
+                <div
+                  className={cx(
+                    'font-display text-subtitle font-semibold tabular-nums',
+                    unanswered.length ? 'text-danger' : 'text-text',
+                  )}
+                >
+                  {unanswered.length}
+                </div>
+                <div className="text-caption">chưa trả lời</div>
+              </div>
+              <div className={cx('rounded-control p-2', markedList.length ? 'bg-warning/10' : 'bg-surface-2')}>
+                <div
+                  className={cx(
+                    'font-display text-subtitle font-semibold tabular-nums',
+                    markedList.length ? 'text-warning' : 'text-text',
+                  )}
+                >
+                  {markedList.length}
+                </div>
+                <div className="text-caption">đánh dấu</div>
+              </div>
+            </div>
+            {unanswered.length > 0 ? (
+              <div className="space-y-1.5" data-testid="istqb-submit-unanswered">
+                <p className="text-warning">Câu chưa trả lời (tính là sai) – chạm để quay lại:</p>
+                <NumberChips
+                  list={unanswered}
+                  tone="danger"
+                  onPick={(i) => {
+                    setConfirm(false)
+                    go(i)
+                  }}
+                />
+              </div>
+            ) : (
+              <p>Bạn đã trả lời hết các câu.</p>
+            )}
+            {markedList.length > 0 && (
+              <div className="space-y-1.5" data-testid="istqb-submit-marked">
+                <p>Câu đang đánh dấu xem lại:</p>
+                <NumberChips
+                  list={markedList}
+                  tone="warning"
+                  onPick={(i) => {
+                    setConfirm(false)
+                    go(i)
+                  }}
+                />
+              </div>
+            )}
+            <p>
+              Sau khi nộp không sửa được nữa. Kết quả đồng bộ sang máy tính.
+              {!a.instant && ` Còn ${clock(remaining)}.`}
+            </p>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <Button onClick={() => setConfirm(false)}>Làm tiếp</Button>
+            <Button variant="primary" onClick={submit} data-testid="istqb-submit">
+              Nộp bài
+            </Button>
+          </div>
+        </Sheet>
+
+        <ExitDialog open={exit} onContinue={() => setExit(false)} onSaveExit={saveAndExit} onDiscard={discard} />
+      </div>
+    </FocusLayout>
   )
 }
