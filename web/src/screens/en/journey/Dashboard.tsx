@@ -72,6 +72,7 @@ export default function Dashboard() {
   const cache = useApp((s) => s.cache)
   const userId = useApp((s) => s.userId)
   const commit = useApp((s) => s.commit)
+  const syncing = useApp((s) => s.syncing)
   const library = useLoad(loadLibrary)
   const course = useLoad(loadSyllabus)
   const tried = useRef<string | null>(null)
@@ -171,7 +172,12 @@ export default function Dashboard() {
 
       {!synced && (
         <div className="mt-3">
-          <Notice>Đang đồng bộ lần đầu. Kế hoạch hôm nay sẽ được tạo sau khi đồng bộ xong.</Notice>
+          {/* Chỉ nói "đang đồng bộ" khi đang chạy thật; mất mạng hay lỗi đã có dải báo của khung app (PLAN UX 3.5) */}
+          <Notice>
+            {syncing
+              ? 'Đang đồng bộ lần đầu. Kế hoạch hôm nay sẽ được tạo sau khi đồng bộ xong.'
+              : 'Kế hoạch hôm nay sẽ được tạo sau lần đồng bộ đầu tiên.'}
+          </Notice>
         </div>
       )}
 

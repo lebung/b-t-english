@@ -3,6 +3,7 @@ import { ArrowRight, Crown, Swords, TriangleAlert, WandSparkles } from 'lucide-r
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { shuffle } from '@modules/vocabulary/renderer/lib/practice'
+import { NAMES } from '@shared/names'
 import { usePageTitle } from '../../../components/Page'
 import { Button, Card, Chip, Empty, ListCard, Notice, ProgressBar, SectionTitle } from '../../../components/ui'
 import { aiErrorText } from '../../../lib/ai'
@@ -47,7 +48,8 @@ export default function GrammarTopic() {
   const [drill, setDrill] = useState<DrillState | null>(null)
   const [aiLoading, setAiLoading] = useState(false)
   const [aiError, setAiError] = useState<string | null>(null)
-  usePageTitle(topic ? (drill ? `Luyện: ${topic.title}` : topic.title) : 'Ngữ pháp', {
+  // Tên bài đầy đủ là tiêu đề trong thẻ đầu trang; header chỉ ghi tên phòng để không lặp, không bị cắt (PLAN UX 3.5)
+  usePageTitle(topic && drill ? `Luyện: ${topic.title}` : NAMES.english.grammar.vi, {
     back: '/grammar',
     focus: !!drill,
   })

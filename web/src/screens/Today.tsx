@@ -5,8 +5,8 @@ import { localDateKey } from '@core/dates'
 import { levelTitleBi } from '@core/game'
 import { displayPlanDescription, displayPlanTitle } from '@core/roadmap'
 import { NAMES } from '@shared/names'
-import { Button, Card, ListCard, Notice, ProgressBar, RowLink, SectionTitle, Spinner, cx } from '../components/ui'
-import { errorKey, useT } from '../i18n'
+import { Button, Card, ListCard, ProgressBar, RowLink, SectionTitle, Spinner, cx } from '../components/ui'
+import { useT } from '../i18n'
 import { autoCompleteRows, nextStep, roadmapBrief } from '../lib/en-path/journey'
 import { buildDeck, countDue } from '../lib/review'
 import { overview } from '../lib/stats'
@@ -34,7 +34,6 @@ export function Today() {
   const navigate = useNavigate()
   const cache = useApp((s) => s.cache)
   const lang = useApp((s) => s.lang)
-  const error = useApp((s) => s.error)
   const syncing = useApp((s) => s.syncing)
   const commit = useApp((s) => s.commit)
   const data = useMemo(() => {
@@ -63,11 +62,6 @@ export function Today() {
 
   return (
     <div>
-      {error && error !== 'not_signed_in' && (
-        <div className="mb-3">
-          <Notice tone="warning">{t(errorKey(error))}</Notice>
-        </div>
-      )}
       <p className="mb-3 px-1 text-body text-muted">{t('today.hello', { name })}</p>
       {empty && (
         <div className="mb-3 flex justify-center">

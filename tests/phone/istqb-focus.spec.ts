@@ -12,7 +12,7 @@ test('ISTQB: header tập trung, Thoát qua hộp thoại, lưu rồi làm tiế
   await expect(header.getByTestId('exam-timer')).toBeVisible()
   await expect(page.getByTestId('mode-switch')).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Cài đặt' })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Đồng bộ ngay' })).toHaveCount(0)
+  await expect(page.getByTestId('sync-button')).toHaveCount(0)
   // "1/5" chỉ ở thanh đáy, không lặp ở header
   await expect(page.getByTestId('exam-counter')).toHaveText('1/5')
   await expect(header).not.toContainText('1/5')
@@ -37,7 +37,9 @@ test('ISTQB: header tập trung, Thoát qua hộp thoại, lưu rồi làm tiế
   await page.getByTestId('focus-exit').click()
   await page.getByRole('dialog', { name: 'Thoát bài làm' }).getByRole('button', { name: 'Lưu và thoát' }).click()
   await expect(page).toHaveURL(/#\/istqb\/practice$/)
-  await expect(page.getByTestId('mode-switch')).toBeVisible()
+  // Về header thường (chip đổi chế độ chỉ ở trang đầu từ PLAN UX 3.5, nên kiểm header và nút Cài đặt)
+  await expect(page.getByTestId('app-header')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Cài đặt' })).toBeVisible()
   const saved = JSON.parse((await page.evaluate((k) => localStorage.getItem(k), key)) ?? 'null') as {
     items: { given: string[] }[]
   } | null

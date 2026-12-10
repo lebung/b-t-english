@@ -1,11 +1,12 @@
-import { LogOut, RefreshCw } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { DangerZone } from '../components/DangerZone'
+import { SyncDetails, SyncNowButton, useSyncStatus } from '../components/SyncStatus'
 import { Button, Card, Input, Notice, Segmented, SectionTitle, Toggle } from '../components/ui'
 import { FONT_SCALES } from '../lib/prefs'
 import { applyReminder, notificationPlugin, type ReminderResult } from '../lib/reminder'
 import { usePrefs } from '../usePrefs'
-import { errorKey, useT } from '../i18n'
+import { useT } from '../i18n'
 import { ADD_SOURCE_URL, ALTSTORE_SOURCE_URL, isNativeApp } from '../lib/update'
 import { APP_VERSION, client, useApp, type Theme } from '../store'
 
@@ -17,11 +18,6 @@ export function Settings() {
   const setLang = useApp((s) => s.setLang)
   const setTheme = useApp((s) => s.setTheme)
   const email = useApp((s) => s.email)
-  const queue = useApp((s) => s.queue.length)
-  const lastPullAt = useApp((s) => s.cache?.lastPullAt ?? null)
-  const syncing = useApp((s) => s.syncing)
-  const error = useApp((s) => s.error)
-  const sync = useApp((s) => s.sync)
   const signOut = useApp((s) => s.signOut)
   const [leaving, setLeaving] = useState(false)
   const [prefs, setPrefs] = usePrefs()
@@ -34,9 +30,7 @@ export function Settings() {
       .catch(() => setRemind('unsupported'))
   }
 
-  const last = lastPullAt
-    ? new Date(lastPullAt).toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' })
-    : t('settings.never')
+  const st = useSyncStatus()
 
   return (
     <div>
@@ -107,20 +101,10 @@ export function Settings() {
             {t('settings.server')}: {client.config()?.url}
           </div>
         </div>
-        <div className="text-sm text-muted">
-          <div>{t('settings.lastSync', { t: last })}</div>
-          {queue > 0 && <div>{t('settings.pending', { n: queue })}</div>}
-        </div>
-        {error && <Notice tone="warning">{t(errorKey(error))}</Notice>}
+        {/* Cùng câu, cùng số việc với biểu tượng ở header và dải báo (lib/syncStatus.ts) */}
+        <SyncDetails st={st} />
         <div className="flex flex-wrap gap-2">
-          <Button
-            className="flex-1"
-            icon={<RefreshCw className="size-4" />}
-            loading={syncing}
-            onClick={() => void sync()}
-          >
-            {t('settings.syncNow')}
-          </Button>
+          <SyncNowButton st={st} className="flex-1" />
           <Button
             variant="danger"
             className="flex-1"

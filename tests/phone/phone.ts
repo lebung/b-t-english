@@ -98,13 +98,10 @@ export const test = base.extend<{ phone: Phone }>({
         held.cloud = cloud
         await cloudLib.stabilize(context, { now: NOW })
         await page.goto(`${url}#${route}`)
-        // Màn làm bài (chế độ tập trung, PLAN UX 2.1) có header thu gọn, không có nút đổi chế độ và nhãn đồng bộ:
-        // header đó ghi trạng thái đồng bộ ở data-sync
-        const focus = page.getByTestId('focus-header')
-        await expect(page.getByTestId('mode-switch').or(focus)).toBeVisible()
-        if (await focus.count()) await expect(focus).toHaveAttribute('data-sync', 'ok')
-        // Dưới 360px chữ "Đã đồng bộ" ẩn (chỉ còn biểu tượng) nên chờ phần tử có mặt
-        else await expect(page.getByText('Đã đồng bộ')).toBeAttached()
+        // Chờ đồng bộ xong: header thường (app-header) và header tập trung (focus-header, PLAN UX 2.1) đều ghi
+        // trạng thái đồng bộ ở data-sync (PLAN UX 3.5: chip đổi chế độ chỉ còn ở trang đầu, không dùng để chờ)
+        const header = page.getByTestId('app-header').or(page.getByTestId('focus-header'))
+        await expect(header).toHaveAttribute('data-sync', 'ok')
       },
       async go(route) {
         await page.evaluate((r) => (window.location.hash = `#${r}`), route)

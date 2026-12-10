@@ -2,9 +2,9 @@
 import { expect, test } from './phone'
 
 const MODES = [
-  { mode: 'Tiếng Anh', home: '/', label: 'TIẾNG ANH' },
-  { mode: 'ISTQB', home: '/istqb', label: 'ISTQB' },
-  { mode: 'Lập trình', home: '/code', label: 'LẬP TRÌNH' },
+  { mode: 'Tiếng Anh', home: '/', label: 'Tiếng Anh', key: 'english' },
+  { mode: 'ISTQB', home: '/istqb', label: 'ISTQB', key: 'istqb' },
+  { mode: 'Lập trình', home: '/code', label: 'Lập trình', key: 'code' },
 ]
 
 for (const m of MODES) {
@@ -23,7 +23,10 @@ for (const m of MODES) {
       await expect(tabs.nth(i)).toHaveAttribute('aria-current', 'page')
       // Tiêu đề trang là tên tab, vẫn ở đúng chế độ, nội dung đã hiện
       await expect(page.locator('header h1')).toHaveText(label)
-      await expect(page.getByTestId('mode-switch')).toContainText(m.label, { ignoreCase: true })
+      // Chip đổi chế độ chỉ ở trang đầu (tab 1, PLAN UX 3.5); ở tab khác vẫn đúng chế độ (màu nhấn data-mode)
+      if (i === 0) await expect(page.getByTestId('mode-switch')).toContainText(m.label, { ignoreCase: true })
+      else await expect(page.getByTestId('mode-switch')).toHaveCount(0)
+      await expect(page.locator('html')).toHaveAttribute('data-mode', m.key)
       await expect(page.locator('main')).not.toBeEmpty()
       await expect(page.locator('main .animate-spin')).toHaveCount(0)
     }

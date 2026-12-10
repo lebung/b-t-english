@@ -1,5 +1,4 @@
 import {
-  AlertTriangle,
   BarChart3,
   BookA,
   BookOpen,
@@ -8,7 +7,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ClipboardCheck,
-  CloudOff,
   Code2,
   GraduationCap,
   Home,
@@ -16,13 +14,13 @@ import {
   Layers,
   Map as MapIcon,
   Loader2,
-  RefreshCw,
   Settings as SettingsIcon,
   Target,
 } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { HashRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { useFocusSlot } from './components/Focus'
+import { SyncBanner, SyncButton, useSyncStatus } from './components/SyncStatus'
 import { useActionSlot, usePage } from './components/Page'
 import { cx, Sheet } from './components/ui'
 import { useT, type MsgKey } from './i18n'
@@ -31,7 +29,6 @@ import { CoachHabitTracker } from './lib/en-path/coachTracker'
 import { reminderDue } from './lib/reminder'
 import { PHONE_REDIRECTS } from './lib/routes'
 import { OPEN_SIDESTORE_URL, isNativeApp, latestIosVersion, newerThan } from './lib/update'
-import type { PushRow } from './lib/sync'
 import { usePrefs } from './usePrefs'
 import { LearnHub } from './screens/LearnHub'
 import { Login } from './screens/Login'
@@ -207,69 +204,6 @@ function useBackgroundSync() {
   }, [phase])
 }
 
-// Số việc chờ gửi: một lượt ôn, một bài thi, một câu luyện, không phải số dòng
-function pendingActions(queue: PushRow[]): number {
-  const n = queue.filter(
-    (r) =>
-      r.tbl === 'review_logs' ||
-      r.tbl === 'istqb_attempts' ||
-      r.tbl === 'istqb_term_answers' ||
-      (r.tbl === 'lesson_attempts' && r.data.module !== 'istqb'),
-  ).length
-  // Số liệu thói quen (coach_*) ghi ngầm, không tính là việc chờ gửi
-  return n || queue.filter((r) => !r.tbl.startsWith('coach_')).length
-}
-
-// Trạng thái đồng bộ gọn: header tập trung không có nhãn đồng bộ nhưng vẫn ghi data-sync (test chờ đồng bộ xong)
-function useSyncState(): 'offline' | 'syncing' | 'pending' | 'error' | 'ok' {
-  const syncing = useApp((s) => s.syncing)
-  const online = useApp((s) => s.online)
-  const pending = useApp((s) => pendingActions(s.queue))
-  const error = useApp((s) => s.error)
-  return !online ? 'offline' : syncing ? 'syncing' : pending > 0 ? 'pending' : error ? 'error' : 'ok'
-}
-
-// Nhãn trạng thái đồng bộ ở thanh trên; bấm để sync ngay
-function SyncBadge() {
-  const t = useT()
-  const syncing = useApp((s) => s.syncing)
-  const online = useApp((s) => s.online)
-  const pending = useApp((s) => pendingActions(s.queue))
-  const error = useApp((s) => s.error)
-  const sync = useApp((s) => s.sync)
-  if (!online)
-    return (
-      <span className="inline-flex shrink-0 items-center gap-1 rounded-control bg-warning/15 px-2 py-1 text-caption text-warning">
-        <CloudOff className="size-3.5" /> {t('sync.offline')}
-        {pending > 0 && ` · ${pending}`}
-      </span>
-    )
-  return (
-    <button
-      onClick={() => void sync()}
-      aria-label={t('settings.syncNow')}
-      className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-control px-2 text-caption text-muted active:bg-surface-2"
-    >
-      {syncing ? (
-        <Loader2 className="size-3.5 animate-spin" />
-      ) : error ? (
-        <AlertTriangle className="size-3.5 text-warning" />
-      ) : (
-        <RefreshCw className="size-3.5" />
-      )}
-      <span className="max-[359px]:hidden">
-        {syncing
-          ? t('sync.syncing')
-          : pending > 0
-            ? t('sync.pending', { n: pending })
-            : error
-              ? t('sync.error')
-              : t('sync.ok')}
-      </span>
-    </button>
-  )
-}
-
 // Bảng chọn chế độ học
 function ModeSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useT()
@@ -313,7 +247,8 @@ function ModeSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           )
         })}
       </div>
-      <p className="mt-3 flex items-start gap-2 px-1 text-caption text-faint">
+      {/* Ghi chú Java chỉ nói về Lập trình: đặt ngay dưới thẻ cuối (Lập trình), không phải lời chung */}
+      <p className="mt-2 flex items-start gap-2 px-1 text-caption text-muted">
         <GraduationCap className="mt-px size-4 shrink-0" /> {t('mode.desktopOnly')}
       </p>
     </Sheet>
@@ -374,7 +309,7 @@ function Shell({ children }: { children: ReactNode }) {
   // Header tập trung (FocusLayout gắn vào đây): lùi · tên bài · đồng hồ; ẩn đổi chế độ, đồng bộ, Cài đặt
   const focusCount = useFocusSlot((x) => x.count)
   const focusRef = useCallback((el: HTMLDivElement | null) => useFocusSlot.setState({ el }), [])
-  const syncState = useSyncState()
+  const sync = useSyncStatus()
   const found = DETAIL.find((d) => path.startsWith(d.prefix))
   // Màn tự đặt tiêu đề (usePageTitle) được coi như trang chi tiết: có nút quay lại, có thể ẩn thanh tab
   const detail =
@@ -389,19 +324,26 @@ function Shell({ children }: { children: ReactNode }) {
   const ModeIcon = MODE_ICON[mode]
   const back = () => (window.history.length > 1 ? navigate(-1) : navigate(detail?.back ?? MODE_HOME[mode]))
   const compact = focusCount > 0 || !!found?.compact
+  // Chip đổi chế độ chỉ ở trang đầu của chế độ (Hôm nay của Tiếng Anh, ISTQB, Lập trình)
+  const modeHome = !detail && path === MODE_HOME[mode]
   return (
     <div className="mx-auto flex h-full max-w-xl flex-col bg-bg">
       {compact ? (
         <header
           className="pt-safe sticky top-0 z-10 border-b border-line bg-layer"
           data-testid="focus-header"
-          data-sync={syncState}
+          data-sync={sync.kind}
         >
           <div ref={focusRef} className="min-h-12" />
         </header>
       ) : (
-        <header className="pt-safe sticky top-0 z-10 border-b border-line bg-layer">
-          <div className="flex h-14 items-center gap-0.5 pl-1 pr-1">
+        <header
+          className="pt-safe sticky top-0 z-10 bg-layer"
+          data-testid="app-header"
+          data-sync={sync.kind}
+        >
+          {/* Một dòng: [Quay lại] [Tiêu đề] [chip chế độ ở trang đầu] … [đồng bộ] [Cài đặt] (PLAN UX 3.5) */}
+          <div className="flex h-14 items-center gap-1 border-b border-line px-1">
             {detail || path === '/settings' ? (
               <button
                 onClick={back}
@@ -411,22 +353,27 @@ function Shell({ children }: { children: ReactNode }) {
                 <ChevronLeft className="size-6" />
               </button>
             ) : (
-              <span className="w-2 shrink-0" />
+              <span className="w-3 shrink-0" />
             )}
-            <button
-              onClick={() => setPicker(true)}
-              className="flex min-w-0 flex-1 flex-col items-start rounded-control px-1.5 py-1 text-left active:bg-surface-2"
-              aria-label={`${t('mode.switch')}: ${t(`mode.${mode}`)}`}
-              data-testid="mode-switch"
-            >
-              <span className="flex items-center gap-1 text-caption font-semibold uppercase tracking-wide text-accent">
-                <ModeIcon className="size-3.5" />
-                {t(`mode.${mode}`)}
-                <ChevronDown className="size-3.5" />
-              </span>
-              <h1 className="w-full truncate text-body-lg font-semibold leading-6">{titleText}</h1>
-            </button>
-            <SyncBadge />
+            {/* Dưới 360px chip chế độ chỉ còn biểu tượng để tiêu đề (tên tab) đủ chữ */}
+            <h1 className="min-w-0 truncate text-body-lg font-semibold leading-6">{titleText}</h1>
+            {modeHome && (
+              <button
+                onClick={() => setPicker(true)}
+                className="group inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center px-0.5"
+                aria-label={`${t('mode.switch')}: ${t(`mode.${mode}`)}`}
+                aria-haspopup="dialog"
+                data-testid="mode-switch"
+              >
+                <span className="inline-flex h-8 items-center gap-1 rounded-control border border-line px-2 text-footnote font-semibold text-accent group-active:bg-surface-2">
+                  <ModeIcon className="size-4" />
+                  <span className="max-[359px]:sr-only">{t(`mode.${mode}`)}</span>
+                  <ChevronDown className="size-4" />
+                </span>
+              </button>
+            )}
+            <span className="flex-1" />
+            <SyncButton st={sync} />
             <Link
               to="/settings"
               aria-label={t('tab.settings')}
@@ -438,6 +385,7 @@ function Shell({ children }: { children: ReactNode }) {
               <SettingsIcon className="size-5" />
             </Link>
           </div>
+          <SyncBanner st={sync} />
         </header>
       )}
       <main
