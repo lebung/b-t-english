@@ -22,7 +22,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Cefr } from '@shared/content'
 import type { Skill, SkillLevel } from '@shared/types'
-import { Chip, ListCard, ProgressBar, Sheet, cx } from '../../../components/ui'
+import { ActionBar, Chip, ListCard, ProgressBar, Sheet, cx } from '../../../components/ui'
 import { MODULE_VI, SKILL_VI, type PlanItem, type PlanStatus } from '../../../lib/en-path/journey'
 
 // Tải một bộ nội dung lười (journeyContent); lỗi thì cho thử lại
@@ -298,13 +298,9 @@ export function ChoiceCard({
   )
 }
 
-// Thanh hành động dính đáy (chế độ tập trung)
+// Thanh hành động của màn (ActionBar của thư viện)
 export function StickyBar({ children }: { children: ReactNode }) {
-  return (
-    <div className="pb-safe sticky bottom-0 -mx-4 mt-4 border-t border-line bg-bg/95 px-4 pt-2 backdrop-blur">
-      <div className="flex gap-2 pb-2">{children}</div>
-    </div>
-  )
+  return <ActionBar>{children}</ActionBar>
 }
 
 // Ngày dạng "4 thg 12"

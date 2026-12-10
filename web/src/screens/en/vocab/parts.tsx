@@ -2,7 +2,7 @@
 import { HelpCircle, Star, Volume2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Chip, cx, Sheet } from '../../../components/ui'
+import { ActionBar, Chip, cx, Sheet } from '../../../components/ui'
 import { canSpeak, speak } from '../../../lib/media'
 import { STATE_LABEL, type VocabItem } from '../../../lib/en-core/vocab'
 
@@ -71,13 +71,9 @@ export function SpeakButton({ text, label = 'Nghe phát âm', rate }: { text: st
   )
 }
 
-// Thanh hành động dính đáy màn (chế độ tập trung)
+// Thanh hành động của màn (ActionBar của thư viện, nội dung xếp dọc)
 export function BottomBar({ children }: { children: ReactNode }) {
-  return (
-    <div className="sticky bottom-0 z-10 -mx-4 mt-4 border-t border-line bg-layer px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
-      {children}
-    </div>
-  )
+  return <ActionBar className="block">{children}</ActionBar>
 }
 
 const STATE_TONE = { new: 'accent', learning: 'warning', relearning: 'danger', review: 'success' } as const

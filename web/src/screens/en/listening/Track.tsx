@@ -103,7 +103,7 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
         )}
       </div>
 
-      <div className="sticky top-0 z-20 -mx-4 bg-bg/95 px-4 py-1 backdrop-blur">
+      <div className="sticky top-0 z-20 -mx-4 bg-bg px-4 py-1">
         <PlayerBar track={track} player={player} />
       </div>
 

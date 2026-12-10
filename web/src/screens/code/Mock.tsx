@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { CERT_AREAS, CERT_EXAM } from '@modules/code/shared/cert'
 import { usePageTitle } from '../../components/Page'
-import { Button, Card, Empty, ProgressBar, Sheet, cx } from '../../components/ui'
+import { ActionBar, Button, Card, Empty, ProgressBar, Sheet, cx } from '../../components/ui'
 import { BY_ID, pickMock, submitMockRows } from '../../lib/cert'
 import { clock } from '../../lib/istqb'
 import { useApp } from '../../store'
@@ -169,7 +169,7 @@ function Runner() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <div className="sticky -top-3 z-[5] -mx-4 -mt-3 border-b border-line bg-bg/95 px-4 pb-2 pt-2.5 backdrop-blur">
+      <div className="sticky -top-3 z-[5] -mx-4 -mt-3 border-b border-line bg-bg px-4 pb-2 pt-2.5">
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold">
             Câu {i + 1}/{total}
@@ -210,7 +210,7 @@ function Runner() {
         )}
       </div>
 
-      <div className="sticky bottom-0 -mx-4 mt-4 grid grid-cols-[auto_1fr_auto] items-center gap-2 border-t border-line bg-layer px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
+      <ActionBar className="grid grid-cols-[auto_1fr_auto]">
         <Button aria-label="Câu trước" className="w-12 px-0" disabled={i === 0} onClick={() => go(i - 1)}>
           <ChevronLeft className="size-5" />
         </Button>
@@ -236,7 +236,7 @@ function Runner() {
             Nộp
           </Button>
         )}
-      </div>
+      </ActionBar>
 
       <Sheet open={grid} onClose={() => setGrid(false)} title={`${answered}/${total} câu đã làm`}>
         <div className="grid grid-cols-6 gap-2">

@@ -17,7 +17,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { permutation } from '@core/shuffle'
 import type { CinemaStory, Scene } from '@shared/content'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, Notice, Segmented, Sheet, cx } from '../../../components/ui'
+import { ActionBar, Button, Card, Chip, Empty, Notice, Segmented, Sheet, cx } from '../../../components/ui'
 import { FavoriteButton, IconBtn, QuizQuestion, SaveWordButton, SpeakButton } from '../../../lib/en-media/parts'
 import {
   advanceStory,
@@ -529,10 +529,10 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
 
       {/* Thanh hành động chính */}
       {!ended && state.phase !== 'choice' && (
-        <div className="pb-safe sticky bottom-0 -mx-4 border-t border-line bg-bg/95 px-4 pt-2 backdrop-blur">
+        <ActionBar className="block">
           <Button
             variant="primary"
-            className="mb-2 w-full"
+            className="w-full"
             disabled={state.phase === 'quiz' && !quizReady}
             icon={<ChevronRight className="size-4" />}
             onClick={advance}
@@ -548,7 +548,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
                   ? 'Hiện cả câu'
                   : 'Câu tiếp'}
           </Button>
-        </div>
+        </ActionBar>
       )}
 
       <Sheet open={confirmRestart} onClose={() => setConfirmRestart(false)} title="Xem lại từ đầu?">

@@ -3,7 +3,7 @@ import { History, Lightbulb, Loader2, Plus, Send, Target } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { usePageTitle } from '../../components/Page'
-import { Button, Card, Empty, Notice, Sheet, cx } from '../../components/ui'
+import { ActionBar, Button, Card, Empty, Notice, Sheet, cx } from '../../components/ui'
 import { aiErrorText } from '../../lib/ai'
 import { latestQuestions } from '../../lib/istqb-practice/bank'
 import { applyWrites } from '../../lib/istqb-practice/local'
@@ -205,35 +205,37 @@ export default function IstqbTutor() {
         <div ref={bottom} />
       </div>
 
-      <form
-        className="sticky bottom-0 -mx-4 mt-3 flex items-end gap-2 border-t border-line bg-layer px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
-        onSubmit={(e) => {
-          e.preventDefault()
-          void send(text)
-        }}
-      >
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          rows={2}
-          maxLength={1000}
-          placeholder="Nhập câu hỏi…"
-          aria-label="Câu hỏi cho gia sư"
-          className="min-h-11 flex-1 resize-none rounded-control border border-line bg-surface-2 px-3 py-2 text-base text-text outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
-          data-testid="istqb-tutor-input"
-        />
-        <Button
-          type="submit"
-          variant="primary"
-          aria-label="Gửi câu hỏi"
-          className="h-11 w-12 px-0"
-          loading={!!pending}
-          disabled={!text.trim()}
-          data-testid="istqb-tutor-send"
+      <ActionBar className="block">
+        <form
+          className="flex items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void send(text)
+          }}
         >
-          {!pending && <Send className="size-5" />}
-        </Button>
-      </form>
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            rows={2}
+            maxLength={1000}
+            placeholder="Nhập câu hỏi…"
+            aria-label="Câu hỏi cho gia sư"
+            className="min-h-11 flex-1 resize-none rounded-control border border-line bg-surface-2 px-3 py-2 text-base text-text outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
+            data-testid="istqb-tutor-input"
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            aria-label="Gửi câu hỏi"
+            className="h-11 w-12 px-0"
+            loading={!!pending}
+            disabled={!text.trim()}
+            data-testid="istqb-tutor-send"
+          >
+            {!pending && <Send className="size-5" />}
+          </Button>
+        </form>
+      </ActionBar>
 
       <Sheet open={historyOpen} onClose={() => setHistoryOpen(false)} title="Cuộc trò chuyện trước">
         {threads.length === 0 ? (

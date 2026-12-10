@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Markdown } from '../components/Markdown'
-import { Button, Chip, cx, Input, Notice, Sheet, Spinner } from '../components/ui'
+import { ActionBar, Button, Chip, Input, Notice, Sheet, Spinner, cx } from '../components/ui'
 import { useT, type MsgKey } from '../i18n'
 import { aiErrorText, transcribe } from '../lib/ai'
 import {
@@ -627,7 +627,7 @@ export function Tutor() {
         <div ref={endRef} />
       </div>
 
-      <div className="sticky bottom-0 mt-3 bg-bg pb-2 pt-1">
+      <ActionBar className="block">
         {(recorder.recording || transcribing || voiceError) && (
           <div className="mb-2 flex items-center gap-2 rounded-card border border-line bg-surface-2 px-3 py-2 text-sm">
             {transcribing ? (
@@ -697,7 +697,7 @@ export function Tutor() {
         {text.length > 1500 && (
           <div className="mt-1 px-1 text-right font-mono text-caption text-faint">{text.length}/2000</div>
         )}
-      </div>
+      </ActionBar>
 
       <ConversationSheet
         open={sheet === 'list'}

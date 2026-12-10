@@ -3,7 +3,7 @@
 import { CheckCircle2, Mic, Play, Square, ThumbsUp } from 'lucide-react'
 import { useState } from 'react'
 import type { ListeningTrack } from '@shared/content'
-import { Button, Card, Chip, Notice, Toggle, cx } from '../../../components/ui'
+import { ActionBar, Button, Card, Chip, Notice, Toggle, cx } from '../../../components/ui'
 import { aiErrorText, transcribe } from '../../../lib/ai'
 import {
   SHADOW_PASS,
@@ -191,7 +191,7 @@ export function ShadowStage({ track, player }: { track: ListeningTrack; player: 
       </Card>
 
       {/* Bảng nói đuổi câu đang chọn, luôn ở đáy màn hình */}
-      <div className="pb-safe sticky bottom-0 -mx-4 space-y-2 border-t border-line bg-bg/95 px-4 pt-2 backdrop-blur">
+      <ActionBar className="block space-y-2">
         <div className="flex items-center gap-2">
           <span className="text-caption font-semibold text-muted">
             Câu {active + 1}/{track.lines.length}
@@ -258,7 +258,7 @@ export function ShadowStage({ track, player }: { track: ListeningTrack; player: 
             Xong {passedCount}/{track.lines.length}
           </Button>
         </div>
-      </div>
+      </ActionBar>
     </div>
   )
 }

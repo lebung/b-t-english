@@ -22,3 +22,10 @@ export function usePageTitle(title: string, opts: { focus?: boolean; back?: stri
     return () => usePage.setState({ title: null, focus: false, back: null })
   }, [title, focus, back])
 }
+
+// Chỗ gắn ActionBar trong khung app (ngay trên thanh tab) và số ActionBar đang hiện (App bỏ đệm đáy của <main>)
+interface ActionSlotState {
+  el: HTMLElement | null
+  count: number
+}
+export const useActionSlot = create<ActionSlotState>(() => ({ el: null, count: 0 }))

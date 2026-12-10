@@ -1,7 +1,7 @@
 // Phần dùng chung của màn IELTS: nạp gói đề lười, nhãn kỹ năng, đồng hồ thi, thanh dưới cố định
 import { BookOpen, Clock, Headphones, Mic, PenLine, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Button, Card, cx, Spinner } from '../../../components/ui'
+import { ActionBar, Button, Card, cx, Spinner } from '../../../components/ui'
 import { examClock, loadPack, type IeltsPack, type IeltsSkill } from '../../../lib/en-produce/ielts'
 
 export const SKILL_META: Record<IeltsSkill, { icon: LucideIcon; en: string; vi: string; minutes: number }> = {
@@ -102,14 +102,7 @@ export function TimeLeft({ left }: { left: number }) {
   )
 }
 
-// Thanh hành động cố định dưới màn hình (chế độ tập trung)
+// Thanh hành động của màn làm bài (ActionBar của thư viện, sát đáy ở chế độ tập trung)
 export function BottomBar({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <div className="h-20" aria-hidden />
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-layer/95 backdrop-blur">
-        <div className="mx-auto flex max-w-xl items-center gap-2 px-4 py-2">{children}</div>
-      </div>
-    </>
-  )
+  return <ActionBar>{children}</ActionBar>
 }

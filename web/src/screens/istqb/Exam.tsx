@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react
 import { Link, useNavigate } from 'react-router-dom'
 import { isCorrect } from '@modules/istqb/shared/analysis'
 import type { QuestionLang } from '@modules/istqb/shared/lang'
-import { Button, Card, Chip, Empty, ProgressBar, Sheet, cx } from '../../components/ui'
+import { ActionBar, Button, Card, Chip, Empty, ProgressBar, Sheet, cx } from '../../components/ui'
 import { answerItem, clock, PRIVATE_SOURCES, submitAttempt, type LocalAttempt } from '../../lib/istqb'
 import { savePrivateAttempt } from '../../lib/istqb-practice/local'
 import { useApp } from '../../store'
@@ -232,7 +232,7 @@ export default function IstqbExam() {
 
   return (
     <div className="flex min-h-full flex-col" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      <div className="sticky -top-3 z-[5] -mx-4 -mt-3 border-b border-line bg-bg/95 px-4 pb-2 pt-2.5 backdrop-blur">
+      <div className="sticky -top-3 z-[5] -mx-4 -mt-3 border-b border-line bg-bg px-4 pb-2 pt-2.5">
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold">
             Câu {index + 1}/{total}
@@ -330,7 +330,7 @@ export default function IstqbExam() {
         <p className="text-caption text-faint">{it.originLabel}</p>
       </div>
 
-      <div className="sticky bottom-0 -mx-4 mt-4 grid grid-cols-[auto_1fr_auto] items-center gap-2 border-t border-line bg-layer px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
+      <ActionBar className="grid grid-cols-[auto_1fr_auto]">
         <Button aria-label="Câu trước" className="w-12 px-0" disabled={index === 0} onClick={() => go(index - 1)}>
           <ChevronLeft className="size-5" />
         </Button>
@@ -358,7 +358,7 @@ export default function IstqbExam() {
             Nộp
           </Button>
         )}
-      </div>
+      </ActionBar>
 
       <Sheet open={grid} onClose={() => setGrid(false)} title={`${answered}/${total} câu đã làm · ${marked} đánh dấu`}>
         <div className="grid grid-cols-6 gap-2">

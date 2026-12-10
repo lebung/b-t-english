@@ -19,7 +19,7 @@ import {
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, ListCard, Notice, SectionTitle, Spinner, cx } from '../../../components/ui'
+import { ActionBar, Button, Card, Chip, ListCard, Notice, SectionTitle, Spinner, cx } from '../../../components/ui'
 import { loadLibrary, loadSyllabus } from '../../../lib/en-path/journeyContent'
 import {
   COURSE_ATTRIBUTION,
@@ -338,8 +338,8 @@ export default function Lesson() {
       <p className="mt-2 text-center text-caption text-faint">{COURSE_ATTRIBUTION}</p>
 
       {!d.completed && (
-        <div className="pb-safe sticky bottom-0 -mx-4 mt-4 border-t border-line bg-bg/95 px-4 pt-2 backdrop-blur">
-          <div className="flex gap-2 pb-2">
+        <ActionBar className="block">
+          <div className="flex flex-1 gap-2">
             <Button
               size="lg"
               variant="primary"
@@ -350,7 +350,7 @@ export default function Lesson() {
               Đánh dấu đã học xong
             </Button>
           </div>
-        </div>
+        </ActionBar>
       )}
       {d.completed && d.nextId && (
         <Button

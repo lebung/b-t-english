@@ -13,7 +13,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, Notice, Segmented, Toggle } from '../../../components/ui'
+import { ActionBar, Button, Card, Chip, Empty, Notice, Segmented, Toggle } from '../../../components/ui'
 import { hasWord } from '../../../lib/en-media/common'
 import { SpeakButton } from '../../../lib/en-media/parts'
 import {
@@ -238,7 +238,7 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
         Video và âm thanh phát trực tiếp từ VOA (public domain), cần kết nối mạng.
       </p>
 
-      <div className="sticky -bottom-8 -mx-4 border-t border-line bg-bg/95 px-4 py-2 backdrop-blur">
+      <ActionBar className="block">
         {done ? (
           next ? (
             <Button
@@ -266,7 +266,7 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
             Hoàn thành bài
           </Button>
         )}
-      </div>
+      </ActionBar>
     </div>
   )
 }

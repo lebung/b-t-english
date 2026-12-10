@@ -2,7 +2,7 @@
 import { CheckCircle2, Eye, Play, RotateCcw, SkipForward, Turtle } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ListeningTrack } from '@shared/content'
-import { Button, Card, Chip, ProgressBar, Segmented, cx } from '../../../components/ui'
+import { ActionBar, Button, Card, Chip, ProgressBar, Segmented, cx } from '../../../components/ui'
 import {
   buildGaps,
   checkDictation,
@@ -299,9 +299,9 @@ export function DictationStage({
         )}
       </Card>
 
-      <div className="pb-safe sticky bottom-0 -mx-4 border-t border-line bg-bg/95 px-4 pt-2 backdrop-blur">
+      <ActionBar className="block">
         {!state.done ? (
-          <div className="mb-2 grid grid-cols-[auto_auto_1fr] gap-2">
+          <div className="grid grid-cols-[auto_auto_1fr] gap-2">
             <Button variant="ghost" icon={<Eye className="size-4" />} onClick={reveal} data-testid="dictation-reveal">
               Đáp án
             </Button>
@@ -319,7 +319,7 @@ export function DictationStage({
         ) : (
           <Button
             variant="primary"
-            className="mb-2 w-full"
+            className="w-full"
             icon={<SkipForward className="size-4" />}
             onClick={goNext}
             data-testid="dictation-next"
@@ -327,7 +327,7 @@ export function DictationStage({
             {idx < track.lines.length - 1 ? 'Câu tiếp' : 'Hoàn thành'}
           </Button>
         )}
-      </div>
+      </ActionBar>
     </div>
   )
 }

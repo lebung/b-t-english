@@ -28,7 +28,7 @@ import {
 } from '@modules/istqb/shared/report'
 import type { AssessmentReport, ExplanationReport, ImprovementItem, ReportKind } from '@modules/istqb/shared/views'
 import { usePageTitle } from '../../components/Page'
-import { Button, Card, Chip, Empty, Notice, Segmented, cx } from '../../components/ui'
+import { ActionBar, Button, Card, Chip, Empty, Notice, Segmented, cx } from '../../components/ui'
 import { aiErrorText } from '../../lib/ai'
 import { terminologyAccuracy, termStats } from '../../lib/glossary'
 import { MODE_VI } from '../../lib/istqb'
@@ -761,11 +761,11 @@ function NewReport() {
       </Card>
       {problem && <Notice tone="warning">{problem}</Notice>}
       {err && <Notice tone="danger">{err}</Notice>}
-      <div className="sticky bottom-2 z-10">
+      <ActionBar className="block">
         <Button
           variant="primary"
           size="lg"
-          className="w-full shadow-card"
+          className="w-full"
           loading={busy}
           disabled={!!problem}
           icon={<FileSearch className="size-5" />}
@@ -774,7 +774,7 @@ function NewReport() {
         >
           {busy ? 'Đang viết báo cáo…' : 'Tạo báo cáo'}
         </Button>
-      </div>
+      </ActionBar>
     </div>
   )
 }

@@ -22,9 +22,9 @@ import {
   Settings as SettingsIcon,
   Target,
 } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { HashRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { usePage } from './components/Page'
+import { useActionSlot, usePage } from './components/Page'
 import { cx, Sheet } from './components/ui'
 import { useT, type MsgKey } from './i18n'
 import { localDay, studyDays } from './lib/daily'
@@ -355,6 +355,9 @@ function Shell({ children }: { children: ReactNode }) {
   }, [path])
 
   const page = usePage()
+  // ActionBar của trang gắn vào đây (portal); có thanh thì <main> bỏ đệm đáy lớn
+  const bars = useActionSlot((x) => x.count)
+  const slotRef = useCallback((el: HTMLDivElement | null) => useActionSlot.setState({ el }), [])
   const found = DETAIL.find((d) => path.startsWith(d.prefix))
   // Màn tự đặt tiêu đề (usePageTitle) được coi như trang chi tiết: có nút quay lại, có thể ẩn thanh tab
   const detail =
@@ -411,7 +414,10 @@ function Shell({ children }: { children: ReactNode }) {
       </header>
       <main
         ref={mainRef}
-        className={cx('flex-1 overflow-y-auto overscroll-contain px-4 pt-3', detail?.focus ? 'pb-0' : 'pb-8')}
+        className={cx(
+          'flex-1 overflow-y-auto overscroll-contain px-4 pt-3',
+          bars > 0 ? 'pb-4' : detail?.focus ? 'pb-0' : 'pb-8',
+        )}
       >
         <Suspense
           fallback={
@@ -457,6 +463,8 @@ function Shell({ children }: { children: ReactNode }) {
           {children}
         </Suspense>
       </main>
+      {/* Chỗ của ActionBar: sát thanh tab, không hở khe; ở chế độ tập trung thì sát đáy và thêm đệm vùng an toàn */}
+      <div ref={slotRef} className={cx(bars > 0 && 'bg-layer', bars > 0 && detail?.focus && 'pb-safe')} />
       {!detail?.focus && (
         <nav className="pb-safe border-t border-line bg-layer" aria-label="Main">
           <div className="grid grid-cols-5">

@@ -10,8 +10,10 @@ import {
   type ReactNode,
   type TouchEvent,
 } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { cn } from './cn'
+import { useActionSlot } from './Page'
 
 export { cn }
 
@@ -688,4 +690,28 @@ export function SubTabs<T extends string>({
       </div>
     </div>
   )
+}
+
+// Thanh hành động điện thoại (PLAN 1.7): nền phẳng, viền trên, gắn vào khung app ngay trên thanh tab
+// (ở chế độ tập trung thì sát đáy). Nút chính đặt bên phải, cỡ lg (48px). Không tự dựng thanh đáy trong màn.
+export function ActionBar({ children, className }: { children: ReactNode; className?: string }) {
+  const slot = useActionSlot((s) => s.el)
+  useEffect(() => {
+    useActionSlot.setState((s) => ({ count: s.count + 1 }))
+    return () => useActionSlot.setState((s) => ({ count: Math.max(0, s.count - 1) }))
+  }, [])
+  const bar = (
+    <div
+      className={cn(
+        // Nút chính trong thanh cao ít nhất 48px (PLAN 4.6)
+        'flex items-center gap-2 border-t border-line bg-layer px-4 py-2 [&_button[data-variant=primary]]:min-h-12',
+        className,
+      )}
+      data-testid="action-bar"
+    >
+      {children}
+    </div>
+  )
+  // Ngoài khung app (chưa có chỗ gắn) thì nằm cuối nội dung
+  return slot ? createPortal(bar, slot) : <div className="-mx-4 mt-4">{bar}</div>
 }

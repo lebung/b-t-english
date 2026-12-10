@@ -6,7 +6,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { WRITING_TASK_TYPES, type WritingPrompt } from '@shared/content'
 import { textMetrics } from '@core/text'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, cx, Empty, Notice, ProgressBar, Sheet, Toggle } from '../../../components/ui'
+import { ActionBar, Button, Card, Chip, Empty, Notice, ProgressBar, Sheet, Toggle, cx } from '../../../components/ui'
 import { aiErrorText } from '../../../lib/ai'
 import {
   draftKey,
@@ -269,7 +269,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
         </ul>
       </Card>
 
-      <div className="sticky bottom-0 -mx-4 space-y-2 border-t border-line bg-layer px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
+      <ActionBar className="block space-y-2">
         <div className="flex items-center justify-between gap-2 text-caption tabular-nums text-muted">
           <span>
             {words} / {minWords}–{maxWords} từ
@@ -312,7 +312,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
             Nộp để AI nhận xét
           </Button>
         </div>
-      </div>
+      </ActionBar>
 
       <Sheet open={checkOpen} onClose={() => setCheckOpen(false)} title="Tự kiểm tra offline">
         <div className="space-y-3">

@@ -20,7 +20,7 @@ import { useNavigate } from 'react-router-dom'
 import type { AttemptSummary } from '@modules/istqb/shared/analysis'
 import type { ExamMode } from '@modules/istqb/shared/types'
 import type { ComparisonView, HistoryFilter } from '@modules/istqb/shared/views'
-import { Button, Card, Chip, Empty, Input, Sheet, cx } from '../../components/ui'
+import { ActionBar, Button, Card, Chip, Empty, Input, Sheet, cx } from '../../components/ui'
 import { MODE_VI, modeLabel } from '../../lib/istqb'
 import {
   Callout,
@@ -348,11 +348,11 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
         </div>
       </Panel>
 
-      <div className="sticky bottom-2 z-10">
+      <ActionBar className="block">
         <Button
           variant="primary"
           size="lg"
-          className="w-full shadow-card"
+          className="w-full"
           icon={<FileSearch className="size-5" />}
           onClick={() =>
             navigate(
@@ -365,7 +365,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
         >
           Báo cáo so sánh
         </Button>
-      </div>
+      </ActionBar>
     </section>
   )
 }
@@ -555,8 +555,8 @@ export default function IstqbHistory() {
       )}
 
       {picked.length > 0 && (
-        <div className="sticky bottom-2 z-10">
-          <div className="flex items-center gap-2 rounded-card border border-line bg-layer p-2 shadow-card">
+        <ActionBar className="block">
+          <div className="flex flex-1 items-center gap-2">
             <Button
               variant="ghost"
               aria-label="Bỏ chọn"
@@ -574,7 +574,7 @@ export default function IstqbHistory() {
               {picked.length < 2 ? 'Chọn thêm 1 bài để so sánh' : `So sánh ${picked.length} bài`}
             </Button>
           </div>
-        </div>
+        </ActionBar>
       )}
 
       <Sheet open={filterOpen} onClose={() => setFilterOpen(false)} title="Lọc lịch sử">

@@ -28,7 +28,7 @@ import { CONFIDENCE_VI, READINESS_VI, type Readiness, type ReadinessResult } fro
 import type { ExamMode } from '@modules/istqb/shared/types'
 import type { DashboardFilter } from '@modules/istqb/shared/views'
 import { usePageTitle } from '../../components/Page'
-import { Button, Chip, Empty, Sheet, cx } from '../../components/ui'
+import { ActionBar, Button, Chip, Empty, Sheet, cx } from '../../components/ui'
 import { terminologyAccuracy, termStats } from '../../lib/glossary'
 import { MODE_VI, modeLabel } from '../../lib/istqb'
 import {
@@ -872,8 +872,8 @@ export default function IstqbDashboard() {
       </Panel>
 
       {pick.length > 0 && (
-        <div className="sticky bottom-2 z-10">
-          <div className="flex items-center gap-2 rounded-card border border-line bg-layer p-2 shadow-card">
+        <ActionBar className="block">
+          <div className="flex flex-1 items-center gap-2">
             <Button variant="ghost" aria-label="Bỏ chọn" icon={<X className="size-4" />} onClick={() => setPick([])} />
             <Button
               variant="primary"
@@ -884,7 +884,7 @@ export default function IstqbDashboard() {
               Chẩn đoán {pick.length} LO đã chọn
             </Button>
           </div>
-        </div>
+        </ActionBar>
       )}
 
       <Sheet open={filterOpen} onClose={() => setFilterOpen(false)} title="Lọc dữ liệu phân tích">

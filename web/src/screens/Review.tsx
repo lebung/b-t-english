@@ -1,7 +1,7 @@
 import { CheckCircle2, Layers, Volume2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Rating } from '@core/srs'
-import { Button, Card, cx, Empty, Notice, ProgressBar } from '../components/ui'
+import { ActionBar, Button, Card, Empty, Notice, ProgressBar, cx } from '../components/ui'
 import { useT, type MsgKey } from '../i18n'
 import { buildDeck, previewLabels, selectDue, type StudyCard } from '../lib/review'
 import { useApp } from '../store'
@@ -167,7 +167,7 @@ export function Review() {
         )}
       </Card>
 
-      <div className="sticky bottom-0 mt-3 bg-bg pt-1">
+      <ActionBar className="block">
         {revealed ? (
           <div className="grid grid-cols-4 gap-2">
             {RATINGS.map(({ r, key, cls }) => (
@@ -189,7 +189,7 @@ export function Review() {
             {t('review.show')}
           </Button>
         )}
-      </div>
+      </ActionBar>
       {queued}
     </div>
   )

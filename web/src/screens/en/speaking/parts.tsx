@@ -2,7 +2,7 @@
 import { Activity, Clock, Gauge, Mic, MicOff, PauseCircle, Sparkles, Square, Volume2, Wand2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { SpeakingMeasured } from '@shared/types'
-import { Button, Chip, Notice, ProgressBar, Sheet, Stat, cx } from '../../../components/ui'
+import { ActionBar, Button, Chip, Notice, ProgressBar, Sheet, Stat, cx } from '../../../components/ui'
 import { askAi, aiErrorText } from '../../../lib/ai'
 import { formatClock } from '../../../lib/en-produce/audio'
 import {
@@ -409,11 +409,7 @@ export function FeedbackPanel({
   )
 }
 
-// Thanh hành động dính đáy màn (chế độ tập trung)
+// Thanh hành động của màn (ActionBar của thư viện)
 export function BottomBar({ children }: { children: ReactNode }) {
-  return (
-    <div className="sticky bottom-0 -mx-4 mt-4 flex items-center gap-2 border-t border-line bg-layer px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
-      {children}
-    </div>
-  )
+  return <ActionBar>{children}</ActionBar>
 }

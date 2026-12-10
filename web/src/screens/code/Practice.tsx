@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CERT_AREAS, CERT_EXAM, type CertAreaId } from '@modules/code/shared/cert'
 import type { CertQuestion } from '@modules/code/shared/cert'
-import { Button, Card, ProgressBar, Segmented } from '../../components/ui'
+import { ActionBar, Button, Card, ProgressBar, Segmented } from '../../components/ui'
 import { checkRows, pickPractice, sameIdx } from '../../lib/cert'
 import { CertAiHelp } from './CertAiHelp'
 import { useApp } from '../../store'
@@ -158,7 +158,7 @@ export default function CodePractice() {
         onToggle={(i) => setRound({ ...round, given: toggleGiven(q, round.given, i) })}
       />
       {round.checked && !sameIdx(round.given, q.answers) && <CertAiHelp key={q.id} q={q} given={round.given} />}
-      <div className="sticky -bottom-8 -mx-4 bg-bg/95 px-4 py-2 backdrop-blur">
+      <ActionBar className="block">
         {round.checked ? (
           <Button
             variant="primary"
@@ -177,7 +177,7 @@ export default function CodePractice() {
             Kiểm tra
           </Button>
         )}
-      </div>
+      </ActionBar>
     </div>
   )
 }
