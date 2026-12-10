@@ -330,7 +330,7 @@ export default function IstqbExam() {
         <p className="text-caption text-faint">{it.originLabel}</p>
       </div>
 
-      <ActionBar className="grid grid-cols-[auto_1fr_auto]">
+      <ActionBar className="grid grid-cols-[auto_minmax(0,1fr)_auto]">
         <Button aria-label="Câu trước" className="w-12 px-0" disabled={index === 0} onClick={() => go(index - 1)}>
           <ChevronLeft className="size-5" />
         </Button>
@@ -338,9 +338,15 @@ export default function IstqbExam() {
           variant={it.marked ? 'success' : 'ghost'}
           icon={<Flag className="size-4" />}
           onClick={toggleMark}
-          className={it.marked ? '!border-warning/40 !bg-warning/15 !text-warning' : ''}
+          className={cx('min-w-0', it.marked && '!border-warning/40 !bg-warning/15 !text-warning')}
         >
-          {it.marked ? 'Đã đánh dấu' : 'Đánh dấu xem lại'}
+          {it.marked ? (
+            'Đã đánh dấu'
+          ) : (
+            <>
+              Đánh dấu<span className="max-[359px]:hidden"> xem lại</span>
+            </>
+          )}
         </Button>
         {index < total - 1 ? (
           <Button aria-label="Câu sau" variant="primary" className="w-12 px-0" onClick={() => go(index + 1)}>

@@ -210,14 +210,14 @@ function Runner() {
         )}
       </div>
 
-      <ActionBar className="grid grid-cols-[auto_1fr_auto]">
+      <ActionBar className="grid grid-cols-[auto_minmax(0,1fr)_auto]">
         <Button aria-label="Câu trước" className="w-12 px-0" disabled={i === 0} onClick={() => go(i - 1)}>
           <ChevronLeft className="size-5" />
         </Button>
         <Button
           variant="ghost"
           icon={<Flag className="size-4" />}
-          className={marked ? '!bg-warning/15 !text-warning' : ''}
+          className={cx('min-w-0', marked && '!bg-warning/15 !text-warning')}
           onClick={() =>
             persist({
               ...run,
