@@ -1,19 +1,28 @@
 import { MIC_TEXT } from '@shared/speakingRoom'
+import { TUTOR_STYLE_ICON, TUTOR_TEXT, mistakesLabel, type TutorIconName } from '@shared/tutorRoom'
 import {
   ArrowRight,
   BookmarkCheck,
   BookmarkPlus,
+  Briefcase,
   ChevronDown,
+  ClipboardCheck,
+  Coffee,
+  Gavel,
+  ListChecks,
   MessageSquarePlus,
   Mic,
   Pencil,
-  Repeat,
+  RotateCcw,
   Search,
   Send,
-  Sparkles,
+  Smile,
+  Speech,
+  SpellCheck,
   Square,
   Trash2,
   Volume2,
+  type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Markdown } from '../components/Markdown'
@@ -49,6 +58,21 @@ const ERROR_KEY: Record<TutorErrorKind, MsgKey> = {
   other: 'tutor.failed',
 }
 
+// Biểu tượng kiểu gia sư theo bảng chung "một biểu tượng – một nghĩa" (src/shared/tutorRoom.ts)
+const ICONS: Record<TutorIconName, LucideIcon> = {
+  Smile,
+  Gavel,
+  SpellCheck,
+  Speech,
+  Briefcase,
+  ClipboardCheck,
+  Coffee,
+}
+const styleIcon = (m: TutorStyle): LucideIcon => ICONS[TUTOR_STYLE_ICON[m]]
+
+// Lỗi có thể gửi lại ngay (tin nhắn vẫn còn trong ô soạn); hết lượt và chưa đăng nhập thì không
+const RETRY = new Set<TutorErrorKind>(['not_deployed', 'no_ai', 'offline', 'other'])
+
 const activeKey = (userId: string) => `lq.tutor.active.${userId}`
 
 // Ngày giờ ngắn kiểu Việt Nam
@@ -77,7 +101,7 @@ function UserBubble({ m, pending }: { m: Pick<TutorMsg, 'content' | 'corrections
       {m.corrections.length > 0 && (
         <div className="mt-1.5 w-[85%] rounded-card border border-warning/40 bg-warning/10 px-3 py-2">
           <div className="mb-1 text-caption font-semibold text-muted">{t('tutor.corrections')}</div>
-          <ul className="space-y-1.5 text-sm">
+          <ul className="space-y-1.5 text-body">
             {m.corrections.map((c, i) => (
               <li key={i}>
                 {c.original && <span className="text-danger line-through">{c.original}</span>}
@@ -137,7 +161,7 @@ function NewWords({ words, sourceRef }: { words: NewWord[]; sourceRef: string })
               >
                 {saved ? <BookmarkCheck className="size-4" /> : <BookmarkPlus className="size-4" />}
               </button>
-              <div className="min-w-0 pt-1.5 text-sm">
+              <div className="min-w-0 pt-1.5 text-body">
                 <b>{w.word}</b>
                 {w.ipa && <span className="text-faint"> /{w.ipa.replace(/^\/|\/$/g, '')}/</span>}
                 {w.meaning && <span className="text-muted"> – {w.meaning}</span>}
@@ -161,7 +185,7 @@ function TutorBubble({ m, sourceRef }: { m: TutorMsg; sourceRef: string }) {
         {m.tips.length > 0 && (
           <div className="mt-2 border-t border-line pt-2">
             <div className="mb-1 text-caption font-semibold text-muted">Mẹo phát âm</div>
-            <ul className="list-disc space-y-0.5 pl-5 text-sm">
+            <ul className="list-disc space-y-0.5 pl-5 text-body">
               {m.tips.map((x) => (
                 <li key={x}>{x}</li>
               ))}
@@ -197,26 +221,39 @@ function TutorBubble({ m, sourceRef }: { m: TutorMsg; sourceRef: string }) {
   )
 }
 
-// Chọn chế độ gia sư
+// Chọn phong cách gia sư: danh sách gọn, mỗi kiểu một dòng (biểu tượng, tên, hợp với ai), kiểu đang dùng có dấu chọn
 function ModeList({ value, onPick }: { value: TutorStyle; onPick: (m: TutorStyle) => void }) {
   return (
-    <div className="space-y-2">
-      {TUTOR_STYLES.map((m) => (
-        <button
-          key={m}
-          type="button"
-          onClick={() => onPick(m)}
-          className={cx(
-            'w-full rounded-card border p-3 text-left active:bg-surface-2',
-            m === value ? 'border-accent bg-accent/10' : 'border-line bg-surface',
-          )}
-        >
-          <div className="font-semibold">{MODES[m].vi}</div>
-          <div className="text-caption text-muted">{MODES[m].descVi}</div>
-          <div className="mt-0.5 text-caption text-faint">Hợp với: {MODES[m].bestFor.vi}</div>
-        </button>
-      ))}
-    </div>
+    <ul className="divide-y divide-line rounded-card border border-line bg-surface" role="radiogroup">
+      {TUTOR_STYLES.map((m) => {
+        const Icon = styleIcon(m)
+        const on = m === value
+        return (
+          <li key={m}>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onPick(m)}
+              data-testid={`tutor-style-${m}`}
+              className={cx(
+                'flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left active:bg-surface-2',
+                on && 'bg-accent/10',
+              )}
+            >
+              <Icon className={cx('size-5 shrink-0', on ? 'text-accent' : 'text-muted')} aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{MODES[m].vi}</span>
+                <span className="block text-caption text-muted">
+                  {TUTOR_TEXT.vi.bestFor}: {MODES[m].bestFor.vi}
+                </span>
+              </span>
+              {on && <span className="shrink-0 text-caption font-semibold text-accent">Đang dùng</span>}
+            </button>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
@@ -369,7 +406,7 @@ function MistakesSheet({ open, onClose }: { open: boolean; onClose: () => void }
   const cache = useApp((s) => s.cache)
   const items = useMemo(() => mistakesOf(cache).slice(0, 50), [cache])
   return (
-    <Sheet open={open} onClose={onClose} title="Lỗi hay lặp lại của tôi">
+    <Sheet open={open} onClose={onClose} title={TUTOR_TEXT.vi.mistakesTitle}>
       {items.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted">
           Chưa có lỗi lặp lại. Khi gia sư sửa lỗi, lỗi sẽ được ghi nhớ ở đây để mọi bài học AI giúp bạn khắc phục.
@@ -426,7 +463,6 @@ export function Tutor() {
   const [viaVoice, setViaVoice] = useState(false)
   const [pending, setPending] = useState<string | null>(null)
   const [error, setError] = useState<TutorErrorKind | null>(null)
-  const [detail, setDetail] = useState('')
   const [voiceError, setVoiceError] = useState('')
   const [transcribing, setTranscribing] = useState(false)
   const [sheet, setSheet] = useState<'list' | 'mode' | 'mistakes' | null>(null)
@@ -486,7 +522,8 @@ export function Tutor() {
       setActive(key)
     } catch (e) {
       setError(tutorErrorKind(e))
-      setDetail(e instanceof Error ? e.message : '')
+      // Chi tiết kỹ thuật chỉ ghi vào console, người học đọc câu thường (p-shell-core-18)
+      console.warn('[tutor]', e instanceof Error ? e.message : e)
       setText(message)
       setViaVoice(voice)
     } finally {
@@ -531,6 +568,8 @@ export function Tutor() {
   }
 
   const info = MODES[mode]
+  const ModeIcon = styleIcon(mode)
+  const mistakeCount = useMemo(() => mistakesOf(cache).length, [cache])
   const sourceRef = conv ? `tutor:${conv.key}` : 'tutor'
 
   return (
@@ -552,14 +591,6 @@ export function Tutor() {
         </button>
         <button
           type="button"
-          onClick={() => setSheet('mistakes')}
-          aria-label="Lỗi của tôi"
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
-        >
-          <Repeat className="size-5" />
-        </button>
-        <button
-          type="button"
           onClick={startNew}
           aria-label="Cuộc trò chuyện mới"
           className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
@@ -568,15 +599,29 @@ export function Tutor() {
         </button>
       </div>
 
-      <button
-        type="button"
-        onClick={() => setSheet('mode')}
-        className="mb-3 flex min-h-11 items-center gap-2 self-start rounded-full border border-line bg-surface px-3 text-sm active:bg-surface-2"
-      >
-        <Sparkles className="size-4 text-accent" />
-        {info.vi}
-        <ChevronDown className="size-4 text-faint" />
-      </button>
+      {/* Hàng chọn gọn: phong cách gia sư (mở danh sách) và "Lỗi của tôi (n)" có nhãn chữ (p-shell-core-18) */}
+      <div className="mb-3 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setSheet('mode')}
+          data-testid="tutor-style"
+          aria-label={`${TUTOR_TEXT.vi.styleTitle}: ${info.vi}`}
+          className="flex min-h-11 min-w-0 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm active:bg-surface-2"
+        >
+          <ModeIcon className="size-4 shrink-0 text-accent" aria-hidden />
+          <span className="truncate">{info.vi}</span>
+          <ChevronDown className="size-4 shrink-0 text-faint" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setSheet('mistakes')}
+          data-testid="tutor-mistakes"
+          className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm active:bg-surface-2"
+        >
+          <ListChecks className="size-4 shrink-0 text-muted" aria-hidden />
+          {mistakesLabel(mistakeCount)}
+        </button>
+      </div>
 
       <div className="flex-1 space-y-3" aria-live="polite">
         {!messages.length && !pending && (
@@ -617,12 +662,21 @@ export function Tutor() {
           </>
         )}
         {error && (
-          <Notice tone={error === 'not_deployed' || error === 'no_ai' ? 'info' : 'warning'}>
-            {t(ERROR_KEY[error])}
-            {(error === 'quota' || error === 'other') && detail && (
-              <div className="mt-1 text-caption text-muted">{detail}</div>
-            )}
-          </Notice>
+          <div data-testid="tutor-error">
+            <Notice tone={error === 'not_deployed' || error === 'no_ai' ? 'info' : 'warning'}>
+              <p>{t(ERROR_KEY[error])}</p>
+              {RETRY.has(error) && (
+                <Button
+                  className="mt-2"
+                  icon={<RotateCcw className="size-4" />}
+                  disabled={!online || !text.trim() || !!pending}
+                  onClick={() => void send()}
+                >
+                  {TUTOR_TEXT.vi.retry}
+                </Button>
+              )}
+            </Notice>
+          </div>
         )}
         {!online && !error && <Notice tone="warning">{t('tutor.offline')}</Notice>}
         <div ref={endRef} />
@@ -710,11 +764,11 @@ export function Tutor() {
         }}
         onNew={startNew}
       />
-      <Sheet open={sheet === 'mode'} onClose={() => setSheet(null)} title="Chế độ gia sư">
+      <Sheet open={sheet === 'mode'} onClose={() => setSheet(null)} title={TUTOR_TEXT.vi.styleTitle}>
         <ModeList value={mode} onPick={changeMode} />
         <p className="mt-3 px-1 text-caption text-faint">
-          Chế độ được lưu cùng cuộc trò chuyện và đồng bộ với máy tính. Gia sư trên điện thoại hiện trả lời theo phong
-          cách chung; chế độ có hiệu lực đầy đủ khi chat trên máy tính.
+          Phong cách được lưu cùng cuộc trò chuyện và đồng bộ với máy tính. Gia sư trên điện thoại hiện trả lời theo
+          phong cách chung; phong cách có hiệu lực đầy đủ khi chat trên máy tính.
         </p>
       </Sheet>
       <MistakesSheet open={sheet === 'mistakes'} onClose={() => setSheet(null)} />

@@ -123,11 +123,13 @@ const VI = {
   'tutor.corrections': 'Sửa lỗi',
   'tutor.newWords': 'Từ mới',
   'tutor.clear': 'Xóa cuộc trò chuyện',
-  'tutor.notDeployed': 'Máy chủ chưa triển khai function "tutor". Chạy `supabase functions deploy tutor` rồi thử lại.',
-  'tutor.noAi': 'Máy chủ chưa bật AI (thiếu secret GEMINI_API_KEY).',
+  'tutor.notDeployed':
+    'Gia sư AI chưa được bật trên máy chủ đồng bộ nên chưa trả lời được. Tin nhắn vẫn còn trong ô soạn; thử lại sau nhé.',
+  'tutor.noAi':
+    'Gia sư AI tạm thời chưa trả lời được vì máy chủ chưa bật AI. Tin nhắn vẫn còn trong ô soạn; thử lại sau nhé.',
   'tutor.quota': 'Đã hết lượt hỏi gia sư hôm nay. Thử lại vào ngày mai.',
   'tutor.offline': 'Bạn đang ngoại tuyến. Gia sư AI cần kết nối Internet.',
-  'tutor.failed': 'Gia sư đang gặp lỗi. Thử lại sau.',
+  'tutor.failed': 'Gia sư chưa trả lời được tin nhắn này. Bấm Thử lại để gửi lại.',
 
   'settings.title': 'Cài đặt',
   'settings.language': 'Ngôn ngữ',
@@ -305,11 +307,13 @@ const EN: Record<MsgKey, string> = {
   'tutor.corrections': 'Corrections',
   'tutor.newWords': 'New words',
   'tutor.clear': 'Clear conversation',
-  'tutor.notDeployed': 'The server has no "tutor" function yet. Run `supabase functions deploy tutor` and try again.',
-  'tutor.noAi': 'AI is not enabled on the server (GEMINI_API_KEY secret missing).',
+  'tutor.notDeployed':
+    'The AI tutor is not turned on for the sync server yet, so it cannot reply. Your message is still in the box; try again later.',
+  'tutor.noAi':
+    'The AI tutor cannot reply right now because AI is off on the server. Your message is still in the box; try again later.',
   'tutor.quota': "Today's tutor quota is used up. Try again tomorrow.",
   'tutor.offline': 'You are offline. The tutor needs an Internet connection.',
-  'tutor.failed': 'The tutor had a problem. Try again later.',
+  'tutor.failed': 'The tutor could not reply to this message. Tap Try again to resend it.',
 
   'settings.title': 'Settings',
   'settings.language': 'Language',
