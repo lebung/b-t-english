@@ -1,17 +1,19 @@
 // Thư viện phòng nghe: bài có sẵn và bài AI, thống kê, tìm kiếm, bộ lọc, tạo bài bằng AI
-import { Clock, Headphones, Search, Wand2 } from 'lucide-react'
+import { Headphones, Wand2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { CEFR_LEVELS, ListeningTrackSchema, type Cefr, type ListeningTrack } from '@shared/content'
+import { aboveLevel, continueLabel, pickLibraryItems, topicLabel } from '@shared/library'
+import { needsNetwork, useOnline } from '@shared/useOnline'
+import { ContinueCard, LibraryHeader, LibraryRow, type RowStatus } from '../../../components/Library'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, Input, Notice, Segmented, Sheet, Stat, cx } from '../../../components/ui'
+import { Button, Empty, Input, ListCard, Notice, Segmented, Sheet, cx } from '../../../components/ui'
 import { aiErrorText, askAi } from '../../../lib/ai'
 import { formatDuration, pct, skillLevel } from '../../../lib/en-media/common'
 import {
   ACCENT_LABEL,
   KIND_LABEL,
-  MODE_LABEL,
   TOPIC_IDEAS,
   saveAiTrack,
   trackLibrary,
@@ -36,6 +38,8 @@ const SELECT =
 
 export default function ListeningLibrary() {
   usePageTitle('Phòng nghe', { back: '/learn' })
+  // Tạo bài cần AI: ngoại tuyến thì khóa nút và ghi lý do (PLAN 3.7)
+  const net = needsNetwork(useOnline())
   const navigate = useNavigate()
   const cache = useApp((s) => s.cache)
   const [ai, setAi] = useAiTracks()
@@ -55,7 +59,7 @@ export default function ListeningLibrary() {
       (!cefr || t.cefr === cefr) &&
       (!topic || t.topic === topic) &&
       (!accent || t.accent === accent) &&
-      (!q || t.title.toLowerCase().includes(q) || t.topic.toLowerCase().includes(q)) &&
+      (!q || `${t.title} ${t.topic} ${topicLabel(t.topic)}`.toLowerCase().includes(q)) &&
       (status === 'all' ||
         (status === 'new' && t.attempts === 0) ||
         (status === 'done' && t.attempts > 0) ||
@@ -64,7 +68,17 @@ export default function ListeningLibrary() {
   )
   const done = tracks.filter((t) => t.attempts > 0)
   const avgBest = done.length ? done.reduce((s, t) => s + (t.bestAccuracy ?? 0), 0) / done.length : null
-  const recommended = tracks.find((t) => t.attempts === 0 && t.cefr === level)
+  // Bài dở (đã nghe mà chưa xong ba chặng) trước, rồi bài chưa nghe hợp trình độ (PLAN UX 4.5)
+  const pick = useMemo(
+    () =>
+      pickLibraryItems(
+        [...tracks].sort((a, b) => (b.lastAt ?? '').localeCompare(a.lastAt ?? '')),
+        level,
+        (t) => ({ cefr: t.cefr, inProgress: t.attempts > 0 && stagesDone(t) < 3, done: t.attempts > 0 }),
+      ),
+    [tracks, level],
+  )
+  const filterCount = [cefr, topic, accent].filter(Boolean).length
   const clear = () => {
     setStatus('all')
     setCefr('')
@@ -72,90 +86,105 @@ export default function ListeningLibrary() {
     setAccent('')
     setQuery('')
   }
+  const [first, ...rest] = pick.items
+  const open = (id: string) => navigate(`/listening/${id}`)
 
   return (
     <div className="space-y-3">
-      <Card>
-        <p className="text-sm text-muted">
-          Ba chặng cho mỗi bài: nghe ý chính, chép lại những gì nghe được, rồi nói đuổi từng câu.
-        </p>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <Stat label="Bài nghe" value={tracks.length} hint={`${ai.length} bài do AI tạo`} />
-          <Stat label="Đã luyện" value={`${done.length}/${tracks.length}`} />
-          <Stat label="Điểm cao nhất TB" value={pct(avgBest)} />
-          <Stat label="Trình độ nghe" value={level} />
-        </div>
-        {recommended && (
-          <Button variant="primary" className="mt-3 w-full" onClick={() => navigate(`/listening/${recommended.id}`)}>
-            <span className="truncate">Gợi ý: {recommended.title}</span>
-          </Button>
-        )}
-        <Button
-          className="mt-2 w-full"
-          icon={<Wand2 className="size-4" />}
-          onClick={() => setGenOpen(true)}
-          data-testid="listening-generate"
-        >
-          Tạo bài nghe bằng AI
-        </Button>
-      </Card>
-
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        {STATUS.map(([v, label]) => (
-          <button
-            key={v}
-            type="button"
-            onClick={() => setStatus(v)}
-            className={cx(
-              'min-h-11 shrink-0 rounded-full border px-3 text-sm',
-              status === v ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
-            )}
+      <LibraryHeader
+        continueCard={
+          first && (
+            <ContinueCard
+              label={continueLabel(pick.mode, level)}
+              title={first.title}
+              meta={trackMeta(first)}
+              action={pick.mode === 'continue' ? `Nghe tiếp · chặng ${stagesDone(first) + 1}/3` : 'Bắt đầu nghe'}
+              icon={<Headphones className="size-5" />}
+              onAction={() => open(first.id)}
+              more={rest
+                .slice(0, 2)
+                .map((t) => ({ key: t.id, title: t.title, meta: trackMeta(t), onOpen: () => open(t.id) }))}
+              testId="listening-continue"
+            />
+          )
+        }
+        stats={[
+          { label: 'Trình độ nghe', value: level, tone: 'accent' },
+          { label: 'Đã luyện', value: `${done.length}/${tracks.length}` },
+          { label: 'Điểm tốt nhất TB', value: pct(avgBest) },
+        ]}
+        search={{ value: query, onChange: setQuery, placeholder: 'Tìm bài nghe…', label: 'Tìm bài nghe' }}
+        filter={{
+          title: 'Lọc bài nghe',
+          active: filterCount > 0,
+          count: filterCount,
+          onClear: () => {
+            setCefr('')
+            setTopic('')
+            setAccent('')
+          },
+          resultText: `Xem ${filtered.length} bài`,
+          testId: 'listening-filter',
+          children: (
+            <>
+              <label className="block">
+                <span className="mb-1.5 block text-footnote text-muted">Trình độ</span>
+                <select value={cefr} onChange={(e) => setCefr(e.target.value as Cefr | '')} className={SELECT}>
+                  <option value="">Mọi trình độ</option>
+                  {CEFR_LEVELS.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-footnote text-muted">Chủ đề</span>
+                <select value={topic} onChange={(e) => setTopic(e.target.value)} className={SELECT}>
+                  <option value="">Mọi chủ đề</option>
+                  {topics.map((t) => (
+                    <option key={t} value={t}>
+                      {topicLabel(t)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-footnote text-muted">Giọng</span>
+                <select value={accent} onChange={(e) => setAccent(e.target.value)} className={SELECT}>
+                  <option value="">Mọi giọng</option>
+                  {Object.entries(ACCENT_LABEL).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v.vi}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
+          ),
+        }}
+        chips={{
+          value: status,
+          options: STATUS.map(([value, label]) => ({ value, label })),
+          onChange: setStatus,
+          label: 'Trạng thái',
+        }}
+        listTitle={`Bài nghe (${filtered.length})`}
+        listNote={net.note}
+        listAction={
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<Wand2 className="size-4" />}
+            onClick={() => setGenOpen(true)}
+            disabled={net.disabled}
+            title={net.title}
+            data-testid="listening-generate"
           >
-            {label}
-          </button>
-        ))}
-      </div>
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
-        <Input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tìm bài nghe…"
-          aria-label="Tìm bài nghe"
-          className="pl-9"
-        />
-      </div>
-      <div className="grid grid-cols-3 gap-2">
-        <select
-          value={cefr}
-          onChange={(e) => setCefr(e.target.value as Cefr | '')}
-          className={SELECT}
-          aria-label="Trình độ"
-        >
-          <option value="">Mọi trình độ</option>
-          {CEFR_LEVELS.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-        <select value={topic} onChange={(e) => setTopic(e.target.value)} className={SELECT} aria-label="Chủ đề">
-          <option value="">Chủ đề</option>
-          {topics.map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
-        </select>
-        <select value={accent} onChange={(e) => setAccent(e.target.value)} className={SELECT} aria-label="Giọng">
-          <option value="">Giọng</option>
-          {Object.entries(ACCENT_LABEL).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v.vi}
-            </option>
-          ))}
-        </select>
-      </div>
+            Tạo bằng AI
+          </Button>
+        }
+      />
 
       {filtered.length === 0 ? (
         <Empty
@@ -169,12 +198,25 @@ export default function ListeningLibrary() {
           Không có bài nghe phù hợp. Bỏ bớt bộ lọc hoặc tạo bài mới bằng AI.
         </Empty>
       ) : (
-        <div className="space-y-2">
+        <ListCard>
           {filtered.map((t) => (
-            <TrackCard key={t.id} t={t} onOpen={() => navigate(`/listening/${t.id}`)} />
+            <LibraryRow
+              key={t.id}
+              title={t.title}
+              cefr={t.cefr}
+              above={aboveLevel(t.cefr, level)}
+              meta={trackMeta(t)}
+              status={trackStatus(t)}
+              onOpen={() => open(t.id)}
+              trailing={<FavoriteButton kind="listening" refId={t.id} title={t.title} />}
+              testId={`listening-track-${t.id}`}
+            />
           ))}
-        </div>
+        </ListCard>
       )}
+      <p className="px-1 text-caption text-muted">
+        Mỗi bài có ba chặng: nghe ý chính, chép lại những gì nghe được, rồi nói đuổi từng câu.
+      </p>
 
       <GenerateSheet
         open={genOpen}
@@ -191,52 +233,30 @@ export default function ListeningLibrary() {
   )
 }
 
-// Thẻ một bài nghe
-function TrackCard({ t, onOpen }: { t: TrackSummary; onOpen: () => void }) {
-  return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={onOpen}
-      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())}
-      className="rounded-card border border-line bg-surface p-3 shadow-card active:bg-surface-2"
-      data-testid={`listening-track-${t.id}`}
-    >
-      <div className="flex items-start gap-2">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1">
-            <Chip tone="accent">{t.cefr}</Chip>
-            <Chip>{ACCENT_LABEL[t.accent].short}</Chip>
-            <Chip>{KIND_LABEL[t.kind]}</Chip>
-            {t.source === 'ai' && <Chip>AI</Chip>}
-          </div>
-          <h3 className="mt-1 font-semibold leading-snug">{t.title}</h3>
-          <p className="text-sm capitalize text-muted">{t.topic}</p>
-        </div>
-        <FavoriteButton kind="listening" refId={t.id} title={t.title} />
-      </div>
-      <div className="mt-2 flex items-center gap-3 text-caption text-faint">
-        <span className="inline-flex items-center gap-1">
-          <Clock className="size-3.5" />~{formatDuration(t.estSeconds)}
-        </span>
-        <span>{t.lineCount} câu</span>
-        <span>{t.wordCount} từ</span>
-        <span className={cx('ml-auto text-sm font-semibold', t.bestAccuracy === null ? 'text-faint' : 'text-text')}>
-          {pct(t.bestAccuracy)}
-        </span>
-      </div>
-      <div className="mt-2 flex flex-wrap gap-1">
-        {(['gist', 'dictation', 'shadow'] as const).map((m) => {
-          const ok = t.modesDone.includes(m) || (m === 'dictation' && t.modesDone.includes('gap'))
-          return (
-            <Chip key={m} tone={ok ? 'success' : 'neutral'}>
-              {MODE_LABEL[m]}
-            </Chip>
-          )
-        })}
-      </div>
-    </div>
-  )
+// Số chặng đã xong (Ý chính, Chép chính tả hoặc Điền từ, Nói đuổi)
+const stagesDone = (t: TrackSummary) =>
+  (['gist', 'dictation', 'shadow'] as const).filter(
+    (m) => t.modesDone.includes(m) || (m === 'dictation' && t.modesDone.includes('gap')),
+  ).length
+
+// Dòng phụ của một bài: chủ đề (tiếng Việt, không viết hoa từng chữ) · dạng · giọng · thời lượng
+const trackMeta = (t: TrackSummary) =>
+  [
+    topicLabel(t.topic),
+    KIND_LABEL[t.kind],
+    ACCENT_LABEL[t.accent].vi,
+    `~${formatDuration(t.estSeconds)}`,
+    t.source === 'ai' ? 'AI' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+// Trạng thái chỉ hiện khi đã luyện: đủ ba chặng thì điểm tốt nhất, chưa đủ thì số chặng
+function trackStatus(t: TrackSummary): RowStatus | null {
+  if (t.attempts === 0) return null
+  const n = stagesDone(t)
+  if (n < 3) return { label: `Xong ${n}/3 chặng`, tone: 'accent' }
+  return { label: t.bestAccuracy === null ? 'Đã xong' : `Tốt nhất ${pct(t.bestAccuracy)}`, tone: 'success' }
 }
 
 const TrackResult = z.object({ track: ListeningTrackSchema })

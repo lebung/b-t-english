@@ -1,12 +1,16 @@
 // Xưởng viết: gợi ý đề theo trình độ viết, lọc theo dạng bài/cấp, tìm kiếm; mở trình soạn hoặc viết tự do
-import { History, PenLine, Search, Sparkles, Trophy } from 'lucide-react'
+import { History, PenLine, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import { aboveLevel, continueLabel } from '@shared/library'
+import { ContinueCard, LibraryHeader, LibraryRow } from '../../../components/Library'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, cx, Empty, Notice, SectionTitle } from '../../../components/ui'
+import { FilterChips } from '../../../components/panels'
+import { Button, Empty, ListCard } from '../../../components/ui'
 import { CEFR_LEVELS, skillLevel, type Cefr } from '../../../lib/en-produce/learner'
 import {
   catalog,
+  draftKey,
   filterPrompts,
   recommend,
   submissions,
@@ -15,12 +19,13 @@ import {
 } from '../../../lib/en-produce/writing'
 import { useApp } from '../../../store'
 import { PROMPTS } from './data'
-import { CefrChip, OfflineCheckHelp, TASK_META, TASK_TYPES } from './shared'
+import { OfflineCheckHelp, TASK_META, TASK_TYPES } from './shared'
 
 export default function Catalog() {
   usePageTitle('Xưởng viết')
   const navigate = useNavigate()
   const cache = useApp((s) => s.cache)
+  const userId = useApp((s) => s.userId)
   const [type, setType] = useState<TaskType | 'all'>('all')
   const [level, setLevel] = useState<Cefr | 'all'>('all')
   const [query, setQuery] = useState('')
@@ -35,74 +40,89 @@ export default function Catalog() {
     [prompts, writingLevel],
   )
   const filtered = useMemo(() => filterPrompts(prompts, { type, level, query }), [prompts, type, level, query])
+  // Thẻ đầu (PLAN UX 4.5): đề đang viết dở (nháp trên máy) trước, không có thì đề gợi ý theo trình độ viết
+  const drafts = useMemo(
+    () =>
+      prompts
+        .map((p) => ({ p, at: draftSavedAt(draftKey(userId, p.id)) }))
+        .filter((x): x is { p: WritingPromptInfo; at: string } => x.at !== null)
+        .sort((a, b) => b.at.localeCompare(a.at))
+        .map((x) => x.p),
+    [prompts, userId],
+  )
+  const resuming = drafts.length > 0
+  const picked = (resuming ? drafts : recommended).slice(0, 3)
+  const [first, ...rest] = picked
+  const open = (p: WritingPromptInfo) => navigate(`/writing/write?prompt=${encodeURIComponent(p.id)}`)
 
   return (
-    <div className="space-y-1 pb-6">
-      <p className="px-1 text-sm text-muted">
-        Viết bài, nhận nhận xét chi tiết, tự sửa lỗi và theo dõi điểm số tiến bộ.
-      </p>
-      <div className="grid grid-cols-2 gap-2 pt-2">
-        <Button
-          variant="primary"
-          className="w-full"
-          icon={<PenLine className="size-4" />}
-          onClick={() => navigate('/writing/write?free=1')}
-        >
-          Viết tự do
-        </Button>
-        <Button className="w-full" icon={<History className="size-4" />} onClick={() => navigate('/writing/history')}>
-          Lịch sử{subs.length ? ` (${subs.length})` : ''}
-        </Button>
-      </div>
-
-      <div className="pt-3">
-        <Notice>
-          <span className="flex items-start gap-2">
-            <Sparkles className="mt-0.5 size-4 shrink-0 text-accent" />
-            <span>
-              AI nhận xét cần mạng và dùng một lượt AI mỗi bài. Không có mạng bạn vẫn lưu bài và nhận danh sách tự kiểm
-              tra ngay trong máy (thay cho LanguageTool của máy tính).
-            </span>
-          </span>
-        </Notice>
-      </div>
-
-      {recommended.length > 0 && (
-        <>
-          <SectionTitle>Gợi ý · trình độ viết {writingLevel}</SectionTitle>
-          <div className="space-y-2">
-            {recommended.map((p) => (
-              <PromptCard key={p.id} p={p} featured />
-            ))}
+    <div className="space-y-3 pb-6">
+      <LibraryHeader
+        continueCard={
+          first && (
+            <ContinueCard
+              label={resuming ? 'Viết tiếp' : continueLabel('suggest', writingLevel)}
+              title={first.title}
+              meta={promptMeta(first)}
+              action={resuming ? 'Viết tiếp bài nháp' : 'Viết bài này'}
+              icon={<PenLine className="size-5" />}
+              onAction={() => open(first)}
+              more={rest.map((p) => ({ key: p.id, title: p.title, meta: promptMeta(p), onOpen: () => open(p) }))}
+              testId="writing-next"
+            />
+          )
+        }
+        entries={
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              className="w-full"
+              icon={<PenLine className="size-4" />}
+              onClick={() => navigate('/writing/write?free=1')}
+            >
+              Viết tự do
+            </Button>
+            <Button
+              className="w-full"
+              icon={<History className="size-4" />}
+              onClick={() => navigate('/writing/history')}
+            >
+              Lịch sử{subs.length ? ` (${subs.length})` : ''}
+            </Button>
           </div>
-        </>
-      )}
+        }
+        search={{ value: query, onChange: setQuery, placeholder: 'Tìm đề bài…', label: 'Tìm đề bài viết' }}
+        filter={{
+          title: 'Lọc đề bài',
+          active: level !== 'all',
+          count: level !== 'all' ? 1 : 0,
+          onClear: () => setLevel('all'),
+          resultText: `Xem ${filtered.length} đề`,
+          testId: 'writing-filter',
+          children: (
+            <FilterChips
+              label="Trình độ"
+              value={level}
+              onChange={setLevel}
+              options={[
+                { value: 'all' as Cefr | 'all', label: 'Mọi cấp' },
+                ...CEFR_LEVELS.map((c) => ({ value: c, label: c === writingLevel ? `${c} · của bạn` : c })),
+              ]}
+            />
+          ),
+        }}
+        chips={{
+          value: type,
+          options: [
+            { value: 'all' as TaskType | 'all', label: 'Mọi dạng' },
+            ...TASK_TYPES.map((t) => ({ value: t, label: TASK_META[t].vi })),
+          ],
+          onChange: setType,
+          label: 'Dạng bài',
+        }}
+        listTitle={`Tất cả đề bài (${filtered.length})`}
+        listAction={<OfflineCheckHelp />}
+      />
 
-      <SectionTitle action={<OfflineCheckHelp />}>Tất cả đề bài ({filtered.length})</SectionTitle>
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tìm đề bài…"
-          aria-label="Tìm đề bài viết"
-          className="h-11 w-full rounded-control border border-line bg-surface-2 pl-9 pr-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
-        />
-      </div>
-      <FilterRow
-        value={type}
-        onChange={setType}
-        options={[
-          { value: 'all', label: 'Mọi dạng' },
-          ...TASK_TYPES.map((t) => ({ value: t, label: TASK_META[t].vi })),
-        ]}
-      />
-      <FilterRow
-        value={level}
-        onChange={setLevel}
-        options={[{ value: 'all', label: 'Mọi cấp' }, ...CEFR_LEVELS.map((c) => ({ value: c, label: c }))]}
-      />
       {filtered.length === 0 ? (
         <Empty
           icon={<PenLine className="size-8" />}
@@ -121,77 +141,51 @@ export default function Catalog() {
           Không có đề phù hợp. Thử bộ lọc khác hoặc viết tự do.
         </Empty>
       ) : (
-        <div className="space-y-2 pt-2">
+        <ListCard>
           {filtered.map((p) => (
-            <PromptCard key={p.id} p={p} />
+            <LibraryRow
+              key={p.id}
+              title={p.title}
+              cefr={p.cefr}
+              above={aboveLevel(p.cefr, writingLevel)}
+              meta={promptMeta(p)}
+              status={
+                p.attempts > 0
+                  ? {
+                      label: p.bestScore !== null ? `Tốt nhất ${p.bestScore}/10` : `${p.attempts} lần`,
+                      tone: 'success',
+                    }
+                  : null
+              }
+              to={`/writing/write?prompt=${encodeURIComponent(p.id)}`}
+            />
           ))}
-        </div>
+        </ListCard>
       )}
+      <p className="flex items-start gap-2 px-1 text-caption text-muted">
+        <Sparkles className="mt-0.5 size-4 shrink-0 text-accent" />
+        AI nhận xét cần mạng và dùng một lượt AI mỗi bài. Không có mạng bạn vẫn lưu bài và nhận danh sách tự kiểm tra
+        ngay trong máy.
+      </p>
     </div>
   )
 }
 
-// Hàng chip lọc cuộn ngang
-function FilterRow<T extends string>({
-  value,
-  onChange,
-  options,
-}: {
-  value: T
-  onChange: (v: T) => void
-  options: { value: T; label: string }[]
-}) {
-  return (
-    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pt-2 [scrollbar-width:none]">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          aria-pressed={o.value === value}
-          onClick={() => onChange(o.value)}
-          className={cx(
-            'min-h-11 min-w-11 shrink-0 rounded-full border px-3 text-sm',
-            o.value === value ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  )
+// Nháp của một đề trên máy này (khóa lq.writing.draft.*, chỉ đọc): có chữ thì trả thời điểm lưu
+function draftSavedAt(key: string): string | null {
+  try {
+    const d = JSON.parse(localStorage.getItem(key) ?? 'null') as { text?: unknown; savedAt?: unknown } | null
+    if (!d || typeof d.text !== 'string' || !d.text.trim()) return null
+    return typeof d.savedAt === 'string' ? d.savedAt : ''
+  } catch {
+    return null
+  }
 }
 
-// Thẻ một đề viết
-function PromptCard({ p, featured }: { p: WritingPromptInfo; featured?: boolean }) {
+// Dòng phụ của một đề: dạng bài · số từ · bấm giờ
+const promptMeta = (p: WritingPromptInfo) => {
   const meta = TASK_META[p.taskType]
-  const Icon = meta.icon
-  return (
-    <Link to={`/writing/write?prompt=${encodeURIComponent(p.id)}`} className="block">
-      <Card tone={featured ? 'outline' : null} className="active:bg-surface-2">
-        <div className="mb-1.5 flex items-center justify-between gap-2">
-          <span className="flex items-center gap-2 text-caption font-semibold text-muted">
-            <span className="flex size-7 items-center justify-center rounded-control bg-accent/15 text-accent">
-              <Icon className="size-4" />
-            </span>
-            {meta.vi}
-          </span>
-          <CefrChip level={p.cefr} />
-        </div>
-        <h3 className="font-semibold leading-snug">{p.title}</h3>
-        <p className="mt-1 line-clamp-2 text-sm text-muted">{p.instructionsVi}</p>
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-caption text-faint">
-          <span>
-            {p.minWords}–{p.maxWords} từ
-          </span>
-          {meta.timerMinutes && <span>· bấm giờ {meta.timerMinutes} phút</span>}
-          {p.attempts > 0 && (
-            <Chip tone="success">
-              <Trophy className="size-3" />
-              {p.bestScore !== null ? `${p.bestScore}/10` : `${p.attempts} lần`}
-            </Chip>
-          )}
-        </div>
-      </Card>
-    </Link>
-  )
+  return [meta.vi, `${p.minWords}–${p.maxWords} từ`, meta.timerMinutes ? `bấm giờ ${meta.timerMinutes} phút` : '']
+    .filter(Boolean)
+    .join(' · ')
 }

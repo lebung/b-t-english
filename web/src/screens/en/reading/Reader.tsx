@@ -26,11 +26,13 @@ import {
   formatClock,
   highlightsOf,
   isFavorite,
+  library,
   readingLevel,
   splitParagraphs,
   targetWpm,
   toggleFavoriteRow,
   type CompleteResult,
+  type StoredPassage,
 } from '../../../lib/en-core/reading'
 import { useApp } from '../../../store'
 import { BottomBar, HelpButton } from '../vocab/parts'
@@ -69,15 +71,17 @@ export default function ReadingReader() {
         backLabel="Về Phiêu lưu đọc"
       />
     )
-  return <PassageReader key={passage.id} passage={passage} phase={phase} setPhase={setPhase} />
+  return <PassageReader key={passage.id} passage={passage} ai={ai} phase={phase} setPhase={setPhase} />
 }
 
 function PassageReader({
   passage,
+  ai,
   phase,
   setPhase,
 }: {
   passage: ReadingPassage
+  ai: StoredPassage[]
   phase: Phase
   setPhase: (p: Phase) => void
 }) {
@@ -99,6 +103,13 @@ function PassageReader({
   const ra = useReadAlong(paragraphs)
   const textRef = useRef<HTMLDivElement>(null)
   const target = targetWpm(passage.cefr)
+  // Bài gợi ý kế (cùng trình độ, chưa đọc, khác bài này) cho nút chính ở màn kết quả
+  const nextPassage = useMemo(() => {
+    if (phase !== 'result') return null
+    const lib = library(cache, ai)
+    const id = lib.recommended.find((x) => x !== passage.id)
+    return id ? (lib.passages.find((p) => p.id === id) ?? null) : null
+  }, [phase, cache, ai, passage.id])
 
   const onTap = (t: Tap) => {
     if (t.kind === 'word') {
@@ -149,6 +160,12 @@ function PassageReader({
       </div>
     )
 
+  const retry = () => {
+    setAnswers(passage.questions.map(() => -1))
+    setResult(null)
+    setPhase('read')
+  }
+
   if (phase === 'result' && result)
     return (
       <div className="space-y-3" ref={textRef}>
@@ -178,21 +195,24 @@ function PassageReader({
           checked={result.correct}
         />
         <RetellPanel title={passage.title} body={passage.body} cefr={passage.cefr} />
+        {/* Bước tiếp theo (PLAN UX 4.5): bài gợi ý kế cùng trình độ là nút chính, đọc lại là nút phụ */}
         <BottomBar>
-          <div className="grid grid-cols-2 gap-2">
-            <Button size="lg" onClick={() => navigate('/reading')}>
-              Thư viện
+          <div className="flex gap-2">
+            <Button
+              size="lg"
+              className={nextPassage ? 'shrink-0' : 'flex-1'}
+              onClick={() => (nextPassage ? retry() : navigate('/reading'))}
+            >
+              {nextPassage ? 'Đọc lại' : 'Thư viện'}
             </Button>
             <Button
               variant="primary"
               size="lg"
-              onClick={() => {
-                setAnswers(passage.questions.map(() => -1))
-                setResult(null)
-                setPhase('read')
-              }}
+              className="min-w-0 flex-1"
+              onClick={() => (nextPassage ? navigate(`/reading/${nextPassage.id}`) : retry())}
+              data-testid="reading-next"
             >
-              Đọc lại bài
+              <span className="truncate">{nextPassage ? `Bài tiếp: ${nextPassage.title}` : 'Đọc lại bài'}</span>
             </Button>
           </div>
         </BottomBar>

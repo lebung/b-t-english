@@ -1,9 +1,10 @@
 // Danh sách bài VOA: Cấp 1 (A1) và Cấp 2 (A2), bài đã học có dấu, nút học tiếp
-import { CheckCircle2, ExternalLink, Play, Search } from 'lucide-react'
+import { CheckCircle2, ExternalLink, Play } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { ContinueCard, LibraryHeader } from '../../../components/Library'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, Input, ListCard, ProgressBar, Segmented, cx } from '../../../components/ui'
+import { Card, Chip, Empty, ListCard, Segmented, cx } from '../../../components/ui'
 import { VOA_CREDIT, VOA_SOURCE, voaOverview } from '../../../lib/en-media/voa'
 import { useApp } from '../../../store'
 import { NAMES } from '@shared/names'
@@ -26,33 +27,40 @@ export default function VoaList() {
       (!q || l.title.toLowerCase().includes(q) || String(l.n) === q),
   )
 
+  const next = data.next
   return (
     <div className="space-y-3">
-      <Card>
-        <p className="text-sm text-muted">
-          Phim ngắn cho người mới bắt đầu (A1–A2): xem video, đọc lời thoại, học từ mới. Đã học{' '}
-          <span className="font-semibold text-text">
-            {data.doneCount}/{data.total}
-          </span>{' '}
-          bài.
-        </p>
-        {data.next ? (
-          <Button
-            variant="primary"
-            className="mt-3 w-full"
-            icon={<Play className="size-4" />}
-            onClick={() => navigate(`/voa/${data.next?.id}`)}
-            data-testid="voa-continue"
-          >
-            <span className="truncate">
-              Học tiếp: Bài {data.next.n} · {data.next.title}
-            </span>
-          </Button>
-        ) : (
-          <p className="mt-2 text-sm font-semibold text-success">Bạn đã học hết các bài. Tuyệt vời!</p>
-        )}
-      </Card>
-
+      <LibraryHeader
+        continueCard={
+          next ? (
+            <ContinueCard
+              label={data.doneCount ? 'Học tiếp' : 'Bắt đầu'}
+              title={`Bài ${next.n} · ${next.title}`}
+              meta={`Cấp ${next.level} · ${next.keyWords.length} từ mới · đã học ${data.doneCount}/${data.total} bài`}
+              action={data.doneCount ? 'Học tiếp' : 'Học bài đầu tiên'}
+              icon={<Play className="size-5" />}
+              onAction={() => navigate(`/voa/${next.id}`)}
+              testId="voa-list-next"
+              actionTestId="voa-continue"
+            />
+          ) : (
+            <Card tone="success">
+              <p className="text-body font-semibold text-success">Bạn đã học hết {data.total} bài. Tuyệt vời!</p>
+            </Card>
+          )
+        }
+        search={{ value: query, onChange: setQuery, placeholder: 'Tìm bài theo tên hoặc số', label: 'Tìm bài' }}
+        chips={{
+          value: filter,
+          options: [
+            { value: 'all', label: 'Tất cả' },
+            { value: 'todo', label: 'Chưa học' },
+            { value: 'done', label: 'Đã học' },
+          ],
+          onChange: setFilter,
+          label: 'Trạng thái',
+        }}
+      />
       <Segmented
         value={level}
         onChange={setLevel}
@@ -61,44 +69,6 @@ export default function VoaList() {
           label: `Cấp ${l.level} · ${l.cefr} (${l.done}/${l.lessons.length})`,
         }))}
       />
-      <div className="flex items-center gap-3 px-1">
-        <ProgressBar value={lv.done / Math.max(1, lv.lessons.length)} tone="success" className="flex-1" />
-        <span className="font-mono text-caption text-muted">
-          {lv.done}/{lv.lessons.length}
-        </span>
-      </div>
-
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
-        <Input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tìm bài theo tên hoặc số"
-          aria-label="Tìm bài"
-          className="pl-9"
-        />
-      </div>
-      <div className="flex gap-2">
-        {(
-          [
-            ['all', 'Tất cả'],
-            ['todo', 'Chưa học'],
-            ['done', 'Đã học'],
-          ] as const
-        ).map(([v, label]) => (
-          <button
-            key={v}
-            type="button"
-            onClick={() => setFilter(v)}
-            className={cx(
-              'min-h-11 rounded-full border px-3 text-sm',
-              filter === v ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
 
       {lessons.length === 0 ? (
         <Empty>Không có bài nào khớp. Thử bỏ bộ lọc hoặc đổi từ khóa tìm kiếm.</Empty>

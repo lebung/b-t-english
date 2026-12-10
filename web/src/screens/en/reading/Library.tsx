@@ -1,22 +1,24 @@
 // Phiêu lưu đọc (LibraryPage của desktop): bài có sẵn + bài AI, đọc tiếp, gợi ý, lọc, lịch sử; tab Sách của tôi
-import { BookMarked, BookOpen, Clock, Search, Star, Trash2, Wand2 } from 'lucide-react'
+import { BookOpen, Star, Trash2, Wand2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { CEFR_LEVELS, type Cefr, type ReadingPassage } from '@shared/content'
+import { aboveLevel, continueLabel, topicLabel } from '@shared/library'
+import { needsNetwork, useOnline } from '@shared/useOnline'
+import { ContinueCard, LibraryHeader, LibraryRow } from '../../../components/Library'
 import { usePageTitle } from '../../../components/Page'
 import {
   BarChart,
   Button,
   Card,
-  Chip,
   Empty,
+  IconButton,
   Input,
   ListCard,
+  LoadingState,
   Notice,
   Segmented,
   Sheet,
-  Spinner,
-  Stat,
 } from '../../../components/ui'
 import { aiErrorText } from '../../../lib/ai'
 import { generatePassageAi } from '../../../lib/en-core/ai'
@@ -31,7 +33,7 @@ import {
   type PassageSummary,
 } from '../../../lib/en-core/reading'
 import { client, useApp } from '../../../store'
-import { ChipRow, FilterChip, HelpButton, shortDate } from '../vocab/parts'
+import { FilterChip, HelpButton, shortDate } from '../vocab/parts'
 import { BooksTab } from './Books'
 import { useAiPassages } from './hooks'
 
@@ -66,8 +68,21 @@ export default function ReadingLibrary() {
   )
 }
 
+// Dòng phụ của một bài đọc: thể loại · chủ đề · thời lượng (· AI)
+const passageMeta = (p: PassageSummary) =>
+  [
+    CATEGORY_LABEL[p.category],
+    p.topicTags[0] ? topicLabel(p.topicTags[0]) : '',
+    `${p.minutes} phút`,
+    p.source === 'ai' ? 'AI' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
 function Passages() {
   const navigate = useNavigate()
+  // Tạo bài cần AI: ngoại tuyến thì khóa nút và ghi lý do (PLAN 3.7)
+  const net = needsNetwork(useOnline())
   const cache = useApp((s) => s.cache)
   const [ai, reloadAi, aiError] = useAiPassages()
   const lib = useMemo(() => library(cache, ai ?? []), [cache, ai])
@@ -100,6 +115,14 @@ function Passages() {
   }, [cache, byId])
   const recommended = lib.recommended.map((id) => byId.get(id)).filter((p): p is PassageSummary => !!p)
   const wpmSeries = [...lib.history].reverse().slice(-14)
+  // Thẻ đầu thư viện (PLAN UX 4.5): bài đang đọc dở trước, không có thì 1–3 bài gợi ý đúng trình độ
+  const resume = continueList.map((b) => byId.get(b.ref)).filter((p): p is PassageSummary => !!p)
+  const pickMode: 'continue' | 'suggest' = resume.length ? 'continue' : 'suggest'
+  const picked = (resume.length ? resume : recommended).slice(0, 3)
+  const filterCount = [level, category].filter(Boolean).length
+  const browsing = status === 'all' && !q && filterCount === 0
+  // Bài đã gợi ý ở thẻ đầu không lặp lại ở đầu danh sách khi đang xem tất cả (p-en-a-17)
+  const listed = browsing ? filtered.filter((p) => !picked.some((x) => x.id === p.id)) : filtered
 
   const remove = async (p: PassageSummary) => {
     setToDelete(null)
@@ -107,163 +130,155 @@ function Passages() {
     reloadAi()
   }
 
-  if (!ai)
-    return (
-      <Card className="flex items-center gap-3">
-        <Spinner /> <span className="text-sm text-muted">Đang mở thư viện…</span>
-      </Card>
-    )
+  if (!ai) return <LoadingState label="Đang mở thư viện…" />
 
+  const [first, ...rest] = picked
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2">
-        <Stat label="Trình độ đọc" value={lib.level.cefr} hint={`${Math.round(lib.level.score)}/100 tới cấp kế`} />
-        <Stat label="Đã đọc" value={lib.stats.completed} hint="lượt hoàn thành" />
-        <Stat label="Tốc độ TB" value={lib.stats.averageWpm ?? '—'} hint="từ mỗi phút" />
-        <Stat
-          label="Độ chính xác"
-          value={lib.stats.averageScore === null ? '—' : `${Math.round(lib.stats.averageScore * 100)}%`}
-          hint="câu hỏi đọc hiểu"
-        />
-      </div>
-      {aiError && <Notice tone="warning">{aiError}</Notice>}
-
-      {continueList.length > 0 && (
-        <Card>
-          <div className="mb-1 text-sm font-semibold">Đọc tiếp</div>
-          {continueList.map((b) => (
-            <Link
-              key={b.key}
-              to={`/reading/${b.ref}`}
-              className="flex min-h-11 items-center gap-2 text-sm active:bg-surface-2"
-            >
-              <BookMarked className="size-4 shrink-0 text-accent" />
-              <span className="truncate">{byId.get(b.ref)?.title ?? b.title}</span>
-            </Link>
-          ))}
-        </Card>
-      )}
-
-      {recommended.length > 0 && (
-        <>
-          <h2 className="px-1 pt-1 text-footnote font-semibold text-muted">Gợi ý cho bạn · {lib.level.cefr}</h2>
-          <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-            {recommended.map((p) => (
-              <Link
-                key={p.id}
-                to={`/reading/${p.id}`}
-                className="w-60 shrink-0 snap-start rounded-card border border-line bg-surface p-3 shadow-card active:bg-surface-2"
-              >
-                <div className="flex items-center gap-1.5 text-caption text-muted">
-                  <Chip tone="accent">{p.cefr}</Chip> {CATEGORY_LABEL[p.category]}
-                </div>
-                <div className="mt-1 line-clamp-2 font-semibold">{p.title}</div>
-                <div className="mt-1 flex items-center gap-1 text-caption text-faint">
-                  <Clock className="size-3" /> {p.minutes} phút · {p.words} từ
-                </div>
-              </Link>
-            ))}
-          </div>
-        </>
-      )}
-
-      <Button variant="primary" className="w-full" icon={<Wand2 className="size-4" />} onClick={() => setGenOpen(true)}>
-        Tạo bài đọc mới bằng AI
-      </Button>
-
-      <div className="relative pt-1">
-        <Search className="pointer-events-none absolute left-3 top-4 size-5 text-faint" />
-        <Input
-          type="search"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value)
+      <LibraryHeader
+        continueCard={
+          first && (
+            <ContinueCard
+              label={continueLabel(pickMode, lib.level.cefr)}
+              title={first.title}
+              meta={passageMeta(first)}
+              action={pickMode === 'continue' ? 'Đọc tiếp' : 'Đọc bài này'}
+              icon={<BookOpen className="size-5" />}
+              onAction={() => navigate(`/reading/${first.id}`)}
+              more={rest.map((p) => ({
+                key: p.id,
+                title: p.title,
+                meta: passageMeta(p),
+                onOpen: () => navigate(`/reading/${p.id}`),
+              }))}
+              testId="reading-continue"
+            />
+          )
+        }
+        stats={[
+          { label: 'Trình độ đọc', value: lib.level.cefr, tone: 'accent' },
+          { label: 'Đã đọc', value: lib.stats.completed },
+          { label: 'Từ/phút', value: lib.stats.averageWpm ?? '—' },
+          {
+            label: 'Đúng',
+            value: lib.stats.averageScore === null ? '—' : `${Math.round(lib.stats.averageScore * 100)}%`,
+          },
+        ]}
+        notice={aiError ? <Notice tone="warning">{aiError}</Notice> : undefined}
+        search={{
+          value: query,
+          onChange: (v) => {
+            setQuery(v)
             setLimit(PAGE)
-          }}
-          placeholder="Tìm tiêu đề hoặc chủ đề"
-          className="pl-10"
-          aria-label="Tìm trong thư viện bài đọc"
-        />
-      </div>
-      <ChipRow>
-        {STATUS.map(([v, l]) => (
-          <FilterChip key={v} active={status === v} onClick={() => setStatus(v)}>
-            {l}
-          </FilterChip>
-        ))}
-      </ChipRow>
-      <div className="grid grid-cols-2 gap-2">
-        <select
-          aria-label="Trình độ"
-          className={SELECT}
-          value={level}
-          onChange={(e) => setLevel(e.target.value as Cefr | '')}
-        >
-          <option value="">Mọi cấp</option>
-          {CEFR_LEVELS.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Thể loại"
-          className={SELECT}
-          value={category}
-          onChange={(e) => setCategory(e.target.value as ReadingPassage['category'] | '')}
-        >
-          <option value="">Mọi thể loại</option>
-          {CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {CATEGORY_LABEL[c]}
-            </option>
-          ))}
-        </select>
-      </div>
+          },
+          placeholder: 'Tìm tiêu đề hoặc chủ đề',
+          label: 'Tìm trong thư viện bài đọc',
+        }}
+        filter={{
+          title: 'Lọc bài đọc',
+          active: filterCount > 0,
+          count: filterCount,
+          onClear: () => {
+            setLevel('')
+            setCategory('')
+          },
+          resultText: `Xem ${filtered.length} bài`,
+          testId: 'reading-filter',
+          children: (
+            <>
+              <label className="block">
+                <span className="mb-1.5 block text-footnote text-muted">Trình độ</span>
+                <select className={SELECT} value={level} onChange={(e) => setLevel(e.target.value as Cefr | '')}>
+                  <option value="">Mọi cấp</option>
+                  {CEFR_LEVELS.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-footnote text-muted">Thể loại</span>
+                <select
+                  className={SELECT}
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value as ReadingPassage['category'] | '')}
+                >
+                  <option value="">Mọi thể loại</option>
+                  {CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {CATEGORY_LABEL[c]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
+          ),
+        }}
+        chips={{
+          value: status,
+          options: STATUS.map(([value, label]) => ({ value, label })),
+          onChange: setStatus,
+          label: 'Trạng thái',
+        }}
+        listTitle={browsing ? `Bài khác (${listed.length})` : `Bài đọc (${listed.length})`}
+        listNote={net.note}
+        listAction={
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<Wand2 className="size-4" />}
+            onClick={() => setGenOpen(true)}
+            disabled={net.disabled}
+            title={net.title}
+            data-testid="reading-generate"
+          >
+            Tạo bằng AI
+          </Button>
+        }
+      />
 
-      {filtered.length === 0 ? (
+      {listed.length === 0 ? (
         <Empty icon={<BookOpen className="size-8" />}>
           Không có bài phù hợp. Bỏ bớt bộ lọc hoặc tạo bài mới bằng AI.
         </Empty>
       ) : (
         <ListCard>
-          {filtered.slice(0, limit).map((p) => (
-            <div key={p.id} className="flex items-center">
-              <button
-                type="button"
-                onClick={() => navigate(`/reading/${p.id}`)}
-                className="min-h-16 min-w-0 flex-1 px-4 py-2.5 text-left active:bg-surface-2"
-              >
-                <div className="flex items-center gap-1.5 text-caption text-muted">
-                  <Chip tone="accent">{p.cefr}</Chip>
-                  <span className="truncate">{CATEGORY_LABEL[p.category]}</span>
-                  {p.source === 'ai' && <Chip>AI</Chip>}
-                  {favs.has(p.id) && <Star className="size-3.5 fill-warning text-warning" />}
-                </div>
-                <div className="mt-0.5 truncate font-medium">{p.title}</div>
-                <div className="text-caption text-faint">
-                  {p.minutes} phút · {p.words} từ
-                  {p.readCount > 0 &&
-                    ` · đã đọc ${p.readCount} lần${p.bestScore !== null ? ` · tốt nhất ${Math.round(p.bestScore * 100)}%` : ''}`}
-                </div>
-              </button>
-              {p.source === 'ai' && (
-                <button
-                  type="button"
-                  aria-label="Xóa bài đọc AI"
-                  onClick={() => setToDelete(p)}
-                  className="inline-flex size-11 shrink-0 items-center justify-center text-muted active:bg-surface-2"
-                >
-                  <Trash2 className="size-4" />
-                </button>
-              )}
-            </div>
+          {listed.slice(0, limit).map((p) => (
+            <LibraryRow
+              key={p.id}
+              title={p.title}
+              cefr={p.cefr}
+              above={aboveLevel(p.cefr, lib.level.cefr)}
+              meta={passageMeta(p)}
+              status={
+                p.readCount > 0
+                  ? {
+                      label: p.bestScore !== null ? `Tốt nhất ${Math.round(p.bestScore * 100)}%` : 'Đã đọc',
+                      tone: 'success',
+                    }
+                  : null
+              }
+              onOpen={() => navigate(`/reading/${p.id}`)}
+              trailing={
+                <>
+                  {favs.has(p.id) && <Star className="size-4 fill-warning text-warning" aria-label="Yêu thích" />}
+                  {p.source === 'ai' && (
+                    <IconButton
+                      label="Xóa bài đọc AI"
+                      icon={<Trash2 className="size-4" />}
+                      onClick={() => setToDelete(p)}
+                    />
+                  )}
+                </>
+              }
+            />
           ))}
         </ListCard>
       )}
-      {filtered.length > limit && (
+      {listed.length > limit && (
         <Button className="w-full" onClick={() => setLimit((l) => l + PAGE)}>
-          Xem thêm ({filtered.length - limit} bài)
+          Xem thêm ({listed.length - limit} bài)
         </Button>
       )}
 

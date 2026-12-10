@@ -1,11 +1,13 @@
 // Thư viện truyện tương tác: xem tiếp, lọc, yêu thích, xóa truyện AI, tạo truyện bằng AI
-import { Film, Play, RotateCcw, Trash2, WandSparkles } from 'lucide-react'
+import { Film, Play, Trash2, WandSparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { CEFR_LEVELS, CinemaStorySchema, STORY_GENRES, type Cefr } from '@shared/content'
+import { aboveLevel, continueLabel, pickLibraryItems } from '@shared/library'
+import { ContinueCard, LibraryHeader, LibraryRow, type RowStatus } from '../../../components/Library'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, Input, Notice, ProgressBar, Segmented, Sheet, cx } from '../../../components/ui'
+import { Button, Empty, Input, ListCard, Notice, Segmented, Sheet } from '../../../components/ui'
 import { aiErrorText, askAi } from '../../../lib/ai'
 import { needsNetwork, useOnline } from '@shared/useOnline'
 import { skillLevel } from '../../../lib/en-media/common'
@@ -50,19 +52,37 @@ export default function StoryLibrary() {
   const [filter, setFilter] = useState<Filter>('all')
   const [genre, setGenre] = useState<Genre | ''>('')
   const [level, setLevel] = useState<Cefr | ''>('')
+  const [query, setQuery] = useState('')
+  const myLevel = skillLevel(cache, 'listening').cefr
   const [creating, setCreating] = useState(false)
   const [deleting, setDeleting] = useState<LibraryItem | null>(null)
 
   const shown = items.filter(({ story, progress, favorite, source }) => {
     if (genre && story.genre !== genre) return false
     if (level && story.cefr !== level) return false
+    const q = query.trim().toLowerCase()
+    if (q && !`${story.title} ${story.synopsisVi}`.toLowerCase().includes(q)) return false
     if (filter === 'progress') return !!progress && !progress.completedAt
     if (filter === 'completed') return !!progress?.completedAt
     if (filter === 'favorites') return favorite
     if (filter === 'ai') return source === 'ai'
     return true
   })
-  const continuing = items.filter((s) => s.progress && !s.progress.completedAt && s.progress.path.length > 1)
+  // Thẻ đầu thư viện (PLAN UX 4.5): truyện đang xem dở trước, không có thì truyện chưa xem hợp trình độ
+  const pick = useMemo(
+    () =>
+      pickLibraryItems(
+        [...items].sort((a, b) => (b.progress?.startedAt ?? '').localeCompare(a.progress?.startedAt ?? '')),
+        myLevel,
+        ({ story, progress }) => ({
+          cefr: story.cefr,
+          inProgress: !!progress && !progress.completedAt && progress.path.length > 1,
+          done: !!progress,
+        }),
+      ),
+    [items, myLevel],
+  )
+  const filterCount = [genre, level].filter(Boolean).length
 
   const remove = () => {
     if (!deleting) return
@@ -70,99 +90,93 @@ export default function StoryLibrary() {
     st.commit(deleteStoryRows(st.cache, deleting.story.id, new Date()))
     setDeleting(null)
   }
+  const [first, ...rest] = pick.items
+  const open = (id: string) => navigate(`/stories/${id}`)
 
   return (
     <div className="space-y-3">
-      <Card>
-        <p className="text-sm text-muted">
-          Truyện tương tác: nghe lời thoại, trả lời câu hỏi, chọn câu nói của bạn và thay đổi cái kết.
-        </p>
-        <Button
-          className="mt-3 w-full"
-          icon={<WandSparkles className="size-4" />}
-          onClick={() => setCreating(true)}
-          disabled={net.disabled}
-          title={net.title}
-          data-testid="cinema-create"
-        >
-          Tạo truyện mới bằng AI
-        </Button>
-        {net.note && <p className="mt-1 text-center text-caption text-muted">{net.note}</p>}
-      </Card>
-
-      {continuing.length > 0 && filter === 'all' && (
-        <div className="space-y-2">
-          <h2 className="px-1 text-footnote font-semibold text-muted">Xem tiếp</h2>
-          {continuing.slice(0, 3).map(({ story, progress }) => {
-            const start = sceneById(story, story.startSceneId)
-            return (
-              <button
-                key={story.id}
-                type="button"
-                onClick={() => navigate(`/stories/${story.id}`)}
-                className="flex w-full items-center gap-3 rounded-card border border-line bg-surface p-2 text-left active:bg-surface-2"
-              >
-                <Poster
-                  title=""
-                  genre={story.genre}
-                  backdrop={start?.backdrop ?? 'city-night'}
-                  mood={start?.mood}
-                  className="h-14 w-24 shrink-0 rounded-card"
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{story.title}</span>
-                  <span className="text-caption text-muted">Cảnh {progress?.path.length ?? 1}</span>
-                </span>
-                <Play className="mr-2 size-5 shrink-0 text-accent" />
-              </button>
-            )
-          })}
-        </div>
-      )}
-
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        {FILTERS.map(([v, label]) => (
-          <button
-            key={v}
-            type="button"
-            onClick={() => setFilter(v)}
-            className={cx(
-              'min-h-11 shrink-0 rounded-full border px-3 text-sm',
-              filter === v ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
-            )}
+      <LibraryHeader
+        continueCard={
+          first && (
+            <ContinueCard
+              label={pick.mode === 'continue' ? 'Xem tiếp' : continueLabel(pick.mode, myLevel)}
+              title={first.story.title}
+              meta={storyMeta(first)}
+              action={
+                pick.mode === 'continue' ? `Xem tiếp · cảnh ${first.progress?.path.length ?? 1}` : 'Xem truyện này'
+              }
+              icon={<Play className="size-5" />}
+              onAction={() => open(first.story.id)}
+              more={rest.map((it) => ({
+                key: it.story.id,
+                title: it.story.title,
+                meta: storyMeta(it),
+                onOpen: () => open(it.story.id),
+              }))}
+              testId="stories-continue"
+            />
+          )
+        }
+        search={{ value: query, onChange: setQuery, placeholder: 'Tìm truyện…', label: 'Tìm truyện' }}
+        filter={{
+          title: 'Lọc truyện',
+          active: filterCount > 0,
+          count: filterCount,
+          onClear: () => {
+            setGenre('')
+            setLevel('')
+          },
+          resultText: `Xem ${shown.length} truyện`,
+          testId: 'stories-filter',
+          children: (
+            <>
+              <label className="block">
+                <span className="mb-1.5 block text-footnote text-muted">Thể loại</span>
+                <select value={genre} onChange={(e) => setGenre(e.target.value as Genre | '')} className={SELECT}>
+                  <option value="">Mọi thể loại</option>
+                  {STORY_GENRES.map((g) => (
+                    <option key={g} value={g}>
+                      {GENRES[g].vi}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-footnote text-muted">Trình độ</span>
+                <select value={level} onChange={(e) => setLevel(e.target.value as Cefr | '')} className={SELECT}>
+                  <option value="">Mọi bậc</option>
+                  {CEFR_LEVELS.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
+          ),
+        }}
+        chips={{
+          value: filter,
+          options: FILTERS.map(([value, label]) => ({ value, label })),
+          onChange: setFilter,
+          label: 'Trạng thái',
+        }}
+        listTitle={`Truyện (${shown.length})`}
+        listNote={net.note}
+        listAction={
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<WandSparkles className="size-4" />}
+            onClick={() => setCreating(true)}
+            disabled={net.disabled}
+            title={net.title}
+            data-testid="cinema-create"
           >
-            {label}
-          </button>
-        ))}
-      </div>
-      <div className="grid grid-cols-[1fr_auto] gap-2">
-        <select
-          value={genre}
-          onChange={(e) => setGenre(e.target.value as Genre | '')}
-          className={SELECT}
-          aria-label="Thể loại"
-        >
-          <option value="">Mọi thể loại</option>
-          {STORY_GENRES.map((g) => (
-            <option key={g} value={g}>
-              {GENRES[g].vi}
-            </option>
-          ))}
-        </select>
-        <select
-          value={level}
-          onChange={(e) => setLevel(e.target.value as Cefr | '')}
-          className={cx(SELECT, 'w-28')}
-          aria-label="Trình độ"
-        >
-          <option value="">Mọi bậc</option>
-          {CEFR_LEVELS.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-      </div>
+            Tạo bằng AI
+          </Button>
+        }
+      />
 
       {shown.length === 0 ? (
         <Empty
@@ -182,17 +196,21 @@ export default function StoryLibrary() {
               : 'Không có truyện nào khớp bộ lọc. Thử bộ lọc khác.'}
         </Empty>
       ) : (
-        <div className="space-y-3">
+        <ListCard>
           {shown.map((item) => (
-            <StoryCard
+            <StoryRow
               key={item.story.id}
               item={item}
-              onOpen={() => navigate(`/stories/${item.story.id}`)}
+              above={aboveLevel(item.story.cefr, myLevel)}
+              onOpen={() => open(item.story.id)}
               onDelete={() => setDeleting(item)}
             />
           ))}
-        </div>
+        </ListCard>
       )}
+      <p className="px-1 text-caption text-muted">
+        Nghe lời thoại, trả lời câu hỏi, chọn câu nói của bạn và thay đổi cái kết.
+      </p>
 
       <CreateStorySheet
         open={creating}
@@ -212,70 +230,59 @@ export default function StoryLibrary() {
   )
 }
 
-// Thẻ truyện: poster, thể loại, tiến độ, yêu thích, xóa (truyện AI)
-function StoryCard({ item, onOpen, onDelete }: { item: LibraryItem; onOpen: () => void; onDelete: () => void }) {
+// Dòng phụ của một truyện: thể loại · số cảnh (· AI)
+const storyMeta = ({ story, source }: LibraryItem) =>
+  [genreMeta(story.genre).vi, `${story.scenes.length} cảnh`, source === 'ai' ? 'AI' : ''].filter(Boolean).join(' · ')
+
+// Một truyện dạng hàng gọn (p-en-b-16): poster nhỏ 96×56, tên, thể loại, trạng thái chỉ khi đã xem
+function StoryRow({
+  item,
+  above,
+  onOpen,
+  onDelete,
+}: {
+  item: LibraryItem
+  above: boolean
+  onOpen: () => void
+  onDelete: () => void
+}) {
   const { story, progress: p, source } = item
-  const g = genreMeta(story.genre)
   const start = sceneById(story, story.startSceneId)
-  const done = !!p?.completedAt
+  const status: RowStatus | null =
+    p?.completedAt && p.endingType
+      ? ENDING[p.endingType]
+      : p
+        ? { label: p.completedAt ? 'Đã xem hết' : `Cảnh ${p.path.length}`, tone: p.completedAt ? 'success' : 'accent' }
+        : null
   return (
-    <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
-      <button
-        type="button"
-        onClick={onOpen}
-        className="block w-full text-left"
-        data-testid={`cinema-story-${story.id}`}
-      >
+    <LibraryRow
+      title={story.title}
+      cefr={story.cefr}
+      above={above}
+      meta={storyMeta(item)}
+      status={status}
+      onOpen={onOpen}
+      testId={`cinema-story-${story.id}`}
+      leading={
         <Poster
-          title={story.title}
+          title=""
           genre={story.genre}
           backdrop={start?.backdrop ?? 'city-night'}
           mood={start?.mood}
-          className="aspect-[16/9]"
-        >
-          <div className="absolute right-2 top-2 flex items-center gap-1.5">
-            {source === 'ai' && <span className="on-media rounded-control px-1.5 py-0.5 text-caption">AI</span>}
-            <span className="on-media rounded-control px-1.5 py-0.5 text-caption font-semibold">{story.cefr}</span>
-          </div>
-          <span className="absolute bottom-12 right-3 flex size-11 items-center justify-center rounded-full bg-white/90 text-black shadow-xl">
-            {done ? <RotateCcw className="size-5" /> : <Play className="ml-0.5 size-5" />}
-          </span>
-        </Poster>
-      </button>
-      <div className="px-3 pb-3 pt-1">
-        <div className="flex items-center gap-1 text-caption text-muted">
-          <span className="min-w-0 truncate font-semibold">{g.vi}</span>
-          <span>·</span>
-          <span className="shrink-0">{story.scenes.length} cảnh</span>
-          <span className="ml-auto flex">
-            <FavoriteButton kind="story" refId={story.id} title={story.title} />
-            {source === 'ai' && (
-              <IconBtn label="Xóa truyện" onClick={onDelete}>
-                <Trash2 className="size-5" />
-              </IconBtn>
-            )}
-          </span>
-        </div>
-        <p className="line-clamp-3 text-sm text-muted">{story.synopsisVi}</p>
-        <div className="mt-2">
-          {done && p?.endingType ? (
-            <Chip tone={ENDING[p.endingType].tone}>{ENDING[p.endingType].label}</Chip>
-          ) : p ? (
-            <div className="flex items-center gap-2 text-caption text-muted">
-              <ProgressBar
-                value={
-                  Math.min(p.path.length, story.scenes.length) / Math.max(4, Math.round(story.scenes.length * 0.6))
-                }
-                className="flex-1"
-              />
-              Cảnh {p.path.length}
-            </div>
-          ) : (
-            <span className="text-caption text-faint">Chưa xem</span>
+          className="h-14 w-24 shrink-0 rounded-control"
+        />
+      }
+      trailing={
+        <>
+          <FavoriteButton kind="story" refId={story.id} title={story.title} />
+          {source === 'ai' && (
+            <IconBtn label="Xóa truyện" onClick={onDelete}>
+              <Trash2 className="size-5" />
+            </IconBtn>
           )}
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   )
 }
 

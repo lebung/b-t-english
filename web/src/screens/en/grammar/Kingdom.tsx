@@ -1,13 +1,15 @@
 // Vương quốc ngữ pháp (KingdomPage của desktop): lâu đài theo cấp, độ thành thạo, gợi ý chủ điểm, lỗi lặp lại
-import { ArrowRight, Castle, Crown, Search, TriangleAlert } from 'lucide-react'
+import { ArrowRight, Castle, Crown, TriangleAlert } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
+import { ContinueCard, LibraryHeader } from '../../../components/Library'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, Empty, Input, ListCard, ProgressBar, Stat } from '../../../components/ui'
+import { FilterChips } from '../../../components/panels'
+import { Card, Chip, Empty, ListCard, ProgressBar, SectionTitle } from '../../../components/ui'
 import { MASTERY_THRESHOLD, overview, type TopicCard } from '../../../lib/en-core/grammar'
 import { useApp } from '../../../store'
-import { ChipRow, FilterChip, HelpButton } from '../vocab/parts'
+import { HelpButton } from '../vocab/parts'
 
 type Status = 'all' | 'new' | 'learning' | 'mastered'
 
@@ -20,6 +22,7 @@ const STATUS: [Status, string][] = [
 
 export default function GrammarKingdom() {
   usePageTitle('Ngữ pháp', { back: '/learn' })
+  const navigate = useNavigate()
   const cache = useApp((s) => s.cache)
   const data = useMemo(() => overview(cache), [cache])
   const [query, setQuery] = useState('')
@@ -39,114 +42,71 @@ export default function GrammarKingdom() {
     .filter((c) => c.list.length)
   const rec = data.recommended
 
+  const filterCount = cefr ? 1 : 0
+  const shownCount = castles.reduce((n, c) => n + c.list.length, 0)
+
   return (
     <div className="space-y-3">
-      <Card>
-        <div className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">
-            <div className="text-sm text-muted">Trình độ ngữ pháp</div>
-            <div className="font-display text-title font-semibold">{data.level.cefr}</div>
-            <ProgressBar value={data.level.score / 100} className="mt-2" />
-            <div className="mt-1 text-caption text-faint">{Math.round(data.level.score)}/100 điểm tới cấp kế</div>
-          </div>
+      <LibraryHeader
+        continueCard={
+          rec && (
+            <ContinueCard
+              label="Nên học tiếp"
+              title={rec.title}
+              meta={`${rec.cefr} · ${rec.text}`}
+              action="Học chủ điểm này"
+              icon={<ArrowRight className="size-5" />}
+              onAction={() => navigate(`/grammar/topic/${rec.topicId}`)}
+              testId="grammar-next"
+            />
+          )
+        }
+        stats={[
+          { label: 'Trình độ', value: data.level.cefr, tone: 'accent' },
+          { label: 'Thành thạo', value: `${data.totals.mastered}/${data.totals.topics}` },
+          { label: 'Lượt luyện', value: data.totals.attempts },
+          { label: 'Bài tập', value: data.totals.exercises },
+        ]}
+        search={{ value: query, onChange: setQuery, placeholder: 'Tìm chủ điểm' }}
+        filter={{
+          title: 'Lọc chủ điểm',
+          active: filterCount > 0,
+          count: filterCount,
+          onClear: () => setCefr(''),
+          resultText: `Xem ${shownCount} chủ điểm`,
+          testId: 'grammar-filter',
+          children: (
+            <FilterChips
+              label="Trình độ"
+              value={cefr}
+              onChange={setCefr}
+              options={[
+                { value: '' as Cefr | '', label: 'Mọi cấp' },
+                ...CEFR_LEVELS.map((c) => ({ value: c, label: c })),
+              ]}
+            />
+          ),
+        }}
+        chips={{
+          value: status,
+          options: STATUS.map(([value, label]) => ({ value, label })),
+          onChange: setStatus,
+          label: 'Trạng thái',
+        }}
+        listTitle={`Chủ điểm (${shownCount})`}
+        listAction={
           <HelpButton title="Thành thạo là gì?">
             <p>
               Mỗi chủ điểm có độ thành thạo bằng điểm cao nhất bạn đạt trong một lượt luyện. Đạt từ{' '}
               {Math.round(MASTERY_THRESHOLD * 100)}% là <b>thành thạo</b> (vương miện).
             </p>
             <p>
-              Mỗi lượt luyện cộng điểm kỹ năng ngữ pháp; đủ 100 điểm thì lên cấp CEFR kế tiếp. Câu sai được ghi vào sổ
-              lỗi để gia sư AI và bài tập AI nhắm vào.
+              Mỗi lượt luyện cộng điểm kỹ năng ngữ pháp; đủ 100 điểm thì lên cấp CEFR kế tiếp (hiện{' '}
+              {Math.round(data.level.score)}/100). Câu sai được ghi vào sổ lỗi để gia sư AI và bài tập AI nhắm vào.
             </p>
           </HelpButton>
-        </div>
-      </Card>
-
-      {rec && (
-        <Link to={`/grammar/topic/${rec.topicId}`} className="block">
-          <Card tone="accent">
-            <div className="text-caption font-semibold text-accent">Nên học tiếp</div>
-            <div className="mt-1 flex items-center gap-2">
-              <span className="min-w-0 flex-1 truncate font-semibold">{rec.title}</span>
-              <Chip tone="accent">{rec.cefr}</Chip>
-            </div>
-            <p className="mt-1 text-sm text-muted">{rec.text}</p>
-            <Button variant="primary" className="mt-3 w-full" icon={<ArrowRight className="size-4" />}>
-              Học chủ điểm này
-            </Button>
-          </Card>
-        </Link>
-      )}
-
-      <div className="grid grid-cols-3 gap-2">
-        <Stat label="Thành thạo" value={`${data.totals.mastered}/${data.totals.topics}`} />
-        <Stat label="Lượt luyện" value={data.totals.attempts} />
-        <Stat label="Bài tập" value={data.totals.exercises} />
-      </div>
-
-      {data.recurringMistakes.length > 0 && (
-        <Card>
-          <div className="mb-2 flex items-center gap-2 text-sm font-semibold">
-            <TriangleAlert className="size-4 text-danger" /> Lỗi hay lặp lại
-          </div>
-          <ul className="space-y-2">
-            {data.recurringMistakes.map((m) => {
-              const body = (
-                <>
-                  <div className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium">{m.pattern}</span>
-                    <Chip tone="danger">{m.count}×</Chip>
-                  </div>
-                  {m.correction && <div className="truncate text-caption text-success">→ {m.correction}</div>}
-                </>
-              )
-              return (
-                <li key={m.pattern}>
-                  {m.topicId ? (
-                    <Link
-                      to={`/grammar/topic/${m.topicId}`}
-                      className="block min-h-11 rounded-control py-1 active:bg-surface-2"
-                    >
-                      {body}
-                    </Link>
-                  ) : (
-                    <div className="py-1">{body}</div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        </Card>
-      )}
-
-      <div className="relative pt-2">
-        <Search className="pointer-events-none absolute left-3 top-5 size-5 text-faint" />
-        <Input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tìm chủ điểm"
-          className="pl-10"
-          aria-label="Tìm chủ điểm"
-        />
-      </div>
-      <ChipRow>
-        {STATUS.map(([v, l]) => (
-          <FilterChip key={v} active={status === v} onClick={() => setStatus(v)}>
-            {l}
-          </FilterChip>
-        ))}
-      </ChipRow>
-      <ChipRow>
-        <FilterChip active={!cefr} onClick={() => setCefr('')}>
-          Mọi cấp
-        </FilterChip>
-        {CEFR_LEVELS.map((c) => (
-          <FilterChip key={c} active={cefr === c} onClick={() => setCefr(c)}>
-            {c}
-          </FilterChip>
-        ))}
-      </ChipRow>
+        }
+      />
 
       {castles.length === 0 ? (
         <Empty>Không có chủ điểm nào khớp bộ lọc.</Empty>
@@ -158,10 +118,10 @@ export default function GrammarKingdom() {
               <h2 className="flex-1 text-sm font-semibold">
                 {c.cefr} · {c.name}
               </h2>
-              <span className="text-caption text-faint">
+              <span className="text-caption text-muted">
                 {c.mastered}/{c.topics.length}
               </span>
-              {c.aboveLevel && <Chip tone="warning">trên trình độ</Chip>}
+              {c.aboveLevel && <Chip tone="warning">Trên trình độ</Chip>}
             </div>
             <ListCard>
               {c.list.map((t) => (
@@ -170,6 +130,42 @@ export default function GrammarKingdom() {
             </ListCard>
           </section>
         ))
+      )}
+
+      {data.recurringMistakes.length > 0 && (
+        <>
+          <SectionTitle>Lỗi hay lặp lại</SectionTitle>
+          <Card>
+            <ul className="space-y-2">
+              {data.recurringMistakes.map((m) => {
+                const body = (
+                  <>
+                    <div className="flex items-center gap-2">
+                      <TriangleAlert className="size-4 shrink-0 text-danger" />
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{m.pattern}</span>
+                      <Chip tone="danger">{m.count}×</Chip>
+                    </div>
+                    {m.correction && <div className="truncate pl-6 text-caption text-success">→ {m.correction}</div>}
+                  </>
+                )
+                return (
+                  <li key={m.pattern}>
+                    {m.topicId ? (
+                      <Link
+                        to={`/grammar/topic/${m.topicId}`}
+                        className="block min-h-11 rounded-control py-1 active:bg-surface-2"
+                      >
+                        {body}
+                      </Link>
+                    ) : (
+                      <div className="py-1">{body}</div>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </Card>
+        </>
       )}
     </div>
   )

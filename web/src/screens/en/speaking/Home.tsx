@@ -1,10 +1,15 @@
-// Trang chủ Phòng nói: lộ trình phát âm, thư viện đề lọc theo dạng, tìm kiếm, lịch sử
-import { AudioLines, ChevronRight, Clock, History, Mic, Search } from 'lucide-react'
+// Trang chủ Phòng nói: gợi ý theo trình độ, lộ trình phát âm, thư viện đề lọc theo dạng và cấp, tìm kiếm, lịch sử
+import { AudioLines, History, Mic } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { CEFR_LEVELS, type Cefr } from '@shared/content'
+import { aboveLevel, continueLabel, pickLibraryItems } from '@shared/library'
+import { ContinueCard, LibraryHeader, LibraryRow } from '../../../components/Library'
 import { usePageTitle } from '../../../components/Page'
-import { Card, Chip, Empty, SectionTitle, cx } from '../../../components/ui'
+import { FilterChips } from '../../../components/panels'
+import { Empty, ListCard, RowLink } from '../../../components/ui'
 import { formatClock } from '../../../lib/en-produce/audio'
+import { skillLevel } from '../../../lib/en-produce/learner'
 import {
   KIND_LABEL,
   kindOf,
@@ -30,9 +35,12 @@ export default function HomeRoute() {
 
 function Home() {
   usePageTitle('Phòng nói')
+  const navigate = useNavigate()
   const cache = useApp((s) => s.cache)
   const prompts = usePrompts()
+  const level = skillLevel(cache, 'speaking').cefr
   const [filter, setFilter] = useState<Filter>('all')
+  const [cefr, setCefr] = useState<Cefr | ''>('')
   const [q, setQ] = useState('')
   const pron = useMemo(() => {
     const pack = pronPack()
@@ -46,110 +54,142 @@ function Home() {
   const shown = prompts.filter(
     (p) =>
       (filter === 'all' || kindOf(p) === filter) &&
+      (!cefr || p.cefr === cefr) &&
       (!needle || p.title.toLowerCase().includes(needle) || p.instructionsVi.toLowerCase().includes(needle)),
   )
+  // Gợi ý theo trình độ nói (d-en-productive-08, p-en-b-05): bài chưa luyện đúng cấp, rồi cao hơn một bậc;
+  // bỏ qua bài cần AI để gợi ý luôn làm được khi ngoại tuyến
+  const pick = useMemo(
+    () =>
+      pickLibraryItems(
+        prompts.filter((p) => !needsAi(p)),
+        level,
+        (p) => ({ cefr: p.cefr, inProgress: false, done: p.attempts > 0 }),
+      ),
+    [prompts, level],
+  )
+  const [first, ...rest] = pick.items
+  const open = (id: string) => navigate(`/speaking/practice/${id}`)
 
   return (
     <div className="space-y-3 pb-6">
-      <Link to="/speaking/pronunciation" className="block">
-        <Card className="flex items-center gap-3 active:bg-surface-2">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent/15 text-accent">
-            <AudioLines className="size-6" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-caption font-semibold text-accent">Lộ trình phát âm</div>
-            <div className="font-semibold">10 chặng · mọi âm tiếng Anh</div>
-            <p className="line-clamp-2 text-caption text-muted">
-              Nguyên âm ngắn, TH, V/W, R/L, phụ âm cuối, nối âm, âm schwa – kèm mẹo cho người Việt.
-            </p>
-          </div>
-          <div className="text-right">
-            <div className="font-display text-lg font-semibold tabular-nums">
-              {done}/{lessons.length || '–'}
-            </div>
-            <div className="text-caption text-muted">bài</div>
-          </div>
-        </Card>
-      </Link>
-
-      <Link to="/speaking/history" className="flex min-h-11 items-center gap-2 px-1 text-sm text-muted">
-        <History className="size-4" /> Lịch sử luyện nói
-        <ChevronRight className="ml-auto size-4 text-faint" />
-      </Link>
-
-      <SectionTitle>Luyện tập</SectionTitle>
-      <label className="relative block">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Tìm bài luyện…"
-          aria-label="Tìm bài luyện"
-          className="h-11 w-full rounded-control border border-line bg-surface-2 pl-9 pr-3 text-base text-text outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
-        />
-      </label>
-      <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
-        {FILTERS.map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={cx(
-              'min-h-11 shrink-0 rounded-full border px-3 text-sm',
-              f === filter ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
-            )}
-          >
-            {f === 'all' ? 'Tất cả' : KIND_LABEL[f]} <span className="text-faint">{count(f)}</span>
-          </button>
-        ))}
-      </div>
+      <LibraryHeader
+        continueCard={
+          first && (
+            <ContinueCard
+              label={continueLabel(pick.mode, level)}
+              title={first.title}
+              meta={promptMeta(first)}
+              action="Bắt đầu luyện nói"
+              icon={<Mic className="size-5" />}
+              onAction={() => open(first.id)}
+              more={rest.map((p) => ({ key: p.id, title: p.title, meta: promptMeta(p), onOpen: () => open(p.id) }))}
+              testId="speaking-next"
+            />
+          )
+        }
+        entries={
+          <ListCard>
+            <RowLink
+              to="/speaking/pronunciation"
+              right={
+                <span className="text-footnote text-muted">
+                  {done}/{lessons.length || '–'} bài
+                </span>
+              }
+            >
+              <span className="flex items-center gap-3">
+                <AudioLines className="size-5 shrink-0 text-accent" />
+                <span className="min-w-0">
+                  <span className="block font-medium">Lộ trình phát âm</span>
+                  <span className="block truncate text-caption text-muted">
+                    10 chặng · mọi âm tiếng Anh, mẹo cho người Việt
+                  </span>
+                </span>
+              </span>
+            </RowLink>
+            <RowLink to="/speaking/history">
+              <span className="flex items-center gap-3">
+                <History className="size-5 shrink-0 text-muted" />
+                <span className="font-medium">Lịch sử luyện nói</span>
+              </span>
+            </RowLink>
+          </ListCard>
+        }
+        search={{ value: q, onChange: setQ, placeholder: 'Tìm bài luyện…', label: 'Tìm bài luyện' }}
+        filter={{
+          title: 'Lọc bài luyện nói',
+          active: !!cefr,
+          count: cefr ? 1 : 0,
+          onClear: () => setCefr(''),
+          resultText: `Xem ${shown.length} bài`,
+          testId: 'speaking-filter',
+          children: (
+            <FilterChips
+              label="Trình độ"
+              value={cefr}
+              onChange={setCefr}
+              options={[
+                { value: '' as Cefr | '', label: 'Mọi cấp' },
+                ...CEFR_LEVELS.map((c) => ({ value: c, label: c === level ? `${c} · của bạn` : c })),
+              ]}
+            />
+          ),
+        }}
+        chips={{
+          value: filter,
+          options: FILTERS.map((f) => ({ value: f, label: `${f === 'all' ? 'Tất cả' : KIND_LABEL[f]} · ${count(f)}` })),
+          onChange: setFilter,
+          label: 'Dạng bài',
+        }}
+        listTitle={`Bài luyện (${shown.length})`}
+      />
 
       {shown.length === 0 ? (
         <Empty icon={<Mic className="size-8" />}>
           Không có bài nào khớp. Thử bỏ bớt từ tìm kiếm hoặc chọn “Tất cả”.
         </Empty>
       ) : (
-        <div className="space-y-2">
+        <ListCard>
           {shown.map((p) => (
-            <PromptCard key={p.id} p={p} />
+            <LibraryRow
+              key={p.id}
+              title={p.title}
+              cefr={p.cefr}
+              above={aboveLevel(p.cefr, level)}
+              meta={promptMeta(p)}
+              status={
+                p.attempts
+                  ? {
+                      label: p.bestScore !== null ? `Tốt nhất ${Math.round(p.bestScore * 100)}%` : `${p.attempts} lần`,
+                      tone: 'success',
+                    }
+                  : null
+              }
+              to={`/speaking/practice/${p.id}`}
+            />
           ))}
-        </div>
+        </ListCard>
       )}
       {filter === 'scenario' && (
-        <p className="px-1 text-caption text-faint">Kịch bản hội thoại chuyển thể từ Cadence (MIT).</p>
+        <p className="px-1 text-caption text-muted">Kịch bản hội thoại chuyển thể từ Cadence (MIT).</p>
       )}
       <AiNote />
     </div>
   )
 }
 
-// Thẻ một đề trong thư viện
-function PromptCard({ p }: { p: PromptItem }) {
-  const needsAi = p.source === 'builtin' && (p.kind === 'roleplay' || p.kind === 'real-world')
-  return (
-    <Link to={`/speaking/practice/${p.id}`} className="block">
-      <Card className="active:bg-surface-2">
-        <div className="mb-1.5 flex flex-wrap items-center gap-1">
-          <Chip tone="accent">{p.cefr}</Chip>
-          <Chip>{KIND_LABEL[kindOf(p)]}</Chip>
-          {p.source === 'cadence' && <Chip>Cadence</Chip>}
-          {needsAi && <Chip tone="warning">AI</Chip>}
-        </div>
-        <h3 className="font-semibold leading-snug">{p.title}</h3>
-        <p className="mt-0.5 line-clamp-2 text-sm text-muted">{p.scenario?.summary ?? p.instructionsVi}</p>
-        <div className="mt-2 flex items-center justify-between text-caption text-faint">
-          <span className="inline-flex items-center gap-1">
-            <Clock className="size-3.5" />
-            {formatClock(p.durationSec)}
-            {p.source === 'builtin' && p.sentences.length > 0 && ` · ${p.sentences.length} câu`}
-            {p.scenario && ` · ${p.scenario.turns.length} lượt`}
-          </span>
-          <span className={cx('font-semibold', p.attempts ? 'text-text' : '')}>
-            {p.attempts
-              ? `${p.bestScore !== null ? `${Math.round(p.bestScore * 100)}% · ` : ''}${p.attempts} lần`
-              : 'Mới'}
-          </span>
-        </div>
-      </Card>
-    </Link>
-  )
-}
+// Đề nhập vai và tình huống thực tế có sẵn cần AI trả lời
+const needsAi = (p: PromptItem) => p.source === 'builtin' && (p.kind === 'roleplay' || p.kind === 'real-world')
+
+// Dòng phụ của một đề: dạng bài · thời lượng · số câu/lượt (· cần mạng)
+const promptMeta = (p: PromptItem) =>
+  [
+    KIND_LABEL[kindOf(p)],
+    formatClock(p.durationSec),
+    p.source === 'builtin' && p.sentences.length > 0 ? `${p.sentences.length} câu` : '',
+    p.scenario ? `${p.scenario.turns.length} lượt` : '',
+    needsAi(p) ? 'cần mạng' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
