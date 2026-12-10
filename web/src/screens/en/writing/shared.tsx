@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import type { TextMetrics, WritingFeedback } from '@shared/types'
+import { ChartText, useElementWidth } from '../../../components/chart'
 import { Chip, cx, Sheet } from '../../../components/ui'
 import type { CheckItem, DiffOp, TaskType } from '../../../lib/en-produce/writing'
 
@@ -180,42 +181,58 @@ export function OfflineCheckHelp() {
   )
 }
 
-// Biểu đồ đường điểm AI (0–10) theo các bài nộp
+// Biểu đồ đường điểm AI (0–10) theo các bài nộp. Vẽ 1:1 theo bề rộng thật (chữ là caption thật);
+// mới có một bài thì không vẽ khung xu hướng mà ghi điểm bài đó và cần thêm một bài.
 export function ScoreTrend({ points }: { points: { score: number; label: string }[] }) {
-  const w = 340
-  const h = 140
-  const pad = { l: 24, r: 10, t: 10, b: 22 }
+  const { ref, width: w } = useElementWidth<HTMLDivElement>(340)
+  const h = 150
+  const pad = { l: 26, r: 8, t: 12, b: 26 }
   if (points.length === 0) return null
-  const x = (i: number) =>
-    pad.l + (points.length === 1 ? (w - pad.l - pad.r) / 2 : (i * (w - pad.l - pad.r)) / (points.length - 1))
+  const only = points.length === 1 ? points[0] : undefined
+  if (only)
+    return (
+      <p className="text-body text-muted">
+        Bài đầu tiên được {only.score}/10 ({only.label}). Viết thêm 1 bài để thấy xu hướng.
+      </p>
+    )
+  const x = (i: number) => pad.l + (i * (w - pad.l - pad.r)) / (points.length - 1)
   const y = (s: number) => pad.t + (1 - s / 10) * (h - pad.t - pad.b)
   const path = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.score).toFixed(1)}`).join(' ')
   const area = `${path} L${x(points.length - 1).toFixed(1)},${y(0)} L${x(0).toFixed(1)},${y(0)} Z`
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="h-auto w-full" role="img" aria-label="Điểm AI theo từng bài">
-      {[0, 5, 10].map((g) => (
-        <g key={g}>
-          <line x1={pad.l} x2={w - pad.r} y1={y(g)} y2={y(g)} stroke="var(--line)" />
-          <text x={pad.l - 6} y={y(g) + 4} textAnchor="end" fontSize="10" className="fill-faint">
-            {g}
-          </text>
-        </g>
-      ))}
-      {points.length > 1 && <path d={area} className="fill-accent" opacity={0.12} />}
-      <path d={path} fill="none" className="stroke-accent" strokeWidth="2.5" strokeLinejoin="round" />
-      {points.map((p, i) => (
-        <g key={i}>
-          <circle cx={x(i)} cy={y(p.score)} r="3.5" className="fill-surface stroke-accent" strokeWidth="2">
-            <title>{`${p.label}: ${p.score}/10`}</title>
-          </circle>
-          {(i === 0 || i === points.length - 1) && (
-            <text x={x(i)} y={h - 6} textAnchor={i === 0 ? 'start' : 'end'} fontSize="10" className="fill-faint">
-              {p.label}
-            </text>
-          )}
-        </g>
-      ))}
-    </svg>
+    <div ref={ref}>
+      <svg
+        width={w}
+        height={h}
+        viewBox={`0 0 ${w} ${h}`}
+        className="block"
+        role="img"
+        aria-label="Điểm AI theo từng bài"
+      >
+        {[0, 5, 10].map((g) => (
+          <g key={g}>
+            <line x1={pad.l} x2={w - pad.r} y1={y(g)} y2={y(g)} stroke="var(--line)" />
+            <ChartText x={pad.l - 6} y={y(g)} dy="0.32em" textAnchor="end">
+              {g}
+            </ChartText>
+          </g>
+        ))}
+        <path d={area} className="fill-accent" opacity={0.12} />
+        <path d={path} fill="none" className="stroke-accent" strokeWidth="2.5" strokeLinejoin="round" />
+        {points.map((p, i) => (
+          <g key={i}>
+            <circle cx={x(i)} cy={y(p.score)} r="3.5" className="fill-surface stroke-accent" strokeWidth="2">
+              <title>{`${p.label}: ${p.score}/10`}</title>
+            </circle>
+            {(i === 0 || i === points.length - 1) && (
+              <ChartText x={x(i)} y={h - 7} textAnchor={i === 0 ? 'start' : 'end'}>
+                {p.label}
+              </ChartText>
+            )}
+          </g>
+        ))}
+      </svg>
+    </div>
   )
 }
 

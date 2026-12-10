@@ -162,7 +162,7 @@ export function Heatmap({
   return (
     <div>
       <div className="flex gap-1">
-        <div className="grid shrink-0 grid-rows-7 gap-[3px] pr-0.5 text-caption leading-none text-faint">
+        <div className="grid shrink-0 grid-rows-7 gap-[3px] pr-0.5 text-caption leading-none text-muted">
           {WD.map((w, i) => (
             <span key={w} className="flex items-center">
               {i % 2 === 0 ? w : ''}
@@ -193,7 +193,7 @@ export function Heatmap({
           ))}
         </div>
       </div>
-      <div className="mt-2 flex items-center justify-end gap-1 text-caption text-faint">
+      <div className="mt-2 flex items-center justify-end gap-1 text-caption text-muted">
         Ít
         {shade.map((c) => (
           <span key={c} className={cx('size-2.5 rounded-xs', c)} />

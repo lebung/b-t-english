@@ -194,8 +194,8 @@ export function BarChart({
   const colW = 10
   return (
     <div>
-      <div className="mb-1 flex justify-end text-caption text-faint">
-        <span className="font-mono">max {format(max)}</span>
+      <div className="mb-1 flex justify-end text-caption text-muted">
+        <span className="font-mono">cao nhất {format(max)}</span>
       </div>
       <svg
         viewBox={`0 0 ${n * colW} 100`}
@@ -231,11 +231,11 @@ export function BarChart({
         })}
       </svg>
       <div
-        className="mt-1 grid text-center text-caption text-faint"
+        className="mt-1 grid text-center text-caption text-muted"
         style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
       >
         {data.map((d, i) => (
-          <span key={`${d.label}-${i}`} className={cx('truncate', d.highlight && 'font-semibold text-muted')}>
+          <span key={`${d.label}-${i}`} className={cx('truncate', d.highlight && 'font-semibold text-text')}>
             {i % showEvery === 0 || i === n - 1 ? d.label : ''}
           </span>
         ))}

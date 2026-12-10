@@ -1,6 +1,7 @@
 // Biểu đồ SVG nhỏ cho Phiêu lưu/Thống kê trên điện thoại: radar, đường, cột ngang, bản đồ nhiệt
 import { useState } from 'react'
-import { cx } from '../../../components/ui'
+import { estimateTextWidth } from '@shared/chartAxis'
+import { ChartText, chartFontPx, useElementWidth } from '../../../components/chart'
 import { linePath, polarPoint, radarPolygon, type HeatCell, type Point } from '../../../lib/en-path/adventure-meta'
 
 // Radar các kỹ năng: vòng CEFR, vòng mục tiêu, đa giác giá trị
@@ -15,67 +16,101 @@ export function RadarChart({
   targetRing?: number
   title: string
 }) {
-  const S = 280
+  // Vẽ 1:1 theo bề rộng thật (tối đa 288px): chữ là caption thật theo cỡ chữ người học
+  const { ref, width } = useElementWidth<HTMLDivElement>(288)
+  const fp = chartFontPx()
+  const S = Math.max(220, Math.min(width, 340))
   const c = S / 2
-  const R = 92
+  const longest = Math.max(...axes.map((a) => estimateTextWidth(a.label, fp)), 0)
+  const R = Math.max(56, Math.min(c - fp * 2, c - longest - 16))
   const n = Math.max(3, axes.length)
+  // Nhãn vòng nằm cạnh trục đầu: bỏ nhãn trùng điểm dữ liệu trục đó, trừ vòng mục tiêu
+  const topY = axes[0] ? polarPoint(c, c, R * Math.max(0, Math.min(1, axes[0].value)), 0, n).y : null
+  // Nhãn vòng cách nhau ít nhất một dòng chữ: vòng mục tiêu luôn ghi, vòng khác bỏ nếu chật hoặc trùng điểm dữ liệu
+  const ringShown = new Set<number>()
+  const taken: number[] = []
+  const order = rings.map((_, i) => i).sort((a, b) => (a === targetRing ? -1 : b === targetRing ? 1 : 0))
+  for (const i of order) {
+    const ry = c - R * (rings[i]?.value ?? 0)
+    const free = taken.every((t) => Math.abs(t - ry) >= fp * 1.15)
+    const clearOfPoint = topY === null || Math.abs(ry - topY) >= fp
+    if (i === targetRing || (free && clearOfPoint)) {
+      ringShown.add(i)
+      taken.push(ry)
+    }
+  }
   return (
-    <svg viewBox={`0 0 ${S} ${S}`} className="mx-auto block w-full max-w-[18rem]" role="img" aria-label={title}>
-      {rings.map((r, i) => (
-        <g key={r.label}>
+    <div ref={ref}>
+      <svg
+        width={S}
+        height={S}
+        viewBox={`0 0 ${S} ${S}`}
+        className="mx-auto block overflow-visible"
+        role="img"
+        aria-label={title}
+      >
+        {rings.map((r, i) => (
+          <g key={r.label}>
+            <polygon
+              points={radarPolygon(
+                Array.from({ length: n }, () => r.value),
+                c,
+                c,
+                R,
+              )}
+              fill="none"
+              strokeWidth={i === targetRing ? 1.6 : 1}
+              strokeDasharray={i === targetRing ? '4 4' : undefined}
+              style={{ stroke: i === targetRing ? 'var(--success)' : 'var(--line)' }}
+            />
+            {ringShown.has(i) && (
+              <ChartText
+                x={c + 6}
+                y={c - R * r.value}
+                dy="0.32em"
+                tone={i === targetRing ? 'text' : 'muted'}
+                style={{ paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 3, strokeLinejoin: 'round' }}
+              >
+                {r.label}
+              </ChartText>
+            )}
+          </g>
+        ))}
+        {axes.map((a, i) => {
+          const p = polarPoint(c, c, R, i, n)
+          const l = polarPoint(c, c, R + 12, i, n)
+          return (
+            <g key={a.key}>
+              <line x1={c} y1={c} x2={p.x} y2={p.y} strokeWidth={1} style={{ stroke: 'var(--line)' }} />
+              <ChartText
+                x={l.x}
+                y={l.y}
+                dy="0.32em"
+                textAnchor={Math.abs(l.x - c) < 4 ? 'middle' : l.x > c ? 'start' : 'end'}
+              >
+                {a.label}
+              </ChartText>
+            </g>
+          )
+        })}
+        {axes.length >= 3 && (
           <polygon
             points={radarPolygon(
-              Array.from({ length: n }, () => r.value),
+              axes.map((a) => a.value),
               c,
               c,
               R,
             )}
-            fill="none"
-            strokeWidth={i === targetRing ? 1.6 : 1}
-            strokeDasharray={i === targetRing ? '4 4' : undefined}
-            style={{ stroke: i === targetRing ? 'var(--success)' : 'var(--line)' }}
+            strokeWidth={2}
+            style={{ fill: 'color-mix(in srgb, var(--accent) 25%, transparent)', stroke: 'var(--accent)' }}
           />
-          <text x={c + 3} y={c - R * r.value + 3} fontSize={8} style={{ fill: 'var(--faint)' }}>
-            {r.label}
-          </text>
-        </g>
-      ))}
-      {axes.map((a, i) => {
-        const p = polarPoint(c, c, R, i, n)
-        const l = polarPoint(c, c, R + 22, i, n)
-        return (
-          <g key={a.key}>
-            <line x1={c} y1={c} x2={p.x} y2={p.y} strokeWidth={1} style={{ stroke: 'var(--line)' }} />
-            <text
-              x={l.x}
-              y={l.y}
-              fontSize={11}
-              textAnchor={Math.abs(l.x - c) < 4 ? 'middle' : l.x > c ? 'start' : 'end'}
-              dominantBaseline="middle"
-              style={{ fill: 'var(--muted)' }}
-            >
-              {a.label}
-            </text>
-          </g>
-        )
-      })}
-      {axes.length >= 3 && (
-        <polygon
-          points={radarPolygon(
-            axes.map((a) => a.value),
-            c,
-            c,
-            R,
-          )}
-          strokeWidth={2}
-          style={{ fill: 'color-mix(in srgb, var(--accent) 25%, transparent)', stroke: 'var(--accent)' }}
-        />
-      )}
-      {axes.map((a, i) => {
-        const p = polarPoint(c, c, R * Math.max(0, Math.min(1, a.value)), i, n)
-        return <circle key={a.key} cx={p.x} cy={p.y} r={3} style={{ fill: 'var(--accent)' }} />
-      })}
-    </svg>
+        )}
+        {axes.map((a, i) => {
+          const p = polarPoint(c, c, R * Math.max(0, Math.min(1, a.value)), i, n)
+          return <circle key={a.key} cx={p.x} cy={p.y} r={3} style={{ fill: 'var(--accent)' }} />
+        })}
+      </svg>
+    </div>
   )
 }
 
@@ -95,6 +130,15 @@ export function LineChart({
 }) {
   const [active, setActive] = useState<number | null>(null)
   if (!data.length) return <p className="py-6 text-center text-sm text-muted">{empty}</p>
+  // Một điểm chưa thành xu hướng: ghi giá trị thay vì vẽ một chấm lẻ trong khung trống
+  const only = data.length === 1 ? data[0] : undefined
+  if (only)
+    return (
+      <p className="py-4 text-center text-body text-muted">
+        {only.label}: <span className="font-mono font-semibold text-text">{format(only.value)}</span>. Thêm một lần nữa
+        để thấy xu hướng.
+      </p>
+    )
   const W = 320
   const H = 120
   const pad = 8
@@ -122,9 +166,9 @@ export function LineChart({
           </g>
         ))}
       </svg>
-      <div className="mt-1 flex justify-between font-mono text-caption text-faint">
-        <span>min {format(Math.min(...data.map((d) => d.value)))}</span>
-        <span>max {format(Math.max(...data.map((d) => d.value)))}</span>
+      <div className="mt-1 flex justify-between font-mono text-caption text-muted">
+        <span>thấp nhất {format(Math.min(...data.map((d) => d.value)))}</span>
+        <span>cao nhất {format(Math.max(...data.map((d) => d.value)))}</span>
       </div>
     </div>
   )
@@ -175,36 +219,49 @@ const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
 // Lịch học kiểu bản đồ nhiệt: cột là tuần, hàng là thứ; chạm một ô để xem số liệu
 export function Heatmap({ cols, title }: { cols: HeatCell[][]; title: string }) {
   const [picked, setPicked] = useState<HeatCell | null>(null)
-  const cell = 13
+  // Vẽ 1:1 theo bề rộng thật: ô giãn ngang lấp đủ thẻ, nhãn tháng/thứ là caption thật
+  const { ref, width } = useElementWidth<HTMLDivElement>(320)
+  const fp = chartFontPx()
   const gap = 3
-  const left = 18
-  const top = 12
-  const W = left + cols.length * (cell + gap)
-  const H = top + 7 * (cell + gap)
+  const left = Math.ceil(Math.max(...WEEKDAYS.map((w) => estimateTextWidth(w, fp)))) + 10
+  const top = Math.ceil(fp * 1.4)
+  const step = Math.max(8, (width - left) / Math.max(1, cols.length))
+  const cellW = step - gap
+  const cell = Math.min(cellW, 20)
+  const rowStep = cell + gap
+  const W = width
+  const H = top + 7 * rowStep
+  let lastMonthX = -Infinity
   return (
-    <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" role="img" aria-label={title}>
+    <div ref={ref}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="block" role="img" aria-label={title}>
         {cols.map((col, ci) => {
           const first = col.find((c) => c.date.endsWith('-01'))
-          return first || ci === 0 ? (
-            <text key={`m${ci}`} x={left + ci * (cell + gap)} y={8} fontSize={8} style={{ fill: 'var(--faint)' }}>
-              T{Number((first ?? col[0])?.date.slice(5, 7))}
-            </text>
-          ) : null
+          if (!first && ci !== 0) return null
+          const x = left + ci * step
+          const label = `thg ${Number((first ?? col[0])?.date.slice(5, 7))}`
+          // Bỏ nhãn tháng nếu đè nhãn trước (tuần đầu là cuối tháng trước)
+          if (x < lastMonthX + 6) return null
+          lastMonthX = x + estimateTextWidth(label, fp)
+          return (
+            <ChartText key={`m${ci}`} x={x} y={top - fp * 0.45}>
+              {label}
+            </ChartText>
+          )
         })}
-        {[0, 2, 4].map((d) => (
-          <text key={d} x={0} y={top + d * (cell + gap) + 10} fontSize={8} style={{ fill: 'var(--faint)' }}>
+        {[0, 2, 4, 6].map((d) => (
+          <ChartText key={d} x={left - 6} y={top + d * rowStep + cell / 2} dy="0.32em" textAnchor="end">
             {WEEKDAYS[d]}
-          </text>
+          </ChartText>
         ))}
         {cols.map((col, ci) =>
           col.map((c) =>
             c.future ? null : (
               <rect
                 key={c.date}
-                x={left + ci * (cell + gap)}
-                y={top + c.weekday * (cell + gap)}
-                width={cell}
+                x={left + ci * step}
+                y={top + c.weekday * rowStep}
+                width={cellW}
                 height={cell}
                 rx={2.5}
                 className="cursor-pointer"
@@ -219,7 +276,7 @@ export function Heatmap({ cols, title }: { cols: HeatCell[][]; title: string }) 
         )}
       </svg>
       <div className="mt-2 flex items-center justify-between gap-2 text-caption text-muted">
-        <span className={cx('min-h-5', !picked && 'text-faint')}>
+        <span className="min-h-5">
           {picked
             ? `${picked.date.slice(8)}/${picked.date.slice(5, 7)}: ${Math.round(picked.minutes)} phút · ${picked.xp} XP`
             : 'Chạm một ô để xem ngày đó'}

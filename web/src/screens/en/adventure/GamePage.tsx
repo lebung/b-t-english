@@ -21,6 +21,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { addDays, localDateKey } from '@core/dates'
 import type { GeneratedQuest } from '@core/game'
 import type { Achievement, GameState, Quest, RegionKey, RegionProgress } from '@shared/types'
+import { estimateTextWidth } from '@shared/chartAxis'
+import { chartFontPx, useElementWidth } from '../../../components/chart'
 import { usePageTitle } from '../../../components/Page'
 import {
   Button,
@@ -225,12 +227,21 @@ function RegionNode({
   region,
   selected,
   onSelect,
+  u,
 }: {
   region: RegionProgress
   selected: boolean
   onSelect: () => void
+  // Tỉ lệ bù khi bản đồ thu nhỏ theo bề rộng thẻ: chữ hiển thị giữ đúng cỡ caption thật
+  u: number
 }) {
   const meta = regionMeta(region.key)
+  const fp = chartFontPx()
+  const nameW = estimateTextWidth(meta.name, fp + 1) * 1.08 + 16
+  const plateW = Math.max(140, nameW * u)
+  const plateH = (fp * 2 + 12) * u
+  const shift = Math.max(0, 4 - (meta.x - plateW / 2)) + Math.min(0, MAP_SIZE.width - 4 - (meta.x + plateW / 2))
+  const badgeR = Math.max(11, fp * 0.9 * u)
   const R = REGION_RADIUS
   const color = stageColor(region.stage, region.unlocked)
   const frac = region.unlocked ? stageFraction(region) : 0
@@ -240,7 +251,7 @@ function RegionNode({
       transform={`translate(${meta.x} ${meta.y})`}
       role="button"
       tabIndex={0}
-      aria-label={`${meta.name} – ${region.unlocked ? `cấp ${region.stage}/${MAX_STAGE}, ${stageName(region.stage)}` : 'đang khoá'}`}
+      aria-label={`${meta.name} – ${region.unlocked ? `cấp ${region.stage}/${MAX_STAGE}, ${stageName(region.stage)}` : 'đang khóa'}`}
       className="cursor-pointer outline-none"
       onClick={onSelect}
       onKeyDown={(e) => {
@@ -279,11 +290,15 @@ function RegionNode({
         </g>
       )}
       <g transform={`translate(${-R * 0.72} ${R * 0.62})`}>
-        <circle r={11} strokeWidth={2} style={{ fill: maxed ? 'var(--warning)' : 'var(--surface-2)', stroke: color }} />
+        <circle
+          r={badgeR}
+          strokeWidth={2}
+          style={{ fill: maxed ? 'var(--warning)' : 'var(--surface-2)', stroke: color }}
+        />
         <text
           textAnchor="middle"
           dy="0.35em"
-          fontSize={11}
+          fontSize={fp * u}
           fontWeight={700}
           style={{ fill: maxed ? 'var(--accent-ink)' : 'var(--text)' }}
         >
@@ -292,26 +307,34 @@ function RegionNode({
       </g>
       <g transform={`translate(0 ${R + 10})`}>
         <rect
-          x={-70}
+          x={shift - plateW / 2}
           y={0}
-          width={140}
-          height={34}
+          width={plateW}
+          height={plateH}
           rx={10}
           style={{
             fill: 'color-mix(in oklab, var(--surface) 92%, transparent)',
             stroke: selected ? 'var(--accent)' : 'var(--line-strong)',
           }}
         />
-        <text y={15} textAnchor="middle" fontSize={12} fontWeight={700} style={{ fill: 'var(--text)' }}>
+        <text
+          x={shift}
+          y={(fp + 3) * u}
+          textAnchor="middle"
+          fontSize={(fp + 1) * u}
+          fontWeight={700}
+          style={{ fill: 'var(--text)' }}
+        >
           {meta.name}
         </text>
         <text
-          y={28}
+          x={shift}
+          y={(fp * 2 + 5) * u}
           textAnchor="middle"
-          fontSize={10}
+          fontSize={fp * u}
           style={{ fill: region.unlocked ? 'var(--muted)' : 'var(--faint)' }}
         >
-          {region.unlocked ? `${stageName(region.stage)} · ${fmt(region.xp)} XP` : 'Đang khoá'}
+          {region.unlocked ? `${stageName(region.stage)} · ${fmt(region.xp)} XP` : 'Đang khóa'}
         </text>
       </g>
     </g>
@@ -346,7 +369,7 @@ function RegionDetail({
       </div>
       <p className="mt-2 text-sm leading-relaxed text-muted">{meta.lore}</p>
       <div className="mt-3 flex items-center justify-between text-caption">
-        <span className="font-semibold">{region.unlocked ? stageName(region.stage) : 'Đang khoá'}</span>
+        <span className="font-semibold">{region.unlocked ? stageName(region.stage) : 'Đang khóa'}</span>
         <span className="text-faint">
           Cấp {region.stage}/{MAX_STAGE}
         </span>
@@ -382,7 +405,7 @@ function RegionDetail({
       ) : (
         <div className="mt-3 rounded-card border border-dashed border-line p-3 text-caption text-muted">
           <p>
-            Mở khoá khi mọi vùng đạt cấp {MASTERY_REQUIRED_STAGE} ({STAGE_NAMES[MASTERY_REQUIRED_STAGE]}).
+            Mở khóa khi mọi vùng đạt cấp {MASTERY_REQUIRED_STAGE} ({STAGE_NAMES[MASTERY_REQUIRED_STAGE]}).
           </p>
           {blocking.length > 0 && (
             <ul className="mt-2 divide-y divide-line">
@@ -424,6 +447,11 @@ function AdventureMap({ regions }: { regions: RegionProgress[] }) {
   const rec = regions.find((r) => r.key === recommended)
   const shown = regions.find((r) => r.key === open)
   const navigate = useNavigate()
+  const { ref: mapRef, width: mapWidth } = useElementWidth<HTMLDivElement>(MAP_SIZE.width)
+  const u = Math.max(1, MAP_SIZE.width / Math.max(1, mapWidth))
+  // Bảng tên cao lên theo cỡ chữ thật: nới khung bản đồ phía dưới để bảng tên vùng cuối không bị cắt
+  const fp = chartFontPx()
+  const mapH = Math.max(MAP_SIZE.height, ...REGION_LAYOUT.map((m) => m.y + REGION_RADIUS + 10 + (fp * 2 + 12) * u + 6))
   return (
     <>
       {rec && (
@@ -440,9 +468,9 @@ function AdventureMap({ regions }: { regions: RegionProgress[] }) {
           </Button>
         </Card>
       )}
-      <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
+      <div ref={mapRef} className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
         <svg
-          viewBox={`0 0 ${MAP_SIZE.width} ${MAP_SIZE.height}`}
+          viewBox={`0 0 ${MAP_SIZE.width} ${mapH}`}
           className="block h-auto w-full select-none"
           role="group"
           aria-label="Bản đồ phiêu lưu với bảy vùng đất"
@@ -452,7 +480,7 @@ function AdventureMap({ regions }: { regions: RegionProgress[] }) {
               <path d="M30 0 H0 V30" fill="none" strokeWidth={1} style={{ stroke: 'var(--line)' }} />
             </pattern>
           </defs>
-          <rect width={MAP_SIZE.width} height={MAP_SIZE.height} fill="url(#lq-map-grid)" opacity={0.5} />
+          <rect width={MAP_SIZE.width} height={mapH} fill="url(#lq-map-grid)" opacity={0.5} />
           <ellipse cx={110} cy={500} rx={120} ry={80} style={{ fill: 'var(--info)' }} opacity={0.1} />
           <g fill="none" strokeLinecap="round">
             {segments.map((s) => (
@@ -471,7 +499,7 @@ function AdventureMap({ regions }: { regions: RegionProgress[] }) {
           {REGION_LAYOUT.map((m) => {
             const r = regions.find((x) => x.key === m.key)
             return r ? (
-              <RegionNode key={m.key} region={r} selected={open === m.key} onSelect={() => setOpen(m.key)} />
+              <RegionNode key={m.key} region={r} selected={open === m.key} onSelect={() => setOpen(m.key)} u={u} />
             ) : null
           })}
         </svg>
@@ -642,7 +670,7 @@ function Achievements({ list }: { list: Achievement[] }) {
             <p className="text-sm text-muted">{open.descriptionVi}</p>
             <div className="mt-3 flex items-center gap-2 text-sm">
               <Chip tone={open.unlockedAt !== null ? 'success' : 'neutral'}>
-                {open.unlockedAt !== null ? 'Đã mở khoá' : 'Chưa mở khoá'}
+                {open.unlockedAt !== null ? 'Đã mở khóa' : 'Chưa mở khóa'}
               </Chip>
               <span className="text-caption text-faint">Bậc {TIER_LABEL[open.tier]}</span>
               {open.unlockedAt ? (
@@ -664,7 +692,7 @@ function Achievements({ list }: { list: Achievement[] }) {
   )
 }
 
-// Phần thưởng: màu nhấn mở khoá theo cấp (đổi màu ở bản máy tính)
+// Phần thưởng: màu nhấn mở khóa theo cấp (đổi màu ở bản máy tính)
 function Rewards({ level }: { level: number }) {
   return (
     <>
