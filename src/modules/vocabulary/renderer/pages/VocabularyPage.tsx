@@ -4,7 +4,7 @@ import { BookOpen, Library, Play, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { VocabItem } from '@shared/types'
-import { Button, ErrorState, PageHeader, Skeleton, Tabs } from '@/components/ui'
+import { Button, ErrorState, PageHeader, Skeleton, TabList } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -115,7 +115,7 @@ export default function VocabularyPage() {
         )}
       </div>
 
-      <Tabs<Tab>
+      <TabList<Tab>
         className="mb-5"
         value={tab}
         onChange={goTab}

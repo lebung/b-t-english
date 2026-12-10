@@ -16,7 +16,17 @@ import {
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Badge, Button, Card, ErrorState, LoadingBlock, PageHeader, Spinner, Tabs, cx } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  ErrorState,
+  LoadingBlock,
+  PageHeader,
+  SegmentedControl,
+  Spinner,
+  cx,
+} from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -190,7 +200,7 @@ function Completed({ view, result }: { view: ExerciseView; result: NonNullable<G
   const navigate = useNavigate()
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-      <Card className="border-success/40 bg-success/5 text-center" data-testid="code-completed">
+      <Card className="text-center" tone="success" data-testid="code-completed">
         <Trophy className="mx-auto size-10 text-warning" />
         <div className="mt-2 font-display text-subtitle font-semibold">
           {L('Exercise complete!', 'Hoàn thành bài!')} <span className="text-accent">+{result.xp} XP</span>
@@ -364,7 +374,7 @@ export default function ExercisePage() {
                 <BookOpen className="size-4" /> {L('The problem', 'Đề bài')}
               </div>
             ) : (
-              <Tabs<Tab>
+              <SegmentedControl<Tab>
                 value={tab}
                 onChange={setTab}
                 items={[

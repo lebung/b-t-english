@@ -82,7 +82,7 @@ export default function CertPage() {
         }
       />
 
-      <Card className="flex flex-wrap items-center gap-3 border-accent/40 bg-accent/5" data-testid="cert-next-step">
+      <Card className="flex flex-wrap items-center gap-3" tone="accent" data-testid="cert-next-step">
         <Target className="size-6 shrink-0 text-accent" />
         <div className="min-w-0 flex-1">
           <div className="text-caption font-semibold text-muted">{L('Next step', 'Nên làm tiếp')}</div>
@@ -163,9 +163,7 @@ export default function CertPage() {
       </div>
 
       <section>
-        <h2 className="mb-2 text-body font-semibold tracking-wide text-faint uppercase">
-          {L('Exam topics', 'Các chủ đề của đề thi')}
-        </h2>
+        <h2 className="mb-2 text-body-lg font-semibold">{L('Exam topics', 'Các chủ đề của đề thi')}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {data.areas.map((a, i) => (
             <Card key={a.id} className="flex flex-col gap-3" data-testid={`cert-area-${a.id}`}>
@@ -217,10 +215,8 @@ export default function CertPage() {
 
       {data.mocks.length > 0 && (
         <section>
-          <h2 className="mb-2 text-body font-semibold tracking-wide text-faint uppercase">
-            {L('Mock exams', 'Các lần thi thử')}
-          </h2>
-          <Card className="divide-y divide-line p-0">
+          <h2 className="mb-2 text-body-lg font-semibold">{L('Mock exams', 'Các lần thi thử')}</h2>
+          <Card className="divide-y divide-line" padding="none">
             {data.mocks.map((m) => (
               <button
                 key={m.attemptId}

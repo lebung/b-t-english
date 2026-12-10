@@ -1,7 +1,7 @@
 // Trang AI Coach, mỗi tab một route con
 import { Compass } from 'lucide-react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { PageHeader, Tabs } from '@/components/ui'
+import { PageHeader, TabList } from '@/components/ui'
 import { useL } from '@/i18n'
 import { AskTab } from '../components/AskTab'
 import { OverviewTab } from '../components/OverviewTab'
@@ -45,7 +45,7 @@ export default function CoachPage() {
           'Thói quen học của bạn được AI phân tích – kèm lời khuyên, kế hoạch và nhắc nhở qua Windows và Telegram.',
         )}
       />
-      <Tabs<Tab>
+      <TabList<Tab>
         className="mb-6"
         value={tab}
         onChange={(t) => navigate(TAB_ROUTES[t])}

@@ -15,7 +15,7 @@ import {
   PageHeader,
   ProgressBar,
   ProgressRing,
-  Tabs,
+  TabList,
   cx,
 } from '@/components/ui'
 import { useL, useTx } from '@/i18n'
@@ -79,7 +79,7 @@ export default function CoursePage() {
         <ErrorState error={course.error} onRetry={course.reload} />
       ) : course.data && level ? (
         <>
-          <Tabs
+          <TabList
             className="mb-5"
             value={level.cefr}
             onChange={(v) => setParams({ level: v }, { replace: true })}
@@ -149,7 +149,7 @@ function LevelView({
   const next = level.units.flatMap((u) => u.lessons).find((l) => !l.completed)
   return (
     <motion.div key={level.cefr} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
-      <Card className="relative mb-6 overflow-hidden p-6">
+      <Card className="relative mb-6 overflow-hidden" padding="lg">
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 max-w-2xl">
             <div className="flex items-center gap-2">
@@ -217,7 +217,12 @@ function LevelView({
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.03 }}
             >
-              <Card className={cx('h-full p-4', complete && 'border-success/30')} data-testid={`course-unit-${u.id}`}>
+              <Card
+                className="h-full"
+                padding="sm"
+                tone={complete ? 'success' : undefined}
+                data-testid={`course-unit-${u.id}`}
+              >
                 <div className="flex items-start gap-3">
                   <div
                     className="flex size-11 shrink-0 items-center justify-center rounded-control bg-surface-2 text-subtitle font-normal"

@@ -17,7 +17,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { addDays, localDateKey } from '@core/dates'
 import { SKILLS, type StatsOverview } from '@shared/types'
-import { Button, Card, ErrorState, PageHeader, Section, Skeleton, StatTile, Tabs } from '@/components/ui'
+import { Button, Card, ErrorState, PageHeader, Section, SegmentedControl, Skeleton, StatTile } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -224,7 +224,7 @@ export default function StatsPage() {
             <Section
               title={L('Activity', 'Hoạt động')}
               actions={
-                <Tabs
+                <SegmentedControl
                   value={range}
                   onChange={setRange}
                   items={[

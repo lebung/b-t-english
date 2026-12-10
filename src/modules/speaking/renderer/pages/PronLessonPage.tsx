@@ -207,7 +207,7 @@ function TheoryLesson({ view, onDone }: { view: PronLessonView; onDone: () => vo
       </Card>
       <div className="space-y-3">
         {view.focusPhonemes.map((p) => (
-          <Card key={p.symbol} className="p-4">
+          <Card key={p.symbol} padding="sm">
             <div className="flex items-baseline justify-between">
               <span className="font-mono text-2xl text-accent">/{p.symbol}/</span>
               <span className="text-body text-muted">{p.label}</span>

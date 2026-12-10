@@ -51,7 +51,7 @@ export function TodayStrip() {
       data-testid="istqb-today"
     >
       <div>
-        <div className="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-faint">
+        <div className="flex items-center gap-2 text-caption font-semibold text-muted">
           <Target className="size-4" /> Hôm nay
         </div>
         <div className="mt-1 flex items-baseline gap-1.5">
@@ -84,7 +84,7 @@ export function TodayStrip() {
         </label>
       </div>
       <div>
-        <div className="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-faint">
+        <div className="flex items-center gap-2 text-caption font-semibold text-muted">
           <CalendarDays className="size-4" /> Ngày thi
         </div>
         <div
@@ -116,7 +116,7 @@ export function TodayStrip() {
         />
       </div>
       <div className="sm:col-span-2 lg:col-span-1">
-        <div className="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-faint">
+        <div className="flex items-center gap-2 text-caption font-semibold text-muted">
           <Languages className="size-4" /> Ngôn ngữ đề
         </div>
         <div className="mt-2 inline-flex rounded-control border border-line p-0.5" role="tablist">

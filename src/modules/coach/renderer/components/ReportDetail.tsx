@@ -148,7 +148,7 @@ export function ReportDetail({ id }: { id: number }) {
         )}
         <div className="grid gap-3 md:grid-cols-2">
           {a.nextPeriodPlan.map((d) => (
-            <Card key={d.day} className="!p-4">
+            <Card key={d.day} padding="sm">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold">
                   {fmt.date(d.day, { weekday: 'long', day: 'numeric', month: 'short' })}

@@ -24,6 +24,8 @@ import {
   ConfirmDialog,
   EmptyState,
   ErrorState,
+  FilterBar,
+  FilterChips,
   IconButton,
   Input,
   LoadingBlock,
@@ -31,7 +33,6 @@ import {
   Section,
   Select,
   StatTile,
-  Tabs,
 } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
@@ -182,7 +183,7 @@ export default function LibraryPage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.04 }}
                   >
-                    <Card interactive onClick={() => navigate(`/reading/${p.id}`)} className="h-full p-4">
+                    <Card interactive onClick={() => navigate(`/reading/${p.id}`)} className="h-full" padding="sm">
                       <CategoryCover category={p.category} className="mb-3 h-20" />
                       <div className="mb-1 flex items-center gap-2 text-caption text-muted">
                         <CefrBadge level={p.cefr} /> {tx(CATEGORY_META[p.category])}
@@ -202,55 +203,61 @@ export default function LibraryPage() {
           <BooksSection />
 
           <Section title={L('Library', 'Thư viện')}>
-            <div className="mb-4 flex flex-wrap items-center gap-3">
-              <Tabs<StatusFilter>
-                value={status}
-                onChange={setStatus}
-                items={[
-                  { value: 'all', label: L('All', 'Tất cả'), count: passages.length },
-                  { value: 'unread', label: L('Unread', 'Chưa đọc') },
-                  { value: 'read', label: L('Read', 'Đã đọc') },
-                  { value: 'favorites', label: L('Favorites', 'Yêu thích') },
-                  { value: 'ai', label: 'AI' },
-                ]}
-              />
-              <Select
-                className="w-36"
-                value={level}
-                onChange={(e) => setLevel(e.target.value as Cefr | 'all')}
-                aria-label={L('Level', 'Trình độ')}
-              >
-                <option value="all">{L('All levels', 'Mọi cấp')}</option>
-                {CEFR_LEVELS.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </Select>
-              <Select
-                className="w-44"
-                value={category}
-                onChange={(e) => setCategory(e.target.value as ReadingPassage['category'] | 'all')}
-                aria-label={L('Category', 'Thể loại')}
-              >
-                <option value="all">{L('All categories', 'Mọi thể loại')}</option>
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {tx(CATEGORY_META[c])}
-                  </option>
-                ))}
-              </Select>
-              <div className="relative min-w-48 flex-1">
-                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
-                <Input
-                  className="pl-9"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={L('Search title or topic…', 'Tìm tiêu đề hoặc chủ đề…')}
-                  aria-label={L('Search the reading library', 'Tìm trong thư viện bài đọc')}
+            <FilterBar
+              search={
+                <div className="relative min-w-48 flex-1">
+                  <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
+                  <Input
+                    className="pl-9"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={L('Search title or topic…', 'Tìm tiêu đề hoặc chủ đề…')}
+                    aria-label={L('Search the reading library', 'Tìm trong thư viện bài đọc')}
+                  />
+                </div>
+              }
+              chips={
+                <FilterChips<StatusFilter>
+                  value={status}
+                  onChange={setStatus}
+                  items={[
+                    { value: 'all', label: L('All', 'Tất cả'), count: passages.length },
+                    { value: 'unread', label: L('Unread', 'Chưa đọc') },
+                    { value: 'read', label: L('Read', 'Đã đọc') },
+                    { value: 'favorites', label: L('Favorites', 'Yêu thích') },
+                    { value: 'ai', label: 'AI' },
+                  ]}
                 />
-              </div>
-            </div>
+              }
+              selects={[
+                <Select
+                  key="s0"
+                  value={level}
+                  onChange={(e) => setLevel(e.target.value as Cefr | 'all')}
+                  aria-label={L('Level', 'Trình độ')}
+                >
+                  <option value="all">{L('All levels', 'Mọi cấp')}</option>
+                  {CEFR_LEVELS.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </Select>,
+                <Select
+                  key="s1"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value as ReadingPassage['category'] | 'all')}
+                  aria-label={L('Category', 'Thể loại')}
+                >
+                  <option value="all">{L('All categories', 'Mọi thể loại')}</option>
+                  {CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {tx(CATEGORY_META[c])}
+                    </option>
+                  ))}
+                </Select>,
+              ]}
+            />
 
             {filtered.length === 0 ? (
               <EmptyState
@@ -273,7 +280,8 @@ export default function LibraryPage() {
                     key={p.id}
                     interactive
                     onClick={() => navigate(`/reading/${p.id}`)}
-                    className="flex gap-4 p-4"
+                    className="flex gap-4"
+                    padding="sm"
                     data-testid={`reading-item-${p.id}`}
                   >
                     <CategoryCover category={p.category} className="size-16 shrink-0" />
@@ -327,7 +335,7 @@ export default function LibraryPage() {
                 )}
               />
             ) : (
-              <Card className="p-4">
+              <Card padding="sm">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                   <span className="text-body text-muted">
                     {L('Reading speed trend (wpm)', 'Xu hướng tốc độ đọc (từ/phút)')}

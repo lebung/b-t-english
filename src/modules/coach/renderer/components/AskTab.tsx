@@ -108,7 +108,7 @@ export function AskTab() {
           />
         ) : (
           history.data.map((h) => (
-            <Card key={h.id} className="!p-4">
+            <Card key={h.id} padding="sm">
               <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold">{h.question}</span>
                 <span className="flex items-center gap-2 text-caption text-faint">

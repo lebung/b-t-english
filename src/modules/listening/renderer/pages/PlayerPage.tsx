@@ -15,7 +15,7 @@ import {
   LoadingBlock,
   PageHeader,
   Section,
-  Tabs,
+  TabList,
 } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, useApi } from '@/lib/api'
@@ -153,7 +153,7 @@ function TrackView({ detail, onSaved }: { detail: TrackDetail; onSaved: () => vo
         <PlayerBar track={track} player={player} />
       </div>
 
-      <Tabs<Stage>
+      <TabList<Stage>
         value={stage}
         onChange={setStage}
         className="mb-5"

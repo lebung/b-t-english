@@ -96,7 +96,7 @@ export function ScheduleTab() {
           const meta = SCHEDULE_META[kind]
           const nextAt = next.get(kind)
           return (
-            <Card key={kind} className="!p-4" data-testid={`coach-schedule-${kind}`}>
+            <Card key={kind} padding="sm" data-testid={`coach-schedule-${kind}`}>
               <div className="flex flex-wrap items-center gap-4">
                 <Toggle
                   checked={cfg.enabled}

@@ -23,8 +23,8 @@ import {
   IconButton,
   LoadingBlock,
   Section,
+  SegmentedControl,
   StatTile,
-  Tabs,
 } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, useAction, useApi } from '@/lib/api'
@@ -48,7 +48,7 @@ export function OverviewTab() {
   return (
     <div data-testid="coach-overview">
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <Tabs<CoachPeriod>
+        <SegmentedControl<CoachPeriod>
           value={period}
           onChange={(p) => {
             setPeriod(p)

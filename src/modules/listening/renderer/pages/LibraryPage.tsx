@@ -12,12 +12,13 @@ import {
   CefrBadge,
   EmptyState,
   ErrorState,
+  FilterBar,
+  FilterChips,
   Input,
   LoadingBlock,
   PageHeader,
   Select,
   StatTile,
-  Tabs,
   cx,
 } from '@/components/ui'
 import { useL, useTx } from '@/i18n'
@@ -116,68 +117,69 @@ export default function LibraryPage() {
             />
           </div>
 
-          <div className="mb-5 flex flex-wrap items-center gap-3">
-            <Tabs<StatusFilter>
-              value={status}
-              onChange={setStatus}
-              items={[
-                { value: 'all', label: L('All', 'Tất cả'), count: tracks.length },
-                { value: 'new', label: L('New', 'Chưa nghe') },
-                { value: 'done', label: L('Done', 'Đã nghe'), count: done.length },
-                { value: 'favorite', label: L('Favourites', 'Yêu thích') },
-                { value: 'ai', label: 'AI' },
-              ]}
-            />
-            <div className="relative min-w-48 flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
-              <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={L('Search tracks…', 'Tìm bài nghe…')}
-                className="pl-9"
-                aria-label={L('Search tracks', 'Tìm bài nghe')}
+          <FilterBar
+            search={
+              <div className="relative min-w-48 flex-1">
+                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
+                <Input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={L('Search tracks…', 'Tìm bài nghe…')}
+                  className="pl-9"
+                  aria-label={L('Search tracks', 'Tìm bài nghe')}
+                />
+              </div>
+            }
+            chips={
+              <FilterChips<StatusFilter>
+                value={status}
+                onChange={setStatus}
+                items={[
+                  { value: 'all', label: L('All', 'Tất cả'), count: tracks.length },
+                  { value: 'new', label: L('New', 'Chưa nghe') },
+                  { value: 'done', label: L('Done', 'Đã nghe'), count: done.length },
+                  { value: 'favorite', label: L('Favourites', 'Yêu thích') },
+                  { value: 'ai', label: 'AI' },
+                ]}
               />
-            </div>
-            <Select
-              value={cefr}
-              onChange={(e) => setCefr(e.target.value as Cefr | '')}
-              className="w-28"
-              aria-label="CEFR"
-            >
-              <option value="">CEFR</option>
-              {CEFR_LEVELS.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </Select>
-            <Select
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              className="w-44"
-              aria-label={L('Topic', 'Chủ đề')}
-            >
-              <option value="">{L('All topics', 'Mọi chủ đề')}</option>
-              {topics.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </Select>
-            <Select
-              value={accent}
-              onChange={(e) => setAccent(e.target.value)}
-              className="w-40"
-              aria-label={L('Accent', 'Giọng')}
-            >
-              <option value="">{L('All accents', 'Mọi giọng')}</option>
-              {Object.entries(ACCENT_LABEL).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {tx(v)}
-                </option>
-              ))}
-            </Select>
-          </div>
+            }
+            selects={[
+              <Select key="s0" value={cefr} onChange={(e) => setCefr(e.target.value as Cefr | '')} aria-label="CEFR">
+                <option value="">CEFR</option>
+                {CEFR_LEVELS.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </Select>,
+              <Select
+                key="s1"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                aria-label={L('Topic', 'Chủ đề')}
+              >
+                <option value="">{L('All topics', 'Mọi chủ đề')}</option>
+                {topics.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </Select>,
+              <Select
+                key="s2"
+                value={accent}
+                onChange={(e) => setAccent(e.target.value)}
+                aria-label={L('Accent', 'Giọng')}
+              >
+                <option value="">{L('All accents', 'Mọi giọng')}</option>
+                {Object.entries(ACCENT_LABEL).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {tx(v)}
+                  </option>
+                ))}
+              </Select>,
+            ]}
+          />
 
           {filtered.length === 0 ? (
             <EmptyState

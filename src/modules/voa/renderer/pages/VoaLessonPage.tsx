@@ -85,7 +85,7 @@ export default function VoaLessonPage() {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <div className="space-y-3">
-          <Card className="overflow-hidden p-0">
+          <Card className="overflow-hidden" padding="none">
             {video && !mediaError ? (
               <video
                 key={video.url}
@@ -126,7 +126,7 @@ export default function VoaLessonPage() {
             </div>
           </Card>
           {data.audio && (
-            <Card className="flex items-center gap-3 p-3">
+            <Card className="flex items-center gap-3" padding="sm">
               <Headphones className="size-5 shrink-0 text-accent" />
               <span className="text-body font-medium">{L('Conversation audio', 'Nghe đoạn hội thoại')}</span>
               <audio src={data.audio.url} controls preload="none" className="h-8 min-w-0 flex-1" />

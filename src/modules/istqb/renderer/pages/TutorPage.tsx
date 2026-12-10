@@ -138,7 +138,7 @@ export default function IstqbTutorPage() {
           <div ref={bottom} />
           {err && <p className="text-body text-danger">{err}</p>}
           <form
-            className="sticky bottom-0 -mx-1 flex items-end gap-2 rounded-card border border-line bg-layer/95 p-2 backdrop-blur"
+            className="sticky bottom-0 -mx-1 flex items-end gap-2 rounded-card border border-line bg-layer p-2"
             onSubmit={(e) => {
               e.preventDefault()
               void send(text)

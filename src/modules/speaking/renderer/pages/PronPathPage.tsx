@@ -13,7 +13,7 @@ import {
   PageHeader,
   ProgressBar,
   Section,
-  Tabs,
+  SegmentedControl,
   cx,
 } from '@/components/ui'
 import { useL } from '@/i18n'
@@ -71,7 +71,7 @@ export default function PronPathPage() {
       ) : data ? (
         <>
           <div className="mb-6 flex flex-wrap items-center gap-4">
-            <Tabs
+            <SegmentedControl
               value={tab}
               onChange={setTab}
               items={[

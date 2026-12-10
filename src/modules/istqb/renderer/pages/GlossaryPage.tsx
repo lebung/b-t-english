@@ -36,7 +36,7 @@ function TermCard({
 }) {
   const s = t.stat
   return (
-    <Card className="p-4" data-testid={`istqb-term-${t.slug}`}>
+    <Card padding="sm" data-testid={`istqb-term-${t.slug}`}>
       <button
         type="button"
         className="flex w-full flex-wrap items-baseline gap-2 text-left"

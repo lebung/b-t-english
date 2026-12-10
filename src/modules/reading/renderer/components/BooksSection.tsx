@@ -124,7 +124,7 @@ export function BooksSection() {
       }
     >
       {list.length === 0 ? (
-        <Card className="flex flex-wrap items-center gap-3 p-4 text-body text-muted" data-testid="books-empty">
+        <Card className="flex flex-wrap items-center gap-3 text-body text-muted" padding="sm" data-testid="books-empty">
           <BookText className="size-5 shrink-0 text-accent" />
           <span className="min-w-0 flex-1">
             {L(
@@ -141,7 +141,8 @@ export function BooksSection() {
               <Card
                 key={b.id}
                 interactive
-                className="flex flex-col gap-2 p-4"
+                className="flex flex-col gap-2"
+                padding="sm"
                 onClick={() => navigate(`/reading/book/${encodeURIComponent(b.id)}`)}
                 data-testid={`book-card-${b.id}`}
               >

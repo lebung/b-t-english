@@ -1,7 +1,7 @@
 // Phần Listening/Reading: đáp án giữ ở renderer đến khi nộp, hết giờ tự nộp
 import { CheckCircle2, Clock, Pause, Play, Send } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Badge, Button, Card, ConfirmDialog, cx, Tabs } from '@/components/ui'
+import { Badge, Button, Card, ConfirmDialog, SegmentedControl, cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import { onSpeakingChange, speakSequence, stopSpeaking } from '@/lib/audio'
 import type { ListeningPartView, ReadingPassageView, SectionView } from '../../contract'
@@ -13,7 +13,7 @@ type Objective = Extract<SectionView, { skill: 'listening' | 'reading' }>
 // Thanh đồng hồ và nút nộp bài
 export function ExamBar({ title, left, children }: { title: ReactNode; left: number; children?: ReactNode }) {
   return (
-    <div className="sticky top-0 z-20 -mx-2 mb-4 flex flex-wrap items-center gap-3 border-b border-line bg-bg/95 px-2 py-2 backdrop-blur">
+    <div className="sticky top-0 z-20 -mx-2 mb-4 flex flex-wrap items-center gap-3 border-b border-line bg-layer px-2 py-2">
       <h1 className="line-clamp-1 flex-1 font-display text-lg font-semibold">{title}</h1>
       <span
         data-testid="ielts-timer"
@@ -88,7 +88,7 @@ export function ObjectiveRunner({
         </Button>
       </ExamBar>
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <Tabs
+        <SegmentedControl
           value={String(page)}
           onChange={(v) => setPage(Number(v))}
           items={pages.map((_, i) => ({
@@ -101,7 +101,7 @@ export function ObjectiveRunner({
       {view.skill === 'listening' ? (
         <div className="space-y-4">
           <PartPlayer key={current.id} part={current as ListeningPartView} once={mockId !== null} />
-          <Card className="space-y-6 p-4">
+          <Card className="space-y-6" padding="sm">
             {current.groups.map((g) => (
               <QuestionGroupView key={g.id} group={g} answers={answers} onChange={onChange} />
             ))}
@@ -110,7 +110,7 @@ export function ObjectiveRunner({
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           <Passage passage={current as ReadingPassageView} />
-          <Card className="space-y-6 p-4 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto">
+          <Card className="space-y-6 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto" padding="sm">
             {current.groups.map((g) => (
               <QuestionGroupView key={g.id} group={g} answers={answers} onChange={onChange} />
             ))}
@@ -146,7 +146,7 @@ export function ObjectiveRunner({
 // Bài đọc
 function Passage({ passage }: { passage: ReadingPassageView }) {
   return (
-    <Card className="p-5 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto" data-testid="ielts-passage">
+    <Card className="lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto" data-testid="ielts-passage">
       <h2 className="mb-1 font-display text-subtitle font-semibold">{passage.title}</h2>
       <p className="mb-4 text-caption text-faint">{passage.words} words</p>
       {passage.texts.map((t) => (
@@ -193,7 +193,7 @@ function PartPlayer({ part, once }: { part: ListeningPartView; once: boolean }) 
     )
   }
   return (
-    <Card className="flex flex-wrap items-center gap-3 p-4" data-testid="ielts-player">
+    <Card className="flex flex-wrap items-center gap-3" padding="sm" data-testid="ielts-player">
       {state === 'playing' ? (
         <Button
           icon={<Pause className="size-4" />}

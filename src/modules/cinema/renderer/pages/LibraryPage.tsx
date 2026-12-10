@@ -13,6 +13,8 @@ import {
   EmptyState,
   ErrorState,
   Field,
+  FilterBar,
+  FilterChips,
   IconButton,
   Input,
   LoadingBlock,
@@ -20,8 +22,8 @@ import {
   PageHeader,
   ProgressBar,
   Section,
+  SegmentedControl,
   Select,
-  Tabs,
 } from '@/components/ui'
 import { useL, useTx } from '@/i18n'
 import { api, toApiError, useApi, type ApiError } from '@/lib/api'
@@ -131,48 +133,54 @@ export default function LibraryPage() {
             </Section>
           )}
 
-          <div className="mb-5 flex flex-wrap items-center gap-3">
-            <Tabs<Filter>
-              value={filter}
-              onChange={(f) => {
-                setFilter(f)
-                if (f === 'favorites') void reload()
-              }}
-              items={[
-                { value: 'all', label: L('All', 'Tất cả'), count: data?.stories.length },
-                { value: 'progress', label: L('In progress', 'Đang xem') },
-                { value: 'completed', label: L('Finished', 'Đã xem hết') },
-                { value: 'favorites', label: L('Favourites', 'Yêu thích') },
-                { value: 'ai', label: 'AI' },
-              ]}
-            />
-            <Select
-              value={genre}
-              onChange={(e) => setGenre(e.target.value as Genre | '')}
-              className="w-auto min-w-44"
-              aria-label={L('Genre', 'Thể loại')}
-            >
-              <option value="">{L('All genres', 'Mọi thể loại')}</option>
-              {STORY_GENRES.map((g) => (
-                <option key={g} value={g}>
-                  {L(GENRES[g].en, GENRES[g].vi)}
-                </option>
-              ))}
-            </Select>
-            <Select
-              value={level}
-              onChange={(e) => setLevel(e.target.value as Cefr | '')}
-              className="w-auto min-w-28"
-              aria-label={L('Level', 'Trình độ')}
-            >
-              <option value="">{L('All levels', 'Mọi trình độ')}</option>
-              {CEFR_LEVELS.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </Select>
-          </div>
+          <FilterBar
+            chips={
+              <FilterChips<Filter>
+                value={filter}
+                onChange={(f) => {
+                  setFilter(f)
+                  if (f === 'favorites') void reload()
+                }}
+                items={[
+                  { value: 'all', label: L('All', 'Tất cả'), count: data?.stories.length },
+                  { value: 'progress', label: L('In progress', 'Đang xem') },
+                  { value: 'completed', label: L('Finished', 'Đã xem hết') },
+                  { value: 'favorites', label: L('Favourites', 'Yêu thích') },
+                  { value: 'ai', label: 'AI' },
+                ]}
+              />
+            }
+            selects={[
+              <Select
+                key="s0"
+                value={genre}
+                onChange={(e) => setGenre(e.target.value as Genre | '')}
+                className="w-auto min-w-44"
+                aria-label={L('Genre', 'Thể loại')}
+              >
+                <option value="">{L('All genres', 'Mọi thể loại')}</option>
+                {STORY_GENRES.map((g) => (
+                  <option key={g} value={g}>
+                    {L(GENRES[g].en, GENRES[g].vi)}
+                  </option>
+                ))}
+              </Select>,
+              <Select
+                key="s1"
+                value={level}
+                onChange={(e) => setLevel(e.target.value as Cefr | '')}
+                className="w-auto min-w-28"
+                aria-label={L('Level', 'Trình độ')}
+              >
+                <option value="">{L('All levels', 'Mọi trình độ')}</option>
+                {CEFR_LEVELS.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </Select>,
+            ]}
+          />
 
           {stories.length === 0 ? (
             <EmptyState
@@ -407,7 +415,7 @@ function CreateStoryModal({
           </Field>
         </div>
         <Field label={L('Length', 'Độ dài')}>
-          <Tabs<'short' | 'medium'>
+          <SegmentedControl<'short' | 'medium'>
             value={length}
             onChange={setLength}
             items={[

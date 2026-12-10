@@ -165,7 +165,7 @@ export default function DashboardPage() {
       {dash.data && (!dash.data.lastAssessment || !dash.data.roadmap) && (
         <div className="grid gap-4 md:grid-cols-2">
           {!dash.data.lastAssessment && (
-            <Card className="flex items-center gap-4 border-accent/30 bg-accent/5" data-testid="cta-assessment">
+            <Card className="flex items-center gap-4" tone="accent" data-testid="cta-assessment">
               <div className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent/15 text-accent">
                 <Compass className="size-6" />
               </div>
@@ -335,7 +335,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="space-y-6">
-          <Card className={dueCards > 0 ? 'border-accent/30' : undefined} data-testid="due-cards">
+          <Card tone={dueCards > 0 ? 'accent' : undefined} data-testid="due-cards">
             <div className="flex items-center gap-4">
               <div className="flex size-12 items-center justify-center rounded-card bg-emerald-500/12 text-emerald-700 dark:text-emerald-400">
                 <Layers className="size-6" />

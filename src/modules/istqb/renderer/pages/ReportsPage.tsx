@@ -631,7 +631,7 @@ export default function IstqbReportsPage() {
           )}
           <div className="space-y-2">
             {data?.map((r) => (
-              <Card key={r.id} onClick={() => navigate(`/istqb/reports/${r.id}`)} className="flex gap-4 py-4">
+              <Card key={r.id} onClick={() => navigate(`/istqb/reports/${r.id}`)} className="flex gap-4" padding="sm">
                 <span
                   className={cx(
                     'flex size-10 shrink-0 items-center justify-center rounded-control',

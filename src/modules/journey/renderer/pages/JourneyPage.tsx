@@ -110,19 +110,21 @@ export default function JourneyPage() {
       )}
 
       {generating || params.get('generate') === '1' ? (
-        <Card className="flex flex-col items-center gap-4 py-16 text-center">
-          <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 6, ease: 'linear' }}>
-            <Compass className="size-12 text-accent" />
-          </motion.div>
-          <div className="font-display text-subtitle font-semibold">
-            {L('Designing your roadmap…', 'Đang thiết kế lộ trình của bạn…')}
+        <Card padding="none">
+          <div className="flex flex-col items-center gap-4 px-5 py-16 text-center">
+            <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 6, ease: 'linear' }}>
+              <Compass className="size-12 text-accent" />
+            </motion.div>
+            <div className="font-display text-subtitle font-semibold">
+              {L('Designing your roadmap…', 'Đang thiết kế lộ trình của bạn…')}
+            </div>
+            <p className="max-w-md text-body text-muted">
+              {L(
+                'Looking at your levels, goals and interests to plan the next 12 weeks.',
+                'Đang xem trình độ, mục tiêu và sở thích của bạn để lên kế hoạch 12 tuần tới.',
+              )}
+            </p>
           </div>
-          <p className="max-w-md text-body text-muted">
-            {L(
-              'Looking at your levels, goals and interests to plan the next 12 weeks.',
-              'Đang xem trình độ, mục tiêu và sở thích của bạn để lên kế hoạch 12 tuần tới.',
-            )}
-          </p>
         </Card>
       ) : roadmap.loading && !data ? (
         <LoadingBlock rows={4} />
@@ -194,7 +196,7 @@ function RoadmapContent({
 
   return (
     <div className="space-y-6" data-testid="journey-roadmap">
-      <Card className="relative overflow-hidden p-6">
+      <Card className="relative overflow-hidden" padding="lg">
         <div className="relative">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">

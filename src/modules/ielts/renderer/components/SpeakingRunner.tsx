@@ -120,7 +120,7 @@ export function SpeakingRunner({
         </Badge>
       </ExamBar>
       {!finished && step ? (
-        <Card className="space-y-5 p-6">
+        <Card className="space-y-5" padding="lg">
           <div className="flex items-center justify-between">
             <Badge tone="accent">Part {step.part}</Badge>
             <Button
@@ -179,7 +179,7 @@ export function SpeakingRunner({
           {error && <ErrorState error={error} />}
         </Card>
       ) : (
-        <Card className="space-y-4 p-6 text-center">
+        <Card className="space-y-4 text-center" padding="lg">
           <Mic className="mx-auto size-8 text-accent" />
           <p>
             {answers.length
@@ -202,7 +202,7 @@ export function SpeakingRunner({
         </Card>
       )}
       {answers.length > 0 && (
-        <Card className="mt-4 space-y-2 p-4 text-body">
+        <Card className="mt-4 space-y-2 text-body" padding="sm">
           {answers.map((a, k) => (
             <div key={k}>
               <span className="text-muted">

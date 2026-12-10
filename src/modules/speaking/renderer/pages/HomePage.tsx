@@ -10,10 +10,10 @@ import {
   CefrBadge,
   EmptyState,
   ErrorState,
+  FilterChips,
   LoadingBlock,
   PageHeader,
   Section,
-  Tabs,
   cx,
 } from '@/components/ui'
 import { useL, useTx } from '@/i18n'
@@ -70,7 +70,7 @@ function Home() {
       />
 
       {!ai.loading && !ai.ready && (
-        <Card className="mb-6 flex flex-wrap items-center gap-3 border-warning/30 bg-warning/5">
+        <Card className="mb-6 flex flex-wrap items-center gap-3" tone="warning">
           <p className="flex-1 text-body text-muted">
             {L(
               'No AI key yet: you can still record, play back and see measured timing and pauses, and practise scripted scenarios. Transcription, AI role-play and feedback need a Gemini or OpenAI key.',
@@ -124,7 +124,7 @@ function Home() {
       </motion.div>
 
       <Section title={L('Practice', 'Luyện tập')}>
-        <Tabs<Filter>
+        <FilterChips<Filter>
           className="mb-4"
           value={filter}
           onChange={setFilter}

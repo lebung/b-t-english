@@ -128,7 +128,7 @@ export function RuntimeCard({
     }
   })()
   return (
-    <Card className={cx(compact ? 'p-4' : '')} data-testid="code-runtime">
+    <Card padding={compact ? 'sm' : 'md'} data-testid="code-runtime">
       <div className="flex items-start gap-3">
         <div className="flex size-9 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
           <Coffee className="size-5" />

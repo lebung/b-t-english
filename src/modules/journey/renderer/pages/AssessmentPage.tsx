@@ -383,7 +383,7 @@ function TestView({
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.2 }}
         >
-          <Card className="p-6">
+          <Card padding="lg">
             {isListening && item.passage && (
               <div className="mb-6 flex flex-col items-center gap-3 rounded-card border border-line bg-surface-2/60 p-6">
                 <button
@@ -546,7 +546,7 @@ function WritingTask({
           'Bạn đã xong phần trắc nghiệm! Còn hai phần ngắn tùy chọn.',
         )}
       />
-      <Card className="p-6">
+      <Card padding="lg">
         <p className="font-semibold">{tx(session.tasks.writing)}</p>
         <p className="mt-1 text-caption text-faint">{L(session.tasks.writing.vi, session.tasks.writing.en)}</p>
         <Textarea
@@ -663,7 +663,7 @@ function SpeakingTask({
           'Bỏ qua thì kỹ năng nói sẽ được ước lượng từ các kỹ năng khác.',
         )}
       />
-      <Card className="p-6">
+      <Card padding="lg">
         <p className="font-semibold">{tx(session.tasks.speaking)}</p>
         <p className="mt-1 text-caption text-faint">{L(session.tasks.speaking.vi, session.tasks.speaking.en)}</p>
         {session.aiAvailable ? (
@@ -788,7 +788,7 @@ function ResultView({
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 + i * 0.05 }}
             >
-              <Card className="h-full p-4">
+              <Card className="h-full" padding="sm">
                 <div className="flex items-center gap-3">
                   <ProgressRing value={s.score / 100} size={52} stroke={5}>
                     <span className="font-display text-body">{s.cefr}</span>

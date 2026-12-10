@@ -2,7 +2,7 @@
 import { CheckCircle2, Dumbbell, Lock, Play } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Tabs, cx } from '@/components/ui'
+import { Button, SegmentedControl, cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import type { PracticeCard } from '../../shared/track'
 
@@ -69,7 +69,7 @@ export function PracticeSection({ items }: { items: PracticeCard[] }) {
             )}
           </p>
         </div>
-        <Tabs<Band>
+        <SegmentedControl<Band>
           value={band}
           onChange={(v) => {
             setBand(v)
@@ -82,7 +82,7 @@ export function PracticeSection({ items }: { items: PracticeCard[] }) {
             { value: 'hard', label: L('Hard', 'Khó') },
           ]}
         />
-        <Tabs<Show>
+        <SegmentedControl<Show>
           value={show}
           onChange={(v) => {
             setShow(v)

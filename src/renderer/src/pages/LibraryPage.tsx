@@ -2,7 +2,7 @@
 import { Bookmark, Heart, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Card, EmptyState, ErrorState, LoadingBlock, PageHeader, Tabs } from '../components/ui'
+import { Button, Card, EmptyState, ErrorState, LoadingBlock, PageHeader, TabList } from '../components/ui'
 import { useFormat, useL } from '../i18n'
 import { api, useApi } from '../lib/api'
 
@@ -58,7 +58,7 @@ export function LibraryPage() {
         title={L('Favorites & bookmarks', 'Yêu thích & đánh dấu')}
         subtitle={L('Everything you saved to come back to.', 'Mọi thứ bạn đã lưu để quay lại.')}
       />
-      <Tabs
+      <TabList
         value={tab}
         onChange={setTab}
         className="mb-6"
@@ -87,7 +87,8 @@ export function LibraryPage() {
               <Card
                 key={fav.id}
                 onClick={() => navigate(routeFor(fav.kind, fav.ref))}
-                className="flex items-center gap-3 p-4"
+                className="flex items-center gap-3"
+                padding="sm"
               >
                 <Heart className="size-4 shrink-0 fill-danger text-danger" />
                 <div className="min-w-0 flex-1">
@@ -128,7 +129,12 @@ export function LibraryPage() {
       ) : (
         <div className="space-y-3">
           {bookmarks.data.map((b) => (
-            <Card key={b.id} onClick={() => navigate(routeFor(b.kind, b.ref))} className="flex items-start gap-3 p-4">
+            <Card
+              key={b.id}
+              onClick={() => navigate(routeFor(b.kind, b.ref))}
+              className="flex items-start gap-3"
+              padding="sm"
+            >
               <Bookmark className="mt-0.5 size-4 shrink-0 text-accent" />
               <div className="min-w-0 flex-1">
                 <div className="font-medium">{b.title}</div>

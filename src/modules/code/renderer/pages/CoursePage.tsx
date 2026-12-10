@@ -104,7 +104,7 @@ export default function CoursePage() {
       />
 
       {!data.placementDone && (
-        <Card className="flex flex-wrap items-center gap-4 border-info/40 bg-info/5" data-testid="code-placement-cta">
+        <Card className="flex flex-wrap items-center gap-4" tone="info" data-testid="code-placement-cta">
           <Compass className="size-8 shrink-0 text-info" />
           <div className="min-w-0 flex-1">
             <div className="font-semibold">{L('Already know some Java?', 'Bạn đã biết chút Java?')}</div>
@@ -168,7 +168,7 @@ export default function CoursePage() {
         .sort((a, b) => a[0] - b[0])
         .map(([depth, list]) => (
           <section key={depth}>
-            <div className="mb-2 flex items-center gap-2 text-caption font-semibold tracking-wide text-faint uppercase">
+            <div className="mb-2 flex items-center gap-2 text-caption font-semibold text-muted">
               <span className="flex size-6 items-center justify-center rounded-full bg-surface-3 text-text">
                 {depth + 1}
               </span>
@@ -184,7 +184,7 @@ export default function CoursePage() {
 
       <PracticeSection items={data.practice} />
 
-      <Card className="flex flex-wrap items-center gap-4 border-warning/40 bg-warning/5" data-testid="code-cert-cta">
+      <Card className="flex flex-wrap items-center gap-4" tone="warning" data-testid="code-cert-cta">
         <Award className="size-8 shrink-0 text-warning" />
         <div className="min-w-0 flex-1">
           <div className="font-semibold">{L('Aiming for a Java certificate?', 'Muốn lấy chứng chỉ Java?')}</div>

@@ -297,7 +297,7 @@ export function AiSettings() {
 
   return (
     <div className="space-y-6" data-testid="ai-settings">
-      <Card className="flex items-start gap-3 border-success/25 bg-success/5">
+      <Card className="flex items-start gap-3" tone="success">
         <ShieldCheck className="mt-0.5 size-5 shrink-0 text-success" />
         <div className="text-body">
           <p className="font-medium">{L('Your keys stay on this computer', 'Key của bạn chỉ nằm trên máy này')}</p>

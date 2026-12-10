@@ -38,7 +38,7 @@ import {
   IconButton,
   Kbd,
   LoadingBlock,
-  Tabs,
+  SegmentedControl,
   cx,
 } from '@/components/ui'
 import { useL } from '@/i18n'
@@ -303,7 +303,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
           </div>
           <h1 className="truncate font-display text-2xl font-semibold">{story.title}</h1>
         </div>
-        <Tabs<Subs>
+        <SegmentedControl<Subs>
           value={subs}
           onChange={setSubs}
           items={[

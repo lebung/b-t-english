@@ -206,7 +206,7 @@ function CastleSection({
       <div className="absolute top-0 left-0 hidden w-26 md:block">
         <CastleArt cefr={castle.cefr} progress={progress} className="w-full drop-shadow-lg" />
       </div>
-      <Card className="p-4">
+      <Card padding="sm">
         <div className="mb-3 flex flex-wrap items-center gap-3">
           <CefrBadge level={castle.cefr} className="text-body" />
           <h3 className="font-display text-subtitle font-semibold">{tx(castle.name)}</h3>

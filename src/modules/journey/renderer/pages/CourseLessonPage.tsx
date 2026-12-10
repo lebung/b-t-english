@@ -164,7 +164,7 @@ export default function CourseLessonPage() {
           animate={{ opacity: 1, y: 0 }}
           data-testid="course-lesson"
         >
-          <Card className="relative overflow-hidden p-6">
+          <Card className="relative overflow-hidden" padding="lg">
             <div className="relative">
               <div className="flex flex-wrap items-center gap-2 text-caption text-muted">
                 <CefrBadge level={d.cefr} />

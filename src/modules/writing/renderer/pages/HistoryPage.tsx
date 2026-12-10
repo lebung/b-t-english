@@ -137,7 +137,8 @@ export default function HistoryPage() {
                     <Card
                       interactive
                       onClick={() => navigate(`/writing/result/${h.id}`)}
-                      className="flex items-center gap-4 p-4"
+                      className="flex items-center gap-4"
+                      padding="sm"
                     >
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
                         <meta.icon className="size-5" />

@@ -22,7 +22,7 @@ import {
   ErrorState,
   IconButton,
   LoadingBlock,
-  Tabs,
+  SegmentedControl,
   cx,
 } from '@/components/ui'
 import { useL, useTx } from '@/i18n'
@@ -453,7 +453,7 @@ function Reader({ view }: { view: PassageView }) {
 
           {result && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-              <Card className="border-accent/40" data-testid="reading-result">
+              <Card tone="accent" data-testid="reading-result">
                 <div className="grid gap-4 sm:grid-cols-4">
                   <ResultStat
                     icon={<CheckCircle2 className="size-5 text-success" />}
@@ -499,7 +499,7 @@ function Reader({ view }: { view: PassageView }) {
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto">
-          <Tabs<'glossary' | 'notes'>
+          <SegmentedControl<'glossary' | 'notes'>
             value={side}
             onChange={setSide}
             items={[
@@ -518,7 +518,7 @@ function Reader({ view }: { view: PassageView }) {
             />
           )}
           {view.history.length > 0 && (
-            <Card className="p-4 text-body">
+            <Card className="text-body" padding="sm">
               <div className="mb-2 text-caption font-semibold text-muted">
                 {L('Your previous reads', 'Các lần đọc trước')}
               </div>

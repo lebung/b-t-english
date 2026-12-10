@@ -17,7 +17,17 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { InteractiveText, SpeakButton, type WordSeed } from '@/components/learning'
-import { BackLink, Button, Card, ErrorState, IconButton, LoadingBlock, ProgressBar, Tabs, cx } from '@/components/ui'
+import {
+  BackLink,
+  Button,
+  Card,
+  ErrorState,
+  IconButton,
+  LoadingBlock,
+  ProgressBar,
+  SegmentedControl,
+  cx,
+} from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, useAction, useApi } from '@/lib/api'
 import { stopSpeaking } from '@/lib/audio'
@@ -498,7 +508,7 @@ function Chapter({ view }: { view: BookChapterView }) {
 
           {result && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} id="chapter-result">
-              <Card className="space-y-4 border-accent/40" data-testid="chapter-result">
+              <Card className="space-y-4" tone="accent" data-testid="chapter-result">
                 {result.tooFast ? (
                   <p className="text-body text-warning" data-testid="chapter-too-fast">
                     {L(
@@ -562,7 +572,7 @@ function Chapter({ view }: { view: BookChapterView }) {
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto">
-          <Tabs<'words' | 'notes'>
+          <SegmentedControl<'words' | 'notes'>
             value={side}
             onChange={setSide}
             items={[

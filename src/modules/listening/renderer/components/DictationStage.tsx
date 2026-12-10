@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { CheckCircle2, Eye, Keyboard, Play, RotateCcw, SkipForward, Volume2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ListeningTrack } from '@shared/content'
-import { Badge, Button, ErrorState, Input, Kbd, ProgressBar, Tabs, Textarea, cx } from '@/components/ui'
+import { Badge, Button, ErrorState, Input, Kbd, ProgressBar, SegmentedControl, Textarea, cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, useAction, type ApiError } from '@/lib/api'
 import type { DictationCheck, GapLine, GapResult, ListeningSubmitResult } from '../../contract'
@@ -218,7 +218,7 @@ export function DictationStage({
   return (
     <div className="space-y-4" data-testid="listening-dictation">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Tabs<Variant>
+        <SegmentedControl<Variant>
           value={variant}
           onChange={(v) => v !== variant && restart(v)}
           items={[

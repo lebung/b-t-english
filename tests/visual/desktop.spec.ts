@@ -102,7 +102,7 @@ const press = (keys: string[]) => async (page: Page) => {
 
 // Đóng hộp thoại xác nhận bằng nút Hủy (Escape không phải lúc nào cũng tới hộp thoại)
 const cancelDialog = async (page: Page) => {
-  const cancel = page.getByRole('button', { name: 'Hủy', exact: true })
+  const cancel = page.getByRole('button', { name: /^(Hủy|Quay lại)$/ })
   if (await cancel.isVisible().catch(() => false)) await cancel.click({ timeout: 5000 })
   await page.waitForTimeout(300)
 }

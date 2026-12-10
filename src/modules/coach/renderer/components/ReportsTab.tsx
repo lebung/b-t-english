@@ -2,7 +2,7 @@
 import { FileText, Send, Monitor } from 'lucide-react'
 import { useState } from 'react'
 import { useSafeNavigate } from '@/lib/navigation'
-import { Badge, Button, Card, EmptyState, ErrorState, LoadingBlock, Tabs } from '@/components/ui'
+import { Badge, Button, Card, EmptyState, ErrorState, FilterChips, LoadingBlock } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, useAction, useApi } from '@/lib/api'
 import type { CoachPeriod } from '../../types'
@@ -28,7 +28,7 @@ export function ReportsTab() {
   return (
     <div data-testid="coach-reports">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <Tabs<Filter>
+        <FilterChips<Filter>
           value={filter}
           onChange={setFilter}
           items={[
@@ -74,7 +74,7 @@ export function ReportsTab() {
           {list.data.map((r) => (
             <Card
               key={r.id}
-              className="!p-4"
+              padding="sm"
               onClick={() => navigate(`/coach/reports/${r.id}`)}
               data-testid={`coach-report-${r.id}`}
             >

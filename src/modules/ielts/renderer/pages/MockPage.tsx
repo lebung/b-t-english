@@ -73,7 +73,7 @@ export default function MockPage() {
         }
       />
       {finished && (
-        <Card className="mb-4 flex items-center justify-between p-5" data-testid="ielts-mock-overall">
+        <Card className="mb-4 flex items-center justify-between" data-testid="ielts-mock-overall">
           <span className="font-medium">{L('Overall band', 'Band tổng')}</span>
           <span className="font-display text-4xl font-semibold text-accent">{fmtBand(finished.overall)}</span>
         </Card>
@@ -83,7 +83,12 @@ export default function MockPage() {
           const M = SKILL_META[s]
           const a = done.get(s)
           return (
-            <Card key={s} className="flex flex-wrap items-center gap-4 p-4" data-testid={`ielts-mock-step-${s}`}>
+            <Card
+              key={s}
+              className="flex flex-wrap items-center gap-4"
+              padding="sm"
+              data-testid={`ielts-mock-step-${s}`}
+            >
               <div className="flex size-10 items-center justify-center rounded-control bg-accent/15 text-accent">
                 <M.icon className="size-5" />
               </div>

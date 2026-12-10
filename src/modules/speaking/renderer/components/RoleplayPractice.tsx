@@ -143,7 +143,7 @@ export function RoleplayPractice({
 
   return (
     <div className="space-y-4">
-      <Card className="p-0">
+      <Card padding="none">
         <div className="flex items-center justify-between border-b border-line px-5 py-3 text-body">
           <span className="flex items-center gap-2 text-muted">
             <Bot className="size-4 text-accent" />

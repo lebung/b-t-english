@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { Lock, Trophy } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { Achievement } from '@shared/types'
-import { cx, EmptyState, ErrorState, LoadingBlock, Tabs } from '@/components/ui'
+import { EmptyState, ErrorState, FilterChips, LoadingBlock, cx } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import type { ApiError } from '@/lib/api'
 import { resolveAchievementIcon } from '../lib/achievementIcons'
@@ -122,7 +122,7 @@ export function AchievementsGrid({
   return (
     <div data-testid="achievements">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <Tabs
+        <FilterChips
           value={filter}
           onChange={setFilter}
           items={[

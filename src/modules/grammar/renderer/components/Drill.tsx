@@ -194,7 +194,7 @@ export function Drill({
           exit={{ opacity: 0, x: -24 }}
           transition={{ duration: 0.2 }}
         >
-          <Card className="p-6">
+          <Card padding="lg">
             <div className="mb-1 text-caption font-semibold text-muted">
               {ex.type === 'gap' ? L('Fill in the gap', 'Điền vào chỗ trống') : L('Choose the answer', 'Chọn đáp án')}
             </div>
@@ -455,7 +455,7 @@ function Summary({
       className="mx-auto max-w-2xl"
       data-testid="grammar-summary"
     >
-      <Card className="relative overflow-hidden p-6 text-center">
+      <Card className="relative overflow-hidden text-center" padding="lg">
         <div className="relative">
           <Trophy className={cx('mx-auto size-10', score >= 0.8 ? 'text-warning' : 'text-muted')} />
           <h2 className="mt-2 font-display text-3xl font-semibold">

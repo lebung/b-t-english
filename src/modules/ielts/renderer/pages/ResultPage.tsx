@@ -2,7 +2,7 @@
 import { ArrowRight, CheckCircle2, Quote, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Badge, Button, Card, cx, ErrorState, LoadingBlock, PageHeader, Section, Tabs } from '@/components/ui'
+import { Badge, Button, Card, ErrorState, FilterChips, LoadingBlock, PageHeader, Section, cx } from '@/components/ui'
 import { useFormat, useL } from '@/i18n'
 import { useApi } from '@/lib/api'
 import type { CriterionResult, ReviewItem, SectionResult } from '../../contract'
@@ -49,7 +49,7 @@ function Result({ r }: { r: SectionResult }) {
           )
         }
       />
-      <Card className="mb-6 flex flex-wrap items-center gap-6 p-5">
+      <Card className="mb-6 flex flex-wrap items-center gap-6">
         <div>
           <div className="text-caption text-muted">{L('Band', 'Band')}</div>
           <div data-testid="ielts-band" className="font-display text-5xl font-semibold text-accent">
@@ -76,7 +76,7 @@ function Result({ r }: { r: SectionResult }) {
           <Criteria list={t.criteria} />
           <Feedback strengths={t.strengthsVi} improve={t.improveVi} />
           {t.upgrades.length > 0 && (
-            <Card className="mt-3 space-y-3 p-4 text-body">
+            <Card className="mt-3 space-y-3 text-body" padding="sm">
               <div className="font-medium">{L('Sentence upgrades', 'Nâng cấp câu')}</div>
               {t.upgrades.map((u, i) => (
                 <div key={i} className="space-y-1 border-t border-line pt-2 first:border-0 first:pt-0">
@@ -109,7 +109,7 @@ function Criteria({ list }: { list: CriterionResult[] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2" data-testid="ielts-criteria">
       {list.map((c) => (
-        <Card key={c.key} className="space-y-1 p-4">
+        <Card key={c.key} className="space-y-1" padding="sm">
           <div className="flex items-center justify-between">
             <span className="text-body font-medium">
               {c.name} <span className="text-faint">({c.key})</span>
@@ -128,11 +128,11 @@ function Feedback({ strengths, improve }: { strengths: string; improve: string }
   const L = useL()
   return (
     <div className="mt-3 grid gap-3 sm:grid-cols-2 text-body">
-      <Card className="p-4">
+      <Card padding="sm">
         <div className="mb-1 font-medium text-success">{L('Strengths', 'Điểm mạnh')}</div>
         <p className="whitespace-pre-line">{strengths}</p>
       </Card>
-      <Card className="p-4">
+      <Card padding="sm">
         <div className="mb-1 font-medium text-warning">{L('To raise the band', 'Để tăng band')}</div>
         <p className="whitespace-pre-line">{improve}</p>
       </Card>
@@ -150,7 +150,7 @@ function Review({ items }: { items: ReviewItem[] }) {
     <Section
       title={L('Answer review', 'Xem lại đáp án')}
       actions={
-        <Tabs
+        <FilterChips
           value={filter}
           onChange={setFilter}
           items={[
@@ -162,7 +162,7 @@ function Review({ items }: { items: ReviewItem[] }) {
     >
       <div className="space-y-2" data-testid="ielts-review">
         {shown.map((it) => (
-          <Card key={it.n} className="space-y-2 p-4 text-body">
+          <Card key={it.n} className="space-y-2 text-body" padding="sm">
             <div className="flex flex-wrap items-center gap-2">
               {it.correct ? (
                 <CheckCircle2 className="size-4 text-success" />

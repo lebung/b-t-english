@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Badge, Button, cx, ErrorState, LoadingBlock, Section, Tabs } from '@/components/ui'
+import { Badge, Button, ErrorState, FilterChips, LoadingBlock, Section, cx } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { CheckAnswerResult, ExplanationReport, ReviewItem } from '../../shared/views'
 import { CHAPTER_VI, CONFIDENCE, dateVi, mmss, MODE_VI, PATTERN_VI, pct, QuestionBody } from '../components/common'
@@ -552,7 +552,7 @@ export default function IstqbResultPage() {
                 {batch ? `Đang giải thích ${batch.done}/${batch.total}` : 'Giải thích tất cả câu sai (AI)'}
               </Button>
             )}
-            <Tabs
+            <FilterChips
               value={filter}
               onChange={setFilter}
               items={[

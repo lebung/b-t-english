@@ -2,7 +2,19 @@
 import { Award, ClipboardList, GraduationCap, Info, Play, Target } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Badge, Button, Card, cx, ErrorState, LoadingBlock, PageHeader, Section, Select, Tabs } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  ErrorState,
+  LoadingBlock,
+  PageHeader,
+  Section,
+  SegmentedControl,
+  Select,
+  TabList,
+  cx,
+} from '@/components/ui'
 import { useFormat, useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
@@ -35,7 +47,7 @@ export default function IeltsPage() {
       />
       <BandSummary o={o} />
       {!o.aiAvailable && (
-        <Card className="mb-6 flex items-start gap-3 border-warning/40 bg-warning/5 text-body">
+        <Card className="mb-6 flex items-start gap-3 text-body" tone="warning">
           <Info className="mt-0.5 size-4 shrink-0 text-warning" />
           {L(
             'Listening and Reading are marked offline. Writing and Speaking are banded by AI – add a key in Settings → AI.',
@@ -57,7 +69,7 @@ function FormatSwitch({ format, onChange }: { format: IeltsFormat; onChange: (o:
   const L = useL()
   const toast = useApp((s) => s.toast)
   return (
-    <Tabs
+    <SegmentedControl
       value={format}
       onChange={(f) =>
         api('ielts:setFormat', { format: f })
@@ -77,13 +89,13 @@ function BandSummary({ o }: { o: IeltsOverview }) {
   const L = useL()
   return (
     <div className="mb-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-      <Card className="flex flex-col gap-1 p-4">
+      <Card className="flex flex-col gap-1" padding="sm">
         <span className="flex items-center gap-1 text-caption text-muted">
           <Target className="size-3.5" /> {L('Target', 'Mục tiêu')}
         </span>
         <span className="font-display text-2xl font-semibold">{fmtBand(o.target)}</span>
       </Card>
-      <Card className="flex flex-col gap-1 p-4">
+      <Card className="flex flex-col gap-1" padding="sm">
         <span className="flex items-center gap-1 text-caption text-muted">
           <Award className="size-3.5" /> {L('Estimated overall', 'Band ước tính')}
         </span>
@@ -100,7 +112,7 @@ function BandSummary({ o }: { o: IeltsOverview }) {
       {SKILLS.map((s) => {
         const M = SKILL_META[s]
         return (
-          <Card key={s} className="flex flex-col gap-1 p-4">
+          <Card key={s} className="flex flex-col gap-1" padding="sm">
             <span className="flex items-center gap-1 text-caption text-muted">
               <M.icon className="size-3.5" /> {L(M.en, M.vi)}
             </span>
@@ -130,7 +142,8 @@ function Mocks({ o }: { o: IeltsOverview }) {
             data-testid={`ielts-mock-${m.n}`}
             interactive
             onClick={() => navigate(`/ielts/mock/${m.n}`)}
-            className="flex flex-col gap-2 p-4"
+            className="flex flex-col gap-2"
+            padding="sm"
           >
             <div className="flex items-center justify-between">
               <span className="font-semibold">{L(`Mock test ${m.n}`, `Đề số ${m.n}`)}</span>
@@ -174,7 +187,7 @@ function Practice({ o }: { o: IeltsOverview }) {
     <Section
       title={L('Practise one section', 'Luyện từng phần')}
       actions={
-        <Tabs
+        <TabList
           value={skill}
           onChange={setSkill}
           items={SKILLS.map((s) => ({ value: s, label: L(SKILL_META[s].en, SKILL_META[s].vi) }))}
@@ -182,7 +195,7 @@ function Practice({ o }: { o: IeltsOverview }) {
       }
     >
       {skill === 'writing' ? (
-        <Card className="space-y-3 p-4">
+        <Card className="space-y-3" padding="sm">
           <label className="block text-body">
             <span className="mb-1 block text-muted">Task 1</span>
             <Select value={t1} onChange={(e) => setT1(e.target.value)} className="w-full">
@@ -250,7 +263,7 @@ function History({ o }: { o: IeltsOverview }) {
       {o.results.length > 0 && (
         <div className="mb-3 grid gap-2 sm:grid-cols-2">
           {[...o.results].reverse().map((r) => (
-            <Card key={r.mockId} className="flex items-center justify-between gap-3 p-3 text-body">
+            <Card key={r.mockId} className="flex items-center justify-between gap-3 text-body" padding="sm">
               <span className="font-medium">
                 {L(`Mock ${r.n ?? '?'}`, `Đề ${r.n ?? '?'}`)} · {fmt.date(r.finishedAt, { dateStyle: 'short' })}
               </span>
@@ -266,7 +279,7 @@ function History({ o }: { o: IeltsOverview }) {
           ))}
         </div>
       )}
-      <Card className="divide-y divide-line p-0">
+      <Card className="divide-y divide-line" padding="none">
         {o.attempts.slice(0, 30).map((a) => {
           const M = SKILL_META[a.skill]
           return (
@@ -320,7 +333,7 @@ function BandGuide() {
       }
     >
       {open && (
-        <Card className="space-y-3 p-4 text-body">
+        <Card className="space-y-3 text-body" padding="sm">
           <p>
             Nghe và Đọc: 40 câu, mỗi câu 1 điểm, quy đổi số câu đúng sang band theo bảng (vd. Nghe 30/40 ≈ 7.0; Đọc Học
             thuật 27/40 ≈ 6.5). Viết: Task 2 nặng gấp đôi Task 1. Nói và Viết chấm theo 4 tiêu chí ngang nhau.

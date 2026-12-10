@@ -1,7 +1,7 @@
 // Phần Writing: Task 1 và Task 2 cạnh trình soạn, đếm từ, lưu nháp, tự nộp khi hết giờ
 import { Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Badge, Button, Card, ConfirmDialog, Tabs, Textarea } from '@/components/ui'
+import { Badge, Button, Card, ConfirmDialog, TabList, Textarea } from '@/components/ui'
 import { useL } from '@/i18n'
 import type { SectionView, WritingTaskView } from '../../contract'
 import { useExamClock } from '../lib'
@@ -73,7 +73,7 @@ export function WritingRunner({
         </Button>
       </ExamBar>
       {view.tasks.length > 1 && (
-        <Tabs
+        <TabList
           className="mb-3"
           value={tab}
           onChange={setTab}
@@ -85,7 +85,7 @@ export function WritingRunner({
       )}
       <div className="grid gap-4 lg:grid-cols-2">
         <TaskPrompt task={task} />
-        <Card className="flex flex-col gap-2 p-4">
+        <Card className="flex flex-col gap-2" padding="sm">
           <Textarea
             data-testid={`ielts-essay-${task.task}`}
             className="min-h-[55vh] w-full flex-1 text-body-lg"
@@ -130,8 +130,8 @@ export function WritingRunner({
 // Đề của một task
 function TaskPrompt({ task }: { task: WritingTaskView }) {
   return (
-    <Card className="space-y-4 p-5 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto" data-testid="ielts-task-prompt">
-      <div className="text-caption font-semibold uppercase tracking-wide text-muted">
+    <Card className="space-y-4 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto" data-testid="ielts-task-prompt">
+      <div className="text-caption font-semibold text-muted">
         {task.task === 'task2' ? 'Writing Task 2' : 'Writing Task 1'}
       </div>
       <p className="whitespace-pre-line leading-relaxed">{task.prompt}</p>

@@ -127,7 +127,7 @@ function Picker({ catalog }: { catalog: Query<WritingCatalog> }) {
       ) : (
         <>
           {!catalog.data.aiAvailable && (
-            <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 border-info/30 bg-info/5 p-4">
+            <Card className="mb-6 flex flex-wrap items-center justify-between gap-3" padding="sm" tone="info">
               <p className="max-w-2xl text-body text-muted">
                 <Sparkles className="mr-1 inline size-4 text-info" />
                 {L(
@@ -237,7 +237,9 @@ function PromptCard({ p, onOpen, featured }: { p: WritingPromptInfo; onOpen: () 
     <Card
       interactive
       onClick={onOpen}
-      className={featured ? 'h-full border-accent/30 p-4' : 'h-full p-4'}
+      className="h-full"
+      padding="sm"
+      tone={featured ? 'accent' : undefined}
       data-testid={`writing-prompt-${p.id}`}
     >
       <div className="mb-2 flex items-center justify-between gap-2">

@@ -11,7 +11,7 @@ import {
   LoadingBlock,
   PageHeader,
   ProgressBar,
-  Tabs,
+  TabList,
   cx,
 } from '@/components/ui'
 import { useL } from '@/i18n'
@@ -50,7 +50,7 @@ export default function VoaPage() {
           ) : undefined
         }
       />
-      <Tabs<'1' | '2'>
+      <TabList<'1' | '2'>
         value={level}
         onChange={setLevel}
         items={data.levels.map((l) => ({

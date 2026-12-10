@@ -124,7 +124,7 @@ function Notebook({ nb, L, onChanged }: { nb: BookNotebook; L: ReturnType<typeof
       </div>
 
       {nb.notes.length > 0 && (
-        <Card className="space-y-1 p-4">
+        <Card className="space-y-1" padding="sm">
           <h3 className="font-semibold">{L('Highlights and notes', 'Đoạn tô sáng và ghi chú')}</h3>
           <div className="space-y-3">
             {nb.notes.map((n) => {
@@ -133,7 +133,7 @@ function Notebook({ nb, L, onChanged }: { nb: BookNotebook; L: ReturnType<typeof
               return (
                 <Fragment key={n.id}>
                   {head && (
-                    <p className="pt-2 text-caption font-semibold tracking-wide text-muted uppercase">
+                    <p className="pt-2 text-caption font-semibold text-muted">
                       {L(`Chapter ${n.idx + 1}`, `Chương ${n.idx + 1}`)} · {n.chapterTitle}
                     </p>
                   )}
@@ -146,7 +146,7 @@ function Notebook({ nb, L, onChanged }: { nb: BookNotebook; L: ReturnType<typeof
       )}
 
       {nb.words.length > 0 && (
-        <Card className="p-4">
+        <Card padding="sm">
           <h3 className="mb-2 font-semibold">{L('Saved words', 'Từ đã lưu')}</h3>
           <ul className="divide-y divide-line">
             {nb.words.map((w) => (
@@ -223,7 +223,7 @@ export function BookSearchPanel({ bookId }: { bookId: string }) {
             {data.total > data.hits.length &&
               L(` – showing the first ${data.hits.length}`, ` – hiện ${data.hits.length} chỗ đầu`)}
           </p>
-          <Card className="p-2">
+          <Card padding="sm">
             <ol className="divide-y divide-line" data-testid="book-search-results">
               {data.hits.map((h, i) => (
                 <li key={`${h.idx}:${h.para}:${i}`}>

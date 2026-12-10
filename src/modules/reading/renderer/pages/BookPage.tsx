@@ -10,7 +10,7 @@ import {
   ErrorState,
   LoadingBlock,
   ProgressBar,
-  Tabs,
+  TabList,
   cx,
 } from '@/components/ui'
 import { useFormat, useL } from '@/i18n'
@@ -115,7 +115,7 @@ export default function BookPage() {
         </div>
       </Card>
 
-      <Tabs
+      <TabList
         value={tab}
         onChange={setTab}
         items={[
@@ -127,7 +127,7 @@ export default function BookPage() {
       {tab === 'notes' && <BookNotebookPanel bookId={book.id} />}
       {tab === 'search' && <BookSearchPanel bookId={book.id} />}
       {tab === 'toc' && (
-        <Card className="p-2">
+        <Card padding="sm">
           <ol className="divide-y divide-line" data-testid="book-chapters">
             {chapters.map((c) => (
               <li key={c.idx}>

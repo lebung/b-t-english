@@ -179,7 +179,7 @@ export default function IstqbExamPage() {
 
   return (
     <div data-testid="page-istqb-exam">
-      <div className="sticky top-0 z-20 -mx-3 -mt-3 mb-5 border-b border-line bg-layer/95 px-3 pt-3 pb-3 backdrop-blur">
+      <div className="sticky top-0 z-20 -mx-3 -mt-3 mb-5 border-b border-line bg-layer px-3 pt-3 pb-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <h1 className="min-w-0 flex-1 truncate font-display text-lg font-semibold" title={exam.title}>
             {exam.title}

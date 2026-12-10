@@ -29,7 +29,7 @@ import {
   ProgressBar,
   ProgressRing,
   Section,
-  Tabs,
+  TabList,
   Textarea,
   cx,
 } from '@/components/ui'
@@ -200,10 +200,10 @@ function OfflineView({
         </Card>
       </div>
       <aside className="space-y-4">
-        <Card className="p-4">
+        <Card padding="sm">
           <MetricsPanel metrics={view.submission.metrics} />
         </Card>
-        <Card className="space-y-3 p-4">
+        <Card className="space-y-3" padding="sm">
           <p className="flex items-center gap-2 text-body font-medium">
             <Sparkles className="size-4 text-info" /> {L('Want detailed feedback?', 'Muốn nhận xét chi tiết?')}
           </p>
@@ -307,7 +307,7 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Card className="min-w-0">
-          <Tabs
+          <TabList
             value={tab}
             onChange={setTab}
             className="mb-4"
@@ -346,7 +346,7 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
         </Card>
 
         <div className="space-y-4">
-          <Card className="p-4">
+          <Card padding="sm">
             <h2 className="mb-3 text-body font-semibold text-muted">
               {L('Mistakes', 'Lỗi sai')} ({fb.errors.length})
             </h2>
@@ -391,7 +391,7 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
               </ul>
             )}
           </Card>
-          <Card className="p-4">
+          <Card padding="sm">
             <MetricsPanel metrics={view.submission.metrics} />
           </Card>
         </div>

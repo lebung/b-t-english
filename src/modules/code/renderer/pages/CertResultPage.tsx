@@ -85,7 +85,7 @@ export default function CertResultPage() {
       </Card>
 
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-body font-semibold tracking-wide text-faint uppercase">{L('Review', 'Xem lại bài')}</h2>
+        <h2 className="text-body-lg font-semibold">{L('Review', 'Xem lại bài')}</h2>
         <div className="ml-auto flex gap-1">
           <Button
             size="sm"

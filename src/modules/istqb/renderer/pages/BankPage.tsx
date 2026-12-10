@@ -27,17 +27,17 @@ import {
   Badge,
   Button,
   Card,
-  cx,
   EmptyState,
   ErrorState,
   Field,
+  FilterChips,
   IconButton,
   Input,
   LoadingBlock,
   PageHeader,
   Select,
-  Tabs,
   Textarea,
+  cx,
 } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import syllabus from '../../content/ctfl-syllabus.json'
@@ -822,7 +822,7 @@ export default function IstqbBankPage() {
         icon={ListChecks}
         tone="neutral"
         actions={
-          <Tabs
+          <FilterChips
             value={status}
             onChange={(v) => {
               setStatus(v)

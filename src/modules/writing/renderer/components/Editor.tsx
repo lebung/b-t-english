@@ -324,13 +324,13 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
-          <Card className="p-4">
+          <Card padding="sm">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-body font-semibold text-muted">{L('Live analysis', 'Phân tích trực tiếp')}</h2>
             </div>
             <MetricsPanel metrics={metrics} />
           </Card>
-          <Card className="p-4 text-body text-muted">
+          <Card className="text-body text-muted" padding="sm">
             <p className="mb-2 flex items-center gap-2 font-medium text-text">
               {L('After you submit', 'Sau khi nộp bài')} <AiBadge />
             </p>
