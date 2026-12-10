@@ -106,7 +106,7 @@ function Kpi({
         <span className={cx('flex size-6 shrink-0 items-center justify-center rounded-control', softTone(tone))}>
           <Icon className="size-3.5" />
         </span>
-        <span className="min-w-0 truncate">{label}</span>
+        <span className="line-clamp-2 min-w-0 break-words">{label}</span>
       </div>
       <div
         className={cx('mt-1.5 font-display text-title font-semibold tabular-nums', tone !== 'accent' && toneText(tone))}

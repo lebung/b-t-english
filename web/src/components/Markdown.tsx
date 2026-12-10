@@ -3,16 +3,22 @@ import { Info } from 'lucide-react'
 import { Fragment, type ReactNode } from 'react'
 import { parseMarkdown, type MdBlock } from '@shared/markdown'
 
-// Khối mã: chữ đơn cách, cuộn ngang trên màn hẹp
+// Khối mã: chữ đơn cách; dòng dài xuống dòng (phần nối thụt vào 2 ký tự) để màn hẹp không che mất cuối dòng
 export function CodeBlock({ code, className }: { code: string; className?: string }) {
+  const lines = code.replace(/\r\n/g, '\n').replace(/\n+$/, '').split('\n')
   return (
     <pre
       className={
-        'overflow-x-auto rounded-card border border-line bg-bg px-3 py-2.5 font-code text-footnote leading-relaxed ' +
-        (className ?? '')
+        'rounded-card border border-line bg-bg px-3 py-2.5 font-code text-footnote leading-relaxed ' + (className ?? '')
       }
     >
-      <code>{code}</code>
+      <code className="block">
+        {lines.map((l, i) => (
+          <span key={i} className="block whitespace-pre-wrap [overflow-wrap:anywhere] pl-[2ch] -indent-[2ch]">
+            {l || ' '}
+          </span>
+        ))}
+      </code>
     </pre>
   )
 }

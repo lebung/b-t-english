@@ -76,11 +76,14 @@ export function CodeBlock({
   const lines = code.replace(/\n$/, '').split('\n')
   return (
     <div className={cx(BOX, 'overflow-hidden', className)}>
-      <pre className="overflow-x-auto py-3" data-testid="code-block">
+      <pre className="py-3" data-testid="code-block">
         {lines.map((l, i) => (
           <div key={i} className={cx('flex pr-4', marks.includes(i + 1) && 'bg-danger/10')}>
             <span className="w-10 shrink-0 pr-3 text-right text-faint select-none">{i + 1}</span>
-            <code className="whitespace-pre">{l ? <Highlighted code={l} /> : ' '}</code>
+            {/* Dòng dài xuống dòng (không cuộn ngang, không che phần cuối), phần nối thụt vào 2 ký tự */}
+            <code className="min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere] pl-[2ch] -indent-[2ch]">
+              {l ? <Highlighted code={l} /> : ' '}
+            </code>
           </div>
         ))}
       </pre>

@@ -234,11 +234,24 @@ export function BarChart({
         className="mt-1 grid text-center text-caption text-muted"
         style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
       >
-        {data.map((d, i) => (
-          <span key={`${d.label}-${i}`} className={cx('truncate', d.highlight && 'font-semibold text-text')}>
-            {i % showEvery === 0 || i === n - 1 ? d.label : ''}
-          </span>
-        ))}
+        {data.map((d, i) => {
+          // Nhãn thưa (showEvery > 1) tràn ra hai bên tâm cột thay vì bị cắt; bỏ nhãn đều đặn sát nhãn cuối để không dính nhau
+          const last = i === n - 1
+          const show = last || (i % showEvery === 0 && (showEvery === 1 || n - 1 - i >= showEvery))
+          return (
+            <span
+              key={`${d.label}-${i}`}
+              className={cx(
+                showEvery === 1
+                  ? 'truncate'
+                  : cx('flex whitespace-nowrap', i === 0 ? 'justify-start' : last ? 'justify-end' : 'justify-center'),
+                d.highlight && 'font-semibold text-text',
+              )}
+            >
+              {show ? d.label : ''}
+            </span>
+          )
+        })}
       </div>
     </div>
   )
@@ -278,9 +291,9 @@ export function Chip({
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
     <div className="min-w-0 rounded-card border border-line bg-surface-2 px-3 py-2.5">
-      <div className="truncate text-caption text-muted">{label}</div>
+      <div className="line-clamp-2 text-caption break-words text-muted">{label}</div>
       <div className="mt-0.5 truncate font-display text-subtitle font-semibold">{value}</div>
-      {hint && <div className="truncate text-caption text-faint">{hint}</div>}
+      {hint && <div className="line-clamp-2 text-caption break-words text-faint">{hint}</div>}
     </div>
   )
 }

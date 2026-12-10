@@ -144,6 +144,19 @@ export function LineChart({
                   style={{ fill: 'var(--surface)', stroke: 'var(--accent)' }}
                 />
               ))}
+              {/* Chỉ một điểm: ghi giá trị cạnh điểm thay vì chấm lẻ (như bản điện thoại) */}
+              {points.length === 1 && points[0] && data[0] && (
+                <ChartText
+                  x={points[0].x}
+                  y={points[0].y - 10}
+                  textAnchor="middle"
+                  tone="text"
+                  fontWeight={600}
+                  style={{ paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 4, strokeLinejoin: 'round' }}
+                >
+                  {formatValue(data[0].value)}
+                </ChartText>
+              )}
               {activePoint && (
                 <line
                   x1={activePoint.x}

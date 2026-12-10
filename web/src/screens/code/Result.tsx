@@ -69,7 +69,10 @@ export default function CodeResult() {
         <div className="mt-3 grid grid-cols-3 gap-2">
           <Stat label="Thời gian" value={clock(r.duration_sec)} />
           <Stat label="XP" value={`+${d.xp ?? 0}`} />
-          <Stat label="Ngày" value={new Date(r.created_at).toLocaleDateString('vi-VN')} />
+          <Stat
+            label="Ngày"
+            value={new Date(r.created_at).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric' })}
+          />
         </div>
       </Card>
 

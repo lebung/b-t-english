@@ -110,7 +110,7 @@ function Lookup() {
         <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Tìm thuật ngữ (Anh hoặc Việt)…"
+          placeholder="Tìm thuật ngữ Anh hoặc Việt"
           className="pl-9"
           type="search"
           aria-label="Tìm thuật ngữ"

@@ -88,7 +88,7 @@ export function WritingRunner({
         <Card className="flex flex-col gap-2 p-4">
           <Textarea
             data-testid={`ielts-essay-${task.task}`}
-            className="min-h-[55vh] w-full flex-1 font-serif text-body-lg"
+            className="min-h-[55vh] w-full flex-1 text-body-lg"
             spellCheck={false}
             value={texts[task.id] ?? ''}
             onChange={(e) => setTexts((x) => ({ ...x, [task.id]: e.target.value }))}

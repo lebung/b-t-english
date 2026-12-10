@@ -51,6 +51,19 @@ export function RadarChart({ axes, rings, targetRing, targetLabel, title, size =
     active !== null && activeAxis ? polarPoint(cx, cy, r * Math.max(0.02, activeAxis.value), active, n) : null
   // Nhãn vòng nằm cạnh trục đầu (hướng lên): bỏ nhãn trùng điểm dữ liệu của trục đó, trừ vòng mục tiêu
   const topPointY = axes[0] ? polarPoint(cx, cy, r * Math.max(0.02, axes[0].value), 0, n).y : null
+  // Nhãn vòng cách nhau ít nhất một dòng (16px): vòng mục tiêu luôn ghi, vòng khác chen thì bỏ
+  const LINE = 16
+  const ringLabels: { label: string; y: number; isTarget: boolean }[] = []
+  const ringOrder = rings
+    .map((ring, i) => ({ ...ring, i }))
+    .sort((a, b) => Number(b.i === targetRing) - Number(a.i === targetRing))
+  for (const { label, value: f, i } of ringOrder) {
+    const y = cy - r * f
+    const isTarget = i === targetRing
+    if (!isTarget && topPointY !== null && Math.abs(y - topPointY) < 9) continue
+    if (!isTarget && ringLabels.some((l) => Math.abs(l.y - y) < LINE)) continue
+    ringLabels.push({ label, y, isTarget })
+  }
 
   return (
     <div ref={ref} className="relative mx-auto w-full" style={{ maxWidth: size }}>
@@ -76,18 +89,6 @@ export function RadarChart({ axes, rings, targetRing, targetLabel, title, size =
                 strokeDasharray={isTarget ? '5 4' : undefined}
                 style={{ stroke: isTarget ? 'var(--warning)' : 'var(--line)' }}
               />
-              {(isTarget || topPointY === null || Math.abs(cy - r * f - topPointY) >= 9) && (
-                <ChartText
-                  x={cx + 7}
-                  y={cy - r * f}
-                  dy="0.32em"
-                  tone={isTarget ? 'warning' : 'muted'}
-                  style={{ paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 3, strokeLinejoin: 'round' }}
-                >
-                  {label}
-                  {isTarget && targetLabel ? ` · ${targetLabel}` : ''}
-                </ChartText>
-              )}
             </g>
           )
         })}
@@ -121,6 +122,20 @@ export function RadarChart({ axes, rings, targetRing, targetLabel, title, size =
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.7, ease: 'easeOut' }}
         />
+        {/* Nhãn vòng vẽ trên lớp tô dữ liệu, có viền nền để không bị màu tô che */}
+        {ringLabels.map(({ label, y, isTarget }) => (
+          <ChartText
+            key={label}
+            x={cx + 7}
+            y={y}
+            dy="0.32em"
+            tone={isTarget ? 'warning' : 'muted'}
+            style={{ paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 3, strokeLinejoin: 'round' }}
+          >
+            {label}
+            {isTarget && targetLabel ? ` · ${targetLabel}` : ''}
+          </ChartText>
+        ))}
         {axes.map((a, i) => {
           const p = polarPoint(cx, cy, r * Math.max(0.02, a.value), i, n)
           return (
