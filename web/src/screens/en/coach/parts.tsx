@@ -1,11 +1,10 @@
 // Thành phần dùng chung của các màn Huấn luyện AI trên điện thoại
 import { ArrowRight, Sparkles } from 'lucide-react'
-import { useMemo } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { z } from 'zod'
-import { addDays, localDateKey, weekStart } from '@core/dates'
+import { localDateKey } from '@core/dates'
 import type { CoachRecommendation, Delta } from '@modules/coach/types'
-import { Chip, cx } from '../../../components/ui'
+import { Chip, cx, SubTabLinks } from '../../../components/ui'
 import { askAi, aiErrorText } from '../../../lib/ai'
 import {
   adviceContext,
@@ -38,28 +37,9 @@ const TABS = [
   { to: '/coach/schedule', label: NAMES.english.coachSchedule.vi, end: false },
 ]
 
-// Thanh chuyển giữa các phần của Huấn luyện AI (cuộn ngang nếu chật)
+// Trang con của Huấn luyện AI: tab gạch chân (SubTabLinks), khác hẳn chip lọc (PLAN UX 4.3, p-en-b-13)
 export function CoachTabs() {
-  return (
-    <nav className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={NAMES.english.coach.vi}>
-      {TABS.map((t) => (
-        <NavLink
-          key={t.to}
-          to={t.to}
-          end={t.end}
-          replace
-          className={({ isActive }) =>
-            cx(
-              'inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 text-sm',
-              isActive ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line bg-surface text-muted',
-            )
-          }
-        >
-          {t.label}
-        </NavLink>
-      ))}
-    </nav>
-  )
+  return <SubTabLinks label={NAMES.english.coach.vi} items={TABS} testId="coach-tabs" />
 }
 
 // Chênh lệch so với kỳ trước
@@ -139,69 +119,6 @@ export function HBars({
         </li>
       ))}
     </ul>
-  )
-}
-
-const WD = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
-
-// Bản đồ nhiệt số phút học mỗi ngày (cột = tuần, hàng = thứ), vừa màn 375px
-export function Heatmap({
-  days,
-  end,
-  weeks = 17,
-  goal,
-}: {
-  days: { date: string; minutes: number }[]
-  end: string
-  weeks?: number
-  goal: number
-}) {
-  const byDate = useMemo(() => new Map(days.map((d) => [d.date, d.minutes])), [days])
-  const first = addDays(weekStart(end), -7 * (weeks - 1))
-  const level = (m: number) => (m <= 0 ? 0 : m < goal * 0.5 ? 1 : m < goal ? 2 : m < goal * 1.5 ? 3 : 4)
-  const shade = ['bg-surface-3', 'bg-accent/25', 'bg-accent/50', 'bg-accent/75', 'bg-accent']
-  return (
-    <div>
-      <div className="flex gap-1">
-        <div className="grid shrink-0 grid-rows-7 gap-[3px] pr-0.5 text-caption leading-none text-muted">
-          {WD.map((w, i) => (
-            <span key={w} className="flex items-center">
-              {i % 2 === 0 ? w : ''}
-            </span>
-          ))}
-        </div>
-        <div
-          className="grid min-w-0 flex-1 gap-[3px]"
-          style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}
-          role="img"
-          aria-label="Lịch học: số phút mỗi ngày"
-        >
-          {Array.from({ length: weeks }, (_, w) => (
-            <div key={w} className="grid grid-rows-7 gap-[3px]">
-              {Array.from({ length: 7 }, (_, d) => {
-                const date = addDays(first, w * 7 + d)
-                const future = date > end
-                const m = byDate.get(date) ?? 0
-                return (
-                  <span
-                    key={date}
-                    title={`${date}: ${Math.round(m)} phút`}
-                    className={cx('aspect-square rounded-xs', future ? 'bg-transparent' : shade[level(m)])}
-                  />
-                )
-              })}
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="mt-2 flex items-center justify-end gap-1 text-caption text-muted">
-        Ít
-        {shade.map((c) => (
-          <span key={c} className={cx('size-2.5 rounded-xs', c)} />
-        ))}
-        Nhiều
-      </div>
-    </div>
   )
 }
 

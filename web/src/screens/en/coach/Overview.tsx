@@ -1,44 +1,34 @@
-// Tổng quan thói quen (OverviewTab của desktop): chọn kỳ, số liệu, nhận định AI, biểu đồ, lịch đều đặn
-import { AlertTriangle, ChevronLeft, ChevronRight, CircleHelp, Clock, Sparkles } from 'lucide-react'
+// Thói quen học (OverviewTab của desktop). Vai của trang (PLAN UX 4.3): nhận định AI và thói quen; mọi con số
+// tổng và lịch học nằm ở Tiến độ, không lặp ở đây. Chọn kỳ và chuyển kỳ gộp một hàng.
+import {
+  AlertTriangle,
+  BarChart3,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  CircleHelp,
+  Clock,
+  Sparkles,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { addDays, localDateKey } from '@core/dates'
+import { Link, useNavigate } from 'react-router-dom'
+import { localDateKey } from '@core/dates'
 import { hourLabel, moduleLabel, SKILL_LABELS } from '@modules/coach/renderer/meta'
 import { usePageTitle } from '../../../components/Page'
-import {
-  BarChart,
-  Button,
-  Card,
-  Chip,
-  cx,
-  Empty,
-  Notice,
-  SectionTitle,
-  Segmented,
-  Sheet,
-  Stat,
-} from '../../../components/ui'
+import { BarChart, Button, Card, Chip, cx, Empty, Notice, SectionTitle, Sheet } from '../../../components/ui'
+import { StatStrip } from '../../../components/NextStep'
 import {
   coachReportList,
   coachSignals,
   habitStats,
-  heatmapDays,
   type CoachPeriod,
   type HabitStats,
 } from '../../../lib/en-path/coach'
 import { useApp } from '../../../store'
-import {
-  CoachTabs,
-  createReport,
-  DeltaText,
-  HBars,
-  Heatmap,
-  PERIODS,
-  RecommendationList,
-  reportPath,
-  SourceChip,
-} from './parts'
+import { CoachTabs, createReport, HBars, PERIODS, RecommendationList, reportPath, SourceChip } from './parts'
 import { NAMES } from '@shared/names'
+import { coachHasEnoughData, coachWarmupText, PROGRESS_ROLE_TEXT, studyModuleMix } from '@shared/progressRoles'
 import { nextStep } from '../../../lib/en-path/journey'
 
 const WD = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
@@ -50,58 +40,81 @@ export default function Overview() {
   const [period, setPeriod] = useState<CoachPeriod>('week')
   const [offset, setOffset] = useState(0)
   const [help, setHelp] = useState(false)
+  const [pick, setPick] = useState(false)
   const data = useMemo(() => {
     const now = new Date()
     const today = localDateKey(now)
     const sig = coachSignals(cache, now)
     const stats = habitStats(sig, period, offset, today)
-    const end = stats.to < today ? stats.to : today
     return {
       stats,
-      today,
-      end,
-      heat: heatmapDays(cache, addDays(end, -7 * 17), end),
-      goal: sig.profile.dailyMinutes,
+      activeDaysAllTime: sig.activeDays.length,
       next: nextStep(cache, now),
     }
   }, [cache, period, offset])
   const s = data.stats
-  const d = s.deltas
   const empty = s.activeDays === 0 && s.appMinutes < 1
   // Kỳ hiện tại chưa có gì: một câu giải thích và một hành động thay cho 8 ô số 0 (PLAN 3.7)
   const firstRun = empty && offset === 0
+  // Người mới (dưới 3 ngày học): chưa nhận định, không cảnh báo "0% kế hoạch" (PLAN 4.3, d-en-home-12)
+  const enough = coachHasEnoughData(data.activeDaysAllTime)
+  const T = PROGRESS_ROLE_TEXT.vi
 
   return (
     <div>
       <CoachTabs />
-      <Segmented
-        value={period}
-        options={PERIODS}
-        onChange={(p) => {
-          setPeriod(p)
-          setOffset(0)
-        }}
-      />
-      <div className="mt-2 flex items-center justify-between">
+      {/* Một hàng: kỳ trước · chọn kỳ (Ngày/Tuần/Tháng trong Sheet) · kỳ sau */}
+      <div className="flex items-center justify-between gap-1" data-testid="coach-period">
         <button
           type="button"
           aria-label="Kỳ trước"
           onClick={() => setOffset((o) => o - 1)}
-          className="inline-flex size-11 items-center justify-center rounded-control text-muted active:bg-surface-2"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
         >
           <ChevronLeft className="size-5" />
         </button>
-        <span className="text-sm font-semibold">{s.label.vi}</span>
+        <button
+          type="button"
+          onClick={() => setPick(true)}
+          aria-haspopup="dialog"
+          aria-label={`Kỳ: ${s.label.vi}. Đổi kỳ`}
+          className="inline-flex min-h-11 min-w-0 items-center gap-1 rounded-control px-2 text-sm font-semibold active:bg-surface-2"
+        >
+          <span className="truncate">{s.label.vi}</span>
+          <ChevronDown className="size-4 shrink-0 text-muted" />
+        </button>
         <button
           type="button"
           aria-label="Kỳ sau"
           disabled={offset >= 0}
           onClick={() => setOffset((o) => Math.min(0, o + 1))}
-          className="inline-flex size-11 items-center justify-center rounded-control text-muted active:bg-surface-2 disabled:opacity-30"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2 disabled:opacity-30"
         >
           <ChevronRight className="size-5" />
         </button>
       </div>
+      <Sheet open={pick} onClose={() => setPick(false)} title="Xem theo">
+        <ul role="radiogroup" aria-label="Xem theo" className="divide-y divide-line">
+          {PERIODS.map((p) => (
+            <li key={p.value}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={p.value === period}
+                onClick={() => {
+                  setPeriod(p.value)
+                  setOffset(0)
+                  setPick(false)
+                }}
+                className="flex min-h-12 w-full items-center justify-between gap-2 px-1 text-left active:bg-surface-2"
+              >
+                <span className={cx(p.value === period && 'font-semibold text-accent')}>{p.label}</span>
+                {p.value === period && <Check className="size-4 text-accent" />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Sheet>
 
       {firstRun ? (
         <div className="mt-2">
@@ -118,53 +131,45 @@ export default function Overview() {
         </div>
       ) : (
         <>
-          <div className="mt-1 grid grid-cols-2 gap-2">
-            <Stat
-              label="Thời gian học"
-              value={`${Math.round(s.studyMinutes)} phút`}
-              hint={<DeltaText delta={d?.studyMinutes} />}
-            />
-            <Stat
-              label="Ngày có học"
-              value={`${s.activeDays}/${s.elapsedDays}`}
-              hint={<DeltaText delta={d?.activeDays} />}
-            />
-            <Stat
-              label="Buổi học"
-              value={s.studySessions.count}
-              hint={`trung vị ${Math.round(s.studySessions.medianMinutes)} phút`}
-            />
-            <Stat
-              label="Mở ứng dụng"
-              value={`${Math.round(s.appMinutes)} phút`}
-              hint={`${s.appSessions.count} phiên`}
-            />
-            <Stat label="Độ đều đặn" value={`${s.consistency}/100`} hint={<DeltaText delta={d?.consistency} />} />
-            <Stat
-              label="Độ chính xác"
-              value={s.avgScore === null ? '—' : `${Math.round(s.avgScore * 100)}%`}
-              hint={s.avgScore === null ? 'chưa có bài chấm điểm' : <DeltaText delta={d?.avgScore} unit=" đ" />}
-            />
-            <Stat
-              label="Từ mới / lượt ôn"
-              value={`${s.wordsSaved} / ${s.reviews}`}
-              hint={`${s.reviewBacklog} thẻ cần ôn`}
-            />
-            <Stat
-              label="Hoàn thành kế hoạch"
-              value={s.plan.rate === null ? '—' : `${Math.round(s.plan.rate * 100)}%`}
-              hint={`${s.plan.done}/${s.plan.total} bài · chuỗi ${s.streak.current} ngày`}
-            />
-          </div>
-          <button
-            type="button"
-            onClick={() => setHelp(true)}
-            className="mt-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-caption text-muted"
-          >
-            <CircleHelp className="size-4" /> Các con số này nghĩa là gì?
-          </button>
-
           <Insight period={period} offset={offset} stats={s} />
+
+          {!enough && (
+            <Card className="mt-3" data-testid="coach-warmup">
+              <p className="text-sm text-muted">{coachWarmupText(data.activeDaysAllTime)}</p>
+              <Button className="mt-3" onClick={() => navigate(data.next.route)}>
+                Học bài tiếp theo
+              </Button>
+            </Card>
+          )}
+
+          {/* Ba số chỉ có ở thói quen; phút học, XP, lịch học xem ở Tiến độ (một nguồn số liệu) */}
+          {!empty && (
+            <StatStrip
+              className="mt-3"
+              testId="coach-habit"
+              items={[
+                { label: 'Ngày có học', value: `${s.activeDays}/${s.elapsedDays}` },
+                { label: 'Buổi học', value: s.studySessions.count },
+                { label: 'Độ đều đặn', value: `${s.consistency}/100` },
+              ]}
+            />
+          )}
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2">
+            <button
+              type="button"
+              onClick={() => setHelp(true)}
+              className="inline-flex min-h-11 items-center gap-1.5 px-1 text-caption text-muted"
+            >
+              <CircleHelp className="size-4" /> Các con số này nghĩa là gì?
+            </button>
+            <Link
+              to="/stats"
+              data-testid="coach-see-stats"
+              className="inline-flex min-h-11 items-center gap-1.5 px-1 text-caption font-semibold text-accent"
+            >
+              <BarChart3 className="size-4" /> {T.seeStats}
+            </Link>
+          </div>
 
           {empty ? (
             <div className="mt-4">
@@ -173,30 +178,16 @@ export default function Overview() {
               </Empty>
             </div>
           ) : (
-            <Charts s={s} />
+            enough && <Charts s={s} />
           )}
         </>
       )}
 
-      <SectionTitle>Lịch đều đặn (17 tuần)</SectionTitle>
-      <Card>
-        <Heatmap days={data.heat} end={data.end} goal={data.goal} />
-      </Card>
-
       <Sheet open={help} onClose={() => setHelp(false)} title="Giải thích số liệu">
         <dl className="space-y-3 text-sm">
           <div>
-            <dt className="font-semibold">Thời gian học</dt>
-            <dd className="text-muted">
-              Tổng phút của các bài đã làm xong (ôn thẻ, bài nghe, bài viết…), trên mọi máy.
-            </dd>
-          </div>
-          <div>
-            <dt className="font-semibold">Mở ứng dụng</dt>
-            <dd className="text-muted">
-              Thời gian bạn thực sự dùng app (có chạm, cuộn) – kể cả lúc chỉ xem. Lớn hơn nhiều so với thời gian học
-              nghĩa là bạn mở app nhưng ít làm bài.
-            </dd>
+            <dt className="font-semibold">Ngày có học</dt>
+            <dd className="text-muted">Số ngày có ít nhất một bài làm xong trong kỳ, trên số ngày đã qua của kỳ.</dd>
           </div>
           <div>
             <dt className="font-semibold">Buổi học</dt>
@@ -209,8 +200,8 @@ export default function Overview() {
             </dd>
           </div>
           <div>
-            <dt className="font-semibold">Số trong ngoặc</dt>
-            <dd className="text-muted">Chênh lệch so với kỳ trước (xanh là tăng, đỏ là giảm).</dd>
+            <dt className="font-semibold">Phút học, XP, lịch học</dt>
+            <dd className="text-muted">Xem ở Tiến độ – mọi con số tổng nằm ở một nơi.</dd>
           </div>
         </dl>
       </Sheet>
@@ -349,32 +340,19 @@ function Charts({ s }: { s: HabitStats }) {
       <SectionTitle>Thời gian dành cho từng phần</SectionTitle>
       <Card>
         <HBars
-          data={s.moduleMix.slice(0, 8).map((m) => ({
+          data={studyModuleMix(s.moduleMix).map((m) => ({
             key: m.module,
             label: coachModuleVi(m.module),
-            value: Math.max(m.studyMinutes, m.appMinutes),
-            sub: `${Math.round(m.studyMinutes)} phút học · ${Math.round(m.appMinutes)} phút mở`,
+            value: m.studyMinutes,
           }))}
         />
       </Card>
-      <SectionTitle>Kỹ năng luyện tập so với kỹ năng yếu</SectionTitle>
-      <Card>
-        <HBars
-          data={s.skillMix.map((m) => ({
-            key: m.skill,
-            label: `${SKILL_LABELS[m.skill].vi}${s.weakestSkills.includes(m.skill) ? ' ⚑' : ''}`,
-            value: m.minutes,
-            sub: `${Math.round(m.share * 100)}% thời gian học`,
-            mark: s.weakestSkills.includes(m.skill),
-          }))}
-        />
-        {s.weakestSkills.length > 0 && (
-          <p className="mt-3 text-sm text-muted">
-            ⚑ Yếu nhất: {s.weakestSkills.map((k) => SKILL_LABELS[k].vi).join(', ')} –{' '}
-            {Math.round(s.weakSkillShare * 100)}% thời gian của bạn
-          </p>
-        )}
-      </Card>
+      {s.weakestSkills.length > 0 && (
+        <p className="mt-2 px-1 text-sm text-muted">
+          Kỹ năng yếu nhất: {s.weakestSkills.map((k) => SKILL_LABELS[k].vi).join(', ')} – chiếm{' '}
+          {Math.round(s.weakSkillShare * 100)}% thời gian học của bạn.
+        </p>
+      )}
     </>
   )
 }

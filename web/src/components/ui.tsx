@@ -928,6 +928,50 @@ export function SubTabs<T extends string>({
   )
 }
 
+// Trang con có đường dẫn riêng, cùng dáng gạch chân với SubTabs (PLAN UX 4.3: tab trang con không trông như chip lọc).
+// Đổi trang con thay mục lịch sử để nút quay lại ra khỏi nhóm trang.
+export function SubTabLinks({
+  label,
+  items,
+  testId,
+}: {
+  label: string
+  items: { to: string; label: string; end?: boolean }[]
+  testId?: string
+}) {
+  return (
+    <nav
+      aria-label={label}
+      data-testid={testId}
+      className="no-scrollbar -mx-4 mb-3 overflow-x-auto border-b border-line px-4"
+    >
+      <div className="flex min-w-max gap-1">
+        {items.map((it) => (
+          <NavLink
+            key={it.to}
+            to={it.to}
+            end={it.end}
+            replace
+            className={({ isActive }) =>
+              cx(
+                'relative inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-1.5 text-sm transition-colors min-[360px]:px-3',
+                isActive ? 'font-semibold text-text' : 'text-muted active:text-text',
+              )
+            }
+          >
+            {({ isActive }) => (
+              <>
+                {it.label}
+                {isActive && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-accent" aria-hidden />}
+              </>
+            )}
+          </NavLink>
+        ))}
+      </div>
+    </nav>
+  )
+}
+
 // Trang con cùng một tab (PLAN UX 3.6, ví dụ Tiến độ ISTQB: Lịch sử · Phân tích · Báo cáo): hàng liên kết dạng
 // phân đoạn, mỗi trang con có đường dẫn riêng; đổi trang con thay mục lịch sử để nút quay lại ra khỏi tab.
 export function LinkTabs({
