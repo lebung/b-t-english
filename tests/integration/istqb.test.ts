@@ -250,6 +250,13 @@ describe('ISTQB – history, comparison, diagnostics', () => {
     expect(() => svc.start({ mode: 'diagnostic', nonNative: false, focusLos: [lo] })).toThrow(/Không đủ câu hỏi mới/)
 
     const run = vi.spyOn(kernel.ai, 'run')
+    // Mất mạng (PLAN 2.6): không gọi AI, chỉ báo số câu mới còn lại
+    const off = await svc.prepareDiagnostic({ focusLos: [lo], offline: true })
+    expect(run).not.toHaveBeenCalled()
+    expect(off).toMatchObject({ focusLos: [lo], generated: 0 })
+    const left = off.unseen[0]!.count
+    expect(left).toBeLessThan(3)
+    expect(off.notes).toEqual([`Còn ${left} câu mới; cần mạng để tạo thêm.`])
     const prep = await svc.prepareDiagnostic({ focusLos: [lo] })
     expect(prep.focusLos).toEqual([lo])
     expect(prep.generated).toBe(3)

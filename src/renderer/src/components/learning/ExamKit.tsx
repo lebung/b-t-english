@@ -364,3 +364,86 @@ export function ReadSizePicker({ compact, className }: { compact?: boolean; clas
     </div>
   )
 }
+
+/** Chữ dùng chung của phần xem lại sau khi nộp (PLAN 2.6). */
+export const REVIEW_TEXT = {
+  navigator: 'Nhảy tới câu',
+  correct: 'Đúng',
+  wrong: 'Sai',
+  skipped: 'Bỏ trống',
+  reviewWrong: (n: number) => `Xem lại ${n} câu sai`,
+  reviewAll: 'Xem lại bài làm',
+  expand: 'Mở câu này',
+  collapse: 'Thu gọn',
+  keysHint: 'J/K: câu sau/câu trước',
+} as const
+
+export type ReviewState = 'correct' | 'wrong' | 'skipped'
+
+export interface ReviewNavItem {
+  state: ReviewState
+  marked?: boolean
+}
+
+const REVIEW_TONE: Record<ReviewState, string> = {
+  correct: 'border-success/40 bg-success/15 text-success',
+  wrong: 'border-danger/40 bg-danger/15 text-danger',
+  skipped: 'border-line bg-surface-3 text-muted',
+}
+
+// Lưới nhảy câu của phần xem lại (PLAN 2.6, d-istqb-07): tô xanh/đỏ/xám theo đúng/sai/bỏ trống, cờ cho câu đã đánh
+// dấu, câu đang mở có viền nhấn. Lưới tự xếp theo bề rộng (cột phải hẹp hay hàng ngang trên danh sách).
+export function ReviewNavigator({
+  items,
+  current,
+  onGo,
+  testIdPrefix = 'exam',
+  className,
+}: {
+  items: ReviewNavItem[]
+  current?: number | null
+  onGo: (index: number) => void
+  testIdPrefix?: string
+  className?: string
+}) {
+  const count = (s: ReviewState) => items.filter((x) => x.state === s).length
+  return (
+    <nav
+      aria-label={REVIEW_TEXT.navigator}
+      className={cx('rounded-card border border-line bg-surface p-4 shadow-card', className)}
+    >
+      <div className="mb-3 text-body font-semibold">{REVIEW_TEXT.navigator}</div>
+      <div
+        className="grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-1.5"
+        data-testid={`${testIdPrefix}-review-nav`}
+      >
+        {items.map((x, j) => (
+          <button
+            key={j}
+            type="button"
+            onClick={() => onGo(j)}
+            className={cx(
+              'relative h-9 rounded-control border text-caption font-semibold tabular-nums transition-colors hover:border-line-strong',
+              REVIEW_TONE[x.state],
+              j === current && 'ring-2 ring-accent/60',
+            )}
+            aria-label={`Câu ${j + 1}, ${REVIEW_TEXT[x.state].toLowerCase()}${x.marked ? ', đã đánh dấu' : ''}`}
+            aria-current={j === current ? 'true' : undefined}
+          >
+            {j + 1}
+            {x.marked && (
+              <Flag className="absolute -top-1.5 -right-1.5 size-3.5 fill-warning text-warning" aria-hidden />
+            )}
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 text-caption text-muted tabular-nums">
+        {(['correct', 'wrong', 'skipped'] as const).map((s) => (
+          <span key={s} className="inline-flex items-center gap-1.5">
+            <span className={cx('size-3 rounded-control border', REVIEW_TONE[s])} /> {REVIEW_TEXT[s]} {count(s)}
+          </span>
+        ))}
+      </div>
+    </nav>
+  )
+}

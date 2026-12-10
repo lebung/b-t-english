@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest'
 import type { ReadinessResult } from '../../src/modules/istqb/shared/analysis'
 import {
   chapterLabel,
+  isGradedMode,
   kLabel,
   loLabel,
+  outcomeLabel,
+  plainText,
   READINESS,
   READINESS_SCALE,
   readinessView,
@@ -87,5 +90,29 @@ describe('ISTQB labels', () => {
     expect(recentStandardRange([a('standard', 70), a('standard', 70)])).toBe('2 đề gần nhất 70%')
     expect(recentStandardRange([a('standard', 70, 20)])).toBeNull()
     expect(recentStandardRange([])).toBeNull()
+  })
+})
+
+describe('ISTQB result labels (PLAN 2.6)', () => {
+  it('gives Đạt / Chưa đạt only to standard and sample exams', () => {
+    expect(isGradedMode('standard')).toBe(true)
+    expect(isGradedMode('sample')).toBe(true)
+    expect(outcomeLabel({ mode: 'standard', passed: false })).toEqual({ vi: 'Chưa đạt', tone: 'danger' })
+    expect(outcomeLabel({ mode: 'sample', passed: true })).toEqual({ vi: 'Đạt', tone: 'success' })
+    expect(outcomeLabel({ mode: 'adaptive', passed: false })).toBeNull()
+    expect(outcomeLabel({ mode: 'diagnostic', passed: true })).toBeNull()
+  })
+
+  it('turns a Markdown stem into one plain line, a table into [bảng]', () => {
+    expect(
+      plainText(
+        'Which rule applies, using this decision table:\n\n| | R1 | R2 |\n|---|---|---|\n| A | T | F |\n\nPick **one**.',
+      ),
+    ).toBe('Which rule applies, using this decision table: [bảng] Pick one.')
+    expect(plainText('## Tình huống\n- Mã `SALE10` không được áp dụng\n> *ghi chú*')).toBe(
+      'Tình huống Mã SALE10 không được áp dụng ghi chú',
+    )
+    expect(plainText('A test_case_id and a [link](https://x.y)')).toBe('A test_case_id and a link')
+    expect(plainText('```\nint x = 1;\n```\nWhat is x?')).toBe('[mã] What is x?')
   })
 })

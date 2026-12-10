@@ -25,7 +25,7 @@ import { langSplitText } from '../../shared/analysis'
 import { ChapterName, CONFIDENCE, dateVi, modeLabel, READINESS } from '../components/common'
 import { Delta, Fact, Meter, Panel, PASS_PCT, ScoreRing, toneOf, toneText, TrendChart } from '../components/kit'
 import { ReadinessCard } from '../components/ReadinessCard'
-import { chapterLabel, recentStandardRange } from '../labels'
+import { chapterLabel, isGradedMode, recentStandardRange } from '../labels'
 import { nonNativePref, setNonNativePref, startDiagnostic } from '../diagnostic'
 import { ExamLangPicker } from '../components/ExamLangPicker'
 import { useExamLang } from '../lang'
@@ -419,7 +419,12 @@ export default function IstqbHomePage() {
                         <span
                           className={cx(
                             'flex size-10 shrink-0 items-center justify-center rounded-control font-display text-body font-semibold tabular-nums',
-                            a.passed ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger',
+                            // Bài luyện không mang màu đạt/trượt (PLAN 2.6, d-istqb-19)
+                            !isGradedMode(a.mode)
+                              ? 'bg-info/15 text-info'
+                              : a.passed
+                                ? 'bg-success/15 text-success'
+                                : 'bg-danger/15 text-danger',
                           )}
                         >
                           {a.pct}%

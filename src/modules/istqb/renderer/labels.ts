@@ -94,3 +94,56 @@ export function readinessView(r: ReadinessResult, range: string | null = null): 
   const m = READINESS[r.level]
   return { insufficient: false, level: r.level, label: m.vi, tone: m.tone, range }
 }
+
+// Đạt / Chưa đạt chỉ dành cho đề thi chuẩn và đề mẫu (PLAN 2.6, d-istqb-19). Bài luyện thích ứng và chẩn đoán cố ý
+// dồn vào điểm yếu nên không mang nhãn trượt màu đỏ; nơi gọi dùng giọng trung tính (màu info).
+export const isGradedMode = (mode: string) => mode === 'standard' || mode === 'sample'
+
+export function outcomeLabel(a: {
+  mode: string
+  passed: boolean
+}): { vi: 'Đạt' | 'Chưa đạt'; tone: 'success' | 'danger' } | null {
+  if (!isGradedMode(a.mode)) return null
+  return a.passed ? { vi: 'Đạt', tone: 'success' } : { vi: 'Chưa đạt', tone: 'danger' }
+}
+
+// Một dòng tóm tắt đề cho danh sách xem lại (PLAN 2.6, p-istqb-05): bỏ ký hiệu Markdown, bảng thành "[bảng]",
+// gộp khoảng trắng. Văn bản lấy theo ngôn ngữ của bài làm (nơi gọi localize trước).
+export function plainText(md: string): string {
+  const lines = md.replace(/\r\n?/g, '\n').split('\n')
+  const out: string[] = []
+  let inTable = false
+  let inFence = false
+  for (const raw of lines) {
+    const line = raw.trim()
+    if (line.startsWith('```')) {
+      if (!inFence) out.push('[mã]')
+      inFence = !inFence
+      continue
+    }
+    if (inFence) continue
+    // Hàng bảng: bắt đầu bằng | hoặc có từ hai dấu | (kể cả hàng kẻ |---|---|); cả khối bảng thành một "[bảng]"
+    if (line.startsWith('|') || (line.match(/\|/g)?.length ?? 0) >= 2) {
+      if (!inTable) out.push('[bảng]')
+      inTable = true
+      continue
+    }
+    inTable = false
+    if (/^[-*_]{3,}$/.test(line)) continue
+    out.push(
+      line
+        .replace(/^#{1,6}\s+/, '')
+        .replace(/^>\s?/, '')
+        .replace(/^([-*+]|\d+[.)])\s+/, '')
+        .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+        .replace(/\*\*(.+?)\*\*/g, '$1')
+        .replace(/(?<!\w)__(.+?)__(?!\w)/g, '$1')
+        .replace(/\*(\S(?:.*?\S)?)\*/g, '$1')
+        .replace(/(?<!\w)_(\S(?:.*?\S)?)_(?!\w)/g, '$1')
+        .replace(/`([^`]*)`/g, '$1')
+        .replace(/~~(.+?)~~/g, '$1'),
+    )
+  }
+  return out.join(' ').replace(/\s+/g, ' ').trim()
+}

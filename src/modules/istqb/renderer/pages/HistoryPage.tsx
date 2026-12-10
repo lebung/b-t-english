@@ -32,7 +32,7 @@ import type { AttemptSummary } from '../../shared/analysis'
 import type { ComparisonView } from '../../shared/views'
 import { dateVi, LoName, mmss, MODE_VI, modeLabel, PATTERN_VI, pct } from '../components/common'
 import { Callout, Delta, Panel, PASS_PCT, softTone, toneOf } from '../components/kit'
-import { chapterLabel, kLabel } from '../labels'
+import { chapterLabel, isGradedMode, kLabel, outcomeLabel } from '../labels'
 
 const TREND_VI = {
   improved: 'Tiến bộ',
@@ -403,6 +403,7 @@ export default function IstqbHistoryPage() {
             {data.map((a, idx) => {
               const prev = data.slice(idx + 1).find((x) => x.mode === a.mode)
               const on = picked.includes(a.id)
+              const outcome = outcomeLabel(a)
               return (
                 <li
                   key={a.id}
@@ -418,7 +419,8 @@ export default function IstqbHistoryPage() {
                   <span
                     className={cx(
                       'flex size-11 shrink-0 items-center justify-center rounded-control font-display text-body font-semibold tabular-nums',
-                      softTone(toneOf(a.pct)),
+                      // Bài luyện không mang màu đạt/trượt (PLAN 2.6, d-istqb-19)
+                      softTone(isGradedMode(a.mode) ? toneOf(a.pct) : 'info'),
                     )}
                   >
                     {a.pct}%
@@ -432,7 +434,7 @@ export default function IstqbHistoryPage() {
                       >
                         {a.score}/{a.max} ({a.pct}%)
                       </button>
-                      <Badge tone={a.passed ? 'success' : 'danger'}>{a.passed ? 'Đạt' : 'Chưa đạt'}</Badge>
+                      {outcome && <Badge tone={outcome.tone}>{outcome.vi}</Badge>}
                       <Badge>{modeLabel(a)}</Badge>
                     </div>
                     <div className="mt-0.5 text-caption text-muted tabular-nums">

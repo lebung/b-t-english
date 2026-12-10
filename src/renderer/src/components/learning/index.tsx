@@ -511,7 +511,7 @@ export function QuizQuestion({
 // Chế độ tập trung (PLAN 2.1): khung màn làm bài và hộp thoại Thoát
 export { FOCUS_EXIT_TEXT, FocusExitDialog, FocusLayout, type FocusExitOptions } from './FocusLayout'
 
-// Bộ dựng màn làm bài (PLAN 2.5): thanh trạng thái, lưới câu, phương án, hàng nút đáy, phím tắt
+// Bộ dựng màn làm bài (PLAN 2.5): thanh trạng thái, lưới câu, phương án, hàng nút đáy, phím tắt; lưới xem lại (2.6)
 export {
   EXAM_TEXT,
   ExamHeader,
@@ -520,8 +520,12 @@ export {
   OptionList,
   QuestionNavigator,
   ReadSizePicker,
+  REVIEW_TEXT,
+  ReviewNavigator,
   useExamKeys,
   type ExamKeyHandlers,
   type NavigatorItem,
   type OptionItem,
+  type ReviewNavItem,
+  type ReviewState,
 } from './ExamKit'

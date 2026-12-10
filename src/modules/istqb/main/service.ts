@@ -1961,7 +1961,8 @@ export class IstqbService {
   }
 
   // Bảo đảm mỗi LO trọng tâm đủ câu chưa làm cho chẩn đoán trung thực
-  async prepareDiagnostic(input: { focusLos: string[] }): Promise<DiagnosticPrep> {
+  // offline (PLAN 2.6): không gọi AI; thiếu câu thì ghi "Còn N câu mới; cần mạng để tạo thêm."
+  async prepareDiagnostic(input: { focusLos: string[]; offline?: boolean }): Promise<DiagnosticPrep> {
     const done = this.submitted()
     const focusLos = (input.focusLos.length ? input.focusLos : this.weakLos(done))
       .filter((lo) => LO_BY_ID.has(lo))
@@ -1979,6 +1980,12 @@ export class IstqbService {
     const notes: string[] = []
     let generated = 0
     let calls = 0
+    if (input.offline) {
+      const counts = focusLos.map((lo) => unseenCount(lo))
+      const usable = counts.reduce((sum, n) => sum + Math.min(n, perLo), 0)
+      if (counts.some((n) => n < perLo)) notes.push(`Còn ${usable} câu mới; cần mạng để tạo thêm.`)
+      return { focusLos, unseen: focusLos.map((lo, i) => ({ lo, count: counts[i]! })), generated: 0, notes }
+    }
     for (const lo of focusLos) {
       const have = unseenCount(lo)
       if (have >= perLo) continue

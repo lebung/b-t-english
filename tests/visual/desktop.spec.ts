@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { test, type Page } from '@playwright/test'
+import { test, type CDPSession, type Page } from '@playwright/test'
 import { dismissRewards, launchApp, removeDataDir } from '../e2e/fixtures'
 import {
   completeProfile,
@@ -243,6 +243,7 @@ test('desktop screenshots', async () => {
     const lastExam = seed.exams.at(-1)
     const firstPractice = seed.practice[0]
 
+    let offlineCdp: CDPSession | null = null
     // Nhóm A: ISTQB "đang ôn", chưa có bài dở (đáp án mở)
     await sh.shootGroups([
       modeGroup('/istqb', [
@@ -265,13 +266,56 @@ test('desktop screenshots', async () => {
           },
         },
         { mode: 'istqb', screen: 'result-ok', route: `/istqb/result/${lastExam}` },
+        // Bài luyện (PLAN 2.6): không nhãn Đạt/Chưa đạt; mở sẵn phần Phân tích bài này
+        {
+          mode: 'istqb',
+          screen: 'result-practice',
+          route: `/istqb/result/${firstPractice}`,
+          act: async (page) => {
+            await page.getByTestId('istqb-analysis').locator('summary').click()
+          },
+        },
+        // Mất mạng: Báo cáo đánh giá và Giải thích bằng AI ghi "Cần mạng"; Luyện lại các LO sai vẫn bấm được
+        {
+          mode: 'istqb',
+          screen: 'result-ok',
+          state: 'offline',
+          route: `/istqb/result/${lastExam}`,
+          noTall: true,
+          act: async (page) => {
+            // Phiên CDP giữ mở tới after: tách phiên thì Chromium bỏ giả lập mất mạng
+            offlineCdp = await page.context().newCDPSession(page)
+            await offlineCdp.send('Network.emulateNetworkConditions', {
+              offline: true,
+              latency: 0,
+              downloadThroughput: -1,
+              uploadThroughput: -1,
+            })
+            await page.waitForFunction(() => !navigator.onLine)
+            await page.getByTestId('istqb-review-wrong').click()
+            await waitIpcIdle(sh.lq.app)
+          },
+          after: async (page) => {
+            await offlineCdp?.send('Network.emulateNetworkConditions', {
+              offline: false,
+              latency: 0,
+              downloadThroughput: -1,
+              uploadThroughput: -1,
+            })
+            await offlineCdp?.detach()
+            offlineCdp = null
+            await page.waitForFunction(() => navigator.onLine)
+          },
+        },
         {
           mode: 'istqb',
           screen: 'result-explain-open',
           route: `/istqb/result/${firstPractice}`,
           noTall: true,
           act: async (page) => {
-            const btn = page.locator('[data-testid^="istqb-explain-"]').first()
+            // Câu gập sẵn (PLAN 2.6): mở câu sai đầu tiên bằng nút chính rồi mới bấm giải thích
+            await page.getByTestId('istqb-review-wrong').click()
+            const btn = page.locator('[data-testid^="istqb-explain-"]:not([data-testid="istqb-explain-all"])').first()
             if (await btn.isVisible().catch(() => false)) {
               await btn.click()
               await waitIpcIdle(sh.lq.app)

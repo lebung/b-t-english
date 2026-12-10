@@ -90,9 +90,10 @@ export const istqbContract = {
       })
       .default({}),
   ),
-  // Chuẩn bị chẩn đoán: bảo đảm mỗi LO trọng tâm có câu chưa làm
+  // Chuẩn bị chẩn đoán: bảo đảm mỗi LO trọng tâm có câu chưa làm. offline: không gọi AI tạo câu, chỉ đếm câu chưa làm
+  // sẵn có trong ngân hàng (PLAN 2.6: "Luyện lại các LO sai" vẫn chạy khi mất mạng)
   'istqb:prepareDiagnostic': channel<DiagnosticPrep>()(
-    z.object({ focusLos: z.array(Lo).max(10).default([]) }).default({ focusLos: [] }),
+    z.object({ focusLos: z.array(Lo).max(10).default([]), offline: z.boolean().optional() }).default({ focusLos: [] }),
   ),
   // Từ khóa Glossary ISTQB của CTFL (định nghĩa tiếng Anh chính thức, CC BY 4.0) kèm giải thích tiếng Việt
   'istqb:glossary': channel<GlossaryView>()(NoInput),

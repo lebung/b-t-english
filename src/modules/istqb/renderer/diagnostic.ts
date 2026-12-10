@@ -25,9 +25,14 @@ export function setNonNativePref(on: boolean) {
 export const examLangPref = getExamLang
 export const setExamLangPref = setExamLang
 
-// Chuẩn bị câu chưa làm rồi tạo bài chẩn đoán, trả về id bài
-export async function startDiagnostic(focusLos: string[], nonNative: boolean): Promise<string> {
-  const prep = await api('istqb:prepareDiagnostic', { focusLos })
+// Chuẩn bị câu chưa làm rồi tạo bài chẩn đoán, trả về id bài. offline: không nhờ AI tạo thêm câu, chỉ dùng câu chưa
+// làm sẵn có trong ngân hàng; thiếu câu thì lỗi kèm "Còn N câu mới; cần mạng để tạo thêm." (PLAN 2.6)
+export async function startDiagnostic(
+  focusLos: string[],
+  nonNative: boolean,
+  opts: { offline?: boolean } = {},
+): Promise<string> {
+  const prep = await api('istqb:prepareDiagnostic', { focusLos, ...(opts.offline ? { offline: true } : {}) })
   try {
     const vi = examLangPref() === 'vi'
     const v = await api('istqb:start', {

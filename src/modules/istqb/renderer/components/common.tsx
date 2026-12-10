@@ -91,7 +91,10 @@ export function QuestionBody({
   size = 'md',
   translatable,
   fixedLang,
+  reviewLang,
 }: {
+  // Xem lại một bài đã nộp: hiện theo ngôn ngữ của chính bài đó, vẫn có "Xem bản gốc tiếng Anh" (PLAN 2.6)
+  reviewLang?: 'vi' | 'en'
   // Trong bài thi: ngôn ngữ đã chọn trước khi làm, không đổi, không xem bản dịch hay bản gốc
   fixedLang?: 'vi' | 'en'
   // Hiện theo ngôn ngữ đề người học chọn (đề thi, xem lại); trang quản lý ngân hàng câu luôn hiện bản gốc
@@ -110,7 +113,7 @@ export function QuestionBody({
   const lg = size === 'lg'
   // Ngoài bài thi (xem lại kết quả): theo "Ngôn ngữ đề thi" đã chọn; không có hàng chọn ngôn ngữ trong thẻ câu (PLAN 2.4)
   const [prefLang] = useExamLang()
-  const lang = fixedLang ?? prefLang
+  const lang = fixedLang ?? reviewLang ?? prefLang
   const [openOriginal, setOriginal] = useState(false)
   const original = !fixedLang && openOriginal
   const loc = useMemo(

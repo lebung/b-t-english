@@ -92,6 +92,26 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page.getByTestId('page-istqb-result')).toBeVisible()
   await expect(page.getByTestId('istqb-score')).toContainText('/40')
   await expect(page.getByTestId('istqb-review-2')).toBeVisible()
+  // Thứ tự trang kết quả (PLAN 2.6): đề chuẩn có Đạt/Chưa đạt; mỗi câu gập sẵn; nút chính mở câu sai đầu tiên
+  await expect(page.getByTestId('istqb-outcome')).toHaveText(/^(Đạt|Chưa đạt)$/)
+  await expect(page.getByTestId('istqb-review-2')).toHaveAttribute('data-open', 'false')
+  await expect(page.getByTestId('istqb-review-nav').getByRole('button')).toHaveCount(40)
+  await expect(page.getByTestId('istqb-analysis')).not.toHaveAttribute('open')
+  const reviewWrong = page.getByTestId('istqb-review-wrong')
+  await expect(reviewWrong).toHaveText(/^Xem lại \d+ câu sai$/)
+  await reviewWrong.click()
+  const firstOpen = page.locator('[data-testid^="istqb-review-"][data-open="true"]')
+  await expect(firstOpen).toHaveCount(1)
+  await expect(firstOpen).toBeInViewport()
+  // Lưới nhảy câu: bấm câu 3 thì mở câu 3; J sang câu sau trong danh sách đang lọc
+  await page
+    .getByTestId('istqb-review-nav')
+    .getByRole('button', { name: /^Câu 3,/ })
+    .click()
+  await expect(page.getByTestId('istqb-review-2')).toHaveAttribute('data-open', 'true')
+  await page.keyboard.press('j')
+  await expect(page.getByTestId('istqb-review-3')).toHaveAttribute('data-open', 'true')
+  await expect(page.getByTestId('istqb-review-3')).toBeInViewport()
   // Xem lại: không có hàng chọn ngôn ngữ hay Song ngữ trong thẻ câu (PLAN 2.4)
   await expect(page.getByTestId('page-istqb-result').getByRole('tablist', { name: 'Ngôn ngữ đề' })).toHaveCount(0)
   await expect(page.getByTestId('page-istqb-result').getByText('Song ngữ')).toHaveCount(0)
@@ -242,12 +262,15 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
     .click()
   await expect(page.getByTestId('page-istqb-result')).toBeVisible()
   const card = page.getByTestId('istqb-review-2')
+  // Câu gập sẵn (PLAN 2.6): mở câu trước khi bấm
+  await page.getByTestId('istqb-review-toggle-2').click()
   await card.getByTestId('istqb-explain-2').click()
   const deep = card.getByTestId('istqb-deep-2')
   await expect(deep).toContainText('Câu kiểm chứng mới')
   await deep.getByTestId('istqb-option-a').click()
   await expect(deep.getByTestId('istqb-check-result')).toContainText('đã lưu làm bằng chứng')
   await page.reload()
+  await page.getByTestId('istqb-review-toggle-2').click()
   await expect(page.getByTestId('istqb-review-2').getByTestId('istqb-check-result')).toBeVisible()
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-deep.png' })
   await page.getByTestId('istqb-review-2').getByRole('button', { name: 'Hỏi gia sư về câu này' }).click()
@@ -518,6 +541,80 @@ test('ISTQB: màn làm bài – ẩn K/LO ở đề chuẩn, cỡ chữ đề, b
   await expectNoSeriousErrors(lq.consoleErrors)
 })
 
+// Mất mạng (PLAN 2.6): chỉ Báo cáo đánh giá và Giải thích bằng AI bị khóa, ghi "Cần mạng"; Luyện lại các LO sai vẫn
+// bắt đầu được một bài bằng câu chưa làm trong ngân hàng. Bài luyện không mang nhãn Đạt/Chưa đạt.
+test('ISTQB: kết quả khi mất mạng – Luyện lại các LO sai vẫn chạy', async () => {
+  const { page } = lq
+  const running = await page.evaluate(async () => {
+    const r = await window.lq.invoke('istqb:overview')
+    return r.ok ? (r.data as { inProgress: { attemptId: string } | null }).inProgress : null
+  })
+  if (running) await page.evaluate((id) => window.lq.invoke('istqb:discard', { attemptId: id }), running.attemptId)
+  await page.evaluate(() => (window.location.hash = '#/istqb/history'))
+  await expect(page.getByTestId('page-istqb-history')).toBeVisible()
+  await page
+    .getByTestId('page-istqb-history')
+    .getByText(/\/40 \(\d+%\)/)
+    .first()
+    .click()
+  await expect(page.getByTestId('page-istqb-result')).toBeVisible()
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Network.enable')
+  await cdp.send('Network.emulateNetworkConditions', {
+    offline: true,
+    latency: 0,
+    downloadThroughput: -1,
+    uploadThroughput: -1,
+  })
+  try {
+    await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false)
+    const report = page.getByTestId('istqb-report')
+    await expect(report).toBeDisabled()
+    await expect(report).toContainText('Cần mạng')
+    await page.getByTestId('istqb-review-wrong').click()
+    // Mở câu sai cho tới khi gặp câu chưa có giải thích AI
+    const explain = page.locator('[data-testid^="istqb-explain-"]:not([data-testid="istqb-explain-all"])')
+    const toggles = page.locator('[data-testid^="istqb-review-toggle-"]')
+    for (let i = 1; i < 6 && (await explain.count()) === 0; i++) await toggles.nth(i).click()
+    await expect(explain.first()).toBeDisabled()
+    await expect(explain.first()).toContainText('Cần mạng')
+    const explainAll = page.getByTestId('istqb-explain-all')
+    if (await explainAll.count()) await expect(explainAll).toBeDisabled()
+    // Hỏi gia sư, bài học vẫn bấm được; chỉ nút AI ghi "Cần mạng"
+    await expect(page.getByRole('button', { name: 'Hỏi gia sư về câu này' }).first()).toBeEnabled()
+    const netButtons = await page
+      .getByTestId('page-istqb-result')
+      .getByRole('button', { name: /Cần mạng/ })
+      .count()
+    expect(netButtons).toBe(1 + (await explain.count()) + (await explainAll.count()))
+    const diagnose = page.getByTestId('istqb-diagnose')
+    await expect(diagnose).toBeEnabled()
+    await diagnose.click()
+    await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
+    await expect(page.getByText(/Bài chẩn đoán: FL-/)).toBeVisible()
+    // Làm một câu rồi nộp: bài luyện không có nhãn Đạt/Chưa đạt
+    await page.getByTestId('istqb-option-a').click()
+    await page.getByTestId('istqb-submit').click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click()
+    await dismissRewards(page)
+    await expect(page.getByTestId('page-istqb-result')).toBeVisible()
+    await expect(page.getByTestId('istqb-result-comment')).toContainText(/^Đúng \d+\/\d+/)
+    await expect(page.getByTestId('istqb-outcome')).toHaveCount(0)
+    await expect(page.getByTestId('page-istqb-result').getByText('Chưa đạt')).toHaveCount(0)
+  } finally {
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 0,
+      downloadThroughput: -1,
+      uploadThroughput: -1,
+    })
+    await cdp.detach()
+  }
+  await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(true)
+  await expect(page.getByTestId('istqb-report')).toBeEnabled()
+  await expectNoSeriousErrors(lq.consoleErrors)
+})
+
 // Đề mẫu bằng gói đề giả của harness (PLAN 0.9, 2.5): không đề thật; bắt đầu từ trang chủ, ẩn cấp K và LO, nộp bài
 test('ISTQB: bắt đầu đề mẫu từ gói đề giả', async () => {
   const dir = tempDataDir()
@@ -555,6 +652,8 @@ test('ISTQB: bắt đầu đề mẫu từ gói đề giả', async () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click()
     await expect(page.getByTestId('page-istqb-result')).toBeVisible()
     await expect(page.getByTestId('istqb-score')).toHaveText('2/2')
+    // Đề mẫu là bài thi: có Đạt / Chưa đạt (PLAN 2.6)
+    await expect(page.getByTestId('istqb-outcome')).toHaveText('Đạt')
     await expectNoSeriousErrors(app.consoleErrors)
   } finally {
     await app.close()
