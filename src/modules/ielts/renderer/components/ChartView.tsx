@@ -1,7 +1,18 @@
-// Vẽ hình Task 1 Academic từ chart spec của bộ đề bằng SVG thuần
+// Vẽ hình Task 1 Academic từ chart spec của bộ đề bằng SVG thuần.
+// Biểu đồ vẽ 1:1 theo bề rộng đo được (ChartAxis): chữ trục 12px ở mọi cỡ cửa sổ, vạch trục là bội của một bước đẹp
+// nên nhãn luôn đúng giá trị (đề bài phải đọc được số liệu thì mới làm bài được).
+import {
+  TILT_DEG,
+  axisLabelWidth,
+  axisTicks,
+  estimateTextWidth,
+  layoutCategoryLabels,
+  wrapLabel,
+} from '@shared/chartAxis'
+import { ChartXLabels, ChartYAxis, chartColor, useElementWidth } from '@/components/ui'
+import type { ReactNode } from 'react'
 import type { ChartSpec } from '../../contract'
 
-const COLORS = ['#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16']
 type Series = { name: string; values: number[] }
 interface Spec extends ChartSpec {
   unit?: string
@@ -18,18 +29,16 @@ interface Spec extends ChartSpec {
   panels?: Spec[]
 }
 
-const W = 640
-const H = 320
-const PAD = { l: 48, r: 12, t: 12, b: 64 }
+const PAD = { r: 8, t: 10 }
 
-// Chú thích các chuỗi
+// Chú thích các chuỗi (HTML)
 function Legend({ series }: { series: Series[] }) {
   if (series.length < 2) return null
   return (
-    <div className="mt-1 flex flex-wrap justify-center gap-3 text-caption">
+    <div className="mt-1 flex flex-wrap justify-center gap-x-3 gap-y-1 text-caption">
       {series.map((s, i) => (
         <span key={s.name} className="inline-flex items-center gap-1">
-          <span className="size-2.5 rounded-control" style={{ background: COLORS[i % COLORS.length] }} />
+          <span className="size-2.5 shrink-0 rounded-control" style={{ background: chartColor(i) }} />
           {s.name}
         </span>
       ))}
@@ -37,101 +46,105 @@ function Legend({ series }: { series: Series[] }) {
   )
 }
 
-// Trục toạ độ
-function Axes({ max, label }: { max: number; label?: string }) {
-  const ticks = 5
+// Nhãn hai trục (HTML dưới hình, không xoay chữ)
+function AxisNote({ s }: { s: Spec }) {
+  const parts = [s.y_axis?.label && `Trục dọc: ${s.y_axis.label}`, s.x_axis?.label && `Trục ngang: ${s.x_axis.label}`]
+  const text = parts.filter(Boolean).join(' · ')
+  return text ? <p className="text-center text-caption text-muted">{text}</p> : null
+}
+
+interface Frame {
+  width: number
+  left: number
+  step: number
+  plotH: number
+  y: (v: number) => number
+  center: (i: number) => number
+}
+
+// Khung hệ trục chung của biểu đồ cột và đường: đo bề rộng, chọn vạch, đặt nhãn danh mục
+function Cartesian({ s, dataMax, children }: { s: Spec; dataMax: number; children: (f: Frame) => ReactNode }) {
+  const { ref, width } = useElementWidth<HTMLDivElement>(480)
+  const cats = s.x_axis?.categories ?? []
+  const ticks = axisTicks(Math.max(s.y_axis?.max ?? 0, dataMax), { min: s.y_axis?.min ?? 0 })
+  const lo = ticks[0] ?? 0
+  const top = ticks[ticks.length - 1] ?? 1
+  let left = axisLabelWidth(ticks)
+  let step = Math.max(1, width - left - PAD.r) / Math.max(1, cats.length)
+  let labels = layoutCategoryLabels(cats, step)
+  // Nhãn xoay chéo mọc sang trái: lề trái đủ cho nhãn đầu tiên (không bị cắt ở mép khung)
+  if (labels.mode === 'tilt') {
+    const reach = estimateTextWidth(cats[0] ?? '', 12) * Math.cos((TILT_DEG * Math.PI) / 180) + 4
+    left = Math.max(left, Math.ceil(reach - step / 2))
+    step = Math.max(1, width - left - PAD.r) / Math.max(1, cats.length)
+    labels = layoutCategoryLabels(cats, step)
+  }
+  const plotH = Math.round(Math.min(260, Math.max(170, width * 0.45)))
+  const height = PAD.t + plotH + labels.height
+  const y = (v: number) => PAD.t + plotH - ((v - lo) / (top - lo || 1)) * plotH
+  const center = (i: number) => left + step * (i + 0.5)
   return (
-    <g fontSize="10" fill="currentColor">
-      {Array.from({ length: ticks + 1 }, (_, i) => {
-        const v = (max / ticks) * i
-        const y = H - PAD.b - ((H - PAD.t - PAD.b) * i) / ticks
-        return (
-          <g key={i}>
-            <line x1={PAD.l} x2={W - PAD.r} y1={y} y2={y} stroke="currentColor" opacity={0.12} />
-            <text x={PAD.l - 4} y={y + 3} textAnchor="end" opacity={0.7}>
-              {Number.isInteger(v) ? v : v.toFixed(1)}
-            </text>
-          </g>
-        )
-      })}
-      {label && (
-        <text x={10} y={H / 2} transform={`rotate(-90 10 ${H / 2})`} textAnchor="middle" opacity={0.7}>
-          {label}
-        </text>
-      )}
-    </g>
+    <div ref={ref}>
+      <svg
+        width={width}
+        height={height}
+        viewBox={`0 0 ${width} ${height}`}
+        className="block"
+        role="img"
+        aria-label={s.title}
+      >
+        <ChartYAxis ticks={ticks} y={y} x0={left} x1={width - PAD.r} />
+        {children({ width, left, step, plotH, y, center })}
+        <ChartXLabels layout={labels} centers={cats.map((_, i) => center(i))} y={PAD.t + plotH} />
+      </svg>
+    </div>
   )
 }
 
-// Nhãn danh mục dưới trục
-function CategoryLabels({ cats }: { cats: string[] }) {
-  const step = (W - PAD.l - PAD.r) / cats.length
-  return (
-    <g fontSize="10" fill="currentColor">
-      {cats.map((c, i) => (
-        <text key={c} x={PAD.l + step * (i + 0.5)} y={H - PAD.b + 14} textAnchor="middle">
-          {c.length > 16 ? (
-            <>
-              <tspan x={PAD.l + step * (i + 0.5)}>
-                {c.slice(0, c.lastIndexOf(' ', 16) > 0 ? c.lastIndexOf(' ', 16) : 16)}
-              </tspan>
-              <tspan x={PAD.l + step * (i + 0.5)} dy="12">
-                {c.slice(c.lastIndexOf(' ', 16) > 0 ? c.lastIndexOf(' ', 16) + 1 : 16)}
-              </tspan>
-            </>
-          ) : (
-            c
-          )}
-        </text>
-      ))}
-    </g>
-  )
-}
-
-// Biểu đồ cột
+// Biểu đồ cột (thường, nhóm, chồng)
 function Bars({ s }: { s: Spec }) {
   const cats = s.x_axis?.categories ?? []
   const series = s.series ?? []
   const stacked = s.kind === 'stacked_bar'
-  const max =
-    s.y_axis?.max ??
-    Math.max(
-      ...cats.map((_, i) =>
-        stacked ? series.reduce((a, x) => a + (x.values[i] ?? 0), 0) : Math.max(...series.map((x) => x.values[i] ?? 0)),
-      ),
-    )
-  const ph = H - PAD.t - PAD.b
-  const step = (W - PAD.l - PAD.r) / Math.max(1, cats.length)
-  const bw = stacked ? step * 0.6 : (step * 0.75) / Math.max(1, series.length)
+  const dataMax = Math.max(
+    0,
+    ...cats.map((_, i) =>
+      stacked
+        ? series.reduce((a, x) => a + (x.values[i] ?? 0), 0)
+        : Math.max(0, ...series.map((x) => x.values[i] ?? 0)),
+    ),
+  )
   return (
     <>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full text-text" role="img" aria-label={s.title}>
-        <Axes max={max} label={s.y_axis?.label} />
-        {cats.map((_, i) => {
-          let acc = 0
-          return series.map((x, j) => {
-            const v = x.values[i] ?? 0
-            const h = (v / max) * ph
-            const xPos = stacked ? PAD.l + step * i + (step - bw) / 2 : PAD.l + step * i + step * 0.125 + bw * j
-            const y = H - PAD.b - h - (stacked ? (acc / max) * ph : 0)
-            acc += v
-            return (
-              <rect
-                key={`${i}-${j}`}
-                x={xPos}
-                y={y}
-                width={bw - 1}
-                height={Math.max(0, h)}
-                fill={COLORS[j % COLORS.length]}
-              >
-                <title>{`${x.name}: ${v}`}</title>
-              </rect>
-            )
+      <Cartesian s={s} dataMax={dataMax}>
+        {({ left, step, y }) => {
+          const bw = stacked ? step * 0.6 : (step * 0.78) / Math.max(1, series.length)
+          return cats.map((_, i) => {
+            let acc = 0
+            return series.map((x, j) => {
+              const v = x.values[i] ?? 0
+              const x0 = stacked ? left + step * i + (step - bw) / 2 : left + step * i + step * 0.11 + bw * j
+              const yTop = y(acc + v)
+              const yBase = y(acc)
+              if (stacked) acc += v
+              return (
+                <rect
+                  key={`${i}-${j}`}
+                  x={x0}
+                  y={yTop}
+                  width={Math.max(1, bw - 1)}
+                  height={Math.max(0, yBase - yTop)}
+                  style={{ fill: chartColor(j) }}
+                >
+                  <title>{`${x.name}, ${cats[i]}: ${v}`}</title>
+                </rect>
+              )
+            })
           })
-        })}
-        <CategoryLabels cats={cats} />
-      </svg>
+        }}
+      </Cartesian>
       <Legend series={series} />
+      <AxisNote s={s} />
     </>
   )
 }
@@ -140,79 +153,90 @@ function Bars({ s }: { s: Spec }) {
 function Lines({ s }: { s: Spec }) {
   const cats = s.x_axis?.categories ?? []
   const series = s.series ?? []
-  const max = s.y_axis?.max ?? Math.max(...series.flatMap((x) => x.values))
-  const ph = H - PAD.t - PAD.b
-  const step = (W - PAD.l - PAD.r) / Math.max(1, cats.length)
-  const pt = (i: number, v: number) => `${PAD.l + step * (i + 0.5)},${H - PAD.b - (v / max) * ph}`
+  const dataMax = Math.max(0, ...series.flatMap((x) => x.values))
   return (
     <>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full text-text" role="img" aria-label={s.title}>
-        <Axes max={max} label={s.y_axis?.label} />
-        {series.map((x, j) => (
-          <g key={x.name}>
-            <polyline
-              fill="none"
-              stroke={COLORS[j % COLORS.length]}
-              strokeWidth={2}
-              points={x.values.map((v, i) => pt(i, v)).join(' ')}
-            />
-            {x.values.map((v, i) => {
-              const [cx, cy] = pt(i, v).split(',')
-              return (
-                <circle key={i} cx={cx} cy={cy} r={3} fill={COLORS[j % COLORS.length]}>
+      <Cartesian s={s} dataMax={dataMax}>
+        {({ y, center }) =>
+          series.map((x, j) => (
+            <g key={x.name}>
+              <polyline
+                fill="none"
+                style={{ stroke: chartColor(j) }}
+                strokeWidth={2}
+                points={x.values.map((v, i) => `${center(i)},${y(v)}`).join(' ')}
+              />
+              {x.values.map((v, i) => (
+                <circle key={i} cx={center(i)} cy={y(v)} r={3.5} style={{ fill: chartColor(j) }}>
                   <title>{`${x.name}, ${cats[i]}: ${v}`}</title>
                 </circle>
-              )
-            })}
-          </g>
-        ))}
-        <CategoryLabels cats={cats} />
-      </svg>
+              ))}
+            </g>
+          ))
+        }
+      </Cartesian>
       <Legend series={series} />
+      <AxisNote s={s} />
     </>
   )
 }
 
-// Biểu đồ tròn
-function Pie({ s }: { s: Spec }) {
-  const cats = s.x_axis?.categories ?? []
-  const values = s.series?.[0]?.values ?? []
+// Một hình tròn kèm bảng giá trị (HTML) của từng phần
+function OnePie({ title, cats, values, pct }: { title?: string; cats: string[]; values: number[]; pct: string }) {
   const total = values.reduce((a, b) => a + b, 0) || 1
   let angle = -Math.PI / 2
-  const r = 110
-  const c = { x: 150, y: 130 }
+  const r = 80
+  const c = 84
   return (
-    <svg viewBox="0 0 520 260" className="mx-auto w-full max-w-xl text-text" role="img" aria-label={s.title}>
-      {values.map((v, i) => {
-        const a0 = angle
-        const a1 = angle + (v / total) * Math.PI * 2
-        angle = a1
-        const large = a1 - a0 > Math.PI ? 1 : 0
-        const p0 = `${c.x + r * Math.cos(a0)},${c.y + r * Math.sin(a0)}`
-        const p1 = `${c.x + r * Math.cos(a1)},${c.y + r * Math.sin(a1)}`
-        return (
-          <path
-            key={i}
-            d={`M${c.x},${c.y} L${p0} A${r},${r} 0 ${large} 1 ${p1} Z`}
-            fill={COLORS[i % COLORS.length]}
-            stroke="white"
-          >
-            <title>{`${cats[i]}: ${v}`}</title>
-          </path>
-        )
-      })}
-      <g fontSize="12" fill="currentColor">
+    <figure className="flex min-w-0 flex-col items-center gap-2">
+      {title && <figcaption className="text-body font-semibold">{title}</figcaption>}
+      <svg width={168} height={168} viewBox="0 0 168 168" className="block shrink-0" role="img" aria-label={title}>
+        {values.map((v, i) => {
+          const a0 = angle
+          const a1 = angle + (v / total) * Math.PI * 2
+          angle = a1
+          const large = a1 - a0 > Math.PI ? 1 : 0
+          const p0 = `${c + r * Math.cos(a0)},${c + r * Math.sin(a0)}`
+          const p1 = `${c + r * Math.cos(a1)},${c + r * Math.sin(a1)}`
+          return (
+            <path
+              key={i}
+              d={`M${c},${c} L${p0} A${r},${r} 0 ${large} 1 ${p1} Z`}
+              style={{ fill: chartColor(i), stroke: 'var(--surface)' }}
+              strokeWidth={1.5}
+            >
+              <title>{`${cats[i]}: ${v}${pct}`}</title>
+            </path>
+          )
+        })}
+      </svg>
+      <ul className="grid w-full max-w-xs gap-1 text-caption">
         {cats.map((k, i) => (
-          <g key={k} transform={`translate(290 ${30 + i * 22})`}>
-            <rect width={12} height={12} fill={COLORS[i % COLORS.length]} />
-            <text x={18} y={10}>
-              {k} – {values[i]}
-              {s.unit?.includes('%') ? '%' : ''}
-            </text>
-          </g>
+          <li key={`${k}-${i}`} className="flex items-center gap-2">
+            <span className="size-3 shrink-0 rounded-control" style={{ background: chartColor(i) }} />
+            <span className="min-w-0 flex-1">{k}</span>
+            <span className="tabular-nums">
+              {values[i]}
+              {pct}
+            </span>
+          </li>
         ))}
-      </g>
-    </svg>
+      </ul>
+    </figure>
+  )
+}
+
+// Biểu đồ tròn: mỗi chuỗi (năm, nhóm) một hình
+function Pie({ s }: { s: Spec }) {
+  const cats = s.x_axis?.categories ?? []
+  const series = s.series ?? []
+  const pct = s.unit?.includes('%') ? '%' : ''
+  return (
+    <div className={series.length > 1 ? 'grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]' : ''}>
+      {series.map((x) => (
+        <OnePie key={x.name} title={series.length > 1 ? x.name : undefined} cats={cats} values={x.values} pct={pct} />
+      ))}
+    </div>
   )
 }
 
@@ -264,53 +288,116 @@ function Process({ s }: { s: Spec }) {
   )
 }
 
+// Màu nền cố định của bản đồ (như bản đồ in, giống nhau ở hai giao diện)
+const MAP_FILL: Record<string, string> = { river: '#93c5fd', road: '#d4d4d8', tree: '#86efac' }
+const MAP_INK = '#1b1b1b'
+
+// Một bản đồ: vẽ 1:1 theo bề rộng; tên vừa ô thì ghi trong ô, không vừa thì ghi số và liệt kê dưới hình
+function OneMap({ snap }: { snap: NonNullable<Spec['snapshots']>[number] }) {
+  const { ref, width } = useElementWidth<HTMLDivElement>(320)
+  const k = width / 100
+  const inside = snap.features.map((f) => {
+    const w = (f.w ?? 6) * k - 6
+    const h = (f.h ?? 6) * k
+    const lines = wrapLabel(f.label, w, 12, Math.max(1, Math.floor((h - 2) / 14)))
+    return lines && estimateTextWidth(lines[0] ?? '', 12) <= w ? lines : null
+  })
+  let n = 0
+  const nums = inside.map((l) => (l ? 0 : ++n))
+  return (
+    <figure className="min-w-0">
+      <div ref={ref}>
+        <svg
+          width={width}
+          height={width}
+          viewBox={`0 0 ${width} ${width}`}
+          className="block rounded-control border border-line"
+          style={{ background: '#ffffff' }}
+          role="img"
+          aria-label={snap.label}
+        >
+          {snap.features.map((f, i) => (
+            <rect
+              key={i}
+              x={f.x * k}
+              y={f.y * k}
+              width={(f.w ?? 6) * k}
+              height={(f.h ?? 6) * k}
+              fill={MAP_FILL[f.shape] ?? '#fde68a'}
+              stroke="#475569"
+              strokeWidth={0.75}
+            >
+              <title>{f.label}</title>
+            </rect>
+          ))}
+          {/* Chữ vẽ sau mọi hình để không bị hình khác (cầu, đường) che; dải dài và thấp (sông, đường) ghi từ mép trái */}
+          {snap.features.map((f, i) => {
+            const x = f.x * k
+            const y = f.y * k
+            const w = (f.w ?? 6) * k
+            const h = (f.h ?? 6) * k
+            const lines = inside[i]
+            const strip = w > h * 4
+            const tx = strip ? x + 8 : x + w / 2
+            if (lines)
+              return (
+                <text
+                  key={i}
+                  x={tx}
+                  y={y + h / 2 - ((lines.length - 1) * 14) / 2}
+                  dominantBaseline="middle"
+                  textAnchor={strip ? 'start' : 'middle'}
+                  className="text-caption"
+                  fill={MAP_INK}
+                >
+                  {lines.map((l, j) => (
+                    <tspan key={j} x={tx} dy={j === 0 ? 0 : 14}>
+                      {l}
+                    </tspan>
+                  ))}
+                </text>
+              )
+            return (
+              <g key={i}>
+                <circle cx={x + w / 2} cy={y + h / 2} r={9} fill="#ffffff" stroke={MAP_INK} strokeWidth={1} />
+                <text
+                  x={x + w / 2}
+                  y={y + h / 2}
+                  dominantBaseline="central"
+                  textAnchor="middle"
+                  className="text-caption font-semibold"
+                  fill={MAP_INK}
+                >
+                  {nums[i]}
+                </text>
+              </g>
+            )
+          })}
+        </svg>
+      </div>
+      <figcaption className="mt-1 text-center text-caption font-medium">{snap.label}</figcaption>
+      {n > 0 && (
+        <ol className="mt-1 grid gap-0.5 text-caption text-muted">
+          {snap.features.map((f, i) =>
+            nums[i] ? (
+              <li key={i} className="flex gap-1.5">
+                <span className="w-4 shrink-0 text-right font-semibold text-text tabular-nums">{nums[i]}</span>
+                <span>{f.label}</span>
+              </li>
+            ) : null,
+          )}
+        </ol>
+      )}
+    </figure>
+  )
+}
+
 // Bản đồ trước/sau
 function Maps({ s }: { s: Spec }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))]">
       {s.snapshots?.map((snap) => (
-        <figure key={snap.label}>
-          <svg
-            viewBox="0 0 100 100"
-            className="w-full rounded-control border border-line bg-white text-slate-800"
-            role="img"
-            aria-label={snap.label}
-          >
-            {snap.features.map((f, i) => {
-              const fill =
-                f.shape === 'river'
-                  ? '#93c5fd'
-                  : f.shape === 'road'
-                    ? '#d4d4d8'
-                    : f.shape === 'tree'
-                      ? '#86efac'
-                      : '#fde68a'
-              return (
-                <g key={i}>
-                  <rect
-                    x={f.x}
-                    y={f.y}
-                    width={f.w ?? 6}
-                    height={f.h ?? 6}
-                    fill={fill}
-                    stroke="#475569"
-                    strokeWidth={0.2}
-                  />
-                  <text
-                    x={f.x + (f.w ?? 6) / 2}
-                    y={f.y + (f.h ?? 6) / 2}
-                    fontSize="2.6"
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                  >
-                    {f.label}
-                  </text>
-                </g>
-              )
-            })}
-          </svg>
-          <figcaption className="mt-1 text-center text-caption font-medium">{snap.label}</figcaption>
-        </figure>
+        <OneMap key={snap.label} snap={snap} />
       ))}
     </div>
   )

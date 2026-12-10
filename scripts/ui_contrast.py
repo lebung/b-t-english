@@ -253,6 +253,11 @@ def check(root):
                     add("accent-tint", plat, theme, f"accent[{mode}]", f"accent/15 trên {k}", a, mix(a, surf[k], 0.15), NEED_TEXT)
                 # 4) accent-ink trên accent
                 add("accent-ink", plat, theme, f"accent-ink[{mode}]", f"accent[{mode}]", ink, a, NEED_TEXT)
+            # 5b) màu dữ liệu biểu đồ (--chart-1…): hình đồ họa, cần ≥ 3:1 trên nền thẻ (WCAG 1.4.11)
+            for n in sorted((n for n in tok if n.startswith("--chart-")), key=lambda n: int(n.split("-")[-1])):
+                c = resolve(tok, n)
+                for k in ("layer", "surface", "surface-2"):
+                    add("chart", plat, theme, n[2:], k, over(c, surf[k]), surf[k], NEED_UI)
             # 5) viền control: --line-control; chưa có thì dùng --line (hiện trạng)
             lc_name = "--line-control" if "--line-control" in tok else "--line"
             lc = resolve(tok, lc_name)
@@ -286,6 +291,8 @@ def summarize(pairs):
     s["controlBorderPairs"] = s.get("control-border", {}).get("pairs", 0)
     cb = [p["ratio"] for p in pairs if p["group"] == "control-border"]
     s["controlBorderRange"] = [min(cb), max(cb)] if cb else None
+    s["chartFails"] = s.get("chart", {}).get("fails", 0)
+    s["chartPairs"] = s.get("chart", {}).get("pairs", 0)
     return s
 
 
@@ -314,7 +321,7 @@ def main():
     print("\n" + "; ".join(notes))
     print(f"Tổng: chữ {summ['textFails']}/{summ['textPairs']} cặp chưa đạt 4,5; "
           f"viền control {summ['controlBorderFails']}/{summ['controlBorderPairs']} cặp chưa đạt 3 "
-          f"(khoảng {summ['controlBorderRange']})")
+          f"(khoảng {summ['controlBorderRange']}); màu biểu đồ {summ['chartFails']}/{summ['chartPairs']} cặp chưa đạt 3")
 
 
 if __name__ == "__main__":

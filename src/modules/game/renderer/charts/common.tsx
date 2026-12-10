@@ -1,26 +1,9 @@
 // Thành phần chung của biểu đồ SVG: độ rộng, tooltip, trạng thái rỗng, focus
 import { BarChart3 } from 'lucide-react'
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 
-// Đo độ rộng phần tử bằng ResizeObserver để vẽ đúng pixel
-export function useElementWidth<T extends HTMLElement>(fallback = 560) {
-  const ref = useRef<T | null>(null)
-  const [width, setWidth] = useState(fallback)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const update = () => {
-      const w = Math.round(el.getBoundingClientRect().width)
-      if (w > 0) setWidth(w)
-    }
-    update()
-    if (typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(update)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  return { ref, width }
-}
+// Đo bề rộng phần tử: dùng chung với ChartAxis của thư viện
+export { useElementWidth } from '@/components/ui'
 
 // Trạng thái hover/focus theo chỉ số, điều hướng bằng phím mũi tên
 export function useActiveIndex(count: number) {

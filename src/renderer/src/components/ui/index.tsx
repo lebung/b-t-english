@@ -873,3 +873,6 @@ export function ConfirmDialog({
     </Modal>
   )
 }
+
+// Biểu đồ SVG: trục, nhãn, màu dữ liệu (ChartAxis)
+export { ChartText, ChartXLabels, ChartYAxis, chartColor, useElementWidth, type ChartTone } from './chart'

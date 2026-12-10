@@ -302,6 +302,23 @@ test('desktop screenshots', async () => {
         ? [{ mode: 'english' as const, screen: 'coach-report-detail', route: `/coach/reports/${ids.coachReport}` }]
         : []),
       { mode: 'english', screen: 'course-lesson', state: 'notfound', route: '/journey/course/khong-co' },
+      // Biểu đồ đề Writing Task 1 cuộn vào giữa khung đề (P0 d-en-productive-01: kiểm chữ trục ở 1024 và 1280)
+      {
+        mode: 'english',
+        screen: 'ielts-writing',
+        state: 'chart',
+        route: '/ielts/test/writing/wp_core_ac1_bar_transport_modes',
+        noTall: true,
+        actEach: async (page) => {
+          // Chờ biểu đồ đo lại bề rộng sau khi đổi cỡ rồi mới cuộn
+          await page.waitForTimeout(200)
+          await page
+            .locator('[data-testid="ielts-chart"]')
+            .first()
+            .evaluate((el) => el.scrollIntoView({ block: 'center' }))
+            .catch(() => undefined)
+        },
+      },
       {
         mode: 'english',
         screen: 'dashboard',

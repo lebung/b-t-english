@@ -23,6 +23,7 @@ const HARD_ZERO = {
   'census.phone.arbTextUnder12': 'GĐ1a',
   'contrast.textFails': 'GĐ1a',
   'contrast.controlBorderFails': 'GĐ1a',
+  'contrast.chartFails': 'GĐ1a',
   'census.desktop.textWhiteOnAccent': 'GĐ1a',
   'census.phone.textWhiteOnAccent': 'GĐ1a',
   'census.phone.cardOverride': 'GĐ1b',
@@ -228,6 +229,7 @@ function collect(args) {
   if (!contrast.error) {
     ratchet['contrast.textFails'] = contrast.summary.textFails
     ratchet['contrast.controlBorderFails'] = contrast.summary.controlBorderFails
+    ratchet['contrast.chartFails'] = contrast.summary.chartFails ?? 0
   }
   if (!census.error) {
     for (const plat of ['desktop', 'phone']) {
@@ -340,6 +342,11 @@ function rows(d) {
     ct.error
       ? `lỗi: ${ct.error}`
       : `${ct.summary.controlBorderFails}/${ct.summary.controlBorderPairs} cặp chưa đạt (${(ct.summary.controlBorderRange || []).join('–')})`,
+    '0',
+  ])
+  r.push([
+    'Màu dữ liệu biểu đồ đạt 3:1',
+    ct.error ? `lỗi: ${ct.error}` : `${ct.summary.chartFails ?? 0}/${ct.summary.chartPairs ?? 0} cặp chưa đạt`,
     '0',
   ])
   r.push([

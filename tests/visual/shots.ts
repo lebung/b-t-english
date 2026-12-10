@@ -98,6 +98,8 @@ export interface Screen {
   frame?: boolean
   /** Thao tác sau khi mở route (mở hộp thoại, bấm Tab…) */
   act?: (page: Page) => Promise<void>
+  /** Thao tác lặp lại sau khi đổi cỡ, trước mỗi ảnh (cuộn tới một khối theo bố cục của cỡ đó) */
+  actEach?: (page: Page) => Promise<void>
   /** Giữ focus (trạng thái __focus) */
   keepFocus?: boolean
   /** Không chụp cả trang dù biến thể có tall */
@@ -261,6 +263,7 @@ export class Shooter {
     const look = `${v.theme}-${v.w}x${v.h}${v.lang === 'en' ? '-en' : ''}`
     try {
       await this.size(v.w, v.h)
+      if (s.actEach) await s.actEach(this.page)
       if (!s.noIdle) await waitIpcIdle(this.lq.app)
       await this.calm(s.keepFocus)
       const buf = await this.still()

@@ -183,7 +183,8 @@ function probe() {
     let size = parseFloat(getComputedStyle(el).fontSize) || 0
     if (el instanceof SVGElement && el.getScreenCTM) {
       const m = el.getScreenCTM()
-      if (m) size = size * Math.abs(m.a)
+      // Tỉ lệ thật của trục x (đúng cả khi chữ bị xoay: |a| chỉ đúng khi không xoay)
+      if (m) size = size * Math.hypot(m.a, m.b)
     }
     const px = Math.round(size * 2) / 2
     fontSizes[px] = (fontSizes[px] || 0) + 1

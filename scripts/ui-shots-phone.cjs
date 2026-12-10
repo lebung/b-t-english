@@ -366,6 +366,8 @@ class PhoneShooter {
     const base = shotName(s)
     try {
       await this.size(v.w, v.h)
+      // actEach: thao tác lặp lại sau khi đổi cỡ (cuộn tới một khối theo bố cục của cỡ đó)
+      if (s.actEach) await s.actEach(this.page, this)
       if (!s.noIdle) await this.idle()
       await this.calm(s.keepFocus)
       const buf = await this.still()
@@ -661,6 +663,23 @@ async function run(sh) {
     const englishExtra = [
       { mode: 'english', screen: 'today', state: 'focus', route: '/', keepFocus: true, noTall: true, act: press(['Tab', 'Tab', 'Tab', 'Tab']) },
       { mode: 'english', screen: 'journey-lesson', state: 'notfound', route: '/journey/course/khong-co' },
+      // Biểu đồ đề Writing Task 1 cuộn vào giữa màn (P0 d-en-productive-01: kiểm chữ trục ở 390 và 320)
+      {
+        mode: 'english',
+        screen: 'ielts-writing',
+        state: 'chart',
+        route: '/ielts/test/writing/wp_core_ac1_bar_transport_modes',
+        noTall: true,
+        actEach: async (page) => {
+          // Chờ biểu đồ đo lại bề rộng sau khi đổi cỡ rồi mới cuộn
+          await page.waitForTimeout(200)
+          await page
+            .locator('[data-testid="ielts-chart"]')
+            .first()
+            .evaluate((el) => el.scrollIntoView({ block: 'center' }))
+            .catch(() => undefined)
+        },
+      },
       ...(fx.meta.ielts ? [{ mode: 'english', screen: 'ielts-result', route: `/ielts/result/${enc(fx.meta.ielts)}` }] : []),
       ...(fx.meta.writing
         ? [{ mode: 'english', screen: 'writing-result', route: `/writing/result/${enc(fx.meta.writing)}` }]

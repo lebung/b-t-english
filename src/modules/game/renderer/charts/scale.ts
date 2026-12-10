@@ -1,40 +1,13 @@
 // Toán biểu đồ thuần: tick đẹp, scale tuyến tính/band, dựng path
+import { niceTicks } from '@shared/chartAxis'
 
 export interface Point {
   x: number
   y: number
 }
 
-// Bước "đẹp" (1, 2, 2.5, 5 × 10^n) chia range thành ~targetTicks đoạn
-export function niceStep(range: number, targetTicks = 4): number {
-  if (!Number.isFinite(range) || range <= 0) return 1
-  const raw = range / Math.max(1, targetTicks)
-  const mag = Math.pow(10, Math.floor(Math.log10(raw)))
-  const norm = raw / mag
-  const nice = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10
-  return nice * mag
-}
-
-// Làm tròn nhiễu số thực (0.30000000000000004 → 0.3)
-const clean = (n: number) => Math.round(n * 1e9) / 1e9
-
-// Tick bao phủ [min, max]; miền phẳng vẫn có ít nhất hai tick
-export function niceTicks(min: number, max: number, targetTicks = 4): number[] {
-  let lo = Number.isFinite(min) ? min : 0
-  let hi = Number.isFinite(max) ? max : 0
-  if (lo > hi) [lo, hi] = [hi, lo]
-  if (lo === hi) {
-    if (hi === 0) hi = 1
-    else if (lo > 0) lo = 0
-    else hi = 0
-  }
-  const step = niceStep(hi - lo, targetTicks)
-  const start = Math.floor(clean(lo / step)) * step
-  const end = Math.ceil(clean(hi / step)) * step
-  const ticks: number[] = []
-  for (let v = start; v <= end + step / 2; v += step) ticks.push(clean(v))
-  return ticks
-}
+// Bước và vạch "đẹp" dùng chung với ChartAxis của hai nền tảng
+export { niceStep, niceTicks } from '@shared/chartAxis'
 
 // Miền [tick đầu, tick cuối] cho dữ liệu
 export function niceDomain(min: number, max: number, targetTicks = 4): [number, number] {

@@ -33,6 +33,16 @@
   --accent-ink: #000000;
   /* Disabled text and icons (Fluent ≈ 36 %); disabled controls carry no solid fill. */
   --disabled: rgb(255 255 255 / 0.36);
+  /* Data colours of charts, in series order (IELTS Task 1, game charts): fixed per theme, never the mode accent;
+     each ≥ 3:1 on surface, surface-2 and layer (WCAG 1.4.11, ui_contrast.py group "chart"). */
+  --chart-1: #60cdff;
+  --chart-2: #f7a072;
+  --chart-3: #6ccb5f;
+  --chart-4: #ff99a4;
+  --chart-5: #c3a7f0;
+  --chart-6: #f2c94c;
+  --chart-7: #4fd6c8;
+  --chart-8: #c8c8c8;
   /* CEFR level colours (text); badges use a 16 % tint of the same colour as background. */
   --cefr-a1: #6ccb5f;
   --cefr-a2: #4fd6c8;
@@ -64,6 +74,14 @@
   --shadow-flyout: 0 8px 16px rgb(0 0 0 / 0.14);
   --accent: #005fb8; /* "Accent Dark 1" for light theme */
   --accent-ink: #ffffff;
+  --chart-1: #005fb8;
+  --chart-2: #c24f00;
+  --chart-3: #0c6e0c;
+  --chart-4: #b42619;
+  --chart-5: #744da9;
+  --chart-6: #8a6d00;
+  --chart-7: #00727a;
+  --chart-8: #5d5d5d;
   --disabled: rgb(0 0 0 / 0.36);
   --cefr-a1: #0c6e0c;
   --cefr-a2: #00686f;
