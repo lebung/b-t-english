@@ -54,7 +54,9 @@ test("ISTQB: Ngôn ngữ đề thi – 'bi' cũ là Tiếng Việt, đổi sang 
 test('ISTQB: thẻ thiết lập lộ trình không còn chỗ chọn ngôn ngữ thứ hai', async ({ phone }) => {
   const { page } = phone
   await phone.open('/istqb', { prefs: { setup: { istqb: false, code: true } } })
-  const setup = page.getByTestId('setup-istqb')
+  // Thiết lập là dải gọn (PLAN UX 2.2); form nằm trong Sheet
+  await page.getByTestId('setup-open-istqb').click()
+  const setup = page.getByTestId('setup-sheet-istqb')
   await expect(setup).toBeVisible()
   await expect(setup.getByText('Song ngữ')).toHaveCount(0)
   await expect(setup.getByRole('switch')).toHaveCount(0)

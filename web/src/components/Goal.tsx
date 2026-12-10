@@ -6,6 +6,7 @@ import { localDay, streakOf, studyDays } from '../lib/daily'
 import { DAILY_CHOICES, daysUntil, type AccountPrefs } from '../lib/prefs'
 import { useApp } from '../store'
 import { usePrefs } from '../usePrefs'
+import { countdownText, paceHint } from '@shared/nextStep'
 import { Button, Card, Input, ProgressBar, Segmented, Sheet, cx } from './ui'
 
 export type GoalMode = 'istqb' | 'code'
@@ -13,26 +14,8 @@ export type GoalMode = 'istqb' | 'code'
 const EXAM_LABEL: Record<GoalMode, string> = { istqb: 'thi ISTQB CTFL', code: 'thi Java 1Z0-830' }
 const dateKey = (m: GoalMode) => (m === 'istqb' ? 'istqbExamDate' : 'certExamDate')
 
-export function countdownText(days: number | null): string {
-  if (days === null) return 'Chưa đặt ngày thi'
-  if (days > 1) return `Còn ${days} ngày tới ngày thi`
-  if (days === 1) return 'Thi ngày mai'
-  if (days === 0) return 'Thi hôm nay, chúc bạn may mắn!'
-  return 'Ngày thi đã qua, đặt ngày mới?'
-}
-
-// Gợi ý nhịp học theo số ngày còn lại: càng gần ngày thi càng nên làm đề chuẩn
-export function paceHint(days: number | null, mode: GoalMode): string | null {
-  if (days === null || days < 0) return null
-  if (mode === 'istqb') {
-    if (days <= 3) return 'Sát ngày thi: làm 1 đề chuẩn mỗi ngày, xem lại câu sai, nghỉ ngơi đủ.'
-    if (days <= 14) return 'Hai tuần cuối: xen kẽ đề chuẩn 40 câu và luyện LO yếu.'
-    return 'Còn nhiều thời gian: học theo LO, luyện thích ứng mỗi ngày, mỗi tuần 1 đề chuẩn.'
-  }
-  if (days <= 3) return 'Sát ngày thi: làm lại câu sai và 1 bài thi thử.'
-  if (days <= 14) return 'Hai tuần cuối: cứ 2–3 ngày làm một bài thi thử 50 câu.'
-  return 'Còn nhiều thời gian: học hết 11 bài và luyện theo từng mảng.'
-}
+// Đếm ngược và nhịp học dùng chung hai nền tảng (PLAN UX 2.2): src/shared/nextStep.ts
+export { countdownText, paceHint }
 
 export function SetupForm({
   mode,
@@ -102,11 +85,17 @@ export function TodayCard({
   mode,
   answeredByDay,
   next,
+  compact = false,
 }: {
   mode: GoalMode
   answeredByDay: Map<string, number>
   /** Việc nên làm ngay, đã cá nhân hoá theo dữ liệu của người học */
   next: NextStep | null
+  /**
+   * Trang đã có NextStepCard (PLAN UX 2.2): thẻ chỉ còn số liệu (không nút chính, nhịp học nằm ở NextStepCard);
+   * chưa thiết lập thì là một dải gọn "Thiết lập lộ trình · 30 giây" với nút phụ mở Sheet, không chiếm màn đầu.
+   */
+  compact?: boolean
 }) {
   const cache = useApp((s) => s.cache)
   const [prefs, update] = usePrefs()
@@ -116,7 +105,47 @@ export function TodayCard({
   const done = answeredByDay.get(localDay(now)) ?? 0
   const goal = prefs.dailyQuestions
   const days = daysUntil(prefs[dateKey(mode)], now)
-  const pace = paceHint(days, mode)
+  const pace = compact ? null : paceHint(days, mode)
+  const [setupOpen, setSetupOpen] = useState(false)
+
+  if (!prefs.setup[mode] && compact)
+    return (
+      <Card padding="sm">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2" data-testid={`setup-${mode}`}>
+          <Target className="size-5 shrink-0 text-accent" />
+          <div className="min-w-32 flex-1">
+            <div className="text-sm font-semibold">Thiết lập lộ trình · 30 giây</div>
+            <div className="text-caption text-muted">Ngày thi và số câu mỗi ngày để app gợi ý đúng nhịp.</div>
+          </div>
+          <Button size="sm" className="ml-auto" onClick={() => setSetupOpen(true)} data-testid={`setup-open-${mode}`}>
+            Thiết lập
+          </Button>
+        </div>
+        <Sheet open={setupOpen} onClose={() => setSetupOpen(false)} title="Thiết lập lộ trình">
+          <div data-testid={`setup-sheet-${mode}`}>
+            <p className="mb-3 text-sm text-muted">Thiết lập được lưu theo tài khoản và đổi lại được bất cứ lúc nào.</p>
+            <SetupForm
+              mode={mode}
+              prefs={prefs}
+              onSave={(p) => {
+                update(p)
+                setSetupOpen(false)
+              }}
+            />
+            <Button
+              variant="ghost"
+              className="mt-2 w-full"
+              onClick={() => {
+                update({ setup: { ...prefs.setup, [mode]: true } })
+                setSetupOpen(false)
+              }}
+            >
+              Bỏ qua, để sau
+            </Button>
+          </div>
+        </Sheet>
+      </Card>
+    )
 
   if (!prefs.setup[mode])
     return (

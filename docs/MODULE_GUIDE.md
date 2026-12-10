@@ -137,7 +137,12 @@ export const feedbackPrompt = jsonPrompt<Input, Output>({
   - Cỡ chữ theo thang đặt tên theo vai trò (`text-caption`, `text-body`…), không dùng cỡ tùy ý như `text-[11px]`.
   - Không gradient, kính mờ (`backdrop-blur`) hay glow; bóng chỉ `--shadow` và `--shadow-flyout`.
   - Dùng component chung (`@/components/ui`, kit của module) trước; thiếu biến thể thì thêm vào component chung, không tự dựng trong màn. Đầu trang dùng `PageHeader`.
-  - Mỗi màn đúng một nút chính; các hành động khác là nút phụ hoặc liên kết.
+  - Mỗi màn đúng một nút chính (luật PLAN UX 2.2); các hành động khác là nút phụ hoặc liên kết:
+    - nút "Tạo … bằng AI" luôn là nút phụ;
+    - ở 1024×680 (máy tính) và 390×844 (điện thoại) việc chính nằm trong màn đầu, không cần cuộn;
+    - trang đầu của một chế độ mở bằng khối "Việc tiếp theo" (`NextStepCard`): một câu nói việc gì, vì sao, mất bao lâu; một nút chính; tối đa hai liên kết phụ. Có bài dở thì chính thẻ này hiện "Làm tiếp", không có thẻ "Làm tiếp" riêng. Thứ tự ưu tiên: bài dở → việc của kế hoạch hôm nay → thiết lập (thiết lập là dải gọn với nút phụ, không giành nút chính);
+    - luật chọn việc và lời nằm ở `src/shared/nextStep.ts` (ISTQB: `istqbNextStep`), chung hai nền tảng; ánh xạ việc sang đường dẫn làm ở tầng giao diện;
+    - số liệu trên trang làm việc là một hàng 3–4 con số (`StatStrip`), không phải lưới ô số đứng trước việc cần làm.
   - Điện thoại: vùng bấm ít nhất 44px mỗi chiều, hành động chính ở nửa dưới màn.
   - Chuyển động nhẹ, chỉ để đáp lại thao tác (150–250ms), tôn trọng chế độ giảm chuyển động.
   - Icon dùng `lucide-react`.

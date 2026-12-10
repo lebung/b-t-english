@@ -31,14 +31,18 @@ import { chapterLabel, ISTQB_TERMS, kLabel, readinessStatus } from '@shared/istq
 import { NAMES } from '@shared/names'
 import { isGradedMode } from '@shared/istqbResult'
 import { scoreTrendOf, SCORE_TREND_VI } from '@modules/istqb/shared/report'
-import { TodayCard, type NextStep } from '../../components/Goal'
+import { TodayCard } from '../../components/Goal'
+import { NextStepCard, StatStrip } from '../../components/NextStep'
+import { istqbNextStep, paceHint, type IstqbNextKind } from '@shared/nextStep'
+import { daysUntil } from '../../lib/prefs'
+import { usePrefs } from '../../usePrefs'
 import { Button, Card, Chip, Empty, ListCard, SectionTitle, Sheet, Stat, cx } from '../../components/ui'
 import { istqbAnsweredByDay } from '../../lib/daily'
 import { modeLabel } from '../../lib/istqb'
 import { dateVi, Delta, PASS_PCT, softTone, toneOf, TrendChart, TrendLegend } from '../../lib/istqb-analysis/kit'
 import { homeOverview } from '../../lib/istqb-analysis/views'
 import { useApp } from '../../store'
-import { BandChip, GroupBar, loadRun, loName, SYLLABUS, useIstqb } from './parts'
+import { BandChip, GroupBar, loadPrefs, loadRun, loName, SYLLABUS, useIstqb } from './parts'
 
 // Lối vào một phần của mode ISTQB
 function EntryCard({ to, icon: Icon, title, body }: { to: string; icon: LucideIcon; title: string; body: string }) {
@@ -72,6 +76,7 @@ export default function IstqbHome() {
   const [help, setHelp] = useState(false)
   const { done, mastery, questions } = useIstqb()
   const run = loadRun(userId)
+  const [prefs] = usePrefs()
   const data = useMemo(() => {
     const readiness = readinessOf(done, SYLLABUS.los, SYLLABUS.exam.passPercent)
     const stats = historyStats(done)
@@ -98,49 +103,48 @@ export default function IstqbHome() {
   const { readiness, stats } = data
   const status = readinessStatus(readiness)
   const byDay = useMemo(() => istqbAnsweredByDay(cache), [cache])
-  // Việc nên làm tiếp, theo dữ liệu riêng của người học
+  // Việc tiếp theo (PLAN UX 2.2): bài dở → đề chuẩn đầu tiên → LO yếu nhất → luyện thích ứng; luật ở src/shared
   const weakLo = data.weakest.find((m) => m.pct < SYLLABUS.exam.passPercent)
-  const next: NextStep | null = run
-    ? null
-    : stats.standardAttempts === 0
+  const practiceSize = loadPrefs().size
+  const plan = istqbNextStep({
+    run: run
       ? {
-          label: 'Làm đề thi thử chuẩn đầu tiên',
-          hint: 'Để biết bạn đang ở đâu so với mức đạt 65%',
-          icon: <ClipboardList className="size-5" />,
-          onClick: () => navigate('/istqb/practice'),
+          title: modeLabel(run),
+          answered: run.items.filter((x) => x.given.length > 0).length,
+          total: run.items.length,
+          remainingSec: run.instant ? null : run.config.minutes * 60 - run.durationSec,
         }
-      : weakLo
-        ? {
-            // Tên LO tiếng Việt dài nên nằm ở dòng gợi ý, nhãn nút giữ ngắn
-            label: 'Luyện LO yếu nhất',
-            hint: `${loName(weakLo.lo).title} (${weakLo.lo}) · đang đúng ${weakLo.correct}/${weakLo.answered}`,
-            icon: <Target className="size-5" />,
-            onClick: () => navigate(`/istqb/practice?lo=${encodeURIComponent(weakLo.lo)}`),
-          }
-        : {
-            label: 'Luyện thích ứng hôm nay',
-            hint: 'App chọn câu theo điểm yếu và câu bạn chưa gặp',
-            icon: <Target className="size-5" />,
-            onClick: () => navigate('/istqb/practice'),
-          }
+      : null,
+    standardAttempts: stats.standardAttempts,
+    weakLo: weakLo
+      ? { lo: weakLo.lo, title: loName(weakLo.lo).title, correct: weakLo.correct, answered: weakLo.answered }
+      : null,
+    exam: SYLLABUS.exam,
+    practiceSize,
+    loSize: Math.min(practiceSize, 10),
+  })
+  // Ánh xạ việc sang đường dẫn ở tầng giao diện; ngôn ngữ đề thi chọn ở trang Luyện thi ngay trước khi bắt đầu (2.4)
+  const goNext = (kind: IstqbNextKind) => {
+    if (kind === 'resume') navigate('/istqb/exam')
+    else if (kind === 'weak-lo' && weakLo) navigate(`/istqb/practice?lo=${encodeURIComponent(weakLo.lo)}`)
+    else navigate('/istqb/practice')
+  }
+  // Nhịp học theo ngày thi; số ngày còn lại đã có ở thẻ Hôm nay ngay dưới
+  const pace = paceHint(daysUntil(prefs.istqbExamDate, new Date()), 'istqb')
+  const nextIcon = {
+    resume: <PlayCircle className="size-5" />,
+    'first-standard': <ClipboardList className="size-5" />,
+    standard: <ClipboardList className="size-5" />,
+    'weak-lo': <Target className="size-5" />,
+    adaptive: <Target className="size-5" />,
+  }[plan.kind]
 
   return (
     <div className="space-y-3">
-      {run && (
-        <Card tone="accent" className="flex flex-wrap items-center gap-3">
-          <PlayCircle className="size-6 shrink-0 text-accent" />
-          {/* Cỡ chữ lớn không đủ chỗ thì "Làm tiếp" xuống hàng, không bóp chữ thành cột */}
-          <div className="min-w-24 flex-1">
-            <div className="text-sm font-semibold">Bài đang làm dở</div>
-            <div className="truncate text-caption text-muted">{run.config.title}</div>
-          </div>
-          <Button variant="primary" className="ml-auto shrink-0" onClick={() => navigate('/istqb/exam')}>
-            Làm tiếp
-          </Button>
-        </Card>
-      )}
+      {/* Một nút chính trên trang: thẻ Việc tiếp theo; bài dở cũng hiện ở đây ("Làm tiếp") */}
+      <NextStepCard plan={plan} onAction={goNext} icon={nextIcon} note={pace} testId="istqb-next" />
 
-      <TodayCard mode="istqb" answeredByDay={byDay} next={next} />
+      <TodayCard mode="istqb" answeredByDay={byDay} next={null} compact />
 
       <Card>
         <div className="mb-2 flex items-center gap-2">
@@ -205,13 +209,8 @@ export default function IstqbHome() {
       </Card>
 
       <div className="grid grid-cols-2 gap-2">
-        <Button
-          variant="primary"
-          size="lg"
-          icon={<ClipboardList className="size-5" />}
-          onClick={() => navigate('/istqb/practice')}
-        >
-          Thi thử
+        <Button size="lg" icon={<ClipboardList className="size-5" />} onClick={() => navigate('/istqb/practice')}>
+          {NAMES.istqb.practice.vi}
         </Button>
         <Button size="lg" onClick={() => navigate('/istqb/learn')}>
           Học bài
@@ -237,22 +236,16 @@ export default function IstqbHome() {
         </Empty>
       ) : (
         <Card>
-          <div className="grid grid-cols-3 gap-2">
-            <Stat label="Số đề" value={stats.standardAttempts} />
-            <Stat label="Trung bình" value={`${stats.avgPct ?? 0}%`} />
-            <Stat label="Gần nhất" value={`${stats.latestPct ?? 0}%`} />
-            <Stat label="Cao nhất" value={`${stats.bestPct ?? 0}%`} />
-            <Stat label="Tỷ lệ đạt" value={`${stats.passRate ?? 0}%`} />
-            <Stat
-              label="Xu hướng"
-              value={
-                stats.improvementPerExam === null
-                  ? '–'
-                  : `${stats.improvementPerExam > 0 ? '+' : ''}${stats.improvementPerExam}`
-              }
-              hint="điểm % mỗi đề"
-            />
-          </div>
+          {/* Một hàng 4 con số (PLAN UX 2.2); cao nhất và xu hướng chi tiết ở trang Phân tích */}
+          <StatStrip
+            testId="istqb-std-stats"
+            items={[
+              { label: 'Số đề', value: stats.standardAttempts },
+              { label: 'Trung bình', value: `${stats.avgPct ?? 0}%` },
+              { label: 'Gần nhất', value: `${stats.latestPct ?? 0}%` },
+              { label: 'Tỷ lệ đạt', value: `${stats.passRate ?? 0}%` },
+            ]}
+          />
           <p className="mt-2 text-caption text-muted">{SCORE_TREND_VI[data.trend]}</p>
           {ov.latestStd && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-sm" data-testid="istqb-latest-std">
