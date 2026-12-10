@@ -126,7 +126,7 @@ export default function LibraryPage() {
             ? [
                 { label: L('Listening level', 'Trình độ nghe'), value: level ?? '—' },
                 { label: L('Practised', 'Đã luyện'), value: `${done.length}/${tracks.length}` },
-                { label: L('Average best score', 'Điểm cao nhất TB'), value: pct(avgBest) },
+                { label: L('Average best score', 'Điểm cao nhất trung bình'), value: pct(avgBest) },
               ]
             : undefined
         }

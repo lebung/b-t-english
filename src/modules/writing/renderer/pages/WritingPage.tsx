@@ -88,7 +88,7 @@ function Picker({ catalog }: { catalog: Query<WritingCatalog> }) {
           title: L('Writing', 'Viết'),
           subtitle: L(
             'Writing Workshop · Write, get detailed feedback, fix your own mistakes and watch your scores grow.',
-            'Xưởng viết · Viết bài, nhận nhận xét chi tiết, tự sửa lỗi và theo dõi điểm số tiến bộ.',
+            'Xưởng viết · Viết bài, được nhận xét chi tiết, tự sửa lỗi và theo dõi điểm số tiến bộ.',
           ),
           actions: (
             <>

@@ -164,18 +164,19 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-4">
           <Card>
-            <div className="mb-2 flex flex-wrap items-center gap-2 text-caption text-muted">
-              <Badge tone="accent">
-                <meta.icon className="size-3" />
-                {tx(meta)}
-              </Badge>
-              {prompt && <CefrBadge level={prompt.cefr} />}
-              {prompt && (
+            {/* Viết tự do: không lặp chip dạng bài – tiêu đề và ô Dạng bài đã nói (p-en-b-21) */}
+            {prompt && (
+              <div className="mb-2 flex flex-wrap items-center gap-2 text-caption text-muted">
+                <Badge tone="accent">
+                  <meta.icon className="size-3" />
+                  {tx(meta)}
+                </Badge>
+                <CefrBadge level={prompt.cefr} />
                 <span>
                   {prompt.minWords}–{prompt.maxWords} {L('words', 'từ')}
                 </span>
-              )}
-            </div>
+              </div>
+            )}
             <h1 className="font-display text-2xl font-semibold">
               {prompt ? prompt.title : L('Free writing', 'Viết tự do')}
             </h1>

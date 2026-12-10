@@ -396,7 +396,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
               className="mb-1 flex items-center gap-2 text-body font-bold"
               style={{ color: speaker?.color ?? '#cbd5e1' }}
             >
-              {speaker ? speaker.name : <span className="italic">{L('Narrator', 'Người dẫn chuyện')}</span>}
+              {speaker ? speaker.name : <span className="italic">{L('Narrator', 'Người dẫn truyện')}</span>}
               <span className="ml-auto flex items-center gap-1 text-white/60" onClick={(e) => e.stopPropagation()}>
                 <SpeakButton text={line.text} gender={speaker?.voiceGender} />
               </span>
@@ -639,7 +639,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
                   )}
                 >
                   <span className="w-20 shrink-0 truncate pt-0.5 text-caption font-bold" style={{ color: c?.color }}>
-                    {c?.name ?? L('Narrator', 'Dẫn truyện')}
+                    {c?.name ?? L('Narrator', 'Người dẫn truyện')}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className={cx(!c && 'text-muted italic')}>

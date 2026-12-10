@@ -215,6 +215,9 @@ test('VOA video course: open a lesson, read the conversation, finish it; grammar
     await cdp.detach()
   }
   await expect(page.getByTestId('voa-offline')).toHaveCount(0)
+  // Lỗi tải tài nguyên trong lúc giả mất mạng là có chủ đích; bỏ đi để test sau (cùng phiên app) không đếm nhầm
+  for (let i = lq.consoleErrors.length - 1; i >= 0; i--)
+    if (/ERR_INTERNET_DISCONNECTED/.test(lq.consoleErrors[i] ?? '')) lq.consoleErrors.splice(i, 1)
   await page.getByTestId('voa-save-words').click()
   await page.getByTestId('voa-complete').click()
   await expect(page.getByTestId('voa-complete')).toHaveCount(0)

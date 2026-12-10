@@ -17,6 +17,8 @@ import {
   Textarea,
 } from '@/components/ui'
 import { useL } from '@/i18n'
+import { posLabel } from '@/lib/displayText'
+import { useLang } from '@/lib/store'
 import { api, useAction, type ApiError } from '@/lib/api'
 import type { HighlightColor, ReadingHighlight, RetellFeedback, SentenceExplanation } from '../../contract'
 import { HIGHLIGHT_CLASS, HIGHLIGHT_DOT } from './SelectionMenu'
@@ -24,6 +26,7 @@ import { HIGHLIGHT_CLASS, HIGHLIGHT_DOT } from './SelectionMenu'
 // Bảng từ vựng của bài
 export function GlossaryPanel({ glossary, passageId }: { glossary: GlossaryEntry[]; passageId: string }) {
   const L = useL()
+  const lang = useLang()
   return (
     <ul className="space-y-2" data-testid="reading-glossary">
       {glossary.map((g) => (
@@ -32,7 +35,13 @@ export function GlossaryPanel({ glossary, passageId }: { glossary: GlossaryEntry
             <div>
               <div className="font-display text-body-lg font-semibold">{g.word}</div>
               <div className="font-mono text-caption text-muted">
-                {g.ipa} · <span className="italic">{g.pos}</span>
+                {g.ipa}
+                {g.pos && (
+                  <span className="italic">
+                    {g.ipa ? ' · ' : ''}
+                    {posLabel(g.pos, lang)}
+                  </span>
+                )}
               </div>
             </div>
             <div className="flex">

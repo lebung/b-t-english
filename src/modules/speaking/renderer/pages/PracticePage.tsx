@@ -18,6 +18,7 @@ import { RoleplayPractice } from '../components/RoleplayPractice'
 import { ScenarioPractice } from '../components/ScenarioPractice'
 import { SentencePractice } from '../components/SentencePractice'
 import { KIND_META, useAiReady } from '../lib/shared'
+import { promptTitle } from '../lib/displayText'
 
 // Trang luyện một đề, chọn giao diện theo loại
 export default function PracticePage() {
@@ -66,10 +67,9 @@ export default function PracticePage() {
             <Badge tone="neutral">
               <Icon className="size-3" /> {tx(meta)}
             </Badge>
-            {prompt.source === 'cadence' && <Badge tone="info">Cadence (MIT)</Badge>}
           </>
         }
-        title={prompt.title}
+        title={promptTitle(prompt.title)}
         subtitle={prompt.scenario?.summary ?? prompt.instructionsVi}
       />
       {ai.ready && (

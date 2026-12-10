@@ -9,7 +9,8 @@ import type { DictionaryResult, ModuleId } from '@shared/types'
 import { useL } from '../../i18n'
 import { api, toApiError } from '../../lib/api'
 import { speak, stopSpeaking, useRecorder, type Accent, type Recording } from '../../lib/audio'
-import { useApp } from '../../lib/store'
+import { posLabel } from '../../lib/displayText'
+import { useApp, useLang } from '../../lib/store'
 import { Badge, Button, cx, IconButton, Spinner, useEscapeLayer } from '../ui'
 import { markSaved } from './savedMark'
 
@@ -192,6 +193,7 @@ export function WordPopover({
   accent?: Accent
 }) {
   const L = useL()
+  const lang = useLang()
   const [result, setResult] = useState<DictionaryResult | null | undefined>(undefined)
   const [aiLoading, setAiLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -252,7 +254,7 @@ export function WordPopover({
           <span className="block font-display text-subtitle font-semibold">{entry?.word ?? word}</span>
           {entry?.ipa && (
             <span className="block font-mono text-body text-muted">
-              {entry.ipa} {entry.pos && <span className="italic">· {entry.pos}</span>}
+              {entry.ipa} {entry.pos && <span className="italic">· {posLabel(entry.pos, lang)}</span>}
             </span>
           )}
         </span>

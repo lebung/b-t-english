@@ -186,7 +186,7 @@ export function WordEditor({
                   maxLength={80}
                   onChange={(e) => set('word', e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && void doLookup(false)}
-                  placeholder="e.g. resilient"
+                  placeholder={L('e.g. resilient', 'vd. resilient')}
                 />
                 <Button
                   icon={<BookOpen className="size-4" />}
@@ -243,7 +243,12 @@ export function WordEditor({
             />
           </Field>
           <Field label={L('Part of speech', 'Từ loại')}>
-            <Input value={d.pos} maxLength={40} onChange={(e) => set('pos', e.target.value)} placeholder="adjective" />
+            <Input
+              value={d.pos}
+              maxLength={40}
+              onChange={(e) => set('pos', e.target.value)}
+              placeholder={L('e.g. adjective', 'vd. tính từ')}
+            />
           </Field>
           <Field label="CEFR">
             <Select value={d.cefr} onChange={(e) => set('cefr', e.target.value as Cefr | '')}>

@@ -22,7 +22,8 @@ import {
 import { SpeakButton } from '@/components/learning'
 import { useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
-import { useApp } from '@/lib/store'
+import { posLabel } from '@/lib/displayText'
+import { useApp, useLang } from '@/lib/store'
 import { levelWordToSave, pickLevelExample } from '../lib/levelWords'
 
 const PAGE = 30
@@ -30,6 +31,7 @@ const PAGE = 30
 // Duyệt từ theo cấp CEFR và thêm vào sổ
 export function LevelsPanel({ onAdded, onOpen }: { onAdded: () => void; onOpen: (item: VocabItem) => void }) {
   const L = useL()
+  const lang = useLang()
   const navigate = useNavigate()
   // Từ đang lưu lẻ và từ vừa lưu (hiện "đã có" ngay, trước khi danh sách tải lại)
   const [savingWord, setSavingWord] = useState<string | null>(null)
@@ -209,7 +211,7 @@ export function LevelsPanel({ onAdded, onOpen }: { onAdded: () => void; onOpen: 
                     <span className="flex flex-wrap items-baseline gap-x-2">
                       <span className="font-display text-lg font-semibold">{w.word}</span>
                       {w.ipa && <span className="font-mono text-caption text-muted">{w.ipa}</span>}
-                      <span className="text-caption text-faint">{w.pos.join(', ')}</span>
+                      <span className="text-caption text-faint">{w.pos.map((p) => posLabel(p, lang)).join(', ')}</span>
                     </span>
                     <span className="mt-0.5 block text-body">{w.meaningsVi.join('; ')}</span>
                     {ex && (

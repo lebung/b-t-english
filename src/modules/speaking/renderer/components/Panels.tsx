@@ -113,7 +113,8 @@ export function MetricsPanel({
           {L('Measurement details', 'Chi tiết số đo')}
           {!open && (
             <span className="ml-auto text-caption font-normal text-muted tabular-nums">
-              {measured.durationSec}s · {measured.wordsPerMinute ?? '—'} {L('wpm', 'từ/phút')}
+              {L(`${measured.durationSec}s`, `${measured.durationSec} giây`)} · {measured.wordsPerMinute ?? '—'}{' '}
+              {L('wpm', 'từ/phút')}
             </span>
           )}
         </button>

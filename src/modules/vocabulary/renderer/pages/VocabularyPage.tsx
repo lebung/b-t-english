@@ -132,8 +132,8 @@ export default function VocabularyPage() {
             icon={<Library />}
             title={L('Vocabulary', 'Từ vựng')}
             subtitle={L(
-              'Every word you save is scheduled with spaced repetition (FSRS).',
-              'Mọi từ bạn lưu đều được lên lịch ôn theo phương pháp lặp lại ngắt quãng (FSRS).',
+              'Every word you save gets a review date just before you would forget it.',
+              'Từ đã lưu sẽ được hẹn ngày ôn đúng lúc bạn sắp quên.',
             )}
             actions={
               <>

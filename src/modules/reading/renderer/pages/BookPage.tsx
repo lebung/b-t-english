@@ -157,7 +157,7 @@ export default function BookPage() {
                   )}
                   <span className="shrink-0 text-caption text-muted tabular-nums">
                     {c.quizTotal ? `${L('quiz', 'câu hỏi')} ${c.quizCorrect}/${c.quizTotal} · ` : ''}
-                    {c.wpm ? `${c.wpm} wpm · ` : ''}
+                    {c.wpm ? L(`${c.wpm} wpm · `, `${c.wpm} từ/phút · `) : ''}
                     {fmt.number(c.words)} {L('words', 'từ')}
                   </span>
                 </button>

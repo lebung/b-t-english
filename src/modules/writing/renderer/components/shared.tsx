@@ -106,7 +106,7 @@ export function MetricsPanel({
   const rows: [string, string | number][] = [
     [L('Words', 'Số từ'), metrics.words],
     [L('Sentences', 'Số câu'), metrics.sentences],
-    [L('Avg. sentence length', 'Độ dài câu TB'), metrics.avgSentenceLength],
+    [L('Avg. sentence length', 'Độ dài câu trung bình'), metrics.avgSentenceLength],
     [L('Lexical diversity', 'Độ đa dạng từ'), `${Math.round(metrics.lexicalDiversity * 100)}%`],
     [L('Long words (7+ letters)', 'Từ dài (7+ chữ)'), `${Math.round(metrics.longWordRatio * 100)}%`],
     [L('Linking words', 'Từ nối'), metrics.linkingWords],

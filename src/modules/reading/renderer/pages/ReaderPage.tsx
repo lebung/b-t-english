@@ -517,7 +517,7 @@ function Reader({ view }: { view: PassageView }) {
                   <ResultStat
                     icon={<Gauge className="size-5 text-accent" />}
                     label={L('Speed', 'Tốc độ')}
-                    value={`${result.entry.wpm} wpm`}
+                    value={L(`${result.entry.wpm} wpm`, `${result.entry.wpm} từ/phút`)}
                     sub={
                       result.entry.wpm >= LEVEL_WPM[passage.cefr]
                         ? L(`On target for ${passage.cefr}`, `Đạt chuẩn ${passage.cefr}`)
@@ -614,7 +614,7 @@ function Reader({ view }: { view: PassageView }) {
               <ul className="space-y-1 tabular-nums">
                 {view.history.slice(0, 5).map((h) => (
                   <li key={h.id} className="flex justify-between text-muted">
-                    <span>{h.wpm} wpm</span>
+                    <span>{L(`${h.wpm} wpm`, `${h.wpm} từ/phút`)}</span>
                     <span>
                       {h.quizCorrect}/{h.quizTotal}
                     </span>

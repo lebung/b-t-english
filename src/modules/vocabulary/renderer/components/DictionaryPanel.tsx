@@ -6,7 +6,8 @@ import { AiBadge, SpeakButton } from '@/components/learning'
 import { Badge, Button, CefrBadge, cx, EmptyState, ErrorState, Input, Spinner } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, type ApiError } from '@/lib/api'
-import { useApp } from '@/lib/store'
+import { posLabel } from '@/lib/displayText'
+import { useApp, useLang } from '@/lib/store'
 
 // Ô tìm và danh sách kết quả từ điển
 export function DictionaryPanel({ initialWord, onSaved }: { initialWord?: string; onSaved: () => void }) {
@@ -142,6 +143,7 @@ export function DictionaryPanel({ initialWord, onSaved }: { initialWord?: string
 // Một mục từ điển, có giải thích AI và lưu
 function Entry({ word, onSaved }: { word: string; onSaved: () => void }) {
   const L = useL()
+  const lang = useLang()
   const [result, setResult] = useState<DictionaryResult | null | undefined>(undefined)
   const [error, setError] = useState<ApiError | null>(null)
   const [aiLoading, setAiLoading] = useState(false)
@@ -236,7 +238,13 @@ function Entry({ word, onSaved }: { word: string; onSaved: () => void }) {
                 )}
               </div>
               <div className="mt-1 font-mono text-muted">
-                {e.ipa !== '-' && e.ipa} {e.pos !== '-' && <span className="italic">· {e.pos}</span>}
+                {e.ipa !== '-' && e.ipa}{' '}
+                {posLabel(e.pos, lang) && (
+                  <span className="italic">
+                    {e.ipa !== '-' ? '· ' : ''}
+                    {posLabel(e.pos, lang)}
+                  </span>
+                )}
               </div>
             </div>
             <SpeakButton text={e.word} size="sm" />

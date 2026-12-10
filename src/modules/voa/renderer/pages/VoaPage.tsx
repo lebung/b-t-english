@@ -8,6 +8,7 @@ import { Badge, Card, CefrBadge, ErrorState, LoadingBlock, ProgressBar, TabList,
 import { SectionTabs } from '@/components/shell/SectionTabs'
 import { useL } from '@/i18n'
 import { api, useApi } from '@/lib/api'
+import { voaCreditText } from '../lib/credit'
 
 // Danh sách bài theo Level 1 và Level 2
 export default function VoaPage() {
@@ -122,7 +123,7 @@ export default function VoaPage() {
           </>
         )}
         <p className="flex flex-wrap items-center gap-1 text-caption text-faint">
-          <Badge tone="neutral">Public domain</Badge> {data.credit}
+          <Badge tone="neutral">{L('Public domain', 'Phạm vi công cộng')}</Badge> {voaCreditText(data.credit, L, true)}
           <button
             type="button"
             className="inline-flex items-center gap-1 text-accent hover:underline"

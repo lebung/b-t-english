@@ -209,7 +209,7 @@ export function DictationStage({
         onRetry={() => restart()}
         onResubmit={() => void submit.run(lines).then(setResult)}
         onNext={onNext}
-        nextLabel={L('Shadow & review', 'Nói đuổi & ôn lại')}
+        nextLabel={L('Shadow', 'Nói đuổi')}
       />
     )
 

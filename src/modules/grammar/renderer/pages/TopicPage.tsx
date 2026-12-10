@@ -136,10 +136,6 @@ export default function TopicPage() {
                 <Languages className="size-4" /> {L('Explanation (Vietnamese)', 'Giải thích')}
               </div>
               <p className="leading-relaxed whitespace-pre-line">{topic.explanationVi}</p>
-              <div className="mt-4 rounded-card border border-line bg-surface-2 p-3 text-body">
-                <span className="mr-1 font-semibold text-accent">EN</span>
-                <span className="text-muted">{topic.summaryEn}</span>
-              </div>
             </Card>
             <Card>
               <div className="mb-3 flex items-center gap-2 text-caption font-semibold text-muted">

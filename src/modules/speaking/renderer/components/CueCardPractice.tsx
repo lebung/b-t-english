@@ -10,6 +10,7 @@ import { useRecorder, type Recording } from '@/lib/audio'
 import { useApp } from '@/lib/store'
 import type { SpeakingPromptView } from '../../contract'
 import { analysisOf, formatClock, transcribeSafe } from '../lib/shared'
+import { promptTitle } from '../lib/displayText'
 import { FeedbackPanel, MetricsPanel } from './Panels'
 import { SessionSummary } from './SessionSummary'
 
@@ -129,7 +130,7 @@ export function CueCardPractice({
       <Card className="relative overflow-hidden">
         <div className="relative">
           <div className="text-caption font-semibold text-muted">{L('Cue card', 'Thẻ đề')}</div>
-          <h2 className="mt-1 font-display text-subtitle font-semibold">{prompt.title}</h2>
+          <h2 className="mt-1 font-display text-subtitle font-semibold">{promptTitle(prompt.title)}</h2>
           {prompt.cueCard.length > 0 && (
             <ul className="mt-3 space-y-1.5">
               {prompt.cueCard.map((c, i) => (

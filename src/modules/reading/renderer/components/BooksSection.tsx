@@ -237,7 +237,7 @@ function BookStatsStrip({ stats, onChange }: { stats: BookStats; onChange: () =>
     {
       icon: Gauge,
       label: L('Average speed', 'Tốc độ trung bình'),
-      value: stats.averageWpm !== null ? `${stats.averageWpm} wpm` : '—',
+      value: stats.averageWpm !== null ? L(`${stats.averageWpm} wpm`, `${stats.averageWpm} từ/phút`) : '—',
       sub:
         stats.quizTotal > 0
           ? L(

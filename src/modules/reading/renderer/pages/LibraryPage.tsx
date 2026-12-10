@@ -168,7 +168,7 @@ export default function LibraryPage() {
                 { label: L('Reading level', 'Trình độ đọc'), value: data.readingLevel },
                 { label: L('Completed', 'Đã đọc'), value: fmt.number(data.stats.completed) },
                 {
-                  label: L('Average speed', 'Tốc độ TB'),
+                  label: L('Average speed', 'Tốc độ trung bình'),
                   value: data.stats.averageWpm
                     ? L(`${data.stats.averageWpm} wpm`, `${data.stats.averageWpm} từ/phút`)
                     : '—',
@@ -344,7 +344,7 @@ export default function LibraryPage() {
                         {h.title}
                       </button>
                       <span className="flex items-center gap-3 text-muted tabular-nums">
-                        <span>{h.wpm} wpm</span>
+                        <span>{L(`${h.wpm} wpm`, `${h.wpm} từ/phút`)}</span>
                         <span>{formatClock(h.seconds)}</span>
                         <span>
                           {h.quizCorrect}/{h.quizTotal}

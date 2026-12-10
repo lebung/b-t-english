@@ -10,6 +10,7 @@ import { useL, useTx } from '@/i18n'
 import { useApi } from '@/lib/api'
 import type { SpeakingPromptView } from '../../contract'
 import { KIND_META, formatClock } from '../lib/shared'
+import { promptTitle } from '../lib/displayText'
 
 /** Ngưỡng "đạt" của một câu khi chấm khớp từ (giống màu vạch tiến độ). */
 export const SPEAK_PASS = 0.8
@@ -150,7 +151,7 @@ export function SessionSummary({
         testId="speaking-next"
         title={
           next
-            ? L(`Next: ${next.title}`, `Bài tiếp theo: ${next.title}`)
+            ? L(`Next: ${promptTitle(next.title)}`, `Bài tiếp theo: ${promptTitle(next.title)}`)
             : L('Pick another practice', 'Chọn bài nói khác')
         }
         why={

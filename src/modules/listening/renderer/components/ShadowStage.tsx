@@ -16,7 +16,8 @@ import { Badge, Button, Card, ErrorState, Section, Toggle, cx } from '@/componen
 import { useL } from '@/i18n'
 import { ApiError, api, toApiError, useAction, useApi } from '@/lib/api'
 import { transcribe, type Recording } from '@/lib/audio'
-import { useApp } from '@/lib/store'
+import { posLabel } from '@/lib/displayText'
+import { useApp, useLang } from '@/lib/store'
 import type { ListeningSubmitResult } from '../../contract'
 import { useStopwatch, type TrackPlayer } from '../lib/usePlayer'
 import { StageResult } from './StageResult'
@@ -43,6 +44,7 @@ export function ShadowStage({
   onSaved: () => void
 }) {
   const L = useL()
+  const lang = useLang()
   const showHintsDefault = useApp((s) => s.settings?.showVietnameseHints ?? true)
   const [showVi, setShowVi] = useState(showHintsDefault)
   const [active, setActive] = useState(0)
@@ -300,7 +302,7 @@ export function ShadowStage({
                   <div>
                     <span className="font-semibold">{v.word}</span>{' '}
                     <span className="font-mono text-caption text-muted">{v.ipa}</span>{' '}
-                    <span className="text-caption text-faint italic">{v.pos}</span>
+                    <span className="text-caption text-faint italic">{posLabel(v.pos, lang)}</span>
                   </div>
                   <div className="flex shrink-0 items-center">
                     <SpeakButton text={v.word} accent={track.accent} />

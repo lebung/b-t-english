@@ -16,6 +16,7 @@ import { Badge, Button, Card, EmptyState, ErrorState, FilterChips, Input, Loadin
 import { useL, useTx } from '@/i18n'
 import { useApi } from '@/lib/api'
 import { useLang } from '@/lib/store'
+import { promptDescription, promptTitle } from '../lib/displayText'
 import type { SpeakingPromptView } from '../../contract'
 import { KIND_META, formatClock, useAiReady } from '../lib/shared'
 
@@ -52,7 +53,7 @@ function Home() {
     (p) =>
       (filter === 'all' || kindOf(p) === filter) &&
       (!level || p.cefr === level) &&
-      (!q || `${p.title} ${p.instructionsVi}`.toLowerCase().includes(q)),
+      (!q || `${p.title} ${promptDescription(p, lang)}`.toLowerCase().includes(q)),
   )
   const pronLessons = pron.data?.modules.flatMap((m) => m.lessons) ?? []
   const pronDone = pronLessons.filter((l) => l.completed).length
@@ -93,14 +94,14 @@ function Home() {
           first && (
             <ContinueCard
               label={continueLabel(pick.mode, myLevel, lang)}
-              title={first.title}
+              title={promptTitle(first.title)}
               meta={promptMeta(first)}
               action={L('Start speaking', 'Bắt đầu nói')}
               icon={<Play className="size-4" />}
               onAction={() => navigate(`/speaking/practice/${first.id}`)}
               more={rest.map((p) => ({
                 key: p.id,
-                title: p.title,
+                title: promptTitle(p.title),
                 meta: promptMeta(p),
                 onOpen: () => navigate(`/speaking/practice/${p.id}`),
               }))}
@@ -241,6 +242,7 @@ function Home() {
 // Thẻ một đề trong thư viện (LibraryCard chung): dạng bài ở trên, thời lượng ở chân; trạng thái chỉ khi đã luyện
 function PromptCard({ p, above, onOpen }: { p: SpeakingPromptView; above: boolean; onOpen: () => void }) {
   const L = useL()
+  const lang = useLang()
   const tx = useTx()
   const meta = KIND_META[p.source === 'cadence' ? 'scenario' : p.kind]
   const Icon = meta.icon
@@ -248,18 +250,17 @@ function PromptCard({ p, above, onOpen }: { p: SpeakingPromptView; above: boolea
   return (
     <LibraryCard
       testId={`speaking-prompt-${p.id}`}
-      title={p.title}
+      title={promptTitle(p.title)}
       cefr={p.cefr}
       above={above}
       kind={
         <>
           <Icon />
           {tx(meta)}
-          {p.source === 'cadence' && ' · Cadence'}
         </>
       }
       trailing={needsAi ? <Badge tone="accent">AI</Badge> : undefined}
-      description={p.scenario?.summary ?? p.instructionsVi}
+      description={promptDescription(p, lang)}
       meta={
         <span className="inline-flex items-center gap-1">
           <Clock className="size-3.5" />

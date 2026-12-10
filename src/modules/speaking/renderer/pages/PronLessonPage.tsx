@@ -37,9 +37,10 @@ import {
 import { useL } from '@/i18n'
 import { api, toApiError, useAction, useApi, type ApiError } from '@/lib/api'
 import { speak, type Recording } from '@/lib/audio'
-import { useApp } from '@/lib/store'
+import { useApp, useLang } from '@/lib/store'
 import type { PronCompleteResult, PronEstimateResult, PronLessonView } from '../../contract'
 import { AlignmentView, CadenceAttribution, PhonemeModal, TheoryView } from '../components/Pronunciation'
+import { pronLessonTitle, pronModuleTitle } from '../lib/displayText'
 import { noKeyError, transcribeSafe, useAiReady } from '../lib/shared'
 import type { PhonemeEntry } from '@shared/packs'
 
@@ -77,6 +78,7 @@ export default function PronLessonPage() {
 // Chọn kiểu bài: lý thuyết hay luyện từ
 function Lesson({ view, aiReady, onDone }: { view: PronLessonView; aiReady: boolean; onDone: () => void }) {
   const L = useL()
+  const lang = useLang()
   const navigate = useNavigate()
   const [phoneme, setPhoneme] = useState<PhonemeEntry | null>(null)
   const meta = TYPE_META[view.lesson.type]
@@ -97,8 +99,8 @@ function Lesson({ view, aiReady, onDone }: { view: PronLessonView; aiReady: bool
             )}
           </>
         }
-        title={view.lesson.title}
-        subtitle={view.module.title}
+        title={pronLessonTitle(view.lesson, lang)}
+        subtitle={pronModuleTitle(view.module, lang)}
         actions={
           <>
             <div className="flex flex-wrap gap-1">

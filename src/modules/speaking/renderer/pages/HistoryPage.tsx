@@ -24,6 +24,7 @@ export default function HistoryPage() {
   const sessions = data ?? []
   const totalSec = sessions.reduce((s, x) => s + x.measured.speakingSec, 0)
   const wpm = sessions.map((s) => s.measured.wordsPerMinute).filter((v): v is number => v !== null)
+  const avgWpm = wpm.length ? Math.round(wpm.reduce((a, b) => a + b, 0) / wpm.length) : null
   const update = (s: SpeakingSession) => setData((prev) => (prev ?? []).map((x) => (x.id === s.id ? s : x)))
 
   return (
@@ -47,10 +48,13 @@ export default function HistoryPage() {
         <>
           <div className="mb-6 grid gap-3 sm:grid-cols-3">
             <StatTile label={L('Sessions', 'Số lượt')} value={sessions.length} />
-            <StatTile label={L('Time speaking', 'Thời gian nói')} value={`${Math.round(totalSec / 60)} min`} />
             <StatTile
-              label={L('Average speech rate', 'Tốc độ nói TB')}
-              value={wpm.length ? `${Math.round(wpm.reduce((a, b) => a + b, 0) / wpm.length)} wpm` : '—'}
+              label={L('Time speaking', 'Thời gian nói')}
+              value={L(`${Math.round(totalSec / 60)} min`, `${Math.round(totalSec / 60)} phút`)}
+            />
+            <StatTile
+              label={L('Average speech rate', 'Tốc độ nói trung bình')}
+              value={avgWpm !== null ? L(`${avgWpm} wpm`, `${avgWpm} từ/phút`) : '—'}
             />
           </div>
           <div className="space-y-2">

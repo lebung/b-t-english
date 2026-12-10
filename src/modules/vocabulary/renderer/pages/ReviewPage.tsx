@@ -22,6 +22,7 @@ import { useFormat, useL, useTx } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { speak, stopSpeaking } from '@/lib/audio'
 import { formatIntervalLabel } from '@/lib/displayText'
+import { posLabel } from '@/lib/displayText'
 import { useApp, useLang } from '@/lib/store'
 import { RATINGS, readPref, SOURCE_LABEL, writePref } from '../lib/labels'
 import { Highlight } from '../components/bits'
@@ -210,6 +211,7 @@ export default function ReviewPage() {
 // Thẻ ôn có mặt trước và mặt sau
 function Flashcard({ card, flipped, onFlip }: { card: DueCard; flipped: boolean; onFlip: () => void }) {
   const L = useL()
+  const lang = useLang()
   const tx = useTx()
   return (
     <div
@@ -242,7 +244,12 @@ function Flashcard({ card, flipped, onFlip }: { card: DueCard; flipped: boolean;
         </div>
         <div className="mt-2 flex items-center gap-2 font-mono text-muted">
           {card.ipa}
-          {card.pos && <span className="font-sans text-body italic">· {card.pos}</span>}
+          {card.pos && (
+            <span className="font-sans text-body italic">
+              {card.ipa ? '· ' : ''}
+              {posLabel(card.pos, lang)}
+            </span>
+          )}
           <SpeakButton text={card.word} />
         </div>
       </div>
@@ -354,7 +361,11 @@ function Summary({ results, onMore }: { results: Rated[]; onMore: () => void }) 
           value={`${total ? Math.round((remembered / total) * 100) : 0}%`}
           sub={L('rated Good or Easy', 'chấm Tốt hoặc Dễ')}
         />
-        <StatTile icon={<Clock />} label={L('Avg. time', 'TB mỗi thẻ')} value={`${avgSec.toFixed(1)}s`} />
+        <StatTile
+          icon={<Clock />}
+          label={L('Avg. time', 'Trung bình mỗi thẻ')}
+          value={L(`${avgSec.toFixed(1)}s`, `${avgSec.toFixed(1).replace('.', ',')} giây`)}
+        />
       </div>
       <div className="mt-4 flex justify-center gap-2">
         {RATINGS.map((r) => (

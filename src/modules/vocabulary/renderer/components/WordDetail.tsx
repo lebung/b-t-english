@@ -6,7 +6,8 @@ import { SpeakButton } from '@/components/learning'
 import { Badge, Button, CefrBadge, ConfirmDialog, cx, Modal } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, toApiError } from '@/lib/api'
-import { useApp } from '@/lib/store'
+import { posLabel } from '@/lib/displayText'
+import { useApp, useLang } from '@/lib/store'
 import { REVIEW_STATE_LABEL, SOURCE_LABEL } from '../lib/labels'
 import { Highlight, StrengthMeter } from './bits'
 
@@ -25,6 +26,7 @@ export function WordDetail({
   onDeleted: (id: number) => void
 }) {
   const L = useL()
+  const lang = useLang()
   const tx = useTx()
   const fmt = useFormat()
   const [confirm, setConfirm] = useState(false)
@@ -95,7 +97,7 @@ export function WordDetail({
           <div className="flex flex-wrap items-center gap-3">
             <SpeakButton text={item.word} size="sm" />
             {item.ipa && <span className="font-mono text-muted">{item.ipa}</span>}
-            {item.pos && <span className="text-muted italic">{item.pos}</span>}
+            {item.pos && <span className="text-muted italic">{posLabel(item.pos, lang)}</span>}
             <Badge tone="neutral">
               {tx(SOURCE_LABEL[item.sourceModule] ?? { en: item.sourceModule, vi: item.sourceModule })}
             </Badge>

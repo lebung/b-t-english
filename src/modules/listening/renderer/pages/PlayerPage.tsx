@@ -187,7 +187,7 @@ function TrackView({ detail, onSaved }: { detail: TrackDetail; onSaved: () => vo
             label: (
               <span className="inline-flex items-center gap-1.5">
                 <Mic className="size-4" />
-                3. {L('Shadow & review', 'Nói đuổi & ôn')}
+                3. {L('Shadow', 'Nói đuổi')}
                 {doneMark('shadow')}
               </span>
             ),

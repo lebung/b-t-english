@@ -18,14 +18,17 @@ import {
 } from '@/components/ui'
 import { useL } from '@/i18n'
 import { useApi } from '@/lib/api'
+import { useLang } from '@/lib/store'
 import type { PronLessonSummary } from '../../contract'
 import { CadenceAttribution, PhonemeCard, PhonemeModal } from '../components/Pronunciation'
+import { pronLessonTitle, pronModuleDescription, pronModuleTitle } from '../lib/displayText'
 
 const LESSON_ICON = { theory: BookOpen, practice: Dumbbell, exam: GraduationCap }
 
 // Trang lộ trình phát âm: các module và danh mục âm vị
 export default function PronPathPage() {
   const L = useL()
+  const lang = useLang()
   const navigate = useNavigate()
   const { data, error, loading, reload } = useApi('speaking:pronOverview', undefined, [])
   const [tab, setTab] = useState<'path' | 'phonemes'>('path')
@@ -59,7 +62,7 @@ export default function PronPathPage() {
               onClick={() => navigate(`/speaking/pronunciation/${next.id}`)}
               data-testid="pron-continue"
             >
-              {L('Continue', 'Học tiếp')}: {next.title}
+              {doneCount ? L('Continue', 'Học tiếp') : L('Start', 'Bắt đầu')}: {pronLessonTitle(next, lang)}
             </Button>
           )
         }
@@ -111,8 +114,8 @@ export default function PronPathPage() {
                           <div className="text-caption font-semibold text-muted">
                             {L('Module', 'Chặng')} {m.order}
                           </div>
-                          <h3 className="font-display text-lg font-semibold">{m.title}</h3>
-                          <p className="mt-0.5 text-body text-muted">{m.description}</p>
+                          <h3 className="font-display text-lg font-semibold">{pronModuleTitle(m, lang)}</h3>
+                          <p className="mt-0.5 text-body text-muted">{pronModuleDescription(m, lang)}</p>
                         </div>
                         <div className="flex flex-wrap gap-1">
                           {m.focusSymbols.map((s) => (
@@ -164,6 +167,7 @@ export default function PronPathPage() {
 // Ô một bài trong lộ trình
 function LessonTile({ l, highlight, onOpen }: { l: PronLessonSummary; highlight: boolean; onOpen: () => void }) {
   const L = useL()
+  const lang = useLang()
   const Icon = LESSON_ICON[l.type]
   return (
     <button
@@ -176,15 +180,18 @@ function LessonTile({ l, highlight, onOpen }: { l: PronLessonSummary; highlight:
     >
       <Icon className={cx('size-4 shrink-0', l.completed ? 'text-success' : 'text-muted')} />
       <div className="min-w-0 flex-1">
-        <div className="line-clamp-2 text-body font-medium" title={l.title}>
-          {l.title}
+        <div className="line-clamp-2 text-body font-medium" title={pronLessonTitle(l, lang)}>
+          {pronLessonTitle(l, lang)}
         </div>
         <div className="text-caption text-faint">
+          {/* Tên bài đã nói Luyện/Bài kiểm tra: dòng phụ chỉ còn số từ (không lặp, PLAN 4.11) */}
           {l.type === 'theory'
             ? L('Theory', 'Lý thuyết')
-            : l.type === 'practice'
-              ? L(`Practice · ${l.wordCount} words`, `Luyện · ${l.wordCount} từ`)
-              : L('Exam', 'Kiểm tra')}
+            : l.wordCount > 0
+              ? L(`${l.wordCount} words`, `${l.wordCount} từ`)
+              : l.type === 'practice'
+                ? L('Practice', 'Luyện')
+                : L('Exam', 'Kiểm tra')}
         </div>
       </div>
       {l.completed ? (

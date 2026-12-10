@@ -572,7 +572,7 @@ function Chapter({ view }: { view: BookChapterView }) {
                     <Stat
                       icon={<Gauge className="size-5 text-accent" />}
                       label={L('Speed', 'Tốc độ')}
-                      value={`${result.wpm} wpm`}
+                      value={L(`${result.wpm} wpm`, `${result.wpm} từ/phút`)}
                     />
                     <Stat
                       icon={<Clock className="size-5 text-muted" />}

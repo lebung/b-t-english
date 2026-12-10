@@ -391,7 +391,7 @@ test('very long input is capped with a visible counter and never breaks the layo
   await go(page, '/vocabulary')
   await page.getByTestId('vocab-add').click()
   const editor = page.getByTestId('vocab-editor')
-  await editor.getByPlaceholder('e.g. resilient').fill('Supercalifragilisticexpialidocious'.repeat(5))
+  await editor.getByPlaceholder(/(e\.g\.|vd\.) resilient/).fill('Supercalifragilisticexpialidocious'.repeat(5))
   await editor.getByLabel(/Notes|Ghi chú/).fill('n'.repeat(5000))
   expect((await editor.getByLabel(/Notes|Ghi chú/).inputValue()).length).toBe(1000)
   await expect(editor.getByText('1000/1000')).toBeVisible()

@@ -95,7 +95,7 @@ export default function HistoryPage() {
             <StatTile icon={<Sigma />} label={L('Words written', 'Số từ đã viết')} value={fmt.number(stats.words)} />
             <StatTile
               icon={<TrendingUp />}
-              label={L('Average score', 'Điểm TB')}
+              label={L('Average score', 'Điểm trung bình')}
               value={stats.avg !== null ? `${stats.avg}/10` : '—'}
               sub={stats.avg !== null ? <AiBadge /> : L('needs AI feedback', 'cần AI nhận xét')}
             />

@@ -268,7 +268,7 @@ test('your books: import a .txt book, read a chapter for XP, continue, delete', 
   // Thống kê đọc của mọi sách
   await expect(page.getByTestId('book-stats-chapters')).toContainText('1')
   await expect(page.getByTestId('book-stats-finished')).toContainText('0/1')
-  await expect(page.getByTestId('book-stats-speed')).toContainText('wpm')
+  await expect(page.getByTestId('book-stats-speed')).toContainText('từ/phút')
   await expect(page.getByTestId('book-stats-streak')).toContainText('1')
   await expect(page.getByTestId('book-stats-days').locator('[data-words]').last()).not.toHaveAttribute(
     'data-words',

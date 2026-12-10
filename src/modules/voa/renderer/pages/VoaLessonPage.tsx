@@ -28,6 +28,7 @@ import {
 } from '@/components/ui'
 import { useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
+import { voaCreditText } from '../lib/credit'
 import { useApp } from '@/lib/store'
 import { useOnline } from '@shared/useOnline'
 
@@ -292,7 +293,7 @@ export default function VoaLessonPage() {
           testId="voa-next-step"
         />
       )}
-      <p className="text-caption text-faint">{data.credit}</p>
+      <p className="text-caption text-faint">{voaCreditText(data.credit, L)}</p>
     </div>
   )
 }
