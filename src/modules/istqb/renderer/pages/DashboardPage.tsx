@@ -23,7 +23,6 @@ import { api, toApiError, useApi } from '@/lib/api'
 import type { ExamMode } from '../../shared/types'
 import {
   BandBadge,
-  CHAPTER_VI,
   CONFIDENCE,
   dateVi,
   mmss,
@@ -36,6 +35,8 @@ import {
 import { Kpi, Meter, Panel, PASS_PCT, Swatch, TrendChart } from '../components/kit'
 import { ReadinessCard } from '../components/ReadinessCard'
 import { nonNativePref, startDiagnostic } from '../diagnostic'
+import { chapterLabel, kLabel, recentStandardRange } from '../labels'
+import { useLoTitles } from '../loTitles'
 
 const TREND_VI = {
   improved: { vi: 'Tiến bộ', tone: 'success' },
@@ -59,6 +60,7 @@ const heat = (v: number | null | undefined) =>
 // Trang phân tích các bài đã nộp
 export default function IstqbDashboardPage() {
   const navigate = useNavigate()
+  const titles = useLoTitles()
   const [mode, setMode] = useState<ExamMode | ''>('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -277,15 +279,15 @@ export default function IstqbDashboardPage() {
       </Panel>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <ReadinessCard r={r} />
+        <ReadinessCard r={r} range={filtered ? null : recentStandardRange(data.trend.slice().reverse())} />
         <div className="space-y-6">
           <Panel title="Theo chương và cấp K" icon={Layers}>
             <div className="space-y-0.5">
               {data.chapters.map((c) => (
                 <Meter
                   key={c.key}
-                  label={`Chương ${c.key}`}
-                  title={CHAPTER_VI[Number(c.key)]}
+                  label={chapterLabel(c.key, 'short')}
+                  title={chapterLabel(c.key)}
                   value={c.answered ? c.pct : null}
                   detail={c.answered ? `${c.correct}/${c.answered}` : undefined}
                 />
@@ -294,7 +296,7 @@ export default function IstqbDashboardPage() {
               {data.kLevels.map((k) => (
                 <Meter
                   key={k.key}
-                  label={k.key}
+                  label={kLabel(k.key)}
                   value={k.answered ? k.pct : null}
                   title={k.answered ? CONFIDENCE[k.confidence] : undefined}
                   detail={k.answered ? `${k.correct}/${k.answered}` : undefined}
@@ -361,9 +363,9 @@ export default function IstqbDashboardPage() {
         <ul className="divide-y divide-line">
           {data.critical.map((c) => (
             <li key={c.lo} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5 text-body">
-              <span className="w-20 shrink-0 font-semibold tabular-nums">{c.lo}</span>
-              <span className="min-w-[12rem] flex-1 text-caption text-muted" lang="en">
-                {c.text}
+              <span className="w-20 shrink-0 text-caption text-muted tabular-nums">{c.lo}</span>
+              <span className="min-w-[12rem] flex-1" title={c.text} lang={titles.get(c.lo) ? undefined : 'en'}>
+                {titles.get(c.lo) ?? c.text}
               </span>
               {c.recurring && <Badge tone="danger">sai lặp lại qua nhiều phiên</Badge>}
               {c.misconception && <Badge tone="warning">{PATTERN_VI[c.misconception] ?? c.misconception}</Badge>}
@@ -477,7 +479,7 @@ export default function IstqbDashboardPage() {
       </div>
 
       <Panel
-        title="Xu hướng theo Learning Objective"
+        title="Xu hướng theo mục tiêu học (LO)"
         icon={GitCompareArrows}
         subtitle="3 bài gần nhất so với các bài trước"
         testId="istqb-lo-trend"
@@ -524,8 +526,12 @@ export default function IstqbDashboardPage() {
                           : 'chưa kiểm chứng – có thể do nhớ câu'}
                       </span>
                     )}
-                    <span className="basis-full truncate text-caption text-muted" lang="en">
-                      {c.text}
+                    <span
+                      className="basis-full truncate text-caption text-muted"
+                      title={c.text}
+                      lang={titles.get(c.lo) ? undefined : 'en'}
+                    >
+                      {titles.get(c.lo) ?? c.text}
                     </span>
                   </li>
                 ))}
@@ -548,7 +554,11 @@ export default function IstqbDashboardPage() {
                 <th className="px-1 font-medium">Kiểu</th>
                 <th className="px-1 font-medium">Tổng</th>
                 {['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'K1', 'K2', 'K3'].map((h) => (
-                  <th key={h} className="px-1 text-center font-medium">
+                  <th
+                    key={h}
+                    className="px-1 text-center font-medium"
+                    title={h.startsWith('K') ? kLabel(h) : chapterLabel(h.slice(1))}
+                  >
                     {h}
                   </th>
                 ))}
@@ -624,7 +634,7 @@ export default function IstqbDashboardPage() {
       </Panel>
 
       <Panel
-        title="Theo Learning Objective"
+        title="Theo mục tiêu học (LO)"
         icon={ListTree}
         subtitle="Chọn tối đa 8 LO để làm bài chẩn đoán bằng câu chưa gặp"
         actions={
@@ -663,10 +673,18 @@ export default function IstqbDashboardPage() {
                 <th className="px-1 py-1.5 font-medium">LO</th>
                 <th className="px-1 font-medium">Nội dung</th>
                 <th className="px-1 font-medium">Đúng</th>
-                <th className="px-1 font-medium">Câu mới</th>
-                <th className="px-1 font-medium">Phiên</th>
-                <th className="px-1 font-medium">Mức hiểu</th>
-                <th className="px-1 font-medium">Độ tin cậy</th>
+                <th className="px-1 font-medium" title="Đúng trên số câu bạn gặp lần đầu – kiểm chứng hiểu thật">
+                  Câu mới
+                </th>
+                <th className="px-1 font-medium" title="Số bài khác nhau có câu thuộc LO này">
+                  Phiên
+                </th>
+                <th className="px-1 font-medium" title="Mức nắm vững suy ra từ tỉ lệ đúng và bằng chứng">
+                  Mức hiểu
+                </th>
+                <th className="px-1 font-medium" title="Càng nhiều câu và nhiều phiên thì kết luận càng chắc">
+                  Độ tin cậy
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -695,10 +713,10 @@ export default function IstqbDashboardPage() {
                     >
                       {l.lo}
                     </button>{' '}
-                    <span className="text-caption text-muted">K{l.k}</span>
+                    <span className="text-caption font-normal text-muted">{kLabel(l.k)}</span>
                   </td>
-                  <td className="max-w-md px-1 py-1.5 text-caption text-muted" lang="en">
-                    {l.text}
+                  <td className="max-w-md px-1 py-1.5" title={l.text} lang={titles.get(l.lo) ? undefined : 'en'}>
+                    {titles.get(l.lo) ?? l.text}
                   </td>
                   <td className="px-1 py-1.5 whitespace-nowrap tabular-nums">
                     {l.answered ? `${l.correct}/${l.answered}` : '–'}

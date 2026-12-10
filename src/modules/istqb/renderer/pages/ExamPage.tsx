@@ -8,6 +8,7 @@ import { FocusLayout } from '@/components/learning'
 import { api, toApiError } from '@/lib/api'
 import type { ExamView } from '../../shared/types'
 import { QuestionBody } from '../components/common'
+import { kLabel } from '../labels'
 
 // Định dạng số giây thành m:ss
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
@@ -340,7 +341,7 @@ export default function IstqbExamPage() {
             Câu {i + 1}
             <span className="text-body-lg font-normal text-faint">/{total}</span>
           </span>
-          <Badge tone="info">K{q.k}</Badge>
+          <Badge tone="info">{kLabel(q.k)}</Badge>
           <Badge>{q.lo}</Badge>
           {marked[i] && (
             <Badge tone="warning">

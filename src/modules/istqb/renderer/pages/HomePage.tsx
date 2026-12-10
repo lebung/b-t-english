@@ -22,9 +22,10 @@ import { Button, cx, ErrorState, LoadingBlock, ProgressBar, Select, Toggle } fro
 import { api, toApiError, useApi } from '@/lib/api'
 import type { ExamMode } from '../../shared/types'
 import { langSplitText } from '../../shared/analysis'
-import { CONFIDENCE, dateVi, modeLabel, READINESS } from '../components/common'
+import { ChapterName, CONFIDENCE, dateVi, modeLabel, READINESS } from '../components/common'
 import { Delta, Fact, Meter, Panel, PASS_PCT, ScoreRing, toneOf, toneText, TrendChart } from '../components/kit'
 import { ReadinessCard } from '../components/ReadinessCard'
+import { chapterLabel, recentStandardRange } from '../labels'
 import { examLangPref, nonNativePref, setExamLangPref, setNonNativePref, startDiagnostic } from '../diagnostic'
 
 // Thẻ một kiểu luyện tập; thẻ chính được nhấn mạnh
@@ -189,7 +190,7 @@ export default function IstqbHomePage() {
           <Panel
             title="Tiến độ của bạn"
             icon={TrendingUp}
-            subtitle="Điểm các bài gần nhất và độ phủ Learning Objective"
+            subtitle="Điểm các bài gần nhất và độ phủ mục tiêu học (LO)"
             testId="istqb-progress"
           >
             <div className="flex flex-wrap items-center gap-6">
@@ -222,7 +223,7 @@ export default function IstqbHomePage() {
                 </div>
                 <div>
                   <div className="mb-1 flex justify-between text-caption text-muted">
-                    <span>Learning Objective đã làm</span>
+                    <span>Mục tiêu học (LO) đã làm</span>
                     <span className="tabular-nums">
                       {r.coverage.answered}/{r.coverage.total}
                     </span>
@@ -409,17 +410,13 @@ export default function IstqbHomePage() {
                 <Meter
                   key={c.n}
                   wide
-                  label={
-                    <>
-                      <span className="text-faint">C{c.n}</span> <span lang="en">{c.title}</span>
-                    </>
-                  }
+                  label={<ChapterName n={c.n} />}
                   value={c.stat?.pct ?? null}
                   detail={c.stat ? `${c.stat.correct}/${c.stat.answered}` : `${c.los} LO`}
                   title={
                     c.stat
-                      ? `${c.los} LO · ${c.questions} câu trong ngân hàng · ${CONFIDENCE[c.stat.confidence]} – mở bài học chương này`
-                      : `${c.los} LO · ${c.questions} câu trong ngân hàng · chưa có dữ liệu – mở bài học chương này`
+                      ? `${chapterLabel(c.n)} · ${c.los} LO · ${c.questions} câu trong ngân hàng · ${CONFIDENCE[c.stat.confidence]} – mở bài học chương này`
+                      : `${chapterLabel(c.n)} · ${c.los} LO · ${c.questions} câu trong ngân hàng · chưa có dữ liệu – mở bài học chương này`
                   }
                   onClick={() => navigate(`/istqb/learn?chapter=${c.n}`)}
                 />
@@ -429,7 +426,7 @@ export default function IstqbHomePage() {
         </div>
 
         <div className="space-y-6">
-          <ReadinessCard r={r} compact />
+          <ReadinessCard r={r} compact range={recentStandardRange(data.recent)} />
 
           <Panel
             title="Hoạt động gần đây"

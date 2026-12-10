@@ -4,11 +4,13 @@ import { useMemo, useState } from 'react'
 import { Badge, cx } from '@/components/ui'
 import { api } from '@/lib/api'
 import { Markdown } from '../../../code/renderer/components/Markdown'
-import type { Confidence, MasteryBand, Readiness } from '../../shared/analysis'
+import type { Confidence, MasteryBand } from '../../shared/analysis'
 import { localize, QUESTION_LANGS } from '../../shared/lang'
 import { selectInstruction } from '../../shared/style'
 import type { QuestionOption } from '../../shared/types'
 import { useQuestionLang } from '../lang'
+import { chapterLabel, loLabel } from '../labels'
+import { useLoTitles } from '../loTitles'
 
 // Nhãn và màu cho từng mức nắm vững
 export const BAND: Record<MasteryBand, { vi: string; tone: 'danger' | 'warning' | 'info' | 'accent' | 'success' }> = {
@@ -27,23 +29,8 @@ export const CONFIDENCE: Record<Confidence, string> = {
   high: 'Độ tin cậy cao',
 }
 
-// Nhãn và màu cho từng mức sẵn sàng
-export const READINESS: Record<Readiness, { vi: string; tone: 'danger' | 'warning' | 'info' | 'success' }> = {
-  not_ready: { vi: 'Chưa sẵn sàng', tone: 'danger' },
-  borderline: { vi: 'Sát ngưỡng đạt – rủi ro cao', tone: 'warning' },
-  approaching: { vi: 'Đang tiến gần – còn rủi ro', tone: 'info' },
-  likely_ready: { vi: 'Có khả năng sẵn sàng (không đảm bảo đỗ)', tone: 'success' },
-}
-
-// Tên tiếng Việt của 6 chương syllabus CTFL v4.0.1
-export const CHAPTER_VI: Record<number, string> = {
-  1: 'Cơ bản về kiểm thử',
-  2: 'Kiểm thử trong vòng đời phát triển phần mềm',
-  3: 'Kiểm thử tĩnh',
-  4: 'Phân tích và thiết kế kiểm thử',
-  5: 'Quản lý các hoạt động kiểm thử',
-  6: 'Công cụ kiểm thử',
-}
+// Mức sẵn sàng và tên chương: một nguồn ở labels.ts (PLAN 2.8)
+export { CHAPTER_VI, READINESS } from '../labels'
 
 // Tên tiếng Việt của các chế độ thi
 export const MODE_VI: Record<string, string> = {
@@ -259,5 +246,29 @@ export function QuestionBody({
         })}
       </div>
     </div>
+  )
+}
+
+// Tên một LO: tên tiếng Việt, mã LO là phụ (chữ nhỏ, xám); chưa có tên thì chỉ mã
+export function LoName({ lo, className, codeFirst = false }: { lo: string; className?: string; codeFirst?: boolean }) {
+  const titles = useLoTitles()
+  const t = titles.get(lo)
+  const code = <span className="shrink-0 text-caption text-muted tabular-nums">{lo}</span>
+  if (!t) return <span className={cx('tabular-nums', className)}>{lo}</span>
+  return (
+    <span className={cx('inline-flex min-w-0 items-baseline gap-2', className)} title={loLabel(lo, t)}>
+      {codeFirst && code}
+      <span className="min-w-0 truncate">{t}</span>
+      {!codeFirst && code}
+    </span>
+  )
+}
+
+// Nhãn chương trong Meter và bảng: "Chương 4" xám, tên tiếng Việt sau
+export function ChapterName({ n }: { n: number | string }) {
+  return (
+    <>
+      <span className="text-muted">{chapterLabel(n, 'short')}</span> {chapterLabel(n, 'name')}
+    </>
   )
 }

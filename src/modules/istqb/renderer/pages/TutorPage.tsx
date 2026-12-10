@@ -85,7 +85,7 @@ export default function IstqbTutorPage() {
       <PageHeader
         icon={<MessageCircleQuestion />}
         title="Gia sư ISTQB"
-        subtitle="Hỏi về khái niệm, Learning Objective hoặc một câu đã làm. Câu trả lời dựa trên syllabus CTFL v4.0.1, bài học tiếng Việt và ISTQB Glossary, có ghi nguồn."
+        subtitle="Hỏi về khái niệm, mục tiêu học (LO) hoặc một câu đã làm. Câu trả lời dựa trên syllabus CTFL v4.0.1, bài học tiếng Việt và ISTQB Glossary, có ghi nguồn."
         actions={
           <Button variant="ghost" icon={<Plus className="size-4" />} onClick={newThread}>
             Cuộc trò chuyện mới

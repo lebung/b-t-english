@@ -2,7 +2,8 @@
 import { BookCheck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useApi } from '@/lib/api'
-import { CONFIDENCE, READINESS } from './common'
+import { readinessView } from '../labels'
+import { CONFIDENCE } from './common'
 
 // Huy hiệu mức sẵn sàng trên thanh trên
 export function IstqbBadge() {
@@ -10,11 +11,12 @@ export function IstqbBadge() {
   const { data } = useApi('istqb:overview', undefined, [])
   if (!data) return null
   const r = data.readiness
+  const v = readinessView(r)
   return (
     <button
       onClick={() => navigate('/istqb/dashboard')}
       className="flex w-48 shrink-0 items-center gap-2.5 text-left max-[700px]:w-auto"
-      title={CONFIDENCE[r.confidence]}
+      title={v.insufficient ? v.label : `Sẵn sàng: ${v.label} · ${CONFIDENCE[r.confidence]}`}
       data-testid="istqb-level"
     >
       <div className="flex size-9 items-center justify-center rounded-control bg-info/15 text-info">
@@ -22,7 +24,9 @@ export function IstqbBadge() {
       </div>
       <div className="min-w-0 flex-1 max-[700px]:hidden">
         <div className="truncate text-caption font-semibold">ISTQB CTFL</div>
-        <div className="truncate text-caption text-muted">{READINESS[r.level].vi}</div>
+        <div className="truncate text-caption text-muted">
+          {v.insufficient ? 'Chưa đủ dữ liệu' : `Sẵn sàng: ${v.label}`}
+        </div>
       </div>
     </button>
   )

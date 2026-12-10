@@ -40,6 +40,8 @@ import {
   STRENGTH_VI,
 } from '../components/common'
 import { BackLink, Callout, Panel, softTone, type Tone } from '../components/kit'
+import { chapterLabel, kLabel } from '../labels'
+import { useLoTitles } from '../loTitles'
 
 const KIND_VI: Record<string, string> = {
   attempt: 'Đánh giá một bài',
@@ -114,7 +116,7 @@ function Overall({ d }: { d: AssessmentReport }) {
       <div className="space-y-4">
         <div className="flex flex-wrap gap-2">
           <Badge>{CONFIDENCE[d.confidence]}</Badge>
-          {o?.readiness && <Badge tone={READINESS[o.readiness].tone}>{READINESS[o.readiness].vi}</Badge>}
+          {o?.readiness && <Badge tone={READINESS[o.readiness].tone}>Sẵn sàng: {READINESS[o.readiness].vi}</Badge>}
           {o && <Badge tone={TREND_TONE[o.scoreTrend]}>Xu hướng điểm: {SCORE_TREND_VI[o.scoreTrend]}</Badge>}
         </div>
         <p className="text-body-read whitespace-pre-line">{d.summaryVi}</p>
@@ -138,13 +140,14 @@ function Overall({ d }: { d: AssessmentReport }) {
 
 // Phần điểm yếu theo LO
 function Weaknesses({ d }: { d: AssessmentReport }) {
+  const titles = useLoTitles()
   if (!d.weaknesses.length) return null
   return (
     <Panel
       title="Điểm yếu – lỗ hổng kiến thức có bằng chứng"
       icon={ShieldAlert}
       tone="danger"
-      subtitle={`${d.weaknesses.length} Learning Objective, nặng nhất trước`}
+      subtitle={`${d.weaknesses.length} mục tiêu học (LO), nặng nhất trước`}
     >
       <div className="space-y-2" data-testid="istqb-report-weaknesses">
         {d.weaknesses.map((w) => (
@@ -157,10 +160,11 @@ function Weaknesses({ d }: { d: AssessmentReport }) {
           >
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={SEV_TONE[w.severity]}>{w.lo}</Badge>
+              {titles.get(w.lo) && <span className="font-semibold">{titles.get(w.lo)}</span>}
               <span className="text-caption text-muted">Mức độ: {SEV_VI[w.severity]}</span>
               {w.chapter !== undefined && (
                 <span className="text-caption text-muted">
-                  Chương {w.chapter}
+                  {chapterLabel(w.chapter)}
                   {w.section ? ` · Mục ${w.section}` : ''}
                 </span>
               )}
@@ -263,8 +267,8 @@ function ComparisonNumbers({ ce }: { ce: ComparisonEvidence }) {
           </thead>
           <tbody>
             {[
-              ...ce.chapters.map((r) => ({ label: `Chương ${r.key}`, r })),
-              ...ce.kLevels.map((r) => ({ label: `Câu ${r.key}`, r })),
+              ...ce.chapters.map((r) => ({ label: chapterLabel(r.key, 'short'), r })),
+              ...ce.kLevels.map((r) => ({ label: `Câu ${kLabel(r.key)}`, r })),
             ].map(({ label, r }) => (
               <tr key={label} className="border-t border-line">
                 <td className="py-1">{label}</td>
@@ -322,6 +326,7 @@ function ComparisonNumbers({ ce }: { ce: ComparisonEvidence }) {
 
 // Phần so sánh các bài
 function Comparison({ d, ce }: { d: AssessmentReport; ce: ComparisonEvidence | null }) {
+  const titles = useLoTitles()
   const c = d.comparison
   if (!c) return null
   const loList = (items: { lo: string; evidenceVi: string; validated?: boolean }[], empty: string) =>
@@ -330,6 +335,7 @@ function Comparison({ d, ce }: { d: AssessmentReport; ce: ComparisonEvidence | n
         {items.map((x) => (
           <div key={x.lo}>
             <span className="font-medium">{x.lo}</span>
+            {titles.get(x.lo) && <span className="ml-2">{titles.get(x.lo)}</span>}
             {x.validated !== undefined && (
               <Badge tone={x.validated ? 'success' : 'warning'} className="ml-2">
                 {x.validated ? 'trên câu mới' : 'trên câu đã gặp'}

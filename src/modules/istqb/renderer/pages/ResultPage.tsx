@@ -21,9 +21,21 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Badge, Button, ErrorState, FilterChips, LoadingBlock, Section, cx } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { CheckAnswerResult, ExplanationReport, ReviewItem } from '../../shared/views'
-import { CHAPTER_VI, CONFIDENCE, dateVi, mmss, MODE_VI, PATTERN_VI, pct, QuestionBody } from '../components/common'
+import {
+  ChapterName,
+  CONFIDENCE,
+  LoName,
+  dateVi,
+  mmss,
+  MODE_VI,
+  PATTERN_VI,
+  pct,
+  QuestionBody,
+} from '../components/common'
 import { BackLink, Callout, Meter, Panel, ScoreRing, StackBar, toneOf, toneText } from '../components/kit'
 import { startDiagnostic } from '../diagnostic'
+import { chapterLabel, kLabel } from '../labels'
+import { useLoTitles } from '../loTitles'
 
 // Thẻ xem lại một câu: đáp án, lựa chọn, giải thích
 function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: string; refreshKey: number }) {
@@ -68,8 +80,8 @@ function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: st
       <header className="flex flex-wrap items-center gap-2 text-caption">
         <span className="font-display text-body-lg font-semibold">Câu {it.index + 1}</span>
         <Badge tone={tone}>{it.ok ? 'Đúng' : it.skipped ? 'Bỏ trống' : 'Sai'}</Badge>
-        <Badge tone="info">K{it.k}</Badge>
-        <Badge>{it.lo}</Badge>
+        <Badge tone="info">{kLabel(it.k)}</Badge>
+        <Badge>{chapterLabel(it.chapter, 'short')}</Badge>
         {it.marked && (
           <Badge tone="warning">
             <Flag className="size-3.5" /> Đã đánh dấu
@@ -87,11 +99,9 @@ function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: st
           {it.seenBefore > 0 && <span>đã gặp {it.seenBefore} lần trước</span>}
         </span>
       </header>
-      <p className="-mt-2 text-caption text-faint">
-        <span lang="en">
-          {it.lo}: {it.loText}
-        </span>{' '}
-        · {it.originLabel}
+      <p className="-mt-2 flex min-w-0 flex-wrap items-baseline gap-x-2 text-caption text-muted">
+        <LoName lo={it.lo} codeFirst className="max-w-full" />
+        <span className="basis-full">{it.originLabel}</span>
       </p>
       <QuestionBody
         translatable
@@ -254,6 +264,7 @@ function VerifyQuestion({
 export default function IstqbResultPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
+  const titles = useLoTitles()
   const { data, error, reload } = useApi('istqb:result', { attemptId: id }, [id])
   const [filter, setFilter] = useState<'all' | 'wrong' | 'marked'>('wrong')
   const [busy, setBusy] = useState<string | null>(null)
@@ -461,7 +472,7 @@ export default function IstqbResultPage() {
         {err && <p className="mt-2 text-body text-danger">{err}</p>}
       </section>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 xl:grid-cols-2">
         <Panel title="Theo chương" icon={Layers} subtitle="Vạch dọc là ngưỡng đạt 65%">
           <div className="space-y-0.5">
             {data.chapters
@@ -469,27 +480,30 @@ export default function IstqbResultPage() {
               .map((c) => (
                 <Meter
                   key={c.key}
-                  label={`Chương ${c.key}`}
-                  title={CHAPTER_VI[Number(c.key)]}
+                  wide
+                  label={<ChapterName n={c.key} />}
+                  title={chapterLabel(c.key)}
                   value={c.pct}
                   detail={`${c.correct}/${c.answered}`}
                 />
               ))}
           </div>
         </Panel>
-        <Panel title="Theo cấp K" icon={Brain} subtitle="K1 nhớ · K2 hiểu · K3 áp dụng">
+        <Panel title="Theo cấp K" icon={Brain} subtitle="Cấp nhận thức của câu hỏi">
           <div className="space-y-0.5">
             {data.kLevels
               .filter((k) => k.answered)
               .map((k) => (
-                <Meter key={k.key} label={k.key} value={k.pct} detail={`${k.correct}/${k.answered}`} />
+                <Meter key={k.key} label={kLabel(k.key)} value={k.pct} detail={`${k.correct}/${k.answered}`} />
               ))}
           </div>
           <div className="mt-4 space-y-2">
-            <Callout tone={lateDrop ? 'warning' : 'neutral'} icon={AlarmClock}>
-              Cuối giờ (15% thời gian cuối): {b.pressure.lateAnswered} câu, đúng {pct(b.pressure.lateCorrectPct)} so với{' '}
-              {pct(b.pressure.earlyCorrectPct)} trước đó.
-            </Callout>
+            {b.pressure.lateAnswered > 0 && (
+              <Callout tone={lateDrop ? 'warning' : 'neutral'} icon={AlarmClock}>
+                Cuối giờ (15% thời gian cuối): {b.pressure.lateAnswered} câu, đúng {pct(b.pressure.lateCorrectPct)} so
+                với {pct(b.pressure.earlyCorrectPct)} trước đó.
+              </Callout>
+            )}
             {b.fastWrong > 0 && (
               <Callout tone="warning" icon={Zap}>
                 {b.fastWrong} câu K2/K3 trả lời sai dưới 20 giây (có thể đoán).
@@ -510,7 +524,7 @@ export default function IstqbResultPage() {
           title="Kiến thức cần cải thiện"
           icon={ListChecks}
           tone="danger"
-          subtitle={`${data.weakLos.length} Learning Objective làm sai trong bài này · ${CONFIDENCE.low}: một bài chưa đủ để kết luận`}
+          subtitle={`${data.weakLos.length} mục tiêu học (LO) làm sai trong bài này · ${CONFIDENCE.low}: một bài chưa đủ để kết luận`}
           testId="istqb-weak-los"
         >
           <ul className="-mx-2 divide-y divide-line">
@@ -522,9 +536,9 @@ export default function IstqbResultPage() {
                   className="flex w-full items-center gap-3 rounded-control px-2 py-2 text-left text-body transition-colors hover:bg-surface-2"
                   title="Mở bài học của LO này"
                 >
-                  <span className="w-20 shrink-0 font-semibold tabular-nums">{w.lo}</span>
-                  <span className="min-w-0 flex-1 truncate text-muted" lang="en">
-                    {w.text}
+                  <span className="w-20 shrink-0 text-caption text-muted tabular-nums">{w.lo}</span>
+                  <span className="min-w-0 flex-1 truncate" title={w.text} lang={titles.get(w.lo) ? undefined : 'en'}>
+                    {titles.get(w.lo) ?? w.text}
                   </span>
                   <span className="shrink-0 text-caption text-danger tabular-nums">
                     đúng {w.correct}/{w.answered}

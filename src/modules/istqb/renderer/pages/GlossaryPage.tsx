@@ -19,6 +19,7 @@ import type { GlossaryEntry } from '../../shared/types'
 import type { GlossaryView, TermAnswerResult, TermQuizQuestion } from '../../shared/views'
 import { CONFIDENCE, openTbok, pct } from '../components/common'
 import { Kpi } from '../components/kit'
+import { chapterLabel } from '../labels'
 
 const CHAPTERS = [1, 2, 3, 4, 5, 6]
 
@@ -48,7 +49,9 @@ function TermCard({
         <span className="text-body text-muted">· {t.termVi}</span>
         <span className="ml-auto flex gap-1">
           {t.chapters.map((c) => (
-            <Badge key={c}>Ch. {c}</Badge>
+            <span key={c} title={chapterLabel(c)}>
+              <Badge>{chapterLabel(c, 'short')}</Badge>
+            </span>
           ))}
           {s.answered > 0 && (
             <Badge tone={s.lastWrong ? 'danger' : 'success'}>

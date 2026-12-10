@@ -19,6 +19,7 @@ import { Markdown } from '../../../code/renderer/components/Markdown'
 import { BandBadge, CONFIDENCE, openTbok } from '../components/common'
 import { BackLink, Callout, learnStatusOf, Meter, Panel, StatusPill } from '../components/kit'
 import { nonNativePref, startDiagnostic } from '../diagnostic'
+import { chapterLabel, kLabel } from '../labels'
 
 // Trang một bài học theo LO
 export default function IstqbLessonPage() {
@@ -52,7 +53,7 @@ export default function IstqbLessonPage() {
         <PageHeader
           icon={<GraduationCap />}
           title={l?.titleVi ?? data.lo}
-          subtitle={`Chương ${data.chapter} – ${data.chapterTitle}`}
+          subtitle={chapterLabel(data.chapter)}
           actions={
             <>
               <Button
@@ -81,7 +82,7 @@ export default function IstqbLessonPage() {
       <Panel>
         <div className="flex flex-wrap items-center gap-2">
           <Badge>{data.lo}</Badge>
-          <Badge tone="info">K{data.k}</Badge>
+          <Badge tone="info">{kLabel(data.k)}</Badge>
           {l && <span className="text-caption text-faint">Syllabus mục {l.syllabusRef}</span>}
           <Button
             size="sm"

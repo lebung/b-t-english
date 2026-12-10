@@ -30,8 +30,9 @@ import { api, toApiError, useApi } from '@/lib/api'
 import type { ExamMode } from '../../shared/types'
 import type { AttemptSummary } from '../../shared/analysis'
 import type { ComparisonView } from '../../shared/views'
-import { CHAPTER_VI, dateVi, mmss, MODE_VI, modeLabel, PATTERN_VI, pct } from '../components/common'
+import { dateVi, LoName, mmss, MODE_VI, modeLabel, PATTERN_VI, pct } from '../components/common'
 import { Callout, Delta, Panel, PASS_PCT, softTone, toneOf } from '../components/kit'
+import { chapterLabel, kLabel } from '../labels'
 
 const TREND_VI = {
   improved: 'Tiến bộ',
@@ -528,8 +529,8 @@ export default function IstqbHistoryPage() {
                   {[1, 2, 3, 4, 5, 6].map((c) => (
                     <ChangeBar
                       key={c}
-                      label={`Chương ${c}`}
-                      title={CHAPTER_VI[c]}
+                      label={chapterLabel(c, 'short')}
+                      title={chapterLabel(c)}
                       before={first.chapters[String(c)]}
                       after={lastA.chapters[String(c)]}
                     />
@@ -537,7 +538,7 @@ export default function IstqbHistoryPage() {
                 </div>
                 <div>
                   {(['K1', 'K2', 'K3'] as const).map((k) => (
-                    <ChangeBar key={k} label={k} before={first.kLevels[k]} after={lastA.kLevels[k]} />
+                    <ChangeBar key={k} label={kLabel(k)} before={first.kLevels[k]} after={lastA.kLevels[k]} />
                   ))}
                 </div>
               </div>
@@ -660,17 +661,17 @@ export default function IstqbHistoryPage() {
             </div>
           </Panel>
           <BehaviourTable cmp={cmp} />
-          <Panel title="Learning Objective (bài đầu → bài cuối)" icon={Layers} tone="neutral">
+          <Panel title="Mục tiêu học (LO), bài đầu → bài cuối" icon={Layers} tone="neutral">
             <div className="grid gap-x-8 gap-y-1 text-body md:grid-cols-2">
               {cmp.loChanges
                 .filter((c) => c.trend !== 'insufficient' || c.after.answered)
                 .map((c) => (
-                  <div key={c.lo} className="flex gap-2">
-                    <span className="w-20 shrink-0 tabular-nums">{c.lo}</span>
-                    <span className="flex-1 text-muted tabular-nums">
+                  <div key={c.lo} className="flex min-w-0 items-baseline gap-2">
+                    <LoName lo={c.lo} codeFirst className="flex-1" />
+                    <span className="shrink-0 text-muted tabular-nums">
                       {c.before.correct}/{c.before.answered} → {c.after.correct}/{c.after.answered}
                     </span>
-                    <span>{TREND_VI[c.trend]}</span>
+                    <span className="shrink-0">{TREND_VI[c.trend]}</span>
                   </div>
                 ))}
             </div>

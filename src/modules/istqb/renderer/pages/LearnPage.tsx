@@ -5,7 +5,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Badge, cx, ErrorState, LoadingBlock, PageHeader, Select } from '@/components/ui'
 import { useApi } from '@/lib/api'
 import type { MasteryBand } from '../../shared/analysis'
-import { BAND, CHAPTER_VI } from '../components/common'
+import { BAND } from '../components/common'
+import { chapterLabel, kLabel } from '../labels'
 import {
   LEARN_ORDER,
   LEARN_STATUS,
@@ -50,7 +51,7 @@ export default function IstqbLearnPage() {
       <PageHeader
         icon={<Route />}
         title="Lộ trình học"
-        subtitle="Mỗi Learning Objective của CTFL v4.0.1 có một bài tóm tắt tiếng Việt, bẫy thường gặp và thuật ngữ liên quan. Trạng thái lấy từ kết quả các bài bạn đã làm."
+        subtitle="Mỗi mục tiêu học (LO) của CTFL v4.0.1 có một bài tóm tắt tiếng Việt, bẫy thường gặp và thuật ngữ liên quan. Trạng thái lấy từ kết quả các bài bạn đã làm."
         actions={
           <Select
             value={chapter}
@@ -144,9 +145,7 @@ export default function IstqbLearnPage() {
               </span>
               <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
                 <div>
-                  <h2 className="font-display text-lg font-semibold">
-                    Chương {c} – {CHAPTER_VI[c]}
-                  </h2>
+                  <h2 className="font-display text-lg font-semibold">{chapterLabel(c)}</h2>
                   <p className="text-caption text-muted tabular-nums">
                     {all.length} LO · đã nắm {done} · cần ôn {reviewN} · chưa bắt đầu {count('new', all)}
                   </p>
@@ -175,7 +174,7 @@ export default function IstqbLearnPage() {
                       <span className="min-w-0 flex-1">
                         <span className="mb-1 flex flex-wrap items-center gap-1.5">
                           <Badge>{l.lo}</Badge>
-                          <Badge tone="info">K{l.k}</Badge>
+                          <Badge tone="info">{kLabel(l.k)}</Badge>
                           <StatusPill status={l.status} />
                         </span>
                         <span className="block font-semibold group-hover:text-accent">{l.titleVi}</span>

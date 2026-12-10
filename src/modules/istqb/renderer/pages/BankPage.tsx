@@ -45,6 +45,7 @@ import { DIFFICULTY_VI, QUALITY_STAGE_VI, type QuestionStatus } from '../../shar
 import type { TutorMessage } from '../../shared/tutor'
 import type { BankQuestionView, DisputeResult, ImportResult } from '../../shared/views'
 import { dateVi, QuestionBody } from '../components/common'
+import { kLabel } from '../labels'
 import { Callout, Panel } from '../components/kit'
 import { LearnerBubble, TutorAnswer } from '../components/TutorAnswer'
 
@@ -263,7 +264,7 @@ function QuestionCard({
         )}
         {q.answerBy === 'learner' && <Badge>Đáp án bạn chọn</Badge>}
         <Badge>
-          {q.lo} · K{q.k}
+          {q.lo} · {kLabel(q.k)}
         </Badge>
         <Badge>Độ khó: {DIFFICULTY_VI[q.difficulty]}</Badge>
         <span className="text-muted">
@@ -751,7 +752,7 @@ export default function IstqbBankPage() {
         </Panel>
         <Panel title="Tạo câu luyện tập bằng AI" icon={Sparkles} tone="info">
           <div className="space-y-3">
-            <Field label="Learning Objective">
+            <Field label="Mục tiêu học (LO)">
               <Select value={lo} onChange={(e) => setLo(e.target.value)}>
                 {LOS.map((l) => (
                   <option key={l.id} value={l.id}>

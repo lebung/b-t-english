@@ -37,8 +37,10 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page).toHaveURL(/#\/istqb$/)
   await dismissRewards(page)
   await expect(page.getByTestId('page-istqb')).toBeVisible()
-  await expect(page.getByTestId('istqb-readiness')).toContainText(/Chưa sẵn sàng/)
-  await expect(page.getByTestId('istqb-level')).toBeVisible()
+  // Chưa có đề chuẩn: trạng thái trung tính, không gắn "Chưa sẵn sàng" màu đỏ (PLAN 2.8)
+  await expect(page.getByTestId('istqb-readiness')).toContainText('Chưa đủ dữ liệu – cần 1 đề chuẩn')
+  await expect(page.getByTestId('istqb-readiness')).not.toContainText('Chưa sẵn sàng')
+  await expect(page.getByTestId('istqb-level')).toContainText('Chưa đủ dữ liệu')
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb.png' })
 
   // Đề thi thử chuẩn 40 câu: trả lời, đánh dấu, nộp bài
@@ -223,6 +225,11 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await page.evaluate(() => (window.location.hash = '#/istqb/dashboard'))
   await expect(page.getByTestId('istqb-readiness-actions').locator('li').first()).toBeVisible()
   await expect(page.getByTestId('istqb-readiness')).toContainText(/LO/)
+  // Thang mới: một trong bốn mức, kèm khoảng điểm đề chuẩn gần nhất
+  await expect(page.getByTestId('istqb-readiness-line')).toContainText(
+    /Sẵn sàng: (Chưa sẵn sàng|Sát ngưỡng|Gần đạt|Có thể đạt) · (đề chuẩn gần nhất|\d đề gần nhất) \d+/,
+  )
+  await expect(page.getByTestId('istqb-level')).toContainText('Sẵn sàng:')
   await expect(page.getByTestId('istqb-behaviour')).toContainText('Bỏ trống')
   await expect(page.getByTestId('istqb-trend')).toContainText('65%')
 
