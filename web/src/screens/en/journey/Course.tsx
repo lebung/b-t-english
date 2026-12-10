@@ -1,5 +1,5 @@
 // Giáo trình Sprigo A1 → C2 (CoursePage của desktop): cấp độ, unit, bài, kiểm tra vượt bài và cuối cấp
-import { CheckCircle2, ChevronRight, Circle, Search, ShieldCheck, Sparkles, Trophy } from 'lucide-react'
+import { CheckCircle2, ChevronRight, Circle, PlayCircle, Search, ShieldCheck, Sparkles, Trophy } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
@@ -18,7 +18,8 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: 'done', label: 'Đã xong' },
 ]
 
-function LessonIcon({ status }: { status: CourseLessonStatus }) {
+function LessonIcon({ status, next }: { status: CourseLessonStatus; next?: boolean }) {
+  if (next) return <PlayCircle className="size-5 shrink-0 text-accent" aria-hidden />
   if (status === 'done') return <CheckCircle2 className="size-5 shrink-0 text-success" aria-label="Đã học" />
   if (status === 'tested-out') return <ShieldCheck className="size-5 shrink-0 text-info" aria-label="Đã vượt" />
   if (status === 'placed') return <Sparkles className="size-5 shrink-0 text-info" aria-label="Đã biết (xếp lớp)" />
@@ -83,7 +84,9 @@ export default function Course() {
       <Card className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <div className="font-semibold">Giáo trình A1 → C2</div>
-          <p className="text-caption text-muted">Đánh dấu bài khi bạn đã nắm vững.</p>
+          <p className="text-caption text-muted">
+            Mỗi bài là một phiên học ngắn; xong các bước là bài tự được đánh dấu.
+          </p>
         </div>
         <div className="text-right">
           <div className="font-mono text-lg font-semibold">
@@ -152,7 +155,7 @@ export default function Course() {
           )}
           {level.completed < level.total && (
             <Button icon={<Trophy className="size-4" />} onClick={() => navigate(`/journey/test?level=${level.cefr}`)}>
-              Kiểm tra cuối cấp{level.checkpoint ? `: ${level.checkpoint}` : ''}
+              Kiểm tra cuối cấp {level.cefr}
             </Button>
           )}
         </div>
@@ -218,19 +221,36 @@ export default function Course() {
                   />
                 </div>
                 <ul className="mt-1">
-                  {u.shown.map((l) => (
-                    <li key={l.id}>
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/journey/course/${l.id}`)}
-                        className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left active:bg-surface-2"
-                      >
-                        <LessonIcon status={l.status} />
-                        <span className={cx('min-w-0 flex-1 text-body', l.completed && 'text-muted')}>{l.title}</span>
-                        <ChevronRight className="size-4 shrink-0 text-faint" />
-                      </button>
-                    </li>
-                  ))}
+                  {u.shown.map((l) => {
+                    // Bài tiếp theo của cấp (PLAN UX 4.1, d-en-home-19): nền nhấn nhạt, biểu tượng phát, nhãn "Tiếp theo"
+                    const isNext = next?.id === l.id
+                    return (
+                      <li key={l.id}>
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/journey/course/${l.id}`)}
+                          className={cx(
+                            'flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left active:bg-surface-2',
+                            isNext && 'bg-accent/10',
+                          )}
+                          data-testid={isNext ? 'course-next-lesson' : undefined}
+                        >
+                          <LessonIcon status={l.status} next={isNext} />
+                          <span
+                            className={cx(
+                              'min-w-0 flex-1 text-body',
+                              l.completed && 'text-muted',
+                              isNext && 'font-semibold',
+                            )}
+                          >
+                            {l.title}
+                          </span>
+                          {isNext && <span className="shrink-0 text-caption font-semibold text-accent">Tiếp theo</span>}
+                          <ChevronRight className="size-4 shrink-0 text-faint" />
+                        </button>
+                      </li>
+                    )
+                  })}
                 </ul>
                 {u.testable && (
                   <div className="border-t border-line px-2 py-1">
