@@ -4,6 +4,7 @@ import path from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { expectNoSeriousErrors, launchApp, switchMode, type LaunchedApp } from './fixtures'
 import { setWindowSize } from './helpers'
+import { takeIstqb } from '../visual/fixtureData'
 
 // Quét route ghé /code làm app sang chế độ lập trình: bắt đầu lại từ tiếng Anh
 async function englishMode(page: Page) {
@@ -32,6 +33,14 @@ const ROUTES: { route: string; testId: string; name: string }[] = [
   { route: '/code', testId: 'page-code', name: 'code' },
   { route: '/code/cert', testId: 'page-code-cert', name: 'code-cert' },
   { route: '/ielts', testId: 'page-ielts', name: 'ielts' },
+  // ISTQB (PLAN UX 2.x): trang kết quả thêm trong beforeAll khi đã có một đề chuẩn đã nộp
+  { route: '/istqb', testId: 'page-istqb', name: 'istqb' },
+  { route: '/istqb/history', testId: 'page-istqb-history', name: 'istqb-history' },
+  { route: '/istqb/dashboard', testId: 'page-istqb-dashboard', name: 'istqb-dashboard' },
+  { route: '/istqb/bank', testId: 'page-istqb-bank', name: 'istqb-bank' },
+  { route: '/istqb/learn', testId: 'page-istqb-learn', name: 'istqb-learn' },
+  { route: '/istqb/glossary', testId: 'page-istqb-glossary', name: 'istqb-glossary' },
+  { route: '/istqb/tutor', testId: 'page-istqb-tutor', name: 'istqb-tutor' },
   { route: '/settings/general', testId: 'page-settings', name: 'settings' },
   { route: '/settings/ai', testId: 'page-settings', name: 'settings-ai' },
   { route: '/settings/about', testId: 'page-settings', name: 'settings-about' },
@@ -55,6 +64,10 @@ test.beforeAll(async () => {
     })
     await window.lq.invoke('journey:placementSkip')
   })
+  // Một đề chuẩn đã nộp: các trang ISTQB có dữ liệu và có một trang kết quả để quét
+  const { attemptId } = await takeIstqb(lq.page, { mode: 'standard' }, { target: 22, mark: [3] })
+  const at = ROUTES.findIndex((r) => r.route === '/istqb/tutor') + 1
+  ROUTES.splice(at, 0, { route: `/istqb/result/${attemptId}`, testId: 'page-istqb-result', name: 'istqb-result' })
   await lq.page.reload()
   fs.mkdirSync(SHOTS, { recursive: true })
 })
@@ -209,6 +222,8 @@ test('every visible button, link, field and switch on every route has an accessi
       )
       return [...controls]
         .filter((el) => (el as HTMLElement).offsetParent !== null && !el.closest('[aria-hidden="true"]'))
+        // Nội dung của <details> đang đóng không hiện (Chromium vẫn trả offsetParent nhưng innerText rỗng)
+        .filter((el) => !el.closest('details:not([open]) > :not(summary)'))
         .filter((el) => !named(el))
         .map((el) => el.outerHTML.slice(0, 160))
     })

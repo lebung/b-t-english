@@ -155,6 +155,7 @@ function QuestionDiscussion({
               ? 'Hỏi về câu này, hoặc chọn phương án bạn cho là đúng ở trên rồi viết lý do để phản biện'
               : 'Hỏi về câu này'
           }
+          aria-label="Câu hỏi hoặc lý do phản biện"
           data-testid="istqb-bank-discuss-input"
         />
         <div className="flex flex-wrap items-center gap-2">
@@ -350,6 +351,7 @@ function QuestionCard({
           <Input
             className="h-8 max-w-xs text-caption"
             placeholder="Ghi chú (tùy chọn)"
+            aria-label="Ghi chú duyệt câu (tùy chọn)"
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />

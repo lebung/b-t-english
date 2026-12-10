@@ -512,8 +512,14 @@ test('ISTQB: chế độ tập trung, Ctrl+R, thoát giữa chừng rồi làm t
   await expect(page.getByRole('button', { name: 'Hủy bài' })).toHaveCount(0)
   const examUrl = page.url()
 
+  // Chọn đủ số đáp án câu yêu cầu (đề rút ngẫu nhiên: câu có thể là "Chọn 2 phương án"); chọn thiếu là chưa trả lời
+  const answer = async (first: 'a' | 'b') => {
+    const need = Number(/Chọn (\d) phương án/.exec(await page.getByTestId('page-istqb-exam').innerText())?.[1] ?? 1)
+    const keys = first === 'a' ? ['a', 'b', 'c', 'd'] : ['b', 'c', 'd', 'a']
+    for (const k of keys.slice(0, need)) await page.getByTestId(`istqb-option-${k}`).click()
+  }
   // Ctrl+R (ôn thẻ) khi đang thi: hiện hộp thoại Thoát, không rời màn thi; focus ở nút mặc định
-  await page.getByTestId('istqb-option-a').click()
+  await answer('a')
   await page.keyboard.press('Control+r')
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('Bài đã được lưu. Bạn muốn làm gì?')
@@ -533,7 +539,7 @@ test('ISTQB: chế độ tập trung, Ctrl+R, thoát giữa chừng rồi làm t
 
   // Lưu và thoát: về trang chủ ISTQB, Làm tiếp mở lại đúng bài với đáp án đã chọn
   await page.getByTestId('istqb-next').click()
-  await page.getByTestId('istqb-option-b').click()
+  await answer('b')
   await page.getByTestId('focus-exit').click()
   await dialog.getByTestId('focus-exit-save').click()
   await expect(page.getByTestId('page-istqb')).toBeVisible()
