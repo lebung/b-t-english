@@ -39,6 +39,7 @@ import {
   Textarea,
   cx,
 } from '@/components/ui'
+import { StatStrip } from '@/components/learning'
 import { api, toApiError, useApi } from '@/lib/api'
 import syllabus from '../../content/ctfl-syllabus.json'
 import { DIFFICULTY_VI, QUALITY_STAGE_VI, type QuestionStatus } from '../../shared/types'
@@ -573,6 +574,28 @@ export default function IstqbBankPage() {
             </Button>
           )}
         </Callout>
+      )}
+
+      {/* Số liệu duyệt câu chuyển từ trang chủ ISTQB sang đây (PLAN 2.3) */}
+      {overview && (
+        <StatStrip
+          label="Số liệu ngân hàng câu hỏi"
+          testId="istqb-bank-stats"
+          items={[
+            { label: 'Câu luyện tập đã duyệt', value: overview.bank.approved - overview.bank.official },
+            { label: 'Câu đề mẫu đã nhập', value: overview.bank.official },
+            {
+              label: 'Chờ duyệt',
+              value: overview.bank.pendingReview,
+              tone: overview.bank.pendingReview > 0 ? 'warning' : undefined,
+            },
+            {
+              label: 'Bị gắn cờ',
+              value: overview.bank.flagged,
+              tone: overview.bank.flagged > 0 ? 'warning' : undefined,
+            },
+          ]}
+        />
       )}
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">

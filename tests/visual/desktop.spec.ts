@@ -265,6 +265,21 @@ test('desktop screenshots', async () => {
             await page.getByTestId('istqb-exam-lang-vi').click()
           },
         },
+        // Hộp thoại Kế hoạch ôn thi từ nút Sửa của hàng trạng thái (PLAN 2.3)
+        {
+          mode: 'istqb',
+          screen: 'home-after-exams',
+          state: 'plan-edit',
+          route: '/istqb',
+          noTall: true,
+          act: async (page) => {
+            await page.getByTestId('istqb-plan-edit').click()
+            await page.waitForTimeout(350)
+          },
+          after: async (page) => {
+            await page.keyboard.press('Escape')
+          },
+        },
         { mode: 'istqb', screen: 'result-ok', route: `/istqb/result/${lastExam}` },
         // Bài luyện (PLAN 2.6): không nhãn Đạt/Chưa đạt; mở sẵn phần Phân tích bài này
         {

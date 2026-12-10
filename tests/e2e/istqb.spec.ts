@@ -57,6 +57,31 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(nextStep.getByRole('button', { name: 'Luyện thích ứng 10 câu' })).toBeVisible()
   await expect(page.getByTestId('page-istqb').locator('[data-variant="primary"]')).toHaveCount(1)
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb.png' })
+  // Trang chủ (PLAN 2.3): hàng trạng thái thay dải Hôm nay; Sửa mở hộp thoại đặt ngày thi (dd/mm/yyyy) và mục tiêu
+  const status = page.getByTestId('istqb-today')
+  await expect(status.getByTestId('istqb-status-exam')).toContainText('Chưa đặt ngày')
+  await expect(status.getByTestId('istqb-status-today')).toContainText('/10 câu')
+  await expect(page.getByTestId('istqb-weakest')).toContainText('Yếu nhất:')
+  await expect(page.getByTestId('istqb-progress')).toHaveCount(0)
+  await page.getByTestId('istqb-plan-edit').click()
+  const planDialog = page.getByRole('dialog', { name: 'Kế hoạch ôn thi' })
+  const inMonth = new Date(Date.now() + 30 * 86400000)
+  const dmy = (d: Date) =>
+    `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
+  await planDialog.getByRole('textbox', { name: 'Ngày thi dự kiến' }).fill(dmy(inMonth))
+  await planDialog.getByTestId('istqb-plan-goal').selectOption('20')
+  await planDialog.getByTestId('istqb-plan-save').click()
+  await expect(planDialog).toHaveCount(0)
+  await expect(status.getByTestId('istqb-status-exam')).toContainText(/còn (29|30) ngày/)
+  await expect(status.getByTestId('istqb-status-today')).toContainText('/20 câu')
+  expect(await page.evaluate(() => localStorage.getItem('lq.istqb.dailyGoal'))).toBe('20')
+  // Trả kế hoạch về như cũ cho các bước sau
+  await page.evaluate(() => {
+    localStorage.removeItem('lq.istqb.examDate')
+    localStorage.removeItem('lq.istqb.dailyGoal')
+  })
+  await page.reload()
+  await expect(page.getByTestId('istqb-status-exam')).toContainText('Chưa đặt ngày')
   // Một bộ chọn "Ngôn ngữ đề thi" (PLAN 2.4): hai lựa chọn, không Song ngữ; +25% chỉ khi Tiếng Anh; nhớ qua reload
   const langPicker = page.getByTestId('istqb-exam-lang')
   await expect(page.getByRole('tablist', { name: 'Ngôn ngữ đề thi' })).toHaveCount(1)
@@ -194,6 +219,8 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   // Ngân hàng: nhập câu hỏi từ văn bản dán (AI giả lập)
   await page.evaluate(() => (window.location.hash = '#/istqb/bank'))
   await expect(page.getByTestId('page-istqb-bank')).toBeVisible()
+  // Số liệu duyệt câu chuyển từ trang chủ sang đây (PLAN 2.3)
+  await expect(page.getByTestId('istqb-bank-stats')).toContainText('Chờ duyệt')
   await page.getByTestId('istqb-import-text').fill('Which of the following is a typical objective of testing?')
   await page.getByTestId('istqb-import').click()
   await expect(page.getByTestId('istqb-import-result')).toContainText('Đã thêm 1 câu')

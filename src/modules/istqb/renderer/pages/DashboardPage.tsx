@@ -21,6 +21,7 @@ import { useNavigate } from 'react-router-dom'
 import { Badge, Button, cx, DateInput, ErrorState, LoadingBlock, PageHeader, Select } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { ExamMode } from '../../shared/types'
+import { langSplitText } from '../../shared/analysis'
 import {
   BandBadge,
   CONFIDENCE,
@@ -73,6 +74,8 @@ export default function IstqbDashboardPage() {
     ...(last ? { last } : {}),
   }
   const { data, error, reload } = useApi('istqb:dashboard', filter, [mode, from, to, last])
+  // Dòng so điểm thi tiếng Việt với đề chuẩn còn lại (chuyển từ trang chủ, PLAN 2.3)
+  const overview = useApi('istqb:overview', undefined, [])
   const [chapter, setChapter] = useState(0)
   const [busy, setBusy] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -257,6 +260,11 @@ export default function IstqbDashboardPage() {
           Điểm trung bình, cao nhất, tỉ lệ đạt và mức cải thiện chỉ tính đề chuẩn 40 câu: bài thích ứng, chẩn đoán và đề
           mẫu có bộ câu khác nhau nên không cộng chung được.
         </p>
+        {!filtered && overview.data && langSplitText(overview.data.langSplit) && (
+          <p className="mt-1 text-caption text-muted" data-testid="istqb-lang-split">
+            {langSplitText(overview.data.langSplit)}
+          </p>
+        )}
       </div>
 
       <Panel

@@ -23,6 +23,7 @@ export function StatStrip({
   items,
   className,
   label,
+  actions,
   testId = 'stat-strip',
 }: {
   /** 3–4 mục; nhiều hơn thì cân nhắc chuyển sang trang Phân tích */
@@ -30,16 +31,18 @@ export function StatStrip({
   className?: string
   /** Tên của dải cho trình đọc màn hình */
   label?: string
+  /** Nút cuối dải, nằm sát mép phải (ví dụ "Sửa" mở hộp thoại đặt ngày thi và mục tiêu) */
+  actions?: ReactNode
   testId?: string
 }) {
-  return (
+  const list = (
     <dl
       aria-label={label}
       className={cx(
-        'flex flex-wrap items-center gap-x-6 gap-y-2 rounded-card border border-line bg-surface px-4 py-3',
-        className,
+        'flex flex-wrap items-center gap-x-5 gap-y-2',
+        actions ? 'min-w-0 flex-1' : cx('rounded-card border border-line bg-surface px-4 py-3', className),
       )}
-      data-testid={testId}
+      data-testid={actions ? undefined : testId}
     >
       {items.map((it) => (
         <div key={it.label} className="flex min-w-0 items-center gap-2 whitespace-nowrap" data-testid={it.testId}>
@@ -52,5 +55,19 @@ export function StatStrip({
         </div>
       ))}
     </dl>
+  )
+  if (!actions) return list
+  // Có nút: dải là khung ngoài, danh sách số bên trái, nút bên phải (cùng hàng khi đủ chỗ)
+  return (
+    <div
+      className={cx(
+        'flex flex-wrap items-center gap-x-5 gap-y-2 rounded-card border border-line bg-surface px-4 py-2',
+        className,
+      )}
+      data-testid={testId}
+    >
+      {list}
+      <div className="ml-auto flex shrink-0 items-center gap-2">{actions}</div>
+    </div>
   )
 }

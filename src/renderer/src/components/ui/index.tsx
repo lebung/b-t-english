@@ -890,8 +890,9 @@ export function Modal({
   return (
     <AnimatePresence>
       {open && (
+        // m-0: Modal hay nằm trong khối space-y-* (margin của space-y làm lớp phủ fixed hụt 24px ở đáy)
         <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6"
+          className="fixed inset-0 z-50 m-0 flex items-center justify-center bg-black/60 p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
