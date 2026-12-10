@@ -1,6 +1,11 @@
-// Thuật ngữ ISTQB: từ khóa CTFL v4.0.1 với định nghĩa tiếng Anh chính thức (CC BY 4.0) và giải thích tiếng Việt
-import { BookA, Check, Dumbbell, ExternalLink, Search, Target, X } from 'lucide-react'
+// Thuật ngữ ISTQB: từ khóa CTFL v4.0.1 với định nghĩa tiếng Anh chính thức (CC BY 4.0) và giải thích tiếng Việt.
+// PLAN 2.9: tiêu đề "Thuật ngữ" trùng nhãn điều hướng; thẻ có mũi tên mở và nút "Giải thích tiếng Việt" rõ ràng
+// (ngôn ngữ đề là tiếng Việt thì hiện sẵn hai dòng đầu); hàng tìm và lọc dính mép trên; số liệu luyện một dòng
+// (StatStrip), chỉ hiện khi đã luyện.
+import { BookA, Check, ChevronDown, Dumbbell, ExternalLink, Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { NAMES } from '@shared/names'
+import { StatStrip } from '@/components/learning'
 import {
   Badge,
   Button,
@@ -13,13 +18,14 @@ import {
   PageHeader,
   Section,
   Select,
+  Toggle,
 } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { GlossaryEntry } from '../../shared/types'
 import type { GlossaryView, TermAnswerResult, TermQuizQuestion } from '../../shared/views'
 import { CONFIDENCE, openTbok, pct } from '../components/common'
-import { Kpi } from '../components/kit'
 import { chapterLabel } from '../labels'
+import { getExamLang } from '../lang'
 
 const CHAPTERS = [1, 2, 3, 4, 5, 6]
 
@@ -29,20 +35,24 @@ function TermCard({
   byslug,
   open,
   onToggle,
+  preview,
 }: {
   t: GlossaryView['terms'][number]
   byslug: Map<string, GlossaryEntry>
   open: boolean
   onToggle: () => void
+  /** Hiện sẵn hai dòng đầu phần giải thích tiếng Việt khi thẻ đóng */
+  preview: boolean
 }) {
   const s = t.stat
   return (
     <Card padding="sm" data-testid={`istqb-term-${t.slug}`}>
       <button
         type="button"
-        className="flex w-full flex-wrap items-baseline gap-2 text-left"
+        className="flex w-full flex-wrap items-center gap-2 text-left"
         onClick={onToggle}
         aria-expanded={open}
+        aria-controls={`istqb-term-${t.slug}-vi`}
       >
         <span className="font-semibold">{t.name}</span>
         {t.abbreviation && <span className="text-caption text-muted">({t.abbreviation})</span>}
@@ -58,13 +68,33 @@ function TermCard({
               {s.correct}/{s.answered}
             </Badge>
           )}
+          <ChevronDown
+            className={cx('size-4 shrink-0 self-center text-muted transition-transform', open && 'rotate-180')}
+            aria-hidden
+          />
         </span>
       </button>
       <p className="mt-2 text-body leading-relaxed" lang="en">
         {t.definition}
       </p>
+      {!open && (
+        <div className="mt-2">
+          {preview && t.explainVi && <p className="line-clamp-2 text-body text-muted">{t.explainVi}</p>}
+          <Button
+            size="sm"
+            variant="ghost"
+            className="-ml-2"
+            icon={<ChevronDown className="size-3.5" />}
+            onClick={onToggle}
+            aria-expanded={false}
+            data-testid="istqb-term-explain"
+          >
+            {preview ? 'Xem đủ giải thích và ví dụ' : 'Giải thích tiếng Việt'}
+          </Button>
+        </div>
+      )}
       {open && (
-        <div className="mt-3 space-y-2 border-t border-line pt-3 text-body">
+        <div id={`istqb-term-${t.slug}-vi`} className="mt-3 space-y-2 border-t border-line pt-3 text-body">
           <p>{t.explainVi}</p>
           <p className="text-muted">
             <span className="font-semibold text-ink">Ví dụ: </span>
@@ -247,6 +277,7 @@ export default function IstqbGlossaryPage() {
   const [open, setOpen] = useState<string | null>(null)
   const [drill, setDrill] = useState(false)
   const byslug = useMemo(() => new Map((data?.terms ?? []).map((t) => [t.slug, t])), [data])
+  const preview = useMemo(() => getExamLang() === 'vi', [])
 
   if (error) return <ErrorState error={error} onRetry={() => void reload()} />
   if (!data) return <LoadingBlock rows={5} />
@@ -260,12 +291,13 @@ export default function IstqbGlossaryPage() {
         [t.name, t.abbreviation, t.termVi, t.definition, ...t.synonyms].some((x) => x?.toLowerCase().includes(needle))),
   )
   const a = data.accuracy
+  const weakCount = data.terms.filter((t) => t.stat.lastWrong).length
 
   return (
     <div data-testid="page-istqb-glossary">
       <PageHeader
         icon={<BookA />}
-        title="Thuật ngữ ISTQB"
+        title={NAMES.istqb.glossary.vi}
         subtitle="Định nghĩa tiếng Anh là bản chính thức của ISTQB Glossary – đề thi dùng đúng các định nghĩa này. Phần tiếng Việt là giải thích của B&T."
         actions={
           !drill && (
@@ -276,23 +308,25 @@ export default function IstqbGlossaryPage() {
         }
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="istqb-terminology">
-        <Kpi icon={Target} label="Độ chính xác thuật ngữ" value={pct(a.pct)} sub={CONFIDENCE[a.confidence]} />
-        <Kpi icon={Dumbbell} tone="info" label="Câu đã luyện" value={a.answered} sub={`đúng ${a.correct}`} />
-        <Kpi
-          icon={BookA}
-          tone="success"
-          label="Thuật ngữ đã luyện"
-          value={`${a.termsPractised}/${data.terms.length}`}
+      {/* Số liệu luyện một dòng, chỉ khi đã luyện (chưa luyện thì bốn ô toàn 0 và "–" không nói gì) */}
+      {a.answered > 0 && (
+        <StatStrip
+          className="mb-6"
+          label="Kết quả luyện thuật ngữ"
+          testId="istqb-terminology"
+          items={[
+            { label: 'Độ chính xác', value: pct(a.pct), sub: CONFIDENCE[a.confidence] },
+            { label: 'Câu đã luyện', value: a.answered, sub: `đúng ${a.correct}` },
+            { label: 'Thuật ngữ đã luyện', value: `${a.termsPractised}/${data.terms.length}` },
+            {
+              label: 'Đang sai',
+              value: weakCount,
+              tone: weakCount ? 'danger' : undefined,
+              sub: 'sai ở lần gần nhất',
+            },
+          ]}
         />
-        <Kpi
-          icon={X}
-          tone="danger"
-          label="Đang sai"
-          value={data.terms.filter((t) => t.stat.lastWrong).length}
-          sub="sai ở lần gần nhất"
-        />
-      </div>
+      )}
 
       {drill && (
         <Drill
@@ -324,8 +358,12 @@ export default function IstqbGlossaryPage() {
         </Section>
       )}
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="relative w-72">
+      {/* Hàng tìm và lọc dính mép trên: cuộn giữa 97 thuật ngữ vẫn tra được từ khác */}
+      <div
+        className="sticky top-0 z-10 -mx-1 mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 bg-layer px-1 py-2"
+        data-testid="istqb-glossary-toolbar"
+      >
+        <div className="relative w-64">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
           <Input
             value={q}
@@ -344,12 +382,12 @@ export default function IstqbGlossaryPage() {
           <option value={0}>Mọi chương</option>
           {CHAPTERS.map((c) => (
             <option key={c} value={c}>
-              Chương {c}
+              {chapterLabel(c, 'short')}
             </option>
           ))}
         </Select>
-        <label className="flex items-center gap-1.5 text-body text-muted">
-          <input type="checkbox" checked={onlyWeak} onChange={(e) => setOnlyWeak(e.target.checked)} />
+        <label className="flex items-center gap-2 text-body text-muted">
+          <Toggle checked={onlyWeak} onChange={setOnlyWeak} label="Chỉ thuật ngữ đang sai" />
           Chỉ thuật ngữ đang sai
         </label>
         <span className="ml-auto text-caption text-faint">{terms.length} thuật ngữ</span>
@@ -366,6 +404,7 @@ export default function IstqbGlossaryPage() {
               byslug={byslug}
               open={open === t.slug}
               onToggle={() => setOpen(open === t.slug ? null : t.slug)}
+              preview={preview}
             />
           ))}
         </div>

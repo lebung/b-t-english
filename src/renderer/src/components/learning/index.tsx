@@ -534,3 +534,15 @@ export {
 export { NextStepCard, type NextStepAction, type NextStepCardProps, type NextStepLink } from './NextStepCard'
 export { NEXT_STEP_ORDER, NEXT_STEP_TEXT, pickNextStep, type NextStepKind } from './nextStep'
 export { StatStrip, type StatStripItem } from './StatStrip'
+
+// Bài đọc dài (PLAN 2.9): mục lục gập được, tiến độ đọc, nhớ chỗ đọc, nút dính đáy, khối cuối bài
+export { ReadingLayout, type ReadingLayoutProps, type ReadingSection } from './ReadingLayout'
+export {
+  lastReading,
+  loadReadingPos,
+  READING_TEXT,
+  readingScope,
+  saveReadingPos,
+  shouldOfferResume,
+  type ReadingPos,
+} from './reading'
