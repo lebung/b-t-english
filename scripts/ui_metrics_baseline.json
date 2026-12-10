@@ -1,26 +1,26 @@
 {
  "_doc": "Mốc chỉ cho giảm của npm run ui:metrics -- --check (PLAN việc 1.8). ratchet: vượt là lỗi; report: chỉ ghi lại, không kiểm.",
- "generatedAt": "2026-12-10T16:28:07.565Z",
- "sha": "639aedc",
+ "generatedAt": "2026-12-10T20:47:30.422Z",
+ "sha": "19afa24",
  "ratchet": {
   "contrast.textFails": 0,
   "contrast.controlBorderFails": 0,
   "census.desktop.arbText": 2,
   "census.desktop.arbTextUnder12": 0,
-  "census.desktop.twText": 110,
+  "census.desktop.twText": 96,
   "census.desktop.oldRadius": 4,
   "census.desktop.cardOverride": 0,
   "census.desktop.bottomBar": 2,
   "census.desktop.backdropBlur": 0,
   "census.desktop.hex": 8,
   "census.desktop.textWhite": 0,
-  "census.desktop.bgWhite": 6,
-  "census.desktop.rawButton": 120,
-  "census.desktop.rawCard": 143,
+  "census.desktop.bgWhite": 1,
+  "census.desktop.rawButton": 119,
+  "census.desktop.rawCard": 131,
   "census.desktop.errorScreen": 0,
   "census.phone.arbText": 0,
   "census.phone.arbTextUnder12": 0,
-  "census.phone.twText": 739,
+  "census.phone.twText": 695,
   "census.phone.oldRadius": 0,
   "census.phone.cardOverride": 0,
   "census.phone.bottomBar": 0,
@@ -28,9 +28,9 @@
   "census.phone.scrollTo": 0,
   "census.phone.hex": 11,
   "census.phone.textWhite": 0,
-  "census.phone.bgWhite": 2,
-  "census.phone.rawButton": 186,
-  "census.phone.rawCard": 105,
+  "census.phone.bgWhite": 1,
+  "census.phone.rawButton": 179,
+  "census.phone.rawCard": 103,
   "census.phone.errorScreen": 0,
   "names.outside": 0,
   "census.desktop.textWhiteOnAccent": 0,
@@ -38,7 +38,7 @@
   "contrast.chartFails": 0
  },
  "report": {
-  "shots.desktop.homeOk": 1,
+  "shots.desktop.homeOk": 2,
   "shots.desktop.libraryOk": 16,
   "shots.desktop.smallTextElements": 0,
   "shots.desktop.smallTextPages": 0,
@@ -51,6 +51,6 @@
   "shots.phone.smallTextPages": 0,
   "shots.phone.hOverflow": 0,
   "shots.phone.wrappedLibButtons": 1,
-  "shots.phone.smallTargets": 64
+  "shots.phone.smallTargets": 62
  }
 }

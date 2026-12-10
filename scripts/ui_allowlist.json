@@ -230,6 +230,18 @@
       "match": "recurringError",
       "limit": 1,
       "reason": "Nhãn dữ liệu 'sai lặp lại qua nhiều phiên' của LO (trường recurringError), không phải lỗi"
+    },
+    {
+      "file": "src/modules/cinema/**",
+      "counter": "bgWhite",
+      "reason": "Nền trắng trong 10–20% của nút và phím gợi ý trên khung phim, trên lớp nền đen (kiểu \"trên ảnh\" cố định ở PLAN 4.1) – không phải thẻ hay vùng nền trắng"
+    },
+    {
+      "file": "src/modules/reading/renderer/pages/BookChapterPage.tsx",
+      "counter": "bottomBar",
+      "match": "pointer-events-none sticky bottom-4",
+      "limit": 1,
+      "reason": "Nút nổi Đọc to / Tạm dừng của trình đọc sách (PLAN 4.6 'luôn thấy'): một nút, cao 0, không phải thanh nút đáy"
     }
   ]
 }
