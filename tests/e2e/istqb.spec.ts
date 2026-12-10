@@ -307,6 +307,51 @@ test('ISTQB: phím tắt màn thi (b, số, mũi tên, f)', async () => {
   await expectNoSeriousErrors(lq.consoleErrors)
 })
 
+// Phím màn thi khi bị chặn (PLAN 2.5, trước khi tách ExamKit): có hộp thoại thì phím không đổi bài;
+// phím có Ctrl không chọn phương án; chữ ngoài các phương án bị bỏ qua; ở câu cuối mũi tên phải không đi đâu
+test('ISTQB: phím màn thi bị chặn khi có hộp thoại, Ctrl, chữ lạ và ở câu cuối', async () => {
+  const { page } = lq
+  await switchMode(page, 'istqb')
+  await dismissRewards(page)
+  await page.getByTestId('istqb-start-standard').click()
+  await expect(page.getByTestId('page-istqb-exam')).toBeVisible()
+  const nav = page.getByTestId('istqb-navigator').getByRole('button')
+  const options = page.locator('[data-testid^="istqb-option-"]')
+  await page.locator('body').click({ position: { x: 1, y: 1 } })
+
+  // Chữ không phải phương án (z) và Ctrl+B không chọn gì
+  await page.keyboard.press('z')
+  await page.keyboard.press('Control+b')
+  await expect(options.and(page.locator('[aria-pressed="true"]'))).toHaveCount(0)
+
+  // Hộp thoại Thoát đang mở: a, f, mũi tên không đổi bài
+  await page.getByTestId('focus-exit').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('Bài đã được lưu')
+  for (const key of ['a', 'f', 'ArrowRight']) await page.keyboard.press(key)
+  await dialog.getByTestId('focus-exit-resume').click()
+  await expect(dialog).toHaveCount(0)
+  await expect(nav.first()).toHaveAttribute('aria-current', 'step')
+  await expect(page.getByTestId('istqb-option-a')).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByTestId('istqb-mark')).toHaveAttribute('aria-pressed', 'false')
+
+  // Câu cuối: mũi tên phải không đi đâu, a vẫn chọn được
+  await nav.last().click()
+  await page.locator('body').click({ position: { x: 1, y: 1 } })
+  await page.keyboard.press('ArrowRight')
+  await expect(nav.last()).toHaveAttribute('aria-current', 'step')
+  await page.keyboard.press('a')
+  await expect(page.getByTestId('istqb-option-a')).toHaveAttribute('aria-pressed', 'true')
+
+  // Dọn: hủy bài qua hộp thoại Thoát
+  await page.getByTestId('focus-exit').click()
+  await page.getByTestId('focus-exit-discard').click()
+  await page.getByTestId('focus-exit-discard-confirm').click()
+  await expect(page.getByTestId('page-istqb')).toBeVisible()
+  await switchMode(page, 'english')
+  await expectNoSeriousErrors(lq.consoleErrors)
+})
+
 // Chế độ tập trung (PLAN 2.1): không thanh bên, ô tìm; phím tắt toàn cục đi qua hộp thoại Thoát;
 // Lưu và thoát rồi Làm tiếp giữ đáp án; câu cuối "Câu sau" thành "Nộp bài"
 test('ISTQB: chế độ tập trung, Ctrl+R, thoát giữa chừng rồi làm tiếp, câu cuối là Nộp bài', async () => {
