@@ -12,19 +12,20 @@ import {
   ShieldAlert,
   Trash2,
 } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import type { CloudBackupView, CloudStatusView, SyncStatusView } from '@shared/kernelContract'
 import { useOnline } from '@shared/useOnline'
 import {
   Badge,
   Button,
-  Card,
   ConfirmDialog,
   EmptyState,
   ErrorState,
   Field,
   Input,
   LoadingBlock,
+  SettingRow,
+  SettingsCard,
   Toggle,
 } from '../../components/ui'
 import { useFormat, useL } from '../../i18n'
@@ -35,16 +36,6 @@ import { DeleteAccountButton } from './ResetCards'
 
 const size = (b: number) =>
   b > 1_048_576 ? `${(b / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`
-
-// Tiêu đề nhỏ của một thẻ cài đặt
-function SectionTitle({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <h3 className="flex items-center gap-2 font-semibold">
-      <span className="text-accent [&>svg]:size-4">{icon}</span>
-      {children}
-    </h3>
-  )
-}
 
 // Trang tài khoản online
 export function AccountSettings() {
@@ -58,24 +49,23 @@ export function AccountSettings() {
 
   return (
     <div className="space-y-6" data-testid="account-settings">
-      <Card>
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-display text-lg font-semibold">{L('Online account', 'Tài khoản online')}</h3>
-          {st.signedIn ? (
+      <SettingsCard
+        icon={<Cloud />}
+        title={L('Online account', 'Tài khoản online')}
+        badge={
+          st.signedIn ? (
             <Badge tone="success">{L('Signed in', 'Đã đăng nhập')}</Badge>
           ) : st.configured ? (
             <Badge>{L('Not signed in', 'Chưa đăng nhập')}</Badge>
           ) : (
             <Badge>{L('Not set up', 'Chưa thiết lập')}</Badge>
-          )}
-        </div>
-        <p className="mt-1 text-body text-muted">
-          {L(
-            'Optional. B&T English keeps working offline without an account. Signed in, your words, reviews and progress sync between your PCs, the Telegram bot and the phone app, and you can keep backups in the cloud. Your settings and AI keys follow your account: sign in on another PC and everything is set up as before.',
-            'Không bắt buộc. Không có tài khoản, B&T English vẫn chạy đầy đủ, không cần mạng. Khi đăng nhập, từ vựng, lượt ôn và tiến độ được đồng bộ giữa các máy, bot Telegram và app điện thoại, và bạn có thể sao lưu lên cloud. Cài đặt và API key AI đi theo tài khoản: đăng nhập máy khác là mọi thứ được thiết lập như cũ, không phải cài lại.',
-          )}
-        </p>
-      </Card>
+          )
+        }
+        desc={L(
+          'Optional. B&T English keeps working offline without an account. Signed in, your words, reviews and progress sync between your PCs, the Telegram bot and the phone app, and you can keep backups in the cloud. Your settings and AI keys follow your account: sign in on another PC and everything is set up as before.',
+          'Không bắt buộc. Không có tài khoản, B&T English vẫn chạy đầy đủ, không cần mạng. Khi đăng nhập, từ vựng, lượt ôn và tiến độ được đồng bộ giữa các máy, bot Telegram và app điện thoại, và bạn có thể sao lưu lên cloud. Cài đặt và API key AI đi theo tài khoản: đăng nhập máy khác là mọi thứ được thiết lập như cũ, không phải cài lại.',
+        )}
+      />
 
       {!st.builtIn && <ServerCard status={st} onChange={status.setData} />}
       {st.configured && <SignInCard status={st} onChange={status.setData} />}
@@ -118,10 +108,9 @@ function ServerCard({ status, onChange }: { status: CloudStatusView; onChange: (
   }
 
   return (
-    <Card data-testid="account-server">
-      <SectionTitle icon={<Server />}>{L('Server (Supabase)', 'Máy chủ (Supabase)')}</SectionTitle>
+    <SettingsCard icon={<Server />} title={L('Server (Supabase)', 'Máy chủ (Supabase)')} testId="account-server">
       {!editing ? (
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-body">
+        <div className="flex flex-wrap items-center gap-3 text-body">
           <span className="min-w-0 flex-1 truncate font-medium" data-testid="account-server-url">
             {status.url}
           </span>
@@ -130,7 +119,7 @@ function ServerCard({ status, onChange }: { status: CloudStatusView; onChange: (
           </Button>
         </div>
       ) : (
-        <div className="mt-3 space-y-4">
+        <div className="space-y-4">
           <div className="rounded-control border border-line bg-surface-2 p-3 text-body text-muted">
             <p>
               {L(
@@ -203,7 +192,7 @@ function ServerCard({ status, onChange }: { status: CloudStatusView; onChange: (
           </div>
         </div>
       )}
-    </Card>
+    </SettingsCard>
   )
 }
 
@@ -216,6 +205,7 @@ function SignInCard({ status, onChange }: { status: CloudStatusView; onChange: (
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [askOut, setAskOut] = useState(false)
 
   // Chạy một thao tác đăng nhập và báo lỗi
   const run = async (id: string, fn: () => Promise<void>) => {
@@ -232,49 +222,62 @@ function SignInCard({ status, onChange }: { status: CloudStatusView; onChange: (
 
   if (status.signedIn)
     return (
-      <Card data-testid="account-signed-in">
-        <SectionTitle icon={<Cloud />}>{L('Account', 'Tài khoản')}</SectionTitle>
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-body">
-          <div className="min-w-0 flex-1">
-            <div className="truncate font-medium" data-testid="account-email">
+      <SettingsCard icon={<Cloud />} title={L('Account', 'Tài khoản')} testId="account-signed-in">
+        <SettingRow
+          title={
+            <span className="block truncate" data-testid="account-email">
               {status.email}
-            </div>
-            <div className="text-caption text-faint">
-              {L('This PC is registered as a sync device.', 'Máy này đã được đăng ký là thiết bị đồng bộ.')}
-            </div>
-          </div>
+            </span>
+          }
+          desc={L('This PC is registered as a sync device.', 'Máy này đã được đăng ký là thiết bị đồng bộ.')}
+        />
+        {/* Đăng xuất là hàng riêng, bấm mở hộp xác nhận (PLAN 3.8, cùng mô hình p-shell-core-06) */}
+        <SettingRow
+          title={L('Sign out of this PC', 'Đăng xuất khỏi máy này')}
+          desc={L(
+            'What you studied stays on this PC. Signing in again needs the internet and a code sent by e-mail.',
+            'Bài đã học vẫn nằm trên máy này. Đăng nhập lại cần mạng và mã gửi qua email.',
+          )}
+        >
           <Button
             icon={<LogOut className="size-4" />}
             loading={busy === 'out'}
             data-testid="account-signout"
-            onClick={() =>
-              void run('out', async () => {
-                onChange(await api('cloud:signOut'))
-                toast({ kind: 'success', title: L('Signed out', 'Đã đăng xuất') })
-              })
-            }
+            onClick={() => setAskOut(true)}
           >
-            {L('Sign out', 'Đăng xuất')}
+            {L('Sign out…', 'Đăng xuất…')}
           </Button>
-        </div>
+        </SettingRow>
         {error && (
           <div className="mt-3">
             <ErrorState error={error} compact />
           </div>
         )}
-      </Card>
+        <SignOutDialog
+          open={askOut}
+          onCancel={() => setAskOut(false)}
+          onConfirm={() => {
+            setAskOut(false)
+            void run('out', async () => {
+              onChange(await api('cloud:signOut'))
+              toast({ kind: 'success', title: L('Signed out', 'Đã đăng xuất') })
+            })
+          }}
+        />
+      </SettingsCard>
     )
 
   return (
-    <Card data-testid="account-signin">
-      <SectionTitle icon={<Mail />}>{L('Sign in with your e-mail', 'Đăng nhập bằng email')}</SectionTitle>
-      <p className="mt-1 text-body text-muted">
-        {L(
-          'We e-mail you a sign-in code – no password needed. The same e-mail signs you in on the phone app.',
-          'Bạn sẽ nhận một mã số qua email, không cần mật khẩu. Dùng cùng email này để đăng nhập trên app điện thoại.',
-        )}
-      </p>
-      <p className="mt-1 text-body text-muted" data-testid="account-join-note">
+    <SettingsCard
+      icon={<Mail />}
+      title={L('Sign in with your e-mail', 'Đăng nhập bằng email')}
+      desc={L(
+        'We e-mail you a sign-in code – no password needed. The same e-mail signs you in on the phone app.',
+        'Bạn sẽ nhận một mã số qua email, không cần mật khẩu. Dùng cùng email này để đăng nhập trên app điện thoại.',
+      )}
+      testId="account-signin"
+    >
+      <p className="text-body text-muted" data-testid="account-join-note">
         {L(
           "If the account already has progress, this PC switches to the account's data; what you studied here is backed up first. A new account takes this PC's progress. ISTQB progress syncs too; imported questions stay on this PC.",
           'Nếu tài khoản đã có tiến độ học, máy này sẽ dùng dữ liệu của tài khoản; dữ liệu đang học trên máy được sao lưu trước. Tài khoản mới sẽ nhận tiến độ của máy này. Tiến độ ISTQB cũng được đồng bộ; câu bạn tự nhập chỉ lưu trên máy này.',
@@ -346,7 +349,7 @@ function SignInCard({ status, onChange }: { status: CloudStatusView; onChange: (
         )}
         {error && <ErrorState error={error} compact />}
       </div>
-    </Card>
+    </SettingsCard>
   )
 }
 
@@ -387,9 +390,11 @@ function SyncCard() {
   }
 
   return (
-    <Card data-testid="sync-panel">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <SectionTitle icon={<RefreshCw />}>{L('Sync between devices', 'Đồng bộ giữa các thiết bị')}</SectionTitle>
+    <SettingsCard
+      icon={<RefreshCw />}
+      title={L('Sync between devices', 'Đồng bộ giữa các thiết bị')}
+      testId="sync-panel"
+      actions={
         <Button
           variant="primary"
           size="sm"
@@ -400,10 +405,11 @@ function SyncCard() {
         >
           {L('Sync now', 'Đồng bộ ngay')}
         </Button>
-      </div>
+      }
+    >
       {!s ? (
         sync.error ? (
-          <div className="mt-3">
+          <div>
             <ErrorState error={sync.error} compact onRetry={sync.reload} />
           </div>
         ) : (
@@ -411,7 +417,7 @@ function SyncCard() {
         )
       ) : (
         <>
-          <dl className="mt-4 grid gap-3 text-body sm:grid-cols-3" data-testid="sync-status">
+          <dl className="grid gap-3 text-body sm:grid-cols-3" data-testid="sync-status">
             <div className="rounded-control border border-line bg-surface-2 p-3">
               <dt className="text-caption text-faint">{L('Status', 'Trạng thái')}</dt>
               {/* Cùng câu với biểu tượng đồng bộ trên thanh trên và app điện thoại (PLAN UX 3.4) */}
@@ -438,17 +444,14 @@ function SyncCard() {
               <ErrorState error={s.lastError} compact />
             </div>
           )}
-          <div className="mt-4 space-y-3">
-            <label className="flex items-center justify-between gap-4 text-body">
-              <span>
-                <span className="font-medium">{L('Sync automatically', 'Tự động đồng bộ')}</span>
-                <span className="block text-caption text-faint">
-                  {L(
-                    'When the app starts, every 5 minutes and when it closes.',
-                    'Khi mở app, mỗi 5 phút và khi đóng app.',
-                  )}
-                </span>
-              </span>
+          <div className="mt-3">
+            <SettingRow
+              title={L('Sync automatically', 'Tự động đồng bộ')}
+              desc={L(
+                'When the app starts, every 5 minutes and when it closes.',
+                'Khi mở app, mỗi 5 phút và khi đóng app.',
+              )}
+            >
               <span data-testid="sync-auto-toggle">
                 <Toggle
                   checked={s.autoSync}
@@ -456,14 +459,11 @@ function SyncCard() {
                   label={L('Sync automatically', 'Tự động đồng bộ')}
                 />
               </span>
-            </label>
-            <label className="flex items-center justify-between gap-4 text-body">
-              <span>
-                <span className="font-medium">{L('Daily cloud backup', 'Sao lưu cloud hằng ngày')}</span>
-                <span className="block text-caption text-faint">
-                  {L('Keeps the last 20 backups in your account.', 'Giữ 20 bản sao lưu gần nhất trong tài khoản.')}
-                </span>
-              </span>
+            </SettingRow>
+            <SettingRow
+              title={L('Daily cloud backup', 'Sao lưu cloud hằng ngày')}
+              desc={L('Keeps the last 20 backups in your account.', 'Giữ 20 bản sao lưu gần nhất trong tài khoản.')}
+            >
               <span data-testid="sync-backup-toggle">
                 <Toggle
                   checked={s.dailyCloudBackup}
@@ -471,11 +471,11 @@ function SyncCard() {
                   label={L('Daily cloud backup', 'Sao lưu cloud hằng ngày')}
                 />
               </span>
-            </label>
+            </SettingRow>
           </div>
         </>
       )}
-    </Card>
+    </SettingsCard>
   )
 }
 
@@ -502,9 +502,15 @@ function BackupsCard() {
   }
 
   return (
-    <Card data-testid="cloud-backups">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <SectionTitle icon={<CloudUpload />}>{L('Cloud backups', 'Sao lưu cloud')}</SectionTitle>
+    <SettingsCard
+      icon={<CloudUpload />}
+      title={L('Cloud backups', 'Sao lưu cloud')}
+      desc={L(
+        'The same file as a local backup, stored privately in your account. API keys are never included.',
+        'Cùng loại file với bản sao lưu trên máy, lưu riêng tư trong tài khoản của bạn. API key không bao giờ nằm trong đó.',
+      )}
+      testId="cloud-backups"
+      actions={
         <Button
           size="sm"
           variant="primary"
@@ -520,14 +526,9 @@ function BackupsCard() {
         >
           {L('Back up to cloud', 'Sao lưu lên cloud')}
         </Button>
-      </div>
-      <p className="mt-1 text-body text-muted">
-        {L(
-          'The same file as a local backup, stored privately in your account. API keys are never included.',
-          'Cùng loại file với bản sao lưu trên máy, lưu riêng tư trong tài khoản của bạn. API key không bao giờ nằm trong đó.',
-        )}
-      </p>
-      <div className="mt-4">
+      }
+    >
+      <div>
         {backups.loading && !backups.data ? (
           <LoadingBlock rows={2} />
         ) : backups.error ? (
@@ -607,7 +608,7 @@ function BackupsCard() {
             void run('delete', async () => backups.setData(await api('cloud:deleteBackup', { name: target.name })))
         }}
       />
-    </Card>
+    </SettingsCard>
   )
 }
 
@@ -617,9 +618,8 @@ function DevicesCard() {
   const f = useFormat()
   const devices = useApi('cloud:devices', undefined)
   return (
-    <Card data-testid="account-devices">
-      <SectionTitle icon={<MonitorSmartphone />}>{L('Devices', 'Thiết bị')}</SectionTitle>
-      <div className="mt-3">
+    <SettingsCard icon={<MonitorSmartphone />} title={L('Devices', 'Thiết bị')} testId="account-devices">
+      <div>
         {devices.loading && !devices.data ? (
           <LoadingBlock rows={1} />
         ) : devices.error ? (
@@ -648,7 +648,7 @@ function DevicesCard() {
           </ul>
         )}
       </div>
-    </Card>
+    </SettingsCard>
   )
 }
 
@@ -659,16 +659,17 @@ function DangerCard({ onChange }: { onChange: (s: CloudStatusView) => void }) {
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   return (
-    <Card data-testid="account-danger">
-      <SectionTitle icon={<ShieldAlert />}>{L('Privacy', 'Quyền riêng tư')}</SectionTitle>
-      <p className="mt-1 text-body text-muted">
-        {L(
-          'Deletes everything stored for your account on the server: synced data, devices, cloud backups, Telegram link and bot history. The data on this PC is kept.',
-          'Xóa mọi thứ lưu cho tài khoản của bạn trên server: dữ liệu đồng bộ, thiết bị, bản sao lưu cloud, liên kết Telegram và lịch sử bot. Dữ liệu trên máy này vẫn được giữ.',
-        )}
-      </p>
+    <SettingsCard
+      icon={<ShieldAlert />}
+      danger
+      title={L('Privacy', 'Quyền riêng tư')}
+      desc={L(
+        'Deletes everything stored for your account on the server: synced data, devices, cloud backups, Telegram link and bot history. The data on this PC is kept.',
+        'Xóa mọi thứ lưu cho tài khoản của bạn trên server: dữ liệu đồng bộ, thiết bị, bản sao lưu cloud, liên kết Telegram và lịch sử bot. Dữ liệu trên máy này vẫn được giữ.',
+      )}
+      testId="account-danger"
+    >
       <Button
-        className="mt-4"
         variant="danger"
         icon={<CloudOff className="size-4" />}
         loading={busy}
@@ -700,6 +701,52 @@ function DangerCard({ onChange }: { onChange: (s: CloudStatusView) => void }) {
             .finally(() => setBusy(false))
         }}
       />
-    </Card>
+    </SettingsCard>
+  )
+}
+
+// Hộp xác nhận đăng xuất: nêu số việc chưa gửi và việc cần mạng để đăng nhập lại (PLAN 3.8)
+function SignOutDialog({ open, onCancel, onConfirm }: { open: boolean; onCancel: () => void; onConfirm: () => void }) {
+  const L = useL()
+  const f = useFormat()
+  const online = useOnline()
+  const sync = useApi('sync:status', undefined, [open])
+  const pending = sync.data?.pending ?? 0
+  return (
+    <ConfirmDialog
+      open={open}
+      title={L('Sign out of this PC?', 'Đăng xuất khỏi máy này?')}
+      body={
+        <ul className="list-disc space-y-1 pl-5" data-testid="signout-facts">
+          {pending > 0 ? (
+            <li data-testid="signout-pending">
+              {L(
+                `${f.number(pending)} ${pending === 1 ? 'item has' : 'items have'} not been sent yet. They stay on this PC but will not reach your other devices until you sign in again.`,
+                `${f.number(pending)} việc chưa gửi. Chúng vẫn nằm trên máy này nhưng chưa tới các thiết bị khác cho tới khi bạn đăng nhập lại.`,
+              )}
+            </li>
+          ) : (
+            <li>{L('Everything has been sent.', 'Mọi việc đã được gửi.')}</li>
+          )}
+          <li>{L('What you studied stays on this PC.', 'Bài đã học vẫn nằm trên máy này.')}</li>
+          <li className={online ? undefined : 'font-medium text-text'} data-testid="signout-network">
+            {online
+              ? L(
+                  'Signing in again needs the internet and a code sent by e-mail.',
+                  'Đăng nhập lại cần mạng và mã gửi qua email.',
+                )
+              : L(
+                  'You are offline: you will need the internet to sign in again.',
+                  'Bạn đang ngoại tuyến: sẽ cần mạng để đăng nhập lại.',
+                )}
+          </li>
+        </ul>
+      }
+      confirmLabel={L('Sign out', 'Đăng xuất')}
+      danger
+      confirmTestId="account-signout-confirm"
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    />
   )
 }

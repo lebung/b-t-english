@@ -2,7 +2,15 @@
 import { Archive, Download, FolderOpen, History, Trash2, Upload } from 'lucide-react'
 import { useState } from 'react'
 import type { BackupInfo } from '@shared/types'
-import { Button, Card, ConfirmDialog, EmptyState, ErrorState, LoadingBlock } from '../../components/ui'
+import {
+  Button,
+  ConfirmDialog,
+  EmptyState,
+  ErrorState,
+  LoadingBlock,
+  SettingRow,
+  SettingsCard,
+} from '../../components/ui'
 import { useFormat, useL } from '../../i18n'
 import { api, toApiError, useApi } from '../../lib/api'
 import { useApp } from '../../lib/store'
@@ -35,18 +43,15 @@ export function DataSettings() {
 
   return (
     <div className="space-y-6">
-      <Card>
-        <h3 className="flex items-center gap-2 font-semibold">
-          <Archive className="size-4 text-accent" />
-          {L('Backups', 'Sao lưu')}
-        </h3>
-        <p className="mt-1 text-body text-muted">
-          {L(
-            'B&T English saves an automatic backup once a day (last 10 kept). API keys are never included.',
-            'B&T English tự sao lưu mỗi ngày một lần (giữ 10 bản gần nhất). API key không bao giờ nằm trong bản sao lưu.',
-          )}
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
+      <SettingsCard
+        icon={<Archive />}
+        title={L('Backups', 'Sao lưu')}
+        desc={L(
+          'B&T English saves an automatic backup once a day (last 10 kept). API keys are never included.',
+          'B&T English tự sao lưu mỗi ngày một lần (giữ 10 bản gần nhất). API key không bao giờ nằm trong bản sao lưu.',
+        )}
+      >
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="primary"
             loading={busy === 'backup'}
@@ -119,14 +124,20 @@ export function DataSettings() {
             </ul>
           )}
         </div>
-      </Card>
+      </SettingsCard>
 
-      <Card>
-        <h3 className="flex items-center gap-2 font-semibold">
-          <Download className="size-4 text-accent" />
-          {L('Import & export', 'Nhập & xuất dữ liệu')}
-        </h3>
-        <div className="mt-4 grid gap-3 md:grid-cols-3">
+      <SettingsCard
+        icon={<Download />}
+        title={L('Import & export', 'Nhập & xuất dữ liệu')}
+        desc={L(
+          'Files are saved where you choose. Existing words are merged on import, never duplicated.',
+          'File được lưu ở nơi bạn chọn. Khi nhập, từ đã có sẽ được gộp, không bị trùng.',
+        )}
+      >
+        <SettingRow
+          title={L('Export all data', 'Xuất toàn bộ dữ liệu')}
+          desc={L('Every word, review and result in one JSON file.', 'Mọi từ, lượt ôn và kết quả trong một file JSON.')}
+        >
           <Button
             loading={busy === 'json'}
             onClick={() =>
@@ -136,8 +147,13 @@ export function DataSettings() {
               })
             }
           >
-            {L('Export all data (JSON)', 'Xuất toàn bộ dữ liệu (JSON)')}
+            {L('Export JSON', 'Xuất JSON')}
           </Button>
+        </SettingRow>
+        <SettingRow
+          title={L('Export vocabulary', 'Xuất từ vựng')}
+          desc={L('Your word list as CSV, for Excel or Anki.', 'Danh sách từ dạng CSV, mở bằng Excel hoặc Anki.')}
+        >
           <Button
             loading={busy === 'csv'}
             onClick={() =>
@@ -147,8 +163,16 @@ export function DataSettings() {
               })
             }
           >
-            {L('Export vocabulary (CSV)', 'Xuất từ vựng (CSV)')}
+            {L('Export CSV', 'Xuất CSV')}
           </Button>
+        </SettingRow>
+        <SettingRow
+          title={L('Import words', 'Nhập từ vựng')}
+          desc={L(
+            'CSV or JSON. CSV columns: word, meaning_vi, meaning_en, example (header row optional).',
+            'CSV hoặc JSON. Cột CSV: word, meaning_vi, meaning_en, example (dòng tiêu đề không bắt buộc).',
+          )}
+        >
           <Button
             loading={busy === 'import'}
             onClick={() =>
@@ -168,16 +192,10 @@ export function DataSettings() {
               })
             }
           >
-            {L('Import words (CSV / JSON)', 'Nhập từ vựng (CSV / JSON)')}
+            {L('Choose file…', 'Chọn file…')}
           </Button>
-        </div>
-        <p className="mt-3 text-caption text-faint">
-          {L(
-            'CSV columns: word, meaning_vi, meaning_en, example (header row optional). Existing words are merged, never duplicated.',
-            'Cột CSV: word, meaning_vi, meaning_en, example (dòng tiêu đề không bắt buộc). Từ đã có sẽ được gộp, không bị trùng.',
-          )}
-        </p>
-      </Card>
+        </SettingRow>
+      </SettingsCard>
 
       <ConfirmDialog
         open={restore !== null}

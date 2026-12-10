@@ -1,9 +1,20 @@
 // Settings → Telegram, chế độ bot trên server (Supabase): liên kết, mã 6 số, hủy liên kết, đồng bộ lịch Coach
-import { CalendarClock, CheckCircle2, Copy, ExternalLink, Link2, Link2Off, LogIn, RefreshCw } from 'lucide-react'
+import {
+  CalendarClock,
+  CheckCircle2,
+  Cloud,
+  Copy,
+  ExternalLink,
+  Link2,
+  Link2Off,
+  LogIn,
+  RefreshCw,
+  TerminalSquare,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { TelegramLinkCode } from '@shared/telegram'
-import { Badge, Button, Card, ConfirmDialog, ErrorState, Field, Input, LoadingBlock } from '../../components/ui'
+import { Badge, Button, ConfirmDialog, ErrorState, Field, Input, LoadingBlock, SettingsCard } from '../../components/ui'
 import { useL } from '../../i18n'
 import { api, toApiError, useApi } from '../../lib/api'
 import { copyText } from '../../lib/clipboard'
@@ -69,12 +80,12 @@ export function TelegramServerPanel() {
 
   if (!st.cloud.signedIn)
     return (
-      <Card data-testid="tg-server-signin">
-        <h3 className="flex items-center gap-2 font-semibold">
-          <LogIn className="size-4 text-accent" />
-          {L('Sign in to use the server bot', 'Cần đăng nhập để dùng bot trên server')}
-        </h3>
-        <p className="mt-2 text-body text-muted">
+      <SettingsCard
+        icon={<LogIn />}
+        title={L('Sign in to use the server bot', 'Cần đăng nhập để dùng bot trên server')}
+        testId="tg-server-signin"
+      >
+        <p className="text-body text-muted">
           {st.cloud.configured
             ? L(
                 'The server bot is linked to your online account. Sign in in Settings → Account, then come back here to link Telegram.',
@@ -93,7 +104,7 @@ export function TelegramServerPanel() {
         >
           {L('Open Settings → Account', 'Mở Cài đặt → Tài khoản')}
         </Button>
-      </Card>
+      </SettingsCard>
     )
 
   // Tạo mã liên kết 6 số
@@ -153,27 +164,27 @@ export function TelegramServerPanel() {
 
   return (
     <div className="space-y-6" data-testid="tg-server-panel">
-      <Card>
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-display text-lg font-semibold">{L('Server bot', 'Bot trên server')}</h3>
-          {st.linked ? (
+      <SettingsCard
+        icon={<Cloud />}
+        title={L('Server bot', 'Bot trên server')}
+        badge={
+          st.linked ? (
             <Badge tone="success">{L('Linked', 'Đã liên kết')}</Badge>
           ) : (
             <Badge tone="warning">{L('Not linked', 'Chưa liên kết')}</Badge>
-          )}
-        </div>
-        <p className="mt-1 text-body text-muted">
-          {L(
-            'The central B&T English bot runs on the server: it answers even when this computer is off, uses the server’s AI (daily limit) and reads your synced data. Reviews done on Telegram come back to the app at the next sync.',
-            'Bot B&T English trung tâm chạy trên server: trả lời cả khi máy tính tắt, dùng AI của server (có hạn mức mỗi ngày) và đọc dữ liệu đã đồng bộ. Kết quả ôn trên Telegram về app ở lần đồng bộ sau.',
-          )}
-        </p>
+          )
+        }
+        desc={L(
+          'The central B&T English bot runs on the server: it answers even when this computer is off, uses the server’s AI (daily limit) and reads your synced data. Reviews done on Telegram come back to the app at the next sync.',
+          'Bot B&T English trung tâm chạy trên server: trả lời cả khi máy tính tắt, dùng AI của server (có hạn mức mỗi ngày) và đọc dữ liệu đã đồng bộ. Kết quả ôn trên Telegram về app ở lần đồng bộ sau.',
+        )}
+      >
         {st.error && (
-          <div className="mt-3">
+          <div className="mb-3">
             <ErrorState error={st.error} compact onRetry={status.reload} />
           </div>
         )}
-        <div className="mt-4 max-w-md">
+        <div className="max-w-md">
           <Field
             label={L('Server bot username', 'Username của bot server')}
             hint={L(
@@ -278,20 +289,17 @@ export function TelegramServerPanel() {
             </div>
           )}
         </div>
-      </Card>
+      </SettingsCard>
 
-      <Card>
-        <h3 className="mb-1 flex items-center gap-2 font-semibold">
-          <CalendarClock className="size-4 text-accent" />
-          {L('Reminders and reports from the server', 'Nhắc học và báo cáo từ server')}
-        </h3>
-        <p className="text-body text-muted">
-          {L(
-            'The schedules of AI Coach → Schedule (morning brief, evening reminder, daily/weekly/monthly report) are sent to the server, which delivers them on Telegram. This computer keeps showing Windows notifications.',
-            'Lịch trong AI Coach → Lịch nhắc (brief sáng, nhắc tối, báo cáo ngày/tuần/tháng) được gửi lên server để server nhắn qua Telegram. Máy tính này vẫn hiện thông báo Windows như cũ.',
-          )}
-        </p>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
+      <SettingsCard
+        icon={<CalendarClock />}
+        title={L('Reminders and reports from the server', 'Nhắc học và báo cáo từ server')}
+        desc={L(
+          'The schedules of AI Coach → Schedule (morning brief, evening reminder, daily/weekly/monthly report) are sent to the server, which delivers them on Telegram. This computer keeps showing Windows notifications.',
+          'Lịch trong Huấn luyện AI → Lịch nhắc (tin sáng, nhắc tối, báo cáo ngày/tuần/tháng) được gửi lên server để server nhắn qua Telegram. Máy tính này vẫn hiện thông báo Windows như cũ.',
+        )}
+      >
+        <div className="flex flex-wrap items-center gap-3">
           <Button
             icon={<RefreshCw className="size-4" />}
             loading={busy === 'push'}
@@ -306,10 +314,9 @@ export function TelegramServerPanel() {
               : L('Not synced yet', 'Chưa đồng bộ')}
           </span>
         </div>
-      </Card>
+      </SettingsCard>
 
-      <Card>
-        <h3 className="mb-3 font-semibold">{L('Server bot commands', 'Lệnh của bot server')}</h3>
+      <SettingsCard icon={<TerminalSquare />} title={L('Server bot commands', 'Lệnh của bot server')}>
         <ul className="grid gap-x-6 gap-y-1.5 text-body md:grid-cols-2">
           {SERVER_COMMANDS.map(([name, en, vi]) => (
             <li key={name} className="flex gap-2">
@@ -324,7 +331,7 @@ export function TelegramServerPanel() {
             'Tin nhắn chữ, ảnh và tin thoại được gửi tới gia sư AI. Tạo ảnh (/anh) chỉ có khi bot chạy trên máy này.',
           )}
         </p>
-      </Card>
+      </SettingsCard>
 
       <ConfirmDialog
         open={confirmUnlink}

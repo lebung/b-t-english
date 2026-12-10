@@ -119,6 +119,22 @@
   --accent: #9a2f8f;
 }
 
+/* Ô màu nhấn ở Cài đặt: đúng giá trị --accent của từng màu trong theme đang dùng (PLAN 3.8, d-shell-ds-10). */
+:root {
+  --swatch-aurora: #60cdff;
+  --swatch-ember: #f7a072;
+  --swatch-jade: #6ccb5f;
+  --swatch-royal: #c3a7f0;
+  --swatch-sunset: #f3a6e8;
+}
+:root[data-theme='light'] {
+  --swatch-aurora: #005fb8;
+  --swatch-ember: #a33f08;
+  --swatch-jade: #0e700e;
+  --swatch-royal: #744da9;
+  --swatch-sunset: #9a2f8f;
+}
+
 /* Mode design languages: each learning mode's accent colour, heading face and logo colours are declared by the
    module that brings the mode (modeHome.look) and set on <html> by lib/modes.ts. These are only the defaults. */
 :root {

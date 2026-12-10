@@ -1054,3 +1054,5 @@ export {
 // Biểu đồ SVG: trục, nhãn, màu dữ liệu (ChartAxis)
 export { ChartText, ChartXLabels, ChartYAxis, chartColor, useElementWidth, type ChartTone } from './chart'
 export { NetLabel, OfflineNote, useNet } from './net'
+// Mẫu trang Cài đặt: thẻ nhóm và hàng cài đặt
+export { SettingRow, SettingsCard } from './settings'

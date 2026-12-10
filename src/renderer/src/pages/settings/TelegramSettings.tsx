@@ -7,26 +7,29 @@ import {
   ImageIcon,
   KeyRound,
   Laptop,
+  Bot,
   Link2Off,
+  ListChecks,
   Power,
+  TerminalSquare,
   Send,
   ShieldCheck,
   Trash2,
 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
-import type { AppSettings } from '@shared/types'
+import { useNavigate } from 'react-router-dom'
 import type { ImageProvider, TelegramMode, TelegramStatus } from '@shared/telegram'
 import {
   Badge,
   Button,
-  Card,
   ConfirmDialog,
   cx,
   ErrorState,
   Field,
   Input,
   LoadingBlock,
-  Toggle,
+  SettingRow,
+  SettingsCard,
 } from '../../components/ui'
 import { useL } from '../../i18n'
 import { api, toApiError, useApi } from '../../lib/api'
@@ -69,7 +72,7 @@ export function TelegramSettings() {
   const L = useL()
   const toast = useApp((s) => s.toast)
   const settings = useApp((s) => s.settings)
-  const updateSettings = useApp((s) => s.updateSettings)
+  const navigate = useNavigate()
   const status = useApi('telegram:status', undefined)
   const [token, setToken] = useState('')
   const [saving, setSaving] = useState(false)
@@ -136,8 +139,7 @@ export function TelegramSettings() {
     },
   ]
   const modeSwitch = (
-    <Card data-testid="tg-mode">
-      <h3 className="mb-3 font-semibold">{L('Where should the bot run?', 'Bot chạy ở đâu?')}</h3>
+    <SettingsCard icon={<Bot />} title={L('Where should the bot run?', 'Bot chạy ở đâu?')} testId="tg-mode">
       <div role="radiogroup" aria-label={L('Bot mode', 'Chế độ bot')} className="grid gap-2 md:grid-cols-2">
         {modes.map((m) => {
           const active = st.mode === m.id
@@ -163,7 +165,7 @@ export function TelegramSettings() {
           )
         })}
       </div>
-    </Card>
+    </SettingsCard>
   )
 
   if (st.mode === 'server')
@@ -237,9 +239,6 @@ export function TelegramSettings() {
     }
   }
 
-  const setApp = <K extends keyof AppSettings>(key: K, value: AppSettings[K]) =>
-    void updateSettings({ [key]: value } as Partial<AppSettings>)
-
   const polling = POLLING_LABEL[st.polling]
   const providers: { id: ImageProvider; title: string; desc: string }[] = [
     {
@@ -268,45 +267,44 @@ export function TelegramSettings() {
   return (
     <div className="space-y-6" data-testid="telegram-settings">
       {modeSwitch}
-      <Card data-testid="tg-status">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-display text-lg font-semibold">{L('Telegram bot', 'Bot Telegram')}</h3>
-              {st.connected ? (
-                <Badge tone="success">{L('Connected', 'Đã kết nối')}</Badge>
-              ) : st.hasToken ? (
-                <Badge tone="warning">{L('Waiting for pairing', 'Chờ liên kết')}</Badge>
-              ) : (
-                <Badge>{L('Not set up', 'Chưa thiết lập')}</Badge>
-              )}
-              {st.hasToken && <Badge tone={polling.tone}>{L(polling.en, polling.vi)}</Badge>}
-            </div>
-            <p className="mt-1 text-body text-muted">
-              {L(
-                'Chat with your IELTS tutor, review flashcards, get the word of the day and quizzes right in Telegram. Everything you do there counts in your stats.',
-                'Trò chuyện với gia sư IELTS, ôn thẻ từ, nhận từ của ngày và quiz ngay trong Telegram. Mọi hoạt động đều được tính vào thống kê.',
-              )}
-            </p>
-            {st.hasToken && (
-              <p className="mt-2 text-body" data-testid="tg-bot-info">
-                {st.botUsername ? (
-                  <button
-                    className="font-medium text-accent hover:underline"
-                    onClick={() => open(`https://t.me/${st.botUsername}`)}
-                  >
-                    @{st.botUsername}
-                  </button>
-                ) : (
-                  L('Bot', 'Bot')
-                )}{' '}
-                <span className="text-faint">
-                  · {L('token', 'token')} {st.tokenHint}
-                </span>
-              </p>
+      <SettingsCard
+        icon={<Send />}
+        title={L('Telegram bot', 'Bot Telegram')}
+        badge={
+          <>
+            {st.connected ? (
+              <Badge tone="success">{L('Connected', 'Đã kết nối')}</Badge>
+            ) : st.hasToken ? (
+              <Badge tone="warning">{L('Waiting for pairing', 'Chờ liên kết')}</Badge>
+            ) : (
+              <Badge>{L('Not set up', 'Chưa thiết lập')}</Badge>
             )}
-          </div>
-        </div>
+            {st.hasToken && <Badge tone={polling.tone}>{L(polling.en, polling.vi)}</Badge>}
+          </>
+        }
+        desc={L(
+          'Chat with your IELTS tutor, review flashcards, get the word of the day and quizzes right in Telegram. Everything you do there counts in your stats.',
+          'Trò chuyện với gia sư IELTS, ôn thẻ từ, nhận từ của ngày và quiz ngay trong Telegram. Mọi hoạt động đều được tính vào thống kê.',
+        )}
+        testId="tg-status"
+      >
+        {st.hasToken && (
+          <p className="mt-2 text-body" data-testid="tg-bot-info">
+            {st.botUsername ? (
+              <button
+                className="font-medium text-accent hover:underline"
+                onClick={() => open(`https://t.me/${st.botUsername}`)}
+              >
+                @{st.botUsername}
+              </button>
+            ) : (
+              L('Bot', 'Bot')
+            )}{' '}
+            <span className="text-faint">
+              · {L('token', 'token')} {st.tokenHint}
+            </span>
+          </p>
+        )}
         {st.lastError && (
           <div className="mt-4" data-testid="tg-last-error">
             <ErrorState error={st.lastError} compact onRetry={status.reload} />
@@ -321,10 +319,9 @@ export function TelegramSettings() {
             )}
           </p>
         )}
-      </Card>
+      </SettingsCard>
 
-      <Card>
-        <h3 className="mb-4 font-semibold">{L('Connect in three steps', 'Kết nối trong 3 bước')}</h3>
+      <SettingsCard icon={<ListChecks />} title={L('Connect in three steps', 'Kết nối trong 3 bước')}>
         <Step n={1} title={L('Create a bot with @BotFather', 'Tạo bot với @BotFather')} done={st.hasToken}>
           <ol className="list-decimal space-y-1 pl-5">
             <li>
@@ -471,19 +468,16 @@ export function TelegramSettings() {
             </div>
           )}
         </Step>
-      </Card>
+      </SettingsCard>
 
-      <Card>
-        <h3 className="mb-1 flex items-center gap-2 font-semibold">
-          <ImageIcon className="size-4 text-accent" />
-          {L('Pictures (/anh)', 'Tạo ảnh (/anh)')}
-        </h3>
-        <p className="mb-4 text-body text-muted">
-          {L(
-            'Send /anh <description> or write "vẽ …" to get an illustration for your vocabulary.',
-            'Gõ /anh <mô tả> hoặc nhắn "vẽ …" để nhận ảnh minh họa cho từ vựng.',
-          )}
-        </p>
+      <SettingsCard
+        icon={<ImageIcon />}
+        title={L('Pictures (/anh)', 'Tạo ảnh (/anh)')}
+        desc={L(
+          'Send /anh <description> or write "vẽ …" to get an illustration for your vocabulary.',
+          'Gõ /anh <mô tả> hoặc nhắn "vẽ …" để nhận ảnh minh họa cho từ vựng.',
+        )}
+      >
         <div role="radiogroup" aria-label={L('Image provider', 'Cách tạo ảnh')} className="grid gap-2 md:grid-cols-3">
           {providers.map((p) => {
             const active = st.imageProvider === p.id
@@ -539,52 +533,34 @@ export function TelegramSettings() {
             </Field>
           </div>
         )}
-      </Card>
+      </SettingsCard>
 
       {settings && (
-        <Card>
-          <h3 className="mb-1 flex items-center gap-2 font-semibold">
-            <Power className="size-4 text-accent" />
-            {L('Keep the bot available', 'Giữ bot luôn sẵn sàng')}
-          </h3>
-          <p className="text-body text-muted">
-            {L(
-              'The bot only works while B&T English is running. Messages sent while the computer is off are answered when the app starts again.',
-              'Bot chỉ hoạt động khi B&T English đang chạy. Tin nhắn gửi lúc máy tắt sẽ được trả lời khi app mở lại.',
-            )}
-          </p>
-          <div className="mt-2 flex items-center justify-between gap-6 border-b border-line py-4">
-            <div>
-              <div className="text-body font-medium">
-                {L('Keep running when the window is closed', 'Chạy ngầm khi đóng cửa sổ')}
-              </div>
-              <div className="mt-0.5 text-caption text-muted">
-                {L('B&T English stays in the system tray.', 'B&T English nằm ở khay hệ thống.')}
-              </div>
-            </div>
-            <div data-testid="tg-run-in-background">
-              <Toggle
-                checked={settings.runInBackground}
-                onChange={(v) => setApp('runInBackground', v)}
-                label={L('Keep running when the window is closed', 'Chạy ngầm khi đóng cửa sổ')}
-              />
-            </div>
-          </div>
-          <div className="flex items-center justify-between gap-6 pt-4">
-            <div>
-              <div className="text-body font-medium">{L('Start with Windows', 'Khởi động cùng Windows')}</div>
-              <div className="mt-0.5 text-caption text-muted">
-                {L('Starts hidden in the tray when you sign in.', 'Tự chạy ẩn trong khay khi bạn đăng nhập Windows.')}
-              </div>
-            </div>
-            <div data-testid="tg-launch-at-login">
-              <Toggle
-                checked={settings.launchAtLogin}
-                onChange={(v) => setApp('launchAtLogin', v)}
-                label={L('Start with Windows', 'Khởi động cùng Windows')}
-              />
-            </div>
-          </div>
+        <SettingsCard
+          icon={<Power />}
+          title={L('Keep the bot available', 'Giữ bot luôn sẵn sàng')}
+          desc={L(
+            'The bot only works while B&T English is running. Messages sent while the computer is off are answered when the app starts again.',
+            'Bot chỉ hoạt động khi B&T English đang chạy. Tin nhắn gửi lúc máy tắt sẽ được trả lời khi app mở lại.',
+          )}
+          actions={
+            <Button size="sm" onClick={() => navigate('/settings/general#system')} data-testid="tg-open-system">
+              {L('Change in General', 'Đổi ở tab Chung')}
+            </Button>
+          }
+          testId="tg-keep-alive"
+        >
+          {/* Công tắc khay chỉ ở tab Chung › Hệ thống; ở đây chỉ hiện trạng thái (d-shell-ds-10) */}
+          <SettingRow title={L('Keep running when the window is closed', 'Chạy ngầm khi đóng cửa sổ')}>
+            <Badge tone={settings.runInBackground ? 'success' : 'neutral'}>
+              {settings.runInBackground ? L('On', 'Đang bật') : L('Off', 'Đang tắt')}
+            </Badge>
+          </SettingRow>
+          <SettingRow title={L('Start with Windows', 'Khởi động cùng Windows')}>
+            <Badge tone={settings.launchAtLogin ? 'success' : 'neutral'}>
+              {settings.launchAtLogin ? L('On', 'Đang bật') : L('Off', 'Đang tắt')}
+            </Badge>
+          </SettingRow>
           {st.lastErrorCode === 'conflict' && (
             <p className="mt-3 text-caption text-warning">
               {L(
@@ -593,11 +569,10 @@ export function TelegramSettings() {
               )}
             </p>
           )}
-        </Card>
+        </SettingsCard>
       )}
 
-      <Card>
-        <h3 className="mb-3 font-semibold">{L('Bot commands', 'Lệnh của bot')}</h3>
+      <SettingsCard icon={<TerminalSquare />} title={L('Bot commands', 'Lệnh của bot')}>
         <ul className="grid gap-x-6 gap-y-1.5 text-body md:grid-cols-2" data-testid="tg-commands">
           {st.commands.map((c) => (
             <li key={c.name} className="flex gap-2">
@@ -606,7 +581,7 @@ export function TelegramSettings() {
             </li>
           ))}
         </ul>
-      </Card>
+      </SettingsCard>
 
       <ConfirmDialog
         open={confirm !== null}

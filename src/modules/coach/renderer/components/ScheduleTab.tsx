@@ -1,5 +1,5 @@
 // Lịch thông báo của từng tin coach
-import { Bell, Monitor, Send } from 'lucide-react'
+import { AlertTriangle, Bell, Monitor, Send } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Badge, Button, Card, ErrorState, LoadingBlock, Select, TimeInput, Toggle } from '@/components/ui'
@@ -42,17 +42,32 @@ export function ScheduleTab() {
       <Card className="mb-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 text-body">
-            <Send className="size-5 text-accent" />
-            <span data-testid="coach-telegram-status">
+            {st.telegramConnected ? (
+              <Send className="size-5 text-accent" />
+            ) : (
+              <AlertTriangle className="size-5 text-warning" />
+            )}
+            <span data-testid="coach-telegram-status" data-connected={st.telegramConnected ? '1' : '0'}>
               {st.telegramConnected
                 ? L(
                     'Telegram bot is connected – messages go to your linked chat.',
                     'Bot Telegram đã kết nối – tin nhắn sẽ gửi tới chat đã liên kết.',
                   )
-                : L('Telegram is not connected yet.', 'Chưa kết nối Telegram.')}
+                : L(
+                    'Telegram is not connected yet – only Windows notifications are sent.',
+                    'Chưa kết nối Telegram – hiện chỉ gửi thông báo Windows.',
+                  )}
             </span>
-            <Button size="sm" variant="ghost" onClick={() => navigate('/settings/telegram')}>
-              {L('Telegram settings', 'Cài đặt Telegram')}
+            {/* Chưa kết nối: nút secondary rõ ràng thay nút chữ nhỏ (d-en-home-21) */}
+            <Button
+              size="sm"
+              variant={st.telegramConnected ? 'ghost' : 'secondary'}
+              onClick={() => navigate('/settings/telegram')}
+              data-testid="coach-telegram-connect"
+            >
+              {st.telegramConnected
+                ? L('Telegram settings', 'Cài đặt Telegram')
+                : L('Connect Telegram', 'Kết nối Telegram')}
             </Button>
           </div>
           <div className="flex gap-2">
@@ -65,15 +80,18 @@ export function ScheduleTab() {
             >
               {L('Test Windows notification', 'Gửi thử thông báo')}
             </Button>
-            <Button
-              size="sm"
-              icon={<Send className="size-4" />}
-              loading={test.pending}
-              onClick={() => void sendTest('telegram')}
-              data-testid="coach-test-telegram"
-            >
-              {L('Test Telegram', 'Gửi thử Telegram')}
-            </Button>
+            {/* Chưa kết nối thì không có gì để gửi thử: ẩn nút thay vì cho bấm rồi báo lỗi */}
+            {st.telegramConnected && (
+              <Button
+                size="sm"
+                icon={<Send className="size-4" />}
+                loading={test.pending}
+                onClick={() => void sendTest('telegram')}
+                data-testid="coach-test-telegram"
+              >
+                {L('Test Telegram', 'Gửi thử Telegram')}
+              </Button>
+            )}
           </div>
         </div>
         {!st.notificationsEnabled && (
@@ -165,6 +183,11 @@ export function ScheduleTab() {
                     active={cfg.channels.telegram}
                     label="Telegram"
                     icon={<Send className="size-3.5" />}
+                    unavailable={
+                      st.telegramConnected
+                        ? undefined
+                        : L('Connect Telegram in Settings first', 'Kết nối Telegram trong Cài đặt trước')
+                    }
                     onClick={() =>
                       void update(kind, { channels: { ...cfg.channels, telegram: !cfg.channels.telegram } })
                     }
@@ -190,18 +213,33 @@ export function ScheduleTab() {
   )
 }
 
-// Nút bật/tắt một kênh gửi
+// Nút bật/tắt một kênh gửi. Kênh chưa kết nối (unavailable = lý do) không bao giờ trông như đang bật:
+// viền đứt, biểu tượng cảnh báo, không bấm được; lựa chọn đã lưu giữ nguyên để dùng khi kết nối xong.
 function ChannelChip({
   active,
   label,
   icon,
+  unavailable,
   onClick,
 }: {
   active: boolean
   label: string
   icon: ReactNode
+  unavailable?: string
   onClick: () => void
 }) {
+  if (unavailable)
+    return (
+      <span
+        className="inline-flex items-center gap-1.5 rounded-control border border-dashed border-line-strong px-2.5 py-1 text-caption text-muted"
+        title={unavailable}
+        aria-label={`${label}: ${unavailable}`}
+        data-channel-state="unavailable"
+      >
+        <AlertTriangle className="size-3.5 text-warning" />
+        {label}
+      </span>
+    )
   return (
     <button
       type="button"

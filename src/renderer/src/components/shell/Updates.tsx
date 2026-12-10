@@ -6,7 +6,7 @@ import { useFormat, useL } from '../../i18n'
 import { api } from '../../lib/api'
 import { useApp } from '../../lib/store'
 import { useUpdates } from '../../lib/updates'
-import { Button, Card, Modal, ProgressBar, Toggle } from '../ui'
+import { Button, IconButton, Modal, ProgressBar, SettingRow, SettingsCard, Toggle } from '../ui'
 
 const RELEASES_URL = 'https://github.com/lebung/b-t-english-releases/releases/latest'
 
@@ -135,15 +135,9 @@ export function UpdateBanner() {
         <InstallButton status={status} size="sm" />
       )}
       {!status.installWhenReady && (
-        <button
-          type="button"
-          className="rounded-control p-1 text-muted hover:bg-surface-2 hover:text-text"
-          aria-label={L('Later', 'Để sau')}
-          title={L('Later', 'Để sau')}
-          onClick={dismiss}
-        >
+        <IconButton label={L('Later', 'Để sau')} onClick={dismiss}>
           <X className="size-4" />
-        </button>
+        </IconButton>
       )}
       <ReleaseNotes status={status} open={notesOpen} onClose={() => setNotesOpen(false)} />
     </div>
@@ -180,53 +174,55 @@ export function UpdateCard() {
   const hasUpdate = s.state === 'available' || s.state === 'downloading' || s.state === 'ready'
 
   return (
-    <Card data-testid="update-card">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h3 className="flex items-center gap-2 font-semibold">
-            <Rocket className="size-4 text-accent" />
-            {L('App updates', 'Cập nhật ứng dụng')}
-          </h3>
-          <p className="mt-1 text-body text-muted">
-            {L('Current version', 'Phiên bản hiện tại')}: <span className="font-mono">{s.currentVersion}</span>
-          </p>
-          <p
-            className={`mt-1 text-body ${s.state === 'error' ? 'text-warning' : hasUpdate ? 'text-accent' : 'text-muted'}`}
-            data-testid="update-status"
-          >
-            {text}
-          </p>
-          {actionError && <p className="mt-1 text-body text-warning">{actionError}</p>}
-          {s.lastCheckedAt && (
-            <p className="mt-1 text-caption text-faint">
-              {L('Last checked', 'Kiểm tra lần cuối')}: {fmt.dateTime(s.lastCheckedAt)}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {supported && (
-            <Button
-              size="sm"
-              icon={<RefreshCw className="size-4" />}
-              loading={s.state === 'checking'}
-              disabled={s.state === 'downloading' || s.state === 'ready'}
-              onClick={() => void check()}
-              data-testid="update-check"
-            >
-              {L('Check for updates', 'Kiểm tra cập nhật')}
-            </Button>
-          )}
-          {s.reason === 'portable' && (
-            <Button
-              size="sm"
-              icon={<Download className="size-4" />}
-              onClick={() => api('app:openExternal', { url: RELEASES_URL }).catch(() => undefined)}
-            >
-              {L('Download Setup', 'Tải bản Setup')}
-            </Button>
-          )}
-        </div>
-      </div>
+    <SettingsCard
+      icon={<Rocket />}
+      title={L('App updates', 'Cập nhật ứng dụng')}
+      desc={
+        <>
+          {L('Current version', 'Phiên bản hiện tại')}: <span className="font-mono">{s.currentVersion}</span>
+        </>
+      }
+      testId="update-card"
+      actions={
+        supported || s.reason === 'portable' ? (
+          <>
+            {supported && (
+              <Button
+                size="sm"
+                icon={<RefreshCw className="size-4" />}
+                loading={s.state === 'checking'}
+                disabled={s.state === 'downloading' || s.state === 'ready'}
+                onClick={() => void check()}
+                data-testid="update-check"
+              >
+                {L('Check for updates', 'Kiểm tra cập nhật')}
+              </Button>
+            )}
+            {s.reason === 'portable' && (
+              <Button
+                size="sm"
+                icon={<Download className="size-4" />}
+                onClick={() => api('app:openExternal', { url: RELEASES_URL }).catch(() => undefined)}
+              >
+                {L('Download Setup', 'Tải bản Setup')}
+              </Button>
+            )}
+          </>
+        ) : undefined
+      }
+    >
+      <p
+        className={`text-body ${s.state === 'error' ? 'text-warning' : hasUpdate ? 'text-accent' : 'text-muted'}`}
+        data-testid="update-status"
+      >
+        {text}
+      </p>
+      {actionError && <p className="mt-1 text-body text-warning">{actionError}</p>}
+      {s.lastCheckedAt && (
+        <p className="mt-1 text-caption text-muted">
+          {L('Last checked', 'Kiểm tra lần cuối')}: {fmt.dateTime(s.lastCheckedAt)}
+        </p>
+      )}
 
       {hasUpdate && (
         <div className="mt-4 rounded-card border border-accent/30 bg-accent/10 p-4">
@@ -243,24 +239,23 @@ export function UpdateCard() {
       )}
 
       {supported && settings && (
-        <div className="mt-4 flex items-center justify-between gap-6 border-t border-line pt-4">
-          <div>
-            <div className="text-body font-medium">{L('Update automatically', 'Tự động cập nhật')}</div>
-            <div className="mt-0.5 text-caption text-muted">
-              {L(
-                'Checks every few hours and downloads new versions in the background; they install when you click Restart or quit the app.',
-                'Kiểm tra vài giờ một lần và tải bản mới ở chế độ nền; bản mới được cài khi bạn bấm Khởi động lại hoặc thóat ứng dụng.',
-              )}
-            </div>
-          </div>
-          <Toggle
-            checked={settings.autoUpdate}
-            onChange={(v) => void updateSettings({ autoUpdate: v })}
-            label={L('Update automatically', 'Tự động cập nhật')}
-          />
+        <div className="mt-3 border-t border-line">
+          <SettingRow
+            title={L('Update automatically', 'Tự động cập nhật')}
+            desc={L(
+              'Checks every few hours and downloads new versions in the background; they install when you click Restart or quit the app.',
+              'Kiểm tra vài giờ một lần và tải bản mới ở chế độ nền; bản mới được cài khi bạn bấm Khởi động lại hoặc thoát ứng dụng.',
+            )}
+          >
+            <Toggle
+              checked={settings.autoUpdate}
+              onChange={(v) => void updateSettings({ autoUpdate: v })}
+              label={L('Update automatically', 'Tự động cập nhật')}
+            />
+          </SettingRow>
         </div>
       )}
       <ReleaseNotes status={s} open={notesOpen} onClose={() => setNotesOpen(false)} />
-    </Card>
+    </SettingsCard>
   )
 }

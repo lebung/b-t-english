@@ -101,6 +101,8 @@ const DESKTOP_ONLY = [
   '--display-font',
   '--radius-3xl',
   '--shadow-flyout',
+  // Ô chọn màu nhấn ở Cài đặt máy tính (PLAN 3.8); điện thoại không có bộ chọn màu nhấn
+  '--swatch-',
 ]
 const PHONE_ONLY = ['--font-code']
 const only = (list: string[], k: string) => list.some((p) => (p.endsWith('-') ? k.startsWith(p) : k === p))

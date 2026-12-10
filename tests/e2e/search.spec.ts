@@ -176,3 +176,28 @@ test('top bar: one small mode indicator, sync icon only when signed in, same syn
   await switchMode(page, 'english')
   await expectNoSeriousErrors(lq.consoleErrors)
 })
+
+test('Settings › Account: signing out is its own row and asks first, naming unsent work and the network', async () => {
+  const { page, app } = lq
+  await instrumentIpc(app)
+  // Giả đã đăng nhập (chỉ trong test); danh sách sao lưu và thiết bị trả lỗi mạng như khi ngoại tuyến
+  const net = { code: 'cloud_network', message: 'Không kết nối được máy chủ. Kiểm tra Internet.' }
+  await setIpc(app, 'fail', 'cloud:backups', net)
+  await setIpc(app, 'fail', 'cloud:devices', net)
+  await setIpc(app, 'patch', 'cloud:status', { configured: true, builtIn: true, signedIn: true, email: 'hoc@vi.du' })
+  await setIpc(app, 'patch', 'sync:status', { signedIn: true, pending: 2, lastError: null })
+  await go(page, '/settings/account')
+  await expect(page.getByTestId('account-email')).toHaveText('hoc@vi.du')
+  await page.getByTestId('account-signout').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('Đăng xuất khỏi máy này?')
+  await expect(dialog.getByTestId('signout-pending')).toContainText('2 việc chưa gửi')
+  await expect(dialog.getByTestId('signout-network')).toContainText('cần mạng')
+  // Quay lại: không đăng xuất
+  await dialog.getByRole('button', { name: 'Quay lại' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByTestId('account-email')).toHaveText('hoc@vi.du')
+  for (const ch of ['cloud:backups', 'cloud:devices', 'cloud:status', 'sync:status']) {
+    await setIpc(app, ch.startsWith('cloud:b') || ch.startsWith('cloud:d') ? 'fail' : 'patch', ch, null)
+  }
+})

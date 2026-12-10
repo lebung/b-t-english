@@ -1,10 +1,33 @@
 // Cài đặt nhà cung cấp AI: khóa gõ một lần, main mã hóa bằng Windows DPAPI, renderer chỉ nhận gợi ý đã che
-import { CheckCircle2, ExternalLink, KeyRound, Loader2, PlugZap, ShieldCheck, Trash2, XCircle } from 'lucide-react'
+import {
+  Bot,
+  CheckCircle2,
+  ExternalLink,
+  GraduationCap,
+  KeyRound,
+  Loader2,
+  PlugZap,
+  ShieldCheck,
+  Trash2,
+  XCircle,
+} from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { In } from '@modules/contract'
 import type { AiConfigView, ConnectionTestResult, ModelInfo, UserProviderId } from '@shared/types'
 import { TUTOR_STYLES } from '@shared/types'
-import { Badge, Button, Card, ConfirmDialog, ErrorState, Field, Input, LoadingBlock, Select } from '../../components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  ConfirmDialog,
+  ErrorState,
+  Field,
+  Input,
+  LoadingBlock,
+  Select,
+  SettingRow,
+  SettingsCard,
+} from '../../components/ui'
 import { useL } from '../../i18n'
 import { api, toApiError, useApi } from '../../lib/api'
 import { useApp } from '../../lib/store'
@@ -133,22 +156,24 @@ function ProviderCard({
   }
 
   return (
-    <Card data-testid={`provider-${meta.id}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h3 className="font-display text-lg font-semibold">{meta.name}</h3>
-            {status.hasKey ? (
-              <Badge tone="success">
-                {L('Connected', 'Đã kết nối')} · {status.keyHint}
-              </Badge>
-            ) : (
-              <Badge>{L('No key', 'Chưa có key')}</Badge>
-            )}
-            {config.activeProvider === meta.id && <Badge tone="accent">{L('Active', 'Đang dùng')}</Badge>}
-          </div>
-          <p className="mt-1 text-body text-muted">{L(meta.blurb.en, meta.blurb.vi)}</p>
-        </div>
+    <SettingsCard
+      icon={<Bot />}
+      title={meta.name}
+      badge={
+        <>
+          {status.hasKey ? (
+            <Badge tone="success">
+              {L('Connected', 'Đã kết nối')} · {status.keyHint}
+            </Badge>
+          ) : (
+            <Badge>{L('No key', 'Chưa có key')}</Badge>
+          )}
+          {config.activeProvider === meta.id && <Badge tone="accent">{L('Active', 'Đang dùng')}</Badge>}
+        </>
+      }
+      desc={L(meta.blurb.en, meta.blurb.vi)}
+      testId={`provider-${meta.id}`}
+      actions={
         <Button
           size="sm"
           variant="ghost"
@@ -157,9 +182,9 @@ function ProviderCard({
         >
           {L('Get a key', 'Lấy key')}
         </Button>
-      </div>
-
-      <div className="mt-4 flex gap-2">
+      }
+    >
+      <div className="flex gap-2">
         <div className="relative flex-1">
           <KeyRound className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
           <Input
@@ -275,7 +300,7 @@ function ProviderCard({
         onConfirm={remove}
         onCancel={() => setConfirmRemove(false)}
       />
-    </Card>
+    </SettingsCard>
   )
 }
 
@@ -324,64 +349,69 @@ export function AiSettings() {
         <ProviderCard key={p.id} meta={p} config={config} onChange={setBootAi} />
       ))}
 
-      <Card>
-        <h3 className="mb-4 font-semibold">{L('How the AI teaches you', 'Cách AI dạy bạn')}</h3>
-        <div className="grid gap-4 md:grid-cols-2">
-          <Field label={L('Default provider', 'Nhà cung cấp mặc định')}>
-            <Select
-              value={config.defaultProvider ?? ''}
-              onChange={(e) => update({ defaultProvider: (e.target.value || null) as UserProviderId | null })}
-            >
-              <option value="">{L('Automatic', 'Tự động')}</option>
-              <option value="gemini" disabled={!config.providers.gemini.hasKey}>
-                Gemini
-              </option>
-              <option value="openai" disabled={!config.providers.openai.hasKey}>
-                OpenAI
-              </option>
-            </Select>
-          </Field>
-          <Field label={L('Explanation language', 'Ngôn ngữ giải thích')}>
-            <Select
-              value={config.responseLanguage}
-              onChange={(e) => update({ responseLanguage: e.target.value as AiConfigView['responseLanguage'] })}
-            >
-              <option value="mixed">{L('Mixed (adapts to my level)', 'Kết hợp (theo trình độ)')}</option>
-              <option value="vi">Tiếng Việt</option>
-              <option value="en">English</option>
-            </Select>
-          </Field>
-          <Field label={L('Default tutor style', 'Phong cách gia sư mặc định')}>
-            <Select
-              value={config.tutorStyle}
-              onChange={(e) => update({ tutorStyle: e.target.value as AiConfigView['tutorStyle'] })}
-            >
-              {TUTOR_STYLES.map((s) => (
-                <option key={s} value={s}>
-                  {L(STYLE_LABEL[s]?.en ?? s, STYLE_LABEL[s]?.vi ?? s)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field
-            label={L('Speech recognition', 'Nhận dạng giọng nói')}
-            hint={L('Automatic prefers OpenAI when both keys exist.', 'Tự động sẽ ưu tiên OpenAI khi có cả hai key.')}
+      <SettingsCard icon={<GraduationCap />} title={L('How the AI teaches you', 'Cách AI dạy bạn')}>
+        <SettingRow title={L('Default provider', 'Nhà cung cấp mặc định')}>
+          <Select
+            className="w-56"
+            aria-label={L('Default provider', 'Nhà cung cấp mặc định')}
+            value={config.defaultProvider ?? ''}
+            onChange={(e) => update({ defaultProvider: (e.target.value || null) as UserProviderId | null })}
           >
-            <Select
-              value={config.sttProvider}
-              onChange={(e) => update({ sttProvider: e.target.value as AiConfigView['sttProvider'] })}
-            >
-              <option value="auto">{L('Automatic', 'Tự động')}</option>
-              <option value="openai" disabled={!config.providers.openai.hasKey}>
-                OpenAI
+            <option value="">{L('Automatic', 'Tự động')}</option>
+            <option value="gemini" disabled={!config.providers.gemini.hasKey}>
+              Gemini
+            </option>
+            <option value="openai" disabled={!config.providers.openai.hasKey}>
+              OpenAI
+            </option>
+          </Select>
+        </SettingRow>
+        <SettingRow title={L('Explanation language', 'Ngôn ngữ giải thích')}>
+          <Select
+            className="w-56"
+            aria-label={L('Explanation language', 'Ngôn ngữ giải thích')}
+            value={config.responseLanguage}
+            onChange={(e) => update({ responseLanguage: e.target.value as AiConfigView['responseLanguage'] })}
+          >
+            <option value="mixed">{L('Mixed (adapts to my level)', 'Kết hợp (theo trình độ)')}</option>
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">English</option>
+          </Select>
+        </SettingRow>
+        <SettingRow title={L('Default tutor style', 'Phong cách gia sư mặc định')}>
+          <Select
+            className="w-56"
+            aria-label={L('Default tutor style', 'Phong cách gia sư mặc định')}
+            value={config.tutorStyle}
+            onChange={(e) => update({ tutorStyle: e.target.value as AiConfigView['tutorStyle'] })}
+          >
+            {TUTOR_STYLES.map((s) => (
+              <option key={s} value={s}>
+                {L(STYLE_LABEL[s]?.en ?? s, STYLE_LABEL[s]?.vi ?? s)}
               </option>
-              <option value="gemini" disabled={!config.providers.gemini.hasKey}>
-                Gemini
-              </option>
-            </Select>
-          </Field>
-        </div>
-      </Card>
+            ))}
+          </Select>
+        </SettingRow>
+        <SettingRow
+          title={L('Speech recognition', 'Nhận dạng giọng nói')}
+          desc={L('Automatic prefers OpenAI when both keys exist.', 'Tự động sẽ ưu tiên OpenAI khi có cả hai key.')}
+        >
+          <Select
+            className="w-56"
+            aria-label={L('Speech recognition', 'Nhận dạng giọng nói')}
+            value={config.sttProvider}
+            onChange={(e) => update({ sttProvider: e.target.value as AiConfigView['sttProvider'] })}
+          >
+            <option value="auto">{L('Automatic', 'Tự động')}</option>
+            <option value="openai" disabled={!config.providers.openai.hasKey}>
+              OpenAI
+            </option>
+            <option value="gemini" disabled={!config.providers.gemini.hasKey}>
+              Gemini
+            </option>
+          </Select>
+        </SettingRow>
+      </SettingsCard>
     </div>
   )
 }

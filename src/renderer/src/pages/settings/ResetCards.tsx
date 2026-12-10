@@ -3,7 +3,7 @@ import { AlertTriangle, Eraser, UserX } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { MODE_LABEL_VI, RESET_KEEPS_VI, RESET_LOSES_VI } from '@shared/resetScope'
 import type { AppMode } from '@shared/types'
-import { Button, Card, Input, Modal } from '../../components/ui'
+import { Button, Input, Modal, SettingsCard } from '../../components/ui'
 import { api, toApiError } from '../../lib/api'
 import { useApp } from '../../lib/store'
 
@@ -118,16 +118,14 @@ export function ResetProgressCard() {
   const [busy, setBusy] = useState(false)
   const label = MODE_LABEL_VI[mode]
   return (
-    <Card data-testid="reset-progress">
-      <h3 className="flex items-center gap-2 font-semibold text-danger">
-        <Eraser className="size-4" />
-        Xóa quá trình học – chế độ {label}
-      </h3>
-      <p className="mt-1 text-body text-muted">
-        Đưa chế độ {label} về con số 0 trên máy này và trên tài khoản online (nếu đã đăng nhập). Các chế độ khác giữ
-        nguyên. Muốn xóa chế độ khác thì chuyển sang chế độ đó trước.
-      </p>
-      <Button className="mt-4" variant="danger" onClick={() => setOpen(true)} data-testid="reset-progress-open">
+    <SettingsCard
+      icon={<Eraser />}
+      danger
+      title={`Xóa quá trình học – chế độ ${label}`}
+      desc={`Đưa chế độ ${label} về con số 0 trên máy này và trên tài khoản online (nếu đã đăng nhập). Các chế độ khác giữ nguyên. Muốn xóa chế độ khác thì chuyển sang chế độ đó trước.`}
+      testId="reset-progress"
+    >
+      <Button variant="danger" onClick={() => setOpen(true)} data-testid="reset-progress-open">
         Xóa quá trình học {label}
       </Button>
       <DangerConfirm
@@ -159,7 +157,7 @@ export function ResetProgressCard() {
             })
         }}
       />
-    </Card>
+    </SettingsCard>
   )
 }
 
