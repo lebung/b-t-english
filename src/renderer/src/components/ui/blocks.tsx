@@ -320,6 +320,8 @@ export function FilterBar({
   view,
   count,
   className,
+  testId,
+  moreActive = 0,
 }: {
   search?: ReactNode
   chips?: ReactNode
@@ -327,6 +329,9 @@ export function FilterBar({
   view?: ReactNode
   count?: ReactNode
   className?: string
+  testId?: string
+  /** Số điều kiện đang bật trong nút "Bộ lọc" (hiện cạnh nhãn để biết bộ lọc ẩn đang có hiệu lực) */
+  moreActive?: number
 }) {
   const L = useL()
   const shown = selects.filter(Boolean)
@@ -341,7 +346,7 @@ export function FilterBar({
     return () => window.removeEventListener('mousedown', onDown)
   }, [open])
   return (
-    <div className={cx('mb-5 space-y-3', className)} data-ui="filterbar">
+    <div className={cx('mb-5 space-y-3', className)} data-ui="filterbar" data-testid={testId}>
       <div className="flex flex-wrap items-center gap-2">
         {search && <div className="min-w-56 flex-1">{search}</div>}
         {inline.map((s, i) => (
@@ -359,6 +364,7 @@ export function FilterBar({
             >
               <SlidersHorizontal className="size-4" />
               {L('Filters', 'Bộ lọc')}
+              {moreActive > 0 && <Count n={moreActive} on />}
             </button>
             {open && (
               <div className="absolute right-0 z-30 mt-1 w-64 space-y-2 rounded-card border border-line bg-surface p-3 shadow-flyout">

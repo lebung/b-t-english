@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { lazy } from 'react'
 import { MODE_ACCENTS } from '@shared/modeAccents'
+import { NAMES } from '@shared/names'
 import type { ModuleRenderer } from '../../types.renderer'
 import { IstqbBadge } from './components/IstqbBadge'
 
@@ -43,69 +44,52 @@ export const istqbRenderer: ModuleRenderer = {
     { path: '/istqb/learn/:lo', Component: LessonPage },
     { path: '/istqb/tutor', Component: TutorPage },
   ],
+  // Thanh bên (PLAN 2.7): Hôm nay; nhóm Học: Bài học · Thuật ngữ · Gia sư; nhóm Luyện: Ngân hàng câu hỏi;
+  // nhóm Tiến độ: Lịch sử · Phân tích · Báo cáo. Đường dẫn giữ nguyên; thứ tự 1–8 cũng là Ctrl+1–8.
   nav: [
     {
       path: '/istqb',
-      label: { en: 'Mock exams', vi: 'Thi thử' },
+      label: NAMES.istqb.today,
       icon: BookCheck,
       group: 'home',
       order: 1,
       mode: 'istqb',
+      activeFor: ['/istqb/exam'],
+    },
+    { path: '/istqb/learn', label: NAMES.istqb.lessons, icon: GraduationCap, group: 'learn', order: 2, mode: 'istqb' },
+    { path: '/istqb/glossary', label: NAMES.istqb.glossary, icon: BookA, group: 'learn', order: 3, mode: 'istqb' },
+    {
+      path: '/istqb/tutor',
+      label: NAMES.istqb.tutor,
+      icon: MessageCircleQuestion,
+      group: 'learn',
+      order: 4,
+      mode: 'istqb',
+    },
+    { path: '/istqb/bank', label: NAMES.istqb.bank, icon: Database, group: 'practice', order: 5, mode: 'istqb' },
+    {
+      path: '/istqb/history',
+      label: NAMES.istqb.history,
+      icon: History,
+      group: 'progress',
+      order: 6,
+      mode: 'istqb',
+      activeFor: ['/istqb/result'],
     },
     {
       path: '/istqb/dashboard',
-      label: { en: 'Analytics', vi: 'Phân tích' },
+      label: NAMES.istqb.analytics,
       icon: BarChart3,
       group: 'progress',
-      order: 1,
-      mode: 'istqb',
-    },
-    {
-      path: '/istqb/history',
-      label: { en: 'History', vi: 'Lịch sử' },
-      icon: History,
-      group: 'progress',
-      order: 2,
+      order: 7,
       mode: 'istqb',
     },
     {
       path: '/istqb/reports',
-      label: { en: 'Reports', vi: 'Báo cáo' },
+      label: NAMES.istqb.reports,
       icon: FileSearch,
       group: 'progress',
-      order: 3,
-      mode: 'istqb',
-    },
-    {
-      path: '/istqb/bank',
-      label: { en: 'Question bank', vi: 'Ngân hàng câu hỏi' },
-      icon: Database,
-      group: 'home',
-      order: 5,
-      mode: 'istqb',
-    },
-    {
-      path: '/istqb/learn',
-      label: { en: 'Lessons', vi: 'Bài học' },
-      icon: GraduationCap,
-      group: 'home',
-      order: 2,
-      mode: 'istqb',
-    },
-    {
-      path: '/istqb/glossary',
-      label: { en: 'Glossary', vi: 'Thuật ngữ' },
-      icon: BookA,
-      group: 'home',
-      order: 3,
-      mode: 'istqb',
-    },
-    {
-      path: '/istqb/tutor',
-      label: { en: 'Tutor', vi: 'Gia sư' },
-      icon: MessageCircleQuestion,
-      group: 'home',
-      order: 4,
+      order: 8,
       mode: 'istqb',
     },
   ],

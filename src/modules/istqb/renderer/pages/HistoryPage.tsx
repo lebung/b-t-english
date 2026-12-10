@@ -1,8 +1,8 @@
 // Mọi bài đã nộp (bất biến), có bộ lọc; chọn từ hai bài để so sánh và thấy rõ phần thay đổi
 import {
   CheckCircle2,
+  ChevronRight,
   FileSearch,
-  Filter,
   GitCompare,
   History,
   Layers,
@@ -12,7 +12,7 @@ import {
   TriangleAlert,
   X,
 } from 'lucide-react'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Badge,
@@ -21,6 +21,7 @@ import {
   DateInput,
   EmptyState,
   ErrorState,
+  FilterBar,
   Input,
   LoadingBlock,
   PageHeader,
@@ -218,6 +219,13 @@ export default function IstqbHistoryPage() {
   const [busy, setBusy] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const filtered = !!(mode || passed || chapter || from || to || minPct || maxPct)
+  // Bài đang dở: nút ở trạng thái trống là "Làm tiếp", không dẫn tới trang có nút bắt đầu bị chặn
+  const running = useApi('istqb:overview', undefined, []).data?.inProgress ?? null
+  // Đã từng có bài: giữ hàng lọc (và bảng "Bộ lọc" đang mở) cả lúc kết quả lọc tạm rỗng
+  const [hasAny, setHasAny] = useState(false)
+  useEffect(() => {
+    if (data?.length) setHasAny(true)
+  }, [data])
 
   // Chạy so sánh các bài đã chọn
   const compare = async (ids: string[] = picked, key = 'cmp') => {
@@ -271,111 +279,124 @@ export default function IstqbHistoryPage() {
         title="Lịch sử bài thi"
         subtitle="Bài đã nộp được lưu nguyên trạng, không sửa hay xóa được. Chọn từ 2 bài để so sánh."
         actions={
-          <Button
-            icon={<GitCompare className="size-4" />}
-            disabled={(data?.length ?? 0) < 2}
-            loading={busy === 'first'}
-            onClick={firstVsLatest}
-            data-testid="istqb-first-vs-latest"
-          >
-            So sánh lần đầu với lần gần nhất
-          </Button>
+          (data?.length ?? 0) >= 2 && (
+            <Button
+              icon={<GitCompare className="size-4" />}
+              loading={busy === 'first'}
+              onClick={firstVsLatest}
+              data-testid="istqb-first-vs-latest"
+            >
+              So sánh lần đầu với lần gần nhất
+            </Button>
+          )
         }
       />
-      <div
-        className="flex flex-wrap items-end gap-2 rounded-card border border-line bg-surface px-4 py-3"
-        data-testid="istqb-history-filter"
-      >
-        <span className="mr-1 flex h-10 items-center gap-1.5 text-body font-semibold text-muted">
-          <Filter className="size-4" /> Lọc
-        </span>
-        <Select
-          value={mode}
-          onChange={(e) => setMode(e.target.value as ExamMode | '')}
-          aria-label="Loại bài"
-          className="w-44"
-        >
-          <option value="">Mọi loại bài</option>
-          {Object.entries(MODE_VI).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v}
-            </option>
-          ))}
-        </Select>
-        <Select
-          value={passed}
-          onChange={(e) => setPassed(e.target.value as '' | 'yes' | 'no')}
-          aria-label="Kết quả"
-          className="w-40"
-        >
-          <option value="">Đạt và chưa đạt</option>
-          <option value="yes">Đạt</option>
-          <option value="no">Chưa đạt</option>
-        </Select>
-        <Select
-          value={chapter}
-          onChange={(e) => setChapter(Number(e.target.value))}
-          aria-label="Chương"
-          className="w-40"
-        >
-          <option value={0}>Mọi chương</option>
-          {[1, 2, 3, 4, 5, 6].map((c) => (
-            <option key={c} value={c}>
-              Có câu chương {c}
-            </option>
-          ))}
-        </Select>
-        <label className="flex flex-col gap-1 text-caption text-muted">
-          Từ ngày
-          <DateInput value={from} onChange={setFrom} max={to || undefined} aria-label="Từ ngày" className="w-40" />
-        </label>
-        <label className="flex flex-col gap-1 text-caption text-muted">
-          Đến ngày
-          <DateInput value={to} onChange={setTo} min={from || undefined} aria-label="Đến ngày" className="w-40" />
-        </label>
-        <label className="flex flex-col gap-1 text-caption text-muted">
-          Điểm từ (%)
-          <Input
-            type="number"
-            min={0}
-            max={100}
-            className="w-20"
-            value={minPct}
-            onChange={(e) => setMinPct(e.target.value)}
-            aria-label="Điểm từ"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-caption text-muted">
-          đến (%)
-          <Input
-            type="number"
-            min={0}
-            max={100}
-            className="w-20"
-            value={maxPct}
-            onChange={(e) => setMaxPct(e.target.value)}
-            aria-label="Điểm đến"
-          />
-        </label>
-        {filtered && (
-          <Button
-            size="sm"
-            variant="ghost"
-            className="h-10"
-            onClick={() => {
-              setMode('')
-              setPassed('')
-              setChapter(0)
-              setFrom('')
-              setTo('')
-              setMinPct('')
-              setMaxPct('')
-            }}
-          >
-            Bỏ lọc
-          </Button>
-        )}
-      </div>
+      {/* Hàng lọc dùng chung (PLAN 2.7, d-istqb-13): hai ô chọn một hàng; chương, khoảng ngày, khoảng điểm trong "Bộ lọc".
+          Chưa có bài nào thì không hiện. */}
+      {(filtered || hasAny || (data?.length ?? 0) > 0) && (
+        <FilterBar
+          className="mb-0"
+          testId="istqb-history-filter"
+          moreActive={[chapter, from, to, minPct || maxPct].filter(Boolean).length}
+          selects={[
+            <Select
+              key="mode"
+              value={mode}
+              onChange={(e) => setMode(e.target.value as ExamMode | '')}
+              aria-label="Loại bài"
+              className="w-48"
+            >
+              <option value="">Mọi loại bài</option>
+              {Object.entries(MODE_VI).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </Select>,
+            <Select
+              key="passed"
+              value={passed}
+              onChange={(e) => setPassed(e.target.value as '' | 'yes' | 'no')}
+              aria-label="Kết quả"
+              className="w-44"
+            >
+              <option value="">Đạt và chưa đạt</option>
+              <option value="yes">Đạt</option>
+              <option value="no">Chưa đạt</option>
+            </Select>,
+            <label key="chapter" className="flex flex-col gap-1 text-caption text-muted">
+              Chương
+              <Select value={chapter} onChange={(e) => setChapter(Number(e.target.value))} aria-label="Chương">
+                <option value={0}>Mọi chương</option>
+                {[1, 2, 3, 4, 5, 6].map((c) => (
+                  <option key={c} value={c}>
+                    Có câu chương {c}
+                  </option>
+                ))}
+              </Select>
+            </label>,
+            <label key="from" className="flex flex-col gap-1 text-caption text-muted">
+              Từ ngày
+              <DateInput
+                value={from}
+                onChange={setFrom}
+                max={to || undefined}
+                aria-label="Từ ngày"
+                className="w-full"
+              />
+            </label>,
+            <label key="to" className="flex flex-col gap-1 text-caption text-muted">
+              Đến ngày
+              <DateInput value={to} onChange={setTo} min={from || undefined} aria-label="Đến ngày" className="w-full" />
+            </label>,
+            <div key="score" className="flex items-end gap-2">
+              <label className="flex flex-1 flex-col gap-1 text-caption text-muted">
+                Điểm từ (%)
+                <Input
+                  type="number"
+                  min={0}
+                  max={100}
+                  placeholder="0"
+                  value={minPct}
+                  onChange={(e) => setMinPct(e.target.value)}
+                  aria-label="Điểm từ"
+                />
+              </label>
+              <label className="flex flex-1 flex-col gap-1 text-caption text-muted">
+                đến (%)
+                <Input
+                  type="number"
+                  min={0}
+                  max={100}
+                  placeholder="100"
+                  value={maxPct}
+                  onChange={(e) => setMaxPct(e.target.value)}
+                  aria-label="Điểm đến"
+                />
+              </label>
+            </div>,
+          ]}
+          count={
+            filtered && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setMode('')
+                  setPassed('')
+                  setChapter(0)
+                  setFrom('')
+                  setTo('')
+                  setMinPct('')
+                  setMaxPct('')
+                }}
+              >
+                Bỏ lọc
+              </Button>
+            )
+          }
+        />
+      )}
 
       {error && <ErrorState error={error} onRetry={() => void reload()} />}
       {!data ? (
@@ -386,19 +407,25 @@ export default function IstqbHistoryPage() {
           title={filtered ? 'Không có bài nào khớp bộ lọc' : 'Chưa có bài nào'}
           body={filtered ? 'Thử nới điều kiện lọc.' : 'Làm một đề thi thử để bắt đầu theo dõi tiến bộ.'}
           action={
-            !filtered && (
-              <Button variant="primary" onClick={() => navigate('/istqb')}>
-                Tới trang luyện thi
+            !filtered &&
+            (running ? (
+              <Button variant="primary" onClick={() => navigate(`/istqb/exam/${running.attemptId}`)}>
+                Làm tiếp bài đang dở
               </Button>
-            )
+            ) : (
+              <Button variant="primary" onClick={() => navigate('/istqb')}>
+                Làm bài đầu tiên
+              </Button>
+            ))
           }
         />
       ) : (
         <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
           <div className="flex items-center justify-between border-b border-line px-4 py-2 text-caption text-muted">
             <span>{data.length} bài · mới nhất ở trên</span>
-            <span>Δ so với bài trước cùng loại</span>
+            <span>Thay đổi so với lần trước cùng loại</span>
           </div>
+          {/* Cả hàng mở bài (d-istqb-14); ô chọn so sánh là vùng riêng 32px nằm trên lớp bấm của hàng */}
           <ul className="divide-y divide-line">
             {data.map((a, idx) => {
               const prev = data.slice(idx + 1).find((x) => x.mode === a.mode)
@@ -407,15 +434,23 @@ export default function IstqbHistoryPage() {
               return (
                 <li
                   key={a.id}
-                  className={cx('flex flex-wrap items-center gap-3 px-4 py-2.5', on && 'bg-accent/[0.06]')}
+                  className={cx(
+                    'relative flex flex-wrap items-center gap-3 py-2 pr-3 pl-2 transition-colors hover:bg-surface-2',
+                    on && 'bg-accent/[0.06]',
+                  )}
+                  data-testid="istqb-history-row"
                 >
-                  <input
-                    type="checkbox"
-                    className="size-4"
-                    checked={on}
-                    onChange={(e) => setPicked((p) => (e.target.checked ? [...p, a.id] : p.filter((x) => x !== a.id)))}
-                    aria-label="Chọn để so sánh"
-                  />
+                  <label className="relative z-10 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-control">
+                    <input
+                      type="checkbox"
+                      className="size-4"
+                      checked={on}
+                      onChange={(e) =>
+                        setPicked((p) => (e.target.checked ? [...p, a.id] : p.filter((x) => x !== a.id)))
+                      }
+                      aria-label="Chọn để so sánh"
+                    />
+                  </label>
                   <span
                     className={cx(
                       'flex size-11 shrink-0 items-center justify-center rounded-control font-display text-body font-semibold tabular-nums',
@@ -429,10 +464,11 @@ export default function IstqbHistoryPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
-                        className="font-semibold tabular-nums hover:text-accent hover:underline"
+                        className="font-semibold tabular-nums outline-none after:absolute after:inset-0 after:rounded-control focus-visible:after:ring-2 focus-visible:after:ring-accent"
                         onClick={() => navigate(`/istqb/result/${a.id}`)}
+                        aria-label={`Mở bài ${modeLabel(a)} ngày ${dateVi(a.submittedAt)}: ${a.score}/${a.max} câu (${a.pct}%)`}
                       >
-                        {a.score}/{a.max} ({a.pct}%)
+                        {a.score}/{a.max} câu
                       </button>
                       {outcome && <Badge tone={outcome.tone}>{outcome.vi}</Badge>}
                       <Badge>{modeLabel(a)}</Badge>
@@ -444,9 +480,10 @@ export default function IstqbHistoryPage() {
                   {prev ? (
                     <Delta value={a.pct - prev.pct} unit=" điểm %" />
                   ) : (
-                    <span className="text-caption text-faint">lần đầu</span>
+                    <span className="text-caption text-muted">lần đầu</span>
                   )}
-                  <span className="w-28 text-right text-caption text-muted">{dateVi(a.submittedAt)}</span>
+                  <span className="w-24 text-right text-caption text-muted">{dateVi(a.submittedAt)}</span>
+                  <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
                 </li>
               )
             })}

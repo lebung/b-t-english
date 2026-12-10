@@ -46,6 +46,20 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page).toHaveURL(/#\/istqb$/)
   await dismissRewards(page)
   await expect(page.getByTestId('page-istqb')).toBeVisible()
+  // Thanh bên ISTQB theo bảng ở PLAN 2.7: Hôm nay; Học; Luyện; Tiến độ. Đủ 8 mục, đường dẫn giữ nguyên
+  const side = page.getByRole('navigation', { name: 'Main' })
+  await expect(side.getByRole('link')).toHaveText([
+    'Hôm nay',
+    'Bài học',
+    'Thuật ngữ',
+    'Gia sư',
+    'Ngân hàng câu hỏi',
+    'Lịch sử',
+    'Phân tích',
+    'Báo cáo',
+  ])
+  await expect(side.getByRole('link', { name: 'Hôm nay' })).toHaveAttribute('href', '#/istqb')
+  await expect(side.getByRole('link', { name: 'Ngân hàng câu hỏi' })).toHaveAttribute('href', '#/istqb/bank')
   // Chưa có đề chuẩn: trạng thái trung tính, không gắn "Chưa sẵn sàng" màu đỏ (PLAN 2.8)
   await expect(page.getByTestId('istqb-readiness')).toContainText('Chưa đủ dữ liệu – cần 1 đề chuẩn')
   await expect(page.getByTestId('istqb-readiness')).not.toContainText('Chưa sẵn sàng')
@@ -162,30 +176,49 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-report.png', fullPage: true })
 
   // Dashboard và lịch sử
+  // Phân tích chia ba tab (PLAN 2.7): Tổng quan · Theo chương và LO · Lỗ hổng
   await page.evaluate(() => (window.location.hash = '#/istqb/dashboard'))
   await expect(page.getByTestId('page-istqb-dashboard')).toBeVisible()
-  await expect(page.getByTestId('istqb-lo-table').locator('tbody tr')).toHaveCount(64)
-  await expect(page.getByTestId('istqb-topic-table').locator('tbody tr').first()).toBeVisible()
   await expect(page.getByTestId('istqb-stats')).toContainText('1 đề chuẩn 40 câu')
+  // Mỗi tab tối đa một nút chính; Tổng quan không có
+  await expect(page.getByTestId('page-istqb-dashboard').locator('[data-variant="primary"]')).toHaveCount(0)
+  await page.getByTestId('istqb-dashboard-tab-lo').click()
+  await expect(page).toHaveURL(/#\/istqb\/dashboard\?tab=lo$/)
+  // Bảng LO mặc định ẩn LO chưa làm (đổi có chủ đích): bật "Hiện N LO chưa làm" rồi mới đủ 64 hàng
+  const loRows = page.getByTestId('istqb-lo-table').locator('tbody tr')
+  await expect(loRows.first()).toBeVisible()
+  expect(await loRows.count()).toBeLessThan(64)
+  await expect(page.getByTestId('istqb-lo-table')).not.toContainText('Chưa làm')
+  await page.getByTestId('istqb-lo-show-unseen').click()
+  await expect(loRows).toHaveCount(64)
+  await expect(page.getByTestId('istqb-topic-table').locator('tbody tr').first()).toBeVisible()
   await expect(page.getByTestId('istqb-chapter-trend').locator('tbody tr')).toHaveCount(1)
-  await expect(page.getByTestId('istqb-critical')).toBeVisible()
   await expect(page.getByTestId('istqb-lo-trend')).toContainText('Cần ít nhất 4 bài')
+  await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-dashboard-lo.png', fullPage: true })
+  await page.getByTestId('istqb-dashboard-tab-gaps').click()
+  await expect(page.getByTestId('istqb-critical')).toBeVisible()
+  await expect(page.getByTestId('istqb-behaviour')).toBeVisible()
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-dashboard.png', fullPage: true })
-  // Bộ lọc không khớp thì số liệu về rỗng
+  // Bộ lọc không khớp thì số liệu về rỗng (bộ lọc chung cho cả ba tab)
+  await page.getByTestId('istqb-dashboard-tab-overview').click()
   await page.getByTestId('istqb-dashboard-filter').getByLabel('Kiểu bài').selectOption('diagnostic')
   await expect(page.getByTestId('istqb-stats')).toContainText('0 đề chuẩn 40 câu')
   await page.getByTestId('istqb-dashboard-filter').getByRole('button', { name: 'Bỏ lọc' }).click()
   await expect(page.getByTestId('istqb-stats')).toContainText('1 đề chuẩn 40 câu')
+  // Lịch sử: cả hàng mở bài; hàng lọc FilterBar, chương, ngày và điểm nằm trong "Bộ lọc" (PLAN 2.7)
   await page.evaluate(() => (window.location.hash = '#/istqb/history'))
   await expect(page.getByTestId('page-istqb-history')).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Chọn để so sánh' })).toHaveCount(1)
-  await expect(page.getByTestId('page-istqb-history').getByText(/\/40 \(\d+%\)/)).toBeVisible()
-  await page.getByTestId('istqb-history-filter').getByLabel('Điểm từ').fill('90')
+  await expect(page.getByTestId('page-istqb-history').getByText(/\d+\/40 câu/)).toBeVisible()
+  const hf = page.getByTestId('istqb-history-filter')
+  const moreFilters = hf.getByRole('button', { name: /Bộ lọc/ })
+  await moreFilters.click()
+  await hf.getByLabel('Điểm từ').fill('90')
   await expect(page.getByRole('checkbox', { name: 'Chọn để so sánh' })).toHaveCount(0)
-  await page.getByTestId('istqb-history-filter').getByLabel('Điểm từ').fill('')
+  await hf.getByLabel('Điểm từ').fill('')
   await expect(page.getByRole('checkbox', { name: 'Chọn để so sánh' })).toHaveCount(1)
   // Ô ngày gõ theo ngày/tháng/năm, không theo kiểu Mỹ của Windows
-  const until = page.getByTestId('istqb-history-filter').getByLabel('Đến ngày')
+  const until = hf.getByLabel('Đến ngày')
   await until.fill('1/2/2020')
   await until.press('Tab')
   await expect(until).toHaveValue('01/02/2020')
@@ -193,18 +226,32 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await until.fill('31/02/2020')
   await until.press('Tab')
   await expect(until).toHaveAttribute('aria-invalid', 'true')
-  await page.getByTestId('istqb-history-filter').getByRole('button', { name: 'Bỏ lọc' }).click()
+  // Bộ lọc ẩn đang bật thì nút "Bộ lọc" ghi số điều kiện
+  await expect(moreFilters).toContainText('1')
+  await hf.getByRole('button', { name: 'Bỏ lọc' }).click()
+  await moreFilters.click()
   await expect(until).toHaveValue('')
   const d = new Date()
   const today = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
-  await page.getByTestId('istqb-history-filter').getByLabel('Từ ngày').fill(today)
+  await hf.getByLabel('Từ ngày').fill(today)
   await expect(page.getByRole('checkbox', { name: 'Chọn để so sánh' })).toHaveCount(1)
-  await page.getByTestId('istqb-history-filter').getByRole('button', { name: 'Bỏ lọc' }).click()
+  await hf.getByRole('button', { name: 'Bỏ lọc' }).click()
+  // Bấm vào ngày của hàng (không phải con số) cũng mở bài
+  const row = page.getByTestId('istqb-history-row').first()
+  const box = (await row.boundingBox())!
+  await row.click({ position: { x: box.width - 70, y: box.height / 2 } })
+  await expect(page.getByTestId('page-istqb-result')).toBeVisible()
+  // Trang kết quả sáng mục "Lịch sử" trên thanh bên
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Lịch sử' })).toHaveClass(
+    /font-semibold/,
+  )
+  await page.goBack()
+  await expect(page.getByTestId('page-istqb-history')).toBeVisible()
 
   // Chẩn đoán từ trang kết quả: câu chưa gặp theo LO làm sai, rồi huỷ
   await page
     .getByTestId('page-istqb-history')
-    .getByText(/\/40 \(\d+%\)/)
+    .getByText(/\d+\/40 câu/)
     .click()
   await expect(page.getByTestId('page-istqb-result')).toBeVisible()
   await page.getByTestId('istqb-diagnose').click()
@@ -221,6 +268,8 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page.getByTestId('page-istqb-bank')).toBeVisible()
   // Số liệu duyệt câu chuyển từ trang chủ sang đây (PLAN 2.3)
   await expect(page.getByTestId('istqb-bank-stats')).toContainText('Chờ duyệt')
+  // Mở tab đầu tiên có câu, không mở tab rỗng (PLAN 2.7)
+  await expect(page.getByTestId('page-istqb-bank').getByText('Không có câu nào')).toHaveCount(0)
   await page.getByTestId('istqb-import-text').fill('Which of the following is a typical objective of testing?')
   await page.getByTestId('istqb-import').click()
   await expect(page.getByTestId('istqb-import-result')).toContainText('Đã thêm 1 câu')
@@ -291,7 +340,7 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await page.evaluate(() => (window.location.hash = '#/istqb/history'))
   await page
     .getByTestId('page-istqb-history')
-    .getByText(/\/40 \(\d+%\)/)
+    .getByText(/\d+\/40 câu/)
     .click()
   await expect(page.getByTestId('page-istqb-result')).toBeVisible()
   const card = page.getByTestId('istqb-review-2')
@@ -318,8 +367,9 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
     /Sẵn sàng: (Chưa sẵn sàng|Sát ngưỡng|Gần đạt|Có thể đạt) · (đề chuẩn gần nhất|\d đề gần nhất) \d+/,
   )
   await expect(page.getByTestId('istqb-level')).toContainText('Sẵn sàng:')
-  await expect(page.getByTestId('istqb-behaviour')).toContainText('Bỏ trống')
   await expect(page.getByTestId('istqb-trend')).toContainText('65%')
+  await page.getByTestId('istqb-dashboard-tab-gaps').click()
+  await expect(page.getByTestId('istqb-behaviour')).toContainText('Bỏ trống')
 
   // Quay lại tiếng Anh
   await switchMode(page, 'english')
@@ -591,7 +641,7 @@ test('ISTQB: kết quả khi mất mạng – Luyện lại các LO sai vẫn ch
   await expect(page.getByTestId('page-istqb-history')).toBeVisible()
   await page
     .getByTestId('page-istqb-history')
-    .getByText(/\/40 \(\d+%\)/)
+    .getByText(/\d+\/40 câu/)
     .first()
     .click()
   await expect(page.getByTestId('page-istqb-result')).toBeVisible()

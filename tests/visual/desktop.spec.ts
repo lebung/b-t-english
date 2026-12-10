@@ -344,6 +344,20 @@ test('desktop screenshots', async () => {
         },
         { mode: 'istqb', screen: 'history-with-data', route: '/istqb/history' },
         { mode: 'istqb', screen: 'dashboard-with-data', route: '/istqb/dashboard' },
+        // Phân tích chia ba tab (PLAN 2.7): chụp thêm hai tab sau, tab nằm trên đường dẫn
+        { mode: 'istqb', screen: 'dashboard-with-data', state: 'lo', route: '/istqb/dashboard?tab=lo' },
+        { mode: 'istqb', screen: 'dashboard-with-data', state: 'gaps', route: '/istqb/dashboard?tab=gaps' },
+        {
+          mode: 'istqb',
+          screen: 'history-with-data',
+          state: 'filters',
+          route: '/istqb/history',
+          noTall: true,
+          act: async (page) => {
+            await page.getByTestId('istqb-history-filter').getByRole('button', { name: /Bộ lọc/ }).click()
+            await page.waitForTimeout(200)
+          },
+        },
         { mode: 'istqb', screen: 'bank-unlocked', route: '/istqb/bank' },
         ...(ids.istqbReport
           ? [{ mode: 'istqb' as const, screen: 'report-detail', route: `/istqb/reports/${ids.istqbReport}` }]

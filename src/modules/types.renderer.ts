@@ -15,8 +15,12 @@ export interface ModuleNavItem {
   path: string
   label: { en: string; vi: string }
   icon: LucideIcon
-  group: 'home' | 'skills' | 'play' | 'progress'
+  /** Nhóm trên thanh bên, theo thứ tự: home (không tiêu đề) · learn (Học) · practice (Luyện) · skills · play · progress */
+  group: 'home' | 'learn' | 'practice' | 'skills' | 'play' | 'progress'
+  /** Thứ tự trong cả chế độ; giữ tăng dần theo nhóm để Ctrl+1–9 đi đúng thứ tự trên thanh bên */
   order: number
+  /** Tiền tố đường dẫn con cũng làm sáng mục này (vd trang thi sáng "Hôm nay", trang kết quả sáng "Lịch sử") */
+  activeFor?: string[]
   /** Huy hiệu tùy chọn, vd số thẻ đến hạn */
   badge?: 'dueCards'
   /** Chế độ hiện mục này (mặc định English) */

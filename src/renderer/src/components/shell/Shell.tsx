@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, ChevronsUpDown, Flame, Heart, Keyboard, Search, Settings, Star } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { MODULES_RENDERER } from '@modules/registry.renderer'
 import type { ModuleNavItem } from '@modules/types.renderer'
 import type { AppMode } from '@shared/types'
@@ -19,6 +19,8 @@ import { UpdateBanner } from './Updates'
 
 const GROUP_LABEL = {
   home: { en: '', vi: '' },
+  learn: { en: 'Learn', vi: 'Học' },
+  practice: { en: 'Practice', vi: 'Luyện' },
   skills: { en: 'Skills', vi: 'Kỹ năng' },
   play: { en: 'Play & practice', vi: 'Luyện tập' },
   progress: { en: 'Progress', vi: 'Tiến độ' },
@@ -185,10 +187,13 @@ function Sidebar() {
   const nav = useNav()
   const mode = useAppMode()
   const dueCards = useApp((s) => s.dueCards)
-  const groups = (['home', 'skills', 'play', 'progress'] as const).map((g) => ({
+  const { pathname } = useLocation()
+  const groups = (['home', 'learn', 'practice', 'skills', 'play', 'progress'] as const).map((g) => ({
     g,
     items: nav.filter((n) => n.group === g),
   }))
+  // Mục sáng thêm ở trang con khai trong activeFor (trang thi, trang kết quả)
+  const activeFor = (n: ModuleNavItem) => !!n.activeFor?.some((p) => pathname === p || pathname.startsWith(`${p}/`))
   // Class của một mục điều hướng
   const linkCls = ({ isActive }: { isActive: boolean }) =>
     cx(
@@ -217,7 +222,7 @@ function Sidebar() {
                     key={n.path}
                     to={n.path}
                     end={n.path === '/' || n.path === modeHomePath(mode)}
-                    className={linkCls}
+                    className={({ isActive }) => linkCls({ isActive: isActive || activeFor(n) })}
                     title={tx(n.label)}
                   >
                     <n.icon className="size-[18px] shrink-0" />

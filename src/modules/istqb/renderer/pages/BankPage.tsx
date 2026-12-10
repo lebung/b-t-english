@@ -21,7 +21,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Badge,
@@ -408,22 +408,20 @@ interface QueueItem {
 const MAX_IMAGE = 8 * 1024 * 1024
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 
-// Các bước của quy trình nhập, bước đang chạy được tô
+// Các bước của quy trình nhập, bước đang chạy được tô. Bốn cột một hàng (d-istqb-20): không còn bước lẻ rơi xuống
+// hàng hai; chữ dài xuống dòng trong cột của nó
 function ImportSteps({ at }: { at: number }) {
   const steps = ['Tải ảnh, dán văn bản', 'AI Vision đọc, tách câu', 'Kiểm tra, sửa đáp án', 'Duyệt, dùng trong đề']
   return (
-    <ol className="flex flex-wrap gap-1.5 text-caption" aria-label="Quy trình nhập câu hỏi">
+    <ol className="grid grid-cols-4 gap-1.5 text-caption" aria-label="Quy trình nhập câu hỏi">
       {steps.map((s, i) => (
         <li
           key={s}
           className={cx(
-            'flex items-center gap-1.5 rounded-full border py-1 pr-2.5 pl-1',
-            i === at
-              ? 'border-accent/50 bg-accent/10 text-text'
-              : i < at
-                ? 'border-line text-muted'
-                : 'border-line text-faint',
+            'flex min-w-0 items-start gap-1.5 rounded-control border px-1.5 py-1.5',
+            i === at ? 'border-accent/50 bg-accent/10 text-text' : 'border-line text-muted',
           )}
+          aria-current={i === at ? 'step' : undefined}
         >
           <span
             className={cx(
@@ -433,20 +431,37 @@ function ImportSteps({ at }: { at: number }) {
           >
             {i < at ? <Check className="size-3.5" /> : i + 1}
           </span>
-          {s}
+          <span className="min-w-0 pt-px">{s}</span>
         </li>
       ))}
     </ol>
   )
 }
 
+// Tab mở sẵn: tab đầu tiên có câu; ngân hàng trống thì Chờ duyệt (nơi câu nhập mới hiện ra)
+function firstBankTab(bank: { pendingReview: number; flagged: number; approved: number }): QuestionStatus {
+  return bank.pendingReview > 0
+    ? 'needs_review'
+    : bank.flagged > 0
+      ? 'flagged'
+      : bank.approved > 0
+        ? 'approved'
+        : 'needs_review'
+}
+
 // Trang ngân hàng câu hỏi
 export default function IstqbBankPage() {
   const navigate = useNavigate()
-  const [status, setStatus] = useState<QuestionStatus>('needs_review')
-  const { data, error, reload, setData } = useApi('istqb:bank', { status }, [status])
   // Khi đang thi, main ẩn mọi đáp án trong ngân hàng tới lúc nộp
-  const { data: overview, reload: reloadOverview } = useApi('istqb:overview', undefined, [])
+  const { data: overview, error: overviewError, reload: reloadOverview } = useApi('istqb:overview', undefined, [])
+  // Mở tab đầu tiên có câu (PLAN 2.7, d-istqb-20): Chờ duyệt → Bị gắn cờ → Đã duyệt. Chọn một lần khi số liệu về;
+  // sau đó số liệu đổi (nhập câu mới) không tự nhảy tab. Chờ số liệu rồi mới tải danh sách
+  const [picked, setStatus] = useState<QuestionStatus | null>(null)
+  useEffect(() => {
+    if (picked === null && overview) setStatus(firstBankTab(overview.bank))
+  }, [overview, picked])
+  const status: QuestionStatus | null = picked ?? (overviewError ? 'needs_review' : null)
+  const { data, error, reload, setData } = useApi('istqb:bank', status ? { status } : null, [status])
   const running = overview?.inProgress ?? null
   const hidden = !!running || !!data?.some((q) => q.keysHidden)
   const [limit, setLimit] = useState(30)
@@ -554,6 +569,10 @@ export default function IstqbBankPage() {
   const tabCount: Partial<Record<QuestionStatus, number>> = overview
     ? { needs_review: overview.bank.pendingReview, flagged: overview.bank.flagged, approved: overview.bank.approved }
     : {}
+  // Tab đang trống: trạng thái trống dẫn sang tab có câu
+  const otherTab = (['needs_review', 'flagged', 'approved'] as const).find(
+    (s) => s !== status && (tabCount[s] ?? 0) > 0,
+  )
 
   return (
     <div className="space-y-6" data-testid="page-istqb-bank">
@@ -691,6 +710,7 @@ export default function IstqbBankPage() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               aria-label="Nội dung câu hỏi dán vào"
+              id="istqb-import-text"
               data-testid="istqb-import-text"
             />
             <div className="flex flex-wrap items-center gap-2">
@@ -847,7 +867,7 @@ export default function IstqbBankPage() {
         tone="neutral"
         actions={
           <FilterChips
-            value={status}
+            value={status ?? 'needs_review'}
             onChange={(v) => {
               setStatus(v)
               setLimit(30)
@@ -903,6 +923,32 @@ export default function IstqbBankPage() {
                 : status === 'needs_review'
                   ? 'Không còn câu chờ duyệt. Câu nhập mới sẽ hiện ở đây.'
                   : undefined
+            }
+            action={
+              data.length ? (
+                <Button
+                  onClick={() => {
+                    setQuery('')
+                    setChapter(0)
+                  }}
+                >
+                  Bỏ lọc
+                </Button>
+              ) : otherTab ? (
+                <Button onClick={() => setStatus(otherTab)}>
+                  Xem {tabCount[otherTab]} câu {STATUS_VI[otherTab].toLowerCase()}
+                </Button>
+              ) : (
+                <Button
+                  onClick={() => {
+                    const el = document.getElementById('istqb-import-text')
+                    el?.scrollIntoView({ block: 'center' })
+                    el?.focus()
+                  }}
+                >
+                  Nhập câu hỏi
+                </Button>
+              )
             }
           />
         ) : (
