@@ -2,6 +2,7 @@
 import { Languages } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Badge, cx } from '@/components/ui'
+import { OptionList } from '@/components/learning'
 import { api } from '@/lib/api'
 import { Markdown } from '../../../code/renderer/components/Markdown'
 import type { Confidence, MasteryBand } from '../../shared/analysis'
@@ -159,57 +160,16 @@ export function QuestionBody({
           )}
         </p>
       )}
-      <div className={lg ? 'space-y-2.5' : 'space-y-2'} role={select > 1 ? 'group' : 'radiogroup'}>
-        {shown.map((o) => {
-          const on = selected.includes(o.key)
-          const isKey = correct?.includes(o.key)
-          const state = correct ? (isKey ? 'key' : on ? 'wrong' : 'idle') : on ? 'on' : 'idle'
-          return (
-            <button
-              key={o.key}
-              type="button"
-              disabled={disabled || !onToggle}
-              onClick={() => onToggle?.(o.key)}
-              aria-pressed={on}
-              data-testid={`istqb-option-${o.key}`}
-              className={cx(
-                'flex w-full items-start gap-3 rounded-card border text-left transition-colors',
-                lg ? 'px-4 py-3 text-body-lg leading-6' : 'px-3 py-2.5 text-body',
-                state === 'key'
-                  ? 'border-success/60 bg-success/10'
-                  : state === 'wrong'
-                    ? 'border-danger/60 bg-danger/10'
-                    : state === 'on'
-                      ? 'border-accent bg-accent/10'
-                      : cx('border-line', onToggle && !disabled && 'hover:border-line-strong hover:bg-surface-2'),
-              )}
-            >
-              <span
-                className={cx(
-                  'flex size-6 shrink-0 items-center justify-center border text-caption font-bold uppercase',
-                  select > 1 ? 'rounded-control' : 'rounded-full',
-                  state === 'key'
-                    ? 'border-success bg-success text-accent-ink'
-                    : state === 'wrong'
-                      ? 'border-danger bg-danger text-accent-ink'
-                      : on
-                        ? 'border-accent bg-accent text-accent-ink'
-                        : 'border-line-strong text-muted',
-                )}
-              >
-                {o.key}
-              </span>
-              <span className="min-w-0 flex-1 pt-px">{o.text}</span>
-              {state === 'key' && (
-                <span className="shrink-0 text-caption font-semibold text-success">
-                  {on ? 'Bạn chọn đúng' : 'Đáp án đúng'}
-                </span>
-              )}
-              {state === 'wrong' && <span className="shrink-0 text-caption font-semibold text-danger">Bạn chọn</span>}
-            </button>
-          )
-        })}
-      </div>
+      <OptionList
+        options={shown}
+        select={select}
+        selected={selected}
+        onToggle={onToggle}
+        correct={correct}
+        disabled={disabled}
+        size={size}
+        testIdPrefix="istqb"
+      />
     </div>
   )
 }
