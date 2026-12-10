@@ -3,10 +3,12 @@ import { ACCENT_UNLOCKS, levelTitle } from '../../src/core/game'
 import type { Achievement } from '../../src/shared/types'
 import {
   accentThemes,
+  achievementProgressText,
   actionLabel,
   cefrFraction,
   cefrRingFraction,
   filterAchievements,
+  groupAchievements,
   groupByDay,
   levelTitleBi,
   nextAccentUnlock,
@@ -68,6 +70,28 @@ describe('game meta helpers', () => {
     expect(filterAchievements(list, 'unlocked').map((a) => a.key)).toEqual(['b', 'd'])
     expect(filterAchievements(list, 'locked').map((a) => a.key)).toEqual(['a', 'c'])
     expect(filterAchievements(list, 'all')).toHaveLength(4)
+  })
+
+  it('groups achievements into unlocked, almost there and the rest', () => {
+    const list = [
+      ach('a', null, 0),
+      ach('b', '2026-10-01', 1),
+      ach('c', null, 0.9),
+      ach('d', null, 0.3),
+      ach('e', null, 0.5),
+    ]
+    const g = groupAchievements(list, 2)
+    expect(g.unlocked.map((a) => a.key)).toEqual(['b'])
+    expect(g.near.map((a) => a.key)).toEqual(['c', 'e'])
+    expect(g.rest.map((a) => a.key)).toEqual(['d', 'a'])
+  })
+
+  it('shows speaking achievements in minutes and hours, not seconds', () => {
+    const n = (x: number) => String(x)
+    expect(achievementProgressText({ key: 'first-words-aloud', current: 150, target: 300 }, n).vi).toBe('2/5 phút')
+    expect(achievementProgressText({ key: 'arena-champion', current: 600, target: 7200 }, n).vi).toBe('10 phút / 2 giờ')
+    expect(achievementProgressText({ key: 'arena-champion', current: 9000, target: 7200 }, n).en).toBe('120 min / 2 h')
+    expect(achievementProgressText({ key: 'bookworm', current: 2, target: 5 }, n).vi).toBe('2/5')
   })
 
   it('computes when the rest-day shield recharges', () => {

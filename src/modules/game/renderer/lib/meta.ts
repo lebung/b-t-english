@@ -1,5 +1,5 @@
 // Hàm thuần và metadata song ngữ cho trang game và thống kê
-import { ACCENT_UNLOCKS } from '@core/game'
+import { ACCENT_UNLOCKS, ACHIEVEMENTS } from '@core/game'
 import { addDays } from '@core/dates'
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
 import type { Achievement, Quest, Skill } from '@shared/types'
@@ -67,6 +67,40 @@ export function questDisplay(q: Pick<Quest, 'metric' | 'progress' | 'target'>): 
 }
 
 export type AchievementFilter = 'all' | 'unlocked' | 'locked'
+
+// Thành tích tính theo giây nói (speakingSeconds) hiện bằng phút/giờ, không in số giây (d-en-home-16)
+const ACHIEVEMENT_STAT = new Map<string, string>(ACHIEVEMENTS.map((d) => [d.key, d.stat]))
+
+export function achievementProgressText(
+  a: Pick<Achievement, 'key' | 'current' | 'target'>,
+  fmtNum: (n: number) => string,
+): Bi {
+  const cur = Math.max(0, Math.min(a.current, a.target))
+  if (ACHIEVEMENT_STAT.get(a.key) === 'speakingSeconds') {
+    const curMin = fmtNum(Math.floor(cur / 60))
+    if (a.target >= 3600 && a.target % 3600 === 0) {
+      const h = fmtNum(a.target / 3600)
+      return { en: `${curMin} min / ${h} h`, vi: `${curMin} phút / ${h} giờ` }
+    }
+    const t = fmtNum(Math.round(a.target / 60))
+    return { en: `${curMin}/${t} min`, vi: `${curMin}/${t} phút` }
+  }
+  const text = `${fmtNum(cur)}/${fmtNum(a.target)}`
+  return { en: text, vi: text }
+}
+
+// Chia thành tích để trang gọn (d-en-home-17): đã đạt (mới nhất trước), sắp đạt (tối đa 5, % cao nhất), còn lại
+export function groupAchievements(
+  list: Achievement[],
+  nearCount = 5,
+): { unlocked: Achievement[]; near: Achievement[]; rest: Achievement[] } {
+  const sorted = sortAchievements(list)
+  const unlocked = sorted.filter((a) => !!a.unlockedAt)
+  const locked = sorted.filter((a) => !a.unlockedAt)
+  const near = locked.filter((a) => a.progress > 0).slice(0, nearCount)
+  const nearKeys = new Set(near.map((a) => a.key))
+  return { unlocked, near, rest: locked.filter((a) => !nearKeys.has(a.key)) }
+}
 
 // Đã mở khóa trước (mới nhất trước), rồi đến chưa mở theo độ gần
 export function sortAchievements(list: Achievement[]): Achievement[] {

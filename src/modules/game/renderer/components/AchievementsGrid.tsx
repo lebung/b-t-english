@@ -1,13 +1,12 @@
-// Huy hiệu thành tựu theo bậc màu, tiến độ và ngày mở khóa
-import { motion } from 'framer-motion'
+// Thành tích: đã đạt, sắp đạt, chưa mở (ô nhỏ); màu bậc chỉ khi đã đạt
 import { Lock, Trophy } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import type { Achievement } from '@shared/types'
-import { Button, EmptyState, ErrorState, FilterChips, LoadingBlock, cx } from '@/components/ui'
+import { EmptyState, ErrorState, LoadingBlock, cx } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import type { ApiError } from '@/lib/api'
 import { resolveAchievementIcon } from '../lib/achievementIcons'
-import { filterAchievements, sortAchievements, type AchievementFilter } from '../lib/meta'
+import { achievementProgressText, groupAchievements } from '../lib/meta'
 import { FirstStudyButton } from '@/components/learning'
 
 // Màu theo bậc: màu huy chương là màu minh hoạ
@@ -34,72 +33,106 @@ const TIERS: Record<Achievement['tier'], { label: { en: string; vi: string }; ri
   },
 }
 
-// Một huy hiệu thành tựu
-function AchievementBadge({ a, index }: { a: Achievement; index: number }) {
-  const L = useL()
-  const tx = useTx()
-  const fmt = useFormat()
+// Vòng huy hiệu: màu bậc chỉ khi đã đạt; chưa đạt là vòng xám rõ ràng
+function Crest({ a, size }: { a: Achievement; size: 'md' | 'sm' }) {
   const Icon = resolveAchievementIcon(a.icon)
   const unlocked = !!a.unlockedAt
   const tier = TIERS[a.tier] ?? TIERS.bronze
   return (
-    <motion.li
-      initial={{ opacity: 0, scale: 0.96 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.25, delay: Math.min(0.5, index * 0.025) }}
+    <div className="relative shrink-0">
+      <div
+        className={cx(
+          'flex items-center justify-center rounded-full p-[3px]',
+          size === 'md' ? 'size-12' : 'size-10',
+          !unlocked && 'bg-line-strong',
+        )}
+        style={unlocked ? { background: tier.ring } : undefined}
+      >
+        <div className="flex size-full items-center justify-center rounded-full bg-surface">
+          <Icon
+            className={size === 'md' ? 'size-5' : 'size-4'}
+            style={{ color: unlocked ? tier.text : 'var(--faint)' }}
+            aria-hidden
+          />
+        </div>
+      </div>
+      {!unlocked && (
+        <span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full border border-line bg-surface-2">
+          <Lock className="size-2.5 text-muted" aria-hidden />
+        </span>
+      )}
+    </div>
+  )
+}
+
+// Thẻ thành tích đầy đủ (đã đạt hoặc sắp đạt): một hàng ngang, không cao như lưới cũ
+function AchievementCard({ a }: { a: Achievement }) {
+  const L = useL()
+  const tx = useTx()
+  const fmt = useFormat()
+  const unlocked = !!a.unlockedAt
+  const tier = TIERS[a.tier] ?? TIERS.bronze
+  return (
+    <li
       className={cx(
-        'group relative flex flex-col items-center rounded-card border p-4 text-center transition',
-        unlocked ? 'border-line-strong bg-surface-2/70 hover:-translate-y-0.5' : 'border-line bg-surface',
+        'flex min-w-0 items-start gap-3 rounded-card border p-3',
+        unlocked ? 'border-line-strong bg-surface-2/70' : 'border-line bg-surface',
       )}
       data-testid={`achievement-${a.key}`}
+      data-unlocked={unlocked ? 'true' : 'false'}
       aria-label={`${tx({ en: a.title, vi: a.titleVi })} – ${tx(tier.label)} – ${unlocked ? L('unlocked', 'đã mở khóa') : L('locked', 'chưa mở khóa')}`}
     >
-      <div className="relative">
-        <div
-          className={cx(
-            'flex size-16 items-center justify-center rounded-full p-[3px]',
-            !unlocked && 'opacity-40 grayscale',
-          )}
-          style={{
-            background: tier.ring,
-          }}
-        >
-          <div className="flex size-full items-center justify-center rounded-full bg-surface">
-            <Icon className="size-7" style={{ color: unlocked ? tier.text : 'var(--faint)' }} aria-hidden />
-          </div>
+      <Crest a={a} size="md" />
+      <div className="min-w-0 flex-1">
+        <div className="text-body leading-tight font-semibold">{tx({ en: a.title, vi: a.titleVi })}</div>
+        <div className="mt-0.5 text-caption leading-snug text-muted">
+          {tx({ en: a.description, vi: a.descriptionVi })}
         </div>
-        {!unlocked && (
-          <span className="absolute -right-1 -bottom-1 flex size-6 items-center justify-center rounded-full border border-line bg-surface-2">
-            <Lock className="size-3 text-muted" aria-hidden />
-          </span>
-        )}
-      </div>
-      <div className="mt-3 text-body leading-tight font-semibold">{tx({ en: a.title, vi: a.titleVi })}</div>
-      <div className="mt-1 text-caption leading-snug text-muted">{tx({ en: a.description, vi: a.descriptionVi })}</div>
-      <div className="mt-auto w-full pt-3">
         {unlocked ? (
-          <div className="text-caption text-faint">
+          <div className="mt-1.5 text-caption text-muted">
             <span className="font-semibold" style={{ color: tier.text }}>
               {tx(tier.label)}
             </span>{' '}
             · {fmt.date(a.unlockedAt as string, { day: 'numeric', month: 'short', year: 'numeric' })}
           </div>
         ) : (
-          <>
-            <div className="h-1.5 overflow-hidden rounded-full bg-surface-3">
+          <div className="mt-2 flex items-center gap-2">
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3">
               <div className="h-full rounded-full bg-accent" style={{ width: `${Math.round(a.progress * 100)}%` }} />
             </div>
-            <div className="mt-1 text-caption text-faint tabular-nums">
-              {fmt.number(Math.min(a.current, a.target))}/{fmt.number(a.target)} · {tx(tier.label)}
-            </div>
-          </>
+            <span className="shrink-0 text-caption text-muted tabular-nums" data-testid="achievement-progress">
+              {tx(achievementProgressText(a, (n) => fmt.number(n)))}
+            </span>
+          </div>
         )}
       </div>
-    </motion.li>
+    </li>
   )
 }
 
-// Lưới thành tựu có bộ lọc
+// Huy hiệu chưa mở dạng ô nhỏ: chi tiết trong chú thích (title) và nhãn đọc màn hình
+function LockedTile({ a }: { a: Achievement }) {
+  const L = useL()
+  const tx = useTx()
+  const fmt = useFormat()
+  const tier = TIERS[a.tier] ?? TIERS.bronze
+  const detail = `${tx({ en: a.description, vi: a.descriptionVi })} · ${tx(achievementProgressText(a, (n) => fmt.number(n)))} · ${tx(tier.label)}`
+  return (
+    <li
+      className="flex min-w-0 flex-col items-center gap-1.5 rounded-card p-2 text-center hover:bg-surface-2"
+      data-testid={`achievement-${a.key}`}
+      data-unlocked="false"
+      title={detail}
+      tabIndex={0}
+      aria-label={`${tx({ en: a.title, vi: a.titleVi })} – ${L('locked', 'chưa mở khóa')} – ${detail}`}
+    >
+      <Crest a={a} size="sm" />
+      <span className="line-clamp-2 text-caption leading-snug text-muted">{tx({ en: a.title, vi: a.titleVi })}</span>
+    </li>
+  )
+}
+
+// Thành tích: đã đạt trước, rồi sắp đạt, các huy hiệu chưa mở còn lại thu thành lưới ô nhỏ (PLAN 4.3)
 export function AchievementsGrid({
   data,
   error,
@@ -112,26 +145,19 @@ export function AchievementsGrid({
   onRetry: () => void
 }) {
   const L = useL()
-  const [filter, setFilter] = useState<AchievementFilter>('all')
-  const sorted = useMemo(() => sortAchievements(data ?? []), [data])
-  const shown = filterAchievements(sorted, filter)
-  const unlockedCount = sorted.filter((a) => a.unlockedAt).length
+  const groups = useMemo(() => groupAchievements(data ?? []), [data])
 
   if (error && !data) return <ErrorState error={error} onRetry={onRetry} />
   if (!data) return loading ? <LoadingBlock rows={2} /> : null
+  const total = data.length
+  const sub = 'mb-2 text-body font-semibold text-muted'
 
   return (
-    <div data-testid="achievements">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <FilterChips
-          value={filter}
-          onChange={setFilter}
-          items={[
-            { value: 'all', label: L('All', 'Tất cả'), count: sorted.length },
-            { value: 'unlocked', label: L('Unlocked', 'Đã mở'), count: unlockedCount },
-            { value: 'locked', label: L('Locked', 'Chưa mở'), count: sorted.length - unlockedCount },
-          ]}
-        />
+    <div data-testid="achievements" className="@container space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-body font-semibold text-muted tabular-nums" data-testid="achievements-count">
+          {L(`${groups.unlocked.length}/${total} unlocked`, `Đã đạt ${groups.unlocked.length}/${total}`)}
+        </p>
         <div className="flex items-center gap-3 text-caption text-muted">
           {(Object.keys(TIERS) as Achievement['tier'][]).map((t) => (
             <span key={t} className="inline-flex items-center gap-1.5">
@@ -141,36 +167,53 @@ export function AchievementsGrid({
           ))}
         </div>
       </div>
-      {shown.length === 0 ? (
+
+      {groups.unlocked.length === 0 && groups.near.length === 0 ? (
         <EmptyState
           icon={<Trophy />}
-          title={
-            filter === 'locked' && sorted.length > 0
-              ? L('All unlocked!', 'Đã mở khóa tất cả!')
-              : L('No badges yet', 'Chưa có huy hiệu')
-          }
-          body={
-            !(filter === 'locked' && sorted.length > 0)
-              ? L(
-                  'Finish a lesson, save words or keep a streak to earn your first badge.',
-                  'Hoàn thành bài học, lưu từ hoặc giữ chuỗi ngày học để nhận huy hiệu đầu tiên.',
-                )
-              : L('You have collected every badge. Legendary!', 'Bạn đã sưu tầm mọi huy hiệu. Thật huyền thoại!')
-          }
-          action={
-            filter === 'locked' && sorted.length > 0 ? (
-              <Button onClick={() => setFilter('all')}>{L('Show all badges', 'Xem mọi huy hiệu')}</Button>
-            ) : (
-              <FirstStudyButton />
-            )
-          }
+          title={L('No badges yet', 'Chưa có huy hiệu')}
+          body={L(
+            'Finish a lesson, save words or keep a streak to earn your first badge.',
+            'Hoàn thành bài học, lưu từ hoặc giữ chuỗi ngày học để nhận huy hiệu đầu tiên.',
+          )}
+          action={<FirstStudyButton />}
         />
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {shown.map((a, i) => (
-            <AchievementBadge key={a.key} a={a} index={i} />
-          ))}
-        </ul>
+        <>
+          {groups.unlocked.length > 0 && (
+            <div>
+              <ul className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3" data-testid="achievements-unlocked">
+                {groups.unlocked.map((a) => (
+                  <AchievementCard key={a.key} a={a} />
+                ))}
+              </ul>
+            </div>
+          )}
+          {groups.near.length > 0 && (
+            <div>
+              <h3 className={sub}>{L('Almost there', 'Sắp đạt')}</h3>
+              <ul className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3" data-testid="achievements-near">
+                {groups.near.map((a) => (
+                  <AchievementCard key={a.key} a={a} />
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
+
+      {groups.rest.length > 0 && (
+        <div>
+          <h3 className={sub}>{L(`Not yet unlocked (${groups.rest.length})`, `Chưa mở (${groups.rest.length})`)}</h3>
+          <ul
+            className="grid grid-cols-4 gap-1 @xl:grid-cols-6 @4xl:grid-cols-8 @6xl:grid-cols-10"
+            data-testid="achievements-locked"
+          >
+            {groups.rest.map((a) => (
+              <LockedTile key={a.key} a={a} />
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   )
