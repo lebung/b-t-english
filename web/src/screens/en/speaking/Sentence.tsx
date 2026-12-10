@@ -61,7 +61,7 @@ export default function Sentence({ prompt }: { prompt: PromptItem }) {
           <button
             key={i}
             onClick={() => go(i)}
-            className="flex h-6 items-center"
+            className="flex h-11 items-center"
             aria-label={`Câu ${i + 1}`}
             aria-selected={i === idx}
           >

@@ -255,7 +255,7 @@ function History({ o, target }: { o: Overview; target: number | null }) {
     <div>
       <SectionTitle
         action={
-          <Link to="/ielts/history" className="text-caption font-medium text-accent">
+          <Link to="/ielts/history" className="tap-target text-caption font-medium text-accent">
             Xem tất cả
           </Link>
         }

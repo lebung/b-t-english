@@ -42,7 +42,7 @@ export function FilterChip({
       aria-pressed={active}
       onClick={onClick}
       className={cx(
-        'inline-flex h-11 shrink-0 items-center gap-1 rounded-full border px-3.5 text-sm',
+        'inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full border px-3.5 text-sm',
         active ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line bg-surface-2 text-muted',
       )}
     >

@@ -113,7 +113,7 @@ export function Login() {
         {t('login.server', { url: client.config()?.url ?? '' })}
         {!client.hasBuiltInConfig() && (
           <button
-            className="ml-2 text-accent"
+            className="ml-2 inline-flex min-h-11 items-center text-accent"
             onClick={() => {
               client.clearConfig()
               void afterAuth()

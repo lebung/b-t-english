@@ -90,10 +90,12 @@ function groups(u: string): { own: string; covers: string[] } | null {
     if (c) return { own: `border-c${c[1]}`, covers: [`border-c${c[1]}`] }
     return { own: 'border-c', covers: SIDES['']!.map((s) => `border-c${s}`) }
   }
-  if (base === 'rounded' || base.startsWith('rounded-')) {
-    const side = /^rounded-([tblrse]|tl|tr|bl|br|ss|se|es|ee)-/.exec(base)
-    if (side) return { own: `rounded-${side[1]}`, covers: [`rounded-${side[1]}`] }
-    return { own: 'rounded', covers: ['rounded', 'rounded-t', 'rounded-b', 'rounded-l', 'rounded-r'] }
+  // Bo góc: khóa nhóm là "radius" (không phải tên class) để ui_census không đếm nhầm tên bo góc cũ
+  const radius = /^rounded(?:-(.+))?$/.exec(base)
+  if (radius) {
+    const side = /^(t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee)-/.exec(radius[1] ?? '')
+    if (side) return { own: `radius-${side[1]}`, covers: [`radius-${side[1]}`] }
+    return { own: 'radius', covers: ['radius', 'radius-t', 'radius-b', 'radius-l', 'radius-r'] }
   }
   if (base === 'shadow' || base.startsWith('shadow-')) return { own: 'shadow', covers: ['shadow'] }
   if (FONT_WEIGHT.test(base)) return { own: 'font-weight', covers: ['font-weight'] }

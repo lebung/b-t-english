@@ -15,7 +15,7 @@ export function AuthLayout({ title, desc, children }: { title: string; desc: str
         </div>
         <button
           onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
-          className="rounded-control border border-line px-2.5 py-1 text-caption text-muted active:bg-surface-2"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control border border-line px-2.5 text-caption text-muted active:bg-surface-2"
         >
           {lang === 'vi' ? 'EN' : 'VI'}
         </button>

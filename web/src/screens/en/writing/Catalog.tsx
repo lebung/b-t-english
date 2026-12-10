@@ -150,7 +150,7 @@ function FilterRow<T extends string>({
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={cx(
-            'min-h-11 shrink-0 rounded-full border px-3 text-sm',
+            'min-h-11 min-w-11 shrink-0 rounded-full border px-3 text-sm',
             o.value === value ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
           )}
         >

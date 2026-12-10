@@ -121,7 +121,7 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
             aria-selected={stage === s}
             onClick={() => setStage(s)}
             className={cx(
-              'flex h-10 min-w-0 items-center justify-center gap-1 rounded-control px-1 text-sm',
+              'flex h-11 min-w-0 items-center justify-center gap-1 rounded-control px-1 text-sm',
               stage === s ? 'bg-surface font-semibold text-text shadow-card ring-1 ring-line-strong' : 'text-muted',
             )}
           >

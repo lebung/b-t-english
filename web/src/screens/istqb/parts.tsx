@@ -564,7 +564,7 @@ export function ReviewCard({
                 {it.seenBefore > 0 ? ` · đã gặp ${it.seenBefore} lần trước` : ''}
               </span>
               {LESSONS[it.lo] && (
-                <Link to={`/istqb/learn/${it.lo}`} className="font-semibold text-accent">
+                <Link to={`/istqb/learn/${it.lo}`} className="tap-target font-semibold text-accent">
                   Học lại {it.lo}
                 </Link>
               )}

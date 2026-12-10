@@ -713,7 +713,7 @@ export default function IstqbDashboard() {
                     <button
                       type="button"
                       onClick={() => navigate(`/istqb/result/${a.id}`)}
-                      className="min-h-11 font-semibold text-accent"
+                      className="min-h-11 min-w-11 font-semibold text-accent"
                     >
                       {dayVi(a.submittedAt)}
                     </button>

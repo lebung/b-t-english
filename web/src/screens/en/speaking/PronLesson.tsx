@@ -98,7 +98,7 @@ function Lesson({ view }: { view: PronLessonDetail }) {
             <button
               key={p.symbol}
               onClick={() => setPhoneme(p)}
-              className="min-h-11 rounded-control bg-accent/10 px-2.5 font-mono text-accent"
+              className="min-h-11 min-w-11 rounded-control bg-accent/10 px-2.5 font-mono text-accent"
               aria-label={`Âm /${p.symbol}/: ${p.label}`}
             >
               /{p.symbol}/

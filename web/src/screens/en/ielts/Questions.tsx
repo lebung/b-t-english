@@ -362,7 +362,7 @@ export function AnswerGrid({
           type="button"
           onClick={() => onJump(n)}
           className={cx(
-            'h-10 rounded-control text-caption font-medium',
+            'h-11 rounded-control text-caption font-medium',
             answers[String(n)]?.trim() ? 'bg-accent text-accent-ink' : 'bg-surface-3 text-muted',
           )}
         >
