@@ -21,6 +21,7 @@ import type { AttemptSummary } from '@modules/istqb/shared/analysis'
 import type { ExamMode } from '@modules/istqb/shared/types'
 import type { ComparisonView, HistoryFilter } from '@modules/istqb/shared/views'
 import { chapterLabel, kLabel } from '@shared/istqbLabels'
+import { isGradedMode, outcomeOf } from '@shared/istqbResult'
 import { ActionBar, Button, Card, Chip, Empty, Input, Sheet, cx } from '../../components/ui'
 import { MODE_VI, modeLabel } from '../../lib/istqb'
 import {
@@ -524,7 +525,8 @@ export default function IstqbHistory() {
                     <span
                       className={cx(
                         'flex size-11 shrink-0 items-center justify-center rounded-control font-display text-sm font-semibold tabular-nums',
-                        softTone(toneOf(a.pct)),
+                        // Bài luyện không tô đỏ/xanh theo ngưỡng đạt (PLAN UX 2.6)
+                        softTone(isGradedMode(a.mode) ? toneOf(a.pct) : 'info'),
                       )}
                     >
                       {a.pct}%
@@ -534,7 +536,9 @@ export default function IstqbHistory() {
                         <span className="text-sm font-semibold tabular-nums">
                           {a.score}/{a.max}
                         </span>
-                        <Chip tone={a.passed ? 'success' : 'danger'}>{a.passed ? 'Đạt' : 'Chưa đạt'}</Chip>
+                        {isGradedMode(a.mode) && (
+                          <Chip tone={a.passed ? 'success' : 'danger'}>{outcomeOf(a).label}</Chip>
+                        )}
                         <Chip tone="accent">{modeLabel(a)}</Chip>
                       </span>
                       <span className="mt-0.5 block text-caption tabular-nums text-muted">

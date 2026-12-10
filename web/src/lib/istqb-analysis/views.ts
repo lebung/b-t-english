@@ -174,9 +174,10 @@ export function dashboardOf(
   }
 }
 
-// Đường dẫn bắt đầu bài chẩn đoán trên các LO đã chọn (màn Luyện tập đọc tham số diag)
-export const diagnoseHref = (los: string[]) =>
-  `/istqb/practice?diag=${los.slice(0, 8).map(encodeURIComponent).join(',')}`
+// Đường dẫn bắt đầu bài chẩn đoán trên các LO đã chọn (màn Luyện tập đọc tham số diag);
+// src=result: mở từ nút "Luyện lại các LO sai" của trang kết quả (thẻ mang tên đó)
+export const diagnoseHref = (los: string[], src?: 'result') =>
+  `/istqb/practice?diag=${los.slice(0, 8).map(encodeURIComponent).join(',')}${src ? `&src=${src}` : ''}`
 
 // Chọn/bỏ một LO để chẩn đoán, tối đa 8
 export const togglePick = (picked: string[], lo: string, max = 8) =>

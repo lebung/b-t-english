@@ -554,6 +554,32 @@ async function run(sh) {
       { mode: 'istqb', screen: 'home-after-exams', route: '/istqb' },
       { mode: 'istqb', screen: 'home-with-data', route: '/istqb' },
       { mode: 'istqb', screen: 'result-ok', route: `/istqb/result/${lastExam}` },
+      // Trang kết quả (PLAN UX 2.6): bài luyện không dán nhãn Đạt/Chưa đạt; nút chính mở câu sai đầu tiên; mất mạng
+      { mode: 'istqb', screen: 'result-practice', route: `/istqb/result/${fx.meta.istqb.practice.at(-1)}` },
+      {
+        mode: 'istqb',
+        screen: 'result-review-wrong',
+        route: `/istqb/result/${lastExam}`,
+        noTall: true,
+        act: async (page) => {
+          await page.getByTestId('istqb-review-wrong').click({ timeout: 5000 })
+          await sleep(300)
+        },
+      },
+      {
+        mode: 'istqb',
+        screen: 'result-ok',
+        state: 'offline',
+        route: `/istqb/result/${lastExam}`,
+        act: async (_page, s) => {
+          await s.ctx.setOffline(true)
+          await sleep(300)
+        },
+        after: async (_page, s) => {
+          await s.ctx.setOffline(false)
+          await s.idle()
+        },
+      },
       { mode: 'istqb', screen: 'history-with-data', route: '/istqb/history' },
       { mode: 'istqb', screen: 'dashboard-with-data', route: '/istqb/dashboard' },
       { mode: 'istqb', screen: 'bank-unlocked', route: '/istqb/bank' },

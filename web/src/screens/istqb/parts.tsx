@@ -16,6 +16,7 @@ import { isCorrect, isSkipped, masteryByLo, MASTERY_BANDS, type MasteryBand } fr
 import { MISCONCEPTION_VI } from '@modules/istqb/shared/report'
 import { localize, sourceHash } from '@modules/istqb/shared/lang'
 import type { ExamLang } from '@shared/istqbExamLang'
+import { plainText } from '@shared/istqbResult'
 import { selectInstruction } from '@modules/istqb/shared/style'
 import { loLabel, type LoLabel } from '@shared/istqbLabels'
 import type { AttemptItem, QuestionOption } from '@modules/istqb/shared/types'
@@ -437,9 +438,12 @@ export function ReviewCard({
   const ok = isCorrect(it)
   const skipped = isSkipped(it)
   const tag = ok ? null : (it.given.map((g) => it.misconceptions[g]).find(Boolean) ?? null)
+  // Dòng tóm tắt khi gập: đề theo ngôn ngữ của bài, chữ trơn (bảng thành "[bảng]", PLAN 2.6)
+  const summary = useMemo(() => (it.hidden ? '' : plainText(localize(it, lang).stem)), [it, lang])
+  const keys = (k: string[]) => k.map((x) => x.toUpperCase()).join(', ')
   return (
     <details
-      className="group rounded-card border border-line bg-surface shadow-card"
+      className="group scroll-mt-3 rounded-card border border-line bg-surface shadow-card"
       open={defaultOpen || undefined}
       data-testid={`istqb-review-${index}`}
     >
@@ -459,7 +463,12 @@ export function ReviewCard({
             {it.marked && <Flag className="size-3.5 text-warning" />}
             {badges}
           </div>
-          <p className="line-clamp-2 text-sm group-open:hidden">{it.stem.replace(/[|#*`]+/g, ' ')}</p>
+          {summary && <p className="line-clamp-2 text-sm group-open:hidden">{summary}</p>}
+          {!ok && !it.hidden && (
+            <p className="mt-0.5 text-caption tabular-nums text-muted" data-testid={`istqb-review-answer-${index}`}>
+              {skipped ? 'Bỏ trống' : `Bạn chọn ${keys(it.given)}`} · Đúng là {keys(it.correct)}
+            </p>
+          )}
         </div>
       </summary>
       <div className="space-y-3 border-t border-line px-3.5 pb-3.5 pt-3">

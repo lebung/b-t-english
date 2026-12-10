@@ -1,19 +1,25 @@
-// Kết quả một bài ISTQB (làm trên điện thoại hay máy tính), như desktop ResultPage: điểm, hành vi làm bài, LO cần cải thiện,
-// xem lại từng câu kèm giải thích sâu bằng AI và câu kiểm chứng mới, hỏi gia sư, chẩn đoán các LO làm sai
+// Kết quả một bài ISTQB (làm trên điện thoại hay máy tính). Thứ tự PLAN UX 2.6: thẻ điểm + một câu nhận xét → nút chính
+// "Xem lại N câu sai" → xem lại từng câu (lưới nhảy câu, câu gập sẵn, lọc Sai / Đánh dấu / Tất cả; giải thích sâu bằng AI
+// và câu kiểm chứng mới, hỏi gia sư) → Bước tiếp theo (Luyện lại các LO sai, Báo cáo đánh giá) → Phân tích bài này (gập).
+// Mất mạng: chỉ Báo cáo đánh giá và Giải thích bằng AI bị khóa, ghi "Cần mạng".
 import {
   AlarmClock,
+  BarChart3,
   CheckCircle2,
+  ChevronDown,
   FileSearch,
   Flag,
   GraduationCap,
+  ListChecks,
   MessageCircleQuestion,
   Repeat,
   Sparkles,
   Stethoscope,
+  Target,
   XCircle,
   Zap,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { LO_BY_ID } from '@modules/istqb/main/content'
 import {
@@ -28,8 +34,11 @@ import { compareWithPrevious } from '@modules/istqb/shared/compare'
 import type { AttemptItem, AttemptRecord } from '@modules/istqb/shared/types'
 import type { ExplanationReport } from '@modules/istqb/shared/views'
 import { chapterLabel, ISTQB_TERMS, kLabel } from '@shared/istqbLabels'
-import { readExamLang } from '@shared/istqbExamLang'
+import { attemptExamLang, readExamLang } from '@shared/istqbExamLang'
+import { outcomeOf, PRACTICE_NOTE, RESULT_TEXT, resultSummary } from '@shared/istqbResult'
+import { needsNetwork, useOnline } from '@shared/useOnline'
 import { runningAttemptText } from '@shared/focusExit'
+import { ReviewGrid } from '../../components/ExamKit'
 import { usePageTitle } from '../../components/Page'
 import { Callout } from '../../components/panels'
 import { Button, Card, Chip, Empty, Notice, SectionTitle, Segmented, Stat, cx } from '../../components/ui'
@@ -163,6 +172,8 @@ function ItemExtra({
 }) {
   const ok = isCorrect(it)
   const d = deep?.data
+  // Giải thích bằng AI cần mạng: ngoại tuyến thì nút bị khóa, ghi "Cần mạng" (PLAN 2.6)
+  const net = needsNetwork(useOnline())
   return (
     <div className="space-y-3">
       {d && (
@@ -218,15 +229,24 @@ function ItemExtra({
       )}
       <div className="grid grid-cols-1 gap-2">
         {!d && (
-          <Button
-            icon={<Sparkles className="size-4" />}
-            loading={busy}
-            onClick={onExplain}
-            className="h-auto min-h-11 whitespace-normal py-2"
-            data-testid={`istqb-explain-${index}`}
-          >
-            {ok ? 'Bạn chọn đúng – kiểm tra hiểu thật bằng câu mới (AI)' : 'Giải thích sâu + câu kiểm chứng (AI)'}
-          </Button>
+          <div>
+            <Button
+              icon={<Sparkles className="size-4" />}
+              loading={busy}
+              disabled={net.disabled}
+              title={net.title}
+              onClick={onExplain}
+              className="h-auto min-h-11 w-full whitespace-normal py-2"
+              data-testid={`istqb-explain-${index}`}
+            >
+              {ok ? 'Kiểm tra hiểu thật bằng câu mới (AI)' : RESULT_TEXT.explainAi}
+            </Button>
+            {net.note ? (
+              <p className="mt-1 text-caption text-muted">{net.note}</p>
+            ) : (
+              !ok && <p className="mt-1 text-caption text-muted">Kèm một câu kiểm chứng mới cùng khái niệm.</p>
+            )}
+          </div>
         )}
         <Link to={`/istqb/tutor?attempt=${encodeURIComponent(a.id)}&index=${index}`}>
           <Button variant="ghost" className="w-full" icon={<MessageCircleQuestion className="size-4" />}>
@@ -249,12 +269,16 @@ export default function IstqbResult() {
   const { attempts } = useIstqb()
   const { latest } = usePracticeData()
   const running = useRunning()
+  const online = useOnline()
+  const net = needsNetwork(online)
   const a = attempts.find((x) => x.id === id)
   const [filter, setFilter] = useState<Filter>('wrong')
   const [busy, setBusy] = useState<number | null>(null)
   const [errs, setErrs] = useState<Record<number, string>>({})
   const [batch, setBatch] = useState<{ done: number; total: number } | null>(null)
   const [batchErr, setBatchErr] = useState<string | null>(null)
+  // Câu cần mở và cuộn tới sau lần vẽ kế tiếp (từ lưới câu hoặc nút "Xem lại N câu sai")
+  const [focusItem, setFocusItem] = useState<number | null>(null)
 
   const data = useMemo(
     () =>
@@ -277,6 +301,17 @@ export default function IstqbResult() {
       )
     : null
 
+  useEffect(() => {
+    if (focusItem === null) return
+    const el = document.querySelector<HTMLDetailsElement>(`[data-testid="istqb-review-${focusItem}"]`)
+    if (el) {
+      el.open = true
+      el.scrollIntoView({ block: 'start' })
+      el.querySelector('summary')?.focus({ preventScroll: true })
+    }
+    setFocusItem(null)
+  }, [focusItem, filter])
+
   if (!a || !data)
     return (
       <Empty
@@ -292,22 +327,33 @@ export default function IstqbResult() {
   if (a.status !== 'submitted') return <Empty>Bài này chưa nộp.</Empty>
 
   const b = data.behaviour
+  const outcome = outcomeOf(a)
   const pct = a.maxScore ? Math.round((a.score / a.maxScore) * 100) : 0
   const wrong = a.items.filter((it) => !isCorrect(it) && !isSkipped(it)).length
   const skipped = a.items.filter(isSkipped).length
-  const missing = a.config.passScore - a.score
+  const notCorrect = wrong + skipped
+  const marked = a.items.filter((x) => x.marked).length
+  // Đề hiện theo ngôn ngữ của chính bài làm; bài cũ không ghi thì theo lựa chọn hiện tại (PLAN 2.6)
+  const reviewLang = attemptExamLang(a, readExamLang(acct.istqbLang))
   const lateDrop =
     b.pressure.lateAnswered > 0 &&
     b.pressure.lateCorrectPct !== null &&
     b.pressure.earlyCorrectPct !== null &&
     b.pressure.lateCorrectPct < b.pressure.earlyCorrectPct - 10
-  const items = a.items
-    .map((it, i) => ({ it, i }))
-    .filter(({ it }) => (filter === 'all' ? true : filter === 'wrong' ? !isCorrect(it) : it.marked))
+  const inFilter = (it: AttemptItem, f: Filter) => (f === 'all' ? true : f === 'wrong' ? !isCorrect(it) : it.marked)
+  const items = a.items.map((it, i) => ({ it, i })).filter(({ it }) => inFilter(it, filter))
   const canExplain = (it: AttemptItem) => !(it as { hidden?: boolean }).hidden
   const todo = a.items
     .map((it, i) => ({ it, i }))
     .filter(({ it }) => !isCorrect(it) && canExplain(it) && !explained.byKey.has(itemSubject(it)))
+  // Mở một câu: bộ lọc đang ẩn câu đó thì chuyển sang Tất cả
+  const openItem = (i: number, f: Filter = filter) => {
+    const it = a.items[i]
+    if (!it) return
+    setFilter(inFilter(it, f) ? f : 'all')
+    setFocusItem(i)
+  }
+  const firstWrong = a.items.findIndex((it) => !isCorrect(it))
 
   // Nhờ AI giải thích một câu (lưu thành báo cáo giải thích như desktop)
   const explainOne = async (i: number) => {
@@ -340,13 +386,25 @@ export default function IstqbResult() {
       setBatch(null)
     }
   }
-  const diagnose = () => navigate(diagnoseHref(data.weakLos.slice(0, 5).map((w) => w.lo)))
+  // Luyện lại các LO sai: bài chẩn đoán chỉ gồm câu chưa làm (trang Luyện thi lo phần mất mạng)
+  const retry = () =>
+    navigate(
+      diagnoseHref(
+        data.weakLos.slice(0, 5).map((w) => w.lo),
+        'result',
+      ),
+    )
+  // Một nút chính trên màn: xem lại câu sai; không có câu sai thì "Làm bài khác"; có bài dở thì "Làm tiếp"
+  const reviewPrimary = !running && notCorrect > 0
+  const anotherPrimary = !running && notCorrect === 0
 
   return (
     <div className="space-y-3">
-      <Card tone={a.passed ? 'success' : 'danger'}>
+      <Card tone={outcome.graded ? (outcome.passed ? 'success' : 'danger') : null} data-testid="istqb-score-card">
         <div className="flex items-center gap-3">
-          {a.passed ? (
+          {!outcome.graded ? (
+            <Target className="size-10 shrink-0 text-info" />
+          ) : outcome.passed ? (
             <CheckCircle2 className="size-10 shrink-0 text-success" />
           ) : (
             <XCircle className="size-10 shrink-0 text-danger" />
@@ -356,11 +414,21 @@ export default function IstqbResult() {
               {a.score}/{a.maxScore}
               <span className="ml-2 text-lg text-muted">{pct}%</span>
             </div>
-            <div className={cx('text-sm font-semibold', a.passed ? 'text-success' : 'text-danger')}>
-              {a.passed ? 'Đạt' : 'Chưa đạt'} · cần {a.config.passScore}/{a.maxScore}
-            </div>
+            {outcome.label ? (
+              <div
+                className={cx('text-sm font-semibold', outcome.passed ? 'text-success' : 'text-danger')}
+                data-testid="istqb-outcome"
+              >
+                {outcome.label} · cần {a.config.passScore}/{a.maxScore}
+              </div>
+            ) : (
+              <div className="text-sm font-semibold text-info">{modeLabel(a)}</div>
+            )}
           </div>
         </div>
+        <p className="mt-2 text-body" data-testid="istqb-summary">
+          {resultSummary(a, data.weakLos.length)}
+        </p>
         {cmp && (
           <p
             className={cx(
@@ -376,147 +444,49 @@ export default function IstqbResult() {
             {cmp.text}
           </p>
         )}
-        <p className="mt-2 text-sm text-muted">{a.config.title}</p>
-        <p className="mt-1 text-sm text-muted">
-          {a.passed
-            ? `Vượt ngưỡng đạt (${a.config.passScore}/${a.maxScore}) ${-missing} câu.`
-            : `Cần ${a.config.passScore}/${a.maxScore} câu để đạt – còn thiếu ${missing} câu.`}
-          {a.mode !== 'standard' &&
-            ' Bài này không theo phân bổ đề thi thật nên điểm không dùng để dự đoán kết quả thi.'}
-        </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          <Chip tone="accent">{modeLabel(a)}</Chip>
+          {outcome.graded && <Chip tone="accent">{modeLabel(a)}</Chip>}
           <Chip>{fmtDate(a.submittedAt, lang)}</Chip>
           {a.config.nonNative && <Chip>+25% thời gian</Chip>}
         </div>
+        {/* Thanh chồng Đúng · Sai · Bỏ trống, có chú thích ngay dưới */}
         <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-surface-3" aria-hidden>
           <div className="bg-success" style={{ width: `${(a.score / Math.max(1, a.maxScore)) * 100}%` }} />
           <div className="bg-danger" style={{ width: `${(wrong / Math.max(1, a.maxScore)) * 100}%` }} />
           <div className="bg-warning" style={{ width: `${(skipped / Math.max(1, a.maxScore)) * 100}%` }} />
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          <Stat label="Đúng" value={a.score} />
-          <Stat label="Sai" value={wrong} />
-          <Stat label="Bỏ trống" value={skipped} />
-          <Stat label="Thời gian" value={clock(a.durationSec)} hint={`/${a.config.minutes} phút`} />
-          <Stat
-            label="TB mỗi câu"
-            value={`${b.avgTimeSec}s`}
-            hint={`đúng ${b.avgTimeCorrectSec ?? '–'}s · sai ${b.avgTimeWrongSec ?? '–'}s`}
-          />
-          <Stat
-            label="Đổi đáp án"
-            value={b.changed}
-            hint={`đúng→sai ${b.changedCorrectToWrong} · sai→đúng ${b.changedWrongToCorrect}`}
-          />
-        </div>
-        <div className="mt-3 grid grid-cols-1 gap-2">
-          <Link to={newReportHref('attempt', [a.id])}>
-            <Button
-              variant="primary"
-              className="w-full"
-              icon={<FileSearch className="size-4" />}
-              data-testid="istqb-report"
-            >
-              Báo cáo đánh giá
-            </Button>
-          </Link>
-          {data.weakLos.length > 0 && (
-            <Button icon={<Stethoscope className="size-4" />} onClick={diagnose} data-testid="istqb-diagnose">
-              Chẩn đoán các LO sai (câu mới)
-            </Button>
-          )}
-        </div>
-      </Card>
-
-      <SectionTitle>Hành vi làm bài</SectionTitle>
-      <div className="space-y-2">
-        <Callout tone={lateDrop ? 'warning' : 'neutral'} icon={AlarmClock}>
-          Cuối giờ (15% thời gian cuối): {b.pressure.lateAnswered} câu, đúng {pctText(b.pressure.lateCorrectPct)} so với{' '}
-          {pctText(b.pressure.earlyCorrectPct)} trước đó.
-          {lateDrop && ' Độ chính xác giảm rõ khi gần hết giờ – hãy chia thời gian đều hơn.'}
-        </Callout>
-        {b.changedCorrectToWrong > 0 && (
-          <Callout tone="warning" icon={Repeat}>
-            Có {b.changedCorrectToWrong} câu bạn đổi từ đúng sang sai – giữ lựa chọn đầu khi chưa có lý do rõ.
-          </Callout>
-        )}
-        {b.fastWrong > 0 && (
-          <Callout tone="warning" icon={Zap}>
-            {b.fastWrong} câu K2/K3 trả lời sai dưới 20 giây (có thể đoán).
-          </Callout>
-        )}
-        {data.memory.repeated > 0 && (
-          <Callout tone={data.memory.possibleMemorisation ? 'warning' : 'neutral'} icon={Repeat}>
-            Câu đã gặp: đúng {pctText(data.memory.repeatPct)}; câu mới: đúng {pctText(data.memory.newPct)}.
-            {data.memory.possibleMemorisation && ' Có dấu hiệu nhớ đáp án hơn là hiểu.'}
-          </Callout>
-        )}
-      </div>
-
-      <SectionTitle>Theo chương</SectionTitle>
-      <Card padding="rows">
-        {data.chapters
-          .filter((c) => c.answered > 0)
-          .map((c) => (
-            <GroupBar
-              key={c.key}
-              label={chapterLabel(c.key)}
-              pct={c.pct}
-              answered={c.answered}
-              sub={`${c.correct}/${c.answered}`}
-            />
+        <ul
+          className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-caption tabular-nums text-muted"
+          data-testid="istqb-bar-legend"
+        >
+          {(
+            [
+              ['bg-success', RESULT_TEXT.legend.correct, a.score],
+              ['bg-danger', RESULT_TEXT.legend.wrong, wrong],
+              ['bg-warning', RESULT_TEXT.legend.skipped, skipped],
+            ] as const
+          ).map(([bg, label, n]) => (
+            <li key={label} className="inline-flex items-center gap-1.5">
+              <span className={cx('size-2.5 rounded-full', bg)} aria-hidden />
+              {label} <b className="font-semibold text-text">{n}</b>
+            </li>
           ))}
-      </Card>
-      <SectionTitle>Theo cấp độ câu hỏi</SectionTitle>
-      <Card padding="rows">
-        {data.kLevels
-          .filter((k) => k.answered > 0)
-          .map((k) => (
-            <GroupBar
-              key={k.key}
-              label={kLabel(k.key)}
-              pct={k.pct}
-              answered={k.answered}
-              sub={`${k.correct}/${k.answered}`}
-            />
-          ))}
-        <p className="pb-1 pt-1 text-caption text-faint">Vạch dọc là ngưỡng đạt 65%</p>
+        </ul>
+        {!outcome.graded && <p className="mt-2 text-caption text-muted">{PRACTICE_NOTE}</p>}
+        {reviewPrimary && (
+          <Button
+            variant="primary"
+            className="mt-3 w-full"
+            icon={<ListChecks className="size-4" />}
+            onClick={() => openItem(firstWrong, 'wrong')}
+            data-testid="istqb-review-wrong"
+          >
+            {RESULT_TEXT.reviewWrong(notCorrect)}
+          </Button>
+        )}
       </Card>
 
-      {data.weakLos.length > 0 && (
-        <>
-          <SectionTitle>Kiến thức cần cải thiện</SectionTitle>
-          <Card padding="rows">
-            <p className="py-2 text-caption text-muted" data-testid="istqb-weak-los">
-              {data.weakLos.length} {ISTQB_TERMS.lo} làm sai trong bài này · {CONFIDENCE_VI.low}: một bài chưa đủ để kết
-              luận
-            </p>
-            <ul className="-mx-2 divide-y divide-line">
-              {data.weakLos.map((w) => (
-                <li key={w.lo}>
-                  <Link
-                    to={`/istqb/learn/${w.lo}`}
-                    className="flex min-h-12 items-center gap-3 rounded-control px-2 py-2 text-sm active:bg-surface-2"
-                  >
-                    {/* Tên tiếng Việt là chính, mã LO là phụ (PLAN 2.8) */}
-                    <span className="min-w-0 flex-1">
-                      <span className="line-clamp-2">{loName(w.lo).title}</span>
-                      <span className="block text-caption tabular-nums text-muted">{w.lo}</span>
-                    </span>
-                    <span className="shrink-0 text-caption text-danger tabular-nums">
-                      {w.correct}/{w.answered}
-                    </span>
-                    <GraduationCap className="size-4 shrink-0 text-faint" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </>
-      )}
-
-      <SectionTitle>Xem lại từng câu</SectionTitle>
+      <SectionTitle>{RESULT_TEXT.reviewTitle}</SectionTitle>
       {running ? (
         <Card tone="warning">
           <p className="text-sm font-semibold">Đang có bài thi chưa nộp</p>
@@ -535,46 +505,54 @@ export default function IstqbResult() {
         </Card>
       ) : (
         <>
+          <Card padding="sm">
+            <ReviewGrid
+              items={a.items.map((it) => ({
+                state: isCorrect(it) ? 'correct' : isSkipped(it) ? 'skipped' : 'wrong',
+                marked: it.marked,
+              }))}
+              onPick={(i) => openItem(i)}
+              legend={RESULT_TEXT.legend}
+              label={RESULT_TEXT.gridLabel}
+            />
+          </Card>
           <Segmented<Filter>
             value={filter}
             onChange={setFilter}
+            label={RESULT_TEXT.filterLabel}
             options={[
-              { value: 'wrong', label: `Sai/trống ${a.items.filter((x) => !isCorrect(x)).length}` },
-              { value: 'marked', label: `Cờ ${a.items.filter((x) => x.marked).length}` },
-              { value: 'all', label: `Tất cả ${a.items.length}` },
+              { value: 'wrong', label: `${RESULT_TEXT.filters.wrong} ${notCorrect}` },
+              { value: 'marked', label: `${RESULT_TEXT.filters.marked} ${marked}` },
+              { value: 'all', label: `${RESULT_TEXT.filters.all} ${a.items.length}` },
             ]}
           />
           {todo.length > 0 && (
-            <Button
-              className="w-full"
-              icon={<Sparkles className="size-4" />}
-              loading={!!batch}
-              disabled={busy !== null}
-              onClick={() => void explainAll()}
-              data-testid="istqb-explain-all"
-            >
-              {batch
-                ? `Đang giải thích ${batch.done}/${batch.total}`
-                : `Giải thích tất cả câu sai (AI, ${todo.length} lượt)`}
-            </Button>
+            <div>
+              <Button
+                className="w-full"
+                icon={<Sparkles className="size-4" />}
+                loading={!!batch}
+                disabled={busy !== null || net.disabled}
+                title={net.title}
+                onClick={() => void explainAll()}
+                data-testid="istqb-explain-all"
+              >
+                {batch ? RESULT_TEXT.explainProgress(batch.done, batch.total) : RESULT_TEXT.explainAll(todo.length)}
+              </Button>
+              {net.note && <p className="mt-1 text-caption text-muted">{net.note}</p>}
+            </div>
           )}
           {batchErr && <Notice tone="danger">{batchErr}</Notice>}
-          <div className="space-y-2">
+          <div className="space-y-2" data-testid="istqb-review-list">
             {items.length === 0 ? (
-              <Empty>
-                {filter === 'wrong'
-                  ? 'Không có câu sai hay bỏ trống.'
-                  : filter === 'marked'
-                    ? 'Không có câu nào được đánh dấu.'
-                    : 'Không có câu nào.'}
-              </Empty>
+              <Empty>{RESULT_TEXT.empty[filter]}</Empty>
             ) : (
               items.map(({ it, i }) => (
                 <ReviewCard
                   key={i}
                   it={it}
                   index={i}
-                  lang={readExamLang(acct.istqbLang)}
+                  lang={reviewLang}
                   badges={
                     flagged.has(it.qid) ? (
                       <Chip tone="warning">
@@ -601,14 +579,167 @@ export default function IstqbResult() {
         </>
       )}
 
-      <Link to="/istqb/practice" className="block">
-        <Button variant={running ? 'secondary' : 'primary'} className="w-full">
-          Làm bài khác
+      <SectionTitle>{RESULT_TEXT.nextTitle}</SectionTitle>
+      <Card className="space-y-3" data-testid="istqb-next-steps">
+        {data.weakLos.length > 0 && (
+          <div>
+            <Button
+              className="w-full"
+              icon={<Stethoscope className="size-4" />}
+              onClick={retry}
+              data-testid="istqb-retry-los"
+            >
+              {RESULT_TEXT.retryWrongLos}
+            </Button>
+            <p className="mt-1 text-caption text-muted">
+              {RESULT_TEXT.retryWrongLosHint(Math.min(5, data.weakLos.length))}
+            </p>
+          </div>
+        )}
+        <div>
+          <Button
+            variant="ghost"
+            className="w-full"
+            icon={<FileSearch className="size-4" />}
+            disabled={net.disabled}
+            title={net.title}
+            onClick={() => navigate(newReportHref('attempt', [a.id]))}
+            data-testid="istqb-report"
+          >
+            {RESULT_TEXT.report}
+          </Button>
+          {net.note && <p className="mt-1 text-center text-caption text-muted">{net.note}</p>}
+        </div>
+        <Button
+          variant={anotherPrimary ? 'primary' : 'secondary'}
+          className="w-full"
+          onClick={() => navigate('/istqb/practice')}
+          data-testid="istqb-another"
+        >
+          {RESULT_TEXT.anotherTest}
         </Button>
-      </Link>
-      <p className="px-1 text-center text-caption text-faint">
-        syllabus {a.syllabusVersion} · cấu trúc {a.templateVersion} · chấm điểm {a.scoringVersion}
-      </p>
+      </Card>
+
+      <details className="group rounded-card border border-line bg-surface shadow-card" data-testid="istqb-analysis">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+          <BarChart3 className="size-4 shrink-0 text-muted" />
+          <span className="flex-1">{RESULT_TEXT.analysisTitle}</span>
+          <ChevronDown className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="space-y-3 border-t border-line px-4 pb-4 pt-3">
+          <div className="grid grid-cols-3 gap-2">
+            <Stat
+              label="Thời gian"
+              value={clock(a.durationSec)}
+              hint={outcome.graded ? `/${a.config.minutes} phút` : undefined}
+            />
+            <Stat
+              label="TB mỗi câu"
+              value={`${b.avgTimeSec}s`}
+              hint={b.avgTimeWrongSec !== null ? `câu sai ${b.avgTimeWrongSec}s` : undefined}
+            />
+            <Stat
+              label="Đổi đáp án"
+              value={b.changed}
+              hint={b.changedCorrectToWrong > 0 ? `${b.changedCorrectToWrong} lần đúng→sai` : undefined}
+            />
+          </div>
+
+          <h3 className="text-footnote font-semibold text-muted">Hành vi làm bài</h3>
+          <div className="space-y-2">
+            {b.pressure.lateAnswered > 0 && (
+              <Callout tone={lateDrop ? 'warning' : 'neutral'} icon={AlarmClock}>
+                Cuối giờ (15% thời gian cuối): {b.pressure.lateAnswered} câu, đúng {pctText(b.pressure.lateCorrectPct)}{' '}
+                so với {pctText(b.pressure.earlyCorrectPct)} trước đó.
+                {lateDrop && ' Độ chính xác giảm rõ khi gần hết giờ – hãy chia thời gian đều hơn.'}
+              </Callout>
+            )}
+            {b.changedCorrectToWrong > 0 && (
+              <Callout tone="warning" icon={Repeat}>
+                Có {b.changedCorrectToWrong} câu bạn đổi từ đúng sang sai – giữ lựa chọn đầu khi chưa có lý do rõ.
+              </Callout>
+            )}
+            {b.fastWrong > 0 && (
+              <Callout tone="warning" icon={Zap}>
+                {b.fastWrong} câu K2/K3 trả lời sai dưới 20 giây (có thể đoán).
+              </Callout>
+            )}
+            {data.memory.repeated > 0 && (
+              <Callout tone={data.memory.possibleMemorisation ? 'warning' : 'neutral'} icon={Repeat}>
+                Câu đã gặp: đúng {pctText(data.memory.repeatPct)}; câu mới: đúng {pctText(data.memory.newPct)}.
+                {data.memory.possibleMemorisation && ' Có dấu hiệu nhớ đáp án hơn là hiểu.'}
+              </Callout>
+            )}
+            {b.pressure.lateAnswered === 0 &&
+              b.changedCorrectToWrong === 0 &&
+              b.fastWrong === 0 &&
+              data.memory.repeated === 0 && <p className="text-sm text-muted">Không có điểm gì đáng chú ý.</p>}
+          </div>
+
+          <h3 className="text-footnote font-semibold text-muted">Theo chương</h3>
+          <div>
+            {data.chapters
+              .filter((c) => c.answered > 0)
+              .map((c) => (
+                <GroupBar
+                  key={c.key}
+                  label={chapterLabel(c.key)}
+                  pct={c.pct}
+                  answered={c.answered}
+                  sub={`${c.correct}/${c.answered}`}
+                />
+              ))}
+          </div>
+          <h3 className="text-footnote font-semibold text-muted">Theo cấp độ câu hỏi</h3>
+          <div>
+            {data.kLevels
+              .filter((k) => k.answered > 0)
+              .map((k) => (
+                <GroupBar
+                  key={k.key}
+                  label={kLabel(k.key)}
+                  pct={k.pct}
+                  answered={k.answered}
+                  sub={`${k.correct}/${k.answered}`}
+                />
+              ))}
+            <p className="pt-1 text-caption text-faint">Vạch dọc là ngưỡng đạt 65%</p>
+          </div>
+
+          {data.weakLos.length > 0 && (
+            <>
+              <h3 className="text-footnote font-semibold text-muted">Kiến thức cần cải thiện</h3>
+              <p className="text-caption text-muted" data-testid="istqb-weak-los">
+                {data.weakLos.length} {ISTQB_TERMS.lo} làm sai trong bài này · {CONFIDENCE_VI.low}: một bài chưa đủ để
+                kết luận
+              </p>
+              <ul className="-mx-2 divide-y divide-line">
+                {data.weakLos.map((w) => (
+                  <li key={w.lo}>
+                    <Link
+                      to={`/istqb/learn/${w.lo}`}
+                      className="flex min-h-12 items-center gap-3 rounded-control px-2 py-2 text-sm active:bg-surface-2"
+                    >
+                      {/* Tên tiếng Việt là chính, mã LO là phụ (PLAN 2.8) */}
+                      <span className="min-w-0 flex-1">
+                        <span className="line-clamp-2">{loName(w.lo).title}</span>
+                        <span className="block text-caption tabular-nums text-muted">{w.lo}</span>
+                      </span>
+                      <span className="shrink-0 text-caption text-danger tabular-nums">
+                        {w.correct}/{w.answered}
+                      </span>
+                      <GraduationCap className="size-4 shrink-0 text-faint" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <p className="text-caption text-faint">
+            {RESULT_TEXT.versions(a.syllabusVersion, a.templateVersion, a.scoringVersion)}
+          </p>
+        </div>
+      </details>
     </div>
   )
 }

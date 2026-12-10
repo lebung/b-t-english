@@ -372,3 +372,64 @@ export function QuestionNavigator({
     </Sheet>
   )
 }
+
+/** Trạng thái một câu đã nộp trên lưới xem lại. */
+export type ReviewState = 'correct' | 'wrong' | 'skipped'
+
+const REVIEW_CELL: Record<ReviewState, string> = {
+  correct: 'border-success/40 bg-success/15 text-success',
+  wrong: 'border-danger/50 bg-danger/15 text-danger',
+  skipped: 'border-dashed border-warning/60 bg-warning/10 text-warning',
+}
+
+/**
+ * Lưới nhảy câu của phần xem lại sau khi nộp (PLAN UX 2.6): ô từng câu tô theo Đúng / Sai / Bỏ trống, cờ khi
+ * đánh dấu, chú thích phía trên. Chạm một ô gọi onPick(i) (trang mở câu đó và cuộn tới). Cùng tên với máy tính.
+ */
+export function ReviewGrid({
+  items,
+  onPick,
+  legend = { correct: 'Đúng', wrong: 'Sai', skipped: 'Bỏ trống', marked: 'Đánh dấu' },
+  label,
+}: {
+  items: { state: ReviewState; marked: boolean }[]
+  onPick: (i: number) => void
+  legend?: Record<ReviewState | 'marked', string>
+  /** Tên nhóm cho trình đọc màn hình. */
+  label?: string
+}) {
+  return (
+    <div data-testid="review-grid">
+      <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted">
+        {(['correct', 'wrong', 'skipped'] as const).map((s) => (
+          <li key={s} className="inline-flex items-center gap-1.5">
+            <span className={cx('size-4 rounded-control border', REVIEW_CELL[s])} aria-hidden />
+            {legend[s]}
+          </li>
+        ))}
+        <li className="inline-flex items-center gap-1.5">
+          <Flag className="size-4 text-warning" aria-hidden />
+          {legend.marked}
+        </li>
+      </ul>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-2" role="group" aria-label={label}>
+        {items.map((x, i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => onPick(i)}
+            aria-label={`Câu ${i + 1}: ${legend[x.state]}${x.marked ? `, ${legend.marked.toLowerCase()}` : ''}`}
+            data-state={x.state}
+            className={cx(
+              'relative h-11 rounded-control border text-sm font-semibold tabular-nums',
+              REVIEW_CELL[x.state],
+            )}
+          >
+            {i + 1}
+            {x.marked && <Flag className="absolute right-0.5 top-0.5 size-3 text-warning" aria-hidden />}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}

@@ -29,6 +29,7 @@ import {
 } from '@modules/istqb/shared/analysis'
 import { chapterLabel, ISTQB_TERMS, kLabel, readinessStatus } from '@shared/istqbLabels'
 import { NAMES } from '@shared/names'
+import { isGradedMode } from '@shared/istqbResult'
 import { scoreTrendOf, SCORE_TREND_VI } from '@modules/istqb/shared/report'
 import { TodayCard, type NextStep } from '../../components/Goal'
 import { Button, Card, Chip, Empty, ListCard, SectionTitle, Sheet, Stat, cx } from '../../components/ui'
@@ -310,7 +311,7 @@ export default function IstqbHome() {
                 <span
                   className={cx(
                     'flex size-10 shrink-0 items-center justify-center rounded-control font-display text-sm font-semibold tabular-nums',
-                    softTone(toneOf(a.pct)),
+                    softTone(isGradedMode(a.mode) ? toneOf(a.pct) : 'info'),
                   )}
                 >
                   {a.pct}%
@@ -446,8 +447,9 @@ export default function IstqbHome() {
       <Sheet open={help} onClose={() => setHelp(false)} title="Các chỉ số nghĩa là gì?">
         <div className="space-y-3 text-sm">
           <p>
-            <b>Mức sẵn sàng</b> (Chưa sẵn sàng · Sát ngưỡng · Gần đạt · Có thể đạt) ước lượng từ các đề chuẩn 40 câu gần nhất: bạn cần đạt từ {SYLLABUS.exam.passScore}/40 (
-            {SYLLABUS.exam.passPercent}%) để đỗ. Bài luyện thích ứng không tính vì câu được chọn lệch về điểm yếu.
+            <b>Mức sẵn sàng</b> (Chưa sẵn sàng · Sát ngưỡng · Gần đạt · Có thể đạt) ước lượng từ các đề chuẩn 40 câu gần
+            nhất: bạn cần đạt từ {SYLLABUS.exam.passScore}/40 ({SYLLABUS.exam.passPercent}%) để đỗ. Bài luyện thích ứng
+            không tính vì câu được chọn lệch về điểm yếu.
           </p>
           <p>
             <b>Độ tin cậy</b> cho biết ước lượng chắc tới đâu: càng nhiều đề chuẩn, càng phủ nhiều LO thì càng tin cậy.
@@ -457,8 +459,8 @@ export default function IstqbHome() {
             thật rải câu theo LO.
           </p>
           <p>
-            <b>{ISTQB_TERMS.kLevel}</b>: K1 · Nhớ là nhớ định nghĩa, K2 · Hiểu là hiểu và giải thích, K3 · Áp dụng
-            là áp dụng vào tình huống (thường là câu bài tập kỹ thuật kiểm thử).
+            <b>{ISTQB_TERMS.kLevel}</b>: K1 · Nhớ là nhớ định nghĩa, K2 · Hiểu là hiểu và giải thích, K3 · Áp dụng là áp
+            dụng vào tình huống (thường là câu bài tập kỹ thuật kiểm thử).
           </p>
           <p>
             <b>Mức nắm vững của LO</b> (yếu, cơ bản, khá, vững…) tính từ các câu của LO đó bạn đã làm, câu gần đây có

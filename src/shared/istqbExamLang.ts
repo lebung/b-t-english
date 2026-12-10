@@ -44,3 +44,16 @@ export const extraTimeHint = (minutes: number, minutesNonNative: number): string
 
 /** Công tắc +25% chỉ hiện với đề tiếng Anh. */
 export const showsExtraTime = (lang: ExamLang): boolean => lang === 'en'
+
+/**
+ * Ngôn ngữ đã dùng khi làm một bài (để xem lại đúng ngôn ngữ đó, PLAN 2.6): bài có `config.examLang = 'vi'` là tiếng
+ * Việt; bài còn giữ ngôn ngữ phiên (`lang`, bài đang làm trên điện thoại) thì đọc nó; bài cũ không ghi gì thì dùng
+ * `fallback` (lựa chọn hiện tại của người học), vì bản trước 2.4 không lưu ngôn ngữ của bài luyện.
+ */
+export function attemptExamLang(
+  a: { config?: { examLang?: string }; lang?: unknown },
+  fallback: ExamLang = 'vi',
+): ExamLang {
+  if (a.config?.examLang === 'vi') return 'vi'
+  return readExamLang(a.lang, fallback)
+}

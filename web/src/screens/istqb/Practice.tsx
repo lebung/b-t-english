@@ -2,17 +2,19 @@
 // PLAN UX 2.5: các bài thi đứng trước khối cài đặt; có bài dở thì nút bắt đầu không bị tắt mà hỏi
 // "Làm tiếp bài cũ" hay "Hủy bài cũ và bắt đầu đề này".
 import { ClipboardList, FileText, PlayCircle, Stethoscope, Target, Trash2 } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ExamLangPicker } from '../../components/ExamLang'
 import { Button, Card, ConfirmDialog, Notice, Segmented, Sheet, Toggle } from '../../components/ui'
 import { useFocusExitText } from '../../components/Focus'
 import { readExamLang } from '@shared/istqbExamLang'
 import { runningAttemptText } from '@shared/focusExit'
+import { RESULT_TEXT, unseenLeftText } from '@shared/istqbResult'
+import { useOnline } from '@shared/useOnline'
 import { LO_BY_ID } from '@modules/istqb/main/content'
 import { aiErrorText } from '../../lib/ai'
-import { questionsFromCache, startAttempt, StartError, weakLos, type StartMode } from '../../lib/istqb'
-import { bankVersions, prepareDiagnostic } from '../../lib/istqb-practice/bank'
+import { diagnosticPerLo, questionsFromCache, startAttempt, StartError, weakLos, type StartMode } from '../../lib/istqb'
+import { bankVersions, prepareDiagnostic, unseenCount } from '../../lib/istqb-practice/bank'
 import { applyWrites, privateData } from '../../lib/istqb-practice/local'
 import { useApp } from '../../store'
 import { usePrefs } from '../../usePrefs'
@@ -69,6 +71,9 @@ export default function IstqbPractice() {
     .map((x) => x.trim())
     .filter((lo) => LO_BY_ID.has(lo))
     .slice(0, 8)
+  // Mở từ nút "Luyện lại các LO sai" của trang kết quả (PLAN UX 2.6): cùng bài chẩn đoán, tên theo nút đã bấm
+  const fromResult = params.get('src') === 'result'
+  const online = useOnline()
   const userId = useApp((s) => s.userId)
   const { attempts, done, questions } = useIstqb()
   const questionsList = questions
@@ -111,6 +116,17 @@ export default function IstqbPractice() {
   )
     .map(([set, v]) => ({ set, ...v }))
     .sort((a, b) => a.set.localeCompare(b.set))
+  // Câu chưa làm có sẵn cho các LO chọn sẵn: khi mất mạng chỉ dùng chúng, không gọi AI tạo thêm
+  const cache = useApp((s) => s.cache)
+  const diagStock = useMemo(() => {
+    if (!diagLos.length) return null
+    const versions = bankVersions(cache, privateData())
+    const perLo = diagnosticPerLo(diagLos.length)
+    const have = diagLos.reduce((n, lo) => n + Math.min(perLo, unseenCount(lo, versions, done)), 0)
+    return { have, need: perLo * diagLos.length }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cache, done, diagLos.join(',')])
+  const offlineShort = !online && !!diagStock && diagStock.have < 3
   const minutes = examLang === 'en' && nonNative ? SYLLABUS.exam.minutesNonNative : SYLLABUS.exam.minutes
 
   const start = (mode: StartMode, focusLos?: string[], sampleSet?: string) => {
@@ -124,10 +140,12 @@ export default function IstqbPractice() {
     let notes: string[] = []
     let questions = questionsList
     try {
-      // Chẩn đoán trung thực chỉ dùng câu chưa làm: thiếu thì AI tạo thêm (như desktop prepareDiagnostic)
+      // Chẩn đoán trung thực chỉ dùng câu chưa làm: thiếu thì AI tạo thêm (như desktop prepareDiagnostic).
+      // Mất mạng: không gọi AI, bắt đầu bằng câu chưa làm có sẵn trong ngân hàng (PLAN UX 2.6)
       if (mode === 'diagnostic') {
         const focus = (focusLos?.length ? focusLos : weakLos(done)).filter((lo) => LO_BY_ID.has(lo)).slice(0, 8)
-        if (focus.length) {
+        if (focus.length && !online) focusLos = focus
+        else if (focus.length) {
           setBusyText('Đang kiểm tra câu mới cho các LO…')
           const prep = await prepareDiagnostic(
             ask,
@@ -159,7 +177,12 @@ export default function IstqbPractice() {
       saveRun(userId, { ...a, resumedAt: new Date().toISOString() })
       navigate('/istqb/exam')
     } catch (e) {
-      setErr([e instanceof StartError ? e.message : 'Không dựng được đề. Thử lại.', ...notes].join(' '))
+      const offlineUnseen = !online && e instanceof StartError && e.code === 'no_unseen'
+      setErr(
+        offlineUnseen
+          ? `${unseenLeftText(diagStock?.have ?? 0)}.`
+          : [e instanceof StartError ? e.message : 'Không dựng được đề. Thử lại.', ...notes].join(' '),
+      )
     } finally {
       setBusy(null)
       setBusyText(null)
@@ -210,18 +233,27 @@ export default function IstqbPractice() {
         <ModeCard
           primary={focusPrimary}
           icon={<Stethoscope className="size-5" />}
-          title="Chẩn đoán các LO đã chọn"
-          body={`${diagLos.join(', ')} – chỉ dùng câu bạn chưa từng làm. Thiếu câu mới thì AI tạo thêm (qua kiểm tra chất lượng) trước khi bắt đầu.`}
+          title={fromResult ? RESULT_TEXT.retryWrongLos : 'Chẩn đoán các LO đã chọn'}
+          body={`${diagLos.join(', ')} – chỉ dùng câu bạn chưa từng làm. ${
+            online
+              ? 'Thiếu câu mới thì AI tạo thêm (qua kiểm tra chất lượng) trước khi bắt đầu.'
+              : 'Đang ngoại tuyến: chỉ dùng câu mới có sẵn trên máy.'
+          }`}
         >
+          {!online && diagStock && diagStock.have < diagStock.need && (
+            <p className="text-caption text-muted" data-testid="istqb-diag-unseen">
+              {unseenLeftText(diagStock.have)}.
+            </p>
+          )}
           <Button
             variant={focusPrimary ? 'primary' : 'secondary'}
             className="w-full"
             loading={busy === 'diagnosticfocus'}
-            disabled={!!busy}
+            disabled={!!busy || offlineShort}
             onClick={() => start('diagnostic', diagLos)}
             data-testid="istqb-start-diag"
           >
-            Bắt đầu chẩn đoán
+            {fromResult ? 'Bắt đầu luyện lại' : 'Bắt đầu chẩn đoán'}
           </Button>
           {busy === 'diagnosticfocus' && busyText && <p className="text-caption text-accent">{busyText}</p>}
         </ModeCard>
