@@ -212,7 +212,7 @@ export default function OnboardingPage() {
     <div data-testid="page-journey" className="relative flex h-full flex-col overflow-hidden">
       <header className="relative flex items-center justify-between px-8 pt-6">
         <div className="flex items-center gap-2.5">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-accent text-accent-ink">
+          <div className="flex size-9 items-center justify-center rounded-control bg-accent text-accent-ink">
             <Sparkles className="size-5" />
           </div>
           <span className="font-display text-lg font-semibold">
@@ -252,7 +252,7 @@ export default function OnboardingPage() {
                   initial={{ scale: 0.6, rotate: -10 }}
                   animate={{ scale: 1, rotate: 0 }}
                   transition={{ type: 'spring', stiffness: 200, damping: 12 }}
-                  className="mx-auto mb-6 flex size-20 items-center justify-center rounded-3xl bg-accent text-accent-ink"
+                  className="mx-auto mb-6 flex size-20 items-center justify-center rounded-card bg-accent text-accent-ink"
                 >
                   <Rocket className="size-10" />
                 </motion.div>
@@ -344,7 +344,7 @@ export default function OnboardingPage() {
                     </Chip>
                   ))}
                 </div>
-                <div className="mt-6 grid gap-4 rounded-2xl border border-line bg-surface p-4 md:grid-cols-2">
+                <div className="mt-6 grid gap-4 rounded-card border border-line bg-surface p-4 md:grid-cols-2">
                   <label className="space-y-1.5">
                     <span className="text-sm font-medium">{L('Target level', 'Trình độ mục tiêu')}</span>
                     <Select
@@ -417,7 +417,7 @@ export default function OnboardingPage() {
                       onClick={() => patch({ dailyMinutes: m })}
                       data-testid={`minutes-${m}`}
                       className={cx(
-                        'rounded-2xl border p-4 text-center transition',
+                        'rounded-card border p-4 text-center transition',
                         draft.dailyMinutes === m
                           ? 'border-accent bg-accent/10 shadow-[0_0_0_1px_var(--accent)]'
                           : 'border-line bg-surface hover:border-line-strong',
@@ -465,7 +465,7 @@ export default function OnboardingPage() {
                 )}
               >
                 <div className="grid gap-3 md:grid-cols-2">
-                  <div className="rounded-2xl border border-line bg-surface p-4">
+                  <div className="rounded-card border border-line bg-surface p-4">
                     <div className="mb-2 flex items-center gap-2 font-semibold">
                       <Bot className="size-5 text-accent" /> {L('With AI', 'Khi có AI')}
                     </div>
@@ -483,7 +483,7 @@ export default function OnboardingPage() {
                       ))}
                     </ul>
                   </div>
-                  <div className="rounded-2xl border border-line bg-surface p-4">
+                  <div className="rounded-card border border-line bg-surface p-4">
                     <div className="mb-2 flex items-center gap-2 font-semibold">
                       <KeyRound className="size-5 text-accent" /> {L('Your own key', 'Khóa của riêng bạn')}
                     </div>
@@ -535,7 +535,7 @@ export default function OnboardingPage() {
                     onClick={() => void finish(true)}
                     disabled={saving !== null}
                     data-testid="onboarding-take-test"
-                    className="group rounded-2xl border border-accent/40 bg-accent/10 p-5 text-left transition hover:bg-accent/15 disabled:opacity-60"
+                    className="group rounded-card border border-accent/40 bg-accent/10 p-5 text-left transition hover:bg-accent/15 disabled:opacity-60"
                   >
                     <Compass className="mb-3 size-8 text-accent" />
                     <div className="font-display text-xl font-semibold">
@@ -556,7 +556,7 @@ export default function OnboardingPage() {
                     onClick={() => void finish(false)}
                     disabled={saving !== null}
                     data-testid="onboarding-skip-test"
-                    className="group rounded-2xl border border-line bg-surface p-5 text-left transition hover:border-line-strong disabled:opacity-60"
+                    className="group rounded-card border border-line bg-surface p-5 text-left transition hover:border-line-strong disabled:opacity-60"
                   >
                     <SkipForward className="mb-3 size-8 text-muted" />
                     <div className="font-display text-xl font-semibold">{L('Skip for now', 'Để sau')}</div>
@@ -640,7 +640,7 @@ function ChoiceCard({
       aria-pressed={selected}
       data-testid={testId}
       className={cx(
-        'flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition',
+        'flex w-full items-center gap-4 rounded-card border p-4 text-left transition',
         selected
           ? 'border-accent bg-accent/10 shadow-[0_0_0_1px_var(--accent)]'
           : 'border-line bg-surface hover:border-line-strong',
@@ -680,7 +680,7 @@ function Chip({
       aria-pressed={selected}
       data-testid={testId}
       className={cx(
-        'flex items-center gap-2 rounded-2xl border transition',
+        'flex items-center gap-2 rounded-card border transition',
         inline ? 'px-4 py-2.5' : 'flex-col justify-center p-4 text-center',
         selected
           ? 'border-accent bg-accent/10 text-text shadow-[0_0_0_1px_var(--accent)]'

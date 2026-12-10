@@ -105,7 +105,7 @@ export function WritingRunner({
           autoCorrect="off"
           autoCapitalize="sentences"
           aria-label={`Bài viết ${taskName(task)}`}
-          className="min-h-[50vh] w-full resize-y rounded-md border border-line bg-surface-2 p-3 text-base leading-relaxed outline-none focus:border-accent"
+          className="min-h-[50vh] w-full resize-y rounded-control border border-line bg-surface-2 p-3 text-base leading-relaxed outline-none focus:border-accent"
         />
         <div className="flex items-center justify-between text-xs text-muted">
           <span>Tự lưu nháp trên máy này</span>

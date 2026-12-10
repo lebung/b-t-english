@@ -178,7 +178,7 @@ export default function CertMockPage() {
           </ul>
           {saved && (
             <div
-              className="flex flex-wrap items-center gap-3 rounded-xl border border-warning/40 bg-warning/5 p-3"
+              className="flex flex-wrap items-center gap-3 rounded-card border border-warning/40 bg-warning/5 p-3"
               data-testid="cert-mock-saved"
             >
               <History className="size-5 shrink-0 text-warning" />
@@ -319,7 +319,7 @@ export default function CertMockPage() {
                   type="button"
                   onClick={() => setI(j)}
                   className={cx(
-                    'relative h-8 rounded-md border text-xs font-semibold',
+                    'relative h-8 rounded-control border text-xs font-semibold',
                     j === i ? 'border-accent ring-2 ring-accent/40' : 'border-line',
                     answered ? 'bg-accent/15 text-accent' : 'bg-surface',
                   )}

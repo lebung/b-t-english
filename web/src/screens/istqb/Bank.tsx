@@ -155,7 +155,7 @@ function DiscussionSheet({ q, open, onClose }: { q: Versioned; open: boolean; on
               : 'Hỏi về câu này'
           }
           aria-label="Câu hỏi hoặc lý do phản biện"
-          className="w-full resize-none rounded-md border border-line bg-surface-2 px-3 py-2 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
+          className="w-full resize-none rounded-control border border-line bg-surface-2 px-3 py-2 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
           data-testid="istqb-bank-discuss-input"
         />
         {q.answer.length > 0 && (
@@ -180,7 +180,7 @@ function DiscussionSheet({ q, open, onClose }: { q: Versioned; open: boolean; on
                     )
                   }
                   className={cx(
-                    'size-11 rounded-lg border text-sm font-semibold uppercase',
+                    'size-11 rounded-control border text-sm font-semibold uppercase',
                     pick.includes(o.key) ? 'border-accent bg-accent/15 text-accent' : 'border-line',
                   )}
                 >
@@ -282,7 +282,7 @@ function QuestionCard({ q, hidden, onTouched }: { q: Versioned; hidden: boolean;
     )
 
   return (
-    <div className="rounded-2xl border border-line bg-surface shadow-card" data-testid={`istqb-bank-${q.id}`}>
+    <div className="rounded-card border border-line bg-surface shadow-card" data-testid={`istqb-bank-${q.id}`}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -367,7 +367,7 @@ function QuestionCard({ q, hidden, onTouched }: { q: Versioned; hidden: boolean;
             <>
               {q.note && <p className="text-sm text-warning">{q.note}</p>}
               {q.review && (
-                <details className="rounded-lg bg-surface-2 px-3 py-2 text-xs text-muted">
+                <details className="rounded-control bg-surface-2 px-3 py-2 text-xs text-muted">
                   <summary className="cursor-pointer py-1 font-semibold">
                     Kiểm tra chất lượng: {q.review.stages.length - failed.length}/{q.review.stages.length} bước đạt
                     {q.review.independentAnswer && ` · AI tự giải: ${q.review.independentAnswer.join(', ')}`}
@@ -392,7 +392,7 @@ function QuestionCard({ q, hidden, onTouched }: { q: Versioned; hidden: boolean;
                 </details>
               )}
               {q.explanation && (
-                <details className="rounded-lg bg-surface-2 px-3 py-2 text-xs text-muted">
+                <details className="rounded-control bg-surface-2 px-3 py-2 text-xs text-muted">
                   <summary className="cursor-pointer py-1 font-semibold">
                     Giải thích{q.explanation.writtenBy ? ` – ${q.explanation.writtenBy}` : ''}
                   </summary>
@@ -581,7 +581,7 @@ function ImportSheet({
           nhập trên máy tính. Bài thi có câu này vẫn đồng bộ điểm, nhưng nội dung câu được che.
         </Notice>
         <div className="grid grid-cols-2 gap-2">
-          <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-surface-2 text-sm font-medium active:bg-surface-3">
+          <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control border border-line bg-surface-2 text-sm font-medium active:bg-surface-3">
             <Camera className="size-5" /> Chụp ảnh
             <input
               type="file"
@@ -595,7 +595,7 @@ function ImportSheet({
               data-testid="istqb-import-camera"
             />
           </label>
-          <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-surface-2 text-sm font-medium active:bg-surface-3">
+          <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control border border-line bg-surface-2 text-sm font-medium active:bg-surface-3">
             <ImagePlus className="size-5" /> Chọn ảnh
             <input
               type="file"
@@ -611,7 +611,7 @@ function ImportSheet({
           </label>
         </div>
         {files.length > 0 && (
-          <ul className="divide-y divide-line rounded-xl border border-line text-sm">
+          <ul className="divide-y divide-line rounded-card border border-line text-sm">
             {files.map((f, n) => (
               <li key={`${f.name}-${n}`} className="flex items-center gap-2 px-3 py-1.5">
                 <span className="min-w-0 flex-1 truncate">{f.name || `Ảnh ${n + 1}`}</span>
@@ -621,7 +621,7 @@ function ImportSheet({
                   aria-label={`Bỏ ${f.name}`}
                   disabled={busy}
                   onClick={() => setFiles((cur) => cur.filter((_, j) => j !== n))}
-                  className="inline-flex size-10 items-center justify-center rounded-md text-muted active:bg-surface-2"
+                  className="inline-flex size-10 items-center justify-center rounded-control text-muted active:bg-surface-2"
                 >
                   <X className="size-4" />
                 </button>
@@ -635,7 +635,7 @@ function ImportSheet({
           onChange={(e) => setText(e.target.value.slice(0, 20_000))}
           placeholder="Hoặc dán nội dung câu hỏi (kèm đáp án nếu có)…"
           aria-label="Nội dung câu hỏi dán vào"
-          className="w-full resize-none rounded-md border border-line bg-surface-2 px-3 py-2 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
+          className="w-full resize-none rounded-control border border-line bg-surface-2 px-3 py-2 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
           data-testid="istqb-import-text"
         />
         <Button
@@ -721,7 +721,7 @@ function GenerateSheet({
           <select
             value={lo}
             onChange={(e) => setLo(e.target.value)}
-            className="h-11 w-full rounded-md border border-line bg-surface-2 px-2 text-base text-text"
+            className="h-11 w-full rounded-control border border-line bg-surface-2 px-2 text-base text-text"
           >
             {SYLLABUS.los.map((l) => (
               <option key={l.id} value={l.id}>
@@ -852,7 +852,7 @@ export default function IstqbBank() {
               type="button"
               aria-label="Đóng"
               onClick={() => setLast(null)}
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-md text-muted active:bg-surface-2"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
             >
               <X className="size-4" />
             </button>

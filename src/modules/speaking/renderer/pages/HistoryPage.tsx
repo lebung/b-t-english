@@ -63,7 +63,7 @@ export default function HistoryPage() {
               const meta = modeLabel(s.mode)
               const expanded = open === s.id
               return (
-                <div key={s.id} className="rounded-2xl border border-line bg-surface">
+                <div key={s.id} className="rounded-card border border-line bg-surface">
                   <button
                     className="flex w-full items-center gap-3 px-4 py-3 text-left"
                     onClick={() => setOpen(expanded ? null : s.id)}

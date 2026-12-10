@@ -24,7 +24,7 @@ function Inline({ text, refs }: { text: string; refs: Map<string, string> }): Re
     const key = k++
     if (m[2] !== undefined)
       parts.push(
-        <code key={key} className="rounded bg-surface-3 px-1 py-px font-code text-[0.88em]">
+        <code key={key} className="rounded-control bg-surface-3 px-1 py-px font-code text-[0.88em]">
           {m[2].trim()}
         </code>,
       )
@@ -84,7 +84,7 @@ function Blocks({ blocks, refs }: { blocks: Block[]; refs: Map<string, string> }
             return <CodeBlock key={i} code={b.code} />
           case 'note':
             return (
-              <div key={i} className="flex gap-3 rounded-xl border border-info/30 bg-info/10 p-4 text-sm">
+              <div key={i} className="flex gap-3 rounded-card border border-info/30 bg-info/10 p-4 text-sm">
                 <Info className="mt-0.5 size-4 shrink-0 text-info" />
                 <div className="min-w-0 space-y-2">
                   <Markdown text={b.body} />

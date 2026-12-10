@@ -95,10 +95,17 @@
   /* Mã nguồn (câu hỏi Java, ví dụ trong bài học) */
   --font-code: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, Menlo, monospace;
   --shadow-card: var(--shadow);
-  --radius-md: 4px;
-  --radius-lg: 4px;
+  /* Bo góc theo vai trò (PLAN 4.4): rounded-control 4px (nút, ô nhập, chip vuông), rounded-card 8px (thẻ, hộp
+     thoại, sheet); rounded-full chỉ cho avatar, chấm, chip viên thuốc, nút tròn. Tên cũ giữ theo vai trò tới khi
+     ui_census đếm về 0. */
+  --radius-control: 4px;
+  --radius-card: 8px;
+  --radius-sm: var(--radius-control);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-control);
   --radius-xl: 6px;
-  --radius-2xl: 8px;
+  --radius-2xl: var(--radius-card);
+  --radius-3xl: var(--radius-card);
 }
 
 @layer base {

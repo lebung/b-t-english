@@ -24,7 +24,7 @@ function MockEntry({ running, last }: { running: boolean; last: number | null })
   return (
     <Link
       to="/code/mock"
-      className="flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 p-4 active:bg-accent/15"
+      className="flex items-center gap-3 rounded-card border border-accent/40 bg-accent/10 p-4 active:bg-accent/15"
     >
       <Timer className="size-6 shrink-0 text-accent" />
       <div className="min-w-0 flex-1">
@@ -79,7 +79,7 @@ export default function CodePractice() {
                     key={a.id || 'all'}
                     onClick={() => setArea(a.id)}
                     className={
-                      'flex min-h-11 w-full items-center gap-2 rounded-lg border px-3 text-left text-sm ' +
+                      'flex min-h-11 w-full items-center gap-2 rounded-control border px-3 text-left text-sm ' +
                       (active
                         ? 'border-accent bg-accent/10 font-semibold text-accent'
                         : 'border-line active:bg-surface-2')

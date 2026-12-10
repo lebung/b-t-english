@@ -278,7 +278,7 @@ export function AdventureMap({ regions }: { regions: RegionProgress[] }) {
 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]" data-testid="adventure-map">
-      <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
+      <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
         <svg
           viewBox={`0 0 ${MAP_SIZE.width} ${MAP_SIZE.height}`}
           className="block h-auto w-full select-none"
@@ -337,7 +337,7 @@ export function AdventureMap({ regions }: { regions: RegionProgress[] }) {
 
       {/* Bảng chi tiết */}
       <div
-        className="rounded-3xl border border-line bg-surface p-5 shadow-card"
+        className="rounded-card border border-line bg-surface p-5 shadow-card"
         aria-live="polite"
         data-testid="region-details"
       >
@@ -353,7 +353,7 @@ export function AdventureMap({ regions }: { regions: RegionProgress[] }) {
             <div className="flex items-start gap-3">
               <div
                 className={cx(
-                  'flex size-12 shrink-0 items-center justify-center rounded-2xl',
+                  'flex size-12 shrink-0 items-center justify-center rounded-card',
                   region.unlocked ? 'bg-accent/15 text-accent' : 'bg-surface-3 text-faint',
                 )}
               >
@@ -399,7 +399,7 @@ export function AdventureMap({ regions }: { regions: RegionProgress[] }) {
             </div>
 
             {region.unlocked ? (
-              <div className="mt-4 rounded-2xl bg-surface-2 p-3">
+              <div className="mt-4 rounded-card bg-surface-2 p-3">
                 <div className="flex items-baseline justify-between text-sm">
                   <span className="text-muted">{L('Region XP', 'XP của vùng')}</span>
                   <span className="font-display text-lg font-semibold">{fmt.number(region.xp)}</span>
@@ -424,7 +424,7 @@ export function AdventureMap({ regions }: { regions: RegionProgress[] }) {
                 )}
               </div>
             ) : (
-              <div className="mt-4 rounded-2xl border border-dashed border-line p-3 text-xs text-muted">
+              <div className="mt-4 rounded-card border border-dashed border-line p-3 text-xs text-muted">
                 <p>
                   {L(
                     `Unlocks when every region reaches stage ${MASTERY_REQUIRED_STAGE} (${STAGE_NAMES[MASTERY_REQUIRED_STAGE]?.en}).`,

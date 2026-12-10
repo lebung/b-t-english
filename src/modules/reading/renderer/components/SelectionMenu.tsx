@@ -51,7 +51,7 @@ export function SelectionMenu({
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       data-selection-menu
-      className="absolute z-50 -translate-x-1/2 -translate-y-full rounded-xl border border-line-strong bg-surface p-1.5 shadow-card"
+      className="absolute z-50 -translate-x-1/2 -translate-y-full rounded-card border border-line-strong bg-surface p-1.5 shadow-card"
       style={{ left: sel.x, top: sel.y - 8 }}
       onMouseDown={(e) => e.stopPropagation()}
       onMouseUp={(e) => e.stopPropagation()}

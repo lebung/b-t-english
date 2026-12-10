@@ -129,7 +129,7 @@ function ServerCard({ status, onChange }: { status: CloudStatusView; onChange: (
         </div>
       ) : (
         <div className="mt-3 space-y-4">
-          <div className="rounded-md border border-line bg-surface-2 p-3 text-sm text-muted">
+          <div className="rounded-control border border-line bg-surface-2 p-3 text-sm text-muted">
             <p>
               {L(
                 'Create a free project at supabase.com (region Singapore), run the SQL in supabase/migrations, then open Project Settings → API and copy:',
@@ -139,7 +139,7 @@ function ServerCard({ status, onChange }: { status: CloudStatusView; onChange: (
             <ul className="mt-1.5 list-disc space-y-0.5 pl-5">
               <li>
                 <b className="text-text">Project URL</b> – {L('e.g. ', 'ví dụ ')}
-                <code className="rounded bg-surface-3 px-1">https://abcd1234.supabase.co</code>
+                <code className="rounded-control bg-surface-3 px-1">https://abcd1234.supabase.co</code>
               </li>
               <li>
                 <b className="text-text">anon public key</b> –{' '}
@@ -408,7 +408,7 @@ function SyncCard() {
       ) : (
         <>
           <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3" data-testid="sync-status">
-            <div className="rounded-md border border-line bg-surface-2 p-3">
+            <div className="rounded-control border border-line bg-surface-2 p-3">
               <dt className="text-xs text-faint">{L('Status', 'Trạng thái')}</dt>
               <dd className="mt-0.5 font-medium">
                 {s.running
@@ -420,13 +420,13 @@ function SyncCard() {
                       : L('Not synced yet', 'Chưa đồng bộ lần nào')}
               </dd>
             </div>
-            <div className="rounded-md border border-line bg-surface-2 p-3">
+            <div className="rounded-control border border-line bg-surface-2 p-3">
               <dt className="text-xs text-faint">{L('Last sync', 'Lần đồng bộ cuối')}</dt>
               <dd className="mt-0.5 font-medium" data-testid="sync-last">
                 {s.lastSyncAt ? `${f.relative(s.lastSyncAt)} · ${f.time(s.lastSyncAt)}` : '—'}
               </dd>
             </div>
-            <div className="rounded-md border border-line bg-surface-2 p-3">
+            <div className="rounded-control border border-line bg-surface-2 p-3">
               <dt className="text-xs text-faint">{L('Waiting to upload', 'Thay đổi chờ gửi')}</dt>
               <dd className="mt-0.5 font-medium" data-testid="sync-pending">
                 {f.number(s.pending)}
@@ -535,7 +535,7 @@ function BackupsCard() {
         ) : !backups.data?.length ? (
           <EmptyState icon={<History />} title={L('No cloud backups yet', 'Chưa có bản sao lưu cloud')} />
         ) : (
-          <ul className="divide-y divide-line rounded-md border border-line" data-testid="cloud-backup-list">
+          <ul className="divide-y divide-line rounded-control border border-line" data-testid="cloud-backup-list">
             {backups.data.map((b) => (
               <li key={b.name} className="flex items-center gap-3 px-4 py-3 text-sm">
                 <div className="min-w-0 flex-1">
@@ -622,7 +622,7 @@ function DevicesCard() {
             {L('No device registered yet – press "Sync now".', 'Chưa có thiết bị nào – bấm "Đồng bộ ngay".')}
           </p>
         ) : (
-          <ul className="divide-y divide-line rounded-md border border-line">
+          <ul className="divide-y divide-line rounded-control border border-line">
             {devices.data.map((d) => (
               <li key={d.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
                 <div className="min-w-0 flex-1">

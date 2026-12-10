@@ -50,7 +50,7 @@ export default function IeltsHome() {
         />
         <button
           onClick={() => setGuide(true)}
-          className="flex flex-col items-center justify-center rounded-xl bg-surface-2 px-2 text-xs text-muted active:bg-surface-3"
+          className="flex flex-col items-center justify-center rounded-card bg-surface-2 px-2 text-xs text-muted active:bg-surface-3"
         >
           <HelpCircle className="mb-1 size-5" />
           Cách tính band
@@ -145,7 +145,7 @@ function Practice({ pack, format, o }: { pack: IeltsPack; format: IeltsFormat; o
           : []
   const needle = q.trim().toLowerCase()
   const shown = needle ? list.filter((t) => t.title.toLowerCase().includes(needle)) : list
-  const selectCls = 'h-11 w-full rounded-md border border-line bg-surface-2 px-2 text-base text-text'
+  const selectCls = 'h-11 w-full rounded-control border border-line bg-surface-2 px-2 text-base text-text'
   return (
     <div>
       <SectionTitle>Luyện từng phần</SectionTitle>
@@ -203,7 +203,7 @@ function Practice({ pack, format, o }: { pack: IeltsPack; format: IeltsFormat; o
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="Tìm chủ đề…"
-                  className="h-11 w-full rounded-md border border-line bg-surface-2 pl-9 pr-3 text-base outline-none focus:border-accent"
+                  className="h-11 w-full rounded-control border border-line bg-surface-2 pl-9 pr-3 text-base outline-none focus:border-accent"
                 />
               </label>
             )}

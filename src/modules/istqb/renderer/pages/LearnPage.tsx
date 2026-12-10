@@ -104,7 +104,7 @@ export default function IstqbLearnPage() {
                     onClick={() => setOnly(on ? null : s)}
                     title={st.hint}
                     className={cx(
-                      'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition-colors',
+                      'inline-flex items-center gap-1.5 rounded-control border px-2.5 py-1 text-xs transition-colors',
                       on ? 'border-accent bg-accent/10 text-text' : 'border-line text-muted hover:border-line-strong',
                     )}
                   >
@@ -162,10 +162,10 @@ export default function IstqbLearnPage() {
                       type="button"
                       onClick={() => navigate(`/istqb/learn/${l.lo}`)}
                       data-testid={`istqb-lesson-${l.lo}`}
-                      className="group flex gap-3 rounded-2xl border border-line bg-surface p-4 text-left shadow-card transition-colors hover:border-line-strong"
+                      className="group flex gap-3 rounded-card border border-line bg-surface p-4 text-left shadow-card transition-colors hover:border-line-strong"
                     >
                       <span
-                        className={cx('flex size-8 shrink-0 items-center justify-center rounded-lg', softTone(st.tone))}
+                        className={cx('flex size-8 shrink-0 items-center justify-center rounded-control', softTone(st.tone))}
                       >
                         <st.icon className="size-4" />
                       </span>
@@ -192,7 +192,7 @@ export default function IstqbLearnPage() {
         })}
       </ol>
       {only && chapters.every((c) => withStatus.filter((l) => l.chapter === c && l.status === only).length === 0) && (
-        <p className="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">
+        <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-muted">
           <GraduationCap className="mx-auto mb-2 size-6 text-faint" />
           Không có LO nào ở trạng thái “{LEARN_STATUS[only].vi}”{chapter ? ` trong chương ${chapter}` : ''}.
         </p>

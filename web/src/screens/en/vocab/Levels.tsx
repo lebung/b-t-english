@@ -103,7 +103,7 @@ export default function VocabLevels() {
                 setMessage(null)
               }}
               className={cx(
-                'min-h-16 rounded-xl border p-2.5 text-left',
+                'min-h-16 rounded-card border p-2.5 text-left',
                 cefr === lv ? 'border-accent bg-accent/10' : 'border-line bg-surface',
               )}
             >
@@ -163,7 +163,7 @@ export default function VocabLevels() {
                     type="button"
                     aria-label={`Lưu ${w.word}`}
                     onClick={() => addOne(w.word)}
-                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-accent active:bg-surface-2"
+                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-accent active:bg-surface-2"
                   >
                     <Plus className="size-5" />
                   </button>

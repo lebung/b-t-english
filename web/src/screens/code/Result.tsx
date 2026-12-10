@@ -103,7 +103,7 @@ export default function CodeResult() {
       />
       <div className="space-y-2">
         {list.map(({ q, given, ok }, n) => (
-          <details key={q.id} className="group rounded-2xl border border-line bg-surface shadow-card">
+          <details key={q.id} className="group rounded-card border border-line bg-surface shadow-card">
             <summary className="flex cursor-pointer list-none items-start gap-3 p-3.5 [&::-webkit-details-marker]:hidden">
               {ok ? (
                 <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />

@@ -291,7 +291,7 @@ function Chapter({ view }: { view: BookChapterView }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div
-            className="flex items-center gap-1 rounded-xl border border-line bg-surface-2 px-2 py-1 text-sm tabular-nums"
+            className="flex items-center gap-1 rounded-card border border-line bg-surface-2 px-2 py-1 text-sm tabular-nums"
             data-testid="chapter-timer"
           >
             <Clock className="size-4 text-muted" />
@@ -314,7 +314,7 @@ function Chapter({ view }: { view: BookChapterView }) {
         <div className="min-w-0 space-y-6">
           <div
             style={READER_THEMES[prefs.theme]}
-            className="relative rounded-3xl border border-line bg-surface px-6 py-8 text-text shadow-card sm:px-12"
+            className="relative rounded-card border border-line bg-surface px-6 py-8 text-text shadow-card sm:px-12"
             ref={articleRef}
             onMouseUp={onMouseUp}
           >
@@ -362,7 +362,7 @@ function Chapter({ view }: { view: BookChapterView }) {
                 <select
                   aria-label={L('Reading speed', 'Tốc độ đọc')}
                   title={L('Reading speed', 'Tốc độ đọc')}
-                  className="h-8 rounded-md border border-line bg-surface-2 px-2 text-xs text-text"
+                  className="h-8 rounded-control border border-line bg-surface-2 px-2 text-xs text-text"
                   value={readAlong.rate}
                   onChange={(e) => readAlong.setRate(Number(e.target.value))}
                   data-testid="chapter-listen-rate"
@@ -384,7 +384,7 @@ function Chapter({ view }: { view: BookChapterView }) {
               </div>
               {resumeAt !== null && (
                 <div
-                  className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-accent/30 bg-accent/5 px-3 py-2 text-sm"
+                  className="mt-3 flex flex-wrap items-center gap-2 rounded-card border border-accent/30 bg-accent/5 px-3 py-2 text-sm"
                   data-testid="chapter-resume-bar"
                 >
                   <Bookmark className="size-4 shrink-0 text-accent" />
@@ -417,7 +417,7 @@ function Chapter({ view }: { view: BookChapterView }) {
                   data-reading-now={readAlong.current === i ? 'true' : undefined}
                   data-flash={flash === i ? 'true' : undefined}
                   className={cx(
-                    'group relative scroll-mt-24 rounded-lg transition-colors duration-700',
+                    'group relative scroll-mt-24 rounded-control transition-colors duration-700',
                     paragraphs.length > LONG_CHAPTER && '[contain-intrinsic-size:auto_7rem] [content-visibility:auto]',
                     readAlong.current === i && '-mx-2 bg-accent/10 px-2 ring-1 ring-accent/30',
                     flash === i && readAlong.current !== i && '-mx-2 bg-amber-400/15 px-2 ring-2 ring-amber-400/50',
@@ -451,7 +451,7 @@ function Chapter({ view }: { view: BookChapterView }) {
                           key={k}
                           title={h.note || undefined}
                           className={cx(
-                            'rounded px-0.5 text-inherit box-decoration-clone',
+                            'rounded-control px-0.5 text-inherit box-decoration-clone',
                             HIGHLIGHT_CLASS[h.color],
                             h.note && 'underline decoration-dotted underline-offset-4',
                           )}

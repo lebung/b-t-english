@@ -55,7 +55,7 @@ export function Poster({
     <div className={cx('relative isolate overflow-hidden bg-black', className)}>
       <Backdrop backdrop={backdrop} mood={mood} still />
       <div
-        className="absolute left-2 top-2 flex size-8 items-center justify-center rounded-lg text-white"
+        className="absolute left-2 top-2 flex size-8 items-center justify-center rounded-control text-white"
         style={{ background: g.color }}
       >
         <Icon className="size-4" />

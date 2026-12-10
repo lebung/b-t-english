@@ -212,7 +212,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
               <button
                 type="button"
                 onClick={() => navigate(`/istqb/learn/${c.lo}`)}
-                className="flex min-h-11 w-full items-center gap-2 rounded-lg text-left active:bg-surface-2"
+                className="flex min-h-11 w-full items-center gap-2 rounded-control text-left active:bg-surface-2"
               >
                 <span className="w-20 shrink-0 font-medium tabular-nums text-accent">{c.lo}</span>
                 <span className="flex-1 tabular-nums text-muted">
@@ -283,7 +283,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
             const m = memById.get(a.id)
             if (!b) return null
             return (
-              <div key={a.id} className="rounded-xl bg-surface-2 p-3 text-sm">
+              <div key={a.id} className="rounded-card bg-surface-2 p-3 text-sm">
                 <div className="mb-1.5 font-semibold">
                   {modeLabel(a)} · {dateVi(a.submittedAt)}
                 </div>
@@ -508,7 +508,7 @@ export default function IstqbHistory() {
                   >
                     <span
                       className={cx(
-                        'flex size-5 items-center justify-center rounded border',
+                        'flex size-5 items-center justify-center rounded-control border',
                         on ? 'border-accent bg-accent text-accent-ink' : 'border-line-strong',
                       )}
                     >
@@ -522,7 +522,7 @@ export default function IstqbHistory() {
                   >
                     <span
                       className={cx(
-                        'flex size-11 shrink-0 items-center justify-center rounded-xl font-display text-sm font-semibold tabular-nums',
+                        'flex size-11 shrink-0 items-center justify-center rounded-control font-display text-sm font-semibold tabular-nums',
                         softTone(toneOf(a.pct)),
                       )}
                     >
@@ -556,7 +556,7 @@ export default function IstqbHistory() {
 
       {picked.length > 0 && (
         <div className="sticky bottom-2 z-10">
-          <div className="flex items-center gap-2 rounded-2xl border border-line bg-layer p-2 shadow-card">
+          <div className="flex items-center gap-2 rounded-card border border-line bg-layer p-2 shadow-card">
             <Button
               variant="ghost"
               aria-label="Bỏ chọn"

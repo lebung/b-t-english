@@ -76,7 +76,7 @@ export function DangerConfirm({
       }
     >
       <div className="space-y-3 text-sm">
-        <p className="flex items-start gap-2 rounded-md border border-danger/40 bg-danger/10 p-3 font-medium text-danger">
+        <p className="flex items-start gap-2 rounded-control border border-danger/40 bg-danger/10 p-3 font-medium text-danger">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           Không thể hoàn tác và không có bản sao lưu. Dữ liệu bị xoá trên máy này, trên tài khoản online và trên mọi máy
           khác khi chúng đồng bộ.

@@ -81,7 +81,7 @@ function Mock({ pack, n }: { pack: IeltsPack; n: number }) {
         const a = done.get(s)
         return (
           <Card key={s} className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
               <M.icon className="size-5" />
             </div>
             <div className="min-w-0 flex-1">

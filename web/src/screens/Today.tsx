@@ -105,9 +105,9 @@ export function Today() {
       <button
         type="button"
         onClick={() => navigate(step.route)}
-        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-accent/30 bg-accent/5 p-4 text-left shadow-card active:bg-accent/10"
+        className="mt-3 flex w-full items-center gap-3 rounded-card border border-accent/30 bg-accent/5 p-4 text-left shadow-card active:bg-accent/10"
       >
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
           {step.kind === 'done' ? <Trophy className="size-5" /> : <Compass className="size-5" />}
         </span>
         <span className="min-w-0 flex-1">
@@ -119,7 +119,7 @@ export function Today() {
       </button>
 
       <Card className="mt-3 flex items-center gap-3">
-        <div className="flex size-11 items-center justify-center rounded-xl bg-accent/15 text-accent">
+        <div className="flex size-11 items-center justify-center rounded-control bg-accent/15 text-accent">
           <Layers className="size-5" />
         </div>
         <div className="flex-1">

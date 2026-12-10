@@ -209,7 +209,7 @@ function RoadmapContent({
             aria-label="Tạo lại lộ trình"
             disabled={!canRegenerate}
             onClick={() => setConfirm(true)}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted active:bg-surface-2 disabled:opacity-40"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2 disabled:opacity-40"
           >
             <RefreshCw className="size-5" />
           </button>
@@ -452,7 +452,7 @@ function NotesCard({ data }: { data: RoadmapView }) {
         rows={3}
         maxLength={5000}
         placeholder="Ghi lại điều bạn muốn nhớ về lộ trình…"
-        className="w-full rounded-md border border-line bg-surface-2 p-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
+        className="w-full rounded-control border border-line bg-surface-2 p-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
       />
       <div className="mt-2 flex items-center justify-end gap-3">
         {saved && <span className="text-xs text-success">Đã lưu ghi chú</span>}
@@ -602,7 +602,7 @@ function GoalsPanel() {
               <select
                 value={editing.kind}
                 onChange={(e) => setEditing({ ...editing, kind: e.target.value as LearningGoal['kind'] })}
-                className="h-11 w-full rounded-md border border-line bg-surface-2 px-3 text-base text-text"
+                className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-base text-text"
               >
                 <option value="short">Ngắn hạn</option>
                 <option value="long">Dài hạn</option>
@@ -622,7 +622,7 @@ function GoalsPanel() {
               <select
                 value={editing.metric}
                 onChange={(e) => setEditing({ ...editing, metric: e.target.value as LearningGoal['metric'] })}
-                className="h-11 w-full rounded-md border border-line bg-surface-2 px-3 text-base text-text"
+                className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-base text-text"
               >
                 <option value="minutes">Số phút học</option>
                 <option value="words">Số từ đã lưu</option>

@@ -124,7 +124,7 @@ export default function Sentence({ prompt }: { prompt: PromptItem }) {
         <div className="space-y-3">
           {xp > 0 && <p className="text-sm font-semibold text-accent">+{xp} XP</p>}
           {recUrl && (
-            <div className="flex items-center gap-2 rounded-xl border border-line bg-surface p-2">
+            <div className="flex items-center gap-2 rounded-card border border-line bg-surface p-2">
               <audio controls src={recUrl} className="h-10 min-w-0 flex-1" />
               <Button size="sm" variant="ghost" icon={<Volume2 className="size-4" />} onClick={() => speak(sentence)}>
                 Mẫu

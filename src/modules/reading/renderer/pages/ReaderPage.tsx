@@ -253,7 +253,7 @@ function Reader({ view }: { view: PassageView }) {
         </Button>
         <div className="flex flex-wrap items-center gap-2">
           <div
-            className="flex items-center gap-1 rounded-xl border border-line bg-surface-2 px-2 py-1 text-sm tabular-nums"
+            className="flex items-center gap-1 rounded-card border border-line bg-surface-2 px-2 py-1 text-sm tabular-nums"
             data-testid="reading-timer"
           >
             <Clock className="size-4 text-muted" />
@@ -276,7 +276,7 @@ function Reader({ view }: { view: PassageView }) {
         <div className="min-w-0 space-y-6">
           <div
             style={themeStyle}
-            className="relative rounded-3xl border border-line bg-surface px-6 py-8 text-text shadow-card sm:px-12"
+            className="relative rounded-card border border-line bg-surface px-6 py-8 text-text shadow-card sm:px-12"
             ref={articleRef}
             onMouseUp={onMouseUp}
           >
@@ -316,7 +316,7 @@ function Reader({ view }: { view: PassageView }) {
                 <motion.p
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
-                  className="mt-3 rounded-xl border border-line bg-surface-2 p-3 text-sm text-muted"
+                  className="mt-3 rounded-card border border-line bg-surface-2 p-3 text-sm text-muted"
                   data-testid="reading-summary"
                 >
                   <span className="font-semibold text-text">{L('Summary: ', 'Tóm tắt: ')}</span>
@@ -368,7 +368,7 @@ function Reader({ view }: { view: PassageView }) {
                           key={k}
                           title={h.note || undefined}
                           className={cx(
-                            'rounded px-0.5 text-inherit box-decoration-clone',
+                            'rounded-control px-0.5 text-inherit box-decoration-clone',
                             HIGHLIGHT_CLASS[h.color],
                             h.note && 'underline decoration-dotted underline-offset-4',
                           )}

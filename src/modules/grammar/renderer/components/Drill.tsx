@@ -214,7 +214,7 @@ export function Drill({
                         (current ? (
                           <span
                             className={cx(
-                              'rounded-md px-1.5 font-semibold',
+                              'rounded-control px-1.5 font-semibold',
                               current.correct ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger line-through',
                             )}
                           >
@@ -260,7 +260,7 @@ export function Drill({
                         onClick={() => answer(opt)}
                         data-testid={`grammar-option-${i}`}
                         className={cx(
-                          'flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition',
+                          'flex items-center gap-3 rounded-card border px-4 py-3 text-left transition',
                           !current && 'border-line bg-surface-2 hover:border-accent hover:bg-surface-3',
                           current && isAnswer && 'border-success/50 bg-success/10 text-success',
                           current && chosen && !isAnswer && 'border-danger/50 bg-danger/10 text-danger',
@@ -316,7 +316,7 @@ function Feedback({
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       className={cx(
-        'mt-5 rounded-xl border p-4 text-sm',
+        'mt-5 rounded-card border p-4 text-sm',
         answer.correct ? 'border-success/30 bg-success/10' : 'border-danger/30 bg-danger/10',
       )}
       data-testid="grammar-feedback"
@@ -375,7 +375,7 @@ export function ExplainMistake({
   }
   if (data)
     return (
-      <div className="mt-3 space-y-1.5 rounded-lg border border-line bg-surface p-3" data-testid="grammar-explanation">
+      <div className="mt-3 space-y-1.5 rounded-control border border-line bg-surface p-3" data-testid="grammar-explanation">
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono text-xs text-accent">{data.rule}</span>
           <AiBadge estimated={false} />
@@ -503,7 +503,7 @@ function Summary({
           <h3 className="mb-3 text-sm font-semibold text-muted">{L('Review your mistakes', 'Xem lại lỗi sai')}</h3>
           <div className="space-y-3">
             {wrong.map((a) => (
-              <div key={a.exercise.id} className="rounded-xl border border-line bg-surface-2 p-3 text-sm">
+              <div key={a.exercise.id} className="rounded-card border border-line bg-surface-2 p-3 text-sm">
                 <p className="font-medium">{a.exercise.prompt}</p>
                 <p className="mt-1">
                   <span className="text-danger line-through">{a.given || '—'}</span> →{' '}

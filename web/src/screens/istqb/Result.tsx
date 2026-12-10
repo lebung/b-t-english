@@ -67,7 +67,7 @@ function Callout({ tone, icon, children }: { tone: 'warning' | 'neutral'; icon: 
   return (
     <p
       className={cx(
-        'flex items-start gap-2 rounded-lg px-3 py-2 text-sm',
+        'flex items-start gap-2 rounded-control px-3 py-2 text-sm',
         tone === 'warning' ? 'bg-warning/10 text-warning' : 'bg-surface-2 text-muted',
       )}
     >
@@ -177,7 +177,7 @@ function ItemExtra({
     <div className="space-y-3">
       {d && (
         <div
-          className="space-y-2 rounded-xl border border-accent/40 bg-accent/5 p-3 text-sm leading-relaxed"
+          className="space-y-2 rounded-card border border-accent/40 bg-accent/5 p-3 text-sm leading-relaxed"
           data-testid={`istqb-deep-${index}`}
         >
           <p className="flex items-center gap-1.5 text-xs font-semibold text-accent">
@@ -211,7 +211,7 @@ function ItemExtra({
           >
             Mở báo cáo giải thích (lưu trong Báo cáo)
           </Link>
-          <div className="rounded-lg bg-surface p-3">
+          <div className="rounded-control bg-surface p-3">
             <div className="mb-2 text-xs font-semibold text-muted">
               Câu kiểm chứng mới (cùng khái niệm, tình huống khác)
             </div>
@@ -374,7 +374,7 @@ export default function IstqbResult() {
         {cmp && (
           <p
             className={cx(
-              'mt-2 flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium',
+              'mt-2 flex items-center gap-1.5 rounded-control px-2.5 py-1.5 text-sm font-medium',
               cmp.tone === 'up'
                 ? 'bg-success/10 text-success'
                 : cmp.tone === 'down'
@@ -503,7 +503,7 @@ export default function IstqbResult() {
                 <li key={w.lo}>
                   <Link
                     to={`/istqb/learn/${w.lo}`}
-                    className="flex min-h-12 items-center gap-3 rounded-lg px-2 py-2 text-sm active:bg-surface-2"
+                    className="flex min-h-12 items-center gap-3 rounded-control px-2 py-2 text-sm active:bg-surface-2"
                   >
                     <span className="w-16 shrink-0 font-semibold tabular-nums">{w.lo}</span>
                     <span className="min-w-0 flex-1 truncate text-muted" lang="en">

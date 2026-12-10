@@ -32,7 +32,7 @@ const STATUS: [Status, string][] = [
 ]
 
 const SELECT =
-  'h-11 w-full min-w-0 rounded-md border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-accent'
+  'h-11 w-full min-w-0 rounded-control border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-accent'
 
 export default function ListeningLibrary() {
   usePageTitle('Phòng nghe', { back: '/learn' })
@@ -199,7 +199,7 @@ function TrackCard({ t, onOpen }: { t: TrackSummary; onOpen: () => void }) {
       tabIndex={0}
       onClick={onOpen}
       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())}
-      className="rounded-2xl border border-line bg-surface p-3 shadow-card active:bg-surface-2"
+      className="rounded-card border border-line bg-surface p-3 shadow-card active:bg-surface-2"
       data-testid={`listening-track-${t.id}`}
     >
       <div className="flex items-start gap-2">

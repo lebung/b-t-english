@@ -44,7 +44,7 @@ export function QuizList({
                   onClick={() => setAnswer(qi, oi)}
                   aria-pressed={chosen}
                   className={cx(
-                    'flex min-h-12 w-full items-center gap-2 rounded-xl border px-3 py-2 text-left text-base',
+                    'flex min-h-12 w-full items-center gap-2 rounded-card border px-3 py-2 text-left text-base',
                     right
                       ? 'border-success bg-success/10'
                       : wrong
@@ -110,7 +110,7 @@ export function RetellPanel({ title, body, cefr }: { title: string; body: string
         maxLength={4000}
         onChange={(e) => setText(e.target.value)}
         placeholder="In this text, ..."
-        className="mt-2 w-full rounded-md border border-line bg-surface-2 px-3 py-2 text-base outline-none focus:border-accent"
+        className="mt-2 w-full rounded-control border border-line bg-surface-2 px-3 py-2 text-base outline-none focus:border-accent"
         autoCapitalize="sentences"
       />
       <div className="mt-1 flex items-center justify-between text-xs text-faint">
@@ -174,7 +174,7 @@ export function RetellPanel({ title, body, cefr }: { title: string; body: string
               </ul>
             </div>
           )}
-          <div className="rounded-md bg-surface-2 p-2">
+          <div className="rounded-control bg-surface-2 p-2">
             <b>Bản gợi ý:</b> {fb.improvedVersion}
           </div>
         </div>

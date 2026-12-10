@@ -65,7 +65,7 @@ export function BackLink({ to, label }: { to: string; label: string }) {
     <button
       type="button"
       onClick={() => navigate(to)}
-      className="mb-3 inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-text"
+      className="mb-3 inline-flex items-center gap-1.5 rounded-control px-1.5 py-1 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-text"
     >
       <ArrowLeft className="size-4" /> {label}
     </button>
@@ -94,14 +94,14 @@ export function Panel({
 }) {
   return (
     <section
-      className={cx('rounded-2xl border border-line bg-surface p-5 shadow-card', className)}
+      className={cx('rounded-card border border-line bg-surface p-5 shadow-card', className)}
       data-testid={testId}
     >
       {(title || actions) && (
         <header className="mb-4 flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             {Icon && (
-              <span className={cx('flex size-9 shrink-0 items-center justify-center rounded-xl', SOFT[tone])}>
+              <span className={cx('flex size-9 shrink-0 items-center justify-center rounded-control', SOFT[tone])}>
                 <Icon className="size-[18px]" />
               </span>
             )}
@@ -164,7 +164,7 @@ export function Meter({
     </>
   )
   const cls = cx(
-    'grid w-full items-center gap-x-3 gap-y-1 rounded-lg px-2 py-1.5',
+    'grid w-full items-center gap-x-3 gap-y-1 rounded-control px-2 py-1.5',
     wide ? 'grid-cols-[minmax(0,17rem)_minmax(3rem,1fr)_auto]' : 'grid-cols-[minmax(0,10rem)_minmax(3rem,1fr)_auto]',
   )
   return onClick ? (
@@ -255,7 +255,7 @@ export function Delta({
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums',
+        'inline-flex items-center gap-0.5 rounded-control px-1.5 py-0.5 text-xs font-semibold tabular-nums',
         SOFT[tone],
         className,
       )}
@@ -381,7 +381,7 @@ export function StatusPill({ status, className }: { status: LearnStatus; classNa
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center gap-1 rounded-control px-1.5 py-0.5 text-xs font-medium',
         SOFT[s.tone],
         className,
       )}
@@ -441,7 +441,7 @@ export function Callout({
   }
   return (
     <div
-      className={cx('flex gap-3 rounded-xl border bg-surface-2 p-3 text-sm', border[tone], className)}
+      className={cx('flex gap-3 rounded-card border bg-surface-2 p-3 text-sm', border[tone], className)}
       data-testid={testId}
     >
       {Icon && <Icon className={cx('mt-0.5 size-4 shrink-0', TEXT[tone])} />}
@@ -470,9 +470,9 @@ export function Kpi({
   delta?: ReactNode
 }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-line bg-surface p-4">
+    <div className="min-w-0 rounded-card border border-line bg-surface p-4">
       <div className="flex items-center gap-2 text-xs font-semibold text-muted">
-        <span className={cx('flex size-7 shrink-0 items-center justify-center rounded-lg', SOFT[tone])}>
+        <span className={cx('flex size-7 shrink-0 items-center justify-center rounded-control', SOFT[tone])}>
           <Icon className="size-4" />
         </span>
         <span className="min-w-0">{label}</span>
@@ -489,7 +489,7 @@ export function Kpi({
 // Chip thông tin ngắn có biểu tượng (số câu, thời gian, ngưỡng đạt)
 export function Fact({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-xs text-muted">
+    <span className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface-2 px-2.5 py-1 text-xs text-muted">
       <Icon className="size-3.5 shrink-0" /> {children}
     </span>
   )

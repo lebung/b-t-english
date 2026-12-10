@@ -39,7 +39,7 @@ function NumberChips({
           type="button"
           onClick={() => onPick(i)}
           className={cx(
-            'h-10 min-w-10 rounded-lg border px-2 text-sm font-semibold tabular-nums',
+            'h-10 min-w-10 rounded-control border px-2 text-sm font-semibold tabular-nums',
             tone === 'danger'
               ? 'border-danger/40 bg-danger/10 text-danger'
               : 'border-warning/40 bg-warning/10 text-warning',
@@ -241,7 +241,7 @@ export default function IstqbExam() {
           <span className="flex-1" />
           <span
             className={cx(
-              'inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono text-sm',
+              'inline-flex items-center gap-1 rounded-control px-2 py-1 font-mono text-sm',
               !a.instant && remaining < 300 ? 'bg-danger/15 text-danger' : 'bg-surface-2 text-text',
             )}
             aria-label={a.instant ? 'Thời gian đã làm' : 'Thời gian còn lại'}
@@ -255,7 +255,7 @@ export default function IstqbExam() {
               setGrid(true)
             }}
             aria-label="Danh sách câu"
-            className="inline-flex size-10 items-center justify-center rounded-md text-muted active:bg-surface-2"
+            className="inline-flex size-10 items-center justify-center rounded-control text-muted active:bg-surface-2"
           >
             <Grid3x3 className="size-5" />
           </button>
@@ -322,7 +322,7 @@ export default function IstqbExam() {
           <button
             type="button"
             onClick={() => go(nextOpen)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-sm font-semibold text-accent active:bg-surface-2"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-sm font-semibold text-accent active:bg-surface-2"
           >
             <CornerDownRight className="size-4" /> Tới câu chưa trả lời ({nextOpen + 1})
           </button>
@@ -370,7 +370,7 @@ export default function IstqbExam() {
                 setGrid(false)
               }}
               className={cx(
-                'relative h-11 rounded-lg border text-sm font-semibold',
+                'relative h-11 rounded-control border text-sm font-semibold',
                 i === index ? 'border-accent ring-2 ring-accent/40' : 'border-line',
                 x.given.length ? 'bg-accent/15 text-accent' : 'bg-surface text-muted',
               )}
@@ -410,13 +410,13 @@ export default function IstqbExam() {
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Nộp bài?">
         <div className="space-y-3 text-sm text-muted">
           <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-lg bg-surface-2 p-2">
+            <div className="rounded-control bg-surface-2 p-2">
               <div className="font-display text-xl font-semibold text-text tabular-nums">
                 {total - unanswered.length}
               </div>
               <div className="text-xs">đã trả lời</div>
             </div>
-            <div className={cx('rounded-lg p-2', unanswered.length ? 'bg-danger/10' : 'bg-surface-2')}>
+            <div className={cx('rounded-control p-2', unanswered.length ? 'bg-danger/10' : 'bg-surface-2')}>
               <div
                 className={cx(
                   'font-display text-xl font-semibold tabular-nums',
@@ -427,7 +427,7 @@ export default function IstqbExam() {
               </div>
               <div className="text-xs">chưa trả lời</div>
             </div>
-            <div className={cx('rounded-lg p-2', markedList.length ? 'bg-warning/10' : 'bg-surface-2')}>
+            <div className={cx('rounded-control p-2', markedList.length ? 'bg-warning/10' : 'bg-surface-2')}>
               <div
                 className={cx(
                   'font-display text-xl font-semibold tabular-nums',

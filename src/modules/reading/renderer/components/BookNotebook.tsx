@@ -228,7 +228,7 @@ export function BookSearchPanel({ bookId }: { bookId: string }) {
               {data.hits.map((h, i) => (
                 <li key={`${h.idx}:${h.para}:${i}`}>
                   <button
-                    className="w-full rounded-xl px-3 py-2 text-left transition hover:bg-surface-2"
+                    className="w-full rounded-control px-3 py-2 text-left transition hover:bg-surface-2"
                     onClick={() => navigate(chapterAt(bookId, h.idx, h.para))}
                     data-testid={`book-search-hit-${i}`}
                   >
@@ -238,7 +238,7 @@ export function BookSearchPanel({ bookId }: { bookId: string }) {
                     </span>
                     <span className="text-sm">
                       {h.before}
-                      <mark className="rounded bg-amber-400/40 px-0.5 text-text">{h.match}</mark>
+                      <mark className="rounded-control bg-amber-400/40 px-0.5 text-text">{h.match}</mark>
                       {h.after}
                     </span>
                   </button>
@@ -273,9 +273,9 @@ function NoteRow({ bookId, note, onChanged }: { bookId: string; note: BookNote; 
     }
   }
   return (
-    <div className="group flex gap-1 rounded-xl transition hover:bg-surface-2" data-testid={`notebook-row-${note.id}`}>
+    <div className="group flex gap-1 rounded-card transition hover:bg-surface-2" data-testid={`notebook-row-${note.id}`}>
       <button
-        className="flex min-w-0 flex-1 gap-3 rounded-xl p-2 text-left"
+        className="flex min-w-0 flex-1 gap-3 rounded-control p-2 text-left"
         onClick={() => navigate(chapterAt(bookId, note.idx, note.para))}
         title={L('Open at this place', 'Mở đúng chỗ này')}
         data-testid={`notebook-note-${note.id}`}
@@ -284,7 +284,7 @@ function NoteRow({ bookId, note, onChanged }: { bookId: string; note: BookNote; 
         <span className="min-w-0 flex-1 space-y-1">
           <span className="line-clamp-4 block text-sm leading-relaxed">“{note.text}”</span>
           {note.note.trim() && !editing && (
-            <span className="block rounded-lg bg-surface-2 px-2 py-1 text-sm text-muted">
+            <span className="block rounded-control bg-surface-2 px-2 py-1 text-sm text-muted">
               <NotebookPen className="mr-1 inline size-3.5" />
               {note.note}
             </span>

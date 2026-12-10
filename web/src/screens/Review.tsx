@@ -125,9 +125,9 @@ export function Review() {
       <Card className="flex min-h-[300px] flex-1 flex-col">
         <div className="flex items-center gap-2 text-xs text-faint">
           {card.memory.state === 'new' && (
-            <span className="rounded bg-accent/15 px-1.5 py-0.5 text-accent">{t('review.new')}</span>
+            <span className="rounded-control bg-accent/15 px-1.5 py-0.5 text-accent">{t('review.new')}</span>
           )}
-          {v.cefr && <span className="rounded bg-surface-3 px-1.5 py-0.5">{v.cefr}</span>}
+          {v.cefr && <span className="rounded-control bg-surface-3 px-1.5 py-0.5">{v.cefr}</span>}
           {v.topic && <span className="truncate">{v.topic}</span>}
         </div>
         <div className="mt-6 flex flex-col items-center text-center">
@@ -138,7 +138,7 @@ export function Review() {
             <button
               onClick={() => speak(v.word)}
               aria-label="Play"
-              className="inline-flex size-8 items-center justify-center rounded-md text-muted active:bg-surface-2"
+              className="inline-flex size-8 items-center justify-center rounded-control text-muted active:bg-surface-2"
             >
               <Volume2 className="size-4" />
             </button>
@@ -175,7 +175,7 @@ export function Review() {
                 key={r}
                 onClick={() => rate(r)}
                 className={cx(
-                  'flex h-14 flex-col items-center justify-center rounded-md border bg-surface-2 active:bg-surface-3',
+                  'flex h-14 flex-col items-center justify-center rounded-control border bg-surface-2 active:bg-surface-3',
                   cls,
                 )}
               >

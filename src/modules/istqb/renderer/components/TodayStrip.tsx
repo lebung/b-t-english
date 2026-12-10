@@ -47,7 +47,7 @@ export function TodayStrip() {
 
   return (
     <section
-      className="grid gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto]"
+      className="grid gap-4 rounded-card border border-line bg-surface p-4 shadow-card sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto]"
       data-testid="istqb-today"
     >
       <div>
@@ -73,7 +73,7 @@ export function TodayStrip() {
               setGoal(Number(e.target.value))
               write(GOAL_KEY, e.target.value)
             }}
-            className="rounded-md border border-line bg-surface px-1.5 py-0.5 text-xs text-text"
+            className="rounded-control border border-line bg-surface px-1.5 py-0.5 text-xs text-text"
           >
             {GOALS.map((g) => (
               <option key={g} value={g}>
@@ -112,14 +112,14 @@ export function TodayStrip() {
             write(DATE_KEY, e.target.value || null)
           }}
           aria-label="Ngày thi dự kiến"
-          className="mt-2 rounded-md border border-line bg-surface px-2 py-1 text-sm"
+          className="mt-2 rounded-control border border-line bg-surface px-2 py-1 text-sm"
         />
       </div>
       <div className="sm:col-span-2 lg:col-span-1">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-faint">
           <Languages className="size-4" /> Ngôn ngữ đề
         </div>
-        <div className="mt-2 inline-flex rounded-md border border-line p-0.5" role="tablist">
+        <div className="mt-2 inline-flex rounded-control border border-line p-0.5" role="tablist">
           {QUESTION_LANGS.map((l) => (
             <button
               key={l.value}
@@ -128,7 +128,7 @@ export function TodayStrip() {
               aria-selected={lang === l.value}
               onClick={() => setLang(l.value)}
               className={cx(
-                'whitespace-nowrap rounded px-2.5 py-1 text-sm',
+                'whitespace-nowrap rounded-control px-2.5 py-1 text-sm',
                 lang === l.value ? 'bg-surface-2 font-semibold text-text' : 'text-muted hover:text-text',
               )}
             >

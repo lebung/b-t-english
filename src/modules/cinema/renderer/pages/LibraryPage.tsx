@@ -109,14 +109,14 @@ export default function LibraryPage() {
                   <button
                     key={s.id}
                     onClick={() => navigate(`/cinema/${s.id}`)}
-                    className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-2 text-left transition hover:border-line-strong"
+                    className="group flex items-center gap-3 rounded-card border border-line bg-surface p-2 text-left transition hover:border-line-strong"
                   >
                     <Poster
                       title=""
                       genre={s.genre}
                       backdrop={s.startBackdrop}
                       mood={s.startMood}
-                      className="h-16 w-28 shrink-0 rounded-xl"
+                      className="h-16 w-28 shrink-0 rounded-card"
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{s.title}</span>
@@ -256,7 +256,7 @@ function StoryCard({
         onClick={onOpen}
         onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())}
         data-testid={`cinema-story-${story.id}`}
-        className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition hover:-translate-y-1 hover:border-line-strong"
+        className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card transition hover:-translate-y-1 hover:border-line-strong"
       >
         <Poster
           title={story.title}
@@ -379,7 +379,7 @@ function CreateStoryModal({
     >
       <div className="space-y-4">
         {!aiAvailable && (
-          <p className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-sm">
+          <p className="rounded-card border border-warning/30 bg-warning/10 p-3 text-sm">
             {L(
               'This feature needs an AI key (Gemini or OpenAI). The 7 bundled films work offline.',
               'Tính năng này cần API key (Gemini hoặc OpenAI). 7 phim có sẵn vẫn xem được offline.',

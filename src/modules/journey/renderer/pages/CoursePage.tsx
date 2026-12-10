@@ -66,7 +66,7 @@ export default function CoursePage() {
         )}
         actions={
           course.data && (
-            <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2">
+            <div className="flex items-center gap-3 rounded-card border border-line bg-surface px-4 py-2">
               <ProgressRing
                 value={course.data.total ? course.data.completed / course.data.total : 0}
                 size={44}
@@ -234,7 +234,7 @@ function LevelView({
               <Card className={cx('h-full p-4', complete && 'border-success/30')} data-testid={`course-unit-${u.id}`}>
                 <div className="flex items-start gap-3">
                   <div
-                    className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-xl"
+                    className="flex size-11 shrink-0 items-center justify-center rounded-control bg-surface-2 text-xl"
                     aria-hidden
                   >
                     {u.icon ?? '📘'}
@@ -261,7 +261,7 @@ function LevelView({
                     <li key={l.id}>
                       <button
                         onClick={() => onOpen(l.id)}
-                        className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm transition hover:bg-surface-2"
+                        className="group flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left text-sm transition hover:bg-surface-2"
                         data-testid={`course-lesson-${l.id}`}
                       >
                         <LessonIcon status={l.status} />

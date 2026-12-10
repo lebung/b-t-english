@@ -195,10 +195,10 @@ export function PracticePanel({ onGoToBank }: { onGoToBank: () => void }) {
           <button
             key={m.id}
             onClick={() => start(m.id)}
-            className="group flex items-start gap-4 rounded-2xl border border-line bg-surface p-5 text-left transition hover:-translate-y-0.5 hover:border-accent"
+            className="group flex items-start gap-4 rounded-card border border-line bg-surface p-5 text-left transition hover:-translate-y-0.5 hover:border-accent"
             data-testid={`practice-${m.id}`}
           >
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent/15 text-accent">
               <m.icon className="size-6" />
             </div>
             <div className="flex-1">
@@ -257,7 +257,7 @@ function Session({ rounds, onExit, onAgain }: { rounds: Round[]; onExit: () => v
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mx-auto max-w-lg rounded-2xl border border-line bg-surface p-8 text-center"
+        className="mx-auto max-w-lg rounded-card border border-line bg-surface p-8 text-center"
         data-testid="practice-summary"
       >
         <Trophy className="mx-auto size-10 text-warning" />
@@ -307,7 +307,7 @@ function Session({ rounds, onExit, onAgain }: { rounds: Round[]; onExit: () => v
         key={index}
         initial={{ opacity: 0, x: 12 }}
         animate={{ opacity: 1, x: 0 }}
-        className="rounded-2xl border border-line bg-surface p-6"
+        className="rounded-card border border-line bg-surface p-6"
       >
         {round.mode === 'spelling' && <SpellingRound item={round.item} onResult={record} answered={answered} />}
         {round.mode === 'cloze' && (

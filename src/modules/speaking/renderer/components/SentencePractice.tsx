@@ -156,7 +156,7 @@ export function SentencePractice({
       {session && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
           {recUrl && (
-            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-3">
+            <div className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-3">
               <span className="text-sm text-muted">{L('Your recording', 'Bản ghi của bạn')}</span>
               <audio controls src={recUrl} className="h-9 flex-1" />
               <Button

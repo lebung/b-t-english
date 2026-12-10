@@ -107,7 +107,7 @@ export function ReaderSettingsBar({
   ]
   return (
     <div
-      className="flex flex-wrap items-center gap-1 rounded-xl border border-line bg-surface-2 p-1"
+      className="flex flex-wrap items-center gap-1 rounded-card border border-line bg-surface-2 p-1"
       data-testid="reader-settings"
     >
       <IconButton

@@ -34,7 +34,7 @@ function Legend({ series }: { series: Series[] }) {
     <div className="mt-1 flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs">
       {series.map((s, i) => (
         <span key={s.name} className="inline-flex items-center gap-1">
-          <span className="size-2.5 shrink-0 rounded-sm" style={{ background: COLORS[i % COLORS.length] }} />
+          <span className="size-2.5 shrink-0 rounded-control" style={{ background: COLORS[i % COLORS.length] }} />
           {s.name}
         </span>
       ))}
@@ -214,7 +214,7 @@ function Pie({ s }: { s: Spec }) {
       <ul className="mt-2 grid grid-cols-1 gap-1 text-xs">
         {cats.map((k, i) => (
           <li key={`${k}-${i}`} className="flex items-center gap-2">
-            <span className="size-3 shrink-0 rounded-sm" style={{ background: COLORS[i % COLORS.length] }} />
+            <span className="size-3 shrink-0 rounded-control" style={{ background: COLORS[i % COLORS.length] }} />
             <span className="min-w-0 flex-1">{k}</span>
             <span className="font-mono">
               {values[i]}
@@ -264,7 +264,7 @@ function Process({ s }: { s: Spec }) {
     <ol className="mx-auto max-w-md space-y-1 text-sm">
       {s.steps?.map((st, i) => (
         <li key={st.id}>
-          <div className="rounded-lg border border-line bg-surface-2 px-3 py-2">
+          <div className="rounded-control border border-line bg-surface-2 px-3 py-2">
             <span className="mr-2 font-semibold text-accent">{i + 1}</span>
             {st.label}
           </div>
@@ -285,7 +285,7 @@ function Maps({ s }: { s: Spec }) {
         <figure key={snap.label}>
           <svg
             viewBox="0 0 100 100"
-            className="w-full rounded-lg border border-line bg-white text-slate-800"
+            className="w-full rounded-control border border-line bg-white text-slate-800"
             role="img"
             aria-label={snap.label}
           >

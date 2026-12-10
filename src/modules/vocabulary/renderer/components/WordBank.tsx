@@ -148,7 +148,7 @@ export function WordBank({
             </option>
           ))}
         </Select>
-        <div className="flex rounded-xl border border-line bg-surface p-0.5">
+        <div className="flex rounded-card border border-line bg-surface p-0.5">
           {(['grid', 'list'] as const).map((l) => (
             <IconButton
               key={l}
@@ -200,7 +200,7 @@ export function WordBank({
           ))}
         </div>
       ) : (
-        <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+        <div className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
           {items.map((v) => (
             <WordRow key={v.id} v={v} onOpen={() => onOpen(v)} onFav={() => void toggleFav(v)} />
           ))}
@@ -259,7 +259,7 @@ function WordTile({ v, onOpen, onFav }: { v: VocabItem; onOpen: () => void; onFa
       tabIndex={0}
       onClick={onOpen}
       onKeyDown={(e) => e.key === 'Enter' && onOpen()}
-      className="group flex cursor-pointer flex-col rounded-2xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-line-strong"
+      className="group flex cursor-pointer flex-col rounded-card border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-line-strong"
       data-testid="vocab-word"
     >
       <div className="flex items-start gap-2">

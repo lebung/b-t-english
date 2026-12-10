@@ -227,7 +227,7 @@ export function Heatmap({ cols, title }: { cols: HeatCell[][]; title: string }) 
         <span className="flex shrink-0 items-center gap-1">
           Ít
           {HEAT_FILL.map((f) => (
-            <span key={f} className="inline-block size-2.5 rounded-sm" style={{ background: f }} />
+            <span key={f} className="inline-block size-2.5 rounded-control" style={{ background: f }} />
           ))}
           Nhiều
         </span>

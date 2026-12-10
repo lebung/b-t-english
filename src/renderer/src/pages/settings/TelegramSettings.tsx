@@ -150,7 +150,7 @@ export function TelegramSettings() {
               onClick={() => void switchMode(m.id)}
               data-testid={`tg-mode-${m.id}`}
               className={cx(
-                'rounded-md border p-3 text-left transition-colors disabled:opacity-60',
+                'rounded-control border p-3 text-left transition-colors disabled:opacity-60',
                 active ? 'border-accent bg-accent/10' : 'border-line bg-surface-2 hover:border-line-strong',
               )}
             >
@@ -334,7 +334,7 @@ export function TelegramSettings() {
             </li>
             <li>
               {L('Send ', 'Gửi ')}
-              <code className="rounded bg-surface-3 px-1">/newbot</code>
+              <code className="rounded-control bg-surface-3 px-1">/newbot</code>
               {L(
                 ', choose a display name, then a username ending in "bot" (e.g. garen_ielts_bot).',
                 ', đặt tên hiển thị, rồi đặt username kết thúc bằng "bot" (ví dụ garen_ielts_bot).',
@@ -455,14 +455,14 @@ export function TelegramSettings() {
                 {L(', press Start and send this code:', ', bấm Start rồi gửi mã này:')}
               </p>
               <div
-                className="inline-flex items-center rounded-xl border border-line bg-surface-2 px-6 py-3 font-mono text-4xl font-semibold tracking-[0.3em] text-text"
+                className="inline-flex items-center rounded-card border border-line bg-surface-2 px-6 py-3 font-mono text-4xl font-semibold tracking-[0.3em] text-text"
                 data-testid="tg-pairing-code"
               >
                 {st.pairingCode}
               </div>
               <p className="text-xs text-faint">
                 {L('Or send ', 'Hoặc gửi ')}
-                <code className="rounded bg-surface-3 px-1">/start {st.pairingCode}</code>
+                <code className="rounded-control bg-surface-3 px-1">/start {st.pairingCode}</code>
                 {L(
                   '. This page updates by itself once the bot receives the code. B&T English must be running.',
                   '. Trang này tự cập nhật khi bot nhận được mã. B&T English phải đang chạy.',
@@ -495,7 +495,7 @@ export function TelegramSettings() {
                 onClick={() => void setProvider(p.id)}
                 data-testid={`tg-image-${p.id}`}
                 className={cx(
-                  'rounded-md border p-3 text-left transition-colors',
+                  'rounded-control border p-3 text-left transition-colors',
                   active ? 'border-accent bg-accent/10' : 'border-line bg-surface-2 hover:border-line-strong',
                 )}
               >

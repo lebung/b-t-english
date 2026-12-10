@@ -36,7 +36,7 @@ export function PlanList({
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.03 }}
               className={cx(
-                'group flex items-center gap-3 rounded-xl border p-3 transition',
+                'group flex items-center gap-3 rounded-card border p-3 transition',
                 done
                   ? 'border-success/25 bg-success/5'
                   : skipped
@@ -64,7 +64,7 @@ export function PlanList({
                 onClick={() => navigate(l.route)}
                 data-testid="plan-open"
               >
-                <span className={cx('flex size-10 shrink-0 items-center justify-center rounded-xl', meta.tone)}>
+                <span className={cx('flex size-10 shrink-0 items-center justify-center rounded-control', meta.tone)}>
                   <Icon className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1">

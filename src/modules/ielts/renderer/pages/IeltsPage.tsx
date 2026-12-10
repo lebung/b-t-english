@@ -227,7 +227,7 @@ function Practice({ o }: { o: IeltsOverview }) {
               data-testid={`ielts-practice-${t.id}`}
               disabled={skill === 'speaking' && !o.aiAvailable}
               onClick={() => navigate(`/ielts/test/${skill}/${t.id}`)}
-              className="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-left text-sm hover:border-line-strong disabled:opacity-50"
+              className="flex items-center justify-between gap-2 rounded-control border border-line bg-surface px-3 py-2 text-left text-sm hover:border-line-strong disabled:opacity-50"
             >
               <span className="line-clamp-1">{t.title}</span>
               {done.has(`${skill}:${t.id}`) && <Badge tone="success">{L('done', 'đã làm')}</Badge>}

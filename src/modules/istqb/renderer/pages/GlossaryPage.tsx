@@ -202,7 +202,7 @@ function Drill({ chapter, onDone }: { chapter: number; onDone: () => void }) {
               lang="en"
               data-testid="istqb-term-option"
               className={cx(
-                'flex w-full items-start gap-2 rounded-xl border px-3 py-2.5 text-left text-sm',
+                'flex w-full items-start gap-2 rounded-card border px-3 py-2.5 text-left text-sm',
                 res
                   ? isKey
                     ? 'border-success/60 bg-success/10'
@@ -220,7 +220,7 @@ function Drill({ chapter, onDone }: { chapter: number; onDone: () => void }) {
         })}
       </div>
       {res && (
-        <div className="mt-3 space-y-2 rounded-xl bg-surface-2 p-3 text-sm" data-testid="istqb-term-feedback">
+        <div className="mt-3 space-y-2 rounded-card bg-surface-2 p-3 text-sm" data-testid="istqb-term-feedback">
           <p className={res.correct ? 'font-semibold text-success' : 'font-semibold text-danger'}>
             {res.correct ? 'Đúng' : 'Chưa đúng'} – {res.term.name} ({res.term.termVi})
           </p>
@@ -309,7 +309,7 @@ export default function IstqbGlossaryPage() {
                 key={w.slug}
                 type="button"
                 onClick={() => (setQ(w.name), setOpen(w.slug))}
-                className="rounded-lg border border-line px-2 py-1 text-sm hover:border-line-strong"
+                className="rounded-control border border-line px-2 py-1 text-sm hover:border-line-strong"
               >
                 {w.name}{' '}
                 <span className="text-danger">

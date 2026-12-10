@@ -37,7 +37,7 @@ const ENDING: Record<'good' | 'neutral' | 'bad', { label: string; tone: 'success
 }
 
 const SELECT =
-  'h-11 w-full rounded-md border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-accent'
+  'h-11 w-full rounded-control border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-accent'
 
 export default function StoryLibrary() {
   usePageTitle('Truyện tương tác', { back: '/learn' })
@@ -94,14 +94,14 @@ export default function StoryLibrary() {
                 key={story.id}
                 type="button"
                 onClick={() => navigate(`/stories/${story.id}`)}
-                className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-2 text-left active:bg-surface-2"
+                className="flex w-full items-center gap-3 rounded-card border border-line bg-surface p-2 text-left active:bg-surface-2"
               >
                 <Poster
                   title=""
                   genre={story.genre}
                   backdrop={start?.backdrop ?? 'city-night'}
                   mood={start?.mood}
-                  className="h-14 w-24 shrink-0 rounded-xl"
+                  className="h-14 w-24 shrink-0 rounded-card"
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{story.title}</span>
@@ -213,7 +213,7 @@ function StoryCard({ item, onOpen, onDelete }: { item: LibraryItem; onOpen: () =
   const start = sceneById(story, story.startSceneId)
   const done = !!p?.completedAt
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+    <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
       <button
         type="button"
         onClick={onOpen}
@@ -228,8 +228,8 @@ function StoryCard({ item, onOpen, onDelete }: { item: LibraryItem; onOpen: () =
           className="aspect-[16/9]"
         >
           <div className="absolute right-2 top-2 flex items-center gap-1.5">
-            {source === 'ai' && <span className="on-media rounded-md px-1.5 py-0.5 text-xs">AI</span>}
-            <span className="on-media rounded-md px-1.5 py-0.5 text-xs font-semibold">{story.cefr}</span>
+            {source === 'ai' && <span className="on-media rounded-control px-1.5 py-0.5 text-xs">AI</span>}
+            <span className="on-media rounded-control px-1.5 py-0.5 text-xs font-semibold">{story.cefr}</span>
           </div>
           <span className="absolute bottom-12 right-3 flex size-11 items-center justify-center rounded-full bg-white/90 text-black shadow-xl">
             {done ? <RotateCcw className="size-5" /> : <Play className="ml-0.5 size-5" />}

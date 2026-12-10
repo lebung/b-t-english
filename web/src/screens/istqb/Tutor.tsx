@@ -152,7 +152,7 @@ export default function IstqbTutor() {
       <div className="flex-1 space-y-3">
         {context && (
           <p
-            className="flex items-start gap-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-sm text-muted"
+            className="flex items-start gap-2 rounded-card border border-accent/40 bg-accent/10 px-3 py-2 text-sm text-muted"
             data-testid="istqb-tutor-context"
           >
             <Target className="mt-0.5 size-4 shrink-0 text-accent" />
@@ -174,7 +174,7 @@ export default function IstqbTutor() {
                 key={s}
                 type="button"
                 onClick={() => void send(s)}
-                className="flex min-h-12 w-full items-start gap-2.5 rounded-xl border border-line bg-surface p-3 text-left text-sm active:bg-surface-2"
+                className="flex min-h-12 w-full items-start gap-2.5 rounded-card border border-line bg-surface p-3 text-left text-sm active:bg-surface-2"
               >
                 <Lightbulb className="mt-0.5 size-4 shrink-0 text-accent" />
                 {s}
@@ -219,7 +219,7 @@ export default function IstqbTutor() {
           maxLength={1000}
           placeholder="Nhập câu hỏi…"
           aria-label="Câu hỏi cho gia sư"
-          className="min-h-11 flex-1 resize-none rounded-md border border-line bg-surface-2 px-3 py-2 text-base text-text outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
+          className="min-h-11 flex-1 resize-none rounded-control border border-line bg-surface-2 px-3 py-2 text-base text-text outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
           data-testid="istqb-tutor-input"
         />
         <Button
@@ -250,7 +250,7 @@ export default function IstqbTutor() {
                   navigate(`/istqb/tutor?thread=${t.thread}`)
                 }}
                 className={cx(
-                  'block min-h-12 w-full rounded-xl border px-3 py-2 text-left text-sm active:bg-surface-2',
+                  'block min-h-12 w-full rounded-card border px-3 py-2 text-left text-sm active:bg-surface-2',
                   threadId === t.thread ? 'border-accent' : 'border-line',
                 )}
               >

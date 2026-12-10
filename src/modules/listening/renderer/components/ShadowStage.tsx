@@ -139,7 +139,7 @@ export function ShadowStage({
                 key={i}
                 onClick={() => setActive(i)}
                 className={cx(
-                  'flex cursor-pointer gap-3 rounded-xl border p-3 transition',
+                  'flex cursor-pointer gap-3 rounded-card border p-3 transition',
                   active === i ? 'border-accent/60 bg-accent/5' : 'border-line bg-surface hover:border-line-strong',
                   isPlaying && 'ring-2 ring-accent/40',
                 )}
@@ -232,7 +232,7 @@ export function ShadowStage({
               <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-4 space-y-3">
                 <audio controls src={current.url} className="w-full" />
                 {current.score !== null ? (
-                  <div className="rounded-xl border border-line bg-surface-2 p-3 text-sm">
+                  <div className="rounded-card border border-line bg-surface-2 p-3 text-sm">
                     <div className="flex items-center justify-between">
                       <span className="text-muted">{L('Word match', 'Khớp từ')}</span>
                       <span className={cx('font-semibold', current.score >= PASS ? 'text-success' : 'text-warning')}>
@@ -288,7 +288,7 @@ export function ShadowStage({
         <Section title={L('Key vocabulary', 'Từ vựng chính')}>
           <div className="space-y-2">
             {track.keyVocabulary.map((v) => (
-              <div key={v.word} className="rounded-xl border border-line bg-surface p-3">
+              <div key={v.word} className="rounded-card border border-line bg-surface p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <span className="font-semibold">{v.word}</span>{' '}

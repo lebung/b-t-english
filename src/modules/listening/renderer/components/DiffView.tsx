@@ -41,7 +41,7 @@ export function DiffView({ tokens, showExpected }: { tokens: DiffToken[]; showEx
               <span className="text-danger line-through">{t.typed}</span>
               <span
                 className={cx(
-                  'rounded border border-dashed px-1',
+                  'rounded-control border border-dashed px-1',
                   showExpected ? 'border-success/40 text-success' : 'border-danger/40 text-danger/60 select-none',
                 )}
               >
@@ -53,7 +53,7 @@ export function DiffView({ tokens, showExpected }: { tokens: DiffToken[]; showEx
           <span
             key={i}
             className={cx(
-              'rounded border border-dashed px-1',
+              'rounded-control border border-dashed px-1',
               showExpected ? 'border-success/40 text-success' : 'border-danger/50 text-danger/70',
             )}
             title={L('Missing word', 'Thiếu từ')}

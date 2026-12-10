@@ -129,7 +129,7 @@ export default function VoaLessonPage() {
             </Card>
           )}
           {data.extra.length > 0 && (
-            <details className="rounded-xl border border-line p-3 text-sm">
+            <details className="rounded-card border border-line p-3 text-sm">
               <summary className="cursor-pointer font-medium">
                 {L('More videos: speaking & pronunciation practice', 'Video thêm: luyện nói & phát âm')}
               </summary>
@@ -137,7 +137,7 @@ export default function VoaLessonPage() {
                 {data.extra.map((x) => (
                   <div key={x.url}>
                     <div className="mb-1 text-xs text-muted">{x.title}</div>
-                    <video src={x.url} controls preload="none" className="aspect-video w-full rounded-lg bg-black" />
+                    <video src={x.url} controls preload="none" className="aspect-video w-full rounded-control bg-black" />
                   </div>
                 ))}
               </div>
@@ -159,7 +159,7 @@ export default function VoaLessonPage() {
               {data.keyWords.map((w) => (
                 <li
                   key={w.word}
-                  className={cx('flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm', w.saved && 'bg-success/5')}
+                  className={cx('flex items-center gap-2 rounded-control px-2 py-1.5 text-sm', w.saved && 'bg-success/5')}
                 >
                   <SpeakButton text={w.word} />
                   <span className="font-semibold">{w.word}</span>

@@ -122,11 +122,11 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
             >
               <Volume2 className="size-4" />
             </button>
-            <div className="rounded-2xl bg-surface-2 px-3 py-2 text-[1.0625rem] leading-relaxed">
+            <div className="rounded-card bg-surface-2 px-3 py-2 text-[1.0625rem] leading-relaxed">
               {turn.coachMessage}
             </div>
           </div>
-          <div className="rounded-xl border border-line p-3 text-sm">
+          <div className="rounded-card border border-line p-3 text-sm">
             <div className="font-semibold">{turn.userPrompt}</div>
             <p className="mt-1 flex items-start gap-1.5 text-muted">
               <Lightbulb className="mt-0.5 size-4 shrink-0 text-warning" />
@@ -153,7 +153,7 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
               placeholder="…hoặc gõ điều bạn đã nói"
               maxLength={1000}
               aria-label="Câu trả lời"
-              className="h-11 min-w-0 flex-1 rounded-md border border-line bg-surface-2 px-3 text-base text-text outline-none placeholder:text-faint"
+              className="h-11 min-w-0 flex-1 rounded-control border border-line bg-surface-2 px-3 text-base text-text outline-none placeholder:text-faint"
             />
             <Button type="submit" disabled={!draft.trim()}>
               Kiểm tra
@@ -162,7 +162,7 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
           {pendingUrl && !res && !busy && <audio controls src={pendingUrl} className="w-full" />}
 
           {res && (
-            <div className="flex items-center gap-3 rounded-xl bg-surface-2 p-3">
+            <div className="flex items-center gap-3 rounded-card bg-surface-2 p-3">
               <Ring value={res.score} size={56}>
                 {Math.round(res.score * 100)}
               </Ring>

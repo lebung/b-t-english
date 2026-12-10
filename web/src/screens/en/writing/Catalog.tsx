@@ -87,7 +87,7 @@ export default function Catalog() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Tìm đề bài…"
           aria-label="Tìm đề bài viết"
-          className="h-11 w-full rounded-md border border-line bg-surface-2 pl-9 pr-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
+          className="h-11 w-full rounded-control border border-line bg-surface-2 pl-9 pr-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
         />
       </div>
       <FilterRow
@@ -170,7 +170,7 @@ function PromptCard({ p, featured }: { p: WritingPromptInfo; featured?: boolean 
       <Card className={cx('active:bg-surface-2', featured && 'border-accent/40')}>
         <div className="mb-1.5 flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-xs font-semibold text-muted">
-            <span className="flex size-7 items-center justify-center rounded-lg bg-accent/15 text-accent">
+            <span className="flex size-7 items-center justify-center rounded-control bg-accent/15 text-accent">
               <Icon className="size-4" />
             </span>
             {meta.vi}

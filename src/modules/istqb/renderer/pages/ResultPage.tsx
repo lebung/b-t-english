@@ -60,7 +60,7 @@ function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: st
   return (
     <article
       className={cx(
-        'space-y-4 rounded-2xl border border-l-4 border-line bg-surface p-5 shadow-card',
+        'space-y-4 rounded-card border border-l-4 border-line bg-surface p-5 shadow-card',
         tone === 'success' ? 'border-l-success' : tone === 'warning' ? 'border-l-warning' : 'border-l-danger',
       )}
       data-testid={`istqb-review-${it.index}`}
@@ -102,7 +102,7 @@ function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: st
         correct={it.correct}
       />
       {it.explanation && (
-        <div className="space-y-2 rounded-xl bg-surface-2 p-4 text-sm" data-testid="istqb-explanation">
+        <div className="space-y-2 rounded-card bg-surface-2 p-4 text-sm" data-testid="istqb-explanation">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">
             <BookOpen className="size-3.5" /> Giải thích
           </p>
@@ -130,7 +130,7 @@ function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: st
       )}
       {d && (
         <div
-          className="space-y-2 rounded-xl border border-accent/40 bg-accent/[0.05] p-4 text-sm"
+          className="space-y-2 rounded-card border border-accent/40 bg-accent/[0.05] p-4 text-sm"
           data-testid={`istqb-deep-${it.index}`}
         >
           <p className="flex items-center gap-1.5 text-xs font-semibold text-accent">
@@ -157,7 +157,7 @@ function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: st
           <p className="text-muted">
             <b>Ví dụ thực tế:</b> {d.exampleVi}
           </p>
-          <div className="rounded-lg bg-surface p-3">
+          <div className="rounded-control bg-surface p-3">
             <div className="mb-2 text-xs font-semibold text-muted">
               Câu kiểm chứng mới (cùng khái niệm, tình huống khác)
             </div>
@@ -332,7 +332,7 @@ export default function IstqbResultPage() {
     <div className="mx-auto max-w-5xl space-y-6" data-testid="page-istqb-result">
       <BackLink to="/istqb/history" label="Lịch sử bài thi" />
 
-      <section className="rounded-2xl border border-line bg-surface p-6 shadow-card">
+      <section className="rounded-card border border-line bg-surface p-6 shadow-card">
         <div className="flex flex-wrap items-center gap-6">
           <ScoreRing pct={s.pct} size={148}>
             <span
@@ -516,7 +516,7 @@ export default function IstqbResultPage() {
                 <button
                   type="button"
                   onClick={() => navigate(`/istqb/learn/${w.lo}`)}
-                  className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm transition-colors hover:bg-surface-2"
+                  className="flex w-full items-center gap-3 rounded-control px-2 py-2 text-left text-sm transition-colors hover:bg-surface-2"
                   title="Mở bài học của LO này"
                 >
                   <span className="w-20 shrink-0 font-semibold tabular-nums">{w.lo}</span>
@@ -562,7 +562,7 @@ export default function IstqbResultPage() {
         }
       >
         {items.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">
+          <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-muted">
             {filter === 'wrong' ? 'Không có câu sai hay bỏ trống – làm tốt lắm!' : 'Không có câu nào được đánh dấu.'}
           </p>
         ) : (

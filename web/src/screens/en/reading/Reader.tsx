@@ -206,7 +206,7 @@ function PassageReader({
           type="button"
           aria-label={fav ? 'Bỏ yêu thích' : 'Yêu thích'}
           onClick={toggleFav}
-          className="inline-flex size-11 items-center justify-center rounded-md active:bg-surface-2"
+          className="inline-flex size-11 items-center justify-center rounded-control active:bg-surface-2"
         >
           <Star className={fav ? 'size-5 fill-warning text-warning' : 'size-5 text-muted'} />
         </button>
@@ -342,7 +342,7 @@ function Glossary({ list, onPick }: { list: GlossaryEntry[]; onPick: (g: Glossar
 
 function Mini({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-surface-2 px-2 py-2">
+    <div className="rounded-card bg-surface-2 px-2 py-2">
       <div className="text-[0.6875rem] text-faint">{label}</div>
       <div className="truncate text-sm font-semibold">{value}</div>
     </div>

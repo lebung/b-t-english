@@ -98,7 +98,7 @@ function Lesson({ view }: { view: PronLessonDetail }) {
             <button
               key={p.symbol}
               onClick={() => setPhoneme(p)}
-              className="min-h-9 rounded-lg bg-accent/10 px-2.5 font-mono text-accent"
+              className="min-h-9 rounded-control bg-accent/10 px-2.5 font-mono text-accent"
               aria-label={`Âm /${p.symbol}/: ${p.label}`}
             >
               /{p.symbol}/
@@ -169,7 +169,7 @@ function TheoryLesson({ view }: { view: PronLessonDetail }) {
               <button
                 key={w}
                 onClick={() => speak(w)}
-                className="inline-flex min-h-9 items-center gap-1 rounded-md border border-line px-2.5 text-sm"
+                className="inline-flex min-h-9 items-center gap-1 rounded-control border border-line px-2.5 text-sm"
               >
                 <Volume2 className="size-3.5 text-faint" />
                 {w}
@@ -369,7 +369,7 @@ function WordDrill({ view: lessonView }: { view: PronLessonDetail }) {
         <div className="mt-1 font-mono text-lg text-muted">
           /
           {word.phonemes.map((p, i) => (
-            <span key={i} className={cx(p === word.focusPhoneme && 'rounded bg-accent/15 px-0.5 text-accent')}>
+            <span key={i} className={cx(p === word.focusPhoneme && 'rounded-control bg-accent/15 px-0.5 text-accent')}>
               {p}
             </span>
           ))}
@@ -472,7 +472,7 @@ function WordDrill({ view: lessonView }: { view: PronLessonDetail }) {
           <span
             key={`${w.word}-${i}`}
             className={cx(
-              'rounded-lg border px-2.5 py-1 text-sm',
+              'rounded-control border px-2.5 py-1 text-sm',
               i === idx
                 ? 'border-accent text-accent'
                 : results[i]

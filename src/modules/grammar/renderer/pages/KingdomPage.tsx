@@ -118,7 +118,7 @@ export default function KingdomPage() {
                 value={data.totals.attempts}
                 sub={L(`${data.totals.exercises} exercises`, `${data.totals.exercises} bài tập`)}
               />
-              <div className="col-span-2 rounded-2xl border border-line bg-surface p-4">
+              <div className="col-span-2 rounded-card border border-line bg-surface p-4">
                 <div className="mb-2 flex items-center justify-between text-xs font-semibold text-muted">
                   <span>{L('Kingdom conquered', 'Đã chinh phục')}</span>
                   <span className="tabular-nums">
@@ -138,7 +138,7 @@ export default function KingdomPage() {
                     key={m.pattern}
                     disabled={!m.topicId}
                     onClick={() => m.topicId && navigate(`/grammar/${m.topicId}`)}
-                    className="flex items-start gap-3 rounded-xl border border-line bg-surface p-3 text-left text-sm transition enabled:hover:border-line-strong"
+                    className="flex items-start gap-3 rounded-card border border-line bg-surface p-3 text-left text-sm transition enabled:hover:border-line-strong"
                   >
                     <Flame className="mt-0.5 size-4 shrink-0 text-danger" />
                     <span className="min-w-0 flex-1">
@@ -244,7 +244,7 @@ function TopicTile({
       onClick={onOpen}
       data-testid={`grammar-topic-${topic.id}`}
       className={cx(
-        'group flex items-center gap-3 rounded-xl border bg-surface-2 p-3 text-left transition hover:-translate-y-0.5 hover:border-line-strong',
+        'group flex items-center gap-3 rounded-card border bg-surface-2 p-3 text-left transition hover:-translate-y-0.5 hover:border-line-strong',
         recommended
           ? 'border-accent/60 shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_18%,transparent)]'
           : 'border-line',

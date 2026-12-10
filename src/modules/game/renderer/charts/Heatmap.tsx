@@ -105,7 +105,7 @@ export function Heatmap({ cols, title, description, weekdayLabels, monthLabel, t
       <div className="mt-2 flex items-center justify-end gap-1.5 text-[11px] text-faint" aria-hidden>
         <span>{legend.less}</span>
         {HEAT_FILLS.map((f) => (
-          <span key={f} className="inline-block size-3 rounded-[3px]" style={{ background: f }} />
+          <span key={f} className="inline-block size-3 rounded-control" style={{ background: f }} />
         ))}
         <span>{legend.more}</span>
       </div>

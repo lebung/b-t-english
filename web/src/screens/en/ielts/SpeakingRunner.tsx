@@ -134,7 +134,7 @@ export function SpeakingRunner({
           </div>
           <p className="font-display text-lg leading-snug">{step.question}</p>
           {step.bullets && (
-            <div className="rounded-lg border border-line bg-surface-2 p-3 text-sm">
+            <div className="rounded-control border border-line bg-surface-2 p-3 text-sm">
               <div className="mb-1 font-medium">Bạn nên nói về:</div>
               <ul className="list-disc space-y-1 pl-5">
                 {step.bullets.map((b) => (

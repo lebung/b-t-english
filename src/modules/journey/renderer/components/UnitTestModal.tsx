@@ -135,7 +135,7 @@ export function UnitTestModal({
               </span>
               <ProgressBar value={index} max={test.questions.length} className="flex-1" />
             </div>
-            {q.passage && <p className="rounded-xl bg-surface-2 p-3 text-sm leading-relaxed">{q.passage}</p>}
+            {q.passage && <p className="rounded-card bg-surface-2 p-3 text-sm leading-relaxed">{q.passage}</p>}
             <p className="font-medium">{q.prompt}</p>
             <div className="grid gap-2">
               {q.options.map((o, i) => (
@@ -146,7 +146,7 @@ export function UnitTestModal({
                   data-testid={`unit-test-option-${i}`}
                   aria-pressed={answers[q.id] === i}
                   className={cx(
-                    'rounded-xl border px-4 py-2.5 text-left text-sm transition',
+                    'rounded-card border px-4 py-2.5 text-left text-sm transition',
                     answers[q.id] === i ? 'border-accent bg-accent/10' : 'border-line hover:border-line-strong',
                   )}
                 >

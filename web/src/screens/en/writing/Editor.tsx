@@ -144,7 +144,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
             <button
               type="button"
               onClick={() => setShowTask((v) => !v)}
-              className="ml-auto inline-flex h-9 items-center gap-1 rounded-md px-2 text-muted active:bg-surface-2"
+              className="ml-auto inline-flex h-9 items-center gap-1 rounded-control px-2 text-muted active:bg-surface-2"
               aria-expanded={showTask}
             >
               {showTask ? 'Thu gọn' : 'Xem đề'}
@@ -190,7 +190,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
                 maxLength={200}
                 onChange={(e) => setTopic(e.target.value)}
                 placeholder="VD: My favourite festival"
-                className="h-11 w-full rounded-md border border-line bg-surface-2 px-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
+                className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
               />
             </label>
             <label className="block">
@@ -198,7 +198,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
               <select
                 value={taskType}
                 onChange={(e) => setTaskType(e.target.value as TaskType)}
-                className="h-11 w-full rounded-md border border-line bg-surface-2 px-3 text-base text-text outline-none focus:border-accent"
+                className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-base text-text outline-none focus:border-accent"
               >
                 {WRITING_TASK_TYPES.map((t) => (
                   <option key={t} value={t}>
@@ -252,7 +252,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
         <OfflineCheckHelp />
       </div>
 
-      <details className="rounded-2xl border border-line bg-surface p-4">
+      <details className="rounded-card border border-line bg-surface p-4">
         <summary className="cursor-pointer text-sm font-semibold text-muted">Phân tích trực tiếp</summary>
         <div className="mt-3">
           <MetricsPanel metrics={metrics} />

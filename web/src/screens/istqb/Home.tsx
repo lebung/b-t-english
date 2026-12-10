@@ -43,10 +43,10 @@ function EntryCard({ to, icon: Icon, title, body }: { to: string; icon: LucideIc
   return (
     <Link
       to={to}
-      className="flex min-h-[5.5rem] flex-col gap-1 rounded-2xl border border-line bg-surface p-3 shadow-card active:bg-surface-2"
+      className="flex min-h-[5.5rem] flex-col gap-1 rounded-card border border-line bg-surface p-3 shadow-card active:bg-surface-2"
     >
       <span className="flex items-center gap-2">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
           <Icon className="size-4" />
         </span>
         <span className="min-w-0 text-sm font-semibold leading-tight">{title}</span>
@@ -145,7 +145,7 @@ export default function IstqbHome() {
             type="button"
             onClick={() => setHelp(true)}
             aria-label="Giải thích các chỉ số"
-            className="inline-flex size-8 items-center justify-center rounded-md text-muted active:bg-surface-2"
+            className="inline-flex size-8 items-center justify-center rounded-control text-muted active:bg-surface-2"
           >
             <CircleHelp className="size-5" />
           </button>
@@ -153,7 +153,7 @@ export default function IstqbHome() {
         </div>
         <div
           className={cx(
-            'rounded-xl px-3 py-2.5 font-display text-lg font-semibold',
+            'rounded-card px-3 py-2.5 font-display text-lg font-semibold',
             {
               danger: 'bg-danger/10 text-danger',
               warning: 'bg-warning/10 text-warning',
@@ -171,7 +171,7 @@ export default function IstqbHome() {
           ))}
         </ul>
         {readiness.risks.length > 0 && (
-          <details className="mt-3 rounded-xl bg-surface-2 px-3 py-2">
+          <details className="mt-3 rounded-card bg-surface-2 px-3 py-2">
             <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
               <AlertTriangle className="size-4 text-warning" /> Rủi ro ({readiness.risks.length})
             </summary>
@@ -297,7 +297,7 @@ export default function IstqbHome() {
               >
                 <span
                   className={cx(
-                    'flex size-10 shrink-0 items-center justify-center rounded-lg font-display text-sm font-semibold tabular-nums',
+                    'flex size-10 shrink-0 items-center justify-center rounded-control font-display text-sm font-semibold tabular-nums',
                     softTone(toneOf(a.pct)),
                   )}
                 >
@@ -326,7 +326,7 @@ export default function IstqbHome() {
         Tiến độ theo chương
       </SectionTitle>
       {ov.priority.length > 0 && (
-        <p className="mb-2 flex gap-2 rounded-xl bg-warning/10 px-3 py-2 text-sm" data-testid="istqb-priority">
+        <p className="mb-2 flex gap-2 rounded-card bg-warning/10 px-3 py-2 text-sm" data-testid="istqb-priority">
           <Flag className="mt-0.5 size-4 shrink-0 text-warning" />
           <span>Nên ưu tiên ôn: {ov.priority.map((c) => `Chương ${c.n} (${c.pct}%)`).join(', ')}.</span>
         </p>
@@ -336,7 +336,7 @@ export default function IstqbHome() {
           <Link
             key={c.key}
             to={`/istqb/learn?chapter=${c.key}`}
-            className="-mx-2 block rounded-lg px-2 active:bg-surface-2"
+            className="-mx-2 block rounded-control px-2 active:bg-surface-2"
             aria-label={`Mở bài học chương ${c.key}`}
           >
             <GroupBar

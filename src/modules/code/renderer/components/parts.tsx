@@ -11,7 +11,7 @@ function inline(text: string): ReactNode[] {
     if (part.startsWith('**') && part.endsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>
     if (part.startsWith('`') && part.endsWith('`'))
       return (
-        <code key={i} className="rounded bg-surface-3 px-1 py-px font-code text-[0.9em]">
+        <code key={i} className="rounded-control bg-surface-3 px-1 py-px font-code text-[0.9em]">
           {part.slice(1, -1)}
         </code>
       )
@@ -130,7 +130,7 @@ export function RuntimeCard({
   return (
     <Card className={cx(compact ? 'p-4' : '')} data-testid="code-runtime">
       <div className="flex items-start gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
           <Coffee className="size-5" />
         </div>
         <div className="min-w-0 flex-1">

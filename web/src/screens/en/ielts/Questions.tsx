@@ -31,7 +31,7 @@ function GapInput({
         data-q={n}
         aria-label={`Câu ${n}`}
         className={cx(
-          'mx-1 my-0.5 h-10 rounded-md border bg-surface-2 px-2 align-middle text-base',
+          'mx-1 my-0.5 h-10 rounded-control border bg-surface-2 px-2 align-middle text-base',
           value ? 'border-accent' : 'border-line',
         )}
       >
@@ -45,7 +45,7 @@ function GapInput({
     )
   return (
     <span className="mx-1 my-0.5 inline-flex items-center gap-1 align-middle">
-      <span className="rounded bg-accent/15 px-1 text-xs font-semibold text-accent">{n}</span>
+      <span className="rounded-control bg-accent/15 px-1 text-xs font-semibold text-accent">{n}</span>
       <input
         value={value}
         maxLength={80}
@@ -57,7 +57,7 @@ function GapInput({
         onChange={(e) => onChange(n, e.target.value)}
         data-q={n}
         aria-label={`Câu ${n}`}
-        className="h-10 w-36 rounded-md border border-line bg-surface-2 px-2 text-base focus:border-accent focus:outline-none"
+        className="h-10 w-36 rounded-control border border-line bg-surface-2 px-2 text-base focus:border-accent focus:outline-none"
       />
     </span>
   )
@@ -140,7 +140,7 @@ function PipeTable({ text, answers, onChange }: { text: string; answers: Answers
 // Khung lựa chọn chung của nhóm
 function OptionBox({ options }: { options: IeltsOption[] }) {
   return (
-    <ul className="space-y-1 rounded-lg border border-line bg-surface-2 p-3 text-sm">
+    <ul className="space-y-1 rounded-control border border-line bg-surface-2 p-3 text-sm">
       {options.map((o) => (
         <li key={o.key} className="flex gap-1.5">
           <span className="shrink-0 font-semibold">{o.key}</span>
@@ -175,7 +175,7 @@ function Choice({
           data-q={n}
           onClick={() => onChange(n, value === o.key ? '' : o.key)}
           className={cx(
-            'min-h-11 rounded-lg border px-3 py-2 text-left text-sm transition-colors',
+            'min-h-11 rounded-control border px-3 py-2 text-left text-sm transition-colors',
             value === o.key ? 'border-accent bg-accent/15 font-medium' : 'border-line active:bg-surface-2',
           )}
         >
@@ -220,7 +220,7 @@ export function QuestionGroupView({
       <Template text={t} numbers={[]} answers={answers} onChange={onChange} options={optsForGaps} />
     )
     body = (
-      <div className="space-y-2 rounded-lg border border-line p-3 text-sm leading-loose">
+      <div className="space-y-2 rounded-control border border-line p-3 text-sm leading-loose">
         {L0.title && <div className="font-semibold">{L0.title}</div>}
         {L0.lines?.map((l, i) => (
           <p key={i}>{tmpl(l)}</p>
@@ -257,7 +257,7 @@ export function QuestionGroupView({
           <ol className="space-y-1.5">
             {L0.steps.map((s, i) => (
               <li key={i}>
-                <div className="rounded-md border border-line px-2 py-1">{tmpl(s)}</div>
+                <div className="rounded-control border border-line px-2 py-1">{tmpl(s)}</div>
                 {i < (L0.steps?.length ?? 0) - 1 && <div className="text-center text-faint">↓</div>}
               </li>
             ))}
@@ -275,7 +275,7 @@ export function QuestionGroupView({
           <figure>
             {/* Sơ đồ in trên nền sáng như đề giấy; SVG lấy từ bộ đề CC0 đóng gói, không phải dữ liệu người dùng */}
             <div
-              className="rounded-lg border border-line bg-white p-2 [&_svg]:h-auto [&_svg]:w-full"
+              className="rounded-control border border-line bg-white p-2 [&_svg]:h-auto [&_svg]:w-full"
               role="img"
               aria-label={L0.alt ?? L0.title ?? 'sơ đồ'}
               dangerouslySetInnerHTML={{ __html: L0.svg }}
@@ -362,7 +362,7 @@ export function AnswerGrid({
           type="button"
           onClick={() => onJump(n)}
           className={cx(
-            'h-10 rounded-md text-xs font-medium',
+            'h-10 rounded-control text-xs font-medium',
             answers[String(n)]?.trim() ? 'bg-accent text-accent-ink' : 'bg-surface-3 text-muted',
           )}
         >

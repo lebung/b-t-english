@@ -105,7 +105,7 @@ export default function GrammarKingdom() {
                   {m.topicId ? (
                     <Link
                       to={`/grammar/topic/${m.topicId}`}
-                      className="block min-h-11 rounded-md py-1 active:bg-surface-2"
+                      className="block min-h-11 rounded-control py-1 active:bg-surface-2"
                     >
                       {body}
                     </Link>

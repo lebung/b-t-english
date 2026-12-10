@@ -216,7 +216,7 @@ function Intro({
       <Card className="relative overflow-hidden">
         <div className="relative grid grid-cols-2 gap-3 md:grid-cols-3">
           {parts.map((p) => (
-            <div key={p.label} className="flex items-center gap-3 rounded-xl border border-line bg-surface-2/60 p-3">
+            <div key={p.label} className="flex items-center gap-3 rounded-card border border-line bg-surface-2/60 p-3">
               <p.icon className="size-5 text-accent" />
               <div>
                 <div className="text-sm font-semibold">{p.label}</div>
@@ -385,7 +385,7 @@ function TestView({
         >
           <Card className="p-6">
             {isListening && item.passage && (
-              <div className="mb-6 flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface-2/60 p-6">
+              <div className="mb-6 flex flex-col items-center gap-3 rounded-card border border-line bg-surface-2/60 p-6">
                 <button
                   onClick={() => void play()}
                   disabled={plays >= MAX_PLAYS || playing}
@@ -412,7 +412,7 @@ function TestView({
               </div>
             )}
             {!isListening && item.passage && (
-              <div className="mb-5 rounded-2xl border border-line bg-surface-2/60 p-4 text-[15px] leading-relaxed whitespace-pre-line">
+              <div className="mb-5 rounded-card border border-line bg-surface-2/60 p-4 text-[15px] leading-relaxed whitespace-pre-line">
                 {item.passage}
               </div>
             )}
@@ -425,7 +425,7 @@ function TestView({
                   aria-pressed={selected === i}
                   data-testid={`assessment-option-${i}`}
                   className={cx(
-                    'flex items-center gap-3 rounded-xl border p-3 text-left transition',
+                    'flex items-center gap-3 rounded-card border p-3 text-left transition',
                     selected === i
                       ? 'border-accent bg-accent/10 shadow-[0_0_0_1px_var(--accent)]'
                       : 'border-line bg-surface-2/40 hover:border-line-strong',
@@ -433,7 +433,7 @@ function TestView({
                 >
                   <span
                     className={cx(
-                      'flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold',
+                      'flex size-7 shrink-0 items-center justify-center rounded-control text-xs font-bold',
                       selected === i ? 'bg-accent text-accent-ink' : 'bg-surface-3 text-muted',
                     )}
                   >
@@ -472,7 +472,7 @@ function EstimateCard({ est }: { est: ProductiveEstimate }) {
     <motion.div
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mt-4 rounded-2xl border border-line bg-surface-2/60 p-4"
+      className="mt-4 rounded-card border border-line bg-surface-2/60 p-4"
       data-testid="productive-estimate"
     >
       <div className="flex items-center gap-2">
@@ -682,7 +682,7 @@ function SpeakingTask({
             {transcript && <p className="max-w-xl text-center text-sm text-muted italic">“{transcript}”</p>}
           </div>
         ) : (
-          <div className="mt-5 rounded-xl border border-line bg-surface-2/60 p-4 text-sm text-muted">
+          <div className="mt-5 rounded-card border border-line bg-surface-2/60 p-4 text-sm text-muted">
             {L(
               'Speech recognition needs an AI key (Gemini or OpenAI). You can skip this part now and practise speaking later in the Speaking module.',
               'Nhận dạng giọng nói cần khóa AI (Gemini hoặc OpenAI). Bạn có thể bỏ qua phần này và luyện nói sau trong mục Nói.',
@@ -759,7 +759,7 @@ function ResultView({
       <motion.div
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="relative overflow-hidden rounded-3xl border border-line bg-surface p-8 text-center shadow-card"
+        className="relative overflow-hidden rounded-card border border-line bg-surface p-8 text-center shadow-card"
       >
         <div className="relative">
           <div className="text-sm text-muted">{L('Your overall level', 'Trình độ tổng thể của bạn')}</div>

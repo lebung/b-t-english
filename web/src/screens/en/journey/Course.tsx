@@ -106,7 +106,7 @@ export default function Course() {
             aria-selected={l.cefr === level.cefr}
             onClick={() => setParams({ level: l.cefr }, { replace: true })}
             className={cx(
-              'flex h-11 shrink-0 items-center gap-1.5 rounded-md border px-3.5 font-mono text-sm',
+              'flex h-11 shrink-0 items-center gap-1.5 rounded-control border px-3.5 font-mono text-sm',
               l.cefr === level.cefr
                 ? 'border-accent bg-accent/10 font-semibold text-text'
                 : 'border-line bg-surface text-muted',
@@ -154,7 +154,7 @@ export default function Course() {
         </div>
       </Card>
 
-      <div className="mt-3 flex h-11 items-center gap-2 rounded-md border border-line bg-surface-2 px-3">
+      <div className="mt-3 flex h-11 items-center gap-2 rounded-control border border-line bg-surface-2 px-3">
         <Search className="size-4 shrink-0 text-faint" />
         <input
           type="search"
@@ -192,7 +192,7 @@ export default function Course() {
               <Card key={u.id} className={cx('p-0', complete && 'border-success/30')}>
                 <div className="flex items-start gap-3 px-4 pt-3">
                   <div
-                    className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-xl"
+                    className="flex size-11 shrink-0 items-center justify-center rounded-control bg-surface-2 text-xl"
                     aria-hidden
                   >
                     {u.icon ?? '📘'}

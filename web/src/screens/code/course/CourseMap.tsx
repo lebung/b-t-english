@@ -32,7 +32,7 @@ function Node({ e }: { e: ExerciseCard }) {
   return (
     <Link
       to={`/code/course/ex/${e.slug}`}
-      className={cx('flex flex-col gap-2 rounded-2xl border p-3.5 active:bg-surface-2', TONE[e.status])}
+      className={cx('flex flex-col gap-2 rounded-card border p-3.5 active:bg-surface-2', TONE[e.status])}
     >
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
@@ -110,7 +110,7 @@ function PracticeList({ items }: { items: PracticeCard[] }) {
         Bài toán thật từ Exercism Java. Mỗi bài mở khi bạn đã nắm các khái niệm nó cần.
       </p>
       <div className="space-y-2">
-        <label className="flex h-11 items-center gap-2 rounded-md border border-line bg-surface-2 px-3">
+        <label className="flex h-11 items-center gap-2 rounded-control border border-line bg-surface-2 px-3">
           <Search className="size-4 shrink-0 text-faint" />
           <input
             value={q}
@@ -162,7 +162,7 @@ function PracticeList({ items }: { items: PracticeCard[] }) {
         />
       </div>
       {list.length === 0 ? (
-        <p className="mt-2 rounded-2xl border border-dashed border-line p-5 text-center text-sm text-muted">
+        <p className="mt-2 rounded-card border border-dashed border-line p-5 text-center text-sm text-muted">
           {needle
             ? 'Không có bài nào khớp. Thử từ khác hoặc chọn "Tất cả".'
             : show === 'open'
@@ -176,7 +176,7 @@ function PracticeList({ items }: { items: PracticeCard[] }) {
               key={p.slug}
               to={`/code/course/ex/${p.slug}`}
               className={cx(
-                'flex flex-col gap-1.5 rounded-xl border p-3 active:bg-surface-2',
+                'flex flex-col gap-1.5 rounded-card border p-3 active:bg-surface-2',
                 p.status === 'done'
                   ? 'border-success/50 bg-success/5'
                   : p.status === 'locked'
@@ -253,7 +253,7 @@ export default function CourseMap() {
       {overview.next && (
         <button
           onClick={() => navigate(`/code/course/ex/${overview.next?.slug}`)}
-          className="flex w-full items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 p-4 text-left active:bg-accent/15"
+          className="flex w-full items-center gap-3 rounded-card border border-accent/40 bg-accent/10 p-4 text-left active:bg-accent/15"
         >
           <Play className="size-6 shrink-0 text-accent" />
           <div className="min-w-0 flex-1">
@@ -265,7 +265,7 @@ export default function CourseMap() {
 
       <Card>
         <div className="flex items-center gap-3">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent/15 font-display text-xl font-bold text-accent">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent/15 font-display text-xl font-bold text-accent">
             {p.level}
           </div>
           <div className="min-w-0 flex-1">
@@ -274,7 +274,7 @@ export default function CourseMap() {
               <button
                 onClick={() => setHelp(true)}
                 aria-label="Cách tính cấp độ"
-                className="-my-2 inline-flex size-9 items-center justify-center rounded-md text-faint active:bg-surface-2"
+                className="-my-2 inline-flex size-9 items-center justify-center rounded-control text-faint active:bg-surface-2"
               >
                 <HelpCircle className="size-4" />
               </button>
@@ -286,15 +286,15 @@ export default function CourseMap() {
           </div>
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl bg-surface-2 py-2">
+          <div className="rounded-card bg-surface-2 py-2">
             <div className="font-display text-xl font-semibold">{p.done}</div>
             <div className="text-[0.6875rem] text-muted">đã làm</div>
           </div>
-          <div className="rounded-xl bg-surface-2 py-2">
+          <div className="rounded-card bg-surface-2 py-2">
             <div className="font-display text-xl font-semibold">{p.known}</div>
             <div className="text-[0.6875rem] text-muted">đã biết sẵn</div>
           </div>
-          <div className="rounded-xl bg-surface-2 py-2">
+          <div className="rounded-card bg-surface-2 py-2">
             <div className="font-display text-xl font-semibold">
               {p.mastered}/{p.concepts}
             </div>

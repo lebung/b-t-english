@@ -61,7 +61,7 @@ export default function TutorPage() {
 
   return (
     <div data-testid="page-tutor" className="flex h-[calc(100vh-8rem)] min-h-[540px] gap-4">
-      <aside className="flex w-72 shrink-0 flex-col rounded-2xl border border-line bg-surface">
+      <aside className="flex w-72 shrink-0 flex-col rounded-card border border-line bg-surface">
         <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
           <div className="flex items-center gap-2 font-display font-semibold">
             <MessagesSquare className="size-5 text-accent" />
@@ -181,7 +181,7 @@ function ConversationItem({
         onClick={onOpen}
         onKeyDown={(e) => e.key === 'Enter' && onOpen()}
         className={cx(
-          'group flex cursor-pointer items-start gap-2.5 rounded-xl px-2.5 py-2 transition',
+          'group flex cursor-pointer items-start gap-2.5 rounded-card px-2.5 py-2 transition',
           active ? 'bg-surface-3' : 'hover:bg-surface-2',
         )}
         data-testid="tutor-conversation"
@@ -363,14 +363,14 @@ function TutorHome({
               onClick={() => setMode(m)}
               data-testid={`tutor-mode-${m}`}
               className={cx(
-                'rounded-2xl border bg-surface p-4 text-left transition hover:-translate-y-0.5',
+                'rounded-card border bg-surface p-4 text-left transition hover:-translate-y-0.5',
                 selected ? 'border-accent shadow-[0_0_0_1px_var(--accent)]' : 'border-line hover:border-line-strong',
               )}
             >
               <div className="flex items-center gap-3">
                 <div
                   className={cx(
-                    'flex size-10 items-center justify-center rounded-xl',
+                    'flex size-10 items-center justify-center rounded-control',
                     selected ? 'bg-accent text-accent-ink' : 'bg-accent/15 text-accent',
                   )}
                 >

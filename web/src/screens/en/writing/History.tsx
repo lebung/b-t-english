@@ -104,7 +104,7 @@ export default function HistoryScreen() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Tìm theo đề hoặc nội dung…"
           aria-label="Tìm bài viết"
-          className="h-11 w-full rounded-md border border-line bg-surface-2 pl-9 pr-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
+          className="h-11 w-full rounded-control border border-line bg-surface-2 pl-9 pr-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
         />
       </div>
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none]">
@@ -138,7 +138,7 @@ export default function HistoryScreen() {
                     to={`/writing/result/${encodeURIComponent(s.key)}`}
                     className="flex min-w-0 flex-1 items-center gap-3"
                   >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
                       <meta.icon className="size-5" />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -166,7 +166,7 @@ export default function HistoryScreen() {
                     type="button"
                     aria-label="Xoá bài viết"
                     onClick={() => setToDelete(s)}
-                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted active:bg-surface-2"
+                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
                   >
                     <Trash2 className="size-4" />
                   </button>

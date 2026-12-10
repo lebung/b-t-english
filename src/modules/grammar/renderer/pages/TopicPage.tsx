@@ -152,7 +152,7 @@ export default function TopicPage() {
                 <Languages className="size-4" /> {L('Explanation (Vietnamese)', 'Giải thích')}
               </div>
               <p className="leading-relaxed whitespace-pre-line">{topic.explanationVi}</p>
-              <div className="mt-4 rounded-xl border border-line bg-surface-2 p-3 text-sm">
+              <div className="mt-4 rounded-card border border-line bg-surface-2 p-3 text-sm">
                 <span className="mr-1 font-semibold text-accent">EN</span>
                 <span className="text-muted">{topic.summaryEn}</span>
               </div>
@@ -168,7 +168,7 @@ export default function TopicPage() {
                     initial={{ opacity: 0, x: 8 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.04 }}
-                    className="rounded-xl border border-accent/25 bg-accent/10 px-3 py-2 font-mono text-sm"
+                    className="rounded-card border border-accent/25 bg-accent/10 px-3 py-2 font-mono text-sm"
                   >
                     {p}
                   </motion.div>
@@ -180,7 +180,7 @@ export default function TopicPage() {
           <Section title={L('Examples', 'Ví dụ')} className="mt-8">
             <div className="grid gap-2 md:grid-cols-2">
               {topic.examples.map((ex) => (
-                <div key={ex.en} className="flex items-start gap-2 rounded-xl border border-line bg-surface p-3">
+                <div key={ex.en} className="flex items-start gap-2 rounded-card border border-line bg-surface p-3">
                   <SpeakButton text={ex.en} />
                   <div>
                     <p className="font-medium">{ex.en}</p>
@@ -194,7 +194,7 @@ export default function TopicPage() {
           <Section title={L('Common mistakes', 'Lỗi thường gặp')}>
             <div className="space-y-2">
               {topic.commonMistakes.map((m) => (
-                <div key={m.wrong} className="rounded-xl border border-line bg-surface p-3">
+                <div key={m.wrong} className="rounded-card border border-line bg-surface p-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <TriangleAlert className="size-4 text-danger" />
                     <span className="text-danger line-through decoration-2">{m.wrong}</span>
@@ -259,7 +259,7 @@ export default function TopicPage() {
             <Section title={L('Your attempts', 'Lịch sử luyện tập')} className="mt-8">
               <div className="flex flex-wrap gap-2">
                 {data.attempts.map((a) => (
-                  <div key={a.createdAt} className="rounded-xl border border-line bg-surface px-3 py-2 text-sm">
+                  <div key={a.createdAt} className="rounded-card border border-line bg-surface px-3 py-2 text-sm">
                     <span className="font-semibold tabular-nums">{Math.round(a.score * 100)}%</span>
                     <span className="ml-2 text-muted">
                       {a.correct}/{a.total} · {fmt.date(a.createdAt)}

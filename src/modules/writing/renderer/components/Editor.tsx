@@ -146,7 +146,7 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
           )}
           <span
             className={cx(
-              'flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3 py-1.5 font-medium tabular-nums',
+              'flex items-center gap-1.5 rounded-card border border-line bg-surface-2 px-3 py-1.5 font-medium tabular-nums',
               remaining !== null && remaining <= 300 && 'border-warning/50 text-warning',
               remaining !== null && remaining <= 0 && 'border-danger/50 text-danger',
             )}
@@ -231,7 +231,7 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
             )}
           </Card>
 
-          <div className="rounded-2xl border border-line bg-surface p-1 focus-within:border-accent">
+          <div className="rounded-card border border-line bg-surface p-1 focus-within:border-accent">
             <Textarea
               ref={textRef}
               value={text}

@@ -107,7 +107,7 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
         <PlayerBar track={track} player={player} />
       </div>
 
-      <div className="grid grid-cols-3 gap-1 rounded-md border border-line bg-surface-2 p-0.5" role="tablist">
+      <div className="grid grid-cols-3 gap-1 rounded-control border border-line bg-surface-2 p-0.5" role="tablist">
         {(
           [
             ['gist', '1. Ý chính', Ear],
@@ -121,7 +121,7 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
             aria-selected={stage === s}
             onClick={() => setStage(s)}
             className={cx(
-              'flex h-10 min-w-0 items-center justify-center gap-1 rounded-[3px] px-1 text-sm',
+              'flex h-10 min-w-0 items-center justify-center gap-1 rounded-control px-1 text-sm',
               stage === s ? 'bg-surface font-semibold text-text shadow-card ring-1 ring-line-strong' : 'text-muted',
             )}
           >
@@ -182,7 +182,7 @@ function PlayerBar({ track, player }: { track: ListeningTrack; player: TrackPlay
   const total = track.lines.length
   const speaker = track.speakers.find((s) => s.id === track.lines[cur]?.speaker)
   return (
-    <div className="rounded-2xl border border-line bg-surface-2 px-2 py-1" data-testid="listening-player">
+    <div className="rounded-card border border-line bg-surface-2 px-2 py-1" data-testid="listening-player">
       <div className="flex items-center">
         <IconBtn label="Câu trước" onClick={() => void player.playLine(Math.max(0, cur - 1))} disabled={cur === 0}>
           <SkipBack className="size-5" />

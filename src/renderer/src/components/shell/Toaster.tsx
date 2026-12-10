@@ -23,7 +23,7 @@ export function Toaster() {
               initial={{ opacity: 0, x: 40 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 40 }}
-              className="pointer-events-auto flex items-start gap-3 rounded-2xl border border-line-strong bg-surface p-3.5 shadow-card"
+              className="pointer-events-auto flex items-start gap-3 rounded-card border border-line-strong bg-surface p-3.5 shadow-card"
             >
               <Icon className={`mt-0.5 size-5 shrink-0 ${TONE[t.kind]}`} />
               <div className="min-w-0 flex-1 text-sm">

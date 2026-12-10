@@ -209,7 +209,7 @@ export function DictationStage({
             autoCorrect="off"
             spellCheck={false}
             aria-label="Bài chép của bạn"
-            className="min-h-24 w-full rounded-md border border-line bg-surface-2 p-3 font-mono text-base text-text outline-none placeholder:text-faint focus:border-accent disabled:opacity-70"
+            className="min-h-24 w-full rounded-control border border-line bg-surface-2 p-3 font-mono text-base text-text outline-none placeholder:text-faint focus:border-accent disabled:opacity-70"
             data-testid="dictation-input"
           />
         ) : (
@@ -226,7 +226,7 @@ export function DictationStage({
                     {state.done ? (
                       <span
                         className={cx(
-                          'rounded px-1 font-semibold',
+                          'rounded-control px-1 font-semibold',
                           res && res !== 'wrong' && !state.revealed
                             ? 'bg-success/15 text-success'
                             : 'bg-accent/15 text-accent',
@@ -247,7 +247,7 @@ export function DictationStage({
                         enterKeyHint="done"
                         aria-label={`Ô trống ${bi + 1}`}
                         className={cx(
-                          'h-10 max-w-full rounded-md border bg-surface-2 px-2 font-mono text-base text-text outline-none focus:border-accent',
+                          'h-10 max-w-full rounded-control border bg-surface-2 px-2 font-mono text-base text-text outline-none focus:border-accent',
                           res === 'wrong'
                             ? 'border-danger'
                             : res === 'typo'
@@ -267,7 +267,7 @@ export function DictationStage({
         )}
 
         {variant === 'dictation' && check && (
-          <div className="rounded-xl border border-line bg-surface-2 p-3">
+          <div className="rounded-card border border-line bg-surface-2 p-3">
             <DiffView tokens={check.tokens} showExpected={state.done} />
             <p className={cx('mt-2 text-sm', check.accepted ? 'text-success' : 'text-muted')}>
               {check.accepted
@@ -286,7 +286,7 @@ export function DictationStage({
         )}
 
         {state.done && (
-          <div className="rounded-xl border border-line p-3">
+          <div className="rounded-card border border-line p-3">
             <div className="flex items-start gap-2 text-sm font-medium">
               {state.revealed ? (
                 <Eye className="mt-0.5 size-4 shrink-0 text-warning" />
@@ -363,7 +363,7 @@ function DiffView({ tokens, showExpected }: { tokens: DiffToken[]; showExpected:
               <span className="text-danger line-through">{t.typed}</span>
               <span
                 className={cx(
-                  'rounded border border-dashed px-1',
+                  'rounded-control border border-dashed px-1',
                   showExpected ? 'border-success/40 text-success' : 'border-danger/40 text-danger/60',
                 )}
               >
@@ -375,7 +375,7 @@ function DiffView({ tokens, showExpected }: { tokens: DiffToken[]; showExpected:
           <span
             key={i}
             className={cx(
-              'rounded border border-dashed px-1',
+              'rounded-control border border-dashed px-1',
               showExpected ? 'border-success/40 text-success' : 'border-danger/50 text-danger/70',
             )}
           >

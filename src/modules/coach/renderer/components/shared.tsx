@@ -43,7 +43,7 @@ export function RecommendationList({ items }: { items: CoachRecommendation[] }) 
       {items.map((r, i) => (
         <li
           key={`${r.title}-${i}`}
-          className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-line bg-layer p-3"
+          className="flex flex-wrap items-start justify-between gap-3 rounded-control border border-line bg-layer p-3"
         >
           <div className="min-w-0 flex-1">
             <div className="font-semibold">{r.title}</div>

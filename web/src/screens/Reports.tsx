@@ -11,10 +11,10 @@ export function Reports() {
   usePageTitle('Báo cáo', { back: '/learn' })
   return (
     <div>
-      <div className="mb-3 overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+      <div className="mb-3 overflow-hidden rounded-card border border-line bg-surface shadow-card">
         <RowLink to="/coach">
           <span className="flex items-center gap-3">
-            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
               <Compass className="size-5" />
             </span>
             <span className="min-w-0">

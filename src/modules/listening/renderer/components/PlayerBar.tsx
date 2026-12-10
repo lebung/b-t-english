@@ -22,7 +22,7 @@ export function PlayerBar({
   return (
     <div
       className={cx(
-        'flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface-2 px-4',
+        'flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface-2 px-4',
         compact ? 'py-2' : 'py-3',
       )}
       data-testid="listening-player"

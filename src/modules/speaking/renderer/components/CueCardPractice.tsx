@@ -166,7 +166,7 @@ export function CueCardPractice({
 
       {phase === 'prep' && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid gap-4 md:grid-cols-[auto_1fr]">
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-5">
+          <div className="flex flex-col items-center gap-3 rounded-card border border-line bg-surface p-5">
             <ProgressRing value={left / prepSeconds(prompt)} size={110} stroke={8}>
               <span className="font-mono text-2xl">{left}</span>
             </ProgressRing>
@@ -189,7 +189,7 @@ export function CueCardPractice({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="flex flex-wrap items-center gap-6 rounded-2xl border border-line bg-surface p-5"
+          className="flex flex-wrap items-center gap-6 rounded-card border border-line bg-surface p-5"
         >
           <ProgressRing value={speakingLeft / prompt.durationSec} size={120} stroke={8}>
             <span className="font-mono text-xl">{formatClock(speakingLeft)}</span>
@@ -235,7 +235,7 @@ export function CueCardPractice({
       )}
 
       {phase === 'processing' && (
-        <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-5 text-sm text-muted">
+        <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-5 text-sm text-muted">
           <Spinner />{' '}
           {aiReady
             ? L('Transcribing and analysing…', 'Đang chuyển thành chữ và phân tích…')

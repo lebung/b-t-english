@@ -127,7 +127,7 @@ export default function GrammarTopic() {
       <SectionTitle>Cấu trúc</SectionTitle>
       <div className="space-y-2">
         {topic.patterns.map((p) => (
-          <div key={p} className="rounded-xl border border-accent/25 bg-accent/10 px-3 py-2 font-mono text-sm">
+          <div key={p} className="rounded-card border border-accent/25 bg-accent/10 px-3 py-2 font-mono text-sm">
             {p}
           </div>
         ))}
@@ -170,7 +170,7 @@ export default function GrammarTopic() {
           <SectionTitle>Lịch sử luyện tập</SectionTitle>
           <div className="flex flex-wrap gap-2">
             {attempts.map((a) => (
-              <div key={a.createdAt} className="rounded-xl border border-line bg-surface px-3 py-2 text-sm">
+              <div key={a.createdAt} className="rounded-card border border-line bg-surface px-3 py-2 text-sm">
                 <span className="font-semibold">{Math.round((a.score ?? 0) * 100)}%</span>
                 <span className="ml-2 text-muted">
                   {a.correct}/{a.total} · {shortDate(a.createdAt)}

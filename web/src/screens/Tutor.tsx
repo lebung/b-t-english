@@ -67,14 +67,14 @@ function UserBubble({ m, pending }: { m: Pick<TutorMsg, 'content' | 'corrections
     <div className="flex flex-col items-end">
       <div
         className={cx(
-          'max-w-[85%] whitespace-pre-wrap rounded-2xl bg-accent px-3.5 py-2.5 text-[0.9375rem] text-accent-ink',
+          'max-w-[85%] whitespace-pre-wrap rounded-card bg-accent px-3.5 py-2.5 text-[0.9375rem] text-accent-ink',
           pending && 'opacity-70',
         )}
       >
         {m.content}
       </div>
       {m.corrections.length > 0 && (
-        <div className="mt-1.5 w-[85%] rounded-xl border border-warning/40 bg-warning/10 px-3 py-2">
+        <div className="mt-1.5 w-[85%] rounded-card border border-warning/40 bg-warning/10 px-3 py-2">
           <div className="mb-1 text-xs font-semibold text-muted">{t('tutor.corrections')}</div>
           <ul className="space-y-1.5 text-sm">
             {m.corrections.map((c, i) => (
@@ -130,7 +130,7 @@ function NewWords({ words, sourceRef }: { words: NewWord[]; sourceRef: string })
                 onClick={() => save([w])}
                 aria-label={saved ? 'Đã lưu vào sổ từ' : `Lưu "${w.word}" vào sổ từ`}
                 className={cx(
-                  'inline-flex size-9 shrink-0 items-center justify-center rounded-md active:bg-surface-2',
+                  'inline-flex size-9 shrink-0 items-center justify-center rounded-control active:bg-surface-2',
                   saved ? 'text-success' : 'text-accent',
                 )}
               >
@@ -155,7 +155,7 @@ function TutorBubble({ m, sourceRef }: { m: TutorMsg; sourceRef: string }) {
   const [speaking, setSpeaking] = useState(false)
   return (
     <div className="flex justify-start">
-      <div className="max-w-[90%] rounded-2xl border border-line bg-surface px-3.5 py-2.5 text-[0.9375rem]">
+      <div className="max-w-[90%] rounded-card border border-line bg-surface px-3.5 py-2.5 text-[0.9375rem]">
         <Markdown text={m.content} />
         {m.tips.length > 0 && (
           <div className="mt-2 border-t border-line pt-2">
@@ -183,7 +183,7 @@ function TutorBubble({ m, sourceRef }: { m: TutorMsg; sourceRef: string }) {
                 speak(m.content.replace(/[*_`#>]/g, ''), { onEnd: () => setSpeaking(false) })
               }}
               className={cx(
-                'inline-flex size-9 items-center justify-center rounded-md active:bg-surface-2',
+                'inline-flex size-9 items-center justify-center rounded-control active:bg-surface-2',
                 speaking ? 'text-accent' : 'text-faint',
               )}
             >
@@ -206,7 +206,7 @@ function ModeList({ value, onPick }: { value: TutorStyle; onPick: (m: TutorStyle
           type="button"
           onClick={() => onPick(m)}
           className={cx(
-            'w-full rounded-xl border p-3 text-left active:bg-surface-2',
+            'w-full rounded-card border p-3 text-left active:bg-surface-2',
             m === value ? 'border-accent bg-accent/10' : 'border-line bg-surface',
           )}
         >
@@ -309,7 +309,7 @@ function ConversationSheet({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Tìm theo tên hoặc nội dung"
-          className="h-11 w-full rounded-md border border-line bg-surface-2 pl-9 pr-3 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
+          className="h-11 w-full rounded-control border border-line bg-surface-2 pl-9 pr-3 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
         />
       </label>
       {list.length === 0 ? (
@@ -317,7 +317,7 @@ function ConversationSheet({
           {query ? 'Không có cuộc trò chuyện nào khớp.' : 'Chưa có cuộc trò chuyện nào. Bắt đầu một cuộc mới nhé!'}
         </p>
       ) : (
-        <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+        <ul className="divide-y divide-line rounded-card border border-line bg-surface">
           {list.map((c) => (
             <li key={c.key} className={cx('flex items-center', c.key === current && 'bg-accent/10')}>
               <button
@@ -376,9 +376,9 @@ function MistakesSheet({ open, onClose }: { open: boolean; onClose: () => void }
       ) : (
         <ul className="space-y-2">
           {items.map((m) => (
-            <li key={m.key} className="flex items-start gap-3 rounded-xl border border-line bg-surface-2 p-3">
+            <li key={m.key} className="flex items-start gap-3 rounded-card border border-line bg-surface-2 p-3">
               <div
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-warning/15 text-sm font-bold text-warning"
+                className="flex size-8 shrink-0 items-center justify-center rounded-control bg-warning/15 text-sm font-bold text-warning"
                 aria-label={`Gặp ${m.count} lần`}
               >
                 ×{m.count}
@@ -538,7 +538,7 @@ export function Tutor() {
         <button
           type="button"
           onClick={() => setSheet('list')}
-          className="flex min-h-11 min-w-0 flex-1 items-center gap-1 rounded-md px-2 text-left active:bg-surface-2"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-1 rounded-control px-2 text-left active:bg-surface-2"
           aria-label="Các cuộc trò chuyện"
         >
           <span className="min-w-0 flex-1">
@@ -553,7 +553,7 @@ export function Tutor() {
           type="button"
           onClick={() => setSheet('mistakes')}
           aria-label="Lỗi của tôi"
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted active:bg-surface-2"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
         >
           <Repeat className="size-5" />
         </button>
@@ -561,7 +561,7 @@ export function Tutor() {
           type="button"
           onClick={startNew}
           aria-label="Cuộc trò chuyện mới"
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted active:bg-surface-2"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
         >
           <MessageSquarePlus className="size-5" />
         </button>
@@ -589,7 +589,7 @@ export function Tutor() {
                   type="button"
                   disabled={!online}
                   onClick={() => void send(s.text)}
-                  className="rounded-xl border border-line bg-surface px-3 py-2.5 text-left text-sm active:bg-surface-2 disabled:opacity-60"
+                  className="rounded-card border border-line bg-surface px-3 py-2.5 text-left text-sm active:bg-surface-2 disabled:opacity-60"
                 >
                   <div className="font-medium">{s.text}</div>
                   <div className="text-xs text-faint">{s.vi}</div>
@@ -629,7 +629,7 @@ export function Tutor() {
 
       <div className="sticky bottom-0 mt-3 bg-bg pb-2 pt-1">
         {(recorder.recording || transcribing || voiceError) && (
-          <div className="mb-2 flex items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm">
+          <div className="mb-2 flex items-center gap-2 rounded-card border border-line bg-surface-2 px-3 py-2 text-sm">
             {transcribing ? (
               <>
                 <Spinner /> Đang chuyển giọng nói thành chữ…
@@ -660,7 +660,7 @@ export function Tutor() {
             disabled={transcribing || !!pending || recorder.state === 'unsupported'}
             aria-label={recorder.recording ? 'Dừng ghi âm' : 'Nói tin nhắn'}
             className={cx(
-              'inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-line active:bg-surface-2 disabled:opacity-50',
+              'inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-line active:bg-surface-2 disabled:opacity-50',
               recorder.recording ? 'bg-danger/15 text-danger' : 'bg-surface-2 text-muted',
             )}
           >
@@ -681,7 +681,7 @@ export function Tutor() {
             rows={1}
             maxLength={2000}
             placeholder={t('tutor.placeholder')}
-            className="max-h-32 min-h-11 flex-1 resize-none rounded-md border border-line border-b-line-control bg-surface-2 px-3 py-2.5 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
+            className="max-h-32 min-h-11 flex-1 resize-none rounded-control border border-line border-b-line-control bg-surface-2 px-3 py-2.5 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
           />
           <Button
             type="submit"

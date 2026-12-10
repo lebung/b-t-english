@@ -33,7 +33,7 @@ export function Highlight({ text, word, className }: { text: string; word: strin
   return (
     <span className={className}>
       {c.before}
-      <mark className="rounded bg-accent/20 px-0.5 text-text">{c.answer}</mark>
+      <mark className="rounded-control bg-accent/20 px-0.5 text-text">{c.answer}</mark>
       {c.after}
     </span>
   )

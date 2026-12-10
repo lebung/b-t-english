@@ -40,7 +40,7 @@ function GapInput({
         onChange={(e) => onChange(n, e.target.value)}
         data-testid={`ielts-answer-${n}`}
         aria-label={`Question ${n}`}
-        className="mx-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-sm"
+        className="mx-1 rounded-control border border-line bg-surface px-1.5 py-0.5 text-sm"
       >
         <option value="">{n} …</option>
         {options.map((o) => (
@@ -52,7 +52,7 @@ function GapInput({
     )
   return (
     <span className="mx-1 inline-flex items-center gap-1 align-baseline">
-      <span className="rounded bg-accent/15 px-1 text-xs font-semibold text-accent">{n}</span>
+      <span className="rounded-control bg-accent/15 px-1 text-xs font-semibold text-accent">{n}</span>
       <input
         value={value}
         disabled={disabled}
@@ -62,7 +62,7 @@ function GapInput({
         onChange={(e) => onChange(n, e.target.value)}
         data-testid={`ielts-answer-${n}`}
         aria-label={`Question ${n}`}
-        className="w-36 rounded-md border border-line bg-surface px-2 py-0.5 text-sm focus:border-accent focus:outline-none"
+        className="w-36 rounded-control border border-line bg-surface px-2 py-0.5 text-sm focus:border-accent focus:outline-none"
       />
     </span>
   )
@@ -170,7 +170,7 @@ function PipeTable(props: {
 // Khung lựa chọn chung của nhóm
 function OptionBox({ options, title }: { options: IeltsOption[]; title?: string }) {
   return (
-    <div className="rounded-lg border border-line bg-surface-2 p-3 text-sm">
+    <div className="rounded-control border border-line bg-surface-2 p-3 text-sm">
       {title && <div className="mb-1 font-semibold">{title}</div>}
       <ul className="grid gap-1 sm:grid-cols-2">
         {options.map((o) => (
@@ -210,7 +210,7 @@ function Choice({
           onClick={() => onChange(q.n, value === o.key ? '' : o.key)}
           data-testid={`ielts-answer-${q.n}-${o.key.replace(/\s+/g, '-')}`}
           className={cx(
-            'rounded-lg border px-2.5 py-1 text-left text-sm transition',
+            'rounded-control border px-2.5 py-1 text-left text-sm transition',
             value === o.key ? 'border-accent bg-accent/15 font-medium' : 'border-line hover:border-accent/60',
           )}
         >
@@ -258,7 +258,7 @@ export function QuestionGroupView({
       <Template text={t} numbers={[]} answers={answers} onChange={onChange} options={optsForGaps} disabled={disabled} />
     )
     body = (
-      <div className="space-y-2 rounded-lg border border-line p-3 text-sm leading-relaxed">
+      <div className="space-y-2 rounded-control border border-line p-3 text-sm leading-relaxed">
         {L0.title && <div className="font-semibold">{L0.title}</div>}
         {L0.lines?.map((l, i) => (
           <p key={i}>{tmpl(l)}</p>
@@ -292,7 +292,7 @@ export function QuestionGroupView({
         {L0.steps && (
           <ol className="space-y-1.5">
             {L0.steps.map((s, i) => (
-              <li key={i} className="rounded-md border border-line px-2 py-1">
+              <li key={i} className="rounded-control border border-line px-2 py-1">
                 {tmpl(s)}
                 {i < (L0.steps?.length ?? 0) - 1 && <div className="text-center text-faint">↓</div>}
               </li>
@@ -310,7 +310,7 @@ export function QuestionGroupView({
         {L0?.kind === 'diagram' && L0.svg && (
           <figure className="mx-auto max-w-lg">
             <div
-              className="rounded-lg border border-line bg-white p-2 [&_svg]:h-auto [&_svg]:w-full"
+              className="rounded-control border border-line bg-white p-2 [&_svg]:h-auto [&_svg]:w-full"
               role="img"
               aria-label={L0.alt ?? L0.title ?? 'diagram'}
               // SVG lấy từ bộ CC0 đóng gói, không phải input người dùng
@@ -420,7 +420,7 @@ export function AnswerGrid({
           type="button"
           onClick={() => onJump?.(n)}
           className={cx(
-            'size-7 rounded text-xs font-medium',
+            'size-7 rounded-control text-xs font-medium',
             answers[String(n)]?.trim() ? 'bg-accent text-accent-ink' : 'bg-surface-3 text-muted',
           )}
         >

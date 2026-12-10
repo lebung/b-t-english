@@ -186,7 +186,7 @@ export function TodayCard({
             type="button"
             aria-label="Đổi mục tiêu và ngày thi"
             onClick={() => setEdit(true)}
-            className="inline-flex size-9 items-center justify-center rounded-md text-muted active:bg-surface-2"
+            className="inline-flex size-9 items-center justify-center rounded-control text-muted active:bg-surface-2"
           >
             <Settings2 className="size-5" />
           </button>

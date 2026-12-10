@@ -129,14 +129,14 @@ export function WordDetail({
           {(item.collocations.length > 0 || item.idioms.length > 0 || item.phrasalVerbs.length > 0) && (
             <div className="flex flex-wrap gap-1.5">
               {[...item.collocations, ...item.phrasalVerbs, ...item.idioms].map((c) => (
-                <span key={c} className="rounded-lg border border-line bg-surface-2 px-2 py-1 text-xs">
+                <span key={c} className="rounded-control border border-line bg-surface-2 px-2 py-1 text-xs">
                   {c}
                 </span>
               ))}
             </div>
           )}
-          {item.notes && <p className="rounded-xl bg-surface-2 p-3 text-muted">{item.notes}</p>}
-          <div className="grid grid-cols-2 gap-3 rounded-xl border border-line p-3 sm:grid-cols-4">
+          {item.notes && <p className="rounded-card bg-surface-2 p-3 text-muted">{item.notes}</p>}
+          <div className="grid grid-cols-2 gap-3 rounded-card border border-line p-3 sm:grid-cols-4">
             <Info label={L('Memory', 'Trí nhớ')} value={<StrengthMeter review={r} showLabel />} />
             <Info
               label={L('State', 'Trạng thái')}

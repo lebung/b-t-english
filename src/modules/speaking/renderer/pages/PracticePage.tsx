@@ -89,7 +89,7 @@ export default function PracticePage() {
 
       {(history.data?.length ?? 0) > 0 && (
         <Section title={L('Recent sessions', 'Các lượt gần đây')} className="mt-10">
-          <div className="overflow-hidden rounded-2xl border border-line">
+          <div className="overflow-hidden rounded-card border border-line">
             <table className="w-full text-sm">
               <tbody>
                 {history.data?.map((s) => (

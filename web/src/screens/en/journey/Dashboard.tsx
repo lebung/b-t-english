@@ -167,7 +167,7 @@ export default function Dashboard() {
         <div className="mt-3 space-y-2">
           {!data.lastAssessment && (
             <Card className="flex items-center gap-3 border-accent/30 bg-accent/5">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
                 <Compass className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
@@ -181,7 +181,7 @@ export default function Dashboard() {
           )}
           {!data.roadmap && (
             <Card className="flex items-center gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-accent">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-surface-2 text-accent">
                 <MapIcon className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
@@ -222,7 +222,7 @@ export default function Dashboard() {
           </div>
           <PlanList lessons={plan.lessons} pending={null} onStatus={setStatus} />
           {allDone && (
-            <div className="mt-2 flex items-center gap-3 rounded-xl border border-success/30 bg-success/10 p-3 text-sm">
+            <div className="mt-2 flex items-center gap-3 rounded-card border border-success/30 bg-success/10 p-3 text-sm">
               <Trophy className="size-5 shrink-0 text-success" />
               Hoàn thành kế hoạch! Luyện thêm bây giờ là điểm cộng.
             </div>
@@ -258,7 +258,7 @@ export default function Dashboard() {
       )}
 
       <Card className="mt-3 flex items-center gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
           <GraduationCap className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -288,7 +288,7 @@ export default function Dashboard() {
             <button
               type="button"
               onClick={() => data.cont && navigate(data.cont.route)}
-              className="flex min-h-12 w-full items-center gap-3 rounded-xl text-left active:bg-surface-2"
+              className="flex min-h-12 w-full items-center gap-3 rounded-control text-left active:bg-surface-2"
             >
               <ModuleIcon module={data.cont.module} />
               <span className="min-w-0 flex-1">
@@ -313,7 +313,7 @@ export default function Dashboard() {
       </div>
 
       <Card className="mt-3 flex items-center gap-3">
-        <span className="flex size-11 items-center justify-center rounded-xl bg-success/15 text-success">
+        <span className="flex size-11 items-center justify-center rounded-control bg-success/15 text-success">
           <Layers className="size-5" />
         </span>
         <div className="flex-1">
@@ -390,7 +390,7 @@ export default function Dashboard() {
         <button
           type="button"
           onClick={() => navigate('/journey/roadmap')}
-          className="mt-3 block w-full rounded-2xl border border-line bg-surface p-4 text-left shadow-card active:bg-surface-2"
+          className="mt-3 block w-full rounded-card border border-line bg-surface p-4 text-left shadow-card active:bg-surface-2"
         >
           <div className="mb-1 flex items-center gap-2 text-[0.8125rem] font-semibold text-muted">
             <MapIcon className="size-4" /> Lộ trình

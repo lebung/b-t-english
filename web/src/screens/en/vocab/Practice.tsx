@@ -141,9 +141,9 @@ export default function VocabPractice() {
             type="button"
             disabled={noAudio}
             onClick={() => start(m.id)}
-            className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-left shadow-card active:bg-surface-2 disabled:opacity-50"
+            className="flex w-full items-center gap-3 rounded-card border border-line bg-surface p-4 text-left shadow-card active:bg-surface-2 disabled:opacity-50"
           >
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent/15 text-accent">
               <m.icon className="size-6" />
             </span>
             <span className="min-w-0 flex-1">
@@ -447,7 +447,7 @@ function McqRound({ round, onResult }: { round: Extract<Round, { mcq: Mcq }>; on
               onClick={() => pick(i)}
               disabled={choice !== null}
               className={cx(
-                'flex min-h-12 w-full items-center rounded-xl border px-4 py-2 text-left text-base',
+                'flex min-h-12 w-full items-center rounded-card border px-4 py-2 text-left text-base',
                 right
                   ? 'border-success bg-success/10'
                   : wrong

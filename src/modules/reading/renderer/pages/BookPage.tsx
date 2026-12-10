@@ -48,7 +48,7 @@ export default function BookPage() {
       {back}
       <Card className="space-y-4">
         <div className="flex items-start gap-4">
-          <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+          <div className="flex size-14 shrink-0 items-center justify-center rounded-card bg-accent/15 text-accent">
             <BookOpen className="size-7" />
           </div>
           <div className="min-w-0 flex-1">
@@ -79,7 +79,7 @@ export default function BookPage() {
           </p>
         </div>
         {book.truncated && (
-          <p className="flex items-center gap-2 rounded-xl bg-warning/10 p-3 text-sm text-warning">
+          <p className="flex items-center gap-2 rounded-card bg-warning/10 p-3 text-sm text-warning">
             <TriangleAlert className="size-4 shrink-0" />
             {L('This book is very long: only its first part was imported.', 'Sách rất dài nên chỉ phần đầu được nhập.')}
           </p>
@@ -126,7 +126,7 @@ export default function BookPage() {
               <li key={c.idx}>
                 <button
                   className={cx(
-                    'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-surface-2',
+                    'flex w-full items-center gap-3 rounded-control px-3 py-2.5 text-left transition hover:bg-surface-2',
                     c.idx === cont && 'bg-accent/5',
                   )}
                   onClick={() => open(c.idx)}

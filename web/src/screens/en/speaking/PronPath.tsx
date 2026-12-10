@@ -84,7 +84,7 @@ export default function PronPath() {
                     <p className="text-sm text-muted">{m.description}</p>
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {m.focusSymbols.map((s) => (
-                        <span key={s} className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono text-sm text-accent">
+                        <span key={s} className="rounded-control bg-accent/10 px-1.5 py-0.5 font-mono text-sm text-accent">
                           /{s}/
                         </span>
                       ))}
@@ -127,7 +127,7 @@ function LessonTile({ l, highlight }: { l: PronLessonSummary; highlight: boolean
     <Link
       to={`/speaking/pronunciation/${l.id}`}
       className={cx(
-        'flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2',
+        'flex min-h-12 items-center gap-3 rounded-card border px-3 py-2',
         highlight ? 'border-accent/60 bg-accent/5' : 'border-line bg-surface-2',
       )}
     >

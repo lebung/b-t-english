@@ -117,12 +117,12 @@ export function ActivityFeed({ reloadKey }: { reloadKey: number }) {
                 ? L('Today', 'Hôm nay')
                 : fmt.date(g.day, { weekday: 'long', day: 'numeric', month: 'short' })}
             </div>
-            <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
+            <ul className="divide-y divide-line rounded-card border border-line bg-surface">
               {g.items.map((it) => {
                 const Icon = (Object.hasOwn(ACTION_ICONS, it.action) ? ACTION_ICONS[it.action] : undefined) ?? Sparkles
                 return (
                   <li key={it.id} className="flex items-center gap-3 px-4 py-3">
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent/12 text-accent">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-control bg-accent/12 text-accent">
                       <Icon className="size-4" aria-hidden />
                     </div>
                     <div className="min-w-0 flex-1">

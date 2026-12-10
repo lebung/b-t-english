@@ -110,7 +110,7 @@ function Lesson({ view, aiReady, onDone }: { view: PronLessonView; aiReady: bool
             <button
               key={p.symbol}
               onClick={() => setPhoneme(p)}
-              className="rounded-lg bg-accent/10 px-2.5 py-1 font-mono text-accent hover:bg-accent/20"
+              className="rounded-control bg-accent/10 px-2.5 py-1 font-mono text-accent hover:bg-accent/20"
               title={p.label}
             >
               /{p.symbol}/
@@ -224,7 +224,7 @@ function TheoryLesson({ view, onDone }: { view: PronLessonView; onDone: () => vo
                 <button
                   key={w}
                   onClick={() => void speak(w)}
-                  className="rounded-md border border-line px-2 py-0.5 text-xs hover:border-accent"
+                  className="rounded-control border border-line px-2 py-0.5 text-xs hover:border-accent"
                 >
                   {w}
                 </button>
@@ -428,7 +428,7 @@ function WordDrill({
           <div className="mt-2 font-mono text-lg text-muted">
             /
             {word.phonemes.map((p, i) => (
-              <span key={i} className={cx(p === word.focusPhoneme && 'rounded bg-accent/15 px-0.5 text-accent')}>
+              <span key={i} className={cx(p === word.focusPhoneme && 'rounded-control bg-accent/15 px-0.5 text-accent')}>
                 {p}
               </span>
             ))}
@@ -573,7 +573,7 @@ function WordDrill({
             <span
               key={w.word}
               className={cx(
-                'rounded-lg border px-2.5 py-1 text-sm',
+                'rounded-control border px-2.5 py-1 text-sm',
                 i === idx
                   ? 'border-accent text-accent'
                   : results[i]

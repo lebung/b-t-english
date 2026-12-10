@@ -87,7 +87,7 @@ export default function Ask() {
           rows={3}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="VD: Vì sao tuần này tôi học ít hơn?"
-          className="w-full resize-none rounded-md border border-line border-b-line-control bg-surface-2 px-3 py-2.5 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
+          className="w-full resize-none rounded-control border border-line border-b-line-control bg-surface-2 px-3 py-2.5 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
         />
         <div className="mt-2">
           <div className="mb-1 text-xs text-muted">Dựa trên số liệu của</div>

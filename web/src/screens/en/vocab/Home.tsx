@@ -35,7 +35,7 @@ const SORTS: [Sort, string][] = [
 ]
 
 const SELECT =
-  'h-11 w-full min-w-0 rounded-md border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-accent'
+  'h-11 w-full min-w-0 rounded-control border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-accent'
 
 const PAGE = 50
 
@@ -250,7 +250,7 @@ function NavTile({ to, icon, title, hint }: { to: string; icon: ReactNode; title
   return (
     <Link
       to={to}
-      className="flex min-h-16 items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-card active:bg-surface-2"
+      className="flex min-h-16 items-center gap-3 rounded-card border border-line bg-surface p-3 shadow-card active:bg-surface-2"
     >
       <span className="text-accent">{icon}</span>
       <span className="min-w-0">

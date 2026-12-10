@@ -112,7 +112,7 @@ export default function VoaList() {
             >
               <span
                 className={cx(
-                  'flex size-9 shrink-0 items-center justify-center rounded-lg font-semibold tabular-nums',
+                  'flex size-9 shrink-0 items-center justify-center rounded-control font-semibold tabular-nums',
                   l.done ? 'bg-success/15 text-success' : 'bg-surface-2',
                 )}
               >

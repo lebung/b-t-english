@@ -35,7 +35,7 @@ export function SettingsPage() {
               to={t.to}
               className={({ isActive }) =>
                 cx(
-                  'flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium',
+                  'flex items-center gap-2.5 rounded-control px-3 py-2 text-sm font-medium',
                   isActive ? 'bg-surface-3 text-text' : 'text-muted hover:bg-surface-2 hover:text-text',
                 )
               }

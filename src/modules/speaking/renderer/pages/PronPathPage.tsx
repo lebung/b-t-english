@@ -124,7 +124,7 @@ export default function PronPathPage() {
                         </div>
                         <div className="flex flex-wrap gap-1">
                           {m.focusSymbols.map((s) => (
-                            <span key={s} className="rounded-md bg-accent/10 px-2 py-0.5 font-mono text-sm text-accent">
+                            <span key={s} className="rounded-control bg-accent/10 px-2 py-0.5 font-mono text-sm text-accent">
                               /{s}/
                             </span>
                           ))}
@@ -174,7 +174,7 @@ function LessonTile({ l, highlight, onOpen }: { l: PronLessonSummary; highlight:
     <button
       onClick={onOpen}
       className={cx(
-        'flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition hover:border-line-strong',
+        'flex items-center gap-3 rounded-card border px-3 py-2.5 text-left transition hover:border-line-strong',
         highlight ? 'border-accent/60 bg-accent/5' : 'border-line bg-surface-2',
       )}
       data-testid={`pron-lesson-${l.id}`}

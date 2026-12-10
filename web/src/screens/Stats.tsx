@@ -74,7 +74,7 @@ export function Stats() {
           <button
             key={m.key}
             onClick={() => setMetric(m.key)}
-            className={`rounded-2xl border bg-surface p-3 text-left shadow-card ${metric === m.key ? 'border-accent' : 'border-line'}`}
+            className={`rounded-card border bg-surface p-3 text-left shadow-card ${metric === m.key ? 'border-accent' : 'border-line'}`}
             aria-pressed={metric === m.key}
           >
             <div className="text-[0.8125rem] text-muted">{m.label}</div>

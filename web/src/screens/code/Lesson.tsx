@@ -69,7 +69,7 @@ export default function CodeLesson() {
           <Link
             to={`/code/learn/${prev.id}`}
             replace
-            className="flex min-h-12 items-center gap-1 rounded-xl border border-line bg-surface px-3 text-sm active:bg-surface-2"
+            className="flex min-h-12 items-center gap-1 rounded-card border border-line bg-surface px-3 text-sm active:bg-surface-2"
           >
             <ChevronLeft className="size-4 shrink-0 text-faint" />
             <span className="truncate">{prev.title}</span>
@@ -81,7 +81,7 @@ export default function CodeLesson() {
           <Link
             to={`/code/learn/${next.id}`}
             replace
-            className="flex min-h-12 items-center justify-end gap-1 rounded-xl border border-line bg-surface px-3 text-right text-sm active:bg-surface-2"
+            className="flex min-h-12 items-center justify-end gap-1 rounded-card border border-line bg-surface px-3 text-right text-sm active:bg-surface-2"
           >
             <span className="truncate">{next.title}</span>
             <ChevronRight className="size-4 shrink-0 text-faint" />

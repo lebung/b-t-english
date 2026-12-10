@@ -52,7 +52,7 @@ export function HeroHeader({ game }: { game: GameState }) {
   return (
     <section
       data-testid="game-hero"
-      className="relative mb-8 overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-card"
+      className="relative mb-8 overflow-hidden rounded-card border border-line bg-surface p-6 shadow-card"
       aria-label={L('Your hero', 'Nhân vật của bạn')}
     >
       <div className="relative grid gap-6 lg:grid-cols-[1.4fr_1fr]">
@@ -118,11 +118,11 @@ export function HeroHeader({ game }: { game: GameState }) {
 
         {/* Streak và hôm nay */}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-          <div className="rounded-2xl border border-line bg-surface-2/70 p-4" data-testid="game-streak">
+          <div className="rounded-card border border-line bg-surface-2/70 p-4" data-testid="game-streak">
             <div className="flex items-center gap-3">
               <motion.div
                 className={cx(
-                  'flex size-11 items-center justify-center rounded-xl',
+                  'flex size-11 items-center justify-center rounded-control',
                   game.streak.current > 0 ? 'bg-warning/15 text-warning' : 'bg-surface-3 text-faint',
                 )}
                 animate={game.streak.activeToday ? { scale: [1, 1.08, 1] } : undefined}
@@ -141,7 +141,7 @@ export function HeroHeader({ game }: { game: GameState }) {
                 </div>
               </div>
             </div>
-            <div className="mt-3 flex items-start gap-2 rounded-xl bg-surface-3/60 p-2.5 text-xs leading-relaxed text-muted">
+            <div className="mt-3 flex items-start gap-2 rounded-card bg-surface-3/60 p-2.5 text-xs leading-relaxed text-muted">
               {game.streak.restDayAvailable ? (
                 <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" />
               ) : (
@@ -166,7 +166,7 @@ export function HeroHeader({ game }: { game: GameState }) {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-line bg-surface-2/70 p-4">
+          <div className="rounded-card border border-line bg-surface-2/70 p-4">
             <div className="text-xs font-semibold text-muted">{L('Today', 'Hôm nay')}</div>
             <div className="mt-1 font-display text-2xl font-semibold">
               +{fmt.number(game.todayXp)} <span className="text-sm font-normal text-muted">XP</span>

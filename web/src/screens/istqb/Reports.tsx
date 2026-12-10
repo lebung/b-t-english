@@ -150,10 +150,10 @@ function Overall({ d }: { d: AssessmentReport }) {
         <p className="whitespace-pre-line text-[0.9375rem] leading-relaxed">{d.summaryVi}</p>
         {o && (
           <div className="space-y-2 text-sm">
-            <div className="rounded-xl bg-surface-2 p-3">
+            <div className="rounded-card bg-surface-2 p-3">
               <Field label="Xu hướng điểm (đề chuẩn 40 câu)">{o.scoreTrendVi}</Field>
             </div>
-            <div className="rounded-xl bg-surface-2 p-3">
+            <div className="rounded-card bg-surface-2 p-3">
               <Field label="Ước lượng mức hiểu hiện tại">{o.masteryVi}</Field>
             </div>
           </div>
@@ -179,7 +179,7 @@ function Weaknesses({ d }: { d: AssessmentReport }) {
         {d.weaknesses.map((w) => (
           <div
             key={w.lo}
-            className={cx('space-y-1.5 rounded-xl border border-l-4 border-line p-3 text-sm', SEV_BORDER[w.severity])}
+            className={cx('space-y-1.5 rounded-card border border-l-4 border-line p-3 text-sm', SEV_BORDER[w.severity])}
           >
             <div className="flex flex-wrap items-center gap-1.5">
               <Chip tone={SEV_TONE[w.severity]}>{w.lo}</Chip>
@@ -637,7 +637,7 @@ function ReportDetail() {
       <div className="flex items-center gap-3 px-1">
         <span
           className={cx(
-            'flex size-10 shrink-0 items-center justify-center rounded-xl',
+            'flex size-10 shrink-0 items-center justify-center rounded-control',
             softTone(KIND_TONE[r.kind] ?? 'accent'),
           )}
         >
@@ -741,7 +741,7 @@ function NewReport() {
         <div className="flex items-center gap-3">
           <span
             className={cx(
-              'flex size-10 shrink-0 items-center justify-center rounded-xl',
+              'flex size-10 shrink-0 items-center justify-center rounded-control',
               softTone(KIND_TONE[kind] ?? 'accent'),
             )}
           >
@@ -837,11 +837,11 @@ function ReportList() {
               key={r.key}
               type="button"
               onClick={() => navigate(reportHref(r.key))}
-              className="flex w-full gap-3 rounded-2xl border border-line bg-surface p-3.5 text-left shadow-card active:bg-surface-2"
+              className="flex w-full gap-3 rounded-card border border-line bg-surface p-3.5 text-left shadow-card active:bg-surface-2"
             >
               <span
                 className={cx(
-                  'flex size-10 shrink-0 items-center justify-center rounded-xl',
+                  'flex size-10 shrink-0 items-center justify-center rounded-control',
                   softTone(KIND_TONE[r.kind] ?? 'accent'),
                 )}
               >

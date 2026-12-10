@@ -15,7 +15,7 @@ export function HelpButton({ title, children }: { title: string; children: React
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`Giải thích: ${title}`}
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted active:bg-surface-2"
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
       >
         <HelpCircle className="size-5" />
       </button>
@@ -64,7 +64,7 @@ export function SpeakButton({ text, label = 'Nghe phát âm', rate }: { text: st
       type="button"
       aria-label={label}
       onClick={() => speak(text, rate ? { rate } : {})}
-      className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-accent active:bg-surface-2"
+      className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-accent active:bg-surface-2"
     >
       <Volume2 className="size-5" />
     </button>

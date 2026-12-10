@@ -128,7 +128,7 @@ export default function MonacoEditor({
   }, [marks])
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line" data-testid="code-editor">
+    <div className="overflow-hidden rounded-card border border-line" data-testid="code-editor">
       <div className="flex flex-wrap gap-1 border-b border-line bg-surface-2 px-2 pt-1.5" role="tablist">
         {all.map((f) => (
           <button
@@ -139,7 +139,7 @@ export default function MonacoEditor({
             onClick={() => setActive(f.path)}
             title={f.ro ? L('Comes with the exercise (read-only)', 'Đi kèm bài (chỉ đọc)') : f.path}
             className={cx(
-              'flex items-center gap-1.5 rounded-t-md px-3 py-1.5 font-code text-xs',
+              'flex items-center gap-1.5 rounded-t-control px-3 py-1.5 font-code text-xs',
               active === f.path ? 'bg-surface text-text' : 'text-muted hover:text-text',
             )}
           >

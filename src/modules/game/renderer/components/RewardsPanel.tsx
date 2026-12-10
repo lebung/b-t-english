@@ -22,13 +22,13 @@ export function RewardsPanel({ game }: { game: GameState }) {
           <div
             key={t.key}
             className={cx(
-              'relative overflow-hidden rounded-2xl border p-4 transition',
+              'relative overflow-hidden rounded-card border p-4 transition',
               active ? 'border-accent/60 bg-surface-2' : 'border-line bg-surface',
               !unlocked && 'opacity-70',
             )}
           >
             <div
-              className={cx('h-16 rounded-xl', !unlocked && 'grayscale')}
+              className={cx('h-16 rounded-card', !unlocked && 'grayscale')}
               style={{ background: t.swatch[0] }}
               aria-hidden
             >

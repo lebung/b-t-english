@@ -29,7 +29,7 @@ export function DifficultyMeter({ value, className }: { value: number; className
     >
       <span className="flex gap-px">
         {Array.from({ length: 10 }, (_, i) => (
-          <span key={i} className={cx('h-2 w-1 rounded-sm', i < value ? tone : 'bg-surface-3')} />
+          <span key={i} className={cx('h-2 w-1 rounded-control', i < value ? tone : 'bg-surface-3')} />
         ))}
       </span>
       {value}/10
@@ -97,7 +97,7 @@ export function PracticeSection({ items }: { items: PracticeCard[] }) {
       </div>
 
       {list.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">
+        <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-muted">
           {show === 'open'
             ? L(
                 'Nothing open here yet – finish more lessons on the map above to unlock practice exercises.',
@@ -118,7 +118,7 @@ export function PracticeSection({ items }: { items: PracticeCard[] }) {
                 data-testid={`code-practice-${p.slug}`}
                 data-status={p.status}
                 className={cx(
-                  'flex flex-col gap-1.5 rounded-xl border p-3 text-left transition',
+                  'flex flex-col gap-1.5 rounded-card border p-3 text-left transition',
                   p.status === 'done'
                     ? 'border-success/50 bg-success/5'
                     : locked
@@ -143,7 +143,7 @@ export function PracticeSection({ items }: { items: PracticeCard[] }) {
                 <div className="mt-auto flex flex-wrap items-center gap-1">
                   <DifficultyMeter value={p.difficulty} className="mr-1" />
                   {p.concepts.slice(0, 3).map((c) => (
-                    <span key={c.slug} className="rounded bg-surface-3 px-1.5 py-px text-[11px] text-muted">
+                    <span key={c.slug} className="rounded-control bg-surface-3 px-1.5 py-px text-[11px] text-muted">
                       {c.name}
                     </span>
                   ))}

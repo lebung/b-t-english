@@ -120,10 +120,10 @@ function Overall({ d }: { d: AssessmentReport }) {
         <p className="text-[15px] leading-7 whitespace-pre-line">{d.summaryVi}</p>
         {o && (
           <div className="grid gap-3 text-sm md:grid-cols-2">
-            <div className="rounded-xl bg-surface-2 p-3">
+            <div className="rounded-card bg-surface-2 p-3">
               <Field label="Xu hướng điểm (đề chuẩn 40 câu)">{o.scoreTrendVi}</Field>
             </div>
-            <div className="rounded-xl bg-surface-2 p-3">
+            <div className="rounded-card bg-surface-2 p-3">
               <Field label="Ước lượng mức hiểu hiện tại">{o.masteryVi}</Field>
             </div>
           </div>
@@ -150,7 +150,7 @@ function Weaknesses({ d }: { d: AssessmentReport }) {
         {d.weaknesses.map((w) => (
           <div
             key={w.lo}
-            className={cx('space-y-1.5 rounded-xl border border-l-4 border-line p-3 text-sm', SEV_BORDER[w.severity])}
+            className={cx('space-y-1.5 rounded-card border border-l-4 border-line p-3 text-sm', SEV_BORDER[w.severity])}
           >
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={SEV_TONE[w.severity]}>{w.lo}</Badge>
@@ -631,7 +631,7 @@ export default function IstqbReportsPage() {
               <Card key={r.id} onClick={() => navigate(`/istqb/reports/${r.id}`)} className="flex gap-4 py-4">
                 <span
                   className={cx(
-                    'flex size-10 shrink-0 items-center justify-center rounded-xl',
+                    'flex size-10 shrink-0 items-center justify-center rounded-control',
                     softTone(KIND_TONE[r.kind] ?? 'accent'),
                   )}
                 >

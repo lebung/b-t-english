@@ -68,7 +68,7 @@ export function GistStage({
                 type="button"
                 onClick={() => void player.playLine(i)}
                 className={cx(
-                  'min-h-10 rounded-lg border px-3 text-sm',
+                  'min-h-10 rounded-control border px-3 text-sm',
                   player.current === i && player.playing
                     ? 'border-accent bg-accent/15 text-accent'
                     : 'border-line text-muted active:bg-surface-2',

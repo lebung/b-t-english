@@ -209,8 +209,8 @@ function ChannelChip({
       onClick={onClick}
       className={
         active
-          ? 'inline-flex items-center gap-1.5 rounded-md border border-accent bg-accent/15 px-2.5 py-1 text-xs font-semibold text-accent'
-          : 'inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-2 px-2.5 py-1 text-xs text-muted hover:text-text'
+          ? 'inline-flex items-center gap-1.5 rounded-control border border-accent bg-accent/15 px-2.5 py-1 text-xs font-semibold text-accent'
+          : 'inline-flex items-center gap-1.5 rounded-control border border-line bg-surface-2 px-2.5 py-1 text-xs text-muted hover:text-text'
       }
     >
       {icon}

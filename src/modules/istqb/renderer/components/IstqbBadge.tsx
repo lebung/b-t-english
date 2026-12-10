@@ -17,7 +17,7 @@ export function IstqbBadge() {
       title={CONFIDENCE[r.confidence]}
       data-testid="istqb-level"
     >
-      <div className="flex size-9 items-center justify-center rounded-xl bg-info/15 text-info">
+      <div className="flex size-9 items-center justify-center rounded-control bg-info/15 text-info">
         <BookCheck className="size-5" />
       </div>
       <div className="min-w-0 flex-1 max-[700px]:hidden">

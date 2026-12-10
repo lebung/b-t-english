@@ -47,7 +47,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       disabled={disabled || loading}
       className={cx(
-        'inline-flex items-center justify-center rounded-md transition-colors duration-100 select-none disabled:pointer-events-none disabled:border-transparent disabled:bg-surface-3 disabled:text-disabled',
+        'inline-flex items-center justify-center rounded-control transition-colors duration-100 select-none disabled:pointer-events-none disabled:border-transparent disabled:bg-surface-3 disabled:text-disabled',
         VARIANTS[variant],
         SIZES[size],
         className,
@@ -72,7 +72,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cx(
-        'inline-flex size-9 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-text disabled:opacity-40',
+        'inline-flex size-9 items-center justify-center rounded-control text-muted transition-colors hover:bg-surface-2 hover:text-text disabled:opacity-40',
         className,
       )}
       {...rest}
@@ -100,7 +100,7 @@ export function Card({
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onClick()) : undefined}
       className={cx(
-        'rounded-2xl border border-line bg-surface p-5 shadow-card',
+        'rounded-card border border-line bg-surface p-5 shadow-card',
         (interactive || onClick) && 'cursor-pointer transition hover:-translate-y-0.5 hover:border-line-strong',
         className,
       )}
@@ -127,7 +127,7 @@ export function PageHeader({
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="flex items-center gap-4">
         {icon && (
-          <div className="flex size-12 items-center justify-center rounded-2xl bg-accent/15 text-accent [&>svg]:size-6">
+          <div className="flex size-12 items-center justify-center rounded-card bg-accent/15 text-accent [&>svg]:size-6">
             {icon}
           </div>
         )}
@@ -185,7 +185,7 @@ export function Badge({
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1 rounded-[4px] px-2 py-0.5 text-xs font-medium',
+        'inline-flex items-center gap-1 rounded-control px-2 py-0.5 text-xs font-medium',
         BADGE_TONES[tone],
         className,
       )}
@@ -200,7 +200,7 @@ export function CefrBadge({ level, className }: { level: Cefr; className?: strin
   return (
     <span
       className={cx(
-        'inline-flex items-center rounded-[4px] px-1.5 py-px text-xs font-semibold tabular-nums',
+        'inline-flex items-center rounded-control px-1.5 py-px text-xs font-semibold tabular-nums',
         `cefr-${level}`,
         className,
       )}
@@ -295,7 +295,7 @@ export function StatTile({
   icon?: ReactNode
 }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4" data-testid="stat-tile">
+    <div className="rounded-card border border-line bg-surface p-4" data-testid="stat-tile">
       <div className="flex items-center gap-2 text-xs font-semibold text-muted [&>svg]:size-4 [&>svg]:shrink-0">
         {icon}
         <span className="min-w-0">{label}</span>
@@ -311,7 +311,7 @@ export function Spinner({ className }: { className?: string }) {
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cx('animate-pulse rounded-xl bg-surface-2', className)} />
+  return <div className={cx('animate-pulse rounded-card bg-surface-2', className)} />
 }
 
 // Khối đang tải
@@ -338,7 +338,7 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-line px-6 py-12 text-center">
       {icon && <div className="mb-3 text-faint [&>svg]:size-10">{icon}</div>}
       <div className="font-display text-lg font-semibold">{title}</div>
       {body && <p className="mt-1 max-w-md text-sm text-muted">{body}</p>}
@@ -362,7 +362,7 @@ export function ErrorState({
   const message = typeof error === 'string' ? error : error.message
   if (typeof error === 'object' && 'code' in error && (error as ApiError).code === 'db_closed')
     return (
-      <div role="status" className="flex items-center gap-3 rounded-2xl border border-line bg-surface-2 p-4 text-sm">
+      <div role="status" className="flex items-center gap-3 rounded-card border border-line bg-surface-2 p-4 text-sm">
         <Spinner />
         {L('Restarting B&T English…', 'Đang khởi động lại B&T English…')}
       </div>
@@ -373,7 +373,7 @@ export function ErrorState({
     <div
       role="alert"
       className={cx(
-        'flex items-start gap-3 rounded-2xl border border-danger/30 bg-danger/10 text-sm',
+        'flex items-start gap-3 rounded-card border border-danger/30 bg-danger/10 text-sm',
         compact ? 'p-3' : 'p-4',
       )}
     >
@@ -415,7 +415,7 @@ export function ErrorState({
 }
 
 const FIELD =
-  'rounded-md border border-line border-b-line-control bg-surface-2 px-3 text-sm text-text placeholder:text-faint focus:border-b-2 focus:border-b-accent focus:outline-none'
+  'rounded-control border border-line border-b-line-control bg-surface-2 px-3 text-sm text-text placeholder:text-faint focus:border-b-2 focus:border-b-accent focus:outline-none'
 // Field rộng toàn dòng trừ khi caller tự đặt độ rộng (w-28, w-auto…)
 const fieldWidth = (className?: string) => (className && /(^|\s)w-/.test(className) ? '' : 'w-full')
 
@@ -660,7 +660,7 @@ export function Tabs<T extends string>({
   return (
     <div
       role="tablist"
-      className={cx('inline-flex flex-wrap gap-1 rounded-md border border-line bg-surface p-1', className)}
+      className={cx('inline-flex flex-wrap gap-1 rounded-control border border-line bg-surface p-1', className)}
       onKeyDown={(e) => {
         // Mũi tên, Home, End chuyển và chọn tab như thanh tab gốc
         const i = items.findIndex((it) => it.value === value)
@@ -690,14 +690,14 @@ export function Tabs<T extends string>({
           tabIndex={value === it.value ? 0 : -1}
           onClick={() => onChange(it.value)}
           className={cx(
-            'relative rounded-[4px] px-3 py-1.5 text-sm font-medium transition-colors',
+            'relative rounded-control px-3 py-1.5 text-sm font-medium transition-colors',
             value === it.value ? 'text-text' : 'text-muted hover:text-text',
           )}
         >
           {value === it.value && (
             <motion.span
               layoutId={`tab-${items.map((i) => i.value).join('')}`}
-              className="absolute inset-0 rounded-[4px] bg-surface-3"
+              className="absolute inset-0 rounded-control bg-surface-3"
             />
           )}
           <span className="relative flex items-center gap-1.5">
@@ -715,7 +715,7 @@ export function Tabs<T extends string>({
 // Hiển thị phím tắt
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted">
+    <kbd className="rounded-control border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted">
       {children}
     </kbd>
   )
@@ -805,7 +805,7 @@ export function Modal({
             role="dialog"
             aria-modal="true"
             className={cx(
-              'max-h-[85vh] w-full overflow-y-auto rounded-2xl border border-line bg-surface p-6 shadow-card',
+              'max-h-[85vh] w-full overflow-y-auto rounded-card border border-line bg-surface p-6 shadow-card',
               wide ? 'max-w-3xl' : 'max-w-lg',
             )}
             initial={{ y: 16, scale: 0.98 }}

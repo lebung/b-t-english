@@ -135,7 +135,7 @@ export default function CueCard({ prompt }: { prompt: PromptItem }) {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={4}
-              className="w-full rounded-md border border-line bg-surface-2 p-3 text-base text-text outline-none focus:border-b-2 focus:border-b-accent"
+              className="w-full rounded-control border border-line bg-surface-2 p-3 text-base text-text outline-none focus:border-b-2 focus:border-b-accent"
             />
           </label>
         </Card>

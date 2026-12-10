@@ -69,7 +69,7 @@ export default function History() {
           onChange={(e) => setQ(e.target.value)}
           placeholder="Tìm theo lời nói hoặc tên bài…"
           aria-label="Tìm lượt luyện"
-          className="h-11 w-full rounded-md border border-line bg-surface-2 pl-9 pr-3 text-base text-text outline-none placeholder:text-faint"
+          className="h-11 w-full rounded-control border border-line bg-surface-2 pl-9 pr-3 text-base text-text outline-none placeholder:text-faint"
         />
       </label>
       <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
@@ -119,7 +119,7 @@ function SessionCard({
   onToggle: () => void
 }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface">
+    <div className="rounded-card border border-line bg-surface">
       <button className="flex min-h-14 w-full items-start gap-2 px-3 py-2.5 text-left" onClick={onToggle}>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1 text-xs text-muted">

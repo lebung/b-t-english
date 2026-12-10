@@ -300,7 +300,7 @@ function RoadmapContent({
               return (
                 <span
                   key={sk}
-                  className="flex items-center gap-1.5 rounded-xl border border-accent/30 bg-accent/10 px-3 py-1.5 text-sm font-medium"
+                  className="flex items-center gap-1.5 rounded-card border border-accent/30 bg-accent/10 px-3 py-1.5 text-sm font-medium"
                 >
                   <meta.icon className="size-4 text-accent" />
                   {tx(meta.label)}
@@ -344,7 +344,7 @@ function RoadmapContent({
 // Ô số liệu nhỏ
 function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: string }) {
   return (
-    <div className="rounded-xl border border-line bg-surface-2/60 p-3">
+    <div className="rounded-card border border-line bg-surface-2/60 p-3">
       <div className="text-[11px] text-muted">{label}</div>
       <div className="mt-1 font-display text-xl font-semibold">{value}</div>
       {sub && <div className="text-[11px] text-faint">{sub}</div>}
@@ -453,7 +453,7 @@ function WeekTimeline({ data, onChange }: { data: RoadmapView; onChange: (r: Roa
             <li key={w.id} className="relative" data-testid={`roadmap-week-${w.weekIndex}`}>
               <div
                 className={cx(
-                  'ml-0 flex items-start gap-3 rounded-2xl border p-3 transition',
+                  'ml-0 flex items-start gap-3 rounded-card border p-3 transition',
                   current
                     ? 'border-accent/50 bg-accent/8 shadow-[0_0_0_1px_var(--accent)]'
                     : done
@@ -509,7 +509,7 @@ function WeekTimeline({ data, onChange }: { data: RoadmapView; onChange: (r: Roa
                           <span
                             key={sk}
                             title={tx(meta.label)}
-                            className="flex size-7 items-center justify-center rounded-lg bg-surface-2 text-muted"
+                            className="flex size-7 items-center justify-center rounded-control bg-surface-2 text-muted"
                           >
                             <meta.icon className="size-3.5" />
                           </span>

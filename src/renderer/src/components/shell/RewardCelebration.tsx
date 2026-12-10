@@ -16,7 +16,7 @@ function Confetti() {
       {Array.from({ length: 36 }, (_, i) => (
         <motion.span
           key={i}
-          className="absolute top-1/2 left-1/2 block size-2 rounded-sm"
+          className="absolute top-1/2 left-1/2 block size-2 rounded-control"
           style={{ background: CONFETTI_COLORS[i % CONFETTI_COLORS.length] }}
           initial={{ x: 0, y: 0, opacity: 1, rotate: 0 }}
           animate={{
@@ -76,7 +76,7 @@ export function RewardCelebration() {
           onClick={next}
         >
           <motion.div
-            className="relative max-h-[90vh] w-full max-w-sm overflow-x-hidden overflow-y-auto rounded-3xl border border-line-strong bg-surface p-8 text-center shadow-card"
+            className="relative max-h-[90vh] w-full max-w-sm overflow-x-hidden overflow-y-auto rounded-card border border-line-strong bg-surface p-8 text-center shadow-card"
             initial={{ scale: 0.8, y: 20 }}
             animate={{ scale: 1, y: 0 }}
             transition={{ type: 'spring', stiffness: 260, damping: 18 }}
@@ -84,7 +84,7 @@ export function RewardCelebration() {
           >
             <Confetti />
             <div className="relative">
-              <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-2xl bg-accent text-accent-ink">
+              <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-card bg-accent text-accent-ink">
                 {current.levelUp ? (
                   <PartyPopper className="size-8" />
                 ) : current.achievementsUnlocked.length ? (

@@ -63,7 +63,7 @@ export function ReadinessCard({ r, compact = false }: { r: ReadinessResult; comp
         </div>
 
         {r.actions?.length > 0 && (
-          <div className="rounded-xl bg-accent/10 p-3">
+          <div className="rounded-card bg-accent/10 p-3">
             <p className="flex items-center gap-1.5 text-xs font-semibold text-accent">
               <ListChecks className="size-4" /> Nên làm tiếp
             </p>
@@ -84,7 +84,7 @@ export function ReadinessCard({ r, compact = false }: { r: ReadinessResult; comp
                   key={lo}
                   type="button"
                   onClick={() => navigate(`/istqb/learn/${lo}`)}
-                  className="rounded-md border border-danger/40 px-2 py-0.5 text-xs text-danger tabular-nums transition-colors hover:bg-danger/10"
+                  className="rounded-control border border-danger/40 px-2 py-0.5 text-xs text-danger tabular-nums transition-colors hover:bg-danger/10"
                   title="Mở bài học"
                 >
                   {lo}
@@ -116,7 +116,7 @@ export function ReadinessCard({ r, compact = false }: { r: ReadinessResult; comp
           </div>
         )}
 
-        <details className="group rounded-lg border border-line px-3 py-2" open={!compact}>
+        <details className="group rounded-control border border-line px-3 py-2" open={!compact}>
           <summary className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-muted">
             <ScrollText className="size-3.5" /> Bằng chứng ({r.evidence.length})
           </summary>

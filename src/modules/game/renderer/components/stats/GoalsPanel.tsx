@@ -48,7 +48,7 @@ export function GoalsPanel({ reloadKey }: { reloadKey: number }) {
         const unit = GOAL_METRIC_LABELS[g.metric]
         const overdue = !done && g.targetDate !== null && g.targetDate < localDateKey()
         return (
-          <li key={g.id} className="rounded-2xl border border-line bg-surface p-4">
+          <li key={g.id} className="rounded-card border border-line bg-surface p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-2.5">
                 {done ? (

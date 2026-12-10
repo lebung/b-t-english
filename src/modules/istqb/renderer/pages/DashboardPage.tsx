@@ -158,7 +158,7 @@ export default function IstqbDashboardPage() {
       {err && <p className="text-sm text-danger">{err}</p>}
 
       <div
-        className="flex flex-wrap items-end gap-2 rounded-2xl border border-line bg-surface px-4 py-3"
+        className="flex flex-wrap items-end gap-2 rounded-card border border-line bg-surface px-4 py-3"
         data-testid="istqb-dashboard-filter"
       >
         <span className="mr-1 flex h-10 items-center gap-1.5 text-sm font-semibold text-muted">
@@ -565,7 +565,7 @@ export default function IstqbDashboardPage() {
                     const v = (k.startsWith('K') ? a.kLevels[k] : a.chapters[k]) ?? null
                     return (
                       <td key={k} className="p-0.5 text-center">
-                        <span className={cx('block rounded px-1 py-1 text-xs tabular-nums', heat(v))}>{pct(v)}</span>
+                        <span className={cx('block rounded-control px-1 py-1 text-xs tabular-nums', heat(v))}>{pct(v)}</span>
                       </td>
                     )
                   })}

@@ -73,7 +73,7 @@ export function AlignmentView({ alignment }: { alignment: PhonemeAlignment }) {
           <div
             key={i}
             className={cx(
-              'flex min-w-11 flex-col items-center rounded-lg border px-2 py-1 font-mono',
+              'flex min-w-11 flex-col items-center rounded-control border px-2 py-1 font-mono',
               o.op === 'match' && 'border-success/40 bg-success/10 text-success',
               o.op === 'substitute' && 'border-warning/40 bg-warning/10 text-warning',
               o.op === 'delete' && 'border-danger/40 bg-danger/10 text-danger',
@@ -111,7 +111,7 @@ export function PhonemeCard({ p, onOpen }: { p: PhonemeEntry; onOpen: () => void
   return (
     <button
       onClick={onOpen}
-      className="flex flex-col items-start rounded-2xl border border-line bg-surface p-4 text-left transition hover:-translate-y-0.5 hover:border-line-strong"
+      className="flex flex-col items-start rounded-card border border-line bg-surface p-4 text-left transition hover:-translate-y-0.5 hover:border-line-strong"
     >
       <span className="font-mono text-3xl text-accent">/{p.symbol}/</span>
       <span className="mt-1 text-sm font-semibold">{p.label}</span>
@@ -156,7 +156,7 @@ export function PhonemeModal({ p, onClose }: { p: PhonemeEntry | null; onClose: 
             )}
           </div>
           {p.viNote && (
-            <div className="rounded-xl border border-accent/30 bg-accent/5 p-3">
+            <div className="rounded-card border border-accent/30 bg-accent/5 p-3">
               <div className="mb-1 flex items-center gap-1.5 font-semibold text-accent">
                 <Lightbulb className="size-4" /> {L('Tip for Vietnamese speakers', 'Mẹo cho người Việt')}
               </div>
@@ -174,7 +174,7 @@ export function PhonemeModal({ p, onClose }: { p: PhonemeEntry | null; onClose: 
             <div className="mb-1.5 font-semibold">{L('Example words', 'Từ ví dụ')}</div>
             <div className="flex flex-wrap gap-1.5">
               {p.exampleWords.map((w) => (
-                <span key={w} className="inline-flex items-center rounded-lg border border-line pl-2.5">
+                <span key={w} className="inline-flex items-center rounded-control border border-line pl-2.5">
                   {w}
                   <SpeakButton text={w} />
                 </span>
@@ -188,7 +188,7 @@ export function PhonemeModal({ p, onClose }: { p: PhonemeEntry | null; onClose: 
                 {p.minimalPairs.map(([a, b]) => (
                   <span
                     key={`${a}-${b}`}
-                    className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1"
+                    className="inline-flex items-center gap-1 rounded-control border border-line px-2 py-1"
                   >
                     {a} <SpeakButton text={a ?? ''} /> / {b} <SpeakButton text={b ?? ''} />
                   </span>
@@ -219,7 +219,7 @@ export function CadenceAttribution({ attribution }: { attribution: PackAttributi
   const [open, setOpen] = useState(false)
   return (
     <div
-      className="mt-8 rounded-xl border border-line bg-surface-2 px-4 py-3 text-xs text-faint"
+      className="mt-8 rounded-card border border-line bg-surface-2 px-4 py-3 text-xs text-faint"
       data-testid="cadence-attribution"
     >
       <span>

@@ -27,7 +27,7 @@ export function SkillLevelsPanel({ levels }: { levels: SkillLevel[] }) {
 
   return (
     <div
-      className="grid items-center gap-6 rounded-3xl border border-line bg-surface p-5 shadow-card md:grid-cols-[minmax(0,320px)_1fr]"
+      className="grid items-center gap-6 rounded-card border border-line bg-surface p-5 shadow-card md:grid-cols-[minmax(0,320px)_1fr]"
       data-testid="skill-levels"
     >
       <RadarChart

@@ -188,7 +188,7 @@ function OverviewBody({ data, offset, onReload }: { data: CoachOverview; offset:
                 {s.anomalies.map((a) => (
                   <li
                     key={a.code}
-                    className="flex items-start gap-2 rounded-lg border border-line bg-surface p-3 text-sm"
+                    className="flex items-start gap-2 rounded-control border border-line bg-surface p-3 text-sm"
                   >
                     <AlertTriangle
                       className={

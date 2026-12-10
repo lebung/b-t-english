@@ -242,7 +242,7 @@ function PromptCard({ p, onOpen, featured }: { p: WritingPromptInfo; onOpen: () 
     >
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className="flex items-center gap-2 text-xs font-semibold text-muted">
-          <span className="flex size-7 items-center justify-center rounded-lg bg-accent/15 text-accent">
+          <span className="flex size-7 items-center justify-center rounded-control bg-accent/15 text-accent">
             <Icon className="size-4" />
           </span>
           {tx(meta)}

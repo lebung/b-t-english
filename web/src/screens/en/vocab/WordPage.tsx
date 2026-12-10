@@ -61,7 +61,7 @@ export default function WordPage() {
             type="button"
             aria-label={item.isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}
             onClick={toggleFavorite}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-md active:bg-surface-2"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-control active:bg-surface-2"
           >
             <Star className={item.isFavorite ? 'size-5 fill-warning text-warning' : 'size-5 text-muted'} />
           </button>

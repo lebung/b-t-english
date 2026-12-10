@@ -60,7 +60,7 @@ export function DictionaryPanel({ initialWord, onSaved }: { initialWord?: string
 
   return (
     <div className="grid gap-4 lg:grid-cols-[320px_1fr]" data-testid="vocab-dictionary">
-      <div className="rounded-2xl border border-line bg-surface p-3">
+      <div className="rounded-card border border-line bg-surface p-3">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
           <Input
@@ -89,7 +89,7 @@ export function DictionaryPanel({ initialWord, onSaved }: { initialWord?: string
                 <li>
                   <button
                     onClick={() => setSelected(q.trim())}
-                    className="w-full rounded-lg px-3 py-2 text-left text-sm text-accent hover:bg-surface-2"
+                    className="w-full rounded-control px-3 py-2 text-left text-sm text-accent hover:bg-surface-2"
                   >
                     {L(`Look up “${q.trim()}”`, `Tra “${q.trim()}”`)}
                   </button>
@@ -100,7 +100,7 @@ export function DictionaryPanel({ initialWord, onSaved }: { initialWord?: string
                   <button
                     onClick={() => setSelected(h.title)}
                     className={cx(
-                      'flex w-full items-baseline gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-2',
+                      'flex w-full items-baseline gap-2 rounded-control px-3 py-2 text-left text-sm hover:bg-surface-2',
                       selected?.toLowerCase() === h.title.toLowerCase() && 'bg-surface-3',
                     )}
                   >
@@ -211,13 +211,13 @@ function Entry({ word, onSaved }: { word: string; onSaved: () => void }) {
 
   if (result === undefined)
     return (
-      <div className="rounded-2xl border border-line bg-surface p-6">
+      <div className="rounded-card border border-line bg-surface p-6">
         <Spinner />
       </div>
     )
   const e = result?.entry
   return (
-    <div className="rounded-2xl border border-line bg-surface p-6" data-testid="dictionary-entry">
+    <div className="rounded-card border border-line bg-surface p-6" data-testid="dictionary-entry">
       {e ? (
         <>
           <div className="flex flex-wrap items-start gap-3">
@@ -253,7 +253,7 @@ function Entry({ word, onSaved }: { word: string; onSaved: () => void }) {
             {!!e.collocations?.length && (
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {e.collocations.map((c) => (
-                  <span key={c} className="rounded-lg border border-line bg-surface-2 px-2 py-1 text-xs">
+                  <span key={c} className="rounded-control border border-line bg-surface-2 px-2 py-1 text-xs">
                     {c}
                   </span>
                 ))}

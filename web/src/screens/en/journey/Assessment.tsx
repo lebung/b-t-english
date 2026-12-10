@@ -229,7 +229,7 @@ function Intro({
     <div>
       <Card>
         <div className="flex items-start gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
             <Compass className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
@@ -251,7 +251,7 @@ function Intro({
         </div>
         <div className="mt-4 grid grid-cols-3 gap-2">
           {parts.map((p) => (
-            <div key={p.label} className="rounded-xl bg-surface-2 p-2.5 text-center">
+            <div key={p.label} className="rounded-card bg-surface-2 p-2.5 text-center">
               <p.icon className="mx-auto size-5 text-accent" />
               <div className="mt-1 text-xs font-medium">{p.label}</div>
               <div className="text-[0.6875rem] text-faint">{p.sub}</div>
@@ -349,7 +349,7 @@ function TestView({ session, onAnswer }: { session: AssessmentSession; onAnswer:
 
       <Card>
         {isListening && item.passage && tts && (
-          <div className="mb-4 flex flex-col items-center gap-2 rounded-xl bg-surface-2 p-4">
+          <div className="mb-4 flex flex-col items-center gap-2 rounded-card bg-surface-2 p-4">
             <button
               type="button"
               onClick={play}
@@ -376,13 +376,13 @@ function TestView({ session, onAnswer }: { session: AssessmentSession; onAnswer:
         {isListening && item.passage && !tts && (
           <div className="mb-4">
             <Notice tone="warning">Máy này không đọc to được. Đọc đoạn hội thoại dưới đây thay cho phần nghe.</Notice>
-            <p className="mt-2 whitespace-pre-line rounded-xl bg-surface-2 p-3 text-[0.9375rem] leading-relaxed">
+            <p className="mt-2 whitespace-pre-line rounded-card bg-surface-2 p-3 text-[0.9375rem] leading-relaxed">
               {item.passage}
             </p>
           </div>
         )}
         {!isListening && item.passage && (
-          <p className="mb-4 whitespace-pre-line rounded-xl bg-surface-2 p-3 text-[0.9375rem] leading-relaxed">
+          <p className="mb-4 whitespace-pre-line rounded-card bg-surface-2 p-3 text-[0.9375rem] leading-relaxed">
             {item.passage}
           </p>
         )}
@@ -395,7 +395,7 @@ function TestView({ session, onAnswer }: { session: AssessmentSession; onAnswer:
               aria-pressed={selected === i}
               onClick={() => setSelected(i)}
               className={cx(
-                'flex min-h-12 w-full items-center gap-3 rounded-xl border px-3 py-2 text-left',
+                'flex min-h-12 w-full items-center gap-3 rounded-card border px-3 py-2 text-left',
                 selected === i
                   ? 'border-accent bg-accent/10 ring-1 ring-accent'
                   : 'border-line bg-surface-2/40 active:bg-surface-2',
@@ -403,7 +403,7 @@ function TestView({ session, onAnswer }: { session: AssessmentSession; onAnswer:
             >
               <span
                 className={cx(
-                  'flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold',
+                  'flex size-7 shrink-0 items-center justify-center rounded-control text-xs font-bold',
                   selected === i ? 'bg-accent text-accent-ink' : 'bg-surface-3 text-muted',
                 )}
               >
@@ -431,7 +431,7 @@ function TestView({ session, onAnswer }: { session: AssessmentSession; onAnswer:
 
 function EstimateCard({ est }: { est: ProductiveEstimate }) {
   return (
-    <div className="mt-4 rounded-xl border border-line bg-surface-2 p-3">
+    <div className="mt-4 rounded-card border border-line bg-surface-2 p-3">
       <div className="flex items-center gap-2">
         <span className="text-sm text-muted">Ước lượng</span>
         <CefrChip level={est.cefr} />
@@ -502,7 +502,7 @@ function WritingTask({
           rows={7}
           maxLength={3000}
           placeholder="Viết bằng tiếng Anh…"
-          className="mt-3 w-full rounded-md border border-line bg-surface-2 p-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
+          className="mt-3 w-full rounded-control border border-line bg-surface-2 p-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
         />
         <div className="mt-1 flex justify-between text-xs text-faint">
           <span>

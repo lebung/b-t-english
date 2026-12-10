@@ -227,7 +227,7 @@ export default function IstqbExamPage() {
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
         <section
-          className="min-w-0 rounded-2xl border border-line bg-surface p-6 shadow-card"
+          className="min-w-0 rounded-card border border-line bg-surface p-6 shadow-card"
           aria-label={`Câu ${i + 1}`}
         >
           <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -294,7 +294,7 @@ export default function IstqbExamPage() {
           </p>
         </section>
 
-        <aside className="rounded-2xl border border-line bg-surface p-4 shadow-card lg:sticky lg:top-28">
+        <aside className="rounded-card border border-line bg-surface p-4 shadow-card lg:sticky lg:top-28">
           <div className="mb-3 flex items-baseline justify-between">
             <span className="text-sm font-semibold">Danh sách câu</span>
             <span className="text-xs text-muted tabular-nums">còn {total - answered} câu</span>
@@ -306,7 +306,7 @@ export default function IstqbExamPage() {
                 type="button"
                 onClick={() => go(j)}
                 className={cx(
-                  'relative h-9 rounded-md border text-xs font-semibold tabular-nums transition-colors',
+                  'relative h-9 rounded-control border text-xs font-semibold tabular-nums transition-colors',
                   j === i ? 'border-accent ring-2 ring-accent/40' : 'border-line hover:border-line-strong',
                   (given[j]?.length ?? 0) === x.select ? 'bg-accent/15 text-accent' : 'bg-surface text-muted',
                 )}
@@ -322,11 +322,11 @@ export default function IstqbExamPage() {
           </div>
           <div className="mt-4 space-y-1.5 border-t border-line pt-3 text-xs text-muted">
             <div className="flex items-center gap-2">
-              <span className="size-3 rounded-sm border border-accent/40 bg-accent/15" /> Đã trả lời
+              <span className="size-3 rounded-control border border-accent/40 bg-accent/15" /> Đã trả lời
               <span className="ml-auto tabular-nums">{answered}</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="size-3 rounded-sm border border-line bg-surface" /> Chưa trả lời
+              <span className="size-3 rounded-control border border-line bg-surface" /> Chưa trả lời
               <span className="ml-auto tabular-nums">{unanswered.length}</span>
             </div>
             <div className="flex items-center gap-2">
@@ -349,11 +349,11 @@ export default function IstqbExamPage() {
         body={
           <div className="space-y-3">
             <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-lg bg-surface-2 p-2">
+              <div className="rounded-control bg-surface-2 p-2">
                 <div className="font-display text-xl font-semibold text-text tabular-nums">{answered}</div>
                 <div className="text-xs">đã trả lời</div>
               </div>
-              <div className={cx('rounded-lg p-2', unanswered.length ? 'bg-danger/10' : 'bg-surface-2')}>
+              <div className={cx('rounded-control p-2', unanswered.length ? 'bg-danger/10' : 'bg-surface-2')}>
                 <div
                   className={cx(
                     'font-display text-xl font-semibold tabular-nums',
@@ -364,7 +364,7 @@ export default function IstqbExamPage() {
                 </div>
                 <div className="text-xs">chưa trả lời</div>
               </div>
-              <div className={cx('rounded-lg p-2', markedList.length ? 'bg-warning/10' : 'bg-surface-2')}>
+              <div className={cx('rounded-control p-2', markedList.length ? 'bg-warning/10' : 'bg-surface-2')}>
                 <div
                   className={cx(
                     'font-display text-xl font-semibold tabular-nums',

@@ -153,7 +153,7 @@ export default function UnitTest() {
         <ProgressBar className="flex-1" value={index / test.questions.length} mark={test.passScore} />
       </div>
       <Card>
-        {q.passage && <p className="mb-3 rounded-xl bg-surface-2 p-3 text-[0.9375rem] leading-relaxed">{q.passage}</p>}
+        {q.passage && <p className="mb-3 rounded-card bg-surface-2 p-3 text-[0.9375rem] leading-relaxed">{q.passage}</p>}
         <p className="mb-3 text-base font-medium">{q.prompt}</p>
         <div className="space-y-2">
           {q.options.map((o, i) => (
@@ -163,7 +163,7 @@ export default function UnitTest() {
               aria-pressed={answers[q.id] === i}
               onClick={() => setAnswers((a) => ({ ...a, [q.id]: i }))}
               className={cx(
-                'min-h-12 w-full rounded-xl border px-4 py-2.5 text-left text-[0.9375rem]',
+                'min-h-12 w-full rounded-card border px-4 py-2.5 text-left text-[0.9375rem]',
                 answers[q.id] === i
                   ? 'border-accent bg-accent/10 ring-1 ring-accent'
                   : 'border-line active:bg-surface-2',

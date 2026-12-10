@@ -347,7 +347,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
         onClick={advance}
         data-testid="cinema-stage"
       >
-        <div className="absolute inset-0 overflow-hidden rounded-2xl bg-black shadow-card">
+        <div className="absolute inset-0 overflow-hidden rounded-card bg-black shadow-card">
           <AnimatePresence initial={false}>
             <motion.div
               key={scene.id}
@@ -399,7 +399,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
             key={lineKey}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="absolute inset-x-[4%] bottom-[12%] rounded-2xl bg-black/70 p-4 text-white shadow-2xl md:p-5"
+            className="absolute inset-x-[4%] bottom-[12%] rounded-card bg-black/70 p-4 text-white shadow-2xl md:p-5"
             data-testid="cinema-line"
           >
             <div
@@ -459,7 +459,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-2xl bg-black/60 p-[5%]"
+              className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-card bg-black/60 p-[5%]"
               onClick={(e) => e.stopPropagation()}
               data-testid="cinema-choice"
             >
@@ -479,10 +479,10 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
                   >
                     <button
                       onClick={() => dispatch({ type: 'choose', optionIndex })}
-                      className="flex flex-1 items-center gap-3 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-left text-white transition hover:border-white/50 hover:bg-white/20"
+                      className="flex flex-1 items-center gap-3 rounded-card border border-white/20 bg-white/10 px-4 py-3 text-left text-white transition hover:border-white/50 hover:bg-white/20"
                       data-testid={`cinema-option-${i}`}
                     >
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white/15 text-sm font-bold">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-control bg-white/15 text-sm font-bold">
                         {i + 1}
                       </span>
                       <span className="flex-1">“{o.text}”</span>
@@ -501,7 +501,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
           <motion.div
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="absolute inset-x-[4%] top-[12%] rounded-2xl bg-black/75 p-4 text-white shadow-2xl"
+            className="absolute inset-x-[4%] top-[12%] rounded-card bg-black/75 p-4 text-white shadow-2xl"
             data-testid="cinema-feedback"
           >
             <div className="flex items-center gap-2">
@@ -523,7 +523,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: reduceMotion ? 0 : 0.8 }}
-              className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/75 p-[5%] text-center text-white"
+              className="absolute inset-0 flex items-center justify-center rounded-card bg-black/75 p-[5%] text-center text-white"
               onClick={(e) => e.stopPropagation()}
               data-testid="cinema-ending"
             >
@@ -641,7 +641,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
                   key={i}
                   className={cx(
                     'flex gap-2 text-sm',
-                    i === state.lineIndex && !ended && 'rounded-lg bg-surface-2 p-1.5 -m-1.5',
+                    i === state.lineIndex && !ended && 'rounded-control bg-surface-2 p-1.5 -m-1.5',
                   )}
                 >
                   <span className="w-20 shrink-0 truncate pt-0.5 text-xs font-bold" style={{ color: c?.color }}>
@@ -685,7 +685,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
             ) : (
               <div className="space-y-3" data-testid="cinema-expressions">
                 {expressions.map((e) => (
-                  <div key={e.phrase} className="rounded-xl border border-line bg-surface-2 p-3">
+                  <div key={e.phrase} className="rounded-card border border-line bg-surface-2 p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="font-semibold">{e.phrase}</div>

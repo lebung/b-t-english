@@ -139,9 +139,9 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
   const mode = MODES[conv.mode]
 
   return (
-    <div className="flex h-full min-h-0 flex-col rounded-2xl border border-line bg-surface" data-testid="tutor-chat">
+    <div className="flex h-full min-h-0 flex-col rounded-card border border-line bg-surface" data-testid="tutor-chat">
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3">
-        <div className="flex size-10 items-center justify-center rounded-xl bg-accent/15 text-accent">
+        <div className="flex size-10 items-center justify-center rounded-control bg-accent/15 text-accent">
           <ModeIcon className="size-5" />
         </div>
         <div className="min-w-0 flex-1">
@@ -179,7 +179,7 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
                 <button
                   key={s.text}
                   onClick={() => (noKey ? setText(s.text) : void send(s.text))}
-                  className="rounded-xl border border-line bg-surface-2 px-4 py-2.5 text-left text-sm transition hover:border-accent"
+                  className="rounded-card border border-line bg-surface-2 px-4 py-2.5 text-left text-sm transition hover:border-accent"
                   data-testid="tutor-starter"
                 >
                   <div className="font-medium">{s.text}</div>
@@ -247,7 +247,7 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
               exit={{ opacity: 0, height: 0 }}
               className="mb-3 overflow-hidden"
             >
-              <div className="relative flex items-center justify-center rounded-xl border border-line bg-surface-2 py-4">
+              <div className="relative flex items-center justify-center rounded-card border border-line bg-surface-2 py-4">
                 {transcribing ? (
                   <div className="flex items-center gap-2 text-sm text-muted">
                     <Spinner /> {L('Transcribing…', 'Đang chuyển giọng nói thành chữ…')}
@@ -339,7 +339,7 @@ function UserBubble({ m, pending }: { m: TutorChatMessage; pending?: boolean }) 
     >
       <div
         className={cx(
-          'max-w-[78%] rounded-2xl rounded-br-md bg-accent/15 px-4 py-2.5 text-sm whitespace-pre-wrap',
+          'max-w-[78%] rounded-card rounded-br-control bg-accent/15 px-4 py-2.5 text-sm whitespace-pre-wrap',
           pending && 'opacity-60',
         )}
       >
@@ -357,7 +357,7 @@ function Corrections({ items }: { items: TutorCorrection[] }) {
   const tx = useTx()
   return (
     <div
-      className="mt-1.5 w-full max-w-[78%] space-y-1.5 rounded-xl border border-warning/25 bg-warning/5 p-3 text-sm"
+      className="mt-1.5 w-full max-w-[78%] space-y-1.5 rounded-card border border-warning/25 bg-warning/5 p-3 text-sm"
       data-testid="tutor-corrections"
     >
       <div className="flex items-center gap-1.5 text-xs font-semibold text-warning">
@@ -401,12 +401,12 @@ function TutorBubble({
       className="flex flex-col items-start"
       data-testid="tutor-msg-assistant"
     >
-      <div className="max-w-[85%] rounded-2xl rounded-bl-md border border-line bg-surface-2 px-4 py-3 text-sm">
+      <div className="max-w-[85%] rounded-card rounded-bl-control border border-line bg-surface-2 px-4 py-3 text-sm">
         <RichText text={m.content} interactive sourceRef={`tutor:${conversationId}`} />
         {m.followUpQuestion && (
           <button
             onClick={onAnswer}
-            className="mt-3 block w-full rounded-lg bg-accent/10 px-3 py-2 text-left text-sm text-accent transition hover:bg-accent/15"
+            className="mt-3 block w-full rounded-control bg-accent/10 px-3 py-2 text-left text-sm text-accent transition hover:bg-accent/15"
           >
             {m.followUpQuestion}
           </button>
@@ -494,7 +494,7 @@ function TypingIndicator() {
       aria-label={L('Tutor is typing', 'Gia sư đang trả lời')}
       data-testid="tutor-typing"
     >
-      <div className="flex gap-1 rounded-2xl rounded-bl-md border border-line bg-surface-2 px-4 py-3">
+      <div className="flex gap-1 rounded-card rounded-bl-control border border-line bg-surface-2 px-4 py-3">
         {[0, 1, 2].map((i) => (
           <motion.span
             key={i}

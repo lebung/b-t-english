@@ -136,7 +136,7 @@ function QuestionDiscussion({
     }
   }
   return (
-    <details className="rounded-lg border border-line p-3" onToggle={(e) => e.currentTarget.open && void load()}>
+    <details className="rounded-control border border-line p-3" onToggle={(e) => e.currentTarget.open && void load()}>
       <summary className="cursor-pointer text-sm font-medium" data-testid="istqb-bank-discuss">
         Hỏi thêm hoặc phản biện đáp án
       </summary>
@@ -592,7 +592,7 @@ export default function IstqbBankPage() {
                 addFiles(e.dataTransfer.files)
               }}
               className={cx(
-                'flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed px-4 py-5 text-center text-sm transition-colors',
+                'flex cursor-pointer flex-col items-center justify-center gap-1 rounded-card border-2 border-dashed px-4 py-5 text-center text-sm transition-colors',
                 drag ? 'border-accent bg-accent/10' : 'border-line hover:border-line-strong hover:bg-surface-2/50',
               )}
             >
@@ -614,7 +614,7 @@ export default function IstqbBankPage() {
             </label>
             {(files.length > 0 || queue.length > 0) && (
               <ul
-                className="divide-y divide-line rounded-xl border border-line text-sm"
+                className="divide-y divide-line rounded-card border border-line text-sm"
                 data-testid="istqb-import-queue"
               >
                 {(queue.length ? queue : files.map((f) => ({ name: f.name, status: 'waiting' as const }))).map(

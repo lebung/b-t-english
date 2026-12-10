@@ -79,7 +79,7 @@ function TaskList({ view, english }: { view: PhoneExercise; english: boolean }) 
                   <Lightbulb className="size-4" />
                   {open[t.id] ? (english ? 'Hide hint' : 'Ẩn gợi ý') : english ? 'Show a hint' : 'Xem gợi ý'}
                 </button>
-                {open[t.id] && <Markdown text={hint} className="space-y-2 rounded-lg bg-accent/5 p-3 text-sm" />}
+                {open[t.id] && <Markdown text={hint} className="space-y-2 rounded-control bg-accent/5 p-3 text-sm" />}
               </div>
             )}
           </Card>
@@ -94,7 +94,7 @@ function TaskList({ view, english }: { view: PhoneExercise; english: boolean }) 
           >
             <Lightbulb className="size-4" /> {english ? 'General tips' : 'Mẹo chung'}
           </button>
-          {general && <Markdown text={docs.hints.general} className="space-y-2 rounded-lg bg-accent/5 p-3 text-sm" />}
+          {general && <Markdown text={docs.hints.general} className="space-y-2 rounded-control bg-accent/5 p-3 text-sm" />}
         </div>
       )}
     </div>
@@ -129,7 +129,7 @@ function ErrorReference({ open, onClose }: { open: boolean; onClose: () => void 
       </p>
       <div className="space-y-2.5">
         {refs.map((r) => (
-          <div key={r.message} className="rounded-xl border border-line bg-surface p-3">
+          <div key={r.message} className="rounded-card border border-line bg-surface p-3">
             <div className="flex items-start gap-2">
               <Chip tone={r.kind === 'compile' ? 'warning' : 'danger'}>
                 {r.kind === 'compile' ? 'Biên dịch' : 'Khi chạy'}
@@ -137,7 +137,7 @@ function ErrorReference({ open, onClose }: { open: boolean; onClose: () => void 
               <code className="min-w-0 flex-1 break-words font-code text-xs">{r.message}</code>
             </div>
             <p className="mt-1.5 text-sm leading-relaxed">{r.vi}</p>
-            <pre className="mt-1.5 overflow-x-auto rounded-lg bg-bg px-2 py-1.5 font-code text-[0.75rem] text-muted">
+            <pre className="mt-1.5 overflow-x-auto rounded-control bg-bg px-2 py-1.5 font-code text-[0.75rem] text-muted">
               {r.example}
             </pre>
           </div>
@@ -238,7 +238,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
           </div>
         )}
         {file && (
-          <div className="overflow-hidden rounded-xl border border-line bg-bg focus-within:border-accent">
+          <div className="overflow-hidden rounded-card border border-line bg-bg focus-within:border-accent">
             <div className="flex items-center gap-2 border-b border-line bg-surface-2 px-3 py-1.5 font-code text-xs text-muted">
               <span className="min-w-0 flex-1 truncate">{baseName(file.path)}</span>
               {changed && <span className="font-sans text-[0.6875rem] text-faint">đã lưu trên máy này</span>}
@@ -288,7 +288,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
           rows={3}
           maxLength={2000}
           placeholder="Bạn vướng ở đâu? Có thể dán thông báo lỗi từ máy tính. Để trống: nhờ nhận xét bản nháp."
-          className="block w-full resize-y rounded-md border border-line bg-surface-2 px-3 py-2 text-base outline-none placeholder:text-faint focus:border-accent"
+          className="block w-full resize-y rounded-control border border-line bg-surface-2 px-3 py-2 text-base outline-none placeholder:text-faint focus:border-accent"
         />
         <Button
           variant="primary"
@@ -301,7 +301,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
         </Button>
         {aiErr && <Notice tone="danger">{aiErr}</Notice>}
         {ai && (
-          <div className="space-y-1.5 rounded-xl border border-accent/30 bg-accent/5 p-3 text-sm">
+          <div className="space-y-1.5 rounded-card border border-accent/30 bg-accent/5 p-3 text-sm">
             <Markdown text={ai.explanationVi} className="space-y-2" />
             <div className="font-medium text-accent">👉 {ai.hint}</div>
           </div>
@@ -446,7 +446,7 @@ export default function Exercise() {
         </Notice>
       )}
 
-      <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-surface-2 p-3 text-xs text-muted">
+      <div className="flex items-start gap-2.5 rounded-card border border-line bg-surface-2 p-3 text-xs text-muted">
         <Laptop className="mt-0.5 size-4 shrink-0 text-faint" />
         <span>
           Chạy test JUnit và hoàn thành bài
@@ -493,7 +493,7 @@ export default function Exercise() {
       {view.next && view.status === 'done' && (
         <Link
           to={`/code/course/ex/${view.next.slug}`}
-          className="flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 p-4 active:bg-accent/15"
+          className="flex items-center gap-3 rounded-card border border-accent/40 bg-accent/10 p-4 active:bg-accent/15"
         >
           <div className="min-w-0 flex-1">
             <div className="text-xs font-semibold text-accent">Bài tiếp</div>

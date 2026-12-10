@@ -246,7 +246,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
       {/* Sân khấu: bấm để sang câu tiếp */}
       <button
         type="button"
-        className="relative block aspect-video w-full overflow-hidden rounded-2xl bg-black text-left shadow-card"
+        className="relative block aspect-video w-full overflow-hidden rounded-card bg-black text-left shadow-card"
         onClick={advance}
         aria-label="Câu tiếp"
         data-testid="cinema-stage"
@@ -337,10 +337,10 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
                 <button
                   type="button"
                   onClick={() => dispatch({ type: 'choose', optionIndex })}
-                  className="flex min-h-12 flex-1 items-center gap-2 rounded-xl border border-line px-3 py-2 text-left active:bg-surface-2"
+                  className="flex min-h-12 flex-1 items-center gap-2 rounded-card border border-line px-3 py-2 text-left active:bg-surface-2"
                   data-testid={`cinema-option-${i}`}
                 >
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-surface-3 text-sm font-bold">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-control bg-surface-3 text-sm font-bold">
                     {i + 1}
                   </span>
                   <span className="flex-1">“{o.text}”</span>
@@ -442,7 +442,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
               <div
                 key={i}
                 className={cx(
-                  'flex items-start gap-1 rounded-lg',
+                  'flex items-start gap-1 rounded-control',
                   i === state.lineIndex && !ended && 'bg-surface-2 px-1.5',
                 )}
               >
@@ -467,7 +467,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
             <p className="text-sm text-faint">Các cụm từ hữu ích trong truyện sẽ được gom ở đây khi bạn xem.</p>
           ) : (
             expressions.map((e) => (
-              <div key={e.phrase} className="rounded-xl border border-line bg-surface-2 p-2.5">
+              <div key={e.phrase} className="rounded-card border border-line bg-surface-2 p-2.5">
                 <div className="flex items-start gap-1">
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold">{e.phrase}</div>

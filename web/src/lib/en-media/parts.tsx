@@ -108,7 +108,7 @@ export function QuizQuestion({
   const order = useMemo(() => optionOrder(q.options), [q])
   const done = answered !== null && answered !== undefined
   return (
-    <div className="rounded-xl border border-line bg-surface p-3">
+    <div className="rounded-card border border-line bg-surface p-3">
       <p className="mb-2 font-medium">
         <span className="mr-1 text-muted">{index + 1}.</span>
         {q.prompt}
@@ -124,7 +124,7 @@ export function QuizQuestion({
               disabled={done}
               onClick={() => onAnswer(oi)}
               className={cx(
-                'flex min-h-11 w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-[0.9375rem]',
+                'flex min-h-11 w-full items-center gap-2 rounded-control border px-3 py-2 text-left text-[0.9375rem]',
                 !done && 'border-line active:bg-surface-2',
                 done && right && 'border-success/50 bg-success/10',
                 done && picked && !right && 'border-danger/50 bg-danger/10',

@@ -87,12 +87,12 @@ export const now = () => new Date()
 export function TutorAnswer({ m }: { m: TutorMsg }) {
   return (
     <div
-      className="space-y-3 rounded-2xl border border-line bg-surface p-3.5 shadow-card"
+      className="space-y-3 rounded-card border border-line bg-surface p-3.5 shadow-card"
       data-testid="istqb-tutor-answer"
     >
       <Markdown text={m.text} className="space-y-2 text-[0.9375rem] leading-relaxed" />
       {m.followUp && (
-        <p className="rounded-lg bg-accent/10 p-3 text-sm" data-testid="istqb-tutor-followup">
+        <p className="rounded-control bg-accent/10 p-3 text-sm" data-testid="istqb-tutor-followup">
           <b>Tự kiểm tra:</b> {m.followUp.replace(/^Tự kiểm tra:\s*/i, '')}
         </p>
       )}
@@ -102,7 +102,7 @@ export function TutorAnswer({ m }: { m: TutorMsg }) {
             <Link
               key={lo}
               to={`/istqb/learn/${lo}`}
-              className="inline-flex min-h-8 items-center gap-1 rounded-md border border-line px-2 text-xs active:bg-surface-2"
+              className="inline-flex min-h-8 items-center gap-1 rounded-control border border-line px-2 text-xs active:bg-surface-2"
             >
               <GraduationCap className="size-3.5" /> {lo}
             </Link>
@@ -111,7 +111,7 @@ export function TutorAnswer({ m }: { m: TutorMsg }) {
             <span
               key={t}
               lang="en"
-              className="inline-flex min-h-8 items-center gap-1 rounded-md border border-line px-2 text-xs"
+              className="inline-flex min-h-8 items-center gap-1 rounded-control border border-line px-2 text-xs"
             >
               <BookA className="size-3.5" /> {t}
             </span>
@@ -131,7 +131,7 @@ export function TutorAnswer({ m }: { m: TutorMsg }) {
 export function LearnerBubble({ text }: { text: string }) {
   return (
     <div className="flex justify-end">
-      <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-accent px-3.5 py-2 text-[0.9375rem] text-accent-ink">
+      <p className="max-w-[85%] whitespace-pre-wrap rounded-card bg-accent px-3.5 py-2 text-[0.9375rem] text-accent-ink">
         {text}
       </p>
     </div>
@@ -253,7 +253,7 @@ export function OptionButton({
       disabled={disabled}
       aria-pressed={selected}
       className={cx(
-        'flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left text-[0.9375rem] leading-snug transition-colors',
+        'flex w-full items-start gap-3 rounded-card border px-3 py-3 text-left text-[0.9375rem] leading-snug transition-colors',
         state === 'correct'
           ? 'border-success/60 bg-success/10'
           : state === 'wrong'
@@ -269,7 +269,7 @@ export function OptionButton({
       <span
         className={cx(
           'mt-px inline-flex size-6 shrink-0 items-center justify-center border text-xs font-semibold uppercase',
-          multi ? 'rounded-md' : 'rounded-full',
+          multi ? 'rounded-control' : 'rounded-full',
           selected ? 'border-accent bg-accent text-accent-ink' : 'border-line-strong text-muted',
         )}
       >
@@ -314,7 +314,7 @@ export function Explanation({ it }: { it: AttemptItem }) {
               <li key={o.key} className="flex gap-2">
                 <span
                   className={cx(
-                    'mt-px inline-flex size-5 shrink-0 items-center justify-center rounded text-[0.6875rem] font-semibold uppercase',
+                    'mt-px inline-flex size-5 shrink-0 items-center justify-center rounded-control text-[0.6875rem] font-semibold uppercase',
                     it.correct.includes(o.key) ? 'bg-success/20 text-success' : 'bg-surface-3 text-muted',
                   )}
                 >
@@ -327,7 +327,7 @@ export function Explanation({ it }: { it: AttemptItem }) {
         </ul>
       )}
       {ex.exampleVi && (
-        <p className="rounded-lg bg-surface-2 px-3 py-2 text-muted">
+        <p className="rounded-control bg-surface-2 px-3 py-2 text-muted">
           <span className="font-semibold text-text">Ví dụ: </span>
           {ex.exampleVi}
         </p>
@@ -373,7 +373,7 @@ export function LocalizedQuestion({
   return (
     <>
       {!locked && lang !== 'en' && loc.missing && !original && (
-        <p className="rounded-lg bg-surface-2 px-3 py-2 text-xs text-muted" data-testid="istqb-untranslated">
+        <p className="rounded-control bg-surface-2 px-3 py-2 text-xs text-muted" data-testid="istqb-untranslated">
           Câu này chưa có bản dịch tiếng Việt, đang hiện bản gốc tiếng Anh. Lời giải vẫn bằng tiếng Việt.
         </p>
       )}
@@ -390,7 +390,7 @@ export function LocalizedQuestion({
           <button
             type="button"
             onClick={() => setOriginal((v) => !v)}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-1 text-xs font-semibold text-accent active:bg-surface-2"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-control px-1 text-xs font-semibold text-accent active:bg-surface-2"
             data-testid="istqb-toggle-original"
           >
             <Languages className="size-4" />
@@ -400,7 +400,7 @@ export function LocalizedQuestion({
         </div>
       )}
       {lang === 'bi' && loc.translated && !original && (
-        <details className="rounded-lg border border-line px-3 py-2 text-sm text-muted">
+        <details className="rounded-control border border-line px-3 py-2 text-sm text-muted">
           <summary className="cursor-pointer text-xs font-semibold">Đối chiếu song ngữ</summary>
           <div lang="en" className="mt-2 space-y-2">
             <Markdown text={loc.original.stem} className="space-y-2 text-sm" />
@@ -432,7 +432,7 @@ function ReportTranslation({ qid, hash }: { qid: string; hash: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-9 items-center gap-1 rounded-md px-1 text-xs text-faint active:bg-surface-2"
+        className="inline-flex min-h-9 items-center gap-1 rounded-control px-1 text-xs text-faint active:bg-surface-2"
         data-testid="istqb-report-translation"
       >
         <MessageSquareWarning className="size-4" /> Báo dịch chưa ổn
@@ -447,7 +447,7 @@ function ReportTranslation({ qid, hash }: { qid: string; hash: string }) {
                 onClick={() => setIssue(x.value)}
                 aria-pressed={issue === x.value}
                 className={cx(
-                  'min-h-11 rounded-lg border px-2 text-sm',
+                  'min-h-11 rounded-control border px-2 text-sm',
                   issue === x.value ? 'border-accent bg-accent/10 font-semibold' : 'border-line',
                 )}
               >
@@ -503,7 +503,7 @@ export function ReviewCard({
   const tag = ok ? null : (it.given.map((g) => it.misconceptions[g]).find(Boolean) ?? null)
   return (
     <details
-      className="group rounded-2xl border border-line bg-surface shadow-card"
+      className="group rounded-card border border-line bg-surface shadow-card"
       open={defaultOpen || undefined}
       data-testid={`istqb-review-${index}`}
     >

@@ -29,7 +29,7 @@ export function CodeLevel() {
       title={`${data.xpIntoLevel}/${data.xpForNextLevel} XP`}
       data-testid="code-level"
     >
-      <div className="flex size-9 items-center justify-center rounded-xl bg-info/15 text-sm font-bold text-info">
+      <div className="flex size-9 items-center justify-center rounded-control bg-info/15 text-sm font-bold text-info">
         {data.level}
       </div>
       <div className="min-w-0 flex-1 max-[700px]:hidden">

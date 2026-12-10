@@ -80,7 +80,7 @@ export function CertQuestionCard({
               data-testid={`cert-option-${i}`}
               aria-pressed={picked}
               className={cx(
-                'flex w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-left text-sm transition',
+                'flex w-full items-start gap-3 rounded-card border px-3 py-2.5 text-left text-sm transition',
                 reveal
                   ? right
                     ? 'border-success/60 bg-success/10'
@@ -111,7 +111,7 @@ export function CertQuestionCard({
       {reveal && (
         <div
           className={cx(
-            'rounded-xl border p-3 text-sm leading-relaxed',
+            'rounded-card border p-3 text-sm leading-relaxed',
             reveal.correct ? 'border-success/40 bg-success/5' : 'border-warning/40 bg-warning/5',
           )}
           data-testid="cert-explanation"

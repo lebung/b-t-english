@@ -52,8 +52,8 @@ export default function GamePage() {
           </div>
         ) : !game.data ? (
           <div className="mb-8 space-y-4" aria-busy="true">
-            <Skeleton className="h-44 rounded-3xl" />
-            <Skeleton className="h-[420px] rounded-3xl" />
+            <Skeleton className="h-44 rounded-card" />
+            <Skeleton className="h-[420px] rounded-card" />
           </div>
         ) : (
           <>

@@ -226,7 +226,7 @@ export function WordPopover({
       animate={{ opacity: 1, y: 0 }}
       role="dialog"
       aria-label={entry?.word ?? word}
-      className="block w-80 rounded-2xl border border-line-strong bg-surface p-4 text-left shadow-card"
+      className="block w-80 rounded-card border border-line-strong bg-surface p-4 text-left shadow-card"
       onClick={(e) => e.stopPropagation()}
     >
       <span className="flex items-start justify-between gap-2">
@@ -467,7 +467,7 @@ export function QuizQuestion({
   // eslint-disable-next-line react-hooks/exhaustive-deps -- reshuffle only when the options themselves change
   const order = useMemo(() => (shuffle ? optionOrder(q.options) : q.options.map((_, i) => i)), [optionsKey, shuffle])
   return (
-    <div className="rounded-2xl border border-line bg-surface-2 p-4">
+    <div className="rounded-card border border-line bg-surface-2 p-4">
       <p className="mb-3 font-medium">
         {index !== undefined && <span className="mr-2 text-muted">{index + 1}.</span>}
         {q.prompt}
@@ -483,7 +483,7 @@ export function QuizQuestion({
               disabled={done}
               onClick={() => onAnswer(i, isCorrect)}
               className={cx(
-                'rounded-xl border px-3 py-2 text-left text-sm transition',
+                'rounded-card border px-3 py-2 text-left text-sm transition',
                 !done && 'border-line hover:border-accent hover:bg-surface-3',
                 done && isCorrect && 'border-success/50 bg-success/10 text-success',
                 done && chosen && !isCorrect && 'border-danger/50 bg-danger/10 text-danger',

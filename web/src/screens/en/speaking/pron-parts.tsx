@@ -71,7 +71,7 @@ export function AlignmentView({ alignment }: { alignment: PhonemeAlignment }) {
           <div
             key={i}
             className={cx(
-              'flex min-w-10 flex-col items-center rounded-lg border px-2 py-1 font-mono',
+              'flex min-w-10 flex-col items-center rounded-control border px-2 py-1 font-mono',
               o.op === 'match' && 'border-success/40 bg-success/10 text-success',
               o.op === 'substitute' && 'border-warning/40 bg-warning/10 text-warning',
               o.op === 'delete' && 'border-danger/40 bg-danger/10 text-danger',
@@ -109,7 +109,7 @@ export function PhonemeCard({ p, onOpen }: { p: PhonemeEntry; onOpen: () => void
   return (
     <button
       onClick={onOpen}
-      className="flex min-h-11 flex-col items-start rounded-xl border border-line bg-surface p-3 text-left active:bg-surface-2"
+      className="flex min-h-11 flex-col items-start rounded-card border border-line bg-surface p-3 text-left active:bg-surface-2"
     >
       <span className="font-mono text-2xl text-accent">/{p.symbol}/</span>
       <span className="mt-0.5 text-sm font-semibold">{p.label}</span>
@@ -136,7 +136,7 @@ export function PhonemeSheet({ p, onClose }: { p: PhonemeEntry | null; onClose: 
             {p.spellingPatterns.length > 0 && <Chip tone="accent">Cách viết: {p.spellingPatterns.join(', ')}</Chip>}
           </div>
           {p.viNote && (
-            <div className="rounded-xl border border-accent/30 bg-accent/5 p-3">
+            <div className="rounded-card border border-accent/30 bg-accent/5 p-3">
               <div className="mb-1 flex items-center gap-1.5 font-semibold text-accent">
                 <Lightbulb className="size-4" /> Mẹo cho người Việt
               </div>
@@ -154,7 +154,7 @@ export function PhonemeSheet({ p, onClose }: { p: PhonemeEntry | null; onClose: 
             <div className="mb-1.5 font-semibold">Từ ví dụ</div>
             <div className="flex flex-wrap gap-1.5">
               {p.exampleWords.map((w) => (
-                <span key={w} className="inline-flex items-center rounded-lg border border-line pl-2.5">
+                <span key={w} className="inline-flex items-center rounded-control border border-line pl-2.5">
                   {w}
                   <SpeakButton text={w} />
                 </span>
@@ -166,7 +166,7 @@ export function PhonemeSheet({ p, onClose }: { p: PhonemeEntry | null; onClose: 
               <div className="mb-1.5 font-semibold">Cặp từ tối thiểu</div>
               <div className="flex flex-wrap gap-2">
                 {p.minimalPairs.map(([a = '', b = '']) => (
-                  <span key={`${a}-${b}`} className="inline-flex items-center rounded-lg border border-line pl-2">
+                  <span key={`${a}-${b}`} className="inline-flex items-center rounded-control border border-line pl-2">
                     {a} <SpeakButton text={a} /> / {b} <SpeakButton text={b} />
                   </span>
                 ))}
@@ -194,7 +194,7 @@ export function PhonemeSheet({ p, onClose }: { p: PhonemeEntry | null; onClose: 
 export function CadenceAttribution({ attribution }: { attribution: PackAttribution }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className="mt-6 rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs text-faint">
+    <div className="mt-6 rounded-card border border-line bg-surface-2 px-3 py-2 text-xs text-faint">
       <span>Nội dung phát âm chuyển thể từ Cadence (MIT).</span>{' '}
       <button className="min-h-9 underline" onClick={() => setOpen((v) => !v)}>
         {open ? 'Ẩn chi tiết' : 'Chi tiết'}

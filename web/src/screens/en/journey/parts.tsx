@@ -76,7 +76,7 @@ export function ModuleIcon({ module, className }: { module: string; className?: 
   const Icon = MODULE_ICON[module] ?? GraduationCap
   return (
     <span
-      className={cx('flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/12 text-accent', className)}
+      className={cx('flex size-10 shrink-0 items-center justify-center rounded-control bg-accent/12 text-accent', className)}
     >
       <Icon className="size-5" />
     </span>
@@ -145,7 +145,7 @@ export function HelpButton({ title, children }: { title: string; children: React
         type="button"
         aria-label={`Giải thích: ${title}`}
         onClick={() => setOpen(true)}
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted active:bg-surface-2"
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
       >
         <CircleHelp className="size-5" />
       </button>
@@ -163,7 +163,7 @@ export function SkillGrid({ skills }: { skills: SkillLevel[] }) {
       {skills.map((s) => {
         const Icon = SKILL_ICON[s.skill]
         return (
-          <div key={s.skill} className="rounded-xl border border-line bg-surface p-3">
+          <div key={s.skill} className="rounded-card border border-line bg-surface p-3">
             <div className="flex items-center gap-2">
               <Icon className="size-4 text-accent" />
               <span className="min-w-0 flex-1 truncate text-sm font-medium">{SKILL_VI[s.skill]}</span>
@@ -203,7 +203,7 @@ export function PlanList({
               disabled={busy}
               aria-label={l.status === 'done' ? 'Đánh dấu chưa xong' : 'Đánh dấu đã xong'}
               onClick={() => onStatus(l.key, l.status === 'done' ? 'todo' : 'done')}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-md active:bg-surface-2"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-control active:bg-surface-2"
             >
               {l.status === 'done' ? (
                 <CheckCircle2 className="size-6 text-success" />
@@ -216,7 +216,7 @@ export function PlanList({
             <button
               type="button"
               onClick={() => navigate(l.route)}
-              className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-md py-1 text-left active:bg-surface-2"
+              className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-control py-1 text-left active:bg-surface-2"
             >
               <ModuleIcon module={l.module} className="size-9" />
               <span className="min-w-0 flex-1">
@@ -240,7 +240,7 @@ export function PlanList({
                 disabled={busy}
                 aria-label="Bỏ qua mục này"
                 onClick={() => onStatus(l.key, 'skipped')}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-faint active:bg-surface-2"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-faint active:bg-surface-2"
               >
                 <SkipForward className="size-4" />
               </button>
@@ -250,7 +250,7 @@ export function PlanList({
                 disabled={busy}
                 aria-label="Khôi phục mục này"
                 onClick={() => onStatus(l.key, 'todo')}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-faint active:bg-surface-2"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-faint active:bg-surface-2"
               >
                 <RotateCcw className="size-4" />
               </button>
@@ -285,7 +285,7 @@ export function ChoiceCard({
       disabled={disabled}
       onClick={onClick}
       className={cx(
-        'min-h-12 w-full rounded-xl border px-3 py-2.5 text-left transition-colors disabled:opacity-60',
+        'min-h-12 w-full rounded-card border px-3 py-2.5 text-left transition-colors disabled:opacity-60',
         selected ? 'border-accent bg-accent/10 ring-1 ring-accent' : 'border-line bg-surface active:bg-surface-2',
         className,
       )}

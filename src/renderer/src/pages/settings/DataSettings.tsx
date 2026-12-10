@@ -80,7 +80,7 @@ export function DataSettings() {
           ) : !backups?.length ? (
             <EmptyState icon={<History />} title={L('No backups yet', 'Chưa có bản sao lưu')} />
           ) : (
-            <ul className="divide-y divide-line rounded-xl border border-line" data-testid="backup-list">
+            <ul className="divide-y divide-line rounded-card border border-line" data-testid="backup-list">
               {backups.map((b) => (
                 <li key={b.file} className="flex items-center gap-3 px-4 py-3 text-sm">
                   <div className="min-w-0 flex-1">

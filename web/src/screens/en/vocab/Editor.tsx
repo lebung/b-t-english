@@ -58,9 +58,9 @@ const EMPTY: Draft = {
 }
 
 const AREA =
-  'w-full rounded-md border border-line border-b-line-control bg-surface-2 px-3 py-2 text-base text-text outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent'
+  'w-full rounded-control border border-line border-b-line-control bg-surface-2 px-3 py-2 text-base text-text outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent'
 const SELECT =
-  'h-11 w-full min-w-0 rounded-md border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-accent'
+  'h-11 w-full min-w-0 rounded-control border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-accent'
 
 export default function WordEditor() {
   const { key } = useParams()
@@ -268,7 +268,7 @@ export default function WordEditor() {
             </datalist>
           </Field>
         </div>
-        <details className="rounded-md border border-line px-3">
+        <details className="rounded-control border border-line px-3">
           <summary className="flex min-h-11 items-center text-sm text-muted">Cụm từ, thành ngữ, cụm động từ</summary>
           <div className="space-y-3 pb-3">
             <Field label="Cụm từ hay đi kèm (mỗi dòng hoặc dấu phẩy)">

@@ -47,7 +47,7 @@ export function MetricsPanel({
         />
       </div>
       {measured.wordAccuracy !== null && (
-        <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface p-4">
+        <div className="flex flex-wrap items-center gap-4 rounded-card border border-line bg-surface p-4">
           <ProgressRing value={measured.wordAccuracy} size={64}>
             {Math.round(measured.wordAccuracy * 100)}%
           </ProgressRing>
@@ -80,7 +80,7 @@ export function MetricsPanel({
         </div>
       )}
       {transcript ? (
-        <div className="rounded-xl border border-line bg-surface-2 p-3 text-sm">
+        <div className="rounded-card border border-line bg-surface-2 p-3 text-sm">
           <span className="text-xs font-semibold text-muted">{L('Recognised', 'Nhận dạng được')}</span>
           <p className="mt-1 italic">“{transcript}”</p>
         </div>
@@ -104,7 +104,7 @@ export function MetricsPanel({
 // Một dòng điểm kèm thanh tiến độ
 function ScoreRow({ label, score, children }: { label: string; score: number; children?: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-line bg-surface p-4">
+    <div className="rounded-card border border-line bg-surface p-4">
       <div className="mb-2 flex items-center justify-between text-sm">
         <span className="font-semibold">{label}</span>
         <span className="font-mono tabular-nums">{score.toFixed(score % 1 ? 1 : 0)}/10</span>
@@ -142,7 +142,7 @@ export function FeedbackPanel({
   if (!fb) {
     if (!current.transcript.trim()) return null
     return (
-      <div className="rounded-2xl border border-dashed border-line p-4">
+      <div className="rounded-card border border-dashed border-line p-4">
         {aiReady ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted">
@@ -209,7 +209,7 @@ export function FeedbackPanel({
             <p>{L('No clear grammar mistakes.', 'Không có lỗi ngữ pháp rõ ràng.')}</p>
           )}
           {fb.grammar.corrections.map((c, i) => (
-            <div key={i} className="rounded-lg bg-surface-2 p-2">
+            <div key={i} className="rounded-control bg-surface-2 p-2">
               <span className="text-danger line-through">{c.original}</span> →{' '}
               <span className="font-medium text-success">{c.better}</span>
               <p className="text-xs">{c.explanationVi}</p>
@@ -223,7 +223,7 @@ export function FeedbackPanel({
         </ScoreRow>
       </div>
       {fb.naturalVersion && (
-        <div className="rounded-xl border border-accent/30 bg-accent/5 p-4">
+        <div className="rounded-card border border-accent/30 bg-accent/5 p-4">
           <div className="mb-1 flex items-center justify-between gap-2">
             <span className="flex items-center gap-2 text-sm font-semibold">
               <MessageSquareQuote className="size-4 text-accent" />

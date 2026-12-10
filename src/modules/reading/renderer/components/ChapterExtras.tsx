@@ -75,7 +75,7 @@ export function HardWordsPanel({
       )}
       <ul className="space-y-2" data-testid="chapter-hard-words">
         {words.map((w) => (
-          <li key={w.word} className="rounded-xl border border-line bg-surface p-3 text-sm">
+          <li key={w.word} className="rounded-card border border-line bg-surface p-3 text-sm">
             <div className="flex items-center gap-2">
               <span className="font-semibold">{w.word}</span>
               {w.form !== w.word.toLowerCase() && <span className="text-xs text-faint">({w.form})</span>}
@@ -196,7 +196,7 @@ export function ChapterQuizPanel({
           ))}
           {result ? (
             <div
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-2 p-3"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface-2 p-3"
               data-testid="chapter-quiz-result"
             >
               <span className="flex items-center gap-2 font-semibold">

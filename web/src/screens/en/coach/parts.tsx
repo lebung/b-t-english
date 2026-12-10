@@ -93,7 +93,7 @@ export function RecommendationList({ items }: { items: CoachRecommendation[] }) 
   return (
     <ul className="space-y-2">
       {items.map((r, i) => (
-        <li key={`${r.title}-${i}`} className="rounded-xl border border-line bg-surface-2 p-3">
+        <li key={`${r.title}-${i}`} className="rounded-card border border-line bg-surface-2 p-3">
           <div className="font-semibold">{r.title}</div>
           {r.why && <p className="mt-0.5 text-sm text-muted">{r.why}</p>}
           {r.action && <p className="mt-1 text-sm">{r.action}</p>}
@@ -185,7 +185,7 @@ export function Heatmap({
                   <span
                     key={date}
                     title={`${date}: ${Math.round(m)} phút`}
-                    className={cx('aspect-square rounded-[2px]', future ? 'bg-transparent' : shade[level(m)])}
+                    className={cx('aspect-square rounded-xs', future ? 'bg-transparent' : shade[level(m)])}
                   />
                 )
               })}
@@ -196,7 +196,7 @@ export function Heatmap({
       <div className="mt-2 flex items-center justify-end gap-1 text-[0.625rem] text-faint">
         Ít
         {shade.map((c) => (
-          <span key={c} className={cx('size-2.5 rounded-[2px]', c)} />
+          <span key={c} className={cx('size-2.5 rounded-xs', c)} />
         ))}
         Nhiều
       </div>

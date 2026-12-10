@@ -241,7 +241,7 @@ export function MetricsPanel({ measured, transcript }: { measured: SpeakingMeasu
         />
       </div>
       {measured.wordAccuracy !== null && (
-        <div className="flex items-center gap-3 rounded-xl bg-surface-2 p-3">
+        <div className="flex items-center gap-3 rounded-card bg-surface-2 p-3">
           <Ring value={measured.wordAccuracy}>{Math.round(measured.wordAccuracy * 100)}%</Ring>
           <div className="min-w-0 flex-1 space-y-1.5 text-sm">
             <div className="font-semibold">Số từ khớp với câu mẫu</div>
@@ -272,7 +272,7 @@ export function MetricsPanel({ measured, transcript }: { measured: SpeakingMeasu
         </div>
       )}
       {transcript && (
-        <div className="rounded-xl border border-line bg-surface-2 p-3 text-sm">
+        <div className="rounded-card border border-line bg-surface-2 p-3 text-sm">
           <span className="text-xs font-semibold text-muted">Nhận dạng được</span>
           <p className="mt-1 italic">“{transcript}”</p>
         </div>
@@ -284,7 +284,7 @@ export function MetricsPanel({ measured, transcript }: { measured: SpeakingMeasu
 // Một dòng điểm kèm thanh tiến độ
 function ScoreRow({ label, score, children }: { label: string; score: number; children?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-line bg-surface p-3">
+    <div className="rounded-card border border-line bg-surface p-3">
       <div className="mb-2 flex items-center justify-between text-sm">
         <span className="font-semibold">{label}</span>
         <span className="font-mono tabular-nums">{score.toFixed(score % 1 ? 1 : 0)}/10</span>
@@ -345,7 +345,7 @@ export function FeedbackPanel({
         </p>
       )
     return (
-      <div className="space-y-3 rounded-xl border border-dashed border-line p-3">
+      <div className="space-y-3 rounded-card border border-dashed border-line p-3">
         <p className="text-sm text-muted">Nhận xét phát âm, độ trôi chảy, ngữ pháp và từ vựng.</p>
         <Button
           variant="primary"
@@ -383,7 +383,7 @@ export function FeedbackPanel({
       <ScoreRow label="Ngữ pháp" score={fb.grammar.score}>
         {fb.grammar.corrections.length === 0 && <p>Không có lỗi ngữ pháp rõ ràng.</p>}
         {fb.grammar.corrections.map((c, i) => (
-          <div key={i} className="rounded-lg bg-surface-2 p-2">
+          <div key={i} className="rounded-control bg-surface-2 p-2">
             <span className="text-danger line-through">{c.original}</span> →{' '}
             <span className="font-medium text-success">{c.better}</span>
             <p className="text-xs">{c.explanationVi}</p>
@@ -396,7 +396,7 @@ export function FeedbackPanel({
         ))}
       </ScoreRow>
       {fb.naturalVersion && (
-        <div className="rounded-xl border border-accent/30 bg-accent/5 p-3">
+        <div className="rounded-card border border-accent/30 bg-accent/5 p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-semibold">Cách nói tự nhiên hơn</span>
             <SpeakButton text={fb.naturalVersion} label="Nghe cách nói tự nhiên hơn" />

@@ -37,7 +37,7 @@ export function RichText({
           return <em key={key}>{renderInline(n.children, key)}</em>
         case 'code':
           return (
-            <code key={key} className="rounded bg-surface-3 px-1 py-0.5 font-mono text-[0.85em]">
+            <code key={key} className="rounded-control bg-surface-3 px-1 py-0.5 font-mono text-[0.85em]">
               {n.text}
             </code>
           )

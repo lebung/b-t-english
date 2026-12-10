@@ -111,7 +111,7 @@ export function ShadowStage({ track, player }: { track: ListeningTrack; player: 
               onClick={() => setActive(i)}
               onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setActive(i))}
               className={cx(
-                'flex gap-2 rounded-xl border p-2',
+                'flex gap-2 rounded-card border p-2',
                 active === i ? 'border-accent/60 bg-accent/5' : 'border-line bg-surface',
                 isPlaying && 'ring-2 ring-accent/40',
               )}

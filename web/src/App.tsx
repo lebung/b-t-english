@@ -226,7 +226,7 @@ function SyncBadge() {
   const sync = useApp((s) => s.sync)
   if (!online)
     return (
-      <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-warning/15 px-2 py-1 text-xs text-warning">
+      <span className="inline-flex shrink-0 items-center gap-1 rounded-control bg-warning/15 px-2 py-1 text-xs text-warning">
         <CloudOff className="size-3.5" /> {t('sync.offline')}
         {pending > 0 && ` · ${pending}`}
       </span>
@@ -235,7 +235,7 @@ function SyncBadge() {
     <button
       onClick={() => void sync()}
       aria-label={t('settings.syncNow')}
-      className="inline-flex h-11 shrink-0 items-center gap-1 rounded-md px-2 text-xs text-muted active:bg-surface-2"
+      className="inline-flex h-11 shrink-0 items-center gap-1 rounded-control px-2 text-xs text-muted active:bg-surface-2"
     >
       {syncing ? (
         <Loader2 className="size-3.5 animate-spin" />
@@ -278,14 +278,14 @@ function ModeSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
                 navigate(MODE_HOME[m])
               }}
               className={cx(
-                'flex w-full items-center gap-3 rounded-xl border p-3 text-left active:bg-surface-2',
+                'flex w-full items-center gap-3 rounded-card border p-3 text-left active:bg-surface-2',
                 active ? 'border-accent bg-accent/10' : 'border-line bg-surface',
               )}
               data-testid={`mode-${m}`}
             >
               <span
                 className={cx(
-                  'inline-flex size-10 shrink-0 items-center justify-center rounded-lg',
+                  'inline-flex size-10 shrink-0 items-center justify-center rounded-control',
                   active ? 'bg-accent text-accent-ink' : 'bg-surface-3 text-muted',
                 )}
               >
@@ -376,7 +376,7 @@ function Shell({ children }: { children: ReactNode }) {
             <button
               onClick={back}
               aria-label={t('common.back')}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted active:bg-surface-2"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
             >
               <ChevronLeft className="size-6" />
             </button>
@@ -385,7 +385,7 @@ function Shell({ children }: { children: ReactNode }) {
           )}
           <button
             onClick={() => setPicker(true)}
-            className="flex min-w-0 flex-1 flex-col items-start rounded-md px-1.5 py-1 text-left active:bg-surface-2"
+            className="flex min-w-0 flex-1 flex-col items-start rounded-control px-1.5 py-1 text-left active:bg-surface-2"
             aria-label={`${t('mode.switch')}: ${t(`mode.${mode}`)}`}
             data-testid="mode-switch"
           >
@@ -401,7 +401,7 @@ function Shell({ children }: { children: ReactNode }) {
             to="/settings"
             aria-label={t('tab.settings')}
             className={cx(
-              'inline-flex size-11 shrink-0 items-center justify-center rounded-md active:bg-surface-2',
+              'inline-flex size-11 shrink-0 items-center justify-center rounded-control active:bg-surface-2',
               path === '/settings' ? 'text-accent' : 'text-muted',
             )}
           >
@@ -421,7 +421,7 @@ function Shell({ children }: { children: ReactNode }) {
           }
         >
           {newVersion && !detail?.focus && (
-            <div className="mb-3 flex items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-sm">
+            <div className="mb-3 flex items-center gap-2 rounded-card border border-accent/40 bg-accent/10 px-3 py-2 text-sm">
               <span className="flex-1">
                 Có bản {newVersion} mới. Bật LocalDevVPN, mở SideStore, tab Updates, bấm Update.
               </span>
@@ -438,7 +438,7 @@ function Shell({ children }: { children: ReactNode }) {
             </div>
           )}
           {nudge && !detail?.focus && (
-            <div className="mb-3 flex items-center gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-sm">
+            <div className="mb-3 flex items-center gap-2 rounded-card border border-warning/40 bg-warning/10 px-3 py-2 text-sm">
               <span className="flex-1">
                 Đã tới giờ học ({prefs.reminderTime}) mà hôm nay bạn chưa học. Vài câu thôi!
               </span>

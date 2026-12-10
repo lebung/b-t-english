@@ -41,7 +41,7 @@ function ModeCard({
   return (
     <Card className={primary ? 'border-accent/40' : undefined}>
       <div className="flex items-start gap-3">
-        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
+        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
           {icon}
         </span>
         <div className="min-w-0 flex-1">

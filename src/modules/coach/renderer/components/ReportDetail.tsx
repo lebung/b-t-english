@@ -68,7 +68,7 @@ export function ReportDetail({ id }: { id: number }) {
         </h2>
         <p className="mt-2 text-muted">{a.summary}</p>
         {r.fallbackReason && (
-          <p className="mt-3 rounded-lg border border-line bg-layer p-3 text-xs text-muted">
+          <p className="mt-3 rounded-control border border-line bg-layer p-3 text-xs text-muted">
             {L('Offline advice: ', 'Lời khuyên offline: ')}
             {r.fallbackReason}
           </p>

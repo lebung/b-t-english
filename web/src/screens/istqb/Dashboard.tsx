@@ -101,9 +101,9 @@ function Kpi({
   tone?: Tone
 }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-line bg-surface p-3">
+    <div className="min-w-0 rounded-card border border-line bg-surface p-3">
       <div className="flex items-center gap-1.5 text-[0.6875rem] font-semibold text-muted">
-        <span className={cx('flex size-6 shrink-0 items-center justify-center rounded-md', softTone(tone))}>
+        <span className={cx('flex size-6 shrink-0 items-center justify-center rounded-control', softTone(tone))}>
           <Icon className="size-3.5" />
         </span>
         <span className="min-w-0 truncate">{label}</span>
@@ -176,7 +176,7 @@ export function ReadinessPanel({ r }: { r: ReadinessResult }) {
           </Chip>
         </div>
         {r.actions.length > 0 && (
-          <div className="rounded-xl bg-accent/10 p-3">
+          <div className="rounded-card bg-accent/10 p-3">
             <p className="flex items-center gap-1.5 text-xs font-semibold text-accent">
               <ListChecks className="size-4" /> Nên làm tiếp
             </p>
@@ -196,7 +196,7 @@ export function ReadinessPanel({ r }: { r: ReadinessResult }) {
                   key={lo}
                   type="button"
                   onClick={() => navigate(`/istqb/learn/${lo}`)}
-                  className="min-h-9 rounded-md border border-danger/40 px-2.5 text-xs tabular-nums text-danger active:bg-danger/10"
+                  className="min-h-9 rounded-control border border-danger/40 px-2.5 text-xs tabular-nums text-danger active:bg-danger/10"
                 >
                   {lo}
                 </button>
@@ -222,7 +222,7 @@ export function ReadinessPanel({ r }: { r: ReadinessResult }) {
             </ul>
           </div>
         )}
-        <details className="rounded-lg border border-line px-3 py-2">
+        <details className="rounded-control border border-line px-3 py-2">
           <summary className="flex min-h-9 cursor-pointer items-center gap-1.5 text-xs font-semibold text-muted">
             <ScrollText className="size-3.5" /> Bằng chứng ({r.evidence.length})
           </summary>
@@ -357,7 +357,7 @@ export default function IstqbDashboard() {
       <button
         type="button"
         onClick={() => navigate('/istqb/reports')}
-        className="min-h-11 w-full rounded-md text-sm font-semibold text-accent active:bg-surface-2"
+        className="min-h-11 w-full rounded-control text-sm font-semibold text-accent active:bg-surface-2"
       >
         Các báo cáo đã lưu
       </button>
@@ -504,7 +504,7 @@ export default function IstqbDashboard() {
                 <button
                   type="button"
                   onClick={() => navigate(`/istqb/learn/${c.lo}`)}
-                  className="flex min-h-12 w-full items-start gap-3 rounded-lg px-1 py-2.5 text-left active:bg-surface-2"
+                  className="flex min-h-12 w-full items-start gap-3 rounded-control px-1 py-2.5 text-left active:bg-surface-2"
                   data-testid="istqb-critical-lesson"
                 >
                   <div className="min-w-0 flex-1">
@@ -661,7 +661,7 @@ export default function IstqbDashboard() {
                     <button
                       type="button"
                       onClick={() => navigate(`/istqb/learn/${c.lo}`)}
-                      className="flex min-h-11 w-full flex-wrap items-baseline gap-x-2 rounded-lg px-1 py-1 text-left active:bg-surface-2"
+                      className="flex min-h-11 w-full flex-wrap items-baseline gap-x-2 rounded-control px-1 py-1 text-left active:bg-surface-2"
                     >
                       <span className="font-semibold tabular-nums">{c.lo}</span>
                       <span className="text-xs tabular-nums">
@@ -724,7 +724,7 @@ export default function IstqbDashboard() {
                     const v = (k.startsWith('K') ? a.kLevels[k] : a.chapters[k]) ?? null
                     return (
                       <td key={k} className="p-0.5 text-center">
-                        <span className={cx('block min-w-10 rounded px-1 py-1 text-xs tabular-nums', heat(v))}>
+                        <span className={cx('block min-w-10 rounded-control px-1 py-1 text-xs tabular-nums', heat(v))}>
                           {pct(v)}
                         </span>
                       </td>
@@ -830,7 +830,7 @@ export default function IstqbDashboard() {
                 >
                   <span
                     className={cx(
-                      'flex size-5 items-center justify-center rounded border',
+                      'flex size-5 items-center justify-center rounded-control border',
                       on ? 'border-accent bg-accent text-accent-ink' : 'border-line-strong',
                     )}
                   >
@@ -840,7 +840,7 @@ export default function IstqbDashboard() {
                 <button
                   type="button"
                   onClick={() => navigate(`/istqb/learn/${l.lo}`)}
-                  className="min-w-0 flex-1 rounded-lg py-2 pr-1 text-left active:bg-surface-2"
+                  className="min-w-0 flex-1 rounded-control py-2 pr-1 text-left active:bg-surface-2"
                 >
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="text-sm font-semibold tabular-nums">{l.lo}</span>
@@ -871,7 +871,7 @@ export default function IstqbDashboard() {
 
       {pick.length > 0 && (
         <div className="sticky bottom-2 z-10">
-          <div className="flex items-center gap-2 rounded-2xl border border-line bg-layer p-2 shadow-card">
+          <div className="flex items-center gap-2 rounded-card border border-line bg-layer p-2 shadow-card">
             <Button variant="ghost" aria-label="Bỏ chọn" icon={<X className="size-4" />} onClick={() => setPick([])} />
             <Button
               variant="primary"

@@ -76,7 +76,7 @@ export function LevelsPanel({ onAdded }: { onAdded: () => void }) {
               aria-pressed={cefr === lv}
               data-testid={`vocab-level-${lv}`}
               className={cx(
-                'rounded-xl border p-3 text-left transition',
+                'rounded-card border p-3 text-left transition',
                 cefr === lv ? 'border-accent bg-accent/10' : 'border-line hover:border-line-strong',
               )}
             >
@@ -129,7 +129,7 @@ export function LevelsPanel({ onAdded }: { onAdded: () => void }) {
             {page.data.items.map((w) => (
               <li
                 key={w.word}
-                className={cx('rounded-xl border p-3', w.saved ? 'border-success/30 bg-success/5' : 'border-line')}
+                className={cx('rounded-card border p-3', w.saved ? 'border-success/30 bg-success/5' : 'border-line')}
                 data-testid="vocab-level-word"
               >
                 <div className="flex items-center gap-2">

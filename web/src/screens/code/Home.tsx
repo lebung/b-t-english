@@ -42,7 +42,7 @@ export default function CodeHome() {
       <TodayCard mode="code" answeredByDay={byDay} next={null} />
       <Card>
         <div className="flex items-start gap-3">
-          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
             <Award className="size-6" />
           </span>
           <div className="min-w-0 flex-1">
@@ -74,7 +74,7 @@ export default function CodeHome() {
       ) : (
         <button
           onClick={go}
-          className="flex w-full items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 p-4 text-left active:bg-accent/15"
+          className="flex w-full items-center gap-3 rounded-card border border-accent/40 bg-accent/10 p-4 text-left active:bg-accent/15"
         >
           <Target className="size-6 shrink-0 text-accent" />
           <div className="min-w-0 flex-1">
@@ -88,7 +88,7 @@ export default function CodeHome() {
       <div className="grid grid-cols-2 gap-2">
         <Link
           to="/code/mock"
-          className="flex min-h-11 flex-col gap-1 rounded-2xl border border-line bg-surface p-3 shadow-card active:bg-surface-2"
+          className="flex min-h-11 flex-col gap-1 rounded-card border border-line bg-surface p-3 shadow-card active:bg-surface-2"
         >
           <Timer className="size-5 text-accent" />
           <span className="text-sm font-semibold">{running ? 'Làm tiếp thi thử' : 'Thi thử'}</span>
@@ -98,7 +98,7 @@ export default function CodeHome() {
         </Link>
         <Link
           to="/code/course"
-          className="flex min-h-11 flex-col gap-1 rounded-2xl border border-line bg-surface p-3 shadow-card active:bg-surface-2"
+          className="flex min-h-11 flex-col gap-1 rounded-card border border-line bg-surface p-3 shadow-card active:bg-surface-2"
         >
           <MapIcon className="size-5 text-accent" />
           <span className="text-sm font-semibold">Khoá Java</span>

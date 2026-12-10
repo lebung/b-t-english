@@ -35,7 +35,7 @@ function Parsons({ probe, onAnswer }: { probe: PlacementProbe; onAnswer: (ok: bo
         )}
       </div>
       <div
-        className="min-h-24 space-y-1 rounded-xl border border-dashed border-line p-2"
+        className="min-h-24 space-y-1 rounded-card border border-dashed border-line p-2"
         data-testid="placement-answer"
       >
         {placed.map((p) => (
@@ -43,7 +43,7 @@ function Parsons({ probe, onAnswer }: { probe: PlacementProbe; onAnswer: (ok: bo
             key={p.i}
             type="button"
             onClick={() => setPlaced((x) => x.filter((y) => y.i !== p.i))}
-            className="block w-full rounded-md border border-line bg-surface-2 px-3 py-1.5 text-left font-code text-sm [overflow-wrap:anywhere] whitespace-pre-wrap"
+            className="block w-full rounded-control border border-line bg-surface-2 px-3 py-1.5 text-left font-code text-sm [overflow-wrap:anywhere] whitespace-pre-wrap"
           >
             {p.l}
           </button>
@@ -59,7 +59,7 @@ function Parsons({ probe, onAnswer }: { probe: PlacementProbe; onAnswer: (ok: bo
             type="button"
             data-testid="placement-line"
             onClick={() => setPlaced((x) => [...x, p])}
-            className="block w-full rounded-md border border-line bg-surface px-3 py-1.5 text-left font-code text-sm [overflow-wrap:anywhere] whitespace-pre-wrap hover:border-accent"
+            className="block w-full rounded-control border border-line bg-surface px-3 py-1.5 text-left font-code text-sm [overflow-wrap:anywhere] whitespace-pre-wrap hover:border-accent"
           >
             {p.l.trim()}
           </button>

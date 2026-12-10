@@ -30,7 +30,7 @@ function Node({ e, onOpen }: { e: ExerciseCard; onOpen: () => void }) {
       data-testid={`code-exercise-${e.slug}`}
       data-status={e.status}
       className={cx(
-        'flex w-full flex-col gap-2 rounded-2xl border p-4 text-left transition',
+        'flex w-full flex-col gap-2 rounded-card border p-4 text-left transition',
         TONE[e.status],
         locked && 'cursor-not-allowed',
       )}
@@ -52,7 +52,7 @@ function Node({ e, onOpen }: { e: ExerciseCard; onOpen: () => void }) {
       </div>
       <div className="flex flex-wrap gap-1">
         {e.concepts.map((c) => (
-          <span key={c.slug} className="rounded bg-surface-3 px-1.5 py-px text-[11px] text-muted">
+          <span key={c.slug} className="rounded-control bg-surface-3 px-1.5 py-px text-[11px] text-muted">
             {c.name}
           </span>
         ))}
@@ -133,7 +133,7 @@ export default function CoursePage() {
       <div className="grid gap-4 md:grid-cols-[1fr_1.2fr]">
         <Card>
           <div className="flex items-center gap-3">
-            <div className="flex size-12 items-center justify-center rounded-2xl bg-info/15 font-display text-xl font-bold text-info">
+            <div className="flex size-12 items-center justify-center rounded-card bg-info/15 font-display text-xl font-bold text-info">
               {p.level}
             </div>
             <div className="min-w-0 flex-1">

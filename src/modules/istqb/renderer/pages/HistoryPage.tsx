@@ -282,7 +282,7 @@ export default function IstqbHistoryPage() {
         }
       />
       <div
-        className="flex flex-wrap items-end gap-2 rounded-2xl border border-line bg-surface px-4 py-3"
+        className="flex flex-wrap items-end gap-2 rounded-card border border-line bg-surface px-4 py-3"
         data-testid="istqb-history-filter"
       >
         <span className="mr-1 flex h-10 items-center gap-1.5 text-sm font-semibold text-muted">
@@ -393,7 +393,7 @@ export default function IstqbHistoryPage() {
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+        <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
           <div className="flex items-center justify-between border-b border-line px-4 py-2 text-xs text-muted">
             <span>{data.length} bài · mới nhất ở trên</span>
             <span>Δ so với bài trước cùng loại</span>
@@ -416,7 +416,7 @@ export default function IstqbHistoryPage() {
                   />
                   <span
                     className={cx(
-                      'flex size-11 shrink-0 items-center justify-center rounded-xl font-display text-sm font-semibold tabular-nums',
+                      'flex size-11 shrink-0 items-center justify-center rounded-control font-display text-sm font-semibold tabular-nums',
                       softTone(toneOf(a.pct)),
                     )}
                   >
@@ -453,7 +453,7 @@ export default function IstqbHistoryPage() {
 
       {picked.length >= 2 && (
         <div className="sticky bottom-4 z-10 flex justify-center">
-          <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2 shadow-[var(--shadow-flyout)]">
+          <div className="flex items-center gap-3 rounded-card border border-line bg-surface px-4 py-2 shadow-[var(--shadow-flyout)]">
             <span className="text-sm">
               Đã chọn <b>{picked.length}</b> bài
             </span>

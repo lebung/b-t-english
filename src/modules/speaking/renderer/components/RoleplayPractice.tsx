@@ -182,7 +182,7 @@ export function RoleplayPractice({
                   <div className="max-w-[80%] space-y-1.5">
                     <div
                       className={cx(
-                        'rounded-2xl px-4 py-2.5 leading-relaxed',
+                        'rounded-card px-4 py-2.5 leading-relaxed',
                         m.role === 'user' ? 'bg-accent/15' : 'bg-surface-2',
                       )}
                     >
@@ -198,7 +198,7 @@ export function RoleplayPractice({
                       )}
                     </div>
                     {m.correction && (
-                      <div className="rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-sm">
+                      <div className="rounded-card border border-warning/30 bg-warning/10 px-3 py-2 text-sm">
                         <span className="text-danger line-through">{m.correction.original}</span> →{' '}
                         <span className="font-medium text-success">{m.correction.better}</span>
                         <p className="text-xs text-muted">{m.correction.explanationVi}</p>

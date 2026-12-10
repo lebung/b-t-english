@@ -151,13 +151,13 @@ export function ScenarioPractice({
                 <Volume2 className="size-4" />
               </button>
               <div
-                className="rounded-2xl bg-surface-2 px-4 py-2.5 text-lg leading-relaxed"
+                className="rounded-card bg-surface-2 px-4 py-2.5 text-lg leading-relaxed"
                 data-testid="scenario-coach"
               >
                 {turn.coachMessage}
               </div>
             </div>
-            <div className="rounded-xl border border-line p-3 text-sm">
+            <div className="rounded-card border border-line p-3 text-sm">
               <div className="font-semibold">{turn.userPrompt}</div>
               <p className="mt-1 flex items-start gap-1.5 text-muted">
                 <Lightbulb className="mt-0.5 size-4 shrink-0 text-warning" />
@@ -198,7 +198,7 @@ export function ScenarioPractice({
             {pendingUrl && !res && !busy && <audio controls src={pendingUrl} className="w-full" />}
 
             {res && (
-              <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-surface-2 p-3">
+              <div className="flex flex-wrap items-center gap-4 rounded-card border border-line bg-surface-2 p-3">
                 <ProgressRing value={res.score} size={56}>
                   {Math.round(res.score * 100)}
                 </ProgressRing>

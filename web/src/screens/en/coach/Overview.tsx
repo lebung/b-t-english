@@ -75,7 +75,7 @@ export default function Overview() {
           type="button"
           aria-label="Kỳ trước"
           onClick={() => setOffset((o) => o - 1)}
-          className="inline-flex size-11 items-center justify-center rounded-md text-muted active:bg-surface-2"
+          className="inline-flex size-11 items-center justify-center rounded-control text-muted active:bg-surface-2"
         >
           <ChevronLeft className="size-5" />
         </button>
@@ -85,7 +85,7 @@ export default function Overview() {
           aria-label="Kỳ sau"
           disabled={offset >= 0}
           onClick={() => setOffset((o) => Math.min(0, o + 1))}
-          className="inline-flex size-11 items-center justify-center rounded-md text-muted active:bg-surface-2 disabled:opacity-30"
+          className="inline-flex size-11 items-center justify-center rounded-control text-muted active:bg-surface-2 disabled:opacity-30"
         >
           <ChevronRight className="size-5" />
         </button>
@@ -262,7 +262,7 @@ function Charts({ s }: { s: HabitStats }) {
           <SectionTitle>Điểm cần chú ý</SectionTitle>
           <ul className="space-y-2">
             {s.anomalies.map((a) => (
-              <li key={a.code} className="flex items-start gap-2 rounded-xl border border-line bg-surface p-3 text-sm">
+              <li key={a.code} className="flex items-start gap-2 rounded-card border border-line bg-surface p-3 text-sm">
                 <AlertTriangle
                   className={cx('mt-0.5 size-4 shrink-0', a.severity === 'warning' ? 'text-warning' : 'text-info')}
                 />

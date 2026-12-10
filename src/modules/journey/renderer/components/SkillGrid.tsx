@@ -27,7 +27,7 @@ export function SkillGrid({ skills, compact }: { skills: SkillLevel[]; compact?:
           const meta = SKILL_META[s.skill]
           const Icon = meta.icon
           return (
-            <div key={s.skill} className="rounded-xl border border-line bg-surface-2/60 p-3">
+            <div key={s.skill} className="rounded-card border border-line bg-surface-2/60 p-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2 text-sm font-medium">
                   <Icon className="size-4 shrink-0 text-accent" />

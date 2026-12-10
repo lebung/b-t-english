@@ -52,7 +52,7 @@ function TaskList({ view, english, result }: { view: ExerciseView; english: bool
           <div
             key={t.id}
             className={cx(
-              'rounded-xl border p-4',
+              'rounded-card border p-4',
               passed ? 'border-success/40 bg-success/5' : r ? 'border-warning/40' : 'border-line',
             )}
             data-testid={`code-task-${t.id}`}
@@ -76,7 +76,7 @@ function TaskList({ view, english, result }: { view: ExerciseView; english: bool
                   .filter((x) => !x.passed)
                   .slice(0, 4)
                   .map((x, i) => (
-                    <li key={i} className="rounded bg-warning/10 px-2 py-1">
+                    <li key={i} className="rounded-control bg-warning/10 px-2 py-1">
                       <span className="font-medium">✗ {x.name}</span>
                       {x.message && x.message !== 'not run' && (
                         <pre className="mt-0.5 font-code whitespace-pre-wrap text-muted">{x.message.slice(0, 400)}</pre>
@@ -95,7 +95,7 @@ function TaskList({ view, english, result }: { view: ExerciseView; english: bool
                   <Lightbulb className="size-3.5" />
                   {open[t.id] ? L('Hide hint', 'Ẩn gợi ý') : L('Show a hint', 'Xem gợi ý')}
                 </button>
-                {open[t.id] && <Markdown text={hint} className="mt-2 space-y-2 rounded-lg bg-accent/5 p-3 text-sm" />}
+                {open[t.id] && <Markdown text={hint} className="mt-2 space-y-2 rounded-control bg-accent/5 p-3 text-sm" />}
               </div>
             )}
           </div>
@@ -111,7 +111,7 @@ function TaskList({ view, english, result }: { view: ExerciseView; english: bool
             <Lightbulb className="size-4" /> {L('General tips', 'Mẹo chung')}
           </button>
           {generalHint && (
-            <Markdown text={docs.hints.general} className="mt-2 space-y-2 rounded-lg bg-accent/5 p-3 text-sm" />
+            <Markdown text={docs.hints.general} className="mt-2 space-y-2 rounded-control bg-accent/5 p-3 text-sm" />
           )}
         </div>
       )}
@@ -129,7 +129,7 @@ function PracticeBrief({ view, english, result }: { view: ExerciseView; english:
       <Markdown text={(english ? view.docsEn : view.docs).instructions} />
       <div
         className={cx(
-          'rounded-xl border p-4',
+          'rounded-card border p-4',
           result?.allPassed ? 'border-success/40 bg-success/5' : result ? 'border-warning/40' : 'border-line',
         )}
         data-testid="code-task-1"
@@ -162,7 +162,7 @@ function PracticeBrief({ view, english, result }: { view: ExerciseView; english:
             {[...tests]
               .sort((a, b) => Number(a.passed) - Number(b.passed))
               .map((x, i) => (
-                <li key={i} className={cx('rounded px-2 py-1', x.passed ? 'text-success' : 'bg-warning/10')}>
+                <li key={i} className={cx('rounded-control px-2 py-1', x.passed ? 'text-success' : 'bg-warning/10')}>
                   <span className="font-medium">
                     {x.passed ? '✓' : '✗'} {x.name}
                   </span>
@@ -421,7 +421,7 @@ export default function ExercisePage() {
         <div className="min-w-0 space-y-3">
           <Suspense
             fallback={
-              <div className="flex h-[420px] items-center justify-center rounded-xl border border-line">
+              <div className="flex h-[420px] items-center justify-center rounded-card border border-line">
                 <Spinner />
               </div>
             }
@@ -467,7 +467,7 @@ export default function ExercisePage() {
           {result && (
             <div
               className={cx(
-                'rounded-xl border p-4 text-sm',
+                'rounded-card border p-4 text-sm',
                 result.allPassed ? 'border-success/40 bg-success/5' : 'border-warning/40 bg-warning/5',
               )}
               data-testid="code-grade"
@@ -506,7 +506,7 @@ export default function ExercisePage() {
             </div>
           )}
           {ai && (
-            <div className="space-y-1 rounded-xl border border-accent/30 bg-accent/5 p-4 text-sm">
+            <div className="space-y-1 rounded-card border border-accent/30 bg-accent/5 p-4 text-sm">
               <Markdown text={ai.explanationVi} />
               <div className="font-medium text-accent">👉 {ai.hint}</div>
             </div>

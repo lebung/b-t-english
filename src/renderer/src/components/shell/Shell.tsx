@@ -114,7 +114,7 @@ function ModeSwitcher() {
         data-testid="mode-switcher"
         data-mode={mode}
         className={cx(
-          'flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-surface-2 max-[900px]:justify-center max-[900px]:px-0',
+          'flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left transition-colors hover:bg-surface-2 max-[900px]:justify-center max-[900px]:px-0',
           open && 'bg-surface-2',
         )}
       >
@@ -134,7 +134,7 @@ function ModeSwitcher() {
           role="menu"
           aria-label={L('Mode', 'Chế độ học')}
           onKeyDown={onMenuKey}
-          className="absolute top-full left-0 z-50 mt-1 w-72 rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-flyout)]"
+          className="absolute top-full left-0 z-50 mt-1 w-72 rounded-card border border-line bg-surface p-1.5 shadow-[var(--shadow-flyout)]"
         >
           <div className="px-2.5 pt-1 pb-1.5 text-[11px] font-semibold text-faint">
             {L('Learning mode', 'Chế độ học')}
@@ -151,7 +151,7 @@ function ModeSwitcher() {
                 onClick={() => choose(m.id)}
                 data-testid={`mode-${m.id}`}
                 className={cx(
-                  'flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors outline-none hover:bg-surface-2 focus-visible:bg-surface-2',
+                  'flex w-full items-center gap-3 rounded-control px-2.5 py-2 text-left transition-colors outline-none hover:bg-surface-2 focus-visible:bg-surface-2',
                   on && 'bg-surface-2',
                 )}
               >
@@ -188,7 +188,7 @@ function Sidebar() {
   const linkCls = ({ isActive }: { isActive: boolean }) =>
     cx(
       // Windows 11 NavigationView: nền nhẹ cho mục chọn và vạch nhấn ngắn bên trái
-      'group relative flex items-center gap-3 rounded-md px-3 py-[7px] text-sm text-text transition-colors max-[900px]:justify-center max-[900px]:px-0',
+      'group relative flex items-center gap-3 rounded-control px-3 py-[7px] text-sm text-text transition-colors max-[900px]:justify-center max-[900px]:px-0',
       isActive
         ? 'bg-surface-2 font-semibold before:absolute before:top-1/2 before:left-0 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-accent'
         : 'hover:bg-surface-2',
@@ -255,7 +255,7 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
       <button
         onClick={onSearch}
         aria-label={L('Search', 'Tìm kiếm')}
-        className="flex h-10 w-full max-w-md min-w-10 items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 text-sm text-faint transition hover:border-line-strong"
+        className="flex h-10 w-full max-w-md min-w-10 items-center gap-2 rounded-control border border-line bg-surface-2 px-3 text-sm text-faint transition hover:border-line-strong"
       >
         <Search className="size-4 shrink-0" />
         <span className="min-w-0 flex-1 truncate text-left">
@@ -280,7 +280,7 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
             onClick={() => navigate('/game')}
             title={L(`${game.streak.current}-day streak`, `Chuỗi ${game.streak.current} ngày`)}
             className={cx(
-              'flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-sm font-bold',
+              'flex items-center gap-1.5 rounded-control px-2.5 py-1.5 text-sm font-bold',
               game.streak.activeToday ? 'text-warning' : 'text-faint',
             )}
           >
@@ -295,7 +295,7 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
               className="flex w-44 shrink-0 items-center gap-2.5 text-left max-[700px]:w-auto"
               title={`${game.xpIntoLevel}/${game.xpForNextLevel} XP`}
             >
-              <div className="flex size-9 items-center justify-center rounded-xl bg-accent/15 text-sm font-bold text-accent">
+              <div className="flex size-9 items-center justify-center rounded-control bg-accent/15 text-sm font-bold text-accent">
                 {game.level}
               </div>
               <div className="min-w-0 flex-1 max-[700px]:hidden">
@@ -364,7 +364,7 @@ export function Shell({ children, bare }: { children: ReactNode; bare?: boolean 
         {!bare && <UpdateBanner />}
         {/* Nội dung nằm trên lớp phía trên nền Mica, như Settings của Windows 11 */}
         <main
-          className={cx('flex-1 overflow-y-auto', !bare && 'rounded-tl-lg border-t border-l border-line bg-layer')}
+          className={cx('flex-1 overflow-y-auto', !bare && 'rounded-tl-control border-t border-l border-line bg-layer')}
           id="main-scroll"
         >
           <AnimatePresence mode="wait">

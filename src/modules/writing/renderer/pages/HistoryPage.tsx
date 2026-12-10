@@ -139,7 +139,7 @@ export default function HistoryPage() {
                       onClick={() => navigate(`/writing/result/${h.id}`)}
                       className="flex items-center gap-4 p-4"
                     >
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
                         <meta.icon className="size-5" />
                       </span>
                       <div className="min-w-0 flex-1">

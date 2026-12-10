@@ -80,7 +80,7 @@ export function ReportsList({ tabs = true }: { tabs?: boolean }) {
               key={r.key}
               type="button"
               onClick={() => navigate(reportPath(r.key))}
-              className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-left shadow-card active:bg-surface-2"
+              className="flex w-full items-center gap-3 rounded-card border border-line bg-surface p-4 text-left shadow-card active:bg-surface-2"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5 text-xs text-faint">

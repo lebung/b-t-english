@@ -153,11 +153,11 @@ export default function IstqbLessonPage() {
             <Panel title="Dễ nhầm" icon={Shuffle} tone="info">
               <div className="grid gap-3 md:grid-cols-2">
                 {l.confuseVi.map((c, i) => (
-                  <div key={i} className="rounded-xl border border-line bg-surface-2/50 p-3 text-sm">
+                  <div key={i} className="rounded-card border border-line bg-surface-2/50 p-3 text-sm">
                     <p className="flex flex-wrap items-center gap-1.5 font-semibold" lang="en">
-                      <span className="rounded-md bg-surface-3 px-1.5">{c.a}</span>
+                      <span className="rounded-control bg-surface-3 px-1.5">{c.a}</span>
                       <span className="text-faint">↔</span>
-                      <span className="rounded-md bg-surface-3 px-1.5">{c.b}</span>
+                      <span className="rounded-control bg-surface-3 px-1.5">{c.b}</span>
                     </p>
                     <p className="mt-1.5 text-muted">{c.noteVi}</p>
                   </div>
@@ -184,7 +184,7 @@ export default function IstqbLessonPage() {
               <span
                 key={t.slug}
                 title={t.definition}
-                className="rounded-md border border-line bg-surface-2/50 px-2 py-0.5 text-xs"
+                className="rounded-control border border-line bg-surface-2/50 px-2 py-0.5 text-xs"
               >
                 <span lang="en">{t.name}</span> <span className="text-faint">· {t.termVi}</span>
               </span>
@@ -200,7 +200,7 @@ export default function IstqbLessonPage() {
           <button
             type="button"
             onClick={() => navigate(`/istqb/learn/${data.prev}`)}
-            className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-left transition-colors hover:border-line-strong"
+            className="flex items-center gap-3 rounded-card border border-line bg-surface p-4 text-left transition-colors hover:border-line-strong"
           >
             <ArrowLeft className="size-4 shrink-0 text-muted" />
             <span>
@@ -216,7 +216,7 @@ export default function IstqbLessonPage() {
             type="button"
             onClick={() => navigate(`/istqb/learn/${data.next}`)}
             data-testid="istqb-lesson-next"
-            className="flex items-center justify-end gap-3 rounded-2xl border border-line bg-surface p-4 text-right transition-colors hover:border-line-strong"
+            className="flex items-center justify-end gap-3 rounded-card border border-line bg-surface p-4 text-right transition-colors hover:border-line-strong"
           >
             <span>
               <span className="block text-xs text-muted">Bài tiếp theo</span>

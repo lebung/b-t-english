@@ -126,7 +126,7 @@ export default function IstqbLearn() {
                 aria-pressed={on}
                 onClick={() => setOnly(on ? null : s)}
                 className={cx(
-                  'flex min-h-11 items-center gap-1.5 rounded-lg border px-2.5 text-sm',
+                  'flex min-h-11 items-center gap-1.5 rounded-control border px-2.5 text-sm',
                   on ? 'border-accent bg-accent/10 text-text' : 'border-line text-muted',
                 )}
               >
@@ -204,7 +204,7 @@ export default function IstqbLearn() {
                     <div className="flex items-start gap-2.5">
                       <span
                         className={cx(
-                          'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg',
+                          'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-control',
                           softTone(STATUS_TONE[status]),
                         )}
                         title={LEARN_STATUS_VI[status].vi}
@@ -234,7 +234,7 @@ export default function IstqbLearn() {
         )
       })}
       {nothing && (
-        <p className="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">
+        <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-muted">
           <GraduationCap className="mx-auto mb-2 size-6 text-faint" />
           {only
             ? `Không có LO nào ở trạng thái “${LEARN_STATUS_VI[only].vi}”${chapter ? ` trong chương ${chapter}` : ''}${query ? ' khớp từ khoá' : ''}.`

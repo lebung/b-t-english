@@ -178,7 +178,7 @@ function Runner() {
           <span className="flex-1" />
           <span
             className={cx(
-              'inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono text-sm',
+              'inline-flex items-center gap-1 rounded-control px-2 py-1 font-mono text-sm',
               remaining < 600 ? 'bg-danger/15 text-danger' : 'bg-surface-2',
             )}
           >
@@ -188,7 +188,7 @@ function Runner() {
           <button
             onClick={() => setGrid(true)}
             aria-label="Danh sách câu"
-            className="inline-flex size-10 items-center justify-center rounded-md text-muted active:bg-surface-2"
+            className="inline-flex size-10 items-center justify-center rounded-control text-muted active:bg-surface-2"
           >
             <Grid3x3 className="size-5" />
           </button>
@@ -248,7 +248,7 @@ function Runner() {
                 setGrid(false)
               }}
               className={cx(
-                'relative h-11 rounded-lg border text-sm font-semibold',
+                'relative h-11 rounded-control border text-sm font-semibold',
                 n === i ? 'border-accent ring-2 ring-accent/40' : 'border-line',
                 run.answers[id]?.length ? 'bg-accent/15 text-accent' : 'bg-surface text-muted',
               )}

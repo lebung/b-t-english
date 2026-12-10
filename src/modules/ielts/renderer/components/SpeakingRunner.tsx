@@ -136,7 +136,7 @@ export function SpeakingRunner({
             {step.question}
           </p>
           {step.bullets && (
-            <div className="rounded-lg border border-line bg-surface-2 p-4 text-sm">
+            <div className="rounded-control border border-line bg-surface-2 p-4 text-sm">
               <div className="mb-1 font-medium">{L('You should say:', 'Bạn nên nói về:')}</div>
               <ul className="list-disc space-y-1 pl-5">
                 {step.bullets.map((b) => (

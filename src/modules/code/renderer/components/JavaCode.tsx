@@ -59,7 +59,7 @@ export function Highlighted({ code }: { code: string }) {
   )
 }
 
-const BOX = 'rounded-xl border border-line bg-surface-2/70 font-code text-[13px] leading-6'
+const BOX = 'rounded-card border border-line bg-surface-2/70 font-code text-[13px] leading-6'
 
 // Chương trình chỉ đọc có số dòng; marks tô sáng các dòng (vd lỗi biên dịch)
 export function CodeBlock({

@@ -143,7 +143,7 @@ export function AboutSettings() {
       </Card>
 
       <Modal open={logs !== null} onClose={() => setLogs(null)} title={L('Application log', 'Nhật ký ứng dụng')} wide>
-        <pre className="max-h-[60vh] overflow-auto rounded-xl bg-surface-2 p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-muted">
+        <pre className="max-h-[60vh] overflow-auto rounded-card bg-surface-2 p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-muted">
           {logs || L('(empty)', '(trống)')}
         </pre>
       </Modal>

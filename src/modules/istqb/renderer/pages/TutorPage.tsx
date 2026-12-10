@@ -96,7 +96,7 @@ export default function IstqbTutorPage() {
         <div className="min-w-0 space-y-4">
           {context && (
             <p
-              className="flex items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-sm text-muted"
+              className="flex items-center gap-2 rounded-card border border-accent/40 bg-accent/10 px-3 py-2 text-sm text-muted"
               data-testid="istqb-tutor-context"
             >
               <Target className="size-4 shrink-0 text-accent" />
@@ -115,7 +115,7 @@ export default function IstqbTutorPage() {
                     type="button"
                     onClick={() => void send(s)}
                     disabled={busy}
-                    className="flex items-start gap-2.5 rounded-xl border border-line bg-surface p-3 text-left text-sm transition-colors hover:border-accent/60 hover:bg-surface-2"
+                    className="flex items-start gap-2.5 rounded-card border border-line bg-surface p-3 text-left text-sm transition-colors hover:border-accent/60 hover:bg-surface-2"
                   >
                     <Lightbulb className="mt-0.5 size-4 shrink-0 text-accent" />
                     {s}
@@ -127,7 +127,7 @@ export default function IstqbTutorPage() {
           {view?.messages.map((m) =>
             m.role === 'user' ? (
               <div key={m.id} className="flex justify-end">
-                <p className="max-w-[80%] rounded-2xl bg-accent px-4 py-2 text-[15px] whitespace-pre-wrap text-accent-ink">
+                <p className="max-w-[80%] rounded-card bg-accent px-4 py-2 text-[15px] whitespace-pre-wrap text-accent-ink">
                   {m.text}
                 </p>
               </div>
@@ -138,7 +138,7 @@ export default function IstqbTutorPage() {
           <div ref={bottom} />
           {err && <p className="text-sm text-danger">{err}</p>}
           <form
-            className="sticky bottom-0 -mx-1 flex items-end gap-2 rounded-2xl border border-line bg-layer/95 p-2 backdrop-blur"
+            className="sticky bottom-0 -mx-1 flex items-end gap-2 rounded-card border border-line bg-layer/95 p-2 backdrop-blur"
             onSubmit={(e) => {
               e.preventDefault()
               void send(text)
@@ -183,7 +183,7 @@ export default function IstqbTutorPage() {
               type="button"
               onClick={() => navigate(`/istqb/tutor?thread=${t.thread}`)}
               className={cx(
-                'block w-full rounded-lg border px-3 py-2 text-left text-sm hover:border-accent',
+                'block w-full rounded-control border px-3 py-2 text-left text-sm hover:border-accent',
                 view?.thread === t.thread ? 'border-accent' : 'border-line',
               )}
             >

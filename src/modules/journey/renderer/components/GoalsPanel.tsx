@@ -135,7 +135,7 @@ export function GoalsPanel() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="group rounded-xl border border-line bg-surface-2/50 p-3"
+                  className="group rounded-card border border-line bg-surface-2/50 p-3"
                 >
                   <div className="flex items-start gap-3">
                     <button
@@ -212,7 +212,7 @@ export function GoalsPanel() {
           </AnimatePresence>
         </ul>
       ) : (
-        <p className="rounded-xl border border-dashed border-line p-4 text-center text-sm text-faint">
+        <p className="rounded-card border border-dashed border-line p-4 text-center text-sm text-faint">
           {L(
             'Set a goal such as "Study 600 minutes this month" – progress updates automatically.',
             'Đặt một mục tiêu như "Học 600 phút trong tháng này" – tiến độ tự cập nhật.',

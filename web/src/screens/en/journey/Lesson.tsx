@@ -76,7 +76,7 @@ function Pattern({ text }: { text: string }) {
         .filter(Boolean)
         .map((p, i) =>
           p.startsWith('{') && p.endsWith('}') ? (
-            <span key={i} className="mx-0.5 rounded-md bg-accent/15 px-1.5 py-0.5 font-mono text-xs text-accent">
+            <span key={i} className="mx-0.5 rounded-control bg-accent/15 px-1.5 py-0.5 font-mono text-xs text-accent">
               {p.slice(1, -1)}
             </span>
           ) : (
@@ -260,7 +260,7 @@ export default function Lesson() {
                   type="button"
                   aria-label={`Nghe “${w.word}”`}
                   onClick={() => speak(w.word)}
-                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-accent active:bg-surface-2"
+                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-accent active:bg-surface-2"
                 >
                   <Volume2 className="size-5" />
                 </button>

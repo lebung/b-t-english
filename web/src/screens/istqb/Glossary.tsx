@@ -30,7 +30,7 @@ function TermBody({ t, onOpen }: { t: GlossaryEntry; onOpen: (slug: string) => v
       <blockquote className="border-l-4 border-accent/50 pl-3 italic">{t.definition}</blockquote>
       {t.explainVi && <p>{t.explainVi}</p>}
       {t.exampleVi && (
-        <p className="rounded-lg bg-surface-2 px-3 py-2 text-muted">
+        <p className="rounded-control bg-surface-2 px-3 py-2 text-muted">
           <span className="font-semibold text-text">Ví dụ: </span>
           {t.exampleVi}
         </p>
@@ -42,7 +42,7 @@ function TermBody({ t, onOpen }: { t: GlossaryEntry; onOpen: (slug: string) => v
             <button
               key={c.slug}
               onClick={() => onOpen(c.slug)}
-              className="block w-full rounded-lg border border-line px-3 py-2 text-left active:bg-surface-2"
+              className="block w-full rounded-control border border-line px-3 py-2 text-left active:bg-surface-2"
             >
               <span className="font-semibold text-accent">{TERM_BY_SLUG.get(c.slug)?.name ?? c.slug}</span>
               <span className="block text-muted">{c.noteVi}</span>
@@ -65,7 +65,7 @@ function TermBody({ t, onOpen }: { t: GlossaryEntry; onOpen: (slug: string) => v
         href={tbokUrl(t.name)}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-sm font-semibold text-accent active:bg-surface-2"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-sm font-semibold text-accent active:bg-surface-2"
         data-testid="istqb-term-tbok"
       >
         <ExternalLink className="size-4" /> Tra trong TBoK (trang ISTQB)
@@ -155,7 +155,7 @@ function Lookup() {
                 key={w.slug}
                 type="button"
                 onClick={() => openTerm(w.slug)}
-                className="min-h-11 shrink-0 rounded-lg border border-line px-3 text-sm active:bg-surface-2"
+                className="min-h-11 shrink-0 rounded-control border border-line px-3 text-sm active:bg-surface-2"
               >
                 {w.name}{' '}
                 <span className="text-danger">
@@ -336,7 +336,7 @@ function Quiz() {
               onClick={() => answer(o.slug)}
               disabled={!!chosen}
               className={cx(
-                'flex w-full items-start gap-2 rounded-xl border px-3 py-3 text-left text-sm leading-snug',
+                'flex w-full items-start gap-2 rounded-card border px-3 py-3 text-left text-sm leading-snug',
                 chosen && right
                   ? 'border-success/60 bg-success/10'
                   : picked

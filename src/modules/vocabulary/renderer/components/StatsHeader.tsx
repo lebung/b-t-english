@@ -62,7 +62,7 @@ function ForecastChart({ forecast }: { forecast: VocabStats['forecast'] }) {
   const bw = days.length ? (W - gap * (days.length - 1)) / days.length : 0
   const total = days.reduce((s, d) => s + d.count, 0)
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4" data-testid="vocab-forecast">
+    <div className="rounded-card border border-line bg-surface p-4" data-testid="vocab-forecast">
       <div className="mb-2 flex items-center justify-between text-xs font-semibold text-muted">
         <span>{L('14-day forecast', 'Dự báo 14 ngày')}</span>
         <span className="font-normal normal-case">{L(`${total} reviews`, `${total} lượt ôn`)}</span>

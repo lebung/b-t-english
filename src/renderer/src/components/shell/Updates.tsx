@@ -137,7 +137,7 @@ export function UpdateBanner() {
       {!status.installWhenReady && (
         <button
           type="button"
-          className="rounded p-1 text-muted hover:bg-surface-2 hover:text-text"
+          className="rounded-control p-1 text-muted hover:bg-surface-2 hover:text-text"
           aria-label={L('Later', 'Để sau')}
           title={L('Later', 'Để sau')}
           onClick={dismiss}
@@ -229,7 +229,7 @@ export function UpdateCard() {
       </div>
 
       {hasUpdate && (
-        <div className="mt-4 rounded-xl border border-accent/30 bg-accent/10 p-4">
+        <div className="mt-4 rounded-card border border-accent/30 bg-accent/10 p-4">
           {s.state === 'downloading' && <ProgressBar value={s.percent ?? 0} max={100} className="mb-3" />}
           <div className="flex flex-wrap items-center gap-2">
             <InstallButton status={s} />

@@ -75,7 +75,7 @@ export function ReaderSettingsButton({
         type="button"
         aria-label="Cỡ chữ và giao diện đọc"
         onClick={() => setOpen(true)}
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted active:bg-surface-2"
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
       >
         <Type className="size-5" />
       </button>
@@ -188,7 +188,7 @@ function Paragraph({
   const segments = useMemo(() => segmentByHighlights(text, highlights), [text, highlights])
   let offset = 0
   return (
-    <p data-p={index} className={cx('mb-[0.9em] break-words', active && 'rounded-md bg-accent/10')}>
+    <p data-p={index} className={cx('mb-[0.9em] break-words', active && 'rounded-control bg-accent/10')}>
       {segments.map((seg, si) => {
         const start = offset
         offset += seg.text.length
@@ -210,7 +210,7 @@ function Paragraph({
             key={si}
             data-h={seg.highlight.key}
             className={cx(
-              'rounded-sm text-inherit',
+              'rounded-control text-inherit',
               HIGHLIGHT_CLASS[seg.highlight.color],
               seg.highlight.note && 'underline decoration-dotted',
             )}
@@ -260,7 +260,7 @@ export function ReaderText({
   return (
     <div
       onClick={click}
-      className={cx('rounded-2xl px-1 py-2', prefs.serif ? 'font-serif' : 'font-sans', highlightMode && 'cursor-text')}
+      className={cx('rounded-card px-1 py-2', prefs.serif ? 'font-serif' : 'font-sans', highlightMode && 'cursor-text')}
       style={readerStyle(prefs)}
     >
       {paragraphs.map((p, i) => (
@@ -333,7 +333,7 @@ export function ReadAlongBar({ ra, from }: { ra: ReturnType<typeof useReadAlong>
           ra.setRate(Number(e.target.value))
           ra.stop()
         }}
-        className="h-11 rounded-md border border-line bg-surface-2 px-2 text-base"
+        className="h-11 rounded-control border border-line bg-surface-2 px-2 text-base"
       >
         {[0.75, 0.9, 1, 1.15].map((r) => (
           <option key={r} value={r}>
@@ -424,7 +424,7 @@ export function SentenceSheet({
 
   return (
     <Sheet open={!!tap} onClose={onClose} title={existing ? 'Đoạn đã tô sáng' : 'Câu đã chọn'}>
-      <p className="rounded-md border-l-2 border-accent bg-surface-2 px-3 py-2 text-base">{text}</p>
+      <p className="rounded-control border-l-2 border-accent bg-surface-2 px-3 py-2 text-base">{text}</p>
       <div className="mt-3 text-sm text-muted">Tô sáng</div>
       <div className="mt-1 flex gap-2">
         {HIGHLIGHT_COLORS.map((c) => (
@@ -455,7 +455,7 @@ export function SentenceSheet({
           value={note}
           onChange={(e) => setNote(e.target.value)}
           maxLength={2000}
-          className="w-full rounded-md border border-line bg-surface-2 px-3 py-2 text-base outline-none focus:border-accent"
+          className="w-full rounded-control border border-line bg-surface-2 px-3 py-2 text-base outline-none focus:border-accent"
           placeholder="Ý của bạn về câu này"
         />
       </label>

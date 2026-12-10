@@ -67,7 +67,7 @@ export function GrammarPanel({ text, onChange }: { text: string; onChange: (t: s
   const stale = checkedText !== null && checkedText !== text
 
   return (
-    <div className="rounded-2xl border border-line p-4" data-testid="grammar-panel">
+    <div className="rounded-card border border-line p-4" data-testid="grammar-panel">
       <div className="flex flex-wrap items-center gap-3">
         <SpellCheck2 className="size-5 text-accent" />
         <div className="min-w-0 flex-1">
@@ -147,7 +147,7 @@ export function GrammarPanel({ text, onChange }: { text: string; onChange: (t: s
                 return (
                   <div
                     key={`${m.offset}-${i}`}
-                    className={cx('rounded-xl border p-3 text-sm', TONE[m.category] ?? 'border-line')}
+                    className={cx('rounded-card border p-3 text-sm', TONE[m.category] ?? 'border-line')}
                   >
                     <div className="mb-1 flex items-center gap-2">
                       <Badge tone="neutral">{m.categoryVi}</Badge>
@@ -164,7 +164,7 @@ export function GrammarPanel({ text, onChange }: { text: string; onChange: (t: s
                     </div>
                     <div className="text-muted">
                       …{before}
-                      <mark className="rounded bg-warning/30 px-0.5 text-text">{wrong || '∅'}</mark>
+                      <mark className="rounded-control bg-warning/30 px-0.5 text-text">{wrong || '∅'}</mark>
                       {after}…
                     </div>
                     <div className="mt-1">{m.message}</div>

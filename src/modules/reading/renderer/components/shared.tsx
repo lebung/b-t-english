@@ -36,7 +36,7 @@ export function CategoryCover({ category, className }: { category: Category; cla
   return (
     <div
       aria-hidden
-      className={`relative flex items-center justify-center overflow-hidden rounded-xl bg-accent/10 text-accent ${className ?? ''}`}
+      className={`relative flex items-center justify-center overflow-hidden rounded-card bg-accent/10 text-accent ${className ?? ''}`}
     >
       <svg className="absolute inset-0 size-full opacity-40" viewBox="0 0 100 60" preserveAspectRatio="none">
         <path d="M0 45 Q 25 30 50 42 T 100 36 V60 H0 Z" fill="var(--accent)" opacity="0.12" />

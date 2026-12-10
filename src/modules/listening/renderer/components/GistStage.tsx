@@ -65,7 +65,7 @@ export function GistStage({
 
   return (
     <div className="space-y-5" data-testid="listening-gist">
-      <div className="rounded-2xl border border-line bg-surface p-5">
+      <div className="rounded-card border border-line bg-surface p-5">
         <div className="mb-3 flex items-center gap-2 text-sm text-muted">
           <EyeOff className="size-4" />
           {L(
@@ -81,7 +81,7 @@ export function GistStage({
                 key={i}
                 onClick={() => void player.playLine(i)}
                 className={cx(
-                  'rounded-lg border px-2.5 py-1 text-xs transition',
+                  'rounded-control border px-2.5 py-1 text-xs transition',
                   player.current === i && player.playing
                     ? 'border-accent bg-accent/15 text-accent'
                     : 'border-line text-muted hover:border-line-strong hover:text-text',

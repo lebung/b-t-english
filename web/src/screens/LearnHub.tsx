@@ -154,7 +154,7 @@ export function LearnHub() {
       {GROUPS.map((g) => (
         <section key={g.title}>
           <SectionTitle>{g.title}</SectionTitle>
-          <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+          <div className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
             {g.items.map((it) => {
               const n = it.modules.reduce((a, m) => a + (counts.get(m) ?? 0), 0)
               return (
@@ -164,7 +164,7 @@ export function LearnHub() {
                   className="flex min-h-16 items-center gap-3 px-4 py-3 active:bg-surface-2"
                   data-testid={`hub-${it.to.slice(1)}`}
                 >
-                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/12 text-accent">
+                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-control bg-accent/12 text-accent">
                     {it.icon}
                   </span>
                   <span className="min-w-0 flex-1">

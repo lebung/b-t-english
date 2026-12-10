@@ -45,9 +45,9 @@ export function MistakesPanel({ limit = 50, compact }: { limit?: number; compact
   return (
     <ul className="space-y-2" data-testid="tutor-mistakes">
       {items.map((m) => (
-        <li key={m.id} className="group flex items-start gap-3 rounded-xl border border-line bg-surface-2 p-3">
+        <li key={m.id} className="group flex items-start gap-3 rounded-card border border-line bg-surface-2 p-3">
           <div
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-warning/15 text-sm font-bold text-warning"
+            className="flex size-8 shrink-0 items-center justify-center rounded-control bg-warning/15 text-sm font-bold text-warning"
             title={L('Times seen', 'Số lần gặp')}
           >
             ×{m.count}

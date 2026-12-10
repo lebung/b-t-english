@@ -244,7 +244,7 @@ export function DictationStage({
         key={`${variant}-${idx}`}
         initial={{ opacity: 0, x: 12 }}
         animate={{ opacity: 1, x: 0 }}
-        className="rounded-2xl border border-line bg-surface p-5"
+        className="rounded-card border border-line bg-surface p-5"
       >
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <Button
@@ -300,7 +300,7 @@ export function DictationStage({
                     {showAnswer ? (
                       <span
                         className={cx(
-                          'rounded px-1 font-semibold',
+                          'rounded-control px-1 font-semibold',
                           res && res !== 'wrong' && !state.revealed
                             ? 'bg-success/15 text-success'
                             : 'bg-accent/15 text-accent',
@@ -340,7 +340,7 @@ export function DictationStage({
         )}
 
         {variant === 'dictation' && check && (
-          <div className="mt-4 rounded-xl border border-line bg-surface-2 p-4">
+          <div className="mt-4 rounded-card border border-line bg-surface-2 p-4">
             <DiffView tokens={check.tokens} showExpected={state.done} />
             <p className={cx('mt-3 text-sm', check.accepted ? 'text-success' : 'text-muted')}>
               {check.accepted
@@ -371,7 +371,7 @@ export function DictationStage({
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="mt-4 rounded-xl border border-line p-4"
+            className="mt-4 rounded-card border border-line p-4"
           >
             <div className="flex items-center gap-2 text-sm font-medium">
               {state.revealed ? (

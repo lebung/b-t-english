@@ -78,11 +78,11 @@ export default function VoaPage() {
                 onClick={() => navigate(`/voa/${l.id}`)}
                 data-testid={`voa-lesson-${l.id}`}
                 className={cx(
-                  'flex items-center gap-3 rounded-xl border p-3 text-left transition hover:border-line-strong',
+                  'flex items-center gap-3 rounded-card border p-3 text-left transition hover:border-line-strong',
                   l.done ? 'border-success/30 bg-success/5' : 'border-line',
                 )}
               >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-2 font-semibold tabular-nums">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-surface-2 font-semibold tabular-nums">
                   {l.n}
                 </span>
                 <span className="min-w-0 flex-1">

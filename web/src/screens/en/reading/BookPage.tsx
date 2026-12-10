@@ -263,7 +263,7 @@ function Notebook({
                   <div className="text-xs text-faint">
                     Chương {n.idx + 1}: {n.chapterTitle}
                   </div>
-                  <div className={cx('mt-0.5 rounded-sm text-sm', HIGHLIGHT_CLASS[n.color])}>{n.text}</div>
+                  <div className={cx('mt-0.5 rounded-control text-sm', HIGHLIGHT_CLASS[n.color])}>{n.text}</div>
                   {n.note && <div className="mt-0.5 text-xs text-accent">{n.note}</div>}
                 </Link>
               </li>
@@ -353,7 +353,7 @@ function BookSearch({
                   </div>
                   <div className="text-sm">
                     {h.before}
-                    <mark className="rounded-sm bg-warning/30 text-inherit">{h.match}</mark>
+                    <mark className="rounded-control bg-warning/30 text-inherit">{h.match}</mark>
                     {h.after}
                   </div>
                 </Link>

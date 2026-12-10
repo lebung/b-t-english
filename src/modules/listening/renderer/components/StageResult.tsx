@@ -29,7 +29,7 @@ export function StageResult({
   const L = useL()
   if (pending)
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-5 text-sm text-muted">
+      <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-5 text-sm text-muted">
         <Spinner /> {L('Saving your result…', 'Đang lưu kết quả…')}
       </div>
     )
@@ -40,7 +40,7 @@ export function StageResult({
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="flex flex-wrap items-center gap-5 rounded-2xl border border-line bg-surface p-5"
+      className="flex flex-wrap items-center gap-5 rounded-card border border-line bg-surface p-5"
       data-testid="listening-stage-result"
     >
       <ProgressRing value={acc} size={76}>

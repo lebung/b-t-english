@@ -194,7 +194,7 @@ function Review({ items }: { items: ReviewItem[] }) {
             </div>
             {it.explanation && <p className="text-muted">{it.explanation}</p>}
             {(it.evidence || it.where) && (
-              <blockquote className="flex gap-2 rounded-md bg-surface-2 p-2 text-xs">
+              <blockquote className="flex gap-2 rounded-control bg-surface-2 p-2 text-xs">
                 <Quote className="size-3.5 shrink-0 text-faint" />
                 <span>{it.evidence || it.where}</span>
               </blockquote>

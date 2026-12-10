@@ -230,7 +230,7 @@ export function TelegramServerPanel() {
                   {L('Open ', 'Mở ')}
                   <b className="text-text">{st.serverBot ? `@${st.serverBot}` : L('the server bot', 'bot server')}</b>
                   {L(' in Telegram and send ', ' trong Telegram và gửi ')}
-                  <code className="rounded bg-surface-3 px-1">/start &lt;{L('code', 'mã')}&gt;</code>
+                  <code className="rounded-control bg-surface-3 px-1">/start &lt;{L('code', 'mã')}&gt;</code>
                   {L(' (valid for 15 minutes).', ' (mã có hiệu lực 15 phút).')}
                 </li>
               </ol>
@@ -245,12 +245,12 @@ export function TelegramServerPanel() {
               </Button>
               {code && (
                 <div className="space-y-2" data-testid="tg-server-code">
-                  <div className="inline-flex items-center rounded-xl border border-line bg-surface-2 px-6 py-3 font-mono text-4xl font-semibold tracking-[0.3em] text-text">
+                  <div className="inline-flex items-center rounded-card border border-line bg-surface-2 px-6 py-3 font-mono text-4xl font-semibold tracking-[0.3em] text-text">
                     {code.code}
                   </div>
                   <p className="text-sm">
                     {L('Send this to the bot: ', 'Gửi cho bot: ')}
-                    <code className="rounded bg-surface-3 px-1">{code.startCommand}</code>{' '}
+                    <code className="rounded-control bg-surface-3 px-1">{code.startCommand}</code>{' '}
                     <button
                       className="inline-flex items-center gap-1 text-accent hover:underline"
                       onClick={() => void copy(code.startCommand)}

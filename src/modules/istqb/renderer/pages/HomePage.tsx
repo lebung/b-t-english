@@ -46,14 +46,14 @@ function ModeCard({
   return (
     <div
       className={cx(
-        'flex flex-col rounded-xl border p-4',
+        'flex flex-col rounded-card border p-4',
         primary ? 'border-accent/50 bg-accent/[0.06]' : 'border-line bg-surface-2/40',
       )}
     >
       <div className="flex items-center gap-2.5">
         <span
           className={cx(
-            'flex size-8 shrink-0 items-center justify-center rounded-lg',
+            'flex size-8 shrink-0 items-center justify-center rounded-control',
             primary ? 'bg-accent text-accent-ink' : 'bg-surface-3 text-muted',
           )}
         >
@@ -140,7 +140,7 @@ export default function IstqbHomePage() {
     <div className="mx-auto max-w-6xl space-y-6" data-testid="page-istqb">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="flex size-12 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+          <div className="flex size-12 items-center justify-center rounded-card bg-accent/15 text-accent">
             <BookCheck className="size-6" />
           </div>
           <div>
@@ -164,8 +164,8 @@ export default function IstqbHomePage() {
       <TodayStrip />
 
       {data.inProgress && (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-accent/50 bg-accent/10 p-4">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-accent text-accent-ink">
+        <div className="flex flex-wrap items-center gap-3 rounded-card border border-accent/50 bg-accent/10 p-4">
+          <span className="flex size-10 items-center justify-center rounded-control bg-accent text-accent-ink">
             <PlayCircle className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
@@ -255,7 +255,7 @@ export default function IstqbHomePage() {
             actions={
               <div className="flex flex-wrap items-center gap-3">
                 <div
-                  className="inline-flex rounded-md border border-line p-0.5 text-sm"
+                  className="inline-flex rounded-control border border-line p-0.5 text-sm"
                   role="radiogroup"
                   aria-label="Ngôn ngữ thi"
                   data-testid="istqb-exam-lang"
@@ -273,7 +273,7 @@ export default function IstqbHomePage() {
                       aria-checked={examLang === v}
                       onClick={() => setExamLang(v)}
                       className={cx(
-                        'whitespace-nowrap rounded px-3 py-1',
+                        'whitespace-nowrap rounded-control px-3 py-1',
                         examLang === v ? 'bg-accent text-accent-ink font-semibold' : 'text-muted hover:text-text',
                       )}
                     >
@@ -399,7 +399,7 @@ export default function IstqbHomePage() {
             testId="istqb-chapters"
           >
             {priority.length > 0 && (
-              <p className="mb-3 rounded-lg bg-warning/10 px-3 py-2 text-sm">
+              <p className="mb-3 rounded-control bg-warning/10 px-3 py-2 text-sm">
                 <Flag className="mr-1.5 inline size-4 text-warning" />
                 Nên ưu tiên ôn: {priority.map((c) => `Chương ${c.n} (${c.stat!.pct}%)`).join(', ')}.
               </p>
@@ -451,11 +451,11 @@ export default function IstqbHomePage() {
                       <button
                         type="button"
                         onClick={() => navigate(`/istqb/result/${a.id}`)}
-                        className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-surface-2"
+                        className="flex w-full items-center gap-3 rounded-control px-2 py-2 text-left transition-colors hover:bg-surface-2"
                       >
                         <span
                           className={cx(
-                            'flex size-10 shrink-0 items-center justify-center rounded-lg font-display text-sm font-semibold tabular-nums',
+                            'flex size-10 shrink-0 items-center justify-center rounded-control font-display text-sm font-semibold tabular-nums',
                             a.passed ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger',
                           )}
                         >

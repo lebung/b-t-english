@@ -27,7 +27,7 @@ export function GlossaryPanel({ glossary, passageId }: { glossary: GlossaryEntry
   return (
     <ul className="space-y-2" data-testid="reading-glossary">
       {glossary.map((g) => (
-        <li key={g.word} className="rounded-xl border border-line bg-surface-2 p-3">
+        <li key={g.word} className="rounded-card border border-line bg-surface-2 p-3">
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="font-display text-base font-semibold">{g.word}</div>
@@ -89,9 +89,9 @@ export function NotesPanel({
   return (
     <ul className="space-y-2" data-testid="reading-notes">
       {highlights.map((h) => (
-        <li key={h.id} className="rounded-xl border border-line bg-surface-2 p-3 text-sm">
+        <li key={h.id} className="rounded-card border border-line bg-surface-2 p-3 text-sm">
           <button className="block w-full text-left" onClick={() => onJump(h)}>
-            <span className={cx('rounded px-0.5 box-decoration-clone', HIGHLIGHT_CLASS[h.color])}>“{h.text}”</span>
+            <span className={cx('rounded-control px-0.5 box-decoration-clone', HIGHLIGHT_CLASS[h.color])}>“{h.text}”</span>
           </button>
           {editing === h.id ? (
             <div className="mt-2 space-y-2">
@@ -222,7 +222,7 @@ export function ExplainModal({
               <div className="mb-1 text-xs font-semibold text-muted">{L('Useful phrases', 'Cụm từ hữu ích')}</div>
               <ul className="flex flex-wrap gap-2">
                 {result.keyPhrases.map((k, i) => (
-                  <li key={i} className="rounded-lg border border-line bg-surface-2 px-2 py-1">
+                  <li key={i} className="rounded-control border border-line bg-surface-2 px-2 py-1">
                     <span className="font-medium">{k.phrase}</span> <span className="text-muted">– {k.meaningVi}</span>
                   </li>
                 ))}
@@ -329,7 +329,7 @@ export function RetellPanel({ passageId }: { passageId: string }) {
           {result.languageCorrections.length > 0 && (
             <ul className="space-y-1.5">
               {result.languageCorrections.map((c, i) => (
-                <li key={i} className="rounded-lg bg-surface-2 p-2">
+                <li key={i} className="rounded-control bg-surface-2 p-2">
                   <span className="text-danger line-through">{c.original}</span> →{' '}
                   <span className="font-medium text-success">{c.better}</span>
                   <div className="text-xs text-muted">{c.explanationVi}</div>
@@ -339,7 +339,7 @@ export function RetellPanel({ passageId }: { passageId: string }) {
           )}
           <div>
             <div className="mb-1 text-xs font-semibold text-muted">{L('Model retelling', 'Bài kể mẫu')}</div>
-            <p className="rounded-xl border border-line bg-surface-2 p-3 leading-relaxed">
+            <p className="rounded-card border border-line bg-surface-2 p-3 leading-relaxed">
               <InteractiveText text={result.improvedVersion} sourceModule="reading" sourceRef={passageId} />
             </p>
           </div>

@@ -335,7 +335,7 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
                     onClick={() => setSelected(idx)}
                     title={err ? `${err.correction} – ${err.explanationVi}` : undefined}
                     className={cx(
-                      'rounded px-0.5 underline decoration-danger decoration-wavy underline-offset-4 transition hover:bg-danger/10',
+                      'rounded-control px-0.5 underline decoration-danger decoration-wavy underline-offset-4 transition hover:bg-danger/10',
                       selected === idx && 'bg-danger/15',
                     )}
                   >
@@ -376,7 +376,7 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
                           setTab('marked')
                         }}
                         className={cx(
-                          'w-full rounded-xl border p-3 text-left text-sm transition',
+                          'w-full rounded-card border p-3 text-left text-sm transition',
                           selected === i
                             ? 'border-accent bg-accent/10'
                             : 'border-line bg-surface-2 hover:border-line-strong',
@@ -406,7 +406,7 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
           <Section title={L('Sound more natural', 'Diễn đạt tự nhiên hơn')} className="mb-0">
             <ul className="space-y-2">
               {fb.naturalAlternatives.map((a, i) => (
-                <li key={i} className="rounded-xl border border-line bg-surface p-3 text-sm">
+                <li key={i} className="rounded-card border border-line bg-surface p-3 text-sm">
                   <span className="text-muted">{a.original}</span> →{' '}
                   <span className="font-medium text-accent">{a.better}</span>
                   <p className="mt-1 text-xs text-faint">{a.why}</p>
@@ -437,7 +437,7 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
               {fb.newVocabulary.map((v) => (
                 <li
                   key={v.word}
-                  className="flex items-start justify-between gap-2 rounded-xl border border-line bg-surface p-3 text-sm"
+                  className="flex items-start justify-between gap-2 rounded-card border border-line bg-surface p-3 text-sm"
                 >
                   <div>
                     <span className="font-display text-base font-semibold">{v.word}</span>{' '}
@@ -469,7 +469,7 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
         </Section>
       )}
 
-      <details className="rounded-2xl border border-line bg-surface p-4">
+      <details className="rounded-card border border-line bg-surface p-4">
         <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-muted">
           <ListChecks className="size-4" /> {L('Offline checklist', 'Danh sách tự kiểm tra')}
         </summary>
@@ -556,7 +556,7 @@ function SelfCorrect({ view, setView }: { view: WritingSubmissionView; setView: 
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="space-y-3 rounded-xl border border-line bg-surface-2 p-4"
+          className="space-y-3 rounded-card border border-line bg-surface-2 p-4"
           data-testid="writing-recheck"
         >
           <div className="flex items-center justify-between text-sm">
@@ -611,7 +611,7 @@ function SelfCorrect({ view, setView }: { view: WritingSubmissionView; setView: 
         </motion.div>
       )}
       {view.revisionDiff && (
-        <details className="rounded-xl border border-line p-3 text-sm">
+        <details className="rounded-card border border-line p-3 text-sm">
           <summary className="cursor-pointer text-muted">
             {L('Compare your revision with your first draft', 'So sánh bản sửa với bản đầu')}
           </summary>

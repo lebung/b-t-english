@@ -68,11 +68,11 @@ export function DiffView({ ops, className }: { ops: DiffOp[]; className?: string
         op.type === 'equal' ? (
           <span key={i}>{op.text}</span>
         ) : op.type === 'delete' ? (
-          <del key={i} className="rounded bg-danger/15 px-0.5 text-danger decoration-danger/70">
+          <del key={i} className="rounded-control bg-danger/15 px-0.5 text-danger decoration-danger/70">
             {op.text}
           </del>
         ) : (
-          <ins key={i} className="rounded bg-success/15 px-0.5 text-success no-underline">
+          <ins key={i} className="rounded-control bg-success/15 px-0.5 text-success no-underline">
             {op.text}
           </ins>
         ),
@@ -152,7 +152,7 @@ export function HelpButton({ title, children }: { title: string; children: React
         type="button"
         aria-label={`Giải thích: ${title}`}
         onClick={() => setOpen(true)}
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted active:bg-surface-2"
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
       >
         <HelpCircle className="size-5" />
       </button>
@@ -239,4 +239,4 @@ export const fmtDate = (iso: string, time = false) => {
 
 // Ô văn bản nhiều dòng cỡ 16px (iOS không phóng to)
 export const TEXTAREA_CLS =
-  'w-full resize-y rounded-xl border border-line bg-surface-2 px-3 py-3 text-base leading-7 text-text outline-none placeholder:text-faint focus:border-accent'
+  'w-full resize-y rounded-card border border-line bg-surface-2 px-3 py-3 text-base leading-7 text-text outline-none placeholder:text-faint focus:border-accent'

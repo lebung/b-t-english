@@ -72,13 +72,13 @@ export function DiffView({ ops, className }: { ops: DiffOp[]; className?: string
         ) : op.type === 'delete' ? (
           <del
             key={i}
-            className="rounded bg-danger/15 px-0.5 text-danger decoration-danger/70"
+            className="rounded-control bg-danger/15 px-0.5 text-danger decoration-danger/70"
             title={L('Remove', 'Bỏ')}
           >
             {op.text}
           </del>
         ) : (
-          <ins key={i} className="rounded bg-success/15 px-0.5 text-success no-underline" title={L('Add', 'Thêm')}>
+          <ins key={i} className="rounded-control bg-success/15 px-0.5 text-success no-underline" title={L('Add', 'Thêm')}>
             {op.text}
           </ins>
         ),

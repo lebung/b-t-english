@@ -160,7 +160,7 @@ export default function ReviewPage() {
 
       {source && (
         <p
-          className="mb-4 flex items-center gap-2 rounded-xl border border-accent/30 bg-accent/5 px-3 py-2 text-sm"
+          className="mb-4 flex items-center gap-2 rounded-card border border-accent/30 bg-accent/5 px-3 py-2 text-sm"
           data-testid="review-source"
         >
           <BookOpen className="size-4 shrink-0 text-accent" />
@@ -217,7 +217,7 @@ function Flashcard({ card, flipped, onFlip }: { card: DueCard; flipped: boolean;
       onClick={() => !flipped && onFlip()}
       onKeyDown={(e) => e.key === 'Enter' && !flipped && onFlip()}
       className={cx(
-        'relative min-h-80 rounded-3xl border border-line bg-surface p-8 shadow-card transition',
+        'relative min-h-80 rounded-card border border-line bg-surface p-8 shadow-card transition',
         !flipped && 'cursor-pointer hover:border-line-strong',
       )}
       data-testid="review-card"
@@ -275,13 +275,13 @@ function Flashcard({ card, flipped, onFlip }: { card: DueCard; flipped: boolean;
             {card.collocations.length > 0 && (
               <div className="flex flex-wrap justify-center gap-1.5">
                 {card.collocations.map((c) => (
-                  <span key={c} className="rounded-lg border border-line bg-surface-2 px-2 py-1 text-xs">
+                  <span key={c} className="rounded-control border border-line bg-surface-2 px-2 py-1 text-xs">
                     {c}
                   </span>
                 ))}
               </div>
             )}
-            {card.notes && <p className="rounded-xl bg-surface-2 p-3 text-sm text-muted">{card.notes}</p>}
+            {card.notes && <p className="rounded-card bg-surface-2 p-3 text-sm text-muted">{card.notes}</p>}
           </motion.div>
         )}
       </AnimatePresence>
@@ -308,7 +308,7 @@ function RatingButtons({
           disabled={disabled}
           onClick={() => onRate(r.value)}
           className={cx(
-            'flex flex-col items-center rounded-2xl border px-3 py-3 transition disabled:opacity-50',
+            'flex flex-col items-center rounded-card border px-3 py-3 transition disabled:opacity-50',
             r.tone,
           )}
           data-testid={`review-rate-${r.value}`}
@@ -337,7 +337,7 @@ function Summary({ results, onMore }: { results: Rated[]; onMore: () => void }) 
     <motion.div
       initial={{ opacity: 0, scale: 0.98 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="rounded-3xl border border-line bg-surface p-8 text-center"
+      className="rounded-card border border-line bg-surface p-8 text-center"
       data-testid="review-summary"
     >
       <PartyPopper className="mx-auto size-10 text-accent" />

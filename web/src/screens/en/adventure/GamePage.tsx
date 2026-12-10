@@ -161,7 +161,7 @@ function Hero({ game, todayMinutes, dailyGoal }: { game: GameState; todayMinutes
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <div className="rounded-xl bg-surface-2 p-3">
+        <div className="rounded-card bg-surface-2 p-3">
           <div className="flex items-center gap-1.5 text-xs text-muted">
             <Flame className={cx('size-4', game.streak.current > 0 ? 'text-warning' : 'text-faint')} />
             Chuỗi ngày
@@ -171,7 +171,7 @@ function Hero({ game, todayMinutes, dailyGoal }: { game: GameState; todayMinutes
             Kỷ lục {game.streak.longest} · {game.streak.activeToday ? 'đã học hôm nay' : 'hôm nay chưa học'}
           </div>
         </div>
-        <div className="rounded-xl bg-surface-2 p-3">
+        <div className="rounded-card bg-surface-2 p-3">
           <div className="text-xs text-muted">Hôm nay</div>
           <div className="mt-0.5 font-display text-xl font-semibold">+{fmt(game.todayXp)} XP</div>
           <ProgressBar
@@ -188,7 +188,7 @@ function Hero({ game, todayMinutes, dailyGoal }: { game: GameState; todayMinutes
       <button
         type="button"
         onClick={() => setHelp(true)}
-        className="mt-2 flex min-h-11 w-full items-start gap-2 rounded-xl bg-surface-2 px-3 py-2 text-left text-xs text-muted active:bg-surface-3"
+        className="mt-2 flex min-h-11 w-full items-start gap-2 rounded-card bg-surface-2 px-3 py-2 text-left text-xs text-muted active:bg-surface-3"
       >
         {game.streak.restDayAvailable ? (
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" />
@@ -363,7 +363,7 @@ function RegionDetail({
         ))}
       </div>
       {region.unlocked ? (
-        <div className="mt-3 rounded-xl bg-surface-2 p-3">
+        <div className="mt-3 rounded-card bg-surface-2 p-3">
           <div className="flex items-baseline justify-between text-sm">
             <span className="text-muted">XP của vùng</span>
             <span className="font-display text-lg font-semibold">{fmt(region.xp)}</span>
@@ -380,7 +380,7 @@ function RegionDetail({
           )}
         </div>
       ) : (
-        <div className="mt-3 rounded-xl border border-dashed border-line p-3 text-xs text-muted">
+        <div className="mt-3 rounded-card border border-dashed border-line p-3 text-xs text-muted">
           <p>
             Mở khoá khi mọi vùng đạt cấp {MASTERY_REQUIRED_STAGE} ({STAGE_NAMES[MASTERY_REQUIRED_STAGE]}).
           </p>
@@ -440,7 +440,7 @@ function AdventureMap({ regions }: { regions: RegionProgress[] }) {
           </Button>
         </Card>
       )}
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+      <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
         <svg
           viewBox={`0 0 ${MAP_SIZE.width} ${MAP_SIZE.height}`}
           className="block h-auto w-full select-none"
@@ -492,7 +492,7 @@ function QuestRow({ quest }: { quest: Quest }) {
     <>
       <div
         className={cx(
-          'flex size-10 shrink-0 items-center justify-center rounded-xl',
+          'flex size-10 shrink-0 items-center justify-center rounded-control',
           done ? 'bg-success/15 text-success' : 'bg-accent/15 text-accent',
         )}
       >
@@ -607,7 +607,7 @@ function Achievements({ list }: { list: Achievement[] }) {
                   type="button"
                   onClick={() => setOpen(a)}
                   className={cx(
-                    'flex h-full min-h-28 w-full flex-col items-center rounded-xl border p-2 text-center active:bg-surface-2',
+                    'flex h-full min-h-28 w-full flex-col items-center rounded-card border p-2 text-center active:bg-surface-2',
                     done ? 'border-line-strong bg-surface' : 'border-line bg-surface',
                   )}
                 >
@@ -674,7 +674,7 @@ function Rewards({ level }: { level: number }) {
             return (
               <li key={t.key} className="flex min-h-12 items-center gap-3 px-4 py-2.5">
                 <span
-                  className={cx('size-8 shrink-0 rounded-lg', !open && 'opacity-40')}
+                  className={cx('size-8 shrink-0 rounded-control', !open && 'opacity-40')}
                   style={{ background: t.swatch }}
                   aria-hidden
                 />

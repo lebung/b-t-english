@@ -47,7 +47,7 @@ function AchievementBadge({ a, index }: { a: Achievement; index: number }) {
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.25, delay: Math.min(0.5, index * 0.025) }}
       className={cx(
-        'group relative flex flex-col items-center rounded-2xl border p-4 text-center transition',
+        'group relative flex flex-col items-center rounded-card border p-4 text-center transition',
         unlocked ? 'border-line-strong bg-surface-2/70 hover:-translate-y-0.5' : 'border-line bg-surface',
       )}
       data-testid={`achievement-${a.key}`}

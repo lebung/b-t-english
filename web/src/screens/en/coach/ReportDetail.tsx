@@ -108,7 +108,7 @@ export default function ReportDetail() {
         <h2 className="mt-2 text-lg font-semibold">{a.headline}</h2>
         {a.summary && <p className="mt-1.5 text-sm text-muted">{a.summary}</p>}
         {report.fallbackReason && (
-          <p className="mt-3 rounded-lg border border-line bg-surface-2 p-2.5 text-xs text-muted">
+          <p className="mt-3 rounded-control border border-line bg-surface-2 p-2.5 text-xs text-muted">
             Lời khuyên offline: {report.fallbackReason}
           </p>
         )}

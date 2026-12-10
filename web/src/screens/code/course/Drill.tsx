@@ -32,7 +32,7 @@ function BugQuestion({ item, onDone }: { item: BugItem; onDone: (ok: boolean) =>
               disabled={checked}
               onClick={() => setPicked(i)}
               className={cx(
-                'flex min-h-11 w-full items-start gap-2 rounded-lg border px-2 py-2 text-left font-code text-[0.8125rem]',
+                'flex min-h-11 w-full items-start gap-2 rounded-control border px-2 py-2 text-left font-code text-[0.8125rem]',
                 state === 'bad'
                   ? 'border-success/60 bg-success/10'
                   : state === 'wrong'
@@ -49,7 +49,7 @@ function BugQuestion({ item, onDone }: { item: BugItem; onDone: (ok: boolean) =>
       {checked && (
         <div
           className={cx(
-            'space-y-2 rounded-2xl border p-3.5 text-sm',
+            'space-y-2 rounded-card border p-3.5 text-sm',
             picked === item.bad ? 'border-success/40 bg-success/5' : 'border-danger/40 bg-danger/5',
           )}
         >
@@ -64,7 +64,7 @@ function BugQuestion({ item, onDone }: { item: BugItem; onDone: (ok: boolean) =>
           </div>
           {item.vi && <p className="leading-relaxed">{item.vi}</p>}
           <div className="text-xs text-muted">Lời giải mẫu viết:</div>
-          <pre className="overflow-x-auto rounded-lg bg-bg px-2 py-1.5 font-code text-[0.78rem]">
+          <pre className="overflow-x-auto rounded-control bg-bg px-2 py-1.5 font-code text-[0.78rem]">
             {item.fixed.trim()}
           </pre>
           <Button variant="primary" className="w-full" onClick={() => onDone(picked === item.bad)}>
@@ -98,7 +98,7 @@ function OrderQuestion({
   return (
     <div
       className={cx(
-        'space-y-2 rounded-2xl border p-3.5 text-sm',
+        'space-y-2 rounded-card border p-3.5 text-sm',
         ok ? 'border-success/40 bg-success/5' : 'border-danger/40 bg-danger/5',
       )}
     >

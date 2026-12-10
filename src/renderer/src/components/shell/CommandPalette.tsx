@@ -96,7 +96,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           <motion.div
             role="dialog"
             aria-label={L('Search', 'Tìm kiếm')}
-            className="w-full max-w-xl overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-card"
+            className="w-full max-w-xl overflow-hidden rounded-card border border-line-strong bg-surface shadow-card"
             initial={{ y: -10 }}
             animate={{ y: 0 }}
           >
@@ -133,7 +133,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                       onMouseEnter={() => setActive(i)}
                       onClick={() => go(r)}
                       className={cx(
-                        'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left',
+                        'flex w-full items-center gap-3 rounded-control px-3 py-2.5 text-left',
                         i === active ? 'bg-surface-3' : 'hover:bg-surface-2',
                       )}
                     >

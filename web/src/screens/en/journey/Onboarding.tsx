@@ -164,7 +164,7 @@ export default function Onboarding() {
 
       {current === 'welcome' && (
         <div className="py-6 text-center">
-          <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-accent text-accent-ink">
+          <div className="mx-auto flex size-16 items-center justify-center rounded-card bg-accent text-accent-ink">
             <Sparkles className="size-8" />
           </div>
           <h1 className="mt-5 font-display text-2xl font-semibold">
@@ -229,7 +229,7 @@ export default function Onboarding() {
             <select
               value={draft.targetCefr}
               onChange={(e) => patch({ targetCefr: e.target.value as Cefr })}
-              className="h-11 w-full rounded-md border border-line bg-surface-2 px-3 text-base text-text"
+              className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-base text-text"
             >
               {TARGETS.map((c) => (
                 <option key={c} value={c}>
@@ -244,7 +244,7 @@ export default function Onboarding() {
             <select
               value={draft.targetIelts ?? ''}
               onChange={(e) => patch({ targetIelts: e.target.value ? Number(e.target.value) : null })}
-              className="h-11 w-full rounded-md border border-line bg-surface-2 px-3 text-base text-text"
+              className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-base text-text"
             >
               <option value="">Không thi IELTS</option>
               {IELTS_BANDS.map((b) => (
@@ -340,7 +340,7 @@ export default function Onboarding() {
             <button
               type="button"
               onClick={() => finish(true)}
-              className="w-full rounded-2xl border border-accent/40 bg-accent/10 p-4 text-left active:bg-accent/15"
+              className="w-full rounded-card border border-accent/40 bg-accent/10 p-4 text-left active:bg-accent/15"
             >
               <Compass className="mb-2 size-7 text-accent" />
               <div className="font-display text-lg font-semibold">Làm bài kiểm tra xếp lớp</div>
@@ -354,7 +354,7 @@ export default function Onboarding() {
             <button
               type="button"
               onClick={() => finish(false)}
-              className="w-full rounded-2xl border border-line bg-surface p-4 text-left active:bg-surface-2"
+              className="w-full rounded-card border border-line bg-surface p-4 text-left active:bg-surface-2"
             >
               <SkipForward className="mb-2 size-7 text-muted" />
               <div className="font-display text-lg font-semibold">Để sau</div>

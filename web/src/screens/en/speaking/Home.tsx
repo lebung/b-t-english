@@ -53,7 +53,7 @@ function Home() {
     <div className="space-y-3 pb-6">
       <Link to="/speaking/pronunciation" className="block">
         <Card className="flex items-center gap-3 active:bg-surface-2">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent/15 text-accent">
             <AudioLines className="size-6" />
           </div>
           <div className="min-w-0 flex-1">
@@ -85,7 +85,7 @@ function Home() {
           onChange={(e) => setQ(e.target.value)}
           placeholder="Tìm bài luyện…"
           aria-label="Tìm bài luyện"
-          className="h-11 w-full rounded-md border border-line bg-surface-2 pl-9 pr-3 text-base text-text outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
+          className="h-11 w-full rounded-control border border-line bg-surface-2 pl-9 pr-3 text-base text-text outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
         />
       </label>
       <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">

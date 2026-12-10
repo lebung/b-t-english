@@ -40,7 +40,7 @@ export function Button({
     <button
       disabled={disabled || loading}
       className={cx(
-        'inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors duration-100 select-none disabled:border-transparent disabled:bg-surface-3 disabled:text-disabled',
+        'inline-flex items-center justify-center whitespace-nowrap rounded-control transition-colors duration-100 select-none disabled:border-transparent disabled:bg-surface-3 disabled:text-disabled',
         VARIANTS[variant],
         SIZES[size],
         className,
@@ -55,7 +55,7 @@ export function Button({
 
 // Thẻ nội dung
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx('rounded-2xl border border-line bg-surface p-4 shadow-card', className)}>{children}</div>
+  return <div className={cx('rounded-card border border-line bg-surface p-4 shadow-card', className)}>{children}</div>
 }
 
 // Tiêu đề phần, có thể kèm nút hành động
@@ -75,7 +75,7 @@ export function Input({ label, className, ...rest }: InputHTMLAttributes<HTMLInp
       {label && <span className="mb-1.5 block text-[0.8125rem] text-muted">{label}</span>}
       <input
         className={cx(
-          'h-11 w-full rounded-md border border-line border-b-line-control bg-surface-2 px-3 text-base text-text outline-none placeholder:text-faint focus:border-b-accent focus:border-b-2',
+          'h-11 w-full rounded-control border border-line border-b-line-control bg-surface-2 px-3 text-base text-text outline-none placeholder:text-faint focus:border-b-accent focus:border-b-2',
           className,
         )}
         {...rest}
@@ -126,7 +126,7 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void
 }) {
   return (
-    <div className="flex rounded-md border border-line bg-surface-2 p-0.5" role="tablist">
+    <div className="flex rounded-control border border-line bg-surface-2 p-0.5" role="tablist">
       {options.map((o) => (
         <button
           key={o.value}
@@ -134,7 +134,7 @@ export function Segmented<T extends string>({
           aria-selected={o.value === value}
           onClick={() => onChange(o.value)}
           className={cx(
-            'h-9 min-w-0 flex-1 truncate rounded-[3px] px-1 text-sm transition-colors',
+            'h-9 min-w-0 flex-1 truncate rounded-control px-1 text-sm transition-colors',
             // Ô đang chọn: nền surface đặc, chữ nhấn (PLAN 4.1), viền control đạt 3:1
             o.value === value ? 'bg-surface font-semibold text-accent shadow-card ring-1 ring-line-control' : 'text-muted',
           )}
@@ -164,7 +164,7 @@ export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warning' 
     warning: 'border-warning/40 bg-warning/10 text-text',
     danger: 'border-danger/40 bg-danger/10 text-text',
   }
-  return <div className={cx('rounded-xl border px-3 py-2.5 text-sm', tones[tone])}>{children}</div>
+  return <div className={cx('rounded-card border px-3 py-2.5 text-sm', tones[tone])}>{children}</div>
 }
 
 // Vòng quay chờ
@@ -260,7 +260,7 @@ export function Chip({
   return (
     <span
       className={cx(
-        'inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[0.6875rem] font-semibold leading-4',
+        'inline-flex shrink-0 items-center gap-1 rounded-control px-1.5 py-0.5 text-[0.6875rem] font-semibold leading-4',
         tones[tone],
         className,
       )}
@@ -273,7 +273,7 @@ export function Chip({
 // Ô số liệu: giá trị lớn, nhãn nhỏ
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
-    <div className="min-w-0 rounded-xl border border-line bg-surface-2 px-3 py-2.5">
+    <div className="min-w-0 rounded-card border border-line bg-surface-2 px-3 py-2.5">
       <div className="truncate text-[0.6875rem] text-muted">{label}</div>
       <div className="mt-0.5 truncate font-display text-xl font-semibold">{value}</div>
       {hint && <div className="truncate text-[0.6875rem] text-faint">{hint}</div>}
@@ -365,13 +365,13 @@ export function Sheet({
   return (
     <div className="fixed inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label={title}>
       <button aria-label="Đóng" className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="pb-safe relative mx-auto max-h-[85%] w-full max-w-xl overflow-y-auto rounded-t-2xl border-t border-line bg-layer shadow-card">
+      <div className="pb-safe relative mx-auto max-h-[85%] w-full max-w-xl overflow-y-auto rounded-t-card border-t border-line bg-layer shadow-card">
         <div className="sticky top-0 z-10 flex items-center gap-2 bg-layer px-4 pb-2 pt-3">
           <h2 className="flex-1 text-base font-semibold">{title}</h2>
           <button
             onClick={onClose}
             aria-label="Đóng"
-            className="inline-flex size-9 items-center justify-center rounded-md text-muted active:bg-surface-2"
+            className="inline-flex size-9 items-center justify-center rounded-control text-muted active:bg-surface-2"
           >
             <X className="size-5" />
           </button>

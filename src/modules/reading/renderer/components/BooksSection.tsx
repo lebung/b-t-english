@@ -257,7 +257,7 @@ function BookStatsStrip({ stats, onChange }: { stats: BookStats; onChange: () =>
     <div className="mb-3 space-y-2" data-testid="book-stats">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {tiles.map((t) => (
-          <div key={t.testid} className="rounded-xl border border-line bg-surface-2 px-3 py-2" data-testid={t.testid}>
+          <div key={t.testid} className="rounded-card border border-line bg-surface-2 px-3 py-2" data-testid={t.testid}>
             <div className="flex items-center gap-1.5 text-xs text-muted">
               <t.icon className="size-3.5" />
               {t.label}
@@ -377,7 +377,7 @@ function DailyGoal({ stats, onChange }: { stats: BookStats; onChange: () => void
                 const kind = e.target.value as BookGoal['kind']
                 void save(kind, kind === 'minutes' ? 15 : 1)
               }}
-              className="h-7 rounded-md border border-line bg-surface px-1 text-xs"
+              className="h-7 rounded-control border border-line bg-surface px-1 text-xs"
               aria-label={L('Goal type', 'Loại mục tiêu')}
               data-testid="book-goal-kind"
             >
@@ -411,7 +411,7 @@ function ReadingDays({ stats, onChange }: { stats: BookStats; onChange: () => vo
   const fmt = useFormat()
   const max = Math.max(1, ...stats.days.map((d) => d.words))
   return (
-    <div className="flex flex-wrap items-end gap-x-6 gap-y-2 rounded-xl border border-line bg-surface-2 px-3 py-2">
+    <div className="flex flex-wrap items-end gap-x-6 gap-y-2 rounded-card border border-line bg-surface-2 px-3 py-2">
       <div className="min-w-36" data-testid="book-stats-streak">
         <div className="flex items-center gap-1.5 text-xs text-muted">
           <Flame className={stats.readToday ? 'size-3.5 text-warning' : 'size-3.5 text-faint'} />
@@ -448,11 +448,11 @@ function ReadingDays({ stats, onChange }: { stats: BookStats; onChange: () => vo
                 className={
                   d.words > 0
                     ? d.met
-                      ? 'w-full rounded-sm bg-success'
+                      ? 'w-full rounded-control bg-success'
                       : i === stats.days.length - 1
-                        ? 'w-full rounded-sm bg-accent'
-                        : 'w-full rounded-sm bg-accent/60'
-                    : 'w-full rounded-sm bg-surface-3'
+                        ? 'w-full rounded-control bg-accent'
+                        : 'w-full rounded-control bg-accent/60'
+                    : 'w-full rounded-control bg-surface-3'
                 }
                 style={{ height: d.words > 0 ? `${Math.max(12, (d.words / max) * 100)}%` : '3px' }}
                 data-words={d.words}

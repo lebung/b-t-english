@@ -140,7 +140,7 @@ export function Drill({
                     (current ? (
                       <span
                         className={cx(
-                          'rounded-md px-1.5 font-semibold',
+                          'rounded-control px-1.5 font-semibold',
                           current.correct ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger line-through',
                         )}
                       >
@@ -188,7 +188,7 @@ export function Drill({
                     disabled={!!current}
                     onClick={() => answer(opt)}
                     className={cx(
-                      'flex min-h-12 items-center gap-3 rounded-xl border px-4 py-2 text-left text-base',
+                      'flex min-h-12 items-center gap-3 rounded-card border px-4 py-2 text-left text-base',
                       !current && 'border-line bg-surface-2 active:bg-surface-3',
                       current && isAnswer && 'border-success/50 bg-success/10 text-success',
                       current && chosen && !isAnswer && 'border-danger/50 bg-danger/10 text-danger',
@@ -255,7 +255,7 @@ function Feedback({
     <div
       role="status"
       className={cx(
-        'mt-4 rounded-xl border p-3 text-sm',
+        'mt-4 rounded-card border p-3 text-sm',
         answer.correct ? 'border-success/40 bg-success/10' : 'border-danger/40 bg-danger/10',
       )}
     >

@@ -23,14 +23,14 @@ function QuestRow({ quest, index }: { quest: Quest; index: number }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: index * 0.05 }}
       className={cx(
-        'flex items-center gap-3 rounded-2xl border p-3.5 transition',
+        'flex items-center gap-3 rounded-card border p-3.5 transition',
         done ? 'border-success/30 bg-success/5' : 'border-line bg-surface-2/60 hover:border-line-strong',
       )}
       data-testid={`quest-${quest.period}-${quest.key}`}
     >
       <div
         className={cx(
-          'flex size-10 shrink-0 items-center justify-center rounded-xl',
+          'flex size-10 shrink-0 items-center justify-center rounded-control',
           done ? 'bg-success/15 text-success' : 'bg-accent/15 text-accent',
         )}
       >
@@ -77,7 +77,7 @@ function QuestColumn({ title, icon, quests, note }: { title: string; icon: React
   const L = useL()
   const doneCount = quests.filter((q) => q.completedAt).length
   return (
-    <div className="rounded-3xl border border-line bg-surface p-5 shadow-card">
+    <div className="rounded-card border border-line bg-surface p-5 shadow-card">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 font-display text-lg font-semibold [&>svg]:size-5 [&>svg]:text-accent">
           {icon}

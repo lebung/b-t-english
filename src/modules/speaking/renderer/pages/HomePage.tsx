@@ -95,7 +95,7 @@ function Home() {
           data-testid="speaking-pron-entry"
         >
           <div className="relative flex flex-wrap items-center gap-5">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+            <div className="flex size-14 items-center justify-center rounded-card bg-accent/15 text-accent">
               <AudioLines className="size-7" />
             </div>
             <div className="min-w-0 flex-1">

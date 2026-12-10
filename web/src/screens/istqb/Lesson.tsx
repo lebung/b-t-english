@@ -173,7 +173,7 @@ export default function IstqbLesson() {
                 key={t.slug}
                 type="button"
                 onClick={() => setTerm(t)}
-                className="min-h-9 rounded-md border border-line bg-surface px-2 py-1 text-left text-xs active:bg-surface-2"
+                className="min-h-9 rounded-control border border-line bg-surface px-2 py-1 text-left text-xs active:bg-surface-2"
               >
                 <span lang="en">{t.name}</span> <span className="text-faint">· {t.termVi}</span>
               </button>
@@ -186,7 +186,7 @@ export default function IstqbLesson() {
         href={tbokUrl(info.text)}
         target="_blank"
         rel="noreferrer"
-        className="flex min-h-11 items-center justify-center gap-1.5 rounded-md text-sm font-semibold text-accent active:bg-surface-2"
+        className="flex min-h-11 items-center justify-center gap-1.5 rounded-control text-sm font-semibold text-accent active:bg-surface-2"
         data-testid="istqb-lesson-tbok"
       >
         <ExternalLink className="size-4" /> Tra LO này trên ISTQB TBoK (trang chính thức)
@@ -209,7 +209,7 @@ export default function IstqbLesson() {
             </blockquote>
             {term.explainVi && <p>{term.explainVi}</p>}
             {term.exampleVi && (
-              <p className="rounded-lg bg-surface-2 px-3 py-2 text-muted">
+              <p className="rounded-control bg-surface-2 px-3 py-2 text-muted">
                 <span className="font-semibold text-text">Ví dụ: </span>
                 {term.exampleVi}
               </p>
@@ -224,7 +224,7 @@ export default function IstqbLesson() {
           <Link
             to={`/istqb/learn/${prev.id}`}
             replace
-            className="flex min-h-12 items-center gap-1 rounded-xl border border-line bg-surface px-3 text-sm active:bg-surface-2"
+            className="flex min-h-12 items-center gap-1 rounded-card border border-line bg-surface px-3 text-sm active:bg-surface-2"
           >
             <ChevronLeft className="size-4 shrink-0 text-faint" />
             <span className="truncate">{prev.id}</span>
@@ -236,7 +236,7 @@ export default function IstqbLesson() {
           <Link
             to={`/istqb/learn/${next.id}`}
             replace
-            className="flex min-h-12 items-center justify-end gap-1 rounded-xl border border-line bg-surface px-3 text-sm active:bg-surface-2"
+            className="flex min-h-12 items-center justify-end gap-1 rounded-card border border-line bg-surface px-3 text-sm active:bg-surface-2"
           >
             <span className="truncate">{next.id}</span>
             <ChevronRight className="size-4 shrink-0 text-faint" />

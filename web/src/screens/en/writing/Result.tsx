@@ -283,7 +283,7 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
                     type="button"
                     onClick={() => setSelected(idx)}
                     className={cx(
-                      'rounded px-0.5 underline decoration-danger decoration-wavy underline-offset-4',
+                      'rounded-control px-0.5 underline decoration-danger decoration-wavy underline-offset-4',
                       selected === idx && 'bg-danger/15',
                     )}
                   >
@@ -324,7 +324,7 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
                     setTab('marked')
                   }}
                   className={cx(
-                    'w-full rounded-xl border p-3 text-left text-sm',
+                    'w-full rounded-card border p-3 text-left text-sm',
                     selected === i ? 'border-accent bg-accent/10' : 'border-line bg-surface',
                   )}
                 >
@@ -346,7 +346,7 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
           <SectionTitle>Diễn đạt tự nhiên hơn</SectionTitle>
           <ul className="space-y-2">
             {fb.naturalAlternatives.map((a, i) => (
-              <li key={i} className="rounded-xl border border-line bg-surface p-3 text-sm">
+              <li key={i} className="rounded-card border border-line bg-surface p-3 text-sm">
                 <span className="text-muted">{a.original}</span> →{' '}
                 <span className="font-medium text-accent">{a.better}</span>
                 <p className="mt-1 text-xs text-faint">{a.why}</p>
@@ -380,7 +380,7 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
               return (
                 <li
                   key={v.word}
-                  className="flex items-start justify-between gap-2 rounded-xl border border-line bg-surface p-3 text-sm"
+                  className="flex items-start justify-between gap-2 rounded-card border border-line bg-surface p-3 text-sm"
                 >
                   <div className="min-w-0">
                     <span className="font-semibold">{v.word}</span> <span className="text-muted">– {v.meaningVi}</span>
@@ -414,7 +414,7 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
         </>
       )}
 
-      <details className="mt-3 rounded-2xl border border-line bg-surface p-4">
+      <details className="mt-3 rounded-card border border-line bg-surface p-4">
         <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-muted">
           <ListChecks className="size-4" /> Danh sách tự kiểm tra offline
         </summary>
@@ -422,7 +422,7 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
           <Checklist items={view.checklist} />
         </div>
       </details>
-      <details className="rounded-2xl border border-line bg-surface p-4">
+      <details className="rounded-card border border-line bg-surface p-4">
         <summary className="cursor-pointer text-sm font-semibold text-muted">Số đo bài viết</summary>
         <div className="mt-3">
           <MetricsPanel metrics={s.metrics} />
@@ -505,7 +505,7 @@ function SelfCorrect({ s, view }: { s: Submission; view: SubmissionView }) {
       </div>
 
       {fixes && errors.length > 0 && pct !== null && (
-        <div className="space-y-3 rounded-xl border border-line bg-surface-2 p-3">
+        <div className="space-y-3 rounded-card border border-line bg-surface-2 p-3">
           <div className="flex items-center justify-between gap-2 text-sm">
             <span>
               Đã sửa {fixes.fixed.length}/{errors.length} lỗi <Chip>ước lượng thô</Chip>
@@ -546,7 +546,7 @@ function SelfCorrect({ s, view }: { s: Submission; view: SubmissionView }) {
         </div>
       )}
       {view.revisionDiff && (
-        <details className="rounded-xl border border-line p-3 text-sm">
+        <details className="rounded-card border border-line p-3 text-sm">
           <summary className="cursor-pointer text-muted">So sánh bản sửa với bản đầu</summary>
           <DiffView ops={view.revisionDiff} className="mt-2" />
         </details>

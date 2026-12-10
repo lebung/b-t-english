@@ -163,7 +163,7 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
                 <div className="max-w-[85%] space-y-1.5">
                   <div
                     className={cx(
-                      'rounded-2xl px-3 py-2 leading-relaxed',
+                      'rounded-card px-3 py-2 leading-relaxed',
                       m.role === 'user' ? 'bg-accent/15' : 'bg-surface-2',
                     )}
                   >
@@ -179,7 +179,7 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
                     )}
                   </div>
                   {m.correction && (
-                    <div className="rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-sm">
+                    <div className="rounded-card border border-warning/30 bg-warning/10 px-3 py-2 text-sm">
                       <span className="text-danger line-through">{m.correction.original}</span> →{' '}
                       <span className="font-medium text-success">{m.correction.better}</span>
                       <p className="text-xs text-muted">{m.correction.explanationVi}</p>
@@ -245,7 +245,7 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
                   disabled={thinking}
                   maxLength={1000}
                   aria-label="Câu trả lời"
-                  className="h-11 min-w-0 flex-1 rounded-md border border-line bg-surface-2 px-3 text-base text-text outline-none placeholder:text-faint"
+                  className="h-11 min-w-0 flex-1 rounded-control border border-line bg-surface-2 px-3 text-base text-text outline-none placeholder:text-faint"
                 />
                 <Button
                   type="submit"

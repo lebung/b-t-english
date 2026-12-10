@@ -43,7 +43,7 @@ const STATUS: [Status, string][] = [
   ['ai', 'Bài AI'],
 ]
 const SELECT =
-  'h-11 w-full min-w-0 rounded-md border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-accent'
+  'h-11 w-full min-w-0 rounded-control border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-accent'
 const PAGE = 30
 
 export default function ReadingLibrary() {
@@ -151,7 +151,7 @@ function Passages() {
               <Link
                 key={p.id}
                 to={`/reading/${p.id}`}
-                className="w-60 shrink-0 snap-start rounded-2xl border border-line bg-surface p-3 shadow-card active:bg-surface-2"
+                className="w-60 shrink-0 snap-start rounded-card border border-line bg-surface p-3 shadow-card active:bg-surface-2"
               >
                 <div className="flex items-center gap-1.5 text-xs text-muted">
                   <Chip tone="accent">{p.cefr}</Chip> {CATEGORY_LABEL[p.category]}

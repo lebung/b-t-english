@@ -121,12 +121,12 @@ export function Panel({
 }) {
   return (
     <section
-      className={cx('rounded-2xl border border-line bg-surface p-4 shadow-card', className)}
+      className={cx('rounded-card border border-line bg-surface p-4 shadow-card', className)}
       data-testid={testId}
     >
       <header className="mb-3 flex items-start gap-2.5">
         {Icon && (
-          <span className={cx('flex size-8 shrink-0 items-center justify-center rounded-lg', SOFT[tone])}>
+          <span className={cx('flex size-8 shrink-0 items-center justify-center rounded-control', SOFT[tone])}>
             <Icon className="size-4" />
           </span>
         )}
@@ -151,7 +151,7 @@ export function Help({ title, children }: { title: string; children: ReactNode }
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`Giải thích: ${title}`}
-        className="-m-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted active:bg-surface-2"
+        className="-m-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
       >
         <CircleHelp className="size-5" />
       </button>
@@ -181,7 +181,7 @@ export function Delta({
   return (
     <span
       className={cx(
-        'inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums',
+        'inline-flex shrink-0 items-center gap-0.5 rounded-control px-1.5 py-0.5 text-xs font-semibold tabular-nums',
         SOFT[tone],
         className,
       )}
@@ -234,7 +234,7 @@ export function Meter({
     <button
       type="button"
       onClick={onClick}
-      className="block min-h-11 w-full rounded-lg px-1 py-1.5 active:bg-surface-2"
+      className="block min-h-11 w-full rounded-control px-1 py-1.5 active:bg-surface-2"
     >
       {body}
     </button>
@@ -495,7 +495,7 @@ export function Callout({
     neutral: 'border-line',
   }
   return (
-    <div className={cx('flex gap-3 rounded-xl border bg-surface-2 p-3 text-sm', border[tone], className)}>
+    <div className={cx('flex gap-3 rounded-card border bg-surface-2 p-3 text-sm', border[tone], className)}>
       {Icon && <Icon className={cx('mt-0.5 size-4 shrink-0', TEXT[tone])} />}
       <div className="min-w-0 flex-1 space-y-1">
         {title && <div className="font-semibold">{title}</div>}
@@ -563,7 +563,7 @@ export function DateField({
         min={min}
         max={max}
         onChange={(e) => onChange(e.target.value)}
-        className="h-11 w-full min-w-0 rounded-md border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-b-2 focus:border-b-accent"
+        className="h-11 w-full min-w-0 rounded-control border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-b-2 focus:border-b-accent"
       />
     </label>
   )

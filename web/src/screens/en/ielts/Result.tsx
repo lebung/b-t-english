@@ -33,7 +33,7 @@ function Result({ r }: { r: SectionResult }) {
     <div className="space-y-3">
       <Card className="space-y-3">
         <div className="flex items-start gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
             <M.icon className="size-5" />
           </div>
           <div className="min-w-0 flex-1">
@@ -178,7 +178,7 @@ function Review({ items }: { items: ReviewItem[] }) {
           </div>
           {it.explanation && <p className="text-muted">{it.explanation}</p>}
           {(it.evidence || it.where) && (
-            <blockquote className="flex gap-2 rounded-md bg-surface-2 p-2 text-xs">
+            <blockquote className="flex gap-2 rounded-control bg-surface-2 p-2 text-xs">
               <Quote className="size-3.5 shrink-0 text-faint" />
               <span>
                 {it.evidence || it.where}

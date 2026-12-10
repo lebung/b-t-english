@@ -91,7 +91,7 @@ export default function DashboardPage() {
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-card md:p-8"
+        className="relative overflow-hidden rounded-card border border-line bg-surface p-6 shadow-card md:p-8"
         data-testid="journey-dashboard"
       >
         <div className="relative flex flex-wrap items-center justify-between gap-6">
@@ -166,7 +166,7 @@ export default function DashboardPage() {
         <div className="grid gap-4 md:grid-cols-2">
           {!dash.data.lastAssessment && (
             <Card className="flex items-center gap-4 border-accent/30 bg-accent/5" data-testid="cta-assessment">
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent/15 text-accent">
                 <Compass className="size-6" />
               </div>
               <div className="min-w-0 flex-1">
@@ -185,7 +185,7 @@ export default function DashboardPage() {
           )}
           {!dash.data.roadmap && (
             <Card className="flex items-center gap-4" data-testid="cta-roadmap">
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent-2/15 text-accent-2">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent-2/15 text-accent-2">
                 <Map className="size-6" />
               </div>
               <div className="min-w-0 flex-1">
@@ -242,7 +242,7 @@ export default function DashboardPage() {
                   <motion.div
                     initial={{ opacity: 0, scale: 0.97 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="mt-4 flex items-center gap-3 rounded-xl border border-success/30 bg-success/10 p-3 text-sm"
+                    className="mt-4 flex items-center gap-3 rounded-card border border-success/30 bg-success/10 p-3 text-sm"
                   >
                     <Trophy className="size-5 text-success" />
                     {L(
@@ -292,7 +292,7 @@ export default function DashboardPage() {
               </div>
               {dash.data?.continue ? (
                 <button
-                  className="group flex w-full items-center gap-3 rounded-xl p-1 text-left"
+                  className="group flex w-full items-center gap-3 rounded-control p-1 text-left"
                   onClick={() => dash.data?.continue && navigate(dash.data.continue.route)}
                   data-testid="continue-item"
                 >
@@ -300,7 +300,7 @@ export default function DashboardPage() {
                     const meta = moduleMeta(dash.data.continue.module)
                     const Icon = meta.icon
                     return (
-                      <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${meta.tone}`}>
+                      <span className={`flex size-11 shrink-0 items-center justify-center rounded-control ${meta.tone}`}>
                         <Icon className="size-5" />
                       </span>
                     )
@@ -335,7 +335,7 @@ export default function DashboardPage() {
         <div className="space-y-6">
           <Card className={dueCards > 0 ? 'border-accent/30' : undefined} data-testid="due-cards">
             <div className="flex items-center gap-4">
-              <div className="flex size-12 items-center justify-center rounded-2xl bg-emerald-500/12 text-emerald-700 dark:text-emerald-400">
+              <div className="flex size-12 items-center justify-center rounded-card bg-emerald-500/12 text-emerald-700 dark:text-emerald-400">
                 <Layers className="size-6" />
               </div>
               <div className="flex-1">

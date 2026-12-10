@@ -68,7 +68,7 @@ function Pattern({ text }: { text: string }) {
     <span>
       {parts.map((p, i) =>
         p.startsWith('{') && p.endsWith('}') ? (
-          <span key={i} className="mx-0.5 rounded-md bg-accent/15 px-1.5 py-0.5 font-mono text-xs text-accent">
+          <span key={i} className="mx-0.5 rounded-control bg-accent/15 px-1.5 py-0.5 font-mono text-xs text-accent">
             {p.slice(1, -1)}
           </span>
         ) : (
@@ -304,7 +304,7 @@ export default function CourseLessonPage() {
                   <div
                     key={w.word}
                     className={cx(
-                      'flex items-center gap-2 rounded-xl border bg-surface p-3',
+                      'flex items-center gap-2 rounded-card border bg-surface p-3',
                       w.saved ? 'border-success/25' : 'border-line',
                     )}
                   >

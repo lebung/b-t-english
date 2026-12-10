@@ -27,7 +27,7 @@ export function CertAiHelp({ q, given }: { q: CertQuestion; given: number[] }) {
 
   if (ai)
     return (
-      <div className="space-y-1.5 rounded-2xl border border-accent/30 bg-accent/5 p-3.5 text-sm">
+      <div className="space-y-1.5 rounded-card border border-accent/30 bg-accent/5 p-3.5 text-sm">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-accent">
           <Bot className="size-4" /> Gia sư AI
         </div>
