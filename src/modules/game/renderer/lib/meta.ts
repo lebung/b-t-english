@@ -6,22 +6,8 @@ import type { Achievement, Quest, Skill } from '@shared/types'
 
 type Bi = { en: string; vi: string }
 
-// Tên tiếng Việt cho danh hiệu cấp độ
-export const LEVEL_TITLE_VI: Record<string, string> = {
-  Wanderer: 'Lữ khách',
-  Explorer: 'Nhà thám hiểm',
-  Pathfinder: 'Người mở lối',
-  Adventurer: 'Nhà phiêu lưu',
-  Voyager: 'Hành giả viễn du',
-  Ranger: 'Kiểm lâm',
-  Sage: 'Hiền giả',
-  Legend: 'Huyền thoại',
-}
-
-// Tên song ngữ của danh hiệu cấp độ
-export function levelTitleBi(title: string): Bi {
-  return { en: title, vi: LEVEL_TITLE_VI[title] ?? title }
-}
+// Danh hiệu cấp song ngữ dùng chung với điện thoại (@core/game, GĐ3 việc 3.1)
+export { LEVEL_TITLE_VI, levelTitleBi } from '@core/game'
 
 // Một màu nhấn mở khóa theo cấp
 export interface AccentTheme {

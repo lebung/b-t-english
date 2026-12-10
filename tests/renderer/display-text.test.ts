@@ -8,7 +8,7 @@ describe('displayPlanTitle', () => {
   it('dịch tiêu đề ôn thẻ do roadmap sinh, theo tên "thẻ cần ôn" / "cards due"', () => {
     expect(displayPlanTitle('Review 12 due words', 'vi')).toBe('Ôn 12 thẻ cần ôn')
     expect(displayPlanTitle('Review 12 due words', 'en')).toBe('Review 12 cards due')
-    expect(displayPlanTitle('Collect 10 new words', 'vi')).toBe('Thêm 10 từ mới')
+    expect(displayPlanTitle('Collect 10 new words', 'vi')).toBe('Thu thập 10 từ mới')
   })
 
   it('giữ nguyên tên bài học (nội dung) và chuỗi gần giống', () => {
