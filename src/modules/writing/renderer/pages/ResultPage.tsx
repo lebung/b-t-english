@@ -1,19 +1,20 @@
-// Kết quả bài viết: phản hồi AI hoặc ước lượng offline, và vòng hai tự sửa rồi nộp lại
+// Kết quả bài viết: phản hồi AI hoặc ước lượng offline, và vòng hai tự sửa đặt cạnh danh sách lỗi (PLAN 4.9)
 import { motion } from 'framer-motion'
 import {
+  ArrowRight,
   BookmarkPlus,
   CheckCircle2,
-  GraduationCap,
   History,
   ListChecks,
   PenLine,
   RotateCcw,
   Send,
+  SquarePen,
   Sparkles,
   Trophy,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import type { WritingFeedback } from '@shared/types'
 import { AiBadge, SaveWordButton } from '@/components/learning'
 import {
@@ -39,6 +40,7 @@ import { api, ApiError, toApiError, useAction, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
 import type { AiFailure, WritingRecheck, WritingSubmissionView } from '../../contract'
 import { CATEGORY_LABELS, Checklist, DiffView, MetricsPanel, SCORE_LABELS, taskMeta } from '../components/shared'
+import { matchGrammarTopic } from '../lib/studyTopics'
 
 interface NavState {
   aiError?: AiFailure | null
@@ -98,6 +100,21 @@ function Result({
     const res = await analyze.run()
     if (res) setView(res)
   }
+  // Ô sửa của Vòng 2: nút trên thẻ điểm cuộn tới và focus; bấm một lỗi thì bôi đúng chỗ sai trong ô
+  const editorRef = useRef<HTMLTextAreaElement>(null)
+  // Đã gõ sửa: nút 'Kiểm tra bản sửa' thành nút chính duy nhất, nút mở Vòng 2 lùi về nút phụ
+  const [dirty, setDirty] = useState(false)
+  const focusEditor = useCallback((snippet?: string) => {
+    const el = editorRef.current
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el.focus({ preventScroll: true })
+    if (!snippet) return
+    let at = el.value.indexOf(snippet)
+    if (at < 0) at = el.value.toLowerCase().indexOf(snippet.toLowerCase())
+    if (at >= 0) el.setSelectionRange(at, at + snippet.length)
+  }, [])
+  const selfCorrect = <SelfCorrect view={view} setView={setView} editorRef={editorRef} onDirtyChange={setDirty} />
 
   return (
     <div data-testid="page-writing" className="space-y-6">
@@ -141,7 +158,7 @@ function Result({
               icon={<PenLine className="size-4" />}
               onClick={() => navigate(prompt ? `/writing?prompt=${encodeURIComponent(prompt.id)}` : '/writing?free=1')}
             >
-              {L('Write again', 'Viết bài mới')}
+              {prompt ? L('Write this prompt again', 'Viết lại đề này') : L('New free writing', 'Viết bài tự do mới')}
             </Button>
           </div>
         }
@@ -155,12 +172,24 @@ function Result({
       )}
 
       {fb ? (
-        <FeedbackView view={view} feedback={fb} />
+        <FeedbackView
+          view={view}
+          feedback={fb}
+          selfCorrect={selfCorrect}
+          dirty={dirty}
+          onOpenEditor={focusEditor}
+          ielts={s.taskType === 'essay'}
+        />
       ) : (
-        <OfflineView view={view} onAnalyze={runAnalyze} analyzing={analyze.pending} error={analyze.error} />
+        <OfflineView
+          view={view}
+          onAnalyze={runAnalyze}
+          analyzing={analyze.pending}
+          error={analyze.error}
+          selfCorrect={selfCorrect}
+          dirty={dirty}
+        />
       )}
-
-      <SelfCorrect view={view} setView={setView} />
     </div>
   )
 }
@@ -171,11 +200,15 @@ function OfflineView({
   onAnalyze,
   analyzing,
   error,
+  selfCorrect,
+  dirty,
 }: {
   view: WritingSubmissionView
   onAnalyze: () => void
   analyzing: boolean
   error: ApiError | null
+  selfCorrect: ReactNode
+  dirty: boolean
 }) {
   const L = useL()
   return (
@@ -194,21 +227,15 @@ function OfflineView({
           </p>
           <Checklist items={view.checklist} />
         </Card>
-        <Card>
-          <h2 className="mb-2 text-body font-semibold text-muted">{L('Your text', 'Bài của bạn')}</h2>
-          <p className="leading-loose whitespace-pre-wrap">{view.submission.originalText}</p>
-        </Card>
+        {selfCorrect}
       </div>
       <aside className="space-y-4">
-        <Card padding="sm">
-          <MetricsPanel metrics={view.submission.metrics} />
-        </Card>
         <Card className="space-y-3" padding="sm">
           <p className="flex items-center gap-2 text-body font-medium">
             <Sparkles className="size-4 text-info" /> {L('Want detailed feedback?', 'Muốn nhận xét chi tiết?')}
           </p>
           <Button
-            variant="primary"
+            variant={dirty ? 'secondary' : 'primary'}
             className="w-full"
             loading={analyzing}
             onClick={onAnalyze}
@@ -218,13 +245,30 @@ function OfflineView({
           </Button>
           {error && <ErrorState error={error} compact />}
         </Card>
+        <Card padding="sm">
+          <MetricsPanel metrics={view.submission.metrics} />
+        </Card>
       </aside>
     </div>
   )
 }
 
 // Phản hồi AI: điểm, diff, lỗi bấm được, từ vựng
-function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; feedback: WritingFeedback }) {
+function FeedbackView({
+  view,
+  feedback: fb,
+  selfCorrect,
+  dirty,
+  onOpenEditor,
+  ielts,
+}: {
+  view: WritingSubmissionView
+  feedback: WritingFeedback
+  selfCorrect: ReactNode
+  dirty: boolean
+  onOpenEditor: (snippet?: string) => void
+  ielts: boolean
+}) {
   const L = useL()
   const tx = useTx()
   const toast = useApp((s) => s.toast)
@@ -267,7 +311,7 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
 
   return (
     <div className="space-y-6" data-testid="writing-feedback">
-      <Card className="grid gap-6 md:grid-cols-[auto_1fr]">
+      <Card className="grid gap-6 md:grid-cols-[auto_1fr]" data-testid="writing-score-card">
         <div className="flex flex-col items-center gap-2">
           <ProgressRing value={score / 10} size={112} stroke={9}>
             <span className="font-display text-3xl">{score}</span>
@@ -275,16 +319,13 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
           <span className="text-caption text-muted">{L('Overall / 10', 'Tổng / 10')}</span>
         </div>
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Một thang chính /10; CEFR (và band IELTS nếu là đề IELTS) chỉ là dòng phụ */}
+          <div className="flex flex-wrap items-center gap-2 text-body text-muted" data-testid="writing-equivalent">
             <AiBadge />
-            <span className="flex items-center gap-1 text-body text-muted">
-              CEFR <CefrBadge level={fb.cefrEstimate} />
+            <span className="flex items-center gap-1">
+              {L('Equivalent:', 'Tương đương:')} <CefrBadge level={fb.cefrEstimate} />
+              {ielts && fb.ieltsBandEstimate !== null && <span>· IELTS ≈ {fb.ieltsBandEstimate.toFixed(1)}</span>}
             </span>
-            {fb.ieltsBandEstimate !== null && (
-              <Badge tone="accent">
-                <GraduationCap className="size-3" /> IELTS ≈ {fb.ieltsBandEstimate.toFixed(1)}
-              </Badge>
-            )}
           </div>
           <p className="leading-relaxed">{fb.overallComment}</p>
           <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2" data-testid="writing-scores">
@@ -302,52 +343,74 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
               </div>
             ))}
           </div>
+          <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
+            <Button
+              variant={dirty ? 'secondary' : 'primary'}
+              icon={<SquarePen className="size-4" />}
+              onClick={() => onOpenEditor()}
+              data-testid="writing-open-selfcorrect"
+            >
+              {L('Fix it yourself (Round 2)', 'Tự sửa bài (Vòng 2)')}
+            </Button>
+            <span className="text-body text-muted">
+              {fb.errors.length > 0
+                ? L(
+                    `${fb.errors.length} mistakes to fix – the list stays next to your text`,
+                    `${fb.errors.length} lỗi cần sửa – danh sách lỗi nằm ngay cạnh ô sửa`,
+                  )
+                : L('Polish your text once more', 'Trau chuốt bài thêm một lượt')}
+            </span>
+          </div>
         </div>
       </Card>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <Card className="min-w-0">
-          <TabList
-            value={tab}
-            onChange={setTab}
-            className="mb-4"
-            items={[
-              { value: 'diff', label: L('Corrections', 'Chỗ sửa') },
-              { value: 'marked', label: L('Your mistakes', 'Lỗi của bạn'), count: fb.errors.length },
-              { value: 'corrected', label: L('Corrected', 'Bản sửa') },
-              { value: 'original', label: L('Original', 'Bản gốc') },
-            ]}
-          />
-          {tab === 'diff' && view.diff && <DiffView ops={view.diff} />}
-          {tab === 'marked' && view.marked && (
-            <div className="leading-loose whitespace-pre-wrap" data-testid="writing-marked">
-              {view.marked.map((seg, i) => {
-                if (seg.errorIndex === null) return <span key={i}>{seg.text}</span>
-                const err = fb.errors[seg.errorIndex]
-                const idx = seg.errorIndex
-                return (
-                  <button
-                    key={i}
-                    onClick={() => setSelected(idx)}
-                    title={err ? `${err.correction} – ${err.explanationVi}` : undefined}
-                    className={cx(
-                      'rounded-control px-0.5 underline decoration-danger decoration-wavy underline-offset-4 transition hover:bg-danger/10',
-                      selected === idx && 'bg-danger/15',
-                    )}
-                  >
-                    {seg.text}
-                  </button>
-                )
-              })}
-            </div>
-          )}
-          {tab === 'corrected' && <p className="leading-loose whitespace-pre-wrap">{fb.correctedText}</p>}
-          {tab === 'original' && <p className="leading-loose whitespace-pre-wrap">{view.submission.originalText}</p>}
-        </Card>
+      {/* Vòng 2 ngay dưới thẻ điểm: trái là ô sửa và bài đã chấm, phải là danh sách lỗi dính khi cuộn */}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-5 self-start">
+          {selfCorrect}
+          <Card className="min-w-0">
+            <TabList
+              value={tab}
+              onChange={setTab}
+              className="mb-4"
+              items={[
+                { value: 'diff', label: L('Corrections', 'Chỗ sửa') },
+                { value: 'marked', label: L('Your mistakes', 'Lỗi của bạn'), count: fb.errors.length },
+                { value: 'corrected', label: L('Corrected', 'Bản sửa') },
+                { value: 'original', label: L('Original', 'Bản gốc') },
+              ]}
+            />
+            {tab === 'diff' && view.diff && <DiffView ops={view.diff} />}
+            {tab === 'marked' && view.marked && (
+              <div className="leading-loose whitespace-pre-wrap" data-testid="writing-marked">
+                {view.marked.map((seg, i) => {
+                  if (seg.errorIndex === null) return <span key={i}>{seg.text}</span>
+                  const err = fb.errors[seg.errorIndex]
+                  const idx = seg.errorIndex
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => setSelected(idx)}
+                      title={err ? `${err.correction} – ${err.explanationVi}` : undefined}
+                      className={cx(
+                        'rounded-control px-0.5 underline decoration-danger decoration-wavy underline-offset-4 transition hover:bg-danger/10',
+                        selected === idx && 'bg-danger/15',
+                      )}
+                    >
+                      {seg.text}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+            {tab === 'corrected' && <p className="leading-loose whitespace-pre-wrap">{fb.correctedText}</p>}
+            {tab === 'original' && <p className="leading-loose whitespace-pre-wrap">{view.submission.originalText}</p>}
+          </Card>
+        </div>
 
-        <div className="space-y-4">
-          <Card padding="sm">
-            <h2 className="mb-3 text-body font-semibold text-muted">
+        <aside className="min-w-0">
+          <Card padding="sm" className="lg:sticky lg:top-4" data-testid="writing-errors-card">
+            <h2 className="mb-1 text-body font-semibold text-muted">
               {L('Mistakes', 'Lỗi sai')} ({fb.errors.length})
             </h2>
             {fb.errors.length === 0 ? (
@@ -356,45 +419,51 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
                 {L('No mistakes found – great job!', 'Không phát hiện lỗi – tuyệt vời!')}
               </p>
             ) : (
-              <ul className="max-h-[420px] space-y-2 overflow-y-auto pr-1" data-testid="writing-errors">
-                {fb.errors.map((e, i) => {
-                  const cat = CATEGORY_LABELS[e.category]
-                  return (
-                    <li
-                      key={i}
-                      ref={(el) => {
-                        errorRefs.current[i] = el
-                      }}
-                    >
-                      <button
-                        onClick={() => {
-                          setSelected(i)
-                          setTab('marked')
+              <>
+                <p className="mb-3 text-caption text-muted">
+                  {L('Click a mistake to highlight it in your text.', 'Bấm một lỗi để bôi chỗ đó trong ô sửa.')}
+                </p>
+                <ul
+                  className="max-h-[calc(100vh-14rem)] min-h-40 space-y-2 overflow-y-auto pr-1"
+                  data-testid="writing-errors"
+                >
+                  {fb.errors.map((e, i) => {
+                    const cat = CATEGORY_LABELS[e.category]
+                    return (
+                      <li
+                        key={i}
+                        ref={(el) => {
+                          errorRefs.current[i] = el
                         }}
-                        className={cx(
-                          'w-full rounded-card border p-3 text-left text-body transition',
-                          selected === i
-                            ? 'border-accent bg-accent/10'
-                            : 'border-line bg-surface-2 hover:border-line-strong',
-                        )}
                       >
-                        <Badge tone={cat.tone}>{tx(cat)}</Badge>
-                        <div className="mt-1.5">
-                          <span className="text-danger line-through">{e.original}</span> →{' '}
-                          <span className="font-medium text-success">{e.correction || '∅'}</span>
-                        </div>
-                        <p className="mt-1 text-caption text-muted">{e.explanationVi}</p>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
+                        <button
+                          onClick={() => {
+                            setSelected(i)
+                            setTab('marked')
+                            onOpenEditor(e.original)
+                          }}
+                          className={cx(
+                            'w-full rounded-card border p-3 text-left text-body transition',
+                            selected === i
+                              ? 'border-accent bg-accent/10'
+                              : 'border-line bg-surface-2 hover:border-line-strong',
+                          )}
+                        >
+                          <Badge tone={cat.tone}>{tx(cat)}</Badge>
+                          <div className="mt-1.5">
+                            <span className="text-danger line-through">{e.original}</span> →{' '}
+                            <span className="font-medium text-success">{e.correction || '∅'}</span>
+                          </div>
+                          <p className="mt-1 text-caption text-muted">{e.explanationVi}</p>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </>
             )}
           </Card>
-          <Card padding="sm">
-            <MetricsPanel metrics={view.submission.metrics} />
-          </Card>
-        </div>
+        </aside>
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">
@@ -453,32 +522,66 @@ function FeedbackView({ view, feedback: fb }: { view: WritingSubmissionView; fee
         )}
       </div>
 
-      {fb.studyTopics.length > 0 && (
-        <Section title={L('Study next', 'Nên ôn tiếp')}>
-          <div className="flex flex-wrap gap-2">
-            {fb.studyTopics.map((t) => (
-              <Badge key={t} tone="info" className="px-3 py-1 text-body">
-                {t}
-              </Badge>
-            ))}
-          </div>
-        </Section>
-      )}
+      {fb.studyTopics.length > 0 && <StudyTopics topics={fb.studyTopics} />}
 
+      {/* Số đo văn bản và danh sách tự kiểm tra là thông tin phụ: gập lại ở cuối trang */}
       <details className="rounded-card border border-line bg-surface p-4">
         <summary className="flex cursor-pointer items-center gap-2 text-body font-semibold text-muted">
-          <ListChecks className="size-4" /> {L('Offline checklist', 'Danh sách tự kiểm tra')}
+          <ListChecks className="size-4" /> {L('Text measures and checklist', 'Số đo bài viết và danh sách tự kiểm tra')}
         </summary>
-        <div className="mt-3">
+        <div className="mt-3 grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <Checklist items={view.checklist} />
+          <MetricsPanel metrics={view.submission.metrics} hideLevel />
         </div>
       </details>
     </div>
   )
 }
 
+// 'Nên ôn tiếp': chủ điểm khớp một bài Ngữ pháp thì thành liên kết mở bài đó
+function StudyTopics({ topics }: { topics: string[] }) {
+  const L = useL()
+  const q = useApi('grammar:overview', undefined, [])
+  const grammar = q.data?.castles.flatMap((c) => c.topics) ?? []
+  return (
+    <Section title={L('Study next', 'Nên ôn tiếp')} className="mb-0">
+      <div className="flex flex-wrap gap-2" data-testid="writing-study-topics">
+        {topics.map((t) => {
+          const hit = matchGrammarTopic(t, grammar)
+          const chip = 'inline-flex min-h-8 items-center gap-1.5 rounded-control px-3 py-1 text-body font-medium'
+          return hit ? (
+            <Link
+              key={t}
+              to={`/grammar/${hit.id}`}
+              title={L(`Open grammar lesson: ${hit.title}`, `Mở bài ngữ pháp: ${hit.title}`)}
+              className={cx(chip, 'bg-info/15 text-info transition hover:bg-info/25')}
+              data-testid="writing-study-link"
+            >
+              {t} <ArrowRight className="size-3.5" />
+            </Link>
+          ) : (
+            <span key={t} className={cx(chip, 'bg-surface-3 text-muted')}>
+              {t}
+            </span>
+          )
+        })}
+      </div>
+    </Section>
+  )
+}
+
 // Vòng 2: tự sửa
-function SelfCorrect({ view, setView }: { view: WritingSubmissionView; setView: (v: WritingSubmissionView) => void }) {
+function SelfCorrect({
+  view,
+  setView,
+  editorRef,
+  onDirtyChange,
+}: {
+  view: WritingSubmissionView
+  setView: (v: WritingSubmissionView) => void
+  editorRef: RefObject<HTMLTextAreaElement | null>
+  onDirtyChange: (dirty: boolean) => void
+}) {
   const L = useL()
   const s = view.submission
   const fb = s.feedback
@@ -486,6 +589,7 @@ function SelfCorrect({ view, setView }: { view: WritingSubmissionView; setView: 
   const [recheck, setRecheck] = useState<WritingRecheck | null>(null)
   const submit = useAction(() => api('writing:selfCorrect', { id: s.id, text, useAi: !!fb }))
   const changed = text.trim() !== (s.selfCorrectedText ?? s.originalText).trim()
+  useEffect(() => onDirtyChange(changed), [changed, onDirtyChange])
   const fixes = recheck ? { fixed: recheck.fixed, remaining: recheck.remaining } : view.fixes
   const errors = fb?.errors ?? []
   const pct = fixes && errors.length ? fixes.fixed.length / errors.length : null
@@ -498,7 +602,7 @@ function SelfCorrect({ view, setView }: { view: WritingSubmissionView; setView: 
   }
 
   return (
-    <Card className="space-y-4" data-testid="writing-selfcorrect">
+    <Card className="scroll-mt-4 space-y-4" data-testid="writing-selfcorrect">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-subtitle font-semibold">
@@ -516,13 +620,13 @@ function SelfCorrect({ view, setView }: { view: WritingSubmissionView; setView: 
                 )}
           </p>
         </div>
-        {fb && <AiBadge />}
       </div>
       <Textarea
+        ref={editorRef}
         value={text}
         onChange={(e) => setText(e.target.value)}
         maxLength={12000}
-        className="min-h-40 text-body-read"
+        className="min-h-60 text-body-read"
         data-testid="writing-selfcorrect-text"
         aria-label={L('Your revised text', 'Bài đã sửa')}
       />

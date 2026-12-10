@@ -92,7 +92,16 @@ export function DiffView({ ops, className }: { ops: DiffOp[]; className?: string
 }
 
 // Bảng số đo văn bản
-export function MetricsPanel({ metrics, compact }: { metrics: TextMetrics; compact?: boolean }) {
+// hideLevel: trang đã có điểm AI thì bỏ dòng cấp độ ước lượng để chỉ còn một thang chính
+export function MetricsPanel({
+  metrics,
+  compact,
+  hideLevel,
+}: {
+  metrics: TextMetrics
+  compact?: boolean
+  hideLevel?: boolean
+}) {
   const L = useL()
   const rows: [string, string | number][] = [
     [L('Words', 'Số từ'), metrics.words],
@@ -112,13 +121,15 @@ export function MetricsPanel({ metrics, compact }: { metrics: TextMetrics; compa
           </div>
         ))}
       </dl>
-      <div className="flex items-center justify-between gap-2 border-t border-line pt-2">
-        <span className="text-muted">{L('Level (heuristic)', 'Cấp độ (heuristic)')}</span>
-        <span className="flex items-center gap-1.5">
-          <CefrBadge level={metrics.heuristicCefr} />
-          <Badge>{L('rough estimate', 'ước lượng thô')}</Badge>
-        </span>
-      </div>
+      {!hideLevel && (
+        <div className="flex items-center justify-between gap-2 border-t border-line pt-2">
+          <span className="text-muted">{L('Estimated level (automatic)', 'Cấp độ ước lượng (tự động)')}</span>
+          <span className="flex items-center gap-1.5">
+            <CefrBadge level={metrics.heuristicCefr} />
+            <Badge>{L('rough estimate', 'ước lượng thô')}</Badge>
+          </span>
+        </div>
+      )}
     </div>
   )
 }

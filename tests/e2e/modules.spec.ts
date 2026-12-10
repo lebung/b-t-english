@@ -290,6 +290,41 @@ test('Writing Workshop: free writing gets AI feedback with scores', async () => 
   await dismissRewards(page)
   await expect(page.getByTestId('writing-feedback')).toBeVisible()
   await expect(page.getByTestId('writing-scores')).toBeVisible()
+
+  // PLAN 4.9: một thang chính, không còn 'heuristic'; nút chính trên thẻ điểm mở Vòng 2
+  await expect(page.getByTestId('writing-equivalent')).toBeVisible()
+  await expect(page.getByText(/heuristic/i)).toHaveCount(0)
+  // Vòng 2 nằm ngay dưới thẻ điểm, cạnh danh sách lỗi (cùng hàng, lỗi ở bên phải), đo trước khi cuộn vì cột lỗi dính
+  const editBox = await page.getByTestId('writing-selfcorrect').boundingBox()
+  const errBox = await page.getByTestId('writing-errors-card').boundingBox()
+  expect(editBox && errBox).toBeTruthy()
+  expect(errBox!.x).toBeGreaterThan(editBox!.x + editBox!.width - 1)
+  expect(Math.abs(errBox!.y - editBox!.y)).toBeLessThan(40)
+
+  const open = page.getByTestId('writing-open-selfcorrect')
+  await expect(open).toHaveAttribute('data-variant', 'primary')
+  await open.click()
+  const editor = page.getByTestId('writing-selfcorrect-text')
+  await expect(editor).toBeFocused()
+
+  // Bấm một lỗi: chỗ sai được bôi trong ô sửa
+  const firstErr = page.getByTestId('writing-errors').locator('button').first()
+  if (await firstErr.isVisible()) {
+    await firstErr.click()
+    await expect(editor).toBeFocused()
+    const sel = await editor.evaluate((el: HTMLTextAreaElement) => el.selectionEnd - el.selectionStart)
+    expect(sel).toBeGreaterThan(0)
+  }
+
+  // Gõ sửa: 'Kiểm tra bản sửa' thành nút chính duy nhất
+  await editor.press('End')
+  await editor.pressSequentially(' Thank you.')
+  await expect(open).toHaveAttribute('data-variant', 'secondary')
+  await expect(page.getByTestId('page-writing').locator('[data-variant="primary"]:not([disabled])')).toHaveCount(1)
+
+  // Chủ điểm 'Nên ôn tiếp' khớp bài Ngữ pháp thì là liên kết
+  const study = page.getByTestId('writing-study-link').first()
+  if (await study.isVisible()) await expect(study).toHaveAttribute('href', /grammar\/gr-/)
 })
 
 test('Listening Lab: dictation checks a typed line leniently', async () => {
