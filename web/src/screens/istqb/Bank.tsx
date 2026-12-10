@@ -138,7 +138,7 @@ function DiscussionSheet({ q, open, onClose }: { q: Versioned; open: boolean; on
   return (
     <Sheet open={open} onClose={onClose} title="Hỏi thêm hoặc phản biện đáp án">
       <div className="space-y-3">
-        <p className="line-clamp-3 text-xs text-muted">{q.stem.replace(/[|#*`]+/g, ' ')}</p>
+        <p className="line-clamp-3 text-caption text-muted">{q.stem.replace(/[|#*`]+/g, ' ')}</p>
         {view.length > 0 ? (
           <ChatMessages messages={view} />
         ) : (
@@ -160,7 +160,7 @@ function DiscussionSheet({ q, open, onClose }: { q: Versioned; open: boolean; on
         />
         {q.answer.length > 0 && (
           <div>
-            <div className="mb-1.5 text-xs text-muted">
+            <div className="mb-1.5 text-caption text-muted">
               Đáp án hiện tại: <b className="uppercase text-text">{sorted(q.answer)}</b> · chọn {q.select} phương án bạn
               cho là đúng để phản biện:
             </div>
@@ -214,7 +214,7 @@ function DiscussionSheet({ q, open, onClose }: { q: Versioned; open: boolean; on
           )}
         </div>
         {q.answer.length > 0 && !differs && (
-          <p className="text-xs text-muted">
+          <p className="text-caption text-muted">
             Để phản biện: chọn phương án bạn cho là đúng, viết lý do (ít nhất 5 ký tự) rồi bấm "Phản biện". AI xét trung
             lập theo syllabus. Đáp án do AI giải hoặc bạn chọn sẽ được đổi nếu AI đồng ý; đáp án in trong nguồn không tự
             đổi mà chỉ gắn cờ để bạn đối chiếu.
@@ -226,7 +226,7 @@ function DiscussionSheet({ q, open, onClose }: { q: Versioned; open: boolean; on
           </p>
         )}
         {err && <Notice tone="danger">{err}</Notice>}
-        {priv && <p className="text-xs text-faint">Trao đổi về câu nhập riêng chỉ lưu trên máy này.</p>}
+        {priv && <p className="text-caption text-faint">Trao đổi về câu nhập riêng chỉ lưu trên máy này.</p>}
       </div>
     </Sheet>
   )
@@ -315,10 +315,10 @@ function QuestionCard({ q, hidden, onTouched }: { q: Versioned; hidden: boolean;
             {!hidden && keyBy === 'learner' && <Chip>Đáp án bạn chọn</Chip>}
             <Chip>Độ khó: {DIFFICULTY_VI[difficultyOf(q)]}</Chip>
           </div>
-          <p className="text-[0.6875rem] text-faint">
+          <p className="text-caption text-faint">
             {q.id} v{q.version} · {fmtDate(q.createdAt, lang)} · {q.originLabel}
           </p>
-          <Markdown text={q.stem} className="space-y-2 text-[0.9375rem] leading-relaxed" />
+          <Markdown text={q.stem} className="space-y-2 text-body leading-relaxed" />
           <div className="space-y-2">
             {q.options.map((o) => {
               const shown = q.status === 'approved' && !keyChanged && !hidden
@@ -348,26 +348,26 @@ function QuestionCard({ q, hidden, onTouched }: { q: Versioned; hidden: boolean;
             })}
           </div>
           {editable && (
-            <p className="text-xs text-muted">
+            <p className="text-caption text-muted">
               Chạm phương án để chọn đáp án đúng
               {q.select > 1 ? ` (câu này cần chọn đúng ${q.select} phương án)` : ''}. Đổi đáp án sẽ tạo phiên bản mới,
               phiên bản cũ vẫn được giữ.
             </p>
           )}
           {keyIncomplete && (
-            <p className="text-xs text-warning">
+            <p className="text-caption text-warning">
               Đã chọn {key.length}/{q.select} phương án.
             </p>
           )}
           {hidden ? (
-            <p className="text-xs text-muted">
+            <p className="text-caption text-muted">
               Đáp án, giải thích và kết quả kiểm tra tạm ẩn cho tới khi bạn nộp bài thi đang làm.
             </p>
           ) : (
             <>
               {q.note && <p className="text-sm text-warning">{q.note}</p>}
               {q.review && (
-                <details className="rounded-control bg-surface-2 px-3 py-2 text-xs text-muted">
+                <details className="rounded-control bg-surface-2 px-3 py-2 text-caption text-muted">
                   <summary className="cursor-pointer py-1 font-semibold">
                     Kiểm tra chất lượng: {q.review.stages.length - failed.length}/{q.review.stages.length} bước đạt
                     {q.review.independentAnswer && ` · AI tự giải: ${q.review.independentAnswer.join(', ')}`}
@@ -392,7 +392,7 @@ function QuestionCard({ q, hidden, onTouched }: { q: Versioned; hidden: boolean;
                 </details>
               )}
               {q.explanation && (
-                <details className="rounded-control bg-surface-2 px-3 py-2 text-xs text-muted">
+                <details className="rounded-control bg-surface-2 px-3 py-2 text-caption text-muted">
                   <summary className="cursor-pointer py-1 font-semibold">
                     Giải thích{q.explanation.writtenBy ? ` – ${q.explanation.writtenBy}` : ''}
                   </summary>
@@ -615,7 +615,7 @@ function ImportSheet({
             {files.map((f, n) => (
               <li key={`${f.name}-${n}`} className="flex items-center gap-2 px-3 py-1.5">
                 <span className="min-w-0 flex-1 truncate">{f.name || `Ảnh ${n + 1}`}</span>
-                <span className="text-xs text-faint">{Math.round(f.size / 1024)} KB</span>
+                <span className="text-caption text-faint">{Math.round(f.size / 1024)} KB</span>
                 <button
                   type="button"
                   aria-label={`Bỏ ${f.name}`}
@@ -658,7 +658,7 @@ function ImportSheet({
             e.target.value = ''
           }}
         />
-        <details className="text-xs text-faint">
+        <details className="text-caption text-faint">
           <summary className="cursor-pointer py-1">Cách AI xử lý câu nhập</summary>
           <p className="mt-1">
             Ảnh có đáp án (trang đáp án, phương án được đánh dấu): dùng đúng đáp án đó và AI viết giải thích. Không có
@@ -717,11 +717,11 @@ function GenerateSheet({
     <Sheet open={open} onClose={() => !busy && onClose()} title="Tạo câu luyện tập bằng AI">
       <div className="space-y-3">
         <label className="block">
-          <span className="mb-1.5 block text-[0.8125rem] text-muted">Learning Objective</span>
+          <span className="mb-1.5 block text-footnote text-muted">Learning Objective</span>
           <select
             value={lo}
             onChange={(e) => setLo(e.target.value)}
-            className="h-11 w-full rounded-control border border-line bg-surface-2 px-2 text-base text-text"
+            className="h-11 w-full rounded-control border border-line bg-surface-2 px-2 text-body-lg text-text"
           >
             {SYLLABUS.los.map((l) => (
               <option key={l.id} value={l.id}>
@@ -731,14 +731,14 @@ function GenerateSheet({
           </select>
         </label>
         <div>
-          <div className="mb-1.5 text-[0.8125rem] text-muted">Số câu</div>
+          <div className="mb-1.5 text-footnote text-muted">Số câu</div>
           <Segmented
             value={count}
             options={['1', '2', '3', '4', '5'].map((n) => ({ value: n, label: n }))}
             onChange={setCount}
           />
         </div>
-        <p className="text-xs text-faint">
+        <p className="text-caption text-faint">
           Câu do AI tạo luôn mang nhãn "không phải câu hỏi chính thức" và được đồng bộ sang máy tính. Câu chỉ được dùng
           khi AI kiểm tra độc lập ra cùng đáp án và đạt mọi bước kiểm tra; nếu không, câu nằm trong hàng chờ duyệt. Câu
           chỉ được AI duyệt mang nhãn "AI duyệt – chưa có người kiểm" cho tới khi bạn xác nhận. Dùng 1 lượt AI.
@@ -908,7 +908,7 @@ export default function IstqbBank() {
           </button>
         ))}
       </div>
-      <p className="px-1 text-xs text-faint">
+      <p className="px-1 text-caption text-faint">
         {shown.length} câu · {STATUS_VI[status].toLowerCase()}
       </p>
 

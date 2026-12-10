@@ -37,7 +37,7 @@ function TermBody({ t, onOpen }: { t: GlossaryEntry; onOpen: (slug: string) => v
       )}
       {t.confusedWith.length > 0 && (
         <div className="space-y-1.5">
-          <div className="text-xs font-semibold text-muted">Dễ nhầm với</div>
+          <div className="text-caption font-semibold text-muted">Dễ nhầm với</div>
           {t.confusedWith.map((c) => (
             <button
               key={c.slug}
@@ -51,13 +51,13 @@ function TermBody({ t, onOpen }: { t: GlossaryEntry; onOpen: (slug: string) => v
         </div>
       )}
       {(t.synonyms.length > 0 || t.seeAlso.length > 0) && (
-        <p className="text-xs text-faint">
+        <p className="text-caption text-faint">
           {t.synonyms.length > 0 && `Đồng nghĩa: ${t.synonyms.join(', ')}. `}
           {t.seeAlso.length > 0 && `Xem thêm: ${t.seeAlso.map((s) => TERM_BY_SLUG.get(s)?.name ?? s).join(', ')}.`}
         </p>
       )}
       {t.references.length > 0 && (
-        <p className="text-xs text-faint" data-testid="istqb-term-references">
+        <p className="text-caption text-faint" data-testid="istqb-term-references">
           Nguồn định nghĩa: {t.references.join('; ')}.
         </p>
       )}
@@ -70,7 +70,7 @@ function TermBody({ t, onOpen }: { t: GlossaryEntry; onOpen: (slug: string) => v
       >
         <ExternalLink className="size-4" /> Tra trong TBoK (trang ISTQB)
       </a>
-      <p className="text-[0.6875rem] text-faint">
+      <p className="text-caption text-faint">
         Chương {t.chapters.join(', ')} · ISTQB Glossary v{t.version}
       </p>
     </div>
@@ -144,11 +144,11 @@ function Lookup() {
         >
           <XCircle className="size-4" /> Chỉ thuật ngữ đang sai
         </button>
-        <span className="text-xs text-faint">{list.length} thuật ngữ</span>
+        <span className="text-caption text-faint">{list.length} thuật ngữ</span>
       </div>
       {weakest.length > 0 && !onlyWrong && !query && (
         <div>
-          <div className="mb-1.5 px-1 text-xs font-semibold text-muted">Thuật ngữ hay sai</div>
+          <div className="mb-1.5 px-1 text-caption font-semibold text-muted">Thuật ngữ hay sai</div>
           <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
             {weakest.map((w) => (
               <button
@@ -185,10 +185,10 @@ function Lookup() {
                   aria-expanded={isOpen}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="text-[0.9375rem] font-semibold">
+                    <div className="text-body font-semibold">
                       {t.name}
                       {t.abbreviation && (
-                        <span className="ml-1.5 text-xs font-normal text-faint">({t.abbreviation})</span>
+                        <span className="ml-1.5 text-caption font-normal text-faint">({t.abbreviation})</span>
                       )}
                     </div>
                     <div className="truncate text-sm text-muted">{t.termVi}</div>
@@ -209,7 +209,7 @@ function Lookup() {
           })}
         </Card>
       )}
-      <p className="px-1 text-[0.6875rem] text-faint" data-testid="istqb-glossary-attribution">
+      <p className="px-1 text-caption text-faint" data-testid="istqb-glossary-attribution">
         Định nghĩa tiếng Anh: ISTQB® Glossary v{GLOSSARY.glossaryVersion} ({GLOSSARY.source}), © ISTQB, cấp phép{' '}
         {GLOSSARY.licence} ({GLOSSARY.licenceUrl}); lấy ngày {GLOSSARY.retrieved}, không chỉnh sửa. Giải thích, ví dụ và
         ghi chú tiếng Việt do B&T English soạn, không phải nội dung của ISTQB.
@@ -312,7 +312,7 @@ function Quiz() {
         <span className="font-mono text-muted">{score} đúng</span>
       </div>
       <Card>
-        <div className="mb-1 text-xs font-semibold text-muted">
+        <div className="mb-1 text-caption font-semibold text-muted">
           {q.direction === 'def2term'
             ? 'Định nghĩa này là của thuật ngữ nào?'
             : 'Định nghĩa nào đúng với thuật ngữ này?'}
@@ -320,7 +320,7 @@ function Quiz() {
         <p
           className={cx(
             'leading-relaxed',
-            q.direction === 'term2def' ? 'font-display text-xl font-semibold' : 'italic',
+            q.direction === 'term2def' ? 'font-display text-subtitle font-semibold' : 'italic',
           )}
         >
           {q.prompt}

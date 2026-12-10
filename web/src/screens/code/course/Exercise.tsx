@@ -52,7 +52,7 @@ function TaskList({ view, english }: { view: PhoneExercise; english: boolean }) 
   const list = english ? view.tasksEn : view.tasks
   return (
     <div className="space-y-3">
-      {intro && <Markdown text={intro} className="space-y-3 text-[0.9375rem]" />}
+      {intro && <Markdown text={intro} className="space-y-3 text-body" />}
       {list.map((t) => {
         const passed = view.passedTasks.includes(t.id)
         const hint = docs.hints.tasks[String(t.id)]
@@ -94,7 +94,9 @@ function TaskList({ view, english }: { view: PhoneExercise; english: boolean }) 
           >
             <Lightbulb className="size-4" /> {english ? 'General tips' : 'Mẹo chung'}
           </button>
-          {general && <Markdown text={docs.hints.general} className="space-y-2 rounded-control bg-accent/5 p-3 text-sm" />}
+          {general && (
+            <Markdown text={docs.hints.general} className="space-y-2 rounded-control bg-accent/5 p-3 text-sm" />
+          )}
         </div>
       )}
     </div>
@@ -106,7 +108,7 @@ function PracticeBrief({ view, english }: { view: PhoneExercise; english: boolea
   const passed = view.passedTasks.includes(1)
   return (
     <div className="space-y-3">
-      <Markdown text={(english ? view.docsEn : view.docs).instructions} className="space-y-3 text-[0.9375rem]" />
+      <Markdown text={(english ? view.docsEn : view.docs).instructions} className="space-y-3 text-body" />
       <Card className={cx('flex items-center gap-2 p-3.5 font-semibold', passed && 'border-success/40 bg-success/5')}>
         {passed ? (
           <CheckCircle2 className="size-5 shrink-0 text-success" />
@@ -134,10 +136,10 @@ function ErrorReference({ open, onClose }: { open: boolean; onClose: () => void 
               <Chip tone={r.kind === 'compile' ? 'warning' : 'danger'}>
                 {r.kind === 'compile' ? 'Biên dịch' : 'Khi chạy'}
               </Chip>
-              <code className="min-w-0 flex-1 break-words font-code text-xs">{r.message}</code>
+              <code className="min-w-0 flex-1 break-words font-code text-caption">{r.message}</code>
             </div>
             <p className="mt-1.5 text-sm leading-relaxed">{r.vi}</p>
-            <pre className="mt-1.5 overflow-x-auto rounded-control bg-bg px-2 py-1.5 font-code text-[0.75rem] text-muted">
+            <pre className="mt-1.5 overflow-x-auto rounded-control bg-bg px-2 py-1.5 font-code text-caption text-muted">
               {r.example}
             </pre>
           </div>
@@ -220,7 +222,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
   return (
     <div className="space-y-3">
       <section className="space-y-2">
-        <h3 className="px-1 text-[0.8125rem] font-semibold text-muted">Bản nháp của bạn</h3>
+        <h3 className="px-1 text-footnote font-semibold text-muted">Bản nháp của bạn</h3>
         {files.length > 1 && (
           <div className="flex gap-1.5 overflow-x-auto pb-1">
             {files.map((f, i) => (
@@ -228,7 +230,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
                 key={f.path}
                 onClick={() => setActive(i)}
                 className={cx(
-                  'h-9 shrink-0 rounded-full border px-3 font-code text-xs',
+                  'h-9 shrink-0 rounded-full border px-3 font-code text-caption',
                   i === active ? 'border-accent bg-accent/15 text-accent' : 'border-line text-muted',
                 )}
               >
@@ -239,9 +241,9 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
         )}
         {file && (
           <div className="overflow-hidden rounded-card border border-line bg-bg focus-within:border-accent">
-            <div className="flex items-center gap-2 border-b border-line bg-surface-2 px-3 py-1.5 font-code text-xs text-muted">
+            <div className="flex items-center gap-2 border-b border-line bg-surface-2 px-3 py-1.5 font-code text-caption text-muted">
               <span className="min-w-0 flex-1 truncate">{baseName(file.path)}</span>
-              {changed && <span className="font-sans text-[0.6875rem] text-faint">đã lưu trên máy này</span>}
+              {changed && <span className="font-sans text-caption text-faint">đã lưu trên máy này</span>}
             </div>
             <textarea
               value={file.content}
@@ -257,7 +259,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
             />
           </div>
         )}
-        <p className="px-1 text-xs text-faint">
+        <p className="px-1 text-caption text-faint">
           Viết nháp ở đây (chỉ lưu trên điện thoại này), rồi chép sang máy tính để chạy test.
         </p>
         <div className="grid grid-cols-2 gap-2">
@@ -309,7 +311,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
       </Card>
 
       <section className="space-y-2">
-        <h3 className="px-1 text-[0.8125rem] font-semibold text-muted">Code khởi đầu</h3>
+        <h3 className="px-1 text-footnote font-semibold text-muted">Code khởi đầu</h3>
         {view.starter.map((f) => (
           <NumberedCode key={f.path} code={f.content} title={baseName(f.path)} />
         ))}
@@ -328,7 +330,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
         </Button>
         {solution && (
           <>
-            <p className="px-1 text-xs text-faint">
+            <p className="px-1 text-caption text-faint">
               Lời giải mẫu của Exercism – một trong nhiều cách đúng. Thử tự làm trước khi xem nhé.
             </p>
             {view.exemplar.map((f) => (
@@ -398,7 +400,7 @@ export default function Exercise() {
       <Card className="p-3.5">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <div className="text-xs text-muted">{view.nameEn}</div>
+            <div className="text-caption text-muted">{view.nameEn}</div>
             <div className="mt-1 flex flex-wrap items-center gap-1">
               {view.status === 'done' && <Chip tone="success">Đã xong</Chip>}
               {view.status === 'known' && <Chip tone="accent">Đã biết</Chip>}
@@ -422,7 +424,7 @@ export default function Exercise() {
             </Button>
           )}
         </div>
-        <div className="mt-2 flex items-center gap-2 text-xs text-muted">
+        <div className="mt-2 flex items-center gap-2 text-caption text-muted">
           {view.kind === 'practice' && view.difficulty !== null ? (
             <DifficultyMeter value={view.difficulty} />
           ) : (
@@ -446,7 +448,7 @@ export default function Exercise() {
         </Notice>
       )}
 
-      <div className="flex items-start gap-2.5 rounded-card border border-line bg-surface-2 p-3 text-xs text-muted">
+      <div className="flex items-start gap-2.5 rounded-card border border-line bg-surface-2 p-3 text-caption text-muted">
         <Laptop className="mt-0.5 size-4 shrink-0 text-faint" />
         <span>
           Chạy test JUnit và hoàn thành bài
@@ -459,7 +461,7 @@ export default function Exercise() {
 
       {tab === 'lesson' && (
         <div className="space-y-4">
-          <Markdown text={(english ? view.docsEn : view.docs).introduction} className="space-y-3 text-[0.9375rem]" />
+          <Markdown text={(english ? view.docsEn : view.docs).introduction} className="space-y-3 text-body" />
           <Button
             variant="primary"
             className="w-full"
@@ -496,7 +498,7 @@ export default function Exercise() {
           className="flex items-center gap-3 rounded-card border border-accent/40 bg-accent/10 p-4 active:bg-accent/15"
         >
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold text-accent">Bài tiếp</div>
+            <div className="text-caption font-semibold text-accent">Bài tiếp</div>
             <div className="truncate text-sm font-semibold">{view.next.name}</div>
           </div>
           <ArrowRight className="size-5 shrink-0 text-accent" />

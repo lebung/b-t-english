@@ -76,7 +76,10 @@ export function ModuleIcon({ module, className }: { module: string; className?: 
   const Icon = MODULE_ICON[module] ?? GraduationCap
   return (
     <span
-      className={cx('flex size-10 shrink-0 items-center justify-center rounded-control bg-accent/12 text-accent', className)}
+      className={cx(
+        'flex size-10 shrink-0 items-center justify-center rounded-control bg-accent/12 text-accent',
+        className,
+      )}
     >
       <Icon className="size-5" />
     </span>
@@ -150,7 +153,7 @@ export function HelpButton({ title, children }: { title: string; children: React
         <CircleHelp className="size-5" />
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={title}>
-        <div className="space-y-3 px-4 pb-4 text-[0.9375rem] leading-relaxed text-muted">{children}</div>
+        <div className="space-y-3 px-4 pb-4 text-body leading-relaxed text-muted">{children}</div>
       </Sheet>
     </>
   )
@@ -170,7 +173,7 @@ export function SkillGrid({ skills }: { skills: SkillLevel[] }) {
               <CefrChip level={s.cefr} tone={s.estimated ? 'neutral' : 'accent'} />
             </div>
             <ProgressBar className="mt-2" value={s.score / 100} />
-            <div className="mt-1 text-[0.6875rem] text-faint">
+            <div className="mt-1 text-caption text-faint">
               {s.estimated ? 'ước lượng' : s.source === 'assessment' ? 'theo bài kiểm tra' : 'theo tiến độ'} ·{' '}
               {Math.round(s.score)}%
             </div>
@@ -222,13 +225,13 @@ export function PlanList({
               <span className="min-w-0 flex-1">
                 <span
                   className={cx(
-                    'block truncate text-[0.9375rem]',
+                    'block truncate text-body',
                     l.status !== 'todo' && 'text-muted line-through decoration-faint',
                   )}
                 >
                   {l.title}
                 </span>
-                <span className="block truncate text-xs text-faint">
+                <span className="block truncate text-caption text-faint">
                   {moduleLabel(l.module)} · {l.estimatedMinutes} phút
                   {l.autoDone ? ' · tự ghi nhận' : ''}
                 </span>

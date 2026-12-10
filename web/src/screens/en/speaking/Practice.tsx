@@ -57,7 +57,7 @@ export default function Practice() {
         <>
           <SectionTitle
             action={
-              <Link to="/speaking/history" className="text-xs text-accent">
+              <Link to="/speaking/history" className="text-caption text-accent">
                 Tất cả
               </Link>
             }
@@ -67,7 +67,7 @@ export default function Practice() {
           <Card className="divide-y divide-line p-0">
             {recent.map((s) => (
               <div key={s.key} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-                <span className="w-20 shrink-0 text-xs text-muted">
+                <span className="w-20 shrink-0 text-caption text-muted">
                   {new Date(s.createdAt).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric' })}{' '}
                   {new Date(s.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
                 </span>

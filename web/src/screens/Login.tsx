@@ -91,7 +91,7 @@ export function Login() {
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={10}
-            className="text-center font-mono text-2xl tracking-[0.3em]"
+            className="text-center font-mono text-title tracking-[0.3em] font-normal"
             autoFocus
             required
           />
@@ -109,7 +109,7 @@ export function Login() {
           </div>
         </form>
       )}
-      <div className="mt-5 border-t border-line pt-3 text-xs break-all text-faint">
+      <div className="mt-5 border-t border-line pt-3 text-caption break-all text-faint">
         {t('login.server', { url: client.config()?.url ?? '' })}
         {!client.hasBuiltInConfig() && (
           <button

@@ -192,7 +192,7 @@ function RoadmapContent({
       <Card>
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-faint">
+            <div className="flex flex-wrap items-center gap-2 text-caption text-faint">
               {data.source === 'ai' ? (
                 <Chip tone="accent">AI soạn</Chip>
               ) : (
@@ -220,7 +220,7 @@ function RoadmapContent({
           <Stat label="Số giờ cần" value={p.hoursNeeded} hint="giờ học có hướng dẫn" />
           <Stat label="Thời gian ước tính" value={p.estimatedWeeks ? `${p.estimatedWeeks} tuần` : 'Đã đạt!'} />
         </div>
-        {p.note && <p className="mt-2 text-xs leading-relaxed text-faint">{p.note}</p>}
+        {p.note && <p className="mt-2 text-caption leading-relaxed text-faint">{p.note}</p>}
         {s.milestones.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {s.milestones.map((m) => (
@@ -235,7 +235,7 @@ function RoadmapContent({
 
       {s.prioritySkills.length > 0 && (
         <Card className="mt-3">
-          <div className="mb-2 text-[0.8125rem] font-semibold text-muted">Kỹ năng ưu tiên</div>
+          <div className="mb-2 text-footnote font-semibold text-muted">Kỹ năng ưu tiên</div>
           <div className="flex flex-wrap gap-1.5">
             {s.prioritySkills.map((k) => (
               <Chip key={k} tone="accent">
@@ -245,7 +245,7 @@ function RoadmapContent({
           </div>
           {s.interestThemes.length > 0 && (
             <>
-              <div className="mb-2 mt-4 text-[0.8125rem] font-semibold text-muted">Chủ đề</div>
+              <div className="mb-2 mt-4 text-footnote font-semibold text-muted">Chủ đề</div>
               <div className="flex flex-wrap gap-1.5">
                 {s.interestThemes.map((t) => (
                   <Chip key={t}>{themeLabel(t)}</Chip>
@@ -258,16 +258,16 @@ function RoadmapContent({
 
       {s.dailyRoutine.length > 0 && (
         <Card className="mt-3">
-          <div className="mb-2 flex items-center gap-2 text-[0.8125rem] font-semibold text-muted">
+          <div className="mb-2 flex items-center gap-2 text-footnote font-semibold text-muted">
             <Clock className="size-4" /> Thói quen mỗi ngày
           </div>
           <ul className="space-y-2">
             {s.dailyRoutine.map((r, i) => (
               <li key={`${r.skill}-${i}`} className="flex items-start gap-2 text-sm">
-                <span className="w-16 shrink-0 font-mono text-xs text-accent">{r.minutes} phút</span>
+                <span className="w-16 shrink-0 font-mono text-caption text-accent">{r.minutes} phút</span>
                 <span className="min-w-0 flex-1">
                   <span className="font-medium">{ROUTINE_VI[r.skill] ?? r.skill}</span>
-                  <span className="block text-xs text-muted">{r.activity}</span>
+                  <span className="block text-caption text-muted">{r.activity}</span>
                 </span>
               </li>
             ))}
@@ -339,7 +339,7 @@ function GoalList({ title, items }: { title: string; items: string[] }) {
   if (!items.length) return null
   return (
     <Card>
-      <div className="mb-2 text-[0.8125rem] font-semibold text-muted">{title}</div>
+      <div className="mb-2 text-footnote font-semibold text-muted">{title}</div>
       <ul className="space-y-1.5">
         {items.map((g) => (
           <li key={g} className="flex items-start gap-2 text-sm">
@@ -394,14 +394,12 @@ function WeekTimeline({ data }: { data: RoadmapView }) {
                   className="flex min-h-12 min-w-0 flex-1 items-center gap-2 py-2 text-left"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-1.5 text-xs text-faint">
+                    <span className="flex flex-wrap items-center gap-1.5 text-caption text-faint">
                       Tuần {w.weekIndex}
                       {current && <Chip tone="accent">tuần này</Chip>}
                       {behind && <Chip tone="warning">cần bắt kịp</Chip>}
                     </span>
-                    <span className={cx('block truncate text-[0.9375rem] font-medium', done && 'text-muted')}>
-                      {w.theme}
-                    </span>
+                    <span className={cx('block truncate text-body font-medium', done && 'text-muted')}>{w.theme}</span>
                   </span>
                   <ChevronDown
                     className={cx('size-4 shrink-0 text-faint transition-transform', expanded && 'rotate-180')}
@@ -440,7 +438,7 @@ function NotesCard({ data }: { data: RoadmapView }) {
   const dirty = notes !== data.userNotes
   return (
     <Card className="mt-3">
-      <div className="mb-2 flex items-center gap-2 text-[0.8125rem] font-semibold text-muted">
+      <div className="mb-2 flex items-center gap-2 text-footnote font-semibold text-muted">
         <NotebookPen className="size-4" /> Ghi chú của tôi
       </div>
       <textarea
@@ -455,7 +453,7 @@ function NotesCard({ data }: { data: RoadmapView }) {
         className="w-full rounded-control border border-line bg-surface-2 p-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
       />
       <div className="mt-2 flex items-center justify-end gap-3">
-        {saved && <span className="text-xs text-success">Đã lưu ghi chú</span>}
+        {saved && <span className="text-caption text-success">Đã lưu ghi chú</span>}
         <Button
           disabled={!dirty}
           onClick={() => {
@@ -541,15 +539,15 @@ function GoalsPanel() {
                   {done ? <CheckCircle2 className="size-6 text-success" /> : <Circle className="size-6 text-faint" />}
                 </button>
                 <div className="min-w-0 flex-1 py-1">
-                  <div className={cx('text-[0.9375rem]', done && 'text-muted line-through')}>{g.title}</div>
-                  <div className="mt-0.5 text-xs text-faint">
+                  <div className={cx('text-body', done && 'text-muted line-through')}>{g.title}</div>
+                  <div className="mt-0.5 text-caption text-faint">
                     {KIND_VI[g.kind]}
                     {g.targetDate ? ` · hạn ${shortDate(g.targetDate)}` : ''}
                   </div>
                   {g.metric !== 'none' && (
                     <>
                       <ProgressBar className="mt-1.5" value={pct} tone={done ? 'success' : 'accent'} />
-                      <div className="mt-1 font-mono text-[0.6875rem] text-faint">
+                      <div className="mt-1 font-mono text-caption text-faint">
                         {Math.round(g.currentValue)}/{g.targetValue} {METRIC_VI[g.metric]}
                       </div>
                     </>
@@ -598,11 +596,11 @@ function GoalsPanel() {
               onChange={(e) => setEditing({ ...editing, title: e.target.value })}
             />
             <label className="block">
-              <span className="mb-1.5 block text-[0.8125rem] text-muted">Loại</span>
+              <span className="mb-1.5 block text-footnote text-muted">Loại</span>
               <select
                 value={editing.kind}
                 onChange={(e) => setEditing({ ...editing, kind: e.target.value as LearningGoal['kind'] })}
-                className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-base text-text"
+                className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-body-lg text-text"
               >
                 <option value="short">Ngắn hạn</option>
                 <option value="long">Dài hạn</option>
@@ -616,13 +614,11 @@ function GoalsPanel() {
               onChange={(e) => setEditing({ ...editing, targetDate: e.target.value || null })}
             />
             <label className="block">
-              <span className="mb-1.5 block text-[0.8125rem] text-muted">
-                Theo dõi (tự động đếm từ hoạt động của bạn)
-              </span>
+              <span className="mb-1.5 block text-footnote text-muted">Theo dõi (tự động đếm từ hoạt động của bạn)</span>
               <select
                 value={editing.metric}
                 onChange={(e) => setEditing({ ...editing, metric: e.target.value as LearningGoal['metric'] })}
-                className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-base text-text"
+                className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-body-lg text-text"
               >
                 <option value="minutes">Số phút học</option>
                 <option value="words">Số từ đã lưu</option>

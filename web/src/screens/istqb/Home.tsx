@@ -51,7 +51,7 @@ function EntryCard({ to, icon: Icon, title, body }: { to: string; icon: LucideIc
         </span>
         <span className="min-w-0 text-sm font-semibold leading-tight">{title}</span>
       </span>
-      <span className="line-clamp-2 text-xs text-muted">{body}</span>
+      <span className="line-clamp-2 text-caption text-muted">{body}</span>
     </Link>
   )
 }
@@ -127,9 +127,9 @@ export default function IstqbHome() {
           <PlayCircle className="size-6 shrink-0 text-accent" />
           <div className="min-w-0 flex-1">
             <div className="text-sm font-semibold">Bài đang làm dở</div>
-            <div className="truncate text-xs text-muted">{run.config.title}</div>
+            <div className="truncate text-caption text-muted">{run.config.title}</div>
           </div>
-          <Button size="sm" variant="primary" onClick={() => navigate('/istqb/exam')}>
+          <Button variant="primary" onClick={() => navigate('/istqb/exam')}>
             Làm tiếp
           </Button>
         </Card>
@@ -190,7 +190,7 @@ export default function IstqbHome() {
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[0.6875rem] text-faint">
+        <p className="mt-3 text-caption text-faint">
           Ước lượng từ các đề chuẩn gần nhất, không phải lời hứa đỗ. Câu luyện của B&T không phải câu chính thức của
           ISTQB.
         </p>
@@ -240,7 +240,7 @@ export default function IstqbHome() {
               hint="điểm % mỗi đề"
             />
           </div>
-          <p className="mt-2 text-xs text-muted">{SCORE_TREND_VI[data.trend]}</p>
+          <p className="mt-2 text-caption text-muted">{SCORE_TREND_VI[data.trend]}</p>
           {ov.latestStd && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-sm" data-testid="istqb-latest-std">
               <span className={cx('font-semibold', ov.latestStd.passed ? 'text-success' : 'text-danger')}>
@@ -252,7 +252,7 @@ export default function IstqbHome() {
             </div>
           )}
           {data.split && (
-            <p className="mt-2 text-xs text-muted" data-testid="istqb-lang-split">
+            <p className="mt-2 text-caption text-muted" data-testid="istqb-lang-split">
               {data.split}
             </p>
           )}
@@ -263,7 +263,7 @@ export default function IstqbHome() {
         <>
           <SectionTitle>{points.length} bài gần nhất</SectionTitle>
           <Card data-testid="istqb-home-trend">
-            <p className="text-xs text-muted">
+            <p className="text-caption text-muted">
               Chạm một điểm để mở bài. Đường nối các đề chuẩn; vạch vàng là ngưỡng đạt.
             </p>
             <TrendChart points={points} height={130} onOpen={(id) => navigate(`/istqb/result/${id}`)} />
@@ -274,7 +274,7 @@ export default function IstqbHome() {
 
       <SectionTitle
         action={
-          <Link to="/istqb/history" className="inline-flex min-h-9 items-center text-xs font-semibold text-accent">
+          <Link to="/istqb/history" className="inline-flex min-h-9 items-center text-caption font-semibold text-accent">
             Xem tất cả
           </Link>
         }
@@ -305,7 +305,7 @@ export default function IstqbHome() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{modeLabel(a)}</span>
-                  <span className="block text-xs text-faint">
+                  <span className="block text-caption text-faint">
                     {a.score}/{a.max} · {dateVi(a.submittedAt)}
                   </span>
                 </span>
@@ -318,7 +318,7 @@ export default function IstqbHome() {
 
       <SectionTitle
         action={
-          <Link to="/istqb/learn" className="inline-flex min-h-9 items-center text-xs font-semibold text-accent">
+          <Link to="/istqb/learn" className="inline-flex min-h-9 items-center text-caption font-semibold text-accent">
             Lộ trình học
           </Link>
         }
@@ -351,7 +351,7 @@ export default function IstqbHome() {
             />
           </Link>
         ))}
-        <p className="pb-1 pt-1 text-[0.6875rem] text-faint">
+        <p className="pb-1 pt-1 text-caption text-faint">
           Vạch dọc là ngưỡng đạt 65%. Mọi bài đã nộp, câu bỏ trống tính sai.
         </p>
       </Card>
@@ -371,7 +371,7 @@ export default function IstqbHome() {
 
       <SectionTitle
         action={
-          <Link to="/istqb/learn" className="text-xs font-semibold text-accent">
+          <Link to="/istqb/learn" className="text-caption font-semibold text-accent">
             Tất cả LO
           </Link>
         }
@@ -392,7 +392,7 @@ export default function IstqbHome() {
                 <div className="flex items-center gap-2 text-sm font-semibold">
                   {m.lo} <BandChip band={m.shownBand} />
                 </div>
-                <div className="truncate text-xs text-muted">{LESSONS[m.lo]?.titleVi ?? ''}</div>
+                <div className="truncate text-caption text-muted">{LESSONS[m.lo]?.titleVi ?? ''}</div>
               </div>
               <span className="shrink-0 font-mono text-sm text-muted">
                 {m.correct}/{m.answered}
@@ -405,7 +405,7 @@ export default function IstqbHome() {
 
       <SectionTitle
         action={
-          <Link to="/istqb/bank" className="inline-flex min-h-9 items-center text-xs font-semibold text-accent">
+          <Link to="/istqb/bank" className="inline-flex min-h-9 items-center text-caption font-semibold text-accent">
             {ov.bank.pendingReview + ov.bank.flagged > 0 ? 'Duyệt câu hỏi' : 'Mở ngân hàng'}
           </Link>
         }
@@ -423,11 +423,11 @@ export default function IstqbHome() {
           />
         </div>
         {ov.standardMissing > 0 && (
-          <p className="mt-2 text-xs text-warning">Ngân hàng câu hỏi chưa đủ để ghép đề chuẩn 40 câu.</p>
+          <p className="mt-2 text-caption text-warning">Ngân hàng câu hỏi chưa đủ để ghép đề chuẩn 40 câu.</p>
         )}
-        <p className="mt-2 text-[0.6875rem] text-faint">
-          Câu đề mẫu chính thức nhập trên máy tính, đồng bộ qua tài khoản của bạn. Câu luyện tập do B&T biên soạn, không phải câu
-          hỏi chính thức của ISTQB. Ngưỡng đạt {PASS_PCT}%.
+        <p className="mt-2 text-caption text-faint">
+          Câu đề mẫu chính thức nhập trên máy tính, đồng bộ qua tài khoản của bạn. Câu luyện tập do B&T biên soạn, không
+          phải câu hỏi chính thức của ISTQB. Ngưỡng đạt {PASS_PCT}%.
         </p>
       </Card>
 
@@ -452,7 +452,7 @@ export default function IstqbHome() {
             <b>Mức nắm vững của LO</b> (yếu, cơ bản, khá, vững…) tính từ các câu của LO đó bạn đã làm, câu gần đây có
             trọng số cao hơn.
           </p>
-          <p className="text-xs text-muted">Vạch dọc trên các thanh tiến độ là ngưỡng đạt 65%.</p>
+          <p className="text-caption text-muted">Vạch dọc trên các thanh tiến độ là ngưỡng đạt 65%.</p>
         </div>
       </Sheet>
     </div>

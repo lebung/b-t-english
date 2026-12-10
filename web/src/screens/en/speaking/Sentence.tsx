@@ -82,10 +82,15 @@ export default function Sentence({ prompt }: { prompt: PromptItem }) {
       </div>
 
       <Card className="text-center">
-        <div className="text-xs font-semibold text-muted">
+        <div className="text-caption font-semibold text-muted">
           Câu {idx + 1}/{prompt.sentences.length}
         </div>
-        <p className={cx('mx-auto mt-2 font-display text-[1.375rem] leading-snug', !showText && 'select-none blur-md')}>
+        <p
+          className={cx(
+            'mx-auto mt-2 font-display text-subtitle leading-snug font-normal',
+            !showText && 'select-none blur-md',
+          )}
+        >
           {sentence}
         </p>
         <div className="mt-3 flex flex-wrap justify-center gap-2">

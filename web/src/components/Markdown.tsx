@@ -8,7 +8,7 @@ export function CodeBlock({ code, className }: { code: string; className?: strin
   return (
     <pre
       className={
-        'overflow-x-auto rounded-card border border-line bg-bg px-3 py-2.5 font-code text-[12.5px] leading-relaxed ' +
+        'overflow-x-auto rounded-card border border-line bg-bg px-3 py-2.5 font-code text-footnote leading-relaxed ' +
         (className ?? '')
       }
     >

@@ -31,7 +31,7 @@ const fmt = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1))
 function Legend({ series }: { series: Series[] }) {
   if (series.length < 2) return null
   return (
-    <div className="mt-1 flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs">
+    <div className="mt-1 flex flex-wrap justify-center gap-x-3 gap-y-1 text-caption">
       {series.map((s, i) => (
         <span key={s.name} className="inline-flex items-center gap-1">
           <span className="size-2.5 shrink-0 rounded-control" style={{ background: COLORS[i % COLORS.length] }} />
@@ -91,7 +91,7 @@ function CategoryLabels({ cats }: { cats: string[] }) {
 function AxisNote({ s }: { s: Spec }) {
   const parts = [s.y_axis?.label && `Trục dọc: ${s.y_axis.label}`, s.x_axis?.label && `Trục ngang: ${s.x_axis.label}`]
   const text = parts.filter(Boolean).join(' · ')
-  return text ? <p className="text-center text-[0.6875rem] text-faint">{text}</p> : null
+  return text ? <p className="text-center text-caption text-faint">{text}</p> : null
 }
 
 // Biểu đồ cột (thường, nhóm, chồng)
@@ -211,7 +211,7 @@ function Pie({ s }: { s: Spec }) {
           )
         })}
       </svg>
-      <ul className="mt-2 grid grid-cols-1 gap-1 text-xs">
+      <ul className="mt-2 grid grid-cols-1 gap-1 text-caption">
         {cats.map((k, i) => (
           <li key={`${k}-${i}`} className="flex items-center gap-2">
             <span className="size-3 shrink-0 rounded-control" style={{ background: COLORS[i % COLORS.length] }} />
@@ -232,7 +232,7 @@ function Table({ s }: { s: Spec }) {
   const [head, ...rows] = s.rows ?? []
   return (
     <div className="-mx-1 overflow-x-auto px-1">
-      <table className="w-full min-w-max border-collapse text-xs">
+      <table className="w-full min-w-max border-collapse text-caption">
         <thead>
           <tr>
             {head?.map((h, i) => (
@@ -313,7 +313,7 @@ function Maps({ s }: { s: Spec }) {
               </g>
             ))}
           </svg>
-          <figcaption className="mt-1 text-center text-xs font-medium">{snap.label}</figcaption>
+          <figcaption className="mt-1 text-center text-caption font-medium">{snap.label}</figcaption>
         </figure>
       ))}
     </div>
@@ -346,9 +346,9 @@ export function ChartView({ chart }: { chart: ChartSpec }) {
   return (
     <figure className="space-y-1" data-testid="ielts-chart">
       {s.title && <figcaption className="text-center text-sm font-semibold">{s.title}</figcaption>}
-      {s.unit && s.kind !== 'table' && <div className="text-center text-xs text-muted">{s.unit}</div>}
+      {s.unit && s.kind !== 'table' && <div className="text-center text-caption text-muted">{s.unit}</div>}
       {body}
-      {s.notes && <p className="text-center text-xs text-muted">{s.notes}</p>}
+      {s.notes && <p className="text-center text-caption text-muted">{s.notes}</p>}
     </figure>
   )
 }

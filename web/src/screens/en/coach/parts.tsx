@@ -126,7 +126,7 @@ export function HBars({
         <li key={d.key}>
           <div className="flex items-baseline justify-between gap-2 text-sm">
             <span className={cx('truncate', d.mark && 'font-semibold')}>{d.label}</span>
-            <span className="shrink-0 font-mono text-xs text-muted">{Math.round(d.value)} phút</span>
+            <span className="shrink-0 font-mono text-caption text-muted">{Math.round(d.value)} phút</span>
           </div>
           <div className="mt-1 h-2 overflow-hidden rounded-full bg-surface-3">
             <div
@@ -134,7 +134,7 @@ export function HBars({
               style={{ width: `${Math.round((d.value / max) * 100)}%` }}
             />
           </div>
-          {d.sub && <div className="mt-0.5 text-[0.6875rem] text-faint">{d.sub}</div>}
+          {d.sub && <div className="mt-0.5 text-caption text-faint">{d.sub}</div>}
         </li>
       ))}
     </ul>
@@ -162,7 +162,7 @@ export function Heatmap({
   return (
     <div>
       <div className="flex gap-1">
-        <div className="grid shrink-0 grid-rows-7 gap-[3px] pr-0.5 text-[0.5625rem] leading-none text-faint">
+        <div className="grid shrink-0 grid-rows-7 gap-[3px] pr-0.5 text-caption leading-none text-faint">
           {WD.map((w, i) => (
             <span key={w} className="flex items-center">
               {i % 2 === 0 ? w : ''}
@@ -193,7 +193,7 @@ export function Heatmap({
           ))}
         </div>
       </div>
-      <div className="mt-2 flex items-center justify-end gap-1 text-[0.625rem] text-faint">
+      <div className="mt-2 flex items-center justify-end gap-1 text-caption text-faint">
         Ít
         {shade.map((c) => (
           <span key={c} className={cx('size-2.5 rounded-xs', c)} />

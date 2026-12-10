@@ -100,7 +100,7 @@ export default function ReportDetail() {
   return (
     <div className="pb-4">
       <Card>
-        <div className="flex flex-wrap items-center gap-1.5 text-xs text-faint">
+        <div className="flex flex-wrap items-center gap-1.5 text-caption text-faint">
           <Chip tone="accent">{PERIOD_VI[report.period]}</Chip>
           <span>{report.label.vi}</span>
           <SourceChip source={report.source} />
@@ -108,7 +108,7 @@ export default function ReportDetail() {
         <h2 className="mt-2 text-lg font-semibold">{a.headline}</h2>
         {a.summary && <p className="mt-1.5 text-sm text-muted">{a.summary}</p>}
         {report.fallbackReason && (
-          <p className="mt-3 rounded-control border border-line bg-surface-2 p-2.5 text-xs text-muted">
+          <p className="mt-3 rounded-control border border-line bg-surface-2 p-2.5 text-caption text-muted">
             Lời khuyên offline: {report.fallbackReason}
           </p>
         )}
@@ -192,7 +192,7 @@ export default function ReportDetail() {
           <Card key={d.day} className="p-3.5">
             <div className="flex items-baseline justify-between gap-2">
               <span className="font-semibold first-letter:uppercase">{dayLabel(d.day)}</span>
-              {d.minutes > 0 && <span className="shrink-0 font-mono text-xs text-faint">{d.minutes} phút</span>}
+              {d.minutes > 0 && <span className="shrink-0 font-mono text-caption text-faint">{d.minutes} phút</span>}
             </div>
             <div className="mt-0.5 text-sm text-accent">{d.focus}</div>
             {d.activities.length > 0 && (
@@ -233,7 +233,7 @@ export default function ReportDetail() {
           Áp dụng kế hoạch
         </Button>
       )}
-      <p className="mt-2 px-1 text-xs text-faint">
+      <p className="mt-2 px-1 text-caption text-faint">
         {canApply
           ? '“Áp dụng” thêm các bài này vào kế hoạch hằng ngày (Hành trình) của từng ngày.'
           : 'Kế hoạch này đã qua ngày – tạo báo cáo mới để có kế hoạch mới.'}

@@ -88,15 +88,15 @@ export default function BookPage() {
           <Chip>{book.format.toUpperCase()}</Chip>
           {book.truncated && <Chip tone="warning">đã cắt bớt</Chip>}
         </div>
-        <h1 className="mt-2 font-display text-xl font-semibold">{book.title}</h1>
+        <h1 className="mt-2 font-display text-subtitle font-semibold">{book.title}</h1>
         {book.author && <div className="text-sm text-muted">{book.author}</div>}
         <div className="mt-3 flex items-center gap-2">
           <ProgressBar value={book.chapters ? summary.chaptersDone / book.chapters : 0} className="flex-1" />
-          <span className="text-xs text-muted">
+          <span className="text-caption text-muted">
             {summary.chaptersDone}/{book.chapters} chương
           </span>
         </div>
-        <div className="mt-1 text-xs text-faint">
+        <div className="mt-1 text-caption text-faint">
           {summary.wordsRead.toLocaleString('vi-VN')}/{book.words.toLocaleString('vi-VN')} từ đã đọc
         </div>
         {resume && (
@@ -133,7 +133,7 @@ export default function BookPage() {
             >
               <span
                 className={cx(
-                  'flex size-7 shrink-0 items-center justify-center rounded-full text-xs',
+                  'flex size-7 shrink-0 items-center justify-center rounded-full text-caption',
                   c.completedAt ? 'bg-success/15 text-success' : 'bg-surface-3 text-muted',
                 )}
               >
@@ -143,7 +143,7 @@ export default function BookPage() {
                 <span className={cx('block truncate text-sm', c.idx === book.lastChapter && 'font-semibold')}>
                   {c.title}
                 </span>
-                <span className="block text-xs text-faint">
+                <span className="block text-caption text-faint">
                   {c.words} từ
                   {c.wpm ? ` · ${c.wpm} từ/ph` : ''}
                   {c.quizTotal !== null ? ` · quiz ${c.quizCorrect}/${c.quizTotal}` : ''}
@@ -260,11 +260,11 @@ function Notebook({
             {nb.notes.map((n) => (
               <li key={`${n.passageId}-${n.id}`}>
                 <Link to={`/reading/book/${encodeURIComponent(bookId)}/${n.idx}?p=${n.para}`} className="block">
-                  <div className="text-xs text-faint">
+                  <div className="text-caption text-faint">
                     Chương {n.idx + 1}: {n.chapterTitle}
                   </div>
                   <div className={cx('mt-0.5 rounded-control text-sm', HIGHLIGHT_CLASS[n.color])}>{n.text}</div>
-                  {n.note && <div className="mt-0.5 text-xs text-accent">{n.note}</div>}
+                  {n.note && <div className="mt-0.5 text-caption text-accent">{n.note}</div>}
                 </Link>
               </li>
             ))}
@@ -337,7 +337,7 @@ function BookSearch({
           <Empty>Không thấy “{result.query}” trong sách.</Empty>
         ) : (
           <>
-            <div className="px-1 text-xs text-faint">
+            <div className="px-1 text-caption text-faint">
               {result.total} kết quả trong {result.chapters} chương
               {result.total > result.hits.length ? ` (hiện ${result.hits.length} đầu tiên)` : ''}
             </div>
@@ -348,7 +348,7 @@ function BookSearch({
                   to={`/reading/book/${encodeURIComponent(bookId)}/${h.idx}?p=${h.para}`}
                   className="block px-4 py-2.5 active:bg-surface-2"
                 >
-                  <div className="text-xs text-faint">
+                  <div className="text-caption text-faint">
                     Chương {h.idx + 1}: {h.chapterTitle}
                   </div>
                   <div className="text-sm">

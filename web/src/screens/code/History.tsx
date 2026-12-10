@@ -26,7 +26,7 @@ export default function CodeHistory() {
               <div className="text-sm font-semibold">
                 {m.correct}/{m.total} câu · {m.passed ? 'Đạt' : 'Chưa đạt'}
               </div>
-              <div className="text-xs text-faint">
+              <div className="text-caption text-faint">
                 {new Date(m.createdAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })} ·{' '}
                 {clock(m.seconds)}
               </div>
@@ -35,7 +35,7 @@ export default function CodeHistory() {
         </Card>
       )}
 
-      <SectionTitle action={<span className="text-xs text-faint">{practiced} lượt trả lời</span>}>
+      <SectionTitle action={<span className="text-caption text-faint">{practiced} lượt trả lời</span>}>
         Luyện theo mảng
       </SectionTitle>
       <Card className="space-y-3">
@@ -43,7 +43,7 @@ export default function CodeHistory() {
           <div key={a.id}>
             <div className="mb-1 flex justify-between gap-2 text-sm">
               <span className="truncate">{a.title}</span>
-              <span className="shrink-0 font-mono text-xs text-muted">
+              <span className="shrink-0 font-mono text-caption text-muted">
                 {a.correct}/{a.answered} đúng · {a.answered}/{a.questions}
               </span>
             </div>
@@ -54,7 +54,7 @@ export default function CodeHistory() {
             />
           </div>
         ))}
-        <p className="text-[0.6875rem] text-faint">
+        <p className="text-caption text-faint">
           Tỷ lệ đúng tính theo lần trả lời gần nhất của mỗi câu; vạch dọc là mức đạt 68%.
         </p>
       </Card>

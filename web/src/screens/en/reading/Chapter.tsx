@@ -184,7 +184,7 @@ function ChapterReader({ data, setData }: { data: Loaded; setData: (d: Loaded) =
       <div className="space-y-3" ref={textRef}>
         <Card className="text-center">
           <CheckCircle2 className="mx-auto size-10 text-success" />
-          <h2 className="mt-2 font-display text-xl font-semibold">
+          <h2 className="mt-2 font-display text-subtitle font-semibold">
             {done.tooFast ? 'Bạn đọc nhanh bất thường' : done.firstTime ? 'Đã đọc xong chương!' : 'Đọc lại xong chương'}
           </h2>
           <div className="mt-2 text-sm text-muted">
@@ -232,10 +232,10 @@ function ChapterReader({ data, setData }: { data: Loaded; setData: (d: Loaded) =
     <div className="space-y-3" ref={textRef}>
       <div className="flex items-center gap-1.5">
         <Chip tone="accent">{book.cefr}</Chip>
-        <span className="truncate text-xs text-muted">
+        <span className="truncate text-caption text-muted">
           {chapter.idx + 1}/{book.chapters} · {chapter.words} từ
         </span>
-        <span className="ml-1 flex shrink-0 items-center gap-1 text-xs text-muted">
+        <span className="ml-1 flex shrink-0 items-center gap-1 text-caption text-muted">
           <Clock className="size-3.5" /> {formatClock(seconds)}
         </span>
         <span className="flex-1" />
@@ -364,7 +364,7 @@ function HardWords({ body, bookId, idx }: { body: string; bookId: string; idx: n
             <span className="font-medium">{w.word}</span>
             <Chip>{w.cefr}</Chip>
             <span className="min-w-0 flex-1 truncate text-muted">{w.vi.join('; ')}</span>
-            {w.count > 1 && <span className="text-xs text-faint">×{w.count}</span>}
+            {w.count > 1 && <span className="text-caption text-faint">×{w.count}</span>}
           </li>
         ))}
       </ul>
@@ -442,7 +442,7 @@ function ChapterQuiz({ data, onChanged }: { data: Loaded; onChanged: (d: Loaded)
       ) : (
         <>
           {chapter.quizTotal !== null && !checked && (
-            <p className="px-1 text-xs text-faint">
+            <p className="px-1 text-caption text-faint">
               Lần trước: {chapter.quizCorrect}/{chapter.quizTotal} câu đúng.
             </p>
           )}
@@ -456,15 +456,17 @@ function ChapterQuiz({ data, onChanged }: { data: Loaded; onChanged: (d: Loaded)
           />
           {checked ? (
             <Card className="text-center">
-              <div className="font-display text-2xl font-semibold">
+              <div className="font-display text-title font-semibold">
                 {checked.score}/{checked.total}
               </div>
               {checked.skill && (
-                <div className="mt-1 text-xs text-muted">
+                <div className="mt-1 text-caption text-muted">
                   Kỹ năng đọc {checked.skill.cefr} · {Math.round(checked.skill.score)}/100
                 </div>
               )}
-              {!checked.firstTime && <div className="mt-1 text-xs text-faint">Làm lại không cộng thêm tiến độ.</div>}
+              {!checked.firstTime && (
+                <div className="mt-1 text-caption text-faint">Làm lại không cộng thêm tiến độ.</div>
+              )}
               <Button
                 className="mt-2 w-full"
                 icon={<ListChecks className="size-4" />}

@@ -124,7 +124,7 @@ export function QuizQuestion({
               disabled={done}
               onClick={() => onAnswer(oi)}
               className={cx(
-                'flex min-h-11 w-full items-center gap-2 rounded-control border px-3 py-2 text-left text-[0.9375rem]',
+                'flex min-h-11 w-full items-center gap-2 rounded-control border px-3 py-2 text-left text-body',
                 !done && 'border-line active:bg-surface-2',
                 done && right && 'border-success/50 bg-success/10',
                 done && picked && !right && 'border-danger/50 bg-danger/10',

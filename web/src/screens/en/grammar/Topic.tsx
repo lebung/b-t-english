@@ -78,7 +78,9 @@ export default function GrammarTopic() {
   if (drill)
     return (
       <div>
-        {drill.ai && <div className="mb-2 px-1 text-xs text-muted">Bài tập thêm do AI tạo cho trình độ {level}</div>}
+        {drill.ai && (
+          <div className="mb-2 px-1 text-caption text-muted">Bài tập thêm do AI tạo cho trình độ {level}</div>
+        )}
         <Drill
           key={drill.key}
           topic={topic}
@@ -111,7 +113,7 @@ export default function GrammarTopic() {
           )}
           {card.mistakeCount > 0 && <Chip tone="danger">{card.mistakeCount} lỗi lặp lại</Chip>}
         </div>
-        <h1 className="mt-2 font-display text-xl font-semibold">{topic.title}</h1>
+        <h1 className="mt-2 font-display text-subtitle font-semibold">{topic.title}</h1>
         <p className="mt-1 text-sm text-muted">{topic.summaryEn}</p>
         <div className="mt-3 flex items-center gap-2">
           <ProgressBar value={card.mastery} mark={MASTERY_THRESHOLD} className="flex-1" />
@@ -120,7 +122,7 @@ export default function GrammarTopic() {
       </Card>
 
       <Card>
-        <div className="mb-1 text-xs font-semibold text-muted">Giải thích</div>
+        <div className="mb-1 text-caption font-semibold text-muted">Giải thích</div>
         <p className="whitespace-pre-line leading-relaxed">{topic.explanationVi}</p>
       </Card>
 
@@ -182,7 +184,7 @@ export default function GrammarTopic() {
       )}
 
       {aiError && <Notice tone="danger">{aiError}</Notice>}
-      <p className="px-1 text-xs text-faint">
+      <p className="px-1 text-caption text-faint">
         {topic.exercises.length} bài tập · đạt {Math.round(MASTERY_THRESHOLD * 100)}% để thành thạo. Bài tập AI cần
         mạng; bài có sẵn luyện được cả khi offline.
       </p>

@@ -57,9 +57,9 @@ function Home() {
             <AudioLines className="size-6" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold text-accent">Lộ trình phát âm</div>
+            <div className="text-caption font-semibold text-accent">Lộ trình phát âm</div>
             <div className="font-semibold">10 chặng · mọi âm tiếng Anh</div>
-            <p className="line-clamp-2 text-xs text-muted">
+            <p className="line-clamp-2 text-caption text-muted">
               Nguyên âm ngắn, TH, V/W, R/L, phụ âm cuối, nối âm, âm schwa – kèm mẹo cho người Việt.
             </p>
           </div>
@@ -67,7 +67,7 @@ function Home() {
             <div className="font-display text-lg font-semibold tabular-nums">
               {done}/{lessons.length || '–'}
             </div>
-            <div className="text-[0.6875rem] text-muted">bài</div>
+            <div className="text-caption text-muted">bài</div>
           </div>
         </Card>
       </Link>
@@ -115,7 +115,7 @@ function Home() {
         </div>
       )}
       {filter === 'scenario' && (
-        <p className="px-1 text-xs text-faint">Kịch bản hội thoại chuyển thể từ Cadence (MIT).</p>
+        <p className="px-1 text-caption text-faint">Kịch bản hội thoại chuyển thể từ Cadence (MIT).</p>
       )}
       <AiNote />
     </div>
@@ -136,7 +136,7 @@ function PromptCard({ p }: { p: PromptItem }) {
         </div>
         <h3 className="font-semibold leading-snug">{p.title}</h3>
         <p className="mt-0.5 line-clamp-2 text-sm text-muted">{p.scenario?.summary ?? p.instructionsVi}</p>
-        <div className="mt-2 flex items-center justify-between text-xs text-faint">
+        <div className="mt-2 flex items-center justify-between text-caption text-faint">
           <span className="inline-flex items-center gap-1">
             <Clock className="size-3.5" />
             {formatClock(p.durationSec)}

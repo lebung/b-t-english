@@ -146,7 +146,7 @@ export function WordSheet({ target, level, onClose }: { target: WordTarget | nul
         </div>
       )}
       {target?.context && entry && (
-        <p className="mt-3 border-l-2 border-line pl-3 text-xs text-faint">{target.context}</p>
+        <p className="mt-3 border-l-2 border-line pl-3 text-caption text-faint">{target.context}</p>
       )}
       {entry && (
         <div className="mt-4 space-y-2">

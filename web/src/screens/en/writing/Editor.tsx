@@ -129,7 +129,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
   return (
     <div className="space-y-3">
       <Card>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+        <div className="flex flex-wrap items-center gap-2 text-caption text-muted">
           <Chip tone="accent">
             <meta.icon className="size-3" />
             {meta.vi}
@@ -184,7 +184,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
         ) : (
           <div className="mt-3 space-y-3">
             <label className="block">
-              <span className="mb-1.5 block text-[0.8125rem] text-muted">Chủ đề hoặc tiêu đề (không bắt buộc)</span>
+              <span className="mb-1.5 block text-footnote text-muted">Chủ đề hoặc tiêu đề (không bắt buộc)</span>
               <input
                 value={topic}
                 maxLength={200}
@@ -194,11 +194,11 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
               />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-[0.8125rem] text-muted">Dạng bài</span>
+              <span className="mb-1.5 block text-footnote text-muted">Dạng bài</span>
               <select
                 value={taskType}
                 onChange={(e) => setTaskType(e.target.value as TaskType)}
-                className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-base text-text outline-none focus:border-accent"
+                className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-body-lg text-text outline-none focus:border-accent"
               >
                 {WRITING_TASK_TYPES.map((t) => (
                   <option key={t} value={t}>
@@ -233,7 +233,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
         className={cx(TEXTAREA_CLS, 'min-h-[45vh] bg-surface')}
       />
       {text.length >= MAX_CHARS * 0.9 && (
-        <p className="px-1 text-xs tabular-nums text-warning">
+        <p className="px-1 text-caption tabular-nums text-warning">
           {text.length >= MAX_CHARS
             ? `Đã đạt giới hạn ${MAX_CHARS} ký tự. Phần chữ thêm sẽ không được nhận.`
             : `${text.length}/${MAX_CHARS} ký tự`}
@@ -270,7 +270,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
       </Card>
 
       <div className="sticky bottom-0 -mx-4 space-y-2 border-t border-line bg-layer px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
-        <div className="flex items-center justify-between gap-2 text-xs tabular-nums text-muted">
+        <div className="flex items-center justify-between gap-2 text-caption tabular-nums text-muted">
           <span>
             {words} / {minWords}–{maxWords} từ
           </span>
@@ -291,9 +291,9 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
         </div>
         <ProgressBar value={Math.min(words, maxWords) / maxWords} tone={wordTone} mark={minWords / maxWords} />
         {words > 0 && words < minWords && (
-          <p className="text-xs text-warning">Viết thêm ít nhất {minWords - words} từ.</p>
+          <p className="text-caption text-warning">Viết thêm ít nhất {minWords - words} từ.</p>
         )}
-        {words > maxWords && <p className="text-xs text-warning">Vượt giới hạn số từ – hãy viết gọn hơn.</p>}
+        {words > maxWords && <p className="text-caption text-warning">Vượt giới hạn số từ – hãy viết gọn hơn.</p>}
         <div className="grid grid-cols-[auto_1fr] gap-2">
           <Button
             disabled={words < 1 || pending !== null}

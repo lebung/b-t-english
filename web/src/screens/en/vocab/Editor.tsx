@@ -306,7 +306,7 @@ export default function WordEditor() {
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[0.8125rem] text-muted">{label}</span>
+      <span className="mb-1.5 block text-footnote text-muted">{label}</span>
       {children}
     </label>
   )

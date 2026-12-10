@@ -128,7 +128,7 @@ export default function Overview() {
       <button
         type="button"
         onClick={() => setHelp(true)}
-        className="mt-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-xs text-muted"
+        className="mt-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-caption text-muted"
       >
         <CircleHelp className="size-4" /> Các con số này nghĩa là gì?
       </button>
@@ -262,7 +262,10 @@ function Charts({ s }: { s: HabitStats }) {
           <SectionTitle>Điểm cần chú ý</SectionTitle>
           <ul className="space-y-2">
             {s.anomalies.map((a) => (
-              <li key={a.code} className="flex items-start gap-2 rounded-card border border-line bg-surface p-3 text-sm">
+              <li
+                key={a.code}
+                className="flex items-start gap-2 rounded-card border border-line bg-surface p-3 text-sm"
+              >
                 <AlertTriangle
                   className={cx('mt-0.5 size-4 shrink-0', a.severity === 'warning' ? 'text-warning' : 'text-info')}
                 />

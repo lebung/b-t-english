@@ -113,7 +113,7 @@ export default function CodeResult() {
                 <CircleDashed className="mt-0.5 size-5 shrink-0 text-warning" />
               )}
               <div className="min-w-0 flex-1">
-                <div className="text-xs text-muted">{filter === 'all' ? `Câu ${n + 1}` : q.objective}</div>
+                <div className="text-caption text-muted">{filter === 'all' ? `Câu ${n + 1}` : q.objective}</div>
                 <p className="line-clamp-2 text-sm group-open:hidden">{q.question}</p>
               </div>
             </summary>

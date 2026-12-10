@@ -169,7 +169,7 @@ function PromptCard({ p, featured }: { p: WritingPromptInfo; featured?: boolean 
     <Link to={`/writing/write?prompt=${encodeURIComponent(p.id)}`} className="block">
       <Card className={cx('active:bg-surface-2', featured && 'border-accent/40')}>
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <span className="flex items-center gap-2 text-xs font-semibold text-muted">
+          <span className="flex items-center gap-2 text-caption font-semibold text-muted">
             <span className="flex size-7 items-center justify-center rounded-control bg-accent/15 text-accent">
               <Icon className="size-4" />
             </span>
@@ -179,7 +179,7 @@ function PromptCard({ p, featured }: { p: WritingPromptInfo; featured?: boolean 
         </div>
         <h3 className="font-semibold leading-snug">{p.title}</h3>
         <p className="mt-1 line-clamp-2 text-sm text-muted">{p.instructionsVi}</p>
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-faint">
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-caption text-faint">
           <span>
             {p.minWords}–{p.maxWords} từ
           </span>

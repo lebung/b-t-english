@@ -88,9 +88,9 @@ export default function IstqbLearn() {
           >
             <span className="font-display text-lg font-semibold tabular-nums">
               {counts.mastered}
-              <span className="text-xs text-faint">/{total}</span>
+              <span className="text-caption text-faint">/{total}</span>
             </span>
-            <span className="text-[0.625rem] text-muted">đã nắm</span>
+            <span className="text-caption text-muted">đã nắm</span>
           </ScoreRing>
           <div className="min-w-0 flex-1 space-y-2">
             <p className="text-sm text-muted">
@@ -189,7 +189,7 @@ export default function IstqbLearn() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold">{c.title}</span>
-                <span className="block text-[0.6875rem] tabular-nums text-faint">
+                <span className="block text-caption tabular-nums text-faint">
                   {all.length} LO · đã nắm {cc.mastered} · cần ôn {cc.review} · chưa bắt đầu {cc.new} · {c.minutes} phút
                 </span>
               </span>
@@ -218,9 +218,11 @@ export default function IstqbLearn() {
                           {m ? <BandChip band={m.shownBand} /> : <Chip>{LEARN_STATUS_VI.new.vi}</Chip>}
                         </div>
                         <div className="mt-0.5 text-sm">{lesson?.titleVi ?? lo.text}</div>
-                        {lesson?.summaryVi && <div className="line-clamp-2 text-xs text-muted">{lesson.summaryVi}</div>}
+                        {lesson?.summaryVi && (
+                          <div className="line-clamp-2 text-caption text-muted">{lesson.summaryVi}</div>
+                        )}
                         {m && (
-                          <div className="text-xs text-faint">
+                          <div className="text-caption text-faint">
                             {LEARN_STATUS_VI[status].vi} · đúng {m.correct}/{m.answered} câu
                           </div>
                         )}
@@ -241,7 +243,7 @@ export default function IstqbLearn() {
             : 'Không có bài học nào khớp từ khoá.'}
         </p>
       )}
-      <p className="px-1 text-[0.6875rem] text-faint">
+      <p className="px-1 text-caption text-faint">
         Giáo trình: {SYLLABUS.source.name} {SYLLABUS.source.version}. {SYLLABUS.source.copyright}
       </p>
     </div>

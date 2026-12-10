@@ -102,18 +102,18 @@ function Kpi({
 }) {
   return (
     <div className="min-w-0 rounded-card border border-line bg-surface p-3">
-      <div className="flex items-center gap-1.5 text-[0.6875rem] font-semibold text-muted">
+      <div className="flex items-center gap-1.5 text-caption font-semibold text-muted">
         <span className={cx('flex size-6 shrink-0 items-center justify-center rounded-control', softTone(tone))}>
           <Icon className="size-3.5" />
         </span>
         <span className="min-w-0 truncate">{label}</span>
       </div>
       <div
-        className={cx('mt-1.5 font-display text-2xl font-semibold tabular-nums', tone !== 'accent' && toneText(tone))}
+        className={cx('mt-1.5 font-display text-title font-semibold tabular-nums', tone !== 'accent' && toneText(tone))}
       >
         {value}
       </div>
-      {sub && <div className="text-[0.6875rem] leading-snug text-faint">{sub}</div>}
+      {sub && <div className="text-caption leading-snug text-faint">{sub}</div>}
     </div>
   )
 }
@@ -149,7 +149,7 @@ export function ReadinessPanel({ r }: { r: ReadinessResult }) {
               <span key={s} className={cx('h-1.5 flex-1 rounded-full', i <= at ? FILL[r.level] : 'bg-surface-3')} />
             ))}
           </div>
-          <div className="mt-1 grid grid-cols-4 text-[0.625rem] text-faint">
+          <div className="mt-1 grid grid-cols-4 text-caption text-faint">
             {SCALE.map((s, i) => (
               <span
                 key={s}
@@ -177,7 +177,7 @@ export function ReadinessPanel({ r }: { r: ReadinessResult }) {
         </div>
         {r.actions.length > 0 && (
           <div className="rounded-card bg-accent/10 p-3">
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-accent">
+            <p className="flex items-center gap-1.5 text-caption font-semibold text-accent">
               <ListChecks className="size-4" /> Nên làm tiếp
             </p>
             <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-sm" data-testid="istqb-readiness-actions">
@@ -189,27 +189,27 @@ export function ReadinessPanel({ r }: { r: ReadinessResult }) {
         )}
         {r.criticalLos.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-muted">LO cần ôn gấp</p>
+            <p className="text-caption font-semibold text-muted">LO cần ôn gấp</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {r.criticalLos.slice(0, 12).map((lo) => (
                 <button
                   key={lo}
                   type="button"
                   onClick={() => navigate(`/istqb/learn/${lo}`)}
-                  className="min-h-9 rounded-control border border-danger/40 px-2.5 text-xs tabular-nums text-danger active:bg-danger/10"
+                  className="min-h-9 rounded-control border border-danger/40 px-2.5 text-caption tabular-nums text-danger active:bg-danger/10"
                 >
                   {lo}
                 </button>
               ))}
               {r.criticalLos.length > 12 && (
-                <span className="self-center text-xs text-faint">+{r.criticalLos.length - 12} LO</span>
+                <span className="self-center text-caption text-faint">+{r.criticalLos.length - 12} LO</span>
               )}
             </div>
           </div>
         )}
         {r.risks.length > 0 && (
           <div>
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+            <p className="flex items-center gap-1.5 text-caption font-semibold text-muted">
               <AlertTriangle className="size-3.5 text-warning" /> Rủi ro còn lại
             </p>
             <ul className="mt-1 space-y-1 text-sm">
@@ -223,7 +223,7 @@ export function ReadinessPanel({ r }: { r: ReadinessResult }) {
           </div>
         )}
         <details className="rounded-control border border-line px-3 py-2">
-          <summary className="flex min-h-9 cursor-pointer items-center gap-1.5 text-xs font-semibold text-muted">
+          <summary className="flex min-h-9 cursor-pointer items-center gap-1.5 text-caption font-semibold text-muted">
             <ScrollText className="size-3.5" /> Bằng chứng ({r.evidence.length})
           </summary>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
@@ -232,7 +232,7 @@ export function ReadinessPanel({ r }: { r: ReadinessResult }) {
             ))}
           </ul>
         </details>
-        <p className="text-[0.6875rem] text-faint">
+        <p className="text-caption text-faint">
           Đánh giá dựa trên các đề chuẩn đã làm trong app; không phải điểm thi chính thức và không đảm bảo kết quả thi.
         </p>
       </div>
@@ -307,7 +307,7 @@ export default function IstqbDashboard() {
 
   return (
     <div className="space-y-3 pb-4" data-testid="page-istqb-dashboard">
-      <p className="px-1 text-xs text-muted">
+      <p className="px-1 text-caption text-muted">
         Điểm mạnh, điểm yếu và xu hướng từ chính các bài bạn đã làm. Mức hiểu là chỉ số học tập nội bộ, không phải điểm
         chính thức của ISTQB.
       </p>
@@ -336,9 +336,7 @@ export default function IstqbDashboard() {
         )}
       </div>
       {filtered && (
-        <p className="px-1 text-[0.6875rem] text-faint">
-          Mức sẵn sàng luôn tính trên toàn bộ lịch sử, không theo bộ lọc.
-        </p>
+        <p className="px-1 text-caption text-faint">Mức sẵn sàng luôn tính trên toàn bộ lịch sử, không theo bộ lọc.</p>
       )}
 
       <div className="grid grid-cols-2 gap-2">
@@ -393,7 +391,7 @@ export default function IstqbDashboard() {
           sub={`${pct(st.firstPct)} → ${pct(st.latestPct)} · ${CONFIDENCE_VI[st.confidence]}`}
         />
       </div>
-      <p className="px-1 text-[0.6875rem] text-faint">
+      <p className="px-1 text-caption text-faint">
         Điểm trung bình, cao nhất, tỉ lệ đạt và mức cải thiện chỉ tính đề chuẩn 40 câu: bài thích ứng, chẩn đoán và đề
         mẫu có bộ câu khác nhau nên không cộng chung được.
       </p>
@@ -455,8 +453,8 @@ export default function IstqbDashboard() {
           </Button>
         }
       >
-        <p className="font-display text-2xl font-semibold tabular-nums">{pct(data.terminology.pct)}</p>
-        <p className="text-xs text-faint">
+        <p className="font-display text-title font-semibold tabular-nums">{pct(data.terminology.pct)}</p>
+        <p className="text-caption text-faint">
           {data.terminology.answered} câu · {data.terminology.termsPractised} thuật ngữ ·{' '}
           {CONFIDENCE_VI[data.terminology.confidence]}
           {data.terminology.weakest.length > 0 &&
@@ -513,11 +511,11 @@ export default function IstqbDashboard() {
                       {c.recurring && <Chip tone="danger">sai lặp lại</Chip>}
                       {c.misconception && <Chip tone="warning">{PATTERN_VI[c.misconception] ?? c.misconception}</Chip>}
                     </div>
-                    <p className="mt-0.5 line-clamp-2 text-xs text-muted" lang="en">
+                    <p className="mt-0.5 line-clamp-2 text-caption text-muted" lang="en">
                       {c.text}
                     </p>
                   </div>
-                  <span className="shrink-0 text-right text-xs tabular-nums">
+                  <span className="shrink-0 text-right text-caption tabular-nums">
                     <b className="text-danger">{c.pct}%</b>
                     <span className="block text-faint">{c.answered} câu</span>
                   </span>
@@ -547,7 +545,7 @@ export default function IstqbDashboard() {
             {data.patterns.slice(0, 8).map((p) => (
               <li key={p.kind} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span className="font-medium">{PATTERN_VI[p.kind] ?? p.kind}</span>
-                <span className="flex items-center gap-2 text-xs">
+                <span className="flex items-center gap-2 text-caption">
                   <span className="tabular-nums text-muted">
                     {p.count} lần / {p.sessions} phiên
                   </span>
@@ -566,45 +564,45 @@ export default function IstqbDashboard() {
       <Panel title="Hành vi làm bài" icon={Activity} tone="info" testId="istqb-behaviour">
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
           <div>
-            <dt className="text-xs text-muted">Thời gian TB mỗi câu</dt>
-            <dd className="font-display text-xl font-semibold tabular-nums">
+            <dt className="text-caption text-muted">Thời gian TB mỗi câu</dt>
+            <dd className="font-display text-subtitle font-semibold tabular-nums">
               {bh.avgTimeSec === null ? '–' : `${bh.avgTimeSec}s`}
             </dd>
-            <dd className="text-[0.6875rem] text-faint">
+            <dd className="text-caption text-faint">
               đúng {bh.avgTimeCorrectSec ?? '–'}s · sai {bh.avgTimeWrongSec ?? '–'}s
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-muted">Đổi đáp án</dt>
-            <dd className="font-display text-xl font-semibold tabular-nums">{bh.changed}</dd>
-            <dd className="text-[0.6875rem] text-faint">
+            <dt className="text-caption text-muted">Đổi đáp án</dt>
+            <dd className="font-display text-subtitle font-semibold tabular-nums">{bh.changed}</dd>
+            <dd className="text-caption text-faint">
               đúng→sai {bh.changedCorrectToWrong} · sai→đúng {bh.changedWrongToCorrect}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-muted">Áp lực cuối giờ</dt>
-            <dd className="font-display text-xl font-semibold tabular-nums">{pct(bh.lateCorrectPct)}</dd>
-            <dd className="text-[0.6875rem] text-faint">
+            <dt className="text-caption text-muted">Áp lực cuối giờ</dt>
+            <dd className="font-display text-subtitle font-semibold tabular-nums">{pct(bh.lateCorrectPct)}</dd>
+            <dd className="text-caption text-faint">
               đúng ở 15% thời gian cuối ({bh.lateAnswered} câu) · trước đó {pct(bh.earlyCorrectPct)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-muted">Bỏ trống / đoán nhanh</dt>
-            <dd className="font-display text-xl font-semibold tabular-nums">
+            <dt className="text-caption text-muted">Bỏ trống / đoán nhanh</dt>
+            <dd className="font-display text-subtitle font-semibold tabular-nums">
               {bh.skipped} / {bh.fastWrong}
             </dd>
-            <dd className="text-[0.6875rem] text-faint">câu bỏ trống · câu K2/K3 sai dưới 20 giây</dd>
+            <dd className="text-caption text-faint">câu bỏ trống · câu K2/K3 sai dưới 20 giây</dd>
           </div>
         </dl>
         {(bh.repeatedlySkipped.length > 0 || bh.oftenChanged.length > 0) && (
           <div className="mt-3 space-y-3 border-t border-line pt-3">
             {bh.repeatedlySkipped.length > 0 && (
               <div className="space-y-1 text-sm">
-                <div className="text-xs font-semibold text-muted">Câu bị bỏ trống nhiều lần</div>
+                <div className="text-caption font-semibold text-muted">Câu bị bỏ trống nhiều lần</div>
                 {bh.repeatedlySkipped.map((x) => (
                   <div key={x.qid} className="flex justify-between gap-2">
-                    <span className="truncate font-mono text-xs">{x.qid}</span>
-                    <span className="shrink-0 text-xs text-muted">
+                    <span className="truncate font-mono text-caption">{x.qid}</span>
+                    <span className="shrink-0 text-caption text-muted">
                       {x.lo} · {x.times} lần
                     </span>
                   </div>
@@ -613,11 +611,11 @@ export default function IstqbDashboard() {
             )}
             {bh.oftenChanged.length > 0 && (
               <div className="space-y-1 text-sm">
-                <div className="text-xs font-semibold text-muted">Câu hay đổi đáp án</div>
+                <div className="text-caption font-semibold text-muted">Câu hay đổi đáp án</div>
                 {bh.oftenChanged.map((x) => (
                   <div key={x.qid} className="flex justify-between gap-2">
-                    <span className="truncate font-mono text-xs">{x.qid}</span>
-                    <span className="shrink-0 text-xs text-muted">
+                    <span className="truncate font-mono text-caption">{x.qid}</span>
+                    <span className="shrink-0 text-caption text-muted">
                       {x.lo} · đổi {x.times} lần
                     </span>
                   </div>
@@ -653,7 +651,7 @@ export default function IstqbDashboard() {
             <div key={t}>
               <div className="mb-1.5 flex items-center gap-2">
                 <Chip tone={TREND_VI[t].tone}>{TREND_VI[t].vi}</Chip>
-                <span className="text-xs text-faint">{items.length} LO</span>
+                <span className="text-caption text-faint">{items.length} LO</span>
               </div>
               <ul className="space-y-1 text-sm">
                 {items.map((c) => (
@@ -664,18 +662,20 @@ export default function IstqbDashboard() {
                       className="flex min-h-11 w-full flex-wrap items-baseline gap-x-2 rounded-control px-1 py-1 text-left active:bg-surface-2"
                     >
                       <span className="font-semibold tabular-nums">{c.lo}</span>
-                      <span className="text-xs tabular-nums">
+                      <span className="text-caption tabular-nums">
                         {c.before.answered ? `${c.before.correct}/${c.before.answered}` : '–'} →{' '}
                         {`${c.after.correct}/${c.after.answered}`}
                       </span>
                       {c.trend === 'improved' && (
-                        <span className={cx('text-xs', c.validatedWithNewQuestions ? 'text-success' : 'text-warning')}>
+                        <span
+                          className={cx('text-caption', c.validatedWithNewQuestions ? 'text-success' : 'text-warning')}
+                        >
                           {c.validatedWithNewQuestions
                             ? 'đã kiểm chứng bằng câu mới'
                             : 'chưa kiểm chứng – có thể do nhớ câu'}
                         </span>
                       )}
-                      <span className="basis-full truncate text-xs text-muted" lang="en">
+                      <span className="basis-full truncate text-caption text-muted" lang="en">
                         {c.text}
                       </span>
                     </button>
@@ -694,7 +694,7 @@ export default function IstqbDashboard() {
       >
         <div className="-mx-4 overflow-x-auto px-4">
           <table className="w-max min-w-full text-sm" data-testid="istqb-chapter-trend">
-            <thead className="text-left text-xs text-muted">
+            <thead className="text-left text-caption text-muted">
               <tr>
                 <th className="sticky left-0 bg-surface py-1.5 pr-2 font-medium">Ngày</th>
                 <th className="px-1 font-medium">Kiểu</th>
@@ -709,7 +709,7 @@ export default function IstqbDashboard() {
             <tbody>
               {recent.map((a) => (
                 <tr key={a.id} className="border-t border-line">
-                  <td className="sticky left-0 bg-surface py-1.5 pr-2 text-xs whitespace-nowrap">
+                  <td className="sticky left-0 bg-surface py-1.5 pr-2 text-caption whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => navigate(`/istqb/result/${a.id}`)}
@@ -718,13 +718,15 @@ export default function IstqbDashboard() {
                       {dayVi(a.submittedAt)}
                     </button>
                   </td>
-                  <td className="px-1 text-xs whitespace-nowrap text-muted">{modeLabel(a)}</td>
+                  <td className="px-1 text-caption whitespace-nowrap text-muted">{modeLabel(a)}</td>
                   <td className="px-1 font-semibold tabular-nums">{a.pct}%</td>
                   {['1', '2', '3', '4', '5', '6', 'K1', 'K2', 'K3'].map((k) => {
                     const v = (k.startsWith('K') ? a.kLevels[k] : a.chapters[k]) ?? null
                     return (
                       <td key={k} className="p-0.5 text-center">
-                        <span className={cx('block min-w-10 rounded-control px-1 py-1 text-xs tabular-nums', heat(v))}>
+                        <span
+                          className={cx('block min-w-10 rounded-control px-1 py-1 text-caption tabular-nums', heat(v))}
+                        >
                           {pct(v)}
                         </span>
                       </td>
@@ -764,19 +766,19 @@ export default function IstqbDashboard() {
             .filter((t) => !chapter || t.key.startsWith(`${chapter}.`))
             .map((t) => (
               <li key={t.key} className="flex items-start gap-3 px-1 py-2">
-                <span className="w-9 shrink-0 pt-0.5 font-mono text-xs text-muted">{t.key}</span>
+                <span className="w-9 shrink-0 pt-0.5 font-mono text-caption text-muted">{t.key}</span>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm" lang="en">
-                    {t.title} <span className="text-xs text-faint">· {t.los.length} LO</span>
+                    {t.title} <span className="text-caption text-faint">· {t.los.length} LO</span>
                   </div>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-caption text-muted">
                     {t.answered ? <BandChip band={t.shownBand} /> : <span className="text-faint">Chưa làm</span>}
                     <span>{CONFIDENCE_VI[t.confidence]}</span>
                   </div>
                 </div>
                 <span
                   className={cx(
-                    'shrink-0 text-right text-xs tabular-nums',
+                    'shrink-0 text-right text-caption tabular-nums',
                     toneText(toneOf(t.answered ? t.pct : null)),
                   )}
                 >
@@ -844,24 +846,24 @@ export default function IstqbDashboard() {
                 >
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="text-sm font-semibold tabular-nums">{l.lo}</span>
-                    <span className="text-xs text-muted">K{l.k}</span>
+                    <span className="text-caption text-muted">K{l.k}</span>
                     {l.answered ? (
                       <BandChip band={l.shownBand} />
                     ) : (
-                      <span className="text-xs text-faint">Chưa làm</span>
+                      <span className="text-caption text-faint">Chưa làm</span>
                     )}
                   </div>
-                  <p className="mt-0.5 line-clamp-2 text-xs text-muted" lang="en">
+                  <p className="mt-0.5 line-clamp-2 text-caption text-muted" lang="en">
                     {l.text}
                   </p>
-                  <div className="mt-0.5 flex flex-wrap gap-x-3 text-[0.6875rem] tabular-nums text-faint">
+                  <div className="mt-0.5 flex flex-wrap gap-x-3 text-caption tabular-nums text-faint">
                     <span>Đúng {l.answered ? `${l.correct}/${l.answered}` : '–'}</span>
                     <span>Câu mới {l.unseenAnswered ? `${l.unseenCorrect}/${l.unseenAnswered}` : '–'}</span>
                     <span>Phiên {l.sessions || '–'}</span>
                     <span>{CONFIDENCE_VI[l.confidence]}</span>
                   </div>
-                  {l.gated && <div className="text-[0.6875rem] text-faint">điểm cao nhưng chưa đủ bằng chứng</div>}
-                  {l.recurringError && <div className="text-[0.6875rem] text-danger">sai lặp lại qua nhiều phiên</div>}
+                  {l.gated && <div className="text-caption text-faint">điểm cao nhưng chưa đủ bằng chứng</div>}
+                  {l.recurringError && <div className="text-caption text-danger">sai lặp lại qua nhiều phiên</div>}
                 </button>
               </li>
             )
@@ -921,7 +923,7 @@ export default function IstqbDashboard() {
               Xem kết quả
             </Button>
           </div>
-          <p className="text-xs text-faint">Mức sẵn sàng luôn tính trên toàn bộ lịch sử, không theo bộ lọc.</p>
+          <p className="text-caption text-faint">Mức sẵn sàng luôn tính trên toàn bộ lịch sử, không theo bộ lọc.</p>
         </div>
       </Sheet>
     </div>

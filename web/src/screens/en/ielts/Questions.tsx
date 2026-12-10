@@ -45,7 +45,7 @@ function GapInput({
     )
   return (
     <span className="mx-1 my-0.5 inline-flex items-center gap-1 align-middle">
-      <span className="rounded-control bg-accent/15 px-1 text-xs font-semibold text-accent">{n}</span>
+      <span className="rounded-control bg-accent/15 px-1 text-caption font-semibold text-accent">{n}</span>
       <input
         value={value}
         maxLength={80}
@@ -280,7 +280,7 @@ export function QuestionGroupView({
               aria-label={L0.alt ?? L0.title ?? 'sơ đồ'}
               dangerouslySetInnerHTML={{ __html: L0.svg }}
             />
-            {L0.title && <figcaption className="mt-1 text-center text-xs text-muted">{L0.title}</figcaption>}
+            {L0.title && <figcaption className="mt-1 text-center text-caption text-muted">{L0.title}</figcaption>}
           </figure>
         )}
         {choiceOpts && !fixed && <OptionBox options={choiceOpts} />}
@@ -289,7 +289,7 @@ export function QuestionGroupView({
           const value = answers[String(q.n)] ?? ''
           const hasGap = GAP.test(q.prompt)
           return (
-            <div key={q.n} className="text-[0.9375rem] leading-loose" data-qwrap={q.n}>
+            <div key={q.n} className="text-body leading-loose" data-qwrap={q.n}>
               {own || fixed ? (
                 <>
                   <p className="mb-1.5 leading-relaxed">
@@ -335,7 +335,7 @@ export function QuestionGroupView({
       <div className="text-sm">
         <div className="font-semibold">Câu {range}</div>
         {group.instructions && <p className="text-muted">{group.instructions}</p>}
-        {limit && <p className="text-xs font-medium text-warning">{limit}</p>}
+        {limit && <p className="text-caption font-medium text-warning">{limit}</p>}
       </div>
       {body}
     </section>
@@ -362,7 +362,7 @@ export function AnswerGrid({
           type="button"
           onClick={() => onJump(n)}
           className={cx(
-            'h-10 rounded-control text-xs font-medium',
+            'h-10 rounded-control text-caption font-medium',
             answers[String(n)]?.trim() ? 'bg-accent text-accent-ink' : 'bg-surface-3 text-muted',
           )}
         >

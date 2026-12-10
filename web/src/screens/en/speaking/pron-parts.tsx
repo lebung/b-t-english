@@ -88,13 +88,13 @@ export function AlignmentView({ alignment }: { alignment: PhonemeAlignment }) {
             }
           >
             <span className={cx('text-base', o.op === 'delete' && 'line-through')}>{o.expected ?? '+'}</span>
-            <span className="text-[0.6875rem] opacity-80">
+            <span className="text-caption opacity-80">
               {o.op === 'match' ? <Check className="mx-auto size-3" /> : o.op === 'delete' ? '–' : o.actual}
             </span>
           </div>
         ))}
       </div>
-      <div className="flex flex-wrap gap-3 text-xs text-faint">
+      <div className="flex flex-wrap gap-3 text-caption text-faint">
         <span className="text-success">■ đúng</span>
         <span className="text-warning">■ bị thay</span>
         <span className="text-danger">■ thiếu</span>
@@ -111,9 +111,9 @@ export function PhonemeCard({ p, onOpen }: { p: PhonemeEntry; onOpen: () => void
       onClick={onOpen}
       className="flex min-h-11 flex-col items-start rounded-card border border-line bg-surface p-3 text-left active:bg-surface-2"
     >
-      <span className="font-mono text-2xl text-accent">/{p.symbol}/</span>
+      <span className="font-mono text-title text-accent font-normal">/{p.symbol}/</span>
       <span className="mt-0.5 text-sm font-semibold">{p.label}</span>
-      <span className="line-clamp-1 text-xs text-muted">{p.exampleWords.slice(0, 3).join(' · ')}</span>
+      <span className="line-clamp-1 text-caption text-muted">{p.exampleWords.slice(0, 3).join(' · ')}</span>
     </button>
   )
 }
@@ -183,7 +183,7 @@ export function PhonemeSheet({ p, onClose }: { p: PhonemeEntry | null; onClose: 
               </ul>
             </div>
           )}
-          {p.dialectNote && <p className="text-xs text-faint">{p.dialectNote}</p>}
+          {p.dialectNote && <p className="text-caption text-faint">{p.dialectNote}</p>}
         </div>
       )}
     </Sheet>
@@ -194,7 +194,7 @@ export function PhonemeSheet({ p, onClose }: { p: PhonemeEntry | null; onClose: 
 export function CadenceAttribution({ attribution }: { attribution: PackAttribution }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className="mt-6 rounded-card border border-line bg-surface-2 px-3 py-2 text-xs text-faint">
+    <div className="mt-6 rounded-card border border-line bg-surface-2 px-3 py-2 text-caption text-faint">
       <span>Nội dung phát âm chuyển thể từ Cadence (MIT).</span>{' '}
       <button className="min-h-9 underline" onClick={() => setOpen((v) => !v)}>
         {open ? 'Ẩn chi tiết' : 'Chi tiết'}

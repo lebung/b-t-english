@@ -46,9 +46,9 @@ export default function CodeHome() {
             <Award className="size-6" />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold text-accent">Oracle {CERT_EXAM.code}</div>
+            <div className="text-caption font-semibold text-accent">Oracle {CERT_EXAM.code}</div>
             <h2 className="font-display text-lg font-semibold leading-tight">{CERT_EXAM.name}</h2>
-            <p className="mt-1 text-xs text-muted">
+            <p className="mt-1 text-caption text-muted">
               {CERT_EXAM.questions} câu · {CERT_EXAM.minutes} phút · đạt từ {CERT_EXAM.passPercent}%
             </p>
           </div>
@@ -57,7 +57,7 @@ export default function CodeHome() {
           href={CERT_EXAM.url}
           target="_blank"
           rel="noreferrer"
-          className="mt-2 inline-flex items-center gap-1 text-xs text-accent"
+          className="mt-2 inline-flex items-center gap-1 text-caption text-accent"
         >
           Trang kỳ thi trên Oracle MyLearn <ExternalLink className="size-3" />
         </a>
@@ -67,7 +67,7 @@ export default function CodeHome() {
         <Card className="flex items-center gap-3 border-accent/40 bg-accent/10">
           <Timer className="size-6 shrink-0 text-accent" />
           <div className="min-w-0 flex-1 text-sm font-semibold">Bạn đang làm dở một đề thi thử</div>
-          <Button size="sm" variant="primary" onClick={() => navigate('/code/mock')}>
+          <Button variant="primary" onClick={() => navigate('/code/mock')}>
             Làm tiếp
           </Button>
         </Card>
@@ -78,7 +78,7 @@ export default function CodeHome() {
         >
           <Target className="size-6 shrink-0 text-accent" />
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold text-accent">Nên làm tiếp</div>
+            <div className="text-caption font-semibold text-accent">Nên làm tiếp</div>
             <div className="text-sm font-semibold">{stepText}</div>
           </div>
           <ArrowRight className="size-5 shrink-0 text-accent" />
@@ -92,7 +92,7 @@ export default function CodeHome() {
         >
           <Timer className="size-5 text-accent" />
           <span className="text-sm font-semibold">{running ? 'Làm tiếp thi thử' : 'Thi thử'}</span>
-          <span className="text-[0.6875rem] text-muted">
+          <span className="text-caption text-muted">
             {CERT_EXAM.questions} câu · {CERT_EXAM.minutes} phút
           </span>
         </Link>
@@ -102,7 +102,7 @@ export default function CodeHome() {
         >
           <MapIcon className="size-5 text-accent" />
           <span className="text-sm font-semibold">Khoá Java</span>
-          <span className="text-[0.6875rem] text-muted">Exercism · từ cơ bản</span>
+          <span className="text-caption text-muted">Exercism · từ cơ bản</span>
         </Link>
       </div>
 
@@ -118,7 +118,7 @@ export default function CodeHome() {
             <Timer className="size-5 shrink-0 text-muted" />
             <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold">Thi thử gần nhất</div>
-              <div className="text-xs text-muted">
+              <div className="text-caption text-muted">
                 {last.correct}/{last.total} câu · {new Date(last.createdAt).toLocaleDateString('vi-VN')}
               </div>
             </div>
@@ -129,7 +129,7 @@ export default function CodeHome() {
 
       <SectionTitle
         action={
-          <span className="text-xs text-faint">
+          <span className="text-caption text-faint">
             {answered}/{BANK.questions.length} câu đã làm
           </span>
         }
@@ -142,7 +142,7 @@ export default function CodeHome() {
             <div className="flex items-center gap-2">
               <BookOpen className={a.lessonRead ? 'size-4 shrink-0 text-success' : 'size-4 shrink-0 text-faint'} />
               <span className="min-w-0 flex-1 truncate text-sm font-semibold">{a.title}</span>
-              <span className="shrink-0 font-mono text-xs text-muted">
+              <span className="shrink-0 font-mono text-caption text-muted">
                 {a.accuracy === null ? '–' : `${Math.round(a.accuracy * 100)}%`}
               </span>
             </div>
@@ -151,7 +151,7 @@ export default function CodeHome() {
               tone={a.accuracy === null ? 'accent' : a.accuracy >= CERT_EXAM.passPercent / 100 ? 'success' : 'warning'}
               className="mt-2"
             />
-            <div className="mt-1 text-[0.6875rem] text-faint">
+            <div className="mt-1 text-caption text-faint">
               {a.answered}/{a.questions} câu · {a.titleEn}
             </div>
           </Link>
@@ -160,7 +160,7 @@ export default function CodeHome() {
 
       <Card className="flex items-start gap-3 bg-surface-2 shadow-none">
         <Laptop className="mt-0.5 size-5 shrink-0 text-faint" />
-        <p className="text-xs text-muted">
+        <p className="text-caption text-muted">
           Chạy Java và chấm bài bằng JUnit chỉ có trên ứng dụng máy tính; trên điện thoại bạn đọc khoá Java, luyện xếp
           dòng, tìm lỗi và hỏi gia sư AI. Tiến độ ở đây đồng bộ hai chiều với máy tính. {BANK.source}
         </p>

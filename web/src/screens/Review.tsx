@@ -119,11 +119,11 @@ export function Review() {
     <div className="flex min-h-full flex-col">
       <div className="mb-3 flex items-center gap-3">
         <ProgressBar value={total ? done / total : 0} />
-        <span className="shrink-0 font-mono text-xs text-faint">{t('review.left', { n: total - done })}</span>
+        <span className="shrink-0 font-mono text-caption text-faint">{t('review.left', { n: total - done })}</span>
       </div>
 
       <Card className="flex min-h-[300px] flex-1 flex-col">
-        <div className="flex items-center gap-2 text-xs text-faint">
+        <div className="flex items-center gap-2 text-caption text-faint">
           {card.memory.state === 'new' && (
             <span className="rounded-control bg-accent/15 px-1.5 py-0.5 text-accent">{t('review.new')}</span>
           )}
@@ -151,7 +151,7 @@ export function Review() {
             {v.meaning_en && <div className="text-sm text-muted">{v.meaning_en}</div>}
             {v.examples.length > 0 && (
               <div>
-                <div className="mb-1 text-xs text-faint">{t('review.examples')}</div>
+                <div className="mb-1 text-caption text-faint">{t('review.examples')}</div>
                 <ul className="space-y-1.5">
                   {v.examples.slice(0, 3).map((ex) => (
                     <li key={ex} className="border-l-2 border-accent/50 pl-2 text-sm">
@@ -180,7 +180,7 @@ export function Review() {
                 )}
               >
                 <span className="text-sm font-semibold">{t(key)}</span>
-                <span className="font-mono text-[0.6875rem] text-faint">{labels?.[r]}</span>
+                <span className="font-mono text-caption text-faint">{labels?.[r]}</span>
               </button>
             ))}
           </div>

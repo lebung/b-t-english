@@ -90,7 +90,7 @@ export default function Ask() {
           className="w-full resize-none rounded-control border border-line border-b-line-control bg-surface-2 px-3 py-2.5 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
         />
         <div className="mt-2">
-          <div className="mb-1 text-xs text-muted">Dựa trên số liệu của</div>
+          <div className="mb-1 text-caption text-muted">Dựa trên số liệu của</div>
           <Segmented value={period} options={PERIODS} onChange={setPeriod} />
         </div>
         <Button
@@ -110,7 +110,7 @@ export default function Ask() {
               type="button"
               disabled={busy}
               onClick={() => void submit(s)}
-              className="min-h-9 rounded-full border border-line bg-surface-2 px-3 py-1.5 text-left text-xs text-muted active:bg-surface-3"
+              className="min-h-9 rounded-full border border-line bg-surface-2 px-3 py-1.5 text-left text-caption text-muted active:bg-surface-3"
             >
               {s}
             </button>
@@ -133,7 +133,7 @@ export default function Ask() {
           history.map((h) => (
             <Card key={h.key} className="p-3.5">
               <div className="font-semibold">{h.question}</div>
-              <div className="mt-1 flex items-center gap-2 text-xs text-faint">
+              <div className="mt-1 flex items-center gap-2 text-caption text-faint">
                 <SourceChip source={h.source} />
                 {ago(h.createdAt)}
               </div>

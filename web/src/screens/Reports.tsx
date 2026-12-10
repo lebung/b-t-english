@@ -19,7 +19,7 @@ export function Reports() {
             </span>
             <span className="min-w-0">
               <span className="block font-semibold">AI Coach</span>
-              <span className="block text-xs text-muted">Thói quen học, hỏi AI, lịch thông báo</span>
+              <span className="block text-caption text-muted">Thói quen học, hỏi AI, lịch thông báo</span>
             </span>
           </span>
         </RowLink>

@@ -114,7 +114,7 @@ function VerifyQuestion({
   }
   return (
     <div className="space-y-2">
-      <p className="whitespace-pre-wrap text-[0.9375rem]">{check.stem}</p>
+      <p className="whitespace-pre-wrap text-body">{check.stem}</p>
       <div className="space-y-2">
         {check.options.map((o) => (
           <OptionButton
@@ -180,7 +180,7 @@ function ItemExtra({
           className="space-y-2 rounded-card border border-accent/40 bg-accent/5 p-3 text-sm leading-relaxed"
           data-testid={`istqb-deep-${index}`}
         >
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-accent">
+          <p className="flex items-center gap-1.5 text-caption font-semibold text-accent">
             <Sparkles className="size-3.5" /> Giải thích sâu (AI, theo syllabus mục {d.syllabusRef || it.syllabusRef})
           </p>
           <p>
@@ -206,13 +206,13 @@ function ItemExtra({
           </p>
           <Link
             to={reportHref(deep.key)}
-            className="inline-flex min-h-11 items-center text-xs font-medium text-accent underline"
+            className="inline-flex min-h-11 items-center text-caption font-medium text-accent underline"
             data-testid={`istqb-deep-report-${index}`}
           >
             Mở báo cáo giải thích (lưu trong Báo cáo)
           </Link>
           <div className="rounded-control bg-surface p-3">
-            <div className="mb-2 text-xs font-semibold text-muted">
+            <div className="mb-2 text-caption font-semibold text-muted">
               Câu kiểm chứng mới (cùng khái niệm, tình huống khác)
             </div>
             <VerifyQuestion
@@ -485,16 +485,14 @@ export default function IstqbResult() {
           .map((k) => (
             <GroupBar key={k.key} label={k.key} pct={k.pct} answered={k.answered} sub={`${k.correct}/${k.answered}`} />
           ))}
-        <p className="pb-1 pt-1 text-[0.6875rem] text-faint">
-          K1 nhớ · K2 hiểu · K3 áp dụng · vạch dọc là ngưỡng đạt 65%
-        </p>
+        <p className="pb-1 pt-1 text-caption text-faint">K1 nhớ · K2 hiểu · K3 áp dụng · vạch dọc là ngưỡng đạt 65%</p>
       </Card>
 
       {data.weakLos.length > 0 && (
         <>
           <SectionTitle>Kiến thức cần cải thiện</SectionTitle>
           <Card className="py-1">
-            <p className="py-2 text-xs text-muted" data-testid="istqb-weak-los">
+            <p className="py-2 text-caption text-muted" data-testid="istqb-weak-los">
               {data.weakLos.length} Learning Objective làm sai trong bài này · {CONFIDENCE_VI.low}: một bài chưa đủ để
               kết luận
             </p>
@@ -509,7 +507,7 @@ export default function IstqbResult() {
                     <span className="min-w-0 flex-1 truncate text-muted" lang="en">
                       {w.text}
                     </span>
-                    <span className="shrink-0 text-xs text-danger tabular-nums">
+                    <span className="shrink-0 text-caption text-danger tabular-nums">
                       {w.correct}/{w.answered}
                     </span>
                     <GraduationCap className="size-4 shrink-0 text-faint" />
@@ -608,7 +606,7 @@ export default function IstqbResult() {
           Làm bài khác
         </Button>
       </Link>
-      <p className="px-1 text-center text-[0.6875rem] text-faint">
+      <p className="px-1 text-center text-caption text-faint">
         syllabus {a.syllabusVersion} · cấu trúc {a.templateVersion} · chấm điểm {a.scoringVersion}
       </p>
     </div>

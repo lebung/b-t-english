@@ -84,7 +84,7 @@ export default function VocabDictionary() {
         </Empty>
       ) : (
         <>
-          <div className="px-1 text-xs text-faint">{result.total} mục trong từ điển offline</div>
+          <div className="px-1 text-caption text-faint">{result.total} mục trong từ điển offline</div>
           <Card className="divide-y divide-line p-0">
             {result.items.map((e) => (
               <button
@@ -96,7 +96,7 @@ export default function VocabDictionary() {
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
                     <span className="font-semibold">{e.word}</span>
-                    {e.ipa && <span className="truncate text-xs text-faint">{e.ipa}</span>}
+                    {e.ipa && <span className="truncate text-caption text-faint">{e.ipa}</span>}
                   </span>
                   <span className="block truncate text-sm text-muted">{e.meaningVi}</span>
                 </span>

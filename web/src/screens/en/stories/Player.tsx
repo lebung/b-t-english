@@ -204,7 +204,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
   return (
     <div className="space-y-3 pb-2">
       <div className="flex items-center gap-1">
-        <div className="flex min-w-0 flex-1 items-center gap-1.5 text-xs font-semibold text-muted">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 text-caption font-semibold text-muted">
           <span className="truncate">{g.vi}</span>
           <Chip tone="accent">{story.cefr}</Chip>
           {source === 'ai' && <Chip>AI</Chip>}
@@ -252,7 +252,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
         data-testid="cinema-stage"
       >
         <Backdrop key={scene.id} backdrop={scene.backdrop} mood={scene.mood} still={reducedMotion()} />
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-black/70 px-3 py-1 text-[0.6875rem] text-white/80">
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-black/70 px-3 py-1 text-caption text-white/80">
           <span className="truncate">{scene.title}</span>
           <span className="shrink-0">Cảnh {state.path.length}</span>
         </div>
@@ -265,13 +265,13 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
               <span
                 key={cid}
                 className={cx(
-                  'flex items-center gap-1 rounded-full bg-black/60 py-0.5 pl-0.5 pr-2 text-[0.6875rem] font-semibold text-white transition-opacity',
+                  'flex items-center gap-1 rounded-full bg-black/60 py-0.5 pl-0.5 pr-2 text-caption font-semibold text-white transition-opacity',
                   !active && state.phase === 'lines' && 'opacity-60',
                 )}
                 style={{ boxShadow: active ? `0 0 0 2px ${c.color}` : undefined }}
               >
                 <span
-                  className="flex size-5 items-center justify-center rounded-full text-[0.625rem] font-bold text-black"
+                  className="flex size-5 items-center justify-center rounded-full text-caption font-bold text-black"
                   style={{ background: c.color }}
                 >
                   {c.name.slice(0, 1)}
@@ -282,7 +282,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
           })}
         </div>
         {state.phase === 'quiz' && (
-          <span className="absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-ink">
+          <span className="absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-accent px-3 py-1 text-caption font-semibold text-accent-ink">
             Kiểm tra nhanh – trả lời bên dưới
           </span>
         )}
@@ -447,11 +447,11 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
                 )}
               >
                 <div className="min-w-0 flex-1 py-1.5">
-                  <div className="text-xs font-bold" style={{ color: c?.color }}>
+                  <div className="text-caption font-bold" style={{ color: c?.color }}>
                     {c?.name ?? 'Dẫn truyện'}
                   </div>
-                  <p className={cx('text-[0.9375rem]', !c && 'italic text-muted')}>{l.text}</p>
-                  {subs !== 'en' && <p className="text-xs text-faint">{l.translationVi}</p>}
+                  <p className={cx('text-body', !c && 'italic text-muted')}>{l.text}</p>
+                  {subs !== 'en' && <p className="text-caption text-faint">{l.translationVi}</p>}
                 </div>
                 <SpeakButton text={l.text} />
               </div>
@@ -487,7 +487,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
                     }}
                   />
                 </div>
-                <p className="mt-1 text-xs text-muted">{e.explanation}</p>
+                <p className="mt-1 text-caption text-muted">{e.explanation}</p>
               </div>
             ))
           )}

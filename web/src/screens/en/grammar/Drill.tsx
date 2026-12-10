@@ -122,7 +122,7 @@ export function Drill({
         </span>
       </div>
       <Card className="flex-1">
-        <div className="mb-1 text-xs font-semibold text-muted">
+        <div className="mb-1 text-caption font-semibold text-muted">
           {ex.type === 'gap' ? 'Điền vào chỗ trống' : 'Chọn đáp án đúng'}
         </div>
         {ex.type === 'gap' ? (
@@ -132,7 +132,7 @@ export function Drill({
               if (!current && text.trim()) answer(text)
             }}
           >
-            <p className="font-display text-xl leading-relaxed">
+            <p className="font-display text-subtitle leading-relaxed font-normal">
               {parts.map((p, i) => (
                 <Fragment key={i}>
                   {p}
@@ -176,7 +176,7 @@ export function Drill({
           </form>
         ) : (
           <>
-            <p className="font-display text-xl leading-relaxed">{ex.prompt}</p>
+            <p className="font-display text-subtitle leading-relaxed font-normal">{ex.prompt}</p>
             <div className="mt-4 grid gap-2">
               {ex.options.map((opt) => {
                 const chosen = current?.given === opt
@@ -219,7 +219,9 @@ export function Drill({
           </Button>
         </BottomBar>
       )}
-      {isAi && !current && <p className="mt-2 px-1 text-xs text-faint">Câu do AI tạo – nếu thấy sai, hãy bỏ qua.</p>}
+      {isAi && !current && (
+        <p className="mt-2 px-1 text-caption text-faint">Câu do AI tạo – nếu thấy sai, hãy bỏ qua.</p>
+      )}
     </div>
   )
 }
@@ -296,7 +298,7 @@ function Feedback({
           <p className="text-muted">
             <b>Mẹo:</b> {data.tip}
           </p>
-          <p className="text-xs text-faint">{data.explanationEn}</p>
+          <p className="text-caption text-faint">{data.explanationEn}</p>
         </div>
       )}
     </div>
@@ -335,7 +337,7 @@ function Summary({
         ) : (
           <Trophy className="mx-auto size-10 text-warning" />
         )}
-        <h2 className="mt-2 font-display text-xl font-semibold">
+        <h2 className="mt-2 font-display text-subtitle font-semibold">
           {result.masteredNow ? 'Đã thành thạo chủ điểm!' : 'Hoàn thành lượt luyện'}
         </h2>
         <div className="mt-2 font-display text-3xl font-semibold">{Math.round(result.score * 100)}%</div>
@@ -352,7 +354,7 @@ function Summary({
           </Chip>
         </div>
         {result.mistakesRecorded > 0 && (
-          <p className="mt-2 text-xs text-faint">Đã ghi {result.mistakesRecorded} lỗi vào sổ lỗi để ôn lại.</p>
+          <p className="mt-2 text-caption text-faint">Đã ghi {result.mistakesRecorded} lỗi vào sổ lỗi để ôn lại.</p>
         )}
       </Card>
 

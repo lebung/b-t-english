@@ -132,7 +132,7 @@ export function Panel({
         )}
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold leading-tight">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
+          {subtitle && <p className="mt-0.5 text-caption text-muted">{subtitle}</p>}
         </div>
         {help && <Help title={typeof title === 'string' ? title : 'Giải thích'}>{help}</Help>}
       </header>
@@ -181,7 +181,7 @@ export function Delta({
   return (
     <span
       className={cx(
-        'inline-flex shrink-0 items-center gap-0.5 rounded-control px-1.5 py-0.5 text-xs font-semibold tabular-nums',
+        'inline-flex shrink-0 items-center gap-0.5 rounded-control px-1.5 py-0.5 text-caption font-semibold tabular-nums',
         SOFT[tone],
         className,
       )}
@@ -216,7 +216,7 @@ export function Meter({
         <span className={cx('shrink-0 font-semibold tabular-nums', value === null ? 'text-faint' : TEXT[tone])}>
           {value === null ? '–' : `${value}%`}
         </span>
-        {detail && <span className="shrink-0 text-xs text-faint tabular-nums">{detail}</span>}
+        {detail && <span className="shrink-0 text-caption text-faint tabular-nums">{detail}</span>}
       </span>
       <span className="relative mt-1 block h-2 rounded-full bg-surface-3" aria-hidden>
         {value !== null && (
@@ -227,7 +227,7 @@ export function Meter({
         )}
         <span className="absolute -inset-y-1 w-0.5 bg-text/50" style={{ left: `${PASS_PCT}%` }} />
       </span>
-      {hint && <span className="mt-0.5 block text-left text-xs text-muted">{hint}</span>}
+      {hint && <span className="mt-0.5 block text-left text-caption text-muted">{hint}</span>}
     </>
   )
   return onClick ? (
@@ -338,7 +338,7 @@ export function TrendChart({
         >
           <span
             className={cx(
-              'absolute -left-8 -top-2 w-7 text-right text-[0.625rem] tabular-nums',
+              'absolute -left-8 -top-2 w-7 text-right text-caption tabular-nums',
               g === PASS_PCT ? 'font-semibold text-warning' : 'text-faint',
             )}
           >
@@ -380,7 +380,7 @@ export function TrendChart({
             )}
           />
           {showLabels && (
-            <span className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 text-[0.625rem] font-semibold tabular-nums text-muted">
+            <span className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 text-caption font-semibold tabular-nums text-muted">
               {p.pct}
             </span>
           )}
@@ -393,7 +393,7 @@ export function TrendChart({
 // Chú thích màu của biểu đồ xu hướng
 export function TrendLegend() {
   return (
-    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[0.6875rem] text-muted">
+    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-caption text-muted">
       <Swatch tone="success" label="Đề chuẩn đạt" />
       <Swatch tone="danger" label="Đề chuẩn chưa đạt" />
       <Swatch tone="neutral" hollow label="Bài luyện/chẩn đoán" />
@@ -459,9 +459,9 @@ export function ChangeBar({
     <div className="py-1.5">
       <div className="mb-1 flex items-center gap-2 text-sm">
         <span className="min-w-0 flex-1 truncate">{label}</span>
-        <span className="text-xs tabular-nums text-faint">{pct(before)}</span>
-        <span className="text-xs text-faint">→</span>
-        <span className="text-xs font-semibold tabular-nums">{pct(after)}</span>
+        <span className="text-caption tabular-nums text-faint">{pct(before)}</span>
+        <span className="text-caption text-faint">→</span>
+        <span className="text-caption font-semibold tabular-nums">{pct(after)}</span>
         <Delta value={d} />
       </div>
       <span className="block space-y-1">
@@ -519,7 +519,7 @@ export function ChoiceChips<T extends string | number>({
 }) {
   return (
     <div>
-      {label && <div className="mb-1.5 text-[0.8125rem] text-muted">{label}</div>}
+      {label && <div className="mb-1.5 text-footnote text-muted">{label}</div>}
       <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
         {options.map((o) => (
           <button
@@ -556,7 +556,7 @@ export function DateField({
 }) {
   return (
     <label className="block min-w-0 flex-1">
-      <span className="mb-1.5 block text-[0.8125rem] text-muted">{label}</span>
+      <span className="mb-1.5 block text-footnote text-muted">{label}</span>
       <input
         type="date"
         value={value}

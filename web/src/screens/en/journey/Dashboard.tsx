@@ -134,7 +134,7 @@ export default function Dashboard() {
   return (
     <div>
       <Card>
-        <div className="flex items-center gap-2 text-[0.8125rem] text-muted">
+        <div className="flex items-center gap-2 text-footnote text-muted">
           <span className="flex-1">
             {profile.displayName ? `Chào ${profile.displayName}` : 'Hành trình tiếng Anh của bạn'}
           </span>
@@ -153,7 +153,7 @@ export default function Dashboard() {
           <span className="text-muted">mục tiêu</span>
           <CefrChip level={profile.targetCefr} tone="success" />
           {profile.targetIelts ? <Chip tone="accent">IELTS {profile.targetIelts.toFixed(1)}</Chip> : null}
-          <span className="ml-auto text-xs text-faint">{profile.dailyMinutes} phút/ngày</span>
+          <span className="ml-auto text-caption text-faint">{profile.dailyMinutes} phút/ngày</span>
         </div>
       </Card>
 
@@ -172,7 +172,7 @@ export default function Dashboard() {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">Xác định trình độ thật</div>
-                <p className="text-xs text-muted">Bài kiểm tra thích ứng ~15 phút xếp lớp từng kỹ năng.</p>
+                <p className="text-caption text-muted">Bài kiểm tra thích ứng ~15 phút xếp lớp từng kỹ năng.</p>
               </div>
               <Button variant="primary" onClick={() => navigate('/journey/assessment')}>
                 Làm
@@ -186,7 +186,7 @@ export default function Dashboard() {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">Tạo lộ trình 12 tuần</div>
-                <p className="text-xs text-muted">Theo mục tiêu và sở thích của bạn.</p>
+                <p className="text-caption text-muted">Theo mục tiêu và sở thích của bạn.</p>
               </div>
               <Button onClick={() => navigate('/journey/roadmap?generate=1')}>Tạo</Button>
             </Card>
@@ -208,7 +208,7 @@ export default function Dashboard() {
       {plan.lessons.length ? (
         <>
           <div className="mb-2 px-1">
-            <div className="flex items-baseline justify-between text-xs text-muted">
+            <div className="flex items-baseline justify-between text-caption text-muted">
               <span>
                 Đã xong {plan.doneCount}/{active.length}
               </span>
@@ -227,7 +227,7 @@ export default function Dashboard() {
               Hoàn thành kế hoạch! Luyện thêm bây giờ là điểm cộng.
             </div>
           )}
-          <p className="mt-2 px-1 text-xs text-faint">
+          <p className="mt-2 px-1 text-caption text-faint">
             Chạm vào bài để học. Nút tròn đánh dấu xong; mục đã làm ở mảng khác hôm nay sẽ tự được ghi nhận.
           </p>
         </>
@@ -263,7 +263,7 @@ export default function Dashboard() {
         </span>
         <div className="min-w-0 flex-1">
           <div className="font-semibold">Khóa học A1 → C2</div>
-          <p className="text-xs text-muted">Giáo trình đầy đủ theo unit, kiểm tra vượt bài và cuối cấp.</p>
+          <p className="text-caption text-muted">Giáo trình đầy đủ theo unit, kiểm tra vượt bài và cuối cấp.</p>
         </div>
         <Button onClick={() => navigate('/journey/course')}>Mở</Button>
       </Card>
@@ -281,7 +281,7 @@ export default function Dashboard() {
 
       <div className="mt-3 grid gap-3">
         <Card>
-          <div className="mb-2 flex items-center gap-2 text-[0.8125rem] font-semibold text-muted">
+          <div className="mb-2 flex items-center gap-2 text-footnote font-semibold text-muted">
             <History className="size-4" /> Tiếp tục từ lần trước
           </div>
           {data.cont ? (
@@ -293,7 +293,7 @@ export default function Dashboard() {
               <ModuleIcon module={data.cont.module} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{data.cont.title}</span>
-                <span className="text-xs text-faint">
+                <span className="text-caption text-faint">
                   {moduleLabel(data.cont.module)} · {shortDate(data.cont.at)}
                 </span>
               </span>
@@ -304,11 +304,11 @@ export default function Dashboard() {
           )}
         </Card>
         <Card>
-          <div className="mb-2 flex items-center gap-2 text-[0.8125rem] font-semibold text-muted">
+          <div className="mb-2 flex items-center gap-2 text-footnote font-semibold text-muted">
             <Lightbulb className="size-4 text-warning" /> Mẹo hôm nay
           </div>
           <p className="text-sm leading-relaxed">{tip.vi}</p>
-          <p className="mt-1 text-xs italic text-faint">{tip.en}</p>
+          <p className="mt-1 text-caption italic text-faint">{tip.en}</p>
         </Card>
       </div>
 
@@ -317,8 +317,8 @@ export default function Dashboard() {
           <Layers className="size-5" />
         </span>
         <div className="flex-1">
-          <div className="font-mono text-2xl font-semibold">{data.due}</div>
-          <div className="text-xs text-muted">thẻ cần ôn</div>
+          <div className="font-mono text-title font-semibold">{data.due}</div>
+          <div className="text-caption text-muted">thẻ cần ôn</div>
         </div>
         <Button
           variant={data.due > 0 ? 'primary' : 'secondary'}
@@ -360,7 +360,7 @@ export default function Dashboard() {
                   value={q.target ? q.progress / q.target : 0}
                   tone={complete ? 'success' : 'accent'}
                 />
-                <div className="mt-1 font-mono text-[0.6875rem] text-faint">
+                <div className="mt-1 font-mono text-caption text-faint">
                   {q.progress}/{q.target}
                 </div>
               </button>
@@ -383,7 +383,7 @@ export default function Dashboard() {
           }))}
           format={(v) => `${v}′`}
         />
-        <p className="mt-2 text-xs text-faint">Mục tiêu mỗi ngày: {profile.dailyMinutes} phút.</p>
+        <p className="mt-2 text-caption text-faint">Mục tiêu mỗi ngày: {profile.dailyMinutes} phút.</p>
       </Card>
 
       {data.roadmap && (
@@ -392,7 +392,7 @@ export default function Dashboard() {
           onClick={() => navigate('/journey/roadmap')}
           className="mt-3 block w-full rounded-card border border-line bg-surface p-4 text-left shadow-card active:bg-surface-2"
         >
-          <div className="mb-1 flex items-center gap-2 text-[0.8125rem] font-semibold text-muted">
+          <div className="mb-1 flex items-center gap-2 text-footnote font-semibold text-muted">
             <MapIcon className="size-4" /> Lộ trình
           </div>
           <div className="font-semibold">{data.roadmap.headline || 'Lộ trình 12 tuần'}</div>
@@ -404,7 +404,7 @@ export default function Dashboard() {
                 : 0
             }
           />
-          <div className="mt-1.5 text-xs text-faint">
+          <div className="mt-1.5 text-caption text-faint">
             Tuần {data.roadmap.currentWeek}/{data.roadmap.totalWeeks}
           </div>
         </button>

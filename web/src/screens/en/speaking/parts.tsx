@@ -126,7 +126,7 @@ export function RecordButton({
         {rec.recording ? (
           <>
             <Square className="size-4" />
-            <span className="font-mono text-xs">{formatClock(rec.elapsed / 1000)}</span>
+            <span className="font-mono text-caption">{formatClock(rec.elapsed / 1000)}</span>
           </>
         ) : blocked ? (
           <MicOff className="size-5" />
@@ -179,7 +179,7 @@ export function AiNote() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="min-h-11 text-left text-xs text-faint underline decoration-dotted"
+        className="min-h-11 text-left text-caption text-faint underline decoration-dotted"
       >
         Chuyển giọng nói thành chữ và nhận xét dùng AI của máy chủ – xem thêm (?)
       </button>
@@ -205,7 +205,7 @@ export function AiNote() {
 export function MetricsPanel({ measured, transcript }: { measured: SpeakingMeasured; transcript: string | null }) {
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2 text-xs font-semibold text-muted">
+      <div className="flex items-center gap-2 text-caption font-semibold text-muted">
         <Activity className="size-4" /> Đo từ bản ghi âm
       </div>
       <div className="grid grid-cols-2 gap-2">
@@ -273,7 +273,7 @@ export function MetricsPanel({ measured, transcript }: { measured: SpeakingMeasu
       )}
       {transcript && (
         <div className="rounded-card border border-line bg-surface-2 p-3 text-sm">
-          <span className="text-xs font-semibold text-muted">Nhận dạng được</span>
+          <span className="text-caption font-semibold text-muted">Nhận dạng được</span>
           <p className="mt-1 italic">“{transcript}”</p>
         </div>
       )}
@@ -340,7 +340,7 @@ export function FeedbackPanel({
   if (!fb) {
     if (!current.transcript.trim())
       return (
-        <p className="text-xs text-faint">
+        <p className="text-caption text-faint">
           Chưa có chữ nhận dạng nên AI chưa nhận xét được lượt này; số đo ở trên vẫn được lưu.
         </p>
       )
@@ -365,7 +365,7 @@ export function FeedbackPanel({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <Sparkles className="size-4 text-accent" />
-        <span className="text-xs font-semibold text-muted">Nhận xét của huấn luyện viên (AI ước lượng)</span>
+        <span className="text-caption font-semibold text-muted">Nhận xét của huấn luyện viên (AI ước lượng)</span>
         <span className="ml-auto flex items-center gap-1.5 text-sm text-muted">
           Trình độ <Chip tone="accent">{fb.cefrEstimate}</Chip>
         </span>
@@ -386,7 +386,7 @@ export function FeedbackPanel({
           <div key={i} className="rounded-control bg-surface-2 p-2">
             <span className="text-danger line-through">{c.original}</span> →{' '}
             <span className="font-medium text-success">{c.better}</span>
-            <p className="text-xs">{c.explanationVi}</p>
+            <p className="text-caption">{c.explanationVi}</p>
           </div>
         ))}
       </ScoreRow>

@@ -23,9 +23,9 @@ export default function CodeLearn() {
               )
             }
           >
-            <div className="text-xs text-faint">Bài {i + 1}</div>
-            <div className="text-[0.9375rem] font-semibold">{a.title}</div>
-            <div className="truncate text-xs text-muted">
+            <div className="text-caption text-faint">Bài {i + 1}</div>
+            <div className="text-body font-semibold">{a.title}</div>
+            <div className="truncate text-caption text-muted">
               {a.titleEn} · {a.questions} câu
             </div>
           </RowLink>

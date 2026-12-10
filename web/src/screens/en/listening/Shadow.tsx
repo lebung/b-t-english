@@ -133,7 +133,9 @@ export function ShadowStage({ track, player }: { track: ListeningTrack; player: 
                 <Play className="ml-0.5 size-4" />
               </button>
               <div className="min-w-0 flex-1 py-0.5">
-                {track.speakers.length > 1 && sp && <div className="text-xs font-semibold text-accent">{sp.name}</div>}
+                {track.speakers.length > 1 && sp && (
+                  <div className="text-caption font-semibold text-accent">{sp.name}</div>
+                )}
                 <div className="leading-relaxed">{l.text}</div>
                 {showVi && <div className="mt-0.5 text-sm text-muted">{l.translationVi}</div>}
               </div>
@@ -163,10 +165,10 @@ export function ShadowStage({ track, player }: { track: ListeningTrack; player: 
           <div key={v.word} className="flex items-start gap-1 border-b border-line pb-2 last:border-0 last:pb-0">
             <div className="min-w-0 flex-1">
               <span className="font-semibold">{v.word}</span>{' '}
-              <span className="font-mono text-xs text-muted">{v.ipa}</span>{' '}
-              <span className="text-xs italic text-faint">{v.pos}</span>
+              <span className="font-mono text-caption text-muted">{v.ipa}</span>{' '}
+              <span className="text-caption italic text-faint">{v.pos}</span>
               <p className="text-sm">{v.meaningVi}</p>
-              <p className="text-xs italic text-muted">{v.example}</p>
+              <p className="text-caption italic text-muted">{v.example}</p>
             </div>
             <SpeakButton text={v.word} lang={track.accent} />
             <SaveWordButton
@@ -191,7 +193,7 @@ export function ShadowStage({ track, player }: { track: ListeningTrack; player: 
       {/* Bảng nói đuổi câu đang chọn, luôn ở đáy màn hình */}
       <div className="pb-safe sticky bottom-0 -mx-4 space-y-2 border-t border-line bg-bg/95 px-4 pt-2 backdrop-blur">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-muted">
+          <span className="text-caption font-semibold text-muted">
             Câu {active + 1}/{track.lines.length}
           </span>
           <p className="min-w-0 flex-1 truncate text-sm">{activeLine?.text}</p>
@@ -208,7 +210,7 @@ export function ShadowStage({ track, player }: { track: ListeningTrack; player: 
                 </span>{' '}
                 <span className="italic text-muted">“{current.transcript}”</span>
                 {current.missing.length > 0 && (
-                  <p className="text-xs text-warning">Chưa nhận ra: {current.missing.join(', ')}</p>
+                  <p className="text-caption text-warning">Chưa nhận ra: {current.missing.join(', ')}</p>
                 )}
               </div>
             ) : (

@@ -127,7 +127,7 @@ export function Checklist({ items }: { items: CheckItem[] }) {
         <li key={c.id} className="flex items-start gap-2">
           <span
             className={cx(
-              'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+              'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-caption font-bold',
               STATUS_STYLE[c.status].cls,
             )}
           >
@@ -135,7 +135,7 @@ export function Checklist({ items }: { items: CheckItem[] }) {
           </span>
           <span className={c.status === 'manual' ? 'text-muted' : undefined}>
             {c.vi}
-            {c.status === 'manual' && <span className="ml-1 text-xs text-faint">(tự kiểm tra)</span>}
+            {c.status === 'manual' && <span className="ml-1 text-caption text-faint">(tự kiểm tra)</span>}
           </span>
         </li>
       ))}

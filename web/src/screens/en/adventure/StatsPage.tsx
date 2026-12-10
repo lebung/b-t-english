@@ -94,7 +94,7 @@ function ChartCard({ title, subtitle, children }: { title: string; subtitle?: Re
     <Card className="mt-3 min-w-0">
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <h3 className="text-sm font-semibold">{title}</h3>
-        {subtitle && <span className="text-xs text-muted">{subtitle}</span>}
+        {subtitle && <span className="text-caption text-muted">{subtitle}</span>}
       </div>
       {children}
     </Card>
@@ -220,7 +220,7 @@ export default function StatsPage() {
           { value: '30', label: '30 ngày' },
         ]}
       />
-      <p className="mt-2 px-1 text-xs text-muted">
+      <p className="mt-2 px-1 text-caption text-muted">
         {fmt(periodMinutes, 1)} phút · {fmt(periodXp)} XP · {activeInPeriod}/{days.length} ngày có học · trung bình{' '}
         {fmt(periodMinutes / Math.max(1, days.length), 1)} phút/ngày
       </p>
@@ -272,9 +272,9 @@ export default function StatsPage() {
                     <span className="flex items-center gap-2">
                       <Chip tone="accent">{l.cefr}</Chip>
                       {SKILL_LABELS[l.skill]}
-                      {l.estimated && <span className="text-[0.6875rem] text-faint">ước lượng</span>}
+                      {l.estimated && <span className="text-caption text-faint">ước lượng</span>}
                     </span>
-                    <span className="font-mono text-xs text-muted">
+                    <span className="font-mono text-caption text-muted">
                       {reached ? 'Đạt mục tiêu' : `${Math.round(l.score)}% tới ${CEFR_LEVELS[idx + 1] ?? 'C2'}`}
                     </span>
                   </div>
@@ -282,7 +282,7 @@ export default function StatsPage() {
                 </li>
               )
             })}
-            <li className="text-xs text-faint">Mục tiêu: B2 ở mọi kỹ năng ≈ IELTS 6.5 (vòng nét đứt).</li>
+            <li className="text-caption text-faint">Mục tiêu: B2 ở mọi kỹ năng ≈ IELTS 6.5 (vòng nét đứt).</li>
           </ul>
         </Card>
       )}
@@ -335,13 +335,13 @@ export default function StatsPage() {
       <Card>
         <div className="mb-2 flex items-baseline justify-between gap-2">
           <h3 className="text-sm font-semibold">Lịch học</h3>
-          <span className="text-xs text-muted">
+          <span className="text-caption text-muted">
             {data.summary.activeDays} ngày · {fmt(data.summary.minutes)} phút / {HEATMAP_WEEKS} tuần
           </span>
         </div>
         <Heatmap cols={data.cols} title={`Lịch học ${HEATMAP_WEEKS} tuần gần đây`} />
         {data.summary.minutes === 0 && (
-          <p className="mt-2 text-xs text-muted">Lịch sẽ được tô màu khi bạn học – mỗi ô là một ngày.</p>
+          <p className="mt-2 text-caption text-muted">Lịch sẽ được tô màu khi bạn học – mỗi ô là một ngày.</p>
         )}
       </Card>
 
@@ -379,7 +379,7 @@ export default function StatsPage() {
                   {g.metric !== 'none' && g.targetValue > 0 && (
                     <div className="mt-2">
                       <ProgressBar value={g.currentValue / g.targetValue} tone={done ? 'success' : 'accent'} />
-                      <div className="mt-1 flex justify-between font-mono text-xs text-muted">
+                      <div className="mt-1 flex justify-between font-mono text-caption text-muted">
                         <span>
                           {fmt(g.currentValue)} / {fmt(g.targetValue)} {GOAL_METRIC_LABELS[g.metric] ?? ''}
                         </span>
@@ -389,7 +389,7 @@ export default function StatsPage() {
                   )}
                   {g.targetDate && (
                     <div
-                      className={`mt-2 flex items-center gap-1.5 text-xs ${overdue ? 'text-warning' : 'text-faint'}`}
+                      className={`mt-2 flex items-center gap-1.5 text-caption ${overdue ? 'text-warning' : 'text-faint'}`}
                     >
                       <CalendarClock className="size-3.5" /> Hạn: {dm(g.targetDate)}/{g.targetDate.slice(0, 4)}
                     </div>
@@ -408,7 +408,7 @@ export default function StatsPage() {
         <div className="space-y-3">
           {groups.map((g) => (
             <div key={g.day}>
-              <div className="mb-1 px-1 text-xs font-semibold text-muted">
+              <div className="mb-1 px-1 text-caption font-semibold text-muted">
                 {g.day === today ? 'Hôm nay' : `${weekday(g.day)}, ${dm(g.day)}`}
               </div>
               <Card className="divide-y divide-line p-0">
@@ -421,12 +421,12 @@ export default function StatsPage() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm">{a.title || actionLabel(a.action)}</span>
-                        <span className="block text-xs text-faint">
+                        <span className="block text-caption text-faint">
                           {actionLabel(a.action)} · {new Date(a.createdAt).toTimeString().slice(0, 5)}
                           {a.minutes > 0 ? ` · ${fmt(a.minutes, 1)} phút` : ''}
                         </span>
                       </span>
-                      {a.xp > 0 && <span className="shrink-0 font-mono text-xs text-accent">+{a.xp} XP</span>}
+                      {a.xp > 0 && <span className="shrink-0 font-mono text-caption text-accent">+{a.xp} XP</span>}
                     </div>
                   )
                 })}

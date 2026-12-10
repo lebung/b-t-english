@@ -155,7 +155,7 @@ export function SpeakingRunner({
             </Notice>
           )}
           {error && <Notice tone="danger">{error} Bạn có thể ghi lại câu này hoặc bỏ qua.</Notice>}
-          <div className="text-center text-xs text-muted">
+          <div className="text-center text-caption text-muted">
             {busy
               ? 'Đang chuyển giọng nói thành chữ…'
               : rec.recording
@@ -171,15 +171,15 @@ export function SpeakingRunner({
               ? `Kết thúc phần thi Nói. Đã ghi ${answers.length} câu trả lời.`
               : 'Chưa ghi âm câu trả lời nào.'}
           </p>
-          <p className="text-xs text-muted">Chấm band dùng 1 lượt AI.</p>
+          <p className="text-caption text-muted">Chấm band dùng 1 lượt AI.</p>
         </Card>
       )}
       {answers.length > 0 && (
         <Card className="space-y-2 text-sm">
-          <div className="text-xs font-semibold text-muted">Bạn đã nói (chữ máy nghe được)</div>
+          <div className="text-caption font-semibold text-muted">Bạn đã nói (chữ máy nghe được)</div>
           {answers.map((a, k) => (
             <div key={k} className="border-t border-line pt-2 first:border-0 first:pt-0">
-              <span className="text-xs text-muted">
+              <span className="text-caption text-muted">
                 P{a.part} · {a.question}
               </span>
               <p>{a.transcript || <em className="text-faint">(không nhận được chữ)</em>}</p>
@@ -187,7 +187,7 @@ export function SpeakingRunner({
           ))}
         </Card>
       )}
-      <p className="px-1 text-xs text-faint">
+      <p className="px-1 text-caption text-faint">
         Mỗi câu trả lời dùng 1 lượt AI để chuyển giọng nói thành chữ (cả bài khoảng {steps.length + 1} lượt).
       </p>
 

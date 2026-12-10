@@ -169,10 +169,10 @@ export function LearnHub() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{it.title}</span>
-                    <span className="block truncate text-xs text-muted">{it.desc}</span>
+                    <span className="block truncate text-caption text-muted">{it.desc}</span>
                   </span>
                   {n > 0 && (
-                    <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">
+                    <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-caption font-semibold text-success">
                       {n} hôm nay
                     </span>
                   )}

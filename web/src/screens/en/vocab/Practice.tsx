@@ -184,14 +184,14 @@ function Session({ rounds, onExit, onAgain }: { rounds: Round[]; onExit: () => v
       <div className="space-y-3">
         <Card className="text-center">
           <Trophy className="mx-auto size-10 text-warning" />
-          <h2 className="mt-2 font-display text-xl font-semibold">Hoàn thành luyện tập!</h2>
+          <h2 className="mt-2 font-display text-subtitle font-semibold">Hoàn thành luyện tập!</h2>
           <div className="mt-2 font-display text-3xl font-semibold">
             {correct}/{results.length}
           </div>
           <ProgressBar value={results.length ? correct / results.length : 0} tone="success" className="mt-3" />
           {missed.length > 0 && (
             <div className="mt-4">
-              <div className="mb-2 text-xs font-semibold text-muted">Từ cần xem lại</div>
+              <div className="mb-2 text-caption font-semibold text-muted">Từ cần xem lại</div>
               <div className="flex flex-wrap justify-center gap-1.5">
                 {missed.map((m, i) => (
                   <Chip key={`${m.word}-${i}`} tone="danger">
@@ -220,7 +220,7 @@ function Session({ rounds, onExit, onAgain }: { rounds: Round[]; onExit: () => v
     <div className="flex min-h-[calc(100dvh-8rem)] flex-col">
       <div className="mb-3 flex items-center gap-3">
         <ProgressBar value={index / rounds.length} className="flex-1" />
-        <span className="text-xs text-muted">
+        <span className="text-caption text-muted">
           {index + 1}/{rounds.length}
         </span>
       </div>
@@ -433,7 +433,7 @@ function McqRound({ round, onResult }: { round: Extract<Round, { mcq: Mcq }>; on
       ) : (
         <div className="text-center">
           <div className="text-sm text-muted">Nghĩa của từ này là gì?</div>
-          <div className="mt-2 font-display text-2xl font-semibold">{round.item.word}</div>
+          <div className="mt-2 font-display text-title font-semibold">{round.item.word}</div>
         </div>
       )}
       <div className="mt-5 space-y-2">

@@ -37,7 +37,7 @@ function Node({ e }: { e: ExerciseCard }) {
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <div className="font-semibold leading-snug">{e.name}</div>
-          <div className="truncate text-xs text-muted">{e.nameEn}</div>
+          <div className="truncate text-caption text-muted">{e.nameEn}</div>
         </div>
         {e.status === 'done' ? (
           <CheckCircle2 className="size-5 shrink-0 text-success" aria-label="Đã xong" />
@@ -54,7 +54,7 @@ function Node({ e }: { e: ExerciseCard }) {
           <Chip key={c.slug}>{c.name}</Chip>
         ))}
       </div>
-      <div className="flex items-center gap-2 text-[0.6875rem] text-faint">
+      <div className="flex items-center gap-2 text-caption text-faint">
         <ProgressBar value={e.bestTasks / Math.max(1, e.tasks)} tone="success" className="flex-1" />
         {e.bestTasks}/{e.tasks}
         {e.status === 'known' && <span className="text-accent">đã biết</span>}
@@ -97,7 +97,7 @@ function PracticeList({ items }: { items: PracticeCard[] }) {
     <section>
       <SectionTitle
         action={
-          <span className="text-xs text-faint">
+          <span className="text-caption text-faint">
             {done}/{items.length} đã làm
           </span>
         }
@@ -187,7 +187,7 @@ function PracticeList({ items }: { items: PracticeCard[] }) {
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold leading-snug">{p.name}</div>
-                  {p.name !== p.nameEn && <div className="truncate text-xs text-muted">{p.nameEn}</div>}
+                  {p.name !== p.nameEn && <div className="truncate text-caption text-muted">{p.nameEn}</div>}
                 </div>
                 {p.status === 'done' ? (
                   <CheckCircle2 className="size-4 shrink-0 text-success" />
@@ -197,7 +197,7 @@ function PracticeList({ items }: { items: PracticeCard[] }) {
                   <Play className="size-4 shrink-0 text-accent" />
                 )}
               </div>
-              <p className="line-clamp-2 text-xs text-muted">{p.blurb}</p>
+              <p className="line-clamp-2 text-caption text-muted">{p.blurb}</p>
               <div className="flex flex-wrap items-center gap-1">
                 <DifficultyMeter value={p.difficulty} className="mr-1" />
                 {p.concepts.slice(0, 3).map((c) => (
@@ -257,7 +257,7 @@ export default function CourseMap() {
         >
           <Play className="size-6 shrink-0 text-accent" />
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold text-accent">{p.done ? 'Học tiếp' : 'Bắt đầu'}</div>
+            <div className="text-caption font-semibold text-accent">{p.done ? 'Học tiếp' : 'Bắt đầu'}</div>
             <div className="truncate text-sm font-semibold">{overview.next.name}</div>
           </div>
         </button>
@@ -265,7 +265,7 @@ export default function CourseMap() {
 
       <Card>
         <div className="flex items-center gap-3">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent/15 font-display text-xl font-bold text-accent">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent/15 font-display text-subtitle font-bold text-accent">
             {p.level}
           </div>
           <div className="min-w-0 flex-1">
@@ -280,25 +280,25 @@ export default function CourseMap() {
               </button>
             </div>
             <ProgressBar value={p.xpIntoLevel / Math.max(1, p.xpForNextLevel)} />
-            <div className="mt-1 text-xs text-faint">
+            <div className="mt-1 text-caption text-faint">
               {p.xpIntoLevel}/{p.xpForNextLevel} XP · tổng {p.xp} XP
             </div>
           </div>
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
           <div className="rounded-card bg-surface-2 py-2">
-            <div className="font-display text-xl font-semibold">{p.done}</div>
-            <div className="text-[0.6875rem] text-muted">đã làm</div>
+            <div className="font-display text-subtitle font-semibold">{p.done}</div>
+            <div className="text-caption text-muted">đã làm</div>
           </div>
           <div className="rounded-card bg-surface-2 py-2">
-            <div className="font-display text-xl font-semibold">{p.known}</div>
-            <div className="text-[0.6875rem] text-muted">đã biết sẵn</div>
+            <div className="font-display text-subtitle font-semibold">{p.known}</div>
+            <div className="text-caption text-muted">đã biết sẵn</div>
           </div>
           <div className="rounded-card bg-surface-2 py-2">
-            <div className="font-display text-xl font-semibold">
+            <div className="font-display text-subtitle font-semibold">
               {p.mastered}/{p.concepts}
             </div>
-            <div className="text-[0.6875rem] text-muted">khái niệm</div>
+            <div className="text-caption text-muted">khái niệm</div>
           </div>
         </div>
         {p.done + p.known === p.total && (
@@ -308,7 +308,7 @@ export default function CourseMap() {
 
       <Card className="flex items-start gap-3 bg-surface-2 shadow-none">
         <Laptop className="mt-0.5 size-5 shrink-0 text-faint" />
-        <p className="text-xs text-muted">
+        <p className="text-caption text-muted">
           Trên điện thoại: đọc bài, xem nhiệm vụ và gợi ý, luyện xếp dòng và tìm lỗi, viết nháp, hỏi gia sư AI. Chạy
           test JUnit để hoàn thành bài và nhận XP làm trên ứng dụng máy tính – tiến độ đồng bộ về đây.
         </p>
@@ -316,7 +316,7 @@ export default function CourseMap() {
 
       {floorsOf(overview.exercises).map(([depth, list]) => (
         <section key={depth}>
-          <div className="mb-2 mt-4 flex items-center gap-2 px-1 text-xs font-semibold uppercase tracking-wide text-faint">
+          <div className="mb-2 mt-4 flex items-center gap-2 px-1 text-caption font-semibold uppercase tracking-wide text-faint">
             <span className="flex size-6 items-center justify-center rounded-full bg-surface-3 text-text">
               {depth + 1}
             </span>
@@ -353,7 +353,7 @@ export default function CourseMap() {
         </Button>
       </Card>
 
-      <Card className="text-xs text-muted">
+      <Card className="text-caption text-muted">
         <Chip className="mr-1.5">{overview.source.license}</Chip>
         Nội dung khoá học: {overview.source.name} – {overview.source.copyright}. Bản dịch tiếng Việt: B&T English.{' '}
         <a

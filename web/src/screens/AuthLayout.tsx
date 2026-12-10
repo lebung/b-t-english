@@ -11,17 +11,17 @@ export function AuthLayout({ title, desc, children }: { title: string; desc: str
         <img src="./icons/icon-192.png" alt="" className="size-12 rounded-control" />
         <div className="flex-1">
           <div className="text-lg font-semibold">B&T English</div>
-          <div className="text-xs text-faint">Online · IELTS 6.5</div>
+          <div className="text-caption text-faint">Online · IELTS 6.5</div>
         </div>
         <button
           onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
-          className="rounded-control border border-line px-2.5 py-1 text-xs text-muted active:bg-surface-2"
+          className="rounded-control border border-line px-2.5 py-1 text-caption text-muted active:bg-surface-2"
         >
           {lang === 'vi' ? 'EN' : 'VI'}
         </button>
       </div>
       <div className="rounded-card border border-line bg-surface p-5 shadow-card">
-        <h1 className="text-xl font-semibold">{title}</h1>
+        <h1 className="text-subtitle font-semibold">{title}</h1>
         <p className="mt-1 mb-5 text-sm text-muted">{desc}</p>
         {children}
       </div>

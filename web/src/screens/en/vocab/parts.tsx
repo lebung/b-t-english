@@ -94,13 +94,13 @@ export function WordRow({ item, now }: { item: VocabItem; now: Date }) {
         <div className="flex items-center gap-1.5">
           <span className="truncate font-semibold">{item.word}</span>
           {item.isFavorite && <Star className="size-3.5 shrink-0 fill-warning text-warning" />}
-          {item.ipa && <span className="truncate text-xs text-faint">{item.ipa}</span>}
+          {item.ipa && <span className="truncate text-caption text-faint">{item.ipa}</span>}
         </div>
         <div className="truncate text-sm text-muted">{item.meaningVi || item.meaningEn || '—'}</div>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
         <Chip tone={STATE_TONE[item.review.state]}>{STATE_LABEL[item.review.state]}</Chip>
-        {due && <span className="text-[0.6875rem] font-semibold text-danger">Đến hạn</span>}
+        {due && <span className="text-caption font-semibold text-danger">Đến hạn</span>}
       </div>
     </Link>
   )

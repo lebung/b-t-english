@@ -48,7 +48,7 @@ export default function WordPage() {
       <Card>
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <h1 className="break-words font-display text-2xl font-semibold">{item.word}</h1>
+            <h1 className="break-words font-display text-title font-semibold">{item.word}</h1>
             <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-muted">
               {item.ipa && <span>{item.ipa}</span>}
               {item.pos && <span className="italic">{item.pos}</span>}
@@ -99,7 +99,7 @@ export default function WordPage() {
             .filter(([, l]) => l.length)
             .map(([label, l]) => (
               <div key={label}>
-                <div className="text-xs text-faint">{label}</div>
+                <div className="text-caption text-faint">{label}</div>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {l.map((x) => (
                     <Chip key={x}>{x}</Chip>
@@ -139,7 +139,7 @@ export default function WordPage() {
           <Info label="Lần ôn gần nhất" value={shortDate(r.lastReviewAt)} />
           <Info label="Nguồn" value={SOURCE_LABEL[item.sourceModule] ?? item.sourceModule ?? '—'} />
         </div>
-        <div className="mt-1 text-xs text-faint">Thêm ngày {shortDate(item.createdAt)}</div>
+        <div className="mt-1 text-caption text-faint">Thêm ngày {shortDate(item.createdAt)}</div>
       </Card>
 
       <div className="grid grid-cols-2 gap-2">
@@ -171,7 +171,7 @@ export default function WordPage() {
 function Info({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <div className="text-[0.6875rem] text-faint">{label}</div>
+      <div className="text-caption text-faint">{label}</div>
       <div className="truncate">{value}</div>
     </div>
   )

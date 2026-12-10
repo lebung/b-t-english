@@ -38,26 +38,26 @@ function Result({ r }: { r: SectionResult }) {
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="font-semibold leading-snug">{r.title}</h2>
-            <p className="text-xs text-muted">
+            <p className="text-caption text-muted">
               {M.vi} · {new Date(r.createdAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}
             </p>
           </div>
         </div>
         <div className="flex items-end gap-6">
           <div>
-            <div className="text-xs text-muted">Band</div>
+            <div className="text-caption text-muted">Band</div>
             <div className="font-display text-5xl font-semibold text-accent">{fmtBand(r.band)}</div>
           </div>
           {r.raw !== null && (
             <div>
-              <div className="text-xs text-muted">Số câu đúng</div>
+              <div className="text-caption text-muted">Số câu đúng</div>
               <div className="font-display text-3xl font-semibold">
                 {r.raw}/{r.outOf}
               </div>
             </div>
           )}
         </div>
-        <p className="text-xs text-muted">{r.note}</p>
+        <p className="text-caption text-muted">{r.note}</p>
       </Card>
       {run && (
         <Button
@@ -85,7 +85,7 @@ function Result({ r }: { r: SectionResult }) {
                 <div key={i} className="space-y-1 border-t border-line pt-2 first:border-0 first:pt-0">
                   <p className="text-danger line-through decoration-danger/40">{u.original}</p>
                   <p className="text-success">{u.better}</p>
-                  <p className="text-xs text-muted">{u.whyVi}</p>
+                  <p className="text-caption text-muted">{u.whyVi}</p>
                 </div>
               ))}
             </Card>
@@ -178,7 +178,7 @@ function Review({ items }: { items: ReviewItem[] }) {
           </div>
           {it.explanation && <p className="text-muted">{it.explanation}</p>}
           {(it.evidence || it.where) && (
-            <blockquote className="flex gap-2 rounded-control bg-surface-2 p-2 text-xs">
+            <blockquote className="flex gap-2 rounded-control bg-surface-2 p-2 text-caption">
               <Quote className="size-3.5 shrink-0 text-faint" />
               <span>
                 {it.evidence || it.where}

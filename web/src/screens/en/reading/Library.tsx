@@ -145,7 +145,7 @@ function Passages() {
 
       {recommended.length > 0 && (
         <>
-          <h2 className="px-1 pt-1 text-[0.8125rem] font-semibold text-muted">Gợi ý cho bạn · {lib.level.cefr}</h2>
+          <h2 className="px-1 pt-1 text-footnote font-semibold text-muted">Gợi ý cho bạn · {lib.level.cefr}</h2>
           <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
             {recommended.map((p) => (
               <Link
@@ -153,11 +153,11 @@ function Passages() {
                 to={`/reading/${p.id}`}
                 className="w-60 shrink-0 snap-start rounded-card border border-line bg-surface p-3 shadow-card active:bg-surface-2"
               >
-                <div className="flex items-center gap-1.5 text-xs text-muted">
+                <div className="flex items-center gap-1.5 text-caption text-muted">
                   <Chip tone="accent">{p.cefr}</Chip> {CATEGORY_LABEL[p.category]}
                 </div>
                 <div className="mt-1 line-clamp-2 font-semibold">{p.title}</div>
-                <div className="mt-1 flex items-center gap-1 text-xs text-faint">
+                <div className="mt-1 flex items-center gap-1 text-caption text-faint">
                   <Clock className="size-3" /> {p.minutes} phút · {p.words} từ
                 </div>
               </Link>
@@ -233,14 +233,14 @@ function Passages() {
                 onClick={() => navigate(`/reading/${p.id}`)}
                 className="min-h-16 min-w-0 flex-1 px-4 py-2.5 text-left active:bg-surface-2"
               >
-                <div className="flex items-center gap-1.5 text-xs text-muted">
+                <div className="flex items-center gap-1.5 text-caption text-muted">
                   <Chip tone="accent">{p.cefr}</Chip>
                   <span className="truncate">{CATEGORY_LABEL[p.category]}</span>
                   {p.source === 'ai' && <Chip>AI</Chip>}
                   {favs.has(p.id) && <Star className="size-3.5 fill-warning text-warning" />}
                 </div>
                 <div className="mt-0.5 truncate font-medium">{p.title}</div>
-                <div className="text-xs text-faint">
+                <div className="text-caption text-faint">
                   {p.minutes} phút · {p.words} từ
                   {p.readCount > 0 &&
                     ` · đã đọc ${p.readCount} lần${p.bestScore !== null ? ` · tốt nhất ${Math.round(p.bestScore * 100)}%` : ''}`}
@@ -266,7 +266,7 @@ function Passages() {
         </Button>
       )}
 
-      <h2 className="px-1 pt-2 text-[0.8125rem] font-semibold text-muted">Lịch sử đọc</h2>
+      <h2 className="px-1 pt-2 text-footnote font-semibold text-muted">Lịch sử đọc</h2>
       {lib.history.length === 0 ? (
         <Empty>Chưa có bài nào. Đọc xong một bài và trả lời câu hỏi để thấy tốc độ đọc ở đây.</Empty>
       ) : (
@@ -294,7 +294,7 @@ function Passages() {
               <li key={h.key}>
                 <Link to={`/reading/${h.passageId}`} className="flex min-h-11 items-center gap-2 py-1.5 text-sm">
                   <span className="min-w-0 flex-1 truncate">{byId.get(h.passageId)?.title ?? h.passageId}</span>
-                  <span className="text-xs text-muted">
+                  <span className="text-caption text-muted">
                     {h.wpm} từ/ph · {h.quizCorrect}/{h.quizTotal} · {shortDate(h.createdAt)}
                   </span>
                 </Link>
@@ -332,7 +332,7 @@ function Passages() {
 }
 
 function FavoriteHint() {
-  return <p className="px-1 text-xs text-faint">Mẹo: bấm ngôi sao trong bài đọc để thêm vào Yêu thích.</p>
+  return <p className="px-1 text-caption text-faint">Mẹo: bấm ngôi sao trong bài đọc để thêm vào Yêu thích.</p>
 }
 
 const TOPIC_IDEAS = ['travel', 'health', 'technology', 'environment', 'work', 'education', 'food', 'sports']
@@ -425,7 +425,9 @@ function GenerateSheet({
           ))}
         </div>
         {error && <Notice tone="danger">{error}</Notice>}
-        <p className="text-xs text-faint">Bài AI lưu trên máy này (không đồng bộ sang máy khác), dùng 1 lượt AI.</p>
+        <p className="text-caption text-faint">
+          Bài AI lưu trên máy này (không đồng bộ sang máy khác), dùng 1 lượt AI.
+        </p>
         <Button
           variant="primary"
           size="lg"

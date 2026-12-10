@@ -109,7 +109,7 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
             {Math.min(idx + 1, scenario.turns.length)}/{scenario.turns.length}
           </span>
         </div>
-        <p className="mt-1 text-xs text-faint">Đạt từ {scenario.passScore}%</p>
+        <p className="mt-1 text-caption text-faint">Đạt từ {scenario.passScore}%</p>
       </Card>
 
       {turn && !finished && (
@@ -122,9 +122,7 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
             >
               <Volume2 className="size-4" />
             </button>
-            <div className="rounded-card bg-surface-2 px-3 py-2 text-[1.0625rem] leading-relaxed">
-              {turn.coachMessage}
-            </div>
+            <div className="rounded-card bg-surface-2 px-3 py-2 text-body-lg leading-relaxed">{turn.coachMessage}</div>
           </div>
           <div className="rounded-card border border-line p-3 text-sm">
             <div className="font-semibold">{turn.userPrompt}</div>
@@ -169,9 +167,11 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
               <div className="min-w-0 flex-1 text-sm">
                 <p className="italic">“{res.answer}”</p>
                 {res.missing.length > 0 && (
-                  <p className="mt-1 text-xs text-warning">Từ trong câu mẫu bạn chưa dùng: {res.missing.join(', ')}</p>
+                  <p className="mt-1 text-caption text-warning">
+                    Từ trong câu mẫu bạn chưa dùng: {res.missing.join(', ')}
+                  </p>
                 )}
-                <p className="mt-1 text-xs text-faint">Ước lượng thô: mức trùng từ với câu mẫu.</p>
+                <p className="mt-1 text-caption text-faint">Ước lượng thô: mức trùng từ với câu mẫu.</p>
               </div>
             </div>
           )}

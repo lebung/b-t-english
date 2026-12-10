@@ -57,7 +57,7 @@ export function QuizList({
                   <span className="flex-1">
                     {o}
                     {q.type === 'true-false-ng' && TFNG[o] && (
-                      <span className="ml-1 text-xs text-faint">({TFNG[o]})</span>
+                      <span className="ml-1 text-caption text-faint">({TFNG[o]})</span>
                     )}
                   </span>
                   {right && <Check className="size-4 text-success" />}
@@ -113,7 +113,7 @@ export function RetellPanel({ title, body, cefr }: { title: string; body: string
         className="mt-2 w-full rounded-control border border-line bg-surface-2 px-3 py-2 text-base outline-none focus:border-accent"
         autoCapitalize="sentences"
       />
-      <div className="mt-1 flex items-center justify-between text-xs text-faint">
+      <div className="mt-1 flex items-center justify-between text-caption text-faint">
         <span>{words} từ (nên từ 30 từ)</span>
       </div>
       <Button
@@ -133,7 +133,7 @@ export function RetellPanel({ title, body, cefr }: { title: string; body: string
       {fb && (
         <div className="mt-3 space-y-2 text-sm">
           <div className="flex items-center gap-2">
-            <span className="font-display text-2xl font-semibold">{fb.score}/10</span>
+            <span className="font-display text-title font-semibold">{fb.score}/10</span>
             <Chip>{Math.round(fb.coverage * 100)}% ý chính</Chip>
             {fb.score >= 6 && <Chip tone="success">+0,5 kỹ năng đọc</Chip>}
           </div>
@@ -168,7 +168,7 @@ export function RetellPanel({ title, body, cefr }: { title: string; body: string
                   <li key={c.original}>
                     <span className="text-danger line-through">{c.original}</span> →{' '}
                     <span className="text-success">{c.better}</span>
-                    <div className="text-xs text-muted">{c.explanationVi}</div>
+                    <div className="text-caption text-muted">{c.explanationVi}</div>
                   </li>
                 ))}
               </ul>

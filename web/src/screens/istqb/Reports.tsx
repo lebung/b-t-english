@@ -131,7 +131,7 @@ function Lines({ items, empty }: { items: string[]; empty: string }) {
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <div className="text-xs font-semibold text-muted">{label}</div>
+      <div className="text-caption font-semibold text-muted">{label}</div>
       <div>{children}</div>
     </div>
   )
@@ -147,7 +147,7 @@ function Overall({ d }: { d: AssessmentReport }) {
           {o?.readiness && <Chip tone={READY_CHIP[o.readiness]}>{READINESS_VI[o.readiness]}</Chip>}
           {o && <Chip tone={TREND_TONE[o.scoreTrend]}>Xu hướng điểm: {SCORE_TREND_VI[o.scoreTrend]}</Chip>}
         </div>
-        <p className="whitespace-pre-line text-[0.9375rem] leading-relaxed">{d.summaryVi}</p>
+        <p className="whitespace-pre-line text-body leading-relaxed">{d.summaryVi}</p>
         {o && (
           <div className="space-y-2 text-sm">
             <div className="rounded-card bg-surface-2 p-3">
@@ -183,9 +183,9 @@ function Weaknesses({ d }: { d: AssessmentReport }) {
           >
             <div className="flex flex-wrap items-center gap-1.5">
               <Chip tone={SEV_TONE[w.severity]}>{w.lo}</Chip>
-              <span className="text-xs text-muted">Mức độ: {SEV_VI[w.severity]}</span>
+              <span className="text-caption text-muted">Mức độ: {SEV_VI[w.severity]}</span>
               {w.chapter !== undefined && (
-                <span className="text-xs text-muted">
+                <span className="text-caption text-muted">
                   Chương {w.chapter}
                   {w.section ? ` · Mục ${w.section}` : ''}
                 </span>
@@ -277,7 +277,7 @@ function ComparisonNumbers({ ce }: { ce: ComparisonEvidence }) {
       <Card className="p-3">
         <div className="mb-2 text-sm font-semibold">Chương và cấp K (bài đầu → bài cuối)</div>
         <table className="w-full text-sm tabular-nums">
-          <thead className="text-left text-xs text-muted">
+          <thead className="text-left text-caption text-muted">
             <tr>
               <th className="py-1 font-medium">Phần</th>
               <th className="font-medium">Đầu</th>
@@ -304,7 +304,7 @@ function ComparisonNumbers({ ce }: { ce: ComparisonEvidence }) {
         <div className="mb-2 text-sm font-semibold">Hành vi làm bài</div>
         <div className="-mx-3 overflow-x-auto px-3">
           <table className="w-max min-w-full text-sm tabular-nums">
-            <thead className="text-left text-xs text-muted">
+            <thead className="text-left text-caption text-muted">
               <tr>
                 <th className="py-1 pr-2 font-medium">Bài</th>
                 <th className="px-1 font-medium">Điểm</th>
@@ -415,7 +415,7 @@ function StudyPlan({ d }: { d: AssessmentReport }) {
       <ol className="space-y-4" data-testid="istqb-report-plan">
         {d.recommendations.map((r, i) => (
           <li key={i} className="flex items-start gap-3 text-sm">
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-ink">
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-caption font-bold text-accent-ink">
               {i + 1}
             </span>
             <div className="min-w-0 flex-1 space-y-2">
@@ -516,7 +516,7 @@ function VerificationQuestion({ r, check }: { r: StoredReport; check: Explanatio
   return (
     <Card className="space-y-3" data-testid="istqb-report-check">
       <div className="text-sm font-semibold">Câu hỏi mới để kiểm chứng đã hiểu</div>
-      <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed" lang="en">
+      <p className="whitespace-pre-wrap text-body leading-relaxed" lang="en">
         {check.stem}
       </p>
       <div className="space-y-2">
@@ -590,7 +590,7 @@ function ExplanationView({ r, d }: { r: StoredReport; d: ExplanationReport }) {
 
 function Audit({ r }: { r: StoredReport }) {
   return (
-    <Card className="space-y-1 text-xs text-muted" data-testid="istqb-report-audit">
+    <Card className="space-y-1 text-caption text-muted" data-testid="istqb-report-audit">
       <div className="font-semibold text-text">Thông tin kiểm toán</div>
       <div>
         Phiên bản {r.version} của “{KIND_VI[r.kind]}” · tạo lúc {dateVi(r.createdAt)}
@@ -643,7 +643,7 @@ function ReportDetail() {
         >
           <KindIcon kind={r.kind} className="size-5" />
         </span>
-        <div className="min-w-0 text-xs text-muted">
+        <div className="min-w-0 text-caption text-muted">
           Phiên bản {r.version} · {dateVi(r.createdAt)} ·{' '}
           {r.provider === 'rules' ? 'diễn giải theo quy tắc' : `AI ${r.model}`}
         </div>
@@ -753,7 +753,7 @@ function NewReport() {
         <p className="text-sm">
           {needsIds ? `${picked.length} bài đã chọn.` : `Dựa trên ${done.length} bài đã nộp (mọi máy).`}
         </p>
-        <p className="text-xs text-faint">
+        <p className="text-caption text-faint">
           App tính mọi số liệu từ kết quả thật; AI chỉ diễn giải và không được đổi số. Mỗi lần tạo là một phiên bản mới,
           bản cũ giữ nguyên. Tạo báo cáo dùng 1 lượt AI trong ngày; nếu AI không dùng được, báo cáo được diễn giải theo
           quy tắc.
@@ -789,7 +789,7 @@ function ReportList() {
   const list = reports.filter((r) => filter === 'all' || r.kind === filter).slice(0, 200)
   return (
     <div className="space-y-3 pb-4" data-testid="page-istqb-reports">
-      <p className="px-1 text-xs text-muted">
+      <p className="px-1 text-caption text-muted">
         Phân tích năng lực có bằng chứng từ kết quả thật. Mỗi lần tạo lại là một phiên bản mới; phiên bản cũ được giữ
         nguyên. Báo cáo tạo trên máy tính cũng hiện ở đây sau khi đồng bộ.
       </p>
@@ -805,7 +805,7 @@ function ReportList() {
           Mức sẵn sàng
         </Button>
       </div>
-      <p className="px-1 text-[0.6875rem] text-faint">
+      <p className="px-1 text-caption text-faint">
         Báo cáo một bài: mở bài ở Lịch sử. Báo cáo so sánh: chọn bài ở Lịch sử rồi bấm So sánh.
       </p>
       <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1" role="group" aria-label="Loại báo cáo">
@@ -852,7 +852,7 @@ function ReportList() {
                   <span className="font-semibold">{KIND_VI[r.kind]}</span>
                   <Chip>v{r.version}</Chip>
                 </span>
-                <span className="block text-xs text-faint">
+                <span className="block text-caption text-faint">
                   {dateVi(r.createdAt)} · {r.provider === 'rules' ? 'theo quy tắc' : r.model}
                 </span>
                 <span className="line-clamp-2 text-sm text-muted">{r.summary}</span>

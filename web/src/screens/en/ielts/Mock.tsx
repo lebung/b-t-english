@@ -88,7 +88,7 @@ function Mock({ pack, n }: { pack: IeltsPack; n: number }) {
               <div className="font-semibold">
                 {i + 1}. {M.vi} <span className="font-normal text-faint">· {M.en}</span>
               </div>
-              <div className="text-xs text-muted">
+              <div className="text-caption text-muted">
                 {s === 'writing' || s === 'speaking' ? `${M.minutes} phút · AI chấm band` : `${M.minutes} phút`}
               </div>
             </div>
@@ -124,7 +124,7 @@ function Mock({ pack, n }: { pack: IeltsPack; n: number }) {
           Làm lại từ đầu
         </Button>
       )}
-      <p className="px-1 text-xs text-faint">
+      <p className="px-1 text-caption text-faint">
         Mẹo: làm liền 4 phần theo thứ tự để có điểm sát thực tế. Bạn có thể dừng giữa các phần và quay lại sau. Phần
         Nghe trong đề thi thử chỉ được nghe một lần.
       </p>

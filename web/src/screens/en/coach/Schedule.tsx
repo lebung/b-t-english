@@ -99,16 +99,16 @@ export default function Schedule() {
               </span>
             </div>
             {failed && (
-              <p className="mt-2 text-xs text-warning">
+              <p className="mt-2 text-caption text-warning">
                 Không đọc được lịch từ máy chủ{online ? '' : ' (đang offline)'} – đang hiện lịch mặc định.
               </p>
             )}
             {!failed && !st.pushed && (
-              <p className="mt-2 text-xs text-faint">
+              <p className="mt-2 text-caption text-faint">
                 Máy tính chưa đẩy lịch lên máy chủ (cần bật chế độ bot máy chủ) – đây là lịch mặc định.
               </p>
             )}
-            {st.updatedAt && <p className="mt-2 text-xs text-faint">Cập nhật lần cuối: {fmt(st.updatedAt)}</p>}
+            {st.updatedAt && <p className="mt-2 text-caption text-faint">Cập nhật lần cuối: {fmt(st.updatedAt)}</p>}
           </Card>
           <div className="mt-3 space-y-2">
             {SCHEDULE_KINDS.map((kind) => {
@@ -129,12 +129,12 @@ export default function Schedule() {
                     <Chip tone={cfg.enabled ? 'success' : 'neutral'}>{cfg.enabled ? 'Bật' : 'Tắt'}</Chip>
                   </div>
                   <p className="mt-1 text-sm text-muted">{meta.body.vi}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5 text-caption">
                     <Chip>{when}</Chip>
                     {cfg.channels.telegram && <Chip>Telegram</Chip>}
                     {cfg.channels.app && <Chip>Thông báo máy tính</Chip>}
                   </div>
-                  {cfg.enabled && next && <p className="mt-1.5 text-xs text-faint">Lần tới: {fmt(next.at)}</p>}
+                  {cfg.enabled && next && <p className="mt-1.5 text-caption text-faint">Lần tới: {fmt(next.at)}</p>}
                 </Card>
               )
             })}

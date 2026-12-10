@@ -73,7 +73,7 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
 
   return (
     <div className="space-y-3 pb-2">
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+      <div className="flex flex-wrap items-center gap-2 text-caption text-muted">
         <Chip tone="accent">{lesson.cefr}</Chip>
         <span>
           Level {lesson.level} · Bài {lesson.n}
@@ -106,7 +106,7 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
             </Button>
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-x-3 border-t border-line px-3 text-xs text-muted">
+        <div className="flex flex-wrap items-center gap-x-3 border-t border-line px-3 text-caption text-muted">
           {lesson.media.videoHq && (
             <div className="min-w-0 flex-1">
               <Toggle
@@ -180,7 +180,7 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
                   <SpeakButton text={w.word} />
                   <span className="min-w-0 flex-1">
                     <span className="font-semibold">{w.word}</span>{' '}
-                    {w.ipa && <span className="font-mono text-xs text-faint">{w.ipa}</span>}
+                    {w.ipa && <span className="font-mono text-caption text-faint">{w.ipa}</span>}
                     <span className="block text-sm text-muted">{w.vi}</span>
                   </span>
                   <Chip>{w.cefr}</Chip>
@@ -189,7 +189,7 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
               )
             })}
           </ul>
-          <p className="text-[0.6875rem] text-faint">Nghĩa ở đây là nghĩa thông dụng nhất của từ.</p>
+          <p className="text-caption text-faint">Nghĩa ở đây là nghĩa thông dụng nhất của từ.</p>
         </Card>
       )}
 
@@ -234,7 +234,7 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
           </Button>
         )}
       </div>
-      <p className="px-1 text-xs text-faint">
+      <p className="px-1 text-caption text-faint">
         Video và âm thanh phát trực tiếp từ VOA (public domain), cần kết nối mạng.
       </p>
 

@@ -253,8 +253,8 @@ function Intro({
           {parts.map((p) => (
             <div key={p.label} className="rounded-card bg-surface-2 p-2.5 text-center">
               <p.icon className="mx-auto size-5 text-accent" />
-              <div className="mt-1 text-xs font-medium">{p.label}</div>
-              <div className="text-[0.6875rem] text-faint">{p.sub}</div>
+              <div className="mt-1 text-caption font-medium">{p.label}</div>
+              <div className="text-caption text-faint">{p.sub}</div>
             </div>
           ))}
         </div>
@@ -334,13 +334,13 @@ function TestView({ session, onAnswer }: { session: AssessmentSession; onAnswer:
         <span className="text-faint">
           · câu {item.index}/{item.total}
         </span>
-        <span className="ml-auto font-mono text-xs text-faint">{Math.round(pct * 100)}%</span>
+        <span className="ml-auto font-mono text-caption text-faint">{Math.round(pct * 100)}%</span>
       </div>
       <div className="mb-4 grid grid-cols-4 gap-1.5">
         {session.progress.map((p) => (
           <div key={p.skill}>
             <ProgressBar value={p.total ? p.answered / p.total : 0} tone={p.done ? 'success' : 'accent'} />
-            <div className={cx('mt-1 truncate text-[0.6875rem]', p.skill === item.skill ? 'text-text' : 'text-faint')}>
+            <div className={cx('mt-1 truncate text-caption', p.skill === item.skill ? 'text-text' : 'text-faint')}>
               {SKILL_VI[p.skill]}
             </div>
           </div>
@@ -376,13 +376,13 @@ function TestView({ session, onAnswer }: { session: AssessmentSession; onAnswer:
         {isListening && item.passage && !tts && (
           <div className="mb-4">
             <Notice tone="warning">Máy này không đọc to được. Đọc đoạn hội thoại dưới đây thay cho phần nghe.</Notice>
-            <p className="mt-2 whitespace-pre-line rounded-card bg-surface-2 p-3 text-[0.9375rem] leading-relaxed">
+            <p className="mt-2 whitespace-pre-line rounded-card bg-surface-2 p-3 text-body leading-relaxed">
               {item.passage}
             </p>
           </div>
         )}
         {!isListening && item.passage && (
-          <p className="mb-4 whitespace-pre-line rounded-card bg-surface-2 p-3 text-[0.9375rem] leading-relaxed">
+          <p className="mb-4 whitespace-pre-line rounded-card bg-surface-2 p-3 text-body leading-relaxed">
             {item.passage}
           </p>
         )}
@@ -403,13 +403,13 @@ function TestView({ session, onAnswer }: { session: AssessmentSession; onAnswer:
             >
               <span
                 className={cx(
-                  'flex size-7 shrink-0 items-center justify-center rounded-control text-xs font-bold',
+                  'flex size-7 shrink-0 items-center justify-center rounded-control text-caption font-bold',
                   selected === i ? 'bg-accent text-accent-ink' : 'bg-surface-3 text-muted',
                 )}
               >
                 {i + 1}
               </span>
-              <span className="text-[0.9375rem]">{opt}</span>
+              <span className="text-body">{opt}</span>
             </button>
           ))}
         </div>
@@ -495,7 +495,7 @@ function WritingTask({
       <p className="mt-1 text-sm text-muted">Bỏ qua thì kỹ năng viết sẽ được ước lượng từ các kỹ năng khác.</p>
       <Card className="mt-3">
         <p className="font-semibold">{session.tasks.writing.en}</p>
-        <p className="mt-1 text-xs text-faint">{session.tasks.writing.vi}</p>
+        <p className="mt-1 text-caption text-faint">{session.tasks.writing.vi}</p>
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -504,7 +504,7 @@ function WritingTask({
           placeholder="Viết bằng tiếng Anh…"
           className="mt-3 w-full rounded-control border border-line bg-surface-2 p-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
         />
-        <div className="mt-1 flex justify-between text-xs text-faint">
+        <div className="mt-1 flex justify-between text-caption text-faint">
           <span>
             {m.words} từ · {m.sentences} câu
           </span>
@@ -601,7 +601,7 @@ function SpeakingTask({
       <p className="mt-1 text-sm text-muted">Bỏ qua thì kỹ năng nói sẽ được ước lượng từ các kỹ năng khác.</p>
       <Card className="mt-3">
         <p className="font-semibold">{session.tasks.speaking.en}</p>
-        <p className="mt-1 text-xs text-faint">{session.tasks.speaking.vi}</p>
+        <p className="mt-1 text-caption text-faint">{session.tasks.speaking.vi}</p>
         {!online ? (
           <div className="mt-4">
             <Notice>Nhận dạng giọng nói cần mạng. Bạn có thể bỏ qua phần này và luyện nói sau trong mục Nói.</Notice>
@@ -690,7 +690,7 @@ function ResultView({
         <div className="mt-1 font-display text-5xl font-semibold text-accent">{result.overall}</div>
         <div className="mt-1 font-semibold">{info.name}</div>
         <p className="mx-auto mt-2 max-w-sm text-sm text-muted">{info.can}</p>
-        <div className="mt-2 text-xs text-faint">≈ IELTS {info.ielts}</div>
+        <div className="mt-2 text-caption text-faint">≈ IELTS {info.ielts}</div>
       </Card>
       <SectionTitle>Từng kỹ năng</SectionTitle>
       <div className="space-y-2">
@@ -706,13 +706,13 @@ function ResultView({
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <MethodLabel s={s} />
               </div>
-              {s.note && <p className="mt-2 text-xs leading-relaxed text-muted">{s.note}</p>}
-              <p className="mt-2 text-xs leading-relaxed text-faint">{CEFR_INFO[s.cefr].can}</p>
+              {s.note && <p className="mt-2 text-caption leading-relaxed text-muted">{s.note}</p>}
+              <p className="mt-2 text-caption leading-relaxed text-faint">{CEFR_INFO[s.cefr].can}</p>
             </Card>
           )
         })}
       </div>
-      <p className="mt-3 px-1 text-xs text-faint">
+      <p className="mt-3 px-1 text-caption text-faint">
         Các kỹ năng trắc nghiệm lấy từ bài kiểm tra thích ứng. Viết và nói là ước lượng và sẽ chính xác dần khi bạn
         luyện tập.
       </p>

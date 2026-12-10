@@ -62,7 +62,7 @@ export default function VoaList() {
       />
       <div className="flex items-center gap-3 px-1">
         <ProgressBar value={lv.done / Math.max(1, lv.lessons.length)} tone="success" className="flex-1" />
-        <span className="font-mono text-xs text-muted">
+        <span className="font-mono text-caption text-muted">
           {lv.done}/{lv.lessons.length}
         </span>
       </div>
@@ -120,7 +120,7 @@ export default function VoaList() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{l.title}</span>
-                <span className="text-xs text-muted">{l.keyWords} từ mới</span>
+                <span className="text-caption text-muted">{l.keyWords} từ mới</span>
               </span>
               {l.done && <CheckCircle2 className="size-5 shrink-0 text-success" aria-label="Đã học" />}
             </Link>
@@ -128,7 +128,7 @@ export default function VoaList() {
         </Card>
       )}
 
-      <p className="flex flex-wrap items-center gap-1 px-1 text-xs text-faint">
+      <p className="flex flex-wrap items-center gap-1 px-1 text-caption text-faint">
         <Chip>Public domain</Chip> {VOA_CREDIT}
         <a
           href={VOA_SOURCE}

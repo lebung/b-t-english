@@ -53,7 +53,7 @@ export default function Placement() {
     return (
       <Card className="flex flex-col items-center gap-2 py-8 text-center">
         <CheckCircle2 className="size-10 text-success" />
-        <div className="font-display text-xl font-semibold">Đã xếp lớp xong!</div>
+        <div className="font-display text-subtitle font-semibold">Đã xếp lớp xong!</div>
         <p className="text-sm text-muted">
           {result.skipped
             ? `Bạn đã biết ${result.known} khái niệm – ${result.skipped} bài được đánh dấu "đã biết", bạn có thể bỏ qua.`
@@ -75,7 +75,7 @@ export default function Placement() {
       <div className="space-y-3">
         <Card className="space-y-3">
           <Compass className="size-8 text-accent" />
-          <p className="text-[0.9375rem] leading-relaxed">
+          <p className="text-body leading-relaxed">
             Mỗi câu là một phương thức trong khoá học với các dòng bị xáo trộn. Hãy xếp lại cho đúng – hoặc chọn "Tôi
             chưa học phần này". Không áp lực: trả lời sai chỉ có nghĩa là bạn sẽ học phần đó.
           </p>
@@ -105,7 +105,7 @@ export default function Placement() {
         <span className="font-semibold">Câu {asked + 1}</span>
         <ProgressBar value={settled / Math.max(1, total)} className="flex-1" />
         {last !== null && (
-          <span className={cx('text-xs', last ? 'text-success' : 'text-muted')}>
+          <span className={cx('text-caption', last ? 'text-success' : 'text-muted')}>
             {last ? 'Câu trước: đúng' : 'Câu trước: sẽ học'}
           </span>
         )}

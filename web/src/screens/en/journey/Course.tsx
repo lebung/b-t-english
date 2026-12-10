@@ -79,13 +79,13 @@ export default function Course() {
       <Card className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <div className="font-semibold">Giáo trình A1 → C2</div>
-          <p className="text-xs text-muted">Đánh dấu bài khi bạn đã nắm vững.</p>
+          <p className="text-caption text-muted">Đánh dấu bài khi bạn đã nắm vững.</p>
         </div>
         <div className="text-right">
           <div className="font-mono text-lg font-semibold">
             {course.completed}/{course.total}
           </div>
-          <div className="text-[0.6875rem] text-faint">bài đã học</div>
+          <div className="text-caption text-faint">bài đã học</div>
         </div>
         <HelpButton title="Khóa học hoạt động thế nào?">
           <p>Mỗi cấp CEFR gồm nhiều unit, mỗi unit có vài bài với mẫu câu, từ vựng và hoạt động luyện tập.</p>
@@ -132,8 +132,8 @@ export default function Course() {
           )}
         </div>
         <p className="mt-2 text-sm text-muted">{level.canDo ?? info.can}</p>
-        {level.canDo && <p className="mt-1 text-xs text-faint">{info.can}</p>}
-        <div className="mt-3 flex justify-between text-xs text-muted">
+        {level.canDo && <p className="mt-1 text-caption text-faint">{info.can}</p>}
+        <div className="mt-3 flex justify-between text-caption text-muted">
           <span>Tiến độ</span>
           <span className="font-mono">
             {level.completed}/{level.total}
@@ -192,17 +192,17 @@ export default function Course() {
               <Card key={u.id} className={cx('p-0', complete && 'border-success/30')}>
                 <div className="flex items-start gap-3 px-4 pt-3">
                   <div
-                    className="flex size-11 shrink-0 items-center justify-center rounded-control bg-surface-2 text-xl"
+                    className="flex size-11 shrink-0 items-center justify-center rounded-control bg-surface-2 text-subtitle font-normal"
                     aria-hidden
                   >
                     {u.icon ?? '📘'}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-[0.6875rem] text-faint">Unit {u.order}</div>
+                    <div className="text-caption text-faint">Unit {u.order}</div>
                     <div className="font-semibold">{u.title}</div>
-                    {u.description && <div className="text-xs text-muted">{u.description}</div>}
+                    {u.description && <div className="text-caption text-muted">{u.description}</div>}
                   </div>
-                  <div className="font-mono text-xs text-muted">
+                  <div className="font-mono text-caption text-muted">
                     {Math.round((u.completed / Math.max(1, u.total)) * 100)}%
                   </div>
                 </div>
@@ -222,9 +222,7 @@ export default function Course() {
                         className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left active:bg-surface-2"
                       >
                         <LessonIcon status={l.status} />
-                        <span className={cx('min-w-0 flex-1 text-[0.9375rem]', l.completed && 'text-muted')}>
-                          {l.title}
-                        </span>
+                        <span className={cx('min-w-0 flex-1 text-body', l.completed && 'text-muted')}>{l.title}</span>
                         <ChevronRight className="size-4 shrink-0 text-faint" />
                       </button>
                     </li>
@@ -248,7 +246,7 @@ export default function Course() {
         )}
       </div>
 
-      <p className="mt-6 text-center text-xs text-faint">
+      <p className="mt-6 text-center text-caption text-faint">
         {COURSE_ATTRIBUTION} · <span className="font-mono">{content.data.meta.source.replace(/^https?:\/\//, '')}</span>
       </p>
     </div>

@@ -53,7 +53,7 @@ export default function IstqbLesson() {
             {chapter ? ` · ${chapter.title}` : ''}
           </Chip>
         </div>
-        <h2 className="mt-2 font-display text-2xl font-semibold leading-tight">{lesson?.titleVi ?? info.text}</h2>
+        <h2 className="mt-2 font-display text-title font-semibold leading-tight">{lesson?.titleVi ?? info.text}</h2>
         <p className="mt-1 text-sm italic text-muted">{info.text}</p>
       </div>
 
@@ -63,12 +63,12 @@ export default function IstqbLesson() {
             <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
               Mức nắm vững <BandChip band={m.shownBand} />
             </div>
-            <div className="text-xs text-muted">
+            <div className="text-caption text-muted">
               {bandLabel(m.shownBand)} · {m.sessions} phiên · {CONFIDENCE_VI[m.confidence]}
               {m.recurringError ? ' · sai lặp lại' : ''}
             </div>
             <div>
-              <div className="mb-1 flex justify-between text-xs text-muted">
+              <div className="mb-1 flex justify-between text-caption text-muted">
                 <span>Tỉ lệ đúng của bạn</span>
                 <span className="tabular-nums">
                   {m.pct}% · {m.correct}/{m.answered} câu
@@ -80,7 +80,7 @@ export default function IstqbLesson() {
         ) : (
           <p className="text-sm text-muted">Bạn chưa làm câu nào thuộc LO này.</p>
         )}
-        <p className="text-xs text-faint" data-testid="istqb-lesson-bank-count">
+        <p className="text-caption text-faint" data-testid="istqb-lesson-bank-count">
           {practiceQuestions} câu luyện tập trong ngân hàng
         </p>
       </Card>
@@ -107,9 +107,9 @@ export default function IstqbLesson() {
       ) : (
         <>
           <Card className="border-accent/30 bg-accent/5">
-            <p className="text-[0.9375rem] leading-relaxed">{lesson.summaryVi}</p>
+            <p className="text-body leading-relaxed">{lesson.summaryVi}</p>
           </Card>
-          <Markdown text={lesson.bodyVi} className="space-y-3 text-[0.9375rem]" />
+          <Markdown text={lesson.bodyVi} className="space-y-3 text-body" />
           {lesson.trapsVi.length > 0 && (
             <>
               <SectionTitle>
@@ -148,7 +148,7 @@ export default function IstqbLesson() {
               </div>
             </>
           )}
-          <p className="text-[0.6875rem] text-faint">
+          <p className="text-caption text-faint">
             Syllabus mục {lesson.syllabusRef}. {LESSON_ORIGIN[lesson.origin]}.
           </p>
         </>
@@ -158,7 +158,7 @@ export default function IstqbLesson() {
         <>
           <SectionTitle
             action={
-              <Link to="/istqb/glossary" className="text-xs font-semibold text-accent">
+              <Link to="/istqb/glossary" className="text-caption font-semibold text-accent">
                 Mở bảng thuật ngữ
               </Link>
             }
@@ -173,7 +173,7 @@ export default function IstqbLesson() {
                 key={t.slug}
                 type="button"
                 onClick={() => setTerm(t)}
-                className="min-h-9 rounded-control border border-line bg-surface px-2 py-1 text-left text-xs active:bg-surface-2"
+                className="min-h-9 rounded-control border border-line bg-surface px-2 py-1 text-left text-caption active:bg-surface-2"
               >
                 <span lang="en">{t.name}</span> <span className="text-faint">· {t.termVi}</span>
               </button>
@@ -214,7 +214,7 @@ export default function IstqbLesson() {
                 {term.exampleVi}
               </p>
             )}
-            <p className="text-[0.6875rem] text-faint">ISTQB Glossary (CC BY 4.0)</p>
+            <p className="text-caption text-faint">ISTQB Glossary (CC BY 4.0)</p>
           </div>
         )}
       </Sheet>

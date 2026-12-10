@@ -34,7 +34,7 @@ export function StageResult({
         </div>
       </div>
       <ProgressBar value={acc} tone={acc >= 0.7 ? 'success' : 'warning'} />
-      <p className="text-xs text-faint">
+      <p className="text-caption text-faint">
         Trình độ nghe: {result.skill.cefr} · {Math.round(result.skill.score)}/100 điểm tiến bộ trong bậc
       </p>
       <div className="grid grid-cols-2 gap-2">

@@ -60,7 +60,7 @@ export function Today() {
           <Notice tone="warning">{t(errorKey(error))}</Notice>
         </div>
       )}
-      <p className="mb-3 px-1 text-[0.9375rem] text-muted">{t('today.hello', { name })}</p>
+      <p className="mb-3 px-1 text-body text-muted">{t('today.hello', { name })}</p>
       {empty && (
         <div className="mb-3 flex justify-center">
           <Spinner />
@@ -69,21 +69,23 @@ export function Today() {
 
       <div className="grid grid-cols-2 gap-3">
         <Card>
-          <div className="flex items-center gap-2 text-[0.8125rem] text-muted">
+          <div className="flex items-center gap-2 text-footnote text-muted">
             <Flame className={cx('size-4', ov.streak.activeToday ? 'text-warning' : 'text-faint')} />
             {t('today.streak')}
           </div>
-          <div className="mt-1 font-mono text-2xl font-semibold">{t('today.days', { n: ov.streak.current })}</div>
-          <div className="mt-1 text-xs text-faint">{ov.streak.activeToday ? t('today.done') : t('today.pending')}</div>
+          <div className="mt-1 font-mono text-title font-semibold">{t('today.days', { n: ov.streak.current })}</div>
+          <div className="mt-1 text-caption text-faint">
+            {ov.streak.activeToday ? t('today.done') : t('today.pending')}
+          </div>
         </Card>
         <Card>
-          <div className="flex items-center gap-2 text-[0.8125rem] text-muted">
+          <div className="flex items-center gap-2 text-footnote text-muted">
             <Trophy className="size-4 text-accent" />
             {t('today.level', { n: ov.level })}
           </div>
           <div className="mt-1 truncate text-lg font-semibold">{ov.levelTitle}</div>
           <ProgressBar className="mt-2" value={ov.xpIntoLevel / ov.xpForNextLevel} />
-          <div className="mt-1 font-mono text-[0.6875rem] text-faint">
+          <div className="mt-1 font-mono text-caption text-faint">
             {t('today.xpToNext', { a: ov.xpIntoLevel, b: ov.xpForNextLevel })}
           </div>
         </Card>
@@ -91,11 +93,11 @@ export function Today() {
 
       <Card className="mt-3">
         <div className="flex items-baseline justify-between">
-          <span className="text-[0.8125rem] text-muted">{t('today.minutes')}</span>
-          <span className="text-xs text-faint">{t('today.goal', { n: ov.dailyGoal })}</span>
+          <span className="text-footnote text-muted">{t('today.minutes')}</span>
+          <span className="text-caption text-faint">{t('today.goal', { n: ov.dailyGoal })}</span>
         </div>
         <div className="mt-1 flex items-baseline gap-2">
-          <span className="font-mono text-2xl font-semibold">{ov.todayMinutes}</span>
+          <span className="font-mono text-title font-semibold">{ov.todayMinutes}</span>
           <span className="text-sm text-faint">/ {ov.dailyGoal}</span>
           <span className="ml-auto font-mono text-sm text-accent">+{ov.todayXp} XP</span>
         </div>
@@ -111,9 +113,9 @@ export function Today() {
           {step.kind === 'done' ? <Trophy className="size-5" /> : <Compass className="size-5" />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[0.8125rem] text-muted">Bước tiếp theo</span>
+          <span className="block text-footnote text-muted">Bước tiếp theo</span>
           <span className="block truncate font-semibold">{step.title}</span>
-          <span className="block text-xs text-faint">{step.body}</span>
+          <span className="block text-caption text-faint">{step.body}</span>
         </span>
         <ArrowRight className="size-5 shrink-0 text-accent" />
       </button>
@@ -123,8 +125,8 @@ export function Today() {
           <Layers className="size-5" />
         </div>
         <div className="flex-1">
-          <div className="text-[0.8125rem] text-muted">{t('today.due')}</div>
-          <div className="font-mono text-2xl font-semibold">{due}</div>
+          <div className="text-footnote text-muted">{t('today.due')}</div>
+          <div className="font-mono text-title font-semibold">{due}</div>
         </div>
         <Button variant={due > 0 ? 'primary' : 'secondary'} onClick={() => navigate('/review')} disabled={due === 0}>
           {t('today.reviewNow')}
@@ -136,7 +138,7 @@ export function Today() {
           <button
             type="button"
             onClick={() => navigate('/journey')}
-            className="-my-2 inline-flex min-h-11 items-center px-1 text-[0.8125rem] font-semibold text-accent"
+            className="-my-2 inline-flex min-h-11 items-center px-1 text-footnote font-semibold text-accent"
           >
             Lộ trình
           </button>
@@ -160,14 +162,12 @@ export function Today() {
                 <Circle className="mt-0.5 size-5 shrink-0 text-faint" aria-label={t('lesson.todo')} />
               )}
               <div className="min-w-0 flex-1">
-                <div
-                  className={cx('text-[0.9375rem]', l.status !== 'todo' && 'text-muted line-through decoration-faint')}
-                >
+                <div className={cx('text-body', l.status !== 'todo' && 'text-muted line-through decoration-faint')}>
                   {l.title}
                 </div>
-                {l.description && <div className="mt-0.5 line-clamp-2 text-xs text-faint">{l.description}</div>}
+                {l.description && <div className="mt-0.5 line-clamp-2 text-caption text-faint">{l.description}</div>}
               </div>
-              <div className="shrink-0 text-right text-xs text-faint">
+              <div className="shrink-0 text-right text-caption text-faint">
                 <div>{lang === 'vi' ? (MODULE_VI[l.module] ?? l.module) : l.module}</div>
                 <div className="font-mono">{t('today.min', { n: l.estimated_minutes })}</div>
               </div>

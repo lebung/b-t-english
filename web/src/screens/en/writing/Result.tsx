@@ -85,7 +85,7 @@ function Result({ s, nav }: { s: Submission; nav: NavState }) {
   return (
     <div className="space-y-3 pb-6">
       <header className="px-1">
-        <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-muted">
+        <div className="mb-1 flex flex-wrap items-center gap-2 text-caption text-muted">
           <Chip tone="accent">
             <meta.icon className="size-3" />
             {meta.vi}
@@ -98,7 +98,7 @@ function Result({ s, nav }: { s: Submission; nav: NavState }) {
             </Chip>
           ) : null}
         </div>
-        <h1 className="text-xl font-semibold leading-snug">{submissionTitle(s, prompt)}</h1>
+        <h1 className="text-subtitle font-semibold leading-snug">{submissionTitle(s, prompt)}</h1>
       </header>
 
       {aiError && !fb && (
@@ -223,15 +223,15 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
       <Card>
         <div className="flex items-center gap-4">
           <div className="flex size-20 shrink-0 flex-col items-center justify-center rounded-full border-4 border-accent/60">
-            <span className="text-2xl font-semibold tabular-nums">{score}</span>
-            <span className="text-[0.625rem] text-muted">/ 10</span>
+            <span className="text-title font-semibold tabular-nums">{score}</span>
+            <span className="text-caption text-muted">/ 10</span>
           </div>
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-1.5">
               <Chip tone="accent">
                 <Sparkles className="size-3" /> AI
               </Chip>
-              <span className="flex items-center gap-1 text-xs text-muted">
+              <span className="flex items-center gap-1 text-caption text-muted">
                 CEFR <CefrChip level={fb.cefrEstimate} />
               </span>
               {fb.ieltsBandEstimate !== null && (
@@ -246,7 +246,7 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
         <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2">
           {(Object.keys(SCORE_LABELS) as (keyof WritingFeedback['scores'])[]).map((k) => (
             <div key={k}>
-              <div className="mb-0.5 flex justify-between text-xs">
+              <div className="mb-0.5 flex justify-between text-caption">
                 <span className="text-muted">{SCORE_LABELS[k]}</span>
                 <span className="font-semibold tabular-nums">{fb.scores[k]}</span>
               </div>
@@ -291,7 +291,7 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
                   </button>
                 )
               })}
-              <p className="mt-2 text-xs text-faint">Chạm vào chỗ gạch sóng để xem giải thích bên dưới.</p>
+              <p className="mt-2 text-caption text-faint">Chạm vào chỗ gạch sóng để xem giải thích bên dưới.</p>
             </div>
           )}
           {tab === 'corrected' && <p className="whitespace-pre-wrap break-words leading-loose">{fb.correctedText}</p>}
@@ -333,7 +333,7 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
                     <span className="text-danger line-through">{e.original}</span> →{' '}
                     <span className="font-medium text-success">{e.correction || '∅'}</span>
                   </div>
-                  <p className="mt-1 text-xs text-muted">{e.explanationVi}</p>
+                  <p className="mt-1 text-caption text-muted">{e.explanationVi}</p>
                 </button>
               </li>
             )
@@ -349,7 +349,7 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
               <li key={i} className="rounded-card border border-line bg-surface p-3 text-sm">
                 <span className="text-muted">{a.original}</span> →{' '}
                 <span className="font-medium text-accent">{a.better}</span>
-                <p className="mt-1 text-xs text-faint">{a.why}</p>
+                <p className="mt-1 text-caption text-faint">{a.why}</p>
               </li>
             ))}
           </ul>
@@ -373,7 +373,7 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
           >
             Từ vựng mới
           </SectionTitle>
-          {savedMsg && <p className="px-1 pb-2 text-xs text-success">{savedMsg}</p>}
+          {savedMsg && <p className="px-1 pb-2 text-caption text-success">{savedMsg}</p>}
           <ul className="space-y-2">
             {fb.newVocabulary.map((v) => {
               const saved = hasWord(cache, v.word)
@@ -384,7 +384,7 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
                 >
                   <div className="min-w-0">
                     <span className="font-semibold">{v.word}</span> <span className="text-muted">– {v.meaningVi}</span>
-                    {v.example && <p className="mt-0.5 text-xs italic text-faint">{v.example}</p>}
+                    {v.example && <p className="mt-0.5 text-caption italic text-faint">{v.example}</p>}
                   </div>
                   <Button
                     size="sm"
@@ -406,7 +406,7 @@ function FeedbackView({ s, view, fb }: { s: Submission; view: SubmissionView; fb
           <SectionTitle>Nên ôn tiếp</SectionTitle>
           <div className="flex flex-wrap gap-2 px-1">
             {fb.studyTopics.map((t) => (
-              <Chip key={t} tone="accent" className="px-2.5 py-1 text-xs">
+              <Chip key={t} tone="accent" className="px-2.5 py-1 text-caption">
                 {t}
               </Chip>
             ))}

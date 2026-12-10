@@ -29,7 +29,7 @@ function MockEntry({ running, last }: { running: boolean; last: number | null })
       <Timer className="size-6 shrink-0 text-accent" />
       <div className="min-w-0 flex-1">
         <div className="text-sm font-semibold">{running ? 'Làm tiếp bài thi thử' : `Thi thử ${CERT_EXAM.code}`}</div>
-        <div className="text-xs text-muted">
+        <div className="text-caption text-muted">
           {CERT_EXAM.questions} câu · {CERT_EXAM.minutes} phút · đạt từ {CERT_EXAM.passPercent}%
           {last !== null ? ` · lần trước ${last}%` : ''}
         </div>
@@ -87,7 +87,7 @@ export default function CodePractice() {
                   >
                     <span className="min-w-0 flex-1 truncate">{a.title}</span>
                     {a.id && (
-                      <span className="shrink-0 font-mono text-xs text-muted">
+                      <span className="shrink-0 font-mono text-caption text-muted">
                         {a.answered}/{a.questions}
                         {a.accuracy !== null ? ` · ${Math.round(a.accuracy * 100)}%` : ''}
                       </span>

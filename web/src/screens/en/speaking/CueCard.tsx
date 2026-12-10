@@ -91,7 +91,7 @@ export default function CueCard({ prompt }: { prompt: PromptItem }) {
   return (
     <div className="space-y-3">
       <Card>
-        <div className="text-xs font-semibold text-muted">Thẻ đề</div>
+        <div className="text-caption font-semibold text-muted">Thẻ đề</div>
         {prompt.cueCard.length > 0 ? (
           <ul className="mt-2 space-y-1.5">
             {prompt.cueCard.map((c, i) => (
@@ -104,7 +104,7 @@ export default function CueCard({ prompt }: { prompt: PromptItem }) {
         ) : (
           <p className="mt-1 font-semibold">{prompt.title}</p>
         )}
-        <p className="mt-2 text-xs text-faint">
+        <p className="mt-2 text-caption text-faint">
           Chuẩn bị {prep} giây · nói tối đa {formatClock(prompt.durationSec)}, hết giờ tự dừng.
         </p>
       </Card>
@@ -121,7 +121,7 @@ export default function CueCard({ prompt }: { prompt: PromptItem }) {
         <Card className="space-y-3">
           <div className="flex items-center gap-4">
             <Ring value={left / prep} size={88}>
-              <span className="font-mono text-xl">{left}</span>
+              <span className="font-mono text-subtitle font-normal">{left}</span>
             </Ring>
             <div className="flex-1 text-sm text-muted">
               Chuẩn bị. Ghi vài từ khoá ra giấy hoặc vào ô dưới – không viết cả câu.
@@ -135,7 +135,7 @@ export default function CueCard({ prompt }: { prompt: PromptItem }) {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={4}
-              className="w-full rounded-control border border-line bg-surface-2 p-3 text-base text-text outline-none focus:border-b-2 focus:border-b-accent"
+              className="w-full rounded-control border border-line bg-surface-2 p-3 text-body-lg text-text outline-none focus:border-b-2 focus:border-b-accent"
             />
           </label>
         </Card>

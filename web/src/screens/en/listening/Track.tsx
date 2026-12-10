@@ -144,7 +144,7 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
           <ul className="divide-y divide-line text-sm">
             {history.slice(0, 20).map((h) => (
               <li key={h.key} className="flex items-center gap-2 py-2">
-                <span className="w-24 shrink-0 text-xs text-muted">
+                <span className="w-24 shrink-0 text-caption text-muted">
                   {new Date(h.createdAt).toLocaleString('vi-VN', {
                     day: 'numeric',
                     month: 'numeric',
@@ -153,7 +153,7 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
                   })}
                 </span>
                 <span className="min-w-0 flex-1 truncate">{MODE_LABEL[h.mode]}</span>
-                <span className="font-mono text-xs text-muted">
+                <span className="font-mono text-caption text-muted">
                   {h.correct}/{h.total}
                 </span>
                 <span className="w-11 text-right font-semibold">{pct(h.accuracy)}</span>
@@ -218,7 +218,7 @@ function PlayerBar({ track, player }: { track: ListeningTrack; player: TrackPlay
         >
           <Repeat className="size-5" />
         </IconBtn>
-        <div className="min-w-0 flex-1 text-right text-xs tabular-nums text-muted">
+        <div className="min-w-0 flex-1 text-right text-caption tabular-nums text-muted">
           Câu {player.current === null ? '–' : cur + 1}/{total}
           {speaker && player.current !== null && track.speakers.length > 1 && (
             <span className="block truncate text-faint">{speaker.name}</span>
@@ -238,7 +238,7 @@ function PlayerBar({ track, player }: { track: ListeningTrack; player: TrackPlay
           className="min-w-0 flex-1 accent-[var(--accent)]"
           aria-label="Tốc độ đọc"
         />
-        <span className="w-12 text-right font-mono text-xs tabular-nums">{player.speed.toFixed(2)}×</span>
+        <span className="w-12 text-right font-mono text-caption tabular-nums">{player.speed.toFixed(2)}×</span>
       </label>
     </div>
   )

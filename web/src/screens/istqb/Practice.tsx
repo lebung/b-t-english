@@ -156,7 +156,7 @@ export default function IstqbPractice() {
             <PlayCircle className="mt-0.5 size-6 shrink-0 text-accent" />
             <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold">Bạn đang có bài chưa nộp</div>
-              <div className="text-xs text-muted">{run.config.title}</div>
+              <div className="text-caption text-muted">{run.config.title}</div>
             </div>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
@@ -205,14 +205,14 @@ export default function IstqbPractice() {
           >
             Bắt đầu chẩn đoán
           </Button>
-          {busy === 'diagnosticfocus' && busyText && <p className="text-xs text-accent">{busyText}</p>}
+          {busy === 'diagnosticfocus' && busyText && <p className="text-caption text-accent">{busyText}</p>}
         </ModeCard>
       )}
 
       <Card className="py-1">
         <div className="py-3">
-          <div className="text-[0.9375rem] font-medium">Ngôn ngữ thi</div>
-          <p className="mb-2 text-xs text-muted">
+          <div className="text-body font-medium">Ngôn ngữ thi</div>
+          <p className="mb-2 text-caption text-muted">
             {examLang === 'vi'
               ? `Đề toàn bộ bằng tiếng Việt như kỳ thi bản tiếng Việt, ${SYLLABUS.exam.minutes} phút.`
               : 'Đề nguyên bản tiếng Anh như kỳ thi bản tiếng Anh.'}{' '}
@@ -304,8 +304,8 @@ export default function IstqbPractice() {
         >
           Làm bài chẩn đoán
         </Button>
-        {busy === 'diagnostic' && busyText && <p className="text-xs text-accent">{busyText}</p>}
-        {done.length === 0 && <p className="text-xs text-faint">Cần nộp ít nhất một bài trước.</p>}
+        {busy === 'diagnostic' && busyText && <p className="text-caption text-accent">{busyText}</p>}
+        {done.length === 0 && <p className="text-caption text-faint">Cần nộp ít nhất một bài trước.</p>}
       </ModeCard>
 
       <ModeCard
@@ -330,7 +330,7 @@ export default function IstqbPractice() {
             {s.vi ? ' (tiếng Việt)' : ''} · {s.count} câu
           </Button>
         ))}
-        <p className="text-xs text-faint">
+        <p className="text-caption text-faint">
           Ngân hàng câu luyện: {questions.filter((q) => q.status === 'approved' && !q.official).length} câu đã duyệt.
         </p>
       </ModeCard>

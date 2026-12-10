@@ -45,9 +45,9 @@ export default function GrammarKingdom() {
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <div className="text-sm text-muted">Trình độ ngữ pháp</div>
-            <div className="font-display text-2xl font-semibold">{data.level.cefr}</div>
+            <div className="font-display text-title font-semibold">{data.level.cefr}</div>
             <ProgressBar value={data.level.score / 100} className="mt-2" />
-            <div className="mt-1 text-xs text-faint">{Math.round(data.level.score)}/100 điểm tới cấp kế</div>
+            <div className="mt-1 text-caption text-faint">{Math.round(data.level.score)}/100 điểm tới cấp kế</div>
           </div>
           <HelpButton title="Thành thạo là gì?">
             <p>
@@ -65,7 +65,7 @@ export default function GrammarKingdom() {
       {rec && (
         <Link to={`/grammar/topic/${rec.topicId}`} className="block">
           <Card className="border-accent/40 bg-accent/5">
-            <div className="text-xs font-semibold text-accent">Nên học tiếp</div>
+            <div className="text-caption font-semibold text-accent">Nên học tiếp</div>
             <div className="mt-1 flex items-center gap-2">
               <span className="min-w-0 flex-1 truncate font-semibold">{rec.title}</span>
               <Chip tone="accent">{rec.cefr}</Chip>
@@ -97,7 +97,7 @@ export default function GrammarKingdom() {
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">{m.pattern}</span>
                     <Chip tone="danger">{m.count}×</Chip>
                   </div>
-                  {m.correction && <div className="truncate text-xs text-success">→ {m.correction}</div>}
+                  {m.correction && <div className="truncate text-caption text-success">→ {m.correction}</div>}
                 </>
               )
               return (
@@ -158,7 +158,7 @@ export default function GrammarKingdom() {
               <h2 className="flex-1 text-sm font-semibold">
                 {c.cefr} · {c.name}
               </h2>
-              <span className="text-xs text-faint">
+              <span className="text-caption text-faint">
                 {c.mastered}/{c.topics.length}
               </span>
               {c.aboveLevel && <Chip tone="warning">trên trình độ</Chip>}
@@ -190,7 +190,7 @@ function TopicRow({ t }: { t: TopicCard }) {
             tone={t.status === 'mastered' ? 'success' : 'accent'}
             className="flex-1"
           />
-          <span className="w-9 text-right text-xs text-muted">{Math.round(t.mastery * 100)}%</span>
+          <span className="w-9 text-right text-caption text-muted">{Math.round(t.mastery * 100)}%</span>
         </div>
       </div>
       {t.mistakeCount > 0 && <Chip tone="danger">{t.mistakeCount} lỗi</Chip>}

@@ -59,7 +59,7 @@ export function CertQuestionView({
               onClick={() => onToggle?.(i)}
               aria-pressed={picked}
               className={cx(
-                'flex w-full items-start gap-3 rounded-card border px-3 py-3 text-left text-[0.9375rem] leading-snug',
+                'flex w-full items-start gap-3 rounded-card border px-3 py-3 text-left text-body leading-snug',
                 state === 'correct'
                   ? 'border-success/60 bg-success/10'
                   : state === 'wrong'
@@ -73,7 +73,7 @@ export function CertQuestionView({
             >
               <span
                 className={cx(
-                  'mt-px inline-flex size-6 shrink-0 items-center justify-center border text-xs font-semibold',
+                  'mt-px inline-flex size-6 shrink-0 items-center justify-center border text-caption font-semibold',
                   multi ? 'rounded-control' : 'rounded-full',
                   picked ? 'border-accent bg-accent text-accent-ink' : 'border-line-strong text-muted',
                 )}

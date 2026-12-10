@@ -198,7 +198,7 @@ function PassageReader({
       <div className="flex items-center gap-1.5">
         <Chip tone="accent">{passage.cefr}</Chip>
         <Chip>{CATEGORY_LABEL[passage.category]}</Chip>
-        <span className="ml-1 flex items-center gap-1 text-xs text-muted">
+        <span className="ml-1 flex items-center gap-1 text-caption text-muted">
           <Clock className="size-3.5" /> {formatClock(seconds)}
         </span>
         <span className="flex-1" />
@@ -281,7 +281,7 @@ function PassageReader({
                   className="w-full text-left"
                 >
                   <span className={cx('text-sm', h.note ? '' : 'text-muted')}>“{h.text}”</span>
-                  {h.note && <span className="block text-xs text-accent">{h.note}</span>}
+                  {h.note && <span className="block text-caption text-accent">{h.note}</span>}
                 </button>
               </li>
             ))}
@@ -343,7 +343,7 @@ function Glossary({ list, onPick }: { list: GlossaryEntry[]; onPick: (g: Glossar
 function Mini({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-card bg-surface-2 px-2 py-2">
-      <div className="text-[0.6875rem] text-faint">{label}</div>
+      <div className="text-caption text-faint">{label}</div>
       <div className="truncate text-sm font-semibold">{value}</div>
     </div>
   )

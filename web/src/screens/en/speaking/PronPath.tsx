@@ -77,14 +77,17 @@ export default function PronPath() {
                     )}
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-semibold text-muted">
+                    <div className="text-caption font-semibold text-muted">
                       Chặng {m.order} · {m.completedLessons}/{m.lessons.length}
                     </div>
                     <h3 className="font-semibold">{m.title}</h3>
                     <p className="text-sm text-muted">{m.description}</p>
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {m.focusSymbols.map((s) => (
-                        <span key={s} className="rounded-control bg-accent/10 px-1.5 py-0.5 font-mono text-sm text-accent">
+                        <span
+                          key={s}
+                          className="rounded-control bg-accent/10 px-1.5 py-0.5 font-mono text-sm text-accent"
+                        >
                           /{s}/
                         </span>
                       ))}
@@ -134,7 +137,7 @@ function LessonTile({ l, highlight }: { l: PronLessonSummary; highlight: boolean
       <Icon className={cx('size-4 shrink-0', l.completed ? 'text-success' : 'text-muted')} />
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium">{l.title}</div>
-        <div className="text-xs text-faint">
+        <div className="text-caption text-faint">
           {l.type === 'theory' ? 'Lý thuyết' : l.type === 'practice' ? `Luyện · ${l.wordCount} từ` : 'Kiểm tra'}
         </div>
       </div>

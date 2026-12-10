@@ -167,10 +167,10 @@ export default function Onboarding() {
           <div className="mx-auto flex size-16 items-center justify-center rounded-card bg-accent text-accent-ink">
             <Sparkles className="size-8" />
           </div>
-          <h1 className="mt-5 font-display text-2xl font-semibold">
+          <h1 className="mt-5 font-display text-title font-semibold">
             Hành trình tiếng Anh <span className="text-accent">bắt đầu từ đây</span>
           </h1>
-          <p className="mx-auto mt-3 max-w-sm text-[0.9375rem] text-muted">
+          <p className="mx-auto mt-3 max-w-sm text-body text-muted">
             Trả lời vài câu hỏi ngắn (khoảng 2 phút). Ứng dụng sẽ dựng kế hoạch hằng ngày và lộ trình 12 tuần hợp với
             bạn. Hồ sơ được đồng bộ với máy tính.
           </p>
@@ -201,7 +201,7 @@ export default function Onboarding() {
               >
                 <div className="flex items-center gap-2">
                   <span className="font-semibold">{l.label}</span>
-                  <span className="ml-auto font-mono text-xs text-muted">{l.cefr}</span>
+                  <span className="ml-auto font-mono text-caption text-muted">{l.cefr}</span>
                 </div>
                 <div className="mt-0.5 text-sm text-muted">{l.desc}</div>
               </ChoiceCard>
@@ -225,11 +225,11 @@ export default function Onboarding() {
             ))}
           </div>
           <label className="mt-5 block">
-            <span className="mb-1.5 block text-[0.8125rem] text-muted">Trình độ mục tiêu</span>
+            <span className="mb-1.5 block text-footnote text-muted">Trình độ mục tiêu</span>
             <select
               value={draft.targetCefr}
               onChange={(e) => patch({ targetCefr: e.target.value as Cefr })}
-              className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-base text-text"
+              className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-body-lg text-text"
             >
               {TARGETS.map((c) => (
                 <option key={c} value={c}>
@@ -240,11 +240,11 @@ export default function Onboarding() {
             </select>
           </label>
           <label className="mt-3 block">
-            <span className="mb-1.5 block text-[0.8125rem] text-muted">Band IELTS mục tiêu (tùy chọn)</span>
+            <span className="mb-1.5 block text-footnote text-muted">Band IELTS mục tiêu (tùy chọn)</span>
             <select
               value={draft.targetIelts ?? ''}
               onChange={(e) => patch({ targetIelts: e.target.value ? Number(e.target.value) : null })}
-              className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-base text-text"
+              className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-body-lg text-text"
             >
               <option value="">Không thi IELTS</option>
               {IELTS_BANDS.map((b) => (
@@ -284,12 +284,12 @@ export default function Onboarding() {
                 onClick={() => patch({ dailyMinutes: m })}
                 className="px-1 text-center"
               >
-                <div className="font-display text-xl font-semibold">{m}</div>
-                <div className="text-[0.6875rem] text-muted">phút</div>
+                <div className="font-display text-subtitle font-semibold">{m}</div>
+                <div className="text-caption text-muted">phút</div>
               </ChoiceCard>
             ))}
           </div>
-          <p className="mt-2 text-center text-xs text-faint">
+          <p className="mt-2 text-center text-caption text-faint">
             {draft.dailyMinutes <= 10
               ? 'Nhẹ nhàng: phù hợp ngày bận rộn.'
               : draft.dailyMinutes <= 30
@@ -305,7 +305,7 @@ export default function Onboarding() {
                 onClick={() => patch({ learningStyle: s.key })}
               >
                 <div className="text-sm font-semibold">{s.label}</div>
-                <div className="text-[0.6875rem] text-faint">{s.desc}</div>
+                <div className="text-caption text-faint">{s.desc}</div>
               </ChoiceCard>
             ))}
           </div>
@@ -323,7 +323,7 @@ export default function Onboarding() {
               <li>Lộ trình 12 tuần do AI cá nhân hóa</li>
               <li>Gia sư AI trò chuyện cùng bạn</li>
             </ul>
-            <p className="mt-3 text-xs text-faint">
+            <p className="mt-3 text-caption text-faint">
               Mỗi tài khoản có 100 lượt AI mỗi ngày. Mất mạng hoặc hết lượt thì ứng dụng dùng bản offline (ước lượng
               thô, lộ trình theo quy tắc).
             </p>
@@ -389,7 +389,7 @@ export default function Onboarding() {
 function Frame({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
     <div>
-      <h1 className="font-display text-xl font-semibold">{title}</h1>
+      <h1 className="font-display text-subtitle font-semibold">{title}</h1>
       {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
       <div className="mt-4">{children}</div>
     </div>

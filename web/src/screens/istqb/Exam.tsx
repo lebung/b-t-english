@@ -237,7 +237,7 @@ export default function IstqbExam() {
           <span className="text-sm font-semibold">
             Câu {index + 1}/{total}
           </span>
-          <span className="text-xs text-muted">· đã làm {answered}</span>
+          <span className="text-caption text-muted">· đã làm {answered}</span>
           <span className="flex-1" />
           <span
             className={cx(
@@ -327,7 +327,7 @@ export default function IstqbExam() {
             <CornerDownRight className="size-4" /> Tới câu chưa trả lời ({nextOpen + 1})
           </button>
         )}
-        <p className="text-[0.6875rem] text-faint">{it.originLabel}</p>
+        <p className="text-caption text-faint">{it.originLabel}</p>
       </div>
 
       <div className="sticky bottom-0 -mx-4 mt-4 grid grid-cols-[auto_1fr_auto] items-center gap-2 border-t border-line bg-layer px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
@@ -411,32 +411,32 @@ export default function IstqbExam() {
         <div className="space-y-3 text-sm text-muted">
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="rounded-control bg-surface-2 p-2">
-              <div className="font-display text-xl font-semibold text-text tabular-nums">
+              <div className="font-display text-subtitle font-semibold text-text tabular-nums">
                 {total - unanswered.length}
               </div>
-              <div className="text-xs">đã trả lời</div>
+              <div className="text-caption">đã trả lời</div>
             </div>
             <div className={cx('rounded-control p-2', unanswered.length ? 'bg-danger/10' : 'bg-surface-2')}>
               <div
                 className={cx(
-                  'font-display text-xl font-semibold tabular-nums',
+                  'font-display text-subtitle font-semibold tabular-nums',
                   unanswered.length ? 'text-danger' : 'text-text',
                 )}
               >
                 {unanswered.length}
               </div>
-              <div className="text-xs">chưa trả lời</div>
+              <div className="text-caption">chưa trả lời</div>
             </div>
             <div className={cx('rounded-control p-2', markedList.length ? 'bg-warning/10' : 'bg-surface-2')}>
               <div
                 className={cx(
-                  'font-display text-xl font-semibold tabular-nums',
+                  'font-display text-subtitle font-semibold tabular-nums',
                   markedList.length ? 'text-warning' : 'text-text',
                 )}
               >
                 {markedList.length}
               </div>
-              <div className="text-xs">đánh dấu</div>
+              <div className="text-caption">đánh dấu</div>
             </div>
           </div>
           {unanswered.length > 0 ? (

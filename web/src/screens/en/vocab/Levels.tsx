@@ -108,7 +108,7 @@ export default function VocabLevels() {
               )}
             >
               <div className="font-semibold">{lv}</div>
-              <div className="text-xs text-muted">{info ? `${info.saved}/${info.total}` : '…'}</div>
+              <div className="text-caption text-muted">{info ? `${info.saved}/${info.total}` : '…'}</div>
               {info && <ProgressBar value={info.saved / (info.total || 1)} tone="success" className="mt-1" />}
             </button>
           )
@@ -136,19 +136,19 @@ export default function VocabLevels() {
         <Empty>Không có từ phù hợp.</Empty>
       ) : (
         <>
-          <div className="px-1 text-xs text-faint">{page.total} từ, từ thông dụng nhất đứng trước</div>
+          <div className="px-1 text-caption text-faint">{page.total} từ, từ thông dụng nhất đứng trước</div>
           <Card className="divide-y divide-line p-0">
             {page.items.map((w) => (
               <div key={w.word} className="flex items-start gap-2 px-4 py-2.5">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2">
                     <span className="font-semibold">{w.word}</span>
-                    {w.ipa && <span className="text-xs text-faint">{w.ipa}</span>}
-                    <span className="text-xs italic text-faint">{w.pos.join(', ')}</span>
+                    {w.ipa && <span className="text-body text-muted">{w.ipa}</span>}
+                    <span className="text-caption italic text-faint">{w.pos.join(', ')}</span>
                   </div>
-                  <div className="text-sm">{w.meaningsVi.join('; ')}</div>
+                  <div className="text-body">{w.meaningsVi.join('; ')}</div>
                   {w.examples[0] && (
-                    <div className="mt-1 text-xs text-muted">
+                    <div className="mt-1 text-body text-muted">
                       <span className="italic">{w.examples[0].en}</span> — {w.examples[0].vi}
                     </div>
                   )}
@@ -178,7 +178,7 @@ export default function VocabLevels() {
           )}
         </>
       )}
-      <p className="px-1 text-[0.6875rem] text-faint">
+      <p className="px-1 text-caption text-faint">
         Nguồn: CEFR-J Wordlist 1.5 (Tono Lab, TUFS) · Octanove C1/C2 · NGSL 1.2 · Wiktionary tiếng Việt (kaikki.org) ·
         Tatoeba (CC BY 2.0 FR). Giấy phép: CC BY-SA 4.0.
       </p>

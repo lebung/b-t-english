@@ -84,7 +84,7 @@ function Lesson({ view }: { view: PronLessonDetail }) {
   return (
     <div className="space-y-3 pb-4">
       <header>
-        <div className="mb-1 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted">
+        <div className="mb-1 flex flex-wrap items-center gap-2 text-caption font-semibold text-muted">
           <Icon className="size-4" /> Chặng {view.module.order} · {meta.vi}
           {view.lesson.completed && (
             <Chip tone="success">
@@ -155,7 +155,7 @@ function TheoryLesson({ view }: { view: PronLessonDetail }) {
       {view.focusPhonemes.map((p) => (
         <Card key={p.symbol}>
           <div className="flex items-baseline justify-between">
-            <span className="font-mono text-2xl text-accent">/{p.symbol}/</span>
+            <span className="font-mono text-title text-accent font-normal">/{p.symbol}/</span>
             <span className="text-sm text-muted">{p.label}</span>
           </div>
           {p.viNote && (
@@ -365,7 +365,7 @@ function WordDrill({ view: lessonView }: { view: PronLessonDetail }) {
       )}
 
       <Card className="text-center">
-        <div className="font-display text-[2.5rem] font-semibold leading-tight">{word.word}</div>
+        <div className="font-display text-display font-semibold leading-tight">{word.word}</div>
         <div className="mt-1 font-mono text-lg text-muted">
           /
           {word.phonemes.map((p, i) => (

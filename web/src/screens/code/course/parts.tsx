@@ -33,10 +33,10 @@ export function NumberedCode({
   return (
     <div className={cx('overflow-hidden rounded-card border border-line bg-bg', className)}>
       {title && (
-        <div className="border-b border-line bg-surface-2 px-3 py-1.5 font-code text-xs text-muted">{title}</div>
+        <div className="border-b border-line bg-surface-2 px-3 py-1.5 font-code text-caption text-muted">{title}</div>
       )}
       <div className="overflow-x-auto">
-        <pre className="min-w-max py-2 font-code text-[0.78rem] leading-relaxed">
+        <pre className="min-w-max py-2 font-code text-footnote leading-relaxed">
           {lines.map((l, i) => (
             <div key={i} className={cx('flex', mark === i + 1 && 'bg-danger/10')}>
               <span
@@ -59,7 +59,7 @@ export function NumberedCode({
 export function DifficultyMeter({ value, className }: { value: number; className?: string }) {
   const tone = value <= 3 ? 'bg-success' : value <= 6 ? 'bg-warning' : 'bg-danger'
   return (
-    <span className={cx('inline-flex items-center gap-1.5 text-[0.6875rem] text-muted', className)}>
+    <span className={cx('inline-flex items-center gap-1.5 text-caption text-muted', className)}>
       <span className="flex gap-px" aria-hidden>
         {Array.from({ length: 10 }, (_, i) => (
           <span key={i} className={cx('h-2 w-1 rounded-control', i < value ? tone : 'bg-surface-3')} />
@@ -101,7 +101,7 @@ export function Parsons({
             key={p.i}
             type="button"
             onClick={() => setPlaced((x) => x.filter((y) => y.i !== p.i))}
-            className="block min-h-11 w-full whitespace-pre-wrap break-words rounded-control border border-accent/40 bg-accent/10 px-3 py-2 text-left font-code text-[0.8125rem] [overflow-wrap:anywhere]"
+            className="block min-h-11 w-full whitespace-pre-wrap break-words rounded-control border border-accent/40 bg-accent/10 px-3 py-2 text-left font-code text-footnote [overflow-wrap:anywhere]"
           >
             {p.l}
           </button>
@@ -114,7 +114,7 @@ export function Parsons({
             key={p.i}
             type="button"
             onClick={() => setPlaced((x) => [...x, p])}
-            className="block min-h-11 w-full whitespace-pre-wrap break-words rounded-control border border-line bg-surface px-3 py-2 text-left font-code text-[0.8125rem] [overflow-wrap:anywhere] active:bg-surface-2"
+            className="block min-h-11 w-full whitespace-pre-wrap break-words rounded-control border border-line bg-surface px-3 py-2 text-left font-code text-footnote [overflow-wrap:anywhere] active:bg-surface-2"
           >
             {p.l.trim()}
           </button>

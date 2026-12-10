@@ -67,7 +67,7 @@ export function Settings() {
         onChange={(v) => setPrefs({ fontScale: Number(v) })}
         options={FONT_SCALES.map((f) => ({ value: String(f.value), label: f.label }))}
       />
-      <p className="mt-1 text-xs text-faint">Lưu theo tài khoản, áp dụng cho mọi máy bạn đăng nhập.</p>
+      <p className="mt-1 text-caption text-faint">Lưu theo tài khoản, áp dụng cho mọi máy bạn đăng nhập.</p>
 
       <SectionTitle>Nhắc học mỗi ngày</SectionTitle>
       <Card className="py-1">
@@ -95,13 +95,15 @@ export function Settings() {
       {remind === 'denied' && (
         <Notice tone="warning">iPhone đang chặn thông báo của B&T. Bật trong Cài đặt → Thông báo → B&T English.</Notice>
       )}
-      {remind === 'scheduled' && <p className="mt-1 text-xs text-success">Đã đặt nhắc học lúc {prefs.reminderTime}.</p>}
+      {remind === 'scheduled' && (
+        <p className="mt-1 text-caption text-success">Đã đặt nhắc học lúc {prefs.reminderTime}.</p>
+      )}
 
       <SectionTitle>{t('settings.account')}</SectionTitle>
       <Card className="space-y-3">
         <div>
           <div className="font-semibold break-all">{email}</div>
-          <div className="text-xs break-all text-faint">
+          <div className="text-caption break-all text-faint">
             {t('settings.server')}: {client.config()?.url}
           </div>
         </div>
@@ -132,7 +134,7 @@ export function Settings() {
             {t('settings.signOut')}
           </Button>
         </div>
-        <p className="text-xs text-faint">{t('settings.privacy')}</p>
+        <p className="text-caption text-faint">{t('settings.privacy')}</p>
       </Card>
 
       <div className="mt-4">
@@ -141,11 +143,11 @@ export function Settings() {
 
       {/* Trong app iOS thì đã cài rồi, không cần gợi ý thêm vào màn hình chính */}
       {window.location.protocol !== 'capacitor:' && (
-        <p className="mt-4 px-1 text-xs text-faint">{t('settings.install')}</p>
+        <p className="mt-4 px-1 text-caption text-faint">{t('settings.install')}</p>
       )}
-      <p className="mt-1 px-1 text-xs text-faint">{t('settings.version', { v: APP_VERSION })}</p>
+      <p className="mt-1 px-1 text-caption text-faint">{t('settings.version', { v: APP_VERSION })}</p>
       {isNativeApp() && (
-        <p className="mt-1 px-1 text-xs text-muted">
+        <p className="mt-1 px-1 text-caption text-muted">
           Cập nhật app: bấm{' '}
           <a href={ADD_SOURCE_URL} className="font-semibold text-accent underline">
             thêm nguồn B&amp;T vào SideStore

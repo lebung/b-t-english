@@ -70,7 +70,7 @@ export function SetupForm({
           options={choices.map((n) => ({ value: String(n), label: `${n} câu` }))}
           onChange={setDaily}
         />
-        <p className="mt-1 text-xs text-faint">5 câu mất khoảng 5 phút. Đặt vừa sức để giữ được chuỗi ngày học.</p>
+        <p className="mt-1 text-caption text-faint">5 câu mất khoảng 5 phút. Đặt vừa sức để giữ được chuỗi ngày học.</p>
       </div>
       {mode === 'istqb' && (
         <>
@@ -81,7 +81,7 @@ export function SetupForm({
               options={QUESTION_LANGS.map((l) => ({ value: l.value, label: l.label }))}
               onChange={setLang}
             />
-            <p className="mt-1 text-xs text-faint">{QUESTION_LANGS.find((l) => l.value === lang)?.hint}</p>
+            <p className="mt-1 text-caption text-faint">{QUESTION_LANGS.find((l) => l.value === lang)?.hint}</p>
           </div>
           <Toggle
             checked={nonNative}
@@ -152,7 +152,7 @@ export function TodayCard({
           <SetupForm mode={mode} prefs={prefs} onSave={update} saveLabel="Bắt đầu" />
           <button
             type="button"
-            className="mt-2 min-h-10 w-full text-xs text-faint"
+            className="mt-2 min-h-10 w-full text-caption text-faint"
             onClick={() => update({ setup: { ...prefs.setup, [mode]: true } })}
           >
             Bỏ qua, để sau
@@ -166,9 +166,9 @@ export function TodayCard({
       <div data-testid={`today-${mode}`}>
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold uppercase tracking-wide text-faint">Hôm nay</div>
+            <div className="text-caption font-semibold uppercase tracking-wide text-faint">Hôm nay</div>
             <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5">
-              <span className="font-display text-2xl font-semibold">{done}</span>
+              <span className="font-display text-title font-semibold">{done}</span>
               <span className="text-sm text-muted">/ {goal} câu</span>
               {done >= goal && <span className="text-sm font-semibold text-success">· Đạt mục tiêu!</span>}
             </div>
@@ -202,16 +202,16 @@ export function TodayCard({
             {countdownText(days)}
           </span>
         </div>
-        {pace && <p className="mt-1 text-xs text-muted">{pace}</p>}
+        {pace && <p className="mt-1 text-caption text-muted">{pace}</p>}
         {!streak.todayDone && streak.days > 0 && (
-          <p className="mt-1 text-xs text-warning">Học một chút hôm nay để giữ chuỗi {streak.days} ngày.</p>
+          <p className="mt-1 text-caption text-warning">Học một chút hôm nay để giữ chuỗi {streak.days} ngày.</p>
         )}
         {next && (
           <Button variant="primary" className="mt-3 w-full" icon={next.icon} onClick={next.onClick}>
             {next.label}
           </Button>
         )}
-        {next?.hint && <p className="mt-1 text-center text-xs text-faint">{next.hint}</p>}
+        {next?.hint && <p className="mt-1 text-center text-caption text-faint">{next.hint}</p>}
       </div>
       <Sheet open={edit} onClose={() => setEdit(false)} title="Mục tiêu của bạn">
         <SetupForm

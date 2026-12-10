@@ -62,7 +62,9 @@ export function ReportsList({ tabs = true }: { tabs?: boolean }) {
           </Button>
         ))}
       </div>
-      <p className="mt-1 px-1 text-xs text-faint">Tạo báo cáo mới cho ngày, tuần hoặc tháng này (dùng 1 lượt AI).</p>
+      <p className="mt-1 px-1 text-caption text-faint">
+        Tạo báo cáo mới cho ngày, tuần hoặc tháng này (dùng 1 lượt AI).
+      </p>
       {warning && (
         <div className="mt-3">
           <Notice tone="warning">{warning} Đã lưu báo cáo theo quy tắc.</Notice>
@@ -83,7 +85,7 @@ export function ReportsList({ tabs = true }: { tabs?: boolean }) {
               className="flex w-full items-center gap-3 rounded-card border border-line bg-surface p-4 text-left shadow-card active:bg-surface-2"
             >
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5 text-xs text-faint">
+                <div className="flex flex-wrap items-center gap-1.5 text-caption text-faint">
                   <Chip tone="accent">{PERIOD_VI[r.period]}</Chip>
                   <span>{r.label.vi}</span>
                   <span>· {when(r.createdAt)}</span>

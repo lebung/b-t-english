@@ -143,7 +143,7 @@ export default function HistoryScreen() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-medium">{submissionTitle(s, promptById(s.promptId))}</div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-faint">
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-caption text-faint">
                         <span>{fmtDate(s.createdAt)}</span>·<span>{s.metrics.words} từ</span>
                         {s.selfCorrectedText !== null && <Chip tone="success">Đã tự sửa</Chip>}
                       </div>

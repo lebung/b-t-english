@@ -76,16 +76,16 @@ export function WritingRunner({
           className="flex min-h-11 w-full items-center justify-between text-left"
           aria-expanded={showPrompt}
         >
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted">
+          <span className="text-caption font-semibold uppercase tracking-wide text-muted">
             Writing {taskName(task)} · gợi ý {task.minutes} phút
           </span>
           {showPrompt ? <ChevronUp className="size-4 text-muted" /> : <ChevronDown className="size-4 text-muted" />}
         </button>
         {showPrompt && (
           <>
-            <p className="whitespace-pre-line text-[0.9375rem] leading-relaxed">{task.prompt}</p>
+            <p className="whitespace-pre-line text-body leading-relaxed">{task.prompt}</p>
             {task.bullets && (
-              <ul className="list-disc space-y-1 pl-5 text-[0.9375rem]">
+              <ul className="list-disc space-y-1 pl-5 text-body">
                 {task.bullets.map((b) => (
                   <li key={b}>{b}</li>
                 ))}
@@ -107,7 +107,7 @@ export function WritingRunner({
           aria-label={`Bài viết ${taskName(task)}`}
           className="min-h-[50vh] w-full resize-y rounded-control border border-line bg-surface-2 p-3 text-base leading-relaxed outline-none focus:border-accent"
         />
-        <div className="flex items-center justify-between text-xs text-muted">
+        <div className="flex items-center justify-between text-caption text-muted">
           <span>Tự lưu nháp trên máy này</span>
           <Chip tone={words(task) >= task.minWords ? 'success' : 'warning'}>
             {words(task)} / {task.minWords} từ

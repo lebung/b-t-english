@@ -86,7 +86,7 @@ export default function StoryLibrary() {
 
       {continuing.length > 0 && filter === 'all' && (
         <div className="space-y-2">
-          <h2 className="px-1 text-[0.8125rem] font-semibold text-muted">Xem tiếp</h2>
+          <h2 className="px-1 text-footnote font-semibold text-muted">Xem tiếp</h2>
           {continuing.slice(0, 3).map(({ story, progress }) => {
             const start = sceneById(story, story.startSceneId)
             return (
@@ -105,7 +105,7 @@ export default function StoryLibrary() {
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{story.title}</span>
-                  <span className="text-xs text-muted">Cảnh {progress?.path.length ?? 1}</span>
+                  <span className="text-caption text-muted">Cảnh {progress?.path.length ?? 1}</span>
                 </span>
                 <Play className="mr-2 size-5 shrink-0 text-accent" />
               </button>
@@ -228,8 +228,8 @@ function StoryCard({ item, onOpen, onDelete }: { item: LibraryItem; onOpen: () =
           className="aspect-[16/9]"
         >
           <div className="absolute right-2 top-2 flex items-center gap-1.5">
-            {source === 'ai' && <span className="on-media rounded-control px-1.5 py-0.5 text-xs">AI</span>}
-            <span className="on-media rounded-control px-1.5 py-0.5 text-xs font-semibold">{story.cefr}</span>
+            {source === 'ai' && <span className="on-media rounded-control px-1.5 py-0.5 text-caption">AI</span>}
+            <span className="on-media rounded-control px-1.5 py-0.5 text-caption font-semibold">{story.cefr}</span>
           </div>
           <span className="absolute bottom-12 right-3 flex size-11 items-center justify-center rounded-full bg-white/90 text-black shadow-xl">
             {done ? <RotateCcw className="size-5" /> : <Play className="ml-0.5 size-5" />}
@@ -237,7 +237,7 @@ function StoryCard({ item, onOpen, onDelete }: { item: LibraryItem; onOpen: () =
         </Poster>
       </button>
       <div className="px-3 pb-3 pt-1">
-        <div className="flex items-center gap-1 text-xs text-muted">
+        <div className="flex items-center gap-1 text-caption text-muted">
           <span className="min-w-0 truncate font-semibold">{g.vi}</span>
           <span>·</span>
           <span className="shrink-0">{story.scenes.length} cảnh</span>
@@ -255,7 +255,7 @@ function StoryCard({ item, onOpen, onDelete }: { item: LibraryItem; onOpen: () =
           {done && p?.endingType ? (
             <Chip tone={ENDING[p.endingType].tone}>{ENDING[p.endingType].label}</Chip>
           ) : p ? (
-            <div className="flex items-center gap-2 text-xs text-muted">
+            <div className="flex items-center gap-2 text-caption text-muted">
               <ProgressBar
                 value={
                   Math.min(p.path.length, story.scenes.length) / Math.max(4, Math.round(story.scenes.length * 0.6))
@@ -265,7 +265,7 @@ function StoryCard({ item, onOpen, onDelete }: { item: LibraryItem; onOpen: () =
               Cảnh {p.path.length}
             </div>
           ) : (
-            <span className="text-xs text-faint">Chưa xem</span>
+            <span className="text-caption text-faint">Chưa xem</span>
           )}
         </div>
       </div>
@@ -323,7 +323,7 @@ function CreateStorySheet({
     <Sheet open={open} onClose={() => !pending && onClose()} title="Tạo truyện mới">
       <div className="space-y-3">
         <label className="block">
-          <span className="mb-1.5 block text-[0.8125rem] text-muted">Thể loại</span>
+          <span className="mb-1.5 block text-footnote text-muted">Thể loại</span>
           <select value={genre} onChange={(e) => setGenre(e.target.value as Genre)} className={SELECT}>
             {STORY_GENRES.map((g) => (
               <option key={g} value={g}>
@@ -333,7 +333,7 @@ function CreateStorySheet({
           </select>
         </label>
         <label className="block">
-          <span className="mb-1.5 block text-[0.8125rem] text-muted">Trình độ</span>
+          <span className="mb-1.5 block text-footnote text-muted">Trình độ</span>
           <select value={cefr} onChange={(e) => setCefr(e.target.value as Cefr)} className={SELECT}>
             {CEFR_LEVELS.slice(0, 5).map((c) => (
               <option key={c} value={c}>
@@ -343,7 +343,7 @@ function CreateStorySheet({
           </select>
         </label>
         <div>
-          <span className="mb-1.5 block text-[0.8125rem] text-muted">Độ dài</span>
+          <span className="mb-1.5 block text-footnote text-muted">Độ dài</span>
           <Segmented
             value={length}
             onChange={setLength}
@@ -360,7 +360,7 @@ function CreateStorySheet({
           onChange={(e) => setTheme(e.target.value)}
           placeholder="ví dụ: một chú chó lạc ở sân bay"
         />
-        <p className="text-xs text-faint">
+        <p className="text-caption text-faint">
           AI viết truyện mới hoàn toàn và được kiểm tra tự động: mọi nhánh đều phải dẫn tới một cái kết. Tạo truyện dùng
           1 lượt AI trong ngày và mất khoảng nửa phút.
         </p>

@@ -67,7 +67,7 @@ function UserBubble({ m, pending }: { m: Pick<TutorMsg, 'content' | 'corrections
     <div className="flex flex-col items-end">
       <div
         className={cx(
-          'max-w-[85%] whitespace-pre-wrap rounded-card bg-accent px-3.5 py-2.5 text-[0.9375rem] text-accent-ink',
+          'max-w-[85%] whitespace-pre-wrap rounded-card bg-accent px-3.5 py-2.5 text-body text-accent-ink',
           pending && 'opacity-70',
         )}
       >
@@ -75,7 +75,7 @@ function UserBubble({ m, pending }: { m: Pick<TutorMsg, 'content' | 'corrections
       </div>
       {m.corrections.length > 0 && (
         <div className="mt-1.5 w-[85%] rounded-card border border-warning/40 bg-warning/10 px-3 py-2">
-          <div className="mb-1 text-xs font-semibold text-muted">{t('tutor.corrections')}</div>
+          <div className="mb-1 text-caption font-semibold text-muted">{t('tutor.corrections')}</div>
           <ul className="space-y-1.5 text-sm">
             {m.corrections.map((c, i) => (
               <li key={i}>
@@ -85,7 +85,7 @@ function UserBubble({ m, pending }: { m: Pick<TutorMsg, 'content' | 'corrections
                 {c.category && (
                   <Chip className="ml-1.5 align-middle">{CATEGORY_LABEL[c.category]?.vi ?? c.category}</Chip>
                 )}
-                {c.explanation && <div className="text-xs text-faint">{c.explanation}</div>}
+                {c.explanation && <div className="text-caption text-faint">{c.explanation}</div>}
               </li>
             ))}
           </ul>
@@ -108,12 +108,12 @@ function NewWords({ words, sourceRef }: { words: NewWord[]; sourceRef: string })
   return (
     <div className="mt-2 border-t border-line pt-2">
       <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-muted">{t('tutor.newWords')}</span>
+        <span className="text-caption font-semibold text-muted">{t('tutor.newWords')}</span>
         {unsaved.length > 1 && (
           <button
             type="button"
             onClick={() => save(unsaved)}
-            className="min-h-9 px-1 text-xs font-semibold text-accent"
+            className="min-h-9 px-1 text-caption font-semibold text-accent"
           >
             Lưu tất cả
           </button>
@@ -140,7 +140,7 @@ function NewWords({ words, sourceRef }: { words: NewWord[]; sourceRef: string })
                 <b>{w.word}</b>
                 {w.ipa && <span className="text-faint"> /{w.ipa.replace(/^\/|\/$/g, '')}/</span>}
                 {w.meaning && <span className="text-muted"> – {w.meaning}</span>}
-                {w.example && <div className="text-xs italic text-faint">{w.example}</div>}
+                {w.example && <div className="text-caption italic text-faint">{w.example}</div>}
               </div>
             </li>
           )
@@ -155,11 +155,11 @@ function TutorBubble({ m, sourceRef }: { m: TutorMsg; sourceRef: string }) {
   const [speaking, setSpeaking] = useState(false)
   return (
     <div className="flex justify-start">
-      <div className="max-w-[90%] rounded-card border border-line bg-surface px-3.5 py-2.5 text-[0.9375rem]">
+      <div className="max-w-[90%] rounded-card border border-line bg-surface px-3.5 py-2.5 text-body">
         <Markdown text={m.content} />
         {m.tips.length > 0 && (
           <div className="mt-2 border-t border-line pt-2">
-            <div className="mb-1 text-xs font-semibold text-muted">Mẹo phát âm</div>
+            <div className="mb-1 text-caption font-semibold text-muted">Mẹo phát âm</div>
             <ul className="list-disc space-y-0.5 pl-5 text-sm">
               {m.tips.map((x) => (
                 <li key={x}>{x}</li>
@@ -211,8 +211,8 @@ function ModeList({ value, onPick }: { value: TutorStyle; onPick: (m: TutorStyle
           )}
         >
           <div className="font-semibold">{MODES[m].vi}</div>
-          <div className="text-xs text-muted">{MODES[m].descVi}</div>
-          <div className="mt-0.5 text-[0.6875rem] text-faint">Hợp với: {MODES[m].bestFor.vi}</div>
+          <div className="text-caption text-muted">{MODES[m].descVi}</div>
+          <div className="mt-0.5 text-caption text-faint">Hợp với: {MODES[m].bestFor.vi}</div>
         </button>
       ))}
     </div>
@@ -309,7 +309,7 @@ function ConversationSheet({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Tìm theo tên hoặc nội dung"
-          className="h-11 w-full rounded-control border border-line bg-surface-2 pl-9 pr-3 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
+          className="h-11 w-full rounded-control border border-line bg-surface-2 pl-9 pr-3 text-body-lg outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
         />
       </label>
       {list.length === 0 ? (
@@ -330,9 +330,9 @@ function ConversationSheet({
               >
                 <div className="flex items-baseline gap-2">
                   <span className="min-w-0 flex-1 truncate font-semibold">{c.title}</span>
-                  <span className="shrink-0 font-mono text-[0.6875rem] text-faint">{when(c.updatedAt)}</span>
+                  <span className="shrink-0 font-mono text-caption text-faint">{when(c.updatedAt)}</span>
                 </div>
-                <div className="truncate text-xs text-muted">
+                <div className="truncate text-caption text-muted">
                   {MODES[c.mode].vi} · {c.messageCount} tin{c.lastMessage ? ` · ${c.lastMessage}` : ''}
                 </div>
               </button>
@@ -395,7 +395,7 @@ function MistakesSheet({ open, onClose }: { open: boolean; onClose: () => void }
                     {m.correction && <span className="text-success">{m.correction}</span>}
                   </div>
                 )}
-                {m.lastSeenAt && <div className="mt-1 text-xs text-faint">Gặp lần cuối {when(m.lastSeenAt)}</div>}
+                {m.lastSeenAt && <div className="mt-1 text-caption text-faint">Gặp lần cuối {when(m.lastSeenAt)}</div>}
               </div>
               <button
                 type="button"
@@ -543,7 +543,7 @@ export function Tutor() {
         >
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold">{conv ? conv.title : 'Cuộc trò chuyện mới'}</span>
-            <span className="block truncate text-xs text-muted">
+            <span className="block truncate text-caption text-muted">
               {convs.length} cuộc trò chuyện · đồng bộ với máy tính
             </span>
           </span>
@@ -581,7 +581,7 @@ export function Tutor() {
         {!messages.length && !pending && (
           <div className="py-2 text-center">
             <p className="text-sm text-muted">{info.descVi}</p>
-            <p className="mt-1 text-xs text-faint">Bấm một câu để bắt đầu, hoặc tự viết bên dưới.</p>
+            <p className="mt-1 text-caption text-faint">Bấm một câu để bắt đầu, hoặc tự viết bên dưới.</p>
             <div className="mt-3 grid gap-2">
               {info.starters.map((s) => (
                 <button
@@ -592,7 +592,7 @@ export function Tutor() {
                   className="rounded-card border border-line bg-surface px-3 py-2.5 text-left text-sm active:bg-surface-2 disabled:opacity-60"
                 >
                   <div className="font-medium">{s.text}</div>
-                  <div className="text-xs text-faint">{s.vi}</div>
+                  <div className="text-caption text-faint">{s.vi}</div>
                 </button>
               ))}
             </div>
@@ -619,7 +619,7 @@ export function Tutor() {
           <Notice tone={error === 'not_deployed' || error === 'no_ai' ? 'info' : 'warning'}>
             {t(ERROR_KEY[error])}
             {(error === 'quota' || error === 'other') && detail && (
-              <div className="mt-1 text-xs text-muted">{detail}</div>
+              <div className="mt-1 text-caption text-muted">{detail}</div>
             )}
           </Notice>
         )}
@@ -645,7 +645,7 @@ export function Tutor() {
           </div>
         )}
         {viaVoice && !recorder.recording && (
-          <div className="mb-1 px-1 text-xs text-faint">Từ giọng nói – kiểm tra trước khi gửi.</div>
+          <div className="mb-1 px-1 text-caption text-faint">Từ giọng nói – kiểm tra trước khi gửi.</div>
         )}
         <form
           className="flex items-end gap-2"
@@ -695,7 +695,7 @@ export function Tutor() {
           </Button>
         </form>
         {text.length > 1500 && (
-          <div className="mt-1 px-1 text-right font-mono text-[0.6875rem] text-faint">{text.length}/2000</div>
+          <div className="mt-1 px-1 text-right font-mono text-caption text-faint">{text.length}/2000</div>
         )}
       </div>
 
@@ -711,7 +711,7 @@ export function Tutor() {
       />
       <Sheet open={sheet === 'mode'} onClose={() => setSheet(null)} title="Chế độ gia sư">
         <ModeList value={mode} onPick={changeMode} />
-        <p className="mt-3 px-1 text-xs text-faint">
+        <p className="mt-3 px-1 text-caption text-faint">
           Chế độ được lưu cùng cuộc trò chuyện và đồng bộ với máy tính. Gia sư trên điện thoại hiện trả lời theo phong
           cách chung; chế độ có hiệu lực đầy đủ khi chat trên máy tính.
         </p>

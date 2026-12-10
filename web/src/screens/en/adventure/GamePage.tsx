@@ -114,8 +114,8 @@ function LevelCrest({ level }: { level: number }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center pt-1">
-        <span className="text-[0.625rem] font-semibold text-muted">Lv</span>
-        <span className="font-display text-2xl font-semibold leading-none">{level}</span>
+        <span className="text-caption font-semibold text-muted">Lv</span>
+        <span className="font-display text-title font-semibold leading-none">{level}</span>
       </div>
     </div>
   )
@@ -133,12 +133,12 @@ function Hero({ game, todayMinutes, dailyGoal }: { game: GameState; todayMinutes
       <div className="flex items-center gap-4">
         <LevelCrest level={game.level} />
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-semibold text-muted">Cấp {game.level}</div>
-          <div className="truncate text-xl font-semibold text-accent">
+          <div className="text-caption font-semibold text-muted">Cấp {game.level}</div>
+          <div className="truncate text-subtitle font-semibold text-accent">
             {LEVEL_TITLE_VI[game.levelTitle] ?? game.levelTitle}
           </div>
           <ProgressBar className="mt-2" value={game.xpIntoLevel / Math.max(1, game.xpForNextLevel)} />
-          <div className="mt-1 flex justify-between gap-2 font-mono text-[0.6875rem] text-faint">
+          <div className="mt-1 flex justify-between gap-2 font-mono text-caption text-faint">
             <span>
               {fmt(game.xpIntoLevel)}/{fmt(game.xpForNextLevel)} XP
             </span>
@@ -146,7 +146,7 @@ function Hero({ game, todayMinutes, dailyGoal }: { game: GameState; todayMinutes
           </div>
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
+      <div className="mt-3 flex flex-wrap gap-1.5 text-caption">
         <Chip tone="accent">
           <Sparkles className="size-3" /> {fmt(game.totalXp)} tổng XP
         </Chip>
@@ -162,24 +162,24 @@ function Hero({ game, todayMinutes, dailyGoal }: { game: GameState; todayMinutes
 
       <div className="mt-3 grid grid-cols-2 gap-2">
         <div className="rounded-card bg-surface-2 p-3">
-          <div className="flex items-center gap-1.5 text-xs text-muted">
+          <div className="flex items-center gap-1.5 text-caption text-muted">
             <Flame className={cx('size-4', game.streak.current > 0 ? 'text-warning' : 'text-faint')} />
             Chuỗi ngày
           </div>
-          <div className="mt-0.5 font-display text-xl font-semibold">{game.streak.current}</div>
-          <div className="text-[0.6875rem] text-faint">
+          <div className="mt-0.5 font-display text-subtitle font-semibold">{game.streak.current}</div>
+          <div className="text-caption text-faint">
             Kỷ lục {game.streak.longest} · {game.streak.activeToday ? 'đã học hôm nay' : 'hôm nay chưa học'}
           </div>
         </div>
         <div className="rounded-card bg-surface-2 p-3">
-          <div className="text-xs text-muted">Hôm nay</div>
-          <div className="mt-0.5 font-display text-xl font-semibold">+{fmt(game.todayXp)} XP</div>
+          <div className="text-caption text-muted">Hôm nay</div>
+          <div className="mt-0.5 font-display text-subtitle font-semibold">+{fmt(game.todayXp)} XP</div>
           <ProgressBar
             className="mt-1.5"
             tone={todayMinutes >= dailyGoal ? 'success' : 'accent'}
             value={todayMinutes / Math.max(1, dailyGoal)}
           />
-          <div className="mt-1 text-[0.6875rem] text-faint">
+          <div className="mt-1 text-caption text-faint">
             {fmt(todayMinutes)}/{dailyGoal} phút
           </div>
         </div>
@@ -188,7 +188,7 @@ function Hero({ game, todayMinutes, dailyGoal }: { game: GameState; todayMinutes
       <button
         type="button"
         onClick={() => setHelp(true)}
-        className="mt-2 flex min-h-11 w-full items-start gap-2 rounded-card bg-surface-2 px-3 py-2 text-left text-xs text-muted active:bg-surface-3"
+        className="mt-2 flex min-h-11 w-full items-start gap-2 rounded-card bg-surface-2 px-3 py-2 text-left text-caption text-muted active:bg-surface-3"
       >
         {game.streak.restDayAvailable ? (
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" />
@@ -336,7 +336,7 @@ function RegionDetail({
   const blocking = regionsBlockingMastery(regions)
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+      <div className="flex flex-wrap items-center gap-1.5 text-caption text-muted">
         <span>{meta.skill}</span>
         {region.key === recommended && region.unlocked && !maxed && (
           <Chip tone="accent">
@@ -345,7 +345,7 @@ function RegionDetail({
         )}
       </div>
       <p className="mt-2 text-sm leading-relaxed text-muted">{meta.lore}</p>
-      <div className="mt-3 flex items-center justify-between text-xs">
+      <div className="mt-3 flex items-center justify-between text-caption">
         <span className="font-semibold">{region.unlocked ? stageName(region.stage) : 'Đang khoá'}</span>
         <span className="text-faint">
           Cấp {region.stage}/{MAX_STAGE}
@@ -369,18 +369,18 @@ function RegionDetail({
             <span className="font-display text-lg font-semibold">{fmt(region.xp)}</span>
           </div>
           {maxed ? (
-            <p className="mt-1 text-xs text-warning">Đã chinh phục hoàn toàn – huyền thoại của vùng đất này!</p>
+            <p className="mt-1 text-caption text-warning">Đã chinh phục hoàn toàn – huyền thoại của vùng đất này!</p>
           ) : (
             <>
               <ProgressBar className="mt-2" value={stageFraction(region)} />
-              <p className="mt-1.5 text-xs text-muted">
+              <p className="mt-1.5 text-caption text-muted">
                 Còn {fmt(xpToNextStage(region))} XP để lên {stageName(region.stage + 1)}
               </p>
             </>
           )}
         </div>
       ) : (
-        <div className="mt-3 rounded-card border border-dashed border-line p-3 text-xs text-muted">
+        <div className="mt-3 rounded-card border border-dashed border-line p-3 text-caption text-muted">
           <p>
             Mở khoá khi mọi vùng đạt cấp {MASTERY_REQUIRED_STAGE} ({STAGE_NAMES[MASTERY_REQUIRED_STAGE]}).
           </p>
@@ -429,9 +429,9 @@ function AdventureMap({ regions }: { regions: RegionProgress[] }) {
       {rec && (
         <Card className="mb-3 flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <div className="text-xs text-muted">Nên luyện tiếp</div>
+            <div className="text-caption text-muted">Nên luyện tiếp</div>
             <div className="truncate font-semibold">{regionMeta(rec.key).name}</div>
-            <div className="text-xs text-faint">
+            <div className="text-caption text-faint">
               {rec.stage >= MAX_STAGE ? 'Đã chinh phục' : `Còn ${fmt(xpToNextStage(rec))} XP để lên cấp`}
             </div>
           </div>
@@ -476,7 +476,9 @@ function AdventureMap({ regions }: { regions: RegionProgress[] }) {
           })}
         </svg>
       </div>
-      <p className="mt-1.5 px-1 text-xs text-faint">Chạm một vùng để xem chi tiết. XP mỗi kỹ năng nâng cấp vùng đó.</p>
+      <p className="mt-1.5 px-1 text-caption text-faint">
+        Chạm một vùng để xem chi tiết. XP mỗi kỹ năng nâng cấp vùng đó.
+      </p>
       <Sheet open={!!shown} onClose={() => setOpen(null)} title={shown ? regionMeta(shown.key).name : ''}>
         {shown && <RegionDetail region={shown} regions={regions} recommended={recommended} onPick={setOpen} />}
       </Sheet>
@@ -505,7 +507,7 @@ function QuestRow({ quest }: { quest: Quest }) {
         </div>
         <div className="mt-1.5 flex items-center gap-2">
           <ProgressBar value={questFraction(quest)} tone={done ? 'success' : 'accent'} className="flex-1" />
-          <span className="shrink-0 font-mono text-xs text-muted">
+          <span className="shrink-0 font-mono text-caption text-muted">
             {Math.min(disp.value, disp.target)}/{disp.target}
             {disp.unit ? ` ${disp.unit}` : ''}
           </span>
@@ -532,7 +534,7 @@ function QuestGroup({ title, icon, quests, note }: { title: string; icon: ReactN
     <>
       <SectionTitle
         action={
-          <span className="text-xs text-faint">
+          <span className="text-caption text-faint">
             {done}/{quests.length} xong
           </span>
         }
@@ -548,7 +550,7 @@ function QuestGroup({ title, icon, quests, note }: { title: string; icon: ReactN
             <QuestRow key={`${q.period}-${q.key}`} quest={q} />
           ))}
         </ul>
-        <p className="border-t border-line px-4 py-2 text-xs text-faint">{note}</p>
+        <p className="border-t border-line px-4 py-2 text-caption text-faint">{note}</p>
       </Card>
     </>
   )
@@ -572,7 +574,7 @@ function Achievements({ list }: { list: Achievement[] }) {
     <>
       <SectionTitle
         action={
-          <span className="text-xs text-faint">
+          <span className="text-caption text-faint">
             {unlocked}/{sorted.length}
           </span>
         }
@@ -622,7 +624,7 @@ function Achievements({ list }: { list: Achievement[] }) {
                       <Icon className="size-5" style={{ color: done ? TIER_TONE[a.tier] : 'var(--faint)' }} />
                     </span>
                   </span>
-                  <span className="mt-1.5 line-clamp-2 text-xs font-semibold leading-tight">{a.titleVi}</span>
+                  <span className="mt-1.5 line-clamp-2 text-caption font-semibold leading-tight">{a.titleVi}</span>
                   {!done && (
                     <span className="mt-auto w-full pt-1.5">
                       <ProgressBar value={a.progress} />
@@ -642,9 +644,9 @@ function Achievements({ list }: { list: Achievement[] }) {
               <Chip tone={open.unlockedAt !== null ? 'success' : 'neutral'}>
                 {open.unlockedAt !== null ? 'Đã mở khoá' : 'Chưa mở khoá'}
               </Chip>
-              <span className="text-xs text-faint">Bậc {TIER_LABEL[open.tier]}</span>
+              <span className="text-caption text-faint">Bậc {TIER_LABEL[open.tier]}</span>
               {open.unlockedAt ? (
-                <span className="text-xs text-faint">· {shortDate(open.unlockedAt.slice(0, 10))}</span>
+                <span className="text-caption text-faint">· {shortDate(open.unlockedAt.slice(0, 10))}</span>
               ) : null}
             </div>
             <ProgressBar
@@ -652,7 +654,7 @@ function Achievements({ list }: { list: Achievement[] }) {
               value={open.progress}
               tone={open.unlockedAt !== null ? 'success' : 'accent'}
             />
-            <div className="mt-1 font-mono text-xs text-muted">
+            <div className="mt-1 font-mono text-caption text-muted">
               {fmt(Math.min(open.current, open.target))}/{fmt(open.target)}
             </div>
           </div>
@@ -690,7 +692,7 @@ function Rewards({ level }: { level: number }) {
             )
           })}
         </ul>
-        <p className="flex items-start gap-2 border-t border-line px-4 py-2 text-xs text-faint">
+        <p className="flex items-start gap-2 border-t border-line px-4 py-2 text-caption text-faint">
           <Palette className="mt-px size-3.5 shrink-0" /> Màu đã mở được áp dụng trong Cài đặt của bản máy tính.
         </p>
       </Card>

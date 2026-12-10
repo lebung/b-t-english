@@ -50,7 +50,7 @@ export default function IeltsHome() {
         />
         <button
           onClick={() => setGuide(true)}
-          className="flex flex-col items-center justify-center rounded-card bg-surface-2 px-2 text-xs text-muted active:bg-surface-3"
+          className="flex flex-col items-center justify-center rounded-card bg-surface-2 px-2 text-caption text-muted active:bg-surface-3"
         >
           <HelpCircle className="mb-1 size-5" />
           Cách tính band
@@ -59,7 +59,9 @@ export default function IeltsHome() {
           <Stat key={s} label={SKILL_META[s].vi} value={fmtBand(o.latest[s])} />
         ))}
       </div>
-      {o.estimate === null && <p className="px-1 text-xs text-muted">Làm đủ 4 kỹ năng để có band tổng ước tính.</p>}
+      {o.estimate === null && (
+        <p className="px-1 text-caption text-muted">Làm đủ 4 kỹ năng để có band tổng ước tính.</p>
+      )}
       <Segmented
         value={format}
         onChange={(f) => {
@@ -83,7 +85,7 @@ export default function IeltsHome() {
         )}
       </PackGate>
       <History o={o} target={target} />
-      <p className="px-1 pt-4 text-xs text-faint">{IELTS_CREDIT}</p>
+      <p className="px-1 pt-4 text-caption text-faint">{IELTS_CREDIT}</p>
       <BandGuide open={guide} onClose={() => setGuide(false)} />
     </div>
   )
@@ -115,7 +117,7 @@ function Mocks({
             }
           >
             <div className="font-medium">Đề số {m.n}</div>
-            <div className="truncate text-xs text-muted">4 kỹ năng · khoảng 2 giờ 45 phút · {m.reading}</div>
+            <div className="truncate text-caption text-muted">4 kỹ năng · khoảng 2 giờ 45 phút · {m.reading}</div>
           </RowLink>
         ))}
       </Card>
@@ -203,7 +205,7 @@ function Practice({ pack, format, o }: { pack: IeltsPack; format: IeltsFormat; o
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="Tìm chủ đề…"
-                  className="h-11 w-full rounded-control border border-line bg-surface-2 pl-9 pr-3 text-base outline-none focus:border-accent"
+                  className="h-11 w-full rounded-control border border-line bg-surface-2 pl-9 pr-3 text-body-lg outline-none focus:border-accent"
                 />
               </label>
             )}
@@ -220,7 +222,7 @@ function Practice({ pack, format, o }: { pack: IeltsPack; format: IeltsFormat; o
               {!shown.length && <p className="p-4 text-sm text-muted">Không có đề nào khớp “{q}”.</p>}
             </Card>
             {shown.length > 60 && (
-              <p className="mt-1 px-1 text-xs text-faint">Hiện 60/{shown.length} đề – gõ để tìm thêm.</p>
+              <p className="mt-1 px-1 text-caption text-faint">Hiện 60/{shown.length} đề – gõ để tìm thêm.</p>
             )}
           </>
         )}
@@ -241,7 +243,7 @@ function History({ o, target }: { o: Overview; target: number | null }) {
     <div>
       <SectionTitle
         action={
-          <Link to="/ielts/history" className="text-xs font-medium text-accent">
+          <Link to="/ielts/history" className="text-caption font-medium text-accent">
             Xem tất cả
           </Link>
         }
@@ -286,7 +288,7 @@ export function AttemptList({ attempts, target }: { attempts: Overview['attempts
               <M.icon className="size-4 shrink-0 text-muted" />
               <span className="truncate text-sm">{a.title}</span>
             </div>
-            <div className="text-xs text-faint">
+            <div className="text-caption text-faint">
               {new Date(a.createdAt).toLocaleDateString('vi-VN')}
               {a.raw !== null && ` · ${a.raw}/${a.outOf} câu đúng`}
               {a.mockId && ' · thi thử'}
@@ -323,7 +325,7 @@ function BandGuide({ open, onClose }: { open: boolean; onClose: () => void }) {
             </div>
           ))}
         </dl>
-        <p className="text-xs text-faint">
+        <p className="text-caption text-faint">
           Đây là tóm tắt của B&T English, không phải bảng mô tả band chính thức. Band của Viết/Nói do AI ước lượng.
         </p>
       </div>

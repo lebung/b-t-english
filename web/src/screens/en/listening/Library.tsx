@@ -215,7 +215,7 @@ function TrackCard({ t, onOpen }: { t: TrackSummary; onOpen: () => void }) {
         </div>
         <FavoriteButton kind="listening" refId={t.id} title={t.title} />
       </div>
-      <div className="mt-2 flex items-center gap-3 text-xs text-faint">
+      <div className="mt-2 flex items-center gap-3 text-caption text-faint">
         <span className="inline-flex items-center gap-1">
           <Clock className="size-3.5" />~{formatDuration(t.estSeconds)}
         </span>
@@ -304,7 +304,7 @@ function GenerateSheet({
         </div>
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="mb-1.5 block text-[0.8125rem] text-muted">Trình độ</span>
+            <span className="mb-1.5 block text-footnote text-muted">Trình độ</span>
             <select value={cefr} onChange={(e) => setCefr(e.target.value as Cefr)} className={SELECT}>
               {CEFR_LEVELS.map((c) => (
                 <option key={c} value={c}>
@@ -314,7 +314,7 @@ function GenerateSheet({
             </select>
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[0.8125rem] text-muted">Giọng</span>
+            <span className="mb-1.5 block text-footnote text-muted">Giọng</span>
             <select
               value={accent}
               onChange={(e) => setAccent(e.target.value as ListeningTrack['accent'])}

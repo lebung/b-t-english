@@ -168,7 +168,6 @@ export function DictationStage({
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="primary"
-            size="sm"
             icon={<Play className="size-4" />}
             onClick={() => void player.playLine(idx)}
             data-testid="dictation-play-line"
@@ -186,7 +185,7 @@ export function DictationStage({
             Chậm hơn
           </Button>
           {speaker && track.speakers.length > 1 && <Chip>{speaker.name}</Chip>}
-          {state.attempts > 0 && <span className="text-xs text-faint">Lần thử: {state.attempts}</span>}
+          {state.attempts > 0 && <span className="text-caption text-faint">Lần thử: {state.attempts}</span>}
         </div>
 
         {variant === 'dictation' ? (
@@ -214,7 +213,7 @@ export function DictationStage({
           />
         ) : (
           gap && (
-            <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-3 text-[1.0625rem] leading-relaxed">
+            <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-3 text-body-lg leading-relaxed">
               {gap.tokens.map((tok, ti) => {
                 const bi = gap.blanks.findIndex((b) => b.index === ti)
                 const blank = gap.blanks[bi]
@@ -336,7 +335,7 @@ export function DictationStage({
 // Diff theo từ; từ đúng ẩn tới khi đúng hoặc xem đáp án
 function DiffView({ tokens, showExpected }: { tokens: DiffToken[]; showExpected: boolean }) {
   return (
-    <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-2 font-mono text-[0.9375rem] leading-relaxed">
+    <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-2 font-mono text-body leading-relaxed">
       {tokens.map((t, i) => {
         if (t.status === 'ok')
           return (
@@ -348,7 +347,7 @@ function DiffView({ tokens, showExpected }: { tokens: DiffToken[]; showExpected:
           return (
             <span key={i} className="text-warning underline decoration-wavy underline-offset-4">
               {t.typed}
-              {showExpected && <span className="ml-1 text-xs text-muted">({t.expected})</span>}
+              {showExpected && <span className="ml-1 text-caption text-muted">({t.expected})</span>}
             </span>
           )
         if (t.status === 'extra')

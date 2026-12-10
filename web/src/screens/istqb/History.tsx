@@ -123,7 +123,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
           icon={p.result.comparable ? CheckCircle2 : TriangleAlert}
           title={p.result.comparable ? 'Hai bài so sánh được trực tiếp' : 'Hạn chế khi so sánh'}
         >
-          <p className="text-xs text-muted">
+          <p className="text-caption text-muted">
             Chung {Math.round(p.result.loOverlap * 100)}% LO · {p.result.sharedQuestions} câu lặp lại
           </p>
           {p.result.limitations.length > 0 && (
@@ -142,7 +142,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
         subtitle={`${modeLabel(first)} ${dateVi(first.submittedAt)} → ${modeLabel(lastA)} ${dateVi(lastA.submittedAt)} · thanh mờ là bài đầu`}
       >
         <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="font-display text-2xl font-semibold tabular-nums">
+          <span className="font-display text-title font-semibold tabular-nums">
             <span className="text-faint">{first.pct}%</span> → {lastA.pct}%
           </span>
           <Delta value={lastA.pct - first.pct} unit=" điểm %" className="text-sm" />
@@ -218,7 +218,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
                 <span className="flex-1 tabular-nums text-muted">
                   {c.before.correct}/{c.before.answered} → {c.after.correct}/{c.after.answered}
                 </span>
-                <span className="text-xs">{TREND_VI[c.trend]}</span>
+                <span className="text-caption">{TREND_VI[c.trend]}</span>
               </button>
             </li>
           ))}
@@ -228,7 +228,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
       <Panel title="Bảng số liệu" icon={Table2} subtitle="Vuốt ngang để xem hết các cột">
         <div className="-mx-4 overflow-x-auto px-4">
           <table className="w-max min-w-full text-sm">
-            <thead className="text-left text-xs text-muted">
+            <thead className="text-left text-caption text-muted">
               <tr>
                 <th className="sticky left-0 bg-surface py-1.5 pr-2 font-medium">Bài</th>
                 <th className="px-1.5 font-medium">Điểm</th>
@@ -249,7 +249,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
             <tbody>
               {cmp.attempts.map((a) => (
                 <tr key={a.id} className="border-t border-line tabular-nums">
-                  <td className="sticky left-0 bg-surface py-1.5 pr-2 text-xs whitespace-nowrap">
+                  <td className="sticky left-0 bg-surface py-1.5 pr-2 text-caption whitespace-nowrap">
                     {modeLabel(a)}
                     <span className="block text-faint">{dateVi(a.submittedAt)}</span>
                   </td>
@@ -287,7 +287,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
                 <div className="mb-1.5 font-semibold">
                   {modeLabel(a)} · {dateVi(a.submittedAt)}
                 </div>
-                <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+                <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-caption">
                   <div>
                     <dt className="text-muted">Thời gian làm</dt>
                     <dd className="tabular-nums">{mmss(a.durationSec)}</dd>
@@ -342,7 +342,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
                 <span className="flex-1 tabular-nums text-muted">
                   {c.before.correct}/{c.before.answered} → {c.after.correct}/{c.after.answered}
                 </span>
-                <span className="text-xs">{TREND_VI[c.trend]}</span>
+                <span className="text-caption">{TREND_VI[c.trend]}</span>
               </div>
             ))}
         </div>
@@ -488,7 +488,7 @@ export default function IstqbHistory() {
         </Empty>
       ) : (
         <Card className="overflow-hidden p-0">
-          <div className="flex items-center justify-between border-b border-line px-4 py-2 text-xs text-muted">
+          <div className="flex items-center justify-between border-b border-line px-4 py-2 text-caption text-muted">
             <span>{list.length} bài · mới nhất ở trên</span>
             <span>Δ so với bài trước cùng loại</span>
           </div>
@@ -536,13 +536,13 @@ export default function IstqbHistory() {
                         <Chip tone={a.passed ? 'success' : 'danger'}>{a.passed ? 'Đạt' : 'Chưa đạt'}</Chip>
                         <Chip tone="accent">{modeLabel(a)}</Chip>
                       </span>
-                      <span className="mt-0.5 block text-xs tabular-nums text-muted">
+                      <span className="mt-0.5 block text-caption tabular-nums text-muted">
                         đúng {a.correct} · sai {a.wrong} · bỏ {a.skipped} · {mmss(a.durationSec)}
                       </span>
-                      <span className="block text-xs text-faint">{fmtDate(a.submittedAt, lang)}</span>
+                      <span className="block text-caption text-faint">{fmtDate(a.submittedAt, lang)}</span>
                     </span>
                     {d === null ? (
-                      <span className="shrink-0 text-xs text-faint">lần đầu</span>
+                      <span className="shrink-0 text-caption text-faint">lần đầu</span>
                     ) : (
                       <Delta value={d} unit="%" />
                     )}

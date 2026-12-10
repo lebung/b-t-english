@@ -201,7 +201,7 @@ export default function IstqbTutor() {
           </Notice>
         )}
         {err && <Notice tone="danger">{err}</Notice>}
-        <p className="px-1 text-[0.6875rem] text-faint">Gia sư không thay thế syllabus chính thức.</p>
+        <p className="px-1 text-caption text-faint">Gia sư không thay thế syllabus chính thức.</p>
         <div ref={bottom} />
       </div>
 
@@ -255,7 +255,7 @@ export default function IstqbTutor() {
                 )}
               >
                 <span className="line-clamp-2">{t.title}</span>
-                <span className="mt-1 flex justify-between text-xs text-faint">
+                <span className="mt-1 flex justify-between text-caption text-faint">
                   <span>{t.messages} tin</span>
                   <span>{fmtDate(t.updatedAt, lang)}</span>
                 </span>

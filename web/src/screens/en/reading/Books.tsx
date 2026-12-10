@@ -112,7 +112,7 @@ export function BooksTab() {
           />
         </div>
         {week && (
-          <p className="mt-2 text-xs text-muted">
+          <p className="mt-2 text-caption text-muted">
             7 ngày qua: {week.chapters} chương, {week.words.toLocaleString('vi-VN')} từ, {week.minutes} phút · đạt mục
             tiêu {week.goalDays}/7 ngày
             {week.prevWords > 0 &&
@@ -127,7 +127,7 @@ export function BooksTab() {
         <Stat label="Tốc độ" value={stats.averageWpm ?? '—'} hint="từ/phút" />
       </div>
       {stats.quizTotal > 0 && (
-        <p className="px-1 text-xs text-faint">
+        <p className="px-1 text-caption text-faint">
           Câu hỏi chương: đúng {stats.quizCorrect}/{stats.quizTotal} (
           {Math.round((stats.quizCorrect / stats.quizTotal) * 100)}%)
         </p>
@@ -178,14 +178,14 @@ export function BooksTab() {
                 <span className="min-w-0 flex-1 truncate font-semibold">{b.title}</span>
                 <Chip tone="accent">{b.cefr}</Chip>
               </div>
-              {b.author && <div className="truncate text-xs text-muted">{b.author}</div>}
+              {b.author && <div className="truncate text-caption text-muted">{b.author}</div>}
               <div className="mt-1.5 flex items-center gap-2">
                 <ProgressBar
                   value={b.chapters ? b.chaptersDone / b.chapters : 0}
                   tone={b.chaptersDone >= b.chapters ? 'success' : 'accent'}
                   className="flex-1"
                 />
-                <span className="text-xs text-muted">
+                <span className="text-caption text-muted">
                   {b.chaptersDone}/{b.chapters} chương
                 </span>
               </div>
@@ -245,7 +245,7 @@ function GoalSheet({ open, goal, onClose }: { open: boolean; goal: BookGoal; onC
             </button>
           ))}
         </div>
-        <p className="text-xs text-faint">Chỉ tính chương đọc xong trong sách. Mục tiêu lưu trên máy này.</p>
+        <p className="text-caption text-faint">Chỉ tính chương đọc xong trong sách. Mục tiêu lưu trên máy này.</p>
         <Button variant="primary" size="lg" className="w-full" onClick={() => void save()}>
           Lưu mục tiêu
         </Button>

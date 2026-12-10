@@ -122,7 +122,7 @@ export function ReaderSettingsButton({
               label="Hiện tóm tắt tiếng Việt trước khi đọc"
             />
           )}
-          <p className="text-xs text-faint">Giao diện đọc theo chế độ sáng/tối của app.</p>
+          <p className="text-caption text-faint">Giao diện đọc theo chế độ sáng/tối của app.</p>
         </div>
       </Sheet>
     </>

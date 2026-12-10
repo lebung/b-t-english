@@ -14,7 +14,7 @@ function BugQuestion({ item, onDone }: { item: BugItem; onDone: (ok: boolean) =>
   return (
     <div className="space-y-3">
       {item.whole ? (
-        <div className="font-code text-xs text-muted">{item.signature}</div>
+        <div className="font-code text-caption text-muted">{item.signature}</div>
       ) : (
         <NumberedCode code={`${item.signature} {\n    …\n}`} />
       )}
@@ -32,7 +32,7 @@ function BugQuestion({ item, onDone }: { item: BugItem; onDone: (ok: boolean) =>
               disabled={checked}
               onClick={() => setPicked(i)}
               className={cx(
-                'flex min-h-11 w-full items-start gap-2 rounded-control border px-2 py-2 text-left font-code text-[0.8125rem]',
+                'flex min-h-11 w-full items-start gap-2 rounded-control border px-2 py-2 text-left font-code text-footnote',
                 state === 'bad'
                   ? 'border-success/60 bg-success/10'
                   : state === 'wrong'
@@ -60,11 +60,11 @@ function BugQuestion({ item, onDone }: { item: BugItem; onDone: (ok: boolean) =>
             <Chip tone={item.type === 'compile' ? 'warning' : 'accent'}>
               {item.type === 'compile' ? 'Lỗi biên dịch' : 'Lỗi logic'}
             </Chip>
-            <code className="font-code text-xs text-muted">{item.message}</code>
+            <code className="font-code text-caption text-muted">{item.message}</code>
           </div>
           {item.vi && <p className="leading-relaxed">{item.vi}</p>}
-          <div className="text-xs text-muted">Lời giải mẫu viết:</div>
-          <pre className="overflow-x-auto rounded-control bg-bg px-2 py-1.5 font-code text-[0.78rem]">
+          <div className="text-caption text-muted">Lời giải mẫu viết:</div>
+          <pre className="overflow-x-auto rounded-control bg-bg px-2 py-1.5 font-code text-footnote">
             {item.fixed.trim()}
           </pre>
           <Button variant="primary" className="w-full" onClick={() => onDone(picked === item.bad)}>
@@ -152,7 +152,7 @@ export function Drill({ slug, name, exemplar }: { slug: string; name: string; ex
               thích tiếng Việt.
             </li>
           </ul>
-          <p className="text-xs text-faint">
+          <p className="text-caption text-faint">
             Nên làm sau khi đã thử tự viết, vì câu hỏi để lộ lời giải. Ngày luyện tính vào chuỗi ngày học (không cộng
             XP).
           </p>

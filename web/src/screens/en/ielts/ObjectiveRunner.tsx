@@ -177,7 +177,7 @@ export function ObjectiveRunner({
 
       <Sheet open={grid} onClose={() => setGrid(false)} title="Các câu hỏi">
         <AnswerGrid total={total} first={numbers[0] ?? 1} answers={answers} onJump={jump} />
-        <p className="mt-3 text-xs text-muted">Ô đậm là câu đã trả lời. Bấm số câu để tới câu đó.</p>
+        <p className="mt-3 text-caption text-muted">Ô đậm là câu đã trả lời. Bấm số câu để tới câu đó.</p>
       </Sheet>
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Nộp phần thi này?">
         <p className="text-sm text-muted">
@@ -208,12 +208,12 @@ function Passage({ passage }: { passage: ReadingPassageView }) {
   return (
     <Card>
       <h2 className="font-display text-lg font-semibold">{passage.title}</h2>
-      <p className="mb-3 text-xs text-faint">{passage.words} từ</p>
+      <p className="mb-3 text-caption text-faint">{passage.words} từ</p>
       {passage.texts.map((t) => (
         <div key={t.id} className="mb-4 space-y-3">
           {t.heading && <h3 className="font-semibold">{t.heading}</h3>}
           {t.paragraphs.map((p) => (
-            <p key={p.id} className="text-[0.9375rem] leading-relaxed">
+            <p key={p.id} className="text-body leading-relaxed">
               {/^[A-Z]$/.test(p.id) && <span className="mr-2 font-semibold text-accent">{p.id}</span>}
               {p.text}
             </p>
@@ -257,7 +257,7 @@ function PartPlayer({ part, once }: { part: ListeningPartView; once: boolean }) 
     <Card className="space-y-3">
       <div className="text-sm">
         <div className="font-medium">{part.title}</div>
-        <div className="text-xs text-muted">
+        <div className="text-caption text-muted">
           {state === 'playing'
             ? `Đang phát… câu ${Math.max(1, line + 1)}/${part.lines.length}`
             : state === 'done'

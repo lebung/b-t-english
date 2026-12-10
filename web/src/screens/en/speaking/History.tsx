@@ -122,7 +122,7 @@ function SessionCard({
     <div className="rounded-card border border-line bg-surface">
       <button className="flex min-h-14 w-full items-start gap-2 px-3 py-2.5 text-left" onClick={onToggle}>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1 text-xs text-muted">
+          <div className="flex flex-wrap items-center gap-1 text-caption text-muted">
             <span>{fmtDate(s.createdAt)}</span>
             <Chip>{MODE_LABEL[s.mode] ?? s.mode}</Chip>
             {s.feedback && <Chip tone="accent">{s.feedback.cefrEstimate}</Chip>}
@@ -134,7 +134,7 @@ function SessionCard({
           {s.measured.wordAccuracy !== null && (
             <div className="text-sm font-semibold tabular-nums">{Math.round(s.measured.wordAccuracy * 100)}%</div>
           )}
-          <div className="text-xs text-muted tabular-nums">{s.measured.speakingSec}s</div>
+          <div className="text-caption text-muted tabular-nums">{s.measured.speakingSec}s</div>
           <ChevronDown className={cx('ml-auto size-4 text-muted transition', open && 'rotate-180')} />
         </div>
       </button>

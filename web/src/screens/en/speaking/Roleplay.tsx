@@ -147,7 +147,7 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
               <Button variant="primary" size="lg" onClick={start}>
                 Bắt đầu hội thoại
               </Button>
-              <p className="text-xs text-faint">Mỗi lượt trả lời của nhân vật dùng một lượt AI.</p>
+              <p className="text-caption text-faint">Mỗi lượt trả lời của nhân vật dùng một lượt AI.</p>
             </div>
           ) : (
             messages.map((m, i) => (
@@ -182,7 +182,7 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
                     <div className="rounded-card border border-warning/30 bg-warning/10 px-3 py-2 text-sm">
                       <span className="text-danger line-through">{m.correction.original}</span> →{' '}
                       <span className="font-medium text-success">{m.correction.better}</span>
-                      <p className="text-xs text-muted">{m.correction.explanationVi}</p>
+                      <p className="text-caption text-muted">{m.correction.explanationVi}</p>
                     </div>
                   )}
                 </div>
@@ -258,7 +258,7 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
               </form>
             )}
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs text-muted">Đã nói {userTurns} lượt</span>
+              <span className="text-caption text-muted">Đã nói {userTurns} lượt</span>
               <Button
                 size="sm"
                 variant={ended ? 'primary' : 'secondary'}

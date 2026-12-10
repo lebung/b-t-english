@@ -74,7 +74,7 @@ export default function VocabHome() {
           <div className="min-w-0 flex-1">
             <div className="text-sm text-muted">Đến hạn ôn bây giờ</div>
             <div className="font-display text-3xl font-semibold">{stats.dueNow}</div>
-            <div className="text-xs text-faint">
+            <div className="text-caption text-faint">
               Hôm nay: {stats.dueToday} từ · đã ôn {stats.reviewsToday} lượt
             </div>
           </div>
@@ -129,7 +129,7 @@ export default function VocabHome() {
         <NavTile to="/vocab/dictionary" icon={<BookA className="size-5" />} title="Từ điển" hint="Tra offline + AI" />
       </div>
 
-      <h2 className="px-1 pt-2 text-[0.8125rem] font-semibold text-muted">Kho từ của bạn</h2>
+      <h2 className="px-1 pt-2 text-footnote font-semibold text-muted">Kho từ của bạn</h2>
       {items.length === 0 ? (
         <Empty
           icon={<BookA className="size-8" />}
@@ -218,7 +218,7 @@ export default function VocabHome() {
               </select>
             )}
           </div>
-          <div className="flex items-center justify-between px-1 text-xs text-faint">
+          <div className="flex items-center justify-between px-1 text-caption text-faint">
             <span>{list.length} từ</span>
             {filtered && (
               <button className="h-11 px-2 text-sm text-accent" onClick={clear}>
@@ -255,7 +255,7 @@ function NavTile({ to, icon, title, hint }: { to: string; icon: ReactNode; title
       <span className="text-accent">{icon}</span>
       <span className="min-w-0">
         <span className="block truncate text-sm font-semibold">{title}</span>
-        <span className="block truncate text-xs text-faint">{hint}</span>
+        <span className="block truncate text-caption text-faint">{hint}</span>
       </span>
     </Link>
   )

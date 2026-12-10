@@ -76,7 +76,10 @@ function Pattern({ text }: { text: string }) {
         .filter(Boolean)
         .map((p, i) =>
           p.startsWith('{') && p.endsWith('}') ? (
-            <span key={i} className="mx-0.5 rounded-control bg-accent/15 px-1.5 py-0.5 font-mono text-xs text-accent">
+            <span
+              key={i}
+              className="mx-0.5 rounded-control bg-accent/15 px-1.5 py-0.5 font-mono text-caption text-accent"
+            >
               {p.slice(1, -1)}
             </span>
           ) : (
@@ -153,7 +156,7 @@ export default function Lesson() {
   return (
     <div>
       <Card>
-        <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+        <div className="flex flex-wrap items-center gap-1.5 text-caption text-muted">
           <CefrChip level={d.cefr} />
           <span>{d.levelTitle}</span>
           <span>·</span>
@@ -161,7 +164,7 @@ export default function Lesson() {
             {d.unit.icon} {d.unit.title}
           </span>
         </div>
-        <h1 className="mt-2 font-display text-xl font-semibold">{d.title}</h1>
+        <h1 className="mt-2 font-display text-subtitle font-semibold">{d.title}</h1>
         {d.description && <p className="mt-1 text-sm text-muted">{d.description}</p>}
         {d.completed && (
           <div className="mt-3 flex items-center gap-2">
@@ -222,11 +225,11 @@ export default function Lesson() {
         )}
         {d.relatedGrammar.length > 0 && (
           <div className="mt-3 border-t border-line pt-3">
-            <div className="mb-2 text-xs text-faint">Học kỹ hơn ở Vương quốc Ngữ pháp</div>
+            <div className="mb-2 text-caption text-faint">Học kỹ hơn ở Vương quốc Ngữ pháp</div>
             <div className="flex flex-wrap gap-2">
               {d.relatedGrammar.map((g) => (
                 <Button key={g.id} size="sm" onClick={() => navigate(`/grammar/${g.id}`)}>
-                  <span className="font-mono text-xs text-accent">{g.cefr}</span> {g.title}
+                  <span className="font-mono text-caption text-accent">{g.cefr}</span> {g.title}
                 </Button>
               ))}
             </div>
@@ -270,9 +273,9 @@ export default function Lesson() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline gap-1.5">
                   <span className="font-semibold">{w.word}</span>
-                  {w.ipa && <span className="truncate font-mono text-xs text-faint">{w.ipa}</span>}
+                  {w.ipa && <span className="truncate font-mono text-caption text-faint">{w.ipa}</span>}
                 </div>
-                {w.meaningVi && <div className="truncate text-xs text-muted">{w.meaningVi}</div>}
+                {w.meaningVi && <div className="truncate text-caption text-muted">{w.meaningVi}</div>}
               </div>
               {w.saved && <Layers className="size-4 shrink-0 text-success" aria-label="Đã có trong kho từ" />}
             </div>
@@ -292,10 +295,10 @@ export default function Lesson() {
               <ListChecks className="mt-0.5 size-4 shrink-0 text-muted" />
               <span className="flex-1">
                 {ACTIVITY_VI[a.type] ?? a.type}
-                {a.scenario && <span className="block text-xs text-faint">{a.scenario}</span>}
-                {a.goal && <span className="block text-xs text-faint">{a.goal}</span>}
+                {a.scenario && <span className="block text-caption text-faint">{a.scenario}</span>}
+                {a.goal && <span className="block text-caption text-faint">{a.goal}</span>}
               </span>
-              <span className="font-mono text-xs text-faint">×{a.count}</span>
+              <span className="font-mono text-caption text-faint">×{a.count}</span>
             </li>
           ))}
         </ul>
@@ -333,7 +336,7 @@ export default function Lesson() {
           Bài sau <ArrowRight className="size-4" />
         </Button>
       </div>
-      <p className="mt-2 text-center text-xs text-faint">{COURSE_ATTRIBUTION}</p>
+      <p className="mt-2 text-center text-caption text-faint">{COURSE_ATTRIBUTION}</p>
 
       {!d.completed && (
         <div className="pb-safe sticky bottom-0 -mx-4 mt-4 border-t border-line bg-bg/95 px-4 pt-2 backdrop-blur">

@@ -37,7 +37,7 @@ function Start() {
           {CERT_EXAM.questions} câu, {CERT_EXAM.minutes} phút, đạt từ {CERT_EXAM.passPercent}%. Số câu mỗi mảng theo tỷ
           lệ của đề thật; chỉ chấm khi nộp. Có thể thoát giữa chừng và làm tiếp sau (đồng hồ dừng khi thoát).
         </p>
-        <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-muted">
+        <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-caption text-muted">
           {CERT_AREAS.map((a) => (
             <li key={a.id} className="flex justify-between gap-2">
               <span className="truncate">{a.title}</span>
@@ -174,7 +174,7 @@ function Runner() {
           <span className="text-sm font-semibold">
             Câu {i + 1}/{total}
           </span>
-          <span className="text-xs text-muted">· đã làm {answered}</span>
+          <span className="text-caption text-muted">· đã làm {answered}</span>
           <span className="flex-1" />
           <span
             className={cx(

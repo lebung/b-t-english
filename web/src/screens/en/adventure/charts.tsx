@@ -108,7 +108,7 @@ export function LineChart({
   const shown = active !== null ? data[active] : data[data.length - 1]
   return (
     <div>
-      <div className="mb-1 flex items-baseline justify-between text-xs">
+      <div className="mb-1 flex items-baseline justify-between text-caption">
         <span className="text-muted">{shown?.label}</span>
         <span className="font-mono font-semibold">{shown ? format(shown.value) : ''}</span>
       </div>
@@ -122,7 +122,7 @@ export function LineChart({
           </g>
         ))}
       </svg>
-      <div className="mt-1 flex justify-between font-mono text-[0.625rem] text-faint">
+      <div className="mt-1 flex justify-between font-mono text-caption text-faint">
         <span>min {format(Math.min(...data.map((d) => d.value)))}</span>
         <span>max {format(Math.max(...data.map((d) => d.value)))}</span>
       </div>
@@ -148,7 +148,7 @@ export function HBarChart({
         <li key={d.key}>
           <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
             <span>{d.label}</span>
-            <span className="font-mono text-xs text-muted">
+            <span className="font-mono text-caption text-muted">
               {format(d.value)}
               {d.sub ? ` · ${d.sub}` : ''}
             </span>
@@ -218,7 +218,7 @@ export function Heatmap({ cols, title }: { cols: HeatCell[][]; title: string }) 
           ),
         )}
       </svg>
-      <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted">
+      <div className="mt-2 flex items-center justify-between gap-2 text-caption text-muted">
         <span className={cx('min-h-5', !picked && 'text-faint')}>
           {picked
             ? `${picked.date.slice(8)}/${picked.date.slice(5, 7)}: ${Math.round(picked.minutes)} phút · ${picked.xp} XP`
