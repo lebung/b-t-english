@@ -29,6 +29,7 @@ import type { AttemptItem, AttemptRecord } from '@modules/istqb/shared/types'
 import type { ExplanationReport } from '@modules/istqb/shared/views'
 import { chapterLabel, ISTQB_TERMS, kLabel } from '@shared/istqbLabels'
 import { readExamLang } from '@shared/istqbExamLang'
+import { runningAttemptText } from '@shared/focusExit'
 import { usePageTitle } from '../../components/Page'
 import { Callout } from '../../components/panels'
 import { Button, Card, Chip, Empty, Notice, SectionTitle, Segmented, Stat, cx } from '../../components/ui'
@@ -488,8 +489,8 @@ export default function IstqbResult() {
           <SectionTitle>Kiến thức cần cải thiện</SectionTitle>
           <Card padding="rows">
             <p className="py-2 text-caption text-muted" data-testid="istqb-weak-los">
-              {data.weakLos.length} {ISTQB_TERMS.lo} làm sai trong bài này · {CONFIDENCE_VI.low}: một bài chưa đủ để
-              kết luận
+              {data.weakLos.length} {ISTQB_TERMS.lo} làm sai trong bài này · {CONFIDENCE_VI.low}: một bài chưa đủ để kết
+              luận
             </p>
             <ul className="-mx-2 divide-y divide-line">
               {data.weakLos.map((w) => (
@@ -523,11 +524,14 @@ export default function IstqbResult() {
             Đáp án và giải thích của các bài cũ tạm ẩn để bằng chứng "câu chưa gặp" luôn trung thực. Nộp hoặc hủy bài đó
             rồi xem lại.
           </p>
-          <Link to="/istqb/exam" className="mt-3 block">
-            <Button variant="primary" className="w-full">
-              Quay lại bài thi
-            </Button>
-          </Link>
+          <Button
+            variant="primary"
+            className="mt-3 w-full"
+            onClick={() => navigate('/istqb/exam')}
+            data-testid="istqb-result-resume"
+          >
+            {runningAttemptText(lang).resumeShort}
+          </Button>
         </Card>
       ) : (
         <>
@@ -598,7 +602,7 @@ export default function IstqbResult() {
       )}
 
       <Link to="/istqb/practice" className="block">
-        <Button variant="primary" className="w-full">
+        <Button variant={running ? 'secondary' : 'primary'} className="w-full">
           Làm bài khác
         </Button>
       </Link>

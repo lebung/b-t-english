@@ -1,10 +1,14 @@
-// Chọn loại bài: đề thi thử chuẩn 40 câu, luyện thích ứng, chẩn đoán điểm yếu (như desktop)
+// Chọn loại bài: đề thi thử chuẩn 40 câu, luyện thích ứng, chẩn đoán điểm yếu (như desktop).
+// PLAN UX 2.5: các bài thi đứng trước khối cài đặt; có bài dở thì nút bắt đầu không bị tắt mà hỏi
+// "Làm tiếp bài cũ" hay "Hủy bài cũ và bắt đầu đề này".
 import { ClipboardList, FileText, PlayCircle, Stethoscope, Target, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ExamLangPicker } from '../../components/ExamLang'
-import { Button, Card, Notice, Segmented, Sheet, Toggle } from '../../components/ui'
+import { Button, Card, ConfirmDialog, Notice, Segmented, Sheet, Toggle } from '../../components/ui'
+import { useFocusExitText } from '../../components/Focus'
 import { readExamLang } from '@shared/istqbExamLang'
+import { runningAttemptText } from '@shared/focusExit'
 import { LO_BY_ID } from '@modules/istqb/main/content'
 import { aiErrorText } from '../../lib/ai'
 import { questionsFromCache, startAttempt, StartError, weakLos, type StartMode } from '../../lib/istqb'
@@ -77,6 +81,14 @@ export default function IstqbPractice() {
   const [err, setErr] = useState<string | null>(null)
   const [run, setRun] = useState(() => loadRun(userId))
   const [confirmDiscard, setConfirmDiscard] = useState(false)
+  // Bài người học vừa bấm bắt đầu trong lúc có bài dở: chờ chọn làm tiếp bài cũ hay hủy để bắt đầu bài này
+  const [pending, setPending] = useState<{ mode: StartMode; focusLos?: string[]; sampleSet?: string } | null>(null)
+  const lang = useApp((s) => s.lang)
+  const exitText = useFocusExitText()
+  const runText = runningAttemptText(lang, run?.config.title ?? '')
+  // Một nút chính trên màn: "Làm tiếp" khi có bài dở, bài theo LO/chẩn đoán được mở tới, còn lại là đề chuẩn
+  const focusPrimary = !run
+  const standardPrimary = !run && !focusLo && diagLos.length === 0
   const update = (p: Partial<typeof prefs>) => {
     const next = { ...prefs, ...p }
     setPrefs(next)
@@ -101,8 +113,12 @@ export default function IstqbPractice() {
     .sort((a, b) => a.set.localeCompare(b.set))
   const minutes = examLang === 'en' && nonNative ? SYLLABUS.exam.minutesNonNative : SYLLABUS.exam.minutes
 
-  const start = async (mode: StartMode, focusLos?: string[], sampleSet?: string) => {
-    if (!userId || run) return
+  const start = (mode: StartMode, focusLos?: string[], sampleSet?: string) => {
+    if (run) setPending({ mode, focusLos, sampleSet })
+    else void begin(mode, focusLos, sampleSet)
+  }
+  const begin = async (mode: StartMode, focusLos?: string[], sampleSet?: string) => {
+    if (!userId) return
     setBusy(mode + (focusLos ? 'focus' : '') + (sampleSet ?? ''))
     setErr(null)
     let notes: string[] = []
@@ -157,13 +173,13 @@ export default function IstqbPractice() {
           <div className="flex items-start gap-3">
             <PlayCircle className="mt-0.5 size-6 shrink-0 text-accent" />
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold">Bạn đang có bài chưa nộp</div>
+              <div className="text-sm font-semibold">{runText.title}</div>
               <div className="text-caption text-muted">{run.config.title}</div>
             </div>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Button variant="ghost" icon={<Trash2 className="size-4" />} onClick={() => setConfirmDiscard(true)}>
-              Hủy bài
+              {exitText.discard}
             </Button>
             <Button variant="primary" onClick={() => navigate('/istqb/exam')}>
               Làm tiếp
@@ -172,37 +188,37 @@ export default function IstqbPractice() {
         </Card>
       )}
 
-      {focusLo && !run && (
+      {focusLo && (
         <ModeCard
-          primary
+          primary={focusPrimary}
           icon={<Target className="size-5" />}
           title={`Luyện riêng ${focusLo}`}
           body="Bài luyện thích ứng chỉ gồm câu của mục tiêu học (LO) này, ưu tiên câu chưa gặp."
         >
           <Button
-            variant="primary"
+            variant={focusPrimary ? 'primary' : 'secondary'}
             className="w-full"
             loading={busy === 'adaptivefocus'}
-            onClick={() => void start('adaptive', [focusLo])}
+            onClick={() => start('adaptive', [focusLo])}
           >
             Luyện {focusLo}
           </Button>
         </ModeCard>
       )}
 
-      {diagLos.length > 0 && !run && (
+      {diagLos.length > 0 && (
         <ModeCard
-          primary
+          primary={focusPrimary}
           icon={<Stethoscope className="size-5" />}
           title="Chẩn đoán các LO đã chọn"
           body={`${diagLos.join(', ')} – chỉ dùng câu bạn chưa từng làm. Thiếu câu mới thì AI tạo thêm (qua kiểm tra chất lượng) trước khi bắt đầu.`}
         >
           <Button
-            variant="primary"
+            variant={focusPrimary ? 'primary' : 'secondary'}
             className="w-full"
             loading={busy === 'diagnosticfocus'}
             disabled={!!busy}
-            onClick={() => void start('diagnostic', diagLos)}
+            onClick={() => start('diagnostic', diagLos)}
             data-testid="istqb-start-diag"
           >
             Bắt đầu chẩn đoán
@@ -211,41 +227,19 @@ export default function IstqbPractice() {
         </ModeCard>
       )}
 
-      <Card padding="rows">
-        <ExamLangPicker
-          value={examLang}
-          onChange={(v) => setAcct({ istqbLang: v })}
-          extraTime={nonNative}
-          onExtraTime={(v) => {
-            update({ nonNative: v })
-            setAcct({ nonNative: v })
-          }}
-          minutes={SYLLABUS.exam.minutes}
-          minutesNonNative={SYLLABUS.exam.minutesNonNative}
-        />
-        <div className="border-t border-line" />
-        <Toggle
-          checked={prefs.instant}
-          onChange={(v) => update({ instant: v })}
-          label="Xem đáp án ngay sau mỗi câu"
-          hint="Áp dụng cho luyện thích ứng và chẩn đoán. Đề chuẩn luôn chấm khi nộp như thi thật."
-        />
-      </Card>
-
       {err && <Notice tone="danger">{err}</Notice>}
 
       <ModeCard
-        primary
+        primary={standardPrimary}
         icon={<ClipboardList className="size-5" />}
         title="Đề thi thử chuẩn"
         body={`40 câu theo đúng phân bổ chương và cấp K của ISTQB, ${examLang === 'vi' ? 'toàn bộ bằng tiếng Việt' : 'nguyên bản tiếng Anh'}, ${minutes} phút, đạt từ ${SYLLABUS.exam.passScore}/40. Ưu tiên câu bạn chưa gặp. Dùng để đo mức sẵn sàng.`}
       >
         <Button
-          variant="primary"
+          variant={standardPrimary ? 'primary' : 'secondary'}
           className="w-full"
           loading={busy === 'standard'}
-          disabled={!!run}
-          onClick={() => void start('standard')}
+          onClick={() => start('standard')}
           data-testid="istqb-start-standard"
         >
           Thi thử 40 câu
@@ -262,11 +256,16 @@ export default function IstqbPractice() {
           options={[10, 20, 30, 40].map((n) => ({ value: String(n), label: `${n} câu` }))}
           onChange={(v) => update({ size: Number(v) })}
         />
+        <Toggle
+          checked={prefs.instant}
+          onChange={(v) => update({ instant: v })}
+          label="Xem đáp án ngay sau mỗi câu"
+          hint="Áp dụng cho luyện thích ứng và chẩn đoán. Đề chuẩn luôn chấm khi nộp như thi thật."
+        />
         <Button
           className="w-full"
           loading={busy === 'adaptive'}
-          disabled={!!run}
-          onClick={() => void start('adaptive')}
+          onClick={() => start('adaptive')}
           data-testid="istqb-start-adaptive"
         >
           Luyện {prefs.size} câu
@@ -281,13 +280,13 @@ export default function IstqbPractice() {
         <Button
           className="w-full"
           loading={busy === 'diagnostic'}
-          disabled={!!run || done.length === 0}
-          onClick={() => void start('diagnostic')}
+          disabled={done.length === 0}
+          onClick={() => start('diagnostic')}
         >
           Làm bài chẩn đoán
         </Button>
         {busy === 'diagnostic' && busyText && <p className="text-caption text-accent">{busyText}</p>}
-        {done.length === 0 && <p className="text-caption text-faint">Cần nộp ít nhất một bài trước.</p>}
+        {done.length === 0 && <p className="text-caption text-muted">Cần nộp ít nhất một bài trước.</p>}
       </ModeCard>
 
       <ModeCard
@@ -304,33 +303,69 @@ export default function IstqbPractice() {
             key={s.set}
             className="w-full"
             loading={busy === 'sample' + s.set}
-            disabled={!!run}
-            onClick={() => void start('sample', undefined, s.set)}
+            onClick={() => start('sample', undefined, s.set)}
             data-testid={`istqb-start-sample-${s.set}`}
           >
             Đề mẫu {s.set}
             {s.vi ? ' (tiếng Việt)' : ''} · {s.count} câu
           </Button>
         ))}
-        <p className="text-caption text-faint">
+        <p className="text-caption text-muted">
           Ngân hàng câu luyện: {questions.filter((q) => q.status === 'approved' && !q.official).length} câu đã duyệt.
         </p>
       </ModeCard>
 
-      <Sheet open={confirmDiscard} onClose={() => setConfirmDiscard(false)} title="Hủy bài đang làm?">
-        <p className="text-sm text-muted">Bài chưa nộp sẽ bị xóa và không tính vào kết quả.</p>
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button onClick={() => setConfirmDiscard(false)}>Giữ lại</Button>
-          <Button
-            variant="danger"
-            onClick={() => {
-              if (userId) clearRun(userId)
-              setRun(null)
-              setConfirmDiscard(false)
-            }}
-          >
-            Hủy bài
-          </Button>
+      <Card padding="rows">
+        <ExamLangPicker
+          value={examLang}
+          onChange={(v) => setAcct({ istqbLang: v })}
+          extraTime={nonNative}
+          onExtraTime={(v) => {
+            update({ nonNative: v })
+            setAcct({ nonNative: v })
+          }}
+          minutes={SYLLABUS.exam.minutes}
+          minutesNonNative={SYLLABUS.exam.minutesNonNative}
+        />
+      </Card>
+
+      <ConfirmDialog
+        open={confirmDiscard}
+        title={exitText.discardTitle}
+        body={exitText.discardMessage}
+        cancelLabel={exitText.continue}
+        confirmLabel={exitText.discardConfirm}
+        danger
+        onCancel={() => setConfirmDiscard(false)}
+        onConfirm={() => {
+          if (userId) clearRun(userId)
+          setRun(null)
+          setConfirmDiscard(false)
+        }}
+      />
+
+      <Sheet open={!!pending} onClose={() => setPending(null)} title={runText.title}>
+        <div className="space-y-3" data-testid="istqb-running-prompt">
+          <p className="text-muted">{runText.message}</p>
+          <div className="grid gap-2">
+            <Button variant="primary" size="lg" autoFocus onClick={() => navigate('/istqb/exam')}>
+              {runText.resume}
+            </Button>
+            <Button
+              variant="danger"
+              className="h-auto min-h-11 whitespace-normal py-2"
+              onClick={() => {
+                const p = pending
+                if (userId) clearRun(userId)
+                setRun(null)
+                setPending(null)
+                if (p) void begin(p.mode, p.focusLos, p.sampleSet)
+              }}
+              data-testid="istqb-running-replace"
+            >
+              {runText.replace}
+            </Button>
+          </div>
         </div>
       </Sheet>
     </div>

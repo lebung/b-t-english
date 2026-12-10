@@ -653,6 +653,47 @@ export function Sheet({
   )
 }
 
+/**
+ * Hộp xác nhận (cùng tên và API với ConfirmDialog máy tính): Sheet có lời giải thích, nút "quay lại" bên trái
+ * (focus mặc định, nút an toàn) và nút xác nhận bên phải; danger cho thao tác xóa (PLAN 2.5).
+ */
+export function ConfirmDialog({
+  open,
+  title,
+  body,
+  confirmLabel,
+  cancelLabel = 'Quay lại',
+  danger,
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean
+  title: string
+  body: ReactNode
+  confirmLabel: string
+  cancelLabel?: string
+  danger?: boolean
+  onConfirm: () => void
+  onCancel: () => void
+}) {
+  return (
+    <Sheet open={open} onClose={onCancel} title={title}>
+      <div className="space-y-4" data-testid="confirm-dialog">
+        <div className="text-body text-muted">{body}</div>
+        {/* Nhãn dài (cỡ chữ lớn, khổ 320) thì hai nút xuống hai hàng, không bóp chữ */}
+        <div className="flex flex-wrap gap-2 [&>*]:min-w-[8rem] [&>*]:flex-1">
+          <Button autoFocus onClick={onCancel}>
+            {cancelLabel}
+          </Button>
+          <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} data-testid="confirm-dialog-ok">
+            {confirmLabel}
+          </Button>
+        </div>
+      </div>
+    </Sheet>
+  )
+}
+
 // Hàng cuộn ngang chạm mép màn (chip, thẻ nhỏ): không xuống hai hàng, lề 16px như trang
 export function HScroll({ children, className, label }: { children: ReactNode; className?: string; label?: string }) {
   return (
