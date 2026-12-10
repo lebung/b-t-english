@@ -14,10 +14,13 @@ export function PlanList({
   lessons,
   pendingId,
   onStatus,
+  nextId = null,
 }: {
   lessons: PlanLessonView[]
   pendingId: number | null
   onStatus: (id: number, status: PlanLessonView['status']) => void
+  /** Mục đang là Việc tiếp theo ở đầu trang: nền nhấn nhạt và nhãn "Tiếp theo" (như bài tiếp theo của Giáo trình) */
+  nextId?: number | null
 }) {
   const L = useL()
   const tx = useTx()
@@ -31,6 +34,7 @@ export function PlanList({
           const Icon = meta.icon
           const done = l.status === 'done'
           const skipped = l.status === 'skipped'
+          const isNext = l.id === nextId && !done && !skipped
           return (
             <motion.li
               key={l.id}
@@ -44,9 +48,12 @@ export function PlanList({
                   ? 'border-success/25 bg-success/5'
                   : skipped
                     ? 'border-line bg-surface-2/40 opacity-60'
-                    : 'border-line bg-surface-2/60 hover:border-line-strong',
+                    : isNext
+                      ? 'border-accent/30 bg-accent/5 hover:border-accent/50'
+                      : 'border-line bg-surface-2/60 hover:border-line-strong',
               )}
               data-testid={`plan-item-${l.id}`}
+              data-next={isNext || undefined}
             >
               <button
                 onClick={() => onStatus(l.id, done ? 'todo' : 'done')}
@@ -86,6 +93,7 @@ export function PlanList({
                       {l.estimatedMinutes} {L('min', 'phút')}
                     </span>
                     {l.autoDone && <Badge tone="success">{L('done in module', 'đã học ở mục')}</Badge>}
+                    {isNext && <Badge tone="accent">{L('Next', 'Tiếp theo')}</Badge>}
                   </span>
                 </span>
                 {!done && !skipped && (

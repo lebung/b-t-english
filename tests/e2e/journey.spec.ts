@@ -83,7 +83,13 @@ test('dashboard shows today’s plan, quests and the level from placement XP', a
   await go(lq, '/')
   await expect(page.getByTestId('journey-dashboard')).toBeVisible()
   await expect(page.getByTestId('journey-plan')).toBeVisible()
-  await expect(page.getByTestId('journey-skills')).toBeVisible()
+  // PLAN UX 4.2: Việc tiếp theo ở đầu trang, đúng một nút chính; lưới kỹ năng chỉ còn ở Hành trình
+  const next = page.getByTestId('en-next-step')
+  await expect(next).toBeVisible()
+  await expect(next.getByTestId('en-next-step-action')).toBeVisible()
+  await expect(page.locator('main [data-variant="primary"]:visible')).toHaveCount(1)
+  await expect(page.getByTestId('journey-skills')).toHaveCount(0)
+  await expect(page.getByTestId('due-cards')).toHaveCount(0)
 })
 
 test('reading: open a passage, look up a word and save it to the word bank', async () => {
@@ -149,6 +155,25 @@ test('course lesson: walk every step and the lesson marks itself done', async ()
   await page.getByTestId('course-session-done-action').click()
   await expect(page.getByTestId('course-session')).toBeVisible()
   expect(await page.evaluate(() => window.location.hash)).not.toContain('a1-basic-greetings')
+})
+
+// PLAN UX 4.2: bài giáo trình làm dở thì thẻ Việc tiếp theo của trang Hôm nay chính là "Làm tiếp" (không có thẻ riêng)
+test('today: a half-done course lesson becomes the "Continue" next step', async () => {
+  const { page } = lq
+  // Đang ở bài tiếp theo sau bài vừa học: làm xong bước đầu rồi về trang Hôm nay
+  const id = decodeURIComponent((await page.evaluate(() => window.location.hash)).split('/').pop() ?? '')
+  expect(id).not.toBe('')
+  const count = page.getByTestId('course-steps-count')
+  for (let i = 0; i < 20 && !/[1-9]\//.test((await count.textContent()) ?? ''); i++)
+    await page.getByTestId('course-step-next').click()
+  await expect(count).toContainText(/[1-9]\//)
+  await go(lq, '/')
+  const next = page.getByTestId('en-next-step')
+  await expect(next).toHaveAttribute('data-kind', 'resume')
+  await expect(next.getByTestId('en-next-step-action')).toHaveText(/Làm tiếp|Continue/)
+  await next.getByTestId('en-next-step-action').click()
+  await expect(page.getByTestId('course-session')).toBeVisible()
+  expect(await page.evaluate(() => window.location.hash)).toContain(encodeURIComponent(id))
 })
 
 test('XP, level and streak appear in the top bar and on the adventure map', async () => {

@@ -162,7 +162,7 @@ export interface LessonStepsState {
 }
 
 type StepStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
-const defaultStore = (): StepStore | undefined => {
+const defaultStore = (): Storage | undefined => {
   try {
     return globalThis.localStorage
   } catch {
@@ -218,4 +218,24 @@ export function clearLessonSteps(id: string, store: StepStore | undefined = defa
 /** Bước đang làm: bước đầu tiên chưa xong; xong hết thì -1. */
 export function currentStepIndex(steps: readonly LessonStep[], done: readonly LessonStepKind[]): number {
   return steps.findIndex((s) => !done.includes(s.kind))
+}
+
+/** Mọi bài có tiến độ bước trên máy (để trang Hôm nay mời "Làm tiếp"); khóa hỏng thì bỏ qua. */
+export function listLessonSteps(
+  store: (StepStore & Pick<Storage, 'key' | 'length'>) | undefined = defaultStore(),
+): { id: string; state: LessonStepsState }[] {
+  const out: { id: string; state: LessonStepsState }[] = []
+  try {
+    if (!store) return out
+    for (let i = 0; i < store.length; i++) {
+      const key = store.key(i)
+      if (!key?.startsWith(LESSON_STEPS_KEY_PREFIX)) continue
+      const id = key.slice(LESSON_STEPS_KEY_PREFIX.length)
+      const state = id ? loadLessonSteps(id, store) : null
+      if (state) out.push({ id, state })
+    }
+  } catch {
+    /* bộ nhớ bị chặn */
+  }
+  return out
 }

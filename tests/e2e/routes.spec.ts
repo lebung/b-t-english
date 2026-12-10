@@ -126,7 +126,6 @@ test('at 1024×680 skill cards, stat tiles and switches keep their labels, badge
   await page.evaluate(() => window.lq.invoke('settings:update', { uiLanguage: 'en', appMode: 'english' }))
   await page.reload()
   for (const [route, box] of [
-    ['/', '[data-testid="journey-skills"] > div'],
     ['/journey', '[data-testid="journey-skills"] > div'],
     ['/vocabulary', '[data-testid="vocab-stats"] :is([data-testid="stat-tile"], [data-testid="vocab-forecast"])'],
   ] as const) {

@@ -1,22 +1,22 @@
-// Trang chủ: chào, chuỗi/XP, kế hoạch, nhiệm vụ, thẻ đến hạn, kỹ năng, mẹo
-import { motion } from 'framer-motion'
+// Trang Hôm nay (Tiếng Anh, PLAN UX 4.2): lời chào → Việc tiếp theo (NextStepCard; có bài dở thì chính thẻ này là
+// "Làm tiếp") → dải số liệu → Kế hoạch hôm nay ngay dưới, cột phải là nhiệm vụ, tuần này, kế hoạch 12 tuần, mẹo.
+// Lưới kỹ năng chỉ còn ở Hành trình; ôn thẻ chỉ nhắc một lần (mục kế hoạch hoặc liên kết của thẻ Việc tiếp theo).
 import {
-  ArrowRight,
+  BookOpen,
   CalendarCheck2,
+  ChevronRight,
   Compass,
-  Flame,
-  History,
+  GraduationCap,
   Layers,
   Lightbulb,
   Map,
   Sparkles,
-  Target,
-  Trophy,
-  Zap,
 } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { PlanLesson } from '@shared/types'
+import { NAMES } from '@shared/names'
+import { NextStepCard, StatStrip, type NextStepLink } from '@/components/learning'
 import {
   Badge,
   Button,
@@ -25,23 +25,53 @@ import {
   EmptyState,
   ErrorState,
   LoadingBlock,
+  PageHeader,
   ProgressBar,
   ProgressRing,
-  Section,
   Skeleton,
 } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp, useLang } from '@/lib/store'
-import { displayRoadmapText } from '@/lib/displayText'
+import { displayPlanTitle, displayRoadmapText } from '@/lib/displayText'
 import { levelTitleBi } from '@modules/game/renderer/lib/meta'
 import type { DashboardData } from '../../contract'
 import { PlanList } from '../components/PlanList'
-import { SkillGrid } from '../components/SkillGrid'
 import { WeeklyChart } from '../components/WeeklyChart'
+import { listLessonSteps } from '../lessonSteps'
+import { latestPartialLesson, pickTodayStep, type TodayTarget } from '../todayStep'
 import { dayPartGreeting, moduleMeta } from '../shared'
 
-// Trang chủ: chào, kế hoạch, nhiệm vụ, thẻ đến hạn, kỹ năng
+type PartialInfo = Parameters<typeof pickTodayStep>[0]['partial']
+
+// Bài giáo trình dở mới nhất trên máy, kèm tên và trạng thái xong lấy từ giáo trình (chỉ gọi khi có tiến độ bước)
+function usePartialLesson(): PartialInfo {
+  const [info, setInfo] = useState<PartialInfo>(null)
+  useEffect(() => {
+    const latest = latestPartialLesson(listLessonSteps())
+    if (!latest) return
+    let live = true
+    api('journey:course', undefined)
+      .then((course) => {
+        for (const level of course.levels)
+          for (const unit of level.units)
+            for (const l of unit.lessons)
+              if (l.id === latest.id) {
+                if (live) setInfo({ id: l.id, title: l.title, completed: l.completed, state: latest.state })
+                return
+              }
+      })
+      .catch(() => {
+        /* không đọc được giáo trình thì không mời làm tiếp */
+      })
+    return () => {
+      live = false
+    }
+  }, [])
+  return info
+}
+
+// Trang chủ Tiếng Anh: việc tiếp theo, kế hoạch hôm nay, nhiệm vụ, tuần này
 export default function DashboardPage() {
   const L = useL()
   const lang = useLang()
@@ -56,9 +86,9 @@ export default function DashboardPage() {
   const toast = useApp((s) => s.toast)
 
   const dash = useApi('journey:dashboard', undefined)
-  const skills = useApi('learner:skills', undefined)
   const quests = useApi('progress:quests', undefined)
   const stats = useApi('progress:stats', undefined)
+  const partial = usePartialLesson()
   const [pendingId, setPendingId] = useState<number | null>(null)
 
   const now = useMemo(() => new Date(), [])
@@ -88,127 +118,199 @@ export default function DashboardPage() {
   const plan = dash.data?.plan
   const activeLessons = plan?.lessons.filter((l) => l.status !== 'skipped') ?? []
   const planPct = activeLessons.length ? (plan?.doneCount ?? 0) / activeLessons.length : 0
+  const step = dash.data ? pickTodayStep({ dash: { ...dash.data, dueCards }, partial, now }) : null
+
+  // Lời và đường dẫn của từng loại việc (cùng lời cho thẻ chính và liên kết phụ)
+  const go = (t: TodayTarget) => {
+    switch (t.type) {
+      case 'lesson':
+        return navigate(`/journey/course/${encodeURIComponent(t.id)}`)
+      case 'book':
+        return navigate(t.route)
+      case 'plan':
+        return navigate(t.item.route)
+      case 'assessment':
+        return navigate('/assessment')
+      case 'roadmap':
+        return navigate('/journey?generate=1')
+      case 'review':
+        return navigate('/vocabulary/review')
+      case 'course':
+        return navigate('/journey/course')
+    }
+  }
+  const linkLabel = (t: TodayTarget): string => {
+    switch (t.type) {
+      case 'lesson':
+      case 'book':
+        return L('Continue', 'Làm tiếp')
+      case 'plan':
+        return displayPlanTitle(t.item.title, lang)
+      case 'assessment':
+        return tx(NAMES.english.placement)
+      case 'roadmap':
+        return L('Create the 12-week plan', 'Tạo kế hoạch 12 tuần')
+      case 'review':
+        return L(`Review ${t.due} cards`, `Ôn ${t.due} thẻ`)
+      case 'course':
+        return L('Open the course', 'Mở giáo trình')
+    }
+  }
+  const card = (() => {
+    if (!step) return null
+    const t = step.target
+    const links: NextStepLink[] = step.links.map((l) => ({ label: linkLabel(l), onClick: () => go(l) }))
+    const base = { kind: step.kind, links, testId: 'en-next-step' as const }
+    switch (t.type) {
+      case 'lesson':
+        return {
+          ...base,
+          icon: <GraduationCap />,
+          title: t.title,
+          why: L(`Course lesson · ${t.done} steps done`, `Bài giáo trình · đã xong ${t.done} bước`),
+          action: L('Continue', 'Làm tiếp'),
+        }
+      case 'book':
+        return {
+          ...base,
+          icon: <BookOpen />,
+          title: t.title,
+          why: L('The book you are reading', 'Sách bạn đang đọc'),
+          action: L('Continue', 'Làm tiếp'),
+        }
+      case 'plan': {
+        const Icon = moduleMeta(t.item.module).icon
+        return {
+          ...base,
+          icon: <Icon />,
+          title: displayPlanTitle(t.item.title, lang),
+          why: L(
+            `${tx(moduleMeta(t.item.module).label)} · today's plan`,
+            `${tx(moduleMeta(t.item.module).label)} · Kế hoạch hôm nay`,
+          ),
+          duration: L(`about ${t.item.estimatedMinutes} min`, `khoảng ${t.item.estimatedMinutes} phút`),
+          action: L('Start', 'Bắt đầu'),
+        }
+      }
+      case 'assessment':
+        return {
+          ...base,
+          icon: <Compass />,
+          title: tx(NAMES.english.placement),
+          why: L(
+            'An adaptive test that places every skill accurately',
+            'Bài kiểm tra thích ứng xếp lớp chính xác từng kỹ năng',
+          ),
+          duration: L('about 15 min', 'khoảng 15 phút'),
+          action: L('Start', 'Bắt đầu'),
+        }
+      case 'roadmap':
+        return {
+          ...base,
+          icon: <Map />,
+          title: L('Create your 12-week plan', 'Tạo kế hoạch 12 tuần'),
+          why: L('12 weeks planned around your goals and interests', '12 tuần theo mục tiêu và sở thích của bạn'),
+          action: L('Create', 'Tạo kế hoạch'),
+        }
+      case 'review':
+        return {
+          ...base,
+          icon: <Layers />,
+          title: L(`Review ${t.due} cards due`, `Ôn ${t.due} thẻ cần ôn`),
+          why: step.planDone
+            ? L(
+                "Today's plan is done – a quick review keeps words fresh",
+                'Đã xong kế hoạch hôm nay – ôn nhanh để nhớ từ lâu',
+              )
+            : L('Spaced repetition keeps words in long-term memory', 'Ôn cách quãng giúp nhớ từ lâu dài'),
+          action: L('Review now', 'Ôn ngay'),
+        }
+      case 'course':
+        return {
+          ...base,
+          icon: <Sparkles />,
+          eyebrow: step.planDone ? L('Plan complete', 'Đã xong kế hoạch hôm nay') : undefined,
+          title: step.planDone
+            ? L('Extra practice now is pure bonus', 'Luyện thêm bây giờ là điểm cộng')
+            : L('Pick a lesson from the course', 'Chọn một bài trong giáo trình'),
+          why: L('Lessons follow your level', 'Bài học theo trình độ của bạn'),
+          action: L('Open the course', 'Mở giáo trình'),
+        }
+    }
+  })()
+
+  // Một câu dưới lời chào: nói về chuỗi ngày học (không nói "đã học xong" khi kế hoạch còn việc)
+  const streakLine = game?.streak.activeToday
+    ? L(
+        `You studied today – your ${game.streak.current}-day streak is safe.`,
+        `Hôm nay bạn đã học – chuỗi ${game.streak.current} ngày được giữ.`,
+      )
+    : (game?.streak.current ?? 0) > 0
+      ? L(
+          `Study today to keep your ${game?.streak.current}-day streak alive.`,
+          `Học hôm nay để giữ chuỗi ${game?.streak.current} ngày nhé.`,
+        )
+      : L('A few focused minutes today is all it takes to start.', 'Chỉ cần vài phút tập trung hôm nay để bắt đầu.')
 
   return (
     <div data-testid="page-journey" className="space-y-6">
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-card border border-line bg-surface p-6 shadow-card md:p-8"
-        data-testid="journey-dashboard"
-      >
-        <div className="relative flex flex-wrap items-center justify-between gap-6">
-          <div className="min-w-0">
-            <div className="text-body text-muted">
-              {fmt.date(now.toISOString(), { weekday: 'long', day: 'numeric', month: 'long' })}
-            </div>
-            <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight md:text-4xl">
+      <div data-testid="journey-dashboard">
+        <PageHeader
+          className="mb-0"
+          meta={fmt.date(now.toISOString(), { weekday: 'long', day: 'numeric', month: 'long' })}
+          title={
+            <>
               {tx(greeting)}
               {name ? (
                 <>
                   , <span className="text-accent">{name}</span>
                 </>
               ) : null}
-            </h1>
-            <p className="mt-2 max-w-xl text-body text-muted">
-              {game?.streak.activeToday
-                ? L(
-                    'You have studied today. Keep the momentum going!',
-                    'Hôm nay bạn đã học rồi. Giữ vững phong độ nhé!',
-                  )
-                : (game?.streak.current ?? 0) > 0
-                  ? L(
-                      `Study today to keep your ${game?.streak.current}-day streak alive.`,
-                      `Học hôm nay để giữ chuỗi ${game?.streak.current} ngày nhé.`,
-                    )
-                  : L(
-                      'A few focused minutes today is all it takes to start.',
-                      'Chỉ cần vài phút tập trung hôm nay để bắt đầu.',
-                    )}
-            </p>
-            {profile?.overallCefr && (
-              <div className="mt-3 flex items-center gap-2 text-caption text-muted">
-                <span>{L('Level now', 'Trình độ hiện tại')}</span>
-                <CefrBadge level={profile.overallCefr} />
-                <ArrowRight className="size-3" />
-                <span>{L('target', 'mục tiêu')}</span>
-                <CefrBadge level={profile.targetCefr} />
-                {profile.targetIelts ? <Badge tone="accent">IELTS {profile.targetIelts.toFixed(1)}</Badge> : null}
-              </div>
-            )}
-          </div>
-          <div className="flex items-center gap-5">
-            <HeroStat
-              icon={<Flame className={game?.streak.activeToday ? 'size-5 text-warning' : 'size-5 text-faint'} />}
-              value={game ? String(game.streak.current) : '–'}
-              label={L('day streak', 'ngày liên tiếp')}
-            />
-            <div className="h-12 w-px bg-line" />
-            <div className="flex items-center gap-3">
-              <ProgressRing value={game ? game.xpIntoLevel / Math.max(1, game.xpForNextLevel) : 0} size={58}>
-                <span className="font-display text-lg">{game?.level ?? 1}</span>
-              </ProgressRing>
-              <div>
-                <div className="text-body font-semibold">
-                  {game ? tx(levelTitleBi(game.levelTitle)) : L('Explorer', 'Nhà thám hiểm')}
-                </div>
-                <div className="text-caption text-muted tabular-nums">
-                  {game ? `${fmt.number(game.xpIntoLevel)} / ${fmt.number(game.xpForNextLevel)} XP` : '…'}
-                </div>
-              </div>
-            </div>
-            <div className="h-12 w-px bg-line" />
-            <HeroStat
-              icon={<Zap className="size-5 text-accent" />}
-              value={`${game?.todayXp ?? 0}/${dailyGoalXp}`}
-              label={L('XP today', 'XP hôm nay')}
-            />
-          </div>
-        </div>
-      </motion.div>
+            </>
+          }
+          subtitle={streakLine}
+        />
+      </div>
 
-      {dash.data && (!dash.data.lastAssessment || !dash.data.roadmap) && (
-        <div className="grid gap-4 md:grid-cols-2">
-          {!dash.data.lastAssessment && (
-            <Card className="flex items-center gap-4" tone="accent" data-testid="cta-assessment">
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent/15 text-accent">
-                <Compass className="size-6" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="font-semibold">{L('Find your real level', 'Xác định trình độ thật của bạn')}</div>
-                <p className="text-body text-muted">
-                  {L(
-                    'A 15-minute adaptive test sets every skill accurately.',
-                    'Bài kiểm tra thích ứng 15 phút giúp xếp lớp chính xác từng kỹ năng.',
-                  )}
-                </p>
-              </div>
-              <Button variant="primary" onClick={() => navigate('/assessment')}>
-                {L('Start', 'Bắt đầu')}
-              </Button>
-            </Card>
-          )}
-          {!dash.data.roadmap && (
-            <Card className="flex items-center gap-4" data-testid="cta-roadmap">
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent-2/15 text-accent-2">
-                <Map className="size-6" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="font-semibold">{L('Build your 12-week plan', 'Tạo kế hoạch 12 tuần')}</div>
-                <p className="text-body text-muted">
-                  {L(
-                    '12 weeks planned around your goals and interests.',
-                    '12 tuần được thiết kế theo mục tiêu và sở thích của bạn.',
-                  )}
-                </p>
-              </div>
-              <Button onClick={() => navigate('/journey?generate=1')}>{L('Create', 'Tạo')}</Button>
-            </Card>
-          )}
-        </div>
+      {dash.error && !dash.data ? null : card ? (
+        <NextStepCard
+          {...card}
+          action={{ label: card.action, onClick: () => step && go(step.target), testId: 'en-next-step-action' }}
+        />
+      ) : (
+        <Skeleton className="h-24 rounded-card" />
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <StatStrip
+        label={L('Your progress', 'Tiến độ của bạn')}
+        testId="en-today-stats"
+        items={[
+          {
+            label: L('XP today', 'XP hôm nay'),
+            value: `${fmt.number(game?.todayXp ?? 0)}/${fmt.number(dailyGoalXp)}`,
+          },
+          {
+            label: L(`Level ${game?.level ?? 1}`, `Cấp ${game?.level ?? 1}`),
+            value: game ? tx(levelTitleBi(game.levelTitle)) : L('Explorer', 'Nhà thám hiểm'),
+            sub: game ? `${fmt.number(game.xpIntoLevel)}/${fmt.number(game.xpForNextLevel)} XP` : undefined,
+          },
+          ...(profile?.overallCefr
+            ? [
+                {
+                  label: L('Level', 'Trình độ'),
+                  value: <CefrBadge level={profile.overallCefr} />,
+                  sub: (
+                    <span className="flex items-center gap-1.5">
+                      {L('target', 'mục tiêu')} <CefrBadge level={profile.targetCefr} />
+                    </span>
+                  ),
+                },
+              ]
+            : []),
+        ]}
+      />
+
+      <div className="grid items-start gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -232,7 +334,7 @@ export default function DashboardPage() {
                 <Badge tone="accent" className="max-w-full truncate">
                   <CalendarCheck2 className="size-3" />
                   {L(`Week ${dash.data.roadmap.currentWeek}`, `Tuần ${dash.data.roadmap.currentWeek}`)} ·{' '}
-                  {dash.data.roadmap.weekTheme}
+                  {displayRoadmapText(dash.data.roadmap.weekTheme, lang)}
                 </Badge>
               )}
             </div>
@@ -241,22 +343,12 @@ export default function DashboardPage() {
             ) : dash.error ? (
               <ErrorState error={dash.error} onRetry={dash.reload} />
             ) : plan && plan.lessons.length ? (
-              <>
-                <PlanList lessons={plan.lessons} pendingId={pendingId} onStatus={setStatus} />
-                {plan.doneCount > 0 && plan.doneCount === activeLessons.length && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.97 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="mt-4 flex items-center gap-3 rounded-card border border-success/30 bg-success/10 p-3 text-body"
-                  >
-                    <Trophy className="size-5 text-success" />
-                    {L(
-                      'Plan complete! Great work – extra practice now is pure bonus.',
-                      'Hoàn thành kế hoạch! Tuyệt vời – luyện thêm bây giờ là điểm cộng.',
-                    )}
-                  </motion.div>
-                )}
-              </>
+              <PlanList
+                lessons={plan.lessons}
+                pendingId={pendingId}
+                onStatus={setStatus}
+                nextId={step?.kind === 'plan' && step.target.type === 'plan' ? step.target.item.id : null}
+              />
             ) : (
               <EmptyState
                 icon={<Sparkles />}
@@ -269,137 +361,57 @@ export default function DashboardPage() {
             )}
           </Card>
 
-          <Section
-            title={L('Your skills', 'Kỹ năng của bạn')}
-            actions={
-              <Button size="sm" variant="ghost" onClick={() => navigate('/assessment')}>
-                {dash.data?.lastAssessment
-                  ? L('Retake test', 'Kiểm tra lại')
-                  : L('Take placement test', 'Làm bài xếp lớp')}
-              </Button>
-            }
-          >
-            {skills.data ? (
-              <SkillGrid skills={skills.data} />
-            ) : skills.error ? (
-              <ErrorState error={skills.error} onRetry={skills.reload} compact />
+          <Card>
+            <div className="mb-3 flex items-center gap-2 text-body font-semibold text-muted">
+              <Lightbulb className="size-4 text-warning" /> {L('Tip of the day', 'Mẹo hôm nay')}
+            </div>
+            {dash.data ? (
+              <p className="text-body leading-relaxed">{tx(dash.data.tip)}</p>
             ) : (
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-                {Array.from({ length: 6 }, (_, i) => (
-                  <Skeleton key={i} className="h-20" />
-                ))}
-              </div>
+              <Skeleton className="h-12" />
             )}
-          </Section>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card>
-              <div className="mb-3 flex items-center gap-2 text-body font-semibold text-muted">
-                <History className="size-4" /> {L('Continue where you left off', 'Tiếp tục từ lần trước')}
-              </div>
-              {dash.data?.continue ? (
-                <button
-                  className="group flex w-full items-center gap-3 rounded-control p-1 text-left"
-                  onClick={() => dash.data?.continue && navigate(dash.data.continue.route)}
-                  data-testid="continue-item"
-                >
-                  {(() => {
-                    const meta = moduleMeta(dash.data.continue.module)
-                    const Icon = meta.icon
-                    return (
-                      <span
-                        className={`flex size-11 shrink-0 items-center justify-center rounded-control ${meta.tone}`}
-                      >
-                        <Icon className="size-5" />
-                      </span>
-                    )
-                  })()}
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{dash.data.continue.title}</span>
-                    <span className="text-caption text-faint">
-                      {tx(moduleMeta(dash.data.continue.module).label)} · {fmt.relative(dash.data.continue.at)}
-                    </span>
-                  </span>
-                  <ArrowRight className="size-4 text-faint transition group-hover:translate-x-0.5 group-hover:text-text" />
-                </button>
-              ) : (
-                <p className="text-body text-faint">
-                  {L('Your recent lessons will appear here.', 'Bài học gần đây của bạn sẽ hiện ở đây.')}
-                </p>
-              )}
-            </Card>
-            <Card className="relative overflow-hidden">
-              <div className="mb-3 flex items-center gap-2 text-body font-semibold text-muted">
-                <Lightbulb className="size-4 text-warning" /> {L('Tip of the day', 'Mẹo hôm nay')}
-              </div>
-              {dash.data ? (
-                <p className="text-body leading-relaxed">{tx(dash.data.tip)}</p>
-              ) : (
-                <Skeleton className="h-12" />
-              )}
-            </Card>
-          </div>
+          </Card>
         </div>
 
         <div className="space-y-6">
-          <Card tone={dueCards > 0 ? 'accent' : undefined} data-testid="due-cards">
-            <div className="flex items-center gap-4">
-              <div className="flex size-12 items-center justify-center rounded-card bg-emerald-500/12 text-emerald-700 dark:text-emerald-400">
-                <Layers className="size-6" />
-              </div>
-              <div className="flex-1">
-                <div className="font-display text-2xl font-semibold tabular-nums">{dueCards}</div>
-                <div className="text-caption text-muted">{L('flashcards due', 'thẻ cần ôn')}</div>
-              </div>
-              <Button
-                variant={dueCards > 0 ? 'primary' : 'secondary'}
-                size="sm"
-                onClick={() => navigate(dueCards > 0 ? '/vocabulary/review' : '/vocabulary')}
-              >
-                {dueCards > 0 ? L('Review', 'Ôn ngay') : L('Word bank', 'Kho từ')}
-              </Button>
-            </div>
-          </Card>
-
-          <Card>
-            <div className="mb-3 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-body font-semibold text-muted">
-                <Target className="size-4" /> {L('Daily quests', 'Nhiệm vụ hằng ngày')}
-              </div>
+          {/* Nhiệm vụ hằng ngày gọn một khối (chi tiết ở Phiêu lưu): việc từng nhiệm vụ đã nằm trong kế hoạch,
+              nhắc lại ở đây là nhắc hai lần (ôn thẻ) */}
+          <Card data-testid="en-today-quests" onClick={quests.data ? () => navigate('/game') : undefined}>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-body font-semibold text-muted">{L('Daily quests', 'Nhiệm vụ hằng ngày')}</h2>
+              {quests.data && <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />}
             </div>
             {quests.data ? (
-              quests.data.daily.length ? (
-                <ul className="space-y-3">
-                  {quests.data.daily.map((q) => {
-                    const complete = q.completedAt !== null
-                    return (
-                      <li key={q.id}>
-                        <button className="w-full text-left" onClick={() => navigate(q.route || '/')}>
-                          <div className="flex items-center justify-between gap-2 text-body">
-                            <span className={complete ? 'text-muted line-through' : ''}>{L(q.title, q.titleVi)}</span>
-                            <Badge tone={complete ? 'success' : 'accent'}>+{q.xpReward} XP</Badge>
-                          </div>
-                          <ProgressBar
-                            value={q.progress}
-                            max={q.target}
-                            className="mt-1.5 h-1.5"
-                            tone={complete ? 'success' : 'accent'}
-                          />
-                          <div className="mt-1 text-caption text-faint tabular-nums">
-                            {q.progress}/{q.target}
-                          </div>
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : (
-                <p className="text-body text-faint">{L('No quests today.', 'Hôm nay chưa có nhiệm vụ.')}</p>
-              )
+              (() => {
+                const daily = quests.data.daily
+                const doneQ = daily.filter((q) => q.completedAt !== null).length
+                const xpLeft = daily.filter((q) => q.completedAt === null).reduce((n, q) => n + q.xpReward, 0)
+                return daily.length ? (
+                  <>
+                    <p className="mt-2 text-body tabular-nums">
+                      {L(`${doneQ}/${daily.length} done`, `Đã xong ${doneQ}/${daily.length}`)}
+                      {xpLeft > 0 && (
+                        <span className="text-muted">
+                          {' · '}
+                          {L(`+${xpLeft} XP left`, `còn +${xpLeft} XP`)}
+                        </span>
+                      )}
+                    </p>
+                    <ProgressBar
+                      value={doneQ}
+                      max={daily.length}
+                      className="mt-2"
+                      tone={doneQ === daily.length ? 'success' : 'accent'}
+                    />
+                  </>
+                ) : (
+                  <p className="mt-2 text-body text-muted">{L('No quests today.', 'Hôm nay chưa có nhiệm vụ.')}</p>
+                )
+              })()
             ) : quests.error ? (
               <ErrorState error={quests.error} onRetry={quests.reload} compact />
             ) : (
-              <LoadingBlock rows={3} />
+              <LoadingBlock rows={1} />
             )}
           </Card>
 
@@ -435,19 +447,6 @@ export default function DashboardPage() {
           )}
         </div>
       </div>
-    </div>
-  )
-}
-
-// Ô số liệu ở đầu trang
-function HeroStat({ icon, value, label }: { icon: ReactNode; value: string; label: string }) {
-  return (
-    <div className="text-center">
-      <div className="flex items-center justify-center gap-1.5">
-        {icon}
-        <span className="font-display text-2xl font-semibold tabular-nums">{value}</span>
-      </div>
-      <div className="text-caption text-muted">{label}</div>
     </div>
   )
 }
