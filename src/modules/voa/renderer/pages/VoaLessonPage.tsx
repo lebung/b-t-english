@@ -324,9 +324,13 @@ function AudioOnly({ url }: { url: string }) {
   return (
     <div className="flex items-center gap-3 border-t border-line px-4 py-2" data-testid="voa-audio">
       {failed ? (
-        <p className="flex-1 py-1.5 text-body text-muted">
-          {L('The audio cannot be played right now.', 'Không phát được âm thanh lúc này.')}
-        </p>
+        <div className="flex-1">
+          <ErrorState
+            compact
+            error={L('The audio cannot be played right now.', 'Không phát được âm thanh lúc này.')}
+            onRetry={() => setFailed(false)}
+          />
+        </div>
       ) : (
         <Button
           size="sm"

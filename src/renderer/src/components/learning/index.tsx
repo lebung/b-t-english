@@ -1,7 +1,16 @@
 // Widget học dùng chung: nút TTS, tra từ khi bấm, lưu từ, ghi âm, quiz, nhãn AI ước lượng
 import { AnimatePresence, motion } from 'framer-motion'
 import { BookmarkPlus, Check, Heart, Loader2, Mic, Play, Sparkles, Square, Volume2, X } from 'lucide-react'
-import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 import { useNavigate } from 'react-router-dom'
 import { optionOrder } from '@core/shuffle'
 import type { Question } from '@shared/content'
@@ -324,6 +333,19 @@ export function InteractiveText({
   const glossarySet = useMemo(() => new Set((glossary ?? []).map((g) => g.word.toLowerCase())), [glossary])
   const parts = useMemo(() => text.split(TOKEN_RE), [text])
   const wrapRef = useRef<HTMLSpanElement>(null)
+  const popRef = useRef<HTMLSpanElement>(null)
+  // Bảng nghĩa mở dưới từ, canh trái theo từ; từ sát mép phải thì dời sang trái cho vừa vùng nội dung (không tràn ngang)
+  useLayoutEffect(() => {
+    const el = popRef.current
+    if (!open || !el) return
+    el.style.transform = ''
+    const r = el.getBoundingClientRect()
+    // Mép phải là vùng nội dung (clientWidth, không tính thanh cuộn) của khung cuộn chính
+    const box = document.getElementById('main-scroll') ?? document.documentElement
+    const left = box.getBoundingClientRect().left + box.clientLeft
+    const over = r.right - (left + box.clientWidth - 8)
+    if (over > 0) el.style.transform = `translateX(-${Math.ceil(Math.min(over, Math.max(0, r.left - left - 8)))}px)`
+  }, [open])
   // Bấm ra ngoài thì đóng popover
   useEffect(() => {
     if (!open) return
@@ -393,7 +415,7 @@ export function InteractiveText({
             </span>
             <AnimatePresence>
               {open?.key === i && (
-                <span className="absolute top-full left-0 z-40 mt-2 block">
+                <span ref={popRef} className="absolute top-full left-0 z-40 mt-2 block">
                   <WordPopover
                     word={open.word}
                     context={sentenceOf(i)}

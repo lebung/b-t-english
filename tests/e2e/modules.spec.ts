@@ -470,6 +470,25 @@ test('Reader: key words fold away at 1024, saved-word marks can be turned off, w
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-expanded', 'true')
     await expect(side).toBeVisible()
+    await toggle.click()
+    // Từ sát mép phải của cột chữ: bảng nghĩa dời sang trái, không làm trang tràn ngang (monkey seed 303, cổng GĐ4)
+    const edge = await page.evaluate(() => {
+      const tokens = [...document.querySelectorAll<HTMLElement>('[data-testid="page-reading"] [data-token]')]
+      const right = Math.max(...tokens.map((t) => t.getBoundingClientRect().right))
+      return tokens.findIndex((t) => t.getBoundingClientRect().right === right)
+    })
+    const token = page.locator('[data-testid="page-reading"] [data-token]').nth(edge)
+    await token.scrollIntoViewIfNeeded()
+    await token.click()
+    const popover = page.locator('[data-testid="page-reading"] [role="dialog"]')
+    await expect(popover).toBeVisible()
+    const overflow = await page.evaluate(() => {
+      const main = document.getElementById('main-scroll')!
+      return main.scrollWidth - main.clientWidth
+    })
+    expect(overflow).toBeLessThanOrEqual(1)
+    await page.keyboard.press('Escape')
+    await expect(popover).toHaveCount(0)
   } finally {
     await setWindowSize(app, 1360, 860)
   }
