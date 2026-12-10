@@ -1,22 +1,11 @@
-// Tổng quan thói quen: KPI, biểu đồ, bản đồ nhiệt, bất thường
-import {
-  AlertTriangle,
-  CalendarCheck,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Gauge,
-  Layers,
-  MonitorSmartphone,
-  Sparkles,
-  Target,
-  Timer,
-} from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+// Tổng quan thói quen: một dòng số, nhận định AI, điểm cần chú ý, biểu đồ thói quen (lịch học ở Thống kê)
+import { AlertTriangle, ChevronLeft, ChevronRight, Clock, Sparkles } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Badge,
   Button,
+  Callout,
   Card,
   EmptyState,
   ErrorState,
@@ -24,19 +13,17 @@ import {
   LoadingBlock,
   Section,
   SegmentedControl,
-  StatTile,
 } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, useAction, useApi } from '@/lib/api'
-import { useApp } from '@/lib/store'
-import { BarChart, HBarChart, Heatmap } from '../../../game/renderer/charts'
-import { buildHeatmapWeeks } from '../../../game/renderer/charts/heatmapData'
+import { BarChart, HBarChart } from '../../../game/renderer/charts'
 import type { CoachOverview, CoachPeriod } from '../../types'
-import { hourLabel, moduleLabel, PERIOD_LABELS, SKILL_LABELS, WEEKDAYS_MON_FIRST } from '../meta'
-import { DeltaText, RecommendationList, SourceBadge } from './shared'
-import { FirstStudyButton } from '@/components/learning'
+import { hourLabel, PERIOD_LABELS, SKILL_LABELS, WEEKDAYS_MON_FIRST } from '../meta'
+import { RecommendationList, SourceBadge } from './shared'
+import { FirstStudyButton, StatStrip } from '@/components/learning'
 
-const HEATMAP_WEEKS = 17
+// Số ngày học tối thiểu (trong lịch gần đây) trước khi hiện biểu đồ và cảnh báo thói quen
+const MIN_DAYS_FOR_HABITS = 3
 
 // Tab tổng quan: chọn kỳ, nạp dữ liệu
 export function OverviewTab() {
@@ -95,19 +82,16 @@ function OverviewBody({ data, offset, onReload }: { data: CoachOverview; offset:
   const tx = useTx()
   const fmt = useFormat()
   const s = data.stats
-  const d = s.deltas
+  const navigate = useNavigate()
   const min = (n: number) => L(`${fmt.number(n)} min`, `${fmt.number(n)} phút`)
-  const dailyGoal = useApp((st) => st.profile?.dailyMinutes ?? 20)
-  const end = s.to < data.today ? s.to : data.today
-  const heatCols = useMemo(
-    () => buildHeatmapWeeks(end, HEATMAP_WEEKS, data.heatmap, dailyGoal),
-    [end, data.heatmap, dailyGoal],
-  )
   const empty = s.activeDays === 0 && s.appMinutes < 1
+  // Dưới 3 ngày học thì chưa đủ dữ liệu để nhận xét thói quen: không cảnh báo, không biểu đồ (d-en-home-12)
+  const studiedDays = data.heatmap.filter((d) => d.minutes > 0).length
+  const enoughData = studiedDays >= MIN_DAYS_FOR_HABITS
 
   return (
     <>
-      {/* Kỳ chưa có dữ liệu (PLAN UX 3.7): một câu giải thích và một hành động thay cho tám ô số 0 */}
+      {/* Kỳ chưa có dữ liệu (PLAN UX 3.7): một câu giải thích và một hành động */}
       {empty ? (
         <div className="mb-8">
           <EmptyState
@@ -121,73 +105,50 @@ function OverviewBody({ data, offset, onReload }: { data: CoachOverview; offset:
           />
         </div>
       ) : (
-        <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="coach-kpis">
-          <StatTile
-            icon={<Clock />}
-            label={L('Studied', 'Thời gian học')}
-            value={<span data-testid="coach-kpi-minutes">{min(s.studyMinutes)}</span>}
-            sub={<DeltaText delta={d?.studyMinutes} />}
-          />
-          <StatTile
-            icon={<CalendarCheck />}
-            label={L('Active days', 'Ngày có học')}
-            value={`${s.activeDays}/${s.elapsedDays}`}
-            sub={<DeltaText delta={d?.activeDays} />}
-          />
-          <StatTile
-            icon={<Timer />}
-            label={L('Study sessions', 'Buổi học')}
-            value={s.studySessions.count}
-            sub={L(
-              `median ${fmt.number(s.studySessions.medianMinutes)} min`,
-              `trung vị ${fmt.number(s.studySessions.medianMinutes)} phút`,
-            )}
-          />
-          <StatTile
-            icon={<MonitorSmartphone />}
-            label={L('App open (active)', 'Mở ứng dụng')}
-            value={min(s.appMinutes)}
-            sub={L(`${s.appSessions.count} sessions`, `${s.appSessions.count} phiên`)}
-          />
-          <StatTile
-            icon={<Gauge />}
-            label={L('Consistency', 'Độ đều đặn')}
-            value={`${s.consistency}/100`}
-            sub={<DeltaText delta={d?.consistency} />}
-          />
-          <StatTile
-            icon={<Target />}
-            label={L('Accuracy', 'Độ chính xác')}
-            value={s.avgScore === null ? '—' : `${Math.round(s.avgScore * 100)}%`}
-            sub={
-              d && s.avgScore !== null ? (
-                <DeltaText delta={d.avgScore} unit=" pt" />
-              ) : (
-                L('no scored activity', 'chưa có bài chấm điểm')
-              )
-            }
-          />
-          <StatTile
-            icon={<Layers />}
-            label={L('Words saved / reviews', 'Từ mới / lượt ôn')}
-            value={`${s.wordsSaved} / ${s.reviews}`}
-            sub={L(`${s.reviewBacklog} cards due`, `${s.reviewBacklog} thẻ cần ôn`)}
-          />
-          <StatTile
-            icon={<CalendarCheck />}
-            label={L('Plan completed', 'Hoàn thành kế hoạch')}
-            value={s.plan.rate === null ? '—' : `${Math.round(s.plan.rate * 100)}%`}
-            sub={L(
-              `${s.plan.done}/${s.plan.total} lessons · streak ${s.streak.current}`,
-              `${s.plan.done}/${s.plan.total} bài · chuỗi ${s.streak.current} ngày`,
-            )}
-          />
-        </div>
+        // Một dòng số về thói quen của kỳ; mọi con số và biểu đồ khác ở Tiến độ › Thống kê (PLAN 4.3)
+        <StatStrip
+          className="mb-6"
+          testId="coach-strip"
+          label={L('Habits this period', 'Thói quen trong kỳ')}
+          items={[
+            {
+              label: L('Studied', 'Thời gian học'),
+              value: <span data-testid="coach-kpi-minutes">{min(s.studyMinutes)}</span>,
+            },
+            {
+              label: L('Active days', 'Ngày có học'),
+              value: `${s.activeDays}/${s.elapsedDays}`,
+            },
+            {
+              label: L('Sessions', 'Buổi học'),
+              value: fmt.number(s.studySessions.count),
+              sub: L(
+                `median ${fmt.number(s.studySessions.medianMinutes)} min`,
+                `trung vị ${fmt.number(s.studySessions.medianMinutes)} phút`,
+              ),
+            },
+            ...(enoughData ? [{ label: L('Consistency', 'Độ đều đặn'), value: `${s.consistency}/100` }] : []),
+          ]}
+          actions={
+            <Button size="sm" variant="ghost" onClick={() => navigate('/stats')} data-testid="coach-open-stats">
+              {L('See all numbers', 'Xem mọi số liệu')}
+            </Button>
+          }
+        />
       )}
 
       <InsightCard data={data} offset={offset} onChanged={onReload} />
 
-      {!empty && (
+      {!empty && !enoughData && (
+        <Callout tone="info" className="mb-8" testId="coach-need-data">
+          {L(
+            `Study ${MIN_DAYS_FOR_HABITS - studiedDays} more day(s) so the coach has enough data to read your habits – charts and things to watch appear then.`,
+            `Học thêm ${MIN_DAYS_FOR_HABITS - studiedDays} ngày để Huấn luyện AI có đủ dữ liệu đọc thói quen của bạn – biểu đồ và điểm cần chú ý sẽ hiện khi đó.`,
+          )}
+        </Callout>
+      )}
+
+      {!empty && enoughData && (
         <>
           {s.anomalies.length > 0 && (
             <Section title={L('Things to watch', 'Điểm cần chú ý')}>
@@ -208,7 +169,7 @@ function OverviewBody({ data, offset, onReload }: { data: CoachOverview; offset:
               </ul>
             </Section>
           )}
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2" data-testid="coach-charts">
             <Card>
               <h3 className="mb-3 font-semibold">{L('When you study (hour of day)', 'Bạn học vào giờ nào')}</h3>
               <BarChart
@@ -242,24 +203,7 @@ function OverviewBody({ data, offset, onReload }: { data: CoachOverview; offset:
                 highlightLast={false}
               />
             </Card>
-            <Card>
-              <h3 className="mb-3 font-semibold">{L('Where your time goes', 'Thời gian dành cho từng phần')}</h3>
-              <HBarChart
-                data={s.moduleMix.slice(0, 8).map((m) => ({
-                  key: m.module,
-                  label: tx(moduleLabel(m.module)),
-                  value: Math.round(Math.max(m.studyMinutes, m.appMinutes)),
-                  sub: L(
-                    `${fmt.number(m.studyMinutes)} min studied · ${fmt.number(m.appMinutes)} min open`,
-                    `${fmt.number(m.studyMinutes)} phút học · ${fmt.number(m.appMinutes)} phút mở`,
-                  ),
-                }))}
-                title={L('Minutes per module', 'Số phút theo mục')}
-                formatValue={(v) => min(v)}
-                emptyText={L('No data yet', 'Chưa có dữ liệu')}
-              />
-            </Card>
-            <Card>
+            <Card className="lg:col-span-2">
               <h3 className="mb-3 font-semibold">
                 {L('Skill mix vs. weakest skills', 'Kỹ năng luyện tập so với kỹ năng yếu')}
               </h3>
@@ -288,22 +232,6 @@ function OverviewBody({ data, offset, onReload }: { data: CoachOverview; offset:
           </div>
         </>
       )}
-      <Section title={L('Consistency calendar', 'Lịch đều đặn')} className="mt-8">
-        <Card>
-          <Heatmap
-            cols={heatCols}
-            title={L('Study calendar', 'Lịch học')}
-            description={L('Minutes studied per day', 'Số phút học mỗi ngày')}
-            weekdayLabels={WEEKDAYS_MON_FIRST.map((w) => tx(w))}
-            monthLabel={(date) => fmt.date(date, { month: 'short' })}
-            tooltip={(c) => ({
-              title: fmt.date(c.date, { weekday: 'short', day: 'numeric', month: 'short' }),
-              body: min(c.minutes),
-            })}
-            legend={{ less: L('Less', 'Ít'), more: L('More', 'Nhiều') }}
-          />
-        </Card>
-      </Section>
     </>
   )
 }
@@ -351,14 +279,14 @@ function InsightCard({ data, offset, onChanged }: { data: CoachOverview; offset:
       </div>
       {gen.error && <ErrorState error={gen.error} compact />}
       {!data.aiAvailable && (
-        <p className="mb-3 text-caption text-faint">
+        <p className="mb-3 text-caption text-muted">
           {L(
             'No AI key configured – advice is rule-based. Add a key in AI Settings for personalised analysis.',
             'Chưa có API key AI – lời khuyên đang theo quy tắc. Thêm key trong Cài đặt AI để được phân tích cá nhân hóa.',
           )}{' '}
-          <button className="text-accent underline" onClick={() => navigate('/settings/ai')}>
+          <Link className="text-accent underline" to="/settings/ai">
             {L('AI Settings', 'Cài đặt AI')}
-          </button>
+          </Link>
         </p>
       )}
       {report.loading && latestId ? (

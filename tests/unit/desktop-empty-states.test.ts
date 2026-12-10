@@ -40,9 +40,6 @@ const ALLOW: Record<string, Record<string, string>> = {
   'modules/coach/renderer/components/AskTab.tsx': {
     'No questions yet': 'ô hỏi nằm ngay trên danh sách câu trả lời',
   },
-  'modules/coach/renderer/components/ReportsTab.tsx': {
-    'No reports yet': 'ba nút tạo báo cáo nằm ngay trên hộp, câu giải thích chỉ tới nút',
-  },
 }
 
 function* tsxFiles(dir: string): Generator<string> {
