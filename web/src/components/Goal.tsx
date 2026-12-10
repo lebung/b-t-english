@@ -7,6 +7,7 @@ import { DAILY_CHOICES, daysUntil, type AccountPrefs } from '../lib/prefs'
 import { useApp } from '../store'
 import { usePrefs } from '../usePrefs'
 import { countdownText, paceHint } from '@shared/nextStep'
+import { examDateItem, STATUS_EDIT_LABEL, todayItem } from '@shared/istqbHome'
 import { Button, Card, Input, ProgressBar, Segmented, Sheet, cx } from './ui'
 
 export type GoalMode = 'istqb' | 'code'
@@ -232,6 +233,109 @@ export function TodayCard({
             setEdit(false)
           }}
         />
+      </Sheet>
+    </Card>
+  )
+}
+
+/**
+ * Hàng trạng thái của trang chủ (PLAN UX 2.3, khối 2). Dòng 1: "Thi 15/01 · còn 38 ngày", "Hôm nay 6/10 câu",
+ * chuỗi ngày (mỗi mục không bị bẻ giữa chừng, chật thì xuống dòng giữa các mục). Dòng 2: mục riêng của chế độ
+ * (`children`, ví dụ "Sẵn sàng: Sát ngưỡng [?]") và nút phụ "Sửa" mở Sheet đặt ngày thi và mục tiêu ngày.
+ * Chưa thiết lập thì mục ngày và số câu thay bằng "Thiết lập lộ trình · 30 giây" và nút "Thiết lập".
+ */
+export function GoalStatusRow({
+  mode,
+  answeredByDay,
+  children,
+}: {
+  mode: GoalMode
+  answeredByDay: Map<string, number>
+  /** Mục riêng của chế độ ở dòng 2, cạnh nút Sửa (ví dụ mức sẵn sàng). */
+  children?: ReactNode
+}) {
+  const cache = useApp((s) => s.cache)
+  const [prefs, update] = usePrefs()
+  const [edit, setEdit] = useState(false)
+  const now = new Date()
+  const streak = useMemo(() => streakOf(studyDays(cache), new Date()), [cache])
+  const done = answeredByDay.get(localDay(now)) ?? 0
+  const goal = prefs.dailyQuestions
+  const date = prefs[dateKey(mode)]
+  const exam = examDateItem(date, daysUntil(date, now))
+  const setup = prefs.setup[mode]
+  const item = 'inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap'
+  return (
+    <Card padding="sm">
+      <div data-testid={setup ? `today-${mode}` : `setup-${mode}`}>
+        {setup ? (
+          <div className="flex flex-wrap items-center gap-x-3 text-sm">
+            <span className={cx(item, exam.soon && 'font-semibold text-warning')} data-testid={`status-date-${mode}`}>
+              {exam.text}
+            </span>
+            <span
+              className={cx(item, done >= goal && 'font-semibold text-success')}
+              data-testid={`status-today-${mode}`}
+            >
+              {todayItem(done, goal)}
+            </span>
+            {streak.days > 0 && (
+              <span
+                className={cx(item, streak.todayDone ? 'font-semibold text-warning' : 'text-muted')}
+                aria-label={`Chuỗi ${streak.days} ngày học liên tiếp`}
+                title={`Chuỗi ${streak.days} ngày học liên tiếp`}
+              >
+                <Flame className="size-4 shrink-0" />
+                {streak.days}
+              </span>
+            )}
+          </div>
+        ) : (
+          <div className="text-sm">
+            <div className="font-semibold">Thiết lập lộ trình · 30 giây</div>
+            <div className="text-caption text-muted">Ngày thi và số câu mỗi ngày để app gợi ý đúng nhịp.</div>
+          </div>
+        )}
+        {/* Dòng 2: mục riêng của chế độ (mức sẵn sàng) và nút phụ Sửa / Thiết lập ở mép phải */}
+        <div className="mt-1 flex items-center gap-2">
+          <div className="min-w-0 flex-1">{children}</div>
+          <Button
+            size="sm"
+            className="shrink-0"
+            onClick={() => setEdit(true)}
+            data-testid={setup ? `status-edit-${mode}` : `setup-open-${mode}`}
+            aria-label={setup ? 'Sửa ngày thi và mục tiêu ngày' : undefined}
+          >
+            {setup ? STATUS_EDIT_LABEL : 'Thiết lập'}
+          </Button>
+        </div>
+      </div>
+      <Sheet open={edit} onClose={() => setEdit(false)} title={setup ? 'Mục tiêu của bạn' : 'Thiết lập lộ trình'}>
+        <div data-testid={setup ? `status-sheet-${mode}` : `setup-sheet-${mode}`}>
+          {!setup && (
+            <p className="mb-3 text-sm text-muted">Thiết lập được lưu theo tài khoản và đổi lại được bất cứ lúc nào.</p>
+          )}
+          <SetupForm
+            mode={mode}
+            prefs={prefs}
+            onSave={(p) => {
+              update(p)
+              setEdit(false)
+            }}
+          />
+          {!setup && (
+            <Button
+              variant="ghost"
+              className="mt-2 w-full"
+              onClick={() => {
+                update({ setup: { ...prefs.setup, [mode]: true } })
+                setEdit(false)
+              }}
+            >
+              Bỏ qua, để sau
+            </Button>
+          )}
+        </div>
       </Sheet>
     </Card>
   )

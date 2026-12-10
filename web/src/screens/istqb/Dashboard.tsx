@@ -12,7 +12,6 @@ import {
   Gauge,
   GitCompareArrows,
   Layers,
-  ListChecks,
   ListTree,
   Repeat2,
   ScrollText,
@@ -24,7 +23,14 @@ import {
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CONFIDENCE_VI, type Readiness, type ReadinessResult } from '@modules/istqb/shared/analysis'
+import {
+  CONFIDENCE_VI,
+  langSplit,
+  langSplitText,
+  type Readiness,
+  type ReadinessResult,
+} from '@modules/istqb/shared/analysis'
+import { ReadinessActions } from './readiness'
 import {
   chapterLabel,
   ISTQB_TERMS,
@@ -186,18 +192,8 @@ export function ReadinessPanel({ r }: { r: ReadinessResult }) {
             </Chip>
           </div>
         )}
-        {r.actions.length > 0 && (
-          <div className="rounded-card bg-accent/10 p-3">
-            <p className="flex items-center gap-1.5 text-caption font-semibold text-accent">
-              <ListChecks className="size-4" /> Nên làm tiếp
-            </p>
-            <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-sm" data-testid="istqb-readiness-actions">
-              {r.actions.map((a) => (
-                <li key={a}>{a}</li>
-              ))}
-            </ol>
-          </div>
-        )}
+        {/* Nên làm tiếp: mỗi mục là một nút (PLAN UX 2.3) */}
+        <ReadinessActions r={r} />
         {r.criticalLos.length > 0 && (
           <div>
             <p className="text-caption font-semibold text-muted">Mục tiêu học (LO) cần ôn gấp</p>
@@ -275,6 +271,8 @@ export default function IstqbDashboard() {
   const terminology = useMemo(() => terminologyAccuracy(termStats(cache)), [cache])
   const data = useMemo(() => dashboardOf(attempts, filter, terminology), [attempts, filter, terminology])
   const filtered = !!(mode || from || to || last)
+  // Tỉ lệ đề tiếng Việt / tiếng Anh (chuyển từ trang chủ, PLAN UX 2.3)
+  const langText = useMemo(() => langSplitText(langSplit(done)), [done])
 
   if (!done.length)
     return (
@@ -402,6 +400,11 @@ export default function IstqbDashboard() {
           sub={`${pct(st.firstPct)} → ${pct(st.latestPct)} · ${CONFIDENCE_VI[st.confidence]}`}
         />
       </div>
+      {langText && (
+        <p className="px-1 text-caption text-muted" data-testid="istqb-lang-split">
+          {langText}
+        </p>
+      )}
       <p className="px-1 text-caption text-faint">
         Điểm trung bình, cao nhất, tỉ lệ đạt và mức cải thiện chỉ tính đề chuẩn 40 câu: bài thích ứng, chẩn đoán và đề
         mẫu có bộ câu khác nhau nên không cộng chung được.
@@ -427,8 +430,8 @@ export default function IstqbDashboard() {
           <>
             <p>Tỉ lệ đúng theo 6 chương của giáo trình và theo cấp độ câu hỏi. Vạch dọc là ngưỡng đạt 65%.</p>
             <p>
-              {ISTQB_TERMS.kLevel}: K1 · Nhớ là nhớ định nghĩa, K2 · Hiểu là hiểu và giải thích, K3 · Áp dụng là áp
-              dụng vào tình huống (thường là câu bài tập kỹ thuật kiểm thử). Câu bỏ trống tính sai.
+              {ISTQB_TERMS.kLevel}: K1 · Nhớ là nhớ định nghĩa, K2 · Hiểu là hiểu và giải thích, K3 · Áp dụng là áp dụng
+              vào tình huống (thường là câu bài tập kỹ thuật kiểm thử). Câu bỏ trống tính sai.
             </p>
           </>
         }

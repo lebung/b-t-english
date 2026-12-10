@@ -58,12 +58,41 @@ import {
   loName,
   OptionButton,
   SYLLABUS,
+  useIstqb,
   usePracticeData,
   useRunning,
   uuid,
 } from './parts'
+import { StatStrip } from '../../components/NextStep'
+import { homeOverview } from '../../lib/istqb-analysis/views'
+import { PASS_PCT } from '../../lib/istqb-analysis/kit'
 
 const STATUSES: QuestionStatus[] = ['needs_review', 'flagged', 'approved', 'rejected']
+
+// Số liệu duyệt câu (PLAN UX 2.3: chuyển từ trang chủ sang đây): một hàng 4 con số và lời nhắc ghép đề chuẩn
+function BankStats() {
+  const { done, questions } = useIstqb()
+  const ov = useMemo(() => homeOverview(done, questions), [done, questions])
+  return (
+    <div data-testid="istqb-bank-stats">
+      <StatStrip
+        items={[
+          { label: 'Câu luyện đã duyệt', value: ov.bank.practice },
+          { label: 'Câu đề mẫu', value: ov.bank.official },
+          { label: 'Chờ duyệt', value: ov.bank.pendingReview },
+          { label: 'Gắn cờ', value: ov.bank.flagged, tone: ov.bank.flagged > 0 ? 'warning' : undefined },
+        ]}
+      />
+      {ov.standardMissing > 0 && (
+        <p className="mt-2 px-1 text-caption text-warning">Ngân hàng câu hỏi chưa đủ để ghép đề chuẩn 40 câu.</p>
+      )}
+      <p className="mt-2 px-1 text-caption text-muted">
+        Câu đề mẫu chính thức nhập trên máy tính, đồng bộ qua tài khoản của bạn. Câu luyện tập do B&T biên soạn, không
+        phải câu hỏi chính thức của ISTQB. Ngưỡng đạt {PASS_PCT}%.
+      </p>
+    </div>
+  )
+}
 const STATUS_TONE = { needs_review: 'warning', flagged: 'danger', approved: 'success', rejected: 'neutral' } as const
 const PAGE = 20
 
@@ -816,6 +845,8 @@ export default function IstqbBank() {
           </Link>
         </Card>
       )}
+
+      <BankStats />
 
       <div className="grid grid-cols-2 gap-2">
         <Button icon={<ImagePlus className="size-4" />} onClick={() => setSheet('import')} className="min-h-12">

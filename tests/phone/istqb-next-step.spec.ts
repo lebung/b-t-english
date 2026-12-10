@@ -51,8 +51,11 @@ test('ISTQB trang chủ đã có đề chuẩn: luyện LO yếu nhất mở tra
   const kind = await card.getAttribute('data-next')
   expect(['weak-lo', 'adaptive']).toContain(kind)
   await expect(primaries(page)).toHaveCount(1)
-  // Dải số đề chuẩn là một hàng 4 con số
+  // Dải số đề chuẩn là một hàng 4 con số; từ 2.3 nằm trong Sheet mức sẵn sàng (trang chủ chỉ còn hàng trạng thái)
+  await page.getByTestId('istqb-readiness-open').click()
   await expect(page.getByTestId('istqb-std-stats').locator('dd')).toHaveCount(4)
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('istqb-readiness-detail')).toHaveCount(0)
   await page.getByTestId('istqb-next-action').click()
   await expect(page).toHaveURL(kind === 'weak-lo' ? /#\/istqb\/practice\?lo=FL-/ : /#\/istqb\/practice$/)
   expect(phone.errors).toEqual([])
