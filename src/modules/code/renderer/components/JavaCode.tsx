@@ -59,6 +59,13 @@ export function Highlighted({ code }: { code: string }) {
   )
 }
 
+// Thụt treo theo lề của chính dòng: phần nối của dòng dài nằm sâu hơn dòng đó 4 ký tự,
+// không lùi về sát lề trái (đọc sai khối lồng nhau, vd labeled break)
+function hang(line: string) {
+  const n = (/^[ \t]*/.exec(line)?.[0] ?? '').replace(/\t/g, '    ').length + 4
+  return { paddingLeft: `${n}ch`, textIndent: `-${n}ch` }
+}
+
 const BOX = 'rounded-card border border-line bg-surface-2/70 font-code text-footnote leading-6'
 
 // Chương trình chỉ đọc có số dòng; marks tô sáng các dòng (vd lỗi biên dịch)
@@ -80,8 +87,8 @@ export function CodeBlock({
         {lines.map((l, i) => (
           <div key={i} className={cx('flex pr-4', marks.includes(i + 1) && 'bg-danger/10')}>
             <span className="w-10 shrink-0 pr-3 text-right text-faint select-none">{i + 1}</span>
-            {/* Dòng dài xuống dòng (không cuộn ngang, không che phần cuối), phần nối thụt vào 2 ký tự */}
-            <code className="min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere] pl-[2ch] -indent-[2ch]">
+            {/* Dòng dài xuống dòng (không cuộn ngang, không che phần cuối), phần nối thụt sâu hơn dòng của nó */}
+            <code className="min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]" style={hang(l)}>
               {l ? <Highlighted code={l} /> : ' '}
             </code>
           </div>

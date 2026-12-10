@@ -141,12 +141,12 @@ export function ChatView({ id, noKey, onChanged }: { id: number; noKey: boolean;
   return (
     <div className="flex h-full min-h-0 flex-col rounded-card border border-line bg-surface" data-testid="tutor-chat">
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3">
-        <div className="flex size-10 items-center justify-center rounded-control bg-accent/15 text-accent">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
           <ModeIcon className="size-5" />
         </div>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-48 flex-1 basis-48">
           <div className="truncate font-display text-lg font-semibold">{conv.title}</div>
-          <div className="text-caption text-muted">{tx({ en: mode.en, vi: mode.vi })}</div>
+          <div className="truncate text-caption text-muted">{tx({ en: mode.en, vi: mode.vi })}</div>
         </div>
         <Select
           aria-label={L('Tutor mode', 'Chế độ gia sư')}

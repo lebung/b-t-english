@@ -488,7 +488,8 @@ function Shell({ children }: { children: ReactNode }) {
                   >
                     {tab.icon}
                   </span>
-                  <span className="max-w-full truncate px-1">{t(tab.key)}</span>
+                  {/* Đệm 3px cố định (không theo cỡ chữ) để "Tổng quan" đủ chữ ở "Rất lớn" */}
+                  <span className="max-w-full truncate px-[3px]">{t(tab.key)}</span>
                 </Link>
               )
             })}

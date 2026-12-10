@@ -205,7 +205,7 @@ export function PageHeader({
       {back && <BackLink to={back.to} label={back.label} onClick={back.onClick} className="mb-2" />}
       {/* Tiêu đề giữ ít nhất 20rem: khối nút dài hơn chỗ còn lại thì xuống hàng dưới tiêu đề, không bóp tiêu đề */}
       <div className="flex flex-col gap-3 @min-[720px]:flex-row @min-[720px]:flex-wrap @min-[720px]:items-start @min-[720px]:justify-between @min-[720px]:gap-4">
-        <div className="flex min-w-0 flex-1 items-center gap-4 @min-[720px]:basis-80">
+        <div className="flex min-w-0 flex-1 items-start gap-4 @min-[720px]:basis-[28rem]">
           {icon && (
             <div className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent/15 text-accent [&>svg]:size-6">
               {icon}
@@ -920,7 +920,7 @@ export function Modal({
                 <X className="size-5" />
               </IconButton>
             </div>
-            <div className={cx('min-h-0 flex-1 overflow-y-auto px-6', !footer && 'pb-6')} data-modal-body="">
+            <div className={'min-h-0 flex-1 overflow-y-auto px-6 pb-6'} data-modal-body="">
               {children}
             </div>
             {footer && (

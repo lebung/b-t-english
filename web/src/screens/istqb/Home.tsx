@@ -123,13 +123,14 @@ export default function IstqbHome() {
   return (
     <div className="space-y-3">
       {run && (
-        <Card tone="accent" className="flex items-center gap-3">
+        <Card tone="accent" className="flex flex-wrap items-center gap-3">
           <PlayCircle className="size-6 shrink-0 text-accent" />
-          <div className="min-w-0 flex-1">
+          {/* Cỡ chữ lớn không đủ chỗ thì "Làm tiếp" xuống hàng, không bóp chữ thành cột */}
+          <div className="min-w-24 flex-1">
             <div className="text-sm font-semibold">Bài đang làm dở</div>
             <div className="truncate text-caption text-muted">{run.config.title}</div>
           </div>
-          <Button variant="primary" onClick={() => navigate('/istqb/exam')}>
+          <Button variant="primary" className="ml-auto shrink-0" onClick={() => navigate('/istqb/exam')}>
             Làm tiếp
           </Button>
         </Card>
@@ -336,7 +337,7 @@ export default function IstqbHome() {
           <Link
             key={c.key}
             to={`/istqb/learn?chapter=${c.key}`}
-            className="-mx-2 block rounded-control px-2 active:bg-surface-2"
+            className="-mx-2 block min-h-11 rounded-control px-2 active:bg-surface-2"
             aria-label={`Mở bài học chương ${c.key}`}
           >
             <GroupBar

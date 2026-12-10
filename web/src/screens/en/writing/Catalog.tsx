@@ -167,7 +167,7 @@ function PromptCard({ p, featured }: { p: WritingPromptInfo; featured?: boolean 
   const Icon = meta.icon
   return (
     <Link to={`/writing/write?prompt=${encodeURIComponent(p.id)}`} className="block">
-      <Card tone={featured ? 'accent' : null} className="active:bg-surface-2">
+      <Card tone={featured ? 'outline' : null} className="active:bg-surface-2">
         <div className="mb-1.5 flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-caption font-semibold text-muted">
             <span className="flex size-7 items-center justify-center rounded-control bg-accent/15 text-accent">

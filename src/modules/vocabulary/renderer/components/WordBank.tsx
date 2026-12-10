@@ -87,7 +87,7 @@ export function WordBank({
   return (
     <div data-testid="vocab-bank">
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="relative min-w-56 flex-1">
+        <div className="relative min-w-48 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
           <Input
             value={query}
@@ -101,7 +101,7 @@ export function WordBank({
         <Select
           value={state}
           onChange={(e) => setState(e.target.value as StateFilter)}
-          className="w-40"
+          className="w-36"
           aria-label={L('Filter', 'Lọc')}
         >
           {STATE_FILTERS.map((f) => (
@@ -113,7 +113,7 @@ export function WordBank({
         <Select
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
-          className="w-40"
+          className="w-36"
           aria-label={L('Topic', 'Chủ đề')}
         >
           <option value="">{L('All topics', 'Mọi chủ đề')}</option>
@@ -126,7 +126,7 @@ export function WordBank({
         <Select
           value={source}
           onChange={(e) => setSource(e.target.value)}
-          className="w-40"
+          className="w-36"
           aria-label={L('Source', 'Nguồn')}
         >
           <option value="">{L('All sources', 'Mọi nguồn')}</option>
@@ -139,7 +139,7 @@ export function WordBank({
         <Select
           value={sort}
           onChange={(e) => setSort(e.target.value as Sort)}
-          className="w-44"
+          className="w-36"
           aria-label={L('Sort', 'Sắp xếp')}
         >
           {SORTS.map((s) => (

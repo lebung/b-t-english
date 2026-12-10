@@ -1,9 +1,87 @@
 // Thành phần khối dùng chung (PLAN 1.5): ba kiểu chọn (TabList, SegmentedControl, FilterChips), FilterBar,
 // và các khối đưa lên từ kit ISTQB (Panel, Meter, ScoreRing, Callout) và Onboarding (ChoiceCard).
-import { Check, SlidersHorizontal, type LucideIcon } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, SlidersHorizontal, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useL } from '../../i18n'
 import { cx } from './classMerge'
+
+// Hàng cuộn ngang có dấu hiệu: khi còn mục bị khuất, mép đó mờ dần và có nút mũi tên để cuộn tới
+// (chuột không cuộn ngang được). Mục đang chọn luôn được đưa vào tầm nhìn.
+const FADE = 40
+function useOverflowEdges(value: string) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [edge, setEdge] = useState({ l: false, r: false })
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const upd = () => {
+      const l = el.scrollLeft > 1
+      const r = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
+      setEdge((p) => (p.l === l && p.r === r ? p : { l, r }))
+    }
+    upd()
+    el.addEventListener('scroll', upd, { passive: true })
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(upd)
+    ro?.observe(el)
+    for (const c of Array.from(el.children)) ro?.observe(c)
+    return () => {
+      el.removeEventListener('scroll', upd)
+      ro?.disconnect()
+    }
+  }, [])
+  useEffect(() => {
+    const el = ref.current
+    const on = el?.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (!el || !on || el.scrollWidth <= el.clientWidth) return
+    const left = on.offsetLeft - el.offsetLeft
+    if (left < el.scrollLeft + FADE) el.scrollLeft = Math.max(0, left - FADE)
+    else if (left + on.offsetWidth > el.scrollLeft + el.clientWidth - FADE)
+      el.scrollLeft = left + on.offsetWidth - el.clientWidth + FADE
+  }, [value])
+  const step = (dir: 1 | -1) => {
+    const el = ref.current
+    if (el) el.scrollBy({ left: dir * Math.max(120, el.clientWidth * 0.6), behavior: 'smooth' })
+  }
+  const mask =
+    edge.l || edge.r
+      ? `linear-gradient(to right, ${edge.l ? `transparent, black ${FADE}px` : 'black'}, ${edge.r ? `black calc(100% - ${FADE}px), transparent` : 'black'})`
+      : undefined
+  return { ref, edge, step, style: mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined }
+}
+
+function EdgeButtons({ edge, step }: { edge: { l: boolean; r: boolean }; step: (dir: 1 | -1) => void }) {
+  const L = useL()
+  const btn =
+    'focus-ring absolute top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-control text-muted hover:bg-surface-2 hover:text-text'
+  return (
+    <>
+      {edge.l && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label={L('Scroll left', 'Xem mục bên trái')}
+          className={cx(btn, 'left-0')}
+          onClick={() => step(-1)}
+          data-ui="overflow-prev"
+        >
+          <ChevronLeft className="size-4" />
+        </button>
+      )}
+      {edge.r && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label={L('Scroll right', 'Xem thêm mục bên phải')}
+          className={cx(btn, 'right-0')}
+          onClick={() => step(1)}
+          data-ui="overflow-next"
+        >
+          <ChevronRight className="size-4" />
+        </button>
+      )}
+    </>
+  )
+}
 
 // ---------- Sắc thái ----------
 export type Tone = 'success' | 'warning' | 'danger' | 'info' | 'accent' | 'neutral'
@@ -109,37 +187,43 @@ function Count({ n, on }: { n?: number; on: boolean }) {
 // Trang con của một trang (gạch chân kiểu Fluent). Không bao giờ xuống hai hàng: chật thì cuộn ngang.
 export function TabList<T extends string>({ value, onChange, items, className, label }: ChoiceProps<T>) {
   const onKey = useTabKeys(value, items, onChange)
+  const ov = useOverflowEdges(value)
   return (
-    <div
-      role="tablist"
-      aria-label={label}
-      className={cx('no-scrollbar flex max-w-full gap-1 overflow-x-auto border-b border-line', className)}
-      onKeyDown={onKey}
-      data-ui="tablist"
-    >
-      {items.map((it) => {
-        const on = value === it.value
-        return (
-          <button
-            key={it.value}
-            type="button"
-            role="tab"
-            aria-selected={on}
-            tabIndex={on ? 0 : -1}
-            onClick={() => onChange(it.value)}
-            data-testid={it.testId}
-            className={cx(
-              'focus-ring-inset relative flex h-10 shrink-0 items-center gap-1.5 rounded-t-control px-3 text-body whitespace-nowrap transition-colors',
-              on
-                ? 'font-semibold text-text after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:bg-accent'
-                : 'text-muted hover:bg-surface-2 hover:text-text',
-            )}
-          >
-            {it.label}
-            <Count n={it.count} on={on} />
-          </button>
-        )
-      })}
+    <div className={cx('relative max-w-full border-b border-line', className)}>
+      <div
+        ref={ov.ref}
+        role="tablist"
+        aria-label={label}
+        className="no-scrollbar flex max-w-full gap-1 overflow-x-auto"
+        style={ov.style}
+        onKeyDown={onKey}
+        data-ui="tablist"
+      >
+        {items.map((it) => {
+          const on = value === it.value
+          return (
+            <button
+              key={it.value}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              tabIndex={on ? 0 : -1}
+              onClick={() => onChange(it.value)}
+              data-testid={it.testId}
+              className={cx(
+                'focus-ring-inset relative flex h-10 shrink-0 items-center gap-1.5 rounded-t-control px-3 text-body whitespace-nowrap transition-colors',
+                on
+                  ? 'font-semibold text-text after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:bg-accent'
+                  : 'text-muted hover:bg-surface-2 hover:text-text',
+              )}
+            >
+              {it.label}
+              <Count n={it.count} on={on} />
+            </button>
+          )
+        })}
+      </div>
+      <EdgeButtons edge={ov.edge} step={ov.step} />
     </div>
   )
 }
@@ -186,37 +270,43 @@ export function SegmentedControl<T extends string>({ value, onChange, items, cla
 // Chip lọc một lựa chọn (Tất cả, Chưa làm, Đã xong…); một hàng, chật thì cuộn ngang
 export function FilterChips<T extends string>({ value, onChange, items, className, label }: ChoiceProps<T>) {
   const onKey = useTabKeys(value, items, onChange)
+  const ov = useOverflowEdges(value)
   return (
-    <div
-      role="tablist"
-      aria-label={label}
-      className={cx('no-scrollbar flex max-w-full gap-2 overflow-x-auto py-0.5', className)}
-      onKeyDown={onKey}
-      data-ui="filterchips"
-    >
-      {items.map((it) => {
-        const on = value === it.value
-        return (
-          <button
-            key={it.value}
-            type="button"
-            role="tab"
-            aria-selected={on}
-            tabIndex={on ? 0 : -1}
-            onClick={() => onChange(it.value)}
-            data-testid={it.testId}
-            className={cx(
-              'focus-ring-inset flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-body whitespace-nowrap transition-colors',
-              on
-                ? 'border-accent/40 bg-accent/15 font-semibold text-accent'
-                : 'border-line bg-surface text-muted hover:bg-surface-2 hover:text-text',
-            )}
-          >
-            {it.label}
-            <Count n={it.count} on={on} />
-          </button>
-        )
-      })}
+    <div className={cx('relative max-w-full', className)}>
+      <div
+        ref={ov.ref}
+        role="tablist"
+        aria-label={label}
+        className="no-scrollbar flex max-w-full gap-2 overflow-x-auto py-0.5"
+        style={ov.style}
+        onKeyDown={onKey}
+        data-ui="filterchips"
+      >
+        {items.map((it) => {
+          const on = value === it.value
+          return (
+            <button
+              key={it.value}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              tabIndex={on ? 0 : -1}
+              onClick={() => onChange(it.value)}
+              data-testid={it.testId}
+              className={cx(
+                'focus-ring-inset flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-body whitespace-nowrap transition-colors',
+                on
+                  ? 'border-accent/40 bg-accent/15 font-semibold text-accent'
+                  : 'border-line bg-surface text-muted hover:bg-surface-2 hover:text-text',
+              )}
+            >
+              {it.label}
+              <Count n={it.count} on={on} />
+            </button>
+          )
+        })}
+      </div>
+      <EdgeButtons edge={ov.edge} step={ov.step} />
     </div>
   )
 }

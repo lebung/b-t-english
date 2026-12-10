@@ -402,6 +402,7 @@ export default function IstqbExamPage() {
         title="Hủy bài đang làm?"
         body="Bài chưa nộp sẽ bị xóa và không được tính vào lịch sử."
         confirmLabel="Hủy bài"
+        danger
         onConfirm={() => {
           setConfirm(null)
           submitted.current = true

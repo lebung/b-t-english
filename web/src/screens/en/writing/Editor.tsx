@@ -294,7 +294,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
           <p className="text-caption text-warning">Viết thêm ít nhất {minWords - words} từ.</p>
         )}
         {words > maxWords && <p className="text-caption text-warning">Vượt giới hạn số từ – hãy viết gọn hơn.</p>}
-        <div className="grid grid-cols-[auto_1fr] gap-2">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2">
           <Button
             disabled={words < 1 || pending !== null}
             loading={pending === 'offline'}
@@ -308,8 +308,11 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
             loading={pending === 'ai'}
             icon={<Send className="size-4" />}
             onClick={() => void submit(true)}
+            className="min-w-0"
           >
-            Nộp để AI nhận xét
+            {/* Dưới 360px nhãn ngắn để nút không chạm mép phải */}
+            <span className="max-[359px]:hidden">Nộp để AI nhận xét</span>
+            <span className="min-[360px]:hidden">Nộp cho AI</span>
           </Button>
         </div>
       </ActionBar>

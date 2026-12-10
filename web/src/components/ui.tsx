@@ -56,7 +56,7 @@ export function Button({
     <button
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center justify-center whitespace-nowrap rounded-control transition-colors duration-100 select-none disabled:border-transparent disabled:bg-surface-3 disabled:text-disabled',
+        'inline-flex items-center justify-center whitespace-nowrap rounded-control [&>svg]:shrink-0 transition-colors duration-100 select-none disabled:border-transparent disabled:bg-surface-3 disabled:text-disabled',
         VARIANTS[variant],
         SIZES[size],
         className,
@@ -81,6 +81,8 @@ const CARD_PADDING = {
 // Sắc thái thẻ: viền màu và nền nhạt; subtle là thẻ phụ nền surface-2, không bóng
 const CARD_TONE = {
   accent: 'border-accent/40 bg-accent/5',
+  // Chỉ viền nhấn, nền thường: thẻ nổi bật trong danh sách mà không giống thông báo
+  outline: 'border-accent/40',
   success: 'border-success/40 bg-success/5',
   warning: 'border-warning/40 bg-warning/5',
   danger: 'border-danger/40 bg-danger/5',

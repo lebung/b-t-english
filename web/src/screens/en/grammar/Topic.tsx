@@ -189,26 +189,30 @@ export default function GrammarTopic() {
         mạng; bài có sẵn luyện được cả khi offline.
       </p>
       <BottomBar>
-        {/* Hai nút một hàng; cỡ chữ lớn không đủ chỗ thì nút chính xuống hàng riêng (không tràn ngang) */}
-        <div className="flex w-full flex-wrap gap-2">
-          <Button
-            size="lg"
-            className="grow"
-            icon={<WandSparkles className="size-4" />}
-            loading={aiLoading}
-            onClick={() => void generate()}
-          >
-            6 câu AI
-          </Button>
-          <Button
-            variant="primary"
-            size="lg"
-            className="grow-[3]"
-            icon={<Swords className="size-4" />}
-            onClick={() => start(topic.exercises)}
-          >
-            Bắt đầu luyện
-          </Button>
+        {/* Hai nút luôn một hàng, nút chính bên phải. Khung hẹp hơn 22rem (320, hoặc cỡ chữ lớn) thì
+            "6 câu AI" chỉ còn biểu tượng (nhãn vẫn đọc được bằng trình đọc màn hình) */}
+        <div className="@container w-full">
+          <div className="flex gap-2">
+            <Button
+              size="lg"
+              className="shrink-0"
+              title="6 câu AI"
+              icon={<WandSparkles className="size-4" />}
+              loading={aiLoading}
+              onClick={() => void generate()}
+            >
+              <span className="@max-[22rem]:sr-only">6 câu AI</span>
+            </Button>
+            <Button
+              variant="primary"
+              size="lg"
+              className="min-w-0 flex-1"
+              icon={<Swords className="size-4" />}
+              onClick={() => start(topic.exercises)}
+            >
+              Bắt đầu luyện
+            </Button>
+          </div>
         </div>
       </BottomBar>
     </div>

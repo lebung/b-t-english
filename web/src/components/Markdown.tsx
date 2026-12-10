@@ -3,7 +3,14 @@ import { Info } from 'lucide-react'
 import { Fragment, type ReactNode } from 'react'
 import { parseMarkdown, type MdBlock } from '@shared/markdown'
 
-// Khối mã: chữ đơn cách; dòng dài xuống dòng (phần nối thụt vào 2 ký tự) để màn hẹp không che mất cuối dòng
+// Thụt treo theo lề của chính dòng: phần nối của dòng dài nằm sâu hơn dòng đó 4 ký tự,
+// không lùi về sát lề trái (đọc sai khối lồng nhau, vd labeled break)
+function hang(line: string) {
+  const n = (/^[ \t]*/.exec(line)?.[0] ?? '').replace(/\t/g, '    ').length + 4
+  return { paddingLeft: `${n}ch`, textIndent: `-${n}ch` }
+}
+
+// Khối mã: chữ đơn cách; dòng dài xuống dòng (phần nối thụt sâu hơn dòng của nó) để màn hẹp không che mất cuối dòng
 export function CodeBlock({ code, className }: { code: string; className?: string }) {
   const lines = code.replace(/\r\n/g, '\n').replace(/\n+$/, '').split('\n')
   return (
@@ -14,7 +21,7 @@ export function CodeBlock({ code, className }: { code: string; className?: strin
     >
       <code className="block">
         {lines.map((l, i) => (
-          <span key={i} className="block whitespace-pre-wrap [overflow-wrap:anywhere] pl-[2ch] -indent-[2ch]">
+          <span key={i} className="block whitespace-pre-wrap [overflow-wrap:anywhere]" style={hang(l)}>
             {l || ' '}
           </span>
         ))}
