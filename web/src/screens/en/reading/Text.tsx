@@ -316,6 +316,22 @@ export function useReadAlong(paragraphs: string[]) {
   return { current, playing, rate, setRate, play, stop, available: canSpeak() }
 }
 
+// Nút Tạm dừng / Đọc tiếp trong thanh dưới khi đang đọc to (PLAN UX 4.6, p-en-a-20): cuộn xuống vẫn dừng được.
+// Chỉ hiện khi đã bắt đầu đọc to; đọc hết bài thì ẩn.
+export function ReadAlongDockButton({ ra }: { ra: ReturnType<typeof useReadAlong> }) {
+  if (!ra.available || ra.current === null) return null
+  return (
+    <Button
+      size="lg"
+      className="w-12 shrink-0 px-0"
+      icon={ra.playing ? <Pause className="size-5" /> : <Play className="size-5" />}
+      onClick={() => (ra.playing ? ra.stop() : ra.play(ra.current ?? 0))}
+      aria-label={ra.playing ? 'Tạm dừng đọc to' : 'Đọc to tiếp'}
+      data-testid="read-along-dock"
+    />
+  )
+}
+
 export function ReadAlongBar({ ra, from }: { ra: ReturnType<typeof useReadAlong>; from: number }) {
   if (!ra.available) return null
   return (

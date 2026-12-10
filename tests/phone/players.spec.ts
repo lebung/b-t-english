@@ -69,3 +69,27 @@ test('Truyện tương tác: phụ đề là một nút mở Sheet, câu thoại
   await expect(page.getByRole('dialog')).toContainText('Các câu đã qua của cảnh này hiện ở đây.')
   expect(phone.errors).toEqual([])
 })
+
+test('Trình đọc: đang đọc to thì thanh dưới có nút Tạm dừng, cuộn xuống vẫn dừng được', async ({ phone }) => {
+  const { page } = phone
+  // Giọng máy giả: đọc mãi không xong, để giữ trạng thái "đang đọc"
+  await page.addInitScript(() => {
+    const synth = window.speechSynthesis as unknown as Record<string, unknown> | undefined
+    if (synth) {
+      synth.speak = () => undefined
+      synth.cancel = () => undefined
+    }
+  })
+  await phone.open('/reading/rd-a1-new-neighbour')
+  const dock = page.getByTestId('read-along-dock')
+  await expect(dock).toHaveCount(0)
+  await page.getByRole('button', { name: 'Đọc to', exact: true }).click()
+  await expect(dock).toHaveAttribute('aria-label', 'Tạm dừng đọc to')
+  await page.locator('main').evaluate((m) => m.scrollTo({ top: m.scrollHeight }))
+  await expect(dock).toBeInViewport()
+  const box = await dock.boundingBox()
+  expect(box && box.height).toBeGreaterThanOrEqual(48)
+  await dock.click()
+  await expect(dock).toHaveAttribute('aria-label', 'Đọc to tiếp')
+  expect(phone.errors).toEqual([])
+})

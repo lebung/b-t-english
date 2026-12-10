@@ -41,6 +41,7 @@ import { QuizList, RetellPanel } from './Extras'
 import { useAiPassages } from './hooks'
 import {
   ReadAlongBar,
+  ReadAlongDockButton,
   ReaderSettingsButton,
   ReaderText,
   scrollToParagraph,
@@ -316,18 +317,21 @@ function PassageReader({
       )}
 
       <BottomBar>
-        <Button
-          variant="primary"
-          size="lg"
-          className="w-full"
-          onClick={() => {
-            ra.stop()
-            setPhase('quiz')
-            textRef.current?.closest('main')?.scrollTo({ top: 0 })
-          }}
-        >
-          Đọc xong – làm {passage.questions.length} câu hỏi
-        </Button>
+        <div className="flex gap-2">
+          <ReadAlongDockButton ra={ra} />
+          <Button
+            variant="primary"
+            size="lg"
+            className="min-w-0 flex-1"
+            onClick={() => {
+              ra.stop()
+              setPhase('quiz')
+              textRef.current?.closest('main')?.scrollTo({ top: 0 })
+            }}
+          >
+            <span className="truncate">Đọc xong – làm {passage.questions.length} câu hỏi</span>
+          </Button>
+        </div>
       </BottomBar>
 
       <WordSheet target={word} level={level} onClose={() => setWord(null)} />

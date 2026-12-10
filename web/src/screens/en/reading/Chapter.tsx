@@ -42,6 +42,7 @@ import { QuizList, RetellPanel } from './Extras'
 import { bumpBooks } from './hooks'
 import {
   ReadAlongBar,
+  ReadAlongDockButton,
   ReaderSettingsButton,
   ReaderText,
   scrollToParagraph,
@@ -282,15 +283,18 @@ function ChapterReader({ data, setData }: { data: Loaded; setData: (d: Loaded) =
       </div>
 
       <BottomBar>
-        <Button
-          variant="primary"
-          size="lg"
-          className="w-full"
-          icon={<CheckCircle2 className="size-5" />}
-          onClick={() => void finish()}
-        >
-          Hoàn thành chương
-        </Button>
+        <div className="flex gap-2">
+          <ReadAlongDockButton ra={ra} />
+          <Button
+            variant="primary"
+            size="lg"
+            className="min-w-0 flex-1"
+            icon={<CheckCircle2 className="size-5" />}
+            onClick={() => void finish()}
+          >
+            Hoàn thành chương
+          </Button>
+        </div>
       </BottomBar>
 
       <WordSheet target={word} level={level} onClose={() => setWord(null)} />
