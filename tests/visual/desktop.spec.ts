@@ -461,6 +461,8 @@ test('desktop screenshots', async () => {
       // Việc cần AI khi mất mạng (PLAN 3.7): hộp Ngoại tuyến, nút khóa ghi "Cần mạng"
       ...(ids.tutor ? [offlineScreen({ mode: 'english', screen: 'tutor-chat', route: `/tutor/${ids.tutor}` })] : []),
       offlineScreen({ mode: 'english', screen: 'cinema', route: '/cinema' }),
+      // Bài VOA mất mạng (PLAN 4.6): một câu báo thay video và âm thanh, lời thoại vẫn đọc được
+      offlineScreen({ mode: 'english', screen: 'voa-lesson', route: '/voa/voa-l1-01' }),
       offlineScreen({
         mode: 'english',
         screen: 'ielts-writing',

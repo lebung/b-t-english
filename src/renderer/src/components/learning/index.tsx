@@ -1,7 +1,7 @@
 // Widget học dùng chung: nút TTS, tra từ khi bấm, lưu từ, ghi âm, quiz, nhãn AI ước lượng
 import { AnimatePresence, motion } from 'framer-motion'
 import { BookmarkPlus, Check, Heart, Loader2, Mic, Play, Sparkles, Square, Volume2, X } from 'lucide-react'
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { optionOrder } from '@core/shuffle'
 import type { Question } from '@shared/content'
@@ -10,7 +10,8 @@ import { useL } from '../../i18n'
 import { api, toApiError } from '../../lib/api'
 import { speak, stopSpeaking, useRecorder, type Accent, type Recording } from '../../lib/audio'
 import { useApp } from '../../lib/store'
-import { Badge, Button, cx, IconButton, Spinner } from '../ui'
+import { Badge, Button, cx, IconButton, Spinner, useEscapeLayer } from '../ui'
+import { markSaved } from './savedMark'
 
 // Hành động của trang số liệu khi chưa có dữ liệu (PLAN UX 3.7): mở Hôm nay, nơi có bài nên học trước
 export function FirstStudyButton({ variant = 'primary' }: { variant?: 'primary' | 'secondary' }) {
@@ -338,6 +339,32 @@ export function InteractiveText({
     const endRel = after.search(/[.?!]\s|\n|$/)
     return (before.slice(start) + after.slice(0, endRel + 1)).trim()
   }
+  // Tra từ bằng bàn phím (d-en-receptive-11): mỗi đoạn một điểm Tab (roving tabindex), ←/→ sang từ, Enter/Space mở nghĩa
+  const firstToken = parts.length > 1 ? 1 : -1
+  const [focusIdx, setFocusIdx] = useState(firstToken)
+  const tabIdx = focusIdx > 0 && focusIdx < parts.length ? focusIdx : firstToken
+  const toggle = (i: number, p: string) => setOpen(open?.key === i ? null : { word: p.replace(/[’']s$/, ''), key: i })
+  // Esc đóng bảng nghĩa và trả focus về từ vừa tra
+  useEscapeLayer(!!open, () => {
+    const k = open?.key
+    setOpen(null)
+    if (k !== undefined) wrapRef.current?.querySelector<HTMLElement>(`[data-token="${k}"]`)?.focus()
+  })
+  const onTokenKey = (e: KeyboardEvent<HTMLSpanElement>, i: number, p: string) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      e.stopPropagation()
+      toggle(i, p)
+      return
+    }
+    const step = e.key === 'ArrowRight' ? 2 : e.key === 'ArrowLeft' ? -2 : 0
+    if (!step) return
+    const next = i + step
+    if (next < 1 || next >= parts.length) return
+    e.preventDefault()
+    setFocusIdx(next)
+    wrapRef.current?.querySelector<HTMLElement>(`[data-token="${next}"]`)?.focus()
+  }
   return (
     <span ref={wrapRef} className={className}>
       {parts.map((p, i) => {
@@ -347,12 +374,17 @@ export function InteractiveText({
           <span key={i} className="relative inline">
             <span
               role="button"
-              tabIndex={-1}
-              onClick={() => setOpen(open?.key === i ? null : { word: p.replace(/[’']s$/, ''), key: i })}
+              tabIndex={i === tabIdx ? 0 : -1}
+              data-token={i}
+              onClick={() => {
+                setFocusIdx(i)
+                toggle(i, p)
+              }}
+              onKeyDown={(e) => onTokenKey(e, i, p)}
               className={cx(
                 'word-token',
                 glossarySet.has(lower) && 'font-semibold text-accent',
-                savedWords?.has(lower) && 'word-saved',
+                markSaved(lower, savedWords) && 'word-saved',
               )}
             >
               {p}
@@ -576,3 +608,4 @@ export {
   type LibraryEntry,
   type LibraryPick,
 } from './libraryPick'
+export { FUNCTION_WORDS, hasMarkedWord, markSaved } from './savedMark'

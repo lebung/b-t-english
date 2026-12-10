@@ -8,6 +8,7 @@ import {
   Badge,
   CefrBadge,
   ConfirmDialog,
+  cx,
   NotFoundState,
   ErrorState,
   IconButton,
@@ -19,6 +20,7 @@ import {
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, useApi } from '@/lib/api'
 import { useApp } from '@/lib/store'
+import { useStuck } from '@/lib/useStuck'
 import type { TrackDetail } from '../../contract'
 import { DictationStage } from '../components/DictationStage'
 import { GistStage } from '../components/GistStage'
@@ -76,6 +78,7 @@ function TrackView({ detail, onSaved }: { detail: TrackDetail; onSaved: () => vo
       : 'gist',
   )
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const bar = useStuck()
   const toast = useApp((s) => s.toast)
   const Kind = KIND_META[track.kind].icon
 
@@ -142,7 +145,15 @@ function TrackView({ detail, onSaved }: { detail: TrackDetail; onSaved: () => vo
         className="mb-5"
       />
 
-      <div className="sticky top-0 z-20 -mx-1 mb-5 bg-bg px-1 py-2">
+      {/* Nền trùng nền trang (bg-layer của <main>); viền dưới chỉ khi thanh đang dính */}
+      <div ref={bar.ref} aria-hidden className="h-0" />
+      <div
+        data-testid="listening-player-bar"
+        className={cx(
+          'sticky top-0 z-20 mb-5 border-b bg-layer py-2',
+          bar.stuck ? 'border-line' : 'border-transparent',
+        )}
+      >
         <PlayerBar track={track} player={player} />
       </div>
 

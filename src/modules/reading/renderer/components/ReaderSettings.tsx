@@ -1,5 +1,5 @@
 // Tùy chọn hiển thị trình đọc, lưu theo thiết bị
-import { AArrowDown, AArrowUp, Moon, Sun, Coffee, Monitor, Type, Rows3 } from 'lucide-react'
+import { AArrowDown, AArrowUp, Moon, Sun, Coffee, Monitor, Type, Rows3, Underline } from 'lucide-react'
 import { useCallback, useState, type CSSProperties } from 'react'
 import { cx, IconButton } from '@/components/ui'
 import { useL } from '@/i18n'
@@ -12,9 +12,18 @@ export interface ReaderPrefs {
   serif: boolean
   theme: ReaderTheme
   showSummary: boolean
+  /** Gạch chấm dưới từ đã có trong kho từ (d-en-receptive-11); tắt được */
+  markSaved: boolean
 }
 
-const DEFAULTS: ReaderPrefs = { fontSize: 19, lineHeight: 1.8, serif: true, theme: 'app', showSummary: false }
+const DEFAULTS: ReaderPrefs = {
+  fontSize: 19,
+  lineHeight: 1.8,
+  serif: true,
+  theme: 'app',
+  showSummary: false,
+  markSaved: true,
+}
 const KEY = 'lq.reading.prefs'
 
 // Bảng màu trang đọc, ghi đè token cục bộ để mọi thành phần con theo chế độ đọc
@@ -67,6 +76,7 @@ function load(): ReaderPrefs {
       serif: typeof v.serif === 'boolean' ? v.serif : DEFAULTS.serif,
       theme: v.theme && v.theme in READER_THEMES ? v.theme : DEFAULTS.theme,
       showSummary: typeof v.showSummary === 'boolean' ? v.showSummary : DEFAULTS.showSummary,
+      markSaved: typeof v.markSaved === 'boolean' ? v.markSaved : DEFAULTS.markSaved,
     }
   } catch {
     return DEFAULTS
@@ -139,6 +149,19 @@ export function ReaderSettingsBar({
       >
         <Type className="size-4" />
       </IconButton>
+      <IconButton
+        label={
+          prefs.markSaved
+            ? L('Hide marks under saved words', 'Tắt gạch chấm dưới từ đã lưu')
+            : L('Mark saved words', 'Gạch chấm dưới từ đã lưu')
+        }
+        onClick={() => update({ markSaved: !prefs.markSaved })}
+        className={prefs.markSaved ? 'text-accent' : undefined}
+        aria-pressed={prefs.markSaved}
+        data-testid="reader-mark-saved"
+      >
+        <Underline className="size-4" />
+      </IconButton>
       <span className="mx-1 h-5 w-px bg-line" />
       {themes.map((t) => (
         <IconButton
@@ -151,5 +174,32 @@ export function ReaderSettingsBar({
         </IconButton>
       ))}
     </div>
+  )
+}
+
+// Chú thích gạch chấm ở đầu bài: nói gạch chấm là gì, có nút tắt ngay tại chỗ (d-en-receptive-11)
+export function SavedMarkLegend({
+  prefs,
+  update,
+  show,
+}: {
+  prefs: ReaderPrefs
+  update: (p: Partial<ReaderPrefs>) => void
+  show: boolean
+}) {
+  const L = useL()
+  if (!show || !prefs.markSaved) return null
+  return (
+    <span className="inline-flex items-center gap-1.5" data-testid="reader-saved-legend">
+      <span className="word-saved">{L('dotted', 'gạch chấm')}</span>
+      {L('= in your word bank', '= từ đã có trong kho từ')}
+      <button
+        type="button"
+        className="rounded-control px-1 text-accent hover:underline"
+        onClick={() => update({ markSaved: false })}
+      >
+        {L('Hide', 'Tắt')}
+      </button>
+    </span>
   )
 }

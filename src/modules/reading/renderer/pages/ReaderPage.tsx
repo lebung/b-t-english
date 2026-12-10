@@ -1,6 +1,18 @@
 // Trình đọc bài: tra từ, highlight, nghe, bấm giờ → WPM, quiz, giải thích, kể lại
 import { motion } from 'framer-motion'
-import { Bookmark, BookmarkCheck, CheckCircle2, Clock, Flag, Gauge, Languages, Pause, Play, Trophy } from 'lucide-react'
+import {
+  Bookmark,
+  BookmarkCheck,
+  CheckCircle2,
+  Clock,
+  Flag,
+  Gauge,
+  Languages,
+  PanelRight,
+  Pause,
+  Play,
+  Trophy,
+} from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { permutation } from '@core/shuffle'
@@ -12,6 +24,7 @@ import {
   NextStepCard,
   QuizQuestion,
   SpeakButton,
+  hasMarkedWord,
   type WordSeed,
 } from '@/components/learning'
 import {
@@ -39,7 +52,7 @@ import type {
   SentenceExplanation,
 } from '../../contract'
 import { ExplainModal, GlossaryPanel, NotesPanel, RetellPanel } from '../components/Panels'
-import { READER_THEMES, ReaderSettingsBar, useReaderPrefs } from '../components/ReaderSettings'
+import { READER_THEMES, ReaderSettingsBar, SavedMarkLegend, useReaderPrefs } from '../components/ReaderSettings'
 import { HIGHLIGHT_CLASS, SelectionMenu, type TextSelection } from '../components/SelectionMenu'
 import { CATEGORY_META, formatClock, splitParagraphs } from '../components/shared'
 import { segmentByHighlights } from '../lib/highlights'
@@ -94,9 +107,14 @@ function Reader({ view }: { view: PassageView }) {
   )
   const saved = useApi('reading:savedWords', undefined)
   const savedWords = useMemo(() => new Set(saved.data ?? []), [saved.data])
+  const showLegend = useMemo(
+    () => prefs.markSaved && hasMarkedWord(passage.body, savedWords),
+    [prefs.markSaved, passage.body, savedWords],
+  )
   const [highlights, setHighlights] = useState<ReadingHighlight[]>(view.highlights)
   const [bookmark, setBookmark] = useState<BookmarkRow | null>(null)
   const [side, setSide] = useState<'glossary' | 'notes'>('glossary')
+  const [sideOpen, setSideOpen] = useState(false)
 
   // bấm giờ đọc
   const [phase, setPhase] = useState<Phase>('reading')
@@ -265,7 +283,7 @@ function Reader({ view }: { view: PassageView }) {
   const correctCount = answers.filter((a, i) => a === passage.questions[i]?.answerIndex).length
 
   return (
-    <div data-testid="page-reading">
+    <div data-testid="page-reading" className="@container">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <BackLink to="/reading" label={L('Library', 'Thư viện')} />
         <div className="flex flex-wrap items-center gap-2">
@@ -286,10 +304,21 @@ function Reader({ view }: { view: PassageView }) {
             )}
           </div>
           <ReaderSettingsBar prefs={prefs} update={updatePrefs} />
+          {/* Vùng hẹp (cửa sổ 1024): bảng bên gập lại sau nút này để cột chữ giữ ≥ 60 ký tự (PLAN UX 4.6, d-en-receptive-10) */}
+          <Button
+            size="sm"
+            className="@4xl:hidden"
+            icon={<PanelRight className="size-4" />}
+            aria-expanded={sideOpen}
+            onClick={() => setSideOpen((v) => !v)}
+            data-testid="reader-side-toggle"
+          >
+            {L('Key words', 'Từ khóa')} ({passage.glossary.length})
+          </Button>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-6">
           <div
             style={themeStyle}
@@ -309,6 +338,7 @@ function Reader({ view }: { view: PassageView }) {
                 {passage.topicTags.map((t) => (
                   <Badge key={t}>{t}</Badge>
                 ))}
+                <SavedMarkLegend prefs={prefs} update={updatePrefs} show={showLegend} />
               </div>
               <div className="flex items-start justify-between gap-3">
                 <h1 className="font-display text-4xl leading-tight font-semibold tracking-tight">{passage.title}</h1>
@@ -377,7 +407,7 @@ function Reader({ view }: { view: PassageView }) {
                           sourceModule="reading"
                           sourceRef={passage.id}
                           glossary={glossary}
-                          savedWords={savedWords}
+                          savedWords={prefs.markSaved ? savedWords : undefined}
                         />
                       )
                       return h ? (
@@ -549,7 +579,15 @@ function Reader({ view }: { view: PassageView }) {
           {phase === 'done' && <RetellPanel passageId={passage.id} />}
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto">
+        <aside
+          className={cx(
+            'space-y-4 @4xl:sticky @4xl:top-4 @4xl:max-h-[calc(100vh-2rem)] @4xl:self-start @4xl:overflow-y-auto',
+            // Vùng hẹp: mở bằng nút trên thanh công cụ, nằm trên bài đọc
+            '@max-4xl:order-first',
+            !sideOpen && '@max-4xl:hidden',
+          )}
+          data-testid="reader-side"
+        >
           <SegmentedControl<'glossary' | 'notes'>
             value={side}
             onChange={setSide}

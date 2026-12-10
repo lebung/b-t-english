@@ -10,13 +10,14 @@ import {
   Gauge,
   Headphones,
   List,
+  PanelRight,
   Pause,
   Play,
   Trophy,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { InteractiveText, SpeakButton, type WordSeed } from '@/components/learning'
+import { InteractiveText, SpeakButton, hasMarkedWord, type WordSeed } from '@/components/learning'
 import {
   BackLink,
   Button,
@@ -32,6 +33,7 @@ import { useL } from '@/i18n'
 import { api, toApiError, useAction, useApi } from '@/lib/api'
 import { stopSpeaking } from '@/lib/audio'
 import { useApp } from '@/lib/store'
+import { useOffscreen } from '@/lib/useStuck'
 import {
   bookPassageId,
   type BookChapterResult,
@@ -42,7 +44,7 @@ import {
 } from '../../contract'
 import { ChapterQuizPanel, HardWordsPanel } from '../components/ChapterExtras'
 import { ExplainModal, NotesPanel, RetellPanel } from '../components/Panels'
-import { READER_THEMES, ReaderSettingsBar, useReaderPrefs } from '../components/ReaderSettings'
+import { READER_THEMES, ReaderSettingsBar, SavedMarkLegend, useReaderPrefs } from '../components/ReaderSettings'
 import { HIGHLIGHT_CLASS, SelectionMenu, type TextSelection } from '../components/SelectionMenu'
 import { formatClock, splitParagraphs } from '../components/shared'
 import { segmentByHighlights } from '../lib/highlights'
@@ -109,6 +111,10 @@ function Chapter({ view }: { view: BookChapterView }) {
   const paragraphs = useMemo(() => splitParagraphs(chapter.body), [chapter.body])
   const saved = useApi('reading:savedWords', undefined)
   const savedWords = useMemo(() => new Set(saved.data ?? []), [saved.data])
+  const showLegend = useMemo(
+    () => prefs.markSaved && hasMarkedWord(chapter.body, savedWords),
+    [prefs.markSaved, chapter.body, savedWords],
+  )
   // từ khó được đánh dấu trong văn bản, bấm ra nghĩa tiếng Việt
   const glossary: WordSeed[] = useMemo(
     () =>
@@ -124,7 +130,9 @@ function Chapter({ view }: { view: BookChapterView }) {
     [view.hardWords],
   )
   const [side, setSide] = useState<'words' | 'notes'>('words')
+  const [sideOpen, setSideOpen] = useState(false)
   const readAlong = useReadAlong(paragraphs)
+  const listenRow = useOffscreen()
   const [highlights, setHighlights] = useState<ReadingHighlight[]>(view.highlights)
   const bookUrl = `/reading/book/${encodeURIComponent(book.id)}`
   const goChapter = (i: number) => navigate(`${bookUrl}/${i}`)
@@ -271,7 +279,7 @@ function Chapter({ view }: { view: BookChapterView }) {
   const done = result?.book.chaptersDone ?? book.chaptersDone
 
   return (
-    <div data-testid="page-reading-chapter">
+    <div data-testid="page-reading-chapter" className="@container">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1">
           <Button variant="ghost" icon={<List className="size-4" />} onClick={() => navigate(bookUrl)}>
@@ -315,10 +323,21 @@ function Chapter({ view }: { view: BookChapterView }) {
             )}
           </div>
           <ReaderSettingsBar prefs={prefs} update={updatePrefs} />
+          {/* Vùng hẹp (cửa sổ 1024): bảng bên gập lại sau nút này để cột chữ giữ ≥ 60 ký tự (PLAN UX 4.6, d-en-receptive-10) */}
+          <Button
+            size="sm"
+            className="@4xl:hidden"
+            icon={<PanelRight className="size-4" />}
+            aria-expanded={sideOpen}
+            onClick={() => setSideOpen((v) => !v)}
+            data-testid="reader-side-toggle"
+          >
+            {L('Hard words', 'Từ khó')} ({view.hardWords.length})
+          </Button>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1fr)_280px]">
         <div className="min-w-0 space-y-6">
           <div
             style={READER_THEMES[prefs.theme]}
@@ -348,8 +367,14 @@ function Chapter({ view }: { view: BookChapterView }) {
                   `about ${Math.max(1, Math.round(chapter.words / 120))} min`,
                   `khoảng ${Math.max(1, Math.round(chapter.words / 120))} phút`,
                 )}
+                {showLegend && (
+                  <>
+                    {' · '}
+                    <SavedMarkLegend prefs={prefs} update={updatePrefs} show />
+                  </>
+                )}
               </p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div ref={listenRow.ref} className="mt-3 flex flex-wrap items-center gap-2">
                 <Button
                   variant={readAlong.playing ? 'primary' : 'secondary'}
                   size="sm"
@@ -451,7 +476,7 @@ function Chapter({ view }: { view: BookChapterView }) {
                           sourceModule="reading"
                           sourceRef={passageId}
                           glossary={glossary}
-                          savedWords={savedWords}
+                          savedWords={prefs.markSaved ? savedWords : undefined}
                         />
                       )
                       return h ? (
@@ -505,6 +530,32 @@ function Chapter({ view }: { view: BookChapterView }) {
               </div>
             )}
           </div>
+
+          {/* Đọc to: hàng nút ở đầu chương đã cuộn khỏi màn thì nút Tạm dừng / Đọc to tiếp nổi ở đáy (PLAN UX 4.6) */}
+          {readAlong.current !== null && listenRow.offscreen && (
+            <div className="pointer-events-none sticky bottom-4 z-20 flex h-0 items-end justify-center">
+              <div
+                className="pointer-events-auto flex items-center gap-2 rounded-full border border-line bg-surface py-1 pr-3 pl-1 shadow-[var(--shadow-flyout)]"
+                data-testid="chapter-listen-dock"
+              >
+                <Button
+                  size="sm"
+                  variant={readAlong.playing ? 'primary' : 'secondary'}
+                  className="rounded-full"
+                  icon={readAlong.playing ? <Pause className="size-4" /> : <Play className="size-4" />}
+                  onClick={() => (readAlong.playing ? readAlong.pause() : readAlong.play(readAlong.current ?? 0))}
+                >
+                  {readAlong.playing ? L('Pause', 'Tạm dừng') : L('Keep reading aloud', 'Đọc to tiếp')}
+                </Button>
+                <span className="text-caption text-muted tabular-nums">
+                  {L(
+                    `paragraph ${(readAlong.current ?? 0) + 1}/${paragraphs.length}`,
+                    `đoạn ${(readAlong.current ?? 0) + 1}/${paragraphs.length}`,
+                  )}
+                </span>
+              </div>
+            </div>
+          )}
 
           {result && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} id="chapter-result">
@@ -571,7 +622,15 @@ function Chapter({ view }: { view: BookChapterView }) {
           )}
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto">
+        <aside
+          className={cx(
+            'space-y-4 @4xl:sticky @4xl:top-4 @4xl:max-h-[calc(100vh-2rem)] @4xl:self-start @4xl:overflow-y-auto',
+            // Vùng hẹp: mở bằng nút trên thanh công cụ, nằm trên bài đọc
+            '@max-4xl:order-first',
+            !sideOpen && '@max-4xl:hidden',
+          )}
+          data-testid="reader-side"
+        >
           <SegmentedControl<'words' | 'notes'>
             value={side}
             onChange={setSide}

@@ -35,7 +35,6 @@ import {
   NotFoundState,
   ErrorState,
   IconButton,
-  Kbd,
   LoadingBlock,
   SegmentedControl,
   cx,
@@ -265,7 +264,9 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
   const sourceRef = `${story.id}#${scene.id}`
   const glossaryFor = (l: Scene['lines'][number]) =>
     (l.expressions ?? []).map((e) => ({ word: e.phrase, meaningVi: e.meaningVi, meaningEn: e.explanation }))
-  const revealedCount = state.lineIndex + (subs === 'off' && !ended ? 0 : 1)
+  // Câu đang hiện trên sân khấu không lặp lại ở Lời thoại cảnh này (PLAN UX 4.6): chỉ liệt kê các câu đã qua
+  const lineOnStage = !!line && !ended && state.phase !== 'choice'
+  const revealedCount = state.lineIndex + (lineOnStage ? 0 : 1)
   const g = genreMeta(story.genre)
 
   // Cụm từ thu thập dọc đường đi tới giờ
@@ -431,9 +432,8 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
             )}
             {subs === 'both' && typingDone && <p className="mt-1 text-body text-white/65">{line.translationVi}</p>}
             {state.phase === 'lines' && (
-              <div className="mt-2 flex items-center justify-end gap-1.5 text-caption text-white/45">
-                <Kbd>Space</Kbd> {L('next', 'tiếp')}
-                <ChevronRight className="size-3.5 animate-pulse" />
+              <div className="mt-2 flex justify-end">
+                <NextLineButton label={L('Next', 'Tiếp')} onClick={advance} testId="cinema-next" />
               </div>
             )}
           </motion.div>
@@ -505,8 +505,8 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
               <span className="truncate text-body text-white/80">“{chosen.text}”</span>
             </div>
             <p className="mt-2 text-body text-white/85">{chosen.feedbackVi}</p>
-            <div className="mt-2 flex items-center justify-end gap-1.5 text-caption text-white/50">
-              <Kbd>Space</Kbd> {L('continue', 'tiếp tục')}
+            <div className="mt-2 flex justify-end">
+              <NextLineButton label={L('Continue', 'Tiếp tục')} onClick={advance} testId="cinema-next" />
             </div>
           </motion.div>
         )}
@@ -578,7 +578,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
         </AnimatePresence>
       </div>
 
-      <div className="mt-2 flex items-center gap-2 text-caption text-faint">
+      <div className="mt-2 flex items-center gap-2 text-caption text-muted">
         <Keyboard className="size-3.5" />{' '}
         {L(
           'Space / Enter: next line · 1–4: choose · click a word to look it up',
@@ -754,5 +754,28 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
         onCancel={() => setConfirmRestart(false)}
       />
     </div>
+  )
+}
+
+// Nút "Tiếp" trong hộp phụ đề (d-en-receptive-17): nút thật cao 32px, có phím Space bên trong; bấm sân khấu vẫn sang câu
+function NextLineButton({ label, onClick, testId }: { label: string; onClick: () => void; testId: string }) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation()
+        onClick()
+      }}
+      // Space/Enter trên nút: chỉ bấm nút một lần, không để phím tắt của trang sang thêm một câu
+      onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && e.stopPropagation()}
+      className="inline-flex h-8 items-center gap-1.5 rounded-control bg-white/10 px-3 text-body font-medium text-white/90 transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white"
+      data-testid={testId}
+    >
+      {label}
+      <ChevronRight className="size-4" />
+      <kbd className="ml-1 rounded-control border border-white/25 bg-white/10 px-1.5 py-0.5 font-mono text-caption text-white/80">
+        Space
+      </kbd>
+    </button>
   )
 }

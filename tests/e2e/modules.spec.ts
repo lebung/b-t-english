@@ -1,6 +1,7 @@
 // Luồng các module qua UI thật (AI giả lập): ngữ pháp, phim, gia sư, viết, nghe chép
 import { expect, test, type Page } from '@playwright/test'
 import { dismissRewards, expectNoSeriousErrors, launchApp, switchMode, type LaunchedApp } from './fixtures'
+import { setWindowSize } from './helpers'
 
 let lq: LaunchedApp
 test.describe.configure({ mode: 'serial' })
@@ -170,6 +171,25 @@ test('VOA video course: open a lesson, read the conversation, finish it; grammar
   await go(page, '/voa')
   await page.getByTestId('voa-lesson-voa-l1-02').click()
   await expect(page.getByTestId('voa-transcript')).toContainText('Anna')
+  // Một trình phát cho hội thoại: nút Chỉ nghe âm thanh kiểu app trong khung video, không còn thanh <audio controls>
+  await expect(page.getByTestId('voa-audio')).toContainText('Chỉ nghe âm thanh')
+  await expect(page.locator('[data-testid="page-voa"] audio[controls]')).toHaveCount(0)
+  // Mất mạng: một câu báo thay video và âm thanh, lời thoại vẫn đọc được (PLAN 4.6)
+  const cdp = await page.context().newCDPSession(page)
+  const net = (offline: boolean) =>
+    cdp.send('Network.emulateNetworkConditions', { offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
+  await net(true)
+  try {
+    await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false)
+    await expect(page.getByTestId('voa-offline')).toContainText('Bài này cần mạng để xem và nghe')
+    await expect(page.getByTestId('voa-video')).toHaveCount(0)
+    await expect(page.getByTestId('voa-audio')).toHaveCount(0)
+    await expect(page.getByTestId('voa-transcript')).toContainText('Anna')
+  } finally {
+    await net(false)
+    await cdp.detach()
+  }
+  await expect(page.getByTestId('voa-offline')).toHaveCount(0)
   await page.getByTestId('voa-save-words').click()
   await page.getByTestId('voa-complete').click()
   await expect(page.getByTestId('voa-complete')).toHaveCount(0)
@@ -188,6 +208,14 @@ test('Cinema Mode: play a film from the first scene to an ending', async () => {
   await go(page, '/cinema')
   await page.locator('[data-testid^="cinema-story-"]').first().click()
   await expect(page.getByTestId('cinema-stage')).toBeVisible()
+  // Nút Tiếp thật trong hộp phụ đề; câu đang hiện trên sân khấu không lặp ở Lời thoại cảnh này (PLAN 4.6)
+  const transcriptLines = page.getByTestId('cinema-transcript').locator(':scope > div')
+  await expect(transcriptLines).toHaveCount(0)
+  for (let i = 0; i < 4 && (await transcriptLines.count()) === 0; i++) {
+    await page.getByTestId('cinema-next').click()
+    await page.waitForTimeout(150)
+  }
+  await expect(transcriptLines).toHaveCount(1)
   for (let i = 0; i < 400; i++) {
     if (await page.getByTestId('cinema-ending').isVisible()) break
     await dismissRewards(page)
@@ -250,6 +278,45 @@ test('Listening Lab: dictation checks a typed line leniently', async () => {
   await page.getByTestId('dictation-check').click()
   await expect(page.getByTestId('listening-diff')).toBeVisible()
   await expectNoSeriousErrors(lq.consoleErrors)
+})
+
+test('Reader: key words fold away at 1024, saved-word marks can be turned off, words open from the keyboard', async () => {
+  const { page, app } = lq
+  await setWindowSize(app, 1024, 680)
+  try {
+    await go(page, '/reading/rd-a1-new-neighbour')
+    await expect(page.getByTestId('page-reading')).toBeVisible()
+    // Cửa sổ hẹp: bảng Từ khóa gập sau nút trên thanh công cụ để cột chữ đủ rộng (PLAN 4.6, d-en-receptive-10)
+    const side = page.getByTestId('reader-side')
+    const toggle = page.getByTestId('reader-side-toggle')
+    await expect(side).toBeHidden()
+    await expect(toggle).toContainText('Từ khóa')
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(side).toBeVisible()
+  } finally {
+    await setWindowSize(app, 1360, 860)
+  }
+  await expect(page.getByTestId('reader-side-toggle')).toBeHidden()
+  await expect(page.getByTestId('reader-side')).toBeVisible()
+  // Gạch chấm dưới từ đã lưu tắt được (d-en-receptive-11)
+  const mark = page.getByTestId('reader-mark-saved')
+  await expect(mark).toHaveAttribute('aria-pressed', 'true')
+  await mark.click()
+  await expect(mark).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('[data-testid="page-reading"] .word-saved')).toHaveCount(0)
+  await mark.click()
+  // Tra từ bằng bàn phím: mỗi đoạn một điểm Tab, ←/→ sang từ, Enter mở nghĩa, Esc đóng và trả focus
+  const first = page.locator('[data-testid="page-reading"] [data-token][tabindex="0"]').first()
+  await first.focus()
+  await page.keyboard.press('ArrowRight')
+  const second = page.locator('[data-testid="page-reading"] [data-token]:focus')
+  await expect(second).toHaveText('is')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('[data-testid="page-reading"] [role="dialog"]')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('[data-testid="page-reading"] [role="dialog"]')).toHaveCount(0)
+  await expect(second).toHaveText('is')
 })
 
 test('IELTS mock tests: a Reading section is marked with a band and an answer review; Writing is banded on four criteria', async () => {
