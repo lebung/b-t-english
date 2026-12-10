@@ -119,6 +119,38 @@ test('vocabulary review: flip a due card with Space and rate it Good', async () 
   ).toBeVisible()
 })
 
+// PLAN UX 4.1: bài giáo trình là phiên học có bước; xong bước cuối thì bài tự đánh dấu đã học.
+// Chạy sau bài ôn thẻ: đánh dấu xong bài thêm từ của bài vào kho từ (thành thẻ cần ôn)
+test('course lesson: walk every step and the lesson marks itself done', async () => {
+  const { page } = lq
+  await go(lq, '/journey/course/a1-basic-greetings')
+  await expect(page.getByTestId('course-session')).toBeVisible()
+  // "Đánh dấu đã học xong" chỉ còn là nút phụ
+  await expect(page.getByTestId('course-complete')).toHaveAttribute('data-variant', 'ghost')
+  await expect(page.locator('[data-testid="course-lesson"] [data-variant="primary"]')).toHaveCount(1)
+  const options = page.locator('[data-testid^="course-listen-option-"], [data-testid^="course-quiz-option-"]')
+  for (let i = 0; i < 60; i++) {
+    if (await page.getByTestId('course-session-done').isVisible()) break
+    await dismissRewards(page)
+    if ((await options.count()) && (await options.first().isEnabled())) await options.first().click()
+    const token = page.getByTestId('course-order-token').first()
+    while (await token.isVisible()) await token.click()
+    if (await page.getByTestId('course-order-check').isVisible()) await page.getByTestId('course-order-check').click()
+    await page.getByTestId('course-step-next').click()
+  }
+  await expect(page.getByTestId('course-session-done')).toBeVisible()
+  await expect(page.getByTestId('course-steps-count')).toContainText(/(\d)\/\1/)
+  // Bài tự đánh dấu đã học: nút "Đánh dấu đã học xong" biến mất
+  await expect(page.getByTestId('course-complete')).toHaveCount(0)
+  // Tiến độ bước được nhớ khi mở lại bài
+  await go(lq, '/journey/course')
+  await go(lq, '/journey/course/a1-basic-greetings')
+  await expect(page.getByTestId('course-session-done')).toBeVisible()
+  await page.getByTestId('course-session-done-action').click()
+  await expect(page.getByTestId('course-session')).toBeVisible()
+  expect(await page.evaluate(() => window.location.hash)).not.toContain('a1-basic-greetings')
+})
+
 test('XP, level and streak appear in the top bar and on the adventure map', async () => {
   const { page } = lq
   await go(lq, '/game')

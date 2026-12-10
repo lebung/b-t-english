@@ -1,6 +1,15 @@
 // Lộ trình khóa học A1 → C2: unit, bài và tiến độ
 import { motion } from 'framer-motion'
-import { CheckCircle2, ChevronRight, Circle, GraduationCap, ShieldCheck, Sparkles, Trophy } from 'lucide-react'
+import {
+  CheckCircle2,
+  ChevronRight,
+  Circle,
+  GraduationCap,
+  PlayCircle,
+  ShieldCheck,
+  Sparkles,
+  Trophy,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { Cefr } from '@shared/content'
@@ -48,8 +57,8 @@ export default function CoursePage() {
         icon={<GraduationCap />}
         title={L('Course', 'Giáo trình')}
         subtitle={L(
-          'A complete A1 → C2 syllabus. Tick lessons as you master them.',
-          'Giáo trình đầy đủ từ A1 đến C2. Đánh dấu bài khi bạn đã nắm vững.',
+          'A complete A1 → C2 syllabus. Each lesson is a short session: words, listening, speaking and a quick check.',
+          'Giáo trình đầy đủ từ A1 đến C2. Mỗi bài là một phiên ngắn: học từ, nghe, nói và câu hỏi nhanh.',
         )}
         actions={
           course.data && (
@@ -150,41 +159,38 @@ function LevelView({
   const next = level.units.flatMap((u) => u.lessons).find((l) => !l.completed)
   return (
     <motion.div key={level.cefr} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
-      <Card className="relative mb-6 overflow-hidden" padding="lg">
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0 max-w-2xl">
-            <div className="flex items-center gap-2">
-              <CefrBadge level={level.cefr} className="text-body" />
-              <span className="font-display text-2xl font-semibold">{level.title}</span>
-              {recommended && <Badge tone="accent">{L('your level', 'trình độ của bạn')}</Badge>}
-              {level.placed && (
-                <Badge tone="info">
-                  <Sparkles className="size-3" /> {L('known from your placement test', 'đã biết qua bài xếp lớp')}
-                </Badge>
-              )}
-            </div>
-            <p className="mt-2 text-body text-muted">{level.canDo ?? tx(info.can)}</p>
-            <p className="mt-1 text-caption text-faint">{tx(info.can)}</p>
-            {level.checkpoint && (
-              <div className="mt-3 flex items-center gap-2 text-caption text-muted">
-                <Trophy className="size-3.5 text-warning" /> {L('Checkpoint', 'Bài kiểm tra cuối cấp')}:{' '}
-                {level.checkpoint}
-              </div>
-            )}
-            {level.completed < level.total && (
+      {/* Đầu cấp (PLAN 4.1, d-en-home-19): tên cấp trên cùng; dưới là mô tả (trái) và tiến độ + nút chính (phải).
+          Vùng hẹp thì khối tiến độ lên trước mô tả để nút chính không rơi xuống dưới nút phụ. */}
+      <Card className="@container mb-6" padding="lg">
+        <div className="flex flex-wrap items-center gap-2">
+          <CefrBadge level={level.cefr} className="text-body" />
+          <span className="font-display text-subtitle font-semibold">{level.title}</span>
+          {recommended && <Badge tone="accent">{L('your level', 'trình độ của bạn')}</Badge>}
+          {level.placed && (
+            <Badge tone="info">
+              <Sparkles className="size-3" /> {L('known from your placement test', 'đã biết qua bài xếp lớp')}
+            </Badge>
+          )}
+        </div>
+        <div className="mt-3 grid gap-4 @min-[560px]:grid-cols-[minmax(0,1fr)_14rem] @min-[560px]:gap-6">
+          <div className="min-w-0">
+            <p className="text-body text-muted">{level.canDo ?? tx(info.can)}</p>
+            <p className="mt-1 text-caption text-muted">{tx(info.can)}</p>
+            {level.checkpoint && level.completed < level.total && (
               <Button
                 size="sm"
-                variant="secondary"
-                className="mt-3"
-                icon={<Trophy className="size-4" />}
+                variant="ghost"
+                className="mt-3 -ml-3"
+                icon={<Trophy className="size-4 text-warning" />}
                 onClick={() => onCheckpoint(level.cefr)}
+                title={level.checkpoint}
                 data-testid={`course-checkpoint-${level.cefr}`}
               >
-                {L('Take the end-of-level test', 'Làm bài kiểm tra cuối cấp')}
+                {L(`${level.cefr} end-of-level test`, `Kiểm tra cuối cấp ${level.cefr}`)}
               </Button>
             )}
           </div>
-          <div className="w-full max-w-56">
+          <div className="order-first @min-[560px]:order-none">
             <div className="mb-1 flex justify-between text-caption text-muted">
               <span>{L('Progress', 'Tiến độ')}</span>
               <span className="tabular-nums">
@@ -195,9 +201,9 @@ function LevelView({
             {next && (
               <Button
                 variant="primary"
-                size="sm"
                 className="mt-3 w-full"
                 onClick={() => onOpen(next.id)}
+                title={next.title}
                 data-testid="course-continue"
               >
                 {level.completed ? L('Continue', 'Học tiếp') : L('Start level', 'Bắt đầu cấp độ')}{' '}
@@ -249,19 +255,47 @@ function LevelView({
                   tone={complete ? 'success' : 'accent'}
                 />
                 <ul className="mt-3 space-y-0.5">
-                  {u.lessons.map((l) => (
-                    <li key={l.id}>
-                      <button
-                        onClick={() => onOpen(l.id)}
-                        className="group flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left text-body transition hover:bg-surface-2"
-                        data-testid={`course-lesson-${l.id}`}
-                      >
-                        <LessonIcon status={l.status} />
-                        <span className={cx('min-w-0 flex-1 truncate', l.completed && 'text-muted')}>{l.title}</span>
-                        <ChevronRight className="size-3.5 shrink-0 text-faint opacity-0 transition group-hover:opacity-100" />
-                      </button>
-                    </li>
-                  ))}
+                  {u.lessons.map((l) => {
+                    // Bài tiếp theo của cấp: nền nhấn nhạt, biểu tượng phát và nhãn "Tiếp theo" (d-en-home-19)
+                    const isNext = next?.id === l.id
+                    return (
+                      <li key={l.id}>
+                        <button
+                          onClick={() => onOpen(l.id)}
+                          className={cx(
+                            'group flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left text-body transition',
+                            isNext ? 'bg-accent/10 hover:bg-accent/15' : 'hover:bg-surface-2',
+                          )}
+                          aria-current={isNext ? 'step' : undefined}
+                          data-testid={`course-lesson-${l.id}`}
+                          data-next={isNext || undefined}
+                        >
+                          {isNext ? (
+                            <PlayCircle className="size-4 shrink-0 text-accent" />
+                          ) : (
+                            <LessonIcon status={l.status} />
+                          )}
+                          <span
+                            className={cx(
+                              'min-w-0 flex-1 truncate',
+                              l.completed && 'text-muted',
+                              isNext && 'font-semibold',
+                            )}
+                          >
+                            {l.title}
+                          </span>
+                          {isNext ? (
+                            // Cùng cỡ chữ với tên bài để nhãn nằm đúng một dòng với tên
+                            <span className="shrink-0 text-body font-semibold text-accent">
+                              {L('Next', 'Tiếp theo')}
+                            </span>
+                          ) : (
+                            <ChevronRight className="size-3.5 shrink-0 text-faint opacity-0 transition group-hover:opacity-100" />
+                          )}
+                        </button>
+                      </li>
+                    )
+                  })}
                 </ul>
                 {u.testable && (
                   <Button

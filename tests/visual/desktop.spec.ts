@@ -410,6 +410,37 @@ test('desktop screenshots', async () => {
         ? [
             { mode: 'english' as const, screen: 'course-lesson', route: `/journey/course/${lessonId}` },
             { mode: 'english' as const, screen: 'course-lesson-ok', route: `/journey/course/${lessonId}` },
+            // Phiên học có bước (PLAN UX 4.1): bước Nghe và chọn đã trả lời; thẻ hoàn thành khi xong các bước
+            {
+              mode: 'english' as const,
+              screen: 'course-lesson',
+              state: 'step-listen',
+              route: `/journey/course/${lessonId}`,
+              act: async (page: Page) => {
+                await page.getByTestId('course-step-listen').click()
+                await page.locator('[data-testid^="course-listen-option-"]').first().click()
+              },
+            },
+            {
+              mode: 'english' as const,
+              screen: 'course-lesson',
+              state: 'done',
+              route: `/journey/course/${lessonId}`,
+              act: async (page: Page) => {
+                await page.evaluate((id) => {
+                  const done = ['words', 'listen', 'speak', 'quiz']
+                  const v = { v: 1, done, quiz: { correct: 4, total: 5 }, at: '2026-12-10T08:00:00.000Z' }
+                  localStorage.setItem(`lq.course.steps.${id}`, JSON.stringify(v))
+                  window.location.hash = '#/journey/course'
+                }, lessonId)
+                await page.getByTestId('course-continue').first().waitFor()
+                await page.evaluate((id) => (window.location.hash = `#/journey/course/${id}`), lessonId)
+                await page.getByTestId('course-session-done').waitFor()
+              },
+              after: async (page: Page) => {
+                await page.evaluate((id) => localStorage.removeItem(`lq.course.steps.${id}`), lessonId)
+              },
+            },
           ]
         : []),
       ...(ids.tutor ? [{ mode: 'english' as const, screen: 'tutor-chat', route: `/tutor/${ids.tutor}` }] : []),
