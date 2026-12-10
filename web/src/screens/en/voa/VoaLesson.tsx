@@ -295,7 +295,7 @@ function AudioOnly({ url }: { url: string }) {
   return (
     <div className="flex items-center gap-3 border-t border-line px-3 py-2" data-testid="voa-audio">
       {failed ? (
-        <p className="min-h-11 flex-1 py-2.5 text-sm text-muted">Không phát được âm thanh lúc này.</p>
+        <Notice tone="warning">Không phát được âm thanh lúc này.</Notice>
       ) : (
         <Button
           icon={playing ? <Pause className="size-4" /> : <Headphones className="size-4" />}
