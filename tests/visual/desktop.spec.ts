@@ -254,7 +254,7 @@ test('desktop screenshots', async () => {
               await waitIpcIdle(sh.lq.app)
             }
             await page
-              .locator('[data-testid^="istqb-explain-"], .rounded-xl.bg-surface-2')
+              .locator('[data-testid^="istqb-explain-"], [data-testid="istqb-explanation"]')
               .first()
               .scrollIntoViewIfNeeded()
               .catch(() => undefined)

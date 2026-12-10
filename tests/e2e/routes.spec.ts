@@ -115,7 +115,7 @@ test('at 1024×680 skill cards, stat tiles and switches keep their labels, badge
   for (const [route, box] of [
     ['/', '[data-testid="journey-skills"] > div'],
     ['/journey', '[data-testid="journey-skills"] > div'],
-    ['/vocabulary', '[data-testid="vocab-stats"] .rounded-2xl'],
+    ['/vocabulary', '[data-testid="vocab-stats"] :is([data-testid="stat-tile"], [data-testid="vocab-forecast"])'],
   ] as const) {
     await page.evaluate((r) => (window.location.hash = `#${r}`), route)
     await expect(page.locator(box).first(), route).toBeVisible()

@@ -102,7 +102,7 @@ function ItemCard({ it, attemptId, refreshKey }: { it: ReviewItem; attemptId: st
         correct={it.correct}
       />
       {it.explanation && (
-        <div className="space-y-2 rounded-xl bg-surface-2 p-4 text-sm">
+        <div className="space-y-2 rounded-xl bg-surface-2 p-4 text-sm" data-testid="istqb-explanation">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">
             <BookOpen className="size-3.5" /> Giải thích
           </p>

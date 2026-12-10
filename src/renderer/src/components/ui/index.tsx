@@ -295,7 +295,7 @@ export function StatTile({
   icon?: ReactNode
 }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
+    <div className="rounded-2xl border border-line bg-surface p-4" data-testid="stat-tile">
       <div className="flex items-center gap-2 text-xs font-semibold text-muted [&>svg]:size-4 [&>svg]:shrink-0">
         {icon}
         <span className="min-w-0">{label}</span>
@@ -629,15 +629,16 @@ export function Toggle({
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={cx(
-        'relative h-6 w-11 shrink-0 rounded-full border transition',
-        checked ? 'border-accent bg-accent' : 'border-line-control bg-transparent hover:bg-surface-2',
+        'relative h-6 w-11 shrink-0 rounded-full transition',
+        // Viền bằng ring inset để rãnh vẫn đủ 44px (viền thật làm clientWidth còn 42px)
+        checked ? 'bg-accent' : 'bg-transparent ring-1 ring-line-control ring-inset hover:bg-surface-2',
       )}
     >
       {/* Fluent: tắt là rãnh rỗng viền đậm, nút tròn màu chữ phụ; bật là nền nhấn, nút tròn màu chữ trên nền nhấn */}
       <span
         className={cx(
-          'absolute top-[3px] size-4 rounded-full transition-all',
-          checked ? 'left-[23px] bg-accent-ink' : 'left-[3px] bg-muted',
+          'absolute top-1 size-4 rounded-full transition-all',
+          checked ? 'left-6 bg-accent-ink' : 'left-1 bg-muted',
         )}
       />
     </button>
