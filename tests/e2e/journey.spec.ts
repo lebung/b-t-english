@@ -17,28 +17,33 @@ test.afterAll(async () => {
   if (lq) await lq.close().catch(() => undefined)
 })
 
-test('onboarding creates a profile and starts the placement test', async () => {
+// PLAN UX 4.4: 6 bước (Chào mừng → Tên và trình độ → Mục tiêu → Sở thích → Lịch học → Bài xếp lớp), không có bước khóa AI
+test('onboarding creates a profile in 6 steps and starts the placement test', async () => {
   lq = await launchApp()
   userData = lq.userData
   const { page } = lq
   await expect(page.getByTestId('onboarding-start')).toBeVisible()
   await page.getByTestId('onboarding-start').click()
+  await expect(page.getByTestId('onboarding-progress')).toContainText(/2\/6|2 of 6/)
+  // Tên và trình độ cùng một bước; "Tiếp" bị khóa thì có lý do
+  await expect(page.getByTestId('onboarding-next')).toBeDisabled()
+  await expect(page.getByTestId('onboarding-next-reason')).toBeVisible()
   await page.getByTestId('onboarding-name').fill('Lan Nguyen')
-  await page.getByTestId('onboarding-next').click()
   await page.getByTestId('level-elementary').click()
+  await expect(page.getByTestId('onboarding-next-reason')).toHaveCount(0)
   await page.getByTestId('onboarding-next').click()
   await page.getByTestId('purpose-communication').click()
   await page.getByTestId('onboarding-next').click()
+  await expect(page.getByTestId('onboarding-next-reason')).toBeVisible()
   await page.getByTestId('interest-travel').click()
   await page.getByTestId('interest-technology').click()
   await page.getByTestId('onboarding-next').click()
   await page.getByTestId('minutes-30').click()
   await page.getByTestId('onboarding-next').click()
-  // Bước khóa AI hiện dần sau khi bấm "Tiếp": chờ nó một chút thay vì kiểm tra đúng một lần
-  await page
-    .getByTestId('onboarding-skip-ai')
-    .click({ timeout: 5000 })
-    .catch(() => page.getByTestId('onboarding-next').click())
+  // Bước cuối là bài xếp lớp: không còn bước khóa AI
+  await expect(page.getByTestId('onboarding-progress')).toContainText(/6\/6|6 of 6/)
+  await expect(page.getByTestId('onboarding-skip-ai')).toHaveCount(0)
+  await expect(page.getByTestId('onboarding-ai-note')).toBeVisible()
   await page.getByTestId('onboarding-take-test').click()
   await expect(page.getByTestId('assessment-start')).toBeVisible()
 })
@@ -69,9 +74,15 @@ test('adaptive placement test produces a CEFR result and a roadmap', async () =>
   await expect(page.getByTestId('assessment-overall')).toContainText(/A1|A2|B1|B2|C1|C2/)
   await expect(page.getByTestId('reward-continue')).toBeVisible()
   await dismissRewards(page)
-  await page.getByTestId('assessment-to-roadmap').click()
+  // PLAN UX 4.4: nút chính đưa vào bài học đầu tiên; kế hoạch 12 tuần tự tạo ở nền
+  await expect(page.getByTestId('assessment-first-lesson')).toHaveAttribute('data-variant', 'primary')
+  await page.getByTestId('assessment-first-lesson').click()
+  await expect(page.getByTestId('course-session')).toBeVisible()
+  await expect(page).toHaveURL(/#\/journey\/course\/[^/]+$/)
+  await go(lq, '/journey')
   const generate = page.getByTestId('roadmap-generate')
   const roadmap = page.getByTestId('journey-roadmap')
+  // Kế hoạch tạo ở nền có thể chưa xong lúc trang tải: khi đó bấm nút tạo duy nhất
   await expect(roadmap.or(generate)).toBeVisible()
   if (!(await roadmap.isVisible())) await generate.click()
   await expect(roadmap).toBeVisible()
@@ -242,4 +253,29 @@ test('data persists after restarting the app', async () => {
   expect((state.vocab as { total: number }).total).toBeGreaterThanOrEqual(1)
   expect((state.ai as { providers: { gemini: { hasKey: boolean } } }).providers.gemini.hasKey).toBe(true)
   await expectNoSeriousErrors(lq.consoleErrors)
+})
+
+// PLAN UX 4.4 (d-en-home-03): bỏ bài xếp lớp thì onboarding kết thúc trong bài học đầu tiên, không ở trang kế hoạch
+test('onboarding without the placement test ends in the first lesson', async () => {
+  const fresh = await launchApp()
+  try {
+    const { page } = fresh
+    await page.getByTestId('onboarding-start').click()
+    await page.getByTestId('onboarding-name').fill('Minh')
+    await page.getByTestId('level-beginner').click()
+    await page.getByTestId('onboarding-next').click()
+    // Mục đích chọn sẵn; sở thích phải chọn ít nhất một
+    await expect(page.getByTestId('purpose-ielts')).toBeVisible()
+    await page.getByTestId('onboarding-next').click()
+    await page.getByTestId('interest-travel').click()
+    await page.getByTestId('onboarding-next').click()
+    await expect(page.getByTestId('minutes-20')).toBeVisible()
+    await page.getByTestId('onboarding-next').click()
+    await page.getByTestId('onboarding-skip-test').click()
+    await expect(page.getByTestId('course-session')).toBeVisible()
+    await expect(page).toHaveURL(/#\/journey\/course\/a1-/)
+    await expectNoSeriousErrors(fresh.consoleErrors)
+  } finally {
+    await fresh.close()
+  }
 })

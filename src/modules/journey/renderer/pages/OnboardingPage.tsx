@@ -1,15 +1,17 @@
-// Chào mừng: hồ sơ, mục tiêu, sở thích, lịch học, AI, xếp trình độ
+// Chào mừng người mới: 6 bước (PLAN UX 4.4) – Chào mừng → Tên và trình độ → Mục tiêu → Sở thích → Lịch học → Bài xếp lớp.
+// Khóa AI không còn là một bước (thêm trong Cài đặt khi cần); luồng kết thúc trong bài học đầu tiên hoặc bài xếp lớp.
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Bot, Check, Compass, KeyRound, Rocket, SkipForward, WifiOff } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Compass, PlayCircle, Rocket } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Cefr } from '@shared/content'
 import type { LearningStyle, SelfLevel } from '@shared/types'
-import { Badge, Button, CefrBadge, CharCount, ChoiceCard, ErrorState, Input, Select, cx } from '@/components/ui'
+import { Button, CefrBadge, CharCount, ChoiceCard, ErrorState, Input, Select, cx } from '@/components/ui'
 import { useL, useTx } from '@/i18n'
-import { api, toApiError, useApi, type ApiError } from '@/lib/api'
+import { api, toApiError, type ApiError } from '@/lib/api'
 import { useApp } from '@/lib/store'
 import { BrandMark } from '@/components/shell/BrandMark'
+import { ensureRoadmapInBackground, resolveFirstLessonRoute } from '../firstLesson'
 import { THEMES, session, type Bi } from '../shared'
 
 interface Draft {
@@ -23,8 +25,10 @@ interface Draft {
   learningStyle: LearningStyle
 }
 
-const STORAGE_KEY = 'lq.journey.onboarding'
-const STEPS = ['welcome', 'name', 'level', 'goals', 'interests', 'schedule', 'ai', 'placement'] as const
+// v2: 6 bước (bản cũ 8 bước lưu chỉ số bước khác nghĩa)
+const STORAGE_KEY = 'lq.journey.onboarding.v2'
+const ONBOARDING_STEPS = ['welcome', 'profile', 'goals', 'interests', 'schedule', 'placement'] as const
+const STEPS = ONBOARDING_STEPS
 type Step = (typeof STEPS)[number]
 
 // Các mức trình độ tự khai
@@ -113,7 +117,7 @@ const STYLES: { key: LearningStyle; label: Bi; desc: Bi }[] = [
 const MINUTES = [10, 20, 30, 45, 60]
 const IELTS_BANDS = [4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8]
 
-// Các bước: hồ sơ, mục tiêu, sở thích, lịch, AI, xếp trình độ
+// Các bước: chào mừng, tên và trình độ, mục tiêu, sở thích, lịch học, bài xếp lớp
 export default function OnboardingPage() {
   const L = useL()
   const tx = useTx()
@@ -121,7 +125,7 @@ export default function OnboardingPage() {
   const profile = useApp((s) => s.profile)
   const setProfile = useApp((s) => s.setProfile)
   const saved = session.get<{ step: number; draft: Draft }>(STORAGE_KEY)
-  const [step, setStep] = useState(saved?.step ?? 0)
+  const [step, setStep] = useState(Math.min(Math.max(saved?.step ?? 0, 0), STEPS.length - 1))
   const [dir, setDir] = useState(1)
   const [draft, setDraft] = useState<Draft>(
     saved?.draft ?? {
@@ -137,7 +141,6 @@ export default function OnboardingPage() {
   )
   const [saving, setSaving] = useState<null | 'test' | 'skip'>(null)
   const [error, setError] = useState<ApiError | null>(null)
-  const ai = useApi('ai:config', undefined)
 
   useEffect(() => session.set(STORAGE_KEY, { step, draft }), [step, draft])
 
@@ -146,14 +149,16 @@ export default function OnboardingPage() {
   const toggle = (key: 'purposes' | 'interests', value: string) =>
     setDraft((d) => ({ ...d, [key]: d[key].includes(value) ? d[key].filter((x) => x !== value) : [...d[key], value] }))
 
-  const canNext =
-    current === 'name'
-      ? draft.displayName.trim().length > 0
-      : current === 'goals'
-        ? draft.purposes.length > 0
-        : current === 'interests'
-          ? draft.interests.length > 0
-          : true
+  // Nút "Tiếp" bị khóa luôn kèm lý do (d-en-home-18)
+  const blockedReason =
+    current === 'profile' && !draft.displayName.trim()
+      ? L('Enter your name to continue', 'Nhập tên để tiếp tục')
+      : current === 'goals' && draft.purposes.length === 0
+        ? L('Choose at least one reason', 'Chọn ít nhất một mục đích')
+        : current === 'interests' && draft.interests.length === 0
+          ? L('Choose at least one topic', 'Chọn ít nhất một chủ đề')
+          : null
+  const canNext = blockedReason === null
   const go = (delta: number) => {
     setDir(delta)
     setStep((s) => Math.max(0, Math.min(STEPS.length - 1, s + delta)))
@@ -170,15 +175,6 @@ export default function OnboardingPage() {
     learningStyle: draft.learningStyle,
   })
 
-  const openAiSettings = async () => {
-    try {
-      setProfile(await api('learner:updateProfile', profilePatch()))
-    } catch {
-      /* bỏ qua */
-    }
-    navigate('/settings/ai')
-  }
-
   const finish = async (takeTest: boolean) => {
     setSaving(takeTest ? 'test' : 'skip')
     setError(null)
@@ -188,15 +184,22 @@ export default function OnboardingPage() {
       const p = await api('learner:updateProfile', { onboardingCompleted: true })
       session.remove(STORAGE_KEY)
       setProfile(p)
-      navigate(takeTest ? '/assessment' : '/journey?generate=1', { replace: true })
+      if (takeTest) {
+        navigate('/assessment', { replace: true })
+        return
+      }
+      // Bỏ bài xếp lớp: kế hoạch 12 tuần tạo ở nền, người mới vào thẳng bài học đầu tiên (d-en-home-03)
+      void ensureRoadmapInBackground(
+        () => api('journey:roadmap', undefined),
+        () => api('journey:roadmapGenerate', { useAi: true }),
+      )
+      navigate(await resolveFirstLessonRoute(() => api('journey:course', undefined)), { replace: true })
     } catch (err) {
       setError(toApiError(err))
     } finally {
       setSaving(null)
     }
   }
-
-  const aiReady = !!ai.data && (ai.data.providers.gemini.hasKey || ai.data.providers.openai.hasKey || ai.data.mockMode)
 
   return (
     <div data-testid="page-journey" className="relative flex h-full flex-col overflow-hidden">
@@ -208,23 +211,26 @@ export default function OnboardingPage() {
             B&amp;T <span className="font-display text-accent">English</span>
           </span>
         </div>
-        <div
-          className="flex items-center gap-1.5"
-          aria-label={L(`Step ${step + 1} of ${STEPS.length}`, `Bước ${step + 1}/${STEPS.length}`)}
-        >
-          {STEPS.map((s, i) => (
-            <span
-              key={s}
-              className={cx(
-                'h-1.5 rounded-full transition-all duration-300',
-                i === step ? 'w-8 bg-accent' : i < step ? 'w-4 bg-accent/60' : 'w-4 bg-surface-3',
-              )}
-            />
-          ))}
+        <div className="flex items-center gap-3" data-testid="onboarding-progress">
+          <span className="text-caption text-muted tabular-nums">
+            {L(`Step ${step + 1} of ${STEPS.length}`, `Bước ${step + 1}/${STEPS.length}`)}
+          </span>
+          <div className="flex items-center gap-1.5" aria-hidden>
+            {STEPS.map((s, i) => (
+              <span
+                key={s}
+                className={cx(
+                  'h-1.5 rounded-full transition-all duration-300',
+                  i === step ? 'w-8 bg-accent' : i < step ? 'w-4 bg-accent/60' : 'w-4 bg-surface-3',
+                )}
+              />
+            ))}
+          </div>
         </div>
       </header>
 
-      <main className="relative flex flex-1 items-center justify-center overflow-y-auto px-6 py-8">
+      {/* Căn giữa bằng my-auto (không items-center) để bước cao hơn khung vẫn cuộn được tới tiêu đề */}
+      <main className="relative flex flex-1 justify-center overflow-y-auto px-6 py-8">
         <AnimatePresence mode="wait" custom={dir}>
           <motion.div
             key={current}
@@ -233,7 +239,7 @@ export default function OnboardingPage() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: dir * -40 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="w-full max-w-2xl"
+            className="my-auto w-full max-w-2xl"
           >
             {current === 'welcome' && (
               <div className="text-center">
@@ -268,33 +274,32 @@ export default function OnboardingPage() {
               </div>
             )}
 
-            {current === 'name' && (
+            {current === 'profile' && (
               <StepFrame
-                title={L('What should we call you?', 'Chúng mình nên gọi bạn là gì?')}
-                subtitle={L('Only shown inside the app.', 'Chỉ hiển thị trong ứng dụng.')}
-              >
-                <Input
-                  autoFocus
-                  value={draft.displayName}
-                  maxLength={60}
-                  placeholder={L('Your name or nickname', 'Tên hoặc biệt danh của bạn')}
-                  className="h-14 text-lg"
-                  onChange={(e) => patch({ displayName: e.target.value })}
-                  onKeyDown={(e) => e.key === 'Enter' && canNext && go(1)}
-                  data-testid="onboarding-name"
-                />
-                <CharCount value={draft.displayName} max={60} className="mt-1" data-testid="onboarding-name-count" />
-              </StepFrame>
-            )}
-
-            {current === 'level' && (
-              <StepFrame
-                title={L('How is your English now?', 'Tiếng Anh của bạn hiện tại thế nào?')}
+                title={L('About you', 'Giới thiệu về bạn')}
                 subtitle={L(
-                  'A rough guess is fine – the placement test will fine-tune it.',
-                  'Ước lượng sơ bộ là được – bài kiểm tra sẽ xác định chính xác hơn.',
+                  'Your name is only shown inside the app. A rough guess of your level is fine – the placement test will fine-tune it.',
+                  'Tên chỉ hiển thị trong ứng dụng. Trình độ ước lượng sơ bộ là được – bài kiểm tra sẽ xác định chính xác hơn.',
                 )}
               >
+                <label className="block space-y-1.5">
+                  <span className="text-body font-medium">
+                    {L('What should we call you?', 'Chúng mình nên gọi bạn là gì?')}
+                  </span>
+                  <Input
+                    autoFocus
+                    value={draft.displayName}
+                    maxLength={60}
+                    placeholder={L('Your name or nickname', 'Tên hoặc biệt danh của bạn')}
+                    onChange={(e) => patch({ displayName: e.target.value })}
+                    onKeyDown={(e) => e.key === 'Enter' && canNext && go(1)}
+                    data-testid="onboarding-name"
+                  />
+                </label>
+                <CharCount value={draft.displayName} max={60} className="mt-1" data-testid="onboarding-name-count" />
+                <div className="mt-4 mb-2 text-body font-medium">
+                  {L('How is your English now?', 'Tiếng Anh của bạn hiện tại thế nào?')}
+                </div>
                 <div className="space-y-2">
                   {LEVELS.map((lv) => (
                     <ChoiceCard
@@ -306,8 +311,7 @@ export default function OnboardingPage() {
                       <CefrBadge level={lv.cefr} className="text-body" />
                       <div className="min-w-0 flex-1">
                         <div className="font-semibold">{tx(lv.label)}</div>
-                        <div className="text-body text-muted">{lv.desc.vi}</div>
-                        <div className="text-caption text-faint">{lv.desc.en}</div>
+                        <div className="text-body text-muted">{tx(lv.desc)}</div>
                       </div>
                     </ChoiceCard>
                   ))}
@@ -373,11 +377,11 @@ export default function OnboardingPage() {
               <StepFrame
                 title={L('What do you enjoy?', 'Bạn thích chủ đề nào?')}
                 subtitle={L(
-                  'We pick stories, articles and examples around these.',
-                  'Bài đọc, câu chuyện và ví dụ sẽ xoay quanh các chủ đề này.',
+                  'Choose at least one. Stories, articles and examples will be about these topics.',
+                  'Chọn ít nhất một chủ đề. Bài đọc, câu chuyện và ví dụ sẽ xoay quanh các chủ đề này.',
                 )}
               >
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap justify-center gap-2">
                   {THEMES.map((t) => (
                     <Chip
                       key={t.key}
@@ -445,72 +449,6 @@ export default function OnboardingPage() {
               </StepFrame>
             )}
 
-            {current === 'ai' && (
-              <StepFrame
-                title={L('Supercharge with AI (optional)', 'Tăng sức mạnh với AI (tùy chọn)')}
-                subtitle={L(
-                  'B&T English works fully offline. An AI key unlocks extra features.',
-                  'B&T English dùng được đầy đủ, không cần mạng. Thêm khóa AI để mở khóa tính năng nâng cao.',
-                )}
-              >
-                <div className="grid gap-3 md:grid-cols-2">
-                  <div className="rounded-card border border-line bg-surface p-4">
-                    <div className="mb-2 flex items-center gap-2 font-semibold">
-                      <Bot className="size-5 text-accent" /> {L('With AI', 'Khi có AI')}
-                    </div>
-                    <ul className="space-y-1.5 text-body text-muted">
-                      {[
-                        L('Detailed writing & speaking feedback', 'Chấm bài viết và bài nói chi tiết'),
-                        L('A personal AI tutor to chat with', 'Gia sư AI trò chuyện cùng bạn'),
-                        L('12-week plan personalised by AI', 'Kế hoạch 12 tuần do AI cá nhân hóa'),
-                        L('Natural voices and speech recognition', 'Giọng đọc tự nhiên và nhận dạng giọng nói'),
-                      ].map((t) => (
-                        <li key={t} className="flex gap-2">
-                          <Check className="mt-0.5 size-4 shrink-0 text-success" />
-                          {t}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="rounded-card border border-line bg-surface p-4">
-                    <div className="mb-2 flex items-center gap-2 font-semibold">
-                      <KeyRound className="size-5 text-accent" /> {L('Your own key', 'Khóa của riêng bạn')}
-                    </div>
-                    <p className="text-body text-muted">
-                      {L(
-                        'Use a Google Gemini key (has a free tier) or an OpenAI key. The key is encrypted on this computer and only sent to that provider.',
-                        'Dùng khóa Google Gemini (có gói miễn phí) hoặc khóa OpenAI. Khóa được mã hóa trên máy này và chỉ gửi tới nhà cung cấp đó.',
-                      )}
-                    </p>
-                    {aiReady ? (
-                      <Badge tone="success" className="mt-3">
-                        <Check className="size-3" /> {L('AI is configured', 'Đã cấu hình AI')}
-                      </Badge>
-                    ) : (
-                      <Button
-                        className="mt-3"
-                        icon={<KeyRound className="size-4" />}
-                        onClick={openAiSettings}
-                        data-testid="onboarding-ai-settings"
-                      >
-                        {L('Add a key in Settings', 'Thêm khóa trong Cài đặt')}
-                      </Button>
-                    )}
-                  </div>
-                </div>
-                {!aiReady && (
-                  <button
-                    onClick={() => go(1)}
-                    className="mx-auto mt-5 flex items-center gap-2 text-body text-muted hover:text-text"
-                    data-testid="onboarding-skip-ai"
-                  >
-                    <WifiOff className="size-4" />{' '}
-                    {L('Skip – use offline mode for now', 'Bỏ qua – dùng không cần AI trước')}
-                  </button>
-                )}
-              </StepFrame>
-            )}
-
             {current === 'placement' && (
               <StepFrame
                 title={L('Last step: find your level', 'Bước cuối: xác định trình độ')}
@@ -536,6 +474,12 @@ export default function OnboardingPage() {
                         'Khoảng 15 phút: từ vựng, ngữ pháp, đọc, nghe, cùng phần viết và nói (tùy chọn).',
                       )}
                     </p>
+                    <p className="mt-1 text-body text-muted">
+                      {L(
+                        'Afterwards you go straight to your first lesson at the right level.',
+                        'Làm xong, bạn vào thẳng bài học đầu tiên đúng trình độ.',
+                      )}
+                    </p>
                     <div className="mt-4 flex items-center gap-1 text-body font-semibold text-accent">
                       {saving === 'test' ? L('Saving…', 'Đang lưu…') : L('Start now', 'Làm ngay')}{' '}
                       <ArrowRight className="size-4 transition group-hover:translate-x-1" />
@@ -547,20 +491,30 @@ export default function OnboardingPage() {
                     data-testid="onboarding-skip-test"
                     className="group rounded-card border border-line bg-surface p-5 text-left transition hover:border-line-strong disabled:opacity-60"
                   >
-                    <SkipForward className="mb-3 size-8 text-muted" />
-                    <div className="font-display text-subtitle font-semibold">{L('Skip for now', 'Để sau')}</div>
+                    <PlayCircle className="mb-3 size-8 text-muted" />
+                    <div className="font-display text-subtitle font-semibold">
+                      {L('Skip the test, start learning', 'Để sau, vào học ngay')}
+                    </div>
                     <p className="mt-1 text-body text-muted">
                       {L(
-                        `We will start every skill at ${LEVELS.find((l) => l.key === draft.selfReportedLevel)?.cefr ?? 'A1'} (your own estimate). You can take the test anytime from Journey.`,
-                        `Mọi kỹ năng sẽ bắt đầu ở ${LEVELS.find((l) => l.key === draft.selfReportedLevel)?.cefr ?? 'A1'} (theo bạn tự đánh giá). Bạn có thể làm bài kiểm tra bất cứ lúc nào trong mục Hành trình.`,
+                        `Your first lesson starts at ${LEVELS.find((l) => l.key === draft.selfReportedLevel)?.cefr ?? 'A1'} (your own estimate). You can take the test anytime from Journey.`,
+                        `Bài học đầu tiên bắt đầu ở ${LEVELS.find((l) => l.key === draft.selfReportedLevel)?.cefr ?? 'A1'} (theo bạn tự đánh giá). Bạn có thể làm bài kiểm tra bất cứ lúc nào trong mục Hành trình.`,
                       )}
                     </p>
                     <div className="mt-4 flex items-center gap-1 text-body font-semibold text-muted">
-                      {saving === 'skip' ? L('Saving…', 'Đang lưu…') : L('Go to my plan', 'Đến kế hoạch của tôi')}{' '}
+                      {saving === 'skip'
+                        ? L('Saving…', 'Đang lưu…')
+                        : L('Open my first lesson', 'Vào bài học đầu tiên')}{' '}
                       <ArrowRight className="size-4 transition group-hover:translate-x-1" />
                     </div>
                   </button>
                 </div>
+                <p className="mt-4 text-center text-caption text-muted" data-testid="onboarding-ai-note">
+                  {L(
+                    'AI feedback for writing and speaking is optional: add an AI key in Settings whenever you like.',
+                    'Chấm bài viết và bài nói bằng AI là tùy chọn: thêm khóa AI trong Cài đặt khi nào bạn muốn.',
+                  )}
+                </p>
                 {error && (
                   <div className="mt-4">
                     <ErrorState error={error} compact />
@@ -573,26 +527,41 @@ export default function OnboardingPage() {
       </main>
 
       {current !== 'welcome' && (
-        <footer className="relative flex items-center justify-between border-t border-line px-8 py-4">
-          <Button
-            variant="ghost"
-            onClick={() => go(-1)}
-            icon={<ArrowLeft className="size-4" />}
-            data-testid="onboarding-back"
-          >
-            {L('Back', 'Quay lại')}
-          </Button>
-          {current !== 'placement' && (
+        <footer className="relative border-t border-line px-6 py-4">
+          {/* Quay lại và Tiếp nằm trong cùng cột nội dung (d-en-home-18) */}
+          <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3">
             <Button
-              variant="primary"
-              onClick={() => go(1)}
-              disabled={!canNext}
-              icon={<ArrowRight className="size-4" />}
-              data-testid="onboarding-next"
+              variant="ghost"
+              onClick={() => go(-1)}
+              icon={<ArrowLeft className="size-4" />}
+              data-testid="onboarding-back"
             >
-              {current === 'ai' && aiReady ? L('Continue', 'Tiếp tục') : L('Next', 'Tiếp')}
+              {L('Back', 'Quay lại')}
             </Button>
-          )}
+            {current !== 'placement' && (
+              <div className="flex items-center gap-3">
+                {blockedReason && (
+                  <span
+                    id="onboarding-next-reason"
+                    className="text-caption text-muted"
+                    data-testid="onboarding-next-reason"
+                  >
+                    {blockedReason}
+                  </span>
+                )}
+                <Button
+                  variant="primary"
+                  onClick={() => go(1)}
+                  disabled={!canNext}
+                  aria-describedby={blockedReason ? 'onboarding-next-reason' : undefined}
+                  icon={<ArrowRight className="size-4" />}
+                  data-testid="onboarding-next"
+                >
+                  {L('Next', 'Tiếp')}
+                </Button>
+              </div>
+            )}
+          </div>
         </footer>
       )}
     </div>

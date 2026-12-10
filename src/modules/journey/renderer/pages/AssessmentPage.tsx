@@ -41,6 +41,7 @@ import { api, toApiError, useApi, type ApiError } from '@/lib/api'
 import { speak, stopSpeaking, transcribe, type Recording } from '@/lib/audio'
 import { useApp } from '@/lib/store'
 import type { AssessmentSession, ProductiveEstimate } from '../../contract'
+import { ensureRoadmapInBackground, resolveFirstLessonRoute } from '../firstLesson'
 import { CEFR_INFO, SKILL_META } from '../shared'
 
 // Số lần nghe tối đa: nghe đầu + 2 lần nghe lại
@@ -60,8 +61,21 @@ export default function AssessmentPage() {
   const [result, setResult] = useState<AssessmentResult | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<ApiError | null>(null)
+  const [opening, setOpening] = useState(false)
 
   useEffect(() => () => stopSpeaking(), [])
+
+  // Sau bài xếp lớp: tạo kế hoạch 12 tuần ở nền nếu chưa có, rồi mở bài chưa học đầu tiên ở trình độ mới
+  const openFirstLesson = async () => {
+    setOpening(true)
+    void ensureRoadmapInBackground(
+      () => api('journey:roadmap', undefined),
+      () => api('journey:roadmapGenerate', { useAi: true }),
+    )
+    const route = await resolveFirstLessonRoute(() => api('journey:course', undefined))
+    setOpening(false)
+    navigate(route)
+  }
 
   const applySession = useCallback((s: AssessmentSession) => {
     setSession(s)
@@ -163,8 +177,9 @@ export default function AssessmentPage() {
       {phase === 'result' && result && (
         <ResultView
           result={result}
+          onFirstLesson={() => void openFirstLesson()}
+          opening={opening}
           onRoadmap={() => navigate('/journey?generate=1')}
-          onHome={() => navigate('/')}
           onRetake={() => void start(false)}
         />
       )}
@@ -742,13 +757,15 @@ function MethodLabel({ s }: { s: SkillResult }) {
 // Kết quả xếp trình độ từng kỹ năng
 function ResultView({
   result,
+  onFirstLesson,
+  opening,
   onRoadmap,
-  onHome,
   onRetake,
 }: {
   result: AssessmentResult
+  onFirstLesson: () => void
+  opening: boolean
   onRoadmap: () => void
-  onHome: () => void
   onRetake: () => void
 }) {
   const L = useL()
@@ -817,17 +834,19 @@ function ResultView({
         )}
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-2">
+        {/* PLAN UX 4.4 (d-en-home-03): người mới đi thẳng vào bài học; kế hoạch 12 tuần tự tạo ở nền */}
         <Button
           variant="primary"
           size="lg"
-          icon={<Map className="size-5" />}
-          onClick={onRoadmap}
-          data-testid="assessment-to-roadmap"
+          icon={<Play className="size-5" />}
+          onClick={onFirstLesson}
+          loading={opening}
+          data-testid="assessment-first-lesson"
         >
-          {L('Build my 12-week plan', 'Tạo kế hoạch 12 tuần')}
+          {L(`Start learning at ${result.overall}`, `Vào bài học ở ${result.overall}`)}
         </Button>
-        <Button size="lg" onClick={onHome}>
-          {L('Go to dashboard', 'Về trang tổng quan')}
+        <Button size="lg" icon={<Map className="size-5" />} onClick={onRoadmap} data-testid="assessment-to-roadmap">
+          {L('See my 12-week plan', 'Xem kế hoạch 12 tuần')}
         </Button>
         <Button size="lg" variant="ghost" icon={<RotateCcw className="size-4" />} onClick={onRetake}>
           {L('Retake', 'Làm lại')}

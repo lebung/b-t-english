@@ -179,7 +179,8 @@ test('desktop screenshots', async () => {
   try {
     // ── Lượt 1 (12 ngày trước): onboarding, trang ISTQB trống, đề chuẩn 1 và phiên luyện 1
     let lq = await boot(userData, BASE - 12 * DAY)
-    const steps = ['welcome', 'name', 'level', 'goals', 'interests', 'schedule', 'ai', 'placement']
+    // PLAN UX 4.4: 6 bước, tên và trình độ chung một bước, không còn bước khóa AI
+    const steps = ['welcome', 'profile', 'goals', 'interests', 'schedule', 'placement']
     const renamed = sh.meta.renamed as Record<string, string>
     steps.forEach((s, i) => (renamed[`english__onboarding-${i}`] = `onboarding__step-${i}-${s}`))
     const wantOnboarding = steps.some((s, i) => sh.wants({ mode: 'onboarding', screen: `step-${i}-${s}` }))
@@ -196,8 +197,10 @@ test('desktop screenshots', async () => {
         for (let i = 0; i < steps.length; i++) {
           const page = lq.page
           // Điền trước khi chụp: tên, trình độ, mục đích, sở thích
-          if (steps[i] === 'name') await page.getByTestId('onboarding-name').fill('Minh')
-          if (steps[i] === 'level') await page.getByTestId('level-elementary').click()
+          if (steps[i] === 'profile') {
+            await page.getByTestId('onboarding-name').fill('Minh')
+            await page.getByTestId('level-elementary').click()
+          }
           // Chọn mục đích/sở thích; bấm lại nếu lựa chọn mặc định bị bỏ mất (nút Tiếp tắt)
           const pick = async (sel: string) => {
             await page.locator(sel).first().click()
@@ -216,7 +219,7 @@ test('desktop screenshots', async () => {
           else if (i < steps.length - 1) await page.getByTestId('onboarding-next').click()
         }
       }
-      // Bỏ bài xếp lớp: app sang Hành trình, rồi mở bài học đầu tiên
+      // Bỏ bài xếp lớp: app vào thẳng bài học đầu tiên (PLAN UX 4.4)
       await lq.page.getByTestId('onboarding-skip-test').click()
       await waitIpcIdle(lq.app)
       await lq.page.waitForTimeout(800)

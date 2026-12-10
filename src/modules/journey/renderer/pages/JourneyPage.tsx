@@ -148,11 +148,12 @@ export default function JourneyPage() {
           icon={<Map />}
           title={L('No 12-week plan yet', 'Chưa có kế hoạch 12 tuần')}
           body={L(
-            'Create a 12-week plan based on your levels, goals and interests. With an AI key it is written by AI; offline it uses proven rules.',
-            'Tạo kế hoạch 12 tuần dựa trên trình độ, mục tiêu và sở thích. Có khóa AI thì AI sẽ soạn; không có thì dùng bộ quy tắc đã kiểm chứng.',
+            'Create a 12-week plan based on your levels, goals and interests. It takes a few seconds.',
+            'Tạo kế hoạch 12 tuần dựa trên trình độ, mục tiêu và sở thích của bạn. Chỉ mất vài giây.',
           )}
           action={
-            <div className="flex flex-wrap justify-center gap-2">
+            <div className="flex flex-col items-center gap-2">
+              {/* PLAN UX 4.4 (d-en-home-03): một nút tạo; có khóa AI thì AI soạn, không có thì dùng bộ quy tắc */}
               <Button
                 variant="primary"
                 icon={<Sparkles className="size-4" />}
@@ -161,9 +162,12 @@ export default function JourneyPage() {
               >
                 {L('Create my 12-week plan', 'Tạo kế hoạch 12 tuần')}
               </Button>
-              <Button icon={<WifiOff className="size-4" />} onClick={() => void generate(false)}>
-                {L('Offline version', 'Bản theo quy tắc')}
-              </Button>
+              <p className="text-caption text-muted">
+                {L(
+                  'Written by AI when an AI key is set, otherwise by proven rules.',
+                  'Có khóa AI thì AI soạn, không có thì dùng bộ quy tắc đã kiểm chứng.',
+                )}
+              </p>
             </div>
           }
         />
