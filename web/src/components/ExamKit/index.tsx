@@ -1,0 +1,374 @@
+// Bộ khung màn làm bài trên điện thoại (PLAN UX 2.5), tách từ màn thi ISTQB để GĐ5 (OCP, IELTS) dùng lại.
+// Cùng tên với bộ máy tính: ExamHeader (header tập trung + đồng hồ), QuestionNavigator (lưới câu),
+// OptionList (phương án). Điện thoại không có phím tắt: useExamSwipe (vuốt ngang) thay cho useExamKeys,
+// ExamBar là thanh đáy Trước · Đánh dấu · "x/y" · nút chính. Không chứa luật chấm điểm hay lưu bài.
+import {
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsRight,
+  CornerDownRight,
+  Flag,
+  Send,
+  Timer,
+  XCircle,
+} from 'lucide-react'
+import { useRef, type ReactNode, type TouchEvent } from 'react'
+import { FocusLayout } from '../Focus'
+import { ActionBar, Button, Sheet, cx } from '../ui'
+
+/** mm:ss (hoặc h:mm:ss) cho đồng hồ bài làm. */
+export function examClock(sec: number) {
+  const s = Math.max(0, Math.floor(sec))
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${pad(m)}:${pad(s % 60)}`
+}
+
+/**
+ * Header màn làm bài: chế độ tập trung (lùi · tên bài · đồng hồ · vạch tiến độ). Đồng hồ đếm ngược
+ * (countdown) đổi màu nguy hiểm khi còn dưới `warnBelow` giây; đếm xuôi khi luyện không giới hạn giờ.
+ */
+export function ExamHeader({
+  title,
+  seconds,
+  countdown,
+  warnBelow = 300,
+  clock = examClock,
+  progress,
+  onExit,
+  children,
+}: {
+  title: string
+  /** Giây còn lại (countdown) hoặc giây đã làm. */
+  seconds: number
+  countdown: boolean
+  warnBelow?: number
+  clock?: (sec: number) => string
+  progress: number
+  onExit: () => void
+  children: ReactNode
+}) {
+  const timer = (
+    <span
+      className={cx(
+        'inline-flex shrink-0 items-center gap-1 rounded-control px-2 py-1 font-mono text-sm tabular-nums',
+        countdown && seconds < warnBelow ? 'bg-danger/15 text-danger' : 'bg-surface-2 text-text',
+      )}
+      aria-label={countdown ? 'Thời gian còn lại' : 'Thời gian đã làm'}
+      data-testid="exam-timer"
+    >
+      <Timer className="size-4" />
+      {clock(seconds)}
+    </span>
+  )
+  return (
+    <FocusLayout title={title} meta={timer} progress={progress} onExit={onExit}>
+      {children}
+    </FocusLayout>
+  )
+}
+
+/** Vuốt ngang trên vùng câu để chuyển câu (vuốt trái: câu sau). Trả về props gắn vào vùng câu. */
+export function useExamSwipe(onStep: (dir: 1 | -1) => void) {
+  const touch = useRef<{ x: number; y: number } | null>(null)
+  return {
+    onTouchStart: (e: TouchEvent) => {
+      const t = e.touches[0]
+      touch.current = t ? { x: t.clientX, y: t.clientY } : null
+    },
+    onTouchEnd: (e: TouchEvent) => {
+      const s = touch.current
+      const t = e.changedTouches[0]
+      touch.current = null
+      if (!s || !t) return
+      const dx = t.clientX - s.x
+      if (Math.abs(dx) > 70 && Math.abs(t.clientY - s.y) < 50) onStep(dx < 0 ? 1 : -1)
+    },
+  }
+}
+
+/** Trạng thái một phương án sau khi chấm. */
+export function optionState(it: { given: string[]; correct: string[] }, key: string) {
+  const picked = it.given.includes(key)
+  const right = it.correct.includes(key)
+  return right && picked ? 'correct' : picked ? 'wrong' : right ? 'missed' : null
+}
+
+// Phương án câu hỏi: chạm để chọn; khi đã chấm thì tô đúng/sai
+export function OptionButton({
+  k,
+  text,
+  selected,
+  multi,
+  state,
+  onClick,
+  disabled,
+}: {
+  k: string
+  text: string
+  selected: boolean
+  multi: boolean
+  /** Sau khi chấm: đúng, chọn sai, hoặc không liên quan. */
+  state?: 'correct' | 'wrong' | 'missed' | null
+  onClick?: () => void
+  disabled?: boolean
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={selected}
+      className={cx(
+        'flex w-full items-start gap-3 rounded-card border px-3 py-3 text-left text-body leading-snug transition-colors',
+        state === 'correct'
+          ? 'border-success/60 bg-success/10'
+          : state === 'wrong'
+            ? 'border-danger/60 bg-danger/10'
+            : state === 'missed'
+              ? 'border-success/60 border-dashed'
+              : selected
+                ? 'border-accent bg-accent/10'
+                : 'border-line bg-surface active:bg-surface-2',
+        disabled && !state && 'opacity-90',
+      )}
+    >
+      <span
+        className={cx(
+          'mt-px inline-flex size-6 shrink-0 items-center justify-center border text-caption font-semibold uppercase',
+          multi ? 'rounded-control' : 'rounded-full',
+          selected ? 'border-accent bg-accent text-accent-ink' : 'border-line-strong text-muted',
+        )}
+      >
+        {k}
+      </span>
+      <span className="min-w-0 flex-1 whitespace-pre-wrap">{text}</span>
+      {state === 'correct' && <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />}
+      {state === 'wrong' && <XCircle className="mt-0.5 size-5 shrink-0 text-danger" />}
+    </button>
+  )
+}
+
+/** Danh sách phương án của một câu. revealed: tô đúng/sai theo correct và khóa chọn. */
+export function OptionList({
+  options,
+  given,
+  correct,
+  multi,
+  revealed,
+  onChoose,
+}: {
+  options: { key: string; text: string }[]
+  given: string[]
+  correct: string[]
+  multi: boolean
+  revealed: boolean
+  onChoose: (key: string) => void
+}) {
+  return (
+    <div className="space-y-2">
+      {options.map((o) => (
+        <OptionButton
+          key={o.key}
+          k={o.key}
+          text={o.text}
+          multi={multi}
+          selected={given.includes(o.key)}
+          state={revealed ? optionState({ given, correct }, o.key) : null}
+          disabled={revealed}
+          onClick={() => onChoose(o.key)}
+        />
+      ))}
+    </div>
+  )
+}
+
+/**
+ * Thanh đáy màn làm bài: Trước · Đánh dấu · "x/y" (mở lưới câu) · nút chính.
+ * check: chế độ xem đáp án ngay; pending = câu này chưa kiểm tra (nút chính "Kiểm tra", sang câu là "Bỏ qua"),
+ * đã kiểm tra thì nút chính "Câu tiếp". Câu cuối: nút chính "Nộp bài".
+ */
+export function ExamBar({
+  index,
+  total,
+  marked,
+  onGo,
+  onMark,
+  onOpenGrid,
+  onSubmit,
+  check,
+}: {
+  index: number
+  total: number
+  marked: boolean
+  onGo: (i: number) => void
+  onMark: () => void
+  onOpenGrid: () => void
+  onSubmit: () => void
+  check?: { pending: boolean; ready: boolean; onCheck: () => void }
+}) {
+  const last = index === total - 1
+  const checking = !!check?.pending
+  return (
+    <ActionBar
+      className={cx(
+        'grid gap-1.5 min-[360px]:gap-2',
+        checking && !last
+          ? 'grid-cols-[auto_auto_auto_auto_minmax(0,1fr)]'
+          : check
+            ? 'grid-cols-[auto_auto_auto_minmax(0,1fr)]'
+            : 'grid-cols-[auto_minmax(0,1fr)_auto_auto]',
+      )}
+    >
+      <Button aria-label="Câu trước" className="w-11 px-0" disabled={index === 0} onClick={() => onGo(index - 1)}>
+        <ChevronLeft className="size-5" />
+      </Button>
+      <Button
+        variant={marked ? 'success' : 'ghost'}
+        icon={<Flag className="size-4" />}
+        onClick={onMark}
+        aria-pressed={marked}
+        className={cx(
+          check ? 'w-11 px-0' : 'min-w-0 px-3',
+          marked && '!border-warning/40 !bg-warning/15 !text-warning',
+        )}
+      >
+        {/* Dưới 360px (và khi xem đáp án ngay) chỉ còn biểu tượng; chữ vẫn đọc được bằng trình đọc màn hình */}
+        <span className={cx('truncate', check ? 'sr-only' : 'max-[359px]:sr-only')}>
+          {marked ? 'Đã đánh dấu' : 'Đánh dấu'}
+        </span>
+      </Button>
+      <Button
+        aria-label={`Câu ${index + 1}/${total}, mở danh sách câu`}
+        className="min-w-11 px-2 tabular-nums"
+        onClick={onOpenGrid}
+        data-testid="exam-counter"
+      >
+        {index + 1}/{total}
+      </Button>
+      {checking && !last && (
+        <Button
+          variant="ghost"
+          className="min-w-11 px-2"
+          onClick={() => onGo(index + 1)}
+          aria-label="Bỏ qua"
+          data-testid="exam-skip"
+        >
+          <span className="max-[359px]:sr-only" aria-hidden>
+            Bỏ qua
+          </span>
+          <ChevronsRight className="size-5 min-[360px]:hidden" />
+        </Button>
+      )}
+      {checking ? (
+        <Button
+          variant="primary"
+          className="min-w-0 px-3"
+          disabled={!check?.ready}
+          onClick={check?.onCheck}
+          data-testid="exam-check"
+        >
+          Kiểm tra
+        </Button>
+      ) : !last ? (
+        check ? (
+          <Button variant="primary" className="min-w-0 px-3" onClick={() => onGo(index + 1)} data-testid="exam-next">
+            Câu tiếp
+            <ChevronRight className="size-5" />
+          </Button>
+        ) : (
+          <Button aria-label="Câu sau" variant="primary" className="w-12 px-0" onClick={() => onGo(index + 1)}>
+            <ChevronRight className="size-5" />
+          </Button>
+        )
+      ) : (
+        <Button
+          variant="primary"
+          className="min-w-0 px-3"
+          icon={<Send className="size-4" />}
+          onClick={onSubmit}
+          data-testid="exam-finish"
+        >
+          Nộp bài
+        </Button>
+      )}
+    </ActionBar>
+  )
+}
+
+/**
+ * Lưới câu (Sheet mở từ "x/y"): chú thích 3 trạng thái, ô từng câu (đang xem có viền nhấn),
+ * "Tới câu chưa trả lời" và nút "Nộp bài".
+ */
+export function QuestionNavigator({
+  open,
+  onClose,
+  items,
+  current,
+  nextOpen,
+  onPick,
+  onSubmit,
+}: {
+  open: boolean
+  onClose: () => void
+  items: { answered: boolean; marked: boolean }[]
+  current: number
+  /** Câu chưa trả lời kế tiếp (undefined: không còn). */
+  nextOpen?: number
+  onPick: (i: number) => void
+  onSubmit: () => void
+}) {
+  const answered = items.filter((x) => x.answered).length
+  const marked = items.filter((x) => x.marked).length
+  return (
+    <Sheet open={open} onClose={onClose} title={`${answered}/${items.length} câu đã làm · ${marked} đánh dấu`}>
+      {/* Chú thích 3 trạng thái của ô câu (PLAN 2.5) */}
+      <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted" data-testid="exam-grid-legend">
+        <li className="inline-flex items-center gap-1.5">
+          <span className="size-4 rounded-control border border-line bg-accent/15" aria-hidden />
+          Đã trả lời
+        </li>
+        <li className="inline-flex items-center gap-1.5">
+          <span className="size-4 rounded-control border border-line bg-surface" aria-hidden />
+          Chưa trả lời
+        </li>
+        <li className="inline-flex items-center gap-1.5">
+          <Flag className="size-4 text-warning" aria-hidden />
+          Đánh dấu
+        </li>
+      </ul>
+      <div className="grid grid-cols-6 gap-2">
+        {items.map((x, i) => (
+          <button
+            key={i}
+            onClick={() => onPick(i)}
+            className={cx(
+              'relative h-11 rounded-control border text-sm font-semibold',
+              i === current ? 'border-accent ring-2 ring-accent/40' : 'border-line',
+              x.answered ? 'bg-accent/15 text-accent' : 'bg-surface text-muted',
+            )}
+          >
+            {i + 1}
+            {x.marked && <Flag className="absolute right-1 top-1 size-3 text-warning" />}
+          </button>
+        ))}
+      </div>
+      {nextOpen !== undefined && nextOpen !== current && (
+        <Button
+          variant="ghost"
+          className="mt-3 w-full"
+          icon={<CornerDownRight className="size-4" />}
+          onClick={() => onPick(nextOpen)}
+          data-testid="istqb-next-unanswered"
+        >
+          Tới câu chưa trả lời ({nextOpen + 1})
+        </Button>
+      )}
+      <Button variant="primary" className="mt-4 w-full" icon={<Send className="size-4" />} onClick={onSubmit}>
+        Nộp bài
+      </Button>
+    </Sheet>
+  )
+}

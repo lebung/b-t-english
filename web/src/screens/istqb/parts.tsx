@@ -19,6 +19,7 @@ import type { ExamLang } from '@shared/istqbExamLang'
 import { selectInstruction } from '@modules/istqb/shared/style'
 import { loLabel, type LoLabel } from '@shared/istqbLabels'
 import type { AttemptItem, QuestionOption } from '@modules/istqb/shared/types'
+import { OptionButton, optionState } from '../../components/ExamKit'
 import { Markdown } from '../../components/Markdown'
 import { Button, Chip, Input, Sheet, cx } from '../../components/ui'
 import {
@@ -233,67 +234,8 @@ export const fmtDate = (iso: string | null, lang: string) =>
 
 export const minutesText = (sec: number) => `${Math.max(1, Math.round(sec / 60))} phút`
 
-// Phương án câu hỏi: chạm để chọn; khi đã chấm thì tô đúng/sai
-export function OptionButton({
-  k,
-  text,
-  selected,
-  multi,
-  state,
-  onClick,
-  disabled,
-}: {
-  k: string
-  text: string
-  selected: boolean
-  multi: boolean
-  /** Sau khi chấm: đúng, chọn sai, hoặc không liên quan. */
-  state?: 'correct' | 'wrong' | 'missed' | null
-  onClick?: () => void
-  disabled?: boolean
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-pressed={selected}
-      className={cx(
-        'flex w-full items-start gap-3 rounded-card border px-3 py-3 text-left text-body leading-snug transition-colors',
-        state === 'correct'
-          ? 'border-success/60 bg-success/10'
-          : state === 'wrong'
-            ? 'border-danger/60 bg-danger/10'
-            : state === 'missed'
-              ? 'border-success/60 border-dashed'
-              : selected
-                ? 'border-accent bg-accent/10'
-                : 'border-line bg-surface active:bg-surface-2',
-        disabled && !state && 'opacity-90',
-      )}
-    >
-      <span
-        className={cx(
-          'mt-px inline-flex size-6 shrink-0 items-center justify-center border text-caption font-semibold uppercase',
-          multi ? 'rounded-control' : 'rounded-full',
-          selected ? 'border-accent bg-accent text-accent-ink' : 'border-line-strong text-muted',
-        )}
-      >
-        {k}
-      </span>
-      <span className="min-w-0 flex-1 whitespace-pre-wrap">{text}</span>
-      {state === 'correct' && <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />}
-      {state === 'wrong' && <XCircle className="mt-0.5 size-5 shrink-0 text-danger" />}
-    </button>
-  )
-}
-
-// Trạng thái một phương án sau khi chấm
-export function optionState(it: Pick<AttemptItem, 'given' | 'correct'>, key: string) {
-  const picked = it.given.includes(key)
-  const right = it.correct.includes(key)
-  return right && picked ? 'correct' : picked ? 'wrong' : right ? 'missed' : null
-}
+// Phương án câu hỏi và trạng thái sau khi chấm: ở bộ khung màn làm bài (ExamKit), dùng lại khi xem lại câu
+export { OptionButton, optionState }
 
 // Giải thích tiếng Việt của câu: khái niệm, vì sao đúng, từng phương án, ví dụ
 export function Explanation({ it }: { it: AttemptItem }) {
