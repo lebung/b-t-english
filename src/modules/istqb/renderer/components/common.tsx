@@ -5,10 +5,10 @@ import { Badge, cx } from '@/components/ui'
 import { api } from '@/lib/api'
 import { Markdown } from '../../../code/renderer/components/Markdown'
 import type { Confidence, MasteryBand } from '../../shared/analysis'
-import { localize, QUESTION_LANGS } from '../../shared/lang'
+import { localize } from '../../shared/lang'
 import { selectInstruction } from '../../shared/style'
 import type { QuestionOption } from '../../shared/types'
-import { useQuestionLang } from '../lang'
+import { useExamLang } from '../lang'
 import { chapterLabel, loLabel } from '../labels'
 import { useLoTitles } from '../loTitles'
 
@@ -107,7 +107,8 @@ export function QuestionBody({
   size?: 'md' | 'lg'
 }) {
   const lg = size === 'lg'
-  const [prefLang, setLang] = useQuestionLang()
+  // Ngoài bài thi (xem lại kết quả): theo "Ngôn ngữ đề thi" đã chọn; không có hàng chọn ngôn ngữ trong thẻ câu (PLAN 2.4)
+  const [prefLang] = useExamLang()
   const lang = fixedLang ?? prefLang
   const [openOriginal, setOriginal] = useState(false)
   const original = !fixedLang && openOriginal
@@ -118,30 +119,9 @@ export function QuestionBody({
   const shown = translatable ? loc.options : options
   return (
     <div className={lg ? 'space-y-5' : 'space-y-3'}>
-      {translatable && !fixedLang && (
+      {translatable && !fixedLang && lang !== 'en' && (
         <div className="flex flex-wrap items-center gap-2 text-caption">
-          <div className="inline-flex rounded-control border border-line p-0.5" role="tablist" aria-label="Ngôn ngữ đề">
-            {QUESTION_LANGS.map((l) => (
-              <button
-                key={l.value}
-                type="button"
-                role="tab"
-                aria-selected={lang === l.value}
-                title={l.hint}
-                onClick={() => {
-                  setOriginal(false)
-                  setLang(l.value)
-                }}
-                className={cx(
-                  'rounded-control px-2 py-1',
-                  lang === l.value ? 'bg-surface-2 font-semibold text-text' : 'text-muted hover:text-text',
-                )}
-              >
-                {l.label}
-              </button>
-            ))}
-          </div>
-          {lang !== 'en' && (loc.translated || original) && (
+          {(loc.translated || original) && (
             <button
               type="button"
               onClick={() => setOriginal((v) => !v)}
@@ -151,7 +131,7 @@ export function QuestionBody({
               {original ? 'Xem bản tiếng Việt' : 'Xem bản gốc tiếng Anh'}
             </button>
           )}
-          {lang !== 'en' && loc.missing && !original && (
+          {loc.missing && !original && (
             <span className="text-muted">Câu này chưa có bản dịch, đang hiện bản gốc tiếng Anh.</span>
           )}
         </div>
@@ -169,21 +149,6 @@ export function QuestionBody({
         )
         return hint ? <p className="text-body font-semibold text-muted">{hint}</p> : null
       })()}
-      {translatable && !fixedLang && lang === 'bi' && loc.translated && !original && (
-        <details className="rounded-control border border-line px-3 py-2 text-body text-muted">
-          <summary className="cursor-pointer text-caption font-semibold">Đối chiếu song ngữ</summary>
-          <div lang="en" className="mt-2 space-y-2">
-            <Markdown text={stem} className="text-body" />
-            <ul className="space-y-1">
-              {options.map((o) => (
-                <li key={o.key}>
-                  <b className="uppercase">{o.key}.</b> {o.text}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </details>
-      )}
       {select > 1 && (
         <p className="inline-flex items-center gap-2 rounded-control bg-warning/15 px-2 py-1 text-caption font-semibold text-warning">
           Chọn {select} phương án

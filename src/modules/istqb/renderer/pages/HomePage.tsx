@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, cx, ErrorState, LoadingBlock, ProgressBar, Select, Toggle } from '@/components/ui'
+import { Button, cx, ErrorState, LoadingBlock, ProgressBar, Select } from '@/components/ui'
 import { api, toApiError, useApi } from '@/lib/api'
 import type { ExamMode } from '../../shared/types'
 import { langSplitText } from '../../shared/analysis'
@@ -26,7 +26,9 @@ import { ChapterName, CONFIDENCE, dateVi, modeLabel, READINESS } from '../compon
 import { Delta, Fact, Meter, Panel, PASS_PCT, ScoreRing, toneOf, toneText, TrendChart } from '../components/kit'
 import { ReadinessCard } from '../components/ReadinessCard'
 import { chapterLabel, recentStandardRange } from '../labels'
-import { examLangPref, nonNativePref, setExamLangPref, setNonNativePref, startDiagnostic } from '../diagnostic'
+import { nonNativePref, setNonNativePref, startDiagnostic } from '../diagnostic'
+import { ExamLangPicker } from '../components/ExamLangPicker'
+import { useExamLang } from '../lang'
 
 // Thẻ một kiểu luyện tập; thẻ chính được nhấn mạnh
 function ModeCard({
@@ -80,11 +82,7 @@ export default function IstqbHomePage() {
     setNonNativePref(on)
   }
   // Ngôn ngữ thi chọn trước; tiếng Việt thì không cộng thêm giờ
-  const [examLang, setExamLangState] = useState(examLangPref)
-  const setExamLang = (l: 'vi' | 'en') => {
-    setExamLangState(l)
-    setExamLangPref(l)
-  }
+  const [examLang, setExamLang] = useExamLang()
   const [busy, setBusy] = useState<string | null>(null)
   const [size, setSize] = useState(20)
   const [err, setErr] = useState<string | null>(null)
@@ -249,52 +247,17 @@ export default function IstqbHomePage() {
             )}
           </Panel>
 
-          <Panel
-            title="Luyện tập"
-            icon={Target}
-            subtitle={`Thi bằng ${examLang === 'vi' ? 'tiếng Việt' : 'tiếng Anh'} · mỗi đề chuẩn có ${minutes} phút`}
-            actions={
-              <div className="flex flex-wrap items-center gap-3">
-                <div
-                  className="inline-flex rounded-control border border-line p-0.5 text-body"
-                  role="radiogroup"
-                  aria-label="Ngôn ngữ thi"
-                  data-testid="istqb-exam-lang"
-                >
-                  {(
-                    [
-                      ['vi', 'Tiếng Việt'],
-                      ['en', 'Tiếng Anh'],
-                    ] as const
-                  ).map(([v, label]) => (
-                    <button
-                      key={v}
-                      type="button"
-                      role="radio"
-                      aria-checked={examLang === v}
-                      onClick={() => setExamLang(v)}
-                      className={cx(
-                        'whitespace-nowrap rounded-control px-3 py-1',
-                        examLang === v ? 'bg-accent text-accent-ink font-semibold' : 'text-muted hover:text-text',
-                      )}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                {examLang === 'en' && (
-                  <label
-                    className="flex items-center gap-2 text-body text-muted"
-                    title={`Thi bằng tiếng Anh khi không phải tiếng mẹ đẻ: ${data.exam.minutesNonNative} phút thay vì ${data.exam.minutes}.`}
-                  >
-                    <Toggle checked={nonNative} onChange={setNonNative} label="Thêm 25% thời gian" />
-                    Thêm 25% thời gian
-                  </label>
-                )}
-              </div>
-            }
-          >
-            <div className="grid gap-3 sm:grid-cols-2">
+          <Panel title="Luyện tập" icon={Target} subtitle={`Mỗi đề chuẩn có ${minutes} phút`}>
+            {/* Một bộ chọn Ngôn ngữ đề thi cho mọi loại đề (PLAN 2.4); hàng riêng để tiêu đề khối không bị bóp */}
+            <ExamLangPicker
+              value={examLang}
+              onChange={setExamLang}
+              nonNative={nonNative}
+              onNonNative={setNonNative}
+              minutes={data.exam.minutes}
+              minutesNonNative={data.exam.minutesNonNative}
+            />
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <ModeCard
                 primary
                 icon={ClipboardList}

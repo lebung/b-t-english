@@ -247,6 +247,23 @@ test('desktop screenshots', async () => {
     await sh.shootGroups([
       modeGroup('/istqb', [
         { mode: 'istqb', screen: 'home-after-exams', route: '/istqb', frame: true },
+        // Ngôn ngữ đề thi Tiếng Anh: hiện công tắc +25% thời gian (PLAN 2.4)
+        {
+          mode: 'istqb',
+          screen: 'home-after-exams',
+          state: 'lang-en',
+          route: '/istqb',
+          noTall: true,
+          act: async (page) => {
+            await page.getByTestId('istqb-exam-lang-en').click()
+          },
+          actEach: async (page) => {
+            await page.getByTestId('istqb-exam-lang').scrollIntoViewIfNeeded()
+          },
+          after: async (page) => {
+            await page.getByTestId('istqb-exam-lang-vi').click()
+          },
+        },
         { mode: 'istqb', screen: 'result-ok', route: `/istqb/result/${lastExam}` },
         {
           mode: 'istqb',

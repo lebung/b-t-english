@@ -42,6 +42,26 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page.getByTestId('istqb-readiness')).not.toContainText('Chưa sẵn sàng')
   await expect(page.getByTestId('istqb-level')).toContainText('Chưa đủ dữ liệu')
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb.png' })
+  // Một bộ chọn "Ngôn ngữ đề thi" (PLAN 2.4): hai lựa chọn, không Song ngữ; +25% chỉ khi Tiếng Anh; nhớ qua reload
+  const langPicker = page.getByTestId('istqb-exam-lang')
+  await expect(page.getByRole('tablist', { name: 'Ngôn ngữ đề thi' })).toHaveCount(1)
+  await expect(langPicker.getByRole('tab')).toHaveText(['Tiếng Việt', 'Tiếng Anh'])
+  await expect(page.getByTestId('page-istqb').getByText('Song ngữ')).toHaveCount(0)
+  await expect(page.getByTestId('istqb-exam-lang-vi')).toHaveAttribute('aria-selected', 'true')
+  await expect(langPicker.getByRole('switch')).toHaveCount(0)
+  await page.getByTestId('istqb-exam-lang-en').click()
+  await expect(langPicker.getByRole('switch', { name: 'Thêm 25% thời gian' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByTestId('istqb-exam-lang-en')).toHaveAttribute('aria-selected', 'true')
+  // Giá trị Song ngữ cũ đọc như Tiếng Việt và không ghi lại
+  await page.evaluate(() => {
+    localStorage.removeItem('istqb.examLang')
+    localStorage.setItem('lq.istqb.questionLang', 'bi')
+  })
+  await page.reload()
+  await expect(page.getByTestId('istqb-exam-lang-vi')).toHaveAttribute('aria-selected', 'true')
+  expect(await page.evaluate(() => localStorage.getItem('istqb.examLang'))).toBeNull()
+  await page.evaluate(() => localStorage.removeItem('lq.istqb.questionLang'))
 
   // Đề thi thử chuẩn 40 câu: trả lời, đánh dấu, nộp bài
   await page.getByTestId('istqb-start-standard').click()
@@ -63,6 +83,9 @@ test('ISTQB: mock exam, review, report, dashboard, history, bank', async () => {
   await expect(page.getByTestId('page-istqb-result')).toBeVisible()
   await expect(page.getByTestId('istqb-score')).toContainText('/40')
   await expect(page.getByTestId('istqb-review-2')).toBeVisible()
+  // Xem lại: không có hàng chọn ngôn ngữ hay Song ngữ trong thẻ câu (PLAN 2.4)
+  await expect(page.getByTestId('page-istqb-result').getByRole('tablist', { name: 'Ngôn ngữ đề' })).toHaveCount(0)
+  await expect(page.getByTestId('page-istqb-result').getByText('Song ngữ')).toHaveCount(0)
   await page.screenshot({ path: 'test-results/e2e-artifacts/istqb-result.png' })
 
   // Báo cáo nghiêm ngặt kèm dữ liệu kiểm toán

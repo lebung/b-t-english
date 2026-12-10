@@ -1,13 +1,12 @@
-// Dải “Hôm nay” trên máy tính: ngày thi, mục tiêu câu mỗi ngày, số câu đã làm hôm nay, ngôn ngữ đề.
+// Dải “Hôm nay” trên máy tính: ngày thi, mục tiêu câu mỗi ngày, số câu đã làm hôm nay.
+// Ngôn ngữ đề thi chọn ở khối Luyện tập (ExamLangPicker, PLAN 2.4).
 // Lưu trên máy (bản máy tính một người dùng); bản điện thoại lưu theo tài khoản.
-import { CalendarDays, Languages, Target } from 'lucide-react'
+import { CalendarDays, Target } from 'lucide-react'
 import { useState } from 'react'
 import { cx } from '@/components/ui'
 import { useApi } from '@/lib/api'
 import type { AttemptSummary } from '../../shared/analysis'
 import { daysLeft, localDay } from '../../shared/days'
-import { QUESTION_LANGS } from '../../shared/lang'
-import { useQuestionLang } from '../lang'
 
 const DATE_KEY = 'lq.istqb.examDate'
 const GOAL_KEY = 'lq.istqb.dailyGoal'
@@ -30,7 +29,6 @@ const write = (k: string, v: string | null) => {
 }
 
 export function TodayStrip() {
-  const [lang, setLang] = useQuestionLang()
   const [date, setDate] = useState(() => read(DATE_KEY) ?? '')
   const [goal, setGoal] = useState(() => {
     const n = Number(read(GOAL_KEY))
@@ -47,7 +45,7 @@ export function TodayStrip() {
 
   return (
     <section
-      className="grid gap-4 rounded-card border border-line bg-surface p-4 shadow-card sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto]"
+      className="grid gap-4 rounded-card border border-line bg-surface p-4 shadow-card sm:grid-cols-2"
       data-testid="istqb-today"
     >
       <div>
@@ -114,29 +112,6 @@ export function TodayStrip() {
           aria-label="Ngày thi dự kiến"
           className="mt-2 rounded-control border border-line bg-surface px-2 py-1 text-body"
         />
-      </div>
-      <div className="sm:col-span-2 lg:col-span-1">
-        <div className="flex items-center gap-2 text-caption font-semibold text-muted">
-          <Languages className="size-4" /> Ngôn ngữ đề
-        </div>
-        <div className="mt-2 inline-flex rounded-control border border-line p-0.5" role="tablist">
-          {QUESTION_LANGS.map((l) => (
-            <button
-              key={l.value}
-              type="button"
-              role="tab"
-              aria-selected={lang === l.value}
-              onClick={() => setLang(l.value)}
-              className={cx(
-                'whitespace-nowrap rounded-control px-2.5 py-1 text-body',
-                lang === l.value ? 'bg-surface-2 font-semibold text-text' : 'text-muted hover:text-text',
-              )}
-            >
-              {l.label}
-            </button>
-          ))}
-        </div>
-        <p className="mt-1 text-caption text-muted">{QUESTION_LANGS.find((l) => l.value === lang)?.hint}</p>
       </div>
     </section>
   )
