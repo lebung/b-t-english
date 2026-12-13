@@ -97,11 +97,14 @@ export function ExitDialog({
   onContinue,
   onSaveExit,
   onDiscard,
+  discardMessage,
 }: {
   open: boolean
   onContinue: () => void
   onSaveExit: () => void
   onDiscard: () => void
+  /** Lời bước xác nhận xóa riêng của màn (ví dụ lượt luyện OCP: câu đã kiểm tra vẫn tính). */
+  discardMessage?: string
 }) {
   const text = useFocusExitText()
   const [step, setStep] = useState<'ask' | 'discard'>('ask')
@@ -127,7 +130,7 @@ export function ExitDialog({
         </div>
       ) : (
         <div className="space-y-3" data-testid="exit-discard-confirm">
-          <p className="text-muted">{text.discardMessage}</p>
+          <p className="text-muted">{discardMessage ?? text.discardMessage}</p>
           <div className="grid grid-cols-2 gap-2">
             <Button autoFocus onClick={onContinue}>
               {text.continue}

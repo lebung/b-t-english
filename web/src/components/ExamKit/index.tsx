@@ -105,6 +105,7 @@ export function OptionButton({
   state,
   onClick,
   disabled,
+  mono,
 }: {
   k: string
   text: string
@@ -114,6 +115,8 @@ export function OptionButton({
   state?: 'correct' | 'wrong' | 'missed' | null
   onClick?: () => void
   disabled?: boolean
+  /** Phương án là code hay kết quả in ra (OCP): chữ đơn cách cỡ nhỏ hơn, giữ xuống dòng. */
+  mono?: boolean
 }) {
   return (
     <button
@@ -144,7 +147,7 @@ export function OptionButton({
       >
         {k}
       </span>
-      <span className="min-w-0 flex-1 whitespace-pre-wrap">{text}</span>
+      <span className={cx('min-w-0 flex-1 whitespace-pre-wrap', mono && 'break-words font-code text-sm')}>{text}</span>
       {state === 'correct' && <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />}
       {state === 'wrong' && <XCircle className="mt-0.5 size-5 shrink-0 text-danger" />}
     </button>
@@ -159,13 +162,17 @@ export function OptionList({
   multi,
   revealed,
   onChoose,
+  mono,
 }: {
-  options: { key: string; text: string }[]
+  /** mono theo từng phương án (true: code hay kết quả in ra). */
+  options: { key: string; text: string; mono?: boolean }[]
   given: string[]
   correct: string[]
   multi: boolean
   revealed: boolean
   onChoose: (key: string) => void
+  /** Mọi phương án dùng chữ đơn cách. */
+  mono?: boolean
 }) {
   return (
     <div className="space-y-2">
@@ -178,6 +185,7 @@ export function OptionList({
           selected={given.includes(o.key)}
           state={revealed ? optionState({ given, correct }, o.key) : null}
           disabled={revealed}
+          mono={o.mono ?? mono}
           onClick={() => onChoose(o.key)}
         />
       ))}
@@ -431,5 +439,119 @@ export function ReviewGrid({
         ))}
       </div>
     </div>
+  )
+}
+
+// Số câu dạng chip chạm được để nhảy tới câu đó (hộp Nộp bài)
+function NumberChips({
+  list,
+  tone,
+  onPick,
+}: {
+  list: number[]
+  tone: 'danger' | 'warning'
+  onPick: (i: number) => void
+}) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {list.map((i) => (
+        <button
+          key={i}
+          type="button"
+          onClick={() => onPick(i)}
+          className={cx(
+            'h-10 min-w-10 rounded-control border px-2 text-sm font-semibold tabular-nums',
+            tone === 'danger'
+              ? 'border-danger/40 bg-danger/10 text-danger'
+              : 'border-warning/40 bg-warning/10 text-warning',
+          )}
+        >
+          {i + 1}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * Hộp "Nộp bài?" (PLAN 2.5): ba ô đã trả lời / chưa trả lời / đánh dấu, chip số câu chưa trả lời và câu đánh dấu
+ * (chạm để quay lại câu đó), một dòng ghi chú, "Làm tiếp" và nút chính "Nộp bài". Dùng chung cho ISTQB và OCP.
+ * idPrefix giữ data-testid cũ của từng màn (istqb-submit…, code-submit…).
+ */
+export function SubmitSheet({
+  open,
+  onClose,
+  total,
+  unanswered,
+  marked,
+  onPick,
+  onSubmit,
+  note,
+  idPrefix,
+  unansweredLabel = 'Câu chưa trả lời (tính là sai) – chạm để quay lại:',
+}: {
+  open: boolean
+  onClose: () => void
+  total: number
+  /** Chỉ số (từ 0) các câu chưa trả lời. */
+  unanswered: number[]
+  /** Chỉ số (từ 0) các câu đang đánh dấu. */
+  marked: number[]
+  onPick: (i: number) => void
+  onSubmit: () => void
+  note?: ReactNode
+  idPrefix: string
+  /** Lời trên chip câu chưa trả lời (lượt luyện: câu chưa kiểm tra không tính). */
+  unansweredLabel?: string
+}) {
+  const box = (n: number, label: string, tone: 'danger' | 'warning' | null) => (
+    <div
+      className={cx(
+        'rounded-control p-2',
+        n && tone === 'danger' ? 'bg-danger/10' : n && tone === 'warning' ? 'bg-warning/10' : 'bg-surface-2',
+      )}
+    >
+      <div
+        className={cx(
+          'font-display text-subtitle font-semibold tabular-nums',
+          n && tone === 'danger' ? 'text-danger' : n && tone === 'warning' ? 'text-warning' : 'text-text',
+        )}
+      >
+        {n}
+      </div>
+      <div className="text-caption">{label}</div>
+    </div>
+  )
+  return (
+    <Sheet open={open} onClose={onClose} title="Nộp bài?">
+      <div className="space-y-3 text-sm text-muted">
+        <div className="grid grid-cols-3 gap-2 text-center">
+          {box(total - unanswered.length, 'đã trả lời', null)}
+          {box(unanswered.length, 'chưa trả lời', 'danger')}
+          {box(marked.length, 'đánh dấu', 'warning')}
+        </div>
+        {unanswered.length > 0 ? (
+          <div className="space-y-1.5" data-testid={`${idPrefix}-submit-unanswered`}>
+            <p className="text-warning">{unansweredLabel}</p>
+            <NumberChips list={unanswered} tone="danger" onPick={onPick} />
+          </div>
+        ) : (
+          <p>Bạn đã trả lời hết các câu.</p>
+        )}
+        {marked.length > 0 && (
+          <div className="space-y-1.5" data-testid={`${idPrefix}-submit-marked`}>
+            <p>Câu đang đánh dấu xem lại:</p>
+            <NumberChips list={marked} tone="warning" onPick={onPick} />
+          </div>
+        )}
+        {note && <p>{note}</p>}
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <Button onClick={onClose}>Làm tiếp</Button>
+        <Button variant="primary" onClick={onSubmit} data-testid={`${idPrefix}-submit`}>
+          Nộp bài
+        </Button>
+      </div>
+    </Sheet>
   )
 }

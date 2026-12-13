@@ -6,9 +6,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isCorrect } from '@modules/istqb/shared/analysis'
 import { readExamLang, type ExamLang } from '@shared/istqbExamLang'
-import { ExamBar, ExamHeader, OptionList, QuestionNavigator, useExamSwipe } from '../../components/ExamKit'
+import { ExamBar, ExamHeader, OptionList, QuestionNavigator, SubmitSheet, useExamSwipe } from '../../components/ExamKit'
 import { canGoBack, ExitDialog, FocusLayout } from '../../components/Focus'
-import { Button, Card, Chip, Empty, Sheet, cx } from '../../components/ui'
+import { Card, Chip, Empty, cx } from '../../components/ui'
 import { answerItem, clock, modeLabel, PRIVATE_SOURCES, submitAttempt, type LocalAttempt } from '../../lib/istqb'
 import { scrollMainToTop } from '../../lib/scroll'
 import { savePrivateAttempt } from '../../lib/istqb-practice/local'
@@ -16,37 +16,6 @@ import { useApp } from '../../store'
 import { clearRun, Explanation, ItemMeta, loadRun, LocalizedQuestion, saveRun } from './parts'
 
 type Run = LocalAttempt & { revealed?: number[] }
-
-// Số câu dạng chip chạm được để nhảy tới câu đó
-function NumberChips({
-  list,
-  tone,
-  onPick,
-}: {
-  list: number[]
-  tone: 'danger' | 'warning'
-  onPick: (i: number) => void
-}) {
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {list.map((i) => (
-        <button
-          key={i}
-          type="button"
-          onClick={() => onPick(i)}
-          className={cx(
-            'h-10 min-w-10 rounded-control border px-2 text-sm font-semibold tabular-nums',
-            tone === 'danger'
-              ? 'border-danger/40 bg-danger/10 text-danger'
-              : 'border-warning/40 bg-warning/10 text-warning',
-          )}
-        >
-          {i + 1}
-        </button>
-      ))}
-    </div>
-  )
-}
 
 export default function IstqbExam() {
   const navigate = useNavigate()
@@ -368,78 +337,20 @@ export default function IstqbExam() {
           }}
         />
 
-        <Sheet open={confirm} onClose={() => setConfirm(false)} title="Nộp bài?">
-          <div className="space-y-3 text-sm text-muted">
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-control bg-surface-2 p-2">
-                <div className="font-display text-subtitle font-semibold text-text tabular-nums">
-                  {total - unanswered.length}
-                </div>
-                <div className="text-caption">đã trả lời</div>
-              </div>
-              <div className={cx('rounded-control p-2', unanswered.length ? 'bg-danger/10' : 'bg-surface-2')}>
-                <div
-                  className={cx(
-                    'font-display text-subtitle font-semibold tabular-nums',
-                    unanswered.length ? 'text-danger' : 'text-text',
-                  )}
-                >
-                  {unanswered.length}
-                </div>
-                <div className="text-caption">chưa trả lời</div>
-              </div>
-              <div className={cx('rounded-control p-2', markedList.length ? 'bg-warning/10' : 'bg-surface-2')}>
-                <div
-                  className={cx(
-                    'font-display text-subtitle font-semibold tabular-nums',
-                    markedList.length ? 'text-warning' : 'text-text',
-                  )}
-                >
-                  {markedList.length}
-                </div>
-                <div className="text-caption">đánh dấu</div>
-              </div>
-            </div>
-            {unanswered.length > 0 ? (
-              <div className="space-y-1.5" data-testid="istqb-submit-unanswered">
-                <p className="text-warning">Câu chưa trả lời (tính là sai) – chạm để quay lại:</p>
-                <NumberChips
-                  list={unanswered}
-                  tone="danger"
-                  onPick={(i) => {
-                    setConfirm(false)
-                    go(i)
-                  }}
-                />
-              </div>
-            ) : (
-              <p>Bạn đã trả lời hết các câu.</p>
-            )}
-            {markedList.length > 0 && (
-              <div className="space-y-1.5" data-testid="istqb-submit-marked">
-                <p>Câu đang đánh dấu xem lại:</p>
-                <NumberChips
-                  list={markedList}
-                  tone="warning"
-                  onPick={(i) => {
-                    setConfirm(false)
-                    go(i)
-                  }}
-                />
-              </div>
-            )}
-            <p>
-              Sau khi nộp không sửa được nữa. Kết quả đồng bộ sang máy tính.
-              {!a.instant && ` Còn ${clock(remaining)}.`}
-            </p>
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <Button onClick={() => setConfirm(false)}>Làm tiếp</Button>
-            <Button variant="primary" onClick={submit} data-testid="istqb-submit">
-              Nộp bài
-            </Button>
-          </div>
-        </Sheet>
+        <SubmitSheet
+          open={confirm}
+          onClose={() => setConfirm(false)}
+          total={total}
+          unanswered={unanswered}
+          marked={markedList}
+          onPick={(i) => {
+            setConfirm(false)
+            go(i)
+          }}
+          onSubmit={submit}
+          note={`Sau khi nộp không sửa được nữa. Kết quả đồng bộ sang máy tính.${a.instant ? '' : ` Còn ${clock(remaining)}.`}`}
+          idPrefix="istqb"
+        />
 
         <ExitDialog open={exit} onContinue={() => setExit(false)} onSaveExit={saveAndExit} onDiscard={discard} />
       </div>

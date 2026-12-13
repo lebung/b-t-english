@@ -142,7 +142,7 @@ export function ListCard({
 // Tiêu đề phần, có thể kèm nút hành động; thẳng mép thẻ, cách khối trên 24px (PLAN 4.3)
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-2 mt-6 flex min-h-6 items-center justify-between gap-2">
+    <div className="mb-2 mt-6 flex min-h-6 items-center justify-between gap-2 first:mt-0">
       <h2 className="text-footnote font-semibold text-muted">{children}</h2>
       {action}
     </div>
