@@ -200,6 +200,17 @@ function probe() {
     }
   }
 
+  // Vùng bấm thật: nút mở của thẻ (StretchedButton, PLAN UX 6.2) phủ cả thẻ bằng lớp ::after tuyệt đối,
+  // nên vùng bấm là khung cha gần nhất có position chứ không phải dòng chữ của nút
+  const hitRect = (el) => {
+    const after = getComputedStyle(el, '::after')
+    if (after.position === 'absolute' && after.content !== 'none' && after.content !== 'normal') {
+      let p = el.parentElement
+      while (p && getComputedStyle(p).position === 'static') p = p.parentElement
+      if (p) return p.getBoundingClientRect()
+    }
+    return el.getBoundingClientRect()
+  }
   // Vùng chạm nhỏ hơn 44px (chỉ dùng cho điện thoại, vẫn tính ở mọi nền tảng)
   const targets = [
     ...document.querySelectorAll(
@@ -207,7 +218,7 @@ function probe() {
     ),
   ]
     .filter(visible)
-    .map((el) => ({ el, r: el.getBoundingClientRect() }))
+    .map((el) => ({ el, r: hitRect(el) }))
     .filter(({ r }) => r.width < 44 || r.height < 44)
 
   const hOverflow =

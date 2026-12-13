@@ -2,7 +2,16 @@
 import { Bookmark, Heart, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Card, EmptyState, ErrorState, LoadingBlock, PageHeader, TabList } from '../components/ui'
+import {
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  LoadingBlock,
+  PageHeader,
+  StretchedButton,
+  TabList,
+} from '../components/ui'
 import { useFormat, useL } from '../i18n'
 import { api, useApi } from '../lib/api'
 
@@ -95,15 +104,15 @@ export function LibraryPage() {
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
             {favorites.data.map((fav) => (
-              <Card
-                key={fav.id}
-                onClick={() => navigate(routeFor(fav.kind, fav.ref))}
-                className="flex items-center gap-3"
-                padding="sm"
-              >
+              <Card key={fav.id} interactive className="relative flex items-center gap-3" padding="sm">
                 <Heart className="size-4 shrink-0 fill-danger text-danger" />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-medium">{fav.title}</div>
+                  <StretchedButton
+                    onClick={() => navigate(routeFor(fav.kind, fav.ref))}
+                    className="block w-full truncate font-medium"
+                  >
+                    {fav.title}
+                  </StretchedButton>
                   <div className="text-caption text-muted">
                     {kindLabel(fav.kind)} · {f.date(fav.createdAt)}
                   </div>
@@ -111,9 +120,9 @@ export function LibraryPage() {
                 <Button
                   size="sm"
                   variant="ghost"
+                  className="relative z-10"
                   aria-label={L('Remove', 'Bỏ')}
-                  onClick={async (e) => {
-                    e.stopPropagation()
+                  onClick={async () => {
                     await api('library:toggleFavorite', { kind: fav.kind, ref: fav.ref, title: fav.title })
                     void favorites.reload()
                   }}
@@ -148,15 +157,12 @@ export function LibraryPage() {
       ) : (
         <div className="space-y-3">
           {bookmarks.data.map((b) => (
-            <Card
-              key={b.id}
-              onClick={() => navigate(routeFor(b.kind, b.ref))}
-              className="flex items-start gap-3"
-              padding="sm"
-            >
+            <Card key={b.id} interactive className="relative flex items-start gap-3" padding="sm">
               <Bookmark className="mt-0.5 size-4 shrink-0 text-accent" />
               <div className="min-w-0 flex-1">
-                <div className="font-medium">{b.title}</div>
+                <StretchedButton onClick={() => navigate(routeFor(b.kind, b.ref))} className="block w-full font-medium">
+                  {b.title}
+                </StretchedButton>
                 {b.note && <p className="mt-1 text-body text-muted">{b.note}</p>}
                 <div className="mt-1 text-caption text-faint">
                   {kindLabel(b.kind)} · {f.date(b.createdAt)}
@@ -165,9 +171,9 @@ export function LibraryPage() {
               <Button
                 size="sm"
                 variant="ghost"
+                className="relative z-10"
                 aria-label={L('Delete', 'Xóa')}
-                onClick={async (e) => {
-                  e.stopPropagation()
+                onClick={async () => {
                   await api('library:removeBookmark', { id: b.id })
                   void bookmarks.reload()
                 }}

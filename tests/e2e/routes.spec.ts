@@ -53,6 +53,8 @@ let lq: LaunchedApp
 
 test.describe.configure({ mode: 'serial' })
 
+let submittedId = ''
+
 test.beforeAll(async () => {
   lq = await launchApp()
   await lq.page.evaluate(async () => {
@@ -66,6 +68,7 @@ test.beforeAll(async () => {
   })
   // Một đề chuẩn đã nộp: các trang ISTQB có dữ liệu và có một trang kết quả để quét
   const { attemptId } = await takeIstqb(lq.page, { mode: 'standard' }, { target: 22, mark: [3] })
+  submittedId = attemptId
   const at = ROUTES.findIndex((r) => r.route === '/istqb/tutor') + 1
   ROUTES.splice(at, 0, { route: `/istqb/result/${attemptId}`, testId: 'page-istqb-result', name: 'istqb-result' })
   await lq.page.reload()
@@ -198,38 +201,99 @@ test('keyboard: Ctrl+K opens search, F1 opens shortcuts, Ctrl+, opens settings',
   await expect(page.getByTestId('page-settings')).toBeVisible()
 })
 
+// Quét một màn: điều khiển đang hiện không có tên truy cập, và điều khiển lồng trong điều khiển khác
+// (nút trong liên kết, liên kết trong thẻ bấm được): trình đọc màn hình đọc hai lần, Tab dừng hai lần
+async function scanControls(page: Page): Promise<{ unnamed: string[]; nested: string[] }> {
+  return page.evaluate(() => {
+    // Tên đọc được: aria-label/labelledby, title, <label> gắn kèm, chữ bên trong hoặc ảnh có alt
+    const named = (el: Element): boolean => {
+      if (el.getAttribute('aria-label')?.trim() || el.getAttribute('title')?.trim()) return true
+      const ids = el.getAttribute('aria-labelledby')?.split(/\s+/) ?? []
+      if (ids.some((id) => document.getElementById(id)?.textContent?.trim())) return true
+      const id = el.getAttribute('id')
+      if (id && document.querySelector(`label[for="${CSS.escape(id)}"]`)?.textContent?.trim()) return true
+      if (el.closest('label')?.textContent?.trim()) return true
+      // Ô nhập chỉ có placeholder thì trình đọc màn hình không chắc đọc: phải có nhãn thật
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return false
+      return !!(el as HTMLElement).innerText?.trim() || !!el.querySelector('img[alt]:not([alt=""])')
+    }
+    const SEL =
+      'button, a[href], [role=button], [role=switch], [role=tab], [role=checkbox], [role=radio], input:not([type=hidden]):not([type=file]), select, textarea'
+    const shown = [...document.querySelectorAll(SEL)]
+      .filter((el) => (el as HTMLElement).offsetParent !== null && !el.closest('[aria-hidden="true"]'))
+      // Nội dung của <details> đang đóng không hiện (Chromium vẫn trả offsetParent nhưng innerText rỗng)
+      .filter((el) => !el.closest('details:not([open]) > :not(summary)'))
+    const OUTER = 'button, a[href], [role=button], [role=switch], [role=tab], [role=checkbox], [role=radio]'
+    return {
+      unnamed: shown.filter((el) => !named(el)).map((el) => el.outerHTML.slice(0, 160)),
+      nested: shown
+        .filter((el) => el.parentElement?.closest(OUTER))
+        .map((el) => `${el.parentElement!.closest(OUTER)!.outerHTML.slice(0, 80)} ⊃ ${el.outerHTML.slice(0, 80)}`),
+    }
+  })
+}
+
+// Gom lỗi của mọi route rồi báo một lần: một lượt chạy thấy hết chỗ cần sửa
+async function collectControls(page: Page, route: string, out: { unnamed: string[]; nested: string[] }) {
+  const { unnamed, nested } = await scanControls(page)
+  out.unnamed.push(...unnamed.map((x) => `${route}: ${x}`))
+  out.nested.push(...[...new Set(nested)].map((x) => `${route}: ${x}`))
+}
+
+function expectClean(found: { unnamed: string[]; nested: string[] }) {
+  expect(found.unnamed, 'controls without accessible names').toEqual([])
+  expect(found.nested, 'controls nested inside other controls').toEqual([])
+}
+
 test('every visible button, link, field and switch on every route has an accessible name', async () => {
   const { page } = lq
   await englishMode(page)
+  const found = { unnamed: [] as string[], nested: [] as string[] }
   for (const r of ROUTES) {
     await page.evaluate((route) => (window.location.hash = `#${route}`), r.route)
     await expect(page.getByTestId(r.testId).first()).toBeVisible()
     await page.waitForTimeout(300)
-    const unnamed = await page.evaluate(() => {
-      // Tên đọc được: aria-label/labelledby, title, <label> gắn kèm, chữ bên trong hoặc ảnh có alt
-      const named = (el: Element): boolean => {
-        if (el.getAttribute('aria-label')?.trim() || el.getAttribute('title')?.trim()) return true
-        const ids = el.getAttribute('aria-labelledby')?.split(/\s+/) ?? []
-        if (ids.some((id) => document.getElementById(id)?.textContent?.trim())) return true
-        const id = el.getAttribute('id')
-        if (id && document.querySelector(`label[for="${CSS.escape(id)}"]`)?.textContent?.trim()) return true
-        if (el.closest('label')?.textContent?.trim()) return true
-        // Ô nhập chỉ có placeholder thì trình đọc màn hình không chắc đọc: phải có nhãn thật
-        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return false
-        return !!(el as HTMLElement).innerText?.trim() || !!el.querySelector('img[alt]:not([alt=""])')
-      }
-      const controls = document.querySelectorAll(
-        'button, a[href], [role=button], [role=switch], [role=tab], [role=checkbox], [role=radio], input:not([type=hidden]):not([type=file]), select, textarea',
-      )
-      return [...controls]
-        .filter((el) => (el as HTMLElement).offsetParent !== null && !el.closest('[aria-hidden="true"]'))
-        // Nội dung của <details> đang đóng không hiện (Chromium vẫn trả offsetParent nhưng innerText rỗng)
-        .filter((el) => !el.closest('details:not([open]) > :not(summary)'))
-        .filter((el) => !named(el))
-        .map((el) => el.outerHTML.slice(0, 160))
-    })
-    expect(unnamed, `${r.route} has controls without accessible names`).toEqual([])
+    await collectControls(page, r.route, found)
   }
+  expectClean(found)
+})
+
+// PLAN UX 6.2: mọi route ISTQB, kể cả route có tham số (bài học, báo cáo đánh giá, bài làm dở), ở chế độ ISTQB
+test('every ISTQB route, including the exam, a lesson and a report, has named and unnested controls', async () => {
+  const { page } = lq
+  await switchMode(page, 'istqb')
+  // Báo cáo đánh giá của đề chuẩn đã nộp (không có AI thì dùng lời theo luật)
+  const report = await page.evaluate(async (id) => {
+    const res = await window.lq.invoke('istqb:report', { kind: 'attempt', attemptIds: [id] })
+    if (!res.ok) throw new Error(JSON.stringify(res.error))
+    return (res.data as { id: number }).id
+  }, submittedId)
+  const found = { unnamed: [] as string[], nested: [] as string[] }
+  const visit = async (r: { route: string; testId: string }) => {
+    await page.evaluate((route) => (window.location.hash = `#${route}`), r.route)
+    await expect(page.getByTestId(r.testId).first(), r.route).toBeVisible()
+    await page.waitForTimeout(300)
+    await collectControls(page, r.route, found)
+  }
+  for (const r of [
+    ...ROUTES.filter((r) => r.route.startsWith('/istqb')),
+    { route: '/istqb/learn/FL-1.1.1', testId: 'page-istqb-lesson' },
+    { route: '/istqb/reports', testId: 'page-istqb-reports' },
+    { route: `/istqb/reports/${report}`, testId: 'page-istqb-reports' },
+  ])
+    await visit(r)
+  // Bài làm dở cuối cùng: khi có bài dở, trang kết quả ẩn đáp án (đúng thiết kế) nên quét sau các trang trên
+  const running = await takeIstqb(page, { mode: 'standard' }, { target: 3, mark: [1], submit: false, answer: 4 })
+  try {
+    await visit({ route: `/istqb/exam/${running.attemptId}`, testId: 'page-istqb-exam' })
+  } finally {
+    // Nộp bài làm dở để các test sau thấy trang chủ ISTQB như trước
+    await page.evaluate((id) => window.lq.invoke('istqb:submit', { attemptId: id, elapsedSec: 60 }), running.attemptId)
+    await page.evaluate(() => (window.location.hash = '#/istqb'))
+    await expect(page.getByTestId('page-istqb')).toBeVisible()
+    await englishMode(page)
+  }
+  expectClean(found)
 })
 
 test('the Reduce motion setting stops sliding and popping on every screen, not only in the game', async () => {

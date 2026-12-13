@@ -16,6 +16,7 @@ import {
   PageHeader,
   Section,
   StatTile,
+  StretchedButton,
 } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
@@ -127,17 +128,17 @@ export default function HistoryPage() {
                 const meta = taskMeta(h.taskType)
                 return (
                   <li key={h.id}>
-                    <Card
-                      interactive
-                      onClick={() => navigate(`/writing/result/${h.id}`)}
-                      className="flex items-center gap-4"
-                      padding="sm"
-                    >
+                    <Card interactive className="relative flex items-center gap-4" padding="sm">
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
                         <meta.icon className="size-5" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <div className="truncate font-medium">{h.title}</div>
+                        <StretchedButton
+                          onClick={() => navigate(`/writing/result/${h.id}`)}
+                          className="block w-full truncate font-medium"
+                        >
+                          {h.title}
+                        </StretchedButton>
                         <div className="mt-0.5 flex flex-wrap items-center gap-2 text-caption text-faint">
                           <span>{tx(meta)}</span>·
                           <span>{fmt.date(h.createdAt, { day: 'numeric', month: 'short', year: 'numeric' })}</span>·
@@ -160,11 +161,9 @@ export default function HistoryPage() {
                             <Badge>{L('rough', 'thô')}</Badge>
                           </span>
                         )}
-                        <span onClick={(e) => e.stopPropagation()}>
-                          <IconButton label={L('Delete', 'Xóa')} onClick={() => setToDelete(h)}>
-                            <Trash2 className="size-4" />
-                          </IconButton>
-                        </span>
+                        <IconButton label={L('Delete', 'Xóa')} className="relative z-10" onClick={() => setToDelete(h)}>
+                          <Trash2 className="size-4" />
+                        </IconButton>
                       </div>
                     </Card>
                   </li>

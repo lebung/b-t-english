@@ -94,6 +94,26 @@ export function IconButton({
   )
 }
 
+/**
+ * Nút mở của một thẻ hay hàng bấm được (PLAN UX 6.2): lớp ::after phủ cả khung cha gần nhất có `relative`, nên bấm
+ * chỗ nào trên thẻ cũng mở, Tab chỉ dừng một lần, trình đọc màn hình đọc đúng tên. Nút phụ trong thẻ (xóa, yêu thích,
+ * đổi tên) đặt `relative z-10` để nằm trên lớp phủ, cạnh nút mở chứ không lồng trong nó như thẻ `role="button"`.
+ */
+export function StretchedButton({ className, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button"
+      className={cm(
+        'min-w-0 text-left outline-none after:absolute after:inset-0 after:z-1 after:rounded-card focus-visible:after:outline-2 focus-visible:after:outline-offset-1 focus-visible:after:outline-text',
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </button>
+  )
+}
+
 const CARD_PADDING = { none: 'p-0', sm: 'p-4', md: 'p-5', lg: 'p-6' }
 const CARD_TONES = {
   accent: 'border-accent/30 bg-accent/5',

@@ -27,6 +27,7 @@ import {
   ProgressBar,
   ProgressRing,
   Section,
+  StretchedButton,
   TimeInput,
   Toggle,
 } from '@/components/ui'
@@ -141,26 +142,27 @@ export function BooksSection() {
               <Card
                 key={b.id}
                 interactive
-                className="flex flex-col gap-2"
+                className="relative flex flex-col gap-2"
                 padding="sm"
-                onClick={() => navigate(`/reading/book/${encodeURIComponent(b.id)}`)}
                 data-testid={`book-card-${b.id}`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="truncate font-display text-body-lg leading-snug font-semibold" title={b.title}>
-                      {b.title}
+                    <h3 className="font-display text-body-lg leading-snug font-semibold">
+                      <StretchedButton
+                        onClick={() => navigate(`/reading/book/${encodeURIComponent(b.id)}`)}
+                        className="block w-full truncate"
+                        title={b.title}
+                      >
+                        {b.title}
+                      </StretchedButton>
                     </h3>
                     {b.author && <p className="truncate text-caption text-muted">{b.author}</p>}
                   </div>
                   <IconButton
                     label={L('Delete book', 'Xóa sách')}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setToDelete(b)
-                    }}
-                    onKeyDown={(e) => e.stopPropagation()}
-                    className="size-8 shrink-0"
+                    onClick={() => setToDelete(b)}
+                    className="relative z-10 size-8 shrink-0"
                   >
                     <Trash2 className="size-4" />
                   </IconButton>

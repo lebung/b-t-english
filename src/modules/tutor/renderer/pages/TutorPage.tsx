@@ -17,6 +17,7 @@ import {
   PageHeader,
   Section,
   Skeleton,
+  StretchedButton,
   Textarea,
   cx,
   useNet,
@@ -257,43 +258,27 @@ function ConversationItem({
   return (
     <li>
       <div
-        role="button"
-        tabIndex={0}
-        onClick={onOpen}
-        onKeyDown={(e) => e.key === 'Enter' && onOpen()}
         className={cx(
-          'group flex cursor-pointer items-start gap-2.5 rounded-card px-2.5 py-2 transition',
+          'group relative flex cursor-pointer items-start gap-2.5 rounded-card px-2.5 py-2 transition',
           active ? 'bg-surface-3' : 'hover:bg-surface-2',
         )}
         data-testid="tutor-conversation"
       >
         <Icon className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-body font-medium">{c.title}</div>
+          <StretchedButton onClick={onOpen} className="block w-full truncate text-body font-medium">
+            {c.title}
+          </StretchedButton>
           <div className="truncate text-caption text-faint">
             {c.match || c.lastMessage || L('No messages yet', 'Chưa có tin nhắn')}
           </div>
           <div className="text-caption text-faint">{fmt.relative(c.updatedAt)}</div>
         </div>
-        <div className="flex opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
-          <IconButton
-            label={L('Rename', 'Đổi tên')}
-            className="size-7"
-            onClick={(e) => {
-              e.stopPropagation()
-              onRename()
-            }}
-          >
+        <div className="relative z-10 flex opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
+          <IconButton label={L('Rename', 'Đổi tên')} className="size-7" onClick={onRename}>
             <Pencil className="size-3.5" />
           </IconButton>
-          <IconButton
-            label={L('Delete', 'Xóa')}
-            className="size-7 hover:text-danger"
-            onClick={(e) => {
-              e.stopPropagation()
-              onDelete()
-            }}
-          >
+          <IconButton label={L('Delete', 'Xóa')} className="size-7 hover:text-danger" onClick={onDelete}>
             <Trash className="size-3.5" />
           </IconButton>
         </div>

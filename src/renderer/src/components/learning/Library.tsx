@@ -7,7 +7,7 @@ import { ChevronRight } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import type { Cefr } from '@shared/content'
 import { useLang } from '@/lib/store'
-import { Badge, Button, Card, CefrBadge, FilterBar, PageHeader, cx } from '../ui'
+import { Badge, Button, Card, CefrBadge, FilterBar, PageHeader, StretchedButton, cx } from '../ui'
 import { LIBRARY_TEXT } from './libraryPick'
 import { StatStrip, type StatStripItem } from './StatStrip'
 
@@ -154,6 +154,7 @@ export interface CardStatus {
  * Một thẻ bài luyện, chung cho mọi phòng: trình độ + dạng bài ở trên (nút phụ như yêu thích ở góc phải), tên bài,
  * mô tả hai dòng, chân thẻ dính đáy (thông số bên trái, trạng thái bên phải chỉ khi đã làm, ví dụ "Tốt nhất 85%").
  * Bài trên trình độ người học có nhãn "Trên trình độ". Thẻ chỉ đổi nền khi rê chuột, không nhô lên.
+ * Cả thẻ bấm được qua nút tên bài (lớp phủ), không phải `role="button"` trên thẻ: nút yêu thích, xóa không lồng trong nút.
  */
 export function LibraryCard({
   title,
@@ -190,10 +191,10 @@ export function LibraryCard({
   const lang = useLang()
   return (
     <Card
-      onClick={onOpen}
+      interactive
       padding="sm"
       tone={highlight ? 'accent' : undefined}
-      className="flex h-full gap-4"
+      className="relative flex h-full gap-4"
       data-ui="library-card"
       {...(testId ? { 'data-testid': testId } : {})}
     >
@@ -210,13 +211,13 @@ export function LibraryCard({
               </span>
             )}
           </div>
-          {trailing && (
-            <div className="-my-1 -mr-1 flex shrink-0 items-center" onClick={(e) => e.stopPropagation()}>
-              {trailing}
-            </div>
-          )}
+          {trailing && <div className="relative z-10 -my-1 -mr-1 flex shrink-0 items-center">{trailing}</div>}
         </div>
-        <h3 className="mt-1 line-clamp-2 text-body-lg leading-snug font-semibold">{title}</h3>
+        <h3 className="mt-1 text-body-lg leading-snug font-semibold">
+          <StretchedButton onClick={onOpen} className="block w-full">
+            <span className="line-clamp-2">{title}</span>
+          </StretchedButton>
+        </h3>
         {description && <p className="mt-1 line-clamp-2 text-body text-muted">{description}</p>}
         {(meta || status) && (
           <div className="mt-auto flex items-center justify-between gap-2 pt-3">
