@@ -310,6 +310,9 @@ function Shell({ children }: { children: ReactNode }) {
   // Cỡ chữ theo tài khoản: mọi kích thước rem trong app co giãn theo
   useEffect(() => {
     document.documentElement.style.fontSize = prefs.fontScale === 1 ? '' : `${prefs.fontScale * 100}%`
+    // Cỡ chữ lớn hơn mặc định: styles.css cho nút xuống dòng thay vì tràn khỏi màn hẹp (PLAN UX 6.5)
+    if (prefs.fontScale > 1) document.documentElement.dataset.fontLarge = ''
+    else delete document.documentElement.dataset.fontLarge
   }, [prefs.fontScale])
 
   // Mở app ở trang chủ của chế độ đã chọn; đi tới trang của chế độ khác thì đổi chế độ
@@ -371,7 +374,9 @@ function Shell({ children }: { children: ReactNode }) {
       ) : (
         <header className="pt-safe sticky top-0 z-10 bg-layer" data-testid="app-header" data-sync={sync.kind}>
           {/* Một dòng: [Quay lại] [Tiêu đề] [chip chế độ ở trang đầu] … [đồng bộ] [Cài đặt] (PLAN UX 3.5) */}
-          <div className="flex h-14 items-center gap-1 border-b border-line px-1">
+          {/* Cỡ chữ lớn (PLAN UX 6.5): nút biểu tượng giữ 44px thay vì phóng theo rem, chip chế độ chỉ còn biểu tượng,
+              để tiêu đề (Hôm nay, Ngữ pháp…) không bị cắt còn "Hôm …" */}
+          <div className="flex h-14 items-center gap-1 border-b border-line px-1 in-data-font-large:[&>.size-11]:size-[44px]">
             {detail || path === '/settings' ? (
               <button
                 onClick={back}
@@ -383,7 +388,7 @@ function Shell({ children }: { children: ReactNode }) {
             ) : (
               <span className="w-3 shrink-0" />
             )}
-            {/* Dưới 360px chip chế độ chỉ còn biểu tượng để tiêu đề (tên tab) đủ chữ */}
+            {/* Dưới 360px (và ở cỡ chữ lớn) chip chế độ chỉ còn biểu tượng để tiêu đề (tên tab) đủ chữ */}
             <h1 className="min-w-0 truncate text-body-lg font-semibold leading-6">{titleText}</h1>
             {modeHome && (
               <button
@@ -395,7 +400,7 @@ function Shell({ children }: { children: ReactNode }) {
               >
                 <span className="inline-flex h-8 items-center gap-1 rounded-control border border-line px-2 text-footnote font-semibold text-accent group-active:bg-surface-2">
                   <ModeIcon className="size-4" />
-                  <span className="max-[359px]:sr-only">{t(`mode.${mode}`)}</span>
+                  <span className="max-[359px]:sr-only in-data-font-large:sr-only">{t(`mode.${mode}`)}</span>
                   <ChevronDown className="size-4" />
                 </span>
               </button>

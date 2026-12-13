@@ -57,6 +57,9 @@ export interface Phone {
       local?: Record<string, string>
       dataset?: keyof Fixture['datasets']
       fontScale?: number
+      /** Ngôn ngữ và giao diện của app (mặc định tiếng Việt, tối) */
+      lang?: 'vi' | 'en'
+      theme?: 'dark' | 'light'
       /** Ghi đè vài trường hồ sơ tài khoản (account_prefs) của bộ dữ liệu, ví dụ istqbLang 'bi' của bản cũ */
       prefs?: Record<string, unknown>
     },
@@ -94,7 +97,7 @@ export const test = base.extend<{ phone: Phone }>({
         const cloud = new cloudLib.FakeCloud({
           userId: fx.userId,
           rows: withPrefs(fx.datasets[o.dataset ?? 'main'], o.prefs),
-          look: { ui: { lang: 'vi', theme: 'dark' }, fontScale: o.fontScale ?? 1 },
+          look: { ui: { lang: o.lang ?? 'vi', theme: o.theme ?? 'dark' }, fontScale: o.fontScale ?? 1 },
         })
         await cloudLib.attachFakeCloud(context, { cloud, local: o.local })
         held.cloud = cloud

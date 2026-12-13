@@ -243,8 +243,8 @@ export function ExamBar({
           marked && '!border-warning/40 !bg-warning/15 !text-warning',
         )}
       >
-        {/* Dưới 360px (và khi xem đáp án ngay) chỉ còn biểu tượng; chữ vẫn đọc được bằng trình đọc màn hình */}
-        <span className={cx('truncate', check ? 'sr-only' : 'max-[359px]:sr-only')}>
+        {/* Dưới 360px, ở cỡ chữ lớn (chữ bị cắt còn 'Đánh…') và khi xem đáp án ngay chỉ còn biểu tượng; chữ vẫn đọc được bằng trình đọc màn hình */}
+        <span className={cx('truncate', check ? 'sr-only' : 'max-[359px]:sr-only in-data-font-large:sr-only')}>
           {marked ? 'Đã đánh dấu' : 'Đánh dấu'}
         </span>
       </Button>

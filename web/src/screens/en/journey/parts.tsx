@@ -257,7 +257,7 @@ export function PlanList({
               disabled={busy}
               aria-label={l.status === 'done' ? 'Đánh dấu chưa xong' : 'Đánh dấu đã xong'}
               onClick={() => onStatus(l.key, l.status === 'done' ? 'todo' : 'done')}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-control active:bg-surface-2"
+              className="inline-flex size-11 shrink-0 in-data-font-large:size-[44px] items-center justify-center rounded-control active:bg-surface-2"
             >
               {l.status === 'done' ? (
                 <CheckCircle2 className="size-6 text-success" />
@@ -276,7 +276,9 @@ export function PlanList({
               <span className="min-w-0 flex-1">
                 <span
                   className={cx(
-                    'block truncate text-body',
+                    // Tên mục xuống tối đa hai dòng thay vì cắt còn "Ôn 2…" ở 320 cỡ chữ lớn (PLAN UX 6.5);
+                    // ở cỡ chữ lớn nút đánh dấu/bỏ qua giữ 44px thay vì phóng theo rem
+                    'line-clamp-2 text-body',
                     l.status !== 'todo' && 'text-muted line-through decoration-faint',
                   )}
                 >
@@ -295,7 +297,7 @@ export function PlanList({
                 disabled={busy}
                 aria-label="Bỏ qua mục này"
                 onClick={() => onStatus(l.key, 'skipped')}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-faint active:bg-surface-2"
+                className="inline-flex size-11 shrink-0 in-data-font-large:size-[44px] items-center justify-center rounded-control text-faint active:bg-surface-2"
               >
                 <SkipForward className="size-4" />
               </button>
@@ -305,12 +307,12 @@ export function PlanList({
                 disabled={busy}
                 aria-label="Khôi phục mục này"
                 onClick={() => onStatus(l.key, 'todo')}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-faint active:bg-surface-2"
+                className="inline-flex size-11 shrink-0 in-data-font-large:size-[44px] items-center justify-center rounded-control text-faint active:bg-surface-2"
               >
                 <RotateCcw className="size-4" />
               </button>
             ) : (
-              <span className="size-11 shrink-0" />
+              <span className="size-11 shrink-0 in-data-font-large:size-[44px]" />
             )}
           </div>
         )

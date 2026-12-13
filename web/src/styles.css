@@ -266,3 +266,10 @@
     animation-iteration-count: infinite !important;
   }
 }
+
+/* Cỡ chữ "Lớn" và "Rất lớn" (PLAN UX 6.5): nhãn nút dài xuống dòng (nút co tới từ dài nhất), thay vì đẩy nút cạnh
+   bên ra ngoài màn 320 (Luyện phần này, Nộp để chấm, Báo cáo đầy đủ…). Cỡ mặc định giữ một dòng như cũ. */
+html[data-font-large] [data-variant] {
+  white-space: normal;
+  text-align: center;
+}

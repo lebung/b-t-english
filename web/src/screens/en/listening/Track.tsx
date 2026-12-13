@@ -204,10 +204,11 @@ function PlayerDock({ track, player, line }: { track: ListeningTrack; player: Tr
             {speaker && player.current !== null && track.speakers.length > 1 && ` · ${speaker.name}`}
           </p>
         )}
-        <div className="flex items-center justify-between gap-1">
+        {/* Cỡ chữ lớn ở màn hẹp (PLAN UX 6.5): bốn nút tròn về 48px, nút tốc độ bỏ biểu tượng, để cả hàng vừa 320 */}
+        <div className="flex items-center justify-between gap-1 in-data-font-large:max-[359px]:[&>*:not(:first-child)]:size-[48px]">
           <Button
             size="lg"
-            className="min-w-16 px-2 font-mono text-body tabular-nums"
+            className="min-w-16 px-2 font-mono text-body tabular-nums in-data-font-large:max-[359px]:min-w-0 in-data-font-large:max-[359px]:[&>svg]:hidden"
             icon={<Gauge className="size-4 text-muted" />}
             onClick={() => player.setSpeed(nextSpeed(player.speed))}
             aria-label={`Tốc độ ${speedLabel(player.speed)}, bấm để đổi`}

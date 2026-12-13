@@ -85,7 +85,7 @@ export default function BookPage() {
   return (
     <div className="space-y-3">
       <Card>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 in-data-font-large:flex-wrap">
           <Chip tone="accent">{book.cefr}</Chip>
           <Chip>{book.format.toUpperCase()}</Chip>
           {book.truncated && <Chip tone="warning">đã cắt bớt</Chip>}

@@ -222,7 +222,7 @@ function PassageReader({
 
   return (
     <div className="space-y-3" ref={textRef}>
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5 in-data-font-large:flex-wrap">
         <Chip tone="accent">{passage.cefr}</Chip>
         <Chip>{CATEGORY_LABEL[passage.category]}</Chip>
         <span className="ml-1 flex items-center gap-1 text-caption text-muted">

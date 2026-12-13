@@ -607,7 +607,8 @@ export function Chip({
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1 rounded-control px-1.5 py-0.5 text-caption font-semibold leading-4',
+        // max-w-full: chip dài (lời khuyên của Huấn luyện ở cỡ chữ lớn) xuống dòng trong khung thay vì tràn ra ngoài
+        'inline-flex max-w-full shrink-0 items-center gap-1 rounded-control px-1.5 py-0.5 text-caption font-semibold leading-4',
         tones[tone],
         className,
       )}

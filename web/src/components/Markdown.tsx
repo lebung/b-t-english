@@ -49,7 +49,7 @@ export function Inline({ text, refs }: { text: string; refs?: Map<string, string
     const key = k++
     if (m[2] !== undefined)
       parts.push(
-        <code key={key} className="rounded-control bg-surface-3 px-1 py-px font-code text-[0.88em]">
+        <code key={key} className="rounded-control bg-surface-3 px-1 py-px font-code text-[0.88em] [overflow-wrap:anywhere]">
           {m[2].trim()}
         </code>,
       )

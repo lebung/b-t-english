@@ -234,7 +234,8 @@ export function LibraryRow({
     <>
       {leading}
       <span className="min-w-0 flex-1">
-        <span className="flex min-w-0 items-center gap-1.5 text-caption text-muted">
+        {/* Cỡ chữ lớn: chip trình độ và "Trên trình độ" xuống hàng thay vì tràn khỏi màn 320 (PLAN UX 6.5) */}
+        <span className="flex min-w-0 items-center gap-1.5 text-caption text-muted in-data-font-large:flex-wrap">
           {cefr && <Chip tone="accent">{cefr}</Chip>}
           {above && <Chip tone="warning">{LIBRARY_TEXT[lang].above}</Chip>}
           {meta && <span className="truncate">{meta}</span>}

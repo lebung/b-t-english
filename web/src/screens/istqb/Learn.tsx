@@ -156,12 +156,13 @@ export default function IstqbLearn() {
                 aria-pressed={on}
                 onClick={() => setOnly(on ? null : s)}
                 className={cx(
-                  'flex min-h-11 items-center gap-1.5 rounded-control border px-2.5 text-body',
+                  'flex min-h-11 items-center gap-1.5 rounded-control border px-2.5 py-1 text-body',
                   on ? 'border-accent bg-accent/10 text-text' : 'border-line text-muted',
                 )}
               >
                 <Icon className={cx('size-4 shrink-0', toneText(STATUS_TONE[s]))} />
-                <span className="min-w-0 flex-1 truncate text-left">{LEARN_STATUS_VI[s].vi}</span>
+                {/* Màn 320: nhãn xuống dòng thay vì cắt còn "Đang …", "Chưa b…" (PLAN UX 6.5) */}
+                <span className="min-w-0 flex-1 text-left leading-snug">{LEARN_STATUS_VI[s].vi}</span>
                 <span className="font-semibold tabular-nums text-text">{counts[s]}</span>
               </button>
             )

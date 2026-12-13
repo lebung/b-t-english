@@ -269,7 +269,8 @@ function StoryRow({
           genre={story.genre}
           backdrop={start?.backdrop ?? 'city-night'}
           mood={start?.mood}
-          className="h-14 w-24 shrink-0 rounded-control"
+          // Ảnh minh họa: cỡ chữ lớn ở màn hẹp thì ẩn để tên truyện còn chỗ (PLAN UX 6.5; 125px ảnh chỉ chừa 32px cho chữ)
+          className="h-14 w-24 shrink-0 rounded-control in-data-font-large:max-[359px]:hidden"
         />
       }
       trailing={
