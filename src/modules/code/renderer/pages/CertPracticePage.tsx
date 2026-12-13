@@ -4,6 +4,7 @@
 // mảng đó là làm tiếp. Hết lượt: điểm và danh sách câu sai kèm giải thích.
 import { ArrowRight, BookOpen, CheckCircle2, RotateCcw } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { noteTrack } from '../home'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button, EmptyState, ErrorState, LoadingBlock, ScoreRing, cx } from '@/components/ui'
 import { ExamNavBar, FocusLayout, ReadSizePicker, ReviewNavigator, useExamKeys } from '@/components/learning'
@@ -32,6 +33,8 @@ export default function CertPracticePage() {
   const [busy, setBusy] = useState(false)
   const [checkError, setCheckError] = useState<string | null>(null)
 
+  // Lộ trình vừa làm gần nhất: trang Hôm nay ưu tiên lộ trình này (PLAN 5.1)
+  useEffect(() => noteTrack('cert'), [])
   // Mở mảng: làm tiếp lượt đang dở của mảng này, không có thì lấy 10 câu mới
   useEffect(() => {
     let live = true

@@ -15,6 +15,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { noteTrack } from '../home'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   Badge,
@@ -247,6 +248,8 @@ export default function ExercisePage() {
   const started = useRef(Date.now())
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
+  // Lộ trình vừa làm gần nhất: trang Hôm nay ưu tiên lộ trình này (PLAN 5.1)
+  useEffect(() => noteTrack('course'), [])
   useEffect(() => {
     setFiles(null)
     setResult(null)

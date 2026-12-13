@@ -4,6 +4,7 @@
 // "Lưu và thoát" dừng đồng hồ. Hết giờ thì tự nộp.
 import { Send } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { noteTrack } from '../home'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { Button, ConfirmDialog, ErrorState } from '@/components/ui'
 import {
@@ -48,6 +49,8 @@ export default function CertMockRunPage() {
   const started = useRef(initial?.started ?? 0)
   const submitted = useRef(false)
 
+  // Lộ trình vừa làm gần nhất: trang Hôm nay ưu tiên lộ trình này (PLAN 5.1)
+  useEffect(() => noteTrack('cert'), [])
   const snapshot = useCallback(
     (extra?: Partial<SavedMockRun>): SavedMockRun | null =>
       mock ? { mock, answers, flags: [...flags], i, started: started.current, ...extra } : null,

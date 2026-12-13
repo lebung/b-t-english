@@ -110,8 +110,10 @@ export function RuntimeCard({
                 )}
             </p>
             <div className="flex flex-wrap gap-2">
+              {/* Trang Hôm nay: nút thường (nút chính duy nhất là thẻ Việc tiếp theo, d-code-03); trong bài tập
+                  (compact) cài Java là việc phải làm trước khi chạy nên vẫn là nút chính */}
               <Button
-                variant="primary"
+                variant={compact ? 'primary' : 'secondary'}
                 size="sm"
                 icon={<Download className="size-4" />}
                 onClick={onInstall}

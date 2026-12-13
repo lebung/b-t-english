@@ -106,7 +106,7 @@ export function PracticeSection({ items }: { items: PracticeCard[] }) {
             : L('No exercises here yet.', 'Chưa có bài nào.')}
         </p>
       ) : (
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {list.slice(0, limit).map((p) => {
             const locked = p.status === 'locked'
             return (
@@ -118,12 +118,13 @@ export function PracticeSection({ items }: { items: PracticeCard[] }) {
                 data-testid={`code-practice-${p.slug}`}
                 data-status={p.status}
                 className={cx(
-                  'flex flex-col gap-1.5 rounded-card border p-3 text-left transition',
+                  // Cùng kiểu thẻ với bản đồ bài tập (bo góc, lề trong, không nhô lên khi rê chuột – d-code-11)
+                  'flex flex-col gap-2 rounded-card border p-4 text-left transition',
                   p.status === 'done'
                     ? 'border-success/50 bg-success/5'
                     : locked
                       ? 'cursor-not-allowed border-line opacity-60'
-                      : 'border-line bg-surface hover:-translate-y-0.5 hover:border-accent',
+                      : 'border-line bg-surface hover:border-accent',
                 )}
               >
                 <div className="flex items-start gap-2">

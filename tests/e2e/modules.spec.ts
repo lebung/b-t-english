@@ -115,6 +115,9 @@ test('Programming mode: switch modes, take the placement, open an exercise with 
   await expect(page.getByTestId('placement-result')).toBeVisible()
   await page.getByTestId('placement-done').click()
   await expect(page.getByTestId('code-placement-cta')).toHaveCount(0)
+  // Xếp lớp xong: thẻ Việc tiếp theo mời bài Khóa Java đầu tiên, OCP là lối phụ (PLAN 5.1)
+  await expect(page.getByTestId('code-continue')).toContainText(/Bắt đầu|Start/)
+  await expect(page.getByTestId('code-next-step-other')).toBeVisible()
 
   await page.getByTestId('code-exercise-lasagna').click()
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

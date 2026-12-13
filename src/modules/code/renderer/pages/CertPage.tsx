@@ -1,21 +1,17 @@
-// Trang chủ luyện thi Java 1Z0-830: thông tin kỳ thi, thẻ từng mảng, thi thử và lịch sử
-import {
-  Award,
-  BookOpen,
-  CheckCircle2,
-  Clock,
-  Dumbbell,
-  ExternalLink,
-  FileCheck2,
-  ListChecks,
-  Shuffle,
-  Target,
-} from 'lucide-react'
+// Trang Chứng chỉ OCP (luyện thi Java 1Z0-830, PLAN 5.1): thẻ "Nên làm tiếp" là nút chính duy nhất, dải tiến độ,
+// danh sách 11 chủ đề (mỗi chủ đề một hàng), các lần thi thử, thông tin kỳ thi một dòng ở cuối trang
+import { NAMES } from '@shared/names'
+import { Award, BookOpen, CheckCircle2, Dumbbell, ExternalLink, FileCheck2, Shuffle } from 'lucide-react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { StatStrip } from '@/components/learning'
 import { Badge, Button, Card, ErrorState, LoadingBlock, PageHeader, ProgressBar, cx } from '@/components/ui'
 import { useFormat, useL } from '@/i18n'
 import { api, useApi } from '@/lib/api'
 import { certNextStep } from '../../shared/cert'
+import { loadMockRun, loadPracticeRun, mockAnswered, mockSecondsLeft } from '../certRuns'
+import { CodeNextStep } from '../components/CodeNextStep'
+import { pickCodeStep } from '../home'
 
 // Trang chủ luyện thi chứng chỉ Java
 export default function CertPage() {
@@ -23,194 +19,153 @@ export default function CertPage() {
   const fmt = useFormat()
   const navigate = useNavigate()
   const { data, error, loading, reload } = useApi('code:certOverview', undefined, [])
+  const [runs] = useState(() => ({ mock: loadMockRun(), practice: loadPracticeRun() }))
 
   if (error) return <ErrorState error={error} onRetry={reload} />
   if (loading || !data) return <LoadingBlock rows={6} />
 
   const best = data.mocks.reduce<number | null>((m, x) => (m === null || x.percent > m ? x.percent : m), null)
   const read = data.areas.filter((a) => a.lessonRead).length
-  const step = certNextStep(data)
-  const stepText =
-    step.kind === 'lesson'
-      ? L(`Read the lesson "${step.title}"`, `Học bài "${step.title}"`)
-      : step.kind === 'practice'
-        ? step.accuracy !== null && step.accuracy < data.exam.passPercent / 100
-          ? L(
-              `Practise "${step.title}" – ${Math.round(step.accuracy * 100)}% right so far, below the pass mark`,
-              `Luyện thêm "${step.title}" – mới đúng ${Math.round(step.accuracy * 100)}%, dưới mức đạt`,
-            )
-          : L(`Practise "${step.title}" – questions you have not tried yet`, `Luyện "${step.title}" – còn câu chưa làm`)
-        : data.mocks.length
-          ? L(
-              'Every area is above the pass mark: sit another mock exam',
-              'Mọi chủ đề đều trên mức đạt: thi thử thêm một lần',
-            )
-          : L('Lessons done: sit your first timed mock exam', 'Đã học xong các bài: thi thử lần đầu có tính giờ')
-  const stepGo = () =>
-    navigate(
-      step.kind === 'lesson'
-        ? `/code/cert/learn/${step.area}`
-        : step.kind === 'practice'
-          ? `/code/cert/practice/${step.area}`
-          : '/code/cert/mock',
-    )
+  const pass = data.exam.passPercent / 100
+  // Chỉ phần OCP: bài dở (thi thử, lượt luyện) rồi bước OCP tiếp theo
+  const { main } = pickCodeStep({
+    mock: runs.mock
+      ? {
+          answered: mockAnswered(runs.mock),
+          total: runs.mock.mock.questions.length,
+          minutesLeft: Math.ceil(mockSecondsLeft(runs.mock) / 60),
+        }
+      : null,
+    practice: runs.practice
+      ? {
+          area: runs.practice.area,
+          checked: Object.keys(runs.practice.checked).length,
+          total: runs.practice.questions.length,
+        }
+      : null,
+    placementDone: true,
+    course: null,
+    courseStarted: false,
+    cert: certNextStep(data),
+    last: 'cert',
+  })
 
   return (
     <div className="space-y-5" data-testid="page-code-cert">
       <PageHeader
         icon={<Award />}
-        title={L('OCP certification', 'Chứng chỉ OCP')}
+        title={L(NAMES.code.cert.en, NAMES.code.cert.vi)}
         subtitle={`${data.exam.code} – ${data.exam.name}`}
         actions={
-          <div className="flex flex-wrap gap-2">
+          <>
             <Button
+              variant="ghost"
               icon={<Shuffle className="size-4" />}
               onClick={() => navigate('/code/cert/practice/all')}
               data-testid="cert-practice-all"
             >
               {L('Mixed practice', 'Luyện ngẫu nhiên')}
             </Button>
+            {/* Thi thử là nút thường: nút chính duy nhất của màn đầu là "Nên làm tiếp" (d-code-04) */}
             <Button
-              variant="primary"
               icon={<FileCheck2 className="size-4" />}
               onClick={() => navigate('/code/cert/mock')}
               data-testid="cert-start-mock"
             >
-              {L('Mock exam', 'Thi thử')} ({data.exam.questions} {L('questions', 'câu')})
+              {L(NAMES.code.mock.en, NAMES.code.mock.vi)} ({data.exam.questions} {L('questions', 'câu')})
             </Button>
-          </div>
+          </>
         }
       />
 
-      <Card className="flex flex-wrap items-center gap-3" tone="accent" data-testid="cert-next-step">
-        <Target className="size-6 shrink-0 text-accent" />
-        <div className="min-w-0 flex-1">
-          <div className="text-caption font-semibold text-muted">{L('Next step', 'Nên làm tiếp')}</div>
-          <div className="font-semibold">{stepText}</div>
-        </div>
-        <Button variant="primary" onClick={stepGo} data-testid="cert-next-step-go">
-          {L('Go', 'Bắt đầu')}
-        </Button>
-      </Card>
+      <CodeNextStep main={main} areas={data.areas} exam={data.exam} testId="cert-next-step" />
 
-      <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
-        <Card>
-          <div className="text-body font-semibold">{L('About the exam', 'Về kỳ thi')}</div>
-          <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-            <div>
-              <ListChecks className="mx-auto size-5 text-accent" />
-              <div className="mt-1 font-display text-subtitle font-semibold">{data.exam.questions}</div>
-              <div className="text-caption text-muted">{L('questions', 'câu trắc nghiệm')}</div>
-            </div>
-            <div>
-              <Clock className="mx-auto size-5 text-accent" />
-              <div className="mt-1 font-display text-subtitle font-semibold">{data.exam.minutes}</div>
-              <div className="text-caption text-muted">{L('minutes', 'phút')}</div>
-            </div>
-            <div>
-              <Award className="mx-auto size-5 text-accent" />
-              <div className="mt-1 font-display text-subtitle font-semibold">{data.exam.passPercent}%</div>
-              <div className="text-caption text-muted">{L('to pass', 'để đạt')}</div>
-            </div>
-          </div>
-          <p className="mt-3 text-caption text-muted">
-            {L(
-              'Facts from the official exam page. Study each area below, practise until most answers are right, then sit a timed mock.',
-              'Thông tin từ trang chính thức của kỳ thi. Học từng chủ đề bên dưới, luyện đến khi đúng phần lớn, rồi thi thử có tính giờ.',
-            )}{' '}
-            <button
-              type="button"
-              className="inline-flex items-center gap-1 text-accent hover:underline"
-              onClick={() => void api('app:openExternal', { url: data.exam.url }).catch(() => undefined)}
-            >
-              Oracle <ExternalLink className="size-3" />
-            </button>
-          </p>
-        </Card>
-        <Card>
-          <div className="text-body font-semibold">{L('Your progress', 'Tiến độ của bạn')}</div>
-          <div className="mt-3 space-y-3 text-body">
-            <div>
-              <div className="flex justify-between text-caption text-muted">
-                <span>{L('OCP lessons read', 'Bài OCP đã đọc')}</span>
-                <span>
-                  {read}/{data.areas.length}
-                </span>
-              </div>
-              <ProgressBar value={read} max={data.areas.length} className="mt-1" />
-            </div>
-            <div>
-              <div className="flex justify-between text-caption text-muted">
-                <span>{L('Questions mastered', 'Câu đã làm đúng')}</span>
-                <span>
-                  {data.mastered}/{data.totalQuestions}
-                </span>
-              </div>
-              <ProgressBar value={data.mastered} max={data.totalQuestions || 1} className="mt-1" tone="success" />
-            </div>
-            <div className="text-caption text-muted">
-              {L('Best mock exam', 'Thi thử tốt nhất')}:{' '}
-              {best === null ? (
-                L('not taken yet', 'chưa thi')
-              ) : (
-                <span className={cx('font-semibold', best >= data.exam.passPercent ? 'text-success' : 'text-warning')}>
-                  {best}%
-                </span>
-              )}
-            </div>
-          </div>
-        </Card>
-      </div>
+      <StatStrip
+        label={L('Your progress', 'Tiến độ của bạn')}
+        testId="cert-progress"
+        items={[
+          {
+            label: L('Lessons read', 'Bài đã đọc'),
+            value: `${read}/${data.areas.length}`,
+          },
+          {
+            label: L('Questions right', 'Câu đã làm đúng'),
+            value: `${data.mastered}/${data.totalQuestions}`,
+          },
+          {
+            label: L('Best mock exam', 'Thi thử tốt nhất'),
+            value: best === null ? L('not taken yet', 'chưa thi') : `${best}%`,
+            tone: best === null ? undefined : best >= data.exam.passPercent ? 'success' : 'warning',
+          },
+        ]}
+      />
 
-      <section>
-        <h2 className="mb-2 text-body-lg font-semibold">{L('Exam topics', 'Các chủ đề của đề thi')}</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+      <section aria-labelledby="cert-areas-title">
+        <h2 id="cert-areas-title" className="mb-2 text-body-lg font-semibold">
+          {L('Exam topics', 'Các chủ đề của đề thi')}
+        </h2>
+        {/* Mỗi chủ đề một hàng: số, tên, tiến độ, Đọc bài và Luyện tập là nút thường (không còn 11 nút tô đầy) */}
+        <Card padding="none" className="divide-y divide-line">
           {data.areas.map((a, i) => (
-            <Card key={a.id} className="flex flex-col gap-3" data-testid={`cert-area-${a.id}`}>
-              <div className="flex items-start gap-3">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-3 text-body font-semibold">
-                  {i + 1}
+            <div
+              key={a.id}
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3"
+              data-testid={`cert-area-${a.id}`}
+            >
+              <div className="flex min-w-48 flex-1 items-center gap-3">
+                <span
+                  className={cx(
+                    'flex size-7 shrink-0 items-center justify-center rounded-full text-caption font-semibold',
+                    a.lessonRead ? 'bg-success/15 text-success' : 'bg-surface-3 text-text',
+                  )}
+                  aria-hidden
+                >
+                  {a.lessonRead ? <CheckCircle2 className="size-4" /> : i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="leading-snug font-semibold">{a.title}</div>
-                  <div className="truncate text-caption text-muted">{a.titleEn}</div>
+                  {a.titleEn !== a.title && <div className="truncate text-caption text-muted">{a.titleEn}</div>}
                 </div>
-                {a.lessonRead && <CheckCircle2 className="size-5 shrink-0 text-success" />}
               </div>
-              <div className="flex items-center gap-2 text-caption text-muted">
+              <div className="flex w-44 shrink-0 items-center gap-2 text-caption text-muted tabular-nums">
                 <ProgressBar
                   value={a.correct}
                   max={a.questions || 1}
                   className="h-1.5 flex-1"
-                  tone={a.accuracy !== null && a.accuracy >= 0.68 ? 'success' : undefined}
+                  tone={a.accuracy !== null && a.accuracy >= pass ? 'success' : undefined}
                 />
-                {a.correct}/{a.questions}
+                <span className="whitespace-nowrap">
+                  {a.correct}/{a.questions}
+                </span>
                 {a.accuracy !== null && <Badge tone="neutral">{Math.round(a.accuracy * 100)}%</Badge>}
               </div>
-              <div className="flex gap-2">
+              <div className="flex shrink-0 gap-1">
                 <Button
                   size="sm"
-                  variant={a.lessonRead ? 'ghost' : 'primary'}
+                  variant="ghost"
                   icon={<BookOpen className="size-4" />}
                   onClick={() => navigate(`/code/cert/learn/${a.id}`)}
                   data-testid={`cert-lesson-${a.id}`}
+                  aria-label={L(`Read lesson: ${a.title}`, `Đọc bài: ${a.title}`)}
                 >
-                  {L('Read lesson', 'Đọc bài')}
+                  {L('Read', 'Đọc bài')}
                 </Button>
                 <Button
                   size="sm"
-                  variant={a.lessonRead ? 'primary' : 'ghost'}
+                  variant="ghost"
                   icon={<Dumbbell className="size-4" />}
                   onClick={() => navigate(`/code/cert/practice/${a.id}`)}
                   disabled={!a.questions}
+                  title={a.questions ? undefined : L('No questions in this area yet', 'Chủ đề này chưa có câu hỏi')}
                   data-testid={`cert-practice-${a.id}`}
+                  aria-label={L(`Practise: ${a.title}`, `Luyện tập: ${a.title}`)}
                 >
                   {L('Practice', 'Luyện tập')}
                 </Button>
               </div>
-            </Card>
+            </div>
           ))}
-        </div>
+        </Card>
       </section>
 
       {data.mocks.length > 0 && (
@@ -232,14 +187,30 @@ export default function CertPage() {
                 <span className="text-muted">
                   {m.correct}/{m.total}
                 </span>
-                <span className="ml-auto text-caption text-faint">{fmt.dateTime(m.createdAt)}</span>
+                <span className="ml-auto text-caption text-muted">{fmt.dateTime(m.createdAt)}</span>
               </button>
             ))}
           </Card>
         </section>
       )}
 
-      <Card className="text-caption text-muted">{data.source}</Card>
+      {/* Thông tin kỳ thi rút thành một dòng ở cuối trang (PLAN 5.1), cùng nguồn câu hỏi */}
+      <footer className="space-y-1 text-caption text-muted" data-testid="cert-exam-info">
+        <p>
+          {L(
+            `${data.exam.code}: ${data.exam.questions} questions · ${data.exam.minutes} minutes · pass from ${data.exam.passPercent}%.`,
+            `Kỳ thi ${data.exam.code}: ${data.exam.questions} câu trắc nghiệm · ${data.exam.minutes} phút · đạt từ ${data.exam.passPercent}%.`,
+          )}{' '}
+          <button
+            type="button"
+            className="inline-flex items-center gap-1 text-accent hover:underline"
+            onClick={() => void api('app:openExternal', { url: data.exam.url }).catch(() => undefined)}
+          >
+            {L('Official exam page', 'Trang chính thức của Oracle')} <ExternalLink className="size-3" />
+          </button>
+        </p>
+        <p>{data.source}</p>
+      </footer>
     </div>
   )
 }

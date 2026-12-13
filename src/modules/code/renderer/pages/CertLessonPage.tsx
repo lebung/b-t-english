@@ -1,6 +1,7 @@
 // Một bài học chứng chỉ: đọc, đánh dấu xong rồi luyện tập
 import { ArrowLeft, ArrowRight, CheckCircle2, Dumbbell } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { noteTrack } from '../home'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Badge, Button, Card, ErrorState, LoadingBlock, PageHeader } from '@/components/ui'
 import { useL } from '@/i18n'
@@ -23,6 +24,8 @@ export default function CertLessonPage() {
   const started = useRef(Date.now())
   const top = useRef<HTMLDivElement>(null)
 
+  // Lộ trình vừa làm gần nhất: trang Hôm nay ưu tiên lộ trình này (PLAN 5.1)
+  useEffect(() => noteTrack('cert'), [])
   useEffect(() => {
     started.current = Date.now()
     setRead(false)

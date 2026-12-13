@@ -119,11 +119,31 @@ const modeGroup = (entry: string, screens: Screen[]): Group => ({
     // Lưu chế độ ở main (settings:update) rồi mở trang của chế độ để renderer cũng đổi theo
     const appMode = entry.startsWith('/istqb') ? 'istqb' : entry.startsWith('/code') ? 'code' : 'english'
     await inv(sh.page, 'settings:update', { appMode })
+    // Lập trình: bỏ lượt luyện OCP dở và lộ trình vừa làm của giao diện trước, để Hôm nay giống nhau ở mọi giao diện
+    if (appMode === 'code')
+      await sh.page.evaluate(() => {
+        localStorage.removeItem('lq.code.certPractice.v1')
+        localStorage.removeItem('lq.code.lastTrack.v1')
+      })
     await sh.go(entry)
     await sh.page.waitForTimeout(200)
   },
   screens,
 })
+
+// Bài thi thử OCP đang dở gieo vào localStorage như trang mở đầu lưu (7 câu đã trả lời, câu 3 đánh dấu, đang ở câu 8)
+const seedMockRun = (page: Page) =>
+  page.evaluate(async () => {
+    const r = await window.lq.invoke('code:certMock')
+    if (!r.ok) throw new Error('code:certMock')
+    const m = r.data as { questions: { id: string; options: string[]; choose: number }[] }
+    const answers: Record<string, number[]> = {}
+    m.questions.slice(0, 7).forEach((q, i) => {
+      answers[q.id] = Array.from({ length: q.choose }, (_, j) => (i + j) % q.options.length)
+    })
+    const run = { mock: m, answers, flags: [m.questions[2]!.id], i: 7, started: Date.now() - 600_000 }
+    localStorage.setItem('lq.code.certMock.v1', JSON.stringify(run))
+  })
 
 // Giả lập mất mạng cho một màn (PLAN 2.6, 3.7). Phiên CDP giữ mở tới goOnline: tách phiên thì Chromium bỏ giả lập
 let offlineCdp: CDPSession | null = null
@@ -706,18 +726,8 @@ test('desktop screenshots', async () => {
         route: '/code/cert/mock',
         noTall: confirm,
         act: async (page) => {
-          await page.evaluate(async () => {
-            const r = await window.lq.invoke('code:certMock')
-            if (!r.ok) throw new Error('code:certMock')
-            const m = r.data as { questions: { id: string; options: string[]; choose: number }[] }
-            const answers: Record<string, number[]> = {}
-            m.questions.slice(0, 7).forEach((q, i) => {
-              answers[q.id] = Array.from({ length: q.choose }, (_, j) => (i + j) % q.options.length)
-            })
-            const run = { mock: m, answers, flags: [m.questions[2]!.id], i: 7, started: Date.now() - 600_000 }
-            localStorage.setItem('lq.code.certMock.v1', JSON.stringify(run))
-            window.location.hash = '#/code/cert/mock/run'
-          })
+          await seedMockRun(page)
+          await page.evaluate(() => (window.location.hash = '#/code/cert/mock/run'))
           await page.getByTestId('page-code-cert-mock-run').waitFor({ timeout: 5000 })
           if (confirm) {
             await page.getByTestId('cert-mock-submit').click({ timeout: 5000 })
@@ -729,6 +739,21 @@ test('desktop screenshots', async () => {
           await page.evaluate(() => localStorage.removeItem('lq.code.certMock.v1'))
         },
       })),
+      // Hôm nay khi có bài thi thử OCP dở (PLAN 5.1): thẻ Việc tiếp theo là "Làm tiếp", Khóa Java là lối phụ
+      {
+        mode: 'code',
+        screen: 'home',
+        state: 'resume',
+        route: '/code/cert',
+        act: async (page) => {
+          await seedMockRun(page)
+          await page.evaluate(() => (window.location.hash = '#/code'))
+          await page.getByTestId('code-resume').waitFor({ timeout: 5000 })
+        },
+        after: async (page) => {
+          await page.evaluate(() => localStorage.removeItem('lq.code.certMock.v1'))
+        },
+      },
       { mode: 'shared', screen: 'narrow-880-code', route: '/code', at: { w: 880, h: 680 } },
       // Ctrl+K theo chế độ (PLAN 3.3): kết quả Lập trình trước, nhóm "Chế độ khác" có nhãn chế độ
       {
