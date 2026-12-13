@@ -64,7 +64,7 @@ export function RuntimeCard({
   compact?: boolean
 }) {
   const L = useL()
-  if (status.state === 'ready' && compact) return null
+  if (compact) return <RuntimeStrip status={status} onInstall={onInstall} onRefresh={onRefresh} />
   const body = (() => {
     switch (status.state) {
       case 'checking':
@@ -110,10 +110,9 @@ export function RuntimeCard({
                 )}
             </p>
             <div className="flex flex-wrap gap-2">
-              {/* Trang Hôm nay: nút thường (nút chính duy nhất là thẻ Việc tiếp theo, d-code-03); trong bài tập
-                  (compact) cài Java là việc phải làm trước khi chạy nên vẫn là nút chính */}
+              {/* Trang Hôm nay: nút thường (nút chính duy nhất là thẻ Việc tiếp theo, d-code-03) */}
               <Button
-                variant={compact ? 'primary' : 'secondary'}
+                variant="secondary"
                 size="sm"
                 icon={<Download className="size-4" />}
                 onClick={onInstall}
@@ -141,5 +140,89 @@ export function RuntimeCard({
         </div>
       </div>
     </Card>
+  )
+}
+
+// Lý do nút "Chạy kiểm tra" đang khóa, theo trạng thái Java (null khi chạy được)
+export function runtimeBlockReason(status: JavaRuntimeStatus, L: ReturnType<typeof useL>): string | null {
+  switch (status.state) {
+    case 'ready':
+      return null
+    case 'checking':
+      return L('Looking for Java…', 'Đang tìm Java trên máy…')
+    case 'installing':
+      return L('Java is being installed', 'Đang cài Java')
+    default:
+      return L('Needs Java to run', 'Cần cài Java để chạy')
+  }
+}
+
+// Dải mảnh phía trên trình soạn trong bài tập (d-code-02): một dòng trạng thái Java kèm nút cài, thay thẻ
+// "Bộ chạy Java" chen giữa trình soạn và hàng nút chạy. Java đã sẵn sàng thì không hiện gì.
+export function RuntimeStrip({
+  status,
+  onInstall,
+  onRefresh,
+}: {
+  status: JavaRuntimeStatus
+  onInstall: () => void
+  onRefresh: () => void
+}) {
+  const L = useL()
+  if (status.state === 'ready') return null
+  const needsJava = status.state === 'missing' || status.state === 'error'
+  return (
+    <div
+      className={cx(
+        'flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-card border px-3 py-2 text-body',
+        needsJava ? 'border-warning/40 bg-warning/5' : 'border-line bg-surface',
+      )}
+      data-testid="code-runtime"
+    >
+      {status.state === 'checking' || status.state === 'installing' ? (
+        <Loader2 className="size-4 shrink-0 animate-spin text-muted" />
+      ) : (
+        <Coffee className="size-4 shrink-0 text-warning" />
+      )}
+      <span className="min-w-0 flex-1">
+        {status.state === 'checking'
+          ? L('Looking for Java…', 'Đang tìm Java trên máy…')
+          : status.state === 'installing'
+            ? status.phase === 'download'
+              ? L(
+                  `Downloading Java… ${status.percent ?? 0}% of ${mb(status.downloadBytes)}`,
+                  `Đang tải Java… ${status.percent ?? 0}% / ${mb(status.downloadBytes)}`,
+                )
+              : status.phase === 'verify'
+                ? L('Checking the download…', 'Đang kiểm tra file tải về…')
+                : L('Unpacking…', 'Đang giải nén…')
+            : (status.error ??
+              L(
+                `Running the tests needs Java (${mb(status.downloadBytes) || 'about 200 MB'}, one download).`,
+                `Cần cài Java (${mb(status.downloadBytes) || 'khoảng 200 MB'}) để chạy kiểm tra.`,
+              ))}
+      </span>
+      {status.state === 'installing' && (
+        <ProgressBar className="w-32" value={status.phase === 'download' ? (status.percent ?? 0) : 100} max={100} />
+      )}
+      {needsJava && (
+        <span className="flex shrink-0 gap-2">
+          {/* Trong bài tập, cài Java là việc phải làm trước khi chạy nên là nút chính (d-code-03); nút "Chạy kiểm tra"
+              lúc này đang khóa nên màn vẫn chỉ có một nút chính bấm được */}
+          <Button
+            size="sm"
+            variant="primary"
+            icon={<Download className="size-4" />}
+            onClick={onInstall}
+            data-testid="code-install-java"
+          >
+            {status.state === 'error' ? L('Try again', 'Thử lại') : L('Install Java', 'Cài Java')}
+          </Button>
+          <Button size="sm" variant="ghost" icon={<RefreshCw className="size-4" />} onClick={onRefresh}>
+            {L('I installed a JDK myself', 'Tôi đã tự cài JDK')}
+          </Button>
+        </span>
+      )}
+    </div>
   )
 }

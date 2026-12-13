@@ -3,7 +3,7 @@ import 'monaco-editor/languages/definitions/java/register'
 import * as monaco from 'monaco-editor/editor'
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker'
 import { FileCode2, Lock } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import type { TrackFile } from '../../shared/track'
@@ -33,13 +33,17 @@ export default function MonacoEditor({
   onRun,
   marks = [],
   height = 420,
+  toolbar,
 }: {
   files: TrackFile[]
   readonly: TrackFile[]
   onChange: (files: TrackFile[]) => void
   onRun?: () => void
   marks?: EditorMark[]
-  height?: number
+  /** Chiều cao cố định (px), hoặc 'fill': cao theo khung cha (khung cha là flex cột có chiều cao) */
+  height?: number | 'fill'
+  /** Nút phụ ở cuối thanh tab file (vd "Làm lại từ đầu", đặt xa nút chạy) */
+  toolbar?: ReactNode
 }) {
   const L = useL()
   const host = useRef<HTMLDivElement>(null)
@@ -63,6 +67,8 @@ export default function MonacoEditor({
       insertSpaces: true,
       theme: theme(),
       renderWhitespace: 'selection',
+      // Dòng dài xuống dòng thay vì bị cắt ở cột hẹp (d-code-02)
+      wordWrap: 'on',
       fixedOverflowWidgets: true,
       ariaLabel: 'Java editor',
     })
@@ -128,28 +134,41 @@ export default function MonacoEditor({
   }, [marks])
 
   return (
-    <div className="overflow-hidden rounded-card border border-line" data-testid="code-editor">
-      <div className="flex flex-wrap gap-1 border-b border-line bg-surface-2 px-2 pt-1.5" role="tablist">
-        {all.map((f) => (
-          <button
-            key={f.path}
-            type="button"
-            role="tab"
-            aria-selected={active === f.path}
-            onClick={() => setActive(f.path)}
-            title={f.ro ? L('Comes with the exercise (read-only)', 'Đi kèm bài (chỉ đọc)') : f.path}
-            className={cx(
-              'flex items-center gap-1.5 rounded-t-control px-3 py-1.5 font-code text-caption',
-              active === f.path ? 'bg-surface text-text' : 'text-muted hover:text-text',
-            )}
-          >
-            {f.ro ? <Lock className="size-3" /> : <FileCode2 className="size-3.5" />}
-            {fileName(f.path)}
-            {marks.some((m) => m.file === f.path) && <span className="size-1.5 rounded-full bg-danger" />}
-          </button>
-        ))}
+    <div
+      className={cx(
+        'overflow-hidden rounded-card border border-line',
+        height === 'fill' && 'flex min-h-0 flex-1 flex-col',
+      )}
+      data-testid="code-editor"
+    >
+      <div className="flex shrink-0 items-end gap-1 border-b border-line bg-surface-2 px-2 pt-1.5">
+        <div className="flex min-w-0 flex-1 flex-wrap gap-1" role="tablist">
+          {all.map((f) => (
+            <button
+              key={f.path}
+              type="button"
+              role="tab"
+              aria-selected={active === f.path}
+              onClick={() => setActive(f.path)}
+              title={f.ro ? L('Comes with the exercise (read-only)', 'Đi kèm bài (chỉ đọc)') : f.path}
+              className={cx(
+                'flex items-center gap-1.5 rounded-t-control px-3 py-1.5 font-code text-caption',
+                active === f.path ? 'bg-surface text-text' : 'text-muted hover:text-text',
+              )}
+            >
+              {f.ro ? <Lock className="size-3" /> : <FileCode2 className="size-3.5" />}
+              {fileName(f.path)}
+              {marks.some((m) => m.file === f.path) && <span className="size-1.5 rounded-full bg-danger" />}
+            </button>
+          ))}
+        </div>
+        {toolbar && <div className="flex shrink-0 items-center gap-1 pb-1">{toolbar}</div>}
       </div>
-      <div ref={host} style={{ height }} />
+      <div
+        ref={host}
+        className={height === 'fill' ? 'min-h-0 flex-1' : undefined}
+        style={height === 'fill' ? undefined : { height }}
+      />
     </div>
   )
 }

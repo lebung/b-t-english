@@ -754,6 +754,32 @@ test('desktop screenshots', async () => {
           await page.evaluate(() => localStorage.removeItem('lq.code.certMock.v1'))
         },
       },
+      // Bài tập Java ở chế độ tập trung (PLAN 5.3): tab Nhiệm vụ; hộp thoại hỏi lại "Làm lại từ đầu" (d-code-12)
+      {
+        mode: 'code',
+        screen: 'exercise',
+        state: 'tasks',
+        route: '/code/lasagna',
+        act: async (page) => {
+          await page.getByTestId('code-to-tasks').click({ timeout: 5000 })
+          await page.locator('.monaco-editor').first().waitFor({ timeout: 5000 })
+        },
+      },
+      {
+        mode: 'code',
+        screen: 'exercise',
+        state: 'reset-confirm',
+        route: '/code/lasagna',
+        noTall: true,
+        act: async (page) => {
+          await page.getByTestId('code-reset').click({ timeout: 5000 })
+          await page.waitForTimeout(350)
+        },
+        after: async (page) => {
+          await page.getByRole('button', { name: /^(Giữ lại|Keep my code)$/ }).click({ timeout: 2000 })
+          await page.waitForTimeout(350)
+        },
+      },
       { mode: 'shared', screen: 'narrow-880-code', route: '/code', at: { w: 880, h: 680 } },
       // Ctrl+K theo chế độ (PLAN 3.3): kết quả Lập trình trước, nhóm "Chế độ khác" có nhãn chế độ
       {

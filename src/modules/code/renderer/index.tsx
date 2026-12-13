@@ -29,7 +29,8 @@ export const codeRenderer: ModuleRenderer = {
     { path: '/code/cert/mock', Component: CertMockPage },
     { path: '/code/cert/mock/run', Component: CertMockRunPage, layout: 'focus' },
     { path: '/code/cert/result/:id', Component: CertResultPage },
-    { path: '/code/:slug', Component: ExercisePage },
+    // Bài tập Java: không gian làm việc ở chế độ tập trung (PLAN 5.3)
+    { path: '/code/:slug', Component: ExercisePage, layout: 'focus' },
   ],
   nav: [
     {

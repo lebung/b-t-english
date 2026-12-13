@@ -118,6 +118,7 @@ export function FocusLayout({
   footer,
   exit,
   scrollKey,
+  fill,
   children,
   testId,
 }: {
@@ -136,6 +137,9 @@ export function FocusLayout({
   exit: FocusExitOptions
   /** Đổi giá trị (sang câu khác) thì cuộn vùng chính về đầu */
   scrollKey?: string | number
+  /** Không gian làm việc cao bằng cửa sổ (bài tập Java, PLAN 5.3): thân trải hết bề ngang, không cuộn cả trang;
+   *  con tự chia cột và tự cuộn từng cột. Bỏ qua `aside`. */
+  fill?: boolean
   children: ReactNode
   testId?: string
 }) {
@@ -199,9 +203,14 @@ export function FocusLayout({
   }
 
   return (
-    <div className="flex min-h-full flex-col" data-testid={testId} data-layout="focus">
+    <div className={cx('flex flex-col', fill ? 'h-full' : 'min-h-full')} data-testid={testId} data-layout="focus">
       <header className="sticky top-0 z-20 shrink-0 border-b border-line bg-layer">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-6 max-[900px]:gap-2 max-[900px]:px-4">
+        <div
+          className={cx(
+            'mx-auto flex h-14 w-full items-center gap-4 px-6 max-[900px]:gap-2 max-[900px]:px-4',
+            !fill && 'max-w-6xl',
+          )}
+        >
           <Button
             variant="ghost"
             icon={<LogOut className="size-4 -scale-x-100" />}
@@ -230,19 +239,23 @@ export function FocusLayout({
         )}
       </header>
 
-      <div
-        className={cx(
-          'mx-auto grid w-full max-w-6xl flex-1 items-start gap-5 px-6 py-4 max-[900px]:px-4',
-          aside ? 'lg:grid-cols-[minmax(0,1fr)_260px]' : undefined,
-        )}
-      >
-        <div className="min-w-0">{children}</div>
-        {aside && (
-          <aside className="lg:sticky lg:top-[calc(4.5rem+1px)] lg:max-h-[calc(100vh-9.5rem-2px)] lg:overflow-y-auto">
-            {aside}
-          </aside>
-        )}
-      </div>
+      {fill ? (
+        <div className="flex min-h-0 w-full flex-1 flex-col px-6 py-4 max-[900px]:px-4">{children}</div>
+      ) : (
+        <div
+          className={cx(
+            'mx-auto grid w-full max-w-6xl flex-1 items-start gap-5 px-6 py-4 max-[900px]:px-4',
+            aside ? 'lg:grid-cols-[minmax(0,1fr)_260px]' : undefined,
+          )}
+        >
+          <div className="min-w-0">{children}</div>
+          {aside && (
+            <aside className="lg:sticky lg:top-[calc(4.5rem+1px)] lg:max-h-[calc(100vh-9.5rem-2px)] lg:overflow-y-auto">
+              {aside}
+            </aside>
+          )}
+        </div>
+      )}
 
       {footer && (
         <footer className="sticky bottom-0 z-20 shrink-0 border-t border-line bg-layer">

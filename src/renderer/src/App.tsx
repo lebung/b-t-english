@@ -1,7 +1,7 @@
 // Gốc ứng dụng: khởi tạo state, áp theme, cổng onboarding, dựng shell với route module
 import { MotionConfig } from 'framer-motion'
 import { Suspense, useEffect, useState } from 'react'
-import { matchPath, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { matchRoutes, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { MODULES_RENDERER } from '@modules/registry.renderer'
 import { applyModeTheme, modeEntry } from './lib/modes'
 import { announceModeSwitch } from './lib/modeSwitch'
@@ -142,13 +142,21 @@ function DataRecoveryNotice() {
 }
 
 const moduleRoutes = MODULES_RENDERER.flatMap((m) => m.routes.map((r) => ({ ...r, moduleId: m.id })))
-// Trang khai báo bố cục tập trung (PLAN 2.1)
-const focusPaths = moduleRoutes.filter((r) => r.layout === 'focus').map((r) => r.path)
+// Trang khai báo bố cục tập trung (PLAN 2.1). Tìm đúng route sẽ hiện (xếp hạng như <Routes>), không chỉ "khớp mẫu":
+// `/code/:slug` (bài tập, tập trung) cũng khớp `/code/cert` nhưng `/code/cert` là trang thường
+const layoutRoutes = [
+  ...moduleRoutes.map((r) => ({ path: r.path })),
+  { path: '/settings/*' },
+  { path: '/library' },
+  { path: '*' },
+]
+const focusRoutes = new Set<object>(layoutRoutes.filter((_, i) => moduleRoutes[i]?.layout === 'focus'))
 
 // Bố cục Shell của một đường dẫn
 function shellLayoutOf(pathname: string): ShellLayout {
   if (pathname.startsWith('/onboarding')) return 'bare'
-  return focusPaths.some((p) => matchPath(p, pathname)) ? 'focus' : 'app'
+  const hit = matchRoutes(layoutRoutes, pathname)?.at(-1)?.route
+  return hit && focusRoutes.has(hit) ? 'focus' : 'app'
 }
 const moduleBackgrounds = MODULES_RENDERER.flatMap((m) =>
   m.Background ? [{ id: m.id, Background: m.Background }] : [],

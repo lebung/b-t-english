@@ -121,13 +121,78 @@ test('Programming mode: switch modes, take the placement, open an exercise with 
 
   await page.getByTestId('code-exercise-lasagna').click()
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  // Bài tập chạy ở chế độ tập trung (PLAN 5.3): không thanh bên
+  await expect(page.locator('[data-shell-layout="focus"]')).toBeVisible()
   await page.getByTestId('code-to-tasks').click()
   await expect(page.getByTestId('code-task-1')).toBeVisible()
   await expect(page.locator('.monaco-editor').first()).toBeVisible()
+  // Chưa có Java: nút chạy khóa và nói lý do ngay cạnh
   await expect(page.getByTestId('code-run-tests')).toBeDisabled()
+  await expect(page.getByTestId('code-run-blocked')).toBeVisible()
   await page.screenshot({ path: 'test-results/e2e-artifacts/code-exercise.png' })
 
-  await page.getByRole('button', { name: /Map|Bản đồ/ }).click()
+  // Cửa sổ nhỏ nhất 1024×680: đề bài và trình soạn vẫn cạnh nhau, nút chạy trong màn, trang không cuộn (d-code-02)
+  const size = await lq.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.getContentSize())
+  await setWindowSize(lq.app, 1024, 680)
+  await expect(page.getByTestId('code-split')).toHaveAttribute('data-split', 'columns')
+  await expect(page.getByTestId('code-run-tests')).toBeInViewport({ ratio: 1 })
+  const layout = await page.evaluate(() => {
+    const box = (id: string) => document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect()
+    const main = document.getElementById('main-scroll')!
+    return {
+      sideBySide: box('code-brief').right <= box('code-editor').left,
+      pageScroll: main.scrollHeight - main.clientHeight,
+    }
+  })
+  expect(layout).toEqual({ sideBySide: true, pageScroll: 0 })
+  // Kéo vạch chia bằng phím: cột đề bài rộng ra
+  const before = (await page.getByTestId('code-brief').boundingBox())!.width
+  await page.getByTestId('code-split-handle').focus()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(async () => (await page.getByTestId('code-brief').boundingBox())!.width).toBeGreaterThan(before)
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('ArrowLeft')
+  // Phóng to 150% (vùng nội dung còn ~650px): hai tab Đề bài | Code, mỗi lúc một cột
+  const zoom = (f: number) =>
+    lq.app.evaluate(({ BrowserWindow }, z) => BrowserWindow.getAllWindows()[0]!.webContents.setZoomFactor(z), f)
+  await zoom(1.5)
+  await expect(page.getByTestId('code-split')).toHaveAttribute('data-split', 'tabs')
+  await expect(page.getByTestId('code-brief')).toBeVisible()
+  await page.getByRole('tab', { name: 'Code' }).click()
+  await expect(page.locator('.monaco-editor').first()).toBeVisible()
+  // Playwright không theo kịp khung nhìn khi phóng to: đo bằng kích thước cửa sổ trong trang
+  expect(
+    await page.evaluate(() => {
+      const r = document.querySelector('[data-testid="code-run-tests"]')!.getBoundingClientRect()
+      const strip = document.querySelector('[data-testid="code-runtime"]')!.getBoundingClientRect()
+      return { run: r.bottom <= window.innerHeight, strip: strip.right <= window.innerWidth }
+    }),
+  ).toEqual({ run: true, strip: true })
+  await zoom(1)
+  await expect(page.getByTestId('code-split')).toHaveAttribute('data-split', 'columns')
+
+  // "Làm lại từ đầu" hỏi lại; "Giữ lại" không đổi code (d-code-12)
+  await page.locator('.monaco-editor .view-lines').first().click()
+  await page.keyboard.press('Control+Home')
+  await page.keyboard.type('// draft-marker')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.monaco-editor').first()).toContainText('draft-marker')
+  await page.getByTestId('code-reset').click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Keep my code|Giữ lại/ })
+    .click()
+  await expect(page.locator('.monaco-editor').first()).toContainText('draft-marker')
+  await page.getByTestId('code-reset').click()
+  await page.getByTestId('code-reset-confirm').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('.monaco-editor').first()).not.toContainText('draft-marker')
+
+  await setWindowSize(lq.app, size[0]!, size[1]!)
+
+  // Thóat về bản đồ bài tập
+  await page.getByTestId('focus-exit').click()
   await expect(page.getByTestId('code-practice')).toBeVisible()
   await page.getByTestId('code-practice-hello-world').click()
   await expect(page.getByTestId('code-practice-brief')).toBeVisible()
@@ -135,6 +200,9 @@ test('Programming mode: switch modes, take the placement, open an exercise with 
   await expect(page.locator('.monaco-editor').first()).toBeVisible()
   await page.screenshot({ path: 'test-results/e2e-artifacts/code-practice.png' })
 
+  // Chế độ tập trung không có thanh bên: Thóat về bản đồ rồi mới đổi chế độ
+  await page.getByTestId('focus-exit').click()
+  await expect(page.getByTestId('code-practice')).toBeVisible()
   await switchMode(page, 'english')
   await expect(page).toHaveURL(/#\/$/)
   await expect(page.getByTestId('page-journey').first()).toBeVisible()

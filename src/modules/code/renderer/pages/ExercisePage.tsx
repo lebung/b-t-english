@@ -17,13 +17,15 @@ import {
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { noteTrack } from '../home'
 import { useNavigate, useParams } from 'react-router-dom'
+import { FocusLayout } from '@/components/learning'
 import {
   Badge,
   Button,
   Card,
+  ConfirmDialog,
   ErrorState,
+  Kbd,
   LoadingBlock,
-  PageHeader,
   SegmentedControl,
   Spinner,
   cx,
@@ -36,8 +38,9 @@ import type { ExerciseView, GradeView, TrackFile } from '../../shared/track'
 import type { CodeExplanation } from '../../shared/types'
 import { notifyCodeProgress } from '../components/CodeLevel'
 import { Markdown, splitTasks } from '../components/Markdown'
-import { RuntimeCard } from '../components/parts'
+import { RuntimeStrip, runtimeBlockReason } from '../components/parts'
 import { DifficultyMeter } from '../components/PracticeSection'
+import { SplitPane } from '../components/SplitPane'
 import { useJavaRuntime } from '../components/useRuntime'
 
 const MonacoEditor = lazy(() => import('../components/Monaco'))
@@ -97,14 +100,14 @@ function TaskList({ view, english, result }: { view: ExerciseView; english: bool
             )}
             {hint && (
               <div className="mt-3">
-                <button
-                  type="button"
-                  className="flex items-center gap-1.5 text-caption font-medium text-accent"
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<Lightbulb className="size-4" />}
                   onClick={() => setOpen((o) => ({ ...o, [t.id]: !o[t.id] }))}
                 >
-                  <Lightbulb className="size-3.5" />
                   {open[t.id] ? L('Hide hint', 'Ẩn gợi ý') : L('Show a hint', 'Xem gợi ý')}
-                </button>
+                </Button>
                 {open[t.id] && (
                   <Markdown text={hint} className="mt-2 space-y-2 rounded-control bg-accent/5 p-3 text-body" />
                 )}
@@ -115,13 +118,14 @@ function TaskList({ view, english, result }: { view: ExerciseView; english: bool
       })}
       {docs.hints.general && (
         <div>
-          <button
-            type="button"
-            className="flex items-center gap-1.5 text-body font-medium text-accent"
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<Lightbulb className="size-4" />}
             onClick={() => setGeneralHint(!generalHint)}
           >
-            <Lightbulb className="size-4" /> {L('General tips', 'Mẹo chung')}
-          </button>
+            {L('General tips', 'Mẹo chung')}
+          </Button>
           {generalHint && (
             <Markdown text={docs.hints.general} className="mt-2 space-y-2 rounded-control bg-accent/5 p-3 text-body" />
           )}
@@ -230,7 +234,11 @@ function Completed({ view, result }: { view: ExerciseView; result: NonNullable<G
   )
 }
 
-// Trang làm một bài tập
+type Pane = 'brief' | 'code'
+
+// Trang làm một bài tập: chế độ tập trung, không gian làm việc cao bằng cửa sổ (PLAN 5.3, d-code-02, d-code-12).
+// Cột trái đề bài, cột phải trình soạn; vạch chia kéo được; mỗi cột tự cuộn. Hàng nút chạy dính ngay dưới trình soạn,
+// kết quả chạy và thẻ "Hoàn thành bài" hiện ngay dưới hàng nút.
 export default function ExercisePage() {
   const { slug = '' } = useParams()
   const L = useL()
@@ -238,6 +246,7 @@ export default function ExercisePage() {
   const { data, error, loading, reload } = useApi('code:exercise', { slug }, [slug])
   const rt = useJavaRuntime()
   const [tab, setTab] = useState<Tab>('lesson')
+  const [pane, setPane] = useState<Pane>('brief')
   const [english, setEnglish] = useState(false)
   const [files, setFiles] = useState<TrackFile[] | null>(null)
   const [result, setResult] = useState<GradeView | null>(null)
@@ -245,8 +254,22 @@ export default function ExercisePage() {
   const [gradeError, setGradeError] = useState<string | null>(null)
   const [ai, setAi] = useState<CodeExplanation | null>(null)
   const [aiLoading, setAiLoading] = useState(false)
+  const [confirmReset, setConfirmReset] = useState(false)
+  const [resetting, setResetting] = useState(false)
   const started = useRef(Date.now())
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pendingDraft = useRef<{ slug: string; files: TrackFile[] } | null>(null)
+
+  // Lưu ngay bản nháp đang chờ (rời trang, sang bài khác trước khi hết 1,2 giây chờ)
+  const flushDraft = () => {
+    if (saveTimer.current) clearTimeout(saveTimer.current)
+    saveTimer.current = null
+    const p = pendingDraft.current
+    pendingDraft.current = null
+    if (p) void api('code:saveDraft', p).catch(() => undefined)
+  }
+  const flushRef = useRef(flushDraft)
+  flushRef.current = flushDraft
 
   // Lộ trình vừa làm gần nhất: trang Hôm nay ưu tiên lộ trình này (PLAN 5.1)
   useEffect(() => noteTrack('course'), [])
@@ -255,25 +278,22 @@ export default function ExercisePage() {
     setResult(null)
     setAi(null)
     setTab('lesson')
+    setPane('brief')
     started.current = Date.now()
+    return () => flushRef.current()
   }, [slug])
   useEffect(() => {
     if (data && !files) setFiles(data.files)
   }, [data, files])
-  useEffect(
-    () => () => {
-      if (saveTimer.current) clearTimeout(saveTimer.current)
-    },
-    [],
-  )
 
   if (error) return <ErrorState backTo="/code" error={error} onRetry={reload} />
   if (loading || !data || !files) return <LoadingBlock rows={6} />
 
   const change = (next: TrackFile[]) => {
     setFiles(next)
+    pendingDraft.current = { slug, files: next }
     if (saveTimer.current) clearTimeout(saveTimer.current)
-    saveTimer.current = setTimeout(() => void api('code:saveDraft', { slug, files: next }).catch(() => undefined), 1200)
+    saveTimer.current = setTimeout(flushDraft, 1200)
   }
 
   // Chạy test của bài
@@ -301,11 +321,22 @@ export default function ExercisePage() {
     }
   }
 
-  // Đặt lại về file khởi đầu
+  // Đặt lại về file khởi đầu (đã hỏi lại qua ConfirmDialog, d-code-12)
   const reset = async () => {
-    const starter = await api('code:resetDraft', { slug })
-    setFiles(starter)
-    setResult(null)
+    setResetting(true)
+    try {
+      if (saveTimer.current) clearTimeout(saveTimer.current)
+      pendingDraft.current = null
+      const starter = await api('code:resetDraft', { slug })
+      setFiles(starter)
+      setResult(null)
+      setAi(null)
+    } catch (e) {
+      setGradeError(toApiError(e).message)
+    } finally {
+      setResetting(false)
+      setConfirmReset(false)
+    }
   }
 
   // Nhờ AI giải thích lỗi hoặc test thất bại
@@ -330,154 +361,146 @@ export default function ExercisePage() {
 
   const passedCount = result ? result.tasks.filter((t) => t.passed).length : data.passedTasks.length
   const marks = result?.compileErrors ?? []
+  const blocked = runtimeBlockReason(rt.status, L)
+  const done = !!result?.completed
 
-  return (
-    <div data-testid="page-code">
-      <PageHeader
-        size="detail"
-        className="mb-4"
-        back={{ to: '/code', label: L('Map', 'Bản đồ') }}
-        meta={
-          <>
-            <span>{data.nameEn}</span>
+  const brief = (
+    <Card padding="none" className="flex min-h-0 flex-1 flex-col" data-testid="code-brief">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
+        {data.kind === 'practice' ? (
+          <div className="flex items-center gap-1.5 font-semibold">
+            <BookOpen className="size-4" /> {L('The problem', 'Đề bài')}
+          </div>
+        ) : (
+          <SegmentedControl<Tab>
+            value={tab}
+            onChange={setTab}
+            items={[
+              {
+                value: 'lesson',
+                label: (
+                  <span className="flex items-center gap-1.5">
+                    <BookOpen className="size-4" /> {L('Lesson', 'Bài học')}
+                  </span>
+                ),
+              },
+              {
+                value: 'tasks',
+                label: (
+                  <span className="flex items-center gap-1.5">
+                    <ListChecks className="size-4" /> {L('Tasks', 'Nhiệm vụ')}
+                  </span>
+                ),
+                count: data.tasks.length,
+              },
+            ]}
+          />
+        )}
+        {data.translated && (
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<Languages className="size-4" />}
+            onClick={() => setEnglish(!english)}
+          >
+            {english ? 'Tiếng Việt' : 'English'}
+          </Button>
+        )}
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4" data-testid="code-brief-scroll">
+        {(data.nameEn !== data.name || data.concepts.length > 0) && (
+          <div className="mb-3 flex flex-wrap items-center gap-2 text-caption text-muted">
+            {data.nameEn !== data.name && <span>{data.nameEn}</span>}
             {data.concepts.map((c) => (
               <Badge key={c.slug} tone="accent">
                 {c.name}
               </Badge>
             ))}
-          </>
-        }
-        title={data.name}
-        actions={
-          data.kind === 'practice' && data.difficulty !== null ? (
-            <div className="flex items-center gap-2 text-body text-muted">
-              <Badge tone="info">{L('Practice', 'Bài luyện')}</Badge>
-              <DifficultyMeter value={data.difficulty} />
-            </div>
-          ) : (
-            <div className="text-body text-muted">
-              <ListChecks className="mr-1 inline size-4" />
-              {passedCount}/{data.tasks.length} {L('tasks', 'nhiệm vụ')}
-            </div>
-          )
-        }
-      />
+          </div>
+        )}
+        {data.kind === 'practice' ? (
+          <PracticeBrief view={data} english={english} result={result} />
+        ) : tab === 'lesson' ? (
+          <div className="space-y-4">
+            <Markdown text={(english ? data.docsEn : data.docs).introduction} />
+            {/* Nút thường: nút chính duy nhất của màn là "Chạy kiểm tra" */}
+            <Button
+              icon={<ArrowRight className="size-4" />}
+              onClick={() => setTab('tasks')}
+              data-testid="code-to-tasks"
+            >
+              {L('To the tasks', 'Sang nhiệm vụ')}
+            </Button>
+          </div>
+        ) : (
+          <TaskList view={data} english={english} result={result} />
+        )}
+      </div>
+    </Card>
+  )
 
-      {result?.completed && (
-        <div className="mb-4">
-          <Completed view={data} result={result.completed} />
-        </div>
-      )}
-
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        <Card className="min-w-0">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            {data.kind === 'practice' ? (
-              <div className="flex items-center gap-1.5 font-semibold">
-                <BookOpen className="size-4" /> {L('The problem', 'Đề bài')}
-              </div>
-            ) : (
-              <SegmentedControl<Tab>
-                value={tab}
-                onChange={setTab}
-                items={[
-                  {
-                    value: 'lesson',
-                    label: (
-                      <span className="flex items-center gap-1.5">
-                        <BookOpen className="size-4" /> {L('Lesson', 'Bài học')}
-                      </span>
-                    ),
-                  },
-                  {
-                    value: 'tasks',
-                    label: (
-                      <span className="flex items-center gap-1.5">
-                        <ListChecks className="size-4" /> {L('Tasks', 'Nhiệm vụ')}
-                      </span>
-                    ),
-                    count: data.tasks.length,
-                  },
-                ]}
-              />
-            )}
-            {data.translated && (
+  const editor = (
+    <div className="flex min-h-0 flex-1 flex-col gap-3" data-testid="code-workbench">
+      <RuntimeStrip status={rt.status} onInstall={rt.install} onRefresh={rt.refresh} />
+      <Suspense
+        fallback={
+          <div className="flex min-h-0 flex-1 items-center justify-center rounded-card border border-line">
+            <Spinner />
+          </div>
+        }
+      >
+        <div className="flex min-h-40 flex-1 flex-col">
+          <MonacoEditor
+            files={files}
+            readonly={data.readonly}
+            onChange={change}
+            onRun={() => void runTests()}
+            marks={marks}
+            height="fill"
+            toolbar={
+              // Xa nút chạy, hỏi lại trước khi xóa code (d-code-12)
               <Button
                 size="sm"
                 variant="ghost"
-                icon={<Languages className="size-4" />}
-                onClick={() => setEnglish(!english)}
+                icon={<RotateCcw className="size-4" />}
+                onClick={() => setConfirmReset(true)}
+                data-testid="code-reset"
               >
-                {english ? 'Tiếng Việt' : 'English'}
+                {L('Start over', 'Làm lại từ đầu')}
               </Button>
-            )}
-          </div>
-          <div className="max-h-[70vh] overflow-y-auto pr-1">
-            {data.kind === 'practice' ? (
-              <PracticeBrief view={data} english={english} result={result} />
-            ) : tab === 'lesson' ? (
-              <div className="space-y-4">
-                <Markdown text={(english ? data.docsEn : data.docs).introduction} />
-                <Button
-                  variant="primary"
-                  icon={<ArrowRight className="size-4" />}
-                  onClick={() => setTab('tasks')}
-                  data-testid="code-to-tasks"
-                >
-                  {L('To the tasks', 'Sang nhiệm vụ')}
-                </Button>
-              </div>
-            ) : (
-              <TaskList view={data} english={english} result={result} />
-            )}
-          </div>
-        </Card>
-
-        <div className="min-w-0 space-y-3">
-          <Suspense
-            fallback={
-              <div className="flex h-[420px] items-center justify-center rounded-card border border-line">
-                <Spinner />
-              </div>
             }
-          >
-            <MonacoEditor
-              files={files}
-              readonly={data.readonly}
-              onChange={change}
-              onRun={() => void runTests()}
-              marks={marks}
-            />
-          </Suspense>
-          {rt.status.state !== 'ready' && (
-            <RuntimeCard status={rt.status} onInstall={rt.install} onRefresh={rt.refresh} compact />
-          )}
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="primary"
-              icon={<Play className="size-4" />}
-              loading={grading}
-              disabled={rt.status.state !== 'ready'}
-              onClick={() => void runTests()}
-              data-testid="code-run-tests"
-            >
-              {L('Run the tests', 'Chạy kiểm tra')}
-            </Button>
-            <Button variant="ghost" icon={<RotateCcw className="size-4" />} onClick={() => void reset()}>
-              {L('Start over', 'Làm lại từ đầu')}
-            </Button>
-            {result && !result.allPassed && data.aiAvailable && (
-              <Button
-                variant="ghost"
-                icon={<Bot className="size-4" />}
-                loading={aiLoading}
-                onClick={() => void askAi()}
-              >
-                {L('Ask the AI tutor', 'Hỏi gia sư AI')}
-              </Button>
-            )}
-            <span className="ml-auto text-caption text-faint">Ctrl+Enter</span>
-          </div>
+          />
+        </div>
+      </Suspense>
+      <div className="flex shrink-0 flex-wrap items-center gap-2" data-testid="code-actions">
+        <Button
+          variant={done ? 'secondary' : 'primary'}
+          icon={<Play className="size-4" />}
+          loading={grading}
+          disabled={blocked !== null}
+          title={blocked ?? undefined}
+          onClick={() => void runTests()}
+          data-testid="code-run-tests"
+        >
+          {L('Run the tests', 'Chạy kiểm tra')}
+        </Button>
+        {blocked && (
+          <span className="text-caption text-muted" data-testid="code-run-blocked">
+            {blocked}
+          </span>
+        )}
+        {result && !result.allPassed && data.aiAvailable && (
+          <Button variant="ghost" icon={<Bot className="size-4" />} loading={aiLoading} onClick={() => void askAi()}>
+            {L('Ask the AI tutor', 'Hỏi gia sư AI')}
+          </Button>
+        )}
+        <span className="ml-auto flex items-center gap-1 text-caption text-muted">
+          <Kbd>Ctrl</Kbd>+<Kbd>Enter</Kbd>
+        </span>
+      </div>
+      {(result || gradeError || ai) && (
+        <div className="max-h-[40%] shrink-0 space-y-3 overflow-y-auto" data-testid="code-results">
+          {result?.completed && <Completed view={data} result={result.completed} />}
           {gradeError && <ErrorState compact error={gradeError} />}
           {result && (
             <div
@@ -517,7 +540,7 @@ export default function ExercisePage() {
                     `${result.tasks.filter((t) => t.passed).length} of ${result.tasks.length} tasks pass`,
                     `${result.tasks.filter((t) => t.passed).length}/${result.tasks.length} nhiệm vụ đạt`,
                   )}
-                  <span className="ml-auto text-caption font-normal text-faint">{(result.ms / 1000).toFixed(1)}s</span>
+                  <span className="ml-auto text-caption font-normal text-muted">{(result.ms / 1000).toFixed(1)}s</span>
                 </div>
               )}
             </div>
@@ -529,7 +552,57 @@ export default function ExercisePage() {
             </div>
           )}
         </div>
-      </div>
+      )}
     </div>
+  )
+
+  return (
+    <FocusLayout
+      fill
+      testId="page-code"
+      title={data.name}
+      // Bản nháp tự lưu nên Thóat đi luôn, không hỏi (lưu nốt phần đang chờ khi rời trang)
+      exit={{ to: '/code', confirm: false }}
+      status={
+        data.kind === 'practice' && data.difficulty !== null ? (
+          <span className="flex items-center gap-2 text-body text-muted">
+            <Badge tone="info">{L('Practice', 'Bài luyện')}</Badge>
+            <DifficultyMeter value={data.difficulty} />
+          </span>
+        ) : (
+          <span className="flex items-center gap-1 text-body text-muted" data-testid="code-task-count">
+            <ListChecks className="size-4" />
+            {passedCount}/{data.tasks.length} {L('tasks', 'nhiệm vụ')}
+          </span>
+        )
+      }
+    >
+      <SplitPane<Pane>
+        left={brief}
+        right={editor}
+        label={L('Resize the problem and the editor', 'Đổi bề rộng đề bài và trình soạn')}
+        active={pane}
+        onActive={setPane}
+        tabs={[
+          { value: 'brief', label: L('Problem', 'Đề bài') },
+          { value: 'code', label: 'Code' },
+        ]}
+      />
+      <ConfirmDialog
+        open={confirmReset}
+        title={L('Start over?', 'Làm lại từ đầu?')}
+        body={L(
+          'The code you wrote for this exercise is deleted and replaced with the starter code. This cannot be undone.',
+          'Code bạn đã viết cho bài này bị xóa và thay bằng code khởi đầu. Không lấy lại được.',
+        )}
+        cancelLabel={L('Keep my code', 'Giữ lại')}
+        confirmLabel={L('Start over', 'Làm lại')}
+        danger
+        loading={resetting}
+        confirmTestId="code-reset-confirm"
+        onConfirm={() => void reset()}
+        onCancel={() => setConfirmReset(false)}
+      />
+    </FocusLayout>
   )
 }
