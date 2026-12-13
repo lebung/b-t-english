@@ -50,7 +50,16 @@ export interface SectionDraft {
   /** Speaking: các câu đã trả lời và bước đang làm. */
   spoken?: SpokenAnswer[]
   step?: number
+  /**
+   * Listening: số các Part đã phát (PLAN UX 5.6). Trường thêm sau, tùy chọn: nháp cũ không có thì coi như chưa
+   * nghe Part nào. Đề thi thử dựa vào đây để giữ luật "chỉ nghe một lần" khi đổi Part hay mở lại bài.
+   */
+  heard?: number[]
 }
+
+/** Các Part đã nghe trong nháp (bỏ giá trị lạ; nháp cũ không có trường này). */
+export const heardParts = (d: SectionDraft): number[] =>
+  Array.isArray(d.heard) ? [...new Set(d.heard.filter((n) => Number.isInteger(n) && n > 0))] : []
 
 // Khóa nháp: phần thi + id đề + lượt mock
 export const draftId = (skill: string, id: string, mock: string | null) => `${skill}:${id}:${mock ?? 'solo'}`

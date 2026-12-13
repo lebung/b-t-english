@@ -318,6 +318,9 @@ export function QuestionNavigator({
   nextOpen,
   onPick,
   onSubmit,
+  markable = true,
+  sections,
+  first = 1,
 }: {
   open: boolean
   onClose: () => void
@@ -327,11 +330,40 @@ export function QuestionNavigator({
   nextOpen?: number
   onPick: (i: number) => void
   onSubmit: () => void
+  /** false: bài không có đánh dấu (IELTS) – bỏ chú thích và số câu đánh dấu. */
+  markable?: boolean
+  /** Chia lưới theo nhóm (Part, Bài đọc): tên nhóm và chỉ số câu đầu/cuối (từ 0, gồm cả hai đầu). */
+  sections?: { label: string; start: number; end: number }[]
+  /** Số in trên ô câu đầu tiên (IELTS đánh số theo đề). */
+  first?: number
 }) {
   const answered = items.filter((x) => x.answered).length
   const marked = items.filter((x) => x.marked).length
+  const cell = (x: { answered: boolean; marked: boolean }, i: number) => (
+    <button
+      key={i}
+      onClick={() => onPick(i)}
+      aria-current={i === current ? 'true' : undefined}
+      className={cx(
+        'relative h-11 rounded-control border text-sm font-semibold',
+        i === current ? 'border-accent ring-2 ring-accent/40' : 'border-line',
+        x.answered ? 'bg-accent/15 text-accent' : 'bg-surface text-muted',
+      )}
+    >
+      {i + first}
+      {x.marked && <Flag className="absolute right-1 top-1 size-3 text-warning" />}
+    </button>
+  )
   return (
-    <Sheet open={open} onClose={onClose} title={`${answered}/${items.length} câu đã làm · ${marked} đánh dấu`}>
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={
+        markable
+          ? `${answered}/${items.length} câu đã làm · ${marked} đánh dấu`
+          : `${answered}/${items.length} câu đã làm`
+      }
+    >
       {/* Chú thích 3 trạng thái của ô câu (PLAN 2.5) */}
       <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted" data-testid="exam-grid-legend">
         <li className="inline-flex items-center gap-1.5">
@@ -342,27 +374,30 @@ export function QuestionNavigator({
           <span className="size-4 rounded-control border border-line bg-surface" aria-hidden />
           Chưa trả lời
         </li>
-        <li className="inline-flex items-center gap-1.5">
-          <Flag className="size-4 text-warning" aria-hidden />
-          Đánh dấu
-        </li>
+        {markable && (
+          <li className="inline-flex items-center gap-1.5">
+            <Flag className="size-4 text-warning" aria-hidden />
+            Đánh dấu
+          </li>
+        )}
       </ul>
-      <div className="grid grid-cols-6 gap-2">
-        {items.map((x, i) => (
-          <button
-            key={i}
-            onClick={() => onPick(i)}
-            className={cx(
-              'relative h-11 rounded-control border text-sm font-semibold',
-              i === current ? 'border-accent ring-2 ring-accent/40' : 'border-line',
-              x.answered ? 'bg-accent/15 text-accent' : 'bg-surface text-muted',
-            )}
-          >
-            {i + 1}
-            {x.marked && <Flag className="absolute right-1 top-1 size-3 text-warning" />}
-          </button>
-        ))}
-      </div>
+      {sections ? (
+        <div className="space-y-3">
+          {sections.map((g) => (
+            <div key={g.label} role="group" aria-label={g.label}>
+              <div className="mb-1.5 text-footnote font-semibold text-muted">
+                {g.label} · {items.slice(g.start, g.end + 1).filter((x) => x.answered).length}/{g.end - g.start + 1}
+              </div>
+              {/* Nhóm 10 câu (Part IELTS): 5 cột để không lẻ nửa hàng */}
+              <div className="grid grid-cols-5 gap-2">
+                {items.slice(g.start, g.end + 1).map((x, k) => cell(x, g.start + k))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-6 gap-2">{items.map(cell)}</div>
+      )}
       {nextOpen !== undefined && nextOpen !== current && (
         <Button
           variant="ghost"
@@ -371,7 +406,7 @@ export function QuestionNavigator({
           onClick={() => onPick(nextOpen)}
           data-testid="istqb-next-unanswered"
         >
-          Tới câu chưa trả lời ({nextOpen + 1})
+          Tới câu chưa trả lời ({nextOpen + first})
         </Button>
       )}
       <Button variant="primary" className="mt-4 w-full" icon={<Send className="size-4" />} onClick={onSubmit}>
@@ -447,10 +482,12 @@ function NumberChips({
   list,
   tone,
   onPick,
+  first = 1,
 }: {
   list: number[]
   tone: 'danger' | 'warning'
   onPick: (i: number) => void
+  first?: number
 }) {
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -466,7 +503,7 @@ function NumberChips({
               : 'border-warning/40 bg-warning/10 text-warning',
           )}
         >
-          {i + 1}
+          {i + first}
         </button>
       ))}
     </div>
@@ -489,6 +526,8 @@ export function SubmitSheet({
   note,
   idPrefix,
   unansweredLabel = 'Câu chưa trả lời (tính là sai) – chạm để quay lại:',
+  markable = true,
+  first = 1,
 }: {
   open: boolean
   onClose: () => void
@@ -503,6 +542,10 @@ export function SubmitSheet({
   idPrefix: string
   /** Lời trên chip câu chưa trả lời (lượt luyện: câu chưa kiểm tra không tính). */
   unansweredLabel?: string
+  /** false: bài không có đánh dấu (IELTS) – chỉ hai ô đã trả lời / chưa trả lời. */
+  markable?: boolean
+  /** Số in trên chip của câu đầu tiên (IELTS đánh số theo đề). */
+  first?: number
 }) {
   const box = (n: number, label: string, tone: 'danger' | 'warning' | null) => (
     <div
@@ -525,15 +568,15 @@ export function SubmitSheet({
   return (
     <Sheet open={open} onClose={onClose} title="Nộp bài?">
       <div className="space-y-3 text-sm text-muted">
-        <div className="grid grid-cols-3 gap-2 text-center">
+        <div className={cx('grid gap-2 text-center', markable ? 'grid-cols-3' : 'grid-cols-2')}>
           {box(total - unanswered.length, 'đã trả lời', null)}
           {box(unanswered.length, 'chưa trả lời', 'danger')}
-          {box(marked.length, 'đánh dấu', 'warning')}
+          {markable && box(marked.length, 'đánh dấu', 'warning')}
         </div>
         {unanswered.length > 0 ? (
           <div className="space-y-1.5" data-testid={`${idPrefix}-submit-unanswered`}>
             <p className="text-warning">{unansweredLabel}</p>
-            <NumberChips list={unanswered} tone="danger" onPick={onPick} />
+            <NumberChips list={unanswered} tone="danger" onPick={onPick} first={first} />
           </div>
         ) : (
           <p>Bạn đã trả lời hết các câu.</p>
@@ -541,7 +584,7 @@ export function SubmitSheet({
         {marked.length > 0 && (
           <div className="space-y-1.5" data-testid={`${idPrefix}-submit-marked`}>
             <p>Câu đang đánh dấu xem lại:</p>
-            <NumberChips list={marked} tone="warning" onPick={onPick} />
+            <NumberChips list={marked} tone="warning" onPick={onPick} first={first} />
           </div>
         )}
         {note && <p>{note}</p>}

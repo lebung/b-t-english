@@ -87,6 +87,8 @@ export default function SectionPage() {
       {(pack) => (
         <Runner
           pack={pack}
+          title={run ? `Đề ${run.n} · ${SKILL_META[skill].vi}` : `IELTS ${SKILL_META[skill].en}`}
+          exitTo={run ? `/ielts/mock/${run.n}` : '/ielts'}
           skill={skill}
           id={id}
           task2={params.get('task2') ?? undefined}
@@ -99,12 +101,16 @@ export default function SectionPage() {
 
 function Runner({
   pack,
+  title,
+  exitTo,
   skill,
   id,
   task2,
   mockId,
 }: {
   pack: IeltsPack
+  title: string
+  exitTo: string
   skill: IeltsSkill
   id: string
   task2?: string
@@ -167,10 +173,14 @@ function Runner({
     </>
   )
 
+  // key={draftId}: mở đề khác ngay trong màn này (đổi địa chỉ) thì dựng lại bài, không mang đáp án hay tab của đề trước
   if (view.skill === 'listening' || view.skill === 'reading')
     return (
       <ObjectiveRunner
+        key={draftId}
         view={view}
+        title={title}
+        exitTo={exitTo}
         mockId={mockId}
         user={user}
         draftId={draftId}
@@ -185,47 +195,49 @@ function Runner({
     )
   if (view.skill === 'writing')
     return (
-      <>
-        {banner}
-        <WritingRunner
-          view={view}
-          user={user}
-          draftId={draftId}
-          submitting={submitting}
-          onSubmit={(texts, seconds) => {
-            const tasks = view.tasks.map((w) => ({ w, text: texts[w.id] ?? '' }))
-            if (tasks.every((t) => !t.text.trim())) {
-              setError('Bài viết đang trống.')
-              return
-            }
-            void withAi(async () => {
-              const out = await askAi(client, 'ielts.writing', writingAiInput(tasks), WritingOut)
-              const r = writingDraft(tasks, out.tasks, mockId)
-              save(r.draft, seconds, r.score)
-            })
-          }}
-        />
-      </>
-    )
-  return (
-    <>
-      {banner}
-      <SpeakingRunner
+      <WritingRunner
+        key={draftId}
         view={view}
+        title={title}
+        exitTo={exitTo}
+        banner={banner}
+        user={user}
         draftId={draftId}
         submitting={submitting}
-        onSubmit={(answers: SpokenAnswer[], seconds) =>
+        onSubmit={(texts, seconds) => {
+          const tasks = view.tasks.map((w) => ({ w, text: texts[w.id] ?? '' }))
+          if (tasks.every((t) => !t.text.trim())) {
+            setError('Bài viết đang trống.')
+            return
+          }
           void withAi(async () => {
-            const list = answers.slice(0, 30)
-            // Không nói được từ nào: band 0 như desktop, không tốn lượt AI
-            const out = list.some((a) => a.transcript.trim())
-              ? await askAi(client, 'ielts.speaking', { answers: list }, SpeakingOut)
-              : silentSpeaking()
-            const r = speakingDraft(view.set, list, out, mockId)
+            const out = await askAi(client, 'ielts.writing', writingAiInput(tasks), WritingOut)
+            const r = writingDraft(tasks, out.tasks, mockId)
             save(r.draft, seconds, r.score)
           })
-        }
+        }}
       />
-    </>
+    )
+  return (
+    <SpeakingRunner
+      key={draftId}
+      view={view}
+      title={title}
+      exitTo={exitTo}
+      banner={banner}
+      draftId={draftId}
+      submitting={submitting}
+      onSubmit={(answers: SpokenAnswer[], seconds) =>
+        void withAi(async () => {
+          const list = answers.slice(0, 30)
+          // Không nói được từ nào: band 0 như desktop, không tốn lượt AI
+          const out = list.some((a) => a.transcript.trim())
+            ? await askAi(client, 'ielts.speaking', { answers: list }, SpeakingOut)
+            : silentSpeaking()
+          const r = speakingDraft(view.set, list, out, mockId)
+          save(r.draft, seconds, r.score)
+        })
+      }
+    />
   )
 }

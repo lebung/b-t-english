@@ -813,6 +813,50 @@ async function run(sh) {
           ]
         : []),
       { mode: 'english', screen: 'ielts-result', state: 'notfound', route: '/ielts/result/khong-co' },
+      // Màn làm bài IELTS (PLAN UX 5.6): Listening của đề thi thử (chỉ nghe một lần), Sheet câu hỏi của Reading,
+      // lưới câu chia theo Part, hộp Thoát
+      {
+        mode: 'english',
+        screen: 'ielts-listening',
+        state: 'mock',
+        route: '/ielts/test/listening/lt_test_1?mock=ma1-shot0001',
+      },
+      {
+        mode: 'english',
+        screen: 'ielts-reading',
+        state: 'questions-sheet',
+        route: '/ielts/test/reading/rt_academic_1',
+        noTall: true,
+        act: async (page) => {
+          await page.getByTestId('ielts-questions-sheet').click({ timeout: 5000 })
+          await sleep(300)
+        },
+        after: backdrop,
+      },
+      {
+        mode: 'english',
+        screen: 'ielts-listening',
+        state: 'grid',
+        route: '/ielts/test/listening/lt_test_1',
+        noTall: true,
+        act: async (page) => {
+          await page.getByTestId('ielts-grid-open').click({ timeout: 5000 })
+          await sleep(300)
+        },
+        after: backdrop,
+      },
+      {
+        mode: 'english',
+        screen: 'ielts-writing',
+        state: 'exit',
+        route: '/ielts/test/writing/wp_core_ac1_bar_transport_modes',
+        noTall: true,
+        act: async (page) => {
+          await page.getByTestId('focus-exit').click({ timeout: 5000 })
+          await sleep(300)
+        },
+        after: backdrop,
+      },
     ]
     // Mở lượt luyện OCP: có lượt dở thì "Làm tiếp", không thì "Bắt đầu 10 câu · …"
     const openPractice = async (page) => {

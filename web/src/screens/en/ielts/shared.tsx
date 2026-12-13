@@ -1,8 +1,8 @@
-// Phần dùng chung của màn IELTS: nạp gói đề lười, nhãn kỹ năng, đồng hồ thi, thanh dưới cố định
-import { BookOpen, Clock, Headphones, Mic, PenLine, type LucideIcon } from 'lucide-react'
+// Phần dùng chung của màn IELTS: nạp gói đề lười, nhãn kỹ năng, đồng hồ thi (hiện ở ExamHeader của ExamKit)
+import { BookOpen, Headphones, Mic, PenLine, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { ActionBar, cx, ErrorState, LoadingState } from '../../../components/ui'
-import { examClock, loadPack, type IeltsPack, type IeltsSkill } from '../../../lib/en-produce/ielts'
+import { ErrorState, LoadingState } from '../../../components/ui'
+import { loadPack, type IeltsPack, type IeltsSkill } from '../../../lib/en-produce/ielts'
 
 export const SKILL_META: Record<IeltsSkill, { icon: LucideIcon; en: string; vi: string; minutes: number }> = {
   listening: { icon: Headphones, en: 'Listening', vi: 'Nghe', minutes: 30 },
@@ -82,24 +82,4 @@ export function useExamTimer(minutes: number, initial: number, onTimeUp?: () => 
   }, [elapsed, minutes])
   const e = Math.floor(elapsed())
   return { elapsed: e, left: minutes * 60 - e, now: elapsed }
-}
-
-// Đồng hồ còn lại (đỏ khi dưới 5 phút)
-export function TimeLeft({ left }: { left: number }) {
-  return (
-    <span
-      className={cx(
-        'inline-flex items-center gap-1 font-mono text-sm tabular-nums',
-        left < 300 ? 'text-danger' : 'text-muted',
-      )}
-      aria-label="Thời gian còn lại"
-    >
-      <Clock className="size-4" /> {examClock(left)}
-    </span>
-  )
-}
-
-// Thanh hành động của màn làm bài (ActionBar của thư viện, sát đáy ở chế độ tập trung)
-export function BottomBar({ children }: { children: ReactNode }) {
-  return <ActionBar>{children}</ActionBar>
 }

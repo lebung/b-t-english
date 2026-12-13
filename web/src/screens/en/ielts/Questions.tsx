@@ -1,14 +1,19 @@
 // Nhóm câu hỏi Listening/Reading dựng như đề giấy cho màn hình hẹp (port Questions.tsx của desktop):
-// chọn đáp án, nối, điền chỗ trống có giới hạn từ, ghi chú/bảng/sơ đồ quy trình, hình sơ đồ SVG
+// chọn đáp án, nối, điền chỗ trống có giới hạn từ, ghi chú/bảng/sơ đồ quy trình, hình sơ đồ SVG.
+// Ô điền theo kiểu ô nhập chung (PLAN UX 5.6): cao 44px, rộng theo chữ đã gõ, dính với số câu và chữ liền trước/sau
+// nên không rớt dòng lẻ (p-en-b-10); giới hạn từ là một chip ngắn cạnh câu hướng dẫn gốc, không in lại cả câu.
 import { Fragment, type ReactNode } from 'react'
-import { cx } from '../../../components/ui'
-import { limitText, type IeltsGroup, type IeltsOption } from '../../../lib/en-produce/ielts'
+import { Chip, cx } from '../../../components/ui'
+import type { IeltsGroup, IeltsOption } from '../../../lib/en-produce/ielts'
 
 // Đáp án theo số câu
 export type Answers = Record<string, string>
 type OnChange = (n: number, v: string) => void
 
 const FIXED_CHOICE = new Set(['true_false_not_given', 'yes_no_not_given'])
+// Kiểu ô nhập chung (Input của thư viện): nền surface-2, viền đáy đậm, gạch chân màu nhấn khi focus; cao 44px, chữ 16px
+const FIELD =
+  'h-11 rounded-control border border-line border-b-line-control bg-surface-2 text-body-lg text-text outline-none focus:border-b-2 focus:border-b-accent'
 const GAP = /(\{\{(?:\d+|gap)\}\}|_{4,})/
 
 // Ô nhập hoặc ô chọn cho một chỗ trống
@@ -30,10 +35,7 @@ function GapInput({
         onChange={(e) => onChange(n, e.target.value)}
         data-q={n}
         aria-label={`Câu ${n}`}
-        className={cx(
-          'mx-1 my-0.5 h-10 rounded-control border bg-surface-2 px-2 align-middle text-base',
-          value ? 'border-accent' : 'border-line',
-        )}
+        className={cx(FIELD, 'mx-1 my-0.5 px-2 align-middle', value && 'border-b-accent')}
       >
         <option value="">{n} …</option>
         {options.map((o) => (
@@ -44,8 +46,8 @@ function GapInput({
       </select>
     )
   return (
-    <span className="mx-1 my-0.5 inline-flex items-center gap-1 align-middle">
-      <span className="rounded-control bg-accent/15 px-1 text-caption font-semibold text-accent">{n}</span>
+    <span className="mx-1 my-0.5 inline-flex max-w-full items-center gap-1 align-middle">
+      <span className="shrink-0 rounded-control bg-accent/15 px-1 text-caption font-semibold text-accent">{n}</span>
       <input
         value={value}
         maxLength={80}
@@ -57,7 +59,9 @@ function GapInput({
         onChange={(e) => onChange(n, e.target.value)}
         data-q={n}
         aria-label={`Câu ${n}`}
-        className="h-10 w-36 rounded-control border border-line bg-surface-2 px-2 text-base focus:border-accent focus:outline-none"
+        // Rộng theo chữ đã gõ: tối thiểu 8 ký tự, tối đa vừa dòng
+        style={{ width: `${Math.min(24, Math.max(8, value.length + 2))}ch` }}
+        className={cx(FIELD, 'min-w-0 max-w-[min(100%,16rem)] px-2')}
       />
     </span>
   )
@@ -77,16 +81,35 @@ function Template({
   onChange: OnChange
   options: IeltsOption[] | null
 }) {
-  const parts = text.split(GAP)
+  const parts = text.split(GAP).map((p) => (GAP.test(p) ? p : p.replace(/\*\*(\d+)\*\*\s*/g, '')))
+  // Chữ dính liền trước/sau ô (ví dụ "£", "p.m.)") đi cùng ô, không tách dòng
+  const tail = parts.map((p) => (GAP.test(p) ? '' : (/^\S+/.exec(p)?.[0] ?? '')))
+  // Đoạn không có khoảng trắng giữa hai ô (ví dụ "-") chỉ đi với ô trước
+  const lead = parts.map((p, i) =>
+    GAP.test(p) || (i > 0 && GAP.test(parts[i - 1]!) && !/\s/.test(p)) ? '' : (/\S+$/.exec(p)?.[0] ?? ''),
+  )
   let k = 0
   return (
     <>
       {parts.map((p, i) => {
-        if (!GAP.test(p)) return <Fragment key={i}>{p.replace(/\*\*(\d+)\*\*\s*/g, '')}</Fragment>
+        if (!GAP.test(p)) {
+          const cutStart = i > 0 && GAP.test(parts[i - 1]!) ? tail[i]!.length : 0
+          const cutEnd = i < parts.length - 1 && GAP.test(parts[i + 1]!) ? lead[i]!.length : 0
+          const rest = p.slice(cutStart, Math.max(cutStart, p.length - cutEnd))
+          return <Fragment key={i}>{rest}</Fragment>
+        }
         const explicit = /\{\{(\d+)\}\}/.exec(p)?.[1]
         const n = explicit ? Number(explicit) : numbers[k++]
         if (n === undefined) return <Fragment key={i}>____</Fragment>
-        return <GapInput key={i} n={n} value={answers[String(n)] ?? ''} onChange={onChange} options={options} />
+        const before = i > 0 ? lead[i - 1]! : ''
+        const after = i < parts.length - 1 ? tail[i + 1]! : ''
+        return (
+          <span key={i} className="whitespace-nowrap">
+            {before}
+            <GapInput n={n} value={answers[String(n)] ?? ''} onChange={onChange} options={options} />
+            {after}
+          </span>
+        )
       })}
     </>
   )
@@ -198,10 +221,13 @@ export function QuestionGroupView({
   group,
   answers,
   onChange,
+  limit,
 }: {
   group: IeltsGroup
   answers: Answers
   onChange: OnChange
+  /** Nhãn ngắn của giới hạn từ (limitChip trong src/shared/ieltsExam.ts). */
+  limit?: string | null
 }) {
   const nums = group.questions.map((q) => q.n)
   const range = nums.length > 1 ? `${nums[0]}–${nums[nums.length - 1]}` : String(nums[0])
@@ -329,46 +355,16 @@ export function QuestionGroupView({
     )
   }
 
-  const limit = limitText(group.wordLimit)
   return (
     <section className="space-y-2">
       <div className="text-sm">
-        <div className="font-semibold">Câu {range}</div>
-        {group.instructions && <p className="text-muted">{group.instructions}</p>}
-        {limit && <p className="text-caption font-medium text-warning">{limit}</p>}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-semibold">Câu {range}</span>
+          {limit && <Chip tone="warning">{limit}</Chip>}
+        </div>
+        {group.instructions && <p className="mt-1 text-muted">{group.instructions}</p>}
       </div>
       {body}
     </section>
-  )
-}
-
-// Lưới số câu: câu nào đã trả lời; bấm để nhảy tới
-export function AnswerGrid({
-  total,
-  first = 1,
-  answers,
-  onJump,
-}: {
-  total: number
-  first?: number
-  answers: Answers
-  onJump: (n: number) => void
-}) {
-  return (
-    <div className="grid grid-cols-8 gap-1.5" aria-label="Các câu đã trả lời">
-      {Array.from({ length: total }, (_, i) => i + first).map((n) => (
-        <button
-          key={n}
-          type="button"
-          onClick={() => onJump(n)}
-          className={cx(
-            'h-11 rounded-control text-caption font-medium',
-            answers[String(n)]?.trim() ? 'bg-accent text-accent-ink' : 'bg-surface-3 text-muted',
-          )}
-        >
-          {n}
-        </button>
-      ))}
-    </div>
   )
 }

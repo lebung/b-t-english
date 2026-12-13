@@ -1,13 +1,20 @@
-// Kết quả một phần: band, số câu đúng, xem lại từng câu có đáp án và giải thích, bốn tiêu chí Viết/Nói
+// Kết quả một phần theo mẫu màn kết quả (PLAN UX 4.6, 5.6): band và số câu đúng, band từng phần (4 kỹ năng của lượt
+// thi thử, hoặc Part/Bài đọc/Task/tiêu chí của phần này), một "Việc tiếp theo" trong màn đầu; rồi xem lại từng câu có
+// đáp án và giải thích, bốn tiêu chí Viết/Nói. Không đổi cách chấm band.
 import { ArrowRight, CheckCircle2, Quote, XCircle } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { ieltsResultNext, practiceSkill, reviewByPart, type IeltsResultKind } from '@shared/ieltsExam'
+import { NextStepCard, StatStrip, type StatStripItem } from '../../../components/NextStep'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, cx, NotFoundState, SectionTitle, Segmented } from '../../../components/ui'
+import { Card, Chip, cx, NotFoundState, SectionTitle, Segmented } from '../../../components/ui'
 import {
+  attemptsOf,
   fmtBand,
+  overviewOf,
   parseRunId,
   resultOf,
+  SKILLS,
   type CriterionResult,
   type ReviewItem,
   type SectionResult,
@@ -33,52 +40,109 @@ export default function ResultPage() {
   return <Result r={r} />
 }
 
+// Band từng phần của chính phần thi này
+function partItems(r: SectionResult): StatStripItem[] {
+  if (r.writing)
+    return r.writing.map((t) => ({ label: t.task === 'task2' ? 'Task 2' : 'Task 1', value: fmtBand(t.band) }))
+  if (r.speaking) return r.speaking.criteria.map((c) => ({ label: c.key, value: fmtBand(c.band) }))
+  return reviewByPart(r.skill, r.review).map((p) => ({ label: p.label, value: `${p.correct}/${p.total}` }))
+}
+
 function Result({ r }: { r: SectionResult }) {
   const navigate = useNavigate()
+  const cache = useApp((s) => s.cache)
   const run = parseRunId(r.mockId)
   const M = SKILL_META[r.skill]
+  const o = useMemo(() => overviewOf(attemptsOf(cache)), [cache])
+  const wrong = r.review.filter((i) => !i.correct).length
+  const [filter, setFilter] = useState<'wrong' | 'all'>(wrong ? 'wrong' : 'all')
+  const reviewRef = useRef<HTMLDivElement>(null)
+
+  // Lượt thi thử: band các kỹ năng đã xong của chính lượt này
+  const runBands = new Map(
+    r.mockId ? o.attempts.filter((a) => a.mockId === r.mockId).map((a) => [a.skill, a.band] as const) : [],
+  )
+  if (r.mockId) runBands.set(r.skill, runBands.get(r.skill) ?? r.band)
+  const runResult = o.results.find((x) => x.mockId === r.mockId)
+  const plan = ieltsResultNext({
+    skill: r.skill,
+    mockN: run?.n ?? null,
+    mockDone: [...runBands.keys()],
+    mockOverall: runResult?.overall ?? null,
+    wrong,
+    latest: o.latest,
+  })
+  const act = (k: IeltsResultKind) => {
+    if ((k === 'mock-next' || k === 'mock-done') && run) navigate(`/ielts/mock/${run.n}`)
+    else if (k === 'review') {
+      setFilter('wrong')
+      reviewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else if (k === 'practice')
+      navigate('/ielts', { state: { skill: practiceSkill({ skill: r.skill, latest: o.latest }) } })
+    else navigate('/ielts')
+  }
+  const parts = partItems(r)
+  const strip: StatStripItem[] = run
+    ? SKILLS.map((s) => ({ label: SKILL_META[s].vi, value: fmtBand(runBands.get(s)) }))
+    : parts
+
   return (
     <div className="space-y-3">
-      <Card className="space-y-3">
+      <Card className="space-y-3" data-testid="ielts-result-score">
         <div className="flex items-start gap-3">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
             <M.icon className="size-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="font-semibold leading-snug">{r.title}</h2>
+            <h2 className="truncate font-semibold leading-snug">{r.title}</h2>
             <p className="text-caption text-muted">
+              {run ? `Đề thi thử ${run.n} · ` : ''}
               {M.vi} · {new Date(r.createdAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}
             </p>
           </div>
         </div>
         <div className="flex items-end gap-6">
           <div>
-            <div className="text-caption text-muted">Band</div>
-            <div className="font-display text-5xl font-semibold text-accent">{fmtBand(r.band)}</div>
+            <div className="text-caption text-muted">Band ước lượng</div>
+            <div
+              className="font-display text-5xl font-semibold leading-none text-accent"
+              data-testid="ielts-result-band"
+            >
+              {fmtBand(r.band)}
+            </div>
           </div>
           {r.raw !== null && (
             <div>
               <div className="text-caption text-muted">Số câu đúng</div>
-              <div className="font-display text-3xl font-semibold">
+              <div className="font-display text-title font-semibold tabular-nums">
                 {r.raw}/{r.outOf}
               </div>
             </div>
           )}
+          {run && runResult && (
+            <div className="ml-auto text-right">
+              <div className="text-caption text-muted">Band tổng</div>
+              <div className="font-display text-title font-semibold tabular-nums">{fmtBand(runResult.overall)}</div>
+            </div>
+          )}
         </div>
-        <p className="text-caption text-muted">{r.note}</p>
+        {strip.length > 1 && <StatStrip items={strip} testId="ielts-result-parts" />}
       </Card>
-      {run && (
-        <Button
-          variant="primary"
-          size="lg"
-          className="w-full"
-          icon={<ArrowRight className="size-5" />}
-          onClick={() => navigate(`/ielts/mock/${run.n}`)}
-        >
-          Tiếp tục đề thi thử {run.n}
-        </Button>
+
+      <NextStepCard plan={plan} onAction={act} icon={<ArrowRight className="size-5" />} testId="ielts-next" />
+
+      {run && parts.length > 1 && (
+        <div>
+          <SectionTitle>{r.raw !== null ? 'Số câu đúng theo phần' : 'Band theo phần'}</SectionTitle>
+          <StatStrip items={parts} />
+        </div>
       )}
-      {r.review.length > 0 && <Review items={r.review} />}
+      <p className="px-1 text-caption text-muted">{r.note}</p>
+      {r.review.length > 0 && (
+        <div ref={reviewRef} className="scroll-mt-3">
+          <Review items={r.review} filter={filter} setFilter={setFilter} />
+        </div>
+      )}
       {r.writing?.map((t) => (
         <div key={t.task}>
           <SectionTitle>
@@ -107,9 +171,6 @@ function Result({ r }: { r: SectionResult }) {
           <Feedback strengths={r.speaking.strengthsVi} improve={r.speaking.improveVi} />
         </div>
       )}
-      <Button className="w-full" variant="secondary" onClick={() => navigate('/ielts')}>
-        Về trang IELTS
-      </Button>
     </div>
   )
 }
@@ -149,10 +210,17 @@ function Feedback({ strengths, improve }: { strengths: string; improve: string }
   )
 }
 
-// Xem lại từng câu
-function Review({ items }: { items: ReviewItem[] }) {
+// Xem lại từng câu (bộ lọc do trang giữ để "Xem lại N câu sai" của Việc tiếp theo mở đúng bộ lọc)
+function Review({
+  items,
+  filter,
+  setFilter,
+}: {
+  items: ReviewItem[]
+  filter: 'wrong' | 'all'
+  setFilter: (f: 'wrong' | 'all') => void
+}) {
   const wrong = items.filter((i) => !i.correct)
-  const [filter, setFilter] = useState<'wrong' | 'all'>(wrong.length ? 'wrong' : 'all')
   const shown = filter === 'wrong' ? wrong : items
   return (
     <div className="space-y-2">

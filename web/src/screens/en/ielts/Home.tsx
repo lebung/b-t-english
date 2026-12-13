@@ -1,7 +1,7 @@
 // Trang chủ IELTS: band mục tiêu và ước tính, Academic/General, đề thi thử đầy đủ, luyện từng phần, lịch sử
 import { Award, HelpCircle, Play, Search, Shuffle, Target } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
 import {
   Button,
@@ -165,7 +165,13 @@ const pick = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)]!
 // Luyện từng phần
 function Practice({ pack, format, o }: { pack: IeltsPack; format: IeltsFormat; o: Overview }) {
   const navigate = useNavigate()
-  const [skill, setSkill] = useState<IeltsSkill>('reading')
+  // Trang kết quả gợi ý luyện một kỹ năng ("Chọn đề Nghe"): mở sẵn kỹ năng đó và cuộn tới khối này
+  const wanted = (useLocation().state as { skill?: IeltsSkill } | null)?.skill
+  const [skill, setSkill] = useState<IeltsSkill>(wanted && SKILLS.includes(wanted) ? wanted : 'reading')
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (wanted) requestAnimationFrame(() => box.current?.scrollIntoView({ block: 'start' }))
+  }, [wanted])
   const [q, setQ] = useState('')
   const [t1, setT1] = useState('')
   const [t2, setT2] = useState('')
@@ -184,7 +190,7 @@ function Practice({ pack, format, o }: { pack: IeltsPack; format: IeltsFormat; o
   const shown = needle ? list.filter((t) => t.title.toLowerCase().includes(needle)) : list
   const selectCls = 'h-11 w-full rounded-control border border-line bg-surface-2 px-2 text-base text-text'
   return (
-    <div>
+    <div ref={box} className="scroll-mt-3" data-testid="ielts-practice">
       <SectionTitle>Luyện từng phần</SectionTitle>
       <Segmented
         value={skill}
