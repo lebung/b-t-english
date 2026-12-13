@@ -259,7 +259,7 @@ function WordTile({ v, onOpen, onFav }: { v: VocabItem; onOpen: () => void; onFa
       tabIndex={0}
       onClick={onOpen}
       onKeyDown={(e) => e.key === 'Enter' && onOpen()}
-      className="group flex cursor-pointer flex-col rounded-card border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-line-strong"
+      className="group flex cursor-pointer flex-col rounded-card border border-line bg-surface p-4 transition-colors hover:border-line-strong hover:bg-surface-2"
       data-testid="vocab-word"
     >
       <div className="flex items-start gap-2">

@@ -8,6 +8,864 @@
       "reason": "Tạm (GĐ6 6.1): file đang do phiên khác sửa nên chưa đổi sang vai trò (text-xs/sm, text-[15px], rounded-md/lg/2xl); styles.css máy tính giữ tạm text-xs/sm, rounded-md/lg/2xl bằng giá trị vai trò. Đổi sang caption/body/body-lg, rounded-control/card rồi xóa mục này và năm token tạm khi file đó được commit"
     },
     {
+      "file": "src/modules/cinema/renderer/pages/PlayerPage.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Hình minh họa hoặc khung phim (Truyện tương tác): nút trên nền ảnh dùng kiểu \"trên ảnh\"; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/coach/renderer/components/AskTab.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Chip gợi ý hoặc lọc dạng viên (rounded-full/control, cỡ caption): mẫu chip, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/coach/renderer/components/ScheduleTab.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Ô lựa chọn có trạng thái chọn (radio/aria-pressed: đáp án, mức, màu, chế độ, tab file): mẫu riêng của bài/cài đặt, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/code/renderer/components/Markdown.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Liên kết dạng chữ trong câu (mở trang ngoài, mở bài học LO, Xem bản gốc…): Button sẽ thêm khung và chiều cao; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/code/renderer/components/Monaco.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Ô lựa chọn có trạng thái chọn (radio/aria-pressed: đáp án, mức, màu, chế độ, tab file): mẫu riêng của bài/cài đặt, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/code/renderer/components/PracticeSection.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Thẻ điều hướng: cả thẻ là một nút (bài học, chủ đề, gợi ý câu hỏi), hover chỉ đổi nền và viền như Card interactive; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/code/renderer/pages/CertPage.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Cả hàng danh sách hoặc tiêu đề khối gập là vùng bấm (hàng lịch sử, mục lục, kết quả tìm): mẫu hàng như ListRow; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/code/renderer/pages/CoursePage.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Liên kết dạng chữ trong câu (mở trang ngoài, mở bài học LO, Xem bản gốc…): Button sẽ thêm khung và chiều cao; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/code/renderer/pages/PlacementPage.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Ô lựa chọn có trạng thái chọn (radio/aria-pressed: đáp án, mức, màu, chế độ, tab file): mẫu riêng của bài/cài đặt, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/game/renderer/components/AdventureMap.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Liên kết dạng chữ trong câu (mở trang ngoài, mở bài học LO, Xem bản gốc…): Button sẽ thêm khung và chiều cao; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/grammar/renderer/components/Drill.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Ô lựa chọn có trạng thái chọn (radio/aria-pressed: đáp án, mức, màu, chế độ, tab file): mẫu riêng của bài/cài đặt, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/grammar/renderer/pages/KingdomPage.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Thẻ điều hướng: cả thẻ là một nút (bài học, chủ đề, gợi ý câu hỏi), hover chỉ đổi nền và viền như Card interactive; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/ielts/renderer/components/Questions.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Ô lựa chọn có trạng thái chọn (radio/aria-pressed: đáp án, mức, màu, chế độ, tab file): mẫu riêng của bài/cài đặt, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/ielts/renderer/pages/IeltsPage.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Thẻ điều hướng: cả thẻ là một nút (bài học, chủ đề, gợi ý câu hỏi), hover chỉ đổi nền và viền như Card interactive; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/components/ReadinessCard.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Chip gợi ý hoặc lọc dạng viên (rounded-full/control, cỡ caption): mẫu chip, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/components/ReportTranslation.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Liên kết dạng chữ trong câu (mở trang ngoài, mở bài học LO, Xem bản gốc…): Button sẽ thêm khung và chiều cao; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/components/TutorAnswer.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Tạm (GĐ6 6.1): file đang do phiên khác sửa; xét lại khi file được commit"
+    },
+    {
+      "file": "src/modules/istqb/renderer/components/common.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Liên kết dạng chữ trong câu (mở trang ngoài, mở bài học LO, Xem bản gốc…): Button sẽ thêm khung và chiều cao; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/components/kit.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút biểu tượng tròn/nhỏ trong dòng hoặc trên hình (phát âm, đánh dấu xong, chấm màu, điểm biểu đồ, số câu), có aria-label; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/DashboardPage.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Liên kết dạng chữ trong câu (mở trang ngoài, mở bài học LO, Xem bản gốc…): Button sẽ thêm khung và chiều cao; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/GlossaryPage.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Ô lựa chọn có trạng thái chọn (radio/aria-pressed: đáp án, mức, màu, chế độ, tab file): mẫu riêng của bài/cài đặt, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/HistoryPage.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Liên kết dạng chữ trong câu (mở trang ngoài, mở bài học LO, Xem bản gốc…): Button sẽ thêm khung và chiều cao; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/HomePage.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Cả hàng danh sách hoặc tiêu đề khối gập là vùng bấm (hàng lịch sử, mục lục, kết quả tìm): mẫu hàng như ListRow; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/LearnPage.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Thẻ điều hướng: cả thẻ là một nút (bài học, chủ đề, gợi ý câu hỏi), hover chỉ đổi nền và viền như Card interactive; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/LessonPage.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Thẻ điều hướng: cả thẻ là một nút (bài học, chủ đề, gợi ý câu hỏi), hover chỉ đổi nền và viền như Card interactive; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/ResultPage.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Cả hàng danh sách hoặc tiêu đề khối gập là vùng bấm (hàng lịch sử, mục lục, kết quả tìm): mẫu hàng như ListRow; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/TutorPage.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Thẻ điều hướng: cả thẻ là một nút (bài học, chủ đề, gợi ý câu hỏi), hover chỉ đổi nền và viền như Card interactive; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/journey/renderer/components/GoalsPanel.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút biểu tượng tròn/nhỏ trong dòng hoặc trên hình (phát âm, đánh dấu xong, chấm màu, điểm biểu đồ, số câu), có aria-label; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/journey/renderer/components/PlanList.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút biểu tượng tròn/nhỏ trong dòng hoặc trên hình (phát âm, đánh dấu xong, chấm màu, điểm biểu đồ, số câu), có aria-label; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/journey/renderer/components/UnitTestModal.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Ô lựa chọn có trạng thái chọn (radio/aria-pressed: đáp án, mức, màu, chế độ, tab file): mẫu riêng của bài/cài đặt, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/journey/renderer/pages/AssessmentPage.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Ô lựa chọn có trạng thái chọn (radio/aria-pressed: đáp án, mức, màu, chế độ, tab file): mẫu riêng của bài/cài đặt, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/journey/renderer/pages/CoursePage.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Cả hàng danh sách hoặc tiêu đề khối gập là vùng bấm (hàng lịch sử, mục lục, kết quả tìm): mẫu hàng như ListRow; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/journey/renderer/pages/JourneyPage.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút biểu tượng tròn/nhỏ trong dòng hoặc trên hình (phát âm, đánh dấu xong, chấm màu, điểm biểu đồ, số câu), có aria-label; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/journey/renderer/pages/OnboardingPage.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Ô lựa chọn có trạng thái chọn (radio/aria-pressed: đáp án, mức, màu, chế độ, tab file): mẫu riêng của bài/cài đặt, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/listening/renderer/components/GenerateTrackModal.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Chip gợi ý hoặc lọc dạng viên (rounded-full/control, cỡ caption): mẫu chip, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/listening/renderer/components/GistStage.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Chip gợi ý hoặc lọc dạng viên (rounded-full/control, cỡ caption): mẫu chip, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/listening/renderer/components/PlayerBar.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút biểu tượng tròn/nhỏ trong dòng hoặc trên hình (phát âm, đánh dấu xong, chấm màu, điểm biểu đồ, số câu), có aria-label; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/listening/renderer/components/ShadowStage.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút biểu tượng tròn/nhỏ trong dòng hoặc trên hình (phát âm, đánh dấu xong, chấm màu, điểm biểu đồ, số câu), có aria-label; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/reading/renderer/components/BookNotebook.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Cả hàng danh sách hoặc tiêu đề khối gập là vùng bấm (hàng lịch sử, mục lục, kết quả tìm): mẫu hàng như ListRow; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/reading/renderer/components/BooksSection.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Liên kết dạng chữ trong câu (mở trang ngoài, mở bài học LO, Xem bản gốc…): Button sẽ thêm khung và chiều cao; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/reading/renderer/components/Panels.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút biểu tượng tròn/nhỏ trong dòng hoặc trên hình (phát âm, đánh dấu xong, chấm màu, điểm biểu đồ, số câu), có aria-label; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/reading/renderer/components/ReaderSettings.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Liên kết dạng chữ trong câu (mở trang ngoài, mở bài học LO, Xem bản gốc…): Button sẽ thêm khung và chiều cao; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/reading/renderer/components/SelectionMenu.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút biểu tượng tròn/nhỏ trong dòng hoặc trên hình (phát âm, đánh dấu xong, chấm màu, điểm biểu đồ, số câu), có aria-label; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/reading/renderer/pages/BookPage.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Cả hàng danh sách hoặc tiêu đề khối gập là vùng bấm (hàng lịch sử, mục lục, kết quả tìm): mẫu hàng như ListRow; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/reading/renderer/pages/LibraryPage.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Liên kết dạng chữ trong câu (mở trang ngoài, mở bài học LO, Xem bản gốc…): Button sẽ thêm khung và chiều cao; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/reading/renderer/pages/ReaderPage.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Liên kết dạng chữ trong câu (mở trang ngoài, mở bài học LO, Xem bản gốc…): Button sẽ thêm khung và chiều cao; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/speaking/renderer/components/Panels.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Cả hàng danh sách hoặc tiêu đề khối gập là vùng bấm (hàng lịch sử, mục lục, kết quả tìm): mẫu hàng như ListRow; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/speaking/renderer/components/Pronunciation.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Thẻ điều hướng: cả thẻ là một nút (bài học, chủ đề, gợi ý câu hỏi), hover chỉ đổi nền và viền như Card interactive; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/speaking/renderer/components/RoleplayPractice.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút biểu tượng tròn/nhỏ trong dòng hoặc trên hình (phát âm, đánh dấu xong, chấm màu, điểm biểu đồ, số câu), có aria-label; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/speaking/renderer/components/ScenarioPractice.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút biểu tượng tròn/nhỏ trong dòng hoặc trên hình (phát âm, đánh dấu xong, chấm màu, điểm biểu đồ, số câu), có aria-label; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/speaking/renderer/components/SentencePractice.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút biểu tượng tròn/nhỏ trong dòng hoặc trên hình (phát âm, đánh dấu xong, chấm màu, điểm biểu đồ, số câu), có aria-label; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/speaking/renderer/pages/HistoryPage.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Cả hàng danh sách hoặc tiêu đề khối gập là vùng bấm (hàng lịch sử, mục lục, kết quả tìm): mẫu hàng như ListRow; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/speaking/renderer/pages/PronLessonPage.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Chip gợi ý hoặc lọc dạng viên (rounded-full/control, cỡ caption): mẫu chip, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/speaking/renderer/pages/PronPathPage.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Thẻ điều hướng: cả thẻ là một nút (bài học, chủ đề, gợi ý câu hỏi), hover chỉ đổi nền và viền như Card interactive; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/tutor/renderer/components/ChatView.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Thẻ điều hướng: cả thẻ là một nút (bài học, chủ đề, gợi ý câu hỏi), hover chỉ đổi nền và viền như Card interactive; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/tutor/renderer/pages/TutorPage.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Ô lựa chọn có trạng thái chọn (radio/aria-pressed: đáp án, mức, màu, chế độ, tab file): mẫu riêng của bài/cài đặt, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/voa/renderer/pages/VoaLessonPage.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Liên kết dạng chữ trong câu (mở trang ngoài, mở bài học LO, Xem bản gốc…): Button sẽ thêm khung và chiều cao; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/voa/renderer/pages/VoaPage.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Thẻ điều hướng: cả thẻ là một nút (bài học, chủ đề, gợi ý câu hỏi), hover chỉ đổi nền và viền như Card interactive; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/vocabulary/renderer/components/DictionaryPanel.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Cả hàng danh sách hoặc tiêu đề khối gập là vùng bấm (hàng lịch sử, mục lục, kết quả tìm): mẫu hàng như ListRow; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/vocabulary/renderer/components/LevelsPanel.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Ô lựa chọn có trạng thái chọn (radio/aria-pressed: đáp án, mức, màu, chế độ, tab file): mẫu riêng của bài/cài đặt, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/vocabulary/renderer/components/PracticePanel.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Thẻ điều hướng: cả thẻ là một nút (bài học, chủ đề, gợi ý câu hỏi), hover chỉ đổi nền và viền như Card interactive; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/vocabulary/renderer/pages/ReviewPage.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Ô lựa chọn có trạng thái chọn (radio/aria-pressed: đáp án, mức, màu, chế độ, tab file): mẫu riêng của bài/cài đặt, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/writing/renderer/components/GrammarPanel.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Chip gợi ý hoặc lọc dạng viên (rounded-full/control, cỡ caption): mẫu chip, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/writing/renderer/pages/ResultPage.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Ô lựa chọn có trạng thái chọn (radio/aria-pressed: đáp án, mức, màu, chế độ, tab file): mẫu riêng của bài/cài đặt, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/renderer/src/components/shell/CommandPalette.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Khung app (thanh bên, thanh trên, Lệnh nhanh, thông báo): mẫu riêng của khung, đã thống nhất ở GĐ3; ảnh không lệch"
+    },
+    {
+      "file": "src/renderer/src/components/shell/ErrorBoundary.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Màn lỗi dự phòng của ErrorBoundary: không phụ thuộc thư viện component để vẫn hiện được khi component dùng chung lỗi"
+    },
+    {
+      "file": "src/renderer/src/components/shell/RewardCelebration.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Liên kết dạng chữ trong câu (mở trang ngoài, mở bài học LO, Xem bản gốc…): Button sẽ thêm khung và chiều cao; ảnh không lệch"
+    },
+    {
+      "file": "src/renderer/src/components/shell/Shell.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Khung app (thanh bên, thanh trên, Lệnh nhanh, thông báo): mẫu riêng của khung, đã thống nhất ở GĐ3; ảnh không lệch"
+    },
+    {
+      "file": "src/renderer/src/components/shell/Toaster.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Khung app (thanh bên, thanh trên, Lệnh nhanh, thông báo): mẫu riêng của khung, đã thống nhất ở GĐ3; ảnh không lệch"
+    },
+    {
+      "file": "src/renderer/src/components/shell/TopBarIndicator.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Khung app (thanh bên, thanh trên, Lệnh nhanh, thông báo): mẫu riêng của khung, đã thống nhất ở GĐ3; ảnh không lệch"
+    },
+    {
+      "file": "src/renderer/src/pages/settings/GeneralSettings.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Ô lựa chọn có trạng thái chọn (radio/aria-pressed: đáp án, mức, màu, chế độ, tab file): mẫu riêng của bài/cài đặt, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/renderer/src/pages/settings/TelegramServerPanel.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Liên kết dạng chữ trong câu (mở trang ngoài, mở bài học LO, Xem bản gốc…): Button sẽ thêm khung và chiều cao; ảnh không lệch"
+    },
+    {
+      "file": "src/renderer/src/pages/settings/TelegramSettings.tsx",
+      "counter": "rawButton",
+      "limit": 4,
+      "reason": "Ô lựa chọn có trạng thái chọn (radio/aria-pressed: đáp án, mức, màu, chế độ, tab file): mẫu riêng của bài/cài đặt, không phải nút hành động; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/cinema/renderer/pages/PlayerPage.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/coach/renderer/components/AskTab.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Tập class thẻ nằm trên nút/ô lựa chọn đã ghi ở mục rawButton cùng file (thẻ bấm được); ảnh không lệch"
+    },
+    {
+      "file": "src/modules/coach/renderer/components/OverviewTab.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/coach/renderer/components/ReportDetail.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/coach/renderer/components/ScheduleTab.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Tập class thẻ nằm trên nút/ô lựa chọn đã ghi ở mục rawButton cùng file (thẻ bấm được); ảnh không lệch"
+    },
+    {
+      "file": "src/modules/coach/renderer/components/shared.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/code/renderer/components/JavaCode.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung ô soạn bài (focus-within đổi viền, đệm 4px quanh Textarea/Monaco): mẫu riêng của trình soạn; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/code/renderer/pages/PlacementPage.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Tập class thẻ nằm trên nút/ô lựa chọn đã ghi ở mục rawButton cùng file (thẻ bấm được); ảnh không lệch"
+    },
+    {
+      "file": "src/modules/game/renderer/charts/common.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/game/renderer/components/AchievementsGrid.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/game/renderer/components/AdventureMap.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Khung đặc thù (bảng có tiêu đề dính, bản đồ, mã ghép đôi chữ lớn, thanh nổi dính đáy, khối gập details): Card không có biến thể này; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/game/renderer/components/HeroHeader.tsx",
+      "counter": "rawCard",
+      "limit": 3,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/game/renderer/components/QuestsPanel.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung đặc thù (bảng có tiêu đề dính, bản đồ, mã ghép đôi chữ lớn, thanh nổi dính đáy, khối gập details): Card không có biến thể này; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/game/renderer/components/stats/ActivityFeed.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung đặc thù (bảng có tiêu đề dính, bản đồ, mã ghép đôi chữ lớn, thanh nổi dính đáy, khối gập details): Card không có biến thể này; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/grammar/renderer/components/Drill.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/grammar/renderer/pages/KingdomPage.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Tập class thẻ nằm trên nút/ô lựa chọn đã ghi ở mục rawButton cùng file (thẻ bấm được); ảnh không lệch"
+    },
+    {
+      "file": "src/modules/grammar/renderer/pages/TopicPage.tsx",
+      "counter": "rawCard",
+      "limit": 3,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/ielts/renderer/components/ChartView.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/ielts/renderer/components/Questions.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/ielts/renderer/components/SpeakingRunner.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/ielts/renderer/components/WritingRunner.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung ô soạn bài (focus-within đổi viền, đệm 4px quanh Textarea/Monaco): mẫu riêng của trình soạn; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/ielts/renderer/pages/IeltsPage.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Tập class thẻ nằm trên nút/ô lựa chọn đã ghi ở mục rawButton cùng file (thẻ bấm được); ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/components/kit.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/ExamPage.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/HistoryPage.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Khung đặc thù (bảng có tiêu đề dính, bản đồ, mã ghép đôi chữ lớn, thanh nổi dính đáy, khối gập details): Card không có biến thể này; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/HomePage.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/LearnPage.tsx",
+      "counter": "rawCard",
+      "limit": 3,
+      "reason": "Tập class thẻ nằm trên nút/ô lựa chọn đã ghi ở mục rawButton cùng file (thẻ bấm được); ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/LessonPage.tsx",
+      "counter": "rawCard",
+      "limit": 3,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/ResultPage.tsx",
+      "counter": "rawCard",
+      "limit": 3,
+      "reason": "Khung đặc thù (bảng có tiêu đề dính, bản đồ, mã ghép đôi chữ lớn, thanh nổi dính đáy, khối gập details): Card không có biến thể này; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/istqb/renderer/pages/TutorPage.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Bong bóng hội thoại và khung trò chuyện (góc dưới vuông, chiều cao theo màn): mẫu riêng của Gia sư; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/journey/renderer/components/GoalsPanel.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/journey/renderer/components/SkillGrid.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/journey/renderer/pages/AssessmentPage.tsx",
+      "counter": "rawCard",
+      "limit": 6,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/journey/renderer/pages/JourneyPage.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/journey/renderer/pages/OnboardingPage.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/listening/renderer/components/DictationStage.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/listening/renderer/components/GistStage.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/listening/renderer/components/PlayerBar.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/listening/renderer/components/ShadowStage.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/listening/renderer/components/StageResult.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/reading/renderer/components/BooksSection.tsx",
+      "counter": "rawCard",
+      "limit": 3,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/reading/renderer/components/ChapterExtras.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/reading/renderer/components/Panels.tsx",
+      "counter": "rawCard",
+      "limit": 4,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/reading/renderer/components/ReaderSettings.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/reading/renderer/components/SelectionMenu.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung đặc thù (bảng có tiêu đề dính, bản đồ, mã ghép đôi chữ lớn, thanh nổi dính đáy, khối gập details): Card không có biến thể này; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/reading/renderer/pages/BookChapterPage.tsx",
+      "counter": "rawCard",
+      "limit": 4,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/reading/renderer/pages/ReaderPage.tsx",
+      "counter": "rawCard",
+      "limit": 3,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/speaking/renderer/components/CueCardPractice.tsx",
+      "counter": "rawCard",
+      "limit": 3,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/speaking/renderer/components/Panels.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/speaking/renderer/components/Pronunciation.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Tập class thẻ nằm trên nút/ô lựa chọn đã ghi ở mục rawButton cùng file (thẻ bấm được); ảnh không lệch"
+    },
+    {
+      "file": "src/modules/speaking/renderer/components/ScenarioPractice.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/speaking/renderer/pages/HistoryPage.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung đặc thù (bảng có tiêu đề dính, bản đồ, mã ghép đôi chữ lớn, thanh nổi dính đáy, khối gập details): Card không có biến thể này; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/tutor/renderer/components/ChatView.tsx",
+      "counter": "rawCard",
+      "limit": 5,
+      "reason": "Bong bóng hội thoại và khung trò chuyện (góc dưới vuông, chiều cao theo màn): mẫu riêng của Gia sư; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/tutor/renderer/components/MistakesPanel.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/tutor/renderer/pages/TutorPage.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Bong bóng hội thoại và khung trò chuyện (góc dưới vuông, chiều cao theo màn): mẫu riêng của Gia sư; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/vocabulary/renderer/components/DictionaryPanel.tsx",
+      "counter": "rawCard",
+      "limit": 4,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/vocabulary/renderer/components/PracticePanel.tsx",
+      "counter": "rawCard",
+      "limit": 3,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/vocabulary/renderer/components/StatsHeader.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/vocabulary/renderer/components/WordBank.tsx",
+      "counter": "rawCard",
+      "limit": 3,
+      "reason": "Khung đặc thù (bảng có tiêu đề dính, bản đồ, mã ghép đôi chữ lớn, thanh nổi dính đáy, khối gập details): Card không có biến thể này; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/vocabulary/renderer/components/WordDetail.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/vocabulary/renderer/pages/ReviewPage.tsx",
+      "counter": "rawCard",
+      "limit": 3,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/writing/renderer/components/Editor.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Khung ô soạn bài (focus-within đổi viền, đệm 4px quanh Textarea/Monaco): mẫu riêng của trình soạn; ảnh không lệch"
+    },
+    {
+      "file": "src/modules/writing/renderer/pages/ResultPage.tsx",
+      "counter": "rawCard",
+      "limit": 4,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/renderer/src/components/shell/CommandPalette.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung app (thanh bên, thanh trên, Lệnh nhanh, thông báo): mẫu riêng của khung, đã thống nhất ở GĐ3; ảnh không lệch"
+    },
+    {
+      "file": "src/renderer/src/components/shell/RewardCelebration.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung đặc thù (bảng có tiêu đề dính, bản đồ, mã ghép đôi chữ lớn, thanh nổi dính đáy, khối gập details): Card không có biến thể này; ảnh không lệch"
+    },
+    {
+      "file": "src/renderer/src/components/shell/Shell.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Khung app (thanh bên, thanh trên, Lệnh nhanh, thông báo): mẫu riêng của khung, đã thống nhất ở GĐ3; ảnh không lệch"
+    },
+    {
+      "file": "src/renderer/src/components/shell/Toaster.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung app (thanh bên, thanh trên, Lệnh nhanh, thông báo): mẫu riêng của khung, đã thống nhất ở GĐ3; ảnh không lệch"
+    },
+    {
+      "file": "src/renderer/src/pages/settings/AccountSettings.tsx",
+      "counter": "rawCard",
+      "limit": 4,
+      "reason": "Khung phụ lồng trong thẻ (bg-surface-2: ví dụ, ghi chú, ô số liệu nhỏ, chip từ loại) – Card lồng Card sẽ thêm bóng và đệm 20px; ảnh không lệch"
+    },
+    {
+      "file": "src/renderer/src/pages/settings/TelegramServerPanel.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung đặc thù (bảng có tiêu đề dính, bản đồ, mã ghép đôi chữ lớn, thanh nổi dính đáy, khối gập details): Card không có biến thể này; ảnh không lệch"
+    },
+    {
+      "file": "src/renderer/src/pages/settings/TelegramSettings.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Khung đặc thù (bảng có tiêu đề dính, bản đồ, mã ghép đôi chữ lớn, thanh nổi dính đáy, khối gập details): Card không có biến thể này; ảnh không lệch"
+    },
+    {
       "file": "src/modules/*/renderer/index.tsx",
       "counter": "hex",
       "reason": "Màu logo (brand) trong modeHome.look; màu nhấn đã chuyển sang src/shared/modeAccents.ts (việc 1.1)"
