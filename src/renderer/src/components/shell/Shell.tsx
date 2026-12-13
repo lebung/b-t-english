@@ -1,16 +1,6 @@
 // Khung app: sidebar từ manifest module, thanh trên (tìm kiếm, streak, XP), toast, chúc mừng, phím tắt
 import { AnimatePresence, motion } from 'framer-motion'
-import {
-  Check,
-  ChevronsUpDown,
-  Flame,
-  Heart,
-  Keyboard,
-  Menu,
-  PanelLeftClose,
-  Search,
-  Settings,
-} from 'lucide-react'
+import { Check, ChevronsUpDown, Flame, Heart, Keyboard, Menu, PanelLeftClose, Search, Settings } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { MODULES_RENDERER } from '@modules/registry.renderer'
@@ -21,7 +11,7 @@ import { isGuardedShortcut, requestFocusExit } from '../../lib/focusExit'
 import { useApp } from '../../lib/store'
 import { DEFAULT_MODE, MODES, modeEntry, shortcutsFor } from '../../lib/modes'
 import { activeNavPath } from '../../lib/navSections'
-import { cx, IconButton, Kbd, Modal, useEscapeLayer } from '../ui'
+import { Button, cx, IconButton, Kbd, Modal, useEscapeLayer } from '../ui'
 import { BrandMark } from './BrandMark'
 import { SyncIndicator } from './SyncIndicator'
 import { TopBarIndicator } from './TopBarIndicator'
@@ -73,8 +63,13 @@ function ModeSwitcher({ compact = true }: { compact?: boolean }) {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
   const current = modeEntry(mode).look
-  useEscapeLayer(open, () => setOpen(false))
+  // Esc đóng menu và trả focus về nút chế độ (không rơi về đầu trang)
+  useEscapeLayer(open, () => {
+    setOpen(false)
+    trigger.current?.focus()
+  })
   // Đóng menu khi bấm ra ngoài
   useEffect(() => {
     if (!open) return
@@ -102,6 +97,7 @@ function ModeSwitcher({ compact = true }: { compact?: boolean }) {
   return (
     <div ref={box} className="relative mb-3">
       <button
+        ref={trigger}
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
@@ -196,8 +192,16 @@ function Sidebar() {
   useEffect(() => setExpanded(false), [pathname])
   useEscapeLayer(expanded, () => setExpanded(false))
   // Mục đang sáng luôn nằm trong tầm nhìn của thanh bên (khi thanh bên còn phải cuộn: cửa sổ thấp, dải icon)
+  // Tự cuộn thay vì scrollIntoView: scrollIntoView dời điểm bắt đầu Tab của Chromium vào mục đó, nên Tab đầu tiên
+  // sau khi mở app bỏ qua "Bỏ qua tới nội dung" (PLAN UX 6.2)
   useEffect(() => {
-    navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+    const box = navRef.current
+    const item = box?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!box || !item) return
+    const b = box.getBoundingClientRect()
+    const r = item.getBoundingClientRect()
+    if (r.top < b.top) box.scrollTop -= b.top - r.top
+    else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom
   }, [active, expanded])
   // Class của một mục điều hướng; dải icon (dưới 900px, chưa mở) chỉ hiện icon
   const linkCls = (isActive: boolean) =>
@@ -400,7 +404,7 @@ function TopBar({ onSearch, onShortcuts }: { onSearch: () => void; onShortcuts: 
  * - `app`: thanh bên, thanh trên, cột trang;
  * - `bare`: chỉ nội dung (onboarding);
  * - `focus`: chế độ tập trung (PLAN 2.1) – không thanh bên, thanh trên, ô tìm, chuỗi ngày; trang tự dựng khung bằng
- *   `FocusLayout`. Phím tắt toàn cục không rời trang ngay mà đi qua hộp thoại Thóat của trang.
+ *   `FocusLayout`. Phím tắt toàn cục không rời trang ngay mà đi qua hộp thoại Thoát của trang.
  */
 export type ShellLayout = 'app' | 'bare' | 'focus'
 
@@ -421,7 +425,7 @@ export function Shell({ children, layout = 'app' }: { children: ReactNode; layou
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement
       const typing = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable
-      // Chế độ tập trung: Ctrl+K, Ctrl+,, Ctrl+R, Ctrl+1–9 hỏi qua hộp thoại Thóat rồi mới đi (F1 vẫn mở bảng phím tắt)
+      // Chế độ tập trung: Ctrl+K, Ctrl+,, Ctrl+R, Ctrl+1–9 hỏi qua hộp thoại Thoát rồi mới đi (F1 vẫn mở bảng phím tắt)
       if (layout === 'focus' && isGuardedShortcut(e)) {
         e.preventDefault()
         if (e.repeat) return
@@ -473,14 +477,30 @@ export function Shell({ children, layout = 'app' }: { children: ReactNode; layou
 
   return (
     <div className="flex h-full" data-shell-layout={layout}>
+      {/* Điểm dừng Tab đầu tiên (PLAN UX 6.2): nhảy qua thanh bên và thanh trên vào nội dung trang, chỉ hiện khi có
+          focus; nút phụ (không phải nút chính của trang) */}
+      {!bare && (
+        <Button
+          className="fixed top-2 left-2 z-50 -translate-y-20 shadow-card focus-visible:translate-y-0"
+          onClick={() => document.getElementById('main-scroll')?.focus()}
+          data-testid="skip-to-content"
+        >
+          {L('Skip to content', 'Bỏ qua tới nội dung')}
+        </Button>
+      )}
       {!bare && <Sidebar />}
       <div className="flex min-w-0 flex-1 flex-col">
         {!bare && <TopBar onSearch={() => setPaletteOpen(true)} onShortcuts={() => setShortcutsOpen(true)} />}
         {!bare && <UpdateBanner />}
         {/* Nội dung nằm trên lớp phía trên nền Mica, như Settings của Windows 11 */}
         <main
-          className={cx('flex-1 overflow-y-auto', !bare && 'rounded-tl-control border-t border-l border-line bg-layer')}
+          className={cx(
+            'flex-1 overflow-y-auto outline-none',
+            !bare && 'rounded-tl-control border-t border-l border-line bg-layer',
+          )}
           id="main-scroll"
+          // Đích của "Bỏ qua tới nội dung": nhận focus bằng code, Tab tiếp theo vào điều khiển đầu tiên của trang
+          tabIndex={-1}
         >
           <AnimatePresence mode="wait">
             <motion.div

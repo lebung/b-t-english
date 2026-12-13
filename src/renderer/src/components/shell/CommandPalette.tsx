@@ -95,6 +95,9 @@ export function CommandPalette({
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
+  // Enter gõ khi kết quả của chữ vừa gõ chưa về (debounce + IPC): nhớ lại, mở dòng đầu khi kết quả về
+  const enterPending = useRef(false)
+  const [resultsFor, setResultsFor] = useState('')
   const entry = modeEntry(mode)
 
   // Mở bảng thì xóa ô tìm, đọc "Mở gần đây" và focus vào input
@@ -105,6 +108,7 @@ export function CommandPalette({
       setSearched(false)
       setRecent(readRecent())
       setActive(0)
+      enterPending.current = false
       setTimeout(() => inputRef.current?.focus(), 30)
     }
   }, [open])
@@ -125,6 +129,7 @@ export function CommandPalette({
         .then((r) => {
           if (alive) {
             setResults(r)
+            setResultsFor(q)
             setSearched(true)
             setActive(0)
           }
@@ -243,6 +248,15 @@ export function CommandPalette({
   }, [q, results, recent, mode, L, tx, entry])
 
   const items = groups.flatMap((g) => g.items)
+  const stale = !!q.trim() && resultsFor !== q
+
+  useEffect(() => {
+    if (!enterPending.current || stale) return
+    enterPending.current = false
+    items[0]?.run()
+    // Chỉ chạy khi kết quả của chữ đang gõ vừa về
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stale, results])
 
   // Giữ dòng đang chọn trong tầm nhìn khi đi bằng phím mũi tên
   useEffect(() => {
@@ -273,6 +287,8 @@ export function CommandPalette({
               <Search className="size-5 text-faint" />
               <input
                 ref={inputRef}
+                // Focus ngay khi bảng hiện: gõ liền sau Ctrl+K không rơi chữ vào trang bên dưới
+                autoFocus
                 value={q}
                 maxLength={100}
                 onChange={(e) => setQ(e.target.value)}
@@ -283,7 +299,10 @@ export function CommandPalette({
                   } else if (e.key === 'ArrowUp') {
                     e.preventDefault()
                     setActive((a) => Math.max(0, a - 1))
-                  } else if (e.key === 'Enter') items[active]?.run()
+                  } else if (e.key === 'Enter') {
+                    if (stale) enterPending.current = true
+                    else items[active]?.run()
+                  }
                 }}
                 placeholder={tx(entry.shell.search)}
                 aria-label={L('Search', 'Tìm kiếm')}
