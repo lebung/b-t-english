@@ -171,8 +171,9 @@
   /* <pre> and <code> (Tailwind preflight) use a real code face; .font-mono above stays on the UI font for IPA. */
   --default-mono-font-family: 'Cascadia Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
   /* Type ramp by role (PLAN 4.2), in rem so spacing and text keep their ratio; body stays 14 px on <body>, the
-     root size never changes. caption is the smallest size allowed. text-xs/sm/base/xl map to caption/body/body-lg/
-     subtitle; the other Tailwind sizes stay until their screen is redone. */
+     root size never changes. caption is the smallest size allowed. GĐ6 (6.1): the default Tailwind sizes are reset,
+     so text-sm, text-lg, text-2xl… no longer exist and only the roles below generate a class. */
+  --text-*: initial;
   --text-caption: 0.75rem;
   --text-caption--line-height: calc(16 / 12);
   --text-footnote: 0.8125rem;
@@ -197,15 +198,20 @@
   --shadow-card: var(--shadow);
   /* Fluent corner radii by role (PLAN 4.4): rounded-control 4 px (buttons, inputs, square chips),
      rounded-card 8 px (cards, dialogs, sheets, popovers); rounded-full only for avatars, dots, pills, round buttons.
-     The old names stay mapped to their role until ui_census counts no old radius name. */
+     GĐ6 (6.1): the old names (rounded-sm…3xl) are reset, so a leftover gets no class instead of a Tailwind default. */
+  --radius-*: initial;
   --radius-control: 4px;
   --radius-card: 8px;
-  --radius-sm: var(--radius-control);
-  --radius-md: var(--radius-control);
-  --radius-lg: var(--radius-control);
-  --radius-xl: 6px; /* mixed role (frame or control): no longer used, kept so a leftover never falls back to 12 px */
-  --radius-2xl: var(--radius-card);
-  --radius-3xl: var(--radius-card);
+  /* Temporary, only for src/modules/istqb/renderer/components/TutorAnswer.tsx (edited in another session, listed in
+     scripts/ui_allowlist.json): text-xs/sm and rounded-md/lg/2xl at their role values. Remove these seven lines once
+     that file uses caption/body and rounded-control/card; ui_census blocks any other use. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(16 / 12);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(20 / 14);
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-2xl: 8px;
   /* Page widths (PLAN 4.3): wide is the Shell column (max-w-6xl); page-reading is the narrow page for lessons,
      practice and task screens, left-aligned so the page header keeps the same left edge; reading caps running text
      at about 73 Vietnamese characters at 16 px. */

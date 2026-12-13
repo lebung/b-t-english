@@ -2,6 +2,12 @@
   "_doc": "Danh sách cho phép cho ui_census.py và ui_names_scan.py (PLAN việc 0.4 và 1.8). Mỗi mục: file (glob, ** = nhiều thư mục), counter (tên bộ đếm, danh sách, hoặc *), reason. Tùy chọn: match (regex trên mẫu bắt được, với names là tên cấm), limit (số chỗ tối đa được miễn trong mỗi file).",
   "entries": [
     {
+      "file": "src/modules/istqb/renderer/components/TutorAnswer.tsx",
+      "counter": ["twText", "oldRadius", "arbText"],
+      "limit": 4,
+      "reason": "Tạm (GĐ6 6.1): file đang do phiên khác sửa nên chưa đổi sang vai trò (text-xs/sm, text-[15px], rounded-md/lg/2xl); styles.css máy tính giữ tạm text-xs/sm, rounded-md/lg/2xl bằng giá trị vai trò. Đổi sang caption/body/body-lg, rounded-control/card rồi xóa mục này và năm token tạm khi file đó được commit"
+    },
+    {
       "file": "src/modules/*/renderer/index.tsx",
       "counter": "hex",
       "reason": "Màu logo (brand) trong modeHome.look; màu nhấn đã chuyển sang src/shared/modeAccents.ts (việc 1.1)"

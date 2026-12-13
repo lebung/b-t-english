@@ -34,6 +34,13 @@ const HARD_ZERO = {
   'census.phone.scrollTo': 'GĐ1c',
   'census.desktop.hex': 'GĐ6',
   'census.phone.hex': 'GĐ6',
+  // GĐ6 việc 6.1: cỡ chữ chỉ theo vai trò (styles.css đặt --text-*: initial), chỉ tên bo góc theo vai trò
+  'census.desktop.twText': 'GĐ6',
+  'census.phone.twText': 'GĐ6',
+  'census.desktop.arbText': 'GĐ6',
+  'census.phone.arbText': 'GĐ6',
+  'census.desktop.oldRadius': 'GĐ6',
+  'census.phone.oldRadius': 'GĐ6',
 }
 const hardActive = (k) => k in HARD_ZERO && PHASES.indexOf(HARD_ZERO[k]) <= PHASES.indexOf(HARD_PHASE)
 

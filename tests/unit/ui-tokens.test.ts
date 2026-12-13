@@ -38,7 +38,7 @@ export function parseCss(src: string): Blocks {
     if (!body.includes('{')) {
       const decls = out.get(selector) ?? new Map<string, string>()
       for (const d of splitDecls(body)) {
-        const m = /^\s*(--[\w-]+)\s*:\s*([\s\S]+?)\s*$/.exec(d)
+        const m = /^\s*(--[\w*-]+)\s*:\s*([\s\S]+?)\s*$/.exec(d)
         if (m?.[1] && m[2]) decls.set(m[1], m[2].replace(/\s+/g, ' '))
       }
       out.set(selector, decls)
@@ -100,7 +100,7 @@ const DESKTOP_ONLY = [
   '--chevron',
   '--display-font',
   '--shadow-flyout',
-  // Tên bo góc cũ (PLAN 4.4): điện thoại đã xóa ở GĐ6 6.1; máy tính giữ tới khi số đếm của nó về 0
+  // Tên bo góc cũ (PLAN 4.4): điện thoại đã xóa ở GĐ6 6.1; máy tính chỉ còn md/lg/2xl tạm cho TutorAnswer.tsx (phiên khác)
   '--radius-sm',
   '--radius-md',
   '--radius-lg',
@@ -139,8 +139,10 @@ describe('token dùng chung giữa máy tính và điện thoại', () => {
     })
   }
 
-  it('@theme: cùng ánh xạ màu, bo góc, bóng', () => {
-    expect(compareTokens(theme(desk), theme(phone), (k) => /^--(color|radius|shadow)-/.test(k))).toEqual([])
+  // Bo góc chỉ so tên theo vai trò: tên cũ (sm…3xl) mỗi bản xóa ở GĐ6 theo tiến độ riêng (việc 6.1)
+  it('@theme: cùng ánh xạ màu, bo góc theo vai trò, bóng', () => {
+    const keep = (k: string) => /^--(color-|shadow-|radius-(control|card)$)/.test(k)
+    expect(compareTokens(theme(desk), theme(phone), keep)).toEqual([])
   })
 
   it('bo góc theo vai trò: control 4px, card 8px (PLAN 4.4)', () => {
@@ -153,8 +155,8 @@ describe('token dùng chung giữa máy tính và điện thoại', () => {
 
   it('điện thoại: chỉ còn bo góc theo vai trò, thang bo góc mặc định của Tailwind đã xóa (GĐ6 6.1)', () => {
     const t = theme(phone)
-    expect([...t.keys()].filter((k) => k.startsWith('--radius-')).sort()).toEqual(['--radius-card', '--radius-control'])
-    expect(read('web/src/styles.css')).toMatch(/--radius-\*:\s*initial;/)
+    expect([...t.keys()].filter((k) => /^--radius-[\w-]+$/.test(k)).sort()).toEqual(['--radius-card', '--radius-control'])
+    expect(t.get('--radius-*')).toBe('initial')
   })
 
   it('--font-sans của điện thoại vẫn có -apple-system (iPhone không có Segoe UI)', () => {
@@ -212,12 +214,15 @@ const PHONE_ROLES: Record<string, Role> = {
   tab: [11, 14],
 }
 
+// Máy tính: text-xs/sm còn khai báo tạm cho TutorAnswer.tsx (phiên khác đang sửa, xem styles.css); không phải vai trò
+const DESKTOP_LEGACY_TEXT = ['xs', 'sm']
+
 const roles = (b: Blocks) => {
   const t = theme(b)
   const names = new Set<string>()
   for (const k of t.keys()) {
     const m = /^--text-([\w-]+?)(?:--[\w-]+)?$/.exec(k)
-    if (m?.[1]) names.add(m[1])
+    if (m?.[1] && !(b === desk && DESKTOP_LEGACY_TEXT.includes(m[1]))) names.add(m[1])
   }
   return { t, names: [...names].sort() }
 }
@@ -249,6 +254,18 @@ describe('thang chữ theo vai trò', () => {
 
   it('điện thoại: thang cỡ mặc định của Tailwind (text-xs…9xl) đã xóa, chỉ còn vai trò (GĐ6 6.1)', () => {
     expect(read('web/src/styles.css')).toMatch(/@theme static \{\s*--text-\*:\s*initial;/)
+  })
+
+  it('máy tính (GĐ6 6.1): @theme xóa cỡ Tailwind mặc định và tên bo góc cũ, chỉ còn chỗ tạm của TutorAnswer', () => {
+    const t = theme(desk)
+    expect(t.get('--text-*')).toBe('initial')
+    expect(t.get('--radius-*')).toBe('initial')
+    const radius = [...t.keys()].filter((k) => /^--radius-[\w-]+$/.test(k)).sort()
+    expect(radius).toEqual(['--radius-2xl', '--radius-card', '--radius-control', '--radius-lg', '--radius-md'])
+    // Cỡ tạm bằng đúng vai trò tương ứng (xs = caption, sm = body); bo góc tạm bằng control/card
+    expect(t.get('--text-xs')).toBe(t.get('--text-caption'))
+    expect(t.get('--text-sm')).toBe(t.get('--text-body'))
+    expect([t.get('--radius-md'), t.get('--radius-lg'), t.get('--radius-2xl')]).toEqual(['4px', '4px', '8px'])
   })
 
   it('điện thoại mức "Nhỏ" (gốc 14,4px): chữ không dưới 12px, ô nhập (body-lg) không dưới 16px', () => {
