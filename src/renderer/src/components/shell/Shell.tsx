@@ -156,7 +156,8 @@ function ModeSwitcher({ compact = true }: { compact?: boolean }) {
                     <ModeIcon className="size-3.5" style={{ color: `var(--mode-${m.id})` }} />
                     {tx(m.look.name)}
                   </span>
-                  <span className="block truncate text-caption text-muted">{tx(m.look.desc)}</span>
+                  {/* Mô tả xuống dòng thay vì bị cắt (bản tiếng Anh dài hơn khung 288px, PLAN UX 6.5) */}
+                  <span className="block text-caption text-muted">{tx(m.look.desc)}</span>
                 </span>
                 {on && <Check className="size-4 shrink-0 text-accent" />}
               </button>

@@ -4,7 +4,8 @@
 // Mã kiểm thử theo tiền tố (`testIdPrefix`), ISTQB giữ "istqb-…" như trước khi tách.
 import { ArrowLeft, ArrowRight, Clock, Flag, Send } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
-import { READ_SIZE_LABEL, READ_SIZES, useReadSize } from '../../lib/readSize'
+import { useL } from '../../i18n'
+import { READ_SIZE_LABEL, READ_SIZES, type ReadSize, useReadSize } from '../../lib/readSize'
 import { Button, cx, Kbd, SegmentedControl } from '../ui'
 
 /** Chữ dùng chung của màn làm bài. */
@@ -201,6 +202,8 @@ export function OptionList({
   testIdPrefix?: string
 }) {
   const lg = size === 'lg'
+  // Nhãn xem lại theo ngôn ngữ giao diện (bài học tiếng Anh dùng cùng OptionList, PLAN UX 6.5)
+  const L = useL()
   return (
     <div className={lg ? 'space-y-2.5' : 'space-y-2'} role={select > 1 ? 'group' : 'radiogroup'}>
       {options.map((o) => {
@@ -246,10 +249,10 @@ export function OptionList({
             <span className="min-w-0 flex-1 pt-px">{o.text}</span>
             {state === 'key' && (
               <span className="shrink-0 text-caption font-semibold text-success">
-                {on ? 'Bạn chọn đúng' : 'Đáp án đúng'}
+                {on ? L('Your answer – correct', 'Bạn chọn đúng') : L('Correct answer', 'Đáp án đúng')}
               </span>
             )}
-            {state === 'wrong' && <span className="shrink-0 text-caption font-semibold text-danger">Bạn chọn</span>}
+            {state === 'wrong' && <span className="shrink-0 text-caption font-semibold text-danger">{L('Your answer', 'Bạn chọn')}</span>}
           </button>
         )
       })}
@@ -469,17 +472,25 @@ export function useExamKeys(h: ExamKeyHandlers) {
   }, [])
 }
 
+// Tên cỡ khi giao diện tiếng Anh (bản Việt ở READ_SIZES)
+const READ_SIZE_EN: Record<ReadSize, string> = { md: 'Normal', lg: 'Large', xl: 'Extra large' }
+
 // Chọn cỡ chữ đề (Vừa / Lớn / Rất lớn); cùng giá trị với Cài đặt › Giao diện, đổi là áp ngay
 export function ReadSizePicker({ compact, className }: { compact?: boolean; className?: string }) {
   const [size, setSize] = useReadSize()
+  const L = useL()
   return (
     <div className={cx(compact ? 'space-y-1.5' : undefined, className)}>
-      {compact && <div className="text-caption font-semibold text-muted">Cỡ chữ đề</div>}
+      {compact && <div className="text-caption font-semibold text-muted">{L('Text size', 'Cỡ chữ đề')}</div>}
       <SegmentedControl
-        label={READ_SIZE_LABEL}
+        label={L('Exam and reading text size', READ_SIZE_LABEL)}
         value={size}
         onChange={setSize}
-        items={READ_SIZES.map((s) => ({ value: s.value, label: s.label, testId: `read-size-${s.value}` }))}
+        items={READ_SIZES.map((s) => ({
+          value: s.value,
+          label: L(READ_SIZE_EN[s.value], s.label),
+          testId: `read-size-${s.value}`,
+        }))}
       />
     </div>
   )

@@ -4,8 +4,12 @@
 // Luật chọn việc: pickNextStep trong ./nextStep. StatStrip (dòng số liệu) đi ngay sau thẻ này khi cần.
 import { ArrowRight, PlayCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useL } from '../../i18n'
 import { Button, Card } from '../ui'
 import { NEXT_STEP_TEXT, type NextStepKind } from './nextStep'
+
+// Nhãn đầu thẻ khi giao diện tiếng Anh (bản Việt ở NEXT_STEP_TEXT, dùng chung hai nền tảng)
+const EYEBROW_EN: Record<NextStepKind, string> = { resume: 'In progress', plan: 'Next up', setup: 'Set up' }
 
 /** Nút chính của thẻ (luôn là nút primary duy nhất của màn đầu). */
 export interface NextStepAction {
@@ -60,6 +64,7 @@ export function NextStepCard({
   testId = 'next-step',
 }: NextStepCardProps) {
   const shown = links.slice(0, NEXT_STEP_TEXT.maxLinks)
+  const L = useL()
   return (
     <Card tone="accent" padding="sm" data-testid={testId} data-kind={kind}>
       <section aria-labelledby={`${testId}-title`} className="flex items-start gap-4">
@@ -72,7 +77,7 @@ export function NextStepCard({
         {/* Khối chữ giữ ít nhất 16rem: thiếu chỗ thì hàng nút xuống dưới, thẳng mép trái với chữ */}
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-3">
           <div className="min-w-64 flex-1">
-            <p className="text-caption font-semibold text-accent">{eyebrow ?? NEXT_STEP_TEXT.eyebrow[kind]}</p>
+            <p className="text-caption font-semibold text-accent">{eyebrow ?? L(EYEBROW_EN[kind], NEXT_STEP_TEXT.eyebrow[kind])}</p>
             <h2 id={`${testId}-title`} className="mt-0.5 text-body-lg font-semibold" data-testid={`${testId}-text`}>
               {title}
             </h2>

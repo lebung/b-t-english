@@ -181,7 +181,7 @@ function LessonTile({ l, highlight, onOpen }: { l: PronLessonSummary; highlight:
       <Icon className={cx('size-4 shrink-0', l.completed ? 'text-success' : 'text-muted')} />
       <div className="min-w-0 flex-1">
         <div className="line-clamp-2 text-body font-medium" title={pronLessonTitle(l, lang)}>
-          {pronLessonTitle(l, lang)}
+          <NoBreakIpa text={pronLessonTitle(l, lang)} />
         </div>
         <div className="text-caption text-faint">
           {/* Tên bài đã nói Luyện/Bài kiểm tra: dòng phụ chỉ còn số từ (không lặp, PLAN 4.11) */}
@@ -200,5 +200,22 @@ function LessonTile({ l, highlight, onOpen }: { l: PronLessonSummary; highlight:
         <Badge tone="warning">{Math.round(l.bestScore * 100)}%</Badge>
       ) : null}
     </button>
+  )
+}
+
+// Ký hiệu IPA "/æ/" không bị ngắt dòng sau dấu "/" ("Practice A — /" rồi "æ/" ở dòng sau, PLAN UX 6.5)
+function NoBreakIpa({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\/[^/\s]+\/)/).map((part, i) =>
+        i % 2 ? (
+          <span key={i} className="whitespace-nowrap">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
   )
 }

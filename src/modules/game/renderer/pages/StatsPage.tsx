@@ -90,7 +90,8 @@ function Kpis({ stats }: { stats: StatsOverview }) {
     },
     {
       id: 'cinema',
-      label: L('Interactive stories', 'Truyện tương tác'),
+      // Ô hẹp (5 cột ở 1024): tên ngắn để không bị cắt "Truyện tương t…" (PLAN UX 6.5)
+      label: L('Stories', 'Truyện'),
       value: fmt.number(t.cinemaScenes),
       icon: <Clapperboard />,
       sub: L(
