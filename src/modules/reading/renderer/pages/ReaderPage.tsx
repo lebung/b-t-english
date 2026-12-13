@@ -56,6 +56,7 @@ import { READER_THEMES, ReaderSettingsBar, SavedMarkLegend, useReaderPrefs } fro
 import { HIGHLIGHT_CLASS, SelectionMenu, type TextSelection } from '../components/SelectionMenu'
 import { CATEGORY_META, formatClock, splitParagraphs } from '../components/shared'
 import { segmentByHighlights } from '../lib/highlights'
+import { scrollBehavior } from '@/lib/motion'
 
 const LEVEL_WPM = { A1: 70, A2: 90, B1: 120, B2: 150, C1: 180, C2: 210 } as const
 
@@ -154,7 +155,7 @@ function Reader({ view }: { view: PassageView }) {
   }
   const bookmarkIdx = bookmark ? Number(bookmark.position.replace(/^p/, '')) : -1
   const jumpTo = (idx: number) =>
-    document.getElementById(`para-${idx}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    document.getElementById(`para-${idx}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })
 
   const articleRef = useRef<HTMLDivElement>(null)
   const [sel, setSel] = useState<TextSelection | null>(null)
@@ -261,7 +262,7 @@ function Reader({ view }: { view: PassageView }) {
   const finishReading = () => {
     setPhase('quiz')
     window.setTimeout(
-      () => document.getElementById('reading-quiz')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      () => document.getElementById('reading-quiz')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }),
       50,
     )
   }

@@ -31,6 +31,7 @@ import { CATEGORY_LABEL, MODE_LIST, MODES } from '../lib/modes'
 import { MistakesPanel } from './MistakesPanel'
 import { MODE_ICONS } from './modeIcons'
 import { RichText } from './RichText'
+import { scrollBehavior } from '@/lib/motion'
 
 // Khung chat của một hội thoại
 export function ChatView({
@@ -67,7 +68,7 @@ export function ChatView({
 
   useEffect(() => {
     const el = scrollRef.current
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: scrollBehavior() })
   }, [messages.length, pending])
 
   useEffect(() => {

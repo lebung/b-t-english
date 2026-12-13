@@ -20,6 +20,7 @@ import { useApi } from '@/lib/api'
 import type { CriterionResult, ReviewItem, SectionResult } from '../../contract'
 import { bandTone, fmtBand, parseRunId, SKILL_META, SKILLS } from '../lib'
 import { ieltsNextStep } from '../resultNext'
+import { scrollBehavior } from '@/lib/motion'
 
 // Trang kết quả một phần
 export default function ResultPage() {
@@ -281,7 +282,7 @@ function Review({
     if (filter === 'wrong' && it.correct) setFilter('all')
     setCurrent(j)
     requestAnimationFrame(() =>
-      document.getElementById(`ielts-review-${it.n}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
+      document.getElementById(`ielts-review-${it.n}`)?.scrollIntoView({ block: 'start', behavior: scrollBehavior() }),
     )
   }
   return (

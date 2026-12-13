@@ -8,6 +8,7 @@ import type { ModuleNavItem } from '@modules/types.renderer'
 import type { AppMode } from '@shared/types'
 import { useL, useTx } from '../../i18n'
 import { isGuardedShortcut, requestFocusExit } from '../../lib/focusExit'
+import { usePrefersReducedMotion } from '../../lib/motion'
 import { useApp } from '../../lib/store'
 import { DEFAULT_MODE, MODES, modeEntry, shortcutsFor } from '../../lib/modes'
 import { activeNavPath } from '../../lib/navSections'
@@ -412,6 +413,7 @@ export type ShellLayout = 'app' | 'bare' | 'focus'
 export function Shell({ children, layout = 'app' }: { children: ReactNode; layout?: ShellLayout }) {
   const L = useL()
   const bare = layout !== 'app'
+  const motionOff = usePrefersReducedMotion()
   const navigate = useNavigate()
   const nav = useNav()
   const mode = useAppMode()
@@ -505,7 +507,8 @@ export function Shell({ children, layout = 'app' }: { children: ReactNode; layou
           <AnimatePresence mode="wait">
             <motion.div
               key={layout}
-              initial={{ opacity: 0 }}
+              // Giảm chuyển động: không chuyển trang – trang mới hiện thẳng, không qua một khung hình mờ (PLAN UX 6.3)
+              initial={motionOff ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               className={bare ? 'h-full' : cx(PAGE_COLUMN, 'py-8 max-[900px]:py-5')}
             >

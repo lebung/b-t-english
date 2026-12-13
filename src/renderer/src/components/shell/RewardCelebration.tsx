@@ -1,8 +1,10 @@
-// Hiện XP nhận được dạng toast và khoảnh khắc lớn (lên cấp, thành tựu, nhiệm vụ) dạng thẻ chúc mừng
+// Hiện XP nhận được và nhiệm vụ ngày dạng toast; chỉ cột mốc lớn (lên cấp, thành tích) mới bật thẻ chúc mừng che màn hình.
+// Nhiệm vụ ngày hay xong ngay giữa phiên ôn thẻ: chặn bằng hộp phải bấm 'Tiếp tục' làm đứt nhịp học (PLAN UX 6.3, d-shell-ds-21).
 import { AnimatePresence, motion } from 'framer-motion'
 import { Award, Check, PartyPopper, ScrollText, Star } from 'lucide-react'
 import { useCallback, useEffect, useRef } from 'react'
 import { useL } from '../../i18n'
+import { usePrefersReducedMotion } from '../../lib/motion'
 import { useApp } from '../../lib/store'
 import type { Reward } from '@shared/types'
 import { Button, useEscapeLayer } from '../ui'
@@ -12,7 +14,7 @@ const CONFETTI_COLORS = ['var(--accent)', 'var(--accent-2)', '#fbbf24', '#f472b6
 // Hiệu ứng pháo giấy
 function Confetti() {
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" data-testid="reward-confetti">
       {Array.from({ length: 36 }, (_, i) => (
         <motion.span
           key={i}
@@ -32,7 +34,8 @@ function Confetti() {
   )
 }
 
-const isBig = (r: Reward) => r.levelUp !== null || r.achievementsUnlocked.length > 0 || r.questsCompleted.length > 0
+// Cột mốc lớn: lên cấp hoặc mở thành tích. Nhiệm vụ ngày đi cùng cột mốc vẫn được liệt kê trong thẻ.
+const isBig = (r: Reward) => r.levelUp !== null || r.achievementsUnlocked.length > 0
 
 // Toast XP và thẻ chúc mừng
 export function RewardCelebration() {
@@ -44,6 +47,9 @@ export function RewardCelebration() {
   const lang = useApp((s) => s.settings?.uiLanguage ?? 'vi')
   const current = rewards[0]
   const big = !!current && isBig(current)
+  // Giảm chuyển động: thẻ và nền hiện thẳng (không qua khung hình đầu mờ/thu nhỏ), không pháo giấy; đóng cũng tức thì
+  // nhờ skipAnimations ở App.tsx
+  const still = usePrefersReducedMotion()
 
   // Nhấp đúp hoặc giữ Esc không được bỏ thẻ kế khi chưa thấy: mỗi thẻ bỏ qua đóng trong 400 ms đầu
   const shownAt = useRef(0)
@@ -57,32 +63,41 @@ export function RewardCelebration() {
   // Số thẻ chúc mừng còn chờ sau thẻ này (có thể nhiều thành tựu cùng lúc)
   const remaining = rewards.slice(1).filter(isBig).length
 
-  // Thẻ nhỏ: hiện toast XP rồi chuyển thẻ kế
+  // Thẻ nhỏ: hiện toast (nhiệm vụ ngày vừa xong, hoặc XP) rồi chuyển thẻ kế – không chặn bài đang làm
   useEffect(() => {
     if (current && !big) {
-      if (current.xpGained >= 5) toast({ kind: 'xp', title: `+${current.xpGained} XP` })
+      if (current.questsCompleted.length > 0) {
+        const names = current.questsCompleted.map((q) => (lang === 'vi' ? q.titleVi : q.title)).join(', ')
+        toast({
+          kind: 'xp',
+          title: `${L('Quest complete', 'Xong nhiệm vụ')}: ${names}`,
+          body: `+${current.xpGained} XP`,
+        })
+      } else if (current.xpGained >= 5) toast({ kind: 'xp', title: `+${current.xpGained} XP` })
       shift()
     }
-  }, [current, big, shift, toast])
+  }, [current, big, shift, toast, lang, L])
 
   return (
     <AnimatePresence>
       {current && big && (
         <motion.div
           className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50"
-          initial={{ opacity: 0 }}
+          initial={still ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={next}
+          data-testid="reward-backdrop"
         >
           <motion.div
             className="relative max-h-[90vh] w-full max-w-sm overflow-x-hidden overflow-y-auto rounded-card border border-line-strong bg-surface p-8 text-center shadow-card"
-            initial={{ scale: 0.8, y: 20 }}
+            initial={still ? false : { scale: 0.8, y: 20 }}
             animate={{ scale: 1, y: 0 }}
             transition={{ type: 'spring', stiffness: 260, damping: 18 }}
             onClick={(e) => e.stopPropagation()}
+            data-testid="reward-card"
           >
-            <Confetti />
+            {!still && <Confetti />}
             <div className="relative">
               <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-card bg-accent text-accent-ink">
                 {current.levelUp ? (

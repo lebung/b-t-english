@@ -50,6 +50,7 @@ import { formatClock, splitParagraphs } from '../components/shared'
 import { segmentByHighlights } from '../lib/highlights'
 import { useChapterPosition } from '../lib/chapterPosition'
 import { READ_ALONG_RATES, useReadAlong } from '../lib/readAlong'
+import { scrollBehavior } from '@/lib/motion'
 
 // Từ số đoạn này, đoạn ngoài màn hình chưa dàn trang tới khi cuộn gần
 const LONG_CHAPTER = 80
@@ -157,7 +158,7 @@ function Chapter({ view }: { view: BookChapterView }) {
   useEffect(() => {
     if (jump === null) return
     const t = window.setTimeout(
-      () => document.getElementById(`para-${jump}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+      () => document.getElementById(`para-${jump}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' }),
       60,
     )
     const t2 = window.setTimeout(() => setFlash(null), 2600)
@@ -173,7 +174,7 @@ function Chapter({ view }: { view: BookChapterView }) {
   )
   const resume = () => {
     if (resumeAt === null) return
-    document.getElementById(`para-${resumeAt}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document.getElementById(`para-${resumeAt}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
     setResumeAt(null)
   }
   useEffect(() => {
@@ -234,7 +235,7 @@ function Chapter({ view }: { view: BookChapterView }) {
   }
   const jumpToHighlight = (h: ReadingHighlight) => {
     const i = paragraphs.findIndex((p) => p.toLowerCase().includes(h.text.toLowerCase()))
-    if (i >= 0) document.getElementById(`para-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    if (i >= 0) document.getElementById(`para-${i}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })
   }
 
   const [explainOpen, setExplainOpen] = useState(false)
@@ -265,7 +266,7 @@ function Chapter({ view }: { view: BookChapterView }) {
       void refreshGame()
     }
     window.setTimeout(
-      () => document.getElementById('chapter-result')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+      () => document.getElementById('chapter-result')?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' }),
       50,
     )
   }

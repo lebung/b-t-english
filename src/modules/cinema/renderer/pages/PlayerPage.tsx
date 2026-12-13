@@ -42,7 +42,7 @@ import {
 import { useL } from '@/i18n'
 import { api, toApiError, useApi, type ApiError } from '@/lib/api'
 import { speak, stopSpeaking } from '@/lib/audio'
-import { useApp } from '@/lib/store'
+import { usePrefersReducedMotion } from '@/lib/motion'
 import {
   initPlayer,
   playerReducer,
@@ -137,7 +137,8 @@ const ENDING = {
 function Player({ story, source, initial }: { story: CinemaStory; source: 'builtin' | 'ai'; initial: StoryProgress }) {
   const L = useL()
   const navigate = useNavigate()
-  const reduceMotion = useApp((s) => s.settings?.reduceMotion ?? false)
+  // Giảm chuyển động của Windows hoặc của Cài đặt: chữ hiện ngay, cảnh đứng yên, chuyển cảnh không mờ dần
+  const reduceMotion = usePrefersReducedMotion()
   const reducer = useCallback((s: PlayerState, a: PlayerAction) => playerReducer(story, s, a), [story])
   const [state, dispatch] = useReducer(reducer, undefined, () =>
     initPlayer(story, initial.currentSceneId, initial.path, !!initial.completedAt),

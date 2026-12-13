@@ -20,6 +20,7 @@ import { onSpeakingChange, speakSequence, stopSpeaking } from '@/lib/audio'
 import type { ListeningPartView, ReadingPassageView, SectionView } from '../../contract'
 import { loadSectionRun, saveSectionRun, useExamClock } from '../lib'
 import { AnswerGrid, QuestionGroupView, type Answers } from './Questions'
+import { scrollBehavior } from '@/lib/motion'
 
 type Objective = Extract<SectionView, { skill: 'listening' | 'reading' }>
 type Page = ListeningPartView | ReadingPassageView
@@ -156,7 +157,7 @@ export function ObjectiveRunner({
           .querySelector(
             `[data-testid="ielts-answer-${n}"], [data-testid^="ielts-answer-${n}-"], [data-testid="ielts-q-${n}"]`,
           )
-          ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+          ?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' }),
       60,
     )
   // Đổi Part/bài đọc; đang phát tiếng thì hỏi lại trước

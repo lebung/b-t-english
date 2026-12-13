@@ -13,6 +13,7 @@ import type { RecordingAnalysis, RoleplayReply, SpeakingPromptView } from '../..
 import { analysisOf, formatClock, noKeyError, sumAnalyses, transcribeSafe } from '../lib/shared'
 import { FeedbackPanel, MetricsPanel } from './Panels'
 import { SessionSummary } from './SessionSummary'
+import { scrollBehavior } from '@/lib/motion'
 
 interface Msg {
   role: 'user' | 'assistant'
@@ -48,7 +49,7 @@ export function RoleplayPractice({
   const endRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    endRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' })
   }, [messages, thinking])
 
   useEffect(() => {

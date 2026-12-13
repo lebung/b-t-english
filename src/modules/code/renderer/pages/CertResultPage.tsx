@@ -25,6 +25,7 @@ import { CERT_EXAM, type CertMockResult } from '../../shared/cert'
 import { previousMock } from '../certRuns'
 import { CertAiHelp } from '../components/CertAiHelp'
 import { CertQuestionCard } from '../components/CertQuestion'
+import { scrollBehavior } from '@/lib/motion'
 
 const mins = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
@@ -81,7 +82,7 @@ export default function CertResultPage() {
     if (filter === 'wrong' && data.review[j]?.correct) setFilter('all')
     setCurrent(j)
     requestAnimationFrame(() =>
-      document.getElementById(`cert-review-${j}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
+      document.getElementById(`cert-review-${j}`)?.scrollIntoView({ block: 'start', behavior: scrollBehavior() }),
     )
   }
 

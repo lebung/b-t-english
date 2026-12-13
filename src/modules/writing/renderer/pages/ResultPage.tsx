@@ -41,6 +41,7 @@ import { useApp } from '@/lib/store'
 import type { AiFailure, WritingRecheck, WritingSubmissionView } from '../../contract'
 import { CATEGORY_LABELS, Checklist, DiffView, MetricsPanel, SCORE_LABELS, taskMeta } from '../components/shared'
 import { matchGrammarTopic } from '../lib/studyTopics'
+import { scrollBehavior } from '@/lib/motion'
 
 interface NavState {
   aiError?: AiFailure | null
@@ -107,7 +108,7 @@ function Result({
   const focusEditor = useCallback((snippet?: string) => {
     const el = editorRef.current
     if (!el) return
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })
     el.focus({ preventScroll: true })
     if (!snippet) return
     let at = el.value.indexOf(snippet)
@@ -281,7 +282,7 @@ function FeedbackView({
   const score = view.score ?? 0
 
   useEffect(() => {
-    if (selected !== null) errorRefs.current[selected]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    if (selected !== null) errorRefs.current[selected]?.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' })
   }, [selected])
 
   // Lưu từ vựng gợi ý vào sổ từ

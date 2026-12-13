@@ -5,6 +5,7 @@ import { matchRoutes, Navigate, Route, Routes, useLocation, useNavigate } from '
 import { MODULES_RENDERER } from '@modules/registry.renderer'
 import { applyModeTheme, modeEntry } from './lib/modes'
 import { announceModeSwitch } from './lib/modeSwitch'
+import { usePrefersReducedMotion } from './lib/motion'
 import { applyReadSize, readReadSize } from './lib/readSize'
 import type { Reward } from '@shared/types'
 import { ErrorBoundary } from './components/shell/ErrorBoundary'
@@ -172,8 +173,11 @@ export function App() {
   const [error, setError] = useState<string | null>(null)
   const location = useLocation()
   const updateSettings = useApp((s) => s.updateSettings)
-  // Giảm chuyển động áp cho mọi hoạt ảnh framer-motion: theo cài đặt của app, không thì theo Windows
+  // Giảm chuyển động áp cho mọi hoạt ảnh framer-motion: theo cài đặt của app, không thì theo Windows.
+  // reducedMotion của framer chỉ bỏ transform (mờ dần, chiều cao cột biểu đồ… vẫn chạy) nên dùng thêm skipAnimations:
+  // mọi giá trị nhảy thẳng tới cuối – không chuyển trang, hộp chúc mừng không bung ra (PLAN UX 6.3)
   const reduceMotion = useApp((s) => s.settings?.reduceMotion ?? false)
+  const motionOff = usePrefersReducedMotion()
   // Mở trang của chế độ khác thì đổi sidebar theo; chỉ khi đổi trang, không khi đổi chế độ
   const routeMode = modeOfPath(location.pathname)
   const settingsLoaded = useApp((s) => s.settings !== null)
@@ -223,7 +227,7 @@ export function App() {
   }
 
   return (
-    <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>
+    <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'} skipAnimations={motionOff}>
       <ErrorBoundary>
         <Shell layout={shellLayoutOf(location.pathname)}>
           <DataRecoveryNotice />

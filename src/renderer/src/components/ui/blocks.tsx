@@ -4,6 +4,7 @@ import { Check, ChevronLeft, ChevronRight, SlidersHorizontal, type LucideIcon } 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useL } from '../../i18n'
 import { cx } from './classMerge'
+import { scrollBehavior } from '../../lib/motion'
 
 // Hàng cuộn ngang có dấu hiệu: khi còn mục bị khuất, mép đó mờ dần và có nút mũi tên để cuộn tới
 // (chuột không cuộn ngang được). Mục đang chọn luôn được đưa vào tầm nhìn.
@@ -40,7 +41,7 @@ function useOverflowEdges(value: string) {
   }, [value])
   const step = (dir: 1 | -1) => {
     const el = ref.current
-    if (el) el.scrollBy({ left: dir * Math.max(120, el.clientWidth * 0.6), behavior: 'smooth' })
+    if (el) el.scrollBy({ left: dir * Math.max(120, el.clientWidth * 0.6), behavior: scrollBehavior() })
   }
   const mask =
     edge.l || edge.r

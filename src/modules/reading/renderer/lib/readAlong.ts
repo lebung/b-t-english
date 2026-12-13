@@ -1,6 +1,7 @@
 // Đọc theo: đọc to từng đoạn và tô đoạn đang đọc; tạm dừng giữ vị trí
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { onSpeakingChange, speakSequence } from '@/lib/audio'
+import { scrollBehavior } from '@/lib/motion'
 
 export const READ_ALONG_RATES = [0.75, 0.9, 1, 1.15] as const
 const RATE_KEY = 'lq.reading.readAlongRate'
@@ -48,7 +49,7 @@ export function useReadAlong(paragraphs: string[]) {
           rate: atRate,
           onLine: (i) => {
             setCurrent(start + i)
-            document.getElementById(`para-${start + i}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+            document.getElementById(`para-${start + i}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })
           },
           onEnd: () => {
             active.current = false

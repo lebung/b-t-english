@@ -37,6 +37,7 @@ import {
   type MockStatus,
 } from '../homeNext'
 import { bandTone, currentRunId, fmtBand, mockSectionPath, SKILL_META, SKILLS } from '../lib'
+import { scrollBehavior } from '@/lib/motion'
 
 // Trang chủ IELTS
 export default function IeltsPage() {
@@ -56,7 +57,7 @@ export default function IeltsPage() {
     )
   const openGuide = () => {
     setGuide(true)
-    requestAnimationFrame(() => guideRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }))
+    requestAnimationFrame(() => guideRef.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() }))
   }
   return (
     <div data-testid="page-ielts">
@@ -73,7 +74,7 @@ export default function IeltsPage() {
         <HomeNext
           o={o}
           onLink={(k) =>
-            k === 'guide' ? openGuide() : mocksRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+            k === 'guide' ? openGuide() : mocksRef.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })
           }
         />
         {o.attempts.length > 0 && <BandSummary o={o} onGuide={openGuide} />}
