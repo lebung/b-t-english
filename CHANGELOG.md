@@ -2,6 +2,44 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [1.47.0] – 2026-12-13
+
+### Giao diện mới: mở app là biết hôm nay làm gì, màn làm bài tập trung, hai nền tảng chung một kiểu
+
+Bản này gom cả đợt nâng cấp giao diện sau 1.46.0. Dữ liệu, bài làm dở và cài đặt cũ giữ nguyên. Bản điện thoại 1.7.0 có cùng thay đổi.
+
+**Nút và màn đổi chỗ (nên đọc trước)**
+- Màn thi ISTQB, luyện và thi thử OCP, IELTS chạy ở chế độ tập trung: ẩn thanh bên, thanh trên và ô tìm. Nút "Hủy bài" không còn trên màn làm bài: bấm "Thoát" để chọn "Lưu và thoát" hoặc "Hủy bài này". Thanh đáy: Trước · Đánh dấu · Sau/Nộp bài; phím tắt giữ nguyên (b, số, mũi tên, f).
+- Thanh bên Tiếng Anh còn 12 mục: Khóa video VOA và Giáo trình là tab trong Hành trình; Thống kê, Phiêu lưu, Huấn luyện AI gộp thành "Tiến độ". **Ctrl+3 trở đi đổi**: Ctrl+3 Nghe … Ctrl+8 Thi thử IELTS, Ctrl+9 Từ vựng. Thanh bên ISTQB theo nhóm Hôm nay / Học / Luyện / Tiến độ – **Ctrl+1–8 theo thứ tự mới**. Lập trình: Xếp lớp là nút ở Hôm nay.
+- Thanh trên bỏ cấp, XP và thanh lên cấp (xem ở Hôm nay); thêm biểu tượng đồng bộ (bảng "Đồng bộ"). Ctrl+R chỉ ôn thẻ ở Tiếng Anh.
+- ISTQB: chọn "Ngôn ngữ đề thi" một chỗ ở trang chủ (bỏ hàng Tiếng Việt / Song ngữ / Tiếng Anh và "Đối chiếu song ngữ" ở kết quả). "Bài học FL-x" ở kết quả thành "Học lại FL-x". Bài dở hỏi "Làm tiếp bài cũ".
+- Lập trình: bài tập Java đề và code cạnh nhau (kéo vạch chia); "Làm lại từ đầu" dời lên thanh tab file và hỏi lại. Chứng chỉ OCP: "Luyện ngẫu nhiên" và "Thi thử (50 câu)" sang bên phải tiêu đề.
+- IELTS: bỏ hàng 40 ô câu và tab Part ở đầu màn làm bài; trình phát Listening ở hàng đáy, nút dừng của đề thi thử là "Dừng hẳn" (hỏi lại); "Cỡ chữ đề" ở đầu mỗi Part; Writing nút chính "Nộp bài để chấm band". Đề thi thử đổi tên "Đề số n" → "Đề thi thử n".
+- Phân tích ISTQB: ba nút báo cáo sang bên phải tiêu đề (1280). Huấn luyện AI: "AI phân tích lại" nằm dưới hàng tab Tiến độ. Kết quả ISTQB có "Báo dịch chưa ổn" cạnh "Xem bản gốc tiếng Anh".
+- Bài giáo trình: "Đánh dấu đã học xong" vẫn còn (nút phụ); bài tự đánh dấu xong ở bước cuối.
+
+**Mở app là biết hôm nay làm gì**
+- Trang đầu của cả ba chế độ tên "Hôm nay", mở bằng thẻ "Việc tiếp theo" với đúng một nút chính (có bài dở thì nút là "Làm tiếp"). Số liệu thành một dải một dòng; số chi tiết ở Tiến độ, Phân tích, Thống kê.
+- ISTQB: bỏ thẻ Mức sẵn sàng, Tiến độ, Tiến độ theo chương ở trang chủ; số liệu duyệt câu sang Ngân hàng câu hỏi; Phân tích thành ba tab; Lịch sử có hàng lọc.
+- Lập trình: một "Việc tiếp theo" chọn từ cả Khóa Java và OCP; bỏ thẻ mời chứng chỉ và nút ở tiêu đề; 11 chủ đề OCP thành danh sách. Khi chưa cài Java, thẻ "Bộ chạy Java" nằm dưới thẻ tiến độ.
+- Tiếng Anh: thẻ ôn chỉ nhắc một lần; lưới kỹ năng chỉ còn ở Hành trình; thư viện Nghe, Đọc, Truyện tương tác, VOA, Ngữ pháp, Phòng nói, Xưởng viết, Giáo trình mở bằng thẻ "Làm tiếp"/gợi ý ngay màn đầu; "Tạo … bằng AI" là nút phụ.
+
+**Làm bài xong luôn biết bước tiếp theo**
+- Kết quả ISTQB, OCP, IELTS: "Xem lại N câu sai" là nút chính, rồi danh sách xem lại gập từng câu, "Bước tiếp theo", "Phân tích bài này" (gập). Cỡ chữ câu Vừa / Lớn / Rất lớn. Đề chuẩn và đề mẫu không hiện K/LO/nguồn khi đang làm.
+- Bài giáo trình thành phiên học có bước; Phòng nói một màn tổng kết, Kịch bản tự lưu; Xưởng viết thang /10 là chính; Báo cáo Huấn luyện AI tạo bằng một nút.
+- Onboarding còn 6 bước (bỏ bước khóa AI – thêm khóa ở Cài đặt bất kỳ lúc nào), xong là vào bài học đầu tiên.
+
+**Tên gọi và khung app**
+- Tên mới: "Hôm nay", "Truyện tương tác" (trước Rạp phim), "Kế hoạch 12 tuần" (trước lộ trình, tiêu đề "Kế hoạch 12 tuần · A2 → B2"), "Giáo trình", "thẻ cần ôn", "Ôn thẻ", "Ngoại tuyến"; tên chương, LO tiếng Việt trước mã, "K2 · Hiểu". Kế hoạch 12 tuần tạo sẵn hiện tiếng Việt.
+- Trạng thái rỗng luôn có bước tiếp theo; lỗi có "Thử lại"; việc cần mạng báo "Cần mạng" trước. Cài đặt theo kiểu Windows Settings; Đăng xuất hỏi xác nhận.
+
+**Đọc dễ, nhìn chỉn chu**
+- Chữ theo một thang vai trò ở mọi màn; thanh trên thẳng cột nội dung, lề 24/32px, tiêu đề 28px; các trang canh trái; tab gạch chân hoặc chip; hộp thoại giữ cố định đầu và hàng nút.
+- Thẻ thư viện, Yêu thích, Sách, lịch sử bài viết, hội thoại Gia sư: một điểm dừng Tab; thẻ không nhô lên khi rê chuột.
+- Nhiệm vụ xong chỉ hiện thông báo nhỏ (hộp chúc mừng chỉ cho lên cấp và thành tích). Bật "Giảm chuyển động" của Windows hoặc Cài đặt: không chuyển trang, không pháo giấy.
+- Dùng bằng bàn phím: Tab đầu là "Bỏ qua tới nội dung"; nút biểu tượng có tên đọc được. Giao diện tiếng Anh dịch đủ nhãn bài học.
+- Nhỏ: tốc độ bài Nghe ghi theo ngôn ngữ ("1,25×"); ô Truyện ở Tiến độ ghi "Xong n truyện".
+
 ## [1.46.0] – 2026-12-10
 
 ### Giao diện đồng bộ hơn: màu, chữ, nút và biểu đồ dễ đọc

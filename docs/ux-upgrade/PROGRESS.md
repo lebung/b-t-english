@@ -531,7 +531,7 @@ Chọn từ "Đề xuất ngoài phạm vi" (đủ danh sách ở mục đó), t
 
 ## Phát hành đang dở
 - GĐ1a đã phát hành ngày 10/12/2026 (máy tính 1.46.0, điện thoại 1.6.0). GĐ1b+GĐ1c, GĐ2, GĐ3, GĐ4, GĐ5, GĐ6 xong nhưng chưa phát hành: commit chỉ ở main cục bộ (đi trước `lebung/main`), dồn vào **bản phát hành cuối**. Mọi lần phát hành PLAN/PROMPT B1b–B6 yêu cầu đều hoãn tới bản này.
-- **Bản phát hành cuối – chưa chạy** (chờ người dùng giao; không build, không push trước đó). Việc phải làm theo PROMPT A §10:
+- **Bản phát hành cuối – đang chạy (13/12/2026, người dùng giao qua tác vụ hẹn giờ)**: Q5 – máy tính không lưu `lq.istqb.examDate` (chưa đặt ngày thi; điện thoại chưa đọc được) → không chặn. Kiểm phiên bản: bốn file phiên bản không ai sửa; 1.46.0 = release mới nhất `v1.46.0`, 1.6.0 (build 20) = `altstore.json` release `ios` → khớp. Tăng **máy tính 1.47.0, điện thoại 1.7.0**, CHANGELOG ngày 2026-12-13, commit rồi push `lebung main`; tiếp khối 1 (worktree `D:/lq-rel-1.47.0`), khối 2 (chờ CI iOS của HEAD, `ios_publish.py --notes-file` ghi chú điện thoại dưới đây). Việc phải làm theo PROMPT A §10:
   1. Đọc lại Q5: ngày thi CTFL (máy tính `lq.istqb.examDate` trong `%APPDATA%\Lingua Quest\Local Storage`, chỉ đọc; điện thoại trên iPhone). Bản cuối có đổi màn thi và điều hướng ISTQB (GĐ2, GĐ3): nếu còn ≤ 7 ngày tới ngày thi thì hoãn.
   2. `git diff --quiet -- package.json package-lock.json web/src/store.ts mobile/ios/App/App.xcodeproj/project.pbxproj`; version hiện tại (1.46.0 / 1.6.0) trùng bản mới nhất trên `lebung/b-t-english-releases`. Đề xuất **máy tính 1.47.0, điện thoại 1.7.0** (xong giai đoạn: tăng số phụ).
   3. Dán mục CHANGELOG nháp dưới đây vào `CHANGELOG.md` (thay `<ngày>`), tăng phiên bản, commit, push `lebung main` (một lần: CI iOS chạy một lần).
