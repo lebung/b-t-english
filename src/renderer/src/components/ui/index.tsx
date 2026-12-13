@@ -114,6 +114,7 @@ export function Card({
   onClick,
   padding = 'md',
   tone,
+  as: Tag = 'div',
   ...rest
 }: {
   className?: string
@@ -122,10 +123,13 @@ export function Card({
   onClick?: () => void
   padding?: CardPadding
   tone?: CardTone
+  /** Thẻ là một vùng có tên (vd. "Câu 3" của màn làm bài): `as="section"` kèm `aria-label`. */
+  as?: 'div' | 'section'
+  'aria-label'?: string
 } & Record<`data-${string}`, string>) {
   const hover = interactive || onClick
   return (
-    <div
+    <Tag
       onClick={onClick}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
@@ -141,7 +145,7 @@ export function Card({
       {...rest}
     >
       {children}
-    </div>
+    </Tag>
   )
 }
 

@@ -6,7 +6,7 @@ import { ArrowRight, BookOpen, CheckCircle2, RotateCcw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { noteTrack } from '../home'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Button, EmptyState, ErrorState, LoadingBlock, ScoreRing, cx } from '@/components/ui'
+import { Button, Card, EmptyState, ErrorState, LoadingBlock, ScoreRing } from '@/components/ui'
 import { ExamNavBar, FocusLayout, ReadSizePicker, ReviewNavigator, useExamKeys } from '@/components/learning'
 import { useL } from '@/i18n'
 import { api, toApiError } from '@/lib/api'
@@ -159,10 +159,7 @@ export default function CertPracticePage() {
     return (
       <FocusLayout title={title} exit={{ to: back, confirm: false }} testId="page-code-cert-practice">
         <div className="space-y-4">
-          <section
-            className="rounded-card border border-line bg-surface p-6 shadow-card"
-            data-testid="cert-practice-done"
-          >
+          <Card as="section" padding="lg" data-testid="cert-practice-done">
             <div className="flex flex-wrap items-center gap-6">
               <ScoreRing pct={pct} size={120} threshold={CERT_EXAM.passPercent}>
                 <span className="font-display text-subtitle font-semibold tabular-nums">
@@ -203,7 +200,7 @@ export default function CertPracticePage() {
                 </div>
               </div>
             </div>
-          </section>
+          </Card>
           <section aria-labelledby="cert-practice-wrong-title" className="space-y-3" data-testid="cert-practice-wrong">
             <h2 id="cert-practice-wrong-title" className="text-body-lg font-semibold">
               {wrong.length
@@ -219,7 +216,7 @@ export default function CertPracticePage() {
               wrong.map((x) => {
                 const c = run.checked[x.id]!
                 return (
-                  <div key={x.id} className="rounded-card border border-line bg-surface p-5 shadow-card">
+                  <Card key={x.id}>
                     <CertQuestionCard
                       q={x}
                       number={run.questions.indexOf(x) + 1}
@@ -232,7 +229,7 @@ export default function CertPracticePage() {
                         <CertAiHelp id={x.id} given={c.given} />
                       </div>
                     )}
-                  </div>
+                  </Card>
                 )
               })
             )}
@@ -311,16 +308,13 @@ export default function CertPracticePage() {
             skippedLabel={L('Not done', 'Chưa làm')}
             testIdPrefix="cert-practice"
           />
-          <div className="rounded-card border border-line bg-surface p-4 shadow-card">
+          <Card padding="sm">
             <ReadSizePicker compact />
-          </div>
+          </Card>
         </div>
       }
     >
-      <section
-        className={cx('min-w-0 rounded-card border border-line bg-surface p-6 shadow-card')}
-        aria-label={`Câu ${i + 1}`}
-      >
+      <Card as="section" padding="lg" className="min-w-0" aria-label={`Câu ${i + 1}`}>
         <CertQuestionCard
           q={q}
           number={i + 1}
@@ -342,7 +336,7 @@ export default function CertPracticePage() {
             <ErrorState compact error={checkError} />
           </div>
         )}
-      </section>
+      </Card>
     </FocusLayout>
   )
 }

@@ -19,9 +19,8 @@ export const CERT_LESSON_TEXT = {
   next: 'Bài tiếp theo',
 } as const
 
-/** Nguồn bài học và câu hỏi OCP bằng tiếng Việt (chuỗi gốc trong java-cert.json là tiếng Anh) – d-code-14. */
-export const CERT_SOURCE_VI =
-  'Nội dung các bài OCP và câu hỏi do B&T English tự soạn; mọi câu hỏi có code đã được biên dịch và chạy thử trên JDK 21.'
+/** Nguồn bài học và câu hỏi OCP bằng tiếng Việt (chuỗi gốc trong java-cert.json là tiếng Anh) – d-code-14; cùng lời với điện thoại. */
+export { CERT_SOURCE_VI } from '@shared/codeHome'
 
 // Chữ cái tiếng Việt có dấu: có chữ này thì là câu văn, không phải code
 const VI_LETTER = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i

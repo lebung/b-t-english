@@ -6,7 +6,7 @@ import { Send } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { noteTrack } from '../home'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { Button, ConfirmDialog, ErrorState } from '@/components/ui'
+import { Button, Card, ConfirmDialog, ErrorState } from '@/components/ui'
 import {
   ExamHeader,
   ExamNavBar,
@@ -196,10 +196,7 @@ export default function CertMockRunPage() {
         />
       }
     >
-      <section
-        className="min-w-0 rounded-card border border-line bg-surface p-6 shadow-card"
-        aria-label={`Câu ${i + 1}`}
-      >
+      <Card as="section" padding="lg" className="min-w-0" aria-label={`Câu ${i + 1}`}>
         <CertQuestionCard
           q={q}
           number={i + 1}
@@ -208,7 +205,7 @@ export default function CertMockRunPage() {
           onSelect={(next) => setAnswers((a) => ({ ...a, [q.id]: next }))}
           size="lg"
         />
-      </section>
+      </Card>
       {err && (
         <div className="mt-3">
           <ErrorState compact error={err} />

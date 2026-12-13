@@ -2,12 +2,11 @@
 // và Luyện thi OCP. Thứ tự: bài OCP đang dở (thi thử rồi lượt luyện) → chưa xếp lớp → lộ trình vừa làm gần nhất
 // → lộ trình còn lại. Lộ trình vừa làm gần nhất nhớ trên máy (localStorage), không đồng bộ, không đổi schema.
 // Không phụ thuộc React để test được bằng Node.
+import { LAST_TRACK_KEY, type CodeTrack } from '@shared/codeHome'
 import type { CertAreaId, CertNextStep } from '../shared/cert'
 
-export const LAST_TRACK_KEY = 'lq.code.lastTrack.v1'
-
-/** Hai lộ trình của chế độ Lập trình. */
-export type CodeTrack = 'course' | 'cert'
+// Khóa và hai lộ trình dùng chung với điện thoại (src/shared/codeHome.ts); mỗi máy lưu riêng, cùng dạng giá trị.
+export { LAST_TRACK_KEY, type CodeTrack }
 
 /** Ghi nhớ lộ trình vừa mở (bài tập Java hay một màn OCP). Lỗi lưu trữ thì bỏ qua. */
 export function noteTrack(track: CodeTrack, now = Date.now()) {

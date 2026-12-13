@@ -1,8 +1,13 @@
 // Trang chủ IELTS máy tính (PLAN UX 5.5; p-en-b-04, d-en-productive-14): chọn "Việc tiếp theo" – bài dở thì Làm tiếp,
 // chưa có bài nào thì Bắt đầu bằng một bài Nghe, có rồi thì luyện kỹ năng chưa có band hoặc thấp nhất –, trạng thái từng
-// đề thi thử và dòng phụ của bài luyện. Cùng luật và cùng lời tiếng Việt với điện thoại (src/shared/ieltsHome.ts ở nhánh
-// điện thoại); máy tính có thêm lời tiếng Anh và bỏ Viết/Nói khỏi gợi ý khi chưa có khóa AI. Không phụ thuộc React để
+// đề thi thử và dòng phụ của bài luyện. Cùng luật và cùng lời tiếng Việt với điện thoại (src/shared/ieltsHome.ts: tên đề,
+// thời lượng, dòng phụ lấy thẳng từ đó); máy tính có thêm lời tiếng Anh và bỏ Viết/Nói khỏi gợi ý khi chưa có khóa AI. Không phụ thuộc React để
 // test bằng Node. Chỉ đọc bài đang làm trên máy (ielts.run.…, ielts.draft.…, ielts.mock.…), không ghi, không đổi dạng.
+import {
+  IELTS_SKILL_TIME as SKILL_TIME_VI,
+  mockName as mockNameVi,
+  practiceMeta as practiceMetaVi,
+} from '@shared/ieltsHome'
 import type { IeltsFormat, IeltsOverview, IeltsSkill } from '../contract'
 
 type T = { en: string; vi: string }
@@ -17,17 +22,17 @@ const SKILL_NAME: Record<IeltsSkill, T> = {
 
 /** Thời lượng một phần; Nói ghi khoảng (cùng lời với điện thoại). */
 export const IELTS_SKILL_TIME: Record<IeltsSkill, T> = {
-  listening: { en: '30 min', vi: '30 phút' },
-  reading: { en: '60 min', vi: '60 phút' },
-  writing: { en: '60 min', vi: '60 phút' },
-  speaking: { en: '11–14 min', vi: '11–14 phút' },
+  listening: { en: '30 min', vi: SKILL_TIME_VI.listening },
+  reading: { en: '60 min', vi: SKILL_TIME_VI.reading },
+  writing: { en: '60 min', vi: SKILL_TIME_VI.writing },
+  speaking: { en: '11–14 min', vi: SKILL_TIME_VI.speaking },
 }
 
 /** Số câu của một bài Nghe/Đọc (gói đề IELTS: luôn 40 câu, 4 Part hoặc 3 bài đọc). */
 export const IELTS_OBJECTIVE_QUESTIONS = 40
 
 /** Tên một đề thi thử, giống nhau ở danh sách, trang đề, màn làm bài và kết quả. */
-export const mockName = (n: number): T => ({ en: `Mock test ${n}`, vi: `Đề thi thử ${n}` })
+export const mockName = (n: number): T => ({ en: `Mock test ${n}`, vi: mockNameVi(n) })
 
 const isSkill = (s: string): s is IeltsSkill => (SKILL_ORDER as string[]).includes(s)
 const filled = (r: unknown) =>
@@ -358,9 +363,9 @@ export function nextMockN(list: readonly { n: number; status: MockStatus }[]): n
 /** Dòng phụ của một bài luyện: số câu · thời lượng (Nói: Part 1–3). */
 export function practiceMeta(skill: IeltsSkill): T {
   const time = IELTS_SKILL_TIME[skill]
-  if (skill === 'speaking') return { en: `Part 1–3 · ${time.en}`, vi: `Part 1–3 · ${time.vi}` }
+  if (skill === 'speaking') return { en: `Part 1–3 · ${time.en}`, vi: practiceMetaVi(skill, null) }
   return {
     en: `${IELTS_OBJECTIVE_QUESTIONS} questions · ${time.en}`,
-    vi: `${IELTS_OBJECTIVE_QUESTIONS} câu · ${time.vi}`,
+    vi: practiceMetaVi(skill, IELTS_OBJECTIVE_QUESTIONS),
   }
 }

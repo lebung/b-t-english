@@ -11,6 +11,7 @@ import {
   ErrorState,
   FilterChips,
   LoadingBlock,
+  Card,
   Meter,
   Panel,
   ScoreRing,
@@ -90,7 +91,7 @@ export default function CertResultPage() {
     <div className="space-y-6" data-testid="page-code-cert-result">
       <BackLink to="/code/cert" label={L('Certification', 'Chứng chỉ')} className="mb-2" />
 
-      <section className="rounded-card border border-line bg-surface p-6 shadow-card">
+      <Card as="section" padding="lg">
         <div className="flex flex-wrap items-center gap-6">
           <ScoreRing pct={data.percent} size={148} threshold={CERT_EXAM.passPercent}>
             <span
@@ -197,7 +198,7 @@ export default function CertResultPage() {
             {L('New mock exam', 'Thi thử lần mới')}
           </Button>
         </div>
-      </section>
+      </Card>
 
       <Panel
         title={L('By topic area', 'Theo chủ đề')}
