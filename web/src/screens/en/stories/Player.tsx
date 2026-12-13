@@ -35,6 +35,7 @@ import { speak, stopSpeaking, useStopSpeechOnLeave } from '../../../lib/media'
 import { kv, useApp } from '../../../store'
 import { Backdrop } from './Backdrop'
 import { genreMeta } from './genre'
+import { prefersReducedMotion, scrollBehavior } from '../../../lib/motion'
 
 type Subs = 'en' | 'both' | 'off'
 type Panel = 'script' | 'phrases' | 'path'
@@ -73,8 +74,7 @@ function usePref<T extends string | boolean>(key: string, initial: T): [T, (v: T
   return [value, set]
 }
 
-const reducedMotion = () =>
-  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const reducedMotion = () => prefersReducedMotion()
 
 export default function StoryPlayer() {
   const { id = '' } = useParams()
@@ -163,7 +163,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
   }, [state.lastExit, story])
 
   useEffect(() => {
-    if (state.phase === 'quiz') quizRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (state.phase === 'quiz') quizRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   }, [state.phase])
 
   // Tải lại tiến độ đã lưu (ví dụ sau khi học tiếp trên máy khác)

@@ -121,7 +121,7 @@ export default function Roadmap() {
       <div className="mt-3">
         {generating || pending || params.get('generate') === '1' ? (
           <Card padding="lg" className="flex flex-col items-center gap-3 text-center">
-            <Compass className="size-10 animate-spin text-accent [animation-duration:6s]" />
+            <Compass className="size-10 animate-spin text-accent [animation-duration:6s] motion-reduce:animate-none" />
             <div className="font-display text-body-lg font-semibold">Đang soạn kế hoạch 12 tuần của bạn…</div>
             <p className="max-w-sm text-body text-muted">
               Đang xem trình độ, mục tiêu và sở thích của bạn để lên kế hoạch 12 tuần tới.

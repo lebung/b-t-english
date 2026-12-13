@@ -54,6 +54,7 @@ import { currentRun, listDrafts, loadFormat, saveFormat } from '../../../lib/en-
 import { targetIelts } from '../../../lib/en-produce/learner'
 import { useApp } from '../../../store'
 import { PackGate, SKILL_META, usePack } from './shared'
+import { scrollBehavior } from '../../../lib/motion'
 
 // Trang chủ IELTS
 export default function IeltsHome() {
@@ -78,7 +79,7 @@ export default function IeltsHome() {
               o={o}
               target={target}
               onGuide={() => setGuide(true)}
-              onMocks={() => mocksRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })}
+              onMocks={() => mocksRef.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })}
             />
             <FormatPick format={format} setFormat={setFormat} user={user} />
             <Practice pack={pack} format={format} o={o} target={target} />

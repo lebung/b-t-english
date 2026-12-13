@@ -29,6 +29,7 @@ import { useT, type MsgKey } from './i18n'
 import { localDay, studyDays } from './lib/daily'
 import { CoachHabitTracker } from './lib/en-path/coachTracker'
 import { nextStep } from './lib/en-path/journey'
+import { fadeInPage } from './lib/motion'
 import { reminderDue } from './lib/reminder'
 import { PHONE_REDIRECTS } from './lib/routes'
 import {
@@ -325,9 +326,12 @@ function Shell({ children }: { children: ReactNode }) {
     if (m && m !== mode) setMode(m)
   }, [path, mode, navigate, setMode])
 
-  // Trang mới bắt đầu từ đầu
+  // Trang mới bắt đầu từ đầu, mờ dần vào (PLAN UX 6.3: chỉ opacity, 150ms; tắt khi hệ thống giảm chuyển động)
+  const shown = useRef(false)
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 })
+    if (shown.current) fadeInPage(mainRef.current)
+    shown.current = true
   }, [path])
 
   const page = usePage()

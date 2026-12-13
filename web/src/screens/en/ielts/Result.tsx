@@ -21,6 +21,7 @@ import {
 } from '../../../lib/en-produce/ielts'
 import { useApp } from '../../../store'
 import { SKILL_META } from './shared'
+import { scrollBehavior } from '../../../lib/motion'
 
 // Trang kết quả một phần
 export default function ResultPage() {
@@ -76,7 +77,7 @@ function Result({ r }: { r: SectionResult }) {
     if ((k === 'mock-next' || k === 'mock-done') && run) navigate(`/ielts/mock/${run.n}`)
     else if (k === 'review') {
       setFilter('wrong')
-      reviewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      reviewRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
     } else if (k === 'practice')
       navigate('/ielts', { state: { skill: practiceSkill({ skill: r.skill, latest: o.latest }) } })
     else navigate('/ielts')

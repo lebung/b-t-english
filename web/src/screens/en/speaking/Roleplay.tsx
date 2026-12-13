@@ -16,6 +16,7 @@ import { client } from '../../../store'
 import { commitSession } from './actions'
 import { MicNotice, RecordAction, useRecordControl } from '../../../components/Record'
 import { AiNote, BottomBar, FeedbackPanel, MetricsPanel, SessionSummary } from './parts'
+import { scrollBehavior } from '../../../lib/motion'
 
 interface Msg {
   role: 'user' | 'assistant'
@@ -41,7 +42,7 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
   const endRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    endRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' })
   }, [messages, thinking])
 
   // Đồng hồ buổi hội thoại

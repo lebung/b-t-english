@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { scrollBehavior } from './motion'
 
 // Cuộn vùng nội dung về đầu. Trên điện thoại vùng cuộn là <main> của khung app (html, body cao 100%),
 // nên window.scrollTo không có tác dụng (PLAN 1.9, phát hiện p-en-a-10).
@@ -6,11 +7,11 @@ import { useEffect } from 'react'
 /** Phần Document cần dùng (test truyền bản giả). */
 export type ScrollDoc = Pick<Document, 'querySelector'>
 
-/** Đưa <main> về đầu; smooth khi người dùng cần thấy chuyển động (ví dụ báo lỗi ở đầu màn). */
+/** Đưa <main> về đầu; smooth khi người dùng cần thấy chuyển động (ví dụ báo lỗi ở đầu màn), trừ khi giảm chuyển động. */
 export function scrollMainToTop(opts: { smooth?: boolean } = {}, doc: ScrollDoc | undefined = globalThis.document) {
   const main = doc?.querySelector('main')
   if (!main) return
-  main.scrollTo({ top: 0, behavior: opts.smooth ? 'smooth' : 'auto' })
+  main.scrollTo({ top: 0, behavior: opts.smooth ? scrollBehavior() : 'auto' })
 }
 
 // Chỗ cuộn đã nhớ theo màn (trong phiên chạy; mở lại app thì về đầu)

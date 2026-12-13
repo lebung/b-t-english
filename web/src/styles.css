@@ -249,11 +249,20 @@
   animation: sheet-fade 140ms ease-in reverse forwards;
 }
 
+/* Giảm chuyển động (PLAN UX 6.3): hoạt ảnh và chuyển tiếp chạy tức thì, hoạt ảnh lặp (xoay, nhấp nháy) chạy một
+   lần rồi đứng yên thay vì nháy 1ms liên tục; cuộn không mượt. Phần chạy bằng JS: web/src/lib/motion.ts */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Vòng xoay đang tải là phản hồi tiến độ, không phải trang trí: vẫn xoay để không trông như treo */
+  .animate-spin {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
   }
 }

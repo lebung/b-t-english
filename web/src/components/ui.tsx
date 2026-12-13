@@ -15,6 +15,7 @@ import { createPortal } from 'react-dom'
 import { Link, NavLink, type LinkProps } from 'react-router-dom'
 import { cn } from './cn'
 import { useActionSlot } from './Page'
+import { motionDelay, scrollBehavior } from '../lib/motion'
 
 export { cn }
 
@@ -729,7 +730,7 @@ export function Sheet({
         setShown(false)
         setLeaving(false)
         setDrag(0)
-      }, 140)
+      }, motionDelay(140))
       return () => window.clearTimeout(t)
     }
     return undefined
@@ -870,7 +871,7 @@ export function JumpNav({
           <button
             key={it.id}
             type="button"
-            onClick={() => document.getElementById(it.id)?.scrollIntoView({ block: 'start', behavior: 'smooth' })}
+            onClick={() => document.getElementById(it.id)?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })}
             className="min-h-11 shrink-0 whitespace-nowrap rounded-full border border-line px-3.5 text-body text-muted active:bg-surface-2 active:text-text"
           >
             {it.label}

@@ -47,6 +47,7 @@ import {
   taskMeta,
   TEXTAREA_CLS,
 } from './shared'
+import { scrollBehavior } from '../../../lib/motion'
 
 interface NavState {
   xp?: number
@@ -89,7 +90,7 @@ function Result({ s, nav }: { s: Submission; nav: NavState }) {
   const goFix = () => {
     const el = fixRef.current
     if (!el) return
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })
     el.focus({ preventScroll: true })
   }
   const selfCorrect = <SelfCorrect s={s} view={view} fixRef={fixRef} />
@@ -248,7 +249,7 @@ function FeedbackView({
   const topics = useMemo(() => fb.studyTopics.map((t) => ({ label: t, topic: matchTopic(t) })), [fb.studyTopics])
 
   useEffect(() => {
-    if (selected !== null) errorRefs.current[selected]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    if (selected !== null) errorRefs.current[selected]?.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' })
   }, [selected])
 
   const unsaved = fb.newVocabulary.filter((v) => !hasWord(cache, v.word))
