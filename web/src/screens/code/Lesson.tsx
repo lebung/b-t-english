@@ -56,7 +56,7 @@ export default function CodeLesson() {
         {content.lesson.title}
       </h2>
       {!sameName(content.lesson.title, content.lesson.titleEn) && (
-        <p className="mt-1 text-sm italic text-muted" lang="en">
+        <p className="mt-1 text-body italic text-muted" lang="en">
           {content.lesson.titleEn}
         </p>
       )}

@@ -53,7 +53,7 @@ export function ExamHeader({
   const timer = (
     <span
       className={cx(
-        'inline-flex shrink-0 items-center gap-1 rounded-control px-2 py-1 font-mono text-sm tabular-nums',
+        'inline-flex shrink-0 items-center gap-1 rounded-control px-2 py-1 font-mono text-body tabular-nums',
         countdown && seconds < warnBelow ? 'bg-danger/15 text-danger' : 'bg-surface-2 text-text',
       )}
       aria-label={countdown ? 'Thời gian còn lại' : 'Thời gian đã làm'}
@@ -147,7 +147,7 @@ export function OptionButton({
       >
         {k}
       </span>
-      <span className={cx('min-w-0 flex-1 whitespace-pre-wrap', mono && 'break-words font-code text-sm')}>{text}</span>
+      <span className={cx('min-w-0 flex-1 whitespace-pre-wrap', mono && 'break-words font-code text-body')}>{text}</span>
       {state === 'correct' && <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />}
       {state === 'wrong' && <XCircle className="mt-0.5 size-5 shrink-0 text-danger" />}
     </button>
@@ -345,7 +345,7 @@ export function QuestionNavigator({
       onClick={() => onPick(i)}
       aria-current={i === current ? 'true' : undefined}
       className={cx(
-        'relative h-11 rounded-control border text-sm font-semibold',
+        'relative h-11 rounded-control border text-body font-semibold',
         i === current ? 'border-accent ring-2 ring-accent/40' : 'border-line',
         x.answered ? 'bg-accent/15 text-accent' : 'bg-surface text-muted',
       )}
@@ -464,7 +464,7 @@ export function ReviewGrid({
             aria-label={`Câu ${i + 1}: ${legend[x.state]}${x.marked ? `, ${legend.marked.toLowerCase()}` : ''}`}
             data-state={x.state}
             className={cx(
-              'relative h-11 rounded-control border text-sm font-semibold tabular-nums',
+              'relative h-11 rounded-control border text-body font-semibold tabular-nums',
               REVIEW_CELL[x.state],
             )}
           >
@@ -524,7 +524,7 @@ function NumberChips({
   )
 }
 const CHIP_LIMIT = 12
-const CHIP = 'h-11 min-w-11 rounded-control border px-2 text-sm font-semibold tabular-nums'
+const CHIP = 'h-11 min-w-11 rounded-control border px-2 text-body font-semibold tabular-nums'
 
 /**
  * Hộp "Nộp bài?" (PLAN 2.5): ba ô đã trả lời / chưa trả lời / đánh dấu, chip số câu chưa trả lời và câu đánh dấu
@@ -583,7 +583,7 @@ export function SubmitSheet({
   )
   return (
     <Sheet open={open} onClose={onClose} title="Nộp bài?">
-      <div className="space-y-3 text-sm text-muted">
+      <div className="space-y-3 text-body text-muted">
         <div className={cx('grid gap-2 text-center', markable ? 'grid-cols-3' : 'grid-cols-2')}>
           {box(total - unanswered.length, 'đã trả lời', null)}
           {box(unanswered.length, 'chưa trả lời', 'danger')}

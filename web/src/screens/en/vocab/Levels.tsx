@@ -127,7 +127,7 @@ export default function VocabLevels() {
     return (
       <Card className="flex items-center gap-3">
         <Spinner />
-        <span className="text-sm text-muted">Đang tải gói từ A1 → C2…</span>
+        <span className="text-body text-muted">Đang tải gói từ A1 → C2…</span>
       </Card>
     )
 
@@ -191,7 +191,7 @@ export default function VocabLevels() {
                   className="min-w-0 flex-1 rounded-control px-3 py-1.5 text-left active:bg-surface-2"
                 >
                   <span className="flex flex-wrap items-baseline gap-x-2">
-                    <span className="font-display text-lg font-semibold">{w.word}</span>
+                    <span className="font-display text-body-lg font-semibold">{w.word}</span>
                     {w.ipa && <span className="text-body text-muted">{w.ipa}</span>}
                     <span className="text-caption italic text-faint">{posLabel(w.pos)}</span>
                   </span>

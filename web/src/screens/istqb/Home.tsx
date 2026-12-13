@@ -134,13 +134,13 @@ export default function IstqbHome() {
           <Flag
             className={cx('size-4 shrink-0', weakest.pct < SYLLABUS.exam.passPercent ? 'text-warning' : 'text-success')}
           />
-          <span className="min-w-0 flex-1 text-sm">
+          <span className="min-w-0 flex-1 text-body">
             <span className="font-semibold">{weakestText(chapterLabel(weakest.n, 'short'), weakest.pct)}</span>
             <span className="block text-caption text-muted">
               {chapterLabel(weakest.n, 'name')} · đúng {weakest.correct}/{weakest.answered} câu
             </span>
           </span>
-          <span className="inline-flex shrink-0 items-center gap-0.5 text-sm font-medium text-accent">
+          <span className="inline-flex shrink-0 items-center gap-0.5 text-body font-medium text-accent">
             {WEAKEST_LINK}
             <ChevronRight className="size-4" />
           </span>
@@ -156,7 +156,7 @@ export default function IstqbHome() {
                 <e.icon className="size-4" />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-semibold">{e.title}</span>
+                <span className="block text-body font-semibold">{e.title}</span>
                 <span className="block text-caption text-muted">{e.body}</span>
               </span>
             </span>
@@ -196,14 +196,14 @@ export default function IstqbHome() {
               >
                 <span
                   className={cx(
-                    'flex size-10 shrink-0 items-center justify-center rounded-control font-display text-sm font-semibold tabular-nums',
+                    'flex size-10 shrink-0 items-center justify-center rounded-control font-display text-body font-semibold tabular-nums',
                     softTone(isGradedMode(a.mode) ? toneOf(a.pct) : 'info'),
                   )}
                 >
                   {a.pct}%
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{modeLabel(a)}</span>
+                  <span className="block truncate text-body font-medium">{modeLabel(a)}</span>
                   <span className="block text-caption text-faint">
                     {a.score}/{a.max} · {dateVi(a.submittedAt)}
                   </span>

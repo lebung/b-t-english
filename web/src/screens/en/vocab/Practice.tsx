@@ -129,7 +129,7 @@ export default function VocabPractice() {
 
   return (
     <div className="space-y-3">
-      <p className="px-1 text-sm text-muted">
+      <p className="px-1 text-body text-muted">
         Luyện nhanh 10 câu với từ đã lưu (từ yếu được chọn trước). Luyện tập không thay đổi lịch ôn – hãy dùng phần ôn
         thẻ cho việc đó.
       </p>
@@ -148,7 +148,7 @@ export default function VocabPractice() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">{m.title}</span>
-              <span className="block text-sm text-muted">
+              <span className="block text-body text-muted">
                 {noAudio ? 'Máy này chưa có giọng đọc tiếng Anh nên không dùng được.' : m.desc}
               </span>
             </span>
@@ -185,7 +185,7 @@ function Session({ rounds, onExit, onAgain }: { rounds: Round[]; onExit: () => v
         <Card className="text-center">
           <Trophy className="mx-auto size-10 text-warning" />
           <h2 className="mt-2 font-display text-subtitle font-semibold">Hoàn thành luyện tập!</h2>
-          <div className="mt-2 font-display text-3xl font-semibold">
+          <div className="mt-2 font-display text-display font-semibold">
             {correct}/{results.length}
           </div>
           <ProgressBar value={results.length ? correct / results.length : 0} tone="success" className="mt-3" />
@@ -257,7 +257,7 @@ function Feedback({ grade, expected }: { grade: SpellingGrade; expected: string 
     <p
       role="status"
       className={cx(
-        'mt-3 text-sm font-medium',
+        'mt-3 text-body font-medium',
         grade === 'wrong' ? 'text-danger' : grade === 'close' ? 'text-warning' : 'text-success',
       )}
     >
@@ -311,7 +311,7 @@ function AnswerInput({
         autoCorrect="off"
         spellCheck={false}
         aria-label={label}
-        className="text-center text-lg"
+        className="text-center text-body-lg"
       />
       <Button type="submit" variant="primary" disabled={disabled || !value.trim()}>
         Kiểm tra
@@ -344,10 +344,10 @@ function SpellingRound({
   }
   return (
     <div className="text-center">
-      <div className="mb-4 text-sm text-muted">Nghe và gõ lại từ</div>
+      <div className="mb-4 text-body text-muted">Nghe và gõ lại từ</div>
       <BigSpeak text={item.word} label="Phát âm từ" />
-      {item.meaningVi && <p className="mt-4 text-sm text-muted">Nghĩa: {item.meaningVi}</p>}
-      <div className="mt-2 min-h-6 font-mono text-sm tracking-widest text-faint">{hint && letterHint(item.word)}</div>
+      {item.meaningVi && <p className="mt-4 text-body text-muted">Nghĩa: {item.meaningVi}</p>}
+      <div className="mt-2 min-h-6 font-mono text-body tracking-widest text-faint">{hint && letterHint(item.word)}</div>
       <AnswerInput value={value} setValue={setValue} onCheck={check} disabled={answered} label="Câu trả lời" />
       {!answered && (
         <Button variant="ghost" className="mt-2" onClick={() => setHint(true)} disabled={hint}>
@@ -382,8 +382,8 @@ function ClozeRound({
   }
   return (
     <div>
-      <div className="text-sm text-muted">Điền từ thích hợp vào chỗ trống</div>
-      <p className="mt-3 text-lg leading-relaxed">
+      <div className="text-body text-muted">Điền từ thích hợp vào chỗ trống</div>
+      <p className="mt-3 text-body-lg leading-relaxed">
         {cloze.before}
         <span
           className={cx(
@@ -395,7 +395,7 @@ function ClozeRound({
         </span>
         {cloze.after}
       </p>
-      <p className="mt-2 text-sm text-muted">
+      <p className="mt-2 text-body text-muted">
         Gợi ý: {item.meaningVi || item.meaningEn} · {letterHint(cloze.answer).split(' ')[0]}…
       </p>
       <AnswerInput value={value} setValue={setValue} onCheck={check} disabled={answered} label="Từ còn thiếu" />
@@ -427,12 +427,12 @@ function McqRound({ round, onResult }: { round: Extract<Round, { mcq: Mcq }>; on
     <div>
       {listening ? (
         <>
-          <div className="mb-4 text-center text-sm text-muted">Bạn vừa nghe từ nào?</div>
+          <div className="mb-4 text-center text-body text-muted">Bạn vừa nghe từ nào?</div>
           <BigSpeak text={round.item.word} label="Nghe lại" />
         </>
       ) : (
         <div className="text-center">
-          <div className="text-sm text-muted">Nghĩa của từ này là gì?</div>
+          <div className="text-body text-muted">Nghĩa của từ này là gì?</div>
           <div className="mt-2 font-display text-title font-semibold">{round.item.word}</div>
         </div>
       )}
@@ -447,7 +447,7 @@ function McqRound({ round, onResult }: { round: Extract<Round, { mcq: Mcq }>; on
               onClick={() => pick(i)}
               disabled={choice !== null}
               className={cx(
-                'flex min-h-12 w-full items-center rounded-card border px-4 py-2 text-left text-base',
+                'flex min-h-12 w-full items-center rounded-card border px-4 py-2 text-left text-body-lg',
                 right
                   ? 'border-success bg-success/10'
                   : wrong
@@ -461,7 +461,7 @@ function McqRound({ round, onResult }: { round: Extract<Round, { mcq: Mcq }>; on
         })}
       </div>
       {choice !== null && (
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-3 text-body text-muted">
           {listening
             ? `${round.item.word}${round.item.meaningVi ? ` – ${round.item.meaningVi}` : ''}`
             : (round.item.examples[0] ?? round.item.meaningEn)}

@@ -127,7 +127,7 @@ function Start() {
           />
         </div>
         <h3 className="mt-4 font-semibold">Chọn mảng</h3>
-        <p className="mt-0.5 text-sm text-muted">
+        <p className="mt-0.5 text-body text-muted">
           Câu chưa làm ra trước, rồi câu sai lần trước, rồi phần còn lại. Mỗi câu chấm ngay và có giải thích.
         </p>
         <div className="mt-3 space-y-1.5" role="radiogroup" aria-label="Mảng luyện">
@@ -142,7 +142,7 @@ function Start() {
                   aria-checked={active}
                   onClick={() => setArea(a.id)}
                   className={cx(
-                    'flex min-h-11 w-full items-center gap-2 rounded-control border px-3 py-1.5 text-left text-sm',
+                    'flex min-h-11 w-full items-center gap-2 rounded-control border px-3 py-1.5 text-left text-body',
                     active ? 'border-accent bg-accent/10 font-semibold text-accent' : 'border-line active:bg-surface-2',
                   )}
                 >

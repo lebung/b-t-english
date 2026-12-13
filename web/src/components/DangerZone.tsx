@@ -54,7 +54,7 @@ function DangerSheet({
   const matches = typed.trim().toUpperCase() === phrase
   return (
     <Sheet open={open} onClose={busy ? () => undefined : onClose} title={title}>
-      <div className="space-y-3 pb-safe text-sm">
+      <div className="space-y-3 pb-safe text-body">
         <Notice tone="danger">
           <span className="flex items-start gap-2 font-medium">
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" />
@@ -85,7 +85,7 @@ function DangerSheet({
               autoCapitalize="characters"
               autoCorrect="off"
               autoComplete="off"
-              className="text-base"
+              className="text-body-lg"
             />
             {error && <Notice tone="warning">{error}</Notice>}
             <Button
@@ -126,7 +126,7 @@ export function DangerZone() {
     <Card className="space-y-3">
       <SectionTitle>Vùng nguy hiểm</SectionTitle>
       {done && <Notice tone="info">{done}</Notice>}
-      <p className="text-sm text-muted">
+      <p className="text-body text-muted">
         Xóa quá trình học chỉ xóa chế độ đang dùng ({label}). Muốn xóa chế độ khác thì chuyển sang chế độ đó trước.
       </p>
       <Button

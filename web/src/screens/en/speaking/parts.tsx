@@ -65,7 +65,7 @@ export function Ring({ value, size = 64, children }: { value: number; size?: num
           )}
         />
       </svg>
-      <div className="absolute inset-0 flex items-center justify-center text-sm font-semibold tabular-nums">
+      <div className="absolute inset-0 flex items-center justify-center text-body font-semibold tabular-nums">
         {children}
       </div>
     </div>
@@ -103,7 +103,7 @@ export function AiNote() {
         Chuyển giọng nói thành chữ và nhận xét dùng AI của máy chủ – xem thêm (?)
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title="AI trong Phòng nói">
-        <div className="space-y-2 text-sm text-muted">
+        <div className="space-y-2 text-body text-muted">
           <p>
             Bản ghi được gửi lên máy chủ để chuyển thành chữ (mỗi lần tính một lượt AI, chung hạn mức 100 lượt/ngày).
             Nhận xét, nhập vai và ước lượng âm vị cũng dùng lượt AI.
@@ -131,7 +131,7 @@ export function MetricsPanel({ measured, transcript }: { measured: SpeakingMeasu
       {measured.wordAccuracy !== null && (
         <div className="flex items-center gap-3 rounded-card bg-surface-2 p-3">
           <Ring value={measured.wordAccuracy}>{Math.round(measured.wordAccuracy * 100)}%</Ring>
-          <div className="min-w-0 flex-1 space-y-1.5 text-sm">
+          <div className="min-w-0 flex-1 space-y-1.5 text-body">
             <div className="font-semibold">Số từ khớp với câu mẫu</div>
             {measured.missingWords.length > 0 && (
               <div className="flex flex-wrap items-center gap-1">
@@ -160,7 +160,7 @@ export function MetricsPanel({ measured, transcript }: { measured: SpeakingMeasu
         </div>
       )}
       {transcript && (
-        <div className="rounded-card border border-line bg-surface-2 p-3 text-sm">
+        <div className="rounded-card border border-line bg-surface-2 p-3 text-body">
           <span className="text-caption font-semibold text-muted">Nhận dạng được</span>
           <p className="mt-1 italic">“{transcript}”</p>
         </div>
@@ -223,12 +223,12 @@ export function MetricsPanel({ measured, transcript }: { measured: SpeakingMeasu
 function ScoreRow({ label, score, children }: { label: string; score: number; children?: ReactNode }) {
   return (
     <div className="rounded-card border border-line bg-surface p-3">
-      <div className="mb-2 flex items-center justify-between text-sm">
+      <div className="mb-2 flex items-center justify-between text-body">
         <span className="font-semibold">{label}</span>
         <span className="font-mono tabular-nums">{score.toFixed(score % 1 ? 1 : 0)}/10</span>
       </div>
       <ProgressBar value={score / 10} tone={score >= 7 ? 'success' : score >= 5 ? 'accent' : 'warning'} />
-      {children && <div className="mt-2 space-y-1 text-sm text-muted">{children}</div>}
+      {children && <div className="mt-2 space-y-1 text-body text-muted">{children}</div>}
     </div>
   )
 }
@@ -284,7 +284,7 @@ export function FeedbackPanel({
       )
     return (
       <div className="space-y-3 rounded-card border border-dashed border-line p-3">
-        <p className="text-sm text-muted">Nhận xét phát âm, độ trôi chảy, ngữ pháp và từ vựng.</p>
+        <p className="text-body text-muted">Nhận xét phát âm, độ trôi chảy, ngữ pháp và từ vựng.</p>
         <Button
           variant="primary"
           className="w-full"
@@ -333,13 +333,13 @@ export function FeedbackPanel({
       {fb.naturalVersion && (
         <div className="rounded-card border border-accent/30 bg-accent/5 p-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold">Cách nói tự nhiên hơn</span>
+            <span className="text-body font-semibold">Cách nói tự nhiên hơn</span>
             <SpeakButton text={fb.naturalVersion} label="Nghe cách nói tự nhiên hơn" />
           </div>
           <p className="leading-relaxed">{fb.naturalVersion}</p>
         </div>
       )}
-      <p className="text-sm text-muted italic">{fb.encouragement}</p>
+      <p className="text-body text-muted italic">{fb.encouragement}</p>
       <p className="text-caption text-muted">
         Trình độ ước lượng: {fb.cefrEstimate} · thang điểm /10 ở trên là điểm chính
       </p>
@@ -405,7 +405,7 @@ export function SessionSummary({
     <div className="space-y-3" data-testid="speaking-summary">
       <Card>
         <h2 className="text-body font-semibold">{t.summaryTitle}</h2>
-        <p className="mt-0.5 text-sm text-muted">{speakingTitle(prompt.title)}</p>
+        <p className="mt-0.5 text-body text-muted">{speakingTitle(prompt.title)}</p>
         <StatStrip
           className="mt-3"
           testId="speaking-summary-stats"
@@ -421,7 +421,7 @@ export function SessionSummary({
           ]}
         />
         {sum.done > 0 && sum.avg === null && <p className="mt-2 text-caption text-muted">{t.noScoreNote}</p>}
-        {sum.avg !== null && sum.weak.length === 0 && <p className="mt-2 text-sm text-success">{t.allGood}</p>}
+        {sum.avg !== null && sum.weak.length === 0 && <p className="mt-2 text-body text-success">{t.allGood}</p>}
       </Card>
       <NextStepCard
         plan={plan}
@@ -434,7 +434,7 @@ export function SessionSummary({
           <SectionTitle>{t.weakTitle}</SectionTitle>
           <ListCard>
             {sum.weak.map((w) => (
-              <div key={w.index} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+              <div key={w.index} className="flex items-center gap-3 px-4 py-2.5 text-body">
                 <span className="w-14 shrink-0 text-caption text-muted tabular-nums">
                   {unit === 'turn' ? 'Lượt' : 'Câu'} {w.index + 1}
                 </span>

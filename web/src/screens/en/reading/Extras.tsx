@@ -44,7 +44,7 @@ export function QuizList({
                   onClick={() => setAnswer(qi, oi)}
                   aria-pressed={chosen}
                   className={cx(
-                    'flex min-h-12 w-full items-center gap-2 rounded-card border px-3 py-2 text-left text-base',
+                    'flex min-h-12 w-full items-center gap-2 rounded-card border px-3 py-2 text-left text-body-lg',
                     right
                       ? 'border-success bg-success/10'
                       : wrong
@@ -66,7 +66,7 @@ export function QuizList({
               )
             })}
           </div>
-          {checked && q.explanation && <p className="mt-2 text-sm text-muted">{q.explanation}</p>}
+          {checked && q.explanation && <p className="mt-2 text-body text-muted">{q.explanation}</p>}
         </Card>
       ))}
     </div>
@@ -98,10 +98,10 @@ export function RetellPanel({ title, body, cefr }: { title: string; body: string
   }
   return (
     <Card>
-      <div className="mb-1 flex items-center gap-2 text-sm font-semibold">
+      <div className="mb-1 flex items-center gap-2 text-body font-semibold">
         <MessageSquareText className="size-4 text-accent" /> Kể lại bằng tiếng Anh
       </div>
-      <p className="text-sm text-muted">
+      <p className="text-body text-muted">
         Viết vài câu tóm tắt ý chính của bài. AI cho biết bạn nắm được ý nào, sửa câu và gợi ý bản tốt hơn.
       </p>
       <textarea
@@ -110,7 +110,7 @@ export function RetellPanel({ title, body, cefr }: { title: string; body: string
         maxLength={4000}
         onChange={(e) => setText(e.target.value)}
         placeholder="In this text, ..."
-        className="mt-2 w-full rounded-control border border-line bg-surface-2 px-3 py-2 text-base outline-none focus:border-accent"
+        className="mt-2 w-full rounded-control border border-line bg-surface-2 px-3 py-2 text-body-lg outline-none focus:border-accent"
         autoCapitalize="sentences"
       />
       <div className="mt-1 flex items-center justify-between text-caption text-faint">
@@ -131,7 +131,7 @@ export function RetellPanel({ title, body, cefr }: { title: string; body: string
         </div>
       )}
       {fb && (
-        <div className="mt-3 space-y-2 text-sm">
+        <div className="mt-3 space-y-2 text-body">
           <div className="flex items-center gap-2">
             <span className="font-display text-title font-semibold">{fb.score}/10</span>
             <Chip>{Math.round(fb.coverage * 100)}% ý chính</Chip>

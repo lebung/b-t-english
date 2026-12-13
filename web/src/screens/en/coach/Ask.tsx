@@ -87,7 +87,7 @@ export default function Ask() {
           rows={3}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="VD: Vì sao tuần này tôi học ít hơn?"
-          className="w-full resize-none rounded-control border border-line border-b-line-control bg-surface-2 px-3 py-2.5 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
+          className="w-full resize-none rounded-control border border-line border-b-line-control bg-surface-2 px-3 py-2.5 text-body-lg outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
         />
         <div className="mt-2">
           <div className="mb-1 text-caption text-muted">Dựa trên số liệu của</div>
@@ -137,7 +137,7 @@ export default function Ask() {
                 <SourceChip source={h.source} />
                 {ago(h.createdAt)}
               </div>
-              <p className="mt-2 whitespace-pre-line text-sm text-muted">{h.answer}</p>
+              <p className="mt-2 whitespace-pre-line text-body text-muted">{h.answer}</p>
               {h.source === 'offline' && <Chip className="mt-2">Trả lời thô theo quy tắc</Chip>}
             </Card>
           ))

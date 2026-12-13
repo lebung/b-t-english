@@ -170,7 +170,7 @@ function DiscussionSheet({ q, open, onClose }: { q: Versioned; open: boolean; on
         {view.length > 0 ? (
           <ChatMessages messages={view} />
         ) : (
-          <p className="text-sm text-muted">Chưa có trao đổi nào về câu này.</p>
+          <p className="text-body text-muted">Chưa có trao đổi nào về câu này.</p>
         )}
         <textarea
           rows={3}
@@ -183,7 +183,7 @@ function DiscussionSheet({ q, open, onClose }: { q: Versioned; open: boolean; on
               : 'Hỏi về câu này'
           }
           aria-label="Câu hỏi hoặc lý do phản biện"
-          className="w-full resize-none rounded-control border border-line bg-surface-2 px-3 py-2 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
+          className="w-full resize-none rounded-control border border-line bg-surface-2 px-3 py-2 text-body-lg outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
           data-testid="istqb-bank-discuss-input"
         />
         {q.answer.length > 0 && (
@@ -208,7 +208,7 @@ function DiscussionSheet({ q, open, onClose }: { q: Versioned; open: boolean; on
                     )
                   }
                   className={cx(
-                    'size-11 rounded-control border text-sm font-semibold uppercase',
+                    'size-11 rounded-control border text-body font-semibold uppercase',
                     pick.includes(o.key) ? 'border-accent bg-accent/15 text-accent' : 'border-line',
                   )}
                 >
@@ -249,7 +249,7 @@ function DiscussionSheet({ q, open, onClose }: { q: Versioned; open: boolean; on
           </p>
         )}
         {outcome && (
-          <p className="text-sm text-accent" data-testid="istqb-bank-dispute-outcome">
+          <p className="text-body text-accent" data-testid="istqb-bank-dispute-outcome">
             {outcome}
           </p>
         )}
@@ -330,7 +330,7 @@ function QuestionCard({ q, hidden, onTouched }: { q: Versioned; hidden: boolean;
               </Chip>
             )}
           </div>
-          <p className={cx('text-sm', !open && 'line-clamp-2')}>{q.stem.replace(/[|#*`]+/g, ' ')}</p>
+          <p className={cx('text-body', !open && 'line-clamp-2')}>{q.stem.replace(/[|#*`]+/g, ' ')}</p>
         </div>
         <ChevronDown className={cx('mt-1 size-4 shrink-0 text-faint transition-transform', open && 'rotate-180')} />
       </button>
@@ -393,7 +393,7 @@ function QuestionCard({ q, hidden, onTouched }: { q: Versioned; hidden: boolean;
             </p>
           ) : (
             <>
-              {q.note && <p className="text-sm text-warning">{q.note}</p>}
+              {q.note && <p className="text-body text-warning">{q.note}</p>}
               {q.review && (
                 <details className="rounded-control bg-surface-2 px-3 py-2 text-caption text-muted">
                   <summary className="cursor-pointer py-1 font-semibold">
@@ -424,7 +424,7 @@ function QuestionCard({ q, hidden, onTouched }: { q: Versioned; hidden: boolean;
                   <summary className="cursor-pointer py-1 font-semibold">
                     Giải thích{q.explanation.writtenBy ? ` – ${q.explanation.writtenBy}` : ''}
                   </summary>
-                  <div className="mt-1 space-y-1 text-sm">
+                  <div className="mt-1 space-y-1 text-body">
                     <p>{q.explanation.conceptVi}</p>
                     <p>{q.explanation.explanationVi}</p>
                     <ul className="list-disc pl-5">
@@ -609,7 +609,7 @@ function ImportSheet({
           nhập trên máy tính. Bài thi có câu này vẫn đồng bộ điểm, nhưng nội dung câu được che.
         </Notice>
         <div className="grid grid-cols-2 gap-2">
-          <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control border border-line bg-surface-2 text-sm font-medium active:bg-surface-3">
+          <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control border border-line bg-surface-2 text-body font-medium active:bg-surface-3">
             <Camera className="size-5" /> Chụp ảnh
             <input
               type="file"
@@ -623,7 +623,7 @@ function ImportSheet({
               data-testid="istqb-import-camera"
             />
           </label>
-          <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control border border-line bg-surface-2 text-sm font-medium active:bg-surface-3">
+          <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control border border-line bg-surface-2 text-body font-medium active:bg-surface-3">
             <ImagePlus className="size-5" /> Chọn ảnh
             <input
               type="file"
@@ -639,7 +639,7 @@ function ImportSheet({
           </label>
         </div>
         {files.length > 0 && (
-          <ul className="divide-y divide-line rounded-card border border-line text-sm">
+          <ul className="divide-y divide-line rounded-card border border-line text-body">
             {files.map((f, n) => (
               <li key={`${f.name}-${n}`} className="flex items-center gap-2 px-3 py-1.5">
                 <span className="min-w-0 flex-1 truncate">{f.name || `Ảnh ${n + 1}`}</span>
@@ -663,7 +663,7 @@ function ImportSheet({
           onChange={(e) => setText(e.target.value.slice(0, 20_000))}
           placeholder="Hoặc dán nội dung câu hỏi (kèm đáp án nếu có)…"
           aria-label="Nội dung câu hỏi dán vào"
-          className="w-full resize-none rounded-control border border-line bg-surface-2 px-3 py-2 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
+          className="w-full resize-none rounded-control border border-line bg-surface-2 px-3 py-2 text-body-lg outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
           data-testid="istqb-import-text"
         />
         <Button
@@ -695,7 +695,7 @@ function ImportSheet({
             độ "Đề mẫu") nhập và làm trên máy tính.
           </p>
         </details>
-        {progress && <p className="text-sm text-accent">{progress}</p>}
+        {progress && <p className="text-body text-accent">{progress}</p>}
         {err && <Notice tone="danger">{err}</Notice>}
         <Button
           variant="primary"
@@ -839,7 +839,7 @@ export default function IstqbBank() {
         <Card tone="warning">
           <div className="flex items-start gap-3">
             <EyeOff className="mt-0.5 size-5 shrink-0 text-warning" />
-            <div className="min-w-0 flex-1 text-sm">
+            <div className="min-w-0 flex-1 text-body">
               <p className="font-semibold">Đang có bài thi dở – đáp án tạm ẩn</p>
               <p className="mt-0.5 text-muted">
                 Đáp án, giải thích và kết quả kiểm tra của mọi câu được ẩn cho tới khi bạn nộp hoặc hủy bài, để bài thi
@@ -877,7 +877,7 @@ export default function IstqbBank() {
         <Card tone={last.added.some((q) => q.status !== 'approved') ? 'warning' : 'success'}>
           <div className="flex items-start gap-2">
             <ClipboardCheck className="mt-0.5 size-5 shrink-0 text-accent" />
-            <div className="min-w-0 flex-1 space-y-1 text-sm" data-testid="istqb-import-result">
+            <div className="min-w-0 flex-1 space-y-1 text-body" data-testid="istqb-import-result">
               <p>
                 Đã thêm {last.added.length} câu ({last.added.filter((q) => q.status === 'approved').length} được AI
                 duyệt – chưa có người kiểm, {last.added.filter((q) => q.status === 'flagged').length} bị gắn cờ,{' '}
@@ -945,7 +945,7 @@ export default function IstqbBank() {
               setLimit(PAGE)
             }}
             className={cx(
-              'min-h-11 shrink-0 rounded-full border px-3 text-sm',
+              'min-h-11 shrink-0 rounded-full border px-3 text-body',
               chapter === c ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
             )}
           >

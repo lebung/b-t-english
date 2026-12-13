@@ -294,7 +294,7 @@ export default function IstqbExam() {
             <button
               type="button"
               onClick={() => go(nextOpen)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-sm font-semibold text-accent active:bg-surface-2"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-body font-semibold text-accent active:bg-surface-2"
             >
               <CornerDownRight className="size-4" /> Tới câu chưa trả lời ({nextOpen + 1})
             </button>

@@ -160,10 +160,10 @@ export function Review() {
           {v.topic && <span className="truncate">{wordTopic(v.topic)}</span>}
         </div>
         <div className="mt-6 flex flex-col items-center text-center">
-          <div className="text-3xl font-semibold break-words">{v.word}</div>
+          <div className="text-display font-semibold break-words">{v.word}</div>
           <div className="mt-1 flex items-center gap-2 text-muted">
             {v.ipa && <span>/{v.ipa.replace(/^\/|\/$/g, '')}/</span>}
-            {posLabel(v.pos) && <span className="text-sm text-faint italic">{posLabel(v.pos)}</span>}
+            {posLabel(v.pos) && <span className="text-body text-faint italic">{posLabel(v.pos)}</span>}
             <button
               onClick={() => speak(v.word)}
               aria-label={t('review.speak')}
@@ -176,14 +176,14 @@ export function Review() {
 
         {revealed ? (
           <div className="mt-6 space-y-3 border-t border-line pt-4">
-            {v.meaning_vi && <div className="text-lg font-semibold">{v.meaning_vi}</div>}
-            {v.meaning_en && <div className="text-sm text-muted">{v.meaning_en}</div>}
+            {v.meaning_vi && <div className="text-body-lg font-semibold">{v.meaning_vi}</div>}
+            {v.meaning_en && <div className="text-body text-muted">{v.meaning_en}</div>}
             {v.examples.length > 0 && (
               <div>
                 <div className="mb-1 text-caption text-faint">{t('review.examples')}</div>
                 <ul className="space-y-1.5">
                   {v.examples.slice(0, 3).map((ex) => (
-                    <li key={ex} className="border-l-2 border-accent/50 pl-2 text-sm">
+                    <li key={ex} className="border-l-2 border-accent/50 pl-2 text-body">
                       {ex}
                     </li>
                   ))}
@@ -208,7 +208,7 @@ export function Review() {
                   cls,
                 )}
               >
-                <span className="text-sm font-semibold">{t(key)}</span>
+                <span className="text-body font-semibold">{t(key)}</span>
                 <span className="text-caption text-muted">{labels ? formatIntervalVi(labels[r], lang) : null}</span>
               </button>
             ))}

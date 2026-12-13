@@ -166,9 +166,9 @@ export function SpeakingRunner({
                 Nghe lại
               </Button>
             </div>
-            <p className="font-display text-lg leading-snug">{step.question}</p>
+            <p className="font-display text-body-lg leading-snug">{step.question}</p>
             {step.bullets && (
-              <div className="rounded-control border border-line bg-surface-2 p-3 text-sm">
+              <div className="rounded-control border border-line bg-surface-2 p-3 text-body">
                 <div className="mb-1 font-medium">Bạn nên nói về:</div>
                 <ul className="list-disc space-y-1 pl-5">
                   {step.bullets.map((b) => (
@@ -195,7 +195,7 @@ export function SpeakingRunner({
         ) : (
           <Card className="space-y-3 text-center">
             <Mic className="mx-auto size-8 text-accent" />
-            <p className="text-sm">
+            <p className="text-body">
               {answers.length
                 ? `Kết thúc phần thi Nói. Đã ghi ${answers.length} câu trả lời.`
                 : 'Chưa ghi âm câu trả lời nào.'}
@@ -204,7 +204,7 @@ export function SpeakingRunner({
           </Card>
         )}
         {answers.length > 0 && (
-          <Card className="space-y-2 text-sm">
+          <Card className="space-y-2 text-body">
             <div className="text-caption font-semibold text-muted">Bạn đã nói (chữ máy nghe được)</div>
             {answers.map((a, k) => (
               <div key={k} className="border-t border-line pt-2 first:border-0 first:pt-0">

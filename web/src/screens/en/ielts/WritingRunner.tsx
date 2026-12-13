@@ -174,7 +174,7 @@ export function WritingRunner({
         </Button>
       </ActionBar>
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Nộp bài viết?">
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           {short.length
             ? `${short.map(taskName).join(' và ')} chưa đủ số từ tối thiểu – sẽ bị trừ band.`
             : 'Giám khảo AI sẽ chấm cả hai task theo 4 tiêu chí.'}{' '}

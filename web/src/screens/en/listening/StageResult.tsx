@@ -20,14 +20,14 @@ export function StageResult({
   return (
     <Card className="space-y-3">
       <div className="flex items-center gap-3">
-        <div className="font-display text-3xl font-semibold tabular-nums">{Math.round(acc * 100)}%</div>
+        <div className="font-display text-display font-semibold tabular-nums">{Math.round(acc * 100)}%</div>
         <div className="min-w-0 flex-1">
           <div className="font-semibold">{title}</div>
-          <p className="text-sm text-muted">
+          <p className="text-body text-muted">
             Đúng {result.attempt.correct}/{result.attempt.total} · {result.minutes} phút
           </p>
           {result.xp > 0 && (
-            <p className="inline-flex items-center gap-1 text-sm font-semibold text-accent">
+            <p className="inline-flex items-center gap-1 text-body font-semibold text-accent">
               <Zap className="size-4" />+{result.xp} XP
             </p>
           )}

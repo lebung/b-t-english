@@ -62,12 +62,12 @@ export function CertQuestionView({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-1.5">
-        {index && <span className="text-sm font-semibold">{index}</span>}
+        {index && <span className="text-body font-semibold">{index}</span>}
         <Chip tone="accent">{q.objective}</Chip>
         <Chip>{DIFF_VI[q.difficulty]}</Chip>
         {multi && <Chip tone="warning">Chọn {q.answers.length}</Chip>}
       </div>
-      <p className="whitespace-pre-wrap break-words text-base leading-relaxed [overflow-wrap:anywhere]">
+      <p className="whitespace-pre-wrap break-words text-body-lg leading-relaxed [overflow-wrap:anywhere]">
         {/* Mã trong câu hỏi bằng chữ đơn cách, không lộ dấu backtick (tiêu chí GĐ5, duyệt GĐ5) */}
         <Inline text={q.question} />
       </p>
@@ -83,7 +83,7 @@ export function CertQuestionView({
       {checked && (
         <div
           className={cx(
-            'rounded-card border p-3.5 text-sm leading-relaxed',
+            'rounded-card border p-3.5 text-body leading-relaxed',
             ok ? 'border-success/40 bg-success/5' : 'border-danger/40 bg-danger/5',
           )}
         >
@@ -216,7 +216,7 @@ export function CertReview({
                     Câu {i + 1} · {it.q.objective}
                   </span>
                   {!isOpen && (
-                    <span className="line-clamp-2 text-sm">
+                    <span className="line-clamp-2 text-body">
                       <Inline text={it.q.question} />
                     </span>
                   )}
@@ -274,19 +274,19 @@ export function CertScoreCard({
           <XCircle className="size-10 shrink-0 text-danger" />
         )}
         <div className="min-w-0 flex-1">
-          <div className="font-display text-3xl font-semibold tabular-nums" data-testid="code-score">
+          <div className="font-display text-display font-semibold tabular-nums" data-testid="code-score">
             {correct}/{total}
-            <span className="ml-2 text-lg text-muted">{pct}%</span>
+            <span className="ml-2 text-body-lg text-muted">{pct}%</span>
           </div>
           {graded ? (
             <div
-              className={cx('text-sm font-semibold', graded.passed ? 'text-success' : 'text-danger')}
+              className={cx('text-body font-semibold', graded.passed ? 'text-success' : 'text-danger')}
               data-testid="code-outcome"
             >
               {graded.passed ? 'Đạt' : 'Chưa đạt'} · cần {graded.need}/{total}
             </div>
           ) : (
-            <div className="text-sm font-semibold text-accent">Lượt luyện</div>
+            <div className="text-body font-semibold text-accent">Lượt luyện</div>
           )}
         </div>
       </div>

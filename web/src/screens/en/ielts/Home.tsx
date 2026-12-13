@@ -410,7 +410,7 @@ function Practice({
   const list = useMemo(() => practiceList(pack, format, skill), [pack, format, skill])
   const needle = q.trim().toLowerCase()
   const shown = needle ? list.filter((t) => t.title.toLowerCase().includes(needle)) : list
-  const selectCls = 'h-11 w-full rounded-control border border-line bg-surface-2 px-2 text-base text-text'
+  const selectCls = 'h-11 w-full rounded-control border border-line bg-surface-2 px-2 text-body-lg text-text'
   return (
     <div ref={box} className="scroll-mt-3" data-testid="ielts-practice">
       <SectionTitle>Luyện từng phần</SectionTitle>
@@ -426,7 +426,7 @@ function Practice({
       <div className="mt-2">
         {skill === 'writing' ? (
           <Card className="space-y-3">
-            <label className="block text-sm">
+            <label className="block text-body">
               <span className="mb-1 block text-muted">
                 Task 1 ({format === 'academic' ? 'mô tả biểu đồ' : 'viết thư'})
               </span>
@@ -439,7 +439,7 @@ function Practice({
                 ))}
               </select>
             </label>
-            <label className="block text-sm">
+            <label className="block text-body">
               <span className="mb-1 block text-muted">Task 2 (bài luận)</span>
               <select value={t2} onChange={(e) => setT2(e.target.value)} className={selectCls}>
                 <option value="">Ngẫu nhiên</option>
@@ -482,7 +482,7 @@ function Practice({
                     data-testid={`ielts-practice-${t.id}`}
                     right={band !== undefined && <Chip tone={bandTone(band, target)}>Band {fmtBand(band)}</Chip>}
                   >
-                    <span className="line-clamp-2 text-sm">{t.title}</span>
+                    <span className="line-clamp-2 text-body">{t.title}</span>
                     <span className="block text-caption text-muted">
                       {practiceMeta(skill, t.questions)}
                       {band === undefined && ' · chưa làm'}
@@ -490,7 +490,7 @@ function Practice({
                   </RowLink>
                 )
               })}
-              {!shown.length && <p className="p-4 text-sm text-muted">Không có đề nào khớp “{q}”.</p>}
+              {!shown.length && <p className="p-4 text-body text-muted">Không có đề nào khớp “{q}”.</p>}
             </ListCard>
             {shown.length > 60 && (
               <p className="mt-1 px-1 text-caption text-faint">Hiện 60/{shown.length} đề – gõ để tìm thêm.</p>
@@ -506,7 +506,7 @@ function Practice({
 function History({ o, target }: { o: Overview; target: number | null }) {
   if (!o.attempts.length)
     return (
-      <Card className="mt-2 text-center text-sm text-muted">
+      <Card className="mt-2 text-center text-body text-muted">
         Chưa có bài nào. Chọn một đề thi thử hoặc luyện một phần ở trên – kết quả và band sẽ hiện ở đây.
       </Card>
     )
@@ -522,7 +522,7 @@ function History({ o, target }: { o: Overview; target: number | null }) {
         Lịch sử
       </SectionTitle>
       {o.results.slice(0, 3).map((r) => (
-        <Card key={r.mockId} className="mb-2 space-y-2 text-sm">
+        <Card key={r.mockId} className="mb-2 space-y-2 text-body">
           <div className="flex items-center justify-between">
             <span className="font-medium">
               Đề {r.n ?? '?'} · {new Date(r.finishedAt).toLocaleDateString('vi-VN')}
@@ -557,7 +557,7 @@ export function AttemptList({ attempts, target }: { attempts: Overview['attempts
           >
             <div className="flex items-center gap-2">
               <M.icon className="size-4 shrink-0 text-muted" />
-              <span className="truncate text-sm">{a.title}</span>
+              <span className="truncate text-body">{a.title}</span>
             </div>
             <div className="text-caption text-faint">
               {new Date(a.createdAt).toLocaleDateString('vi-VN')}
@@ -582,7 +582,7 @@ function BandGuide({ open, onClose }: { open: boolean; onClose: () => void }) {
   ]
   return (
     <Sheet open={open} onClose={onClose} title="Cách tính band">
-      <div className="space-y-3 text-sm">
+      <div className="space-y-3 text-body">
         <p>
           Nghe và Đọc: 40 câu, mỗi câu 1 điểm, quy đổi số câu đúng sang band theo bảng (vd. Nghe 30/40 ≈ 7.0; Đọc Học
           thuật 27/40 ≈ 6.5). Viết: Task 2 nặng gấp đôi Task 1. Nói và Viết chấm theo 4 tiêu chí ngang nhau.

@@ -116,23 +116,19 @@
   --default-mono-font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, Menlo, monospace;
   --shadow-card: var(--shadow);
   /* Bo góc theo vai trò (PLAN 4.4): rounded-control 4px (nút, ô nhập, chip vuông), rounded-card 8px (thẻ, hộp
-     thoại, sheet); rounded-full chỉ cho avatar, chấm, chip viên thuốc, nút tròn. Tên cũ giữ theo vai trò tới khi
-     ui_census đếm về 0. */
+     thoại, sheet); rounded-full chỉ cho avatar, chấm, chip viên thuốc, nút tròn. Tên cũ (rounded-sm…3xl) đã về 0
+     (GĐ6 6.1): xóa cả thang mặc định của Tailwind để tên cũ không quay lại. */
+  --radius-*: initial;
   --radius-control: 4px;
   --radius-card: 8px;
-  --radius-sm: var(--radius-control);
-  --radius-md: var(--radius-control);
-  --radius-lg: var(--radius-control);
-  --radius-xl: 6px;
-  --radius-2xl: var(--radius-card);
-  --radius-3xl: var(--radius-card);
 }
 
 /* Thang chữ theo vai trò (PLAN 4.2), bằng rem để cỡ chữ người học chọn (Cài đặt, áp lên <html>) co giãn mọi chữ.
    Khối không inline: body đọc var(--text-body). Chữ không dưới max(12px, 0.75rem) và ô nhập (body-lg) không dưới
    16px, để mức "Nhỏ" không kéo chữ xuống dưới ngưỡng và iOS không phóng to trang khi chạm ô nhập.
-   text-xs/xl/2xl đổi thành caption/subtitle/title; text-sm/base/lg chưa trùng vai trò nào, đổi khi làm lại màn. */
+   Cỡ Tailwind mặc định (text-xs…9xl) đã về 0 (GĐ6 6.1): xóa cả thang mặc định, chỉ còn các vai trò dưới đây. */
 @theme static {
+  --text-*: initial;
   --text-caption: max(12px, 0.75rem);
   --text-caption--line-height: calc(16 / 12);
   --text-footnote: max(12px, 0.8125rem);

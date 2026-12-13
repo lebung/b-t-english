@@ -12,7 +12,7 @@ export function AuthLayout({ title, desc, children }: { title: string; desc: str
       <div className="mb-6 flex items-center gap-3">
         <img src="./icons/icon-192.png" alt="" className="size-12 rounded-control" />
         <div className="flex-1">
-          <div className="text-lg font-semibold">{t('appName')}</div>
+          <div className="text-body-lg font-semibold">{t('appName')}</div>
           <div className="text-caption text-muted">{t('login.tagline')}</div>
         </div>
         <button
@@ -24,7 +24,7 @@ export function AuthLayout({ title, desc, children }: { title: string; desc: str
       </div>
       <div className="rounded-card border border-line bg-surface p-5 shadow-card">
         <h1 className="text-subtitle font-semibold">{title}</h1>
-        <p className="mt-1 mb-5 text-sm text-muted">{desc}</p>
+        <p className="mt-1 mb-5 text-body text-muted">{desc}</p>
         {children}
       </div>
     </div>

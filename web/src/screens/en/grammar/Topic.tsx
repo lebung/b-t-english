@@ -111,10 +111,10 @@ export default function GrammarTopic() {
           {card.mistakeCount > 0 && <Chip tone="danger">{card.mistakeCount} lỗi lặp lại</Chip>}
         </div>
         <h1 className="mt-2 font-display text-subtitle font-semibold">{topic.title}</h1>
-        <p className="mt-1 text-sm text-muted">{topic.summaryEn}</p>
+        <p className="mt-1 text-body text-muted">{topic.summaryEn}</p>
         <div className="mt-3 flex items-center gap-2">
           <ProgressBar value={card.mastery} mark={MASTERY_THRESHOLD} className="flex-1" />
-          <span className="text-sm font-semibold">{Math.round(card.mastery * 100)}%</span>
+          <span className="text-body font-semibold">{Math.round(card.mastery * 100)}%</span>
         </div>
       </Card>
 
@@ -126,7 +126,7 @@ export default function GrammarTopic() {
       <SectionTitle>Cấu trúc</SectionTitle>
       <div className="space-y-2">
         {topic.patterns.map((p) => (
-          <div key={p} className="rounded-card border border-accent/25 bg-accent/10 px-3 py-2 font-mono text-sm">
+          <div key={p} className="rounded-card border border-accent/25 bg-accent/10 px-3 py-2 font-mono text-body">
             {p}
           </div>
         ))}
@@ -139,7 +139,7 @@ export default function GrammarTopic() {
             <SpeakButton text={ex.en} label="Nghe câu ví dụ" />
             <div className="min-w-0 flex-1 pt-1.5">
               <p className="font-medium">{ex.en}</p>
-              <p className="text-sm text-muted">{ex.vi}</p>
+              <p className="text-body text-muted">{ex.vi}</p>
             </div>
           </div>
         ))}
@@ -157,7 +157,7 @@ export default function GrammarTopic() {
                   <ArrowRight className="size-4 shrink-0" />
                   {m.right}
                 </div>
-                <p className="mt-1 text-sm text-muted">{m.why}</p>
+                <p className="mt-1 text-body text-muted">{m.why}</p>
               </div>
             </div>
           </Card>
@@ -169,7 +169,7 @@ export default function GrammarTopic() {
           <SectionTitle>Lịch sử luyện tập</SectionTitle>
           <div className="flex w-full flex-wrap gap-2">
             {attempts.map((a) => (
-              <div key={a.createdAt} className="rounded-card border border-line bg-surface px-3 py-2 text-sm">
+              <div key={a.createdAt} className="rounded-card border border-line bg-surface px-3 py-2 text-body">
                 <span className="font-semibold">{Math.round((a.score ?? 0) * 100)}%</span>
                 <span className="ml-2 text-muted">
                   {a.correct}/{a.total} · {shortDate(a.createdAt)}

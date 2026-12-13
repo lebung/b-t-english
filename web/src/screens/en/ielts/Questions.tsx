@@ -134,7 +134,7 @@ function PipeTable({ text, answers, onChange }: { text: string; answers: Answers
   }
   return (
     <div className="-mx-1 overflow-x-auto px-1">
-      <table className="min-w-max border-collapse text-sm">
+      <table className="min-w-max border-collapse text-body">
         <thead>
           <tr>
             {head?.map((h, i) => (
@@ -163,7 +163,7 @@ function PipeTable({ text, answers, onChange }: { text: string; answers: Answers
 // Khung lựa chọn chung của nhóm
 function OptionBox({ options }: { options: IeltsOption[] }) {
   return (
-    <ul className="space-y-1 rounded-control border border-line bg-surface-2 p-3 text-sm">
+    <ul className="space-y-1 rounded-control border border-line bg-surface-2 p-3 text-body">
       {options.map((o) => (
         <li key={o.key} className="flex gap-1.5">
           <span className="shrink-0 font-semibold">{o.key}</span>
@@ -198,7 +198,7 @@ function Choice({
           data-q={n}
           onClick={() => onChange(n, value === o.key ? '' : o.key)}
           className={cx(
-            'min-h-11 rounded-control border px-3 py-2 text-left text-sm transition-colors',
+            'min-h-11 rounded-control border px-3 py-2 text-left text-body transition-colors',
             value === o.key ? 'border-accent bg-accent/15 font-medium' : 'border-line active:bg-surface-2',
           )}
         >
@@ -246,7 +246,7 @@ export function QuestionGroupView({
       <Template text={t} numbers={[]} answers={answers} onChange={onChange} options={optsForGaps} />
     )
     body = (
-      <div className="space-y-2 rounded-control border border-line p-3 text-sm leading-loose">
+      <div className="space-y-2 rounded-control border border-line p-3 text-body leading-loose">
         {L0.title && <div className="font-semibold">{L0.title}</div>}
         {L0.lines?.map((l, i) => (
           <p key={i}>{tmpl(l)}</p>
@@ -357,7 +357,7 @@ export function QuestionGroupView({
 
   return (
     <section className="space-y-2">
-      <div className="text-sm">
+      <div className="text-body">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="font-semibold">Câu {range}</span>
           {limit && <Chip tone="warning">{limit}</Chip>}

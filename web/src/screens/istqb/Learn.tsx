@@ -101,7 +101,7 @@ export default function IstqbLearn() {
               <BookOpenText className="mt-0.5 size-5 shrink-0 text-accent" />
               <div className="min-w-0 flex-1">
                 <div className="text-caption font-semibold text-accent">Đọc tiếp</div>
-                <div className="text-sm font-semibold">{LESSONS[resume.id]!.titleVi}</div>
+                <div className="text-body font-semibold">{LESSONS[resume.id]!.titleVi}</div>
                 <div className="text-caption text-muted">{resumeText(resume.spot)}</div>
               </div>
             </div>
@@ -116,14 +116,14 @@ export default function IstqbLearn() {
             stroke={8}
             threshold={null}
           >
-            <span className="font-display text-lg font-semibold tabular-nums">
+            <span className="font-display text-body-lg font-semibold tabular-nums">
               {counts.mastered}
               <span className="text-caption text-faint">/{total}</span>
             </span>
             <span className="text-caption text-muted">đã nắm</span>
           </ScoreRing>
           <div className="min-w-0 flex-1 space-y-2">
-            <p className="text-sm text-muted">
+            <p className="text-body text-muted">
               Đã bắt đầu <b className="text-text">{started}</b>/{total} LO.{' '}
               {counts.review > 0
                 ? `${counts.review} LO cần ôn lại – nên học lại bài rồi làm câu chẩn đoán.`
@@ -156,7 +156,7 @@ export default function IstqbLearn() {
                 aria-pressed={on}
                 onClick={() => setOnly(on ? null : s)}
                 className={cx(
-                  'flex min-h-11 items-center gap-1.5 rounded-control border px-2.5 text-sm',
+                  'flex min-h-11 items-center gap-1.5 rounded-control border px-2.5 text-body',
                   on ? 'border-accent bg-accent/10 text-text' : 'border-line text-muted',
                 )}
               >
@@ -191,7 +191,7 @@ export default function IstqbLearn() {
             aria-pressed={chapter === c}
             onClick={() => setChapter(c)}
             className={cx(
-              'min-h-11 shrink-0 rounded-full border px-3.5 text-sm',
+              'min-h-11 shrink-0 rounded-full border px-3.5 text-body',
               chapter === c ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
             )}
           >
@@ -208,7 +208,7 @@ export default function IstqbLearn() {
             <summary className="mb-2 flex min-h-11 cursor-pointer list-none items-center gap-2 px-1 [&::-webkit-details-marker]:hidden">
               <span
                 className={cx(
-                  'inline-flex size-8 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold',
+                  'inline-flex size-8 shrink-0 items-center justify-center rounded-full border-2 text-body font-semibold',
                   cc.mastered === all.length && all.length > 0
                     ? 'border-success text-success'
                     : cc.review > 0
@@ -221,7 +221,7 @@ export default function IstqbLearn() {
                 {c.n}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">{chapterLabel(c.n, 'name')}</span>
+                <span className="block text-body font-semibold">{chapterLabel(c.n, 'name')}</span>
                 <span className="block text-caption tabular-nums text-muted">
                   Đã nắm {cc.mastered}/{all.length}
                   {cc.review > 0 && <span className="text-danger"> · cần ôn {cc.review}</span>}
@@ -252,7 +252,7 @@ export default function IstqbLearn() {
                       </span>
                       <div className="min-w-0 flex-1">
                         {/* Tên tiếng Việt là chính; mã LO và cấp K là phụ (PLAN 2.8) */}
-                        <div className="text-sm font-semibold">{lesson?.titleVi ?? lo.text}</div>
+                        <div className="text-body font-semibold">{lesson?.titleVi ?? lo.text}</div>
                         <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                           <span className="text-caption tabular-nums text-muted">{lo.id}</span>
                           <Chip>{kLabel(lo.k)}</Chip>
@@ -277,7 +277,7 @@ export default function IstqbLearn() {
         )
       })}
       {nothing && (
-        <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-muted">
+        <p className="rounded-card border border-dashed border-line p-6 text-center text-body text-muted">
           <GraduationCap className="mx-auto mb-2 size-6 text-faint" />
           {only
             ? `Không có LO nào ở trạng thái “${LEARN_STATUS_VI[only].vi}”${chapter ? ` trong chương ${chapter}` : ''}${query ? ' khớp từ khóa' : ''}.`

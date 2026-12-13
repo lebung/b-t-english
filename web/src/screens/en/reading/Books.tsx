@@ -62,7 +62,7 @@ export function BooksTab() {
   if (!data || !stats)
     return (
       <Card className="flex items-center gap-3">
-        <Spinner /> <span className="text-sm text-muted">Đang mở kho sách…</span>
+        <Spinner /> <span className="text-body text-muted">Đang mở kho sách…</span>
       </Card>
     )
 
@@ -83,11 +83,11 @@ export function BooksTab() {
       <Card>
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 text-sm text-muted">
+            <div className="flex items-center gap-2 text-body text-muted">
               <Flame className={stats.readToday ? 'size-4 text-warning' : 'size-4 text-faint'} />
               Chuỗi {stats.streak} ngày đọc
             </div>
-            <div className="mt-1 text-sm">
+            <div className="mt-1 text-body">
               Hôm nay: {today?.minutes ?? 0} phút · {today?.chapters ?? 0} chương / mục tiêu {goalLabel(stats.goal)}
             </div>
             <ProgressBar
@@ -238,8 +238,8 @@ function GoalSheet({ open, goal, onClose }: { open: boolean; goal: BookGoal; onC
               onClick={() => setValue(o)}
               className={
                 value === o
-                  ? 'h-11 rounded-full border border-accent bg-accent/15 px-4 text-sm font-semibold text-accent'
-                  : 'h-11 rounded-full border border-line bg-surface-2 px-4 text-sm text-muted'
+                  ? 'h-11 rounded-full border border-accent bg-accent/15 px-4 text-body font-semibold text-accent'
+                  : 'h-11 rounded-full border border-line bg-surface-2 px-4 text-body text-muted'
               }
             >
               {kind === 'minutes' ? `${o} phút` : `${o} chương`}

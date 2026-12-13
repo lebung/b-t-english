@@ -53,7 +53,7 @@ export default function WordPage() {
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <h1 className="break-words font-display text-title font-semibold">{item.word}</h1>
-            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-muted">
+            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-body text-muted">
               {item.ipa && <span>{item.ipa}</span>}
               {posLabel(item.pos) && <span className="italic">{posLabel(item.pos)}</span>}
               {item.cefr && <Chip tone="accent">{item.cefr}</Chip>}
@@ -70,19 +70,19 @@ export default function WordPage() {
             <Star className={item.isFavorite ? 'size-5 fill-warning text-warning' : 'size-5 text-muted'} />
           </button>
         </div>
-        {item.meaningVi && <p className="mt-3 text-base">{item.meaningVi}</p>}
-        {item.meaningEn && <p className="mt-1 text-sm text-muted">{item.meaningEn}</p>}
+        {item.meaningVi && <p className="mt-3 text-body-lg">{item.meaningVi}</p>}
+        {item.meaningEn && <p className="mt-1 text-body text-muted">{item.meaningEn}</p>}
       </Card>
 
       {error && <Notice tone="danger">{error}</Notice>}
 
       {item.examples.length > 0 && (
         <Card>
-          <div className="mb-2 text-sm font-semibold">Ví dụ</div>
+          <div className="mb-2 text-body font-semibold">Ví dụ</div>
           <ul className="space-y-2">
             {item.examples.map((ex) => (
               <li key={ex} className="flex items-start gap-1">
-                <span className="flex-1 pt-2.5 text-sm leading-relaxed">{ex}</span>
+                <span className="flex-1 pt-2.5 text-body leading-relaxed">{ex}</span>
                 <SpeakButton text={ex.split(' — ')[0] ?? ex} label="Nghe câu ví dụ" />
               </li>
             ))}
@@ -92,8 +92,8 @@ export default function WordPage() {
 
       {item.context && (
         <Card>
-          <div className="mb-1 text-sm font-semibold">Ngữ cảnh gặp từ</div>
-          <p className="text-sm italic text-muted">“{item.context}”</p>
+          <div className="mb-1 text-body font-semibold">Ngữ cảnh gặp từ</div>
+          <p className="text-body italic text-muted">“{item.context}”</p>
         </Card>
       )}
 
@@ -116,14 +116,14 @@ export default function WordPage() {
 
       {item.notes && (
         <Card>
-          <div className="mb-1 text-sm font-semibold">Ghi chú</div>
-          <p className="whitespace-pre-wrap text-sm">{item.notes}</p>
+          <div className="mb-1 text-body font-semibold">Ghi chú</div>
+          <p className="whitespace-pre-wrap text-body">{item.notes}</p>
         </Card>
       )}
 
       <Card>
         <div className="flex items-center">
-          <div className="flex-1 text-sm font-semibold">Trí nhớ</div>
+          <div className="flex-1 text-body font-semibold">Trí nhớ</div>
           <HelpButton title="Các chỉ số trí nhớ">
             <p>
               <b>Độ bền</b>: số ngày ước tính trước khi khả năng nhớ giảm xuống 90%. <b>Độ khó</b>: 1 (dễ) đến 10 (khó).
@@ -133,7 +133,7 @@ export default function WordPage() {
             </p>
           </HelpButton>
         </div>
-        <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
+        <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1.5 text-body">
           <Info label="Trạng thái" value={STATE_LABEL[r.state]} />
           <Info label="Lịch ôn" value={dueText(r.dueAt, now)} />
           <Info label="Khả năng nhớ" value={r.reps ? `${Math.round(r.retrievability * 100)}%` : '—'} />
@@ -158,7 +158,7 @@ export default function WordPage() {
       </div>
 
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Xóa từ này?">
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           “{item.word}” và lịch ôn của nó sẽ bị xóa khỏi kho từ trên mọi máy (cả máy tính sau khi đồng bộ).
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2">

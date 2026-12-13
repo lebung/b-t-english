@@ -82,13 +82,13 @@ export function ReaderSettingsButton({
       <Sheet open={open} onClose={() => setOpen(false)} title="Chữ và giao diện đọc">
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <span className="flex-1 text-sm">Cỡ chữ</span>
+            <span className="flex-1 text-body">Cỡ chữ</span>
             <Button
               aria-label="Chữ nhỏ hơn"
               icon={<Minus className="size-4" />}
               onClick={() => update({ fontSize: Math.max(14, prefs.fontSize - 1) })}
             />
-            <span className="w-8 text-center text-sm">{prefs.fontSize}</span>
+            <span className="w-8 text-center text-body">{prefs.fontSize}</span>
             <Button
               aria-label="Chữ to hơn"
               icon={<Plus className="size-4" />}
@@ -96,7 +96,7 @@ export function ReaderSettingsButton({
             />
           </div>
           <div>
-            <div className="mb-1 text-sm">Giãn dòng</div>
+            <div className="mb-1 text-body">Giãn dòng</div>
             <Segmented
               value={String(prefs.lineHeight)}
               options={['1.5', '1.8', '2.1'].map((v) => ({ value: v, label: v }))}
@@ -104,7 +104,7 @@ export function ReaderSettingsButton({
             />
           </div>
           <div>
-            <div className="mb-1 text-sm">Nền</div>
+            <div className="mb-1 text-body">Nền</div>
             <Segmented
               value={prefs.theme}
               options={[
@@ -349,7 +349,7 @@ export function ReadAlongBar({ ra, from }: { ra: ReturnType<typeof useReadAlong>
           ra.setRate(Number(e.target.value))
           ra.stop()
         }}
-        className="h-11 rounded-control border border-line bg-surface-2 px-2 text-base"
+        className="h-11 rounded-control border border-line bg-surface-2 px-2 text-body-lg"
       >
         {[0.75, 0.9, 1, 1.15].map((r) => (
           <option key={r} value={r}>
@@ -440,8 +440,8 @@ export function SentenceSheet({
 
   return (
     <Sheet open={!!tap} onClose={onClose} title={existing ? 'Đoạn đã tô sáng' : 'Câu đã chọn'}>
-      <p className="rounded-control border-l-2 border-accent bg-surface-2 px-3 py-2 text-base">{text}</p>
-      <div className="mt-3 text-sm text-muted">Tô sáng</div>
+      <p className="rounded-control border-l-2 border-accent bg-surface-2 px-3 py-2 text-body-lg">{text}</p>
+      <div className="mt-3 text-body text-muted">Tô sáng</div>
       <div className="mt-1 flex gap-2">
         {HIGHLIGHT_COLORS.map((c) => (
           <button
@@ -465,13 +465,13 @@ export function SentenceSheet({
         )}
       </div>
       <label className="mt-3 block">
-        <span className="mb-1 block text-sm text-muted">Ghi chú</span>
+        <span className="mb-1 block text-body text-muted">Ghi chú</span>
         <textarea
           rows={2}
           value={note}
           onChange={(e) => setNote(e.target.value)}
           maxLength={2000}
-          className="w-full rounded-control border border-line bg-surface-2 px-3 py-2 text-base outline-none focus:border-accent"
+          className="w-full rounded-control border border-line bg-surface-2 px-3 py-2 text-body-lg outline-none focus:border-accent"
           placeholder="Ý của bạn về câu này"
         />
       </label>
@@ -510,7 +510,7 @@ export function SentenceSheet({
         </div>
       )}
       {explain && (
-        <div className="mt-3 space-y-2 text-sm">
+        <div className="mt-3 space-y-2 text-body">
           <p>
             <b>Dịch:</b> {explain.translationVi}
           </p>

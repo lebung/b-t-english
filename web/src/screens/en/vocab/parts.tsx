@@ -20,7 +20,7 @@ export function HelpButton({ title, children }: { title: string; children: React
         <HelpCircle className="size-5" />
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={title}>
-        <div className="space-y-2 text-sm leading-relaxed text-muted">{children}</div>
+        <div className="space-y-2 text-body leading-relaxed text-muted">{children}</div>
       </Sheet>
     </>
   )
@@ -42,7 +42,7 @@ export function FilterChip({
       aria-pressed={active}
       onClick={onClick}
       className={cx(
-        'inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full border px-3.5 text-sm',
+        'inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full border px-3.5 text-body',
         active ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line bg-surface-2 text-muted',
       )}
     >
@@ -92,7 +92,7 @@ export function WordRow({ item, now }: { item: VocabItem; now: Date }) {
           {item.isFavorite && <Star className="size-3.5 shrink-0 fill-warning text-warning" />}
           {item.ipa && <span className="truncate text-caption text-faint">{item.ipa}</span>}
         </div>
-        <div className="truncate text-sm text-muted">{item.meaningVi || item.meaningEn || '—'}</div>
+        <div className="truncate text-body text-muted">{item.meaningVi || item.meaningEn || '—'}</div>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
         <Chip tone={STATE_TONE[item.review.state]}>{STATE_LABEL[item.review.state]}</Chip>

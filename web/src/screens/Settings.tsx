@@ -103,7 +103,7 @@ export function Settings() {
 
       <SectionTitle>{t('settings.group.study')}</SectionTitle>
       <Card>
-        <div className="mb-2 text-sm">{t('mode.switch')}</div>
+        <div className="mb-2 text-body">{t('mode.switch')}</div>
         <Segmented<Mode>
           value={mode}
           onChange={setMode}
@@ -117,7 +117,7 @@ export function Settings() {
       </Card>
       {/* Thông tin AI (trước là một bước của onboarding, PLAN UX 4.4) */}
       <Card className="mt-2" data-testid="settings-ai">
-        <div className="flex items-center gap-2 text-sm font-semibold">
+        <div className="flex items-center gap-2 text-body font-semibold">
           <Bot className="size-4 text-accent" /> {t('settings.ai.title')}
         </div>
         <p className="mt-1 text-caption text-muted">{t('settings.ai.body')}</p>
@@ -126,7 +126,7 @@ export function Settings() {
       <SectionTitle>{t('settings.group.display')}</SectionTitle>
       <Card className="space-y-4">
         <div>
-          <div className="mb-2 text-sm">{t('settings.language')}</div>
+          <div className="mb-2 text-body">{t('settings.language')}</div>
           <Segmented
             value={lang}
             onChange={setLang}
@@ -137,7 +137,7 @@ export function Settings() {
           />
         </div>
         <div>
-          <div className="mb-2 text-sm">{t('settings.theme')}</div>
+          <div className="mb-2 text-body">{t('settings.theme')}</div>
           <Segmented<Theme>
             value={theme}
             onChange={setTheme}
@@ -149,7 +149,7 @@ export function Settings() {
           />
         </div>
         <div>
-          <div className="mb-2 text-sm">{t('settings.fontSize')}</div>
+          <div className="mb-2 text-body">{t('settings.fontSize')}</div>
           <Segmented
             value={String(prefs.fontScale)}
             onChange={(v) => setPrefs({ fontScale: Number(v) })}
@@ -186,7 +186,7 @@ export function Settings() {
       )}
       <ListCard className="mt-2">
         <RowLink to="/coach/schedule" right={<Bell className="size-4 shrink-0 text-faint" />}>
-          <div className="text-sm font-semibold">{NAMES.english.coachSchedule[lang]}</div>
+          <div className="text-body font-semibold">{NAMES.english.coachSchedule[lang]}</div>
           <div className="text-caption text-muted">{t('settings.schedule.hint')}</div>
         </RowLink>
       </ListCard>

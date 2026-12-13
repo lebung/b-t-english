@@ -253,7 +253,7 @@ export function ChangeBar({
   const d = before !== null && before !== undefined && after !== null && after !== undefined ? after - before : null
   return (
     <div className="py-1.5">
-      <div className="mb-1 flex items-center gap-2 text-sm">
+      <div className="mb-1 flex items-center gap-2 text-body">
         <span className="min-w-0 flex-1 text-pretty">{label}</span>
         <span className="text-caption tabular-nums text-faint">{pct(before)}</span>
         <span className="text-caption text-faint">→</span>

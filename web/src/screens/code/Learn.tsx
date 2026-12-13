@@ -27,7 +27,7 @@ export default function CodeLearn() {
           </RowLink>
         </ListCard>
       )}
-      <p className="px-1 text-sm text-muted">
+      <p className="px-1 text-body text-muted">
         11 bài theo các mảng của đề 1Z0-830. Đọc xong một bài được 20 XP lập trình, sau đó luyện câu hỏi của mảng đó.
       </p>
       <ListCard>

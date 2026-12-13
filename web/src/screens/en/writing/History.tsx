@@ -89,7 +89,7 @@ export default function HistoryScreen() {
       <SectionTitle>Xu hướng điểm</SectionTitle>
       <Card>
         {scored.length === 0 ? (
-          <p className="text-sm text-muted">Điểm sẽ hiện khi có nhận xét từ AI.</p>
+          <p className="text-body text-muted">Điểm sẽ hiện khi có nhận xét từ AI.</p>
         ) : (
           <ScoreTrend points={scored} />
         )}
@@ -104,7 +104,7 @@ export default function HistoryScreen() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Tìm theo đề hoặc nội dung…"
           aria-label="Tìm bài viết"
-          className="h-11 w-full rounded-control border border-line bg-surface-2 pl-9 pr-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
+          className="h-11 w-full rounded-control border border-line bg-surface-2 pl-9 pr-3 text-body-lg text-text outline-none placeholder:text-faint focus:border-accent"
         />
       </div>
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none]">
@@ -115,7 +115,7 @@ export default function HistoryScreen() {
             aria-pressed={f.value === filter}
             onClick={() => setFilter(f.value)}
             className={cx(
-              'min-h-11 shrink-0 rounded-full border px-3 text-sm',
+              'min-h-11 shrink-0 rounded-full border px-3 text-body',
               f.value === filter ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
             )}
           >
@@ -148,11 +148,11 @@ export default function HistoryScreen() {
                         {s.selfCorrectedText !== null && <Chip tone="success">Đã tự sửa</Chip>}
                       </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-1.5 text-sm">
+                    <div className="flex shrink-0 items-center gap-1.5 text-body">
                       {score !== null ? (
                         <>
                           {s.feedback && <CefrChip level={s.feedback.cefrEstimate} />}
-                          <span className="text-lg font-semibold tabular-nums">{score}</span>
+                          <span className="text-body-lg font-semibold tabular-nums">{score}</span>
                         </>
                       ) : (
                         <>
@@ -178,7 +178,7 @@ export default function HistoryScreen() {
       )}
 
       <Sheet open={toDelete !== null} onClose={() => setToDelete(null)} title="Xóa bài viết này?">
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           Bài viết và nhận xét sẽ bị xóa trên mọi thiết bị đã đồng bộ. XP đã nhận vẫn được giữ.
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2">

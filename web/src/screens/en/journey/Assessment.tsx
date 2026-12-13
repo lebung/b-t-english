@@ -249,8 +249,8 @@ function Intro({
             <Compass className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <h1 className="font-display text-lg font-semibold">Bài kiểm tra xếp lớp</h1>
-            <p className="mt-1 text-sm text-muted">
+            <h1 className="font-display text-body-lg font-semibold">Bài kiểm tra xếp lớp</h1>
+            <p className="mt-1 text-body text-muted">
               Khoảng 15 phút. Câu hỏi khó dần hoặc dễ dần theo câu trả lời của bạn để xếp lớp chính xác từng kỹ năng.
             </p>
           </div>
@@ -277,7 +277,7 @@ function Intro({
       </Card>
       {latest && (
         <Card className="mt-3 flex items-center gap-3">
-          <div className="min-w-0 flex-1 text-sm">
+          <div className="min-w-0 flex-1 text-body">
             <div className="text-muted">Lần gần nhất · {shortDate(latest.completedAt)}</div>
             <div className="mt-1 flex items-center gap-2">
               tổng thể <CefrChip level={latest.overall} />
@@ -291,7 +291,7 @@ function Intro({
           <SectionTitle>Các lần trước</SectionTitle>
           <ListCard>
             {history.slice(0, 10).map((h) => (
-              <div key={h.key} className="flex min-h-11 items-center justify-between px-4 py-2 text-sm">
+              <div key={h.key} className="flex min-h-11 items-center justify-between px-4 py-2 text-body">
                 <span className="text-muted">{shortDate(h.completedAt)}</span>
                 <span className="font-mono font-semibold">{h.overall}</span>
               </div>
@@ -346,7 +346,7 @@ function TestView({ session, onAnswer }: { session: AssessmentSession; onAnswer:
 
   return (
     <div>
-      <div className="mb-3 flex items-center gap-2 text-sm">
+      <div className="mb-3 flex items-center gap-2 text-body">
         <Icon className="size-4 text-accent" />
         <span className="font-semibold">{SKILL_VI[item.skill]}</span>
         <span className="text-faint">
@@ -386,7 +386,7 @@ function TestView({ session, onAnswer }: { session: AssessmentSession; onAnswer:
                 <Play className="ml-1 size-7" />
               )}
             </button>
-            <div className="text-sm text-muted">
+            <div className="text-body text-muted">
               {plays === 0 ? 'Nhấn phát, sau đó trả lời câu hỏi.' : `Còn ${MAX_PLAYS - plays} lần nghe`}
             </div>
           </div>
@@ -404,7 +404,7 @@ function TestView({ session, onAnswer }: { session: AssessmentSession; onAnswer:
             {item.passage}
           </p>
         )}
-        <div className="mb-4 text-base font-semibold">{item.prompt}</div>
+        <div className="mb-4 text-body-lg font-semibold">{item.prompt}</div>
         <div className="space-y-2">
           {item.options.map((opt, i) => (
             <button
@@ -451,20 +451,20 @@ function EstimateCard({ est }: { est: ProductiveEstimate }) {
   return (
     <div className="mt-4 rounded-card border border-line bg-surface-2 p-3">
       <div className="flex items-center gap-2">
-        <span className="text-sm text-muted">Ước lượng</span>
+        <span className="text-body text-muted">Ước lượng</span>
         <CefrChip level={est.cefr} />
         {est.method === 'ai' ? <Chip tone="accent">AI chấm</Chip> : <Chip tone="warning">ước lượng thô</Chip>}
       </div>
-      {est.note && <p className="mt-2 text-sm">{est.note}</p>}
+      {est.note && <p className="mt-2 text-body">{est.note}</p>}
       {est.strengths.length > 0 && (
-        <ul className="mt-2 list-disc pl-5 text-sm text-success">
+        <ul className="mt-2 list-disc pl-5 text-body text-success">
           {est.strengths.map((s) => (
             <li key={s}>{s}</li>
           ))}
         </ul>
       )}
       {est.improvements.length > 0 && (
-        <ul className="mt-2 list-disc pl-5 text-sm text-warning">
+        <ul className="mt-2 list-disc pl-5 text-body text-warning">
           {est.improvements.map((s) => (
             <li key={s}>{s}</li>
           ))}
@@ -509,8 +509,8 @@ function WritingTask({
   }
   return (
     <div>
-      <h1 className="font-display text-lg font-semibold">Viết (tùy chọn)</h1>
-      <p className="mt-1 text-sm text-muted">Bỏ qua thì kỹ năng viết sẽ được ước lượng từ các kỹ năng khác.</p>
+      <h1 className="font-display text-body-lg font-semibold">Viết (tùy chọn)</h1>
+      <p className="mt-1 text-body text-muted">Bỏ qua thì kỹ năng viết sẽ được ước lượng từ các kỹ năng khác.</p>
       <Card className="mt-3">
         <p className="font-semibold">{session.tasks.writing.en}</p>
         <p className="mt-1 text-caption text-faint">{session.tasks.writing.vi}</p>
@@ -520,7 +520,7 @@ function WritingTask({
           rows={7}
           maxLength={3000}
           placeholder="Viết bằng tiếng Anh…"
-          className="mt-3 w-full rounded-control border border-line bg-surface-2 p-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
+          className="mt-3 w-full rounded-control border border-line bg-surface-2 p-3 text-body-lg text-text outline-none placeholder:text-faint focus:border-accent"
         />
         <div className="mt-1 flex justify-between text-caption text-faint">
           <span>
@@ -615,8 +615,8 @@ function SpeakingTask({
   const secs = Math.floor(recorder.elapsed / 1000)
   return (
     <div>
-      <h1 className="font-display text-lg font-semibold">Nói (tùy chọn)</h1>
-      <p className="mt-1 text-sm text-muted">Bỏ qua thì kỹ năng nói sẽ được ước lượng từ các kỹ năng khác.</p>
+      <h1 className="font-display text-body-lg font-semibold">Nói (tùy chọn)</h1>
+      <p className="mt-1 text-body text-muted">Bỏ qua thì kỹ năng nói sẽ được ước lượng từ các kỹ năng khác.</p>
       <Card className="mt-3">
         <p className="font-semibold">{session.tasks.speaking.en}</p>
         <p className="mt-1 text-caption text-faint">{session.tasks.speaking.vi}</p>
@@ -647,7 +647,7 @@ function SpeakingTask({
             >
               {recorder.recording ? <Square className="size-8" /> : <Mic className="size-9" />}
             </button>
-            <div className="text-sm text-muted">
+            <div className="text-body text-muted">
               {busy
                 ? 'Đang phân tích câu trả lời…'
                 : recorder.recording
@@ -655,7 +655,7 @@ function SpeakingTask({
                   : 'Nhấn để trả lời (30–60 giây)'}
             </div>
             {busy && <Spinner />}
-            {transcript && <p className="text-center text-sm italic text-muted">“{transcript}”</p>}
+            {transcript && <p className="text-center text-body italic text-muted">“{transcript}”</p>}
           </div>
         )}
         {session.speaking && <EstimateCard est={session.speaking} />}
@@ -708,10 +708,10 @@ function ResultView({
   return (
     <div>
       <Card className="text-center">
-        <div className="text-sm text-muted">Trình độ tổng thể của bạn</div>
-        <div className="mt-1 font-display text-5xl font-semibold text-accent">{result.overall}</div>
+        <div className="text-body text-muted">Trình độ tổng thể của bạn</div>
+        <div className="mt-1 font-display text-display font-semibold text-accent">{result.overall}</div>
         <div className="mt-1 font-semibold">{info.name}</div>
-        <p className="mx-auto mt-2 max-w-sm text-sm text-muted">{info.can}</p>
+        <p className="mx-auto mt-2 max-w-sm text-body text-muted">{info.can}</p>
         <div className="mt-2 text-caption text-faint">≈ IELTS {info.ielts}</div>
       </Card>
       <SectionTitle>Từng kỹ năng</SectionTitle>

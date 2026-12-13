@@ -102,7 +102,7 @@ export default function Course() {
           aria-selected={l.cefr === level.cefr}
           onClick={() => setParams({ level: l.cefr }, { replace: true })}
           className={cx(
-            'flex h-11 shrink-0 items-center gap-1.5 rounded-control border px-3.5 font-mono text-sm',
+            'flex h-11 shrink-0 items-center gap-1.5 rounded-control border px-3.5 font-mono text-body',
             l.cefr === level.cefr
               ? 'border-accent bg-accent/10 font-semibold text-text'
               : 'border-line bg-surface text-muted',
@@ -172,7 +172,7 @@ export default function Course() {
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-display text-lg font-semibold">{level.title}</span>
+              <span className="font-display text-body-lg font-semibold">{level.title}</span>
               {level.cefr === course.recommendedLevel && <Chip tone="accent">trình độ của bạn</Chip>}
               {level.placed && (
                 <Chip tone="success">

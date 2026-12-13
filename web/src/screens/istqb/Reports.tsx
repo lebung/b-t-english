@@ -161,7 +161,7 @@ function Overall({ d }: { d: AssessmentReport }) {
         </div>
         <p className="whitespace-pre-line text-body leading-relaxed">{d.summaryVi}</p>
         {o && (
-          <div className="space-y-2 text-sm">
+          <div className="space-y-2 text-body">
             <div className="rounded-card bg-surface-2 p-3">
               <Field label="Xu hướng điểm (đề chuẩn 40 câu)">{o.scoreTrendVi}</Field>
             </div>
@@ -191,7 +191,7 @@ function Weaknesses({ d }: { d: AssessmentReport }) {
         {d.weaknesses.map((w) => (
           <div
             key={w.lo}
-            className={cx('space-y-1.5 rounded-card border border-l-4 border-line p-3 text-sm', SEV_BORDER[w.severity])}
+            className={cx('space-y-1.5 rounded-card border border-l-4 border-line p-3 text-body', SEV_BORDER[w.severity])}
           >
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="basis-full font-semibold">{loName(w.lo).title}</span>
@@ -230,7 +230,7 @@ function ChangeColumn({
   improved?: boolean
 }) {
   return (
-    <Card padding="sm" className="space-y-2 text-sm">
+    <Card padding="sm" className="space-y-2 text-body">
       <div className="flex items-center gap-2 font-semibold">
         <Chip tone={tone}>{items.length}</Chip> {title}
       </div>
@@ -259,7 +259,7 @@ function Improvement({ d }: { d: AssessmentReport }) {
   return (
     <Panel title="Xu hướng tiến bộ" icon={TrendingUp} tone="info">
       <div className="space-y-3" data-testid="istqb-report-improvement">
-        <p className="text-sm">{m.summaryVi}</p>
+        <p className="text-body">{m.summaryVi}</p>
         {m.improved.length + m.unchanged.length + m.regressed.length > 0 && (
           <div className="space-y-2">
             <ChangeColumn title={LO_TREND_VI.improved} items={m.improved} tone="success" improved />
@@ -287,8 +287,8 @@ function ComparisonNumbers({ ce }: { ce: ComparisonEvidence }) {
   return (
     <div className="space-y-2">
       <Card padding="sm">
-        <div className="mb-2 text-sm font-semibold">Chương và cấp độ câu hỏi (bài đầu → bài cuối, điểm phần trăm)</div>
-        <table className="w-full text-sm tabular-nums">
+        <div className="mb-2 text-body font-semibold">Chương và cấp độ câu hỏi (bài đầu → bài cuối, điểm phần trăm)</div>
+        <table className="w-full text-body tabular-nums">
           <thead className="text-left text-caption text-muted">
             <tr>
               <th className="py-1 font-medium">Phần</th>
@@ -313,9 +313,9 @@ function ComparisonNumbers({ ce }: { ce: ComparisonEvidence }) {
         </table>
       </Card>
       <Card padding="sm">
-        <div className="mb-2 text-sm font-semibold">Hành vi làm bài</div>
+        <div className="mb-2 text-body font-semibold">Hành vi làm bài</div>
         <div className="-mx-3 overflow-x-auto px-3">
-          <table className="w-max min-w-full text-sm tabular-nums">
+          <table className="w-max min-w-full text-body tabular-nums">
             <thead className="text-left text-caption text-muted">
               <tr>
                 <th className="py-1 pr-2 font-medium">Bài</th>
@@ -382,7 +382,7 @@ function Comparison({ d, ce }: { d: AssessmentReport; ce: ComparisonEvidence | n
       <p className="text-muted">{empty}</p>
     )
   const box = (title: ReactNode, body: ReactNode) => (
-    <Card padding="sm" className="space-y-2 text-sm">
+    <Card padding="sm" className="space-y-2 text-body">
       <div className="font-semibold">{title}</div>
       {body}
     </Card>
@@ -390,7 +390,7 @@ function Comparison({ d, ce }: { d: AssessmentReport; ce: ComparisonEvidence | n
   return (
     <Panel title="Phân tích so sánh" icon={GitCompare} tone="info">
       <div className="space-y-2" data-testid="istqb-report-comparison">
-        <Card padding="sm" className="space-y-2 text-sm">
+        <Card padding="sm" className="space-y-2 text-body">
           <div className="flex flex-wrap gap-1.5">
             <Chip tone={VERDICT_TONE[c.verdict]}>{VERDICT_VI[c.verdict]}</Chip>
             {ce && !ce.comparable && <Chip tone="warning">Không so sánh trực tiếp được</Chip>}
@@ -410,10 +410,10 @@ function Comparison({ d, ce }: { d: AssessmentReport; ce: ComparisonEvidence | n
         {box('Lỗi lặp lại', loList(c.repeatedMistakes, 'Không có LO nào sai ở cả hai bài.'))}
         {box('Kiến thức mới đạt được', loList(c.newKnowledge, 'Không có LO nào trước sai nay đúng.'))}
         {box('Điểm yếu chưa giải quyết', loList(c.unresolved, 'Không có.'))}
-        <Card padding="sm" className="text-sm">
+        <Card padding="sm" className="text-body">
           <Field label="Dấu hiệu nhớ câu">{c.memorisationVi}</Field>
         </Card>
-        <Card padding="sm" className="text-sm">
+        <Card padding="sm" className="text-body">
           <Field label="Ảnh hưởng của áp lực thời gian">{c.timePressureVi}</Field>
         </Card>
       </div>
@@ -426,7 +426,7 @@ function StudyPlan({ d }: { d: AssessmentReport }) {
     <Panel title="Kế hoạch học tiếp theo" icon={ListOrdered} subtitle="Theo thứ tự ưu tiên">
       <ol className="space-y-4" data-testid="istqb-report-plan">
         {d.recommendations.map((r, i) => (
-          <li key={i} className="flex items-start gap-3 text-sm">
+          <li key={i} className="flex items-start gap-3 text-body">
             <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-caption font-bold text-accent-ink">
               {i + 1}
             </span>
@@ -457,7 +457,7 @@ function Assessment({ d, evidence }: { d: AssessmentReport; evidence: Partial<As
       <Weaknesses d={d} />
       <Improvement d={d} />
       <Panel title="Điểm mạnh đã được kiểm chứng" icon={BadgeCheck} tone="success">
-        <div className="space-y-2 text-sm">
+        <div className="space-y-2 text-body">
           {d.strengths.length === 0 ? (
             <p className="text-muted">
               Chưa có LO nào đủ bằng chứng (nhiều phiên, câu mới, không sai lặp lại) để xác nhận là điểm mạnh.
@@ -474,7 +474,7 @@ function Assessment({ d, evidence }: { d: AssessmentReport; evidence: Partial<As
       </Panel>
       {d.patterns.length > 0 && (
         <Panel title="Lỗi thường lặp lại" icon={Repeat2} tone="warning">
-          <div className="space-y-2 text-sm">
+          <div className="space-y-2 text-body">
             {d.patterns.map((p) => (
               <div key={p.kind} className="flex flex-wrap items-center gap-1.5">
                 <span className="font-semibold">{PATTERN_VI[p.kind] ?? p.kind}</span>
@@ -527,7 +527,7 @@ function VerificationQuestion({ r, check }: { r: StoredReport; check: Explanatio
   const right = !!picked && check.answer.includes(picked)
   return (
     <Card className="space-y-3" data-testid="istqb-report-check">
-      <div className="text-sm font-semibold">Câu hỏi mới để kiểm chứng đã hiểu</div>
+      <div className="text-body font-semibold">Câu hỏi mới để kiểm chứng đã hiểu</div>
       <p className="whitespace-pre-wrap text-body leading-relaxed" lang="en">
         {check.stem}
       </p>
@@ -556,7 +556,7 @@ function VerificationQuestion({ r, check }: { r: StoredReport; check: Explanatio
         ))}
       </div>
       {shown ? (
-        <p className="text-sm">
+        <p className="text-body">
           <b>
             {picked ? (right ? 'Đúng.' : 'Chưa đúng.') : ''} Đáp án: {check.answer.join(', ').toUpperCase()}.
           </b>{' '}
@@ -574,7 +574,7 @@ function VerificationQuestion({ r, check }: { r: StoredReport; check: Explanatio
 function ExplanationView({ r, d }: { r: StoredReport; d: ExplanationReport }) {
   return (
     <div className="space-y-3">
-      <Card className="space-y-2 text-sm leading-relaxed">
+      <Card className="space-y-2 text-body leading-relaxed">
         <p>
           <b>Khái niệm:</b> {d.conceptVi}
         </p>
@@ -760,8 +760,8 @@ function NewReport() {
           </span>
           <h2 className="font-semibold">{info.title}</h2>
         </div>
-        <p className="text-sm text-muted">{info.body}</p>
-        <p className="text-sm">
+        <p className="text-body text-muted">{info.body}</p>
+        <p className="text-body">
           {needsIds ? `${picked.length} bài đã chọn.` : `Dựa trên ${done.length} bài đã nộp (mọi máy).`}
         </p>
         <p className="text-caption text-faint">
@@ -839,7 +839,7 @@ function ReportListBody() {
             aria-pressed={filter === k}
             onClick={() => setFilter(k)}
             className={cx(
-              'min-h-11 shrink-0 rounded-full border px-3.5 text-sm',
+              'min-h-11 shrink-0 rounded-full border px-3.5 text-body',
               filter === k ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
             )}
           >
@@ -874,14 +874,14 @@ function ReportListBody() {
                 <KindIcon kind={r.kind} className="size-5" />
               </span>
               <span className="min-w-0 flex-1 space-y-1">
-                <span className="flex flex-wrap items-center gap-1.5 text-sm">
+                <span className="flex flex-wrap items-center gap-1.5 text-body">
                   <span className="font-semibold">{KIND_VI[r.kind]}</span>
                   <Chip>v{r.version}</Chip>
                 </span>
                 <span className="block text-caption text-faint">
                   {dateVi(r.createdAt)} · {r.provider === 'rules' ? 'theo quy tắc' : r.model}
                 </span>
-                <span className="line-clamp-2 text-sm text-muted">{r.summary}</span>
+                <span className="line-clamp-2 text-body text-muted">{r.summary}</span>
               </span>
             </button>
           ))}

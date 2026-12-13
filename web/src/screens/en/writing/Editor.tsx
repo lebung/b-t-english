@@ -166,7 +166,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
           showTask && (
             <>
               <p className="mt-2 leading-relaxed">{prompt.instructions}</p>
-              {showVi && <p className="mt-1 text-sm text-muted">{prompt.instructionsVi}</p>}
+              {showVi && <p className="mt-1 text-body text-muted">{prompt.instructionsVi}</p>}
               <div className="mt-2 flex flex-wrap gap-2">
                 <Button size="sm" variant="ghost" onClick={() => setShowVi((v) => !v)}>
                   {showVi ? 'Ẩn tiếng Việt' : 'Hiện tiếng Việt'}
@@ -183,7 +183,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
                 )}
               </div>
               {showHints && (
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-body text-muted">
                   {prompt.hints.map((h) => (
                     <li key={h}>{h}</li>
                   ))}
@@ -200,7 +200,7 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
                 maxLength={200}
                 onChange={(e) => setTopic(e.target.value)}
                 placeholder="VD: My favourite festival"
-                className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
+                className="h-11 w-full rounded-control border border-line bg-surface-2 px-3 text-body-lg text-text outline-none placeholder:text-faint focus:border-accent"
               />
             </label>
             <label className="block">
@@ -263,13 +263,13 @@ function Editor({ prompt, userId }: { prompt: WritingPrompt | null; userId: stri
       </div>
 
       <details className="rounded-card border border-line bg-surface p-4">
-        <summary className="cursor-pointer text-sm font-semibold text-muted">Phân tích trực tiếp</summary>
+        <summary className="cursor-pointer text-body font-semibold text-muted">Phân tích trực tiếp</summary>
         <div className="mt-3">
           <MetricsPanel metrics={metrics} />
         </div>
       </details>
 
-      <Card className="text-sm text-muted">
+      <Card className="text-body text-muted">
         <p className="mb-1 font-medium text-text">Sau khi nộp để AI nhận xét</p>
         <ul className="list-disc space-y-0.5 pl-5">
           <li>Bản sửa và so sánh từng từ</li>

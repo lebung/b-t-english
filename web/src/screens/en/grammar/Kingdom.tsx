@@ -115,7 +115,7 @@ export default function GrammarKingdom() {
           <section key={c.cefr}>
             <div className="mb-2 mt-4 flex items-center gap-2 px-1">
               <Castle className="size-4 text-accent" />
-              <h2 className="flex-1 text-sm font-semibold">
+              <h2 className="flex-1 text-body font-semibold">
                 {c.cefr} · {c.name}
               </h2>
               <span className="text-caption text-muted">
@@ -142,7 +142,7 @@ export default function GrammarKingdom() {
                   <>
                     <div className="flex items-center gap-2">
                       <TriangleAlert className="size-4 shrink-0 text-danger" />
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{m.pattern}</span>
+                      <span className="min-w-0 flex-1 truncate text-body font-medium">{m.pattern}</span>
                       <Chip tone="danger">{m.count}×</Chip>
                     </div>
                     {m.correction && <div className="truncate pl-6 text-caption text-success">→ {m.correction}</div>}

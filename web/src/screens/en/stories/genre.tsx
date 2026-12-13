@@ -62,7 +62,7 @@ export function Poster({
       </div>
       {title && (
         <div className="absolute inset-x-0 bottom-0 bg-black/65 px-3 py-2">
-          <div className="font-display text-lg font-semibold leading-tight text-white">{title}</div>
+          <div className="font-display text-body-lg font-semibold leading-tight text-white">{title}</div>
         </div>
       )}
       {children}

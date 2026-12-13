@@ -153,7 +153,7 @@ export default function IstqbTutor() {
       <div className="flex-1 space-y-3">
         {context && (
           <p
-            className="flex items-start gap-2 rounded-card border border-accent/40 bg-accent/10 px-3 py-2 text-sm text-muted"
+            className="flex items-start gap-2 rounded-card border border-accent/40 bg-accent/10 px-3 py-2 text-body text-muted"
             data-testid="istqb-tutor-context"
           >
             <Target className="mt-0.5 size-4 shrink-0 text-accent" />
@@ -169,7 +169,7 @@ export default function IstqbTutor() {
 
         {!threadId && !pending && (
           <div className="space-y-2">
-            <p className="text-sm text-muted">
+            <p className="text-body text-muted">
               Hỏi về khái niệm, mục tiêu học (LO) hoặc một câu đã làm. Câu trả lời dựa trên syllabus CTFL v4.0.1, bài
               học tiếng Việt và ISTQB Glossary, có ghi nguồn. Chạm một câu gợi ý hoặc tự gõ câu hỏi ở ô dưới.
             </p>
@@ -178,7 +178,7 @@ export default function IstqbTutor() {
                 key={s}
                 type="button"
                 onClick={() => void send(s)}
-                className="flex min-h-12 w-full items-start gap-2.5 rounded-card border border-line bg-surface p-3 text-left text-sm active:bg-surface-2"
+                className="flex min-h-12 w-full items-start gap-2.5 rounded-card border border-line bg-surface p-3 text-left text-body active:bg-surface-2"
               >
                 <Lightbulb className="mt-0.5 size-4 shrink-0 text-accent" />
                 {s}
@@ -199,7 +199,7 @@ export default function IstqbTutor() {
         {pending && (
           <>
             <LearnerBubble text={pending} />
-            <Card className="flex items-center gap-2 text-sm text-muted">
+            <Card className="flex items-center gap-2 text-body text-muted">
               <Loader2 className="size-4 animate-spin" /> Gia sư đang trả lời…
             </Card>
           </>
@@ -229,7 +229,7 @@ export default function IstqbTutor() {
             maxLength={1000}
             placeholder="Nhập câu hỏi…"
             aria-label="Câu hỏi cho gia sư"
-            className="min-h-11 flex-1 resize-none rounded-control border border-line bg-surface-2 px-3 py-2 text-base text-text outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
+            className="min-h-11 flex-1 resize-none rounded-control border border-line bg-surface-2 px-3 py-2 text-body-lg text-text outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
             data-testid="istqb-tutor-input"
           />
           <Button
@@ -248,7 +248,7 @@ export default function IstqbTutor() {
 
       <Sheet open={historyOpen} onClose={() => setHistoryOpen(false)} title="Cuộc trò chuyện trước">
         {threads.length === 0 ? (
-          <p className="py-4 text-sm text-muted">
+          <p className="py-4 text-body text-muted">
             Chưa có. Câu hỏi của bạn được lưu ở đây và đồng bộ sang mọi thiết bị.
           </p>
         ) : (
@@ -263,7 +263,7 @@ export default function IstqbTutor() {
                   navigate(`/istqb/tutor?thread=${t.thread}`)
                 }}
                 className={cx(
-                  'block min-h-12 w-full rounded-card border px-3 py-2 text-left text-sm active:bg-surface-2',
+                  'block min-h-12 w-full rounded-card border px-3 py-2 text-left text-body active:bg-surface-2',
                   threadId === t.thread ? 'border-accent' : 'border-line',
                 )}
               >

@@ -127,7 +127,7 @@ function PracticeList({ items }: { items: PracticeCard[] }) {
           <Dumbbell className="size-4" /> Bài luyện thêm
         </span>
       </SectionTitle>
-      <p className="mb-2 px-1 text-sm text-muted">
+      <p className="mb-2 px-1 text-body text-muted">
         Bài toán thật từ Exercism Java. Mỗi bài mở khi bạn đã nắm các khái niệm nó cần.
       </p>
       <div className="space-y-2">
@@ -140,7 +140,7 @@ function PracticeList({ items }: { items: PracticeCard[] }) {
               setLimit(PAGE)
             }}
             placeholder="Tìm bài hoặc khái niệm"
-            className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-faint"
+            className="min-w-0 flex-1 bg-transparent text-body-lg outline-none placeholder:text-faint"
             aria-label="Tìm bài luyện"
           />
         </label>
@@ -161,7 +161,7 @@ function PracticeList({ items }: { items: PracticeCard[] }) {
               }}
               aria-pressed={band === v}
               className={cx(
-                'min-h-11 shrink-0 rounded-full border px-3 text-sm',
+                'min-h-11 shrink-0 rounded-full border px-3 text-body',
                 band === v ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
               )}
             >
@@ -183,7 +183,7 @@ function PracticeList({ items }: { items: PracticeCard[] }) {
         />
       </div>
       {list.length === 0 ? (
-        <p className="mt-2 rounded-card border border-dashed border-line p-5 text-center text-sm text-muted">
+        <p className="mt-2 rounded-card border border-dashed border-line p-5 text-center text-body text-muted">
           {needle
             ? 'Không có bài nào khớp. Thử từ khác hoặc chọn "Tất cả".'
             : show === 'open'
@@ -349,7 +349,7 @@ export default function CourseMap() {
             {p.level}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1 text-sm text-muted">
+            <div className="flex items-center gap-1 text-body text-muted">
               Cấp độ lập trình
               <button
                 onClick={() => setHelp(true)}
@@ -374,7 +374,7 @@ export default function CourseMap() {
           ]}
         />
         {p.done + p.known === p.total && (
-          <p className="mt-2 text-center text-sm font-semibold text-success">Đã hoàn thành cả lộ trình!</p>
+          <p className="mt-2 text-center text-body font-semibold text-success">Đã hoàn thành cả lộ trình!</p>
         )}
       </Card>
 
@@ -427,7 +427,7 @@ export default function CourseMap() {
       </Card>
 
       <Sheet open={help} onClose={() => setHelp(false)} title="Cấp độ lập trình">
-        <div className="space-y-2 text-sm text-muted">
+        <div className="space-y-2 text-body text-muted">
           <p>XP lập trình tính chung cho khóa Java và luyện thi chứng chỉ, ở mọi máy.</p>
           <p>
             Hoàn thành một bài khái niệm (mọi test đạt trên máy tính): 15 XP mỗi nhiệm vụ + 25 XP thưởng. Bài luyện

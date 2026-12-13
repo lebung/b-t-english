@@ -122,8 +122,8 @@ export default function Roadmap() {
         {generating || pending || params.get('generate') === '1' ? (
           <Card padding="lg" className="flex flex-col items-center gap-3 text-center">
             <Compass className="size-10 animate-spin text-accent [animation-duration:6s]" />
-            <div className="font-display text-lg font-semibold">Đang soạn kế hoạch 12 tuần của bạn…</div>
-            <p className="max-w-sm text-sm text-muted">
+            <div className="font-display text-body-lg font-semibold">Đang soạn kế hoạch 12 tuần của bạn…</div>
+            <p className="max-w-sm text-body text-muted">
               Đang xem trình độ, mục tiêu và sở thích của bạn để lên kế hoạch 12 tuần tới.
             </p>
           </Card>
@@ -195,7 +195,7 @@ function RoadmapContent({
               )}
               <span>Bắt đầu {shortDate(data.startDate)}</span>
             </div>
-            <h1 className="mt-2 font-display text-lg font-semibold leading-snug">
+            <h1 className="mt-2 font-display text-body-lg font-semibold leading-snug">
               {head.title ?? (rt(s.headline) || NAMES.english.plan12w.vi)}
             </h1>
           </div>
@@ -258,7 +258,7 @@ function RoadmapContent({
           </div>
           <ul className="space-y-2">
             {s.dailyRoutine.map((r, i) => (
-              <li key={`${r.skill}-${i}`} className="flex items-start gap-2 text-sm">
+              <li key={`${r.skill}-${i}`} className="flex items-start gap-2 text-body">
                 <span className="w-16 shrink-0 font-mono text-caption text-accent">{r.minutes} phút</span>
                 <span className="min-w-0 flex-1">
                   <span className="font-medium">{ROUTINE_VI[r.skill] ?? r.skill}</span>
@@ -299,7 +299,7 @@ function RoadmapContent({
 
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Tạo lại kế hoạch 12 tuần?">
         <div className="space-y-3 px-4 pb-4">
-          <p className="text-sm text-muted">
+          <p className="text-body text-muted">
             Kế hoạch mới thay cho kế hoạch hiện tại (ghi chú của bạn được giữ lại). Kế hoạch cũ vẫn được lưu trên máy
             tính.
           </p>
@@ -337,7 +337,7 @@ function GoalList({ title, items }: { title: string; items: string[] }) {
       <div className="mb-2 text-footnote font-semibold text-muted">{title}</div>
       <ul className="space-y-1.5">
         {items.map((g) => (
-          <li key={g} className="flex items-start gap-2 text-sm">
+          <li key={g} className="flex items-start gap-2 text-body">
             <Target className="mt-0.5 size-4 shrink-0 text-accent" />
             {rt(g)}
           </li>
@@ -412,7 +412,7 @@ function WeekTimeline({ data }: { data: RoadmapView }) {
                       </Chip>
                     ))}
                   </div>
-                  <ul className="list-disc space-y-1 pl-4 text-sm text-muted">
+                  <ul className="list-disc space-y-1 pl-4 text-body text-muted">
                     {w.objectives.map((o) => (
                       <li key={o}>{rt(o)}</li>
                     ))}
@@ -447,7 +447,7 @@ function NotesCard({ data }: { data: RoadmapView }) {
         rows={3}
         maxLength={5000}
         placeholder="Ghi lại điều bạn muốn nhớ về kế hoạch…"
-        className="w-full rounded-control border border-line bg-surface-2 p-3 text-base text-text outline-none placeholder:text-faint focus:border-accent"
+        className="w-full rounded-control border border-line bg-surface-2 p-3 text-body-lg text-text outline-none placeholder:text-faint focus:border-accent"
       />
       <div className="mt-2 flex items-center justify-end gap-3">
         {saved && <span className="text-caption text-success">Đã lưu ghi chú</span>}
@@ -648,7 +648,7 @@ function GoalsPanel() {
 
       <Sheet open={!!deleting} onClose={() => setDeleting(null)} title="Xóa mục tiêu?">
         <div className="space-y-3 px-4 pb-4">
-          <p className="text-sm text-muted">“{deleting?.title}” sẽ bị xóa trên mọi thiết bị.</p>
+          <p className="text-body text-muted">“{deleting?.title}” sẽ bị xóa trên mọi thiết bị.</p>
           <div className="flex gap-2">
             <Button size="lg" variant="ghost" onClick={() => setDeleting(null)}>
               Hủy

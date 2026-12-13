@@ -34,7 +34,7 @@ const STATUS: [Status, string][] = [
 ]
 
 const SELECT =
-  'h-11 w-full min-w-0 rounded-control border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-accent'
+  'h-11 w-full min-w-0 rounded-control border border-line bg-surface-2 px-2 text-body-lg text-text outline-none focus:border-accent'
 
 export default function ListeningLibrary() {
   usePageTitle('Phòng nghe', { back: '/learn' })
@@ -296,7 +296,7 @@ function GenerateSheet({
   return (
     <Sheet open={open} onClose={() => !pending && onClose()} title="Tạo bài nghe mới">
       <div className="space-y-3">
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           AI soạn một kịch bản mới kèm bản dịch, câu hỏi và từ vựng chính, được kiểm tra tự động. Bài AI tạo trên điện
           thoại được lưu trên máy này (kết quả luyện vẫn đồng bộ).
         </p>
@@ -314,7 +314,7 @@ function GenerateSheet({
               type="button"
               onClick={() => setTopic(t)}
               className={cx(
-                'min-h-11 rounded-full border px-3 text-sm',
+                'min-h-11 rounded-full border px-3 text-body',
                 topic === t ? 'border-accent bg-accent/15 text-accent' : 'border-line text-muted',
               )}
             >

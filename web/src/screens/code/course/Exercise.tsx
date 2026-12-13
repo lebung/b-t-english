@@ -91,18 +91,18 @@ function TaskList({ view, english }: { view: PhoneExercise; english: boolean }) 
                 {t.id}. {english ? (titleEn(view.docsEn.instructions, t.id) ?? t.title) : t.title}
               </span>
             </div>
-            <Markdown text={tasks.get(t.id) ?? ''} className="space-y-2 text-sm" />
+            <Markdown text={tasks.get(t.id) ?? ''} className="space-y-2 text-body" />
             {hint && (
               <div className="mt-2">
                 <button
                   type="button"
-                  className="-ml-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-medium text-accent"
+                  className="-ml-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-body font-medium text-accent"
                   onClick={() => setOpen((o) => ({ ...o, [t.id]: !o[t.id] }))}
                 >
                   <Lightbulb className="size-4" />
                   {open[t.id] ? (english ? 'Hide hint' : 'Ẩn gợi ý') : english ? 'Show a hint' : 'Xem gợi ý'}
                 </button>
-                {open[t.id] && <Markdown text={hint} className="space-y-2 rounded-control bg-accent/5 p-3 text-sm" />}
+                {open[t.id] && <Markdown text={hint} className="space-y-2 rounded-control bg-accent/5 p-3 text-body" />}
               </div>
             )}
           </Card>
@@ -112,13 +112,13 @@ function TaskList({ view, english }: { view: PhoneExercise; english: boolean }) 
         <div>
           <button
             type="button"
-            className="-ml-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-medium text-accent"
+            className="-ml-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-body font-medium text-accent"
             onClick={() => setGeneral(!general)}
           >
             <Lightbulb className="size-4" /> {english ? 'General tips' : 'Mẹo chung'}
           </button>
           {general && (
-            <Markdown text={docs.hints.general} className="space-y-2 rounded-control bg-accent/5 p-3 text-sm" />
+            <Markdown text={docs.hints.general} className="space-y-2 rounded-control bg-accent/5 p-3 text-body" />
           )}
         </div>
       )}
@@ -149,7 +149,7 @@ function ErrorReference({ open, onClose }: { open: boolean; onClose: () => void 
   const refs = useMemo(() => errorReference(), [])
   return (
     <Sheet open={open} onClose={onClose} title="Tra lỗi Java hay gặp">
-      <p className="mb-3 text-sm text-muted">
+      <p className="mb-3 text-body text-muted">
         Khi chạy trên máy tính, Java báo lỗi bằng tiếng Anh. Đây là các lỗi người mới hay gặp và ý nghĩa của chúng.
       </p>
       <div className="space-y-2.5">
@@ -161,7 +161,7 @@ function ErrorReference({ open, onClose }: { open: boolean; onClose: () => void 
               </Chip>
               <code className="min-w-0 flex-1 break-words font-code text-caption">{r.message}</code>
             </div>
-            <p className="mt-1.5 text-sm leading-relaxed">{r.vi}</p>
+            <p className="mt-1.5 text-body leading-relaxed">{r.vi}</p>
             <CodeBlock code={r.example} className="mt-1.5" />
           </div>
         ))}
@@ -342,7 +342,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
               autoComplete="off"
               spellCheck={false}
               aria-label={`Bản nháp ${baseName(file.path)}`}
-              className="block w-full resize-y overflow-x-auto whitespace-pre bg-transparent px-3 py-2 font-code text-base leading-snug outline-none"
+              className="block w-full resize-y overflow-x-auto whitespace-pre bg-transparent px-3 py-2 font-code text-body-lg leading-snug outline-none"
             />
           </div>
         )}
@@ -392,7 +392,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
         <div className="flex items-center gap-2 font-semibold">
           <Bot className="size-5 text-accent" /> Hỏi gia sư AI
         </div>
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           Gia sư đọc đề và bản nháp của bạn, giải thích và gợi ý bước tiếp theo – không viết sẵn lời giải.
         </p>
         <textarea
@@ -401,7 +401,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
           rows={3}
           maxLength={2000}
           placeholder="Bạn vướng ở đâu? Có thể dán thông báo lỗi khi chạy code. Để trống: nhờ nhận xét bản nháp."
-          className="block w-full resize-y rounded-control border border-line bg-surface-2 px-3 py-2 text-base outline-none placeholder:text-faint focus:border-accent"
+          className="block w-full resize-y rounded-control border border-line bg-surface-2 px-3 py-2 text-body-lg outline-none placeholder:text-faint focus:border-accent"
         />
         <Button
           variant="primary"
@@ -417,7 +417,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
         {net.note && <p className="text-center text-caption text-muted">{net.note}</p>}
         {aiErr && <Notice tone="danger">{aiErr}</Notice>}
         {ai && (
-          <div className="space-y-1.5 rounded-card border border-accent/30 bg-accent/5 p-3 text-sm">
+          <div className="space-y-1.5 rounded-card border border-accent/30 bg-accent/5 p-3 text-body">
             <Markdown text={ai.explanationVi} className="space-y-2" />
             <div className="font-medium text-accent">👉 {ai.hint}</div>
           </div>

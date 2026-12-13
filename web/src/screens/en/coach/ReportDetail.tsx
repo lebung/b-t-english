@@ -102,8 +102,8 @@ export default function ReportDetail() {
           <span>{report.label.vi}</span>
           <SourceChip source={report.source} />
         </div>
-        <h2 className="mt-2 text-lg font-semibold">{a.headline}</h2>
-        {a.summary && <p className="mt-1.5 text-sm text-muted">{a.summary}</p>}
+        <h2 className="mt-2 text-body-lg font-semibold">{a.headline}</h2>
+        {a.summary && <p className="mt-1.5 text-body text-muted">{a.summary}</p>}
         {report.fallbackReason && (
           <p className="mt-3 rounded-control border border-line bg-surface-2 p-2.5 text-caption text-muted">
             Lời khuyên theo quy tắc: {report.fallbackReason}
@@ -138,7 +138,7 @@ export default function ReportDetail() {
         </span>
       </SectionTitle>
       <Card>
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <ul className="list-disc space-y-1 pl-5 text-body">
           {a.strengths.length ? a.strengths.map((x) => <li key={x}>{x}</li>) : <li>—</li>}
         </ul>
       </Card>
@@ -148,7 +148,7 @@ export default function ReportDetail() {
         </span>
       </SectionTitle>
       <Card>
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <ul className="list-disc space-y-1 pl-5 text-body">
           {a.concerns.length ? a.concerns.map((x) => <li key={x}>{x}</li>) : <li>—</li>}
         </ul>
       </Card>
@@ -191,9 +191,9 @@ export default function ReportDetail() {
               <span className="font-semibold first-letter:uppercase">{dayLabel(d.day)}</span>
               {d.minutes > 0 && <span className="shrink-0 font-mono text-caption text-faint">{d.minutes} phút</span>}
             </div>
-            <div className="mt-0.5 text-sm text-accent">{d.focus}</div>
+            <div className="mt-0.5 text-body text-accent">{d.focus}</div>
             {d.activities.length > 0 && (
-              <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-sm text-muted">
+              <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-body text-muted">
                 {d.activities.map((x) => (
                   <li key={x}>{x}</li>
                 ))}
@@ -242,7 +242,7 @@ export default function ReportDetail() {
         </span>
       </SectionTitle>
       <Card>
-        <p className="text-sm text-muted">{a.ieltsOutlook || '—'}</p>
+        <p className="text-body text-muted">{a.ieltsOutlook || '—'}</p>
       </Card>
       <SectionTitle>
         <span className="inline-flex items-center gap-1.5">
@@ -250,7 +250,7 @@ export default function ReportDetail() {
         </span>
       </SectionTitle>
       <Card>
-        <p className="text-sm text-muted">{a.motivation || '—'}</p>
+        <p className="text-body text-muted">{a.motivation || '—'}</p>
       </Card>
     </div>
   )

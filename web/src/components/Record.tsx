@@ -156,7 +156,7 @@ export function RecordStatus({
   return (
     <p
       className={cn(
-        'flex items-center justify-center gap-2 text-sm tabular-nums',
+        'flex items-center justify-center gap-2 text-body tabular-nums',
         phase === 'recording' ? 'font-semibold text-danger' : 'text-muted',
       )}
       data-testid="record-status"

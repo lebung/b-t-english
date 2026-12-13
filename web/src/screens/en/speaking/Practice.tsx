@@ -27,7 +27,7 @@ export default function Practice() {
           <Chip tone="accent">{prompt.cefr}</Chip>
           <Chip>{KIND_LABEL[kindOf(prompt)]}</Chip>
         </div>
-        <p className="text-sm text-muted">{prompt.scenario ? scenarioSummary(prompt.id, prompt.scenario.summary) : prompt.instructionsVi}</p>
+        <p className="text-body text-muted">{prompt.scenario ? scenarioSummary(prompt.id, prompt.scenario.summary) : prompt.instructionsVi}</p>
       </header>
 
       {prompt.scenario ? (
@@ -53,7 +53,7 @@ export default function Practice() {
           </SectionTitle>
           <ListCard>
             {recent.map((s) => (
-              <div key={s.key} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+              <div key={s.key} className="flex items-center gap-3 px-4 py-2.5 text-body">
                 <span className="w-20 shrink-0 text-caption text-muted">
                   {new Date(s.createdAt).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric' })}{' '}
                   {new Date(s.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}

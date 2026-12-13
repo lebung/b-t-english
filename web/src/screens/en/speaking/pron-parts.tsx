@@ -38,7 +38,7 @@ export function TheoryView({ blocks }: { blocks: TheoryBlock[] }) {
     <div className="space-y-3 leading-relaxed text-muted">
       {blocks.map((b, i) =>
         b.type === 'heading' ? (
-          <h3 key={i} className="font-display text-lg font-semibold text-text">
+          <h3 key={i} className="font-display text-body-lg font-semibold text-text">
             <Runs runs={b.runs} />
           </h3>
         ) : b.type === 'paragraph' ? (
@@ -87,7 +87,7 @@ export function AlignmentView({ alignment }: { alignment: PhonemeAlignment }) {
                     : `Thừa /${o.actual}/`
             }
           >
-            <span className={cx('text-base', o.op === 'delete' && 'line-through')}>{o.expected ?? '+'}</span>
+            <span className={cx('text-body-lg', o.op === 'delete' && 'line-through')}>{o.expected ?? '+'}</span>
             <span className="text-caption opacity-80">
               {o.op === 'match' ? <Check className="mx-auto size-3" /> : o.op === 'delete' ? '–' : o.actual}
             </span>
@@ -112,7 +112,7 @@ export function PhonemeCard({ p, onOpen }: { p: PhonemeEntry; onOpen: () => void
       className="flex min-h-11 flex-col items-start rounded-card border border-line bg-surface p-3 text-left active:bg-surface-2"
     >
       <span className="font-mono text-title text-accent font-normal">/{p.symbol}/</span>
-      <span className="mt-0.5 text-sm font-semibold">{p.label}</span>
+      <span className="mt-0.5 text-body font-semibold">{p.label}</span>
       <span className="line-clamp-1 text-caption text-muted">{p.exampleWords.slice(0, 3).join(' · ')}</span>
     </button>
   )
@@ -123,7 +123,7 @@ export function PhonemeSheet({ p, onClose }: { p: PhonemeEntry | null; onClose: 
   return (
     <Sheet open={!!p} onClose={onClose} title={p ? `/${p.symbol}/ · ${p.label}` : ''}>
       {p && (
-        <div className="space-y-4 text-sm">
+        <div className="space-y-4 text-body">
           <div className="flex flex-wrap gap-1">
             {p.difficulty && (
               <Chip

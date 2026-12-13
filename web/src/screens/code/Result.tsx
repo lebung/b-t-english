@@ -77,7 +77,7 @@ export default function CodeResult() {
         {prev && (
           <p
             className={cx(
-              'mt-2 rounded-control px-2.5 py-1.5 text-sm font-medium',
+              'mt-2 rounded-control px-2.5 py-1.5 text-body font-medium',
               delta > 0
                 ? 'bg-success/10 text-success'
                 : delta < 0
@@ -112,7 +112,7 @@ export default function CodeResult() {
       <Card className="space-y-3">
         {byArea.map((a) => (
           <div key={a.id}>
-            <div className="mb-1 flex justify-between gap-2 text-sm">
+            <div className="mb-1 flex justify-between gap-2 text-body">
               <span className="min-w-0 break-words">{a.title}</span>
               <span className="shrink-0 font-mono text-muted">
                 {a.correct}/{a.total}

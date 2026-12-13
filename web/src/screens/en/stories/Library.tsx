@@ -40,7 +40,7 @@ const ENDING: Record<'good' | 'neutral' | 'bad', { label: string; tone: 'success
 }
 
 const SELECT =
-  'h-11 w-full rounded-control border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-accent'
+  'h-11 w-full rounded-control border border-line bg-surface-2 px-2 text-body-lg text-text outline-none focus:border-accent'
 
 export default function StoryLibrary() {
   // Tạo truyện cần AI: ngoại tuyến thì khóa nút và ghi lý do (PLAN 3.7)
@@ -218,7 +218,7 @@ export default function StoryLibrary() {
         onCreated={(id) => navigate(`/stories/${id}`)}
       />
       <Sheet open={!!deleting} onClose={() => setDeleting(null)} title="Xóa truyện AI này?">
-        <p className="text-sm text-muted">“{deleting?.story.title}” và tiến độ xem sẽ bị xóa trên mọi thiết bị.</p>
+        <p className="text-body text-muted">“{deleting?.story.title}” và tiến độ xem sẽ bị xóa trên mọi thiết bị.</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button onClick={() => setDeleting(null)}>Huỷ</Button>
           <Button variant="danger" icon={<Trash2 className="size-4" />} onClick={remove}>

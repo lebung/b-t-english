@@ -31,7 +31,7 @@ export default function CodeHistory() {
               to={`/code/result/${encodeURIComponent(m.key)}`}
               right={<Chip tone={m.passed ? 'success' : 'danger'}>{m.percent}%</Chip>}
             >
-              <div className="text-sm font-semibold">
+              <div className="text-body font-semibold">
                 {m.correct}/{m.total} câu · {m.passed ? 'Đạt' : 'Chưa đạt'}
               </div>
               <div className="text-caption text-muted">
@@ -63,7 +63,7 @@ export default function CodeHistory() {
               )
             }
           >
-            <div className="break-words text-sm font-semibold">{a.title}</div>
+            <div className="break-words text-body font-semibold">{a.title}</div>
             <ProgressBar value={a.answered / Math.max(1, a.questions)} className="mt-1.5" />
             <div className="mt-1 text-caption text-muted">
               {a.answered

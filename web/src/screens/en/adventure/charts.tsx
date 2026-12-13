@@ -129,7 +129,7 @@ export function LineChart({
   title: string
 }) {
   const [active, setActive] = useState<number | null>(null)
-  if (!data.length) return <p className="py-6 text-center text-sm text-muted">{empty}</p>
+  if (!data.length) return <p className="py-6 text-center text-body text-muted">{empty}</p>
   // Một điểm chưa thành xu hướng: ghi giá trị thay vì vẽ một chấm lẻ trong khung trống
   const only = data.length === 1 ? data[0] : undefined
   if (only)
@@ -185,12 +185,12 @@ export function HBarChart({
   empty: string
 }) {
   const max = Math.max(0, ...data.map((d) => d.value))
-  if (max <= 0) return <p className="py-6 text-center text-sm text-muted">{empty}</p>
+  if (max <= 0) return <p className="py-6 text-center text-body text-muted">{empty}</p>
   return (
     <ul className="space-y-2.5">
       {data.map((d) => (
         <li key={d.key}>
-          <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
+          <div className="mb-1 flex items-baseline justify-between gap-2 text-body">
             <span>{d.label}</span>
             <span className="font-mono text-caption text-muted">
               {format(d.value)}

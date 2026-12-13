@@ -131,7 +131,7 @@ export default function UnitTest() {
               {result.correct}/{result.total}
             </span>
           </div>
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-2 text-body text-muted">
             {result.passed
               ? cefr
                 ? `Đã qua cấp: ${result.markedLessons} bài được đánh dấu "đã vượt", trình độ từ vựng và ngữ pháp được nâng lên cấp tiếp theo.`
@@ -143,7 +143,7 @@ export default function UnitTest() {
           {test.questions.map((x) => {
             const r = result.results.find((y) => y.id === x.id)
             return (
-              <div key={x.id} className="flex items-start gap-2 px-4 py-2.5 text-sm">
+              <div key={x.id} className="flex items-start gap-2 px-4 py-2.5 text-body">
                 {r?.correct ? (
                   <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
                 ) : (
@@ -175,8 +175,8 @@ export default function UnitTest() {
   const last = index === test.questions.length - 1
   return (
     <div>
-      <div className="mb-1 text-sm font-semibold">{test.title}</div>
-      <div className="mb-4 flex items-center gap-3 text-sm text-muted">
+      <div className="mb-1 text-body font-semibold">{test.title}</div>
+      <div className="mb-4 flex items-center gap-3 text-body text-muted">
         <span className="font-mono">
           {index + 1}/{test.questions.length}
         </span>
@@ -184,7 +184,7 @@ export default function UnitTest() {
       </div>
       <Card>
         {q.passage && <p className="mb-3 rounded-card bg-surface-2 p-3 text-body leading-relaxed">{q.passage}</p>}
-        <p className="mb-3 text-base font-medium">{q.prompt}</p>
+        <p className="mb-3 text-body-lg font-medium">{q.prompt}</p>
         <div className="space-y-2">
           {q.options.map((o, i) => (
             <button

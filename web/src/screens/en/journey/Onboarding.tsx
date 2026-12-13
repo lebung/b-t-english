@@ -212,7 +212,7 @@ export default function Onboarding() {
             onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
           />
           <h2 className="mt-6 text-body font-semibold">Tiếng Anh của bạn hiện tại thế nào?</h2>
-          <p className="mt-0.5 text-sm text-muted">Bài xếp lớp ở bước cuối sẽ đo chính xác hơn.</p>
+          <p className="mt-0.5 text-body text-muted">Bài xếp lớp ở bước cuối sẽ đo chính xác hơn.</p>
           <div className="mt-3 space-y-2">
             {LEVELS.map((l) => (
               <ChoiceCard
@@ -224,7 +224,7 @@ export default function Onboarding() {
                   <span className="font-semibold">{l.label}</span>
                   <span className="ml-auto font-mono text-caption text-muted">{l.cefr}</span>
                 </div>
-                <div className="mt-0.5 text-sm text-muted">{l.desc}</div>
+                <div className="mt-0.5 text-body text-muted">{l.desc}</div>
               </ChoiceCard>
             ))}
           </div>
@@ -239,9 +239,11 @@ export default function Onboarding() {
                 key={p.key}
                 selected={draft.purposes.includes(p.key)}
                 onClick={() => toggle('purposes', p.key)}
+                className="flex items-center gap-1.5"
               >
-                <span className="mr-1.5">{p.emoji}</span>
-                <span className="text-sm font-medium">{p.label}</span>
+                {/* Chữ dài (Phát triển bản thân) xuống dòng thẳng sau biểu tượng, không chui xuống dưới nó */}
+                <span aria-hidden>{p.emoji}</span>
+                <span className="text-body font-medium">{p.label}</span>
               </ChoiceCard>
             ))}
           </div>
@@ -289,9 +291,10 @@ export default function Onboarding() {
                 key={t.key}
                 selected={draft.interests.includes(t.key)}
                 onClick={() => toggle('interests', t.key)}
+                className="flex items-center gap-1.5"
               >
-                <span className="mr-1.5">{t.emoji}</span>
-                <span className="text-sm font-medium">{t.label}</span>
+                <span aria-hidden>{t.emoji}</span>
+                <span className="text-body font-medium">{t.label}</span>
               </ChoiceCard>
             ))}
           </div>
@@ -320,7 +323,7 @@ export default function Onboarding() {
                 ? 'Đều đặn: mức lý tưởng cho đa số người học.'
                 : 'Tăng tốc: tiến bộ nhanh nhất tới mục tiêu.'}
           </p>
-          <div className="mb-2 mt-6 text-sm font-medium">Bạn thích học theo cách nào?</div>
+          <div className="mb-2 mt-6 text-body font-medium">Bạn thích học theo cách nào?</div>
           <div className="grid grid-cols-2 gap-2">
             {STYLES.map((s) => (
               <ChoiceCard
@@ -328,7 +331,7 @@ export default function Onboarding() {
                 selected={draft.learningStyle === s.key}
                 onClick={() => patch({ learningStyle: s.key })}
               >
-                <div className="text-sm font-semibold">{s.label}</div>
+                <div className="text-body font-semibold">{s.label}</div>
                 <div className="text-caption text-faint">{s.desc}</div>
               </ChoiceCard>
             ))}
@@ -347,12 +350,12 @@ export default function Onboarding() {
               className="w-full rounded-card border border-accent/40 bg-accent/10 p-4 text-left active:bg-accent/15"
             >
               <Compass className="mb-2 size-7 text-accent" />
-              <div className="font-display text-lg font-semibold">Làm bài kiểm tra xếp lớp</div>
-              <p className="mt-1 text-sm text-muted">
+              <div className="font-display text-body-lg font-semibold">Làm bài kiểm tra xếp lớp</div>
+              <p className="mt-1 text-body text-muted">
                 Khoảng 15 phút: từ vựng, ngữ pháp, đọc, nghe, cùng phần viết và nói (tùy chọn). Làm xong là vào bài học
                 đầu tiên.
               </p>
-              <div className="mt-3 flex items-center gap-1 text-sm font-semibold text-accent">
+              <div className="mt-3 flex items-center gap-1 text-body font-semibold text-accent">
                 Làm ngay <ArrowRight className="size-4" />
               </div>
             </button>
@@ -364,12 +367,12 @@ export default function Onboarding() {
               className="w-full rounded-card border border-line bg-surface p-4 text-left active:bg-surface-2"
             >
               <SkipForward className="mb-2 size-7 text-muted" />
-              <div className="font-display text-lg font-semibold">Để sau</div>
-              <p className="mt-1 text-sm text-muted">
+              <div className="font-display text-body-lg font-semibold">Để sau</div>
+              <p className="mt-1 text-body text-muted">
                 Mọi kỹ năng bắt đầu ở {selfCefr} (theo bạn tự đánh giá) và bạn vào thẳng bài học đầu tiên. Bài xếp lớp
                 làm lúc nào cũng được trong Hành trình.
               </p>
-              <div className="mt-3 flex items-center gap-1 text-sm font-semibold text-muted">
+              <div className="mt-3 flex items-center gap-1 text-body font-semibold text-muted">
                 Học bài đầu tiên <ArrowRight className="size-4" />
               </div>
             </button>
@@ -416,7 +419,7 @@ function Frame({ title, subtitle, children }: { title: string; subtitle?: string
   return (
     <div>
       <h1 className="font-display text-subtitle font-semibold">{title}</h1>
-      {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
+      {subtitle && <p className="mt-1 text-body text-muted">{subtitle}</p>}
       <div className="mt-4">{children}</div>
     </div>
   )

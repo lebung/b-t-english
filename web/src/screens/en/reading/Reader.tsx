@@ -171,8 +171,8 @@ function PassageReader({
     return (
       <div className="space-y-3" ref={textRef}>
         <Card className="text-center">
-          <div className="text-sm text-muted">Kết quả</div>
-          <div className="font-display text-3xl font-semibold">
+          <div className="text-body text-muted">Kết quả</div>
+          <div className="font-display text-display font-semibold">
             {result.count}/{result.total}
           </div>
           <div className="mt-2 grid grid-cols-3 gap-2 text-left">
@@ -241,11 +241,11 @@ function PassageReader({
       </div>
 
       {showSummary ? (
-        <Card className="text-sm text-muted">
+        <Card className="text-body text-muted">
           <b className="text-text">Tóm tắt:</b> {passage.summaryVi}
         </Card>
       ) : (
-        <button type="button" className="min-h-11 px-1 text-sm text-accent" onClick={() => setShowSummary(true)}>
+        <button type="button" className="min-h-11 px-1 text-body text-accent" onClick={() => setShowSummary(true)}>
           Xem tóm tắt tiếng Việt
         </button>
       )}
@@ -254,7 +254,7 @@ function PassageReader({
         <button
           type="button"
           onClick={() => scrollToParagraph(textRef.current, Number(mark.position.slice(1)) || 0)}
-          className="flex min-h-11 items-center gap-2 px-1 text-sm text-accent"
+          className="flex min-h-11 items-center gap-2 px-1 text-body text-accent"
         >
           <BookMarked className="size-4" /> Tới đoạn đã đánh dấu
         </button>
@@ -298,7 +298,7 @@ function PassageReader({
 
       {highlights.length > 0 && (
         <Card>
-          <div className="mb-2 text-sm font-semibold">Ghi chú và tô sáng ({highlights.length})</div>
+          <div className="mb-2 text-body font-semibold">Ghi chú và tô sáng ({highlights.length})</div>
           <ul className="space-y-2">
             {highlights.map((h) => (
               <li key={h.key}>
@@ -307,7 +307,7 @@ function PassageReader({
                   onClick={() => setSentence({ kind: 'highlight', highlight: h, para: 0 })}
                   className="w-full text-left"
                 >
-                  <span className={cx('text-sm', h.note ? '' : 'text-muted')}>“{h.text}”</span>
+                  <span className={cx('text-body', h.note ? '' : 'text-muted')}>“{h.text}”</span>
                   {h.note && <span className="block text-caption text-accent">{h.note}</span>}
                 </button>
               </li>
@@ -350,7 +350,7 @@ function PassageReader({
 function Glossary({ list, onPick }: { list: GlossaryEntry[]; onPick: (g: GlossaryEntry) => void }) {
   return (
     <Card>
-      <div className="mb-1 text-sm font-semibold">Từ vựng của bài</div>
+      <div className="mb-1 text-body font-semibold">Từ vựng của bài</div>
       <ul className="divide-y divide-line">
         {list.map((g) => (
           <li key={g.word}>
@@ -360,7 +360,7 @@ function Glossary({ list, onPick }: { list: GlossaryEntry[]; onPick: (g: Glossar
               className="flex min-h-12 w-full items-center gap-2 py-1.5 text-left"
             >
               <span className="font-medium">{g.word}</span>
-              <span className="min-w-0 flex-1 truncate text-sm text-muted">{g.meaningVi}</span>
+              <span className="min-w-0 flex-1 truncate text-body text-muted">{g.meaningVi}</span>
               {g.cefr && <Chip>{g.cefr}</Chip>}
             </button>
           </li>
@@ -374,7 +374,7 @@ function Mini({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-card bg-surface-2 px-2 py-2">
       <div className="text-caption text-faint">{label}</div>
-      <div className="truncate text-sm font-semibold">{value}</div>
+      <div className="truncate text-body font-semibold">{value}</div>
     </div>
   )
 }

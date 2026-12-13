@@ -106,13 +106,13 @@ export function Drill({
   return (
     <div className="flex min-h-[calc(100dvh-8rem)] flex-col">
       <div className="mb-3 flex items-center gap-3">
-        <span className="text-sm text-muted">
+        <span className="text-body text-muted">
           {index + 1}/{exercises.length}
         </span>
         <ProgressBar value={answers.length / exercises.length} className="flex-1" />
         <span
           className={cx(
-            'inline-flex items-center gap-1 rounded-full px-2 py-1 text-sm font-bold',
+            'inline-flex items-center gap-1 rounded-full px-2 py-1 text-body font-bold',
             streak >= 3 ? 'bg-warning/15 text-warning' : 'text-faint',
           )}
           aria-label={`Chuỗi đúng ${streak}`}
@@ -188,7 +188,7 @@ export function Drill({
                     disabled={!!current}
                     onClick={() => answer(opt)}
                     className={cx(
-                      'flex min-h-12 items-center gap-3 rounded-card border px-4 py-2 text-left text-base',
+                      'flex min-h-12 items-center gap-3 rounded-card border px-4 py-2 text-left text-body-lg',
                       !current && 'border-line bg-surface-2 active:bg-surface-3',
                       current && isAnswer && 'border-success/50 bg-success/10 text-success',
                       current && chosen && !isAnswer && 'border-danger/50 bg-danger/10 text-danger',
@@ -257,7 +257,7 @@ function Feedback({
     <div
       role="status"
       className={cx(
-        'mt-4 rounded-card border p-3 text-sm',
+        'mt-4 rounded-card border p-3 text-body',
         answer.correct ? 'border-success/40 bg-success/10' : 'border-danger/40 bg-danger/10',
       )}
     >
@@ -340,8 +340,8 @@ function Summary({
         <h2 className="mt-2 font-display text-subtitle font-semibold">
           {result.masteredNow ? 'Đã thành thạo chủ điểm!' : 'Hoàn thành lượt luyện'}
         </h2>
-        <div className="mt-2 font-display text-3xl font-semibold">{Math.round(result.score * 100)}%</div>
-        <div className="text-sm text-muted">
+        <div className="mt-2 font-display text-display font-semibold">{Math.round(result.score * 100)}%</div>
+        <div className="text-body text-muted">
           {result.correct}/{result.total} câu đúng · chuỗi dài nhất {best}
         </div>
         <div className="mt-3 flex flex-wrap justify-center gap-1.5">
@@ -360,8 +360,8 @@ function Summary({
 
       {wrong.length > 0 && (
         <Card>
-          <div className="mb-2 text-sm font-semibold">Câu cần xem lại</div>
-          <ul className="space-y-2 text-sm">
+          <div className="mb-2 text-body font-semibold">Câu cần xem lại</div>
+          <ul className="space-y-2 text-body">
             {wrong.map((a) => (
               <li key={a.exercise.id}>
                 <div className="text-muted">{a.exercise.prompt}</div>

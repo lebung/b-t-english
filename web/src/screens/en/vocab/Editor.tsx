@@ -59,9 +59,9 @@ const EMPTY: Draft = {
 }
 
 const AREA =
-  'w-full rounded-control border border-line border-b-line-control bg-surface-2 px-3 py-2 text-base text-text outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent'
+  'w-full rounded-control border border-line border-b-line-control bg-surface-2 px-3 py-2 text-body-lg text-text outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent'
 const SELECT =
-  'h-11 w-full min-w-0 rounded-control border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-accent'
+  'h-11 w-full min-w-0 rounded-control border border-line bg-surface-2 px-2 text-body-lg text-text outline-none focus:border-accent'
 
 export default function WordEditor() {
   const { key } = useParams()
@@ -270,7 +270,7 @@ export default function WordEditor() {
         className="flex min-h-12 w-full items-center gap-2 rounded-card border border-line bg-surface px-4 py-2 text-left active:bg-surface-2"
       >
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold">{more ? 'Ẩn chi tiết' : 'Thêm chi tiết'}</span>
+          <span className="block text-body font-semibold">{more ? 'Ẩn chi tiết' : 'Thêm chi tiết'}</span>
           <span className="block text-caption text-muted [overflow-wrap:anywhere]">
             {filled.length ? `Đã có: ${filled.join(', ')}` : 'Phiên âm, ví dụ, cấp độ, chủ đề…'}
           </span>
@@ -351,7 +351,7 @@ export default function WordEditor() {
             </Field>
           </div>
           <details className="group rounded-control border border-line px-3">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-body font-medium [&::-webkit-details-marker]:hidden">
               <span className="flex-1">Cụm từ, thành ngữ, cụm động từ</span>
               <ChevronDown className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180" />
             </summary>

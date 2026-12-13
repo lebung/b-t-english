@@ -299,7 +299,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
       {line && !ended && state.phase !== 'choice' && state.phase !== 'quiz' && (
         <Card padding="sm">
           <div className="flex items-center gap-2">
-            <span className="min-w-0 flex-1 truncate text-sm font-bold" style={{ color: speaker?.color }}>
+            <span className="min-w-0 flex-1 truncate text-body font-bold" style={{ color: speaker?.color }}>
               {speaker ? speaker.name : <span className="font-normal italic text-muted">Người dẫn truyện</span>}
             </span>
             <SpeakButton text={line.text} />
@@ -309,12 +309,12 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
               <Volume2 className="size-4" /> Đã tắt phụ đề – hãy nghe kỹ…
             </p>
           ) : (
-            <p className={cx('min-h-[1.75em] text-lg leading-snug', !speaker && 'italic text-muted')}>
+            <p className={cx('min-h-[1.75em] text-body-lg leading-snug', !speaker && 'italic text-muted')}>
               {full.slice(0, typed)}
               {!typingDone && <span className="ml-0.5 inline-block h-5 w-0.5 animate-pulse bg-text align-middle" />}
             </p>
           )}
-          {subs === 'both' && typingDone && <p className="mt-1 text-sm text-muted">{line.translationVi}</p>}
+          {subs === 'both' && typingDone && <p className="mt-1 text-body text-muted">{line.translationVi}</p>}
           {(line.expressions ?? []).length > 0 && typingDone && subs !== 'off' && (
             <div className="mt-2 flex flex-wrap gap-1">
               {(line.expressions ?? []).map((e) => (
@@ -330,7 +330,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
       {/* Lựa chọn câu nói */}
       {state.phase === 'choice' && scene.choice && (
         <Card padding="sm" className="space-y-2">
-          <p className="font-display text-lg font-semibold">{scene.choice.prompt}</p>
+          <p className="font-display text-body-lg font-semibold">{scene.choice.prompt}</p>
           {choiceOrder.map((optionIndex, i) => {
             const o = scene.choice?.options[optionIndex]
             if (!o) return null
@@ -342,7 +342,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
                   className="flex min-h-12 flex-1 items-center gap-2 rounded-card border border-line px-3 py-2 text-left active:bg-surface-2"
                   data-testid={`cinema-option-${i}`}
                 >
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-control bg-surface-3 text-sm font-bold">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-control bg-surface-3 text-body font-bold">
                     {i + 1}
                   </span>
                   <span className="flex-1">“{o.text}”</span>
@@ -358,15 +358,15 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
       {state.phase === 'feedback' && chosen && (
         <Card padding="sm">
           <Chip tone={QUALITY[chosen.quality].tone}>{QUALITY[chosen.quality].label}</Chip>
-          <p className="mt-2 text-sm">“{chosen.text}”</p>
-          <p className="mt-1 text-sm text-muted">{chosen.feedbackVi}</p>
+          <p className="mt-2 text-body">“{chosen.text}”</p>
+          <p className="mt-1 text-body text-muted">{chosen.feedbackVi}</p>
         </Card>
       )}
 
       {/* Câu hỏi hiểu cảnh */}
       {state.phase === 'quiz' && scene.quiz && (
         <div ref={quizRef} className="scroll-mt-3 space-y-2" data-testid="cinema-quiz">
-          <h3 className="px-1 text-sm font-semibold text-muted">Bạn có theo kịp cảnh này?</h3>
+          <h3 className="px-1 text-body font-semibold text-muted">Bạn có theo kịp cảnh này?</h3>
           {quizOrder.map((qi, shown) => {
             const q = scene.quiz?.[qi]
             if (!q) return null
@@ -389,9 +389,9 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
           <Chip tone={ENDING[scene.ending.type].tone} className="mx-auto">
             <Trophy className="size-3.5" /> {ENDING[scene.ending.type].label}
           </Chip>
-          <p className="text-lg">{scene.ending.summaryEn}</p>
-          <p className="text-sm text-muted">{scene.ending.summaryVi}</p>
-          <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-muted">
+          <p className="text-body-lg">{scene.ending.summaryEn}</p>
+          <p className="text-body text-muted">{scene.ending.summaryVi}</p>
+          <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-body text-muted">
             {progress.quizTotal > 0 && (
               <span>
                 Câu hỏi:{' '}
@@ -475,21 +475,21 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
                   </div>
                 )
               })}
-              {passedCount === 0 && <p className="text-sm text-muted">Các câu đã qua của cảnh này hiện ở đây.</p>}
+              {passedCount === 0 && <p className="text-body text-muted">Các câu đã qua của cảnh này hiện ở đây.</p>}
             </div>
           )}
 
           {panel === 'phrases' && (
             <div className="space-y-2">
               {expressions.length === 0 ? (
-                <p className="text-sm text-muted">Các cụm từ hữu ích trong truyện sẽ được gom ở đây khi bạn xem.</p>
+                <p className="text-body text-muted">Các cụm từ hữu ích trong truyện sẽ được gom ở đây khi bạn xem.</p>
               ) : (
                 expressions.map((e) => (
                   <div key={e.phrase} className="rounded-card border border-line bg-surface-2 p-2.5">
                     <div className="flex items-start gap-1">
                       <div className="min-w-0 flex-1">
                         <div className="font-semibold">{e.phrase}</div>
-                        <div className="text-sm text-accent">{e.meaningVi}</div>
+                        <div className="text-body text-accent">{e.meaningVi}</div>
                       </div>
                       <SpeakButton text={e.phrase} />
                       <SaveWordButton
@@ -520,7 +520,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
                   const current = i === state.path.length - 1
                   const choice = progress.choices.find((c) => c.sceneId === sid)
                   return (
-                    <li key={`${sid}-${i}`} className="relative text-sm">
+                    <li key={`${sid}-${i}`} className="relative text-body">
                       <span
                         className={cx(
                           'absolute -left-[1.3rem] top-1.5 size-2.5 rounded-full',
@@ -580,7 +580,7 @@ function Player({ story, source }: { story: CinemaStory; source: 'builtin' | 'ai
       )}
 
       <Sheet open={confirmRestart} onClose={() => setConfirmRestart(false)} title="Xem lại từ đầu?">
-        <p className="text-sm text-muted">Hành trình và lựa chọn hiện tại sẽ được đặt lại. XP đã nhận vẫn được giữ.</p>
+        <p className="text-body text-muted">Hành trình và lựa chọn hiện tại sẽ được đặt lại. XP đã nhận vẫn được giữ.</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button onClick={() => setConfirmRestart(false)}>Huỷ</Button>
           <Button variant="primary" icon={<RotateCcw className="size-4" />} onClick={restart}>

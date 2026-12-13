@@ -65,7 +65,7 @@ function Mock({ pack, n }: { pack: IeltsPack; n: number }) {
   return (
     <div className="space-y-3">
       <Card>
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           {format === 'academic' ? 'Học thuật' : 'Tổng quát'} · Nghe 30 phút · Đọc 60 phút · Viết 60 phút · Nói 11–14
           phút. Mỗi phần mở toàn màn hình có đồng hồ; hết giờ tự nộp.
         </p>
@@ -73,7 +73,7 @@ function Mock({ pack, n }: { pack: IeltsPack; n: number }) {
       {finished && (
         <Card className="flex items-center justify-between">
           <span className="font-medium">Band tổng</span>
-          <span className="font-display text-4xl font-semibold text-accent">{fmtBand(finished.overall)}</span>
+          <span className="font-display text-display font-semibold text-accent">{fmtBand(finished.overall)}</span>
         </Card>
       )}
       {SKILLS.map((s, i) => {
@@ -128,7 +128,7 @@ function Mock({ pack, n }: { pack: IeltsPack; n: number }) {
         Nghe trong đề thi thử chỉ được nghe một lần.
       </p>
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Làm lại đề này?">
-        <p className="text-sm text-muted">Các phần đã làm vẫn lưu trong lịch sử; lượt mới bắt đầu từ đầu.</p>
+        <p className="text-body text-muted">Các phần đã làm vẫn lưu trong lịch sử; lượt mới bắt đầu từ đầu.</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button onClick={() => setConfirm(false)}>Thôi</Button>
           <Button

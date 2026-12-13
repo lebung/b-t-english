@@ -96,7 +96,7 @@ function ChartCard({ title, subtitle, children }: { title: string; subtitle?: Re
   return (
     <Card className="mt-3 min-w-0">
       <div className="mb-2 flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold">{title}</h3>
+        <h3 className="text-body font-semibold">{title}</h3>
         {subtitle && <span className="text-caption text-muted">{subtitle}</span>}
       </div>
       {children}
@@ -153,13 +153,13 @@ export default function StatsPage({ period }: { period?: ReactNode }) {
 
   return (
     <div className="pb-6">
-      <p className="mb-3 px-1 text-sm text-muted">
+      <p className="mb-3 px-1 text-body text-muted">
         Tiếng Anh của bạn tiến bộ ra sao – thời gian, XP, kỹ năng và thói quen, gộp từ mọi thiết bị.
       </p>
 
       <SectionTitle
         action={
-          <Link to="/adventure" className="inline-flex min-h-11 items-center gap-1 px-1 text-sm text-accent">
+          <Link to="/adventure" className="inline-flex min-h-11 items-center gap-1 px-1 text-body text-accent">
             <Swords className="size-4" /> Phiêu lưu
           </Link>
         }
@@ -170,7 +170,7 @@ export default function StatsPage({ period }: { period?: ReactNode }) {
         <Card className="flex flex-col items-start gap-3" data-testid="stats-first-run">
           <div>
             <h2 className="text-body-lg font-semibold">Chưa có số liệu</h2>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-body text-muted">
               Học 5 phút để thấy cột đầu tiên. Thời gian, XP và kỹ năng được ghi tự động, gộp từ mọi thiết bị.
             </p>
           </div>
@@ -288,7 +288,7 @@ export default function StatsPage({ period }: { period?: ReactNode }) {
           <Link
             to="/journey"
             data-testid="stats-see-skills"
-            className="-mx-1 mt-1 flex min-h-11 items-center gap-1.5 px-1 text-sm font-semibold text-accent"
+            className="-mx-1 mt-1 flex min-h-11 items-center gap-1.5 px-1 text-body font-semibold text-accent"
           >
             {PROGRESS_ROLE_TEXT.vi.seeSkills} <ArrowRight className="size-4" />
           </Link>
@@ -347,7 +347,7 @@ export default function StatsPage({ period }: { period?: ReactNode }) {
       <SectionTitle>Thói quen</SectionTitle>
       <Card>
         <div className="mb-2 flex items-baseline justify-between gap-2">
-          <h3 className="text-sm font-semibold">Lịch học</h3>
+          <h3 className="text-body font-semibold">Lịch học</h3>
           <span className="text-caption text-muted">
             {data.summary.activeDays} ngày · {fmt(data.summary.minutes)} phút / {HEATMAP_WEEKS} tuần
           </span>
@@ -379,7 +379,7 @@ export default function StatsPage({ period }: { period?: ReactNode }) {
               <li key={g.key}>
                 <Card>
                   <div className="flex items-start justify-between gap-2">
-                    <span className="flex min-w-0 items-start gap-2 text-sm font-medium">
+                    <span className="flex min-w-0 items-start gap-2 text-body font-medium">
                       {done ? (
                         <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
                       ) : (
@@ -431,7 +431,7 @@ export default function StatsPage({ period }: { period?: ReactNode }) {
                         <Icon className="size-4" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm">{a.title || actionLabel(a.action)}</span>
+                        <span className="block truncate text-body">{a.title || actionLabel(a.action)}</span>
                         <span className="block text-caption text-faint">
                           {actionLabel(a.action)} · {new Date(a.createdAt).toTimeString().slice(0, 5)}
                           {a.minutes > 0 ? ` · ${fmt(a.minutes, 1)} phút` : ''}

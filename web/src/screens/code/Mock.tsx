@@ -35,13 +35,13 @@ function Start() {
   return (
     <div className="space-y-3">
       <Card>
-        <h3 className="font-display text-lg font-semibold">Đề thi thử {CERT_EXAM.code}</h3>
-        <p className="mt-1 text-sm text-muted">
+        <h3 className="font-display text-body-lg font-semibold">Đề thi thử {CERT_EXAM.code}</h3>
+        <p className="mt-1 text-body text-muted">
           {CERT_EXAM.questions} câu, {CERT_EXAM.minutes} phút, đạt từ {CERT_EXAM.passPercent}%. Số câu mỗi mảng theo tỷ
           lệ của đề thật; chỉ chấm khi nộp. Có thể thoát giữa chừng và làm tiếp sau (đồng hồ dừng khi thoát).
         </p>
         {/* Một cột, tên mảng xuống dòng khi dài (không cắt chữ), số câu canh phải */}
-        <ul className="mt-3 divide-y divide-line text-sm" data-testid="code-mock-areas">
+        <ul className="mt-3 divide-y divide-line text-body" data-testid="code-mock-areas">
           {CERT_AREAS.map((a) => (
             <li key={a.id} className="flex items-baseline justify-between gap-3 py-1.5">
               <span className="min-w-0 break-words">{a.title}</span>
@@ -249,7 +249,7 @@ function Runner() {
               <button
                 type="button"
                 onClick={() => go(nextOpen)}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-sm font-semibold text-accent active:bg-surface-2"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-body font-semibold text-accent active:bg-surface-2"
               >
                 <CornerDownRight className="size-4" /> Tới câu chưa trả lời ({nextOpen + 1})
               </button>

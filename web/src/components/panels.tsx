@@ -110,7 +110,7 @@ export function Help({ title, children }: { title: string; children: ReactNode }
         <CircleHelp className="size-5" />
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={title}>
-        <div className="space-y-2.5 text-sm leading-relaxed">{children}</div>
+        <div className="space-y-2.5 text-body leading-relaxed">{children}</div>
       </Sheet>
     </>
   )
@@ -133,7 +133,7 @@ export function Meter({
   const tone = toneOf(value)
   const body = (
     <>
-      <span className="flex items-baseline gap-2 text-sm">
+      <span className="flex items-baseline gap-2 text-body">
         <span className="min-w-0 flex-1 text-pretty text-left">{label}</span>
         <span className={cx('shrink-0 font-semibold tabular-nums', value === null ? 'text-faint' : TEXT[tone])}>
           {value === null ? '–' : `${value}%`}
@@ -244,7 +244,7 @@ export function Callout({
     neutral: 'border-line',
   }
   return (
-    <div className={cn('flex gap-3 rounded-card border bg-surface-2 p-3 text-sm', border[tone], className)}>
+    <div className={cn('flex gap-3 rounded-card border bg-surface-2 p-3 text-body', border[tone], className)}>
       {Icon && <Icon className={cx('mt-0.5 size-4 shrink-0', TEXT[tone])} />}
       <div className="min-w-0 flex-1 space-y-1">
         {title && <div className="font-semibold">{title}</div>}
@@ -277,7 +277,7 @@ export function FilterChips<T extends string | number>({
             aria-pressed={o.value === value}
             onClick={() => onChange(o.value)}
             className={cx(
-              'min-h-11 rounded-full border px-3.5 text-sm',
+              'min-h-11 rounded-full border px-3.5 text-body',
               o.value === value ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
             )}
           >
@@ -312,7 +312,7 @@ export function DateField({
         min={min}
         max={max}
         onChange={(e) => onChange(e.target.value)}
-        className="h-11 w-full min-w-0 rounded-control border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-b-2 focus:border-b-accent"
+        className="h-11 w-full min-w-0 rounded-control border border-line bg-surface-2 px-2 text-body-lg text-text outline-none focus:border-b-2 focus:border-b-accent"
       />
     </label>
   )

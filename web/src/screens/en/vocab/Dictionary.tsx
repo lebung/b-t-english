@@ -98,7 +98,7 @@ export default function VocabDictionary() {
                     <span className="font-semibold">{e.word}</span>
                     {e.ipa && <span className="truncate text-caption text-faint">{e.ipa}</span>}
                   </span>
-                  <span className="block truncate text-sm text-muted">{e.meaningVi}</span>
+                  <span className="block truncate text-body text-muted">{e.meaningVi}</span>
                 </span>
                 {e.cefr && <Chip>{e.cefr}</Chip>}
                 {saved.has(wordKey(e.word)) && <Chip tone="success">đã có</Chip>}

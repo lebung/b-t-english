@@ -116,7 +116,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
         <Button variant="ghost" icon={<ArrowLeft className="size-4" />} onClick={onBack}>
           Danh sách
         </Button>
-        <h2 className="min-w-0 flex-1 truncate font-display text-lg font-semibold">
+        <h2 className="min-w-0 flex-1 truncate font-display text-body-lg font-semibold">
           So sánh {cmp.attempts.length} bài
         </h2>
       </div>
@@ -150,8 +150,8 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
           <span className="font-display text-title font-semibold tabular-nums">
             <span className="text-faint">{first.pct}%</span> → {lastA.pct}%
           </span>
-          <Delta value={lastA.pct - first.pct} unit=" điểm phần trăm" className="text-sm" />
-          <span className="basis-full text-sm text-muted">
+          <Delta value={lastA.pct - first.pct} unit=" điểm phần trăm" className="text-body" />
+          <span className="basis-full text-body text-muted">
             sai {first.wrong} → {lastA.wrong} · thời gian {mmss(first.durationSec)} → {mmss(lastA.durationSec)}
           </span>
         </div>
@@ -176,9 +176,9 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
         subtitle="Kiểu lỗi giảm hoặc hết, LO trước sai nay đúng"
       >
         {fixed.length + loImproved.length === 0 && (
-          <p className="text-sm text-muted">Chưa có thay đổi tích cực rõ ràng.</p>
+          <p className="text-body text-muted">Chưa có thay đổi tích cực rõ ràng.</p>
         )}
-        <ul className="space-y-1.5 text-sm">
+        <ul className="space-y-1.5 text-body">
           {fixed.map((p) => (
             <li key={p.kind} className="flex items-center gap-2">
               <span className="min-w-0 flex-1">{PATTERN_VI[p.kind] ?? p.kind}</span>
@@ -201,8 +201,8 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
       </Panel>
 
       <Panel title="Vẫn lặp lại hoặc mới xuất hiện" icon={Repeat2} tone="danger" subtitle="Cần tiếp tục ôn">
-        {persisting.length + loWorse.length === 0 && <p className="text-sm text-muted">Không có lỗi nào lặp lại.</p>}
-        <ul className="space-y-1 text-sm">
+        {persisting.length + loWorse.length === 0 && <p className="text-body text-muted">Không có lỗi nào lặp lại.</p>}
+        <ul className="space-y-1 text-body">
           {persisting.map((p) => (
             <li key={p.kind} className="flex items-center gap-2 py-0.5">
               <span className="min-w-0 flex-1">{PATTERN_VI[p.kind] ?? p.kind}</span>
@@ -232,7 +232,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
 
       <Panel title="Bảng số liệu" icon={Table2} subtitle="Vuốt ngang để xem hết các cột">
         <div className="-mx-4 overflow-x-auto px-4">
-          <table className="w-max min-w-full text-sm">
+          <table className="w-max min-w-full text-body">
             <thead className="text-left text-caption text-muted">
               <tr>
                 <th className="sticky left-0 bg-surface py-1.5 pr-2 font-medium">Bài</th>
@@ -288,7 +288,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
             const m = memById.get(a.id)
             if (!b) return null
             return (
-              <div key={a.id} className="rounded-card bg-surface-2 p-3 text-sm">
+              <div key={a.id} className="rounded-card bg-surface-2 p-3 text-body">
                 <div className="mb-1.5 font-semibold">
                   {modeLabel(a)} · {dateVi(a.submittedAt)}
                 </div>
@@ -338,7 +338,7 @@ function CompareView({ cmp, onBack }: { cmp: ComparisonView; onBack: () => void 
       </Panel>
 
       <Panel title="Mục tiêu học (LO), bài đầu → bài cuối" icon={Layers} tone="neutral">
-        <div className="space-y-1 text-sm">
+        <div className="space-y-1 text-body">
           {cmp.loChanges
             .filter((c) => c.trend !== 'insufficient' || c.after.answered)
             .map((c) => (
@@ -599,7 +599,7 @@ function HistoryBody() {
                   >
                     <span
                       className={cx(
-                        'flex size-11 shrink-0 items-center justify-center rounded-control font-display text-sm font-semibold tabular-nums',
+                        'flex size-11 shrink-0 items-center justify-center rounded-control font-display text-body font-semibold tabular-nums',
                         // Bài luyện không tô đỏ/xanh theo ngưỡng đạt (PLAN UX 2.6)
                         softTone(isGradedMode(a.mode) ? toneOf(a.pct) : 'info'),
                       )}
@@ -608,7 +608,7 @@ function HistoryBody() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-sm font-semibold tabular-nums">
+                        <span className="text-body font-semibold tabular-nums">
                           {a.score}/{a.max}
                         </span>
                         {isGradedMode(a.mode) && (

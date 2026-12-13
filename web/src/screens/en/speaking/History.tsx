@@ -70,7 +70,7 @@ export default function History() {
           onChange={(e) => setQ(e.target.value)}
           placeholder="Tìm theo lời nói hoặc tên bài…"
           aria-label="Tìm lượt luyện"
-          className="h-11 w-full rounded-control border border-line bg-surface-2 pl-9 pr-3 text-base text-text outline-none placeholder:text-faint"
+          className="h-11 w-full rounded-control border border-line bg-surface-2 pl-9 pr-3 text-body-lg text-text outline-none placeholder:text-faint"
         />
       </label>
       <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
@@ -79,7 +79,7 @@ export default function History() {
             key={m}
             onClick={() => setMode(m)}
             className={cx(
-              'min-h-11 shrink-0 rounded-full border px-3 text-sm',
+              'min-h-11 shrink-0 rounded-full border px-3 text-body',
               m === mode ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
             )}
           >
@@ -128,12 +128,12 @@ function SessionCard({
             <Chip>{MODE_LABEL[s.mode] ?? s.mode}</Chip>
             {s.feedback && <Chip tone="accent">{s.feedback.cefrEstimate}</Chip>}
           </div>
-          <div className="mt-0.5 truncate text-sm font-medium">{prompt ? speakingTitle(prompt.title) : s.prompt.split('\n')[0]}</div>
-          <div className="truncate text-sm text-muted">{s.transcript || '(chưa có chữ nhận dạng)'}</div>
+          <div className="mt-0.5 truncate text-body font-medium">{prompt ? speakingTitle(prompt.title) : s.prompt.split('\n')[0]}</div>
+          <div className="truncate text-body text-muted">{s.transcript || '(chưa có chữ nhận dạng)'}</div>
         </div>
         <div className="shrink-0 text-right">
           {s.measured.wordAccuracy !== null && (
-            <div className="text-sm font-semibold tabular-nums">{Math.round(s.measured.wordAccuracy * 100)}%</div>
+            <div className="text-body font-semibold tabular-nums">{Math.round(s.measured.wordAccuracy * 100)}%</div>
           )}
           <div className="text-caption text-muted tabular-nums">{s.measured.speakingSec}s</div>
           <ChevronDown className={cx('ml-auto size-4 text-muted transition', open && 'rotate-180')} />
@@ -141,7 +141,7 @@ function SessionCard({
       </button>
       {open && (
         <div className="space-y-3 border-t border-line p-3">
-          {s.prompt && <p className="whitespace-pre-wrap text-sm text-muted">{s.prompt}</p>}
+          {s.prompt && <p className="whitespace-pre-wrap text-body text-muted">{s.prompt}</p>}
           <MetricsPanel measured={s.measured} transcript={s.transcript || null} />
           <FeedbackPanel session={s} prompt={prompt} />
         </div>

@@ -101,23 +101,23 @@ export function WordSheet({ target, level, onClose }: { target: WordTarget | nul
   return (
     <Sheet open={!!target} onClose={onClose} title={entry?.word ?? word}>
       {state === 'loading' && (
-        <div className="flex items-center gap-2 py-4 text-sm text-muted">
+        <div className="flex items-center gap-2 py-4 text-body text-muted">
           <Spinner /> Đang tra từ…
         </div>
       )}
       {entry && (
         <div className="space-y-2">
           <div className="flex items-center gap-2">
-            <div className="min-w-0 flex-1 text-sm text-muted">
+            <div className="min-w-0 flex-1 text-body text-muted">
               {entry.ipa && entry.ipa !== '-' && <span className="mr-2">{entry.ipa}</span>}
               {posLabel(entry.pos) && <span className="mr-2 italic">{posLabel(entry.pos)}</span>}
               {entry.cefr && <Chip tone="accent">{entry.cefr}</Chip>}
             </div>
             <SpeakButton text={entry.word} />
           </div>
-          {entry.meaningVi && <p className="text-base">{entry.meaningVi}</p>}
-          {entry.meaningEn && <p className="text-sm text-muted">{entry.meaningEn}</p>}
-          {entry.example && <p className="text-sm italic text-muted">“{entry.example}”</p>}
+          {entry.meaningVi && <p className="text-body-lg">{entry.meaningVi}</p>}
+          {entry.meaningEn && <p className="text-body text-muted">{entry.meaningEn}</p>}
+          {entry.example && <p className="text-body italic text-muted">“{entry.example}”</p>}
           {(entry.collocations ?? []).length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {(entry.collocations ?? []).map((c) => (
@@ -129,7 +129,7 @@ export function WordSheet({ target, level, onClose }: { target: WordTarget | nul
       )}
       {(state === 'missing' || state === 'ai') && !entry && (
         <div className="space-y-3">
-          <p className="text-sm text-muted">Từ điển trong máy chưa có “{word}”. Hỏi AI để tra nghĩa theo ngữ cảnh.</p>
+          <p className="text-body text-muted">Từ điển trong máy chưa có “{word}”. Hỏi AI để tra nghĩa theo ngữ cảnh.</p>
           <Button
             variant="primary"
             className="w-full"
@@ -156,7 +156,7 @@ export function WordSheet({ target, level, onClose }: { target: WordTarget | nul
           ) : existing ? (
             <Link
               to={`/vocab/word/${encodeURIComponent(existing.key)}`}
-              className="flex min-h-11 items-center gap-2 text-sm text-success"
+              className="flex min-h-11 items-center gap-2 text-body text-success"
             >
               <CheckCircle2 className="size-4" /> Đã có trong kho từ – xem chi tiết
             </Link>

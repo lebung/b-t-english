@@ -78,7 +78,7 @@ export default function Overview() {
           onClick={() => setPick(true)}
           aria-haspopup="dialog"
           aria-label={`Kỳ: ${s.label.vi}. Đổi kỳ`}
-          className="inline-flex min-h-11 min-w-0 items-center gap-1 rounded-control px-2 text-sm font-semibold active:bg-surface-2"
+          className="inline-flex min-h-11 min-w-0 items-center gap-1 rounded-control px-2 text-body font-semibold active:bg-surface-2"
         >
           <span className="truncate">{s.label.vi}</span>
           <ChevronDown className="size-4 shrink-0 text-muted" />
@@ -135,7 +135,7 @@ export default function Overview() {
 
           {!enough && (
             <Card className="mt-3" data-testid="coach-warmup">
-              <p className="text-sm text-muted">{coachWarmupText(data.activeDaysAllTime)}</p>
+              <p className="text-body text-muted">{coachWarmupText(data.activeDaysAllTime)}</p>
               <Button className="mt-3" onClick={() => navigate(data.next.route)}>
                 Học bài tiếp theo
               </Button>
@@ -184,7 +184,7 @@ export default function Overview() {
       )}
 
       <Sheet open={help} onClose={() => setHelp(false)} title="Giải thích số liệu">
-        <dl className="space-y-3 text-sm">
+        <dl className="space-y-3 text-body">
           <div>
             <dt className="font-semibold">Ngày có học</dt>
             <dd className="text-muted">Số ngày có ít nhất một bài làm xong trong kỳ, trên số ngày đã qua của kỳ.</dd>
@@ -262,7 +262,7 @@ function Insight({ period, offset, stats }: { period: CoachPeriod; offset: numbe
       {report ? (
         <>
           <p className="font-semibold">{report.advice.headline}</p>
-          {report.advice.summary && <p className="mb-3 mt-1 text-sm text-muted">{report.advice.summary}</p>}
+          {report.advice.summary && <p className="mb-3 mt-1 text-body text-muted">{report.advice.summary}</p>}
           <RecommendationList items={report.advice.recommendations.slice(0, 3)} />
           {report.advice.bestStudyTimes.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
@@ -275,7 +275,7 @@ function Insight({ period, offset, stats }: { period: CoachPeriod; offset: numbe
           )}
         </>
       ) : (
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           Chưa có phân tích cho kỳ này. Hãy để AI đọc thói quen của bạn và gợi ý bước tiếp theo.
         </p>
       )}
@@ -304,7 +304,7 @@ function Charts({ s }: { s: HabitStats }) {
             {s.anomalies.map((a) => (
               <li
                 key={a.code}
-                className="flex items-start gap-2 rounded-card border border-line bg-surface p-3 text-sm"
+                className="flex items-start gap-2 rounded-card border border-line bg-surface p-3 text-body"
               >
                 <AlertTriangle
                   className={cx('mt-0.5 size-4 shrink-0', a.severity === 'warning' ? 'text-warning' : 'text-info')}
@@ -323,7 +323,7 @@ function Charts({ s }: { s: HabitStats }) {
           showEvery={3}
         />
         {s.preferredHours.length > 0 && (
-          <p className="mt-2 text-sm text-muted">Giờ học nhiều nhất: {s.preferredHours.map(hourLabel).join(', ')}</p>
+          <p className="mt-2 text-body text-muted">Giờ học nhiều nhất: {s.preferredHours.map(hourLabel).join(', ')}</p>
         )}
       </Card>
       <SectionTitle>Các ngày trong tuần</SectionTitle>
@@ -348,7 +348,7 @@ function Charts({ s }: { s: HabitStats }) {
         />
       </Card>
       {s.weakestSkills.length > 0 && (
-        <p className="mt-2 px-1 text-sm text-muted">
+        <p className="mt-2 px-1 text-body text-muted">
           Kỹ năng yếu nhất: {s.weakestSkills.map((k) => SKILL_LABELS[k].vi).join(', ')} – chiếm{' '}
           {Math.round(s.weakSkillShare * 100)}% thời gian học của bạn.
         </p>

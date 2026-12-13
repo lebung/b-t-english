@@ -277,7 +277,7 @@ function Table({ s }: { s: Spec }) {
 // Sơ đồ quy trình
 function Process({ s }: { s: Spec }) {
   return (
-    <ol className="mx-auto max-w-md space-y-1 text-sm">
+    <ol className="mx-auto max-w-md space-y-1 text-body">
       {s.steps?.map((st, i) => (
         <li key={st.id}>
           <div className="rounded-control border border-line bg-surface-2 px-3 py-2">
@@ -433,7 +433,7 @@ export function ChartView({ chart }: { chart: ChartSpec }) {
     )
   return (
     <figure className="space-y-1" data-testid="ielts-chart">
-      {s.title && <figcaption className="text-center text-sm font-semibold">{s.title}</figcaption>}
+      {s.title && <figcaption className="text-center text-body font-semibold">{s.title}</figcaption>}
       {s.unit && s.kind !== 'table' && <div className="text-center text-caption text-muted">{s.unit}</div>}
       {body}
       {s.notes && <p className="text-center text-caption text-muted">{s.notes}</p>}

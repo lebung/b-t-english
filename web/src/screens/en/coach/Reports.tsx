@@ -105,7 +105,7 @@ export function ReportsList({ tabs = true }: { tabs?: boolean }) {
           )}
           <div className="space-y-2">
             {list.length === 0 ? (
-              <p className="px-1 text-sm text-muted">
+              <p className="px-1 text-body text-muted">
                 Chưa có báo cáo theo {PERIOD_VI[filter as CoachPeriod]?.toLowerCase()}.
               </p>
             ) : (

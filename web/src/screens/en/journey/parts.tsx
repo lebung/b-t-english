@@ -198,7 +198,7 @@ export function SkillGrid({ skills, linked = false }: { skills: SkillLevel[]; li
           <>
             <div className="flex items-center gap-2">
               <Icon className="size-4 text-accent" />
-              <span className="min-w-0 flex-1 truncate text-sm font-medium">{SKILL_VI[s.skill]}</span>
+              <span className="min-w-0 flex-1 truncate text-body font-medium">{SKILL_VI[s.skill]}</span>
               <CefrChip level={s.cefr} tone={s.estimated ? 'neutral' : 'accent'} />
             </div>
             <ProgressBar className="mt-2" value={s.score / 100} />

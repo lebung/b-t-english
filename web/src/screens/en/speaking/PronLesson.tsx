@@ -93,7 +93,7 @@ function Lesson({ view }: { view: PronLessonDetail }) {
             </Chip>
           )}
         </div>
-        <p className="text-sm text-muted">{pronModuleText({ ...view.module, description: '' }).title}</p>
+        <p className="text-body text-muted">{pronModuleText({ ...view.module, description: '' }).title}</p>
         <div className="mt-2 flex flex-wrap gap-1">
           {view.focusPhonemes.map((p) => (
             <button
@@ -157,10 +157,10 @@ function TheoryLesson({ view }: { view: PronLessonDetail }) {
         <Card key={p.symbol}>
           <div className="flex items-baseline justify-between">
             <span className="font-mono text-title text-accent font-normal">/{p.symbol}/</span>
-            <span className="text-sm text-muted">{p.label}</span>
+            <span className="text-body text-muted">{p.label}</span>
           </div>
           {p.viNote && (
-            <p className="mt-2 flex gap-1.5 text-sm">
+            <p className="mt-2 flex gap-1.5 text-body">
               <Lightbulb className="mt-0.5 size-4 shrink-0 text-warning" />
               {p.viNote}
             </p>
@@ -183,7 +183,7 @@ function TheoryLesson({ view }: { view: PronLessonDetail }) {
       <BottomBar>
         {done ? (
           <div className="flex w-full items-center gap-2">
-            <span className="inline-flex flex-1 items-center gap-1.5 text-sm font-semibold text-success">
+            <span className="inline-flex flex-1 items-center gap-1.5 text-body font-semibold text-success">
               <CheckCircle2 className="size-4" /> Đã học
               {done.xp > 0 && <span className="text-accent">+{done.xp} XP</span>}
             </span>
@@ -332,7 +332,7 @@ function WordDrill({ view: lessonView }: { view: PronLessonDetail }) {
                   : `Chưa đạt – cần ${Math.round(view.passScore * 100)}%`
                 : 'Đã luyện xong'}
             </div>
-            <p className="text-sm text-muted">
+            <p className="text-body text-muted">
               {scored.some((r) => r.method === 'ai')
                 ? 'Điểm do AI ước lượng từ nhận dạng giọng nói.'
                 : 'Tự đánh giá (ước lượng thô).'}
@@ -371,17 +371,17 @@ function WordDrill({ view: lessonView }: { view: PronLessonDetail }) {
     <div className="space-y-3">
       <div className="flex items-center gap-3">
         <ProgressBar value={Object.keys(results).length / view.words.length} className="flex-1" />
-        <span className="text-sm text-muted tabular-nums">
+        <span className="text-body text-muted tabular-nums">
           {idx + 1}/{view.words.length}
         </span>
       </div>
       {isExam && (
-        <p className="text-sm text-muted">Kiểm tra: đọc to từ trước – âm mẫu mở sau khi bạn nói. Đạt từ 70%.</p>
+        <p className="text-body text-muted">Kiểm tra: đọc to từ trước – âm mẫu mở sau khi bạn nói. Đạt từ 70%.</p>
       )}
 
       <Card className="text-center">
         <div className="font-display text-display font-semibold leading-tight">{word.word}</div>
-        <div className="mt-1 font-mono text-lg text-muted">
+        <div className="mt-1 font-mono text-body-lg text-muted">
           /
           {word.phonemes.map((p, i) => (
             <span key={i} className={cx(p === word.focusPhoneme && 'rounded-control bg-accent/15 px-0.5 text-accent')}>
@@ -390,7 +390,7 @@ function WordDrill({ view: lessonView }: { view: PronLessonDetail }) {
           ))}
           /
         </div>
-        {word.cue && <p className="mt-2 text-sm text-muted">{word.cue}</p>}
+        {word.cue && <p className="mt-2 text-body text-muted">{word.cue}</p>}
         {showModel && (
           <div className="mt-3 flex justify-center gap-2">
             <Button icon={<Volume2 className="size-4" />} onClick={() => speak(word.word)}>
@@ -423,27 +423,27 @@ function WordDrill({ view: lessonView }: { view: PronLessonDetail }) {
           {res?.estimate ? (
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold">Âm AI nghĩ bạn đã phát ra</span>
-                <span className="ml-auto font-mono text-sm">{Math.round(res.estimate.score * 100)}%</span>
+                <span className="text-body font-semibold">Âm AI nghĩ bạn đã phát ra</span>
+                <span className="ml-auto font-mono text-body">{Math.round(res.estimate.score * 100)}%</span>
               </div>
               <AlignmentView alignment={res.estimate.alignment} />
-              <p className="text-sm text-muted">
+              <p className="text-body text-muted">
                 Nhận dạng là: “{res.estimate.transcript || '…'}” · /{res.estimate.heardIpa}/
                 {res.estimate.confidence === 'low' && <span className="ml-1 text-faint">(độ tin cậy thấp)</span>}
               </p>
               {res.estimate.tipVi && (
-                <p className="flex gap-1.5 text-sm">
+                <p className="flex gap-1.5 text-body">
                   <Lightbulb className="mt-0.5 size-4 shrink-0 text-warning" />
                   {res.estimate.tipVi}
                 </p>
               )}
             </div>
           ) : res?.method === 'self' ? (
-            <p className="text-sm text-muted">Tự đánh giá (ước lượng thô).</p>
+            <p className="text-body text-muted">Tự đánh giá (ước lượng thô).</p>
           ) : (
             !busy && (
               <div className="space-y-2">
-                <p className="text-sm text-muted">Nghe lại bản ghi và âm mẫu, rồi tự đánh giá:</p>
+                <p className="text-body text-muted">Nghe lại bản ghi và âm mẫu, rồi tự đánh giá:</p>
                 <div className="grid grid-cols-3 gap-2">
                   <Button
                     size="sm"
@@ -488,7 +488,7 @@ function WordDrill({ view: lessonView }: { view: PronLessonDetail }) {
           <span
             key={`${w.word}-${i}`}
             className={cx(
-              'rounded-control border px-2.5 py-1 text-sm',
+              'rounded-control border px-2.5 py-1 text-body',
               i === idx
                 ? 'border-accent text-accent'
                 : results[i]

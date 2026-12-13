@@ -112,7 +112,7 @@ function SelfCheck({ items, lang, onPractice }: { items: Question[]; lang: ExamL
         )}
       />
       {checked && (
-        <div className="space-y-1.5 text-sm leading-relaxed" data-testid="istqb-self-check-result">
+        <div className="space-y-1.5 text-body leading-relaxed" data-testid="istqb-self-check-result">
           <p className={ok ? 'font-semibold text-success' : 'font-semibold text-danger'}>
             {ok ? (
               <CheckCircle2 className="mr-1 inline size-4 align-[-3px]" />
@@ -164,7 +164,7 @@ function LessonTerms({
   const total = inLesson.length + rest.length
   return (
     <details className="group rounded-card border border-line bg-surface" data-testid="istqb-lesson-terms-box">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-body font-semibold [&::-webkit-details-marker]:hidden">
         <BookA className="size-4 shrink-0 text-accent" />
         <span className="flex-1">
           {inLesson.length > 0
@@ -219,7 +219,7 @@ function LessonLink({ id, dir }: { id: string; dir: 'prev' | 'next' }) {
         <span className="block text-caption text-muted">
           {next ? READING_TEXT.next : READING_TEXT.prev} · <span className="tabular-nums">{id}</span>
         </span>
-        <span className="block text-sm font-semibold">{title}</span>
+        <span className="block text-body font-semibold">{title}</span>
       </span>
       {next && <ChevronRight className="size-4 shrink-0 text-faint" />}
     </Link>
@@ -266,13 +266,13 @@ export default function IstqbLesson() {
           <Chip>{chapterLabel(info.chapter)}</Chip>
         </div>
         <h2 className="mt-2 font-display text-title font-semibold leading-tight">{lesson?.titleVi ?? info.text}</h2>
-        <p className="mt-1 text-sm italic text-muted">{info.text}</p>
+        <p className="mt-1 text-body italic text-muted">{info.text}</p>
       </div>
 
       <Card padding="sm" className="space-y-2">
         {m && m.answered > 0 ? (
           <>
-            <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+            <div className="flex flex-wrap items-center gap-2 text-body font-semibold">
               Mức nắm vững <BandChip band={m.shownBand} />
             </div>
             <div className="text-caption text-muted">
@@ -290,7 +290,7 @@ export default function IstqbLesson() {
             </div>
           </>
         ) : (
-          <p className="text-sm text-muted">Bạn chưa làm câu nào thuộc LO này.</p>
+          <p className="text-body text-muted">Bạn chưa làm câu nào thuộc LO này.</p>
         )}
         <p className="text-caption text-faint" data-testid="istqb-lesson-bank-count">
           {pool.length} câu luyện tập trong ngân hàng
@@ -320,7 +320,7 @@ export default function IstqbLesson() {
     <>
       <ReadingHeading icon={<ListChecks className="size-4 text-accent" />}>{READING_TEXT.selfCheck}</ReadingHeading>
       {running ? (
-        <p className="text-sm text-muted" data-testid="istqb-self-check-hidden">
+        <p className="text-body text-muted" data-testid="istqb-self-check-hidden">
           Đang có bài làm dở: tự kiểm tra tạm ẩn để không lộ đáp án. Làm xong bài rồi quay lại nhé.
         </p>
       ) : selfCheck.length > 0 ? (
@@ -329,7 +329,7 @@ export default function IstqbLesson() {
           <SelfCheck key={lo} items={selfCheck} lang={lang} onPractice={practice} />
         </>
       ) : (
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           Ngân hàng chưa có câu đã duyệt cho LO này. Bấm “{READING_TEXT.practice}” để luyện câu cùng chương.
         </p>
       )}
@@ -371,7 +371,7 @@ export default function IstqbLesson() {
               </ReadingHeading>
               <Card className="space-y-2">
                 {lesson.trapsVi.map((t) => (
-                  <p key={t} className="flex gap-2 text-sm leading-relaxed">
+                  <p key={t} className="flex gap-2 text-body leading-relaxed">
                     <span className="text-warning">•</span>
                     <span>{t}</span>
                   </p>
@@ -385,12 +385,12 @@ export default function IstqbLesson() {
               <div className="space-y-2">
                 {lesson.confuseVi.map((c) => (
                   <Card key={c.a + c.b} padding="sm">
-                    <div className="flex flex-wrap items-center gap-1.5 text-sm font-semibold">
+                    <div className="flex flex-wrap items-center gap-1.5 text-body font-semibold">
                       <span>{c.a}</span>
                       <span className="text-faint">↔</span>
                       <span>{c.b}</span>
                     </div>
-                    <p className="mt-1 text-sm text-muted">{c.noteVi}</p>
+                    <p className="mt-1 text-body text-muted">{c.noteVi}</p>
                   </Card>
                 ))}
               </div>
@@ -410,7 +410,7 @@ export default function IstqbLesson() {
         href={tbokUrl(info.text)}
         target="_blank"
         rel="noreferrer"
-        className="flex min-h-11 items-center justify-center gap-1.5 rounded-control text-sm font-semibold text-accent active:bg-surface-2"
+        className="flex min-h-11 items-center justify-center gap-1.5 rounded-control text-body font-semibold text-accent active:bg-surface-2"
         data-testid="istqb-lesson-tbok"
       >
         <ExternalLink className="size-4" /> Tra LO này trên ISTQB TBoK (trang chính thức)
@@ -420,7 +420,7 @@ export default function IstqbLesson() {
       <div data-reading-skip>
         <Sheet open={!!term} onClose={() => setTerm(null)} title={term?.name ?? ''}>
           {term && (
-            <div className="space-y-2.5 text-sm leading-relaxed">
+            <div className="space-y-2.5 text-body leading-relaxed">
               <p className="text-muted">{term.termVi}</p>
               <blockquote lang="en" className="border-l-4 border-accent/50 pl-3 italic">
                 {term.definition}

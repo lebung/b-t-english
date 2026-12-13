@@ -31,20 +31,23 @@ export function ReadinessItem({ r, onOpen }: { r: ReadinessResult; onOpen: () =>
     <button
       type="button"
       onClick={onOpen}
-      className="-mx-1 inline-flex min-h-11 max-w-full items-center gap-1 rounded-control px-1 text-left text-sm active:bg-surface-2"
+      className="-mx-1 inline-flex min-h-11 max-w-full items-center gap-1 rounded-control px-1 text-left text-body active:bg-surface-2"
       aria-label={`Sẵn sàng: ${status.label}. Xem chi tiết mức sẵn sàng`}
       data-testid="istqb-readiness-open"
     >
+      {/* Khổ hẹp (320): xuống dòng sau "Sẵn sàng:", mức và dấu ? luôn đi liền nhau */}
       <span className="min-w-0">
         <span className="whitespace-nowrap">Sẵn sàng: </span>
-        <span
-          className={cx('font-semibold', status.insufficient ? 'text-muted' : READINESS_TEXT[r.level])}
-          data-testid="istqb-readiness"
-        >
-          {status.label}
+        <span className="inline-flex items-center gap-1 whitespace-nowrap">
+          <span
+            className={cx('font-semibold', status.insufficient ? 'text-muted' : READINESS_TEXT[r.level])}
+            data-testid="istqb-readiness"
+          >
+            {status.label}
+          </span>
+          <CircleHelp className="size-4 shrink-0 text-muted" />
         </span>
       </span>
-      <CircleHelp className="size-4 shrink-0 text-muted" />
     </button>
   )
 }
@@ -81,7 +84,7 @@ export function ReadinessActions({ r, onGo }: { r: ReadinessResult; onGo?: () =>
               <button
                 type="button"
                 onClick={() => go(a)}
-                className="flex min-h-12 w-full items-center gap-3 px-3 py-2.5 text-left text-sm active:bg-surface-2"
+                className="flex min-h-12 w-full items-center gap-3 px-3 py-2.5 text-left text-body active:bg-surface-2"
                 data-kind={a.kind}
               >
                 <Icon className="size-4 shrink-0 text-accent" />
@@ -114,7 +117,7 @@ export function ReadinessDetail({
   const status = readinessStatus(r)
   const at = status.insufficient ? -1 : READINESS_ORDER.indexOf(r.level)
   return (
-    <div className="space-y-3 text-sm" data-testid="istqb-readiness-detail">
+    <div className="space-y-3 text-body" data-testid="istqb-readiness-detail">
       <div>
         <div className="flex gap-1" aria-hidden>
           {READINESS_ORDER.map((s, i) => (

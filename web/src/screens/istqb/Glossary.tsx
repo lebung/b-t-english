@@ -40,7 +40,7 @@ export const tbokUrl = (q: string) => `https://tbok.istqb.org/search?q=${encodeU
 // Nội dung đầy đủ của một thuật ngữ
 function TermBody({ t, onOpen }: { t: GlossaryEntry; onOpen: (slug: string) => void }) {
   return (
-    <div className="space-y-2.5 text-sm leading-relaxed">
+    <div className="space-y-2.5 text-body leading-relaxed">
       <blockquote className="border-l-4 border-accent/50 pl-3 italic">{t.definition}</blockquote>
       {t.explainVi && (
         <div>
@@ -84,7 +84,7 @@ function TermBody({ t, onOpen }: { t: GlossaryEntry; onOpen: (slug: string) => v
         href={tbokUrl(t.name)}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-sm font-semibold text-accent active:bg-surface-2"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-body font-semibold text-accent active:bg-surface-2"
         data-testid="istqb-term-tbok"
       >
         <ExternalLink className="size-4" /> Tra trong TBoK (trang ISTQB)
@@ -144,7 +144,7 @@ function Lookup() {
             key={c ?? 0}
             onClick={() => setChapter(c)}
             className={cx(
-              'min-h-11 shrink-0 rounded-full border px-3.5 text-sm',
+              'min-h-11 shrink-0 rounded-full border px-3.5 text-body',
               chapter === c ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
             )}
           >
@@ -159,7 +159,7 @@ function Lookup() {
           aria-checked={onlyWrong}
           onClick={() => setOnlyWrong((v) => !v)}
           className={cx(
-            'inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-sm',
+            'inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-body',
             onlyWrong ? 'border-danger/60 bg-danger/10 font-semibold text-danger' : 'border-line text-muted',
           )}
           data-testid="istqb-only-wrong"
@@ -177,7 +177,7 @@ function Lookup() {
                 key={w.slug}
                 type="button"
                 onClick={() => openTerm(w.slug)}
-                className="min-h-11 shrink-0 rounded-control border border-line px-3 text-sm active:bg-surface-2"
+                className="min-h-11 shrink-0 rounded-control border border-line px-3 text-body active:bg-surface-2"
               >
                 {w.name}{' '}
                 <span className="text-danger">
@@ -213,7 +213,7 @@ function Lookup() {
                         <span className="ml-1.5 text-caption font-normal text-faint">({t.abbreviation})</span>
                       )}
                     </div>
-                    <div className="truncate text-sm text-muted">{t.termVi}</div>
+                    <div className="truncate text-body text-muted">{t.termVi}</div>
                   </div>
                   {s && (
                     <Chip tone={s.lastWrong ? 'danger' : 'success'}>
@@ -278,7 +278,7 @@ function Quiz() {
       <div className="space-y-3">
         <Card>
           <h3 className="font-semibold">Luyện 10 thuật ngữ</h3>
-          <p className="mt-0.5 text-sm text-muted">
+          <p className="mt-0.5 text-body text-muted">
             Định nghĩa → thuật ngữ hoặc ngược lại. Ưu tiên thuật ngữ sai lần trước và chưa luyện. Phương án nhiễu lấy từ
             thuật ngữ dễ nhầm.
           </p>
@@ -301,7 +301,7 @@ function Quiz() {
             <SectionTitle>Hay sai nhất</SectionTitle>
             <ListCard>
               {acc.weakest.map((w) => (
-                <div key={w.slug} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+                <div key={w.slug} className="flex items-center gap-3 px-4 py-2.5 text-body">
                   <span className="min-w-0 flex-1 truncate">{w.name}</span>
                   <span className="font-mono text-danger">
                     sai {w.wrong}/{w.answered}
@@ -318,10 +318,10 @@ function Quiz() {
     return (
       <Card padding="lg" className="flex flex-col items-center gap-3 text-center">
         <BookA className="size-10 text-accent" />
-        <div className="font-display text-3xl font-semibold">
+        <div className="font-display text-display font-semibold">
           {score}/{qs.length}
         </div>
-        <p className="text-sm text-muted">Kết quả đã lưu và đồng bộ vào thống kê thuật ngữ.</p>
+        <p className="text-body text-muted">Kết quả đã lưu và đồng bộ vào thống kê thuật ngữ.</p>
         <div className="grid w-full grid-cols-2 gap-2">
           <Button onClick={() => setQs(null)}>Xong</Button>
           <Button variant="primary" icon={<RotateCcw className="size-4" />} onClick={start}>
@@ -341,7 +341,7 @@ function Quiz() {
   }
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2 text-sm">
+      <div className="flex items-center gap-2 text-body">
         <span className="font-semibold">
           {i + 1}/{qs.length}
         </span>
@@ -373,7 +373,7 @@ function Quiz() {
               onClick={() => answer(o.slug)}
               disabled={!!chosen}
               className={cx(
-                'flex w-full items-start gap-2 rounded-card border px-3 py-3 text-left text-sm leading-snug',
+                'flex w-full items-start gap-2 rounded-card border px-3 py-3 text-left text-body leading-snug',
                 chosen && right
                   ? 'border-success/60 bg-success/10'
                   : picked

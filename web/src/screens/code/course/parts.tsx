@@ -93,7 +93,7 @@ export function Parsons({
   return (
     <div className="space-y-3">
       <NumberedCode code={`${signature} {\n    …\n}`} />
-      <p className="text-sm text-muted">
+      <p className="text-body text-muted">
         Bấm các dòng theo đúng thứ tự để tạo thành thân phương thức. Bấm dòng đã xếp để trả lại.
       </p>
       <div className="min-h-24 space-y-1.5 rounded-card border border-dashed border-line-strong p-2">
@@ -107,7 +107,7 @@ export function Parsons({
             {p.l}
           </button>
         ))}
-        {!placed.length && <div className="p-3 text-center text-sm text-faint">Câu trả lời của bạn</div>}
+        {!placed.length && <div className="p-3 text-center text-body text-faint">Câu trả lời của bạn</div>}
       </div>
       <div className="space-y-1.5">
         {pool.map((p) => (

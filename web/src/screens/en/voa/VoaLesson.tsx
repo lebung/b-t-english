@@ -94,7 +94,7 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
       {/* Mất mạng hoặc media lỗi: một câu báo duy nhất thay cho video và trình phát (p-en-a-12) */}
       {mediaUnavailable ? (
         <Card padding="sm" className="space-y-2" data-testid="voa-offline">
-          <div className="flex items-start gap-2 text-sm">
+          <div className="flex items-start gap-2 text-body">
             <WifiOff className="mt-0.5 size-5 shrink-0 text-muted" />
             <p>Bài này cần mạng để xem và nghe. Bạn vẫn đọc được lời thoại và học từ mới bên dưới.</p>
           </div>
@@ -178,7 +178,7 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
                   <span className="min-w-0 flex-1">
                     <span className="font-semibold">{w.word}</span>{' '}
                     {w.ipa && <span className="font-mono text-caption text-faint">{w.ipa}</span>}
-                    <span className="block text-sm text-muted">{w.vi}</span>
+                    <span className="block text-body text-muted">{w.vi}</span>
                   </span>
                   <Chip>{w.cefr}</Chip>
                   {saved && <CheckCircle2 className="ml-1 size-4 shrink-0 text-success" aria-label="Đã lưu" />}
@@ -194,7 +194,7 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
         <div className="space-y-3">
           {(lesson.media.extra ?? []).map((x) => (
             <Card key={x.url} padding="none" className="overflow-hidden">
-              <div className="px-3 py-2 text-sm font-medium">{x.title}</div>
+              <div className="px-3 py-2 text-body font-medium">{x.title}</div>
               <video src={x.url} controls playsInline preload="none" className="aspect-video w-full bg-black" />
             </Card>
           ))}

@@ -76,12 +76,12 @@ export function RecommendationList({ items }: { items: CoachRecommendation[] }) 
       {items.map((r, i) => (
         <li key={`${r.title}-${i}`} className="rounded-card border border-line bg-surface-2 p-3">
           <div className="font-semibold">{r.title}</div>
-          {r.why && <p className="mt-0.5 text-sm text-muted">{r.why}</p>}
-          {r.action && <p className="mt-1 text-sm">{r.action}</p>}
+          {r.why && <p className="mt-0.5 text-body text-muted">{r.why}</p>}
+          {r.action && <p className="mt-1 text-body">{r.action}</p>}
           <button
             type="button"
             onClick={() => navigate(phoneRoute(r.route))}
-            className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent"
+            className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-body font-semibold text-accent"
           >
             Bắt đầu{r.minutes > 0 ? ` · ${r.minutes} phút` : ''} <ArrowRight className="size-4" />
           </button>
@@ -100,12 +100,12 @@ export function HBars({
   empty?: string
 }) {
   const max = Math.max(1, ...data.map((d) => d.value))
-  if (!data.some((d) => d.value > 0)) return <p className="text-sm text-faint">{empty}</p>
+  if (!data.some((d) => d.value > 0)) return <p className="text-body text-faint">{empty}</p>
   return (
     <ul className="space-y-2.5">
       {data.map((d) => (
         <li key={d.key}>
-          <div className="flex items-baseline justify-between gap-2 text-sm">
+          <div className="flex items-baseline justify-between gap-2 text-body">
             <span className={cx('truncate', d.mark && 'font-semibold')}>{d.label}</span>
             <span className="shrink-0 font-mono text-caption text-muted">{Math.round(d.value)} phút</span>
           </div>

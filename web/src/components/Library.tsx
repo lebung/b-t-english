@@ -172,7 +172,7 @@ export function LibraryHeader<T extends string>({
               aria-pressed={o.value === chips.value}
               onClick={() => chips.onChange(o.value)}
               className={cx(
-                'min-h-11 shrink-0 rounded-full border px-3.5 text-sm',
+                'min-h-11 shrink-0 rounded-full border px-3.5 text-body',
                 o.value === chips.value
                   ? 'border-accent bg-accent/15 font-semibold text-accent'
                   : 'border-line text-muted',

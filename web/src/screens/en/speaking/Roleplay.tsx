@@ -147,7 +147,7 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
 
   const chat = (
     <Card padding="none">
-      <div className="flex items-center justify-between border-b border-line px-4 py-2.5 text-sm">
+      <div className="flex items-center justify-between border-b border-line px-4 py-2.5 text-body">
         <span className="flex min-w-0 items-center gap-2 text-muted">
           <Bot className="size-4 shrink-0 text-accent" />
           <span className="truncate">{prompt.aiRole ?? 'Người đối thoại'}</span>
@@ -159,7 +159,7 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
       <div className="space-y-3 p-4">
         {!started ? (
           <div className="flex flex-col items-center gap-3 py-6 text-center">
-            <p className="text-sm text-muted">{prompt.instructionsVi}</p>
+            <p className="text-body text-muted">{prompt.instructionsVi}</p>
             <Button variant="primary" size="lg" onClick={start}>
               Bắt đầu hội thoại
             </Button>
@@ -195,7 +195,7 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
                   )}
                 </div>
                 {m.correction && (
-                  <div className="rounded-card border border-warning/30 bg-warning/10 px-3 py-2 text-sm">
+                  <div className="rounded-card border border-warning/30 bg-warning/10 px-3 py-2 text-body">
                     <span className="text-danger line-through">{m.correction.original}</span> →{' '}
                     <span className="font-medium text-success">{m.correction.better}</span>
                     <p className="text-caption text-muted">{m.correction.explanationVi}</p>
@@ -206,12 +206,12 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
           ))
         )}
         {thinking && (
-          <div className="flex items-center gap-2 text-sm text-muted">
+          <div className="flex items-center gap-2 text-body text-muted">
             <Spinner /> Đang trả lời…
           </div>
         )}
         {transcribing && (
-          <div className="flex items-center gap-2 text-sm text-muted">
+          <div className="flex items-center gap-2 text-body text-muted">
             <Spinner /> Đang chuyển giọng nói thành chữ…
           </div>
         )}
@@ -247,7 +247,7 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
         <BottomBar>
           <div className="w-full space-y-2">
             {hint && !ended && (
-              <p className="flex items-start gap-2 text-sm text-muted">
+              <p className="flex items-start gap-2 text-body text-muted">
                 <Lightbulb className="mt-0.5 size-4 shrink-0 text-warning" />
                 {hint}
               </p>
@@ -276,7 +276,7 @@ export default function Roleplay({ prompt }: { prompt: PromptItem }) {
                   disabled={thinking}
                   maxLength={1000}
                   aria-label="Câu trả lời"
-                  className="h-11 min-w-0 flex-1 rounded-control border border-line bg-surface-2 px-3 text-base text-text outline-none placeholder:text-faint"
+                  className="h-11 min-w-0 flex-1 rounded-control border border-line bg-surface-2 px-3 text-body-lg text-text outline-none placeholder:text-faint"
                 />
                 <Button
                   type="submit"

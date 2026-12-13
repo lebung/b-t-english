@@ -137,12 +137,12 @@ export default function CueCard({ prompt }: { prompt: PromptItem }) {
             <Ring value={left / prep} size={88}>
               <span className="font-mono text-subtitle font-normal">{left}</span>
             </Ring>
-            <div className="flex-1 text-sm text-muted">
+            <div className="flex-1 text-body text-muted">
               Chuẩn bị. Ghi vài từ khóa ra giấy hoặc vào ô dưới – không viết cả câu.
             </div>
           </div>
           <label className="block">
-            <span className="mb-1.5 flex items-center gap-2 text-sm font-medium">
+            <span className="mb-1.5 flex items-center gap-2 text-body font-medium">
               <NotebookPen className="size-4" /> Ghi chú (chỉ từ khóa)
             </span>
             <textarea
@@ -166,12 +166,12 @@ export default function CueCard({ prompt }: { prompt: PromptItem }) {
               {rec.recording ? 'Đang ghi – cứ tiếp tục nói' : 'Đang mở micro…'}
             </div>
           </div>
-          {notes && <p className="whitespace-pre-wrap text-sm text-muted">{notes}</p>}
+          {notes && <p className="whitespace-pre-wrap text-body text-muted">{notes}</p>}
         </Card>
       )}
 
       {phase === 'processing' && (
-        <Card className="flex items-center gap-3 text-sm text-muted">
+        <Card className="flex items-center gap-3 text-body text-muted">
           <Spinner /> Đang đo và chuyển thành chữ…
         </Card>
       )}

@@ -101,7 +101,7 @@ export function TutorAnswer({ m }: { m: TutorMsg }) {
     >
       <Markdown text={m.text} className="space-y-2 text-body leading-relaxed" />
       {m.followUp && (
-        <p className="rounded-control bg-accent/10 p-3 text-sm" data-testid="istqb-tutor-followup">
+        <p className="rounded-control bg-accent/10 p-3 text-body" data-testid="istqb-tutor-followup">
           <b>Tự kiểm tra:</b> {m.followUp.replace(/^Tự kiểm tra:\s*/i, '')}
         </p>
       )}
@@ -244,12 +244,12 @@ export function Explanation({ it }: { it: AttemptItem }) {
   const ex = it.explanation
   if (!ex)
     return (
-      <p className="text-sm text-muted">
+      <p className="text-body text-muted">
         Câu này chưa có giải thích. Đáp án đúng: {it.correct.join(', ').toUpperCase()}.
       </p>
     )
   return (
-    <div className="space-y-2.5 text-sm leading-relaxed">
+    <div className="space-y-2.5 text-body leading-relaxed">
       {ex.conceptVi && (
         <p>
           <span className="font-semibold">Khái niệm: </span>
@@ -329,9 +329,9 @@ export function LocalizedQuestion({
         </p>
       )}
       <div data-testid="istqb-stem" lang={loc.translated ? 'vi' : 'en'}>
-        <Markdown text={loc.stem} className={textClass ?? 'space-y-3 text-base leading-relaxed'} />
+        <Markdown text={loc.stem} className={textClass ?? 'space-y-3 text-body-lg leading-relaxed'} />
         {select !== undefined && selectInstruction(loc.stem, select, loc.translated) && (
-          <p className="mt-2 text-sm font-semibold text-muted" data-testid="istqb-select-hint">
+          <p className="mt-2 text-body font-semibold text-muted" data-testid="istqb-select-hint">
             {selectInstruction(loc.stem, select, loc.translated)}
           </p>
         )}
@@ -383,7 +383,7 @@ function ReportTranslation({ qid, hash }: { qid: string; hash: string }) {
                 onClick={() => setIssue(x.value)}
                 aria-pressed={issue === x.value}
                 className={cx(
-                  'min-h-11 rounded-control border px-2 text-sm',
+                  'min-h-11 rounded-control border px-2 text-body',
                   issue === x.value ? 'border-accent bg-accent/10 font-semibold' : 'border-line',
                 )}
               >
@@ -464,7 +464,7 @@ export function ReviewCard({
             {it.marked && <Flag className="size-3.5 text-warning" />}
             {badges}
           </div>
-          {summary && <p className="line-clamp-2 text-sm group-open:hidden">{summary}</p>}
+          {summary && <p className="line-clamp-2 text-body group-open:hidden">{summary}</p>}
           {!ok && !it.hidden && (
             <p className="mt-0.5 text-caption tabular-nums text-muted" data-testid={`istqb-review-answer-${index}`}>
               {skipped ? 'Bỏ trống' : `Bạn chọn ${keys(it.given)}`} · Đúng là {keys(it.correct)}
@@ -474,7 +474,7 @@ export function ReviewCard({
       </summary>
       <div className="space-y-3 border-t border-line px-3.5 pb-3.5 pt-3">
         {it.hidden ? (
-          <p className="text-sm text-muted">Nội dung câu này chỉ lưu trên máy đã nhập nó (đề mẫu chính thức).</p>
+          <p className="text-body text-muted">Nội dung câu này chỉ lưu trên máy đã nhập nó (đề mẫu chính thức).</p>
         ) : (
           <>
             <LocalizedQuestion
@@ -497,7 +497,7 @@ export function ReviewCard({
                 </div>
               )}
             />
-            {skipped && <p className="text-sm text-warning">Bạn bỏ trống câu này.</p>}
+            {skipped && <p className="text-body text-warning">Bạn bỏ trống câu này.</p>}
             {tag && <Chip tone="danger">{MISCONCEPTION_VI[tag]}</Chip>}
             <Explanation it={it} />
             <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-faint">
@@ -536,7 +536,7 @@ export function GroupBar({
 }) {
   return (
     <div className="py-2">
-      <div className="mb-1 flex items-baseline gap-2 text-sm">
+      <div className="mb-1 flex items-baseline gap-2 text-body">
         {/* Tên chương dài xuống dòng, không bị cắt giữa chừng */}
         <span className="min-w-0 flex-1 text-pretty">{label}</span>
         <span className="shrink-0 font-mono text-muted">

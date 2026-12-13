@@ -45,7 +45,7 @@ export function SetupForm({
         data-testid={`setup-date-${mode}`}
       />
       <div>
-        <div className="mb-1.5 text-sm font-medium">Mỗi ngày bạn muốn làm bao nhiêu câu?</div>
+        <div className="mb-1.5 text-body font-medium">Mỗi ngày bạn muốn làm bao nhiêu câu?</div>
         <Segmented
           value={daily}
           options={choices.map((n) => ({ value: String(n), label: `${n} câu` }))}
@@ -158,7 +158,7 @@ export function TodayCard({
             <Target className="size-5 text-accent" />
             <h2 className="font-semibold">Thiết lập lộ trình của bạn</h2>
           </div>
-          <p className="mb-3 text-sm text-muted">
+          <p className="mb-3 text-body text-muted">
             Mất 30 giây để app gợi ý đúng nhịp học cho riêng bạn. Thiết lập được lưu theo tài khoản và đổi lại được bất
             cứ lúc nào.
           </p>
@@ -182,13 +182,13 @@ export function TodayCard({
             <div className="text-caption font-semibold uppercase tracking-wide text-faint">Hôm nay</div>
             <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5">
               <span className="font-display text-title font-semibold">{done}</span>
-              <span className="text-sm text-muted">/ {goal} câu</span>
-              {done >= goal && <span className="text-sm font-semibold text-success">· Đạt mục tiêu!</span>}
+              <span className="text-body text-muted">/ {goal} câu</span>
+              {done >= goal && <span className="text-body font-semibold text-success">· Đạt mục tiêu!</span>}
             </div>
           </div>
           <div
             className={cx(
-              'flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold',
+              'flex items-center gap-1 rounded-full px-2.5 py-1 text-body font-semibold',
               streak.todayDone ? 'bg-warning/15 text-warning' : 'bg-surface-2 text-muted',
             )}
             aria-label={`Chuỗi ${streak.days} ngày học liên tiếp`}
@@ -209,7 +209,7 @@ export function TodayCard({
           tone={done >= goal ? 'success' : 'accent'}
           className="mt-2"
         />
-        <div className="mt-3 flex items-center gap-2 text-sm">
+        <div className="mt-3 flex items-center gap-2 text-body">
           <CalendarDays className="size-4 shrink-0 text-faint" />
           <span className={cx(days !== null && days >= 0 && days <= 7 && 'font-semibold text-warning')}>
             {countdownText(days)}

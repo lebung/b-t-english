@@ -54,7 +54,7 @@ export default function Placement() {
       <Card padding="lg" className="flex flex-col items-center gap-2 text-center">
         <CheckCircle2 className="size-10 text-success" />
         <div className="font-display text-subtitle font-semibold">Đã xếp lớp xong!</div>
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           {result.skipped
             ? `Bạn đã biết ${result.known} khái niệm – ${result.skipped} bài được đánh dấu "đã biết", bạn có thể bỏ qua.`
             : 'Bạn sẽ bắt đầu từ đầu lộ trình.'}
@@ -79,7 +79,7 @@ export default function Placement() {
             Mỗi câu là một phương thức trong khóa học với các dòng bị xáo trộn. Hãy xếp lại cho đúng – hoặc chọn "Tôi
             chưa học phần này". Không áp lực: trả lời sai chỉ có nghĩa là bạn sẽ học phần đó.
           </p>
-          <p className="text-sm text-muted">
+          <p className="text-body text-muted">
             Tối đa {MAX_QUESTIONS} câu. Kết quả lưu vào tài khoản, máy tính cũng thấy.
           </p>
         </Card>
@@ -103,7 +103,7 @@ export default function Placement() {
     <div key={current.concept} className="space-y-3 pb-4">
       {/* Bài xếp lớp cho biết còn bao nhiêu câu (PLAN 5.2, d-code-15): thanh chạy theo số câu, khái niệm là dòng phụ */}
       <div className="space-y-1" data-testid="placement-progress">
-        <div className="flex items-center gap-3 text-sm">
+        <div className="flex items-center gap-3 text-body">
           <span className="shrink-0 font-semibold tabular-nums">
             Câu {asked + 1} / tối đa {MAX_QUESTIONS}
           </span>
@@ -120,7 +120,7 @@ export default function Placement() {
           )}
         </div>
       </div>
-      <div className="font-display text-lg font-semibold">Chủ đề: {current.conceptName}</div>
+      <div className="font-display text-body-lg font-semibold">Chủ đề: {current.conceptName}</div>
       <Parsons
         signature={current.signature}
         lines={current.step.lines}

@@ -93,7 +93,7 @@ export function MetricsPanel({ metrics }: { metrics: TextMetrics }) {
     ['Từ nối', metrics.linkingWords],
   ]
   return (
-    <div className="space-y-2 text-sm">
+    <div className="space-y-2 text-body">
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5">
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-2">
@@ -123,7 +123,7 @@ const STATUS_STYLE: Record<CheckItem['status'], { mark: ReactNode; cls: string }
 // Danh sách tự kiểm tra offline
 export function Checklist({ items }: { items: CheckItem[] }) {
   return (
-    <ul className="space-y-2 text-sm">
+    <ul className="space-y-2 text-body">
       {items.map((c) => (
         <li key={c.id} className="flex items-start gap-2">
           <span
@@ -158,7 +158,7 @@ export function HelpButton({ title, children }: { title: string; children: React
         <HelpCircle className="size-5" />
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={title}>
-        <div className="space-y-2 text-sm leading-relaxed text-muted">{children}</div>
+        <div className="space-y-2 text-body leading-relaxed text-muted">{children}</div>
       </Sheet>
     </>
   )
@@ -250,4 +250,4 @@ export const fmtDate = (iso: string, time = false) => {
 
 // Ô văn bản nhiều dòng cỡ 16px (iOS không phóng to)
 export const TEXTAREA_CLS =
-  'w-full resize-y rounded-card border border-line bg-surface-2 px-3 py-3 text-base leading-7 text-text outline-none placeholder:text-faint focus:border-accent'
+  'w-full resize-y rounded-card border border-line bg-surface-2 px-3 py-3 text-body-lg leading-7 text-text outline-none placeholder:text-faint focus:border-accent'

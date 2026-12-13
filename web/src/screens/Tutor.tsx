@@ -306,7 +306,7 @@ function ConversationSheet({
   if (deleting)
     return (
       <Sheet open={open} onClose={() => setDeleting(null)} title="Xóa cuộc trò chuyện?">
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           Xóa “{deleting.title}” cùng {deleting.messageCount} tin nhắn trên mọi thiết bị (cả máy tính). Không hoàn tác
           được.
         </p>
@@ -351,7 +351,7 @@ function ConversationSheet({
         />
       </label>
       {list.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted">
+        <p className="py-6 text-center text-body text-muted">
           {query ? 'Không có cuộc trò chuyện nào khớp.' : 'Chưa có cuộc trò chuyện nào. Bắt đầu một cuộc mới nhé!'}
         </p>
       ) : (
@@ -408,7 +408,7 @@ function MistakesSheet({ open, onClose }: { open: boolean; onClose: () => void }
   return (
     <Sheet open={open} onClose={onClose} title={TUTOR_TEXT.vi.mistakesTitle}>
       {items.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted">
+        <p className="py-6 text-center text-body text-muted">
           Chưa có lỗi lặp lại. Khi gia sư sửa lỗi, lỗi sẽ được ghi nhớ ở đây để mọi bài học AI giúp bạn khắc phục.
         </p>
       ) : (
@@ -416,12 +416,12 @@ function MistakesSheet({ open, onClose }: { open: boolean; onClose: () => void }
           {items.map((m) => (
             <li key={m.key} className="flex items-start gap-3 rounded-card border border-line bg-surface-2 p-3">
               <div
-                className="flex size-8 shrink-0 items-center justify-center rounded-control bg-warning/15 text-sm font-bold text-warning"
+                className="flex size-8 shrink-0 items-center justify-center rounded-control bg-warning/15 text-body font-bold text-warning"
                 aria-label={`Gặp ${m.count} lần`}
               >
                 ×{m.count}
               </div>
-              <div className="min-w-0 flex-1 text-sm">
+              <div className="min-w-0 flex-1 text-body">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Chip>{CATEGORY_LABEL[m.category]?.vi ?? m.category}</Chip>
                   <span className="font-medium">{m.pattern}</span>
@@ -582,7 +582,7 @@ export function Tutor() {
           aria-label="Các cuộc trò chuyện"
         >
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold">{conv ? conv.title : 'Cuộc trò chuyện mới'}</span>
+            <span className="block truncate text-body font-semibold">{conv ? conv.title : 'Cuộc trò chuyện mới'}</span>
             <span className="block truncate text-caption text-muted">
               {convs.length} cuộc trò chuyện · đồng bộ với máy tính
             </span>
@@ -606,7 +606,7 @@ export function Tutor() {
           onClick={() => setSheet('mode')}
           data-testid="tutor-style"
           aria-label={`${TUTOR_TEXT.vi.styleTitle}: ${info.vi}`}
-          className="flex min-h-11 min-w-0 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm active:bg-surface-2"
+          className="flex min-h-11 min-w-0 items-center gap-2 rounded-full border border-line bg-surface px-3 text-body active:bg-surface-2"
         >
           <ModeIcon className="size-4 shrink-0 text-accent" aria-hidden />
           <span className="truncate">{info.vi}</span>
@@ -616,7 +616,7 @@ export function Tutor() {
           type="button"
           onClick={() => setSheet('mistakes')}
           data-testid="tutor-mistakes"
-          className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm active:bg-surface-2"
+          className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3 text-body active:bg-surface-2"
         >
           <ListChecks className="size-4 shrink-0 text-muted" aria-hidden />
           {mistakesLabel(mistakeCount)}
@@ -626,7 +626,7 @@ export function Tutor() {
       <div className="flex-1 space-y-3" aria-live="polite">
         {!messages.length && !pending && (
           <div className="py-2 text-center">
-            <p className="text-sm text-muted">{info.descVi}</p>
+            <p className="text-body text-muted">{info.descVi}</p>
             <p className="mt-1 text-caption text-faint">Bấm một câu để bắt đầu, hoặc tự viết bên dưới.</p>
             <div className="mt-3 grid gap-2">
               {info.starters.map((s) => (
@@ -635,7 +635,7 @@ export function Tutor() {
                   type="button"
                   disabled={!online}
                   onClick={() => void send(s.text)}
-                  className="rounded-card border border-line bg-surface px-3 py-2.5 text-left text-sm active:bg-surface-2 disabled:opacity-60"
+                  className="rounded-card border border-line bg-surface px-3 py-2.5 text-left text-body active:bg-surface-2 disabled:opacity-60"
                 >
                   <div className="font-medium">{s.text}</div>
                   <div className="text-caption text-faint">{s.vi}</div>
@@ -684,7 +684,7 @@ export function Tutor() {
 
       <ActionBar className="block">
         {(recorder.recording || transcribing || voiceError) && (
-          <div className="mb-2 flex items-center gap-2 rounded-card border border-line bg-surface-2 px-3 py-2 text-sm">
+          <div className="mb-2 flex items-center gap-2 rounded-card border border-line bg-surface-2 px-3 py-2 text-body">
             {transcribing ? (
               <>
                 <Spinner /> Đang chuyển giọng nói thành chữ…
@@ -736,7 +736,7 @@ export function Tutor() {
             rows={1}
             maxLength={2000}
             placeholder={t('tutor.placeholder')}
-            className="max-h-32 min-h-11 flex-1 resize-none rounded-control border border-line border-b-line-control bg-surface-2 px-3 py-2.5 text-base outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"
+            className="max-h-32 min-h-11 flex-1 resize-none rounded-control border border-line border-b-line-control bg-surface-2 px-3 py-2.5 text-body-lg outline-none placeholder:text-body placeholder:text-faint focus:border-b-2 focus:border-b-accent"
           />
           <Button
             type="submit"

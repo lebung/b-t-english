@@ -38,7 +38,7 @@ const SORTS: [Sort, string][] = [
 ]
 
 const SELECT =
-  'h-11 w-full min-w-0 rounded-control border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-accent'
+  'h-11 w-full min-w-0 rounded-control border border-line bg-surface-2 px-2 text-body-lg text-text outline-none focus:border-accent'
 
 const PAGE = 50
 
@@ -127,7 +127,7 @@ export default function VocabHome() {
             ]}
           />
           <Card>
-            <div className="mb-1 text-sm font-semibold">Dự báo ôn 14 ngày</div>
+            <div className="mb-1 text-body font-semibold">Dự báo ôn 14 ngày</div>
             <BarChart
               height={90}
               showEvery={3}
@@ -233,7 +233,7 @@ export default function VocabHome() {
           <div className="flex items-center justify-between px-1 text-caption text-faint">
             <span>{list.length} từ</span>
             {filtered && (
-              <button className="h-11 px-2 text-sm text-accent" onClick={clear}>
+              <button className="h-11 px-2 text-body text-accent" onClick={clear}>
                 Bỏ lọc
               </button>
             )}
@@ -266,7 +266,7 @@ function NavTile({ to, icon, title, hint }: { to: string; icon: ReactNode; title
     >
       <span className="text-accent">{icon}</span>
       <span className="min-w-0">
-        <span className="block truncate text-sm font-semibold">{title}</span>
+        <span className="block truncate text-body font-semibold">{title}</span>
         <span className="block truncate text-caption text-faint">{hint}</span>
       </span>
     </Link>

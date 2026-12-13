@@ -132,7 +132,7 @@ function Blocks({ blocks, refs, leads }: { blocks: MdBlock[]; refs: Map<string, 
                 key={i}
                 role="heading"
                 aria-level={Math.min(6, b.level + 1)}
-                className={b.level <= 2 ? 'mt-5 font-display text-lg font-semibold' : 'mt-4 text-base font-semibold'}
+                className={b.level <= 2 ? 'mt-5 font-display text-body-lg font-semibold' : 'mt-4 text-body-lg font-semibold'}
               >
                 <Inline text={b.text} refs={refs} />
               </div>
@@ -147,7 +147,7 @@ function Blocks({ blocks, refs, leads }: { blocks: MdBlock[]; refs: Map<string, 
             return <CodeBlock key={i} code={b.code} />
           case 'note':
             return (
-              <div key={i} className="flex gap-2.5 rounded-card border border-info/30 bg-info/10 p-3 text-sm">
+              <div key={i} className="flex gap-2.5 rounded-card border border-info/30 bg-info/10 p-3 text-body">
                 <Info className="mt-0.5 size-4 shrink-0 text-info" />
                 <Markdown text={b.body} className="min-w-0 space-y-2" />
               </div>
@@ -161,7 +161,7 @@ function Blocks({ blocks, refs, leads }: { blocks: MdBlock[]; refs: Map<string, 
           case 'table':
             return (
               <EdgeScroll key={i} className="-mx-1 px-1">
-                <table className="w-full min-w-max border-collapse text-sm">
+                <table className="w-full min-w-max border-collapse text-body">
                   <thead>
                     <tr>
                       {b.head.map((c, j) => (

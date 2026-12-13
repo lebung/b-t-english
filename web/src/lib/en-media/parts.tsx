@@ -145,7 +145,7 @@ export function QuizQuestion({
           )
         })}
       </div>
-      {done && <p className="mt-2 text-sm text-muted">{q.explanation}</p>}
+      {done && <p className="mt-2 text-body text-muted">{q.explanation}</p>}
     </div>
   )
 }

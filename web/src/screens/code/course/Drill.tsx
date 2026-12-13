@@ -19,7 +19,7 @@ function BugQuestion({ item, onDone }: { item: BugItem; onDone: (ok: boolean) =>
       ) : (
         <NumberedCode code={`${item.signature} {\n    …\n}`} />
       )}
-      <p className="text-sm text-muted">
+      <p className="text-body text-muted">
         {item.whole ? 'File' : 'Thân phương thức'} dưới đây có <b>một dòng sai</b> (lỗi biên dịch hoặc lỗi logic so với
         lời giải mẫu). Bấm vào dòng đó.
       </p>
@@ -50,7 +50,7 @@ function BugQuestion({ item, onDone }: { item: BugItem; onDone: (ok: boolean) =>
       {checked && (
         <div
           className={cx(
-            'space-y-2 rounded-card border p-3.5 text-sm',
+            'space-y-2 rounded-card border p-3.5 text-body',
             picked === item.bad ? 'border-success/40 bg-success/5' : 'border-danger/40 bg-danger/5',
           )}
         >
@@ -97,7 +97,7 @@ function OrderQuestion({
   return (
     <div
       className={cx(
-        'space-y-2 rounded-card border p-3.5 text-sm',
+        'space-y-2 rounded-card border p-3.5 text-body',
         ok ? 'border-success/40 bg-success/5' : 'border-danger/40 bg-danger/5',
       )}
     >
@@ -138,10 +138,10 @@ export function Drill({ slug, name, exemplar }: { slug: string; name: string; ex
       <div className="space-y-3">
         <Card className="space-y-2">
           <h3 className="font-semibold">Luyện trên điện thoại</h3>
-          <p className="text-sm text-muted">
+          <p className="text-body text-muted">
             Điện thoại không chạy được Java, nên bạn luyện bằng chính lời giải mẫu của bài:
           </p>
-          <ul className="space-y-1.5 text-sm">
+          <ul className="space-y-1.5 text-body">
             <li className="flex gap-2">
               <ListOrdered className="mt-0.5 size-4 shrink-0 text-accent" /> Xếp lại các dòng bị xáo trộn của một phương
               thức.
@@ -166,10 +166,10 @@ export function Drill({ slug, name, exemplar }: { slug: string; name: string; ex
     return (
       <Card padding="lg" className="flex flex-col items-center gap-3 text-center">
         <Trophy className="size-10 text-accent" />
-        <div className="font-display text-3xl font-semibold">
+        <div className="font-display text-display font-semibold">
           {correct}/{items.length}
         </div>
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           {correct === items.length ? 'Tuyệt vời! ' : ''}Hoàn thành bài để nhận XP: chạy test trên ứng dụng máy tính.
         </p>
         <Button variant="primary" className="w-full" icon={<RotateCcw className="size-4" />} onClick={start}>
@@ -188,7 +188,7 @@ export function Drill({ slug, name, exemplar }: { slug: string; name: string; ex
   }
   return (
     <div key={`${item.id}-${i}`} className="space-y-3">
-      <div className="flex items-center gap-2 text-sm">
+      <div className="flex items-center gap-2 text-body">
         <span className="font-semibold">
           {i + 1}/{items.length}
         </span>
@@ -200,7 +200,7 @@ export function Drill({ slug, name, exemplar }: { slug: string; name: string; ex
           {i - correct}
         </span>
       </div>
-      <div className="flex items-center gap-1.5 text-sm font-semibold">
+      <div className="flex items-center gap-1.5 text-body font-semibold">
         {item.kind === 'order' ? (
           <>
             <ListOrdered className="size-4 text-accent" /> Xếp dòng

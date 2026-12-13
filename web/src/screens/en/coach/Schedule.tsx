@@ -90,7 +90,7 @@ export default function Schedule() {
       ) : (
         <>
           <Card className="mt-3">
-            <div className="flex items-center gap-3 text-sm">
+            <div className="flex items-center gap-3 text-body">
               <Send className="size-5 shrink-0 text-accent" />
               <span>
                 {st.telegram
@@ -129,7 +129,7 @@ export default function Schedule() {
                     <Bell className="size-4 shrink-0 text-faint" />
                     <span className="flex-1 font-semibold">{meta.title.vi}</span>
                   </div>
-                  <p className="mt-1 text-sm text-muted">{meta.body.vi}</p>
+                  <p className="mt-1 text-body text-muted">{meta.body.vi}</p>
                   <p className="mt-2 text-caption text-muted" data-testid="schedule-state">
                     <span className={cfg.enabled ? 'font-semibold text-text' : undefined}>
                       {cfg.enabled ? 'Đang bật' : 'Đang tắt'}

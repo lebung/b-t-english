@@ -90,7 +90,7 @@ export default function BookPage() {
           {book.truncated && <Chip tone="warning">đã cắt bớt</Chip>}
         </div>
         <h1 className="mt-2 font-display text-subtitle font-semibold">{book.title}</h1>
-        {book.author && <div className="text-sm text-muted">{book.author}</div>}
+        {book.author && <div className="text-body text-muted">{book.author}</div>}
         <div className="mt-3 flex items-center gap-2">
           <ProgressBar value={book.chapters ? summary.chaptersDone / book.chapters : 0} className="flex-1" />
           <span className="text-caption text-muted">
@@ -108,7 +108,7 @@ export default function BookPage() {
           </Link>
         )}
         {wordsDue > 0 && (
-          <Link to="/review" className="mt-2 flex min-h-11 items-center text-sm text-accent">
+          <Link to="/review" className="mt-2 flex min-h-11 items-center text-body text-accent">
             {wordsDue} từ lưu từ sách này cần ôn →
           </Link>
         )}
@@ -141,7 +141,7 @@ export default function BookPage() {
                 {c.completedAt ? <Check className="size-4" /> : c.idx + 1}
               </span>
               <span className="min-w-0 flex-1">
-                <span className={cx('block truncate text-sm', c.idx === book.lastChapter && 'font-semibold')}>
+                <span className={cx('block truncate text-body', c.idx === book.lastChapter && 'font-semibold')}>
                   {c.title}
                 </span>
                 <span className="block text-caption text-faint">
@@ -169,7 +169,7 @@ export default function BookPage() {
         Xóa sách khỏi máy
       </Button>
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Xóa sách này?">
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           Sách, tiến độ chương và các đoạn tô sáng trong sách sẽ bị xóa. Từ đã lưu vào kho từ và XP vẫn được giữ.
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2">
@@ -256,7 +256,7 @@ function Notebook({
       {status && <Notice tone="info">{status}</Notice>}
       {nb.notes.length > 0 && (
         <Card>
-          <div className="mb-2 text-sm font-semibold">Ghi chú và tô sáng ({nb.notes.length})</div>
+          <div className="mb-2 text-body font-semibold">Ghi chú và tô sáng ({nb.notes.length})</div>
           <ul className="space-y-3">
             {nb.notes.map((n) => (
               <li key={`${n.passageId}-${n.id}`}>
@@ -264,7 +264,7 @@ function Notebook({
                   <div className="text-caption text-faint">
                     Chương {n.idx + 1}: {n.chapterTitle}
                   </div>
-                  <div className={cx('mt-0.5 rounded-control text-sm', HIGHLIGHT_CLASS[n.color])}>{n.text}</div>
+                  <div className={cx('mt-0.5 rounded-control text-body', HIGHLIGHT_CLASS[n.color])}>{n.text}</div>
                   {n.note && <div className="mt-0.5 text-caption text-accent">{n.note}</div>}
                 </Link>
               </li>
@@ -274,7 +274,7 @@ function Notebook({
       )}
       {nb.words.length > 0 && (
         <Card>
-          <div className="mb-2 text-sm font-semibold">
+          <div className="mb-2 text-body font-semibold">
             Từ đã lưu ({nb.words.length})
             {nb.wordsDue > 0 && <span className="text-danger"> · {nb.wordsDue} cần ôn</span>}
           </div>
@@ -287,7 +287,7 @@ function Notebook({
                 >
                   <span className="min-w-0 flex-1">
                     <span className="font-medium">{w.word}</span>{' '}
-                    <span className="text-sm text-muted">{w.meaningVi}</span>
+                    <span className="text-body text-muted">{w.meaningVi}</span>
                   </span>
                   <Chip>{STATE_LABEL[w.state]}</Chip>
                 </Link>
@@ -352,7 +352,7 @@ function BookSearch({
                   <div className="text-caption text-faint">
                     Chương {h.idx + 1}: {h.chapterTitle}
                   </div>
-                  <div className="text-sm">
+                  <div className="text-body">
                     {h.before}
                     <mark className="rounded-control bg-warning/30 text-inherit">{h.match}</mark>
                     {h.after}

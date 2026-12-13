@@ -49,10 +49,10 @@ export default function PronPath() {
 
   return (
     <div className="space-y-3 pb-6">
-      <p className="text-sm text-muted">Học cách tạo từng âm, luyện trong từ, rồi vượt qua bài kiểm tra của chặng.</p>
+      <p className="text-body text-muted">Học cách tạo từng âm, luyện trong từ, rồi vượt qua bài kiểm tra của chặng.</p>
       <div className="flex items-center gap-3">
         <ProgressBar value={all.length ? doneCount / all.length : 0} className="flex-1" />
-        <span className="text-sm text-muted tabular-nums">
+        <span className="text-body text-muted tabular-nums">
           {doneCount}/{all.length}
         </span>
       </div>
@@ -95,12 +95,12 @@ export default function PronPath() {
                       Chặng {m.order} · {m.completedLessons}/{m.lessons.length}
                     </div>
                     <h3 className="font-semibold">{text.title}</h3>
-                    <p className="text-sm text-muted">{text.description}</p>
+                    <p className="text-body text-muted">{text.description}</p>
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {m.focusSymbols.map((s) => (
                         <span
                           key={s}
-                          className="rounded-control bg-accent/10 px-1.5 py-0.5 font-mono text-sm text-accent"
+                          className="rounded-control bg-accent/10 px-1.5 py-0.5 font-mono text-body text-accent"
                         >
                           /{s}/
                         </span>
@@ -154,7 +154,7 @@ function LessonTile({ l, moduleId, highlight }: { l: PronLessonSummary; moduleId
     >
       <Icon className={cx('size-4 shrink-0', l.completed ? 'text-success' : 'text-muted')} />
       <div className="min-w-0 flex-1">
-        <div className="line-clamp-2 text-sm font-medium [overflow-wrap:anywhere]">{pronLessonTitle({ ...l, moduleId })}</div>
+        <div className="line-clamp-2 text-body font-medium [overflow-wrap:anywhere]">{pronLessonTitle({ ...l, moduleId })}</div>
         <div className="text-caption text-faint">
           {lessonMeta(l)}
         </div>

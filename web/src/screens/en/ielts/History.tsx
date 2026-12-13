@@ -37,7 +37,7 @@ export default function IeltsHistory() {
           <SectionTitle>Đề thi thử đã hoàn thành</SectionTitle>
           <div className="space-y-2">
             {o.results.map((r) => (
-              <Card key={r.mockId} className="space-y-2 text-sm">
+              <Card key={r.mockId} className="space-y-2 text-body">
                 <div className="flex items-center justify-between">
                   <span className="font-medium">
                     Đề {r.n ?? '?'} ({r.format === 'general' ? 'Tổng quát' : 'Học thuật'}) ·{' '}
@@ -66,7 +66,7 @@ export default function IeltsHistory() {
       {list.length ? (
         <AttemptList attempts={list} target={target} />
       ) : (
-        <p className="px-1 text-sm text-muted">Chưa làm phần {skill !== 'all' && SKILL_META[skill].vi} nào.</p>
+        <p className="px-1 text-body text-muted">Chưa làm phần {skill !== 'all' && SKILL_META[skill].vi} nào.</p>
       )}
     </div>
   )

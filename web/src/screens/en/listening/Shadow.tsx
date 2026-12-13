@@ -106,7 +106,7 @@ export function ShadowStage({
   return (
     <div className="space-y-3" data-testid="listening-shadow">
       <Card padding="sm">
-        <p className="text-sm text-muted">Chọn một câu, nghe, rồi bấm ghi âm và nói theo cùng tốc độ.</p>
+        <p className="text-body text-muted">Chọn một câu, nghe, rồi bấm ghi âm và nói theo cùng tốc độ.</p>
         <Toggle checked={showVi} onChange={setShowVi} label="Hiện bản dịch tiếng Việt" />
       </Card>
 
@@ -149,7 +149,7 @@ export function ShadowStage({
                   <div className="text-caption font-semibold text-accent">{sp.name}</div>
                 )}
                 <div className="leading-relaxed">{l.text}</div>
-                {showVi && <div className="mt-0.5 text-sm text-muted">{l.translationVi}</div>}
+                {showVi && <div className="mt-0.5 text-body text-muted">{l.translationVi}</div>}
               </div>
               {sc && (
                 <div className="shrink-0 self-center">
@@ -172,14 +172,14 @@ export function ShadowStage({
       </div>
 
       <Card padding="sm" className="space-y-2">
-        <h3 className="text-sm font-semibold text-muted">Từ vựng chính</h3>
+        <h3 className="text-body font-semibold text-muted">Từ vựng chính</h3>
         {track.keyVocabulary.map((v) => (
           <div key={v.word} className="flex items-start gap-1 border-b border-line pb-2 last:border-0 last:pb-0">
             <div className="min-w-0 flex-1">
               <span className="font-semibold">{v.word}</span>{' '}
               <span className="font-mono text-caption text-muted">{v.ipa}</span>{' '}
               <span className="text-caption italic text-faint">{posLabel(v.pos)}</span>
-              <p className="text-sm">{v.meaningVi}</p>
+              <p className="text-body">{v.meaningVi}</p>
               <p className="text-caption italic text-muted">{v.example}</p>
             </div>
             <SpeakButton text={v.word} lang={track.accent} />
@@ -208,15 +208,15 @@ export function ShadowStage({
           <span className="text-caption font-semibold text-muted">
             Câu {active + 1}/{track.lines.length}
           </span>
-          <p className="min-w-0 flex-1 truncate text-sm">{activeLine?.text}</p>
+          <p className="min-w-0 flex-1 truncate text-body">{activeLine?.text}</p>
         </div>
         {current && (
           <div className="space-y-1.5">
             <audio controls src={current.url} className="min-h-11 w-full" />
             {busy ? (
-              <p className="text-sm text-muted">Đang chấm…</p>
+              <p className="text-body text-muted">Đang chấm…</p>
             ) : current.score !== null ? (
-              <div className="text-sm">
+              <div className="text-body">
                 <span className={cx('font-semibold', current.score >= SHADOW_PASS ? 'text-success' : 'text-warning')}>
                   Khớp {Math.round(current.score * 100)}%
                 </span>{' '}

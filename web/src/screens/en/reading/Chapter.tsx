@@ -178,11 +178,11 @@ function ChapterReader({ data, setData }: { data: Loaded; setData: (d: Loaded) =
           <h2 className="mt-2 font-display text-subtitle font-semibold">
             {done.tooFast ? 'Bạn đọc nhanh bất thường' : done.firstTime ? 'Đã đọc xong chương!' : 'Đọc lại xong chương'}
           </h2>
-          <div className="mt-2 text-sm text-muted">
+          <div className="mt-2 text-body text-muted">
             {formatClock(done.seconds)} · {done.wpm} từ/phút
           </div>
           {done.tooFast && (
-            <p className="mt-2 text-sm text-warning">
+            <p className="mt-2 text-body text-warning">
               Hơn 600 từ/phút thường là lướt qua, nên chương chưa được tính. Đọc kỹ rồi bấm hoàn thành lại nhé.
             </p>
           )}
@@ -306,7 +306,7 @@ function ChapterReader({ data, setData }: { data: Loaded; setData: (d: Loaded) =
         onClose={() => setSentence(null)}
         onBookmark={keepPlace}
       />
-      <Link to={`/reading/book/${encodeURIComponent(book.id)}`} className="block py-2 text-center text-sm text-accent">
+      <Link to={`/reading/book/${encodeURIComponent(book.id)}`} className="block py-2 text-center text-body text-accent">
         Mục lục và sổ tay của sách
       </Link>
     </div>
@@ -338,7 +338,7 @@ function HardWords({ body, bookId, idx }: { body: string; bookId: string; idx: n
   if (failed) return null
   if (!words)
     return (
-      <Card className="flex items-center gap-2 text-sm text-muted">
+      <Card className="flex items-center gap-2 text-body text-muted">
         <Spinner /> Đang tìm từ khó…
       </Card>
     )
@@ -346,7 +346,7 @@ function HardWords({ body, bookId, idx }: { body: string; bookId: string; idx: n
   return (
     <Card>
       <div className="mb-1 flex items-center gap-2">
-        <span className="flex-1 text-sm font-semibold">Từ khó trong chương ({words.length})</span>
+        <span className="flex-1 text-body font-semibold">Từ khó trong chương ({words.length})</span>
         <HelpButton title="Từ khó">
           <p>Từ cao hơn trình độ đọc của bạn ({level}) theo danh sách từ CEFR, xếp theo thứ tự xuất hiện.</p>
           <p>“Lưu tất cả” thêm các từ vào kho từ kèm câu trong sách để ôn bằng thẻ.</p>
@@ -354,7 +354,7 @@ function HardWords({ body, bookId, idx }: { body: string; bookId: string; idx: n
       </div>
       <ul className="divide-y divide-line">
         {words.map((w) => (
-          <li key={w.word} className="flex items-center gap-2 py-1.5 text-sm">
+          <li key={w.word} className="flex items-center gap-2 py-1.5 text-body">
             <span className="font-medium">{w.word}</span>
             <Chip>{w.cefr}</Chip>
             <span className="min-w-0 flex-1 truncate text-muted">{w.vi.join('; ')}</span>
@@ -421,7 +421,7 @@ function ChapterQuiz({ data, onChanged }: { data: Loaded; onChanged: (d: Loaded)
       <SectionTitle>Câu hỏi đọc hiểu</SectionTitle>
       {!questions ? (
         <Card>
-          <p className="text-sm text-muted">
+          <p className="text-body text-muted">
             AI tạo vài câu hỏi trắc nghiệm từ chương này để kiểm tra bạn hiểu bài (1 lượt AI).
           </p>
           <Button

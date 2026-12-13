@@ -54,7 +54,7 @@ function ModeCard({
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="font-semibold">{title}</h3>
-          <p className="mt-0.5 text-sm text-muted">{body}</p>
+          <p className="mt-0.5 text-body text-muted">{body}</p>
         </div>
       </div>
       <div className="mt-3 space-y-2">{children}</div>
@@ -197,7 +197,7 @@ export default function IstqbPractice() {
           <div className="flex items-start gap-3">
             <PlayCircle className="mt-0.5 size-6 shrink-0 text-accent" />
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold">{runText.title}</div>
+              <div className="text-body font-semibold">{runText.title}</div>
               <div className="text-caption text-muted">{run.config.title}</div>
             </div>
           </div>

@@ -140,7 +140,7 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
   return (
     <div className="space-y-3">
       <Card>
-        <p className="text-sm leading-relaxed">{scenario.scenario}</p>
+        <p className="text-body leading-relaxed">{scenario.scenario}</p>
         <div className="mt-2 flex flex-wrap items-center gap-1">
           <Chip>{topicLabel(scenario.topic)}</Chip>
           {scenario.focus.map((f) => (
@@ -149,7 +149,7 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
         </div>
         <div className="mt-3 flex items-center gap-3">
           <ProgressBar value={Math.min(idx, scenario.turns.length) / scenario.turns.length} className="flex-1" />
-          <span className="text-sm text-muted tabular-nums">
+          <span className="text-body text-muted tabular-nums">
             {Math.min(idx + 1, scenario.turns.length)}/{scenario.turns.length}
           </span>
         </div>
@@ -168,7 +168,7 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
             </button>
             <div className="rounded-card bg-surface-2 px-3 py-2 text-body-lg leading-relaxed">{turn.coachMessage}</div>
           </div>
-          <div className="rounded-card border border-line p-3 text-sm">
+          <div className="rounded-card border border-line p-3 text-body">
             <div className="font-semibold">{turn.userPrompt}</div>
             <p className="mt-1 flex items-start gap-1.5 text-muted">
               <Lightbulb className="mt-0.5 size-4 shrink-0 text-warning" />
@@ -195,7 +195,7 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
               placeholder="…hoặc gõ điều bạn đã nói"
               maxLength={1000}
               aria-label="Câu trả lời"
-              className="h-11 min-w-0 flex-1 rounded-control border border-line bg-surface-2 px-3 text-base text-text outline-none placeholder:text-faint"
+              className="h-11 min-w-0 flex-1 rounded-control border border-line bg-surface-2 px-3 text-body-lg text-text outline-none placeholder:text-faint"
             />
             <Button type="submit" disabled={!draft.trim()}>
               Kiểm tra
@@ -207,7 +207,7 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
               <Ring value={res.score} size={56}>
                 {Math.round(res.score * 100)}
               </Ring>
-              <div className="min-w-0 flex-1 text-sm">
+              <div className="min-w-0 flex-1 text-body">
                 <p className="italic">“{res.answer}”</p>
                 {res.missing.length > 0 && (
                   <p className="mt-1 text-caption text-warning">
@@ -225,7 +225,7 @@ export default function Scenario({ prompt, scenario }: { prompt: PromptItem; sce
               {showModel ? 'Ẩn câu mẫu' : 'Xem câu mẫu'}
             </Button>
             {showModel && (
-              <span className="flex items-center gap-1 text-sm">
+              <span className="flex items-center gap-1 text-body">
                 <span className="text-success">{turn.expectedResponse}</span>
                 <button
                   onClick={() => speak(turn.expectedResponse)}

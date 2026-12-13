@@ -96,7 +96,7 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
             </Chip>
             {stored.source === 'ai' && <Chip>AI</Chip>}
           </div>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-body text-muted">
             {topicLabel(track.topic)} · {track.speakers.map((s) => s.name).join(', ')}
           </p>
         </div>
@@ -122,7 +122,7 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
             aria-selected={stage === s}
             onClick={() => setStage(s)}
             className={cx(
-              'flex h-11 min-w-0 items-center justify-center gap-1 rounded-control px-1 text-sm',
+              'flex h-11 min-w-0 items-center justify-center gap-1 rounded-control px-1 text-body',
               stage === s ? 'bg-surface font-semibold text-text shadow-card ring-1 ring-line-strong' : 'text-muted',
             )}
           >
@@ -143,10 +143,10 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
 
       {history.length > 0 && (
         <Card padding="sm">
-          <h3 className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-muted">
+          <h3 className="mb-1 flex items-center gap-1.5 text-body font-semibold text-muted">
             <History className="size-4" /> Lịch sử luyện
           </h3>
-          <ul className="divide-y divide-line text-sm">
+          <ul className="divide-y divide-line text-body">
             {history.slice(0, 20).map((h) => (
               <li key={h.key} className="flex items-center gap-2 py-2">
                 <span className="w-24 shrink-0 text-caption text-muted">
@@ -169,7 +169,7 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
       )}
 
       <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Xóa bài nghe này?">
-        <p className="text-sm text-muted">Kịch bản do AI tạo sẽ bị xóa khỏi máy này. Lịch sử luyện tập vẫn được giữ.</p>
+        <p className="text-body text-muted">Kịch bản do AI tạo sẽ bị xóa khỏi máy này. Lịch sử luyện tập vẫn được giữ.</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button onClick={() => setConfirmDelete(false)}>Huỷ</Button>
           <Button variant="danger" icon={<Trash2 className="size-4" />} onClick={remove}>
@@ -207,7 +207,7 @@ function PlayerDock({ track, player, line }: { track: ListeningTrack; player: Tr
         <div className="flex items-center justify-between gap-1">
           <Button
             size="lg"
-            className="min-w-16 px-2 font-mono text-sm tabular-nums"
+            className="min-w-16 px-2 font-mono text-body tabular-nums"
             icon={<Gauge className="size-4 text-muted" />}
             onClick={() => player.setSpeed(nextSpeed(player.speed))}
             aria-label={`Tốc độ ${speedLabel(player.speed)}, bấm để đổi`}

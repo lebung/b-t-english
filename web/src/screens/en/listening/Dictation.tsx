@@ -164,14 +164,14 @@ export function DictationStage({
       />
       <div className="flex items-center gap-3 px-1">
         <ProgressBar value={doneCount / Math.max(1, track.lines.length)} className="flex-1" />
-        <span className="font-mono text-sm text-muted">
+        <span className="font-mono text-body text-muted">
           {idx + 1}/{track.lines.length}
         </span>
       </div>
 
       <Card padding="sm" className="space-y-3">
         {/* Nghe câu và đổi tốc độ bằng trình phát ở đáy màn (dock gắn vào câu này), không lặp nút trong thẻ */}
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
+        <div className="flex flex-wrap items-center gap-2 text-body text-muted">
           <span className="min-w-0 flex-1">Bấm nút phát ở đáy màn để nghe câu {idx + 1}, rồi gõ lại.</span>
           {speaker && track.speakers.length > 1 && <Chip>{speaker.name}</Chip>}
           {state.attempts > 0 && <span className="text-caption">Lần thử: {state.attempts}</span>}
@@ -197,7 +197,7 @@ export function DictationStage({
             autoCorrect="off"
             spellCheck={false}
             aria-label="Bài chép của bạn"
-            className="min-h-24 w-full rounded-control border border-line bg-surface-2 p-3 font-mono text-base text-text outline-none placeholder:text-faint focus:border-accent disabled:opacity-70"
+            className="min-h-24 w-full rounded-control border border-line bg-surface-2 p-3 font-mono text-body-lg text-text outline-none placeholder:text-faint focus:border-accent disabled:opacity-70"
             data-testid="dictation-input"
           />
         ) : (
@@ -235,7 +235,7 @@ export function DictationStage({
                         enterKeyHint="done"
                         aria-label={`Ô trống ${bi + 1}`}
                         className={cx(
-                          'h-10 max-w-full rounded-control border bg-surface-2 px-2 font-mono text-base text-text outline-none focus:border-accent',
+                          'h-10 max-w-full rounded-control border bg-surface-2 px-2 font-mono text-body-lg text-text outline-none focus:border-accent',
                           res === 'wrong'
                             ? 'border-danger'
                             : res === 'typo'
@@ -257,7 +257,7 @@ export function DictationStage({
         {variant === 'dictation' && check && (
           <div className="rounded-card border border-line bg-surface-2 p-3">
             <DiffView tokens={check.tokens} showExpected={state.done} />
-            <p className={cx('mt-2 text-sm', check.accepted ? 'text-success' : 'text-muted')}>
+            <p className={cx('mt-2 text-body', check.accepted ? 'text-success' : 'text-muted')}>
               {check.accepted
                 ? check.perfect
                   ? 'Hoàn hảo!'
@@ -268,14 +268,14 @@ export function DictationStage({
         )}
 
         {variant === 'gap' && gapResults && !state.done && (
-          <p className="text-sm text-muted">
+          <p className="text-body text-muted">
             Đúng {gapResults.filter((r) => r !== 'wrong').length}/{gapResults.length} ô – thử lại các ô màu đỏ.
           </p>
         )}
 
         {state.done && (
           <div className="rounded-card border border-line p-3">
-            <div className="flex items-start gap-2 text-sm font-medium">
+            <div className="flex items-start gap-2 text-body font-medium">
               {state.revealed ? (
                 <Eye className="mt-0.5 size-4 shrink-0 text-warning" />
               ) : (
@@ -283,7 +283,7 @@ export function DictationStage({
               )}
               {line.text}
             </div>
-            <p className="mt-1 text-sm text-muted">{line.translationVi}</p>
+            <p className="mt-1 text-body text-muted">{line.translationVi}</p>
           </div>
         )}
       </Card>

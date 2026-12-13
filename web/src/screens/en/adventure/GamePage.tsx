@@ -192,19 +192,19 @@ function Hero({ game, todayMinutes, dailyGoal }: { game: GameState; todayMinutes
         <CircleHelp className="size-4 shrink-0 text-faint" />
       </button>
       <Sheet open={help} onClose={() => setHelp(false)} title="Khiên ngày nghỉ là gì?">
-        <p className="mb-2 text-sm font-semibold">
+        <p className="mb-2 text-body font-semibold">
           {game.streak.restDayAvailable
             ? 'Khiên đang sẵn sàng: lỡ một ngày, chuỗi vẫn được giữ.'
             : covering
               ? 'Khiên đang che cho hôm qua. Học hôm nay để giữ chuỗi nhé.'
               : `Khiên đã dùng, hồi lại vào ${recharge ? shortDate(recharge) : '—'}.`}
         </p>
-        <p className="text-sm leading-relaxed text-muted">
+        <p className="text-body leading-relaxed text-muted">
           Lỡ một ngày, chuỗi ngày học vẫn được giữ (mỗi 7 ngày dùng một lần). Nghỉ hai ngày liền thì chuỗi kết thúc –
           tổng số ngày đã học không bao giờ bị trừ.
         </p>
         {game.streak.restDaysUsedRecently.length > 0 && (
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-2 text-body text-muted">
             Đã dùng vào {game.streak.restDaysUsedRecently.map(shortDate).join(', ')}
             {recharge ? `; hồi lại vào ${shortDate(recharge)}` : ''}.
           </p>
@@ -363,7 +363,7 @@ function RegionDetail({
           </Chip>
         )}
       </div>
-      <p className="mt-2 text-sm leading-relaxed text-muted">{meta.lore}</p>
+      <p className="mt-2 text-body leading-relaxed text-muted">{meta.lore}</p>
       <div className="mt-3 flex items-center justify-between text-caption">
         <span className="font-semibold">{region.unlocked ? stageName(region.stage) : 'Đang khóa'}</span>
         <span className="text-faint">
@@ -383,9 +383,9 @@ function RegionDetail({
       </div>
       {region.unlocked ? (
         <div className="mt-3 rounded-card bg-surface-2 p-3">
-          <div className="flex items-baseline justify-between text-sm">
+          <div className="flex items-baseline justify-between text-body">
             <span className="text-muted">XP của vùng</span>
-            <span className="font-display text-lg font-semibold">{fmt(region.xp)}</span>
+            <span className="font-display text-body-lg font-semibold">{fmt(region.xp)}</span>
           </div>
           {maxed ? (
             <p className="mt-1 text-caption text-warning">Đã chinh phục hoàn toàn – huyền thoại của vùng đất này!</p>
@@ -575,7 +575,7 @@ function QuestRow({ quest }: { quest: Quest }) {
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <span className={cx('text-sm font-medium', done && 'text-muted line-through')}>{quest.titleVi}</span>
+          <span className={cx('text-body font-medium', done && 'text-muted line-through')}>{quest.titleVi}</span>
           <Chip tone={done ? 'success' : 'warning'}>+{quest.xpReward} XP</Chip>
         </div>
         <div className="mt-1.5 flex items-center gap-2">
@@ -745,8 +745,8 @@ function Achievements({ list }: { list: Achievement[] }) {
       <Sheet open={!!open} onClose={() => setOpen(null)} title={open?.titleVi ?? ''}>
         {open && (
           <div>
-            <p className="text-sm text-muted">{open.descriptionVi}</p>
-            <div className="mt-3 flex items-center gap-2 text-sm">
+            <p className="text-body text-muted">{open.descriptionVi}</p>
+            <div className="mt-3 flex items-center gap-2 text-body">
               <Chip tone={open.unlockedAt !== null ? 'success' : 'neutral'}>
                 {open.unlockedAt !== null ? 'Đã đạt' : 'Chưa đạt'}
               </Chip>
@@ -786,7 +786,7 @@ function Rewards({ level }: { level: number }) {
                   style={{ background: t.swatch }}
                   aria-hidden
                 />
-                <span className="min-w-0 flex-1 text-sm">{t.name}</span>
+                <span className="min-w-0 flex-1 text-body">{t.name}</span>
                 {open ? (
                   <Chip tone="success">Đã mở</Chip>
                 ) : (
@@ -846,7 +846,7 @@ export default function GamePage() {
   const regions = normalizeRegions(data.game.regions)
   return (
     <div className="pb-4">
-      <p className="mb-3 px-1 text-sm text-muted">
+      <p className="mb-3 px-1 text-body text-muted">
         Mỗi bài học đưa bạn đi tiếp trên bản đồ – từ những từ đầu tiên tới B2 / IELTS 6.5.
       </p>
       <Hero game={data.game} todayMinutes={data.todayMinutes} dailyGoal={data.dailyMinutes} />
@@ -867,7 +867,7 @@ export default function GamePage() {
 
       <SectionTitle
         action={
-          <Link to="/stats" className="inline-flex min-h-11 items-center gap-1 px-1 text-sm text-accent">
+          <Link to="/stats" className="inline-flex min-h-11 items-center gap-1 px-1 text-body text-accent">
             <BarChart3 className="size-4" /> {NAMES.english.progress.vi}
           </Link>
         }

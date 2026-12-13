@@ -46,7 +46,7 @@ const STATUS: [Status, string][] = [
   ['ai', 'Bài AI'],
 ]
 const SELECT =
-  'h-11 w-full min-w-0 rounded-control border border-line bg-surface-2 px-2 text-base text-text outline-none focus:border-accent'
+  'h-11 w-full min-w-0 rounded-control border border-line bg-surface-2 px-2 text-body-lg text-text outline-none focus:border-accent'
 const PAGE = 30
 
 export default function ReadingLibrary() {
@@ -289,7 +289,7 @@ function Passages() {
         <Card>
           {wpmSeries.length > 1 && (
             <>
-              <div className="mb-1 flex items-center text-sm font-semibold">
+              <div className="mb-1 flex items-center text-body font-semibold">
                 <span className="flex-1">Tốc độ đọc (từ/phút)</span>
                 <HelpButton title="Tốc độ đọc">
                   <p>
@@ -308,7 +308,7 @@ function Passages() {
           <ul className="mt-2 divide-y divide-line">
             {lib.history.slice(0, 8).map((h) => (
               <li key={h.key}>
-                <Link to={`/reading/${h.passageId}`} className="flex min-h-11 items-center gap-2 py-1.5 text-sm">
+                <Link to={`/reading/${h.passageId}`} className="flex min-h-11 items-center gap-2 py-1.5 text-body">
                   <span className="min-w-0 flex-1 truncate">{byId.get(h.passageId)?.title ?? h.passageId}</span>
                   <span className="text-caption text-muted">
                     {h.wpm} từ/phút · {h.quizCorrect}/{h.quizTotal} · {shortDate(h.createdAt)}
@@ -332,7 +332,7 @@ function Passages() {
         }}
       />
       <Sheet open={!!toDelete} onClose={() => setToDelete(null)} title="Xóa bài đọc AI này?">
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           “{toDelete?.title}” sẽ bị xóa khỏi máy này. Lịch sử đọc của bài vẫn được giữ.
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2">
@@ -398,7 +398,7 @@ function GenerateSheet({
     <Sheet open={open} onClose={onClose} title="Tạo bài đọc bằng AI">
       <div className="space-y-3">
         <div>
-          <div className="mb-1 text-sm text-muted">Trình độ</div>
+          <div className="mb-1 text-body text-muted">Trình độ</div>
           <div className="grid grid-cols-6 gap-1">
             {CEFR_LEVELS.map((c) => (
               <FilterChip key={c} active={cefr === c} onClick={() => setCefr(c)}>
@@ -408,7 +408,7 @@ function GenerateSheet({
           </div>
         </div>
         <label className="block">
-          <span className="mb-1 block text-sm text-muted">Thể loại</span>
+          <span className="mb-1 block text-body text-muted">Thể loại</span>
           <select
             className={SELECT}
             value={category}
@@ -434,7 +434,7 @@ function GenerateSheet({
               key={t}
               type="button"
               onClick={() => setTopic(t)}
-              className="min-h-11 rounded-full bg-surface-2 px-3 text-sm text-muted"
+              className="min-h-11 rounded-full bg-surface-2 px-3 text-body text-muted"
             >
               {t}
             </button>

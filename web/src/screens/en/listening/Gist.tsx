@@ -55,7 +55,7 @@ export function GistStage({
   return (
     <div className="space-y-3" data-testid="listening-gist">
       <Card padding="sm">
-        <p className="mb-2 flex gap-2 text-sm text-muted">
+        <p className="mb-2 flex gap-2 text-body text-muted">
           <EyeOff className="mt-0.5 size-4 shrink-0" />
           Văn bản được ẩn. Bấm nút phát ở đáy màn để nghe cả bài (hai lần nếu cần) rồi trả lời. Bấm số câu để nghe lại câu đó.
         </p>
@@ -68,7 +68,7 @@ export function GistStage({
                 type="button"
                 onClick={() => void player.playLine(i)}
                 className={cx(
-                  'min-h-11 rounded-control border px-3 text-sm',
+                  'min-h-11 rounded-control border px-3 text-body',
                   player.current === i && player.playing
                     ? 'border-accent bg-accent/15 text-accent'
                     : 'border-line text-muted active:bg-surface-2',
@@ -94,7 +94,7 @@ export function GistStage({
         ))}
       </div>
 
-      <p className="px-1 text-sm text-muted">
+      <p className="px-1 text-body text-muted">
         Đã trả lời {answered}/{track.questions.length}
         {answered > 0 && ` · ${correct} câu đúng`}
       </p>

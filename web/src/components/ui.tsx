@@ -31,9 +31,9 @@ const VARIANTS: Record<Variant, string> = {
 }
 // sm chỉ gọn chiều ngang và chữ; vẫn cao 44px để đủ vùng chạm (PLAN 4.5). Nút chính không dùng sm.
 const SIZES = {
-  sm: 'min-h-11 px-3 text-sm gap-1.5',
+  sm: 'min-h-11 px-3 text-body gap-1.5',
   md: 'h-11 px-4 text-body gap-2',
-  lg: 'h-12 px-5 text-base gap-2',
+  lg: 'h-12 px-5 text-body-lg gap-2',
 }
 
 // Nút theo biến thể và cỡ, có trạng thái loading
@@ -253,7 +253,7 @@ export function Segmented<T extends string>({
           {...(radio ? { 'aria-checked': o.value === value } : { 'aria-selected': o.value === value })}
           onClick={() => onChange(o.value)}
           className={cx(
-            'min-h-11 min-w-0 flex-1 truncate rounded-control px-1 text-sm transition-colors',
+            'min-h-11 min-w-0 flex-1 truncate rounded-control px-1 text-body transition-colors',
             // Ô đang chọn: nền surface đặc, chữ nhấn (PLAN 4.1), viền control đạt 3:1
             o.value === value
               ? 'bg-surface font-semibold text-accent shadow-card ring-1 ring-line-control'
@@ -292,7 +292,7 @@ export function Empty({
     <Card padding="lg" className="flex flex-col items-center gap-3 text-center">
       {icon && <div className="text-muted">{icon}</div>}
       {title && <h2 className="text-body-lg font-semibold">{title}</h2>}
-      {(description ?? children) && <p className="max-w-xs text-sm text-muted">{description ?? children}</p>}
+      {(description ?? children) && <p className="max-w-xs text-body text-muted">{description ?? children}</p>}
       {(main || secondary) && (
         <div className="flex flex-wrap items-center justify-center gap-2">
           {main}
@@ -328,7 +328,7 @@ export function ErrorState({
       <h2 className="text-body-lg font-semibold">
         {title ?? (off ? 'Bạn đang ngoại tuyến' : 'Không tải được dữ liệu')}
       </h2>
-      <p className="max-w-xs text-sm text-muted">
+      <p className="max-w-xs text-body text-muted">
         {message ??
           (off
             ? 'Kết nối mạng rồi bấm Thử lại. Phần đã học vẫn được lưu trên máy.'
@@ -365,7 +365,7 @@ export function NotFoundState({
         <SearchX className="size-8" />
       </div>
       <h2 className="text-body-lg font-semibold">{title}</h2>
-      {message && <p className="max-w-xs text-sm text-muted">{message}</p>}
+      {message && <p className="max-w-xs text-body text-muted">{message}</p>}
       <div className="flex flex-wrap items-center justify-center gap-2">
         <Link to={backTo} className={buttonClass()}>
           {backLabel}
@@ -411,7 +411,7 @@ export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warning' 
     warning: 'border-warning/40 bg-warning/10 text-text',
     danger: 'border-danger/40 bg-danger/10 text-text',
   }
-  return <div className={cn('rounded-card border px-3 py-2.5 text-sm', tones[tone])}>{children}</div>
+  return <div className={cn('rounded-card border px-3 py-2.5 text-body', tones[tone])}>{children}</div>
 }
 
 // Việc cần AI báo trước khi ngoại tuyến (PLAN 3.7): một dải trung tính đầu màn, chỉ hiện khi mất mạng.
@@ -421,7 +421,7 @@ export function NeedsNetworkNotice({ children }: { children: ReactNode }) {
   if (online) return null
   return (
     <div
-      className="flex items-start gap-2 rounded-card border border-line bg-surface-2 px-3 py-2.5 text-sm"
+      className="flex items-start gap-2 rounded-card border border-line bg-surface-2 px-3 py-2.5 text-body"
       role="status"
       data-testid="needs-network"
     >
@@ -454,7 +454,7 @@ export function Banner({
 }) {
   const tones = { accent: 'border-accent/40 bg-accent/10', warning: 'border-warning/40 bg-warning/10' }
   return (
-    <div className={cn('mb-3 rounded-card border px-3 py-2.5 text-sm', tones[tone])} role="status" data-testid={testId}>
+    <div className={cn('mb-3 rounded-card border px-3 py-2.5 text-body', tones[tone])} role="status" data-testid={testId}>
       <div className="flex items-start gap-2">
         {icon && <span className="mt-0.5 shrink-0">{icon}</span>}
         <div className="min-w-0 flex-1">{children}</div>
@@ -621,7 +621,7 @@ export function Toggle({
       className="flex min-h-11 w-full items-center gap-3 text-left"
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-sm">{label}</span>
+        <span className="block text-body">{label}</span>
         {hint && <span className="block text-caption text-faint">{hint}</span>}
       </span>
       <span
@@ -844,7 +844,7 @@ export function JumpNav({
             key={it.id}
             type="button"
             onClick={() => document.getElementById(it.id)?.scrollIntoView({ block: 'start', behavior: 'smooth' })}
-            className="min-h-11 shrink-0 whitespace-nowrap rounded-full border border-line px-3.5 text-sm text-muted active:bg-surface-2 active:text-text"
+            className="min-h-11 shrink-0 whitespace-nowrap rounded-full border border-line px-3.5 text-body text-muted active:bg-surface-2 active:text-text"
           >
             {it.label}
           </button>
@@ -948,7 +948,7 @@ export function SubTabs<T extends string>({
               aria-selected={active}
               onClick={() => onChange(o.value)}
               className={cx(
-                'relative inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap px-3 text-sm transition-colors',
+                'relative inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap px-3 text-body transition-colors',
                 active ? 'font-semibold text-text' : 'text-muted active:text-text',
               )}
             >
@@ -989,7 +989,7 @@ export function SubTabLinks({
             replace
             className={({ isActive }) =>
               cx(
-                'relative inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-1.5 text-sm transition-colors min-[360px]:px-3',
+                'relative inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-1.5 text-body transition-colors min-[360px]:px-3',
                 isActive ? 'font-semibold text-text' : 'text-muted active:text-text',
               )
             }
@@ -1032,7 +1032,7 @@ export function LinkTabs({
           replace
           className={({ isActive }) =>
             cx(
-              'flex min-h-11 min-w-0 flex-1 items-center justify-center truncate rounded-control px-1 text-sm transition-colors',
+              'flex min-h-11 min-w-0 flex-1 items-center justify-center truncate rounded-control px-1 text-body transition-colors',
               isActive ? 'bg-surface font-semibold text-accent shadow-card ring-1 ring-line-control' : 'text-muted',
             )
           }

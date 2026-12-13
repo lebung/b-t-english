@@ -179,7 +179,7 @@ function OfflineView({
     <>
       {/* Việc chính của bài chưa chấm: xin AI nhận xét (ngoại tuyến thì khóa, ghi Cần mạng) */}
       <Card className="space-y-3" data-testid="writing-analyze">
-        <p className="flex items-center gap-2 text-sm font-medium">
+        <p className="flex items-center gap-2 text-body font-medium">
           <Sparkles className="size-4 text-accent" /> Muốn nhận xét chi tiết?
         </p>
         <Button
@@ -200,7 +200,7 @@ function OfflineView({
             <OfflineCheckHelp />
           </span>
         </div>
-        <p className="mb-3 text-sm text-muted">
+        <p className="mb-3 text-body text-muted">
           Các mục này được đo tự động, không dùng AI. Chúng không phát hiện hết lỗi ngữ pháp – hãy dùng gợi ý để tự rà
           soát bài.
         </p>
@@ -208,11 +208,11 @@ function OfflineView({
       </Card>
       {selfCorrect}
       <details className="rounded-card border border-line bg-surface p-4">
-        <summary className="cursor-pointer text-sm font-semibold text-muted">Bài gốc</summary>
+        <summary className="cursor-pointer text-body font-semibold text-muted">Bài gốc</summary>
         <p className="mt-3 whitespace-pre-wrap break-words leading-loose">{s.originalText}</p>
       </details>
       <details className="rounded-card border border-line bg-surface p-4">
-        <summary className="cursor-pointer text-sm font-semibold text-muted">Số đo bài viết</summary>
+        <summary className="cursor-pointer text-body font-semibold text-muted">Số đo bài viết</summary>
         <div className="mt-3">
           <MetricsPanel metrics={s.metrics} />
         </div>
@@ -291,7 +291,7 @@ function FeedbackView({
                 </span>
               )}
             </div>
-            <p className="text-sm leading-relaxed">{fb.overallComment}</p>
+            <p className="text-body leading-relaxed">{fb.overallComment}</p>
           </div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2">
@@ -362,7 +362,7 @@ function FeedbackView({
       <SectionTitle>Lỗi sai ({fb.errors.length})</SectionTitle>
       {fb.errors.length === 0 ? (
         <Card>
-          <p className="flex items-center gap-2 text-sm text-success">
+          <p className="flex items-center gap-2 text-body text-success">
             <CheckCircle2 className="size-4" /> Không phát hiện lỗi – tuyệt vời!
           </p>
         </Card>
@@ -384,7 +384,7 @@ function FeedbackView({
                     setTab('marked')
                   }}
                   className={cx(
-                    'w-full rounded-card border p-3 text-left text-sm',
+                    'w-full rounded-card border p-3 text-left text-body',
                     selected === i ? 'border-accent bg-accent/10' : 'border-line bg-surface',
                   )}
                 >
@@ -408,7 +408,7 @@ function FeedbackView({
           <SectionTitle>Diễn đạt tự nhiên hơn</SectionTitle>
           <ul className="space-y-2">
             {fb.naturalAlternatives.map((a, i) => (
-              <li key={i} className="rounded-card border border-line bg-surface p-3 text-sm">
+              <li key={i} className="rounded-card border border-line bg-surface p-3 text-body">
                 <span className="text-muted">{a.original}</span> →{' '}
                 <span className="font-medium text-accent">{a.better}</span>
                 <p className="mt-1 text-caption text-faint">{a.why}</p>
@@ -442,7 +442,7 @@ function FeedbackView({
               return (
                 <li
                   key={v.word}
-                  className="flex items-start justify-between gap-2 rounded-card border border-line bg-surface p-3 text-sm"
+                  className="flex items-start justify-between gap-2 rounded-card border border-line bg-surface p-3 text-body"
                 >
                   <div className="min-w-0">
                     <span className="font-semibold">{v.word}</span> <span className="text-muted">– {v.meaningVi}</span>
@@ -488,7 +488,7 @@ function FeedbackView({
       )}
 
       <details className="mt-3 rounded-card border border-line bg-surface p-4">
-        <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-muted">
+        <summary className="flex cursor-pointer items-center gap-2 text-body font-semibold text-muted">
           <ListChecks className="size-4" /> Danh sách tự kiểm tra trong máy
         </summary>
         <div className="mt-3">
@@ -496,7 +496,7 @@ function FeedbackView({
         </div>
       </details>
       <details className="rounded-card border border-line bg-surface p-4">
-        <summary className="cursor-pointer text-sm font-semibold text-muted">Số đo bài viết</summary>
+        <summary className="cursor-pointer text-body font-semibold text-muted">Số đo bài viết</summary>
         <div className="mt-3">
           <MetricsPanel metrics={s.metrics} />
         </div>
@@ -550,7 +550,7 @@ function SelfCorrect({
     <Card className="space-y-3" data-testid="writing-self-correct">
       <div>
         <h2 className="font-semibold">{WRITING_TEXT.vi.selfCorrectTitle}</h2>
-        <p className="text-sm text-muted">
+        <p className="text-body text-muted">
           {fb
             ? 'Tự sửa lỗi mà không chép bản sửa – đây là cách nhanh nhất để không lặp lại lỗi.'
             : 'Đọc lại bài theo danh sách kiểm tra và cải thiện bài viết.'}
@@ -566,7 +566,7 @@ function SelfCorrect({
       />
       <div className="flex items-center justify-between gap-2">
         {s.selfCorrectedText !== null && !changed ? (
-          <span className="text-sm text-success">Đã lưu bản sửa</span>
+          <span className="text-body text-success">Đã lưu bản sửa</span>
         ) : !changed ? (
           // Duyệt GĐ4: nút bị khóa có lý do
           <span className="text-footnote text-muted">Sửa ít nhất một chỗ để kiểm tra</span>
@@ -592,7 +592,7 @@ function SelfCorrect({
 
       {fixes && errors.length > 0 && pct !== null && (
         <div className="space-y-3 rounded-card border border-line bg-surface-2 p-3">
-          <div className="flex items-center justify-between gap-2 text-sm">
+          <div className="flex items-center justify-between gap-2 text-body">
             <span>
               Đã sửa {fixes.fixed.length}/{errors.length} lỗi <Chip>ước lượng thô</Chip>
             </span>
@@ -600,7 +600,7 @@ function SelfCorrect({
           </div>
           <ProgressBar value={pct} tone={pct >= 0.8 ? 'success' : 'accent'} />
           {fixes.remaining.length > 0 && (
-            <ul className="space-y-1 text-sm">
+            <ul className="space-y-1 text-body">
               {fixes.remaining.map((i) => {
                 const e = errors[i]
                 return e ? (
@@ -612,7 +612,7 @@ function SelfCorrect({
             </ul>
           )}
           {recheck?.ai && (
-            <div className="space-y-2 border-t border-line pt-3 text-sm">
+            <div className="space-y-2 border-t border-line pt-3 text-body">
               <div className="flex items-center gap-2">
                 <Chip tone="accent">
                   <Sparkles className="size-3" /> AI
@@ -632,7 +632,7 @@ function SelfCorrect({
         </div>
       )}
       {view.revisionDiff && (
-        <details className="rounded-card border border-line p-3 text-sm">
+        <details className="rounded-card border border-line p-3 text-body">
           <summary className="cursor-pointer text-muted">So sánh bản sửa với bản đầu</summary>
           <DiffView ops={view.revisionDiff} className="mt-2" />
         </details>

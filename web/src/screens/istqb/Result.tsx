@@ -150,7 +150,7 @@ function VerifyQuestion({
         ))}
       </div>
       {done && (
-        <p className={cx('text-sm', correct ? 'text-success' : 'text-danger')} data-testid="istqb-check-result">
+        <p className={cx('text-body', correct ? 'text-success' : 'text-danger')} data-testid="istqb-check-result">
           {correct
             ? 'Đúng – một dấu hiệu bạn hiểu khái niệm (đã lưu làm bằng chứng).'
             : 'Chưa đúng – khái niệm này cần học lại (đã lưu làm bằng chứng).'}{' '}
@@ -189,7 +189,7 @@ function ItemExtra({
     <div className="space-y-3">
       {d && (
         <div
-          className="space-y-2 rounded-card border border-accent/40 bg-accent/5 p-3 text-sm leading-relaxed"
+          className="space-y-2 rounded-card border border-accent/40 bg-accent/5 p-3 text-body leading-relaxed"
           data-testid={`istqb-deep-${index}`}
         >
           <p className="flex items-center gap-1.5 text-caption font-semibold text-accent">
@@ -428,19 +428,19 @@ export default function IstqbResult() {
             <XCircle className="size-10 shrink-0 text-danger" />
           )}
           <div className="min-w-0 flex-1">
-            <div className="font-display text-3xl font-semibold" data-testid="istqb-score">
+            <div className="font-display text-display font-semibold" data-testid="istqb-score">
               {a.score}/{a.maxScore}
-              <span className="ml-2 text-lg text-muted">{pct}%</span>
+              <span className="ml-2 text-body-lg text-muted">{pct}%</span>
             </div>
             {outcome.label ? (
               <div
-                className={cx('text-sm font-semibold', outcome.passed ? 'text-success' : 'text-danger')}
+                className={cx('text-body font-semibold', outcome.passed ? 'text-success' : 'text-danger')}
                 data-testid="istqb-outcome"
               >
                 {outcome.label} · cần {a.config.passScore}/{a.maxScore}
               </div>
             ) : (
-              <div className="text-sm font-semibold text-info">{modeLabel(a)}</div>
+              <div className="text-body font-semibold text-info">{modeLabel(a)}</div>
             )}
           </div>
         </div>
@@ -450,7 +450,7 @@ export default function IstqbResult() {
         {cmp && (
           <p
             className={cx(
-              'mt-2 flex items-center gap-1.5 rounded-control px-2.5 py-1.5 text-sm font-medium',
+              'mt-2 flex items-center gap-1.5 rounded-control px-2.5 py-1.5 text-body font-medium',
               cmp.tone === 'up'
                 ? 'bg-success/10 text-success'
                 : cmp.tone === 'down'
@@ -507,8 +507,8 @@ export default function IstqbResult() {
       <SectionTitle>{RESULT_TEXT.reviewTitle}</SectionTitle>
       {running ? (
         <Card tone="warning">
-          <p className="text-sm font-semibold">Đang có bài thi chưa nộp</p>
-          <p className="mt-1 text-sm text-muted">
+          <p className="text-body font-semibold">Đang có bài thi chưa nộp</p>
+          <p className="mt-1 text-body text-muted">
             Đáp án và giải thích của các bài cũ tạm ẩn để bằng chứng "câu chưa gặp" luôn trung thực. Nộp hoặc hủy bài đó
             rồi xem lại.
           </p>
@@ -639,7 +639,7 @@ export default function IstqbResult() {
       </Card>
 
       <details className="group rounded-card border border-line bg-surface shadow-card" data-testid="istqb-analysis">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 py-3 text-body font-semibold [&::-webkit-details-marker]:hidden">
           <BarChart3 className="size-4 shrink-0 text-muted" />
           <span className="flex-1">{RESULT_TEXT.analysisTitle}</span>
           <ChevronDown className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
@@ -691,7 +691,7 @@ export default function IstqbResult() {
             {b.pressure.lateAnswered === 0 &&
               b.changedCorrectToWrong === 0 &&
               b.fastWrong === 0 &&
-              data.memory.repeated === 0 && <p className="text-sm text-muted">Không có điểm gì đáng chú ý.</p>}
+              data.memory.repeated === 0 && <p className="text-body text-muted">Không có điểm gì đáng chú ý.</p>}
           </div>
 
           <h3 className="text-footnote font-semibold text-muted">Theo chương</h3>
@@ -736,7 +736,7 @@ export default function IstqbResult() {
                   <li key={w.lo}>
                     <Link
                       to={`/istqb/learn/${w.lo}`}
-                      className="flex min-h-12 items-center gap-3 rounded-control px-2 py-2 text-sm active:bg-surface-2"
+                      className="flex min-h-12 items-center gap-3 rounded-control px-2 py-2 text-body active:bg-surface-2"
                     >
                       {/* Tên tiếng Việt là chính, mã LO là phụ (PLAN 2.8) */}
                       <span className="min-w-0 flex-1">

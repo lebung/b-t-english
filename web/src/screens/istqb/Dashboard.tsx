@@ -130,7 +130,7 @@ function Kpi({
         <span className="line-clamp-2 min-w-0 break-words">{label}</span>
       </div>
       {value === null ? (
-        <div className="mt-1.5 py-1 text-sm text-muted">{NO_DATA}</div>
+        <div className="mt-1.5 py-1 text-body text-muted">{NO_DATA}</div>
       ) : (
         <div
           className={cx(
@@ -192,7 +192,7 @@ export function ReadinessPanel({ r, id }: { r: ReadinessResult; id?: string }) {
           </div>
         </div>
         {status.insufficient ? (
-          <p className="text-sm text-muted" data-testid="istqb-readiness-level">
+          <p className="text-body text-muted" data-testid="istqb-readiness-level">
             {status.label}
           </p>
         ) : (
@@ -239,7 +239,7 @@ export function ReadinessPanel({ r, id }: { r: ReadinessResult; id?: string }) {
             <p className="flex items-center gap-1.5 text-caption font-semibold text-muted">
               <AlertTriangle className="size-3.5 text-warning" /> Rủi ro còn lại
             </p>
-            <ul className="mt-1 space-y-1 text-sm">
+            <ul className="mt-1 space-y-1 text-body">
               {r.risks.map((e) => (
                 <li key={e} className="flex gap-2">
                   <span className="mt-2 size-1.5 shrink-0 rounded-full bg-warning" />
@@ -253,7 +253,7 @@ export function ReadinessPanel({ r, id }: { r: ReadinessResult; id?: string }) {
           <summary className="flex min-h-11 cursor-pointer items-center gap-1.5 text-caption font-semibold text-muted">
             <ScrollText className="size-3.5" /> Bằng chứng ({r.evidence.length})
           </summary>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-body text-muted">
             {r.evidence.map((e) => (
               <li key={e}>{e}</li>
             ))}
@@ -271,7 +271,7 @@ export function ReadinessPanel({ r, id }: { r: ReadinessResult; id?: string }) {
 function NoStandardCard({ onStart }: { onStart: () => void }) {
   return (
     <div className="rounded-card border border-line bg-surface p-3" data-testid="istqb-stats-empty">
-      <p className="text-sm font-semibold">Chưa có đề chuẩn 40 câu</p>
+      <p className="text-body font-semibold">Chưa có đề chuẩn 40 câu</p>
       <p className="mt-0.5 text-caption text-muted">
         Điểm trung bình, tỉ lệ đạt và mức cải thiện chỉ tính đề chuẩn. Làm một đề để có điểm xuất phát.
       </p>
@@ -285,7 +285,7 @@ function NoStandardCard({ onStart }: { onStart: () => void }) {
 // Số lớn của ô hành vi; chưa có thì ghi "Chưa có dữ liệu" cỡ thường
 function Big({ value }: { value: string | number | null }) {
   return value === null ? (
-    <dd className="py-1 text-sm text-muted">{NO_DATA}</dd>
+    <dd className="py-1 text-body text-muted">{NO_DATA}</dd>
   ) : (
     <dd className="font-display text-subtitle font-semibold tabular-nums">{value}</dd>
   )
@@ -509,7 +509,7 @@ function DashboardBody() {
             id="an-trend"
           >
             {points.length === 0 ? (
-              <p className="text-sm text-muted">Không có bài nào trong bộ lọc này.</p>
+              <p className="text-body text-muted">Không có bài nào trong bộ lọc này.</p>
             ) : (
               <>
                 <TrendChart points={points} onOpen={(id) => navigate(`/istqb/result/${id}`)} />
@@ -519,7 +519,7 @@ function DashboardBody() {
           </Panel>
 
           <Panel title="Hành vi làm bài" icon={Activity} tone="info" testId="istqb-behaviour" id="an-behaviour">
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-body">
               <div>
                 <dt className="text-caption text-muted">Thời gian TB mỗi câu</dt>
                 <Big value={bh.avgTimeSec === null ? null : `${bh.avgTimeSec}s`} />
@@ -554,7 +554,7 @@ function DashboardBody() {
             {(bh.repeatedlySkipped.length > 0 || bh.oftenChanged.length > 0) && (
               <div className="mt-3 space-y-3 border-t border-line pt-3">
                 {bh.repeatedlySkipped.length > 0 && (
-                  <div className="space-y-1 text-sm">
+                  <div className="space-y-1 text-body">
                     <div className="text-caption font-semibold text-muted">Câu bị bỏ trống nhiều lần</div>
                     {bh.repeatedlySkipped.map((x) => (
                       <div key={x.qid} className="flex justify-between gap-2">
@@ -567,7 +567,7 @@ function DashboardBody() {
                   </div>
                 )}
                 {bh.oftenChanged.length > 0 && (
-                  <div className="space-y-1 text-sm">
+                  <div className="space-y-1 text-body">
                     <div className="text-caption font-semibold text-muted">Câu hay đổi đáp án</div>
                     {bh.oftenChanged.map((x) => (
                       <div key={x.qid} className="flex justify-between gap-2">
@@ -596,7 +596,7 @@ function DashboardBody() {
             }
           >
             {data.terminology.answered === 0 ? (
-              <p className="text-sm text-muted">{NO_DATA}: chưa luyện thuật ngữ nào.</p>
+              <p className="text-body text-muted">{NO_DATA}: chưa luyện thuật ngữ nào.</p>
             ) : (
               <>
                 <p className="font-display text-title font-semibold tabular-nums">
@@ -694,7 +694,7 @@ function DashboardBody() {
           >
             {/* relative: chữ sr-only (position: absolute) của ô trống nằm trong vùng cuộn, không kéo rộng cả trang */}
             <div className="relative -mx-4 overflow-x-auto px-4">
-              <table className="w-max min-w-full text-sm" data-testid="istqb-chapter-trend">
+              <table className="w-max min-w-full text-body" data-testid="istqb-chapter-trend">
                 <thead className="text-left text-caption text-muted">
                   <tr>
                     <th className="sticky left-0 bg-surface py-1.5 pr-2 font-medium">Ngày</th>
@@ -763,7 +763,7 @@ function DashboardBody() {
                   aria-pressed={chapter === c}
                   onClick={() => setChapter(c)}
                   className={cx(
-                    'min-h-11 shrink-0 rounded-full border px-3.5 text-sm',
+                    'min-h-11 shrink-0 rounded-full border px-3.5 text-body',
                     chapter === c ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line text-muted',
                   )}
                 >
@@ -778,7 +778,7 @@ function DashboardBody() {
                   <li key={t.key} className="flex items-start gap-3 px-1 py-2">
                     <span className="w-9 shrink-0 pt-0.5 font-mono text-caption text-muted">{t.key}</span>
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm">
+                      <div className="text-body">
                         {sectionLabel(t.key, 'name')}{' '}
                         <span className="text-caption text-muted">· {t.los.length} LO</span>
                       </div>
@@ -835,7 +835,7 @@ function DashboardBody() {
             }
           >
             {lo.shown.length === 0 && (
-              <p className="pb-2 text-sm text-muted">
+              <p className="pb-2 text-body text-muted">
                 {NO_DATA}: chưa làm câu nào {chapter ? `của ${chapterLabel(chapter, 'short')}` : ''}.
               </p>
             )}
@@ -868,7 +868,7 @@ function DashboardBody() {
                       onClick={() => navigate(`/istqb/learn/${l.lo}`)}
                       className="min-w-0 flex-1 rounded-control py-2 pr-1 text-left active:bg-surface-2"
                     >
-                      <p className="line-clamp-2 text-sm font-semibold">{loName(l.lo).title}</p>
+                      <p className="line-clamp-2 text-body font-semibold">{loName(l.lo).title}</p>
                       <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                         <span className="text-caption tabular-nums text-muted">{l.lo}</span>
                         <span className="text-caption text-muted">{kLabel(l.k)}</span>
@@ -941,7 +941,7 @@ function DashboardBody() {
           >
             {data.critical.length === 0 ? (
               <div className="space-y-2">
-                <p className="text-sm text-muted">
+                <p className="text-body text-muted">
                   Chưa có LO nào đủ bằng chứng để xếp vào lỗ hổng nghiêm trọng (cần ít nhất 2 câu đã làm cho một LO).
                 </p>
                 <Button className="w-full" onClick={() => navigate('/istqb/practice')}>
@@ -959,7 +959,7 @@ function DashboardBody() {
                       data-testid="istqb-critical-lesson"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="line-clamp-2 text-sm font-semibold">{loName(c.lo).title}</p>
+                        <p className="line-clamp-2 text-body font-semibold">{loName(c.lo).title}</p>
                         <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                           <span className="text-caption tabular-nums text-muted">{c.lo}</span>
                           {c.recurring && <Chip tone="danger">sai lặp lại</Chip>}
@@ -993,9 +993,9 @@ function DashboardBody() {
             }
           >
             {data.patterns.length === 0 ? (
-              <p className="text-sm text-muted">{NO_DATA}: chưa nhận ra kiểu lỗi nào lặp lại.</p>
+              <p className="text-body text-muted">{NO_DATA}: chưa nhận ra kiểu lỗi nào lặp lại.</p>
             ) : (
-              <ul className="divide-y divide-line text-sm">
+              <ul className="divide-y divide-line text-body">
                 {data.patterns.slice(0, 8).map((p) => (
                   <li key={p.kind} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <span className="font-medium">{PATTERN_VI[p.kind] ?? p.kind}</span>
@@ -1029,12 +1029,12 @@ function DashboardBody() {
             }
           >
             {data.loTrend.length === 0 && (
-              <p className="text-sm text-muted">
+              <p className="text-body text-muted">
                 Cần ít nhất 4 bài đã nộp (trong bộ lọc hiện tại) để thấy xu hướng theo LO.
               </p>
             )}
             {data.loTrend.length > 0 && loTrend.length === 0 && (
-              <p className="text-sm text-muted">
+              <p className="text-body text-muted">
                 Mỗi LO cần ít nhất 2 câu ở cả hai giai đoạn mới kết luận được xu hướng.
               </p>
             )}
@@ -1045,7 +1045,7 @@ function DashboardBody() {
                     <Chip tone={TREND_VI[t].tone}>{TREND_VI[t].vi}</Chip>
                     <span className="text-caption text-muted">{items.length} LO</span>
                   </div>
-                  <ul className="space-y-1 text-sm">
+                  <ul className="space-y-1 text-body">
                     {items.map((c) => (
                       <li key={c.lo}>
                         <button

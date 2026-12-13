@@ -99,8 +99,14 @@ const DESKTOP_ONLY = [
   '--cefr-',
   '--chevron',
   '--display-font',
-  '--radius-3xl',
   '--shadow-flyout',
+  // Tên bo góc cũ (PLAN 4.4): điện thoại đã xóa ở GĐ6 6.1; máy tính giữ tới khi số đếm của nó về 0
+  '--radius-sm',
+  '--radius-md',
+  '--radius-lg',
+  '--radius-xl',
+  '--radius-2xl',
+  '--radius-3xl',
   // Ô chọn màu nhấn ở Cài đặt máy tính (PLAN 3.8); điện thoại không có bộ chọn màu nhấn
   '--swatch-',
 ]
@@ -143,6 +149,12 @@ describe('token dùng chung giữa máy tính và điện thoại', () => {
       expect(t.get('--radius-control')).toBe('4px')
       expect(t.get('--radius-card')).toBe('8px')
     }
+  })
+
+  it('điện thoại: chỉ còn bo góc theo vai trò, thang bo góc mặc định của Tailwind đã xóa (GĐ6 6.1)', () => {
+    const t = theme(phone)
+    expect([...t.keys()].filter((k) => k.startsWith('--radius-')).sort()).toEqual(['--radius-card', '--radius-control'])
+    expect(read('web/src/styles.css')).toMatch(/--radius-\*:\s*initial;/)
   })
 
   it('--font-sans của điện thoại vẫn có -apple-system (iPhone không có Segoe UI)', () => {
@@ -234,6 +246,10 @@ describe('thang chữ theo vai trò', () => {
       expect(diff).toEqual([])
     })
   }
+
+  it('điện thoại: thang cỡ mặc định của Tailwind (text-xs…9xl) đã xóa, chỉ còn vai trò (GĐ6 6.1)', () => {
+    expect(read('web/src/styles.css')).toMatch(/@theme static \{\s*--text-\*:\s*initial;/)
+  })
 
   it('điện thoại mức "Nhỏ" (gốc 14,4px): chữ không dưới 12px, ô nhập (body-lg) không dưới 16px', () => {
     const { t } = roles(phone)

@@ -105,7 +105,7 @@ function Result({ r }: { r: SectionResult }) {
           <div>
             <div className="text-caption text-muted">Band ước lượng</div>
             <div
-              className="font-display text-5xl font-semibold leading-none text-accent"
+              className="font-display text-display font-semibold leading-none text-accent"
               data-testid="ielts-result-band"
             >
               {fmtBand(r.band)}
@@ -151,7 +151,7 @@ function Result({ r }: { r: SectionResult }) {
           <Criteria list={t.criteria} />
           <Feedback strengths={t.strengthsVi} improve={t.improveVi} />
           {t.upgrades.length > 0 && (
-            <Card className="mt-2 space-y-3 text-sm">
+            <Card className="mt-2 space-y-3 text-body">
               <div className="font-medium">Nâng cấp câu</div>
               {t.upgrades.map((u, i) => (
                 <div key={i} className="space-y-1 border-t border-line pt-2 first:border-0 first:pt-0">
@@ -182,12 +182,12 @@ function Criteria({ list }: { list: CriterionResult[] }) {
       {list.map((c) => (
         <Card key={c.key} className="space-y-1">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-medium">
+            <span className="text-body font-medium">
               {c.name} <span className="text-faint">({c.key})</span>
             </span>
             <Chip tone="accent">{fmtBand(c.band)}</Chip>
           </div>
-          <p className="text-sm text-muted">{c.commentVi}</p>
+          <p className="text-body text-muted">{c.commentVi}</p>
         </Card>
       ))}
     </div>
@@ -197,7 +197,7 @@ function Criteria({ list }: { list: CriterionResult[] }) {
 // Điểm mạnh và việc cần làm để tăng band
 function Feedback({ strengths, improve }: { strengths: string; improve: string }) {
   return (
-    <div className="mt-2 space-y-2 text-sm">
+    <div className="mt-2 space-y-2 text-body">
       <Card>
         <div className="mb-1 font-medium text-success">Điểm mạnh</div>
         <p className="whitespace-pre-line">{strengths}</p>
@@ -234,7 +234,7 @@ function Review({
         ]}
       />
       {shown.map((it) => (
-        <Card key={it.n} className="space-y-2 text-sm">
+        <Card key={it.n} className="space-y-2 text-body">
           <div className="flex flex-wrap items-center gap-2">
             {it.correct ? <CheckCircle2 className="size-4 text-success" /> : <XCircle className="size-4 text-danger" />}
             <span className="font-semibold">{it.n}.</span>
@@ -264,7 +264,7 @@ function Review({
           )}
         </Card>
       ))}
-      {!shown.length && <p className="px-1 text-sm text-muted">Không sai câu nào – xuất sắc!</p>}
+      {!shown.length && <p className="px-1 text-body text-muted">Không sai câu nào – xuất sắc!</p>}
     </div>
   )
 }

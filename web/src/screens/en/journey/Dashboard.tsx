@@ -154,7 +154,7 @@ export default function Dashboard() {
             Sửa hồ sơ
           </button>
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-body">
           <span className="text-muted">Trình độ</span>
           <CefrChip level={profile.overallCefr ?? data.skills[0]?.cefr ?? 'A1'} />
           <ArrowRight className="size-3.5 text-faint" />
@@ -228,7 +228,7 @@ export default function Dashboard() {
       {plan.lessons.length ? (
         <ListCard className="mt-3">
           <RowLink to="/">
-            <span className="block text-sm font-semibold" data-testid="journey-today">
+            <span className="block text-body font-semibold" data-testid="journey-today">
               {T.todayPlan} · Đã xong {plan.doneCount}/{active.length}
             </span>
             <span className="block text-caption text-muted">
@@ -301,19 +301,19 @@ export default function Dashboard() {
           <div className="mb-2 flex items-center gap-2 text-footnote font-semibold text-muted">
             <Lightbulb className="size-4 text-warning" /> Mẹo hôm nay
           </div>
-          <p className="text-sm leading-relaxed">{tip.vi}</p>
+          <p className="text-body leading-relaxed">{tip.vi}</p>
           <p className="mt-1 text-caption italic text-faint">{tip.en}</p>
         </Card>
       </div>
 
       <ListCard className="mt-3">
         <RowLink to="/stats">
-          <span className="flex items-center gap-2 text-sm">
+          <span className="flex items-center gap-2 text-body">
             <BarChart3 className="size-4 text-accent" /> {T.seeStats}
           </span>
         </RowLink>
         <RowLink to="/adventure">
-          <span className="flex items-center gap-2 text-sm">
+          <span className="flex items-center gap-2 text-body">
             <Swords className="size-4 text-accent" /> {T.seeAdventure}
           </span>
         </RowLink>
@@ -337,7 +337,7 @@ function FirstRunSteps({ steps }: { steps: FirstRunStep[] }) {
       {steps.map((s, i) => (
         <li
           key={s.kind}
-          className="flex items-center gap-2 text-sm"
+          className="flex items-center gap-2 text-body"
           data-testid={`journey-start-${s.kind}`}
           data-state={s.state}
         >
