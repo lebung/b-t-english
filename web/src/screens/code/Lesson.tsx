@@ -7,9 +7,10 @@ import { Markdown } from '../../components/Markdown'
 import { Button, Card, Chip, NotFoundState } from '../../components/ui'
 import { BANK, CERT_XP, markReadRows } from '../../lib/cert'
 import { useApp } from '../../store'
-import { useCert } from './parts'
+import { useCert, useNoteTrack } from './parts'
 
 export default function CodeLesson() {
+  useNoteTrack('cert')
   const { area = '' } = useParams()
   const navigate = useNavigate()
   const commit = useApp((s) => s.commit)

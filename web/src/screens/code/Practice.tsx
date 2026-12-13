@@ -2,7 +2,7 @@
 // Lượt luyện chạy ở chế độ tập trung bằng bộ làm bài chung với ISTQB (ExamKit): Kiểm tra từng câu kèm giải thích,
 // Bỏ qua, đánh dấu, lưới câu; lượt lưu trên máy (lq.cert.practice.<user>) để "Làm tiếp" sau khi đổi tab.
 // Kết thúc: trang tổng kết có thẻ điểm, "Xem lại N câu sai" và xem lại từng câu.
-import { ChevronRight, ListChecks, RotateCcw, Shuffle, Target, Timer } from 'lucide-react'
+import { ListChecks, RotateCcw, Shuffle, Target, Timer } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { CERT_AREAS, CERT_EXAM, type CertAreaId } from '@modules/code/shared/cert'
@@ -19,6 +19,8 @@ import {
   ConfirmDialog,
   cx,
   Empty,
+  ListCard,
+  RowLink,
   SectionTitle,
   Segmented,
 } from '../../components/ui'
@@ -38,29 +40,34 @@ import {
   savePractice,
   toggleGiven,
   useCert,
+  useNoteTrack,
   type CertReviewItem,
   type PracticeRun,
 } from './parts'
 
 const COUNTS = ['5', '10', '20', '30'] as const
 
-// Lối vào thi thử (không còn là tab riêng)
+// Lối vào thi thử (không còn là tab riêng): một hàng liên kết như các lối vào khác, không phải thẻ mời thứ hai
 function MockEntry({ running, last }: { running: boolean; last: number | null }) {
   return (
-    <Link
-      to="/code/mock"
-      className="flex items-center gap-3 rounded-card border border-accent/40 bg-accent/10 p-4 active:bg-accent/15"
-    >
-      <Timer className="size-6 shrink-0 text-accent" />
-      <div className="min-w-0 flex-1">
-        <div className="text-sm font-semibold">{running ? 'Làm tiếp bài thi thử' : `Thi thử ${CERT_EXAM.code}`}</div>
-        <div className="text-caption text-muted">
-          {CERT_EXAM.questions} câu · {CERT_EXAM.minutes} phút · đạt từ {CERT_EXAM.passPercent}%
-          {last !== null ? ` · lần trước ${last}%` : ''}
-        </div>
-      </div>
-      <ChevronRight className="size-5 shrink-0 text-accent" />
-    </Link>
+    <ListCard>
+      <RowLink to="/code/mock">
+        <span className="flex items-center gap-3" data-testid="code-mock-entry">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
+            <Timer className="size-4" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-body font-semibold">
+              {running ? 'Làm tiếp bài thi thử' : `Thi thử ${CERT_EXAM.code}`}
+            </span>
+            <span className="block text-caption text-muted">
+              {CERT_EXAM.questions} câu · {CERT_EXAM.minutes} phút · đạt từ {CERT_EXAM.passPercent}%
+              {last !== null ? ` · lần trước ${last}%` : ''}
+            </span>
+          </span>
+        </span>
+      </RowLink>
+    </ListCard>
   )
 }
 
@@ -196,6 +203,7 @@ function Start() {
 }
 
 function Runner() {
+  useNoteTrack('cert')
   const navigate = useNavigate()
   const userId = useApp((s) => s.userId)
   const commit = useApp((s) => s.commit)

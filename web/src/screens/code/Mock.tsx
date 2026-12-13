@@ -11,7 +11,7 @@ import { BY_ID, pickMock, submitMockRows } from '../../lib/cert'
 import { clock } from '../../lib/istqb'
 import { scrollMainToTop } from '../../lib/scroll'
 import { useApp } from '../../store'
-import { CertQuestionView, clearMock, loadMock, saveMock, toggleGiven, type MockRun } from './parts'
+import { CertQuestionView, clearMock, loadMock, saveMock, toggleGiven, useNoteTrack, type MockRun } from './parts'
 
 function Start() {
   const navigate = useNavigate()
@@ -83,6 +83,7 @@ function Start() {
 }
 
 function Runner() {
+  useNoteTrack('cert')
   const navigate = useNavigate()
   const userId = useApp((s) => s.userId)
   const commit = useApp((s) => s.commit)

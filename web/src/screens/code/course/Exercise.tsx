@@ -35,6 +35,7 @@ import {
   type CodeExplanation,
 } from '../../../lib/course/tutor'
 import { client, kv, useApp } from '../../../store'
+import { useNoteTrack } from '../parts'
 import { needsNetwork, useOnline } from '@shared/useOnline'
 import { Drill } from './Drill'
 import { DifficultyMeter, NumberedCode, useCourse } from './parts'
@@ -360,6 +361,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
 }
 
 export default function Exercise() {
+  useNoteTrack('course')
   const { slug = '' } = useParams()
   const { state } = useCourse()
   const view = useMemo(() => exerciseView(slug, state), [slug, state])

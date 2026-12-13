@@ -16,7 +16,13 @@ import {
   type MockRun,
   type PracticeRun,
 } from '../../lib/cert'
+import { noteTrack } from '../../lib/codeTrack'
 import { kv, useApp } from '../../store'
+
+/** Ghi nhớ lộ trình đang mở (Khóa Java hay Luyện thi OCP) để trang Hôm nay ưu tiên lộ trình vừa làm (PLAN UX 5.1). */
+export function useNoteTrack(track: 'course' | 'cert') {
+  useEffect(() => noteTrack(kv, track), [track])
+}
 
 // Tiến độ chứng chỉ (mọi máy) từ cache đồng bộ
 export function useCert() {
