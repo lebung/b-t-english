@@ -105,8 +105,8 @@ export function RuntimeCard({
             <p className="text-body text-muted">
               {status.error ??
                 L(
-                  `To run programs, B&T English needs Java (OpenJDK 21 from Adoptium, about ${mb(status.downloadBytes)}, downloaded once). Exercises that do not run code work without it.`,
-                  `Để chạy chương trình, B&T English cần Java (OpenJDK 21 của Adoptium, khoảng ${mb(status.downloadBytes)}, chỉ tải một lần). Các bài không cần chạy code vẫn làm được ngay.`,
+                  `To run programs, the app needs Java (OpenJDK 21 from Adoptium, about ${mb(status.downloadBytes)}, downloaded once). Exercises that do not run code work without it.`,
+                  `Để chạy chương trình, ứng dụng cần Java (OpenJDK 21 của Adoptium, khoảng ${mb(status.downloadBytes)}, chỉ tải một lần). Các bài không cần chạy code vẫn làm được ngay.`,
                 )}
             </p>
             <div className="flex flex-wrap gap-2">

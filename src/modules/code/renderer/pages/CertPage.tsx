@@ -12,6 +12,7 @@ import { certNextStep } from '../../shared/cert'
 import { loadMockRun, loadPracticeRun, mockAnswered, mockSecondsLeft } from '../certRuns'
 import { CodeNextStep } from '../components/CodeNextStep'
 import { pickCodeStep } from '../home'
+import { CERT_SOURCE_VI } from '../lessonText'
 
 // Trang chủ luyện thi chứng chỉ Java
 export default function CertPage() {
@@ -209,7 +210,7 @@ export default function CertPage() {
             {L('Official exam page', 'Trang chính thức của Oracle')} <ExternalLink className="size-3" />
           </button>
         </p>
-        <p>{data.source}</p>
+        <p>{L(data.source, CERT_SOURCE_VI)}</p>
       </footer>
     </div>
   )

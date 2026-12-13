@@ -6,6 +6,7 @@ import { useL } from '@/i18n'
 import type { CertQuestionView } from '../../shared/cert'
 import { CodeBlock } from './JavaCode'
 import { RichText } from './parts'
+import { looksLikeCode } from '../lessonText'
 
 /** Khóa chữ của phương án thứ i: a, b, c… (dùng cho phím tắt và ô chữ cái) */
 export const certOptionKey = (i: number) => String.fromCharCode(97 + i)
@@ -88,7 +89,13 @@ export function CertQuestionCard({
         options={q.options.map((text, i) => ({
           key: certOptionKey(i),
           testId: `cert-option-${i}`,
-          text: q.code ? <span className="font-code text-footnote break-words whitespace-pre-wrap">{text}</span> : text,
+          // Chữ đơn cách chỉ cho đáp án là code/output; đáp án câu văn dùng chữ thường (d-code-09)
+          text:
+            q.code && looksLikeCode(text) ? (
+              <span className="font-code text-body break-words whitespace-pre-wrap">{text}</span>
+            ) : (
+              text
+            ),
         }))}
         select={q.choose}
         selected={selected.map(certOptionKey)}

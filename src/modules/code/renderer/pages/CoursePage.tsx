@@ -21,7 +21,8 @@ const TONE: Record<ExerciseCard['status'], string> = {
   done: 'border-success/50 bg-success/5',
   known: 'border-info/40 bg-info/5',
   open: 'border-accent/60 bg-accent/5 hover:border-accent',
-  locked: 'border-line opacity-60',
+  // Bài khóa: tiêu đề vẫn đọc được (chữ phụ), chỉ nhãn khái niệm và thanh tiến độ mờ đi (d-code-16)
+  locked: 'border-line bg-surface',
 }
 
 // Một ô bài tập trên bản đồ
@@ -44,7 +45,7 @@ function Node({ e, onOpen }: { e: ExerciseCard; onOpen: () => void }) {
     >
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <div className="leading-snug font-semibold">{e.name}</div>
+          <div className={cx('leading-snug font-semibold', locked && 'text-muted')}>{e.name}</div>
           {/* Tên tiếng Anh chỉ khi khác tên hiển thị (như bài luyện thêm) */}
           {e.nameEn !== e.name && <div className="truncate text-caption text-muted">{e.nameEn}</div>}
         </div>
@@ -58,7 +59,7 @@ function Node({ e, onOpen }: { e: ExerciseCard; onOpen: () => void }) {
           <Play className="size-4 shrink-0 text-accent" />
         )}
       </div>
-      <div className="flex flex-wrap gap-1">
+      <div className={cx('flex flex-wrap gap-1', locked && 'opacity-60')}>
         {e.concepts.map((c) => (
           <span key={c.slug} className="rounded-control bg-surface-3 px-1.5 py-px text-caption text-muted">
             {c.name}
@@ -66,7 +67,7 @@ function Node({ e, onOpen }: { e: ExerciseCard; onOpen: () => void }) {
         ))}
       </div>
       {/* Thanh tiến độ dính đáy thẻ: các thẻ cùng hàng thẳng nhau dù nhãn một hay hai dòng */}
-      <div className="mt-auto flex items-center gap-2 text-caption text-muted">
+      <div className={cx('mt-auto flex items-center gap-2 text-caption text-muted', locked && 'opacity-60')}>
         <ProgressBar value={e.bestTasks} max={e.tasks || 1} className="h-1 flex-1" tone="success" />
         {e.bestTasks}/{e.tasks}
         {e.status === 'known' && <span className="text-info">{L('known', 'đã biết')}</span>}
@@ -274,7 +275,7 @@ export default function CoursePage() {
           </button>
           {p.done + p.known === p.total && (
             <span className="ml-auto font-medium text-success">
-              {L('Track complete!', 'Đã hoàn thành cả lộ trình!')}
+              {L('Course complete!', `Đã hoàn thành cả ${NAMES.code.course.vi}!`)}
             </span>
           )}
         </div>

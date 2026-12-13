@@ -1,11 +1,25 @@
-// Trình render Markdown nhỏ cho bài học của track (tiêu đề, danh sách, bảng, khối mã Java)
-import { ExternalLink, Info } from 'lucide-react'
+// Trình render Markdown nhỏ cho bài học của track (tiêu đề, danh sách, bảng, khối mã Java).
+// Chữ đơn cách chỉ dành cho code (PLAN 5.4): tiêu đề trong bài dùng chữ thường; chữ đậm/nghiêng chứa mã vẫn
+// hiện mã thành chip, không lộ dấu backtick (d-code-07). Đoạn "**Bẫy thường gặp …**" ngay trước một danh sách
+// thành khung cảnh báo riêng (d-code-06).
+import { ExternalLink, Info, TriangleAlert } from 'lucide-react'
 import { Fragment, type ReactNode } from 'react'
+import { Callout, cx } from '@/components/ui'
 import { api } from '@/lib/api'
-import { parseMarkdown, type MdBlock } from '@shared/markdown'
+import { parseMarkdown } from '@shared/markdown'
+import { groupCallouts, headingTitle, type MdDisplayBlock } from '../mdBlocks'
 import { CodeBlock } from './JavaCode'
 
-type Block = MdBlock
+type Block = MdDisplayBlock
+
+/** Tùy chọn khi dựng bài đọc dài. */
+interface BlockOpts {
+  /** Cấp tiêu đề Markdown thành mục của ReadingLayout (data-reading-section); thường 2 (##) */
+  tocLevel?: number
+  /** Class thêm cho khối chữ chạy (đoạn, danh sách, tiêu đề, trích dẫn, khung cảnh báo), ví dụ max-w-reading;
+   *  khối mã và bảng không nhận class này nên được rộng hơn */
+  prose?: string
+}
 
 // Mở liên kết ngoài bằng trình duyệt hệ thống
 function openLink(url: string) {
@@ -24,12 +38,26 @@ function Inline({ text, refs }: { text: string; refs: Map<string, string> }): Re
     const key = k++
     if (m[2] !== undefined)
       parts.push(
-        <code key={key} className="rounded-control bg-surface-3 px-1 py-px font-code text-[0.88em]">
+        <code
+          key={key}
+          className="rounded-control box-decoration-clone bg-surface-3 px-1 py-px font-code text-[0.88em]"
+        >
           {m[2].trim()}
         </code>,
       )
-    else if (m[3] ?? m[4]) parts.push(<strong key={key}>{m[3] ?? m[4]}</strong>)
-    else if (m[5] ?? m[6]) parts.push(<em key={key}>{m[5] ?? m[6]}</em>)
+    // Chữ đậm/nghiêng có thể chứa mã hay liên kết: phân tích tiếp bên trong
+    else if (m[3] ?? m[4])
+      parts.push(
+        <strong key={key}>
+          <Inline text={(m[3] ?? m[4])!} refs={refs} />
+        </strong>,
+      )
+    else if (m[5] ?? m[6])
+      parts.push(
+        <em key={key}>
+          <Inline text={(m[5] ?? m[6])!} refs={refs} />
+        </em>,
+      )
     else if (m[7] !== undefined) {
       const url = m[8] ?? refs.get((m[9] || m[7]).toLowerCase())
       parts.push(
@@ -56,27 +84,55 @@ function Inline({ text, refs }: { text: string; refs: Map<string, string> }): Re
 }
 
 // Vẽ các khối Markdown
-function Blocks({ blocks, refs }: { blocks: Block[]; refs: Map<string, string> }) {
+function Blocks({ blocks, refs, opts }: { blocks: Block[]; refs: Map<string, string>; opts?: BlockOpts }) {
   return (
     <>
       {blocks.map((b, i) => {
         switch (b.t) {
           case 'h': {
+            // Chữ thường, không dùng font tiêu đề của chế độ (Lập trình là chữ đơn cách) – d-code-09
             const cls =
               b.level <= 1
-                ? 'font-display text-2xl font-semibold'
+                ? 'text-title font-semibold text-balance'
                 : b.level === 2
-                  ? 'mt-6 font-display text-lg font-semibold'
+                  ? 'mt-6 text-subtitle font-semibold text-balance'
                   : 'mt-4 font-semibold'
+            const section = opts?.tocLevel === b.level
             return (
-              <div key={i} className={cls} role="heading" aria-level={Math.min(6, b.level + 1)}>
+              <div
+                key={i}
+                className={cx(cls, opts?.prose)}
+                role="heading"
+                aria-level={Math.min(6, b.level + 1)}
+                data-reading-section={section ? '' : undefined}
+                data-reading-title={section ? headingTitle(b.text) : undefined}
+              >
                 <Inline text={b.text} refs={refs} />
               </div>
             )
           }
+          case 'callout':
+            return (
+              <Callout
+                key={i}
+                tone="warning"
+                icon={TriangleAlert}
+                title={b.title}
+                className={opts?.prose}
+                testId="md-callout-trap"
+              >
+                <ul className="list-disc space-y-1 pl-5">
+                  {b.list.items.map((it, j) => (
+                    <li key={j}>
+                      <Inline text={it.text} refs={refs} />
+                    </li>
+                  ))}
+                </ul>
+              </Callout>
+            )
           case 'p':
             return (
-              <p key={i} className="leading-relaxed">
+              <p key={i} className={cx('leading-relaxed', opts?.prose)}>
                 <Inline text={b.text} refs={refs} />
               </p>
             )
@@ -93,7 +149,7 @@ function Blocks({ blocks, refs }: { blocks: Block[]; refs: Map<string, string> }
             )
           case 'quote':
             return (
-              <blockquote key={i} className="border-l-4 border-line-strong pl-4 text-muted">
+              <blockquote key={i} className={cx('border-l-4 border-line-strong pl-4 text-muted', opts?.prose)}>
                 <Markdown text={b.body} />
               </blockquote>
             )
@@ -127,13 +183,16 @@ function Blocks({ blocks, refs }: { blocks: Block[]; refs: Map<string, string> }
           case 'list': {
             const Tag = b.ordered ? 'ol' : 'ul'
             return (
-              <Tag key={i} className={b.ordered ? 'list-decimal space-y-1 pl-6' : 'list-disc space-y-1 pl-6'}>
+              <Tag
+                key={i}
+                className={cx(b.ordered ? 'list-decimal space-y-1 pl-6' : 'list-disc space-y-1 pl-6', opts?.prose)}
+              >
                 {b.items.map((it, j) => (
                   <li key={j} className="leading-relaxed">
                     <Inline text={it.text} refs={refs} />
                     {it.children.length > 0 && (
                       <div className="mt-1 space-y-2">
-                        <Blocks blocks={it.children} refs={refs} />
+                        <Blocks blocks={groupCallouts(it.children)} refs={refs} />
                       </div>
                     )}
                   </li>
@@ -148,11 +207,28 @@ function Blocks({ blocks, refs }: { blocks: Block[]; refs: Map<string, string> }
 }
 
 // Hiển thị văn bản Markdown
-export function Markdown({ text, className }: { text: string; className?: string }) {
+export function Markdown({
+  text,
+  className,
+  tocLevel,
+  prose,
+  dropTitle,
+}: {
+  text: string
+  className?: string
+  /** Tiêu đề cấp này thành mục của ReadingLayout */
+  tocLevel?: number
+  /** Class cho khối chữ chạy (xem BlockOpts.prose) */
+  prose?: string
+  /** Bỏ tiêu đề "# …" đứng đầu bài (trang đã có tiêu đề) */
+  dropTitle?: boolean
+}) {
   const { blocks, refs } = parseMarkdown(text)
+  const first = blocks[0]
+  const shown = dropTitle && first?.t === 'h' && first.level === 1 ? blocks.slice(1) : blocks
   return (
     <div className={className ?? 'space-y-3'}>
-      <Blocks blocks={blocks} refs={refs} />
+      <Blocks blocks={groupCallouts(shown)} refs={refs} opts={{ tocLevel, prose }} />
     </div>
   )
 }

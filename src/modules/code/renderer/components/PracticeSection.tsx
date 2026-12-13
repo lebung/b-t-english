@@ -123,13 +123,13 @@ export function PracticeSection({ items }: { items: PracticeCard[] }) {
                   p.status === 'done'
                     ? 'border-success/50 bg-success/5'
                     : locked
-                      ? 'cursor-not-allowed border-line opacity-60'
+                      ? 'cursor-not-allowed border-line bg-surface'
                       : 'border-line bg-surface hover:border-accent',
                 )}
               >
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">
-                    <div className="leading-snug font-semibold">{p.name}</div>
+                    <div className={cx('leading-snug font-semibold', locked && 'text-muted')}>{p.name}</div>
                     {p.name !== p.nameEn && <div className="truncate text-caption text-muted">{p.nameEn}</div>}
                   </div>
                   {p.status === 'done' ? (
@@ -141,7 +141,7 @@ export function PracticeSection({ items }: { items: PracticeCard[] }) {
                   )}
                 </div>
                 <p className="line-clamp-2 text-caption text-muted">{p.blurb}</p>
-                <div className="mt-auto flex flex-wrap items-center gap-1">
+                <div className={cx('mt-auto flex flex-wrap items-center gap-1', locked && 'opacity-60')}>
                   <DifficultyMeter value={p.difficulty} className="mr-1" />
                   {p.concepts.slice(0, 3).map((c) => (
                     <span key={c.slug} className="rounded-control bg-surface-3 px-1.5 py-px text-caption text-muted">

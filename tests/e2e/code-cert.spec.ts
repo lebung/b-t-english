@@ -51,6 +51,16 @@ test('Java OCP: read a lesson, check a practice question, hand in a mock exam', 
   const before = await codeXp()
   await page.getByTestId('cert-lesson-values').click()
   await expect(page.getByTestId('page-code-cert-lesson')).toBeVisible()
+  // Khung đọc dài dùng chung (PLAN 5.4): mục lục từ các mục "##", tiến độ đọc, "Bẫy thường gặp" thành khung
+  // cảnh báo, chữ đậm chứa mã không lộ dấu backtick, "Đã đọc xong" và "Luyện tập" ở thanh dính đáy
+  const lesson = page.getByTestId('page-code-cert-lesson')
+  await expect(lesson.getByTestId('cert-reading-progress')).toBeVisible()
+  await expect(lesson.locator('[data-reading-section]').first()).toBeAttached()
+  expect(await lesson.getByTestId('md-callout-trap').count()).toBeGreaterThan(0)
+  await expect(lesson.locator('strong', { hasText: '`' })).toHaveCount(0)
+  await expect(lesson.getByTestId('cert-reading-action').getByTestId('cert-mark-read')).toBeInViewport()
+  await expect(lesson.getByTestId('cert-lesson-end')).toBeAttached()
+  await expect(lesson.getByTestId('cert-lesson-next')).toBeAttached()
   await page.getByTestId('cert-mark-read').click()
   await expect(page.getByTestId('cert-mark-read')).toHaveCount(0)
   expect(await codeXp()).toBeGreaterThan(before)
