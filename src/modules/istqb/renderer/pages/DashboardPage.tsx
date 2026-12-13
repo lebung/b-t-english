@@ -413,7 +413,7 @@ function OverviewTab({
             <p className="text-body text-muted">Chưa luyện thuật ngữ nào. Mỗi lượt 10 câu, khoảng 3 phút.</p>
           ) : (
             <>
-              <p className="font-display text-2xl font-semibold tabular-nums">{pct(data.terminology.pct)}</p>
+              <p className="font-display text-subtitle font-semibold tabular-nums">{pct(data.terminology.pct)}</p>
               <p className="text-caption text-muted">
                 {data.terminology.answered} câu · {data.terminology.termsPractised} thuật ngữ ·{' '}
                 {CONFIDENCE[data.terminology.confidence]}

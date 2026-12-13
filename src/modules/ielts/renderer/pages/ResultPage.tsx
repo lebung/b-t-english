@@ -95,7 +95,7 @@ function Result({ r }: { r: SectionResult }) {
           <ScoreRing pct={(r.band / 9) * 100} size={140} threshold={(target / 9) * 100} tone={tone}>
             <span className="text-caption text-muted">Band</span>
             <span
-              className={cx('font-display text-4xl font-semibold tabular-nums', BAND_TEXT[tone])}
+              className={cx('font-display text-display font-semibold tabular-nums', BAND_TEXT[tone])}
               data-testid="ielts-band"
             >
               {fmtBand(r.band)}

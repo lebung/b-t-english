@@ -296,7 +296,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
             <CefrBadge level={story.cefr} />
             {source === 'ai' && <AiBadge estimated={false} />}
           </div>
-          <h1 className="truncate font-display text-2xl font-semibold">{story.title}</h1>
+          <h1 className="truncate font-display text-subtitle font-semibold">{story.title}</h1>
         </div>
         <SegmentedControl<Subs>
           value={subs}
@@ -402,14 +402,14 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
               </span>
             </div>
             {subs === 'off' ? (
-              <p className="text-body-lg text-white/60 italic md:text-lg">
+              <p className="text-body-lg text-white/60 italic">
                 <Volume2 className="mr-1 inline size-4" />
                 {L('Subtitles off – listen carefully…', 'Đã tắt phụ đề – hãy nghe kỹ…')}
               </p>
             ) : (
               <p
                 className={cx(
-                  'min-h-[1.75em] text-lg leading-snug font-normal md:text-subtitle',
+                  'min-h-[1.75em] text-body-lg leading-snug font-normal md:text-subtitle',
                   !speaker && 'text-white/85 italic',
                 )}
               >
@@ -457,7 +457,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
               onClick={(e) => e.stopPropagation()}
               data-testid="cinema-choice"
             >
-              <p className="mb-1 text-center font-display text-subtitle font-semibold text-white md:text-2xl">
+              <p className="mb-1 text-center font-display text-subtitle font-semibold text-white">
                 {scene.choice.prompt}
               </p>
               {choiceOrder.map((optionIndex, i) => {
@@ -522,7 +522,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
               data-testid="cinema-ending"
             >
               <div className="max-w-2xl">
-                <div className="font-display text-4xl font-semibold tracking-[0.2em] md:text-5xl">
+                <div className="font-display text-display font-semibold tracking-[0.2em]">
                   {L('THE END', 'HẾT TRUYỆN')}
                 </div>
                 <div
@@ -531,7 +531,7 @@ function Player({ story, source, initial }: { story: CinemaStory; source: 'built
                 >
                   <Trophy className="size-4" /> {L(ENDING[scene.ending.type].en, ENDING[scene.ending.type].vi)}
                 </div>
-                <p className="mt-4 text-lg">{scene.ending.summaryEn}</p>
+                <p className="mt-4 text-body-lg">{scene.ending.summaryEn}</p>
                 <p className="mt-1 text-body text-white/70">{scene.ending.summaryVi}</p>
                 <div className="mt-4 flex flex-wrap justify-center gap-4 text-body text-white/80">
                   {progress.quizTotal > 0 && (

@@ -225,7 +225,7 @@ function Entry({ word, onSaved }: { word: string; onSaved: () => void }) {
           <div className="flex flex-wrap items-start gap-3">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-display text-3xl font-semibold">{e.word}</h2>
+                <h2 className="font-display text-title font-semibold">{e.word}</h2>
                 {e.cefr && <CefrBadge level={e.cefr} />}
                 {result.source === 'ai' ? (
                   <AiBadge estimated={false} />
@@ -250,7 +250,7 @@ function Entry({ word, onSaved }: { word: string; onSaved: () => void }) {
             <SpeakButton text={e.word} size="sm" />
           </div>
           <div className="mt-5 space-y-3">
-            <p className="text-lg font-medium">{e.meaningVi}</p>
+            <p className="text-body-lg font-medium">{e.meaningVi}</p>
             <p className="text-muted">{e.meaningEn}</p>
             {e.example && (
               <div className="flex items-start gap-2 border-l-2 border-accent/50 pl-3">

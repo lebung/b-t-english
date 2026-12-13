@@ -341,7 +341,7 @@ function Reader({ view }: { view: PassageView }) {
                 <SavedMarkLegend prefs={prefs} update={updatePrefs} show={showLegend} />
               </div>
               <div className="flex items-start justify-between gap-3">
-                <h1 className="font-display text-4xl leading-tight font-semibold tracking-tight">{passage.title}</h1>
+                <h1 className="font-display text-display leading-tight font-semibold tracking-tight">{passage.title}</h1>
                 <div className="flex shrink-0 items-center">
                   <SpeakButton text={passage.title} />
                   <FavoriteButton kind="reading" refId={passage.id} title={passage.title} />
@@ -463,7 +463,7 @@ function Reader({ view }: { view: PassageView }) {
           {phase !== 'reading' && (
             <section id="reading-quiz" className="scroll-mt-6 space-y-4" data-testid="reading-quiz">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-2xl font-semibold">
+                <h2 className="font-display text-subtitle font-semibold">
                   {L('Check your understanding', 'Kiểm tra mức hiểu bài')}
                 </h2>
                 <span className="text-body text-muted tabular-nums">
@@ -646,7 +646,7 @@ function ResultStat({ icon, label, value, sub }: { icon: ReactNode; label: strin
         {icon}
         {label}
       </div>
-      <div className="mt-1 font-display text-2xl font-semibold">{value}</div>
+      <div className="mt-1 font-display text-subtitle font-semibold">{value}</div>
       {sub && <div className="text-caption text-faint">{sub}</div>}
     </div>
   )

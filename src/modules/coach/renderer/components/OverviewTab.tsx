@@ -295,7 +295,7 @@ function InsightCard({ data, offset, onChanged }: { data: CoachOverview; offset:
         <ErrorState error={report.error} compact onRetry={() => void report.reload()} />
       ) : report.data ? (
         <div>
-          <p className="font-display text-lg font-semibold">{report.data.advice.headline}</p>
+          <p className="font-display text-body-lg font-semibold">{report.data.advice.headline}</p>
           <p className="mt-1 mb-4 text-body text-muted">{report.data.advice.summary}</p>
           <RecommendationList items={report.data.advice.recommendations.slice(0, 3)} />
           {report.data.advice.bestStudyTimes.length > 0 && (

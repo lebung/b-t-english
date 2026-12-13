@@ -59,7 +59,7 @@ export default function BookPage() {
             <BookOpen className="size-7" />
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight" data-testid="book-title">
+            <h1 className="font-display text-title leading-tight font-semibold tracking-tight" data-testid="book-title">
               {book.title}
             </h1>
             {book.author && <p className="mt-1 text-muted">{book.author}</p>}

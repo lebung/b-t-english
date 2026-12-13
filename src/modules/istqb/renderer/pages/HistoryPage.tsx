@@ -561,7 +561,7 @@ export default function IstqbHistoryPage() {
               subtitle={`${modeLabel(first)} ${dateVi(first.submittedAt)} → ${modeLabel(lastA)} ${dateVi(lastA.submittedAt)} · thanh mờ là bài đầu`}
             >
               <div className="mb-4 flex flex-wrap items-center gap-4">
-                <span className="font-display text-3xl font-semibold tabular-nums">
+                <span className="font-display text-title font-semibold tabular-nums">
                   <span className="text-faint">{first.pct}%</span> → {lastA.pct}%
                 </span>
                 <Delta value={lastA.pct - first.pct} unit=" điểm %" className="text-body" />

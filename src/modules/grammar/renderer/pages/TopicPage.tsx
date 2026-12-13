@@ -191,7 +191,7 @@ export default function TopicPage() {
           <Card className="flex flex-wrap items-center gap-4">
             <Swords className="size-8 text-accent" />
             <div className="flex-1">
-              <div className="font-display text-lg font-semibold">
+              <div className="font-display text-body-lg font-semibold">
                 {L('Ready to defend the castle?', 'Sẵn sàng giữ lâu đài?')}
               </div>
               <p className="text-body text-muted">

@@ -452,7 +452,7 @@ export function TelegramSettings() {
                 {L(', press Start and send this code:', ', bấm Start rồi gửi mã này:')}
               </p>
               <div
-                className="inline-flex items-center rounded-card border border-line bg-surface-2 px-6 py-3 font-mono text-4xl font-semibold tracking-[0.3em] text-text"
+                className="inline-flex items-center rounded-card border border-line bg-surface-2 px-6 py-3 font-mono text-display font-semibold tracking-[0.3em] text-text"
                 data-testid="tg-pairing-code"
               >
                 {st.pairingCode}

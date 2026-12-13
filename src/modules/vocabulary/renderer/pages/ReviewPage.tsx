@@ -235,7 +235,7 @@ function Flashcard({ card, flipped, onFlip }: { card: DueCard; flipped: boolean;
       <div className="flex flex-col items-center pt-6 text-center">
         <div className="flex max-w-full items-center gap-2">
           <h2
-            className="min-w-0 font-display text-5xl font-semibold tracking-tight [overflow-wrap:anywhere]"
+            className="min-w-0 font-display text-display font-semibold tracking-tight [overflow-wrap:anywhere]"
             data-testid="review-word"
           >
             {card.word}
@@ -350,7 +350,7 @@ function Summary({ results, onMore }: { results: Rated[]; onMore: () => void }) 
       data-testid="review-summary"
     >
       <PartyPopper className="mx-auto size-10 text-accent" />
-      <h2 className="mt-3 font-display text-2xl font-semibold">{L('Session complete!', 'Hoàn thành phiên ôn!')}</h2>
+      <h2 className="mt-3 font-display text-subtitle font-semibold">{L('Session complete!', 'Hoàn thành phiên ôn!')}</h2>
       <p className="mt-1 text-body text-muted">
         {L('Your next reviews are scheduled automatically.', 'Lịch ôn tiếp theo đã được tự động sắp xếp.')}
       </p>

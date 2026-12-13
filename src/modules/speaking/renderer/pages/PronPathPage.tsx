@@ -114,7 +114,7 @@ export default function PronPathPage() {
                           <div className="text-caption font-semibold text-muted">
                             {L('Module', 'Chặng')} {m.order}
                           </div>
-                          <h3 className="font-display text-lg font-semibold">{pronModuleTitle(m, lang)}</h3>
+                          <h3 className="font-display text-body-lg font-semibold">{pronModuleTitle(m, lang)}</h3>
                           <p className="mt-0.5 text-body text-muted">{pronModuleDescription(m, lang)}</p>
                         </div>
                         <div className="flex flex-wrap gap-1">

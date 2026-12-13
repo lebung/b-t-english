@@ -22,7 +22,7 @@ export function WeeklyChart({ days, goal }: { days: DailyStat[]; goal: number })
   return (
     <div ref={ref}>
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
-        <div className="font-display text-2xl font-semibold tabular-nums">
+        <div className="font-display text-subtitle font-semibold tabular-nums">
           {fmt.number(total)}{' '}
           <span className="text-body font-normal text-muted">
             {L('min in the last 7 days', 'phút trong 7 ngày qua')}

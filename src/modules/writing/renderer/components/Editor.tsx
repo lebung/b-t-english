@@ -177,7 +177,7 @@ export function Editor({ prompt, aiAvailable }: { prompt: WritingPromptInfo | nu
                 </span>
               </div>
             )}
-            <h1 className="font-display text-2xl font-semibold">
+            <h1 className="font-display text-subtitle font-semibold">
               {prompt ? prompt.title : L('Free writing', 'Viết tự do')}
             </h1>
             {prompt ? (

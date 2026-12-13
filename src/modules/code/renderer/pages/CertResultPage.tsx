@@ -96,7 +96,7 @@ export default function CertResultPage() {
           <ScoreRing pct={data.percent} size={148} threshold={CERT_EXAM.passPercent}>
             <span
               className={cx(
-                'font-display text-3xl font-semibold tabular-nums',
+                'font-display text-title font-semibold tabular-nums',
                 SCORE_TEXT[toneForPct(data.percent, CERT_EXAM.passPercent)],
               )}
               data-testid="cert-result-percent"
@@ -115,7 +115,7 @@ export default function CertResultPage() {
                 {mins(data.seconds)} / {CERT_EXAM.minutes} {L('min', 'phút')}
               </span>
             </div>
-            <h1 className="font-display text-2xl font-semibold">
+            <h1 className="font-display text-subtitle font-semibold">
               {L('Mock exam', 'Thi thử')} {CERT_EXAM.code}
             </h1>
             {diff !== null && prev && (

@@ -209,7 +209,7 @@ export function LevelsPanel({ onAdded, onOpen }: { onAdded: () => void; onOpen: 
                     title={saved ? L('Open word', 'Mở từ') : L('Look up in the dictionary', 'Tra trong Từ điển')}
                   >
                     <span className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="font-display text-lg font-semibold">{w.word}</span>
+                      <span className="font-display text-body-lg font-semibold">{w.word}</span>
                       {w.ipa && <span className="font-mono text-caption text-muted">{w.ipa}</span>}
                       <span className="text-caption text-faint">{w.pos.map((p) => posLabel(p, lang)).join(', ')}</span>
                     </span>

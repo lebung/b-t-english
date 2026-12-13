@@ -200,7 +200,7 @@ export function App() {
   if (error)
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
-        <h1 className="font-display text-2xl">B&T English</h1>
+        <h1 className="font-display text-subtitle font-normal">B&T English</h1>
         <p className="max-w-md text-muted">{error}</p>
         <Button variant="primary" onClick={load}>
           Thử lại / Retry

@@ -216,7 +216,7 @@ export function PracticePanel({
               <m.icon className="size-6" />
             </div>
             <div className="flex-1">
-              <div className="font-display text-lg font-semibold">{L(m.en, m.vi)}</div>
+              <div className="font-display text-body-lg font-semibold">{L(m.en, m.vi)}</div>
               <p className="text-body text-muted">{L(m.descEn, m.descVi)}</p>
             </div>
             <ArrowRight className="mt-1 size-5 text-faint transition group-hover:translate-x-0.5 group-hover:text-accent" />
@@ -275,10 +275,10 @@ function Session({ rounds, onExit, onAgain }: { rounds: Round[]; onExit: () => v
         data-testid="practice-summary"
       >
         <Trophy className="mx-auto size-10 text-warning" />
-        <h2 className="mt-3 font-display text-2xl font-semibold">{L('Practice complete!', 'Hoàn thành luyện tập!')}</h2>
+        <h2 className="mt-3 font-display text-subtitle font-semibold">{L('Practice complete!', 'Hoàn thành luyện tập!')}</h2>
         <div className="mt-5 flex justify-center">
           <ProgressRing value={results.length ? correct / results.length : 0} size={96} stroke={8}>
-            <span className="text-lg">
+            <span className="text-body-lg">
               {correct}/{results.length}
             </span>
           </ProgressRing>
@@ -420,7 +420,7 @@ function SpellingRound({
           autoComplete="off"
           spellCheck={false}
           aria-label={L('Your answer', 'Câu trả lời')}
-          className="text-center text-lg"
+          className="text-center text-body-lg"
           data-testid="practice-input"
         />
         <Button variant="primary" onClick={check} disabled={answered || !value.trim()}>

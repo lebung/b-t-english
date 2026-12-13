@@ -80,7 +80,7 @@ function QuestColumn({ title, icon, quests, note }: { title: string; icon: React
   return (
     <div className="rounded-card border border-line bg-surface p-5 shadow-card">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 font-display text-lg font-semibold [&>svg]:size-5 [&>svg]:text-accent">
+        <div className="flex items-center gap-2 font-display text-body-lg font-semibold [&>svg]:size-5 [&>svg]:text-accent">
           {icon}
           {title}
         </div>

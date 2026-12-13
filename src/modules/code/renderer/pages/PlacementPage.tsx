@@ -226,7 +226,7 @@ export default function PlacementPage() {
             </div>
             <ProgressBar value={asked} max={MAX_QUESTIONS} />
           </div>
-          <div className="font-display text-lg font-semibold">
+          <div className="font-display text-body-lg font-semibold">
             {L('Topic', 'Chủ đề')}: {current.conceptName}
           </div>
           <Parsons probe={current} onAnswer={answer} />

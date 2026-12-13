@@ -230,7 +230,7 @@ export default function IstqbLearnPage() {
                     {c}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-display text-lg font-semibold">{chapterLabel(c)}</span>
+                    <span className="block font-display text-body-lg font-semibold">{chapterLabel(c)}</span>
                     <span className="block text-caption text-muted tabular-nums">
                       Đã nắm {done}/{all.length}
                       {reviewN > 0 && ` · cần ôn ${reviewN}`}

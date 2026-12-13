@@ -301,7 +301,7 @@ export function RetellPanel({ passageId }: { passageId: string }) {
           <div className="flex flex-wrap items-center gap-6">
             <div>
               <div className="text-caption text-muted">{L('Score', 'Điểm')}</div>
-              <div className="font-display text-3xl font-semibold">
+              <div className="font-display text-title font-semibold">
                 {result.score}
                 <span className="text-body-lg text-muted">/10</span>
               </div>

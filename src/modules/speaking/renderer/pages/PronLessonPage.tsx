@@ -211,7 +211,7 @@ function TheoryLesson({ view, onDone }: { view: PronLessonView; onDone: () => vo
         {view.focusPhonemes.map((p) => (
           <Card key={p.symbol} padding="sm">
             <div className="flex items-baseline justify-between">
-              <span className="font-mono text-2xl text-accent">/{p.symbol}/</span>
+              <span className="font-mono text-subtitle font-normal text-accent">/{p.symbol}/</span>
               <span className="text-body text-muted">{p.label}</span>
             </div>
             {p.viNote && (
@@ -425,10 +425,10 @@ function WordDrill({
 
       <motion.div key={idx} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }}>
         <Card className="text-center">
-          <div className="font-display text-5xl font-semibold tracking-tight" data-testid="pron-word">
+          <div className="font-display text-display font-semibold tracking-tight" data-testid="pron-word">
             {word.word}
           </div>
-          <div className="mt-2 font-mono text-lg text-muted">
+          <div className="mt-2 font-mono text-body-lg text-muted">
             /
             {word.phonemes.map((p, i) => (
               <span

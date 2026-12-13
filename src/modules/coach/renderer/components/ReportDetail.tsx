@@ -45,7 +45,7 @@ export function ReportDetail({ id }: { id: number }) {
           <SourceBadge source={r.source} />
           <span>· {fmt.date(r.createdAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
         </div>
-        <h2 className="font-display text-2xl font-semibold" data-testid="coach-report-headline">
+        <h2 className="font-display text-subtitle font-semibold" data-testid="coach-report-headline">
           {a.headline}
         </h2>
         <p className="mt-2 text-muted">{a.summary}</p>

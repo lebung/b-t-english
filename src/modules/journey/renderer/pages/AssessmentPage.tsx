@@ -431,7 +431,7 @@ function TestView({
                 {item.passage}
               </div>
             )}
-            <div className="mb-5 text-lg font-semibold">{item.prompt}</div>
+            <div className="mb-5 text-body-lg font-semibold">{item.prompt}</div>
             <div className="grid gap-2 md:grid-cols-2">
               {item.options.map((opt, i) => (
                 <button
@@ -784,12 +784,12 @@ function ResultView({
             initial={{ scale: 0.5, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 180, damping: 12, delay: 0.1 }}
-            className="mt-2 font-display text-7xl font-semibold text-accent"
+            className="mt-2 font-display text-display font-semibold text-accent"
             data-testid="assessment-overall"
           >
             {result.overall}
           </motion.div>
-          <div className="mt-1 text-lg font-semibold">{tx(info.name)}</div>
+          <div className="mt-1 text-body-lg font-semibold">{tx(info.name)}</div>
           <p className="mx-auto mt-2 max-w-lg text-body text-muted">{tx(info.can)}</p>
           <div className="mt-2 text-caption text-faint">≈ IELTS {info.ielts}</div>
         </div>

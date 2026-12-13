@@ -47,7 +47,7 @@ export function StageResult({
         {Math.round(acc * 100)}%
       </ProgressRing>
       <div className="flex-1">
-        <div className="font-display text-lg font-semibold">{title}</div>
+        <div className="font-display text-body-lg font-semibold">{title}</div>
         <p className="text-body text-muted">
           {L(
             `${result.attempt.correct} of ${result.attempt.total} correct`,

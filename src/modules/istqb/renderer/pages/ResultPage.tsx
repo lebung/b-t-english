@@ -553,7 +553,7 @@ export default function IstqbResultPage() {
           <ScoreRing pct={s.pct} size={148} tone={graded ? undefined : 'info'} threshold={graded ? 65 : null}>
             <span
               className={cx(
-                'font-display text-3xl font-semibold tabular-nums',
+                'font-display text-title font-semibold tabular-nums',
                 graded ? toneText(toneOf(s.pct)) : 'text-info',
               )}
               data-testid="istqb-score"
@@ -584,7 +584,7 @@ export default function IstqbResultPage() {
                 </span>
               </span>
             </div>
-            <h1 className="font-display text-2xl font-semibold">{data.title}</h1>
+            <h1 className="font-display text-subtitle font-semibold">{data.title}</h1>
             {(() => {
               const cmp = hist.data
                 ? compareWithPrevious({ ...s, id, mode: data.mode, submittedAt: s.submittedAt }, hist.data)

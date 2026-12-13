@@ -71,7 +71,7 @@ export default function MockPage() {
       {finished && (
         <Card className="mb-4 flex items-center justify-between" data-testid="ielts-mock-overall">
           <span className="font-medium">{L('Overall band', 'Band tổng')}</span>
-          <span className="font-display text-4xl font-semibold text-accent">{fmtBand(finished.overall)}</span>
+          <span className="font-display text-display font-semibold text-accent">{fmtBand(finished.overall)}</span>
         </Card>
       )}
       <div className="space-y-3">

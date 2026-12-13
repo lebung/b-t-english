@@ -256,7 +256,7 @@ export function TelegramServerPanel() {
               </Button>
               {code && (
                 <div className="space-y-2" data-testid="tg-server-code">
-                  <div className="inline-flex items-center rounded-card border border-line bg-surface-2 px-6 py-3 font-mono text-4xl font-semibold tracking-[0.3em] text-text">
+                  <div className="inline-flex items-center rounded-card border border-line bg-surface-2 px-6 py-3 font-mono text-display font-semibold tracking-[0.3em] text-text">
                     {code.code}
                   </div>
                   <p className="text-body">

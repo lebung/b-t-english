@@ -181,7 +181,7 @@ export function ChatView({
           <ModeIcon className="size-5" aria-hidden />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate font-display text-lg font-semibold" title={conv.title}>
+          <div className="truncate font-display text-body-lg font-semibold" title={conv.title}>
             {conv.title}
           </div>
           <div className="truncate text-caption text-muted">{tx({ en: mode.en, vi: mode.vi })}</div>
@@ -215,7 +215,7 @@ export function ChatView({
         {!messages.length && !pending && (
           <div className="mx-auto max-w-xl py-8 text-center">
             <Sparkles className="mx-auto mb-3 size-8 text-accent" />
-            <div className="font-display text-lg font-semibold">
+            <div className="font-display text-body-lg font-semibold">
               {L('Say hello to your tutor', 'Chào gia sư của bạn')}
             </div>
             <p className="mt-1 text-body text-muted">{tx({ en: mode.descEn, vi: mode.descVi })}</p>

@@ -434,7 +434,7 @@ export function AdventureMap({ regions }: { regions: RegionProgress[] }) {
               <div className="mt-4 rounded-card bg-surface-2 p-3">
                 <div className="flex items-baseline justify-between text-body">
                   <span className="text-muted">{L('Region XP', 'XP của vùng')}</span>
-                  <span className="font-display text-lg font-semibold">{fmt.number(region.xp)}</span>
+                  <span className="font-display text-body-lg font-semibold">{fmt.number(region.xp)}</span>
                 </div>
                 {maxed ? (
                   <p className="mt-1 text-caption text-warning">

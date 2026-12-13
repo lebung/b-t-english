@@ -111,7 +111,7 @@ export function SessionSummary({
             </ProgressRing>
           ) : score !== null ? (
             <ProgressRing value={score} size={76}>
-              <span className="text-lg">{Math.round(score * 100)}%</span>
+              <span className="text-body-lg">{Math.round(score * 100)}%</span>
             </ProgressRing>
           ) : (
             <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">

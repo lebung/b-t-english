@@ -352,7 +352,7 @@ function Chapter({ view }: { view: BookChapterView }) {
               </p>
               <div className="flex items-start justify-between gap-3">
                 <h1
-                  className="font-display text-3xl leading-tight font-semibold tracking-tight"
+                  className="font-display text-title leading-tight font-semibold tracking-tight"
                   data-testid="chapter-title"
                 >
                   {chapter.title}
@@ -678,7 +678,7 @@ function Stat({ icon, label, value, sub }: { icon: ReactNode; label: string; val
         {icon}
         {label}
       </div>
-      <div className="mt-1 font-display text-2xl font-semibold">{value}</div>
+      <div className="mt-1 font-display text-subtitle font-semibold">{value}</div>
       {sub && <div className="text-caption text-faint">{sub}</div>}
     </div>
   )

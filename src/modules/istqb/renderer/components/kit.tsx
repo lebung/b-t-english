@@ -255,7 +255,7 @@ export function Kpi({
         <span className="min-w-0">{label}</span>
       </div>
       <div className="mt-2 flex flex-wrap items-baseline gap-2">
-        <span className="font-display text-2xl font-semibold tabular-nums">{value}</span>
+        <span className="font-display text-subtitle font-semibold tabular-nums">{value}</span>
         {delta}
       </div>
       {sub && <div className="mt-0.5 text-caption text-faint">{sub}</div>}

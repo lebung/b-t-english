@@ -184,7 +184,7 @@ export function ScenarioPractice({
                 <Volume2 className="size-4" />
               </button>
               <div
-                className="rounded-card bg-surface-2 px-4 py-2.5 text-lg leading-relaxed"
+                className="rounded-card bg-surface-2 px-4 py-2.5 text-body-lg leading-relaxed"
                 data-testid="scenario-coach"
               >
                 {turn.coachMessage}

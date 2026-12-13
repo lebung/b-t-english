@@ -55,7 +55,7 @@ export function PracticeSection({ items }: { items: PracticeCard[] }) {
     <section data-testid="code-practice">
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1">
-          <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
+          <h2 className="flex items-center gap-2 font-display text-body-lg font-semibold">
             <Dumbbell className="size-5 text-accent" />
             {L('Practice exercises', 'Bài luyện thêm')}
             <span className="text-body font-normal text-muted">

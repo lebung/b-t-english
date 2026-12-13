@@ -148,7 +148,7 @@ export function BooksSection() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="truncate font-display text-lg leading-snug font-semibold" title={b.title}>
+                    <h3 className="truncate font-display text-body-lg leading-snug font-semibold" title={b.title}>
                       {b.title}
                     </h3>
                     {b.author && <p className="truncate text-caption text-muted">{b.author}</p>}
@@ -263,7 +263,7 @@ function BookStatsStrip({ stats, onChange }: { stats: BookStats; onChange: () =>
               <t.icon className="size-3.5" />
               {t.label}
             </div>
-            <div className="mt-0.5 font-display text-lg font-semibold tabular-nums">{t.value}</div>
+            <div className="mt-0.5 font-display text-body-lg font-semibold tabular-nums">{t.value}</div>
             {t.sub && <div className="text-caption text-faint">{t.sub}</div>}
           </div>
         ))}
@@ -353,7 +353,7 @@ function DailyGoal({ stats, onChange }: { stats: BookStats; onChange: () => void
       </ProgressRing>
       <div className="min-w-0 text-caption">
         <div className="text-muted">{L('Today’s goal', 'Mục tiêu hôm nay')}</div>
-        <div className="font-display text-lg font-semibold tabular-nums" data-testid="book-goal-progress">
+        <div className="font-display text-body-lg font-semibold tabular-nums" data-testid="book-goal-progress">
           {done}/{unit(goal.value)}
         </div>
         {editing ? (
@@ -418,7 +418,7 @@ function ReadingDays({ stats, onChange }: { stats: BookStats; onChange: () => vo
           <Flame className={stats.readToday ? 'size-3.5 text-warning' : 'size-3.5 text-faint'} />
           {L('Reading streak', 'Chuỗi ngày đọc')}
         </div>
-        <div className="mt-0.5 font-display text-lg font-semibold tabular-nums">
+        <div className="mt-0.5 font-display text-body-lg font-semibold tabular-nums">
           {L(`${stats.streak} ${stats.streak === 1 ? 'day' : 'days'}`, `${stats.streak} ngày`)}
         </div>
         <div className="text-caption text-faint">

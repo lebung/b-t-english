@@ -119,7 +119,7 @@ function ModeSwitcher({ compact = true }: { compact?: boolean }) {
         <BrandMark className="size-8 shrink-0" mode={mode} />
         <span className={cx('min-w-0 flex-1', compact && 'max-[900px]:hidden')}>
           {/* B&T cố định (luôn Segoe UI); từ chế độ dùng font heading của chế độ */}
-          <span className="block truncate text-lg leading-tight font-semibold">
+          <span className="block truncate text-body-lg leading-tight font-semibold">
             <span className="font-[Segoe_UI_Variable_Display,Segoe_UI,sans-serif]">B&amp;T</span>{' '}
             <span className="font-display text-accent">{current.word}</span>
           </span>

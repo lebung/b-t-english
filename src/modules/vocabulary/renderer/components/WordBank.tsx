@@ -265,7 +265,7 @@ function WordTile({ v, onOpen, onFav }: { v: VocabItem; onOpen: () => void; onFa
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="truncate font-display text-lg font-semibold">{v.word}</span>
+            <span className="truncate font-display text-body-lg font-semibold">{v.word}</span>
             {v.cefr && <CefrBadge level={v.cefr} />}
           </div>
           {v.ipa && <div className="font-mono text-caption text-muted">{v.ipa}</div>}

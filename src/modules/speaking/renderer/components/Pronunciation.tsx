@@ -113,7 +113,7 @@ export function PhonemeCard({ p, onOpen }: { p: PhonemeEntry; onOpen: () => void
       onClick={onOpen}
       className="flex flex-col items-start rounded-card border border-line bg-surface p-4 text-left transition hover:-translate-y-0.5 hover:border-line-strong"
     >
-      <span className="font-mono text-3xl text-accent">/{p.symbol}/</span>
+      <span className="font-mono text-title font-normal text-accent">/{p.symbol}/</span>
       <span className="mt-1 text-body font-semibold">{p.label}</span>
       <span className="mt-0.5 line-clamp-1 text-caption text-muted">{p.exampleWords.slice(0, 3).join(' · ')}</span>
     </button>

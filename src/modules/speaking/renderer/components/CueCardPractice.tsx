@@ -172,7 +172,7 @@ export function CueCardPractice({
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid gap-4 md:grid-cols-[auto_1fr]">
           <div className="flex flex-col items-center gap-3 rounded-card border border-line bg-surface p-5">
             <ProgressRing value={left / prepSeconds(prompt)} size={110} stroke={8}>
-              <span className="font-mono text-2xl">{left}</span>
+              <span className="font-mono text-subtitle font-normal">{left}</span>
             </ProgressRing>
             <span className="text-body text-muted">{L('Preparation', 'Chuẩn bị')}</span>
             <Button variant="secondary" size="sm" onClick={() => setLeft(0)}>

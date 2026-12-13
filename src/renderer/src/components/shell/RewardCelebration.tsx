@@ -94,7 +94,7 @@ export function RewardCelebration() {
                 )}
               </div>
               {current.levelUp && (
-                <h2 className="font-display text-3xl font-semibold">
+                <h2 className="font-display text-title font-semibold">
                   {L('Level', 'Cấp')} <span className="text-accent">{current.levelUp}</span>!
                 </h2>
               )}
@@ -113,7 +113,7 @@ export function RewardCelebration() {
                   <span className="text-warning">+{q.xpReward} XP</span>
                 </div>
               ))}
-              <div className="mt-4 flex items-center justify-center gap-1 text-lg font-bold text-warning">
+              <div className="mt-4 flex items-center justify-center gap-1 text-body-lg font-bold text-warning">
                 <Star className="size-5 fill-warning" />+{current.xpGained} XP
               </div>
               <Button variant="primary" className="mt-6 w-full" onClick={next} autoFocus data-testid="reward-continue">

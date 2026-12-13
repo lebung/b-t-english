@@ -235,7 +235,7 @@ function RoadmapContent({
                   {fmt.date(data.startDate, { day: 'numeric', month: 'short', year: 'numeric' })}
                 </span>
               </div>
-              <h2 className="font-display text-2xl font-semibold tracking-tight md:text-3xl" data-testid="roadmap-title">
+              <h2 className="font-display text-title font-semibold tracking-tight" data-testid="roadmap-title">
                 {head.title ?? rt(s.headline)}
               </h2>
             </div>

@@ -206,7 +206,7 @@ export function Drill({
                   if (!current && text.trim()) answer(text)
                 }}
               >
-                <p className="font-display text-2xl leading-relaxed">
+                <p className="font-display text-subtitle font-normal leading-relaxed">
                   {parts.map((p, i) => (
                     <Fragment key={i}>
                       {p}
@@ -248,7 +248,7 @@ export function Drill({
               </form>
             ) : (
               <>
-                <p className="font-display text-2xl leading-relaxed">{ex.prompt}</p>
+                <p className="font-display text-subtitle font-normal leading-relaxed">{ex.prompt}</p>
                 <div className="mt-5 grid gap-2">
                   {ex.options.map((opt, i) => {
                     const chosen = current?.given === opt
@@ -458,7 +458,7 @@ function Summary({
       <Card className="relative overflow-hidden text-center" padding="lg">
         <div className="relative">
           <Trophy className={cx('mx-auto size-10', score >= 0.8 ? 'text-warning' : 'text-muted')} />
-          <h2 className="mt-2 font-display text-3xl font-semibold">
+          <h2 className="mt-2 font-display text-title font-semibold">
             {score >= 0.95
               ? L('Flawless!', 'Hoàn hảo!')
               : score >= 0.8
@@ -469,7 +469,7 @@ function Summary({
           </h2>
           <div className="mt-4 flex items-center justify-center gap-6">
             <ProgressRing value={score} size={88} stroke={7}>
-              <span className="text-lg">{Math.round(score * 100)}%</span>
+              <span className="text-body-lg">{Math.round(score * 100)}%</span>
             </ProgressRing>
             <div className="space-y-1 text-left text-body">
               <div>

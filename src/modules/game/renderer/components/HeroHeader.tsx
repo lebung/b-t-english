@@ -30,7 +30,7 @@ function LevelCrest({ level }: { level: number }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center pt-1">
         <span className="text-caption font-semibold text-muted">Lv</span>
-        <span className="font-display text-3xl leading-none font-semibold">{level}</span>
+        <span className="font-display text-title leading-none font-semibold">{level}</span>
       </div>
     </div>
   )
@@ -77,7 +77,7 @@ export function HeroHeader({ game }: { game: GameState }) {
             <div className="text-caption font-semibold text-muted">
               {L('Level', 'Cấp')} {game.level}
             </div>
-            <h2 className="font-display text-3xl font-semibold tracking-tight">
+            <h2 className="font-display text-title font-semibold tracking-tight">
               <span className="text-accent">{tx(levelTitleBi(game.levelTitle))}</span>
             </h2>
             <div className="mt-3">
@@ -146,7 +146,7 @@ export function HeroHeader({ game }: { game: GameState }) {
                   <Flame className="size-6" />
                 </motion.div>
                 <div className="min-w-0">
-                  <div className="font-display text-2xl leading-none font-semibold">
+                  <div className="font-display text-subtitle leading-none font-semibold">
                     {fmt.number(game.streak.current)}{' '}
                     <span className="text-body font-normal text-muted">{L('day streak', 'ngày liên tiếp')}</span>
                   </div>
@@ -190,7 +190,7 @@ export function HeroHeader({ game }: { game: GameState }) {
 
             <div className="rounded-card border border-line bg-surface-2/70 p-4">
               <div className="text-caption font-semibold text-muted">{L('Today', 'Hôm nay')}</div>
-              <div className="mt-1 font-display text-2xl font-semibold">
+              <div className="mt-1 font-display text-subtitle font-semibold">
                 +{fmt.number(game.todayXp)} <span className="text-body font-normal text-muted">XP</span>
               </div>
               {dailyGoal > 0 && (

@@ -208,7 +208,7 @@ export function ShadowStage({
             </div>
             {aiReady && <AiBadge />}
           </div>
-          <p className="font-display text-lg leading-snug">{activeLine?.text}</p>
+          <p className="font-display text-body-lg leading-snug">{activeLine?.text}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button
               size="sm"

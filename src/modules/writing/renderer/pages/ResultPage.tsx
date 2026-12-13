@@ -314,7 +314,7 @@ function FeedbackView({
       <Card className="grid gap-6 md:grid-cols-[auto_1fr]" data-testid="writing-score-card">
         <div className="flex flex-col items-center gap-2">
           <ProgressRing value={score / 10} size={112} stroke={9}>
-            <span className="font-display text-3xl">{score}</span>
+            <span className="font-display text-title font-normal">{score}</span>
           </ProgressRing>
           <span className="text-caption text-muted">{L('Overall / 10', 'Tổng / 10')}</span>
         </div>

@@ -207,7 +207,7 @@ export default function OnboardingPage() {
         <div className="flex items-center gap-2.5">
           {/* Cùng logo và tên như khung app (PLAN 3.1, d-en-home-08) */}
           <BrandMark className="size-9 shrink-0" mode="english" />
-          <span className="text-lg font-semibold">
+          <span className="text-body-lg font-semibold">
             B&amp;T <span className="font-display text-accent">English</span>
           </span>
         </div>
@@ -251,7 +251,7 @@ export default function OnboardingPage() {
                 >
                   <Rocket className="size-10" />
                 </motion.div>
-                <h1 className="text-balance font-display text-4xl font-semibold tracking-tight md:text-5xl">
+                <h1 className="text-balance font-display text-display font-semibold tracking-tight">
                   {L('Your English adventure', 'Hành trình tiếng Anh')}{' '}
                   <span className="text-accent">{L('starts here', 'bắt đầu từ đây')}</span>
                 </h1>
@@ -416,7 +416,7 @@ export default function OnboardingPage() {
                           : 'border-line bg-surface hover:border-line-strong',
                       )}
                     >
-                      <div className="font-display text-2xl font-semibold">{m}</div>
+                      <div className="font-display text-subtitle font-semibold">{m}</div>
                       <div className="text-caption text-muted">{L('min', 'phút')}</div>
                     </button>
                   ))}
@@ -572,7 +572,7 @@ export default function OnboardingPage() {
 function StepFrame({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
     <div>
-      <h2 className="text-center font-display text-3xl font-semibold tracking-tight">{title}</h2>
+      <h2 className="text-center font-display text-title font-semibold tracking-tight">{title}</h2>
       {subtitle && <p className="mt-2 mb-6 text-center text-body text-muted">{subtitle}</p>}
       {!subtitle && <div className="mb-6" />}
       {children}

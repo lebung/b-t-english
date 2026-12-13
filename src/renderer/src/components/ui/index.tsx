@@ -404,7 +404,7 @@ export function StatTile({
         {icon}
         <span className="min-w-0 truncate">{label}</span>
       </div>
-      <div className="mt-2 font-display text-2xl font-semibold tabular-nums">{value}</div>
+      <div className="mt-2 font-display text-subtitle font-semibold tabular-nums">{value}</div>
       {sub && <div className="mt-0.5 text-caption text-muted">{sub}</div>}
     </div>
   )
@@ -444,7 +444,7 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-line px-6 py-12 text-center">
       {icon && <div className="mb-3 text-faint [&>svg]:size-10">{icon}</div>}
-      <div className="font-display text-lg font-semibold">{title}</div>
+      <div className="font-display text-body-lg font-semibold">{title}</div>
       {body && <p className="mt-1 max-w-md text-body text-muted">{body}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>

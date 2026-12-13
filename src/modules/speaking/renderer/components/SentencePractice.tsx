@@ -176,7 +176,7 @@ export function SentencePractice({
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             className={cx(
-              'mx-auto mt-3 max-w-2xl font-display text-2xl leading-snug',
+              'mx-auto mt-3 max-w-2xl font-display text-subtitle font-normal leading-snug',
               !showText && 'blur-md select-none',
             )}
             data-testid="speaking-target"
