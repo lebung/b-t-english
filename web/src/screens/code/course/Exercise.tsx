@@ -1,12 +1,15 @@
 // Một bài của khóa Java trên điện thoại: bài học, nhiệm vụ + gợi ý (EN/VI), luyện xếp dòng/tìm lỗi,
-// code khởi đầu, lời giải mẫu, bản nháp và gia sư AI. Chạy JUnit để hoàn thành bài chỉ có trên máy tính
+// bản nháp (sao chép, chia sẻ sang máy tính), lời giải mẫu và gia sư AI. Chạy JUnit để hoàn thành bài chỉ có trên
+// máy tính; ghi chú đó chỉ nằm ở tab Code (PLAN UX 5.3). Thanh 4 tab dính dưới header, đổi tab thì về đầu nội dung.
 import {
   ArrowRight,
   Dumbbell,
   Bot,
+  Check,
   CheckCircle2,
   Circle,
   Code2,
+  Copy,
   Eye,
   EyeOff,
   Languages,
@@ -15,14 +18,28 @@ import {
   ListChecks,
   Lock,
   RotateCcw,
+  Share2,
   Stethoscope,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import type { TrackFile } from '@modules/code/shared/track'
 import { Markdown } from '../../../components/Markdown'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, cx, NotFoundState, Notice, Segmented, Sheet } from '../../../components/ui'
+import {
+  Button,
+  Card,
+  Chip,
+  ConfirmDialog,
+  cx,
+  IconButton,
+  ListCard,
+  NotFoundState,
+  Notice,
+  RowLink,
+  Sheet,
+  SubTabs,
+} from '../../../components/ui'
 import { aiErrorText } from '../../../lib/ai'
 import { baseName, exerciseView, splitTasks, type PhoneExercise } from '../../../lib/course/state'
 import {
@@ -34,6 +51,7 @@ import {
   saveDraft,
   type CodeExplanation,
 } from '../../../lib/course/tutor'
+import { scrollMainBackTo } from '../../../lib/scroll'
 import { client, kv, useApp } from '../../../store'
 import { useNoteTrack } from '../parts'
 import { needsNetwork, useOnline } from '@shared/useOnline'
@@ -41,6 +59,9 @@ import { Drill } from './Drill'
 import { DifficultyMeter, NumberedCode, useCourse } from './parts'
 
 type Tab = 'lesson' | 'tasks' | 'drill' | 'code'
+
+// Tên tiếng Anh chỉ in khi khác tên hiển thị (như bản đồ khóa)
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 
 // Tiêu đề task thứ id trong Markdown tiếng Anh
 const titleEn = (md: string, id: number) => new RegExp(`^## ${id}\\.\\s+(.+)$`, 'm').exec(md)?.[1]?.trim() ?? null
@@ -151,7 +172,7 @@ function ErrorReference({ open, onClose }: { open: boolean; onClose: () => void 
   )
 }
 
-// Code khởi đầu, lời giải mẫu, bản nháp và gia sư AI
+// Bản nháp (khởi đầu bằng code khởi đầu), tệp có sẵn, lời giải mẫu và gia sư AI
 function CodePanel({ view, english }: { view: PhoneExercise; english: boolean }) {
   const userId = useApp((s) => s.userId)
   const [files, setFiles] = useState<TrackFile[]>(() => loadDraft(kv, userId, view.slug, view.starter) ?? view.starter)
@@ -164,6 +185,8 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
   const [aiLoading, setAiLoading] = useState(false)
   const net = needsNetwork(useOnline())
   const [aiErr, setAiErr] = useState<string | null>(null)
+  // Kết quả lần sao chép gần nhất (hiện trên thanh tên tệp vài giây)
+  const [copied, setCopied] = useState<'ok' | 'fail' | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const latest = useRef(files)
   latest.current = files
@@ -221,9 +244,43 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
 
   const file = files[active] ?? files[0]
   const changed = files.some((f, i) => f.content !== view.starter[i]?.content)
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+
+  useEffect(() => {
+    if (!copied) return
+    const t = setTimeout(() => setCopied(null), 2500)
+    return () => clearTimeout(t)
+  }, [copied])
+
+  const copy = async () => {
+    if (!file) return
+    try {
+      await navigator.clipboard.writeText(file.content)
+      setCopied('ok')
+    } catch {
+      setCopied('fail')
+    }
+  }
+
+  const share = async () => {
+    if (!file) return
+    try {
+      await navigator.share({ title: `${view.nameEn} · ${baseName(file.path)}`, text: file.content })
+    } catch {
+      // Người dùng đóng bảng chia sẻ: không báo lỗi
+    }
+  }
 
   return (
     <div className="space-y-3">
+      <p className="flex items-start gap-2 px-1 text-caption text-muted" data-testid="course-desktop-note">
+        <Laptop className="mt-0.5 size-4 shrink-0" />
+        <span>
+          Chạy test JUnit và hoàn thành bài
+          {view.status === 'done' ? '' : ` (+${view.rewardXp} XP lần đầu)`} làm trên ứng dụng máy tính. Bản nháp chỉ lưu
+          trên điện thoại này: bấm Sao chép rồi dán sang máy tính.
+        </span>
+      </p>
       <section className="space-y-2">
         <h3 className="px-1 text-footnote font-semibold text-muted">Bản nháp của bạn</h3>
         {files.length > 1 && (
@@ -244,9 +301,38 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
         )}
         {file && (
           <div className="overflow-hidden rounded-card border border-line bg-bg focus-within:border-accent">
-            <div className="flex items-center gap-2 border-b border-line bg-surface-2 px-3 py-1.5 font-code text-caption text-muted">
+            <div className="flex items-center gap-1 border-b border-line bg-surface-2 pl-3 font-code text-caption text-muted">
               <span className="min-w-0 flex-1 truncate">{baseName(file.path)}</span>
-              {changed && <span className="font-sans text-caption text-faint">đã lưu trên máy này</span>}
+              <span
+                className="shrink-0 font-sans text-caption text-muted"
+                role="status"
+                data-testid="course-draft-status"
+              >
+                {copied === 'ok' ? (
+                  <span className="inline-flex items-center gap-1 text-success">
+                    <Check className="size-4" /> Đã chép
+                  </span>
+                ) : copied === 'fail' ? (
+                  'Máy không cho chép'
+                ) : changed ? (
+                  'Đã lưu trên máy này'
+                ) : (
+                  ''
+                )}
+              </span>
+              <IconButton
+                label={`Sao chép ${baseName(file.path)}`}
+                icon={<Copy className="size-4" />}
+                onClick={() => void copy()}
+                data-testid="course-draft-copy"
+              />
+              {canShare && (
+                <IconButton
+                  label={`Chia sẻ ${baseName(file.path)}`}
+                  icon={<Share2 className="size-4" />}
+                  onClick={() => void share()}
+                />
+              )}
             </div>
             <textarea
               value={file.content}
@@ -262,22 +348,46 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
             />
           </div>
         )}
-        <p className="px-1 text-caption text-faint">
-          Viết nháp ở đây (chỉ lưu trên điện thoại này), rồi chép sang máy tính để chạy test.
-        </p>
-        <div className="grid grid-cols-2 gap-2">
-          <Button
-            variant="ghost"
-            icon={<RotateCcw className="size-4" />}
-            disabled={!changed}
-            onClick={() => setConfirmReset(true)}
-          >
-            Làm lại từ đầu
-          </Button>
+        {/* "Làm lại từ đầu" chỉ hiện khi bản nháp khác code khởi đầu (không để nút khóa không rõ lý do) */}
+        <div className="flex gap-2 [&>*]:flex-1">
+          {changed && (
+            <Button variant="ghost" icon={<RotateCcw className="size-4" />} onClick={() => setConfirmReset(true)}>
+              Làm lại từ đầu
+            </Button>
+          )}
           <Button variant="ghost" icon={<Stethoscope className="size-4" />} onClick={() => setRefs(true)}>
             Tra lỗi Java
           </Button>
         </div>
+      </section>
+
+      {view.readonly.length > 0 && (
+        <section className="space-y-2">
+          <h3 className="px-1 text-footnote font-semibold text-muted">Tệp có sẵn</h3>
+          {view.readonly.map((f) => (
+            <NumberedCode key={f.path} code={f.content} title={`${baseName(f.path)} · có sẵn, không sửa`} />
+          ))}
+        </section>
+      )}
+
+      <section className="space-y-2">
+        <Button
+          className="w-full"
+          icon={solution ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+          onClick={() => setSolution(!solution)}
+        >
+          {solution ? 'Ẩn lời giải' : 'Xem lời giải'}
+        </Button>
+        {solution && (
+          <>
+            <p className="px-1 text-caption text-faint">
+              Lời giải mẫu của Exercism – một trong nhiều cách đúng. Thử tự làm trước khi xem nhé.
+            </p>
+            {view.exemplar.map((f) => (
+              <NumberedCode key={f.path} code={f.content} title={baseName(f.path)} />
+            ))}
+          </>
+        )}
       </section>
 
       <Card className="space-y-2.5">
@@ -316,46 +426,17 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
         )}
       </Card>
 
-      <section className="space-y-2">
-        <h3 className="px-1 text-footnote font-semibold text-muted">Code khởi đầu</h3>
-        {view.starter.map((f) => (
-          <NumberedCode key={f.path} code={f.content} title={baseName(f.path)} />
-        ))}
-        {view.readonly.map((f) => (
-          <NumberedCode key={f.path} code={f.content} title={`${baseName(f.path)} · có sẵn, không sửa`} />
-        ))}
-      </section>
-
-      <section className="space-y-2">
-        <Button
-          className="w-full"
-          icon={solution ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-          onClick={() => setSolution(!solution)}
-        >
-          {solution ? 'Ẩn lời giải' : 'Xem lời giải'}
-        </Button>
-        {solution && (
-          <>
-            <p className="px-1 text-caption text-faint">
-              Lời giải mẫu của Exercism – một trong nhiều cách đúng. Thử tự làm trước khi xem nhé.
-            </p>
-            {view.exemplar.map((f) => (
-              <NumberedCode key={f.path} code={f.content} title={baseName(f.path)} />
-            ))}
-          </>
-        )}
-      </section>
-
       <ErrorReference open={refs} onClose={() => setRefs(false)} />
-      <Sheet open={confirmReset} onClose={() => setConfirmReset(false)} title="Làm lại từ đầu?">
-        <p className="text-sm text-muted">Bản nháp trên máy này bị xóa và thay bằng code khởi đầu.</p>
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button onClick={() => setConfirmReset(false)}>Giữ lại</Button>
-          <Button variant="danger" onClick={reset}>
-            Làm lại
-          </Button>
-        </div>
-      </Sheet>
+      <ConfirmDialog
+        open={confirmReset}
+        title="Làm lại từ đầu?"
+        body="Bản nháp trên máy này bị xóa và thay bằng code khởi đầu. Không hoàn tác được."
+        cancelLabel="Giữ bản nháp"
+        confirmLabel="Xóa bản nháp"
+        danger
+        onConfirm={reset}
+        onCancel={() => setConfirmReset(false)}
+      />
     </div>
   )
 }
@@ -367,6 +448,8 @@ export default function Exercise() {
   const view = useMemo(() => exerciseView(slug, state), [slug, state])
   const [tab, setTab] = useState<Tab>(() => (view?.kind === 'practice' ? 'tasks' : 'lesson'))
   const [english, setEnglish] = useState(false)
+  // Mốc cao 0 ngay trước thanh tab dính: đổi tab thì cuộn về đây nếu đã cuộn qua (p-code-07)
+  const tabsTop = useRef<HTMLDivElement>(null)
   usePageTitle(view?.name ?? 'Bài Java', { back: '/code/course' })
 
   // Sang bài khác: về tab đầu
@@ -375,9 +458,14 @@ export default function Exercise() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug])
 
+  const go = (t: Tab) => {
+    setTab(t)
+    scrollMainBackTo(tabsTop.current)
+  }
+
   if (!view) return <NotFoundState backTo="/code/course" backLabel="Về Khóa Java" />
 
-  const tabs: { value: Tab; label: string }[] =
+  const tabs: { value: Tab; label: string; count?: number }[] =
     view.kind === 'practice'
       ? [
           { value: 'tasks', label: 'Đề bài' },
@@ -386,51 +474,50 @@ export default function Exercise() {
         ]
       : [
           { value: 'lesson', label: 'Bài học' },
-          { value: 'tasks', label: `Nhiệm vụ ${view.tasks.length}` },
+          { value: 'tasks', label: 'Nhiệm vụ', count: view.tasks.length },
           { value: 'drill', label: 'Luyện' },
           { value: 'code', label: 'Code' },
         ]
 
   return (
     <div className="space-y-3 pb-4">
-      <Card padding="sm">
-        <div className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">
-            <div className="text-caption text-muted">{view.nameEn}</div>
-            <div className="mt-1 flex flex-wrap items-center gap-1">
-              {view.status === 'done' && <Chip tone="success">Đã xong</Chip>}
-              {view.status === 'known' && <Chip tone="accent">Đã biết</Chip>}
-              {view.status === 'locked' && <Chip tone="warning">Chưa mở</Chip>}
-              {view.kind === 'practice' && <Chip tone="accent">Bài luyện</Chip>}
-              {view.concepts.map((c) => (
-                <Chip key={c.slug}>{c.name}</Chip>
-              ))}
-            </div>
+      {/* Đầu bài gọn một khối: tên tiếng Anh (khi khác tên), chip, tiến độ và nút EN/VI */}
+      <div className="flex items-start gap-2" data-testid="course-ex-head">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          {!sameName(view.name, view.nameEn) && <div className="text-caption text-muted">{view.nameEn}</div>}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {view.status === 'done' && <Chip tone="success">Đã xong</Chip>}
+            {view.status === 'known' && <Chip tone="accent">Đã biết</Chip>}
+            {view.status === 'locked' && <Chip tone="warning">Chưa mở</Chip>}
+            {view.kind === 'practice' && <Chip tone="accent">Bài luyện</Chip>}
+            {view.concepts.map((c) => (
+              <Chip key={c.slug}>{c.name}</Chip>
+            ))}
+            {view.kind === 'practice' && view.difficulty !== null ? (
+              <span className="text-caption text-muted">
+                <DifficultyMeter value={view.difficulty} />
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-caption text-muted">
+                <ListChecks className="size-4" />
+                {view.passedTasks.length}/{view.tasks.length} nhiệm vụ đạt
+              </span>
+            )}
           </div>
-          {view.translated && (
-            <Button
-              size="sm"
-              variant="ghost"
-              className="-mr-1 h-11"
-              icon={<Languages className="size-4" />}
-              onClick={() => setEnglish(!english)}
-              aria-label={english ? 'Đọc tiếng Việt' : 'Read in English'}
-            >
-              {english ? 'VI' : 'EN'}
-            </Button>
-          )}
         </div>
-        <div className="mt-2 flex items-center gap-2 text-caption text-muted">
-          {view.kind === 'practice' && view.difficulty !== null ? (
-            <DifficultyMeter value={view.difficulty} />
-          ) : (
-            <span className="inline-flex items-center gap-1">
-              <ListChecks className="size-4" />
-              {view.passedTasks.length}/{view.tasks.length} nhiệm vụ đạt
-            </span>
-          )}
-        </div>
-      </Card>
+        {view.translated && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="-mr-1 -mt-2.5 h-11"
+            icon={<Languages className="size-4" />}
+            onClick={() => setEnglish(!english)}
+            aria-label={english ? 'Đọc tiếng Việt' : 'Read in English'}
+          >
+            {english ? 'VI' : 'EN'}
+          </Button>
+        )}
+      </div>
 
       {view.status === 'locked' && view.missing.length > 0 && (
         <Notice tone="warning">
@@ -444,16 +531,12 @@ export default function Exercise() {
         </Notice>
       )}
 
-      <div className="flex items-start gap-2.5 rounded-card border border-line bg-surface-2 p-3 text-caption text-muted">
-        <Laptop className="mt-0.5 size-4 shrink-0 text-faint" />
-        <span>
-          Chạy test JUnit và hoàn thành bài
-          {view.status === 'done' ? '' : ` (+${view.rewardXp} XP lần đầu)`} chỉ làm được trên ứng dụng máy tính. Ở đây
-          bạn đọc bài, luyện xếp dòng và tìm lỗi, viết nháp và hỏi gia sư AI.
-        </span>
+      <div ref={tabsTop} aria-hidden />
+      {/* Thanh tab trang con dính sát header (gạch chân, ô 44px, chật thì cuộn ngang chứ không cắt chữ); -top-3 bù
+          đệm trên của <main> để chữ cuộn không lộ ra phía trên thanh */}
+      <div className="sticky -top-3 z-[5] -mx-4 !mt-0 bg-bg px-4" data-testid="course-ex-tabs">
+        <SubTabs value={tab} onChange={go} options={tabs} label="Phần của bài" />
       </div>
-
-      <Segmented value={tab} onChange={setTab} options={tabs} />
 
       {tab === 'lesson' && (
         <div className="space-y-4">
@@ -462,7 +545,7 @@ export default function Exercise() {
             variant="primary"
             className="w-full"
             icon={<ArrowRight className="size-4" />}
-            onClick={() => setTab('tasks')}
+            onClick={() => go('tasks')}
           >
             {english ? 'To the tasks' : 'Sang nhiệm vụ'}
           </Button>
@@ -476,10 +559,10 @@ export default function Exercise() {
             <TaskList view={view} english={english} />
           )}
           <div className="grid grid-cols-2 gap-2">
-            <Button icon={<Dumbbell className="size-4" />} onClick={() => setTab('drill')}>
+            <Button icon={<Dumbbell className="size-4" />} onClick={() => go('drill')}>
               Luyện
             </Button>
-            <Button variant="primary" icon={<Code2 className="size-4" />} onClick={() => setTab('code')}>
+            <Button variant="primary" icon={<Code2 className="size-4" />} onClick={() => go('code')}>
               Viết code
             </Button>
           </div>
@@ -489,16 +572,12 @@ export default function Exercise() {
       {tab === 'code' && <CodePanel key={view.slug} view={view} english={english} />}
 
       {view.next && view.status === 'done' && (
-        <Link
-          to={`/code/course/ex/${view.next.slug}`}
-          className="flex items-center gap-3 rounded-card border border-accent/40 bg-accent/10 p-4 active:bg-accent/15"
-        >
-          <div className="min-w-0 flex-1">
+        <ListCard>
+          <RowLink to={`/code/course/ex/${view.next.slug}`}>
             <div className="text-caption font-semibold text-accent">Bài tiếp</div>
-            <div className="truncate text-sm font-semibold">{view.next.name}</div>
-          </div>
-          <ArrowRight className="size-5 shrink-0 text-accent" />
-        </Link>
+            <div className="truncate text-body font-semibold">{view.next.name}</div>
+          </RowLink>
+        </ListCard>
       )}
     </div>
   )

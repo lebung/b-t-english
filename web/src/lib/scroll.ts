@@ -43,3 +43,18 @@ export function useMainScrollMemory(key: string, doc: ScrollDoc | undefined = gl
     }
   }, [key, doc])
 }
+
+/**
+ * Đưa <main> về lại mốc `el` khi đã cuộn qua nó; chưa cuộn tới thì để nguyên. Dùng khi đổi tab trong trang có
+ * thanh tab dính (PLAN UX 5.3, p-code-07): đặt một mốc cao 0 ngay trước thanh tab, đổi tab thì nội dung tab mới
+ * bắt đầu ngay dưới thanh tab thay vì giữ chỗ cuộn của tab cũ.
+ */
+export function scrollMainBackTo(
+  el: Pick<Element, 'getBoundingClientRect'> | null | undefined,
+  doc: ScrollDoc | undefined = globalThis.document,
+) {
+  const main = doc?.querySelector('main')
+  if (!main || !el) return
+  const delta = el.getBoundingClientRect().top - main.getBoundingClientRect().top
+  if (delta < 0) main.scrollTo({ top: Math.max(0, main.scrollTop + delta) })
+}

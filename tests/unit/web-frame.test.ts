@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { NAMES, nameOf, type Name } from '../../src/shared/names'
 import { needsNetwork, readOnline, subscribeOnline, type OnlineEnv } from '../../src/shared/useOnline'
-import { scrollMainToTop, type ScrollDoc } from '../../web/src/lib/scroll'
+import { scrollMainBackTo, scrollMainToTop, type ScrollDoc } from '../../web/src/lib/scroll'
 
 describe('names.ts', () => {
   it('every name has non-empty vi and en', () => {
@@ -84,5 +84,35 @@ describe('scrollMainToTop', () => {
   it('does nothing without <main> or document', () => {
     expect(() => scrollMainToTop({}, { querySelector: (() => null) as never })).not.toThrow()
     expect(() => scrollMainToTop({}, undefined)).not.toThrow()
+  })
+})
+
+describe('scrollMainBackTo (PLAN UX 5.3: đổi tab dưới thanh tab dính)', () => {
+  const setup = (mainTop: number, scrollTop: number) => {
+    const scrollTo = vi.fn()
+    const main = { scrollTo, scrollTop, getBoundingClientRect: () => ({ top: mainTop }) }
+    const doc: ScrollDoc = { querySelector: ((sel: string) => (sel === 'main' ? main : null)) as never }
+    return { scrollTo, doc }
+  }
+  const at = (top: number) => ({ getBoundingClientRect: () => ({ top }) as DOMRect })
+
+  it('scrolls <main> back so the anchor sits at its top once scrolled past', () => {
+    const { scrollTo, doc } = setup(56, 900)
+    scrollMainBackTo(at(56 - 700), doc)
+    expect(scrollTo).toHaveBeenCalledWith({ top: 200 })
+  })
+
+  it('leaves the scroll alone when the anchor is still below the top', () => {
+    const { scrollTo, doc } = setup(56, 0)
+    scrollMainBackTo(at(240), doc)
+    scrollMainBackTo(at(56), doc)
+    expect(scrollTo).not.toHaveBeenCalled()
+  })
+
+  it('does nothing without <main> or anchor', () => {
+    const { scrollTo, doc } = setup(0, 100)
+    scrollMainBackTo(null, doc)
+    expect(scrollTo).not.toHaveBeenCalled()
+    expect(() => scrollMainBackTo(at(-10), { querySelector: (() => null) as never })).not.toThrow()
   })
 })
