@@ -55,6 +55,11 @@ export interface SectionDraft {
    * nghe Part nào. Đề thi thử dựa vào đây để giữ luật "chỉ nghe một lần" khi đổi Part hay mở lại bài.
    */
   heard?: number[]
+  /**
+   * Lúc lưu (mili giây, PLAN UX 5.5): trang chủ IELTS chọn bài dở mới nhất để "Làm tiếp". Trường thêm sau, tùy chọn:
+   * nháp cũ không có thì coi như cũ nhất. Chỉ ở trên máy, không đồng bộ.
+   */
+  savedAt?: number
 }
 
 /** Các Part đã nghe trong nháp (bỏ giá trị lạ; nháp cũ không có trường này). */
@@ -72,6 +77,24 @@ export function loadDraft(user: string | null, id: string): SectionDraft {
     return {}
   }
 }
-export const saveDraft = (user: string | null, id: string, d: SectionDraft) =>
-  set(draftKey(user ?? 'anon', id), JSON.stringify(d))
+export const saveDraft = (user: string | null, id: string, d: SectionDraft, now = Date.now()) =>
+  set(draftKey(user ?? 'anon', id), JSON.stringify({ ...d, savedAt: now }))
 export const clearDraft = (user: string | null, id: string) => set(draftKey(user ?? 'anon', id), null)
+
+/** Mọi nháp của tài khoản trên máy này (trang chủ IELTS tìm bài dở). Nháp hỏng bị bỏ qua. */
+export function listDrafts(user: string | null): { id: string; draft: SectionDraft }[] {
+  const prefix = draftKey(user ?? 'anon', '')
+  const out: { id: string; draft: SectionDraft }[] = []
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)
+      if (!k?.startsWith(prefix)) continue
+      const id = k.slice(prefix.length)
+      const d = loadDraft(user, id)
+      if (Object.keys(d).length) out.push({ id, draft: d })
+    }
+  } catch {
+    // không có storage: không có nháp
+  }
+  return out
+}
