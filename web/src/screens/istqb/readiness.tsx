@@ -27,6 +27,10 @@ const READINESS_BAR = {
 /** Mục "Sẵn sàng: Sát ngưỡng [?]" của hàng trạng thái; bấm mở Sheet chi tiết. */
 export function ReadinessItem({ r, onOpen }: { r: ReadinessResult; onOpen: () => void }) {
   const status = readinessStatus(r)
+  // Mức ngắn (Sát ngưỡng, Sẵn sàng…) đi liền một khối; mức dài chỉ giữ chữ cuối liền dấu ?
+  const cut = status.label.split(' ').length > 2 ? status.label.lastIndexOf(' ') : -1
+  const head = cut > 0 ? status.label.slice(0, cut) : ''
+  const last = cut > 0 ? status.label.slice(cut + 1) : status.label
   return (
     <button
       type="button"
@@ -35,17 +39,19 @@ export function ReadinessItem({ r, onOpen }: { r: ReadinessResult; onOpen: () =>
       aria-label={`Sẵn sàng: ${status.label}. Xem chi tiết mức sẵn sàng`}
       data-testid="istqb-readiness-open"
     >
-      {/* Khổ hẹp (320): xuống dòng sau "Sẵn sàng:", mức và dấu ? luôn đi liền nhau */}
+      {/* Khổ hẹp (320): mức dài ("Chưa đủ dữ liệu – cần 1 đề chuẩn") được xuống dòng; chữ cuối của mức và dấu ?
+          luôn đi liền nhau, không tràn khỏi thẻ */}
       <span className="min-w-0">
         <span className="whitespace-nowrap">Sẵn sàng: </span>
-        <span className="inline-flex items-center gap-1 whitespace-nowrap">
-          <span
-            className={cx('font-semibold', status.insufficient ? 'text-muted' : READINESS_TEXT[r.level])}
-            data-testid="istqb-readiness"
-          >
-            {status.label}
+        <span
+          className={cx('font-semibold', status.insufficient ? 'text-muted' : READINESS_TEXT[r.level])}
+          data-testid="istqb-readiness"
+        >
+          {head && `${head} `}
+          <span className="whitespace-nowrap">
+            {last}
+            <CircleHelp className="ml-1 inline size-4 shrink-0 align-[-0.125em] text-muted" />
           </span>
-          <CircleHelp className="size-4 shrink-0 text-muted" />
         </span>
       </span>
     </button>
