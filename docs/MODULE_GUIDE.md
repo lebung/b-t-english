@@ -110,14 +110,27 @@ export const feedbackPrompt = jsonPrompt<Input, Output>({
   - `const L = useL()` rồi `L('Start', 'Bắt đầu')`;
   - `useTx()` cho object `{ en, vi }`;
   - `useFormat()` cho số và ngày.
-- **UI:** `@/components/ui` gồm Button, IconButton, Card, PageHeader, Section, Badge, CefrBadge, ProgressBar, ProgressRing, StatTile, Spinner, Skeleton, LoadingBlock, EmptyState, ErrorState, Input, Textarea, Select, Field, Toggle, Tabs, Kbd, Modal, ConfirmDialog và `cx`.
+- **UI:** `@/components/ui` gồm:
+  - nút và thẻ: `Button`, `IconButton`, `StretchedButton` (nút tiêu đề phủ cả thẻ bấm được, nút phụ nằm trên), `Card` (prop `padding`, `tone`, `as`), `ChoiceCard`, `Panel`, `Callout`;
+  - đầu trang và bố cục: `PageHeader` (`back`, `meta`, `size`), `BackLink`, `Section`;
+  - tab và lọc: `TabList` (tab gạch chân), `SegmentedControl`, `FilterChips`, `FilterBar` (hàng lọc không rớt ô lẻ), `Tabs`;
+  - số liệu: `StatTile`, `Meter`, `ScoreRing`, `ProgressBar`, `ProgressRing`, `Badge`, `CefrBadge`;
+  - biểu đồ: `ChartText`, `ChartYAxis`, `ChartXLabels`, `useElementWidth`, `chartColor` (toán trục chung ở `src/shared/chartAxis.ts`, màu `--chart-1…8`);
+  - trạng thái: `Spinner`, `Skeleton`, `LoadingBlock`, `EmptyState` (luôn có bước tiếp), `ErrorState` (có Thử lại; `compact` trong thẻ), `NotFoundState`, `OfflineNote`, `NetLabel`, `useNet`;
+  - nhập liệu: `Input`, `TimeInput`, `DateInput`, `Textarea`, `Select`, `Field`, `Toggle`, `CharCount`;
+  - hộp thoại: `Modal`, `ConfirmDialog`, `useEscapeLayer`, `Kbd`;
+  - Cài đặt: `SettingsCard`, `SettingRow` (mẫu Windows Settings);
+  - `cx` (gộp class, lớp sau thắng lớp trước cùng nhóm).
 - **Thành phần học tập:** `@/components/learning` gồm:
-  - `SpeakButton`, `AiBadge`;
+  - `SpeakButton`, `SpeakChip`, `AiBadge`;
   - `SaveWordButton`;
   - `InteractiveText` (bấm vào từ để tra và lưu), `WordPopover`;
-  - `FavoriteButton`, `RecordButton`, `QuizQuestion`;
+  - `FavoriteButton`, `RecordButton`, `PlayRecordingButton`, `QuizQuestion`;
   - `NextStepCard`, `pickNextStep`, `StatStrip` (khối Việc tiếp theo và dải số liệu, PLAN UX 2.2);
-  - `FocusLayout`, `ExamKit` (chế độ tập trung và màn làm bài, PLAN UX 2.1, 2.5).
+  - `FocusLayout` (`layout: 'focus'`, `fill`), `FocusExitDialog`, `ExamKit` (`ExamHeader`, `ExamTimer`, `QuestionNavigator`, `OptionList`, `ExamNavBar`, `ExamSubmitSummary`, `ReviewNavigator`, `ReadSizePicker`, `useExamKeys`) – chế độ tập trung và màn làm bài (ISTQB, OCP, IELTS), PLAN UX 2.1, 2.5, 5.2, 5.6;
+  - `ReadingLayout` (mục lục, thanh tiến độ đọc, "Đọc tiếp"), `SplitPane` (hai cột kéo vạch chia, tỉ lệ lưu ở localStorage);
+  - `LibraryHeader`, `ContinueCard`, `LibraryCard`, `FirstStudyButton` (thư viện kỹ năng: thẻ đầu trong màn đầu, PLAN UX 4.5).
+- **Bản điện thoại** (`web/src/components/`): `ui.tsx` (`Button`, `LinkButton` – liên kết trông như nút, không bọc `<Link>` quanh `<Button>`; `Card`, `ListCard`, `RowLink`, `SectionTitle`, `IconButton` 44px bắt buộc `aria-label`, `Segmented`, `SubTabs`, `SubTabLinks`, `HScroll`, `Chip`, `Stat`, `Sheet` (tay nắm, vuốt để đóng, prop `footer` dính đáy), `ActionBar` (thanh đáy duy nhất), `Banner`, `Notice`, `NeedsNetworkNotice`, `Empty`, `ErrorState`, `NotFoundState`, `LoadingState`, `ConfirmDialog`, `Toggle`, `BarChart`), `NextStep.tsx` (`NextStepCard`, `StatStrip`), `Library.tsx`, `Focus.tsx` (`FocusLayout`, `ExitDialog`), `Reading.tsx` (`ReadingLayout`), `FilterBar.tsx`, `ExamKit/` (`ExamHeader`, `ExamBar`, `OptionList`, `QuestionNavigator`, `SubmitSheet`, `ReviewGrid`), `chart.tsx`, `Page.tsx` (`usePageTitle`, `useActionSlot`). Cùng tên, cùng hành vi với bản máy tính khi có thể; cuộn về đầu bằng `scrollMainToTop()` (`web/src/lib/scroll.ts`), không dùng `window.scrollTo`.
 - **Âm thanh:** `@/lib/audio` gồm:
   - `speak(text, { accent, rate, gender })` và `speakSequence(lines)`;
   - `stopSpeaking()`;
@@ -135,8 +148,12 @@ export const feedbackPrompt = jsonPrompt<Input, Output>({
   - Fluent 2 phẳng, sáng và tối đều làm thật. Giá trị cụ thể ở `docs/ux-upgrade/PLAN.md` mục 3 và 4.
   - Chỉ dùng token trong hai file `src/renderer/src/styles.css` và `web/src/styles.css` (`bg-surface`, `text-muted`, `border-line`, `text-accent`…). Không hard-code màu, trừ hình minh họa.
   - Màu nhấn từng chế độ lấy từ một nguồn: `src/shared/modeAccents.ts` (tạo ở việc 1.1; trước đó là `modeHome.look`).
-  - Bo góc hai vai trò: control 4px, thẻ và hộp thoại 8px; `rounded-full` chỉ cho avatar, chấm, chip viên thuốc, nút tròn.
-  - Cỡ chữ theo thang đặt tên theo vai trò (`text-caption`, `text-body`…), không dùng cỡ tùy ý như `text-[11px]`.
+  - Bo góc hai vai trò: `rounded-control` (4px) cho nút, ô nhập, chip vuông; `rounded-card` (8px) cho thẻ, hộp thoại, sheet; `rounded-full` chỉ cho avatar, chấm, chip viên thuốc, nút tròn. Từ GĐ6 `@theme` đặt `--radius-*: initial` nên `rounded-xl`, `rounded-2xl`… không còn tác dụng.
+  - Cỡ chữ theo thang đặt tên theo vai trò: `text-caption` (12px), `text-footnote`, `text-body`, `text-body-lg`, `text-body-read` (máy tính, chữ đọc), `text-subtitle`, `text-title`, `text-display`; điện thoại thêm `text-tab` (chỉ nhãn thanh tab). Từ GĐ6 `@theme` đặt `--text-*: initial` nên `text-sm`, `text-lg`… không còn tác dụng; không dùng cỡ tùy ý như `text-[11px]`. Điện thoại chữ thân 15px.
+  - Mã màu hex chỉ ở hai file token và danh sách cho phép (`scripts/ui_allowlist.json`, mỗi mục có lý do). Chữ trên nền màu nhấn dùng `text-accent-ink`, chữ trên ảnh/video dùng lớp `.on-media`.
+  - Hàng rào chỉ cho giảm: `npm run ui:metrics -- --check` báo lỗi khi một số đếm (hex, cỡ chữ, bo góc cũ, thanh đáy, kính mờ, Card ghi đè, nút/thẻ tự dựng…) vượt `scripts/ui_metrics_baseline.json`, và khi một số trong bảng chặn cứng khác 0. Nút hay thẻ tự dựng mới phải dùng component chung, hoặc thêm mục danh sách cho phép kèm lý do.
+  - Thẻ bấm được có nút bên trong dùng `StretchedButton` (một điểm dừng Tab, không lồng nút trong nút); không cho thẻ nhô lên khi rê chuột.
+  - Bàn phím: nút "Bỏ qua tới nội dung" là điểm dừng Tab đầu tiên; nút biểu tượng nào cũng có tên truy cập (`routes.spec.ts` và `tests/phone/a11y-names.spec.ts` quét).
   - Không gradient, kính mờ (`backdrop-blur`) hay glow; bóng chỉ `--shadow` và `--shadow-flyout`.
   - Dùng component chung (`@/components/ui`, kit của module) trước; thiếu biến thể thì thêm vào component chung, không tự dựng trong màn. Đầu trang dùng `PageHeader`.
   - Mỗi màn đúng một nút chính; các hành động khác là nút phụ hoặc liên kết.
@@ -149,7 +166,8 @@ export const feedbackPrompt = jsonPrompt<Input, Output>({
     - số liệu dùng `StatStrip` (một dòng 3–4 con số) đặt sau việc cần làm, không dùng lưới ô số ở trang làm việc; số chi tiết để ở trang Phân tích hoặc Thống kê;
     - luật chọn việc của từng chế độ là hàm thuần, có unit test; không đổi logic phân tích hay chọn câu. ISTQB: điện thoại dùng `istqbNextStep` trong `src/shared/nextStep.ts` (lời chung, kiểu `NextStepPlan`), máy tính dùng `src/modules/istqb/renderer/nextStep.ts` cùng lời; ánh xạ việc sang đường dẫn làm ở tầng giao diện.
   - Điện thoại: vùng bấm ít nhất 44px mỗi chiều, hành động chính ở nửa dưới màn.
-  - Chuyển động nhẹ, chỉ để đáp lại thao tác (150–250ms), tôn trọng chế độ giảm chuyển động.
+  - Chuyển động nhẹ, chỉ để đáp lại thao tác (150–250ms), tôn trọng chế độ giảm chuyển động – cả phần chạy bằng JS (máy tính `MotionConfig skipAnimations` theo Windows hoặc Cài đặt; điện thoại theo `prefers-reduced-motion`): không chuyển trang, không pháo giấy, cuộn nhảy thẳng. Hộp chúc mừng che màn chỉ cho lên cấp và thành tích; nhiệm vụ xong chỉ hiện toast.
+  - Màn làm bài (thi, luyện, bài tập Java máy tính, IELTS) chạy ở chế độ tập trung: máy tính `layout: 'focus'` (ẩn thanh bên, thanh trên), điện thoại đầu trang mảnh và `ActionBar`; thoát luôn hỏi "Lưu và thoát / Hủy bài này".
   - Icon dùng `lucide-react`.
   - Luôn có trạng thái loading, empty và error, mỗi trạng thái nói người dùng làm gì tiếp.
 - **Không cài thêm dependency.** Biểu đồ và minh họa tự vẽ bằng SVG.
@@ -175,14 +193,16 @@ export const feedbackPrompt = jsonPrompt<Input, Output>({
 - `/writing?prompt=<id>`, `/speaking?prompt=<id>`;
 - `/vocabulary?word=<id>`, `/vocabulary?lookup=<word>`, `/vocabulary/review`.
 
-**Thứ tự menu (`nav.order`):**
+**Thứ tự menu (`nav.order`) của chế độ Tiếng Anh** (12 mục, PLAN UX 3.2; nhãn lấy từ `src/shared/names.ts` khi có):
 
-| Nhóm       | Mục và thứ tự                                                 |
-| ---------- | ------------------------------------------------------------- |
-| `home`     | Dashboard 0, Journey 1                                        |
-| `skills`   | Listening 10, Speaking 11, Reading 12, Writing 13, Grammar 14 |
-| `play`     | Vocabulary 20 (`badge: 'dueCards'`), Cinema 21, Tutor 22      |
-| `progress` | Game 30, Stats 31                                             |
+| Nhóm       | Mục và thứ tự                                                          |
+| ---------- | ---------------------------------------------------------------------- |
+| `home`     | Hôm nay 0, Hành trình 1 (tab Hành trình · Giáo trình · Khóa video VOA) |
+| `skills`   | Nghe 10, Nói 11, Đọc 12, Viết 13, Ngữ pháp 14, Thi thử IELTS 16        |
+| `play`     | Từ vựng 20 (`badge: 'dueCards'`), Truyện tương tác 21, Gia sư AI 22    |
+| `progress` | Tiến độ 30 (`/stats`, tab Tổng quan · Phiêu lưu · Huấn luyện AI)       |
+
+ISTQB và Lập trình khai báo `mode` trong nav của module mình (ISTQB nhóm Hôm nay / Học / Luyện / Tiến độ, Ctrl+1–8 theo thứ tự này; Lập trình: Hôm nay, Chứng chỉ OCP). Trang đầu của cả ba chế độ tên "Hôm nay".
 
 ## 5. Kiểm thử
 
