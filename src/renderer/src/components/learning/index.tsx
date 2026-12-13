@@ -581,7 +581,7 @@ export function QuizQuestion({
   )
 }
 
-// Chế độ tập trung (PLAN 2.1): khung màn làm bài và hộp thoại Thóat
+// Chế độ tập trung (PLAN 2.1): khung màn làm bài và hộp thoại Thoát
 export { FOCUS_EXIT_TEXT, FocusExitDialog, FocusLayout, type FocusExitOptions } from './FocusLayout'
 
 // Bộ dựng màn làm bài (PLAN 2.5): thanh trạng thái, lưới câu, phương án, hàng nút đáy, phím tắt; lưới xem lại (2.6)

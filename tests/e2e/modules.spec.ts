@@ -191,7 +191,7 @@ test('Programming mode: switch modes, take the placement, open an exercise with 
 
   await setWindowSize(lq.app, size[0]!, size[1]!)
 
-  // Thóat về bản đồ bài tập
+  // Thoát về bản đồ bài tập
   await page.getByTestId('focus-exit').click()
   await expect(page.getByTestId('code-practice')).toBeVisible()
   await page.getByTestId('code-practice-hello-world').click()
@@ -200,7 +200,7 @@ test('Programming mode: switch modes, take the placement, open an exercise with 
   await expect(page.locator('.monaco-editor').first()).toBeVisible()
   await page.screenshot({ path: 'test-results/e2e-artifacts/code-practice.png' })
 
-  // Chế độ tập trung không có thanh bên: Thóat về bản đồ rồi mới đổi chế độ
+  // Chế độ tập trung không có thanh bên: Thoát về bản đồ rồi mới đổi chế độ
   await page.getByTestId('focus-exit').click()
   await expect(page.getByTestId('code-practice')).toBeVisible()
   await switchMode(page, 'english')

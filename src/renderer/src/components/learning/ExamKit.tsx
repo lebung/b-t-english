@@ -430,7 +430,7 @@ export interface ExamKeyHandlers {
 
 /**
  * Phím tắt màn làm bài: chữ phương án hoặc 1–9 chọn, ←/→ đổi câu, F đánh dấu, Enter kiểm tra (nếu trang có). Bỏ qua khi có Ctrl/Alt/Meta, giữ phím,
- * đang gõ chữ hay có hộp thoại mở (kể cả hộp thoại Thóat của FocusLayout).
+ * đang gõ chữ hay có hộp thoại mở (kể cả hộp thoại Thoát của FocusLayout).
  */
 export function useExamKeys(h: ExamKeyHandlers) {
   const ref = useRef(h)

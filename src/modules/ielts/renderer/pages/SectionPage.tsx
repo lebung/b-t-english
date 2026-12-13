@@ -52,7 +52,7 @@ export default function SectionPage() {
     }
   }
 
-  // Đang tải hoặc lỗi: khung tập trung trống, Thóat đi luôn (chưa có gì để lưu)
+  // Đang tải hoặc lỗi: khung tập trung trống, Thoát đi luôn (chưa có gì để lưu)
   if (view.error || !v)
     return (
       <FocusLayout

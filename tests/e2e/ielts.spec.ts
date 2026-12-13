@@ -82,7 +82,7 @@ test('Listening mock: a Part plays once – switching Part while playing asks fi
   await page.getByTestId('ielts-mock-start-listening').click()
   await expect(page).toHaveURL(/\/ielts\/test\/listening\/.+\?mock=ma1-/)
 
-  // Chế độ tập trung: không thanh bên, có Thóat, đồng hồ, "0/40 đã trả lời"; trình phát ở hàng đáy
+  // Chế độ tập trung: không thanh bên, có Thoát, đồng hồ, "0/40 đã trả lời"; trình phát ở hàng đáy
   const runner = page.getByTestId('ielts-runner')
   await expect(runner).toHaveAttribute('data-layout', 'focus')
   await expect(page.getByTestId('focus-exit')).toBeVisible()

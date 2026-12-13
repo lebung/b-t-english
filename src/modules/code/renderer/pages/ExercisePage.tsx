@@ -561,7 +561,7 @@ export default function ExercisePage() {
       fill
       testId="page-code"
       title={data.name}
-      // Bản nháp tự lưu nên Thóat đi luôn, không hỏi (lưu nốt phần đang chờ khi rời trang)
+      // Bản nháp tự lưu nên Thoát đi luôn, không hỏi (lưu nốt phần đang chờ khi rời trang)
       exit={{ to: '/code', confirm: false }}
       status={
         data.kind === 'practice' && data.difficulty !== null ? (
