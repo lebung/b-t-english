@@ -1922,6 +1922,13 @@
       "match": "pointer-events-none sticky bottom-4",
       "limit": 1,
       "reason": "Nút nổi Đọc to / Tạm dừng của trình đọc sách (PLAN 4.6 'luôn thấy'): một nút, cao 0, không phải thanh nút đáy"
+    },
+    {
+      "file": "web/src/components/ui.tsx",
+      "counter": "bottomBar",
+      "limit": 1,
+      "match": "sticky bottom-0",
+      "reason": "Hàng nút đáy của Sheet (prop footer) trong component chung, cùng vai trò ActionBar cho sheet: lưới câu ExamKit ở 320 dài hơn sheet, Nộp bài phải luôn thấy (duyệt độc lập GĐ6)"
     }
   ]
 }

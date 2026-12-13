@@ -126,7 +126,7 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
               stage === s ? 'bg-surface font-semibold text-text shadow-card ring-1 ring-line-strong' : 'text-muted',
             )}
           >
-            <Icon className="size-4 shrink-0" />
+            <Icon className="size-4 shrink-0 max-[359px]:hidden" aria-hidden />
             <span className="truncate">{label}</span>
             {doneMark(s) && <Check className="size-3.5 shrink-0 text-success" aria-label="đã làm" />}
           </button>
@@ -169,7 +169,9 @@ function TrackView({ stored, onDeleted }: { stored: StoredTrack; onDeleted: (nex
       )}
 
       <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Xóa bài nghe này?">
-        <p className="text-body text-muted">Kịch bản do AI tạo sẽ bị xóa khỏi máy này. Lịch sử luyện tập vẫn được giữ.</p>
+        <p className="text-body text-muted">
+          Kịch bản do AI tạo sẽ bị xóa khỏi máy này. Lịch sử luyện tập vẫn được giữ.
+        </p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button onClick={() => setConfirmDelete(false)}>Huỷ</Button>
           <Button variant="danger" icon={<Trash2 className="size-4" />} onClick={remove}>
@@ -217,7 +219,12 @@ function PlayerDock({ track, player, line }: { track: ListeningTrack; player: Tr
             {speedLabel(player.speed)}
           </Button>
           {line === null ? (
-            <IconBtn size="lg" label="Nghe lại câu" onClick={() => void player.playLine(cur)} disabled={player.current === null}>
+            <IconBtn
+              size="lg"
+              label="Nghe lại câu"
+              onClick={() => void player.playLine(cur)}
+              disabled={player.current === null}
+            >
               <RotateCcw className="size-5" />
             </IconBtn>
           ) : (

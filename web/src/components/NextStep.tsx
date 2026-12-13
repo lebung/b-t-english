@@ -104,7 +104,7 @@ export function StatStrip({
       data-testid={testId}
     >
       {shown.map((s) => (
-        <div key={s.label} className="flex min-w-0 flex-col-reverse items-center px-1 py-2 text-center">
+        <div key={s.label} className="flex min-w-0 flex-col-reverse items-center justify-end px-1 py-2 text-center">
           <dt className="w-full text-caption leading-tight text-muted [overflow-wrap:anywhere]">{s.label}</dt>
           <dd className={cn('font-display text-subtitle font-semibold tabular-nums', s.tone && STAT_TONE[s.tone])}>
             {s.value}

@@ -277,7 +277,8 @@ export function Segmented<T extends string>({
           {...(radio ? { 'aria-checked': o.value === value } : { 'aria-selected': o.value === value })}
           onClick={() => onChange(o.value)}
           className={cx(
-            'min-h-11 min-w-0 flex-1 truncate rounded-control px-1 text-body transition-colors',
+            // Nhãn dài ở 320 xuống dòng thay vì bị cắt ('Học thuật (Acade…')
+            'min-h-11 min-w-0 flex-1 rounded-control px-1 py-1 text-body leading-tight break-words transition-colors',
             // Ô đang chọn: nền surface đặc, chữ nhấn (PLAN 4.1), viền control đạt 3:1
             o.value === value
               ? 'bg-surface font-semibold text-accent shadow-card ring-1 ring-line-control'
@@ -708,11 +709,14 @@ export function Sheet({
   onClose,
   title,
   children,
+  footer,
 }: {
   open: boolean
   onClose: () => void
   title: string
   children: ReactNode
+  /** Hàng nút dính đáy sheet (nội dung dài hơn sheet vẫn thấy nút chính, chỉ phần trên cuộn). */
+  footer?: ReactNode
 }) {
   const [shown, setShown] = useState(open)
   const [leaving, setLeaving] = useState(false)
@@ -789,7 +793,12 @@ export function Sheet({
             <IconButton label="Đóng" icon={<X className="size-5" />} onClick={onClose} />
           </div>
         </div>
-        <div className="px-4 pb-4">{children}</div>
+        <div className={footer ? 'px-4' : 'px-4 pb-4'}>{children}</div>
+        {footer && (
+          <div className="sticky bottom-0 z-10 mt-3 space-y-2 border-t border-line bg-layer px-4 pt-3 pb-4">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   )
@@ -872,7 +881,9 @@ export function JumpNav({
           <button
             key={it.id}
             type="button"
-            onClick={() => document.getElementById(it.id)?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })}
+            onClick={() =>
+              document.getElementById(it.id)?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })
+            }
             className="min-h-11 shrink-0 whitespace-nowrap rounded-full border border-line px-3.5 text-body text-muted active:bg-surface-2 active:text-text"
           >
             {it.label}

@@ -147,7 +147,9 @@ export function OptionButton({
       >
         {k}
       </span>
-      <span className={cx('min-w-0 flex-1 whitespace-pre-wrap', mono && 'break-words font-code text-body')}>{text}</span>
+      <span className={cx('min-w-0 flex-1 whitespace-pre-wrap', mono && 'break-words font-code text-body')}>
+        {text}
+      </span>
       {state === 'correct' && <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />}
       {state === 'wrong' && <XCircle className="mt-0.5 size-5 shrink-0 text-danger" />}
     </button>
@@ -363,6 +365,25 @@ export function QuestionNavigator({
           ? `${answered}/${items.length} câu đã làm · ${marked} đánh dấu`
           : `${answered}/${items.length} câu đã làm`
       }
+      // Nộp bài dính đáy sheet: ở 320 lưới 40–50 câu dài hơn sheet, chỉ lưới cuộn
+      footer={
+        <>
+          {nextOpen !== undefined && nextOpen !== current && (
+            <Button
+              variant="ghost"
+              className="w-full"
+              icon={<CornerDownRight className="size-4" />}
+              onClick={() => onPick(nextOpen)}
+              data-testid="istqb-next-unanswered"
+            >
+              Tới câu chưa trả lời ({nextOpen + first})
+            </Button>
+          )}
+          <Button variant="primary" className="w-full" icon={<Send className="size-4" />} onClick={onSubmit}>
+            Nộp bài
+          </Button>
+        </>
+      }
     >
       {/* Chú thích 3 trạng thái của ô câu (PLAN 2.5) */}
       <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted" data-testid="exam-grid-legend">
@@ -398,20 +419,6 @@ export function QuestionNavigator({
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-2">{items.map(cell)}</div>
       )}
-      {nextOpen !== undefined && nextOpen !== current && (
-        <Button
-          variant="ghost"
-          className="mt-3 w-full"
-          icon={<CornerDownRight className="size-4" />}
-          onClick={() => onPick(nextOpen)}
-          data-testid="istqb-next-unanswered"
-        >
-          Tới câu chưa trả lời ({nextOpen + first})
-        </Button>
-      )}
-      <Button variant="primary" className="mt-4 w-full" icon={<Send className="size-4" />} onClick={onSubmit}>
-        Nộp bài
-      </Button>
     </Sheet>
   )
 }
