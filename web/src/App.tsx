@@ -174,9 +174,9 @@ function useThemeAndLang() {
       document.documentElement.dataset.theme = resolved
       // Cùng hiệu ứng với theme để đổi sáng/tối không giữ màu nhấn cũ; Tiếng Anh giữ màu xanh mặc định
       document.documentElement.dataset.mode = mode
-      document
-        .querySelector('meta[name="theme-color"]')
-        ?.setAttribute('content', resolved === 'light' ? '#f3f3f3' : '#202020')
+      // Thanh trạng thái theo màu nền của giao diện vừa đặt (token --bg, một nguồn với styles.css)
+      const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
+      if (bg) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg)
     }
     apply()
     media.addEventListener('change', apply)

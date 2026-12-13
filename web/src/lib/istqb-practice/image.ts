@@ -46,7 +46,7 @@ export async function prepareImage(file: File): Promise<{ base64: string; mimeTy
     canvas.height = Math.max(1, Math.round(d.height * scale))
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('Không xử lý được ảnh.')
-    ctx.fillStyle = '#fff'
+    ctx.fillStyle = 'white' // nền cho ảnh PNG trong suốt khi đổi sang JPEG
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     ctx.drawImage(d.img, 0, 0, canvas.width, canvas.height)
     for (const quality of [0.85, 0.7, 0.55]) {
