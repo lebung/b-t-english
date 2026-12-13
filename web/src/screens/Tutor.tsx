@@ -1,5 +1,5 @@
 import { MIC_TEXT } from '@shared/speakingRoom'
-import { TUTOR_STYLE_ICON, TUTOR_TEXT, mistakesLabel, type TutorIconName } from '@shared/tutorRoom'
+import { TUTOR_STYLE_ICON, TUTOR_TEXT, type TutorIconName } from '@shared/tutorRoom'
 import {
   ArrowRight,
   BookmarkCheck,
@@ -619,7 +619,9 @@ export function Tutor() {
           className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3 text-body active:bg-surface-2"
         >
           <ListChecks className="size-4 shrink-0 text-muted" aria-hidden />
-          {mistakesLabel(mistakeCount)}
+          {/* Dưới 360px chỉ còn biểu tượng và số (nhãn cho trình đọc màn hình) để chip gia sư đủ tên */}
+          <span className="max-[359px]:sr-only">{TUTOR_TEXT.vi.mistakes}</span>
+          {mistakeCount > 0 && <span className="tabular-nums"> ({mistakeCount})</span>}
         </button>
       </div>
 

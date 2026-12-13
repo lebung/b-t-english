@@ -86,7 +86,11 @@ function Mock({ pack, n }: { pack: IeltsPack; n: number }) {
             </div>
             <div className="min-w-0 flex-1">
               <div className="font-semibold">
-                {i + 1}. {M.vi} <span className="font-normal text-faint">· {M.en}</span>
+                {i + 1}. {M.vi} {/* Dưới 360px tên tiếng Anh xuống dòng riêng, không treo dấu "·" cuối dòng */}
+                <span className="whitespace-nowrap font-normal text-faint max-[359px]:block">
+                  <span className="max-[359px]:hidden">· </span>
+                  {M.en}
+                </span>
               </div>
               <div className="text-caption text-muted">
                 {s === 'writing' || s === 'speaking' ? `${M.minutes} phút · AI chấm band` : `${M.minutes} phút`}

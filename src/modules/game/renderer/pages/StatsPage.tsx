@@ -94,10 +94,8 @@ function Kpis({ stats }: { stats: StatsOverview }) {
       label: L('Stories', 'Truyện'),
       value: fmt.number(t.cinemaScenes),
       icon: <Clapperboard />,
-      sub: L(
-        `${fmt.number(t.storiesCompleted)} stories finished`,
-        `${fmt.number(t.storiesCompleted)} truyện đã chơi hết`,
-      ),
+      // Dòng phụ ngắn để ô hẹp không xuống hai dòng như các ô khác (duyệt GĐ6)
+      sub: L(`${fmt.number(t.storiesCompleted)} finished`, `Xong ${fmt.number(t.storiesCompleted)} truyện`),
     },
   ]
   return (

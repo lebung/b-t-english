@@ -2,7 +2,7 @@
 import { Gauge, Pause, Play, Repeat, RotateCcw, SkipBack, SkipForward } from 'lucide-react'
 import type { ListeningTrack } from '@shared/content'
 import { IconButton, cx } from '@/components/ui'
-import { useL } from '@/i18n'
+import { useFormat, useL } from '@/i18n'
 import { SPEED_MAX, SPEED_MIN, type TrackPlayer } from '../lib/usePlayer'
 
 // Thanh điều khiển phát
@@ -16,6 +16,7 @@ export function PlayerBar({
   compact?: boolean
 }) {
   const L = useL()
+  const fmt = useFormat()
   const cur = player.current ?? 0
   const total = track.lines.length
   const speaker = track.speakers.find((s) => s.id === track.lines[cur]?.speaker)
@@ -82,7 +83,8 @@ export function PlayerBar({
           className="w-28 accent-[var(--accent)]"
           aria-label={L('Speed', 'Tốc độ')}
         />
-        <span className="w-12 font-mono text-caption tabular-nums">{player.speed.toFixed(2)}×</span>
+        {/* Số theo ngôn ngữ giao diện ("1,25×"), cỡ footnote cho dễ đọc (duyệt GĐ6) */}
+        <span className="w-12 text-footnote tabular-nums">{fmt.number(player.speed, 2)}×</span>
       </label>
     </div>
   )
