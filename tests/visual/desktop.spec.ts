@@ -557,6 +557,31 @@ test('desktop screenshots', async () => {
             .catch(() => undefined)
         },
       },
+      // Trang chủ IELTS có bài dở (PLAN 5.5): Việc tiếp theo thành "Làm tiếp" (bài Đọc lưu trên máy)
+      {
+        mode: 'english',
+        screen: 'ielts',
+        state: 'resume',
+        route: '/ielts/mock/1',
+        act: async (page) => {
+          await page.evaluate(() => {
+            const run = {
+              v: 1,
+              mockId: null,
+              elapsed: 754,
+              answers: { '1': 'TRUE', '2': 'water' },
+              page: 0,
+              savedAt: 1,
+            }
+            localStorage.setItem('ielts.run.reading.rt_academic_1', JSON.stringify(run))
+            window.location.hash = '#/ielts'
+          })
+          await page.locator('[data-testid="ielts-home-next"][data-kind="resume"]').waitFor({ timeout: 5000 })
+        },
+        after: async (page) => {
+          await page.evaluate(() => localStorage.removeItem('ielts.run.reading.rt_academic_1'))
+        },
+      },
       {
         mode: 'english',
         screen: 'dashboard',

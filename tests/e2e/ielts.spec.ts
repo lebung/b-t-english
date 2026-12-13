@@ -43,6 +43,36 @@ test.afterAll(async () => {
   await lq?.close()
 })
 
+test('IELTS home, first run: one start card with one primary button, no empty band boxes, mocks are told apart', async () => {
+  const { page, app } = lq
+  await setWindowSize(app, 1024, 680)
+  await goto(page, '/ielts')
+  await expect(page.getByTestId('page-ielts')).toBeVisible()
+  const next = page.getByTestId('ielts-home-next')
+  await expect(next).toContainText('Bắt đầu')
+  await expect(page.getByTestId('ielts-home-next-action')).toHaveText('Làm bài Nghe · 30 phút')
+  await expect(page.getByTestId('ielts-home-next-action')).toBeInViewport()
+  // Một nút chính trong trang; chưa có bài thì không có dãy ô "–"
+  await expect(page.locator('[data-testid="page-ielts"] .bg-accent.text-accent-ink:is(button)')).toHaveCount(1)
+  await expect(page.getByTestId('ielts-summary')).toHaveCount(0)
+  // Đề thi thử: tên thống nhất, chủ đề, trạng thái, một đề đánh dấu Đề tiếp theo
+  await expect(page.getByTestId('ielts-mock-1')).toContainText('Đề thi thử 1')
+  await expect(page.getByTestId('ielts-mock-1')).toContainText('Đề tiếp theo')
+  await expect(page.getByTestId('ielts-mock-2').getByTestId('ielts-mock-status')).toHaveText('Chưa làm')
+  // Liên kết phụ "Cách tính band" mở phần giải thích
+  await page.getByTestId('ielts-home-next-guide').click()
+  await expect(page.getByTestId('ielts-band-guide')).toContainText('Band tổng là trung bình 4 kỹ năng')
+  // Nút chính mở bài Nghe đầu tiên
+  await page.getByTestId('ielts-home-next-action').click()
+  await expect(page).toHaveURL(/\/ielts\/test\/listening\/lt_test_1$/)
+  await expect(page.getByTestId('ielts-runner')).toBeVisible()
+  await page.getByTestId('focus-exit').click()
+  await page.getByTestId('focus-exit-discard').click()
+  await page.getByTestId('focus-exit-discard-confirm').click()
+  await expect(page.getByTestId('page-ielts')).toBeVisible()
+  await expectNoSeriousErrors(lq.consoleErrors)
+})
+
 test('Listening mock: a Part plays once – switching Part while playing asks first, and the rule survives save & exit', async () => {
   const { page, app } = lq
   await setWindowSize(app, 1280, 800)
@@ -92,7 +122,13 @@ test('Listening mock: a Part plays once – switching Part while playing asks fi
   await page.getByTestId('focus-exit').click()
   await page.getByTestId('focus-exit-save').click()
   await expect(page.getByTestId('page-ielts-mock')).toBeVisible()
-  await page.getByTestId('ielts-mock-start-listening').click()
+  // Trang chủ IELTS (PLAN 5.5): bài dở thành "Làm tiếp" của Việc tiếp theo, mở lại đúng lượt thi thử
+  await goto(page, '/ielts')
+  const next = page.getByTestId('ielts-home-next')
+  await expect(next).toHaveAttribute('data-kind', 'resume')
+  await expect(page.getByTestId('ielts-home-next-text')).toHaveText('Đề thi thử 1 · phần Nghe đang làm dở')
+  await page.getByTestId('ielts-home-next-action').click()
+  await expect(page).toHaveURL(/\/ielts\/test\/listening\/.+\?mock=ma1-/)
   await expect(page.getByTestId('ielts-runner')).toBeVisible()
   await expect(page.locator('input[data-testid="ielts-answer-1"]')).toHaveValue('okafor')
   await expect(page.getByTestId('ielts-play')).toBeDisabled()

@@ -598,6 +598,8 @@ test('IELTS mock tests: a Reading section is marked with a band and an answer re
   await go(page, '/ielts')
   await expect(page.getByTestId('page-ielts')).toBeVisible()
   await expect(page.getByTestId('ielts-mock-1')).toBeVisible()
+  // Luyện từng phần mở sẵn kỹ năng nên làm (lần đầu: Nghe, PLAN 5.5) – chọn Đọc
+  await page.getByRole('tab', { name: /^(Reading|Đọc)$/ }).click()
   await page.locator('[data-testid^="ielts-practice-rt_"]').first().click()
   await expect(page.getByTestId('ielts-passage')).toBeVisible()
   await expect(page.getByTestId('ielts-timer')).toBeVisible()
