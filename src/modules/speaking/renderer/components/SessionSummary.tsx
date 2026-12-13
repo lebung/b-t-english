@@ -102,7 +102,14 @@ export function SessionSummary({
     <div className="space-y-4" data-testid="speaking-summary">
       <Card>
         <div className="flex flex-wrap items-center gap-5">
-          {score !== null ? (
+          {/* Nói chưa đủ câu thì vòng tròn là số câu đã nói, không phải điểm khớp (duyệt GĐ4: "100%" cạnh "còn 5 câu") */}
+          {spoken > 0 && spoken < total ? (
+            <ProgressRing value={spoken / total} size={76}>
+              <span className="text-subtitle tabular-nums">
+                {spoken}/{total}
+              </span>
+            </ProgressRing>
+          ) : score !== null ? (
             <ProgressRing value={score} size={76}>
               <span className="text-lg">{Math.round(score * 100)}%</span>
             </ProgressRing>

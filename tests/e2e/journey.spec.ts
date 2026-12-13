@@ -1,6 +1,7 @@
 // Hành trình người học trên app thật: onboarding, xếp lớp, lộ trình, đọc, ôn thẻ, cài đặt, khởi động lại
 import { expect, test } from '@playwright/test'
 import { dismissRewards, expectNoSeriousErrors, launchApp, type LaunchedApp } from './fixtures'
+import { setWindowSize } from './helpers'
 
 // Đóng hiệu ứng thưởng rồi đi tới route
 const go = async (lq: LaunchedApp, route: string) => {
@@ -146,14 +147,26 @@ test('course lesson: walk every step and the lesson marks itself done', async ()
   await expect(page.getByTestId('course-complete')).toHaveAttribute('data-variant', 'ghost')
   await expect(page.locator('[data-testid="course-lesson"] [data-variant="primary"]')).toHaveCount(1)
   const options = page.locator('[data-testid^="course-listen-option-"], [data-testid^="course-quiz-option-"]')
-  for (let i = 0; i < 60; i++) {
-    if (await page.getByTestId('course-session-done').isVisible()) break
-    await dismissRewards(page)
-    if ((await options.count()) && (await options.first().isEnabled())) await options.first().click()
-    const token = page.getByTestId('course-order-token').first()
-    while (await token.isVisible()) await token.click()
-    if (await page.getByTestId('course-order-check').isVisible()) await page.getByTestId('course-order-check').click()
-    await page.getByTestId('course-step-next').click()
+  // Duyệt GĐ4: ở 1024×680, trả lời xong thì nút Tiếp phải nằm trong khung nhìn (không phải tự cuộn tìm)
+  await setWindowSize(lq.app, 1024, 680)
+  try {
+    for (let i = 0; i < 60; i++) {
+      if (await page.getByTestId('course-session-done').isVisible()) break
+      await dismissRewards(page)
+      if ((await options.count()) && (await options.first().isEnabled())) {
+        await options.first().click()
+        await expect(page.getByTestId('course-step-next')).toBeInViewport()
+      }
+      const token = page.getByTestId('course-order-token').first()
+      while (await token.isVisible()) await token.click()
+      if (await page.getByTestId('course-order-check').isVisible()) {
+        await page.getByTestId('course-order-check').click()
+        await expect(page.getByTestId('course-step-next')).toBeInViewport()
+      }
+      await page.getByTestId('course-step-next').click()
+    }
+  } finally {
+    await setWindowSize(lq.app, 1360, 860)
   }
   await expect(page.getByTestId('course-session-done')).toBeVisible()
   await expect(page.getByTestId('course-steps-count')).toContainText(/(\d)\/\1/)

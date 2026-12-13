@@ -390,7 +390,7 @@ const ROADMAP_FIXED_VI: Record<string, string> = {
   'Hold a 10-minute natural conversation in English': 'Trò chuyện tự nhiên 10 phút bằng tiếng Anh',
   'Estimate based on typical guided learning hours per CEFR level; self-study pace varies.':
     'Ước tính theo số giờ học có hướng dẫn thường cần cho mỗi cấp CEFR; tốc độ tự học mỗi người một khác.',
-  'Flashcard review (FSRS)': 'Ôn thẻ (FSRS)',
+  'Flashcard review (FSRS)': 'Ôn thẻ',
   'Cinema Mode scene or AI tutor chat': 'Một cảnh truyện tương tác hoặc trò chuyện với Gia sư AI',
 }
 

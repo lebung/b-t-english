@@ -1,12 +1,13 @@
 // Trang chủ từ vựng: sổ từ, các chế độ luyện và từ điển
 // Xử lý /vocabulary?word=<id> (mở từ) và ?lookup=<word> (mở từ điển)
-// Khối số liệu (8 ô + dự báo) chỉ ở tab Kho từ; các tab khác một dải số liệu một dòng.
+// Mọi tab một dải số liệu một dòng; khối số liệu đủ (8 ô + dự báo) ở tab Kho từ gập trong "Số liệu chi tiết",
+// mặc định đóng, để từ đầu tiên của kho nằm trong màn đầu 1024×680 (duyệt GĐ4, d-en-receptive-04).
 // Đang luyện thì ẩn tiêu đề trang và phần tóm tắt để bài tập lên giữa màn (PLAN 4.7, d-en-receptive-04).
-import { BookOpen, Library, Play, Plus } from 'lucide-react'
+import { BarChart3, BookOpen, ChevronDown, Library, Play, Plus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { VocabItem } from '@shared/types'
-import { Button, ErrorState, PageHeader, Skeleton, TabList } from '@/components/ui'
+import { Button, ErrorState, PageHeader, Skeleton, TabList, cx } from '@/components/ui'
 import { StatStrip } from '@/components/learning'
 import { useFormat, useL } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
@@ -93,13 +94,13 @@ export default function VocabularyPage() {
   const [practicing, setPracticing] = useState(false)
   const onSessionChange = useCallback((running: boolean) => setPracticing(running), [])
   const focus = tab === 'practice' && practicing
+  // Khối thống kê đủ của Kho từ: mặc định đóng
+  const [statsOpen, setStatsOpen] = useState(false)
 
   const summary = stats.error ? (
     <ErrorState compact error={stats.error} onRetry={stats.reload} />
   ) : !stats.data ? (
-    <Skeleton className={tab === 'bank' ? 'h-44' : 'h-12'} />
-  ) : tab === 'bank' ? (
-    <StatsHeader stats={stats.data} />
+    <Skeleton className="h-12" />
   ) : (
     <StatStrip
       label={L('Word bank summary', 'Tóm tắt kho từ')}
@@ -121,6 +122,21 @@ export default function VocabularyPage() {
           sub: L('cards', 'thẻ'),
         },
       ]}
+      actions={
+        tab === 'bank' ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<BarChart3 className="size-4" />}
+            aria-expanded={statsOpen}
+            onClick={() => setStatsOpen((v) => !v)}
+            data-testid="vocab-stats-toggle"
+          >
+            {L('Detailed numbers', 'Số liệu chi tiết')}
+            <ChevronDown className={cx('size-4 transition-transform', statsOpen && 'rotate-180')} />
+          </Button>
+        ) : undefined
+      }
     />
   )
 
@@ -152,7 +168,12 @@ export default function VocabularyPage() {
             }
           />
 
-          <div className={tab === 'bank' ? 'mb-6' : 'mb-5'}>{summary}</div>
+          <div className="mb-5">{summary}</div>
+          {tab === 'bank' && statsOpen && stats.data && (
+            <div className="mb-6">
+              <StatsHeader stats={stats.data} />
+            </div>
+          )}
         </>
       )}
 

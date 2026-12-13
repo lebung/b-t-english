@@ -38,6 +38,7 @@ import { useFormat, useL, useTx } from '@/i18n'
 import { api, toApiError, useApi, type ApiError } from '@/lib/api'
 import { useApp, useLang } from '@/lib/store'
 import { displayRoadmapText } from '@/lib/displayText'
+import { splitPlanHeadline } from '@shared/planHeadline'
 import type { RoadmapView } from '../../contract'
 import { GoalsPanel } from '../components/GoalsPanel'
 import { SkillGrid } from '../components/SkillGrid'
@@ -211,6 +212,9 @@ function RoadmapContent({
   const p = s.projection
   const profile = useApp((st) => st.profile)
   const totalWeeks = Math.max(1, p.estimatedWeeks)
+  const lang = useLang()
+  // Tiêu đề là kế hoạch 12 tuần; ước tính cả chặng chỉ ở ô Thời gian ước tính bên dưới (duyệt GĐ4)
+  const head = splitPlanHeadline(s.headline, data.weeks.length || 12, lang === 'en' ? 'en' : 'vi')
 
   return (
     <div className="space-y-6" data-testid="journey-roadmap">
@@ -231,7 +235,9 @@ function RoadmapContent({
                   {fmt.date(data.startDate, { day: 'numeric', month: 'short', year: 'numeric' })}
                 </span>
               </div>
-              <h2 className="font-display text-2xl font-semibold tracking-tight md:text-3xl">{rt(s.headline)}</h2>
+              <h2 className="font-display text-2xl font-semibold tracking-tight md:text-3xl" data-testid="roadmap-title">
+                {head.title ?? rt(s.headline)}
+              </h2>
             </div>
             <Button
               size="sm"
@@ -293,7 +299,7 @@ function RoadmapContent({
                     <Flag className="size-3.5 text-accent" />
                     {m.cefr && <CefrBadge level={m.cefr} />}
                     <span className="text-muted">
-                      {rt(m.title)} · {L('week', 'tuần')} {m.week}
+                      {rt(m.title)} · {L('around week', 'khoảng tuần')} {m.week}
                     </span>
                   </div>
                 ))}

@@ -233,7 +233,14 @@ test('desktop screenshots', async () => {
       modeGroup('/journey', [
         { mode: 'onboarding', screen: 'journey-after', route: '/journey' },
         ...(lessonId
-          ? [{ mode: 'onboarding' as const, screen: 'first-lesson', route: `/journey/course/${lessonId}` }]
+          ? [
+              {
+                mode: 'onboarding' as const,
+                screen: 'first-lesson',
+                // Đích thật của onboarding: bài chưa học đầu tiên ở cấp gợi ý (như pickFirstLesson), không phải bài A1 đầu
+                route: `/journey/course/${firstLessonAt(course) ?? lessonId}`,
+              },
+            ]
           : []),
       ]),
       modeGroup('/istqb', [
@@ -967,6 +974,22 @@ async function shootErrorStates() {
     'chưa có route chỉ-cho-test (LQ_E2E=1) làm trang ném lỗi khi render; dữ liệu IPC hỏng được trang xử lý bằng ErrorState nên không tới ErrorBoundary',
   )
   await dismissRewards(sh.page)
+}
+
+// Bài chưa học đầu tiên ở cấp gợi ý (cùng luật với pickFirstLesson của app; duyệt GĐ4)
+function firstLessonAt(v: unknown): string | null {
+  const c = v as {
+    recommendedLevel?: string
+    levels?: { cefr: string; units: { lessons: { id: string; completed?: boolean }[] }[] }[]
+  } | null
+  if (!c?.levels) return null
+  const ordered = [
+    ...c.levels.filter((l) => l.cefr === c.recommendedLevel),
+    ...c.levels.filter((l) => l.cefr !== c.recommendedLevel),
+  ]
+  for (const level of ordered)
+    for (const unit of level.units) for (const lesson of unit.lessons) if (!lesson.completed) return lesson.id
+  return null
 }
 
 // Id bài học thật đầu tiên trong giáo trình (không phải id chương)

@@ -160,8 +160,15 @@ export function SentencePractice({
       </div>
 
       <Card className="text-center">
-        <div className="text-caption font-semibold text-muted">
-          {L('Sentence', 'Câu')} {idx + 1}/{total}
+        {/* Duyệt GĐ4: số câu và lời dặn chung một dòng, để hàng Câu trước/Câu tiếp còn trong màn đầu 1024×680 */}
+        <div className="text-caption text-muted">
+          <span className="font-semibold tabular-nums">
+            {L('Sentence', 'Câu')} {idx + 1}/{total}
+          </span>
+          {' · '}
+          {isRepeat
+            ? L('Listen, then repeat from memory without reading.', 'Nghe rồi nhắc lại theo trí nhớ, không nhìn chữ.')
+            : L('Listen, then speak along at the same speed and rhythm.', 'Nghe rồi nói theo cùng tốc độ và nhịp điệu.')}
         </div>
         <AnimatePresence mode="wait">
           <motion.p
@@ -177,7 +184,7 @@ export function SentencePractice({
             {sentence}
           </motion.p>
         </AnimatePresence>
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
           <Button variant="secondary" icon={<Volume2 className="size-4" />} onClick={() => void speak(sentence)}>
             {L('Listen', 'Nghe')}
           </Button>
@@ -198,15 +205,7 @@ export function SentencePractice({
             </Button>
           )}
         </div>
-        <p className="mx-auto mt-3 max-w-xl text-body text-muted">
-          {isRepeat
-            ? L('Listen, then repeat from memory without reading.', 'Nghe rồi nhắc lại theo trí nhớ, không nhìn chữ.')
-            : L(
-                'Listen, then speak along at the same speed and rhythm.',
-                'Nghe rồi nói theo cùng tốc độ và nhịp điệu.',
-              )}
-        </p>
-        <div className="mt-6 flex justify-center">
+        <div className="mt-4 flex justify-center">
           <RecordButton key={idx} maxSeconds={30} disabled={busy} onRecorded={(r) => void onRecorded(r)} />
         </div>
         <p
@@ -233,7 +232,7 @@ export function SentencePractice({
           </div>
         )}
         {/* Nút chuyển câu ở vị trí cố định ngay dưới nút ghi âm: kết quả hiện bên dưới, không đẩy nút đi */}
-        <div className="mt-5 flex justify-between border-t border-line pt-4">
+        <div className="mt-4 flex justify-between border-t border-line pt-3">
           <Button
             variant="ghost"
             icon={<ArrowLeft className="size-4" />}

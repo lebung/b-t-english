@@ -567,6 +567,9 @@ function SelfCorrect({
       <div className="flex items-center justify-between gap-2">
         {s.selfCorrectedText !== null && !changed ? (
           <span className="text-sm text-success">Đã lưu bản sửa</span>
+        ) : !changed ? (
+          // Duyệt GĐ4: nút bị khóa có lý do
+          <span className="text-footnote text-muted">Sửa ít nhất một chỗ để kiểm tra</span>
         ) : (
           <span />
         )}

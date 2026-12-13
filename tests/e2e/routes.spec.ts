@@ -130,6 +130,8 @@ test('at 1024×680 skill cards, stat tiles and switches keep their labels, badge
     ['/vocabulary', '[data-testid="vocab-stats"] :is([data-testid="stat-tile"], [data-testid="vocab-forecast"])'],
   ] as const) {
     await page.evaluate((r) => (window.location.hash = `#${r}`), route)
+    // Khối thống kê Kho từ gập sẵn (duyệt GĐ4): mở ra để đo
+    if (route === '/vocabulary') await page.getByTestId('vocab-stats-toggle').click()
     await expect(page.locator(box).first(), route).toBeVisible()
     await page.waitForTimeout(300)
     // Thẻ nào có nội dung rộng hơn chính nó (nhãn CEFR bị cắt, biểu tượng bị bóp) thì liệt kê ra

@@ -427,6 +427,14 @@ test('Speaking Studio: result first, fixed sentence buttons, a shared summary wi
   // Nút chuyển câu không bị kết quả đẩy đi
   const after = await next.boundingBox()
   expect(Math.abs((after?.y ?? 0) - (before?.y ?? 0))).toBeLessThan(2)
+  // Duyệt GĐ4 (PLAN 4.8 vị trí cố định): ở 1024×680 hàng Câu trước/Câu tiếp nằm trọn trong màn đầu
+  await setWindowSize(lq.app, 1024, 680)
+  try {
+    await page.evaluate(() => document.querySelector('main')?.scrollTo(0, 0))
+    await expect(next).toBeInViewport({ ratio: 1 })
+  } finally {
+    await setWindowSize(lq.app, 1360, 860)
+  }
 
   // Câu cuối: nút chính là Hoàn thành, mở màn tổng kết chung kèm bước tiếp theo
   // (bản ghi có thể cho đủ XP lên cấp: đóng hộp thưởng trước, tùy thứ tự test trước đó)

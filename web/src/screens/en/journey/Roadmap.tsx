@@ -20,6 +20,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { LearningGoal } from '@shared/types'
 import { localDateKey } from '@core/dates'
 import { displayRoadmapText as rt } from '@core/roadmap'
+import { splitPlanHeadline } from '@shared/planHeadline'
 import { usePageTitle } from '../../../components/Page'
 import {
   Button,
@@ -177,6 +178,8 @@ function RoadmapContent({
   const [confirm, setConfirm] = useState(false)
   const s = data.summary
   const p = s.projection
+  // Tiêu đề là kế hoạch 12 tuần; ước tính cả chặng chỉ ở ô Thời gian ước tính (duyệt GĐ4)
+  const head = splitPlanHeadline(s.headline, data.weeks.length || 12)
   return (
     <div>
       <Card>
@@ -193,7 +196,7 @@ function RoadmapContent({
               <span>Bắt đầu {shortDate(data.startDate)}</span>
             </div>
             <h1 className="mt-2 font-display text-lg font-semibold leading-snug">
-              {rt(s.headline) || NAMES.english.plan12w.vi}
+              {head.title ?? (rt(s.headline) || NAMES.english.plan12w.vi)}
             </h1>
           </div>
           <button
@@ -218,7 +221,7 @@ function RoadmapContent({
             {s.milestones.map((m) => (
               <Chip key={`${m.title}-${m.week}`} tone={m.week <= data.currentWeek ? 'success' : 'neutral'}>
                 {m.cefr ? `${m.cefr} · ` : ''}
-                {rt(m.title)} · tuần {m.week}
+                {rt(m.title)} · khoảng tuần {m.week}
               </Chip>
             ))}
           </div>

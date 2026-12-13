@@ -118,7 +118,8 @@ export default function Onboarding() {
   })
   const current: Step = STEPS[step] ?? 'welcome'
   const [finishing, setFinishing] = useState(false)
-  usePageTitle(`Thiết lập · ${step + 1}/${STEPS.length}`, { focus: true, back: '/journey' })
+  // Số bước chỉ ghi một chỗ: chữ "Bước x/6" cạnh chỉ báo (duyệt GĐ4)
+  usePageTitle('Thiết lập', { focus: true, back: '/journey' })
 
   useEffect(() => {
     try {

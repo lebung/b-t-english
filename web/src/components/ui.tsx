@@ -67,6 +67,8 @@ export function Button({
       className={cn(
         'inline-flex items-center justify-center whitespace-nowrap rounded-control [&>svg]:shrink-0 transition-colors duration-100 select-none disabled:border-transparent disabled:bg-surface-3 disabled:text-disabled',
         VARIANTS[variant],
+        // Nút ghost bị khóa không có nền đặc, để không nổi hơn nút đang dùng được (PLAN 4.1, duyệt GĐ4)
+        variant === 'ghost' && 'disabled:bg-transparent',
         SIZES[size],
         className,
       )}

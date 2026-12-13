@@ -30,7 +30,7 @@ test('Gia sư: Lỗi của tôi có chữ, chọn phong cách gọn, lỗi AI l�
   await expect(style).toContainText('Giám khảo IELTS')
 
   // Gửi khi máy chủ chưa bật AI: câu thường, không lộ lệnh hay tên khóa; tin nhắn vẫn còn trong ô soạn
-  const box = page.getByPlaceholder('Viết một câu tiếng Anh…')
+  const box = page.getByPlaceholder('Viết bằng tiếng Anh…')
   await box.fill('I has a cat.')
   await page.getByRole('button', { name: 'Gửi' }).click()
   const err = page.getByTestId('tutor-error')

@@ -232,7 +232,7 @@ function LessonView({ lesson }: { lesson: VoaLesson }) {
         )}
       </div>
       <p className="px-1 text-caption text-muted">
-        Video và âm thanh phát trực tiếp từ VOA (public domain), cần mạng.{' '}
+        Video và âm thanh phát trực tiếp từ VOA (phạm vi công cộng), cần mạng.{' '}
         <a
           href={lesson.url}
           target="_blank"

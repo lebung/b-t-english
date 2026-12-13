@@ -251,7 +251,7 @@ export default function OnboardingPage() {
                 >
                   <Rocket className="size-10" />
                 </motion.div>
-                <h1 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">
+                <h1 className="text-balance font-display text-4xl font-semibold tracking-tight md:text-5xl">
                   {L('Your English adventure', 'Hành trình tiếng Anh')}{' '}
                   <span className="text-accent">{L('starts here', 'bắt đầu từ đây')}</span>
                 </h1>
@@ -462,7 +462,7 @@ export default function OnboardingPage() {
                     onClick={() => void finish(true)}
                     disabled={saving !== null}
                     data-testid="onboarding-take-test"
-                    className="group rounded-card border border-accent/40 bg-accent/10 p-5 text-left transition hover:bg-accent/15 disabled:opacity-60"
+                    className="group flex flex-col rounded-card border border-accent/40 bg-accent/10 p-5 text-left transition hover:bg-accent/15 disabled:opacity-60"
                   >
                     <Compass className="mb-3 size-8 text-accent" />
                     <div className="font-display text-subtitle font-semibold">
@@ -489,7 +489,7 @@ export default function OnboardingPage() {
                     onClick={() => void finish(false)}
                     disabled={saving !== null}
                     data-testid="onboarding-skip-test"
-                    className="group rounded-card border border-line bg-surface p-5 text-left transition hover:border-line-strong disabled:opacity-60"
+                    className="group flex flex-col rounded-card border border-line bg-surface p-5 text-left transition hover:border-line-strong disabled:opacity-60"
                   >
                     <PlayCircle className="mb-3 size-8 text-muted" />
                     <div className="font-display text-subtitle font-semibold">

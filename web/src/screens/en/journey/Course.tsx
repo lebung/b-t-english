@@ -147,7 +147,7 @@ export default function Course() {
       label={`${level.completed ? 'Học tiếp' : 'Bắt đầu'} · ${level.cefr}`}
       title={next.title}
       meta={nextUnit ? `Chương ${nextUnit.order} · ${nextUnit.title}` : undefined}
-      action={level.completed ? 'Học tiếp' : 'Bắt đầu cấp độ'}
+      action={level.completed ? 'Học tiếp' : 'Học bài này'}
       icon={<PlayCircle className="size-5" />}
       onAction={() => navigate(`/journey/course/${next.id}`)}
       footer={finalTest}

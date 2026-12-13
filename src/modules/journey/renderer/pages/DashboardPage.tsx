@@ -34,6 +34,7 @@ import { useFormat, useL, useTx } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp, useLang } from '@/lib/store'
 import { displayPlanTitle, displayRoadmapText } from '@/lib/displayText'
+import { splitPlanHeadline } from '@shared/planHeadline'
 import { levelTitleBi } from '@modules/game/renderer/lib/meta'
 import type { DashboardData } from '../../contract'
 import { PlanList } from '../components/PlanList'
@@ -435,7 +436,18 @@ export default function DashboardPage() {
               <div className="mb-1 flex items-center gap-2 text-body font-semibold text-muted">
                 <Map className="size-4" /> {L('12-week plan', 'Kế hoạch 12 tuần')}
               </div>
-              <div className="font-semibold">{displayRoadmapText(dash.data.roadmap.headline, lang)}</div>
+              {(() => {
+                // Ước tính cả chặng (vd. 143 tuần) là dòng phụ, không đứng như độ dài kế hoạch (duyệt GĐ4)
+                const r = dash.data.roadmap
+                const head = splitPlanHeadline(r.headline, r.totalWeeks || 12, lang === 'en' ? 'en' : 'vi')
+                return head.estimate ? (
+                  <div className="text-caption text-muted" data-testid="dashboard-plan-estimate">
+                    {head.estimate}
+                  </div>
+                ) : (
+                  <div className="font-semibold">{displayRoadmapText(r.headline, lang)}</div>
+                )
+              })()}
               <ProgressBar
                 value={Math.min(dash.data.roadmap.currentWeek, dash.data.roadmap.totalWeeks)}
                 max={dash.data.roadmap.totalWeeks}

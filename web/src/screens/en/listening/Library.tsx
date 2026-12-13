@@ -111,7 +111,7 @@ export default function ListeningLibrary() {
         stats={[
           { label: 'Trình độ nghe', value: level, tone: 'accent' },
           { label: 'Đã luyện', value: `${done.length}/${tracks.length}` },
-          { label: 'Điểm tốt nhất TB', value: pct(avgBest) },
+          { label: 'Điểm trung bình', value: pct(avgBest) },
         ]}
         search={{ value: query, onChange: setQuery, placeholder: 'Tìm bài nghe…', label: 'Tìm bài nghe' }}
         filter={{

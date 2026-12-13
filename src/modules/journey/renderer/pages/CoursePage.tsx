@@ -76,7 +76,7 @@ export default function CoursePage() {
           }
           title={next.title}
           meta={L(`Unit ${next.unit.order} · ${next.unit.title}`, `Chương ${next.unit.order} · ${next.unit.title}`)}
-          action={level.completed ? L('Continue', 'Học tiếp') : L('Start level', 'Bắt đầu cấp độ')}
+          action={level.completed ? L('Continue', 'Học tiếp') : L('Start this lesson', 'Học bài này')}
           icon={<PlayCircle className="size-4" />}
           onAction={() => navigate(`/journey/course/${next.id}`)}
           testId="course-next"

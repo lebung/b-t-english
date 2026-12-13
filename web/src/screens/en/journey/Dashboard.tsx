@@ -52,6 +52,7 @@ import { useApp } from '../../../store'
 import { CefrChip, ModuleIcon, moduleLabel, shortDate, SkillGrid, useLoad } from './parts'
 import { NAMES } from '@shared/names'
 import { displayRoadmapText } from '@core/roadmap'
+import { splitPlanHeadline } from '@shared/planHeadline'
 import { PROGRESS_ROLE_TEXT } from '@shared/progressRoles'
 import { firstRunPlan, ONBOARDING_TEXT, type FirstRunKind, type FirstRunStep } from '@shared/onboarding'
 
@@ -200,7 +201,14 @@ export default function Dashboard() {
           <div className="mb-1 flex items-center gap-2 text-footnote font-semibold text-muted">
             <MapIcon className="size-4" /> {NAMES.english.plan12w.vi}
           </div>
-          <div className="font-semibold">{displayRoadmapText(data.roadmap.headline) || NAMES.english.plan12w.vi}</div>
+          {/* Ước tính cả chặng là dòng phụ, không đứng như độ dài kế hoạch (duyệt GĐ4) */}
+          {splitPlanHeadline(data.roadmap.headline, data.roadmap.totalWeeks || 12).estimate ? (
+            <div className="text-caption text-muted">
+              {splitPlanHeadline(data.roadmap.headline, data.roadmap.totalWeeks || 12).estimate}
+            </div>
+          ) : (
+            <div className="font-semibold">{displayRoadmapText(data.roadmap.headline) || NAMES.english.plan12w.vi}</div>
+          )}
           <ProgressBar
             className="mt-3"
             value={
@@ -211,7 +219,7 @@ export default function Dashboard() {
           />
           <div className="mt-1.5 truncate text-caption text-faint">
             Tuần {data.roadmap.currentWeek}/{data.roadmap.totalWeeks}
-            {data.roadmap.weekTheme ? ` · ${data.roadmap.weekTheme}` : ''}
+            {data.roadmap.weekTheme ? ` · ${displayRoadmapText(data.roadmap.weekTheme)}` : ''}
           </div>
         </button>
       )}

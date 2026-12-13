@@ -125,14 +125,21 @@ export function Today() {
   }
   const Icon = NEXT_ICON[next.kind]
 
+  // Lần đồng bộ đầu (cài lại app, iPhone mới): chưa có dữ liệu thì chưa kết luận gì, không mời "Thiết lập kế hoạch"
+  // khi tài khoản cũ đang tải về (duyệt GĐ4)
+  if (empty)
+    return (
+      <div data-testid="today-loading">
+        <p className="mb-3 flex items-center justify-center gap-2 text-body text-muted">
+          <Spinner />
+          {t('today.loading')}
+        </p>
+        <LoadingState cards={2} label={t('today.loading')} />
+      </div>
+    )
+
   return (
     <div>
-      {empty && (
-        <div className="mb-3 flex justify-center">
-          <Spinner />
-        </div>
-      )}
-
       <NextStepCard plan={next} onAction={go} icon={<Icon className="size-5" />} testId="today-next" />
 
       <SectionTitle
