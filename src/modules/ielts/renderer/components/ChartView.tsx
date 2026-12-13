@@ -9,6 +9,7 @@ import {
   layoutCategoryLabels,
   wrapLabel,
 } from '@shared/chartAxis'
+import { IELTS_MAP_COLORS } from '@shared/ieltsMapColors'
 import { ChartXLabels, ChartYAxis, chartColor, useElementWidth } from '@/components/ui'
 import type { ReactNode } from 'react'
 import type { ChartSpec } from '../../contract'
@@ -289,8 +290,9 @@ function Process({ s }: { s: Spec }) {
 }
 
 // Màu nền cố định của bản đồ (như bản đồ in, giống nhau ở hai giao diện)
-const MAP_FILL: Record<string, string> = { river: '#93c5fd', road: '#d4d4d8', tree: '#86efac' }
-const MAP_INK = '#1b1b1b'
+// Màu cố định của bản đồ (như bản in, giống nhau ở hai giao diện): src/shared/ieltsMapColors.ts, chung với điện thoại
+const MAP_FILL = IELTS_MAP_COLORS.fill
+const MAP_INK = IELTS_MAP_COLORS.ink
 
 // Một bản đồ: vẽ 1:1 theo bề rộng; tên vừa ô thì ghi trong ô, không vừa thì ghi số và liệt kê dưới hình
 function OneMap({ snap }: { snap: NonNullable<Spec['snapshots']>[number] }) {
@@ -312,7 +314,7 @@ function OneMap({ snap }: { snap: NonNullable<Spec['snapshots']>[number] }) {
           height={width}
           viewBox={`0 0 ${width} ${width}`}
           className="block rounded-control border border-line"
-          style={{ background: '#ffffff' }}
+          style={{ background: IELTS_MAP_COLORS.paper }}
           role="img"
           aria-label={snap.label}
         >
@@ -323,8 +325,8 @@ function OneMap({ snap }: { snap: NonNullable<Spec['snapshots']>[number] }) {
               y={f.y * k}
               width={(f.w ?? 6) * k}
               height={(f.h ?? 6) * k}
-              fill={MAP_FILL[f.shape] ?? '#fde68a'}
-              stroke="#475569"
+              fill={MAP_FILL[f.shape] ?? IELTS_MAP_COLORS.other}
+              stroke={IELTS_MAP_COLORS.stroke}
               strokeWidth={0.75}
             >
               <title>{f.label}</title>
@@ -359,7 +361,7 @@ function OneMap({ snap }: { snap: NonNullable<Spec['snapshots']>[number] }) {
               )
             return (
               <g key={i}>
-                <circle cx={x + w / 2} cy={y + h / 2} r={9} fill="#ffffff" stroke={MAP_INK} strokeWidth={1} />
+                <circle cx={x + w / 2} cy={y + h / 2} r={9} fill={IELTS_MAP_COLORS.paper} stroke={MAP_INK} strokeWidth={1} />
                 <text
                   x={x + w / 2}
                   y={y + h / 2}
