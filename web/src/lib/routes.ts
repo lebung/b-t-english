@@ -43,6 +43,8 @@ export const PHONE_PAGES = [
   '/code/learn',
   '/code/learn/:area',
   '/code/practice',
+  '/code/practice/run',
+  '/code/practice/result',
   '/code/mock',
   '/code/mock/run',
   '/code/result/:key',

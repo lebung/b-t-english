@@ -2,7 +2,7 @@
 import { Timer } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { CERT_EXAM } from '@modules/code/shared/cert'
-import { buttonClass, Card, Chip, Empty, ListCard, ProgressBar, RowLink, SectionTitle } from '../../components/ui'
+import { buttonClass, Chip, Empty, ListCard, ProgressBar, RowLink, SectionTitle } from '../../components/ui'
 import { clock } from '../../lib/istqb'
 import { useCert } from './parts'
 
@@ -34,7 +34,7 @@ export default function CodeHistory() {
               <div className="text-sm font-semibold">
                 {m.correct}/{m.total} câu · {m.passed ? 'Đạt' : 'Chưa đạt'}
               </div>
-              <div className="text-caption text-faint">
+              <div className="text-caption text-muted">
                 {new Date(m.createdAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })} ·{' '}
                 {clock(m.seconds)}
               </div>
@@ -43,29 +43,39 @@ export default function CodeHistory() {
         </ListCard>
       )}
 
-      <SectionTitle action={<span className="text-caption text-faint">{practiced} lượt trả lời</span>}>
+      <SectionTitle action={<span className="text-caption text-muted">{practiced} lượt trả lời</span>}>
         Luyện theo mảng
       </SectionTitle>
-      <Card className="space-y-3">
+      {/* Cùng một kiểu hàng mảng (PLAN 5.2, p-code-14): thanh là độ phủ (đã làm/tổng), tỷ lệ đúng là con số có màu;
+          chạm một mảng thì mở Luyện tập với mảng đó đã chọn */}
+      <ListCard>
         {areas.map((a) => (
-          <div key={a.id}>
-            <div className="mb-1 flex justify-between gap-2 text-sm">
-              <span className="truncate">{a.title}</span>
-              <span className="shrink-0 font-mono text-caption text-muted">
-                {a.correct}/{a.answered} đúng · {a.answered}/{a.questions}
-              </span>
+          <RowLink
+            key={a.id}
+            to={`/code/practice?area=${a.id}`}
+            right={
+              a.accuracy === null ? (
+                <Chip>Chưa làm</Chip>
+              ) : (
+                <Chip tone={a.accuracy >= CERT_EXAM.passPercent / 100 ? 'success' : 'warning'}>
+                  {Math.round(a.accuracy * 100)}% đúng
+                </Chip>
+              )
+            }
+          >
+            <div className="break-words text-sm font-semibold">{a.title}</div>
+            <ProgressBar value={a.answered / Math.max(1, a.questions)} className="mt-1.5" />
+            <div className="mt-1 text-caption text-muted">
+              {a.answered
+                ? `${a.answered}/${a.questions} câu đã làm · đúng ${a.correct}`
+                : `${a.questions} câu chưa làm`}
             </div>
-            <ProgressBar
-              value={a.accuracy ?? 0}
-              tone={a.accuracy === null ? 'accent' : a.accuracy >= CERT_EXAM.passPercent / 100 ? 'success' : 'warning'}
-              mark={CERT_EXAM.passPercent / 100}
-            />
-          </div>
+          </RowLink>
         ))}
-        <p className="text-caption text-faint">
-          Tỷ lệ đúng tính theo lần trả lời gần nhất của mỗi câu; vạch dọc là mức đạt 68%.
-        </p>
-      </Card>
+      </ListCard>
+      <p className="text-caption text-muted">
+        Thanh là số câu đã làm; tỷ lệ đúng tính theo lần trả lời gần nhất của mỗi câu, đạt từ {CERT_EXAM.passPercent}%.
+      </p>
     </div>
   )
 }

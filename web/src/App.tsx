@@ -156,7 +156,9 @@ const DETAIL: { prefix: string; key: MsgKey; back: string; focus?: boolean; comp
   { prefix: '/istqb/result/', key: 'title.result', back: '/istqb/history' },
   { prefix: '/istqb/learn/', key: 'title.lesson', back: '/istqb/learn' },
   { prefix: '/code/learn/', key: 'title.lesson', back: '/code/learn' },
-  { prefix: '/code/mock/run', key: 'tab.mock', back: '/code/mock', focus: true },
+  { prefix: '/code/mock/run', key: 'tab.mock', back: '/code/mock', focus: true, compact: true },
+  { prefix: '/code/practice/run', key: 'tab.drill', back: '/code/practice', focus: true, compact: true },
+  { prefix: '/code/practice/result', key: 'title.result', back: '/code/practice' },
   { prefix: '/code/result/', key: 'title.result', back: '/code/history' },
 ]
 
@@ -551,6 +553,8 @@ function Gate() {
         <Route path="/code/learn" element={<CodeLearn />} />
         <Route path="/code/learn/:area" element={<CodeLesson />} />
         <Route path="/code/practice" element={<CodePractice />} />
+        <Route path="/code/practice/run" element={<CodePractice />} />
+        <Route path="/code/practice/result" element={<CodePractice />} />
         <Route path="/code/mock" element={<CodeMock />} />
         <Route path="/code/mock/run" element={<CodeMock />} />
         <Route path="/code/result/:key" element={<CodeResult />} />

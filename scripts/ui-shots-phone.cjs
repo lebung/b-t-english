@@ -814,6 +814,13 @@ async function run(sh) {
         : []),
       { mode: 'english', screen: 'ielts-result', state: 'notfound', route: '/ielts/result/khong-co' },
     ]
+    // Mở lượt luyện OCP: có lượt dở thì "Làm tiếp", không thì "Bắt đầu 10 câu · …"
+    const openPractice = async (page) => {
+      const resume = page.getByTestId('code-practice-resume')
+      if (await resume.count()) await resume.click()
+      else await page.getByTestId('code-practice-start').click({ timeout: 5000 })
+      await page.waitForURL(/#\/code\/practice\/run/, { timeout: 8000 })
+    }
     const codeExtra = [
       ...(fx.meta.ocp ? [{ mode: 'code', screen: 'mock-result', route: `/code/result/${enc(fx.meta.ocp)}` }] : []),
       { mode: 'code', screen: 'mock-result', state: 'notfound', route: '/code/result/khong-co' },
@@ -856,6 +863,38 @@ async function run(sh) {
           await sleep(300)
         },
         after: backdrop,
+      },
+      // Lượt luyện OCP (PLAN UX 5.2): chế độ tập trung, thanh đáy chung với ISTQB; tổng kết sau khi nộp
+      {
+        mode: 'code',
+        screen: 'practice-run',
+        route: '/code/practice',
+        act: async (page, s) => {
+          await openPractice(page)
+          await s.idle()
+          await page.locator('main button[aria-pressed]').first().click()
+          await sleep(200)
+        },
+      },
+      {
+        mode: 'code',
+        screen: 'practice-result',
+        route: '/code/practice',
+        act: async (page, s) => {
+          await openPractice(page)
+          await s.idle()
+          const options = page.locator('main button[aria-pressed]')
+          const check = page.getByTestId('exam-check')
+          for (let k = 0; k < 4 && !(await check.isEnabled()); k++) await options.nth(k).click()
+          await check.click()
+          await page.getByTestId('exam-counter').click()
+          await sleep(250)
+          await page.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click()
+          await sleep(250)
+          await page.getByTestId('code-practice-submit').click({ timeout: 5000 })
+          await page.waitForURL(/#\/code\/practice\/result/, { timeout: 8000 })
+          await s.idle()
+        },
       },
       {
         mode: 'code',

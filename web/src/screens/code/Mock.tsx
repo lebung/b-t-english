@@ -1,12 +1,15 @@
 // Thi thử Java 1Z0-830: 50 câu chia theo mảng như đề thật, 120 phút, chấm khi nộp (như desktop)
-import { ChevronLeft, ChevronRight, Flag, Grid3x3, Send, Timer, Trash2 } from 'lucide-react'
+import { CornerDownRight, Timer, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { CERT_AREAS, CERT_EXAM } from '@modules/code/shared/cert'
+import { ExamBar, ExamHeader, QuestionNavigator, SubmitSheet, useExamSwipe } from '../../components/ExamKit'
+import { canGoBack, ExitDialog, FocusLayout } from '../../components/Focus'
 import { usePageTitle } from '../../components/Page'
-import { ActionBar, Button, Card, Empty, ProgressBar, Sheet, cx } from '../../components/ui'
+import { Button, Card, ConfirmDialog, Empty } from '../../components/ui'
 import { BY_ID, pickMock, submitMockRows } from '../../lib/cert'
 import { clock } from '../../lib/istqb'
+import { scrollMainToTop } from '../../lib/scroll'
 import { useApp } from '../../store'
 import { CertQuestionView, clearMock, loadMock, saveMock, toggleGiven, type MockRun } from './parts'
 
@@ -37,11 +40,12 @@ function Start() {
           {CERT_EXAM.questions} câu, {CERT_EXAM.minutes} phút, đạt từ {CERT_EXAM.passPercent}%. Số câu mỗi mảng theo tỷ
           lệ của đề thật; chỉ chấm khi nộp. Có thể thoát giữa chừng và làm tiếp sau (đồng hồ dừng khi thoát).
         </p>
-        <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-caption text-muted">
+        {/* Một cột, tên mảng xuống dòng khi dài (không cắt chữ), số câu canh phải */}
+        <ul className="mt-3 divide-y divide-line text-sm" data-testid="code-mock-areas">
           {CERT_AREAS.map((a) => (
-            <li key={a.id} className="flex justify-between gap-2">
-              <span className="truncate">{a.title}</span>
-              <span className="font-mono">{a.mock}</span>
+            <li key={a.id} className="flex items-baseline justify-between gap-3 py-1.5">
+              <span className="min-w-0 break-words">{a.title}</span>
+              <span className="shrink-0 font-mono tabular-nums text-muted">{a.mock} câu</span>
             </li>
           ))}
         </ul>
@@ -49,7 +53,7 @@ function Start() {
       {run ? (
         <div className="grid grid-cols-2 gap-2">
           <Button variant="ghost" icon={<Trash2 className="size-4" />} onClick={() => setConfirm(true)}>
-            Huỷ bài
+            Hủy bài
           </Button>
           <Button variant="primary" onClick={() => navigate('/code/mock/run')}>
             Làm tiếp ({Object.values(run.answers).filter((x) => x.length).length}/{run.ids.length})
@@ -60,22 +64,20 @@ function Start() {
           Bắt đầu thi thử
         </Button>
       )}
-      <Sheet open={confirm} onClose={() => setConfirm(false)} title="Huỷ bài thi thử?">
-        <p className="text-sm text-muted">Bài chưa nộp sẽ bị xóa và không tính vào kết quả.</p>
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button onClick={() => setConfirm(false)}>Giữ lại</Button>
-          <Button
-            variant="danger"
-            onClick={() => {
-              if (userId) clearMock(userId)
-              setRun(null)
-              setConfirm(false)
-            }}
-          >
-            Huỷ bài
-          </Button>
-        </div>
-      </Sheet>
+      <ConfirmDialog
+        open={confirm}
+        title="Hủy bài thi thử?"
+        body="Bài chưa nộp sẽ bị xóa và không tính vào kết quả."
+        cancelLabel="Tiếp tục làm bài"
+        confirmLabel="Xóa bài làm"
+        danger
+        onCancel={() => setConfirm(false)}
+        onConfirm={() => {
+          if (userId) clearMock(userId)
+          setRun(null)
+          setConfirm(false)
+        }}
+      />
     </div>
   )
 }
@@ -85,9 +87,15 @@ function Runner() {
   const userId = useApp((s) => s.userId)
   const commit = useApp((s) => s.commit)
   const [run, setRun] = useState<MockRun | null>(() => loadMock(userId))
-  const [i, setI] = useState(0)
+  // Làm tiếp: mở ở câu chưa trả lời đầu tiên (dạng bài lưu không đổi, không có vị trí câu)
+  const [i, setI] = useState(() => {
+    const r = loadMock(userId)
+    const n = r ? r.ids.findIndex((id) => !r.answers[id]?.length) : 0
+    return n < 0 ? 0 : n
+  })
   const [grid, setGrid] = useState(false)
   const [confirm, setConfirm] = useState(false)
+  const [exit, setExit] = useState(false)
   const [, setTick] = useState(0)
   const base = useRef(run?.durationSec ?? 0)
   const since = useRef(Date.now())
@@ -147,148 +155,153 @@ function Runner() {
 
   useEffect(() => () => save(), [save])
 
+  // Sang câu mới thì bắt đầu ở đầu câu (vùng cuộn là <main> của khung app)
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) first.current = false
+    else scrollMainToTop()
+  }, [i])
+
+  const goRef = useRef<(n: number) => void>(() => undefined)
+  const swipe = useExamSwipe((d) => goRef.current(i + d))
+
   if (!run)
     return (
-      <Empty
-        action={
-          <Link to="/code/mock" className="font-semibold text-accent">
-            Bắt đầu thi thử
-          </Link>
-        }
-      >
-        Không có bài thi thử nào đang làm.
-      </Empty>
+      <FocusLayout title={`Thi thử ${CERT_EXAM.code}`} back="/code/mock">
+        <Empty
+          action={
+            <Link to="/code/mock" className="font-semibold text-accent">
+              Bắt đầu thi thử
+            </Link>
+          }
+        >
+          Không có bài thi thử nào đang làm.
+        </Empty>
+      </FocusLayout>
     )
 
   const q = BY_ID.get(run.ids[i]!)
   const total = run.ids.length
   const answered = run.ids.filter((id) => run.answers[id]?.length).length
+  // Như ISTQB: câu chỉ tính đã trả lời khi chọn đủ số phương án
+  const unanswered = run.ids
+    .map((id, n) => ((run.answers[id]?.length ?? 0) >= (BY_ID.get(id)?.answers.length ?? 1) ? -1 : n))
+    .filter((n) => n >= 0)
+  const markedList = run.ids.map((id, n) => (run.marked.includes(id) ? n : -1)).filter((n) => n >= 0)
+  const nextOpen = unanswered.find((n) => n > i) ?? unanswered[0]
   const remaining = CERT_EXAM.minutes * 60 - elapsed()
   const marked = run.marked.includes(run.ids[i]!)
-  const go = (n: number) => n >= 0 && n < total && setI(n)
+  const go = (n: number) => n >= 0 && n < total && n !== i && setI(n)
+  goRef.current = go
+
+  const saveAndExit = () => {
+    setExit(false)
+    save()
+    if (canGoBack()) navigate(-1)
+    else navigate('/code/mock', { replace: true })
+  }
+  const discard = () => {
+    if (!userId) return
+    setExit(false)
+    done.current = true
+    clearMock(userId)
+    navigate('/code/mock', { replace: true })
+  }
 
   return (
-    <div className="flex min-h-full flex-col">
-      <div className="sticky -top-3 z-[5] -mx-4 -mt-3 border-b border-line bg-bg px-4 pb-2 pt-2.5">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold">
-            Câu {i + 1}/{total}
-          </span>
-          <span className="text-caption text-muted">· đã làm {answered}</span>
-          <span className="flex-1" />
-          <span
-            className={cx(
-              'inline-flex items-center gap-1 rounded-control px-2 py-1 font-mono text-sm',
-              remaining < 600 ? 'bg-danger/15 text-danger' : 'bg-surface-2',
+    <ExamHeader
+      title={`Thi thử ${CERT_EXAM.code}`}
+      seconds={remaining}
+      countdown
+      warnBelow={600}
+      clock={clock}
+      progress={answered / total}
+      onExit={() => {
+        save()
+        setExit(true)
+      }}
+    >
+      <div className="flex min-h-full flex-col" {...swipe} data-exam-body>
+        <div className="flex-1 space-y-3">
+          {q ? (
+            <CertQuestionView
+              q={q}
+              given={run.answers[q.id] ?? []}
+              onToggle={(n) =>
+                persist({ ...run, answers: { ...run.answers, [q.id]: toggleGiven(q, run.answers[q.id] ?? [], n) } })
+              }
+            />
+          ) : (
+            <Empty
+              title="Câu này không còn trong ngân hàng"
+              description="Câu đã được bỏ khỏi bộ đề. Chuyển sang câu khác."
+            />
+          )}
+          {q &&
+            (run.answers[q.id]?.length ?? 0) >= q.answers.length &&
+            nextOpen !== undefined &&
+            nextOpen !== i + 1 &&
+            nextOpen !== i && (
+              <button
+                type="button"
+                onClick={() => go(nextOpen)}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-sm font-semibold text-accent active:bg-surface-2"
+              >
+                <CornerDownRight className="size-4" /> Tới câu chưa trả lời ({nextOpen + 1})
+              </button>
             )}
-          >
-            <Timer className="size-4" />
-            {clock(remaining)}
-          </span>
-          <button
-            onClick={() => setGrid(true)}
-            aria-label="Danh sách câu"
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
-          >
-            <Grid3x3 className="size-5" />
-          </button>
         </div>
-        <ProgressBar value={answered / total} className="mt-2" />
-      </div>
 
-      <div className="flex-1 pt-3">
-        {q ? (
-          <CertQuestionView
-            q={q}
-            given={run.answers[q.id] ?? []}
-            onToggle={(n) =>
-              persist({ ...run, answers: { ...run.answers, [q.id]: toggleGiven(q, run.answers[q.id] ?? [], n) } })
-            }
-          />
-        ) : (
-          <Empty
-            title="Câu này không còn trong ngân hàng"
-            description="Câu đã được bỏ khỏi bộ đề. Chuyển sang câu khác."
-          />
-        )}
-      </div>
-
-      <ActionBar className="grid grid-cols-[auto_minmax(0,1fr)_auto]">
-        <Button aria-label="Câu trước" className="w-12 px-0" disabled={i === 0} onClick={() => go(i - 1)}>
-          <ChevronLeft className="size-5" />
-        </Button>
-        <Button
-          variant="ghost"
-          icon={<Flag className="size-4" />}
-          className={cx('min-w-0', marked && '!bg-warning/15 !text-warning')}
-          onClick={() =>
+        {/* Thanh đáy chung với ISTQB (PLAN 5.2): Trước · Đánh dấu · "x/y" (lưới câu) · Câu sau, câu cuối "Nộp bài" */}
+        <ExamBar
+          index={i}
+          total={total}
+          marked={marked}
+          onGo={go}
+          onMark={() =>
             persist({
               ...run,
               marked: marked ? run.marked.filter((x) => x !== run.ids[i]) : [...run.marked, run.ids[i]!],
             })
           }
-        >
-          {marked ? 'Đã đánh dấu' : 'Đánh dấu'}
-        </Button>
-        {i < total - 1 ? (
-          <Button aria-label="Câu sau" variant="primary" className="w-12 px-0" onClick={() => go(i + 1)}>
-            <ChevronRight className="size-5" />
-          </Button>
-        ) : (
-          <Button variant="primary" icon={<Send className="size-4" />} onClick={() => setConfirm(true)}>
-            Nộp
-          </Button>
-        )}
-      </ActionBar>
+          onOpenGrid={() => setGrid(true)}
+          onSubmit={() => setConfirm(true)}
+        />
 
-      <Sheet open={grid} onClose={() => setGrid(false)} title={`${answered}/${total} câu đã làm`}>
-        <div className="grid grid-cols-6 gap-2">
-          {run.ids.map((id, n) => (
-            <button
-              key={id}
-              onClick={() => {
-                go(n)
-                setGrid(false)
-              }}
-              className={cx(
-                'relative h-11 rounded-control border text-sm font-semibold',
-                n === i ? 'border-accent ring-2 ring-accent/40' : 'border-line',
-                run.answers[id]?.length ? 'bg-accent/15 text-accent' : 'bg-surface text-muted',
-              )}
-            >
-              {n + 1}
-              {run.marked.includes(id) && <Flag className="absolute right-1 top-1 size-3 text-warning" />}
-            </button>
-          ))}
-        </div>
-        <Button
-          variant="primary"
-          className="mt-4 w-full"
-          icon={<Send className="size-4" />}
-          onClick={() => {
+        <QuestionNavigator
+          open={grid}
+          onClose={() => setGrid(false)}
+          items={run.ids.map((id) => ({ answered: !!run.answers[id]?.length, marked: run.marked.includes(id) }))}
+          current={i}
+          nextOpen={nextOpen}
+          onPick={(n) => {
+            go(n)
+            setGrid(false)
+          }}
+          onSubmit={() => {
             setGrid(false)
             setConfirm(true)
           }}
-        >
-          Nộp bài
-        </Button>
-      </Sheet>
+        />
 
-      <Sheet open={confirm} onClose={() => setConfirm(false)} title="Nộp bài thi thử?">
-        <p className="text-sm text-muted">
-          Đã trả lời {answered}/{total} câu.
-          {total - answered > 0 && (
-            <span className="text-warning"> Còn {total - answered} câu trống (tính là sai).</span>
-          )}
-        </p>
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button onClick={() => setConfirm(false)}>Làm tiếp</Button>
-          <Button variant="primary" onClick={submit}>
-            Nộp bài
-          </Button>
-        </div>
-      </Sheet>
-    </div>
+        <SubmitSheet
+          open={confirm}
+          onClose={() => setConfirm(false)}
+          total={total}
+          unanswered={unanswered}
+          marked={markedList}
+          onPick={(n) => {
+            setConfirm(false)
+            go(n)
+          }}
+          onSubmit={submit}
+          note={`Sau khi nộp không sửa được nữa. Kết quả đồng bộ sang máy tính. Còn ${clock(remaining)}.`}
+          idPrefix="code"
+        />
+
+        <ExitDialog open={exit} onContinue={() => setExit(false)} onSaveExit={saveAndExit} onDiscard={discard} />
+      </div>
+    </ExamHeader>
   )
 }
 

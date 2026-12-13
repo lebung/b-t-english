@@ -317,6 +317,18 @@ export function submitMockRows(
 
 export const letter = (i: number) => String.fromCharCode(65 + i)
 
+/** Số câu tối thiểu để đạt (68% của 50 câu = 34). */
+export const passNeed = (total: number) => Math.ceil((CERT_EXAM.passPercent / 100) * total)
+
+/** Một câu nhận xét: vượt hay còn thiếu bao nhiêu câu so với ngưỡng đạt (cùng giọng với ISTQB). */
+export function mockSummary(correct: number, total: number, passed: boolean): string {
+  const need = passNeed(total)
+  const diff = correct - need
+  if (passed)
+    return diff > 0 ? `Vượt ngưỡng đạt (${need}/${total}) ${diff} câu.` : `Vừa chạm ngưỡng đạt (${need}/${total}).`
+  return `Còn thiếu ${Math.max(1, -diff)} câu để đạt (cần ${need}/${total}).`
+}
+
 // Gia sư AI giải thích câu đã làm sai ('code.certExplain', như desktop CertService.explain)
 export const CertExplanationSchema = z.object({ explanationVi: z.string().min(1), hint: z.string().min(1) })
 export type CertExplanation = z.infer<typeof CertExplanationSchema>
@@ -345,3 +357,70 @@ export function certExplainInput(q: CertQuestion, given: number[]): CertExplainI
 
 export const askCertTutor = (client: Invoker, q: CertQuestion, given: number[]) =>
   askAi(client, 'code.certExplain', certExplainInput(q, given), CertExplanationSchema)
+
+// ── Bài làm dở chỉ lưu trên máy (PLAN UX 5.2). Không đổi tên khóa hay dạng giá trị đã có.
+
+/** Bài thi thử đang làm (khóa lq.cert.run.<user>), dạng giữ nguyên từ các bản trước. */
+export interface MockRun {
+  mockId: string
+  ids: string[]
+  answers: Record<string, number[]>
+  marked: string[]
+  startedAt: string
+  durationSec: number
+}
+
+/** Đọc bài thi thử đang làm; dạng cũ đọc nguyên như trước, hỏng hoặc rỗng là null. */
+export function parseMockRun(raw: string | null): MockRun | null {
+  try {
+    const r = JSON.parse(raw ?? 'null') as MockRun | null
+    return r && Array.isArray(r.ids) && r.ids.length ? r : null
+  } catch {
+    return null
+  }
+}
+
+/** Lượt luyện theo mảng đang làm (khóa mới lq.cert.practice.<user>, chỉ trên máy, không đồng bộ). */
+export interface PracticeRun {
+  id: string
+  /** Mảng đã chọn; '' là tất cả các mảng. */
+  area: CertAreaId | ''
+  ids: string[]
+  answers: Record<string, number[]>
+  /** Câu đã kiểm tra: đúng hay sai. */
+  results: Record<string, boolean>
+  marked: string[]
+  xp: number
+  index: number
+  durationSec: number
+  startedAt: string
+  /** Đã kết thúc lượt: trang tổng kết đọc lại từ đây. */
+  finishedAt?: string
+}
+
+const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x)
+
+/** Đọc lượt luyện đang làm; trường thiếu lấy mặc định, hỏng hoặc rỗng là null. */
+export function parsePracticeRun(raw: string | null): PracticeRun | null {
+  try {
+    const r = JSON.parse(raw ?? 'null') as unknown
+    if (!isObj(r) || !Array.isArray(r.ids)) return null
+    const ids = r.ids.filter((x): x is string => typeof x === 'string')
+    if (!ids.length) return null
+    return {
+      id: typeof r.id === 'string' ? r.id : 'practice',
+      area: CERT_AREAS.some((a) => a.id === r.area) ? (r.area as CertAreaId) : '',
+      ids,
+      answers: isObj(r.answers) ? (r.answers as Record<string, number[]>) : {},
+      results: isObj(r.results) ? (r.results as Record<string, boolean>) : {},
+      marked: Array.isArray(r.marked) ? r.marked.filter((x): x is string => typeof x === 'string') : [],
+      xp: typeof r.xp === 'number' ? r.xp : 0,
+      index: typeof r.index === 'number' ? Math.min(Math.max(0, Math.floor(r.index)), ids.length - 1) : 0,
+      durationSec: typeof r.durationSec === 'number' ? r.durationSec : 0,
+      startedAt: typeof r.startedAt === 'string' ? r.startedAt : new Date(0).toISOString(),
+      ...(typeof r.finishedAt === 'string' ? { finishedAt: r.finishedAt } : {}),
+    }
+  } catch {
+    return null
+  }
+}

@@ -101,14 +101,24 @@ export default function Placement() {
 
   return (
     <div key={current.concept} className="space-y-3 pb-4">
-      <div className="flex items-center gap-3 text-sm">
-        <span className="font-semibold">Câu {asked + 1}</span>
-        <ProgressBar value={settled / Math.max(1, total)} className="flex-1" />
-        {last !== null && (
-          <span className={cx('text-caption', last ? 'text-success' : 'text-muted')}>
-            {last ? 'Câu trước: đúng' : 'Câu trước: sẽ học'}
+      {/* Bài xếp lớp cho biết còn bao nhiêu câu (PLAN 5.2, d-code-15): thanh chạy theo số câu, khái niệm là dòng phụ */}
+      <div className="space-y-1" data-testid="placement-progress">
+        <div className="flex items-center gap-3 text-sm">
+          <span className="shrink-0 font-semibold tabular-nums">
+            Câu {asked + 1} / tối đa {MAX_QUESTIONS}
           </span>
-        )}
+          <ProgressBar value={asked / MAX_QUESTIONS} className="flex-1" />
+        </div>
+        <div className="flex flex-wrap justify-between gap-x-3 text-caption text-muted">
+          <span>
+            Đã xác định {settled}/{total} khái niệm
+          </span>
+          {last !== null && (
+            <span className={cx(last ? 'text-success' : 'text-muted')}>
+              {last ? 'Câu trước: đúng' : 'Câu trước: sẽ học'}
+            </span>
+          )}
+        </div>
       </div>
       <div className="font-display text-lg font-semibold">Chủ đề: {current.conceptName}</div>
       <Parsons
