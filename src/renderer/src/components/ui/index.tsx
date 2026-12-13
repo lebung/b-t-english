@@ -562,16 +562,23 @@ export function ErrorState({
 
 const FIELD =
   'rounded-control border border-line border-b-line-control bg-surface-2 px-3 text-body text-text placeholder:text-faint focus:border-b-2 focus:border-b-accent focus:outline-none'
+// Ô giữa câu: cao 32px (cỡ nhỏ nhất của control máy tính), rộng theo chữ đã gõ trong khoảng 10–24 ký tự
+const FIELD_INLINE = 'h-8 w-auto min-w-[10ch] max-w-[24ch] align-baseline [field-sizing:content]'
 // Field rộng toàn dòng trừ khi caller tự đặt độ rộng (w-28, w-auto…)
 const fieldWidth = (className?: string) => (className && /(^|\s)w-/.test(className) ? '' : 'w-full')
 
-// Ô nhập một dòng
-export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input(
-  { className, ...rest },
-  ref,
-) {
-  return <input ref={ref} className={cx(FIELD, fieldWidth(className), 'h-10', className)} {...rest} />
-})
+// Ô nhập một dòng. `inline`: ô nằm giữa câu (điền chỗ trống IELTS, PLAN 5.6): cao 32px, rộng theo nội dung
+export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { inline?: boolean }>(
+  function Input({ className, inline, ...rest }, ref) {
+    return (
+      <input
+        ref={ref}
+        className={cx(FIELD, inline ? FIELD_INLINE : cx(fieldWidth(className), 'h-10'), className)}
+        {...rest}
+      />
+    )
+  },
+)
 
 // Ô giờ 24h (ô time gốc theo ngôn ngữ Windows, máy tiếng Anh hiện SA/CH). Giá trị vào/ra là HH:mm.
 export function TimeInput({
@@ -739,9 +746,21 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
 })
 
 // Ô chọn
-export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
+export function Select({
+  className,
+  children,
+  inline,
+  ...rest
+}: SelectHTMLAttributes<HTMLSelectElement> & { inline?: boolean }) {
   return (
-    <select className={cx(FIELD, fieldWidth(className), 'lq-select h-10 pr-8', className)} {...rest}>
+    <select
+      className={cx(
+        FIELD,
+        inline ? 'lq-select h-8 w-auto pr-8 align-baseline' : cx(fieldWidth(className), 'lq-select h-10 pr-8'),
+        className,
+      )}
+      {...rest}
+    >
       {children}
     </select>
   )

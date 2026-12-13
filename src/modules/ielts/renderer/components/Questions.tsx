@@ -1,6 +1,6 @@
 // Nhóm câu hỏi Listening/Reading dựng như đề giấy, không biết đáp án (nằm ở main)
 import { Fragment, type ReactNode } from 'react'
-import { cx } from '@/components/ui'
+import { Badge, Input, Select, cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import type { IeltsGroup, IeltsOption, IeltsQuestion } from '../../contract'
 
@@ -16,6 +16,21 @@ export function limitText(limit: IeltsGroup['wordLimit'], vi: boolean): string |
   const n = ['', 'ONE', 'TWO', 'THREE', 'FOUR'][limit.words] ?? String(limit.words)
   const en = `Write NO MORE THAN ${n} WORD${limit.words > 1 ? 'S' : ''}${limit.numbers ? ' AND/OR A NUMBER' : ''} for each answer.`
   return vi ? `${en} (Tối đa ${limit.words} từ${limit.numbers ? ', có thể thêm một số' : ''} – quá số từ là sai.)` : en
+}
+
+// Hướng dẫn giới hạn từ không lặp (PLAN 5.6, p-en-b-10): lời đề đã nói giới hạn thì chỉ thêm chip ngắn tiếng Việt;
+// đề chưa nói thì in câu tiếng Anh một lần kèm chip
+export function limitHint(
+  limit: IeltsGroup['wordLimit'],
+  instructions: string | null | undefined,
+  vi: boolean,
+): { sentence: string | null; chip: string | null } {
+  if (!limit) return { sentence: null, chip: null }
+  const said = /\b(?:ONE|TWO|THREE|FOUR|\d)\s+WORDS?\b|NO MORE THAN/i.test(instructions ?? '')
+  const chip = vi
+    ? `Tối đa ${limit.words} từ${limit.numbers ? ' + số' : ''}`
+    : `Max ${limit.words} word${limit.words > 1 ? 's' : ''}${limit.numbers ? ' + number' : ''}`
+  return { sentence: said ? null : limitText(limit, false), chip }
 }
 
 // Ô nhập cho một chỗ trống
@@ -34,13 +49,14 @@ function GapInput({
 }) {
   if (options)
     return (
-      <select
+      <Select
+        inline
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(n, e.target.value)}
         data-testid={`ielts-answer-${n}`}
-        aria-label={`Question ${n}`}
-        className="mx-1 rounded-control border border-line bg-surface px-1.5 py-0.5 text-body"
+        aria-label={`Câu ${n}`}
+        className="mx-1"
       >
         <option value="">{n} …</option>
         {options.map((o) => (
@@ -48,12 +64,16 @@ function GapInput({
             {o.key}
           </option>
         ))}
-      </select>
+      </Select>
     )
+  // Số câu và ô đi liền nhau, không rớt dòng giữa hai thứ
   return (
-    <span className="mx-1 inline-flex items-center gap-1 align-baseline">
-      <span className="rounded-control bg-accent/15 px-1 text-caption font-semibold text-accent">{n}</span>
-      <input
+    <span className="mx-1 inline-flex items-center gap-1 whitespace-nowrap align-baseline">
+      <span className="rounded-control bg-accent/15 px-1.5 text-caption font-semibold text-accent tabular-nums">
+        {n}
+      </span>
+      <Input
+        inline
         value={value}
         disabled={disabled}
         maxLength={80}
@@ -61,8 +81,7 @@ function GapInput({
         autoComplete="off"
         onChange={(e) => onChange(n, e.target.value)}
         data-testid={`ielts-answer-${n}`}
-        aria-label={`Question ${n}`}
-        className="w-36 rounded-control border border-line bg-surface px-2 py-0.5 text-body focus:border-accent focus:outline-none"
+        aria-label={`Câu ${n}`}
       />
     </span>
   )
@@ -141,7 +160,7 @@ function PipeTable(props: {
   }
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-body">
+      <table className="w-full border-collapse text-body-read">
         <thead>
           <tr>
             {head?.map((h, i) => (
@@ -170,7 +189,7 @@ function PipeTable(props: {
 // Khung lựa chọn chung của nhóm
 function OptionBox({ options, title }: { options: IeltsOption[]; title?: string }) {
   return (
-    <div className="rounded-control border border-line bg-surface-2 p-3 text-body">
+    <div className="rounded-control border border-line bg-surface-2 p-3 text-body-read">
       {title && <div className="mb-1 font-semibold">{title}</div>}
       <ul className="grid gap-1 sm:grid-cols-2">
         {options.map((o) => (
@@ -199,7 +218,7 @@ function Choice({
   disabled?: boolean
 }) {
   return (
-    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={`Question ${q.n}`}>
+    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={`Câu ${q.n}`}>
       {options.map((o) => (
         <button
           key={o.key}
@@ -210,7 +229,7 @@ function Choice({
           onClick={() => onChange(q.n, value === o.key ? '' : o.key)}
           data-testid={`ielts-answer-${q.n}-${o.key.replace(/\s+/g, '-')}`}
           className={cx(
-            'rounded-control border px-2.5 py-1 text-left text-body transition',
+            'rounded-control border px-2.5 py-1 text-left text-body-read transition',
             value === o.key ? 'border-accent bg-accent/15 font-medium' : 'border-line hover:border-accent/60',
           )}
         >
@@ -243,6 +262,7 @@ export function QuestionGroupView({
   const L = useL()
   const vi = L('en', 'vi') === 'vi'
   const nums = group.questions.map((q) => q.n)
+  const limit = limitHint(group.wordLimit, group.instructions, vi)
   const range = nums.length > 1 ? `${nums[0]}–${nums[nums.length - 1]}` : String(nums[0])
   const L0 = group.layout
   const choiceOpts = group.options
@@ -258,7 +278,7 @@ export function QuestionGroupView({
       <Template text={t} numbers={[]} answers={answers} onChange={onChange} options={optsForGaps} disabled={disabled} />
     )
     body = (
-      <div className="space-y-2 rounded-control border border-line p-3 text-body leading-relaxed">
+      <div className="space-y-2 rounded-control border border-line p-3 text-body-read">
         {L0.title && <div className="font-semibold">{L0.title}</div>}
         {L0.lines?.map((l, i) => (
           <p key={i}>{tmpl(l)}</p>
@@ -325,7 +345,7 @@ export function QuestionGroupView({
           const value = answers[String(q.n)] ?? ''
           const hasGap = GAP.test(q.prompt)
           return (
-            <div key={q.n} className="text-body leading-relaxed" data-testid={`ielts-q-${q.n}`}>
+            <div key={q.n} className="text-body-read" data-testid={`ielts-q-${q.n}`}>
               {own || fixed ? (
                 <>
                   <p className="mb-1.5">
@@ -389,44 +409,63 @@ export function QuestionGroupView({
   return (
     <section className="space-y-2" data-testid={`ielts-group-${group.type}`}>
       <div className="text-body">
-        <div className="font-semibold">
-          {L('Questions', 'Câu')} {range}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-semibold">
+            {L('Questions', 'Câu')} {range}
+          </span>
+          {limit.chip && (
+            <Badge tone="warning" data-testid="ielts-limit">
+              {limit.chip}
+            </Badge>
+          )}
         </div>
         {group.instructions && <p className="text-muted">{group.instructions}</p>}
-        {limitText(group.wordLimit, vi) && (
-          <p className="text-caption font-medium text-warning">{limitText(group.wordLimit, vi)}</p>
-        )}
+        {limit.sentence && <p className="text-muted">{limit.sentence}</p>}
       </div>
       {body}
     </section>
   )
 }
 
-// Lưới trạng thái: số câu nào đã có đáp án
+// Dải số câu của Part/bài đọc đang mở (thay hai hàng 40 ô ở đầu trang, d-en-productive-02): ô đã trả lời tô màu
+// nhấn, câu đang làm có viền nhấn; bấm để tới câu
 export function AnswerGrid({
-  total,
+  numbers,
   answers,
+  current,
   onJump,
 }: {
-  total: number
+  numbers: number[]
   answers: Answers
+  current?: number | null
   onJump?: (n: number) => void
 }) {
   return (
-    <div className="flex flex-wrap gap-1" aria-label="answered questions">
-      {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
-        <button
-          key={n}
-          type="button"
-          onClick={() => onJump?.(n)}
-          className={cx(
-            'size-7 rounded-control text-caption font-medium',
-            answers[String(n)]?.trim() ? 'bg-accent text-accent-ink' : 'bg-surface-3 text-muted',
-          )}
-        >
-          {n}
-        </button>
-      ))}
+    <div
+      className="flex flex-wrap gap-1"
+      role="group"
+      aria-label="Các câu của phần này"
+      data-testid="ielts-answer-grid"
+    >
+      {numbers.map((n) => {
+        const done = !!answers[String(n)]?.trim()
+        return (
+          <button
+            key={n}
+            type="button"
+            onClick={() => onJump?.(n)}
+            aria-label={`Câu ${n}${done ? ', đã trả lời' : ', chưa trả lời'}`}
+            aria-current={n === current ? 'step' : undefined}
+            className={cx(
+              'size-8 rounded-control border text-caption font-semibold tabular-nums transition-colors',
+              n === current ? 'border-accent ring-2 ring-accent/40' : 'border-line hover:border-line-strong',
+              done ? 'bg-accent/15 text-accent' : 'bg-surface text-muted',
+            )}
+          >
+            {n}
+          </button>
+        )
+      })}
     </div>
   )
 }

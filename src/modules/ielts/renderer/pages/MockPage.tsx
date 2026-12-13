@@ -6,7 +6,7 @@ import { BackLink, Badge, Button, Card, ConfirmDialog, ErrorState, LoadingBlock,
 import { useL } from '@/i18n'
 import { useApi } from '@/lib/api'
 import type { IeltsSkill } from '../../contract'
-import { bandTone, currentRunId, fmtBand, newRunId, SKILL_META, SKILLS } from '../lib'
+import { bandTone, currentRunId, fmtBand, mockSectionPath, newRunId, SKILL_META, SKILLS } from '../lib'
 
 // Trang một đề thi thử
 export default function MockPage() {
@@ -41,11 +41,7 @@ export default function MockPage() {
   const start = (s: IeltsSkill) => {
     const id = run ?? newRunId(o.format, n)
     if (!run) setRunId(id)
-    const path =
-      s === 'writing'
-        ? `/ielts/test/writing/${mock.task1}?task2=${mock.task2}&mock=${id}`
-        : `/ielts/test/${s}/${s === 'listening' ? mock.listening : s === 'reading' ? mock.reading : mock.speaking}?mock=${id}`
-    navigate(path)
+    navigate(mockSectionPath(mock, s, id, o.practice))
   }
 
   return (

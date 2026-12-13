@@ -13,7 +13,7 @@ export const ieltsRenderer: ModuleRenderer = {
   routes: [
     { path: '/ielts', Component: IeltsPage },
     { path: '/ielts/mock/:n', Component: MockPage },
-    { path: '/ielts/test/:skill/:id', Component: SectionPage },
+    { path: '/ielts/test/:skill/:id', Component: SectionPage, layout: 'focus' },
     { path: '/ielts/result/:attemptId', Component: ResultPage },
   ],
   nav: [

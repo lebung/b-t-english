@@ -26,10 +26,41 @@ export const EXAM_TEXT = {
 /** Định dạng số giây thành m:ss. */
 export const fmtClock = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`
 
+// Đồng hồ thanh trên: viên thuốc chữ đơn cách; vàng khi sắp hết giờ (`warn`), đỏ khi rất gần hết (`low`)
+export function ExamTimer({
+  seconds,
+  low,
+  warn,
+  label,
+  testIdPrefix = 'exam',
+}: {
+  seconds: number
+  low?: boolean
+  warn?: boolean
+  /** Nhãn đọc màn hình, ví dụ "Còn 42:15" */
+  label: string
+  testIdPrefix?: string
+}) {
+  return (
+    <span
+      className={cx(
+        'flex items-center gap-1.5 rounded-full px-3 py-1 font-code text-body font-semibold tabular-nums',
+        low ? 'bg-danger/15 text-danger' : warn ? 'bg-warning/15 text-warning' : 'bg-surface-3',
+      )}
+      data-testid={`${testIdPrefix}-timer`}
+      role="timer"
+      aria-label={label}
+    >
+      <Clock className="size-4" /> {fmtClock(seconds)}
+    </span>
+  )
+}
+
 // Trạng thái giữa thanh trên: đồng hồ (đỏ khi còn dưới 5 phút) và "N/40 đã trả lời"
 export function ExamHeader({
   seconds,
   low,
+  warn,
   label,
   answered,
   total,
@@ -39,6 +70,8 @@ export function ExamHeader({
   seconds: number
   /** Đồng hồ đỏ (sắp hết giờ) */
   low?: boolean
+  /** Đồng hồ vàng (còn ít thời gian, trước mức `low`) */
+  warn?: boolean
   /** Nhãn đọc màn hình, ví dụ "Còn 42:15" */
   label: string
   answered: number
@@ -47,17 +80,7 @@ export function ExamHeader({
 }) {
   return (
     <>
-      <span
-        className={cx(
-          'flex items-center gap-1.5 rounded-full px-3 py-1 font-code text-body font-semibold tabular-nums',
-          low ? 'bg-danger/15 text-danger' : 'bg-surface-3',
-        )}
-        data-testid={`${testIdPrefix}-timer`}
-        role="timer"
-        aria-label={label}
-      >
-        <Clock className="size-4" /> {fmtClock(seconds)}
-      </span>
+      <ExamTimer seconds={seconds} low={low} warn={warn} label={label} testIdPrefix={testIdPrefix} />
       <span className="text-body text-muted tabular-nums max-[700px]:hidden" data-testid={`${testIdPrefix}-answered`}>
         <b className="text-text">{answered}</b>/{total} {EXAM_TEXT.answeredOf}
       </span>
@@ -77,6 +100,7 @@ export function QuestionNavigator({
   onGo,
   meta,
   footer,
+  marks = true,
   testIdPrefix = 'exam',
 }: {
   items: NavigatorItem[]
@@ -86,6 +110,8 @@ export function QuestionNavigator({
   meta?: ReactNode
   /** Phần thêm dưới cùng (cỡ chữ đề, ghi chú nguồn câu) */
   footer?: ReactNode
+  /** false: bài không có đánh dấu xem lại (IELTS) nên bỏ dòng chú thích cờ */
+  marks?: boolean
   testIdPrefix?: string
 }) {
   const answered = items.filter((x) => x.done).length
@@ -128,10 +154,12 @@ export function QuestionNavigator({
           <span className="size-3 rounded-control border border-line bg-surface" /> {EXAM_TEXT.legendOpen}
           <span className="ml-auto tabular-nums">{open.length}</span>
         </div>
-        <div className="flex items-center gap-2">
-          <Flag className="size-3.5 fill-warning text-warning" /> {EXAM_TEXT.legendMarked}
-          <span className="ml-auto tabular-nums">{markedCount}</span>
-        </div>
+        {marks && (
+          <div className="flex items-center gap-2">
+            <Flag className="size-3.5 fill-warning text-warning" /> {EXAM_TEXT.legendMarked}
+            <span className="ml-auto tabular-nums">{markedCount}</span>
+          </div>
+        )}
       </div>
       {nextOpen !== undefined && nextOpen !== current && (
         <Button size="sm" variant="ghost" className="mt-3 w-full" onClick={() => onGo(nextOpen)}>
@@ -332,15 +360,18 @@ const numList = (xs: number[], max = 12) =>
 export function ExamSubmitSummary({
   answered,
   unanswered,
-  marked,
+  marked: markedIn,
   note,
 }: {
   answered: number
   unanswered: number[]
-  marked: number[]
+  /** Bỏ đi (bài không có đánh dấu xem lại, IELTS) thì chỉ còn hai ô */
+  marked?: number[]
   /** Câu cuối, ví dụ "Còn 42:15." */
   note?: ReactNode
 }) {
+  const marks = markedIn !== undefined
+  const marked = markedIn ?? []
   const cell = (n: number, label: string, tone?: 'danger' | 'warning') => (
     <div
       className={cx(
@@ -361,10 +392,10 @@ export function ExamSubmitSummary({
   )
   return (
     <div className="space-y-3" data-testid="exam-submit-summary">
-      <div className="grid grid-cols-3 gap-2 text-center">
+      <div className={cx('grid gap-2 text-center', marks ? 'grid-cols-3' : 'grid-cols-2')}>
         {cell(answered, 'đã trả lời')}
         {cell(unanswered.length, 'chưa trả lời', unanswered.length ? 'danger' : undefined)}
-        {cell(marked.length, 'đánh dấu', marked.length ? 'warning' : undefined)}
+        {marks && cell(marked.length, 'đánh dấu', marked.length ? 'warning' : undefined)}
       </div>
       {unanswered.length > 0 ? (
         <p>

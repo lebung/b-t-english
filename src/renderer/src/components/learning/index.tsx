@@ -590,6 +590,7 @@ export {
   ExamHeader,
   ExamNavBar,
   ExamSubmitSummary,
+  ExamTimer,
   fmtClock,
   OptionList,
   QuestionNavigator,
@@ -608,6 +609,7 @@ export {
 export { NextStepCard, type NextStepAction, type NextStepCardProps, type NextStepLink } from './NextStepCard'
 export { NEXT_STEP_ORDER, NEXT_STEP_TEXT, pickNextStep, type NextStepKind } from './nextStep'
 export { StatStrip, type StatStripItem } from './StatStrip'
+export { SplitPane, SPLIT_MAX, SPLIT_MIN, readSplitRatio } from './SplitPane'
 export { PlayRecordingButton, SpeakChip } from './Recording'
 
 // Bài đọc dài (PLAN 2.9): mục lục gập được, tiến độ đọc, nhớ chỗ đọc, nút dính đáy, khối cuối bài
