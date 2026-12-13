@@ -259,7 +259,13 @@ export function FocusLayout({
 
       {footer && (
         <footer className="sticky bottom-0 z-20 shrink-0 border-t border-line bg-layer">
-          <div className="mx-auto flex min-h-16 w-full max-w-6xl flex-wrap items-center gap-2 px-6 py-3 max-[900px]:px-4">
+          {/* Cùng bề ngang với thanh trên và thân bài (fill: trải hết; duyệt GĐ5 Reading/Writing 1280) */}
+          <div
+            className={cx(
+              'mx-auto flex min-h-16 w-full flex-wrap items-center gap-2 px-6 py-3 max-[900px]:px-4',
+              !fill && 'max-w-6xl',
+            )}
+          >
             {footer}
           </div>
         </footer>

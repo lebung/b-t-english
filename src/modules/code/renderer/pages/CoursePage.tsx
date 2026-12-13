@@ -232,7 +232,13 @@ export default function CoursePage() {
         }
       />
 
-      <div className="grid items-start gap-4 md:grid-cols-[1.2fr_1fr]">
+      {/* Thẻ Bộ chạy Java khi chưa có Java cao gấp đôi thẻ tiến độ: xếp chồng, rộng hết hàng (duyệt GĐ5 1024) */}
+      <div
+        className={cx(
+          'grid items-start gap-4',
+          (rt.status.state === 'ready' || rt.status.state === 'checking') && 'md:grid-cols-[1.2fr_1fr]',
+        )}
+      >
         <Card padding="sm" className="space-y-4" data-testid="code-progress">
           <TrackRow
             label={L(NAMES.code.course.en, NAMES.code.course.vi)}

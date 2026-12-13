@@ -470,8 +470,9 @@ function Summary() {
   const synced = sync.kind === 'ok' || sync.kind === 'syncing'
   const summary =
     `Đúng ${correct}/${items.length}` +
-    (wrong ? ` · ${wrong} câu sai cần xem lại.` : skipped ? '.' : ' · không có câu sai.') +
-    (skipped ? ` ${skipped} câu bỏ qua.` : '')
+    // Cùng cách đếm với nút "Xem lại N câu sai": câu bỏ qua tính là sai, như ISTQB (duyệt GĐ5)
+    (notCorrect ? ` · ${notCorrect} câu sai cần xem lại` : ' · không có câu sai.') +
+    (notCorrect && skipped ? ` (gồm ${skipped} câu bỏ qua).` : notCorrect ? '.' : '')
   const again = () => startPractice(run.area, run.ids.length, true)
 
   return (
@@ -484,7 +485,7 @@ function Summary() {
         chips={
           <>
             <Chip tone="accent">{areaTitle(run.area)}</Chip>
-            <Chip>{clock(run.durationSec)}</Chip>
+            {run.durationSec > 0 && <Chip>{clock(run.durationSec)}</Chip>}
             {run.xp > 0 && <Chip tone="success">+{run.xp} XP</Chip>}
           </>
         }

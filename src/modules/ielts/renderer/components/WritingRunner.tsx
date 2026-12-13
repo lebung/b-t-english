@@ -126,7 +126,7 @@ export function WritingRunner({
       onClick={() => setConfirm(true)}
     >
       <NetLabel online={net.online}>
-        {variant === 'primary' ? L('Submit for banding', 'Nộp để chấm band') : L('Submit', 'Nộp bài')}
+        {variant === 'primary' ? L('Submit for a band score', 'Nộp bài để chấm band') : L('Submit', 'Nộp bài')}
       </NetLabel>
     </Button>
   )

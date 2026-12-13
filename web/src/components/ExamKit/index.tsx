@@ -13,7 +13,7 @@ import {
   Timer,
   XCircle,
 } from 'lucide-react'
-import { useRef, type ReactNode, type TouchEvent } from 'react'
+import { useRef, useState, type ReactNode, type TouchEvent } from 'react'
 import { FocusLayout } from '../Focus'
 import { ActionBar, Button, Sheet, cx } from '../ui'
 
@@ -396,7 +396,7 @@ export function QuestionNavigator({
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-6 gap-2">{items.map(cell)}</div>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-2">{items.map(cell)}</div>
       )}
       {nextOpen !== undefined && nextOpen !== current && (
         <Button
@@ -489,15 +489,19 @@ function NumberChips({
   onPick: (i: number) => void
   first?: number
 }) {
+  // Nhiều câu (thi thử 50 câu ở 320): hiện 12 chip đầu và một chip "+n" để mở hết, hai nút Nộp bài · Làm tiếp
+  // vẫn trong tầm nhìn mà không thêm vùng cuộn hay thanh dính (duyệt GĐ5)
+  const [all, setAll] = useState(false)
+  const shown = all || list.length <= CHIP_LIMIT + 1 ? list : list.slice(0, CHIP_LIMIT)
   return (
     <div className="flex flex-wrap gap-1.5">
-      {list.map((i) => (
+      {shown.map((i) => (
         <button
           key={i}
           type="button"
           onClick={() => onPick(i)}
           className={cx(
-            'h-11 min-w-11 rounded-control border px-2 text-sm font-semibold tabular-nums',
+            CHIP,
             tone === 'danger'
               ? 'border-danger/40 bg-danger/10 text-danger'
               : 'border-warning/40 bg-warning/10 text-warning',
@@ -506,9 +510,21 @@ function NumberChips({
           {i + first}
         </button>
       ))}
+      {shown.length < list.length && (
+        <button
+          type="button"
+          onClick={() => setAll(true)}
+          aria-label={`Hiện thêm ${list.length - shown.length} câu`}
+          className={cx(CHIP, 'border-line text-muted')}
+        >
+          +{list.length - shown.length}
+        </button>
+      )}
     </div>
   )
 }
+const CHIP_LIMIT = 12
+const CHIP = 'h-11 min-w-11 rounded-control border px-2 text-sm font-semibold tabular-nums'
 
 /**
  * Hộp "Nộp bài?" (PLAN 2.5): ba ô đã trả lời / chưa trả lời / đánh dấu, chip số câu chưa trả lời và câu đánh dấu

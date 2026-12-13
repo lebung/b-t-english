@@ -6,7 +6,7 @@ import { CERT_AREAS, CERT_EXAM } from '@modules/code/shared/cert'
 import { ExamBar, ExamHeader, QuestionNavigator, SubmitSheet, useExamSwipe } from '../../components/ExamKit'
 import { canGoBack, ExitDialog, FocusLayout } from '../../components/Focus'
 import { usePageTitle } from '../../components/Page'
-import { Button, Card, ConfirmDialog, Empty } from '../../components/ui'
+import { ActionBar, Button, Card, ConfirmDialog, Empty } from '../../components/ui'
 import { BY_ID, pickMock, submitMockRows } from '../../lib/cert'
 import { clock } from '../../lib/istqb'
 import { scrollMainToTop } from '../../lib/scroll'
@@ -50,20 +50,23 @@ function Start() {
           ))}
         </ul>
       </Card>
-      {run ? (
-        <div className="grid grid-cols-2 gap-2">
-          <Button variant="ghost" icon={<Trash2 className="size-4" />} onClick={() => setConfirm(true)}>
-            Hủy bài
+      {/* Nút chính luôn thấy trên thanh đáy như Luyện tập (duyệt GĐ5: 11 hàng mảng đẩy "Làm tiếp" khỏi màn đầu ở 320) */}
+      <ActionBar className={run ? 'grid grid-cols-2' : 'block'}>
+        {run ? (
+          <>
+            <Button icon={<Trash2 className="size-4" />} onClick={() => setConfirm(true)}>
+              Hủy bài
+            </Button>
+            <Button variant="primary" onClick={() => navigate('/code/mock/run')}>
+              Làm tiếp ({Object.values(run.answers).filter((x) => x.length).length}/{run.ids.length})
+            </Button>
+          </>
+        ) : (
+          <Button variant="primary" className="w-full" icon={<Timer className="size-5" />} onClick={begin}>
+            Bắt đầu thi thử
           </Button>
-          <Button variant="primary" onClick={() => navigate('/code/mock/run')}>
-            Làm tiếp ({Object.values(run.answers).filter((x) => x.length).length}/{run.ids.length})
-          </Button>
-        </div>
-      ) : (
-        <Button variant="primary" size="lg" className="w-full" icon={<Timer className="size-5" />} onClick={begin}>
-          Bắt đầu thi thử
-        </Button>
-      )}
+        )}
+      </ActionBar>
       <ConfirmDialog
         open={confirm}
         title="Hủy bài thi thử?"

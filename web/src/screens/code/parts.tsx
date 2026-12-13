@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { CERT_AREAS, type CertAreaId, type CertQuestion } from '@modules/code/shared/cert'
 import { RESULT_TEXT } from '@shared/istqbResult'
 import { OptionList, ReviewGrid, type ReviewState } from '../../components/ExamKit'
-import { CodeBlock, Markdown } from '../../components/Markdown'
+import { CodeBlock, Inline, Markdown } from '../../components/Markdown'
 import { Card, Chip, cx, Empty, Segmented } from '../../components/ui'
 import {
   certOverview,
@@ -67,7 +67,10 @@ export function CertQuestionView({
         <Chip>{DIFF_VI[q.difficulty]}</Chip>
         {multi && <Chip tone="warning">Chọn {q.answers.length}</Chip>}
       </div>
-      <p className="whitespace-pre-wrap break-words text-base leading-relaxed [overflow-wrap:anywhere]">{q.question}</p>
+      <p className="whitespace-pre-wrap break-words text-base leading-relaxed [overflow-wrap:anywhere]">
+        {/* Mã trong câu hỏi bằng chữ đơn cách, không lộ dấu backtick (tiêu chí GĐ5, duyệt GĐ5) */}
+        <Inline text={q.question} />
+      </p>
       {q.code && <CodeBlock code={q.code} />}
       <OptionList
         options={q.options.map((o, i) => ({ key: letter(i), text: o.text, mono: isCodeText(o.text) }))}
@@ -212,7 +215,11 @@ export function CertReview({
                   <span className="block text-caption text-muted">
                     Câu {i + 1} · {it.q.objective}
                   </span>
-                  {!isOpen && <span className="line-clamp-2 text-sm">{it.q.question}</span>}
+                  {!isOpen && (
+                    <span className="line-clamp-2 text-sm">
+                      <Inline text={it.q.question} />
+                    </span>
+                  )}
                 </span>
                 <ChevronDown className={cx('mt-0.5 size-5 shrink-0 text-muted', isOpen && 'rotate-180')} />
               </button>
@@ -260,7 +267,7 @@ export function CertScoreCard({
     <Card tone={graded ? (graded.passed ? 'success' : 'danger') : null} data-testid="code-score-card">
       <div className="flex items-center gap-3">
         {!graded ? (
-          <Target className="size-10 shrink-0 text-info" />
+          <Target className="size-10 shrink-0 text-accent" />
         ) : graded.passed ? (
           <CheckCircle2 className="size-10 shrink-0 text-success" />
         ) : (
@@ -279,7 +286,7 @@ export function CertScoreCard({
               {graded.passed ? 'Đạt' : 'Chưa đạt'} · cần {graded.need}/{total}
             </div>
           ) : (
-            <div className="text-sm font-semibold text-info">Lượt luyện</div>
+            <div className="text-sm font-semibold text-accent">Lượt luyện</div>
           )}
         </div>
       </div>

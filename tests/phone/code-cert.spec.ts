@@ -116,7 +116,10 @@ test('OCP thi thử: thanh đáy, lưới câu có chú thích, hộp Nộp bài
   await page.getByTestId('focus-exit').click()
   await page.getByTestId('exit-save').click()
   await expect(page).toHaveURL(/#\/code\/mock$/)
-  await page.getByRole('button', { name: /Làm tiếp/ }).click()
+  // "Làm tiếp" trên thanh đáy, thấy ngay dù danh sách 11 mảng dài (duyệt GĐ5)
+  const resume = page.getByTestId('action-bar').getByRole('button', { name: /Làm tiếp/ })
+  await expect(resume).toBeInViewport()
+  await resume.click()
   await expect(page.getByTestId('exam-counter')).toHaveText('2/50')
 
   // Lưới câu: chú thích ba trạng thái; Nộp bài mở hộp chung có chip câu chưa trả lời
