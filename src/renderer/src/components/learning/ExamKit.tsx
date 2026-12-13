@@ -252,7 +252,9 @@ export function OptionList({
                 {on ? L('Your answer – correct', 'Bạn chọn đúng') : L('Correct answer', 'Đáp án đúng')}
               </span>
             )}
-            {state === 'wrong' && <span className="shrink-0 text-caption font-semibold text-danger">{L('Your answer', 'Bạn chọn')}</span>}
+            {state === 'wrong' && (
+              <span className="shrink-0 text-caption font-semibold text-danger">{L('Your answer', 'Bạn chọn')}</span>
+            )}
           </button>
         )
       })}

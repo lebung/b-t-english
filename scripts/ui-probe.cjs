@@ -247,10 +247,16 @@ function probe() {
     // Chữ chỉ cho trình đọc màn hình (sr-only: clip, khung 1px) không phải chữ bị cắt
     if (cs.clip !== 'auto' || cs.clipPath !== 'none' || el.getBoundingClientRect().width <= 1) continue
     const cutX = cs.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1
-    const cutY = cs.overflowY !== 'visible' && cs.overflowY !== 'auto' && cs.overflowY !== 'scroll' && el.scrollHeight > el.clientHeight + 2
-    if ((cutX || cutY) && el.closest('[data-mask]') === null) clipped.push({ text: label(el), tag: el.tagName.toLowerCase() })
+    const cutY =
+      cs.overflowY !== 'visible' &&
+      cs.overflowY !== 'auto' &&
+      cs.overflowY !== 'scroll' &&
+      el.scrollHeight > el.clientHeight + 2
+    if ((cutX || cutY) && el.closest('[data-mask]') === null)
+      clipped.push({ text: label(el), tag: el.tagName.toLowerCase() })
     const r = el.getBoundingClientRect()
-    if ((r.right > vw + 1 || r.left < -1) && !hScrollAncestor(el)) offscreen.push({ text: label(el), x: Math.round(r.x), w: Math.round(r.width) })
+    if ((r.right > vw + 1 || r.left < -1) && !hScrollAncestor(el))
+      offscreen.push({ text: label(el), x: Math.round(r.x), w: Math.round(r.width) })
   }
 
   return {

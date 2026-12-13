@@ -209,8 +209,11 @@ export default function VoaLessonPage() {
                   )}
                 >
                   <SpeakButton text={w.word} />
-                  <span className="font-semibold">{w.word}</span>
-                  <span className="min-w-0 truncate text-muted">{w.vi}</span>
+                  {/* Từ và nghĩa chung một khối: nghĩa dài xuống dòng dưới cả từ thay vì bị cắt ("Thú vị, dễ …"
+                      ở cột hẹp 1024, PLAN UX 6.5) */}
+                  <span className="min-w-0">
+                    <span className="font-semibold">{w.word}</span> <span className="text-muted">{w.vi}</span>
+                  </span>
                   {w.saved && <CheckCircle2 className="ml-auto size-3.5 shrink-0 text-success" />}
                 </li>
               ))}
