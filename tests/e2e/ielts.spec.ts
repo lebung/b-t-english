@@ -146,10 +146,21 @@ test('Listening mock: a Part plays once – switching Part while playing asks fi
 })
 
 test('Listening practice: Stop really stops and the recording can be played again', async () => {
-  const { page } = lq
+  const { page, app } = lq
   await fakeVoice(page)
+  await setWindowSize(app, 1024, 680)
   await goto(page, '/ielts/test/listening/lt_test_1')
   const player = page.getByTestId('ielts-player')
+  // Cổng GĐ5 (tiêu chí "không còn cuộn lồng"): ở 1024×680 chỉ trang cuộn, lưới câu bên phải vừa cửa sổ không tự cuộn
+  await expect(page.getByTestId('ielts-navigator')).toBeVisible()
+  const nested = await page.evaluate(() => {
+    const main = document.getElementById('main-scroll')!
+    return [...main.querySelectorAll<HTMLElement>('*')]
+      .filter((el) => /(auto|scroll)/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1)
+      .map((el) => el.getAttribute('data-testid') ?? el.tagName.toLowerCase())
+  })
+  expect(nested).toEqual([])
+  await expect(page.getByTestId('read-size-lg')).toBeVisible()
   await page.getByTestId('ielts-play').click()
   await expect(player).toHaveAttribute('data-state', 'playing')
   await page.getByTestId('ielts-stop').click()

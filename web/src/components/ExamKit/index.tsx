@@ -497,7 +497,7 @@ function NumberChips({
           type="button"
           onClick={() => onPick(i)}
           className={cx(
-            'h-10 min-w-10 rounded-control border px-2 text-sm font-semibold tabular-nums',
+            'h-11 min-w-11 rounded-control border px-2 text-sm font-semibold tabular-nums',
             tone === 'danger'
               ? 'border-danger/40 bg-danger/10 text-danger'
               : 'border-warning/40 bg-warning/10 text-warning',

@@ -283,7 +283,7 @@ export function ObjectiveRunner({
               />
             </div>
             {pages.length > 1 && (
-              <div className="w-[8.25rem] shrink-0">
+              <div className="w-[9rem] shrink-0">
                 <Segmented
                   label="Chọn bài đọc"
                   value={String(page)}

@@ -307,9 +307,13 @@ export function ObjectiveRunner({
           Part {page + 1}
           <span className="ml-2 font-normal text-muted">{(current as ListeningPartView).title}</span>
         </h2>
-        <span className="text-caption text-muted tabular-nums">
-          {doneIn(current)}/{countOf(current)} {L('answered', 'đã trả lời')}
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="text-caption text-muted tabular-nums">
+            {doneIn(current)}/{countOf(current)} {L('answered', 'đã trả lời')}
+          </span>
+          {/* Cỡ chữ đề ở đầu Part như bài đọc Reading: lưới câu bên phải vừa cửa sổ 1024×680, không tự cuộn (cổng GĐ5) */}
+          <ReadSizePicker className="shrink-0" />
+        </div>
       </div>
       {groups}
       {!last && (
@@ -414,11 +418,6 @@ export function ObjectiveRunner({
             meta={pageLabel(page)}
             marks={false}
             testIdPrefix="ielts"
-            footer={
-              <div className="mt-4 border-t border-line pt-3">
-                <ReadSizePicker compact />
-              </div>
-            }
           />
         ) : undefined
       }

@@ -69,7 +69,8 @@ test('Java OCP: read a lesson, check a practice question, hand in a mock exam', 
   await page.getByTestId('cert-lesson-practice').click()
   await expect(page.getByTestId('page-code-cert-practice')).toBeVisible()
   const q = page.getByTestId('cert-question')
-  const hint = q.getByText(/Chọn \d|Choose \d/)
+  // Lời nhắc "Chọn n …" đứng đầu đoạn riêng; thân câu hỏi ngẫu nhiên có thể chứa "chọn 2" ở giữa câu (lỗi 1/9 lần)
+  const hint = q.getByText(/^(Chọn|Choose) \d/)
   const choose = (await hint.count()) ? Number(/\d/.exec(await hint.innerText())?.[0] ?? 1) : 1
   for (let i = 0; i < choose; i++) await page.getByTestId(`cert-option-${i}`).click()
   await page.getByTestId('cert-check').click()
