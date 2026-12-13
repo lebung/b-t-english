@@ -2,6 +2,7 @@
 import { Bug, CheckCircle2, ListOrdered, RotateCcw, Trophy, XCircle } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import type { TrackFile } from '@modules/code/shared/track'
+import { CodeBlock } from '../../../components/Markdown'
 import { Button, Card, Chip, Empty, ProgressBar, cx } from '../../../components/ui'
 import { checkDrillOrder, drillActivityRows, drillFor, type BugItem, type DrillItem } from '../../../lib/course/drill'
 import { useApp } from '../../../store'
@@ -64,9 +65,7 @@ function BugQuestion({ item, onDone }: { item: BugItem; onDone: (ok: boolean) =>
           </div>
           {item.vi && <p className="leading-relaxed">{item.vi}</p>}
           <div className="text-caption text-muted">Lời giải mẫu viết:</div>
-          <pre className="overflow-x-auto rounded-control bg-bg px-2 py-1.5 font-code text-footnote">
-            {item.fixed.trim()}
-          </pre>
+          <CodeBlock code={item.fixed.trim()} />
           <Button variant="primary" className="w-full" onClick={() => onDone(picked === item.bad)}>
             Tiếp tục
           </Button>

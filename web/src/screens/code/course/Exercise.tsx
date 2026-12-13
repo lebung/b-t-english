@@ -24,7 +24,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import type { TrackFile } from '@modules/code/shared/track'
-import { Markdown } from '../../../components/Markdown'
+import { CodeBlock, Markdown } from '../../../components/Markdown'
 import { usePageTitle } from '../../../components/Page'
 import {
   Button,
@@ -162,9 +162,7 @@ function ErrorReference({ open, onClose }: { open: boolean; onClose: () => void 
               <code className="min-w-0 flex-1 break-words font-code text-caption">{r.message}</code>
             </div>
             <p className="mt-1.5 text-sm leading-relaxed">{r.vi}</p>
-            <pre className="mt-1.5 overflow-x-auto rounded-control bg-bg px-2 py-1.5 font-code text-caption text-muted">
-              {r.example}
-            </pre>
+            <CodeBlock code={r.example} className="mt-1.5" />
           </div>
         ))}
       </div>
@@ -300,7 +298,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
           </div>
         )}
         {file && (
-          <div className="overflow-hidden rounded-card border border-line bg-bg focus-within:border-accent">
+          <div className="overflow-hidden rounded-card border border-line-strong bg-surface-2 focus-within:border-accent">
             <div className="flex items-center gap-1 border-b border-line bg-surface-2 pl-3 font-code text-caption text-muted">
               <span className="min-w-0 flex-1 truncate">{baseName(file.path)}</span>
               <span

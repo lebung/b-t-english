@@ -38,7 +38,8 @@ const TONE: Record<ExerciseCard['status'], string> = {
   done: 'border-success/50 bg-success/5',
   known: 'border-accent/30 bg-accent/5',
   open: 'border-accent/60 bg-surface',
-  locked: 'border-line bg-surface opacity-70',
+  // Bài chưa mở: tên vẫn đọc rõ, chỉ chip và thanh tiến độ nhạt đi (PLAN UX 5.4)
+  locked: 'border-line bg-surface',
 }
 
 /** Tên tiếng Anh trùng tên hiển thị (bài chưa dịch tên): không in lần thứ hai. */
@@ -67,12 +68,14 @@ function Node({ e }: { e: ExerciseCard }) {
           <Play className="size-4 shrink-0 text-accent" aria-label="Đang mở" />
         )}
       </div>
-      <div className="flex flex-wrap gap-1">
+      <div className={cx('flex flex-wrap gap-1', e.status === 'locked' && 'opacity-60')}>
         {e.concepts.map((c) => (
           <Chip key={c.slug}>{c.name}</Chip>
         ))}
       </div>
-      <div className="mt-auto flex items-center gap-2 text-caption text-muted">
+      <div
+        className={cx('mt-auto flex items-center gap-2 text-caption text-muted', e.status === 'locked' && 'opacity-60')}
+      >
         <ProgressBar value={e.bestTasks / Math.max(1, e.tasks)} tone="success" className="flex-1" />
         {e.bestTasks}/{e.tasks}
         {e.status === 'known' && <span className="text-accent">đã biết</span>}
@@ -195,11 +198,7 @@ function PracticeList({ items }: { items: PracticeCard[] }) {
               to={`/code/course/ex/${p.slug}`}
               className={cx(
                 'flex flex-col gap-1.5 rounded-card border p-3 active:bg-surface-2',
-                p.status === 'done'
-                  ? 'border-success/50 bg-success/5'
-                  : p.status === 'locked'
-                    ? 'border-line bg-surface opacity-70'
-                    : 'border-line bg-surface',
+                p.status === 'done' ? 'border-success/50 bg-success/5' : 'border-line bg-surface',
               )}
             >
               <div className="flex items-start gap-2">
@@ -216,7 +215,7 @@ function PracticeList({ items }: { items: PracticeCard[] }) {
                 )}
               </div>
               <p className="line-clamp-2 text-caption text-muted">{p.blurb}</p>
-              <div className="flex flex-wrap items-center gap-1">
+              <div className={cx('flex flex-wrap items-center gap-1', p.status === 'locked' && 'opacity-60')}>
                 <DifficultyMeter value={p.difficulty} className="mr-1" />
                 {p.concepts.slice(0, 3).map((c) => (
                   <Chip key={c.slug}>{c.name}</Chip>
@@ -237,7 +236,8 @@ function PracticeList({ items }: { items: PracticeCard[] }) {
 
 // Các tầng của bản đồ: tầng có bài đang mở hoặc đã xong hiện đủ; các tầng liền nhau toàn bài chưa mở gập thành
 // một hàng "Tầng 3–7 · 12 bài chưa mở" (bấm để mở xem trước)
-type FloorGroup = { kind: 'floor'; depth: number; list: ExerciseCard[] } | { kind: 'locked'; floors: [number, ExerciseCard[]][] }
+type FloorGroup =
+  { kind: 'floor'; depth: number; list: ExerciseCard[] } | { kind: 'locked'; floors: [number, ExerciseCard[]][] }
 
 function groupFloors(floors: [number, ExerciseCard[]][]): FloorGroup[] {
   const out: FloorGroup[] = []
@@ -415,7 +415,7 @@ export default function CourseMap() {
 
       <Card className="text-caption text-muted">
         <Chip className="mr-1.5">{overview.source.license}</Chip>
-        Nội dung khóa học: {overview.source.name} – {overview.source.copyright}. Bản dịch tiếng Việt: B&T English.{' '}
+        Nội dung khóa học: {overview.source.name} – {overview.source.copyright}. Bản dịch tiếng Việt do ứng dụng soạn.{' '}
         <a
           href={overview.source.repo}
           target="_blank"

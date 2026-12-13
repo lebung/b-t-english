@@ -44,18 +44,10 @@ export function parseTrackMark(raw: string | null): TrackMark | null {
 
 /** Bước OCP tiếp theo (cùng dạng `CertNextStep` của module code). */
 export type CertStepInput =
-  | { kind: 'lesson'; title: string }
-  | { kind: 'practice'; title: string; accuracy: number | null }
-  | { kind: 'mock' }
+  { kind: 'lesson'; title: string } | { kind: 'practice'; title: string; accuracy: number | null } | { kind: 'mock' }
 
 export type CodeNextKind =
-  | 'resume-mock'
-  | 'resume-practice'
-  | 'placement'
-  | 'course'
-  | 'cert-lesson'
-  | 'cert-practice'
-  | 'cert-mock'
+  'resume-mock' | 'resume-practice' | 'placement' | 'course' | 'cert-lesson' | 'cert-practice' | 'cert-mock'
 
 export interface CodeNextInput {
   /** Bài thi thử OCP đang dở. */
@@ -166,7 +158,13 @@ export function codeNextStep(i: CodeNextInput): NextStepPlan<CodeNextKind> {
 // ── Hai dòng tiến độ và dòng kỳ thi
 
 /** "3/25 bài · 4/28 khái niệm" hoặc "Chưa bắt đầu · 25 bài" (bài đã biết sẵn tính là xong). */
-export function courseProgressText(p: { done: number; known: number; total: number; mastered: number; concepts: number }): string {
+export function courseProgressText(p: {
+  done: number
+  known: number
+  total: number
+  mastered: number
+  concepts: number
+}): string {
   const finished = p.done + p.known
   if (!finished && !p.mastered) return `Chưa bắt đầu · ${p.total} bài`
   return `${finished}/${p.total} bài · ${p.mastered}/${p.concepts} khái niệm`
@@ -181,3 +179,10 @@ export function certProgressText(p: { read: number; lessons: number; answered: n
 /** Một dòng thông tin kỳ thi ở cuối trang: "Oracle 1Z0-830 · 50 câu · 120 phút · đạt từ 68%". */
 export const examLine = (e: { code: string; questions: number; minutes: number; passPercent: number }): string =>
   `Oracle ${e.code} · ${e.questions} câu · ${e.minutes} phút · đạt từ ${e.passPercent}%`
+
+/**
+ * Nguồn bài học và câu hỏi OCP bằng tiếng Việt (PLAN UX 5.4). Chuỗi `source` của java-cert.json là tiếng Anh và giữ
+ * nguyên ở nguồn; giao diện tiếng Việt hiện câu này thay cho nó.
+ */
+export const CERT_SOURCE_VI =
+  'Bài học và câu hỏi do ứng dụng tự soạn; mọi câu hỏi có code đã được biên dịch và chạy thử trên JDK 21.'

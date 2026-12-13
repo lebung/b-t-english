@@ -20,6 +20,9 @@ import { noteTrack } from '../../lib/codeTrack'
 import { kv, useApp } from '../../store'
 
 /** Ghi nhớ lộ trình đang mở (Khóa Java hay Luyện thi OCP) để trang Hôm nay ưu tiên lộ trình vừa làm (PLAN UX 5.1). */
+/** Phạm vi nhớ chỗ đọc của bài OCP trong ReadingLayout (khóa lq.reading.<user>, chỉ trên máy này). */
+export const CERT_READING_SCOPE = 'code-cert-lesson'
+
 export function useNoteTrack(track: 'course' | 'cert') {
   useEffect(() => noteTrack(kv, track), [track])
 }

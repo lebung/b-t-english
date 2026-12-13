@@ -5,7 +5,14 @@ import { Award, BookOpen, ExternalLink, Map as MapIcon, PlayCircle, Target, Time
 import { useMemo, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CERT_EXAM, certNextStep } from '@modules/code/shared/cert'
-import { certProgressText, codeNextStep, courseProgressText, examLine, type CodeNextKind } from '@shared/codeHome'
+import {
+  CERT_SOURCE_VI,
+  certProgressText,
+  codeNextStep,
+  courseProgressText,
+  examLine,
+  type CodeNextKind,
+} from '@shared/codeHome'
 import { paceHint } from '@shared/nextStep'
 import { GoalStatusRow } from '../../components/Goal'
 import { NextStepCard } from '../../components/NextStep'
@@ -185,7 +192,7 @@ export default function CodeHome() {
         </div>
         <p className="text-caption text-muted">
           Chạy Java và chấm bài bằng JUnit chỉ có trên ứng dụng máy tính; trên điện thoại bạn đọc khóa Java, luyện xếp
-          dòng, tìm lỗi và hỏi gia sư AI. Tiến độ đồng bộ hai chiều với máy tính. {BANK.source}
+          dòng, tìm lỗi và hỏi gia sư AI. Tiến độ đồng bộ hai chiều với máy tính. {CERT_SOURCE_VI}
         </p>
       </Card>
     </div>

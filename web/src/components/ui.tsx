@@ -647,14 +647,24 @@ export function RowLink({
   children,
   right,
   className,
+  replace,
+  ...rest
 }: {
   to: string
   children: ReactNode
   right?: ReactNode
   className?: string
+  /** Thay mục lịch sử hiện tại (chuyển bài trước/sau, không chồng lịch sử). */
+  replace?: boolean
+  'data-testid'?: string
 }) {
   return (
-    <Link to={to} className={cn('flex min-h-12 items-center gap-3 px-4 py-2.5 active:bg-surface-2', className)}>
+    <Link
+      to={to}
+      replace={replace}
+      className={cn('flex min-h-12 items-center gap-3 px-4 py-2.5 active:bg-surface-2', className)}
+      {...rest}
+    >
       <div className="min-w-0 flex-1">{children}</div>
       {right}
       <ChevronRight className="size-4 shrink-0 text-faint" />
@@ -846,7 +856,7 @@ export function JumpNav({
 
 // Hàng cuộn ngang còn mục khuất thì mép mờ dần (như TabList máy tính); mục đang chọn luôn vào tầm nhìn
 const EDGE_FADE = 24
-function useEdgeFade(value: unknown) {
+function useEdgeFade(value: unknown, endOnly = false) {
   const ref = useRef<HTMLDivElement>(null)
   const [edge, setEdge] = useState({ l: false, r: false })
   useEffect(() => {
@@ -876,11 +886,34 @@ function useEdgeFade(value: unknown) {
     else if (left + on.offsetWidth > el.scrollLeft + el.clientWidth - EDGE_FADE)
       el.scrollLeft = left + on.offsetWidth - el.clientWidth + EDGE_FADE
   }, [value])
+  const l = edge.l && !endOnly
   const mask =
-    edge.l || edge.r
-      ? `linear-gradient(to right, ${edge.l ? `transparent, black ${EDGE_FADE}px` : 'black'}, ${edge.r ? `black calc(100% - ${EDGE_FADE}px), transparent` : 'black'})`
+    l || edge.r
+      ? `linear-gradient(to right, ${l ? `transparent, black ${EDGE_FADE}px` : 'black'}, ${edge.r ? `black calc(100% - ${EDGE_FADE}px), transparent` : 'black'})`
       : undefined
   return { ref, style: mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined }
+}
+
+/**
+ * Vùng cuộn ngang của nội dung (khối code, bảng): còn phần khuất thì mép mờ dần báo còn nội dung
+ * (iOS ẩn thanh cuộn, PLAN UX 5.4). Tự đo lại khi đổi cỡ.
+ */
+export function EdgeScroll({
+  children,
+  className,
+  endOnly,
+}: {
+  children: ReactNode
+  className?: string
+  /** Chỉ mờ mép phải (khối code có cột số dòng dính bên trái). */
+  endOnly?: boolean
+}) {
+  const fade = useEdgeFade(null, endOnly)
+  return (
+    <div ref={fade.ref} style={fade.style} className={cn('overflow-x-auto', className)} data-testid="edge-scroll">
+      {children}
+    </div>
+  )
 }
 
 // Tab trang con: gạch chân kiểu Fluent, một hàng, chật thì cuộn ngang (mép mờ báo còn tab khuất); vùng chạm 44px

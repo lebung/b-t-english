@@ -1,7 +1,8 @@
 // Phần dùng chung của khóa Java trên điện thoại: tiến độ từ cache, khối mã có số dòng, bảng xếp dòng (Parsons)
 import { HelpCircle, Undo2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Button, cx } from '../../../components/ui'
+import { CODE_BOX } from '../../../components/Markdown'
+import { Button, EdgeScroll, cx } from '../../../components/ui'
 import { courseOverview, courseState } from '../../../lib/course/state'
 import { shuffleLines } from '../../../lib/course/drill'
 import { useApp } from '../../../store'
@@ -31,17 +32,17 @@ export function NumberedCode({
   const lines = code.replace(/\r\n/g, '\n').replace(/\n+$/, '').split('\n')
   const w = String(lines.length).length
   return (
-    <div className={cx('overflow-hidden rounded-card border border-line bg-bg', className)}>
+    <div className={cx('overflow-hidden', CODE_BOX, className)}>
       {title && (
-        <div className="border-b border-line bg-surface-2 px-3 py-1.5 font-code text-caption text-muted">{title}</div>
+        <div className="border-b border-line bg-surface-3 px-3 py-1.5 font-code text-caption text-muted">{title}</div>
       )}
-      <div className="overflow-x-auto">
+      <EdgeScroll endOnly>
         <pre className="min-w-max py-2 font-code text-footnote leading-relaxed">
           {lines.map((l, i) => (
             <div key={i} className={cx('flex', mark === i + 1 && 'bg-danger/10')}>
               <span
                 aria-hidden
-                className="sticky left-0 shrink-0 select-none bg-bg pl-2 pr-3 text-right text-faint"
+                className="sticky left-0 shrink-0 select-none bg-surface-2 pl-2 pr-3 text-right text-faint"
                 style={{ minWidth: `${w + 2}ch` }}
               >
                 {i + 1}
@@ -50,7 +51,7 @@ export function NumberedCode({
             </div>
           ))}
         </pre>
-      </div>
+      </EdgeScroll>
     </div>
   )
 }
