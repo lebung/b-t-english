@@ -107,6 +107,7 @@ export function RetellPanel({ title, body, cefr }: { title: string; body: string
       <textarea
         rows={5}
         value={text}
+        aria-label="Kể lại bằng tiếng Anh"
         maxLength={4000}
         onChange={(e) => setText(e.target.value)}
         placeholder="In this text, ..."

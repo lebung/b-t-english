@@ -18,12 +18,23 @@ import {
   X,
 } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { DIFFICULTY_VI, QUALITY_STAGE_VI, type QuestionStatus } from '@modules/istqb/shared/types'
 import { ISTQB_TERMS, kLabel } from '@shared/istqbLabels'
 import { Markdown } from '../../components/Markdown'
 import { usePageTitle } from '../../components/Page'
-import { Button, Card, Chip, Empty, Input, Notice, Segmented, Sheet, SubTabs, cx } from '../../components/ui'
+import {
+  Button,
+  Card,
+  Chip,
+  cx,
+  Empty,
+  Input,
+  LinkButton,
+  Notice,
+  Segmented,
+  Sheet,
+  SubTabs,
+} from '../../components/ui'
 import { aiErrorText } from '../../lib/ai'
 import {
   aiOnlyOf,
@@ -847,11 +858,9 @@ export default function IstqbBank() {
               </p>
             </div>
           </div>
-          <Link to="/istqb/exam" className="mt-3 block">
-            <Button variant="primary" className="w-full">
-              Quay lại bài thi
-            </Button>
-          </Link>
+          <LinkButton to="/istqb/exam" variant="primary" className="mt-3 flex w-full">
+            Quay lại bài thi
+          </LinkButton>
         </Card>
       )}
 

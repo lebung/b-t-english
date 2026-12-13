@@ -440,6 +440,7 @@ function NotesCard({ data }: { data: RoadmapView }) {
       </div>
       <textarea
         value={notes}
+        aria-label="Ghi chú của tôi"
         onChange={(e) => {
           setNotes(e.target.value)
           setSaved(false)

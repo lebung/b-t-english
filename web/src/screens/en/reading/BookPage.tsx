@@ -12,6 +12,7 @@ import {
   cx,
   Empty,
   Input,
+  LinkButton,
   ListCard,
   LoadingState,
   NotFoundState,
@@ -101,11 +102,15 @@ export default function BookPage() {
           {summary.wordsRead.toLocaleString('vi-VN')}/{book.words.toLocaleString('vi-VN')} từ đã đọc
         </div>
         {resume && (
-          <Link to={`/reading/book/${encodeURIComponent(book.id)}/${resume.idx}`} className="mt-3 block">
-            <Button variant="primary" size="lg" className="w-full" icon={<BookOpenCheck className="size-5" />}>
-              {summary.chaptersDone || resume.position ? 'Đọc tiếp' : 'Bắt đầu đọc'}: {resume.title.slice(0, 40)}
-            </Button>
-          </Link>
+          <LinkButton
+            to={`/reading/book/${encodeURIComponent(book.id)}/${resume.idx}`}
+            variant="primary"
+            size="lg"
+            className="mt-3 flex w-full"
+            icon={<BookOpenCheck className="size-5" />}
+          >
+            {summary.chaptersDone || resume.position ? 'Đọc tiếp' : 'Bắt đầu đọc'}: {resume.title.slice(0, 40)}
+          </LinkButton>
         )}
         {wordsDue > 0 && (
           <Link to="/review" className="mt-2 flex min-h-11 items-center text-body text-accent">

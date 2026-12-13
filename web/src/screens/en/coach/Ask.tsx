@@ -85,6 +85,7 @@ export default function Ask() {
           value={question}
           maxLength={500}
           rows={3}
+          aria-label="Câu hỏi về thói quen học"
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="VD: Vì sao tuần này tôi học ít hơn?"
           className="w-full resize-none rounded-control border border-line border-b-line-control bg-surface-2 px-3 py-2.5 text-body-lg outline-none placeholder:text-faint focus:border-b-2 focus:border-b-accent"

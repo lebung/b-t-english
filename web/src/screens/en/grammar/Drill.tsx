@@ -1,9 +1,8 @@
 // Lượt luyện ngữ pháp (Drill của desktop): chấm từng câu, chuỗi đúng, AI giải thích câu sai, tổng kết và lưu tiến độ
 import { ArrowRight, Check, Crown, Flame, RotateCcw, Sparkles, Trophy, WandSparkles, X } from 'lucide-react'
 import { Fragment, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import type { Cefr, GrammarTopic } from '@shared/content'
-import { Button, Card, Chip, cx, Input, Notice, ProgressBar } from '../../../components/ui'
+import { Button, Card, Chip, cx, Input, LinkButton, Notice, ProgressBar } from '../../../components/ui'
 import { aiErrorText } from '../../../lib/ai'
 import { grammarExplainAi, type MistakeExplanation } from '../../../lib/en-core/ai'
 import {
@@ -379,11 +378,14 @@ function Summary({
         Thêm 6 câu AI cho trình độ {level}
       </Button>
       {next && (
-        <Link to={`/grammar/topic/${next.id}`} onClick={onExit} className="block">
-          <Button className="w-full" icon={<ArrowRight className="size-4" />}>
-            Chủ điểm kế: {next.title}
-          </Button>
-        </Link>
+        <LinkButton
+          to={`/grammar/topic/${next.id}`}
+          onClick={onExit}
+          className="flex w-full"
+          icon={<ArrowRight className="size-4" />}
+        >
+          Chủ điểm kế: {next.title}
+        </LinkButton>
       )}
       <BottomBar>
         <div className="grid grid-cols-2 gap-2">

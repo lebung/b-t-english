@@ -47,6 +47,7 @@ import {
   Chip,
   cx,
   Empty,
+  LinkButton,
   NotFoundState,
   Notice,
   SectionTitle,
@@ -259,11 +260,14 @@ function ItemExtra({
             )}
           </div>
         )}
-        <Link to={`/istqb/tutor?attempt=${encodeURIComponent(a.id)}&index=${index}`}>
-          <Button variant="ghost" className="w-full" icon={<MessageCircleQuestion className="size-4" />}>
-            Hỏi gia sư về câu này
-          </Button>
-        </Link>
+        <LinkButton
+          to={`/istqb/tutor?attempt=${encodeURIComponent(a.id)}&index=${index}`}
+          variant="ghost"
+          className="w-full"
+          icon={<MessageCircleQuestion className="size-4" />}
+        >
+          Hỏi gia sư về câu này
+        </LinkButton>
       </div>
       {err && <Notice tone="danger">{err}</Notice>}
     </div>

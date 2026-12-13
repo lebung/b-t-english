@@ -12,7 +12,7 @@ import {
 } from 'react'
 import { useOnline } from '@shared/useOnline'
 import { createPortal } from 'react-dom'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, type LinkProps } from 'react-router-dom'
 import { cn } from './cn'
 import { useActionSlot } from './Page'
 
@@ -78,6 +78,29 @@ export function Button({
       {loading ? <Loader2 className="size-4 animate-spin" /> : icon}
       {children}
     </button>
+  )
+}
+
+// Liên kết trông như Button (PLAN 6.2): một điểm dừng duy nhất cho trình đọc màn hình, thay cho <Link><Button/></Link>
+export function LinkButton({
+  to,
+  variant = 'secondary',
+  size = 'md',
+  icon,
+  className,
+  children,
+  ...rest
+}: Omit<LinkProps, 'className'> & {
+  variant?: Variant
+  size?: keyof typeof SIZES
+  icon?: ReactNode
+  className?: string
+}) {
+  return (
+    <Link to={to} className={cn(buttonClass(variant, size), className)} data-variant={variant} {...rest}>
+      {icon}
+      {children}
+    </Link>
   )
 }
 
@@ -454,7 +477,11 @@ export function Banner({
 }) {
   const tones = { accent: 'border-accent/40 bg-accent/10', warning: 'border-warning/40 bg-warning/10' }
   return (
-    <div className={cn('mb-3 rounded-card border px-3 py-2.5 text-body', tones[tone])} role="status" data-testid={testId}>
+    <div
+      className={cn('mb-3 rounded-card border px-3 py-2.5 text-body', tones[tone])}
+      role="status"
+      data-testid={testId}
+    >
       <div className="flex items-start gap-2">
         {icon && <span className="mt-0.5 shrink-0">{icon}</span>}
         <div className="min-w-0 flex-1">{children}</div>

@@ -397,6 +397,7 @@ function CodePanel({ view, english }: { view: PhoneExercise; english: boolean })
         </p>
         <textarea
           value={question}
+          aria-label="Câu hỏi cho gia sư AI"
           onChange={(e) => setQuestion(e.target.value)}
           rows={3}
           maxLength={2000}

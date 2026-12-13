@@ -12,7 +12,6 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import {
   buildListeningMcq,
   buildMeaningMcq,
@@ -26,7 +25,7 @@ import {
   type WordLike,
 } from '@modules/vocabulary/renderer/lib/practice'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, cx, Empty, Input, Notice, ProgressBar } from '../../../components/ui'
+import { Button, Card, Chip, cx, Empty, Input, LinkButton, Notice, ProgressBar } from '../../../components/ui'
 import { canSpeak, speak, useStopSpeechOnLeave } from '../../../lib/media'
 import { DICTIONARY, vocabItems, type VocabItem } from '../../../lib/en-core/vocab'
 import { useApp } from '../../../store'
@@ -105,9 +104,9 @@ export default function VocabPractice() {
       <Empty
         icon={<Puzzle className="size-8" />}
         action={
-          <Link to="/vocab/levels">
-            <Button variant="primary">Thêm từ theo cấp độ</Button>
-          </Link>
+          <LinkButton to="/vocab/levels" variant="primary">
+            Thêm từ theo cấp độ
+          </LinkButton>
         }
       >
         Các bài luyện dùng từ trong kho từ của bạn. Hãy lưu vài từ trước.

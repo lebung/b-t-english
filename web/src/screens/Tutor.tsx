@@ -736,6 +736,7 @@ export function Tutor() {
             rows={1}
             maxLength={2000}
             placeholder={t('tutor.placeholder')}
+            aria-label={t('tutor.inputLabel')}
             className="max-h-32 min-h-11 flex-1 resize-none rounded-control border border-line border-b-line-control bg-surface-2 px-3 py-2.5 text-body-lg outline-none placeholder:text-body placeholder:text-faint focus:border-b-2 focus:border-b-accent"
           />
           <Button

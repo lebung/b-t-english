@@ -518,6 +518,7 @@ function WritingTask({
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={7}
+          aria-label="Bài viết của bạn"
           maxLength={3000}
           placeholder="Viết bằng tiếng Anh…"
           className="mt-3 w-full rounded-control border border-line bg-surface-2 p-3 text-body-lg text-text outline-none placeholder:text-faint focus:border-accent"

@@ -28,7 +28,7 @@ import { OptionList } from '../../components/ExamKit'
 import { Markdown } from '../../components/Markdown'
 import { usePageTitle } from '../../components/Page'
 import { ReadingHeading, ReadingLayout } from '../../components/Reading'
-import { Button, Card, Chip, Empty, NotFoundState, ProgressBar, Sheet } from '../../components/ui'
+import { Button, Card, Chip, Empty, LinkButton, NotFoundState, ProgressBar, Sheet } from '../../components/ui'
 import { GLOSSARY } from '../../lib/glossary'
 import { usePrefs } from '../../usePrefs'
 import { bandLabel, BandChip, LESSONS, LocalizedQuestion, SYLLABUS, useIstqb, useRunning } from './parts'
@@ -298,20 +298,22 @@ export default function IstqbLesson() {
       </Card>
 
       <div className="grid grid-cols-2 gap-2">
-        <Link to={`/istqb/tutor?lo=${encodeURIComponent(lo)}`}>
-          <Button
-            className="w-full"
-            icon={<MessageCircleQuestion className="size-4" />}
-            data-testid="istqb-lesson-tutor"
-          >
-            Hỏi gia sư
-          </Button>
-        </Link>
-        <Link to={`/istqb/practice?diag=${encodeURIComponent(lo)}`}>
-          <Button className="w-full" icon={<Stethoscope className="size-4" />} data-testid="istqb-lesson-diagnose">
-            Chẩn đoán LO
-          </Button>
-        </Link>
+        <LinkButton
+          to={`/istqb/tutor?lo=${encodeURIComponent(lo)}`}
+          className="w-full"
+          icon={<MessageCircleQuestion className="size-4" />}
+          data-testid="istqb-lesson-tutor"
+        >
+          Hỏi gia sư
+        </LinkButton>
+        <LinkButton
+          to={`/istqb/practice?diag=${encodeURIComponent(lo)}`}
+          className="w-full"
+          icon={<Stethoscope className="size-4" />}
+          data-testid="istqb-lesson-diagnose"
+        >
+          Chẩn đoán LO
+        </LinkButton>
       </div>
     </>
   )

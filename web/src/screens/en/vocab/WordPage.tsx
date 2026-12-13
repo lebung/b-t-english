@@ -1,10 +1,10 @@
 // Chi tiết một từ (WordDetail của desktop): nghĩa, ví dụ, lịch ôn, yêu thích, sửa, xóa
 import { Pencil, Star, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { posLabel, wordTopic } from '@shared/roomText'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Card, Chip, NotFoundState, Notice, Sheet } from '../../../components/ui'
+import { Button, Card, Chip, LinkButton, NotFoundState, Notice, Sheet } from '../../../components/ui'
 import { deleteWordRows, getItem, SOURCE_LABEL, STATE_LABEL, updateWordRows } from '../../../lib/en-core/vocab'
 import { useApp } from '../../../store'
 import { dueText, HelpButton, shortDate, SpeakButton } from './parts'
@@ -147,11 +147,13 @@ export default function WordPage() {
       </Card>
 
       <div className="grid grid-cols-2 gap-2">
-        <Link to={`/vocab/edit/${encodeURIComponent(item.key)}`}>
-          <Button className="w-full" icon={<Pencil className="size-4" />}>
-            Sửa
-          </Button>
-        </Link>
+        <LinkButton
+          to={`/vocab/edit/${encodeURIComponent(item.key)}`}
+          className="w-full"
+          icon={<Pencil className="size-4" />}
+        >
+          Sửa
+        </LinkButton>
         <Button variant="danger" icon={<Trash2 className="size-4" />} onClick={() => setConfirm(true)}>
           Xóa
         </Button>

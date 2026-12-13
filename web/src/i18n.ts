@@ -119,6 +119,7 @@ const VI = {
 
   'tutor.title': 'Gia sư AI',
   'tutor.placeholder': 'Viết bằng tiếng Anh…',
+  'tutor.inputLabel': 'Tin nhắn cho gia sư',
   'tutor.send': 'Gửi',
   'tutor.hello': 'Hi! Mình là gia sư của bạn. Hãy viết một câu tiếng Anh, mình sẽ sửa lỗi và gợi ý từ mới.',
   'tutor.corrections': 'Sửa lỗi',
@@ -307,6 +308,7 @@ const EN: Record<MsgKey, string> = {
 
   'tutor.title': 'AI tutor',
   'tutor.placeholder': 'Write a sentence in English…',
+  'tutor.inputLabel': 'Message to the tutor',
   'tutor.send': 'Send',
   'tutor.hello': "Hi! I'm your tutor. Write a sentence in English and I'll correct it and suggest new words.",
   'tutor.corrections': 'Corrections',
