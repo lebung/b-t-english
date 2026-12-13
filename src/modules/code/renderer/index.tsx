@@ -13,6 +13,7 @@ const CertPage = lazy(() => import('./pages/CertPage'))
 const CertLessonPage = lazy(() => import('./pages/CertLessonPage'))
 const CertPracticePage = lazy(() => import('./pages/CertPracticePage'))
 const CertMockPage = lazy(() => import('./pages/CertMockPage'))
+const CertMockRunPage = lazy(() => import('./pages/CertMockRunPage'))
 const CertResultPage = lazy(() => import('./pages/CertResultPage'))
 
 // Module renderer của mode Code
@@ -23,8 +24,10 @@ export const codeRenderer: ModuleRenderer = {
     { path: '/code/placement', Component: PlacementPage },
     { path: '/code/cert', Component: CertPage },
     { path: '/code/cert/learn/:area', Component: CertLessonPage },
-    { path: '/code/cert/practice/:area', Component: CertPracticePage },
+    // Luyện và làm bài thi thử chạy ở chế độ tập trung (PLAN 5.2), như màn thi ISTQB
+    { path: '/code/cert/practice/:area', Component: CertPracticePage, layout: 'focus' },
     { path: '/code/cert/mock', Component: CertMockPage },
+    { path: '/code/cert/mock/run', Component: CertMockRunPage, layout: 'focus' },
     { path: '/code/cert/result/:id', Component: CertResultPage },
     { path: '/code/:slug', Component: ExercisePage },
   ],

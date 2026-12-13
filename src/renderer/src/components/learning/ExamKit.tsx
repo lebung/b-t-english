@@ -146,6 +146,8 @@ export function QuestionNavigator({
 export interface OptionItem {
   key: string
   text: ReactNode
+  /** Mã kiểm thử riêng của phương án (mặc định `<tiền tố>-option-<key>`) */
+  testId?: string
 }
 
 // Danh sách phương án: chọn một (tròn) hay nhiều (vuông); sau khi chấm tô đáp án đúng và lựa chọn sai
@@ -184,7 +186,7 @@ export function OptionList({
             disabled={disabled || !onToggle}
             onClick={() => onToggle?.(o.key)}
             aria-pressed={on}
-            data-testid={`${testIdPrefix}-option-${o.key}`}
+            data-testid={o.testId ?? `${testIdPrefix}-option-${o.key}`}
             className={cx(
               'flex w-full items-start gap-3 rounded-card border text-left transition-colors',
               lg ? 'px-4 py-3 text-body-read leading-normal' : 'px-3 py-2.5 text-body',
@@ -227,29 +229,41 @@ export function OptionList({
   )
 }
 
-// Hàng nút dính đáy: Câu trước · Đánh dấu · gợi ý phím (từ 1100px) · Câu sau (câu cuối: Nộp bài, nút chính duy nhất)
+// Hàng nút dính đáy: Câu trước · Đánh dấu · gợi ý phím (từ 1100px) · Câu sau (câu cuối: Nộp bài, nút chính duy nhất).
+// Bài luyện chấm từng câu (OCP, GĐ5): không có Đánh dấu (bỏ `onMark`), nút chính do trang đưa vào (`primary`:
+// Kiểm tra / Câu sau) và gợi ý phím thêm "Enter kiểm tra" (`enterHint`).
 export function ExamNavBar({
   first,
   last,
-  marked,
+  marked = false,
   lastOptionKey = 'd',
   busy,
   onPrev,
   onNext,
   onMark,
   onSubmit,
+  primary,
+  enterHint,
+  savedHint = EXAM_TEXT.savedHint,
   testIdPrefix = 'exam',
 }: {
   first: boolean
   last: boolean
-  marked: boolean
+  marked?: boolean
   /** Chữ của phương án cuối trong gợi ý phím "A–D chọn" */
   lastOptionKey?: string
   busy?: boolean
   onPrev: () => void
   onNext: () => void
-  onMark: () => void
+  /** Không có thì ẩn nút Đánh dấu và gợi ý phím F */
+  onMark?: () => void
   onSubmit: () => void
+  /** Thay nút chính bên phải (Câu sau / Nộp bài) bằng nút riêng của trang */
+  primary?: ReactNode
+  /** Việc của phím Enter trong gợi ý phím, ví dụ "kiểm tra" */
+  enterHint?: string
+  /** Câu cuối của gợi ý phím */
+  savedHint?: string
   testIdPrefix?: string
 }) {
   return (
@@ -257,45 +271,114 @@ export function ExamNavBar({
       <Button icon={<ArrowLeft className="size-4" />} disabled={first} onClick={onPrev}>
         {EXAM_TEXT.prev}
       </Button>
-      <Button
-        variant="ghost"
-        className={cx(marked && 'bg-warning/15 text-warning hover:bg-warning/25 hover:text-warning')}
-        icon={<Flag className="size-4" />}
-        onClick={onMark}
-        aria-pressed={marked}
-        data-testid={`${testIdPrefix}-mark`}
-      >
-        {marked ? EXAM_TEXT.marked : EXAM_TEXT.mark}
-      </Button>
+      {onMark && (
+        <Button
+          variant="ghost"
+          className={cx(marked && 'bg-warning/15 text-warning hover:bg-warning/25 hover:text-warning')}
+          icon={<Flag className="size-4" />}
+          onClick={onMark}
+          aria-pressed={marked}
+          data-testid={`${testIdPrefix}-mark`}
+        >
+          {marked ? EXAM_TEXT.marked : EXAM_TEXT.mark}
+        </Button>
+      )}
       <p className="mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-caption text-muted max-[1100px]:hidden">
         <span>
           <Kbd>A</Kbd>–<Kbd>{lastOptionKey.toUpperCase()}</Kbd> chọn
         </span>
+        {enterHint && (
+          <span>
+            <Kbd>Enter</Kbd> {enterHint}
+          </span>
+        )}
         <span>
           <Kbd>←</Kbd> <Kbd>→</Kbd> đổi câu
         </span>
-        <span>
-          <Kbd>F</Kbd> đánh dấu
-        </span>
-        <span>{EXAM_TEXT.savedHint}</span>
+        {onMark && (
+          <span>
+            <Kbd>F</Kbd> đánh dấu
+          </span>
+        )}
+        <span>{savedHint}</span>
       </p>
-      {last ? (
-        <Button
-          variant="primary"
-          className="ml-auto"
-          icon={<Send className="size-4" />}
-          loading={busy}
-          onClick={onSubmit}
-          data-testid={`${testIdPrefix}-submit-last`}
-        >
-          {EXAM_TEXT.submit}
-        </Button>
-      ) : (
-        <Button variant="primary" className="ml-auto" onClick={onNext} data-testid={`${testIdPrefix}-next`}>
-          {EXAM_TEXT.next} <ArrowRight className="size-4" />
-        </Button>
-      )}
+      {primary ??
+        (last ? (
+          <Button
+            variant="primary"
+            className="ml-auto"
+            icon={<Send className="size-4" />}
+            loading={busy}
+            onClick={onSubmit}
+            data-testid={`${testIdPrefix}-submit-last`}
+          >
+            {EXAM_TEXT.submit}
+          </Button>
+        ) : (
+          <Button variant="primary" className="ml-auto" onClick={onNext} data-testid={`${testIdPrefix}-next`}>
+            {EXAM_TEXT.next} <ArrowRight className="size-4" />
+          </Button>
+        ))}
     </>
+  )
+}
+
+// Danh sách số câu gọn: "3, 7, 12" hoặc "3, 7, 12 … (+5)"
+const numList = (xs: number[], max = 12) =>
+  xs.length <= max ? xs.join(', ') : `${xs.slice(0, max).join(', ')} … (+${xs.length - max})`
+
+// Thân hộp thoại "Nộp bài thi?": ba ô đã trả lời · chưa trả lời · đánh dấu, rồi số các câu còn trống (GĐ5, OCP;
+// cùng cách trình bày với hộp thoại nộp bài của ISTQB). `unanswered`, `marked`: số thứ tự câu, đếm từ 1.
+export function ExamSubmitSummary({
+  answered,
+  unanswered,
+  marked,
+  note,
+}: {
+  answered: number
+  unanswered: number[]
+  marked: number[]
+  /** Câu cuối, ví dụ "Còn 42:15." */
+  note?: ReactNode
+}) {
+  const cell = (n: number, label: string, tone?: 'danger' | 'warning') => (
+    <div
+      className={cx(
+        'rounded-control p-2',
+        tone === 'danger' ? 'bg-danger/10' : tone === 'warning' ? 'bg-warning/10' : 'bg-surface-2',
+      )}
+    >
+      <div
+        className={cx(
+          'font-display text-subtitle font-semibold tabular-nums',
+          tone === 'danger' ? 'text-danger' : tone === 'warning' ? 'text-warning' : 'text-text',
+        )}
+      >
+        {n}
+      </div>
+      <div className="text-caption">{label}</div>
+    </div>
+  )
+  return (
+    <div className="space-y-3" data-testid="exam-submit-summary">
+      <div className="grid grid-cols-3 gap-2 text-center">
+        {cell(answered, 'đã trả lời')}
+        {cell(unanswered.length, 'chưa trả lời', unanswered.length ? 'danger' : undefined)}
+        {cell(marked.length, 'đánh dấu', marked.length ? 'warning' : undefined)}
+      </div>
+      {unanswered.length > 0 ? (
+        <p>
+          Câu chưa trả lời ({numList(unanswered)}) sẽ bị tính là sai.
+          {marked.length > 0 && ` Câu đang đánh dấu: ${numList(marked)}.`}
+        </p>
+      ) : (
+        <p>
+          Bạn đã trả lời hết các câu.
+          {marked.length > 0 && ` Còn ${marked.length} câu đang đánh dấu xem lại.`}
+        </p>
+      )}
+      {note && <p>{note}</p>}
+    </div>
   )
 }
 
@@ -308,11 +391,14 @@ export interface ExamKeyHandlers {
   blocked?: boolean
   onOption: (key: string) => void
   onGo: (index: number) => void
-  onMark: () => void
+  /** Không có thì phím F không làm gì (bài luyện không đánh dấu) */
+  onMark?: () => void
+  /** Enter (khi không đứng trên nút hay liên kết): Kiểm tra / Câu sau của bài luyện chấm từng câu */
+  onEnter?: () => void
 }
 
 /**
- * Phím tắt màn làm bài: chữ phương án hoặc 1–9 chọn, ←/→ đổi câu, F đánh dấu. Bỏ qua khi có Ctrl/Alt/Meta, giữ phím,
+ * Phím tắt màn làm bài: chữ phương án hoặc 1–9 chọn, ←/→ đổi câu, F đánh dấu, Enter kiểm tra (nếu trang có). Bỏ qua khi có Ctrl/Alt/Meta, giữ phím,
  * đang gõ chữ hay có hộp thoại mở (kể cả hộp thoại Thóat của FocusLayout).
  */
 export function useExamKeys(h: ExamKeyHandlers) {
@@ -339,9 +425,12 @@ export function useExamKeys(h: ExamKeyHandlers) {
       } else if (e.key === 'ArrowLeft' && k.index > 0) {
         e.preventDefault()
         k.onGo(k.index - 1)
-      } else if (key === 'f') {
+      } else if (key === 'f' && k.onMark) {
         e.preventDefault()
         k.onMark()
+      } else if (e.key === 'Enter' && k.onEnter && !t?.closest('button, a')) {
+        e.preventDefault()
+        k.onEnter()
       }
     }
     window.addEventListener('keydown', onKey)
@@ -397,22 +486,26 @@ export function ReviewNavigator({
   items,
   current,
   onGo,
+  title = REVIEW_TEXT.navigator,
+  skippedLabel = REVIEW_TEXT.skipped,
   testIdPrefix = 'exam',
   className,
 }: {
   items: ReviewNavItem[]
   current?: number | null
   onGo: (index: number) => void
+  /** Tiêu đề khung, mặc định "Nhảy tới câu" */
+  title?: string
+  /** Tên trạng thái xám: "Bỏ trống" (đã nộp) hay "Chưa làm" (bài luyện đang làm) */
+  skippedLabel?: string
   testIdPrefix?: string
   className?: string
 }) {
   const count = (s: ReviewState) => items.filter((x) => x.state === s).length
+  const label = (s: ReviewState) => (s === 'skipped' ? skippedLabel : REVIEW_TEXT[s])
   return (
-    <nav
-      aria-label={REVIEW_TEXT.navigator}
-      className={cx('rounded-card border border-line bg-surface p-4 shadow-card', className)}
-    >
-      <div className="mb-3 text-body font-semibold">{REVIEW_TEXT.navigator}</div>
+    <nav aria-label={title} className={cx('rounded-card border border-line bg-surface p-4 shadow-card', className)}>
+      <div className="mb-3 text-body font-semibold">{title}</div>
       <div
         className="grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-1.5"
         data-testid={`${testIdPrefix}-review-nav`}
@@ -427,7 +520,7 @@ export function ReviewNavigator({
               REVIEW_TONE[x.state],
               j === current && 'ring-2 ring-accent/60',
             )}
-            aria-label={`Câu ${j + 1}, ${REVIEW_TEXT[x.state].toLowerCase()}${x.marked ? ', đã đánh dấu' : ''}`}
+            aria-label={`Câu ${j + 1}, ${label(x.state).toLowerCase()}${x.marked ? ', đã đánh dấu' : ''}`}
             aria-current={j === current ? 'true' : undefined}
           >
             {j + 1}
@@ -440,7 +533,7 @@ export function ReviewNavigator({
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 text-caption text-muted tabular-nums">
         {(['correct', 'wrong', 'skipped'] as const).map((s) => (
           <span key={s} className="inline-flex items-center gap-1.5">
-            <span className={cx('size-3 rounded-control border', REVIEW_TONE[s])} /> {REVIEW_TEXT[s]} {count(s)}
+            <span className={cx('size-3 rounded-control border', REVIEW_TONE[s])} /> {label(s)} {count(s)}
           </span>
         ))}
       </div>

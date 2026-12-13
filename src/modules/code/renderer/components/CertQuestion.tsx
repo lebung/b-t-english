@@ -1,12 +1,24 @@
-// Một câu hỏi chứng chỉ: đề, đoạn mã, các lựa chọn và kết quả sau khi kiểm tra
-import { CheckCircle2, Circle, Square, SquareCheck, XCircle } from 'lucide-react'
+// Một câu hỏi chứng chỉ: đề, đoạn mã, các lựa chọn và kết quả sau khi kiểm tra.
+// Phương án dùng OptionList của bộ làm bài chung (GĐ5, PLAN 5.2): ô chữ cái A–E như màn thi ISTQB, phím A–E chọn.
 import { cx } from '@/components/ui'
+import { OptionList } from '@/components/learning'
 import { useL } from '@/i18n'
 import type { CertQuestionView } from '../../shared/cert'
 import { CodeBlock } from './JavaCode'
 import { RichText } from './parts'
 
-// Thẻ một câu hỏi chứng chỉ
+/** Khóa chữ của phương án thứ i: a, b, c… (dùng cho phím tắt và ô chữ cái) */
+export const certOptionKey = (i: number) => String.fromCharCode(97 + i)
+/** Phương án thứ mấy ứng với khóa chữ */
+export const certOptionIndex = (key: string) => key.charCodeAt(0) - 97
+
+/** Chọn hoặc bỏ phương án i theo luật của câu (một đáp án: thay; nhiều đáp án: giữ tối đa `choose` lựa chọn mới nhất) */
+export function toggleCertOption(q: Pick<CertQuestionView, 'choose'>, selected: number[], i: number): number[] {
+  if (q.choose <= 1) return [i]
+  return selected.includes(i) ? selected.filter((x) => x !== i) : [...selected, i].slice(-q.choose)
+}
+
+// Thẻ một câu hỏi chứng chỉ. size 'lg': màn làm bài (chế độ tập trung), đầu câu "Câu 3/50" lớn, chữ theo cỡ đề.
 export function CertQuestionCard({
   q,
   number,
@@ -14,6 +26,7 @@ export function CertQuestionCard({
   selected,
   onSelect,
   reveal,
+  size = 'md',
 }: {
   q: CertQuestionView
   number?: number
@@ -22,27 +35,47 @@ export function CertQuestionCard({
   onSelect?: (next: number[]) => void
   // Sau khi kiểm tra: đáp án, lựa chọn đã chọn và giải thích
   reveal?: { answers: number[]; explanation: string; correct: boolean } | null
+  size?: 'md' | 'lg'
 }) {
   const L = useL()
+  const lg = size === 'lg'
   const multi = q.choose > 1
-  const toggle = (i: number) => {
+  const toggle = (key: string) => {
     if (!onSelect || reveal) return
-    if (!multi) return onSelect([i])
-    onSelect(selected.includes(i) ? selected.filter((x) => x !== i) : [...selected, i].slice(-q.choose))
+    onSelect(toggleCertOption(q, selected, certOptionIndex(key)))
   }
+  const meta = (
+    <>
+      <span>{q.objective}</span>
+      <span className="text-faint" aria-label={L(`Difficulty ${q.difficulty}/3`, `Độ khó ${q.difficulty}/3`)}>
+        {'★'.repeat(q.difficulty)}
+      </span>
+    </>
+  )
   return (
     <div className="space-y-4" data-testid="cert-question" data-id={q.id}>
-      <div className="flex flex-wrap items-center gap-2 text-caption text-muted">
-        {number !== undefined && (
-          <span className="rounded-full bg-surface-3 px-2 py-0.5 font-semibold text-text">
-            {L('Question', 'Câu')} {number}
-            {total ? `/${total}` : ''}
-          </span>
-        )}
-        <span>{q.objective}</span>
-        <span className="text-faint">{'★'.repeat(q.difficulty)}</span>
-      </div>
-      <div className="text-body-lg leading-relaxed font-medium">
+      {lg ? (
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          {number !== undefined && (
+            <span className="font-display text-subtitle font-semibold tabular-nums">
+              {L('Question', 'Câu')} {number}
+              {total ? <span className="text-body-lg font-normal text-faint">/{total}</span> : null}
+            </span>
+          )}
+          <span className="flex flex-wrap items-center gap-2 text-caption text-muted">{meta}</span>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2 text-caption text-muted">
+          {number !== undefined && (
+            <span className="rounded-full bg-surface-3 px-2 py-0.5 font-semibold text-text">
+              {L('Question', 'Câu')} {number}
+              {total ? `/${total}` : ''}
+            </span>
+          )}
+          {meta}
+        </div>
+      )}
+      <div className={cx('leading-relaxed font-medium', lg ? 'text-body-read' : 'text-body-lg')}>
         <RichText text={q.question} />
       </div>
       {q.code && <CodeBlock code={q.code} />}
@@ -51,65 +84,19 @@ export function CertQuestionCard({
           {L(`Choose ${q.choose} answers.`, `Chọn ${q.choose} đáp án đúng.`)}
         </p>
       )}
-      <div className="space-y-2">
-        {q.options.map((text, i) => {
-          const picked = selected.includes(i)
-          const right = reveal?.answers.includes(i)
-          const wrong = reveal && picked && !right
-          const Icon = reveal
-            ? right
-              ? CheckCircle2
-              : wrong
-                ? XCircle
-                : multi
-                  ? Square
-                  : Circle
-            : multi
-              ? picked
-                ? SquareCheck
-                : Square
-              : picked
-                ? CheckCircle2
-                : Circle
-          return (
-            <button
-              key={i}
-              type="button"
-              onClick={() => toggle(i)}
-              disabled={!onSelect || !!reveal}
-              data-testid={`cert-option-${i}`}
-              aria-pressed={picked}
-              className={cx(
-                'flex w-full items-start gap-3 rounded-card border px-3 py-2.5 text-left text-body transition',
-                reveal
-                  ? right
-                    ? 'border-success/60 bg-success/10'
-                    : wrong
-                      ? 'border-danger/60 bg-danger/10'
-                      : 'border-line opacity-70'
-                  : picked
-                    ? 'border-accent bg-accent/10'
-                    : 'border-line hover:border-accent/60',
-              )}
-            >
-              <span className="mt-0.5 flex shrink-0 items-center gap-1.5 font-semibold text-muted">
-                <Icon
-                  className={cx(
-                    'size-4',
-                    reveal && right ? 'text-success' : wrong ? 'text-danger' : picked ? 'text-accent' : 'text-faint',
-                  )}
-                />
-                {String.fromCharCode(65 + i)}.
-              </span>
-              <span
-                className={cx('min-w-0 flex-1 break-words', q.code && 'font-code text-footnote whitespace-pre-wrap')}
-              >
-                {text}
-              </span>
-            </button>
-          )
-        })}
-      </div>
+      <OptionList
+        options={q.options.map((text, i) => ({
+          key: certOptionKey(i),
+          testId: `cert-option-${i}`,
+          text: q.code ? <span className="font-code text-footnote break-words whitespace-pre-wrap">{text}</span> : text,
+        }))}
+        select={q.choose}
+        selected={selected.map(certOptionKey)}
+        onToggle={onSelect && !reveal ? toggle : undefined}
+        correct={reveal ? reveal.answers.map(certOptionKey) : undefined}
+        size={size}
+        testIdPrefix="cert"
+      />
       {reveal && (
         <div
           className={cx(

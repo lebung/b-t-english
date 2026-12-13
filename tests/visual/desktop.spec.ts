@@ -685,6 +685,50 @@ test('desktop screenshots', async () => {
     const code: Screen[] = [
       ...ROUTES.code,
       ...(ids.ocp ? [{ mode: 'code' as const, screen: 'cert-result', route: `/code/cert/result/${ids.ocp}` }] : []),
+      // Xếp lớp Java đang làm: "Câu n / tối đa 12", tiến độ theo số câu (d-code-15)
+      {
+        mode: 'code',
+        screen: 'placement-question',
+        route: '/code/placement',
+        act: async (page) => {
+          await page.getByTestId('placement-start').click({ timeout: 5000 })
+          await page.getByTestId('placement-question').waitFor({ timeout: 5000 })
+        },
+      },
+      // Thi thử OCP đang làm ở chế độ tập trung (PLAN 5.2): bài dở gieo vào localStorage như trang mở đầu lưu
+      // (7 câu đã trả lời, câu 3 đánh dấu, đang ở câu 8); dọn sau khi chụp để trang mở đầu ở giao diện sau vẫn trống
+      ...[
+        { screen: 'cert-mock-run', confirm: false },
+        { screen: 'cert-mock-submit-confirm', confirm: true },
+      ].map(({ screen, confirm }): Screen => ({
+        mode: 'code',
+        screen,
+        route: '/code/cert/mock',
+        noTall: confirm,
+        act: async (page) => {
+          await page.evaluate(async () => {
+            const r = await window.lq.invoke('code:certMock')
+            if (!r.ok) throw new Error('code:certMock')
+            const m = r.data as { questions: { id: string; options: string[]; choose: number }[] }
+            const answers: Record<string, number[]> = {}
+            m.questions.slice(0, 7).forEach((q, i) => {
+              answers[q.id] = Array.from({ length: q.choose }, (_, j) => (i + j) % q.options.length)
+            })
+            const run = { mock: m, answers, flags: [m.questions[2]!.id], i: 7, started: Date.now() - 600_000 }
+            localStorage.setItem('lq.code.certMock.v1', JSON.stringify(run))
+            window.location.hash = '#/code/cert/mock/run'
+          })
+          await page.getByTestId('page-code-cert-mock-run').waitFor({ timeout: 5000 })
+          if (confirm) {
+            await page.getByTestId('cert-mock-submit').click({ timeout: 5000 })
+            await page.waitForTimeout(350)
+          }
+        },
+        after: async (page) => {
+          if (confirm) await cancelDialog(page)
+          await page.evaluate(() => localStorage.removeItem('lq.code.certMock.v1'))
+        },
+      })),
       { mode: 'shared', screen: 'narrow-880-code', route: '/code', at: { w: 880, h: 680 } },
       // Ctrl+K theo chế độ (PLAN 3.3): kết quả Lập trình trước, nhóm "Chế độ khác" có nhãn chế độ
       {

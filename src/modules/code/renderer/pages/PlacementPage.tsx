@@ -205,21 +205,45 @@ export default function PlacementPage() {
         </Card>
       ) : current ? (
         <Card key={current.concept} className="space-y-4" data-testid="placement-question">
-          <div className="flex items-center gap-3 text-body">
-            <span className="font-medium">
-              {L('Question', 'Câu')} {asked + 1}
-            </span>
-            <ProgressBar value={settled} max={total || 1} className="flex-1" />
-            {last !== null && (
-              <span className={cx('text-caption', last ? 'text-success' : 'text-muted')}>
-                {last ? L('Last one: right', 'Câu trước: đúng') : L('Last one: to learn', 'Câu trước: sẽ học')}
+          {/* Tiến độ theo số câu (tối đa MAX_QUESTIONS); số khái niệm đã xác định là dòng phụ (d-code-15) */}
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body">
+              <span className="font-medium tabular-nums" data-testid="placement-count">
+                {L('Question', 'Câu')} {asked + 1}
+                <span className="text-muted">
+                  {' '}
+                  / {L('at most', 'tối đa')} {MAX_QUESTIONS}
+                </span>
               </span>
-            )}
+              <span className="text-caption text-muted tabular-nums">
+                {L(`${settled}/${total} concepts placed`, `đã xác định ${settled}/${total} khái niệm`)}
+              </span>
+              {last !== null && (
+                <span className={cx('ml-auto text-caption', last ? 'text-success' : 'text-muted')}>
+                  {last ? L('Last one: right', 'Câu trước: đúng') : L('Last one: to learn', 'Câu trước: sẽ học')}
+                </span>
+              )}
+            </div>
+            <ProgressBar value={asked} max={MAX_QUESTIONS} />
           </div>
           <div className="font-display text-lg font-semibold">
             {L('Topic', 'Chủ đề')}: {current.conceptName}
           </div>
           <Parsons probe={current} onAnswer={answer} />
+          {asked > 0 && (
+            <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                loading={saving}
+                onClick={() => void finish(state)}
+                data-testid="placement-stop"
+              >
+                {L('Stop and place me now', 'Dừng và xếp lớp theo kết quả hiện tại')}
+              </Button>
+              {saveError && <ErrorState compact error={saveError} />}
+            </div>
+          )}
         </Card>
       ) : (
         <Card className="space-y-3 text-center">

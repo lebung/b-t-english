@@ -1,4 +1,4 @@
-// Luyện chứng chỉ Java qua UI thật: tổng quan, bài học, câu hỏi luyện tập, đề thi thử
+// Luyện chứng chỉ Java qua UI thật: tổng quan, bài học, câu hỏi luyện tập, đề thi thử (chế độ tập trung, làm tiếp)
 import { expect, test } from '@playwright/test'
 import { dismissRewards, expectNoSeriousErrors, launchApp, switchMode, type LaunchedApp } from './fixtures'
 
@@ -67,23 +67,35 @@ test('Java OCP: read a lesson, check a practice question, hand in a mock exam', 
   await dismissRewards(page)
   await page.getByTestId('cert-next').click()
   await expect(page.getByTestId('cert-question')).toBeVisible()
+  // Lượt luyện chạy ở chế độ tập trung và lưu trên máy: mở lại vẫn ở câu 2 (PLAN 5.2)
+  await expect(page.getByTestId('page-code-cert-practice')).toHaveAttribute('data-layout', 'focus')
+  await page.reload()
+  await expect(page.getByTestId('cert-question')).toContainText(/(Câu|Question) 2\/10/)
 
-  // Đề thi thử: nộp ngay (chưa trả lời câu nào) rồi xem bài chấm
+  // Đề thi thử: bộ làm bài chung (ExamKit) ở chế độ tập trung, phím tắt A–E và F
   await page.evaluate(() => (window.location.hash = '#/code/cert/mock'))
   await page.getByTestId('cert-mock-begin').click()
-  await expect(page.getByTestId('cert-timer')).toBeVisible()
-  await expect(page.getByTestId('cert-navigator').getByRole('button')).toHaveCount(50)
-  await page.getByTestId('cert-option-0').click()
-  await page.getByTestId('cert-flag').click()
+  await expect(page.getByTestId('page-code-cert-mock-run')).toHaveAttribute('data-layout', 'focus')
+  await expect(page.getByTestId('cert-mock-timer')).toBeVisible()
+  await expect(page.getByTestId('cert-mock-navigator').getByRole('button')).toHaveCount(50)
+  await page.keyboard.press('a')
+  await expect(page.getByTestId('cert-option-0')).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('f')
+  await expect(page.getByTestId('cert-mock-mark')).toHaveText(/Đã đánh dấu|Flagged/)
   await page.getByTestId('cert-mock-next').click()
-  // Đóng app giữa chừng vẫn giữ bài: reload rồi làm tiếp với đáp án và cờ
+  // Đóng app giữa chừng vẫn giữ bài: reload thì làm tiếp đúng câu đang dừng
   await page.reload()
+  await expect(page.getByTestId('cert-question')).toContainText(/(Câu|Question) 2\/50/)
+  // Lưu và thoát: trang mở đầu có thẻ bài dở, "Làm tiếp" về đúng câu, đáp án và cờ còn nguyên
+  await page.getByTestId('focus-exit').click()
+  await page.getByTestId('focus-exit-save').click()
   await expect(page.getByTestId('cert-mock-saved')).toContainText(/\/50/)
   await page.getByTestId('cert-mock-resume').click()
-  await expect(page.getByTestId('cert-timer')).toBeVisible()
+  await expect(page.getByTestId('cert-mock-timer')).toBeVisible()
   await expect(page.getByTestId('cert-question')).toContainText(/(Câu|Question) 2\/50/)
-  await page.getByTestId('cert-navigator').getByRole('button').first().click()
-  await expect(page.getByTestId('cert-flag')).toHaveText(/Đã đánh dấu|Flagged/)
+  await page.getByTestId('cert-mock-navigator').getByRole('button').first().click()
+  await expect(page.getByTestId('cert-mock-mark')).toHaveText(/Đã đánh dấu|Flagged/)
+  await expect(page.getByTestId('cert-option-0')).toHaveAttribute('aria-pressed', 'true')
   await page.getByTestId('cert-mock-submit').click()
   await page
     .getByRole('dialog')
@@ -91,6 +103,7 @@ test('Java OCP: read a lesson, check a practice question, hand in a mock exam', 
     .click()
   await expect(page.getByTestId('page-code-cert-result')).toBeVisible()
   await expect(page.getByTestId('cert-result-percent')).toBeVisible()
+  await expect(page.getByTestId('cert-review-wrong')).toBeVisible()
   await expect(page.getByTestId('cert-explanation').first()).toBeVisible()
   await page.getByTestId('cert-ask-ai').first().click()
   await expect(page.getByTestId('cert-ai').first()).toBeVisible()

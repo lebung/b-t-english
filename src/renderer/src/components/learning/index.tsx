@@ -589,6 +589,7 @@ export {
   EXAM_TEXT,
   ExamHeader,
   ExamNavBar,
+  ExamSubmitSummary,
   fmtClock,
   OptionList,
   QuestionNavigator,
