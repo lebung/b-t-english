@@ -225,6 +225,34 @@ function probe() {
     (main ? main.scrollWidth > main.clientWidth + 1 : false) ||
     document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
 
+  // Chữ bị cắt (PLAN UX 6.5): phần tử có chữ trực tiếp mà nội dung rộng/cao hơn khung và khung không cho tràn
+  // (truncate, line-clamp, overflow hidden); và chữ lọt ra ngoài mép cửa sổ (không nằm trong vùng cuộn ngang)
+  const clipped = []
+  const offscreen = []
+  const hScrollAncestor = (el) => {
+    for (let p = el.parentElement; p; p = p.parentElement) {
+      const ox = getComputedStyle(p).overflowX
+      if (ox === 'auto' || ox === 'scroll') return true
+    }
+    return false
+  }
+  // Thanh bên thu gọn (≤ 900px) giấu nhãn bằng overflow: không tính
+  const railAside = aside && aside.getBoundingClientRect().width < 100 ? aside : null
+  for (const el of document.body.querySelectorAll('*')) {
+    if (railAside && railAside.contains(el)) continue
+    if (/^(SCRIPT|STYLE|NOSCRIPT|svg|path)$/i.test(el.tagName)) continue
+    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
+    if (!own || !visible(el)) continue
+    const cs = getComputedStyle(el)
+    // Chữ chỉ cho trình đọc màn hình (sr-only: clip, khung 1px) không phải chữ bị cắt
+    if (cs.clip !== 'auto' || cs.clipPath !== 'none' || el.getBoundingClientRect().width <= 1) continue
+    const cutX = cs.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1
+    const cutY = cs.overflowY !== 'visible' && cs.overflowY !== 'auto' && cs.overflowY !== 'scroll' && el.scrollHeight > el.clientHeight + 2
+    if ((cutX || cutY) && el.closest('[data-mask]') === null) clipped.push({ text: label(el), tag: el.tagName.toLowerCase() })
+    const r = el.getBoundingClientRect()
+    if ((r.right > vw + 1 || r.left < -1) && !hScrollAncestor(el)) offscreen.push({ text: label(el), x: Math.round(r.x), w: Math.round(r.width) })
+  }
+
   return {
     primaryButtons: primaries.length,
     firstPrimary,
@@ -245,6 +273,8 @@ function probe() {
         .map(({ el, r }) => ({ label: label(el), w: Math.round(r.width), h: Math.round(r.height) })),
     },
     hOverflow,
+    clippedText: { count: clipped.length, samples: clipped.slice(0, 12) },
+    offscreenText: { count: offscreen.length, samples: offscreen.slice(0, 12) },
     fontSizes,
   }
 }
