@@ -130,6 +130,822 @@
       "reason": "Khối gập của ReadingLayout dùng chung trên điện thoại (PLAN 2.9)"
     },
     {
+      "file": "web/src/App.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): nút biểu tượng 44px có tên truy cập ×2; điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền)"
+    },
+    {
+      "file": "web/src/components/Focus.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): nút biểu tượng 44px có tên truy cập"
+    },
+    {
+      "file": "web/src/components/Goal.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền); nút biểu tượng 44px có tên truy cập"
+    },
+    {
+      "file": "web/src/components/Library.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): hàng danh sách bấm cả hàng; chip lọc/gợi ý dạng viên thuốc; điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền)"
+    },
+    {
+      "file": "web/src/components/NextStep.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): liên kết chữ trong dòng (vùng chạm 44px)"
+    },
+    {
+      "file": "web/src/components/Reading.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): hàng danh sách bấm cả hàng"
+    },
+    {
+      "file": "web/src/components/panels.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): nút biểu tượng 44px có tên truy cập; điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền); chip lọc/gợi ý dạng viên thuốc"
+    },
+    {
+      "file": "web/src/lib/en-media/parts.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền); hàng danh sách bấm cả hàng"
+    },
+    {
+      "file": "web/src/lib/istqb-analysis/kit.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): nút biểu tượng 44px có tên truy cập"
+    },
+    {
+      "file": "web/src/screens/AuthLayout.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): thẻ lựa chọn bấm được (đáp án, lựa chọn)"
+    },
+    {
+      "file": "web/src/screens/Login.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): liên kết chữ trong dòng (vùng chạm 44px)"
+    },
+    {
+      "file": "web/src/screens/Review.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): nút biểu tượng 44px có tên truy cập; điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền)"
+    },
+    {
+      "file": "web/src/screens/Settings.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): hàng danh sách bấm cả hàng"
+    },
+    {
+      "file": "web/src/screens/Stats.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): thẻ lựa chọn bấm được (đáp án, lựa chọn)"
+    },
+    {
+      "file": "web/src/screens/Today.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): liên kết chữ trong dòng (vùng chạm 44px)"
+    },
+    {
+      "file": "web/src/screens/Tutor.tsx",
+      "counter": "rawButton",
+      "limit": 14,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): nút biểu tượng 44px có tên truy cập ×6; hàng danh sách bấm cả hàng ×3; chip lọc/gợi ý dạng viên thuốc ×2; liên kết chữ trong dòng (vùng chạm 44px); điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền); thẻ lựa chọn bấm được (đáp án, lựa chọn)"
+    },
+    {
+      "file": "web/src/screens/code/Mock.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): liên kết chữ trong dòng (vùng chạm 44px)"
+    },
+    {
+      "file": "web/src/screens/code/Practice.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): hàng danh sách bấm cả hàng"
+    },
+    {
+      "file": "web/src/screens/code/course/CourseMap.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền); thẻ lựa chọn bấm được (đáp án, lựa chọn); nút biểu tượng 44px có tên truy cập"
+    },
+    {
+      "file": "web/src/screens/code/course/Drill.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): hàng danh sách bấm cả hàng"
+    },
+    {
+      "file": "web/src/screens/code/course/Exercise.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): liên kết chữ trong dòng (vùng chạm 44px) ×2; chip lọc/gợi ý dạng viên thuốc"
+    },
+    {
+      "file": "web/src/screens/code/course/parts.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): hàng danh sách bấm cả hàng ×2"
+    },
+    {
+      "file": "web/src/screens/code/parts.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): hàng danh sách bấm cả hàng"
+    },
+    {
+      "file": "web/src/screens/en/adventure/GamePage.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): hàng danh sách bấm cả hàng ×2; thẻ lựa chọn bấm được (đáp án, lựa chọn)"
+    },
+    {
+      "file": "web/src/screens/en/coach/Ask.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): chip lọc/gợi ý dạng viên thuốc"
+    },
+    {
+      "file": "web/src/screens/en/coach/Overview.tsx",
+      "counter": "rawButton",
+      "limit": 5,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền) ×3; nút biểu tượng 44px có tên truy cập ×2"
+    },
+    {
+      "file": "web/src/screens/en/coach/Reports.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): thẻ lựa chọn bấm được (đáp án, lựa chọn); hàng danh sách bấm cả hàng"
+    },
+    {
+      "file": "web/src/screens/en/coach/parts.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): liên kết chữ trong dòng (vùng chạm 44px)"
+    },
+    {
+      "file": "web/src/screens/en/grammar/Drill.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): thẻ lựa chọn bấm được (đáp án, lựa chọn)"
+    },
+    {
+      "file": "web/src/screens/en/ielts/Mock.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền)"
+    },
+    {
+      "file": "web/src/screens/en/ielts/Questions.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền)"
+    },
+    {
+      "file": "web/src/screens/en/ielts/WritingRunner.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): hàng danh sách bấm cả hàng"
+    },
+    {
+      "file": "web/src/screens/en/journey/Assessment.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): nút tròn lớn phát/ghi âm ×2; thẻ lựa chọn bấm được (đáp án, lựa chọn)"
+    },
+    {
+      "file": "web/src/screens/en/journey/Course.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền); hàng danh sách bấm cả hàng"
+    },
+    {
+      "file": "web/src/screens/en/journey/Dashboard.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): liên kết chữ trong dòng (vùng chạm 44px); thẻ lựa chọn bấm được (đáp án, lựa chọn); hàng danh sách bấm cả hàng"
+    },
+    {
+      "file": "web/src/screens/en/journey/Lesson.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): hàng danh sách bấm cả hàng"
+    },
+    {
+      "file": "web/src/screens/en/journey/Onboarding.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): thẻ lựa chọn bấm được (đáp án, lựa chọn) ×2"
+    },
+    {
+      "file": "web/src/screens/en/journey/Roadmap.tsx",
+      "counter": "rawButton",
+      "limit": 7,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): nút biểu tượng 44px có tên truy cập ×4; liên kết chữ trong dòng (vùng chạm 44px); hàng danh sách bấm cả hàng; điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền)"
+    },
+    {
+      "file": "web/src/screens/en/journey/UnitTest.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): thẻ lựa chọn bấm được (đáp án, lựa chọn)"
+    },
+    {
+      "file": "web/src/screens/en/journey/parts.tsx",
+      "counter": "rawButton",
+      "limit": 7,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): nút biểu tượng 44px có tên truy cập ×4; thẻ lựa chọn bấm được (đáp án, lựa chọn) ×2; hàng danh sách bấm cả hàng"
+    },
+    {
+      "file": "web/src/screens/en/listening/Gist.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): liên kết chữ trong dòng (vùng chạm 44px)"
+    },
+    {
+      "file": "web/src/screens/en/listening/Library.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): chip lọc/gợi ý dạng viên thuốc"
+    },
+    {
+      "file": "web/src/screens/en/listening/Shadow.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền)"
+    },
+    {
+      "file": "web/src/screens/en/listening/Track.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền); nút tròn lớn phát/ghi âm"
+    },
+    {
+      "file": "web/src/screens/en/reading/Books.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): chip lọc/gợi ý dạng viên thuốc"
+    },
+    {
+      "file": "web/src/screens/en/reading/Extras.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): thẻ lựa chọn bấm được (đáp án, lựa chọn)"
+    },
+    {
+      "file": "web/src/screens/en/reading/Library.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền)"
+    },
+    {
+      "file": "web/src/screens/en/reading/Reader.tsx",
+      "counter": "rawButton",
+      "limit": 5,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): liên kết chữ trong dòng (vùng chạm 44px) ×2; hàng danh sách bấm cả hàng ×2; nút biểu tượng 44px có tên truy cập"
+    },
+    {
+      "file": "web/src/screens/en/reading/Text.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): nút biểu tượng 44px có tên truy cập ×2"
+    },
+    {
+      "file": "web/src/screens/en/speaking/History.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): chip lọc/gợi ý dạng viên thuốc; hàng danh sách bấm cả hàng"
+    },
+    {
+      "file": "web/src/screens/en/speaking/PronLesson.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): nút biểu tượng 44px có tên truy cập; liên kết chữ trong dòng (vùng chạm 44px)"
+    },
+    {
+      "file": "web/src/screens/en/speaking/Roleplay.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): nút biểu tượng 44px có tên truy cập"
+    },
+    {
+      "file": "web/src/screens/en/speaking/Scenario.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): nút biểu tượng 44px có tên truy cập ×2"
+    },
+    {
+      "file": "web/src/screens/en/speaking/Sentence.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền)"
+    },
+    {
+      "file": "web/src/screens/en/speaking/parts.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): nút biểu tượng 44px có tên truy cập; liên kết chữ trong dòng (vùng chạm 44px)"
+    },
+    {
+      "file": "web/src/screens/en/speaking/pron-parts.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): thẻ lựa chọn bấm được (đáp án, lựa chọn); liên kết chữ trong dòng (vùng chạm 44px)"
+    },
+    {
+      "file": "web/src/screens/en/stories/Player.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): hàng danh sách bấm cả hàng; thẻ lựa chọn bấm được (đáp án, lựa chọn)"
+    },
+    {
+      "file": "web/src/screens/en/vocab/Dictionary.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): hàng danh sách bấm cả hàng"
+    },
+    {
+      "file": "web/src/screens/en/vocab/Editor.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): thẻ lựa chọn bấm được (đáp án, lựa chọn)"
+    },
+    {
+      "file": "web/src/screens/en/vocab/Home.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): liên kết chữ trong dòng (vùng chạm 44px)"
+    },
+    {
+      "file": "web/src/screens/en/vocab/Levels.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền); hàng danh sách bấm cả hàng; nút biểu tượng 44px có tên truy cập"
+    },
+    {
+      "file": "web/src/screens/en/vocab/Practice.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): thẻ lựa chọn bấm được (đáp án, lựa chọn) ×2; nút tròn lớn phát/ghi âm"
+    },
+    {
+      "file": "web/src/screens/en/vocab/WordPage.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): nút biểu tượng 44px có tên truy cập"
+    },
+    {
+      "file": "web/src/screens/en/vocab/parts.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): nút biểu tượng 44px có tên truy cập ×2; chip lọc/gợi ý dạng viên thuốc"
+    },
+    {
+      "file": "web/src/screens/en/writing/Editor.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền)"
+    },
+    {
+      "file": "web/src/screens/en/writing/History.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): chip lọc/gợi ý dạng viên thuốc; nút biểu tượng 44px có tên truy cập"
+    },
+    {
+      "file": "web/src/screens/en/writing/Result.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): liên kết chữ trong dòng (vùng chạm 44px); thẻ lựa chọn bấm được (đáp án, lựa chọn)"
+    },
+    {
+      "file": "web/src/screens/en/writing/shared.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): nút biểu tượng 44px có tên truy cập"
+    },
+    {
+      "file": "web/src/screens/istqb/Bank.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền) ×2; hàng danh sách bấm cả hàng"
+    },
+    {
+      "file": "web/src/screens/istqb/Dashboard.tsx",
+      "counter": "rawButton",
+      "limit": 7,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): hàng danh sách bấm cả hàng ×3; điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền); liên kết chữ trong dòng (vùng chạm 44px); chip lọc/gợi ý dạng viên thuốc; nút biểu tượng 44px có tên truy cập"
+    },
+    {
+      "file": "web/src/screens/istqb/Exam.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): liên kết chữ trong dòng (vùng chạm 44px)"
+    },
+    {
+      "file": "web/src/screens/istqb/Glossary.tsx",
+      "counter": "rawButton",
+      "limit": 6,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): hàng danh sách bấm cả hàng ×2; chip lọc/gợi ý dạng viên thuốc ×2; điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền); thẻ lựa chọn bấm được (đáp án, lựa chọn)"
+    },
+    {
+      "file": "web/src/screens/istqb/History.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): hàng danh sách bấm cả hàng ×2; điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền)"
+    },
+    {
+      "file": "web/src/screens/istqb/Learn.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền); chip lọc/gợi ý dạng viên thuốc"
+    },
+    {
+      "file": "web/src/screens/istqb/Lesson.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền); liên kết chữ trong dòng (vùng chạm 44px)"
+    },
+    {
+      "file": "web/src/screens/istqb/Reports.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): chip lọc/gợi ý dạng viên thuốc; thẻ lựa chọn bấm được (đáp án, lựa chọn)"
+    },
+    {
+      "file": "web/src/screens/istqb/Tutor.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): thẻ lựa chọn bấm được (đáp án, lựa chọn); điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền)"
+    },
+    {
+      "file": "web/src/screens/istqb/parts.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): điều khiển riêng của màn (ô chữ cái, ô bản đồ, tab, phông nền) ×2; liên kết chữ trong dòng (vùng chạm 44px)"
+    },
+    {
+      "file": "web/src/screens/istqb/readiness.tsx",
+      "counter": "rawButton",
+      "limit": 2,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): hàng danh sách bấm cả hàng ×2"
+    },
+    {
+      "file": "web/src/components/Library.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ)"
+    },
+    {
+      "file": "web/src/components/Markdown.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/components/panels.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý); ô nhập có viền (không phải thẻ)"
+    },
+    {
+      "file": "web/src/lib/en-media/parts.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/AuthLayout.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/LearnHub.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung danh sách chia dòng"
+    },
+    {
+      "file": "web/src/screens/Tutor.tsx",
+      "counter": "rawCard",
+      "limit": 8,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý) ×2; thẻ bấm được (button) ×2; chip viên thuốc ×2; bong bóng hội thoại; ô nhập có viền (không phải thẻ)"
+    },
+    {
+      "file": "web/src/screens/code/course/CourseMap.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ)"
+    },
+    {
+      "file": "web/src/screens/code/course/Exercise.tsx",
+      "counter": "rawCard",
+      "limit": 3,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý) ×2; ô nhập có viền (không phải thẻ)"
+    },
+    {
+      "file": "web/src/screens/code/course/parts.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ)"
+    },
+    {
+      "file": "web/src/screens/code/parts.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ)"
+    },
+    {
+      "file": "web/src/screens/en/adventure/GamePage.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/coach/Ask.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ); chip viên thuốc"
+    },
+    {
+      "file": "web/src/screens/en/coach/Overview.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/coach/ReportDetail.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/coach/Reports.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/coach/parts.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): thẻ bấm được (button)"
+    },
+    {
+      "file": "web/src/screens/en/grammar/Topic.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/ielts/ChartView.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/ielts/Home.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ) ×2"
+    },
+    {
+      "file": "web/src/screens/en/ielts/Questions.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ); khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/ielts/SpeakingRunner.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/journey/Assessment.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý) ×2"
+    },
+    {
+      "file": "web/src/screens/en/journey/Dashboard.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/journey/Onboarding.tsx",
+      "counter": "rawCard",
+      "limit": 3,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ) ×2; khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/journey/Roadmap.tsx",
+      "counter": "rawCard",
+      "limit": 3,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ) ×2; thẻ bấm được (button)"
+    },
+    {
+      "file": "web/src/screens/en/journey/parts.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý) ×2"
+    },
+    {
+      "file": "web/src/screens/en/listening/Dictation.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý) ×2"
+    },
+    {
+      "file": "web/src/screens/en/listening/Library.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ)"
+    },
+    {
+      "file": "web/src/screens/en/listening/Track.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/reading/Books.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): chip viên thuốc"
+    },
+    {
+      "file": "web/src/screens/en/reading/Extras.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/reading/Library.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ)"
+    },
+    {
+      "file": "web/src/screens/en/reading/Text.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý); thẻ bấm được (button)"
+    },
+    {
+      "file": "web/src/screens/en/speaking/CueCard.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/speaking/History.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ); thẻ bấm được (button)"
+    },
+    {
+      "file": "web/src/screens/en/speaking/Roleplay.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/speaking/Scenario.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/speaking/parts.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý) ×2"
+    },
+    {
+      "file": "web/src/screens/en/speaking/pron-parts.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý); thẻ bấm được (button)"
+    },
+    {
+      "file": "web/src/screens/en/stories/Library.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ)"
+    },
+    {
+      "file": "web/src/screens/en/stories/Player.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/vocab/Editor.tsx",
+      "counter": "rawCard",
+      "limit": 3,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ) ×2; khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/vocab/Home.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ); khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/vocab/Practice.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/writing/Editor.tsx",
+      "counter": "rawCard",
+      "limit": 3,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ) ×2; khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/en/writing/History.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ)"
+    },
+    {
+      "file": "web/src/screens/en/writing/Result.tsx",
+      "counter": "rawCard",
+      "limit": 8,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý) ×8"
+    },
+    {
+      "file": "web/src/screens/en/writing/shared.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ)"
+    },
+    {
+      "file": "web/src/screens/istqb/Bank.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): ô nhập có viền (không phải thẻ) ×2"
+    },
+    {
+      "file": "web/src/screens/istqb/Dashboard.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý); thẻ bấm được (button)"
+    },
+    {
+      "file": "web/src/screens/istqb/Home.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/istqb/Lesson.tsx",
+      "counter": "rawCard",
+      "limit": 3,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý) ×3"
+    },
+    {
+      "file": "web/src/screens/istqb/Reports.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/istqb/Result.tsx",
+      "counter": "rawCard",
+      "limit": 1,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý)"
+    },
+    {
+      "file": "web/src/screens/istqb/Tutor.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý); ô nhập có viền (không phải thẻ)"
+    },
+    {
+      "file": "web/src/screens/istqb/parts.tsx",
+      "counter": "rawCard",
+      "limit": 2,
+      "reason": "Thẻ tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): khung nội dung riêng (ghi chú, mã, gợi ý) ×2"
+    },
+    {
       "file": "src/modules/coach/renderer/pages/CoachPage.tsx",
       "counter": "names",
       "match": "^Tổng quan$",
