@@ -2,7 +2,7 @@
 // Bước dựng hoàn toàn từ dữ liệu sẵn có của bài (từ vựng + nghĩa/ví dụ tra từ điển, câu mẫu ngữ pháp),
 // không cần nội dung mới: Học từ → Nghe và chọn → Ghép câu → Câu hỏi nhanh. Bước nào thiếu dữ liệu thì bỏ.
 // Tiến độ từng bước lưu trong kho key-value của giao diện (chỉ trên máy này), không đổi schema hay đồng bộ;
-// xong mọi bước thì bài được đánh dấu đã học bằng đúng dòng dữ liệu của nút "Đánh dấu đã học xong".
+// xong mọi bước và đủ điểm thì bài được đánh dấu đã học bằng đúng dòng dữ liệu của nút "Đánh dấu đã học xong".
 import type { SyllabusPack } from './packs'
 
 export type LessonStepKind = 'learn' | 'listen' | 'build' | 'quiz'
@@ -406,6 +406,7 @@ export interface LessonProgress {
   item: number
   correct: number
   answered: number
+  scores?: Partial<Record<LessonStepKind, { correct: number; answered: number }>>
   done: LessonStepKind[]
   at: string
   /** Tên bài và số bước, ghi kèm để trang Hôm nay hiện "Làm tiếp" mà không phải tải giáo trình (tùy chọn). */
@@ -423,6 +424,24 @@ export const courseProgressKey = (userId: string | null) => `lq.course.${userId 
 const KINDS: readonly LessonStepKind[] = ['learn', 'listen', 'build', 'quiz']
 const nat = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0)
 
+// Làm lại hoặc đổi bước giữa chừng: bỏ điểm cũ của bước đó để không đếm hai lần.
+export function openLessonStep(steps: readonly LessonStep[], base: LessonProgress, index: number): LessonProgress {
+  if (base.step === index && !base.done.includes(steps[index]!.kind)) return base
+  const scores = { ...base.scores }
+  const kind = steps[index]!.kind
+  let { correct, answered } = base
+  for (const key of KINDS) {
+    if (key !== kind && base.done.includes(key)) continue
+    const previous = scores[key]
+    if (previous) {
+      correct -= previous.correct
+      answered -= previous.answered
+      delete scores[key]
+    }
+  }
+  return { ...base, step: index, item: 0, correct, answered, scores, done: base.done.filter((k) => k !== kind) }
+}
+
 /** Đọc kho tiến độ; giá trị hỏng hay sai dạng thì bỏ qua mục đó. */
 export function parseLessonProgress(raw: string | null | undefined): LessonProgressMap {
   if (!raw) return {}
@@ -437,7 +456,13 @@ export function parseLessonProgress(raw: string | null | undefined): LessonProgr
   for (const [id, p] of Object.entries(v as Record<string, unknown>)) {
     if (!p || typeof p !== 'object') continue
     const r = p as Record<string, unknown>
+    const scores: LessonProgress['scores'] = {}
+    for (const kind of KINDS) {
+      const score = (r.scores as LessonProgress['scores'])?.[kind]
+      if (score) scores[kind] = { correct: nat(score.correct), answered: nat(score.answered) }
+    }
     out[id] = {
+      ...(Object.keys(scores).length ? { scores } : {}),
       step: nat(r.step),
       item: nat(r.item),
       correct: nat(r.correct),

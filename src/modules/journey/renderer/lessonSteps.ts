@@ -2,7 +2,8 @@
 // (danh sách từ kèm nghĩa, câu mẫu ngữ pháp), không cần nội dung mới. Không có React để test bằng Node.
 // Thứ tự bước: học từ → nghe và chọn → nói theo mẫu → câu hỏi nhanh. Bài thiếu dữ liệu cho bước nào thì bỏ bước đó.
 // Tiến độ từng bước lưu trên máy (localStorage, kho key-value của giao diện), không đổi schema hay đồng bộ:
-// khóa `lq.course.steps.<id bài>`, giá trị JSON `{ v: 1, done: ['words', …], quiz?: { correct, total }, at }`.
+// khóa `lq.course.steps.<id bài>`, giá trị JSON `{ v: 1, done: ['words', …], quiz?, listen?, at }`.
+import { firstUnfinishedStep, type LessonScore } from '@shared/lessonResult'
 import { rngFor, shuffled } from '@core/shuffle'
 
 export type LessonStepKind = 'words' | 'listen' | 'speak' | 'quiz'
@@ -156,7 +157,8 @@ export interface LessonStepsState {
   v: 1
   done: LessonStepKind[]
   /** Kết quả câu hỏi nhanh lần gần nhất */
-  quiz?: { correct: number; total: number }
+  quiz?: LessonScore
+  listen?: LessonScore
   /** Thời điểm lưu (ISO) */
   at: string
 }
@@ -172,6 +174,19 @@ const defaultStore = (): Storage | undefined => {
 
 const isKind = (k: unknown): k is LessonStepKind => LESSON_STEP_ORDER.includes(k as LessonStepKind)
 
+// Bản cũ chỉ lưu điểm quiz. Không tự gán điểm cho phần nghe đã làm.
+export function lessonScore(state: Pick<LessonStepsState, 'listen' | 'quiz'> | null): LessonScore {
+  return {
+    correct: (state?.quiz?.correct ?? 0) + (state?.listen?.correct ?? 0),
+    total: (state?.quiz?.total ?? 0) + (state?.listen?.total ?? 0),
+  }
+}
+
+function readScore(score?: LessonScore): LessonScore | undefined {
+  if (!score || !Number.isFinite(score.correct) || !Number.isFinite(score.total) || score.total <= 0) return
+  return { correct: Math.max(0, Math.min(score.correct, score.total)), total: score.total }
+}
+
 /** Đọc tiến độ bước; khóa thiếu hay hỏng thì như chưa làm bước nào. */
 export function loadLessonSteps(id: string, store: StepStore | undefined = defaultStore()): LessonStepsState | null {
   try {
@@ -179,11 +194,13 @@ export function loadLessonSteps(id: string, store: StepStore | undefined = defau
     if (!raw) return null
     const v = JSON.parse(raw) as Partial<LessonStepsState>
     if (!v || typeof v !== 'object' || !Array.isArray(v.done)) return null
-    const quiz =
-      v.quiz && Number.isFinite(v.quiz.correct) && Number.isFinite(v.quiz.total) && v.quiz.total > 0
-        ? { correct: Math.max(0, Math.min(v.quiz.correct, v.quiz.total)), total: v.quiz.total }
-        : undefined
-    return { v: 1, done: [...new Set(v.done.filter(isKind))], ...(quiz ? { quiz } : {}), at: String(v.at ?? '') }
+    return {
+      v: 1,
+      done: [...new Set(v.done.filter(isKind))],
+      quiz: readScore(v.quiz),
+      listen: readScore(v.listen),
+      at: String(v.at ?? ''),
+    }
   } catch {
     return null
   }
@@ -198,6 +215,7 @@ export function saveLessonSteps(
 ): LessonStepsState {
   const value: LessonStepsState = { v: 1, done: [...new Set(state.done.filter(isKind))], at: now.toISOString() }
   if (state.quiz) value.quiz = state.quiz
+  if (state.listen) value.listen = state.listen
   try {
     store?.setItem(LESSON_STEPS_KEY_PREFIX + id, JSON.stringify(value))
   } catch {
@@ -217,7 +235,7 @@ export function clearLessonSteps(id: string, store: StepStore | undefined = defa
 
 /** Bước đang làm: bước đầu tiên chưa xong; xong hết thì -1. */
 export function currentStepIndex(steps: readonly LessonStep[], done: readonly LessonStepKind[]): number {
-  return steps.findIndex((s) => !done.includes(s.kind))
+  return firstUnfinishedStep(steps, done)
 }
 
 /** Mọi bài có tiến độ bước trên máy (để trang Hôm nay mời "Làm tiếp"); khóa hỏng thì bỏ qua. */

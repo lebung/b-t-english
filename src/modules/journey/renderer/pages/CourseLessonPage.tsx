@@ -68,7 +68,7 @@ export default function CourseLessonPage() {
     }
   }
 
-  // Xong bước cuối của phiên: tự đánh dấu bài đã học (bài đã đánh dấu thì thôi); thẻ hoàn thành dẫn sang bài sau
+  // Phiên đủ bước và đạt điểm: tự đánh dấu bài đã học (bài đã đánh dấu thì thôi); thẻ hoàn thành dẫn sang bài sau
   const finishLesson = async () => {
     if (lesson.data?.completed) return
     try {

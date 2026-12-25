@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest'
+import { firstUnfinishedStep, lessonResult, lessonRetryText } from '@shared/lessonResult'
+import { openLessonStep, parseLessonProgress, type LessonStep } from '@shared/courseLesson'
+import { currentStepIndex, lessonScore, loadLessonSteps, saveLessonSteps } from '@modules/journey/renderer/lessonSteps'
+
+describe('Tự hoàn thành bài giáo trình', () => {
+  it.each([
+    [0, 0, true],
+    [0, 1, false],
+    [3, 5, true],
+    [59, 99, false],
+    [4, 5, true],
+  ] as const)('đúng %i/%i', (correct, total, passed) => {
+    expect(lessonResult({ correct, total }, true, false)).toEqual({ passed, shouldComplete: passed })
+    expect(lessonResult({ correct, total }, false, false).shouldComplete).toBe(false)
+  })
+  it('không ghi lại trạng thái hay thưởng lại cho bài đã xong kể cả khi làm lại dưới 60%', () => {
+    for (const correct of [0, 3, 5]) expect(lessonResult({ correct, total: 5 }, true, true).shouldComplete).toBe(false)
+    expect(lessonRetryText({ correct: 2, total: 5 }).vi).toBe('Đúng 2/5 câu – cần từ 60% để tính là đã học xong')
+  })
+  it('nhảy tới bước cuối vẫn phải quay lại bước thiếu trên cả hai nền tảng', () => {
+    const desktop = currentStepIndex(
+      [
+        { kind: 'words', cards: [], patterns: false },
+        { kind: 'quiz', mode: 'order', items: [] },
+      ],
+      ['quiz'],
+    )
+    const phone = firstUnfinishedStep([{ kind: 'learn' }, { kind: 'quiz' }], ['quiz'])
+    for (const index of [desktop, phone]) {
+      expect(index).toBe(0)
+      expect(lessonResult({ correct: 5, total: 5 }, index < 0, false).shouldComplete).toBe(false)
+    }
+  })
+  it('đọc điểm quiz cũ, cộng theo số câu nghe và quiz khi có cả hai', () => {
+    const quiz = { correct: 2, total: 2 }
+    let raw = JSON.stringify({ v: 1, done: ['listen', 'quiz'], quiz })
+    const store = {
+      getItem: () => raw,
+      setItem: (_key: string, value: string) => {
+        raw = value
+      },
+      removeItem: () => {},
+    }
+    const legacy = loadLessonSteps('a', store)!
+    expect(lessonScore(legacy)).toEqual(quiz)
+    saveLessonSteps('a', { ...legacy, listen: { correct: 1, total: 4 } }, store)
+    const score = lessonScore(loadLessonSteps('a', store))
+    expect(score).toEqual({ correct: 3, total: 6 })
+    expect(lessonResult(score, true, false).passed).toBe(false)
+  })
+  it('điện thoại làm lại một bước không cộng trùng câu cũ', () => {
+    const steps: LessonStep[] = [
+      { kind: 'quiz', title: 'Quiz', items: [] },
+      { kind: 'learn', title: 'Learn', items: [] },
+    ]
+    const scores = { quiz: { correct: 2, answered: 3 } }
+    const old = parseLessonProgress(
+      JSON.stringify({ a: { step: 1, item: 0, done: ['quiz'], ...scores.quiz, scores } }),
+    ).a!
+    expect(openLessonStep(steps, old, 0)).toMatchObject({ correct: 0, answered: 0, done: [] })
+  })
+})

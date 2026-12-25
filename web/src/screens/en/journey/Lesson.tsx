@@ -1,6 +1,6 @@
 // Một bài của giáo trình (CourseLessonPage của desktop). PLAN UX 4.1: bài là một phiên học có bước
 // (Học từ → Nghe và chọn → Ghép câu → Câu hỏi nhanh) dựng từ dữ liệu bài, chạy ngay trong trang (LessonSession);
-// xong mọi bước thì bài tự được đánh dấu đã học. "Đánh dấu đã học" chỉ còn là nút phụ cho người đã biết.
+// xong mọi bước và đủ điểm thì bài tự được đánh dấu đã học. "Đánh dấu đã học" chỉ còn là nút phụ cho người đã biết.
 import {
   ArrowLeft,
   ArrowRight,
@@ -29,6 +29,7 @@ import {
   COURSE_LESSON_TEXT as T,
   courseProgressKey,
   lessonStepInput,
+  openLessonStep,
   parseLessonProgress,
   putLessonProgress,
   stepSummary,
@@ -36,6 +37,7 @@ import {
   type LessonStep,
   type LessonStepKind,
 } from '@shared/courseLesson'
+import { lessonResult, lessonRetryText, type LessonScore } from '@shared/lessonResult'
 import { useNavigate, useParams } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
 import {
@@ -184,7 +186,7 @@ export default function Lesson() {
   // Bước đang chạy (null = trang bài); tiến độ đọc lại từ kho key-value mỗi khi mở bài
   const [running, setRunning] = useState<LessonProgress | null>(null)
   const [progress, setProgress] = useState<{ id: string; p: LessonProgress | null } | null>(null)
-  const [finished, setFinished] = useState<{ id: string; correct: number; answered: number; xp: number } | null>(null)
+  const [finished, setFinished] = useState<(LessonScore & { id: string; passed: boolean; xp: number }) | null>(null)
   const detail = useMemo((): { d: CourseLessonDetail | null; error: string | null } => {
     if (!content.data) return { d: null, error: null }
     try {
@@ -250,7 +252,7 @@ export default function Lesson() {
   const open = (i: number) => {
     const base = saved ?? EMPTY_PROGRESS
     setFinished(null)
-    setRunning(base.step === i ? base : { ...base, step: i, item: 0 })
+    setRunning(openLessonStep(steps, base, i))
   }
   const begin = () => {
     if (d.completed || !saved) return open(0)
@@ -267,10 +269,11 @@ export default function Lesson() {
         onSave={setSaved}
         onExit={() => setRunning(null)}
         onFinish={(score) => {
-          const xp = d.completed ? 0 : setCompleted(true)
+          const { passed, shouldComplete } = lessonResult(score, true, d.completed)
+          const xp = shouldComplete ? setCompleted(true) : 0
           setSaved(null)
           setRunning(null)
-          setFinished({ id: d.id, ...score, xp })
+          setFinished({ id: d.id, ...score, passed, xp })
         }}
       />
     )
@@ -282,17 +285,24 @@ export default function Lesson() {
 
   return (
     <div>
-      {done ? (
+      {done && !done.passed ? (
+        <Card className="text-center" data-testid="lesson-retry">
+          <h1 className="font-display text-subtitle font-semibold">{d.title}</h1>
+          <p className="mt-2 text-body" data-testid="lesson-score">
+            {lessonRetryText(done).vi}
+          </p>
+        </Card>
+      ) : done ? (
         <Card className="text-center" data-testid="lesson-done">
           <Trophy className="mx-auto size-10 text-warning" />
           <h1 className="mt-2 font-display text-subtitle font-semibold">{T.doneTitle}</h1>
           <p className="mt-1 text-body text-muted">{d.title}</p>
-          {done.answered > 0 && (
+          {done.total > 0 && (
             <div className="mt-3 font-display text-title font-semibold" data-testid="lesson-score">
-              {done.correct}/{done.answered} câu đúng
+              {done.correct}/{done.total} câu đúng
             </div>
           )}
-          {done.answered > 0 && <ProgressBar value={done.correct / done.answered} tone="success" className="mt-2" />}
+          {done.total > 0 && <ProgressBar value={done.correct / done.total} tone="success" className="mt-2" />}
           {done.xp > 0 && <p className="mt-2 text-body text-muted">+{done.xp} XP · bài đã được đánh dấu đã học</p>}
         </Card>
       ) : (
@@ -476,7 +486,7 @@ export default function Lesson() {
             onClick={() => {
               const xp = setCompleted(true)
               setSaved(null)
-              setFinished({ id: d.id, correct: 0, answered: 0, xp })
+              setFinished({ id: d.id, correct: 0, total: 0, passed: true, xp })
             }}
             data-testid="lesson-mark-done"
           >
@@ -487,7 +497,11 @@ export default function Lesson() {
       <p className="mt-2 text-center text-caption text-muted">{COURSE_ATTRIBUTION}</p>
 
       <ActionBar>
-        {d.completed && d.nextId ? (
+        {done && !done.passed ? (
+          <Button size="lg" variant="primary" className="flex-1" onClick={begin} data-testid="lesson-restart">
+            Làm lại
+          </Button>
+        ) : d.completed && d.nextId ? (
           <Button
             size="lg"
             variant="primary"

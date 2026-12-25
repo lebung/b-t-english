@@ -1,15 +1,17 @@
 // Phiên học có bước của bài giáo trình (PLAN UX 4.1): thanh tiến độ bước, mỗi bước làm ngay trong trang,
-// xong hết thì tự đánh dấu bài đã học và hiện "Bước tiếp theo". Bước dựng ở ../lessonSteps (dữ liệu sẵn có).
+// xong hết và đủ điểm thì tự đánh dấu bài đã học và hiện "Bước tiếp theo". Bước dựng ở ../lessonSteps (dữ liệu sẵn có).
 import { Check, RotateCcw } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { NextStepCard, OptionList, PlayRecordingButton, RecordButton, SpeakButton } from '@/components/learning'
 import { Button, Card, ProgressBar, cx } from '@/components/ui'
+import { lessonResult, lessonRetryText, type LessonScore } from '@shared/lessonResult'
 import { useL } from '@/i18n'
 import {
   LESSON_STEP_TEXT,
   buildLessonSteps,
   clearLessonSteps,
   currentStepIndex,
+  lessonScore,
   loadLessonSteps,
   saveLessonSteps,
   sentenceTokens,
@@ -49,7 +51,8 @@ export function Pattern({ text }: { text: string }) {
 
 /** Kết quả của một bước khi xong */
 interface StepDone {
-  quiz?: { correct: number; total: number }
+  quiz?: LessonScore
+  listen?: LessonScore
 }
 
 /** Khung chung của một bước: đếm câu, nội dung, hàng nút (một nút chính bên phải) */
@@ -163,7 +166,7 @@ function ChoiceStep({
   const choice = picked[i] ?? null
   const last = i === items.length - 1
   const correct = picked.filter((p, k) => p !== null && p === items[k]?.answer).length
-  const next = () => (last ? onDone(kind === 'quiz' ? { quiz: { correct, total: items.length } } : {}) : setI(i + 1))
+  const next = () => (last ? onDone({ [kind]: { correct, total: items.length } }) : setI(i + 1))
   return (
     <StepFrame
       count={L(`Question ${i + 1}/${items.length}`, `Câu ${i + 1}/${items.length}`)}
@@ -346,8 +349,8 @@ function OrderStep({ items, onDone }: { items: OrderItem[]; onDone: (r: StepDone
 }
 
 export interface LessonSessionProps {
-  lesson: LessonStepSource & { title: string; nextId: string | null }
-  /** Gọi khi xong bước cuối (trang tự đánh dấu bài đã học) */
+  lesson: LessonStepSource & { title: string; nextId: string | null; completed: boolean }
+  /** Chỉ gọi khi bài chưa xong và phiên đạt yêu cầu */
   onFinished: () => void
   onNextLesson: () => void
   onBackToCourse: () => void
@@ -365,11 +368,15 @@ export function LessonSession({ lesson, onFinished, onNextLesson, onBackToCourse
 
   const finishStep = (kind: LessonStepKind, r: StepDone) => {
     const nextDone = [...new Set([...done, kind])]
-    const state = saveLessonSteps(lesson.id, { done: nextDone, quiz: r.quiz ?? saved?.quiz })
+    const state = saveLessonSteps(lesson.id, {
+      done: nextDone,
+      quiz: r.quiz ?? saved?.quiz,
+      listen: r.listen ?? saved?.listen,
+    })
     setSaved(state)
     const nextIdx = currentStepIndex(steps, nextDone)
     setActive(nextIdx)
-    if (nextIdx < 0) onFinished()
+    if (lessonResult(lessonScore(state), nextIdx < 0, lesson.completed).shouldComplete) onFinished()
   }
   const restart = () => {
     clearLessonSteps(lesson.id)
@@ -379,6 +386,9 @@ export function LessonSession({ lesson, onFinished, onNextLesson, onBackToCourse
 
   if (!steps.length) return null
   const allDone = currentStepIndex(steps, done) < 0
+  const score = lessonScore(saved)
+  const { passed } = lessonResult(score, allDone, lesson.completed)
+  const retry = lessonRetryText(score)
   const step = active >= 0 ? (steps[active] as LessonStep) : null
   const name = (s: LessonStep) => L(stepName(s).en, stepName(s).vi)
   const doneCount = steps.filter((s) => done.includes(s.kind)).length
@@ -443,18 +453,24 @@ export function LessonSession({ lesson, onFinished, onNextLesson, onBackToCourse
           </div>
         )}
       </Card>
-      {!step && allDone && (
+      {!step && allDone && !passed && (
+        <NextStepCard
+          kind="plan"
+          testId="course-session-retry"
+          title={lesson.title}
+          why={L(retry.en, retry.vi)}
+          action={{ label: L('Try again', 'Làm lại'), onClick: restart, testId: 'course-session-restart' }}
+        />
+      )}
+      {!step && passed && (
         <NextStepCard
           kind="plan"
           testId="course-session-done"
           eyebrow={L('Lesson done', 'Xong bài học')}
           title={L(`Lesson done: ${lesson.title}`, `Đã học xong bài: ${lesson.title}`)}
           why={
-            saved?.quiz
-              ? L(
-                  `Quick check: ${saved.quiz.correct}/${saved.quiz.total} correct`,
-                  `Câu hỏi nhanh đúng ${saved.quiz.correct}/${saved.quiz.total}`,
-                )
+            score.total
+              ? L(`${score.correct}/${score.total} correct`, `Đúng ${score.correct}/${score.total} câu`)
               : L(`All ${steps.length} steps done`, `Xong cả ${steps.length} bước`)
           }
           action={{

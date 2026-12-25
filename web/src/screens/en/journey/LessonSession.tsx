@@ -10,8 +10,8 @@ import {
   type LearnItem,
   type LessonProgress,
   type LessonStep,
-  type LessonStepKind,
 } from '@shared/courseLesson'
+import { firstUnfinishedStep, type LessonScore } from '@shared/lessonResult'
 import { OptionList } from '../../../components/ExamKit'
 import { FocusLayout } from '../../../components/Focus'
 import { ActionBar, Button, Card, cx, IconButton } from '../../../components/ui'
@@ -203,7 +203,7 @@ function BuildQuestion({
 }
 
 /**
- * Chạy các bước từ (step, item) đã lưu. onSave ghi tiến độ sau mỗi câu; onFinish khi xong bước cuối.
+ * Chạy các bước từ (step, item) đã lưu. onSave ghi tiến độ sau mỗi câu; onFinish khi đã đủ mọi bước.
  * Nút lùi ở header đưa về trang bài (tiến độ đã lưu).
  */
 export function LessonSession({
@@ -219,7 +219,7 @@ export function LessonSession({
   start: LessonProgress
   onSave: (p: LessonProgress) => void
   onExit: () => void
-  onFinish: (score: { correct: number; answered: number }) => void
+  onFinish: (score: LessonScore) => void
 }) {
   useStopSpeechOnLeave()
   const [pos, setPos] = useState(() => ({
@@ -227,6 +227,7 @@ export function LessonSession({
     item: start.item,
     correct: start.correct,
     answered: start.answered,
+    scores: start.scores,
     done: start.done,
   }))
   const step = steps[pos.step]
@@ -244,24 +245,33 @@ export function LessonSession({
   const total = steps.reduce((t, s) => t + s.items.length, 0)
   const before = steps.slice(0, pos.step).reduce((t, s) => t + s.items.length, 0)
   const lastItem = itemIndex >= step.items.length - 1
-  const lastStep = pos.step >= steps.length - 1
+  const done = [...new Set([...pos.done, step.kind])]
+  const nextStep = firstUnfinishedStep(steps, done)
+  const lastStep = nextStep < 0
   const answered = step.kind === 'learn' || (step.kind === 'build' ? checked : picked !== null)
 
   const advance = (gained: { correct: number; answered: number }) => {
     const correct = pos.correct + gained.correct
     const answeredCount = pos.answered + gained.answered
+    const previous = pos.scores?.[step.kind]
+    const scores = {
+      ...pos.scores,
+      [step.kind]: {
+        correct: (previous?.correct ?? 0) + gained.correct,
+        answered: (previous?.answered ?? 0) + gained.answered,
+      },
+    }
     if (!lastItem) {
-      const next = { ...pos, item: itemIndex + 1, correct, answered: answeredCount }
+      const next = { ...pos, item: itemIndex + 1, correct, answered: answeredCount, scores }
       setPos(next)
       onSave({ ...next, at: new Date().toISOString() })
       return
     }
-    const done: LessonStepKind[] = pos.done.includes(step.kind) ? pos.done : [...pos.done, step.kind]
     if (lastStep) {
-      onFinish({ correct, answered: answeredCount })
+      onFinish({ correct, total: answeredCount })
       return
     }
-    const next = { step: pos.step + 1, item: 0, correct, answered: answeredCount, done }
+    const next = { step: nextStep, item: 0, correct, answered: answeredCount, scores, done }
     setPos(next)
     onSave({ ...next, at: new Date().toISOString() })
   }
