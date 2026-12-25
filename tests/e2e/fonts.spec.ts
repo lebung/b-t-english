@@ -4,6 +4,9 @@ import { launchApp, type LaunchedApp } from './fixtures'
 
 const ALLOWED = new Set([
   'Be Vietnam Pro',
+  // Tên họ font Chromium báo cho độ đậm 500 và 600 của cùng bộ
+  'Be Vietnam Pro Medium',
+  'Be Vietnam Pro SemiBold',
   'Segoe UI Variable',
   'Segoe UI Variable Text',
   'Segoe UI Variable Display',
@@ -161,7 +164,7 @@ for (const lang of ['vi', 'en'] as const) {
     })
     expect(problems, problems.join('\n')).toEqual([])
     const primary = [...total]
-      .filter(([k]) => k === 'Be Vietnam Pro' || k.startsWith('Segoe UI Variable') || k === 'Segoe UI')
+      .filter(([k]) => k.startsWith('Be Vietnam Pro') || k.startsWith('Segoe UI Variable') || k === 'Segoe UI')
       .reduce((s, [, v]) => s + v, 0)
     const all = [...total].reduce((s, [, v]) => s + v, 0)
     expect(primary / all).toBeGreaterThan(0.9)
