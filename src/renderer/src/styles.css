@@ -29,6 +29,8 @@
   --info: #7bc4f9;
   --warm: #f2b26b;
   --warm-ink: #1f1206;
+  --stage-warm: #f2b26b; /* accent on the stage card, same in both themes: the stage is always dark */
+  --stage-warm-ink: #1f1206;
   --stage: #123b60; /* solid stage card fill (English dark) */
   --stage-2: #0c2a45; /* stage strip, darker */
   --stage-ink: #ffffff;
@@ -224,6 +226,8 @@
   --color-info: var(--info);
   --color-warm: var(--warm);
   --color-warm-ink: var(--warm-ink);
+  --color-stage-warm: var(--stage-warm);
+  --color-stage-warm-ink: var(--stage-warm-ink);
   --color-stage: var(--stage);
   --color-stage-2: var(--stage-2);
   --color-stage-ink: var(--stage-ink);

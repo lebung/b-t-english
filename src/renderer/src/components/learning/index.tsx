@@ -607,13 +607,7 @@ export {
 
 // Khối "Việc tiếp theo" và dải số liệu một dòng (PLAN 2.2): một nút chính mỗi màn, số liệu sau việc cần làm
 export { NextStepCard, type NextStepAction, type NextStepCardProps, type NextStepLink } from './NextStepCard'
-export {
-  StageCard,
-  type StageAction,
-  type StageCardProps,
-  type StageLeg,
-  type StageLink,
-} from './StageCard'
+export { StageCard, type StageAction, type StageCardProps, type StageLeg, type StageLink } from './StageCard'
 export { NEXT_STEP_ORDER, NEXT_STEP_TEXT, pickNextStep, type NextStepKind } from './nextStep'
 export { StatStrip, type StatStripItem } from './StatStrip'
 export { SplitPane, SPLIT_MAX, SPLIT_MIN, readSplitRatio } from './SplitPane'

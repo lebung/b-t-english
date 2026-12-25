@@ -4,10 +4,17 @@
 import { ArrowRight, Check } from 'lucide-react'
 import { lazy, Suspense, type ReactNode } from 'react'
 import type { Scene } from '@shared/content'
+import type { Backdrop } from '../screens/en/stories/Backdrop'
 import { cx } from './ui'
 
-// Tải chậm riêng Backdrop cho thẻ sân khấu (không kéo màn Truyện vào gói đầu)
-const LazyBackdrop = lazy(() => import('../screens/en/stories/Backdrop').then((m) => ({ default: m.Backdrop })))
+// Tải chậm riêng Backdrop cho thẻ sân khấu (không kéo màn Truyện vào gói đầu). Tranh chỉ để trang trí: tải lỗi thì
+// để trống dải màu, không làm hỏng trang Hôm nay.
+const LazyBackdrop = lazy(() =>
+  import('../screens/en/stories/Backdrop').then(
+    (m) => ({ default: m.Backdrop }),
+    () => ({ default: (() => null) as unknown as typeof Backdrop }),
+  ),
+)
 
 export interface StageAction {
   label: string
@@ -108,7 +115,10 @@ export function StageCard({
       className={cx('overflow-hidden rounded-stage bg-stage text-stage-ink', className)}
     >
       {/* Dải tranh rõ cảnh ở đầu thẻ (128px; màn thấp ≤ 639px thu xuống 96px để nút chính luôn nằm trọn màn đầu) */}
-      <div className="relative h-32 w-full overflow-hidden bg-stage-2 [@media(max-height:639px)]:h-24" aria-hidden="true">
+      <div
+        className="relative h-32 w-full overflow-hidden bg-stage-2 [@media(max-height:639px)]:h-24"
+        aria-hidden="true"
+      >
         <Suspense fallback={null}>
           <LazyBackdrop backdrop={backdrop} still />
         </Suspense>
@@ -152,7 +162,7 @@ export function StageCard({
           data-testid={action.testId ?? `${testId}-action`}
           disabled={action.disabled || action.loading}
           onClick={action.onClick}
-          className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-warm px-5 text-body-lg font-semibold text-warm-ink transition-opacity duration-150 active:opacity-80 disabled:opacity-50"
+          className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-stage-warm px-5 text-body-lg font-semibold text-stage-warm-ink transition-opacity duration-150 active:opacity-80 disabled:opacity-50"
         >
           {action.icon}
           <span>{action.label}</span>
@@ -200,7 +210,7 @@ export function StageCard({
                   className={cx(
                     'flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-stage-ink',
                     current
-                      ? 'bg-stage text-stage-ink ring-1 ring-inset ring-warm'
+                      ? 'bg-stage text-stage-ink ring-1 ring-inset ring-stage-warm'
                       : done
                         ? 'text-stage-muted active:bg-stage-ink/10'
                         : 'text-stage-ink active:bg-stage-ink/12',
@@ -215,7 +225,7 @@ export function StageCard({
                     </span>
                   ) : current ? (
                     <span className="inline-flex size-5 shrink-0 items-center justify-center" aria-hidden>
-                      <span className="size-2.5 rounded-full bg-warm" />
+                      <span className="size-2.5 rounded-full bg-stage-warm" />
                     </span>
                   ) : (
                     <span
@@ -226,28 +236,29 @@ export function StageCard({
                     </span>
                   )}
 
-                  <span className="min-w-0 flex-1">
-                    <span
-                      className={cx(
-                        'block text-body leading-snug font-semibold [overflow-wrap:anywhere]',
-                        done && 'text-stage-muted line-through decoration-stage-muted/60',
+                  {/* Chữ rất lớn hoặc màn 320: nhãn và số phút xuống dòng dưới, tên chặng không bị ép */}
+                  <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="min-w-0 flex-1 basis-32">
+                      <span
+                        className={cx(
+                          'block text-body leading-snug font-semibold [overflow-wrap:anywhere]',
+                          done && 'text-stage-muted line-through decoration-stage-muted/60',
+                        )}
+                      >
+                        {leg.label}
+                      </span>
+                      <span className="sr-only">
+                        {leg.stepLabel} ({leg.statusLabel})
+                      </span>
+                    </span>
+                    <span className="flex items-center gap-2">
+                      {current && leg.currentLabel && (
+                        <span className="rounded-full bg-stage-warm px-2 py-0.5 text-caption leading-tight font-semibold text-stage-warm-ink">
+                          {leg.currentLabel}
+                        </span>
                       )}
-                    >
-                      {leg.label}
+                      <span className="text-caption font-medium text-stage-muted tabular-nums">{leg.minutesLabel}</span>
                     </span>
-                    <span className="sr-only">
-                      {leg.stepLabel} ({leg.statusLabel})
-                    </span>
-                  </span>
-
-                  {current && leg.currentLabel && (
-                    <span className="shrink-0 rounded-full bg-warm px-2 py-0.5 text-caption leading-tight font-semibold text-warm-ink">
-                      {leg.currentLabel}
-                    </span>
-                  )}
-
-                  <span className="shrink-0 text-caption font-medium text-stage-muted tabular-nums">
-                    {leg.minutesLabel}
                   </span>
                 </button>
               </div>

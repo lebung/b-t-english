@@ -119,7 +119,10 @@ export function StageCard({
     >
       {/* Màn hẹp: tranh ở đầu thẻ; ≥ 1024: chữ trái trên nền stage đặc, tranh phải tách riêng */}
       <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(280px,40%)]">
-        <div className="relative order-1 h-32 overflow-hidden bg-stage-2 lg:order-2 lg:h-auto lg:min-h-full" aria-hidden="true">
+        <div
+          className="relative order-1 h-32 overflow-hidden bg-stage-2 lg:order-2 lg:h-auto lg:min-h-full"
+          aria-hidden="true"
+        >
           <Backdrop backdrop={backdrop} still />
         </div>
 
@@ -154,14 +157,14 @@ export function StageCard({
             </p>
           )}
 
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
             <button
               type="button"
               data-variant="primary"
               data-testid={action.testId ?? `${testId}-action`}
               disabled={action.disabled || action.loading}
               onClick={action.onClick}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-control bg-warm px-6 text-body-lg font-semibold text-warm-ink transition-opacity duration-150 hover:opacity-90 active:opacity-80 disabled:pointer-events-none disabled:opacity-50"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-control bg-stage-warm px-6 text-body-lg font-semibold text-stage-warm-ink transition-opacity duration-150 hover:opacity-90 active:opacity-80 disabled:pointer-events-none disabled:opacity-50"
             >
               {action.icon}
               <span>{action.label}</span>
@@ -169,7 +172,7 @@ export function StageCard({
             </button>
 
             {shownLinks.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1" data-testid="stage-links">
+              <div className="-mx-3 flex flex-wrap items-center gap-1" data-testid="stage-links">
                 {shownLinks.map((link) => (
                   <button
                     key={link.label}
@@ -211,7 +214,7 @@ export function StageCard({
                     className={cx(
                       'flex h-full min-h-12 w-full flex-col items-start gap-1 rounded-control px-3 py-2.5 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-stage-ink',
                       current
-                        ? 'bg-stage text-stage-ink ring-1 ring-warm'
+                        ? 'bg-stage text-stage-ink ring-1 ring-stage-warm'
                         : done
                           ? 'bg-stage-ink/5 text-stage-muted hover:bg-stage-ink/10'
                           : 'bg-stage-ink/8 text-stage-ink hover:bg-stage-ink/14',
@@ -231,7 +234,7 @@ export function StageCard({
                             <Check className="size-3" strokeWidth={3} />
                           </motion.span>
                         ) : current ? (
-                          <span className="inline-flex size-2 shrink-0 rounded-full bg-warm" aria-hidden />
+                          <span className="inline-flex size-2 shrink-0 rounded-full bg-stage-warm" aria-hidden />
                         ) : (
                           <span
                             className="inline-flex size-4 shrink-0 items-center justify-center rounded-full border border-stage-muted/50 text-caption leading-none font-semibold text-stage-muted tabular-nums"
@@ -242,7 +245,7 @@ export function StageCard({
                         )}
                         <span className={current ? 'text-stage-ink' : 'text-stage-muted'}>{leg.stepLabel}</span>
                         {current && leg.currentLabel && (
-                          <span className="rounded-full bg-warm px-1.5 py-px text-caption leading-tight font-semibold text-warm-ink">
+                          <span className="rounded-full bg-stage-warm px-1.5 py-px text-caption leading-tight font-semibold text-stage-warm-ink">
                             {leg.currentLabel}
                           </span>
                         )}

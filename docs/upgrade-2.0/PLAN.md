@@ -91,7 +91,8 @@ GĐ1 và GĐ2 chạy song song được trong hai worktree riêng.
 
 - **GĐ1 xong 25/12/2026** (GPT viết, Gemini phản biện, Claude duyệt và sửa thêm). E2e điện thoại 150/150; e2e máy tính 99/99 (nhóm `modules` lấy từ lần chạy riêng); typecheck, lint xanh; vitest đỏ 1 bài đo tốc độ khi chạy cả bộ, chạy riêng thì đạt.
 - **GĐ2, phần nền, 25/12/2026** (Gemini viết, Claude duyệt và sửa thêm): màu ba chế độ sáng/tối, Be Vietnam Pro, bo góc 10/16/24, bìa truyện lớn, phiên âm giữ font hệ thống. Tương phản 0 lỗi. Đã xem ảnh các màn trên hai nền tảng. Phần còn lại của GĐ2: màn Hôm nay, theo `BRIEF-GD2-HOMNAY.md`.
-- **Còn treo:** `modules.spec` "Programming mode" đôi khi mất chữ vừa gõ vào trình soạn code ngay sau khi đổi zoom 150% → 100% lúc máy tải nặng (2 lần đỏ trong lượt tải nặng, 3/3 đạt khi chạy riêng, bản gốc cũng 3/3; đợt trước đã ghi 1/4). Cần xem có phải trình soạn bị nạp lại nội dung sau khi đổi bố cục không, vì người học có thể mất chữ.
+- **GĐ2 xong 25/12/2026:** màn Hôm nay "Sân khấu" trên hai nền tảng (Gemini dựng, Claude duyệt và sửa). Màu nhấn trong thẻ (`--stage-warm`) giống nhau ở nền sáng và tối vì thẻ luôn sẫm. Nút 10/20/40 phút chờ GĐ5; "Lỗi cần sửa lại" chờ GĐ7. E2e máy tính 100/100, điện thoại 150/150; bài đo tốc độ tìm kiếm vẫn đỏ khi chạy cả bộ (317–342 ms, ngưỡng 300), chạy riêng đạt.
+- **Đã sửa lỗi mất chữ trong trình soạn Java:** sau mỗi lần vẽ lại, trình soạn bị ghi đè bằng bản dữ liệu cũ hơn chữ vừa gõ khi máy chậm. Tái hiện 10/12 lần trước khi sửa, 0/12 sau khi sửa; có test `code-typing.spec.ts`.
 - **Để GĐ giao diện:** kết quả IELTS máy tính thiếu nút phụ "Luyện phần khác" như điện thoại.
 
 ## 7. Không làm trong 2.0

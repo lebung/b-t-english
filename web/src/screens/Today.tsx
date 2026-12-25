@@ -175,9 +175,9 @@ export function Today() {
         testId="today-next"
         nextKind={next.kind}
         eyebrow={nextStepTitle(lang)}
-        eyebrowCount={plan.lessons.length > 0 ? t('today.planDone', { a: plan.doneCount, b: active.length }) : undefined}
+        eyebrowCount={active.length > 0 ? t('today.planDone', { a: plan.doneCount, b: active.length }) : undefined}
         eyebrowCountTestId="today-plan-count"
-        eyebrowMeta={plan.lessons.length > 0 ? t('today.about', { n: plan.totalMinutes }) : undefined}
+        eyebrowMeta={active.length > 0 ? t('today.about', { n: plan.totalMinutes }) : undefined}
         title={next.title}
         why={next.detail}
         action={{ label: next.action, onClick: () => go(next.kind), testId: 'today-next-action' }}

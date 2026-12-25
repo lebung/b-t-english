@@ -272,12 +272,18 @@ def check(root):
                 stage_bg2 = resolve(mtok, "--stage-2")
                 stage_ink = resolve(mtok, "--stage-ink")
                 stage_muted = resolve(mtok, "--stage-muted")
+                stage_warm = resolve(mtok, "--stage-warm")
+                stage_warm_ink = resolve(mtok, "--stage-warm-ink")
                 if stage_bg and stage_bg2:
                     for bg_name, bg in (("stage", stage_bg), ("stage-2", stage_bg2)):
                         if stage_ink:
                             add("stage", plat, theme_label, "stage-ink", bg_name, over(stage_ink, bg), bg, NEED_TEXT)
                         if stage_muted:
                             add("stage", plat, theme_label, "stage-muted", bg_name, over(stage_muted, bg), bg, NEED_TEXT)
+                        if stage_warm:
+                            add("stage", plat, theme_label, "stage-warm", bg_name, over(stage_warm, bg), bg, NEED_TEXT)
+                if stage_warm and stage_warm_ink:
+                    add("stage", plat, theme_label, "stage-warm-ink", "stage-warm", over(stage_warm_ink, stage_warm), stage_warm, NEED_TEXT)
                 # 5d) nhóm warm (--warm, --warm-ink)
                 warm = resolve(mtok, "--warm")
                 warm_ink = resolve(mtok, "--warm-ink")

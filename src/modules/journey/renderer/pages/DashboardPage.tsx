@@ -271,7 +271,9 @@ export default function DashboardPage() {
       : L('A few focused minutes today is all it takes to start.', 'Chỉ cần vài phút tập trung hôm nay để bắt đầu.')
 
   const planSummary =
-    plan && hasPlan ? L(`${plan.doneCount}/${activeLessons.length} done`, `Đã xong ${plan.doneCount}/${activeLessons.length}`) : undefined
+    plan && hasPlan
+      ? L(`${plan.doneCount}/${activeLessons.length} done`, `Đã xong ${plan.doneCount}/${activeLessons.length}`)
+      : undefined
   const planMeta = plan && hasPlan ? L(`about ${plan.totalMinutes} min`, `khoảng ${plan.totalMinutes} phút`) : undefined
 
   return (
@@ -374,7 +376,9 @@ export default function DashboardPage() {
                           'Hãy mở giáo trình để chọn bài bạn thích.',
                         )}
                         action={
-                          <Button onClick={() => navigate('/journey/course')}>{L('Open course', 'Mở giáo trình')}</Button>
+                          <Button onClick={() => navigate('/journey/course')}>
+                            {L('Open course', 'Mở giáo trình')}
+                          </Button>
                         }
                       />
                     )}
@@ -437,18 +441,6 @@ export default function DashboardPage() {
               <Skeleton className="h-36" />
             )}
           </section>
-
-          <section className="border-t border-line pt-4">
-            <div className="mb-2 flex items-center gap-2 text-body font-semibold text-muted">
-              <Lightbulb className="size-4 text-warning" aria-hidden />
-              <h2>{L('Tip of the day', 'Mẹo hôm nay')}</h2>
-            </div>
-            {dash.data ? (
-              <p className="text-body leading-relaxed">{tx(dash.data.tip)}</p>
-            ) : (
-              <Skeleton className="h-12" />
-            )}
-          </section>
         </div>
 
         <div className="space-y-6">
@@ -496,6 +488,18 @@ export default function DashboardPage() {
               <ErrorState error={quests.error} onRetry={quests.reload} compact />
             ) : (
               <LoadingBlock rows={1} />
+            )}
+          </section>
+
+          <section className="border-t border-line pt-4">
+            <div className="mb-2 flex items-center gap-2 text-body font-semibold text-muted">
+              <Lightbulb className="size-4 text-warning" aria-hidden />
+              <h2>{L('Tip of the day', 'Mẹo hôm nay')}</h2>
+            </div>
+            {dash.data ? (
+              <p className="text-body leading-relaxed">{tx(dash.data.tip)}</p>
+            ) : (
+              <Skeleton className="h-12" />
             )}
           </section>
 
