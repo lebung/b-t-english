@@ -424,22 +424,25 @@ export const courseProgressKey = (userId: string | null) => `lq.course.${userId 
 const KINDS: readonly LessonStepKind[] = ['learn', 'listen', 'build', 'quiz']
 const nat = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0)
 
-// Làm lại hoặc đổi bước giữa chừng: bỏ điểm cũ của bước đó để không đếm hai lần.
+// Làm lại hoặc đổi bước giữa chừng: bỏ điểm cũ của bước đó để không đếm hai lần; tổng luôn tính lại từ `scores`.
+// Tiến độ từ bản cũ chỉ có tổng, không biết điểm thuộc bước nào: khi đó các bước có chấm được làm lại từ đầu.
 export function openLessonStep(steps: readonly LessonStep[], base: LessonProgress, index: number): LessonProgress {
-  if (base.step === index && !base.done.includes(steps[index]!.kind)) return base
-  const scores = { ...base.scores }
   const kind = steps[index]!.kind
-  let { correct, answered } = base
-  for (const key of KINDS) {
-    if (key !== kind && base.done.includes(key)) continue
-    const previous = scores[key]
-    if (previous) {
-      correct -= previous.correct
-      answered -= previous.answered
-      delete scores[key]
-    }
+  if (base.step === index && !base.done.includes(kind)) return base
+  const known = KINDS.reduce((n, k) => n + (base.scores?.[k]?.answered ?? 0), 0)
+  const kept = known === base.answered ? base.done : base.done.filter((k) => k === 'learn')
+  const done = kept.filter((k) => k !== kind)
+  const scores: LessonProgress['scores'] = {}
+  let correct = 0
+  let answered = 0
+  for (const k of done) {
+    const score = base.scores?.[k]
+    if (!score) continue
+    scores[k] = score
+    correct += score.correct
+    answered += score.answered
   }
-  return { ...base, step: index, item: 0, correct, answered, scores, done: base.done.filter((k) => k !== kind) }
+  return { ...base, step: index, item: 0, correct, answered, scores, done }
 }
 
 /** Đọc kho tiến độ; giá trị hỏng hay sai dạng thì bỏ qua mục đó. */
@@ -459,7 +462,9 @@ export function parseLessonProgress(raw: string | null | undefined): LessonProgr
     const scores: LessonProgress['scores'] = {}
     for (const kind of KINDS) {
       const score = (r.scores as LessonProgress['scores'])?.[kind]
-      if (score) scores[kind] = { correct: nat(score.correct), answered: nat(score.answered) }
+      if (!score || typeof score !== 'object') continue
+      const answered = nat(score.answered)
+      scores[kind] = { correct: Math.min(nat(score.correct), answered), answered }
     }
     out[id] = {
       ...(Object.keys(scores).length ? { scores } : {}),

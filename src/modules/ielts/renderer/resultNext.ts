@@ -38,7 +38,7 @@ export function ieltsNextStep(r: SectionResult, o: IeltsOverview): IeltsNext {
   if (choice.kind === 'review')
     return {
       kind: 'plan',
-      title: { en: `Review ${wrong} wrong answers`, vi: `Xem lại ${wrong} câu sai` },
+      title: { en: `Review ${wrong} wrong ${wrong === 1 ? 'answer' : 'answers'}`, vi: `Xem lại ${wrong} câu sai` },
       why: {
         en: 'Check the answers, explanations and evidence',
         vi: 'Đọc đáp án, giải thích và câu trích để biết vì sao sai',

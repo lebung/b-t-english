@@ -224,7 +224,7 @@ export function buildDailyPlan(
     budget -= minutes
     if (budget <= 0) return plan
   }
-  if (input.dueCards > 0) {
+  if (input.dueCards > 0 && budget > 0) {
     const minutes = Math.min(budget, 10, Math.ceil(input.dueCards / 3))
     const count = Math.min(input.dueCards, minutes * 3)
     plan.unshift({
