@@ -895,6 +895,11 @@
       "reason": "Truyện tương tác: phông nền và màu thể loại là hình minh họa"
     },
     {
+      "file": "src/renderer/src/components/scene/Backdrop.tsx",
+      "counter": "hex",
+      "reason": "Tranh cảnh SVG dùng chung (chuyển từ module cinema): màu minh họa trong tranh"
+    },
+    {
       "file": "web/src/screens/en/stories/**",
       "counter": "hex",
       "reason": "Truyện tương tác trên điện thoại: phông nền và màu thể loại là hình minh họa"
@@ -1016,6 +1021,12 @@
       "counter": "rawButton",
       "limit": 1,
       "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): liên kết chữ trong dòng (vùng chạm 44px)"
+    },
+    {
+      "file": "web/src/components/StageCard.tsx",
+      "counter": "rawButton",
+      "limit": 3,
+      "reason": "Thẻ sân khấu dùng chung (màn Hôm nay): nút chính màu warm, liên kết phụ trên nền stage và ô chặng trong dải chặng"
     },
     {
       "file": "web/src/components/Reading.tsx",

@@ -1,18 +1,20 @@
-// Trang Hôm nay của Tiếng Anh (PLAN UX 4.2). Màn đầu: Việc tiếp theo (một nút chính; có bài dở thì chính thẻ này
-// hiện "Làm tiếp") · Kế hoạch hôm nay ngay dưới (Đã xong x/y, thời lượng, nút bỏ qua; mỗi hàng bấm mở bài).
-// Bên dưới: dải số liệu một hàng (chuỗi ngày, phút, XP, cấp) và lối vào Kế hoạch 12 tuần.
-// Ôn thẻ chỉ nhắc một lần: là một hàng của kế hoạch, hoặc là việc chính, hoặc là liên kết phụ của thẻ.
-import { CalendarRange, ClipboardList, Compass, Layers, PlayCircle, Sparkles, Trophy } from 'lucide-react'
-import { useEffect, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+// Trang Hôm nay của Tiếng Anh (Hướng A "Sân khấu"): thẻ sân khấu (tranh cảnh đầu thẻ, dải chặng xếp dọc)
+// → nút "Sửa kế hoạch" (mở PlanList, đóng mặc định) → dải số liệu một hàng → lối vào Kế hoạch 12 tuần.
+// Ôn thẻ chỉ nhắc một lần: là một chặng của kế hoạch, hoặc là việc chính, hoặc là liên kết phụ của thẻ.
+import { CalendarRange, ChevronDown, Trophy } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { localDateKey } from '@core/dates'
 import { levelTitleBi } from '@core/game'
 import { displayPlanTitle } from '@core/roadmap'
 import { courseProgressKey, parseLessonProgress, resumeLesson } from '@shared/courseLesson'
 import { englishNextStep, type EnglishNextKind } from '@shared/englishNext'
 import { NAMES } from '@shared/names'
-import { NextStepCard, StatStrip } from '../components/NextStep'
-import { ListCard, LoadingState, ProgressBar, RowLink, SectionTitle, Spinner } from '../components/ui'
+import { nextStepTitle } from '@shared/nextStep'
+import { pickStageScene } from '@shared/stageScene'
+import { StatStrip } from '../components/NextStep'
+import { StageCard, type StageLeg, type StageLink } from '../components/StageCard'
+import { cx, ListCard, LoadingState, ProgressBar, RowLink, Spinner } from '../components/ui'
 import { useT } from '../i18n'
 import {
   assessmentHistory,
@@ -35,17 +37,6 @@ import { moduleLabelIn, PlanList } from './en/journey/parts'
 // Hàng ôn thẻ của kế hoạch (tiêu đề nguồn "Review N due words", xem autoCompleteRows)
 const isReviewRow = (l: { module: string; title: string }) => l.module === 'vocabulary' && /review/i.test(l.title)
 
-const NEXT_ICON: Record<EnglishNextKind, typeof Compass> = {
-  'resume-lesson': PlayCircle,
-  'resume-assessment': PlayCircle,
-  onboarding: Compass,
-  plan: PlayCircle,
-  review: Layers,
-  'plan-done': Sparkles,
-  assessment: ClipboardList,
-  'create-plan': CalendarRange,
-}
-
 export function Today() {
   const t = useT()
   const navigate = useNavigate()
@@ -54,6 +45,8 @@ export function Today() {
   const userId = useApp((s) => s.userId)
   const syncing = useApp((s) => s.syncing)
   const commit = useApp((s) => s.commit)
+  const [planOpen, setPlanOpen] = useState(false)
+
   const data = useMemo(() => {
     if (!cache) return null
     const now = new Date()
@@ -123,7 +116,6 @@ export function Today() {
     const { rows } = planStatusRows(useApp.getState().cache, key, status, new Date())
     if (rows.length) commit(rows)
   }
-  const Icon = NEXT_ICON[next.kind]
 
   // Lần đồng bộ đầu (cài lại app, iPhone mới): chưa có dữ liệu thì chưa kết luận gì, không mời "Thiết lập kế hoạch"
   // khi tài khoản cũ đang tải về (duyệt GĐ4)
@@ -138,59 +130,126 @@ export function Today() {
       </div>
     )
 
+  const scene = (() => {
+    switch (next.kind) {
+      case 'resume-lesson':
+        return pickStageScene('journey', lesson?.id ?? next.title)
+      case 'resume-assessment':
+        return pickStageScene('assessment', 'placement')
+      case 'onboarding':
+        return pickStageScene('onboarding', next.title)
+      case 'plan':
+        return pickStageScene(todo?.module, todo?.contentRef ?? todo?.title ?? next.title)
+      case 'review':
+        return pickStageScene('review', 'due-cards')
+      case 'plan-done':
+        return pickStageScene('plan-done', 'done')
+      case 'assessment':
+        return pickStageScene('assessment', 'placement')
+      case 'create-plan':
+        return pickStageScene('roadmap', 'plan-12w')
+    }
+  })()
+
+  const links: StageLink[] = next.links.map((l) => ({ label: l.label, onClick: () => go(l.kind) }))
+  const legs: StageLeg[] = active.map((l, idx) => {
+    const done = l.status === 'done'
+    const current = !done && next.kind === 'plan' && todo?.key === l.key
+    return {
+      id: l.key,
+      label: displayPlanTitle(l.title, lang),
+      minutes: l.estimatedMinutes,
+      status: done ? 'done' : 'todo',
+      current,
+      onClick: () => navigate(l.route),
+      stepLabel: t('today.legStep', { n: idx + 1 }),
+      minutesLabel: t('today.legMin', { n: l.estimatedMinutes }),
+      currentLabel: t('today.nextTag'),
+      statusLabel: done ? t('today.legDone') : current ? t('today.legCurrent') : t('today.legTodo'),
+    }
+  })
+
   return (
     <div>
-      <NextStepCard plan={next} onAction={go} icon={<Icon className="size-5" />} testId="today-next" />
+      <StageCard
+        testId="today-next"
+        nextKind={next.kind}
+        eyebrow={nextStepTitle(lang)}
+        eyebrowCount={plan.lessons.length > 0 ? t('today.planDone', { a: plan.doneCount, b: active.length }) : undefined}
+        eyebrowCountTestId="today-plan-count"
+        eyebrowMeta={plan.lessons.length > 0 ? t('today.about', { n: plan.totalMinutes }) : undefined}
+        title={next.title}
+        why={next.detail}
+        action={{ label: next.action, onClick: () => go(next.kind), testId: 'today-next-action' }}
+        links={links}
+        backdrop={scene}
+        legs={legs}
+        legsLabel={t('today.legsLabel')}
+      />
 
-      <SectionTitle
-        action={
-          <button
-            type="button"
-            onClick={() => navigate('/journey')}
-            className="-my-2 inline-flex min-h-11 items-center px-1 text-footnote font-semibold text-accent"
-          >
-            {NAMES.english.journey[lang]}
-          </button>
-        }
-      >
-        {t('today.plan')}
-      </SectionTitle>
       {plan.lessons.length ? (
-        <div data-testid="today-plan">
-          <div className="mb-2 px-1">
-            <div className="flex items-baseline justify-between text-caption text-muted">
-              <span data-testid="today-plan-count">{t('today.planDone', { a: plan.doneCount, b: active.length })}</span>
-              <span>{t('today.about', { n: plan.totalMinutes })}</span>
-            </div>
-            <ProgressBar
-              className="mt-1.5"
-              value={active.length ? plan.doneCount / active.length : 0}
-              tone={allDone ? 'success' : 'accent'}
-            />
+        <div className="mt-2">
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              data-testid="plan-edit-toggle"
+              aria-expanded={planOpen}
+              aria-controls="today-plan-editor"
+              onClick={() => setPlanOpen((v) => !v)}
+              className="inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-body font-semibold text-accent active:bg-surface-2"
+            >
+              <span>{planOpen ? t('today.hidePlan') : t('today.editPlan')}</span>
+              <ChevronDown
+                className={cx('size-4 transition-transform duration-200', planOpen && 'rotate-180')}
+                aria-hidden
+              />
+            </button>
+            <Link
+              to="/journey"
+              className="inline-flex min-h-11 items-center px-2 text-footnote font-semibold text-muted active:text-accent"
+            >
+              {NAMES.english.journey[lang]}
+            </Link>
           </div>
-          <PlanList
-            lessons={plan.lessons}
-            pending={null}
-            onStatus={setStatus}
-            lang={lang}
-            current={next.kind === 'plan' ? todo?.key : null}
-            nextLabel={t('today.nextTag')}
-          />
-          {allDone && (
-            <p className="mt-2 flex items-center gap-2 px-1 text-body text-success">
-              <Trophy className="size-4 shrink-0" />
-              {t('today.allDone')}
-            </p>
+
+          {planOpen && (
+            <div id="today-plan-editor" data-testid="today-plan" className="stage-reveal mt-1">
+              <div className="mb-2 px-1">
+                <div className="flex items-baseline justify-between text-caption text-muted">
+                  <span>{t('today.plan')}</span>
+                  <span>{t('today.about', { n: plan.totalMinutes })}</span>
+                </div>
+                <ProgressBar
+                  className="mt-1.5"
+                  value={active.length ? plan.doneCount / active.length : 0}
+                  tone={allDone ? 'success' : 'accent'}
+                />
+              </div>
+              <PlanList
+                lessons={plan.lessons}
+                pending={null}
+                onStatus={setStatus}
+                lang={lang}
+                current={next.kind === 'plan' ? todo?.key : null}
+                nextLabel={t('today.nextTag')}
+              />
+              {allDone && (
+                <p className="mt-2 flex items-center gap-2 px-1 text-body text-success">
+                  <Trophy className="size-4 shrink-0" />
+                  {t('today.allDone')}
+                </p>
+              )}
+            </div>
           )}
         </div>
       ) : (
-        <p className="px-1 text-body text-muted" data-testid="today-plan-empty">
+        <p className="mt-3 px-1 text-body text-muted" data-testid="today-plan-empty">
           {t('today.noPlan')}
         </p>
       )}
 
       <StatStrip
-        className="mt-6"
+        className="mt-4"
         testId="today-stats"
         items={[
           {

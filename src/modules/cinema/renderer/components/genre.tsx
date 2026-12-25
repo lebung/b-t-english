@@ -14,7 +14,7 @@ import {
 import type { ReactNode } from 'react'
 import type { CinemaStory } from '@shared/content'
 import { cx } from '@/components/ui'
-import { Backdrop, type BackdropId, type Mood } from './Backdrop'
+import { Backdrop, type BackdropId, type Mood } from '@/components/scene/Backdrop'
 
 export type Genre = CinemaStory['genre']
 

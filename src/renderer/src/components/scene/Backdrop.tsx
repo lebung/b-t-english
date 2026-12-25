@@ -1,4 +1,4 @@
-// Tranh nền SVG gốc cho từng cảnh, kèm màu theo tâm trạng
+// Tranh nền SVG gốc cho từng cảnh, kèm màu theo tâm trạng (chuyển từ module cinema để màn Hôm nay dùng chung)
 import { memo, type ReactNode } from 'react'
 import type { Scene } from '@shared/content'
 import { cx } from '@/components/ui'

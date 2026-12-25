@@ -94,12 +94,21 @@ test('dashboard shows today’s plan, quests and the level from placement XP', a
   const { page } = lq
   await go(lq, '/')
   await expect(page.getByTestId('journey-dashboard')).toBeVisible()
-  await expect(page.getByTestId('journey-plan')).toBeVisible()
-  // PLAN UX 4.2: Việc tiếp theo ở đầu trang, đúng một nút chính; lưới kỹ năng chỉ còn ở Hành trình
+  // PLAN UX 4.2 + GĐ2 Sân khấu: thẻ sân khấu ở đầu trang, đúng một nút chính; dải chặng nằm trong thẻ;
+  // danh sách PlanList đóng mặc định và mở bằng nút "Sửa kế hoạch"
   const next = page.getByTestId('en-next-step')
   await expect(next).toBeVisible()
   await expect(next.getByTestId('en-next-step-action')).toBeVisible()
   await expect(page.locator('main [data-variant="primary"]:visible')).toHaveCount(1)
+  const legs = next.getByTestId('stage-legs').getByTestId('stage-leg')
+  await expect(legs.first()).toBeVisible()
+  await expect(legs.first()).toHaveAttribute('data-status', /todo|current|done/)
+  await expect(next.locator('[data-testid="stage-leg"][aria-current="step"]')).toHaveCount(1)
+  const toggle = page.getByTestId('plan-edit-toggle')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByTestId('journey-plan')).toBeVisible()
   await expect(page.getByTestId('journey-skills')).toHaveCount(0)
   await expect(page.getByTestId('due-cards')).toHaveCount(0)
 })

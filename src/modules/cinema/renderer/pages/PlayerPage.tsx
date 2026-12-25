@@ -51,7 +51,7 @@ import {
   type PlayerAction,
   type PlayerState,
 } from '../../contract'
-import { Backdrop } from '../components/Backdrop'
+import { Backdrop } from '@/components/scene/Backdrop'
 import { genreMeta } from '../components/genre'
 
 type Subs = 'en' | 'both' | 'off'

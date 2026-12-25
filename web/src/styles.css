@@ -303,6 +303,34 @@
   animation: sheet-fade 140ms ease-in reverse forwards;
 }
 
+/* Màn Hôm nay "Sân khấu": mở phần sửa kế hoạch và dấu tích khi xong chặng (200ms; tự tắt khi giảm chuyển động) */
+@keyframes stage-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes stage-leg-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.stage-reveal {
+  animation: stage-reveal 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stage-leg-done {
+  animation: stage-leg-pop 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Giảm chuyển động (PLAN UX 6.3): hoạt ảnh và chuyển tiếp chạy tức thì, hoạt ảnh lặp (xoay, nhấp nháy) chạy một
    lần rồi đứng yên thay vì nháy 1ms liên tục; cuộn không mượt. Phần chạy bằng JS: web/src/lib/motion.ts */
 @media (prefers-reduced-motion: reduce) {
