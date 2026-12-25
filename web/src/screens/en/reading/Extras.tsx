@@ -1,3 +1,5 @@
+import { retelling } from '@shared/evidence'
+import { evidenceRows } from '../../../lib/evidence'
 // Câu hỏi đọc hiểu và kể lại bằng AI (dùng cho bài đọc và chương sách)
 import { Check, MessageSquareText, X } from 'lucide-react'
 import { useState } from 'react'
@@ -74,7 +76,17 @@ export function QuizList({
 }
 
 // Kể lại bài bằng lời của mình, AI chấm ý chính và sửa câu; điểm từ 6 cộng thêm kỹ năng đọc như desktop
-export function RetellPanel({ title, body, cefr }: { title: string; body: string; cefr: Cefr }) {
+export function RetellPanel({
+  passageId,
+  title,
+  body,
+  cefr,
+}: {
+  passageId: string
+  title: string
+  body: string
+  cefr: Cefr
+}) {
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -86,10 +98,11 @@ export function RetellPanel({ title, body, cefr }: { title: string; body: string
     try {
       const res = await retellAi(client, { title, body, cefr }, text)
       setFb(res)
-      if (res.score >= 6) {
-        const { cache, commit } = useApp.getState()
-        commit([skillProgress(cache, 'reading', 0.5, new Date()).row])
-      }
+      const { cache, commit } = useApp.getState()
+      const now = new Date()
+      const rows = evidenceRows(cache, [retelling(passageId, res.score)], now)
+      if (res.score >= 6) rows.push(skillProgress(cache, 'reading', 0.5, now).row)
+      commit(rows)
     } catch (e) {
       setError(aiErrorText(e))
     } finally {

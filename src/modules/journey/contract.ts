@@ -244,6 +244,15 @@ export const journeyContract = {
 
   'journey:course': channel<CourseOverview>()(NoInput),
   'journey:courseLesson': channel<CourseLessonDetail>()(z.object({ id: LessonId })),
+  'journey:courseAnswer': channel<boolean>()(
+    z.object({
+      id: LessonId,
+      run: z.uuid(),
+      step: z.enum(['words', 'listen', 'speak', 'quiz', 'build']),
+      item: z.number().int().min(0).max(500),
+      correct: z.boolean().nullable(),
+    }),
+  ),
   'journey:courseComplete': channel<LessonCompleteResult>()(z.object({ id: LessonId, completed: z.boolean() })),
   'journey:courseSaveWords': channel<SaveWordsResult>()(z.object({ id: LessonId })),
   'journey:unitTest': channel<UnitTestView>()(z.object({ unitId: LessonId })),

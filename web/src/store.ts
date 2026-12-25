@@ -1,3 +1,5 @@
+import { mergePendingMistakes } from '@shared/mistakeSync'
+import { prepareEvidence } from './lib/evidence'
 // Trạng thái app (zustand): pha đăng nhập, cache dòng đã sync, hàng đợi offline, tùy chọn UI
 import { create } from 'zustand'
 import type { Rating } from '@core/srs'
@@ -223,11 +225,31 @@ export const useApp = create<AppState>((set, get) => ({
       name: `Web – ${navigator.userAgent.includes('Mobile') ? 'điện thoại' : 'trình duyệt'}`,
       appVersion: APP_VERSION,
     })
-    const res = await flushQueue(client, queue, device)
+    const batch = queue.map((r) => ({ ...r }))
+    const originals = new Map(batch.map((r, i) => [r, queue[i]!]))
+    await mergePendingMistakes(client, get().cache?.cursor ?? 0, batch)
+    if (get().userId !== userId) return
+    // Giữ tổng đã gộp khi máy chủ mới nhận được một phần hàng đợi.
+    const updates = new Map<PushRow, PushRow>()
+    for (const r of batch) {
+      const original = originals.get(r)!
+      if (original.data !== r.data) updates.set(original, r)
+    }
+    if (updates.size) {
+      const { queue: current, cache } = get()
+      const pending = current.map((r) => updates.get(r) ?? r)
+      const changed = current.flatMap((r) => updates.get(r) ?? [])
+      const merged = cache && applyRows(cache, changed)
+      set({ queue: pending, cache: merged })
+      if (merged) void saveCache(merged)
+      saveQueue(kv, userId, pending)
+    }
+    const res = await flushQueue(client, batch, device)
+    if (get().userId !== userId) return
     if (res.deviceRejected) kv.remove(deviceKey(userId))
     // Dòng thêm vào trong lúc đẩy vẫn ở lại hàng đợi
     const sentIds = new Set(
-      queue.slice(0, res.sent).map((r) => `${r.tbl}\u0000${r.row_key}\u0000${r.client_updated_at}`),
+      batch.slice(0, res.sent).map((r) => `${r.tbl}\u0000${r.row_key}\u0000${r.client_updated_at}`),
     )
     const rest = get().queue.filter((r) => !sentIds.has(`${r.tbl}\u0000${r.row_key}\u0000${r.client_updated_at}`))
     set({ queue: rest })
@@ -246,6 +268,8 @@ export const useApp = create<AppState>((set, get) => ({
   commit(rows) {
     const { cache, userId } = get()
     if (!cache || !userId || !rows.length) return
+    rows = prepareEvidence(cache, rows)
+    if (!rows.length) return
     const nextCache = applyRows(cache, rows)
     const queue = enqueue(get().queue, rows)
     set({ cache: nextCache, queue })

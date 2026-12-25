@@ -1,3 +1,5 @@
+import { comprehension } from '@shared/evidence'
+import { recordEvidence } from '../../../main/kernel/learner/evidence'
 // Logic nghiệp vụ Cinema: thư viện truyện, tiến độ, thưởng cảnh, tạo truyện AI
 import { CinemaStorySchema, type CinemaStory, type Scene } from '@shared/content'
 import type { Reward, StoryProgress, StorySummaryView } from '@shared/types'
@@ -199,22 +201,30 @@ export class CinemaService {
 
     const nowIso = this.kernel.now().toISOString()
     const path = next ? [...progress.path, next] : progress.path
-    this.kernel.db.run(
-      `UPDATE story_progress SET current_scene_id = ?, path = ?, choices = ?, quiz_correct = quiz_correct + ?, quiz_total = quiz_total + ?,
+    this.kernel.db.transaction(() => {
+      for (const draft of comprehension(
+        'cinema',
+        story.id + '#' + scene.id,
+        questions.map((q, i) => input.quizAnswers[i] === q.answerIndex),
+        choice,
+      ))
+        recordEvidence(this.kernel.db, nowIso, draft)
+      this.kernel.db.run(
+        `UPDATE story_progress SET current_scene_id = ?, path = ?, choices = ?, quiz_correct = quiz_correct + ?, quiz_total = quiz_total + ?,
        ending_type = ?, completed_at = ?, updated_at = ? WHERE story_id = ?`,
-      [
-        next ?? scene.id,
-        JSON.stringify(path),
-        JSON.stringify(choices),
-        correct,
-        total,
-        ending?.type ?? null,
-        ending ? nowIso : null,
-        nowIso,
-        story.id,
-      ],
-    )
-
+        [
+          next ?? scene.id,
+          JSON.stringify(path),
+          JSON.stringify(choices),
+          correct,
+          total,
+          ending?.type ?? null,
+          ending ? nowIso : null,
+          nowIso,
+          story.id,
+        ],
+      )
+    })
     const minutes = Math.max(1, Math.min(2, Math.round(scene.lines.length * 0.25 * 10) / 10))
     const sceneReward = this.kernel.progress.record({
       type: 'cinema_scene',

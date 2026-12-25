@@ -1,3 +1,5 @@
+import { answer, patternId, patternKey } from '@shared/evidence'
+import { evidenceRows, mistakeCounts, withMistakes } from '../evidence'
 // Hội thoại gia sư đồng bộ với desktop: tutor_conversations, tutor_messages (mang conversation_key), learner_mistakes
 // Cột theo bảng SQLite của desktop; sửa lỗi/từ mới của tin trên điện thoại đi kèm dòng (desktop bỏ cột lạ)
 import { localDateKey } from '@core/dates'
@@ -168,8 +170,7 @@ export function deleteConversationRows(cache: SyncCache | null, key: string, now
 }
 
 // Khóa lỗi như desktop (learner.recordMistake)
-export const mistakeKey = (category: string, pattern: string) =>
-  `${category}:${pattern}`.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 200)
+export { patternKey as mistakeKey } from '@shared/evidence'
 
 const CATEGORIES = ['grammar', 'vocabulary', 'spelling', 'word-choice', 'punctuation', 'pronunciation', 'style']
 const norm = (s: string) =>
@@ -202,29 +203,6 @@ export function cleanCorrections(raw: Correction[]): (Correction & { category: s
   return out
 }
 
-// Ghi nhận một lỗi: tăng số lần nếu đã có (khóa tự nhiên pattern_key)
-function mistakeRow(cache: SyncCache | null, c: Correction & { category: string; pattern: string }, now: Date) {
-  const key = mistakeKey(c.category, c.pattern)
-  const cur = cache?.rows.learner_mistakes?.[key]
-  const prev = cur && !cur.deleted ? cur.data : null
-  return rowOf(
-    'learner_mistakes',
-    key,
-    {
-      ...(prev ?? {}),
-      category: c.category.slice(0, 40),
-      pattern: c.pattern.slice(0, 200),
-      pattern_key: key,
-      example: c.original.slice(0, 300),
-      correction: c.corrected.slice(0, 300),
-      count: (Number(prev?.count) || 0) + 1,
-      last_seen_at: now.toISOString(),
-    },
-    now,
-  )
-}
-
-// XP gia sư đã nhận hôm nay (giới hạn 20/ngày)
 export function tutorXpToday(cache: SyncCache | null, now: Date): number {
   const today = localDateKey(now)
   return live(cache, 'xp_events')
@@ -286,7 +264,46 @@ export function sendRows(
       now,
     ),
   ]
-  for (const c of corrections) rows.push(mistakeRow(cache, c, now))
+  if (!corrections.length)
+    rows.push(
+      ...evidenceRows(
+        cache,
+        [
+          answer(
+            'tutor',
+            input.viaVoice ? 'speaking' : 'writing',
+            input.viaVoice ? 'speak' : 'write',
+            rows[0]!.row_key,
+            input.viaVoice ? 'tutor:speaking' : 'tutor:writing',
+            null,
+            'ai',
+          ),
+        ],
+        now,
+        rows[0]!.row_key,
+      ),
+    )
+  rows.push(
+    ...withMistakes(
+      cache,
+      corrections.map((c) => ({
+        ...c,
+        example: c.original,
+        correction: c.corrected,
+        draft: answer(
+          'tutor',
+          input.viaVoice ? 'speaking' : 'writing',
+          input.viaVoice ? 'speak' : 'write',
+          rows[0]!.row_key,
+          patternId(patternKey(c.category, c.pattern)),
+          0,
+          'ai',
+        ),
+      })),
+      now,
+      rows[0]!.row_key,
+    ),
+  )
   const xp = Math.max(0, Math.min(XP_RULES.tutor_message, TUTOR_DAILY_XP_CAP - tutorXpToday(cache, now)))
   rows.push(
     ...activityRows(
@@ -308,6 +325,7 @@ export function sendRows(
 
 // Lỗi hay gặp: nhiều lần nhất trước, cùng số lần thì mới hơn trước
 export function mistakes(cache: SyncCache | null): Mistake[] {
+  const countOf = mistakeCounts(cache)
   return live(cache, 'learner_mistakes')
     .map(([key, d]): Mistake => ({
       key,
@@ -315,7 +333,7 @@ export function mistakes(cache: SyncCache | null): Mistake[] {
       pattern: text(d.pattern),
       example: text(d.example),
       correction: text(d.correction),
-      count: Number(d.count) || 1,
+      count: countOf(key, Number(d.count) || 1),
       lastSeenAt: text(d.last_seen_at),
     }))
     .filter((m) => m.pattern)

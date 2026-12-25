@@ -58,7 +58,9 @@ export const codeContract = {
   'code:installRuntime': channel<JavaRuntimeStatus>()(NoInput),
   'code:run': channel<RunResult>()(z.object({ code: z.string().max(20_000), stdin: z.string().max(4_000).optional() })),
   'code:placement': channel<PlacementView>()(NoInput),
-  'code:finishPlacement': channel<PlacementResult>()(z.object({ known: z.array(Slug).max(100) })),
+  'code:finishPlacement': channel<PlacementResult>()(
+    z.object({ known: z.array(Slug).max(100), answers: z.record(Slug, z.boolean()).optional() }),
+  ),
   'code:explain': channel<CodeExplanation>()(
     z.object({ slug: Slug, code: z.string().max(60_000), problem: z.string().max(4_000) }),
   ),

@@ -1,3 +1,4 @@
+import { mergePendingMistakes } from '@shared/mistakeSync'
 // Đồng bộ nhiều máy: SQLite cục bộ là nguồn chính, Supabase giữ bản sao
 // Push: trigger ghi outbox; join lần đầu thì pull trước và dữ liệu tài khoản thắng
 // Định dạng dòng là hợp đồng với bot server và PWA – xem syncTables.ts
@@ -575,6 +576,28 @@ export class SyncEngine {
       if (maxId) this.db.run('DELETE FROM sync_outbox WHERE id <= ?', [maxId])
       return 0
     }
+    if (rows.some((r) => r.tbl === 'evidence_events' && r.data.mistake)) {
+      await mergePendingMistakes(this.cloud, Number(this.getState('cursor') ?? 0), rows)
+      // Giữ cả phần tăng từ máy cũ nếu đứt mạng giữa lô sự kiện và lô tổng.
+      this.db.transaction(() => {
+        this.setState('suppress', '1')
+        for (const r of rows) {
+          if (r.tbl !== 'learner_mistakes' || r.deleted) continue
+          const count = Number(r.data.count)
+          this.db.run('UPDATE learner_mistakes SET count=?,evidence_count=? WHERE pattern_key=? AND count<?', [
+            count,
+            Number(r.data.evidence_count) || 0,
+            r.row_key,
+            count,
+          ])
+          this.db.run(
+            "UPDATE sync_outbox SET changed_at=? WHERE tbl='learner_mistakes' AND nat_key=? AND id<=? AND changed_at<?",
+            [r.client_updated_at, r.row_key, maxId, r.client_updated_at],
+          )
+        }
+        this.delState('suppress')
+      })
+    }
     const device = this.deviceId()
     let batch: SyncRowOut[] = []
     let size = 0
@@ -809,6 +832,11 @@ export class SyncEngine {
       } finally {
         this.delState('suppress')
       }
+      if (byTable.get('evidence_events')?.some((r) => r.data?.mistake) && this.tableExists('evidence_events')) {
+        for (const m of this.deps.learner.mistakes(Number.MAX_SAFE_INTEGER)) {
+          this.db.run('UPDATE learner_mistakes SET count=? WHERE id=? AND count<?', [m.count, m.id, m.count])
+        }
+      }
       this.setState('cursor', cursor)
     })
     if (applied) {
@@ -891,6 +919,7 @@ export class SyncEngine {
   ): boolean {
     const data = r.data && typeof r.data === 'object' ? r.data : {}
     // Hồ sơ placeholder của tài khoản (máy mới cài) không đè hồ sơ đang có
+    if (spec.tbl === 'evidence_events' && !r.deleted && data.id !== r.row_key) return false
     if (replace && spec.kind === 'singleton' && time(r.client_updated_at) <= 0) return false
     if (spec.kind !== 'device') {
       const key = spec.kind === 'singleton' ? 'singleton' : r.row_key

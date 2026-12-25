@@ -1,3 +1,4 @@
+import { api } from '@/lib/api'
 // Phiên học có bước của bài giáo trình (PLAN UX 4.1): thanh tiến độ bước, mỗi bước làm ngay trong trang,
 // xong hết và đủ điểm thì tự đánh dấu bài đã học và hiện "Bước tiếp theo". Bước dựng ở ../lessonSteps (dữ liệu sẵn có).
 import { Check, RotateCcw } from 'lucide-react'
@@ -109,7 +110,17 @@ function NextButton({
 }
 
 // Bước 1: thẻ từ (hoặc câu mẫu) – nghe, xem phiên âm và nghĩa, sang thẻ sau
-function WordsStep({ cards, patterns, onDone }: { cards: LearnCard[]; patterns: boolean; onDone: () => void }) {
+function WordsStep({
+  cards,
+  patterns,
+  onDone,
+  onCard,
+}: {
+  cards: LearnCard[]
+  patterns: boolean
+  onDone: () => void
+  onCard: (item: number) => void
+}) {
   const L = useL()
   const [i, setI] = useState(0)
   const c = cards[i] as LearnCard
@@ -128,7 +139,16 @@ function WordsStep({ cards, patterns, onDone }: { cards: LearnCard[]; patterns: 
           </Button>
         )
       }
-      primary={<NextButton last={last} onClick={() => (last ? onDone() : setI(i + 1))} />}
+      primary={
+        <NextButton
+          last={last}
+          onClick={() => {
+            onCard(i)
+            if (last) onDone()
+            else setI(i + 1)
+          }}
+        />
+      }
     >
       <div className="flex items-start gap-4" data-testid="course-learn-card">
         <SpeakButton text={spoken(c.text)} size="sm" />
@@ -153,10 +173,12 @@ function WordsStep({ cards, patterns, onDone }: { cards: LearnCard[]; patterns: 
 function ChoiceStep({
   items,
   kind,
+  onAnswer,
   onDone,
 }: {
   items: ChoiceItem[]
   kind: 'listen' | 'quiz'
+  onAnswer: (i: number, ok: boolean) => void
   onDone: (r: StepDone) => void
 }) {
   const L = useL()
@@ -202,7 +224,12 @@ function ChoiceStep({
         selected={choice === null ? [] : [KEYS[choice] as string]}
         correct={choice === null ? undefined : [KEYS[it.answer] as string]}
         onToggle={
-          choice === null ? (key) => setPicked((p) => p.map((v, k) => (k === i ? KEYS.indexOf(key) : v))) : undefined
+          choice === null
+            ? (key) => {
+                onAnswer(i, KEYS.indexOf(key) === it.answer)
+                setPicked((p) => p.map((v, k) => (k === i ? KEYS.indexOf(key) : v)))
+              }
+            : undefined
         }
         testIdPrefix={kind === 'listen' ? 'course-listen' : 'course-quiz'}
       />
@@ -218,7 +245,7 @@ function ChoiceStep({
 }
 
 // Bước 3: nghe câu mẫu, ghi âm rồi nghe lại giọng mình để so (ghi âm không bắt buộc)
-function SpeakStep({ lines, onDone }: { lines: string[]; onDone: () => void }) {
+function SpeakStep({ lines, onDone, onCard }: { lines: string[]; onDone: () => void; onCard: (item: number) => void }) {
   const L = useL()
   const [i, setI] = useState(0)
   const [mine, setMine] = useState<string | null>(null)
@@ -229,7 +256,16 @@ function SpeakStep({ lines, onDone }: { lines: string[]; onDone: () => void }) {
     <StepFrame
       count={L(`Sentence ${i + 1}/${lines.length}`, `Câu ${i + 1}/${lines.length}`)}
       hint={L('Recording is optional.', 'Ghi âm không bắt buộc.')}
-      primary={<NextButton last={last} onClick={() => (last ? onDone() : setI(i + 1))} />}
+      primary={
+        <NextButton
+          last={last}
+          onClick={() => {
+            onCard(i)
+            if (last) onDone()
+            else setI(i + 1)
+          }}
+        />
+      }
     >
       <div className="flex flex-wrap items-center gap-6">
         <div className="min-w-64 flex-1">
@@ -254,7 +290,15 @@ function SpeakStep({ lines, onDone }: { lines: string[]; onDone: () => void }) {
 }
 
 // Câu hỏi nhanh dạng ghép câu: bấm các mảnh theo đúng thứ tự (bài chỉ có câu mẫu)
-function OrderStep({ items, onDone }: { items: OrderItem[]; onDone: (r: StepDone) => void }) {
+function OrderStep({
+  items,
+  onDone,
+  onAnswer,
+}: {
+  items: OrderItem[]
+  onAnswer: (i: number, ok: boolean) => void
+  onDone: (r: StepDone) => void
+}) {
   const L = useL()
   const [i, setI] = useState(0)
   const [built, setBuilt] = useState<number[]>([])
@@ -265,6 +309,7 @@ function OrderStep({ items, onDone }: { items: OrderItem[]; onDone: (r: StepDone
   const full = built.length === it.tokens.length
   const check = () => {
     const ok = built.map((k) => it.tokens[k]).join(' ') === sentenceTokens(it.sentence).join(' ')
+    onAnswer(i, ok)
     setChecked(ok)
     if (ok) setScore((s) => s + 1)
   }
@@ -366,6 +411,11 @@ export function LessonSession({ lesson, onFinished, onNextLesson, onBackToCourse
   const done = saved?.done ?? []
   const [active, setActive] = useState(() => currentStepIndex(steps, done))
 
+  const [initialRun] = useState(() => crypto.randomUUID())
+  const run = useRef(initialRun)
+  const record = (step: LessonStepKind | 'build', item: number, correct: boolean | null) => {
+    void api('journey:courseAnswer', { id: lesson.id, run: run.current, step, item, correct })
+  }
   const finishStep = (kind: LessonStepKind, r: StepDone) => {
     const nextDone = [...new Set([...done, kind])]
     const state = saveLessonSteps(lesson.id, {
@@ -379,6 +429,7 @@ export function LessonSession({ lesson, onFinished, onNextLesson, onBackToCourse
     if (lessonResult(lessonScore(state), nextIdx < 0, lesson.completed).shouldComplete) onFinished()
   }
   const restart = () => {
+    run.current = crypto.randomUUID()
     clearLessonSteps(lesson.id)
     setSaved(null)
     setActive(0)
@@ -421,7 +472,10 @@ export function LessonSession({ lesson, onFinished, onNextLesson, onBackToCourse
                 size="sm"
                 variant={k === active ? 'secondary' : 'ghost'}
                 aria-current={k === active ? 'step' : undefined}
-                onClick={() => setActive(k)}
+                onClick={() => {
+                  if (active !== k) run.current = crypto.randomUUID()
+                  setActive(k)
+                }}
                 data-testid={`course-step-${s.kind}`}
                 data-done={isDone || undefined}
                 icon={
@@ -440,15 +494,38 @@ export function LessonSession({ lesson, onFinished, onNextLesson, onBackToCourse
         {step && (
           <div className="mt-5" key={`${step.kind}-${active}`}>
             {step.kind === 'words' ? (
-              <WordsStep cards={step.cards} patterns={step.patterns} onDone={() => finishStep('words', {})} />
+              <WordsStep
+                onCard={(i) => record('words', i, null)}
+                cards={step.cards}
+                patterns={step.patterns}
+                onDone={() => finishStep('words', {})}
+              />
             ) : step.kind === 'listen' ? (
-              <ChoiceStep items={step.items} kind="listen" onDone={(r) => finishStep('listen', r)} />
+              <ChoiceStep
+                items={step.items}
+                kind="listen"
+                onAnswer={(i, ok) => record('listen', i, ok)}
+                onDone={(r) => finishStep('listen', r)}
+              />
             ) : step.kind === 'speak' ? (
-              <SpeakStep lines={step.lines} onDone={() => finishStep('speak', {})} />
+              <SpeakStep
+                onCard={(i) => record('speak', i, null)}
+                lines={step.lines}
+                onDone={() => finishStep('speak', {})}
+              />
             ) : step.mode === 'meaning' ? (
-              <ChoiceStep items={step.items} kind="quiz" onDone={(r) => finishStep('quiz', r)} />
+              <ChoiceStep
+                items={step.items}
+                kind="quiz"
+                onAnswer={(i, ok) => record('quiz', i, ok)}
+                onDone={(r) => finishStep('quiz', r)}
+              />
             ) : (
-              <OrderStep items={step.items} onDone={(r) => finishStep('quiz', r)} />
+              <OrderStep
+                items={step.items}
+                onAnswer={(i, ok) => record('build', i, ok)}
+                onDone={(r) => finishStep('quiz', r)}
+              />
             )}
           </div>
         )}

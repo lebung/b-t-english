@@ -1,3 +1,5 @@
+import { comprehension } from '@shared/evidence'
+import { evidenceRows } from '../evidence'
 // Truyện tương tác (module cinema của desktop) trên điện thoại: trình phát theo cảnh, tiến độ story_progress,
 // thưởng cảnh và kết thúc như CinemaService, truyện AI lưu trong bảng stories.
 // Logic trình phát chép từ src/modules/cinema/contract.ts (file đó không nằm trong project web).
@@ -229,7 +231,20 @@ export function advanceStory(
     now,
     uuid,
   )
-  rows.push(...sceneRec.rows)
+  rows.push(
+    ...sceneRec.rows,
+    ...evidenceRows(
+      cache,
+      comprehension(
+        'cinema',
+        story.id + '#' + scene.id,
+        questions.map((q, i) => input.quizAnswers[i] === q.answerIndex),
+        choice,
+      ),
+      now,
+      sceneRec.rows[0]!.row_key,
+    ),
+  )
   let xp = sceneRec.xp
   if (ending) {
     const storyRec = recordRows(

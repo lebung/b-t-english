@@ -1,3 +1,5 @@
+import { recordEvidence } from '../../../main/kernel/learner/evidence'
+import { answer, patternId, patternKey } from '@shared/evidence'
 // Nghiệp vụ tutor: hội thoại, phản hồi có cấu trúc, bộ nhớ lỗi và XP (không import Electron)
 import type { TutorConversation, TutorStyle } from '@shared/types'
 import { TUTOR_STYLES } from '@shared/types'
@@ -328,13 +330,39 @@ export class TutorService {
         title,
         conversationId,
       ])
+      const ref = `${this.k.cloud.deviceId()}:${user}`
+      if (!corrections.length)
+        recordEvidence(
+          this.k.db,
+          nowIso,
+          answer(
+            'tutor',
+            viaVoice ? 'speaking' : 'writing',
+            viaVoice ? 'speak' : 'write',
+            ref,
+            viaVoice ? 'tutor:speaking' : 'tutor:writing',
+            null,
+            'ai',
+          ),
+        )
       for (const c of corrections) {
-        this.k.learner.recordMistake({
-          category: c.category,
-          pattern: c.pattern,
-          example: c.original,
-          correction: c.correction,
-        })
+        this.k.learner.recordMistake(
+          {
+            category: c.category,
+            pattern: c.pattern,
+            example: c.original,
+            correction: c.correction,
+          },
+          answer(
+            'tutor',
+            viaVoice ? 'speaking' : 'writing',
+            viaVoice ? 'speak' : 'write',
+            ref,
+            patternId(patternKey(c.category, c.pattern)),
+            0,
+            'ai',
+          ),
+        )
       }
       return { user, assistant }
     })

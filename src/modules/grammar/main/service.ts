@@ -1,3 +1,5 @@
+import { grammarAnswer } from '@shared/evidence'
+import { recordEvidence } from '../../../main/kernel/learner/evidence'
 // Logic Grammar Kingdom: độ thành thạo, gợi ý, chấm drill, bài AI
 import type { Cefr, GrammarTopic } from '@shared/content'
 import { CEFR_LEVELS } from '@shared/content'
@@ -262,14 +264,21 @@ export class GrammarService {
   }
 
   // Chấm một lượt drill, lưu kết quả và ghi tiến độ
-  submit(input: { topicId: string; durationSec: number; answers: SubmitAnswer[] }): GrammarSubmitResult {
+  submit(input: {
+    runId?: string
+    topicId: string
+    durationSec: number
+    answers: SubmitAnswer[]
+  }): GrammarSubmitResult {
     const topic = this.topicOrThrow(input.topicId)
     const results: GrammarAnswerResult[] = []
     const wrong: { ex: GrammarExercise; given: string }[] = []
+    const drafts: ReturnType<typeof grammarAnswer>[] = []
     for (const a of input.answers) {
       const ex = topic.exercises.find((e) => e.id === a.exerciseId) ?? a.exercise
       if (!ex) throw new UserError('invalid_input', `Bài tập ${a.exerciseId} không thuộc chủ điểm này.`)
       const correct = checkAnswer(ex, a.given)
+      drafts.push(grammarAnswer(topic.id, ex, correct))
       results.push({ exerciseId: a.exerciseId, given: a.given, correct, expected: ex.answer })
       if (!correct) wrong.push({ ex, given: a.given })
     }
@@ -280,26 +289,41 @@ export class GrammarService {
     const nowIso = this.kernel.now().toISOString()
     const durationSec = Math.round(input.durationSec)
 
-    this.kernel.db.run(
-      `INSERT INTO lesson_attempts(module, content_ref, title, score, duration_sec, details, created_at)
+    this.kernel.db.transaction(() => {
+      if (input.runId && this.kernel.db.value('SELECT 1 FROM evidence_events WHERE id=?', [input.runId + ':0']))
+        throw new UserError('submitted', 'Đã nộp lượt này.')
+      this.kernel.db.run(
+        `INSERT INTO lesson_attempts(module, content_ref, title, score, duration_sec, details, created_at)
        VALUES ('grammar', ?, ?, ?, ?, ?, ?)`,
-      [
-        topic.id,
-        topic.title,
-        score,
-        durationSec,
-        JSON.stringify({ correct, total, wrong: wrong.map((w) => w.ex.id) }),
-        nowIso,
-      ],
-    )
-    for (const w of wrong.slice(0, 10)) {
-      this.kernel.learner.recordMistake({
-        category: 'grammar',
-        pattern: topic.title,
-        example: `${w.ex.prompt} → ${w.given || '(blank)'}`,
-        correction: w.ex.type === 'gap' ? fillGap(w.ex.prompt, w.ex.answer) : w.ex.answer,
-      })
-    }
+        [
+          topic.id,
+          topic.title,
+          score,
+          durationSec,
+          JSON.stringify({ correct, total, wrong: wrong.map((w) => w.ex.id) }),
+          nowIso,
+        ],
+      )
+      let missed = 0
+      for (const [index, draft] of drafts.entries()) {
+        const id = input.runId ? input.runId + ':' + index : undefined
+        const w = draft.outcome === 'wrong' ? wrong[missed++] : null
+        if (!w || missed > 10) {
+          recordEvidence(this.kernel.db, nowIso, draft, id)
+          continue
+        }
+        this.kernel.learner.recordMistake(
+          {
+            category: 'grammar',
+            pattern: topic.title,
+            example: `${w.ex.prompt} → ${w.given || '(blank)'}`,
+            correction: w.ex.type === 'gap' ? fillGap(w.ex.prompt, w.ex.answer) : w.ex.answer,
+          },
+          draft,
+          id,
+        )
+      }
+    })
     const minutes = Math.max(1, Math.min(30, durationSec ? durationSec / 60 : total * 0.4))
     const reward = this.kernel.progress.record({
       type: 'grammar_done',

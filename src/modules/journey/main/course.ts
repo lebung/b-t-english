@@ -1,3 +1,5 @@
+import { unitAnswers } from '@shared/evidence'
+import { recordEvidence } from '../../../main/kernel/learner/evidence'
 // Lộ trình khóa học từ giáo trình Sprigo (MIT); hoàn thành bài lưu trong lesson_attempts
 import packJson from '@content/packs/sprigo-en-syllabus/pack.json'
 import syllabusJson from '@content/packs/sprigo-en-syllabus/syllabus.json'
@@ -356,6 +358,7 @@ export class CourseService {
          VALUES (?, ?, ?, ?, 0, ?, ?)`,
         [UNIT_TEST_MODULE, unit.id, unit.title, score, JSON.stringify({ passed, correct, total: qs.length }), nowIso],
       )
+      for (const draft of unitAnswers(input.unitId, results)) recordEvidence(this.k.db, nowIso, draft)
       if (!passed) return
       const done = this.completedMap()
       for (const l of unit.lessons) {
@@ -449,6 +452,7 @@ export class CourseService {
           nowIso,
         ],
       )
+      for (const draft of unitAnswers(ref, results)) recordEvidence(this.k.db, nowIso, draft)
       if (!passed) return
       const done = this.completedMap()
       for (const l of level.units.flatMap((u) => u.lessons)) {

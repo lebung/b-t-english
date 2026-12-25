@@ -1,3 +1,4 @@
+import { V6_EVIDENCE } from './v6_evidence'
 // Danh sách migration chỉ thêm, không sửa migration đã phát hành
 import fs from 'node:fs'
 import type { AppDatabase } from '../database'
@@ -22,6 +23,7 @@ export const MIGRATIONS: Migration[] = [
   { version: 3, name: 'srs learning steps and module migrations', sql: V3_SRS_LEARNING_STEPS },
   { version: 4, name: 'telegram bot chat memory', sql: V4_TELEGRAM_MESSAGES },
   { version: 5, name: 'multi-device sync outbox and triggers', sql: V5_SYNC_OUTBOX },
+  { version: 6, name: 'evidence events', sql: V6_EVIDENCE },
 ]
 
 // Phiên bản schema mới nhất mà app này hỗ trợ

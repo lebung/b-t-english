@@ -31,10 +31,22 @@ export async function resetModeOnServer(k: Kernel, mode: AppMode): Promise<void>
   }
 }
 
+// Chỉ mở khóa nhật ký khi chính người dùng yêu cầu xóa, trong giao dịch.
+function allowReset(k: Kernel) {
+  const guards = k.db.all<{ name: string; sql: string }>(
+    "SELECT name,sql FROM sqlite_master WHERE type='trigger' AND name GLOB 'istqb_*_no_delete'",
+  )
+  for (const g of guards) k.db.exec(`DROP TRIGGER "${g.name.replaceAll('"', '""')}"`)
+  return () => {
+    for (const g of guards) k.db.exec(g.sql)
+  }
+}
+
 // Xoá dữ liệu chế độ trên máy; trả số dòng đã xoá
 export function resetModeLocally(k: Kernel, mode: AppMode, opts: { dropOutbox: boolean }): number {
   const have = existing(k)
   return k.db.transaction(() => {
+    const restore = mode === 'istqb' ? allowReset(k) : null
     let n = 0
     const dates = k.db
       .all<{ date: string }>(have.has('daily_stats') ? 'SELECT date FROM daily_stats' : 'SELECT 1 WHERE 0')
@@ -46,13 +58,23 @@ export function resetModeLocally(k: Kernel, mode: AppMode, opts: { dropOutbox: b
       const hit = mods.filter((m) => moduleInMode(mode, m))
       if (hit.length) n += k.db.run(`DELETE FROM ${t} WHERE module IN (${hit.map(() => '?').join(', ')})`, hit).changes
     }
-    const touched = [...MODE_TABLES[mode], ...SHARED_MODULE_TABLES]
-    const marks = touched.map(() => '?').join(', ')
-    // Server đã đánh dấu xoá: bỏ hàng chờ đẩy của các bảng này (không thì để lần đăng nhập sau đẩy lệnh xoá)
-    if (opts.dropOutbox && have.has('sync_outbox')) k.db.run(`DELETE FROM sync_outbox WHERE tbl IN (${marks})`, touched)
-    if (have.has('sync_map')) k.db.run(`DELETE FROM sync_map WHERE tbl IN (${marks})`, touched)
+    if (have.has('evidence_events')) {
+      n += k.db.run('DELETE FROM evidence_events WHERE mode=?', [mode]).changes
+      if (opts.dropOutbox)
+        k.db.run(
+          "DELETE FROM sync_outbox WHERE tbl='evidence_events' AND nat_key NOT IN (SELECT id FROM evidence_events)",
+        )
+    }
+    // Giữ hàng chờ và ánh xạ ID của chế độ chưa xóa.
+    for (const t of [...MODE_TABLES[mode], ...SHARED_MODULE_TABLES]) {
+      const shared = (SHARED_MODULE_TABLES as readonly string[]).includes(t)
+      const missing = shared && have.has(t) ? ` AND local_id NOT IN (SELECT CAST(id AS TEXT) FROM ${t})` : ''
+      if (opts.dropOutbox && have.has('sync_outbox')) k.db.run('DELETE FROM sync_outbox WHERE tbl=?' + missing, [t])
+      if (opts.dropOutbox && have.has('sync_map')) k.db.run('DELETE FROM sync_map WHERE tbl=?' + missing, [t])
+    }
     // Chuỗi ngày, XP theo ngày tính lại từ phần còn lại (chế độ khác vẫn giữ ngày học của nó)
     if (mode !== 'english') k.progress.recomputeDerived(dates)
+    restore?.()
     return n
   })
 }
@@ -72,7 +94,9 @@ export function wipeLocalData(k: Kernel): void {
   k.db.exec('PRAGMA foreign_keys = OFF')
   try {
     k.db.transaction(() => {
+      const restore = allowReset(k)
       for (const t of tables) k.db.run(`DELETE FROM ${t}`)
+      restore()
       // Cài đặt học tập (chế độ, mục tiêu…) về mặc định; giữ cờ cấu hình máy chủ
       k.db.run("DELETE FROM app_settings WHERE key NOT LIKE 'flag:cloud.%'")
     })

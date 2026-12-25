@@ -1,3 +1,5 @@
+import { comprehension } from '@shared/evidence'
+import { evidenceRows } from '../evidence'
 // Phiêu lưu đọc trên điện thoại: thư viện, chấm bài, highlight, dấu trang, yêu thích như ReadingService của desktop
 // Ghi reading_history, reading_highlights, bookmarks, favorites, activity_log/xp_events, skill_levels
 import { readingWpm } from '@core/text'
@@ -213,6 +215,7 @@ export function completeRows(
       now,
     ),
   ]
+  rows.push(...evidenceRows(cache, comprehension('reading', passage.id, quiz.correct), now, rows[0]!.row_key))
   const act = activity(
     {
       type: 'reading_done',

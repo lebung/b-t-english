@@ -1,3 +1,5 @@
+import { courseAnswer } from '@shared/evidence'
+import { recordEvidence } from '../../../main/kernel/learner/evidence'
 // Phía main của module journey: đăng ký handler IPC
 import type { Kernel } from '../../../main/kernel'
 import type { IpcRouter } from '../../../main/ipc/router'
@@ -59,6 +61,15 @@ export const journeyMain: ModuleMain = {
 
     router.handle('journey:course', () => course.overview())
     router.handle('journey:courseLesson', ({ id }) => course.lesson(id))
+    router.handle('journey:courseAnswer', ({ id, run, step, item, correct }) => {
+      course.lesson(id)
+      return recordEvidence(
+        kernel.db,
+        kernel.now().toISOString(),
+        courseAnswer(id, step, item, true, correct),
+        run + ':' + step + ':' + item,
+      )
+    })
     router.handle('journey:courseComplete', ({ id, completed }) => course.complete(id, completed))
     router.handle('journey:courseSaveWords', ({ id }) => course.saveWords(id))
     router.handle('journey:unitTest', ({ unitId }) => course.unitTest(unitId))

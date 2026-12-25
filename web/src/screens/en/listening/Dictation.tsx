@@ -45,6 +45,7 @@ export function DictationStage({
   const [check, setCheck] = useState<DictationCheck | null>(null)
   const [gapAnswers, setGapAnswers] = useState<string[]>([])
   const [gapResults, setGapResults] = useState<GapResult[] | null>(null)
+  const [runId, setRunId] = useState(() => crypto.randomUUID())
   const [result, setResult] = useState<SubmitResult | null>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const watch = useStopwatch()
@@ -65,6 +66,7 @@ export function DictationStage({
     setVariant(v)
     setIdx(0)
     setLines(track.lines.map(freshLine))
+    setRunId(crypto.randomUUID())
     setResult(null)
     resetLine()
     watch.reset()
@@ -123,7 +125,7 @@ export function DictationStage({
     const res = submitRows(
       st.cache,
       track,
-      { mode: variant, ...score, speed: player.speed, durationSec: watch.seconds() },
+      { mode: variant, runId, ...score, speed: player.speed, durationSec: watch.seconds() },
       new Date(),
     )
     st.commit(res.rows)

@@ -1,3 +1,5 @@
+import { bookQuiz } from '@shared/evidence'
+import { recordEvidence } from '../../../main/kernel/learner/evidence'
 // Sách của người học: nhập, mục lục, đọc chương và tiến độ từng chương
 import { addDays, localDateKey } from '@core/dates'
 import { cleanInline, readingWpm, textMetrics } from '@core/text'
@@ -863,12 +865,15 @@ export class BookService {
     const score = correct.filter(Boolean).length
     const total = questions.length
     const firstTime = row.quiz_total === null
-    this.k.db.run('UPDATE reading_book_chapters SET quiz_correct = ?, quiz_total = ? WHERE book_id = ? AND idx = ?', [
-      score,
-      total,
-      id,
-      idx,
-    ])
+    this.k.db.transaction(() => {
+      for (const draft of bookQuiz(id, idx, correct)) recordEvidence(this.k.db, this.k.now().toISOString(), draft)
+      this.k.db.run('UPDATE reading_book_chapters SET quiz_correct = ?, quiz_total = ? WHERE book_id = ? AND idx = ?', [
+        score,
+        total,
+        id,
+        idx,
+      ])
+    })
     let skill: SkillLevel | null = null
     if (firstTime)
       skill = this.k.learner.addSkillProgress('reading', Math.round((0.3 + (1.2 * score) / total) * 10) / 10)

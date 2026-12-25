@@ -263,6 +263,7 @@ export default function Lesson() {
     return (
       <LessonSession
         key={`${d.id}-${running.step}-${running.at}`}
+        lessonId={d.id}
         lessonTitle={d.title}
         steps={steps}
         start={running}

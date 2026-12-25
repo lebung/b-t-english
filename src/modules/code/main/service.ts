@@ -1,3 +1,5 @@
+import { answer } from '@shared/evidence'
+import { attemptDetails, recordEvidence } from '../../../main/kernel/learner/evidence'
 // Logic của mode Code: track Exercism, bản nháp, chấm JUnit, hoàn thành, xếp lớp và AI
 import path from 'node:path'
 import { levelFromXp } from '@core/game'
@@ -388,19 +390,39 @@ export class CodeService {
         : practice
           ? practiceXp(practice.difficulty)
           : XP_PER_TASK * e.tasks.length + XP_BONUS
-      this.k.db.run(
-        `INSERT INTO lesson_attempts(module, content_ref, title, score, duration_sec, details, created_at)
+      this.k.db.transaction(() => {
+        const at = this.k.now().toISOString()
+        for (const task of tasks) {
+          if (task.tests.length)
+            recordEvidence(
+              this.k.db,
+              at,
+              answer(
+                'java',
+                'java',
+                'test',
+                slug + ':' + task.id,
+                'java:' + (e.concepts[0] ?? slug),
+                Number(task.passed),
+                'junit',
+                'code',
+              ),
+            )
+        }
+        this.k.db.run(
+          `INSERT INTO lesson_attempts(module, content_ref, title, score, duration_sec, details, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [
-          MODULE,
-          slug,
-          e.name,
-          e.tasks.length ? passed.length / e.tasks.length : allPassed ? 1 : 0,
-          Math.round(durationSec),
-          JSON.stringify({ passed, complete: allPassed, xp }),
-          this.k.now().toISOString(),
-        ],
-      )
+          [
+            MODULE,
+            slug,
+            e.name,
+            e.tasks.length ? passed.length / e.tasks.length : allPassed ? 1 : 0,
+            Math.round(durationSec),
+            JSON.stringify({ passed, complete: allPassed, xp }),
+            at,
+          ],
+        )
+      })
       if (firstCompletion) {
         const reward = this.logActivity(e, durationSec, before.xp, xp)
         const after = this.state()
@@ -451,7 +473,7 @@ export class CodeService {
   }
 
   // Lưu kết quả xếp lớp: các khái niệm đã biết
-  finishPlacement(known: string[]): PlacementResult {
+  finishPlacement(known: string[], answers?: Record<string, boolean>): PlacementResult {
     const valid = [...new Set(known)].filter((c) => TRACK.concepts.some((x) => x.slug === c))
     this.k.db.run(
       `INSERT INTO lesson_attempts(module, content_ref, title, score, duration_sec, details, created_at)
@@ -459,7 +481,7 @@ export class CodeService {
       [
         PLACEMENT_MODULE,
         TRACK.concepts.length ? valid.length / TRACK.concepts.length : 0,
-        JSON.stringify({ known: valid }),
+        attemptDetails(this.k.db, PLACEMENT_MODULE, 'placement', { known: valid, answers }),
         this.k.now().toISOString(),
       ],
     )

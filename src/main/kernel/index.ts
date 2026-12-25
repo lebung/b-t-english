@@ -138,6 +138,8 @@ export async function createKernel(opts: CreateKernelOptions): Promise<Kernel> {
   const cloud = new CloudClient({ keys, settings, fetchImpl: opts.fetchImpl, now, defaults: opts.cloudDefaults })
   // Gắn sau khi kernel tạo xong: kéo dữ liệu sync xong thì báo renderer làm mới
   let onPulled: (what?: 'pull' | 'join', join?: JoinOutcome) => void = () => undefined
+  // Khóa nhật ký phải ổn định cả trước lần đăng nhập đầu tiên.
+  cloud.deviceId()
   // Tạo sau mọi migration để trigger outbox cũng phủ bảng của module (coach_*)
   const sync = new SyncEngine({
     db,

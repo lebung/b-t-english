@@ -60,6 +60,7 @@ export function DictationStage({
   const [checking, setChecking] = useState(false)
   const [checkError, setCheckError] = useState<ApiError | null>(null)
   const [finished, setFinished] = useState(false)
+  const [runId, setRunId] = useState(() => crypto.randomUUID())
   const [result, setResult] = useState<ListeningSubmitResult | undefined>()
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const watch = useStopwatch()
@@ -82,6 +83,7 @@ export function DictationStage({
     setIdx(0)
     setLines(track.lines.map(fresh))
     setFinished(false)
+    setRunId(crypto.randomUUID())
     setResult(undefined)
     resetLine()
     watch.reset()
@@ -104,6 +106,7 @@ export function DictationStage({
       variant === 'gap' ? all.reduce((s, l) => s + l.correct, 0) : all.filter((l) => l.accepted && !l.revealed).length
     const total = variant === 'gap' ? all.reduce((s, l) => s + l.total, 0) : all.length
     const res = await api('listening:submit', {
+      runId,
       trackId: track.id,
       mode: variant,
       correct,

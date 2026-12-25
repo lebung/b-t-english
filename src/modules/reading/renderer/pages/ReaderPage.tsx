@@ -249,8 +249,10 @@ function Reader({ view }: { view: PassageView }) {
       live = false
     }
   }, [result, passage.id])
+  const [runId] = useState(() => crypto.randomUUID())
   const complete = useAction(() =>
     api('reading:complete', {
+      runId,
       id: passage.id,
       seconds: Math.min(4 * 3600, Math.max(1, elapsed)),
       answers: answers.map((a) => (a === null ? -1 : a)),
@@ -342,7 +344,9 @@ function Reader({ view }: { view: PassageView }) {
                 <SavedMarkLegend prefs={prefs} update={updatePrefs} show={showLegend} />
               </div>
               <div className="flex items-start justify-between gap-3">
-                <h1 className="font-display text-display leading-tight font-semibold tracking-tight">{passage.title}</h1>
+                <h1 className="font-display text-display leading-tight font-semibold tracking-tight">
+                  {passage.title}
+                </h1>
                 <div className="flex shrink-0 items-center">
                   <SpeakButton text={passage.title} />
                   <FavoriteButton kind="reading" refId={passage.id} title={passage.title} />

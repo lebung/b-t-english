@@ -1,3 +1,5 @@
+import { bookQuiz } from '@shared/evidence'
+import { evidenceRows } from '../../../lib/evidence'
 // Đọc một chương sách (BookChapterPage + ChapterExtras của desktop): nhớ đoạn đang đọc, chạm từ, tô sáng,
 // đọc to, từ khó (gói CEFR), hoàn thành chương (WPM, XP lần đầu), câu hỏi AI của chương, kể lại
 import {
@@ -194,7 +196,12 @@ function ChapterReader({ data, setData }: { data: Loaded; setData: (d: Loaded) =
         </Card>
         <HardWords body={body.body} bookId={book.id} idx={chapter.idx} />
         <ChapterQuiz data={{ book, chapter: data.chapter, body }} onChanged={setData} />
-        <RetellPanel title={`${book.title} – ${chapter.title}`} body={body.body} cefr={book.cefr} />
+        <RetellPanel
+          passageId={`book:${chapter.bookId}:${chapter.idx}`}
+          title={`${book.title} – ${chapter.title}`}
+          body={body.body}
+          cefr={book.cefr}
+        />
         <BottomBar>
           <div className="grid grid-cols-2 gap-2">
             <Button size="lg" onClick={() => navigate(`/reading/book/${encodeURIComponent(book.id)}`)}>
@@ -306,7 +313,10 @@ function ChapterReader({ data, setData }: { data: Loaded; setData: (d: Loaded) =
         onClose={() => setSentence(null)}
         onBookmark={keepPlace}
       />
-      <Link to={`/reading/book/${encodeURIComponent(book.id)}`} className="block py-2 text-center text-body text-accent">
+      <Link
+        to={`/reading/book/${encodeURIComponent(book.id)}`}
+        className="block py-2 text-center text-body text-accent"
+      >
         Mục lục và sổ tay của sách
       </Link>
     </div>
@@ -379,6 +389,7 @@ function ChapterQuiz({ data, onChanged }: { data: Loaded; onChanged: (d: Loaded)
   const { book, chapter, body } = data
   const [questions, setQuestions] = useState<Question[] | null>(body.quiz)
   const [answers, setAnswers] = useState<number[]>([])
+  const [runId, setRunId] = useState(() => crypto.randomUUID())
   const [checked, setChecked] = useState<QuizChecked | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -398,6 +409,7 @@ function ChapterQuiz({ data, onChanged }: { data: Loaded; onChanged: (d: Loaded)
       await bookDb.putBody({ ...body, quiz: qs }).catch(() => undefined)
       setQuestions(qs)
       setAnswers(qs.map(() => -1))
+      setRunId(crypto.randomUUID())
       setChecked(null)
       onChanged({ book, chapter, body: { ...body, quiz: qs } })
     } catch (e) {
@@ -409,6 +421,9 @@ function ChapterQuiz({ data, onChanged }: { data: Loaded; onChanged: (d: Loaded)
   const check = async () => {
     if (!questions) return
     const res = checkChapterQuiz(useApp.getState().cache, chapter, questions, answers, new Date())
+    res.rows.push(
+      ...evidenceRows(useApp.getState().cache, bookQuiz(chapter.bookId, chapter.idx, res.correct), new Date(), runId),
+    )
     if (res.rows.length) useApp.getState().commit(res.rows)
     await bookDb.putChapter(res.chapter).catch(() => undefined)
     bumpBooks()
@@ -465,6 +480,7 @@ function ChapterQuiz({ data, onChanged }: { data: Loaded; onChanged: (d: Loaded)
                 className="mt-2 w-full"
                 icon={<ListChecks className="size-4" />}
                 onClick={() => {
+                  setRunId(crypto.randomUUID())
                   setChecked(null)
                   setAnswers(questions.map(() => -1))
                 }}

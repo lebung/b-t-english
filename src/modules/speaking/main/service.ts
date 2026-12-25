@@ -1,3 +1,5 @@
+import { answer, production, patternId, patternKey } from '@shared/evidence'
+import { attemptDetails, recordEvidence } from '../../../main/kernel/learner/evidence'
 // Nghiệp vụ Speaking Studio: đề, phiên có số đo, phản hồi AI, nhập vai, lộ trình phát âm
 import type { Cefr, SpeakingPrompt } from '@shared/content'
 import type { ConversationScenario, PronunciationPack } from '@shared/packs'
@@ -188,20 +190,27 @@ export class SpeakingService {
     const transcript = input.transcript?.trim() ? input.transcript.trim() : null
     const measured = measureSpeaking(input.analysis, transcript, input.target?.trim() || null)
     const nowIso = this.k.now().toISOString()
-    const id = this.k.db.run(
-      `INSERT INTO speaking_sessions(mode, prompt_id, prompt, transcript, measured, feedback, provider, created_at)
-       VALUES (?, ?, ?, ?, ?, NULL, NULL, ?)`,
-      [
-        input.mode,
-        input.promptId ?? null,
-        input.prompt.slice(0, 4000),
-        transcript ?? '',
-        JSON.stringify(measured),
-        nowIso,
-      ],
-    ).lastInsertRowid
-    const speakingSeconds = creditedSpeakingSeconds(measured, transcript)
     const score = sessionScore(measured, null)
+    const id = this.k.db.transaction(() => {
+      recordEvidence(
+        this.k.db,
+        this.k.now().toISOString(),
+        production('speaking', input.promptId ?? input.mode, 'measurement', score),
+      )
+      return this.k.db.run(
+        `INSERT INTO speaking_sessions(mode, prompt_id, prompt, transcript, measured, feedback, provider, created_at)
+       VALUES (?, ?, ?, ?, ?, NULL, NULL, ?)`,
+        [
+          input.mode,
+          input.promptId ?? null,
+          input.prompt.slice(0, 4000),
+          transcript ?? '',
+          JSON.stringify(measured),
+          nowIso,
+        ],
+      ).lastInsertRowid
+    })
+    const speakingSeconds = creditedSpeakingSeconds(measured, transcript)
     const minutes = Math.max(0.2, Math.round((Math.max(measured.durationSec, 10) / 60) * 10) / 10)
     const reward = this.k.progress.record({
       type: 'speaking_done',
@@ -244,19 +253,38 @@ export class SpeakingService {
       { level },
     )
     const { mistakePatterns, ...feedback } = res.data
-    this.k.db.run('UPDATE speaking_sessions SET feedback = ?, provider = ? WHERE id = ?', [
-      JSON.stringify(feedback),
-      res.provider,
-      sessionId,
-    ])
-    for (const p of mistakePatterns.slice(0, 3)) {
-      this.k.learner.recordMistake({
-        category: p.category,
-        pattern: p.pattern,
-        example: p.example,
-        correction: p.correction,
-      })
-    }
+    this.k.db.transaction(() => {
+      if (this.session(sessionId).feedback) return
+      recordEvidence(
+        this.k.db,
+        this.k.now().toISOString(),
+        production('speaking', s.promptId ?? s.mode, 'ai', sessionScore(s.measured, feedback)),
+      )
+      this.k.db.run('UPDATE speaking_sessions SET feedback = ?, provider = ? WHERE id = ?', [
+        JSON.stringify(feedback),
+        res.provider,
+        sessionId,
+      ])
+      for (const p of mistakePatterns.slice(0, 3)) {
+        this.k.learner.recordMistake(
+          {
+            category: p.category,
+            pattern: p.pattern,
+            example: p.example,
+            correction: p.correction,
+          },
+          answer(
+            'speaking-error',
+            'speaking',
+            'speak',
+            s.promptId ?? s.mode,
+            patternId(patternKey(p.category, p.pattern)),
+            0,
+            'ai',
+          ),
+        )
+      }
+    })
     return this.session(sessionId)
   }
 
@@ -432,7 +460,7 @@ export class SpeakingService {
         `${m.title} · ${lesson.title}`.slice(0, 200),
         score,
         Math.round(input.durationSec),
-        JSON.stringify({
+        attemptDetails(this.k.db, 'speaking', lesson.id, {
           kind: 'pronunciation',
           type: lesson.type,
           words: input.words ?? [],

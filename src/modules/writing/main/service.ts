@@ -1,3 +1,5 @@
+import { answer, production, patternId, patternKey } from '@shared/evidence'
+import { recordEvidence } from '../../../main/kernel/learner/evidence'
 // Nghiệp vụ Writing Workshop, không import Electron nên test được với kernel trong bộ nhớ
 import type { Cefr, WritingPrompt } from '@shared/content'
 import { CEFR_LEVELS } from '@shared/content'
@@ -157,12 +159,14 @@ export class WritingService {
     const taskType = prompt?.taskType ?? input.taskType
     const promptText = prompt ? prompt.instructions : input.promptText.trim()
     const nowIso = this.k.now().toISOString()
-    const { lastInsertRowid: id } = this.k.db.run(
-      `INSERT INTO writing_submissions(prompt_id, task_type, prompt_text, original_text, self_corrected_text, feedback, metrics, provider, created_at)
+    const { lastInsertRowid: id } = this.k.db.transaction(() => {
+      recordEvidence(this.k.db, nowIso, production('writing', prompt?.id ?? null, 'self', null))
+      return this.k.db.run(
+        `INSERT INTO writing_submissions(prompt_id, task_type, prompt_text, original_text, self_corrected_text, feedback, metrics, provider, created_at)
        VALUES (?, ?, ?, ?, NULL, NULL, ?, NULL, ?)`,
-      [prompt?.id ?? null, taskType, promptText, text, JSON.stringify(metrics), nowIso],
-    )
-
+        [prompt?.id ?? null, taskType, promptText, text, JSON.stringify(metrics), nowIso],
+      )
+    })
     let aiError: AiFailure | null = null
     let score: number | null = null
     if (input.analyze) {
@@ -216,20 +220,32 @@ export class WritingService {
       maxWords: prompt?.maxWords ?? null,
     })
     const feedback = toWritingFeedback(res.data)
-    this.k.db.run('UPDATE writing_submissions SET feedback = ?, provider = ? WHERE id = ?', [
-      JSON.stringify(feedback),
-      res.provider,
-      id,
-    ])
-    this.recordMistakes(res.data.errors)
+    this.k.db.transaction(() => {
+      const first = !this.row(id).feedback
+      if (first)
+        recordEvidence(
+          this.k.db,
+          this.k.now().toISOString(),
+          production('writing', row.prompt_id, 'ai', averageScore(feedback.scores)),
+        )
+      this.k.db.run('UPDATE writing_submissions SET feedback = ?, provider = ? WHERE id = ?', [
+        JSON.stringify(feedback),
+        res.provider,
+        id,
+      ])
+      if (first) this.recordMistakes(res.data.errors, row.prompt_id)
+    })
     return feedback
   }
 
   // Ghi các lỗi lặp vào bộ nhớ lỗi
-  private recordMistakes(errors: FeedbackOutput['errors']): void {
+  private recordMistakes(errors: FeedbackOutput['errors'], ref: string | null): void {
     for (const e of errors.slice(0, 10)) {
       const pattern = e.rule.trim() || `${e.original.trim()} → ${e.correction.trim()}`
-      this.k.learner.recordMistake({ category: e.category, pattern, example: e.original, correction: e.correction })
+      this.k.learner.recordMistake(
+        { category: e.category, pattern, example: e.original, correction: e.correction },
+        answer('writing-error', 'writing', 'write', ref ?? 'free', patternId(patternKey(e.category, pattern)), 0, 'ai'),
+      )
     }
   }
 
@@ -243,10 +259,17 @@ export class WritingService {
   async selfCorrect(input: { id: number; text: string; useAi: boolean }): Promise<WritingSelfCorrectResult> {
     const row = this.row(input.id)
     const revised = input.text.replace(/\r\n/g, '\n').trim()
-    this.k.db.run('UPDATE writing_submissions SET self_corrected_text = ? WHERE id = ?', [revised, input.id])
     const feedback = parseJson<WritingFeedback>(row.feedback)
     const errors = feedback?.errors ?? []
     const { fixed, remaining } = checkFixes(errors, revised)
+    this.k.db.transaction(() => {
+      this.k.db.run('UPDATE writing_submissions SET self_corrected_text = ? WHERE id = ?', [revised, input.id])
+      if (revised !== row.self_corrected_text)
+        recordEvidence(this.k.db, this.k.now().toISOString(), {
+          ...production('writing', row.prompt_id, 'self', errors.length ? fixed.length / errors.length : null),
+          source: 'revision',
+        })
+    })
     const recheck: WritingRecheck = { fixed, remaining, ai: null, aiError: null }
     if (input.useAi && feedback) {
       try {

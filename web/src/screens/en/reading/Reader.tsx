@@ -127,10 +127,13 @@ function PassageReader({
   const bookmark = (para: number) => useApp.getState().commit(bookmarkRows(cache, passage, para, new Date()))
   const toggleFav = () => useApp.getState().commit([toggleFavoriteRow(cache, passage.id, passage.title, new Date())])
 
+  const submitted = useRef(false)
   const submit = () => {
+    if (submitted.current) return
     ra.stop()
     const res = completeRows(cache, passage, seconds, answers, new Date())
     useApp.getState().commit(res.rows)
+    submitted.current = true
     setResult(res)
     setPhase('result')
     textRef.current?.closest('main')?.scrollTo({ top: 0 })
@@ -162,6 +165,7 @@ function PassageReader({
     )
 
   const retry = () => {
+    submitted.current = false
     setAnswers(passage.questions.map(() => -1))
     setResult(null)
     setPhase('read')
@@ -195,7 +199,7 @@ function PassageReader({
           setAnswer={() => undefined}
           checked={result.correct}
         />
-        <RetellPanel title={passage.title} body={passage.body} cefr={passage.cefr} />
+        <RetellPanel passageId={passage.id} title={passage.title} body={passage.body} cefr={passage.cefr} />
         {/* Bước tiếp theo (PLAN UX 4.5): bài gợi ý kế cùng trình độ là nút chính, đọc lại là nút phụ */}
         <BottomBar>
           <div className="flex gap-2">

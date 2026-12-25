@@ -200,6 +200,7 @@ export const grammarContract = {
   'grammar:topic': channel<GrammarTopicView>()(z.object({ id: TopicId })),
   'grammar:submit': channel<GrammarSubmitResult>()(
     z.object({
+      runId: z.uuid().optional(),
       topicId: TopicId,
       durationSec: clampedNumber(0, 4 * 3600).default(0),
       answers: z
