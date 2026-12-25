@@ -2,7 +2,7 @@
 
 Chạy từ thư mục gốc repo: python -I mobile/make_assets.py
 - AppIcon 1024×1024 phủ kín màu xanh của icon (iOS tự bo góc, không nhận icon trong suốt)
-- Splash 2732×2732 nền #202020, icon nhỏ ở giữa
+- Splash 2732×2732 nền #0c141e, icon nhỏ ở giữa
 """
 import sys
 from pathlib import Path
@@ -12,7 +12,7 @@ from PIL import Image
 ROOT = Path(sys.argv[0]).resolve().parents[1]
 SRC = ROOT / "build" / "icon.png"
 XC = ROOT / "mobile" / "ios" / "App" / "App" / "Assets.xcassets"
-BG = (32, 32, 32, 255)
+BG = (12, 20, 30, 255)
 
 
 def on_background(img, size, inner, bg=BG):

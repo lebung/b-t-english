@@ -163,7 +163,7 @@ function NewWords({ words, sourceRef }: { words: NewWord[]; sourceRef: string })
               </button>
               <div className="min-w-0 pt-1.5 text-body">
                 <b>{w.word}</b>
-                {w.ipa && <span className="text-faint"> /{w.ipa.replace(/^\/|\/$/g, '')}/</span>}
+                {w.ipa && <span className="font-mono text-faint"> /{w.ipa.replace(/^\/|\/$/g, '')}/</span>}
                 {w.meaning && <span className="text-muted"> – {w.meaning}</span>}
                 {w.example && <div className="text-caption italic text-faint">{w.example}</div>}
               </div>

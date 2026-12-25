@@ -283,6 +283,7 @@ export default function WordEditor() {
           <div className="grid grid-cols-2 gap-2">
             <Input
               label="Phiên âm"
+              className="font-mono"
               value={d.ipa}
               placeholder="/ˈæk.ses/"
               onChange={(e) => set('ipa', e.target.value)}

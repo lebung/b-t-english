@@ -2,9 +2,9 @@
   "appId": "com.lebung.btenglish",
   "appName": "B&T English",
   "webDir": "../web/dist",
-  "backgroundColor": "#202020",
+  "backgroundColor": "#0c141e",
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#202020"
+    "backgroundColor": "#0c141e"
   }
 }

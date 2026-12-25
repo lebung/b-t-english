@@ -236,6 +236,7 @@ export function WordEditor({
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="IPA">
             <Input
+              className="font-mono"
               value={d.ipa}
               maxLength={80}
               onChange={(e) => set('ipa', e.target.value)}

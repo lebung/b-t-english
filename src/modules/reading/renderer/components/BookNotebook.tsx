@@ -154,7 +154,7 @@ function Notebook({ nb, L, onChanged }: { nb: BookNotebook; L: ReturnType<typeof
                 <div className="min-w-0 flex-1">
                   <p>
                     <span className="font-semibold">{w.word}</span>
-                    {w.ipa && <span className="ml-2 text-caption text-muted">{w.ipa}</span>}
+                    {w.ipa && <span className="ml-2 font-mono text-caption text-muted">{w.ipa}</span>}
                     <span className="ml-2 text-body">{w.meaningVi}</span>
                   </p>
                   {w.example && <p className="mt-0.5 line-clamp-2 text-caption text-muted italic">{w.example}</p>}

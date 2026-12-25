@@ -98,7 +98,7 @@ export function HardWordsPanel({
                 )}
               </span>
             </div>
-            {w.ipa && <div className="text-caption text-faint">/{w.ipa.replace(/^\/|\/$/g, '')}/</div>}
+            {w.ipa && <div className="font-mono text-caption text-faint">/{w.ipa.replace(/^\/|\/$/g, '')}/</div>}
             <div className="mt-1 text-muted">{w.vi.join('; ')}</div>
             {w.count > 1 && (
               <div className="mt-1 text-caption text-faint">

@@ -158,8 +158,10 @@
   --color-stage-ink: var(--stage-ink);
   --color-stage-muted: var(--stage-muted);
   /* Be Vietnam Pro đứng đầu cho chữ Việt đồng nhất trên Windows/iPhone; giữ font hệ thống dự phòng. */
-  --font-sans: 'Be Vietnam Pro', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', sans-serif;
-  --font-display: 'Be Vietnam Pro', 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', sans-serif;
+  --font-sans:
+    'Be Vietnam Pro', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', sans-serif;
+  --font-display:
+    'Be Vietnam Pro', 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', sans-serif;
   /* Phiên âm IPA dùng font hệ thống riêng (Be Vietnam Pro không có ký tự IPA). */
   --font-mono: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', sans-serif;
   /* Mã nguồn (câu hỏi Java, ví dụ trong bài học) */
