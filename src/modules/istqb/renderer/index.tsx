@@ -93,7 +93,7 @@ export const istqbRenderer: ModuleRenderer = {
       mode: 'istqb',
     },
   ],
-  // ISTQB: xanh chàm, dấu tích hổ phách dưới B&T, tiêu đề Bahnschrift
+  // ISTQB: tím chàm, dấu tích hổ phách dưới B&T; dùng font tiêu đề chung (Be Vietnam Pro)
   modeHome: {
     mode: 'istqb',
     path: '/istqb',
@@ -106,8 +106,7 @@ export const istqbRenderer: ModuleRenderer = {
       tag: { en: 'Software testing exam', vi: 'Luyện thi kiểm thử' },
       icon: BookCheck,
       accent: MODE_ACCENTS.istqb,
-      brand: { bg: '#4B3FB8', mark: '#FFC857', marks: [{ d: 'M60 200 L88 222 L150 182', width: 16 }] },
-      displayFont: "Bahnschrift, 'Segoe UI Variable Display', 'Segoe UI', sans-serif",
+      brand: { bg: '#362A7A', mark: '#FFC857', marks: [{ d: 'M60 200 L88 222 L150 182', width: 16 }] },
     },
     // Khung theo chế độ (PLAN 3.3): phím của màn thi và trang kết quả; không có thẻ ôn, chưa có Yêu thích
     shell: {

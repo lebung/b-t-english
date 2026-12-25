@@ -90,7 +90,7 @@ export function WordRow({ item, now }: { item: VocabItem; now: Date }) {
         <div className="flex items-center gap-1.5">
           <span className="truncate font-semibold">{item.word}</span>
           {item.isFavorite && <Star className="size-3.5 shrink-0 fill-warning text-warning" />}
-          {item.ipa && <span className="truncate text-caption text-faint">{item.ipa}</span>}
+          {item.ipa && <span className="truncate font-mono text-caption text-faint">{item.ipa}</span>}
         </div>
         <div className="truncate text-body text-muted">{item.meaningVi || item.meaningEn || '—'}</div>
       </div>

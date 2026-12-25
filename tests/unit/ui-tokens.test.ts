@@ -100,13 +100,6 @@ const DESKTOP_ONLY = [
   '--chevron',
   '--display-font',
   '--shadow-flyout',
-  // Tên bo góc cũ (PLAN 4.4): điện thoại đã xóa ở GĐ6 6.1; máy tính chỉ còn md/lg/2xl tạm cho TutorAnswer.tsx (phiên khác)
-  '--radius-sm',
-  '--radius-md',
-  '--radius-lg',
-  '--radius-xl',
-  '--radius-2xl',
-  '--radius-3xl',
   // Ô chọn màu nhấn ở Cài đặt máy tính (PLAN 3.8); điện thoại không có bộ chọn màu nhấn
   '--swatch-',
 ]
@@ -139,27 +132,50 @@ describe('token dùng chung giữa máy tính và điện thoại', () => {
     })
   }
 
-  // Bo góc chỉ so tên theo vai trò: tên cũ (sm…3xl) mỗi bản xóa ở GĐ6 theo tiến độ riêng (việc 6.1)
+  for (const sel of [
+    ":root[data-mode='istqb']",
+    ":root[data-mode='code']",
+    ":root[data-theme='light'][data-mode='istqb']",
+    ":root[data-theme='light'][data-mode='code']",
+  ]) {
+    it(`chế độ ${sel}: cùng nền và nhóm stage giữa hai bản`, () => {
+      // Máy tính đặt --accent inline từ modeAccents.ts; các token còn lại phải khớp nhau
+      expect(compareTokens(block(desk, sel), block(phone, sel), (k) => k !== '--accent')).toEqual([])
+    })
+  }
+
   it('@theme: cùng ánh xạ màu, bo góc theo vai trò, bóng', () => {
-    const keep = (k: string) => /^--(color-|shadow-|radius-(control|card)$)/.test(k)
+    const keep = (k: string) => /^--(color-|shadow-|radius-(control|card|stage)$)/.test(k)
     expect(compareTokens(theme(desk), theme(phone), keep)).toEqual([])
   })
 
-  it('bo góc theo vai trò: control 4px, card 8px (PLAN 4.4)', () => {
+  it('bo góc theo vai trò: control 10px, card 16px, stage 24px (2.0)', () => {
     for (const b of [desk, phone]) {
       const t = theme(b)
-      expect(t.get('--radius-control')).toBe('4px')
-      expect(t.get('--radius-card')).toBe('8px')
+      expect(t.get('--radius-control')).toBe('10px')
+      expect(t.get('--radius-card')).toBe('16px')
+      expect(t.get('--radius-stage')).toBe('24px')
     }
   })
 
-  it('điện thoại: chỉ còn bo góc theo vai trò, thang bo góc mặc định của Tailwind đã xóa (GĐ6 6.1)', () => {
-    const t = theme(phone)
-    expect([...t.keys()].filter((k) => /^--radius-[\w-]+$/.test(k)).sort()).toEqual(['--radius-card', '--radius-control'])
-    expect(t.get('--radius-*')).toBe('initial')
+  it('cả hai bản: chỉ còn bo góc theo vai trò, thang bo góc mặc định của Tailwind đã xóa', () => {
+    for (const b of [desk, phone]) {
+      const t = theme(b)
+      expect([...t.keys()].filter((k) => /^--radius-[\w-]+$/.test(k)).sort()).toEqual([
+        '--radius-card',
+        '--radius-control',
+        '--radius-stage',
+      ])
+      expect(t.get('--radius-*')).toBe('initial')
+    }
   })
 
-  it('--font-sans của điện thoại vẫn có -apple-system (iPhone không có Segoe UI)', () => {
+  it('font: Be Vietnam Pro cho giao diện, --font-mono giữ font hệ thống cho IPA, điện thoại còn -apple-system', () => {
+    for (const b of [desk, phone]) {
+      const t = theme(b)
+      expect(t.get('--font-sans')).toMatch(/^'Be Vietnam Pro'/)
+      expect(t.get('--font-mono')).not.toContain('Be Vietnam Pro')
+    }
     expect(theme(phone).get('--font-sans')).toContain('-apple-system')
   })
 })
@@ -214,15 +230,12 @@ const PHONE_ROLES: Record<string, Role> = {
   tab: [11, 14],
 }
 
-// Máy tính: text-xs/sm còn khai báo tạm cho TutorAnswer.tsx (phiên khác đang sửa, xem styles.css); không phải vai trò
-const DESKTOP_LEGACY_TEXT = ['xs', 'sm']
-
 const roles = (b: Blocks) => {
   const t = theme(b)
   const names = new Set<string>()
   for (const k of t.keys()) {
     const m = /^--text-([\w-]+?)(?:--[\w-]+)?$/.exec(k)
-    if (m?.[1] && !(b === desk && DESKTOP_LEGACY_TEXT.includes(m[1]))) names.add(m[1])
+    if (m?.[1]) names.add(m[1])
   }
   return { t, names: [...names].sort() }
 }
@@ -256,16 +269,12 @@ describe('thang chữ theo vai trò', () => {
     expect(read('web/src/styles.css')).toMatch(/@theme static \{\s*--text-\*:\s*initial;/)
   })
 
-  it('máy tính (GĐ6 6.1): @theme xóa cỡ Tailwind mặc định và tên bo góc cũ, chỉ còn chỗ tạm của TutorAnswer', () => {
+  it('máy tính: @theme xóa cỡ Tailwind mặc định và tên bo góc cũ (đã dọn token tạm TutorAnswer)', () => {
     const t = theme(desk)
     expect(t.get('--text-*')).toBe('initial')
     expect(t.get('--radius-*')).toBe('initial')
-    const radius = [...t.keys()].filter((k) => /^--radius-[\w-]+$/.test(k)).sort()
-    expect(radius).toEqual(['--radius-2xl', '--radius-card', '--radius-control', '--radius-lg', '--radius-md'])
-    // Cỡ tạm bằng đúng vai trò tương ứng (xs = caption, sm = body); bo góc tạm bằng control/card
-    expect(t.get('--text-xs')).toBe(t.get('--text-caption'))
-    expect(t.get('--text-sm')).toBe(t.get('--text-body'))
-    expect([t.get('--radius-md'), t.get('--radius-lg'), t.get('--radius-2xl')]).toEqual(['4px', '4px', '8px'])
+    expect(t.has('--text-xs')).toBe(false)
+    expect(t.has('--text-sm')).toBe(false)
   })
 
   it('điện thoại mức "Nhỏ" (gốc 14,4px): chữ không dưới 12px, ô nhập (body-lg) không dưới 16px', () => {

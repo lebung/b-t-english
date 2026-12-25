@@ -96,7 +96,7 @@ export default function VocabDictionary() {
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
                     <span className="font-semibold">{e.word}</span>
-                    {e.ipa && <span className="truncate text-caption text-faint">{e.ipa}</span>}
+                    {e.ipa && <span className="truncate font-mono text-caption text-faint">{e.ipa}</span>}
                   </span>
                   <span className="block truncate text-body text-muted">{e.meaningVi}</span>
                 </span>

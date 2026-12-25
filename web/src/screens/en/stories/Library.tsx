@@ -1,13 +1,13 @@
 // Thư viện truyện tương tác: xem tiếp, lọc, yêu thích, xóa truyện AI, tạo truyện bằng AI
 import { Film, Play, Trash2, WandSparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { CEFR_LEVELS, CinemaStorySchema, STORY_GENRES, type Cefr } from '@shared/content'
 import { aboveLevel, continueLabel, pickLibraryItems } from '@shared/library'
-import { ContinueCard, LibraryHeader, LibraryRow, type RowStatus } from '../../../components/Library'
+import { ContinueCard, LibraryHeader, type RowStatus } from '../../../components/Library'
 import { usePageTitle } from '../../../components/Page'
-import { Button, Empty, Input, ListCard, Notice, Segmented, Sheet } from '../../../components/ui'
+import { Button, Card, Chip, Empty, Input, Notice, Segmented, Sheet } from '../../../components/ui'
 import { aiErrorText, askAi } from '../../../lib/ai'
 import { needsNetwork, useOnline } from '@shared/useOnline'
 import { skillLevel } from '../../../lib/en-media/common'
@@ -196,17 +196,16 @@ export default function StoryLibrary() {
               : 'Không có truyện nào khớp bộ lọc. Thử bộ lọc khác.'}
         </Empty>
       ) : (
-        <ListCard>
+        <div className="grid gap-3">
           {shown.map((item) => (
             <StoryRow
               key={item.story.id}
               item={item}
               above={aboveLevel(item.story.cefr, myLevel)}
-              onOpen={() => open(item.story.id)}
               onDelete={() => setDeleting(item)}
             />
           ))}
-        </ListCard>
+        </div>
       )}
       <p className="px-1 text-caption text-muted">
         Nghe lời thoại, trả lời câu hỏi, chọn câu nói của bạn và thay đổi cái kết.
@@ -234,18 +233,8 @@ export default function StoryLibrary() {
 const storyMeta = ({ story, source }: LibraryItem) =>
   [genreMeta(story.genre).vi, `${story.scenes.length} cảnh`, source === 'ai' ? 'AI' : ''].filter(Boolean).join(' · ')
 
-// Một truyện dạng hàng gọn (p-en-b-16): poster nhỏ 96×56, tên, thể loại, trạng thái chỉ khi đã xem
-function StoryRow({
-  item,
-  above,
-  onOpen,
-  onDelete,
-}: {
-  item: LibraryItem
-  above: boolean
-  onOpen: () => void
-  onDelete: () => void
-}) {
+// Thẻ truyện với bìa tranh 16:9 ở đầu (cắt theo góc thẻ), thể loại chỉ còn chữ
+function StoryRow({ item, above, onDelete }: { item: LibraryItem; above: boolean; onDelete: () => void }) {
   const { story, progress: p, source } = item
   const start = sceneById(story, story.startSceneId)
   const status: RowStatus | null =
@@ -255,35 +244,47 @@ function StoryRow({
         ? { label: p.completedAt ? 'Đã xem hết' : `Cảnh ${p.path.length}`, tone: p.completedAt ? 'success' : 'accent' }
         : null
   return (
-    <LibraryRow
-      title={story.title}
-      cefr={story.cefr}
-      above={above}
-      meta={storyMeta(item)}
-      status={status}
-      onOpen={onOpen}
-      testId={`cinema-story-${story.id}`}
-      leading={
-        <Poster
-          title=""
-          genre={story.genre}
-          backdrop={start?.backdrop ?? 'city-night'}
-          mood={start?.mood}
-          // Ảnh minh họa: cỡ chữ lớn ở màn hẹp thì ẩn để tên truyện còn chỗ (PLAN UX 6.5; 125px ảnh chỉ chừa 32px cho chữ)
-          className="h-14 w-24 shrink-0 rounded-control in-data-font-large:max-[359px]:hidden"
-        />
-      }
-      trailing={
-        <>
-          <FavoriteButton kind="story" refId={story.id} title={story.title} />
-          {source === 'ai' && (
-            <IconBtn label="Xóa truyện" onClick={onDelete}>
-              <Trash2 className="size-5" />
-            </IconBtn>
-          )}
-        </>
-      }
-    />
+    <Card padding="none" className="relative flex flex-col overflow-hidden" data-ui="library-row">
+      <Poster
+        title=""
+        genre={story.genre}
+        backdrop={start?.backdrop ?? null}
+        mood={start?.mood}
+        className="aspect-video w-full shrink-0"
+      />
+      <div className="p-3">
+        <div className="flex min-h-8 items-center gap-2">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 text-caption text-muted">
+            <Chip tone="accent">{story.cefr}</Chip>
+            {above && <Chip tone="warning">Trên trình độ</Chip>}
+            <span className="truncate">{storyMeta(item)}</span>
+          </div>
+          <div className="relative z-10 -my-1 -mr-1 flex shrink-0 items-center">
+            <FavoriteButton kind="story" refId={story.id} title={story.title} />
+            {source === 'ai' && (
+              <IconBtn label="Xóa truyện" onClick={onDelete}>
+                <Trash2 className="size-5" />
+              </IconBtn>
+            )}
+          </div>
+        </div>
+        <h3 className="mt-1 text-body-lg leading-snug font-semibold">
+          <Link
+            to={`/stories/${story.id}`}
+            data-testid={`cinema-story-${story.id}`}
+            className="block outline-none after:absolute after:inset-0 after:z-1 after:rounded-card focus-visible:after:outline-2 focus-visible:after:outline-offset-1 focus-visible:after:outline-text"
+          >
+            <span className="line-clamp-2">{story.title}</span>
+          </Link>
+        </h3>
+        <p className="mt-1 line-clamp-2 text-body text-muted">{story.synopsisVi}</p>
+        {status && (
+          <div className="mt-2">
+            <Chip tone={status.tone ?? 'neutral'}>{status.label}</Chip>
+          </div>
+        )}
+      </div>
+    </Card>
   )
 }
 

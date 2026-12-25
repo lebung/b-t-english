@@ -192,7 +192,7 @@ export default function VocabLevels() {
                 >
                   <span className="flex flex-wrap items-baseline gap-x-2">
                     <span className="font-display text-body-lg font-semibold">{w.word}</span>
-                    {w.ipa && <span className="text-body text-muted">{w.ipa}</span>}
+                    {w.ipa && <span className="font-mono text-body text-muted">{w.ipa}</span>}
                     <span className="text-caption italic text-faint">{posLabel(w.pos)}</span>
                   </span>
                   <span className="block text-body text-muted">{w.meaningsVi.join('; ')}</span>

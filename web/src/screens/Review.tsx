@@ -162,7 +162,7 @@ export function Review() {
         <div className="mt-6 flex flex-col items-center text-center">
           <div className="text-display font-semibold break-words">{v.word}</div>
           <div className="mt-1 flex items-center gap-2 text-muted">
-            {v.ipa && <span>/{v.ipa.replace(/^\/|\/$/g, '')}/</span>}
+            {v.ipa && <span className="font-mono">/{v.ipa.replace(/^\/|\/$/g, '')}/</span>}
             {posLabel(v.pos) && <span className="text-body text-faint italic">{posLabel(v.pos)}</span>}
             <button
               onClick={() => speak(v.word)}

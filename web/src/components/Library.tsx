@@ -47,7 +47,7 @@ export function ContinueCard({
   actionTestId?: string
 }) {
   return (
-    <Card tone="accent" data-testid={testId} data-ui="continue-card">
+    <Card tone="accent" className="overflow-hidden" data-testid={testId} data-ui="continue-card">
       <div className="text-footnote font-semibold text-accent">{label}</div>
       <h2
         className="mt-1 line-clamp-2 text-body font-semibold [overflow-wrap:anywhere]"

@@ -7,14 +7,16 @@ import {
   AiBadge,
   ContinueCard,
   FavoriteButton,
-  LibraryCard,
   LibraryHeader,
   aboveLevel,
   continueLabel,
   pickLibraryItems,
 } from '@/components/learning'
 import {
+  Badge,
   Button,
+  Card,
+  CefrBadge,
   ConfirmDialog,
   EmptyState,
   ErrorState,
@@ -28,6 +30,7 @@ import {
   OfflineNote,
   SegmentedControl,
   Select,
+  StretchedButton,
   useNet,
 } from '@/components/ui'
 import { useL, useTx } from '@/i18n'
@@ -230,7 +233,7 @@ export default function LibraryPage() {
               }
             />
           ) : (
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2">
               {stories.map((s) => (
                 <StoryCard
                   key={s.id}
@@ -267,8 +270,7 @@ export default function LibraryPage() {
   )
 }
 
-// Một truyện dạng hàng gọn (d-en-receptive-08/p-en-b-16): ảnh nhỏ bên trái thay poster cao, thể loại · số cảnh,
-// trạng thái chỉ khi đã xem (cảnh đang xem hoặc kiểu kết)
+// Thẻ truyện với bìa tranh 16:9 ở đầu (cắt theo góc thẻ), thể loại chỉ còn chữ
 function StoryCard({
   story,
   above,
@@ -285,56 +287,70 @@ function StoryCard({
   const g = genreMeta(story.genre)
   const p = story.progress
   const done = !!p?.completedAt
+  const status =
+    done && p?.endingType
+      ? {
+          tone: ENDING_TONE[p.endingType],
+          label:
+            p.endingType === 'good'
+              ? L('Good ending', 'Kết có hậu')
+              : p.endingType === 'neutral'
+                ? L('Neutral ending', 'Kết bình thường')
+                : L('Bad ending', 'Kết chưa vui'),
+        }
+      : p
+        ? { tone: 'accent' as const, label: L(`Scene ${p.path.length}`, `Đang xem · cảnh ${p.path.length}`) }
+        : null
   return (
-    <LibraryCard
-      testId={`cinema-story-${story.id}`}
-      title={story.title}
-      cefr={story.cefr}
-      above={above}
-      kind={
-        <>
-          {tx(g)}
-          {story.source === 'ai' && <AiBadge estimated={false} />}
-        </>
-      }
-      leading={
-        <Poster
-          title=""
-          genre={story.genre}
-          backdrop={story.startBackdrop}
-          mood={story.startMood}
-          className="h-16 w-24 rounded-control"
-        />
-      }
-      description={L(story.synopsisEn, story.synopsisVi)}
-      meta={L(`${story.sceneCount} scenes`, `${story.sceneCount} cảnh`)}
-      status={
-        done && p?.endingType
-          ? {
-              tone: ENDING_TONE[p.endingType],
-              label:
-                p.endingType === 'good'
-                  ? L('Good ending', 'Kết có hậu')
-                  : p.endingType === 'neutral'
-                    ? L('Neutral ending', 'Kết bình thường')
-                    : L('Bad ending', 'Kết chưa vui'),
-            }
-          : p
-            ? { tone: 'accent', label: L(`Scene ${p.path.length}`, `Đang xem · cảnh ${p.path.length}`) }
-            : null
-      }
-      trailing={
-        <>
-          <FavoriteButton kind="story" refId={story.id} title={story.title} />
-          {story.source === 'ai' && (
-            <IconButton label={L('Delete', 'Xóa')} onClick={onDelete}>
-              <Trash2 className="size-4" />
-            </IconButton>
+    <Card
+      interactive
+      padding="none"
+      className="relative flex h-full flex-col overflow-hidden"
+      data-ui="library-card"
+      data-testid={`cinema-story-${story.id}`}
+    >
+      <Poster
+        title=""
+        genre={story.genre}
+        backdrop={story.startBackdrop}
+        mood={story.startMood}
+        className="aspect-video w-full shrink-0"
+      />
+      <div className="flex flex-1 flex-col p-4">
+        <div className="flex min-h-7 items-center gap-2">
+          <div className="flex min-w-0 flex-1 items-center gap-2 text-caption text-muted">
+            <CefrBadge level={story.cefr} className="shrink-0" />
+            {above && <span className="shrink-0 font-medium text-warning">{L('Above level', 'Trên trình độ')}</span>}
+            <span className="min-w-0 truncate">{tx(g)}</span>
+            {story.source === 'ai' && <AiBadge estimated={false} />}
+          </div>
+          <div className="relative z-10 -my-1 -mr-1 flex shrink-0 items-center">
+            <FavoriteButton kind="story" refId={story.id} title={story.title} />
+            {story.source === 'ai' && (
+              <IconButton label={L('Delete', 'Xóa')} onClick={onDelete}>
+                <Trash2 className="size-4" />
+              </IconButton>
+            )}
+          </div>
+        </div>
+        <h3 className="mt-1 text-body-lg leading-snug font-semibold">
+          <StretchedButton onClick={onOpen} className="block w-full">
+            <span className="line-clamp-2">{story.title}</span>
+          </StretchedButton>
+        </h3>
+        <p className="mt-1 line-clamp-2 text-body text-muted">{L(story.synopsisEn, story.synopsisVi)}</p>
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+          <span className="min-w-0 truncate text-caption text-muted">
+            {L(`${story.sceneCount} scenes`, `${story.sceneCount} cảnh`)}
+          </span>
+          {status && (
+            <Badge tone={status.tone} className="shrink-0">
+              {status.label}
+            </Badge>
           )}
-        </>
-      }
-      onOpen={onOpen}
-    />
+        </div>
+      </div>
+    </Card>
   )
 }
 

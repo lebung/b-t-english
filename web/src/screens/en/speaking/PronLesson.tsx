@@ -428,7 +428,8 @@ function WordDrill({ view: lessonView }: { view: PronLessonDetail }) {
               </div>
               <AlignmentView alignment={res.estimate.alignment} />
               <p className="text-body text-muted">
-                Nhận dạng là: “{res.estimate.transcript || '…'}” · /{res.estimate.heardIpa}/
+                Nhận dạng là: “{res.estimate.transcript || '…'}” ·{' '}
+                <span className="font-mono">/{res.estimate.heardIpa}/</span>
                 {res.estimate.confidence === 'low' && <span className="ml-1 text-faint">(độ tin cậy thấp)</span>}
               </p>
               {res.estimate.tipVi && (

@@ -39,7 +39,7 @@ export const GENRES: Record<Genre, { en: string; vi: string; icon: LucideIcon; f
 
 export const genreMeta = (g: string) => GENRES[g as Genre] ?? GENRES['real-life']
 
-// Poster: nền cảnh mở đầu, thanh tiêu đề và icon thể loại
+// Poster: bìa toàn cảnh 16:9 không che ô biểu tượng; thiếu cảnh (truyện AI cũ) dùng mảng màu đặc theo thể loại
 export function Poster({
   title,
   genre,
@@ -50,23 +50,33 @@ export function Poster({
 }: {
   title: string
   genre: string
-  backdrop: BackdropId
+  backdrop?: BackdropId | null
   mood?: Mood
   className?: string
   children?: ReactNode
 }) {
   const g = genreMeta(genre)
-  const Icon = g.icon
   return (
-    <div className={cx('relative isolate overflow-hidden bg-black', className)}>
-      <Backdrop backdrop={backdrop} mood={mood} still />
-      <div
-        className="absolute top-3 left-3 flex size-9 items-center justify-center rounded-control text-white"
-        style={{ background: g.from }}
-      >
-        <Icon className="size-5" />
-      </div>
-      {/* Ảnh nhỏ không tên (hàng thư viện) thì bỏ dải tên */}
+    <div
+      className={cx('relative isolate overflow-hidden', backdrop ? 'bg-black' : undefined, className)}
+      style={backdrop ? undefined : { background: g.to }}
+    >
+      {backdrop ? (
+        <Backdrop backdrop={backdrop} mood={mood} still />
+      ) : (
+        <svg
+          viewBox="0 0 1600 900"
+          preserveAspectRatio="xMidYMid slice"
+          className="absolute inset-0 size-full"
+          aria-hidden="true"
+        >
+          <rect x="0" y="610" width="1600" height="290" fill="#000000" opacity="0.22" />
+          <circle cx="1260" cy="240" r="110" fill="#ffffff" opacity="0.12" />
+          <rect x="140" y="340" width="380" height="270" rx="18" fill="#ffffff" opacity="0.08" />
+          <rect x="590" y="420" width="260" height="190" rx="18" fill="#ffffff" opacity="0.06" />
+        </svg>
+      )}
+      {/* Bìa nhỏ không tên (thẻ thư viện) thì bỏ dải tên */}
       {title && (
         <div className="absolute inset-x-0 bottom-0 bg-black/65 px-4 py-3">
           <div className="font-display text-subtitle leading-tight font-semibold text-white">{title}</div>

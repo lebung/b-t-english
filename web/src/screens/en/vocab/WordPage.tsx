@@ -54,7 +54,7 @@ export default function WordPage() {
           <div className="min-w-0 flex-1">
             <h1 className="break-words font-display text-title font-semibold">{item.word}</h1>
             <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-body text-muted">
-              {item.ipa && <span>{item.ipa}</span>}
+              {item.ipa && <span className="font-mono">{item.ipa}</span>}
               {posLabel(item.pos) && <span className="italic">{posLabel(item.pos)}</span>}
               {item.cefr && <Chip tone="accent">{item.cefr}</Chip>}
               {item.topic && <Chip>{wordTopic(item.topic)}</Chip>}

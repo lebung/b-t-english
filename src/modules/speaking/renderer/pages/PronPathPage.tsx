@@ -209,7 +209,7 @@ function NoBreakIpa({ text }: { text: string }) {
     <>
       {text.split(/(\/[^/\s]+\/)/).map((part, i) =>
         i % 2 ? (
-          <span key={i} className="whitespace-nowrap">
+          <span key={i} className="font-mono whitespace-nowrap">
             {part}
           </span>
         ) : (

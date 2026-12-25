@@ -105,7 +105,7 @@ function createWindow() {
     // Kích thước tính cho vùng nội dung (không gồm khung cửa sổ): nhỏ nhất đúng 1024×680 như harness và e2e đo
     useContentSize: true,
     show: false,
-    backgroundColor: '#202020',
+    backgroundColor: '#0c141e',
     title: 'B&T English',
     autoHideMenuBar: true,
     ...(e2eHidden ? { opacity: 0, skipTaskbar: true, focusable: false } : {}),

@@ -50,7 +50,7 @@ export const codeRenderer: ModuleRenderer = {
       mode: 'code',
     },
   ],
-  // Lập trình: xanh terminal, dấu nhắc ">_" dưới B&T, tiêu đề đơn cách
+  // Lập trình: xanh ngọc sâu, dấu nhắc ">_" dưới B&T; dùng font tiêu đề chung (mã nguồn vẫn dùng font code)
   modeHome: {
     mode: 'code',
     path: '/code',
@@ -64,14 +64,13 @@ export const codeRenderer: ModuleRenderer = {
       icon: Code2,
       accent: MODE_ACCENTS.code,
       brand: {
-        bg: '#0E7A4E',
-        mark: '#8AF0BD',
+        bg: '#0D4F4C',
+        mark: '#68DFD7',
         marks: [
           { d: 'M56 188 L80 204 L56 220', width: 14 },
           { d: 'M100 220 H150', width: 14 },
         ],
       },
-      displayFont: "'Cascadia Code', 'Cascadia Mono', Consolas, 'Segoe UI Variable Display', monospace",
     },
     // Khung theo chế độ (PLAN 3.3): không có thẻ ôn (Ctrl+R không kéo sang Tiếng Anh), chưa có Yêu thích
     shell: {

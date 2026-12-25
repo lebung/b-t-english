@@ -109,7 +109,7 @@ export function WordSheet({ target, level, onClose }: { target: WordTarget | nul
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1 text-body text-muted">
-              {entry.ipa && entry.ipa !== '-' && <span className="mr-2">{entry.ipa}</span>}
+              {entry.ipa && entry.ipa !== '-' && <span className="mr-2 font-mono">{entry.ipa}</span>}
               {posLabel(entry.pos) && <span className="mr-2 italic">{posLabel(entry.pos)}</span>}
               {entry.cefr && <Chip tone="accent">{entry.cefr}</Chip>}
             </div>

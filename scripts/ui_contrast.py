@@ -12,6 +12,7 @@ import sys
 NEED_TEXT = 4.5
 NEED_UI = 3.0
 SURFACES = ("bg", "layer", "surface", "surface-2", "surface-3")
+MODES = ("english", "istqb", "code")
 BADGE_ALPHA = 0.15  # bg-success/15 … trong Badge
 CEFR_ALPHA = 0.16  # .cefr-* trong styles.css
 DESKTOP_USER_ACCENTS = ("ember", "jade", "royal", "sunset")
@@ -110,7 +111,7 @@ def theme_tokens(css):
                     accents["light" if is_light else "dark"][acc.group(1)] = decls["--accent"]
                 continue
             if mode:
-                modes["light" if is_light else "dark"][mode.group(1)] = decls
+                modes["light" if is_light else "dark"].setdefault(mode.group(1), {}).update(decls)
                 continue
             if is_light:
                 light.update(decls)
@@ -208,62 +209,83 @@ def check(root):
         if plat == "phone" and not css_modes["dark"]:
             notes.append("điện thoại chưa có luật data-mode: kiểm theo màu nhấn đích của từng chế độ")
         for theme in ("dark", "light"):
-            tok = themes[theme]
-            surf = {k: resolve(tok, "--" + k) for k in SURFACES}
-            # 1) chữ text/muted/faint trên 5 nền
-            for fgn in ("text", "muted", "faint"):
-                fg = resolve(tok, "--" + fgn)
-                for k, bg in surf.items():
-                    add("text", plat, theme, fgn, k, over(fg, bg), bg, NEED_TEXT)
-            # 2) huy hiệu nền nhạt (và CEFR, chỉ máy tính) trên surface, layer
-            badge = [(n, resolve(tok, "--" + n), BADGE_ALPHA) for n in ("success", "warning", "danger")]
-            badge += [(n[2:], resolve(tok, n), CEFR_ALPHA) for n in sorted(tok) if n.startswith("--cefr-")]
-            for n, c, a in badge:
-                if c is None:
-                    continue
-                for k in ("surface", "layer"):
-                    tint = mix(c, surf[k], a)
-                    add("badge", plat, theme, n, f"{n}/{round(a * 100)} trên {k}", c, tint, NEED_TEXT)
-            # Màu nhấn: chế độ (3) + màu học viên chọn (chỉ máy tính, Tiếng Anh)
-            base_acc = resolve(tok, "--accent")
-            base_ink = resolve(tok, "--accent-ink")
-            acc_list = []
-            for mode in ("english", "istqb", "code"):
-                e = accents_src.get(mode) or accents_src.get("journey" if mode == "english" else mode)
+            base_tok = themes[theme]
+            for mode in MODES:
                 css_m = css_modes[theme].get(mode, {})
+                mtok = dict(base_tok)
+                mtok.update(css_m)
+                surf = {k: resolve(mtok, "--" + k) for k in SURFACES}
+                theme_label = f"{theme}/{mode}"
+                # 1) chữ text/muted/faint trên 5 nền của chế độ
+                for fgn in ("text", "muted", "faint"):
+                    fg = resolve(mtok, "--" + fgn)
+                    for k, bg in surf.items():
+                        add("text", plat, theme_label, fgn, k, over(fg, bg), bg, NEED_TEXT)
+                # 2) huy hiệu nền nhạt (và CEFR, chỉ máy tính) trên surface, layer của chế độ
+                badge = [(n, resolve(mtok, "--" + n), BADGE_ALPHA) for n in ("success", "warning", "danger")]
+                badge += [(n[2:], resolve(mtok, n), CEFR_ALPHA) for n in sorted(mtok) if n.startswith("--cefr-")]
+                for n, c, a in badge:
+                    if c is None:
+                        continue
+                    for k in ("surface", "layer"):
+                        tint = mix(c, surf[k], a)
+                        add("badge", plat, theme_label, n, f"{n}/{round(a * 100)} trên {k}", c, tint, NEED_TEXT)
+                # Màu nhấn của chế độ (+ màu học viên chọn chỉ ở máy tính, Tiếng Anh)
+                e = accents_src.get(mode) or accents_src.get("journey" if mode == "english" else mode)
                 if "--accent" in css_m:
                     a = parse_color(css_m["--accent"])
                 elif e:
                     a = parse_color(e[theme])
                 else:
-                    a = base_acc
-                ink = base_ink
+                    a = resolve(mtok, "--accent")
                 if "--accent-ink" in css_m:
                     ink = parse_color(css_m["--accent-ink"])
                 elif e and e.get("inkDark" if theme == "dark" else "inkLight"):
                     ink = parse_color(e["inkDark" if theme == "dark" else "inkLight"])
-                acc_list.append((mode, a, ink))
-            if plat == "desktop":
-                for name, v in sorted(user_acc[theme].items()):
-                    if name in DESKTOP_USER_ACCENTS:
-                        acc_list.append((f"english:{name}", parse_color(v), base_ink))
-            for mode, a, ink in acc_list:
-                # 3) chữ accent trên accent/15, đặt trên surface và surface-2
-                for k in ("surface", "surface-2"):
-                    add("accent-tint", plat, theme, f"accent[{mode}]", f"accent/15 trên {k}", a, mix(a, surf[k], 0.15), NEED_TEXT)
-                # 4) accent-ink trên accent
-                add("accent-ink", plat, theme, f"accent-ink[{mode}]", f"accent[{mode}]", ink, a, NEED_TEXT)
-            # 5b) màu dữ liệu biểu đồ (--chart-1…): hình đồ họa, cần ≥ 3:1 trên nền thẻ (WCAG 1.4.11)
-            for n in sorted((n for n in tok if n.startswith("--chart-")), key=lambda n: int(n.split("-")[-1])):
-                c = resolve(tok, n)
+                else:
+                    ink = resolve(mtok, "--accent-ink")
+                acc_list = [(mode, a, ink)]
+                if plat == "desktop" and mode == "english":
+                    base_ink = resolve(mtok, "--accent-ink")
+                    for name, v in sorted(user_acc[theme].items()):
+                        if name in DESKTOP_USER_ACCENTS:
+                            acc_list.append((f"english:{name}", parse_color(v), base_ink))
+                for acc_name, ac, ai in acc_list:
+                    # 3) chữ accent trên accent/15, đặt trên surface và surface-2 của chế độ
+                    for k in ("surface", "surface-2"):
+                        add("accent-tint", plat, theme_label, f"accent[{acc_name}]", f"accent/15 trên {k}", ac, mix(ac, surf[k], 0.15), NEED_TEXT)
+                    # 4) accent-ink trên accent
+                    add("accent-ink", plat, theme_label, f"accent-ink[{acc_name}]", f"accent[{acc_name}]", ai, ac, NEED_TEXT)
+                # 5b) màu dữ liệu biểu đồ (--chart-1…): hình đồ họa, cần ≥ 3:1 trên nền thẻ của chế độ
+                for n in sorted((n for n in mtok if n.startswith("--chart-")), key=lambda n: int(n.split("-")[-1])):
+                    c = resolve(mtok, n)
+                    for k in ("layer", "surface", "surface-2"):
+                        add("chart", plat, theme_label, n[2:], k, over(c, surf[k]), surf[k], NEED_UI)
+                # 5) viền control: --line-control trên nền của chế độ; chưa có thì dùng --line
+                lc_name = "--line-control" if "--line-control" in mtok else "--line"
+                lc = resolve(mtok, lc_name)
                 for k in ("layer", "surface", "surface-2"):
-                    add("chart", plat, theme, n[2:], k, over(c, surf[k]), surf[k], NEED_UI)
-            # 5) viền control: --line-control; chưa có thì dùng --line (hiện trạng)
-            lc_name = "--line-control" if "--line-control" in tok else "--line"
-            lc = resolve(tok, lc_name)
-            for k in ("layer", "surface", "surface-2"):
-                add("control-border", plat, theme, lc_name[2:], k, over(lc, surf[k]), surf[k], NEED_UI,
-                    "" if lc_name == "--line-control" else "chưa có --line-control")
+                    add("control-border", plat, theme_label, lc_name[2:], k, over(lc, surf[k]), surf[k], NEED_UI,
+                        "" if lc_name == "--line-control" else "chưa có --line-control")
+                # 5c) nhóm stage (--stage, --stage-2, --stage-ink, --stage-muted)
+                stage_bg = resolve(mtok, "--stage")
+                stage_bg2 = resolve(mtok, "--stage-2")
+                stage_ink = resolve(mtok, "--stage-ink")
+                stage_muted = resolve(mtok, "--stage-muted")
+                if stage_bg and stage_bg2:
+                    for bg_name, bg in (("stage", stage_bg), ("stage-2", stage_bg2)):
+                        if stage_ink:
+                            add("stage", plat, theme_label, "stage-ink", bg_name, over(stage_ink, bg), bg, NEED_TEXT)
+                        if stage_muted:
+                            add("stage", plat, theme_label, "stage-muted", bg_name, over(stage_muted, bg), bg, NEED_TEXT)
+                # 5d) nhóm warm (--warm, --warm-ink)
+                warm = resolve(mtok, "--warm")
+                warm_ink = resolve(mtok, "--warm-ink")
+                if warm:
+                    if warm_ink:
+                        add("warm", plat, theme_label, "warm-ink", "warm", over(warm_ink, warm), warm, NEED_TEXT)
+                    for k in ("surface", "surface-2"):
+                        add("warm", plat, theme_label, "warm", f"warm/15 trên {k}", warm, mix(warm, surf[k], BADGE_ALPHA), NEED_TEXT)
     # 6) ba theme trình đọc (máy tính), mỗi theme trên nền của chính nó
     for name, toks in reader_themes(root).items():
         theme = "reader-" + name
@@ -284,7 +306,7 @@ def summarize(pairs):
         g = s.setdefault(p["group"], {"pairs": 0, "fails": 0})
         g["pairs"] += 1
         g["fails"] += 0 if p["pass"] else 1
-    text_groups = ("text", "badge", "accent-tint", "accent-ink", "reader")
+    text_groups = ("text", "badge", "accent-tint", "accent-ink", "stage", "warm", "reader")
     s["textFails"] = sum(s[g]["fails"] for g in text_groups if g in s)
     s["textPairs"] = sum(s[g]["pairs"] for g in text_groups if g in s)
     s["controlBorderFails"] = s.get("control-border", {}).get("fails", 0)

@@ -1,8 +1,9 @@
-// Kiểm tra font thật trên renderer: mọi glyph phải do font hệ thống Windows 11 vẽ
+// Kiểm tra font thật trên renderer: giao diện dùng Be Vietnam Pro, phiên âm IPA dùng Segoe UI, code dùng font monospace
 import { expect, test, type Page } from '@playwright/test'
 import { launchApp, type LaunchedApp } from './fixtures'
 
 const ALLOWED = new Set([
+  'Be Vietnam Pro',
   'Segoe UI Variable',
   'Segoe UI Variable Text',
   'Segoe UI Variable Display',
@@ -137,12 +138,13 @@ async function auditPage(page: Page): Promise<{ fonts: Map<string, number>; offe
 }
 
 for (const lang of ['vi', 'en'] as const) {
-  test(`every page renders only with Windows 11 system fonts (${lang.toUpperCase()} interface)`, async () => {
+  test(`every page renders only with allowed fonts (${lang.toUpperCase()} interface)`, async () => {
     const { page } = lq
     await page.evaluate(async (l) => {
       await window.lq.invoke('settings:update', { uiLanguage: l, theme: 'dark' })
     }, lang)
     await page.reload()
+    await page.evaluate(() => document.fonts.ready)
     const total = new Map<string, number>()
     const problems: string[] = []
     for (const r of ROUTES) {
@@ -158,24 +160,31 @@ for (const lang of ['vi', 'en'] as const) {
       description: JSON.stringify(Object.fromEntries([...total].sort((a, b) => b[1] - a[1]))),
     })
     expect(problems, problems.join('\n')).toEqual([])
-    const segoe = [...total].filter(([k]) => k.startsWith('Segoe UI Variable')).reduce((s, [, v]) => s + v, 0)
+    const primary = [...total]
+      .filter(([k]) => k === 'Be Vietnam Pro' || k.startsWith('Segoe UI Variable') || k === 'Segoe UI')
+      .reduce((s, [, v]) => s + v, 0)
     const all = [...total].reduce((s, [, v]) => s + v, 0)
-    expect(segoe / all).toBeGreaterThan(0.9)
+    expect(primary / all).toBeGreaterThan(0.9)
   })
 }
 
-test('Vietnamese diacritics and IPA are drawn by the UI font, not a fallback', async () => {
+test('Vietnamese diacritics use Be Vietnam Pro and IPA in .font-mono uses Segoe UI, without fallback', async () => {
   const { page } = lq
   await page.evaluate(() => (window.location.hash = '#/'))
   await page.waitForTimeout(400)
+  await page.evaluate(() => document.fonts.ready)
   const sample = await page.evaluate(() => {
-    const div = document.createElement('div')
-    div.id = 'font-sample'
-    div.textContent =
+    const vi = document.createElement('div')
+    vi.id = 'font-sample-vi'
+    vi.textContent =
       'ĂÂĐÊÔƠƯ ăâđêôơư Ắ Ằ Ẳ Ẵ Ặ Ấ Ầ Ẩ Ẫ Ậ Ế Ề Ể Ễ Ệ Ố Ồ Ổ Ỗ Ộ Ớ Ờ Ở Ỡ Ợ Ứ Ừ Ử Ữ Ự Ý Ỳ Ỷ Ỹ Ỵ ' +
-      'Nguyễn Thị Ánh Tuyết học tiếng Anh mỗi ngày. /ˈθʌrəli/ /ðə/ /ʃ ʒ ŋ ɪ ʊ ɜː ɔː æ ə/'
-    document.body.appendChild(div)
-    return div.textContent.length
+      'Nguyễn Thị Ánh Tuyết học tiếng Anh mỗi ngày.'
+    const ipa = document.createElement('div')
+    ipa.id = 'font-sample-ipa'
+    ipa.className = 'font-mono'
+    ipa.textContent = '/ˈθʌrəli/ /ðə/ /ʃ ʒ ŋ ɪ ʊ ɜː ɔː æ ə/'
+    document.body.append(vi, ipa)
+    return vi.textContent.length + ipa.textContent.length
   })
   expect(sample).toBeGreaterThan(50)
   const cdp = await page.context().newCDPSession(page)
@@ -183,15 +192,21 @@ test('Vietnamese diacritics and IPA are drawn by the UI font, not a fallback', a
   await cdp.send('CSS.enable')
   await page.waitForTimeout(200)
   const { root } = (await cdp.send('DOM.getDocument', { depth: -1 })) as { root: { nodeId: number } }
-  const { nodeId } = (await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#font-sample' })) as {
-    nodeId: number
+  const readFonts = async (selector: string) => {
+    const { nodeId } = (await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector })) as { nodeId: number }
+    // Khi máy tải nặng mẫu chưa layout kịp: hỏi lại tối đa 3 giây
+    let fonts: { familyName: string; postScriptName: string; glyphCount: number }[] = []
+    for (let i = 0; i < 15 && !fonts.length; i++) {
+      if (i) await page.waitForTimeout(200)
+      fonts = ((await cdp.send('CSS.getPlatformFontsForNode', { nodeId })) as { fonts: typeof fonts }).fonts
+    }
+    return fonts
   }
-  // Khi máy tải nặng mẫu chưa layout kịp: hỏi lại tối đa 3 giây
-  let fonts: { familyName: string; postScriptName: string; glyphCount: number }[] = []
-  for (let i = 0; i < 15 && !fonts.length; i++) {
-    if (i) await page.waitForTimeout(200)
-    fonts = ((await cdp.send('CSS.getPlatformFontsForNode', { nodeId })) as { fonts: typeof fonts }).fonts
-  }
-  test.info().annotations.push({ type: 'sample fonts', description: JSON.stringify(fonts) })
-  expect(fonts.map((f) => [f.familyName, f.postScriptName])).toEqual([['Segoe UI Variable', 'Segoe-UI-Variable-Text']])
+  const viFonts = await readFonts('#font-sample-vi')
+  const ipaFonts = await readFonts('#font-sample-ipa')
+  test.info().annotations.push({ type: 'sample fonts', description: JSON.stringify({ viFonts, ipaFonts }) })
+  expect(viFonts.map((f) => f.familyName)).toEqual(['Be Vietnam Pro'])
+  expect(ipaFonts.map((f) => [f.familyName, f.postScriptName])).toEqual([
+    ['Segoe UI Variable', 'Segoe-UI-Variable-Text'],
+  ])
 })

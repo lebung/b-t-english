@@ -482,7 +482,8 @@ function WordDrill({
               </div>
               <AlignmentView alignment={res.estimate.alignment} />
               <p className="text-body text-muted">
-                {L('Recognised as', 'Nhận dạng là')}: “{res.estimate.transcript || '…'}” · /{res.estimate.heardIpa}/
+                {L('Recognised as', 'Nhận dạng là')}: “{res.estimate.transcript || '…'}” ·{' '}
+                <span className="font-mono">/{res.estimate.heardIpa}/</span>
                 {res.estimate.confidence === 'low' && (
                   <span className="ml-1 text-faint">({L('low confidence', 'độ tin cậy thấp')})</span>
                 )}

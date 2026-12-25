@@ -499,7 +499,7 @@ export function Shell({ children, layout = 'app' }: { children: ReactNode; layou
         <main
           className={cx(
             'flex-1 overflow-y-auto outline-none',
-            !bare && 'rounded-tl-control border-t border-l border-line bg-layer',
+            !bare && 'rounded-tl-card border-t border-l border-line bg-layer',
           )}
           id="main-scroll"
           // Đích của "Bỏ qua tới nội dung": nhận focus bằng code, Tab tiếp theo vào điều khiển đầu tiên của trang

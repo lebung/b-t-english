@@ -12,10 +12,10 @@ export interface ModeAccent {
 }
 
 export const MODE_ACCENTS = {
-  // Tiếng Anh: máy tính dùng màu học viên chọn (mặc định này), điện thoại giữ màu xanh mặc định
-  english: { dark: '#60CDFF', light: '#005FB8', inkDark: '#000000', inkLight: '#FFFFFF' },
-  // ISTQB: tím chàm; bản tối sáng hơn #A9A3FF một chút để chữ tím trên nền tím 15% của surface-2 đạt 4,5:1
-  istqb: { dark: '#B0ABFF', light: '#4B40B8', inkDark: '#000000', inkLight: '#FFFFFF' },
-  // Lập trình: xanh terminal; bản sáng đậm hơn #0B7A4B để đạt 4,5:1 trên nền nhạt của chính nó
-  code: { dark: '#5BD6A0', light: '#086B41', inkDark: '#000000', inkLight: '#FFFFFF' },
+  // Tiếng Anh: xanh biển sâu (bản mẫu A); máy tính dùng màu học viên chọn (mặc định này)
+  english: { dark: '#7BC4F9', light: '#0E426C', inkDark: '#071929', inkLight: '#FFFFFF' },
+  // ISTQB: tím chàm (bản mẫu A)
+  istqb: { dark: '#BDB1FF', light: '#362A7A', inkDark: '#120E2D', inkLight: '#FFFFFF' },
+  // Lập trình: xanh ngọc sâu (bản mẫu A)
+  code: { dark: '#68DFD7', light: '#0D4F4C', inkDark: '#061D1C', inkLight: '#FFFFFF' },
 } as const satisfies Record<AppMode, ModeAccent>

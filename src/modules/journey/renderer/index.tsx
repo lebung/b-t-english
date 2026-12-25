@@ -45,7 +45,7 @@ export const journeyRenderer: ModuleRenderer = {
       desc: { en: 'IELTS, vocabulary and the four skills', vi: 'IELTS, từ vựng và 4 kỹ năng' },
       tag: { en: 'IELTS and four skills', vi: 'IELTS và 4 kỹ năng' },
       icon: BookA,
-      brand: { bg: '#005FB8', mark: '#60CDFF', marks: [{ d: 'M50 204 C100 218 160 216 206 188', width: 14 }] },
+      brand: { bg: '#0E426C', mark: '#7BC4F9', marks: [{ d: 'M50 204 C100 218 160 216 206 188', width: 14 }] },
     },
     // Khung theo chế độ (PLAN 3.3): Ctrl+R ôn thẻ, phím của màn ôn thẻ, Yêu thích chứa bài tiếng Anh
     shell: {
