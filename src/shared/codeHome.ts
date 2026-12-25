@@ -67,6 +67,23 @@ export interface CodeNextInput {
   practiceSize: number
 }
 
+// Máy tính ưu tiên xếp lớp. Điện thoại đặt xếp lớp trong lộ trình Java.
+export function chooseCodeStep<T>(steps: {
+  mock: T | null
+  practice: T | null
+  placement?: T | null
+  course: T | null
+  cert: T | null
+  last: CodeTrack | null
+  fallback: T
+}): { main: T; other: T | null } {
+  const resume = steps.mock ?? steps.practice
+  if (resume) return { main: resume, other: steps.course }
+  if (steps.placement) return { main: steps.placement, other: steps.cert }
+  if (steps.cert && (steps.last === 'cert' || !steps.course)) return { main: steps.cert, other: steps.course }
+  return { main: steps.course ?? steps.fallback, other: steps.cert }
+}
+
 const minutesLeftText = (m: number) => (m > 0 ? `còn ${m} phút` : 'đã hết giờ, bài sẽ được nộp')
 
 /** Nhãn ngắn của lộ trình còn lại (liên kết phụ). */
@@ -133,25 +150,27 @@ export function codeNextStep(i: CodeNextInput): NextStepPlan<CodeNextKind> {
   const course = coursePlan(i)
   const cert = certPlan(i)
   const courseLink = { kind: 'course' as const, label: TRACK_LINK.course }
-  if (i.mock)
-    return {
-      kind: 'resume-mock',
-      title: 'Làm tiếp bài thi thử OCP',
-      detail: `Đã trả lời ${i.mock.answered}/${i.mock.total} · ${minutesLeftText(i.mock.minutesLeft)}`,
-      action: 'Làm tiếp',
-      links: i.course ? [courseLink] : [],
-    }
-  if (i.practice)
-    return {
-      kind: 'resume-practice',
-      title: `Làm tiếp lượt luyện: ${i.practice.area}`,
-      detail: `Đã kiểm tra ${i.practice.checked}/${i.practice.total} câu`,
-      action: 'Làm tiếp',
-      links: i.course ? [courseLink] : [],
-    }
-  const certFirst = i.last === 'cert' || !course
-  const main = certFirst ? cert : course
-  const other = certFirst ? (course ? courseLink : null) : { kind: cert.kind, label: TRACK_LINK.cert }
+  const mock: NextStepPlan<CodeNextKind> | null = i.mock
+    ? {
+        kind: 'resume-mock',
+        title: 'Làm tiếp bài thi thử OCP',
+        detail: `Đã trả lời ${i.mock.answered}/${i.mock.total} · ${minutesLeftText(i.mock.minutesLeft)}`,
+        action: 'Làm tiếp',
+        links: i.course ? [courseLink] : [],
+      }
+    : null
+  const practice: NextStepPlan<CodeNextKind> | null = i.practice
+    ? {
+        kind: 'resume-practice',
+        title: `Làm tiếp lượt luyện: ${i.practice.area}`,
+        detail: `Đã kiểm tra ${i.practice.checked}/${i.practice.total} câu`,
+        action: 'Làm tiếp',
+        links: i.course ? [courseLink] : [],
+      }
+    : null
+  const { main, other: track } = chooseCodeStep({ mock, practice, course, cert, last: i.last, fallback: cert })
+  if (main === mock || main === practice) return main
+  const other = track === cert ? { kind: cert.kind, label: TRACK_LINK.cert } : track ? courseLink : null
   return { ...main, links: [...main.links, ...(other ? [other] : [])].slice(0, NEXT_STEP_MAX_LINKS) }
 }
 

@@ -5,6 +5,7 @@
 // - Kế hoạch: mục chưa làm đầu tiên của Kế hoạch hôm nay.
 // - Xong kế hoạch (hoặc chưa có): thiết lập còn thiếu (bài xếp lớp, kế hoạch 12 tuần) → ôn thẻ đến hạn → mở giáo trình.
 // Ôn thẻ chỉ nhắc một lần trên trang: có mục ôn thẻ trong kế hoạch thì không thêm liên kết ôn thẻ.
+import { chooseEnglishStep } from '@shared/englishNext'
 import type { NextStepKind } from '@/components/learning'
 import type { DashboardData, PlanLessonView } from '../contract'
 import type { LessonStepsState } from './lessonSteps'
@@ -44,7 +45,6 @@ export interface TodayStepInput {
   now?: Date
 }
 
-const MAX_LINKS = 2
 const DAY = 86_400_000
 
 const recent = (at: string, now: Date) => {
@@ -90,21 +90,15 @@ export function pickTodayStep({ dash, partial, now = new Date() }: TodayStepInpu
   const setup: TodayTarget[] = []
   if (!dash.lastAssessment) setup.push({ type: 'assessment' })
   if (!dash.roadmap) setup.push({ type: 'roadmap' })
-  const review: TodayTarget[] = dash.dueCards > 0 && !reviewInPlan ? [{ type: 'review', due: dash.dueCards }] : []
-
-  const pack = (kind: NextStepKind, target: TodayTarget, extra: TodayTarget[]): TodayStep => ({
-    kind,
-    target,
-    links: extra.filter((t) => t !== target).slice(0, MAX_LINKS),
-    planDone,
+  const { target, links } = chooseEnglishStep<TodayTarget>({
+    resume,
+    todo: todo ? { type: 'plan', item: todo } : null,
+    setup,
+    due: dash.dueCards,
+    reviewInPlan,
+    review: { type: 'review', due: dash.dueCards },
+    fallback: { type: 'course' },
   })
-
-  if (resume)
-    return pack('resume', resume, [...(todo ? [{ type: 'plan', item: todo } as const] : []), ...setup, ...review])
-  if (todo) return pack('plan', { type: 'plan', item: todo }, [...setup, ...review])
-  const [firstSetup, ...moreSetup] = setup
-  if (firstSetup) return pack('setup', firstSetup, [...moreSetup, ...review])
-  const [firstReview] = review
-  if (firstReview) return pack('plan', firstReview, [{ type: 'course' }])
-  return pack('plan', { type: 'course' }, [])
+  const kind = target === resume ? 'resume' : setup.includes(target) ? 'setup' : 'plan'
+  return { kind, target, links, planDone }
 }

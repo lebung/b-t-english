@@ -177,7 +177,7 @@ function Result({ r }: { r: SectionResult }) {
           duration={next.minutes ? L(`${next.minutes} min`, `${next.minutes} phút`) : undefined}
           action={{
             label: L(next.action.en, next.action.vi),
-            onClick: () => navigate(next.to),
+            onClick: () => (next.to === null ? reviewWrong() : navigate(next.to)),
             disabled: !!next.blocked,
             disabledReason: next.blocked ? L(next.blocked.en, next.blocked.vi) : undefined,
             testId: 'ielts-next-action',

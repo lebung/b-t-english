@@ -171,14 +171,14 @@ describe('ieltsNextStep', () => {
     expect(n.to).toBe('/ielts/test/writing/wp_a?task2=wp_b&mock=ma1-abcd1234')
     expect(n.blocked?.vi).toContain('khóa AI')
   })
-  it('bài luyện lẻ: một bài cùng kỹ năng chưa làm', () => {
+  it('bài luyện lẻ: xem lại câu sai trước', () => {
     const n = ieltsNextStep(result(), overview())
-    expect(n.to).toBe('/ielts/test/listening/lt_test_2')
-    expect(n.why.vi).toContain('sai 1 câu')
+    expect(n.to).toBeNull()
+    expect(n.title.vi).toBe('Xem lại 1 câu sai')
   })
-  it('hết bài cùng kỹ năng thì mời đề thi thử chưa làm', () => {
-    const n = ieltsNextStep(result({ skill: 'reading', testId: 'rt_academic_1' }), overview())
-    expect(n.to).toBe('/ielts/mock/1')
+  it('không sai câu nào thì luyện kỹ năng chưa làm', () => {
+    const n = ieltsNextStep(result({ skill: 'reading', testId: 'rt_academic_1', review: [] }), overview())
+    expect(n.to).toBe('/ielts/test/listening/lt_test_1')
   })
   it('đường dẫn phần thi của đề thi thử: tra id theo tên bài', () => {
     const p = overview().practice

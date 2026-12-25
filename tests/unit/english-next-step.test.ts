@@ -43,10 +43,10 @@ describe('englishNextStep', () => {
     // Kế hoạch có hàng ôn thẻ: không thêm liên kết
     expect(englishNextStep({ ...base, due: 12, reviewInPlan: true }).links).toEqual([])
     // Không có hàng ôn thẻ: một liên kết phụ
-    expect(englishNextStep({ ...base, due: 12 }).links).toEqual([{ kind: 'review', label: 'Ôn 12 thẻ đến hạn' }])
+    expect(englishNextStep({ ...base, due: 12 }).links).toEqual([{ kind: 'review', label: 'Ôn 12 thẻ cần ôn' }])
     // Kế hoạch xong và còn thẻ: ôn thẻ là việc chính, không lặp ở liên kết
     const done = englishNextStep({ ...base, todo: null, plan: { total: 3, done: 3 }, due: 12 })
-    expect(done).toMatchObject({ kind: 'review', title: 'Ôn 12 thẻ đến hạn', links: [] })
+    expect(done).toMatchObject({ kind: 'review', title: 'Ôn 12 thẻ cần ôn', links: [] })
     // Không có thẻ đến hạn: không nhắc
     expect(englishNextStep({ ...base, due: 0 }).links).toEqual([])
   })

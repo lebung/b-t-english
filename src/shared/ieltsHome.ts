@@ -6,7 +6,7 @@ import type { NextStepPlan } from './nextStep'
 
 export type IeltsHomeSkill = 'listening' | 'reading' | 'writing' | 'speaking'
 
-const ORDER: IeltsHomeSkill[] = ['listening', 'reading', 'writing', 'speaking']
+export const SKILL_ORDER: IeltsHomeSkill[] = ['listening', 'reading', 'writing', 'speaking']
 const SKILL_VI: Record<IeltsHomeSkill, string> = { listening: 'Nghe', reading: 'Đọc', writing: 'Viết', speaking: 'Nói' }
 /** Thời lượng một phần (phút); Nói ghi khoảng. */
 export const IELTS_SKILL_TIME: Record<IeltsHomeSkill, string> = {
@@ -27,19 +27,20 @@ export function parseDraftId(id: string): { skill: IeltsHomeSkill; testId: strin
   const skill = id.slice(0, first) as IeltsHomeSkill
   const testId = id.slice(first + 1, last)
   const mock = id.slice(last + 1)
-  if (!ORDER.includes(skill) || !testId || !mock) return null
+  if (!SKILL_ORDER.includes(skill) || !testId || !mock) return null
   return { skill, testId, mock: mock === 'solo' ? null : mock }
 }
 
 /** Nháp có gì đáng giữ: đã trả lời, đã viết, đã nói, đã nghe một Part hoặc đã làm ít nhất 1 phút. */
 export function draftHasWork(d: {
-  answers?: Record<string, string>
-  texts?: Record<string, string>
-  spoken?: unknown[]
-  heard?: unknown[]
-  elapsed?: number
+  answers?: unknown
+  texts?: unknown
+  spoken?: unknown
+  heard?: unknown
+  elapsed?: unknown
 }): boolean {
-  const filled = (r?: Record<string, string>) => !!r && Object.values(r).some((v) => typeof v === 'string' && v.trim())
+  const filled = (r: unknown) =>
+    !!r && typeof r === 'object' && Object.values(r).some((v) => typeof v === 'string' && v.trim())
   return (
     filled(d.answers) ||
     filled(d.texts) ||
@@ -63,8 +64,8 @@ export type IeltsResume =
   | { kind: 'mock'; mockN: number; done: number; next: IeltsHomeSkill; at: number }
 
 /** Việc dở mới nhất; hòa giờ thì nháp (đang làm dở giữa chừng) trước lượt thi thử. */
-export function latestResume(list: readonly IeltsResume[]): IeltsResume | null {
-  let best: IeltsResume | null = null
+export function latestResume<T extends IeltsResume>(list: readonly T[]): T | null {
+  let best: T | null = null
   for (const r of list) {
     if (!best || r.at > best.at || (r.at === best.at && r.kind === 'draft' && best.kind === 'mock')) best = r
   }
@@ -83,16 +84,25 @@ export interface IeltsHomeInput {
   firstListening: { title: string; questions: number } | null
 }
 
+export function chooseIeltsHome(
+  o: Pick<IeltsHomeInput, 'resume' | 'hasAttempts' | 'latest'> & { aiAvailable?: boolean },
+) {
+  if (o.resume) return o.resume
+  if (!o.hasAttempts) return { kind: 'start' as const }
+  return { kind: 'practice' as const, skill: homePracticeSkill(o.latest, o.aiAvailable) }
+}
+
 /**
  * "Việc tiếp theo" của trang chủ IELTS: một việc, một nút chính.
  * Thứ tự: bài dở (Làm tiếp) → chưa có bài nào (Bắt đầu bằng một bài Nghe) → kỹ năng chưa làm → kỹ năng thấp nhất.
  */
 export function ieltsHomeNext(o: IeltsHomeInput): NextStepPlan<IeltsHomeKind> {
-  const r = o.resume
-  if (r?.kind === 'draft')
+  const r = chooseIeltsHome(o)
+  if (r.kind === 'draft')
     return {
       kind: 'resume',
-      title: r.mockN !== null ? `${mockName(r.mockN)} · phần ${SKILL_VI[r.skill]} đang làm dở` : `${r.title} đang làm dở`,
+      title:
+        r.mockN !== null ? `${mockName(r.mockN)} · phần ${SKILL_VI[r.skill]} đang làm dở` : `${r.title} đang làm dở`,
       detail:
         r.mockN !== null
           ? 'Đáp án và giờ đã làm được giữ trên máy này'
@@ -100,7 +110,7 @@ export function ieltsHomeNext(o: IeltsHomeInput): NextStepPlan<IeltsHomeKind> {
       action: 'Làm tiếp',
       links: [],
     }
-  if (r?.kind === 'mock')
+  if (r.kind === 'mock')
     return {
       kind: 'resume',
       title: `${mockName(r.mockN)} · đã xong ${r.done}/4 phần`,
@@ -108,7 +118,7 @@ export function ieltsHomeNext(o: IeltsHomeInput): NextStepPlan<IeltsHomeKind> {
       action: `Làm tiếp phần ${SKILL_VI[r.next]}`,
       links: [],
     }
-  if (!o.hasAttempts)
+  if (r.kind === 'start')
     return {
       kind: 'start',
       title: 'Làm một bài Nghe để có band đầu tiên',
@@ -121,10 +131,8 @@ export function ieltsHomeNext(o: IeltsHomeInput): NextStepPlan<IeltsHomeKind> {
         { kind: 'mocks', label: 'Đề thi thử đầy đủ' },
       ],
     }
-  const todo = ORDER.find((s) => o.latest[s] === null)
-  const pick =
-    todo ??
-    [...ORDER].sort((a, b) => (o.latest[a] ?? 0) - (o.latest[b] ?? 0) || ORDER.indexOf(a) - ORDER.indexOf(b))[0]!
+  const pick = r.skill
+  const todo = o.latest[pick] === null
   return {
     kind: 'practice',
     title: todo ? `Làm thử phần ${SKILL_VI[pick]}` : `Luyện ${SKILL_VI[pick]} – kỹ năng thấp nhất`,
@@ -137,17 +145,25 @@ export function ieltsHomeNext(o: IeltsHomeInput): NextStepPlan<IeltsHomeKind> {
 }
 
 /** Kỹ năng mà việc "practice" của ieltsHomeNext muốn mở (cùng luật chọn). */
-export function homePracticeSkill(latest: Record<IeltsHomeSkill, number | null>): IeltsHomeSkill {
-  const todo = ORDER.find((s) => latest[s] === null)
-  if (todo) return todo
-  return [...ORDER].sort((a, b) => (latest[a] ?? 0) - (latest[b] ?? 0) || ORDER.indexOf(a) - ORDER.indexOf(b))[0]!
+export function homePracticeSkill(latest: Record<IeltsHomeSkill, number | null>, aiAvailable = true): IeltsHomeSkill {
+  const pool = aiAvailable ? SKILL_ORDER : SKILL_ORDER.filter((s) => s === 'listening' || s === 'reading')
+  return suggestedSkill(latest, pool)
+}
+
+// Khi vừa nộp bài, kỹ năng đó không còn là kỹ năng chưa làm.
+export function suggestedSkill(
+  latest: Record<IeltsHomeSkill, number | null>,
+  pool: readonly IeltsHomeSkill[],
+  current?: IeltsHomeSkill,
+) {
+  const todo = pool.find((s) => latest[s] === null && s !== current)
+  const ranked = pool.filter((s) => latest[s] !== null).sort((a, b) => (latest[a] ?? 0) - (latest[b] ?? 0))
+  return todo ?? ranked[0] ?? current ?? 'listening'
 }
 
 /** Trạng thái một đề thi thử trong danh sách (d-en-productive-14: 7 đề phân biệt được). */
 export type MockStatus =
-  | { kind: 'todo'; label: 'Chưa làm' }
-  | { kind: 'doing'; label: string }
-  | { kind: 'done'; label: string; band: number }
+  { kind: 'todo'; label: 'Chưa làm' } | { kind: 'doing'; label: string } | { kind: 'done'; label: string; band: number }
 
 export function mockStatus(o: { done: number; lastOverall: number | null }): MockStatus {
   if (o.done > 0 && o.done < 4) return { kind: 'doing', label: `Đang làm ${o.done}/4 phần` }
@@ -156,7 +172,7 @@ export function mockStatus(o: { done: number; lastOverall: number | null }): Moc
 }
 
 /** Đề nên làm tiếp: đề đang dở có số nhỏ nhất, không thì đề chưa làm đầu tiên; làm hết rồi thì null. */
-export function nextMockN(list: readonly { n: number; status: MockStatus }[]): number | null {
+export function nextMockN(list: readonly { n: number; status: Pick<MockStatus, 'kind'> }[]): number | null {
   const doing = list.find((m) => m.status.kind === 'doing')
   if (doing) return doing.n
   return list.find((m) => m.status.kind === 'todo')?.n ?? null

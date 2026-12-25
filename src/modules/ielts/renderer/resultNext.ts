@@ -1,8 +1,8 @@
-// "Việc tiếp theo" của trang kết quả IELTS (PLAN 5.6, mẫu màn kết quả 4.6): một việc, một nút chính. Không phụ thuộc
-// React để test bằng Node. Thứ tự: phần kế tiếp của đề thi thử đang làm → band tổng khi đủ bốn phần → một bài luyện
-// cùng kỹ năng chưa làm → một đề thi thử chưa làm → về trang IELTS.
+// Kết quả IELTS: dùng luật chung, giữ đường dẫn và lời song ngữ của máy tính.
+import { chooseIeltsResult } from '@shared/ieltsExam'
+import { practicePath } from './homeNext'
 import type { IeltsOverview, IeltsSkill, SectionResult } from '../contract'
-import { mockSectionPath, parseRunId, SKILL_META, SKILLS } from './lib'
+import { mockSectionPath, parseRunId, SKILL_META } from './lib'
 
 export interface IeltsNext {
   kind: 'resume' | 'plan'
@@ -13,7 +13,8 @@ export interface IeltsNext {
   /** Mất bao lâu (phút), nếu biết */
   minutes?: number
   action: { en: string; vi: string }
-  to: string
+  /** null để cuộn đến câu sai ngay trong trang. */
+  to: string | null
   /** Lý do nút bị khóa (cần khóa AI để chấm) */
   blocked?: { en: string; vi: string }
 }
@@ -23,11 +24,57 @@ const needsAi = (s: IeltsSkill) => s === 'writing' || s === 'speaking'
 export function ieltsNextStep(r: SectionResult, o: IeltsOverview): IeltsNext {
   const run = parseRunId(r.mockId)
   const mock = run ? o.mocks.find((m) => m.n === run.n && m.format === run.format) : undefined
+  const done = new Set(o.attempts.filter((a) => a.mockId === r.mockId).map((a) => a.skill))
+  done.add(r.skill)
+  const wrong = r.review.filter((x) => !x.correct).length
+  const choice = chooseIeltsResult({
+    skill: r.skill,
+    mockN: mock?.n ?? null,
+    mockDone: [...done],
+    wrong,
+    latest: o.latest,
+  })
+  if (choice.kind === 'review')
+    return {
+      kind: 'plan',
+      title: { en: `Review ${wrong} wrong answers`, vi: `Xem lại ${wrong} câu sai` },
+      why: {
+        en: 'Check the answers, explanations and evidence',
+        vi: 'Đọc đáp án, giải thích và câu trích để biết vì sao sai',
+      },
+      minutes: 10,
+      action: { en: 'Review mistakes', vi: 'Xem lại câu sai' },
+      to: null,
+    }
+  if (choice.kind === 'practice') {
+    const skill = choice.skill
+    const M = SKILL_META[skill]
+    const band = o.latest[skill]
+    return {
+      kind: 'plan',
+      title:
+        band === null
+          ? { en: `Try ${M.en}`, vi: `Làm thử phần ${M.vi}` }
+          : { en: `Practise ${M.en} – your lowest skill`, vi: `Luyện ${M.vi} – kỹ năng thấp nhất` },
+      why:
+        band === null
+          ? {
+              en: 'Complete all four sections to estimate your overall band',
+              vi: 'Đủ 4 kỹ năng mới có band tổng ước tính',
+            }
+          : { en: `Latest band ${band.toFixed(1)}`, vi: `Band gần nhất ${band.toFixed(1)}` },
+      minutes: M.minutes,
+      action: { en: `Start ${M.en}`, vi: `Làm bài ${M.vi}` },
+      to: practicePath(o, skill) ?? '/ielts',
+      blocked:
+        needsAi(skill) && !o.aiAvailable
+          ? { en: 'Banding this part needs an AI key.', vi: 'Phần này cần khóa AI để chấm band.' }
+          : undefined,
+    }
+  }
   if (run && mock && r.mockId) {
-    const done = new Set(o.attempts.filter((a) => a.mockId === r.mockId).map((a) => a.skill))
-    done.add(r.skill)
-    const next = SKILLS.find((s) => !done.has(s))
-    if (next) {
+    if (choice.kind === 'mock-next') {
+      const next = choice.skill
       const M = SKILL_META[next]
       return {
         kind: 'resume',
@@ -54,59 +101,10 @@ export function ieltsNextStep(r: SectionResult, o: IeltsOverview): IeltsNext {
     }
   }
 
-  // Bài luyện lẻ: một bài cùng kỹ năng chưa làm
-  const tried = new Set(o.attempts.map((a) => `${a.skill}:${a.testId}`))
-  tried.add(`${r.skill}:${r.testId}`)
-  const M = SKILL_META[r.skill]
-  const wrong = r.review.filter((x) => !x.correct).length
-  const pool: { id: string; title: string }[] =
-    r.skill === 'reading'
-      ? o.practice.reading.filter((p) => p.format === o.format)
-      : r.skill === 'listening'
-        ? o.practice.listening
-        : r.skill === 'speaking'
-          ? o.practice.speaking
-          : []
-  const fresh = pool.find((p) => !tried.has(`${r.skill}:${p.id}`))
-  const why =
-    r.raw !== null && r.outOf
-      ? {
-          en: `${wrong} wrong this time – one more test of the same kind builds the habit`,
-          vi: `Lần này sai ${wrong} câu – làm thêm một bài cùng dạng cho quen tay`,
-        }
-      : {
-          en: 'Practise again with a new prompt, using the feedback above',
-          vi: 'Luyện tiếp với đề mới, áp dụng nhận xét ở trên',
-        }
-  if (fresh)
-    return {
-      kind: 'plan',
-      title: { en: `${M.en}: ${fresh.title}`, vi: `${M.vi}: ${fresh.title}` },
-      why,
-      minutes: M.minutes,
-      action: { en: `Start ${M.en}`, vi: `Làm bài ${M.vi}` },
-      to: `/ielts/test/${r.skill}/${fresh.id}`,
-      blocked:
-        needsAi(r.skill) && !o.aiAvailable
-          ? { en: 'Banding this part needs an AI key.', vi: 'Phần này cần khóa AI để chấm band.' }
-          : undefined,
-    }
-  const mockToDo = o.mocks.find((m) => m.lastOverall === null)
-  if (mockToDo)
-    return {
-      kind: 'plan',
-      title: { en: `Mock test ${mockToDo.n} – all four sections`, vi: `Đề thi thử ${mockToDo.n} – đủ bốn phần` },
-      why: {
-        en: 'A full mock gives an overall band close to the real test',
-        vi: 'Một đề đủ bốn phần cho band tổng sát với thi thật',
-      },
-      action: { en: 'Open the mock test', vi: 'Mở đề thi thử' },
-      to: `/ielts/mock/${mockToDo.n}`,
-    }
   return {
     kind: 'plan',
-    title: { en: 'Choose your next IELTS practice', vi: 'Chọn bài luyện IELTS tiếp theo' },
-    why,
+    title: { en: 'IELTS', vi: 'IELTS' },
+    why: { en: 'Choose your next practice', vi: 'Chọn bài luyện tiếp theo' },
     action: { en: 'Open IELTS', vi: 'Mở trang IELTS' },
     to: '/ielts',
   }

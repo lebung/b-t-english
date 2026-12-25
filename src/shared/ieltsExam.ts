@@ -3,11 +3,10 @@
 // của trang kết quả. Chỉ là lời hiển thị: không đổi cách chấm band, không đọc hay ghi dữ liệu.
 import { NEXT_STEP_MAX_LINKS, type NextStepPlan } from './nextStep'
 
-type Skill = 'listening' | 'reading' | 'writing' | 'speaking'
+import { suggestedSkill, SKILL_ORDER as ORDER, type IeltsHomeSkill as Skill } from './ieltsHome'
 
 const SKILL_VI: Record<Skill, string> = { listening: 'Nghe', reading: 'Đọc', writing: 'Viết', speaking: 'Nói' }
 const SKILL_MIN: Record<Skill, number> = { listening: 30, reading: 60, writing: 60, speaking: 14 }
-const ORDER: Skill[] = ['listening', 'reading', 'writing', 'speaking']
 
 /**
  * Nhãn ngắn của giới hạn từ, đặt cạnh câu hướng dẫn gốc tiếng Anh (p-en-b-10: không in lại cả câu dài).
@@ -99,7 +98,7 @@ export type IeltsResultKind = 'mock-next' | 'mock-done' | 'review' | 'practice' 
  * Thứ tự: phần kế tiếp của đề thi thử đang làm → đã xong đề (xem band tổng) → xem lại câu sai (Nghe/Đọc)
  * → luyện kỹ năng thấp nhất (chưa làm kỹ năng nào thì kỹ năng đó trước).
  */
-export function ieltsResultNext(o: {
+interface IeltsResultInput {
   skill: Skill
   /** Số đề thi thử nếu phần này thuộc một lượt thi thử. */
   mockN: number | null
@@ -110,19 +109,32 @@ export function ieltsResultNext(o: {
   wrong: number
   /** Band gần nhất của từng kỹ năng (null: chưa làm). */
   latest: Record<Skill, number | null>
-}): NextStepPlan<IeltsResultKind> {
-  const home = { kind: 'home' as const, label: 'Về trang IELTS' }
-  const review = o.wrong > 0 ? [{ kind: 'review' as const, label: `Xem lại ${o.wrong} câu sai` }] : []
+}
+
+export function chooseIeltsResult(o: Omit<IeltsResultInput, 'mockOverall'>) {
   if (o.mockN !== null) {
     const next = ORDER.find((s) => !o.mockDone.includes(s))
-    if (next)
-      return {
-        kind: 'mock-next',
-        title: `Phần tiếp theo của đề thi thử ${o.mockN}: ${SKILL_VI[next]}`,
-        detail: `Làm liền các phần để band sát thực tế · ${SKILL_MIN[next]} phút`,
-        action: `Làm phần ${SKILL_VI[next]}`,
-        links: [...review, home].slice(0, NEXT_STEP_MAX_LINKS),
-      }
+    return next ? { kind: 'mock-next' as const, skill: next } : { kind: 'mock-done' as const }
+  }
+  if (o.wrong > 0 && (o.skill === 'listening' || o.skill === 'reading')) return { kind: 'review' as const }
+  return { kind: 'practice' as const, skill: practiceSkill(o) }
+}
+
+export function ieltsResultNext(o: IeltsResultInput): NextStepPlan<IeltsResultKind> {
+  const choice = chooseIeltsResult(o)
+  const home = { kind: 'home' as const, label: 'Về trang IELTS' }
+  const review = o.wrong > 0 ? [{ kind: 'review' as const, label: `Xem lại ${o.wrong} câu sai` }] : []
+  if (choice.kind === 'mock-next') {
+    const next = choice.skill
+    return {
+      kind: 'mock-next',
+      title: `Phần tiếp theo của đề thi thử ${o.mockN}: ${SKILL_VI[next]}`,
+      detail: `Làm liền các phần để band sát thực tế · ${SKILL_MIN[next]} phút`,
+      action: `Làm phần ${SKILL_VI[next]}`,
+      links: [...review, home].slice(0, NEXT_STEP_MAX_LINKS),
+    }
+  }
+  if (choice.kind === 'mock-done') {
     return {
       kind: 'mock-done',
       title: `Đã xong đề thi thử ${o.mockN}${o.mockOverall !== null ? ` · band tổng ${o.mockOverall.toFixed(1)}` : ''}`,
@@ -131,7 +143,7 @@ export function ieltsResultNext(o: {
       links: [...review, home].slice(0, NEXT_STEP_MAX_LINKS),
     }
   }
-  if (o.wrong > 0 && (o.skill === 'listening' || o.skill === 'reading'))
+  if (choice.kind === 'review')
     return {
       kind: 'review',
       title: `Xem lại ${o.wrong} câu sai`,
@@ -139,7 +151,7 @@ export function ieltsResultNext(o: {
       action: `Xem lại ${o.wrong} câu sai`,
       links: [{ kind: 'practice', label: 'Luyện phần khác' }, home],
     }
-  const pick = practiceSkill(o)
+  const pick = choice.skill
   const todo = o.latest[pick] === null
   return {
     kind: 'practice',
@@ -154,9 +166,5 @@ export function ieltsResultNext(o: {
 
 /** Kỹ năng mà nút "practice" của ieltsResultNext muốn mở (cùng luật chọn). */
 export function practiceSkill(o: { skill: Skill; latest: Record<Skill, number | null> }): Skill {
-  const todo = ORDER.find((s) => o.latest[s] === null && s !== o.skill)
-  const weakest = ORDER.filter((s) => o.latest[s] !== null).sort(
-    (a, b) => (o.latest[a] ?? 0) - (o.latest[b] ?? 0) || ORDER.indexOf(a) - ORDER.indexOf(b),
-  )[0]
-  return todo ?? weakest ?? o.skill
+  return suggestedSkill(o.latest, ORDER, o.skill)
 }

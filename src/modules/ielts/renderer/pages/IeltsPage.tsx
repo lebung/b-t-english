@@ -29,6 +29,7 @@ import {
   mockStatus,
   nextMockN,
   practiceList,
+  practicePath,
   practiceMeta,
   readIeltsStorage,
   resumeOf,
@@ -74,7 +75,9 @@ export default function IeltsPage() {
         <HomeNext
           o={o}
           onLink={(k) =>
-            k === 'guide' ? openGuide() : mocksRef.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })
+            k === 'guide'
+              ? openGuide()
+              : mocksRef.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })
           }
         />
         {o.attempts.length > 0 && <BandSummary o={o} onGuide={openGuide} />}
@@ -115,24 +118,6 @@ function FormatSwitch({ format, onChange }: { format: IeltsFormat; onChange: (o:
       ]}
     />
   )
-}
-
-// Bài luyện cụ thể cho một kỹ năng: đề chưa làm đầu tiên theo thứ tự tên (Writing: cặp Task 1 + Task 2 chưa làm)
-function practicePath(o: IeltsOverview, skill: IeltsSkill): string | null {
-  const done = new Set(o.attempts.filter((a) => a.skill === skill).map((a) => a.testId))
-  if (skill === 'writing') {
-    const t1 = o.practice.writing.filter((w) => w.task === (o.format === 'academic' ? 'ac1' : 'gt1'))
-    const t2 = o.practice.writing.filter((w) => w.task === 'task2')
-    if (!t1.length || !t2.length) return null
-    const i = Math.max(
-      0,
-      t1.findIndex((w, k) => !done.has(`${w.id}+${t2[k % t2.length]!.id}`)),
-    )
-    return `/ielts/test/writing/${t1[i]!.id}?task2=${t2[i % t2.length]!.id}`
-  }
-  const list = practiceList(o, o.format, skill)
-  const t = list.find((x) => !done.has(x.id)) ?? list[0]
-  return t ? `/ielts/test/${skill}/${encodeURIComponent(t.id)}` : null
 }
 
 // Việc tiếp theo của trang chủ: một nút chính (Làm tiếp / Bắt đầu / Luyện kỹ năng)

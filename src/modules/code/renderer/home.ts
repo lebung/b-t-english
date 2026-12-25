@@ -2,7 +2,7 @@
 // và Luyện thi OCP. Thứ tự: bài OCP đang dở (thi thử rồi lượt luyện) → chưa xếp lớp → lộ trình vừa làm gần nhất
 // → lộ trình còn lại. Lộ trình vừa làm gần nhất nhớ trên máy (localStorage), không đồng bộ, không đổi schema.
 // Không phụ thuộc React để test được bằng Node.
-import { LAST_TRACK_KEY, type CodeTrack } from '@shared/codeHome'
+import { chooseCodeStep, LAST_TRACK_KEY, type CodeTrack } from '@shared/codeHome'
 import type { CertAreaId, CertNextStep } from '../shared/cert'
 
 // Khóa và hai lộ trình dùng chung với điện thoại (src/shared/codeHome.ts); mỗi máy lưu riêng, cùng dạng giá trị.
@@ -58,15 +58,13 @@ export function pickCodeStep(i: CodeStepInput): { main: CodeStep; other: CodeSte
     ? { kind: 'plan', what: 'course', slug: i.course.slug, name: i.course.name, started: i.courseStarted }
     : null
   const certStep: CodeStep | null = i.cert ? { kind: 'plan', what: 'cert', step: i.cert } : null
-  // Mặc định Khóa Java đi trước (trang chính của chế độ); vừa làm OCP thì OCP đi trước
-  const [first, second] = i.last === 'cert' ? [certStep, courseStep] : [courseStep, certStep]
-  const plan = first ?? second
-  const otherPlan = first ? second : null
-  // Bài dở đều thuộc OCP: lối phụ là Khóa Java
-  if (i.mock) return { main: { kind: 'resume', what: 'mock', ...i.mock }, other: courseStep }
-  if (i.practice) return { main: { kind: 'resume', what: 'practice', ...i.practice }, other: courseStep }
-  // Chưa xếp lớp: một quyết định (xếp lớp hay "Tôi mới bắt đầu"); OCP vẫn là lối phụ cho người chỉ luyện thi
-  if (!i.placementDone) return { main: { kind: 'setup', what: 'placement' }, other: certStep }
-  if (plan) return { main: plan, other: otherPlan }
-  return { main: { kind: 'plan', what: 'cert', step: { kind: 'mock' } }, other: null }
+  return chooseCodeStep<CodeStep>({
+    mock: i.mock ? { kind: 'resume', what: 'mock', ...i.mock } : null,
+    practice: i.practice ? { kind: 'resume', what: 'practice', ...i.practice } : null,
+    placement: i.placementDone ? null : { kind: 'setup', what: 'placement' },
+    course: courseStep,
+    cert: certStep,
+    last: i.last,
+    fallback: { kind: 'plan', what: 'cert', step: { kind: 'mock' } },
+  })
 }

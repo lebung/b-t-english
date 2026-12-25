@@ -5,6 +5,13 @@
 // test bằng Node. Chỉ đọc bài đang làm trên máy (ielts.run.…, ielts.draft.…, ielts.mock.…), không ghi, không đổi dạng.
 import {
   IELTS_SKILL_TIME as SKILL_TIME_VI,
+  SKILL_ORDER,
+  byTitle,
+  chooseIeltsHome,
+  draftHasWork,
+  latestResume,
+  mockStatus as sharedMockStatus,
+  type IeltsResume as SharedResume,
   mockName as mockNameVi,
   practiceMeta as practiceMetaVi,
 } from '@shared/ieltsHome'
@@ -12,7 +19,8 @@ import type { IeltsFormat, IeltsOverview, IeltsSkill } from '../contract'
 
 type T = { en: string; vi: string }
 
-export const SKILL_ORDER: IeltsSkill[] = ['listening', 'reading', 'writing', 'speaking']
+export { SKILL_ORDER, latestResume }
+export { homePracticeSkill, nextMockN } from '@shared/ieltsHome'
 const SKILL_NAME: Record<IeltsSkill, T> = {
   listening: { en: 'Listening', vi: 'Nghe' },
   reading: { en: 'Reading', vi: 'Đọc' },
@@ -35,10 +43,6 @@ export const IELTS_OBJECTIVE_QUESTIONS = 40
 export const mockName = (n: number): T => ({ en: `Mock test ${n}`, vi: mockNameVi(n) })
 
 const isSkill = (s: string): s is IeltsSkill => (SKILL_ORDER as string[]).includes(s)
-const filled = (r: unknown) =>
-  !!r &&
-  typeof r === 'object' &&
-  Object.values(r as Record<string, unknown>).some((v) => typeof v === 'string' && v.trim())
 
 /** Bài đang làm đọc từ máy: một phần thi (riêng hoặc trong đề thi thử). */
 export interface SavedSection {
@@ -73,11 +77,7 @@ export function savedSections(entries: Iterable<[string, string | null]>): Saved
       const skill = run[1]!
       if (!isSkill(skill) || o.v !== 1) continue
       const mockId = typeof o.mockId === 'string' && /^m[ag]\d+-[a-z0-9]{4,}$/.test(o.mockId) ? o.mockId : null
-      const work =
-        filled(o.answers) ||
-        (Array.isArray(o.heard) && o.heard.length > 0) ||
-        (Array.isArray(o.spoken) && o.spoken.length > 0) ||
-        (typeof o.elapsed === 'number' && o.elapsed >= 60)
+      const work = draftHasWork({ answers: o.answers, heard: o.heard, spoken: o.spoken, elapsed: o.elapsed })
       runs.set(`${skill}:${run[2]}`, {
         skill,
         id: run[2]!,
@@ -88,7 +88,7 @@ export function savedSections(entries: Iterable<[string, string | null]>): Saved
       continue
     }
     const draft = /^ielts\.draft\.(.+\+.+)$/.exec(key)
-    if (draft && filled(o)) drafts.add(draft[1]!)
+    if (draft && draftHasWork({ texts: o })) drafts.add(draft[1]!)
   }
   const out: SavedSection[] = []
   for (const r of runs.values()) {
@@ -125,17 +125,7 @@ export function sectionPath(skill: IeltsSkill, id: string, mockId: string | null
 }
 
 /** Một việc đang dở: một phần thi đã lưu, hoặc lượt thi thử đã xong vài phần. */
-export type IeltsResume =
-  | { kind: 'draft'; skill: IeltsSkill; title: string; mockN: number | null; at: number; to: string }
-  | { kind: 'mock'; mockN: number; done: number; next: IeltsSkill; at: number; to: string }
-
-/** Việc dở mới nhất; hòa giờ thì bài đang làm giữa chừng trước lượt thi thử. */
-export function latestResume(list: readonly IeltsResume[]): IeltsResume | null {
-  let best: IeltsResume | null = null
-  for (const r of list)
-    if (!best || r.at > best.at || (r.at === best.at && r.kind === 'draft' && best.kind === 'mock')) best = r
-  return best
-}
+export type IeltsResume = SharedResume & { to: string }
 
 /** Bài luyện của một kỹ năng (Nghe/Đọc theo dạng đề/Nói), sắp theo số trong tên ("Test 2" trước "Test 10"). */
 export function practiceList(o: Pick<IeltsOverview, 'practice'>, format: IeltsFormat, skill: IeltsSkill) {
@@ -147,7 +137,25 @@ export function practiceList(o: Pick<IeltsOverview, 'practice'>, format: IeltsFo
         : skill === 'speaking'
           ? o.practice.speaking
           : []
-  return [...list].sort((a, b) => a.title.localeCompare(b.title, 'en', { numeric: true, sensitivity: 'base' }))
+  return [...list].sort(byTitle)
+}
+
+// Chọn đề chưa làm theo tên, hoặc cặp Task 1 và Task 2 cho phần Viết.
+export function practicePath(o: IeltsOverview, skill: IeltsSkill): string | null {
+  const done = new Set(o.attempts.filter((a) => a.skill === skill).map((a) => a.testId))
+  if (skill === 'writing') {
+    const t1 = o.practice.writing.filter((w) => w.task === (o.format === 'academic' ? 'ac1' : 'gt1'))
+    const t2 = o.practice.writing.filter((w) => w.task === 'task2')
+    if (!t1.length || !t2.length) return null
+    const i = Math.max(
+      0,
+      t1.findIndex((w, k) => !done.has(`${w.id}+${t2[k % t2.length]!.id}`)),
+    )
+    return `/ielts/test/writing/${t1[i]!.id}?task2=${t2[i % t2.length]!.id}`
+  }
+  const list = practiceList(o, o.format, skill)
+  const t = list.find((x) => !done.has(x.id)) ?? list[0]
+  return t ? `/ielts/test/${skill}/${encodeURIComponent(t.id)}` : null
 }
 
 const sectionTitle = (o: IeltsOverview, s: SavedSection): string | null => {
@@ -228,17 +236,6 @@ export interface IeltsHomePlan {
 const sk = (s: IeltsSkill) => SKILL_NAME[s]
 
 /**
- * Kỹ năng nên luyện: chưa có band trước (theo thứ tự Nghe → Đọc → Viết → Nói), rồi band thấp nhất. Chưa có khóa AI
- * thì chỉ chọn Nghe/Đọc (Viết/Nói cần AI để chấm, nút chính không được bị khóa).
- */
-export function homePracticeSkill(latest: Record<IeltsSkill, number | null>, aiAvailable = true): IeltsSkill {
-  const pool = aiAvailable ? SKILL_ORDER : SKILL_ORDER.filter((s) => s === 'listening' || s === 'reading')
-  const todo = pool.find((s) => latest[s] === null)
-  if (todo) return todo
-  return [...pool].sort((a, b) => (latest[a] ?? 0) - (latest[b] ?? 0) || pool.indexOf(a) - pool.indexOf(b))[0]!
-}
-
-/**
  * "Việc tiếp theo" của trang chủ IELTS: một việc, một nút chính.
  * Thứ tự: bài dở (Làm tiếp) → chưa có bài nào (Bắt đầu bằng một bài Nghe) → kỹ năng chưa làm → kỹ năng thấp nhất.
  */
@@ -249,8 +246,8 @@ export function ieltsHomeNext(o: {
   aiAvailable: boolean
   firstListening: { title: string } | null
 }): IeltsHomePlan {
-  const r = o.resume
-  if (r?.kind === 'draft') {
+  const r = chooseIeltsHome(o)
+  if (r.kind === 'draft') {
     const S = sk(r.skill)
     return {
       kind: 'resume',
@@ -273,7 +270,7 @@ export function ieltsHomeNext(o: {
       skill: r.skill,
     }
   }
-  if (r?.kind === 'mock') {
+  if (r.kind === 'mock') {
     const S = sk(r.next)
     return {
       kind: 'resume',
@@ -290,7 +287,7 @@ export function ieltsHomeNext(o: {
       skill: r.next,
     }
   }
-  if (!o.hasAttempts)
+  if (r.kind === 'start')
     return {
       kind: 'start',
       title: { en: 'Take one Listening test to get your first band', vi: 'Làm một bài Nghe để có band đầu tiên' },
@@ -310,7 +307,7 @@ export function ieltsHomeNext(o: {
       ],
       skill: 'listening',
     }
-  const pick = homePracticeSkill(o.latest, o.aiAvailable)
+  const pick = r.skill
   const S = sk(pick)
   const todo = o.latest[pick] === null
   const local = pick === 'listening' || pick === 'reading'
@@ -342,22 +339,14 @@ export type MockStatus =
   { kind: 'todo'; label: T } | { kind: 'doing'; label: T } | { kind: 'done'; label: T; band: number }
 
 export function mockStatus(o: { done: number; lastOverall: number | null }): MockStatus {
-  if (o.done > 0 && o.done < 4)
-    return { kind: 'doing', label: { en: `In progress ${o.done}/4`, vi: `Đang làm ${o.done}/4 phần` } }
-  if (o.lastOverall !== null)
-    return {
-      kind: 'done',
-      label: { en: `Band ${o.lastOverall.toFixed(1)}`, vi: `Band ${o.lastOverall.toFixed(1)}` },
-      band: o.lastOverall,
-    }
-  return { kind: 'todo', label: { en: 'Not started', vi: 'Chưa làm' } }
-}
-
-/** Đề nên làm tiếp: đề đang dở có số nhỏ nhất, không thì đề chưa làm đầu tiên; làm hết rồi thì null. */
-export function nextMockN(list: readonly { n: number; status: MockStatus }[]): number | null {
-  const doing = list.find((m) => m.status.kind === 'doing')
-  if (doing) return doing.n
-  return list.find((m) => m.status.kind === 'todo')?.n ?? null
+  const status = sharedMockStatus(o)
+  const en =
+    status.kind === 'doing'
+      ? `In progress ${o.done}/4`
+      : status.kind === 'done'
+        ? `Band ${status.band.toFixed(1)}`
+        : 'Not started'
+  return { ...status, label: { en, vi: status.label } }
 }
 
 /** Dòng phụ của một bài luyện: số câu · thời lượng (Nói: Part 1–3). */
