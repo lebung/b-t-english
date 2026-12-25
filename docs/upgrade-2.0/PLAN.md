@@ -87,6 +87,12 @@ GĐ1 và GĐ2 chạy song song được trong hai worktree riêng.
 - Bài giáo trình tự tính là đã học xong khi đúng từ 60%.
 - Gộp từng giai đoạn vào `main` trên máy khi kiểm tra đạt; không push, không phát hành trước GĐ8 (push `web/**` chạy CI iOS tốn tiền).
 
+### Nhật ký
+
+- **GĐ1 xong 25/12/2026** (GPT viết, Gemini phản biện, Claude duyệt và sửa thêm). E2e điện thoại 150/150; e2e máy tính 99/99 (nhóm `modules` lấy từ lần chạy riêng); typecheck, lint xanh; vitest đỏ 1 bài đo tốc độ khi chạy cả bộ, chạy riêng thì đạt.
+- **Còn treo:** `modules.spec` "Programming mode" đôi khi mất chữ vừa gõ vào trình soạn code ngay sau khi đổi zoom 150% → 100% lúc máy tải nặng (2 lần đỏ trong lượt tải nặng, 3/3 đạt khi chạy riêng, bản gốc cũng 3/3; đợt trước đã ghi 1/4). Cần xem có phải trình soạn bị nạp lại nội dung sau khi đổi bố cục không, vì người học có thể mất chữ.
+- **Để GĐ giao diện:** kết quả IELTS máy tính thiếu nút phụ "Luyện phần khác" như điện thoại.
+
 ## 7. Không làm trong 2.0
 
 - Không gộp hai cây giao diện thành một; chỉ gộp luật.
