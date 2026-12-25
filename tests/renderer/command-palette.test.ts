@@ -134,7 +134,9 @@ describe('shell by mode (PLAN 3.3, d-shell-ds-06)', () => {
 
   it('names the Ctrl+number range after the sidebar length', () => {
     expect(shortcutsFor('istqb', 8)[1]?.keys).toEqual(['Ctrl', '1…8'])
+    expect(shortcutsFor('english', 6)[1]?.keys).toEqual(['Ctrl', '1…6'])
     expect(shortcutsFor('english', 12)[1]?.keys).toEqual(['Ctrl', '1…9'])
+    expect(shortcutsFor('code', 3)[1]?.keys).toEqual(['Ctrl', '1…3'])
     expect(shortcutsFor('code', 1)[1]?.keys).toEqual(['Ctrl', '1'])
   })
 

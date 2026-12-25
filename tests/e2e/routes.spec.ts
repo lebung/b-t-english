@@ -16,6 +16,7 @@ const ROUTES: { route: string; testId: string; name: string }[] = [
   { route: '/', testId: 'page-journey', name: 'dashboard' },
   { route: '/journey', testId: 'page-journey', name: 'journey' },
   { route: '/journey/course', testId: 'page-journey', name: 'course' },
+  { route: '/skills', testId: 'page-skills', name: 'skills' },
   { route: '/listening', testId: 'page-listening', name: 'listening' },
   { route: '/speaking', testId: 'page-speaking', name: 'speaking' },
   { route: '/reading', testId: 'page-reading', name: 'reading' },
@@ -32,6 +33,7 @@ const ROUTES: { route: string; testId: string; name: string }[] = [
   { route: '/library', testId: 'page-library', name: 'library' },
   { route: '/code', testId: 'page-code', name: 'code' },
   { route: '/code/cert', testId: 'page-code-cert', name: 'code-cert' },
+  { route: '/code/history', testId: 'page-code-history', name: 'code-history' },
   { route: '/ielts', testId: 'page-ielts', name: 'ielts' },
   // ISTQB (PLAN UX 2.x): trang kết quả thêm trong beforeAll khi đã có một đề chuẩn đã nộp
   { route: '/istqb', testId: 'page-istqb', name: 'istqb' },

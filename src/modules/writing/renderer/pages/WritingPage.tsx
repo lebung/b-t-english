@@ -6,6 +6,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CEFR_LEVELS, type Cefr, type WritingPrompt } from '@shared/content'
 import { ContinueCard, LibraryCard, LibraryHeader, aboveLevel, continueLabel } from '@/components/learning'
 import { Button, Card, EmptyState, ErrorState, Input, LoadingBlock, NotFoundState, Select } from '@/components/ui'
+import { SectionTabs } from '@/components/shell/SectionTabs'
 import { useL, useTx } from '@/i18n'
 import { useApi, type Query } from '@/lib/api'
 import { useLang } from '@/lib/store'
@@ -83,6 +84,7 @@ function Picker({ catalog }: { catalog: Query<WritingCatalog> }) {
   return (
     <div data-testid="page-writing">
       <LibraryHeader
+        top={<SectionTabs section="skills" />}
         header={{
           icon: <PenLine />,
           title: L('Writing', 'Viết'),

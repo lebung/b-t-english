@@ -63,13 +63,20 @@ test('Grammar Kingdom: complete a drill and earn XP', async () => {
   expect(await totalXp(page)).toBeGreaterThan(before)
 })
 
-// PLAN 3.6: các trang cũ đã gộp vào một mục thanh bên (Q2) vẫn mở bằng đường dẫn cũ, mục gộp sáng và đúng tab
+// PLAN 3.6 + GĐ3: các trang cũ đã gộp vào một mục thanh bên vẫn mở bằng đường dẫn cũ, mục gộp sáng và đúng tab
 test('Merged sidebar items: old paths open their page, light the merged item and select the right tab', async () => {
   const { page } = lq
   const cases = [
-    { route: '/journey', page: 'page-journey', item: 'Hành trình', tab: 'journey' },
-    { route: '/journey/course', page: 'page-journey', item: 'Hành trình', tab: 'course' },
-    { route: '/voa', page: 'page-voa', item: 'Hành trình', tab: 'voa' },
+    { route: '/journey', page: 'page-journey', item: 'Lộ trình', tab: 'journey' },
+    { route: '/journey/course', page: 'page-journey', item: 'Lộ trình', tab: 'course' },
+    { route: '/voa', page: 'page-voa', item: 'Lộ trình', tab: 'voa' },
+    { route: '/listening', page: 'page-listening', item: 'Kỹ năng', tab: 'listening' },
+    { route: '/speaking', page: 'page-speaking', item: 'Kỹ năng', tab: 'speaking' },
+    { route: '/reading', page: 'page-reading', item: 'Kỹ năng', tab: 'reading' },
+    { route: '/writing', page: 'page-writing', item: 'Kỹ năng', tab: 'writing' },
+    { route: '/grammar', page: 'page-grammar', item: 'Kỹ năng', tab: 'grammar' },
+    { route: '/cinema', page: 'page-cinema', item: 'Kỹ năng', tab: 'cinema' },
+    { route: '/tutor', page: 'page-tutor', item: 'Kỹ năng', tab: 'tutor' },
     { route: '/stats', page: 'page-stats', item: 'Tiến độ', tab: 'stats' },
     { route: '/game', page: 'page-game', item: 'Tiến độ', tab: 'game' },
     { route: '/coach', page: 'page-coach', item: 'Tiến độ', tab: 'coach' },
@@ -83,6 +90,14 @@ test('Merged sidebar items: old paths open their page, light the merged item and
     await expect(lit, c.route).toContainText(c.item)
     await expect(page.getByTestId(`section-tab-${c.tab}`), c.route).toHaveAttribute('aria-selected', 'true')
   }
+  // Trang tổng quan Kỹ năng sáng mục "Kỹ năng"; vào bài học cụ thể thì ẩn dải tab nhưng vẫn sáng "Kỹ năng"
+  await go(page, '/skills')
+  await expect(page.getByTestId('page-skills')).toBeVisible()
+  await expect(page.getByTestId('sidebar').locator('[aria-current="page"]')).toContainText('Kỹ năng')
+  await go(page, '/listening/ls-a1-directions')
+  await expect(page.getByTestId('listening-player')).toBeVisible()
+  await expect(page.getByTestId('sidebar').locator('[aria-current="page"]')).toContainText('Kỹ năng')
+  await expect(page.locator('[data-testid^="section-tab-"]')).toHaveCount(0)
   // Bấm tab mở trang cũ của tab đó
   await go(page, '/stats')
   await page.getByTestId('section-tab-coach').click()
@@ -97,8 +112,14 @@ test('Programming mode: switch modes, take the placement, open an exercise with 
   await switchMode(page, 'code')
   await expect(page).toHaveURL(/#\/code$/)
   await expect(page.getByTestId('code-level')).toBeVisible()
-  // Thanh bên Lập trình: Hôm nay · Chứng chỉ OCP; "Xếp lớp" thành nút trong Hôm nay (PLAN 3.2)
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(2)
+  // Thanh bên Lập trình: Hôm nay · Chứng chỉ OCP · Lịch sử & Phân tích (GĐ3)
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(3)
+  await page.getByRole('link', { name: /Lịch sử & Phân tích|History & analytics/ }).click()
+  await expect(page.getByTestId('page-code-history')).toBeVisible()
+  await expect(page.getByTestId('sidebar').locator('[aria-current="page"]')).toContainText(
+    /Lịch sử & Phân tích|History & analytics/,
+  )
+  await go(page, '/code')
 
   // E2E không dùng JDK trên máy: app đề nghị cài một lần
   await expect(page.getByTestId('code-install-java')).toBeVisible()

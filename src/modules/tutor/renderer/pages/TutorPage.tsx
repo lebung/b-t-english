@@ -22,6 +22,7 @@ import {
   cx,
   useNet,
 } from '@/components/ui'
+import { SectionTabs } from '@/components/shell/SectionTabs'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, ApiError, toApiError, useApi, type Query } from '@/lib/api'
 import { useSafeNavigate } from '@/lib/navigation'
@@ -90,30 +91,33 @@ export default function TutorPage() {
   const count = list.data?.length ?? 0
 
   return (
-    <div data-testid="page-tutor" className="flex items-start gap-4">
-      <aside className="sticky top-0 hidden h-[calc(100vh-8rem)] min-h-[540px] w-72 shrink-0 flex-col rounded-card border border-line bg-surface xl:flex">
-        <ConversationList {...listProps} />
-      </aside>
+    <div data-testid="page-tutor">
+      {id === null && <SectionTabs section="skills" />}
+      <div className="flex items-start gap-4">
+        <aside className="sticky top-0 hidden h-[calc(100vh-8rem)] min-h-[540px] w-72 shrink-0 flex-col rounded-card border border-line bg-surface xl:flex">
+          <ConversationList {...listProps} />
+        </aside>
 
-      <section className={cx('flex min-w-0 flex-1 flex-col', id !== null && 'h-[calc(100vh-8rem)] min-h-[540px]')}>
-        {id ? (
-          <ChatView
-            key={id}
-            id={id}
-            noKey={noKey}
-            onChanged={() => void list.reload()}
-            onOpenList={() => setDrawer(true)}
-          />
-        ) : (
-          <TutorHome
-            noKey={noKey}
-            defaultMode={config.data?.tutorStyle ?? 'friendly'}
-            onCreated={() => void list.reload()}
-            conversationCount={count}
-            onOpenList={() => setDrawer(true)}
-          />
-        )}
-      </section>
+        <section className={cx('flex min-w-0 flex-1 flex-col', id !== null && 'h-[calc(100vh-8rem)] min-h-[540px]')}>
+          {id ? (
+            <ChatView
+              key={id}
+              id={id}
+              noKey={noKey}
+              onChanged={() => void list.reload()}
+              onOpenList={() => setDrawer(true)}
+            />
+          ) : (
+            <TutorHome
+              noKey={noKey}
+              defaultMode={config.data?.tutorStyle ?? 'friendly'}
+              onCreated={() => void list.reload()}
+              conversationCount={count}
+              onOpenList={() => setDrawer(true)}
+            />
+          )}
+        </section>
+      </div>
 
       <Modal open={drawer} onClose={() => setDrawer(false)} title={L('Conversations', 'Cuộc hội thoại')}>
         <div className="-mx-6 -mb-6 flex h-[60vh] flex-col border-t border-line" data-testid="tutor-list-drawer">

@@ -15,6 +15,7 @@ import {
   topicLabel,
 } from '@/components/learning'
 import { Button, EmptyState, ErrorState, FilterChips, Input, LoadingBlock, Select } from '@/components/ui'
+import { SectionTabs } from '@/components/shell/SectionTabs'
 import { useL, useTx } from '@/i18n'
 import { useApi } from '@/lib/api'
 import { useLang } from '@/lib/store'
@@ -85,6 +86,7 @@ export default function LibraryPage() {
   return (
     <div data-testid="page-listening">
       <LibraryHeader
+        top={<SectionTabs section="skills" />}
         header={{
           icon: <Headphones />,
           title: L('Listening', 'Nghe'),

@@ -1,5 +1,4 @@
-// Manifest renderer của module speaking: route và mục điều hướng
-import { Mic } from 'lucide-react'
+// Manifest renderer của module speaking: route (mục gộp trong Kỹ năng)
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
 
@@ -8,5 +7,6 @@ const SpeakingApp = lazy(() => import('./SpeakingApp'))
 export const speakingRenderer: ModuleRenderer = {
   id: 'speaking',
   routes: [{ path: '/speaking/*', Component: SpeakingApp }],
-  nav: [{ path: '/speaking', label: { en: 'Speaking', vi: 'Nói' }, icon: Mic, group: 'skills', order: 11 }],
+  // Không có mục riêng trên thanh bên: nằm trong mục Kỹ năng (/skills)
+  nav: [],
 }

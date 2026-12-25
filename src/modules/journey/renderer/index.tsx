@@ -1,6 +1,6 @@
 // Phía renderer của module journey: route và mục điều hướng
 import { NAMES } from '@shared/names'
-import { BookA, LayoutDashboard, Map } from 'lucide-react'
+import { BookA, LayoutDashboard, LayoutGrid, Map } from 'lucide-react'
 import { lazy } from 'react'
 import { sectionActiveFor } from '@/lib/navSections'
 import type { ModuleRenderer } from '../../types.renderer'
@@ -11,6 +11,7 @@ const AssessmentPage = lazy(() => import('./pages/AssessmentPage'))
 const JourneyPage = lazy(() => import('./pages/JourneyPage'))
 const CoursePage = lazy(() => import('./pages/CoursePage'))
 const CourseLessonPage = lazy(() => import('./pages/CourseLessonPage'))
+const SkillsPage = lazy(() => import('./pages/SkillsPage'))
 
 // Module renderer của journey
 export const journeyRenderer: ModuleRenderer = {
@@ -22,17 +23,27 @@ export const journeyRenderer: ModuleRenderer = {
     { path: '/journey', Component: JourneyPage },
     { path: '/journey/course', Component: CoursePage },
     { path: '/journey/course/:lessonId', Component: CourseLessonPage },
+    { path: '/skills', Component: SkillsPage },
   ],
   nav: [
     { path: '/', label: NAMES.common.today, icon: LayoutDashboard, group: 'home', order: 0 },
-    // Mục gộp (Q2): Hành trình · Giáo trình · Khóa video VOA là tab của mục này, đường dẫn /voa giữ nguyên
+    // Mục gộp Lộ trình: Hành trình · Giáo trình · Khóa video VOA là tab bên trong, đường dẫn cũ giữ nguyên
     {
       path: '/journey',
-      label: { en: 'Journey', vi: 'Hành trình' },
+      label: NAMES.english.roadmap,
       icon: Map,
       group: 'home',
       order: 1,
       activeFor: sectionActiveFor('journey', '/journey'),
+    },
+    // Mục gộp Kỹ năng: trang tổng quan /skills, tab của 7 kỹ năng hiện ở trang chính từng kỹ năng
+    {
+      path: '/skills',
+      label: NAMES.english.skills,
+      icon: LayoutGrid,
+      group: 'home',
+      order: 2,
+      activeFor: sectionActiveFor('skills', '/skills'),
     },
   ],
   modeHome: {

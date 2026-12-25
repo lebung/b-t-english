@@ -35,6 +35,13 @@ export const PAGES: { id: string; title: string; titleVi: string; route: string;
     keywords: 'voa video let us learn english khóa video',
   },
   {
+    id: 'skills',
+    title: 'Skills',
+    titleVi: 'Kỹ năng',
+    route: '/skills',
+    keywords: 'kỹ năng nghe nói đọc viết ngữ pháp truyện tương tác gia sư ai skills',
+  },
+  {
     id: 'listening',
     title: 'Listening',
     titleVi: 'Nghe',
@@ -188,6 +195,13 @@ export const PAGES: { id: string; title: string; titleVi: string; route: string;
     titleVi: 'Chứng chỉ OCP',
     route: '/code/cert',
     keywords: 'ocp 1z0-830 java chứng chỉ certification thi thử',
+  },
+  {
+    id: 'code-history',
+    title: 'History & analytics',
+    titleVi: 'Lịch sử & Phân tích',
+    route: '/code/history',
+    keywords: 'ocp java lịch sử phân tích thi thử history analytics',
   },
   {
     id: 'code-placement',

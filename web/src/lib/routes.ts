@@ -26,6 +26,7 @@ export const PHONE_PAGES = [
   '/stats',
   '/reports',
   '/tutor',
+  '/search',
   '/settings',
   '/istqb',
   '/istqb/practice',
@@ -68,7 +69,8 @@ const pathOf = (route: string) => route.split(/[?#]/)[0]?.replace(/\/+$/, '') ||
 function matches(pattern: string, path: string): boolean {
   const p = pattern.split('/').filter(Boolean)
   const s = path.split('/').filter(Boolean)
-  if (p.at(-1) === '*') return s.length >= p.length - 1 && p.slice(0, -1).every((x, i) => x.startsWith(':') || x === s[i])
+  if (p.at(-1) === '*')
+    return s.length >= p.length - 1 && p.slice(0, -1).every((x, i) => x.startsWith(':') || x === s[i])
   return p.length === s.length && p.every((x, i) => x.startsWith(':') || x === s[i])
 }
 

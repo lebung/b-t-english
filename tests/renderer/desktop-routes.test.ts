@@ -30,8 +30,11 @@ describe('desktop route table (PLAN 3.6)', () => {
       '/coach/reports/r1',
     ])
       expect(opens(r), r).toBe(true)
-    // Xếp lớp Lập trình rời thanh bên (3.2) nhưng đường dẫn vẫn mở
+    // Xếp lớp Lập trình rời thanh bên (3.2) nhưng đường dẫn vẫn mở; thêm /skills và /code/history (GĐ3)
     expect(opens('/code/placement')).toBe(true)
+    expect(opens('/skills')).toBe(true)
+    expect(moduleForRoute('/skills')).toBe('journey')
+    expect(opens('/code/history')).toBe(true)
   })
 
   it('every sidebar item of every mode opens a page', () => {

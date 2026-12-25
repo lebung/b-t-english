@@ -1,5 +1,4 @@
-// Manifest renderer của module tutor: route và mục điều hướng
-import { MessagesSquare } from 'lucide-react'
+// Manifest renderer của module tutor: route (mục gộp trong Kỹ năng)
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
 
@@ -11,5 +10,6 @@ export const tutorRenderer: ModuleRenderer = {
     { path: '/tutor', Component: TutorPage },
     { path: '/tutor/:id', Component: TutorPage },
   ],
-  nav: [{ path: '/tutor', label: { en: 'AI tutor', vi: 'Gia sư AI' }, icon: MessagesSquare, group: 'play', order: 22 }],
+  // Không có mục riêng trên thanh bên: nằm trong mục Kỹ năng (/skills)
+  nav: [],
 }

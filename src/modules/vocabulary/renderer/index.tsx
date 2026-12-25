@@ -1,4 +1,5 @@
 // Manifest renderer của module vocabulary: route và điều hướng; dữ liệu qua kênh 'vocab:*'
+import { NAMES } from '@shared/names'
 import { Library } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
@@ -16,10 +17,10 @@ export const vocabularyRenderer: ModuleRenderer = {
   nav: [
     {
       path: '/vocabulary',
-      label: { en: 'Vocabulary', vi: 'Từ vựng' },
+      label: NAMES.english.vocabulary,
       icon: Library,
-      group: 'play',
-      order: 20,
+      group: 'home',
+      order: 3,
       badge: 'dueCards',
     },
   ],

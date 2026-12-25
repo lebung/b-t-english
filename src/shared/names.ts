@@ -53,6 +53,10 @@ export const NAMES = {
     today: n('Hôm nay', 'Today'),
     /** Trang `/journey` */
     journey: n('Hành trình', 'Journey'),
+    /** Mục thanh bên máy tính `/journey` (gộp Hành trình, Giáo trình, Khóa video VOA) */
+    roadmap: n('Lộ trình', 'Path'),
+    /** Mục thanh bên và trang `/skills` (máy tính) */
+    skills: n('Kỹ năng', 'Skills'),
     /** Kế hoạch dài hạn (roadmap, `/journey/roadmap`) */
     plan12w: n('Kế hoạch 12 tuần', '12-week plan'),
     /** Giáo trình A1–C2 (`/journey/course`) */
@@ -123,6 +127,8 @@ export const NAMES = {
     /** Tab 5 điện thoại (Lịch sử) */
     progress: n('Tiến độ', 'Progress'),
     history: n('Lịch sử', 'History'),
+    /** Mục thanh bên máy tính `/code/history` */
+    historyAnalytics: n('Lịch sử & Phân tích', 'History & analytics'),
   },
   /** Tên chung mọi chế độ. */
   common: {

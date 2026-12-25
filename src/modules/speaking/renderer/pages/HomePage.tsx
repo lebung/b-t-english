@@ -13,6 +13,7 @@ import {
   pickLibraryItems,
 } from '@/components/learning'
 import { Badge, Button, Card, EmptyState, ErrorState, FilterChips, Input, LoadingBlock, Select } from '@/components/ui'
+import { SectionTabs } from '@/components/shell/SectionTabs'
 import { useL, useTx } from '@/i18n'
 import { useApi } from '@/lib/api'
 import { useLang } from '@/lib/store'
@@ -77,6 +78,7 @@ function Home() {
   return (
     <div data-testid="page-speaking">
       <LibraryHeader
+        top={<SectionTabs section="skills" />}
         header={{
           icon: <Mic />,
           title: L('Speaking', 'Nói'),

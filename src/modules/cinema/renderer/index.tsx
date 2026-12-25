@@ -1,5 +1,4 @@
-// Phía renderer của cinema: route và mục điều hướng
-import { Clapperboard } from 'lucide-react'
+// Phía renderer của cinema: route (mục gộp trong Kỹ năng)
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
 
@@ -13,13 +12,6 @@ export const cinemaRenderer: ModuleRenderer = {
     { path: '/cinema', Component: CinemaLibraryPage },
     { path: '/cinema/:id', Component: PlayerPage },
   ],
-  nav: [
-    {
-      path: '/cinema',
-      label: { en: 'Interactive stories', vi: 'Truyện tương tác' },
-      icon: Clapperboard,
-      group: 'play',
-      order: 21,
-    },
-  ],
+  // Không có mục riêng trên thanh bên: nằm trong mục Kỹ năng (/skills)
+  nav: [],
 }

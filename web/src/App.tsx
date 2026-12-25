@@ -15,6 +15,7 @@ import {
   Layers,
   Map as MapIcon,
   Loader2,
+  Search as SearchIcon,
   Settings as SettingsIcon,
   Sparkles,
   Target,
@@ -72,6 +73,7 @@ const IstqbDashboard = lazy(() => import('./screens/istqb/Dashboard'))
 const IstqbReports = lazy(() => import('./screens/istqb/Reports'))
 const IstqbTutor = lazy(() => import('./screens/istqb/Tutor'))
 const IstqbBank = lazy(() => import('./screens/istqb/Bank'))
+const Search = lazy(() => import('./screens/Search'))
 
 // Các mảng học tiếng Anh: mỗi mảng một thư mục, tự khai báo route con
 const EN_MODULES = {
@@ -139,9 +141,15 @@ const NUDGE_SNOOZE_KEY = 'lq.nudge.snoozed'
 const MODE_ICON: Record<Mode, typeof Home> = { english: Languages, istqb: ClipboardCheck, code: Code2 }
 const MODES: Mode[] = ['english', 'istqb', 'code']
 
-// Chế độ suy ra từ đường dẫn; trang dùng chung (Cài đặt) giữ chế độ đang chọn
+// Chế độ suy ra từ đường dẫn; trang dùng chung (Cài đặt, Tìm kiếm) giữ chế độ đang chọn
 const modeOfPath = (path: string): Mode | null =>
-  path.startsWith('/istqb') ? 'istqb' : path.startsWith('/code') ? 'code' : path === '/settings' ? null : 'english'
+  path.startsWith('/istqb')
+    ? 'istqb'
+    : path.startsWith('/code')
+      ? 'code'
+      : path === '/settings' || path === '/search'
+        ? null
+        : 'english'
 
 // Tab sáng khi đúng trang hoặc trang con của nó (tab trang chủ chỉ khớp đúng đường dẫn)
 const tabActive = (tab: Tab, path: string) => {
@@ -354,13 +362,17 @@ function Shell({ children }: { children: ReactNode }) {
       : undefined)
   const tabs = TABS[mode]
   const titleKey: MsgKey =
-    found?.key ?? tabs.find((x) => tabActive(x, path))?.key ?? (path === '/settings' ? 'tab.settings' : 'appName')
+    found?.key ??
+    tabs.find((x) => tabActive(x, path))?.key ??
+    (path === '/settings' ? 'tab.settings' : path === '/search' ? 'search.title' : 'appName')
   const titleText = found ? t(found.key) : (page.title ?? t(titleKey))
   const ModeIcon = MODE_ICON[mode]
   const back = () => (window.history.length > 1 ? navigate(-1) : navigate(detail?.back ?? MODE_HOME[mode]))
   const compact = focusCount > 0 || !!found?.compact
-  // Chip đổi chế độ chỉ ở trang đầu của chế độ (Hôm nay của Tiếng Anh, ISTQB, Lập trình)
+  // Chip đổi chế độ chỉ ở trang đầu của chế độ; nút kính lúp ở cả 5 màn gốc của mỗi chế độ
   const modeHome = !detail && path === MODE_HOME[mode]
+  const rootTab = !detail && tabs.some((x) => x.to === path)
+  const showBack = !!detail || path === '/settings' || path === '/search'
   return (
     <div className="mx-auto flex h-full max-w-xl flex-col bg-bg">
       {compact ? (
@@ -373,11 +385,11 @@ function Shell({ children }: { children: ReactNode }) {
         </header>
       ) : (
         <header className="pt-safe sticky top-0 z-10 bg-layer" data-testid="app-header" data-sync={sync.kind}>
-          {/* Một dòng: [Quay lại] [Tiêu đề] [chip chế độ ở trang đầu] … [đồng bộ] [Cài đặt] (PLAN UX 3.5) */}
+          {/* Một dòng: [Quay lại] [Tiêu đề] [chip chế độ ở trang đầu] … [Tìm kiếm] [đồng bộ] [Cài đặt] */}
           {/* Cỡ chữ lớn (PLAN UX 6.5): nút biểu tượng giữ 44px thay vì phóng theo rem, chip chế độ chỉ còn biểu tượng,
               để tiêu đề (Hôm nay, Ngữ pháp…) không bị cắt còn "Hôm …" */}
-          <div className="flex h-14 items-center gap-1 border-b border-line px-1 in-data-font-large:[&>.size-11]:size-[44px]">
-            {detail || path === '/settings' ? (
+          <div className="flex h-14 items-center gap-1 border-b border-line px-1 in-data-font-large:gap-0.5 in-data-font-large:px-[2px] in-data-font-large:[&>.size-11]:size-[44px]">
+            {showBack ? (
               <button
                 onClick={back}
                 aria-label={t('common.back')}
@@ -386,7 +398,7 @@ function Shell({ children }: { children: ReactNode }) {
                 <ChevronLeft className="size-6" />
               </button>
             ) : (
-              <span className="w-3 shrink-0" />
+              <span className="w-2 shrink-0 in-data-font-large:w-1" />
             )}
             {/* Dưới 360px (và ở cỡ chữ lớn) chip chế độ chỉ còn biểu tượng để tiêu đề (tên tab) đủ chữ */}
             <h1 className="min-w-0 truncate text-body-lg font-semibold leading-6">{titleText}</h1>
@@ -398,14 +410,24 @@ function Shell({ children }: { children: ReactNode }) {
                 aria-haspopup="dialog"
                 data-testid="mode-switch"
               >
-                <span className="inline-flex h-8 items-center gap-1 rounded-control border border-line px-2 text-footnote font-semibold text-accent group-active:bg-surface-2">
-                  <ModeIcon className="size-4" />
+                <span className="inline-flex h-8 items-center gap-1 rounded-control border border-line px-2 text-footnote font-semibold text-accent group-active:bg-surface-2 in-data-font-large:gap-0.5 in-data-font-large:px-1.5">
+                  <ModeIcon className="size-4 in-data-font-large:size-[16px]" />
                   <span className="max-[359px]:sr-only in-data-font-large:sr-only">{t(`mode.${mode}`)}</span>
-                  <ChevronDown className="size-4" />
+                  <ChevronDown className="size-4 in-data-font-large:size-[16px]" />
                 </span>
               </button>
             )}
             <span className="flex-1" />
+            {rootTab && (
+              <Link
+                to="/search"
+                aria-label={t('search.title')}
+                data-testid="header-search"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface-2"
+              >
+                <SearchIcon className="size-5" />
+              </Link>
+            )}
             <SyncButton st={sync} />
             <Link
               to="/settings"
@@ -545,6 +567,7 @@ function Gate() {
           <Route key={from} path={from} element={<Navigate to={to} replace />} />
         ))}
         <Route path="/tutor" element={<Tutor />} />
+        <Route path="/search" element={<Search />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/istqb" element={<IstqbHome />} />
         <Route path="/istqb/practice" element={<IstqbPractice />} />

@@ -7,6 +7,7 @@ const english: R[] = [
   ['/', 'dashboard', true],
   ['/journey', 'journey'],
   ['/journey/course', 'course'],
+  ['/skills', 'skills'],
   ['/assessment', 'assessment'],
   ['/listening', 'listening'],
   ['/listening/ls-a1-directions', 'listening-player'],
@@ -64,6 +65,7 @@ const code: R[] = [
   ['/code/cert/learn/values', 'cert-lesson'],
   ['/code/cert/practice/values', 'cert-practice'],
   ['/code/cert/mock', 'cert-mock'],
+  ['/code/history', 'history'],
 ]
 
 const istqb: R[] = [

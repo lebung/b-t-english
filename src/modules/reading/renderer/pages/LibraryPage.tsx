@@ -27,6 +27,7 @@ import {
   Section,
   Select,
 } from '@/components/ui'
+import { SectionTabs } from '@/components/shell/SectionTabs'
 import { useFormat, useL, useTx } from '@/i18n'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useApp, useLang } from '@/lib/store'
@@ -107,6 +108,7 @@ export default function LibraryPage() {
   if (lib.error)
     return (
       <div data-testid="page-reading">
+        <SectionTabs section="skills" />
         <ErrorState error={lib.error} onRetry={lib.reload} />
       </div>
     )
@@ -125,6 +127,7 @@ export default function LibraryPage() {
   return (
     <div data-testid="page-reading">
       <LibraryHeader
+        top={<SectionTabs section="skills" />}
         header={{
           icon: <BookOpen />,
           title: L('Reading', 'Đọc'),

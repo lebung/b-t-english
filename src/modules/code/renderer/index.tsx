@@ -1,6 +1,6 @@
 // Phía renderer của mode Code: route, mục sidebar riêng và cấp độ riêng
 import { NAMES } from '@shared/names'
-import { Award, Code2, Map as MapIcon } from 'lucide-react'
+import { Award, BarChart3, Code2, Map as MapIcon } from 'lucide-react'
 import { lazy } from 'react'
 import { MODE_ACCENTS } from '@shared/modeAccents'
 import type { ModuleRenderer } from '../../types.renderer'
@@ -15,6 +15,7 @@ const CertPracticePage = lazy(() => import('./pages/CertPracticePage'))
 const CertMockPage = lazy(() => import('./pages/CertMockPage'))
 const CertMockRunPage = lazy(() => import('./pages/CertMockRunPage'))
 const CertResultPage = lazy(() => import('./pages/CertResultPage'))
+const CertHistoryPage = lazy(() => import('./pages/CertHistoryPage'))
 
 // Module renderer của mode Code
 export const codeRenderer: ModuleRenderer = {
@@ -29,6 +30,8 @@ export const codeRenderer: ModuleRenderer = {
     { path: '/code/cert/mock', Component: CertMockPage },
     { path: '/code/cert/mock/run', Component: CertMockRunPage, layout: 'focus' },
     { path: '/code/cert/result/:id', Component: CertResultPage },
+    // Khai báo trước /code/:slug để không bị hiểu nhầm là slug bài tập
+    { path: '/code/history', Component: CertHistoryPage },
     // Bài tập Java: không gian làm việc ở chế độ tập trung (PLAN 5.3)
     { path: '/code/:slug', Component: ExercisePage, layout: 'focus' },
   ],
@@ -47,6 +50,14 @@ export const codeRenderer: ModuleRenderer = {
       icon: Award,
       group: 'home',
       order: 2,
+      mode: 'code',
+    },
+    {
+      path: '/code/history',
+      label: NAMES.code.historyAnalytics,
+      icon: BarChart3,
+      group: 'home',
+      order: 3,
       mode: 'code',
     },
   ],

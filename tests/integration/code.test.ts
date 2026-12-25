@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Kernel } from '../../src/main/kernel'
-import { TRACK } from '../../src/modules/code/main/content'
+import { PRACTICE, TRACK } from '../../src/modules/code/main/content'
 import { runJava } from '../../src/modules/code/main/runner'
 import { majorOf, parseJavaVersion } from '../../src/modules/code/main/runtime'
 import { CodeService, XP_BONUS, XP_PER_TASK } from '../../src/modules/code/main/service'
@@ -41,6 +41,8 @@ describe('programming mode – map, placement and drafts', () => {
     expect(o.progress).toMatchObject({ xp: 0, level: 1, done: 0, total: TRACK.exercises.length })
     expect(o.runtime.state).not.toBe('ready')
     expect(o.source.license).toBe('MIT')
+    // Không bài tập nào được trùng slug với route /code/history
+    expect([...TRACK.exercises, ...PRACTICE].some((e) => e.slug === 'history')).toBe(false)
   })
 
   it('the placement marks known exercises so the learner skips them', async () => {

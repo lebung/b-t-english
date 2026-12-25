@@ -1,5 +1,4 @@
-// Manifest renderer của module writing: route và mục điều hướng
-import { PenLine } from 'lucide-react'
+// Manifest renderer của module writing: route (mục gộp trong Kỹ năng)
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
 
@@ -14,13 +13,6 @@ export const writingRenderer: ModuleRenderer = {
     { path: '/writing/history', Component: HistoryPage },
     { path: '/writing/result/:id', Component: ResultPage },
   ],
-  nav: [
-    {
-      path: '/writing',
-      label: { en: 'Writing', vi: 'Viết' },
-      icon: PenLine,
-      group: 'skills',
-      order: 13,
-    },
-  ],
+  // Không có mục riêng trên thanh bên: nằm trong mục Kỹ năng (/skills)
+  nav: [],
 }

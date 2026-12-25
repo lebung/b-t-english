@@ -1,5 +1,5 @@
 // Điều hướng máy tính (PLAN 3.2): mục thanh bên nào đang sáng, và các trang gộp chung một mục (Q2)
-import type { Name } from '@shared/names'
+import { NAMES, type Name } from '@shared/names'
 
 /** Phần cần biết của một mục thanh bên để tìm mục đang sáng. */
 export interface NavMatchItem {
@@ -34,20 +34,30 @@ export interface SectionTab {
 }
 
 /**
- * Mục gộp của thanh bên Tiếng Anh (Q2): đường dẫn cũ giữ nguyên, mỗi trang cũ thành một tab của mục.
- * - Hành trình: Hành trình · Giáo trình · Khóa video VOA.
+ * Mục gộp của thanh bên Tiếng Anh: đường dẫn cũ giữ nguyên, mỗi trang cũ thành một tab của mục.
+ * - Lộ trình: Hành trình · Giáo trình · Khóa video VOA.
+ * - Kỹ năng: Nghe · Nói · Đọc · Viết · Ngữ pháp · Truyện tương tác · Gia sư AI.
  * - Tiến độ: Tổng quan (nội dung Thống kê, giống tab Tiến độ điện thoại) · Phiêu lưu · Huấn luyện AI.
  */
 export const NAV_SECTIONS = {
   journey: [
-    { id: 'journey', label: { vi: 'Hành trình', en: 'Journey' }, path: '/journey', prefixes: ['/journey'] },
-    { id: 'course', label: { vi: 'Giáo trình', en: 'Course' }, path: '/journey/course', prefixes: ['/journey/course'] },
-    { id: 'voa', label: { vi: 'Khóa video VOA', en: 'VOA video course' }, path: '/voa', prefixes: ['/voa'] },
+    { id: 'journey', label: NAMES.english.journey, path: '/journey', prefixes: ['/journey'] },
+    { id: 'course', label: NAMES.english.course, path: '/journey/course', prefixes: ['/journey/course'] },
+    { id: 'voa', label: NAMES.english.voa, path: '/voa', prefixes: ['/voa'] },
+  ],
+  skills: [
+    { id: 'listening', label: NAMES.english.listening, path: '/listening', prefixes: ['/listening'] },
+    { id: 'speaking', label: NAMES.english.speaking, path: '/speaking', prefixes: ['/speaking'] },
+    { id: 'reading', label: NAMES.english.reading, path: '/reading', prefixes: ['/reading'] },
+    { id: 'writing', label: NAMES.english.writing, path: '/writing', prefixes: ['/writing'] },
+    { id: 'grammar', label: NAMES.english.grammar, path: '/grammar', prefixes: ['/grammar'] },
+    { id: 'cinema', label: NAMES.english.stories, path: '/cinema', prefixes: ['/cinema'] },
+    { id: 'tutor', label: NAMES.english.tutor, path: '/tutor', prefixes: ['/tutor'] },
   ],
   progress: [
     { id: 'stats', label: { vi: 'Tổng quan', en: 'Overview' }, path: '/stats', prefixes: ['/stats'] },
-    { id: 'game', label: { vi: 'Phiêu lưu', en: 'Adventure' }, path: '/game', prefixes: ['/game'] },
-    { id: 'coach', label: { vi: 'Huấn luyện AI', en: 'AI coach' }, path: '/coach', prefixes: ['/coach'] },
+    { id: 'game', label: NAMES.english.adventure, path: '/game', prefixes: ['/game'] },
+    { id: 'coach', label: NAMES.english.coach, path: '/coach', prefixes: ['/coach'] },
   ],
 } as const satisfies Record<string, SectionTab[]>
 

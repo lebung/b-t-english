@@ -1,4 +1,5 @@
 // Renderer của module IELTS: route và mục điều hướng
+import { NAMES } from '@shared/names'
 import { GraduationCap } from 'lucide-react'
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
@@ -19,10 +20,10 @@ export const ieltsRenderer: ModuleRenderer = {
   nav: [
     {
       path: '/ielts',
-      label: { en: 'IELTS mock tests', vi: 'Thi thử IELTS' },
+      label: NAMES.english.ielts,
       icon: GraduationCap,
-      group: 'skills',
-      order: 16,
+      group: 'home',
+      order: 4,
     },
   ],
 }

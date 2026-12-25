@@ -33,6 +33,7 @@ import {
   StretchedButton,
   useNet,
 } from '@/components/ui'
+import { SectionTabs } from '@/components/shell/SectionTabs'
 import { useL, useTx } from '@/i18n'
 import { api, toApiError, useApi, type ApiError } from '@/lib/api'
 import { useApp, useLang } from '@/lib/store'
@@ -105,6 +106,7 @@ export default function LibraryPage() {
   return (
     <div data-testid="page-cinema">
       <LibraryHeader
+        top={<SectionTabs section="skills" />}
         header={{
           icon: <Film />,
           title: L('Interactive stories', 'Truyện tương tác'),

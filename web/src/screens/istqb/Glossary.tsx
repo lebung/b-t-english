@@ -1,7 +1,8 @@
 // Thuật ngữ ISTQB (desktop GlossaryPage): số liệu thuật ngữ (kể cả đang sai), tra cứu có lọc "chỉ thuật ngữ đang sai",
 // định nghĩa gốc tiếng Anh kèm nguồn và liên kết TBoK, giải thích tiếng Việt, và luyện thuật ngữ
 import { ArrowUp, BookA, CheckCircle2, ChevronDown, ExternalLink, RotateCcw, Search, XCircle } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { CONFIDENCE_VI } from '@modules/istqb/shared/analysis'
 import type { GlossaryEntry } from '@modules/istqb/shared/types'
 import { chapterLabel } from '@shared/istqbLabels'
@@ -103,7 +104,20 @@ function Lookup() {
   const [q, setQ] = useState('')
   const [chapter, setChapter] = useState<number | null>(null)
   const [onlyWrong, setOnlyWrong] = useState(false)
-  const [open, setOpen] = useState<string | null>(null)
+  // Mở từ Tìm kiếm: ?term=<slug> bung sẵn thuật ngữ đó và cuộn tới
+  const [params] = useSearchParams()
+  const [initial] = useState(() => {
+    const slug = params.get('term')
+    return slug && TERM_BY_SLUG.has(slug) ? slug : null
+  })
+  const [open, setOpen] = useState<string | null>(initial)
+  useEffect(() => {
+    if (!initial) return
+    const id = requestAnimationFrame(() =>
+      document.getElementById(`term-${initial}`)?.scrollIntoView({ block: 'start' }),
+    )
+    return () => cancelAnimationFrame(id)
+  }, [initial])
   const query = norm(q.trim())
   const list = GLOSSARY.terms
     .filter((t) => !chapter || t.chapters.includes(chapter))

@@ -85,6 +85,7 @@ const ROUTES = [
   R('english', 'stats', '/stats'),
   R('english', 'reports', '/reports'),
   R('shared', 'settings', '/settings'),
+  R('shared', 'search', '/search'),
   R('english', 'journey', '/journey'),
   R('english', 'journey-onboarding', '/journey/onboarding'),
   R('english', 'journey-assessment', '/journey/assessment'),

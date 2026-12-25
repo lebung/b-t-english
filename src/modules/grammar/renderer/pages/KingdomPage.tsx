@@ -16,6 +16,7 @@ import {
   Section,
   cx,
 } from '@/components/ui'
+import { SectionTabs } from '@/components/shell/SectionTabs'
 import { useL, useTx } from '@/i18n'
 import { useApi } from '@/lib/api'
 import type { GrammarCastle, GrammarTopicCard } from '../../contract'
@@ -31,6 +32,7 @@ export default function KingdomPage() {
   return (
     <div data-testid="page-grammar">
       <LibraryHeader
+        top={<SectionTabs section="skills" />}
         header={{
           icon: <Shield />,
           title: L('Grammar', 'Ngữ pháp'),

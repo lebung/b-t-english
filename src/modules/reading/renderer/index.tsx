@@ -1,5 +1,4 @@
-// Phía renderer của module đọc: route và mục điều hướng
-import { BookOpen } from 'lucide-react'
+// Phía renderer của module đọc: route (mục gộp trong Kỹ năng)
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
 
@@ -17,13 +16,6 @@ export const readingRenderer: ModuleRenderer = {
     { path: '/reading/book/:id', Component: BookPage },
     { path: '/reading/book/:id/:idx', Component: BookChapterPage },
   ],
-  nav: [
-    {
-      path: '/reading',
-      label: { en: 'Reading', vi: 'Đọc' },
-      icon: BookOpen,
-      group: 'skills',
-      order: 12,
-    },
-  ],
+  // Không có mục riêng trên thanh bên: nằm trong mục Kỹ năng (/skills)
+  nav: [],
 }

@@ -8,6 +8,7 @@ export const ROUTES: Record<'english' | 'istqb' | 'code', string[]> = {
   english: [
     '/',
     '/learn',
+    '/search',
     '/review',
     '/tutor',
     '/stats',

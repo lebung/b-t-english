@@ -1,5 +1,4 @@
-// Renderer của module grammar: route và mục điều hướng
-import { Shield } from 'lucide-react'
+// Renderer của module grammar: route (mục gộp trong Kỹ năng)
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
 
@@ -12,13 +11,6 @@ export const grammarRenderer: ModuleRenderer = {
     { path: '/grammar', Component: KingdomPage },
     { path: '/grammar/:id', Component: TopicPage },
   ],
-  nav: [
-    {
-      path: '/grammar',
-      label: { en: 'Grammar', vi: 'Ngữ pháp' },
-      icon: Shield,
-      group: 'skills',
-      order: 14,
-    },
-  ],
+  // Không có mục riêng trên thanh bên: nằm trong mục Kỹ năng (/skills)
+  nav: [],
 }

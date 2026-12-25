@@ -1,5 +1,4 @@
-// Renderer của module listening: route và mục điều hướng
-import { Headphones } from 'lucide-react'
+// Renderer của module listening: route (mục gộp trong Kỹ năng)
 import { lazy } from 'react'
 import type { ModuleRenderer } from '../../types.renderer'
 
@@ -12,13 +11,6 @@ export const listeningRenderer: ModuleRenderer = {
     { path: '/listening', Component: LibraryPage },
     { path: '/listening/:id', Component: PlayerPage },
   ],
-  nav: [
-    {
-      path: '/listening',
-      label: { en: 'Listening', vi: 'Nghe' },
-      icon: Headphones,
-      group: 'skills',
-      order: 10,
-    },
-  ],
+  // Không có mục riêng trên thanh bên: nằm trong mục Kỹ năng (/skills)
+  nav: [],
 }
