@@ -6,13 +6,24 @@ import { expect, test } from './phone'
 const LESSON = '/journey/course/a1-basic-greetings'
 const primaries = (page: Page) => page.locator('[data-variant="primary"]:visible')
 
-// Trả lời câu đang hiện (chọn phương án đầu, hoặc ghép mảnh theo thứ tự đang có) rồi bấm nút chính
-async function answerCurrent(page: Page) {
+// Trả lời câu đang hiện rồi bấm nút chính. Câu đã gặp thì chọn đáp án đúng đã ghi trong `known`; câu mới thì chọn
+// một phương án sai nếu có thể (phương án đầu) và ghi lại đáp án. Ghép câu: theo thứ tự mảnh đang có.
+async function answerCurrent(page: Page, known: Map<string, string>) {
   const session = page.getByTestId('lesson-session')
   const kind = await session.getAttribute('data-step')
   if (kind === 'listen' || kind === 'quiz') {
-    await session.locator('button[aria-pressed]').first().click()
+    const options = session.locator('button[aria-pressed]')
+    const texts = await options.allInnerTexts()
+    const question =
+      kind +
+      [...texts]
+        .map((t) => t.replace(/^\w\s+/, ''))
+        .sort()
+        .join('|')
+    const answer = known.get(question)
+    await options.nth(answer ? texts.indexOf(answer) : 0).click()
     await expect(page.getByTestId('lesson-verdict')).toBeVisible()
+    known.set(question, await session.locator('[data-state="correct"], [data-state="missed"]').innerText())
   } else if (kind === 'build') {
     const tiles = page.getByTestId('lesson-tile')
     while ((await tiles.count()) > 0) await tiles.first().click()
@@ -26,6 +37,7 @@ test('Bài giáo trình: các bước làm ngay trong bài, thoát giữa chừn
   phone,
 }) => {
   const { page } = phone
+  const known = new Map<string, string>()
   await phone.open(LESSON)
   // Trang bài: danh sách bước thay danh sách hoạt động tĩnh; một nút chính "Bắt đầu học"
   const steps = page.getByTestId('lesson-steps')
@@ -46,7 +58,7 @@ test('Bài giáo trình: các bước làm ngay trong bài, thoát giữa chừn
 
   // Bước 2: trả lời một câu nghe rồi thoát; tiến độ còn sau khi tải lại trang
   await expect(session).toHaveAttribute('data-step', 'listen')
-  await answerCurrent(page)
+  await answerCurrent(page, known)
   await page.getByTestId('focus-exit').click()
   await expect(page.getByTestId('lesson-step-learn')).toHaveAttribute('data-state', 'done')
   await expect(page.getByTestId('lesson-step-listen')).toHaveAttribute('data-state', 'current')
@@ -57,8 +69,15 @@ test('Bài giáo trình: các bước làm ngay trong bài, thoát giữa chừn
   await expect(page.getByTestId('lesson-step-counter')).toHaveText('Bước 2/4')
   await expect(session.locator('text=/^2\\/\\d+$/')).toBeVisible()
 
-  // Làm nốt mọi bước tới màn xong bài
-  while (await session.isVisible()) await answerCurrent(page)
+  // Làm nốt mọi bước bằng cách chọn bừa: dưới 60% thì chưa tính là đã học xong, nút chính là "Làm lại"
+  while (await session.isVisible()) await answerCurrent(page, known)
+  await expect(page.getByTestId('lesson-retry')).toContainText(/Đúng \d+\/\d+ câu – cần từ 60%/)
+  await expect(page.getByTestId('lesson-done')).toHaveCount(0)
+  await expect(primaries(page)).toHaveCount(1)
+  // Làm lại với đáp án đã học: đạt thì bài tự được đánh dấu đã học
+  await page.getByTestId('lesson-restart').click()
+  await expect(page.getByTestId('lesson-step-counter')).toHaveText('Bước 1/4')
+  while (await session.isVisible()) await answerCurrent(page, known)
   await expect(page.getByTestId('lesson-done')).toBeVisible()
   await expect(page.getByTestId('lesson-score')).toHaveText(/^\d+\/\d+ câu đúng$/)
   await expect(page.getByTestId('lesson-done')).toContainText('bài đã được đánh dấu đã học')

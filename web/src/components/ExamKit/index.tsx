@@ -124,6 +124,7 @@ export function OptionButton({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={selected}
+      data-state={state ?? undefined}
       className={cx(
         'flex w-full items-start gap-3 rounded-card border px-3 py-3 text-left text-body leading-snug transition-colors',
         state === 'correct'

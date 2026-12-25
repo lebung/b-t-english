@@ -12,16 +12,17 @@ test('Hôm nay: Việc tiếp theo ở đầu, kế hoạch ngay dưới, ôn th
   // Mục chưa xong đầu tiên của kế hoạch là việc chính; nhãn là việc cụ thể
   await expect(next).toHaveAttribute('data-next', 'plan')
   await expect(page.getByTestId('today-next-title')).toHaveText('Ôn 20 thẻ cần ôn')
-  await expect(page.getByTestId('today-next-detail')).toHaveText('Thẻ từ · 7 phút · kế hoạch hôm nay còn 3 mục')
+  await expect(page.getByTestId('today-next-detail')).toHaveText('Thẻ từ · 7 phút · kế hoạch hôm nay còn 2 mục')
   await expect(primaries(page)).toHaveCount(1)
   // Kế hoạch nằm ngay dưới thẻ, có Đã xong x/y và thời lượng; hàng của việc chính ghi "Tiếp theo"
   const plan = page.getByTestId('today-plan')
-  await expect(page.getByTestId('today-plan-count')).toHaveText('Đã xong 0/3')
-  await expect(plan).toContainText('khoảng 27 phút')
+  await expect(page.getByTestId('today-plan-count')).toHaveText('Đã xong 0/2')
+  // Hồ sơ chọn 20 phút mỗi ngày: kế hoạch không vượt (trước bản 2.0 là 27 phút)
+  await expect(plan).toContainText('khoảng 15 phút')
   await expect(plan.getByText('Tiếp theo ·')).toHaveCount(1)
   // Ôn thẻ: chỉ ở hàng kế hoạch (thẻ Việc tiếp theo trỏ chính hàng đó), không còn thẻ "Thẻ cần ôn" riêng
   await expect(page.getByText('Thẻ cần ôn', { exact: true })).toHaveCount(0)
-  await expect(next.getByRole('button', { name: /Ôn \d+ thẻ đến hạn/ })).toHaveCount(0)
+  await expect(next.getByRole('button', { name: /Ôn \d+ thẻ cần ôn/ })).toHaveCount(0)
   // Thẻ đầu và nút chính nằm trong màn đầu ở 390×844
   const box = await page.getByTestId('today-next-action').boundingBox()
   expect(box && box.y + box.height).toBeLessThan(600)
@@ -35,10 +36,10 @@ test('Hôm nay: bỏ qua một mục thì đếm lại, nút chính sang mục k
   const { page } = phone
   await phone.open('/')
   await page.getByTestId('today-plan').getByRole('button', { name: 'Bỏ qua mục này' }).first().click()
-  await expect(page.getByTestId('today-plan-count')).toHaveText('Đã xong 0/2')
+  await expect(page.getByTestId('today-plan-count')).toHaveText('Đã xong 0/1')
   await expect(page.getByTestId('today-next-title')).toHaveText('Jobs')
   // Ôn thẻ không còn trong kế hoạch: nhắc đúng một lần ở liên kết phụ của thẻ
-  await expect(page.getByTestId('today-next').getByRole('button', { name: 'Ôn 20 thẻ đến hạn' })).toHaveCount(1)
+  await expect(page.getByTestId('today-next').getByRole('button', { name: 'Ôn 20 thẻ cần ôn' })).toHaveCount(1)
   await page.getByTestId('today-next-action').click()
   await expect(page).toHaveURL(/#\/journey\/course\/a2-jobs-vocabulary$/)
 })

@@ -147,15 +147,22 @@ test('course lesson: walk every step and the lesson marks itself done', async ()
   await expect(page.getByTestId('course-complete')).toHaveAttribute('data-variant', 'ghost')
   await expect(page.locator('[data-testid="course-lesson"] [data-variant="primary"]')).toHaveCount(1)
   const options = page.locator('[data-testid^="course-listen-option-"], [data-testid^="course-quiz-option-"]')
+  // Đi hết các bước. Câu mới: chọn phương án đầu và nhớ đáp án đúng app báo; câu đã gặp: chọn đúng đáp án.
   // Duyệt GĐ4: ở 1024×680, trả lời xong thì nút Tiếp phải nằm trong khung nhìn (không phải tự cuộn tìm)
-  await setWindowSize(lq.app, 1024, 680)
-  try {
+  const known = new Map<string, string>()
+  const end = page.locator('[data-testid="course-session-done"], [data-testid="course-session-retry"]')
+  const walk = async () => {
     for (let i = 0; i < 60; i++) {
-      if (await page.getByTestId('course-session-done').isVisible()) break
+      if (await end.isVisible()) return
       await dismissRewards(page)
       if ((await options.count()) && (await options.first().isEnabled())) {
-        await options.first().click()
+        const texts = (await options.allInnerTexts()).map((t) => t.replace(/^\w\s+/, '').trim())
+        const question = [...texts].sort().join('|')
+        const pick = Math.max(0, texts.indexOf(known.get(question) ?? ''))
+        await options.nth(pick).click()
         await expect(page.getByTestId('course-step-next')).toBeInViewport()
+        const verdict = await page.getByTestId('course-session').innerText()
+        known.set(question, /“([^”]+)”\./.exec(verdict)?.[1] ?? texts[pick]!)
       }
       const token = page.getByTestId('course-order-token').first()
       while (await token.isVisible()) await token.click()
@@ -165,6 +172,15 @@ test('course lesson: walk every step and the lesson marks itself done', async ()
       }
       await page.getByTestId('course-step-next').click()
     }
+  }
+  await setWindowSize(lq.app, 1024, 680)
+  try {
+    await walk()
+    // Chọn bừa, dưới 60%: chưa tính là đã học xong, một nút chính "Làm lại"
+    await expect(page.getByTestId('course-session-retry')).toContainText('60%')
+    await expect(page.getByTestId('course-complete')).toBeVisible()
+    await page.getByTestId('course-session-restart').click()
+    await walk()
   } finally {
     await setWindowSize(lq.app, 1360, 860)
   }
