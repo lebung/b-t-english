@@ -306,9 +306,11 @@ export class SearchService {
     // Thêm kết quả của một nguồn, tối đa PER_SOURCE
     const take = (items: SearchResult[]) => out.push(...items.slice(0, PER_SOURCE))
     // Trang trong app (không giới hạn theo nguồn: danh sách ngắn)
-    for (const p of PAGES)
-      if (hit(p.title, p.titleVi, p.keywords))
-        out.push({ kind: 'page', id: p.id, title: p.title, subtitle: p.titleVi, route: p.route })
+    // Trang khớp tên đứng trước trang chỉ khớp từ khóa ("Ngữ pháp" + Enter mở Ngữ pháp, không mở Kỹ năng)
+    const byTitle = PAGES.filter((p) => hit(p.title, p.titleVi))
+    const byKeyword = PAGES.filter((p) => !byTitle.includes(p) && hit(p.keywords))
+    for (const p of [...byTitle, ...byKeyword])
+      out.push({ kind: 'page', id: p.id, title: p.title, subtitle: p.titleVi, route: p.route })
     // Nguồn của module (ISTQB, Lập trình); một nguồn lỗi không làm hỏng cả lượt tìm
     for (const src of this.sources) {
       try {

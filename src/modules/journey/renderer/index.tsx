@@ -1,6 +1,6 @@
 // Phía renderer của module journey: route và mục điều hướng
 import { NAMES } from '@shared/names'
-import { BookA, LayoutDashboard, LayoutGrid, Map } from 'lucide-react'
+import { BookA, LayoutDashboard, Shapes, Map } from 'lucide-react'
 import { lazy } from 'react'
 import { sectionActiveFor } from '@/lib/navSections'
 import type { ModuleRenderer } from '../../types.renderer'
@@ -40,7 +40,7 @@ export const journeyRenderer: ModuleRenderer = {
     {
       path: '/skills',
       label: NAMES.english.skills,
-      icon: LayoutGrid,
+      icon: Shapes,
       group: 'home',
       order: 2,
       activeFor: sectionActiveFor('skills', '/skills'),

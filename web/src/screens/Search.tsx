@@ -20,7 +20,7 @@ import {
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { groupByActiveMode, searchItems } from '@shared/search'
-import { Button, Chip, Empty, ErrorState, IconButton, ListCard, SectionTitle } from '../components/ui'
+import { Button, Chip, Empty, ErrorState, IconButton, Input, ListCard, SectionTitle } from '../components/ui'
 import { useT, type MsgKey } from '../i18n'
 import {
   APP_SCREENS,
@@ -158,10 +158,11 @@ export default function Search() {
           <Icon className="size-4" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-body font-medium">{displayTitle}</span>
+          <span className="line-clamp-2 text-body font-medium">{displayTitle}</span>
           <span className="block truncate text-caption text-muted">{sub}</span>
         </span>
-        {showMode && item.mode && <Chip>{t(MODE_KEY[item.mode])}</Chip>}
+        {/* Cỡ chữ lớn: ẩn nhãn chế độ để tên bài đủ chỗ (dòng phụ đã ghi loại nội dung) */}
+        {showMode && item.mode && <Chip className="in-data-font-large:hidden">{t(MODE_KEY[item.mode])}</Chip>}
         <ChevronRight className="size-4 shrink-0 text-faint" aria-hidden />
       </Link>
     )
@@ -170,9 +171,12 @@ export default function Search() {
   return (
     <div className="space-y-3" data-testid="page-search">
       <div className="sticky top-0 z-[5] -mx-4 bg-bg px-4 py-2">
-        <div className="flex h-11 items-center rounded-control border border-line border-b-line-control bg-surface-2 pl-3 pr-0.5 focus-within:border-b-2 focus-within:border-b-accent">
-          <SearchIcon className="size-4 shrink-0 text-faint" aria-hidden />
-          <input
+        <div className="relative">
+          <SearchIcon
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint"
+            aria-hidden
+          />
+          <Input
             type="search"
             autoFocus
             enterKeyHint="search"
@@ -181,16 +185,18 @@ export default function Search() {
             onChange={(e) => updateQuery(e.target.value)}
             placeholder={t('search.placeholder')}
             aria-label={t('search.title')}
-            className="min-w-0 flex-1 bg-transparent px-2 text-body-lg text-text outline-none placeholder:text-faint [&::-webkit-search-cancel-button]:hidden"
+            className="pl-9 pr-12 [&::-webkit-search-cancel-button]:hidden"
             data-testid="search-input"
           />
           {query && (
-            <IconButton
-              label={t('search.clear')}
-              icon={<X className="size-4" />}
-              onClick={() => updateQuery('')}
-              data-testid="search-clear"
-            />
+            <span className="absolute right-0 top-0">
+              <IconButton
+                label={t('search.clear')}
+                icon={<X className="size-4" />}
+                onClick={() => updateQuery('')}
+                data-testid="search-clear"
+              />
+            </span>
           )}
         </div>
       </div>

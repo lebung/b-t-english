@@ -6,7 +6,7 @@ import {
   BookOpen,
   Clapperboard,
   Headphones,
-  LayoutGrid,
+  Shapes,
   MessagesSquare,
   Mic,
   PenLine,
@@ -187,7 +187,7 @@ export default function SkillsPage() {
   return (
     <div data-testid="page-skills">
       <PageHeader
-        icon={<LayoutGrid />}
+        icon={<Shapes />}
         title={tx(NAMES.english.skills)}
         subtitle={L(
           'Pick a skill to practise, or jump straight to the next suggested lesson.',

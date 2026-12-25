@@ -35,7 +35,7 @@ const VI = {
   'common.back': 'Quay lại',
 
   'search.title': 'Tìm kiếm',
-  'search.placeholder': 'Tìm bài học, từ vựng, ISTQB, Java…',
+  'search.placeholder': 'Tìm bài học, từ, ISTQB, Java',
   'search.clear': 'Xóa từ khóa',
   'search.recent': 'Mở gần đây',
   'search.clearRecent': 'Xóa',
