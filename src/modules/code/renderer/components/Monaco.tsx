@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cx } from '@/components/ui'
 import { useL } from '@/i18n'
 import type { TrackFile } from '../../shared/track'
+import { editorEcho, type EditorEcho } from '../lib/editorEcho'
 
 ;(globalThis as unknown as { MonacoEnvironment: monaco.Environment }).MonacoEnvironment = {
   getWorker: () => new EditorWorker(),
@@ -49,6 +50,7 @@ export default function MonacoEditor({
   const host = useRef<HTMLDivElement>(null)
   const editor = useRef<monaco.editor.IStandaloneCodeEditor | null>(null)
   const models = useRef(new Map<string, monaco.editor.ITextModel>())
+  const echoes = useRef(new Map<string, EditorEcho>())
   const latest = useRef({ files, onChange, onRun })
   latest.current = { files, onChange, onRun }
   const all = [...files.map((f) => ({ ...f, ro: false })), ...readonly.map((f) => ({ ...f, ro: true }))]
@@ -85,7 +87,7 @@ export default function MonacoEditor({
     }
   }, [])
 
-  // Giữ mỗi file một model, đồng bộ với props (vd sau khi "reset")
+  // Giữ mỗi file một model; chỉ ghi nội dung từ ngoài (vd sau khi "reset"), không ghi bản cũ hơn chữ vừa gõ
   useEffect(() => {
     for (const f of all) {
       let m = models.current.get(f.path)
@@ -96,10 +98,12 @@ export default function MonacoEditor({
           m.onDidChangeContent(() => {
             const { files: cur, onChange: emit } = latest.current
             const value = models.current.get(path)?.getValue() ?? ''
+            echoes.current.get(path)?.typed(value)
             emit(cur.map((x) => (x.path === path ? { ...x, content: value } : x)))
           })
         models.current.set(f.path, m)
-      } else if (m.getValue() !== f.content) {
+        echoes.current.set(f.path, editorEcho(f.content))
+      } else if (echoes.current.get(f.path)?.shouldApply(f.content, m.getValue())) {
         m.setValue(f.content)
       }
     }
