@@ -1,7 +1,7 @@
 // Kế hoạch hôm nay: chọn bài từ nội dung có sẵn, lưu để ổn định trong ngày; dựng dashboard
 import type { Cefr } from '@shared/content'
 import type { PlanLesson, Reward, Skill } from '@shared/types'
-import { buildDailyPlan, weakestSkills, type LibraryItem, type PlanCore } from '@core/roadmap'
+import { buildDailyPlan, reviewGoalMet, weakestSkills, type LibraryItem, type PlanCore } from '@core/roadmap'
 import { localDateKey } from '@core/dates'
 import { countWords } from '@core/text'
 import type { Kernel } from '../../../main/kernel'
@@ -192,9 +192,9 @@ export class PlanService {
     for (const r of todo) {
       let done = false
       if (r.module === 'vocabulary') {
-        const reviewed = activity.some((a) => a.action === 'review_done')
+        const reviewed = activity.filter((a) => a.action === 'review_done').length
         const saved = activity.filter((a) => a.action === 'word_saved').length
-        done = /review/i.test(r.title) ? reviewed && this.k.vocab.dueCount() === 0 : saved >= 10
+        done = /review/i.test(r.title) ? reviewGoalMet(r.title, reviewed, this.k.vocab.dueCount()) : saved >= 10
       } else if (r.module === 'journey' && r.content_ref) {
         done = !!this.k.db.value("SELECT 1 FROM lesson_attempts WHERE module = 'journey' AND content_ref = ?", [
           r.content_ref,

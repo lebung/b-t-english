@@ -185,6 +185,12 @@ export interface LibraryItem {
 
 export type PlannedLesson = Pick<PlanLesson, 'module' | 'title' | 'description' | 'contentRef' | 'estimatedMinutes'>
 
+// Đếm lượt ôn trong ngày. Tiêu đề cũ thiếu chỉ tiêu thì vẫn phải ôn hết.
+export function reviewGoalMet(title: string, reviewedToday: number, dueCards: number): boolean {
+  const target = Number(/^Review (\d+) due words$/.exec(title)?.[1])
+  return reviewedToday > 0 && (dueCards === 0 || (target > 0 && reviewedToday >= target))
+}
+
 export interface PlanCore {
   course?: { id: string; title: string; minutes: number }
   voa?: { id: string; title: string }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildDailyPlan, type LibraryItem } from '@core/roadmap'
+import { buildDailyPlan, reviewGoalMet, type LibraryItem } from '@core/roadmap'
 
 const item = (module: LibraryItem['module'], minutes: number): LibraryItem => ({
   module,
@@ -59,4 +59,22 @@ describe('Kế hoạch ngày', () => {
       estimatedMinutes: 5,
     })
   })
+})
+
+describe('Chỉ tiêu ôn trong ngày', () => {
+  it('40 thẻ chờ, ôn đủ chỉ tiêu là xong dù còn thẻ', () => {
+    const [review] = buildDailyPlan({ ...base, dueCards: 40, course: course(16) })
+    expect(review?.title).toBe('Review 12 due words')
+    expect(reviewGoalMet(review!.title, 11, 29)).toBe(false)
+    expect(reviewGoalMet(review!.title, 12, 28)).toBe(true)
+    expect(reviewGoalMet(review!.title, 13, 27)).toBe(true)
+  })
+  it.each(['Review 12 due words', 'Review due flashcards', 'Review 3 due words today'])(
+    'hết thẻ sau ít nhất một lượt: %s',
+    (title) => {
+      expect(reviewGoalMet(title, 0, 0)).toBe(false)
+      expect(reviewGoalMet(title, 1, 0)).toBe(true)
+      expect(reviewGoalMet(title, 4, 1)).toBe(false)
+    },
+  )
 })

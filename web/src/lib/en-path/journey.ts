@@ -5,6 +5,7 @@ import { CEFR_LEVELS } from '@shared/content'
 import type { LearningGoal, LearningStyle, SelfLevel, Skill, SkillLevel } from '@shared/types'
 import { SKILLS } from '@shared/types'
 import { averageCefr, SELF_LEVEL_TO_CEFR } from '@core/cefr'
+import { reviewGoalMet } from '@core/roadmap'
 import { localDateKey } from '@core/dates'
 import { xpForActivity } from '@core/game'
 import type { ActivityType } from '@shared/types'
@@ -436,9 +437,9 @@ export function autoCompleteRows(cache: SyncCache | null, now: Date, dueCards: n
   for (const l of todo) {
     let done = false
     if (l.module === 'vocabulary') {
-      const reviewed = activity.some((a) => a.action === 'review_done')
+      const reviewed = activity.filter((a) => a.action === 'review_done').length
       const saved = activity.filter((a) => a.action === 'word_saved').length
-      done = /review/i.test(l.title) ? reviewed && dueCards === 0 : saved >= 10
+      done = /review/i.test(l.title) ? reviewGoalMet(l.title, reviewed, dueCards) : saved >= 10
     } else if ((l.module === 'journey' || l.module === 'voa') && l.contentRef) {
       done = attempts.some((a) => a.module === l.module && a.ref === l.contentRef)
     } else if (l.contentRef) {
