@@ -185,6 +185,13 @@ describe('ieltsNextStep', () => {
     const n = ieltsNextStep(result({ review: [] }), overview({ latest }))
     expect(n.to).toBe('/ielts/test/reading/rt_academic_1')
   })
+  it('chưa có khóa AI: bài luyện gợi ý Nghe/Đọc, nút chính không bị khóa', () => {
+    const latest = { listening: 6, reading: 7, writing: null, speaking: null }
+    const at = (aiAvailable: boolean) => ieltsNextStep(result({ review: [] }), overview({ latest, aiAvailable }))
+    expect(at(false).to).toBe('/ielts/test/listening/lt_test_1')
+    expect(at(false).blocked).toBeUndefined()
+    expect(at(true).title.vi).toBe('Làm thử phần Viết')
+  })
   it('đường dẫn phần thi của đề thi thử: tra id theo tên bài', () => {
     const p = overview().practice
     expect(mockSectionPath(mock, 'speaking', 'ma1-x1y2z3w4', p)).toBe('/ielts/test/speaking/set_1?mock=ma1-x1y2z3w4')

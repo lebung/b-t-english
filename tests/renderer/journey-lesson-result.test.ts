@@ -15,7 +15,8 @@ describe('Tự hoàn thành bài giáo trình', () => {
     expect(lessonResult({ correct, total }, false, false).shouldComplete).toBe(false)
   })
   it('không ghi lại trạng thái hay thưởng lại cho bài đã xong kể cả khi làm lại dưới 60%', () => {
-    for (const correct of [0, 3, 5]) expect(lessonResult({ correct, total: 5 }, true, true).shouldComplete).toBe(false)
+    for (const correct of [0, 3, 5])
+      expect(lessonResult({ correct, total: 5 }, true, true)).toEqual({ passed: true, shouldComplete: false })
     expect(lessonRetryText({ correct: 2, total: 5 }).vi).toBe('Đúng 2/5 câu – cần từ 60% để tính là đã học xong')
   })
   it('nhảy tới bước cuối vẫn phải quay lại bước thiếu trên cả hai nền tảng', () => {

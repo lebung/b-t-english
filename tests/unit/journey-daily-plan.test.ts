@@ -61,6 +61,20 @@ describe('Kế hoạch ngày', () => {
   })
 })
 
+describe('Thiếu phút không hạ chất lượng bài', () => {
+  const short = (cefr: LibraryItem['cefr'], ref: string): LibraryItem => ({ ...item('reading', 5), cefr, ref })
+  const input = { ...base, dailyMinutes: 8, focusSkills: ['reading' as const] }
+  it('còn bài hợp bậc nhưng dài: không thay bằng bài sai bậc hay bài đã học', () => {
+    const library = [item('reading', 15), short('C1', 'kho'), short('A1', 'da-hoc')]
+    const plan = buildDailyPlan({ ...input, library, completedRefs: new Set(['da-hoc']) })
+    expect(plan.map((p) => p.module)).toEqual(['tutor'])
+  })
+  it('đã học hết bài hợp bậc thì mới cho ôn lại', () => {
+    const plan = buildDailyPlan({ ...input, library: [short('A1', 'da-hoc')], completedRefs: new Set(['da-hoc']) })
+    expect(plan.map((p) => p.contentRef)).toEqual(['da-hoc'])
+  })
+})
+
 describe('Chỉ tiêu ôn trong ngày', () => {
   it('40 thẻ chờ, ôn đủ chỉ tiêu là xong dù còn thẻ', () => {
     const [review] = buildDailyPlan({ ...base, dueCards: 40, course: course(16) })

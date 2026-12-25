@@ -33,6 +33,7 @@ export function ieltsNextStep(r: SectionResult, o: IeltsOverview): IeltsNext {
     mockDone: [...done],
     wrong,
     latest: o.latest,
+    aiAvailable: o.aiAvailable,
   })
   if (choice.kind === 'review')
     return {

@@ -3,7 +3,7 @@
 // của trang kết quả. Chỉ là lời hiển thị: không đổi cách chấm band, không đọc hay ghi dữ liệu.
 import { NEXT_STEP_MAX_LINKS, type NextStepPlan } from './nextStep'
 
-import { suggestedSkill, SKILL_ORDER as ORDER, type IeltsHomeSkill as Skill } from './ieltsHome'
+import { practicePool, suggestedSkill, SKILL_ORDER as ORDER, type IeltsHomeSkill as Skill } from './ieltsHome'
 
 const SKILL_VI: Record<Skill, string> = { listening: 'Nghe', reading: 'Đọc', writing: 'Viết', speaking: 'Nói' }
 const SKILL_MIN: Record<Skill, number> = { listening: 30, reading: 60, writing: 60, speaking: 14 }
@@ -111,7 +111,8 @@ interface IeltsResultInput {
   latest: Record<Skill, number | null>
 }
 
-export function chooseIeltsResult(o: Omit<IeltsResultInput, 'mockOverall'>) {
+/** aiAvailable = false: bài luyện chỉ gợi ý Nghe/Đọc, để nút chính không bị khóa (như trang chủ IELTS). */
+export function chooseIeltsResult(o: Omit<IeltsResultInput, 'mockOverall'> & { aiAvailable?: boolean }) {
   if (o.mockN !== null) {
     const next = ORDER.find((s) => !o.mockDone.includes(s))
     return next ? { kind: 'mock-next' as const, skill: next } : { kind: 'mock-done' as const }
@@ -165,6 +166,6 @@ export function ieltsResultNext(o: IeltsResultInput): NextStepPlan<IeltsResultKi
 }
 
 /** Kỹ năng mà nút "practice" của ieltsResultNext muốn mở (cùng luật chọn). */
-export function practiceSkill(o: { skill: Skill; latest: Record<Skill, number | null> }): Skill {
-  return suggestedSkill(o.latest, ORDER, o.skill)
+export function practiceSkill(o: { skill: Skill; latest: Record<Skill, number | null>; aiAvailable?: boolean }): Skill {
+  return suggestedSkill(o.latest, practicePool(o.aiAvailable), o.skill)
 }

@@ -247,16 +247,18 @@ export function buildDailyPlan(
     })
     budget -= voaMinutes
   }
-  // Chọn bài chưa học, đúng bậc; nới dần: cho phép cao hơn 1 bậc, rồi bất kỳ bài nào của module
+  // Chọn bài chưa học, đúng bậc, vừa phút còn lại; nới dần: cao hơn 1 bậc. Chỉ khi module hết hẳn bài hợp bậc mới
+  // lấy bài bất kỳ: thiếu phút không phải lý do để đưa bài sai bậc hay bài đã học
   const pick = (module: ModuleId, level: Cefr): LibraryItem | null => {
-    const available = input.library.filter((it) => it.module === module && it.minutes <= budget)
+    const all = input.library.filter((it) => it.module === module)
+    const short = (list: LibraryItem[]) => list.filter((it) => it.minutes <= budget)
     const fits = (it: LibraryItem, maxUp: number) =>
       !input.completedRefs.has(it.ref) &&
       cefrIndex(it.cefr) <= cefrIndex(level) + maxUp &&
       cefrIndex(it.cefr) >= cefrIndex(level) - 1
-    const pool = available.filter((it) => fits(it, 0))
-    const fallback = pool.length ? pool : available.filter((it) => fits(it, 1))
-    const any = fallback.length ? fallback : available
+    const near = all.filter((it) => fits(it, 1))
+    const pool = short(near.filter((it) => fits(it, 0)))
+    const any = pool.length ? pool : short(near.length ? near : all)
     if (!any.length) return null
     return any[Math.floor(rnd() * any.length)] as LibraryItem
   }
@@ -291,7 +293,9 @@ export function buildDailyPlan(
   if (story) addPractice(story)
   // Hết giáo trình: thử kỹ năng khác, rồi buổi hội thoại ngắn nếu không bài nào vừa.
   if (!plan.length && budget > 0) {
-    const other = input.library.find((it) => it.minutes <= budget)
+    let other: LibraryItem | null = null
+    for (const skill of Object.keys(SKILL_MODULE) as Skill[])
+      other ??= pick(SKILL_MODULE[skill], input.levels[skill] ?? 'A1')
     if (other) addPractice(other)
     else if (input.library.length || input.voa || input.focusSkills.length)
       plan.push({

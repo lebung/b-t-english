@@ -6,7 +6,9 @@ export interface LessonScore {
 }
 
 export function lessonResult(score: LessonScore, allStepsDone: boolean, alreadyCompleted: boolean) {
-  const passed = allStepsDone && (score.total === 0 || score.correct * 100 >= score.total * LESSON_PASS_PERCENT)
+  // Bài đã xong từ trước thì làm lại điểm thấp vẫn là đã xong, không báo "cần từ 60%"
+  const passed =
+    allStepsDone && (alreadyCompleted || score.total === 0 || score.correct * 100 >= score.total * LESSON_PASS_PERCENT)
   return { passed, shouldComplete: passed && !alreadyCompleted }
 }
 

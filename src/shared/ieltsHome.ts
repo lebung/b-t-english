@@ -146,9 +146,12 @@ export function ieltsHomeNext(o: IeltsHomeInput): NextStepPlan<IeltsHomeKind> {
 
 /** Kỹ năng mà việc "practice" của ieltsHomeNext muốn mở (cùng luật chọn). */
 export function homePracticeSkill(latest: Record<IeltsHomeSkill, number | null>, aiAvailable = true): IeltsHomeSkill {
-  const pool = aiAvailable ? SKILL_ORDER : SKILL_ORDER.filter((s) => s === 'listening' || s === 'reading')
-  return suggestedSkill(latest, pool)
+  return suggestedSkill(latest, practicePool(aiAvailable))
 }
+
+// Viết và Nói cần AI để chấm; chưa có khóa AI thì chỉ gợi ý Nghe và Đọc
+export const practicePool = (aiAvailable = true) =>
+  aiAvailable ? SKILL_ORDER : SKILL_ORDER.filter((s) => s === 'listening' || s === 'reading')
 
 // Khi vừa nộp bài, kỹ năng đó không còn là kỹ năng chưa làm.
 export function suggestedSkill(
