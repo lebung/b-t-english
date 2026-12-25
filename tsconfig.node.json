@@ -14,6 +14,7 @@
     "web/src/lib/en-path/journey.ts",
     "web/src/lib/en-path/journeyCore.ts",
     "web/src/lib/en-path/journeyContent.ts",
+    "web/src/lib/evidence.ts",
     "web/src/lib/progress.ts",
     "web/src/lib/sync.ts",
     "web/src/lib/supabase.ts",

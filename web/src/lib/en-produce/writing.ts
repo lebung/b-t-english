@@ -1,3 +1,5 @@
+import { answer, production, patternId, patternKey } from '@shared/evidence'
+import { evidenceRows } from '../evidence'
 // Logic thuần của Xưởng viết trên điện thoại, theo src/modules/writing/main/service.ts:
 // đọc bài nộp (writing_submissions), danh mục + gợi ý đề, dựng dòng nộp/phân tích/tự sửa, XP và tiến độ kỹ năng
 import { z } from 'zod'
@@ -349,7 +351,29 @@ export function submitProgressRows(
 export function feedbackRows(cache: SyncCache | null, s: Submission, out: FeedbackOutput, now: Date): PushRow[] {
   return [
     updateRow(cache, s.key, { ...s.raw, feedback: JSON.stringify(toWritingFeedback(out)), provider: 'gemini' }, now),
-    ...mistakeRows(cache, mistakesOf(out), now),
+    ...evidenceRows(
+      cache,
+      [production('writing', s.promptId, 'ai', averageScore(out.scores))],
+      now,
+      s.key + ':feedback',
+    ),
+    ...mistakeRows(
+      cache,
+      mistakesOf(out).map((m) => ({
+        ...m,
+        draft: answer(
+          'writing-error',
+          'writing',
+          'write',
+          s.promptId ?? 'free',
+          patternId(patternKey(m.category, m.pattern)),
+          0,
+          'ai',
+        ),
+      })),
+      now,
+      s.key + ':errors',
+    ),
   ]
 }
 

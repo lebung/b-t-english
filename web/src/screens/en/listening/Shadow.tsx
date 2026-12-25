@@ -37,6 +37,7 @@ export function ShadowStage({
   const [scores, setScores] = useState<Record<number, ShadowScore>>({})
   const [busy, setBusy] = useState(false)
   const [sttError, setSttError] = useState<string | null>(null)
+  const [runId, setRunId] = useState(() => crypto.randomUUID())
   const [result, setResult] = useState<SubmitResult | null>(null)
   const recorder = useRecorder(30_000)
   const watch = useStopwatch()
@@ -80,6 +81,7 @@ export function ShadowStage({
       track,
       {
         mode: 'shadow',
+        runId,
         ...shadowScoreInput(scores, track.lines.length),
         speed: player.speed,
         durationSec: watch.seconds(),
@@ -96,6 +98,7 @@ export function ShadowStage({
         result={result}
         title="Hoàn thành bài nghe"
         onRetry={() => {
+          setRunId(crypto.randomUUID())
           setResult(null)
           setScores({})
           watch.reset()

@@ -1,3 +1,4 @@
+import { attemptDetails } from '../../../main/kernel/learner/evidence'
 // Luyện thi chứng chỉ Java 1Z0-830: bài học, luyện theo mảng, thi thử 50 câu; đáp án ở main tới khi nộp
 import crypto from 'node:crypto'
 import { shuffled } from '@core/shuffle'
@@ -354,7 +355,13 @@ export class CertService {
   }
 
   // Ghi một dòng kết quả vào lesson_attempts
-  private insert(ref: string, title: string, score: number | null, seconds: number, details: object): number {
+  private insert(
+    ref: string,
+    title: string,
+    score: number | null,
+    seconds: number,
+    details: Record<string, unknown>,
+  ): number {
     const res = this.k.db.run(
       `INSERT INTO lesson_attempts(module, content_ref, title, score, duration_sec, details, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -364,7 +371,7 @@ export class CertService {
         title.slice(0, 200),
         score,
         Math.max(0, Math.round(seconds)),
-        JSON.stringify(details),
+        attemptDetails(this.k.db, CERT_MODULE, ref, details),
         this.k.now().toISOString(),
       ],
     )

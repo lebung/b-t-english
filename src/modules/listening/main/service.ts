@@ -1,3 +1,4 @@
+import { attemptDetails } from '../../../main/kernel/learner/evidence'
 // Logic Listening Lab: thư viện track, lần làm, tiến độ, tạo bằng AI
 import { ListeningTrackSchema, type Cefr, type ListeningTrack } from '@shared/content'
 import { countWords } from '@core/text'
@@ -28,6 +29,7 @@ export interface ListFilter {
 
 // Dữ liệu nộp một stage
 export interface SubmitInput {
+  runId?: string
   trackId: string
   mode: ListeningMode
   correct: number
@@ -249,6 +251,15 @@ export class ListeningService {
   // Lưu kết quả một stage, ghi hoạt động và tiến độ kỹ năng
   submit(input: SubmitInput): ListeningSubmitResult {
     const { track } = this.find(input.trackId)
+    if (
+      input.runId &&
+      this.k.db.value('SELECT 1 FROM listening_history WHERE track_id=? AND mode=? AND instr(details,?)>0 LIMIT 1', [
+        track.id,
+        input.mode,
+        input.runId,
+      ])
+    )
+      throw new UserError('submitted', 'Đã nộp lượt này.')
     const accuracy = Math.round((input.correct / input.total) * 1000) / 1000
     const words = track.lines.reduce((n, l) => n + countWords(l.text), 0)
     const audioSec = estimateSeconds(words, track.lines.length, input.speed)
@@ -258,7 +269,13 @@ export class ListeningService {
     const seconds = Math.min(Math.max(measured, audioSec * 0.8), expectedSec * 3, 45 * 60)
     const minutes = Math.max(0.5, Math.round((seconds / 60) * 10) / 10)
     const nowIso = this.k.now().toISOString()
-    const details = JSON.stringify({ durationSec: input.durationSec ?? null, lines: input.lines ?? [] })
+    const details = attemptDetails(
+      this.k.db,
+      input.mode,
+      track.id,
+      { runId: input.runId, durationSec: input.durationSec ?? null, lines: input.lines ?? [] },
+      'listening_history',
+    )
     const id = this.k.db.run(
       `INSERT INTO listening_history(track_id, mode, correct, total, accuracy, speed, details, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,

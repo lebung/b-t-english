@@ -1576,9 +1576,18 @@ export class IstqbService {
     const index = a.items.findIndex((it) => qkey(it.qid, it.qversion) === row.subject)
     const correct = data.check.answer.includes(input.key)
     this.k.db.run(
-      `INSERT INTO istqb_check_answers(report_id, attempt_id, item_index, lo, chosen, correct, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [row.id, attemptId, index, a.items[index]?.lo ?? '', input.key, correct ? 1 : 0, this.k.now().toISOString()],
+      `INSERT INTO istqb_check_answers(report_id, attempt_id, item_index, lo, chosen, correct, created_at,novel)
+       VALUES (?, ?, ?, ?, ?, ?, ?,NOT EXISTS(SELECT 1 FROM istqb_check_answers WHERE report_id=?))`,
+      [
+        row.id,
+        attemptId,
+        index,
+        a.items[index]?.lo ?? '',
+        input.key,
+        correct ? 1 : 0,
+        this.k.now().toISOString(),
+        row.id,
+      ],
     )
     return { correct, answer: data.check.answer, explanationVi: data.check.explanationVi }
   }

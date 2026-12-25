@@ -1,3 +1,5 @@
+import { grammarAnswer } from '@shared/evidence'
+import { evidenceRows, withMistakes } from '../evidence'
 // Vương quốc ngữ pháp trên điện thoại: độ thành thạo, gợi ý, chấm drill như GrammarService của desktop
 // Ghi lesson_attempts, learner_mistakes, skill_levels, activity_log/xp_events giống hệt desktop
 import { cefrIndex } from '@core/cefr'
@@ -9,7 +11,6 @@ import type { PushRow, SyncCache } from '../sync'
 import {
   activity,
   jsonCol,
-  mistakeRows,
   mistakes,
   n,
   newKey,
@@ -289,15 +290,23 @@ export function submitRows(
   ]
   const recorded = wrong.slice(0, 10)
   rows.push(
-    ...mistakeRows(
+    ...evidenceRows(
+      cache,
+      answers.filter((a) => !recorded.includes(a)).map((a) => grammarAnswer(topic.id, a.exercise, !wrong.includes(a))),
+      now,
+      rows[0]!.row_key,
+    ),
+    ...withMistakes(
       cache,
       recorded.map((w) => ({
+        draft: grammarAnswer(topic.id, w.exercise, false),
         category: 'grammar',
         pattern: topic.title,
         example: `${w.exercise.prompt} → ${w.given || '(blank)'}`,
         correction: w.exercise.type === 'gap' ? fillGap(w.exercise.prompt, w.exercise.answer) : w.exercise.answer,
       })),
       now,
+      rows[0]!.row_key + ':mistake',
     ),
   )
   const minutes = Math.max(1, Math.min(30, durationSec ? durationSec / 60 : total * 0.4))

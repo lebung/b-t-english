@@ -1,3 +1,6 @@
+import { hashString } from '@core/dates'
+import { production } from '@shared/evidence'
+import { recordEvidence } from '../../../main/kernel/learner/evidence'
 // Bài xếp trình độ thích ứng (IRT) theo từng kỹ năng, kèm viết/nói do AI ước lượng
 import type { AssessmentItem, Cefr } from '@shared/content'
 import { ASSESSMENT_SKILLS } from '@shared/content'
@@ -243,9 +246,9 @@ export class AssessmentService {
     const original = this.optionOrder(row, nxt.item)[choice] ?? -1
     const correct = original === nxt.item.answerIndex
     this.k.db.run(
-      `INSERT INTO assessment_answers(assessment_id, skill, item_id, cefr, correct, response, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [id, nxt.skill, itemId, nxt.item.cefr, correct ? 1 : 0, String(original), this.k.now().toISOString()],
+      `INSERT INTO assessment_answers(assessment_id, skill, item_id, cefr, correct, response, created_at,novel)
+       VALUES (?, ?, ?, ?, ?, ?, ?,NOT EXISTS(SELECT 1 FROM assessment_answers WHERE item_id=?))`,
+      [id, nxt.skill, itemId, nxt.item.cefr, correct ? 1 : 0, String(original), this.k.now().toISOString(), itemId],
     )
     return this.session(id)
   }
@@ -255,11 +258,27 @@ export class AssessmentService {
     const { skill, cefr, ...rest } = est
     const itemId = `${skill}-task`
     this.k.db.transaction(() => {
+      const at = this.k.now().toISOString()
+      const prior = this.k.db.value('SELECT response FROM assessment_answers WHERE assessment_id=? AND item_id=?', [
+        id,
+        itemId,
+      ])
+      const response = JSON.stringify({ ...rest, text: text.slice(0, 3000) })
+      if (prior === response) return
+      recordEvidence(this.k.db, at, {
+        ...production(
+          skill,
+          itemId + ':' + hashString(this.tasks(this.row(id))[skill].en),
+          est.method === 'ai' ? 'ai' : 'self',
+          est.score,
+        ),
+        source: 'placement',
+      })
       this.k.db.run('DELETE FROM assessment_answers WHERE assessment_id = ? AND item_id = ?', [id, itemId])
       this.k.db.run(
         `INSERT INTO assessment_answers(assessment_id, skill, item_id, cefr, correct, response, created_at)
          VALUES (?, ?, ?, ?, 1, ?, ?)`,
-        [id, skill, itemId, cefr, JSON.stringify({ ...rest, text: text.slice(0, 3000) }), this.k.now().toISOString()],
+        [id, skill, itemId, cefr, response, at],
       )
     })
     return est

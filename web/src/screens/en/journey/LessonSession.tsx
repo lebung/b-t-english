@@ -1,3 +1,6 @@
+import { courseAnswer } from '@shared/evidence'
+import { evidenceRows } from '../../../lib/evidence'
+import { useApp } from '../../../store'
 // Phiên học của một bài giáo trình (PLAN UX 4.1): các bước dựng từ dữ liệu bài (src/shared/courseLesson.ts),
 // chạy ngay trong trang ở chế độ tập trung; mỗi câu xong là lưu tiến độ, thoát giữa chừng vẫn giữ.
 import { ArrowRight, CheckCircle2, Volume2, XCircle } from 'lucide-react'
@@ -208,6 +211,7 @@ function BuildQuestion({
  */
 export function LessonSession({
   lessonTitle,
+  lessonId,
   steps,
   start,
   onSave,
@@ -215,6 +219,7 @@ export function LessonSession({
   onFinish,
 }: {
   lessonTitle: string
+  lessonId: string
   steps: LessonStep[]
   start: LessonProgress
   onSave: (p: LessonProgress) => void
@@ -222,6 +227,7 @@ export function LessonSession({
   onFinish: (score: LessonScore) => void
 }) {
   useStopSpeechOnLeave()
+  const [run] = useState(() => crypto.randomUUID())
   const [pos, setPos] = useState(() => ({
     step: Math.min(start.step, steps.length - 1),
     item: start.item,
@@ -250,7 +256,13 @@ export function LessonSession({
   const lastStep = nextStep < 0
   const answered = step.kind === 'learn' || (step.kind === 'build' ? checked : picked !== null)
 
+  const record = (correct: boolean | null) => {
+    const st = useApp.getState()
+    const draft = courseAnswer(lessonId, step.kind, itemIndex, step.kind === 'listen' && step.audio, correct)
+    st.commit(evidenceRows(st.cache, [draft], new Date(), run + ':' + step.kind + ':' + itemIndex))
+  }
   const advance = (gained: { correct: number; answered: number }) => {
+    if (step.kind === 'learn') record(null)
     const correct = pos.correct + gained.correct
     const answeredCount = pos.answered + gained.answered
     const previous = pos.scores?.[step.kind]
@@ -282,6 +294,12 @@ export function LessonSession({
       const item = step.items[itemIndex]
       if (!item) return
       if (!checked) {
+        record(
+          buildCorrect(
+            item.sentence,
+            tiles.map((i) => item.tiles[i] ?? ''),
+          ),
+        )
         setChecked(true)
         speak(item.sentence)
         return
@@ -330,7 +348,10 @@ export function LessonSession({
             audio={step.kind === 'listen' && step.audio}
             item={step.items[itemIndex]}
             picked={picked}
-            onPick={setPicked}
+            onPick={(i) => {
+              record(i === step.items[itemIndex]?.answerIndex)
+              setPicked(i)
+            }}
           />
         )}
         {step.kind === 'build' && step.items[itemIndex] && (

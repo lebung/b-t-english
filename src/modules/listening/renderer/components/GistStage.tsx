@@ -27,10 +27,12 @@ export function GistStage({
   const [answers, setAnswers] = useState<Record<string, number>>({})
   const [round, setRound] = useState(0)
   const watch = useStopwatch()
-  const submit = useAction(async (correct: number) => {
+  const submit = useAction(async (correct: number, given: Record<string, number>) => {
     const res = await api('listening:submit', {
+      runId,
       trackId: track.id,
       mode: 'gist',
+      lines: track.questions.map((q, line) => ({ line, accuracy: Number(given[q.id] === q.answerIndex), attempts: 1 })),
       correct,
       total: track.questions.length,
       speed: player.speed,
@@ -39,6 +41,7 @@ export function GistStage({
     onSaved()
     return res
   })
+  const [runId, setRunId] = useState(() => crypto.randomUUID())
   const [result, setResult] = useState<ListeningSubmitResult | undefined>()
 
   // Mỗi vòng xáo thứ tự câu hỏi (lựa chọn do QuizQuestion xáo)
@@ -51,12 +54,13 @@ export function GistStage({
     setAnswers(next)
     if (Object.keys(next).length === track.questions.length) {
       const c = track.questions.filter((q) => next[q.id] === q.answerIndex).length
-      setResult(await submit.run(c))
+      setResult(await submit.run(c, next))
     }
   }
 
   const retry = () => {
     setAnswers({})
+    setRunId(crypto.randomUUID())
     setResult(undefined)
     setRound((r) => r + 1)
     setQuestions(shuffled(track.questions))
@@ -119,7 +123,7 @@ export function GistStage({
           error={submit.error}
           title={L('Gist complete', 'Hoàn thành nghe ý chính')}
           onRetry={retry}
-          onResubmit={() => void submit.run(correct).then(setResult)}
+          onResubmit={() => void submit.run(correct, answers).then(setResult)}
           onNext={onNext}
           nextLabel={L('Go to dictation', 'Sang chép chính tả')}
         />

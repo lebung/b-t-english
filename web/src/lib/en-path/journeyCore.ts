@@ -1,3 +1,5 @@
+import { unitAnswers } from '@shared/evidence'
+import { evidenceRows } from '../evidence'
 // Logic lộ trình cần nội dung: bài xếp lớp IRT, lộ trình 12 tuần, kế hoạch ngày, khóa học Sprigo
 // Nội dung (ngân hàng câu, giáo trình, thư viện) truyền vào từ journeyContent để test được và tách chunk
 import type { AssessmentItem, Cefr } from '@shared/content'
@@ -6,7 +8,7 @@ import type { CefrWord, SyllabusLesson, SyllabusPack } from '@shared/packs'
 import type { AssessmentItemView, ProviderId, RoadmapSummary, RoadmapWeek, Skill, SkillResult } from '@shared/types'
 import { estimateLevel, irtOf, ITEMS_PER_SKILL, nextAssessmentItem, type AnsweredItem } from '@core/assessment'
 import { averageCefr, cefrIndex, minCefr, nextCefr, SELF_LEVEL_TO_CEFR } from '@core/cefr'
-import { localDateKey } from '@core/dates'
+import { hashString, localDateKey } from '@core/dates'
 import { buildDailyPlan, buildOfflineRoadmap, projectProgress, weakestSkills, type LibraryItem } from '@core/roadmap'
 import { newCard } from '@core/srs'
 import { optionOrder, pickOne, rngFor } from '@core/shuffle'
@@ -436,7 +438,7 @@ export function productiveRow(
       item_id: itemId,
       cefr,
       correct: 1,
-      response: JSON.stringify({ ...rest, text: text.slice(0, 3000) }),
+      response: JSON.stringify({ ...rest, taskRef: hashString(tasksOf(rec)[skill].en), text: text.slice(0, 3000) }),
       created_at: now.toISOString(),
     },
     now,
@@ -1339,6 +1341,7 @@ export function submitTestRows(
       now,
     ),
   ]
+  rows.push(...evidenceRows(cache, unitAnswers(test.unitId, results), now, rows[0]!.row_key))
   let marked = 0
   if (passed) {
     const done = completedMap(cache)

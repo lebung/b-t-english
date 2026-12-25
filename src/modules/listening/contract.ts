@@ -113,10 +113,12 @@ const LineResultSchema = z.object({
   accuracy: z.number().min(0).max(1),
   attempts: z.number().int().min(0).max(100),
   revealed: z.boolean().optional(),
+  measured: z.boolean().optional(),
 })
 
 export const ListeningSubmitSchema = z
   .object({
+    runId: z.uuid().optional(),
     trackId: TrackId,
     mode: z.enum(LISTENING_MODES),
     correct: z.number().int().min(0).max(1000),

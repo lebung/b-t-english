@@ -181,8 +181,8 @@ export class GlossaryService {
     this.pending.delete(input.qid)
     const correct = input.optionId === p.correctOptionId
     this.k.db.run(
-      'INSERT INTO istqb_term_answers (slug, direction, chosen, correct, created_at) VALUES (?, ?, ?, ?, ?)',
-      [p.slug, p.direction, chosen, correct ? 1 : 0, this.k.now().toISOString()],
+      'INSERT INTO istqb_term_answers (slug, direction, chosen, correct, created_at,novel) VALUES (?, ?, ?, ?, ?, NOT EXISTS(SELECT 1 FROM istqb_term_answers WHERE slug=? AND direction=?))',
+      [p.slug, p.direction, chosen, correct ? 1 : 0, this.k.now().toISOString(), p.slug, p.direction],
     )
     return { correct, correctOptionId: p.correctOptionId, term: TERM_BY_SLUG.get(p.slug)! }
   }

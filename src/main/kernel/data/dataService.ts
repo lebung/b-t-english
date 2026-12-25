@@ -35,6 +35,9 @@ const EXPORT_TABLES = [
   'tutor_messages',
   'telegram_messages',
   'learner_mistakes',
+  'evidence_events',
+  'assessment_answers',
+  'lesson_attempts',
   'favorites',
   'bookmarks',
 ]

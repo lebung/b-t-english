@@ -227,10 +227,20 @@ export class FakeCloud {
       const only =
         /^in\.\((.*)\)$/.exec(url.searchParams.get('tbl') ?? '')?.[1]?.split(',') ??
         /^eq\.(.*)$/.exec(url.searchParams.get('tbl') ?? '')?.slice(1)
+      const rowKeys = /^in\.\((.*)\)$/
+        .exec(url.searchParams.get('row_key') ?? '')?.[1]
+        ?.split(',')
+        .map((x) => JSON.parse(x) as string)
       const rowKey = /^eq\.(.*)$/.exec(url.searchParams.get('row_key') ?? '')?.[1]
       return json(
         this.userRows(uid)
-          .filter((r) => r.seq > gt && (!only || only.includes(r.tbl)) && (!rowKey || r.row_key === rowKey))
+          .filter(
+            (r) =>
+              r.seq > gt &&
+              (!rowKeys || rowKeys.includes(r.row_key)) &&
+              (!only || only.includes(r.tbl)) &&
+              (!rowKey || r.row_key === rowKey),
+          )
           .slice(0, limit)
           .map((r) => ({ ...r, client_updated_at: pgTime(r.client_updated_at) })),
       )
@@ -243,6 +253,7 @@ export class FakeCloud {
           ?.split(',')
           .map((x) => x.replace(/^"|"$/g, ''))
       const tbls = inList(url.searchParams.get('tbl'))
+      const modes = /^eq\.(.*)$/.exec(url.searchParams.get('data->>mode') ?? '')
       const mods = inList(url.searchParams.get('data->>module'))
       const or = /^\(data->>module\.is\.null,data->>module\.not\.in\.\((.*)\)\)$/
         .exec(url.searchParams.get('or') ?? '')?.[1]
@@ -258,6 +269,7 @@ export class FakeCloud {
       for (const r of this.userRows(uid)) {
         const m = typeof r.data.module === 'string' ? r.data.module : null
         if (tbls && !tbls.includes(r.tbl)) continue
+        if (modes && r.data.mode !== modes[1]) continue
         if (onlyLive && r.deleted) continue
         if (mods && !(m !== null && mods.includes(m))) continue
         if (or && !(m === null || !or.includes(m))) continue

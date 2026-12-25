@@ -47,6 +47,7 @@ export const PULL_TABLES = [
   'istqb_reports',
   'istqb_check_answers',
   'istqb_tutor_messages',
+  'evidence_events',
 ] as const
 export type PullTable = (typeof PULL_TABLES)[number]
 
@@ -280,6 +281,7 @@ export function applyRows(cache: SyncCache, rows: (SyncRow | PushRow)[], opts: {
     const seq = 'seq' in r ? r.seq : 0
     if (opts.pulled && seq > next.cursor) next.cursor = seq
     const existing = table[r.row_key]
+    if (r.tbl === 'evidence_events' && !r.deleted && (existing || r.data.id !== r.row_key)) continue
     if (existing && Date.parse(existing.client_updated_at) > Date.parse(r.client_updated_at)) continue
     if (r.deleted) delete table[r.row_key]
     else table[r.row_key] = { ...r, seq }
@@ -336,14 +338,21 @@ export async function pullChanges(
     // Trang nhỏ hơn: dòng bài thi ISTQB mang cả đề nên nặng
     const size = Math.min(pageSize, 200)
     let seq = 0
-    for (let page = 0; page < (opts.maxPages ?? 200); page++) {
+    let complete = false
+    for (let page = 0; page < (opts.maxPages ?? Infinity); page++) {
       const rows = parseSyncRows(await client.json<unknown>(pullPath(seq, fresh, size)))
       const before = seq
       for (const r of rows) seq = Math.max(seq, r.seq)
       current = applyRows(current, rows)
       pulled += rows.length
-      if (rows.length < size || seq === before) break
+      // Máy 1.47 có thể đã đi qua các sự kiện còn thiếu. Đọc đến trang rỗng.
+      const evidenceOnly = fresh.length === 1 && fresh[0] === 'evidence_events'
+      if ((!evidenceOnly && rows.length < size) || seq === before) {
+        complete = true
+        break
+      }
     }
+    if (!complete) throw new CloudError('network', 'Chưa tải đủ lịch sử. Vui lòng thử lại.')
   }
   current = { ...current, tables: [...new Set([...known, ...tables])] }
   for (let page = 0; page < (opts.maxPages ?? 200); page++) {
@@ -363,6 +372,7 @@ export function enqueue(queue: PushRow[], rows: PushRow[]): PushRow[] {
   const map = new Map(queue.map((r) => [rowId(r), r]))
   for (const r of rows) {
     const old = map.get(rowId(r))
+    if (old && r.tbl === 'evidence_events' && !r.deleted) continue
     if (old && Date.parse(old.client_updated_at) > Date.parse(r.client_updated_at)) continue
     map.delete(rowId(r))
     map.set(rowId(r), r)

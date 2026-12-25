@@ -1,3 +1,4 @@
+import { attemptDetails } from '../../../main/kernel/learner/evidence'
 // VOA "Let's Learn English" (public domain): bài từ gói voa-lle, hoàn thành lưu trong lesson_attempts
 import metaJson from '@content/packs/voa-lle/pack.json'
 import lessonsJson from '@content/packs/voa-lle/lessons.json'
@@ -98,7 +99,14 @@ export class VoaService {
     this.k.db.run(
       `INSERT INTO lesson_attempts(module, content_ref, title, score, duration_sec, details, created_at)
        VALUES (?, ?, ?, NULL, ?, ?, ?)`,
-      [VOA_MODULE, id, l.title, m * 60, JSON.stringify({ level: l.level, n: l.n }), this.k.now().toISOString()],
+      [
+        VOA_MODULE,
+        id,
+        l.title,
+        m * 60,
+        attemptDetails(this.k.db, VOA_MODULE, id, { level: l.level, n: l.n }),
+        this.k.now().toISOString(),
+      ],
     )
     this.bankWords(l)
     const reward = this.k.progress.record({

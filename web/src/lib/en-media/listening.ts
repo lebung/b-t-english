@@ -196,6 +196,7 @@ export function firstStage(modesDone: ListeningMode[]): 'gist' | 'dictation' | '
 const MODE_FACTOR: Record<ListeningMode, number> = { gist: 2, dictation: 4, gap: 2.5, shadow: 3 }
 
 export interface SubmitInput {
+  runId?: string
   mode: ListeningMode
   correct: number
   total: number
@@ -232,7 +233,7 @@ export function submitRows(
   const seconds = Math.min(Math.max(measured, audioSec * 0.8), expectedSec * 3, 45 * 60)
   const minutes = Math.max(0.5, Math.round((seconds / 60) * 10) / 10)
   const nowIso = now.toISOString()
-  const key = uuid()
+  const key = input.runId ? 'web:' + input.runId : uuid()
   const history: PushRow = {
     tbl: 'listening_history',
     row_key: key,
@@ -360,6 +361,7 @@ export function shadowScoreInput(scores: Record<number, ShadowScore>, lineCount:
       line: i,
       accuracy: scores[i]?.self ? 1 : (scores[i]?.score ?? 0),
       attempts: scores[i] ? 1 : 0,
+      measured: !scores[i]?.self && scores[i]?.score != null,
     })),
   }
 }

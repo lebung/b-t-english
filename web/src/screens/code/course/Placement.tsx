@@ -21,6 +21,7 @@ export default function Placement() {
   const graph = useMemo(() => ({ exercises: data.graph }), [data])
   const [started, setStarted] = useState(false)
   const [state, setState] = useState<PlacementState>({ known: [], unknown: [] })
+  const [answers, setAnswers] = useState<Record<string, boolean>>({})
   const [asked, setAsked] = useState(0)
   const [last, setLast] = useState<boolean | null>(null)
   const [result, setResult] = useState<{ known: number; skipped: number } | null>(null)
@@ -34,6 +35,7 @@ export default function Placement() {
 
   const answer = (ok: boolean) => {
     if (!current) return
+    setAnswers((prev) => ({ ...prev, [current.concept]: ok }))
     setState(settle(graph, state, current.concept, ok))
     setAsked((n) => n + 1)
     setLast(ok)
@@ -41,7 +43,7 @@ export default function Placement() {
 
   // Lưu kết quả: một dòng lesson_attempts module code-placement như desktop
   const finish = () => {
-    const out = placementRows(state.known, course, new Date())
+    const out = placementRows(state.known, course, new Date(), undefined, answers)
     commit(out.rows)
     setResult({ known: out.known.length, skipped: out.skippedExercises })
   }

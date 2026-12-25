@@ -1,3 +1,4 @@
+import { attemptDetails } from '../../../main/kernel/learner/evidence'
 // Đề IELTS thi thử từ bộ BandReady (CC0): chấm bằng đáp án ở main, Writing/Speaking do AI chấm
 import listeningJson from '@content/packs/ielts-bandready/listening.json'
 import metaJson from '@content/packs/ielts-bandready/pack.json'
@@ -587,31 +588,42 @@ export class IeltsService {
     score: number,
     speakingSeconds?: number,
   ): SectionResult {
-    const now = this.k.now().toISOString()
-    const minutes = minutesOf(seconds, MINUTES[r.skill])
-    const result: SectionResult = { ...r, attemptId: 0, reward: null, createdAt: now }
-    const id = this.k.db.run(
-      `INSERT INTO lesson_attempts(module, content_ref, title, score, duration_sec, details, created_at)
+    if (r.mockId) {
+      const prior = this.rows().find((row) => {
+        const prev = this.stored(row.details)?.result
+        return prev?.mockId === r.mockId && prev?.skill === r.skill
+      })
+      if (prior) return this.result(prior.id)
+    }
+    return this.k.db.transaction(() => {
+      const now = this.k.now().toISOString()
+      const minutes = minutesOf(seconds, MINUTES[r.skill])
+      const result: SectionResult = { ...r, attemptId: 0, reward: null, createdAt: now }
+      const id = this.k.db.run(
+        `INSERT INTO lesson_attempts(module, content_ref, title, score, duration_sec, details, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [IELTS_MODULE, `${r.skill}:${r.testId}`, r.title, r.band, Math.round(seconds), '{}', now],
-    ).lastInsertRowid
-    result.attemptId = id
-    const reward = this.k.progress.record({
-      type: SKILL_ACTIVITY[r.skill],
-      module: IELTS_MODULE,
-      skill: r.skill,
-      minutes,
-      score: Math.max(0, Math.min(1, score)),
-      ref: `ielts:${r.skill}:${r.testId}`,
-      title: `IELTS ${r.title}`,
-      ...(speakingSeconds !== undefined ? { speakingSeconds } : {}),
+        [IELTS_MODULE, `${r.skill}:${r.testId}`, r.title, r.band, Math.round(seconds), '{}', now],
+      ).lastInsertRowid
+      result.attemptId = id
+      const reward = this.k.progress.record({
+        type: SKILL_ACTIVITY[r.skill],
+        module: IELTS_MODULE,
+        skill: r.skill,
+        minutes,
+        score: Math.max(0, Math.min(1, score)),
+        ref: `ielts:${r.skill}:${r.testId}`,
+        title: `IELTS ${r.title}`,
+        ...(speakingSeconds !== undefined ? { speakingSeconds } : {}),
+      })
+      result.reward = reward
+      this.k.db.run('UPDATE lesson_attempts SET details = ? WHERE id = ?', [
+        attemptDetails(this.k.db, IELTS_MODULE, `${r.skill}:${r.testId}`, {
+          result: { ...result, reward: null },
+        } satisfies Stored),
+        id,
+      ])
+      return result
     })
-    result.reward = reward
-    this.k.db.run('UPDATE lesson_attempts SET details = ? WHERE id = ?', [
-      JSON.stringify({ result: { ...result, reward: null } } satisfies Stored),
-      id,
-    ])
-    return result
   }
 
   // Đọc lại kết quả đã lưu

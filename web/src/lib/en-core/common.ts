@@ -1,3 +1,5 @@
+import { patternKey } from '@shared/evidence'
+import { mistakeCounts, withMistakes } from '../evidence'
 // Phần dùng chung của nhóm en-core (từ vựng, ngữ pháp, đọc): đọc cache, dựng dòng tiến độ như desktop
 // activity_log giữ số phút lẻ (desktop ghi 0.3 phút cho một từ lưu), skill_levels và learner_mistakes theo khóa tự nhiên
 import { CEFR_LEVELS, type Cefr } from '@shared/content'
@@ -138,30 +140,11 @@ export interface Mistake {
   correction?: string
 }
 
-export const mistakeKey = (m: Pick<Mistake, 'category' | 'pattern'>) =>
-  `${m.category}:${m.pattern}`.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 200)
+export const mistakeKey = (m: Pick<Mistake, 'category' | 'pattern'>) => patternKey(m.category, m.pattern)
 
 // Ghi lỗi (recordMistake): gộp các lỗi cùng mẫu, đếm thêm vào dòng đã có
 export function mistakeRows(cache: SyncCache | null, list: Mistake[], now: Date): PushRow[] {
-  const byKey = new Map<string, PushRow>()
-  for (const m of list) {
-    if (!m.pattern.trim()) continue
-    const key = mistakeKey(m)
-    const prev = byKey.get(key)
-    const base = prev ? prev.data : (rowAt(cache, 'learner_mistakes', key)?.data ?? null)
-    const data = {
-      ...(base ?? {}),
-      category: m.category.slice(0, 40),
-      pattern: m.pattern.slice(0, 200),
-      pattern_key: key,
-      example: (m.example ?? '').slice(0, 300),
-      correction: (m.correction ?? '').slice(0, 300),
-      count: base ? n(base.count, 1) + 1 : 1,
-      last_seen_at: now.toISOString(),
-    }
-    byKey.set(key, updateRow(cache, 'learner_mistakes', key, data, now))
-  }
-  return [...byKey.values()]
+  return withMistakes(cache, list, now).filter((r) => r.tbl === 'learner_mistakes')
 }
 
 export interface MistakeView {
@@ -175,13 +158,14 @@ export interface MistakeView {
 
 // Lỗi hay gặp nhất trước, cùng số lần thì lỗi mới hơn trước
 export function mistakes(cache: SyncCache | null, limit = 100): MistakeView[] {
+  const countOf = mistakeCounts(cache)
   return rowsOf(cache, 'learner_mistakes')
     .map(([, d]) => ({
       category: s(d.category),
       pattern: s(d.pattern),
       example: s(d.example),
       correction: s(d.correction),
-      count: n(d.count, 1),
+      count: countOf(s(d.pattern_key), n(d.count, 1)),
       lastSeenAt: s(d.last_seen_at),
     }))
     .sort((a, b) => b.count - a.count || b.lastSeenAt.localeCompare(a.lastSeenAt))

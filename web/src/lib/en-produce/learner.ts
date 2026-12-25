@@ -1,3 +1,4 @@
+import { mistakeCounts, withMistakes } from '../evidence'
 // Hồ sơ kỹ năng dùng chung cho Viết/Nói/IELTS trên điện thoại: trình độ từng kỹ năng (skill_levels),
 // cộng tiến độ kỹ năng như desktop (learner.addSkillProgress) và bộ nhớ lỗi (learner_mistakes)
 import { rowOf } from '../progress'
@@ -61,40 +62,14 @@ export interface MistakeInput {
 }
 
 // Khóa tự nhiên của lỗi như desktop: "category:pattern" viết thường
-export const mistakeKey = (category: string, pattern: string) =>
-  `${category}:${pattern}`.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 200)
+export { patternKey as mistakeKey } from '@shared/evidence'
 
 // Dòng learner_mistakes: cộng dồn số lần nếu đã có
-export function mistakeRows(cache: SyncCache | null, list: MistakeInput[], now: Date): PushRow[] {
-  const out = new Map<string, PushRow>()
-  for (const m of list) {
-    if (!m.pattern.trim()) continue
-    const key = mistakeKey(m.category, m.pattern)
-    const prev = out.get(key)?.data ?? (cache ? rawRow(cache, 'learner_mistakes', key) : null)
-    const count = Number(prev?.count)
-    out.set(
-      key,
-      rowOf(
-        'learner_mistakes',
-        key,
-        {
-          category: m.category.slice(0, 40),
-          pattern: m.pattern.slice(0, 200),
-          pattern_key: key,
-          example: (m.example ?? '').slice(0, 300),
-          correction: (m.correction ?? '').slice(0, 300),
-          count: (Number.isFinite(count) && count > 0 ? count : 0) + 1,
-          last_seen_at: now.toISOString(),
-        },
-        now,
-      ),
-    )
-  }
-  return [...out.values()]
-}
+export const mistakeRows = withMistakes
 
 // Lỗi hay lặp nhất dạng "category: pattern (×n)" để gửi vào prompt
 export function recurringMistakes(cache: SyncCache | null, limit = 6): string[] {
+  const countOf = mistakeCounts(cache)
   const rows = Object.values(cache?.rows.learner_mistakes ?? {})
     .filter((r) => !r.deleted)
     .map((r) => r.data)
@@ -102,7 +77,7 @@ export function recurringMistakes(cache: SyncCache | null, limit = 6): string[] 
     .map((d) => ({
       c: String(d.category ?? ''),
       p: String(d.pattern ?? ''),
-      n: Number(d.count) || 1,
+      n: countOf(String(d.pattern_key), Number(d.count) || 1),
       at: String(d.last_seen_at ?? ''),
     }))
     .filter((m) => m.p)

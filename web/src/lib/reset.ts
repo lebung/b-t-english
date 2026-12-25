@@ -10,6 +10,7 @@ export interface ResetClient {
 
 // Dòng (cache hoặc hàng đợi) có thuộc chế độ đang xóa không
 export function rowInMode(mode: AppMode, tbl: string, data: Record<string, unknown> | null | undefined): boolean {
+  if (tbl === 'evidence_events') return data?.mode === mode
   if (MODE_TABLES[mode].includes(tbl)) return true
   return (SHARED_MODULE_TABLES as readonly string[]).includes(tbl) && moduleInMode(mode, data?.module)
 }

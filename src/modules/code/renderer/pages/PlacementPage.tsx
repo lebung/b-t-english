@@ -110,6 +110,7 @@ export default function PlacementPage() {
   const { data, error, loading, reload } = useApi('code:placement', undefined, [])
   const [started, setStarted] = useState(false)
   const [state, setState] = useState<PlacementState>({ known: [], unknown: [] })
+  const [answers, setAnswers] = useState<Record<string, boolean>>({})
   const [asked, setAsked] = useState(0)
   const [last, setLast] = useState<boolean | null>(null)
   const [result, setResult] = useState<PlacementResult | null>(null)
@@ -131,7 +132,7 @@ export default function PlacementPage() {
     setSaving(true)
     setSaveError(null)
     try {
-      setResult(await api('code:finishPlacement', { known: s.known }))
+      setResult(await api('code:finishPlacement', { known: s.known, answers }))
       notifyCodeProgress()
     } catch (e) {
       setSaveError(toApiError(e).message)
@@ -142,6 +143,7 @@ export default function PlacementPage() {
 
   const answer = (ok: boolean) => {
     if (!current) return
+    setAnswers((prev) => ({ ...prev, [current.concept]: ok }))
     const next = settle(graph, state, current.concept, ok)
     setState(next)
     setAsked((n) => n + 1)

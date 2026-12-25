@@ -67,7 +67,11 @@ export function moduleInMode(mode: AppMode, module: unknown): boolean {
 }
 
 // Mọi bảng mà việc xóa một chế độ chạm tới
-export const resetTables = (mode: AppMode): string[] => [...MODE_TABLES[mode], ...SHARED_MODULE_TABLES]
+export const resetTables = (mode: AppMode): string[] => [
+  ...MODE_TABLES[mode],
+  ...SHARED_MODULE_TABLES,
+  'evidence_events',
+]
 
 // Bộ lọc PostgREST trên sync_rows cho các dòng của chế độ: mỗi phần tử là tham số của một lệnh PATCH riêng
 export function serverResetFilters(mode: AppMode): [string, string][][] {
@@ -83,6 +87,11 @@ export function serverResetFilters(mode: AppMode): [string, string][][] {
       ['deleted', 'is.false'],
     ],
     [['tbl', `in.(${list(SHARED_MODULE_TABLES)})`], ['deleted', 'is.false'], byModule],
+    [
+      ['tbl', 'in.("evidence_events")'],
+      ['deleted', 'is.false'],
+      ['data->>mode', `eq.${mode}`],
+    ],
   ]
 }
 

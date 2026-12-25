@@ -1,3 +1,5 @@
+import { retelling, comprehension } from '@shared/evidence'
+import { recordEvidence } from '../../../main/kernel/learner/evidence'
 // Logic nghiệp vụ Reading Adventure, không import Electron
 import { ReadingPassageSchema, type Cefr, type ReadingPassage } from '@shared/content'
 import { readingWpm } from '@core/text'
@@ -228,7 +230,7 @@ export class ReadingService {
   }
 
   // Nộp bài: chấm quiz, WPM, XP và tiến độ kỹ năng
-  complete(input: { id: string; seconds: number; answers: number[] }): ReadingResult {
+  complete(input: { runId?: string; id: string; seconds: number; answers: number[] }): ReadingResult {
     const { passage } = this.find(input.id)
     const words = passageWordCount(passage.body)
     const seconds = Math.max(1, Math.round(input.seconds))
@@ -237,11 +239,17 @@ export class ReadingService {
     const total = passage.questions.length
     const accuracy = total ? quiz.count / total : 0
     const nowIso = this.k.now().toISOString()
-    const { lastInsertRowid } = this.k.db.run(
-      `INSERT INTO reading_history(passage_id, words, seconds, wpm, quiz_correct, quiz_total, created_at)
+    const { lastInsertRowid } = this.k.db.transaction(() => {
+      for (const [index, draft] of comprehension('reading', passage.id, quiz.correct).entries()) {
+        if (!recordEvidence(this.k.db, nowIso, draft, input.runId ? input.runId + ':' + index : undefined))
+          throw new UserError('submitted', 'Đã nộp lượt này.')
+      }
+      return this.k.db.run(
+        `INSERT INTO reading_history(passage_id, words, seconds, wpm, quiz_correct, quiz_total, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [passage.id, words, seconds, wpm, quiz.count, total, nowIso],
-    )
+        [passage.id, words, seconds, wpm, quiz.count, total, nowIso],
+      )
+    })
     const reward = this.k.progress.record({
       type: 'reading_done',
       module: 'reading',
@@ -380,7 +388,10 @@ export class ReadingService {
     )
     const d = res.data
     const covered = d.mainPoints.filter((p) => p.covered).length
-    if (d.score >= 6) this.k.learner.addSkillProgress('reading', 0.5)
+    this.k.db.transaction(() => {
+      recordEvidence(this.k.db, this.k.now().toISOString(), retelling(input.id, d.score))
+      if (d.score >= 6) this.k.learner.addSkillProgress('reading', 0.5)
+    })
     return { ...d, coverage: d.mainPoints.length ? Math.round((covered / d.mainPoints.length) * 100) / 100 : 0 }
   }
 }

@@ -1,3 +1,5 @@
+import { answer, production, patternId, patternKey } from '@shared/evidence'
+import { evidenceRows } from '../evidence'
 // Logic Phòng nói trên điện thoại, chép theo desktop (src/modules/speaking/main/service.ts):
 // đề có sẵn + kịch bản Cadence, phiên nói (speaking_sessions), XP/kỹ năng, lộ trình phát âm (lesson_attempts)
 // Chỉ các màn speaking (lazy) import file này vì nó kéo gói nội dung phát âm (~150 KB)
@@ -241,6 +243,7 @@ export function buildSubmit(
   const delta = Math.min(3, Math.max(0.5, 0.5 + timeFactor * (1 + (score ?? 0.6) * 1.5)))
   const rows: PushRow[] = [
     rowOf('speaking_sessions', key, data, now),
+    ...evidenceRows(cache, [production('speaking', input.promptId ?? input.mode, 'measurement', score)], now, key),
     ...activityRows(
       {
         module: 'speaking',
@@ -336,7 +339,32 @@ export function feedbackRows(
     .filter((p) => ['grammar', 'vocabulary', 'pronunciation'].includes(p.category))
     .slice(0, 3)
   return {
-    rows: [rowOf('speaking_sessions', s.key, data, now), ...mistakeRows(cache, mistakes, now)],
+    rows: [
+      rowOf('speaking_sessions', s.key, data, now),
+      ...evidenceRows(
+        cache,
+        [production('speaking', s.promptId ?? s.mode, 'ai', sessionScore(s.measured, feedback))],
+        now,
+        s.key + ':feedback',
+      ),
+      ...mistakeRows(
+        cache,
+        mistakes.map((m) => ({
+          ...m,
+          draft: answer(
+            'speaking-error',
+            'speaking',
+            'speak',
+            s.promptId ?? s.mode,
+            patternId(patternKey(m.category, m.pattern)),
+            0,
+            'ai',
+          ),
+        })),
+        now,
+        s.key + ':errors',
+      ),
+    ],
     session: { ...s, feedback, provider: 'gemini' },
   }
 }

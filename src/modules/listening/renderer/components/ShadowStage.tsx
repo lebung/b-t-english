@@ -51,6 +51,7 @@ export function ShadowStage({
   const [scores, setScores] = useState<Record<number, ShadowScore>>({})
   const [busy, setBusy] = useState(false)
   const [sttError, setSttError] = useState<ApiError | null>(null)
+  const [runId, setRunId] = useState(() => crypto.randomUUID())
   const [result, setResult] = useState<ListeningSubmitResult | undefined>()
   const [finished, setFinished] = useState(false)
   const ai = useApi('ai:config', undefined, [])
@@ -92,6 +93,7 @@ export function ShadowStage({
 
   const submit = useAction(async () => {
     const res = await api('listening:submit', {
+      runId,
       trackId: track.id,
       mode: 'shadow',
       correct: passedCount,
@@ -102,6 +104,7 @@ export function ShadowStage({
         line: i,
         accuracy: scores[i]?.self ? 1 : (scores[i]?.score ?? 0),
         attempts: scores[i] ? 1 : 0,
+        measured: !scores[i]?.self && scores[i]?.score != null,
       })),
     })
     onSaved()
@@ -348,6 +351,7 @@ export function ShadowStage({
                 title={L('Track complete', 'Hoàn thành bài nghe')}
                 onRetry={() => {
                   setFinished(false)
+                  setRunId(crypto.randomUUID())
                   setResult(undefined)
                   setScores({})
                   watch.reset()

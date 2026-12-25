@@ -63,7 +63,9 @@ export function Drill({
   }
 
   // Lưu kết quả như grammar:submit (lesson_attempts, learner_mistakes, activity/XP, skill_levels)
+  const submitted = useRef(false)
   const finish = () => {
+    if (submitted.current) return
     const cache = useApp.getState().cache
     const res = submitRows(
       cache,
@@ -73,6 +75,7 @@ export function Drill({
       new Date(),
     )
     useApp.getState().commit(res.rows)
+    submitted.current = true
     setResult(res)
   }
 

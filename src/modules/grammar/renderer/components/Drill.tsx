@@ -68,6 +68,7 @@ export function Drill({
   const [result, setResult] = useState<GrammarSubmitResult | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<ApiError | null>(null)
+  const [runId] = useState(() => crypto.randomUUID())
   const started = useRef(Date.now())
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -94,6 +95,7 @@ export function Drill({
     setSubmitError(null)
     try {
       const res = await api('grammar:submit', {
+        runId,
         topicId,
         // Giới hạn như contract: drill mở cả buổi trưa vẫn phải lưu được
         durationSec: Math.min(4 * 3600, Math.round((Date.now() - started.current) / 1000)),

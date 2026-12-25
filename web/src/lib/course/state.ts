@@ -293,6 +293,7 @@ export function placementRows(
   s: CourseState,
   now: Date,
   uuid?: () => string,
+  answers?: Record<string, boolean>,
 ): { rows: PushRow[]; known: string[]; skippedExercises: number } {
   const valid = [...new Set(known)].filter((c) => TRACK.concepts.some((x) => x.slug === c))
   const row = attemptRow(
@@ -302,7 +303,7 @@ export function placementRows(
       title: 'Java placement',
       score: TRACK.concepts.length ? valid.length / TRACK.concepts.length : 0,
       durationSec: 0,
-      details: { known: valid },
+      details: { known: valid, answers },
     },
     now,
     uuid,

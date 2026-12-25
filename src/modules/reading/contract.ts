@@ -304,6 +304,7 @@ export const readingContract = {
   'reading:get': channel<PassageView>()(z.object({ id: PassageId })),
   'reading:complete': channel<ReadingResult>()(
     z.object({
+      runId: z.uuid().optional(),
       id: PassageId,
       seconds: clampedNumber(1, 4 * 3600),
       answers: z.array(z.number().int().min(-1).max(10)).max(30),

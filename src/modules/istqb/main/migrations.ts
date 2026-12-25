@@ -140,4 +140,12 @@ export const ISTQB_MIGRATIONS: Migration[] = [
   { version: 1, name: 'istqb questions, attempts, reports', sql: V1 },
   { version: 2, name: 'istqb glossary term drills', sql: V2 },
   { version: 3, name: 'istqb tutor and verification answers', sql: V3 },
+  {
+    version: 4,
+    name: 'answer novelty',
+    sql: `
+    ALTER TABLE istqb_check_answers ADD COLUMN novel INTEGER;
+    ALTER TABLE istqb_term_answers ADD COLUMN novel INTEGER;
+  `,
+  },
 ]

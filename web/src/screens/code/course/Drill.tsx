@@ -1,3 +1,5 @@
+import { answer } from '@shared/evidence'
+import { evidenceRows } from '../../../lib/evidence'
 // Luyện trên điện thoại cho một bài Java: xếp dòng và tìm dòng lỗi từ lời giải mẫu (thay cho chạy Java)
 import { Bug, CheckCircle2, ListOrdered, RotateCcw, Trophy, XCircle } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
@@ -119,10 +121,12 @@ export function Drill({ slug, name, exemplar }: { slug: string; name: string; ex
   const [i, setI] = useState(0)
   const [correct, setCorrect] = useState(0)
   const started = useRef(Date.now())
+  const run = useRef('')
   const available = useMemo(() => drillFor(exemplar, 8, () => 0.5).length, [exemplar])
 
   const start = () => {
     started.current = Date.now()
+    run.current = crypto.randomUUID()
     setItems(drillFor(exemplar, 8))
     setI(0)
     setCorrect(0)
@@ -180,10 +184,22 @@ export function Drill({ slug, name, exemplar }: { slug: string; name: string; ex
 
   const item = items[i]!
   const done = (ok: boolean) => {
+    const draft = answer(
+      'java-drill',
+      'java',
+      'choose',
+      slug + ':' + item.id,
+      'java:' + slug,
+      Number(ok),
+      'answer',
+      'code',
+    )
+    const rows = evidenceRows(useApp.getState().cache, [draft], new Date(), run.current + ':' + i)
     const c = correct + (ok ? 1 : 0)
     setCorrect(c)
     if (i + 1 >= items.length)
-      commit(drillActivityRows(slug, name, c, items.length, (Date.now() - started.current) / 1000, new Date()))
+      rows.push(...drillActivityRows(slug, name, c, items.length, (Date.now() - started.current) / 1000, new Date()))
+    commit(rows)
     setI(i + 1)
   }
   return (

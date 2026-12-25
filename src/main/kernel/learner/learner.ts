@@ -1,3 +1,5 @@
+import { mistakeDraft, patternId, patternKey, mistakeTotal, type Draft } from '@shared/evidence'
+import { mistakeStats, recordEvidence } from './evidence'
 // Mô hình người học: hồ sơ, CEFR từng kỹ năng, mục tiêu, bộ nhớ lỗi lặp lại
 import type { Cefr } from '@shared/content'
 import type { LearningGoal, Profile, Skill, SkillLevel } from '@shared/types'
@@ -256,46 +258,71 @@ export class LearnerService {
   }
 
   // Ghi lỗi lặp lại, gộp theo khoá chuẩn hoá (loại + mẫu); gặp lại thì tăng count
-  recordMistake(m: { category: string; pattern: string; example?: string; correction?: string }): void {
-    const key = `${m.category}:${m.pattern}`.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 200)
+  recordMistake(
+    m: { category: string; pattern: string; example?: string; correction?: string },
+    draft?: Draft,
+    id?: string,
+  ): void {
     if (!m.pattern.trim()) return
-    this.db.run(
-      `INSERT INTO learner_mistakes(category, pattern, pattern_key, example, correction, count, last_seen_at)
-       VALUES (?, ?, ?, ?, ?, 1, ?)
-       ON CONFLICT(pattern_key) DO UPDATE SET count = count + 1, example = excluded.example,
-       correction = excluded.correction, last_seen_at = excluded.last_seen_at`,
-      [
-        m.category.slice(0, 40),
-        m.pattern.slice(0, 200),
-        key,
-        (m.example ?? '').slice(0, 300),
-        (m.correction ?? '').slice(0, 300),
-        this.now().toISOString(),
-      ],
-    )
+    const key = patternKey(m.category, m.pattern)
+    const at = this.now().toISOString()
+    this.db.transaction(() => {
+      const stats = mistakeStats(this.db, patternId(key))
+      const prev = this.db.get<{ count: number; evidence_count: number | null }>(
+        'SELECT count,evidence_count FROM learner_mistakes WHERE pattern_key=?',
+        [key],
+      )
+      const count = mistakeTotal(stats, prev?.count ?? 0)
+      const projected = Math.max(stats.total, prev?.evidence_count ?? 0)
+      if (!recordEvidence(this.db, at, mistakeDraft(key, stats, count, projected, draft), id)) return
+      this.db.run(
+        `INSERT INTO learner_mistakes(category,pattern,pattern_key,example,correction,count,last_seen_at,evidence_count)
+        VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(pattern_key) DO UPDATE SET count=excluded.count,evidence_count=excluded.evidence_count,example=excluded.example,correction=excluded.correction,last_seen_at=excluded.last_seen_at`,
+        [
+          m.category.slice(0, 40),
+          m.pattern.slice(0, 200),
+          key,
+          (m.example ?? '').slice(0, 300),
+          (m.correction ?? '').slice(0, 300),
+          count + 1,
+          at,
+          projected + 1,
+        ],
+      )
+    })
   }
 
   // Lỗi hay gặp nhất trước, cùng số lần thì lỗi mới hơn trước
   mistakes(limit = 20) {
+    const totals = new Map(
+      this.db
+        .all<{ mistake: string; total: number; baseline: number }>(
+          'SELECT mistake,COUNT(*) AS total,MAX(baseline) AS baseline FROM evidence_events WHERE mistake IS NOT NULL GROUP BY mistake',
+        )
+        .map((s) => [s.mistake, s]),
+    )
     return this.db
       .all<{
         id: number
+        pattern_key: string
         category: string
         pattern: string
         example: string
         correction: string
         count: number
         last_seen_at: string
-      }>('SELECT * FROM learner_mistakes ORDER BY count DESC, last_seen_at DESC LIMIT ?', [limit])
+      }>('SELECT * FROM learner_mistakes ORDER BY last_seen_at DESC')
       .map((r) => ({
         id: r.id,
         category: r.category,
         pattern: r.pattern,
         example: r.example,
         correction: r.correction,
-        count: r.count,
+        count: mistakeTotal(totals.get(patternId(r.pattern_key)) ?? { baseline: 0, total: 0 }, r.count),
         lastSeenAt: r.last_seen_at,
       }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, limit)
   }
 
   deleteMistake(id: number): void {
