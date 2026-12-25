@@ -95,7 +95,7 @@ export default function PronPath() {
                       Chặng {m.order} · {m.completedLessons}/{m.lessons.length}
                     </div>
                     <h3 className="font-semibold">{text.title}</h3>
-                    <p className="text-body text-muted">{text.description}</p>
+                    <p className="text-body text-muted">{keepIpa(text.description)}</p>
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {m.focusSymbols.map((s) => (
                         <span
@@ -137,6 +137,18 @@ export default function PronPath() {
   )
 }
 
+// Ký hiệu âm "/æ/" không được tách sang hai dòng
+const keepIpa = (text: string) =>
+  text.split(/(\/[^/\s]+\/)/).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  )
+
 // Dòng phụ của một bài: tên bài đã nói "Luyện"/"Bài kiểm tra" nên không lặp lại loại bài
 const lessonMeta = (l: PronLessonSummary) =>
   l.type === 'theory' ? 'Lý thuyết' : l.type === 'practice' ? `${l.wordCount} từ` : 'Tổng hợp cả chặng'
@@ -154,10 +166,10 @@ function LessonTile({ l, moduleId, highlight }: { l: PronLessonSummary; moduleId
     >
       <Icon className={cx('size-4 shrink-0', l.completed ? 'text-success' : 'text-muted')} />
       <div className="min-w-0 flex-1">
-        <div className="line-clamp-2 text-body font-medium [overflow-wrap:anywhere]">{pronLessonTitle({ ...l, moduleId })}</div>
-        <div className="text-caption text-faint">
-          {lessonMeta(l)}
+        <div className="line-clamp-2 text-body font-medium [overflow-wrap:anywhere]">
+          {pronLessonTitle({ ...l, moduleId })}
         </div>
+        <div className="text-caption text-faint">{lessonMeta(l)}</div>
       </div>
       {l.completed ? (
         <CheckCircle2 className="size-4 shrink-0 text-success" />
