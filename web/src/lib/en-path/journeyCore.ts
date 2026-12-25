@@ -1460,47 +1460,27 @@ export function createPlanRows(cache: SyncCache | null, content: PlanContent, du
   const levels: Partial<Record<Skill, Cefr>> = {}
   for (const x of skillLevelsOf(cache)) levels[x.skill] = x.cefr
   const { skills, roadmapKey } = focusSkills(cache, date)
-  const core: { module: string; title: string; description: string; contentRef: string; estimatedMinutes: number }[] =
-    []
-  if (content.syllabus) {
-    const next = nextLessons(cache, content.syllabus, 1)[0]
-    if (next)
-      core.push({
-        module: 'journey',
-        title: next.title,
-        description: 'Next lesson of your course path.',
-        contentRef: next.id,
-        estimatedMinutes: next.minutes,
-      })
-  }
+  const course = content.syllabus ? nextLessons(cache, content.syllabus, 1)[0] : undefined
+  let voa
   if (profile.dailyMinutes >= 30 && cefrIndex(overallCefrOf(cache)) <= cefrIndex('A2')) {
     const done = new Set(
       liveRows(cache, 'lesson_attempts')
         .filter((r) => r.data.module === 'voa')
         .map((r) => s(r.data.content_ref)),
     )
-    const v = content.voa.find((x) => !done.has(x.id))
-    if (v)
-      core.push({
-        module: 'voa',
-        title: `VOA: ${v.title}`,
-        description: 'Watch the episode, read the conversation, learn the key words.',
-        contentRef: v.id,
-        estimatedMinutes: 12,
-      })
+    voa = content.voa.find((x) => !done.has(x.id))
   }
-  const coreMinutes = core.reduce((t, c) => t + c.estimatedMinutes, 0)
-  const practice = buildDailyPlan({
+  const plan = buildDailyPlan({
+    course,
+    voa,
     dateKey: date,
-    dailyMinutes: Math.max(5, profile.dailyMinutes - coreMinutes),
+    dailyMinutes: profile.dailyMinutes,
     focusSkills: skills,
     levels,
     library: content.library,
     completedRefs: planCompletedRefs(cache),
     dueCards,
   })
-  const reviews = practice.filter((p) => p.module === 'vocabulary' && p.contentRef === null && /review/i.test(p.title))
-  const plan = [...reviews, ...core, ...practice.filter((p) => !reviews.includes(p))]
   const seen = new Set<string>()
   const out: PushRow[] = []
   plan.forEach((p, i) => {

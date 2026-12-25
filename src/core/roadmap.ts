@@ -1,6 +1,6 @@
 // Lộ trình ngoại tuyến theo luật, dự báo tiến độ và kế hoạch hằng ngày
 import type { Cefr } from '@shared/content'
-import type { ModuleId, RoadmapSummary, RoadmapWeek, Skill } from '@shared/types'
+import type { ModuleId, PlanLesson, RoadmapSummary, RoadmapWeek, Skill } from '@shared/types'
 import { SKILLS } from '@shared/types'
 import { CUMULATIVE_HOURS, averageCefr, cefrAt, cefrIndex } from './cefr'
 import { hashString, seededRandom } from './dates'
@@ -183,70 +183,94 @@ export interface LibraryItem {
   minutes: number
 }
 
-export interface PlannedLesson {
-  module: ModuleId
-  title: string
-  description: string
-  contentRef: string | null
-  estimatedMinutes: number
+export type PlannedLesson = Pick<PlanLesson, 'module' | 'title' | 'description' | 'contentRef' | 'estimatedMinutes'>
+
+export interface PlanCore {
+  course?: { id: string; title: string; minutes: number }
+  voa?: { id: string; title: string }
 }
 
-// Chọn nội dung cụ thể cho hôm nay: ôn từ trước, rồi kỹ năng trọng tâm, rồi thứ vui
-export function buildDailyPlan(input: {
-  dateKey: string
-  dailyMinutes: number
-  focusSkills: Skill[]
-  levels: Partial<Record<Skill, Cefr>>
-  library: LibraryItem[]
-  completedRefs: Set<string>
-  dueCards: number
-}): PlannedLesson[] {
+// Giữ chỗ cho giáo trình trước, vẫn hiển thị ôn thẻ đầu buổi.
+export function buildDailyPlan(
+  input: {
+    dateKey: string
+    dailyMinutes: number
+    focusSkills: Skill[]
+    levels: Partial<Record<Skill, Cefr>>
+    library: LibraryItem[]
+    completedRefs: Set<string>
+    dueCards: number
+  } & PlanCore,
+): PlannedLesson[] {
   // Seed theo ngày để kế hoạch ổn định trong ngày
   const rnd = seededRandom(hashString('plan:' + input.dateKey))
   const plan: PlannedLesson[] = []
   let budget = input.dailyMinutes
-  // Ôn thẻ đến hạn trước, tốn 5-10 phút
-  if (input.dueCards > 0) {
-    const m = Math.min(10, Math.max(5, Math.round(input.dueCards / 3)))
+  if (input.course) {
+    const { id, title, minutes } = input.course
     plan.push({
+      module: 'journey',
+      title,
+      description: 'Next lesson of your course path.',
+      contentRef: id,
+      estimatedMinutes: minutes,
+    })
+    budget -= minutes
+    if (budget <= 0) return plan
+  }
+  if (input.dueCards > 0) {
+    const minutes = Math.min(budget, 10, Math.ceil(input.dueCards / 3))
+    const count = Math.min(input.dueCards, minutes * 3)
+    plan.unshift({
       module: 'vocabulary',
-      title: `Review ${input.dueCards} due words`,
+      title: `Review ${count} due words`,
       description: 'Spaced repetition keeps words in long-term memory.',
       contentRef: null,
-      estimatedMinutes: m,
+      estimatedMinutes: minutes,
     })
-    budget -= m
+    budget -= minutes
+  }
+  const voaMinutes = 12
+  if (input.voa && budget >= voaMinutes) {
+    plan.push({
+      module: 'voa',
+      title: `VOA: ${input.voa.title}`,
+      description: 'Watch the episode, read the conversation, learn the key words.',
+      contentRef: input.voa.id,
+      estimatedMinutes: voaMinutes,
+    })
+    budget -= voaMinutes
   }
   // Chọn bài chưa học, đúng bậc; nới dần: cho phép cao hơn 1 bậc, rồi bất kỳ bài nào của module
   const pick = (module: ModuleId, level: Cefr): LibraryItem | null => {
+    const available = input.library.filter((it) => it.module === module && it.minutes <= budget)
     const fits = (it: LibraryItem, maxUp: number) =>
-      it.module === module &&
       !input.completedRefs.has(it.ref) &&
       cefrIndex(it.cefr) <= cefrIndex(level) + maxUp &&
       cefrIndex(it.cefr) >= cefrIndex(level) - 1
-    const pool = input.library.filter((it) => fits(it, 0))
-    const fallback = pool.length ? pool : input.library.filter((it) => fits(it, 1))
-    const any = fallback.length ? fallback : input.library.filter((it) => it.module === module)
+    const pool = available.filter((it) => fits(it, 0))
+    const fallback = pool.length ? pool : available.filter((it) => fits(it, 1))
+    const any = fallback.length ? fallback : available
     if (!any.length) return null
     return any[Math.floor(rnd() * any.length)] as LibraryItem
   }
-  // Duyệt các kỹ năng trọng tâm trong ngân sách phút còn lại
+  const addPractice = (item: LibraryItem) => {
+    plan.push({
+      module: item.module,
+      title: item.title,
+      description: describe(item.module),
+      contentRef: item.ref,
+      estimatedMinutes: item.minutes,
+    })
+    budget -= item.minutes
+  }
   for (const skill of input.focusSkills) {
-    if (budget < 5) break
+    if (budget <= 0) break
     const module = SKILL_MODULE[skill]
     if (module === 'vocabulary' && plan.some((p) => p.module === 'vocabulary')) continue
-    const level = input.levels[skill] ?? 'A1'
-    const item = pick(module, level)
-    if (item) {
-      plan.push({
-        module,
-        title: item.title,
-        description: describe(module),
-        contentRef: item.ref,
-        estimatedMinutes: item.minutes,
-      })
-      budget -= item.minutes
-    } else if (module === 'vocabulary') {
+    const item = pick(module, input.levels[skill] ?? 'A1')
+    if (item) addPractice(item)
+    else if (module === 'vocabulary' && budget >= 10) {
       plan.push({
         module,
         title: 'Collect 10 new words',
@@ -257,17 +281,19 @@ export function buildDailyPlan(input: {
       budget -= 10
     }
   }
-  // Còn dư thời gian thì thêm một truyện Cinema
-  if (budget >= 8) {
-    const level = input.levels.listening ?? 'A1'
-    const story = pick('cinema', level)
-    if (story)
+  const story = pick('cinema', input.levels.listening ?? 'A1')
+  if (story) addPractice(story)
+  // Hết giáo trình: thử kỹ năng khác, rồi buổi hội thoại ngắn nếu không bài nào vừa.
+  if (!plan.length && budget > 0) {
+    const other = input.library.find((it) => it.minutes <= budget)
+    if (other) addPractice(other)
+    else if (input.library.length || input.voa || input.focusSkills.length)
       plan.push({
-        module: 'cinema',
-        title: story.title,
-        description: describe('cinema'),
-        contentRef: story.ref,
-        estimatedMinutes: Math.min(15, budget),
+        module: 'tutor',
+        title: 'Conversation practice with the AI tutor',
+        description: '',
+        contentRef: null,
+        estimatedMinutes: Math.min(5, budget),
       })
   }
   return plan

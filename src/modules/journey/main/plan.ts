@@ -1,7 +1,7 @@
 // Kế hoạch hôm nay: chọn bài từ nội dung có sẵn, lưu để ổn định trong ngày; dựng dashboard
 import type { Cefr } from '@shared/content'
 import type { PlanLesson, Reward, Skill } from '@shared/types'
-import { buildDailyPlan, weakestSkills, type LibraryItem } from '@core/roadmap'
+import { buildDailyPlan, weakestSkills, type LibraryItem, type PlanCore } from '@core/roadmap'
 import { localDateKey } from '@core/dates'
 import { countWords } from '@core/text'
 import type { Kernel } from '../../../main/kernel'
@@ -48,44 +48,17 @@ export class PlanService {
   ) {}
 
   // Trục chính của ngày: bài khóa học kế tiếp và video VOA cho A1–A2
-  private coreItems(): {
-    module: 'journey' | 'voa'
-    title: string
-    description: string
-    contentRef: string
-    estimatedMinutes: number
-  }[] {
-    const out: {
-      module: 'journey' | 'voa'
-      title: string
-      description: string
-      contentRef: string
-      estimatedMinutes: number
-    }[] = []
+  private coreItems(): PlanCore {
+    const out: PlanCore = {}
     try {
-      const next = this.course?.nextLessons(1)[0]
-      if (next)
-        out.push({
-          module: 'journey',
-          title: next.title,
-          description: 'Next lesson of your course path.',
-          contentRef: next.id,
-          estimatedMinutes: next.minutes,
-        })
+      out.course = this.course?.nextLessons(1)[0]
       if (
         this.voa &&
         this.k.learner.profile().dailyMinutes >= 30 &&
         cefrIndex(this.k.learner.overallCefr()) <= cefrIndex('A2')
       ) {
         const v = this.voa.overview().next
-        if (v)
-          out.push({
-            module: 'voa',
-            title: `VOA: ${v.title}`,
-            description: 'Watch the episode, read the conversation, learn the key words.',
-            contentRef: v.id,
-            estimatedMinutes: 12,
-          })
+        if (v) out.voa = v
       }
     } catch (err) {
       this.k.log.warn(`journey: plan core items skipped: ${err instanceof Error ? err.message : String(err)}`)
@@ -172,22 +145,16 @@ export class PlanService {
     const levels: Partial<Record<Skill, Cefr>> = {}
     for (const s of this.k.learner.skillLevels()) levels[s.skill] = s.cefr
     const { skills, roadmapId } = this.focusSkills()
-    const core = this.coreItems()
-    const coreMinutes = core.reduce((n, c) => n + c.estimatedMinutes, 0)
-    const practice = buildDailyPlan({
+    const plan = buildDailyPlan({
+      ...this.coreItems(),
       dateKey: date,
-      dailyMinutes: Math.max(5, profile.dailyMinutes - coreMinutes),
+      dailyMinutes: profile.dailyMinutes,
       focusSkills: skills,
       levels,
       library: this.library(),
       completedRefs: this.completedRefs(),
       dueCards: this.k.vocab.dueCount(),
     })
-    // ưu tiên thẻ ôn đến hạn, rồi trục khóa học, rồi luyện tập
-    const reviews = practice.filter(
-      (p) => p.module === 'vocabulary' && p.contentRef === null && /review/i.test(p.title),
-    )
-    const plan = [...reviews, ...core, ...practice.filter((p) => !reviews.includes(p))]
     this.k.db.transaction(() => {
       // kiểm tra lại trong transaction để không tạo kế hoạch hai lần/ngày
       if (Number(this.k.db.value('SELECT COUNT(*) FROM lessons WHERE date = ?', [date]) ?? 0) > 0) return
