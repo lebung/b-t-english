@@ -61,7 +61,9 @@ describe('Tự hoàn thành bài giáo trình', () => {
     ).a!
     expect(openLessonStep(steps, old, 0)).toMatchObject({ correct: 0, answered: 0, done: [] })
   })
-  const four = (['learn', 'listen', 'build', 'quiz'] as const).map((kind) => ({ kind, title: kind, items: [] }))
+  const four = (['learn', 'listen', 'build', 'quiz'] as const).map(
+    (kind) => ({ kind, title: kind, items: [] }) as unknown as LessonStep,
+  )
   const parse = (p: object) => parseLessonProgress(JSON.stringify({ a: { at: '', ...p } })).a!
   it('tiến độ 1.47.0 (chỉ có tổng): học tiếp thì giữ, làm lại thì không mang điểm mồ côi', () => {
     const midStep = parse({ step: 1, item: 3, correct: 3, answered: 3, done: ['learn'] })
