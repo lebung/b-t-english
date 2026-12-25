@@ -279,12 +279,12 @@ function Insight({ period, offset, stats }: { period: CoachPeriod; offset: numbe
           Chưa có phân tích cho kỳ này. Hãy để AI đọc thói quen của bạn và gợi ý bước tiếp theo.
         </p>
       )}
-      <div className="mt-3 flex gap-2">
-        <Button variant="primary" className="flex-1" loading={busy} onClick={() => void generate()}>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button variant="primary" className="flex-auto" loading={busy} onClick={() => void generate()}>
           {online ? (report ? 'AI phân tích lại' : 'Phân tích bằng AI') : 'Phân tích theo quy tắc'}
         </Button>
         {report && (
-          <Button variant="secondary" onClick={() => navigate(reportPath(report.key))}>
+          <Button variant="secondary" className="flex-auto" onClick={() => navigate(reportPath(report.key))}>
             Báo cáo đầy đủ
           </Button>
         )}
