@@ -180,6 +180,11 @@ describe('ieltsNextStep', () => {
     const n = ieltsNextStep(result({ skill: 'reading', testId: 'rt_academic_1', review: [] }), overview())
     expect(n.to).toBe('/ielts/test/listening/lt_test_1')
   })
+  it('đã có đủ band thì chọn kỹ năng thấp nhất', () => {
+    const latest = { listening: 6, reading: 5, writing: 7, speaking: 6 }
+    const n = ieltsNextStep(result({ review: [] }), overview({ latest }))
+    expect(n.to).toBe('/ielts/test/reading/rt_academic_1')
+  })
   it('đường dẫn phần thi của đề thi thử: tra id theo tên bài', () => {
     const p = overview().practice
     expect(mockSectionPath(mock, 'speaking', 'ma1-x1y2z3w4', p)).toBe('/ielts/test/speaking/set_1?mock=ma1-x1y2z3w4')
