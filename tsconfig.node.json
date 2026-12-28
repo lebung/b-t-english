@@ -13,6 +13,7 @@
     "web/vite.config.ts",
     "web/src/lib/en-path/journey.ts",
     "web/src/lib/en-path/session.ts",
+    "web/src/lib/en-path/mastery.ts",
     "web/src/lib/review.ts",
     "web/src/lib/en-path/journeyCore.ts",
     "web/src/lib/en-path/journeyContent.ts",
@@ -36,5 +37,11 @@
     "tests/**/*",
     "supabase/functions/_shared/**/*.ts"
   ],
-  "exclude": ["tests/renderer/**/*", "tests/e2e/**/*", "tests/visual/**/*", "tests/phone/**/*", "tests/unit/web-*.test.ts"]
+  "exclude": [
+    "tests/renderer/**/*",
+    "tests/e2e/**/*",
+    "tests/visual/**/*",
+    "tests/phone/**/*",
+    "tests/unit/web-*.test.ts"
+  ]
 }

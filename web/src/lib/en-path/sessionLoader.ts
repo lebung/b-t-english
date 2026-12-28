@@ -41,3 +41,5 @@ export function useSessionEngine(enabled = true): { engine: Engine | null; faile
   }, [enabled, state.engine])
   return state
 }
+
+export const loadMastery = () => import('./mastery')

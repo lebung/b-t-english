@@ -14,6 +14,7 @@ import type {
   Skill,
   SkillLevel,
 } from '@shared/types'
+import type { MasteryDetail, MasteryOverview, RetryQuiz } from '@shared/mastery'
 import { SESSION_MINUTES, type LearningSession, type SessionCheck } from '@shared/session'
 
 export type { LearningSession, SessionCheck } from '@shared/session'
@@ -207,6 +208,7 @@ export interface SaveWordsResult {
   lesson: CourseLessonDetail
 }
 
+const MasteryId = z.object({ id: z.string().min(1).max(200) })
 const AssessmentId = z.number().int().positive()
 const LessonId = z
   .string()
@@ -219,6 +221,17 @@ export const journeyContract = {
   'journey:planStatus': channel<PlanStatusResult>()(
     z.object({ id: z.number().int().positive(), status: z.enum(['todo', 'done', 'skipped']) }),
   ),
+  'journey:mastery': channel<MasteryOverview>()(NoInput),
+  'journey:masteryTopic': channel<MasteryDetail | null>()(MasteryId),
+  'journey:retry': channel<RetryQuiz | null>()(MasteryId),
+  'journey:retryAnswer': channel<boolean>()(
+    MasteryId.extend({
+      run: z.string().min(1).max(100),
+      item: z.string().min(1).max(50),
+      choice: z.number().int().min(0).max(5),
+    }),
+  ),
+  'journey:mistakeDismiss': channel<boolean>()(MasteryId),
   'journey:session': channel<LearningSession>()(NoInput),
   'journey:sessionMinutes': channel<LearningSession>()(z.object({ minutes: z.literal(SESSION_MINUTES) })),
   'journey:sessionSkip': channel<LearningSession>()(z.object({ key: z.string().min(1).max(300) })),
