@@ -264,5 +264,231 @@
       "Should governments control how technology companies use personal data?"
     ],
     "durationSec": 300
+  },
+  {
+    "id": "sp-shadow-daily-routine",
+    "kind": "shadowing",
+    "cefr": "A1",
+    "title": "Shadowing: My Morning Routine",
+    "instructionsVi": "Nghe từng câu và nói theo cùng lúc. Chú ý nối âm nhẹ như “wake up” /weɪk ʌp/ và nhấn vào các từ chỉ hành động và giờ giấc. Lặp lại mỗi câu ba lần.",
+    "sentences": [
+      "I usually wake up at six thirty.",
+      "First, I wash my face and brush my teeth.",
+      "Then I make a quick breakfast.",
+      "I leave home at seven forty-five.",
+      "I take the bus to work.",
+      "I start work at half past eight."
+    ],
+    "cueCard": [],
+    "durationSec": 60
+  },
+  {
+    "id": "sp-repeat-ordering-food",
+    "kind": "repeat",
+    "cefr": "A1",
+    "title": "Repeat: Ordering a Simple Meal",
+    "instructionsVi": "Nghe hết câu rồi nhắc lại toàn bộ câu. Chú ý âm cuối của “soup”, “rice”, “please” và ngữ điệu lên giọng nhẹ khi hỏi lịch sự.",
+    "sentences": [
+      "Can I see the menu, please?",
+      "I would like chicken soup and rice.",
+      "No onions, please.",
+      "Could I have a glass of water?",
+      "The food is very good. Thank you!"
+    ],
+    "cueCard": [],
+    "durationSec": 60
+  },
+  {
+    "id": "sp-roleplay-buying-clothes",
+    "kind": "roleplay",
+    "cefr": "A1",
+    "title": "Role-play: Buying a T-Shirt",
+    "instructionsVi": "Bạn vào một cửa hàng quần áo để mua áo phông. Hãy hỏi màu sắc, cỡ áo (small, medium, large), hỏi giá và nói bạn muốn thử hay mua luôn. Dùng câu ngắn, lịch sự.",
+    "sentences": [],
+    "aiRole": "a friendly shop assistant in a small clothing shop who speaks slowly and clearly, asking about colour, size, trying it on, and payment",
+    "openingLine": "Hello! Can I help you find something today?",
+    "cueCard": [],
+    "durationSec": 120
+  },
+  {
+    "id": "sp-challenge-my-family",
+    "kind": "challenge",
+    "cefr": "A1",
+    "title": "Challenge: One Minute About Your Family",
+    "instructionsVi": "Nói ngắn gọn trong một phút về gia đình bạn. Không cần nói nhanh; dùng các câu đơn giản như “There are…”, “My mother is…”, “We like…”.",
+    "sentences": [],
+    "cueCard": [
+      "How many people are in your family",
+      "Who they are and where they live",
+      "One job or hobby of someone in your family",
+      "One thing you like doing together"
+    ],
+    "durationSec": 60
+  },
+  {
+    "id": "sp-challenge-hybrid-work-pitch",
+    "kind": "challenge",
+    "cefr": "B2",
+    "title": "Challenge: Two Minutes to Pitch Flexible Hours",
+    "instructionsVi": "Trong hai phút, hãy trình bày với quản lý lý do nhóm bạn nên thử nghiệm giờ làm việc linh hoạt trong một tháng. Nêu rõ lợi ích, một rủi ro thực tế và cách đo kết quả.",
+    "sentences": [],
+    "cueCard": [
+      "Propose a clear one-month trial (e.g. core hours from 10 to 3)",
+      "Explain two benefits for the team and the business",
+      "Acknowledge one practical risk and how to reduce it",
+      "Suggest how to measure whether the trial worked"
+    ],
+    "durationSec": 120
+  },
+  {
+    "id": "sp-roleplay-city-council-meeting",
+    "kind": "roleplay",
+    "cefr": "B2",
+    "title": "Role-play: Public Comment on a City Park Plan",
+    "instructionsVi": "Bạn tham dự buổi họp lấy ý kiến về kế hoạch biến một bãi đỗ xe cũ thành công viên xanh. Hãy nêu quan điểm của mình, phản hồi lại lo ngại về chỗ đỗ xe và đề xuất một giải pháp cân bằng.",
+    "sentences": [],
+    "aiRole": "a calm city council officer who likes green spaces but raises practical concerns from local shop owners about losing parking spaces and construction noise",
+    "openingLine": "Thanks for coming to the consultation. We'd love to hear your thoughts on turning the Oak Street car park into a public park.",
+    "cueCard": [],
+    "durationSec": 120
+  },
+  {
+    "id": "sp-ielts-work-boundaries",
+    "kind": "ielts",
+    "cefr": "C1",
+    "title": "IELTS Part 3: Availability and Work Boundaries",
+    "instructionsVi": "Dạng IELTS Part 3 ngắn (2 phút): chọn trả lời 2–3 câu hỏi sâu, nêu quan điểm có sắc thái (nuance), dùng cấu trúc nhượng bộ (while, admittedly, that said) và giải thích hệ quả lâu dài.",
+    "sentences": [],
+    "cueCard": [
+      "Does being constantly reachable actually make teams more productive, or merely busier?",
+      "Should employers have a legal right to contact staff after hours in emergencies only?",
+      "Who benefits most from flexible working arrangements, and who risks being left behind?"
+    ],
+    "durationSec": 120
+  },
+  {
+    "id": "sp-challenge-headline-skepticism",
+    "kind": "challenge",
+    "cefr": "C1",
+    "title": "Challenge: Dismantle a Sensational Health Headline",
+    "instructionsVi": "Bạn vừa nghe một người bạn tin sái cổ vào tiêu đề “Một nghiên cứu mới chứng minh uống cà phê muộn kéo dài tuổi thọ”. Trong hai phút, hãy giải thích nhẹ nhàng nhưng chặt chẽ những câu hỏi cần đặt ra trước khi tin.",
+    "sentences": [],
+    "cueCard": [
+      "Distinguish correlation from causation with a clear example",
+      "Question sample size, duration or who funded the study",
+      "Explain why preliminary findings often change when repeated",
+      "Keep a respectful, non-patronising tone"
+    ],
+    "durationSec": 120
+  },
+  {
+    "id": "sp-roleplay-public-space-debate",
+    "kind": "roleplay",
+    "cefr": "C1",
+    "title": "Role-play: Convenience vs. Civic Friction",
+    "instructionsVi": "Tranh luận nhanh hai phút với một nhà thiết kế ứng dụng. Anh ấy cho rằng thành phố càng “không ma sát” (tự động hóa mọi thứ, không xếp hàng, không tiền mặt) càng tốt. Bạn phản biện có chiều sâu, thừa nhận ưu điểm nhưng chỉ ra điều xã hội đánh mất.",
+    "sentences": [],
+    "aiRole": "an articulate urban-tech product designer who genuinely believes cashless, fully automated city services save time and reduce human error; politely challenges vague nostalgia",
+    "openingLine": "Honestly, who actually misses standing in a queue or fumbling for loose change? Removing friction just gives people their day back.",
+    "cueCard": [],
+    "durationSec": 120
+  },
+  {
+    "id": "sp-shadow-hedging-nuance",
+    "kind": "shadowing",
+    "cefr": "C1",
+    "title": "Shadowing: Hedging and Measured Disagreement",
+    "instructionsVi": "Shadowing các câu tranh luận sắc thái ở bậc C1. Chú ý chỗ ngắt nhịp ngắn sau “Admittedly,” “To some extent,” và ngữ điệu điềm tĩnh thay vì nhấn mạnh gay gắt.",
+    "sentences": [
+      "Admittedly, the data looks encouraging at first glance.",
+      "That's a fair point, though it overlooks a crucial trade-off.",
+      "I wouldn't go so far as to say the policy has failed outright.",
+      "What tends to get lost in that framing is the long-term cost.",
+      "To some extent, both explanations capture part of the picture."
+    ],
+    "cueCard": [],
+    "durationSec": 90
+  },
+  {
+    "id": "sp-challenge-ai-decision-ethics",
+    "kind": "challenge",
+    "cefr": "C1",
+    "title": "Challenge: Should Efficiency Decide Who Gets Screened?",
+    "instructionsVi": "Trong hai phút, hãy đánh giá việc một công ty dùng hệ thống tự động để lọc hồ sơ ứng viên. Phân biệt rõ chỗ nào tự động hóa giúp công bằng hơn và chỗ nào nó có thể khuếch đại thành kiến âm thầm.",
+    "sentences": [],
+    "cueCard": [
+      "State where automation genuinely reduces human fatigue or bias",
+      "Identify one hidden risk (e.g. biased past data or opaque criteria)",
+      "Explain who should remain accountable when a strong candidate is rejected",
+      "Conclude with a concrete safeguard rather than a blanket ban"
+    ],
+    "durationSec": 120
+  },
+  {
+    "id": "sp-challenge-translation-dilemma",
+    "kind": "challenge",
+    "cefr": "C2",
+    "title": "Challenge: Translating Tone vs. Translating Words",
+    "instructionsVi": "Trong hai phút, hãy lập luận xem dịch giả văn học nên “thuần hóa” một câu đùa để người đọc cười ngay, hay giữ nguyên vẻ xa lạ để bảo toàn bối cảnh gốc. Dùng lập luận chặt chẽ, có sắc thái và ví dụ giả định.",
+    "sentences": [],
+    "cueCard": [
+      "Frame the trade-off between immediacy and fidelity without caricaturing either side",
+      "Give a brief hypothetical example involving irony, register or idiom",
+      "Distinguish what works for comedy versus historical or political writing",
+      "Take a defensible stance on when a translator should step back"
+    ],
+    "durationSec": 120
+  },
+  {
+    "id": "sp-roleplay-board-pushback",
+    "kind": "roleplay",
+    "cefr": "C2",
+    "title": "Role-play: Pushing Back Against a Flawed Metric",
+    "instructionsVi": "Bạn là trưởng bộ phận vận hành trong cuộc họp ngắn với giám đốc tài chính. Họ muốn gắn tiền thưởng quý vào một chỉ số duy nhất (thời gian xử lý yêu cầu khách hàng). Hãy phản biện khéo léo, dùng giọng điệu xây dựng nhưng sắc bén để chỉ ra hiệu ứng ngược.",
+    "sentences": [],
+    "aiRole": "a sharp, results-driven finance director who distrusts vague qualitative excuses and insists simple numerical targets keep everyone accountable",
+    "openingLine": "If we can't tie bonuses to a single clean number like average handling time, how do we stop accountability from evaporating?",
+    "cueCard": [],
+    "durationSec": 120
+  },
+  {
+    "id": "sp-ielts-value-of-imperfection",
+    "kind": "ielts",
+    "cefr": "C2",
+    "title": "IELTS Part 3: Preservation, Repair and Impermanence",
+    "instructionsVi": "Trả lời sâu hai câu hỏi triết lý – xã hội trong hai phút. Tập trung vào tính mạch lạc tự nhiên, từ vựng chính xác (tránh từ hoa mỹ sáo rỗng) và khả năng phản tư về giả định của chính mình.",
+    "sentences": [],
+    "cueCard": [
+      "When we preserve old buildings behind glass, do we save history or turn it into a costume?",
+      "Is there something culturally valuable about objects and routines that are allowed to wear out and be replaced?"
+    ],
+    "durationSec": 120
+  },
+  {
+    "id": "sp-challenge-preserve-or-adapt",
+    "kind": "challenge",
+    "cefr": "C2",
+    "title": "Challenge: Archiving the Ephemeral",
+    "instructionsVi": "Nếu bạn chỉ được lưu giữ những “mẩu đời thường” (tin nhắn vội, tờ rơi chợ, ghi chú bên lề) thay vì văn kiện lớn, bạn sẽ bảo vệ quyết định đó như thế nào trước một hội đồng bảo tàng thực dụng? Trình bày trong hai phút.",
+    "sentences": [],
+    "cueCard": [
+      "Explain what everyday scraps reveal that official records deliberately omit",
+      "Address the objection that archiving everything makes nothing memorable",
+      "Offer a sharp distinction between nostalgia and historical evidence",
+      "End with a memorable, understated closing thought"
+    ],
+    "durationSec": 120
+  },
+  {
+    "id": "sp-real-critical-review-panel",
+    "kind": "real-world",
+    "cefr": "C2",
+    "title": "Real World: Navigating a Disagreement With Tact",
+    "instructionsVi": "Bạn ngồi trên hội đồng thẩm định một dự án cộng đồng cùng một đồng nghiệp có uy tín nhưng đang bỏ qua một giả định sai. Hãy chỉ ra điểm yếu của đề xuất mà không làm mất thể diện đồng nghiệp hay làm đóng băng cuộc thảo luận.",
+    "sentences": [],
+    "aiRole": "a respected senior colleague on a review panel who is genuinely proud of the proposal and slightly defensive when questioned on its underlying assumptions",
+    "openingLine": "Look, we've piloted the questionnaire twice and the satisfaction score sits at ninety percent. I'm reluctant to hold up the rollout over hypothetical objections.",
+    "cueCard": [],
+    "durationSec": 120
   }
 ]

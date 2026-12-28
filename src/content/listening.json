@@ -2209,5 +2209,1031 @@
         "cefr": "C1"
       }
     ]
+  },
+  {
+    "id": "ls-c1-automation-panel",
+    "title": "Panel: What Should We Automate?",
+    "cefr": "C1",
+    "topic": "work and automation",
+    "accent": "en-GB",
+    "kind": "dialogue",
+    "speakers": [
+      {
+        "id": "claire",
+        "name": "Claire",
+        "gender": "female"
+      },
+      {
+        "id": "martin",
+        "name": "Martin",
+        "gender": "male"
+      }
+    ],
+    "lines": [
+      {
+        "speaker": "claire",
+        "text": "So Martin, whenever firms introduce automation, the brochure promises the same thing: staff will finally be freed from dull admin to do, er, meaningful work. Does that actually happen?",
+        "translationVi": "Vậy Martin à, mỗi lần doanh nghiệp đưa tự động hóa vào, tài liệu giới thiệu đều hứa một kiểu: nhân viên cuối cùng sẽ thoát khỏi việc hành chính nhàm chán để làm, ừm, việc có ý nghĩa hơn. Chuyện đó có thật sự xảy ra không?"
+      },
+      {
+        "speaker": "martin",
+        "text": "Honestly? Sometimes, yes—I mean, nobody mourns copying numbers between spreadsheets at five o'clock on a Friday. Our billing team saved nearly twelve hours a week last quarter.",
+        "translationVi": "Thành thật nhé? Đôi khi có chứ — ý tôi là chẳng ai tiếc nuối chuyện chép số từ bảng này sang bảng khác lúc năm giờ chiều thứ Sáu đâu. Nhóm thanh toán của chúng tôi tiết kiệm được gần mười hai giờ mỗi tuần quý vừa rồi."
+      },
+      {
+        "speaker": "claire",
+        "text": "Right, twelve hours sounds great on paper, though—sorry to jump in—what did they actually fill those twelve hours with?",
+        "translationVi": "Đúng là mười hai giờ nghe rất ổn trên giấy tờ, nhưng mà — xin lỗi vì ngắt lời — thực tế họ lấy mười hai giờ đó để làm gì?"
+      },
+      {
+        "speaker": "martin",
+        "text": "Well, that's... actually, that's the awkward bit. We didn't shorten anyone's week. We just raised the target volume by a third, because suddenly the queue looked suspiciously empty.",
+        "translationVi": "Thì, đó là... thật ra đó chính là chỗ khó xử đấy. Chúng tôi không rút ngắn tuần làm việc của ai cả. Chúng tôi chỉ tăng chỉ tiêu lên một phần ba, vì bỗng dưng hàng chờ trông trống một cách đáng ngờ."
+      },
+      {
+        "speaker": "claire",
+        "text": "Ah. So the efficiency gain turned into a faster treadmill.",
+        "translationVi": "À. Thế là lợi ích hiệu suất biến thành một chiếc máy chạy bộ nhanh hơn."
+      },
+      {
+        "speaker": "martin",
+        "text": "Wait, I wouldn't say it was all bad—no, actually, let me be fair to the team. Fewer typos meant way fewer angry phone calls, and that alone lowered stress.",
+        "translationVi": "Khoan đã, tôi không nói mọi thứ đều tệ đâu — không, thật ra để công bằng với cả nhóm nhé. Ít lỗi đánh máy hơn đồng nghĩa với ít cuộc gọi bực bội hơn hẳn, riêng chuyện đó đã giảm căng thẳng rồi."
+      },
+      {
+        "speaker": "claire",
+        "text": "Sure, and I'm not arguing for paper ledgers. My worry is subtler: when screening software rejects a candidate before a human reads the CV, nobody feels responsible for the miss.",
+        "translationVi": "Chắc chắn rồi, tôi cũng không bênh sổ sách giấy đâu. Nỗi lo của tôi tinh vi hơn: khi phần mềm sàng lọc loại một ứng viên trước khi có người đọc hồ sơ, chẳng ai thấy mình phải chịu trách nhiệm cho sự bỏ sót đó."
+      },
+      {
+        "speaker": "martin",
+        "text": "Hmm. Fair point. In recruitment we did pause our auto-filter after we realised it kept penalising career gaps—mostly women returning from leave, which was... yeah, not great.",
+        "translationVi": "Ừm. Cũng đúng. Trong tuyển dụng, bọn tôi đúng là đã tạm dừng bộ lọc tự động sau khi nhận ra nó cứ trừ điểm những khoảng gián đoạn sự nghiệp — phần lớn là phụ nữ quay lại sau kỳ nghỉ sinh, nghe... ừ, chẳng ổn chút nào."
+      },
+      {
+        "speaker": "claire",
+        "text": "And that's the classic trap, isn't it? We treat an automated score as neutral simply because it doesn't sound tired or irritable.",
+        "translationVi": "Và đó là cái bẫy kinh điển, đúng không? Ta coi một điểm số tự động là trung lập chỉ vì nó không có vẻ mệt mỏi hay cáu kỉnh."
+      },
+      {
+        "speaker": "martin",
+        "text": "Right. Although, if I can push back slightly—tired humans make terrible calls too. At four p.m., a recruiter scanning two hundred applications isn't exactly a model of fairness either.",
+        "translationVi": "Đúng. Tuy vậy, nếu tôi được phản biện một chút nhé — con người mệt mỏi cũng đưa ra quyết định tệ hại lắm. Lúc bốn giờ chiều, một chuyên viên tuyển dụng lướt hai trăm hồ sơ cũng chẳng hẳn là hình mẫu công bằng đâu."
+      },
+      {
+        "speaker": "claire",
+        "text": "No, you're completely right about fatigue. So maybe the real question isn't whether to automate, but where we insist on keeping a human finger on the brake.",
+        "translationVi": "Không, anh nói hoàn toàn đúng về sự mệt mỏi. Nên có lẽ câu hỏi thật sự không phải là có tự động hóa hay không, mà là ở khâu nào ta buộc phải giữ bàn tay con người đặt trên phanh."
+      },
+      {
+        "speaker": "martin",
+        "text": "Yeah, I like that framing. Speed up the tedious bits, sure—just don't outsource the moment you have to justify a no.",
+        "translationVi": "Ừ, tôi thích cách đặt vấn đề đó. Cứ tăng tốc mấy khâu tẻ nhạt đi — chỉ đừng thuê ngoài ngay khoảnh khắc ta phải giải thích lý do từ chối."
+      },
+      {
+        "speaker": "claire",
+        "text": "Let's hope the brochures catch up with that distinction eventually.",
+        "translationVi": "Hy vọng mấy cuốn tài liệu giới thiệu rồi cũng theo kịp sự phân biệt đó."
+      },
+      {
+        "speaker": "martin",
+        "text": "Ha—don't hold your breath, Claire.",
+        "translationVi": "Ha — còn lâu nhé, Claire."
+      }
+    ],
+    "questions": [
+      {
+        "id": "ls-c1-automation-panel-q1",
+        "type": "mcq",
+        "prompt": "Why does Martin describe the saved twelve hours as “the awkward bit”?",
+        "options": [
+          "The billing software broke down after one quarter",
+          "Staff objected to learning yet another new spreadsheet tool",
+          "The extra time led to higher quotas rather than shorter hours",
+          "Management refused to share the time savings with other teams"
+        ],
+        "answerIndex": 2,
+        "explanation": "Đúng vì Martin thừa nhận họ không rút ngắn tuần làm việc mà nâng chỉ tiêu lên một phần ba khi thấy hàng chờ trống. Lựa chọn “Staff objected to learning yet another new spreadsheet tool” dễ nhầm nhưng thực tế nhân viên ghét việc nhập liệu thủ công cũ."
+      },
+      {
+        "id": "ls-c1-automation-panel-q2",
+        "type": "true-false-ng",
+        "prompt": "Martin argues that human recruiters are consistently fairer than screening software.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 1,
+        "explanation": "Sai (False). Martin phản biện lại rằng lúc bốn giờ chiều, người mệt mỏi lướt hai trăm hồ sơ “isn't exactly a model of fairness either” — nghĩa là cả người lẫn máy đều có điểm mù."
+      },
+      {
+        "id": "ls-c1-automation-panel-q3",
+        "type": "mcq",
+        "prompt": "What flaw did Martin's company discover in its automated recruitment filter?",
+        "options": [
+          "It downgraded applicants who had taken time off work",
+          "It sent rejection letters without checking contact details",
+          "It favoured internal staff over external candidates",
+          "It took longer to run than manual CV screening"
+        ],
+        "answerIndex": 0,
+        "explanation": "Đúng vì bộ lọc liên tục trừ điểm “career gaps” (khoảng gián đoạn nghề nghiệp), ảnh hưởng chủ yếu tới phụ nữ quay lại sau kỳ nghỉ. Lựa chọn “It favoured internal staff over external candidates” không hề được nhắc tới."
+      },
+      {
+        "id": "ls-c1-automation-panel-q4",
+        "type": "mcq",
+        "prompt": "What does Martin mean by “don't hold your breath” at the end?",
+        "options": [
+          "Claire should take a pause before asking her next question",
+          "Software companies are already planning to rewrite their manuals",
+          "Teams need more training before trusting automated reports",
+          "He doubts marketing promises will become realistic anytime soon"
+        ],
+        "answerIndex": 3,
+        "explanation": "Đúng vì “don't hold your breath” là thành ngữ mỉa mai nhẹ, nghĩa là đừng kỳ vọng điều đó sẽ sớm xảy ra (ở đây là chuyện tài liệu quảng cáo nói thẳng sự thật về tự động hóa)."
+      },
+      {
+        "id": "ls-c1-automation-panel-q5",
+        "type": "true-false-ng",
+        "prompt": "Claire plans to publish guidelines on workplace software next month.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 2,
+        "explanation": "Không có thông tin (Not Given). Cuộc trò chuyện không nhắc tới kế hoạch xuất bản hướng dẫn nào của Claire."
+      }
+    ],
+    "keyVocabulary": [
+      {
+        "word": "treadmill",
+        "ipa": "/ˈtredmɪl/",
+        "pos": "noun",
+        "meaningVi": "vòng lặp áp lực không dứt; máy chạy bộ",
+        "meaningEn": "a routine that demands constant effort without giving real rest or progress",
+        "example": "Higher targets turned every shortcut into a faster treadmill.",
+        "cefr": "C1"
+      },
+      {
+        "word": "penalise",
+        "ipa": "/ˈpiːnəlaɪz/",
+        "pos": "verb",
+        "meaningVi": "gây bất lợi, trừ điểm, phạt",
+        "meaningEn": "to put someone at an unfair disadvantage or punish them",
+        "example": "Rigid filters can penalise parents returning to work.",
+        "cefr": "C1"
+      },
+      {
+        "word": "irritable",
+        "ipa": "/ˈɪrɪtəbl/",
+        "pos": "adjective",
+        "meaningVi": "cáu kỉnh, dễ bực mình",
+        "meaningEn": "easily annoyed or impatient",
+        "example": "Lack of sleep made the reviewers irritable by late afternoon.",
+        "cefr": "C1"
+      },
+      {
+        "word": "framing",
+        "ipa": "/ˈfreɪmɪŋ/",
+        "pos": "noun",
+        "meaningVi": "cách đặt vấn đề, góc nhìn định khung",
+        "meaningEn": "the particular way an issue or question is presented",
+        "example": "Changing the framing shifted the entire committee discussion.",
+        "cefr": "C1"
+      },
+      {
+        "word": "tedious",
+        "ipa": "/ˈtiːdiəs/",
+        "pos": "adjective",
+        "meaningVi": "tẻ nhạt, dài dòng chán ngắt",
+        "meaningEn": "boring and repetitive, taking too much time",
+        "example": "Software handles tedious copying far faster than people.",
+        "cefr": "B2"
+      },
+      {
+        "word": "outsource",
+        "ipa": "/ˈaʊtsɔːrs/",
+        "pos": "verb",
+        "meaningVi": "giao khoán, đẩy trách nhiệm sang bên ngoài",
+        "meaningEn": "to hand a task or decision over to an outside person or system",
+        "example": "Managers should not outsource sensitive ethical judgements.",
+        "cefr": "C1"
+      }
+    ]
+  },
+  {
+    "id": "ls-c1-science-news-podcast",
+    "title": "Podcast: Reading Headlines About Health",
+    "cefr": "C1",
+    "topic": "science and media",
+    "accent": "en-US",
+    "kind": "dialogue",
+    "speakers": [
+      {
+        "id": "nora",
+        "name": "Nora",
+        "gender": "female"
+      },
+      {
+        "id": "sam",
+        "name": "Sam",
+        "gender": "male"
+      }
+    ],
+    "lines": [
+      {
+        "speaker": "nora",
+        "text": "Okay, before we even get into the stats, Sam, I have to confess I nearly shared that herbal-tea headline myself this morning. You know, 'Two Cups a Day Halves Memory Loss'?",
+        "translationVi": "Được rồi, thậm chí trước khi bàn đến số liệu, Sam à, tôi phải thú nhận sáng nay suýt nữa chính tôi cũng chia sẻ cái tiêu đề trà thảo mộc đó. Kiểu 'Hai tách mỗi ngày giảm một nửa suy giảm trí nhớ' ấy?"
+      },
+      {
+        "speaker": "sam",
+        "text": "Oh, please don't feel bad—honestly, those headlines are engineered to slip past a sleepy brain before coffee. What actually made you stop?",
+        "translationVi": "Ôi, đừng áy náy làm gì — thật lòng mấy cái tiêu đề đó được thiết kế để lọt qua bộ não còn ngái ngủ trước khi uống cà phê mà. Điều gì khiến chị khựng lại thế?"
+      },
+      {
+        "speaker": "nora",
+        "text": "Wait, it was the word 'halves'. Whenever something sounds that tidy, I get suspicious. So I clicked through and—surprise—it was an observational study of, what, a hundred and forty people?",
+        "translationVi": "À, là từ 'giảm một nửa' đấy. Cứ khi nào thứ gì nghe gọn gàng đến thế là tôi sinh nghi. Nên tôi bấm vào xem và — ngạc nhiên chưa — đó là một nghiên cứu quan sát với, hình như, một trăm bốn mươi người?"
+      },
+      {
+        "speaker": "sam",
+        "text": "A hundred and thirty-eight, yeah. And it didn't even test tea directly; people just filled out a questionnaire asking roughly what they drank over the past year. Which, let's be real, I barely remember what I ate Tuesday.",
+        "translationVi": "Một trăm ba mươi tám người, đúng rồi. Mà nó thậm chí không thử nghiệm trà trực tiếp; người ta chỉ điền bảng hỏi xem năm qua đại khái uống gì. Mà nói thật đi, tôi còn chẳng nhớ rõ thứ Ba mình ăn gì nữa."
+      },
+      {
+        "speaker": "nora",
+        "text": "Ha, fair! Still, to play devil's advocate—doesn't it count for something that tea drinkers scored slightly higher on the memory quiz?",
+        "translationVi": "Ha, công nhận! Nhưng thử đóng vai người phản biện nhé — chẳng lẽ việc người uống trà đạt điểm cao hơn một chút ở bài kiểm tra trí nhớ không có giá trị gì sao?"
+      },
+      {
+        "speaker": "sam",
+        "text": "Sure, it's a clue—well, a very faint clue. The problem is confounding factors. People who habitually brew herbal tea in the afternoon also tend to, I don't know, sleep more regularly, walk more, have quieter evenings. So is it the leaf, or is it the whole lifestyle around the kettle?",
+        "translationVi": "Có chứ, nó là một manh mối — à, một manh mối rất mờ thôi. Vấn đề nằm ở các yếu tố gây nhiễu. Người có thói quen pha trà thảo mộc buổi chiều cũng thường, chả biết nữa, ngủ điều độ hơn, đi bộ nhiều hơn, buổi tối yên tĩnh hơn. Vậy tác dụng đến từ lá trà, hay từ cả lối sống xoay quanh cái ấm đó?"
+      },
+      {
+        "speaker": "nora",
+        "text": "Ooh, I like that—'the lifestyle around the kettle'. Wait, then why did 'halves' even appear in the news story? Did the scientists exaggerate?",
+        "translationVi": "Ồ, tôi thích câu đó đấy — 'lối sống xoay quanh cái ấm'. Khoan đã, thế sao chữ 'giảm một nửa' lại chui vào bài báo? Hay là các nhà khoa học phóng đại?"
+      },
+      {
+        "speaker": "sam",
+        "text": "Usually it's relative risk versus absolute risk. Say four people out of a hundred develop a problem in one group, and two out of a hundred in the other. Technically, going from four to two is a fifty-percent drop—so you scream 'halves!'—even though the real difference is just two people in a hundred.",
+        "translationVi": "Thường là do nhầm giữa nguy cơ tương đối và nguy cơ tuyệt đối. Giả sử một nhóm có bốn trên một trăm người gặp vấn đề, nhóm kia có hai trên một trăm. Về kỹ thuật, từ bốn xuống hai là giảm năm mươi phần trăm — thế là giật tít 'giảm một nửa!' — dù chênh lệch thực tế chỉ là hai người trên một trăm thôi."
+      },
+      {
+        "speaker": "nora",
+        "text": "And I bet the university press office didn't exactly fight to soften that wording either.",
+        "translationVi": "Và tôi cá là phòng truyền thông trường đại học cũng chẳng vất vả lắm trong chuyện làm dịu câu chữ đó đâu."
+      },
+      {
+        "speaker": "sam",
+        "text": "Right—no, sorry, I shouldn't blame press officers alone. Journalists want clicks, readers want simple miracles, researchers want renewals. Nobody wakes up plotting to mislead anyone; it's just a relay race where each handoff trims away one more caveat.",
+        "translationVi": "Đúng rồi — à không, xin lỗi, tôi không nên đổ lỗi cho mỗi phòng truyền thông. Nhà báo cần lượt bấm, độc giả thích phép màu đơn giản, nhà nghiên cứu cần gia hạn kinh phí. Chẳng ai thức dậy tính chuyện lừa ai đâu; chỉ là một cuộc chạy tiếp sức mà mỗi lần trao gậy lại gọt mất thêm một lời rào đón."
+      },
+      {
+        "speaker": "nora",
+        "text": "So if listeners remember one habit when they see a health headline tomorrow, what should it be?",
+        "translationVi": "Vậy nếu thính giả chỉ cần nhớ một thói quen khi thấy tiêu đề sức khỏe ngày mai, đó nên là gì?"
+      },
+      {
+        "speaker": "sam",
+        "text": "Ask two quiet questions: compared to what, and out of how many? Usually, the magic shrinks to something much more boring—and honestly, much more believable.",
+        "translationVi": "Cứ hỏi nhỏ hai câu thôi: so với cái gì, và trên tổng số bao nhiêu? Thường thì phép màu sẽ co lại thành thứ nhàm chán hơn nhiều — và thật lòng, đáng tin hơn nhiều."
+      }
+    ],
+    "questions": [
+      {
+        "id": "ls-c1-science-news-podcast-q1",
+        "type": "mcq",
+        "prompt": "Why does Sam bring up forgetting what he ate on Tuesday?",
+        "options": [
+          "To apologise for missing an earlier part of the discussion",
+          "To highlight the unreliability of self-reported memory questionnaires",
+          "To joke about his own poor diet compared with tea drinkers",
+          "To explain why observational studies avoid using food diaries"
+        ],
+        "answerIndex": 1,
+        "explanation": "Đúng vì Sam dùng câu đùa đời thường này để chỉ ra điểm yếu của việc yêu cầu người tham gia tự nhớ lại đồ uống suốt cả năm qua. Lựa chọn “To joke about his own poor diet compared with tea drinkers” hiểu câu đùa theo nghĩa đen."
+      },
+      {
+        "id": "ls-c1-science-news-podcast-q2",
+        "type": "mcq",
+        "prompt": "What does Sam mean by “the whole lifestyle around the kettle”?",
+        "options": [
+          "The specific brewing temperature that is said to protect brain cells",
+          "Cultural traditions linked to selling herbal tea online",
+          "A marketing slogan used by university press offices",
+          "Other daily habits that might actually explain the better scores"
+        ],
+        "answerIndex": 3,
+        "explanation": "Đúng vì cụm từ này tóm gọn khái niệm “confounding factors” (yếu tố gây nhiễu): ngủ đều, đi bộ nhiều, buổi tối yên tĩnh có thể mới là nguyên nhân thật sự, không phải bản thân lá trà."
+      },
+      {
+        "id": "ls-c1-science-news-podcast-q3",
+        "type": "true-false-ng",
+        "prompt": "According to Sam's example, a fifty-percent drop in relative risk can represent a very small change in absolute numbers.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 0,
+        "explanation": "Đúng (True). Sam lấy ví dụ giảm từ 4/100 xuống 2/100: về mặt tương đối là giảm 50% (“halves”), nhưng chênh lệch tuyệt đối chỉ là 2 người trên 100."
+      },
+      {
+        "id": "ls-c1-science-news-podcast-q4",
+        "type": "mcq",
+        "prompt": "What point does the “relay race” metaphor convey?",
+        "options": [
+          "Nuance gradually disappears as a finding passes between groups",
+          "Reporters deliberately alter numbers to win journalism awards",
+          "Scientific research moves too slowly for daily news cycles",
+          "Universities should prevent journalists from reading early drafts"
+        ],
+        "answerIndex": 0,
+        "explanation": "Đúng vì mỗi khâu trao tay (nhà nghiên cứu → truyền thông trường → nhà báo) đều “gọt mất thêm một lời rào đón” (trims away one more caveat) dù không ai cố ý lừa dối. Lựa chọn “Reporters deliberately alter numbers to win journalism awards” trái với ý “nobody wakes up plotting to mislead anyone”."
+      },
+      {
+        "id": "ls-c1-science-news-podcast-q5",
+        "type": "true-false-ng",
+        "prompt": "Sam advises listeners to stop reading all news articles about medical research.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 1,
+        "explanation": "Sai (False). Sam không bảo bỏ đọc tin khoa học; anh khuyên nên đặt hai câu hỏi kiểm chứng: “compared to what, and out of how many?” để nhìn ra bức tranh thực tế."
+      }
+    ],
+    "keyVocabulary": [
+      {
+        "word": "observational",
+        "ipa": "/ˌɑːbzərˈveɪʃənl/",
+        "pos": "adjective",
+        "meaningVi": "mang tính quan sát (không can thiệp)",
+        "meaningEn": "based on watching patterns rather than assigning a controlled test",
+        "example": "An observational study can spot links but rarely proves cause.",
+        "cefr": "C1"
+      },
+      {
+        "word": "devil's advocate",
+        "ipa": "/ˌdevlz ˈædvəkət/",
+        "pos": "idiom",
+        "meaningVi": "người đóng vai phản biện để thử lập luận",
+        "meaningEn": "someone who argues the opposite view simply to test an idea",
+        "example": "Let me play devil's advocate and question that assumption.",
+        "cefr": "C1"
+      },
+      {
+        "word": "confounding factor",
+        "ipa": "/kənˈfaʊndɪŋ ˌfæktər/",
+        "pos": "noun",
+        "meaningVi": "yếu tố gây nhiễu",
+        "meaningEn": "an outside variable that distorts the apparent link between cause and effect",
+        "example": "Sleep quality is an obvious confounding factor in diet research.",
+        "cefr": "C1"
+      },
+      {
+        "word": "relative risk",
+        "ipa": "/ˌrelətɪv ˈrɪsk/",
+        "pos": "noun",
+        "meaningVi": "nguy cơ tương đối",
+        "meaningEn": "the ratio of risk between two groups, which can exaggerate tiny rates",
+        "example": "Headlines often quote relative risk without the baseline number.",
+        "cefr": "C1"
+      },
+      {
+        "word": "handoff",
+        "ipa": "/ˈhændɔːf/",
+        "pos": "noun",
+        "meaningVi": "sự chuyển giao giữa các khâu",
+        "meaningEn": "passing responsibility or information from one person or stage to the next",
+        "example": "Important details vanish during each handoff in a newsroom.",
+        "cefr": "C1"
+      },
+      {
+        "word": "caveat",
+        "ipa": "/ˈkæviɑːt/",
+        "pos": "noun",
+        "meaningVi": "lời rào đón, điều kiện lưu ý",
+        "meaningEn": "a warning or limitation attached to a statement",
+        "example": "The paper included a clear caveat about its tiny sample.",
+        "cefr": "C1"
+      }
+    ]
+  },
+  {
+    "id": "ls-c2-translation-studio",
+    "title": "Dialogue: Translating Irony Without Losing It",
+    "cefr": "C2",
+    "topic": "language and translation",
+    "accent": "en-GB",
+    "kind": "dialogue",
+    "speakers": [
+      {
+        "id": "hannah",
+        "name": "Hannah",
+        "gender": "female"
+      },
+      {
+        "id": "toby",
+        "name": "Toby",
+        "gender": "male"
+      }
+    ],
+    "lines": [
+      {
+        "speaker": "hannah",
+        "text": "I've been staring at chapter four for—oh, embarrassingly long—and I still can't decide whether this joke survives in English. It's a throwaway pun about a municipal clerk's surname.",
+        "translationVi": "Mình cứ nhìn chằm chằm vào chương bốn suốt — ôi, lâu đến mức xấu hổ luôn — mà vẫn chưa quyết được câu đùa này còn sống nổi trong tiếng Anh không. Đó là một lối chơi chữ buông nhẹ về họ của một viên chức thành phố."
+      },
+      {
+        "speaker": "toby",
+        "text": "Let me guess: the literal version reads like a tax form and requires a three-line footnote explaining why anyone at the wedding smiled.",
+        "translationVi": "Để mình đoán nhé: bản dịch sát nghĩa đọc như tờ khai thuế và phải kèm cái chú thích ba dòng giải thích sao mọi người ở đám cưới lại mỉm cười."
+      },
+      {
+        "speaker": "hannah",
+        "text": "Precisely! Nothing extinguishes comic timing faster than a little superscript '1' hovering beside the punchline.",
+        "translationVi": "Chính xác! Chẳng thứ gì dập tắt nhịp điệu hài hước nhanh hơn một số mũ nhỏ '1' lơ lửng ngay cạnh câu chốt."
+      },
+      {
+        "speaker": "toby",
+        "text": "Well, then domesticate it. Swap in an English near-pun—no, hang on, wait—before you look horrified, is the surname itself doing any plot work later on?",
+        "translationVi": "Thế thì thuần hóa nó đi. Thay bằng một kiểu chơi chữ gần nghĩa trong tiếng Anh — không, khoan đã — trước khi cậu nhìn mình kinh hãi, bản thân cái họ đó về sau có vai trò gì trong cốt truyện không?"
+      },
+      {
+        "speaker": "hannah",
+        "text": "Not plot work, no, more... tonal work. The whole novel pokes gentle fun at provincial bureaucracy, so when I swap in something slick and British, it feels—I don't know—like the clerk wandered out of the wrong decade.",
+        "translationVi": "Cốt truyện thì không, nhưng mà... sắc thái thì có. Cả cuốn tiểu thuyết châm biếm nhẹ nhàng thói quan liêu tỉnh lẻ, nên khi mình thay bằng cái gì đó bóng bẩy kiểu Anh, cảm giác như — chẳng biết nói sao — tay viên chức đi lạc khỏi thập niên của chính ông ta."
+      },
+      {
+        "speaker": "toby",
+        "text": "Mm, right—that's the trap I fell into on that coastal novella last spring. Made every fisherman sound suspiciously like he'd studied theatre in Bristol. My editor gently handed the draft back and said, 'Lovely rhythm, wrong country.'",
+        "translationVi": "Ừ, đúng — đó đúng là cái bẫy mình dính hồi dịch truyện vừa vùng biển mùa xuân năm ngoái. Làm ngư dân nào cũng nghe đáng ngờ như từng học sân khấu ở Bristol. Biên tập viên của mình khéo léo trả bản thảo và bảo: 'Nhịp hay đấy, nhưng nhầm nước rồi.'"
+      },
+      {
+        "speaker": "hannah",
+        "text": "Ouch. That's actually the exact sting I'm trying to avoid. Though—wait—does the opposite error worry you too? Over-correcting into stiff, museum-glass English just to prove we didn't trespass?",
+        "translationVi": "Đau thật. Đấy chính là điều mình đang cố tránh. Mà khoan — cậu có lo lỗi ngược lại không? Cố quá thành thứ tiếng Anh cứng đờ như trong tủ kính bảo tàng chỉ để chứng tỏ mình không xâm phạm?"
+      },
+      {
+        "speaker": "toby",
+        "text": "Oh, constantly. Readers praise a 'faithful' translation when what they sometimes mean is 'quietly dutiful'. And an ironic narrator hates being made dutiful—it drains the mischief right out of the prose.",
+        "translationVi": "Ôi, suốt luôn. Độc giả khen bản dịch 'trung thành' nhưng đôi khi ý họ lại là 'ngoan ngoãn một cách lặng lẽ'. Mà một người kể chuyện mỉa mai thì ghét nhất bị biến thành ngoan ngoãn — nó rút cạn cái nét tinh quái khỏi câu văn."
+      },
+      {
+        "speaker": "hannah",
+        "text": "So you'd rather risk a slight liberty than flatten the smirk?",
+        "translationVi": "Vậy cậu thà mạo hiểm phóng tác nhẹ còn hơn làm mất nụ cười mỉa mai ấy à?"
+      },
+      {
+        "speaker": "toby",
+        "text": "In comedy, yeah—mostly. Wait, no, let me qualify that: a liberty in voice is fine; rewriting the author's cultural furniture so the reader never feels away from home is where it gets lazy.",
+        "translationVi": "Trong hài kịch thì ừ — phần lớn là thế. Khoan, để mình nói cho rõ hơn: phóng tác về giọng điệu thì ổn; còn thay luôn cả phông nền văn hóa của tác giả để người đọc chẳng bao giờ thấy mình đang ở xứ lạ thì thành lười biếng rồi."
+      },
+      {
+        "speaker": "hannah",
+        "text": "Hmm. Actually, listening to you say that—maybe I don't need a pun at all. What if I let the clerk's pompous phrasing do the joke instead, keep the surname intact, and cut the footnote altogether?",
+        "translationVi": "Ừm. Thật ra, nghe cậu nói vậy — có khi mình chẳng cần chơi chữ nữa. Hay là cứ để giọng văn khoa trương của gã viên chức tự tạo tiếng cười, giữ nguyên họ gốc và bỏ hẳn chú thích đi?"
+      },
+      {
+        "speaker": "toby",
+        "text": "Honestly? That's sharper than either of my fixes. You keep the local flavour and save the timing. Still—read it aloud twice before you trust it.",
+        "translationVi": "Nói thật nhé? Cách đó sắc hơn cả hai phương án của mình đấy. Cậu giữ được hương vị bản địa mà vẫn cứu được nhịp hài. Dù vậy — đọc to hai lần trước khi yên tâm nhé."
+      },
+      {
+        "speaker": "hannah",
+        "text": "Always. Though if the editor hates it, I'm quoting your Bristol fisherman story in the margin.",
+        "translationVi": "Chắc chắn rồi. Cơ mà nếu biên tập viên chê, mình sẽ trích vụ ngư dân Bristol của cậu ra bên lề đấy."
+      },
+      {
+        "speaker": "toby",
+        "text": "Please spare me—some ghosts belong in archive boxes.",
+        "translationVi": "Tha cho mình đi — có những bóng ma nên nằm yên trong hộp lưu trữ thôi."
+      }
+    ],
+    "questions": [
+      {
+        "id": "ls-c2-translation-studio-q1",
+        "type": "mcq",
+        "prompt": "Why does Hannah initially hesitate to replace the pun with an English equivalent?",
+        "options": [
+          "The original surname turns out to be needed for the plot of a much later chapter",
+          "She worries the author will refuse to approve any lexical edits",
+          "She believes English readers dislike jokes about local government",
+          "A polished British pun would clash with the novel's provincial tone and period"
+        ],
+        "answerIndex": 3,
+        "explanation": "Đúng vì dù cái họ không ảnh hưởng cốt truyện, nó mang sắc thái tỉnh lẻ; thay bằng chơi chữ bóng bẩy kiểu Anh khiến nhân vật như “đi lạc khỏi thập niên”. Lựa chọn “The original surname turns out to be needed for the plot of a much later chapter” sai vì Hannah nói rõ “Not plot work”."
+      },
+      {
+        "id": "ls-c2-translation-studio-q2",
+        "type": "mcq",
+        "prompt": "What flaw was Toby's editor pointing out with the remark “Lovely rhythm, wrong country”?",
+        "options": [
+          "Toby had forgotten to translate several coastal dialect idioms",
+          "The dialogue followed the original too literally and was hard to read aloud",
+          "The characters sounded excessively domesticated rather than locally authentic",
+          "The novella had been set in Britain instead of the original region"
+        ],
+        "answerIndex": 2,
+        "explanation": "Đúng vì Toby đã thuần hóa quá đà khiến ngư dân nghe như học sân khấu ở Bristol — nhịp điệu mượt nhưng mất chất địa phương. Lựa chọn “The dialogue followed the original too literally and was hard to read aloud” ngược hẳn vì lời nhận xét khen nhịp văn trôi chảy."
+      },
+      {
+        "id": "ls-c2-translation-studio-q3",
+        "type": "true-false-ng",
+        "prompt": "Toby believes an ironic novel should always be translated as literally as possible.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 1,
+        "explanation": "Sai (False). Toby cho rằng sự trung thành quá ngoan ngoãn (“quietly dutiful”) sẽ hút cạn chất tinh quái của giọng văn mỉa mai; anh chấp nhận phóng tác nhẹ về giọng điệu."
+      },
+      {
+        "id": "ls-c2-translation-studio-q4",
+        "type": "mcq",
+        "prompt": "What distinction does Toby draw when qualifying his stance on translator liberties?",
+        "options": [
+          "Adapting voice is defensible, whereas erasing cultural setting is lazy",
+          "Footnotes work well in comic writing but tend to weaken historical fiction",
+          "Editors should rewrite jokes whenever a translator feels uncertain",
+          "Direct translations are safer for novels than for short stories"
+        ],
+        "answerIndex": 0,
+        "explanation": "Đúng vì Toby tự điều chỉnh quan điểm: “a liberty in voice is fine; rewriting the author's cultural furniture… is where it gets lazy”. Lựa chọn “Footnotes work well in comic writing but tend to weaken historical fiction” sai vì cả hai đều chê chú thích làm hỏng nhịp hài."
+      },
+      {
+        "id": "ls-c2-translation-studio-q5",
+        "type": "mcq",
+        "prompt": "How does Hannah resolve her dilemma by the end of the conversation?",
+        "options": [
+          "She keeps the literal pun and adds a much shorter footnote after the wedding scene",
+          "She preserves the surname and conveys humour via the clerk's pompous style",
+          "She cuts the joke completely so the chapter stays serious",
+          "She invents a matching English pun inspired by Toby's earlier work"
+        ],
+        "answerIndex": 1,
+        "explanation": "Đúng vì Hannah nảy ra ý giữ nguyên họ nhân vật, bỏ chú thích, và dùng chính giọng văn khoa trương của gã viên chức để giữ nét hài hước."
+      }
+    ],
+    "keyVocabulary": [
+      {
+        "word": "domesticate",
+        "ipa": "/dəˈmestɪkeɪt/",
+        "pos": "verb",
+        "meaningVi": "thuần hóa (bản dịch cho gần văn hóa đích)",
+        "meaningEn": "in translation, to adapt foreign details so they feel familiar locally",
+        "example": "Over-eager editors often domesticate regional humour beyond recognition.",
+        "cefr": "C2"
+      },
+      {
+        "word": "provincial",
+        "ipa": "/prəˈvɪnʃl/",
+        "pos": "adjective",
+        "meaningVi": "tỉnh lẻ, mang nét địa phương nhỏ",
+        "meaningEn": "relating to small towns or areas outside major capitals",
+        "example": "The novel affectionately mocks provincial office politics.",
+        "cefr": "C1"
+      },
+      {
+        "word": "dutiful",
+        "ipa": "/ˈduːtɪfl/",
+        "pos": "adjective",
+        "meaningVi": "ngoan ngoãn làm tròn bổn phận",
+        "meaningEn": "obedient and careful to do what is expected, sometimes without flair",
+        "example": "A dutiful translation can strip away a narrator's bite.",
+        "cefr": "C1"
+      },
+      {
+        "word": "mischief",
+        "ipa": "/ˈmɪstʃɪf/",
+        "pos": "noun",
+        "meaningVi": "nét tinh quái, hóm hỉnh nghịch ngợm",
+        "meaningEn": "playful teasing or sly humour",
+        "example": "Understated sentences carry half the novel's mischief.",
+        "cefr": "C1"
+      },
+      {
+        "word": "pompous",
+        "ipa": "/ˈpɑːmpəs/",
+        "pos": "adjective",
+        "meaningVi": "khoa trương, trịnh trọng rỗng tuếch",
+        "meaningEn": "acting overly important or formal in an absurd way",
+        "example": "The clerk's pompous memo supplied its own quiet irony.",
+        "cefr": "C2"
+      },
+      {
+        "word": "superscript",
+        "ipa": "/ˈsuːpərskrɪpt/",
+        "pos": "noun",
+        "meaningVi": "chữ số/ký tự viết nhỏ phía trên dòng",
+        "meaningEn": "a small letter or number printed slightly above the normal line",
+        "example": "A tiny superscript breaks the spell of a witty line.",
+        "cefr": "C2"
+      }
+    ]
+  },
+  {
+    "id": "ls-c2-hospital-metrics-debate",
+    "title": "Debate: When Targets Distort Care",
+    "cefr": "C2",
+    "topic": "institutions and metrics",
+    "accent": "en-AU",
+    "kind": "dialogue",
+    "speakers": [
+      {
+        "id": "diane",
+        "name": "Diane",
+        "gender": "female"
+      },
+      {
+        "id": "greg",
+        "name": "Greg",
+        "gender": "male"
+      }
+    ],
+    "lines": [
+      {
+        "speaker": "greg",
+        "text": "Look, Diane, before you tear the four-hour emergency target to shreds—remember what clinics looked like before we tracked it. People waited nine hours in plastic chairs because nobody could prove where the bottleneck was.",
+        "translationVi": "Nghe này Diane, trước khi chị xé vụn chỉ tiêu cấp cứu bốn giờ — hãy nhớ lại các phòng khám trông thế nào trước khi ta đo nó. Người ta ngồi ghế nhựa chờ chín tiếng vì chẳng ai chứng minh được điểm nghẽn nằm ở đâu."
+      },
+      {
+        "speaker": "diane",
+        "text": "Oh, I'm not denying that—I worked those nights, Greg, I remember the corridor trolleys. Numbers genuinely forced funding into places that had been brushed aside for years.",
+        "translationVi": "Ồ, tôi không phủ nhận đâu — tôi từng trực những đêm đó mà Greg, tôi nhớ rõ xe đẩy nằm dọc hành lang. Con số thực sự buộc tiền phải chảy vào những chỗ bị ngó lơ suốt bao năm."
+      },
+      {
+        "speaker": "greg",
+        "text": "Right, so why treat the dashboard like the villain now? Surely an imperfect yardstick beats flying blind.",
+        "translationVi": "Đúng rồi, vậy sao giờ lại coi bảng chỉ số như kẻ phản diện? Chắc chắn một thước đo chưa hoàn hảo vẫn hơn là bay mù chứ."
+      },
+      {
+        "speaker": "diane",
+        "text": "Because the moment bonuses and headlines hang off the yardstick, staff stop asking 'is this patient ready?' and start asking 'how fast can we stop the clock?'",
+        "translationVi": "Vì ngay khi tiền thưởng và tiêu đề báo chí treo lên cái thước đo đó, nhân viên ngừng hỏi 'bệnh nhân này ổn chưa?' mà chuyển sang hỏi 'làm sao bấm dừng đồng hồ nhanh nhất?'"
+      },
+      {
+        "speaker": "greg",
+        "text": "Wait—hold on. Are you saying clinicians deliberately send sick people home just to tick a box? That sounds pretty cynical.",
+        "translationVi": "Khoan — chờ đã. Chị đang nói bác sĩ cố tình đuổi người bệnh về chỉ để đánh dấu ô à? Nghe hơi bi quan quá đấy."
+      },
+      {
+        "speaker": "diane",
+        "text": "No, no—sorry, I put that clumsily. Almost nobody wakes up wanting to cut corners. What happens is subtler: you invent a 'short-stay observation bay' just across the door so the patient technically leaves emergency at minute two-thirty-nine, even though the exact same nurse is still watching him.",
+        "translationVi": "Không, không — xin lỗi, tôi diễn đạt vụng rồi. Gần như chẳng ai thức dậy muốn làm ẩu đâu. Chuyện diễn ra tinh vi hơn: người ta đẻ ra một 'phòng theo dõi ngắn' ngay bên kia cửa để về kỹ thuật bệnh nhân rời khoa cấp cứu ở phút thứ hai trăm ba chín, dù vẫn đúng cô điều dưỡng đó đang trông ông ấy."
+      },
+      {
+        "speaker": "greg",
+        "text": "Hmm. Fair enough, yeah—I've seen that trick in the audit files. Though, to be devil's advocate, even a slightly gamed metric still catches chronic neglect in a way anecdotal reassurance never does.",
+        "translationVi": "Ừm. Công nhận, đúng — tôi có thấy mánh đó trong hồ sơ kiểm toán rồi. Dù vậy, nếu phản biện ngược lại thì ngay cả một chỉ số hơi bị lách vẫn phát hiện được sự bỏ bê kéo dài theo cách mà những lời trấn an truyền miệng chẳng bao giờ làm nổi."
+      },
+      {
+        "speaker": "diane",
+        "text": "I'll give you that. My gripe isn't measurement—it's automatic consequence. The second the target acts as a cliff edge, honesty becomes expensive. Wards start disguising problems instead of escalating them early.",
+        "translationVi": "Điểm đó tôi đồng ý với anh. Tôi không khó chịu chuyện đo lường — mà là chuyện hệ quả tự động. Ngay khoảnh khắc chỉ tiêu biến thành vách đá, sự trung thực bỗng trở nên đắt đỏ. Các khoa bắt đầu che giấu vấn đề thay vì báo sớm."
+      },
+      {
+        "speaker": "greg",
+        "text": "So what—you'd keep the four-hour figure, just strip away the penalty?",
+        "translationVi": "Vậy sao — chị muốn giữ mốc bốn giờ, chỉ bỏ hình phạt đi à?"
+      },
+      {
+        "speaker": "diane",
+        "text": "Yeah, keep it as a smoke alarm, not a guillotine. If eighty percent turns into sixty-two over a fortnight, sit down with the nurses and ask what jammed—don't dock the budget before you've even walked the floor.",
+        "translationVi": "Ừ, giữ nó làm chuông báo khói thôi, đừng làm máy chém. Nếu tỷ lệ từ tám mươi phần trăm tụt xuống sáu hai trong hai tuần, hãy ngồi xuống hỏi điều dưỡng xem khâu nào đang kẹt — đừng cắt ngân sách khi còn chưa xuống tận khoa xem."
+      },
+      {
+        "speaker": "greg",
+        "text": "And I suppose pair it with readmission rates, so nobody wins by shoving people out sideways.",
+        "translationVi": "Và chắc ghép thêm tỷ lệ tái nhập viện, để chẳng ai thắng cuộc bằng cách đẩy bệnh nhân đi cho khuất mắt."
+      },
+      {
+        "speaker": "diane",
+        "text": "Now you're talking. Measure enough that hiding gets harder than fixing—and leave room for someone to say, 'This case simply took five hours.'",
+        "translationVi": "Giờ thì anh nói đúng ý rồi đấy. Đo vừa đủ để việc giấu giếm khó hơn việc sửa — và chừa khoảng trống cho ai đó nói rằng: 'Ca này đơn giản là cần năm tiếng.'"
+      },
+      {
+        "speaker": "greg",
+        "text": "Ha—good luck selling 'sometimes five hours' to the ministry press team.",
+        "translationVi": "Ha — chúc chị may mắn khi đi thuyết phục đội truyền thông của bộ câu 'đôi khi cần năm tiếng'."
+      }
+    ],
+    "questions": [
+      {
+        "id": "ls-c2-hospital-metrics-debate-q1",
+        "type": "mcq",
+        "prompt": "Why does Diane mention the “corridor trolleys” in her opening reply?",
+        "options": [
+          "To acknowledge that targets initially solved genuine neglect",
+          "To prove that older hospitals lacked basic furniture",
+          "To blame nursing staff for poor patient organisation",
+          "To argue that wait-time figures should be raised to nine hours"
+        ],
+        "answerIndex": 0,
+        "explanation": "Đúng vì Diane dùng ký ức trực tiếp đó để đồng tình với Greg rằng con số từng ép nguồn lực chảy vào nơi bị bỏ bê, tránh bị coi là phản đối đo lường mù quáng. Lựa chọn “To argue that wait-time figures should be raised to nine hours” suy diễn sai hoàn toàn."
+      },
+      {
+        "id": "ls-c2-hospital-metrics-debate-q2",
+        "type": "mcq",
+        "prompt": "What does the “short-stay observation bay” example illustrate?",
+        "options": [
+          "How extra space reduces infection risks during winter surges",
+          "Why nurses prefer working in smaller outpatient units",
+          "How institutions meet a target on paper without changing the care",
+          "Why patients request transfers before four hours pass"
+        ],
+        "answerIndex": 2,
+        "explanation": "Đúng vì chuyển bệnh nhân qua phòng ngay bên kia cửa ở phút thứ 239 giúp đồng hồ ngừng chạy về mặt kỹ thuật, nhưng cùng một điều dưỡng vẫn chăm sóc — đúng kiểu đối phó chỉ số."
+      },
+      {
+        "id": "ls-c2-hospital-metrics-debate-q3",
+        "type": "true-false-ng",
+        "prompt": "Greg drafted the original four-hour emergency policy for the ministry.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 2,
+        "explanation": "Không có thông tin (Not Given). Greg bảo vệ giá trị kiểm toán của chỉ số và có xem hồ sơ, nhưng bài không hề nói anh là người soạn chính sách ban đầu."
+      },
+      {
+        "id": "ls-c2-hospital-metrics-debate-q4",
+        "type": "mcq",
+        "prompt": "What distinction is captured by Diane's phrase “a smoke alarm, not a guillotine”?",
+        "options": [
+          "Clinics should abolish numerical tracking altogether once an audit is over",
+          "Hospital safety inspections matter more than waiting times",
+          "Public reporting works better than private internal memos",
+          "Metrics should prompt investigation rather than trigger automatic punishment"
+        ],
+        "answerIndex": 3,
+        "explanation": "Đúng vì chuông báo khói cảnh báo để mọi người đi kiểm tra nguyên nhân, còn máy chém phạt tự động (“dock the budget”) khiến các khoa che giấu lỗi. Lựa chọn “Clinics should abolish numerical tracking altogether once an audit is over” sai vì Diane vẫn muốn giữ con số theo dõi."
+      },
+      {
+        "id": "ls-c2-hospital-metrics-debate-q5",
+        "type": "true-false-ng",
+        "prompt": "By the end, Greg concedes that combining wait times with readmission data could reduce gaming.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 0,
+        "explanation": "Đúng (True). Chính Greg đề xuất ghép thêm tỷ lệ tái nhập viện (“pair it with readmission rates, so nobody wins by shoving people out sideways”)."
+      }
+    ],
+    "keyVocabulary": [
+      {
+        "word": "yardstick",
+        "ipa": "/ˈjɑːrdstɪk/",
+        "pos": "noun",
+        "meaningVi": "thước đo chuẩn",
+        "meaningEn": "a standard used for judging how well something works",
+        "example": "Wait time is an imperfect yardstick for quality of care.",
+        "cefr": "C1"
+      },
+      {
+        "word": "cynical",
+        "ipa": "/ˈsɪnɪkl/",
+        "pos": "adjective",
+        "meaningVi": "hoài nghi, nghĩ xấu về động cơ người khác",
+        "meaningEn": "believing people usually act out of self-interest",
+        "example": "He rejected the claim as overly cynical about frontline staff.",
+        "cefr": "C1"
+      },
+      {
+        "word": "cliff edge",
+        "ipa": "/ˈklɪf ˌedʒ/",
+        "pos": "noun",
+        "meaningVi": "ngưỡng cắt đột ngột gây hệ quả nặng",
+        "meaningEn": "a sharp threshold where missing a target triggers severe loss",
+        "example": "Funding cliff edges tempt managers to hide minor delays.",
+        "cefr": "C2"
+      },
+      {
+        "word": "escalate",
+        "ipa": "/ˈeskəleɪt/",
+        "pos": "verb",
+        "meaningVi": "báo cáo lên cấp trên sớm; leo thang",
+        "meaningEn": "to raise a problem to senior attention before it worsens",
+        "example": "Teams must feel safe to escalate bottlenecks honestly.",
+        "cefr": "C1"
+      },
+      {
+        "word": "guillotine",
+        "ipa": "/ˈɡɪlətiːn/",
+        "pos": "noun",
+        "meaningVi": "máy chém (nghĩa bóng: hình phạt cắt giảm khắt khe)",
+        "meaningEn": "used figuratively for a harsh, automatic punishment or cut",
+        "example": "A target should act as a signal, not a guillotine.",
+        "cefr": "C2"
+      },
+      {
+        "word": "fortnight",
+        "ipa": "/ˈfɔːrtnaɪt/",
+        "pos": "noun",
+        "meaningVi": "hai tuần (thường dùng ở Anh và Úc)",
+        "meaningEn": "a period of two weeks (British and Australian English)",
+        "example": "Scores dipped noticeably over a single fortnight.",
+        "cefr": "B2"
+      }
+    ]
+  },
+  {
+    "id": "ls-c2-archive-monologue",
+    "title": "Monologue: Keeping What Was Meant to Fade",
+    "cefr": "C2",
+    "topic": "memory and preservation",
+    "accent": "en-US",
+    "kind": "monologue",
+    "speakers": [
+      {
+        "id": "arthur",
+        "name": "Arthur",
+        "gender": "male"
+      }
+    ],
+    "lines": [
+      {
+        "speaker": "arthur",
+        "text": "When I started cataloging boxes in this basement thirty years ago, I had a very tidy idea of what history looked like: charters, land deeds, brass-bound ledgers—things written by people who fully expected to be remembered.",
+        "translationVi": "Khi tôi bắt đầu phân loại các hộp tài liệu dưới tầng hầm này ba mươi năm trước, tôi có một hình dung rất gọn gàng về lịch sử: hiến chương, văn tự đất đai, sổ cái đóng gáy đồng — những thứ được viết ra bởi những người hoàn toàn tin rằng mình sẽ được nhớ tới."
+      },
+      {
+        "speaker": "arthur",
+        "text": "And don't get me wrong, you need those. Without official records, half a town's arguments over a fence line dissolve into shouting.",
+        "translationVi": "Đừng hiểu nhầm nhé, mấy thứ đó vẫn cần chứ. Không có hồ sơ chính thức thì phân nửa vụ cãi vã ranh giới hàng rào trong thị trấn chỉ còn là quát tháo."
+      },
+      {
+        "speaker": "arthur",
+        "text": "Yet—huh, it's funny—if you ask me tonight what actually made me pause this week before handing over my keys, it wasn't the mayor's 1924 speech. It was a damp bakery slip shoved behind a radiator.",
+        "translationVi": "Thế nhưng — ừ, buồn cười thật — nếu tối nay bạn hỏi điều gì thực sự khiến tôi khựng lại tuần này trước khi bàn giao chìa khóa, thì không phải bài diễn văn năm 1924 của thị trưởng đâu. Mà là một mẩu giấy tiệm bánh ẩm ướt nhét sau lò sưởi."
+      },
+      {
+        "speaker": "arthur",
+        "text": "On the front: three loaves, paid Tuesday. On the back, in hurried pencil: 'Tell Tomas the hinge finally gave—bring the wide plane, not the little one.' Wait—no, I'm romanticizing it slightly. It was probably just an errand note nobody thought twice about.",
+        "translationVi": "Mặt trước ghi: ba ổ bánh, đã trả thứ Ba. Mặt sau, nét bút chì vội vàng: 'Bảo Tomas cái bản lề cuối cùng cũng gãy rồi — mang cái bào bản rộng nhé, đừng mang cái nhỏ.' Khoan đã — không, tôi đang hơi lãng mạn hóa nó rồi. Chắc đó chỉ là mảnh giấy nhắc việc chẳng ai nghĩ ngợi gì."
+      },
+      {
+        "speaker": "arthur",
+        "text": "Still, that's precisely why it hits differently. Official prose always straightens its collar before stepping into the archive. Everyone sounds remarkably dignified, remarkably convinced of their own foresight.",
+        "translationVi": "Dù vậy, chính điều đó mới khiến nó chạm tới ta khác hẳn. Văn phong chính thức lúc nào cũng chỉnh lại cổ áo trước khi bước vào kho lưu trữ. Ai nấy nghe cũng đều đường bệ, đều tin chắc vào tầm nhìn xa của mình."
+      },
+      {
+        "speaker": "arthur",
+        "text": "Marginalia doesn't bother posing. A furious tally mark in a grain book, a recipe squeezed beside a tax sum—those tell you what people were actually bracing for when nobody was taking minutes.",
+        "translationVi": "Còn mấy dòng ghi bên lề thì chẳng buồn tạo dáng. Một nét gạch giận dữ trong sổ thóc, công thức nấu ăn chen sát dòng tính thuế — chúng mới kể cho bạn nghe người ta thực sự đang đối phó với điều gì khi không có ai ghi biên bản."
+      },
+      {
+        "speaker": "arthur",
+        "text": "Of course, the committee hates when I talk like this. One member asked me—quite fairly, to be honest—'Arthur, if you save every grocery stub, where does memory end and hoarding begin?'",
+        "translationVi": "Dĩ nhiên, ủy ban ghét nghe tôi nói kiểu này lắm. Một thành viên hỏi tôi — thành thật mà nói, cũng công bằng thôi — 'Arthur à, nếu anh giữ cả cuống hóa đơn tạp hóa, thì đâu là ranh giới giữa ký ức và tích trữ rác?'"
+      },
+      {
+        "speaker": "arthur",
+        "text": "And I didn't have a snappy comeback at the time. Honestly, you can't keep everything. An archive that saves every breath becomes as useless as a map drawn at full size.",
+        "translationVi": "Và lúc đó tôi chẳng có câu đáp trả sắc sảo nào đâu. Nói thật là mình không thể giữ mọi thứ. Một kho lưu trữ giữ từng hơi thở cũng vô dụng hệt như một tấm bản đồ vẽ đúng tỷ lệ một-một vậy."
+      },
+      {
+        "speaker": "arthur",
+        "text": "So curation is still a kind of quiet cruelty—deciding whose hurried Tuesday survives and whose vanishes into pulp.",
+        "translationVi": "Cho nên việc tuyển chọn vẫn là một kiểu tàn nhẫn âm thầm — quyết định xem ngày thứ Ba vội vàng của ai được sống sót, còn của ai tan thành bột giấy."
+      },
+      {
+        "speaker": "arthur",
+        "text": "Maybe the best a retiring archivist can offer isn't certainty about what mattered. It's simply leaving a sliver of space between the monuments—enough room for the next caretaker to catch someone talking off the record.",
+        "translationVi": "Có lẽ điều tốt nhất một người lưu trữ sắp nghỉ hưu có thể để lại không phải là sự chắc chắn về điều gì quan trọng. Nó chỉ đơn giản là chừa một khe hở nhỏ giữa các tượng đài — đủ chỗ cho người kế nhiệm bắt gặp tiếng nói đời thường ngoài biên bản."
+      }
+    ],
+    "questions": [
+      {
+        "id": "ls-c2-archive-monologue-q1",
+        "type": "mcq",
+        "prompt": "Why does Arthur say official prose “always straightens its collar before stepping into the archive”?",
+        "options": [
+          "Historic clerks followed strict dress codes when handling town documents",
+          "Formal records are consciously polished to appear dignified and far-sighted",
+          "Archivists rewrite speeches before placing them in public folders",
+          "Official letters were preserved more cleanly than casual receipts"
+        ],
+        "answerIndex": 1,
+        "explanation": "Đúng vì hình ảnh ẩn dụ hài hước này ngụ ý tài liệu chính thức được viết ra với ý thức để lại hình ảnh trang trọng, tầm nhìn xa. Lựa chọn “Historic clerks followed strict dress codes when handling town documents” hiểu sai nghĩa bóng thành quy định trang phục."
+      },
+      {
+        "id": "ls-c2-archive-monologue-q2",
+        "type": "mcq",
+        "prompt": "What is the purpose of Arthur interrupting himself with “Wait—no, I'm romanticizing it slightly”?",
+        "options": [
+          "He realises the bakery receipt actually came from a different century",
+          "He intends to remove the slip from the archive before retiring",
+          "He doubts whether the handwriting really belongs to a town resident",
+          "He checks his own nostalgia while still defending the note's honesty"
+        ],
+        "answerIndex": 3,
+        "explanation": "Đúng vì Arthur tự ghìm cảm xúc hoài cổ lại để giữ sự tỉnh táo, thừa nhận đó chỉ là mảnh giấy nhắc việc vội vàng — nhưng ngay sau đó vẫn bảo vệ giá trị chân thực của nó so với văn phong chính thức."
+      },
+      {
+        "id": "ls-c2-archive-monologue-q3",
+        "type": "true-false-ng",
+        "prompt": "Arthur agrees that keeping every ordinary scrap would make an archive unworkable.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 0,
+        "explanation": "Đúng (True). Anh thừa nhận “you can't keep everything” và ví kho lưu trữ quá ôm đồm như tấm bản đồ vẽ đúng tỷ lệ thực tế — trở nên vô dụng."
+      },
+      {
+        "id": "ls-c2-archive-monologue-q4",
+        "type": "mcq",
+        "prompt": "What does Arthur imply by calling curation “a kind of quiet cruelty”?",
+        "options": [
+          "Archive committees ignore staff suggestions during budget cuts",
+          "Discarded papers are permanently burned without public notice",
+          "Choosing what to preserve inevitably erases countless ordinary lives",
+          "Modern archivists feel pressured to digitise fragile letters too quickly"
+        ],
+        "answerIndex": 2,
+        "explanation": "Đúng vì mỗi quyết định giữ lại cái này đồng nghĩa với việc để “ngày thứ Ba vội vàng” của người khác biến mất hoàn toàn. Lựa chọn “Archive committees ignore staff suggestions during budget cuts” mang tính hành chính hẹp, bỏ lỡ chiều sâu triết lý của đoạn nói."
+      },
+      {
+        "id": "ls-c2-archive-monologue-q5",
+        "type": "true-false-ng",
+        "prompt": "Arthur plans to write a book about the bakery slip after his retirement.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 2,
+        "explanation": "Không có thông tin (Not Given). Arthur chỉ suy ngẫm về việc bàn giao chìa khóa và lời khuyên cho người kế nhiệm, không nhắc tới kế hoạch viết sách."
+      }
+    ],
+    "keyVocabulary": [
+      {
+        "word": "deed",
+        "ipa": "/diːd/",
+        "pos": "noun",
+        "meaningVi": "văn tự, giấy chứng nhận sở hữu",
+        "meaningEn": "an official legal paper proving ownership of land or property",
+        "example": "The basement still holds faded land deeds from 1890.",
+        "cefr": "C1"
+      },
+      {
+        "word": "marginalia",
+        "ipa": "/ˌmɑːrdʒɪˈneɪliə/",
+        "pos": "noun (plural)",
+        "meaningVi": "ghi chú viết bên lề trang giấy",
+        "meaningEn": "notes or scribbles written in the margins of a book or ledger",
+        "example": "Old marginalia often reveals more emotion than official prose.",
+        "cefr": "C2"
+      },
+      {
+        "word": "brace for",
+        "ipa": "/ˈbreɪs fɔːr/",
+        "pos": "phrasal verb",
+        "meaningVi": "chuẩn bị tâm thế đón đỡ (điều khó khăn)",
+        "meaningEn": "to prepare mentally or physically for something unpleasant",
+        "example": "The grain tally hinted at the winter villagers were bracing for.",
+        "cefr": "C1"
+      },
+      {
+        "word": "hoarding",
+        "ipa": "/ˈhɔːrdɪŋ/",
+        "pos": "noun",
+        "meaningVi": "sự tích trữ quá mức không cần thiết",
+        "meaningEn": "keeping huge amounts of trivial items out of reluctance to discard them",
+        "example": "Without clear criteria, preservation slides quietly into hoarding.",
+        "cefr": "C1"
+      },
+      {
+        "word": "curation",
+        "ipa": "/kjʊˈreɪʃn/",
+        "pos": "noun",
+        "meaningVi": "công tác tuyển chọn, giám tuyển",
+        "meaningEn": "the careful selection and organisation of items for a collection",
+        "example": "Thoughtful curation requires deciding what can be let go.",
+        "cefr": "C2"
+      },
+      {
+        "word": "off the record",
+        "ipa": "/ˌɔːf ðə ˈrekərd/",
+        "pos": "idiom",
+        "meaningVi": "ngoài biên bản, không chính thức",
+        "meaningEn": "spoken privately and not meant for official quotation or display",
+        "example": "A pencil scribble reads like history caught off the record.",
+        "cefr": "C1"
+      }
+    ]
   }
 ]
