@@ -14,6 +14,8 @@ import { SYNC_TABLE_MAP, SYNC_TABLES, keySql, syncTriggerSql, type SyncTableSpec
 
 export const PUSH_BATCH = 500
 export const PULL_PAGE = 1000
+/** Số dòng kéo về chưa áp dụng được giữ lại để thử tiếp. */
+const FAILED_KEEP = 500
 export const SYNC_INTERVAL_MS = 5 * 60_000
 const EPOCH = '1970-01-01T00:00:00.000Z'
 // Cờ file đánh dấu: lần khởi động sau cấp danh tính thiết bị mới (sau khi khôi phục)
@@ -370,6 +372,7 @@ export class SyncEngine {
     this.db.transaction(() => {
       // Giữ cờ đến khi pull đầu xong để join bị ngắt vẫn ưu tiên dữ liệu tài khoản
       this.setState('joining', '1')
+      this.delState('failed')
       this.db.run("DELETE FROM sync_state WHERE key LIKE 'lesson:%'")
       this.db.run(`DELETE FROM sync_outbox WHERE tbl NOT IN (${PUSH_ONLY_SQL})`)
       for (const s of this.specs()) {
@@ -391,7 +394,16 @@ export class SyncEngine {
   resetAfterCloudDelete(): void {
     this.db.transaction(() => {
       this.db.run('DELETE FROM sync_outbox')
-      this.delState('active', 'user_id', 'cursor', 'device_registered', 'last_sync_at', 'last_error', 'joining')
+      this.delState(
+        'active',
+        'user_id',
+        'cursor',
+        'device_registered',
+        'last_sync_at',
+        'last_error',
+        'joining',
+        'failed',
+      )
     })
     this.registeredThisRun = false
   }
@@ -713,9 +725,10 @@ export class SyncEngine {
     byTable: Map<string, SyncRowIn[]>,
     dates: Set<string>,
     mode: { accountWins: boolean; replace: boolean },
-  ): { applied: number; skipped: number } {
+  ): { applied: number; skipped: number; failed: SyncRowIn[] } {
     let applied = 0
     let skipped = 0
+    const failed: SyncRowIn[] = []
     for (const spec of this.specs()) {
       const own = `${this.deviceId()}:`
       // Khi thay toàn bộ, dòng của chính máy này vào trước để giữ id cũ không bị dòng khác chiếm
@@ -726,11 +739,13 @@ export class SyncEngine {
           if (this.db.transaction(() => this.applyOne(spec, r, dates, mode.accountWins, mode.replace))) applied++
         } catch (err) {
           skipped++
+          // Trùng khóa nghĩa là máy đã có dữ liệu đó; lỗi khác thì giữ lại để thử ở lần kéo sau
+          if (!/UNIQUE constraint/i.test(String(err))) failed.push(r)
           this.deps.log.warn(`sync: skipped ${spec.tbl}/${r.row_key}: ${err instanceof Error ? err.message : err}`)
         }
       }
     }
-    return { applied, skipped }
+    return { applied, skipped, failed }
   }
 
   // Tài khoản có tiến độ thật: có dòng học chưa xoá mang mốc thời gian thật (không phải placeholder)
@@ -792,7 +807,7 @@ export class SyncEngine {
   private replaceWithAccount(rows: SyncRowIn[], cursor: number): number {
     const byTable = this.latestByTable(rows, true)
     const dates = new Set<string>(this.localDates())
-    let result = { applied: 0, skipped: 0 }
+    let result = { applied: 0, skipped: 0, failed: [] as SyncRowIn[] }
     const kept = this.keptAfterSignIn(rows)
     this.db.transaction(() => {
       // Thay dữ liệu như khôi phục bản sao lưu: gỡ tạm trigger chỉ-thêm để xoá được, xong cài lại nguyên văn
@@ -822,6 +837,7 @@ export class SyncEngine {
       // Ghi lại phần học sau khi đăng nhập với trigger bật để lần đẩy kế tiếp đưa lên tài khoản
       const again = this.applyTables(kept, dates, { accountWins: false, replace: true })
       result.skipped += again.skipped
+      this.setFailed(result.failed)
       this.setState('cursor', cursor)
       this.delState('joining')
     })
@@ -830,16 +846,33 @@ export class SyncEngine {
     return result.applied
   }
 
+  // Dòng kéo về chưa áp dụng được: cursor đã vượt qua chúng nên phải giữ riêng, nếu không sẽ mất trên máy này
+  private failedRows(): SyncRowIn[] {
+    try {
+      const rows = JSON.parse(this.getState('failed') ?? '[]') as SyncRowIn[]
+      return Array.isArray(rows) ? rows : []
+    } catch {
+      return []
+    }
+  }
+
+  private setFailed(rows: SyncRowIn[]) {
+    if (rows.length) this.setState('failed', JSON.stringify(rows.slice(-FAILED_KEEP)))
+    else this.delState('failed')
+  }
+
   // Áp dụng dòng đã kéo trong một transaction, tắt trigger để không đẩy ngược
   apply(rows: SyncRowIn[], cursor: number, opts: { accountWins?: boolean } = {}): number {
-    const byTable = this.latestByTable(rows)
+    const byTable = this.latestByTable([...this.failedRows(), ...rows])
     const dates = new Set<string>()
     let applied = 0
     this.db.transaction(() => {
       // Tắt trigger outbox trong lúc áp dụng
       this.setState('suppress', '1')
       try {
-        applied = this.applyTables(byTable, dates, { accountWins: !!opts.accountWins, replace: false }).applied
+        const result = this.applyTables(byTable, dates, { accountWins: !!opts.accountWins, replace: false })
+        applied = result.applied
+        this.setFailed(result.failed)
         // Tổng suy ra từ sự kiện vừa kéo: chỉ ghi trên máy này, đẩy ngược sẽ đè lượt máy cũ ghi sớm hơn
         if (byTable.get('evidence_events')?.some((r) => r.data?.mistake) && this.tableExists('evidence_events')) {
           for (const m of this.deps.learner.mistakes(Number.MAX_SAFE_INTEGER)) {

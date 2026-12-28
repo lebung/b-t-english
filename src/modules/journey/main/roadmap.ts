@@ -82,7 +82,9 @@ export class RoadmapService {
   }
 
   get(): RoadmapView | null {
-    const row = this.k.db.get<RoadmapRow>('SELECT * FROM roadmaps WHERE is_active = 1 ORDER BY id DESC LIMIT 1')
+    const row = this.k.db.get<RoadmapRow>(
+      'SELECT * FROM roadmaps WHERE is_active = 1 ORDER BY created_at DESC, id DESC LIMIT 1',
+    )
     return row ? this.view(row) : null
   }
 
@@ -144,7 +146,7 @@ export class RoadmapService {
     if (source === 'offline') summary = { ...summary, projection: { ...summary.projection, note: PROJECTION_NOTE } }
 
     const prev = this.k.db.get<{ user_notes: string }>(
-      'SELECT user_notes FROM roadmaps WHERE is_active = 1 ORDER BY id DESC LIMIT 1',
+      'SELECT user_notes FROM roadmaps WHERE is_active = 1 ORDER BY created_at DESC, id DESC LIMIT 1',
     )
     const nowIso = this.k.now().toISOString()
     const id = this.k.db.transaction(() => {
@@ -177,7 +179,9 @@ export class RoadmapService {
 
   // Đổi trạng thái một tuần
   setWeekStatus(weekId: number, status: 'upcoming' | 'done'): RoadmapView {
-    const active = this.k.db.get<RoadmapRow>('SELECT * FROM roadmaps WHERE is_active = 1 ORDER BY id DESC LIMIT 1')
+    const active = this.k.db.get<RoadmapRow>(
+      'SELECT * FROM roadmaps WHERE is_active = 1 ORDER BY created_at DESC, id DESC LIMIT 1',
+    )
     if (!active) throw new UserError('no_roadmap', 'Chưa có lộ trình. Hãy tạo lộ trình trước.')
     const res = this.k.db.run('UPDATE roadmap_weeks SET status = ? WHERE id = ? AND roadmap_id = ?', [
       status,
@@ -190,7 +194,9 @@ export class RoadmapService {
 
   // Lưu ghi chú lộ trình
   setNotes(notes: string): RoadmapView {
-    const active = this.k.db.get<RoadmapRow>('SELECT * FROM roadmaps WHERE is_active = 1 ORDER BY id DESC LIMIT 1')
+    const active = this.k.db.get<RoadmapRow>(
+      'SELECT * FROM roadmaps WHERE is_active = 1 ORDER BY created_at DESC, id DESC LIMIT 1',
+    )
     if (!active) throw new UserError('no_roadmap', 'Chưa có lộ trình. Hãy tạo lộ trình trước.')
     this.k.db.run('UPDATE roadmaps SET user_notes = ? WHERE id = ?', [notes, active.id])
     return this.view({ ...active, user_notes: notes })

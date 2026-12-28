@@ -236,6 +236,27 @@ describe('sync – two devices', () => {
     expect(A.k.sync.status().pending).toBe(0)
   })
 
+  it('dòng kéo về bị lỗi được giữ lại và áp dụng ở lần kéo sau, không mất vì cursor đã đi tiếp', async () => {
+    const server = new FakeCloud()
+    const a = await device(server)
+    const b = await device(server)
+    await a.sync()
+    await b.sync()
+    b.k.db.exec("CREATE TRIGGER test_block BEFORE INSERT ON bookmarks BEGIN SELECT RAISE(ABORT, 'lỗi tạm'); END")
+    a.k.db.run(
+      "INSERT INTO bookmarks(kind, ref, title, created_at) VALUES ('reading','rd-1','Bài','2026-12-01T00:00:00Z')",
+    )
+    await a.sync()
+    await b.sync()
+    expect(b.k.db.value('SELECT COUNT(*) FROM bookmarks')).toBe(0)
+    b.k.db.exec('DROP TRIGGER test_block')
+    save(a.k, 'later')
+    await a.sync()
+    await b.sync()
+    expect(b.k.db.value('SELECT COUNT(*) FROM bookmarks')).toBe(1)
+    expect(b.k.db.value("SELECT value FROM sync_state WHERE key='failed'")).toBeFalsy()
+  })
+
   it('append-only logs merge without duplicates and daily_stats are recomputed on both devices', async () => {
     const server = new FakeCloud()
     const A = await device(server)

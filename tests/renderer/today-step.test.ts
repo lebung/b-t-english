@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { DashboardData, PlanLessonView } from '@modules/journey/contract'
 import { LESSON_STEPS_KEY_PREFIX, listLessonSteps } from '@modules/journey/renderer/lessonSteps'
 import { latestPartialLesson, pickTodayStep, RESUME_DAYS } from '@modules/journey/renderer/todayStep'
+import { clearAllLessonSteps } from '@modules/journey/renderer/lessonSteps'
 
 const NOW = new Date('2026-12-11T09:00:00Z')
 const ago = (h: number) => new Date(NOW.getTime() - h * 3_600_000).toISOString()
@@ -142,5 +143,14 @@ describe('listLessonSteps / latestPartialLesson', () => {
     expect(list.map((p) => p.id).sort()).toEqual(['a', 'b', 'c'])
     expect(latestPartialLesson(list)?.id).toBe('b')
     expect(latestPartialLesson([])).toBeNull()
+  })
+})
+
+describe('đổi tài khoản trên cùng máy', () => {
+  it('xóa tiến độ bước của mọi bài, giữ khóa khác', () => {
+    const data: Record<string, string> = { 'lq.course.steps.a': '{}', 'lq.course.steps.b': '{}', 'lq.other': '1' }
+    const store = Object.assign(Object.create({ removeItem: (k: string) => delete data[k] }), data) as Storage
+    clearAllLessonSteps(store)
+    expect(data).toEqual({ 'lq.other': '1' })
   })
 })

@@ -2,6 +2,7 @@
 import { MotionConfig } from 'framer-motion'
 import { Suspense, useEffect, useState } from 'react'
 import { matchRoutes, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { clearAllLessonSteps } from '@modules/journey/renderer/lessonSteps'
 import { MODULES_RENDERER } from '@modules/registry.renderer'
 import { applyModeTheme, modeEntry } from './lib/modes'
 import { announceModeSwitch } from './lib/modeSwitch'
@@ -69,6 +70,8 @@ function usePushEvents() {
     const offData = window.lq.on('data-changed', (p) => {
       const ev = p as { module?: string; what?: string; mode?: string; backup?: string | null } | null
       if (ev?.module !== 'sync') return
+      // Dữ liệu máy vừa được thay bằng của tài khoản: bài đang dở của người dùng trước không còn đúng
+      if (ev.what === 'join' && ev.mode === 'replaced') clearAllLessonSteps()
       void reloadData(ev.what === 'join')
       // Lần đầu vào tài khoản: báo đã lấy dữ liệu tài khoản và nơi giữ bản sao dữ liệu cũ của máy
       if (ev.what === 'join' && ev.mode === 'replaced')

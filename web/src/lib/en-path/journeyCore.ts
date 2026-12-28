@@ -215,18 +215,22 @@ export function openAssessment(cache: SyncCache | null): AssessmentRec | null {
 
 // Câu đã trả lời của một lần làm, theo thứ tự thời gian
 export function answersOf(cache: SyncCache | null, key: string): AnswerRec[] {
-  return liveRows(cache, 'assessment_answers')
-    .filter((r) => r.data.assessment_key === key)
-    .map((r) => ({
-      key: r.key,
-      skill: s(r.data.skill),
-      itemId: s(r.data.item_id),
-      cefr: isCefr(r.data.cefr) ? r.data.cefr : 'A1',
-      correct: n(r.data.correct) === 1 || r.data.correct === true,
-      response: r.data.response == null ? null : s(r.data.response),
-      createdAt: s(r.data.created_at),
-    }))
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.key.localeCompare(b.key))
+  return (
+    liveRows(cache, 'assessment_answers')
+      .filter((r) => r.data.assessment_key === key)
+      .map((r) => ({
+        key: r.key,
+        skill: s(r.data.skill),
+        itemId: s(r.data.item_id),
+        cefr: isCefr(r.data.cefr) ? r.data.cefr : 'A1',
+        correct: n(r.data.correct) === 1 || r.data.correct === true,
+        response: r.data.response == null ? null : s(r.data.response),
+        createdAt: s(r.data.created_at),
+      }))
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.key.localeCompare(b.key))
+      // Hai máy cùng trả lời một câu khi ngoại tuyến: giữ lượt đầu, như ràng buộc UNIQUE ở máy tính
+      .filter((r, i, all) => all.findIndex((x) => x.itemId === r.itemId) === i)
+  )
 }
 
 const bankOf = (bank: AssessmentItem[], skill: ObjectiveSkill) => bank.filter((i) => i.skill === skill)

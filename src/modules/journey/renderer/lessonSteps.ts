@@ -200,6 +200,15 @@ function readScore(score?: LessonScore): LessonScore | undefined {
   return { correct: Math.max(0, Math.min(score.correct, score.total)), total: score.total }
 }
 
+/** Xóa tiến độ bước của mọi bài (khi máy chuyển sang dữ liệu của tài khoản khác). */
+export function clearAllLessonSteps(store: Storage | undefined = defaultStore()) {
+  try {
+    for (const k of Object.keys(store ?? {})) if (k.startsWith(LESSON_STEPS_KEY_PREFIX)) store?.removeItem(k)
+  } catch {
+    // Bộ nhớ giao diện không dùng được thì không có gì để xóa
+  }
+}
+
 /** Đọc tiến độ bước; khóa thiếu hay hỏng thì như chưa làm bước nào. */
 export function loadLessonSteps(id: string, store: StepStore | undefined = defaultStore()): LessonStepsState | null {
   try {
