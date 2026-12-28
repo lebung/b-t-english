@@ -2,7 +2,7 @@
 // Các chặng (trừ "Kiểm tra") chính là dòng của bảng `lessons`; không có bảng riêng cho buổi học.
 import type { PlanLesson } from './types'
 
-type Bi = { en: string; vi: string }
+export type Bi = { en: string; vi: string }
 
 export const SESSION_MINUTES = [10, 20, 40] as const
 export type SessionMinutes = (typeof SESSION_MINUTES)[number]
