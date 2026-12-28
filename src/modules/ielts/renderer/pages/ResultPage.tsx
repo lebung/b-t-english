@@ -182,6 +182,11 @@ function Result({ r }: { r: SectionResult }) {
             disabledReason: next.blocked ? L(next.blocked.en, next.blocked.vi) : undefined,
             testId: 'ielts-next-action',
           }}
+          links={next.links?.map((lk) => ({
+            label: L(lk.label.en, lk.label.vi),
+            onClick: () => navigate(lk.to),
+            testId: lk.testId,
+          }))}
           testId="ielts-next"
         />
       )}

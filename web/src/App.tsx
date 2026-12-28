@@ -77,6 +77,10 @@ const IstqbBank = lazy(() => import('./screens/istqb/Bank'))
 const Search = lazy(() => import('./screens/Search'))
 const Session = lazy(() => import('./screens/Session'))
 const SessionCheck = lazy(() => import('./screens/SessionCheck'))
+const Progress = lazy(() => import('./screens/Progress'))
+const ProgressTopic = lazy(() => import('./screens/ProgressTopic'))
+const ProgressMistakes = lazy(() => import('./screens/ProgressMistakes'))
+const ProgressRetry = lazy(() => import('./screens/ProgressRetry'))
 
 // Các mảng học tiếng Anh: mỗi mảng một thư mục, tự khai báo route con
 const EN_MODULES = {
@@ -114,7 +118,7 @@ const TABS: Record<Mode, Tab[]> = {
     { to: '/review', key: 'tab.review', icon: icon(Layers) },
     { to: '/tutor', key: 'tab.tutor', icon: icon(Bot) },
     // Nội dung Thống kê chi tiết; /adventure/stats chuyển về đây
-    { to: '/stats', key: 'tab.progress', icon: icon(BarChart3) },
+    { to: '/stats', key: 'tab.progress', icon: icon(BarChart3), also: ['/progress'] },
   ],
   istqb: [
     // Gia sư mở từ câu hỏi và bài học, vẫn thuộc tab Hôm nay
@@ -166,6 +170,10 @@ const tabActive = (tab: Tab, path: string) => {
 const DETAIL: { prefix: string; key: MsgKey; back: string; focus?: boolean; compact?: boolean }[] = [
   { prefix: '/session/check', key: 'title.sessionCheck', back: '/session', focus: true },
   { prefix: '/session', key: 'title.session', back: '/' },
+  { prefix: '/progress/retry/', key: 'title.retry', back: '/progress/mistakes', focus: true },
+  { prefix: '/progress/mistakes', key: 'title.mistakes', back: '/progress' },
+  { prefix: '/progress/topic/', key: 'title.masteryTopic', back: '/progress' },
+  { prefix: '/progress', key: 'title.progress', back: '/stats' },
   { prefix: '/istqb/exam', key: 'title.exam', back: '/istqb/practice', focus: true, compact: true },
   { prefix: '/istqb/result/', key: 'title.result', back: '/istqb/history' },
   { prefix: '/istqb/learn/', key: 'title.lesson', back: '/istqb/learn' },
@@ -564,6 +572,10 @@ function Gate() {
         <Route path="/" element={<Today />} />
         <Route path="/session" element={<Session />} />
         <Route path="/session/check" element={<SessionCheck />} />
+        <Route path="/progress" element={<Progress />} />
+        <Route path="/progress/topic/:id" element={<ProgressTopic />} />
+        <Route path="/progress/mistakes" element={<ProgressMistakes />} />
+        <Route path="/progress/retry/:id" element={<ProgressRetry />} />
         <Route path="/learn" element={<LearnHub />} />
         {Object.entries(EN_MODULES).map(([k, C]) => (
           <Route key={k} path={`/${k}/*`} element={<C />} />

@@ -1,7 +1,12 @@
 import { lazy, useMemo, useState } from 'react'
+import { Target } from 'lucide-react'
 import { localDateKey, parseDateKey, weekStart } from '@core/dates'
-import { BarChart, Card, Segmented, SectionTitle } from '../components/ui'
+import { MASTERY_PATH } from '@shared/mastery'
+import { MASTERY_UI_TEXT, masterySummaryLine } from '@shared/masteryUi'
+import { useDay } from '@shared/useDay'
+import { BarChart, Card, ErrorState, ListCard, LoadingState, RowLink, Segmented, SectionTitle } from '../components/ui'
 import { useT } from '../i18n'
+import { useMasteryEngine } from '../lib/useMastery'
 import { activities, dailySeries, monthlySeries, sumBuckets, weeklySeries, type Bucket } from '../lib/stats'
 import { useApp } from '../store'
 
@@ -22,9 +27,55 @@ function label(range: Range, key: string, lang: 'vi' | 'en'): string {
 const StatsDetail = lazy(() => import('./en/adventure/StatsPage'))
 
 // Tab Tiến độ của Tiếng Anh (PLAN UX Q3, 3.6): một trang thay hai trang Thống kê và Thống kê chi tiết.
-// Số liệu theo ngày, tuần, tháng của trang Thống kê cũ (từ, lượt ôn, XP) nằm cuối phần Hoạt động.
+// Đầu tab có khối tóm tắt Năng lực dẫn tới /progress (GĐ7, không thêm tab dưới).
 export function Stats() {
-  return <StatsDetail period={<PeriodStats />} />
+  return <StatsDetail header={<MasterySummaryLink />} period={<PeriodStats />} />
+}
+
+// Khối tóm tắt năng lực nạp chậm qua useMasteryEngine() ở đầu tab Tiến độ
+function MasterySummaryLink() {
+  const day = useDay()
+  const cache = useApp((s) => s.cache)
+  const lang = useApp((s) => s.lang)
+  const T = MASTERY_UI_TEXT[lang]
+  const { engine, failed, retry } = useMasteryEngine()
+
+  const overview = useMemo(() => {
+    if (!cache || !day || !engine) return null
+    return engine.masteryOf(cache, new Date())
+  }, [cache, day, engine])
+
+  if (failed && !engine) {
+    return (
+      <div className="mb-4" data-testid="stats-mastery-error">
+        <ErrorState title={T.loadErrorTitle} message={T.loadErrorOffline} onRetry={retry} retryLabel={T.retryLoadBtn} />
+      </div>
+    )
+  }
+
+  if (!overview) {
+    return (
+      <div className="mb-4">
+        <LoadingState cards={1} lines={1} label={T.loadingLabel} />
+      </div>
+    )
+  }
+
+  return (
+    <ListCard className="mb-4" data-testid="stats-mastery-entry">
+      <RowLink to={MASTERY_PATH.overview} data-testid="stats-mastery-link">
+        <div className="flex items-start gap-3">
+          <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
+            <Target className="size-4" aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <div className="text-body font-semibold">{T.statsCardTitle}</div>
+            <p className="text-caption text-muted">{masterySummaryLine(overview, lang)}</p>
+          </div>
+        </div>
+      </RowLink>
+    </ListCard>
+  )
 }
 
 // Thống kê theo ngày/tuần/tháng cho từng chỉ số

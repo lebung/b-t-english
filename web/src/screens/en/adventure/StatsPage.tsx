@@ -106,7 +106,7 @@ function ChartCard({ title, subtitle, children }: { title: string; subtitle?: Re
 
 // Nội dung tab Tiến độ của Tiếng Anh (PLAN UX 3.6): /stats mở trang này, /adventure/stats chuyển về /stats.
 // period: khối số liệu theo ngày, tuần, tháng của trang Thống kê cũ, đặt cuối phần Hoạt động.
-export default function StatsPage({ period }: { period?: ReactNode }) {
+export default function StatsPage({ header, period }: { header?: ReactNode; period?: ReactNode }) {
   const navigate = useNavigate()
   const cache = useApp((s) => s.cache)
   const [range, setRange] = useState<'7' | '30'>('7')
@@ -153,6 +153,7 @@ export default function StatsPage({ period }: { period?: ReactNode }) {
 
   return (
     <div className="pb-6">
+      {header}
       <p className="mb-3 px-1 text-body text-muted">
         Tiếng Anh của bạn tiến bộ ra sao – thời gian, XP, kỹ năng và thói quen, gộp từ mọi thiết bị.
       </p>

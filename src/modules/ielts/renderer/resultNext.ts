@@ -1,5 +1,6 @@
 // Kết quả IELTS: dùng luật chung, giữ đường dẫn và lời song ngữ của máy tính.
-import { chooseIeltsResult } from '@shared/ieltsExam'
+import { chooseIeltsResult, practiceSkill } from '@shared/ieltsExam'
+import { MASTERY_UI_TEXT } from '@shared/masteryUi'
 import { practicePath } from './homeNext'
 import type { IeltsOverview, IeltsSkill, SectionResult } from '../contract'
 import { mockSectionPath, parseRunId, SKILL_META } from './lib'
@@ -17,6 +18,8 @@ export interface IeltsNext {
   to: string | null
   /** Lý do nút bị khóa (cần khóa AI để chấm) */
   blocked?: { en: string; vi: string }
+  /** Gợi ý phụ dạng liên kết (vd. "Luyện phần khác" như bản điện thoại). */
+  links?: { label: { en: string; vi: string }; to: string; testId?: string }[]
 }
 
 const needsAi = (s: IeltsSkill) => s === 'writing' || s === 'speaking'
@@ -35,7 +38,8 @@ export function ieltsNextStep(r: SectionResult, o: IeltsOverview): IeltsNext {
     latest: o.latest,
     aiAvailable: o.aiAvailable,
   })
-  if (choice.kind === 'review')
+  if (choice.kind === 'review') {
+    const altSkill = practiceSkill({ skill: r.skill, latest: o.latest, aiAvailable: o.aiAvailable })
     return {
       kind: 'plan',
       title: { en: `Review ${wrong} wrong ${wrong === 1 ? 'answer' : 'answers'}`, vi: `Xem lại ${wrong} câu sai` },
@@ -46,7 +50,18 @@ export function ieltsNextStep(r: SectionResult, o: IeltsOverview): IeltsNext {
       minutes: 10,
       action: { en: 'Review mistakes', vi: 'Xem lại câu sai' },
       to: null,
+      links: [
+        {
+          label: {
+            en: MASTERY_UI_TEXT.en.practiceAnotherIelts,
+            vi: MASTERY_UI_TEXT.vi.practiceAnotherIelts,
+          },
+          to: practicePath(o, altSkill) ?? '/ielts',
+          testId: 'ielts-practice-other',
+        },
+      ],
     }
+  }
   if (choice.kind === 'practice') {
     const skill = choice.skill
     const M = SKILL_META[skill]

@@ -9,16 +9,19 @@ import { levelTitleBi } from '@core/game'
 import { displayPlanTitle } from '@core/roadmap'
 import { courseProgressKey, parseLessonProgress, resumeLesson } from '@shared/courseLesson'
 import { englishNextStep, type EnglishNextKind } from '@shared/englishNext'
+import { MASTERY_PATH } from '@shared/mastery'
+import { MASTERY_UI_TEXT } from '@shared/masteryUi'
 import { NAMES } from '@shared/names'
 import { nextStepTitle } from '@shared/nextStep'
 import type { LearningSession, SessionLeg, SessionMinutes } from '@shared/session'
 import { sessionKindLabel, sessionStats, SESSION_UI_TEXT, withSessionParam } from '@shared/sessionUi'
 import { pickStageScene } from '@shared/stageScene'
 import { useDay } from '@shared/useDay'
+import { TodayMistakeRow } from '../components/MasteryParts'
 import { StatStrip } from '../components/NextStep'
 import { SessionMinutesPicker } from '../components/SessionMinutesPicker'
 import { StageCard, type StageLeg, type StageLink } from '../components/StageCard'
-import { cx, ListCard, LoadingState, ProgressBar, RowLink, Spinner } from '../components/ui'
+import { cx, LinkButton, ListCard, LoadingState, ProgressBar, RowLink, SectionTitle, Spinner } from '../components/ui'
 import { useT } from '../i18n'
 import {
   assessmentHistory,
@@ -34,6 +37,7 @@ import {
   type PlanStatus,
 } from '../lib/en-path/journey'
 import { useSessionEngine } from '../lib/en-path/sessionLoader'
+import { useMasteryEngine } from '../lib/useMastery'
 import { useSessionUi } from '../lib/sessionContext'
 import { buildDeck, countDue } from '../lib/review'
 import { overview } from '../lib/stats'
@@ -59,8 +63,14 @@ export function Today() {
   const clearActiveLeg = useSessionUi((s) => s.clearActiveLeg)
   const [planOpen, setPlanOpen] = useState(false)
   const ST = SESSION_UI_TEXT[lang]
+  const MT = MASTERY_UI_TEXT[lang]
 
   const { engine, failed } = useSessionEngine()
+  const mastery = useMasteryEngine()
+  const openMistakes = useMemo(() => {
+    if (!cache || !day || !mastery.engine) return []
+    return mastery.engine.masteryOf(cache, new Date()).mistakes
+  }, [cache, day, mastery.engine])
   const data = useMemo(() => {
     if (!cache || !day || (!engine && !failed)) return null
     const now = new Date()
@@ -368,6 +378,28 @@ export function Today() {
         <p className="mt-3 px-1 text-body text-muted" data-testid="today-plan-empty">
           {t('today.noPlan')}
         </p>
+      )}
+
+      {/* Lỗi cần sửa lại (GĐ7): tối đa 3 lỗi, ngay dưới thẻ buổi học; hết lỗi thì biến mất */}
+      {openMistakes.length > 0 && (
+        <section className="mt-4" data-testid="today-mistakes" aria-label={MT.mistakesSectionTitle}>
+          <SectionTitle
+            action={
+              openMistakes.length > 3 ? (
+                <LinkButton to={MASTERY_PATH.mistakes} variant="ghost" size="sm" data-testid="today-mistakes-all">
+                  {MT.seeAllCount(openMistakes.length)}
+                </LinkButton>
+              ) : undefined
+            }
+          >
+            {MT.mistakesSectionTitle}
+          </SectionTitle>
+          <ListCard>
+            {openMistakes.slice(0, 3).map((m) => (
+              <TodayMistakeRow key={m.id} mistake={m} />
+            ))}
+          </ListCard>
+        </section>
       )}
 
       <StatStrip
