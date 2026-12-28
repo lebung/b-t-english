@@ -1,11 +1,12 @@
-// Màn /session/check trên điện thoại: từng câu một, đích chạm ≥ 44px,
+// Màn /session/check trên điện thoại: dùng lại CheckQuestionView, đích chạm ≥ 44px,
 // đúng/sai không chỉ phân biệt bằng màu (có icon + chữ + giải thích).
-import { ArrowRight, CheckCircle2, ClipboardCheck, XCircle } from 'lucide-react'
+import { CheckCircle2, ClipboardCheck, XCircle } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { sessionCheckStats, SESSION_UI_TEXT } from '@shared/sessionUi'
 import { useDay } from '@shared/useDay'
-import { ActionBar, Button, cx, Empty, LoadingState, ProgressBar } from '../components/ui'
+import { CheckQuestionView } from '../components/CheckQuestionView'
+import { ActionBar, Button, Empty, LoadingState } from '../components/ui'
 import { sessionCheckAnswerRows, sessionCheckOf } from '../lib/en-path/session'
 import { useApp } from '../store'
 
@@ -25,6 +26,7 @@ function DayCheck() {
   const [index, setIndex] = useState(0)
   const [reviewingDone, setReviewingDone] = useState(false)
   const initRef = useRef(false)
+  const doneHeadingRef = useRef<HTMLHeadingElement>(null)
 
   // Mở lại thì tự nhảy tới câu đầu chưa trả lời; đã trả lời hết thì mở danh sách xem lại
   useEffect(() => {
@@ -35,6 +37,12 @@ function DayCheck() {
     if (first >= 0) setIndex(first)
     else setReviewingDone(true)
   }, [check])
+
+  useEffect(() => {
+    if (reviewingDone) {
+      window.setTimeout(() => doneHeadingRef.current?.focus(), 0)
+    }
+  }, [reviewingDone])
 
   if (!check) return <LoadingState cards={1} />
 
@@ -62,7 +70,9 @@ function DayCheck() {
     return (
       <div data-testid="session-check" className="space-y-4 pb-6">
         <header className="space-y-1 border-b border-line pb-3">
-          <h2 className="font-display text-title font-semibold">{T.checkDoneTitle}</h2>
+          <h2 ref={doneHeadingRef} tabIndex={-1} className="font-display text-title font-semibold outline-none">
+            {T.checkDoneTitle}
+          </h2>
           <p className="text-body text-muted">{T.checkDoneSub(stats.correct, stats.total)}</p>
         </header>
         <ol className="divide-y divide-line border-b border-line">
@@ -110,7 +120,6 @@ function DayCheck() {
   if (!item) return null
   const chosen = Object.prototype.hasOwnProperty.call(check.answers, item.id) ? check.answers[item.id] : undefined
   const answered = chosen !== undefined
-  const isCorrect = answered && chosen === item.answer
   const isLast = index >= items.length - 1
 
   const choose = (choice: number) => {
@@ -128,99 +137,25 @@ function DayCheck() {
   }
 
   return (
-    <div data-testid="session-check" className="space-y-4 pb-4">
-      <div className="flex items-center justify-between gap-2 text-body">
-        <span className="font-semibold text-muted tabular-nums">{T.checkProgress(index + 1, items.length)}</span>
-        {stats.complete && (
-          <Button size="sm" variant="ghost" onClick={() => setReviewingDone(true)}>
-            {T.checkReviewHeading}
-          </Button>
-        )}
-      </div>
-
-      <ProgressBar value={(index + (answered ? 1 : 0)) / items.length} />
-
-      <section aria-live="polite" className="space-y-4">
-        <h2 className="font-display text-subtitle leading-relaxed font-semibold [overflow-wrap:anywhere]">
-          {item.prompt}
-        </h2>
-
-        <div className="space-y-2" role="group" aria-label={item.prompt}>
-          {item.options.map((opt, i) => {
-            const picked = chosen === i
-            const rightOpt = i === item.answer
-            return (
-              <button
-                key={`${item.id}-${i}`}
-                type="button"
-                disabled={answered}
-                aria-pressed={picked}
-                data-testid={`session-check-option-${i}`}
-                data-state={answered ? (rightOpt ? 'correct' : picked ? 'wrong' : 'idle') : 'idle'}
-                onClick={() => choose(i)}
-                className={cx(
-                  'flex min-h-12 w-full flex-wrap items-center gap-2.5 rounded-card border px-3.5 py-2.5 text-left text-body-lg transition-colors focus-visible:outline-2 focus-visible:outline-text',
-                  !answered && 'border-line bg-surface text-text active:bg-surface-2',
-                  answered && rightOpt && 'border-success bg-success/10 font-semibold text-text',
-                  answered && picked && !rightOpt && 'border-danger bg-danger/10 text-text',
-                  answered && !picked && !rightOpt && 'border-line bg-surface/60 text-muted',
-                )}
-              >
-                <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-line-strong text-caption font-semibold tabular-nums">
-                  {i + 1}
-                </span>
-                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{opt}</span>
-                {answered && rightOpt && (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-caption font-semibold text-success">
-                    <CheckCircle2 className="size-4" aria-hidden />
-                    <span>{T.checkRightAnswer}</span>
-                  </span>
-                )}
-                {answered && picked && !rightOpt && (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-caption font-semibold text-danger">
-                    <XCircle className="size-4" aria-hidden />
-                    <span>{T.checkYourChoice}</span>
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
-
-        {answered && (
-          <div
-            data-testid="session-check-explain"
-            className={cx(
-              'flex gap-2.5 rounded-card border p-3.5 text-body',
-              isCorrect ? 'border-success/40 bg-success/10' : 'border-danger/40 bg-danger/10',
-            )}
-          >
-            {isCorrect ? (
-              <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden />
-            ) : (
-              <XCircle className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden />
-            )}
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="font-semibold">{isCorrect ? T.checkCorrect : T.checkWrong}</div>
-              <p className="leading-relaxed text-text">{item.explain[lang]}</p>
-            </div>
-          </div>
-        )}
-      </section>
-
-      <ActionBar>
-        <Button
-          variant="primary"
-          size="lg"
-          className="flex-1"
-          disabled={!answered}
-          icon={<ArrowRight className="size-4" />}
-          onClick={next}
-          data-testid="session-check-next"
-        >
-          {isLast ? T.checkFinish : T.checkNext}
-        </Button>
-      </ActionBar>
+    <div data-testid="session-check">
+      <CheckQuestionView
+        item={item}
+        index={index}
+        total={items.length}
+        chosen={chosen}
+        onAnswer={choose}
+        onNext={next}
+        nextLabel={isLast ? T.checkFinish : T.checkNext}
+        progressLabel={T.checkProgress(index + 1, items.length)}
+        testIdPrefix="session-check"
+        extraHeader={
+          stats.complete ? (
+            <Button size="sm" variant="ghost" onClick={() => setReviewingDone(true)}>
+              {T.checkReviewHeading}
+            </Button>
+          ) : undefined
+        }
+      />
     </div>
   )
 }

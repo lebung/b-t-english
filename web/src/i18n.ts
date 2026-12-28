@@ -34,6 +34,10 @@ const VI = {
   'title.lesson': 'Bài học',
   'title.session': 'Buổi học hôm nay',
   'title.sessionCheck': 'Kiểm tra nhanh',
+  'title.progress': 'Năng lực',
+  'title.masteryTopic': 'Chi tiết chủ đề',
+  'title.mistakes': 'Lỗi cần sửa lại',
+  'title.retry': 'Sửa lại lỗi',
   'common.back': 'Quay lại',
 
   'search.title': 'Tìm kiếm',
@@ -255,6 +259,10 @@ const EN: Record<MsgKey, string> = {
   'title.lesson': 'Lesson',
   'title.session': "Today's session",
   'title.sessionCheck': 'Quick check',
+  'title.progress': 'Mastery',
+  'title.masteryTopic': 'Topic details',
+  'title.mistakes': 'Mistakes to fix',
+  'title.retry': 'Fix mistake',
   'common.back': 'Back',
 
   'search.title': 'Search',

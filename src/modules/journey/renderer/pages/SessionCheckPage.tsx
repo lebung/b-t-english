@@ -1,14 +1,15 @@
-// Màn /session/check (máy tính): câu hỏi kiểm tra từng câu một, đáp án đúng/sai không chỉ phân biệt bằng màu,
+// Màn /session/check (máy tính): dùng lại CheckQuestionView, đáp án đúng/sai không chỉ phân biệt bằng màu,
 // hiện giải thích sau khi chọn, hỗ trợ bàn phím phím 1–4 để chọn và Enter để sang câu tiếp.
-import { ArrowRight, CheckCircle2, ClipboardCheck, XCircle } from 'lucide-react'
+import { CheckCircle2, ClipboardCheck, XCircle } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { sessionCheckStats, SESSION_UI_TEXT } from '@shared/sessionUi'
-import { Callout, BackLink, Button, EmptyState, ErrorState, Kbd, LoadingBlock, ProgressBar, cx } from '@/components/ui'
+import { BackLink, Button, EmptyState, ErrorState, LoadingBlock } from '@/components/ui'
 import { useDay } from '@shared/useDay'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useSessionUi } from '@/lib/sessionContext'
 import { useApp, useLang } from '@/lib/store'
+import { CheckQuestionView } from '../components/CheckQuestionView'
 
 // Qua ngày mới thì dựng lại màn với bộ câu của hôm đó
 export default function SessionCheckPage() {
@@ -31,7 +32,7 @@ function DayCheck() {
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [reviewingDone, setReviewingDone] = useState(false)
   const initializedRef = useRef(false)
-  const nextBtnRef = useRef<HTMLButtonElement>(null)
+  const doneHeadingRef = useRef<HTMLHeadingElement>(null)
 
   // Mở lại màn thì tự đặt ở câu đầu tiên chưa trả lời; đã trả lời hết thì mở màn xem lại ngay
   useEffect(() => {
@@ -45,6 +46,12 @@ function DayCheck() {
       setReviewingDone(true)
     }
   }, [check])
+
+  useEffect(() => {
+    if (reviewingDone) {
+      window.setTimeout(() => doneHeadingRef.current?.focus(), 0)
+    }
+  }, [reviewingDone])
 
   const stats = sessionCheckStats(check ?? null)
   const items = check?.items ?? []
@@ -67,7 +74,6 @@ function DayCheck() {
         })
         checkQuery.setData(next)
         bumpSession()
-        window.setTimeout(() => nextBtnRef.current?.focus(), 0)
       } catch (err) {
         const msg = toApiError(err).message
         setSubmitError(msg)
@@ -89,29 +95,6 @@ function DayCheck() {
     setSubmitError(null)
     setIndex((i) => Math.min(items.length - 1, i + 1))
   }, [item, answeredCurrent, isLast, items.length, bumpSession, navigate])
-
-  // Bàn phím máy tính: phím 1–4 chọn đáp án, Enter sang câu tiếp / về tổng kết buổi
-  useEffect(() => {
-    if (!item || reviewingDone) return
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return
-      if (e.ctrlKey || e.metaKey || e.altKey) return
-      if (!answeredCurrent && /^[1-4]$/.test(e.key)) {
-        const choice = Number(e.key) - 1
-        if (choice < item.options.length) {
-          e.preventDefault()
-          void answer(choice)
-        }
-      } else if (answeredCurrent && e.key === 'Enter') {
-        if (target?.tagName === 'BUTTON') return
-        e.preventDefault()
-        goNext()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [item, reviewingDone, answeredCurrent, answer, goNext])
 
   if (checkQuery.loading && !check) {
     return (
@@ -154,7 +137,9 @@ function DayCheck() {
       <div data-testid="session-check" className="max-w-page-reading space-y-6">
         <BackLink to="/session" label={T.barBack} />
         <header className="space-y-2 border-b border-line pb-4">
-          <h1 className="font-display text-title font-semibold">{T.checkDoneTitle}</h1>
+          <h1 ref={doneHeadingRef} tabIndex={-1} className="font-display text-title font-semibold outline-none">
+            {T.checkDoneTitle}
+          </h1>
           <p className="text-body text-muted">{T.checkDoneSub(stats.correct, stats.total)}</p>
         </header>
         <ol className="divide-y divide-line border-b border-line">
@@ -191,103 +176,31 @@ function DayCheck() {
   }
 
   if (!item) return null
-  const isCorrect = answeredCurrent && chosen === item.answer
 
   return (
     <div data-testid="session-check" className="max-w-page-reading space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <BackLink to="/session" label={T.barBack} />
-        <span className="text-body font-semibold text-muted tabular-nums">
-          {T.checkProgress(index + 1, items.length)}
-        </span>
-      </div>
+      <BackLink to="/session" label={T.barBack} />
 
-      <ProgressBar value={index + (answeredCurrent ? 1 : 0)} max={items.length} />
-
-      <section aria-live="polite" className="space-y-5">
-        <h1 className="font-display text-subtitle leading-relaxed font-semibold [overflow-wrap:anywhere]">
-          {item.prompt}
-        </h1>
-
-        <div className="grid gap-2.5" role="group" aria-label={item.prompt}>
-          {item.options.map((opt, i) => {
-            const picked = chosen === i
-            const rightOpt = i === item.answer
-            return (
-              <button
-                key={`${item.id}-${i}`}
-                type="button"
-                disabled={answeredCurrent || submitting}
-                onClick={() => void answer(i)}
-                data-testid={`session-check-option-${i}`}
-                data-state={answeredCurrent ? (rightOpt ? 'correct' : picked ? 'wrong' : 'idle') : 'idle'}
-                aria-pressed={picked}
-                className={cx(
-                  'flex min-h-12 w-full items-center gap-3 rounded-card border px-4 py-3 text-left text-body-lg transition-colors focus-visible:outline-2 focus-visible:outline-text',
-                  !answeredCurrent &&
-                    'border-line bg-surface text-text hover:border-line-strong hover:bg-surface-2 disabled:opacity-60',
-                  answeredCurrent && rightOpt && 'border-success bg-success/10 font-semibold text-text',
-                  answeredCurrent && picked && !rightOpt && 'border-danger bg-danger/10 text-text',
-                  answeredCurrent && !picked && !rightOpt && 'border-line bg-surface/60 text-muted',
-                )}
-              >
-                <span className="shrink-0">
-                  <Kbd>{i + 1}</Kbd>
-                </span>
-                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{opt}</span>
-                {answeredCurrent && rightOpt && (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-caption font-semibold text-success">
-                    <CheckCircle2 className="size-4" aria-hidden />
-                    <span>{T.checkRightAnswer}</span>
-                  </span>
-                )}
-                {answeredCurrent && picked && !rightOpt && (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-caption font-semibold text-danger">
-                    <XCircle className="size-4" aria-hidden />
-                    <span>{T.checkYourChoice}</span>
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
-
-        {submitError && <ErrorState error={submitError} compact />}
-
-        {answeredCurrent && (
-          <div data-testid="session-check-explain">
-            <Callout
-              tone={isCorrect ? 'success' : 'danger'}
-              icon={isCorrect ? CheckCircle2 : XCircle}
-              title={isCorrect ? T.checkCorrect : T.checkWrong}
-            >
-              <p className="text-body leading-relaxed text-text">{item.explain[lang]}</p>
-            </Callout>
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <span className="text-caption text-muted">{T.checkKeyHint}</span>
-          <div className="flex flex-wrap items-center gap-2">
-            {stats.complete && (
-              <Button variant="ghost" onClick={() => setReviewingDone(true)}>
-                {T.checkReviewHeading}
-              </Button>
-            )}
-            <Button
-              ref={nextBtnRef}
-              variant="primary"
-              size="lg"
-              disabled={!answeredCurrent}
-              icon={<ArrowRight className="size-4" />}
-              onClick={goNext}
-              data-testid="session-check-next"
-            >
-              {isLast ? T.checkFinish : T.checkNext}
+      <CheckQuestionView
+        item={item}
+        index={index}
+        total={items.length}
+        chosen={chosen}
+        submitting={submitting}
+        submitError={submitError}
+        onAnswer={(choice) => void answer(choice)}
+        onNext={goNext}
+        nextLabel={isLast ? T.checkFinish : T.checkNext}
+        progressLabel={T.checkProgress(index + 1, items.length)}
+        testIdPrefix="session-check"
+        extraActions={
+          stats.complete ? (
+            <Button variant="ghost" onClick={() => setReviewingDone(true)}>
+              {T.checkReviewHeading}
             </Button>
-          </div>
-        </div>
-      </section>
+          ) : undefined
+        }
+      />
 
       {checkQuery.error && <ErrorState error={checkQuery.error} onRetry={checkQuery.reload} compact />}
     </div>

@@ -37,7 +37,7 @@ export interface SectionTab {
  * Mục gộp của thanh bên Tiếng Anh: đường dẫn cũ giữ nguyên, mỗi trang cũ thành một tab của mục.
  * - Lộ trình: Hành trình · Giáo trình · Khóa video VOA.
  * - Kỹ năng: Nghe · Nói · Đọc · Viết · Ngữ pháp · Truyện tương tác · Gia sư AI.
- * - Tiến độ: Tổng quan (nội dung Thống kê, giống tab Tiến độ điện thoại) · Phiêu lưu · Huấn luyện AI.
+ * - Tiến độ: Năng lực (/progress) · Tổng quan (nội dung Thống kê, giống tab Tiến độ điện thoại) · Phiêu lưu · Huấn luyện AI.
  */
 export const NAV_SECTIONS = {
   journey: [
@@ -55,6 +55,7 @@ export const NAV_SECTIONS = {
     { id: 'tutor', label: NAMES.english.tutor, path: '/tutor', prefixes: ['/tutor'] },
   ],
   progress: [
+    { id: 'mastery', label: { vi: 'Năng lực', en: 'Mastery' }, path: '/progress', prefixes: ['/progress'] },
     { id: 'stats', label: { vi: 'Tổng quan', en: 'Overview' }, path: '/stats', prefixes: ['/stats'] },
     { id: 'game', label: NAMES.english.adventure, path: '/game', prefixes: ['/game'] },
     { id: 'coach', label: NAMES.english.coach, path: '/coach', prefixes: ['/coach'] },

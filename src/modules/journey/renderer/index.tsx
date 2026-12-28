@@ -14,6 +14,10 @@ const CourseLessonPage = lazy(() => import('./pages/CourseLessonPage'))
 const SkillsPage = lazy(() => import('./pages/SkillsPage'))
 const SessionPage = lazy(() => import('./pages/SessionPage'))
 const SessionCheckPage = lazy(() => import('./pages/SessionCheckPage'))
+const ProgressPage = lazy(() => import('./pages/ProgressPage'))
+const ProgressTopicPage = lazy(() => import('./pages/ProgressTopicPage'))
+const ProgressMistakesPage = lazy(() => import('./pages/ProgressMistakesPage'))
+const ProgressRetryPage = lazy(() => import('./pages/ProgressRetryPage'))
 
 // Module renderer của journey
 export const journeyRenderer: ModuleRenderer = {
@@ -28,6 +32,10 @@ export const journeyRenderer: ModuleRenderer = {
     { path: '/skills', Component: SkillsPage },
     { path: '/session', Component: SessionPage },
     { path: '/session/check', Component: SessionCheckPage },
+    { path: '/progress', Component: ProgressPage },
+    { path: '/progress/topic/:id', Component: ProgressTopicPage },
+    { path: '/progress/mistakes', Component: ProgressMistakesPage },
+    { path: '/progress/retry/:id', Component: ProgressRetryPage },
   ],
   nav: [
     { path: '/', label: NAMES.common.today, icon: LayoutDashboard, group: 'home', order: 0 },

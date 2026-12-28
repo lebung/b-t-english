@@ -5,6 +5,8 @@ import { CalendarCheck2, ChevronDown, ChevronRight, Lightbulb, Map, Sparkles } f
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { PlanLesson } from '@shared/types'
+import { MASTERY_PATH } from '@shared/mastery'
+import { MASTERY_UI_TEXT } from '@shared/masteryUi'
 import { NAMES } from '@shared/names'
 import { splitPlanHeadline } from '@shared/planHeadline'
 import type { SessionLeg, SessionMinutes } from '@shared/session'
@@ -15,6 +17,7 @@ import { StageCard, StatStrip, type StageCardProps, type StageLeg, type StageLin
 import {
   Badge,
   Button,
+  Card,
   CefrBadge,
   EmptyState,
   ErrorState,
@@ -32,6 +35,7 @@ import { useSessionUi } from '@/lib/sessionContext'
 import { useApp, useLang } from '@/lib/store'
 import { levelTitleBi } from '@modules/game/renderer/lib/meta'
 import type { DashboardData } from '../../contract'
+import { TodayMistakeRow, useOnlineRetry } from '../components/MasteryParts'
 import { PlanList } from '../components/PlanList'
 import { SessionMinutesPicker } from '../components/SessionMinutesPicker'
 import { WeeklyChart } from '../components/WeeklyChart'
@@ -101,6 +105,12 @@ export default function DashboardPage() {
   const sessionQuery = useApi('journey:session', undefined, [sessionTick, focusTick, game?.totalXp, day])
   const sessionData = sessionQuery.data
   const ST = SESSION_UI_TEXT[lang]
+
+  // Gọi đúng kênh journey:mastery của GPT; hết lỗi thì tự ẩn mục Lỗi cần sửa lại
+  const masteryQuery = useApi('journey:mastery', undefined, [sessionTick, focusTick, day])
+  useOnlineRetry(!!masteryQuery.error, () => void masteryQuery.reload())
+  const openMistakes = masteryQuery.data?.mistakes ?? []
+  const MT = MASTERY_UI_TEXT[lang]
 
   // Tải lại buổi khi người học quay về cửa sổ
   useEffect(() => {
@@ -550,6 +560,37 @@ export default function DashboardPage() {
           </div>
         )}
       </div>
+
+      {/* Lỗi cần sửa lại (GĐ7): tối đa 3 lỗi, ngay dưới thẻ buổi học; hết lỗi thì biến mất */}
+      {masteryQuery.error && !masteryQuery.data && (
+        <ErrorState error={masteryQuery.error} onRetry={masteryQuery.reload} compact />
+      )}
+      {openMistakes.length > 0 && (
+        <section data-testid="today-mistakes" aria-labelledby="today-mistakes-heading">
+          <Card padding="sm">
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
+              <h2 id="today-mistakes-heading" className="text-body-lg font-semibold">
+                {MT.mistakesSectionTitle}
+              </h2>
+              {openMistakes.length > 3 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate(MASTERY_PATH.mistakes)}
+                  data-testid="today-mistakes-all"
+                >
+                  {MT.seeAllCount(openMistakes.length)}
+                </Button>
+              )}
+            </div>
+            <ul className="divide-y divide-line">
+              {openMistakes.slice(0, 3).map((m) => (
+                <TodayMistakeRow key={m.id} mistake={m} />
+              ))}
+            </ul>
+          </Card>
+        </section>
+      )}
 
       <StatStrip
         label={L('Your progress', 'Tiến độ của bạn')}
