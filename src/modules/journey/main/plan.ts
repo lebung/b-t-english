@@ -1,9 +1,9 @@
 // Kế hoạch hôm nay: chọn bài từ nội dung có sẵn, lưu để ổn định trong ngày; dựng dashboard
 import type { Cefr } from '@shared/content'
 import type { PlanLesson, Reward, Skill } from '@shared/types'
-import { buildDailyPlan, libraryItems, weakestSkills, type LibraryItem, type PlanCore } from '@core/roadmap'
+import { buildDailyPlan, lessonDone, libraryItems, weakestSkills, type LibraryItem, type PlanCore } from '@core/roadmap'
 import { lessonNaturalKey, normalizeSessionMinutes, type SessionMinutes } from '@shared/session'
-import { lessonDone, sessionView } from '@core/session'
+import { sessionView } from '@core/session'
 import { checkEvent, checkHistory } from '@core/sessionCheck'
 import { readEvidence, recordEvidence } from '../../../main/kernel/learner/evidence'
 import { localDateKey, parseDateKey, addDays } from '@core/dates'
@@ -54,9 +54,8 @@ export class PlanService {
   private coreItems(minutes: SessionMinutes): PlanCore {
     const out: PlanCore = {}
     try {
-      const course = this.course?.nextLessons(1)[0]
+      out.course = this.course?.nextLessons(1)[0]
       const level = this.k.learner.overallCefr()
-      if (course?.cefr === level) out.course = course
       if (this.voa && minutes === 40 && cefrIndex(this.k.learner.overallCefr()) <= cefrIndex('A2')) {
         const v = this.voa
           .overview()

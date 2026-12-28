@@ -214,6 +214,25 @@ export function reviewGoalMet(title: string, reviewedToday: number, dueCards: nu
   return reviewedToday > 0 && (dueCards === 0 || (target > 0 && reviewedToday >= target))
 }
 
+// Bài trong kế hoạch đã làm hôm nay chưa. Để ở đây, không để cạnh kho câu hỏi, vì màn mở đầu cũng dùng.
+type Activity = { module: string; action: string; ref: string }
+export function lessonDone(
+  module: string,
+  ref: string | null,
+  title: string,
+  activity: Activity[],
+  due: number,
+  attempts: Set<string>,
+) {
+  if (module === 'vocabulary') {
+    const count = (action: string) => activity.filter((a) => a.action === action).length
+    return /review/i.test(title) ? reviewGoalMet(title, count('review_done'), due) : count('word_saved') >= 10
+  }
+  if (!ref) return false
+  if (module === 'journey' || module === 'voa') return attempts.has(module + ':' + ref)
+  return activity.some((a) => a.module === module && a.ref === ref)
+}
+
 export interface PlanCore {
   course?: { id: string; title: string; minutes: number }
   voa?: { id: string; title: string }
@@ -246,7 +265,13 @@ export function buildDailyPlan(input: DailyPlanInput): PlannedLesson[] {
     used.add(p.contentRef)
     budget -= p.estimatedMinutes
   }
+  // Giữ trước vài phút ôn thẻ để bài học còn chỗ, phần dư cuối cùng mới trả lại cho ôn.
+  const reviewMax = input.dueCards > 0 && !has('review') ? Math.min(10, Math.ceil(input.dueCards / 3)) : 0
+  // Giáo trình vừa đủ chỗ thì ôn nhường, nhưng còn ít nhất 1 phút.
   const course = input.course
+  const room = course && !has('input') && course.minutes < budget ? budget - course.minutes : budget
+  let review = Math.max(0, Math.min(reviewMax, input.dailyMinutes <= 10 ? 1 : input.dailyMinutes <= 20 ? 4 : 10, room))
+  budget -= review
   const addCourse = () => {
     if (course)
       add({
@@ -257,41 +282,33 @@ export function buildDailyPlan(input: DailyPlanInput): PlannedLesson[] {
         description: 'Next lesson of your course path.',
       })
   }
-  const review = input.dueCards > 0 && !has('review')
-  const courseFits = course && !used.has(course.id) && course.minutes <= budget - Number(review) && !has('input')
-  if (review && budget > 0) {
-    const minutes = Math.min(
-      input.dailyMinutes === 10 ? 1 : 10,
-      Math.ceil(input.dueCards / 3),
-      budget - (courseFits ? course.minutes : 0),
-    )
-    add({
-      module: 'vocabulary',
-      title: `Review ${Math.min(input.dueCards, minutes * 3)} due words`,
-      description: 'Spaced repetition keeps words in long-term memory.',
-      contentRef: null,
-      estimatedMinutes: minutes,
-    })
-  }
-  if (courseFits) addCourse()
 
-  const pick = (kind: 'input' | 'output') => {
+  const today = new Set(fixed.map((p) => p.contentRef))
+  // Kho mỗi bậc chỉ có vài bài: ưu tiên đúng bậc chưa học, rồi dễ hơn hoặc khó hơn một bậc, sau cùng là học lại bài đúng bậc.
+  const tier = (x: LibraryItem) => {
+    const level = input.levels[x.module === 'cinema' ? 'listening' : (x.module as Skill)] ?? 'A1'
+    const gap = cefrIndex(x.cefr) - cefrIndex(level)
+    if (used.has(x.ref)) return gap === 0 && !today.has(x.ref) && !plan.some((p) => p.contentRef === x.ref) ? 3 : -1
+    return gap === 0 ? 0 : gap === -1 ? 1 : gap === 1 ? 2 : -1
+  }
+  const pick = (kind: 'input' | 'output', repeat = true) => {
     const topic = [...fixed, ...plan].map((p) => sessionTopic(p.contentRef)).find(Boolean)
     const rank = (x: LibraryItem) => {
       const focus = input.focusSkills.indexOf(x.module as Skill)
-      return (topic && sessionTopic(x.ref) === topic ? 0 : 100) + (focus < 0 ? 10 : focus)
+      return tier(x) * 1000 + (topic && sessionTopic(x.ref) === topic ? 0 : 100) + (focus < 0 ? 10 : focus)
     }
     const seed = (x: LibraryItem) => hashString(input.dateKey + ':' + x.ref)
     const eligible = input.library.filter(
       (x) =>
         sessionLegKind(x.module) === kind &&
-        !used.has(x.ref) &&
-        x.cefr === (input.levels[x.module === 'cinema' ? 'listening' : (x.module as Skill)] ?? 'A1') &&
+        tier(x) >= 0 &&
+        (repeat || tier(x) < 3) &&
         x.minutes > 0 &&
         x.minutes <= budget,
     )
     const item = eligible.sort((a, b) => rank(a) - rank(b) || seed(a) - seed(b))[0]
-    if (item)
+    if (item) {
+      used.delete(item.ref)
       add({
         module: item.module,
         title: item.title,
@@ -299,9 +316,19 @@ export function buildDailyPlan(input: DailyPlanInput): PlannedLesson[] {
         contentRef: item.ref,
         estimatedMinutes: item.minutes,
       })
+    }
   }
-  if (!has('input')) pick('input')
+  const fill = () => {
+    if (!has('input')) addCourse()
+    if (!has('input')) pick('input')
+  }
+  fill()
+  // Không bài nào vừa cùng phần kiểm tra: nhường phút kiểm tra cho bài học.
+  const lent = !has('input') && !input.checkStarted ? CHECK_MINUTES : 0
+  budget += lent
+  if (lent) fill()
   if (!has('output')) pick('output')
+  if (lent && budget >= lent) budget -= lent
   if (input.voa && ![...fixed, ...plan].some((p) => p.module === 'voa')) {
     add({
       module: 'voa',
@@ -315,17 +342,19 @@ export function buildDailyPlan(input: DailyPlanInput): PlannedLesson[] {
     budget >= 6 &&
     ![...fixed, ...plan].some((p) => ['reading', 'listening', 'grammar', 'cinema', 'voa'].includes(p.module))
   )
-    pick('input')
-  // Không có bài nào vừa cùng kiểm tra: dùng trọn thời gian cho bài đúng bậc.
-  if (!plan.length && !fixed.length && !input.checkStarted) {
-    budget = remaining
-    addCourse()
-    if (!plan.length) pick('input')
-    if (!plan.length) pick('output')
-  }
-  return plan.sort(
-    (a, b) => Number(sessionLegKind(a.module) === 'output') - Number(sessionLegKind(b.module) === 'output'),
-  )
+    pick('input', false)
+  review = Math.min(reviewMax, review + Math.max(0, budget))
+  if (review > 0)
+    plan.push({
+      module: 'vocabulary',
+      title: `Review ${Math.min(input.dueCards, review * 3)} due words`,
+      description: 'Spaced repetition keeps words in long-term memory.',
+      contentRef: null,
+      estimatedMinutes: review,
+    })
+  const order = ['review', 'input', 'output']
+  const at = (p: PlannedLesson) => order.indexOf(sessionLegKind(p.module) ?? '')
+  return plan.sort((a, b) => at(a) - at(b))
 }
 
 // Mô tả ngắn cho từng module
@@ -380,6 +409,7 @@ const PLAN_MODULE_TITLE: Record<string, { vi: string; en: string }> = {
 export function displayPlanTitle(title: string, lang: UiLang = 'vi'): string {
   const review = /^Review (\d+) due words$/.exec(title)
   if (review) return lang === 'vi' ? `Ôn ${review[1]} thẻ cần ôn` : `Review ${review[1]} cards due`
+  if (title === 'Check') return lang === 'vi' ? 'Kiểm tra nhanh' : 'Quick check'
   const fixed = PLAN_TITLE_FIXED[title]
   if (fixed) return fixed[lang]
   // Coach không tìm được bài thì lấy tên module làm tiêu đề

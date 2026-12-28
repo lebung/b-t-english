@@ -126,13 +126,9 @@ export default function SessionCheck() {
       <div className="flex items-center justify-between gap-2 text-body">
         <span className="font-semibold text-muted tabular-nums">{T.checkProgress(index + 1, items.length)}</span>
         {stats.complete && (
-          <button
-            type="button"
-            onClick={() => setReviewingDone(true)}
-            className="inline-flex min-h-11 items-center px-2 text-footnote font-semibold text-accent active:bg-surface-2"
-          >
+          <Button size="sm" variant="ghost" onClick={() => setReviewingDone(true)}>
             {T.checkReviewHeading}
-          </button>
+          </Button>
         )}
       </div>
 

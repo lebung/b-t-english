@@ -66,7 +66,7 @@ export function SessionBar() {
   useEffect(() => {
     if (!shouldTrack) return
     let alive = true
-    ;(api('journey:session', undefined) as Promise<LearningSession>)
+    api('journey:session', undefined)
       .then((res) => {
         if (!alive) return
         setSession(res)
@@ -141,15 +141,15 @@ export function SessionBar() {
     >
       <div className="mx-auto flex min-h-11 w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-6 py-1.5 max-[900px]:px-4">
         <div className="flex min-w-0 items-center gap-2.5 text-body">
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<ArrowLeft className="size-4" />}
             onClick={backToSession}
             data-testid="session-bar-back"
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control px-2 font-medium text-muted transition-colors hover:bg-surface-2 hover:text-text"
           >
-            <ArrowLeft className="size-4" aria-hidden />
-            <span>{T.barBack}</span>
-          </button>
+            {T.barBack}
+          </Button>
           <span className="h-4 w-px bg-line-strong" aria-hidden />
           <span className="flex min-w-0 items-center gap-2 font-semibold text-text">
             {done && <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />}

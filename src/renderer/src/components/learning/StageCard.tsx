@@ -141,7 +141,7 @@ export function StageCard({
             )}
           </p>
 
-          {topSlot && <div className="mt-3">{topSlot}</div>}
+          {topSlot && <div className="mt-3 mb-4">{topSlot}</div>}
 
           <h2
             id={headingId}

@@ -85,7 +85,7 @@ export function GistStage({
           onClick={() => setDocOpen(true)}
           data-testid="listening-doc-sheet-open"
         >
-          Xem câu nghe
+          Nghe lại từng câu
         </Button>
       </div>
 
@@ -120,10 +120,11 @@ export function GistStage({
         </div>
       )}
 
-      <p className="px-1 text-body text-muted tabular-nums">
-        Đã trả lời {answered}/{track.questions.length}
-        {answered > 0 && ` · ${correct} câu đúng`}
-      </p>
+      {answered > 0 && (
+        <p className="px-1 text-body text-muted tabular-nums">
+          Đúng {correct}/{answered} câu đã trả lời
+        </p>
+      )}
 
       <Sheet open={docOpen} onClose={() => setDocOpen(false)} title="Câu nghe và lời thoại">
         <div className="space-y-3 pb-2" data-testid="listening-doc-sheet">

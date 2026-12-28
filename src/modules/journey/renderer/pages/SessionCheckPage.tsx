@@ -3,10 +3,9 @@
 import { ArrowRight, CheckCircle2, ClipboardCheck, XCircle } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import type { SessionCheck } from '@shared/session'
 import { sessionCheckStats, SESSION_UI_TEXT } from '@shared/sessionUi'
 import { Callout, BackLink, Button, EmptyState, ErrorState, Kbd, LoadingBlock, ProgressBar, cx } from '@/components/ui'
-import { api, toApiError, useApi, type Query } from '@/lib/api'
+import { api, toApiError, useApi } from '@/lib/api'
 import { useSessionUi } from '@/lib/sessionContext'
 import { useApp, useLang } from '@/lib/store'
 
@@ -18,7 +17,7 @@ export default function SessionCheckPage() {
   const bumpSession = useSessionUi((s) => s.bumpSession)
 
   // Gọi đúng kênh journey:sessionCheck của GPT
-  const checkQuery = useApi('journey:sessionCheck', undefined) as unknown as Query<SessionCheck>
+  const checkQuery = useApi('journey:sessionCheck', undefined)
   const check = checkQuery.data
 
   const [index, setIndex] = useState<number>(0)
@@ -56,10 +55,10 @@ export default function SessionCheckPage() {
       setSubmitting(true)
       setSubmitError(null)
       try {
-        const next = await (api('journey:sessionCheckAnswer', {
+        const next = await api('journey:sessionCheckAnswer', {
           id: item.id,
           choice,
-        }) as unknown as Promise<SessionCheck>)
+        })
         checkQuery.setData(next)
         bumpSession()
         window.setTimeout(() => nextBtnRef.current?.focus(), 0)

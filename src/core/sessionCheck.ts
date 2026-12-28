@@ -73,6 +73,8 @@ for (const [skill, lessons] of [
 const lessons = syllabus.flatMap((level) => level.units.flatMap((unit) => unit.lessons))
 const words = new Map(vocab.words.filter((w) => w.vi.length).map((w) => [w.w.toLowerCase(), w]))
 const wordById = new Map([...words.keys()].map((w) => [hashString('vocabulary:meaning:' + w).toString(36), w]))
+// Lựa chọn chỉ giữ nghĩa chính: chú thích trong ngoặc làm lộ hoặc rối đáp án.
+const gloss = (vi: string) => vi.replace(/\s*\([^)]*\)/g, '').trim()
 // Dùng nghĩa đã biên soạn. Không tự đặt đáp án nếu thiếu từ.
 function wordQuestion(word: string) {
   const key = word.toLowerCase()
@@ -80,11 +82,17 @@ function wordQuestion(word: string) {
   if (!byLesson.has(target)) {
     const w = words.get(key)
     if (!w) return []
-    const pool = vocab.words.filter((x) => x.cefr === w.cefr && x.vi[0] && !w.vi.includes(x.vi[0])).map((x) => x.vi[0]!)
+    const right = gloss(w.vi[0]!)
+    const known = new Set(w.vi.map((v: string) => gloss(v).toLowerCase()))
+    // Cùng từ loại để không đoán được đáp án chỉ nhờ dạng từ
+    const pool = vocab.words
+      .filter((x) => x.cefr === w.cefr && x.pos[0] === w.pos[0] && x.vi[0])
+      .map((x) => gloss(x.vi[0]!))
+      .filter((v) => v && !known.has(v.toLowerCase()))
     const rng = rngFor(target)
     const choices = shuffled([...new Set(pool)], rng).slice(0, 3)
-    if (choices.length < 3) return []
-    const options = shuffled([w.vi[0]!, ...choices], rng)
+    if (!right || choices.length < 3) return []
+    const options = shuffled([right, ...choices], rng)
     register(
       target,
       'vocabulary',
@@ -92,7 +100,7 @@ function wordQuestion(word: string) {
       target,
       'What does “' + w.w + '” mean?',
       options,
-      options.indexOf(w.vi[0]!),
+      options.indexOf(right),
       w.w + ' — ' + w.vi.join(' / '),
       w.ex?.[0]?.en ?? w.w + ' — ' + w.vi[0],
     )

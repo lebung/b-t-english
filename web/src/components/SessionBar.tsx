@@ -13,10 +13,10 @@ import {
   SESSION_UI_TEXT,
   withSessionParam,
 } from '@shared/sessionUi'
-import { sessionOf } from '../lib/en-path/session'
+import { useSessionEngine } from '../lib/en-path/sessionLoader'
 import { useSessionUi } from '../lib/sessionContext'
 import { useApp } from '../store'
-import { cx } from './ui'
+import { Button, cx } from './ui'
 
 export function SessionBar() {
   const location = useLocation()
@@ -41,8 +41,12 @@ export function SessionBar() {
     }
   }, [activeLeg, fromParam, matchesStored, clearActiveLeg])
 
-  // Gọi đúng hàm sessionOf của GPT; không viết bản thay thế hay dữ liệu giả
-  const session = useMemo(() => (cache && shouldTrack ? sessionOf(cache, new Date()) : null), [cache, shouldTrack])
+  // Khung chung mở là tải sẵn luật buổi học, để ghi bài làm và mở màn Hôm nay không phải chờ
+  const { engine } = useSessionEngine(mode === 'english')
+  const session = useMemo(
+    () => (cache && engine && shouldTrack ? engine.sessionOf(cache, new Date()) : null),
+    [cache, engine, shouldTrack],
+  )
   const matched = useMemo(
     () => (shouldTrack ? findMatchingSessionLeg(session, location.pathname) : null),
     [shouldTrack, session, location.pathname],
@@ -81,27 +85,21 @@ export function SessionBar() {
       )}
     >
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <button
-          type="button"
+        <Button
+          size="sm"
+          variant="ghost"
+          icon={<ArrowLeft className="size-4 text-muted" />}
           onClick={() => navigate('/session')}
           data-testid="session-bar-back"
-          className="inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-control px-2 text-footnote font-semibold text-text active:bg-surface-2"
         >
-          <ArrowLeft className="size-4 shrink-0 text-muted" aria-hidden />
           {done && <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />}
-          <span className="truncate tabular-nums">{T.barLabel(stepNumber, stepTotal)}</span>
-        </button>
+          <span className="tabular-nums">{T.barLabel(stepNumber, stepTotal)}</span>
+        </Button>
 
         {done ? (
-          <button
-            type="button"
-            onClick={goNext}
-            data-testid="session-bar-next"
-            className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control border border-accent/40 bg-accent/10 px-3 text-footnote font-semibold text-accent active:bg-accent/20"
-          >
-            <span>{nextLeg ? T.barNext : T.barSummary}</span>
-            <ArrowRight className="size-4 shrink-0" aria-hidden />
-          </button>
+          <Button size="sm" icon={<ArrowRight className="size-4" />} onClick={goNext} data-testid="session-bar-next">
+            {nextLeg ? T.barNext : T.barSummary}
+          </Button>
         ) : (
           <span className="hidden truncate pr-2 text-caption text-muted min-[360px]:inline">
             {displayPlanTitle(leg.title, lang)}

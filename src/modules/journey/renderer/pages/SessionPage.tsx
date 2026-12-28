@@ -15,15 +15,15 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import type { LearningSession, SessionCheck, SessionLeg, SessionLegKind, SessionMinutes } from '@shared/session'
+import type { SessionLeg, SessionLegKind, SessionMinutes } from '@shared/session'
 import { sessionCheckStats, sessionKindLabel, sessionStats, SESSION_UI_TEXT, withSessionParam } from '@shared/sessionUi'
 import { pickStageScene } from '@shared/stageScene'
 import { useOnline } from '@shared/useOnline'
 import { StatStrip } from '@/components/learning'
 import { Backdrop } from '@/components/scene/Backdrop'
-import { BackLink, Button, EmptyState, ErrorState, LoadingBlock, cx } from '@/components/ui'
+import { BackLink, Button, Card, EmptyState, ErrorState, LoadingBlock, cx } from '@/components/ui'
 import { useFormat, useL } from '@/i18n'
-import { api, toApiError, useApi, type Query } from '@/lib/api'
+import { api, toApiError, useApi } from '@/lib/api'
 import { displayPlanTitle } from '@/lib/displayText'
 import { useSessionUi } from '@/lib/sessionContext'
 import { useApp, useLang } from '@/lib/store'
@@ -55,11 +55,7 @@ export default function SessionPage() {
   const [busy, setBusy] = useState<'minutes' | string | null>(null)
 
   // Gọi đúng kênh journey:session của GPT
-  const sessionQuery = useApi('journey:session', undefined, [
-    sessionTick,
-    focusTick,
-    gameXp,
-  ]) as unknown as Query<LearningSession>
+  const sessionQuery = useApi('journey:session', undefined, [sessionTick, focusTick, gameXp])
   const session = sessionQuery.data
   const hasCheckLeg = !!session?.legs.some((l) => l.kind === 'check')
   const isDone = session?.current === -1
@@ -70,7 +66,7 @@ export default function SessionPage() {
     hasCheckLeg,
     sessionTick,
     focusTick,
-  ]) as unknown as Query<SessionCheck>
+  ])
 
   // Quay lại từ bài học hoặc đổi tab thì tải lại buổi học
   useEffect(() => {
@@ -88,7 +84,7 @@ export default function SessionPage() {
   const changeMinutes = async (minutes: SessionMinutes) => {
     setBusy('minutes')
     try {
-      const next = await (api('journey:sessionMinutes', { minutes }) as unknown as Promise<LearningSession>)
+      const next = await api('journey:sessionMinutes', { minutes })
       sessionQuery.setData(next)
       bumpSession()
     } catch (err) {
@@ -101,7 +97,7 @@ export default function SessionPage() {
   const skipLeg = async (key: string) => {
     setBusy(key)
     try {
-      const next = await (api('journey:sessionSkip', { key }) as unknown as Promise<LearningSession>)
+      const next = await api('journey:sessionSkip', { key })
       sessionQuery.setData(next)
       bumpSession()
     } catch (err) {
@@ -161,11 +157,7 @@ export default function SessionPage() {
             <h1 className="font-display text-title leading-tight font-semibold [overflow-wrap:anywhere]">
               {stats.isDone ? T.summaryTitle : (session.topic?.[lang] ?? T.sessionTitle)}
             </h1>
-            {!stats.isDone && (
-              <p className="text-body text-muted">
-                {session.topic ? T.sessionTitle : T.sessionMeta(session.minutesLeft)}
-              </p>
-            )}
+            {!stats.isDone && session.topic && <p className="text-body text-muted">{T.sessionTitle}</p>}
           </div>
 
           <div className="flex shrink-0 flex-col items-start gap-1.5 md:items-end">
@@ -185,7 +177,7 @@ export default function SessionPage() {
           <div
             role="status"
             data-testid="session-offline"
-            className="flex items-start gap-2.5 rounded-card border border-line bg-surface-2 px-4 py-3 text-body text-muted"
+            className="flex items-start gap-2.5 rounded-control bg-surface-2 px-4 py-3 text-body text-muted"
           >
             <WifiOff className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>{T.offlineNote}</span>
@@ -370,7 +362,10 @@ export default function SessionPage() {
                 </span>
 
                 {isCurrent ? (
-                  <div className="overflow-hidden rounded-card border border-line bg-surface lg:grid lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
+                  <Card
+                    padding="none"
+                    className="overflow-hidden lg:grid lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]"
+                  >
                     <div className="relative h-32 bg-stage-2 lg:order-2 lg:h-auto lg:min-h-[210px]" aria-hidden="true">
                       <Backdrop backdrop={scene} still />
                     </div>
@@ -414,7 +409,7 @@ export default function SessionPage() {
                         </Button>
                       </div>
                     </div>
-                  </div>
+                  </Card>
                 ) : (
                   <button
                     type="button"

@@ -22,7 +22,7 @@ import { pickStageScene } from '@shared/stageScene'
 import { useOnline } from '@shared/useOnline'
 import { StatStrip } from '../components/NextStep'
 import { SessionMinutesPicker } from '../components/SessionMinutesPicker'
-import { Button, cx, Empty, LoadingState } from '../components/ui'
+import { Button, Card, cx, Empty, LoadingState } from '../components/ui'
 import { sessionCheckOf, sessionMinutesRows, sessionOf, sessionSkipRows } from '../lib/en-path/session'
 import { useSessionUi } from '../lib/sessionContext'
 import { buildDeck, countDue } from '../lib/review'
@@ -108,7 +108,7 @@ export default function Session() {
           <div
             role="status"
             data-testid="session-offline"
-            className="flex items-start gap-2 rounded-card border border-line bg-surface-2 px-3 py-2.5 text-body text-muted"
+            className="flex items-start gap-2 rounded-control bg-surface-2 px-3 py-2.5 text-body text-muted"
           >
             <WifiOff className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>{T.offlineNote}</span>
@@ -180,13 +180,9 @@ export default function Session() {
                       <span>{done ? T.statusDone : skipped ? T.statusSkipped : T.statusTodo}</span>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => openLeg(leg)}
-                    className="inline-flex min-h-11 shrink-0 items-center rounded-control px-2.5 text-body font-medium text-accent active:bg-surface-2"
-                  >
+                  <Button size="sm" variant="ghost" onClick={() => openLeg(leg)}>
                     {T.reopenLeg}
-                  </button>
+                  </Button>
                 </li>
               )
             })}
@@ -260,7 +256,7 @@ export default function Session() {
                 </span>
 
                 {isCurrent ? (
-                  <div className="overflow-hidden rounded-card border border-line bg-surface">
+                  <Card padding="none" className="overflow-hidden">
                     <div className="relative h-28 w-full overflow-hidden bg-stage-2" aria-hidden="true">
                       <Suspense fallback={null}>
                         <LazyBackdrop backdrop={scene} still />
@@ -304,7 +300,7 @@ export default function Session() {
                         </Button>
                       </div>
                     </div>
-                  </div>
+                  </Card>
                 ) : (
                   <button
                     type="button"

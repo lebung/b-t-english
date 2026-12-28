@@ -62,14 +62,33 @@ describe('Kế hoạch ngày', () => {
 describe('Thiếu phút không hạ chất lượng bài', () => {
   const short = (cefr: LibraryItem['cefr'], ref: string): LibraryItem => ({ ...item('reading', 5), cefr, ref })
   const input = { ...base, dailyMinutes: 8, focusSkills: ['reading' as const] }
-  it('còn bài hợp bậc nhưng dài: không thay bằng bài sai bậc hay bài đã học', () => {
+  it('còn bài hợp bậc nhưng dài: học lại bài cũ đúng bậc, không đưa bài sai bậc', () => {
     const library = [item('reading', 15), short('C1', 'kho'), short('A1', 'da-hoc')]
     const plan = buildDailyPlan({ ...input, library, completedRefs: new Set(['da-hoc']) })
-    expect(plan.map((p) => p.module)).toEqual([])
+    expect(plan.map((p) => p.contentRef)).toEqual(['da-hoc'])
   })
-  it('đã học hết thì không nhét bài cũ', () => {
+  it('hết bài mới thì học lại, không để buổi trống', () => {
     const plan = buildDailyPlan({ ...input, library: [short('A1', 'da-hoc')], completedRefs: new Set(['da-hoc']) })
-    expect(plan.map((p) => p.contentRef)).toEqual([])
+    expect(plan.map((p) => p.contentRef)).toEqual(['da-hoc'])
+  })
+  it('ưu tiên đúng bậc, rồi lệch một bậc, sau cùng mới học lại', () => {
+    const library = [short('A1', 'cu'), short('A2', 'kho-hon'), short('B1', 'qua-kho')]
+    const refs = (done: string[]) =>
+      buildDailyPlan({ ...input, library, completedRefs: new Set(done) }).map((p) => p.contentRef)
+    expect(refs([])).toEqual(['cu'])
+    expect(refs(['cu'])).toEqual(['kho-hon'])
+    expect(refs(['cu', 'kho-hon'])).toEqual(['cu'])
+  })
+  it('buổi 20 phút đủ ôn, giáo trình, nói; 10 phút luôn có một bài', () => {
+    const library = [item('speaking', 6)]
+    const plan = buildDailyPlan({ ...base, library, dueCards: 40, course: course(8) })
+    expect(plan.map((p) => [p.module, p.estimatedMinutes])).toEqual([
+      ['vocabulary', 4],
+      ['journey', 8],
+      ['speaking', 6],
+    ])
+    const quick = buildDailyPlan({ ...base, library: [], dailyMinutes: 10, dueCards: 40, course: course(8) })
+    expect(quick.map((p) => p.module)).toEqual(['vocabulary', 'journey'])
   })
 })
 

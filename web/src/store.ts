@@ -1,5 +1,5 @@
 import { mergePendingMistakes } from '@shared/mistakeSync'
-import { withSessionProgress } from './lib/en-path/session'
+import { loadSessionEngine, sessionEngine } from './lib/en-path/sessionLoader'
 import { prepareEvidence } from './lib/evidence'
 // Trạng thái app (zustand): pha đăng nhập, cache dòng đã sync, hàng đợi offline, tùy chọn UI
 import { create } from 'zustand'
@@ -279,7 +279,11 @@ export const useApp = create<AppState>((set, get) => ({
     if (!cache || !userId || !rows.length) return
     rows = prepareEvidence(cache, rows)
     if (!rows.length) return
-    if (get().mode === 'english') rows = withSessionProgress(cache, rows, new Date())
+    if (get().mode === 'english') {
+      const session = sessionEngine()
+      if (session) rows = session.withSessionProgress(cache, rows, new Date())
+      else void loadSessionEngine().catch(() => undefined)
+    }
     const nextCache = applyRows(cache, rows)
     const queue = enqueue(get().queue, rows)
     set({ cache: nextCache, queue })

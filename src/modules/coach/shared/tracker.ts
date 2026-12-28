@@ -58,7 +58,7 @@ export function moduleForRoute(route: string): string {
   const seg = (route.split('?')[0] ?? '').split('/').filter(Boolean)[0]?.toLowerCase() ?? ''
   if (!seg) return 'dashboard'
   if (seg === 'stats') return 'game'
-  if (seg === 'onboarding' || seg === 'assessment' || seg === 'skills') return 'journey'
+  if (seg === 'onboarding' || seg === 'assessment' || seg === 'skills' || seg === 'session') return 'journey'
   return KNOWN_MODULES.has(seg) ? seg : 'other'
 }
 

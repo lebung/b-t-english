@@ -11,7 +11,7 @@ import { courseProgressKey, parseLessonProgress, resumeLesson } from '@shared/co
 import { englishNextStep, type EnglishNextKind } from '@shared/englishNext'
 import { NAMES } from '@shared/names'
 import { nextStepTitle } from '@shared/nextStep'
-import type { SessionLeg, SessionMinutes } from '@shared/session'
+import type { LearningSession, SessionLeg, SessionMinutes } from '@shared/session'
 import { sessionKindLabel, sessionStats, SESSION_UI_TEXT, withSessionParam } from '@shared/sessionUi'
 import { pickStageScene } from '@shared/stageScene'
 import { StatStrip } from '../components/NextStep'
@@ -32,7 +32,7 @@ import {
   summarizePlan,
   type PlanStatus,
 } from '../lib/en-path/journey'
-import { sessionMinutesRows, sessionOf } from '../lib/en-path/session'
+import { useSessionEngine } from '../lib/en-path/sessionLoader'
 import { useSessionUi } from '../lib/sessionContext'
 import { buildDeck, countDue } from '../lib/review'
 import { overview } from '../lib/stats'
@@ -41,6 +41,9 @@ import { moduleLabelIn, PlanList } from './en/journey/parts'
 
 // Hàng ôn thẻ của kế hoạch (tiêu đề nguồn "Review N due words", xem autoCompleteRows)
 const isReviewRow = (l: { module: string; title: string }) => l.module === 'vocabulary' && /review/i.test(l.title)
+
+// Không tải được luật buổi học: thẻ dùng kế hoạch hôm nay như trước
+const NO_SESSION: LearningSession = { date: '', minutes: 20, topic: null, legs: [], current: -1, minutesLeft: 0 }
 
 export function Today() {
   const t = useT()
@@ -55,8 +58,9 @@ export function Today() {
   const [planOpen, setPlanOpen] = useState(false)
   const ST = SESSION_UI_TEXT[lang]
 
+  const { engine, failed } = useSessionEngine()
   const data = useMemo(() => {
-    if (!cache) return null
+    if (!cache || (!engine && !failed)) return null
     const now = new Date()
     const date = localDateKey(now)
     const due = countDue(buildDeck(cache, now), now)
@@ -66,13 +70,13 @@ export function Today() {
       due,
       step: nextStep(cache, now),
       plan: summarizePlan(date, planItems(cache, date)),
-      session: sessionOf(cache, now),
+      session: engine?.sessionOf(cache, now) ?? NO_SESSION,
       roadmap: roadmapBrief(cache, date),
       lesson: resumeLesson(parseLessonProgress(kv.get(courseProgressKey(userId))), (id) => completed.has(id), now),
       assessment: openAssessmentBrief(cache),
       placed: assessmentHistory(cache).length > 0,
     }
-  }, [cache, userId])
+  }, [cache, userId, engine, failed])
 
   // Mục kế hoạch đã làm ở mảng khác hôm nay: tự đánh dấu xong (như desktop)
   useEffect(() => {
@@ -140,8 +144,8 @@ export function Today() {
     )
 
   const changeMinutes = (minutes: SessionMinutes) => {
-    const rows = sessionMinutesRows(useApp.getState().cache, minutes, new Date())
-    if (rows.length) commit(rows)
+    const rows = engine?.sessionMinutesRows(useApp.getState().cache, minutes, new Date())
+    if (rows?.length) commit(rows)
   }
   const openSessionLeg = (leg: SessionLeg) => {
     if (leg.kind === 'check') {
@@ -199,7 +203,12 @@ export function Today() {
               : { label: ST.doneExtraLearn, onClick: () => navigate('/learn') },
           ]
         : due > 0 && !sessionReviewInPlan
-          ? [{ label: ST.doneExtraReview(due), onClick: () => navigate('/review') }]
+          ? [
+              {
+                label: lang === 'en' ? `Review ${due} cards` : `Ôn ${due} thẻ cần ôn`,
+                onClick: () => navigate('/review'),
+              },
+            ]
           : []
       : next.links.map((l) => ({ label: l.label, onClick: () => go(l.kind) }))
 
@@ -285,7 +294,7 @@ export function Today() {
               : undefined
         }
         topSlot={
-          !priorityKeep ? (
+          !priorityKeep && engine ? (
             <SessionMinutesPicker tone="stage" value={session.minutes} onChange={changeMinutes} />
           ) : undefined
         }
@@ -353,7 +362,7 @@ export function Today() {
             </div>
           )}
         </div>
-      ) : (
+      ) : sessionCard ? null : (
         <p className="mt-3 px-1 text-body text-muted" data-testid="today-plan-empty">
           {t('today.noPlan')}
         </p>

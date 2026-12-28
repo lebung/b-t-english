@@ -8,6 +8,8 @@ const english: R[] = [
   ['/journey', 'journey'],
   ['/journey/course', 'course'],
   ['/skills', 'skills'],
+  ['/session', 'session'],
+  ['/session/check', 'session-check'],
   ['/assessment', 'assessment'],
   ['/listening', 'listening'],
   ['/listening/ls-a1-directions', 'listening-player'],

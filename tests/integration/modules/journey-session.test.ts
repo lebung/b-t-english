@@ -223,3 +223,15 @@ it('học ngay không chọn phút vẫn giữ chặng đã làm trên điện t
   expect(after.legs.find((l) => l.key === leg.key)?.status).toBe('done')
   expect(changes.some((r) => r.tbl === 'xp_events')).toBe(false)
 })
+
+it('câu nghĩa của từ: lựa chọn gọn, khác nhau, đúng một đáp án', () => {
+  const now = today()
+  const c = applyRows(emptyCache('u'), sessionMinutesRows(emptyCache('u'), 20, now))
+  const { items } = sessionCheckOf(c, now)
+  expect(items.length).toBeGreaterThanOrEqual(3)
+  for (const q of items) {
+    expect(new Set(q.options).size).toBe(q.options.length)
+    expect(q.options[q.answer]).toBeTruthy()
+    if (q.target.startsWith('word:')) expect(q.options.join(' ')).not.toMatch(/[()]/)
+  }
+})

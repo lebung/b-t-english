@@ -7,26 +7,7 @@ import {
   type SessionLeg,
   type SessionMinutes,
 } from '@shared/session'
-import { reviewGoalMet } from './roadmap'
 import { checkForDay, type CheckHistory } from './sessionCheck'
-
-type Activity = { module: string; action: string; ref: string }
-export function lessonDone(
-  module: string,
-  ref: string | null,
-  title: string,
-  activity: Activity[],
-  due: number,
-  attempts: Set<string>,
-) {
-  if (module === 'vocabulary') {
-    const count = (action: string) => activity.filter((a) => a.action === action).length
-    return /review/i.test(title) ? reviewGoalMet(title, count('review_done'), due) : count('word_saved') >= 10
-  }
-  if (!ref) return false
-  if (module === 'journey' || module === 'voa') return attempts.has(module + ':' + ref)
-  return activity.some((a) => a.module === module && a.ref === ref)
-}
 
 type Row = Pick<PlanLesson, 'title' | 'estimatedMinutes' | 'status' | 'contentRef'> & {
   key: string

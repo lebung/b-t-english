@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom'
 import type { PlanLesson } from '@shared/types'
 import { NAMES } from '@shared/names'
 import { splitPlanHeadline } from '@shared/planHeadline'
-import type { LearningSession, SessionLeg, SessionMinutes } from '@shared/session'
+import type { SessionLeg, SessionMinutes } from '@shared/session'
 import { sessionKindLabel, sessionStats, SESSION_UI_TEXT, withSessionParam } from '@shared/sessionUi'
 import { pickStageScene } from '@shared/stageScene'
 import { StageCard, StatStrip, type StageCardProps, type StageLeg, type StageLink } from '@/components/learning'
@@ -24,7 +24,7 @@ import {
   cx,
 } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
-import { api, toApiError, useApi, type Query } from '@/lib/api'
+import { api, toApiError, useApi } from '@/lib/api'
 import { displayPlanTitle, displayRoadmapText } from '@/lib/displayText'
 import { usePrefersReducedMotion } from '@/lib/motion'
 import { useSessionUi } from '@/lib/sessionContext'
@@ -96,11 +96,7 @@ export default function DashboardPage() {
   const [planOpen, setPlanOpen] = useState(false)
 
   // Gọi đúng kênh journey:session của GPT; không viết dữ liệu giả
-  const sessionQuery = useApi('journey:session', undefined, [
-    sessionTick,
-    focusTick,
-    game?.totalXp,
-  ]) as unknown as Query<LearningSession>
+  const sessionQuery = useApi('journey:session', undefined, [sessionTick, focusTick, game?.totalXp])
   const sessionData = sessionQuery.data
   const ST = SESSION_UI_TEXT[lang]
 
@@ -120,7 +116,7 @@ export default function DashboardPage() {
   const changeMinutes = async (minutes: SessionMinutes) => {
     setMinutesBusy(true)
     try {
-      const next = await (api('journey:sessionMinutes', { minutes }) as unknown as Promise<LearningSession>)
+      const next = await api('journey:sessionMinutes', { minutes })
       sessionQuery.setData(next)
       bumpSession()
       void dash.reload()

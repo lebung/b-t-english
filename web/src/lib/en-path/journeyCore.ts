@@ -1487,7 +1487,7 @@ export function createPlanRows(
     voa = content.voa.find((x) => (!x.cefr || x.cefr === level) && !done.has(x.id))
   }
   const plan = buildDailyPlan({
-    course: course?.cefr === level ? course : undefined,
+    course,
     voa,
     dateKey: date,
     dailyMinutes: minutes,

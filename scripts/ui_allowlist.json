@@ -1283,8 +1283,8 @@
     {
       "file": "web/src/screens/en/reading/Reader.tsx",
       "counter": "rawButton",
-      "limit": 5,
-      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): liên kết chữ trong dòng (vùng chạm 44px) ×2; hàng danh sách bấm cả hàng ×2; nút biểu tượng 44px có tên truy cập"
+      "limit": 6,
+      "reason": "Nút tự dựng giữ lại (GĐ6 6.1, ảnh không lệch so với component chung): liên kết chữ trong dòng (vùng chạm 44px) ×2; hàng danh sách bấm cả hàng ×2; nút biểu tượng 44px có tên truy cập; ô đáp án câu hỏi đọc hiểu"
     },
     {
       "file": "web/src/screens/en/reading/Text.tsx",
@@ -1934,6 +1934,42 @@
       "limit": 1,
       "match": "sticky bottom-0",
       "reason": "Hàng nút đáy của Sheet (prop footer) trong component chung, cùng vai trò ActionBar cho sheet: lưới câu ExamKit ở 320 dài hơn sheet, Nộp bài phải luôn thấy (duyệt độc lập GĐ6)"
+    },
+    {
+      "file": "src/modules/journey/renderer/components/SessionMinutesPicker.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Bộ chọn 10/20/40 phút đặt trên thẻ sân khấu (màu --stage), SegmentedControl không có tông này"
+    },
+    {
+      "file": "src/modules/journey/renderer/pages/SessionCheckPage.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Ô lựa chọn có trạng thái chọn (đáp án): mẫu riêng của bài, không phải nút hành động"
+    },
+    {
+      "file": "src/modules/journey/renderer/pages/SessionPage.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Hàng chặng của đường buổi học: cả hàng là vùng bấm, có biểu tượng và trạng thái"
+    },
+    {
+      "file": "web/src/components/SessionMinutesPicker.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Bộ chọn 10/20/40 phút đặt trên thẻ sân khấu (màu --stage), SegmentedControl không có tông này"
+    },
+    {
+      "file": "web/src/screens/Session.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Hàng chặng của đường buổi học: cả hàng là vùng bấm, có biểu tượng và trạng thái"
+    },
+    {
+      "file": "web/src/screens/SessionCheck.tsx",
+      "counter": "rawButton",
+      "limit": 1,
+      "reason": "Ô lựa chọn có trạng thái chọn (đáp án): mẫu riêng của bài, không phải nút hành động"
     }
   ]
 }
