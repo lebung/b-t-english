@@ -341,7 +341,10 @@ export function recordRows(
 
 // Route desktop của mục kế hoạch → màn điện thoại
 export function phonePlanRoute(module: string, contentRef: string | null, title = ''): string {
-  const desktop = routeForPlanItem(module, contentRef, title)
+  return phoneRoute(routeForPlanItem(module, contentRef, title))
+}
+
+export function phoneRoute(desktop: string): string {
   if (desktop === '/vocabulary/review') return '/review'
   if (desktop.startsWith('/vocabulary')) return '/vocab'
   if (desktop.startsWith('/cinema')) return desktop.replace('/cinema', '/stories')

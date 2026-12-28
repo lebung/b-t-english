@@ -20,7 +20,6 @@ export interface Evidence {
   baseline?: number | null
 }
 export type Draft = Omit<Evidence, 'id' | 'at' | 'novel'>
-export type EvidenceState = 'verified' | 'reinforce' | 'stuck' | 'practiced'
 
 export function answer(
   source: string,
@@ -36,79 +35,12 @@ export function answer(
   return { source, skill, method, ref, target, score, basis, mode, outcome }
 }
 
-const objective = (e: Evidence) => e.basis === 'answer' || e.basis === 'junit' || e.basis === 'measurement'
-const failed = (e: Evidence) => e.outcome === 'wrong' || e.outcome === 'partial'
-function groups(events: readonly Evidence[], now = Infinity) {
-  const byTarget = new Map<string, Evidence[]>()
-  const ids = new Set<string>()
-  for (const e of events) {
-    if (ids.has(e.id) || !(Date.parse(e.at) <= now)) continue
-    ids.add(e.id)
-    const list = byTarget.get(e.target) ?? []
-    list.push(e)
-    byTarget.set(e.target, list)
-  }
-  for (const list of byTarget.values())
-    list.sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || a.id.localeCompare(b.id))
-  return byTarget
-}
-
-// Chỉ câu khác, đúng khách quan và muộn hơn mới gỡ lỗi.
-function unresolved(list: Evidence[]) {
-  const open: Evidence[] = []
-  let latest: Evidence | undefined
-  let other: Evidence | undefined
-  for (let i = list.length - 1; i >= 0; i--) {
-    const e = list[i]!
-    if (e.outcome === 'correct' && objective(e)) {
-      if (!latest) latest = e
-      else if (latest.ref !== e.ref && !other) other = e
-    }
-    if (failed(e)) {
-      const fix = latest?.ref === e.ref ? other : latest
-      if (!fix || Date.parse(fix.at) <= Date.parse(e.at)) open.push(e)
-    }
-  }
-  return open.reverse()
-}
-
-export function openMistakes(events: readonly Evidence[]): Evidence[] {
-  return [...groups(events).values()].flatMap(unresolved)
-}
-
-export function evidenceState(events: readonly Evidence[], now: Date): Map<string, EvidenceState> {
-  const result = new Map<string, EvidenceState>()
-  for (const [target, list] of groups(events, now.getTime())) {
-    const after = Date.parse(list[0]!.at) + 86_400_000
-    const open = unresolved(list)
-    const correct = list.filter((e) => e.outcome === 'correct' && objective(e))
-    const seen = new Set<string>()
-    const verified = list.some((e) => {
-      const first = !seen.has(e.ref)
-      seen.add(e.ref)
-      return first && e.novel && objective(e) && e.outcome === 'correct' && Date.parse(e.at) >= after
-    })
-    result.set(
-      target,
-      open.length > 1
-        ? 'stuck'
-        : open.length
-          ? 'reinforce'
-          : verified
-            ? 'verified'
-            : correct.length
-              ? 'reinforce'
-              : 'practiced',
-    )
-  }
-  return result
-}
-
 // Mẫu AI có thể chứa cả câu người học viết. Chỉ dùng mã để nối với sổ lỗi.
 export const patternKey = (category: string, pattern: string) =>
   `${category}:${pattern}`.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 200)
-export const patternId = (key: string) =>
-  'mistake:' + hashString(key).toString(36) + '-' + hashString([...key].reverse().join('')).toString(36)
+export const patternId = (key: string) => 'mistake:' + stableHash(key)
+export const stableHash = (key: string) =>
+  hashString(key).toString(36) + '-' + hashString([...key].reverse().join('')).toString(36)
 
 export function grammarAnswer(topic: string, exercise: { id: string; type: string }, correct: boolean): Draft {
   return answer(
@@ -223,7 +155,9 @@ export function production(
 // Người học xóa một lỗi khỏi danh sách: nhật ký chỉ thêm nên ghi một mốc, các lượt trước mốc không đếm nữa
 export const MISTAKE_RESET = 'mistake-reset'
 export function mistakeReset(key: string): Draft {
-  const id = patternId(key)
+  return mistakeResetById(patternId(key))
+}
+export function mistakeResetById(id: string): Draft {
   return { ...answer(MISTAKE_RESET, 'writing', 'write', id, id, null, 'self'), mistake: id }
 }
 

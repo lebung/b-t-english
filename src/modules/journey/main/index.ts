@@ -4,6 +4,7 @@ import { recordEvidence } from '../../../main/kernel/learner/evidence'
 import type { Kernel } from '../../../main/kernel'
 import type { IpcRouter } from '../../../main/ipc/router'
 import type { ModuleMain } from '../../types.main'
+import { MasteryService } from './mastery'
 import { AssessmentService } from './assessment'
 import { CourseService } from './course'
 import { PlanService } from './plan'
@@ -16,7 +17,7 @@ export function createJourneyServices(kernel: Kernel) {
   const roadmap = new RoadmapService(kernel)
   const course = new CourseService(kernel)
   const plan = new PlanService(kernel, roadmap, course, new VoaService(kernel))
-  return { assessment, roadmap, plan, course }
+  return { assessment, roadmap, plan, course, mastery: new MasteryService(kernel) }
 }
 
 // Module main của journey
@@ -24,7 +25,7 @@ export const journeyMain: ModuleMain = {
   id: 'journey',
   // Đăng ký các kênh IPC
   register(router: IpcRouter, kernel: Kernel) {
-    const { assessment, roadmap, plan, course } = createJourneyServices(kernel)
+    const { assessment, roadmap, plan, course, mastery } = createJourneyServices(kernel)
     const changed = (what: string) => kernel.push('data-changed', { module: 'journey', what })
 
     router.handle('journey:dashboard', () => {
@@ -32,6 +33,11 @@ export const journeyMain: ModuleMain = {
       return plan.dashboard(last ? { id: last.id, completedAt: last.completedAt, overall: last.overall } : null)
     })
     router.handle('journey:today', () => plan.todayPlan())
+    router.handle('journey:mastery', () => mastery.view().overview())
+    router.handle('journey:masteryTopic', ({ id }) => mastery.view().detail(id))
+    router.handle('journey:retry', ({ id }) => mastery.view().retry(id))
+    router.handle('journey:retryAnswer', ({ id, run, item, choice }) => mastery.retryAnswer(id, run, item, choice))
+    router.handle('journey:mistakeDismiss', ({ id }) => mastery.dismiss(id))
     router.handle('journey:session', () => plan.session())
     router.handle('journey:sessionMinutes', ({ minutes }) => plan.sessionMinutes(minutes))
     router.handle('journey:sessionSkip', ({ key }) => plan.sessionSkip(key))

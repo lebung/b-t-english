@@ -54,8 +54,19 @@ export function mistakeStats(db: AppDatabase, pattern: string) {
 }
 
 type Data = Record<string, unknown>
+// Chuyển cả lô qua biên WASM, tránh đọc từng ô của hàng chục nghìn lượt.
+function batch(db: AppDatabase, columns: string, from: string, params: string[] = []): Data[] {
+  const fields = columns
+    .split(' ')
+    .map((c) => "'" + c.split('.').at(-1) + "'," + c)
+    .join(',')
+  return JSON.parse(
+    db.value<string>(`SELECT json_group_array(json_object(${fields})) FROM ${from}`, params) ?? '[]',
+  ) as Data[]
+}
+
 // Khóa cục bộ phải theo sync_map cả sau khi khôi phục.
-function logRows(db: AppDatabase, tbl: LogTable): Evidence[] {
+function logRows(db: AppDatabase, tbl: LogTable, englishOnly: boolean): Evidence[] {
   if (!db.value("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", [tbl])) return []
   const pk = tbl === 'istqb_term_answers' || tbl === 'istqb_check_answers' ? 'seq' : 'id'
   const join =
@@ -64,27 +75,28 @@ function logRows(db: AppDatabase, tbl: LogTable): Evidence[] {
       : tbl === 'istqb_check_answers'
         ? ' JOIN istqb_reports v ON v.id=r.report_id'
         : ''
-  const extra =
-    tbl === 'review_logs'
-      ? ',v.word_key'
-      : tbl === 'istqb_check_answers'
-        ? ",v.kind||':'||v.subject||':'||v.version AS report_key"
-        : ''
+  const extra = tbl === 'istqb_check_answers' ? ",v.kind||':'||v.subject||':'||v.version AS report_key" : ''
   const device = db.value<string>("SELECT value FROM app_settings WHERE key='flag:cloud.deviceId'") ?? 'local'
-  const rows = db.all<Data>(
-    `SELECT r.*${extra},m.row_key FROM ${tbl} r ${join}
- LEFT JOIN sync_map m ON m.tbl=? AND m.local_id=CAST(r.${pk} AS TEXT)`,
-    [tbl],
-  )
+  const from = `${tbl} r ${join}
+ LEFT JOIN sync_map m ON m.tbl=? AND m.local_id=CAST(r.${pk} AS TEXT)`
+  const filter = englishOnly && tbl === 'lesson_attempts' ? " WHERE r.module IN ('ielts','speaking','voa')" : ''
+  const rows =
+    tbl === 'review_logs'
+      ? batch(db, 'r.id v.word_key r.rating r.state_before r.reviewed_at m.row_key', from, [tbl])
+      : db.all<Data>(`SELECT r.*${extra},m.row_key FROM ${from}${filter}`, [tbl])
   return rows.flatMap((d) =>
     logEvidence(tbl, tbl === 'istqb_attempts' ? String(d.id) : String(d.row_key ?? device + ':' + d[pk]), d),
   )
 }
 
-export function readEvidence(db: AppDatabase): Evidence[] {
+export function readEvidence(db: AppDatabase, englishOnly = false): Evidence[] {
   return [
-    ...db.all<Data>('SELECT * FROM evidence_events').map(fromRow),
-    ...logTables.flatMap((tbl) => logRows(db, tbl)),
+    ...batch(
+      db,
+      'id at mode skill method source ref target outcome score basis novel mistake baseline',
+      englishOnly ? "evidence_events WHERE mode='english'" : 'evidence_events',
+    ).map(fromRow),
+    ...logTables.flatMap((tbl) => (englishOnly && tbl.startsWith('istqb') ? [] : logRows(db, tbl, englishOnly))),
   ]
 }
 

@@ -185,7 +185,7 @@ export class PlanService {
   private state() {
     const { date, lessons } = this.todayPlan()
     const rows = lessons.map((l) => ({ ...l, key: lessonNaturalKey(date, l.module, l.contentRef, l.title) }))
-    const history = checkHistory(date, readEvidence(this.k.db))
+    const history = checkHistory(date, readEvidence(this.k.db, true))
     return { ...sessionView(date, this.minutes(date), rows, history), history }
   }
 
