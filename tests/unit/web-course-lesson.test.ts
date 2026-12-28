@@ -9,6 +9,7 @@ import {
   gradedSteps,
   lessonRng,
   lessonStepInput,
+  openLessonStep,
   LESSON_PROGRESS_MAX,
   parseLessonProgress,
   putLessonProgress,
@@ -122,6 +123,32 @@ describe('tiến độ trong bài (kho key-value)', () => {
 })
 
 describe('giáo trình thật (dữ liệu đi kèm)', () => {
+  it('tải câu theo bài, giữ thứ tự cũ và vị trí đang làm kể cả khi chưa có âm thanh', async () => {
+    const { syllabus, checks } = await jcontent.loadSyllabus()
+    const { lookup } = await jcontent.loadLibrary()
+    for (const id of ['a1-basic-greetings', 'a2-some-any'])
+      for (const audio of [true, false]) {
+        const before = buildLessonSteps(lessonStepInput(syllabus, id, lookup, audio)!)
+        const after = buildLessonSteps(lessonStepInput(syllabus, id, lookup, audio, checks)!)
+        const quiz = after.at(-1)
+        if (quiz?.kind !== 'quiz') throw new Error(id)
+        expect([...after.slice(0, -1), { ...quiz, items: quiz.items.slice(0, -2) }]).toEqual(before)
+        expect(quiz.items.slice(-2).map((q) => q.checkId)).toEqual(
+          checks.filter((q) => q.lessonId === id).map((q) => q.id),
+        )
+        const saved = {
+          step: before.length - 1,
+          item: 1,
+          done: before.slice(0, -1).map((s) => s.kind),
+          correct: 1,
+          answered: 2,
+          at: '',
+        }
+        const progress = parseLessonProgress(JSON.stringify({ [id]: saved }))[id]!
+        expect(openLessonStep(after, progress, saved.step)).toEqual(saved)
+      }
+  })
+
   it('mọi bài có ít nhất 3 bước, 2 bước chấm điểm; gần như mọi bài có 3 bước chấm điểm', async () => {
     const { syllabus } = await jcontent.loadSyllabus()
     const lib = await jcontent.loadLibrary()

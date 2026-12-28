@@ -2,9 +2,10 @@
 import grammar from '../content/grammar.json'
 import listening from '../content/listening.json'
 import reading from '../content/reading.json'
+import lessonChecks from '../content/lesson-checks.json'
 import syllabus from '../content/packs/sprigo-en-syllabus/syllabus.json'
 import vocab from '../content/packs/cefr-vocab/words.json'
-import { answer, openMistakes, type Evidence } from '@shared/evidence'
+import { answer, lessonCheckRef, openMistakes, type Evidence } from '@shared/evidence'
 import type { SessionLeg, SessionCheck, SessionCheckItem } from '@shared/session'
 import { hashString, parseDateKey } from './dates'
 import { shuffled, rngFor } from './shuffle'
@@ -70,6 +71,11 @@ for (const [skill, lessons] of [
     })
 }
 
+for (const q of lessonChecks) {
+  const { skill, ref, target } = lessonCheckRef(q.lessonId, q.id)
+  register(q.lessonId, skill, ref, target, q.prompt, q.options, q.answerIndex, q.explanationVi, q.explanationEn)
+}
+
 const lessons = syllabus.flatMap((level) => level.units.flatMap((unit) => unit.lessons))
 const words = new Map(vocab.words.filter((w) => w.vi.length).map((w) => [w.w.toLowerCase(), w]))
 const wordById = new Map([...words.keys()].map((w) => [hashString('vocabulary:meaning:' + w).toString(36), w]))
@@ -131,14 +137,19 @@ function candidates(date: string, legs: SessionLeg[], past: Evidence[]) {
   const include = (items: Question[]) => items.forEach((q) => pool.set(q.id, q))
   for (const { module, contentRef } of legs) {
     if (!contentRef) continue
+    include(byLesson.get(contentRef) ?? [])
     if (module === 'journey') {
       const lesson = lessons.find((l) => l.id === contentRef)
       for (const w of lesson?.vocabulary ?? []) include(wordQuestion(w))
-    } else include(byLesson.get(contentRef) ?? [])
+    }
   }
   for (const e of openMistakes(past)) {
     if (e.target.startsWith('word:')) include(wordQuestion(e.target.slice(5)))
-    else if (e.target.startsWith('grammar:') || e.target.startsWith('reading:'))
+    else if (
+      e.target.startsWith('grammar:') ||
+      e.target.startsWith('reading:') ||
+      /^course:[^:]+:reading$/.test(e.target)
+    )
       include(byLesson.get(e.target.split(':')[1]!) ?? [])
     else if (e.target === 'listening:gist') include(byLesson.get(e.ref.split(':')[0]!) ?? [])
   }

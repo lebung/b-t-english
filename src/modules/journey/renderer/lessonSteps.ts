@@ -1,10 +1,11 @@
 // Phiên học của một bài giáo trình (PLAN UX 4.1): dựng các bước làm được ngay trong bài từ dữ liệu sẵn có
-// (danh sách từ kèm nghĩa, câu mẫu ngữ pháp), không cần nội dung mới. Không có React để test bằng Node.
+// (danh sách từ kèm nghĩa, câu mẫu ngữ pháp, câu tình huống).
 // Thứ tự bước: học từ → nghe và chọn → nói theo mẫu → câu hỏi nhanh. Bài thiếu dữ liệu cho bước nào thì bỏ bước đó.
 // Tiến độ từng bước lưu trên máy (localStorage, kho key-value của giao diện), không đổi schema hay đồng bộ:
 // khóa `lq.course.steps.<id bài>`, giá trị JSON `{ v: 1, done: ['words', …], quiz?, listen?, at }`.
 import { firstUnfinishedStep, type LessonScore } from '@shared/lessonResult'
 import { rngFor, shuffled } from '@core/shuffle'
+import type { LessonCheck } from '@shared/courseLesson'
 
 export type LessonStepKind = 'words' | 'listen' | 'speak' | 'quiz'
 
@@ -13,6 +14,7 @@ export const LESSON_STEP_ORDER: readonly LessonStepKind[] = ['words', 'listen', 
 /** Dữ liệu bài cần để dựng bước (một phần của CourseLessonDetail). */
 export interface LessonStepSource {
   id: string
+  checks?: readonly LessonCheck[]
   grammar: readonly string[]
   vocabulary: readonly { word: string; ipa: string | null; meaningVi: string | null }[]
 }
@@ -26,6 +28,7 @@ export interface LearnCard {
 
 /** Câu chọn một: `answer` là chỉ số trong `options`. */
 export interface ChoiceItem {
+  check?: LessonCheck
   /** Nghe: chữ được đọc; câu hỏi nhanh: từ cần hỏi nghĩa */
   prompt: string
   options: string[]
@@ -44,7 +47,7 @@ export type LessonStep =
   | { kind: 'listen'; items: ChoiceItem[] }
   | { kind: 'speak'; lines: string[] }
   | { kind: 'quiz'; mode: 'meaning'; items: ChoiceItem[] }
-  | { kind: 'quiz'; mode: 'order'; items: OrderItem[] }
+  | { kind: 'quiz'; mode: 'order'; items: OrderItem[]; checks?: ChoiceItem[] }
 
 /** Tên bước và lời nút (cùng lời trên hai nền tảng). */
 export const LESSON_STEP_TEXT = {
@@ -119,12 +122,20 @@ export function buildLessonSteps(src: LessonStepSource): LessonStep[] {
   const meaningOf = new Map<string, string>()
   for (const w of words) if (w.meaningVi?.trim()) meaningOf.set(w.word, shortMeaning(w.meaningVi))
   const meanings = [...new Set(meaningOf.values())]
+  const checks = (src.checks ?? [])
+    .filter((q) => q.lessonId === src.id)
+    .map((check): ChoiceItem => ({
+      check,
+      prompt: check.prompt,
+      options: [...check.options],
+      answer: check.answerIndex,
+    }))
   if (meanings.length >= 2) {
     const asked = shuffled([...meaningOf.keys()], rng).slice(0, STEP_LIMITS.quiz)
     steps.push({
       kind: 'quiz',
       mode: 'meaning',
-      items: asked.map((w) => choiceItem(w, meaningOf.get(w) as string, meanings, rng)),
+      items: [...asked.map((w) => choiceItem(w, meaningOf.get(w) as string, meanings, rng)), ...checks],
     })
   } else {
     const orderable = sentences.filter((s) => sentenceTokens(s).length >= 3).slice(0, STEP_LIMITS.order)
@@ -132,6 +143,7 @@ export function buildLessonSteps(src: LessonStepSource): LessonStep[] {
       steps.push({
         kind: 'quiz',
         mode: 'order',
+        checks,
         items: orderable.map((sentence) => {
           const tokens = sentenceTokens(sentence)
           let mixed = shuffled(tokens, rng)
@@ -141,6 +153,7 @@ export function buildLessonSteps(src: LessonStepSource): LessonStep[] {
           return { sentence, tokens: mixed }
         }),
       })
+    else if (checks.length) steps.push({ kind: 'quiz', mode: 'meaning', items: checks })
   }
   return steps
 }

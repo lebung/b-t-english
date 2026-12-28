@@ -107,7 +107,7 @@ function Pattern({ text }: { text: string }) {
 
 const loadBoth = async () => {
   const [course, library] = await Promise.all([loadSyllabus(), loadLibrary()])
-  return { syllabus: course.syllabus, library }
+  return { syllabus: course.syllabus, library, checks: course.checks }
 }
 
 const STEP_ICON: Record<LessonStepKind, LucideIcon> = { learn: BookOpen, listen: Ear, build: Puzzle, quiz: ListChecks }
@@ -200,7 +200,13 @@ export default function Lesson() {
   }, [cache, content.data, id])
   const steps = useMemo(() => {
     if (!content.data) return []
-    const input = lessonStepInput(content.data.syllabus, id, content.data.library.lookup, canSpeak())
+    const input = lessonStepInput(
+      content.data.syllabus,
+      id,
+      content.data.library.lookup,
+      canSpeak(),
+      content.data.checks,
+    )
     return input ? buildLessonSteps(input) : []
   }, [content.data, id])
   const d = detail.d

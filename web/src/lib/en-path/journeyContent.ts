@@ -1,6 +1,7 @@
 // Nội dung lớn của lộ trình (đề xếp lớp, giáo trình Sprigo, thư viện bài): chỉ tải khi màn journey cần
 // Chỉ các màn trong screens/en/journey import file này (tách chunk riêng, không vào bundle chính)
 import type { AssessmentItem, Cefr } from '@shared/content'
+import type { LessonCheck } from '@shared/courseLesson'
 import { AssessmentItemSchema, CEFR_LEVELS } from '@shared/content'
 import type { CefrWord, SyllabusPack } from '@shared/packs'
 import { SyllabusPackSchema } from '@shared/packs'
@@ -63,13 +64,15 @@ export const loadAssessmentBank = once(async (): Promise<AssessmentItem[]> => {
 export interface CourseContent {
   syllabus: SyllabusPack
   meta: { source: string; license: string }
+  checks: LessonCheck[]
 }
 
 // Giáo trình Sprigo A1–C2
 export const loadSyllabus = once(async (): Promise<CourseContent> => {
-  const [s, m] = await Promise.all([
+  const [s, m, c] = await Promise.all([
     import('@content/packs/sprigo-en-syllabus/syllabus.json'),
     import('@content/packs/sprigo-en-syllabus/pack.json'),
+    import('@content/lesson-checks.json'),
   ])
   const parsed = SyllabusPackSchema.safeParse(def(s))
   if (!parsed.success) throw new Error('Dữ liệu khóa học bị lỗi. Hãy cập nhật ứng dụng.')
@@ -77,6 +80,7 @@ export const loadSyllabus = once(async (): Promise<CourseContent> => {
   return {
     syllabus: parsed.data,
     meta: { source: meta.source ?? 'https://github.com/ozerozdas/sprigo', license: meta.license ?? 'MIT' },
+    checks: def<LessonCheck[]>(c),
   }
 })
 

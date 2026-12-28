@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { CefrSchema } from '@shared/content'
 import { channel, clampedNumber, NoInput, type ChannelDef } from '@shared/ipc'
 import type { Cefr } from '@shared/content'
+import type { LessonCheck } from '@shared/courseLesson'
 import type {
   AssessmentResult,
   AssessmentItemView,
@@ -158,6 +159,7 @@ export interface CourseWord {
 
 export interface CourseLessonDetail {
   id: string
+  checks: LessonCheck[]
   cefr: Cefr
   title: string
   description: string | null
@@ -259,7 +261,7 @@ export const journeyContract = {
       id: LessonId,
       run: z.uuid(),
       step: z.enum(['words', 'listen', 'speak', 'quiz', 'build']),
-      item: z.number().int().min(0).max(500),
+      item: z.union([z.number().int().min(0).max(500), LessonId]),
       correct: z.boolean().nullable(),
     }),
   ),

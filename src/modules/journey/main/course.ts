@@ -3,6 +3,7 @@ import { recordEvidence } from '../../../main/kernel/learner/evidence'
 // Lộ trình khóa học từ giáo trình Sprigo (MIT); hoàn thành bài lưu trong lesson_attempts
 import packJson from '@content/packs/sprigo-en-syllabus/pack.json'
 import syllabusJson from '@content/packs/sprigo-en-syllabus/syllabus.json'
+import checks from '@content/lesson-checks.json'
 import type { Cefr } from '@shared/content'
 import {
   PackMetaSchema,
@@ -215,6 +216,7 @@ export class CourseService {
     })
     return {
       id: l.id,
+      checks: checks.filter((q) => q.lessonId === l.id),
       cefr: l.cefr,
       title: l.title,
       description: l.description,
