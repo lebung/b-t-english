@@ -16,6 +16,8 @@ import {
   Swords,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef } from 'react'
+import { sessionStats } from '@shared/sessionUi'
+import { sessionOf } from '../../../lib/en-path/session'
 import { useNavigate } from 'react-router-dom'
 import { localDateKey } from '@core/dates'
 import { usePageTitle } from '../../../components/Page'
@@ -80,6 +82,8 @@ export default function Dashboard() {
       due,
       profile: profileOf(cache),
       plan: summarizePlan(date, planItems(cache, date)),
+      // Cùng cách đếm với trang Hôm nay: tính cả chặng kiểm tra
+      session: sessionStats(sessionOf(cache, now)),
       skills: levels,
       cont: continueItem(cache),
       roadmap: roadmapBrief(cache, date),
@@ -116,9 +120,8 @@ export default function Dashboard() {
 
   if (!data) return <LoadingState />
 
-  const { plan, profile } = data
-  const active = plan.lessons.filter((l) => l.status !== 'skipped')
-  const allDone = plan.doneCount > 0 && plan.doneCount === active.length
+  const { session, plan, profile } = data
+  const allDone = session.isDone
   const tip = tipForDate(today)
   const T = PROGRESS_ROLE_TEXT.vi
   const firstRun = firstRunPlan({
@@ -229,10 +232,10 @@ export default function Dashboard() {
         <ListCard className="mt-3">
           <RowLink to="/">
             <span className="block text-body font-semibold" data-testid="journey-today">
-              {T.todayPlan} · Đã xong {plan.doneCount}/{active.length}
+              Buổi học hôm nay · Đã xong {session.doneCount}/{session.totalCount}
             </span>
             <span className="block text-caption text-muted">
-              {allDone ? 'Đã xong kế hoạch hôm nay' : `khoảng ${plan.totalMinutes} phút`} · {T.openToday}
+              {allDone ? 'Đã xong buổi học hôm nay' : `khoảng ${session.totalMinutes} phút`} · {T.openToday}
             </span>
           </RowLink>
         </ListCard>

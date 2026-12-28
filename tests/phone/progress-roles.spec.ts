@@ -86,8 +86,8 @@ test('Hành trình: kế hoạch dài hạn, giáo trình và lưới kỹ năng
   await phone.open('/journey')
   await expect(page.getByTestId('journey-roadmap')).toBeVisible()
   await expect(page.getByText('Kỹ năng của bạn')).toBeVisible()
-  // Hai mục: mục thứ ba không còn vừa số phút mỗi ngày (kế hoạch 2.0, GĐ1)
-  await expect(page.getByTestId('journey-today')).toHaveText('Kế hoạch hôm nay · Đã xong 0/2')
+  // Buổi 20 phút: ôn thẻ, giáo trình, nói, kiểm tra; cùng số với trang Hôm nay
+  await expect(page.getByTestId('journey-today')).toHaveText('Buổi học hôm nay · Đã xong 0/4')
   await expect(page.getByText('Nhiệm vụ hằng ngày')).toHaveCount(0)
   await expect(page.getByText('thẻ cần ôn', { exact: true })).toHaveCount(0)
   await expect(page.getByText(/Tuần này \(phút học\)/)).toHaveCount(0)
