@@ -335,6 +335,8 @@ export function feedbackRows(
     created_at: s.createdAt,
   }
   const data = { ...old, feedback: JSON.stringify(feedback), provider: 'gemini' }
+  // Nhận xét lại cùng một phiên: chỉ thay nhận xét, không đếm lỗi lần nữa
+  const again = !!old.feedback
   const mistakes = mistakePatterns
     .filter((p) => ['grammar', 'vocabulary', 'pronunciation'].includes(p.category))
     .slice(0, 3)
@@ -343,13 +345,13 @@ export function feedbackRows(
       rowOf('speaking_sessions', s.key, data, now),
       ...evidenceRows(
         cache,
-        [production('speaking', s.promptId ?? s.mode, 'ai', sessionScore(s.measured, feedback))],
+        again ? [] : [production('speaking', s.promptId ?? s.mode, 'ai', sessionScore(s.measured, feedback))],
         now,
         s.key + ':feedback',
       ),
       ...mistakeRows(
         cache,
-        mistakes.map((m) => ({
+        (again ? [] : mistakes).map((m) => ({
           ...m,
           draft: answer(
             'speaking-error',

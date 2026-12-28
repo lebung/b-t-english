@@ -59,11 +59,16 @@ export function resetModeLocally(k: Kernel, mode: AppMode, opts: { dropOutbox: b
       if (hit.length) n += k.db.run(`DELETE FROM ${t} WHERE module IN (${hit.map(() => '?').join(', ')})`, hit).changes
     }
     if (have.has('evidence_events')) {
-      n += k.db.run('DELETE FROM evidence_events WHERE mode=?', [mode]).changes
-      if (opts.dropOutbox)
+      // Bỏ hàng chờ của đúng chế độ này (cả dấu xóa do lệnh dưới sinh ra), giữ dấu xóa đang chờ của chế độ khác
+      const drop = opts.dropOutbox && have.has('sync_outbox')
+      if (drop)
         k.db.run(
-          "DELETE FROM sync_outbox WHERE tbl='evidence_events' AND nat_key NOT IN (SELECT id FROM evidence_events)",
+          "DELETE FROM sync_outbox WHERE tbl='evidence_events' AND nat_key IN (SELECT id FROM evidence_events WHERE mode=?)",
+          [mode],
         )
+      const last = drop ? (k.db.value<number>('SELECT MAX(id) FROM sync_outbox') ?? 0) : 0
+      n += k.db.run('DELETE FROM evidence_events WHERE mode=?', [mode]).changes
+      if (drop) k.db.run("DELETE FROM sync_outbox WHERE tbl='evidence_events' AND id>?", [last])
     }
     // Giữ hàng chờ và ánh xạ ID của chế độ chưa xóa.
     for (const t of [...MODE_TABLES[mode], ...SHARED_MODULE_TABLES]) {

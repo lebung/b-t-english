@@ -203,6 +203,13 @@ export function production(
   }
 }
 
+// Người học xóa một lỗi khỏi danh sách: nhật ký chỉ thêm nên ghi một mốc, các lượt trước mốc không đếm nữa
+export const MISTAKE_RESET = 'mistake-reset'
+export function mistakeReset(key: string): Draft {
+  const id = patternId(key)
+  return { ...answer(MISTAKE_RESET, 'writing', 'write', id, id, null, 'self'), mistake: id }
+}
+
 export interface MistakeStats {
   total: number
   baseline: number

@@ -1,4 +1,12 @@
-import { mistakeDraft, patternId, patternKey, mistakeTotal, type Draft } from '@shared/evidence'
+import {
+  MISTAKE_RESET,
+  mistakeDraft,
+  mistakeReset,
+  patternId,
+  patternKey,
+  mistakeTotal,
+  type Draft,
+} from '@shared/evidence'
 import { mistakeStats, recordEvidence } from './evidence'
 // Mô hình người học: hồ sơ, CEFR từng kỹ năng, mục tiêu, bộ nhớ lỗi lặp lại
 import type { Cefr } from '@shared/content'
@@ -297,7 +305,12 @@ export class LearnerService {
     const totals = new Map(
       this.db
         .all<{ mistake: string; total: number; baseline: number }>(
-          'SELECT mistake,COUNT(*) AS total,MAX(baseline) AS baseline FROM evidence_events WHERE mistake IS NOT NULL GROUP BY mistake',
+          `WITH reset AS (SELECT mistake AS m, MAX(at) AS t FROM evidence_events
+             WHERE mistake IS NOT NULL AND source=? GROUP BY mistake)
+           SELECT mistake,COUNT(*) AS total,COALESCE(MAX(baseline),0) AS baseline
+           FROM evidence_events LEFT JOIN reset ON reset.m=mistake
+           WHERE mistake IS NOT NULL AND source<>? AND at>COALESCE(reset.t,'') GROUP BY mistake`,
+          [MISTAKE_RESET, MISTAKE_RESET],
         )
         .map((s) => [s.mistake, s]),
     )
@@ -326,7 +339,12 @@ export class LearnerService {
   }
 
   deleteMistake(id: number): void {
-    this.db.run('DELETE FROM learner_mistakes WHERE id = ?', [id])
+    this.db.transaction(() => {
+      const key = this.db.value<string>('SELECT pattern_key FROM learner_mistakes WHERE id = ?', [id])
+      if (!key) return
+      recordEvidence(this.db, this.now().toISOString(), mistakeReset(key))
+      this.db.run('DELETE FROM learner_mistakes WHERE id = ?', [id])
+    })
   }
 
   // Hồ sơ gọn đưa vào mọi prompt AI (chỉ tên hiển thị và sở thích, không dữ liệu cá nhân khác)

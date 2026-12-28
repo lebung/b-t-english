@@ -1,4 +1,4 @@
-import { patternId } from './evidence'
+import { MISTAKE_RESET, patternId } from './evidence'
 
 interface Row {
   tbl: string
@@ -13,7 +13,12 @@ interface Row {
 export async function mergePendingMistakes(client: { json<T>(path: string): Promise<T> }, cursor: number, rows: Row[]) {
   const pending = new Map<string, string>()
   for (const r of rows)
-    if (r.tbl === 'evidence_events' && !r.deleted && typeof r.data.mistake === 'string')
+    if (
+      r.tbl === 'evidence_events' &&
+      !r.deleted &&
+      typeof r.data.mistake === 'string' &&
+      r.data.source !== MISTAKE_RESET
+    )
       pending.set(r.row_key, r.data.mistake)
   if (!pending.size) return
   const counters = rows.filter((r) => r.tbl === 'learner_mistakes' && !r.deleted)

@@ -6,7 +6,14 @@ import type { TrackFile } from '@modules/code/shared/track'
 import type { OrderStep } from '@modules/code/shared/types'
 import { activityRows } from '../progress'
 import type { PushRow } from '../sync'
-import { methodsOf } from './content'
+import { methodsOf, PRACTICE, TRACK } from './content'
+
+/** Đích học của một bài Java: khái niệm đầu của bài, giống máy tính, để hai nền tảng gỡ lỗi cho nhau */
+export const javaTarget = (slug: string) =>
+  'java:' +
+  (TRACK.exercises.find((e) => e.slug === slug)?.concepts[0] ??
+    PRACTICE.find((e) => e.slug === slug)?.practices[0] ??
+    slug)
 
 export interface ParsonsItem {
   kind: 'order'

@@ -1,4 +1,4 @@
-import { answer, patternId, patternKey } from '@shared/evidence'
+import { answer, mistakeReset, patternId, patternKey } from '@shared/evidence'
 import { evidenceRows, mistakeCounts, withMistakes } from '../evidence'
 // Hội thoại gia sư đồng bộ với desktop: tutor_conversations, tutor_messages (mang conversation_key), learner_mistakes
 // Cột theo bảng SQLite của desktop; sửa lỗi/từ mới của tin trên điện thoại đi kèm dòng (desktop bỏ cột lạ)
@@ -343,7 +343,9 @@ export function mistakes(cache: SyncCache | null): Mistake[] {
 // Xóa một lỗi khỏi bộ nhớ lỗi
 export function deleteMistakeRows(cache: SyncCache | null, key: string, now: Date): PushRow[] {
   const cur = cache?.rows.learner_mistakes?.[key]
-  return cur && !cur.deleted ? [rowOf('learner_mistakes', key, cur.data, now, true)] : []
+  return cur && !cur.deleted
+    ? [rowOf('learner_mistakes', key, cur.data, now, true), ...evidenceRows(cache, [mistakeReset(key)], now)]
+    : []
 }
 
 // Chuyển chat cũ (chỉ lưu trên máy) thành một hội thoại đồng bộ

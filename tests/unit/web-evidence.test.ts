@@ -10,6 +10,7 @@ import {
   type PushRow,
 } from '../../web/src/lib/sync'
 import { evidenceRows, mistakeCounts, prepareEvidence, readEvidence, withMistakes } from '../../web/src/lib/evidence'
+import { deleteMistakeRows } from '../../web/src/lib/en-path/tutor'
 import { withoutMode } from '../../web/src/lib/reset'
 import { answer, patternKey } from '@shared/evidence'
 import { mergePendingMistakes } from '@shared/mistakeSync'
@@ -119,4 +120,15 @@ it('PWA cũ lọc bảng lạ, nâng cấp kéo bù từ 0 không lùi con trỏ
   expect(paths[2]).toContain('seq=gt.3&tbl=in.(evidence_events)')
   expect(readEvidence(result.cache)).toHaveLength(2)
   expect(result.cache.cursor).toBe(10)
+})
+
+it('xóa một lỗi rồi mắc lại thì đếm từ 1, không sống lại tổng cũ', () => {
+  const t = (s: number) => new Date(now.getTime() + s * 1000)
+  let cache = applyRows(start, withMistakes(start, [mistake, mistake], t(1)))
+  expect(mistakeCounts(cache)(key, Number(cache.rows.learner_mistakes![key]!.data.count))).toBe(5)
+  cache = applyRows(cache, deleteMistakeRows(cache, key, t(2)))
+  expect(cache.rows.learner_mistakes![key]).toBeUndefined()
+  cache = applyRows(cache, withMistakes(cache, [mistake], t(3)))
+  expect(cache.rows.learner_mistakes![key]!.data.count).toBe(1)
+  expect(mistakeCounts(cache)(key, 1)).toBe(1)
 })

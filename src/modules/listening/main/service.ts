@@ -36,7 +36,7 @@ export interface SubmitInput {
   total: number
   speed: number
   durationSec?: number
-  lines?: { line: number; accuracy: number; attempts: number; revealed?: boolean }[]
+  lines?: { line: number; accuracy: number; attempts: number; revealed?: boolean; measured?: boolean }[]
 }
 
 // Track do AI tạo, lưu trong DB

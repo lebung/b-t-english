@@ -1,5 +1,5 @@
 import type { AppDatabase } from '../../db/database'
-import { type Draft, type Evidence, type MistakeStats, stamp } from '@shared/evidence'
+import { type Draft, type Evidence, type MistakeStats, MISTAKE_RESET, stamp } from '@shared/evidence'
 import { fromRow, logEvidence, logTables, markNovel, type LogTable } from '@shared/evidenceLogs'
 
 export function recordEvidence(db: AppDatabase, at: string, draft: Draft, id: string = crypto.randomUUID()) {
@@ -40,8 +40,9 @@ export function recordEvidence(db: AppDatabase, at: string, draft: Draft, id: st
 
 export function mistakeStats(db: AppDatabase, pattern: string) {
   return db.get<MistakeStats>(
-    'SELECT COUNT(*) AS total, COALESCE(MAX(baseline),0) AS baseline FROM evidence_events WHERE mistake=?',
-    [pattern],
+    `SELECT COUNT(*) AS total, COALESCE(MAX(baseline),0) AS baseline FROM evidence_events
+     WHERE mistake=? AND source<>? AND at>COALESCE((SELECT MAX(at) FROM evidence_events WHERE mistake=? AND source=?),'')`,
+    [pattern, MISTAKE_RESET, pattern, MISTAKE_RESET],
   )!
 }
 

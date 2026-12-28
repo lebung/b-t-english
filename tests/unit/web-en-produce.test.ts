@@ -1,4 +1,5 @@
 // Nhóm en-produce trên điện thoại (Viết, Nói, IELTS): logic thuần, dòng lưu như desktop
+import { prepareEvidence } from '../../web/src/lib/evidence'
 import { describe, expect, it } from 'vitest'
 import { type WritingPrompt } from '../../src/shared/content'
 import { applyRows, emptyCache, type SyncCache, type PushRow } from '../../web/src/lib/sync'
@@ -198,6 +199,10 @@ describe('Viết', () => {
       expect(mistakes.map((r) => r.data.pattern)).toEqual(['third person -s', 'i → I'])
       const again = feedbackRows(applyRows(cache, rows), s, feedback, NOW).filter((r) => r.tbl === 'learner_mistakes')
       expect(again[0]!.data.count).toBe(2)
+      // Bài đã có nhận xét: nhận xét lại vẫn lưu được, không ghi thêm lỗi
+      const done = applyRows(cache, rows)
+      const second = prepareEvidence(done, feedbackRows(done, submissions(done)[0]!, feedback, NOW))
+      expect(second.map((r) => r.tbl)).toEqual(['writing_submissions'])
     })
 
     it('records XP, activity and skill progress like progress.record', () => {

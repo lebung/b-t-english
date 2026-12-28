@@ -6,7 +6,14 @@ import { useMemo, useRef, useState } from 'react'
 import type { TrackFile } from '@modules/code/shared/track'
 import { CodeBlock } from '../../../components/Markdown'
 import { Button, Card, Chip, Empty, ProgressBar, cx } from '../../../components/ui'
-import { checkDrillOrder, drillActivityRows, drillFor, type BugItem, type DrillItem } from '../../../lib/course/drill'
+import {
+  checkDrillOrder,
+  drillActivityRows,
+  drillFor,
+  javaTarget,
+  type BugItem,
+  type DrillItem,
+} from '../../../lib/course/drill'
 import { useApp } from '../../../store'
 import { NumberedCode, Parsons } from './parts'
 
@@ -189,7 +196,7 @@ export function Drill({ slug, name, exemplar }: { slug: string; name: string; ex
       'java',
       'choose',
       slug + ':' + item.id,
-      'java:' + slug,
+      javaTarget(slug),
       Number(ok),
       'answer',
       'code',

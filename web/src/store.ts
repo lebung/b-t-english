@@ -143,6 +143,46 @@ async function adoptAccountUi(get: Get, set: SetFn) {
 
 const uuid = () => crypto.randomUUID()
 
+let pushTail: Promise<void> = Promise.resolve()
+
+// Một lượt gửi hàng đợi; gọi qua push() để không chạy chồng
+async function pushOnce(get: () => AppState, set: (p: Partial<AppState>) => void): Promise<void> {
+  const { userId, queue } = get()
+  if (!userId || !queue.length || !get().online) return
+  const device = await ensureDevice(client, kv, userId, {
+    name: `Web – ${navigator.userAgent.includes('Mobile') ? 'điện thoại' : 'trình duyệt'}`,
+    appVersion: APP_VERSION,
+  })
+  const batch = queue.map((r) => ({ ...r }))
+  const originals = new Map(batch.map((r, i) => [r, queue[i]!]))
+  await mergePendingMistakes(client, get().cache?.cursor ?? 0, batch)
+  if (get().userId !== userId) return
+  // Giữ tổng đã gộp khi máy chủ mới nhận được một phần hàng đợi.
+  const updates = new Map<PushRow, PushRow>()
+  for (const r of batch) {
+    const original = originals.get(r)!
+    if (original.data !== r.data) updates.set(original, r)
+  }
+  if (updates.size) {
+    const { queue: current, cache } = get()
+    const pending = current.map((r) => updates.get(r) ?? r)
+    const changed = current.flatMap((r) => updates.get(r) ?? [])
+    const merged = cache && applyRows(cache, changed)
+    set({ queue: pending, cache: merged })
+    if (merged) void saveCache(merged)
+    saveQueue(kv, userId, pending)
+  }
+  const res = await flushQueue(client, batch, device)
+  if (get().userId !== userId) return
+  if (res.deviceRejected) kv.remove(deviceKey(userId))
+  // Dòng thêm vào trong lúc đẩy vẫn ở lại hàng đợi
+  const sentIds = new Set(batch.slice(0, res.sent).map((r) => `${r.tbl}\u0000${r.row_key}\u0000${r.client_updated_at}`))
+  const rest = get().queue.filter((r) => !sentIds.has(`${r.tbl}\u0000${r.row_key}\u0000${r.client_updated_at}`))
+  set({ queue: rest })
+  saveQueue(kv, userId, rest)
+  if (res.error) throw res.error
+}
+
 // Store chính của app
 export const useApp = create<AppState>((set, get) => ({
   phase: 'boot',
@@ -218,43 +258,11 @@ export const useApp = create<AppState>((set, get) => ({
   },
 
   // Gửi hàng đợi lên server qua sync_push
+  // Nối tiếp nhau: hai lượt đẩy chồng nhau có thể gộp cùng một bộ đếm lỗi rồi ghi đè bản nhỏ hơn lên máy chủ
   async push() {
-    const { userId, queue } = get()
-    if (!userId || !queue.length || !get().online) return
-    const device = await ensureDevice(client, kv, userId, {
-      name: `Web – ${navigator.userAgent.includes('Mobile') ? 'điện thoại' : 'trình duyệt'}`,
-      appVersion: APP_VERSION,
-    })
-    const batch = queue.map((r) => ({ ...r }))
-    const originals = new Map(batch.map((r, i) => [r, queue[i]!]))
-    await mergePendingMistakes(client, get().cache?.cursor ?? 0, batch)
-    if (get().userId !== userId) return
-    // Giữ tổng đã gộp khi máy chủ mới nhận được một phần hàng đợi.
-    const updates = new Map<PushRow, PushRow>()
-    for (const r of batch) {
-      const original = originals.get(r)!
-      if (original.data !== r.data) updates.set(original, r)
-    }
-    if (updates.size) {
-      const { queue: current, cache } = get()
-      const pending = current.map((r) => updates.get(r) ?? r)
-      const changed = current.flatMap((r) => updates.get(r) ?? [])
-      const merged = cache && applyRows(cache, changed)
-      set({ queue: pending, cache: merged })
-      if (merged) void saveCache(merged)
-      saveQueue(kv, userId, pending)
-    }
-    const res = await flushQueue(client, batch, device)
-    if (get().userId !== userId) return
-    if (res.deviceRejected) kv.remove(deviceKey(userId))
-    // Dòng thêm vào trong lúc đẩy vẫn ở lại hàng đợi
-    const sentIds = new Set(
-      batch.slice(0, res.sent).map((r) => `${r.tbl}\u0000${r.row_key}\u0000${r.client_updated_at}`),
-    )
-    const rest = get().queue.filter((r) => !sentIds.has(`${r.tbl}\u0000${r.row_key}\u0000${r.client_updated_at}`))
-    set({ queue: rest })
-    saveQueue(kv, userId, rest)
-    if (res.error) throw res.error
+    const turn = pushTail.then(() => pushOnce(get, set))
+    pushTail = turn.catch(() => undefined)
+    return turn
   },
 
   // Ghi một lượt ôn: cập nhật cache, xếp hàng đợi, đẩy nếu đang online

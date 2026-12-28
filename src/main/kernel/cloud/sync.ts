@@ -584,12 +584,12 @@ export class SyncEngine {
         for (const r of rows) {
           if (r.tbl !== 'learner_mistakes' || r.deleted) continue
           const count = Number(r.data.count)
-          this.db.run('UPDATE learner_mistakes SET count=?,evidence_count=? WHERE pattern_key=? AND count<?', [
-            count,
-            Number(r.data.evidence_count) || 0,
-            r.row_key,
-            count,
-          ])
+          const evidence = Number(r.data.evidence_count) || 0
+          this.db.run(
+            `UPDATE learner_mistakes SET count=MAX(count,?),evidence_count=MAX(COALESCE(evidence_count,0),?)
+             WHERE pattern_key=? AND (count<? OR COALESCE(evidence_count,0)<?)`,
+            [count, evidence, r.row_key, count, evidence],
+          )
           this.db.run(
             "UPDATE sync_outbox SET changed_at=? WHERE tbl='learner_mistakes' AND nat_key=? AND id<=? AND changed_at<?",
             [r.client_updated_at, r.row_key, maxId, r.client_updated_at],
@@ -829,13 +829,14 @@ export class SyncEngine {
       this.setState('suppress', '1')
       try {
         applied = this.applyTables(byTable, dates, { accountWins: !!opts.accountWins, replace: false }).applied
+        // Tổng suy ra từ sự kiện vừa kéo: chỉ ghi trên máy này, đẩy ngược sẽ đè lượt máy cũ ghi sớm hơn
+        if (byTable.get('evidence_events')?.some((r) => r.data?.mistake) && this.tableExists('evidence_events')) {
+          for (const m of this.deps.learner.mistakes(Number.MAX_SAFE_INTEGER)) {
+            this.db.run('UPDATE learner_mistakes SET count=? WHERE id=? AND count<?', [m.count, m.id, m.count])
+          }
+        }
       } finally {
         this.delState('suppress')
-      }
-      if (byTable.get('evidence_events')?.some((r) => r.data?.mistake) && this.tableExists('evidence_events')) {
-        for (const m of this.deps.learner.mistakes(Number.MAX_SAFE_INTEGER)) {
-          this.db.run('UPDATE learner_mistakes SET count=? WHERE id=? AND count<?', [m.count, m.id, m.count])
-        }
       }
       this.setState('cursor', cursor)
     })

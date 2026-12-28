@@ -2,6 +2,7 @@ import {
   production,
   mistakeDraft,
   mistakeTotal,
+  MISTAKE_RESET,
   patternId,
   patternKey,
   stamp,
@@ -57,12 +58,20 @@ export function evidenceRows(
 
 function mistakeStats(cache: SyncCache | null) {
   const stats = new Map<string, MistakeStats>()
-  for (const { deleted, data } of Object.values(cache?.rows.evidence_events ?? {})) {
-    if (deleted || typeof data.mistake !== 'string') continue
-    const s = stats.get(data.mistake) ?? { total: 0, baseline: 0 }
+  const events = Object.values(cache?.rows.evidence_events ?? {}).flatMap(({ deleted, data }) =>
+    deleted || typeof data.mistake !== 'string' ? [] : [{ data, mistake: data.mistake }],
+  )
+  // Lỗi đã xóa khỏi danh sách: chỉ đếm các lượt sau mốc xóa gần nhất
+  const resets = new Map<string, string>()
+  for (const { data, mistake } of events)
+    if (data.source === MISTAKE_RESET && String(data.at) > (resets.get(mistake) ?? ''))
+      resets.set(mistake, String(data.at))
+  for (const { data, mistake } of events) {
+    if (data.source === MISTAKE_RESET || String(data.at) <= (resets.get(mistake) ?? '')) continue
+    const s = stats.get(mistake) ?? { total: 0, baseline: 0 }
     s.total++
     s.baseline = Math.max(s.baseline, Number(data.baseline) || 0)
-    stats.set(data.mistake, s)
+    stats.set(mistake, s)
   }
   return (key: string) => stats.get(patternId(key)) ?? { total: 0, baseline: 0 }
 }
@@ -146,7 +155,7 @@ export function prepareEvidence(cache: SyncCache, rows: PushRow[]): PushRow[] {
       r.data.module === 'code-cert' &&
       String(r.data.content_ref).startsWith('mock:') &&
       Object.values(cache.rows.lesson_attempts ?? {}).some(
-        (a) => a.data.module === 'code-cert' && a.data.content_ref === r.data.content_ref,
+        (a) => !a.deleted && a.data.module === 'code-cert' && a.data.content_ref === r.data.content_ref,
       )
     )
       return []

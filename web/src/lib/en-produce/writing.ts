@@ -349,8 +349,16 @@ export function submitProgressRows(
 
 // Dòng gắn phản hồi AI vào bài đã lưu, kèm bộ nhớ lỗi
 export function feedbackRows(cache: SyncCache | null, s: Submission, out: FeedbackOutput, now: Date): PushRow[] {
+  const saved = updateRow(
+    cache,
+    s.key,
+    { ...s.raw, feedback: JSON.stringify(toWritingFeedback(out)), provider: 'gemini' },
+    now,
+  )
+  // Nhận xét lại cùng một bài: chỉ thay nhận xét, không đếm lỗi lần nữa (như desktop)
+  if (s.raw.feedback) return [saved]
   return [
-    updateRow(cache, s.key, { ...s.raw, feedback: JSON.stringify(toWritingFeedback(out)), provider: 'gemini' }, now),
+    saved,
     ...evidenceRows(
       cache,
       [production('writing', s.promptId, 'ai', averageScore(out.scores))],
