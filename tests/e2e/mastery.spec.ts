@@ -5,6 +5,7 @@
 // - Đường dẫn có dấu ":" qua MASTERY_PATH đọc lại bằng useParams đúng (không lỗi, không giải mã hai lần)
 // - Không tràn ngang ở 1024 và 1280
 import { expect, test } from '@playwright/test'
+import grammar from '../../src/content/grammar.json'
 import { MASTERY_PATH } from '../../src/shared/mastery'
 import { expectNoSeriousErrors, launchApp, type LaunchedApp } from './fixtures'
 import { completeOnboarding, goto } from './helpers'
@@ -72,20 +73,46 @@ test('Danh sách lỗi và đường dẫn có dấu ":" qua MASTERY_PATH', asyn
   await expectNoSeriousErrors(lq.consoleErrors)
 })
 
-test('Nếu có lỗi sửa lại ngay thì mở màn sửa lỗi và hỗ trợ phím 1–4', async () => {
+test('Làm sai một câu thì lỗi hiện ở Hôm nay; sửa đúng bằng bàn phím thì lỗi biến mất', async () => {
   const { page } = lq
+  const saved = await page.evaluate(async () => {
+    const r = await window.lq.invoke('grammar:submit', {
+      topicId: 'gr-to-be',
+      answers: [{ exerciseId: 'gr-to-be-e3', given: 'is' }],
+    })
+    return r.ok
+  })
+  expect(saved).toBe(true)
+  await goto(page, '/skills')
+  await goto(page, '/')
+  const section = page.getByTestId('today-mistakes')
+  await expect(section.getByTestId('today-mistake-item').first()).toBeVisible()
+  await expect(page.locator('main [data-variant="primary"]:visible')).toHaveCount(1)
+
   await goto(page, MASTERY_PATH.mistakes)
-  const retryBtn = page.getByTestId('mistake-retry-btn').first()
-  if (await retryBtn.isVisible().catch(() => false)) {
-    await retryBtn.click()
-    await expect(page).toHaveURL(/#\/progress\/retry\//)
-    await expect(page.getByTestId('page-progress-retry')).toBeVisible()
-    const opt0 = page.getByTestId('mastery-retry-option-0')
-    if (await opt0.isVisible().catch(() => false)) {
-      await page.keyboard.press('1')
-      await expect(page.getByTestId('mastery-retry-explain')).toBeVisible()
-      await expect(page.getByTestId('mastery-retry-next')).toBeFocused()
-    }
+  await page.getByTestId('mistake-retry-btn').first().click()
+  await expect(page).toHaveURL(/#\/progress\/retry\//)
+  // Đáp án đúng lấy từ kho câu, bấm bằng phím số rồi Enter
+  const answers = new Map(
+    grammar
+      .find((g) => g.id === 'gr-to-be')!
+      .exercises.flatMap((e) => (e.type === 'mcq' ? [[e.prompt, e.answer]] : [])),
+  )
+  for (let i = 0; i < 3 && !(await page.getByTestId('mastery-retry-done').isVisible()); i++) {
+    const prompt = await page.getByRole('heading', { level: 1 }).innerText()
+    const options = page.locator('[data-testid^="mastery-retry-option-"]')
+    const texts = await options.locator('span.flex-1').allInnerTexts()
+    const right = texts.indexOf(answers.get(prompt)!)
+    expect(right).toBeGreaterThanOrEqual(0)
+    await page.keyboard.press(String(right + 1))
+    await expect(page.getByTestId('mastery-retry-explain')).toBeVisible()
+    await expect(page.getByTestId('mastery-retry-next')).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByTestId('mastery-retry-explain')).toHaveCount(0)
   }
+  await expect(page.getByTestId('mastery-retry-done')).toContainText('Đã gỡ lỗi này')
+
+  await goto(page, MASTERY_PATH.topic('grammar:gr-to-be'))
+  await expect(page.getByTestId('topic-attempts-list').locator('li')).not.toHaveCount(0)
   await expectNoSeriousErrors(lq.consoleErrors)
 })

@@ -13,6 +13,9 @@ import {
   type Evidence,
 } from '@shared/evidence'
 import { logEvidence } from '@shared/evidenceLogs'
+import reading from '../../src/content/reading.json'
+
+const readingPrompts = new Set(reading.flatMap((r) => r.questions.map((q) => q.prompt)))
 
 const start = new Date(2026, 11, 1, 23, 59, 59)
 const now = new Date(2026, 11, 4)
@@ -102,6 +105,34 @@ it('nói đuổi tính từ 0,8, không sửa sự kiện cũ, không áp cho IE
   expect(topic(...band)).toMatchObject({ id: 'speaking:ielts', state: 'practiced', openMistakes: 0 })
 })
 
+it('quên thẻ từ, đề IELTS và lệch một hai chữ chính tả không thành lỗi cần sửa', () => {
+  const dictation = (score: number) =>
+    event(answer('listening', 'listening', 'listen', 'ls-a1-coffee-order:dictation:1', 'listening:dictation', score), 0)
+  expect(topic(dictation(0.85))).toMatchObject({ correct: 1, openMistakes: 0 })
+  expect(topic(dictation(0.7))).toMatchObject({ correct: 0, openMistakes: 0 })
+  expect(topic(dictation(0.3))).toMatchObject({ correct: 0, openMistakes: 1 })
+  const forgot = event(answer('review', 'vocabulary', 'review', 'cat', 'word:cat', 0, 'self'), 1)
+  const ielts = event(answer('ielts', 'reading', 'read', 'x:1', 'ielts:reading', 0), 2)
+  expect(mastery([forgot, ielts], now).overview().mistakes).toEqual([])
+})
+
+it('lỗi trả lời đứng trước nhưng vẫn chừa chỗ cho nhận xét AI', () => {
+  const notes = Array.from({ length: 9 }, (_, i) => ({
+    pattern_key: 'p' + i,
+    pattern: 'p' + i,
+    example: '',
+    correction: '',
+    count: 9,
+    last_seen_at: at(0),
+  }))
+  const list = mastery(
+    Array.from({ length: 30 }, (_, i) => q(i + 1, false)),
+    now,
+    notes,
+  ).overview().mistakes
+  expect(list.map((m) => m.source)).toEqual([...Array(15).fill('answer'), ...Array(5).fill('ai')])
+})
+
 it('bỏ nhóm không rõ, hồ sơ trống, ngoài tiếng Anh, mốc sai, câu bị gỡ và nhật ký thiếu novel', () => {
   const legacy = logEvidence('listening_history', 'x', {
     created_at: at(0),
@@ -134,20 +165,25 @@ it('ghép chủ điểm rõ, chương, CEFR và dạng bài. Không lấy đề 
   expect(group(courseAnswer('a1-basic-greetings', 'quiz', 0, true, false))).toBe('vocabulary:unit:a1-greetings')
   expect(group(unitAnswers('checkpoint-a2', [{ id: 'g-abc', correct: true }])[0]!)).toBe('grammar:A2')
   expect(group(production('writing', 'wp-sentence-about-me', 'self', null))).toBe('writing:sentence:A1')
-  const exam = event(answer('placement', 'reading', 'read', 'test', 'placement:reading:A1', 0), 1)
-  const view = mastery([exam], now)
+  const exam = event(answer('placement', 'reading', 'read', 'test', 'placement:reading:A1', 0), 0)
+  expect(mastery([exam], now).overview()).toMatchObject({ topics: [], mistakes: [] })
+  const wrong = event(courseAnswer('a1-basic-greetings', 'quiz', 'night-door', true, false), 1)
+  const view = mastery([exam, wrong], now)
   const error = view.overview().mistakes[0]!
-  expect(error).toMatchObject({ topicId: 'reading:A1', prompt: null })
+  expect(error).toMatchObject({ topicId: 'reading:A1', prompt: expect.stringContaining("It's nine at night") })
+  expect(view.topics[0]).toMatchObject({ answered: 2, openMistakes: 1 })
   const retry = view.retry(error.id)!
   expect(retry.items).toHaveLength(3)
   const item = retry.items[0]!
   const fixed = view.retryAnswer(error.id, retry.run, item.id, item.answer)!
-  expect(fixed.draft.target).toMatch(/^reading:|^course:/)
-  expect(topic(exam, event({ ...fixed.draft, source: 'reading' }, 2))?.openMistakes).toBe(1)
-  expect(topic(exam, event(fixed.draft, 2, fixed.id))?.openMistakes).toBe(0)
+  // Câu đọc hiểu cần bài đọc đi kèm nên không vào phần Sửa lại
+  expect(retry.items.every((q) => !readingPrompts.has(q.prompt))).toBe(true)
+  const other = { ...fixed.draft, source: 'reading', target: 'course:a1-pets:reading' }
+  expect(topic(wrong, event(other, 2))?.openMistakes).toBe(1)
+  expect(topic(wrong, event(fixed.draft, 2, fixed.id))?.openMistakes).toBe(0)
 })
 
-it('ưu tiên kiểm lại nhóm đã học, giữ nguyên trong ngày và không ghi đáp án', () => {
+it('ưu tiên kiểm lại nhóm đã học, giữ nguyên trong ngày và không ghi nội dung câu', () => {
   const date = '2026-12-03'
   const leg = {
     kind: 'input',
@@ -165,8 +201,12 @@ it('ưu tiên kiểm lại nhóm đã học, giữ nguyên trong ngày và khôn
   expect(check([first, q(2, true, 90000)])).toEqual(a)
   const item = a.items[0]!
   const saved = checkEvent(a, checkHistory(date, [first]), item.id, item.answer)!
-  expect(saved.id.split(':').at(-1)).toBe('correct')
   expect(JSON.stringify(saved)).not.toContain(item.prompt)
+  // Mở lại vẫn thấy đúng lựa chọn sai đã bấm
+  const pick = (item.answer + 1) % item.options.length
+  const bad = checkEvent(a, checkHistory(date, [first]), item.id, pick)!
+  const reopened = check([first, { ...bad.draft, id: bad.id, at: new Date(2026, 11, 3, 9).toISOString(), novel: true }])
+  expect(reopened.answers[item.id]).toBe(pick)
 })
 
 it('giới hạn 20 lỗi và 30 lượt, ưu tiên lặp nhiều rồi mới nhất', () => {

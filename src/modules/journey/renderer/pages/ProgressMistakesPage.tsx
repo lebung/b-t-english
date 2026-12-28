@@ -109,7 +109,14 @@ export default function ProgressMistakesPage() {
           )}
 
           {shown.length === 0 ? (
-            <EmptyState title={T.filterEmpty} />
+            <EmptyState
+              title={T.filterEmpty}
+              action={
+                <Button variant="secondary" onClick={() => setFilter('all')}>
+                  {T.filterAll}
+                </Button>
+              }
+            />
           ) : (
             <div className="space-y-3" data-testid="mistakes-list">
               {shown.map((m) => (

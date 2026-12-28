@@ -49,16 +49,22 @@ function finish({ topic: t, recent, fresh, after, errors }: Group, now: Date) {
 
 function normalize(e: Evidence): Evidence {
   if (e.score != null && !Number.isFinite(e.score)) return { ...e, outcome: 'practiced' }
+  // Chép chính tả lệch một hai chữ vẫn là nghe được câu.
+  if (e.target === 'listening:dictation' && e.outcome === 'partial' && e.score! >= 0.8)
+    return { ...e, outcome: 'correct' }
   if (e.basis !== 'measurement') return e
   if (e.target !== 'listening:shadow' || e.score == null || e.score < 0 || e.score > 1)
     return { ...e, outcome: 'practiced' }
   return { ...e, outcome: e.score >= 0.8 ? 'correct' : 'wrong' }
 }
 
+// Đề thi và bài xếp lớp cố ý hỏi quá sức, thẻ từ quên đã có lịch ôn riêng: không thành lỗi cần sửa.
+const notMistake = new Set(['placement', 'ielts', 'review'])
+
 function alternatives({ group, e }: ErrorEntry, seen: Set<string>, limit: number) {
   const items: Question[] = []
   for (const q of questions(group.topic.id, seen)) {
-    if (questionKey(q.ref) === questionKey(e.ref) || (e.target === q.target && e.source === 'review')) continue
+    if (questionKey(q.ref) === questionKey(e.ref)) continue
     items.push(q)
     if (items.length === limit) break
   }
@@ -216,7 +222,7 @@ export function mastery(
       }
       byTarget.get(e.target)?.forEach(close)
       if (retry) close(retry)
-    } else if (objective || (e.source === 'review' && e.outcome === 'wrong')) {
+    } else if (objective && !notMistake.has(e.source) && (e.outcome === 'wrong' || (e.score ?? 0) < 0.6)) {
       const id = 'err-' + stableHash(JSON.stringify([e.target, e.ref]))
       const times = (errors.get(id)?.times ?? 0) + 1
       errors.set(id, { e, group, times, time })
@@ -226,7 +232,11 @@ export function mastery(
       byTarget.set(e.target, list)
     }
   }
-  for (const g of groups.values()) finish(g, now)
+  for (const [id, g] of groups) {
+    // Mới chỉ gặp trong bài xếp lớp thì chưa phải chủ đề đang học.
+    if (g.attempts.every(({ e }) => e.source === 'placement')) groups.delete(id)
+    else finish(g, now)
+  }
   const topics = [...groups.values()]
     .map((g) => g.topic)
     .sort((a, b) => priority[a.state] - priority[b.state] || order(b.lastAt, a.lastAt) || order(a.id, b.id))
@@ -256,14 +266,14 @@ export function mastery(
       to: to && route(to),
     }
   }
-  const sorted = (keys: Iterable<string>) =>
+  const sorted = (keys: Iterable<string>, limit = 20) =>
     [...keys]
       .sort((a, b) => {
         const x = errors.get(a) ?? aiOpen.get(a)!
         const y = errors.get(b) ?? aiOpen.get(b)!
         return y.times - x.times || order('e' in y ? y.e.at : y.lastAt, 'e' in x ? x.e.at : x.lastAt) || order(a, b)
       })
-      .slice(0, 20)
+      .slice(0, limit)
       .map(mistake)
 
   function retry(id: string): RetryQuiz | null {
@@ -309,7 +319,13 @@ export function mastery(
     }
   }
   function overview(): MasteryOverview {
-    return { topics, mistakes: sorted([...errors.keys(), ...aiOpen.keys()]), fixedThisWeek: fixed.size }
+    // Lỗi sửa được ngay đứng trước, vẫn chừa chỗ cho nhận xét của AI.
+    const answers = sorted(errors.keys(), 20 - Math.min(5, aiOpen.size))
+    return {
+      topics,
+      mistakes: [...answers, ...sorted(aiOpen.keys(), 20 - answers.length)],
+      fixedThisWeek: fixed.size,
+    }
   }
   return { overview, detail, retry, retryAnswer, topics, seen, canDismiss: (id: string) => aiOpen.has(id) }
 }

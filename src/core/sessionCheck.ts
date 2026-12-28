@@ -75,8 +75,7 @@ export function checkForDay(date: string, legs: SessionLeg[], history: CheckHist
     const e = history.today.find((e) => e.ref === q.ref && e.target === q.target && e.basis === 'answer')
     if (e) {
       const choice = Number(e.id.split(':')[4])
-      result.answers[id] =
-        e.outcome === 'correct' ? q.answer : Number.isInteger(choice) && q.options[choice] ? choice : -1
+      if (Number.isInteger(choice) && q.options[choice]) result.answers[id] = choice
     }
   }
   return result
@@ -107,7 +106,7 @@ export function checkEvent(check: SessionCheck, history: CheckHistory, id: strin
   const q = questionById(id.split(':')[1]!)!
   const draft = answer(source, q.skill, 'choose', q.ref, q.target, Number(choice === q.answer))
   return {
-    id: prefix + q.id + ':' + draft.outcome,
+    id: prefix + q.id + ':' + choice,
     draft,
     novel: !history.events.some((e) => e.mode === 'english' && questionKey(e.ref) === questionKey(q.ref)),
   }

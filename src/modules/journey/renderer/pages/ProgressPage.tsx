@@ -131,7 +131,7 @@ export default function ProgressPage() {
                   </span>
                 }
               >
-                <div className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
+                <Card padding="none" className="divide-y divide-line overflow-hidden">
                   {shown.map((topic) => (
                     <div
                       key={topic.id}
@@ -165,7 +165,7 @@ export default function ProgressPage() {
                       </div>
                     </div>
                   ))}
-                </div>
+                </Card>
 
                 {hiddenCount > 0 && (
                   <div className="mt-2">

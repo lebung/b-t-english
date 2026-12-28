@@ -148,15 +148,10 @@ export function MistakeDetailCard({
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-body-lg font-semibold [overflow-wrap:anywhere]">{mistake.title[lang]}</span>
           <Chip tone="neutral">{masterySkillLabel(mistake.skill, lang)}</Chip>
-          {isAi ? (
+          {isAi && (
             <Chip tone="accent">
               <Sparkles className="size-3 shrink-0" aria-hidden />
               <span>{T.sourceAi}</span>
-            </Chip>
-          ) : (
-            <Chip tone="danger">
-              <XCircle className="size-3 shrink-0" aria-hidden />
-              <span>{T.sourceAnswer}</span>
             </Chip>
           )}
           {mistake.times > 1 && <Chip tone="warning">{T.repeatedTimes(mistake.times)}</Chip>}

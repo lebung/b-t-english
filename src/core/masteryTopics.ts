@@ -10,14 +10,12 @@ import syllabus from '../content/packs/sprigo-en-syllabus/syllabus.json'
 import voa from '../content/packs/voa-lle/lessons.json'
 import type { Evidence } from '@shared/evidence'
 import type { MasterySkill, MasteryTopic } from '@shared/mastery'
-import { NAMES } from '@shared/names'
 import { bank, byLesson, wordQuestion, words, type Question } from './questionBank'
 
 type Topic = Pick<MasteryTopic, 'id' | 'skill' | 'title' | 'to'>
 const targets = new Map<string, Topic>()
 const wordPools = new Map<string, string[]>()
 const pools = new Map<string, Question[]>()
-const names = NAMES.english
 const kinds: Record<string, string> = {
   sentence: 'Câu',
   grammar: 'Ngữ pháp',
@@ -42,15 +40,21 @@ const kinds: Record<string, string> = {
 
 function topic(skill: MasterySkill, key: string, to: string | null, label = key): Topic {
   const [kind, level] = label === key ? key.split(':') : [label]
-  const vi = kinds[kind!] ?? label
-  const en = kind === 'ielts' ? 'IELTS' : kind
+  // Giao diện luôn hiện kỹ năng bên cạnh, nên tên chỉ cần phần riêng.
+  const bare = label === key && !kinds[kind!]
+  const vi = bare ? 'Bậc ' + label : (kinds[kind!] ?? label)
+  const en = bare
+    ? 'Level ' + label
+    : kind === 'ielts'
+      ? 'IELTS'
+      : kind![0]!.toUpperCase() + kind!.slice(1).replace('-', ' ')
   return {
     id: skill + ':' + key,
     skill,
     to,
     title: {
-      vi: names[skill].vi + ' · ' + vi + (level ? ' ' + level : ''),
-      en: names[skill].en + ' · ' + en + (level ? ' ' + level : ''),
+      vi: vi + (level ? ' ' + level : ''),
+      en: en + (level ? ' ' + level : ''),
     },
   }
 }
@@ -176,10 +180,10 @@ export function topicOf({ target, ref, skill }: Pick<Evidence, 'target' | 'ref' 
   if (/^grammar:gr-[a-z0-9-]+$/.test(target)) return topic('grammar', target.slice(8), null)
 }
 
-// Không có âm thanh trong RetryItem. Chỉ hỏi nghe ở chặng kiểm tra của bài vừa nghe.
+// RetryItem không kèm âm thanh hay bài đọc: câu nghe, câu đọc hiểu chỉ hỏi ở chặng kiểm tra của bài vừa học.
 for (const q of bank.values()) {
   const t = topicOf(q)
-  if (!t || t.skill === 'listening' || t.skill === 'vocabulary') continue
+  if (!t || t.skill === 'listening' || t.skill === 'vocabulary' || q.target.startsWith('reading:')) continue
   const list = pools.get(t.id) ?? []
   list.push(q)
   pools.set(t.id, list)

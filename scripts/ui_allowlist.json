@@ -1942,7 +1942,7 @@
       "reason": "Bộ chọn 10/20/40 phút đặt trên thẻ sân khấu (màu --stage), SegmentedControl không có tông này"
     },
     {
-      "file": "src/modules/journey/renderer/pages/SessionCheckPage.tsx",
+      "file": "src/modules/journey/renderer/components/CheckQuestionView.tsx",
       "counter": "rawButton",
       "limit": 1,
       "reason": "Ô lựa chọn có trạng thái chọn (đáp án): mẫu riêng của bài, không phải nút hành động"
@@ -1966,7 +1966,7 @@
       "reason": "Hàng chặng của đường buổi học: cả hàng là vùng bấm, có biểu tượng và trạng thái"
     },
     {
-      "file": "web/src/screens/SessionCheck.tsx",
+      "file": "web/src/components/CheckQuestionView.tsx",
       "counter": "rawButton",
       "limit": 1,
       "reason": "Ô lựa chọn có trạng thái chọn (đáp án): mẫu riêng của bài, không phải nút hành động"

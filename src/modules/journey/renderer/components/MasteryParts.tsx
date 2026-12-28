@@ -168,15 +168,10 @@ export function MistakeDetailCard({
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-body-lg font-semibold [overflow-wrap:anywhere]">{mistake.title[lang]}</span>
             <Badge tone="neutral">{masterySkillLabel(mistake.skill, lang)}</Badge>
-            {isAi ? (
+            {isAi && (
               <Badge tone="info">
                 <Sparkles className="size-3" aria-hidden />
                 <span>{T.sourceAi}</span>
-              </Badge>
-            ) : (
-              <Badge tone="danger">
-                <XCircle className="size-3" aria-hidden />
-                <span>{T.sourceAnswer}</span>
               </Badge>
             )}
             {mistake.times > 1 && <Badge tone="warning">{T.repeatedTimes(mistake.times)}</Badge>}

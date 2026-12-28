@@ -4,7 +4,9 @@
 // - Hôm nay giữ một nút chính; mục Lỗi cần sửa lại chỉ hiện tối đa 3 dòng khi có lỗi
 // - Đường dẫn có dấu ":" qua MASTERY_PATH đọc lại đúng bằng useParams
 // - Không tràn ngang ở 320×568 và 390×844; đích chạm ≥ 44px
-import { expect, test } from './phone'
+import grammar from '../../src/content/grammar.json'
+import { grammarAnswer, stamp } from '../../src/shared/evidence'
+import { expect, NOW, test } from './phone'
 import { MASTERY_PATH } from '../../src/shared/mastery'
 
 test('Tiến độ: giữ 5 tab dưới, khối tóm tắt ở đầu /stats mở /progress', async ({ phone }) => {
@@ -85,5 +87,49 @@ test('Qua nửa đêm: màn /progress vẫn ổn định và tính lại theo ng
   })
   await expect(page.getByTestId('page-progress')).toBeVisible()
   await expect(page.getByTestId('progress-summary-line')).toBeVisible()
+  expect(phone.errors).toEqual([])
+})
+
+test('Lỗi từ máy khác hiện ở Hôm nay; sửa đúng thì biến mất và được đẩy lên', async ({ phone }) => {
+  const { page } = phone
+  await phone.open('/', { dataset: 'fresh' })
+  const at = new Date(NOW - 3_600_000).toISOString()
+  const draft = grammarAnswer('gr-to-be', { id: 'gr-to-be-e3', type: 'mcq' }, false)
+  phone.cloud.write({
+    tbl: 'evidence_events',
+    row_key: 'other-device:0',
+    data: { ...stamp(draft, 'other-device:0', at, true) },
+    client_updated_at: at,
+  })
+  await page.reload()
+  const row = page.getByTestId('today-mistake-item').first()
+  await expect(row).toBeVisible()
+  const action = row.getByTestId('today-mistake-action')
+  expect((await action.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  await action.click()
+
+  const answers = new Map(
+    grammar
+      .find((g) => g.id === 'gr-to-be')!
+      .exercises.flatMap((e) => (e.type === 'mcq' ? [[e.prompt, e.answer]] : [])),
+  )
+  await expect(page.getByTestId('mastery-retry-option-0')).toBeVisible()
+  for (let i = 0; i < 3 && !(await page.getByTestId('mastery-retry-done').isVisible()); i++) {
+    const prompt = await page.getByTestId('page-progress-retry').getByRole('heading', { level: 2 }).innerText()
+    const options = page.locator('[data-testid^="mastery-retry-option-"]')
+    const right = (await options.locator('span.flex-1').allInnerTexts()).indexOf(answers.get(prompt)!)
+    expect(right).toBeGreaterThanOrEqual(0)
+    await options.nth(right).click()
+    await expect(page.getByTestId('mastery-retry-explain')).toBeVisible()
+    await page.getByTestId('mastery-retry-next').click()
+    await expect(page.getByTestId('mastery-retry-explain')).toHaveCount(0)
+  }
+  await expect(page.getByTestId('mastery-retry-done')).toContainText('Đã gỡ lỗi này')
+  await expect
+    .poll(() => [...phone.cloud.rows.values()].filter((r) => r.data.source === 'retry').length)
+    .toBeGreaterThan(0)
+  await phone.go('/')
+  await expect(page.getByTestId('today-next')).toBeVisible()
+  await expect(page.getByTestId('today-mistakes')).toHaveCount(0)
   expect(phone.errors).toEqual([])
 })

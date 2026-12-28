@@ -63,6 +63,7 @@ export function formatShortDate(value: string, today: string, lang: Lang): strin
   if (day === today) return lang === 'vi' ? 'Hôm nay' : 'Today'
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day)
   if (!m) return value
+  if (day.slice(0, 4) === today.slice(0, 4)) return formatDayMonth(day, lang)
   const [, y, mo, d] = m
   return lang === 'vi' ? `${d}/${mo}/${y}` : `${y}-${mo}-${d}`
 }
@@ -246,7 +247,6 @@ export const MASTERY_UI_TEXT = {
     freshTag: 'Câu mới',
     repeatedTimes: (n: number) => `Lặp ${n} lần`,
     sourceAi: 'Nhận xét AI',
-    sourceAnswer: 'Câu trả lời',
     correctionLabel: 'Cách sửa / đáp án',
     explainLabel: 'Giải thích',
     dismissBtn: 'Xóa',
@@ -336,7 +336,6 @@ export const MASTERY_UI_TEXT = {
     freshTag: 'New question',
     repeatedTimes: (n: number) => `Repeated ${n} times`,
     sourceAi: 'AI feedback',
-    sourceAnswer: 'Answer',
     correctionLabel: 'Correction / answer',
     explainLabel: 'Explanation',
     dismissBtn: 'Remove',

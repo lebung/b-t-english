@@ -12,7 +12,6 @@ import {
   Button,
   Callout,
   Card,
-  EmptyState,
   ErrorState,
   LoadingBlock,
   NotFoundState,
@@ -159,28 +158,27 @@ export default function ProgressTopicPage() {
 
       <Section title={T.topicAttemptsTitle}>
         {attempts.length === 0 ? (
-          <EmptyState title={T.topicAttemptsEmpty} />
+          <p className="text-body text-muted">{T.topicAttemptsEmpty}</p>
         ) : (
-          <ol
-            data-testid="topic-attempts-list"
-            className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface"
-          >
-            {attempts.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <AttemptOutcomeBadge outcome={a.outcome} />
-                    <Badge tone="neutral">{attemptBasisLabel(a.basis, lang)}</Badge>
-                    {a.fresh && <Badge tone="accent">{T.freshTag}</Badge>}
+          <Card padding="none">
+            <ol data-testid="topic-attempts-list" className="divide-y divide-line">
+              {attempts.map((a) => (
+                <li key={a.id} className="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <AttemptOutcomeBadge outcome={a.outcome} />
+                      <Badge tone="neutral">{attemptBasisLabel(a.basis, lang)}</Badge>
+                      {a.fresh && <Badge tone="accent">{T.freshTag}</Badge>}
+                    </div>
+                    {a.prompt && <p className="text-body text-text [overflow-wrap:anywhere]">{a.prompt}</p>}
                   </div>
-                  {a.prompt && <p className="text-body text-text [overflow-wrap:anywhere]">{a.prompt}</p>}
-                </div>
-                <span className="shrink-0 text-caption text-faint tabular-nums">
-                  {formatShortDate(a.at, day, lang)}
-                </span>
-              </li>
-            ))}
-          </ol>
+                  <span className="shrink-0 text-caption text-faint tabular-nums">
+                    {formatShortDate(a.at, day, lang)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </Card>
         )}
       </Section>
     </div>
