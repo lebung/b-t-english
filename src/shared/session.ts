@@ -101,6 +101,13 @@ const topics: [Bi, string[]][] = [
       'wp-business-meeting-request',
       'wp-business-proposal-summary',
       'sp-roleplay-job-interview',
+      'rd-c1-quiet-desk-paradox',
+      'ls-c1-automation-panel',
+      'sp-challenge-hybrid-work-pitch',
+      'sp-ielts-work-boundaries',
+      'sp-challenge-ai-decision-ethics',
+      'wp-business-remote-policy-note',
+      'wp-business-memo-availability',
     ],
   ],
   [{ en: 'Health', vi: 'Sức khỏe' }, ['ls-a2-doctor-appointment', 'sp-real-doctor-visit']],
@@ -110,7 +117,78 @@ const topics: [Bi, string[]][] = [
     { en: 'Travel', vi: 'Du lịch' },
     ['ls-b1-hotel-booking', 'sp-ielts-memorable-trip', 'sp-roleplay-hotel-checkin', 'ls-a2-gate-change'],
   ],
-  [{ en: 'Food', vi: 'Ẩm thực' }, ['rd-a2-hoa-bakery', 'sp-challenge-favourite-food', 'rd-a1-breakfast-world']],
+  [
+    { en: 'Food', vi: 'Ẩm thực' },
+    [
+      'rd-a2-hoa-bakery',
+      'sp-challenge-favourite-food',
+      'rd-a1-breakfast-world',
+      'sp-repeat-ordering-food',
+      'wp-email-lunch-plan',
+    ],
+  ],
+  [
+    { en: 'Daily life', vi: 'Sinh hoạt hằng ngày' },
+    [
+      'sp-shadow-daily-routine',
+      'sp-challenge-my-family',
+      'sp-roleplay-buying-clothes',
+      'wp-sentence-daily-routine',
+      'wp-grammar-shopping-list',
+    ],
+  ],
+  [
+    { en: 'Cities', vi: 'Đô thị' },
+    [
+      'rd-b1-green-roofs',
+      'ls-b2-urban-heat-lecture',
+      'rd-c1-frictionless-city',
+      'sp-roleplay-city-council-meeting',
+      'sp-roleplay-public-space-debate',
+      'wp-paragraph-urban-heat-solutions',
+      'wp-paragraph-convenience-tradeoff',
+    ],
+  ],
+  [
+    { en: 'Science & media', vi: 'Khoa học và truyền thông' },
+    [
+      'rd-c1-reproducibility-crisis',
+      'ls-c1-science-news-podcast',
+      'sp-challenge-headline-skepticism',
+      'wp-email-editorial-correction',
+      'wp-essay-popular-science',
+    ],
+  ],
+  [
+    { en: 'Language & translation', vi: 'Ngôn ngữ và dịch thuật' },
+    [
+      'rd-c2-untranslatable-myth',
+      'ls-c2-translation-studio',
+      'sp-challenge-translation-dilemma',
+      'wp-paragraph-tone-preservation',
+    ],
+  ],
+  [
+    { en: 'Metrics & accountability', vi: 'Đo lường và trách nhiệm' },
+    [
+      'rd-c2-tyranny-of-metrics',
+      'ls-c2-hospital-metrics-debate',
+      'sp-roleplay-board-pushback',
+      'sp-real-critical-review-panel',
+      'wp-business-critique-dashboard',
+      'wp-essay-metrics-vs-judgement',
+    ],
+  ],
+  [
+    { en: 'Memory & craft', vi: 'Ký ức và nghề thủ công' },
+    [
+      'rd-c2-borrowed-permanence',
+      'ls-c2-archive-monologue',
+      'sp-ielts-value-of-imperfection',
+      'sp-challenge-preserve-or-adapt',
+      'wp-creative-ephemeral-object',
+    ],
+  ],
 ]
 export function sessionTopic(ref: string | null) {
   return ref ? (topics.find(([, refs]) => refs.includes(ref))?.[0] ?? null) : null
