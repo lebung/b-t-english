@@ -14,6 +14,7 @@ import { nextStepTitle } from '@shared/nextStep'
 import type { LearningSession, SessionLeg, SessionMinutes } from '@shared/session'
 import { sessionKindLabel, sessionStats, SESSION_UI_TEXT, withSessionParam } from '@shared/sessionUi'
 import { pickStageScene } from '@shared/stageScene'
+import { useDay } from '@shared/useDay'
 import { StatStrip } from '../components/NextStep'
 import { SessionMinutesPicker } from '../components/SessionMinutesPicker'
 import { StageCard, type StageLeg, type StageLink } from '../components/StageCard'
@@ -48,6 +49,7 @@ const NO_SESSION: LearningSession = { date: '', minutes: 20, topic: null, legs: 
 export function Today() {
   const t = useT()
   const navigate = useNavigate()
+  const day = useDay()
   const cache = useApp((s) => s.cache)
   const lang = useApp((s) => s.lang)
   const userId = useApp((s) => s.userId)
@@ -60,7 +62,7 @@ export function Today() {
 
   const { engine, failed } = useSessionEngine()
   const data = useMemo(() => {
-    if (!cache || (!engine && !failed)) return null
+    if (!cache || !day || (!engine && !failed)) return null
     const now = new Date()
     const date = localDateKey(now)
     const due = countDue(buildDeck(cache, now), now)
@@ -76,7 +78,7 @@ export function Today() {
       assessment: openAssessmentBrief(cache),
       placed: assessmentHistory(cache).length > 0,
     }
-  }, [cache, userId, engine, failed])
+  }, [cache, userId, engine, failed, day])
 
   // Mục kế hoạch đã làm ở mảng khác hôm nay: tự đánh dấu xong (như desktop)
   useEffect(() => {

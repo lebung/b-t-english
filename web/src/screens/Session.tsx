@@ -19,6 +19,7 @@ import { displayPlanTitle } from '@core/roadmap'
 import type { SessionLeg, SessionLegKind, SessionMinutes } from '@shared/session'
 import { sessionCheckStats, sessionKindLabel, sessionStats, SESSION_UI_TEXT, withSessionParam } from '@shared/sessionUi'
 import { pickStageScene } from '@shared/stageScene'
+import { useDay } from '@shared/useDay'
 import { useOnline } from '@shared/useOnline'
 import { StatStrip } from '../components/NextStep'
 import { SessionMinutesPicker } from '../components/SessionMinutesPicker'
@@ -45,6 +46,7 @@ const KIND_ICON: Record<SessionLegKind, typeof Layers> = {
 
 export default function Session() {
   const navigate = useNavigate()
+  const day = useDay()
   const cache = useApp((s) => s.cache)
   const lang = useApp((s) => s.lang)
   const commit = useApp((s) => s.commit)
@@ -54,14 +56,14 @@ export default function Session() {
   const T = SESSION_UI_TEXT[lang]
 
   const data = useMemo(() => {
-    if (!cache) return null
+    if (!cache || !day) return null
     const now = new Date()
     const session = sessionOf(cache, now)
     const hasCheckLeg = session.legs.some((l) => l.kind === 'check')
     const check = session.current === -1 && hasCheckLeg ? sessionCheckOf(cache, now) : null
     const due = countDue(buildDeck(cache, now), now)
     return { session, check, hasCheckLeg, due }
-  }, [cache])
+  }, [cache, day])
 
   if (!data) return <LoadingState cards={2} />
 

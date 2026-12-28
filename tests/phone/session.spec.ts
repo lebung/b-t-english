@@ -110,3 +110,22 @@ test('Buổi học: vào chặng hiện thanh, thoát vào lại, làm kiểm tr
   await expect(page.getByTestId('session-summary-next')).toBeVisible()
   expect(phone.errors).toEqual([])
 })
+
+test('Buổi học: để app mở qua nửa đêm thì sang buổi của ngày mới', async ({ phone }) => {
+  const { page } = phone
+  await phone.open('/session')
+  await page.getByTestId('session-skip-leg').click()
+  await expect(page.locator('[data-status="skipped"]')).toHaveCount(1)
+  await page.evaluate(() => {
+    const Old = Date
+    const shift = 86_400_000
+    window.Date = new Proxy(Old, {
+      construct: (t, a) => (a.length ? Reflect.construct(t, a) : new t(Old.now() + shift)),
+      get: (t, k) => (k === 'now' ? () => Old.now() + shift : Reflect.get(t, k)),
+    })
+    window.dispatchEvent(new Event('focus'))
+  })
+  await expect(page.locator('[data-status="skipped"]')).toHaveCount(0)
+  await expect(page.getByTestId('session-start-leg')).toBeVisible()
+  expect(phone.errors).toEqual([])
+})

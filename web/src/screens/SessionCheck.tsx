@@ -4,11 +4,17 @@ import { ArrowRight, CheckCircle2, ClipboardCheck, XCircle } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { sessionCheckStats, SESSION_UI_TEXT } from '@shared/sessionUi'
+import { useDay } from '@shared/useDay'
 import { ActionBar, Button, cx, Empty, LoadingState, ProgressBar } from '../components/ui'
 import { sessionCheckAnswerRows, sessionCheckOf } from '../lib/en-path/session'
 import { useApp } from '../store'
 
+// Qua ngày mới thì dựng lại màn với bộ câu của hôm đó
 export default function SessionCheck() {
+  return <DayCheck key={useDay()} />
+}
+
+function DayCheck() {
   const navigate = useNavigate()
   const cache = useApp((s) => s.cache)
   const lang = useApp((s) => s.lang)

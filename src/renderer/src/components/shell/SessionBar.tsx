@@ -13,6 +13,7 @@ import {
   SESSION_UI_TEXT,
   withSessionParam,
 } from '@shared/sessionUi'
+import { useDay } from '@shared/useDay'
 import { api, toApiError } from '../../lib/api'
 import { displayPlanTitle } from '../../lib/displayText'
 import { modeEntry } from '../../lib/modes'
@@ -23,6 +24,7 @@ import { Button, cx } from '../ui'
 export function SessionBar() {
   const location = useLocation()
   const navigate = useNavigate()
+  const day = useDay()
   const lang = useLang()
   const T = SESSION_UI_TEXT[lang]
   const mode = useApp((s) => modeEntry(s.settings?.appMode).id)
@@ -34,7 +36,7 @@ export function SessionBar() {
 
   const excluded = mode !== 'english' || isSessionExcludedPath(location.pathname)
   const fromParam = hasSessionParam(location.search)
-  const matchesStored = !!activeLeg && legMatchesPath(location.pathname, activeLeg.route)
+  const matchesStored = !!activeLeg && legMatchesPath(location.pathname, activeLeg.route, location.search)
   const shouldTrack = !excluded && (fromParam || matchesStored)
 
   const [session, setSession] = useState<LearningSession | null>(null)
@@ -79,11 +81,11 @@ export function SessionBar() {
     return () => {
       alive = false
     }
-  }, [shouldTrack, location.pathname, sessionTick, focusTick, gameXp])
+  }, [shouldTrack, location.pathname, sessionTick, focusTick, gameXp, day])
 
   if (!shouldTrack) return null
 
-  const matched = findMatchingSessionLeg(session, location.pathname)
+  const matched = findMatchingSessionLeg(session, location.pathname, location.search)
   if (!matched && !error) return null
 
   const backToSession = () => {

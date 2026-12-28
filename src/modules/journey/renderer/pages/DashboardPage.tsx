@@ -10,6 +10,7 @@ import { splitPlanHeadline } from '@shared/planHeadline'
 import type { SessionLeg, SessionMinutes } from '@shared/session'
 import { sessionKindLabel, sessionStats, SESSION_UI_TEXT, withSessionParam } from '@shared/sessionUi'
 import { pickStageScene } from '@shared/stageScene'
+import { useDay } from '@shared/useDay'
 import { StageCard, StatStrip, type StageCardProps, type StageLeg, type StageLink } from '@/components/learning'
 import {
   Badge,
@@ -74,6 +75,7 @@ export default function DashboardPage() {
   const tx = useTx()
   const fmt = useFormat()
   const navigate = useNavigate()
+  const day = useDay()
   const reduceMotion = usePrefersReducedMotion()
   const profile = useApp((s) => s.profile)
   const game = useApp((s) => s.game)
@@ -82,7 +84,7 @@ export default function DashboardPage() {
   const refreshGame = useApp((s) => s.refreshGame)
   const toast = useApp((s) => s.toast)
 
-  const dash = useApi('journey:dashboard', undefined)
+  const dash = useApi('journey:dashboard', undefined, [day])
   const quests = useApi('progress:quests', undefined)
   const stats = useApi('progress:stats', undefined)
   const partial = usePartialLesson()
@@ -96,7 +98,7 @@ export default function DashboardPage() {
   const [planOpen, setPlanOpen] = useState(false)
 
   // Gọi đúng kênh journey:session của GPT; không viết dữ liệu giả
-  const sessionQuery = useApi('journey:session', undefined, [sessionTick, focusTick, game?.totalXp])
+  const sessionQuery = useApi('journey:session', undefined, [sessionTick, focusTick, game?.totalXp, day])
   const sessionData = sessionQuery.data
   const ST = SESSION_UI_TEXT[lang]
 
@@ -137,7 +139,8 @@ export default function DashboardPage() {
     navigate(withSessionParam(leg.route))
   }
 
-  const now = useMemo(() => new Date(), [])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- lấy lại giờ khi sang ngày mới
+  const now = useMemo(() => new Date(), [day])
   const greeting = dayPartGreeting(now.getHours())
   const name = profile?.displayName?.trim()
   const dailyGoalXp = settings?.dailyGoalXp ?? 50

@@ -35,11 +35,15 @@ export function isSessionExcludedPath(pathname: string): boolean {
 }
 
 /** Kiểm tra đường dẫn hiện tại có khớp đường dẫn chặng không. */
-export function legMatchesPath(pathname: string, legRoute: string): boolean {
+export function legMatchesPath(pathname: string, legRoute: string, search = ''): boolean {
   const cur = stripRouteQuery(pathname)
   const target = stripRouteQuery(legRoute)
   if (!target || target === '/') return false
-  return cur === target
+  if (cur !== target) return false
+  // Cùng màn viết hoặc nói nhưng đã đổi sang đề khác thì không còn là chặng này
+  const open = new URLSearchParams(search).get('prompt')
+  const own = new URLSearchParams(legRoute.split('?')[1] ?? '').get('prompt')
+  return !open || !own || open === own
 }
 
 /** Gắn ?from=session vào đường dẫn khi mở bài từ buổi học. */
@@ -91,17 +95,21 @@ export interface MatchedSessionLeg {
 }
 
 /** Tìm chặng khớp đường dẫn màn bài đang mở (bỏ qua chặng kiểm tra vì /session/check có khung riêng). */
-export function findMatchingSessionLeg(session: LearningSession | null, pathname: string): MatchedSessionLeg | null {
+export function findMatchingSessionLeg(
+  session: LearningSession | null,
+  pathname: string,
+  search = '',
+): MatchedSessionLeg | null {
   if (!session || isSessionExcludedPath(pathname)) return null
   const active = session.legs.filter((l) => l.status !== 'skipped')
   for (let i = 0; i < active.length; i++) {
     const leg = active[i]!
     if (leg.kind === 'check') continue
-    if (legMatchesPath(pathname, leg.route)) {
+    if (legMatchesPath(pathname, leg.route, search)) {
       return { leg, stepNumber: i + 1, stepTotal: active.length }
     }
   }
-  const skippedMatch = session.legs.find((l) => l.kind !== 'check' && legMatchesPath(pathname, l.route))
+  const skippedMatch = session.legs.find((l) => l.kind !== 'check' && legMatchesPath(pathname, l.route, search))
   if (skippedMatch) {
     const idx = Math.max(1, session.legs.indexOf(skippedMatch) + 1)
     return { leg: skippedMatch, stepNumber: idx, stepTotal: Math.max(active.length, session.legs.length) }

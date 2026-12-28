@@ -26,12 +26,17 @@ export function useSessionEngine(enabled = true): { engine: Engine | null; faile
   useEffect(() => {
     if (!enabled || state.engine) return
     let live = true
-    loadSessionEngine().then(
-      (m) => live && setState({ engine: m, failed: false }),
-      () => live && setState({ engine: null, failed: true }),
-    )
+    const load = () =>
+      void loadSessionEngine().then(
+        (m) => live && setState({ engine: m, failed: false }),
+        () => live && setState({ engine: null, failed: true }),
+      )
+    load()
+    // Lỗi vì mất mạng: có mạng lại thì tự tải
+    window.addEventListener('online', load)
     return () => {
       live = false
+      window.removeEventListener('online', load)
     }
   }, [enabled, state.engine])
   return state

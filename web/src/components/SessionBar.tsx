@@ -13,6 +13,7 @@ import {
   SESSION_UI_TEXT,
   withSessionParam,
 } from '@shared/sessionUi'
+import { useDay } from '@shared/useDay'
 import { useSessionEngine } from '../lib/en-path/sessionLoader'
 import { useSessionUi } from '../lib/sessionContext'
 import { useApp } from '../store'
@@ -21,6 +22,7 @@ import { Button, cx } from './ui'
 export function SessionBar() {
   const location = useLocation()
   const navigate = useNavigate()
+  const day = useDay()
   const cache = useApp((s) => s.cache)
   const lang = useApp((s) => s.lang)
   const mode = useApp((s) => s.mode)
@@ -31,7 +33,7 @@ export function SessionBar() {
 
   const excluded = mode !== 'english' || isSessionExcludedPath(location.pathname)
   const fromParam = hasSessionParam(location.search)
-  const matchesStored = !!activeLeg && legMatchesPath(location.pathname, activeLeg.route)
+  const matchesStored = !!activeLeg && legMatchesPath(location.pathname, activeLeg.route, location.search)
   const shouldTrack = !excluded && (fromParam || matchesStored)
 
   // Rời khỏi chặng sang trang khác (không khớp): xóa đánh dấu để lần sau mở trực tiếp không hiện thanh nhầm
@@ -44,12 +46,12 @@ export function SessionBar() {
   // Khung chung mở là tải sẵn luật buổi học, để ghi bài làm và mở màn Hôm nay không phải chờ
   const { engine } = useSessionEngine(mode === 'english')
   const session = useMemo(
-    () => (cache && engine && shouldTrack ? engine.sessionOf(cache, new Date()) : null),
-    [cache, engine, shouldTrack],
+    () => (cache && day && engine && shouldTrack ? engine.sessionOf(cache, new Date()) : null),
+    [cache, day, engine, shouldTrack],
   )
   const matched = useMemo(
-    () => (shouldTrack ? findMatchingSessionLeg(session, location.pathname) : null),
-    [shouldTrack, session, location.pathname],
+    () => (shouldTrack ? findMatchingSessionLeg(session, location.pathname, location.search) : null),
+    [shouldTrack, session, location.pathname, location.search],
   )
 
   if (!shouldTrack || !matched) return null

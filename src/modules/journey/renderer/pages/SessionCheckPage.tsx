@@ -5,11 +5,17 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { sessionCheckStats, SESSION_UI_TEXT } from '@shared/sessionUi'
 import { Callout, BackLink, Button, EmptyState, ErrorState, Kbd, LoadingBlock, ProgressBar, cx } from '@/components/ui'
+import { useDay } from '@shared/useDay'
 import { api, toApiError, useApi } from '@/lib/api'
 import { useSessionUi } from '@/lib/sessionContext'
 import { useApp, useLang } from '@/lib/store'
 
+// Qua ngày mới thì dựng lại màn với bộ câu của hôm đó
 export default function SessionCheckPage() {
+  return <DayCheck key={useDay()} />
+}
+
+function DayCheck() {
   const lang = useLang()
   const T = SESSION_UI_TEXT[lang]
   const navigate = useNavigate()

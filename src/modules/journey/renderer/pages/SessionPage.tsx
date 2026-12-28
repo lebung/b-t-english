@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router-dom'
 import type { SessionLeg, SessionLegKind, SessionMinutes } from '@shared/session'
 import { sessionCheckStats, sessionKindLabel, sessionStats, SESSION_UI_TEXT, withSessionParam } from '@shared/sessionUi'
 import { pickStageScene } from '@shared/stageScene'
+import { useDay } from '@shared/useDay'
 import { useOnline } from '@shared/useOnline'
 import { StatStrip } from '@/components/learning'
 import { Backdrop } from '@/components/scene/Backdrop'
@@ -42,6 +43,7 @@ export default function SessionPage() {
   const T = SESSION_UI_TEXT[lang]
   const fmt = useFormat()
   const navigate = useNavigate()
+  const day = useDay()
   const online = useOnline()
   const toast = useApp((s) => s.toast)
   const dueCards = useApp((s) => s.dueCards)
@@ -55,7 +57,7 @@ export default function SessionPage() {
   const [busy, setBusy] = useState<'minutes' | string | null>(null)
 
   // Gọi đúng kênh journey:session của GPT
-  const sessionQuery = useApi('journey:session', undefined, [sessionTick, focusTick, gameXp])
+  const sessionQuery = useApi('journey:session', undefined, [sessionTick, focusTick, gameXp, day])
   const session = sessionQuery.data
   const hasCheckLeg = !!session?.legs.some((l) => l.kind === 'check')
   const isDone = session?.current === -1

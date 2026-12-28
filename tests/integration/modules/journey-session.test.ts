@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { makeApp } from '../../helpers/kernel'
+import { legMatchesPath } from '@shared/sessionUi'
 import { CEFR_LEVELS } from '@shared/content'
 import { SKILLS } from '@shared/types'
 import { SESSION_MINUTES, type LearningSession, type SessionCheck, normalizeSessionMinutes } from '@shared/session'
@@ -234,4 +235,21 @@ it('câu nghĩa của từ: lựa chọn gọn, khác nhau, đúng một đáp �
     expect(q.options[q.answer]).toBeTruthy()
     if (q.target.startsWith('word:')) expect(q.options.join(' ')).not.toMatch(/[()]/)
   }
+})
+
+it('bỏ qua kiểm tra rồi mở lại: trả lời đủ câu thì tính là xong', () => {
+  const now = today()
+  let c = applyRows(emptyCache('u'), sessionMinutesRows(emptyCache('u'), 20, now))
+  c = applyRows(c, sessionSkipRows(c, 'check', now))
+  const status = () => sessionOf(c, now).legs.find((l) => l.kind === 'check')?.status
+  expect(status()).toBe('skipped')
+  for (const q of sessionCheckOf(c, now).items) c = applyRows(c, sessionCheckAnswerRows(c, q.id, 0, now))
+  expect(status()).toBe('done')
+})
+
+it('thanh buổi học không bám theo khi đổi sang đề viết khác', () => {
+  const leg = '/writing/write?prompt=a'
+  expect(legMatchesPath('/writing/write', leg, '?prompt=a&from=session')).toBe(true)
+  expect(legMatchesPath('/writing/write', leg, '')).toBe(true)
+  expect(legMatchesPath('/writing/write', leg, '?prompt=b')).toBe(false)
 })

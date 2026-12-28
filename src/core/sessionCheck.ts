@@ -185,15 +185,18 @@ export function checkForDay(date: string, legs: SessionLeg[], history: CheckHist
 }
 
 export function checkEvent(check: SessionCheck, history: CheckHistory, id: string, choice?: number) {
-  if (!check.items.length || history.skipped || check.items.every((q) => check.answers[q.id] !== undefined)) return null
+  if (!check.items.length || check.items.every((q) => check.answers[q.id] !== undefined)) return null
   const ids = check.items.map((q) => q.id.split(':')[1]).join(',')
   const prefix = [source, check.date, ids].join(':') + ':'
+  // Đã bỏ qua mà mở lại thì vẫn trả lời được; trả lời đủ câu là xong
   if (id === 'check' && choice === undefined)
-    return {
-      id: prefix + 'skip',
-      draft: answer(source, 'review', 'choose', 'skip', 'session:' + check.date, null, 'self'),
-      novel: false,
-    }
+    return history.skipped
+      ? null
+      : {
+          id: prefix + 'skip',
+          draft: answer(source, 'review', 'choose', 'skip', 'session:' + check.date, null, 'self'),
+          novel: false,
+        }
   const item = check.items.find((q) => q.id === id)
   if (
     !item ||
