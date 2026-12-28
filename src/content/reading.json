@@ -2716,5 +2716,919 @@
         "cefr": "A2"
       }
     ]
+  },
+  {
+    "id": "rd-c1-quiet-desk-paradox",
+    "title": "The Quiet Cost of Being Reachable",
+    "category": "business",
+    "cefr": "C1",
+    "topicTags": [
+      "work",
+      "boundaries",
+      "productivity"
+    ],
+    "summaryVi": "Bài viết phân tích nghịch lý của sự linh hoạt nơi công sở: công cụ giúp làm việc ở mọi nơi lại âm thầm xóa nhòa ranh giới nghỉ ngơi, khiến sự phản hồi tức thì bị đánh đồng với tận tâm.",
+    "body": "When companies abandoned fixed office hours in favour of “flexible” arrangements, the promise sounded uncontroversial: judge people by what they produce, not by whether a lamp is burning above their desk at six o'clock. Yet a quieter bargain crept in alongside that freedom. If work no longer ended at a doorway, it could arrive anywhere—during dinner, on a train platform, or beside a hospital bed—wearing the polite disguise of a “quick question”.\n\nWhat makes this expectation surprisingly hard to resist is that it rarely arrives as an order. Most managers would recoil at demanding replies at ten in the evening. Indeed, many append cheerful disclaimers to late emails—“no need to read this until morning”—while somehow promoting the colleagues who answer within four minutes regardless. In practice, culture speaks louder than policy. When responsiveness becomes the most visible proxy for commitment, conscientious employees absorb an unspoken tax: they spend their evenings reassuring others that they are still paying attention, even when the work itself could comfortably wait.\n\nEmployers are not blind to the exhaustion this generates, though their remedies often betray an endearing misdiagnosis. Firms that reward uninterrupted availability during the quarter frequently conclude the year with a seminar on breathwork, a meditation app subscription, or an earnest poster reminding staff to “protect your energy”. Such gestures treat a structural habit as if it were a personal flaw in time management. Telling an overworked analyst to relax more efficiently is rather like handing someone an umbrella during a roof leak and complimenting yourself on your concern for dryness.\n\nTo be fair, the fault does not lie exclusively with management. Many workers participate enthusiastically in their own tethering. Answering a message late at night delivers a modest burst of control and utility—a tidier inbox, a grateful ping, the reassuring sense of being indispensable. For ambitious junior staff especially, silence can feel risky when visibility substitutes for trust. Breaking that cycle unilaterally is difficult; the first person to mute notifications often worries that she will look disengaged rather than disciplined.\n\nEven teams with generous intentions struggle to measure trust without falling back on clock-watching. When colleagues work across different homes or time zones, the reassuring hum of a shared room vanishes, leaving only green status dots and timestamps. A prompt reply becomes a substitute for the casual glance across a corridor that once told a manager everything was on track. Until organisations replace those anxious signals with clearer agreements about priorities and deadlines, silence will continue to carry an unfair penalty.\n\nThis is why voluntary restraint seldom holds. Genuine boundaries require collective norms, starting from the top down: delayed-send defaults, explicit definitions of what actually constitutes an emergency, and leaders who demonstrate that slow, thoughtful silence is a sign of judgement rather than apathy. Without those conventions, flexibility does not abolish the working day. It simply stretches it thinly across the whole of waking life, leaving people both nominally free and perpetually on call.",
+    "questions": [
+      {
+        "id": "rd-c1-quiet-desk-paradox-q1",
+        "type": "mcq",
+        "prompt": "Why does the author mention late-email disclaimers such as “no need to read this until morning”?",
+        "options": [
+          "To show that managers have solved after-hours stress",
+          "To argue that polite emails should be banned at night",
+          "To highlight the gap between stated politeness and rewarded behaviour",
+          "To prove that employees misunderstand their managers' intentions"
+        ],
+        "answerIndex": 2,
+        "explanation": "Đúng vì đoạn 2 chỉ ra sự mâu thuẫn: quản lý thêm câu rào đón lịch sự nhưng thực tế vẫn thăng tiến những người trả lời ngay (“culture speaks louder than policy”). Lựa chọn “To show that managers have solved after-hours stress” sai vì tác giả cho rằng lời rào đó không giải quyết được vấn đề; “To prove that employees misunderstand their managers' intentions” nghe có vẻ hợp lý nhưng tác giả nhấn mạnh hành vi ngầm được thưởng, không phải sự hiểu lầm."
+      },
+      {
+        "id": "rd-c1-quiet-desk-paradox-q2",
+        "type": "mcq",
+        "prompt": "What is the tone of the umbrella analogy in paragraph 3?",
+        "options": [
+          "Gently satirical of superficial workplace fixes",
+          "Optimistic about gradual progress in staff welfare",
+          "Indifferent to whether companies help employees",
+          "Sympathetic toward managers facing tight budgets"
+        ],
+        "answerIndex": 0,
+        "explanation": "Đúng vì ví việc khuyên nhân viên thư giãn với “đưa ô khi mái nhà dột và tự khen mình quan tâm đến chuyện khô ráo” mang giọng châm biếm nhẹ nhàng đối với giải pháp bề mặt. Lựa chọn “Sympathetic toward managers facing tight budgets” dễ gây nhầm, nhưng đoạn văn phê phán việc coi lỗi hệ thống là lỗi cá nhân chứ không thông cảm về ngân sách."
+      },
+      {
+        "id": "rd-c1-quiet-desk-paradox-q3",
+        "type": "true-false-ng",
+        "prompt": "The author places sole responsibility for after-hours messaging on employers.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 1,
+        "explanation": "Sai (False). Đoạn 4 nói rõ: “the fault does not lie exclusively with management” — nhiều nhân viên cũng tự nguyện tham gia vào sự ràng buộc đó vì cảm giác hữu ích và sợ bị đánh giá kém. Dễ nhầm là True vì hai đoạn đầu phê phán văn hóa quản lý khá gay gắt."
+      },
+      {
+        "id": "rd-c1-quiet-desk-paradox-q4",
+        "type": "mcq",
+        "prompt": "What does the phrase “unspoken tax” in paragraph 2 imply?",
+        "options": [
+          "A formal deduction applied to remote workers' pay",
+          "An official rule requiring rapid replies after work",
+          "A financial fee companies charge for laptops",
+          "An invisible burden paid in personal time and attention"
+        ],
+        "answerIndex": 3,
+        "explanation": "Đúng vì “unspoken tax” dùng nghĩa bóng chỉ gánh nặng vô hình mà nhân viên tận tâm phải trả bằng thời gian nghỉ ngơi để chứng tỏ mình vẫn chú tâm. Lựa chọn “An official rule requiring rapid replies after work” dễ nhầm nhưng bài nhấn mạnh đây là kỳ vọng ngầm (“unspoken”), không phải quy định chính thức."
+      },
+      {
+        "id": "rd-c1-quiet-desk-paradox-q5",
+        "type": "true-false-ng",
+        "prompt": "Companies that adopted delayed-send defaults saw immediate rises in revenue.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 2,
+        "explanation": "Không có thông tin (Not Given). Đoạn cuối đề xuất dùng tính năng hẹn giờ gửi thư như một chuẩn mực tập thể, nhưng bài hoàn toàn không nhắc tới tác động đến doanh thu. Dễ nhầm là True nếu suy diễn từ lợi ích của ranh giới công việc."
+      }
+    ],
+    "glossary": [
+      {
+        "word": "recoil",
+        "ipa": "/rɪˈkɔɪl/",
+        "pos": "verb",
+        "meaningVi": "giật mình chùn lại, cảm thấy phản cảm",
+        "meaningEn": "to react strongly against an idea or action with dislike or horror",
+        "example": "Most readers would recoil at such an unfair rule.",
+        "cefr": "C1"
+      },
+      {
+        "word": "proxy",
+        "ipa": "/ˈprɑːksi/",
+        "pos": "noun",
+        "meaningVi": "đại diện, chỉ dấu thay thế",
+        "meaningEn": "a figure or sign used to represent something harder to measure directly",
+        "example": "Attendance is a poor proxy for genuine learning.",
+        "cefr": "C1"
+      },
+      {
+        "word": "conscientious",
+        "ipa": "/ˌkɑːnʃiˈenʃəs/",
+        "pos": "adjective",
+        "meaningVi": "tận tâm, có trách nhiệm",
+        "meaningEn": "taking care to do one's work well and thoroughly",
+        "example": "She is a conscientious engineer who double-checks every test.",
+        "cefr": "C1"
+      },
+      {
+        "word": "endearing",
+        "ipa": "/ɪnˈdɪrɪŋ/",
+        "pos": "adjective",
+        "meaningVi": "dễ thương (thường dùng mỉa mai nhẹ khi nói sự ngây ngô)",
+        "meaningEn": "inspiring affection; sometimes used ironically for naive behaviour",
+        "example": "His optimism was endearing, even if unrealistic.",
+        "cefr": "C1"
+      },
+      {
+        "word": "tethering",
+        "ipa": "/ˈteðərɪŋ/",
+        "pos": "noun",
+        "meaningVi": "sự ràng buộc, trói chặt",
+        "meaningEn": "keeping someone tied or constantly connected to something",
+        "example": "Constant alerts create a subtle tethering to the office.",
+        "cefr": "C2"
+      },
+      {
+        "word": "indispensable",
+        "ipa": "/ˌɪndɪˈspensəbl/",
+        "pos": "adjective",
+        "meaningVi": "không thể thay thế, thiết yếu",
+        "meaningEn": "absolutely necessary and impossible to manage without",
+        "example": "Good notes became indispensable during the final week.",
+        "cefr": "C1"
+      },
+      {
+        "word": "unilaterally",
+        "ipa": "/ˌjuːnɪˈlætərəli/",
+        "pos": "adverb",
+        "meaningVi": "một cách đơn phương",
+        "meaningEn": "done by one person or side without agreement from others",
+        "example": "No single team member can unilaterally change office norms.",
+        "cefr": "C1"
+      },
+      {
+        "word": "perpetually",
+        "ipa": "/pərˈpetʃuəli/",
+        "pos": "adverb",
+        "meaningVi": "liên tục không dứt",
+        "meaningEn": "continuing forever or happening repeatedly without stopping",
+        "example": "He felt perpetually behind on his inbox.",
+        "cefr": "C1"
+      }
+    ]
+  },
+  {
+    "id": "rd-c1-reproducibility-crisis",
+    "title": "When Good Studies Don't Repeat",
+    "category": "science",
+    "cefr": "C1",
+    "topicTags": [
+      "science",
+      "evidence",
+      "media"
+    ],
+    "summaryVi": "Bài viết lý giải vì sao nhiều nghiên cứu nổi tiếng không lặp lại được kết quả: vấn đề không nằm ở việc khoa học sụp đổ, mà ở cơ chế khuyến khích tin mới và việc truyền thông bỏ qua các đính chính âm thầm.",
+    "body": "Every few months, a startling headline announces that a famous psychological or medical finding has failed to hold up when another team tried to repeat it. For readers already uneasy about experts, the conclusion feels obvious: if scientists cannot even reproduce their own results, why should the public trust the next study either? Yet treating failed replications as proof that science is broken mistakes a painful feature of the system for its fatal flaw.\n\nTo understand why fragile results reach the front page in the first place, it helps to follow the incentives. Academic journals rarely build prestige by publishing tidy confirmations that an older idea still works, and they are even less eager to publish studies showing that nothing happened at all. Careers, grants and headlines gravitate toward the novel and the counter-intuitive. A small study claiming that a mundane habit sharply boosts memory will travel effortlessly from press release to morning broadcast; a much larger study three years later showing almost no effect will struggle to earn a footnote.\n\nThis asymmetry subtly shapes how researchers behave, even without dishonesty. Faced with messy data, investigators can unknowingly favour analytical choices that make a pattern look sharper than it is, or stop collecting participants at a flattering moment. None of this requires fraud. It merely reflects ordinary human optimism operating inside a reward structure that celebrates bold claims while quietly sidelining cautious checks.\n\nFunding committees inadvertently reinforce the same cycle before a single experiment begins. Proposals that promise a breakthrough attract reviewers' attention far more readily than requests to audit an established claim, even when the established claim quietly informs school curricula or clinic routines. As a result, replication work is often treated as secondary housekeeping—respected in principle at conferences, yet rarely the fastest route to a secure laboratory or a permanent post.\n\nWhat rarely reaches the wider public is how unglamorous real self-correction looks. When independent laboratories pool their methods, pre-register their hypotheses before seeing results, and share raw datasets openly, headline-grabbing claims often shrink into modest, conditional findings. That contraction can feel disappointing—as though knowledge is going backwards. In fact, it is precisely the opposite: an inflated estimate is being trimmed down to its honest size.\n\nThe deeper risk, therefore, is less that science fails to correct itself than that our appetite for certainty leaves no room for revision. If a single preliminary paper is marketed as settled fact, then every subsequent refinement looks like a betrayal. A healthier public conversation would treat dramatic single studies the way experienced weather forecasters treat an unseasonable reading: worth noting, interesting to watch, and far too fragile to rebuild your house around.",
+    "questions": [
+      {
+        "id": "rd-c1-reproducibility-crisis-q1",
+        "type": "mcq",
+        "prompt": "What is the writer's central argument regarding failed replications?",
+        "options": [
+          "They prove that most prestigious journals knowingly publish deliberate fraud",
+          "They show that observational research should be halted",
+          "They demonstrate that earlier studies always lacked large budgets",
+          "They reveal skewed incentives, yet reflect healthy self-correction"
+        ],
+        "answerIndex": 3,
+        "explanation": "Đúng vì bài viết lập luận cơ chế ưu tiên tin mới tạo ra kết quả mong manh, nhưng việc tái lập không thành công thực chất là quá trình tự chỉnh sửa cần thiết. Lựa chọn “They prove that most prestigious journals knowingly publish deliberate fraud” sai vì tác giả nói rõ “None of this requires fraud”."
+      },
+      {
+        "id": "rd-c1-reproducibility-crisis-q2",
+        "type": "true-false-ng",
+        "prompt": "The author believes researchers can distort findings without intending to cheat.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 0,
+        "explanation": "Đúng (True). Đoạn 3 nói rõ ngay cả khi không gian dối (“even without dishonesty”), nhà nghiên cứu vẫn có thể vô thức chọn cách phân tích khiến dữ liệu trông rõ hơn thực tế do sự lạc quan thông thường."
+      },
+      {
+        "id": "rd-c1-reproducibility-crisis-q3",
+        "type": "mcq",
+        "prompt": "Why does the writer describe smaller effect sizes in repeat studies as “precisely the opposite” of going backwards?",
+        "options": [
+          "Smaller numbers mean experiments were cheaper to run",
+          "Trimming an overstated claim produces a more accurate estimate",
+          "A repeat study that finds less proves the original theory had no value at all",
+          "Journalists prefer reporting modest findings over bold ones"
+        ],
+        "answerIndex": 1,
+        "explanation": "Đúng vì “an inflated estimate is being trimmed down to its honest size” — thu hẹp phóng đại giúp tri thức chính xác hơn chứ không lùi bước. Lựa chọn “A repeat study that finds less proves the original theory had no value at all” dễ nhầm vì tác giả nói kết quả thu nhỏ thành “modest, conditional findings”, không phải vô giá trị hoàn toàn."
+      },
+      {
+        "id": "rd-c1-reproducibility-crisis-q4",
+        "type": "mcq",
+        "prompt": "What does the weather-forecast reading analogy in the last paragraph suggest?",
+        "options": [
+          "Science is no more predictable than daily rainfall",
+          "Public audiences should ignore scientific news altogether",
+          "A single striking result should be watched cautiously, not treated as final",
+          "Preliminary studies should never be published until every other laboratory has agreed"
+        ],
+        "answerIndex": 2,
+        "explanation": "Đúng vì một chỉ số bất thường đáng chú ý và theo dõi thêm nhưng quá mong manh để “xây lại ngôi nhà dựa trên nó”. Lựa chọn “Public audiences should ignore scientific news altogether” quá cực đoan so với giọng cân bằng của tác giả."
+      },
+      {
+        "id": "rd-c1-reproducibility-crisis-q5",
+        "type": "true-false-ng",
+        "prompt": "Academic journals usually give front-page space to studies confirming older findings.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 1,
+        "explanation": "Sai (False). Đoạn 2 khẳng định các tạp chí học thuật hiếm khi tạo uy tín bằng việc đăng các nghiên cứu xác nhận lại điều cũ (“rarely build prestige by publishing tidy confirmations”)."
+      }
+    ],
+    "glossary": [
+      {
+        "word": "replication",
+        "ipa": "/ˌreplɪˈkeɪʃn/",
+        "pos": "noun",
+        "meaningVi": "sự lặp lại/tái lập thí nghiệm",
+        "meaningEn": "repeating a scientific study to check whether the same result appears",
+        "example": "Replication caught errors that the initial paper missed.",
+        "cefr": "C1"
+      },
+      {
+        "word": "incentive",
+        "ipa": "/ɪnˈsentɪv/",
+        "pos": "noun",
+        "meaningVi": "động lực, cơ chế khuyến khích",
+        "meaningEn": "something that encourages a person or group to act in a certain way",
+        "example": "Publishing incentives favour surprising claims over dull checks.",
+        "cefr": "C1"
+      },
+      {
+        "word": "counter-intuitive",
+        "ipa": "/ˌkaʊntər ɪnˈtuːɪtɪv/",
+        "pos": "adjective",
+        "meaningVi": "trái ngược với trực giác thông thường",
+        "meaningEn": "going against what most people would naturally expect",
+        "example": "The survey produced a counter-intuitive result.",
+        "cefr": "C1"
+      },
+      {
+        "word": "mundane",
+        "ipa": "/mʌnˈdeɪn/",
+        "pos": "adjective",
+        "meaningVi": "bình thường, tầm thường, đời thường",
+        "meaningEn": "ordinary and not especially exciting",
+        "example": "Most daily lab tasks are fairly mundane.",
+        "cefr": "C1"
+      },
+      {
+        "word": "asymmetry",
+        "ipa": "/eɪˈsɪmətri/",
+        "pos": "noun",
+        "meaningVi": "sự bất đối xứng, mất cân bằng",
+        "meaningEn": "a lack of balance or equality between two sides",
+        "example": "There is an asymmetry between how hype and corrections spread.",
+        "cefr": "C1"
+      },
+      {
+        "word": "sideline",
+        "ipa": "/ˈsaɪdlaɪn/",
+        "pos": "verb",
+        "meaningVi": "gạt ra bên lề",
+        "meaningEn": "to prevent someone or something from having importance or influence",
+        "example": "Careful reviewers felt sidelined by the rush to publish.",
+        "cefr": "C1"
+      },
+      {
+        "word": "preliminary",
+        "ipa": "/prɪˈlɪmɪneri/",
+        "pos": "adjective",
+        "meaningVi": "sơ bộ, ban đầu",
+        "meaningEn": "coming before a final or more complete version",
+        "example": "These figures are preliminary and may shift after review.",
+        "cefr": "C1"
+      },
+      {
+        "word": "refinement",
+        "ipa": "/rɪˈfaɪnmənt/",
+        "pos": "noun",
+        "meaningVi": "sự tinh chỉnh, hoàn thiện dần",
+        "meaningEn": "a small improvement that makes an idea or method more accurate",
+        "example": "Each round of testing brings a modest refinement.",
+        "cefr": "C1"
+      }
+    ]
+  },
+  {
+    "id": "rd-c1-frictionless-city",
+    "title": "The Loss of Small Friction",
+    "category": "psychology",
+    "cefr": "C1",
+    "topicTags": [
+      "cities",
+      "technology",
+      "public space"
+    ],
+    "summaryVi": "Bài tiểu luận lập luận rằng việc xóa sạch các bất tiện nhỏ ở đô thị (xếp hàng, trả tiền mặt, hỏi đường) mang lại tốc độ nhưng âm thầm làm giảm cơ hội tương tác và sự tin tưởng giữa những người xa lạ.",
+    "body": "Few people wake up nostalgic for slow bank queues, exact-change coin slots, or standing in the rain asking a stranger which tram runs north. When designers describe the modern city as “seamless”, the promise carries genuine relief: fewer bottlenecks, fewer errors, fewer minutes surrendered to petty errands. To argue against convenience can easily sound perverse, like praising toothache for building character.\n\nYet convenience rarely removes effort without removing something alongside it. Every minor errand once contained a sliver of unplanned social contact—brief eye contact with a cashier, a half-apologetic shrug in a narrow doorway, a two-sentence negotiation with someone holding the map. None of those exchanges looked profound while they happened. In fact, many felt mildly irritating. Still, sociologists argue that low-stakes encounters quietly train a civic muscle: the habit of treating strangers as ordinary, predictable participants in a shared space rather than as obstacles between us and our destination.\n\nWhen transactions migrate behind glass screens and automated gates, the irritation disappears, but so does the rehearsal. People begin to expect every environment to behave like a well-tuned interface: immediate, personalised, and silent unless summoned. That expectation spills subtly outside apps. A delay on a bus, a hesitant tourist at a ticket machine, or an awkward disagreement over a park bench feels not merely inconvenient but personally intrusive—a glitch in a day that ought to have been optimised.\n\nEqually striking is how unevenly seamlessness is distributed. Friction rarely vanishes altogether; it is often relocated out of sight. One resident taps a button and waits indoors while a courier navigates wet intersections on a bicycle to absorb the delay. The illusion of effortless living can therefore insulate prosperous urbanites from the human labour and minor compromises that keep a city running.\n\nPsychologists who study shared public life point to a subtler consequence: familiarity breeds patience. It is far harder to dismiss an elderly neighbour, a stressed clerk, or a new immigrant as an abstract nuisance once you have stood in the same bakery queue and traded a wry comment about the rain. Automated lanes keep schedules tidy, yet they also sort residents into separate, quiet bubbles where mutual tolerance gets little practice before the next unavoidable disagreement arrives.\n\nNone of this is a plea to dismantle contactless payment or restore paper timetables out of sentimental stubbornness. Speed has real value, especially for carers, disabled residents, and anyone juggling two jobs. The point is simply to notice what disappears when efficiency becomes the sole measure of a well-designed place. A truly humane city may need pockets of gentle slowness—benches that invite lingering, staffed counters for those who want them, and enough small friction to remind us that we share the pavement with people who cannot simply be swiped away.",
+    "questions": [
+      {
+        "id": "rd-c1-frictionless-city-q1",
+        "type": "mcq",
+        "prompt": "Why does the author compare arguing against convenience to “praising toothache”?",
+        "options": [
+          "To acknowledge early on how unreasonable the stance might initially sound",
+          "To suggest that everyday urban hassles are physically painful",
+          "To mock designers who ignore public health in city planning",
+          "To insist that residents should deliberately seek out slower and more difficult errands"
+        ],
+        "answerIndex": 0,
+        "explanation": "Đúng vì câu mở đầu dùng cách tự trào để đón đầu phản ứng của độc giả rằng chê sự tiện lợi nghe có vẻ lập dị (“sound perverse”). Lựa chọn “To insist that residents should deliberately seek out slower and more difficult errands” hiểu ngược lại vì cuối bài tác giả nói rõ không muốn quay lại sự bất tiện kiểu hoài cổ."
+      },
+      {
+        "id": "rd-c1-frictionless-city-q2",
+        "type": "mcq",
+        "prompt": "According to paragraph 3, what unintended shift occurs when people treat daily spaces like interfaces?",
+        "options": [
+          "They become more willing to assist tourists in stations",
+          "They stop paying attention to local bus schedules",
+          "They lose interest in using mobile applications",
+          "They grow less tolerant of ordinary human delays and awkwardness"
+        ],
+        "answerIndex": 3,
+        "explanation": "Đúng vì khi quen với trải nghiệm “tức thì, cá nhân hóa”, những chậm trễ nhỏ hay người khách lúng túng bắt đầu bị coi là “a glitch” gây khó chịu cá nhân. Lựa chọn “They become more willing to assist tourists in stations” ngược hẳn với ý trong đoạn."
+      },
+      {
+        "id": "rd-c1-frictionless-city-q3",
+        "type": "true-false-ng",
+        "prompt": "Courier workers prefer automated delivery apps over traditional retail jobs.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 2,
+        "explanation": "Không có thông tin (Not Given). Đoạn 4 chỉ nêu người giao hàng gánh phần “ma sát” (chạy xe qua ngã tư ướt) để người mua ngồi trong nhà, không hề nói người giao hàng thích loại công việc nào hơn."
+      },
+      {
+        "id": "rd-c1-frictionless-city-q4",
+        "type": "mcq",
+        "prompt": "What does the writer mean by saying friction “is often relocated out of sight”?",
+        "options": [
+          "Modern apps have completely eliminated physical effort for everyone in the city",
+          "Inconvenience is shifted onto less visible workers rather than erased",
+          "City governments hide traffic jams by building underground roads",
+          "Tourists experience more queues than local citizens do"
+        ],
+        "answerIndex": 1,
+        "explanation": "Đúng vì ví dụ người giao hàng cho thấy sự tiện lợi không xóa bỏ khó khăn mà chuyển gánh nặng sang người khác khuất tầm mắt. Lựa chọn “Modern apps have completely eliminated physical effort for everyone in the city” sai vì tác giả nói “rarely vanishes altogether”."
+      },
+      {
+        "id": "rd-c1-frictionless-city-q5",
+        "type": "true-false-ng",
+        "prompt": "The author accepts that faster urban services can genuinely benefit certain groups.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 0,
+        "explanation": "Đúng (True). Đoạn cuối công nhận tốc độ có giá trị thật sự với người chăm sóc người thân, người khuyết tật và người làm nhiều việc cùng lúc. Dễ nhầm là False nếu chỉ đọc các đoạn phê phán."
+      }
+    ],
+    "glossary": [
+      {
+        "word": "seamless",
+        "ipa": "/ˈsiːmləs/",
+        "pos": "adjective",
+        "meaningVi": "liền mạch, không vướng víu",
+        "meaningEn": "smooth and continuous, without awkward pauses or problems",
+        "example": "The app promises a seamless way to pay for parking.",
+        "cefr": "C1"
+      },
+      {
+        "word": "bottleneck",
+        "ipa": "/ˈbɑːtlnek/",
+        "pos": "noun",
+        "meaningVi": "điểm nghẽn, nút thắt",
+        "meaningEn": "a stage or place where progress slows down severely",
+        "example": "The narrow ticket gate created a morning bottleneck.",
+        "cefr": "C1"
+      },
+      {
+        "word": "perverse",
+        "ipa": "/pərˈvɜːrs/",
+        "pos": "adjective",
+        "meaningVi": "ngược đời, khó hiểu một cách cố chấp",
+        "meaningEn": "showing a deliberate desire to behave unreasonably",
+        "example": "It seems perverse to complain about shorter queues.",
+        "cefr": "C2"
+      },
+      {
+        "word": "low-stakes",
+        "ipa": "/ˌloʊ ˈsteɪks/",
+        "pos": "adjective",
+        "meaningVi": "rủi ro thấp, không hệ trọng",
+        "meaningEn": "involving very little risk or serious consequence",
+        "example": "Small talk at a bakery is a low-stakes social exchange.",
+        "cefr": "C1"
+      },
+      {
+        "word": "intrusive",
+        "ipa": "/ɪnˈtruːsɪv/",
+        "pos": "adjective",
+        "meaningVi": "xâm phạm, gây phiền nhiễu",
+        "meaningEn": "annoying because it enters your personal space or routine uninvited",
+        "example": "Loud alerts feel intrusive during a quiet meal.",
+        "cefr": "C1"
+      },
+      {
+        "word": "insulate",
+        "ipa": "/ˈɪnsəleɪt/",
+        "pos": "verb",
+        "meaningVi": "cách ly, bao bọc khỏi tác động ngoài",
+        "meaningEn": "to protect someone from unpleasant realities or experiences",
+        "example": "Instant delivery can insulate buyers from harsh weather.",
+        "cefr": "C1"
+      },
+      {
+        "word": "dismantle",
+        "ipa": "/dɪsˈmæntl/",
+        "pos": "verb",
+        "meaningVi": "tháo dỡ, xóa bỏ từng phần",
+        "meaningEn": "to take apart a system or structure piece by piece",
+        "example": "Few residents want to dismantle digital transit cards.",
+        "cefr": "C1"
+      },
+      {
+        "word": "lingering",
+        "ipa": "/ˈlɪŋɡərɪŋ/",
+        "pos": "verb",
+        "meaningVi": "nán lại, thư thả dừng chân",
+        "meaningEn": "staying longer than necessary because you enjoy the moment",
+        "example": "Wide benches invite lingering after work.",
+        "cefr": "C1"
+      }
+    ]
+  },
+  {
+    "id": "rd-c2-untranslatable-myth",
+    "title": "The Myth of the Untranslatable Word",
+    "category": "philosophy",
+    "cefr": "C2",
+    "topicTags": [
+      "language",
+      "meaning",
+      "translation"
+    ],
+    "summaryVi": "Bài viết phản biện quan niệm lãng mạn rằng những “từ không thể dịch” chứng tỏ người nói sống trong thế giới tinh thần tách biệt, đồng thời phân biệt sự tiện lợi từ vựng với khả năng nhận thức.",
+    "body": "Few curiosities travel better across dinner tables than a list of supposedly “untranslatable” words. Every language, we are told, hoards a handful of exquisite emotional labels that no outsider can quite fathom—a word for sitting silently with an old friend, another for the ache of missing a place one has never visited. The charm is easy to see. Such lists flatter our appetite for cultural mystery while implying something subtly grander: that if your language lacks a tidy noun for a feeling, you are somehow barred from experiencing it properly.\n\nThat leap, however seductive, confuses lexical packaging with conceptual reach. A language does not draw the border of what its speakers can think; it merely decides which ideas deserve a single-word shortcut and which must be assembled on the spot. English has no neat single noun for “the day after tomorrow” in ordinary speech, yet English speakers appear remarkably untroubled when booking Thursday flights on a Tuesday. Likewise, the absence of a bespoke label for an emotion does not condemn people to emotional blindness. It simply forces them to spend six words instead of one—an inconvenience for headline writers, perhaps, though hardly a metaphysical barrier.\n\nEven more suspicious is how often “untranslatable” turns out to mean “slightly awkward to render in a dictionary box”. Translation is rarely defeated by a word's sheer mystery; it is complicated by register, cultural echo, and rhythm. A casual proverb carries warmth or irony that dissolves under solemn explanation, not because the underlying human insight is inaccessible, but because a footnote kills the timing of a joke. To call such slippage untranslatability is to pretend that precision demands a one-to-one stamp between vocabularies, as though languages were rival warehouses selling identical screws under secret labels.\n\nInterestingly, the romance of the untranslatable word cuts both ways. By treating a borrowed phrase as a delicate relic from an alien psyche, admirers risk flattening the very culture they claim to honour. Ordinary speakers rarely walk around marvelling at the poetic depths of their own household terms; they deploy them pragmatically, often sarcastically, to complain about rain, colleagues, or unreturned borrowed books. Turning everyday idiom into mystical essence says more about the outsider's yearning for depth than about the speaker's inner world.\n\nThis habit also obscures a quieter truth about how living vocabularies actually grow. Languages coin shorthand for whatever recurs frequently enough in a community's practical life—weather shifts, kinship duties, trades, or subtle flavours of irritation—and borrow cheerfully whenever a neighbour invents a handier label. What reads as poetic uniqueness in a travel article is often merely the residue of repeated daily convenience, refined over decades of gossip, argument, and habit.\n\nNone of this diminishes the genuine artistry of translation, nor the pleasure of discovering how differently another tongue carves up habit and attention. Languages really do make certain observations easier to notice and faster to pass along. What they do not do is lock their speakers inside separate universes of feeling. If a phrase stops you short because your own language left it unpackaged, the delight lies not in meeting a secret thought forbidden to outsiders, but in recognising a familiar shadow that someone else bothered to name first.",
+    "questions": [
+      {
+        "id": "rd-c2-untranslatable-myth-q1",
+        "type": "mcq",
+        "prompt": "What fallacy does the author identify behind popular lists of “untranslatable” words?",
+        "options": [
+          "Assuming speakers invent new nouns mainly for poetic reasons",
+          "Equating the lack of a single word with the inability to grasp the concept",
+          "Believing dictionaries are updated faster than everyday speech",
+          "Claiming borrowed expressions lose pronunciation accuracy over time"
+        ],
+        "answerIndex": 1,
+        "explanation": "Đúng vì đoạn 2 chỉ ra lỗi đánh đồng “lexical packaging” (đóng gói bằng một từ) với “conceptual reach” (tầm hiểu biết/cảm nhận). Lựa chọn “Assuming speakers invent new nouns mainly for poetic reasons” nghe giống đoạn 4 nhưng không phải ngụy biện cốt lõi được phân tích."
+      },
+      {
+        "id": "rd-c2-untranslatable-myth-q2",
+        "type": "mcq",
+        "prompt": "Why does the writer cite booking a Thursday flight on a Tuesday?",
+        "options": [
+          "To prove that English lacks the precise vocabulary needed for planning a journey",
+          "To contrast formal writing with casual dinner conversation",
+          "To illustrate that missing a single-word label causes no practical confusion",
+          "To argue that speakers should coin shorter expressions for dates"
+        ],
+        "answerIndex": 2,
+        "explanation": "Đúng vì ví dụ hài hước này chứng minh dù tiếng Anh thường ngày không có một từ đơn tương đương “ngày kia”, người nói vẫn hoàn toàn hiểu và sắp xếp lịch trình bình thường. Lựa chọn “To prove that English lacks the precise vocabulary needed for planning a journey” ngược hẳn ý tác giả."
+      },
+      {
+        "id": "rd-c2-untranslatable-myth-q3",
+        "type": "true-false-ng",
+        "prompt": "The author claims that translating humour fails mainly because outsiders cannot understand the underlying idea.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 1,
+        "explanation": "Sai (False). Đoạn 3 nói rõ lý do câu đùa hỏng khi dịch không phải vì người ngoài không hiểu ý, mà vì chú thích giải thích làm mất nhịp điệu và sắc thái (“not because the underlying human insight is inaccessible, but because a footnote kills the timing”)."
+      },
+      {
+        "id": "rd-c2-untranslatable-myth-q4",
+        "type": "mcq",
+        "prompt": "What critique does paragraph 4 make of people who romanticise foreign expressions?",
+        "options": [
+          "They project exotic mystique onto ordinary, pragmatic speech",
+          "They refuse to learn grammar rules alongside vocabulary lists",
+          "They underestimate how frequently other languages have borrowed from English",
+          "They discourage translators from annotating historical texts"
+        ],
+        "answerIndex": 0,
+        "explanation": "Đúng vì người ngoài coi từ vựng đời thường như “bảo vật tâm linh huyền bí”, trong khi người bản xứ dùng nó rất thực dụng, thậm chí mỉa mai. Lựa chọn “They underestimate how frequently other languages have borrowed from English” hoàn toàn không liên quan đến đoạn 4."
+      },
+      {
+        "id": "rd-c2-untranslatable-myth-q5",
+        "type": "mcq",
+        "prompt": "Which sentence best captures the understated insight of the final line?",
+        "options": [
+          "Foreign words reveal emotions that will always remain inaccessible to outsiders",
+          "All languages will eventually merge into one shared vocabulary",
+          "Translators should avoid borrowing terms from unfamiliar cultures",
+          "Naming a shared human feeling early creates recognition, not division"
+        ],
+        "answerIndex": 3,
+        "explanation": "Đúng vì hình ảnh “recognising a familiar shadow that someone else bothered to name first” cho thấy cảm xúc đó vốn chung, chỉ là ngôn ngữ khác đặt tên trước. Lựa chọn “Foreign words reveal emotions that will always remain inaccessible to outsiders” ngược lại hoàn toàn với toàn bài."
+      }
+    ],
+    "glossary": [
+      {
+        "word": "fathom",
+        "ipa": "/ˈfæðəm/",
+        "pos": "verb",
+        "meaningVi": "hiểu thấu, dò hiểu",
+        "meaningEn": "to understand something deeply after careful thought",
+        "example": "Readers struggle to fathom why the character turned back.",
+        "cefr": "C2"
+      },
+      {
+        "word": "lexical",
+        "ipa": "/ˈleksɪkl/",
+        "pos": "adjective",
+        "meaningVi": "thuộc về từ vựng",
+        "meaningEn": "relating to the words or vocabulary of a language",
+        "example": "A lexical gap does not imply a gap in thinking.",
+        "cefr": "C2"
+      },
+      {
+        "word": "bespoke",
+        "ipa": "/bɪˈspoʊk/",
+        "pos": "adjective",
+        "meaningVi": "được thiết kế riêng, dành riêng",
+        "meaningEn": "made or designed specifically for a particular purpose",
+        "example": "Not every mood requires a bespoke label.",
+        "cefr": "C2"
+      },
+      {
+        "word": "metaphysical",
+        "ipa": "/ˌmetəˈfɪzɪkl/",
+        "pos": "adjective",
+        "meaningVi": "siêu hình, thuộc bản chất trừu tượng",
+        "meaningEn": "relating to abstract questions about reality or existence",
+        "example": "The debate treats a phrasing issue as a metaphysical divide.",
+        "cefr": "C2"
+      },
+      {
+        "word": "slippage",
+        "ipa": "/ˈslɪpɪdʒ/",
+        "pos": "noun",
+        "meaningVi": "độ trượt nghĩa, sự sai lệch tinh vi",
+        "meaningEn": "a subtle loss of exact match, tone or alignment",
+        "example": "Subtle slippage in register can alter an ironic line.",
+        "cefr": "C2"
+      },
+      {
+        "word": "relic",
+        "ipa": "/ˈrelɪk/",
+        "pos": "noun",
+        "meaningVi": "di vật, vật cổ được tôn sùng",
+        "meaningEn": "an object or custom surviving from the past and treated as precious",
+        "example": "He treated the old proverb like a fragile museum relic.",
+        "cefr": "C1"
+      },
+      {
+        "word": "pragmatically",
+        "ipa": "/præɡˈmætɪkli/",
+        "pos": "adverb",
+        "meaningVi": "một cách thực dụng, thực tế",
+        "meaningEn": "in a practical, matter-of-fact way rather than theoretically",
+        "example": "Locals use the idiom pragmatically in everyday banter.",
+        "cefr": "C1"
+      },
+      {
+        "word": "unpackaged",
+        "ipa": "/ʌnˈpækɪdʒd/",
+        "pos": "adjective",
+        "meaningVi": "chưa được gói gọn thành một nhãn riêng",
+        "meaningEn": "left without a single neat term or wrapper",
+        "example": "The thought felt familiar, merely unpackaged in English.",
+        "cefr": "C2"
+      }
+    ]
+  },
+  {
+    "id": "rd-c2-tyranny-of-metrics",
+    "title": "What We Flatten When We Measure",
+    "category": "business",
+    "cefr": "C2",
+    "topicTags": [
+      "institutions",
+      "metrics",
+      "accountability"
+    ],
+    "summaryVi": "Bài phê phán sâu sắc cách các tổ chức lệ thuộc vào bảng chỉ số: thước đo đại diện dần thế chỗ mục tiêu thực chất, khuyến khích sự đối phó hình thức và né tránh rủi ro thay vì phán đoán nghề nghiệp.",
+    "body": "Hardly anyone objects to the idea that public and corporate institutions should account for what they do. Before dashboards became ubiquitous, secrecy too often sheltered incompetence behind confident titles and impenetrable jargon. Counting things—wait times, completion rates, customer scores—arrived as a bracing corrective, promising clarity where intuition had grown lazy or self-serving. Yet an irony rarely escapes notice among the people actually working beneath those numbers: once a measurement acquires authority, it stops describing the task and quietly rewrites it.\n\nThe mechanism is deceptively mundane. Because the qualities that matter most—good teaching, sound clinical judgement, durable engineering—resist tidy arithmetic, institutions substitute easier proxies. A school is judged by exam pass rates; a support desk by average call duration; a research team by publication count. For a season, the proxy tracks reality closely enough to feel indispensable. Then incentives tighten. Bonuses, renewals, and reputations attach themselves directly to the score, and staff inevitably discover that improving the indicator is faster—and safer—than improving the service behind it.\n\nWhat emerges is not always outright fraud. More commonly, it is a polite, rational narrowing of attention. A call-centre agent wraps up a fragile query ninety seconds early because lingering hurts her weekly average; the caller phones back twice, generating two brisk “resolutions” instead of one messy fix. A hospital discharges an elderly patient just inside a target window, only to readmit him forty-eight hours later. On paper, every department glows. Inside the building, experienced professionals spend half their ingenuity satisfying the audit while quietly apologising for the corners they are nudged to cut.\n\nDefenders of strict measurement sometimes reply that imperfect numbers still beat unchecked discretion. They have a point. Eliminating accountability altogether invites favouritism and drift. What they overlook is that heavy metric regimes carry their own hidden form of discretion: whoever designs the dashboard decides what counts as real. Qualities left off the spreadsheet—patience with a frightened visitor, preventing a crisis before it is logged, mentoring a newcomer who lowers short-term output—do not merely go unrewarded; over time, they become structurally invisible.\n\nWorse still, heavy targets breed a defensive cautiousness that rarely shows up in executive summaries. Faced with an ambiguous problem whose payoff might arrive two years later, rational managers steer toward safe, countable wins that tidy up the current quarter. Innovation, long-term maintenance, and frank admissions of uncertainty quietly lose out to polished compliance, leaving institutions outwardly spotless yet increasingly brittle when an unscripted shock arrives.\n\nThe sensible alternative is neither to worship numbers nor to banish them in romantic nostalgia. Metrics serve best as warning lights, not as verdicts. When a figure moves abruptly, it should prompt a human conversation, not trigger an automatic penalty or prize. Genuine accountability requires the harder discipline of pairing clean data with informed judgement—and resisting the reassuring illusion that everything worth protecting can survive being flattened into a rank.",
+    "questions": [
+      {
+        "id": "rd-c2-tyranny-of-metrics-q1",
+        "type": "mcq",
+        "prompt": "Why does the author acknowledge the flaws of pre-dashboard institutions in paragraph 1?",
+        "options": [
+          "To prove that experienced intuition is always superior to numerical records",
+          "To show that modern software was invented to protect executives",
+          "To claim that older leaders were less educated than current ones",
+          "To establish fairness by conceding why measurement initially appealed"
+        ],
+        "answerIndex": 3,
+        "explanation": "Đúng vì tác giả mở đầu bằng việc thừa nhận đo lường từng sửa chữa thói quen che giấu yếu kém, qua đó làm lập luận phê phán sau đó khách quan và sắc bén hơn. Lựa chọn “To prove that experienced intuition is always superior to numerical records” ngược lại với đoạn cuối (“neither to worship numbers nor to banish them”)."
+      },
+      {
+        "id": "rd-c2-tyranny-of-metrics-q2",
+        "type": "mcq",
+        "prompt": "What does the call-centre example in paragraph 3 demonstrate?",
+        "options": [
+          "Optimising a narrow score can create worse outcomes that still look successful",
+          "Customers prefer faster calls even when issues remain unresolved",
+          "Support agents who feel badly treated deliberately sabotage records to harm managers",
+          "Longer conversations consistently reflect poor employee training"
+        ],
+        "answerIndex": 0,
+        "explanation": "Đúng vì việc cúp máy sớm biến một lần giải quyết trọn vẹn thành hai lần “đóng ticket” gọn gàng — đẹp trên báo cáo nhưng kém chất lượng thực tế. Lựa chọn “Support agents who feel badly treated deliberately sabotage records to harm managers” sai vì bài viết nhấn mạnh đây là phản ứng hợp lý (“rational narrowing”), không phải phá hoại."
+      },
+      {
+        "id": "rd-c2-tyranny-of-metrics-q3",
+        "type": "true-false-ng",
+        "prompt": "The author cites survey data proving most employees dislike quarterly bonuses.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 2,
+        "explanation": "Không có thông tin (Not Given). Bài đề cập đến tiền thưởng như yếu tố siết chặt động cơ chạy theo điểm số, nhưng không hề trích dẫn khảo sát nào về thái độ nhân viên đối với thưởng quý."
+      },
+      {
+        "id": "rd-c2-tyranny-of-metrics-q4",
+        "type": "mcq",
+        "prompt": "According to paragraph 4, why is the claim that dashboards remove “unchecked discretion” incomplete?",
+        "options": [
+          "Employees frequently falsify spreadsheets without supervision",
+          "Dashboards cost more to maintain than traditional audits",
+          "Power simply shifts to those who choose which traits get counted",
+          "Public audiences cannot understand percentages without training"
+        ],
+        "answerIndex": 2,
+        "explanation": "Đúng vì “whoever designs the dashboard decides what counts as real” — quyền phán đoán chủ quan không biến mất mà chuyển sang người thiết kế chỉ số. Lựa chọn “Employees frequently falsify spreadsheets without supervision” sai vì bài không nói gian lận bảng tính là trọng tâm đoạn 4."
+      },
+      {
+        "id": "rd-c2-tyranny-of-metrics-q5",
+        "type": "true-false-ng",
+        "prompt": "The writer recommends using numerical indicators to start inquiry rather than automate punishment.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 0,
+        "explanation": "Đúng (True). Đoạn cuối viết rõ chỉ số giống như “warning lights, not as verdicts” và khi biến động thì nên mở ra cuộc đối thoại thay vì phạt hay thưởng tự động."
+      }
+    ],
+    "glossary": [
+      {
+        "word": "ubiquitous",
+        "ipa": "/juːˈbɪkwɪtəs/",
+        "pos": "adjective",
+        "meaningVi": "có mặt khắp nơi",
+        "meaningEn": "seeming to appear everywhere at once",
+        "example": "Performance dashboards have become ubiquitous in clinics.",
+        "cefr": "C2"
+      },
+      {
+        "word": "impenetrable",
+        "ipa": "/ɪmˈpenɪtrəbl/",
+        "pos": "adjective",
+        "meaningVi": "khó hiểu, kín bưng không xuyên qua được",
+        "meaningEn": "impossible to understand or see through",
+        "example": "The report hid simple errors behind impenetrable jargon.",
+        "cefr": "C2"
+      },
+      {
+        "word": "bracing",
+        "ipa": "/ˈbreɪsɪŋ/",
+        "pos": "adjective",
+        "meaningVi": "mạnh mẽ, khiến tỉnh táo",
+        "meaningEn": "energising, sharp and refreshing",
+        "example": "Clear metrics initially acted as a bracing corrective.",
+        "cefr": "C2"
+      },
+      {
+        "word": "ingenuity",
+        "ipa": "/ˌɪndʒəˈnuːəti/",
+        "pos": "noun",
+        "meaningVi": "sự khéo léo, óc xoay xở",
+        "meaningEn": "cleverness at finding practical ways around problems",
+        "example": "Staff wasted their ingenuity gaming the audit form.",
+        "cefr": "C1"
+      },
+      {
+        "word": "readmit",
+        "ipa": "/ˌriːədˈmɪt/",
+        "pos": "verb",
+        "meaningVi": "tái nhập viện, nhận lại",
+        "meaningEn": "to accept a patient or member back into a hospital or institution",
+        "example": "Early discharge forced the clinic to readmit him two days later.",
+        "cefr": "C1"
+      },
+      {
+        "word": "discretion",
+        "ipa": "/dɪˈskreʃn/",
+        "pos": "noun",
+        "meaningVi": "quyền tự quyết, sự xét đoán riêng",
+        "meaningEn": "the freedom to decide what should be done in a situation",
+        "example": "Experienced nurses need reasonable discretion during busy shifts.",
+        "cefr": "C1"
+      },
+      {
+        "word": "favouritism",
+        "ipa": "/ˈfeɪvərɪtɪzəm/",
+        "pos": "noun",
+        "meaningVi": "sự thiên vị",
+        "meaningEn": "unfairly giving better treatment to certain people",
+        "example": "Unchecked decisions can quietly slide into favouritism.",
+        "cefr": "C1"
+      },
+      {
+        "word": "verdict",
+        "ipa": "/ˈvɜːrdɪkt/",
+        "pos": "noun",
+        "meaningVi": "phán quyết cuối cùng",
+        "meaningEn": "a final judgement or decision about something",
+        "example": "Treat a sudden drop in score as a clue, not a verdict.",
+        "cefr": "C1"
+      }
+    ]
+  },
+  {
+    "id": "rd-c2-borrowed-permanence",
+    "title": "Built to Be Repaired, Not Worshipped",
+    "category": "fiction",
+    "cefr": "C2",
+    "topicTags": [
+      "craft",
+      "preservation",
+      "impermanence"
+    ],
+    "summaryVi": "Truyện ngắn giàu chất mỉa mai về một cây cầu gỗ ven biển: nhà bảo tồn muốn niêm phong nó sau tấm kính như di tích, trong khi bác thợ mộc địa phương lại tin giá trị thật nằm ở việc nó vẫn được sửa chữa và bước qua mỗi ngày.",
+    "body": "When the heritage officer arrived in Saltwell, she brought a clipboard, a laminated brochure, and an unmistakable reverence for rot. The town's timber footbridge had crossed the tidal creek since 1904, creaking politely beneath fishermen's boots, schoolbags, and the occasional defiant bicycle. In the officer's brochure, however, it no longer merely crossed water. It “embodied coastal resilience”. A tasteful glass balustrade and a bronze plaque were proposed, alongside a firm rule prohibiting residents from walking across it after rain.\n\nOld Tomas, who had maintained the bridge for thirty-six winters without ever calling it a metaphor, inspected the drawing with quiet amusement. “So nobody walks on it when it's wet?” he asked. “That's when you actually need a bridge.”\n\nThe officer smiled the patient smile reserved for locals who failed to grasp significance. “We're safeguarding the original fabric,” she explained. “Every replacement plank erodes authenticity.”\n\nTomas tapped a salt-pale rail with the heel of his thumb. It yielded slightly with a soft, fibrous sigh. “Funny thing,” he murmured. “My grandfather nailed that rail in 1962, after a storm carried the first one out to the bay. The side post beside it came from my cousin's orchard in eighty-eight. I swapped six deck boards last October because Mrs Doyle's shopping trolley nearly found the creek.” He paused, glancing up at the polished glass rendering. “Which year's bridge are you planning to freeze, exactly?”\n\nThe silence that followed was briefer than it might have been, because the officer had heard stubbornness before and knew how to reframe it as heritage. A compromise was drafted before dusk: the bridge would remain open, provided repairs used approved historic joinery—and a small exhibition panel would explain each replaced beam to visitors. The council applauded the solution as visionary. Photographs were taken beside the wet timber; the officer stood slightly back so her boots would stay dry.\n\nLater that week, the town hall posted the revised brochure online. Its cover featured the bridge in crisp autumn light, framed just tightly enough to crop out the plastic warning cones and the carpenter's battered toolbox tucked beneath the railing. Neighbours shared the image with polite enthusiasm, though none of them paused while walking past the real thing to read the new sign explaining the timber they had crossed since childhood. In Saltwell, everyone understood the unspoken division of labour: visitors admired the monument, and locals kept it from falling into the creek.\n\nThat November, gale winds lifted two boards clean off the southern span. By six the next morning, before the heritage office had opened its email, Tomas was kneeling in the drizzle with fresh cedar from the yard and a pocketful of brass screws. No plaque accompanied the work. Half an hour later, a schoolgirl crossed at a jog, leaving muddy prints across the pale new grain, and did not once stop to admire her own resilience.",
+    "questions": [
+      {
+        "id": "rd-c2-borrowed-permanence-q1",
+        "type": "mcq",
+        "prompt": "What is implied by saying the heritage officer brought “an unmistakable reverence for rot”?",
+        "options": [
+          "She had scientific training in coastal timber decay",
+          "She intended to demolish the bridge and build a museum",
+          "She prized old age and wear above practical usefulness",
+          "She disliked the fishermen who crossed the creek daily"
+        ],
+        "answerIndex": 2,
+        "explanation": "Đúng vì cụm từ châm biếm này ngụ ý cô tôn sùng dấu vết cũ kỹ mục nát của cây cầu hơn là công năng sử dụng thực tế (thậm chí muốn cấm đi qua khi trời mưa). Lựa chọn “She intended to demolish the bridge and build a museum” quá xa với nội dung vì cô muốn bảo tồn, không phá bỏ."
+      },
+      {
+        "id": "rd-c2-borrowed-permanence-q2",
+        "type": "mcq",
+        "prompt": "Why does Tomas list the dates 1962, 1988 and last October?",
+        "options": [
+          "To prove that the council had neglected its duty to pay for the bridge for decades",
+          "To undermine the notion that a single “original” bridge ever stayed unchanged",
+          "To boast that his family owned most of Saltwell's timber",
+          "To argue that brass screws last longer than wooden pegs"
+        ],
+        "answerIndex": 1,
+        "explanation": "Đúng vì bằng cách liệt kê các lần thay ván xuyên suốt nhiều thập kỷ, Tomas đặt câu hỏi xoáy: rốt cuộc cô định “đóng băng” cây cầu của năm nào? Lựa chọn “To prove that the council had neglected its duty to pay for the bridge for decades” dễ nhầm nhưng Tomas tự sửa suốt 36 năm, không nhằm tố hội đồng nợ tiền."
+      },
+      {
+        "id": "rd-c2-borrowed-permanence-q3",
+        "type": "true-false-ng",
+        "prompt": "The council rejected the officer's compromise because it was too expensive.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ],
+        "answerIndex": 1,
+        "explanation": "Sai (False). Đoạn 5 nói rõ hội đồng hoan nghênh giải pháp thỏa hiệp là “visionary” (có tầm nhìn) và chụp ảnh kỷ niệm bên cây cầu."
+      },
+      {
+        "id": "rd-c2-borrowed-permanence-q4",
+        "type": "mcq",
+        "prompt": "What does the detail of the officer stepping back “so her boots would stay dry” suggest?",
+        "options": [
+          "She worried about damaging historic exhibition boards",
+          "She had forgotten her waterproof coat in the car",
+          "She planned to return later with heavier equipment",
+          "She remained detached from the everyday wet reality of the bridge"
+        ],
+        "answerIndex": 3,
+        "explanation": "Đúng vì chi tiết tinh tế này làm bật lên khoảng cách giữa người ca ngợi “coastal resilience” trên tờ rơi bóng loáng với người thực sự sống và dùng cây cầu dưới mưa. Lựa chọn “She had forgotten her waterproof coat in the car” chỉ đọc nghĩa đen mà bỏ qua hàm ý văn chương."
+      },
+      {
+        "id": "rd-c2-borrowed-permanence-q5",
+        "type": "mcq",
+        "prompt": "How does the final sentence echo the opening paragraph?",
+        "options": [
+          "It wryly contrasts lived use with the brochure's grand label",
+          "It predicts the cedar planks will survive the next century",
+          "It criticises the schoolgirl for failing to respect history",
+          "It praises the council for deciding to leave the replaced boards unlabelled"
+        ],
+        "answerIndex": 0,
+        "explanation": "Đúng vì câu cuối nhại lại cụm “embodied coastal resilience” ở đoạn đầu: cô bé chạy qua để lại dấu bùn trên thớ gỗ mới mà chẳng thèm dừng lại “ngắm sự kiên cường của chính mình”. Đây là nét mỉa mai khép vòng hoàn hảo."
+      }
+    ],
+    "glossary": [
+      {
+        "word": "reverence",
+        "ipa": "/ˈrevərəns/",
+        "pos": "noun",
+        "meaningVi": "sự tôn kính, sùng bái",
+        "meaningEn": "deep respect or admiration, sometimes exaggerated",
+        "example": "He spoke of the rusted railing with quiet reverence.",
+        "cefr": "C2"
+      },
+      {
+        "word": "balustrade",
+        "ipa": "/ˈbæləstreɪd/",
+        "pos": "noun",
+        "meaningVi": "lan can",
+        "meaningEn": "a decorative railing along the edge of a bridge or balcony",
+        "example": "The proposed glass balustrade looked oddly out of place.",
+        "cefr": "C2"
+      },
+      {
+        "word": "embodied",
+        "ipa": "/ɪmˈbɑːdid/",
+        "pos": "verb",
+        "meaningVi": "hiện thân cho, biểu trưng cho",
+        "meaningEn": "represented an idea or quality in a visible form",
+        "example": "According to the leaflet, the old hall embodied civic pride.",
+        "cefr": "C1"
+      },
+      {
+        "word": "fibrous",
+        "ipa": "/ˈfaɪbrəs/",
+        "pos": "adjective",
+        "meaningVi": "có thớ sợi, xơ ra",
+        "meaningEn": "made of or breaking into thin threads or fibres",
+        "example": "Old weathered cedar feels soft and fibrous near the edges.",
+        "cefr": "C2"
+      },
+      {
+        "word": "joinery",
+        "ipa": "/ˈdʒɔɪnəri/",
+        "pos": "noun",
+        "meaningVi": "nghề/kỹ thuật ghép mộng gỗ",
+        "meaningEn": "the skilled work of fitting wooden pieces together",
+        "example": "Traditional joinery requires patience rather than glue.",
+        "cefr": "C2"
+      },
+      {
+        "word": "visionary",
+        "ipa": "/ˈvɪʒəneri/",
+        "pos": "adjective",
+        "meaningVi": "có tầm nhìn xa (đôi khi dùng mỉa mai)",
+        "meaningEn": "showing ambitious foresight; sometimes used wryly for overblown praise",
+        "example": "The committee hailed the modest fence as visionary.",
+        "cefr": "C1"
+      },
+      {
+        "word": "gale",
+        "ipa": "/ɡeɪl/",
+        "pos": "noun",
+        "meaningVi": "gió giật mạnh, bão nhỏ",
+        "meaningEn": "a very strong wind",
+        "example": "An overnight gale shook two planks loose.",
+        "cefr": "C1"
+      },
+      {
+        "word": "grain",
+        "ipa": "/ɡreɪn/",
+        "pos": "noun",
+        "meaningVi": "thớ gỗ, vân gỗ",
+        "meaningEn": "the natural line pattern running through wood",
+        "example": "Rain darkened the pale grain of the fresh cedar.",
+        "cefr": "C1"
+      }
+    ]
   }
 ]

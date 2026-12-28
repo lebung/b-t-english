@@ -278,5 +278,200 @@
       "Use relative clauses: It's a story about a girl who…",
       "Recommend: I'd recommend it to anyone who…"
     ]
+  },
+  {
+    "id": "wp-sentence-daily-routine",
+    "taskType": "sentence",
+    "cefr": "A1",
+    "title": "My Morning in Five Sentences",
+    "instructions": "Write five short sentences about your morning. Use time phrases (at 7:00, in the morning, after breakfast) and simple present verbs.",
+    "instructionsVi": "Viết năm câu ngắn về buổi sáng của bạn. Dùng cụm từ chỉ thời gian (at 7:00, in the morning, after breakfast) và động từ thì hiện tại đơn.",
+    "minWords": 20,
+    "maxWords": 70,
+    "hints": [
+      "Start with: I wake up at…",
+      "Use order words: First, Then, After that.",
+      "Keep each sentence short and clear."
+    ]
+  },
+  {
+    "id": "wp-email-lunch-plan",
+    "taskType": "email",
+    "cefr": "A1",
+    "title": "Short Message: Lunch Tomorrow",
+    "instructions": "Write a short message to a classmate or coworker. Invite them to have lunch with you tomorrow. Say the time, the place and one food you like there.",
+    "instructionsVi": "Viết một tin nhắn ngắn rủ bạn học hoặc đồng nghiệp đi ăn trưa ngày mai. Nêu giờ, địa điểm và một món ăn bạn thích ở đó.",
+    "minWords": 25,
+    "maxWords": 75,
+    "hints": [
+      "Start with: Hi + name,",
+      "Use: Let's have lunch at… tomorrow.",
+      "End with: See you! or Text me back."
+    ]
+  },
+  {
+    "id": "wp-grammar-shopping-list",
+    "taskType": "grammar",
+    "cefr": "A1",
+    "title": "What Do I Need to Buy?",
+    "instructions": "You are shopping for clothes or food. Write five short sentences using “I need”, “I want”, “How much is” and “Do you have”.",
+    "instructionsVi": "Bạn đang đi mua quần áo hoặc đồ ăn. Viết năm câu ngắn dùng “I need”, “I want”, “How much is” và “Do you have”.",
+    "minWords": 20,
+    "maxWords": 65,
+    "hints": [
+      "I need a new blue shirt.",
+      "Use “some” for uncountable things: some rice, some milk.",
+      "Ask about size or price: Do you have a medium?"
+    ]
+  },
+  {
+    "id": "wp-business-remote-policy-note",
+    "taskType": "business",
+    "cefr": "B2",
+    "title": "Team Note: Proposing Core Collaboration Hours",
+    "instructions": "Write a concise message to your team proposing a one-month trial of core collaboration hours (10 a.m.–3 p.m.) while keeping the rest of the day flexible. State the aim, one ground rule and how feedback will be gathered.",
+    "instructionsVi": "Viết một thông báo ngắn gọn gửi cả nhóm, đề xuất thử nghiệm một tháng khung giờ phối hợp chính (10h–15h), phần thời gian còn lại linh hoạt. Nêu rõ mục tiêu, một nguyên tắc chung và cách thu thập phản hồi.",
+    "minWords": 90,
+    "maxWords": 140,
+    "hints": [
+      "Keep the tone practical, not idealistic.",
+      "Clarify what “available” actually means (meetings vs. instant replies).",
+      "End with a clear date for reviewing the trial."
+    ]
+  },
+  {
+    "id": "wp-paragraph-urban-heat-solutions",
+    "taskType": "paragraph",
+    "cefr": "B2",
+    "title": "Paragraph: Cooling a Hot City Neighbourhood",
+    "instructions": "Write one well-developed paragraph explaining two practical measures your city could take to reduce summer heat at street level. Weigh one limitation (cost, maintenance or space) for at least one measure.",
+    "instructionsVi": "Viết một đoạn văn chặt chẽ trình bày hai biện pháp thực tế mà thành phố bạn có thể làm để giảm nóng mùa hè ở mặt đường. Nêu ít nhất một hạn chế (chi phí, bảo trì hoặc diện tích).",
+    "minWords": 140,
+    "maxWords": 220,
+    "hints": [
+      "Open with a focused topic sentence rather than a broad claim about climate.",
+      "Contrast effectiveness with practical cost: While reflective roofs…, they require…",
+      "Conclude by naming which measure should come first."
+    ]
+  },
+  {
+    "id": "wp-business-memo-availability",
+    "taskType": "business",
+    "cefr": "C1",
+    "title": "Executive Note: Resetting After-Hours Expectations",
+    "instructions": "Draft a brief memo from a department head addressing “quiet burnout” caused by instant-messaging habits after working hours. Be firm about boundaries without sounding punitive, and state one concrete norm managers must model.",
+    "instructionsVi": "Soạn một bản ghi nhớ ngắn từ trưởng bộ phận nhằm giải quyết tình trạng “kiệt sức âm thầm” do thói quen nhắn tin công việc ngoài giờ. Giữ giọng dứt khoát nhưng không mang tính trừng phạt, nêu một chuẩn mực cụ thể mà cấp quản lý phải làm gương.",
+    "minWords": 90,
+    "maxWords": 145,
+    "hints": [
+      "Distinguish genuine urgency from habitual immediacy.",
+      "Use measured imperative or modal framing: Going forward, non-urgent threads should…",
+      "Avoid hollow wellness clichés; name an observable behaviour."
+    ]
+  },
+  {
+    "id": "wp-paragraph-convenience-tradeoff",
+    "taskType": "paragraph",
+    "cefr": "C1",
+    "title": "Micro-Argument: The Hidden Cost of Seamlessness",
+    "instructions": "In one tightly structured paragraph, argue that removing everyday inconveniences (cashiers, queues, asking for directions) can carry an understated social cost. Concede one clear advantage before making your core point.",
+    "instructionsVi": "Trong một đoạn văn súc tích, lập luận rằng việc xóa bỏ những bất tiện nhỏ hằng ngày (thu ngân, xếp hàng, hỏi đường) có thể kèm theo một cái giá xã hội âm thầm. Nhượng bộ một ưu điểm rõ ràng trước khi nêu luận điểm chính.",
+    "minWords": 100,
+    "maxWords": 145,
+    "hints": [
+      "Lead with a credible concession: Few would mourn the return of…",
+      "Use precise verbs: erode, insulate, displace, habituate.",
+      "Avoid drifting into nostalgia; keep the claim specific and falsifiable."
+    ]
+  },
+  {
+    "id": "wp-email-editorial-correction",
+    "taskType": "email",
+    "cefr": "C1",
+    "title": "Letter to the Editor: Overstated Health Claims",
+    "instructions": "A local newsletter recently summarised a small observational study as proof that drinking herbal tea “prevents memory loss”. Write a polite, crisp email asking the editor to add nuance or issue a brief clarification.",
+    "instructionsVi": "Một bản tin địa phương vừa tóm tắt một nghiên cứu quan sát cỡ nhỏ thành bằng chứng rằng trà thảo mộc “ngăn ngừa suy giảm trí nhớ”. Viết email lịch sự, sắc gọn đề nghị biên tập viên diễn đạt cẩn trọng hơn hoặc đính chính ngắn.",
+    "minWords": 110,
+    "maxWords": 150,
+    "hints": [
+      "Credit the newsletter's aim before pinpointing the headline's leap.",
+      "Distinguish correlation from causation concisely.",
+      "Suggest exact replacement phrasing rather than only criticising."
+    ]
+  },
+  {
+    "id": "wp-essay-popular-science",
+    "taskType": "essay",
+    "cefr": "C1",
+    "title": "Essay: Why Failed Replications Rarely Make News",
+    "instructions": "When a dramatic scientific finding fails to repeat in later tests, critics often treat it as proof that science is untrustworthy. To what extent do you think public understanding of science is damaged more by hype than by error?",
+    "instructionsVi": "Khi một phát hiện khoa học gây chú ý không lặp lại được ở các thí nghiệm sau, nhiều người cho rằng khoa học không đáng tin. Theo bạn, niềm tin công chúng bị tổn hại bởi sự thổi phồng truyền thông hay bởi sai sót khoa học nhiều hơn? Lập luận có chiều sâu và sắc thái.",
+    "minWords": 200,
+    "maxWords": 280,
+    "hints": [
+      "Clarify what self-correction looks like versus carelessness.",
+      "Examine institutional incentives (journals, headlines, funding).",
+      "Let your conclusion reflect complexity rather than a neat slogan."
+    ]
+  },
+  {
+    "id": "wp-paragraph-tone-preservation",
+    "taskType": "paragraph",
+    "cefr": "C2",
+    "title": "Critique: When Fluency Betrays the Original",
+    "instructions": "In one incisive paragraph, evaluate the claim that “the best translation reads as though it were written in the target language”. Discuss when seamless readability helps the reader—and when it flattens a text's deliberate awkwardness or irony.",
+    "instructionsVi": "Trong một đoạn văn sắc bén, đánh giá nhận định “bản dịch hay nhất là bản đọc như thể được viết sẵn bằng ngôn ngữ đích”. Bàn rõ khi nào sự trôi chảy có lợi — và khi nào nó làm phẳng đi nét gai góc hay mỉa mai có chủ đích của bản gốc.",
+    "minWords": 100,
+    "maxWords": 150,
+    "hints": [
+      "Resist a binary verdict; hinge your claim on genre or authorial intent.",
+      "Contrast domestication with calculated estrangement.",
+      "Aim for rhythmic precision over ornate vocabulary."
+    ]
+  },
+  {
+    "id": "wp-business-critique-dashboard",
+    "taskType": "business",
+    "cefr": "C2",
+    "title": "Briefing Note: Rethinking a Single-Metric Target",
+    "instructions": "Senior leadership wants to tie annual team evaluations to one quantitative indicator. Write a terse, persuasive briefing note explaining how a proxy metric can quietly distort behaviour, while proposing a disciplined safeguard.",
+    "instructionsVi": "Lãnh đạo cấp cao muốn gắn đánh giá hằng năm của nhóm vào một chỉ số định lượng duy nhất. Viết bản ghi chú ngắn gọn, thuyết phục chỉ ra cách một chỉ số đại diện có thể bóp méo hành vi âm thầm, đồng thời đề xuất một cơ chế cân bằng khả thi.",
+    "minWords": 100,
+    "maxWords": 145,
+    "hints": [
+      "Acknowledge why leadership values comparability before exposing gaming.",
+      "Name the gap between what is easy to count and what actually matters.",
+      "Pair the quantitative metric with a lightweight judgement check."
+    ]
+  },
+  {
+    "id": "wp-essay-metrics-vs-judgement",
+    "taskType": "essay",
+    "cefr": "C2",
+    "title": "Analytical Essay: Accountability Without Suspicion",
+    "instructions": "Modern institutions increasingly rely on transparent numerical metrics to reassure the public that resources are well spent. Does heavy reliance on measurement strengthen genuine accountability, or does it merely replace trust with compliance?",
+    "instructionsVi": "Các tổ chức hiện đại ngày càng dựa vào chỉ số minh bạch bằng con số để tạo niềm tin cho công chúng. Việc phụ thuộc mạnh vào đo lường củng cố trách nhiệm giải trình thực chất, hay chỉ thay thế niềm tin bằng sự đối phó hình thức? Phân tích chặt chẽ, đa chiều.",
+    "minWords": 240,
+    "maxWords": 320,
+    "hints": [
+      "Examine where discretion is dangerous and where it is indispensable.",
+      "Trace second-order effects: defensive documentation, metric-chasing, risk aversion.",
+      "Avoid romanticising pre-metric eras; argue for proportionate governance."
+    ]
+  },
+  {
+    "id": "wp-creative-ephemeral-object",
+    "taskType": "creative",
+    "cefr": "C2",
+    "title": "Vignette: An Object That Refused to Be Archived",
+    "instructions": "Write a reflective short piece about an ordinary object meant to be used up, repaired or worn out—a bridge plank, a paper ticket, a borrowed kettle—that someone insists on preserving. Let the irony emerge through detail rather than stated moral.",
+    "instructionsVi": "Viết một đoản văn giàu sức gợi về một vật dụng vốn để dùng, để sửa hoặc để cũ mòn — một tấm ván cầu, tấm vé giấy, chiếc ấm mượn — nhưng có người nhất quyết muốn bảo tồn. Để chất mỉa mai hiện ra qua chi tiết thay vì thuyết giảng bài học.",
+    "minWords": 150,
+    "maxWords": 250,
+    "hints": [
+      "Ground the piece in one concrete texture, sound or small disagreement.",
+      "Control pacing and sentence length to carry subtle shifts in tone.",
+      "Stop just before explaining what the object 'symbolises'."
+    ]
   }
 ]
