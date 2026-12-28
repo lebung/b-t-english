@@ -88,6 +88,11 @@ export default function Session() {
       navigate('/session/check')
       return
     }
+    // Mở lại chặng đã bỏ qua thì chặng về chưa học, làm xong mới được ghi nhận
+    if (leg.status === 'skipped') {
+      const rows = sessionSkipRows(useApp.getState().cache, leg.key, new Date(), true)
+      if (rows.length) commit(rows)
+    }
     setActiveLeg({ key: leg.key, route: leg.route })
     navigate(withSessionParam(leg.route))
   }
@@ -97,7 +102,8 @@ export default function Session() {
       <header className="space-y-2.5">
         <div className="space-y-0.5">
           <p className="text-footnote font-semibold text-muted tabular-nums">
-            {T.leftBudget(session.minutesLeft)} · {T.totalBudget(totalInSession, session.minutes)}
+            {stats.allSkipped ? T.statusSkipped : T.leftBudget(session.minutesLeft)} ·{' '}
+            {T.totalBudget(totalInSession, session.minutes)}
           </p>
           <h2 className="font-display text-title leading-tight font-semibold [overflow-wrap:anywhere]">
             {stats.isDone ? T.summaryTitle : (session.topic?.[lang] ?? T.sessionTitle)}
@@ -129,31 +135,37 @@ export default function Session() {
                 {T.minutesOpt(40)}
               </Button>
             ) : (
-              <Button variant="primary" size="lg" onClick={() => navigate('/learn')}>
-                {T.doneExtraLearn}
+              <Button variant="primary" size="lg" onClick={() => navigate('/journey/course')}>
+                {lang === 'en' ? 'Open course' : 'Mở giáo trình'}
               </Button>
             )
           }
         />
       ) : stats.isDone ? (
         <section data-testid="session-summary" className="space-y-4">
-          <div className="space-y-1.5 border-b border-line pb-3">
-            <div className="flex items-center gap-2 text-success">
-              <CheckCircle2 className="size-5 shrink-0" aria-hidden />
-              <span className="text-body-lg font-semibold">{T.doneTitle}</span>
+          <div className={cx('space-y-1.5', !stats.allSkipped && 'border-b border-line pb-3')}>
+            <div className={cx('flex items-center gap-2', stats.allSkipped ? 'text-muted' : 'text-success')}>
+              {stats.allSkipped ? (
+                <SkipForward className="size-5 shrink-0" aria-hidden />
+              ) : (
+                <CheckCircle2 className="size-5 shrink-0" aria-hidden />
+              )}
+              <span className="text-body-lg font-semibold">{stats.allSkipped ? T.skippedTitle : T.doneTitle}</span>
             </div>
-            <p className="text-body text-muted">{T.doneSub}</p>
+            <p className="text-body text-muted">{stats.allSkipped ? T.skippedSub : T.doneSub}</p>
           </div>
 
-          <StatStrip
-            items={[
-              { label: T.summaryLegs, value: `${stats.doneCount}/${stats.totalCount}` },
-              { label: T.summaryMinutes, value: T.minutesOpt(stats.doneMinutes) },
-              ...(hasCheckLeg && checkStats.answered > 0
-                ? [{ label: T.summaryCheck, value: `${checkStats.correct}/${checkStats.total}` }]
-                : []),
-            ]}
-          />
+          {!stats.allSkipped && (
+            <StatStrip
+              items={[
+                { label: T.summaryLegs, value: `${stats.doneCount}/${stats.totalCount}` },
+                { label: T.summaryMinutes, value: T.minutesOpt(stats.doneMinutes) },
+                ...(hasCheckLeg && checkStats.answered > 0
+                  ? [{ label: T.summaryCheck, value: `${checkStats.correct}/${checkStats.total}` }]
+                  : []),
+              ]}
+            />
+          )}
 
           <ol className="divide-y divide-line border-t border-b border-line">
             {session.legs.map((leg) => {

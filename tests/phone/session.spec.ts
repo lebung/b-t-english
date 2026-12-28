@@ -55,6 +55,12 @@ test('Buổi học: vào chặng hiện thanh, thoát vào lại, làm kiểm tr
   await phone.go('/session')
   await expect(page.getByTestId(firstTid!)).toHaveAttribute('data-status', 'skipped')
 
+  // Chạm lại chặng đã bỏ qua: chặng về chưa học và thành chặng hiện tại
+  await page.getByTestId(firstTid!).getByRole('button').click()
+  await expect(page.getByTestId('session-bar')).toBeVisible()
+  await phone.go('/session')
+  await expect(page.getByTestId(firstTid!)).toHaveAttribute('data-status', 'current')
+
   // Đi qua các chặng còn lại; gặp chặng kiểm tra thì trả lời và xem giải thích
   for (let i = 0; i < 8; i++) {
     if (

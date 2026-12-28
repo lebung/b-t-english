@@ -83,15 +83,18 @@ function eventRows(view: ReturnType<typeof state>, id: string, now: Date, choice
   return [...view.changes, rowOf('evidence_events', e.id, data, now)]
 }
 
-export function sessionSkipRows(cache: SyncCache | null, key: string, now: Date): PushRow[] {
+/** Bỏ qua một chặng; `undo` đưa chặng đã bỏ qua về chưa học để làm lại. */
+export function sessionSkipRows(cache: SyncCache | null, key: string, now: Date, undo = false): PushRow[] {
   const view = state(cache, now)
-  if (!view.session.legs.some((l) => l.key === key && l.status === 'todo')) return []
+  if (!view.session.legs.some((l) => l.key === key && l.status === (undo ? 'skipped' : 'todo'))) return []
+  // Kiểm tra đã bỏ qua vẫn trả lời được, không cần đổi trạng thái
+  if (undo && key === 'check') return []
   if (key === 'check') return eventRows(view, key, now)
   const data = view.next.rows.lessons?.[key]?.data
   if (!data) return []
   return [
     ...view.changes.filter((r) => r.row_key !== key),
-    lessonChange(cache, key, { ...data, status: 'skipped', completed_at: null }, now),
+    lessonChange(cache, key, { ...data, status: undo ? 'todo' : 'skipped', completed_at: null }, now),
   ]
 }
 

@@ -109,11 +109,21 @@ export default function SessionPage() {
     }
   }
 
-  const openLeg = (leg: SessionLeg) => {
+  const openLeg = async (leg: SessionLeg) => {
     if (leg.kind === 'check') {
       clearActiveLeg()
       navigate('/session/check')
       return
+    }
+    // Mở lại chặng đã bỏ qua thì chặng về chưa học, làm xong mới được ghi nhận
+    if (leg.status === 'skipped') {
+      try {
+        await api('journey:sessionSkip', { key: leg.key, undo: true })
+        bumpSession()
+      } catch (err) {
+        toast({ kind: 'error', title: toApiError(err).message })
+        return
+      }
     }
     setActiveLeg({ key: leg.key, route: leg.route })
     navigate(withSessionParam(leg.route))
@@ -154,7 +164,9 @@ export default function SessionPage() {
             <p className="flex flex-wrap items-center gap-2 text-footnote font-semibold text-muted">
               <span>{dateLabel}</span>
               <span aria-hidden>·</span>
-              <span className="tabular-nums">{T.leftBudget(session.minutesLeft)}</span>
+              <span className="tabular-nums">
+                {stats.allSkipped ? T.statusSkipped : T.leftBudget(session.minutesLeft)}
+              </span>
             </p>
             <h1 className="font-display text-title leading-tight font-semibold [overflow-wrap:anywhere]">
               {stats.isDone ? T.summaryTitle : (session.topic?.[lang] ?? T.sessionTitle)}
@@ -212,35 +224,41 @@ export default function SessionPage() {
         />
       ) : stats.isDone ? (
         <section data-testid="session-summary" className="space-y-6">
-          <div className="space-y-2 border-b border-line pb-5">
-            <div className="flex items-center gap-2 text-success">
-              <CheckCircle2 className="size-5 shrink-0" aria-hidden />
-              <span className="text-body-lg font-semibold">{T.doneTitle}</span>
+          <div className={cx('space-y-2', !stats.allSkipped && 'border-b border-line pb-5')}>
+            <div className={cx('flex items-center gap-2', stats.allSkipped ? 'text-muted' : 'text-success')}>
+              {stats.allSkipped ? (
+                <SkipForward className="size-5 shrink-0" aria-hidden />
+              ) : (
+                <CheckCircle2 className="size-5 shrink-0" aria-hidden />
+              )}
+              <span className="text-body-lg font-semibold">{stats.allSkipped ? T.skippedTitle : T.doneTitle}</span>
             </div>
-            <p className="max-w-xl text-body text-muted">{T.doneSub}</p>
+            <p className="max-w-xl text-body text-muted">{stats.allSkipped ? T.skippedSub : T.doneSub}</p>
           </div>
 
-          <StatStrip
-            label={T.summaryTitle}
-            items={[
-              {
-                label: T.summaryLegs,
-                value: `${stats.doneCount}/${stats.totalCount}`,
-              },
-              {
-                label: T.summaryMinutes,
-                value: T.minutesOpt(stats.doneMinutes),
-              },
-              ...(hasCheckLeg && checkStats.answered > 0
-                ? [
-                    {
-                      label: T.summaryCheck,
-                      value: `${checkStats.correct}/${checkStats.total}`,
-                    },
-                  ]
-                : []),
-            ]}
-          />
+          {!stats.allSkipped && (
+            <StatStrip
+              label={T.summaryTitle}
+              items={[
+                {
+                  label: T.summaryLegs,
+                  value: `${stats.doneCount}/${stats.totalCount}`,
+                },
+                {
+                  label: T.summaryMinutes,
+                  value: T.minutesOpt(stats.doneMinutes),
+                },
+                ...(hasCheckLeg && checkStats.answered > 0
+                  ? [
+                      {
+                        label: T.summaryCheck,
+                        value: `${checkStats.correct}/${checkStats.total}`,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          )}
 
           <ol className="divide-y divide-line border-t border-b border-line">
             {session.legs.map((leg) => {
@@ -273,7 +291,7 @@ export default function SessionPage() {
                       <span className="tabular-nums">{T.minutesOpt(leg.minutes)}</span>
                     </div>
                   </div>
-                  <Button size="sm" variant="ghost" onClick={() => openLeg(leg)}>
+                  <Button size="sm" variant="ghost" onClick={() => void openLeg(leg)}>
                     {T.reopenLeg}
                   </Button>
                 </li>
@@ -393,7 +411,7 @@ export default function SessionPage() {
                           size="lg"
                           icon={<ArrowRight className="size-4" />}
                           disabled={busy !== null}
-                          onClick={() => openLeg(leg)}
+                          onClick={() => void openLeg(leg)}
                           data-testid="session-start-leg"
                         >
                           {T.startLeg}
@@ -415,7 +433,7 @@ export default function SessionPage() {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => openLeg(leg)}
+                    onClick={() => void openLeg(leg)}
                     className={cx(
                       'flex min-h-13 w-full items-center justify-between gap-3 rounded-control border px-4 py-2.5 text-left transition-colors',
                       done

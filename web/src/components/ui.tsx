@@ -33,8 +33,9 @@ const VARIANTS: Record<Variant, string> = {
 // sm chỉ gọn chiều ngang và chữ; vẫn cao 44px để đủ vùng chạm (PLAN 4.5). Nút chính không dùng sm.
 const SIZES = {
   sm: 'min-h-11 px-3 text-body gap-1.5',
-  md: 'h-11 px-4 text-body gap-2',
-  lg: 'h-12 px-5 text-body-lg gap-2',
+  // Cỡ chữ lớn: nhãn có thể xuống dòng nên nút cao theo chữ
+  md: 'h-11 px-4 text-body gap-2 in-data-font-large:min-h-11 in-data-font-large:h-auto in-data-font-large:py-1.5',
+  lg: 'h-12 px-5 text-body-lg gap-2 in-data-font-large:min-h-12 in-data-font-large:h-auto in-data-font-large:py-1.5',
 }
 
 // Nút theo biến thể và cỡ, có trạng thái loading

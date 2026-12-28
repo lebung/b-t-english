@@ -58,7 +58,10 @@ export function SessionBar() {
     }
     window.addEventListener('focus', bump)
     document.addEventListener('visibilitychange', bump)
+    // Bài xong mà không thêm XP (học lại, đã đủ trần) vẫn phải cập nhật chặng
+    const offs = window.lq ? [window.lq.on('reward', bump), window.lq.on('data-changed', bump)] : []
     return () => {
+      for (const off of offs) off()
       window.removeEventListener('focus', bump)
       document.removeEventListener('visibilitychange', bump)
     }

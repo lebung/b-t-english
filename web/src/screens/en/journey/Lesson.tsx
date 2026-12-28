@@ -38,6 +38,7 @@ import {
   type LessonStepKind,
 } from '@shared/courseLesson'
 import { lessonResult, lessonRetryText, type LessonScore } from '@shared/lessonResult'
+import { NAMES } from '@shared/names'
 import { useNavigate, useParams } from 'react-router-dom'
 import { usePageTitle } from '../../../components/Page'
 import {
@@ -76,7 +77,7 @@ function practiceLinks(types: string[]) {
   if (set.has('speak')) links.push({ route: '/speaking', icon: Mic, label: 'Luyện nói' })
   if (set.has('dialogue') || set.has('roleplay') || set.has('video_call'))
     links.push({ route: '/tutor', icon: MessageCircle, label: 'Nhập vai với gia sư AI' })
-  if (set.has('story')) links.push({ route: '/stories', icon: Clapperboard, label: 'Truyện điện ảnh' })
+  if (set.has('story')) links.push({ route: '/stories', icon: Clapperboard, label: NAMES.english.stories.vi })
   if (set.has('translate') || set.has('sentence_complete') || set.has('error_correct'))
     links.push({ route: '/writing', icon: PenLine, label: 'Xưởng viết' })
   return links

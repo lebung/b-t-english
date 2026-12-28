@@ -166,6 +166,8 @@ export function Today() {
   const priorityKeep = next.kind === 'resume-lesson' || next.kind === 'resume-assessment' || next.kind === 'onboarding'
   const sessionCard = !priorityKeep && session.legs.length > 0
   const sStats = sessionCard ? sessionStats(session) : null
+  // Thẻ chính có thể là bài làm dở, nhưng dải chặng bên dưới vẫn là buổi học hôm nay
+  const legStats = session.legs.length > 0 ? sessionStats(session) : null
   const currentSessionLeg = sessionCard && session.current >= 0 ? (session.legs[session.current] ?? null) : null
   const sessionReviewInPlan = session.legs.some(
     (l) => l.status === 'todo' && (l.kind === 'review' || l.module === 'vocabulary'),
@@ -173,7 +175,8 @@ export function Today() {
 
   const scene = (() => {
     if (sessionCard && sStats) {
-      if (sStats.isDone) return pickStageScene('plan-done', 'done')
+      if (sStats.isDone)
+        return sStats.allSkipped ? pickStageScene('course', 'course') : pickStageScene('plan-done', 'done')
       return pickStageScene(
         currentSessionLeg?.module ?? currentSessionLeg?.kind ?? 'journey',
         currentSessionLeg?.contentRef ?? currentSessionLeg?.title ?? session.date,
@@ -210,59 +213,62 @@ export function Today() {
         : due > 0 && !sessionReviewInPlan
           ? [
               {
-                label: lang === 'en' ? `Review ${due} cards` : `Ôn ${due} thẻ cần ôn`,
+                label: lang === 'en' ? `Review ${due} ${due === 1 ? 'card' : 'cards'}` : `Ôn ${due} thẻ cần ôn`,
                 onClick: () => navigate('/review'),
               },
             ]
           : []
       : next.links.map((l) => ({ label: l.label, onClick: () => go(l.kind) }))
 
-  const legs: StageLeg[] =
-    sessionCard && sStats
-      ? sStats.activeLegs.map((leg, idx) => {
-          const done = leg.status === 'done'
-          const current = !done && currentSessionLeg?.key === leg.key
-          return {
-            id: leg.key,
-            label: displayPlanTitle(leg.title, lang),
-            minutes: leg.minutes,
-            status: done ? 'done' : 'todo',
-            current,
-            onClick: () => openSessionLeg(leg),
-            stepLabel: t('today.legStep', { n: idx + 1 }),
-            minutesLabel: t('today.legMin', { n: leg.minutes }),
-            currentLabel: t('today.nextTag'),
-            statusLabel: done ? t('today.legDone') : current ? t('today.legCurrent') : t('today.legTodo'),
-          }
-        })
-      : active.map((l, idx) => {
-          const done = l.status === 'done'
-          const current = !done && next.kind === 'plan' && todo?.key === l.key
-          return {
-            id: l.key,
-            label: displayPlanTitle(l.title, lang),
-            minutes: l.estimatedMinutes,
-            status: done ? 'done' : 'todo',
-            current,
-            onClick: () => navigate(l.route),
-            stepLabel: t('today.legStep', { n: idx + 1 }),
-            minutesLabel: t('today.legMin', { n: l.estimatedMinutes }),
-            currentLabel: t('today.nextTag'),
-            statusLabel: done ? t('today.legDone') : current ? t('today.legCurrent') : t('today.legTodo'),
-          }
-        })
+  const legs: StageLeg[] = legStats
+    ? legStats.activeLegs.map((leg, idx) => {
+        const done = leg.status === 'done'
+        const current = !done && currentSessionLeg?.key === leg.key
+        return {
+          id: leg.key,
+          label: displayPlanTitle(leg.title, lang),
+          minutes: leg.minutes,
+          status: done ? 'done' : 'todo',
+          current,
+          onClick: () => openSessionLeg(leg),
+          stepLabel: t('today.legStep', { n: idx + 1 }),
+          minutesLabel: t('today.legMin', { n: leg.minutes }),
+          currentLabel: t('today.nextTag'),
+          statusLabel: done ? t('today.legDone') : current ? t('today.legCurrent') : t('today.legTodo'),
+        }
+      })
+    : active.map((l, idx) => {
+        const done = l.status === 'done'
+        const current = !done && next.kind === 'plan' && todo?.key === l.key
+        return {
+          id: l.key,
+          label: displayPlanTitle(l.title, lang),
+          minutes: l.estimatedMinutes,
+          status: done ? 'done' : 'todo',
+          current,
+          onClick: () => navigate(l.route),
+          stepLabel: t('today.legStep', { n: idx + 1 }),
+          minutesLabel: t('today.legMin', { n: l.estimatedMinutes }),
+          currentLabel: t('today.nextTag'),
+          statusLabel: done ? t('today.legDone') : current ? t('today.legCurrent') : t('today.legTodo'),
+        }
+      })
 
   const cardTitle =
     sessionCard && sStats
       ? sStats.isDone
-        ? ST.doneTitle
+        ? sStats.allSkipped
+          ? ST.skippedTitle
+          : ST.doneTitle
         : (session.topic?.[lang] ??
           (currentSessionLeg ? displayPlanTitle(currentSessionLeg.title, lang) : ST.sessionTitle))
       : next.title
   const cardWhy =
     sessionCard && sStats
       ? sStats.isDone
-        ? ST.doneSub
+        ? sStats.allSkipped
+          ? ST.skippedSub
+          : ST.doneSub
         : currentSessionLeg
           ? `${currentSessionLeg.module ? moduleLabelIn(currentSessionLeg.module, lang) : sessionKindLabel(currentSessionLeg.kind, lang)} · ${currentSessionLeg.minutes} ${lang === 'en' ? 'min' : 'phút'} · ${sStats.totalCount - sStats.doneCount} ${lang === 'en' ? 'steps left' : 'chặng còn lại'}`
           : ST.sessionMeta(session.minutesLeft)
@@ -284,22 +290,26 @@ export function Today() {
         nextKind={next.kind}
         eyebrow={nextStepTitle(lang)}
         eyebrowCount={
-          sessionCard && sStats
-            ? t('today.planDone', { a: sStats.doneCount, b: sStats.totalCount })
-            : active.length > 0
-              ? t('today.planDone', { a: plan.doneCount, b: active.length })
-              : undefined
+          legStats?.allSkipped
+            ? undefined
+            : legStats
+              ? t('today.planDone', { a: legStats.doneCount, b: legStats.totalCount })
+              : active.length > 0
+                ? t('today.planDone', { a: plan.doneCount, b: active.length })
+                : undefined
         }
         eyebrowCountTestId="today-plan-count"
         eyebrowMeta={
-          sessionCard
-            ? t('today.about', { n: session.minutesLeft })
-            : active.length > 0
-              ? t('today.about', { n: plan.totalMinutes })
-              : undefined
+          legStats?.allSkipped
+            ? undefined
+            : legStats
+              ? t('today.about', { n: session.minutesLeft })
+              : active.length > 0
+                ? t('today.about', { n: plan.totalMinutes })
+                : undefined
         }
         topSlot={
-          !priorityKeep && engine ? (
+          engine && (sessionCard || next.kind === 'plan') ? (
             <SessionMinutesPicker tone="stage" value={session.minutes} onChange={changeMinutes} />
           ) : undefined
         }

@@ -162,7 +162,9 @@ export default function VocabularyPage() {
                   onClick={() => navigate('/vocabulary/review')}
                   data-testid="vocab-review-start"
                 >
-                  {due ? L(`Review ${due} cards due`, `Ôn ${due} thẻ cần ôn`) : L('Review', 'Ôn tập')}
+                  {due
+                    ? L(`Review ${due} ${due === 1 ? 'card' : 'cards'} due`, `Ôn ${due} thẻ cần ôn`)
+                    : L('Review', 'Ôn tập')}
                 </Button>
               </>
             }

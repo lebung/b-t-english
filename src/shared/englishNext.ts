@@ -64,7 +64,7 @@ const TEXT = {
     setupAction: 'Set up plan',
     planDetail: (area: string, min: number, left: number) => `${area} · ${min} min · ${left} left in today's plan`,
     planAction: 'Start',
-    reviewTitle: (n: number) => `Review ${n} cards due`,
+    reviewTitle: (n: number) => `Review ${n} ${n === 1 ? 'card' : 'cards'} due`,
     reviewDetail: "Today's plan is done · reviewing on time helps words stick",
     reviewAction: 'Review now',
     doneTitle: "Today's plan is done",
@@ -76,7 +76,7 @@ const TEXT = {
     createTitle: "Open today's plan",
     createDetail: 'The app picks lessons for your level and 12-week plan',
     createAction: "Open today's plan",
-    reviewLink: (n: number) => `Review ${n} cards due`,
+    reviewLink: (n: number) => `Review ${n} ${n === 1 ? 'card' : 'cards'} due`,
   },
 } as const
 

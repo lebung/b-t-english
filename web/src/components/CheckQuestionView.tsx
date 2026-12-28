@@ -104,7 +104,7 @@ export function CheckQuestionView({
                 <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-line-strong text-caption font-semibold tabular-nums">
                   {i + 1}
                 </span>
-                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{opt}</span>
+                <span className="min-w-0 flex-1 basis-40 [overflow-wrap:anywhere]">{opt}</span>
                 {answered && rightOpt && (
                   <span className="inline-flex shrink-0 items-center gap-1 text-caption font-semibold text-success">
                     <CheckCircle2 className="size-4" aria-hidden />

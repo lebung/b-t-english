@@ -5,13 +5,14 @@
 // - Kế hoạch: mục chưa làm đầu tiên của Kế hoạch hôm nay.
 // - Xong kế hoạch (hoặc chưa có): thiết lập còn thiếu (bài xếp lớp, kế hoạch 12 tuần) → ôn thẻ đến hạn → mở giáo trình.
 // Ôn thẻ chỉ nhắc một lần trên trang: có mục ôn thẻ trong kế hoạch thì không thêm liên kết ôn thẻ.
+import { LESSON_RESUME_DAYS } from '@shared/courseLesson'
 import { chooseEnglishStep } from '@shared/englishNext'
 import type { NextStepKind } from '@/components/learning'
 import type { DashboardData, PlanLessonView } from '../contract'
 import type { LessonStepsState } from './lessonSteps'
 
-/** Bài dở được mời "Làm tiếp" nếu mở trong khoảng này. */
-export const RESUME_DAYS = 7
+/** Bài dở được mời "Làm tiếp" nếu mở trong khoảng này (cùng số ngày với điện thoại). */
+export const RESUME_DAYS = LESSON_RESUME_DAYS
 
 /** Việc của thẻ hoặc của một liên kết phụ. */
 export type TodayTarget =

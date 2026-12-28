@@ -234,7 +234,10 @@ export const journeyContract = {
   'journey:mistakeDismiss': channel<boolean>()(MasteryId),
   'journey:session': channel<LearningSession>()(NoInput),
   'journey:sessionMinutes': channel<LearningSession>()(z.object({ minutes: z.literal(SESSION_MINUTES) })),
-  'journey:sessionSkip': channel<LearningSession>()(z.object({ key: z.string().min(1).max(300) })),
+  /** Bỏ qua một chặng; `undo` đưa chặng đã bỏ qua về chưa học để làm lại. */
+  'journey:sessionSkip': channel<LearningSession>()(
+    z.object({ key: z.string().min(1).max(300), undo: z.boolean().optional() }),
+  ),
   'journey:sessionCheck': channel<SessionCheck>()(NoInput),
   'journey:sessionCheckAnswer': channel<SessionCheck>()(
     z.object({ id: z.string().min(1).max(200), choice: z.number().int().min(0).max(5) }),

@@ -276,7 +276,17 @@ export function CommandPalette({
         >
           <motion.div
             role="dialog"
+            aria-modal="true"
             aria-label={L('Search', 'Tìm kiếm')}
+            // Tab xoay vòng trong bảng, không rơi xuống trang bên dưới
+            onKeyDown={(e) => {
+              if (e.key !== 'Tab') return
+              const stops = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('input, button:not([disabled])'))
+              const edge = e.shiftKey ? stops[0] : stops[stops.length - 1]
+              if (document.activeElement !== edge) return
+              e.preventDefault()
+              ;(e.shiftKey ? stops[stops.length - 1] : stops[0])?.focus()
+            }}
             data-testid="command-palette"
             data-mode={mode}
             className="w-full max-w-xl overflow-hidden rounded-card border border-line-strong bg-surface shadow-card"

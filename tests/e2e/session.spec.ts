@@ -79,6 +79,12 @@ test('Bỏ qua chặng, thoát về Hôm nay rồi vào lại giữ đúng chặ
   await expect(page.getByTestId('en-next-step')).toBeVisible()
   await goto(page, '/session')
   await expect(page.getByTestId(firstLegTestId!)).toHaveAttribute('data-status', 'skipped')
+
+  // Mở lại chặng đã bỏ qua: chặng về chưa học và thành chặng hiện tại
+  await page.getByTestId(firstLegTestId!).getByRole('button').first().click()
+  await expect(page.getByTestId('session-bar')).toBeVisible()
+  await goto(page, '/session')
+  await expect(page.getByTestId(firstLegTestId!)).toHaveAttribute('data-status', 'current')
   await expectNoSeriousErrors(lq.consoleErrors)
 })
 

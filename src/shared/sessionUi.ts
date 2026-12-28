@@ -70,6 +70,8 @@ export interface SessionStats {
   totalMinutes: number
   doneMinutes: number
   isDone: boolean
+  /** Hết việc chỉ vì mọi chặng đều bị bỏ qua: không được nói là đã học xong. */
+  allSkipped: boolean
 }
 
 /** Số liệu hiển thị gọn từ LearningSession (chỉ tính chặng không bị bỏ qua cho tiến độ chính). */
@@ -83,6 +85,7 @@ export function sessionStats(session: LearningSession): SessionStats {
     totalMinutes: activeLegs.reduce((sum, l) => sum + l.minutes, 0),
     doneMinutes: doneLegs.reduce((sum, l) => sum + l.minutes, 0),
     isDone: session.current === -1,
+    allSkipped: session.legs.length > 0 && activeLegs.length === 0,
   }
 }
 
@@ -176,6 +179,8 @@ export const SESSION_UI_TEXT = {
     viewSummary: 'Xem tổng kết',
     doneTitle: 'Đã xong buổi học hôm nay',
     doneSub: 'Muốn học thêm thì chọn một việc nhẹ bên dưới.',
+    skippedTitle: 'Bạn đã bỏ qua các chặng hôm nay',
+    skippedSub: 'Mở lại một chặng bất cứ lúc nào, hoặc chọn một việc nhẹ bên dưới.',
     doneExtraReview: (n: number) => `Ôn thêm ${n} thẻ cần ôn`,
     doneExtraLearn: 'Mở thư viện kỹ năng',
     summaryTitle: 'Tổng kết buổi học',
@@ -233,7 +238,9 @@ export const SESSION_UI_TEXT = {
     viewSummary: 'View summary',
     doneTitle: "Today's session is done",
     doneSub: 'Want a bit more? Pick a light activity below.',
-    doneExtraReview: (n: number) => `Review ${n} cards due`,
+    skippedTitle: "You skipped today's steps",
+    skippedSub: 'Open a step again any time, or pick a light activity below.',
+    doneExtraReview: (n: number) => `Review ${n} ${n === 1 ? 'card' : 'cards'} due`,
     doneExtraLearn: 'Open skills library',
     summaryTitle: 'Session summary',
     summaryLegs: 'Steps done',

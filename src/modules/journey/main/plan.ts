@@ -204,9 +204,12 @@ export class PlanService {
     return this.session()
   }
 
-  sessionSkip(key: string) {
+  sessionSkip(key: string, undo = false) {
     const { session, check, history } = this.state()
-    if (!session.legs.some((l) => l.key === key && l.status === 'todo')) return session
+    const from = undo ? 'skipped' : 'todo'
+    if (!session.legs.some((l) => l.key === key && l.status === from)) return session
+    // Kiểm tra đã bỏ qua vẫn trả lời được, không cần đổi trạng thái
+    if (undo && key === 'check') return session
     if (key === 'check') {
       const e = checkEvent(check, history, key)
       if (e) recordEvidence(this.k.db, this.k.now().toISOString(), e.draft, e.id, e.novel)
@@ -214,7 +217,8 @@ export class PlanService {
       const row = this.rows(session.date).find(
         (r) => lessonNaturalKey(r.date, r.module, r.content_ref, r.title) === key,
       )
-      if (row) this.k.db.run("UPDATE lessons SET status='skipped' WHERE id=? AND status='todo'", [row.id])
+      if (row)
+        this.k.db.run('UPDATE lessons SET status=? WHERE id=? AND status=?', [undo ? 'todo' : 'skipped', row.id, from])
     }
     return this.session()
   }

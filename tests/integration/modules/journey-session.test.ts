@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { makeApp } from '../../helpers/kernel'
-import { legMatchesPath } from '@shared/sessionUi'
+import { legMatchesPath, sessionStats } from '@shared/sessionUi'
 import { CEFR_LEVELS } from '@shared/content'
 import { SKILLS } from '@shared/types'
 import { SESSION_MINUTES, type LearningSession, type SessionCheck, normalizeSessionMinutes } from '@shared/session'
@@ -300,4 +300,28 @@ it('thanh buổi học không bám theo khi đổi sang đề viết khác', () 
   expect(legMatchesPath('/writing/write', leg, '?prompt=a&from=session')).toBe(true)
   expect(legMatchesPath('/writing/write', leg, '')).toBe(true)
   expect(legMatchesPath('/writing/write', leg, '?prompt=b')).toBe(false)
+})
+
+it('mở lại chặng đã bỏ qua thì về chưa học và ghi nhận khi làm xong', async () => {
+  const now = today()
+  let c = applyRows(emptyCache('u'), sessionMinutesRows(emptyCache('u'), 20, now))
+  const leg = sessionOf(c, now).legs.find((l) => l.kind === 'output')!
+  const status = () => sessionOf(c, now).legs.find((l) => l.key === leg.key)?.status
+  c = applyRows(c, sessionSkipRows(c, leg.key, now))
+  expect(status()).toBe('skipped')
+  c = applyRows(c, sessionSkipRows(c, leg.key, now, true))
+  expect(status()).toBe('todo')
+  expect(sessionSkipRows(c, leg.key, now, true)).toEqual([])
+  for (const l of sessionOf(c, now).legs) c = applyRows(c, sessionSkipRows(c, l.key, now))
+  expect(sessionStats(sessionOf(c, now))).toMatchObject({ isDone: true, allSkipped: true, doneCount: 0 })
+
+  const { call, kernel } = await makeApp({ now: today })
+  kernel.db.run(
+    "INSERT INTO lessons(date,module,title,content_ref,estimated_minutes) VALUES (?,'reading','Reading','rd-a1-new-neighbour',6)",
+    [date],
+  )
+  const first = (await call<LearningSession>('journey:session')).legs[0]!
+  const at = (s: LearningSession) => s.legs.find((l) => l.key === first.key)?.status
+  expect(at(await call('journey:sessionSkip', { key: first.key }))).toBe('skipped')
+  expect(at(await call('journey:sessionSkip', { key: first.key, undo: true }))).toBe('todo')
 })

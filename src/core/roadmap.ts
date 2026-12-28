@@ -408,7 +408,10 @@ const PLAN_MODULE_TITLE: Record<string, { vi: string; en: string }> = {
 // Tiêu đề mục kế hoạch để hiển thị: chuỗi do code sinh ra thì dịch, tên bài (nội dung học) giữ nguyên
 export function displayPlanTitle(title: string, lang: UiLang = 'vi'): string {
   const review = /^Review (\d+) due words$/.exec(title)
-  if (review) return lang === 'vi' ? `Ôn ${review[1]} thẻ cần ôn` : `Review ${review[1]} cards due`
+  if (review)
+    return lang === 'vi'
+      ? `Ôn ${review[1]} thẻ cần ôn`
+      : `Review ${review[1]} ${review[1] === '1' ? 'card' : 'cards'} due`
   if (title === 'Check') return lang === 'vi' ? 'Kiểm tra nhanh' : 'Quick check'
   const fixed = PLAN_TITLE_FIXED[title]
   if (fixed) return fixed[lang]

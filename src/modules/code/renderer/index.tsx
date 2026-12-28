@@ -68,7 +68,7 @@ export const codeRenderer: ModuleRenderer = {
     TopBar: CodeLevel,
     look: {
       order: 1,
-      name: { en: 'Programming', vi: 'Lập trình' },
+      name: NAMES.mode.code,
       word: 'Code',
       desc: { en: 'Java course, exercises and OCP certification', vi: 'Khóa Java, bài tập và chứng chỉ OCP' },
       tag: { en: 'Exercises and certificates', vi: 'Bài tập và chứng chỉ' },

@@ -111,7 +111,7 @@ export default function JourneyPage() {
               {L('Course', 'Giáo trình')}
             </Button>
             <Button variant="ghost" icon={<Compass className="size-4" />} onClick={() => navigate('/assessment')}>
-              {L('Placement test', 'Kiểm tra trình độ')}
+              {L('Placement test', 'Bài xếp lớp')}
             </Button>
           </>
         }
