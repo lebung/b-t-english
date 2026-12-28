@@ -121,8 +121,11 @@ export function ShadowStage({
   const current = scores[active]
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]" data-testid="listening-shadow">
-      <div className="space-y-4">
+    <div
+      className="grid gap-5 min-[1280px]:h-[calc(100vh-17rem)] min-[1280px]:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] min-[1280px]:items-stretch"
+      data-testid="listening-shadow"
+    >
+      <div className="min-w-0 space-y-4 min-[1280px]:min-h-0 min-[1280px]:overflow-y-auto min-[1280px]:pr-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-body text-muted">
             {L(
@@ -203,8 +206,8 @@ export function ShadowStage({
         </div>
       </div>
 
-      <div className="space-y-5">
-        <Card className="xl:sticky xl:top-4">
+      <div className="min-w-0 space-y-5 min-[1280px]:min-h-0 min-[1280px]:overflow-y-auto min-[1280px]:pr-1">
+        <Card>
           <div className="mb-2 flex items-center justify-between">
             <div className="text-caption font-semibold text-muted">
               {L('Shadow line', 'Nói đuổi câu')} {active + 1}/{track.lines.length}

@@ -12,6 +12,8 @@ const JourneyPage = lazy(() => import('./pages/JourneyPage'))
 const CoursePage = lazy(() => import('./pages/CoursePage'))
 const CourseLessonPage = lazy(() => import('./pages/CourseLessonPage'))
 const SkillsPage = lazy(() => import('./pages/SkillsPage'))
+const SessionPage = lazy(() => import('./pages/SessionPage'))
+const SessionCheckPage = lazy(() => import('./pages/SessionCheckPage'))
 
 // Module renderer của journey
 export const journeyRenderer: ModuleRenderer = {
@@ -24,6 +26,8 @@ export const journeyRenderer: ModuleRenderer = {
     { path: '/journey/course', Component: CoursePage },
     { path: '/journey/course/:lessonId', Component: CourseLessonPage },
     { path: '/skills', Component: SkillsPage },
+    { path: '/session', Component: SessionPage },
+    { path: '/session/check', Component: SessionCheckPage },
   ],
   nav: [
     { path: '/', label: NAMES.common.today, icon: LayoutDashboard, group: 'home', order: 0 },

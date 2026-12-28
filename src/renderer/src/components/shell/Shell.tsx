@@ -18,6 +18,7 @@ import { SyncIndicator } from './SyncIndicator'
 import { TopBarIndicator } from './TopBarIndicator'
 import { CommandPalette } from './CommandPalette'
 import { RewardCelebration } from './RewardCelebration'
+import { SessionBar } from './SessionBar'
 import { Toaster } from './Toaster'
 import { UpdateBanner } from './Updates'
 
@@ -495,6 +496,7 @@ export function Shell({ children, layout = 'app' }: { children: ReactNode; layou
       <div className="flex min-w-0 flex-1 flex-col">
         {!bare && <TopBar onSearch={() => setPaletteOpen(true)} onShortcuts={() => setShortcutsOpen(true)} />}
         {!bare && <UpdateBanner />}
+        {layout === 'app' && <SessionBar />}
         {/* Nội dung nằm trên lớp phía trên nền Mica, như Settings của Windows 11 */}
         <main
           className={cx(

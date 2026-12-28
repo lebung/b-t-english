@@ -32,6 +32,8 @@ const VI = {
   'title.exam': 'Làm bài',
   'title.result': 'Kết quả',
   'title.lesson': 'Bài học',
+  'title.session': 'Buổi học hôm nay',
+  'title.sessionCheck': 'Kiểm tra nhanh',
   'common.back': 'Quay lại',
 
   'search.title': 'Tìm kiếm',
@@ -251,6 +253,8 @@ const EN: Record<MsgKey, string> = {
   'title.exam': 'Exam',
   'title.result': 'Result',
   'title.lesson': 'Lesson',
+  'title.session': "Today's session",
+  'title.sessionCheck': 'Quick check',
   'common.back': 'Back',
 
   'search.title': 'Search',
