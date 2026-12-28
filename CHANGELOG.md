@@ -2,6 +2,40 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
+## [2.0.0] – 2026-12-28
+
+### Mở app, bấm một nút, học trọn một buổi
+
+Bản lớn cho cả máy tính và điện thoại (điện thoại cũng lên 2.0.0). Dữ liệu học, bài làm dở và cài đặt cũ giữ nguyên. Nên cập nhật cả hai máy để tiến độ mới đồng bộ đủ.
+
+**Nút và mục đổi chỗ (nên đọc trước)**
+- Thanh bên Tiếng Anh còn 6 mục: Hôm nay · Lộ trình · Kỹ năng · Từ vựng · Thi thử IELTS · Tiến độ. Nghe, Nói, Đọc, Viết, Ngữ pháp, Truyện tương tác và Gia sư AI nằm trong Kỹ năng. **Ctrl+1–6 theo thứ tự mới.**
+- Tiến độ mở bằng tab Năng lực; Thống kê, Phiêu lưu và Huấn luyện AI là các tab bên cạnh.
+- Lập trình: Lịch sử và Phân tích gộp thành một mục.
+- Điện thoại: nút chấm thẻ đổi thành Lại / Khó / Tốt / Dễ, giống máy tính.
+
+**Buổi học hôm nay**
+- Chọn 10, 20 hoặc 40 phút. App xếp các chặng Ôn thẻ → Nghe và đọc → Nói và viết → Kiểm tra nhanh, có thanh dẫn sang chặng tiếp theo.
+- Bỏ qua hay mở lại từng chặng, thoát ra rồi vào lại vẫn đúng chỗ. Học được khi ngoại tuyến và không cần AI.
+- Màn Hôm nay mới: một thẻ lớn có tranh cảnh, chỉ một nút chính.
+
+**Biết mình vững gì, sai gì**
+- Năng lực xếp từng chủ đề vào Đã kiểm chứng, Cần củng cố hoặc Đang vướng, dựa trên câu bạn đã trả lời chứ không theo số bài đã mở.
+- "Lỗi cần sửa lại" ở Hôm nay: làm vài câu tương tự, đúng đủ thì lỗi được gỡ.
+
+**Nội dung mới**
+- 166 câu tình huống cho 83 bài giáo trình A1–A2.
+- 6 bài đọc, 5 bài nghe, 16 đề nói và 13 đề viết, chủ yếu bậc C1–C2.
+
+**Giao diện**
+- Phông Be Vietnam Pro, màu riêng cho từng chế độ, bìa truyện lớn. Nút và ô số không bị chật khi dùng cỡ chữ rất lớn.
+- Điện thoại có trang tìm kiếm dùng được khi ngoại tuyến.
+
+**Sửa lỗi**
+- Trình soạn Java không còn mất chữ vừa gõ khi máy chậm.
+- Đồng bộ: dòng tải về bị lỗi được giữ lại để thử tiếp. Hai máy cùng học khi ngoại tuyến không mất lượt lỗi và cùng dùng một kế hoạch 12 tuần.
+- Đổi tài khoản trên cùng máy không còn thấy bài đang dở của người trước.
+
 ## [1.47.0] – 2026-12-13
 
 ### Giao diện mới: mở app là biết hôm nay làm gì, màn làm bài tập trung, hai nền tảng chung một kiểu
