@@ -21,6 +21,8 @@ export const EN_MODULE_KEYS = [
 /** Trang cấp một của App.tsx (ngoài các mảng tiếng Anh); `:x` là tham số, `/*` là có route con. */
 export const PHONE_PAGES = [
   '/',
+  '/session',
+  '/session/check',
   '/learn',
   '/review',
   '/stats',

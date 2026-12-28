@@ -23,6 +23,7 @@ import {
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { HashRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { useFocusSlot } from './components/Focus'
+import { SessionBar } from './components/SessionBar'
 import { SyncBanner, SyncButton, useSyncStatus } from './components/SyncStatus'
 import { useActionSlot, usePage } from './components/Page'
 import { Banner, Button, buttonClass, cx, Sheet } from './components/ui'
@@ -74,6 +75,8 @@ const IstqbReports = lazy(() => import('./screens/istqb/Reports'))
 const IstqbTutor = lazy(() => import('./screens/istqb/Tutor'))
 const IstqbBank = lazy(() => import('./screens/istqb/Bank'))
 const Search = lazy(() => import('./screens/Search'))
+const Session = lazy(() => import('./screens/Session'))
+const SessionCheck = lazy(() => import('./screens/SessionCheck'))
 
 // Các mảng học tiếng Anh: mỗi mảng một thư mục, tự khai báo route con
 const EN_MODULES = {
@@ -161,6 +164,8 @@ const tabActive = (tab: Tab, path: string) => {
 // Trang chi tiết: tiêu đề riêng và nút quay lại; trang làm bài ẩn thanh tab để tập trung.
 // compact: header thu gọn của FocusLayout (PLAN UX 2.1) ngay từ khung đầu, không nháy thanh trên thường.
 const DETAIL: { prefix: string; key: MsgKey; back: string; focus?: boolean; compact?: boolean }[] = [
+  { prefix: '/session/check', key: 'title.sessionCheck', back: '/session', focus: true },
+  { prefix: '/session', key: 'title.session', back: '/' },
   { prefix: '/istqb/exam', key: 'title.exam', back: '/istqb/practice', focus: true, compact: true },
   { prefix: '/istqb/result/', key: 'title.result', back: '/istqb/history' },
   { prefix: '/istqb/learn/', key: 'title.lesson', back: '/istqb/learn' },
@@ -443,6 +448,7 @@ function Shell({ children }: { children: ReactNode }) {
           <SyncBanner st={sync} />
         </header>
       )}
+      <SessionBar />
       <main
         ref={mainRef}
         className={cx(
@@ -556,6 +562,8 @@ function Gate() {
     <Shell>
       <Routes>
         <Route path="/" element={<Today />} />
+        <Route path="/session" element={<Session />} />
+        <Route path="/session/check" element={<SessionCheck />} />
         <Route path="/learn" element={<LearnHub />} />
         {Object.entries(EN_MODULES).map(([k, C]) => (
           <Route key={k} path={`/${k}/*`} element={<C />} />

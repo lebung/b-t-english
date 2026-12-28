@@ -1,6 +1,6 @@
 // Trình đọc một bài (ReaderPage của desktop): đọc có đồng hồ, chạm từ để tra, tô sáng/ghi chú/giải thích câu,
 // đánh dấu đoạn, đọc to, từ vựng của bài, câu hỏi đọc hiểu → kết quả (WPM, XP), kể lại bằng AI
-import { BookMarked, Clock, Highlighter, Star } from 'lucide-react'
+import { BookMarked, BookOpen, Clock, Highlighter, Star } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import type { GlossaryEntry, ReadingPassage } from '@shared/content'
@@ -15,6 +15,7 @@ import {
   Notice,
   ProgressBar,
   SectionTitle,
+  Sheet,
 } from '../../../components/ui'
 import { useStopSpeechOnLeave } from '../../../lib/media'
 import {
@@ -99,6 +100,8 @@ function PassageReader({
   const [word, setWord] = useState<WordTarget | null>(null)
   const [sentence, setSentence] = useState<Extract<Tap, { kind: 'sentence' | 'highlight' }> | null>(null)
   const [answers, setAnswers] = useState<number[]>(() => passage.questions.map(() => -1))
+  const [quizIdx, setQuizIdx] = useState(0)
+  const [docOpen, setDocOpen] = useState(false)
   const [result, setResult] = useState<CompleteResult | null>(null)
   const seconds = useReadingTimer(phase === 'read')
   const ra = useReadAlong(paragraphs)
@@ -139,34 +142,113 @@ function PassageReader({
     textRef.current?.closest('main')?.scrollTo({ top: 0 })
   }
 
-  if (phase === 'quiz')
+  if (phase === 'quiz') {
+    const q = passage.questions[quizIdx]
+    const totalQ = passage.questions.length
+    const answeredCount = answers.filter((a) => a >= 0).length
+    const isLastQ = quizIdx >= totalQ - 1
     return (
-      <div className="space-y-3">
-        <Notice tone="info">
-          Trả lời {passage.questions.length} câu hỏi. Đồng hồ đã dừng ở {formatClock(seconds)}.
-        </Notice>
-        <QuizList
-          questions={passage.questions}
-          answers={answers}
-          setAnswer={(i, v) => setAnswers((a) => a.map((x, k) => (k === i ? v : x)))}
-          checked={null}
-        />
+      <div className="space-y-3" data-testid="reading-quiz">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-body font-semibold text-muted tabular-nums">
+            Câu {quizIdx + 1}/{totalQ} · đã trả lời {answeredCount}/{totalQ}
+          </span>
+          <Button
+            size="sm"
+            icon={<BookOpen className="size-4" />}
+            onClick={() => setDocOpen(true)}
+            data-testid="reading-doc-sheet-open"
+          >
+            Xem bài đọc
+          </Button>
+        </div>
+        <ProgressBar value={(quizIdx + 1) / Math.max(1, totalQ)} />
+        <Notice tone="info">Đồng hồ đã dừng ở {formatClock(seconds)}. Bạn có thể mở lại bài đọc bất cứ lúc nào.</Notice>
+        {q && (
+          <Card>
+            <div className="mb-3 flex items-start gap-2">
+              <Chip tone="accent">{quizIdx + 1}</Chip>
+              <p className="flex-1 text-body-lg font-medium">{q.prompt}</p>
+            </div>
+            <div className="space-y-2">
+              {q.options.map((o, oi) => {
+                const chosen = answers[quizIdx] === oi
+                return (
+                  <button
+                    key={`${o}-${oi}`}
+                    type="button"
+                    aria-pressed={chosen}
+                    onClick={() => setAnswers((a) => a.map((x, k) => (k === quizIdx ? oi : x)))}
+                    className={cx(
+                      'flex min-h-12 w-full items-center gap-2 rounded-card border px-3.5 py-2.5 text-left text-body-lg transition-colors',
+                      chosen
+                        ? 'border-accent bg-accent/10 font-semibold'
+                        : 'border-line bg-surface-2 active:bg-surface-3',
+                    )}
+                  >
+                    <span className="flex-1">{o}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </Card>
+        )}
+        <Sheet open={docOpen} onClose={() => setDocOpen(false)} title={passage.title}>
+          <div className="space-y-3 pb-2" data-testid="reading-doc-sheet">
+            {showSummary && (
+              <p className="rounded-control bg-surface-2 px-3 py-2 text-body text-muted">
+                <b className="text-text">Tóm tắt:</b> {passage.summaryVi}
+              </p>
+            )}
+            <ReaderText
+              paragraphs={paragraphs}
+              highlights={highlights}
+              highlightMode={false}
+              prefs={prefs}
+              onTap={() => undefined}
+            />
+          </div>
+        </Sheet>
         <BottomBar>
           <div className="grid grid-cols-[auto_1fr] gap-2">
-            <Button size="lg" onClick={() => setPhase('read')}>
-              Đọc lại
+            <Button
+              size="lg"
+              onClick={() => (quizIdx > 0 ? setQuizIdx((i) => Math.max(0, i - 1)) : setPhase('read'))}
+              data-testid="reading-quiz-prev"
+            >
+              {quizIdx > 0 ? 'Câu trước' : 'Đọc lại'}
             </Button>
-            <Button variant="primary" size="lg" onClick={submit} disabled={answers.some((a) => a < 0)}>
-              Nộp bài ({answers.filter((a) => a >= 0).length}/{answers.length})
-            </Button>
+            {isLastQ ? (
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={submit}
+                disabled={answers.some((a) => a < 0)}
+                data-testid="reading-quiz-submit"
+              >
+                Nộp bài ({answeredCount}/{totalQ})
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={() => setQuizIdx((i) => Math.min(totalQ - 1, i + 1))}
+                data-testid="reading-quiz-next"
+              >
+                Câu tiếp
+              </Button>
+            )}
           </div>
         </BottomBar>
       </div>
     )
+  }
 
   const retry = () => {
     submitted.current = false
     setAnswers(passage.questions.map(() => -1))
+    setQuizIdx(0)
+    setDocOpen(false)
     setResult(null)
     setPhase('read')
   }

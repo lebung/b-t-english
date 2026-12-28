@@ -7,6 +7,8 @@ import { useNavigate } from 'react-router-dom'
 import type { PlanLesson } from '@shared/types'
 import { NAMES } from '@shared/names'
 import { splitPlanHeadline } from '@shared/planHeadline'
+import type { LearningSession, SessionLeg, SessionMinutes } from '@shared/session'
+import { sessionKindLabel, sessionStats, SESSION_UI_TEXT, withSessionParam } from '@shared/sessionUi'
 import { pickStageScene } from '@shared/stageScene'
 import { StageCard, StatStrip, type StageCardProps, type StageLeg, type StageLink } from '@/components/learning'
 import {
@@ -22,13 +24,15 @@ import {
   cx,
 } from '@/components/ui'
 import { useFormat, useL, useTx } from '@/i18n'
-import { api, toApiError, useApi } from '@/lib/api'
+import { api, toApiError, useApi, type Query } from '@/lib/api'
 import { displayPlanTitle, displayRoadmapText } from '@/lib/displayText'
 import { usePrefersReducedMotion } from '@/lib/motion'
+import { useSessionUi } from '@/lib/sessionContext'
 import { useApp, useLang } from '@/lib/store'
 import { levelTitleBi } from '@modules/game/renderer/lib/meta'
 import type { DashboardData } from '../../contract'
 import { PlanList } from '../components/PlanList'
+import { SessionMinutesPicker } from '../components/SessionMinutesPicker'
 import { WeeklyChart } from '../components/WeeklyChart'
 import { listLessonSteps } from '../lessonSteps'
 import { latestPartialLesson, pickTodayStep, type TodayTarget } from '../todayStep'
@@ -82,8 +86,60 @@ export default function DashboardPage() {
   const quests = useApi('progress:quests', undefined)
   const stats = useApi('progress:stats', undefined)
   const partial = usePartialLesson()
+  const sessionTick = useSessionUi((s) => s.sessionTick)
+  const setActiveLeg = useSessionUi((s) => s.setActiveLeg)
+  const clearActiveLeg = useSessionUi((s) => s.clearActiveLeg)
+  const bumpSession = useSessionUi((s) => s.bumpSession)
+  const [focusTick, setFocusTick] = useState(0)
+  const [minutesBusy, setMinutesBusy] = useState(false)
   const [pendingId, setPendingId] = useState<number | null>(null)
   const [planOpen, setPlanOpen] = useState(false)
+
+  // Gọi đúng kênh journey:session của GPT; không viết dữ liệu giả
+  const sessionQuery = useApi('journey:session', undefined, [
+    sessionTick,
+    focusTick,
+    game?.totalXp,
+  ]) as unknown as Query<LearningSession>
+  const sessionData = sessionQuery.data
+  const ST = SESSION_UI_TEXT[lang]
+
+  // Tải lại buổi khi người học quay về cửa sổ
+  useEffect(() => {
+    const onFocus = () => {
+      if (document.visibilityState === 'visible') setFocusTick((n) => n + 1)
+    }
+    window.addEventListener('focus', onFocus)
+    document.addEventListener('visibilitychange', onFocus)
+    return () => {
+      window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onFocus)
+    }
+  }, [])
+
+  const changeMinutes = async (minutes: SessionMinutes) => {
+    setMinutesBusy(true)
+    try {
+      const next = await (api('journey:sessionMinutes', { minutes }) as unknown as Promise<LearningSession>)
+      sessionQuery.setData(next)
+      bumpSession()
+      void dash.reload()
+    } catch (err) {
+      toast({ kind: 'error', title: toApiError(err).message })
+    } finally {
+      setMinutesBusy(false)
+    }
+  }
+
+  const openSessionLeg = (leg: SessionLeg) => {
+    if (leg.kind === 'check') {
+      clearActiveLeg()
+      navigate('/session/check')
+      return
+    }
+    setActiveLeg({ key: leg.key, route: leg.route })
+    navigate(withSessionParam(leg.route))
+  }
 
   const now = useMemo(() => new Date(), [])
   const greeting = dayPartGreeting(now.getHours())
@@ -97,6 +153,7 @@ export default function DashboardPage() {
       const res = await api('journey:planStatus', { id, status })
       // chỉ đổi trạng thái được khi dashboard đã tải
       dash.setData((prev) => ({ ...(prev as DashboardData), plan: res.plan }))
+      bumpSession()
       if (res.reward) {
         void refreshGame()
         void quests.reload()
@@ -151,6 +208,15 @@ export default function DashboardPage() {
     }
   }
 
+  // Giữ nguyên các ưu tiên có sẵn (bài đang dở, xếp lớp, thiết lập); còn lại dùng buổi học hôm nay
+  const sessionCard = !!step && step.kind === 'plan' && !!sessionData && sessionData.legs.length > 0
+  const sStats = sessionCard && sessionData ? sessionStats(sessionData) : null
+  const currentSessionLeg =
+    sessionCard && sessionData && sessionData.current >= 0 ? (sessionData.legs[sessionData.current] ?? null) : null
+  const sessionReviewInPlan =
+    !!sessionData &&
+    sessionData.legs.some((l) => l.status === 'todo' && (l.kind === 'review' || l.module === 'vocabulary'))
+
   const card: {
     links: StageLink[]
     backdrop: StageCardProps['backdrop']
@@ -159,10 +225,63 @@ export default function DashboardPage() {
     why: string
     duration?: string
     action: string
+    onAction: () => void
   } | null = (() => {
     if (!step) return null
+    if (sessionCard && sessionData && sStats) {
+      if (sStats.isDone) {
+        const extraLinks: StageLink[] = []
+        if (dueCards > 0 && !sessionReviewInPlan) {
+          extraLinks.push({ label: ST.doneExtraReview(dueCards), onClick: () => navigate('/vocabulary/review') })
+        } else {
+          extraLinks.push({ label: ST.doneExtraLearn, onClick: () => navigate('/skills') })
+        }
+        return {
+          links: extraLinks,
+          backdrop: pickStageScene('plan-done', 'done'),
+          eyebrow: ST.sessionTitle,
+          title: ST.doneTitle,
+          why: ST.doneSub,
+          action: ST.viewSummary,
+          onAction: () => navigate('/session'),
+        }
+      }
+      const curTitle = currentSessionLeg ? displayPlanTitle(currentSessionLeg.title, lang) : ST.sessionTitle
+      const curArea = currentSessionLeg
+        ? currentSessionLeg.module
+          ? tx(moduleMeta(currentSessionLeg.module).label)
+          : sessionKindLabel(currentSessionLeg.kind, lang)
+        : ST.sessionTitle
+      const extraLinks: StageLink[] =
+        dueCards > 0 && !sessionReviewInPlan
+          ? [
+              {
+                label: L(`Review ${dueCards} cards`, `Ôn ${dueCards} thẻ cần ôn`),
+                onClick: () => navigate('/vocabulary/review'),
+              },
+            ]
+          : []
+      return {
+        links: extraLinks,
+        backdrop: pickStageScene(
+          currentSessionLeg?.module ?? currentSessionLeg?.kind ?? 'journey',
+          currentSessionLeg?.contentRef ?? currentSessionLeg?.title ?? sessionData.date,
+        ),
+        title: sessionData.topic?.[lang] ?? curTitle,
+        why: currentSessionLeg
+          ? L(
+              `${curArea} · ${sStats.totalCount - sStats.doneCount} steps left`,
+              `${curArea} · còn ${sStats.totalCount - sStats.doneCount} chặng`,
+            )
+          : ST.sessionMeta(sessionData.minutesLeft),
+        duration: L(`about ${sessionData.minutesLeft} min left`, `còn khoảng ${sessionData.minutesLeft} phút`),
+        action: sStats.doneCount > 0 ? ST.continue : ST.start,
+        onAction: () => navigate('/session'),
+      }
+    }
     const t = step.target
     const links: StageLink[] = step.links.map((l) => ({ label: linkLabel(l), onClick: () => go(l) }))
+    const onAction = () => go(step.target)
     switch (t.type) {
       case 'lesson':
         return {
@@ -171,6 +290,7 @@ export default function DashboardPage() {
           title: t.title,
           why: L(`Course lesson · ${t.done} steps done`, `Bài giáo trình · đã xong ${t.done} bước`),
           action: L('Continue', 'Làm tiếp'),
+          onAction,
         }
       case 'book':
         return {
@@ -179,6 +299,7 @@ export default function DashboardPage() {
           title: t.title,
           why: L('The book you are reading', 'Sách bạn đang đọc'),
           action: L('Continue', 'Làm tiếp'),
+          onAction,
         }
       case 'plan':
         return {
@@ -191,6 +312,7 @@ export default function DashboardPage() {
           ),
           duration: L(`about ${t.item.estimatedMinutes} min`, `khoảng ${t.item.estimatedMinutes} phút`),
           action: L('Start', 'Bắt đầu'),
+          onAction,
         }
       case 'assessment':
         return {
@@ -203,6 +325,7 @@ export default function DashboardPage() {
           ),
           duration: L('about 15 min', 'khoảng 15 phút'),
           action: L('Start', 'Bắt đầu'),
+          onAction,
         }
       case 'roadmap':
         return {
@@ -211,6 +334,7 @@ export default function DashboardPage() {
           title: L('Create your 12-week plan', 'Tạo kế hoạch 12 tuần'),
           why: L('12 weeks planned around your goals and interests', '12 tuần theo mục tiêu và sở thích của bạn'),
           action: L('Create', 'Tạo kế hoạch'),
+          onAction,
         }
       case 'review':
         return {
@@ -224,6 +348,7 @@ export default function DashboardPage() {
               )
             : L('Spaced repetition keeps words in long-term memory', 'Ôn cách quãng giúp nhớ từ lâu dài'),
           action: L('Review now', 'Ôn ngay'),
+          onAction,
         }
       case 'course':
         return {
@@ -235,27 +360,46 @@ export default function DashboardPage() {
             : L('Pick a lesson from the course', 'Chọn một bài trong giáo trình'),
           why: L('Lessons follow your level', 'Bài học theo trình độ của bạn'),
           action: L('Open the course', 'Mở giáo trình'),
+          onAction,
         }
     }
   })()
 
-  // Các chặng của dải chặng: tính cả mục đã xong, bỏ mục đã bỏ qua
-  const legs: StageLeg[] = activeLessons.map((l, idx) => {
-    const done = l.status === 'done'
-    const current = !done && step?.kind === 'plan' && step.target.type === 'plan' && step.target.item.id === l.id
-    return {
-      id: String(l.id),
-      label: displayPlanTitle(l.title, lang),
-      minutes: l.estimatedMinutes,
-      status: done ? 'done' : 'todo',
-      current,
-      onClick: () => navigate(l.route),
-      stepLabel: L(`Step ${idx + 1}`, `Chặng ${idx + 1}`),
-      minutesLabel: L(`${l.estimatedMinutes} min`, `${l.estimatedMinutes} phút`),
-      currentLabel: L('Next', 'Tiếp'),
-      statusLabel: done ? L('done', 'đã xong') : current ? L('current', 'hiện tại') : L('to do', 'chưa xong'),
-    }
-  })
+  // Các chặng của dải chặng: ưu tiên từ LearningSession (bỏ mục đã bỏ qua), dự phòng từ plan khi buổi chưa tải
+  const legs: StageLeg[] =
+    sessionCard && sStats
+      ? sStats.activeLegs.map((leg, idx) => {
+          const done = leg.status === 'done'
+          const current = !done && currentSessionLeg?.key === leg.key
+          return {
+            id: leg.key,
+            label: displayPlanTitle(leg.title, lang),
+            minutes: leg.minutes,
+            status: done ? 'done' : 'todo',
+            current,
+            onClick: () => openSessionLeg(leg),
+            stepLabel: L(`Step ${idx + 1}`, `Chặng ${idx + 1}`),
+            minutesLabel: L(`${leg.minutes} min`, `${leg.minutes} phút`),
+            currentLabel: L('Next', 'Tiếp'),
+            statusLabel: done ? L('done', 'đã xong') : current ? L('current', 'hiện tại') : L('to do', 'chưa xong'),
+          }
+        })
+      : activeLessons.map((l, idx) => {
+          const done = l.status === 'done'
+          const current = !done && step?.kind === 'plan' && step.target.type === 'plan' && step.target.item.id === l.id
+          return {
+            id: String(l.id),
+            label: displayPlanTitle(l.title, lang),
+            minutes: l.estimatedMinutes,
+            status: done ? 'done' : 'todo',
+            current,
+            onClick: () => navigate(l.route),
+            stepLabel: L(`Step ${idx + 1}`, `Chặng ${idx + 1}`),
+            minutesLabel: L(`${l.estimatedMinutes} min`, `${l.estimatedMinutes} phút`),
+            currentLabel: L('Next', 'Tiếp'),
+            statusLabel: done ? L('done', 'đã xong') : current ? L('current', 'hiện tại') : L('to do', 'chưa xong'),
+          }
+        })
 
   // Một câu dưới lời chào: nói về chuỗi ngày học
   const streakLine = game?.streak.activeToday
@@ -271,10 +415,17 @@ export default function DashboardPage() {
       : L('A few focused minutes today is all it takes to start.', 'Chỉ cần vài phút tập trung hôm nay để bắt đầu.')
 
   const planSummary =
-    plan && hasPlan
-      ? L(`${plan.doneCount}/${activeLessons.length} done`, `Đã xong ${plan.doneCount}/${activeLessons.length}`)
-      : undefined
-  const planMeta = plan && hasPlan ? L(`about ${plan.totalMinutes} min`, `khoảng ${plan.totalMinutes} phút`) : undefined
+    sessionCard && sStats
+      ? L(`${sStats.doneCount}/${sStats.totalCount} done`, `Đã xong ${sStats.doneCount}/${sStats.totalCount}`)
+      : plan && hasPlan
+        ? L(`${plan.doneCount}/${activeLessons.length} done`, `Đã xong ${plan.doneCount}/${activeLessons.length}`)
+        : undefined
+  const planMeta =
+    sessionCard && sessionData
+      ? L(`about ${sessionData.minutesLeft} min left`, `còn khoảng ${sessionData.minutesLeft} phút`)
+      : plan && hasPlan
+        ? L(`about ${plan.totalMinutes} min`, `khoảng ${plan.totalMinutes} phút`)
+        : undefined
 
   return (
     <div data-testid="page-journey" className="space-y-6">
@@ -305,10 +456,20 @@ export default function DashboardPage() {
             eyebrow={card.eyebrow ?? L('Next up', 'Việc tiếp theo')}
             eyebrowCount={planSummary}
             eyebrowMeta={planMeta}
+            topSlot={
+              step.kind === 'plan' && sessionData ? (
+                <SessionMinutesPicker
+                  tone="stage"
+                  value={sessionData.minutes}
+                  onChange={(m) => void changeMinutes(m)}
+                  disabled={minutesBusy}
+                />
+              ) : undefined
+            }
             title={card.title}
             why={card.why}
             duration={card.duration}
-            action={{ label: card.action, onClick: () => go(step.target), testId: 'en-next-step-action' }}
+            action={{ label: card.action, onClick: card.onAction, testId: 'en-next-step-action' }}
             links={card.links}
             backdrop={card.backdrop}
             legs={legs}
@@ -318,8 +479,9 @@ export default function DashboardPage() {
           <Skeleton className="h-56 rounded-stage" />
         )}
 
-        {/* Lỗi tải lại khi đã có dữ liệu cũ: vẫn hiện rõ ngoài khối gập */}
+        {/* Lỗi tải lại khi đã có dữ liệu cũ hoặc lỗi tải buổi học */}
         {dash.error && dash.data && <ErrorState error={dash.error} onRetry={dash.reload} compact />}
+        {sessionQuery.error && <ErrorState error={sessionQuery.error} onRetry={sessionQuery.reload} compact />}
 
         {/* Bỏ lặp: danh sách Kế hoạch hôm nay đóng mặc định, mở qua nút "Sửa kế hoạch" */}
         {dash.data && (

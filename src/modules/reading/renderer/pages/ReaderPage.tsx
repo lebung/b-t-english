@@ -321,11 +321,22 @@ function Reader({ view }: { view: PassageView }) {
         </div>
       </div>
 
-      <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="min-w-0 space-y-6">
+      <div
+        data-testid={phase !== 'reading' ? 'reading-split-pane' : undefined}
+        className={cx(
+          'grid gap-6',
+          phase !== 'reading'
+            ? 'min-[1280px]:h-[calc(100vh-11rem)] min-[1280px]:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] min-[1280px]:items-stretch min-[1280px]:overflow-hidden'
+            : '@4xl:grid-cols-[minmax(0,1fr)_300px]',
+        )}
+      >
+        <div className={cx('min-w-0 space-y-6', phase !== 'reading' && 'min-[1280px]:contents')}>
           <div
             style={themeStyle}
-            className="relative rounded-card border border-line bg-surface px-6 py-8 text-text shadow-card sm:px-12"
+            className={cx(
+              'relative rounded-card border border-line bg-surface px-6 py-8 text-text shadow-card sm:px-12',
+              phase !== 'reading' && 'min-[1280px]:min-h-0 min-[1280px]:overflow-y-auto min-[1280px]:pr-8',
+            )}
             ref={articleRef}
             onMouseUp={onMouseUp}
           >
@@ -466,130 +477,139 @@ function Reader({ view }: { view: PassageView }) {
           </div>
 
           {phase !== 'reading' && (
-            <section id="reading-quiz" className="scroll-mt-6 space-y-4" data-testid="reading-quiz">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-subtitle font-semibold">
-                  {L('Check your understanding', 'Kiểm tra mức hiểu bài')}
-                </h2>
-                <span className="text-body text-muted tabular-nums">
-                  {answers.filter((a) => a !== null).length}/{passage.questions.length}
-                </span>
-              </div>
-              {questionOrder.map((i, shown) => {
-                const q = passage.questions[i]
-                if (!q) return null
-                return (
-                  <QuizQuestion
-                    key={q.id}
-                    q={q}
-                    index={shown}
-                    answered={answers[i]}
-                    onAnswer={(choice) =>
-                      phase === 'quiz' && setAnswers((prev) => prev.map((a, k) => (k === i ? choice : a)))
-                    }
-                  />
-                )
-              })}
-              {phase === 'quiz' && (
-                <div className="flex flex-wrap items-center justify-end gap-3">
-                  {complete.error && <ErrorState error={complete.error} compact onRetry={submitQuiz} />}
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    disabled={!allAnswered}
-                    loading={complete.pending}
-                    icon={<Trophy className="size-4" />}
-                    onClick={submitQuiz}
-                    data-testid="reading-submit-quiz"
-                  >
-                    {L('See my results', 'Xem kết quả')}
-                  </Button>
+            <div className="min-w-0 space-y-6 min-[1280px]:min-h-0 min-[1280px]:overflow-y-auto min-[1280px]:pr-1">
+              <section id="reading-quiz" className="scroll-mt-6 space-y-4" data-testid="reading-quiz">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-display text-subtitle font-semibold">
+                    {L('Check your understanding', 'Kiểm tra mức hiểu bài')}
+                  </h2>
+                  <span className="text-body text-muted tabular-nums">
+                    {answers.filter((a) => a !== null).length}/{passage.questions.length}
+                  </span>
                 </div>
-              )}
-            </section>
-          )}
+                {questionOrder.map((i, shown) => {
+                  const q = passage.questions[i]
+                  if (!q) return null
+                  return (
+                    <QuizQuestion
+                      key={q.id}
+                      q={q}
+                      index={shown}
+                      answered={answers[i]}
+                      onAnswer={(choice) =>
+                        phase === 'quiz' && setAnswers((prev) => prev.map((a, k) => (k === i ? choice : a)))
+                      }
+                    />
+                  )
+                })}
+                {phase === 'quiz' && (
+                  <div className="flex flex-wrap items-center justify-end gap-3">
+                    {complete.error && <ErrorState error={complete.error} compact onRetry={submitQuiz} />}
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      disabled={!allAnswered}
+                      loading={complete.pending}
+                      icon={<Trophy className="size-4" />}
+                      onClick={submitQuiz}
+                      data-testid="reading-submit-quiz"
+                    >
+                      {L('See my results', 'Xem kết quả')}
+                    </Button>
+                  </div>
+                )}
+              </section>
 
-          {result && (
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-              <Card tone="accent" data-testid="reading-result">
-                <div className="grid gap-4 sm:grid-cols-4">
-                  <ResultStat
-                    icon={<CheckCircle2 className="size-5 text-success" />}
-                    label={L('Quiz', 'Câu hỏi')}
-                    value={`${correctCount}/${passage.questions.length}`}
-                    sub={`${Math.round(result.accuracy * 100)}%`}
-                  />
-                  <ResultStat
-                    icon={<Gauge className="size-5 text-accent" />}
-                    label={L('Speed', 'Tốc độ')}
-                    value={L(`${result.entry.wpm} wpm`, `${result.entry.wpm} từ/phút`)}
-                    sub={
-                      result.entry.wpm >= LEVEL_WPM[passage.cefr]
-                        ? L(`On target for ${passage.cefr}`, `Đạt chuẩn ${passage.cefr}`)
-                        : L(`Target ${LEVEL_WPM[passage.cefr]} wpm`, `Mục tiêu ${LEVEL_WPM[passage.cefr]} từ/phút`)
-                    }
-                  />
-                  <ResultStat
-                    icon={<Clock className="size-5 text-muted" />}
-                    label={L('Time', 'Thời gian')}
-                    value={formatClock(result.entry.seconds)}
-                  />
-                  <ResultStat
-                    icon={<Trophy className="size-5 text-warning" />}
-                    label="XP"
-                    value={`+${result.reward.xpGained}`}
-                    sub={L(
-                      `Reading ${result.skill.cefr} · ${Math.round(result.skill.score)}%`,
-                      `Kỹ năng đọc ${result.skill.cefr} · ${Math.round(result.skill.score)}%`,
-                    )}
-                  />
-                </div>
-              </Card>
-              {/* Bước tiếp theo: một nút chính sang bài gợi ý kế (cùng trình độ), thư viện là liên kết phụ */}
-              <div className="mt-4">
-                <NextStepCard
-                  kind="plan"
-                  eyebrow={L('Next step', 'Bước tiếp theo')}
-                  title={
-                    nextPassage
-                      ? L(`Read next: ${nextPassage.title}`, `Đọc bài tiếp: ${nextPassage.title}`)
-                      : L('Pick your next passage', 'Chọn bài đọc tiếp theo')
-                  }
-                  why={
-                    nextPassage
-                      ? `${nextPassage.cefr} · ${tx(CATEGORY_META[nextPassage.category])}`
-                      : L('Your reading level and history are saved.', 'Trình độ và lịch sử đọc đã được lưu.')
-                  }
-                  duration={nextPassage ? L(`${nextPassage.minutes} min`, `${nextPassage.minutes} phút`) : undefined}
-                  action={
-                    nextPassage
-                      ? {
-                          label: L('Read next', 'Đọc bài tiếp'),
-                          onClick: () => navigate(`/reading/${nextPassage.id}`),
-                          testId: 'reading-next',
+              {result && (
+                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+                  <Card tone="accent" data-testid="reading-result">
+                    <div className="grid gap-4 sm:grid-cols-4 min-[1280px]:grid-cols-2">
+                      <ResultStat
+                        icon={<CheckCircle2 className="size-5 text-success" />}
+                        label={L('Quiz', 'Câu hỏi')}
+                        value={`${correctCount}/${passage.questions.length}`}
+                        sub={`${Math.round(result.accuracy * 100)}%`}
+                      />
+                      <ResultStat
+                        icon={<Gauge className="size-5 text-accent" />}
+                        label={L('Speed', 'Tốc độ')}
+                        value={L(`${result.entry.wpm} wpm`, `${result.entry.wpm} từ/phút`)}
+                        sub={
+                          result.entry.wpm >= LEVEL_WPM[passage.cefr]
+                            ? L(`On target for ${passage.cefr}`, `Đạt chuẩn ${passage.cefr}`)
+                            : L(`Target ${LEVEL_WPM[passage.cefr]} wpm`, `Mục tiêu ${LEVEL_WPM[passage.cefr]} từ/phút`)
                         }
-                      : { label: L('Back to the library', 'Về thư viện'), onClick: () => navigate('/reading') }
-                  }
-                  links={
-                    nextPassage
-                      ? [{ label: L('Back to the library', 'Về thư viện'), onClick: () => navigate('/reading') }]
-                      : []
-                  }
-                  testId="reading-next-step"
-                />
-              </div>
-            </motion.div>
-          )}
+                      />
+                      <ResultStat
+                        icon={<Clock className="size-5 text-muted" />}
+                        label={L('Time', 'Thời gian')}
+                        value={formatClock(result.entry.seconds)}
+                      />
+                      <ResultStat
+                        icon={<Trophy className="size-5 text-warning" />}
+                        label="XP"
+                        value={`+${result.reward.xpGained}`}
+                        sub={L(
+                          `Reading ${result.skill.cefr} · ${Math.round(result.skill.score)}%`,
+                          `Kỹ năng đọc ${result.skill.cefr} · ${Math.round(result.skill.score)}%`,
+                        )}
+                      />
+                    </div>
+                  </Card>
+                  {/* Bước tiếp theo: một nút chính sang bài gợi ý kế (cùng trình độ), thư viện là liên kết phụ */}
+                  <div className="mt-4">
+                    <NextStepCard
+                      kind="plan"
+                      eyebrow={L('Next step', 'Bước tiếp theo')}
+                      title={
+                        nextPassage
+                          ? L(`Read next: ${nextPassage.title}`, `Đọc bài tiếp: ${nextPassage.title}`)
+                          : L('Pick your next passage', 'Chọn bài đọc tiếp theo')
+                      }
+                      why={
+                        nextPassage
+                          ? `${nextPassage.cefr} · ${tx(CATEGORY_META[nextPassage.category])}`
+                          : L('Your reading level and history are saved.', 'Trình độ và lịch sử đọc đã được lưu.')
+                      }
+                      duration={
+                        nextPassage ? L(`${nextPassage.minutes} min`, `${nextPassage.minutes} phút`) : undefined
+                      }
+                      action={
+                        nextPassage
+                          ? {
+                              label: L('Read next', 'Đọc bài tiếp'),
+                              onClick: () => navigate(`/reading/${nextPassage.id}`),
+                              testId: 'reading-next',
+                            }
+                          : { label: L('Back to the library', 'Về thư viện'), onClick: () => navigate('/reading') }
+                      }
+                      links={
+                        nextPassage
+                          ? [{ label: L('Back to the library', 'Về thư viện'), onClick: () => navigate('/reading') }]
+                          : []
+                      }
+                      testId="reading-next-step"
+                    />
+                  </div>
+                </motion.div>
+              )}
 
-          {phase === 'done' && <RetellPanel passageId={passage.id} />}
+              {phase === 'done' && <RetellPanel passageId={passage.id} />}
+            </div>
+          )}
         </div>
 
         <aside
           className={cx(
-            'space-y-4 @4xl:sticky @4xl:top-4 @4xl:max-h-[calc(100vh-2rem)] @4xl:self-start @4xl:overflow-y-auto',
-            // Vùng hẹp: mở bằng nút trên thanh công cụ, nằm trên bài đọc
-            '@max-4xl:order-first',
-            !sideOpen && '@max-4xl:hidden',
+            'space-y-4',
+            phase !== 'reading'
+              ? cx('min-[1280px]:hidden', !sideOpen && 'hidden')
+              : cx(
+                  '@4xl:sticky @4xl:top-4 @4xl:max-h-[calc(100vh-2rem)] @4xl:self-start @4xl:overflow-y-auto',
+                  // Vùng hẹp: mở bằng nút trên thanh công cụ, nằm trên bài đọc
+                  '@max-4xl:order-first',
+                  !sideOpen && '@max-4xl:hidden',
+                ),
           )}
           data-testid="reader-side"
         >

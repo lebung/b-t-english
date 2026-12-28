@@ -50,6 +50,8 @@ export interface StageCardProps {
   eyebrowCountTestId?: string
   /** Phần sau dấu · của dòng nhỏ (vd. "khoảng 25 phút") */
   eyebrowMeta?: string
+  /** Khối phụ nằm ngay dưới dòng đầu thẻ (ví dụ bộ chọn 10/20/40 phút) */
+  topSlot?: ReactNode
   /** Tiêu đề lớn (h2) */
   title: string
   /** Một câu vì sao (hoặc chuỗi mô tả đầy đủ) */
@@ -90,6 +92,7 @@ export function StageCard({
   eyebrowCount,
   eyebrowCountTestId,
   eyebrowMeta,
+  topSlot,
   title,
   why,
   duration,
@@ -137,6 +140,8 @@ export function StageCard({
               eyebrow
             )}
           </p>
+
+          {topSlot && <div className="mt-3">{topSlot}</div>}
 
           <h2
             id={headingId}
