@@ -5,11 +5,12 @@ import { CEFR_LEVELS } from '@shared/content'
 import type { LearningGoal, LearningStyle, SelfLevel, Skill, SkillLevel } from '@shared/types'
 import { SKILLS } from '@shared/types'
 import { averageCefr, SELF_LEVEL_TO_CEFR } from '@core/cefr'
-import { reviewGoalMet } from '@core/roadmap'
+import { lessonDone } from '@core/session'
 import { localDateKey } from '@core/dates'
 import { xpForActivity } from '@core/game'
 import type { ActivityType } from '@shared/types'
 import { currentWeekIndex, routeForPlanItem, skillForModule, tipForDate } from '@modules/journey/main/logic'
+import { lessonNaturalKey, normalizeSessionMinutes } from '@shared/session'
 import { activityRows, jsonCol, newKey, rowOf } from '../progress'
 import type { PushRow, SyncCache } from '../sync'
 
@@ -378,8 +379,21 @@ export interface TodayPlan {
   doneMinutes: number
 }
 
-export const lessonKey = (date: string, module: string, ref: string | null, title: string) =>
-  `${date}:${module}:${ref ?? title}`
+export const lessonKey = lessonNaturalKey
+export function minutesOf(cache: SyncCache | null, date: string) {
+  const local = cache?.sessionMinutes
+  return normalizeSessionMinutes(local?.date === date ? local.minutes : profileOf(cache).dailyMinutes)
+}
+
+// Cùng một mili giây vẫn phân biệt được xóa và thêm lại.
+export function lessonChange(cache: SyncCache | null, key: string, data: Data, now: Date, deleted = false) {
+  const prior = cache?.rows.lessons?.[key]
+  const at =
+    prior && Date.parse(prior.client_updated_at) >= now.getTime()
+      ? new Date(Date.parse(prior.client_updated_at) + 1)
+      : now
+  return rowOf('lessons', key, data, at, deleted)
+}
 
 // Các mục kế hoạch của một ngày theo thứ tự
 export function planItems(cache: SyncCache | null, date: string): PlanItem[] {
@@ -428,26 +442,19 @@ export function autoCompleteRows(cache: SyncCache | null, now: Date, dueCards: n
   const activity = liveRows(cache, 'activity_log')
     .filter((r) => r.data.date === date)
     .map((r) => ({ module: s(r.data.module), action: s(r.data.action), ref: s(r.data.ref) }))
-  if (!activity.length) return []
-  const attempts = liveRows(cache, 'lesson_attempts').map((r) => ({
-    module: s(r.data.module),
-    ref: s(r.data.content_ref),
-  }))
+  for (const module of ['writing', 'speaking']) {
+    for (const { data } of liveRows(cache, module === 'writing' ? 'writing_submissions' : 'speaking_sessions')) {
+      if (data.prompt_id && localDateKey(new Date(s(data.created_at))) === date)
+        activity.push({ module, action: 'practice', ref: s(data.prompt_id) })
+    }
+  }
+  const attempts = new Set(liveRows(cache, 'lesson_attempts').map((r) => r.data.module + ':' + r.data.content_ref))
   const out: PushRow[] = []
   for (const l of todo) {
-    let done = false
-    if (l.module === 'vocabulary') {
-      const reviewed = activity.filter((a) => a.action === 'review_done').length
-      const saved = activity.filter((a) => a.action === 'word_saved').length
-      done = /review/i.test(l.title) ? reviewGoalMet(l.title, reviewed, dueCards) : saved >= 10
-    } else if ((l.module === 'journey' || l.module === 'voa') && l.contentRef) {
-      done = attempts.some((a) => a.module === l.module && a.ref === l.contentRef)
-    } else if (l.contentRef) {
-      done = activity.some((a) => a.module === l.module && a.ref === l.contentRef)
-    }
+    const done = lessonDone(l.module, l.contentRef, l.title, activity, dueCards, attempts)
     if (done) {
       const d = raw(cache, 'lessons', l.key) ?? {}
-      out.push(rowOf('lessons', l.key, { ...d, status: 'done', completed_at: now.toISOString(), auto_done: 1 }, now))
+      out.push(lessonChange(cache, l.key, { ...d, status: 'done', completed_at: now.toISOString(), auto_done: 1 }, now))
     }
   }
   return out
@@ -468,6 +475,10 @@ export function planStatusRows(
     const date = localDateKey(now)
     const module = s(d.module)
     const ref = d.content_ref == null ? '' : s(d.content_ref)
+    if (d.status === 'todo' && d.date === date) {
+      const auto = autoCompleteRows(cache, now, Number.POSITIVE_INFINITY).find((r) => r.row_key === key)
+      if (auto) return { rows: [auto], xp: 0 }
+    }
     const logged = liveRows(cache, 'activity_log').some(
       (r) => r.data.date === date && r.data.module === module && s(r.data.ref) === ref,
     )
@@ -484,11 +495,14 @@ export function planStatusRows(
       now,
       uuid,
     )
-    return { rows: [rowOf('lessons', key, { ...d, status: 'done', completed_at: at }, now), ...rec.rows], xp: rec.xp }
+    return {
+      rows: [lessonChange(cache, key, { ...d, status: 'done', completed_at: at }, now), ...rec.rows],
+      xp: rec.xp,
+    }
   }
   if (status === d.status) return { rows: [], xp: 0 }
   return {
-    rows: [rowOf('lessons', key, { ...d, status, completed_at: null, auto_done: 0 }, now)],
+    rows: [lessonChange(cache, key, { ...d, status, completed_at: null, auto_done: 0 }, now)],
     xp: 0,
   }
 }

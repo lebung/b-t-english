@@ -1,6 +1,6 @@
 // Buổi học: cách nhìn kế hoạch hôm nay thành các chặng nối nhau, dùng chung cho máy tính và điện thoại.
 // Các chặng (trừ "Kiểm tra") chính là dòng của bảng `lessons`; không có bảng riêng cho buổi học.
-import type { ModuleId } from './types'
+import type { PlanLesson } from './types'
 
 type Bi = { en: string; vi: string }
 
@@ -16,7 +16,7 @@ export interface SessionLeg {
   key: string
   kind: SessionLegKind
   /** Mảng thật của bài (nghe, đọc, giáo trình…); null ở chặng kiểm tra. */
-  module: ModuleId | null
+  module: PlanLesson['module'] | null
   contentRef: string | null
   title: string
   minutes: number
@@ -54,4 +54,64 @@ export interface SessionCheck {
   items: SessionCheckItem[]
   /** Câu đã trả lời: id câu → đáp án đã chọn. Mở lại thì tiếp ở câu chưa làm. */
   answers: Record<string, number>
+}
+
+// Cách đều thì chọn mức cao hơn (15 thành 20, 30 thành 40).
+export function normalizeSessionMinutes(value: number): SessionMinutes {
+  return value < 15 ? 10 : value >= 30 ? 40 : 20
+}
+
+// Giữ khóa tự nhiên của 1.47, kể cả dòng ôn không có content_ref.
+export const lessonNaturalKey = (date: string, module: string, ref: string | null, title: string) =>
+  `${date}:${module}:${ref ?? title}`
+
+export function sessionLegKind(module: string): SessionLegKind | null {
+  switch (module) {
+    case 'vocabulary':
+      return 'review'
+    case 'listening':
+    case 'reading':
+    case 'journey':
+    case 'voa':
+    case 'cinema':
+    case 'grammar':
+      return 'input'
+    case 'writing':
+    case 'speaking':
+    case 'tutor': // Kế hoạch cũ có thể có hội thoại.
+      return 'output'
+    default:
+      return null
+  }
+}
+
+export const CHECK_MINUTES = 2
+
+// Chỉ ghép những bài có chủ đề chung rõ ràng.
+const topics: [Bi, string[]][] = [
+  [{ en: 'Greetings', vi: 'Chào hỏi' }, ['a1-basic-greetings', 'ls-a1-new-classmate', 'sp-shadow-greetings']],
+  [
+    { en: 'Work', vi: 'Công việc' },
+    [
+      'a2-jobs-vocabulary',
+      'ls-b1-first-day-small-talk',
+      'ls-c1-hybrid-work-podcast',
+      'rd-b2-four-day-week',
+      'sp-real-office-small-talk',
+      'wp-business-meeting-request',
+      'wp-business-proposal-summary',
+      'sp-roleplay-job-interview',
+    ],
+  ],
+  [{ en: 'Health', vi: 'Sức khỏe' }, ['ls-a2-doctor-appointment', 'sp-real-doctor-visit']],
+  [{ en: 'Weekend', vi: 'Cuối tuần' }, ['ls-a2-weekend-plans', 'wp-grammar-last-weekend']],
+  [{ en: 'Learning', vi: 'Học tập' }, ['ls-b1-surfing-podcast', 'wp-paragraph-skill-to-learn']],
+  [
+    { en: 'Travel', vi: 'Du lịch' },
+    ['ls-b1-hotel-booking', 'sp-ielts-memorable-trip', 'sp-roleplay-hotel-checkin', 'ls-a2-gate-change'],
+  ],
+  [{ en: 'Food', vi: 'Ẩm thực' }, ['rd-a2-hoa-bakery', 'sp-challenge-favourite-food', 'rd-a1-breakfast-world']],
+]
+export function sessionTopic(ref: string | null) {
+  return ref ? (topics.find(([, refs]) => refs.includes(ref))?.[0] ?? null) : null
 }

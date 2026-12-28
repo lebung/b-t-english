@@ -2,7 +2,13 @@ import type { AppDatabase } from '../../db/database'
 import { type Draft, type Evidence, type MistakeStats, MISTAKE_RESET, stamp } from '@shared/evidence'
 import { fromRow, logEvidence, logTables, markNovel, type LogTable } from '@shared/evidenceLogs'
 
-export function recordEvidence(db: AppDatabase, at: string, draft: Draft, id: string = crypto.randomUUID()) {
+export function recordEvidence(
+  db: AppDatabase,
+  at: string,
+  draft: Draft,
+  id: string = crypto.randomUUID(),
+  unseen = true,
+) {
   // Lịch sử đọc cũ chấm toàn bộ câu của bài dù chưa có sự kiện riêng.
   const readBefore =
     draft.source === 'reading' &&
@@ -11,6 +17,7 @@ export function recordEvidence(db: AppDatabase, at: string, draft: Draft, id: st
       Number(draft.ref.split(':').at(-1)),
     ])
   const novel =
+    unseen &&
     !readBefore &&
     !db.value('SELECT 1 FROM evidence_events WHERE source=? AND ref=? LIMIT 1', [draft.source, draft.ref])
   const e = stamp(draft, id, at, novel)

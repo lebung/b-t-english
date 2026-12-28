@@ -5,7 +5,7 @@ import { AssessmentItemSchema, CEFR_LEVELS } from '@shared/content'
 import type { CefrWord, SyllabusPack } from '@shared/packs'
 import { SyllabusPackSchema } from '@shared/packs'
 import { vocabularyItems } from '@core/vocabItems'
-import { countWords } from '@core/text'
+import { libraryItems } from '@core/roadmap'
 import type { LibraryItem } from '@core/roadmap'
 
 const def = <T>(m: unknown): T => ((m as { default?: unknown }).default ?? m) as T
@@ -118,7 +118,7 @@ export interface Library {
   /** Tra từ như ContentRegistry.lookup: từ điển → glossary bài đọc/nghe → gói CEFR. */
   lookup(word: string): WordEntry | null
   /** Bài VOA theo thứ tự của gói. */
-  voa: { id: string; title: string }[]
+  voa: { id: string; title: string; cefr?: string }[]
 }
 
 const entryOf = (g: Glossary, cefr: Cefr | null): WordEntry => ({
@@ -144,21 +144,9 @@ export const loadLibrary = once(async (): Promise<Library> => {
     import('@content/packs/voa-lle/lessons.json').then((m) => list(def<{ lessons?: unknown }>(m).lessons)),
     loadCefrWords(),
   ])
-  const items: LibraryItem[] = []
-  const add = (module: LibraryItem['module'], x: Raw, minutes: number) => {
-    const c = asCefr(x.cefr)
-    if (typeof x.id === 'string' && typeof x.title === 'string' && c)
-      items.push({ module, ref: x.id, title: x.title, cefr: c, minutes })
-  }
-  for (const p of reading)
-    add('reading', p, Math.min(15, Math.max(6, Math.round(countWords(String(p.body ?? '')) / 60) + 4)))
-  for (const t of listening) add('listening', t, 10)
-  for (const g of grammar) add('grammar', g, 12)
-  for (const st of cinema) add('cinema', st, 15)
-  for (const w of writing) add('writing', w, Number(w.maxWords) > 150 ? 20 : 12)
-  for (const sp of speaking)
-    add('speaking', sp, Math.min(15, Math.max(6, Math.round(Number(sp.durationSec ?? 60) / 60) * 3)))
-
+  const items = libraryItems({ reading, listening, grammar, cinema, writing, speaking } as unknown as Parameters<
+    typeof libraryItems
+  >[0])
   const dict = new Map<string, WordEntry>()
   for (const d of dictionary) {
     const k = String(d.word ?? '').toLowerCase()
@@ -202,6 +190,8 @@ export const loadLibrary = once(async (): Promise<Library> => {
         : []
     }),
     lookup,
-    voa: voa.filter((l) => typeof l.id === 'string').map((l) => ({ id: String(l.id), title: String(l.title ?? l.id) })),
+    voa: voa
+      .filter((l) => typeof l.id === 'string')
+      .map((l) => ({ id: String(l.id), title: String(l.title ?? l.id), cefr: String(l.cefr) })),
   }
 })

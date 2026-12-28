@@ -1,4 +1,5 @@
 import { mergePendingMistakes } from '@shared/mistakeSync'
+import { withSessionProgress } from './lib/en-path/session'
 import { prepareEvidence } from './lib/evidence'
 // Trạng thái app (zustand): pha đăng nhập, cache dòng đã sync, hàng đợi offline, tùy chọn UI
 import { create } from 'zustand'
@@ -240,7 +241,7 @@ export const useApp = create<AppState>((set, get) => ({
         const base = get().cache ?? emptyCache(userId)
         const { cache } = await pullChanges(client, base)
         // Dòng còn trong hàng đợi thắng bản server cũ (cùng luật LWW)
-        const merged = applyRows(cache, get().queue)
+        const merged = applyRows({ ...cache, sessionMinutes: get().cache?.sessionMinutes }, get().queue)
         set({ cache: merged })
         await saveCache(merged)
         await adoptAccountUi(get, set)
@@ -278,6 +279,7 @@ export const useApp = create<AppState>((set, get) => ({
     if (!cache || !userId || !rows.length) return
     rows = prepareEvidence(cache, rows)
     if (!rows.length) return
+    if (get().mode === 'english') rows = withSessionProgress(cache, rows, new Date())
     const nextCache = applyRows(cache, rows)
     const queue = enqueue(get().queue, rows)
     set({ cache: nextCache, queue })

@@ -1,4 +1,6 @@
 import { unitAnswers } from '@shared/evidence'
+import type { SessionMinutes } from '@shared/session'
+import type { PlannedLesson } from '@core/roadmap'
 import { evidenceRows } from '../evidence'
 // Logic lộ trình cần nội dung: bài xếp lớp IRT, lộ trình 12 tuần, kế hoạch ngày, khóa học Sprigo
 // Nội dung (ngân hàng câu, giáo trình, thư viện) truyền vào từ journeyContent để test được và tách chunk
@@ -35,6 +37,9 @@ import {
   currentWeekIndex,
   goalBumpRows,
   lessonKey,
+  lessonChange,
+  minutesOf,
+  planItems,
   liveRows,
   overallCefrOf,
   profileOf,
@@ -1452,32 +1457,42 @@ export function focusSkills(cache: SyncCache | null, today: string): { skills: S
 export interface PlanContent {
   library: LibraryItem[]
   syllabus: SyllabusPack | null
-  voa: { id: string; title: string }[]
+  voa: { id: string; title: string; cefr?: string }[]
 }
 
 // Dòng kế hoạch hôm nay: ôn thẻ, trục khóa học (+ VOA cho A1–A2), rồi luyện tập; đã có thì không tạo
-export function createPlanRows(cache: SyncCache | null, content: PlanContent, dueCards: number, now: Date): PushRow[] {
+export function createPlanRows(
+  cache: SyncCache | null,
+  content: PlanContent,
+  dueCards: number,
+  now: Date,
+  selected?: SessionMinutes,
+): PushRow[] {
   const date = localDateKey(now)
-  if (liveRows(cache, 'lessons').some((r) => r.data.date === date)) return []
-  const profile = profileOf(cache)
+  const existing = planItems(cache, date)
+  if (existing.length && !selected) return []
+  const minutes = selected ?? minutesOf(cache, date)
+  const level = overallCefrOf(cache)
   const levels: Partial<Record<Skill, Cefr>> = {}
   for (const x of skillLevelsOf(cache)) levels[x.skill] = x.cefr
   const { skills, roadmapKey } = focusSkills(cache, date)
   const course = content.syllabus ? nextLessons(cache, content.syllabus, 1)[0] : undefined
   let voa
-  if (profile.dailyMinutes >= 30 && cefrIndex(overallCefrOf(cache)) <= cefrIndex('A2')) {
+  if (minutes === 40 && cefrIndex(level) <= cefrIndex('A2')) {
     const done = new Set(
       liveRows(cache, 'lesson_attempts')
         .filter((r) => r.data.module === 'voa')
         .map((r) => s(r.data.content_ref)),
     )
-    voa = content.voa.find((x) => !done.has(x.id))
+    voa = content.voa.find((x) => (!x.cefr || x.cefr === level) && !done.has(x.id))
   }
   const plan = buildDailyPlan({
-    course,
+    course: course?.cefr === level ? course : undefined,
     voa,
     dateKey: date,
-    dailyMinutes: profile.dailyMinutes,
+    dailyMinutes: minutes,
+    fixed: existing.filter((r) => r.status !== 'todo') as PlannedLesson[],
+    checkStarted: liveRows(cache, 'evidence_events').some((r) => r.key.startsWith('session-check:' + date + ':')),
     focusSkills: skills,
     levels,
     library: content.library,
@@ -1490,9 +1505,11 @@ export function createPlanRows(cache: SyncCache | null, content: PlanContent, du
     const key = lessonKey(date, p.module, p.contentRef, p.title)
     if (seen.has(key)) return
     seen.add(key)
+    const old = existing.find((r) => r.key === key)
+    if (old && (old.status !== 'todo' || (old.position === i && old.estimatedMinutes === p.estimatedMinutes))) return
     out.push(
-      rowOf(
-        'lessons',
+      lessonChange(
+        cache,
         key,
         {
           roadmap_id: null,
@@ -1511,5 +1528,7 @@ export function createPlanRows(cache: SyncCache | null, content: PlanContent, du
       ),
     )
   })
+  for (const r of existing)
+    if (r.status === 'todo' && !seen.has(r.key)) out.push(lessonChange(cache, r.key, {}, now, true))
   return out
 }

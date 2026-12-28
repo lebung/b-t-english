@@ -89,7 +89,7 @@ describe('displayPlanTitle / displayPlanDescription (src/core/roadmap)', () => {
     const plan = buildDailyPlan({ ...base, dueCards: 12 })
     expect(plan[0]?.title).toBe('Review 12 due words')
     expect(/review/i.test(plan[0]?.title ?? '')).toBe(true)
-    expect(buildDailyPlan({ ...base, dueCards: 0 })[0]?.title).toBe('Collect 10 new words')
+    expect(buildDailyPlan({ ...base, dueCards: 0 })).toEqual([])
   })
 
   it('dịch tiêu đề do code sinh, giữ tên bài', () => {
@@ -105,7 +105,10 @@ describe('displayPlanTitle / displayPlanDescription (src/core/roadmap)', () => {
   })
 
   it('mọi mô tả do code sinh đều có bản tiếng Việt', () => {
-    const plan = [...buildDailyPlan({ ...base, dueCards: 3 }), ...buildDailyPlan({ ...base, dueCards: 0 })]
+    const plan = [
+      ...buildDailyPlan({ ...base, dueCards: 3 }),
+      ...buildDailyPlan({ ...base, dueCards: 0, course: { id: 'a1', title: 'Hello', minutes: 10 } }),
+    ]
     expect(plan.length).toBe(2)
     for (const p of plan) expect(displayPlanDescription(p.description)).not.toBe(p.description)
     expect(displayPlanDescription('Next lesson of your course path.')).toBe('Bài tiếp theo trong giáo trình.')

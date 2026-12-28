@@ -253,7 +253,10 @@ export function parseSyncRows(raw: unknown): SyncRow[] {
   return out
 }
 
+// Lệnh cập nhật cache trên máy, không đưa vào hàng đợi đồng bộ.
+export const LOCAL_MINUTES = 'local:sessionMinutes'
 export interface SyncCache {
+  sessionMinutes?: { date: string; minutes: number }
   userId: string
   /** Seq server cao nhất đã thấy; lần kéo sau lấy các dòng sau nó. */
   cursor: number
@@ -273,6 +276,10 @@ export function applyRows(cache: SyncCache, rows: (SyncRow | PushRow)[], opts: {
   const next: SyncCache = { ...cache, rows: { ...cache.rows } }
   const copied = new Set<string>()
   for (const r of rows) {
+    if (r.tbl === LOCAL_MINUTES) {
+      if (!opts.pulled) next.sessionMinutes = { date: r.row_key, minutes: Number(r.data.minutes) }
+      continue
+    }
     if (!copied.has(r.tbl)) {
       next.rows[r.tbl] = { ...(cache.rows[r.tbl] ?? {}) }
       copied.add(r.tbl)
@@ -283,7 +290,8 @@ export function applyRows(cache: SyncCache, rows: (SyncRow | PushRow)[], opts: {
     const existing = table[r.row_key]
     if (r.tbl === 'evidence_events' && !r.deleted && (existing || r.data.id !== r.row_key)) continue
     if (existing && Date.parse(existing.client_updated_at) > Date.parse(r.client_updated_at)) continue
-    if (r.deleted) delete table[r.row_key]
+    // Giữ mốc xóa của lessons để bản cũ không hồi sinh và lần thêm lại thắng dấu xóa.
+    if (r.deleted && r.tbl !== 'lessons') delete table[r.row_key]
     else table[r.row_key] = { ...r, seq }
   }
   return next
@@ -371,6 +379,7 @@ const rowId = (r: PushRow) => `${r.tbl}\u0000${r.row_key}`
 export function enqueue(queue: PushRow[], rows: PushRow[]): PushRow[] {
   const map = new Map(queue.map((r) => [rowId(r), r]))
   for (const r of rows) {
+    if (r.tbl === LOCAL_MINUTES) continue
     const old = map.get(rowId(r))
     if (old && r.tbl === 'evidence_events' && !r.deleted) continue
     if (old && Date.parse(old.client_updated_at) > Date.parse(r.client_updated_at)) continue

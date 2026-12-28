@@ -12,6 +12,8 @@
     "playwright.config.ts",
     "web/vite.config.ts",
     "web/src/lib/en-path/journey.ts",
+    "web/src/lib/en-path/session.ts",
+    "web/src/lib/review.ts",
     "web/src/lib/en-path/journeyCore.ts",
     "web/src/lib/en-path/journeyContent.ts",
     "web/src/lib/evidence.ts",

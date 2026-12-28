@@ -3,7 +3,9 @@ import type { Cefr } from '@shared/content'
 import type { ModuleId, PlanLesson, RoadmapSummary, RoadmapWeek, Skill } from '@shared/types'
 import { SKILLS } from '@shared/types'
 import { CUMULATIVE_HOURS, averageCefr, cefrAt, cefrIndex } from './cefr'
-import { hashString, seededRandom } from './dates'
+import { countWords } from './text'
+import { hashString } from './dates'
+import { CHECK_MINUTES, sessionLegKind, sessionTopic } from '@shared/session'
 
 export interface SkillSnapshot {
   skill: Skill
@@ -183,6 +185,27 @@ export interface LibraryItem {
   minutes: number
 }
 
+type Entry = { id: string; title: string; cefr: string }
+export function libraryItems(content: {
+  reading: (Entry & { body: string })[]
+  listening: Entry[]
+  grammar: Entry[]
+  cinema: Entry[]
+  writing: (Entry & { maxWords: number })[]
+  speaking: (Entry & { durationSec: number })[]
+}) {
+  const items: LibraryItem[] = []
+  const add = (module: ModuleId, x: Entry, minutes: number) =>
+    items.push({ module, ref: x.id, title: x.title, cefr: x.cefr as Cefr, minutes })
+  for (const p of content.reading) add('reading', p, Math.min(15, Math.max(6, Math.round(countWords(p.body) / 60) + 4)))
+  for (const t of content.listening) add('listening', t, 10)
+  for (const g of content.grammar) add('grammar', g, 12)
+  for (const s of content.cinema) add('cinema', s, 15)
+  for (const w of content.writing) add('writing', w, w.maxWords > 150 ? 20 : 12)
+  for (const s of content.speaking) add('speaking', s, Math.min(15, Math.max(6, Math.round(s.durationSec / 60) * 3)))
+  return items
+}
+
 export type PlannedLesson = Pick<PlanLesson, 'module' | 'title' | 'description' | 'contentRef' | 'estimatedMinutes'>
 
 // Đếm lượt ôn trong ngày. Tiêu đề cũ thiếu chỉ tiêu thì vẫn phải ôn hết.
@@ -196,117 +219,113 @@ export interface PlanCore {
   voa?: { id: string; title: string }
 }
 
-// Giữ chỗ cho giáo trình trước, vẫn hiển thị ôn thẻ đầu buổi.
-export function buildDailyPlan(
-  input: {
-    dateKey: string
-    dailyMinutes: number
-    focusSkills: Skill[]
-    levels: Partial<Record<Skill, Cefr>>
-    library: LibraryItem[]
-    completedRefs: Set<string>
-    dueCards: number
-  } & PlanCore,
-): PlannedLesson[] {
-  // Seed theo ngày để kế hoạch ổn định trong ngày
-  const rnd = seededRandom(hashString('plan:' + input.dateKey))
+export interface DailyPlanInput extends PlanCore {
+  dateKey: string
+  dailyMinutes: number
+  focusSkills: Skill[]
+  levels: Partial<Record<Skill, Cefr>>
+  library: LibraryItem[]
+  completedRefs: Set<string>
+  dueCards: number
+  fixed?: PlannedLesson[]
+  checkStarted?: boolean
+}
+
+// Chỉ xếp dòng mới. Bài đã làm hay bỏ qua vẫn chiếm chỗ.
+export function buildDailyPlan(input: DailyPlanInput): PlannedLesson[] {
+  const fixed = input.fixed ?? []
+  const used = new Set([...input.completedRefs, ...fixed.map((p) => p.contentRef)])
   const plan: PlannedLesson[] = []
-  let budget = input.dailyMinutes
-  if (input.course) {
-    const { id, title, minutes } = input.course
-    plan.push({
-      module: 'journey',
-      title,
-      description: 'Next lesson of your course path.',
-      contentRef: id,
-      estimatedMinutes: minutes,
-    })
-    budget -= minutes
-    if (budget <= 0) return plan
+  const has = (kind: 'review' | 'input' | 'output') =>
+    [...fixed, ...plan].some((p) => sessionLegKind(p.module) === kind)
+  const remaining = input.dailyMinutes - fixed.reduce((sum, p) => sum + p.estimatedMinutes, 0)
+  let budget = remaining - CHECK_MINUTES
+  const add = (p: PlannedLesson) => {
+    if (p.estimatedMinutes > budget || p.estimatedMinutes <= 0 || (p.contentRef && used.has(p.contentRef))) return
+    plan.push(p)
+    used.add(p.contentRef)
+    budget -= p.estimatedMinutes
   }
-  if (input.dueCards > 0 && budget > 0) {
-    const minutes = Math.min(budget, 10, Math.ceil(input.dueCards / 3))
-    const count = Math.min(input.dueCards, minutes * 3)
-    plan.unshift({
+  const course = input.course
+  const addCourse = () => {
+    if (course)
+      add({
+        module: 'journey',
+        title: course.title,
+        contentRef: course.id,
+        estimatedMinutes: course.minutes,
+        description: 'Next lesson of your course path.',
+      })
+  }
+  const review = input.dueCards > 0 && !has('review')
+  const courseFits = course && !used.has(course.id) && course.minutes <= budget - Number(review) && !has('input')
+  if (review && budget > 0) {
+    const minutes = Math.min(
+      input.dailyMinutes === 10 ? 1 : 10,
+      Math.ceil(input.dueCards / 3),
+      budget - (courseFits ? course.minutes : 0),
+    )
+    add({
       module: 'vocabulary',
-      title: `Review ${count} due words`,
+      title: `Review ${Math.min(input.dueCards, minutes * 3)} due words`,
       description: 'Spaced repetition keeps words in long-term memory.',
       contentRef: null,
       estimatedMinutes: minutes,
     })
-    budget -= minutes
   }
-  const voaMinutes = 12
-  if (input.voa && budget >= voaMinutes) {
-    plan.push({
+  if (courseFits) addCourse()
+
+  const pick = (kind: 'input' | 'output') => {
+    const topic = [...fixed, ...plan].map((p) => sessionTopic(p.contentRef)).find(Boolean)
+    const rank = (x: LibraryItem) => {
+      const focus = input.focusSkills.indexOf(x.module as Skill)
+      return (topic && sessionTopic(x.ref) === topic ? 0 : 100) + (focus < 0 ? 10 : focus)
+    }
+    const seed = (x: LibraryItem) => hashString(input.dateKey + ':' + x.ref)
+    const eligible = input.library.filter(
+      (x) =>
+        sessionLegKind(x.module) === kind &&
+        !used.has(x.ref) &&
+        x.cefr === (input.levels[x.module === 'cinema' ? 'listening' : (x.module as Skill)] ?? 'A1') &&
+        x.minutes > 0 &&
+        x.minutes <= budget,
+    )
+    const item = eligible.sort((a, b) => rank(a) - rank(b) || seed(a) - seed(b))[0]
+    if (item)
+      add({
+        module: item.module,
+        title: item.title,
+        description: describe(item.module),
+        contentRef: item.ref,
+        estimatedMinutes: item.minutes,
+      })
+  }
+  if (!has('input')) pick('input')
+  if (!has('output')) pick('output')
+  if (input.voa && ![...fixed, ...plan].some((p) => p.module === 'voa')) {
+    add({
       module: 'voa',
       title: `VOA: ${input.voa.title}`,
       description: 'Watch the episode, read the conversation, learn the key words.',
       contentRef: input.voa.id,
-      estimatedMinutes: voaMinutes,
+      estimatedMinutes: 12,
     })
-    budget -= voaMinutes
   }
-  // Chọn bài chưa học, đúng bậc, vừa phút còn lại; nới dần: cao hơn 1 bậc. Chỉ khi module hết hẳn bài hợp bậc mới
-  // lấy bài bất kỳ: thiếu phút không phải lý do để đưa bài sai bậc hay bài đã học
-  const pick = (module: ModuleId, level: Cefr): LibraryItem | null => {
-    const all = input.library.filter((it) => it.module === module)
-    const short = (list: LibraryItem[]) => list.filter((it) => it.minutes <= budget)
-    const fits = (it: LibraryItem, maxUp: number) =>
-      !input.completedRefs.has(it.ref) &&
-      cefrIndex(it.cefr) <= cefrIndex(level) + maxUp &&
-      cefrIndex(it.cefr) >= cefrIndex(level) - 1
-    const near = all.filter((it) => fits(it, 1))
-    const pool = short(near.filter((it) => fits(it, 0)))
-    const any = pool.length ? pool : short(near.length ? near : all)
-    if (!any.length) return null
-    return any[Math.floor(rnd() * any.length)] as LibraryItem
+  if (
+    budget >= 6 &&
+    ![...fixed, ...plan].some((p) => ['reading', 'listening', 'grammar', 'cinema', 'voa'].includes(p.module))
+  )
+    pick('input')
+  // Không có bài nào vừa cùng kiểm tra: dùng trọn thời gian cho bài đúng bậc.
+  if (!plan.length && !fixed.length && !input.checkStarted) {
+    budget = remaining
+    addCourse()
+    if (!plan.length) pick('input')
+    if (!plan.length) pick('output')
   }
-  const addPractice = (item: LibraryItem) => {
-    plan.push({
-      module: item.module,
-      title: item.title,
-      description: describe(item.module),
-      contentRef: item.ref,
-      estimatedMinutes: item.minutes,
-    })
-    budget -= item.minutes
-  }
-  for (const skill of input.focusSkills) {
-    if (budget <= 0) break
-    const module = SKILL_MODULE[skill]
-    if (module === 'vocabulary' && plan.some((p) => p.module === 'vocabulary')) continue
-    const item = pick(module, input.levels[skill] ?? 'A1')
-    if (item) addPractice(item)
-    else if (module === 'vocabulary' && budget >= 10) {
-      plan.push({
-        module,
-        title: 'Collect 10 new words',
-        description: describe(module),
-        contentRef: null,
-        estimatedMinutes: 10,
-      })
-      budget -= 10
-    }
-  }
-  const story = pick('cinema', input.levels.listening ?? 'A1')
-  if (story) addPractice(story)
-  // Hết giáo trình: thử kỹ năng khác, rồi buổi hội thoại ngắn nếu không bài nào vừa.
-  if (!plan.length && budget > 0) {
-    let other: LibraryItem | null = null
-    for (const skill of Object.keys(SKILL_MODULE) as Skill[])
-      other ??= pick(SKILL_MODULE[skill], input.levels[skill] ?? 'A1')
-    if (other) addPractice(other)
-    else if (input.library.length || input.voa || input.focusSkills.length)
-      plan.push({
-        module: 'tutor',
-        title: 'Conversation practice with the AI tutor',
-        description: '',
-        contentRef: null,
-        estimatedMinutes: Math.min(5, budget),
-      })
-  }
-  return plan
+  return plan.sort(
+    (a, b) => Number(sessionLegKind(a.module) === 'output') - Number(sessionLegKind(b.module) === 'output'),
+  )
 }
 
 // Mô tả ngắn cho từng module

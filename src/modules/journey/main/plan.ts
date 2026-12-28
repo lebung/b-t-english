@@ -1,9 +1,12 @@
 // Kế hoạch hôm nay: chọn bài từ nội dung có sẵn, lưu để ổn định trong ngày; dựng dashboard
 import type { Cefr } from '@shared/content'
 import type { PlanLesson, Reward, Skill } from '@shared/types'
-import { buildDailyPlan, reviewGoalMet, weakestSkills, type LibraryItem, type PlanCore } from '@core/roadmap'
-import { localDateKey } from '@core/dates'
-import { countWords } from '@core/text'
+import { buildDailyPlan, libraryItems, weakestSkills, type LibraryItem, type PlanCore } from '@core/roadmap'
+import { lessonNaturalKey, normalizeSessionMinutes, type SessionMinutes } from '@shared/session'
+import { lessonDone, sessionView } from '@core/session'
+import { checkEvent, checkHistory } from '@core/sessionCheck'
+import { readEvidence, recordEvidence } from '../../../main/kernel/learner/evidence'
+import { localDateKey, parseDateKey, addDays } from '@core/dates'
 import type { Kernel } from '../../../main/kernel'
 import { UserError } from '../../../main/ipc/router'
 import { routeForPlanItem, skillForModule, tipForDate } from './logic'
@@ -48,16 +51,17 @@ export class PlanService {
   ) {}
 
   // Trục chính của ngày: bài khóa học kế tiếp và video VOA cho A1–A2
-  private coreItems(): PlanCore {
+  private coreItems(minutes: SessionMinutes): PlanCore {
     const out: PlanCore = {}
     try {
-      out.course = this.course?.nextLessons(1)[0]
-      if (
-        this.voa &&
-        this.k.learner.profile().dailyMinutes >= 30 &&
-        cefrIndex(this.k.learner.overallCefr()) <= cefrIndex('A2')
-      ) {
-        const v = this.voa.overview().next
+      const course = this.course?.nextLessons(1)[0]
+      const level = this.k.learner.overallCefr()
+      if (course?.cefr === level) out.course = course
+      if (this.voa && minutes === 40 && cefrIndex(this.k.learner.overallCefr()) <= cefrIndex('A2')) {
+        const v = this.voa
+          .overview()
+          .levels.find((l) => l.cefr === level)
+          ?.lessons.find((l) => !l.done)
         if (v) out.voa = v
       }
     } catch (err) {
@@ -73,30 +77,14 @@ export class PlanService {
   // Nội dung có sẵn làm ứng viên kế hoạch
   library(): LibraryItem[] {
     const c = this.k.content
-    const items: LibraryItem[] = []
-    for (const p of c.reading())
-      items.push({
-        module: 'reading',
-        ref: p.id,
-        title: p.title,
-        cefr: p.cefr,
-        minutes: Math.min(15, Math.max(6, Math.round(countWords(p.body) / 60) + 4)),
-      })
-    for (const t of c.listening())
-      items.push({ module: 'listening', ref: t.id, title: t.title, cefr: t.cefr, minutes: 10 })
-    for (const g of c.grammar()) items.push({ module: 'grammar', ref: g.id, title: g.title, cefr: g.cefr, minutes: 12 })
-    for (const s of c.stories()) items.push({ module: 'cinema', ref: s.id, title: s.title, cefr: s.cefr, minutes: 15 })
-    for (const w of c.writingPrompts())
-      items.push({ module: 'writing', ref: w.id, title: w.title, cefr: w.cefr, minutes: w.maxWords > 150 ? 20 : 12 })
-    for (const s of c.speakingPrompts())
-      items.push({
-        module: 'speaking',
-        ref: s.id,
-        title: s.title,
-        cefr: s.cefr,
-        minutes: Math.min(15, Math.max(6, Math.round(s.durationSec / 60) * 3)),
-      })
-    return items
+    return libraryItems({
+      reading: c.reading(),
+      listening: c.listening(),
+      grammar: c.grammar(),
+      cinema: c.stories(),
+      speaking: c.speakingPrompts(),
+      writing: c.writingPrompts(),
+    })
   }
 
   // Nội dung đã xong để kế hoạch đưa cái mới
@@ -136,45 +124,112 @@ export class PlanService {
   }
 
   private rows(date: string): LessonRow[] {
-    return this.k.db.all<LessonRow>('SELECT * FROM lessons WHERE date = ? ORDER BY position, id', [date])
+    return this.k.db.all<LessonRow>(
+      'SELECT * FROM lessons WHERE date = ? ORDER BY position, module, COALESCE(content_ref,title), id',
+      [date],
+    )
   }
 
-  // Tạo kế hoạch hôm nay: ôn tập, trục khóa học, rồi luyện tập
-  private create(date: string): void {
-    const profile = this.k.learner.profile()
+  private minutes(date: string) {
+    const value = this.k.settings.getFlag('journey.minutes')
+    const selected = value?.startsWith(date + ':') ? Number(value.slice(11)) : this.k.learner.profile().dailyMinutes
+    return normalizeSessionMinutes(selected)
+  }
+
+  private create(date: string, minutes = this.minutes(date), existing: LessonRow[] = []) {
     const levels: Partial<Record<Skill, Cefr>> = {}
     for (const s of this.k.learner.skillLevels()) levels[s.skill] = s.cefr
     const { skills, roadmapId } = this.focusSkills()
+    const fixed = existing.filter((r) => r.status !== 'todo').map((r) => this.toView(r))
     const plan = buildDailyPlan({
-      ...this.coreItems(),
+      ...this.coreItems(minutes),
       dateKey: date,
-      dailyMinutes: profile.dailyMinutes,
+      dailyMinutes: minutes,
       focusSkills: skills,
       levels,
       library: this.library(),
       completedRefs: this.completedRefs(),
       dueCards: this.k.vocab.dueCount(),
+      fixed,
+      checkStarted: !!this.k.db.value('SELECT 1 FROM evidence_events WHERE id GLOB ?', [
+        'session-check:' + date + ':*',
+      ]),
     })
-    this.k.db.transaction(() => {
-      // kiểm tra lại trong transaction để không tạo kế hoạch hai lần/ngày
-      if (Number(this.k.db.value('SELECT COUNT(*) FROM lessons WHERE date = ?', [date]) ?? 0) > 0) return
-      plan.forEach((p, i) => {
-        this.k.db.run(
-          `INSERT INTO lessons(roadmap_id, date, module, title, description, content_ref, estimated_minutes, status, position)
-           VALUES (?, ?, ?, ?, ?, ?, ?, 'todo', ?)`,
-          [
-            roadmapId,
-            date,
-            p.module,
-            p.title,
-            p.description,
-            p.contentRef,
-            Math.max(1, Math.round(p.estimatedMinutes)),
-            i,
-          ],
+    const db = this.k.db
+    const pending = new Map(plan.map((p, i) => [lessonNaturalKey(date, p.module, p.contentRef, p.title), { p, i }]))
+    db.transaction(() => {
+      for (const r of existing) {
+        if (r.status !== 'todo') continue
+        const key = lessonNaturalKey(date, r.module, r.content_ref, r.title)
+        const keep = pending.get(key)
+        if (!keep) db.run("DELETE FROM lessons WHERE id=? AND status='todo'", [r.id])
+        else {
+          pending.delete(key)
+          if (r.position !== keep.i || r.estimated_minutes !== keep.p.estimatedMinutes)
+            db.run("UPDATE lessons SET position=?,estimated_minutes=? WHERE id=? AND status='todo'", [
+              keep.i,
+              keep.p.estimatedMinutes,
+              r.id,
+            ])
+        }
+      }
+      for (const { p, i } of pending.values()) {
+        db.run(
+          `INSERT INTO lessons(roadmap_id,date,module,title,description,content_ref,estimated_minutes,status,position)
+          VALUES (?,?,?,?,?,?,?,'todo',?)`,
+          [roadmapId, date, p.module, p.title, p.description, p.contentRef, p.estimatedMinutes, i],
         )
-      })
+      }
     })
+  }
+
+  private state() {
+    const { date, lessons } = this.todayPlan()
+    const rows = lessons.map((l) => ({ ...l, key: lessonNaturalKey(date, l.module, l.contentRef, l.title) }))
+    const history = checkHistory(date, readEvidence(this.k.db))
+    return { ...sessionView(date, this.minutes(date), rows, history), history }
+  }
+
+  session() {
+    return this.state().session
+  }
+
+  sessionMinutes(minutes: SessionMinutes) {
+    const date = this.today()
+    const rows = this.rows(date)
+    this.autoComplete(date, rows)
+    this.k.db.transaction(() => {
+      this.k.settings.setFlag('journey.minutes', date + ':' + minutes)
+      this.create(date, minutes, rows)
+    })
+    return this.session()
+  }
+
+  sessionSkip(key: string) {
+    const { session, check, history } = this.state()
+    if (!session.legs.some((l) => l.key === key && l.status === 'todo')) return session
+    if (key === 'check') {
+      const e = checkEvent(check, history, key)
+      if (e) recordEvidence(this.k.db, this.k.now().toISOString(), e.draft, e.id, e.novel)
+    } else {
+      const row = this.rows(session.date).find(
+        (r) => lessonNaturalKey(r.date, r.module, r.content_ref, r.title) === key,
+      )
+      if (row) this.k.db.run("UPDATE lessons SET status='skipped' WHERE id=? AND status='todo'", [row.id])
+    }
+    return this.session()
+  }
+
+  sessionCheck() {
+    return this.state().check
+  }
+
+  sessionCheckAnswer(id: string, choice: number) {
+    const { check, history } = this.state()
+    const e = checkEvent(check, history, id, choice)
+    if (!e) return check
+    recordEvidence(this.k.db, this.k.now().toISOString(), e.draft, e.id, e.novel)
+    return this.sessionCheck()
   }
 
   // Đánh dấu xong mục mà hôm nay đã làm trong module của nó (không thêm XP)
@@ -187,25 +242,27 @@ export class PlanService {
         [date],
       ),
     )
-    if (!activity.length) return
+    const start = parseDateKey(date).toISOString()
+    const end = parseDateKey(addDays(date, 1)).toISOString()
+    for (const module of ['writing', 'speaking']) {
+      const table = module === 'writing' ? 'writing_submissions' : 'speaking_sessions'
+      for (const r of this.k.db.all<{ ref: string }>(
+        `SELECT prompt_id AS ref FROM ${table} WHERE created_at>=? AND created_at<?`,
+        [start, end],
+      ))
+        activity.push({ module, ref: r.ref, action: 'practice' })
+    }
+    const attempts = new Set(
+      this.k.db
+        .all<{ key: string }>(
+          "SELECT module||':'||content_ref AS key FROM lesson_attempts WHERE module IN ('journey','voa')",
+        )
+        .map((r) => r.key),
+    )
     const nowIso = this.k.now().toISOString()
+    const due = this.k.vocab.dueCount()
     for (const r of todo) {
-      let done = false
-      if (r.module === 'vocabulary') {
-        const reviewed = activity.filter((a) => a.action === 'review_done').length
-        const saved = activity.filter((a) => a.action === 'word_saved').length
-        done = /review/i.test(r.title) ? reviewGoalMet(r.title, reviewed, this.k.vocab.dueCount()) : saved >= 10
-      } else if (r.module === 'journey' && r.content_ref) {
-        done = !!this.k.db.value("SELECT 1 FROM lesson_attempts WHERE module = 'journey' AND content_ref = ?", [
-          r.content_ref,
-        ])
-      } else if (r.module === 'voa' && r.content_ref) {
-        done = !!this.k.db.value("SELECT 1 FROM lesson_attempts WHERE module = 'voa' AND content_ref = ?", [
-          r.content_ref,
-        ])
-      } else if (r.content_ref) {
-        done = activity.some((a) => a.module === r.module && a.ref === r.content_ref)
-      }
+      const done = lessonDone(r.module, r.content_ref, r.title, activity, due, attempts)
       if (done) {
         this.k.db.run("UPDATE lessons SET status = 'done', completed_at = ? WHERE id = ? AND status = 'todo'", [
           nowIso,
@@ -259,6 +316,7 @@ export class PlanService {
     if (!row) throw new UserError('not_found', 'Không tìm thấy bài học trong kế hoạch.')
     let reward: Reward | null = null
     const nowIso = this.k.now().toISOString()
+    if (status === 'done' && row.status === 'todo' && row.date === this.today()) this.autoComplete(row.date, [row])
     if (status === 'done' && row.status !== 'done') {
       this.k.db.run("UPDATE lessons SET status = 'done', completed_at = ? WHERE id = ?", [nowIso, id])
       // chỉ tính phút khi module chưa tự ghi hoạt động này hôm nay

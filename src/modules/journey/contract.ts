@@ -13,6 +13,9 @@ import type {
   Skill,
   SkillLevel,
 } from '@shared/types'
+import { SESSION_MINUTES, type LearningSession, type SessionCheck } from '@shared/session'
+
+export type { LearningSession, SessionCheck } from '@shared/session'
 
 export type ObjectiveSkill = 'vocabulary' | 'grammar' | 'reading' | 'listening'
 
@@ -213,6 +216,13 @@ export const journeyContract = {
   'journey:today': channel<TodayPlan>()(NoInput),
   'journey:planStatus': channel<PlanStatusResult>()(
     z.object({ id: z.number().int().positive(), status: z.enum(['todo', 'done', 'skipped']) }),
+  ),
+  'journey:session': channel<LearningSession>()(NoInput),
+  'journey:sessionMinutes': channel<LearningSession>()(z.object({ minutes: z.literal(SESSION_MINUTES) })),
+  'journey:sessionSkip': channel<LearningSession>()(z.object({ key: z.string().min(1).max(300) })),
+  'journey:sessionCheck': channel<SessionCheck>()(NoInput),
+  'journey:sessionCheckAnswer': channel<SessionCheck>()(
+    z.object({ id: z.string().min(1).max(200), choice: z.number().int().min(0).max(5) }),
   ),
 
   'journey:assessmentStart': channel<AssessmentSession>()(z.object({ resume: z.boolean().optional() }).optional()),

@@ -32,6 +32,11 @@ export const journeyMain: ModuleMain = {
       return plan.dashboard(last ? { id: last.id, completedAt: last.completedAt, overall: last.overall } : null)
     })
     router.handle('journey:today', () => plan.todayPlan())
+    router.handle('journey:session', () => plan.session())
+    router.handle('journey:sessionMinutes', ({ minutes }) => plan.sessionMinutes(minutes))
+    router.handle('journey:sessionSkip', ({ key }) => plan.sessionSkip(key))
+    router.handle('journey:sessionCheck', () => plan.sessionCheck())
+    router.handle('journey:sessionCheckAnswer', ({ id, choice }) => plan.sessionCheckAnswer(id, choice))
     router.handle('journey:planStatus', ({ id, status }) => plan.setStatus(id, status))
 
     router.handle('journey:assessmentStart', (input) => assessment.start(input?.resume ?? true))

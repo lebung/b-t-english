@@ -28,23 +28,24 @@ describe('Kế hoạch ngày', () => {
         const plan = buildDailyPlan(input)
         expect(plan).toEqual(buildDailyPlan(input))
         expect(plan.length).toBeGreaterThan(0)
-        if (minutes)
+        const total = plan.reduce((sum, p) => sum + p.estimatedMinutes, 0)
+        expect(total + 2).toBeLessThanOrEqual(dailyMinutes)
+        if (minutes && minutes + Number(dueCards > 0) + 2 <= dailyMinutes)
           expect(plan).toContainEqual(expect.objectContaining({ module: 'journey', estimatedMinutes: minutes }))
-        if (minutes > dailyMinutes) expect(plan).toHaveLength(1)
-        else expect(plan.reduce((sum, p) => sum + p.estimatedMinutes, 0)).toBeLessThanOrEqual(dailyMinutes)
+        else expect(plan.some((p) => p.module === 'journey')).toBe(false)
       }
     }
   })
 
-  it('rút chỉ tiêu ôn sau khi giữ chỗ giáo trình, ưu tiên ôn trước VOA và VOA trước luyện', () => {
+  it('giữ hai phút kiểm tra, không cắt giáo trình hay VOA', () => {
     const input = { ...base, course: course(17), dueCards: 40, voa }
-    expect(buildDailyPlan(input).map((p) => p.title)).toEqual(['Review 9 due words', 'Lesson'])
+    expect(buildDailyPlan(input).map((p) => p.title)).toEqual(['Review 3 due words', 'Lesson'])
     expect(buildDailyPlan({ ...input, dailyMinutes: 38 }).map((p) => p.title)).toEqual([
       'Review 30 due words',
       'Lesson',
       'reading',
     ])
-    expect(buildDailyPlan({ ...input, dailyMinutes: 39 }).map((p) => p.title)).toEqual([
+    expect(buildDailyPlan({ ...input, dailyMinutes: 41 }).map((p) => p.title)).toEqual([
       'Review 30 due words',
       'Lesson',
       'VOA: Video',
@@ -54,10 +55,7 @@ describe('Kế hoạch ngày', () => {
   it('chọn đúng bài vừa phút, không cắt thời lượng truyện hoặc thêm 10 từ khi thiếu chỗ', () => {
     expect(buildDailyPlan({ ...base, course: course(11) }).map((p) => p.contentRef)).toEqual(['lesson', 'reading6'])
     expect(buildDailyPlan({ ...base, dailyMinutes: 10, focusSkills: ['grammar'] })[0]?.contentRef).toBe('reading6')
-    expect(buildDailyPlan({ ...base, dailyMinutes: 5, library: [item('cinema', 15)] })[0]).toMatchObject({
-      module: 'tutor',
-      estimatedMinutes: 5,
-    })
+    expect(buildDailyPlan({ ...base, dailyMinutes: 5, library: [item('cinema', 15)] })).toEqual([])
   })
 })
 
@@ -67,17 +65,17 @@ describe('Thiếu phút không hạ chất lượng bài', () => {
   it('còn bài hợp bậc nhưng dài: không thay bằng bài sai bậc hay bài đã học', () => {
     const library = [item('reading', 15), short('C1', 'kho'), short('A1', 'da-hoc')]
     const plan = buildDailyPlan({ ...input, library, completedRefs: new Set(['da-hoc']) })
-    expect(plan.map((p) => p.module)).toEqual(['tutor'])
+    expect(plan.map((p) => p.module)).toEqual([])
   })
-  it('đã học hết bài hợp bậc thì mới cho ôn lại', () => {
+  it('đã học hết thì không nhét bài cũ', () => {
     const plan = buildDailyPlan({ ...input, library: [short('A1', 'da-hoc')], completedRefs: new Set(['da-hoc']) })
-    expect(plan.map((p) => p.contentRef)).toEqual(['da-hoc'])
+    expect(plan.map((p) => p.contentRef)).toEqual([])
   })
 })
 
 describe('Chỉ tiêu ôn trong ngày', () => {
   it('40 thẻ chờ, ôn đủ chỉ tiêu là xong dù còn thẻ', () => {
-    const [review] = buildDailyPlan({ ...base, dueCards: 40, course: course(16) })
+    const [review] = buildDailyPlan({ ...base, dueCards: 40, course: course(14) })
     expect(review?.title).toBe('Review 12 due words')
     expect(reviewGoalMet(review!.title, 11, 29)).toBe(false)
     expect(reviewGoalMet(review!.title, 12, 28)).toBe(true)

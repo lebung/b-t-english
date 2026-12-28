@@ -262,6 +262,15 @@ export class SyncEngine {
   // Cài trigger outbox cho các bảng đồng bộ (cả bảng module tạo ngoài migration)
   private ensureTriggers() {
     for (const s of this.specs()) this.db.exec(syncTriggerSql(s.tbl, s.pk, s.key ?? null))
+    // Giữ mốc theo khóa tự nhiên cả khi đã đẩy dấu xóa và id cục bộ đổi.
+    this.db.exec(`CREATE TRIGGER IF NOT EXISTS sync_lesson_clock AFTER INSERT ON sync_outbox
+      WHEN NEW.tbl='lessons' AND NEW.nat_key IS NOT NULL
+      BEGIN
+        INSERT INTO sync_state(key,value) VALUES ('lesson:'||NEW.nat_key,NEW.changed_at)
+        ON CONFLICT(key) DO UPDATE SET value=MAX(excluded.value,strftime('%Y-%m-%dT%H:%M:%fZ',value,'+0.001 seconds'));
+        UPDATE sync_outbox SET changed_at=(SELECT value FROM sync_state WHERE key='lesson:'||NEW.nat_key)
+          WHERE id=NEW.id;
+      END;`)
   }
 
   // Biểu thức SQL lấy mốc thời gian của dòng khi xếp hàng toàn bộ dữ liệu cũ
@@ -361,6 +370,7 @@ export class SyncEngine {
     this.db.transaction(() => {
       // Giữ cờ đến khi pull đầu xong để join bị ngắt vẫn ưu tiên dữ liệu tài khoản
       this.setState('joining', '1')
+      this.db.run("DELETE FROM sync_state WHERE key LIKE 'lesson:%'")
       this.db.run(`DELETE FROM sync_outbox WHERE tbl NOT IN (${PUSH_ONLY_SQL})`)
       for (const s of this.specs()) {
         this.db.run(
@@ -792,6 +802,7 @@ export class SyncEngine {
       try {
         this.db.run(`DELETE FROM sync_outbox WHERE tbl NOT IN (${PUSH_ONLY_SQL})`)
         this.db.run('DELETE FROM sync_map')
+        this.db.run("DELETE FROM sync_state WHERE key LIKE 'lesson:%'")
         // Hồ sơ giữ lại để placeholder của tài khoản không xoá tên và mục tiêu đang có
         // Dòng chỉ lưu trên máy (câu nhập riêng...) không có trên tài khoản nên được giữ lại
         for (const s of [...this.specs()].reverse())
@@ -927,7 +938,15 @@ export class SyncEngine {
       const pks = this.findPks(spec, key)
       // Dòng đã khoá không bị sửa, kể cả bản chờ đẩy của nó; xoá (ví dụ xoá quá trình học) vẫn áp dụng
       if (!r.deleted && pks.some((pk) => this.isFrozen(spec, pk))) return false
+      if (
+        spec.tbl === 'lessons' &&
+        !accountWins &&
+        time(this.getState('lesson:' + key) ?? '') > time(r.client_updated_at)
+      )
+        return false
       if (this.localWins(spec, key, null, r.client_updated_at, accountWins)) return false
+      if (spec.tbl === 'lessons' && time(r.client_updated_at) > 0)
+        this.setState('lesson:' + key, new Date(r.client_updated_at).toISOString())
       if (r.deleted) {
         for (const pk of pks) this.db.run(`DELETE FROM ${spec.tbl} WHERE ${spec.pk} = ?`, [toParam(pk)])
         return pks.length > 0
