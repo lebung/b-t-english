@@ -121,13 +121,30 @@ export function grammarAnswer(topic: string, exercise: { id: string; type: strin
     exercise.id.startsWith('ai-') ? 'ai' : 'answer',
   )
 }
+// Dùng chung mã câu giữa bài học và chặng kiểm tra.
+export function lessonCheckRef(lesson: string, id: string) {
+  return { skill: 'reading', ref: lesson + ':check:' + id, target: 'course:' + lesson + ':reading' }
+}
+
 export function courseAnswer(
   lesson: string,
   step: string,
-  item: number,
+  item: number | string,
   audio: boolean,
   correct: boolean | null,
 ): Draft {
+  if (typeof item === 'string') {
+    const { skill, ref, target } = lessonCheckRef(lesson, item)
+    return answer(
+      'course',
+      skill,
+      'choose',
+      ref,
+      target,
+      correct === null ? null : Number(correct),
+      correct === null ? 'self' : 'answer',
+    )
+  }
   const method =
     step === 'listen'
       ? audio

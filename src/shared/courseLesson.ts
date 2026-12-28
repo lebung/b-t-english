@@ -1,6 +1,5 @@
 // Bài giáo trình thành phiên học có bước (PLAN UX 4.1, d-en-home-01): luật và lời dùng chung cho hai nền tảng.
-// Bước dựng hoàn toàn từ dữ liệu sẵn có của bài (từ vựng + nghĩa/ví dụ tra từ điển, câu mẫu ngữ pháp),
-// không cần nội dung mới: Học từ → Nghe và chọn → Ghép câu → Câu hỏi nhanh. Bước nào thiếu dữ liệu thì bỏ.
+// Dùng từ vựng, câu mẫu và câu tình huống của bài. Bước nào thiếu dữ liệu thì bỏ.
 // Tiến độ từng bước lưu trong kho key-value của giao diện (chỉ trên máy này), không đổi schema hay đồng bộ;
 // xong mọi bước và đủ điểm thì bài được đánh dấu đã học bằng đúng dòng dữ liệu của nút "Đánh dấu đã học xong".
 import type { SyllabusPack } from './packs'
@@ -56,6 +55,7 @@ export type LearnItem =
 
 /** Câu chọn một đáp án. prompt: thứ được đọc to (nghe) hoặc hiện ra (đọc, câu hỏi nhanh). */
 export interface ChoiceItem {
+  checkId?: string
   prompt: string
   options: string[]
   answerIndex: number
@@ -63,6 +63,16 @@ export interface ChoiceItem {
   reveal: string
   /** Câu hỏi chỗ trống: phần trước/sau chỗ trống. */
   gap?: { before: string; after: string }
+}
+
+export interface LessonCheck {
+  lessonId: string
+  id: string
+  prompt: string
+  options: string[]
+  answerIndex: number
+  explanationVi: string
+  explanationEn: string
 }
 
 /** Ghép câu: các mảnh đã xáo; đáp án là thứ tự mảnh của câu gốc. */
@@ -79,6 +89,7 @@ export type LessonStep =
 
 export interface LessonStepInput {
   lessonId: string
+  checks?: readonly LessonCheck[]
   words: readonly LessonWord[]
   /** Câu mẫu ngữ pháp của bài (có thể chứa chỗ `{name}`). */
   grammar: readonly string[]
@@ -357,6 +368,16 @@ export function buildLessonSteps(input: LessonStepInput): LessonStep[] {
       if (g) quiz.push(g)
     }
   }
+  // Câu tình huống đứng sau câu cũ để chỉ số câu đang làm dở vẫn giữ nguyên.
+  for (const q of input.checks ?? [])
+    if (q.lessonId === input.lessonId)
+      quiz.push({
+        checkId: q.id,
+        prompt: q.prompt,
+        options: [...q.options],
+        answerIndex: q.answerIndex,
+        reveal: q.explanationVi,
+      })
   if (quiz.length) steps.push({ kind: 'quiz', title: LESSON_STEP_TITLE.quiz, items: quiz })
   return steps
 }
@@ -370,6 +391,7 @@ export function lessonStepInput(
   lessonId: string,
   lookup: (w: string) => { ipa?: string | null; meaningVi?: string | null; example?: string | null } | null,
   audio: boolean,
+  checks: readonly LessonCheck[] = [],
 ): LessonStepInput | null {
   const level = syllabus.find((l) => l.units.some((u) => u.lessons.some((x) => x.id === lessonId)))
   const lesson = level?.units.flatMap((u) => u.lessons).find((x) => x.id === lessonId)
@@ -381,6 +403,7 @@ export function lessonStepInput(
   const others = level.units.flatMap((u) => u.lessons).filter((x) => x.id !== lessonId)
   return {
     lessonId,
+    checks,
     words: lesson.vocabulary.map(entry),
     grammar: lesson.grammar,
     pool: {

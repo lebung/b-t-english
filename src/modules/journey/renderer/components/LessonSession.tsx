@@ -173,12 +173,14 @@ function WordsStep({
 function ChoiceStep({
   items,
   kind,
+  previous = { correct: 0, total: 0 },
   onAnswer,
   onDone,
 }: {
   items: ChoiceItem[]
   kind: 'listen' | 'quiz'
-  onAnswer: (i: number, ok: boolean) => void
+  previous?: LessonScore
+  onAnswer: (i: number | string, ok: boolean) => void
   onDone: (r: StepDone) => void
 }) {
   const L = useL()
@@ -187,11 +189,13 @@ function ChoiceStep({
   const it = items[i] as ChoiceItem
   const choice = picked[i] ?? null
   const last = i === items.length - 1
-  const correct = picked.filter((p, k) => p !== null && p === items[k]?.answer).length
-  const next = () => (last ? onDone({ [kind]: { correct, total: items.length } }) : setI(i + 1))
+  const correct = previous.correct + picked.filter((p, k) => p !== null && p === items[k]?.answer).length
+  const total = previous.total + items.length
+  const next = () => (last ? onDone({ [kind]: { correct, total } }) : setI(i + 1))
+  const number = previous.total + i + 1
   return (
     <StepFrame
-      count={L(`Question ${i + 1}/${items.length}`, `Câu ${i + 1}/${items.length}`)}
+      count={L(`Question ${number}/${total}`, `Câu ${number}/${total}`)}
       hint={choice === null ? L('Pick an answer to go on', 'Chọn một đáp án để đi tiếp') : undefined}
       reveal={choice !== null}
       primary={
@@ -210,6 +214,8 @@ function ChoiceStep({
             {L('Listen, then choose what you heard.', 'Nghe rồi chọn chữ bạn vừa nghe.')}
           </span>
         </div>
+      ) : it.check ? (
+        <p className="mb-4 text-body-lg">{it.prompt}</p>
       ) : (
         <p className="mb-4 text-body-lg">
           {L('What does ', 'Nghĩa của ')}
@@ -226,7 +232,7 @@ function ChoiceStep({
         onToggle={
           choice === null
             ? (key) => {
-                onAnswer(i, KEYS.indexOf(key) === it.answer)
+                onAnswer(it.check?.id ?? i, KEYS.indexOf(key) === it.answer)
                 setPicked((p) => p.map((v, k) => (k === i ? KEYS.indexOf(key) : v)))
               }
             : undefined
@@ -239,6 +245,9 @@ function ChoiceStep({
             ? L('Correct!', 'Chính xác!')
             : L(`Not quite – it is “${it.options[it.answer]}”.`, `Chưa đúng – đáp án là “${it.options[it.answer]}”.`)}
         </p>
+      )}
+      {choice !== null && it.check && (
+        <p className="mt-1 text-body">{L(it.check.explanationEn, it.check.explanationVi)}</p>
       )}
     </StepFrame>
   )
@@ -292,10 +301,14 @@ function SpeakStep({ lines, onDone, onCard }: { lines: string[]; onDone: () => v
 // Câu hỏi nhanh dạng ghép câu: bấm các mảnh theo đúng thứ tự (bài chỉ có câu mẫu)
 function OrderStep({
   items,
+  checks = [],
+  onChoice,
   onDone,
   onAnswer,
 }: {
   items: OrderItem[]
+  checks?: ChoiceItem[]
+  onChoice: (item: number | string, ok: boolean) => void
   onAnswer: (i: number, ok: boolean) => void
   onDone: (r: StepDone) => void
 }) {
@@ -304,8 +317,19 @@ function OrderStep({
   const [built, setBuilt] = useState<number[]>([])
   const [checked, setChecked] = useState<boolean | null>(null)
   const [score, setScore] = useState(0)
+  if (i === items.length)
+    return (
+      <ChoiceStep
+        items={checks}
+        kind="quiz"
+        previous={{ correct: score, total: items.length }}
+        onAnswer={onChoice}
+        onDone={onDone}
+      />
+    )
   const it = items[i] as OrderItem
-  const last = i === items.length - 1
+  const total = items.length + checks.length
+  const last = i === total - 1
   const full = built.length === it.tokens.length
   const check = () => {
     const ok = built.map((k) => it.tokens[k]).join(' ') === sentenceTokens(it.sentence).join(' ')
@@ -321,7 +345,7 @@ function OrderStep({
   }
   return (
     <StepFrame
-      count={L(`Sentence ${i + 1}/${items.length}`, `Câu ${i + 1}/${items.length}`)}
+      count={L(`Sentence ${i + 1}/${total}`, `Câu ${i + 1}/${total}`)}
       hint={!full ? L('Tap the pieces in order', 'Bấm các mảnh theo đúng thứ tự') : undefined}
       reveal={checked !== null}
       back={
@@ -413,7 +437,7 @@ export function LessonSession({ lesson, onFinished, onNextLesson, onBackToCourse
 
   const [initialRun] = useState(() => crypto.randomUUID())
   const run = useRef(initialRun)
-  const record = (step: LessonStepKind | 'build', item: number, correct: boolean | null) => {
+  const record = (step: LessonStepKind | 'build', item: number | string, correct: boolean | null) => {
     void api('journey:courseAnswer', { id: lesson.id, run: run.current, step, item, correct })
   }
   const finishStep = (kind: LessonStepKind, r: StepDone) => {
@@ -523,6 +547,8 @@ export function LessonSession({ lesson, onFinished, onNextLesson, onBackToCourse
             ) : (
               <OrderStep
                 items={step.items}
+                checks={step.checks}
+                onChoice={(id, ok) => record('quiz', id, ok)}
                 onAnswer={(i, ok) => record('build', i, ok)}
                 onDone={(r) => finishStep('quiz', r)}
               />

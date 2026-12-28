@@ -103,7 +103,9 @@ function ChoiceQuestion({
       ? 'Từ nào có nghĩa này?'
       : item.gap
         ? 'Chọn từ còn thiếu'
-        : 'Nghĩa của từ này là gì?'
+        : item.checkId
+          ? 'Chọn câu trả lời đúng'
+          : 'Nghĩa của từ này là gì?'
   return (
     <div>
       <div className="text-footnote font-semibold text-muted">{question}</div>
@@ -120,6 +122,8 @@ function ChoiceQuestion({
           </span>
           {item.gap.after}
         </p>
+      ) : item.checkId ? (
+        <p className="mt-2 text-body-lg leading-relaxed">{item.prompt}</p>
       ) : (
         <p className="mt-2 font-display text-subtitle [overflow-wrap:anywhere]">{item.prompt}</p>
       )}
@@ -138,7 +142,9 @@ function ChoiceQuestion({
           <Verdict ok={picked === item.answerIndex} />
           <div className="mt-1 flex items-center gap-1">
             <p className="flex-1 text-body text-muted">{item.reveal}</p>
-            {!listening && <Speak text={item.gap ? item.prompt : (item.reveal.split(' – ')[0] ?? '')} />}
+            {!listening && (
+              <Speak text={item.gap || item.checkId ? item.prompt : (item.reveal.split(' – ')[0] ?? '')} />
+            )}
           </div>
         </>
       )}
@@ -258,8 +264,9 @@ export function LessonSession({
 
   const record = (correct: boolean | null) => {
     const st = useApp.getState()
-    const draft = courseAnswer(lessonId, step.kind, itemIndex, step.kind === 'listen' && step.audio, correct)
-    st.commit(evidenceRows(st.cache, [draft], new Date(), run + ':' + step.kind + ':' + itemIndex))
+    const item = step.kind === 'quiz' ? (step.items[itemIndex]?.checkId ?? itemIndex) : itemIndex
+    const draft = courseAnswer(lessonId, step.kind, item, step.kind === 'listen' && step.audio, correct)
+    st.commit(evidenceRows(st.cache, [draft], new Date(), run + ':' + step.kind + ':' + item))
   }
   const advance = (gained: { correct: number; answered: number }) => {
     if (step.kind === 'learn') record(null)

@@ -15,12 +15,60 @@ import {
   sessionSkipRows,
   withSessionProgress,
 } from '../../../web/src/lib/en-path/session'
-import { answer, stamp } from '@shared/evidence'
+import { answer, courseAnswer, stamp } from '@shared/evidence'
+import { checkEvent, checkForDay, checkHistory } from '@core/sessionCheck'
+import type { CourseLessonDetail } from '@modules/journey/contract'
 
 const today = () => new Date(2026, 11, 5, 9)
 const date = '2026-12-05'
 const key = '2026-12-05:journey:a1-basic-greetings'
 const comparable = (s: LearningSession) => s.legs.map((l) => [l.key, l.minutes, l.status, l.kind])
+
+it('dùng lại mã câu và mục tiêu của bài khi kiểm tra, kể cả lỗi cũ và khi mở lại', async () => {
+  const { call, kernel } = await makeApp({ now: today })
+  const id = 'a2-some-any'
+  const { checks } = await call<CourseLessonDetail>('journey:courseLesson', { id })
+  expect(checks).toHaveLength(2)
+  const q = checks[0]!
+  const input = { id, run: crypto.randomUUID(), step: 'quiz', item: q.id, correct: false }
+  expect(await call('journey:courseAnswer', { ...input, id: 'a1-basic-greetings' })).toBe(false)
+  expect(await call('journey:courseAnswer', input)).toBe(true)
+  expect(await call('journey:courseAnswer', input)).toBe(false)
+  const draft = courseAnswer(id, 'quiz', q.id, false, false)
+  expect(kernel.db.all('SELECT ref,target,outcome FROM evidence_events')).toEqual([
+    { ref: draft.ref, target: draft.target, outcome: 'wrong' },
+  ])
+  const leg = {
+    key: id,
+    kind: 'input',
+    module: 'journey',
+    contentRef: id,
+    title: id,
+    minutes: 5,
+    status: 'done',
+    route: '',
+  } as const
+  const other = { ...leg, key: 'other', contentRef: 'a2-much-many' }
+  const event = { ...draft, id: 'before', at: today().toISOString(), novel: true }
+  const history = checkHistory(date, [event])
+  const check = checkForDay(date, [leg, other], history, true)
+  expect(check.items).toHaveLength(4)
+  const item = check.items.find((x) => x.prompt === q.prompt)!
+  expect(item).toMatchObject({
+    target: draft.target,
+    answer: q.answerIndex,
+    explain: { vi: q.explanationVi, en: q.explanationEn },
+  })
+  const picked = checkEvent(check, history, item.id, item.answer)!
+  expect(picked).toMatchObject({ novel: false, draft: { ref: draft.ref, target: draft.target, outcome: 'correct' } })
+  const saved = { ...picked.draft, id: picked.id, at: event.at, novel: picked.novel }
+  expect(checkForDay(date, [], checkHistory(date, [event, saved]), true)).toEqual({
+    ...check,
+    answers: { [item.id]: item.answer },
+  })
+  const retry = checkForDay('2026-12-06', [other], checkHistory('2026-12-06', [event]), true)
+  expect(retry.items.at(-1)?.prompt).toBe(q.prompt)
+})
 
 it('theo phút gần nhất, cùng bài và ngân sách mọi bậc trên hai máy', async () => {
   expect([5, 15, 30, 60].map(normalizeSessionMinutes)).toEqual([10, 20, 40, 40])

@@ -67,7 +67,12 @@ export const journeyMain: ModuleMain = {
     router.handle('journey:course', () => course.overview())
     router.handle('journey:courseLesson', ({ id }) => course.lesson(id))
     router.handle('journey:courseAnswer', ({ id, run, step, item, correct }) => {
-      course.lesson(id)
+      const lesson = course.lesson(id)
+      if (
+        typeof item === 'string' &&
+        (step !== 'quiz' || correct === null || !lesson.checks.some((q) => q.id === item))
+      )
+        return false
       return recordEvidence(
         kernel.db,
         kernel.now().toISOString(),

@@ -1,5 +1,6 @@
 // Phiên học có bước của bài giáo trình (PLAN UX 4.1): dựng bước từ dữ liệu sẵn có, lưu tiến độ trên máy
 import syllabus from '../../src/content/packs/sprigo-en-syllabus/syllabus.json'
+import checks from '../../src/content/lesson-checks.json'
 import { describe, expect, it } from 'vitest'
 import {
   buildLessonSteps,
@@ -36,6 +37,25 @@ function memStore(init: Record<string, string> = {}) {
 }
 
 describe('buildLessonSteps', () => {
+  it('giữ một bước quiz, cả câu ghép và điểm đã lưu khi thêm tình huống', () => {
+    for (const src of [greet, { id: 'a2-some-any', grammar: ['Is there any milk?'], vocabulary: [] }]) {
+      const before = buildLessonSteps(src)
+      const after = buildLessonSteps({ ...src, checks })
+      expect(after.map((s) => s.kind)).toEqual(before.map((s) => s.kind))
+      const old = before.at(-1)
+      const quiz = after.at(-1)
+      if (old?.kind !== 'quiz' || quiz?.kind !== 'quiz') throw new Error(src.id)
+      expect(quiz.mode).toBe(old.mode)
+      expect(quiz.items.slice(0, old.items.length)).toEqual(old.items)
+      const extra = quiz.mode === 'order' ? quiz.checks : quiz.items.slice(old.items.length)
+      expect(extra?.map((q) => q.check)).toEqual(checks.filter((q) => q.lessonId === src.id))
+      const store = memStore()
+      const saved = saveLessonSteps(src.id, { done: ['quiz'], quiz: { correct: 1, total: old.items.length } }, store)
+      expect(loadLessonSteps(src.id, store)).toEqual(saved)
+      expect(currentStepIndex(after, saved.done)).toBe(currentStepIndex(before, saved.done))
+    }
+  })
+
   it('bài có từ: học từ → nghe và chọn → nói theo mẫu → chọn nghĩa', () => {
     const steps = buildLessonSteps(greet)
     expect(steps.map((s) => s.kind)).toEqual(['words', 'listen', 'speak', 'quiz'])
